@@ -68,4 +68,24 @@ void main() {
     await tester.tap(find.text('Try again'));
     expect(taps, 1);
   });
+
+  testWidgets('FEAT237 AC-8 TC42 the words for full storage fit at 320 dp', (
+    tester,
+  ) async {
+    final handle = tester.ensureSemantics();
+    tester.view.physicalSize = const Size(320, 480);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await open(
+      tester,
+      show(FaultPage(onRetry: () {}, storageFull: true), textScale: 2),
+    );
+    expect(tester.takeException(), isNull);
+    final words = find.text(
+      'Phone storage is full — free some space and try again.',
+    );
+    expect(tester.getRect(words).width, lessThanOrEqualTo(280));
+    await expectLater(tester, meetsGuideline(textContrastGuideline));
+    handle.dispose();
+  });
 }

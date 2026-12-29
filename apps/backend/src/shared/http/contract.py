@@ -50,6 +50,8 @@ def check_body(operation: str, body: object) -> None:
 def typed(name: str, value: str, kind: object) -> object:
     if kind == "integer" and re.fullmatch(r"-?[0-9]{1,18}", value):
         return int(value)
+    if kind == "number" and re.fullmatch(r"[0-9]{1,9}([.][0-9]{1,9})?", value):
+        return float(value)
     if kind == "boolean" and value in ("true", "false"):
         return value == "true"
     return value.upper() if name == "isin" else value

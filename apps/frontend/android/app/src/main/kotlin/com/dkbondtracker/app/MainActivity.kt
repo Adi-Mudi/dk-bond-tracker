@@ -3,17 +3,20 @@ package com.dkbondtracker.app
 import android.app.ActivityManager
 import android.app.ApplicationExitInfo
 import android.app.admin.DevicePolicyManager
+import android.content.ClipData
 import android.content.Intent
 import android.net.ConnectivityManager
 import android.os.Build
 import android.os.Bundle
 import android.os.Process
 import android.os.SystemClock
+import androidx.core.content.FileProvider
 import io.flutter.embedding.android.FlutterFragmentActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.embedding.engine.FlutterEngineCache
 import io.flutter.embedding.engine.dart.DartExecutor
 import io.flutter.plugin.common.MethodChannel
+import java.io.File
 
 /** A fragment activity, because Android's unlock window needs one. */
 class MainActivity : FlutterFragmentActivity() {
@@ -44,12 +47,28 @@ class MainActivity : FlutterFragmentActivity() {
                 }
                 "connected" -> result.success(connected())
                 "start" -> result.success(startFacts())
+                "share" -> runCatching { share(call.argument("picture")!!, call.argument("text")!!) }
+                    .onSuccess { result.success(null) }
+                    .onFailure { result.error("share", null, null) }
                 else -> result.notImplemented()
             }
         }
     }
 
     private fun connected() = getSystemService(ConnectivityManager::class.java).activeNetwork != null
+
+    /** One watched bond as a picture and a text (FEAT-245). The owner picks the app that gets them. */
+    private fun share(picture: ByteArray, text: String) {
+        // One file, written anew each time.
+        val file = File(File(cacheDir, "share").apply { mkdirs() }, "bond.png").apply { writeBytes(picture) }
+        val address = FileProvider.getUriForFile(this, "$packageName.share", file)
+        val send = Intent(Intent.ACTION_SEND).setType("image/png")
+            .putExtra(Intent.EXTRA_STREAM, address)
+            .putExtra(Intent.EXTRA_TEXT, text)
+            .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+        send.clipData = ClipData.newRawUri(null, address)
+        startActivity(Intent.createChooser(send, null))
+    }
 
     /** Facts for the app's own log (HO-OBS-04). Nothing here leaves the phone. */
     private fun startFacts(): Map<String, Any?> {
@@ -97,3 +116,6 @@ class MainActivity : FlutterFragmentActivity() {
         const val ENGINE = "app"
     }
 }
+
+/** Gives the picked app the one picture it may read. */
+class ShareFiles : FileProvider()

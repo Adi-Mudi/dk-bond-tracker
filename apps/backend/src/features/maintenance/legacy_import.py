@@ -16,9 +16,12 @@ from pathlib import Path
 
 from backend.src.features.maintenance import repository, rules
 from backend.src.features.maintenance.legacy_check import HELD, CheckFailed, Left, check
+from backend.src.features.sync.rules import grade
+from backend.src.shared.brokers import broker_key
+from backend.src.shared.ids import new_id
+from backend.src.shared.texts import CAME_IN, COMPLETE, MOST, raw_name, text
 
 STAY = "Not brought over from the old app"
-COMPLETE = "Please complete this bond"
 SIDE_FILES = ("", "-wal", "-shm", "-journal")
 NO_PRINCIPAL = "From the old app; the principal was not recorded there"
 
@@ -50,7 +53,7 @@ class Copy:
                 self.paid.setdefault(p["bond_id"], []).append(p)
 
     def id(self) -> str:
-        return rules.new_id(self.now)
+        return new_id(self.now)
 
     def finished(self, bond: dict[str, object]) -> bool:
         """The old app's own rule 'Matured' (legacy/src/engine.py derive_health), its end-date part."""
@@ -111,8 +114,8 @@ class Copy:
         maturity = rules.day(self.pick(isin, bond, "maturity", "maturity_date")) or rules.day(bond["maturity_date"])
         self.new.execute(
             "INSERT INTO bond_instrument (id, isin, issuer_company_id, bond_name, issuer_type, is_secured, face_value_minor,"
-            " coupon_percent, payout_cycle, credit_rating, rating_agency, maturity_on, listing_status, field_sources,"
-            " last_fetched_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+            " coupon_percent, payout_cycle, maturity_on, listing_status, field_sources, last_fetched_at)"
+            " VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
             (
                 iid,
                 isin,
@@ -123,15 +126,27 @@ class Copy:
                 None if face is None else rules.paise(face),
                 rules.percent(self.pick(isin, bond, "coupon", "coupon_pct")),
                 self.pick(isin, bond, "payout_cycle", "payout_cycle"),
-                self.pick(isin, bond, "rating", "rating"),
-                rules.agency(self.pick(isin, bond, "rating_agency", "rating_agency")),
                 maturity,  # an unreadable bond_master date falls back to the bond's own (Kimi S1013R2)
                 self.pick(isin, bond, "listing_status", "listing_status"),
                 json.dumps({"all": "oldApp"}),
                 self.now,
             ),
         )
+        self.rating(iid, isin, bond)
         return iid
+
+    def rating(self, iid: str, isin: str, bond: dict[str, object]) -> None:
+        """A rating of the old app has no website and no day (FEAT-237); an unknown grade is kept as text only."""
+        sent = text(self.pick(isin, bond, "rating", "rating"))
+        if sent:
+            written = self.pick(isin, bond, "rating_agency", "rating_agency")
+            who = rules.agency(written) or "other"
+            name = raw_name(written) if who == "other" else None
+            self.new.execute(
+                "INSERT INTO instrument_rating (id, bond_instrument_id, rating_agency, agency_name, statement_kind,"
+                " grade, sent_grade, first_seen_at, last_seen_at) VALUES (?, ?, ?, ?, 'valid', ?, ?, ?, ?)",
+                (self.id(), iid, who, name, grade(sent), sent[:MOST].strip(), self.now, self.now),
+            )
 
     def position(self, iid: str, bond: dict[str, object], full: bool) -> str:
         amount = bond["amount"]
@@ -201,6 +216,16 @@ class Copy:
             rows,
         )
 
+    def watched(self, isin: str, bond: dict[str, object]) -> bool:
+        """Zerodha, Kite and Zerodha-Kite are one broker (FEAT-237 XC-13)."""
+        found = self.new.execute(
+            "SELECT p.broker_name FROM bond_position p JOIN bond_instrument b ON b.id = p.bond_instrument_id"
+            " JOIN watchlist_entry w ON w.bond_position_id = p.id WHERE b.isin = ?",
+            (isin,),
+        )
+        here = broker_key(str(bond["broker"] or ""))
+        return any(broker_key(name or "") == here for (name,) in found)
+
     def bond(self, bond: dict[str, object]) -> None:
         """One old bond inside a savepoint: it comes over whole, or not at all and is named."""
         paid = self.paid.get(bond["id"], [])
@@ -226,7 +251,7 @@ class Copy:
             else:
                 self.left += [("payment", p["id"], "filled in after the Move") for p in paid]
             if bought and not full:
-                text = f"{isin} came in as a Watchlist entry: {rules.missing_detail(bond)} in the old app. "
+                text = f"{isin}{CAME_IN}{rules.missing_detail(bond)} in the old app. "
                 self.left.append(
                     ("incomplete", isin, text + f"Move it to the Portfolio; {rules.payments_text(len(paid))}.")
                 )
@@ -237,6 +262,8 @@ class Copy:
             HELD.discard(bond["id"])
             self.left = [x for x in self.left if not (x[0] == "payment" and x[1] in {p["id"] for p in paid})]
             why = str(e) if isinstance(e, ValueError) else rules.refused(e)
+            if isinstance(e, sqlite3.IntegrityError) and str(e).startswith("B1:") and self.watched(isin, bond):
+                why = "it is already on the Watchlist at the same broker (rule B1)"
             self.left.append(("bond", isin or bond["id"], why))
             self.left += [("payment", p["id"], "its bond was not imported") for p in paid]
 
@@ -292,7 +319,7 @@ def alerts(new: sqlite3.Connection, left: list[Left], now_ms: int) -> None:
         text = why if kind == "incomplete" else f"Old {kind} {what}: {why}. Please add it by hand."
         new.execute(
             "INSERT INTO alert (id, alert_type, severity, title, message, raised_at) VALUES (?, 'fetchFailed', 'Reminder', ?, ?, ?)",
-            (rules.new_id(now_ms), title, text, now_ms),
+            (new_id(now_ms), title, text, now_ms),
         )
 
 
@@ -308,9 +335,7 @@ def import_file(
         after_step("new file made")
         try:
             new.execute("BEGIN IMMEDIATE")
-            repository.add_app_settings(
-                new, rules.new_id(now_ms), rules.new_id(now_ms)
-            )  # its company limit is read below
+            repository.add_app_settings(new, new_id(now_ms), new_id(now_ms))  # its company limit is read below
             HELD.clear()
             left = copy_rows(old, new)
             after_step("in the import")

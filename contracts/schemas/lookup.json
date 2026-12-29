@@ -11,25 +11,39 @@
   "company",
   "rating",
   "agency",
+  "agencyName",
   "issuerType",
   "couponPercent",
   "faceValue",
   "payoutCycle",
   "secured",
+  "assetCover",
   "maturityDate",
+  "noEndDate",
   "creditDay",
   "listingStatus",
   "unrated",
   "agencyRatings",
+  "agenciesDiffer",
+  "ratingSignals",
+  "ratingHistory",
+  "negativeWatches",
+  "earlyEnd",
+  "paidLast",
+  "deepDiscount",
   "nextInterestDate",
   "nextInterestEstimated",
+  "payoutPlan",
+  "liquidity",
   "duplicateInWatchlist",
   "existingBroker",
   "isinLocked",
   "identitySource",
   "staleData",
   "factSources",
-  "fetchedAt"
+  "factDays",
+  "fetchedAt",
+  "ownValues"
  ],
  "properties": {
   "isin": {
@@ -72,6 +86,15 @@
     }
    ],
    "description": "Rating agency enum (crisil|icra|care|acuite|indiaRatings|other)."
+  },
+  "agencyName": {
+   "type": [
+    "string",
+    "null"
+   ],
+   "minLength": 1,
+   "maxLength": 100,
+   "description": "Name of the agency of rating, when agency is other and a website names it, in small letters; the app writes the capitals."
   },
   "issuerType": {
    "oneOf": [
@@ -122,6 +145,55 @@
    ],
    "description": "Secured flag fact for the Economics section (WL-C4)."
   },
+  "assetCover": {
+   "oneOf": [
+    {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "percent",
+      "covers",
+      "text"
+     ],
+     "properties": {
+      "percent": {
+       "type": [
+        "number",
+        "null"
+       ],
+       "minimum": 10,
+       "maximum": 1000,
+       "description": "Asset cover in percent, at most 4 decimals, cut off and never rounded up; null when it is not known."
+      },
+      "covers": {
+       "type": [
+        "string",
+        "null"
+       ],
+       "enum": [
+        "principal",
+        "principalAndInterest",
+        null
+       ],
+       "description": "What percent refers to; null exactly when percent is null."
+      },
+      "text": {
+       "type": [
+        "string",
+        "null"
+       ],
+       "minLength": 1,
+       "maxLength": 1000,
+       "description": "Text of the website about the pledged assets, as plain text: data, never code."
+      }
+     }
+    },
+    {
+     "type": "null"
+    }
+   ],
+   "description": "The assets that stand behind a secured bond (FE-D-26, FE-D-27); null when the bond is not secured or nothing is known."
+  },
   "maturityDate": {
    "oneOf": [
     {
@@ -132,6 +204,10 @@
     }
    ],
    "description": "Maturity date (YYYY-MM-DD UTC)."
+  },
+  "noEndDate": {
+   "type": "boolean",
+   "description": "True when a website says that the bond has no end date; maturityDate is then null (FE-D-18)."
   },
   "creditDay": {
    "type": [
@@ -162,27 +238,363 @@
   },
   "agencyRatings": {
    "type": "array",
-   "maxItems": 6,
+   "maxItems": 20,
    "items": {
     "type": "object",
     "additionalProperties": false,
     "required": [
      "agency",
-     "rating"
+     "agencyName",
+     "rating",
+     "ratedOn",
+     "source",
+     "saidOn"
     ],
     "properties": {
      "agency": {
       "$ref": "../shared-conventions.json#/$defs/RatingAgency",
-      "description": "Agency that gave this rating."
+      "description": "Agency; other for one without a code."
+     },
+     "agencyName": {
+      "type": [
+       "string",
+       "null"
+      ],
+      "minLength": 1,
+      "maxLength": 100,
+      "description": "Short name of an agency without a code (agency other), in small letters, the same for all its names; null when it is unknown and for the five named agencies."
      },
      "rating": {
       "type": "string",
       "maxLength": 10,
-      "description": "Its rating text (e.g. AA-)."
+      "description": "Its latest valid rating, with its ending (CE) or (SO)."
+     },
+     "ratedOn": {
+      "oneOf": [
+       {
+        "$ref": "../shared-conventions.json#/$defs/DateUtc"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Day of the rating; null when no website named it."
+     },
+     "source": {
+      "oneOf": [
+       {
+        "$ref": "../shared-conventions.json#/$defs/SourceCode"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Website that says this rating; null for one of the old app."
+     },
+     "saidOn": {
+      "oneOf": [
+       {
+        "$ref": "../shared-conventions.json#/$defs/DateUtc"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Day in India on which that website last said it; null for one of the old app."
      }
     }
    },
-   "description": "The rating of each agency when the agencies differ, the one shown in rating first; empty when they agree or only one is known. Beside the shown rating, a rating older than two years is left out."
+   "description": "The latest valid rating of every agency, also when they agree and also older than two years: the newest day first, on one day the lowest rating, then the name; without a day last. An agency has a second row only for an older rating of BB+ or lower that no later rating with a day replaced. Empty with fewer than two ratings. Of more than 20 the strongest are left out, never the shown one."
+  },
+  "agenciesDiffer": {
+   "type": "boolean",
+   "description": "True when two ratings of the last two years differ; one without a day counts as new, the endings (CE) and (SO) do not count (FE-D-30)."
+  },
+  "ratingSignals": {
+   "type": "array",
+   "maxItems": 20,
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "agency",
+     "agencyName",
+     "signal",
+     "from",
+     "to",
+     "on",
+     "first"
+    ],
+    "properties": {
+     "agency": {
+      "$ref": "../shared-conventions.json#/$defs/RatingAgency",
+      "description": "Agency; other for one without a code."
+     },
+     "agencyName": {
+      "type": [
+       "string",
+       "null"
+      ],
+      "minLength": 1,
+      "maxLength": 100,
+      "description": "Short name of an agency without a code (agency other), in small letters, the same for all its names; null when it is unknown and for the five named agencies."
+     },
+     "signal": {
+      "type": "string",
+      "enum": [
+       "lowered",
+       "belowFirst",
+       "raised"
+      ],
+      "description": "lowered: the last change went down. belowFirst: the rating is lower than the first one. raised: the last change went up, for sure."
+     },
+     "from": {
+      "type": [
+       "string",
+       "null"
+      ],
+      "maxLength": 10,
+      "description": "Rating before the change; null when it is not known."
+     },
+     "to": {
+      "type": [
+       "string",
+       "null"
+      ],
+      "maxLength": 10,
+      "description": "Rating after the change; null at belowFirst without a known raise."
+     },
+     "on": {
+      "oneOf": [
+       {
+        "$ref": "../shared-conventions.json#/$defs/DateUtc"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Day of the change; null when no website named it."
+     },
+     "first": {
+      "oneOf": [
+       {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+         "rating",
+         "on",
+         "isFirstRating"
+        ],
+        "properties": {
+         "rating": {
+          "type": "string",
+          "maxLength": 10,
+          "description": "The oldest known rating."
+         },
+         "on": {
+          "oneOf": [
+           {
+            "$ref": "../shared-conventions.json#/$defs/DateUtc"
+           },
+           {
+            "type": "null"
+           }
+          ],
+          "description": "Its day; null when no website named it."
+         },
+         "isFirstRating": {
+          "type": "boolean",
+          "description": "True: at most 90 days after the start date of the bond, or before it (First rating). False: First known."
+         }
+        }
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "The oldest known rating of the agency; null when nothing older than the change is known."
+     }
+    }
+   },
+   "description": "One entry for each agency with a signal (FE-D-28, FE-D-29), the newest change first, on one day the lowest rating first, without a day last. Worked out at each read from the stored rating sentences, never stored."
+  },
+  "ratingHistory": {
+   "type": "array",
+   "maxItems": 20,
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "agency",
+     "agencyName",
+     "changes",
+     "latest"
+    ],
+    "properties": {
+     "agency": {
+      "$ref": "../shared-conventions.json#/$defs/RatingAgency",
+      "description": "Agency; other for one without a code."
+     },
+     "agencyName": {
+      "type": [
+       "string",
+       "null"
+      ],
+      "minLength": 1,
+      "maxLength": 100,
+      "description": "Short name of an agency without a code (agency other), in small letters, the same for all its names; null when it is unknown and for the five named agencies."
+     },
+     "changes": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 100,
+      "items": {
+       "type": "object",
+       "additionalProperties": false,
+       "required": [
+        "rating",
+        "on",
+        "change"
+       ],
+       "properties": {
+        "rating": {
+         "type": [
+          "string",
+          "null"
+         ],
+         "maxLength": 10,
+         "description": "Rating after the change; null only at withdrawn."
+        },
+        "on": {
+         "oneOf": [
+          {
+           "$ref": "../shared-conventions.json#/$defs/DateUtc"
+          },
+          {
+           "type": "null"
+          }
+         ],
+         "description": "Day of the change; null when no website named it."
+        },
+        "change": {
+         "type": "string",
+         "enum": [
+          "lowered",
+          "raised",
+          "firstRating",
+          "firstKnown",
+          "withdrawn",
+          "ratedAgain"
+         ],
+         "description": "What happened on that day."
+        }
+       }
+      },
+      "description": "The newest first, without a day last; of more than 100 the first and the newest 99."
+     },
+     "latest": {
+      "oneOf": [
+       {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+         "rating",
+         "on"
+        ],
+        "properties": {
+         "rating": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 10,
+          "description": "Rating the agency gives today, the same as in agencyRatings."
+         },
+         "on": {
+          "$ref": "../shared-conventions.json#/$defs/DateUtc",
+          "description": "Day on which the agency last said it."
+         }
+        }
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Latest rating with its day, also when it did not change; null without a valid rating or without a day."
+     }
+    }
+   },
+   "description": "Every known change of each agency, in the order of agencyRatings, then the agencies without a valid rating by their newest day. Empty when no rating is known."
+  },
+  "negativeWatches": {
+   "type": "array",
+   "maxItems": 20,
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "agency",
+     "agencyName"
+    ],
+    "properties": {
+     "agency": {
+      "$ref": "../shared-conventions.json#/$defs/RatingAgency",
+      "description": "Agency; other for one without a code."
+     },
+     "agencyName": {
+      "type": [
+       "string",
+       "null"
+      ],
+      "minLength": 1,
+      "maxLength": 100,
+      "description": "Short name of an agency without a code (agency other), in small letters, the same for all its names; null when it is unknown and for the five named agencies."
+     }
+    }
+   },
+   "description": "The agencies that watch their valid rating with a negative direction, in the order of agencyRatings: an early warning."
+  },
+  "earlyEnd": {
+   "oneOf": [
+    {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "from"
+     ],
+     "properties": {
+      "from": {
+       "oneOf": [
+        {
+         "$ref": "../shared-conventions.json#/$defs/DateUtc"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "First day, today or later, on which the company may pay back; null when no website names one that is still to come."
+      }
+     }
+    },
+    {
+     "type": "null"
+    }
+   ],
+   "description": "The company may pay the bond back before its end (call option); null when no website says so, which does not prove that it may not."
+  },
+  "paidLast": {
+   "type": [
+    "string",
+    "null"
+   ],
+   "enum": [
+    "subordinated",
+    "perpetual",
+    null
+   ],
+   "description": "Other lenders get their money first when the company fails: subordinated, or ranked as perpetual debt. null when no website says so."
+  },
+  "deepDiscount": {
+   "type": "boolean",
+   "description": "True when a website itself calls the bond a deep discount bond; never worked out from the coupon (FE-D-44). The app shows it only beside a coupon above 0."
   },
   "nextInterestDate": {
    "oneOf": [
@@ -201,6 +613,14 @@
     "null"
    ],
    "description": "True when the engine worked nextInterestDate out from payoutCycle, creditDay and maturityDate; false when a website gave it; null without a date."
+  },
+  "payoutPlan": {
+   "$ref": "./payout-plan.json",
+   "description": "Months left and payments of the facts of the websites. After an own payout cycle, credit day, maturity date or coupon the form asks getWatchMonths."
+  },
+  "liquidity": {
+   "$ref": "./liquidity.json",
+   "description": "How often the bond was traded on NSE, from the days already read; also given when no website knew the bond. While reading is true the page asks getLiquidity again."
   },
   "duplicateInWatchlist": {
    "type": [
@@ -231,7 +651,29 @@
   },
   "staleData": {
    "type": "boolean",
-   "description": "True when offline with last-known facts retained (failure expectation)."
+   "description": "True when offline with last-known facts retained (failure expectation), or when a fact of this answer comes from an earlier Fetch, or a rating that no website confirmed in this one."
+  },
+  "olderFacts": {
+   "type": "array",
+   "maxItems": 10,
+   "uniqueItems": true,
+   "items": {
+    "type": "string",
+    "enum": [
+     "company",
+     "rating",
+     "couponPercent",
+     "faceValue",
+     "payoutCycle",
+     "issuerType",
+     "listingStatus",
+     "maturityDate",
+     "creditDay",
+     "secured"
+    ],
+    "description": "Name of the fact in this answer."
+   },
+   "description": "The facts that make staleData true, in the order of the form: each comes from an earlier Fetch. rating stands once, also for the ratings of several agencies; secured stands for assetCover too. Empty or left out when staleData is false."
   },
   "factSources": {
    "type": "object",
@@ -245,9 +687,12 @@
     "faceValue",
     "payoutCycle",
     "secured",
+    "assetCover",
     "maturityDate",
     "creditDay",
-    "listingStatus"
+    "listingStatus",
+    "earlyEnd",
+    "paidLast"
    ],
    "description": "Website that gave each fact of this answer; null when no website gave it (DS-06).",
    "properties": {
@@ -339,6 +784,17 @@
      ],
      "description": "Website that gave secured."
     },
+    "assetCover": {
+     "oneOf": [
+      {
+       "$ref": "../shared-conventions.json#/$defs/SourceCode"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "description": "Website that gave assetCover."
+    },
     "maturityDate": {
      "oneOf": [
       {
@@ -371,8 +827,207 @@
       }
      ],
      "description": "Website that gave listingStatus."
+    },
+    "earlyEnd": {
+     "oneOf": [
+      {
+       "$ref": "../shared-conventions.json#/$defs/SourceCode"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "description": "Website that gave earlyEnd."
+    },
+    "paidLast": {
+     "oneOf": [
+      {
+       "$ref": "../shared-conventions.json#/$defs/SourceCode"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "description": "Website that gave paidLast."
     }
    }
+  },
+  "factDays": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "company",
+    "rating",
+    "agency",
+    "issuerType",
+    "couponPercent",
+    "faceValue",
+    "payoutCycle",
+    "secured",
+    "assetCover",
+    "maturityDate",
+    "creditDay",
+    "listingStatus",
+    "earlyEnd",
+    "paidLast"
+   ],
+   "properties": {
+    "company": {
+     "oneOf": [
+      {
+       "$ref": "../shared-conventions.json#/$defs/DateUtc"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "description": "Day in India on which that website last said company."
+    },
+    "rating": {
+     "oneOf": [
+      {
+       "$ref": "../shared-conventions.json#/$defs/DateUtc"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "description": "Day in India on which that website last said rating."
+    },
+    "agency": {
+     "oneOf": [
+      {
+       "$ref": "../shared-conventions.json#/$defs/DateUtc"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "description": "Day in India on which that website last said agency."
+    },
+    "issuerType": {
+     "oneOf": [
+      {
+       "$ref": "../shared-conventions.json#/$defs/DateUtc"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "description": "Day in India on which that website last said issuerType."
+    },
+    "couponPercent": {
+     "oneOf": [
+      {
+       "$ref": "../shared-conventions.json#/$defs/DateUtc"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "description": "Day in India on which that website last said couponPercent."
+    },
+    "faceValue": {
+     "oneOf": [
+      {
+       "$ref": "../shared-conventions.json#/$defs/DateUtc"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "description": "Day in India on which that website last said faceValue."
+    },
+    "payoutCycle": {
+     "oneOf": [
+      {
+       "$ref": "../shared-conventions.json#/$defs/DateUtc"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "description": "Day in India on which that website last said payoutCycle."
+    },
+    "secured": {
+     "oneOf": [
+      {
+       "$ref": "../shared-conventions.json#/$defs/DateUtc"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "description": "Day in India on which that website last said secured."
+    },
+    "assetCover": {
+     "oneOf": [
+      {
+       "$ref": "../shared-conventions.json#/$defs/DateUtc"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "description": "Day in India on which that website last said assetCover."
+    },
+    "maturityDate": {
+     "oneOf": [
+      {
+       "$ref": "../shared-conventions.json#/$defs/DateUtc"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "description": "Day in India on which that website last said maturityDate."
+    },
+    "creditDay": {
+     "oneOf": [
+      {
+       "$ref": "../shared-conventions.json#/$defs/DateUtc"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "description": "Day in India on which that website last said creditDay."
+    },
+    "listingStatus": {
+     "oneOf": [
+      {
+       "$ref": "../shared-conventions.json#/$defs/DateUtc"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "description": "Day in India on which that website last said listingStatus."
+    },
+    "earlyEnd": {
+     "oneOf": [
+      {
+       "$ref": "../shared-conventions.json#/$defs/DateUtc"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "description": "Day in India on which that website last said earlyEnd."
+    },
+    "paidLast": {
+     "oneOf": [
+      {
+       "$ref": "../shared-conventions.json#/$defs/DateUtc"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "description": "Day in India on which that website last said paidLast."
+    }
+   },
+   "description": "For each fact with a website in factSources the day on which it last said the fact; before the day of fetchedAt = an older fact (DS-06, FEAT-250). null without a website and for a fact stored before version 3."
   },
   "fetchedAt": {
    "oneOf": [
@@ -384,6 +1039,17 @@
     }
    ],
    "description": "Time the websites answered; null when notFound (DS-06)."
+  },
+  "ownValues": {
+   "oneOf": [
+    {
+     "$ref": "./own-values.json"
+    },
+    {
+     "type": "null"
+    }
+   ],
+   "description": "Own values already saved with this bond at any broker; null when the bond is not watched or has none. The facts of this answer stay those of the websites."
   }
  }
 }

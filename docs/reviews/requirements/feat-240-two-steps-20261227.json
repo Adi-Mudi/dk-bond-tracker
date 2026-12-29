@@ -1,0 +1,65 @@
+{
+ "id": "feat-240-two-steps-20261227",
+ "kind": "review_record",
+ "title": "FEAT-240 is built in two steps, before the test of the Developer",
+ "version": "0.1.0-dev.1+feat-240-two-steps",
+ "date": "2026-12-27",
+ "author": "Claude (helper Builder 2), PROVISIONAL; not audited yet",
+ "order": "the Developer, 2026-12-27: \"You should complete everything fully, then we need to go for testing.\" One test with every locked design in the app",
+ "steps": {
+  "1": "the messages under Rating, Rating history, Extra support (CE), No end date, Already ended, the box Security with tag and window, the name of an agency, the watch in rating_watch",
+  "2": "the edit icon and own values (FE-D-17), with Save (FEAT-021)"
+ },
+ "places": [
+  {
+   "place": "docs/specs/FEAT-240.md",
+   "what": "0.11.0, first time on this branch: \"Two steps\" in §11 names the step of 28 requirements, 37 criteria and 101 test cases; DBC-32 in §4 and §11; the cover columns in database version 3"
+  },
+  {
+   "place": "docs/planning/feature-inventory.csv and .html",
+   "what": "the note of FEAT-240"
+  },
+  {
+   "place": "docs/planning/test-plan.md",
+   "what": "9.1a: which tests come with which step; version 3 in place of 4"
+  },
+  {
+   "place": "RTM",
+   "what": "one line in the changelog; no row changed"
+  },
+  {
+   "place": "docs/reviews/requirements/gen_feature_spec.py",
+   "what": "it reads the operations of a feature without a contract link from the feature list, as gen_handoff_files.py does; before it guessed getBonds and moveBond for FEAT-240"
+  }
+ ],
+ "dbc_32": "the Developer, 2026-12-26: only a bond on the Watchlist or in the Portfolio keeps its facts and ratings. FEAT-237 changes the rule in the requirement and database documents (CR-041); here only the spec of FEAT-240 follows",
+ "with_the_code": [
+  {
+   "place": "contracts/openapi.yaml, lookup.json",
+   "what": "assetCover, agencyName, agencyRatings with the day, agenciesDiffer, ratingSignals, ratingHistory, negativeWatches, noEndDate; step 1"
+  },
+  {
+   "place": "db/on-device/v003 and design/db",
+   "what": "six cover columns and the view, with their own change request; step 1"
+  }
+ ],
+ "not_needed": [
+  {
+   "place": "CR-036 and the record of decision 18",
+   "reason": "they name database version 4: dated history; the decision log of the spec has the change"
+  },
+  {
+   "place": "the locked boards",
+   "reason": "no picture changed"
+  }
+ ],
+ "open": [
+  "docs/specs/FEAT-009.md §4, the line \"depends on\": it needs FEAT-241 and comes as FEAT-009 0.58.0 when FEAT-237 with FEAT-009 0.57.0 is merged into this branch",
+  "at Stop 1: no box of the support at D(CE); the fourth row; \"Rated again\""
+ ],
+ "replaced": {
+  "date": "2026-12-27",
+  "by": "decision of the main terminal (PROVISIONAL)",
+  "what": "step 2 is a feature of its own: FEAT-242 Edit a fetched value. FEAT-240 0.12.0 is only step 1, Rating messages and Security box. This record stays as history."
+ }
+}

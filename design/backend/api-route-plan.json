@@ -2,15 +2,15 @@
   "id": "backend_api_route_plan",
   "kind": "backend_design_route_plan",
   "title": "API route plan — every operation, one section per feature",
-  "version": "2.2.4+twelve-websites",
+  "version": "2.5.0+sync-shows-what-changed",
   "status": "draft",
   "stage": 2,
   "generated_by": "tools/be-design/gen_plans.py",
   "sources": [
-    "contracts/openapi.yaml v0.6.0",
+    "contracts/openapi.yaml v0.7.0",
     "design/db/coverage/crud-matrix.csv",
     "docs/planning/feature-inventory.html",
-    "design/backend/layers/layers.json 2.2.2+twelve-websites"
+    "design/backend/layers/layers.json 2.4.0+last-look-at-a-bond"
   ],
   "rules": [
     "Request ID middleware tags the request; every log line carries it (errors-and-logs.json).",
@@ -92,6 +92,31 @@
             "400",
             "401",
             "409",
+            "413",
+            "415",
+            "422",
+            "500",
+            "default"
+          ]
+        },
+        {
+          "method": "PATCH",
+          "path": "/bonds/{bondId}",
+          "operationId": "updateBond",
+          "checks": [
+            "N",
+            "I",
+            "V"
+          ],
+          "service": "WatchlistService.update_bond",
+          "gateway": null,
+          "answers": [
+            "200",
+            "400",
+            "401",
+            "404",
+            "409",
+            "412",
             "413",
             "415",
             "422",
@@ -234,6 +259,24 @@
         },
         {
           "method": "GET",
+          "path": "/watch/bonds/{bondId}",
+          "operationId": "getWatchDetail",
+          "checks": [
+            "N",
+            "V"
+          ],
+          "service": "WatchlistService.get_watch_detail",
+          "gateway": null,
+          "answers": [
+            "200",
+            "401",
+            "404",
+            "500",
+            "default"
+          ]
+        },
+        {
+          "method": "GET",
           "path": "/watch/months",
           "operationId": "getWatchMonths",
           "checks": [
@@ -244,7 +287,67 @@
           "gateway": null,
           "answers": [
             "200",
+            "400",
             "401",
+            "500",
+            "default"
+          ]
+        },
+        {
+          "method": "GET",
+          "path": "/watch/liquidity",
+          "operationId": "getLiquidity",
+          "checks": [
+            "N",
+            "V"
+          ],
+          "service": "WatchlistService.get_liquidity",
+          "gateway": null,
+          "answers": [
+            "200",
+            "400",
+            "401",
+            "500",
+            "default"
+          ]
+        },
+        {
+          "method": "POST",
+          "path": "/watch/bonds/{bondId}/seen",
+          "operationId": "markChangesSeen",
+          "checks": [
+            "N",
+            "I",
+            "V"
+          ],
+          "service": "WatchlistService.mark_changes_seen",
+          "gateway": null,
+          "answers": [
+            "204",
+            "401",
+            "404",
+            "500",
+            "default"
+          ]
+        },
+        {
+          "method": "POST",
+          "path": "/watch/sort",
+          "operationId": "setWatchSort",
+          "checks": [
+            "N",
+            "I",
+            "V"
+          ],
+          "service": "WatchlistService.set_watch_sort",
+          "gateway": null,
+          "answers": [
+            "204",
+            "400",
+            "401",
+            "413",
+            "415",
+            "422",
             "500",
             "default"
           ]
@@ -290,31 +393,6 @@
             "200",
             "401",
             "404",
-            "500",
-            "default"
-          ]
-        },
-        {
-          "method": "PATCH",
-          "path": "/bonds/{bondId}",
-          "operationId": "updateBond",
-          "checks": [
-            "N",
-            "I",
-            "V"
-          ],
-          "service": "PortfolioService.update_bond",
-          "gateway": null,
-          "answers": [
-            "200",
-            "400",
-            "401",
-            "404",
-            "409",
-            "412",
-            "413",
-            "415",
-            "422",
             "500",
             "default"
           ]
@@ -1298,8 +1376,8 @@
     }
   ],
   "totals": {
-    "paths": 48,
-    "operations": 58,
+    "paths": 52,
+    "operations": 62,
     "features": 13
   }
 }

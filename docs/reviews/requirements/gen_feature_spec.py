@@ -13,7 +13,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[3]
 P = lambda p: ROOT / p
-VERSION = "1.0.0+scaffold"
+VERSION = "1.0.1+operations-from-the-list"
 TEMPLATE = "1.0.0"
 
 HEADER = ["Feature", "Spec version", "Status", "Template", "User story", "Page and design", "Contract", "Tables",
@@ -31,7 +31,7 @@ TODO = "✎"
 STATUSES = ["Draft-outline", "Draft", "In review", "Approved", "Verified", "Deprecated", "Superseded", "Retired"]
 MONEY_PAGES = {"Dashboard", "Portfolio", "Watchlist", "Goals"}
 SCREENLESS = {"Engine (no screen)", "App frame (contract)"}
-MIGRATES = {"FEAT-237", "FEAT-240"}
+MIGRATES = {"FEAT-237", "FEAT-240", "FEAT-242"}
 
 
 def rows(path):
@@ -40,9 +40,11 @@ def rows(path):
 
 def load():
     import yaml
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    import gen_handoff_files
     src = {"inv": {r["Feature ID"]: r for r in rows("docs/planning/feature-inventory.csv")},
            "map": {r["Feature ID"]: r for r in rows("docs/planning/feature-component-map.csv")},
-           "cov": {r["id"]: r for r in rows("design/backend/inputs/coverage.csv") if r["kind"] == "feature"},
+           "cov": gen_handoff_files.coverage(),  # the same operations as the feature list, never the guess of the coverage
            "comp": {r["Component ID"]: r for r in rows("docs/planning/component-inventory.csv")},
            "ent": {r["entity"]: r["glossary_term"] for r in rows("design/db/coverage/entities.csv")},
            "pii": {(r["table"], r["column"]) for r in rows("design/db/governance/classification.csv") if r["personal_data"].startswith("yes")},
@@ -140,7 +142,6 @@ NFR_RULES = [
     ("NFR-UX-001", lambda f, c: f["Page"] not in SCREENLESS),
     ("NFR-UX-002", lambda f, c: f["Page"] not in SCREENLESS),
     ("NFR-UX-003", lambda f, c: f["Page"] not in SCREENLESS),
-    ("NFR-UX-006", lambda f, c: f["Page"] not in SCREENLESS),
 ]
 IR_RULES = [
     ("IR-001", lambda f, c: f["Page"] not in SCREENLESS),
@@ -148,7 +149,6 @@ IR_RULES = [
     ("IR-003", lambda f, c: "Source" in gw(c)),
     ("IR-004", lambda f, c: "Google" in gw(c)),
     ("IR-007", lambda f, c: "GitHub" in gw(c)),
-    ("IR-011", lambda f, c: f["Page"] not in SCREENLESS),
 ]
 DC_RULES = [
     ("DC-001", lambda f, c: True),

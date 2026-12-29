@@ -2,11 +2,11 @@
 
 Run:  python3 -m unittest tests/integration/test_p8_examples.py   (from the worktree root)
 1. Spec examples: the Given/When/Then examples of the requirements, loaded as sample rows (0 key / null / FK conflicts).
-2. Edge rows: for EVERY one of the 17 entities, ≥ 3 edge rows — all optional values empty · every limited text at its
+2. Edge rows: for EVERY one of the 18 entities, ≥ 3 edge rows — all optional values empty · every limited text at its
    maximum (and +1 refused) · a boundary row (IST/UTC day boundary, leap day, month edge, maximum children).
 """
 import json, os, re, sqlite3, sys, unittest
-from datetime import datetime, timezone
+from datetime import date, datetime, timedelta, timezone
 sys.path.insert(0, os.path.dirname(__file__))
 from test_p2_rules import Base, ROOT, SRC, uid  # noqa: E402
 
@@ -34,7 +34,7 @@ class Rows(Base):
 
     def minimal(self, table, k):
         """The required columns only — every optional value empty."""
-        b = None if table in ("issuer_company", "data_source", "goal", "fetch_run", "job_run", "feedback_outbox", "update_check", "app_settings") else self.parents(k)
+        b = None if table in ("issuer_company", "data_source", "goal", "fetch_run", "job_run", "feedback_outbox", "update_check", "app_settings", "market_day", "market_trade") else self.parents(k)
         if table == "issuer_company":
             return {"id": uid("XIC", k), "issuer_code": f"{k:03d}Y"}
         if table == "data_source":
@@ -43,6 +43,8 @@ class Rows(Base):
             return None   # created by parents(); minimal = id, isin, issuer_company_id, last_fetched_at (checked in test_minimal)
         if table == "instrument_change":
             return {"id": uid("XCH", k), "bond_instrument_id": b, "data_source_id": SRC, "changed_field": "credit_rating", "changed_at": 1}
+        if table == "instrument_rating":
+            return {"id": uid("XRA", k), "bond_instrument_id": b, "rating_agency": "care", "statement_kind": "ended", "first_seen_at": 1, "last_seen_at": 1}
         if table == "goal":
             return {"id": uid("XGO", k), "goal_name": "G", "monthly_amount_minor": 0, "start_on": "2026-01-01", "end_on": "2026-01-02", "goal_status": "active"}
         if table == "bond_position":
@@ -73,6 +75,12 @@ class Rows(Base):
             return {"id": uid("XFO", k), "idempotency_key": UUID.format(k), "message_body": "x", "route": "email", "submitted_at": 1}
         if table == "update_check":
             return {"id": uid("XUC", k), "install_key": uid("XIK", k)}
+        if table in ("market_day", "market_trade"):
+            day = {"trade_on": str(date(2026, 1, 1) + timedelta(days=k)), "day_outcome": "read", "read_at": 1}
+            if table == "market_day":
+                return day
+            self.ins("market_day", day)
+            return {"trade_on": day["trade_on"], "isin": f"INE{k:03d}Z07{k:03d}", "bonds_traded": 0, "value_minor": 0, "trades": 1}
         raise KeyError(table)
 
 ENTITIES = [t["name"] for t in ERD["tables"]]
@@ -86,7 +94,7 @@ class EdgeRows(Rows):
         return r
 
     def test_every_entity_has_edge_rows(self):
-        self.assertEqual(len(ENTITIES), 17)
+        self.assertEqual(len(ENTITIES), 20)
 
     def test_edge1_all_optional_empty(self):
         for k, t in enumerate(ENTITIES, 1):

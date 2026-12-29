@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Version | 0.1.0 · 2026-12-20 |
+| Version | 0.1.4 · 2026-12-28 |
 | Status | approved by the Developer, 2026-12-20 (FE-D-11) |
 | Source | `docs/reviews/fe-design/shared-components.proposed.json`; change that file first, then this page |
 
@@ -19,7 +19,7 @@ A shared part is built once and used on two or more pages. This is the only list
 | 5 | AppTextField | Watchlist, Portfolio, Goals, Search | text, money, note, read-only; label, helper and error text are part of it | yes | E9 · 1, 2, 6, 7, 8, 40 · E9 |  |
 | 6 | SegmentedTabs | Dashboard, Portfolio, Watchlist, Goals, Settings (option row) | with counts; as option row (S4) | yes | E3 · 33 · KIT33, E3 |  |
 | 7 | StatusPill | Dashboard, Portfolio, Watchlist, Goals, Search, Alerts | danger, due, paid, scheduled, matured | yes | E13 · 18, 19 · E13, KIT19 |  |
-| 8 | AppCard | every page | plain, with a coloured edge, tappable | yes | – · 26 · W1, D4, F3 |  |
+| 8 | AppCard | every page | plain, danger, danger with a coloured edge, tappable, with a grey title band (CardBand, FE-D-40) | yes | – · 26 · W1, D4, F3 | built: `apps/frontend/lib/core/widgets/app_card.dart`; every outer card of every page uses it and no page draws its own (FE-D-39, AF-A14) |
 | 9 | MessageBanner | every page | info, warning, error with Try again | yes | E11 · 30, 31 · E11, KIT31, S9 |  |
 | 10 | EmptyState | every page with a list | — | yes | E12 · 32 · E12, Q9 |  |
 | 11 | BackBar | Alerts, Settings, Portfolio, Dashboard, Watchlist | with or without ⋮ menu |  | – · – · AL-SUB, D12 |  |
@@ -30,7 +30,7 @@ A shared part is built once and used on two or more pages. This is the only list
 | 16 | ChoiceChips | Watchlist, Portfolio | with or without free text |  | – · 5, 25 · F18, F20 |  |
 | 17 | AppSwitch | Settings, Portfolio | two-value (10 % / 0 %) |  | E18 · – · E18 |  |
 | 18 | ReadOut | Watchlist, Goals, Portfolio | — |  | – · 9 · KIT9, G4 |  |
-| 19 | FilterChips | Dashboard, Portfolio, Alerts, Search | with counts |  | – · – · F1, D2, A1 |  |
+| 19 | FilterChips | Dashboard, Portfolio, Watchlist, Alerts, Search | with counts |  | – · – · F1, D2, A1 | built: `apps/frontend/lib/core/widgets/filter_chips.dart` (FE-D-42) |
 | 20 | TagChip | Watchlist, Portfolio, Search, Settings | tag, rating, auto / you enter, locked, coming soon |  | – · 17, 20, 21, 22 · W6, Q-YLD |  |
 | 21 | CountBadge | every page (bell, tabs) | hidden at zero |  | E20 · 24 · E20 |  |
 | 22 | InitialsAvatar | no page since 2026-12-25; the round DK sign is part of GlassTitle (FE-D-15) | — |  | E22 · – · E22 |  |
@@ -40,7 +40,7 @@ A shared part is built once and used on two or more pages. This is the only list
 | 26 | ThinDivider | every page | — |  | E19 · – · E19 |  |
 | 27 | ProgressRail | Goals, Portfolio, Search | — |  | E14 · – · E14 |  |
 | 28 | AppBottomSheet | Watchlist, Portfolio, More | — |  | – · 35 · F13 |  |
-| 29 | AppDialog | Watchlist, About | — |  | – · 36 · KIT36, B5 |  |
+| 29 | AppDialog | Watchlist, About | — |  | – · 36 · KIT36, B5, W16, W18 |  |
 | 30 | OverflowMenu | Watchlist, Goals | — |  | E10 · 37 · E10 |  |
 | 31 | FetchState | Watchlist, Search | found, checking, offline, not found |  | – · 39 · – |  |
 | 32 | AlertCard | Alerts, Watchlist | one line, with advice |  | – · 27 · KIT27, A2 |  |
@@ -55,7 +55,7 @@ These stay in the folder of their own page.
 | Old numbers (essentials · components) | Why |
 |---|---|
 | E5, E6, E7 · – | only on Goals; stay in the Goals folder (app_essentials scope note) |
-| E16 · – | only on Watchlist (Add Bond, "Secured"); stays in the Watchlist folder |
+| E16 · – | only on Watchlist (Add Bond, the old tick "Secured"); no longer used since the box Security (FE-D-26) |
 | E17 · 23 | only in the broker comparison, a later version (WL-D6) |
 | E21 · – | a phone has no mouse pointer; help is a text line |
 | – · 16, 29 | only on Watchlist; stay in the Watchlist folder |

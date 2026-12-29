@@ -10,3 +10,4 @@
 - Alternatives: regenerate version 1 (refused: it is on a phone, the file would never change there); store the two cycles as null (refused: a known fact would be lost and the payment dates would be wrong); drop the CHECK (refused: the database keeps the value lists itself).
 - Risk: high (table rebuild). Proof: `tests/integration/test_p15_cr024.py` upgrades ten years of rows and compares every row; `apps/backend/tests/test_database_upgrade.py` proves the copy.
 - Consequences: 17 tables, 2 views, 24 indexes and 62 triggers as before; 12 websites; `user_version` 2.
+- Addition 2026-12-26 (CR-041, DBC-49): the copy `bonds.before-v2.db` lives 30 days. The version that made it wrote no time, so its 30 days begin at the first start of the version with this rule.

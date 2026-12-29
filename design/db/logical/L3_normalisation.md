@@ -43,7 +43,8 @@
 | Goal health, target, total months, saved amount, pace; bond tenure | Already not stored (L2). |
 | `bond_instrument.last_fetched_at` (L6) | Cannot be derived: per-source snapshots are purged daily, so the last successful fetch of this ISIN would be lost. |
 | `issuer_company.normalised_name` (L6) | Derived from `company_name`, kept on purpose so the database can enforce B1 mechanism 2; Physical makes it a generated column, so it can never disagree with the name. |
-| `bond_instrument.dissenting_rating` (L6) | A fact of the merge (another source disagreed); not derivable after the raw-data purge (contract ratingAudit). |
+| `bond_instrument.dissenting_rating` (L6) | No longer read since version 3 (CR-031): every rating stands in `instrument_rating`, one row for each sentence of one website in one unbroken run (contract ratingAudit); dropped in a later version. |
+| `bond_position.broker_key` (CR-031) | Generated column, so it can never disagree with `broker_name`; one key for the three names of one broker (rule B1). |
 
 ### BCNF
 
@@ -114,7 +115,7 @@ Each table was walked for the three anomalies with the edge rows of `tests/integ
 |---|---|---|
 | Insert | none | no table needs an unrelated fact to insert a row: a bond instrument is saved bare (DBC-39), a position without a goal, a holding without payments |
 | Update | none | every fact is stored once (one home per fact, conceptual §6); totals and statuses are computed (DBC-31), so no second copy can drift |
-| Delete | none | removing a watching position removes only its own rows (B6); history and facts are never deleted (B5, B11, DBC-32) |
+| Delete | none | removing a watching position removes its own rows (B6); with the last position the bond goes too, with its facts, ratings and history (DBC-32, CR-041); while the bond is in use nothing of it is deleted (B5, B11) |
 
 ## 9. Denormalisation register (checklist S7-7.18)
 
@@ -122,4 +123,4 @@ Each table was walked for the three anomalies with the edge rows of `tests/integ
 |---|---|---|---|---|---|
 | D1 | `issuer_company.normalised_name` | `company_name` | Physical: a GENERATED column, so the database computes it; it cannot be written by hand | none needed (cannot drift); `test_p2_rules` checks B1 mechanism 2 | lets the database enforce B1 (same company by name) with a UNIQUE index instead of trusting the engine |
 
-The other "checked and kept" items in §3 (`last_fetched_at`, `dissenting_rating`, `company_limit_buffer_minor`, snapshot fact columns, `alert.severity`) are **not** denormalisations: each is its own fact that cannot be derived after the raw-data purge or the raise time (reasons in §3). No table is below 3NF, so no denormalisation ADR is needed.
+The other "checked and kept" items in §3 (`last_fetched_at`, the rows of `instrument_rating`, `company_limit_buffer_minor`, snapshot fact columns, `alert.severity`) are **not** denormalisations: each is its own fact that cannot be derived after the raw-data purge or the raise time (reasons in §3). No table is below 3NF, so no denormalisation ADR is needed.

@@ -1,0 +1,86 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://dk-bond-tracker.local/contracts/schemas/payout-plan.json",
+ "title": "PayoutPlan",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "maturityDate",
+  "noEndDate",
+  "ended",
+  "monthsLeft",
+  "daysLeft",
+  "endsSoon",
+  "paymentsLeft",
+  "nextInterestDate",
+  "nextInterestEstimated"
+ ],
+ "properties": {
+  "maturityDate": {
+   "oneOf": [
+    {
+     "$ref": "../shared-conventions.json#/$defs/DateUtc"
+    },
+    {
+     "type": "null"
+    }
+   ],
+   "description": "Maturity date that was used; null without one."
+  },
+  "noEndDate": {
+   "type": "boolean",
+   "description": "True when the bond has no end date; monthsLeft, daysLeft and paymentsLeft are then null."
+  },
+  "ended": {
+   "type": "boolean",
+   "description": "True when maturityDate is before today in India: no interest is left."
+  },
+  "monthsLeft": {
+   "type": [
+    "integer",
+    "null"
+   ],
+   "minimum": 0,
+   "description": "Whole months from today in India to maturityDate; 0 = less than one month, the page shows daysLeft. From the last day of a month to the last day of a later one counts as whole months. null without a date and for an ended bond."
+  },
+  "daysLeft": {
+   "type": [
+    "integer",
+    "null"
+   ],
+   "minimum": 0,
+   "description": "Days from today in India to maturityDate, 0 = today. null without a date and for an ended bond."
+  },
+  "endsSoon": {
+   "type": "boolean",
+   "description": "True when the bond ends in 90 days or less, today included; false for an ended bond and without a date."
+  },
+  "paymentsLeft": {
+   "type": [
+    "integer",
+    "null"
+   ],
+   "minimum": 0,
+   "description": "Interest payments from today to the end, today included: 1 for atMaturity, 0 for a coupon of 0 and an ended bond. null when payoutCycle or the end is not known, or without an end date."
+  },
+  "nextInterestDate": {
+   "oneOf": [
+    {
+     "$ref": "../shared-conventions.json#/$defs/DateUtc"
+    },
+    {
+     "type": "null"
+    }
+   ],
+   "description": "Next interest payment, today or later; for atMaturity the maturity date. null when it is not known and for a bond that pays no interest any more."
+  },
+  "nextInterestEstimated": {
+   "type": [
+    "boolean",
+    "null"
+   ],
+   "description": "True when the engine worked nextInterestDate out; false when a website gave it; null without a date."
+  }
+ },
+ "description": "Months left, payments left and next interest of one bond, worked out by the engine when read (ILF-10, FEAT-247). The app never counts them itself."
+}

@@ -1,7 +1,7 @@
 {
-  "title": "DK Bond Tracker · conceptual · v0.2.5 · 2026-12-10",
-  "version": "0.2.6+seventeen-websites",
-  "date": "2026-12-10",
+  "title": "DK Bond Tracker · conceptual · v0.3.0 · 2026-12-26",
+  "version": "0.3.0-dev.2+rating-of-every-agency",
+  "date": "2026-12-26",
   "database": "generic",
   "tables": [
     {
@@ -388,6 +388,114 @@
           "comment": ""
         }
       ]
+    },
+    {
+      "id": "BtvnBeSgvsVFym8ChbwK0",
+      "name": "Instrument Rating",
+      "x": 60,
+      "y": 880,
+      "locked": false,
+      "fields": [
+        {
+          "id": "vOdA3LcPCddPG7dH5yd-s",
+          "name": "instrument rating identity — one per bond and agency",
+          "type": "",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "MnTR2yNDC1pFTE-lo2M2Q",
+          "name": "rates bond instrument",
+          "type": "",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "mfWzrWTkiZ0HUeV7TVbrg",
+          "name": "said by data source",
+          "type": "",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": ""
+        }
+      ],
+      "comment": "",
+      "indices": [],
+      "color": "#175e7a"
+    },
+    {
+      "id": "T0050cdm2",
+      "name": "Market Day",
+      "x": 1100,
+      "y": 560,
+      "locked": false,
+      "fields": [
+        {
+          "id": "F0051cdm2",
+          "name": "market day identity — one per weekday asked",
+          "type": "",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": ""
+        }
+      ],
+      "comment": "",
+      "indices": [],
+      "color": "#5b5b7a"
+    },
+    {
+      "id": "T0052cdm2",
+      "name": "Market Trade",
+      "x": 1100,
+      "y": 760,
+      "locked": false,
+      "fields": [
+        {
+          "id": "F0053cdm2",
+          "name": "market trade identity — one per day and ISIN",
+          "type": "",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "F0054cdm2",
+          "name": "belongs to market day",
+          "type": "",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": ""
+        }
+      ],
+      "comment": "",
+      "indices": [],
+      "color": "#5b5b7a"
     }
   ],
   "relationships": [
@@ -533,6 +641,45 @@
       "endParticipation": "optional",
       "updateConstraint": "No action",
       "deleteConstraint": "No action"
+    },
+    {
+      "id": "LYUXCdx449DH4vrBSBGW5",
+      "name": "rates / is rated by",
+      "startTableId": "BtvnBeSgvsVFym8ChbwK0",
+      "startFieldId": "MnTR2yNDC1pFTE-lo2M2Q",
+      "endTableId": "T0005cdm2",
+      "endFieldId": "F0006cdm2",
+      "cardinality": "many_to_one",
+      "updateConstraint": "No action",
+      "deleteConstraint": "No action",
+      "startParticipation": "mandatory",
+      "endParticipation": "optional"
+    },
+    {
+      "id": "VZz90DWyCWuyuizYnDHN7",
+      "name": "is said by / says",
+      "startTableId": "BtvnBeSgvsVFym8ChbwK0",
+      "startFieldId": "mfWzrWTkiZ0HUeV7TVbrg",
+      "endTableId": "T0001cdm2",
+      "endFieldId": "F0002cdm2",
+      "cardinality": "many_to_one",
+      "updateConstraint": "No action",
+      "deleteConstraint": "No action",
+      "startParticipation": "optional",
+      "endParticipation": "optional"
+    },
+    {
+      "id": "R0055cdm2",
+      "name": "belongs to / holds",
+      "startTableId": "T0052cdm2",
+      "startFieldId": "F0054cdm2",
+      "endTableId": "T0050cdm2",
+      "endFieldId": "F0051cdm2",
+      "cardinality": "many_to_one",
+      "startParticipation": "mandatory",
+      "endParticipation": "optional",
+      "updateConstraint": "No action",
+      "deleteConstraint": "No action"
     }
   ],
   "areas": [
@@ -542,7 +689,7 @@
       "x": 30,
       "y": 20,
       "width": 380,
-      "height": 960,
+      "height": 1000,
       "color": "#175e7a",
       "locked": false
     },
@@ -564,6 +711,16 @@
       "width": 340,
       "height": 480,
       "color": "#7a5a17",
+      "locked": false
+    },
+    {
+      "id": 3,
+      "name": "D · Market days (read from NSE, any bond)",
+      "x": 1070,
+      "y": 520,
+      "width": 340,
+      "height": 480,
+      "color": "#5b5b7a",
       "locked": false
     }
   ],
@@ -574,7 +731,7 @@
       "x": 30,
       "y": 20,
       "width": 380,
-      "height": 960,
+      "height": 1000,
       "color": "#175e7a",
       "locked": false
     },
@@ -596,6 +753,16 @@
       "width": 340,
       "height": 480,
       "color": "#7a5a17",
+      "locked": false
+    },
+    {
+      "id": 3,
+      "name": "D · Market days (read from NSE, any bond)",
+      "x": 1070,
+      "y": 520,
+      "width": 340,
+      "height": 480,
+      "color": "#5b5b7a",
       "locked": false
     }
   ],
@@ -652,7 +819,7 @@
       "height": 230,
       "color": "#d9f2e6",
       "title": "Retention · midnight",
-      "content": "Bond Instrument, Issuer Company and Data Source are permanent — never cleared. Midnight: raw scraped per-source data (full field set, one day only) is cleared. Watchlist Entries are never deleted automatically. No automatic re-fetch: fetching is fully MANUAL (ISIN entry or the refresh icon). A missed night catches up on next app open, once per date."
+      "content": "Data Source is permanent. Only What the Owner Keeps (DBC-32, CR-041): a bond stays in the Portfolio for good, on the Watchlist until its last entry is removed, and 24 hours when it was only looked up; then the bond goes with its ratings and history, and its company with its last bond. Midnight: raw scraped per-source data (full field set, one day only) is cleared. Watchlist Entries are never deleted automatically. No automatic re-fetch: fetching is fully MANUAL (ISIN entry or the refresh icon). A missed night catches up on next app open, once per date."
     },
     {
       "id": 6,

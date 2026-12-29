@@ -66,7 +66,7 @@
 
 ## 5. Size (Step 4.4)
 - Empty schema: 308 KB.
-- **Heavy volume** (250 holdings × 10 years = 30,000 payments, 5,400 alerts, 20,000 log rows): **12.2 MB**.
+- **Heavy volume** (250 holdings × 10 years = 30,000 payments, 5,400 alerts, 20,000 log rows): **12.2 MB**, plus the rating sentences, estimated 36.4 MB (404 bytes × 90,000 rows; CR-031), together 48.6 MB.
 
 That is small for a phone and for a Drive backup.
 

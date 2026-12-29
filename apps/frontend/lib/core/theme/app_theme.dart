@@ -10,6 +10,7 @@ abstract final class AppColor {
   static const ink = Color(0xFF18212C);
   static const slate = Color(0xFF525F70);
   static const accent = Color(0xFF28595B);
+  static const accentSoft = Color(0xFFE1EFEF);
   static const onAccent = Color(0xFFFFFFFF);
   static const error = Color(0xFF9C3B44);
   static const errorSoft = Color(0xFFFCE8E6);
@@ -19,6 +20,13 @@ abstract final class AppColor {
   static const warningSoft = Color(0xFFFEF3D6);
   static const notice = Color(0xFFFFC233);
   static const alarm = Color(0xFFC62828);
+  static const isin = Color(0xFF2A4A9C);
+  static const isinSoft = Color(0xFFE7EDFB);
+  static const months = Color(0xFF6A3A93);
+  static const monthsSoft = Color(0xFFF0E6F8);
+  static const undo = Color(0xFF9FE0D6);
+  static const cardLine = Color(0xFF7B8B9C);
+  static const cardBand = Color(0xFFE3E9EE);
 }
 
 /// Text styles; pages never set a size themselves.
@@ -142,6 +150,7 @@ abstract final class AppSize {
   static const double iconAdd = 26;
   static const double dot = 6;
   static const double sign = 10;
+  static const double ring = 38;
   static const double avatar = 28;
   static const double fabBottom = 104;
 }

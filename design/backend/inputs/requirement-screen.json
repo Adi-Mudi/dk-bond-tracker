@@ -6,9 +6,9 @@
   "standard": "ISO/IEC/IEEE 29148:2018 §5.2.5 (individual) and §5.2.6 (set)",
   "inputs": {
     "prd": "docs/planning/dk_bond_tracker_global_prd_20261130.json",
-    "prd_version": "1.5.2+ended-ratings",
+    "prd_version": "1.6.0+watchlist-page",
     "coverage": "design/backend/inputs/coverage.csv",
-    "prd_md5": "dbbeb2fd1d8f03cda074ecab32821647"
+    "prd_md5": "370736ab0f40e9e22b9b54c3d79f32ef"
   },
   "scope": "requirements with coverage status linked or inferred (used by the backend); no-backend and deferred rows are front-end or held",
   "method": {
@@ -21,15 +21,15 @@
     "accepted": "requirement status accepted"
   },
   "set_checks": {
-    "complete": "57 of 58 contract operations used by a feature or requirement; getHealth is an engine probe (coverage-report.md)",
+    "complete": "58 of 59 contract operations used by a feature or requirement; getHealth is an engine probe (coverage-report.md)",
     "consistent": "one conflict found and settled: display date format WL-X4 prevails over design/db/inputs/inputs_baseline.md §10 (inputs.json S2-L3-4.9)",
     "bounded": "scope and out-of-scope recorded (inputs.json scope)",
     "affordable": "no running cost; single device (inputs.json S2-L3-4.6)"
   },
   "totals": {
-    "screened": 174,
-    "pass": 154,
-    "pass-with-note": 20,
+    "screened": 196,
+    "pass": 149,
+    "pass-with-note": 47,
     "fail": 0
   },
   "items": [
@@ -73,7 +73,7 @@
       "coverage": "inferred",
       "operations": "getDashboard",
       "checks": {
-        "singular": true,
+        "singular": false,
         "unambiguous": true,
         "verifiable": true,
         "traceable": true,
@@ -81,8 +81,8 @@
         "feasible": true,
         "accepted": true
       },
-      "result": "pass",
-      "note": ""
+      "result": "pass-with-note",
+      "note": "compound: 2 SHALL clauses in one item (not singular); each clause is clear and testable on its own, so the backend tests each clause separately (id.a, id.b, ...); split proposed to the requirements owner at the next PRD revision"
     },
     {
       "id": "AF-A5",
@@ -187,12 +187,12 @@
       "note": ""
     },
     {
-      "id": "WL-C2",
+      "id": "WL-B3",
       "area": "Watchlist",
-      "coverage": "linked",
-      "operations": "lookupIsin",
+      "coverage": "inferred",
+      "operations": "dismissAlert",
       "checks": {
-        "singular": true,
+        "singular": false,
         "unambiguous": true,
         "verifiable": true,
         "traceable": true,
@@ -200,8 +200,25 @@
         "feasible": true,
         "accepted": true
       },
-      "result": "pass",
-      "note": ""
+      "result": "pass-with-note",
+      "note": "compound: 3 SHALL clauses in one item (not singular); each clause is clear and testable on its own, so the backend tests each clause separately (id.a, id.b, ...); split proposed to the requirements owner at the next PRD revision"
+    },
+    {
+      "id": "WL-C2",
+      "area": "Watchlist",
+      "coverage": "linked",
+      "operations": "lookupIsin",
+      "checks": {
+        "singular": false,
+        "unambiguous": true,
+        "verifiable": true,
+        "traceable": true,
+        "conforming": true,
+        "feasible": true,
+        "accepted": true
+      },
+      "result": "pass-with-note",
+      "note": "compound: 2 SHALL clauses in one item (not singular); each clause is clear and testable on its own, so the backend tests each clause separately (id.a, id.b, ...); split proposed to the requirements owner at the next PRD revision"
     },
     {
       "id": "WL-C3",
@@ -235,7 +252,7 @@
         "accepted": true
       },
       "result": "pass-with-note",
-      "note": "compound: 3 SHALL clauses in one item (not singular); each clause is clear and testable on its own, so the backend tests each clause separately (id.a, id.b, ...); split proposed to the requirements owner at the next PRD revision"
+      "note": "compound: 2 SHALL clauses in one item (not singular); each clause is clear and testable on its own, so the backend tests each clause separately (id.a, id.b, ...); split proposed to the requirements owner at the next PRD revision"
     },
     {
       "id": "WL-C6",
@@ -260,7 +277,7 @@
       "coverage": "inferred",
       "operations": "lookupIsin",
       "checks": {
-        "singular": true,
+        "singular": false,
         "unambiguous": true,
         "verifiable": true,
         "traceable": true,
@@ -268,8 +285,8 @@
         "feasible": true,
         "accepted": true
       },
-      "result": "pass",
-      "note": ""
+      "result": "pass-with-note",
+      "note": "compound: 2 SHALL clauses in one item (not singular); each clause is clear and testable on its own, so the backend tests each clause separately (id.a, id.b, ...); split proposed to the requirements owner at the next PRD revision"
     },
     {
       "id": "WL-C8",
@@ -292,9 +309,9 @@
       "id": "WL-C10",
       "area": "Watchlist",
       "coverage": "inferred",
-      "operations": "getBondFacts",
+      "operations": "getBondFacts lookupIsin",
       "checks": {
-        "singular": true,
+        "singular": false,
         "unambiguous": true,
         "verifiable": true,
         "traceable": true,
@@ -302,8 +319,8 @@
         "feasible": true,
         "accepted": true
       },
-      "result": "pass",
-      "note": ""
+      "result": "pass-with-note",
+      "note": "compound: 2 SHALL clauses in one item (not singular); each clause is clear and testable on its own, so the backend tests each clause separately (id.a, id.b, ...); split proposed to the requirements owner at the next PRD revision"
     },
     {
       "id": "WL-C11",
@@ -311,7 +328,7 @@
       "coverage": "inferred",
       "operations": "createBond",
       "checks": {
-        "singular": true,
+        "singular": false,
         "unambiguous": true,
         "verifiable": true,
         "traceable": true,
@@ -319,8 +336,8 @@
         "feasible": true,
         "accepted": true
       },
-      "result": "pass",
-      "note": ""
+      "result": "pass-with-note",
+      "note": "compound: 2 SHALL clauses in one item (not singular); each clause is clear and testable on its own, so the backend tests each clause separately (id.a, id.b, ...); split proposed to the requirements owner at the next PRD revision"
     },
     {
       "id": "WL-C12",
@@ -328,7 +345,7 @@
       "coverage": "inferred",
       "operations": "getBonds",
       "checks": {
-        "singular": true,
+        "singular": false,
         "unambiguous": true,
         "verifiable": true,
         "traceable": true,
@@ -336,8 +353,8 @@
         "feasible": true,
         "accepted": true
       },
-      "result": "pass",
-      "note": ""
+      "result": "pass-with-note",
+      "note": "compound: 2 SHALL clauses in one item (not singular); each clause is clear and testable on its own, so the backend tests each clause separately (id.a, id.b, ...); split proposed to the requirements owner at the next PRD revision"
     },
     {
       "id": "WL-C13",
@@ -362,7 +379,7 @@
       "coverage": "inferred",
       "operations": "createBond moveBond",
       "checks": {
-        "singular": true,
+        "singular": false,
         "unambiguous": true,
         "verifiable": true,
         "traceable": true,
@@ -370,8 +387,8 @@
         "feasible": true,
         "accepted": true
       },
-      "result": "pass",
-      "note": ""
+      "result": "pass-with-note",
+      "note": "compound: 2 SHALL clauses in one item (not singular); each clause is clear and testable on its own, so the backend tests each clause separately (id.a, id.b, ...); split proposed to the requirements owner at the next PRD revision"
     },
     {
       "id": "WL-C22",
@@ -405,7 +422,7 @@
         "accepted": true
       },
       "result": "pass-with-note",
-      "note": "compound: 2 SHALL clauses in one item (not singular); each clause is clear and testable on its own, so the backend tests each clause separately (id.a, id.b, ...); split proposed to the requirements owner at the next PRD revision"
+      "note": "compound: 4 SHALL clauses in one item (not singular); each clause is clear and testable on its own, so the backend tests each clause separately (id.a, id.b, ...); split proposed to the requirements owner at the next PRD revision"
     },
     {
       "id": "WL-C25",
@@ -439,7 +456,7 @@
         "accepted": true
       },
       "result": "pass-with-note",
-      "note": "compound: 2 SHALL clauses in one item (not singular); each clause is clear and testable on its own, so the backend tests each clause separately (id.a, id.b, ...); split proposed to the requirements owner at the next PRD revision"
+      "note": "compound: 8 SHALL clauses in one item (not singular); each clause is clear and testable on its own, so the backend tests each clause separately (id.a, id.b, ...); split proposed to the requirements owner at the next PRD revision"
     },
     {
       "id": "WL-C27",
@@ -464,6 +481,57 @@
       "coverage": "inferred",
       "operations": "lookupIsin",
       "checks": {
+        "singular": false,
+        "unambiguous": true,
+        "verifiable": true,
+        "traceable": true,
+        "conforming": true,
+        "feasible": true,
+        "accepted": true
+      },
+      "result": "pass-with-note",
+      "note": "compound: 2 SHALL clauses in one item (not singular); each clause is clear and testable on its own, so the backend tests each clause separately (id.a, id.b, ...); split proposed to the requirements owner at the next PRD revision"
+    },
+    {
+      "id": "WL-C30",
+      "area": "Watchlist",
+      "coverage": "inferred",
+      "operations": "createBond lookupIsin updateBond",
+      "checks": {
+        "singular": false,
+        "unambiguous": true,
+        "verifiable": true,
+        "traceable": true,
+        "conforming": true,
+        "feasible": true,
+        "accepted": true
+      },
+      "result": "pass-with-note",
+      "note": "compound: 2 SHALL clauses in one item (not singular); each clause is clear and testable on its own, so the backend tests each clause separately (id.a, id.b, ...); split proposed to the requirements owner at the next PRD revision"
+    },
+    {
+      "id": "WL-C31",
+      "area": "Watchlist",
+      "coverage": "inferred",
+      "operations": "lookupIsin",
+      "checks": {
+        "singular": false,
+        "unambiguous": true,
+        "verifiable": true,
+        "traceable": true,
+        "conforming": true,
+        "feasible": true,
+        "accepted": true
+      },
+      "result": "pass-with-note",
+      "note": "compound: 6 SHALL clauses in one item (not singular); each clause is clear and testable on its own, so the backend tests each clause separately (id.a, id.b, ...); split proposed to the requirements owner at the next PRD revision"
+    },
+    {
+      "id": "WL-C32",
+      "area": "Watchlist",
+      "coverage": "inferred",
+      "operations": "lookupIsin",
+      "checks": {
         "singular": true,
         "unambiguous": true,
         "verifiable": true,
@@ -474,6 +542,176 @@
       },
       "result": "pass",
       "note": ""
+    },
+    {
+      "id": "WL-C35",
+      "area": "Watchlist",
+      "coverage": "inferred",
+      "operations": "lookupIsin",
+      "checks": {
+        "singular": true,
+        "unambiguous": true,
+        "verifiable": true,
+        "traceable": true,
+        "conforming": true,
+        "feasible": true,
+        "accepted": true
+      },
+      "result": "pass",
+      "note": ""
+    },
+    {
+      "id": "WL-C36",
+      "area": "Watchlist",
+      "coverage": "inferred",
+      "operations": "lookupIsin",
+      "checks": {
+        "singular": false,
+        "unambiguous": true,
+        "verifiable": true,
+        "traceable": true,
+        "conforming": true,
+        "feasible": true,
+        "accepted": true
+      },
+      "result": "pass-with-note",
+      "note": "compound: 4 SHALL clauses in one item (not singular); each clause is clear and testable on its own, so the backend tests each clause separately (id.a, id.b, ...); split proposed to the requirements owner at the next PRD revision"
+    },
+    {
+      "id": "WL-C37",
+      "area": "Watchlist",
+      "coverage": "inferred",
+      "operations": "lookupIsin",
+      "checks": {
+        "singular": false,
+        "unambiguous": true,
+        "verifiable": true,
+        "traceable": true,
+        "conforming": true,
+        "feasible": true,
+        "accepted": true
+      },
+      "result": "pass-with-note",
+      "note": "compound: 6 SHALL clauses in one item (not singular); each clause is clear and testable on its own, so the backend tests each clause separately (id.a, id.b, ...); split proposed to the requirements owner at the next PRD revision"
+    },
+    {
+      "id": "WL-C38",
+      "area": "Watchlist",
+      "coverage": "inferred",
+      "operations": "createBond",
+      "checks": {
+        "singular": false,
+        "unambiguous": true,
+        "verifiable": true,
+        "traceable": true,
+        "conforming": true,
+        "feasible": true,
+        "accepted": true
+      },
+      "result": "pass-with-note",
+      "note": "compound: 2 SHALL clauses in one item (not singular); each clause is clear and testable on its own, so the backend tests each clause separately (id.a, id.b, ...); split proposed to the requirements owner at the next PRD revision"
+    },
+    {
+      "id": "WL-C40",
+      "area": "Watchlist",
+      "coverage": "inferred",
+      "operations": "createBond updateBond",
+      "checks": {
+        "singular": false,
+        "unambiguous": true,
+        "verifiable": true,
+        "traceable": true,
+        "conforming": true,
+        "feasible": true,
+        "accepted": true
+      },
+      "result": "pass-with-note",
+      "note": "compound: 8 SHALL clauses in one item (not singular); each clause is clear and testable on its own, so the backend tests each clause separately (id.a, id.b, ...); split proposed to the requirements owner at the next PRD revision"
+    },
+    {
+      "id": "WL-C41",
+      "area": "Watchlist",
+      "coverage": "inferred",
+      "operations": "getWatchMonths",
+      "checks": {
+        "singular": false,
+        "unambiguous": true,
+        "verifiable": true,
+        "traceable": true,
+        "conforming": true,
+        "feasible": true,
+        "accepted": true
+      },
+      "result": "pass-with-note",
+      "note": "compound: 4 SHALL clauses in one item (not singular); each clause is clear and testable on its own, so the backend tests each clause separately (id.a, id.b, ...); split proposed to the requirements owner at the next PRD revision"
+    },
+    {
+      "id": "WL-C42",
+      "area": "Watchlist",
+      "coverage": "inferred",
+      "operations": "getLiquidity lookupIsin",
+      "checks": {
+        "singular": false,
+        "unambiguous": true,
+        "verifiable": true,
+        "traceable": true,
+        "conforming": true,
+        "feasible": true,
+        "accepted": true
+      },
+      "result": "pass-with-note",
+      "note": "compound: 5 SHALL clauses in one item (not singular); each clause is clear and testable on its own, so the backend tests each clause separately (id.a, id.b, ...); split proposed to the requirements owner at the next PRD revision"
+    },
+    {
+      "id": "WL-C43",
+      "area": "Watchlist",
+      "coverage": "inferred",
+      "operations": "lookupIsin",
+      "checks": {
+        "singular": false,
+        "unambiguous": true,
+        "verifiable": true,
+        "traceable": true,
+        "conforming": true,
+        "feasible": true,
+        "accepted": true
+      },
+      "result": "pass-with-note",
+      "note": "compound: 4 SHALL clauses in one item (not singular); each clause is clear and testable on its own, so the backend tests each clause separately (id.a, id.b, ...); split proposed to the requirements owner at the next PRD revision"
+    },
+    {
+      "id": "WL-C45",
+      "area": "Watchlist",
+      "coverage": "inferred",
+      "operations": "getWatchDetail lookupIsin",
+      "checks": {
+        "singular": false,
+        "unambiguous": true,
+        "verifiable": true,
+        "traceable": true,
+        "conforming": true,
+        "feasible": true,
+        "accepted": true
+      },
+      "result": "pass-with-note",
+      "note": "compound: 5 SHALL clauses in one item (not singular); each clause is clear and testable on its own, so the backend tests each clause separately (id.a, id.b, ...); split proposed to the requirements owner at the next PRD revision"
+    },
+    {
+      "id": "WL-C46",
+      "area": "Watchlist",
+      "coverage": "inferred",
+      "operations": "getWatchDetail lookupIsin",
+      "checks": {
+        "singular": false,
+        "unambiguous": true,
+        "verifiable": true,
+        "traceable": true,
+        "conforming": true,
+        "feasible": true,
+        "accepted": true
+      },
+      "result": "pass-with-note",
+      "note": "compound: 3 SHALL clauses in one item (not singular); each clause is clear and testable on its own, so the backend tests each clause separately (id.a, id.b, ...); split proposed to the requirements owner at the next PRD revision"
     },
     {
       "id": "WL-D1",
@@ -498,7 +736,7 @@
       "coverage": "inferred",
       "operations": "getBonds",
       "checks": {
-        "singular": true,
+        "singular": false,
         "unambiguous": true,
         "verifiable": true,
         "traceable": true,
@@ -506,8 +744,8 @@
         "feasible": true,
         "accepted": true
       },
-      "result": "pass",
-      "note": ""
+      "result": "pass-with-note",
+      "note": "compound: 2 SHALL clauses in one item (not singular); each clause is clear and testable on its own, so the backend tests each clause separately (id.a, id.b, ...); split proposed to the requirements owner at the next PRD revision"
     },
     {
       "id": "WL-D3",
@@ -549,7 +787,7 @@
       "coverage": "inferred",
       "operations": "getWatchMonths lookupIsin",
       "checks": {
-        "singular": true,
+        "singular": false,
         "unambiguous": true,
         "verifiable": true,
         "traceable": true,
@@ -557,8 +795,42 @@
         "feasible": true,
         "accepted": true
       },
-      "result": "pass",
-      "note": ""
+      "result": "pass-with-note",
+      "note": "compound: 8 SHALL clauses in one item (not singular); each clause is clear and testable on its own, so the backend tests each clause separately (id.a, id.b, ...); split proposed to the requirements owner at the next PRD revision"
+    },
+    {
+      "id": "WL-D10",
+      "area": "Watchlist",
+      "coverage": "inferred",
+      "operations": "getBonds",
+      "checks": {
+        "singular": false,
+        "unambiguous": true,
+        "verifiable": true,
+        "traceable": true,
+        "conforming": true,
+        "feasible": true,
+        "accepted": true
+      },
+      "result": "pass-with-note",
+      "note": "compound: 5 SHALL clauses in one item (not singular); each clause is clear and testable on its own, so the backend tests each clause separately (id.a, id.b, ...); split proposed to the requirements owner at the next PRD revision"
+    },
+    {
+      "id": "WL-D11",
+      "area": "Watchlist",
+      "coverage": "inferred",
+      "operations": "getBonds setWatchSort",
+      "checks": {
+        "singular": false,
+        "unambiguous": true,
+        "verifiable": true,
+        "traceable": true,
+        "conforming": true,
+        "feasible": true,
+        "accepted": true
+      },
+      "result": "pass-with-note",
+      "note": "compound: 4 SHALL clauses in one item (not singular); each clause is clear and testable on its own, so the backend tests each clause separately (id.a, id.b, ...); split proposed to the requirements owner at the next PRD revision"
     },
     {
       "id": "WL-E1",
@@ -646,6 +918,40 @@
       "note": ""
     },
     {
+      "id": "WL-F5",
+      "area": "Watchlist",
+      "coverage": "inferred",
+      "operations": "getWatchDetail",
+      "checks": {
+        "singular": false,
+        "unambiguous": true,
+        "verifiable": true,
+        "traceable": true,
+        "conforming": true,
+        "feasible": true,
+        "accepted": true
+      },
+      "result": "pass-with-note",
+      "note": "compound: 3 SHALL clauses in one item (not singular); each clause is clear and testable on its own, so the backend tests each clause separately (id.a, id.b, ...); split proposed to the requirements owner at the next PRD revision"
+    },
+    {
+      "id": "WL-F6",
+      "area": "Watchlist",
+      "coverage": "inferred",
+      "operations": "getWatchDetail",
+      "checks": {
+        "singular": false,
+        "unambiguous": true,
+        "verifiable": true,
+        "traceable": true,
+        "conforming": true,
+        "feasible": true,
+        "accepted": true
+      },
+      "result": "pass-with-note",
+      "note": "compound: 2 SHALL clauses in one item (not singular); each clause is clear and testable on its own, so the backend tests each clause separately (id.a, id.b, ...); split proposed to the requirements owner at the next PRD revision"
+    },
+    {
       "id": "WL-G1",
       "area": "Watchlist",
       "coverage": "inferred",
@@ -700,9 +1006,9 @@
       "id": "WL-H7",
       "area": "Watchlist",
       "coverage": "inferred",
-      "operations": "lookupIsin triggerSync",
+      "operations": "getSyncState lookupIsin markChangesSeen refreshWatchlist triggerSync",
       "checks": {
-        "singular": true,
+        "singular": false,
         "unambiguous": true,
         "verifiable": true,
         "traceable": true,
@@ -710,8 +1016,8 @@
         "feasible": true,
         "accepted": true
       },
-      "result": "pass",
-      "note": ""
+      "result": "pass-with-note",
+      "note": "compound: 3 SHALL clauses in one item (not singular); each clause is clear and testable on its own, so the backend tests each clause separately (id.a, id.b, ...); split proposed to the requirements owner at the next PRD revision"
     },
     {
       "id": "WL-X1",
@@ -2955,7 +3261,7 @@
         "accepted": true
       },
       "result": "pass-with-note",
-      "note": "compound: 7 SHALL clauses in one item (not singular); each clause is clear and testable on its own, so the backend tests each clause separately (id.a, id.b, ...); split proposed to the requirements owner at the next PRD revision"
+      "note": "compound: 8 SHALL clauses in one item (not singular); each clause is clear and testable on its own, so the backend tests each clause separately (id.a, id.b, ...); split proposed to the requirements owner at the next PRD revision"
     },
     {
       "id": "DS-06",
@@ -2990,6 +3296,74 @@
       },
       "result": "pass-with-note",
       "note": "compound: 4 SHALL clauses in one item (not singular); each clause is clear and testable on its own, so the backend tests each clause separately (id.a, id.b, ...); split proposed to the requirements owner at the next PRD revision"
+    },
+    {
+      "id": "DS-08",
+      "area": "Data Sources",
+      "coverage": "inferred",
+      "operations": "lookupIsin refreshBondFacts triggerSync",
+      "checks": {
+        "singular": true,
+        "unambiguous": true,
+        "verifiable": true,
+        "traceable": true,
+        "conforming": true,
+        "feasible": true,
+        "accepted": true
+      },
+      "result": "pass",
+      "note": ""
+    },
+    {
+      "id": "DS-09",
+      "area": "Data Sources",
+      "coverage": "inferred",
+      "operations": "lookupIsin refreshBondFacts triggerSync",
+      "checks": {
+        "singular": true,
+        "unambiguous": true,
+        "verifiable": true,
+        "traceable": true,
+        "conforming": true,
+        "feasible": true,
+        "accepted": true
+      },
+      "result": "pass",
+      "note": ""
+    },
+    {
+      "id": "DS-10",
+      "area": "Data Sources",
+      "coverage": "inferred",
+      "operations": "lookupIsin refreshBondFacts triggerSync",
+      "checks": {
+        "singular": true,
+        "unambiguous": true,
+        "verifiable": true,
+        "traceable": true,
+        "conforming": true,
+        "feasible": true,
+        "accepted": true
+      },
+      "result": "pass",
+      "note": ""
+    },
+    {
+      "id": "DS-11",
+      "area": "Data Sources",
+      "coverage": "inferred",
+      "operations": "lookupIsin refreshBondFacts triggerSync",
+      "checks": {
+        "singular": true,
+        "unambiguous": true,
+        "verifiable": true,
+        "traceable": true,
+        "conforming": true,
+        "feasible": true,
+        "accepted": true
+      },
+      "result": "pass",
+      "note": ""
     }
   ]
 }

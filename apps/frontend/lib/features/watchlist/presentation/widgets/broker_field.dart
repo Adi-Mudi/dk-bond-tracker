@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 
 import 'package:app/core/theme/app_theme.dart';
+import 'package:app/core/widgets/large_letters.dart';
 import 'package:app/features/watchlist/domain/usecases/broker_names.dart';
 import 'package:app/features/watchlist/presentation/state/typed_fields.dart';
-import 'package:app/features/watchlist/presentation/widgets/fact_box.dart';
 import 'package:app/features/watchlist/presentation/widgets/owner_field.dart';
 import 'package:app/l10n/app_localizations.dart';
 

@@ -1,0 +1,539 @@
+{
+ "id": "requirements-checklists-watchlist-page",
+ "title": "The whole Watchlist page (FE-D-34): edge cases and the requirement checkpoints this change touches",
+ "version": "0.1.0-dev.3+after-phone-walk-13",
+ "date": "2026-12-27",
+ "by": "Claude (helper Builder 2), self-audit, PROVISIONAL; the audit by AGY and Kimi is open",
+ "approach": "Answered on the joined tree 4490e9dab4557eaef87e544c1e177449e384fc5e. The checklists were passed once for the project; this record looks again only at the points of 04_requirements that the change touches. The test names were compared with the files; the suites were not run again for it.",
+ "edge_cases": [
+  {
+   "case": "the same ISIN at a second broker, and without a broker",
+   "expected": "a second entry is saved",
+   "tests": [
+    "apps/backend/tests/test_feat021_save.py :: test_FEAT011_AC2_TC3_the_same_bond_at_a_second_broker_and_without_one_is_allowed"
+   ]
+  },
+  {
+   "case": "Zerodha, Kite and Zerodha-Kite",
+   "expected": "one broker: refused as already watched",
+   "tests": [
+    "apps/backend/tests/test_feat021_save.py :: test_FEAT011_AC1_TC2_the_names_of_one_broker_count_as_one"
+   ]
+  },
+  {
+   "case": "two entries of one bond: one is removed, then the last",
+   "expected": "after the first the facts stay; after the last nothing of the bond is left",
+   "tests": [
+    "apps/backend/tests/test_feat034_remove.py :: test_FEAT036_AC2_TC2_with_another_entry_left_the_facts_and_alerts_stay",
+    "apps/backend/tests/test_feat034_remove.py :: test_FEAT036_AC1_TC1_the_last_entry_takes_everything_about_the_bond_with_it"
+   ]
+  },
+  {
+   "case": "Fetch and Save at the same moment",
+   "expected": "neither loses a value",
+   "tests": [
+    "apps/backend/tests/test_feat021_save.py :: test_FEAT021_XC3_TC10_fetch_and_save_at_the_same_moment_lose_nothing"
+   ]
+  },
+  {
+   "case": "double tap on Save",
+   "expected": "saved once, by the app and by the engine",
+   "tests": [
+    "apps/frontend/test/features/watchlist/feat021_save_test.dart :: FEAT021 XC1 TC34 a double tap saves once",
+    "apps/backend/tests/test_feat021_save.py :: test_FEAT021_XC1_TC7_a_double_tap_saves_once",
+    "apps/backend/tests/test_feat021_save.py :: test_FEAT021_XC1_TC8_two_taps_with_two_keys_save_once_too",
+    "apps/backend/tests/test_feat047_sync.py :: test_FEAT118_AC1_TC1_a_repeat_with_the_same_key_gets_the_same_answer"
+   ]
+  },
+  {
+   "case": "the bond is cleaned up between Fetch and Save",
+   "expected": "found by its ISIN and saved",
+   "tests": [
+    "apps/backend/tests/test_feat021_save.py :: test_FEAT021_XC2_TC9_a_bond_cleaned_up_between_fetch_and_save_is_saved_by_its_isin"
+   ]
+  },
+  {
+   "case": "a lowered rating found by Sync",
+   "expected": "one alert",
+   "tests": [
+    "apps/backend/tests/test_feat047_sync.py :: test_FEAT047_AC1_TC5_a_lowered_rating_found_by_the_sync_alerts",
+    "apps/backend/tests/test_feat006_alerts.py :: test_FEAT006_AC1_TC1_a_lowering_found_later_raises_one_alert"
+   ]
+  },
+  {
+   "case": "an alert is dismissed, then the rating is lowered again",
+   "expected": "the first stays away, a new one comes",
+   "tests": [
+    "apps/backend/tests/test_feat006_alerts.py :: test_FEAT007_AC1_TC1_a_dismissed_alert_stays_away_but_the_bond_stays_dangerous",
+    "apps/backend/tests/test_feat006_alerts.py :: test_FEAT007_AC2_TC2_a_new_lowering_after_a_dismissed_one_alerts_again"
+   ]
+  },
+  {
+   "case": "0, 1, 100 and 101 cards",
+   "expected": "pages of 100; Load More only at 101; no page cuts a company",
+   "tests": [
+    "apps/backend/tests/test_feat022_ledger.py :: test_FEAT022_AC1_TC1_an_empty_watchlist_has_no_rows_and_zero_counts",
+    "apps/backend/tests/test_feat022_ledger.py :: test_FEAT022_AC2_TC2_one_100_and_101_cards_come_in_whole_pages",
+    "apps/backend/tests/test_feat022_ledger.py :: test_FEAT022_AC2_TC3_a_page_never_cuts_a_company",
+    "apps/frontend/test/features/watchlist/feat022_ledger_test.dart :: FEAT043 AC1 TC1 FEAT044 AC1 TC1 0, 1, 100 and 101 cards"
+   ]
+  },
+  {
+   "case": "an ISIN with a wrong check digit",
+   "expected": "can be saved and removed",
+   "tests": [
+    "apps/backend/tests/test_feat021_save.py :: test_FEAT021_XC5_TC12_a_wrong_check_digit_can_be_saved_and_removed"
+   ]
+  },
+  {
+   "case": "the phone is turned, or Back is tapped, during the wait",
+   "expected": "turning keeps the wait; Back is Go back",
+   "tests": [
+    "apps/frontend/test/features/watchlist/feat243_wait_test.dart :: FEAT243 AC8 TC20 turning the phone and Back"
+   ]
+  },
+  {
+   "case": "the app or the form is left during the wait",
+   "expected": "the wait ends; the next Save starts the full time",
+   "tests": [
+    "apps/frontend/test/features/watchlist/feat243_wait_test.dart :: FEAT243 AC8 TC19 leaving the app or the form ends the wait"
+   ]
+  },
+  {
+   "case": "the app is left during the hold of 2 seconds",
+   "expected": "nothing is removed",
+   "tests": [
+    "apps/frontend/test/features/watchlist/feat034_details_test.dart :: FEAT036 XC3 TC32 the app is left during the hold"
+   ]
+  },
+  {
+   "case": "TalkBack",
+   "expected": "words, targets and contrast of the ledger, the wait and Remove",
+   "tests": [
+    "apps/frontend/test/features/watchlist/feat022_ledger_test.dart :: FEAT022 XC1 TC33 TalkBack words, touch and contrast",
+    "apps/frontend/test/features/watchlist/feat243_wait_test.dart :: FEAT243 XC1 TC23 TalkBack words of the window",
+    "apps/frontend/test/features/watchlist/feat034_details_test.dart :: FEAT036 XC4 TC34 TalkBack, touch and contrast"
+   ]
+  },
+  {
+   "case": "320 dp and letters at 200 percent",
+   "expected": "nothing is cut",
+   "tests": [
+    "apps/frontend/test/features/watchlist/feat022_ledger_test.dart :: FEAT022 XC2 TC34 320 dp and letters at 200 percent",
+    "apps/frontend/test/features/watchlist/feat243_wait_test.dart :: FEAT243 XC2 TC24 320 dp and letters at 200 percent",
+    "apps/frontend/test/features/watchlist/feat034_details_test.dart :: FEAT026 XC1 TC35 FEAT036 XC5 TC35 320 dp, letters at 200 percent",
+    "apps/frontend/test/features/watchlist/feat242_own_values_test.dart :: FEAT242 XC7 TC32 320 dp and letters at 200 percent"
+   ]
+  },
+  {
+   "case": "Hide amounts in the form and in Details",
+   "expected": "the plan's money is hidden, the face value stays",
+   "tests": [
+    "apps/frontend/test/features/watchlist/feat242_cases_test.dart :: FEAT242 XC2 TC26 Hide amounts leaves the face value",
+    "apps/frontend/test/features/watchlist/feat034_details_test.dart :: FEAT026 AC2 TC32 Hide amounts in Details"
+   ]
+  },
+  {
+   "case": "Edit target of a bond that ended meanwhile",
+   "expected": "can be changed, without a wait",
+   "tests": [
+    "apps/frontend/test/features/watchlist/feat034_details_test.dart :: FEAT035 AC2 TC3 a bond that ended or is risky can be changed",
+    "apps/backend/tests/test_feat021_save.py :: test_FEAT021_AC3_TC17_a_broker_that_is_taken_is_refused_and_an_ended_bond_can_be_edited"
+   ]
+  },
+  {
+   "case": "the bond ends today, or ended yesterday",
+   "expected": "today it is saved, after it refused",
+   "tests": [
+    "apps/backend/tests/test_feat021_save.py :: test_FEAT011_AC5_TC8_an_ended_bond_is_refused_the_last_day_is_not",
+    "apps/frontend/test/features/watchlist/feat021_save_test.dart :: FEAT021 AC5 TC35 an ended bond cannot be saved"
+   ]
+  },
+  {
+   "case": "a government bond, a private bond",
+   "expected": "the same refusals and the same waits",
+   "tests": [
+    "apps/backend/tests/test_feat021_save.py :: test_FEAT011_AC3_TC4_another_bond_of_the_company_is_refused_for_every_issuer",
+    "apps/backend/tests/test_feat021_save.py :: test_FEAT243_AC1_TC1_the_rating_decides_the_wait_for_every_bond",
+    "apps/backend/tests/test_feat021_save.py :: test_FEAT243_AC1_TC2_no_rating_is_high_for_every_bond",
+    "apps/frontend/test/features/watchlist/feat243_wait_test.dart :: FEAT243 AC1 TC13 one rule for a government bond"
+   ]
+  },
+  {
+   "case": "a save past the app, without the confirmation or with a lower one",
+   "expected": "the engine refuses",
+   "tests": [
+    "apps/backend/tests/test_feat021_save.py :: test_FEAT243_AC3_TC4_a_lower_confirmation_does_not_open_a_higher_risk",
+    "apps/frontend/test/features/watchlist/feat022_watchlist_store_test.dart :: FEAT243 AC3 TC25 the engine asks for the confirmation"
+   ]
+  },
+  {
+   "case": "the rating falls while the owner waits",
+   "expected": "the app asks again with the new wait",
+   "tests": [
+    "apps/frontend/test/features/watchlist/feat243_wait_test.dart :: FEAT243 AC9 TC22 a rating that fell meanwhile asks again"
+   ]
+  },
+  {
+   "case": "the save fails after the wait",
+   "expected": "every value stays; Try again has no second wait",
+   "tests": [
+    "apps/frontend/test/features/watchlist/feat021_save_test.dart :: FEAT042 AC1 TC1 a failed Save loses nothing",
+    "apps/frontend/test/features/watchlist/feat243_wait_test.dart :: FEAT243 AC9 TC21 Try again after the wait has no wait",
+    "apps/backend/tests/test_feat021_save.py :: test_FEAT021_XC4_TC11_a_failed_write_leaves_nothing_and_the_same_key_tries_again"
+   ]
+  },
+  {
+   "case": "Sync without internet, or no website answers",
+   "expected": "named; the saved bonds stay",
+   "tests": [
+    "apps/backend/tests/test_feat047_sync.py :: test_FEAT047_AC3_TC3_without_internet_it_stops_at_the_first_bond",
+    "apps/backend/tests/test_feat047_sync.py :: test_FEAT047_AC3_TC4_websites_that_all_fail_are_named_and_one_good_bond_is_enough",
+    "apps/frontend/test/features/watchlist/feat022_ledger_test.dart :: FEAT042 AC3 TC3 FEAT047 AC3 TC33 Sync failed, the bonds stay"
+   ]
+  },
+  {
+   "case": "a bond is removed while Sync asks for it",
+   "expected": "nothing of it comes back",
+   "tests": [
+    "apps/backend/tests/test_feat047_sync.py :: test_FEAT047_XC1_TC6_a_bond_removed_while_it_is_asked_for_leaves_no_trace"
+   ]
+  },
+  {
+   "case": "a stop in the middle of Remove; two removes at once",
+   "expected": "the whole entry is still there; both end cleanly",
+   "tests": [
+    "apps/backend/tests/test_feat034_remove.py :: test_FEAT036_XC1_TC5_a_stop_in_the_middle_keeps_the_whole_entry",
+    "apps/backend/tests/test_feat034_remove.py :: test_FEAT036_XC2_TC6_two_removes_at_once_end_cleanly"
+   ]
+  }
+ ],
+ "sets": [
+  {
+   "checklist": "tools/checklists/04_requirements/01_overview.json",
+   "rows": [
+    {
+     "id": "6.3",
+     "check": "CONFLICT RULE",
+     "verdict": "partial",
+     "where": "docs/planning/watchlist-add-form.md, Rules",
+     "note": "FE-D-34 and the order \"one rule for every bond\" decide the conflicts found. Still with the Developer: two bonds of one company that are both bought already (DBC-01)"
+    },
+    {
+     "id": "7.3",
+     "check": "UNAMBIGUOUS",
+     "verdict": "pass",
+     "where": "docs/planning/watchlist-*.md",
+     "note": "no word of the banned examples; waits, page size, hold and limits are numbers"
+    },
+    {
+     "id": "8.1",
+     "check": "ACCEPTANCE CRITERIA WRITTEN",
+     "verdict": "pass",
+     "where": "docs/planning/watchlist-*.md",
+     "note": "85 criteria with a stable number in Given / When / Then"
+    },
+    {
+     "id": "8.2",
+     "check": "HIDDEN STATES INCLUDED",
+     "verdict": "pass",
+     "where": "FEAT-038, 039, 041, 042, 047",
+     "note": "empty, loading, error and offline have criteria and tests"
+    },
+    {
+     "id": "8.4",
+     "check": "CONSISTENT",
+     "verdict": "partial",
+     "where": "docs/planning/watchlist_psrs_20261126.json, dk_bond_tracker_global_prd_20261130.json, feature-inventory.csv",
+     "note": "WL-B1 and WL-F3 with FEAT-006 and FEAT-036 say what the page does since 2026-12-27. Not passed: WL-D1 / FEAT-022 (\"both row types\") and WL-D3 / FEAT-024 (invested amount) stay as they are and come true with the Portfolio page. WL-B2 still says \"Read Advisory\"; the page says \"See details\""
+    },
+    {
+     "id": "10.6",
+     "check": "TWO-WAY TRACEABILITY",
+     "verdict": "pass",
+     "where": "docs/planning/traceability-matrix.csv",
+     "note": "source, operation, test case and test file stand in the row of each feature"
+    }
+   ]
+  },
+  {
+   "checklist": "tools/checklists/04_requirements/02_documentation.json",
+   "rows": [
+    {
+     "id": "2.5",
+     "check": "Feature Inventory: IDS NEVER REUSED",
+     "verdict": "pass",
+     "where": "docs/planning/feature-inventory.csv",
+     "note": "the wait got the new number FEAT-243"
+    },
+    {
+     "id": "2.5",
+     "check": "Feature-Comp Map: OPERATION IDS",
+     "verdict": "pass",
+     "where": "docs/planning/feature-component-map.csv",
+     "note": "closed 2026-12-27: the feature links in contracts/openapi.yaml name the operations the app calls (FEAT-006, 022 to 024, 038, 039, 041, 042, 045, 047, 118); coverage and map made again from them"
+    },
+    {
+     "id": "10.4",
+     "check": "Domain Model: NO INVARIANT IS ENFORCED ONLY IN ONE LAYER",
+     "verdict": "partial",
+     "where": "DBC-50, contracts/openapi.yaml confirmedRisk",
+     "note": "app and engine both ask for the confirmation, the contract names it; whether the database can hold it too was not examined"
+    },
+    {
+     "id": "2.7",
+     "check": "Traceability: ACCEPTANCE-CRITERION ROWS",
+     "verdict": "pass",
+     "where": "docs/planning/watchlist-*.md, Test cases",
+     "note": "each of the 85 criteria has a test case"
+    },
+    {
+     "id": "3.4",
+     "check": "Traceability: NO ORPHAN TEST",
+     "verdict": "partial",
+     "where": "config/scripts/check_tracking.py, docs/specs/README.md",
+     "note": "compared by hand for this record: each case of the four short specs has a test of that name, and each test its case. GAP: no standing check does it. check_tracking.py is unchanged and does not read the short specs; the patch that would add it waits for the Developer's yes"
+    },
+    {
+     "id": "4.6",
+     "check": "Glossary: USER-FACING WORDS MATCH THE UI",
+     "verdict": "pass",
+     "where": "docs/planning/glossary.csv",
+     "note": "\"Wait before Save\" is new; glossary check: 252 terms, 0 errors"
+    },
+    {
+     "id": "5.1",
+     "check": "User Docs: ERROR MESSAGES MAPPED TO FIX STEPS",
+     "verdict": "pass",
+     "where": "docs/user/how-to/save-a-bond-to-the-watchlist.md",
+     "note": "the refusals and the failed save, each with what to do"
+    },
+    {
+     "id": "9.4",
+     "check": "User Docs: STEPS TESTED",
+     "verdict": "pending",
+     "where": "docs/user/how-to/save-a-bond-to-the-watchlist.md",
+     "note": "the head already says \"Steps tested on 2.7.0\"; the steps were not run on a phone build yet. Closed by the phone test"
+    }
+   ]
+  },
+  {
+   "checklist": "tools/checklists/04_requirements/03_non-functional.json",
+   "rows": [
+    {
+     "id": "5.2",
+     "check": "ACCESSIBILITY",
+     "verdict": "partial",
+     "where": "FEAT-022.XC-1, FEAT-022.XC-2, FEAT-243.XC-1, FEAT-243.XC-2, FEAT-026.XC-1, FEAT-036.XC-4, FEAT-036.XC-5",
+     "note": "words, 48 dp, contrast and large letters are tested; by ear on the phone is open"
+    },
+    {
+     "id": "12.4",
+     "check": "USER ERROR PROTECTION",
+     "verdict": "pass",
+     "where": "FEAT-036.AC-4, FEAT-243.AC-5",
+     "note": "Remove needs the whole ISIN and 2 seconds; a risky save needs the wait and a tap"
+    }
+   ]
+  },
+  {
+   "checklist": "tools/checklists/04_requirements/04_interface.json",
+   "rows": [
+    {
+     "id": "10.6",
+     "check": "REPEAT-SAFE WRITES",
+     "verdict": "pass",
+     "where": "FEAT-118.AC-1, FEAT-118.AC-2",
+     "note": "same key: same answer; one key for two requests: 422"
+    },
+    {
+     "id": "15.3",
+     "check": "STATES PER SCREEN",
+     "verdict": "pass",
+     "where": "FEAT-038, 041, 042",
+     "note": "empty, loading, error and offline"
+    }
+   ]
+  },
+  {
+   "checklist": "tools/checklists/04_requirements/05_design-constraints.json",
+   "rows": [
+    {
+     "id": "9.3",
+     "check": "A VIOLATION BLOCKS REVIEW",
+     "verdict": "pass",
+     "where": "FEAT-035.AC-1",
+     "note": "DC-011, nothing leaves the phone: the menu has no share, and a test looks for it"
+    }
+   ]
+  },
+  {
+   "checklist": "tools/checklists/04_requirements/06_security.json",
+   "rows": [
+    {
+     "id": "8.7",
+     "check": "STEP ORDER ENFORCED",
+     "verdict": "pass",
+     "where": "FEAT-243.AC-3, DBC-50",
+     "note": "the engine refuses a risky save without the confirmation, whatever way it came"
+    },
+    {
+     "id": "8.9",
+     "check": "CONCURRENCY SAFE",
+     "verdict": "pass",
+     "where": "FEAT-021.XC-1, FEAT-021.XC-3, FEAT-036.XC-2",
+     "note": "tested with calls at the same moment"
+    },
+    {
+     "id": "10.8",
+     "check": "MASS ASSIGNMENT",
+     "verdict": "pass",
+     "where": "test_FEAT242_XC4_TC28_a_fact_beside_the_own_values_is_refused",
+     "note": "an official fact in the body is refused (DBC-28)"
+    },
+    {
+     "id": "14.2",
+     "check": "NO SENSITIVE DATA IN LOGS",
+     "verdict": "pass",
+     "where": "FEAT-021.XC-7",
+     "note": "a refusal logs no ISIN, company or value"
+    }
+   ]
+  },
+  {
+   "checklist": "tools/checklists/04_requirements/07_test-plan.json",
+   "rows": [
+    {
+     "id": "9.3",
+     "check": "EVERY ACCEPTANCE CRITERION HAS A TEST",
+     "verdict": "pass",
+     "where": "docs/planning/watchlist-*.md",
+     "note": "162 cases for 87 criteria, none missing"
+    },
+    {
+     "id": "10.7",
+     "check": "NETWORK AND LIFECYCLE TESTS",
+     "verdict": "partial",
+     "where": "edge_cases of this record",
+     "note": "offline, turning, leaving the app and Back are tested in widget tests; on a phone it is open"
+    },
+    {
+     "id": "12.5",
+     "check": "BOUNDARY DATA",
+     "verdict": "pass",
+     "where": "edge_cases of this record",
+     "note": "0, 1, 100, 101 cards; the last day; the limits of the own values"
+    },
+    {
+     "id": "20.7",
+     "check": "TESTING THE MOCK ONLY",
+     "verdict": "pending",
+     "where": "—",
+     "note": "the page was not run on a phone build of the joined tree yet"
+    }
+   ]
+  },
+  {
+   "checklist": "tools/checklists/04_requirements/08_feature-spec.json",
+   "rows": [
+    {
+     "id": "2.9",
+     "check": "Overview: SHORT SPEC FOR TIER M",
+     "verdict": "partial",
+     "where": "docs/planning/watchlist-*.md",
+     "note": "adapted: the order of 2026-12-27 asks for one short spec for each group. Goal, criteria and test list are there; the impact list stands in change-watchlist-page-20261227.json"
+    },
+    {
+     "id": "2.17",
+     "check": "Functional: DESTRUCTIVE ACTIONS",
+     "verdict": "pass",
+     "where": "FEAT-036.AC-4",
+     "note": "the guard is a criterion"
+    },
+    {
+     "id": "3.5",
+     "check": "Functional: CONCURRENCY",
+     "verdict": "pass",
+     "where": "FEAT-021.XC-1, FEAT-021.XC-3",
+     "note": "see edge_cases"
+    },
+    {
+     "id": "3.21",
+     "check": "Functional: ERROR COPY WRITTEN IN THE SPEC",
+     "verdict": "partial",
+     "where": "apps/frontend/lib/l10n/app_en.arb, the locked boards",
+     "note": "the short specs say what a message names, not each exact text"
+    },
+    {
+     "id": "11.4",
+     "check": "Functional: A SET COUNT, 3 TO 8 CRITERIA",
+     "verdict": "partial",
+     "where": "docs/planning/watchlist-*.md",
+     "note": "FEAT-243 has 9 AC and stays whole: one wait, one window. Small features have 1 or 2, because they share a spec"
+    },
+    {
+     "id": "14.2",
+     "check": "Functional: HIGH-RISK CRITERIA MUST HAVE NEGATIVE TESTS",
+     "verdict": "pass",
+     "where": "FEAT-036.AC-3, FEAT-243.AC-3, FEAT-118.AC-2",
+     "note": "each has a refusal test"
+    },
+    {
+     "id": "9.3",
+     "check": "Requirement Rules: NO BLOCKING OPEN QUESTIONS",
+     "verdict": "partial",
+     "where": "DBC-01",
+     "note": "the one open question touches bonds already bought, not a save from this page"
+    },
+    {
+     "id": "3.1",
+     "check": "Review: REVIEW IS A GATE",
+     "verdict": "pending",
+     "where": "—",
+     "note": "the page was built on the Developer's order; the check round of AGY and Kimi is open"
+    }
+   ]
+  },
+  {
+   "checklist": "tools/checklists/04_requirements/09_handoff-checklist.json",
+   "rows": [
+    {
+     "id": "4.4",
+     "check": "EDGE CASES LISTED BEYOND THE FOUR STATES",
+     "verdict": "pass",
+     "where": "edge_cases of this record",
+     "note": "25 cases, each with its test"
+    },
+    {
+     "id": "4.7",
+     "check": "EVERY FR HAS A TEST CASE",
+     "verdict": "pass",
+     "where": "docs/planning/watchlist-*.md",
+     "note": "see 07 9.3"
+    },
+    {
+     "id": "5.1",
+     "check": "SCREENS AT THE BASELINE",
+     "verdict": "pass",
+     "where": "design/frontend/stitch/confirmed/watchlist/watchlist_page_full.html",
+     "note": "locked with FE-D-34"
+    },
+    {
+     "id": "8.1",
+     "check": "REVIEWER AND DATE RECORDED",
+     "verdict": "pending",
+     "where": "—",
+     "note": "AGY and Kimi, then the Developer"
+    }
+   ]
+  }
+ ],
+ "open": [
+  "WL-B2 says \"Read Advisory\", the locked page says \"See details\"",
+  "WL-D1 and WL-D3: not passed, they come true with the Portfolio page",
+  "a standing check that reads the short specs: the patch for check_tracking.py waits for the Developer's yes",
+  "two bonds of one company that are both bought already (DBC-01): the Developer",
+  "the phone test, also by ear with TalkBack, and the steps of the user article",
+  "the audit by AGY and Kimi"
+ ]
+}

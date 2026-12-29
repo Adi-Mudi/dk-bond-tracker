@@ -4,6 +4,7 @@ from decimal import Decimal
 import pytest
 import sources
 from backend.src.features.sync import rules
+from backend.src.features.sync.limits import checked
 from backend.src.features.sync.rules import NextInterest, SourceFacts
 
 assert sources
@@ -30,7 +31,7 @@ def test_FEAT009_XC32_TC169_the_next_interest_at_its_edges(facts, want):
 
 @pytest.mark.parametrize(("raw", "want"), [("100%", Decimal(100)), ("100.01%", None), ("101%", None)])
 def test_FEAT009_XC15_TC167_a_rate_ends_at_100(raw, want):
-    assert rules.percent(raw) == want
+    assert checked(SourceFacts("nse", coupon_percent=rules.percent(raw)))[0].coupon_percent == want
 
 
 @pytest.mark.parametrize(

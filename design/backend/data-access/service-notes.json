@@ -2,12 +2,12 @@
   "id": "backend-data-access-service-notes",
   "kind": "data_access_notes",
   "checkpoint": "S5-L5-9.1",
-  "version": "1.1.6+twelve-websites",
+  "version": "1.4.0+sync-shows-what-changed",
   "generated_by": "tools/be-design/gen_data_access_notes.py",
   "sources": [
     "design/backend/service-layer-plan.json",
     "design/backend/data-access/query-index-map.json",
-    "contracts/openapi.yaml v0.6.0"
+    "contracts/openapi.yaml v0.7.0"
   ],
   "services": [
     {
@@ -49,15 +49,20 @@
       "service": "WatchlistService",
       "file": "apps/backend/src/features/watchlist/service.py",
       "owns_tables": {
-        "watchlist_entry": "RUD"
+        "app_settings": "RU",
+        "watchlist_entry": "CRUD"
       },
       "reads_by_projection": [
+        "alert",
         "bond_instrument",
         "bond_position",
         "data_source",
         "fetch_run",
         "holding",
+        "instrument_change",
         "issuer_company",
+        "market_day",
+        "market_trade",
         "monthly_payment",
         "source_snapshot"
       ],
@@ -78,6 +83,17 @@
           "transaction": "write: one `uow.write` (BEGIN IMMEDIATE … COMMIT; ROLLBACK on any error); outside calls before BEGIN or after COMMIT (S5-L2-3.1)",
           "conflict_statuses": [
             "409"
+          ]
+        },
+        {
+          "function": "update_bond",
+          "operation": "updateBond",
+          "method": "PATCH",
+          "path": "/bonds/{bondId}",
+          "transaction": "write: one `uow.write` (BEGIN IMMEDIATE … COMMIT; ROLLBACK on any error); outside calls before BEGIN or after COMMIT (S5-L2-3.1)",
+          "conflict_statuses": [
+            "409",
+            "412"
           ]
         },
         {
@@ -133,11 +149,43 @@
           "conflict_statuses": []
         },
         {
+          "function": "get_watch_detail",
+          "operation": "getWatchDetail",
+          "method": "GET",
+          "path": "/watch/bonds/{bondId}",
+          "transaction": "read: single query in autocommit on a read connection, or `uow.read` (one snapshot) when it runs two or more queries (S5-L2-3.6)",
+          "conflict_statuses": []
+        },
+        {
           "function": "get_watch_months",
           "operation": "getWatchMonths",
           "method": "GET",
           "path": "/watch/months",
           "transaction": "read: single query in autocommit on a read connection, or `uow.read` (one snapshot) when it runs two or more queries (S5-L2-3.6)",
+          "conflict_statuses": []
+        },
+        {
+          "function": "get_liquidity",
+          "operation": "getLiquidity",
+          "method": "GET",
+          "path": "/watch/liquidity",
+          "transaction": "read: single query in autocommit on a read connection, or `uow.read` (one snapshot) when it runs two or more queries (S5-L2-3.6)",
+          "conflict_statuses": []
+        },
+        {
+          "function": "mark_changes_seen",
+          "operation": "markChangesSeen",
+          "method": "POST",
+          "path": "/watch/bonds/{bondId}/seen",
+          "transaction": "write: one `uow.write` (BEGIN IMMEDIATE … COMMIT; ROLLBACK on any error); outside calls before BEGIN or after COMMIT (S5-L2-3.1)",
+          "conflict_statuses": []
+        },
+        {
+          "function": "set_watch_sort",
+          "operation": "setWatchSort",
+          "method": "POST",
+          "path": "/watch/sort",
+          "transaction": "write: one `uow.write` (BEGIN IMMEDIATE … COMMIT; ROLLBACK on any error); outside calls before BEGIN or after COMMIT (S5-L2-3.1)",
           "conflict_statuses": []
         },
         {
@@ -153,7 +201,17 @@
         "R1",
         "R2",
         "R12",
-        "R14"
+        "R14",
+        "R17",
+        "R30",
+        "R31",
+        "R33",
+        "R34",
+        "R36",
+        "R37",
+        "R38",
+        "R39",
+        "R40"
       ],
       "isolation": "SERIALIZABLE (SQLite: one writer at a time by the database write lock; a read transaction sees one WAL snapshot) — S5-L1-1.2",
       "locks": "no row locks; the database write lock is taken at BEGIN IMMEDIATE, waiting at most busy_timeout = min(deadline, 5 s) — S5-L1-1.5, S5-L3-6.2",
@@ -165,7 +223,7 @@
       "service": "PortfolioService",
       "file": "apps/backend/src/features/portfolio/service.py",
       "owns_tables": {
-        "bond_position": "CU",
+        "bond_position": "U",
         "holding": "R",
         "monthly_payment": "RU"
       },
@@ -182,17 +240,6 @@
           "path": "/bonds/{bondId}",
           "transaction": "read: single query in autocommit on a read connection, or `uow.read` (one snapshot) when it runs two or more queries (S5-L2-3.6)",
           "conflict_statuses": []
-        },
-        {
-          "function": "update_bond",
-          "operation": "updateBond",
-          "method": "PATCH",
-          "path": "/bonds/{bondId}",
-          "transaction": "write: one `uow.write` (BEGIN IMMEDIATE … COMMIT; ROLLBACK on any error); outside calls before BEGIN or after COMMIT (S5-L2-3.1)",
-          "conflict_statuses": [
-            "409",
-            "412"
-          ]
         },
         {
           "function": "get_bond_detail",
@@ -288,7 +335,7 @@
         "R6",
         "R9",
         "R16",
-        "R17"
+        "R41"
       ],
       "isolation": "SERIALIZABLE (SQLite: one writer at a time by the database write lock; a read transaction sees one WAL snapshot) — S5-L1-1.2",
       "locks": "no row locks; the database write lock is taken at BEGIN IMMEDIATE, waiting at most busy_timeout = min(deadline, 5 s) — S5-L1-1.5, S5-L3-6.2",
@@ -369,7 +416,8 @@
       "reads_by_projection": [
         "app_settings",
         "fetch_run",
-        "holding"
+        "holding",
+        "watchlist_entry"
       ],
       "operations": [
         {
@@ -414,7 +462,7 @@
         }
       ],
       "queries": [
-        "R7"
+        "R29"
       ],
       "isolation": "SERIALIZABLE (SQLite: one writer at a time by the database write lock; a read transaction sees one WAL snapshot) — S5-L1-1.2",
       "locks": "no row locks; the database write lock is taken at BEGIN IMMEDIATE, waiting at most busy_timeout = min(deadline, 5 s) — S5-L1-1.5, S5-L3-6.2",
@@ -568,10 +616,13 @@
       "owns_tables": {
         "data_source": "via other features or jobs",
         "issuer_company": "via other features or jobs",
-        "bond_instrument": "U",
+        "bond_instrument": "RU",
+        "instrument_rating": "via other features or jobs",
         "fetch_run": "CR",
         "source_snapshot": "C",
-        "instrument_change": "C"
+        "instrument_change": "CR",
+        "market_day": "via other features or jobs",
+        "market_trade": "via other features or jobs"
       },
       "reads_by_projection": [],
       "operations": [
@@ -594,7 +645,9 @@
       ],
       "queries": [
         "R2",
-        "R10"
+        "R10",
+        "R32",
+        "R41"
       ],
       "isolation": "SERIALIZABLE (SQLite: one writer at a time by the database write lock; a read transaction sees one WAL snapshot) — S5-L1-1.2",
       "locks": "no row locks; the database write lock is taken at BEGIN IMMEDIATE, waiting at most busy_timeout = min(deadline, 5 s) — S5-L1-1.5, S5-L3-6.2",

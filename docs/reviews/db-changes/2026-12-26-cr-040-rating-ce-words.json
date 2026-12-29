@@ -1,0 +1,21 @@
+{
+ "id": "CR-040",
+ "title": "Words for a rating with CE in the database documents",
+ "date": "2026-12-26",
+ "by": "Claude, for the Developer (PROVISIONAL)",
+ "feature": "FEAT-240",
+ "decision": "FE-D-31 (the Developer, 2026-12-26)",
+ "contract_change": "none; the ending is a part of the field rating today",
+ "risk": "low: words and the requirement map only; no table, column, rule or row of the database changes",
+ "changes": [
+  {
+   "what": "WL-C37 new",
+   "where": "design/db/coverage/requirement_map.py, requirement-extraction.csv and the generated files"
+  }
+ ],
+ "why_no_new_version": "the grade is stored with its ending already (credit_rating, instrument_rating.grade)",
+ "proof": [
+  "tools/db-design/gen_coverage.py --check",
+  "tools/db-design/gen_locks.py --check"
+ ]
+}

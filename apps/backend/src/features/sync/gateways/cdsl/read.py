@@ -1,20 +1,25 @@
 import datetime as dt
 import re
+from dataclasses import replace
 from decimal import Decimal
 
 from backend.src.features.sync.gateways.config import SourceConfig, choose
-from backend.src.features.sync.gateways.engine import Pages, cell
-from backend.src.features.sync.gateways.tables import read_labels
+from backend.src.features.sync.gateways.engine import Pages, cell, optional
+from backend.src.features.sync.gateways.rating_rows import Said, as_earlier, rating_row
+from backend.src.features.sync.gateways.tables import named_rows, read_labels
+from backend.src.features.sync.money_risks import may_end_early, written_days
 from backend.src.features.sync.rules import (
+    Rating,
     SourceFacts,
     SourceFailed,
     Subject,
     cycle,
     day,
+    endless,
     minor_units,
     percent,
-    text,
 )
+from backend.src.shared.texts import text
 
 RATE = re.compile(r"(?<![\d.])\d{1,2}(?:\.\d+)?(?=\s?%)")
 ENDS = re.compile(r"\bRE?D\W*DT\W*(\d{2})\W(\d{2})\W(\d{4})")
@@ -36,7 +41,8 @@ def read(pages: Pages, subject: Subject, config: SourceConfig) -> SourceFacts | 
         raise SourceFailed("layout_changed", config.field("summary_isin"))
     in_summary = summary.get(config.field("summary_isin")) == subject.isin
     if details.get(config.field("details_isin"), "").split()[-1:] == [subject.isin]:
-        return full(details, summary if in_summary else None, subject, config)
+        facts = full(details, summary if in_summary else None, subject, config)
+        return replace(facts, earlier_ratings=read_ratings(pages["details"], config))
     if not in_summary:
         return None
     name = cell(summary, config, "summary_name")
@@ -52,6 +58,16 @@ def read(pages: Pages, subject: Subject, config: SourceConfig) -> SourceFacts | 
     )
 
 
+def read_ratings(page: str, config: SourceConfig) -> tuple[Rating, ...]:
+    """The ratings with their day; nothing on the page says that they are valid today, so they are earlier ones."""
+    return as_earlier(
+        rating_row(
+            Said(one["rating"], one["agency"], one["outlook"], day(one["rated_on"]), one["action"], one["watch"])
+        )
+        for one in named_rows(page, config.table("ratings"), config.table("more_ratings"))
+    )
+
+
 def listing(summary: dict[str, str], config: SourceConfig) -> str:
     return choose(config.table("listing"), cell(summary, config, "listing")) or "unknown"
 
@@ -62,9 +78,12 @@ def full(
     rate: Decimal | None = percent(cell(details, config, "coupon"))
     secured = choose(config.table("security"), cell(details, config, "security"))
     lasting = cell(details, config, "perpetual").lower() == "yes"
+    call, from_day = optional(details, config, "call"), optional(details, config, "call_from")
     return SourceFacts(
         source=config.code,
         isin=subject.isin,
+        can_end_early=may_end_early(call),
+        call_days=tuple(on for one in written_days(from_day) if (on := day(one))) or None,
         company=text(cell(details, config, "company")),
         bond_name=text(cell(details, config, "bond_name")),
         series=text(cell(details, config, "series")),
@@ -74,5 +93,6 @@ def full(
         payout_cycle=cycle(cell(details, config, "cycle")),
         start_on=day(cell(details, config, "start_on")),
         maturity_on=None if lasting else day(cell(details, config, "maturity_on")),
+        no_end_date=lasting or endless(cell(details, config, "maturity_on")),
         listing_status=listing(summary, config) if summary else None,
     )

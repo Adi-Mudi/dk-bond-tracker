@@ -10,11 +10,17 @@ class CouponAndYield extends StatelessWidget {
   const CouponAndYield({
     required this.coupon,
     required this.expectedYield,
+    this.couponNote,
+    this.needed = false,
     super.key,
   });
 
   final Widget coupon;
+  final Widget? couponNote;
   final TypedField expectedYield;
+
+  /// Save found Expected Yield empty.
+  final bool needed;
 
   String? _error(AppLocalizations words) {
     final typed = expectedYield.text.text;
@@ -35,13 +41,20 @@ class CouponAndYield extends StatelessWidget {
       final error = _error(words);
       return FactPair(
         coupon,
-        OwnerField(
-          expectedYield,
-          label: words.expectedYield,
-          hint: words.expectedYieldHint,
-          keyboard: const TextInputType.numberWithOptions(decimal: true),
-          wrong: error != null,
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            OwnerField(
+              expectedYield,
+              label: words.expectedYield,
+              hint: words.expectedYieldHint,
+              keyboard: const TextInputType.numberWithOptions(decimal: true),
+              wrong: error != null || needed,
+            ),
+            if (needed) const NeededNote(),
+          ],
         ),
+        firstNote: couponNote,
         secondNote: OwnerError(error),
       );
     },

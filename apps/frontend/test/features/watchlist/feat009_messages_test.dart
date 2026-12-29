@@ -27,7 +27,6 @@ import 'feat009_fetch_test.dart'
         foundLabel,
         isinField,
         isinInput,
-        noAnswer,
         noInternet,
         ok,
         openAddForm,
@@ -61,7 +60,6 @@ void main() {
   });
 
   for (final (tc, reply, label, message) in [
-    ('502', () => problem(502, 'fetchFailed'), 'No answer', noAnswer),
     ('500', () => problem(500, 'internalError'), 'App error', appError),
     ('bad JSON', () => http.Response('{', 200), 'App error', appError),
     (
@@ -250,14 +248,17 @@ void main() {
     expect(find.text('Settings'), findsNothing);
   });
 
-  testWidgets('FEAT009 XC28 TC103 the ledger says that it comes later', (
+  testWidgets('FEAT009 XC28 TC103 the empty ledger says what to do', (
     tester,
   ) async {
     await openAddForm(tester, engine);
     await tester.tap(find.text('LEDGER'));
     await tester.pumpAndSettle();
-    expect(find.text('COMING SOON'), findsOne);
-    expect(find.text('Your watched bonds will appear here.'), findsOne);
+    expect(find.text('No bonds in your watchlist yet'), findsOne);
+    expect(
+      find.text('Tap + and enter an ISIN to add your first bond.'),
+      findsOne,
+    );
   });
 
   testWidgets('FEAT009 XC29 TC104 the ISIN shows once, with clear signs', (

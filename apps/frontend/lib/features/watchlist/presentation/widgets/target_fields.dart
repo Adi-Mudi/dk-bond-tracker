@@ -9,7 +9,8 @@ import 'package:app/features/watchlist/domain/usecases/value_per_unit.dart';
 import 'package:app/features/watchlist/presentation/state/typed_fields.dart';
 import 'package:app/features/watchlist/presentation/widgets/broker_field.dart';
 import 'package:app/features/watchlist/presentation/widgets/fact_box.dart';
-import 'package:app/features/watchlist/presentation/widgets/group_title.dart';
+import 'package:app/features/watchlist/presentation/widgets/group_card.dart';
+import 'package:app/features/watchlist/presentation/widgets/note_field.dart';
 import 'package:app/features/watchlist/presentation/widgets/owner_field.dart';
 import 'package:app/features/watchlist/presentation/widgets/value_per_unit_row.dart';
 import 'package:app/l10n/app_localizations.dart';
@@ -44,10 +45,10 @@ class TargetFields extends ConsumerWidget {
     final hidden = ref.watch(
       frameProvider.select((frame) => frame.amountsHidden),
     );
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
+    return GroupCard(
+      words.groupTarget,
+      needed: false,
       children: [
-        GroupTitle(words.groupTarget),
         ListenableBuilder(
           listenable: Listenable.merge([
             typed.targetInvested.changes,
@@ -70,6 +71,8 @@ class TargetFields extends ConsumerWidget {
         ),
         const SizedBox(height: AppSpace.s),
         BrokerField(typed.broker),
+        const SizedBox(height: AppSpace.s),
+        NoteField(typed.note),
       ],
     );
   }

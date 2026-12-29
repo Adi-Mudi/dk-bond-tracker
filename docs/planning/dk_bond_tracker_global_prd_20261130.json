@@ -2,7 +2,7 @@
  "id": "dk_bond_tracker_global_prd_20261130",
  "kind": "global_prd",
  "title": "DK Bond Tracker — Global PRD & Requirements (single consolidated document)",
- "version": "1.5.3+top-bar-upgrade",
+ "version": "1.6.0-dev.136+watchlist-page",
  "status": "draft",
  "project": "dk-bond-tracker",
  "consolidated_from": [
@@ -39,10 +39,10 @@
  },
  "totals": {
   "areas": 11,
-  "requirements": 278,
-  "acceptance_criteria": 320,
-  "test_cases": 278,
-  "bindings": 278,
+  "requirements": 307,
+  "acceptance_criteria": 462,
+  "test_cases": 307,
+  "bindings": 307,
   "prd_items": 19
  },
  "area_index": [
@@ -63,10 +63,12 @@
     "AF-A10",
     "AF-A11",
     "AF-X1",
+    "AF-X2",
     "AF-A12",
-    "AF-A13"
+    "AF-A13",
+    "AF-A14"
    ],
-   "count": 14
+   "count": 16
   },
   {
    "area": "Watchlist",
@@ -80,6 +82,7 @@
     "WL-A5",
     "WL-B1",
     "WL-B2",
+    "WL-B3",
     "WL-C1",
     "WL-C2",
     "WL-C3",
@@ -109,6 +112,23 @@
     "WL-C27",
     "WL-C28",
     "WL-C29",
+    "WL-C30",
+    "WL-C31",
+    "WL-C32",
+    "WL-C33",
+    "WL-C34",
+    "WL-C35",
+    "WL-C36",
+    "WL-C37",
+    "WL-C38",
+    "WL-C39",
+    "WL-C40",
+    "WL-C41",
+    "WL-C42",
+    "WL-C43",
+    "WL-C44",
+    "WL-C45",
+    "WL-C46",
     "WL-D1",
     "WL-D2",
     "WL-D3",
@@ -118,6 +138,8 @@
     "WL-D7",
     "WL-D8",
     "WL-D9",
+    "WL-D10",
+    "WL-D11",
     "WL-E1",
     "WL-E2",
     "WL-E3",
@@ -126,6 +148,8 @@
     "WL-F2",
     "WL-F3",
     "WL-F4",
+    "WL-F5",
+    "WL-F6",
     "WL-G1",
     "WL-G2",
     "WL-G3",
@@ -144,7 +168,7 @@
     "WL-X6",
     "WL-X7"
    ],
-   "count": 70
+   "count": 92
   },
   {
    "area": "Portfolio",
@@ -408,9 +432,14 @@
     "DS-04",
     "DS-05",
     "DS-06",
-    "DS-07"
+    "DS-07",
+    "DS-08",
+    "DS-09",
+    "DS-10",
+    "DS-11",
+    "DS-12"
    ],
-   "count": 7
+   "count": 12
   }
  ],
  "prd_items": [
@@ -456,7 +485,7 @@
   },
   {
    "id": "PRD-ST-2",
-   "text": "Clean trust-forward UI: Nordic Mist Light only, no sharing/export surface, no destructive purge, documented defaults.",
+   "text": "Clean trust-forward UI: Nordic Mist Light only, no sharing/export surface in Settings (the only share of the app is the one of a watched bond, WL-F5), no destructive purge, documented defaults.",
    "area": "Settings"
   },
   {
@@ -521,7 +550,7 @@
    "DBC-22"
   ],
   "defined_in": "docs/planning/db_claude_core_rules_psrs_20261209.json",
-  "text": "Only ONE bond per issuer company SHALL be bought and not finished at a time. While the company has no bought bond, the Watchlist accepts one ISIN of the company, once per broker; another ISIN of the company, or the same ISIN at the same broker, is refused. While the company has a bought bond that is not finished, the Watchlist refuses every bond of the company, from any broker and by any way of input.",
+  "text": "Only ONE bond per issuer company SHALL be bought and not finished at a time. While the company has no bought bond, the Watchlist accepts one ISIN of the company, once per broker; another ISIN of the company, or the same ISIN at the same broker, is refused. While the company has a bought bond that is not finished, the Watchlist refuses every bond of the company, from any broker and by any way of input. The rule holds for every issuer, the government included.",
   "cases": [
    {
     "case": 1,
@@ -796,25 +825,27 @@
   },
   {
    "id": "AF-A11",
-   "text": "The shell SHALL use Nordic Mist Light only (Q12, Zero Theme Switcher) and SHALL NOT contain any export, CSV, share or send action (no-export ruling; nothing is ever shared from the app — the only copy that leaves the phone is the owner's Google Drive backup, ST-D1).",
+   "text": "The shell SHALL use Nordic Mist Light only (Q12, Zero Theme Switcher) and SHALL NOT contain any export, CSV, share or send action. The only share of the app is the one of a watched bond on the Watchlist (WL-F5); the only copy of the data that leaves the phone is the owner's Google Drive backup (ST-D1).",
    "category": "shell",
    "check_method": "ui_review",
    "status": "accepted",
    "phase": "MVP",
    "priority": "Must",
    "owner": "Developer",
-   "source": "docs/planning/app_frame_psrs_20261130.json · board design/frontend/stitch/confirmed/app_frame/static_layout.html",
+   "source": "docs/planning/app_frame_psrs_20261130.json · board design/frontend/stitch/confirmed/app_frame/static_layout.html · FE-D-35 (the Developer, 2026-12-27)",
    "rationale": "the owner decided this in the front-end answers (FE-S-06, docs/reviews/fe-design/developer-list.json)",
-   "rationale_status": "confirmed by the owner (front-end answer FE-S-06, 2026-12-18)",
+   "rationale_status": "confirmed by the owner (FE-D-35)",
    "verification_method": "inspection",
-   "changed": "2026-12-19",
+   "changed": "2026-12-27",
    "acceptance_criteria": [
     {
      "given": "the spec is scanned",
      "when": "theme, export and share tokens are checked",
      "then": "single Nordic palette table, no switcher, no CSV, export, share or send control anywhere in the spec"
     }
-   ]
+   ],
+   "drafted_by": "Claude",
+   "owner_check": "open: the decision is the Developer's; the words are Claude's and are checked against the source at the final signature (step 6.2)"
   },
   {
    "id": "WL-A1",
@@ -927,45 +958,77 @@
   },
   {
    "id": "WL-B1",
-   "text": "The app SHALL surface critical rating-watch alerts as an alert card with severity and advisory text.",
+   "text": "The app SHALL show each lowered rating of a watched bond on a red alert card with the company, the agency, both ratings and the month.",
    "category": "notification",
    "check_method": "ui_review",
    "status": "accepted",
    "phase": "MVP",
    "priority": "Must",
    "owner": "Developer",
-   "source": "docs/planning/watchlist_psrs_20261126.json · board design/frontend/stitch/confirmed/watchlist/watchlist_all_sections.html",
+   "source": "docs/planning/watchlist_psrs_20261126.json · board design/frontend/stitch/confirmed/watchlist/watchlist_all_sections.html · FE-D-34 · docs/planning/watchlist-ledger.md",
    "rationale_status": "confirmed by the owner (front-end answer FE-S-17, 2026-12-20)",
    "verification_method": "inspection",
-   "changed": "2026-12-20",
+   "changed": "2026-12-27",
    "acceptance_criteria": [
     {
-     "given": "a critical rating-watch alert exists",
+     "given": "an agency lowered the rating of a watched bond",
      "when": "watchlist opens",
-     "then": "the card shows severity Critical and the advisory body"
+     "then": "a red card \"Danger: CARE lowered it\" names the company, the agency, both ratings and the month"
     }
    ]
   },
   {
    "id": "WL-B2",
-   "text": "The alert card SHALL offer Read Advisory and Dismiss actions.",
+   "text": "The alert card SHALL offer \"See details\", which opens the bond, and Dismiss.",
    "category": "notification",
    "check_method": "ui_review",
    "status": "accepted",
    "phase": "MVP",
    "priority": "Must",
    "owner": "Developer",
-   "source": "docs/planning/watchlist_psrs_20261126.json · board design/frontend/stitch/confirmed/watchlist/watchlist_all_sections.html",
-   "rationale_status": "confirmed by the owner (front-end answer FE-S-17, 2026-12-20)",
+   "source": "docs/planning/watchlist_psrs_20261126.json · board design/frontend/stitch/confirmed/watchlist/watchlist_all_sections.html · FE-D-35 (the Developer, 2026-12-27)",
+   "rationale_status": "confirmed by the owner (FE-D-35)",
    "verification_method": "inspection",
-   "changed": "2026-12-20",
+   "changed": "2026-12-27",
    "acceptance_criteria": [
     {
      "given": "the alert card is visible",
      "when": "each action is tapped",
-     "then": "advisory opens or the card is dismissed"
+     "then": "the Details of the bond open, or the card is dismissed (WL-B3)"
     }
-   ]
+   ],
+   "drafted_by": "Claude",
+   "owner_check": "open: the decision is the Developer's; the words are Claude's and are checked against the source at the final signature (step 6.2)",
+   "rationale": "the Developer decided it with the final page"
+  },
+  {
+   "id": "WL-B3",
+   "text": "After Dismiss the app SHALL offer Undo for 5 seconds and SHALL tell the engine only after them; leaving the page or the app SHALL end the time and dismiss the alert.",
+   "category": "notification",
+   "check_method": "test",
+   "status": "accepted",
+   "phase": "MVP",
+   "priority": "Must",
+   "owner": "Developer",
+   "source": "FE-D-35 (the Developer, 2026-12-27) · FEAT-007 · docs/planning/watchlist-ledger.md",
+   "rationale": "a wrong tap must not hide a lowered rating",
+   "rationale_status": "confirmed by the owner (FE-D-35)",
+   "verification_method": "test",
+   "changed": "2026-12-27",
+   "acceptance_criteria": [
+    {
+     "given": "an alert was dismissed 4.9 seconds ago",
+     "when": "Undo is tapped",
+     "then": "the card is back and the engine was told nothing"
+    },
+    {
+     "given": "an alert was dismissed",
+     "when": "5 seconds pass, or the page or the app is left",
+     "then": "it is gone for good and comes back only with a new lowering"
+    }
+   ],
+   "drafted_by": "Claude",
+   "owner_check": "open: the decision is the Developer's; the words are Claude's and are checked against the source at the final signature (step 6.2)"
   },
   {
    "id": "WL-C1",
@@ -991,25 +1054,32 @@
   },
   {
    "id": "WL-C2",
-   "text": "The lookup SHALL accept a 12-character ISIN and run Fetch.",
+   "text": "The lookup SHALL accept a 12-character ISIN and run Fetch; the facts of a found bond SHALL be stored at Fetch, without a Watchlist Entry.",
    "category": "form",
    "check_method": "ui_review",
    "status": "accepted",
    "phase": "MVP",
    "priority": "Must",
    "owner": "Developer",
-   "source": "docs/planning/watchlist_psrs_20261126.json · board design/frontend/stitch/confirmed/watchlist/watchlist_all_sections.html",
+   "source": "docs/planning/watchlist_psrs_20261126.json · board design/frontend/stitch/confirmed/watchlist/watchlist_all_sections.html · FEAT-237 (the Developer, 2026-12-26)",
    "rationale": "the owner approved this on the locked board design/frontend/stitch/confirmed/watchlist/watchlist_all_sections.html",
    "rationale_status": "derived from the source",
    "verification_method": "inspection",
-   "changed": "2026-11-30",
+   "changed": "2026-12-26",
    "acceptance_criteria": [
     {
      "given": "a valid ISIN is entered",
      "when": "Fetch is tapped",
      "then": "the lookup runs and a result state is shown"
+    },
+    {
+     "given": "a Fetch found a bond",
+     "when": "the owner leaves the form without saving",
+     "then": "the facts stay stored for the next Fetch and the Watchlist has no new entry"
     }
-   ]
+   ],
+   "drafted_by": "Claude",
+   "owner_check": "open: the decision is the Developer's; the words are Claude's and are checked against the source at the final signature (step 6.2)"
   },
   {
    "id": "WL-C3",
@@ -1020,18 +1090,20 @@
    "phase": "MVP",
    "priority": "Must",
    "owner": "Developer",
-   "source": "docs/planning/watchlist_psrs_20261126.json · board design/frontend/stitch/confirmed/watchlist/watchlist_all_sections.html · docs/specs/FEAT-009.md (the Developer, 2026-12-25)",
+   "source": "docs/planning/watchlist_psrs_20261126.json · board design/frontend/stitch/confirmed/watchlist/watchlist_all_sections.html · docs/specs/FEAT-009.md (the Developer, 2026-12-25) · the Developer, 2026-12-26 (docs-sync decision 17: \"Yeah, design is good\")",
    "rationale": "the owner approved this on the locked board design/frontend/stitch/confirmed/watchlist/watchlist_all_sections.html",
    "rationale_status": "derived from the source",
    "verification_method": "inspection",
-   "changed": "2026-12-25",
+   "changed": "2026-12-26",
    "acceptance_criteria": [
     {
      "given": "each fetch outcome",
      "when": "it occurs",
-     "then": "the matching one of the six states shows; every failure has a message and Try again"
+     "then": "the matching one of the six states shows; every failure has a message and a way to fetch again (Try again, or Fetch after its countdown, WL-C33)"
     }
-   ]
+   ],
+   "drafted_by": "Claude",
+   "owner_check": "open: the decision is the Developer's; the words are Claude's and are checked against the source at the final signature (step 6.2)"
   },
   {
    "id": "WL-C4",
@@ -1057,91 +1129,119 @@
   },
   {
    "id": "WL-C5",
-   "text": "Identity fields SHALL auto-fill from fetch and SHALL be read-only; the ISIN SHALL show once, in the ISIN field.",
+   "text": "Company, Rating and Rating Agency SHALL auto-fill from Fetch and MAY get an own value of the owner; the ISIN SHALL show once, in the ISIN field, without a pencil.",
    "category": "form",
    "check_method": "ui_review",
    "status": "accepted",
    "phase": "MVP",
    "priority": "Must",
    "owner": "Developer",
-   "source": "docs/planning/watchlist_psrs_20261126.json · board design/frontend/stitch/confirmed/watchlist/watchlist_all_sections.html · docs/specs/FEAT-009.md (the Developer, 2026-12-25)",
+   "source": "docs/planning/watchlist_psrs_20261126.json · board design/frontend/stitch/confirmed/watchlist/watchlist_all_sections.html · docs/specs/FEAT-009.md (the Developer, 2026-12-25) · FE-D-17 (the Developer, 2026-12-26)",
    "rationale": "the owner approved this on the locked board design/frontend/stitch/confirmed/watchlist/watchlist_all_sections.html",
    "rationale_status": "derived from the source",
    "verification_method": "inspection",
-   "changed": "2026-12-25",
+   "changed": "2026-12-26",
    "acceptance_criteria": [
     {
      "given": "a successful fetch",
      "when": "the form renders",
-     "then": "company, rating and agency are filled and read-only, and the ISIN stands only in its field"
+     "then": "company, rating and agency are filled, each with a pencil, and the ISIN stands only in its field, without a pencil"
     }
-   ]
+   ],
+   "drafted_by": "Claude",
+   "owner_check": "open: the decision is the Developer's; the words are Claude's and are checked against the source at the final signature (step 6.2)"
   },
   {
    "id": "WL-C6",
-   "text": "Fetched facts SHALL stand read-only under the title \"Fetched facts\", without an \"auto\" tag on each box; Expected Yield SHALL stay for the owner to type.",
+   "text": "Fetched facts SHALL stand under the title \"Fetched facts\", each with a pencil and without an \"auto\" tag; Expected Yield SHALL stand beside Coupon for the owner to type, from 0 to 100 with at most 2 decimals.",
    "category": "form",
    "check_method": "ui_review",
    "status": "accepted",
    "phase": "MVP",
    "priority": "Must",
    "owner": "Developer",
-   "source": "docs/planning/watchlist_psrs_20261126.json · board design/frontend/stitch/confirmed/watchlist/watchlist_all_sections.html · docs/specs/FEAT-009.md (the Developer, 2026-12-25)",
+   "source": "docs/planning/watchlist_psrs_20261126.json · board design/frontend/stitch/confirmed/watchlist/watchlist_all_sections.html · docs/specs/FEAT-009.md (the Developer, 2026-12-25) · FE-D-17, FEAT-013 (the Developer, 2026-12-26) · FE-D-45 (the Developer, 2026-12-28) · FE-D-48 (the Developer, 2026-12-28)",
    "rationale": "the owner approved this on the locked board design/frontend/stitch/confirmed/watchlist/watchlist_all_sections.html",
    "rationale_status": "derived from the source",
    "verification_method": "inspection",
-   "changed": "2026-12-25",
+   "changed": "2026-12-28",
    "acceptance_criteria": [
     {
-     "given": "the economics section",
+     "given": "the economics section after Found",
      "when": "it renders",
-     "then": "no box carries an \"auto\" tag and Expected Yield stays user-empty"
+     "then": "each fetched fact has a pencil, no box carries an \"auto\" tag, and Expected Yield is empty without a pencil"
+    },
+    {
+     "given": "Expected Yield",
+     "when": "0, 9.65, 100, 100.01, -1 and 9.655 are typed one after the other",
+     "then": "the first three are accepted; 100.01 and -1 get \"Enter a number from 0 to 100.\"; 9.655 gets \"Use at most 2 decimals, for example 9.65.\""
+    },
+    {
+     "given": "the Add form or the form of a saved bond",
+     "when": "it renders",
+     "then": "Coupon and Expected Yield stand side by side at the start of group B"
     }
-   ]
+   ],
+   "drafted_by": "Claude",
+   "owner_check": "open: the decision is the Developer's; the words are Claude's and are checked against the source at the final signature (step 6.2)"
   },
   {
    "id": "WL-C7",
-   "text": "Issuer type, listing status and maturity date SHALL auto-fill from fetch.",
+   "text": "Issuer type, listing status and maturity date SHALL auto-fill from Fetch and MAY get an own value; a bond without an end date SHALL read \"No end date\".",
    "category": "form",
    "check_method": "ui_review",
    "status": "accepted",
    "phase": "MVP",
    "priority": "Must",
    "owner": "Developer",
-   "source": "docs/planning/watchlist_psrs_20261126.json · board design/frontend/stitch/confirmed/watchlist/watchlist_all_sections.html",
+   "source": "docs/planning/watchlist_psrs_20261126.json · board design/frontend/stitch/confirmed/watchlist/watchlist_all_sections.html · FE-D-17, FE-D-18, issue 523 (the Developer, 2026-12-26)",
    "rationale": "the owner approved this on the locked board design/frontend/stitch/confirmed/watchlist/watchlist_all_sections.html",
    "rationale_status": "derived from the source",
    "verification_method": "inspection",
-   "changed": "2026-11-30",
+   "changed": "2026-12-26",
    "acceptance_criteria": [
     {
      "given": "a successful fetch",
      "when": "terms render",
-     "then": "all three fields are populated with auto chips"
+     "then": "all three fields are filled, each with a pencil and without an \"auto\" tag"
+    },
+    {
+     "given": "a website says that the bond is perpetual, or sends 31 Dec 9999 as its end",
+     "when": "terms render",
+     "then": "Maturity Date reads \"No end date\" and 31 Dec 9999 never shows"
+    },
+    {
+     "given": "no website tells a maturity date",
+     "when": "terms render",
+     "then": "Maturity Date shows an em-dash, not \"No end date\""
     }
-   ]
+   ],
+   "drafted_by": "Claude",
+   "owner_check": "open: the decision is the Developer's; the words are Claude's and are checked against the source at the final signature (step 6.2)"
   },
   {
    "id": "WL-C8",
-   "text": "Add Bond SHALL show Interest Credit Day as readonly AUTO (never user-entered; the separate Move credit-day 1-31 stays a Move-form field).",
+   "text": "Add Bond SHALL show Interest Credit Day from Fetch, without a help text; it MAY get an own value, and the credit day of the Move stays a Move-form field.",
    "category": "form",
    "check_method": "ui_review",
    "status": "accepted",
    "phase": "MVP",
    "priority": "Must",
    "owner": "Developer",
-   "source": "docs/planning/watchlist_psrs_20261126.json · board design/frontend/stitch/confirmed/watchlist/watchlist_all_sections.html",
+   "source": "docs/planning/watchlist_psrs_20261126.json · board design/frontend/stitch/confirmed/watchlist/watchlist_all_sections.html · FE-D-17, FE-D-21 (the Developer, 2026-12-26)",
    "rationale": "the owner approved this on the locked board design/frontend/stitch/confirmed/watchlist/watchlist_all_sections.html",
    "rationale_status": "derived from the source",
    "verification_method": "inspection",
-   "changed": "2026-11-30",
+   "changed": "2026-12-26",
    "acceptance_criteria": [
     {
      "given": "Add Bond form opened after fetch",
      "when": "the Interest Credit Day field renders",
-     "then": "the field is readonly with an auto chip; no numeric entry is possible"
+     "then": "the day shows with a pencil and no help text stands under it, also not for a screen reader; the next interest date stays when it is known"
     }
-   ]
+   ],
+   "drafted_by": "Claude",
+   "owner_check": "open: the decision is the Developer's; the words are Claude's and are checked against the source at the final signature (step 6.2)"
   },
   {
    "id": "WL-C9",
@@ -1166,139 +1266,227 @@
   },
   {
    "id": "WL-C10",
-   "text": "The Secured NCD flag SHALL display with helper text explaining the senior claim.",
+   "text": "The form SHALL show the box \"Security\" with \"Secured\" or \"Unsecured\": for a secured bond the asset cover in one line and \"More\" with the text of the website, or \"Asset details not known.\"; a tag in the box SHALL name the asset cover, green from 100%, orange from 75% to below 100% or when it is not known, red below 75%; for an unsecured bond \"No assets protect your money.\" in red. It MAY get an own value, which never removes the sign \"Unsecured\".",
    "category": "form",
-   "check_method": "ui_review",
+   "check_method": "test",
    "status": "accepted",
    "phase": "MVP",
    "priority": "Must",
    "owner": "Developer",
-   "source": "docs/planning/watchlist_psrs_20261126.json · board design/frontend/stitch/confirmed/watchlist/watchlist_all_sections.html",
-   "rationale": "the owner approved this on the locked board design/frontend/stitch/confirmed/watchlist/watchlist_all_sections.html",
-   "rationale_status": "derived from the source",
-   "verification_method": "inspection",
-   "changed": "2026-11-30",
+   "source": "board design/frontend/stitch/confirmed/watchlist/watchlist_security_box.html · FE-D-26, FE-D-27, FE-D-17 (the Developer, 2026-12-26) · issue 535 · FEAT-017, FEAT-240, FEAT-242 · before: docs/planning/watchlist_psrs_20261126.json",
+   "rationale": "the owner sees at a glance what stands behind the bond",
+   "rationale_status": "confirmed by the owner (FE-D-26, FE-D-27, 2026-12-26)",
+   "verification_method": "test",
+   "changed": "2026-12-26",
    "acceptance_criteria": [
     {
-     "given": "a secured instrument",
-     "when": "the field renders",
-     "then": "value and helper text are visible"
+     "given": "a secured bond whose assets cover 110 percent of the principal",
+     "when": "the facts show",
+     "then": "the box Security reads \"Secured\" with the green tag \"110% covered\", under it stand \"Assets cover 110% of principal.\" and \"More\""
+    },
+    {
+     "given": "the same bond",
+     "when": "the owner taps More",
+     "then": "the window \"How is it secured?\" shows what pledged assets are and the text of the website; Close brings the form back unchanged"
+    },
+    {
+     "given": "secured bonds whose assets cover 100, 99.99, 75 and 74.99 percent",
+     "when": "the facts show",
+     "then": "the tag reads \"100% covered\" in green, \"99.99% covered\" and \"75% covered\" in orange, and \"74.99% covered\" in red; the remark stays grey and names the same number"
+    },
+    {
+     "given": "a secured bond with only a text of the website, without a percentage",
+     "when": "the facts show",
+     "then": "the orange tag reads \"Cover not known\", and under the box stand \"Asset cover not known.\" and \"More\""
+    },
+    {
+     "given": "a secured bond without asset details",
+     "when": "the facts show",
+     "then": "the orange tag reads \"Cover not known\", and \"Asset details not known.\" stands under the box, without \"More\""
+    },
+    {
+     "given": "a bond that is not secured",
+     "when": "the facts show",
+     "then": "the box reads \"Unsecured\" in red with a sign and without a tag, and under it stands \"No assets protect your money.\""
+    },
+    {
+     "given": "a website says that the bond is not secured",
+     "when": "the owner enters Secured as an own value",
+     "then": "the box shows the own value and the red sign \"Unsecured\" stays"
+    },
+    {
+     "given": "a secured bond with \"Assets cover 110% of principal.\"",
+     "when": "the owner enters an own value for Security",
+     "then": "the tag, the line of the asset cover and \"More\" are gone until \"Use it\" brings the value of the website back"
     }
-   ]
+   ],
+   "drafted_by": "Claude",
+   "owner_check": "open: the decision is the Developer's; the words are Claude's and are checked against the source at the final signature (step 6.2)"
   },
   {
    "id": "WL-C11",
-   "text": "Target Invested and Planned Quantity SHALL accept user input and start empty.",
+   "text": "Target Invested and Planned Quantity SHALL start empty and accept an amount above 0 with at most 2 decimals and a whole quantity from 1 to 1,00,00,000; Hide amounts SHALL hide Target Invested.",
    "category": "form",
    "check_method": "ui_review",
    "status": "accepted",
    "phase": "MVP",
    "priority": "Must",
    "owner": "Developer",
-   "source": "docs/planning/watchlist_psrs_20261126.json · board design/frontend/stitch/confirmed/watchlist/watchlist_all_sections.html",
+   "source": "docs/planning/watchlist_psrs_20261126.json · board design/frontend/stitch/confirmed/watchlist/watchlist_all_sections.html · FEAT-018, FE-S-27 (the Developer, 2026-12-26)",
    "rationale": "the owner approved this on the locked board design/frontend/stitch/confirmed/watchlist/watchlist_all_sections.html",
    "rationale_status": "derived from the source",
    "verification_method": "inspection",
-   "changed": "2026-11-30",
+   "changed": "2026-12-26",
    "acceptance_criteria": [
     {
      "given": "a fresh form",
      "when": "section D renders",
      "then": "both fields are empty and accept typed values"
+    },
+    {
+     "given": "Target Invested",
+     "when": "0.01, 100.12, 0, -1 and 100.123 are typed one after the other",
+     "then": "the first two are accepted; 0 and -1 get \"Amount: enter more than 0.\"; 100.123 gets \"Amount: use at most 2 decimals, for example 1,500.50.\""
+    },
+    {
+     "given": "Target Invested",
+     "when": "9,00,71,99,25,47,409.91 and then 9,00,71,99,25,47,409.92 are typed",
+     "then": "the first is accepted, because it is the largest amount the app can store; the second gets \"Amount: too large. Check it.\""
+    },
+    {
+     "given": "Planned Quantity",
+     "when": "1, 1,00,00,000, 0, 1,00,00,001 and 2.5 are typed one after the other",
+     "then": "the first two are accepted; 0 and 1,00,00,001 get \"Quantity: enter 1 to 1,00,00,000 units.\"; 2.5 gets \"Quantity: enter a whole number, for example 200.\""
+    },
+    {
+     "given": "Hide amounts is on and Target Invested holds an amount",
+     "when": "the cursor is not in the field",
+     "then": "the amount is hidden and Planned Quantity stays readable"
     }
-   ]
+   ],
+   "drafted_by": "Claude",
+   "owner_check": "open: the decision is the Developer's; the words are Claude's and are checked against the source at the final signature (step 6.2)"
   },
   {
    "id": "WL-C12",
-   "text": "Value per unit SHALL compute Target Invested divided by Quantity, showing an em-dash until both are present.",
+   "text": "Value per unit SHALL compute Target Invested divided by Quantity, showing an em-dash until both are present; Hide amounts SHALL hide it.",
    "category": "form",
    "check_method": "ui_review",
    "status": "accepted",
    "phase": "MVP",
    "priority": "Must",
    "owner": "Developer",
-   "source": "docs/planning/watchlist_psrs_20261126.json · board design/frontend/stitch/confirmed/watchlist/watchlist_all_sections.html",
+   "source": "docs/planning/watchlist_psrs_20261126.json · board design/frontend/stitch/confirmed/watchlist/watchlist_all_sections.html · FEAT-019, FE-S-27 (the Developer, 2026-12-26)",
    "rationale": "the owner approved this on the locked board design/frontend/stitch/confirmed/watchlist/watchlist_all_sections.html",
    "rationale_status": "derived from the source",
    "verification_method": "inspection",
-   "changed": "2026-11-30",
+   "changed": "2026-12-26",
    "acceptance_criteria": [
     {
      "given": "both target values entered",
      "when": "the readout computes",
      "then": "the quotient shows; with one missing it shows an em-dash"
+    },
+    {
+     "given": "Hide amounts is on and both target values are entered",
+     "when": "the readout shows",
+     "then": "the value per unit is hidden, also for a screen reader"
     }
-   ]
+   ],
+   "drafted_by": "Claude",
+   "owner_check": "open: the decision is the Developer's; the words are Claude's and are checked against the source at the final signature (step 6.2)"
   },
   {
    "id": "WL-C13",
-   "text": "The broker field SHALL accept free-text entry and SHALL offer suggested broker names.",
+   "text": "The broker field SHALL accept free text of at most 60 characters and SHALL suggest broker names only after the first typed letter, and only those that fit.",
    "category": "form",
    "check_method": "ui_review",
    "status": "accepted",
    "phase": "MVP",
    "priority": "Must",
    "owner": "Developer",
-   "source": "docs/planning/watchlist_psrs_20261126.json · board design/frontend/stitch/confirmed/watchlist/watchlist_all_sections.html",
+   "source": "docs/planning/watchlist_psrs_20261126.json · board design/frontend/stitch/confirmed/watchlist/watchlist_all_sections.html · FE-D-19, FE-D-22, FEAT-020 (the Developer, 2026-12-26)",
    "rationale_status": "confirmed by the owner (front-end answer FE-S-17, 2026-12-20)",
    "verification_method": "inspection",
-   "changed": "2026-12-20",
+   "changed": "2026-12-26",
    "acceptance_criteria": [
     {
      "given": "the broker field",
-     "when": "any broker name is typed",
+     "when": "any broker name of at most 60 characters is typed",
      "then": "it is accepted and saved"
     },
     {
-     "given": "the broker field shows suggested names",
-     "when": "the user taps one",
+     "given": "the broker field",
+     "when": "a name of 60 characters and then one of 61 characters is typed",
+     "then": "the first is accepted; the second gets \"Broker: use at most 60 characters.\""
+    },
+    {
+     "given": "the broker field is empty",
+     "when": "the owner taps it, and then types \"k\"",
+     "then": "no name shows on the tap; after the letter only the names that fit show, among them Zerodha-Kite"
+    },
+    {
+     "given": "a suggested name shows",
+     "when": "the owner taps it",
      "then": "the field is filled with it and can still be changed before saving"
     }
-   ]
+   ],
+   "rationale": "the owner types any broker, and a name to tap saves typing",
+   "drafted_by": "Claude",
+   "owner_check": "open: the decision is the Developer's; the words are Claude's and are checked against the source at the final signature (step 6.2)"
   },
   {
    "id": "WL-C14",
-   "text": "Save SHALL persist the watch entry with the origin of each value (fetched or typed by the owner); Source Note is optional (v1.1).",
+   "text": "Save SHALL persist the watch entry with the origin of each value (fetched or typed by the owner) and SHALL refuse a bond whose maturity date that counts is before today; Source Note is optional (v1.1).",
    "category": "form",
    "check_method": "ui_review",
    "status": "accepted",
    "phase": "split",
    "priority": "Must (version-1 part); Could (later part)",
    "owner": "Developer",
-   "source": "docs/planning/watchlist_psrs_20261126.json · board design/frontend/stitch/confirmed/watchlist/watchlist_all_sections.html · docs/specs/FEAT-009.md (the Developer, 2026-12-25)",
+   "source": "docs/planning/watchlist_psrs_20261126.json · board design/frontend/stitch/confirmed/watchlist/watchlist_all_sections.html · docs/specs/FEAT-009.md (the Developer, 2026-12-25) · FE-D-20; decision of the main terminal for the Developer, 2026-12-26 · FE-D-34 (the Developer, 2026-12-27): the refusals come first, then the wait of WL-C38",
    "rationale": "the owner approved this on the locked board design/frontend/stitch/confirmed/watchlist/watchlist_all_sections.html",
    "rationale_status": "derived from the source",
    "verification_method": "inspection",
-   "changed": "2026-12-25",
+   "changed": "2026-12-27",
    "acceptance_criteria": [
     {
      "given": "a valid filled form",
      "when": "Save to Watchlist is tapped",
      "then": "the entry appears in the ledger; the note field remains optional"
+    },
+    {
+     "given": "the maturity date that counts (the own one, else the one of the website) was yesterday, is today or is tomorrow, by the day in India",
+     "when": "Save to Watchlist is tapped",
+     "then": "yesterday is refused with the reason; today and tomorrow are saved"
     }
-   ]
+   ],
+   "drafted_by": "Claude",
+   "owner_check": "open: the decision is the Developer's; the words are Claude's and are checked against the source at the final signature (step 6.2)"
   },
   {
    "id": "WL-C15",
-   "text": "The ISIN field SHALL have a cross that empties the ISIN and every fetched fact without a lookup.",
+   "text": "The ISIN field SHALL have a cross that empties the ISIN, every fetched fact and every own value without a lookup.",
    "category": "form",
    "check_method": "test",
    "status": "accepted",
    "phase": "MVP",
    "priority": "Should",
    "owner": "Developer",
-   "source": "docs/specs/FEAT-009.md FR-011 · XC-16 · FE-S-25",
+   "source": "docs/specs/FEAT-009.md FR-011 · XC-16 · FE-S-25 · FE-D-17, FEAT-242 (the Developer, 2026-12-26)",
    "rationale": "the owner can start again",
    "rationale_status": "confirmed by the owner (FE-S-25)",
    "verification_method": "test",
-   "changed": "2026-12-25",
+   "changed": "2026-12-26",
    "acceptance_criteria": [
     {
      "given": "the field holds an ISIN or the form shows facts",
      "when": "the cross is tapped",
-     "then": "the ISIN and all fetched facts are empty and no lookup is sent"
+     "then": "the ISIN, all fetched facts and all own values are empty and no lookup is sent"
     }
-   ]
+   ],
+   "drafted_by": "Claude",
+   "owner_check": "open: the decision is the Developer's; the words are Claude's and are checked against the source at the final signature (step 6.2)"
   },
   {
    "id": "WL-C16",
@@ -1412,25 +1600,37 @@
   },
   {
    "id": "WL-C21",
-   "text": "When the ISIN changes after Fetch, the form SHALL remove the state and the fetched facts of the earlier ISIN.",
+   "text": "When the ISIN changes after Fetch, the form SHALL remove the state and the fetched facts of the earlier ISIN; a Fetch of another ISIN after a found bond SHALL also empty Expected Yield, Target Invested and Planned Quantity, and the broker stays.",
    "category": "form",
    "check_method": "test",
    "status": "accepted",
    "phase": "MVP",
    "priority": "Must",
    "owner": "Developer",
-   "source": "docs/specs/FEAT-009.md FR-015 · XC-20 · FE-S-38",
+   "source": "docs/specs/FEAT-009.md FR-015 · XC-20 · FE-S-38 · FEAT-013, FEAT-018; decision of Claude for the Developer, 2026-12-26 (PROVISIONAL)",
    "rationale": "facts of one bond beside another ISIN mislead",
    "rationale_status": "confirmed by the owner (FE-S-38)",
    "verification_method": "test",
-   "changed": "2026-12-25",
+   "changed": "2026-12-26",
    "acceptance_criteria": [
     {
      "given": "fetched facts show",
      "when": "one character of the ISIN is changed",
      "then": "the state and every fetched fact are gone"
+    },
+    {
+     "given": "a bond was found and yield, amount, quantity and broker are typed",
+     "when": "another ISIN is fetched",
+     "then": "yield, amount and quantity are empty and the broker stays"
+    },
+    {
+     "given": "the lookup ended with Not Found, Offline or No answer and the same four fields are typed",
+     "when": "another ISIN is fetched",
+     "then": "all four keep what was typed"
     }
-   ]
+   ],
+   "drafted_by": "Claude",
+   "owner_check": "open: the decision is the Developer's; the words are Claude's and are checked against the source at the final signature (step 6.2)"
   },
   {
    "id": "WL-C22",
@@ -1456,62 +1656,106 @@
   },
   {
    "id": "WL-C23",
-   "text": "A long press on a fetched fact SHALL offer Copy and SHALL offer no share.",
+   "text": "A long press on a fetched fact SHALL offer Copy and SHALL offer no share; a bond is shared only with its share sign (WL-F5).",
    "category": "form",
    "check_method": "test",
    "status": "accepted",
    "phase": "MVP",
    "priority": "Could",
    "owner": "Developer",
-   "source": "docs/specs/FEAT-009.md FR-020 · XC-26 · FE-S-32",
+   "source": "docs/specs/FEAT-009.md FR-020 · XC-26 · FE-S-32 · FEAT-242 (the Developer, 2026-12-26) · FE-D-35 (the Developer, 2026-12-27)",
    "rationale": "the owner needs the name or the ISIN in another app",
-   "rationale_status": "confirmed by the owner (FE-S-32)",
+   "rationale_status": "confirmed by the owner (FE-D-35)",
    "verification_method": "test",
-   "changed": "2026-12-25",
+   "changed": "2026-12-27",
    "acceptance_criteria": [
     {
      "given": "fetched facts show",
      "when": "a fact is pressed long",
-     "then": "\"Copy\" and \"Select all\" show, no way to share, and the fact stays read-only"
+     "then": "\"Copy\" and \"Select all\" show, no way to share, the fact is unchanged and its box stays closed"
     }
-   ]
+   ],
+   "drafted_by": "Claude",
+   "owner_check": "open: the decision is the Developer's; the words are Claude's and are checked against the source at the final signature (step 6.2)"
   },
   {
    "id": "WL-C24",
-   "text": "The form SHALL mark Unrated, a rating of BB+ or lower, Unsecured and interest only at maturity with colour, sign and words, and SHALL list them under Found.",
+   "text": "The form SHALL mark Already ended, Rating lowered (the red Danger box of WL-C31, counted once), No end date, Unrated, a rating of BB+ or lower, Unsecured, Low asset cover (below 75%) and interest only at maturity with colour, sign and words, SHALL list them under Found, and SHALL show a sign when the value of the website or the own value gives it. The same facts SHALL give the same signs for every bond, whoever issues it.",
    "category": "form",
    "check_method": "test",
    "status": "accepted",
    "phase": "MVP",
    "priority": "Must",
    "owner": "Developer",
-   "source": "docs/specs/FEAT-009.md FR-021 · XC-31 · FE-S-33, FE-S-34",
+   "source": "docs/specs/FEAT-009.md FR-021 · XC-31 · FE-S-33, FE-S-34 · FE-D-17, FE-D-20, FE-D-27 (the Developer, 2026-12-26) · FE-D-32 (the Developer, 2026-12-27) · one rule for every bond (the Developer, 2026-12-27) · FE-D-44 (the Developer, 2026-12-28)",
    "rationale": "the owner sees a dangerous bond before buying it",
    "rationale_status": "confirmed by the owner (FE-S-33, FE-S-34)",
    "verification_method": "test",
-   "changed": "2026-12-25",
+   "changed": "2026-12-28",
    "acceptance_criteria": [
     {
      "given": "a fetched bond is unrated, unsecured and pays at maturity",
      "when": "the facts show",
      "then": "\"3 risk signs: Unrated, Unsecured, At maturity\" shows and each fact has its mark and its sentence"
+    },
+    {
+     "given": "the maturity date 14 Mar 2024 is past",
+     "when": "the facts show",
+     "then": "\"1 risk sign: Already ended\" and the message of the ended bond stand at the top under Found, and the Maturity Date box is red"
+    },
+    {
+     "given": "a website says BB and the owner enters AA, or the other way round",
+     "when": "the facts show",
+     "then": "the red sign stays in both cases and is counted once"
+    },
+    {
+     "given": "a secured bond whose assets cover 60 percent of the principal, and one with 75 percent",
+     "when": "the facts show",
+     "then": "\"1 risk sign: Low asset cover\" stands under Found for the first only"
+    },
+    {
+     "given": "CARE lowered its rating to AA-, and the bond is Unsecured and pays at maturity",
+     "when": "the facts show",
+     "then": "the red line \"3 risk signs: Rating lowered, Unsecured, At maturity\" stands under Found"
+    },
+    {
+     "given": "two agencies are in the red Danger box, or one is only below its first rating",
+     "when": "the facts show",
+     "then": "\"Rating lowered\" is counted once"
+    },
+    {
+     "given": "CARE lowered its rating from BBB- to BB+",
+     "when": "the facts show",
+     "then": "\"2 risk signs: Rating lowered, Rating BB+\" shows"
+    },
+    {
+     "given": "a government bond and a bond of a company with the same facts: unrated, unsecured or a cover of 60 percent",
+     "when": "the facts show",
+     "then": "both show the same signs, messages and tag"
+    },
+    {
+     "given": "a bond without an end date, by a website or by the owner",
+     "when": "the facts show",
+     "then": "the red sign \"No end date\" stands first, or right after Rating lowered, with its sentence, and the Maturity Date box is red"
     }
-   ]
+   ],
+   "drafted_by": "Claude",
+   "owner_check": "open: the decision is the Developer's; the words are Claude's and are checked against the source at the final signature (step 6.2)"
   },
   {
    "id": "WL-C25",
-   "text": "When no website tells the rating of a company bond, Rating and Rating Agency SHALL read \"Not known\" and ask for another Fetch.",
+   "text": "When no website tells the rating of a bond, Rating and Rating Agency SHALL read \"Not known\" and ask for another Fetch.",
    "category": "form",
    "check_method": "test",
    "status": "accepted",
    "phase": "MVP",
    "priority": "Must",
    "owner": "Developer",
-   "source": "docs/specs/FEAT-009.md FR-025 · XC-36 · FE-S-37",
+   "source": "docs/specs/FEAT-009.md FR-025 · XC-36 · FE-S-37 · one rule for every bond (the Developer, 2026-12-27)",
    "rationale": "a missing rating must not look safe",
    "rationale_status": "confirmed by the owner (FE-S-37)",
    "verification_method": "test",
-   "changed": "2026-12-25",
+   "changed": "2026-12-27",
    "acceptance_criteria": [
     {
      "given": "a bond is found and no website told a rating",
@@ -1522,25 +1766,62 @@
   },
   {
    "id": "WL-C26",
-   "text": "When agencies give one bond different ratings, the form SHALL name the rating of each agency in one line; beside the shown rating, a rating older than two years SHALL not count.",
+   "text": "The Rating boxes SHALL show the lowest valid rating of the last two years, with equal ratings the newest, whichever website answered, and an older one only when there is no newer one; the form SHALL name the three agencies with the newest valid ratings in a row of their own, each with its latest rating, the month and year of it and the word \"Latest\", the newest first; it SHALL say how many more agencies there are, and all of them SHALL stand behind More. When the lowest valid rating of all is neither in the Rating box nor in these rows, it SHALL get a fourth row; a rating without a day SHALL read \"Date not known\" and stand last. The box SHALL be orange when the agencies differ and grey when they agree; a rating older than two years SHALL not make it orange.",
    "category": "form",
    "check_method": "test",
    "status": "accepted",
    "phase": "MVP",
    "priority": "Must",
    "owner": "Developer",
-   "source": "docs/specs/FEAT-009.md FR-026 · XC-41 · FE-S-39",
+   "source": "docs/specs/FEAT-009.md FR-026 · XC-41 · FE-S-39 · FE-D-18, issue 525 (the Developer, 2026-12-26) · FE-D-28 (the Developer, 2026-12-26) · FEAT-240 · FE-D-29 (the Developer, 2026-12-26) · FE-D-30 (the Developer, 2026-12-26) · FE-D-47 (the Developer, 2026-12-28)",
    "rationale": "the owner sees the weaker rating too",
-   "rationale_status": "confirmed by the owner (FE-S-39)",
+   "rationale_status": "confirmed by the owner (FE-S-39, FE-D-28, FE-D-29)",
    "verification_method": "test",
-   "changed": "2026-12-25",
+   "changed": "2026-12-28",
    "acceptance_criteria": [
     {
-     "given": "CRISIL says AA and CARE says A+ for one bond",
+     "given": "CARE says AA- in Oct 2026, ICRA AA in Mar 2026 and CRISIL AA+ in Jun 2025",
      "when": "the facts show",
-     "then": "\"Agencies differ: CRISIL AA, CARE A+\" stands under Rating"
+     "then": "the Rating boxes show AA- and CARE, and one orange box \"Agencies differ\" has the rows CARE AA- Oct 2026 Latest, ICRA AA Mar 2026 Latest and CRISIL AA+ Jun 2025 Latest"
+    },
+    {
+     "given": "the newest rating is ICRA AA+ and the lowest one of the last two years is CARE AA-",
+     "when": "the facts show",
+     "then": "ICRA stands first in the box, and the Rating boxes show AA- and CARE"
+    },
+    {
+     "given": "ICRA and CRISIL both say AA+",
+     "when": "the facts show",
+     "then": "the box is grey: \"All ratings\""
+    },
+    {
+     "given": "one website names a rating without a day",
+     "when": "the facts show",
+     "then": "its row reads \"Date not known\" and stands last"
+    },
+    {
+     "given": "the rating of one agency is older than two years",
+     "when": "the facts show",
+     "then": "it has its row, does not make the box orange and is not in the Rating box, unless there is no newer one"
+    },
+    {
+     "given": "six agencies have a valid rating, on a small phone with large letters",
+     "when": "the facts show",
+     "then": "the three newest have a row, then \"and 3 more agencies\"; nothing is cut"
+    },
+    {
+     "given": "exactly four agencies have a valid rating",
+     "when": "the facts show",
+     "then": "three rows and \"and 1 more agency\""
+    },
+    {
+     "given": "the lowest rating is CARE A+ of 2023, and four agencies have newer and better ones",
+     "when": "the facts show",
+     "then": "CARE A+ stands in a fourth row, and then \"and 1 more agency\""
     }
-   ]
+   ],
+   "drafted_by": "Claude",
+   "owner_check": "open: the decision is the Developer's; the words are Claude's and are checked against the source at the final signature (step 6.2)"
   },
   {
    "id": "WL-C27",
@@ -1573,40 +1854,745 @@
    "phase": "MVP",
    "priority": "Must",
    "owner": "Developer",
-   "source": "docs/specs/FEAT-009.md FR-004, FR-023 · XC-23, XC-33 · FE-S-34, FE-S-36",
+   "source": "docs/specs/FEAT-009.md FR-004, FR-023 · XC-23, XC-33 · FE-S-34, FE-S-36 · FE-D-20 (the Developer, 2026-12-26) · the Developer, 2026-12-26 (docs-sync decision 17: \"Yeah, design is good\")",
    "rationale": "the owner reads the same clear words every time",
    "rationale_status": "confirmed by the owner (FE-S-34, FE-S-36)",
    "verification_method": "test",
-   "changed": "2026-12-25",
+   "changed": "2026-12-26",
    "acceptance_criteria": [
     {
      "given": "any of the 24 messages of FEAT-009 XC-33",
      "when": "it shows",
      "then": "its words are the approved words"
+    },
+    {
+     "given": "a bond ended on 14 Mar 2024",
+     "when": "the form shows it",
+     "then": "the message reads \"This bond already ended on 14 Mar 2024. You cannot buy it any more.\""
+    },
+    {
+     "given": "no bond website answers",
+     "when": "the message shows",
+     "then": "it reads \"Bond websites down. Tap Fetch again in 45 seconds.\" with the seconds left, and at the end \"Bond websites down. Tap Fetch again.\"; the old words \"Bond websites did not answer. Wait a minute.\" show nowhere"
     }
-   ]
+   ],
+   "drafted_by": "Claude",
+   "owner_check": "open: the decision is the Developer's; the words are Claude's and are checked against the source at the final signature (step 6.2)"
   },
   {
    "id": "WL-C29",
-   "text": "A rating that its agency has withdrawn, suspended or discontinued SHALL not show, also when another website still names it.",
+   "text": "A rating that its agency has withdrawn, suspended or discontinued SHALL not show in the Rating boxes, in the list of the agencies and in the green box, also when another website still names it. The window Rating history SHALL name the end as \"Withdrawn\" with its month and year (WL-C36).",
    "category": "form",
    "check_method": "test",
    "status": "accepted",
    "phase": "MVP",
    "priority": "Must",
    "owner": "Developer",
-   "source": "docs/specs/FEAT-009.md FR-025 · XC-42 · audit E26, 2026-12-25 (PROVISIONAL)",
+   "source": "docs/specs/FEAT-009.md FR-025 · XC-42 · audit E26, 2026-12-25 (PROVISIONAL) · FE-D-30 (the Developer, 2026-12-26)",
    "rationale": "a rating that has ended must not look valid",
    "rationale_status": "PROVISIONAL, recorded by Claude for the Developer",
    "verification_method": "test",
-   "changed": "2026-12-25",
+   "changed": "2026-12-26",
    "acceptance_criteria": [
     {
      "given": "one website says that CRISIL withdrew its rating on 1 June 2026 and another website still names the CRISIL rating of March 2025",
      "when": "the facts show",
      "then": "the CRISIL rating does not show; without another rating both boxes read \"Not known\""
+    },
+    {
+     "given": "CRISIL withdrew its rating in Nov 2026",
+     "when": "the owner opens Rating history",
+     "then": "CRISIL has a row \"Nov 2026 – ✕ Withdrawn\" above its earlier changes"
     }
    ]
+  },
+  {
+   "id": "WL-C30",
+   "text": "When a Fetch ended with Found, Not Found, Offline or No answer, the owner SHALL be able to enter an own value in every box of a fetched fact, and \"Use it\" SHALL bring back the value of the website.",
+   "category": "form",
+   "check_method": "test",
+   "status": "accepted",
+   "phase": "MVP",
+   "priority": "Must",
+   "owner": "Developer",
+   "source": "FE-D-17 (docs/reviews/fe-design/developer-list.json) · FEAT-242",
+   "rationale": "a website can be wrong or silent",
+   "rationale_status": "confirmed by the owner (the Developer, 2026-12-26)",
+   "verification_method": "test",
+   "changed": "2026-12-26",
+   "acceptance_criteria": [
+    {
+     "given": "Coupon shows 9.50 from a website",
+     "when": "the owner taps the pencil and enters 9.60",
+     "then": "the box shows 9.60 as the owner's own, with \"Website: 9.50\" and \"Use it\" under it; Use it brings 9.50 back"
+    },
+    {
+     "given": "a lookup ended with Not Found or Offline",
+     "when": "the owner looks at the boxes",
+     "then": "each has a pencil and takes an own value; the ISIN has none"
+    },
+    {
+     "given": "Coupon has the own value 9.60",
+     "when": "the same ISIN is fetched again, and then another ISIN",
+     "then": "the own value stays for the same ISIN and is gone after the other one"
+    }
+   ],
+   "drafted_by": "Claude",
+   "owner_check": "open: the decision is the Developer's; the words are Claude's and are checked against the source at the final signature (step 6.2)"
+  },
+  {
+   "id": "WL-C31",
+   "text": "For a bond that is not bought the form SHALL ask two questions for each agency, compared only with itself: (1) is its rating of today lower than its first one, (2) did its last change go down? When one answer is yes, the agency SHALL stand under Rating in one red box with the word Danger, however long ago it was; when both are no and its last change was a raise, in a green one, also without a limit of age; when its rating never changed, in none. Each box SHALL name the last change and the first rating with month and year. The oldest known rating SHALL be called \"First rating\" when its day is at most 90 days after the start of the bond, else \"First known\". Every agency in Danger SHALL stand in the red box; it is never shortened. The form SHALL show one box for each kind of message, in the order red, early warning, ratings of the agencies, green.",
+   "category": "form",
+   "check_method": "test",
+   "status": "accepted",
+   "phase": "MVP",
+   "priority": "Must",
+   "owner": "Developer",
+   "source": "FE-D-18 (docs/reviews/fe-design/developer-list.json) · issue 525 · FE-D-28 (the Developer, 2026-12-26) · FEAT-240 · FE-D-29 (the Developer, 2026-12-26) · FE-D-30 (the Developer, 2026-12-26)",
+   "rationale": "a lowered rating is a danger, by any step",
+   "rationale_status": "confirmed by the owner (the Developer, 2026-12-26)",
+   "verification_method": "test",
+   "changed": "2026-12-26",
+   "acceptance_criteria": [
+    {
+     "given": "CARE gave AA+ in Oct 2019, AA in Oct 2020, AA- in Mar 2022 and AA in Jan 2026, and the bond started in Oct 2019",
+     "when": "the facts show",
+     "then": "the red box reads \"Danger: CARE below first rating\", \"AA- to AA in Jan 2026\", \"First rating: AA+ in Oct 2019\""
+    },
+    {
+     "given": "CARE gave AA+ in Oct 2019, AA in Oct 2020 and AA- in Oct 2026",
+     "when": "the facts show",
+     "then": "the red box reads \"Danger: CARE lowered it\", \"AA to AA- in Oct 2026\", \"First rating: AA+ in Oct 2019\", and the Rating boxes with AA- of CARE are red"
+    },
+    {
+     "given": "CARE gave AA in Oct 2019, AA+ in Oct 2020 and AA in Oct 2026",
+     "when": "the facts show",
+     "then": "the box is red, because the last change went down"
+    },
+    {
+     "given": "CARE gave AA in Oct 2019, AA- in Oct 2020 and AA in Jan 2026",
+     "when": "the facts show",
+     "then": "the green box reads \"CARE raised it\", \"AA- to AA in Jan 2026\", \"First rating: AA in Oct 2019\""
+    },
+    {
+     "given": "CARE gave AA in Oct 2019, AA- in Oct 2020, AA in Mar 2023 and AA+ in Jan 2026",
+     "when": "the facts show",
+     "then": "the box is green"
+    },
+    {
+     "given": "the oldest known rating is more than 90 days later than the start of the bond, or it has no day, or the start is not known",
+     "when": "the facts show",
+     "then": "the box says \"First known\", and the comparison uses this rating"
+    },
+    {
+     "given": "CARE lowered its rating in Oct 2026, and ICRA is only below its first one, AA+ of Oct 2019",
+     "when": "the facts show",
+     "then": "one red box reads \"Danger: 2 agencies lowered it\" with the rows \"CARE: AA to AA- in Oct 2026\" and \"ICRA: below AA+ of Oct 2019\""
+    },
+    {
+     "given": "a website says only \"Downgrade\" beside CARE A",
+     "when": "the facts show",
+     "then": "the red box reads \"Danger: CARE lowered it to A\""
+    },
+    {
+     "given": "CARE says AA- and CRISIL has always said AA",
+     "when": "the facts show",
+     "then": "the two agencies are not compared with each other"
+    },
+    {
+     "given": "an agency lowered, one watches, three differ and one raised",
+     "when": "the facts show",
+     "then": "four boxes show in the order red, early warning, ratings of the agencies, green"
+    },
+    {
+     "given": "CARE raised its rating from AA- to AA in Feb 2021 and never changed it again",
+     "when": "the facts show",
+     "then": "the green box still reads \"CARE raised it\", \"AA- to AA in Feb 2021\""
+    },
+    {
+     "given": "five agencies are in Danger",
+     "when": "the facts show",
+     "then": "all five have a row in the red box"
+    }
+   ],
+   "drafted_by": "Claude",
+   "owner_check": "open: the decision is the Developer's; the words are Claude's and are checked against the source at the final signature (step 6.2)"
+  },
+  {
+   "id": "WL-C32",
+   "text": "When the form shows a saved value that no website sent in the latest Fetch, it SHALL say \"Bond website down. This is old data: Rating.\" and name every such value in the order of the form.",
+   "category": "form",
+   "check_method": "test",
+   "status": "accepted",
+   "phase": "MVP",
+   "priority": "Must",
+   "owner": "Developer",
+   "source": "the Developer, 2026-12-26 (\"A is good\"; docs-sync decision 16) · FEAT-237",
+   "rationale": "an old value never looks new",
+   "rationale_status": "confirmed by the owner (the Developer, 2026-12-26)",
+   "verification_method": "test",
+   "changed": "2026-12-26",
+   "acceptance_criteria": [
+    {
+     "given": "Rating is stored from an earlier Fetch",
+     "when": "the latest Fetch finds the bond but no website sends a rating",
+     "then": "the form shows the saved rating and says \"Bond website down. This is old data: Rating.\""
+    },
+    {
+     "given": "Rating, Coupon (%) and Maturity Date are stored from an earlier Fetch",
+     "when": "the latest Fetch brings none of the three",
+     "then": "the form says \"Bond website down. This is old data: Rating, Coupon (%), Maturity Date.\""
+    },
+    {
+     "given": "every shown value was sent in the latest Fetch",
+     "when": "the facts show",
+     "then": "the line does not show"
+    }
+   ],
+   "drafted_by": "Claude",
+   "owner_check": "open: the decision is the Developer's; the words are Claude's and are checked against the source at the final signature (step 6.2)"
+  },
+  {
+   "id": "WL-C33",
+   "text": "When no bond website answers, Fetch SHALL wait 60 seconds, and when a website asks the app to wait, as long as it asks; the Fetch button SHALL show a ring with the seconds left, and no lookup SHALL be sent before the time is over.",
+   "category": "state",
+   "check_method": "test",
+   "status": "accepted",
+   "phase": "MVP",
+   "priority": "Must",
+   "owner": "Developer",
+   "source": "the Developer, 2026-12-26 (docs-sync decision 17: \"Yeah, design is good\") · FEAT-009, FEAT-010",
+   "rationale": "the owner sees when a new Fetch makes sense, and the websites get no needless calls",
+   "rationale_status": "confirmed by the owner (the Developer, 2026-12-26)",
+   "verification_method": "test",
+   "changed": "2026-12-26",
+   "acceptance_criteria": [
+    {
+     "given": "no bond website answered",
+     "when": "15 seconds have passed",
+     "then": "the ring in the Fetch button shows 45 and the message shows the same second: \"Bond websites down. Tap Fetch again in 45 seconds.\""
+    },
+    {
+     "given": "no bond website answered",
+     "when": "60 seconds have passed",
+     "then": "the button reads Fetch again, the message reads \"Bond websites down. Tap Fetch again.\" and a tap sends one lookup"
+    },
+    {
+     "given": "a website asked the app to wait 20 seconds",
+     "when": "the owner looks at the button and taps it",
+     "then": "the ring counts down from 20 and the tap sends no lookup"
+    },
+    {
+     "given": "the lookup ended with Offline, App error or Not Found, or old data shows",
+     "when": "the state shows",
+     "then": "no ring and no seconds show"
+    }
+   ],
+   "drafted_by": "Claude",
+   "owner_check": "open: the decision is the Developer's; the words are Claude's and are checked against the source at the final signature (step 6.2)"
+  },
+  {
+   "id": "WL-C34",
+   "text": "COMING SOON: when Fetch has failed three times in a row, a later version SHALL offer the owner a Report button; the content is shown first, and nothing leaves the phone without a tap. Not in version 1; what counts as a failure, the content, the way to send it and the words are decided when the feature is planned (issue 534).",
+   "category": "coming_soon",
+   "check_method": "ui_review",
+   "status": "accepted",
+   "phase": "v1.1",
+   "priority": "Could",
+   "owner": "Developer",
+   "source": "the Developer, 2026-12-26 (issue 534) · FEAT-241",
+   "rationale": "the report helps to find out which bond website failed and why",
+   "rationale_status": "confirmed by the owner (the Developer, 2026-12-26)",
+   "verification_method": "inspection",
+   "changed": "2026-12-26",
+   "acceptance_criteria": [
+    {
+     "given": "a later version with the report built, and Fetch has failed three times in a row",
+     "when": "the owner taps Report",
+     "then": "the content shows first, without amounts and holdings, and it is sent only when the owner submits it"
+    }
+   ],
+   "drafted_by": "Claude",
+   "owner_check": "open: the decision is the Developer's; the words are Claude's and are checked against the source at the final signature (step 6.2)"
+  },
+  {
+   "id": "WL-C35",
+   "text": "When an agency watches its valid rating with a negative direction, the form SHALL show the orange early warning \"CARE watches this rating, it may be lowered\", without the word Danger and without red Rating boxes.",
+   "category": "form",
+   "check_method": "test",
+   "status": "accepted",
+   "phase": "MVP",
+   "priority": "Must",
+   "owner": "Developer",
+   "source": "FE-D-28 (docs/reviews/fe-design/developer-list.json) · issue 525 · FEAT-240",
+   "rationale": "the owner knows of a danger before the rating is lowered",
+   "rationale_status": "confirmed by the owner (the Developer, 2026-12-26)",
+   "verification_method": "test",
+   "changed": "2026-12-26",
+   "acceptance_criteria": [
+    {
+     "given": "a website says \"Under rating watch with negative implications\" beside the valid rating AA of CARE",
+     "when": "the facts show",
+     "then": "the orange box reads \"CARE watches this rating, it may be lowered\", and the Rating boxes are not red"
+    },
+    {
+     "given": "the watch is positive or developing, or there is none",
+     "when": "the facts show",
+     "then": "no early warning shows"
+    },
+    {
+     "given": "CARE lowered its rating and watches it with a negative direction",
+     "when": "the facts show",
+     "then": "the red box stands first and the early warning under it"
+    },
+    {
+     "given": "CARE and ICRA both watch their ratings with a negative direction",
+     "when": "the facts show",
+     "then": "one orange box has a row for each of the two"
+    }
+   ],
+   "drafted_by": "Claude",
+   "owner_check": "open: the decision is the Developer's; the words are Claude's and are checked against the source at the final signature (step 6.2)"
+  },
+  {
+   "id": "WL-C36",
+   "text": "When at least one rating is known, the form SHALL show under the messages the row \"Rating history\" with More, and More SHALL open a window with the latest day and every known change of each agency, the newest first, each line with agency, rating, month and year and one word: Latest, Lowered, Raised, First rating, First known, Rated again or Withdrawn, and with Close. Withdrawn SHALL have a row of its own with \"–\" in place of the rating, and SHALL be told by sign and word, not by colour alone.",
+   "category": "form",
+   "check_method": "test",
+   "status": "accepted",
+   "phase": "MVP",
+   "priority": "Must",
+   "owner": "Developer",
+   "source": "FE-D-29 (docs/reviews/fe-design/developer-list.json) · issue 525 · FEAT-240 · FE-D-30 (the Developer, 2026-12-26) · FE-D-47 (the Developer, 2026-12-28)",
+   "rationale": "the owner sees the whole past of a rating, and the form stays short",
+   "rationale_status": "confirmed by the owner (the Developer, 2026-12-26)",
+   "verification_method": "test",
+   "changed": "2026-12-28",
+   "acceptance_criteria": [
+    {
+     "given": "CARE, ICRA and CRISIL have known ratings",
+     "when": "the owner taps More",
+     "then": "the window \"Rating history\" shows the changes of each agency, the newest first, each line with agency, rating, month, year and Latest, Lowered, Raised, First rating or First known"
+    },
+    {
+     "given": "a rating was only said again, or a change has no day",
+     "when": "the window shows",
+     "then": "only the latest day gets a row, \"Latest\"; the second reads \"Date not known\" and stands last"
+    },
+    {
+     "given": "one agency has 40 changes",
+     "when": "the owner scrolls",
+     "then": "all of them can be read, and title and Close stay"
+    },
+    {
+     "given": "no rating is known",
+     "when": "the facts show",
+     "then": "the row \"Rating history\" does not show"
+    },
+    {
+     "given": "CRISIL withdrew its rating and rated the bond with the same grade again later",
+     "when": "the window shows",
+     "then": "the newest row reads \"Rated again\", and \"Withdrawn\" stands under it"
+    },
+    {
+     "given": "CRISIL gave AA in Nov 2023 and again in Dec 2026",
+     "when": "the window shows",
+     "then": "\"CRISIL AA Dec 2026 Latest\" stands over \"CRISIL AA Nov 2023 First known\""
+    },
+    {
+     "given": "an agency has only one day, or lowered its rating on its latest day",
+     "when": "the window shows",
+     "then": "the first has one line, \"Latest\", and the second names that day once, as \"Lowered\""
+    }
+   ],
+   "drafted_by": "Claude",
+   "owner_check": "open: the decision is the Developer's; the words are Claude's and are checked against the source at the final signature (step 6.2)"
+  },
+  {
+   "id": "WL-C37",
+   "text": "When the rating in the Rating box ends with (CE) and is not D(CE), the form SHALL show under the other rating messages a box in the app colour with \"+ Extra support (CE)\" and \"A guarantee or similar support makes this rating higher.\" It is information: it SHALL NOT count as a risk sign, SHALL NOT use the word Danger and SHALL NOT replace the red box. A grade SHALL always show with its ending; for comparing two grades the ending SHALL not count.",
+   "category": "form",
+   "check_method": "test",
+   "status": "accepted",
+   "phase": "MVP",
+   "priority": "Must",
+   "owner": "Developer",
+   "source": "FE-D-31, FE-D-32 (docs/reviews/fe-design/developer-list.json) · FEAT-240",
+   "rationale": "the owner sees that the rating rests on the support of somebody else",
+   "rationale_status": "confirmed by the owner (the Developer, 2026-12-26)",
+   "verification_method": "test",
+   "changed": "2026-12-27",
+   "acceptance_criteria": [
+    {
+     "given": "the Rating box shows AAA(CE)",
+     "when": "the facts show",
+     "then": "the box \"+ Extra support (CE)\" stands under it with its sentence"
+    },
+    {
+     "given": "the Rating box shows AAA",
+     "when": "the facts show",
+     "then": "no such box shows"
+    },
+    {
+     "given": "CARE lowered its rating from AAA(CE) to AA(CE)",
+     "when": "the facts show",
+     "then": "the red box stands first with both grades as written, and the box of the support last"
+    },
+    {
+     "given": "the Rating box shows AA of CARE, and ICRA says AA+(CE)",
+     "when": "the facts show",
+     "then": "the list names AA+(CE), and no box of the support shows"
+    },
+    {
+     "given": "CARE said AA and says AA(CE) now",
+     "when": "the facts show",
+     "then": "nothing is called raised or lowered"
+    },
+    {
+     "given": "the Rating box shows D(CE)",
+     "when": "the facts show",
+     "then": "the red mark and its sentence show, and no box of the support"
+    }
+   ],
+   "drafted_by": "Claude",
+   "owner_check": "open: the decision is the Developer's; the words are Claude's and are checked against the source at the final signature (step 6.2)"
+  },
+  {
+   "id": "WL-C38",
+   "text": "Before the first save of a bond whose rating is BBB+, BBB or BBB- the form SHALL wait 15 seconds, and 30 seconds when it is BB+ or lower, Unrated or not known, or when the bond has no end date; the worse of the website's rating and the own rating counts, for every bond, whoever issues it. Only a tap of the owner after the wait SHALL save it.",
+   "category": "form",
+   "check_method": "test",
+   "status": "accepted",
+   "phase": "MVP",
+   "priority": "Must",
+   "owner": "Developer",
+   "source": "FE-D-34 (the Developer, 2026-12-27) · FEAT-243 · docs/planning/watchlist-add-form.md · FE-D-44 (the Developer, 2026-12-28)",
+   "rationale": "the owner gets time to think before saving a risky bond",
+   "rationale_status": "confirmed by the owner (FE-D-34)",
+   "verification_method": "test",
+   "changed": "2026-12-28",
+   "acceptance_criteria": [
+    {
+     "given": "a bond is rated BBB, another one BB+",
+     "when": "Save is tapped",
+     "then": "an orange window counts 15 seconds for the first, a red one 30 seconds for the second"
+    },
+    {
+     "given": "the window counts",
+     "when": "Go back is tapped",
+     "then": "the form can be used and the countdown goes on inside the Save button; at 0 a tap asks for the confirmation without a second wait"
+    },
+    {
+     "given": "a wait runs",
+     "when": "another ISIN is fetched, or the app or the form is left",
+     "then": "the wait ends; the next Save starts the full time"
+    },
+    {
+     "given": "the owner confirmed and the save fails",
+     "when": "Try again is tapped",
+     "then": "there is no second wait"
+    },
+    {
+     "given": "a bond rated AAA without an end date",
+     "when": "Save is tapped for the first time",
+     "then": "a red window \"High risk bond: No end date\" counts 30 seconds"
+    }
+   ],
+   "drafted_by": "Claude",
+   "owner_check": "open: the decision is the Developer's; the words are Claude's and are checked against the source at the final signature (step 6.2)"
+  },
+  {
+   "id": "WL-C39",
+   "text": "Every ISIN SHALL show in one colour pair on every page, with a sign that copies it, and Copy SHALL answer with a tick and \"ISIN copied\". In the window Remove there SHALL be no copy sign and a pasted ISIN SHALL be refused.",
+   "category": "form",
+   "check_method": "test",
+   "status": "accepted",
+   "phase": "MVP",
+   "priority": "Must",
+   "owner": "Developer",
+   "source": "FE-D-35 (the Developer, 2026-12-27) · FEAT-244 · docs/planning/watchlist-final-page.md",
+   "rationale": "the owner finds and copies the ISIN everywhere, and removes a bond only on purpose",
+   "rationale_status": "confirmed by the owner (FE-D-35)",
+   "verification_method": "test",
+   "changed": "2026-12-28",
+   "acceptance_criteria": [
+    {
+     "given": "a watched bond in the ledger or in Details",
+     "when": "the copy sign is tapped",
+     "then": "the ISIN is in the clipboard and a tick shows"
+    },
+    {
+     "given": "the window Remove",
+     "when": "an ISIN is pasted",
+     "then": "it is refused; typed key by key it is accepted"
+    }
+   ],
+   "drafted_by": "Claude",
+   "owner_check": "open: the decision is the Developer's; the words are Claude's and are checked against the source at the final signature (step 6.2)"
+  },
+  {
+   "id": "WL-C40",
+   "text": "A bond SHALL be saved only when the groups A, B and C are full, Expected Yield included; every empty box SHALL turn red with \"Needed\" and be named above Save; when Expected Yield is empty, the page SHALL go to its box, and the box SHALL keep its place. Group D and Source Note SHALL stay optional. A rating that no website tells, or that all withdrew, SHALL count as \"Not known\" with its agency when a website knows the bond; the 30 seconds of DBC-50 stand before that save. A bond saved before SHALL stay and SHALL show what is missing with \"Fill in\".",
+   "category": "form",
+   "check_method": "test",
+   "status": "accepted",
+   "phase": "MVP",
+   "priority": "Must",
+   "owner": "Developer",
+   "source": "FE-D-35 (the Developer, 2026-12-27) · FEAT-246 · docs/planning/watchlist-final-page.md · FE-D-45 (the Developer, 2026-12-28) · FE-D-48 (the Developer, 2026-12-28)",
+   "rationale": "an incomplete bond cannot be judged",
+   "rationale_status": "confirmed by the owner (FE-D-35)",
+   "verification_method": "test",
+   "changed": "2026-12-28",
+   "acceptance_criteria": [
+    {
+     "given": "no website knows the bond",
+     "when": "the owner types the twelve boxes and taps Save",
+     "then": "the bond is saved"
+    },
+    {
+     "given": "two boxes are empty",
+     "when": "Save is tapped",
+     "then": "both turn red, both are named, nothing is saved and there is no wait"
+    },
+    {
+     "given": "Unrated with no agency, \"No end date\", \"At maturity\" and a coupon of 0",
+     "when": "Save is tapped",
+     "then": "these boxes count as full"
+    },
+    {
+     "given": "a bond saved before with empty boxes",
+     "when": "the ledger shows",
+     "then": "an orange line names them and \"Fill in\" opens the form"
+    },
+    {
+     "given": "a website knows the bond and none tells a rating",
+     "when": "Save is tapped",
+     "then": "rating and agency count as full and the wait of 30 seconds starts"
+    },
+    {
+     "given": "Expected Yield is empty",
+     "when": "Save is tapped",
+     "then": "the page goes to its red box with the cursor in it, and the box keeps its place"
+    }
+   ],
+   "drafted_by": "Claude",
+   "owner_check": "open: the decision is the Developer's; the words are Claude's and are checked against the source at the final signature (step 6.2)"
+  },
+  {
+   "id": "WL-C41",
+   "text": "The app SHALL show the whole months left until the maturity date, by the day in India: days under one month, \"No end date\" for a bond without one, orange from 90 days; the form and Details SHALL also show the interest payments left and the next interest date, or for a bond that pays only at the end \"No interest until maturity\" and \"Paid once\" with that day, in orange. The engine SHALL calculate it once for card, form and Details, and the form SHALL follow typed values.",
+   "category": "form",
+   "check_method": "test",
+   "status": "accepted",
+   "phase": "MVP",
+   "priority": "Must",
+   "owner": "Developer",
+   "source": "FE-D-35 (the Developer, 2026-12-27) · ILF-10 · FEAT-247 · docs/planning/watchlist-final-page.md · FE-D-46 (the Developer, 2026-12-28)",
+   "rationale": "the owner sees how long the money is bound (ILF-10)",
+   "rationale_status": "confirmed by the owner (FE-D-35)",
+   "verification_method": "test",
+   "changed": "2026-12-28",
+   "acceptance_criteria": [
+    {
+     "given": "a bond ends on 31 Mar 2030 and today is 27 Dec 2026",
+     "when": "card, form and Details show",
+     "then": "all three read \"39 months left\""
+    },
+    {
+     "given": "a bond ends in 90 days, another one in 91",
+     "when": "the tag shows",
+     "then": "the first is orange, the second violet"
+    },
+    {
+     "given": "the form shows a fetched bond",
+     "when": "another maturity date or payout cycle is typed",
+     "then": "months, payments left and next interest follow without a Fetch"
+    },
+    {
+     "given": "a bond with interest only at maturity and a zero coupon bond, both ending on 30 Sep 2028",
+     "when": "the form or Details shows them",
+     "then": "both read \"No interest until maturity\" and \"Paid once: 30 Sep 2028\" in orange"
+    }
+   ],
+   "drafted_by": "Claude",
+   "owner_check": "open: the decision is the Developer's; the words are Claude's and are checked against the source at the final signature (step 6.2)"
+  },
+  {
+   "id": "WL-C42",
+   "text": "The app SHALL show the liquidity of a bond from the trades of the latest 30 trading days on NSE: Liquid from 15 days with trades, Active from 5, Thin from 1, No trades at 0 (in red), with the volume in bonds, rupees and trades and the day of the last trade. A day without a file SHALL NOT count as a day without trades, and with fewer than 30 days read the app SHALL say how many and give no grade. When a Planned Quantity is known, the app SHALL say if it is small or large beside the average of a day with trades: in Details under Planned Quantity, in the Add form after More. The liquidity SHALL never be needed for Save and never be shared.",
+   "category": "form",
+   "check_method": "test",
+   "status": "accepted",
+   "phase": "MVP",
+   "priority": "Must",
+   "owner": "Developer",
+   "source": "FE-D-35, FE-D-36 (the Developer, 2026-12-27) · LIQ-01 to LIQ-04 · FEAT-248 · docs/planning/watchlist-final-page.md · FE-D-44 (the Developer, 2026-12-28) · FE-D-50 (the Developer, 2026-12-28)",
+   "rationale": "the owner should know before buying whether the bond can be sold early (LIQ-01 to LIQ-04)",
+   "rationale_status": "confirmed by the owner (FE-D-35,)",
+   "verification_method": "test",
+   "changed": "2026-12-28",
+   "acceptance_criteria": [
+    {
+     "given": "a bond had trades on 15, 14, 5, 4, 1 and 0 of the 30 days",
+     "when": "the box shows",
+     "then": "it reads Liquid, Active, Active, Thin, Thin and No trades"
+    },
+    {
+     "given": "12 of 30 days are read",
+     "when": "the reading stopped",
+     "then": "\"12 of 30 days read. Tap Fetch or Sync to go on.\" shows and no grade"
+    },
+    {
+     "given": "30 days are stored",
+     "when": "the phone is offline",
+     "then": "grade, volume and the day of the last trade still show"
+    },
+    {
+     "given": "a planned quantity above the average of a day with trades",
+     "when": "Details open, or More is tapped in the Add form",
+     "then": "\"Large quantity for this bond\" shows in orange with the days with trades and the average, in Details under Planned Quantity and in the Add form after More; an equal or smaller quantity shows \"Small quantity for this bond\" in green"
+    }
+   ],
+   "drafted_by": "Claude",
+   "owner_check": "open: the decision is the Developer's; the words are Claude's and are checked against the source at the final signature (step 6.2)"
+  },
+  {
+   "id": "WL-C43",
+   "text": "The form, Details and the shared bond SHALL mark \"Can end early\" with the first call day when a website names one, and \"Paid last\" for a subordinated or perpetual bond, in orange, a perpetual one in red, and with a sentence; both SHALL count among the risk signs and SHALL add no wait. Without a website that says so there SHALL be no sign.",
+   "category": "form",
+   "check_method": "test",
+   "status": "accepted",
+   "phase": "MVP",
+   "priority": "Must",
+   "owner": "Developer",
+   "source": "FE-D-35 (the Developer, 2026-12-27) · FEAT-249 · docs/planning/watchlist-final-page.md · FE-D-44 (the Developer, 2026-12-28)",
+   "rationale": "the owner must know when interest can stop and who is paid last",
+   "rationale_status": "confirmed by the owner (FE-D-35)",
+   "verification_method": "test",
+   "changed": "2026-12-28",
+   "acceptance_criteria": [
+    {
+     "given": "a website names a call on 20 Jun 2028 and calls the bond subordinated",
+     "when": "the facts show",
+     "then": "\"2 risk signs: Can end early, Paid last\" shows and each has its box"
+    },
+    {
+     "given": "one website warns and another is silent",
+     "when": "the facts show",
+     "then": "the sign stays"
+    },
+    {
+     "given": "no website says it",
+     "when": "the facts show",
+     "then": "there is no sign"
+    }
+   ],
+   "drafted_by": "Claude",
+   "owner_check": "open: the decision is the Developer's; the words are Claude's and are checked against the source at the final signature (step 6.2)"
+  },
+  {
+   "id": "WL-C44",
+   "text": "The Add form and Edit target SHALL stand in five cards, 24 dp apart: the lookup, then the groups A, B, C and D, each group with a grey title band over the full width of its card. Save, Cancel and what belongs to Save SHALL stand below the cards.",
+   "category": "form",
+   "check_method": "test",
+   "status": "accepted",
+   "phase": "MVP",
+   "priority": "Must",
+   "owner": "Developer",
+   "source": "FE-D-40 (the Developer, 2026-12-27) · board design/frontend/stitch/confirmed/watchlist/watchlist_form_cards.html",
+   "rationale": "the owner sees where each part of the form begins and ends",
+   "rationale_status": "confirmed by the owner (FE-D-40)",
+   "verification_method": "test",
+   "changed": "2026-12-27",
+   "acceptance_criteria": [
+    {
+     "given": "the Add form or Edit target",
+     "when": "it opens",
+     "then": "five cards stand 24 dp apart, A, B, C and D with the grey title band, and Save and Cancel stand below them"
+    },
+    {
+     "given": "a box with a wrong value in any card",
+     "when": "Save is tapped",
+     "then": "nothing is sent and the cursor stands in that box, in view"
+    }
+   ],
+   "drafted_by": "Claude",
+   "owner_check": "open: the decision is the Developer's; the words are Claude's and are checked against the source at the final signature (step 6.2)"
+  },
+  {
+   "id": "WL-C45",
+   "text": "When an own value differs from the value of the website, its box SHALL be orange and name the value of the website, and one orange box above Save SHALL count and name all such details without ever blocking Save. A better own rating SHALL say that the app keeps the rating of the website for its warnings. Details SHALL name the value of the website under such a fact. A fact that no website told SHALL NOT count as changed.",
+   "category": "form",
+   "check_method": "test",
+   "status": "accepted",
+   "phase": "MVP",
+   "priority": "Must",
+   "owner": "Developer",
+   "source": "FE-D-43 (the Developer, 2026-12-28) · board design/frontend/stitch/confirmed/watchlist/watchlist_final_design_v2.3.html",
+   "rationale": "a typing error is seen before the bond is saved",
+   "rationale_status": "confirmed by the owner (FE-D-43)",
+   "verification_method": "test",
+   "changed": "2026-12-28",
+   "acceptance_criteria": [
+    {
+     "given": "the website says CARE BBB with the coupon 9.40 and the owner entered ICRA AA and 9.60",
+     "when": "the form shows",
+     "then": "the three boxes are orange, and above Save stands \"You changed 3 details\" with Rating, Rating Agency and Coupon"
+    },
+    {
+     "given": "an own rating better than the one of the website, or a grade beside Unrated",
+     "when": "the form shows",
+     "then": "an orange box names both and says which one the app uses for its warnings"
+    },
+    {
+     "given": "a fact no website told, or the same value as the website",
+     "when": "the owner types it",
+     "then": "nothing is counted as changed"
+    },
+    {
+     "given": "a saved bond with a changed value",
+     "when": "Details opens",
+     "then": "under the fact stands \"You typed this. Website: ...\""
+    }
+   ],
+   "drafted_by": "Claude",
+   "owner_check": "open: the decision is the Developer's; the words are Claude's and are checked against the source at the final signature (step 6.2)"
+  },
+  {
+   "id": "WL-C46",
+   "text": "A coupon of 0 SHALL read \"No coupon\" in orange with a sentence that all the money comes at the end. When a website itself calls a bond with a coupon above 0 a deep discount bond, the app SHALL say so in orange; the number alone SHALL NOT decide it.",
+   "category": "form",
+   "check_method": "test",
+   "status": "accepted",
+   "phase": "MVP",
+   "priority": "Must",
+   "owner": "Developer",
+   "source": "FE-D-44 (the Developer, 2026-12-28) · board design/frontend/stitch/confirmed/watchlist/watchlist_final_design_v2.3.html · FE-D-46 (the Developer, 2026-12-28)",
+   "rationale": "the owner understands why the coupon is 0 or very low",
+   "rationale_status": "confirmed by the owner (FE-D-44)",
+   "verification_method": "test",
+   "changed": "2026-12-28",
+   "acceptance_criteria": [
+    {
+     "given": "a bond with the coupon 0 that ends on 27 Feb 2031",
+     "when": "the form, Details or the share shows it",
+     "then": "\"No coupon\" and \"Zero coupon bond: no interest on the way. All your money comes on 27 Feb 2031.\" show, and the months box says \"No interest until maturity\" and \"Paid once: 27 Feb 2031\""
+    },
+    {
+     "given": "a website calls a bond with the coupon 2 a deep discount bond",
+     "when": "the facts show",
+     "then": "the orange Coupon box says so"
+    },
+    {
+     "given": "a bond with the coupon 2, and no website calls it so",
+     "when": "the facts show",
+     "then": "nothing is said about a deep discount"
+    }
+   ],
+   "drafted_by": "Claude",
+   "owner_check": "open: the decision is the Developer's; the words are Claude's and are checked against the source at the final signature (step 6.2)"
   },
   {
    "id": "WL-D1",
@@ -1632,24 +2618,32 @@
   },
   {
    "id": "WL-D2",
-   "text": "Each company card SHALL show a four-tier status pill (Danger, Maturing, On-going, Matured).",
+   "text": "Each company card SHALL show one of four tags: Danger, Maturing (the last 90 days), Watching or Ended. It SHALL stand in a line of 2 dp that can be told from the page (contrast at least 3:1), red in Danger together with a thick red left edge, and 24 dp from the next company card.",
    "category": "ledger",
    "check_method": "ui_review",
    "status": "accepted",
    "phase": "MVP",
    "priority": "Must",
    "owner": "Developer",
-   "source": "docs/planning/watchlist_psrs_20261126.json · board design/frontend/stitch/confirmed/watchlist/watchlist_all_sections.html",
-   "rationale_status": "open: to be written and confirmed by the owner (step 4.2)",
+   "source": "docs/planning/watchlist_psrs_20261126.json · board design/frontend/stitch/confirmed/watchlist/watchlist_all_sections.html · FE-D-35 (the Developer, 2026-12-27) · FE-D-38 (the Developer, 2026-12-27)",
+   "rationale_status": "confirmed by the owner (FE-D-35)",
    "verification_method": "inspection",
-   "changed": "2026-11-30",
+   "changed": "2026-12-27",
    "acceptance_criteria": [
     {
-     "given": "a company in each status",
+     "given": "a company in each state",
      "when": "the card renders",
-     "then": "the pill uses the correct tier colour"
+     "then": "the tag has the word and the colour of the state; an ended bond reads Ended, not Danger"
+    },
+    {
+     "given": "two company cards, one of them in Danger",
+     "when": "the ledger renders",
+     "then": "each has a line of 2 dp, the one in Danger in red with the thick left edge, and 24 dp lie between them"
     }
-   ]
+   ],
+   "drafted_by": "Claude",
+   "owner_check": "open: the decision is the Developer's; the words are Claude's and are checked against the source at the final signature (step 6.2)",
+   "rationale": "the Developer decided it with the final page"
   },
   {
    "id": "WL-D3",
@@ -1697,25 +2691,47 @@
   },
   {
    "id": "WL-D5",
-   "text": "Watch rows SHALL show broker, cycle/date/structure meta, yield, and Move to Portfolio plus Details actions.",
+   "text": "Watch rows SHALL show broker, months left, yield, payout cycle, end date, security and liquidity; a tap on a row or on its card SHALL open the Details of the bond, and no button SHALL stand on the card. Details SHALL show a saved bond in the groups and boxes of the Add form, at the same places and only for reading, and a dash in an empty box. Details SHALL show the rating history, how the bond is secured and its trades on the page, without More. Move to Portfolio SHALL stand only at the end of Details. The ISIN with its copy and share signs SHALL stand once on the card, under the company name, and the card SHALL NOT be higher than before.",
    "category": "ledger",
    "check_method": "ui_review",
    "status": "accepted",
    "phase": "MVP",
    "priority": "Must",
    "owner": "Developer",
-   "source": "docs/planning/watchlist_psrs_20261126.json · board design/frontend/stitch/confirmed/watchlist/watchlist_all_sections.html",
+   "source": "docs/planning/watchlist_psrs_20261126.json · board design/frontend/stitch/confirmed/watchlist/watchlist_all_sections.html · FE-D-35 (the Developer, 2026-12-27) · FE-D-41 (the Developer, 2026-12-28) · FE-D-49 (the Developer, 2026-12-28) · FE-D-50 (the Developer, 2026-12-28)",
    "rationale": "the owner approved this on the locked board design/frontend/stitch/confirmed/watchlist/watchlist_all_sections.html",
-   "rationale_status": "derived from the source",
+   "rationale_status": "confirmed by the owner (FE-D-35)",
    "verification_method": "inspection",
-   "changed": "2026-11-30",
+   "changed": "2026-12-28",
    "acceptance_criteria": [
     {
      "given": "a watch entry",
      "when": "the row renders",
-     "then": "meta and yield show; Move opens the form; Details opens the detail screen"
+     "then": "all of it shows, with Unsecured, No trades and No end date in red and without a button Details or Move to Portfolio"
+    },
+    {
+     "given": "a card with two brokers",
+     "when": "a row, or the card beside the rows, is tapped",
+     "then": "the Details of that broker, or of the first row, open; copy and share do not open them"
+    },
+    {
+     "given": "Details",
+     "when": "the owner scrolls to the end",
+     "then": "Move to Portfolio stands there and reads COMING SOON until the Portfolio page is built"
+    },
+    {
+     "given": "a saved bond",
+     "when": "its Details open",
+     "then": "the groups A, B, C and D of the Add form with every box at the same place, no pencil, a dash in an empty box; \"Can end early\" and \"Paid last\" stand above group A"
+    },
+    {
+     "given": "a saved bond with ratings, asset cover and trades",
+     "when": "its Details open",
+     "then": "the rating history, \"How is it secured?\" and the trades stand open under their boxes, and More stands only at \"Where the facts come from\""
     }
-   ]
+   ],
+   "drafted_by": "Claude",
+   "owner_check": "open: the decision is the Developer's; the words are Claude's and are checked against the source at the final signature (step 6.2)"
   },
   {
    "id": "WL-D6",
@@ -1802,6 +2818,74 @@
     }
    ],
    "drafted_by": "Claude"
+  },
+  {
+   "id": "WL-D10",
+   "text": "Above the cards the ledger SHALL show the chips All, Danger, Maturing, Watching and Ended with their number of bonds; a chip with 0 SHALL NOT show, All always SHALL. One tap SHALL show only that group; the app SHALL always open with All.",
+   "category": "ledger",
+   "check_method": "test",
+   "status": "accepted",
+   "phase": "MVP",
+   "priority": "Must",
+   "owner": "Developer",
+   "source": "FE-D-42 (the Developer, 2026-12-28) · board design/frontend/stitch/confirmed/watchlist/watchlist_final_design_v2.3.html",
+   "rationale": "the owner finds the dangerous bonds in a long list",
+   "rationale_status": "confirmed by the owner (FE-D-42)",
+   "verification_method": "test",
+   "changed": "2026-12-28",
+   "acceptance_criteria": [
+    {
+     "given": "four bonds, one in Danger, one Maturing and two Watching",
+     "when": "the ledger opens",
+     "then": "All 4, Danger 1, Maturing 1 and Watching 2 show, All is chosen and there is no chip Ended"
+    },
+    {
+     "given": "the chip Danger is chosen",
+     "when": "its last bond goes away",
+     "then": "All is chosen again"
+    },
+    {
+     "given": "no bond is saved",
+     "when": "the ledger opens",
+     "then": "neither chips nor sort show"
+    }
+   ],
+   "drafted_by": "Claude",
+   "owner_check": "open: the decision is the Developer's; the words are Claude's and are checked against the source at the final signature (step 6.2)"
+  },
+  {
+   "id": "WL-D11",
+   "text": "The owner SHALL be able to sort the ledger by Months left (the standard), Expected Yield or Company name; the sort SHALL work inside the groups of WL-H5, SHALL be done by the engine over all pages, and SHALL be kept after a restart.",
+   "category": "ledger",
+   "check_method": "test",
+   "status": "accepted",
+   "phase": "MVP",
+   "priority": "Must",
+   "owner": "Developer",
+   "source": "FE-D-42 (the Developer, 2026-12-28) · board design/frontend/stitch/confirmed/watchlist/watchlist_final_design_v2.3.html",
+   "rationale": "the owner sees first what ends first, or what pays most",
+   "rationale_status": "confirmed by the owner (FE-D-42)",
+   "verification_method": "test",
+   "changed": "2026-12-28",
+   "acceptance_criteria": [
+    {
+     "given": "bonds of one group with different months, yields and names",
+     "when": "an order is chosen",
+     "then": "they stand by fewest months, highest yield or A to Z; equal ones by yield or months, then by name; no end date, no date and no yield stand last"
+    },
+    {
+     "given": "101 bonds",
+     "when": "the next page is read",
+     "then": "no bond is missing or double, and no page cuts a company"
+    },
+    {
+     "given": "Expected Yield was chosen",
+     "when": "the app starts again",
+     "then": "the ledger is sorted by Expected Yield"
+    }
+   ],
+   "drafted_by": "Claude",
+   "owner_check": "open: the decision is the Developer's; the words are Claude's and are checked against the source at the final signature (step 6.2)"
   },
   {
    "id": "WL-E1",
@@ -1928,29 +3012,37 @@
   },
   {
    "id": "WL-F2",
-   "text": "The overflow sheet SHALL list exactly three actions: View history and Edit target, each disabled with a COMING SOON label in version 1, and Remove in destructive styling. There is no Share prospectus or any other share, export or send action (nothing is ever shared from the app).",
+   "text": "The overflow sheet SHALL list exactly three actions: View history, disabled with a COMING SOON label in version 1; Edit target, which opens the form with the saved values; and Remove in destructive styling. It holds no share; the share sign stands beside the ISIN (WL-F5).",
    "category": "removal",
    "check_method": "ui_review",
    "status": "accepted",
    "phase": "MVP",
    "priority": "Must",
    "owner": "Developer",
-   "source": "docs/planning/watchlist_psrs_20261126.json · board design/frontend/stitch/confirmed/watchlist/watchlist_all_sections.html",
-   "rationale_status": "confirmed by the owner (front-end answer FE-S-07, 2026-12-20)",
+   "source": "docs/planning/watchlist_psrs_20261126.json · board design/frontend/stitch/confirmed/watchlist/watchlist_all_sections.html · replaces FE-S-07 of 2026-12-20; FEAT-035 (the Developer, 2026-12-26) · FE-D-35 (the Developer, 2026-12-27)",
+   "rationale_status": "confirmed by the owner (FE-D-35)",
    "verification_method": "inspection",
-   "changed": "2026-12-20",
+   "changed": "2026-12-27",
    "acceptance_criteria": [
     {
-     "given": "the detail overflow menu",
+     "given": "the detail overflow menu of a watched bond",
      "when": "opened",
-     "then": "three actions show: View history and Edit target, disabled with COMING SOON, and Remove styled red; no share, export or send action exists"
+     "then": "three actions show: View history, disabled with COMING SOON, Edit target, and Remove styled red; no share, export or send action exists"
     },
     {
      "given": "the open menu",
-     "when": "View history or Edit target is tapped",
+     "when": "View history is tapped",
      "then": "nothing opens"
+    },
+    {
+     "given": "a watched bond with saved values",
+     "when": "Edit target is tapped, a value is changed and saved",
+     "then": "the form opens with the saved values, the ISIN is closed, and the changed value is saved"
     }
-   ]
+   ],
+   "rationale": "everything on the Watchlist can be changed by the owner; the only share is the one of a watched bond",
+   "drafted_by": "Claude",
+   "owner_check": "open: the decision is the Developer's; the words are Claude's and are checked against the source at the final signature (step 6.2)"
   },
   {
    "id": "WL-F3",
@@ -1961,16 +3053,16 @@
    "phase": "MVP",
    "priority": "Must",
    "owner": "Developer",
-   "source": "docs/planning/watchlist_psrs_20261126.json · board design/frontend/stitch/confirmed/watchlist/watchlist_all_sections.html",
+   "source": "docs/planning/watchlist_psrs_20261126.json · board design/frontend/stitch/confirmed/watchlist/watchlist_all_sections.html · FE-D-34 · docs/planning/watchlist-details.md · DBC-32",
    "rationale": "the owner approved this on the locked board design/frontend/stitch/confirmed/watchlist/watchlist_all_sections.html",
    "rationale_status": "derived from the source",
    "verification_method": "inspection",
-   "changed": "2026-11-30",
+   "changed": "2026-12-27",
    "acceptance_criteria": [
     {
      "given": "the guarded dialog",
      "when": "wrong ISIN is typed or hold is too short",
-     "then": "removal is blocked; correct ISIN plus 2s hold removes only the watch entry"
+     "then": "removal is blocked; the correct ISIN and a hold of 2 seconds remove the watch entry, and with the last entry of the bond its facts, ratings and alerts too; a bond in the Portfolio is never deleted here"
     }
    ]
   },
@@ -1995,6 +3087,79 @@
      "then": "the held-never-deleted note is visible"
     }
    ]
+  },
+  {
+   "id": "WL-F5",
+   "text": "Only a bond of the Watchlist SHALL be shareable, from its card and from Details: the owner sees first what the other person gets, then the share window of the phone opens with a picture, the full text and the link of the app. The share SHALL hold the facts, the risk signs and every broker with its yield, and SHALL NEVER hold Target Invested, Planned Quantity, Source Note, liquidity or volume, nor the name of a website a fact came from.",
+   "category": "removal",
+   "check_method": "test",
+   "status": "accepted",
+   "phase": "MVP",
+   "priority": "Must",
+   "owner": "Developer",
+   "source": "FE-D-35, FE-D-36 (the Developer, 2026-12-27) · FEAT-245 · docs/planning/watchlist-final-page.md",
+   "rationale": "the owner tells a friend about a bond without telling the own money",
+   "rationale_status": "confirmed by the owner (FE-D-35,)",
+   "verification_method": "test",
+   "changed": "2026-12-27",
+   "acceptance_criteria": [
+    {
+     "given": "a watched bond",
+     "when": "the share sign and then \"Share picture and text\" is tapped",
+     "then": "the share window of the phone opens with picture and text; Cancel sends nothing"
+    },
+    {
+     "given": "a bond with amount, quantity, note and liquidity",
+     "when": "it is shared",
+     "then": "none of them is in the picture or in the text"
+    },
+    {
+     "given": "an own coupon and an own rating that is better than the one of the website",
+     "when": "the bond is shared",
+     "then": "the coupon is marked \"typed by the sender\" and the rating of the website is sent"
+    },
+    {
+     "given": "any other page",
+     "when": "it is searched for a share action",
+     "then": "there is none"
+    }
+   ],
+   "drafted_by": "Claude",
+   "owner_check": "open: the decision is the Developer's; the words are Claude's and are checked against the source at the final signature (step 6.2)"
+  },
+  {
+   "id": "WL-F6",
+   "text": "Details SHALL name how many websites gave the facts and the day of the last Fetch, and More SHALL list each fact with its website, \"You typed this\" for an own value, and the day of a fact that is older than the last Fetch.",
+   "category": "ledger",
+   "check_method": "test",
+   "status": "accepted",
+   "phase": "MVP",
+   "priority": "Must",
+   "owner": "Developer",
+   "source": "FE-D-35 (the Developer, 2026-12-27) · DS-06 · FEAT-250 · docs/planning/watchlist-final-page.md",
+   "rationale": "the owner can check a fact at its source (DS-06)",
+   "rationale_status": "confirmed by the owner (FE-D-35)",
+   "verification_method": "test",
+   "changed": "2026-12-27",
+   "acceptance_criteria": [
+    {
+     "given": "facts of four websites",
+     "when": "Details shows",
+     "then": "\"4 websites\" and the day show, and More lists each fact with its website"
+    },
+    {
+     "given": "Security is older than the last Fetch",
+     "when": "More is open",
+     "then": "it reads \"older, from 12 Dec 2026\""
+    },
+    {
+     "given": "no website is known",
+     "when": "Details shows",
+     "then": "the line is not there"
+    }
+   ],
+   "drafted_by": "Claude",
+   "owner_check": "open: the decision is the Developer's; the words are Claude's and are checked against the source at the final signature (step 6.2)"
   },
   {
    "id": "WL-G1",
@@ -2148,25 +3313,27 @@
   },
   {
    "id": "WL-H5",
-   "text": "Company cards SHALL sort Danger > Maturing > On-going > Matured.",
+   "text": "Company cards SHALL stand in the groups Danger, Maturing, Watching and Ended, in this order, and inside a group in the order the owner chose (WL-D11).",
    "category": "ledger",
    "check_method": "logic_review",
    "status": "accepted",
    "phase": "MVP",
    "priority": "Must",
    "owner": "Developer",
-   "source": "docs/planning/watchlist_psrs_20261126.json · board design/frontend/stitch/confirmed/watchlist/watchlist_all_sections.html",
+   "source": "docs/planning/watchlist_psrs_20261126.json · board design/frontend/stitch/confirmed/watchlist/watchlist_all_sections.html · FE-D-35 (the Developer, 2026-12-27) · FE-D-42 (the Developer, 2026-12-28)",
    "rationale": "the owner approved this on the locked board design/frontend/stitch/confirmed/watchlist/watchlist_all_sections.html",
-   "rationale_status": "derived from the source",
+   "rationale_status": "confirmed by the owner (FE-D-35)",
    "verification_method": "analysis",
-   "changed": "2026-11-30",
+   "changed": "2026-12-28",
    "acceptance_criteria": [
     {
-     "given": "mixed-status seed data",
+     "given": "companies in every state",
      "when": "the ledger renders",
-     "then": "card order matches the 4-tier ranking"
+     "then": "the cards stand in this order"
     }
-   ]
+   ],
+   "drafted_by": "Claude",
+   "owner_check": "open: the decision is the Developer's; the words are Claude's and are checked against the source at the final signature (step 6.2)"
   },
   {
    "id": "WL-H6",
@@ -2191,22 +3358,27 @@
   },
   {
    "id": "WL-H7",
-   "text": "Manual Sync SHALL spin until the Sync completes or errors and respect the Sync cooldown (429).",
+   "text": "Manual Sync SHALL spin until the Sync completes or errors and respect the Sync cooldown (429). After a Sync the app SHALL show which watched bonds have new details and, in Details, the value of the website before and now, until the owner has opened them; it SHALL NOT write over a value the owner typed.",
    "category": "shell",
    "check_method": "ui_review",
    "status": "accepted",
    "phase": "MVP",
    "priority": "Must",
    "owner": "Developer",
-   "source": "docs/planning/watchlist_psrs_20261126.json · board design/frontend/stitch/confirmed/watchlist/watchlist_all_sections.html",
+   "source": "docs/planning/watchlist_psrs_20261126.json · board design/frontend/stitch/confirmed/watchlist/watchlist_all_sections.html · FE-D-51 (the Developer, 2026-12-28)",
    "rationale_status": "open: to be written and confirmed by the owner (step 4.2)",
    "verification_method": "inspection",
-   "changed": "2026-12-19",
+   "changed": "2026-12-28",
    "acceptance_criteria": [
     {
      "given": "any watchlist screen",
      "when": "sync tapped",
      "then": "icon spins until done/error; within cooldown a wait message shows"
+    },
+    {
+     "given": "a website changed a fact of a watched bond",
+     "when": "the Sync is done, and later the Details of the bond open",
+     "then": "a blue line counts the bonds with new details and the card carries \"New\"; Details shows the value before and now under the changed box; then \"New\" goes away at every broker, and without a change nothing shows"
     }
    ]
   },
@@ -2297,24 +3469,27 @@
   },
   {
    "id": "WL-X5",
-   "text": "The page SHALL be local-first: all features except ISIN fetch work offline; Save SHALL never double-post.",
+   "text": "The page SHALL be local-first: all features except ISIN fetch and the reading of trading days work offline; Save SHALL never double-post.",
    "category": "attribute",
    "check_method": "test",
    "status": "accepted",
    "phase": "MVP",
    "priority": "Must",
    "owner": "Developer",
-   "source": "docs/planning/watchlist_psrs_20261126.json · board design/frontend/stitch/confirmed/watchlist/watchlist_all_sections.html",
-   "rationale_status": "open: to be written and confirmed by the owner (step 4.2)",
+   "source": "docs/planning/watchlist_psrs_20261126.json · board design/frontend/stitch/confirmed/watchlist/watchlist_all_sections.html · FE-D-35 (the Developer, 2026-12-27)",
+   "rationale_status": "confirmed by the owner (FE-D-35)",
    "verification_method": "test",
-   "changed": "2026-11-30",
+   "changed": "2026-12-27",
    "acceptance_criteria": [
     {
      "given": "airplane mode",
      "when": "watchlist used",
-     "then": "ledger/save/move work; only fetch fails; double-tap Save posts once only"
+     "then": "ledger, Details, Save of a bond with all needed boxes and Share work; only Fetch and Sync fail; double-tap Save posts once only"
     }
-   ]
+   ],
+   "drafted_by": "Claude",
+   "owner_check": "open: the decision is the Developer's; the words are Claude's and are checked against the source at the final signature (step 6.2)",
+   "rationale": "the Developer decided it with the final page"
   },
   {
    "id": "WL-X6",
@@ -6496,6 +7671,35 @@
    ]
   },
   {
+   "id": "AF-X2",
+   "text": "Every field for an amount in the app SHALL set the commas of the Indian system while the owner types.",
+   "category": "cross-cutting",
+   "check_method": "test",
+   "status": "accepted",
+   "phase": "MVP",
+   "priority": "Must",
+   "owner": "Developer",
+   "source": "the Developer, 2026-12-26 · built in FEAT-018 for the add form; every later form follows",
+   "rationale": "1,00,00,000 is read without counting zeros",
+   "rationale_status": "confirmed by the owner (the Developer, 2026-12-26)",
+   "verification_method": "test",
+   "changed": "2026-12-26",
+   "acceptance_criteria": [
+    {
+     "given": "an empty amount field on any page",
+     "when": "10000000 is typed",
+     "then": "it shows 1,00,00,000 while typing, and the saved amount is the same number"
+    },
+    {
+     "given": "an amount field that shows 1,00,000",
+     "when": "a digit is put in or deleted in the middle",
+     "then": "the commas are right again and the cursor stays at its digit"
+    }
+   ],
+   "drafted_by": "Claude",
+   "owner_check": "open: the decision is the Developer's; the words are Claude's and are checked against the source at the final signature (step 6.2)"
+  },
+  {
    "id": "WL-X7",
    "text": "Watchlist auto-delete SHALL remove only bonds with watch_state='watching' whose created_at is older than watchlistAutoDeleteDays (default 3) days; holding bonds are never auto-deleted; matching payment_ledger rows are deleted with the bond; the age basis is created_at (not last_seen).",
    "category": "data",
@@ -6590,66 +7794,77 @@
   },
   {
    "id": "DS-03",
-   "text": "The system SHALL merge the 10 Bond Instrument facts (company, coupon_percent, payout_cycle, face_value, rating, rating_agency, issuer_type, secured, listing_status, maturity_date) using a deterministic cross-source priority order extending AF-06: core depository/instrument facts SHALL resolve in order NSDL India Bond Info -> Bond Central -> India Bonds -> NSDL (live API / bulk CSV / CC0 snapshot) -> CDSL -> NSE -> BSE (with RBI/SEBI supplying regulatory/G-sec context only), credit rating & rating_agency facts SHALL resolve in order NSDL India Bond Info -> Bond Central -> India Bonds -> NSDL -> CDSL -> rating agencies (CRISIL -> Acuite -> ICRA -> CARE -> India Ratings, then Grip -> EZBond -> GoldenPi, preferring freshest verified rationale date), and user-edited values (fieldSources='user') SHALL never be overwritten by fetched facts.",
+   "text": "The system SHALL merge the 10 Bond Instrument facts (company, coupon_percent, payout_cycle, face_value, rating, rating_agency, issuer_type, secured, listing_status, maturity_date) using a deterministic cross-source priority order extending AF-06: core depository/instrument facts SHALL resolve in order NSDL India Bond Info -> Bond Central -> India Bonds -> NSDL (live API / bulk CSV / CC0 snapshot) -> CDSL -> NSE -> BSE (with RBI/SEBI supplying regulatory/G-sec context only), the credit rating and its rating_agency SHALL follow FE-D-18 and no website order: the lowest of the agencies' present ratings of the last two years, with equal grades the newest, a rating without a day counted as new, and only without any of the last two years the lowest of the older ones, and user-edited values (fieldSources='user') SHALL never be overwritten by fetched facts.",
    "category": "logic",
    "check_method": "test",
    "status": "accepted",
    "phase": "MVP",
    "priority": "Must",
    "owner": "Developer",
-   "source": "design/backend/research/agy_scraping_research_20261125.json · board design/frontend/stitch/confirmed/—",
+   "source": "design/backend/research/agy_scraping_research_20261125.json · board design/frontend/stitch/confirmed/— · the rating follows FE-D-18 (the Developer; t2cx, 2026-12-26)",
    "rationale_status": "open: to be written and confirmed by the owner (step 4.2)",
    "verification_method": "test",
-   "changed": "2026-12-19",
+   "changed": "2026-12-26",
    "acceptance_criteria": [
     {
      "given": "an ISIN lookup returning partial or overlapping facts across NSDL, CDSL, exchanges, and rating agencies plus existing user-edited fields",
      "when": "the cross-source merger builds the Bond Instrument / prefill payload",
-     "then": "each of the 10 facts follows the NSDL India Bond Info -> Bond Central -> India Bonds -> NSDL -> CDSL -> exchange/rating-agency priority order and any field marked fieldSources='user' retains its user value unchanged"
+     "then": "each fact except the rating and its agency follows the NSDL India Bond Info -> Bond Central -> India Bonds -> NSDL -> CDSL -> exchange/rating-agency priority order, the rating is the lowest of the last two years (FE-D-18) and any field marked fieldSources='user' retains its user value unchanged"
     }
    ]
   },
   {
    "id": "DS-04",
-   "text": "Each of the 17 data sources SHALL enforce a source-appropriate cache TTL/refresh cadence (ISIN static facts 7–30 days, rating rationales 24 hours–7 days, regulatory RSS 1–6 hours, liquidity daily on-demand) and isolate failures per source (generalizing WL-X1/PF-X1/AF-02/AF-06): response validation SHALL classify WAF/HTML blocks, malformed payloads, timeouts, and HTTP 403/418/429/5xx errors without crashing or blocking bond entry, preserve last-known cached Bond Instrument data, expose per-source error state with manual retry, apply bounded exponential backoff with jitter honoring Retry-After, and never retry permanent 404/401/418 responses.",
+   "text": "Each of the 17 data sources SHALL enforce a source-appropriate cache TTL/refresh cadence (ISIN static facts 7–30 days, rating rationales 24 hours–7 days, regulatory RSS 1–6 hours, liquidity one file for each trading day, read once and only after a tap on Fetch or Sync) and isolate failures per source (generalizing WL-X1/PF-X1/AF-02/AF-06): response validation SHALL classify WAF/HTML blocks, malformed payloads, timeouts, and HTTP 403/418/429/5xx errors without crashing or blocking bond entry, preserve last-known cached Bond Instrument data, expose per-source error state with manual retry, apply bounded exponential backoff with jitter honoring Retry-After, and never retry permanent 404/401/418 responses.",
    "category": "data",
    "check_method": "test",
    "status": "accepted",
    "phase": "MVP",
    "priority": "Must",
    "owner": "Developer",
-   "source": "design/backend/research/agy_scraping_research_20261125.json · board design/frontend/stitch/confirmed/—",
-   "rationale_status": "open: to be written and confirmed by the owner (step 4.2)",
+   "source": "design/backend/research/agy_scraping_research_20261125.json · board design/frontend/stitch/confirmed/— · FE-D-36 (the Developer, 2026-12-27)",
+   "rationale_status": "confirmed by the owner (FE-D-36)",
    "verification_method": "test",
-   "changed": "2026-12-19",
+   "changed": "2026-12-27",
    "acceptance_criteria": [
     {
      "given": "one or more data sources fail (HTTP 403/418/429/5xx, WAF HTML block page, malformed body, or timeout) while another source or local cache has data",
      "when": "a Fetch of one ISIN or a manual Sync runs",
      "then": "the failing source records its isolated error state and retry availability without aborting other sources, last-known cached data remains intact, and permanent 404/401/418 errors are not retried"
     }
-   ]
+   ],
+   "drafted_by": "Claude",
+   "owner_check": "open: the decision is the Developer's; the words are Claude's and are checked against the source at the final signature (step 6.2)",
+   "rationale": "the Developer decided it with the final page"
   },
   {
    "id": "DS-05",
-   "text": "All web data access SHALL enforce scraping and feed compliance: every adapter SHALL check and obey domain robots.txt rules (including CRISIL crawler disallows, SEBI /js /css disallows, and CDSL Content-Signal), SHALL never scrape authenticated/OTP/PII portals (CARE OTP, SCORES, SmartODR), SHALL prefer official JSON APIs, bulk CSVs, and RSS feeds over HTML/SPA scraping, SHALL enforce per-domain token-bucket rate limits (<=1–2 req/s rating agencies/CDSL, <=3 req/s exchanges, >=5s bulk page delay) plus the 60-second refresh cooldown (WL-H7/AF-07/AF-15), SHALL refresh liquidity grade at most once per day on demand (LIQ-04), and SHALL perform NO live web fetch or scraping on app start.",
+   "text": "All web data access SHALL enforce scraping and feed compliance: every adapter SHALL check and obey domain robots.txt rules (including CRISIL crawler disallows, SEBI /js /css disallows, and CDSL Content-Signal), SHALL never scrape authenticated/OTP/PII portals (CARE OTP, SCORES, SmartODR), SHALL prefer official JSON APIs, bulk CSVs, and RSS feeds over HTML/SPA scraping, SHALL enforce per-domain token-bucket rate limits (<=1–2 req/s rating agencies/CDSL, <=3 req/s exchanges, >=5s bulk page delay; for the daily trading files of NSE 10 seconds between two files and 60 seconds after every 10) plus the 60-second refresh cooldown (WL-H7/AF-07/AF-15), SHALL read the trading days of NSE only after a tap on Fetch or Sync, one file at a time, each day once, and SHALL stop when NSE refuses (LIQ-04), and SHALL perform NO live web fetch or scraping on app start. The terms of use of NSE forbid automatic reading; the Developer ordered the download of its daily trading files without permission, knowing this (FE-D-36).",
    "category": "cross_cutting",
    "check_method": "code_review",
    "status": "accepted",
    "phase": "MVP",
    "priority": "Must",
    "owner": "Developer",
-   "source": "design/backend/research/agy_scraping_research_20261125.json · board design/frontend/stitch/confirmed/—",
-   "rationale_status": "open: to be written and confirmed by the owner (step 4.2)",
+   "source": "design/backend/research/agy_scraping_research_20261125.json · board design/frontend/stitch/confirmed/— · FE-D-36 (the Developer, 2026-12-27)",
+   "rationale_status": "confirmed by the owner (FE-D-36)",
    "verification_method": "inspection",
-   "changed": "2026-12-13",
+   "changed": "2026-12-27",
    "acceptance_criteria": [
     {
      "given": "app startup, ISIN lookup, and manual sync executions",
      "when": "outbound network requests and adapter configurations are inspected",
-     "then": "zero live web fetches occur on app start (bundled CC0 snapshot/local cache only), robots.txt disallows and domain rate limits/60s cooldown are honored, authenticated/OTP portals are never scraped, and liquidity refreshes at most once per day on demand"
+     "then": "zero live web fetches occur on app start (bundled CC0 snapshot/local cache only), robots.txt disallows and domain rate limits/60s cooldown are honored, authenticated/OTP portals are never scraped, and a trading day is asked from NSE at most once and only after a tap"
+    },
+    {
+     "given": "NSE answers 401, 403 or 429, or a block page",
+     "when": "the trading days are read",
+     "then": "the reading stops at once, waits as long as NSE says, else 24 hours, tries no other way, and the last known values stay"
     }
-   ]
+   ],
+   "drafted_by": "Claude",
+   "owner_check": "open: the decision is the Developer's; the words are Claude's and are checked against the source at the final signature (step 6.2)",
+   "rationale": "the Developer decided it with the final page"
   },
   {
    "id": "DS-06",
@@ -6700,25 +7915,146 @@
    ]
   },
   {
-   "id": "AF-A12",
-   "text": "Every button, icon button, field and switch SHALL have a spoken name for the screen reader (TalkBack), and the reading order SHALL follow the screen from top to bottom. The look does not change.",
-   "category": "accessibility",
-   "check_method": "ui_review",
+   "id": "DS-08",
+   "text": "When a website sends older ratings of an agency, the engine SHALL use them at the first Fetch to find the newest rating step of that agency.",
+   "category": "logic",
+   "check_method": "test",
    "status": "accepted",
    "phase": "MVP",
    "priority": "Must",
    "owner": "Developer",
-   "source": "docs/planning/app_frame_psrs_20261130.json · board design/frontend/stitch/confirmed/app_frame/static_layout.html",
+   "source": "FEAT-240 and issue 525 (first FEAT-237 0.5.5 FR-007) · the Developer, 2026-12-26",
+   "rationale": "a bond that was lowered before the first Fetch is seen as lowered",
+   "rationale_status": "confirmed by the owner (the Developer, 2026-12-26)",
+   "verification_method": "test",
+   "changed": "2026-12-26",
+   "acceptance_criteria": [
+    {
+     "given": "a bond that is not stored; a website sends CARE AA of 10 Mar 2026 and CARE A+ of 1 Dec 2026",
+     "when": "the first Fetch is stored",
+     "then": "the newest step of CARE is a downgrade from AA to A+, with the day 1 Dec 2026"
+    }
+   ],
+   "drafted_by": "Claude",
+   "owner_check": "open: the decision is the Developer's; the words are Claude's and are checked against the source at the final signature (step 6.2)"
+  },
+  {
+   "id": "DS-09",
+   "text": "When a website says that a bond has no end date, the engine SHALL store this apart from a maturity date that nobody knows.",
+   "category": "logic",
+   "check_method": "test",
+   "status": "accepted",
+   "phase": "MVP",
+   "priority": "Must",
+   "owner": "Developer",
+   "source": "docs/specs/FEAT-237.md FR-011 · AC-1 · the Developer, 2026-12-26, issue 523",
+   "rationale": "no end date and not known are two different things",
+   "rationale_status": "confirmed by the owner (the Developer, 2026-12-26)",
+   "verification_method": "test",
+   "changed": "2026-12-26",
+   "acceptance_criteria": [
+    {
+     "given": "one bond that a website calls perpetual and one bond without any maturity date in the answers",
+     "when": "both are fetched and stored",
+     "then": "the first holds the mark for no end date, the second does not, and both have an empty maturity date"
+    }
+   ],
+   "drafted_by": "Claude",
+   "owner_check": "open: the decision is the Developer's; the words are Claude's and are checked against the source at the final signature (step 6.2)"
+  },
+  {
+   "id": "DS-10",
+   "text": "A Fetch or a Sync SHALL never change, replace or remove a value that the owner typed.",
+   "category": "logic",
+   "check_method": "test",
+   "status": "accepted",
+   "phase": "MVP",
+   "priority": "Must",
+   "owner": "Developer",
+   "source": "docs/specs/FEAT-237.md FR-013 · AC-2, XC-3 · the Developer, 2026-12-26",
+   "rationale": "only the owner changes what the owner typed",
+   "rationale_status": "confirmed by the owner (the Developer, 2026-12-26)",
+   "verification_method": "test",
+   "changed": "2026-12-26",
+   "acceptance_criteria": [
+    {
+     "given": "a stored bond with own values, amounts, a broker and a note, and websites that send other values",
+     "when": "a Fetch or a Sync is stored",
+     "then": "every value the owner typed is the same as before, and the values of the websites are stored beside the own ones"
+    }
+   ],
+   "drafted_by": "Claude",
+   "owner_check": "open: the decision is the Developer's; the words are Claude's and are checked against the source at the final signature (step 6.2)"
+  },
+  {
+   "id": "DS-11",
+   "text": "When the rating of one agency changes two times on one day, the engine SHALL store each step as its own history row.",
+   "category": "logic",
+   "check_method": "test",
+   "status": "accepted",
+   "phase": "MVP",
+   "priority": "Must",
+   "owner": "Developer",
+   "source": "FEAT-240 and issue 525 (first FEAT-237 0.5.5 FR-014) · audit E35, 2026-12-26 (PROVISIONAL)",
+   "rationale": "two true steps never stop a Fetch and none is lost",
+   "rationale_status": "derived from the source",
+   "verification_method": "test",
+   "changed": "2026-12-26",
+   "acceptance_criteria": [
+    {
+     "given": "CARE AA is stored; two answers of one day name CARE AA- and then CARE A+",
+     "when": "the Fetch is stored, and then the same Fetch once more",
+     "then": "the history holds AA to AA- and AA- to A+ for that day, and the second time adds no row"
+    }
+   ],
+   "drafted_by": "Claude",
+   "owner_check": "open: the decision is the Developer's; the words are Claude's and are checked against the source at the final signature (step 6.2)"
+  },
+  {
+   "id": "DS-12",
+   "text": "Storing a Fetch SHALL take at most 300 ms at p95 with 500 bonds in the database.",
+   "category": "performance",
+   "check_method": "test",
+   "status": "accepted",
+   "phase": "MVP",
+   "priority": "Must",
+   "owner": "Developer",
+   "source": "docs/specs/FEAT-237.md XC-8 · the write budget of design/backend/inputs/inputs.json latency_budget",
+   "rationale": "the owner does not wait for the database",
+   "rationale_status": "derived from the source",
+   "verification_method": "test",
+   "changed": "2026-12-26",
+   "acceptance_criteria": [
+    {
+     "given": "500 bonds and 10,000 history rows on the reference phone",
+     "when": "20 Fetches with saved answers are stored",
+     "then": "the time from the last answer to the end of the transaction is at most 300 ms at p95"
+    }
+   ],
+   "drafted_by": "Claude",
+   "owner_check": "open: the decision is the Developer's; the words are Claude's and are checked against the source at the final signature (step 6.2)"
+  },
+  {
+   "id": "AF-A12",
+   "text": "Every button, icon button, field and switch SHALL have a spoken name for the screen reader (TalkBack), and the reading order SHALL follow the screen from top to bottom. The look does not change.",
+   "category": "accessibility",
+   "check_method": "ui_review",
+   "status": "superseded",
+   "phase": "MVP",
+   "priority": "none (superseded)",
+   "owner": "Developer",
+   "source": "docs/planning/app_frame_psrs_20261130.json · board design/frontend/stitch/confirmed/app_frame/static_layout.html · retired by the Developer, 2026-12-28",
    "rationale_status": "open: to be written and confirmed by the owner (step 4.2)",
    "verification_method": "inspection",
-   "changed": "2026-12-17",
+   "changed": "2026-12-28",
    "acceptance_criteria": [
     {
      "given": "TalkBack is on",
      "when": "the user swipes through any page",
      "then": "each control is announced with its name and state (for example \"Hide amounts, switch, off\"); no control is announced as only \"button\""
     }
-   ]
+   ],
+   "superseded_by": "the decision of the Developer, 2026-12-28 (TalkBack retired: the owner is the only user and does not use it)"
   },
   {
    "id": "AF-A13",
@@ -6745,6 +8081,35 @@
      "then": "no text is smaller than 11 (sp), and every text size comes from the one shared design values file"
     }
    ]
+  },
+  {
+   "id": "AF-A14",
+   "text": "Every outer card of every page SHALL be the one shared card of the app: a line of 2 dp that can be told from the page (contrast at least 3:1), red on all four sides in danger, where wanted with a thick red left edge. No page SHALL draw an outer card of its own.",
+   "category": "shell",
+   "check_method": "test",
+   "status": "accepted",
+   "phase": "MVP",
+   "priority": "Must",
+   "owner": "Developer",
+   "source": "FE-D-39 (the Developer, 2026-12-27) · board design/frontend/stitch/confirmed/app_frame/app_card_outline.html",
+   "rationale": "every card looks the same on every page, also on later ones",
+   "rationale_status": "confirmed by the owner (FE-D-39)",
+   "verification_method": "test",
+   "changed": "2026-12-27",
+   "acceptance_criteria": [
+    {
+     "given": "any page with cards",
+     "when": "it opens",
+     "then": "each outer card has the line of the shared card, and a card in danger has it in red on all four sides"
+    },
+    {
+     "given": "a new page is built (Portfolio, Goals, Dashboard, Settings)",
+     "when": "the tests run",
+     "then": "they fail if a page draws an outer card itself instead of using the shared one"
+    }
+   ],
+   "drafted_by": "Claude",
+   "owner_check": "open: the decision is the Developer's; the words are Claude's and are checked against the source at the final signature (step 6.2)"
   },
   {
    "id": "ST-X7",
@@ -6884,7 +8249,7 @@
    "id": "TC-AF-A11",
    "title": "AF-A11 check",
    "type": "uat",
-   "steps": "1. Prepare the state described by AF-A11. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
+   "steps": "Given the spec is scanned; when theme, export and share tokens are checked.",
    "expected": "single Nordic palette table, no switcher, no CSV, export, share or send control anywhere in the spec",
    "level": "LOCAL",
    "status": "planned"
@@ -6936,10 +8301,10 @@
   },
   {
    "id": "TC-WL-B1",
-   "title": "Rating Watch card (WL-B1)",
+   "title": "Alert card of a lowered rating (WL-B1)",
    "type": "ui",
-   "steps": "1. Seed a critical rating-watch alert. 2. Open watchlist.",
-   "expected": "the card shows severity Critical and the advisory body",
+   "steps": "1. Watch a bond that CARE lowered from AA to A. 2. Open the Watchlist.",
+   "expected": "a red card \"Danger: CARE lowered it\" names the company, the agency, both ratings and the month",
    "level": "LOCAL",
    "status": "planned"
   },
@@ -6947,8 +8312,17 @@
    "id": "TC-WL-B2",
    "title": "Alert actions (WL-B2)",
    "type": "ui",
-   "steps": "1. Tap Read Advisory. 2. Tap Dismiss.",
-   "expected": "advisory opens or the card is dismissed",
+   "steps": "Given the alert card is visible; when each action is tapped.",
+   "expected": "the Details of the bond open, or the card is dismissed (WL-B3)",
+   "level": "LOCAL",
+   "status": "planned"
+  },
+  {
+   "id": "TC-WL-B3",
+   "title": "Undo after Dismiss (WL-B3)",
+   "type": "ui",
+   "steps": "(1) Given an alert was dismissed 4.9 seconds ago; when Undo is tapped. (2) Given an alert was dismissed; when 5 seconds pass, or the page or the app is left.",
+   "expected": "(1) the card is back and the engine was told nothing. (2) it is gone for good and comes back only with a new lowering.",
    "level": "LOCAL",
    "status": "planned"
   },
@@ -6965,8 +8339,8 @@
    "id": "TC-WL-C2",
    "title": "ISIN fetch (WL-C2)",
    "type": "ui",
-   "steps": "1. Enter a valid 12-char ISIN. 2. Tap Fetch.",
-   "expected": "the lookup runs and a result state is shown",
+   "steps": "(1) Given a valid ISIN is entered; when Fetch is tapped. (2) Given a Fetch found a bond; when the owner leaves the form without saving.",
+   "expected": "(1) the lookup runs and a result state is shown. (2) the facts stay stored for the next Fetch and the Watchlist has no new entry.",
    "level": "LOCAL",
    "status": "planned"
   },
@@ -6975,7 +8349,7 @@
    "title": "Fetch states (WL-C3)",
    "type": "ui",
    "steps": "1. Trigger Checking, Found, Not Found, Offline, No answer and App error.",
-   "expected": "the matching one of the six states shows; every failure has a message and Try again",
+   "expected": "the matching one of the six states shows; every failure has a message and a way to fetch again (Try again, or Fetch after its countdown, WL-C33)",
    "level": "LOCAL",
    "status": "planned"
   },
@@ -6992,8 +8366,8 @@
    "id": "TC-WL-C5",
    "title": "Identity autofill and lock (WL-C5)",
    "type": "ui",
-   "steps": "1. Complete a successful fetch. 2. Inspect section A.",
-   "expected": "company, rating and agency are filled and read-only, and the ISIN stands only in its field",
+   "steps": "Given a successful fetch; when the form renders.",
+   "expected": "company, rating and agency are filled, each with a pencil, and the ISIN stands only in its field, without a pencil",
    "level": "LOCAL",
    "status": "planned"
   },
@@ -7001,8 +8375,8 @@
    "id": "TC-WL-C6",
    "title": "Economics source chips (WL-C6)",
    "type": "ui",
-   "steps": "1. Render economics section.",
-   "expected": "no box carries an \"auto\" tag and Expected Yield stays user-empty",
+   "steps": "(1) Given the economics section after Found; when it renders. (2) Given Expected Yield; when 0, 9.65, 100, 100.01, -1 and 9.655 are typed one after the other. (3) Given the Add form or the form of a saved bond; when it renders.",
+   "expected": "(1) each fetched fact has a pencil, no box carries an \"auto\" tag, and Expected Yield is empty without a pencil. (2) the first three are accepted; 100.01 and -1 get \"Enter a number from 0 to 100.\"; 9.655 gets \"Use at most 2 decimals, for example 9.65.\" (3) Coupon and Expected Yield stand side by side at the start of group B.",
    "level": "LOCAL",
    "status": "planned"
   },
@@ -7010,8 +8384,8 @@
    "id": "TC-WL-C7",
    "title": "Terms autofill (WL-C7)",
    "type": "ui",
-   "steps": "1. Complete fetch. 2. Inspect section C.",
-   "expected": "all three fields are populated with auto chips",
+   "steps": "(1) Given a successful fetch; when terms render. (2) Given a website says that the bond is perpetual, or sends 31 Dec 9999 as its end; when terms render. (3) Given no website tells a maturity date; when terms render.",
+   "expected": "(1) all three fields are filled, each with a pencil and without an \"auto\" tag. (2) Maturity Date reads \"No end date\" and 31 Dec 9999 never shows. (3) Maturity Date shows an em-dash, not \"No end date\".",
    "level": "LOCAL",
    "status": "planned"
   },
@@ -7019,8 +8393,8 @@
    "id": "TC-WL-C8",
    "title": "Credit day capture (WL-C8)",
    "type": "ui",
-   "steps": "1. Open Add Bond form after a successful fetch. 2. Inspect Interest Credit Day. 3. Attempt to type in it.",
-   "expected": "the field is readonly with an auto chip; no numeric entry is possible",
+   "steps": "Given Add Bond form opened after fetch; when the Interest Credit Day field renders.",
+   "expected": "the day shows with a pencil and no help text stands under it, also not for a screen reader; the next interest date stays when it is known",
    "level": "LOCAL",
    "status": "planned"
   },
@@ -7035,10 +8409,10 @@
   },
   {
    "id": "TC-WL-C10",
-   "title": "Secured helper (WL-C10)",
+   "title": "The box Security (WL-C10)",
    "type": "ui",
-   "steps": "1. Render secured field.",
-   "expected": "value and helper text are visible",
+   "steps": "(1) Given a secured bond whose assets cover 110 percent of the principal; when the facts show. (2) Given the same bond; when the owner taps More. (3) Given secured bonds whose assets cover 100, 99.99, 75 and 74.99 percent; when the facts show. (4) Given a secured bond with only a text of the website, without a percentage; when the facts show. (5) Given a secured bond without asset details; when the facts show. (6) Given a bond that is not secured; when the facts show. (7) Given a website says that the bond is not secured; when the owner enters Secured as an own value. (8) Given a secured bond with \"Assets cover 110% of principal.\"; when the owner enters an own value for Security.",
+   "expected": "(1) the box Security reads \"Secured\" with the green tag \"110% covered\", under it stand \"Assets cover 110% of principal.\" and \"More\". (2) the window \"How is it secured?\" shows what pledged assets are and the text of the website; Close brings the form back unchanged. (3) the tag reads \"100% covered\" in green, \"99.99% covered\" and \"75% covered\" in orange, and \"74.99% covered\" in red; the remark stays grey and names the same number. (4) the orange tag reads \"Cover not known\", and under the box stand \"Asset cover not known.\" and \"More\". (5) the orange tag reads \"Cover not known\", and \"Asset details not known.\" stands under the box, without \"More\". (6) the box reads \"Unsecured\" in red with a sign and without a tag, and under it stands \"No assets protect your money.\". (7) the box shows the own value and the red sign \"Unsecured\" stays. (8) the tag, the line of the asset cover and \"More\" are gone until \"Use it\" brings the value of the website back.",
    "level": "LOCAL",
    "status": "planned"
   },
@@ -7046,8 +8420,8 @@
    "id": "TC-WL-C11",
    "title": "Targets empty default (WL-C11)",
    "type": "ui",
-   "steps": "1. Open fresh form. 2. Type targets.",
-   "expected": "both fields are empty and accept typed values",
+   "steps": "(1) Given a fresh form; when section D renders. (2) Given Target Invested; when 0.01, 100.12, 0, -1 and 100.123 are typed one after the other. (3) Given Target Invested; when 9,00,71,99,25,47,409.91 and then 9,00,71,99,25,47,409.92 are typed. (4) Given Planned Quantity; when 1, 1,00,00,000, 0, 1,00,00,001 and 2.5 are typed one after the other. (5) Given Hide amounts is on and Target Invested holds an amount; when the cursor is not in the field.",
+   "expected": "(1) both fields are empty and accept typed values. (2) the first two are accepted; 0 and -1 get \"Amount: enter more than 0.\"; 100.123 gets \"Amount: use at most 2 decimals, for example 1,500.50.\" (3) the first is accepted, because it is the largest amount the app can store; the second gets \"Amount: too large. Check it.\" (4) the first two are accepted; 0 and 1,00,00,001 get \"Quantity: enter 1 to 1,00,00,000 units.\"; 2.5 gets \"Quantity: enter a whole number, for example 200.\" (5) the amount is hidden and Planned Quantity stays readable.",
    "level": "LOCAL",
    "status": "planned"
   },
@@ -7055,8 +8429,8 @@
    "id": "TC-WL-C12",
    "title": "Value per unit math (WL-C12)",
    "type": "ui",
-   "steps": "1. Enter target 500000 and qty 100. 2. Clear qty.",
-   "expected": "the quotient shows; with one missing it shows an em-dash",
+   "steps": "(1) Given both target values entered; when the readout computes. (2) Given Hide amounts is on and both target values are entered; when the readout shows.",
+   "expected": "(1) the quotient shows; with one missing it shows an em-dash. (2) the value per unit is hidden, also for a screen reader.",
    "level": "LOCAL",
    "status": "planned"
   },
@@ -7064,8 +8438,8 @@
    "id": "TC-WL-C13",
    "title": "Broker free text (WL-C13)",
    "type": "ui",
-   "steps": "(1) Given the broker field; when any broker name is typed. (2) Given the broker field shows suggested names; when the user taps one.",
-   "expected": "(1) it is accepted and saved. (2) the field is filled with it and can still be changed before saving.",
+   "steps": "(1) Given the broker field; when any broker name of at most 60 characters is typed. (2) Given the broker field; when a name of 60 characters and then one of 61 characters is typed. (3) Given the broker field is empty; when the owner taps it, and then types \"k\". (4) Given a suggested name shows; when the owner taps it.",
+   "expected": "(1) it is accepted and saved. (2) the first is accepted; the second gets \"Broker: use at most 60 characters.\" (3) no name shows on the tap; after the letter only the names that fit show, among them Zerodha-Kite. (4) the field is filled with it and can still be changed before saving.",
    "level": "LOCAL",
    "status": "planned"
   },
@@ -7073,8 +8447,8 @@
    "id": "TC-WL-C14",
    "title": "Save watch entry (WL-C14)",
    "type": "ui",
-   "steps": "1. Fill valid form. 2. Tap Save.",
-   "expected": "the entry appears in the ledger; the note field remains optional",
+   "steps": "(1) Given a valid filled form; when Save to Watchlist is tapped. (2) Given the maturity date that counts (the own one, else the one of the website) was yesterday, is today or is tomorrow, by the day in India; when Save to Watchlist is tapped.",
+   "expected": "(1) the entry appears in the ledger; the note field remains optional. (2) yesterday is refused with the reason; today and tomorrow are saved.",
    "level": "LOCAL",
    "status": "planned"
   },
@@ -7082,8 +8456,8 @@
    "id": "TC-WL-C15",
    "title": "Clear the ISIN field (WL-C15)",
    "type": "ui",
-   "steps": "1. Given the field holds an ISIN or the form shows facts. 2. When the cross is tapped. Automated in FEAT-009: TC-41, TC-42, TC-43, TC-44.",
-   "expected": "the ISIN and all fetched facts are empty and no lookup is sent",
+   "steps": "Given the field holds an ISIN or the form shows facts; when the cross is tapped.",
+   "expected": "the ISIN, all fetched facts and all own values are empty and no lookup is sent",
    "level": "LOCAL",
    "status": "planned"
   },
@@ -7136,8 +8510,8 @@
    "id": "TC-WL-C21",
    "title": "Facts belong to the shown ISIN (WL-C21)",
    "type": "ui",
-   "steps": "1. Given fetched facts show. 2. When one character of the ISIN is changed. Automated in FEAT-009: TC-60, TC-61, TC-142, TC-143.",
-   "expected": "the state and every fetched fact are gone",
+   "steps": "(1) Given fetched facts show; when one character of the ISIN is changed. (2) Given a bond was found and yield, amount, quantity and broker are typed; when another ISIN is fetched. (3) Given the lookup ended with Not Found, Offline or No answer and the same four fields are typed; when another ISIN is fetched.",
+   "expected": "(1) the state and every fetched fact are gone. (2) yield, amount and quantity are empty and the broker stays. (3) all four keep what was typed.",
    "level": "LOCAL",
    "status": "planned"
   },
@@ -7154,8 +8528,8 @@
    "id": "TC-WL-C23",
    "title": "Copy a fact (WL-C23)",
    "type": "ui",
-   "steps": "1. Given fetched facts show. 2. When a fact is pressed long. Automated in FEAT-009: TC-101.",
-   "expected": "\"Copy\" and \"Select all\" show, no way to share, and the fact stays read-only",
+   "steps": "Given fetched facts show; when a fact is pressed long.",
+   "expected": "\"Copy\" and \"Select all\" show, no way to share, the fact is unchanged and its box stays closed",
    "level": "LOCAL",
    "status": "planned"
   },
@@ -7163,8 +8537,8 @@
    "id": "TC-WL-C24",
    "title": "Risk signs (WL-C24)",
    "type": "ui",
-   "steps": "1. Given a fetched bond is unrated, unsecured and pays at maturity. 2. When the facts show. Automated in FEAT-009: TC-109, TC-111, TC-112, TC-113, TC-114, TC-115, TC-116, TC-118, TC-131, TC-133, TC-135, TC-138.",
-   "expected": "\"3 risk signs: Unrated, Unsecured, At maturity\" shows and each fact has its mark and its sentence",
+   "steps": "(1) Given a fetched bond is unrated, unsecured and pays at maturity; when the facts show. (2) Given the maturity date 14 Mar 2024 is past; when the facts show. (3) Given a website says BB and the owner enters AA, or the other way round; when the facts show. (4) Given a secured bond whose assets cover 60 percent of the principal, and one with 75 percent; when the facts show. (5) Given CARE lowered its rating to AA-, and the bond is Unsecured and pays at maturity; when the facts show. (6) Given two agencies are in the red Danger box, or one is only below its first rating; when the facts show. (7) Given CARE lowered its rating from BBB- to BB+; when the facts show. (8) Given a government bond and a bond of a company with the same facts: unrated, unsecured or a cover of 60 percent; when the facts show. (9) Given a bond without an end date, by a website or by the owner; when the facts show.",
+   "expected": "(1) \"3 risk signs: Unrated, Unsecured, At maturity\" shows and each fact has its mark and its sentence. (2) \"1 risk sign: Already ended\" and the message of the ended bond stand at the top under Found, and the Maturity Date box is red. (3) the red sign stays in both cases and is counted once. (4) \"1 risk sign: Low asset cover\" stands under Found for the first only. (5) the red line \"3 risk signs: Rating lowered, Unsecured, At maturity\" stands under Found. (6) \"Rating lowered\" is counted once. (7) \"2 risk signs: Rating lowered, Rating BB+\" shows. (8) both show the same signs, messages and tag. (9) the red sign \"No end date\" stands first, or right after Rating lowered, with its sentence, and the Maturity Date box is red.",
    "level": "LOCAL",
    "status": "planned"
   },
@@ -7172,17 +8546,17 @@
    "id": "TC-WL-C25",
    "title": "Rating not known (WL-C25)",
    "type": "ui",
-   "steps": "1. Given a bond is found and no website told a rating. 2. When the facts show. Automated in FEAT-009: TC-139, TC-140.",
-   "expected": "both boxes read \"Not known\" in amber with \"Rating not known. Tap Fetch again.\"",
+   "steps": "(1) Given a bond is found and no website told a rating; when the facts show.",
+   "expected": "(1) both boxes read \"Not known\" in amber with \"Rating not known. Tap Fetch again.\".",
    "level": "LOCAL",
    "status": "planned"
   },
   {
    "id": "TC-WL-C26",
-   "title": "Agencies differ (WL-C26)",
+   "title": "The rating of every agency (WL-C26)",
    "type": "ui",
-   "steps": "1. Given CRISIL says AA and CARE says A+ for one bond. 2. When the facts show. Automated in FEAT-009: TC-162, TC-163, TC-164, TC-165.",
-   "expected": "\"Agencies differ: CRISIL AA, CARE A+\" stands under Rating",
+   "steps": "(1) Given CARE says AA- in Oct 2026, ICRA AA in Mar 2026 and CRISIL AA+ in Jun 2025; when the facts show. (2) Given the newest rating is ICRA AA+ and the lowest one of the last two years is CARE AA-; when the facts show. (3) Given ICRA and CRISIL both say AA+; when the facts show. (4) Given one website names a rating without a day; when the facts show. (5) Given the rating of one agency is older than two years; when the facts show. (6) Given six agencies have a valid rating, on a small phone with large letters; when the facts show. (7) Given exactly four agencies have a valid rating; when the facts show. (8) Given the lowest rating is CARE A+ of 2023, and four agencies have newer and better ones; when the facts show.",
+   "expected": "(1) the Rating boxes show AA- and CARE, and one orange box \"Agencies differ\" has the rows CARE AA- Oct 2026 Latest, ICRA AA Mar 2026 Latest and CRISIL AA+ Jun 2025 Latest. (2) ICRA stands first in the box, and the Rating boxes show AA- and CARE. (3) the box is grey: \"All ratings\". (4) its row reads \"Date not known\" and stands last. (5) it has its row, does not make the box orange and is not in the Rating box, unless there is no newer one. (6) the three newest have a row, then \"and 3 more agencies\"; nothing is cut. (7) three rows and \"and 1 more agency\". (8) CARE A+ stands in a fourth row, and then \"and 1 more agency\".",
    "level": "LOCAL",
    "status": "planned"
   },
@@ -7199,8 +8573,8 @@
    "id": "TC-WL-C28",
    "title": "Fixed messages (WL-C28)",
    "type": "ui",
-   "steps": "1. Given any of the 24 messages of FEAT-009 XC-33. 2. When it shows. Automated in FEAT-009: TC-95, TC-96, TC-97, TC-98, TC-106, TC-119, TC-125.",
-   "expected": "its words are the approved words",
+   "steps": "(1) Given any of the 24 messages of FEAT-009 XC-33; when it shows. (2) Given a bond ended on 14 Mar 2024; when the form shows it. (3) Given no bond website answers; when the message shows.",
+   "expected": "(1) its words are the approved words. (2) the message reads \"This bond already ended on 14 Mar 2024. You cannot buy it any more.\" (3) it reads \"Bond websites down. Tap Fetch again in 45 seconds.\" with the seconds left, and at the end \"Bond websites down. Tap Fetch again.\"; the old words \"Bond websites did not answer. Wait a minute.\" show nowhere.",
    "level": "LOCAL",
    "status": "planned"
   },
@@ -7208,8 +8582,161 @@
    "id": "TC-WL-C29",
    "title": "Ended rating (WL-C29)",
    "type": "ui",
-   "steps": "1. Given one website says that CRISIL withdrew its rating on 1 June 2026 and another website still names the CRISIL rating of March 2025. 2. When the facts show. Automated in FEAT-009: TC-170, TC-171, TC-172.",
-   "expected": "the CRISIL rating does not show; without another rating both boxes read \"Not known\"",
+   "steps": "(1) Given one website says that CRISIL withdrew its rating on 1 June 2026 and another website still names the CRISIL rating of March 2025; when the facts show. (2) Given CRISIL withdrew its rating in Nov 2026; when the owner opens Rating history. Automated in FEAT-009: TC-170, TC-171, TC-172.",
+   "expected": "(1) the CRISIL rating does not show; without another rating both boxes read \"Not known\". (2) CRISIL has a row \"Nov 2026 – ✕ Withdrawn\" above its earlier changes.",
+   "level": "LOCAL",
+   "status": "planned"
+  },
+  {
+   "id": "TC-WL-C30",
+   "title": "Own value of a fetched fact (WL-C30)",
+   "type": "ui",
+   "steps": "(1) Given Coupon shows 9.50 from a website; when the owner taps the pencil and enters 9.60. (2) Given a lookup ended with Not Found or Offline; when the owner looks at the boxes. (3) Given Coupon has the own value 9.60; when the same ISIN is fetched again, and then another ISIN.",
+   "expected": "(1) the box shows 9.60 as the owner's own, with \"Website: 9.50\" and \"Use it\" under it; Use it brings 9.50 back. (2) each has a pencil and takes an own value; the ISIN has none. (3) the own value stays for the same ISIN and is gone after the other one.",
+   "level": "LOCAL",
+   "status": "planned"
+  },
+  {
+   "id": "TC-WL-C31",
+   "title": "Raised and lowered ratings on the form (WL-C31)",
+   "type": "ui",
+   "steps": "(1) Given CARE gave AA+ in Oct 2019, AA in Oct 2020, AA- in Mar 2022 and AA in Jan 2026, and the bond started in Oct 2019; when the facts show. (2) Given CARE gave AA+ in Oct 2019, AA in Oct 2020 and AA- in Oct 2026; when the facts show. (3) Given CARE gave AA in Oct 2019, AA+ in Oct 2020 and AA in Oct 2026; when the facts show. (4) Given CARE gave AA in Oct 2019, AA- in Oct 2020 and AA in Jan 2026; when the facts show. (5) Given CARE gave AA in Oct 2019, AA- in Oct 2020, AA in Mar 2023 and AA+ in Jan 2026; when the facts show. (6) Given the oldest known rating is more than 90 days later than the start of the bond, or it has no day, or the start is not known; when the facts show. (7) Given CARE lowered its rating in Oct 2026, and ICRA is only below its first one, AA+ of Oct 2019; when the facts show. (8) Given a website says only \"Downgrade\" beside CARE A; when the facts show. (9) Given CARE says AA- and CRISIL has always said AA; when the facts show. (10) Given an agency lowered, one watches, three differ and one raised; when the facts show. (11) Given CARE raised its rating from AA- to AA in Feb 2021 and never changed it again; when the facts show. (12) Given five agencies are in Danger; when the facts show.",
+   "expected": "(1) the red box reads \"Danger: CARE below first rating\", \"AA- to AA in Jan 2026\", \"First rating: AA+ in Oct 2019\". (2) the red box reads \"Danger: CARE lowered it\", \"AA to AA- in Oct 2026\", \"First rating: AA+ in Oct 2019\", and the Rating boxes with AA- of CARE are red. (3) the box is red, because the last change went down. (4) the green box reads \"CARE raised it\", \"AA- to AA in Jan 2026\", \"First rating: AA in Oct 2019\". (5) the box is green. (6) the box says \"First known\", and the comparison uses this rating. (7) one red box reads \"Danger: 2 agencies lowered it\" with the rows \"CARE: AA to AA- in Oct 2026\" and \"ICRA: below AA+ of Oct 2019\". (8) the red box reads \"Danger: CARE lowered it to A\". (9) the two agencies are not compared with each other. (10) four boxes show in the order red, early warning, ratings of the agencies, green. (11) the green box still reads \"CARE raised it\", \"AA- to AA in Feb 2021\". (12) all five have a row in the red box.",
+   "level": "LOCAL",
+   "status": "planned"
+  },
+  {
+   "id": "TC-WL-C32",
+   "title": "Old data is named (WL-C32)",
+   "type": "ui",
+   "steps": "(1) Given Rating is stored from an earlier Fetch; when the latest Fetch finds the bond but no website sends a rating. (2) Given Rating, Coupon (%) and Maturity Date are stored from an earlier Fetch; when the latest Fetch brings none of the three. (3) Given every shown value was sent in the latest Fetch; when the facts show.",
+   "expected": "(1) the form shows the saved rating and says \"Bond website down. This is old data: Rating.\" (2) the form says \"Bond website down. This is old data: Rating, Coupon (%), Maturity Date.\" (3) the line does not show.",
+   "level": "LOCAL",
+   "status": "planned"
+  },
+  {
+   "id": "TC-WL-C33",
+   "title": "Fetch counts down (WL-C33)",
+   "type": "ui",
+   "steps": "(1) Given no bond website answered; when 15 seconds have passed. (2) Given no bond website answered; when 60 seconds have passed. (3) Given a website asked the app to wait 20 seconds; when the owner looks at the button and taps it. (4) Given the lookup ended with Offline, App error or Not Found, or old data shows; when the state shows.",
+   "expected": "(1) the ring in the Fetch button shows 45 and the message shows the same second: \"Bond websites down. Tap Fetch again in 45 seconds.\" (2) the button reads Fetch again, the message reads \"Bond websites down. Tap Fetch again.\" and a tap sends one lookup. (3) the ring counts down from 20 and the tap sends no lookup. (4) no ring and no seconds show.",
+   "level": "LOCAL",
+   "status": "planned"
+  },
+  {
+   "id": "TC-WL-C34",
+   "title": "Report a Fetch problem (WL-C34, later version)",
+   "type": "uat",
+   "steps": "1. Let Fetch fail three times in a row. 2. Tap Report. 3. Read the content. 4. Go back; then do it again and submit it.",
+   "expected": "the content shows before anything is sent and holds no amount and no holding; nothing is sent after going back; one report is sent after submitting",
+   "level": "LOCAL",
+   "status": "planned"
+  },
+  {
+   "id": "TC-WL-C35",
+   "title": "Early warning of a rating watch (WL-C35)",
+   "type": "ui",
+   "steps": "(1) Given a website says \"Under rating watch with negative implications\" beside the valid rating AA of CARE; when the facts show. (2) Given the watch is positive or developing, or there is none; when the facts show. (3) Given CARE lowered its rating and watches it with a negative direction; when the facts show. (4) Given CARE and ICRA both watch their ratings with a negative direction; when the facts show.",
+   "expected": "(1) the orange box reads \"CARE watches this rating, it may be lowered\", and the Rating boxes are not red. (2) no early warning shows. (3) the red box stands first and the early warning under it. (4) one orange box has a row for each of the two.",
+   "level": "LOCAL",
+   "status": "planned"
+  },
+  {
+   "id": "TC-WL-C36",
+   "title": "The window Rating history (WL-C36)",
+   "type": "ui",
+   "steps": "(1) Given CARE, ICRA and CRISIL have known ratings; when the owner taps More. (2) Given a rating was only said again, or a change has no day; when the window shows. (3) Given one agency has 40 changes; when the owner scrolls. (4) Given no rating is known; when the facts show. (5) Given CRISIL withdrew its rating and rated the bond with the same grade again later; when the window shows. (6) Given CRISIL gave AA in Nov 2023 and again in Dec 2026; when the window shows. (7) Given an agency has only one day, or lowered its rating on its latest day; when the window shows.",
+   "expected": "(1) the window \"Rating history\" shows the changes of each agency, the newest first, each line with agency, rating, month, year and Latest, Lowered, Raised, First rating or First known. (2) only the latest day gets a row, \"Latest\"; the second reads \"Date not known\" and stands last. (3) all of them can be read, and title and Close stay. (4) the row \"Rating history\" does not show. (5) the newest row reads \"Rated again\", and \"Withdrawn\" stands under it. (6) \"CRISIL AA Dec 2026 Latest\" stands over \"CRISIL AA Nov 2023 First known\". (7) the first has one line, \"Latest\", and the second names that day once, as \"Lowered\".",
+   "level": "LOCAL",
+   "status": "planned"
+  },
+  {
+   "id": "TC-WL-C37",
+   "title": "Extra support, a rating with CE (WL-C37)",
+   "type": "ui",
+   "steps": "(1) Given the Rating box shows AAA(CE); when the facts show. (2) Given the Rating box shows AAA; when the facts show. (3) Given CARE lowered its rating from AAA(CE) to AA(CE); when the facts show. (4) Given the Rating box shows AA of CARE, and ICRA says AA+(CE); when the facts show. (5) Given CARE said AA and says AA(CE) now; when the facts show. (6) Given the Rating box shows D(CE); when the facts show.",
+   "expected": "(1) the box \"+ Extra support (CE)\" stands under it with its sentence. (2) no such box shows. (3) the red box stands first with both grades as written, and the box of the support last. (4) the list names AA+(CE), and no box of the support shows. (5) nothing is called raised or lowered. (6) the red mark and its sentence show, and no box of the support.",
+   "level": "LOCAL",
+   "status": "planned"
+  },
+  {
+   "id": "TC-WL-C38",
+   "title": "Wait before Save (WL-C38)",
+   "type": "ui",
+   "steps": "(1) Given a bond is rated BBB, another one BB+; when Save is tapped. (2) Given the window counts; when Go back is tapped. (3) Given a wait runs; when another ISIN is fetched, or the app or the form is left. (4) Given the owner confirmed and the save fails; when Try again is tapped. (5) Given a bond rated AAA without an end date; when Save is tapped for the first time.",
+   "expected": "(1) an orange window counts 15 seconds for the first, a red one 30 seconds for the second. (2) the form can be used and the countdown goes on inside the Save button; at 0 a tap asks for the confirmation without a second wait. (3) the wait ends; the next Save starts the full time. (4) there is no second wait. (5) a red window \"High risk bond: No end date\" counts 30 seconds.",
+   "level": "LOCAL",
+   "status": "planned"
+  },
+  {
+   "id": "TC-WL-C39",
+   "title": "One look and Copy for every ISIN (WL-C39)",
+   "type": "ui",
+   "steps": "(1) Given a watched bond in the ledger or in Details; when the copy sign is tapped. (2) Given the window Remove; when an ISIN is pasted.",
+   "expected": "(1) the ISIN is in the clipboard and a tick shows. (2) it is refused; typed key by key it is accepted.",
+   "level": "LOCAL",
+   "status": "planned"
+  },
+  {
+   "id": "TC-WL-C40",
+   "title": "Needed boxes before Save (WL-C40)",
+   "type": "ui",
+   "steps": "(1) Given no website knows the bond; when the owner types the twelve boxes and taps Save. (2) Given two boxes are empty; when Save is tapped. (3) Given Unrated with no agency, \"No end date\", \"At maturity\" and a coupon of 0; when Save is tapped. (4) Given a bond saved before with empty boxes; when the ledger shows. (5) Given a website knows the bond and none tells a rating; when Save is tapped. (6) Given Expected Yield is empty; when Save is tapped.",
+   "expected": "(1) the bond is saved. (2) both turn red, both are named, nothing is saved and there is no wait. (3) these boxes count as full. (4) an orange line names them and \"Fill in\" opens the form. (5) rating and agency count as full and the wait of 30 seconds starts. (6) the page goes to its red box with the cursor in it, and the box keeps its place.",
+   "level": "LOCAL",
+   "status": "planned"
+  },
+  {
+   "id": "TC-WL-C41",
+   "title": "Months left and payouts (WL-C41)",
+   "type": "ui",
+   "steps": "(1) Given a bond ends on 31 Mar 2030 and today is 27 Dec 2026; when card, form and Details show. (2) Given a bond ends in 90 days, another one in 91; when the tag shows. (3) Given the form shows a fetched bond; when another maturity date or payout cycle is typed. (4) Given a bond with interest only at maturity and a zero coupon bond, both ending on 30 Sep 2028; when the form or Details shows them.",
+   "expected": "(1) all three read \"39 months left\". (2) the first is orange, the second violet. (3) months, payments left and next interest follow without a Fetch. (4) both read \"No interest until maturity\" and \"Paid once: 30 Sep 2028\" in orange.",
+   "level": "LOCAL",
+   "status": "planned"
+  },
+  {
+   "id": "TC-WL-C42",
+   "title": "Liquidity (WL-C42)",
+   "type": "ui",
+   "steps": "(1) Given a bond had trades on 15, 14, 5, 4, 1 and 0 of the 30 days; when the box shows. (2) Given 12 of 30 days are read; when the reading stopped. (3) Given 30 days are stored; when the phone is offline. (4) Given a planned quantity above the average of a day with trades; when Details open, or More is tapped in the Add form.",
+   "expected": "(1) it reads Liquid, Active, Active, Thin, Thin and No trades. (2) \"12 of 30 days read. Tap Fetch or Sync to go on.\" shows and no grade. (3) grade, volume and the day of the last trade still show. (4) \"Large quantity for this bond\" shows in orange with the days with trades and the average, in Details under Planned Quantity and in the Add form after More; an equal or smaller quantity shows \"Small quantity for this bond\" in green.",
+   "level": "LOCAL",
+   "status": "planned"
+  },
+  {
+   "id": "TC-WL-C43",
+   "title": "Two risk signs: Can end early, Paid last (WL-C43)",
+   "type": "ui",
+   "steps": "(1) Given a website names a call on 20 Jun 2028 and calls the bond subordinated; when the facts show. (2) Given one website warns and another is silent; when the facts show. (3) Given no website says it; when the facts show.",
+   "expected": "(1) \"2 risk signs: Can end early, Paid last\" shows and each has its box. (2) the sign stays. (3) there is no sign.",
+   "level": "LOCAL",
+   "status": "planned"
+  },
+  {
+   "id": "TC-WL-C44",
+   "title": "form check (WL-C44)",
+   "type": "ui",
+   "steps": "Given the Add form or Edit target; when it opens.",
+   "expected": "five cards stand 24 dp apart, A, B, C and D with the grey title band, and Save and Cancel stand below them",
+   "level": "LOCAL",
+   "status": "planned"
+  },
+  {
+   "id": "TC-WL-C45",
+   "title": "Changed values (WL-C45)",
+   "type": "ui",
+   "steps": "(1) Given the website says CARE BBB with the coupon 9.40 and the owner entered ICRA AA and 9.60; when the form shows. (2) Given an own rating better than the one of the website, or a grade beside Unrated; when the form shows. (3) Given a fact no website told, or the same value as the website; when the owner types it. (4) Given a saved bond with a changed value; when Details opens.",
+   "expected": "(1) the three boxes are orange, and above Save stands \"You changed 3 details\" with Rating, Rating Agency and Coupon. (2) an orange box names both and says which one the app uses for its warnings. (3) nothing is counted as changed. (4) under the fact stands \"You typed this. Website: ...\".",
+   "level": "LOCAL",
+   "status": "planned"
+  },
+  {
+   "id": "TC-WL-C46",
+   "title": "No coupon and deep discount (WL-C46)",
+   "type": "ui",
+   "steps": "(1) Given a bond with the coupon 0 that ends on 27 Feb 2031; when the form, Details or the share shows it. (2) Given a website calls a bond with the coupon 2 a deep discount bond; when the facts show. (3) Given a bond with the coupon 2, and no website calls it so; when the facts show.",
+   "expected": "(1) \"No coupon\" and \"Zero coupon bond: no interest on the way. All your money comes on 27 Feb 2031.\" show, and the months box says \"No interest until maturity\" and \"Paid once: 27 Feb 2031\". (2) the orange Coupon box says so. (3) nothing is said about a deep discount.",
    "level": "LOCAL",
    "status": "planned"
   },
@@ -7226,8 +8753,8 @@
    "id": "TC-WL-D2",
    "title": "Status pill tiers (WL-D2)",
    "type": "ui",
-   "steps": "1. Render cards in each of four statuses.",
-   "expected": "the pill uses the correct tier colour",
+   "steps": "Given a company in each state; when the card renders.",
+   "expected": "the tag has the word and the colour of the state; an ended bond reads Ended, not Danger",
    "level": "LOCAL",
    "status": "planned"
   },
@@ -7253,8 +8780,8 @@
    "id": "TC-WL-D5",
    "title": "Watch row actions (WL-D5)",
    "type": "ui",
-   "steps": "1. Render watch row. 2. Tap Move. 3. Tap Details.",
-   "expected": "meta and yield show; Move opens the form; Details opens the detail screen",
+   "steps": "(1) Given a watch entry; when the row renders. (2) Given a card with two brokers; when a row, or the card beside the rows, is tapped. (3) Given Details; when the owner scrolls to the end. (4) Given a saved bond; when its Details open. (5) Given a saved bond with ratings, asset cover and trades; when its Details open.",
+   "expected": "(1) all of it shows, with Unsecured, No trades and No end date in red and without a button Details or Move to Portfolio. (2) the Details of that broker, or of the first row, open; copy and share do not open them. (3) Move to Portfolio stands there and reads COMING SOON until the Portfolio page is built. (4) the groups A, B, C and D of the Add form with every box at the same place, no pencil, a dash in an empty box; \"Can end early\" and \"Paid last\" stand above group A. (5) the rating history, \"How is it secured?\" and the trades stand open under their boxes, and More stands only at \"Where the facts come from\".",
    "level": "LOCAL",
    "status": "planned"
   },
@@ -7291,6 +8818,24 @@
    "type": "ui",
    "steps": "1. Open the Watchlist ledger. 2. Tap Browse NSDL Depository List.",
    "expected": "the button is disabled with a COMING SOON label and nothing opens",
+   "level": "LOCAL",
+   "status": "planned"
+  },
+  {
+   "id": "TC-WL-D10",
+   "title": "Filter chips (WL-D10)",
+   "type": "ui",
+   "steps": "(1) Given four bonds, one in Danger, one Maturing and two Watching; when the ledger opens. (2) Given the chip Danger is chosen; when its last bond goes away. (3) Given no bond is saved; when the ledger opens.",
+   "expected": "(1) All 4, Danger 1, Maturing 1 and Watching 2 show, All is chosen and there is no chip Ended. (2) All is chosen again. (3) neither chips nor sort show.",
+   "level": "LOCAL",
+   "status": "planned"
+  },
+  {
+   "id": "TC-WL-D11",
+   "title": "Sort of the ledger (WL-D11)",
+   "type": "ui",
+   "steps": "(1) Given bonds of one group with different months, yields and names; when an order is chosen. (2) Given 101 bonds; when the next page is read. (3) Given Expected Yield was chosen; when the app starts again.",
+   "expected": "(1) they stand by fewest months, highest yield or A to Z; equal ones by yield or months, then by name; no end date, no date and no yield stand last. (2) no bond is missing or double, and no page cuts a company. (3) the ledger is sorted by Expected Yield.",
    "level": "LOCAL",
    "status": "planned"
   },
@@ -7343,8 +8888,8 @@
    "id": "TC-WL-F2",
    "title": "Overflow sheet actions (WL-F2)",
    "type": "ui",
-   "steps": "(1) Given the detail overflow menu; when opened. (2) Given the open menu; when View history or Edit target is tapped.",
-   "expected": "(1) three actions show: View history and Edit target, disabled with COMING SOON, and Remove styled red; no share, export or send action exists. (2) nothing opens.",
+   "steps": "(1) Given the detail overflow menu of a watched bond; when opened. (2) Given the open menu; when View history is tapped. (3) Given a watched bond with saved values; when Edit target is tapped, a value is changed and saved.",
+   "expected": "(1) three actions show: View history, disabled with COMING SOON, Edit target, and Remove styled red; no share, export or send action exists. (2) nothing opens. (3) the form opens with the saved values, the ISIN is closed, and the changed value is saved.",
    "level": "LOCAL",
    "status": "planned"
   },
@@ -7353,7 +8898,7 @@
    "title": "Type-ISIN guard (WL-F3)",
    "type": "ui",
    "steps": "1. Wrong ISIN. 2. Correct ISIN short hold. 3. Correct ISIN 2s hold.",
-   "expected": "removal is blocked; correct ISIN plus 2s hold removes only the watch entry",
+   "expected": "removal is blocked; the correct ISIN and a hold of 2 seconds remove the watch entry, and with the last entry of the bond its facts, ratings and alerts too; a bond in the Portfolio is never deleted here",
    "level": "LOCAL",
    "status": "planned"
   },
@@ -7363,6 +8908,24 @@
    "type": "ui",
    "steps": "1. Open guarded dialog.",
    "expected": "the held-never-deleted note is visible",
+   "level": "LOCAL",
+   "status": "planned"
+  },
+  {
+   "id": "TC-WL-F5",
+   "title": "Share a watched bond (WL-F5)",
+   "type": "ui",
+   "steps": "(1) Given a watched bond; when the share sign and then \"Share picture and text\" is tapped. (2) Given a bond with amount, quantity, note and liquidity; when it is shared. (3) Given an own coupon and an own rating that is better than the one of the website; when the bond is shared. (4) Given any other page; when it is searched for a share action.",
+   "expected": "(1) the share window of the phone opens with picture and text; Cancel sends nothing. (2) none of them is in the picture or in the text. (3) the coupon is marked \"typed by the sender\" and the rating of the website is sent. (4) there is none.",
+   "level": "LOCAL",
+   "status": "planned"
+  },
+  {
+   "id": "TC-WL-F6",
+   "title": "Where the facts come from (WL-F6)",
+   "type": "ui",
+   "steps": "(1) Given facts of four websites; when Details shows. (2) Given Security is older than the last Fetch; when More is open. (3) Given no website is known; when Details shows.",
+   "expected": "(1) \"4 websites\" and the day show, and More lists each fact with its website. (2) it reads \"older, from 12 Dec 2026\". (3) the line is not there.",
    "level": "LOCAL",
    "status": "planned"
   },
@@ -7433,8 +8996,8 @@
    "id": "TC-WL-H5",
    "title": "ledger check (WL-H5)",
    "type": "logic",
-   "steps": "1. Prepare the state described by WL-H5. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
-   "expected": "card order matches the 4-tier ranking",
+   "steps": "Given companies in every state; when the ledger renders.",
+   "expected": "the cards stand in this order",
    "level": "LOCAL",
    "status": "planned"
   },
@@ -7451,8 +9014,8 @@
    "id": "TC-WL-H7",
    "title": "shell check (WL-H7)",
    "type": "ui",
-   "steps": "1. Prepare the state described by WL-H7. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
-   "expected": "icon spins until done/error; within cooldown a wait message shows",
+   "steps": "(1) Given any watchlist screen; when sync tapped. (2) Given a website changed a fact of a watched bond; when the Sync is done, and later the Details of the bond open.",
+   "expected": "(1) icon spins until done/error; within cooldown a wait message shows. (2) a blue line counts the bonds with new details and the card carries \"New\"; Details shows the value before and now under the changed box; then \"New\" goes away at every broker, and without a change nothing shows.",
    "level": "LOCAL",
    "status": "planned"
   },
@@ -7496,8 +9059,8 @@
    "id": "TC-WL-X5",
    "title": "attribute check (WL-X5)",
    "type": "ui",
-   "steps": "1. Prepare the state described by WL-X5. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
-   "expected": "ledger/save/move work; only fetch fails; double-tap Save posts once only",
+   "steps": "Given airplane mode; when watchlist used.",
+   "expected": "ledger, Details, Save of a bond with all needed boxes and Share work; only Fetch and Sync fail; double-tap Save posts once only",
    "level": "LOCAL",
    "status": "planned"
   },
@@ -9176,6 +10739,15 @@
    "status": "planned"
   },
   {
+   "id": "TC-AF-X2",
+   "title": "Commas come by themselves (AF-X2)",
+   "type": "ui",
+   "steps": "(1) Given an empty amount field on any page; when 10000000 is typed. (2) Given an amount field that shows 1,00,000; when a digit is put in or deleted in the middle.",
+   "expected": "(1) it shows 1,00,00,000 while typing, and the saved amount is the same number. (2) the commas are right again and the cursor stays at its digit.",
+   "level": "LOCAL",
+   "status": "planned"
+  },
+  {
    "id": "TC-WL-X7",
    "title": "WL-X7 check",
    "type": "uat",
@@ -9216,7 +10788,7 @@
    "title": "DS-03 check",
    "type": "logic",
    "steps": "1. Feed mock payloads from NSDL India Bond Info, Bond Central, India Bonds, NSDL, CDSL, NSE, BSE, CRISIL, Acuite, ICRA, CARE, India Ratings, Grip, EZBond, GoldenPi for the 10 instrument facts. 2. Pre-mark a subset as fieldSources='user'. 3. Run cross-source merge.",
-   "expected": "Core facts resolve NSDL India Bond Info -> Bond Central -> India Bonds -> NSDL -> CDSL -> NSE -> BSE; ratings resolve NSDL India Bond Info -> Bond Central -> India Bonds -> NSDL -> CDSL -> agency rationales; fieldSources='user' values remain untouched.",
+   "expected": "Core facts resolve NSDL India Bond Info -> Bond Central -> India Bonds -> NSDL -> CDSL -> NSE -> BSE; the rating is the lowest of the agencies' present ratings of the last two years, whichever website sent it (FE-D-18); fieldSources='user' values remain untouched.",
    "level": "LOCAL",
    "status": "planned"
   },
@@ -9224,8 +10796,8 @@
    "id": "TC-DS-04",
    "title": "DS-04 check",
    "type": "logic",
-   "steps": "1. Simulate HTTP 403/418/429/5xx, WAF HTML-200 block, timeout, and 404 on individual adapters. 2. Verify cache TTLs, fallback, error states, retry/backoff, and permanent-error stop.",
-   "expected": "Failing source isolates error state with retry, cached Bond Instrument facts remain available, fallback sources continue, and 404/401/418 stop immediately.",
+   "steps": "Given one or more data sources fail (HTTP 403/418/429/5xx, WAF HTML block page, malformed body, or timeout) while another source or local cache has data; when a Fetch of one ISIN or a manual Sync runs.",
+   "expected": "the failing source records its isolated error state and retry availability without aborting other sources, last-known cached data remains intact, and permanent 404/401/418 errors are not retried",
    "level": "LOCAL",
    "status": "planned"
   },
@@ -9233,8 +10805,8 @@
    "id": "TC-DS-05",
    "title": "DS-05 check",
    "type": "code",
-   "steps": "1. Boot app and trace outbound HTTP calls. 2. Verify robots.txt guard, rate limiter caps, 60s cooldown, once-daily on-demand liquidity cap, and absence of OTP/SCORES scraping.",
-   "expected": "0 live web requests on app start; robots.txt, per-domain rate limits, 60s cooldown, and daily liquidity cap enforced.",
+   "steps": "(1) Given app startup, ISIN lookup, and manual sync executions; when outbound network requests and adapter configurations are inspected. (2) Given NSE answers 401, 403 or 429, or a block page; when the trading days are read.",
+   "expected": "(1) zero live web fetches occur on app start (bundled CC0 snapshot/local cache only), robots.txt disallows and domain rate limits/60s cooldown are honored, authenticated/OTP portals are never scraped, and a trading day is asked from NSE at most once and only after a tap. (2) the reading stops at once, waits as long as NSE says, else 24 hours, tries no other way, and the last known values stay.",
    "level": "LOCAL",
    "status": "planned"
   },
@@ -9257,6 +10829,51 @@
    "status": "planned"
   },
   {
+   "id": "TC-DS-08",
+   "title": "Older ratings count at the first Fetch (DS-08)",
+   "type": "logic",
+   "steps": "1. Given a bond that is not stored; a website sends CARE AA of 10 Mar 2026 and CARE A+ of 1 Dec 2026. 2. When the first Fetch is stored. Planned in FEAT-240 and issue 525.",
+   "expected": "the newest step of CARE is a downgrade from AA to A+, with the day 1 Dec 2026",
+   "level": "LOCAL",
+   "status": "planned"
+  },
+  {
+   "id": "TC-DS-09",
+   "title": "No end date is not \"not known\" (DS-09)",
+   "type": "logic",
+   "steps": "1. Given one bond that a website calls perpetual and one bond without any maturity date in the answers. 2. When both are fetched and stored. Planned in FEAT-237 AC-1.",
+   "expected": "the first holds the mark for no end date, the second does not, and both have an empty maturity date",
+   "level": "LOCAL",
+   "status": "planned"
+  },
+  {
+   "id": "TC-DS-10",
+   "title": "A Fetch keeps what the owner typed (DS-10)",
+   "type": "logic",
+   "steps": "1. Given a stored bond with own values, amounts, a broker and a note, and websites that send other values. 2. When a Fetch or a Sync is stored. Planned in FEAT-237 AC-2, XC-3.",
+   "expected": "every value the owner typed is the same as before, and the values of the websites are stored beside the own ones",
+   "level": "LOCAL",
+   "status": "planned"
+  },
+  {
+   "id": "TC-DS-11",
+   "title": "Two steps on one day (DS-11)",
+   "type": "logic",
+   "steps": "1. Given CARE AA is stored; two answers of one day name CARE AA- and then CARE A+. 2. When the Fetch is stored, and then the same Fetch once more. Planned in FEAT-240 and issue 525.",
+   "expected": "the history holds AA to AA- and AA- to A+ for that day, and the second time adds no row",
+   "level": "LOCAL",
+   "status": "planned"
+  },
+  {
+   "id": "TC-DS-12",
+   "title": "Time to store a Fetch (DS-12)",
+   "type": "performance",
+   "steps": "1. Given 500 bonds and 10,000 history rows on the reference phone. 2. When 20 Fetches with saved answers are stored. Planned in FEAT-237 XC-8.",
+   "expected": "the time from the last answer to the end of the transaction is at most 300 ms at p95",
+   "level": "LOCAL",
+   "status": "planned"
+  },
+  {
    "id": "TC-AF-A12",
    "title": "AF-A12 check",
    "type": "uat",
@@ -9271,6 +10888,15 @@
    "type": "uat",
    "steps": "1. Prepare the state described by AF-A13. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
    "expected": "all text is larger, nothing overlaps or is cut off, every action is still reachable; rows may wrap or stack",
+   "level": "LOCAL",
+   "status": "planned"
+  },
+  {
+   "id": "TC-AF-A14",
+   "title": "AF-A14 check",
+   "type": "ui",
+   "steps": "Given any page with cards; when it opens.",
+   "expected": "each outer card has the line of the shared card, and a card in danger has it in red on all four sides",
    "level": "LOCAL",
    "status": "planned"
   },
@@ -9382,6 +11008,11 @@
   {
    "requirement_id": "WL-B2",
    "test_case_id": "TC-WL-B2",
+   "covers": "full"
+  },
+  {
+   "requirement_id": "WL-B3",
+   "test_case_id": "TC-WL-B3",
    "covers": "full"
   },
   {
@@ -9530,6 +11161,91 @@
    "covers": "full"
   },
   {
+   "requirement_id": "WL-C30",
+   "test_case_id": "TC-WL-C30",
+   "covers": "full"
+  },
+  {
+   "requirement_id": "WL-C31",
+   "test_case_id": "TC-WL-C31",
+   "covers": "full"
+  },
+  {
+   "requirement_id": "WL-C32",
+   "test_case_id": "TC-WL-C32",
+   "covers": "full"
+  },
+  {
+   "requirement_id": "WL-C33",
+   "test_case_id": "TC-WL-C33",
+   "covers": "full"
+  },
+  {
+   "requirement_id": "WL-C34",
+   "test_case_id": "TC-WL-C34",
+   "covers": "full"
+  },
+  {
+   "requirement_id": "WL-C35",
+   "test_case_id": "TC-WL-C35",
+   "covers": "full"
+  },
+  {
+   "requirement_id": "WL-C36",
+   "test_case_id": "TC-WL-C36",
+   "covers": "full"
+  },
+  {
+   "requirement_id": "WL-C37",
+   "test_case_id": "TC-WL-C37",
+   "covers": "full"
+  },
+  {
+   "requirement_id": "WL-C38",
+   "test_case_id": "TC-WL-C38",
+   "covers": "full"
+  },
+  {
+   "requirement_id": "WL-C39",
+   "test_case_id": "TC-WL-C39",
+   "covers": "full"
+  },
+  {
+   "requirement_id": "WL-C40",
+   "test_case_id": "TC-WL-C40",
+   "covers": "full"
+  },
+  {
+   "requirement_id": "WL-C41",
+   "test_case_id": "TC-WL-C41",
+   "covers": "full"
+  },
+  {
+   "requirement_id": "WL-C42",
+   "test_case_id": "TC-WL-C42",
+   "covers": "full"
+  },
+  {
+   "requirement_id": "WL-C43",
+   "test_case_id": "TC-WL-C43",
+   "covers": "full"
+  },
+  {
+   "requirement_id": "WL-C44",
+   "test_case_id": "TC-WL-C44",
+   "covers": "full"
+  },
+  {
+   "requirement_id": "WL-C45",
+   "test_case_id": "TC-WL-C45",
+   "covers": "full"
+  },
+  {
+   "requirement_id": "WL-C46",
+   "test_case_id": "TC-WL-C46",
+   "covers": "full"
+  },
+  {
    "requirement_id": "WL-D1",
    "test_case_id": "TC-WL-D1",
    "covers": "full"
@@ -9575,6 +11291,16 @@
    "covers": "full"
   },
   {
+   "requirement_id": "WL-D10",
+   "test_case_id": "TC-WL-D10",
+   "covers": "full"
+  },
+  {
+   "requirement_id": "WL-D11",
+   "test_case_id": "TC-WL-D11",
+   "covers": "full"
+  },
+  {
    "requirement_id": "WL-E1",
    "test_case_id": "TC-WL-E1",
    "covers": "full"
@@ -9612,6 +11338,16 @@
   {
    "requirement_id": "WL-F4",
    "test_case_id": "TC-WL-F4",
+   "covers": "full"
+  },
+  {
+   "requirement_id": "WL-F5",
+   "test_case_id": "TC-WL-F5",
+   "covers": "full"
+  },
+  {
+   "requirement_id": "WL-F6",
+   "test_case_id": "TC-WL-F6",
    "covers": "full"
   },
   {
@@ -10620,6 +12356,11 @@
    "covers": "full"
   },
   {
+   "requirement_id": "AF-X2",
+   "test_case_id": "TC-AF-X2",
+   "covers": "full"
+  },
+  {
    "requirement_id": "WL-X7",
    "test_case_id": "TC-WL-X7",
    "covers": "full"
@@ -10665,6 +12406,31 @@
    "covers": "full"
   },
   {
+   "requirement_id": "DS-08",
+   "test_case_id": "TC-DS-08",
+   "covers": "full"
+  },
+  {
+   "requirement_id": "DS-09",
+   "test_case_id": "TC-DS-09",
+   "covers": "full"
+  },
+  {
+   "requirement_id": "DS-10",
+   "test_case_id": "TC-DS-10",
+   "covers": "full"
+  },
+  {
+   "requirement_id": "DS-11",
+   "test_case_id": "TC-DS-11",
+   "covers": "full"
+  },
+  {
+   "requirement_id": "DS-12",
+   "test_case_id": "TC-DS-12",
+   "covers": "full"
+  },
+  {
    "requirement_id": "AF-A12",
    "test_case_id": "TC-AF-A12",
    "covers": "full"
@@ -10672,6 +12438,11 @@
   {
    "requirement_id": "AF-A13",
    "test_case_id": "TC-AF-A13",
+   "covers": "full"
+  },
+  {
+   "requirement_id": "AF-A14",
+   "test_case_id": "TC-AF-A14",
    "covers": "full"
   },
   {
@@ -10769,6 +12540,102 @@
   {
    "date": "2026-12-25",
    "note": "The top bar upgrade (final design 6, locked by the Developer): AF-A1 to AF-A5, AF-A8 and AF-A10 rewritten; the pages name the new order search, sync, eye, bell. The red name for an alert that is not read comes with the alerts (FEAT-232)."
+  },
+  {
+   "date": "2026-12-26",
+   "note": "FEAT-237 Fetch merge: DS-08 to DS-12 added (older ratings at the first Fetch, no end date, own values stay, two rating steps on one day, time to store a Fetch)."
+  },
+  {
+   "date": "2026-12-26",
+   "note": "The Developer's decisions of 2026-12-25 and 2026-12-26 (docs/reviews/requirements/docs-sync-20261226.json). New: WL-C30, WL-C31, WL-C32, AF-X2. Changed: WL-C2, WL-C5, WL-C6, WL-C7, WL-C8, WL-C10, WL-C11, WL-C12, WL-C13, WL-C14, WL-C15, WL-C21, WL-C23, WL-C24, WL-C26, WL-C28, WL-F2."
+  },
+  {
+   "date": "2026-12-26",
+   "note": "Decision 17 of the Developer: WL-C33 added (Fetch counts down after no answer), WL-C28 with the new words, WL-C3 names the way to fetch again."
+  },
+  {
+   "date": "2026-12-26",
+   "note": "Repairs of audit E40: limits with their exact messages (WL-C6, WL-C11, WL-C13), the end of a Danger in WL-C31, the exact line of WL-C32, own values offline (DBC-39), every agency with day and website (DBC-41); drafted_by on all rules changed on 2026-12-26."
+  },
+  {
+   "date": "2026-12-26",
+   "note": "core_rule_kept_data added: the Developer's core rule \"Only What the Owner Keeps\" case by case (DBC-15, DBC-32, DBC-49)."
+  },
+  {
+   "date": "2026-12-26",
+   "note": "WL-C34 added for a later version (FEAT-241 Report a Fetch problem, issue 534); nothing changes in version 1."
+  },
+  {
+   "date": "2026-12-26",
+   "note": "WL-C10 rewritten for the box Security (FE-D-26, issue 535): one remark in place of the help text, More with the text of the website, and the cover tag (FE-D-27). WL-C24 has the new sign Low asset cover."
+  },
+  {
+   "date": "2026-12-26",
+   "note": "FE-D-28, the rating messages (issue 525): WL-C26 and WL-C31 rewritten, WL-C35 added (early warning)."
+  },
+  {
+   "date": "2026-12-26",
+   "note": "FE-D-29, ratings with month and year and the two questions (issue 525): WL-C26 and WL-C31 rewritten, WL-C36 added (the window Rating history)."
+  },
+  {
+   "date": "2026-12-26",
+   "note": "FE-D-30, the rating lines final (issue 525): WL-C26, WL-C29, WL-C31 and WL-C36 with new words."
+  },
+  {
+   "date": "2026-12-26",
+   "note": "FE-D-31, a rating with (CE): WL-C37 added."
+  },
+  {
+   "date": "2026-12-27",
+   "note": "FE-D-32, the full add form: WL-C37 without the box at D(CE), one criterion more; WL-C36 names \"Rated again\"; WL-C24 counts Rating lowered, three criteria more."
+  },
+  {
+   "date": "2026-12-27",
+   "note": "FE-D-34, the whole Watchlist page: WL-C38 is new, the wait before a risky bond is saved. One rule for every bond, by order of the Developer: WL-C24 and WL-C25 have no exception for government bonds any more. WL-B1 names the red card of a lowered rating in place of \"severity Critical and the advisory body\"; WL-F3 says that Remove of the last entry takes the facts of the bond too (DBC-32)."
+  },
+  {
+   "date": "2026-12-27",
+   "note": "FE-D-35 and FE-D-36, the final Watchlist page. The share names no website as the source of a fact (WL-F5, FE-D-37). New: WL-B3, WL-C39, WL-C40, WL-C41, WL-C42, WL-C43, WL-F5, WL-F6, DBC-51, DBC-52. Changed: AF-A11, WL-B2, WL-C23, WL-D2, WL-D5, WL-F2, WL-H5, WL-X5, DS-04, DS-05, DBC-39."
+  },
+  {
+   "date": "2026-12-27",
+   "note": "FE-D-38, the outline of the company cards: WL-D2 names the line, the red line of a card in Danger and the space between two cards; one criterion more."
+  },
+  {
+   "date": "2026-12-27",
+   "note": "FE-D-39, one outer card for the whole app. New: AF-A14."
+  },
+  {
+   "date": "2026-12-27",
+   "note": "FE-D-40, the Add form in five cards. New: WL-C44."
+  },
+  {
+   "date": "2026-12-28",
+   "note": "FE-D-41 to FE-D-44, the Watchlist design 2.3. New: WL-C45, WL-C46, WL-D10, WL-D11. Changed: WL-C24, WL-C38, WL-C42, WL-C43, WL-D5, WL-H5, DBC-50."
+  },
+  {
+   "date": "2026-12-28",
+   "note": "FE-D-45 to FE-D-47, the Watchlist design 2.4. Changed: WL-C6, WL-C26, WL-C36, WL-C40, WL-C41, WL-C46."
+  },
+  {
+   "date": "2026-12-28",
+   "note": "FE-D-48, the Watchlist design 2.5: Expected Yield back beside Coupon. Changed: WL-C6, WL-C40."
+  },
+  {
+   "date": "2026-12-28",
+   "note": "FE-D-49, the Watchlist design 2.6: Details in the groups and boxes of the Add form. Changed: WL-D5."
+  },
+  {
+   "date": "2026-12-28",
+   "note": "FE-D-50, the Watchlist design 2.7: Details without More, the message about Planned Quantity in new words. Changed: WL-D5, WL-C42."
+  },
+  {
+   "date": "2026-12-28",
+   "note": "FE-D-51, CR-046, CR-API-31: Sync shows what changed. Changed: WL-H7."
+  },
+  {
+   "date": "2026-12-28",
+   "note": "TalkBack retired by the Developer: the owner is the only user and does not use it. Retired: AF-A12. Changed: WL-C39 (no spoken words). Contrast, touch size and large letters stay."
   }
  ],
  "attribute_rules": {
@@ -10779,5 +12646,43 @@
   "rationale": "only where it follows from the source (the board shows it as drawn); every other one is open until the owner confirms a written reason",
   "verification_method": "one method, mapped from check_method: ui_review and code_review = inspection, logic_review = analysis, test = test, db_review = inspection (docs/planning/requirements-plan.md §8). Every requirement also has its test case (TC-…).",
   "changed": "date of the last changelog entry that names the requirement (2026-11-30 = the consolidation)"
+ },
+ "core_rule_kept_data": {
+  "title": "The data rule: Only What the Owner Keeps",
+  "decided_by": "the Developer, 2026-12-26; a core rule",
+  "requirements": [
+   "DBC-15",
+   "DBC-32",
+   "DBC-49"
+  ],
+  "defined_in": "docs/planning/db_claude_core_rules_psrs_20261209.json",
+  "text": "The app SHALL keep only what the owner keeps. Every new table, file or log SHALL be planned with the answer to: who needs it, and when is it deleted?",
+  "cases": [
+   {
+    "case": 1,
+    "situation": "a bond in the Portfolio",
+    "result": "kept for good with its facts, ratings and full history"
+   },
+   {
+    "case": 2,
+    "situation": "a bond on the Watchlist",
+    "result": "kept with everything until its last entry is removed; then all of the bond goes"
+   },
+   {
+    "case": 3,
+    "situation": "a bond that was only looked up",
+    "result": "nothing of it is left after 24 hours, at the next Fetch or the next start"
+   },
+   {
+    "case": 4,
+    "situation": "the raw answers of the websites",
+    "result": "one day"
+   },
+   {
+    "case": 5,
+    "situation": "the safety copy made before an update of the database",
+    "result": "30 days, then deleted when the present database is healthy"
+   }
+  ]
  }
 }

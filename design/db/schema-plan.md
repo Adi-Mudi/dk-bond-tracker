@@ -11,7 +11,7 @@ All tables, columns, types and relationships: `design/db/erd/physical_erd.json` 
 | issuer_company | FEAT-011, 012 | Issuer | DBC-01..03, DBC-39 |
 | data_source | FEAT-009 | Data Source (feed) | DBC-13, DBC-15 |
 | bond_instrument | FEAT-009, 012–017 | Bond / bond_master | DBC-28, DBC-32; bond-master.json |
-| instrument_change | FEAT-035 (View history) | Bond fact history | DBC-28, B11 |
+| instrument_change | FEAT-035 (View history) | Bond fact history | DBC-28, DBC-32, B11 |
 | goal | FEAT-060–083 | Financial Goal | GL-13..36; goal.json |
 | bond_position | FEAT-013–021, 026 | Bond (watch) | DBC-07, DBC-35; bond.json |
 | watchlist_entry | FEAT-021–026, 036 | Bond (watch state) | DBC-11, DBC-22 |

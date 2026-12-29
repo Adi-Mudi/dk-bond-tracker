@@ -17,13 +17,16 @@ class FrameController extends Notifier<FrameState> {
   @override
   FrameState build() => const FrameState();
 
-  void toggleAmounts() => state = FrameState(
-    sync: state.sync,
-    sinceSync: state.sinceSync,
-    unreadAlerts: state.unreadAlerts,
-    danger: state.danger,
-    amountsHidden: !state.amountsHidden,
-  );
+  void toggleAmounts() =>
+      state = state.copyWith(amountsHidden: !state.amountsHidden);
+
+  void synced(SyncStatus status, {Duration? since}) =>
+      state = state.copyWith(sync: status, sinceSync: since);
+
+  void bonds(int saved) => state = state.copyWith(bondsSaved: saved > 0);
+
+  void alerts(int unread) =>
+      state = state.copyWith(unreadAlerts: unread, danger: unread > 0);
 }
 
 final frameProvider = NotifierProvider<FrameController, FrameState>(
@@ -40,36 +43,48 @@ abstract interface class AddBond {
   bool isOpen(WidgetRef ref);
 }
 
+/// The Sync of the top bar, on every page.
+abstract interface class SyncAction {
+  void start(WidgetRef ref);
+
+  /// Keeps the sign, the age and the number of alerts right while the app runs.
+  void follow(WidgetRef ref);
+}
+
 /// Every item of the bottom menu keeps its own pages. Back goes to Dashboard first, then closes the app.
-GoRouter createRouter(Map<String, WidgetBuilder> pages, {AddBond? addBond}) =>
-    GoRouter(
-      initialLocation: AppRoute.menu.first,
-      // An unknown address opens the first page instead of an error page.
-      onException: (context, state, router) => router.go(AppRoute.menu.first),
-      routes: [
-        StatefulShellRoute.indexedStack(
-          builder: (context, state, shell) => _Frame(shell, addBond),
-          branches: [
-            for (final path in AppRoute.menu)
-              StatefulShellBranch(routes: [_page(path, pages)]),
-            StatefulShellBranch(
-              routes: [for (final path in AppRoute.more) _page(path, pages)],
-            ),
-          ],
+GoRouter createRouter(
+  Map<String, WidgetBuilder> pages, {
+  AddBond? addBond,
+  SyncAction? sync,
+}) => GoRouter(
+  initialLocation: AppRoute.menu.first,
+  // An unknown address opens the first page instead of an error page.
+  onException: (context, state, router) => router.go(AppRoute.menu.first),
+  routes: [
+    StatefulShellRoute.indexedStack(
+      builder: (context, state, shell) => _Frame(shell, addBond, sync),
+      branches: [
+        for (final path in AppRoute.menu)
+          StatefulShellBranch(routes: [_page(path, pages)]),
+        StatefulShellBranch(
+          routes: [for (final path in AppRoute.more) _page(path, pages)],
         ),
       ],
-    );
+    ),
+  ],
+);
 
 GoRoute _page(String path, Map<String, WidgetBuilder> pages) =>
     GoRoute(path: path, builder: (context, state) => pages[path]!(context));
 
 class _Frame extends ConsumerWidget {
-  const _Frame(this.shell, this.addBond);
+  const _Frame(this.shell, this.addBond, this.sync);
 
   static final _watchlist = AppRoute.menu.indexOf(AppRoute.watchlist);
 
   final StatefulNavigationShell shell;
   final AddBond? addBond;
+  final SyncAction? sync;
 
   Future<void> _select(BuildContext context, WidgetRef ref, int item) async {
     if (item < AppRoute.menu.length) {
@@ -101,7 +116,12 @@ class _Frame extends ConsumerWidget {
       !(shell.currentIndex == _watchlist && (addBond?.isOpen(ref) ?? false));
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) => PopScope(
+  Widget build(BuildContext context, WidgetRef ref) {
+    sync?.follow(ref);
+    return _shown(context, ref);
+  }
+
+  Widget _shown(BuildContext context, WidgetRef ref) => PopScope(
     canPop: shell.currentIndex == 0,
     onPopInvokedWithResult: (didPop, _) {
       if (!didPop) _back(ref);
@@ -113,6 +133,7 @@ class _Frame extends ConsumerWidget {
       onToggleAmounts: ref.read(frameProvider.notifier).toggleAmounts,
       onAlerts: () => context.go(AppRoute.more.first),
       onSearch: () => context.go(AppRoute.search),
+      onSync: sync == null ? null : () => sync!.start(ref),
       onAdd: _hasAdd(ref) ? () => _add(ref) : null,
       child: shell,
     ),

@@ -1,0 +1,4161 @@
+{
+ "id": "FEAT-242-be-build",
+ "title": "FEAT-242 — be build checklist",
+ "version": "0.1.0-dev.3+watchlist-record",
+ "status": "answered by Claude (Builder 2); audits by AGY and Kimi pending",
+ "owner": "Claude (tech lead); signed by the Developer",
+ "date": "2026-12-29",
+ "updatedOn": "2026-12-29",
+ "feature": "FEAT-242",
+ "scope": "the whole Watchlist work of this branch against feat: FEAT-242 with its parts, FEAT-047 and the database versions 3 to 5",
+ "checklist": "tools/checklists/06_implementation/09_be-build.json",
+ "subtabs": [
+  "Overview",
+  "Project & layers",
+  "API & validation",
+  "Data access & transactions",
+  "Auth & security",
+  "Async & integrations",
+  "Observability & runtime",
+  "Testing & performance",
+  "BE Build Gate"
+ ],
+ "work_order_step": "10 (Engine)",
+ "rule": "one row per point of the named subtabs, each with a reason; pass, partial (the issue that closes it, or adapted: the project decision it follows), pending (the later step, feature or issue that closes it) or n/a (why it does not apply); a point set once for the project points to the project's answer (AGENTS.md Feature sequence)",
+ "counts": {
+  "pass": 193,
+  "partial": 88,
+  "pending": 6,
+  "n/a": 117
+ },
+ "items": [
+  {
+   "subtab": "Overview",
+   "id": "1.1",
+   "title": "BACK END DESIGN LOCKED",
+   "status": "pass",
+   "evidence": [
+    "design/backend/be-lock.json"
+   ],
+   "note": "the back-end design is locked PROVISIONAL; the changes of the Watchlist are in be-lock.json"
+  },
+  {
+   "subtab": "Overview",
+   "id": "1.2",
+   "title": "FRAMEWORK AND LANGUAGE LOCKED",
+   "status": "pass",
+   "evidence": [
+    "docs/adr/0006-back-end-framework.json"
+   ],
+   "note": "set once: Flask, httpx and openapi-core have accepted records and fixed versions; sqlite3 is part of Python"
+  },
+  {
+   "subtab": "Overview",
+   "id": "1.3",
+   "title": "FOUNDATION LOCKED",
+   "status": "pass",
+   "evidence": [
+    "docs/build/foundation.json"
+   ],
+   "note": "set once: scaffold, error handler, health and local log are the locked foundation"
+  },
+  {
+   "subtab": "Overview",
+   "id": "1.4",
+   "title": "BUILD RULES LOCKED",
+   "status": "partial",
+   "evidence": [
+    "docs/build/step5-gate.json"
+   ],
+   "note": "source and code quality gates are signed PROVISIONAL; the AI Build Gate waits for the Developer — Complete step"
+  },
+  {
+   "subtab": "Overview",
+   "id": "1.5",
+   "title": "FEATURE CONTRACT READY",
+   "status": "partial",
+   "evidence": [
+    "docs/build/features/FEAT-242/contract-build.json",
+    "docs/build/features/FEAT-242/db-build.json"
+   ],
+   "note": "contract 0.7.0 and database versions 3 to 5 are written and answered; their approval by the audit is open — Full testing step"
+  },
+  {
+   "subtab": "Overview",
+   "id": "2.1",
+   "title": "FOLDER LAYOUT FOLLOWED",
+   "status": "partial",
+   "evidence": [
+    "apps/backend/src/features/watchlist",
+    "apps/backend/src/features/sync",
+    "apps/backend/src/features/alerts"
+   ],
+   "note": "adapted: watchlist, sync and alerts hold controller, service, repository and schemas; tests stay in apps/backend/tests, as the folder map says"
+  },
+  {
+   "subtab": "Overview",
+   "id": "2.2",
+   "title": "LAYER ORDER PER FEATURE",
+   "status": "partial",
+   "evidence": [
+    "docs/reviews/watchlist-order/order-proof.json"
+   ],
+   "note": "adapted: work went by the 92 rules of the Watchlist order, each with its test; not strictly layer by layer"
+  },
+  {
+   "subtab": "Overview",
+   "id": "2.3",
+   "title": "SUBTAB ORDER",
+   "status": "pass",
+   "evidence": [
+    "docs/build/features/FEAT-242/be-build.json"
+   ],
+   "note": "the parts of this record are answered in the order of the checklist"
+  },
+  {
+   "subtab": "Overview",
+   "id": "2.4",
+   "title": "RISK CLASSES DEFINED",
+   "status": "pass",
+   "evidence": [
+    "AGENTS.md",
+    "docs/specs/FEAT-242.md"
+   ],
+   "note": "pull request 540 names risk class High, because of the database versions 3 to 5"
+  },
+  {
+   "subtab": "Overview",
+   "id": "2.5",
+   "title": "HIGH-RISK WORK REVIEWED TWICE",
+   "status": "pending",
+   "evidence": [
+    "docs/specs/FEAT-242.md#in review since"
+   ],
+   "note": "the audits of the final commit have not begun, Full testing step"
+  },
+  {
+   "subtab": "Overview",
+   "id": "2.6",
+   "title": "DONE RULE SHARED",
+   "status": "pass",
+   "evidence": [
+    "AGENTS.md"
+   ],
+   "note": "set once: Stop 2 is the Definition of Done"
+  },
+  {
+   "subtab": "Overview",
+   "id": "2.7",
+   "title": "DEFINITION OF READY PER TASK",
+   "status": "pass",
+   "evidence": [
+    "docs/specs/FEAT-242.md#Acceptance criteria",
+    "docs/specs/FEAT-240.md#Acceptance criteria",
+    "docs/planning/watchlist-final-page.md"
+   ],
+   "note": "operations, columns, refusals and test cases are named in the specs and plans"
+  },
+  {
+   "subtab": "Overview",
+   "id": "2.8",
+   "title": "DEBT LOGGED WITH A DATE",
+   "status": "partial",
+   "evidence": [
+    "docs/build/features/FEAT-242/be-build.json"
+   ],
+   "note": "the open points stand in issue 504 without a due date — issue 504"
+  },
+  {
+   "subtab": "Overview",
+   "id": "2.9",
+   "title": "SERVICE README",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/README.md"
+   ],
+   "note": "apps/backend/README.md says how to run and test; each website folder has its own guide"
+  },
+  {
+   "subtab": "Overview",
+   "id": "2.10",
+   "title": "ASVS LEVEL APPLIED",
+   "status": "pass",
+   "evidence": [
+    "design/security/asvs-l2.csv"
+   ],
+   "note": "set once: ASVS level 2, answered per requirement in asvs-l2.csv"
+  },
+  {
+   "subtab": "Overview",
+   "id": "3.1",
+   "title": "BACK-END LEAD NAMED",
+   "status": "pass",
+   "evidence": [
+    "CODEOWNERS"
+   ],
+   "note": "the Developer owns apps/backend in CODEOWNERS; Claude is the delegated tech lead"
+  },
+  {
+   "subtab": "Overview",
+   "id": "3.2",
+   "title": "SECURITY CHAMPION NAMED",
+   "status": "pass",
+   "evidence": [
+    "AGENTS.md"
+   ],
+   "note": "AGY is the security reviewer"
+  },
+  {
+   "subtab": "Overview",
+   "id": "3.3",
+   "title": "OUTPUTS LISTED",
+   "status": "partial",
+   "evidence": [
+    "apps/backend/tests/test_feat021_save.py"
+   ],
+   "note": "adapted: no service image; the outputs are the engine inside the app, the tests and the guides"
+  },
+  {
+   "subtab": "Overview",
+   "id": "4.1",
+   "title": "BUILDING BEFORE THE CONTRACT",
+   "status": "pass",
+   "evidence": [
+    "contracts/changelog.json"
+   ],
+   "note": "avoided: the contract entries CR-API-24 to CR-API-31 stand with the code that needs them; no route is outside the contract"
+  },
+  {
+   "subtab": "Overview",
+   "id": "4.2",
+   "title": "FRAMEWORK PICKED IN CODE",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/requirements.lock",
+    "docs/stack/stack-register.json"
+   ],
+   "note": "avoided: no library was added to the engine for this work"
+  },
+  {
+   "subtab": "Overview",
+   "id": "5.1",
+   "title": "ALL GROUPS TICKED",
+   "status": "pass",
+   "evidence": [
+    "docs/build/features/FEAT-242/be-build.json"
+   ],
+   "note": "groups 1 to 4 are answered"
+  },
+  {
+   "subtab": "Overview",
+   "id": "5.2",
+   "title": "EXIT TICKS",
+   "status": "partial",
+   "evidence": [
+    "docs/build/features/FEAT-242/be-build.json"
+   ],
+   "note": "the plan is in place; the approval of the specs is open — Full testing step"
+  },
+  {
+   "subtab": "Project & layers",
+   "id": "1.1",
+   "title": "OVERVIEW EXIT TICKED",
+   "status": "pass",
+   "evidence": [
+    "docs/build/features/FEAT-242/be-build.json"
+   ],
+   "note": "the part Overview is answered"
+  },
+  {
+   "subtab": "Project & layers",
+   "id": "1.2",
+   "title": "LAYER RULES RECORDED",
+   "status": "pass",
+   "evidence": [
+    "design/backend/layers/layers-detail.json"
+   ],
+   "note": "the locked layer rules; .importlinter.ini holds them for the features that exist"
+  },
+  {
+   "subtab": "Project & layers",
+   "id": "2.1",
+   "title": "BUILD AND TASK TOOL SELECTED",
+   "status": "pass",
+   "evidence": [
+    "Makefile"
+   ],
+   "note": "set once: one Makefile; the tools are in the stack register"
+  },
+  {
+   "subtab": "Project & layers",
+   "id": "2.2",
+   "title": "STANDARD TASK NAMES",
+   "status": "pass",
+   "evidence": [
+    "Makefile"
+   ],
+   "note": "set once: make test, lint, format, check, coverage and build"
+  },
+  {
+   "subtab": "Project & layers",
+   "id": "2.3",
+   "title": "CLONE TO TESTS IN 15 MINUTES",
+   "status": "partial",
+   "evidence": [
+    "apps/backend/README.md"
+   ],
+   "note": "one command prepares a computer; the 15 minutes were not measured with a new developer - issue 504"
+  },
+  {
+   "subtab": "Project & layers",
+   "id": "2.4",
+   "title": "MODULE TEMPLATE",
+   "status": "partial",
+   "evidence": [
+    "design/backend/feature-folder-map.json"
+   ],
+   "note": "adapted: the folder map names each feature's files and is the template; no generator"
+  },
+  {
+   "subtab": "Project & layers",
+   "id": "2.5",
+   "title": "GENERATED CODE LOCATION FIXED",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/src/shared/http/operations.json"
+   ],
+   "note": "generated code: shared/http/operations.json in the engine and lib/core/network/generated in the app; both have a stale check"
+  },
+  {
+   "subtab": "Project & layers",
+   "id": "2.6",
+   "title": "MODULE OWNERS",
+   "status": "pass",
+   "evidence": [
+    "CODEOWNERS"
+   ],
+   "note": "CODEOWNERS names the owner of apps/backend"
+  },
+  {
+   "subtab": "Project & layers",
+   "id": "3.1",
+   "title": "ONE MODULE PER FEATURE",
+   "status": "partial",
+   "evidence": [
+    "apps/backend/src/features/watchlist/service.py",
+    "apps/backend/src/features/alerts/repository.py"
+   ],
+   "note": "adapted: the Watchlist uses functions of features/sync (saved, storing, news, payouts), not one service class; import rules allow this one direction only"
+  },
+  {
+   "subtab": "Project & layers",
+   "id": "3.2",
+   "title": "LAYERS FIXED",
+   "status": "pass",
+   "evidence": [
+    "tests/integration/test_layer_rules.py",
+    "apps/backend/.importlinter.ini"
+   ],
+   "note": "layer-guard is green on 6899e98d (GitHub run 52367645808)"
+  },
+  {
+   "subtab": "Project & layers",
+   "id": "3.3",
+   "title": "DOMAIN CODE FREE OF THE FRAMEWORK",
+   "status": "partial",
+   "evidence": [
+    "apps/backend/src/features/watchlist/service.py",
+    "apps/backend/src/features/sync/news.py"
+   ],
+   "note": "adapted: no flask in services and rules; the open connection goes through the service, which owns the transaction"
+  },
+  {
+   "subtab": "Project & layers",
+   "id": "3.4",
+   "title": "SHARED CODE IN ONE KERNEL",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/src/features/sync/saved.py",
+    "apps/backend/src/features/sync/payouts.py",
+    "apps/backend/src/features/sync/names.py"
+   ],
+   "note": "months, payouts, ratings, company names and broker names are each worked out in one place"
+  },
+  {
+   "subtab": "Project & layers",
+   "id": "3.5",
+   "title": "NO CIRCULAR DEPENDENCIES",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/.importlinter.ini"
+   ],
+   "note": "the feature levels rule allows calls in one direction only"
+  },
+  {
+   "subtab": "Project & layers",
+   "id": "3.6",
+   "title": "ARCHITECTURE TEST IN CI",
+   "status": "pass",
+   "evidence": [
+    "tests/integration/test_layer_rules.py"
+   ],
+   "note": "import-linter runs in make lint and CI; its own test plants every kind of wrong import"
+  },
+  {
+   "subtab": "Project & layers",
+   "id": "3.7",
+   "title": "MODULES EXTRACTABLE",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/src/features/watchlist/service.py",
+    "apps/backend/src/features/sync/market.py"
+   ],
+   "note": "the parts meet through SyncRound, Market and saved.py, put together in app.py"
+  },
+  {
+   "subtab": "Project & layers",
+   "id": "3.8",
+   "title": "VERSION ENDPOINT",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/src/shared/health/__init__.py"
+   ],
+   "note": "getHealth gives the contract version; engine_started logs the app version and commit"
+  },
+  {
+   "subtab": "Project & layers",
+   "id": "4.1",
+   "title": "ONE COMPOSITION ROOT",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/src/app.py#def build"
+   ],
+   "note": "SyncRound, Market, Replays and the three services are made in build() only"
+  },
+  {
+   "subtab": "Project & layers",
+   "id": "4.2",
+   "title": "INTERFACES AT THE EDGES",
+   "status": "partial",
+   "evidence": [
+    "apps/backend/src/features/sync/market_reading.py",
+    "apps/backend/src/features/sync/storing.py"
+   ],
+   "note": "the reading of trading days gets transport, clock and wait from outside; the other parts use one now() that tests replace — issue 504"
+  },
+  {
+   "subtab": "Project & layers",
+   "id": "4.3",
+   "title": "START-UP STOPS ON BAD CONFIG",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/tests/test_engine_start.py#test_wrong_setting_stops_the_start_and_names_only_the_key",
+    "apps/backend/src/app.py#storage_full"
+   ],
+   "note": "a wrong setting names its key; too little space for the upgrade leaves its own sign for the app"
+  },
+  {
+   "subtab": "Project & layers",
+   "id": "4.4",
+   "title": "SHUTDOWN DRAINS IN ORDER",
+   "status": "partial",
+   "evidence": [
+    "apps/backend/src/app.py#stopped",
+    "apps/backend/src/shared/db/__init__.py"
+   ],
+   "note": "adapted: the engine ends with the app; a write is whole or undone, and Sync and reading threads are daemon threads that hold no open write"
+  },
+  {
+   "subtab": "Project & layers",
+   "id": "4.5",
+   "title": "LIVENESS SEPARATE FROM READINESS",
+   "status": "partial",
+   "evidence": [
+    "apps/backend/src/shared/health/__init__.py"
+   ],
+   "note": "adapted: one health answer that also looks at the database; nothing restarts the engine because of it"
+  },
+  {
+   "subtab": "Project & layers",
+   "id": "5.1",
+   "title": "CONFIG FROM THE ENVIRONMENT",
+   "status": "pass",
+   "evidence": [
+    "design/backend/settings.json"
+   ],
+   "note": "settings come from DKBT_ variables; links of websites are source.json files, the same in every build"
+  },
+  {
+   "subtab": "Project & layers",
+   "id": "5.2",
+   "title": "CONFIG TYPED AND VALIDATED",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/src/features/sync/gateways/config.py"
+   ],
+   "note": "Settings and SourceConfig are typed and checked when read"
+  },
+  {
+   "subtab": "Project & layers",
+   "id": "5.3",
+   "title": "CONFIG KEYS DOCUMENTED",
+   "status": "pass",
+   "evidence": [
+    "design/backend/settings.json"
+   ],
+   "note": "design/backend/settings.json is checked by gen_settings.py; this feature adds no key"
+  },
+  {
+   "subtab": "Project & layers",
+   "id": "5.4",
+   "title": "SECRETS FROM THE SECRET STORE",
+   "status": "pass",
+   "evidence": [
+    "config/scripts/check_keys.py"
+   ],
+   "note": "the public websites and the public files of NSE need no key"
+  },
+  {
+   "subtab": "Project & layers",
+   "id": "5.5",
+   "title": "SAME IMAGE EVERYWHERE",
+   "status": "n/a",
+   "evidence": [
+    "config/scripts/build_android.sh"
+   ],
+   "note": "one APK is built and installed; there are no environments to promote through"
+  },
+  {
+   "subtab": "Project & layers",
+   "id": "5.6",
+   "title": "FEATURE FLAGS THROUGH ONE CLIENT",
+   "status": "n/a",
+   "evidence": [
+    "docs/specs/FEAT-242.md"
+   ],
+   "note": "no feature flag: one owner, and nothing is merged before the Developer's yes"
+  },
+  {
+   "subtab": "Project & layers",
+   "id": "5.7",
+   "title": "NO FALLBACK VALUE FOR A SECRET",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/src/shared/http/nonce.py"
+   ],
+   "note": "the nonce is made at each start and has no fallback; no other secret exists here"
+  },
+  {
+   "subtab": "Project & layers",
+   "id": "5.8",
+   "title": "ALL CONFIG ERRORS REPORTED AT ONCE",
+   "status": "partial",
+   "evidence": [
+    "apps/backend/src/shared/config/__init__.py#ConfigError"
+   ],
+   "note": "the start names the first wrong key, not all; the app sets all five values itself — issue 504"
+  },
+  {
+   "subtab": "Project & layers",
+   "id": "6.1",
+   "title": "LOCKFILE COMMITTED",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/requirements.lock"
+   ],
+   "note": "requirements.lock and requirements-android.lock hold every package with its hash"
+  },
+  {
+   "subtab": "Project & layers",
+   "id": "6.2",
+   "title": "NEW LIBRARY APPROVED",
+   "status": "pass",
+   "evidence": [
+    "docs/stack/stack-register.json"
+   ],
+   "note": "no new library in the engine"
+  },
+  {
+   "subtab": "Project & layers",
+   "id": "6.3",
+   "title": "LIBRARY BEHIND A PROJECT INTERFACE",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/src/features/sync/gateways/client.py",
+    "apps/backend/src/shared/db/__init__.py"
+   ],
+   "note": "httpx is called in the gateways, sqlite3 in shared/db and the repositories"
+  },
+  {
+   "subtab": "Project & layers",
+   "id": "6.4",
+   "title": "LIBRARY PROVEN BEFORE ADDING",
+   "status": "pass",
+   "evidence": [
+    "docs/stack/engine-spike.json"
+   ],
+   "note": "no new library to try"
+  },
+  {
+   "subtab": "Project & layers",
+   "id": "6.5",
+   "title": "QUALITY GATE PASSES",
+   "status": "pass",
+   "evidence": [
+    ".github/workflows/code-checks.yml"
+   ],
+   "note": "format, code rules, types, keys, layers and tests pass; GitHub run 52367645784 of 6899e98d is green"
+  },
+  {
+   "subtab": "Project & layers",
+   "id": "6.6",
+   "title": "NO BLOCKING CALLS ON ASYNC RUNTIMES",
+   "status": "n/a",
+   "evidence": [
+    "apps/backend/src/app.py"
+   ],
+   "note": "waitress uses threads, not an event loop"
+  },
+  {
+   "subtab": "Project & layers",
+   "id": "6.7",
+   "title": "NO REQUEST STATE IN GLOBALS",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/src/features/sync/round.py#_guard",
+    "apps/backend/src/shared/http/writes.py#_guard"
+   ],
+   "note": "the state of a Sync and the kept answers each have one lock"
+  },
+  {
+   "subtab": "Project & layers",
+   "id": "6.8",
+   "title": "MONEY AND TIME TYPES",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/src/features/sync/columns.py",
+    "apps/backend/src/features/watchlist/own_values.py"
+   ],
+   "note": "money is whole paise, percent whole steps of the table, times are UTC in milliseconds, days are plain days"
+  },
+  {
+   "subtab": "Project & layers",
+   "id": "7.1",
+   "title": "GOD SERVICE",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/src/features/watchlist/service.py"
+   ],
+   "note": "avoided: watchlist/service.py has 354 lines, sync/service.py 167"
+  },
+  {
+   "subtab": "Project & layers",
+   "id": "7.2",
+   "title": "FRAMEWORK TYPES IN THE DOMAIN",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/src/features/watchlist/service.py"
+   ],
+   "note": "avoided: the services see Entry, Lookup and PayoutPlan; only the open connection passes through"
+  },
+  {
+   "subtab": "Project & layers",
+   "id": "7.3",
+   "title": "CONFIG BAKED INTO THE IMAGE",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/src/features/sync/gateways/nse"
+   ],
+   "note": "avoided: addresses stand in the source files, settings are read at start"
+  },
+  {
+   "subtab": "Project & layers",
+   "id": "8.1",
+   "title": "ALL GROUPS TICKED",
+   "status": "pass",
+   "evidence": [
+    "docs/build/features/FEAT-242/be-build.json"
+   ],
+   "note": "groups 1 to 7 are answered"
+  },
+  {
+   "subtab": "Project & layers",
+   "id": "8.2",
+   "title": "EXIT TICKS",
+   "status": "pass",
+   "evidence": [
+    "docs/build/features/FEAT-242/be-build.json"
+   ],
+   "note": "the structure is in force"
+  },
+  {
+   "subtab": "API & validation",
+   "id": "1.1",
+   "title": "PROJECT & LAYERS EXIT TICKED",
+   "status": "pass",
+   "evidence": [
+    "docs/build/features/FEAT-242/be-build.json"
+   ],
+   "note": "the part Project & layers is answered"
+  },
+  {
+   "subtab": "API & validation",
+   "id": "1.2",
+   "title": "SPEC LOCKED FOR THE FEATURE",
+   "status": "partial",
+   "evidence": [
+    "contracts/locks/contract-baseline.json#contract_version"
+   ],
+   "note": "the baseline names the present contract; it is a working version until the release — Complete step"
+  },
+  {
+   "subtab": "API & validation",
+   "id": "2.1",
+   "title": "VALIDATION LIBRARY SELECTED",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/src/shared/http/contract.py",
+    "apps/backend/src/shared/http/operations.json"
+   ],
+   "note": "bodies and queries go through the checks generated from the contract"
+  },
+  {
+   "subtab": "API & validation",
+   "id": "2.2",
+   "title": "ERROR HANDLER DESIGN RECORDED",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/src/shared/errors/__init__.py",
+    "apps/backend/tests/test_engine_start.py#test_error_codes_are_those_of_the_contract_catalog"
+   ],
+   "note": "one table; a refused save adds one of seven reasons"
+  },
+  {
+   "subtab": "API & validation",
+   "id": "2.3",
+   "title": "JSON NAMING AND NULL RULES",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/src/features/watchlist/bond_schemas.py",
+    "apps/backend/tests/watchlist_help.py#assert_answer"
+   ],
+   "note": "camelCase; a missing value is null, an empty list is []; each answer in the tests is checked"
+  },
+  {
+   "subtab": "API & validation",
+   "id": "2.4",
+   "title": "GATEWAY DUTIES SPLIT",
+   "status": "n/a",
+   "evidence": [
+    "apps/backend/src/app.py"
+   ],
+   "note": "no gateway: the engine listens on 127.0.0.1 inside the phone"
+  },
+  {
+   "subtab": "API & validation",
+   "id": "3.1",
+   "title": "ROUTES MATCH THE SPEC",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/src/features/watchlist/controller.py#OPERATIONS",
+    "apps/backend/tests/test_feat009_gate.py"
+   ],
+   "note": "a test compares the list of routes with the contract"
+  },
+  {
+   "subtab": "API & validation",
+   "id": "3.2",
+   "title": "GENERATED STUBS OR INTERFACES USED",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/tests/test_feat009_gate.py"
+   ],
+   "note": "the route test stands in for generated interfaces, for all built operations"
+  },
+  {
+   "subtab": "API & validation",
+   "id": "3.3",
+   "title": "THIN CONTROLLERS",
+   "status": "partial",
+   "evidence": [
+    "apps/backend/src/features/watchlist/controller.py",
+    "apps/backend/src/features/watchlist/ledger.py"
+   ],
+   "note": "adapted: the controllers hold no rule; getBonds calls the service and then page_of of ledger.py"
+  },
+  {
+   "subtab": "API & validation",
+   "id": "3.4",
+   "title": "VERSIONED BASE PATH",
+   "status": "partial",
+   "evidence": [
+    "contracts/openapi.yaml"
+   ],
+   "note": "adapted: the contract has no version in its paths, because app and engine ship together"
+  },
+  {
+   "subtab": "API & validation",
+   "id": "4.1",
+   "title": "VALIDATION FROM THE SCHEMA",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/src/shared/http/writes.py#check_body",
+    "apps/backend/src/shared/http/__init__.py#check_query"
+   ],
+   "note": "query and body are checked before the service"
+  },
+  {
+   "subtab": "API & validation",
+   "id": "4.2",
+   "title": "UNKNOWN FIELDS REJECTED",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/tests/test_feat242_own_values.py#test_FEAT242_XC4_TC28_a_fact_beside_the_own_values_is_refused"
+   ],
+   "note": "unknown fields are refused, 422"
+  },
+  {
+   "subtab": "API & validation",
+   "id": "4.3",
+   "title": "SIZE LIMITS ENFORCED",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/tests/test_engine_start.py",
+    "apps/backend/tests/test_feat021_save.py#test_FEAT021_AC2_TC4_a_value_outside_the_limits_stores_nothing"
+   ],
+   "note": "64 KiB for a body, lengths and pages by the contract"
+  },
+  {
+   "subtab": "API & validation",
+   "id": "4.4",
+   "title": "ALL ERRORS RETURNED AT ONCE",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/src/shared/http/contract.py#iter_errors"
+   ],
+   "note": "every wrong field in one answer, up to 50"
+  },
+  {
+   "subtab": "API & validation",
+   "id": "4.5",
+   "title": "INPUT NORMALISED",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/src/features/watchlist/own_values.py#one_line",
+    "apps/backend/src/shared/brokers.py"
+   ],
+   "note": "names, brokers and notes are cleaned before they are stored"
+  },
+  {
+   "subtab": "API & validation",
+   "id": "4.6",
+   "title": "PATTERN MATCHING SAFE",
+   "status": "pass",
+   "evidence": [
+    "contracts/schemas/own-values.json"
+   ],
+   "note": "the patterns have fixed lengths, no repeat inside a repeat"
+  },
+  {
+   "subtab": "API & validation",
+   "id": "4.7",
+   "title": "STRICT PARSING",
+   "status": "partial",
+   "evidence": [
+    "apps/backend/src/shared/http/writes.py#json.loads"
+   ],
+   "note": "wrong types and text after the end are refused; the same key twice in one body is accepted, the last wins — issue 504"
+  },
+  {
+   "subtab": "API & validation",
+   "id": "4.8",
+   "title": "NUMBERS AND FIXED VALUES STRICT",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/tests/test_feat242_own_values.py",
+    "apps/backend/src/shared/http/writes.py#no_number"
+   ],
+   "note": "NaN, Infinity, a day that does not exist and unknown words are refused"
+  },
+  {
+   "subtab": "API & validation",
+   "id": "4.9",
+   "title": "SEARCH TEXT TAKEN LITERALLY",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/src/features/watchlist/ledger.py#def fits"
+   ],
+   "note": "the search compares plain text in Python, no pattern sign has a meaning"
+  },
+  {
+   "subtab": "API & validation",
+   "id": "4.10",
+   "title": "NULL BYTES AND BAD SURROGATES REFUSED",
+   "status": "partial",
+   "evidence": [
+    "apps/backend/tests/test_feat021_save.py#test_FEAT021_AC1_TC3_empty_texts_and_control_signs_never_reach_the_database",
+    "apps/backend/src/shared/http/writes.py"
+   ],
+   "note": "adapted: half signs are refused; other control signs are turned into blanks, so none is stored"
+  },
+  {
+   "subtab": "API & validation",
+   "id": "4.11",
+   "title": "DECOMPRESSED SIZE CAPPED",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/src/shared/http/writes.py#get_data"
+   ],
+   "note": "the engine unpacks no compressed body: such a body is no readable JSON"
+  },
+  {
+   "subtab": "API & validation",
+   "id": "5.1",
+   "title": "ONE ERROR HANDLER",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/src/shared/http/errors.py"
+   ],
+   "note": "one handler makes RFC 9457 answers with a stable code and the correlation id"
+  },
+  {
+   "subtab": "API & validation",
+   "id": "5.2",
+   "title": "NO INTERNALS IN ERRORS",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/tests/test_engine_start.py#test_an_error_never_shows_the_address_the_owner_asked_for",
+    "apps/backend/tests/test_feat237_store_fetch.py#test_FEAT237_XC2_TC26_the_text_of_an_error_is_never_stored"
+   ],
+   "note": "an error names no ISIN, address, SQL or class"
+  },
+  {
+   "subtab": "API & validation",
+   "id": "5.3",
+   "title": "UNKNOWN ROUTE AND METHOD HANDLED",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/tests/test_engine_start.py"
+   ],
+   "note": "404 and 405 with Allow are tested"
+  },
+  {
+   "subtab": "API & validation",
+   "id": "5.4",
+   "title": "CONTENT TYPES ENFORCED",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/tests/test_feat021_save.py#test_FEAT021_AC2_TC6_another_kind_of_body_is_415_and_no_nonce_is_401"
+   ],
+   "note": "415 is tested on createBond, 406 at the edge"
+  },
+  {
+   "subtab": "API & validation",
+   "id": "5.5",
+   "title": "CREATED RETURNS LOCATION",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/src/features/watchlist/controller.py#Location"
+   ],
+   "note": "createBond answers 201 with Location"
+  },
+  {
+   "subtab": "API & validation",
+   "id": "5.6",
+   "title": "64-BIT NUMBERS AS STRINGS",
+   "status": "pass",
+   "evidence": [
+    "contracts/shared-conventions.json#Money"
+   ],
+   "note": "amounts are texts in paise"
+  },
+  {
+   "subtab": "API & validation",
+   "id": "5.7",
+   "title": "TIMESTAMPS IN UTC",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/src/features/sync/schemas.py",
+    "apps/backend/src/features/watchlist/bond_schemas.py"
+   ],
+   "note": "times end with Z"
+  },
+  {
+   "subtab": "API & validation",
+   "id": "6.1",
+   "title": "PAGING AS DECLARED",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/tests/test_feat022_ledger.py#test_FEAT022_AC2_TC2_one_100_and_101_cards_come_in_whole_pages",
+    "apps/backend/tests/test_feat006_alerts.py#test_FEAT006_AC3_TC6_pages_and_filters_of_the_feed"
+   ],
+   "note": "pages of at most 100 with a cursor"
+  },
+  {
+   "subtab": "API & validation",
+   "id": "6.2",
+   "title": "IDEMPOTENCY KEYS HONOURED",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/tests/test_feat047_sync.py#test_FEAT118_AC1_TC1_a_repeat_with_the_same_key_gets_the_same_answer",
+    "apps/backend/tests/test_feat047_sync.py#test_FEAT118_AC2_TC2_one_key_for_two_requests_is_422"
+   ],
+   "note": "kept 24 hours in memory; another request with the same key is 422"
+  },
+  {
+   "subtab": "API & validation",
+   "id": "6.3",
+   "title": "CONDITIONAL REQUESTS",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/tests/test_feat021_save.py#test_FEAT021_AC3_TC16_a_stale_version_and_an_unknown_entry_change_nothing"
+   ],
+   "note": "ETag on an entry, 412 on an old one; If-Match may be left out, the app sends it"
+  },
+  {
+   "subtab": "API & validation",
+   "id": "6.4",
+   "title": "CACHE HEADERS SET",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/src/shared/http/__init__.py"
+   ],
+   "note": "every answer has Cache-Control no-store"
+  },
+  {
+   "subtab": "API & validation",
+   "id": "6.5",
+   "title": "RATE LIMIT HEADERS",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/src/shared/http/errors.py#RateLimit-Policy",
+    "apps/backend/tests/test_feat047_sync.py#test_FEAT047_AC2_TC2_a_second_sync_waits_60_seconds"
+   ],
+   "note": "429 with Retry-After for a Sync too early; its RateLimit text still names the limit of the websites"
+  },
+  {
+   "subtab": "API & validation",
+   "id": "6.6",
+   "title": "DEPRECATION HEADERS",
+   "status": "n/a",
+   "evidence": [
+    "contracts/openapi.yaml"
+   ],
+   "note": "no built operation is deprecated"
+  },
+  {
+   "subtab": "API & validation",
+   "id": "6.7",
+   "title": "LONG WORK ACCEPTED",
+   "status": "partial",
+   "evidence": [
+    "apps/backend/src/features/sync/round.py",
+    "apps/backend/tests/test_feat047_sync.py"
+   ],
+   "note": "adapted: refreshWatchlist answers 200 at once with the running state, getSyncState tells how far it is"
+  },
+  {
+   "subtab": "API & validation",
+   "id": "6.8",
+   "title": "OPAQUE CURSORS",
+   "status": "partial",
+   "evidence": [
+    "apps/backend/src/features/watchlist/ledger.py#def opened"
+   ],
+   "note": "adapted: the cursor is packed text without a signature; a foreign one is refused by its form, and there is one owner"
+  },
+  {
+   "subtab": "API & validation",
+   "id": "6.9",
+   "title": "MESSAGES BY KEY",
+   "status": "partial",
+   "evidence": [
+    "apps/backend/src/shared/http/errors.py"
+   ],
+   "note": "adapted: English only; the app chooses its own text by the stable code"
+  },
+  {
+   "subtab": "API & validation",
+   "id": "6.10",
+   "title": "COMPRESSION SAFE",
+   "status": "n/a",
+   "evidence": [
+    "apps/backend/src/app.py"
+   ],
+   "note": "the answer stays inside the phone and is under 1 KB"
+  },
+  {
+   "subtab": "API & validation",
+   "id": "6.11",
+   "title": "API DOCS PUBLISHED FROM THE SPEC",
+   "status": "partial",
+   "evidence": [
+    "contracts/schemas/lookup.json"
+   ],
+   "note": "no page of the contract is published; the contract stays in the repository - issue 504"
+  },
+  {
+   "subtab": "API & validation",
+   "id": "6.12",
+   "title": "OLD APP VERSIONS SERVED",
+   "status": "n/a",
+   "evidence": [
+    "apps/backend/src/app.py"
+   ],
+   "note": "app and engine are one APK"
+  },
+  {
+   "subtab": "API & validation",
+   "id": "6.13",
+   "title": "PARTIAL UPDATES BY THE RULE",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/tests/test_feat021_save.py#test_FEAT021_AC3_TC14_save_changes_changes_only_what_was_sent"
+   ],
+   "note": "only the sent fields change, null empties a field"
+  },
+  {
+   "subtab": "API & validation",
+   "id": "6.14",
+   "title": "SORT AND FILTER ALLOW-LISTS",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/tests/test_feat022_ledger.py#test_FEAT022_AC4_TC10_an_unknown_sort_and_status_are_refused"
+   ],
+   "note": "unknown words are 400"
+  },
+  {
+   "subtab": "API & validation",
+   "id": "6.15",
+   "title": "BULK LIMITS",
+   "status": "n/a",
+   "evidence": [
+    "contracts/openapi.yaml"
+   ],
+   "note": "no built operation takes many items in one request"
+  },
+  {
+   "subtab": "API & validation",
+   "id": "6.16",
+   "title": "ROUTE TIMEOUTS",
+   "status": "partial",
+   "evidence": [
+    "apps/backend/src/features/sync/service.py#deadline"
+   ],
+   "note": "a Fetch has 30 s; the others have no limit of their own, a busy file can hold them 5 s — issue 504"
+  },
+  {
+   "subtab": "API & validation",
+   "id": "6.17",
+   "title": "CONSISTENT PATHS",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/src/features/watchlist/controller.py#OPERATIONS",
+    "apps/backend/tests/test_engine_start.py"
+   ],
+   "note": "paths are those of the contract; HEAD and OPTIONS are refused with 405"
+  },
+  {
+   "subtab": "API & validation",
+   "id": "6.18",
+   "title": "REAL CLIENT ADDRESS KNOWN",
+   "status": "n/a",
+   "evidence": [
+    "apps/backend/src/app.py"
+   ],
+   "note": "no proxy: the only caller is on the same phone"
+  },
+  {
+   "subtab": "API & validation",
+   "id": "7.1",
+   "title": "ROUTE NOT IN THE SPEC",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/tests/test_feat009_gate.py"
+   ],
+   "note": "avoided: the route test fails on a route outside the contract"
+  },
+  {
+   "subtab": "API & validation",
+   "id": "7.2",
+   "title": "STACK TRACE RETURNED",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/tests/test_engine_start.py"
+   ],
+   "note": "an unexpected error gives a plain answer; the stack goes to the local log only"
+  },
+  {
+   "subtab": "API & validation",
+   "id": "7.3",
+   "title": "PARTIAL VALIDATION",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/src/shared/http/contract.py"
+   ],
+   "note": "all wrong fields are reported together"
+  },
+  {
+   "subtab": "API & validation",
+   "id": "8.1",
+   "title": "ALL GROUPS TICKED",
+   "status": "pass",
+   "evidence": [
+    "docs/build/features/FEAT-242/be-build.json"
+   ],
+   "note": "groups 1 to 7 are answered"
+  },
+  {
+   "subtab": "API & validation",
+   "id": "8.2",
+   "title": "EXIT TICKS",
+   "status": "partial",
+   "evidence": [
+    "docs/build/features/FEAT-242/be-build.json"
+   ],
+   "note": "built to the contract; 1.2 and 4.7 are open — Complete step"
+  },
+  {
+   "subtab": "Data access & transactions",
+   "id": "1.1",
+   "title": "API & VALIDATION EXIT TICKED",
+   "status": "pass",
+   "evidence": [
+    "docs/build/features/FEAT-242/be-build.json"
+   ],
+   "note": "the part API & validation is answered"
+  },
+  {
+   "subtab": "Data access & transactions",
+   "id": "1.2",
+   "title": "CHANGESETS APPLIED LOCALLY",
+   "status": "pass",
+   "evidence": [
+    ".github/workflows/db-migrate.yml"
+   ],
+   "note": "a fresh database gets versions 1 to 5 (GitHub run 52365740540, green)"
+  },
+  {
+   "subtab": "Data access & transactions",
+   "id": "2.1",
+   "title": "DATA-ACCESS LIBRARY CONFIRMED",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/src/features/watchlist/repository.py",
+    "apps/backend/src/features/sync/repository.py",
+    "apps/backend/src/features/sync/market_store.py"
+   ],
+   "note": "sqlite3 with written SQL in repository modules"
+  },
+  {
+   "subtab": "Data access & transactions",
+   "id": "2.2",
+   "title": "CACHE SELECTED IF DESIGNED",
+   "status": "n/a",
+   "evidence": [
+    "design/backend/adr/0009-no-application-cache.json"
+   ],
+   "note": "ADR-BE-0009: no cache product"
+  },
+  {
+   "subtab": "Data access & transactions",
+   "id": "2.3",
+   "title": "OBJECT STORAGE FOR FILES",
+   "status": "n/a",
+   "evidence": [
+    "apps/backend/src/features/watchlist/repository.py"
+   ],
+   "note": "the Watchlist stores no file"
+  },
+  {
+   "subtab": "Data access & transactions",
+   "id": "2.4",
+   "title": "SEARCH ENGINE SELECTED IF DESIGNED",
+   "status": "n/a",
+   "evidence": [
+    "apps/backend/src/features/watchlist/ledger.py"
+   ],
+   "note": "the search goes over the entries of one owner in memory"
+  },
+  {
+   "subtab": "Data access & transactions",
+   "id": "2.5",
+   "title": "SEARCH REINDEX SCRIPT BUILDS A VERSIONED INDEX",
+   "status": "n/a",
+   "evidence": [
+    "apps/backend/src/features/watchlist/ledger.py"
+   ],
+   "note": "no search engine and no index of one: the ledger searches some hundred entries of one owner in memory"
+  },
+  {
+   "subtab": "Data access & transactions",
+   "id": "2.6",
+   "title": "SEARCH ACCESS FILTER BUILT INTO THE QUERY LAYER",
+   "status": "n/a",
+   "evidence": [
+    "apps/backend/src/features/watchlist/ledger.py"
+   ],
+   "note": "no search engine and no index of one: the ledger searches some hundred entries of one owner in memory"
+  },
+  {
+   "subtab": "Data access & transactions",
+   "id": "2.7",
+   "title": "REINDEX COUNT MATCH BEFORE THE SWITCH",
+   "status": "n/a",
+   "evidence": [
+    "apps/backend/src/features/watchlist/ledger.py"
+   ],
+   "note": "no search engine and no index of one: the ledger searches some hundred entries of one owner in memory"
+  },
+  {
+   "subtab": "Data access & transactions",
+   "id": "2.8",
+   "title": "REINDEX SCRIPT MOVES THE ALIAS",
+   "status": "n/a",
+   "evidence": [
+    "apps/backend/src/features/watchlist/ledger.py"
+   ],
+   "note": "no search engine and no index of one: the ledger searches some hundred entries of one owner in memory"
+  },
+  {
+   "subtab": "Data access & transactions",
+   "id": "2.9",
+   "title": "REINDEX SCRIPT TESTED IN STAGING",
+   "status": "n/a",
+   "evidence": [
+    "apps/backend/src/features/watchlist/ledger.py"
+   ],
+   "note": "no search engine and no index of one: the ledger searches some hundred entries of one owner in memory"
+  },
+  {
+   "subtab": "Data access & transactions",
+   "id": "2.10",
+   "title": "SEARCH TENANT TEST",
+   "status": "n/a",
+   "evidence": [
+    "apps/backend/src/features/watchlist/ledger.py"
+   ],
+   "note": "no search engine and no index of one: the ledger searches some hundred entries of one owner in memory"
+  },
+  {
+   "subtab": "Data access & transactions",
+   "id": "2.11",
+   "title": "SEARCH FACET TENANT TEST",
+   "status": "n/a",
+   "evidence": [
+    "apps/backend/src/features/watchlist/ledger.py"
+   ],
+   "note": "no search engine and no index of one: the ledger searches some hundred entries of one owner in memory"
+  },
+  {
+   "subtab": "Data access & transactions",
+   "id": "3.1",
+   "title": "LISTED OPERATIONS ONLY",
+   "status": "pass",
+   "evidence": [
+    "contracts/layer_contract.json#in_code",
+    "apps/backend/src/features/watchlist/repository.py"
+   ],
+   "note": "every operation is there; where the name in the code differs, the layer contract names it"
+  },
+  {
+   "subtab": "Data access & transactions",
+   "id": "3.2",
+   "title": "DOMAIN OBJECTS RETURNED",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/src/features/watchlist/repository.py#class Entry"
+   ],
+   "note": "Entry, Active, SavedFacts and Alert are typed; no row leaves"
+  },
+  {
+   "subtab": "Data access & transactions",
+   "id": "3.3",
+   "title": "PARAMETERISED QUERIES",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/src/features/watchlist/repository.py",
+    "docs/build/standards-register.json"
+   ],
+   "note": "values are parameters; column names in the text come from the same file"
+  },
+  {
+   "subtab": "Data access & transactions",
+   "id": "3.4",
+   "title": "TENANT AND OWNER SCOPE APPLIED",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/src/features/watchlist/repository.py#owner"
+   ],
+   "note": "every list is read for the one owner"
+  },
+  {
+   "subtab": "Data access & transactions",
+   "id": "3.5",
+   "title": "NO N+1",
+   "status": "partial",
+   "evidence": [
+    "apps/backend/tests/test_feat022_ledger.py#test_FEAT022_AC2_TC12"
+   ],
+   "note": "found N+1: 7 queries for each bond plus 3: 10 with 1 bond, 703 with 100 (147 ms on GitHub, run 52417746113); the number is fixed by a test, joining is open — Full testing step"
+  },
+  {
+   "subtab": "Data access & transactions",
+   "id": "3.6",
+   "title": "FETCH PLANS EXPLICIT",
+   "status": "partial",
+   "evidence": [
+    "apps/backend/src/features/watchlist/service.py#all_watched"
+   ],
+   "note": "the entries come with their joins, but facts, trades and changes come one bond at a time — Full testing step"
+  },
+  {
+   "subtab": "Data access & transactions",
+   "id": "3.7",
+   "title": "OTHER QUERY LANGUAGES SAFE",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/src/features/sync/gateways/client.py"
+   ],
+   "note": "values in website addresses are quoted; no command is run"
+  },
+  {
+   "subtab": "Data access & transactions",
+   "id": "3.8",
+   "title": "TENANT ISOLATION TESTED",
+   "status": "n/a",
+   "evidence": [
+    "design/security/roles.json"
+   ],
+   "note": "there is no second tenant"
+  },
+  {
+   "subtab": "Data access & transactions",
+   "id": "3.9",
+   "title": "READ REPLICA ROUTING STATED",
+   "status": "n/a",
+   "evidence": [
+    "apps/backend/src/shared/db/__init__.py"
+   ],
+   "note": "one file, no replica"
+  },
+  {
+   "subtab": "Data access & transactions",
+   "id": "3.10",
+   "title": "FILE ACCESS BY SIGNED URLS",
+   "status": "n/a",
+   "evidence": [
+    "contracts/schemas/lookup.json"
+   ],
+   "note": "no file goes in or out"
+  },
+  {
+   "subtab": "Data access & transactions",
+   "id": "3.11",
+   "title": "UPLOADED FILES SCANNED",
+   "status": "n/a",
+   "evidence": [
+    "contracts/schemas/lookup.json"
+   ],
+   "note": "no upload"
+  },
+  {
+   "subtab": "Data access & transactions",
+   "id": "4.1",
+   "title": "SERVICE OWNS THE TRANSACTION",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/src/features/watchlist/service.py"
+   ],
+   "note": "each service method opens one read or one write"
+  },
+  {
+   "subtab": "Data access & transactions",
+   "id": "4.2",
+   "title": "SHORT TRANSACTIONS",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/src/features/watchlist/service.py",
+    "apps/backend/src/features/sync/round.py"
+   ],
+   "note": "websites are asked before the write opens"
+  },
+  {
+   "subtab": "Data access & transactions",
+   "id": "4.3",
+   "title": "ISOLATION LEVEL STATED",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/src/shared/db/__init__.py"
+   ],
+   "note": "BEGIN IMMEDIATE for writes, one read moment for a page"
+  },
+  {
+   "subtab": "Data access & transactions",
+   "id": "4.4",
+   "title": "OPTIMISTIC LOCKING ON UPDATES",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/src/features/watchlist/service.py#PreconditionFailed"
+   ],
+   "note": "the version of the entry is compared inside the write"
+  },
+  {
+   "subtab": "Data access & transactions",
+   "id": "4.5",
+   "title": "RETRIES ON SERIALISATION FAILURE",
+   "status": "partial",
+   "evidence": [
+    "apps/backend/src/shared/db/__init__.py",
+    "apps/backend/tests/test_feat021_save.py#test_FEAT021_XC3_TC10_fetch_and_save_at_the_same_moment_lose_nothing"
+   ],
+   "note": "adapted: one writer at a time, SQLite waits up to 5 s instead of repeating"
+  },
+  {
+   "subtab": "Data access & transactions",
+   "id": "4.6",
+   "title": "READ-ONLY TRANSACTIONS MARKED",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/src/shared/db/__init__.py#query_only"
+   ],
+   "note": "reads run on a query_only connection"
+  },
+  {
+   "subtab": "Data access & transactions",
+   "id": "5.1",
+   "title": "POOL SIZED AND TIMED",
+   "status": "partial",
+   "evidence": [
+    "apps/backend/src/shared/db/__init__.py"
+   ],
+   "note": "adapted: a connection per use, as designed for one user; four server threads are the limit"
+  },
+  {
+   "subtab": "Data access & transactions",
+   "id": "5.2",
+   "title": "POOL METRICS EXPORTED",
+   "status": "n/a",
+   "evidence": [
+    "apps/backend/src/shared/db/__init__.py"
+   ],
+   "note": "no pool"
+  },
+  {
+   "subtab": "Data access & transactions",
+   "id": "5.3",
+   "title": "CACHE RULES STATED",
+   "status": "partial",
+   "evidence": [
+    "apps/backend/src/features/sync/gateways/client.py"
+   ],
+   "note": "the daily NSE file is kept 12 hours and at most 32 answers; the central list design/backend/caches.json is missing - issue 504"
+  },
+  {
+   "subtab": "Data access & transactions",
+   "id": "5.4",
+   "title": "STAMPEDE PROTECTED",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/tests/test_feat009_caller.py",
+    "apps/backend/src/features/sync/market.py"
+   ],
+   "note": "a file wanted twice is loaded once; a second Fetch joins the reading of the trading days that runs"
+  },
+  {
+   "subtab": "Data access & transactions",
+   "id": "5.5",
+   "title": "UNLISTED CACHE FAILS THE PULL REQUEST",
+   "status": "partial",
+   "evidence": [
+    "apps/backend/src/features/sync/gateways/client.py"
+   ],
+   "note": "the limits are in the code and tested; the script needs the list of 5.3 - issue 504"
+  },
+  {
+   "subtab": "Data access & transactions",
+   "id": "5.6",
+   "title": "CACHE OUTAGE FALLS BACK",
+   "status": "n/a",
+   "evidence": [
+    "design/backend/adr/0009-no-application-cache.json"
+   ],
+   "note": "no cache product that can be down"
+  },
+  {
+   "subtab": "Data access & transactions",
+   "id": "5.7",
+   "title": "CACHE KEYS CARRY VERSION AND TENANT",
+   "status": "n/a",
+   "evidence": [
+    "design/backend/adr/0009-no-application-cache.json"
+   ],
+   "note": "no cache keys: only one daily file of NSE is kept in memory"
+  },
+  {
+   "subtab": "Data access & transactions",
+   "id": "6.1",
+   "title": "RETENTION JOBS",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/tests/test_feat237_clean_up.py#test_FEAT237_XC14_TC95_a_bond_only_looked_up_goes_after_24_hours",
+    "apps/backend/tests/test_feat237_safety_copy.py#test_FEAT237_XC15_TC103_the_copy_goes_after_30_full_days"
+   ],
+   "note": "bonds only looked up go after 24 hours, raw answers after the day, the safety copy after 30 days; run at the start and at each Fetch"
+  },
+  {
+   "subtab": "Data access & transactions",
+   "id": "6.2",
+   "title": "EXPORT FOR THE USER",
+   "status": "pending",
+   "evidence": [
+    "docs/build/feature-order.json"
+   ],
+   "note": "the owner's copy of the data comes with the backup features, issue 504"
+  },
+  {
+   "subtab": "Data access & transactions",
+   "id": "6.3",
+   "title": "ERASURE FOR THE USER",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/tests/test_feat034_remove.py#test_FEAT036_AC1_TC1_the_last_entry_takes_everything_about_the_bond_with_it",
+    "apps/backend/tests/test_feat237_clean_up.py#test_FEAT237_XC14_TC100_nothing_of_the_bond_is_left_in_the_bytes_of_the_file"
+   ],
+   "note": "Remove takes everything about the bond away, also from the bytes of the file"
+  },
+  {
+   "subtab": "Data access & transactions",
+   "id": "6.4",
+   "title": "AUDIT COLUMNS SET",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/src/features/watchlist/repository.py#updated_at"
+   ],
+   "note": "times are written with each change; there is one actor"
+  },
+  {
+   "subtab": "Data access & transactions",
+   "id": "7.1",
+   "title": "OPEN SESSION IN VIEW",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/src/features/watchlist/service.py"
+   ],
+   "note": "avoided: the connection closes before the answer is written"
+  },
+  {
+   "subtab": "Data access & transactions",
+   "id": "7.2",
+   "title": "CALL INSIDE A TRANSACTION",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/src/features/sync/round.py",
+    "apps/backend/src/features/sync/storing.py"
+   ],
+   "note": "avoided: no website is asked while a write is open"
+  },
+  {
+   "subtab": "Data access & transactions",
+   "id": "7.3",
+   "title": "SILENT OVERWRITE",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/src/features/watchlist/service.py#version not in"
+   ],
+   "note": "avoided: the version is compared; the app always sends If-Match"
+  },
+  {
+   "subtab": "Data access & transactions",
+   "id": "8.1",
+   "title": "ALL GROUPS TICKED",
+   "status": "pass",
+   "evidence": [
+    "docs/build/features/FEAT-242/be-build.json"
+   ],
+   "note": "groups 1 to 7 are answered"
+  },
+  {
+   "subtab": "Data access & transactions",
+   "id": "8.2",
+   "title": "EXIT TICKS",
+   "status": "partial",
+   "evidence": [
+    "docs/build/features/FEAT-242/be-build.json"
+   ],
+   "note": "built; 3.5 is open — Full testing step"
+  },
+  {
+   "subtab": "Auth & security",
+   "id": "1.1",
+   "title": "DATA ACCESS EXIT TICKED",
+   "status": "pass",
+   "evidence": [
+    "docs/build/features/FEAT-242/be-build.json"
+   ],
+   "note": "the part Data access is answered"
+  },
+  {
+   "subtab": "Auth & security",
+   "id": "1.2",
+   "title": "SECURITY DESIGN LOCKED",
+   "status": "pass",
+   "evidence": [
+    "design/security/lock-record.json"
+   ],
+   "note": "the security design is locked PROVISIONAL; ASVS level 2 and the threat model are named"
+  },
+  {
+   "subtab": "Auth & security",
+   "id": "2.1",
+   "title": "IDENTITY PROVIDER DECIDED",
+   "status": "n/a",
+   "evidence": [
+    "design/security/roles.json"
+   ],
+   "note": "no accounts: one owner on one phone"
+  },
+  {
+   "subtab": "Auth & security",
+   "id": "2.2",
+   "title": "AUTH LIBRARY VETTED",
+   "status": "n/a",
+   "evidence": [
+    "apps/backend/src/shared/http/nonce.py"
+   ],
+   "note": "no token library; the nonce is compared in constant time by Python"
+  },
+  {
+   "subtab": "Auth & security",
+   "id": "2.3",
+   "title": "POLICY APPROACH CHOSEN",
+   "status": "partial",
+   "evidence": [
+    "design/security/roles.json"
+   ],
+   "note": "adapted: one rule for all, the nonce; roles.json records one role"
+  },
+  {
+   "subtab": "Auth & security",
+   "id": "2.4",
+   "title": "SECRET STORE INTEGRATED",
+   "status": "n/a",
+   "evidence": [
+    "config/scripts/check_keys.py"
+   ],
+   "note": "this feature has no secret"
+  },
+  {
+   "subtab": "Auth & security",
+   "id": "2.5",
+   "title": "RATE-LIMIT STORE CHOSEN",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/src/features/sync/gateways/client.py"
+   ],
+   "note": "one engine process, so its memory holds the limits"
+  },
+  {
+   "subtab": "Auth & security",
+   "id": "3.1",
+   "title": "TOKENS VALIDATED FULLY",
+   "status": "n/a",
+   "evidence": [
+    "apps/backend/src/shared/http/nonce.py"
+   ],
+   "note": "no tokens with claims; the nonce is one random value per start"
+  },
+  {
+   "subtab": "Auth & security",
+   "id": "3.2",
+   "title": "KEYS FETCHED AND ROTATED",
+   "status": "n/a",
+   "evidence": [
+    "apps/backend/src/shared/http/nonce.py"
+   ],
+   "note": "no signing keys"
+  },
+  {
+   "subtab": "Auth & security",
+   "id": "3.3",
+   "title": "SHORT ACCESS TOKENS",
+   "status": "partial",
+   "evidence": [
+    "apps/backend/src/shared/http/nonce.py"
+   ],
+   "note": "adapted: the nonce lives until the engine stops and is new at each start"
+  },
+  {
+   "subtab": "Auth & security",
+   "id": "3.4",
+   "title": "PASSWORDS HASHED WHEN STORED",
+   "status": "n/a",
+   "evidence": [
+    "design/security/roles.json"
+   ],
+   "note": "no password is stored"
+  },
+  {
+   "subtab": "Auth & security",
+   "id": "3.5",
+   "title": "LOGIN ABUSE LIMITED",
+   "status": "n/a",
+   "evidence": [
+    "design/security/roles.json"
+   ],
+   "note": "no login in the engine; the app lock uses the phone's own lock"
+  },
+  {
+   "subtab": "Auth & security",
+   "id": "3.6",
+   "title": "SESSIONS ENDED ON CHANGE",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/tests/test_engine_start.py#test_nonce_file_is_private_and_new_at_each_start"
+   ],
+   "note": "each start makes a new nonce, the old one ends with the engine"
+  },
+  {
+   "subtab": "Auth & security",
+   "id": "3.7",
+   "title": "STEP-UP FOR SENSITIVE ACTIONS",
+   "status": "partial",
+   "evidence": [
+    "docs/planning/watchlist-details.md",
+    "design/security/roles.json"
+   ],
+   "note": "adapted: Remove asks twice in the app and the app itself is behind the phone lock; the engine asks for no second login"
+  },
+  {
+   "subtab": "Auth & security",
+   "id": "3.8",
+   "title": "SERVICE-TO-SERVICE IDENTITY",
+   "status": "n/a",
+   "evidence": [
+    "apps/backend/src/app.py"
+   ],
+   "note": "one process, no other service"
+  },
+  {
+   "subtab": "Auth & security",
+   "id": "3.9",
+   "title": "API KEYS HASHED",
+   "status": "n/a",
+   "evidence": [
+    "design/security/roles.json"
+   ],
+   "note": "no machine keys"
+  },
+  {
+   "subtab": "Auth & security",
+   "id": "3.10",
+   "title": "IDENTITY PROVIDER OUTAGE HANDLED",
+   "status": "n/a",
+   "evidence": [
+    "design/security/roles.json"
+   ],
+   "note": "no identity provider"
+  },
+  {
+   "subtab": "Auth & security",
+   "id": "3.11",
+   "title": "SAME TIMING FOR UNKNOWN ACCOUNTS",
+   "status": "n/a",
+   "evidence": [
+    "design/security/roles.json"
+   ],
+   "note": "no accounts and no sign-in in the engine"
+  },
+  {
+   "subtab": "Auth & security",
+   "id": "4.1",
+   "title": "DENY BY DEFAULT",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/tests/test_engine_start.py#test_no_answer_without_the_nonce",
+    "apps/backend/tests/test_feat242_own_values.py#test_FEAT242_XC1_TC25_without_the_nonce_nothing_changes"
+   ],
+   "note": "the check stands before every route"
+  },
+  {
+   "subtab": "Auth & security",
+   "id": "4.2",
+   "title": "OBJECT-LEVEL CHECKS",
+   "status": "n/a",
+   "evidence": [
+    "design/security/roles.json"
+   ],
+   "note": "one owner; there is no other user's record"
+  },
+  {
+   "subtab": "Auth & security",
+   "id": "4.3",
+   "title": "FUNCTION-LEVEL CHECKS",
+   "status": "n/a",
+   "evidence": [
+    "design/security/roles.json"
+   ],
+   "note": "one role"
+  },
+  {
+   "subtab": "Auth & security",
+   "id": "4.4",
+   "title": "FIELD-LEVEL FILTERING",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/src/features/watchlist/bond_schemas.py"
+   ],
+   "note": "only the fields of the contract"
+  },
+  {
+   "subtab": "Auth & security",
+   "id": "4.5",
+   "title": "CENTRAL POLICY",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/src/shared/http/__init__.py"
+   ],
+   "note": "the check is in one place before every route"
+  },
+  {
+   "subtab": "Auth & security",
+   "id": "4.6",
+   "title": "IMPERSONATION NEEDS A REASON",
+   "status": "n/a",
+   "evidence": [
+    "design/security/roles.json"
+   ],
+   "note": "nobody can act for the owner: one owner, no support login"
+  },
+  {
+   "subtab": "Auth & security",
+   "id": "4.7",
+   "title": "CONSENT CHECKED",
+   "status": "n/a",
+   "evidence": [
+    "docs/specs/FEAT-242.md"
+   ],
+   "note": "the owner works with the own list; nothing needs a consent"
+  },
+  {
+   "subtab": "Auth & security",
+   "id": "4.8",
+   "title": "IMPERSONATION LASTS 30 MINUTES OR LESS",
+   "status": "n/a",
+   "evidence": [
+    "design/security/roles.json"
+   ],
+   "note": "nobody can act for the owner: one owner, no support login"
+  },
+  {
+   "subtab": "Auth & security",
+   "id": "4.9",
+   "title": "IMPERSONATION BANNER SHOWN",
+   "status": "n/a",
+   "evidence": [
+    "design/security/roles.json"
+   ],
+   "note": "nobody can act for the owner: one owner, no support login"
+  },
+  {
+   "subtab": "Auth & security",
+   "id": "4.10",
+   "title": "IMPERSONATION SHOWS NO PASSWORDS",
+   "status": "n/a",
+   "evidence": [
+    "design/security/roles.json"
+   ],
+   "note": "nobody can act for the owner: one owner, no support login"
+  },
+  {
+   "subtab": "Auth & security",
+   "id": "4.11",
+   "title": "IMPERSONATION ACTIONS AUDITED",
+   "status": "n/a",
+   "evidence": [
+    "design/security/roles.json"
+   ],
+   "note": "nobody can act for the owner: one owner, no support login"
+  },
+  {
+   "subtab": "Auth & security",
+   "id": "5.1",
+   "title": "RATE LIMITS PER CLIENT",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/src/features/sync/gateways/client.py",
+    "apps/backend/src/features/sync/round.py"
+   ],
+   "note": "limits per website, and 60 s between two Syncs"
+  },
+  {
+   "subtab": "Auth & security",
+   "id": "5.2",
+   "title": "SECURITY HEADERS",
+   "status": "partial",
+   "evidence": [
+    "apps/backend/src/shared/http/__init__.py"
+   ],
+   "note": "nosniff and no-store are set; HSTS and CSP do not fit plain JSON on 127.0.0.1, adapted: security design - issue 504"
+  },
+  {
+   "subtab": "Auth & security",
+   "id": "5.3",
+   "title": "CORS ALLOW-LIST",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/tests/test_feat009_gate.py"
+   ],
+   "note": "no CORS header is sent on any route, so no web page may read an answer"
+  },
+  {
+   "subtab": "Auth & security",
+   "id": "5.4",
+   "title": "SSRF GUARD",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/src/features/sync/gateways/client.py",
+    "apps/backend/tests/test_feat009_caller.py"
+   ],
+   "note": "only named hosts over https, also after a redirect; the files of NSE use the same caller"
+  },
+  {
+   "subtab": "Auth & security",
+   "id": "5.5",
+   "title": "SAFE DESERIALISATION",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/src/features/sync/market_reading.py",
+    "apps/backend/src/features/sync/gateways/engine.py"
+   ],
+   "note": "only JSON, HTML text and CSV are read"
+  },
+  {
+   "subtab": "Auth & security",
+   "id": "5.6",
+   "title": "FILE UPLOADS CHECKED",
+   "status": "n/a",
+   "evidence": [
+    "contracts/schemas/lookup.json"
+   ],
+   "note": "no upload"
+  },
+  {
+   "subtab": "Auth & security",
+   "id": "5.7",
+   "title": "BUSINESS-FLOW ABUSE LIMITED",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/src/features/sync/round.py#WAIT_S"
+   ],
+   "note": "a loop of taps cannot start a second Sync or a second reading"
+  },
+  {
+   "subtab": "Auth & security",
+   "id": "5.8",
+   "title": "XML PARSERS HARDENED",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/src/features/sync/gateways/feeds.py"
+   ],
+   "note": "only RBI and SEBI send XML; the reader refuses any document type or entity"
+  },
+  {
+   "subtab": "Auth & security",
+   "id": "5.9",
+   "title": "PATH TRAVERSAL BLOCKED",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/src/features/watchlist/repository.py"
+   ],
+   "note": "no text of the owner becomes a file name"
+  },
+  {
+   "subtab": "Auth & security",
+   "id": "5.10",
+   "title": "OPEN REDIRECTS BLOCKED",
+   "status": "n/a",
+   "evidence": [
+    "apps/backend/src/features/watchlist/controller.py"
+   ],
+   "note": "the engine sends no redirect"
+  },
+  {
+   "subtab": "Auth & security",
+   "id": "5.11",
+   "title": "CSRF PROTECTED WHEN COOKIES ARE USED",
+   "status": "n/a",
+   "evidence": [
+    "apps/backend/src/shared/http/__init__.py"
+   ],
+   "note": "no cookies"
+  },
+  {
+   "subtab": "Auth & security",
+   "id": "5.12",
+   "title": "OUTBOUND TLS VERIFIED",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/src/features/sync/gateways/client.py"
+   ],
+   "note": "httpx checks certificates by default; nothing switches it off and proxies of the environment are ignored"
+  },
+  {
+   "subtab": "Auth & security",
+   "id": "5.13",
+   "title": "NOTIFICATION ABUSE LIMITED",
+   "status": "n/a",
+   "evidence": [
+    "apps/backend/src/features/watchlist/controller.py"
+   ],
+   "note": "a lookup sends no message"
+  },
+  {
+   "subtab": "Auth & security",
+   "id": "5.14",
+   "title": "HEALTH AND ADMIN ENDPOINTS NOT PUBLIC",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/tests/test_engine_start.py"
+   ],
+   "note": "health needs the nonce as well"
+  },
+  {
+   "subtab": "Auth & security",
+   "id": "6.1",
+   "title": "SENSITIVE FIELDS ENCRYPTED",
+   "status": "n/a",
+   "evidence": [
+    "design/security/security-design.json"
+   ],
+   "note": "no single field is encrypted: the file lies in the private folder of the app"
+  },
+  {
+   "subtab": "Auth & security",
+   "id": "6.2",
+   "title": "PERSONAL DATA MINIMISED IN RESPONSES",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/src/features/watchlist/bond_schemas.py",
+    "apps/backend/tests/test_feat047_changes.py"
+   ],
+   "note": "only the fields the page shows"
+  },
+  {
+   "subtab": "Auth & security",
+   "id": "6.3",
+   "title": "SECURITY EVENTS LOGGED",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/src/shared/http/__init__.py"
+   ],
+   "note": "auth_failed is logged for a missing or wrong nonce"
+  },
+  {
+   "subtab": "Auth & security",
+   "id": "6.4",
+   "title": "AUDIT LOG TAMPER-EVIDENT",
+   "status": "partial",
+   "evidence": [
+    "apps/backend/src/features/watchlist/repository.py",
+    "apps/backend/tests/test_feat242_own_values.py#test_FEAT242_XC9_TC34_every_change_is_logged_with_the_value_that_counted"
+   ],
+   "note": "adapted: change_log keeps the owner's changes in the database; no separate audit log on one phone (ADR-OBS-0001)"
+  },
+  {
+   "subtab": "Auth & security",
+   "id": "6.5",
+   "title": "SECURE RANDOMNESS",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/src/shared/http/nonce.py"
+   ],
+   "note": "the secrets module makes the nonce and the random waits"
+  },
+  {
+   "subtab": "Auth & security",
+   "id": "6.6",
+   "title": "SECRETS NEVER LOGGED",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/tests/test_engine_start.py"
+   ],
+   "note": "the log masks ISIN, tokens and mail addresses in every text and drops a field named nonce; no code writes the nonce into a text"
+  },
+  {
+   "subtab": "Auth & security",
+   "id": "7.1",
+   "title": "ID-ONLY ACCESS CHECK",
+   "status": "n/a",
+   "evidence": [
+    "design/security/roles.json"
+   ],
+   "note": "there is one owner"
+  },
+  {
+   "subtab": "Auth & security",
+   "id": "7.2",
+   "title": "TOKEN NOT FULLY CHECKED",
+   "status": "n/a",
+   "evidence": [
+    "apps/backend/src/shared/http/nonce.py"
+   ],
+   "note": "no tokens with claims"
+  },
+  {
+   "subtab": "Auth & security",
+   "id": "7.3",
+   "title": "UNBOUNDED LOGIN ATTEMPTS",
+   "status": "n/a",
+   "evidence": [
+    "design/security/roles.json"
+   ],
+   "note": "no login"
+  },
+  {
+   "subtab": "Auth & security",
+   "id": "8.1",
+   "title": "SECURITY CHAMPION SIGNED",
+   "status": "pending",
+   "evidence": [
+    "docs/specs/FEAT-242.md"
+   ],
+   "note": "the security review of this code is part of the open audits, Full testing step"
+  },
+  {
+   "subtab": "Auth & security",
+   "id": "8.2",
+   "title": "ALL GROUPS TICKED",
+   "status": "pass",
+   "evidence": [
+    "docs/build/features/FEAT-242/be-build.json"
+   ],
+   "note": "groups 1 to 7 are answered"
+  },
+  {
+   "subtab": "Auth & security",
+   "id": "8.3",
+   "title": "EXIT TICKS",
+   "status": "partial",
+   "evidence": [
+    "docs/build/features/FEAT-242/be-build.json"
+   ],
+   "note": "the controls are built, 8.1 is open — Full testing step"
+  },
+  {
+   "subtab": "Async & integrations",
+   "id": "1.1",
+   "title": "AUTH & SECURITY EXIT TICKED",
+   "status": "pass",
+   "evidence": [
+    "docs/build/features/FEAT-242/be-build.json"
+   ],
+   "note": "the part Auth & security is answered"
+  },
+  {
+   "subtab": "Async & integrations",
+   "id": "1.2",
+   "title": "ASYNC AND INTEGRATION DESIGNS LOCKED",
+   "status": "pass",
+   "evidence": [
+    "design/integration/lock-record.json"
+   ],
+   "note": "both designs are locked PROVISIONAL, refreshed for seventeen websites"
+  },
+  {
+   "subtab": "Async & integrations",
+   "id": "2.1",
+   "title": "BROKER OR QUEUE SELECTED",
+   "status": "n/a",
+   "evidence": [
+    "design/backend/adr/0005-job-door-database-durability.json"
+   ],
+   "note": "ADR-BE-0005: no broker; a lookup is one request and one answer"
+  },
+  {
+   "subtab": "Async & integrations",
+   "id": "2.2",
+   "title": "JOB SCHEDULER SELECTED",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/src/features/sync/round.py",
+    "design/backend/async-jobs/async-catalog.json"
+   ],
+   "note": "one thread for the Sync and one for the trading days, started only by a tap; no scheduler"
+  },
+  {
+   "subtab": "Async & integrations",
+   "id": "2.3",
+   "title": "MESSAGE PROVIDERS SELECTED",
+   "status": "n/a",
+   "evidence": [
+    "apps/backend/src/features/alerts/service.py"
+   ],
+   "note": "alerts stand in the app only; no mail, message or push"
+  },
+  {
+   "subtab": "Async & integrations",
+   "id": "3.1",
+   "title": "ENQUEUE AFTER COMMIT",
+   "status": "partial",
+   "evidence": [
+    "apps/backend/src/features/sync/round.py#self._then",
+    "apps/backend/src/features/watchlist/service.py#_market.start"
+   ],
+   "note": "adapted: no queue; the reading of the trading days starts after the Fetch or the Sync has stored its part"
+  },
+  {
+   "subtab": "Async & integrations",
+   "id": "3.2",
+   "title": "IDEMPOTENT HANDLERS",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/tests/test_feat237_evidence.py#test_FEAT237_AC5_TC80_the_same_fetch_twice_moves_only_the_last_time",
+    "apps/backend/tests/test_feat248_market_days.py"
+   ],
+   "note": "a second run of the same Fetch or trading day adds nothing"
+  },
+  {
+   "subtab": "Async & integrations",
+   "id": "3.3",
+   "title": "RETRY WITH BACK-OFF AND LIMIT",
+   "status": "partial",
+   "evidence": [
+    "apps/backend/src/features/sync/market_reading.py",
+    "apps/backend/tests/test_feat248_pauses.py"
+   ],
+   "note": "adapted: no queue; the reading pauses, tries again a limited number of times and goes on at the next tap"
+  },
+  {
+   "subtab": "Async & integrations",
+   "id": "3.4",
+   "title": "DEAD LETTERS ALERTED",
+   "status": "n/a",
+   "evidence": [
+    "design/backend/async-jobs/async-catalog.json"
+   ],
+   "note": "no dead letters: a failed bond is counted in the state of the Sync"
+  },
+  {
+   "subtab": "Async & integrations",
+   "id": "3.5",
+   "title": "JOB TIMEOUTS",
+   "status": "partial",
+   "evidence": [
+    "apps/backend/src/features/sync/round.py",
+    "apps/backend/src/features/sync/service.py#deadline"
+   ],
+   "note": "each bond of a Sync has 30 s; the whole Sync has no limit of its own — issue 504"
+  },
+  {
+   "subtab": "Async & integrations",
+   "id": "3.6",
+   "title": "SCHEDULED JOBS SAFE",
+   "status": "n/a",
+   "evidence": [
+    "apps/backend/src/features/sync/round.py"
+   ],
+   "note": "nothing runs by a clock: only a tap on Fetch or Sync starts work (Developer's rule)"
+  },
+  {
+   "subtab": "Async & integrations",
+   "id": "3.7",
+   "title": "MESSAGES FOLLOW THE ENVELOPE",
+   "status": "n/a",
+   "evidence": [
+    "design/backend/async-jobs/async-catalog.json"
+   ],
+   "note": "no messages, no broker and no second service"
+  },
+  {
+   "subtab": "Async & integrations",
+   "id": "3.8",
+   "title": "ACK AFTER SUCCESS",
+   "status": "n/a",
+   "evidence": [
+    "design/backend/async-jobs/async-catalog.json"
+   ],
+   "note": "no messages, no broker and no second service"
+  },
+  {
+   "subtab": "Async & integrations",
+   "id": "3.9",
+   "title": "GRACEFUL STOP FOR WORKERS",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/tests/test_feat248_market_days.py",
+    "apps/backend/src/features/sync/market_store.py"
+   ],
+   "note": "each trading day is stored whole in its own write; stopped in the middle of a reading on the phone, it went on after the new start (walk 19, step 13b)"
+  },
+  {
+   "subtab": "Async & integrations",
+   "id": "3.10",
+   "title": "POISON MESSAGES ISOLATED",
+   "status": "n/a",
+   "evidence": [
+    "design/backend/async-jobs/async-catalog.json"
+   ],
+   "note": "no messages, no broker and no second service"
+  },
+  {
+   "subtab": "Async & integrations",
+   "id": "3.11",
+   "title": "BACKPRESSURE",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/src/features/sync/round.py",
+    "apps/backend/src/features/sync/market_reading.py"
+   ],
+   "note": "one bond after the other in a Sync, one file after the other for the trading days"
+  },
+  {
+   "subtab": "Async & integrations",
+   "id": "3.12",
+   "title": "QUEUE LAG ALERTED",
+   "status": "n/a",
+   "evidence": [
+    "design/backend/async-jobs/async-catalog.json"
+   ],
+   "note": "no messages, no broker and no second service"
+  },
+  {
+   "subtab": "Async & integrations",
+   "id": "3.13",
+   "title": "ORDERING PER KEY",
+   "status": "n/a",
+   "evidence": [
+    "design/backend/async-jobs/async-catalog.json"
+   ],
+   "note": "no messages, no broker and no second service"
+  },
+  {
+   "subtab": "Async & integrations",
+   "id": "3.14",
+   "title": "EVENT SCHEMAS VERSIONED",
+   "status": "n/a",
+   "evidence": [
+    "design/backend/async-jobs/async-catalog.json"
+   ],
+   "note": "no messages, no broker and no second service"
+  },
+  {
+   "subtab": "Async & integrations",
+   "id": "3.15",
+   "title": "SAGA COMPENSATION",
+   "status": "n/a",
+   "evidence": [
+    "design/backend/async-jobs/async-catalog.json"
+   ],
+   "note": "no messages, no broker and no second service"
+  },
+  {
+   "subtab": "Async & integrations",
+   "id": "3.16",
+   "title": "OUTBOX RELAY WATCHED",
+   "status": "n/a",
+   "evidence": [
+    "design/backend/async-jobs/async-catalog.json"
+   ],
+   "note": "no messages, no broker and no second service"
+  },
+  {
+   "subtab": "Async & integrations",
+   "id": "3.17",
+   "title": "EXPORTS RUN AS JOBS AND EXPIRE",
+   "status": "n/a",
+   "evidence": [
+    "contracts/openapi.yaml"
+   ],
+   "note": "no export"
+  },
+  {
+   "subtab": "Async & integrations",
+   "id": "3.18",
+   "title": "BATCH FAILURES REPORTED PER ITEM",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/tests/test_feat047_sync.py#test_FEAT047_XC2_TC9_a_fault_of_the_app_ends_one_bond_only"
+   ],
+   "note": "one bad bond never ends the Sync of the others; the number of failed ones is told"
+  },
+  {
+   "subtab": "Async & integrations",
+   "id": "3.19",
+   "title": "DEAD-LETTER REPLAY CAPPED AND FILTERED",
+   "status": "n/a",
+   "evidence": [
+    "design/backend/async-jobs/async-catalog.json"
+   ],
+   "note": "no dead letters"
+  },
+  {
+   "subtab": "Async & integrations",
+   "id": "4.1",
+   "title": "ONE CLIENT PER VENDOR",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/src/features/sync/gateways/client.py"
+   ],
+   "note": "one caller holds waits, retries and errors; one folder per website"
+  },
+  {
+   "subtab": "Async & integrations",
+   "id": "4.2",
+   "title": "TIMEOUTS ON EVERY CALL",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/src/features/sync/gateways/client.py#CONNECT_S",
+    "apps/backend/tests/test_feat009_caller.py"
+   ],
+   "note": "connect and read limits inside the 30 s of one bond"
+  },
+  {
+   "subtab": "Async & integrations",
+   "id": "4.3",
+   "title": "CIRCUIT BREAKER AND BULKHEAD",
+   "status": "partial",
+   "evidence": [
+    "apps/backend/src/features/sync/gateways/client.py"
+   ],
+   "note": "adapted: a refusal stops one website for a time, and each has its own lock and speed count; the connections are shared"
+  },
+  {
+   "subtab": "Async & integrations",
+   "id": "4.4",
+   "title": "FALLBACK STATED",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/tests/test_feat047_sync.py#test_FEAT047_AC3_TC3_without_internet_it_stops_at_the_first_bond",
+    "apps/backend/tests/test_feat021_save.py#test_FEAT021_XC6_TC13_no_website_answers_and_the_bond_can_still_be_saved"
+   ],
+   "note": "old facts stay, the page says No internet, saving still works"
+  },
+  {
+   "subtab": "Async & integrations",
+   "id": "4.5",
+   "title": "VENDOR RESPONSES VALIDATED",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/tests/test_feat237_agencies.py",
+    "apps/backend/tests/test_feat248_market_days.py"
+   ],
+   "note": "a changed page or file gives layout_changed and stores nothing from it"
+  },
+  {
+   "subtab": "Async & integrations",
+   "id": "4.6",
+   "title": "EGRESS ALLOW-LIST",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/src/features/sync/gateways/client.py#APPROVED_HOSTS"
+   ],
+   "note": "only the listed hosts, https only"
+  },
+  {
+   "subtab": "Async & integrations",
+   "id": "4.7",
+   "title": "VENDOR CALLS LOGGED",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/src/shared/logging/__init__.py#outbound_call"
+   ],
+   "note": "website, page pattern, status, time and try number of each call"
+  },
+  {
+   "subtab": "Async & integrations",
+   "id": "4.8",
+   "title": "RETRY BUDGET",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/src/features/sync/gateways/client.py",
+    "apps/backend/tests/test_feat009_caller.py"
+   ],
+   "note": "at most 3 tries inside one deadline"
+  },
+  {
+   "subtab": "Async & integrations",
+   "id": "4.9",
+   "title": "VENDOR CREDENTIALS SCOPED AND ROTATED",
+   "status": "n/a",
+   "evidence": [
+    "config/scripts/check_keys.py"
+   ],
+   "note": "the public websites need no key"
+  },
+  {
+   "subtab": "Async & integrations",
+   "id": "4.10",
+   "title": "SANDBOX FOR EVERY VENDOR",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/tests/sources.py"
+   ],
+   "note": "saved samples answer in all tests; a test that asks a real website is stopped, tested"
+  },
+  {
+   "subtab": "Async & integrations",
+   "id": "4.11",
+   "title": "RECONCILIATION JOB",
+   "status": "partial",
+   "evidence": [
+    "config/scripts/source_check.py"
+   ],
+   "note": "a daily comparison is not needed; the weekly automatic live check is still to be set up - issue 504"
+  },
+  {
+   "subtab": "Async & integrations",
+   "id": "4.12",
+   "title": "EMAIL AUTHENTICATED",
+   "status": "n/a",
+   "evidence": [
+    "apps/backend/src/features/alerts/service.py"
+   ],
+   "note": "the app sends no mail"
+  },
+  {
+   "subtab": "Async & integrations",
+   "id": "4.13",
+   "title": "PUSH TOKENS MANAGED",
+   "status": "n/a",
+   "evidence": [
+    "apps/backend/src/features/alerts/service.py"
+   ],
+   "note": "the app sends no push message"
+  },
+  {
+   "subtab": "Async & integrations",
+   "id": "4.14",
+   "title": "BOUNCED ADDRESSES NOT USED AGAIN",
+   "status": "n/a",
+   "evidence": [
+    "apps/backend/src/features/alerts/service.py"
+   ],
+   "note": "no mail address is used"
+  },
+  {
+   "subtab": "Async & integrations",
+   "id": "4.15",
+   "title": "AI CALLS GO THROUGH ONE WRAPPER",
+   "status": "n/a",
+   "evidence": [
+    "docs/stack/stack-register.json"
+   ],
+   "note": "the app calls no language model"
+  },
+  {
+   "subtab": "Async & integrations",
+   "id": "4.16",
+   "title": "AI EVAL SET RUNS IN THE PIPELINE",
+   "status": "n/a",
+   "evidence": [
+    "docs/stack/stack-register.json"
+   ],
+   "note": "the app calls no language model"
+  },
+  {
+   "subtab": "Async & integrations",
+   "id": "4.17",
+   "title": "WRAPPER SETS THE MODEL VERSION",
+   "status": "n/a",
+   "evidence": [
+    "docs/stack/stack-register.json"
+   ],
+   "note": "the app calls no language model"
+  },
+  {
+   "subtab": "Async & integrations",
+   "id": "4.18",
+   "title": "WRAPPER SETS THE TIMEOUT",
+   "status": "n/a",
+   "evidence": [
+    "docs/stack/stack-register.json"
+   ],
+   "note": "the app calls no language model"
+  },
+  {
+   "subtab": "Async & integrations",
+   "id": "4.19",
+   "title": "WRAPPER SETS THE TOKEN LIMITS",
+   "status": "n/a",
+   "evidence": [
+    "docs/stack/stack-register.json"
+   ],
+   "note": "the app calls no language model"
+  },
+  {
+   "subtab": "Async & integrations",
+   "id": "4.20",
+   "title": "WRAPPER APPLIES THE USER QUOTA",
+   "status": "n/a",
+   "evidence": [
+    "docs/stack/stack-register.json"
+   ],
+   "note": "the app calls no language model"
+  },
+  {
+   "subtab": "Async & integrations",
+   "id": "4.21",
+   "title": "WRAPPER RETURNS THE FALLBACK",
+   "status": "n/a",
+   "evidence": [
+    "docs/stack/stack-register.json"
+   ],
+   "note": "the app calls no language model"
+  },
+  {
+   "subtab": "Async & integrations",
+   "id": "4.22",
+   "title": "WRAPPER WRITES THE TELEMETRY FIELDS",
+   "status": "n/a",
+   "evidence": [
+    "docs/stack/stack-register.json"
+   ],
+   "note": "the app calls no language model"
+  },
+  {
+   "subtab": "Async & integrations",
+   "id": "4.23",
+   "title": "INJECTION SET RUNS IN THE PIPELINE",
+   "status": "n/a",
+   "evidence": [
+    "docs/stack/stack-register.json"
+   ],
+   "note": "the app calls no language model"
+  },
+  {
+   "subtab": "Async & integrations",
+   "id": "4.24",
+   "title": "LOW AI SCORE FAILS THE PULL REQUEST",
+   "status": "n/a",
+   "evidence": [
+    "docs/stack/stack-register.json"
+   ],
+   "note": "the app calls no language model"
+  },
+  {
+   "subtab": "Async & integrations",
+   "id": "5.1",
+   "title": "SIGNATURES VERIFIED ON RAW BODY",
+   "status": "n/a",
+   "evidence": [
+    "design/integration/lock-record.json"
+   ],
+   "note": "the websites call nothing back"
+  },
+  {
+   "subtab": "Async & integrations",
+   "id": "5.2",
+   "title": "REPLAYS REJECTED",
+   "status": "n/a",
+   "evidence": [
+    "design/integration/lock-record.json"
+   ],
+   "note": "the websites call nothing back"
+  },
+  {
+   "subtab": "Async & integrations",
+   "id": "5.3",
+   "title": "ACKNOWLEDGE WITHIN 5 S",
+   "status": "n/a",
+   "evidence": [
+    "design/integration/lock-record.json"
+   ],
+   "note": "the websites call nothing back"
+  },
+  {
+   "subtab": "Async & integrations",
+   "id": "5.4",
+   "title": "FETCH, DON'T TRUST",
+   "status": "n/a",
+   "evidence": [
+    "design/integration/lock-record.json"
+   ],
+   "note": "the websites call nothing back"
+  },
+  {
+   "subtab": "Async & integrations",
+   "id": "6.1",
+   "title": "MESSAGE BEFORE COMMIT",
+   "status": "n/a",
+   "evidence": [
+    "design/backend/async-jobs/async-catalog.json"
+   ],
+   "note": "no messages"
+  },
+  {
+   "subtab": "Async & integrations",
+   "id": "6.2",
+   "title": "INFINITE RETRY",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/tests/test_feat248_pauses.py",
+    "apps/backend/tests/test_feat009_caller.py"
+   ],
+   "note": "avoided: tries and pauses have an end"
+  },
+  {
+   "subtab": "Async & integrations",
+   "id": "6.3",
+   "title": "UNSIGNED WEBHOOK ACCEPTED",
+   "status": "n/a",
+   "evidence": [
+    "design/integration/lock-record.json"
+   ],
+   "note": "no webhook"
+  },
+  {
+   "subtab": "Async & integrations",
+   "id": "7.1",
+   "title": "ALL GROUPS TICKED",
+   "status": "pass",
+   "evidence": [
+    "docs/build/features/FEAT-242/be-build.json"
+   ],
+   "note": "groups 1 to 6 are answered"
+  },
+  {
+   "subtab": "Async & integrations",
+   "id": "7.2",
+   "title": "EXIT TICKS",
+   "status": "partial",
+   "evidence": [
+    "docs/build/features/FEAT-242/be-build.json"
+   ],
+   "note": "built; the limit of a whole Sync is open — issue 504"
+  },
+  {
+   "subtab": "Observability & runtime",
+   "id": "1.1",
+   "title": "ASYNC & INTEGRATIONS EXIT TICKED",
+   "status": "pass",
+   "evidence": [
+    "docs/build/features/FEAT-242/be-build.json"
+   ],
+   "note": "the part Async & integrations is answered"
+  },
+  {
+   "subtab": "Observability & runtime",
+   "id": "1.2",
+   "title": "OBSERVABILITY DESIGN LOCKED",
+   "status": "pass",
+   "evidence": [
+    "observability/lock-record.json"
+   ],
+   "note": "the observability design is locked PROVISIONAL"
+  },
+  {
+   "subtab": "Observability & runtime",
+   "id": "2.1",
+   "title": "TELEMETRY SDK SET",
+   "status": "partial",
+   "evidence": [
+    "apps/backend/src/shared/logging/__init__.py"
+   ],
+   "note": "adapted: ADR-OBS-0001 chose a local log without OpenTelemetry"
+  },
+  {
+   "subtab": "Observability & runtime",
+   "id": "2.2",
+   "title": "ERROR TRACKER SELECTED",
+   "status": "partial",
+   "evidence": [
+    "apps/backend/src/shared/logging/__init__.py"
+   ],
+   "note": "adapted: ADR-OBS-0001, no error service; internal_error keeps a fingerprint on the phone"
+  },
+  {
+   "subtab": "Observability & runtime",
+   "id": "2.3",
+   "title": "RUNTIME TARGET CONFIRMED",
+   "status": "partial",
+   "evidence": [
+    "config/scripts/build_android.sh"
+   ],
+   "note": "build 5205 runs on the Developer's phone and GitHub builds the APK (run 52367645784, android-build green); the Developer's test is open — Stop 2"
+  },
+  {
+   "subtab": "Observability & runtime",
+   "id": "3.1",
+   "title": "STRUCTURED LOGS TO STDOUT",
+   "status": "partial",
+   "evidence": [
+    "apps/backend/src/shared/logging/__init__.py"
+   ],
+   "note": "adapted: JSON lines in a file on the phone, because nobody reads the output of an app"
+  },
+  {
+   "subtab": "Observability & runtime",
+   "id": "3.2",
+   "title": "TRACE ID IN EVERY LOG",
+   "status": "partial",
+   "evidence": [
+    "apps/backend/tests/test_feat009_gate.py",
+    "apps/backend/src/features/sync/round.py"
+   ],
+   "note": "every line of a request has its id; the lines of a Sync run in their own thread without one — issue 504"
+  },
+  {
+   "subtab": "Observability & runtime",
+   "id": "3.3",
+   "title": "LEVELS BY IMPACT",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/tests/test_engine_start.py#test_log_events_are_those_of_the_design"
+   ],
+   "note": "events and levels are compared with the design"
+  },
+  {
+   "subtab": "Observability & runtime",
+   "id": "3.4",
+   "title": "NO PERSONAL DATA OR SECRETS IN LOGS",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/tests/test_feat021_save.py#test_FEAT021_XC7_TC19_a_refusal_names_no_bond_in_the_log",
+    "apps/backend/tests/test_engine_start.py#test_log_hides_private_values"
+   ],
+   "note": "no ISIN, amount, broker or note in a line"
+  },
+  {
+   "subtab": "Observability & runtime",
+   "id": "3.5",
+   "title": "EXCEPTIONS LOGGED ONCE",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/src/shared/http/errors.py"
+   ],
+   "note": "an unexpected error is logged once in the central handler"
+  },
+  {
+   "subtab": "Observability & runtime",
+   "id": "4.1",
+   "title": "RED PER ENDPOINT",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/src/shared/http/__init__.py"
+   ],
+   "note": "request_summary holds operation, status, code and time"
+  },
+  {
+   "subtab": "Observability & runtime",
+   "id": "4.2",
+   "title": "TRACES ACROSS CALLS",
+   "status": "partial",
+   "evidence": [
+    "apps/backend/src/shared/logging/__init__.py"
+   ],
+   "note": "adapted: ADR-OBS-0001, no tracing; the correlation id is in every error answer"
+  },
+  {
+   "subtab": "Observability & runtime",
+   "id": "4.3",
+   "title": "SPANS FOR DEPENDENCIES",
+   "status": "partial",
+   "evidence": [
+    "apps/backend/src/features/sync/gateways/client.py"
+   ],
+   "note": "adapted: outbound_call is written per website call in place of spans"
+  },
+  {
+   "subtab": "Observability & runtime",
+   "id": "4.4",
+   "title": "BUSINESS METRICS",
+   "status": "partial",
+   "evidence": [
+    "apps/backend/src/features/sync/round.py#counts"
+   ],
+   "note": "adapted: ADR-OBS-0001, a Sync counts its bonds and failures in job_finished; there is no other business event"
+  },
+  {
+   "subtab": "Observability & runtime",
+   "id": "4.5",
+   "title": "CARDINALITY LIMITED",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/src/features/sync/gateways/client.py"
+   ],
+   "note": "the page pattern is logged, never the ISIN"
+  },
+  {
+   "subtab": "Observability & runtime",
+   "id": "4.6",
+   "title": "ERRORS GROUPED AND TRACKED",
+   "status": "partial",
+   "evidence": [
+    "apps/backend/src/shared/http/errors.py"
+   ],
+   "note": "adapted: grouped by fingerprint in the local log"
+  },
+  {
+   "subtab": "Observability & runtime",
+   "id": "4.7",
+   "title": "SLO BURN ALERTS",
+   "status": "n/a",
+   "evidence": [
+    "observability/lock-record.json"
+   ],
+   "note": "no service target with alerts on one phone; the in-app alert is NFR-OBS-002"
+  },
+  {
+   "subtab": "Observability & runtime",
+   "id": "4.8",
+   "title": "LOG VOLUME CONTROLLED",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/tests/test_engine_start.py"
+   ],
+   "note": "four files of 1 MB and seven days are the limit"
+  },
+  {
+   "subtab": "Observability & runtime",
+   "id": "4.9",
+   "title": "TRACE SAMPLING STATED",
+   "status": "n/a",
+   "evidence": [
+    "observability/lock-record.json"
+   ],
+   "note": "no traces"
+  },
+  {
+   "subtab": "Observability & runtime",
+   "id": "4.10",
+   "title": "DEPLOY MARKERS",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/src/app.py"
+   ],
+   "note": "engine_started carries version and commit"
+  },
+  {
+   "subtab": "Observability & runtime",
+   "id": "5.1",
+   "title": "LIVENESS CHECKS THE PROCESS ONLY",
+   "status": "partial",
+   "evidence": [
+    "apps/backend/src/shared/health/__init__.py"
+   ],
+   "note": "adapted: one health answer; the app uses it to know that the engine is ready"
+  },
+  {
+   "subtab": "Observability & runtime",
+   "id": "5.2",
+   "title": "READINESS CHECKS DEPENDENCIES",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/tests/test_engine_start.py"
+   ],
+   "note": "health fails when the database is not ready"
+  },
+  {
+   "subtab": "Observability & runtime",
+   "id": "5.3",
+   "title": "GRACEFUL SHUTDOWN",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/src/shared/db/__init__.py",
+    "apps/backend/tests/test_feat237_store_engine.py#test_FEAT237_XC9_TC34_a_kill_while_storing_leaves_a_whole_fetch"
+   ],
+   "note": "a stop in the middle leaves the old or the new state, never half"
+  },
+  {
+   "subtab": "Observability & runtime",
+   "id": "5.4",
+   "title": "REQUEST TIMEOUTS",
+   "status": "partial",
+   "evidence": [
+    "apps/backend/src/features/sync/service.py#deadline"
+   ],
+   "note": "30 s for the websites of a Fetch; no limit in the server itself — issue 504"
+  },
+  {
+   "subtab": "Observability & runtime",
+   "id": "5.5",
+   "title": "MEMORY SIZED TO THE LIMIT",
+   "status": "partial",
+   "evidence": [
+    "apps/backend/src/features/sync/gateways/client.py"
+   ],
+   "note": "answers are limited; the memory of the app with the trading days was not measured for this work — Full testing step"
+  },
+  {
+   "subtab": "Observability & runtime",
+   "id": "5.6",
+   "title": "STARTUP PROBE FOR SLOW STARTS",
+   "status": "pass",
+   "evidence": [
+    "apps/frontend/test/widget_test.dart"
+   ],
+   "note": "the start screen waits for health and offers Try again"
+  },
+  {
+   "subtab": "Observability & runtime",
+   "id": "5.7",
+   "title": "DRAIN DELAY ON STOP",
+   "status": "n/a",
+   "evidence": [
+    "apps/backend/src/app.py"
+   ],
+   "note": "no load balancer"
+  },
+  {
+   "subtab": "Observability & runtime",
+   "id": "5.8",
+   "title": "LOAD SHEDDING",
+   "status": "partial",
+   "evidence": [
+    "apps/backend/src/features/sync/service.py"
+   ],
+   "note": "adapted: one user; four server threads, and the app sends one lookup at a time"
+  },
+  {
+   "subtab": "Observability & runtime",
+   "id": "5.9",
+   "title": "AT LEAST 2 REPLICAS ACROSS ZONES",
+   "status": "n/a",
+   "evidence": [
+    "apps/backend/src/app.py"
+   ],
+   "note": "one phone"
+  },
+  {
+   "subtab": "Observability & runtime",
+   "id": "5.10",
+   "title": "AUTOSCALING RULE",
+   "status": "n/a",
+   "evidence": [
+    "apps/backend/src/app.py"
+   ],
+   "note": "one phone"
+  },
+  {
+   "subtab": "Observability & runtime",
+   "id": "5.11",
+   "title": "CONFIG RELOAD OR RESTART RULE",
+   "status": "pass",
+   "evidence": [
+    "design/backend/settings.json"
+   ],
+   "note": "all settings are read at start"
+  },
+  {
+   "subtab": "Observability & runtime",
+   "id": "5.12",
+   "title": "KILL SWITCHES",
+   "status": "partial",
+   "evidence": [
+    "apps/backend/src/features/sync/gateways/nse"
+   ],
+   "note": "a website can be switched off by enabled false, but it needs a new APK, as the plan says - adapted: ADR-0007 in the design of deployment, issue 504"
+  },
+  {
+   "subtab": "Observability & runtime",
+   "id": "5.13",
+   "title": "CLOCK SYNCHRONISED",
+   "status": "n/a",
+   "evidence": [
+    "apps/backend/src/features/sync/gateways/client.py"
+   ],
+   "note": "waits use the steady clock, so a wrong phone time changes no limit"
+  },
+  {
+   "subtab": "Observability & runtime",
+   "id": "5.14",
+   "title": "CONFIG READ IN ONE MODULE",
+   "status": "partial",
+   "evidence": [
+    "apps/backend/src/shared/config/__init__.py",
+    "apps/backend/src/app.py#os.environ"
+   ],
+   "note": "one module reads the settings; app.py reads DKBT_DATA_DIR once more to write its stop sign, and no rule checks it — issue 504"
+  },
+  {
+   "subtab": "Observability & runtime",
+   "id": "5.15",
+   "title": "BAD CONFIG STOPS START-UP, TESTED",
+   "status": "partial",
+   "evidence": [
+    "apps/backend/tests/test_engine_start.py#test_wrong_setting_stops_the_start_and_names_only_the_key"
+   ],
+   "note": "missing and wrong values stop the start; an unknown key is not noticed — issue 504"
+  },
+  {
+   "subtab": "Observability & runtime",
+   "id": "5.16",
+   "title": "CONFIG CHECK JOB IN THE PIPELINE",
+   "status": "pass",
+   "evidence": [
+    "tools/be-design/gen_settings.py",
+    "Makefile"
+   ],
+   "note": "make check compares the list of settings; one environment, the phone"
+  },
+  {
+   "subtab": "Observability & runtime",
+   "id": "5.17",
+   "title": "STAGED CONFIG ROLLOUT BUILT",
+   "status": "n/a",
+   "evidence": [
+    "design/backend/settings.json"
+   ],
+   "note": "no servers to roll out to; settings are part of the APK"
+  },
+  {
+   "subtab": "Observability & runtime",
+   "id": "5.18",
+   "title": "STARTING CONFIG EVENT LOGGED",
+   "status": "partial",
+   "evidence": [
+    "apps/backend/src/app.py#engine_started"
+   ],
+   "note": "the start line has app version, commit and schema version; no version of the settings, which are part of the APK — issue 504"
+  },
+  {
+   "subtab": "Observability & runtime",
+   "id": "5.19",
+   "title": "OVERRIDE ORDER TESTED",
+   "status": "n/a",
+   "evidence": [
+    "apps/backend/src/shared/config/__init__.py"
+   ],
+   "note": "there is one source of settings, no file that a variable could override"
+  },
+  {
+   "subtab": "Observability & runtime",
+   "id": "6.1",
+   "title": "PINNED BASE IMAGE",
+   "status": "n/a",
+   "evidence": [
+    "config/scripts/build_android.sh"
+   ],
+   "note": "no container"
+  },
+  {
+   "subtab": "Observability & runtime",
+   "id": "6.2",
+   "title": "NON-ROOT AND READ-ONLY",
+   "status": "n/a",
+   "evidence": [
+    "config/scripts/build_android.sh"
+   ],
+   "note": "no container; Android runs the app as its own user"
+  },
+  {
+   "subtab": "Observability & runtime",
+   "id": "6.3",
+   "title": "IMAGE SCANNED",
+   "status": "n/a",
+   "evidence": [
+    "config/scripts/build_android.sh"
+   ],
+   "note": "no container image; packages are scanned by make security"
+  },
+  {
+   "subtab": "Observability & runtime",
+   "id": "6.4",
+   "title": "RESOURCE REQUESTS AND LIMITS",
+   "status": "n/a",
+   "evidence": [
+    "config/scripts/build_android.sh"
+   ],
+   "note": "no container"
+  },
+  {
+   "subtab": "Observability & runtime",
+   "id": "6.5",
+   "title": "CAPABILITIES, PRIVILEGE AND SECCOMP SET",
+   "status": "n/a",
+   "evidence": [
+    "config/scripts/build_android.sh"
+   ],
+   "note": "no container: the engine runs inside the Android app"
+  },
+  {
+   "subtab": "Observability & runtime",
+   "id": "6.6",
+   "title": "SIGNAL AND SCRATCH SPACE SET",
+   "status": "n/a",
+   "evidence": [
+    "config/scripts/build_android.sh"
+   ],
+   "note": "no container: the engine runs inside the Android app"
+  },
+  {
+   "subtab": "Observability & runtime",
+   "id": "6.7",
+   "title": "PROBE TIMES MATCH MEASURED START",
+   "status": "n/a",
+   "evidence": [
+    "config/scripts/build_android.sh"
+   ],
+   "note": "no container: the engine runs inside the Android app"
+  },
+  {
+   "subtab": "Observability & runtime",
+   "id": "7.1",
+   "title": "LIVENESS CALLS THE DATABASE",
+   "status": "n/a",
+   "evidence": [
+    "apps/backend/src/shared/health/__init__.py"
+   ],
+   "note": "no probe restarts the engine by itself"
+  },
+  {
+   "subtab": "Observability & runtime",
+   "id": "7.2",
+   "title": "DROPPED REQUESTS ON DEPLOY",
+   "status": "n/a",
+   "evidence": [
+    "apps/backend/src/app.py"
+   ],
+   "note": "no rolling deploy"
+  },
+  {
+   "subtab": "Observability & runtime",
+   "id": "7.3",
+   "title": "USER ID AS A METRIC LABEL",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/src/features/sync/round.py#counts"
+   ],
+   "note": "avoided: only counts are logged"
+  },
+  {
+   "subtab": "Observability & runtime",
+   "id": "8.1",
+   "title": "ALL GROUPS TICKED",
+   "status": "pass",
+   "evidence": [
+    "docs/build/features/FEAT-242/be-build.json"
+   ],
+   "note": "groups 1 to 7 are answered"
+  },
+  {
+   "subtab": "Observability & runtime",
+   "id": "8.2",
+   "title": "EXIT TICKS",
+   "status": "partial",
+   "evidence": [
+    "docs/build/features/FEAT-242/be-build.json"
+   ],
+   "note": "log and runtime are in place; 2.3 and 5.5 are open — Full testing step"
+  },
+  {
+   "subtab": "Testing & performance",
+   "id": "1.1",
+   "title": "OBSERVABILITY & RUNTIME EXIT TICKED",
+   "status": "pass",
+   "evidence": [
+    "docs/build/features/FEAT-242/be-build.json"
+   ],
+   "note": "the part Observability & runtime is answered"
+  },
+  {
+   "subtab": "Testing & performance",
+   "id": "1.2",
+   "title": "TEST PLAN BASELINED",
+   "status": "pass",
+   "evidence": [
+    "docs/planning/test-plan.md"
+   ],
+   "note": "the test plan is locked PROVISIONAL"
+  },
+  {
+   "subtab": "Testing & performance",
+   "id": "2.1",
+   "title": "TEST LEVELS AND MIX",
+   "status": "partial",
+   "evidence": [
+    "apps/backend/tests/test_feat021_save.py"
+   ],
+   "note": "adapted: 3,661 engine tests; most run on the real engine and a real SQLite file, not alone, because the rules live in both"
+  },
+  {
+   "subtab": "Testing & performance",
+   "id": "2.2",
+   "title": "TEST DATA SYNTHETIC",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/tests/watchlist_help.py",
+    "apps/backend/tests/market_help.py"
+   ],
+   "note": "public website pages and made-up owner data"
+  },
+  {
+   "subtab": "Testing & performance",
+   "id": "2.3",
+   "title": "TESTS ISOLATED",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/tests/watchlist_help.py"
+   ],
+   "note": "each test has its own folder and database"
+  },
+  {
+   "subtab": "Testing & performance",
+   "id": "2.4",
+   "title": "FLAKY TEST RULE",
+   "status": "pass",
+   "evidence": [
+    "docs/planning/test-plan.md"
+   ],
+   "note": "no unstable test is known and none is set aside; GitHub run 52367645784 of 6899e98d is green"
+  },
+  {
+   "subtab": "Testing & performance",
+   "id": "2.5",
+   "title": "TEST TOOLS SELECTED",
+   "status": "pass",
+   "evidence": [
+    "docs/adr/0003-test-tools.md"
+   ],
+   "note": "set once: the test tools are chosen in ADR-0003 and ADR-0017"
+  },
+  {
+   "subtab": "Testing & performance",
+   "id": "2.6",
+   "title": "CI TEST TIME BUDGET",
+   "status": "partial",
+   "evidence": [
+    ".github/workflows/code-checks.yml"
+   ],
+   "note": "the engine tests alone take 4 min 57 s, the whole job 15 minutes at most; the 10 minutes are not proven with a green run of the last commit — Full testing step"
+  },
+  {
+   "subtab": "Testing & performance",
+   "id": "2.7",
+   "title": "TEST REPORTS PUBLISHED",
+   "status": "pass",
+   "evidence": [
+    ".github/workflows/code-checks.yml"
+   ],
+   "note": "the logs stay on GitHub; the coverage numbers stand in the log of the job"
+  },
+  {
+   "subtab": "Testing & performance",
+   "id": "3.1",
+   "title": "SERVICE RULES TESTED",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/tests/test_feat047_changes.py#test_FEAT047_XC3_TC48_two_changes_in_one_millisecond_are_both_kept",
+    ".github/workflows/code-checks.yml"
+   ],
+   "note": "every rule has right and wrong cases; GitHub run 52367645784 of 6899e98d is green"
+  },
+  {
+   "subtab": "Testing & performance",
+   "id": "3.2",
+   "title": "ERROR PATHS TESTED",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/tests/test_feat021_save.py",
+    "apps/backend/tests/test_feat047_sync.py"
+   ],
+   "note": "the seven refusals, 400, 404, 412, 415, 422 and 429 each have a test"
+  },
+  {
+   "subtab": "Testing & performance",
+   "id": "3.3",
+   "title": "INTEGRATION ON THE REAL ENGINE",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/tests/stored.py"
+   ],
+   "note": "real SQLite files made by the changelog"
+  },
+  {
+   "subtab": "Testing & performance",
+   "id": "3.4",
+   "title": "CHANGED-LINE COVERAGE",
+   "status": "pass",
+   "evidence": [
+    ".github/workflows/code-checks.yml",
+    "config/scripts/check_coverage.py"
+   ],
+   "note": "98 % of the changed lines are tested (7,747 of 7,896), 80 % is needed; GitHub run 52367645784 of 6899e98d is green"
+  },
+  {
+   "subtab": "Testing & performance",
+   "id": "3.5",
+   "title": "MUTATION SCORE ON HIGH-RISK MODULES",
+   "status": "partial",
+   "evidence": [
+    "apps/backend/tests/test_feat237_shown_rating.py"
+   ],
+   "note": "GAP: no mutation run is recorded for the rules of FEAT-242, 240, 243 and 047; only the rules of the joined answer had one — Full testing step"
+  },
+  {
+   "subtab": "Testing & performance",
+   "id": "3.6",
+   "title": "TIME AND LOCALE TESTS",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/tests/test_feat237_clean_up.py#test_FEAT237_XC14_TC95_another_time_zone_changes_nothing",
+    "apps/backend/tests/test_feat247_payouts.py"
+   ],
+   "note": "India time, month ends and leap days are tested; the app has one language"
+  },
+  {
+   "subtab": "Testing & performance",
+   "id": "3.7",
+   "title": "CONCURRENCY TESTS",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/tests/test_feat021_save.py#test_FEAT021_XC1_TC8_two_taps_with_two_keys_save_once_too",
+    "apps/backend/tests/test_feat034_remove.py#test_FEAT036_XC2_TC6_two_removes_at_once_end_cleanly"
+   ],
+   "note": "two writers at the same moment"
+  },
+  {
+   "subtab": "Testing & performance",
+   "id": "3.8",
+   "title": "PROPERTY-BASED TESTS ON RULES",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/tests/test_feat237_evidence.py#test_FEAT237_AC5_TC80_every_answer_of_every_website_can_be_rebuilt",
+    "apps/backend/tests/test_feat237_shown_rating.py"
+   ],
+   "note": "random answers of websites are tested; they found the fault of two changes in one millisecond, repaired in 6899e98d"
+  },
+  {
+   "subtab": "Testing & performance",
+   "id": "3.9",
+   "title": "IDEMPOTENCY TESTS",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/tests/test_feat047_sync.py#test_FEAT118_AC1_TC1_a_repeat_with_the_same_key_gets_the_same_answer",
+    "apps/backend/tests/test_feat047_sync.py#test_FEAT118_AC2_TC2_one_key_for_two_requests_is_422"
+   ],
+   "note": "repeat and other request with one key"
+  },
+  {
+   "subtab": "Testing & performance",
+   "id": "3.10",
+   "title": "DATA-LEVEL ACCEPTANCE TESTS",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/tests/test_feat021_save.py#test_FEAT021_AC1_TC1_save_stores_the_entry_with_all_fields_of_the_owner",
+    "apps/backend/tests/test_feat034_remove.py"
+   ],
+   "note": "the rows are read from the file after save, change and Remove"
+  },
+  {
+   "subtab": "Testing & performance",
+   "id": "4.1",
+   "title": "CONTRACT TESTS PASS",
+   "status": "partial",
+   "evidence": [
+    "tests/contract/test_feat009_contract.py#BUILT",
+    "apps/backend/tests/watchlist_help.py#assert_answer"
+   ],
+   "note": "GAP: all answers in the Watchlist tests are checked against the contract, but generated requests run for two of 15 operations only — Full testing step"
+  },
+  {
+   "subtab": "Testing & performance",
+   "id": "4.2",
+   "title": "DENIAL TESTS",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/tests/test_engine_start.py#test_no_answer_without_the_nonce",
+    "apps/backend/tests/test_feat242_own_values.py#test_FEAT242_XC1_TC25_without_the_nonce_nothing_changes"
+   ],
+   "note": "no and wrong nonce; one role, one owner"
+  },
+  {
+   "subtab": "Testing & performance",
+   "id": "4.3",
+   "title": "FUZZ RUN",
+   "status": "partial",
+   "evidence": [
+    "tests/contract/test_feat009_contract.py#--max-examples"
+   ],
+   "note": "100 generated calls for lookupIsin and getHealth, none for the other 13 — Full testing step"
+  },
+  {
+   "subtab": "Testing & performance",
+   "id": "4.4",
+   "title": "DYNAMIC SECURITY SCAN",
+   "status": "partial",
+   "evidence": [
+    ".github/workflows/codeql.yml"
+   ],
+   "note": "CodeQL and the package check are green on 6899e98d; no dynamic scan, the engine answers only on the phone itself — issue 504"
+  },
+  {
+   "subtab": "Testing & performance",
+   "id": "4.5",
+   "title": "OLD CLIENT TESTED",
+   "status": "n/a",
+   "evidence": [
+    "apps/backend/src/app.py"
+   ],
+   "note": "app and engine are one APK"
+  },
+  {
+   "subtab": "Testing & performance",
+   "id": "4.6",
+   "title": "ERROR SHAPE AND UNKNOWN FIELDS TESTED",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/tests/test_engine_start.py#test_every_error_has_the_contract_form",
+    "apps/backend/tests/test_feat242_own_values.py#test_FEAT242_XC4_TC28_a_fact_beside_the_own_values_is_refused"
+   ],
+   "note": "form and type of every error; unknown fields are refused"
+  },
+  {
+   "subtab": "Testing & performance",
+   "id": "4.7",
+   "title": "CURSORS AND RATE LIMITS TESTED",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/tests/test_feat022_ledger.py#test_FEAT022_AC2_TC7_a_foreign_cursor_is_refused",
+    "apps/backend/tests/test_feat045_version_4.py",
+    "apps/backend/tests/test_feat047_sync.py#test_FEAT047_AC2_TC2_a_second_sync_waits_60_seconds"
+   ],
+   "note": "foreign cursors are refused, 429 has Retry-After"
+  },
+  {
+   "subtab": "Testing & performance",
+   "id": "5.1",
+   "title": "LOAD TEST AT EXPECTED PEAK",
+   "status": "n/a",
+   "evidence": [
+    "apps/backend/src/features/watchlist/service.py"
+   ],
+   "note": "one user; no peak of requests to test"
+  },
+  {
+   "subtab": "Testing & performance",
+   "id": "5.2",
+   "title": "STRESS POINT KNOWN",
+   "status": "n/a",
+   "evidence": [
+    "apps/backend/src/features/sync/round.py"
+   ],
+   "note": "one user; the limits of the websites come first"
+  },
+  {
+   "subtab": "Testing & performance",
+   "id": "5.3",
+   "title": "SOAK TEST",
+   "status": "partial",
+   "evidence": [
+    "apps/backend/src/features/sync/market_reading.py"
+   ],
+   "note": "no long run was made with the trading days and Sync; the 30-minute run of FEAT-009 is older than this code — Full testing step"
+  },
+  {
+   "subtab": "Testing & performance",
+   "id": "5.4",
+   "title": "RESULTS KEPT AS BASELINE",
+   "status": "partial",
+   "evidence": [
+    "docs/specs/FEAT-237.md#p95 252.6 ms"
+   ],
+   "note": "storing a Fetch is measured (252.6 ms, limit 300), Fetches took 8.5 to 11.1 s (walk 19); the ledger, Save and Details have no time — Full testing step"
+  },
+  {
+   "subtab": "Testing & performance",
+   "id": "6.1",
+   "title": "SMOKE TESTS AFTER DEPLOY",
+   "status": "n/a",
+   "evidence": [
+    "apps/backend/src/app.py"
+   ],
+   "note": "no deploy; the APK is tried on the phone"
+  },
+  {
+   "subtab": "Testing & performance",
+   "id": "6.2",
+   "title": "SYNTHETIC CHECKS",
+   "status": "partial",
+   "evidence": [
+    "config/scripts/source_check.py"
+   ],
+   "note": "make source-check asks the real websites by hand; a weekly run - issue 504"
+  },
+  {
+   "subtab": "Testing & performance",
+   "id": "6.3",
+   "title": "FAULT INJECTION",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/tests/test_feat237_store_fetch.py#test_FEAT237_AC7_TC20_a_failed_write_stores_nothing",
+    "apps/backend/tests/test_feat047_sync.py"
+   ],
+   "note": "websites down, a locked file, a full phone and a kill are played"
+  },
+  {
+   "subtab": "Testing & performance",
+   "id": "6.4",
+   "title": "PROFILING UNDER LOAD",
+   "status": "partial",
+   "evidence": [
+    "docs/specs/FEAT-237.md#p95 252.6 ms"
+   ],
+   "note": "only storing was measured; no profile of the ledger with many bonds, see Data access 3.5 — Full testing step"
+  },
+  {
+   "subtab": "Testing & performance",
+   "id": "7.1",
+   "title": "MOCKED DATABASE ONLY",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/tests/stored.py"
+   ],
+   "note": "avoided: no test replaces the database"
+  },
+  {
+   "subtab": "Testing & performance",
+   "id": "7.2",
+   "title": "HAPPY PATH ONLY",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/tests/test_feat047_sync.py"
+   ],
+   "note": "avoided: each built operation has its error tests"
+  },
+  {
+   "subtab": "Testing & performance",
+   "id": "7.3",
+   "title": "LOAD TEST ON A LAPTOP",
+   "status": "pass",
+   "evidence": [
+    "docs/specs/FEAT-237.md#p95 252.6 ms"
+   ],
+   "note": "avoided: the one time budget was judged on the phone"
+  },
+  {
+   "subtab": "Testing & performance",
+   "id": "8.1",
+   "title": "ALL GROUPS TICKED",
+   "status": "pass",
+   "evidence": [
+    "docs/build/features/FEAT-242/be-build.json"
+   ],
+   "note": "groups 1 to 7 are answered"
+  },
+  {
+   "subtab": "Testing & performance",
+   "id": "8.2",
+   "title": "EXIT TICKS",
+   "status": "partial",
+   "evidence": [
+    "docs/build/features/FEAT-242/be-build.json"
+   ],
+   "note": "tests are green; planted mistakes (3.5) and generated requests (4.1) are open — Full testing step"
+  },
+  {
+   "subtab": "BE Build Gate",
+   "id": "1.1",
+   "title": "OVERVIEW EXIT",
+   "status": "partial",
+   "evidence": [
+    "docs/build/features/FEAT-242/be-build.json"
+   ],
+   "note": "answered; not signed before the audit — Full testing step"
+  },
+  {
+   "subtab": "BE Build Gate",
+   "id": "1.2",
+   "title": "PROJECT & LAYERS EXIT",
+   "status": "partial",
+   "evidence": [
+    "docs/build/features/FEAT-242/be-build.json"
+   ],
+   "note": "answered; its open rows and the signature wait for the audit — Full testing step"
+  },
+  {
+   "subtab": "BE Build Gate",
+   "id": "1.3",
+   "title": "API & VALIDATION EXIT",
+   "status": "partial",
+   "evidence": [
+    "docs/build/features/FEAT-242/be-build.json"
+   ],
+   "note": "answered; its open rows and the signature wait for the audit — Full testing step"
+  },
+  {
+   "subtab": "BE Build Gate",
+   "id": "1.4",
+   "title": "DATA ACCESS EXIT",
+   "status": "partial",
+   "evidence": [
+    "docs/build/features/FEAT-242/be-build.json"
+   ],
+   "note": "answered; its open rows and the signature wait for the audit — Full testing step"
+  },
+  {
+   "subtab": "BE Build Gate",
+   "id": "1.5",
+   "title": "AUTH & SECURITY EXIT",
+   "status": "partial",
+   "evidence": [
+    "docs/build/features/FEAT-242/be-build.json"
+   ],
+   "note": "answered; its open rows and the signature wait for the audit — Full testing step"
+  },
+  {
+   "subtab": "BE Build Gate",
+   "id": "1.6",
+   "title": "ASYNC & INTEGRATIONS EXIT",
+   "status": "partial",
+   "evidence": [
+    "docs/build/features/FEAT-242/be-build.json"
+   ],
+   "note": "answered; its open rows and the signature wait for the audit — Full testing step"
+  },
+  {
+   "subtab": "BE Build Gate",
+   "id": "1.7",
+   "title": "OBSERVABILITY & RUNTIME EXIT",
+   "status": "partial",
+   "evidence": [
+    "docs/build/features/FEAT-242/be-build.json"
+   ],
+   "note": "answered; its open rows and the signature wait for the audit — Full testing step"
+  },
+  {
+   "subtab": "BE Build Gate",
+   "id": "1.8",
+   "title": "TESTING & PERFORMANCE EXIT",
+   "status": "partial",
+   "evidence": [
+    "docs/build/features/FEAT-242/be-build.json"
+   ],
+   "note": "answered; its open rows and the signature wait for the audit — Full testing step"
+  },
+  {
+   "subtab": "BE Build Gate",
+   "id": "1.9",
+   "title": "SCRAPER BUILD EXIT TICKED",
+   "status": "partial",
+   "evidence": [
+    "tools/checklists/06_implementation/09_be-build.json",
+    "apps/backend/src/features/sync/gateways"
+   ],
+   "note": "GAP: 18 websites and the files of NSE are read, but the 56 points of the part Scraper Build are answered nowhere: the model record of FEAT-009 does not have this newer part — issue 504"
+  },
+  {
+   "subtab": "BE Build Gate",
+   "id": "2.1",
+   "title": "LAYER BREAK BLOCKED",
+   "status": "pass",
+   "evidence": [
+    "tests/integration/test_layer_rules.py"
+   ],
+   "note": "a planted import from a controller to a repository fails"
+  },
+  {
+   "subtab": "BE Build Gate",
+   "id": "2.2",
+   "title": "ROUTE OUTSIDE THE SPEC BLOCKED",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/tests/test_feat009_gate.py"
+   ],
+   "note": "a route that the contract does not name fails the route test"
+  },
+  {
+   "subtab": "BE Build Gate",
+   "id": "2.3",
+   "title": "OTHER USER'S OBJECT REFUSED",
+   "status": "n/a",
+   "evidence": [
+    "design/security/roles.json"
+   ],
+   "note": "there is one owner"
+  },
+  {
+   "subtab": "BE Build Gate",
+   "id": "2.4",
+   "title": "BAD TOKEN REFUSED",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/tests/test_engine_start.py#test_no_answer_without_the_nonce"
+   ],
+   "note": "a missing and a wrong nonce give 401"
+  },
+  {
+   "subtab": "BE Build Gate",
+   "id": "2.5",
+   "title": "DUPLICATE MESSAGE HARMLESS",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/tests/test_feat047_sync.py#test_FEAT118_AC1_TC1_a_repeat_with_the_same_key_gets_the_same_answer"
+   ],
+   "note": "a repeated tap changes the data once"
+  },
+  {
+   "subtab": "BE Build Gate",
+   "id": "2.6",
+   "title": "VENDOR OUTAGE CONTAINED",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/tests/test_feat047_sync.py#test_FEAT047_AC3_TC12_one_website_that_answers_is_enough_and_the_kept_list_counts_with_it"
+   ],
+   "note": "one website that answers is enough, none gives a clear text"
+  },
+  {
+   "subtab": "BE Build Gate",
+   "id": "2.7",
+   "title": "GRACEFUL DEPLOY",
+   "status": "n/a",
+   "evidence": [
+    "apps/backend/src/app.py"
+   ],
+   "note": "no rolling deploy"
+  },
+  {
+   "subtab": "BE Build Gate",
+   "id": "2.8",
+   "title": "TRACE END TO END",
+   "status": "partial",
+   "evidence": [
+    "apps/backend/src/shared/logging/__init__.py"
+   ],
+   "note": "adapted: ADR-OBS-0001; all lines of one lookup carry one request id"
+  },
+  {
+   "subtab": "BE Build Gate",
+   "id": "2.9",
+   "title": "INJECTION PAYLOADS REFUSED",
+   "status": "partial",
+   "evidence": [
+    "apps/backend/tests/test_feat009_gate.py",
+    "apps/backend/tests/test_feat021_save.py"
+   ],
+   "note": "attack texts are refused at the ISIN and values are SQL parameters; no attack text is sent into broker, note and search — Full testing step"
+  },
+  {
+   "subtab": "BE Build Gate",
+   "id": "2.10",
+   "title": "LOAD SHED WORKS",
+   "status": "n/a",
+   "evidence": [
+    "apps/backend/src/app.py"
+   ],
+   "note": "one user; the app sends one lookup at a time"
+  },
+  {
+   "subtab": "BE Build Gate",
+   "id": "2.11",
+   "title": "ERASURE PROVEN",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/tests/test_feat237_clean_up.py#test_FEAT237_XC14_TC100_nothing_of_the_bond_is_left_in_the_bytes_of_the_file"
+   ],
+   "note": "a removed bond is gone from every table and from the bytes"
+  },
+  {
+   "subtab": "BE Build Gate",
+   "id": "2.12",
+   "title": "STEP-UP ENFORCED",
+   "status": "n/a",
+   "evidence": [
+    "design/security/roles.json"
+   ],
+   "note": "the engine has no login; the lock of the app is on the phone"
+  },
+  {
+   "subtab": "BE Build Gate",
+   "id": "2.13",
+   "title": "SECRET ROTATION WITHOUT DOWNTIME",
+   "status": "n/a",
+   "evidence": [
+    "config/scripts/check_keys.py"
+   ],
+   "note": "no secret"
+  },
+  {
+   "subtab": "BE Build Gate",
+   "id": "3.1",
+   "title": "PRODUCTION READINESS REVIEW HELD",
+   "status": "pending",
+   "evidence": [
+    "docs/build/features/FEAT-242/be-build.json"
+   ],
+   "note": "the readiness review is held at the Complete step"
+  },
+  {
+   "subtab": "BE Build Gate",
+   "id": "3.2",
+   "title": "RUNBOOKS PER SERVICE",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/src/features/sync/gateways/nse"
+   ],
+   "note": "a repair guide per website; the engine's runbooks are in observability/runbooks"
+  },
+  {
+   "subtab": "BE Build Gate",
+   "id": "3.3",
+   "title": "DASHBOARDS LIVE",
+   "status": "partial",
+   "evidence": [
+    "observability/observability-design.json"
+   ],
+   "note": "adapted: ADR-OBS-0001, no dashboard on the phone; the local log is read when needed"
+  },
+  {
+   "subtab": "BE Build Gate",
+   "id": "3.4",
+   "title": "BASELINE TAGGED",
+   "status": "partial",
+   "evidence": [
+    "AGENTS.md"
+   ],
+   "note": "tags are made by the release after the merge at the Complete step"
+  },
+  {
+   "subtab": "BE Build Gate",
+   "id": "3.5",
+   "title": "REOPEN TRIGGERS LISTED",
+   "status": "pass",
+   "evidence": [
+    "docs/build/foundation.json"
+   ],
+   "note": "the foundation and the lock records name what opens them again"
+  },
+  {
+   "subtab": "BE Build Gate",
+   "id": "3.6",
+   "title": "ASVS CHECKLIST COMPLETE",
+   "status": "pass",
+   "evidence": [
+    "design/security/asvs-l2.csv"
+   ],
+   "note": "set once; this feature adds no new kind of entry"
+  },
+  {
+   "subtab": "BE Build Gate",
+   "id": "3.7",
+   "title": "THREAT MODEL UPDATED",
+   "status": "pass",
+   "evidence": [
+    "design/security/threat-model.json"
+   ],
+   "note": "the engine and the websites have their boundary; no new kind of entry was added"
+  },
+  {
+   "subtab": "BE Build Gate",
+   "id": "3.8",
+   "title": "SBOM AND LICENCES",
+   "status": "pass",
+   "evidence": [
+    "docs/stack/licences.json"
+   ],
+   "note": "no new library; the release makes the list of parts"
+  },
+  {
+   "subtab": "BE Build Gate",
+   "id": "3.9",
+   "title": "COST PER REQUEST BASELINE",
+   "status": "n/a",
+   "evidence": [
+    "docs/adr/0027-open-source.json"
+   ],
+   "note": "no cost per request: public websites and the phone of the owner"
+  },
+  {
+   "subtab": "BE Build Gate",
+   "id": "3.10",
+   "title": "ON-CALL HANDOVER",
+   "status": "n/a",
+   "evidence": [
+    "AGENTS.md"
+   ],
+   "note": "no on-call team; the Developer is the only support"
+  },
+  {
+   "subtab": "BE Build Gate",
+   "id": "3.11",
+   "title": "ADR LIST COMPLETE",
+   "status": "pass",
+   "evidence": [
+    "docs/stack/stack-register.json"
+   ],
+   "note": "no new tool or library"
+  },
+  {
+   "subtab": "BE Build Gate",
+   "id": "3.12",
+   "title": "PENETRATION TEST FOR SENSITIVE SERVICES",
+   "status": "n/a",
+   "evidence": [
+    "design/security/roles.json"
+   ],
+   "note": "no login, no other person; the engine listens on the phone only"
+  },
+  {
+   "subtab": "BE Build Gate",
+   "id": "3.13",
+   "title": "DORA BASELINE",
+   "status": "partial",
+   "evidence": [
+    "docs/build/feature-order.json"
+   ],
+   "note": "dates are in the records; the numbers start after 3 features - issue 504"
+  },
+  {
+   "subtab": "BE Build Gate",
+   "id": "3.14",
+   "title": "KNOWN ISSUES LIST",
+   "status": "pass",
+   "evidence": [
+    "docs/build/features/FEAT-242/be-build.json",
+    "docs/reviews/watchlist-order/order-proof.json"
+   ],
+   "note": "the partial and pending rows of this record are the list"
+  },
+  {
+   "subtab": "BE Build Gate",
+   "id": "4.1",
+   "title": "PROOF ON ANOTHER SERVICE",
+   "status": "pass",
+   "evidence": [
+    ".github/workflows/code-checks.yml"
+   ],
+   "note": "avoided: the proofs ran on this engine"
+  },
+  {
+   "subtab": "BE Build Gate",
+   "id": "4.2",
+   "title": "REVIEW WITHOUT ON-CALL",
+   "status": "n/a",
+   "evidence": [
+    "AGENTS.md"
+   ],
+   "note": "no on-call team"
+  },
+  {
+   "subtab": "BE Build Gate",
+   "id": "5.1",
+   "title": "LOCK SIGNED BY OWNERS",
+   "status": "pending",
+   "evidence": [
+    "docs/build/features/FEAT-242/be-build.json"
+   ],
+   "note": "signed after the audits, Complete step"
+  },
+  {
+   "subtab": "BE Build Gate",
+   "id": "5.2",
+   "title": "ALL GROUPS TICKED",
+   "status": "pass",
+   "evidence": [
+    "docs/build/features/FEAT-242/be-build.json"
+   ],
+   "note": "groups 1 to 4 are answered"
+  },
+  {
+   "subtab": "BE Build Gate",
+   "id": "5.3",
+   "title": "EXIT TICKS",
+   "status": "pending",
+   "evidence": [
+    "docs/build/features/FEAT-242/be-build.json"
+   ],
+   "note": "closes when the tests are green and the audits are passed, Full testing step"
+  }
+ ]
+}

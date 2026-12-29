@@ -1,0 +1,25 @@
+{
+ "id": "CR-037",
+ "title": "Words for the rating messages in the database documents",
+ "date": "2026-12-26",
+ "by": "Claude, for the Developer (PROVISIONAL)",
+ "feature": "FEAT-240",
+ "decision": "FE-D-28, issue 525 (the Developer, 2026-12-26)",
+ "contract_change": "none now; the fields of the rating messages and the words of DangerReason come with the code of FEAT-240",
+ "risk": "low: words and the requirement map only; no table, column, rule or row of the database changes",
+ "changes": [
+  {
+   "what": "DBC-29: a downgrade counts until the same agency raises again; one sentence for a bond that is not bought",
+   "where": "docs/planning/db_claude_core_rules_psrs_20261209.json, design/db/coverage/definitions.py (bond.status, bond.dangerReason) and the generated files"
+  },
+  {
+   "what": "WL-C26, WL-C31 with new words, WL-C35 new",
+   "where": "design/db/coverage/requirement_map.py, requirement-extraction.csv"
+  }
+ ],
+ "why_no_new_version": "raised, lowered and the early warning are worked out when read and never stored; the sentences and the watch are stored by FEAT-237 in version 3",
+ "proof": [
+  "tools/db-design/gen_coverage.py --check",
+  "tools/db-design/gen_locks.py --check"
+ ]
+}

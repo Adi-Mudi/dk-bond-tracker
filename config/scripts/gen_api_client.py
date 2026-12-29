@@ -173,7 +173,8 @@ def sample(p):
     if "enum" in s:
         name = shape(p["schema"], upper(p["op"]) + upper(p["name"]), CONTRACT)[0]
         return f"{name}.{word(s['enum'][0], ENUM_WORDS)}", s["enum"][0]
-    return ("5", "5") if s["type"] == "integer" else ("'a b/c'", "a b/c")
+    known = {"integer": ("5", "5"), "boolean": ("true", "true"), "number": ("9.6", "9.6")}
+    return known.get(s["type"], ("'a b/c'", "a b/c"))
 
 
 def case(path, shared, method, o, status, body_kind, good):

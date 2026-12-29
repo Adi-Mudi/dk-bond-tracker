@@ -170,7 +170,7 @@ BEGIN
   UPDATE update_check SET row_version = OLD.row_version + 1, updated_at = CASE WHEN NEW.updated_at IS OLD.updated_at THEN CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER) ELSE NEW.updated_at END WHERE rowid = NEW.rowid;
 END;
 
--- 2. Reference data: ISIN / issuer code fixed; ISIN chars 4-7 = issuer code (L4 §4); security master never deleted
+-- 2. Reference data: ISIN / issuer code fixed; ISIN chars 4-7 = issuer code (L4 §4); a bond in use, its company, goals and websites are never deleted
 CREATE TRIGGER tr_bond_instrument_bi_issuer_code
 BEFORE INSERT ON bond_instrument FOR EACH ROW WHEN (SELECT issuer_code FROM issuer_company WHERE id = NEW.issuer_company_id) IS NOT substr(NEW.isin, 4, 4)
 BEGIN
@@ -189,16 +189,16 @@ BEGIN
   SELECT RAISE(ABORT, 'B10: issuer code never changes');
 END;
 
-CREATE TRIGGER tr_issuer_company_bd_never
-BEFORE DELETE ON issuer_company FOR EACH ROW
+CREATE TRIGGER tr_issuer_company_bd_in_use
+BEFORE DELETE ON issuer_company FOR EACH ROW WHEN EXISTS (SELECT 1 FROM bond_instrument b WHERE b.issuer_company_id = OLD.id)
 BEGIN
-  SELECT RAISE(ABORT, 'CRUD: issuer_company rows are never deleted');
+  SELECT RAISE(ABORT, 'CRUD: a company with a bond is not deleted');
 END;
 
-CREATE TRIGGER tr_bond_instrument_bd_never
-BEFORE DELETE ON bond_instrument FOR EACH ROW
+CREATE TRIGGER tr_bond_instrument_bd_in_use
+BEFORE DELETE ON bond_instrument FOR EACH ROW WHEN EXISTS (SELECT 1 FROM bond_position p WHERE p.bond_instrument_id = OLD.id)
 BEGIN
-  SELECT RAISE(ABORT, 'CRUD: bond_instrument rows are never deleted');
+  SELECT RAISE(ABORT, 'CRUD: a bond on the Watchlist or in the Portfolio is not deleted');
 END;
 
 CREATE TRIGGER tr_goal_bd_never
@@ -223,7 +223,7 @@ BEFORE INSERT ON bond_position FOR EACH ROW WHEN EXISTS (
     AND v.is_active
     AND (v.issuer_company_id = nc.id OR (v.normalised_name <> '' AND v.normalised_name = nc.normalised_name))
     AND NOT (v.watch_state = 'watching' AND v.bond_instrument_id = NEW.bond_instrument_id
-             AND lower(trim(COALESCE(v.broker_name, ''))) <> lower(trim(COALESCE(NEW.broker_name, '')))))
+             AND v.broker_key <> NEW.broker_key))
 BEGIN
   SELECT RAISE(ABORT, 'B1: DBC-01 this company already has a bought bond, another watched ISIN, or this ISIN at the same broker');
 END;
@@ -232,7 +232,7 @@ CREATE TRIGGER tr_bond_position_bu_b1_same_broker
 BEFORE UPDATE OF broker_name ON bond_position FOR EACH ROW WHEN NEW.broker_name IS NOT OLD.broker_name AND EXISTS (
   SELECT 1 FROM v_bond_position v
   WHERE v.bond_position_id <> NEW.id AND v.bond_instrument_id = NEW.bond_instrument_id AND v.is_active
-    AND lower(trim(COALESCE(v.broker_name, ''))) = lower(trim(COALESCE(NEW.broker_name, ''))))
+    AND v.broker_key = NEW.broker_key)
 BEGIN
   SELECT RAISE(ABORT, 'B1: DBC-01 this ISIN is already on the Watchlist at the same broker');
 END;
@@ -246,11 +246,11 @@ BEGIN
   SELECT RAISE(ABORT, 'B1: DBC-03 this name belongs to another company that already has an active ISIN');
 END;
 
--- 4. B7 fill-once on bond_position (identity never changes; empty fields may be filled once)
+-- 4. B7 on bond_position: identity never changes; goal and limit override are filled once; the rest can change until the Move (FEAT-242)
 CREATE TRIGGER tr_bond_position_bu_b7_fill_once
-BEFORE UPDATE ON bond_position FOR EACH ROW WHEN NEW.id IS NOT OLD.id OR NEW.bond_instrument_id IS NOT OLD.bond_instrument_id OR NEW.saved_at IS NOT OLD.saved_at OR (OLD.goal_id IS NOT NULL AND NEW.goal_id IS NOT OLD.goal_id) OR (OLD.planned_amount_minor IS NOT NULL AND NEW.planned_amount_minor IS NOT OLD.planned_amount_minor) OR (OLD.planned_quantity IS NOT NULL AND NEW.planned_quantity IS NOT OLD.planned_quantity) OR (OLD.broker_name IS NOT NULL AND NEW.broker_name IS NOT OLD.broker_name) OR (OLD.offered_yield_percent IS NOT NULL AND NEW.offered_yield_percent IS NOT OLD.offered_yield_percent) OR (OLD.source_note IS NOT NULL AND NEW.source_note IS NOT OLD.source_note) OR (OLD.limit_override_minor IS NOT NULL AND NEW.limit_override_minor IS NOT OLD.limit_override_minor) OR (OLD.limit_override_acknowledged_at IS NOT NULL AND NEW.limit_override_acknowledged_at IS NOT OLD.limit_override_acknowledged_at)
+BEFORE UPDATE ON bond_position FOR EACH ROW WHEN NEW.id IS NOT OLD.id OR NEW.bond_instrument_id IS NOT OLD.bond_instrument_id OR NEW.saved_at IS NOT OLD.saved_at OR (OLD.goal_id IS NOT NULL AND NEW.goal_id IS NOT OLD.goal_id) OR (OLD.limit_override_minor IS NOT NULL AND NEW.limit_override_minor IS NOT OLD.limit_override_minor) OR (OLD.limit_override_acknowledged_at IS NOT NULL AND NEW.limit_override_acknowledged_at IS NOT OLD.limit_override_acknowledged_at) OR (EXISTS (SELECT 1 FROM holding h WHERE h.bond_position_id = OLD.id) AND ((OLD.planned_amount_minor IS NOT NULL AND NEW.planned_amount_minor IS NOT OLD.planned_amount_minor) OR (OLD.planned_quantity IS NOT NULL AND NEW.planned_quantity IS NOT OLD.planned_quantity) OR (OLD.broker_name IS NOT NULL AND NEW.broker_name IS NOT OLD.broker_name) OR (OLD.offered_yield_percent IS NOT NULL AND NEW.offered_yield_percent IS NOT OLD.offered_yield_percent) OR (OLD.source_note IS NOT NULL AND NEW.source_note IS NOT OLD.source_note) OR NEW.own_values IS NOT OLD.own_values))
 BEGIN
-  SELECT RAISE(ABORT, 'B7: DBC-24 entered values never change; empty fields may be filled once');
+  SELECT RAISE(ABORT, 'B7: DBC-24 entered values can change while the bond is watched; from the Move on an empty field may be filled once');
 END;
 
 -- 5. B4: Move is one-way — holding only from an unmoved watchlist entry; moved_at set automatically, write-once
@@ -333,9 +333,23 @@ BEGIN
 END;
 
 CREATE TRIGGER tr_instrument_change_bd_b11
-BEFORE DELETE ON instrument_change FOR EACH ROW
+BEFORE DELETE ON instrument_change FOR EACH ROW WHEN EXISTS (SELECT 1 FROM bond_position p WHERE p.bond_instrument_id = OLD.bond_instrument_id)
 BEGIN
-  SELECT RAISE(ABORT, 'B11: history is append-only');
+  SELECT RAISE(ABORT, 'B11: the history of a bond on the Watchlist or in the Portfolio is not deleted');
+END;
+
+CREATE TRIGGER tr_instrument_rating_bu_b11
+BEFORE UPDATE ON instrument_rating FOR EACH ROW WHEN NEW.last_seen_at < OLD.last_seen_at
+  OR (NEW.id, NEW.bond_instrument_id, NEW.data_source_id, NEW.rating_agency, NEW.agency_name, NEW.statement_kind, NEW.grade, NEW.sent_grade, NEW.outlook, NEW.rating_action, NEW.rating_watch, NEW.rated_on, NEW.first_seen_at)
+  IS NOT (OLD.id, OLD.bond_instrument_id, OLD.data_source_id, OLD.rating_agency, OLD.agency_name, OLD.statement_kind, OLD.grade, OLD.sent_grade, OLD.outlook, OLD.rating_action, OLD.rating_watch, OLD.rated_on, OLD.first_seen_at)
+BEGIN
+  SELECT RAISE(ABORT, 'B11: only last_seen_at moves, and only upwards');
+END;
+
+CREATE TRIGGER tr_instrument_rating_bd_b11
+BEFORE DELETE ON instrument_rating FOR EACH ROW WHEN EXISTS (SELECT 1 FROM bond_position p WHERE p.bond_instrument_id = OLD.bond_instrument_id)
+BEGIN
+  SELECT RAISE(ABORT, 'B11: a rating sentence of a bond on the Watchlist or in the Portfolio is not deleted');
 END;
 
 CREATE TRIGGER tr_change_log_bu_b11

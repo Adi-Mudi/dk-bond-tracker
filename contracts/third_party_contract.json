@@ -2,7 +2,7 @@
  "id": "dk-bond-tracker-third-party-contract-v1",
  "kind": "third_party_contract",
  "title": "DK Bond Tracker — Third-Party Contract (Stage 5)",
- "version": "1.1.0+seventeen-websites",
+ "version": "1.1.1-dev.1+watchlist-page",
  "status": "revision 1.0.2 in progress (contract-upgrade batch 8) — 1.0.x SIGNED 2026-12-13; revision approval PROVISIONAL",
  "project": "DK Bond Tracker",
  "date": "2026-12-03",
@@ -238,8 +238,8 @@
     },
     {
      "vendor": "NSE",
-     "domain": "https://nsearchives.nseindia.in + https://www.nseindia.in",
-     "capability": "WDM securities master (daily report CSV); list of rating disclosures by ISIN",
+     "domain": "https://nsearchives.nseindia.in + https://www.nseindia.in + https://nsearchives.nseindia.com",
+     "capability": "WDM securities master (daily report CSV); list of rating disclosures by ISIN; file of all trades of one day, for the liquidity (FEAT-248)",
      "wrapper": "apps/backend/src/features/sync/gateways/nse/ (source.json = addresses and limits, fetch.py, read.py, README.md = repair guide)",
      "buy_vs_build": "Public exchange data -> consume; CSV parse+normalize is the build.",
      "auth": "None — public GET + User-Agent",
@@ -252,7 +252,8 @@
      "operations_used": [
       "https://www.nseindia.in/api/daily-reports?key=WDM (GET, json)",
       "https://nsearchives.nseindia.in/{file_path} (GET, file)",
-      "https://www.nseindia.in/api/corporate-credit-rating?isin={isin} (GET, json)"
+      "https://www.nseindia.in/api/corporate-credit-rating?isin={isin} (GET, json)",
+      "https://nsearchives.nseindia.com/content/cm/BhavCopy_NSE_CM_0_0_0_{day}_F_0000.csv.zip (GET, zip; only after a tap on Fetch or Sync, 10 s between two files, a rest of 60 s after 10 files and after a new start of the app, after a refusal the pause NSE names up to 30 days, else 24 h; first live answer still to be checked on the phone)"
      ],
      "criticality": "not critical (Tier 3)",
      "fallback": "degrade: last-known data kept, the other sources still merge, 502 fetchFailed with Retry in the app; breaker per host",

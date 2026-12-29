@@ -26,6 +26,9 @@ def spec_cases(fid):
     """The test cases of the feature's spec (docs/specs/FEAT-NNN.md §8), or the note that the spec comes in the feature loop."""
     p = Path(__file__).resolve().parents[3] / "docs/specs" / f"{fid}.md"
     if not p.exists():
+        for group in sorted(P("docs/planning").glob("watchlist-*.md")):  # a short spec that holds several features
+            ids = [int(n) for n in re.findall(r"^\| " + re.escape(fid) + r"\.TC-(\d+) \|", group.read_text(encoding="utf-8"), re.M)]
+            if ids: return f"{fid}.TC-{min(ids)} … TC-{max(ids)} (docs/planning/{group.name})"
         own = "".join(t.read_text(encoding="utf-8") for t in (P("apps/frontend/test")).rglob(f"{fid.replace('-', '').lower()}_*.dart"))
         ids = [int(n) for n in re.findall(r"\bTC-(\d+)", own)]
         return f"{fid}.TC-{min(ids)} … TC-{max(ids)} (size S: in the tests)" if ids else "— (written with the feature spec)"
@@ -149,7 +152,7 @@ def build():
         rows.append({"ID": f["Feature ID"], "Kind": "feature", "Requirement version": fp(f["Feature Name"], f["One-sentence description"], f["Page"], f["Depends On"]),
                      "Description": f"{f['Feature Name']} — {f['One-sentence description']}", "Source": f["Source"],
                      "Design element": design,
-                     "Verification method": "test (widget or integration test per the Test Plan levels L2 / L3)" + (" and review (AGY and OpenCode, high risk)" if f["Risk class"] == "High" else ""),
+                     "Verification method": "test (widget or integration test per the Test Plan levels L2 / L3)" + (" and review (AGY first, Kimi last, high risk)" if f["Risk class"] == "High" else ""),
                      "Test case": spec_cases(f["Feature ID"]), "Status": f["Status"], "Owner": f["Owner"],
                      "Note": f"risk {f['Risk class']}; priority {f['Priority']}"})
     # requirements (RTM) with attributes from the PRD and the core data rules
@@ -174,7 +177,7 @@ def build():
                      "Source": f"NFR register (design/nfr/nfr-design.json), status {n.get('status', '—')}; need: {n.get('rationale', '—')}",
                      "Design element": f"— (not yet linked to a design element; register coverage: {n.get('coverage', '—')})",
                      "Verification method": n.get("verification", "—"), "Test case": "— (Test Plan §9)",
-                     "Status": "Draft", "Owner": "Developer", "Note": f"priority {n.get('priority', '—')}"})
+                     "Status": "Retired" if n.get("status", "").startswith("retired") else "Draft", "Owner": "Developer", "Note": f"priority {n.get('priority', '—')}"})
     # security
     sec = load("design/security/security-design.json")
     cur = sec.get("current_alignment_2026_12", {}).get("A16_requirement_wording", {}).get("requirements")
@@ -219,7 +222,7 @@ def build():
                      "Source": f"docs/planning/interface-requirements.md §4, §10; criticality {r['Criticality (journey that stops)']}",
                      "Design element": r["Detail designed in"] + ("" if r["Design ID"] in ("—", "") else f"; seam {r['Design ID']}"),
                      "Verification method": s.get("Proof", "—"),
-                     "Test case": "— (Test Plan, interface level)", "Status": "Draft", "Owner": "Developer", "Note": f"status: {r['Status']}"})
+                     "Test case": "— (Test Plan, interface level)", "Status": "Retired" if r["Status"].startswith("retired") else "Draft", "Owner": "Developer", "Note": f"status: {r['Status']}"})
     # design constraints DC-NNN (docs/planning/design-constraints.md §3 registry)
     dc_doc = (ROOT / "docs/planning/design-constraints.md").read_text(encoding="utf-8")
     part = dc_doc.split("## 3. Registry", 1)[1].split("\n## ", 1)[0]

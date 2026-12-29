@@ -23,7 +23,7 @@ class DefaultHistory extends StatelessWidget {
               spacing: AppSpace.s,
               children: [
                 FactLabel(words.defaultHistory),
-                _Chip(words.comingSoon),
+                SoonChip(words.comingSoon),
               ],
             ),
             Container(
@@ -52,8 +52,8 @@ class DefaultHistory extends StatelessWidget {
   }
 }
 
-class _Chip extends StatelessWidget {
-  const _Chip(this.text);
+class SoonChip extends StatelessWidget {
+  const SoonChip(this.text, {super.key});
 
   final String text;
 

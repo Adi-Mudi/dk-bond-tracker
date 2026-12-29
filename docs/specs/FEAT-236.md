@@ -3,15 +3,15 @@
 | | |
 |---|---|
 | Feature | FEAT-236 First start |
-| Spec version | 0.11.0 |
+| Spec version | 0.12.5 |
 | Status | Approved |
 | Template | 1.0.0 |
 | User story | As the engine, when the app starts and finds no database of its own (trigger: the first start after an install or after the update over the old app), I want to create the starting rows and bring over every row of the old app, so that the owner opens the new app with the bonds, payments and goals the old app held. |
 | Page and design | Engine (no screen) · `locked back-end design design/backend/async-jobs/async-catalog.json` |
 | Contract | none — an engine job; no operation of the contract calls it |
-| Tables | `data_source` C, `app_settings` C, `update_check` C, `issuer_company` C, `bond_instrument` C, `goal` C, `bond_position` C, `watchlist_entry` C, `holding` C, `monthly_payment` C, `alert` C — `design/db/schema.sql` |
+| Tables | `data_source` C, `app_settings` C, `update_check` C, `issuer_company` C, `bond_instrument` C, `instrument_rating` C, `goal` C, `bond_position` C, `watchlist_entry` C, `holding` C, `monthly_payment` C, `alert` C — `design/db/schema.sql` |
 | Glossary terms | Backend engine, Data Source, App Settings, Update Check, Issuer Company, Bond Instrument, Goal, Bond Position, Watchlist Entry, Holding, Monthly Payment, Alert, Fault screen, ISIN, TDS, Company limit |
-| NFR | NFR-CAP-002, NFR-REL-001, NFR-CMP-002, NFR-REL-005, NFR-CAP-001, NFR-OBS-001 |
+| NFR | NFR-CAP-001, NFR-CAP-002, NFR-CMP-002, NFR-OBS-001, NFR-REL-001, NFR-REL-005 |
 | Security | SEC-01, SEC-18 |
 | Interface | none |
 | Constraints | DC-001, DC-005, DC-011, DC-018, DC-023 |
@@ -21,7 +21,7 @@
 | Drafted by | AI (Claude), checked section by section by the PM before review; OpenCode, Kimi and AGY review |
 | Outline approval | PROVISIONAL — Claude for the Developer (delegation of 2026-12-17), 2026-12-22; the Developer signs at the end |
 | Reviewer | pending — OpenCode, Kimi and AGY (independent auditors, not the author), step 7 audit |
-| Content hash | 509f197d7de123ccba70c4b5809a7ca090cc0560e5ad3eeff1203dd0ec16c5e1 |
+| Content hash | 882ceac095ced8db080aa4d37a424843bf2f076491c72780881401c6e9a6fa3d |
 
 ## 1. Goal and non-goals
 
@@ -164,16 +164,17 @@ The rules live once in the global catalog (`design/db/coverage/business-rules.cs
 | Table (this feature's CRUD) | Other operations that read or write it |
 |---|---|
 | `data_source` C | `createBond`, `lookupIsin`, `searchEntities` |
-| `app_settings` C | `autoFetchConsent`, `autoFetchSync`, `checkExtraLock`, `createBackup`, `disconnectDrive`, `disconnectGmail`, `dismissAlert`, `getAbout`, `getAlerts`, `getBond`, `getDashboard`, `getGoals`, `getPrefs`, `listBackups`, `oauthCallback`, `removeExtraLock`, `restoreBackup`, `setExtraLock`, `startDriveConnect`, `startGmailConnect`, `testEmailAlert`, `triggerSync`, `updatePrefs` |
+| `app_settings` C | `autoFetchConsent`, `autoFetchSync`, `checkExtraLock`, `createBackup`, `disconnectDrive`, `disconnectGmail`, `dismissAlert`, `getAbout`, `getAlerts`, `getBond`, `getBonds`, `getDashboard`, `getGoals`, `getPrefs`, `listBackups`, `oauthCallback`, `removeExtraLock`, `restoreBackup`, `setExtraLock`, `setWatchSort`, `startDriveConnect`, `startGmailConnect`, `testEmailAlert`, `triggerSync`, `updatePrefs` |
 | `update_check` C | `checkUpdates`, `disconnectGmail`, `dismissUpdate`, `getAbout`, `oauthCallback`, `retryFeedback`, `sendFeedback`, `startGmailConnect` |
-| `issuer_company` C | `applyLookup`, `createBond`, `getBondDetail`, `getBondFacts`, `getBonds`, `getCashflowMatrix`, `getDashboard`, `getWatchMonths`, `lookupIsin`, `moveBond`, `searchEntities` |
-| `bond_instrument` C | `applyLookup`, `createBond`, `getBondDetail`, `getBondFacts`, `getBonds`, `getCashflowMatrix`, `getDashboard`, `getPayments`, `getWatchMonths`, `lookupIsin`, `moveBond`, `refreshBondFacts`, `refreshWatchlist`, `searchEntities`, `setListingStatus`, `triggerSync`, `updateBond` |
+| `issuer_company` C | `applyLookup`, `createBond`, `deleteWatchBond`, `getBondDetail`, `getBonds`, `getCashflowMatrix`, `getDashboard`, `getWatchDetail`, `lookupIsin`, `searchEntities` |
+| `bond_instrument` C | `applyLookup`, `createBond`, `deleteWatchBond`, `getBondDetail`, `getBondFacts`, `getBonds`, `getCashflowMatrix`, `getDashboard`, `getPayments`, `getSyncState`, `getWatchDetail`, `getWatchMonths`, `lookupIsin`, `markChangesSeen`, `moveBond`, `refreshBondFacts`, `refreshWatchlist`, `searchEntities`, `setListingStatus`, `setWatchSort`, `triggerSync`, `updateBond` |
+| `instrument_rating` C | `createBond`, `deleteWatchBond`, `getWatchDetail`, `lookupIsin`, `searchEntities` |
 | `goal` C | `archiveGoal`, `createGoal`, `getBondFacts`, `getGoalDetail`, `getGoals`, `moveBond`, `searchEntities`, `updateGoal` |
-| `bond_position` C | `createBond`, `deleteWatchBond`, `getBondFacts`, `getBondHistory`, `getBonds`, `getDashboard`, `getGoalDetail`, `getGoals`, `getWatchMonths`, `lookupIsin`, `moveBond`, `searchEntities`, `updateBond` |
-| `watchlist_entry` C | `createBond`, `deleteWatchBond`, `getBondFacts`, `getBonds`, `getDashboard`, `getWatchMonths`, `lookupIsin`, `moveBond`, `searchEntities` |
-| `holding` C | `createBond`, `getAlert`, `getBondDetail`, `getBondFacts`, `getBonds`, `getCashflowMatrix`, `getDashboard`, `getGoalDetail`, `getGoals`, `getPayments`, `getWatchMonths`, `lookupIsin`, `moveBond`, `searchEntities`, `updatePayment` |
-| `monthly_payment` C | `applyLookup`, `archiveGoal`, `autoFetchConsent`, `autoFetchSync`, `checkExtraLock`, `clearAlerts`, `createBackup`, `createBond`, `createGoal`, `createPayment`, `disconnectDrive`, `disconnectGmail`, `dismissAlert`, `dismissUpdate`, `getBondDetail`, `getBondFacts`, `getBonds`, `getCashflowMatrix`, `getDashboard`, `getGoalDetail`, `getGoals`, `getPayments`, `markAllAlertsRead`, `moveBond`, `refreshBondFacts`, `refreshWatchlist`, `removeExtraLock`, `removeInvalidBond`, `restoreBackup`, `retryFeedback`, `searchEntities`, `sendFeedback`, `setExtraLock`, `setListingStatus`, `testEmailAlert`, `triggerSync`, `updateBond`, `updateGoal`, `updatePayment`, `updatePrefs` |
-| `alert` C | `clearAlerts`, `dismissAlert`, `getAbout`, `getAlert`, `getAlerts`, `getBond`, `getDashboard`, `getGoals`, `getPrefs`, `getWatchMonths`, `markAllAlertsRead`, `triggerSync`, `updatePrefs` |
+| `bond_position` C | `createBond`, `deleteWatchBond`, `getBondFacts`, `getBondHistory`, `getBonds`, `getDashboard`, `getGoalDetail`, `getGoals`, `getWatchDetail`, `getWatchMonths`, `lookupIsin`, `moveBond`, `searchEntities`, `setWatchSort`, `updateBond` |
+| `watchlist_entry` C | `createBond`, `deleteWatchBond`, `getAlerts`, `getBonds`, `getDashboard`, `getWatchDetail`, `moveBond`, `searchEntities`, `setWatchSort` |
+| `holding` C | `createBond`, `getAlert`, `getBondDetail`, `getBondFacts`, `getBonds`, `getCashflowMatrix`, `getDashboard`, `getGoalDetail`, `getGoals`, `getPayments`, `moveBond`, `searchEntities`, `updatePayment` |
+| `monthly_payment` C | `applyLookup`, `archiveGoal`, `autoFetchConsent`, `autoFetchSync`, `checkExtraLock`, `clearAlerts`, `createBackup`, `createBond`, `createGoal`, `createPayment`, `disconnectDrive`, `disconnectGmail`, `dismissAlert`, `dismissUpdate`, `getBondDetail`, `getBondFacts`, `getBonds`, `getCashflowMatrix`, `getDashboard`, `getGoalDetail`, `getGoals`, `getPayments`, `markAllAlertsRead`, `markChangesSeen`, `moveBond`, `refreshBondFacts`, `refreshWatchlist`, `removeExtraLock`, `removeInvalidBond`, `restoreBackup`, `retryFeedback`, `searchEntities`, `sendFeedback`, `setExtraLock`, `setListingStatus`, `setWatchSort`, `testEmailAlert`, `triggerSync`, `updateBond`, `updateGoal`, `updatePayment`, `updatePrefs` |
+| `alert` C | `clearAlerts`, `dismissAlert`, `getAbout`, `getAlert`, `getAlerts`, `getBond`, `getBonds`, `getDashboard`, `getGoals`, `getPrefs`, `markAllAlertsRead`, `triggerSync`, `updatePrefs` |
 
 | depends on → | FEAT-236 |
 |---|---|
@@ -311,7 +312,7 @@ None — the feature adds no table, column or stored field (`design/db/coverage/
 
 ### History and deletion
 
-`legacy-bonds.db` is kept for good as the safety copy and is never part of the Drive backup. The imported rows follow the retention of their tables (`design/db/governance/retention-and-erasure.md`). The old Google keys (tokens and client secret) are deleted with secure delete and a vacuum, so no byte of them stays.
+`legacy-bonds.db` is kept for good as the safety copy and is never part of the Drive backup; the 30 days of a copy before a database update (DBC-49) do not count for it. The Alert "Please complete this bond" goes with its bond (DBC-32, FEAT-237). The imported rows follow the retention of their tables (`design/db/governance/retention-and-erasure.md`). The old Google keys (tokens and client secret) are deleted with secure delete and a vacuum, so no byte of them stays.
 
 ### Error paths, their tests and safe answers
 
@@ -455,13 +456,13 @@ None open: this spec holds no clarification marker, and no unknown can change th
 
 - **Front end:** none — Engine (no screen); the feature has no screen of its own.
 - **Contract:** none — an engine job; no operation of the contract calls it.
-- **Database:** `data_source` C, `app_settings` C, `update_check` C, `issuer_company` C, `bond_instrument` C, `goal` C, `bond_position` C, `watchlist_entry` C, `holding` C, `monthly_payment` C, `alert` C; all existing tables of the locked schema (`design/db/schema.sql`); migration: no.
+- **Database:** `data_source` C, `app_settings` C, `update_check` C, `issuer_company` C, `bond_instrument` C, `instrument_rating` C, `goal` C, `bond_position` C, `watchlist_entry` C, `holding` C, `monthly_payment` C, `alert` C; all existing tables of the locked schema (`design/db/schema.sql`); migration: no.
 - **Back end:** engine job `firstStart` (`design/backend/async-jobs/async-catalog.json`) → service `MaintenanceService.first_start` → repositories; no controller and no HTTP route; each write is one transaction (NFR-CAP-002); database CRUD rows SYS-INSTALL SYS-LEGACY-IMPORT.
 - **Privacy:** `app_settings.email_address` (retention per `design/db/governance/retention-and-erasure.md`).
 - **Security:** SEC-01, SEC-18.
 - **Non-functional:** NFR-CAP-002, NFR-REL-001; no stricter per-feature target.
 - **Constraints:** DC-001, DC-005, DC-011, DC-023.
-- **Domain entities:** Data Source, App Settings, Update Check, Issuer Company, Bond Instrument, Goal, Bond Position, Watchlist Entry, Holding, Monthly Payment, Alert.
+- **Domain entities:** Data Source, App Settings, Update Check, Issuer Company, Bond Instrument, Instrument Rating, Goal, Bond Position, Watchlist Entry, Holding, Monthly Payment, Alert.
 - **Observability:** the job and start-up events of the engine log (`design/backend/errors-logs/errors-detail.json` event catalog); no metrics leave the phone (ADR-OBS-0001).
 - **Feature flag:** no.
 - **Import step:** the import of the old app's data runs in the start sequence before the migrations (`design/backend/runtime-config/runtime-outline.json` D8-3), as `design/db/operations/legacy-import.md` describes; NFR-CMP-002 and DC-018 are its requirements.
@@ -548,6 +549,13 @@ All three hold, so no deprecation window is needed.
   7. 0.9.0 · 2026-12-22 · approved with conditions (§10), PROVISIONAL; handoff lines closed with the verdict; readiness line; lock record v0.9.0.
   8. 0.10.0 · 2026-12-23 · code audit S1013 (AGY, Kimi): every number the import reads is checked (face value, coupon, expected yield, a goal's monthly amount, a paid payment), so an unreadable value leaves only its row with an Alert and never stops the start; the Alert copy gains those reasons and a goal's own reasons (§2); the new file is made at the newest schema of the release, which is the v001 of legacy import §2 step 3 while v001 is the only version; approved PROVISIONAL again after the round 2 review of the changed line; lock record v0.10.0.
   9. 0.11.0 · 2026-12-26 · FEAT-240 Edit a fetched value is in the feature inventory: only the dependency table of §4 changes; no criterion and no test case changes; lock record `docs/planning/locks/FEAT-236-v0.11.0.json`.
+  10. 0.11.1 · 2026-12-26 · FEAT-240 has no contract link until it is built: only the dependency table of §4 changes; no criterion and no test case changes; lock record `docs/planning/locks/FEAT-236-v0.11.1.json`.
+  11. 0.12.0 · 2026-12-26 · database version 3 (FEAT-237, CR-031): the import of the old app writes the rating into `instrument_rating`; the header, the dependency table of §4 and the lines of §11 name this table; the retention paragraph names the 30 days of the other copies (DBC-49) and the end of the Alert "Please complete this bond" (DBC-32); no criterion and no test case is added or removed; lock record `docs/planning/locks/FEAT-236-v0.12.0.json`.
+  12. 0.12.1 · 2026-12-27 · FEAT-240 names its own operations and FEAT-242 is new: only the dependency table of §4 changes; no criterion and no test case changes; lock record `docs/planning/locks/FEAT-236-v0.12.1.json`.
+  13. 0.12.2 · 2026-12-27 · the dependency lines of §4 follow the Watchlist page (FEAT-243 is new); nothing else changed; lock record `docs/planning/locks/FEAT-236-v0.12.2.json`.
+  14. 0.12.3 · 2026-12-27 · the dependency lines and the table of §4 follow the final Watchlist page (FEAT-244 to FEAT-250 are new); no criterion and no test case changes; lock record `docs/planning/locks/FEAT-236-v0.12.3.json`.
+  15. 0.12.4 · 2026-12-27 · the list of operations in §4: getLiquidity leaves the line of bond_position, a duplicate key of the contract had put it under Load More (FEAT-044); no criterion and no test case changes; lock record `docs/planning/locks/FEAT-236-v0.12.4.json`.
+  16. 0.12.5 · 2026-12-28 · the lines of §4 name markChangesSeen (FE-D-51, FEAT-047); no criterion and no test case changes; lock record `docs/planning/locks/FEAT-236-v0.12.5.json`.
 
 ### Handoff checklist (requirements checklist 09, version 1.0.0)
 

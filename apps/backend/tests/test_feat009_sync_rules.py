@@ -3,7 +3,9 @@ from decimal import Decimal
 
 import pytest
 import sources
-from backend.src.features.sync import rules
+from backend.src.features.sync import names, rules
+from backend.src.features.sync.limits import checked
+from stored import first_fetch
 
 assert sources
 
@@ -24,7 +26,8 @@ assert sources
     ],
 )
 def test_FEAT009_percent(raw, want):
-    assert rules.percent(raw) == (None if want is None else Decimal(want))
+    rate = checked(rules.SourceFacts("nse", coupon_percent=rules.percent(raw)))[0].coupon_percent
+    assert rate == (None if want is None else Decimal(want))
 
 
 @pytest.mark.parametrize(
@@ -147,12 +150,12 @@ def test_FEAT009_outlook(raw, want):
     ],
 )
 def test_FEAT009_company_names(one, other, same):
-    assert (rules.company_key(one) == rules.company_key(other)) is same
+    assert (names.company_key(one) == names.company_key(other)) is same
 
 
 @pytest.mark.parametrize("name", ["Power Ltd", "Power Limited", "Power Pvt. Ltd.", "POWER PRIVATE LIMITED"])
 def test_FEAT009_a_name_without_its_legal_words(name):
-    assert rules.without_legal_words(name).lower() == "power"
+    assert names.without_legal_words(name).lower() == "power"
 
 
 @pytest.mark.parametrize(
@@ -167,5 +170,5 @@ def test_FEAT009_XC32_TC175_a_bond_without_an_end_date_gets_no_invented_dates():
     endless = rules.SourceFacts(
         source="nse", isin="INE062A08413", payout_cycle="annual", maturity_on=rules.day("31-Dec-9999")
     )
-    found = rules.merge("INE062A08413", [endless], dt.date(2026, 12, 26))
+    found = first_fetch("INE062A08413", [endless], dt.date(2026, 12, 26))
     assert (found.facts.maturity_on, found.next_interest) == (None, None)

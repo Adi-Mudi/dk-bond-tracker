@@ -30,14 +30,15 @@ void main() {
       words.notFoundMessage:
           'No bond website knows this ISIN. Check each letter and number.',
       words.offlineMessage: 'No internet. Turn on Wi-Fi or mobile data.',
-      words.noAnswerMessage: 'Bond websites did not answer. Wait a minute.',
+      words.noAnswerMessage: 'Bond websites down. Tap Fetch again.',
+      words.noAnswerWait(45):
+          'Bond websites down. Tap Fetch again in 45 seconds.',
+      words.noAnswerWait(1): 'Bond websites down. Tap Fetch again in 1 second.',
       words.appErrorMessage: 'The app had a problem. Please try again.',
       words.lookupWait(45):
           'A bond website asked us to wait. Try again in 45 seconds.',
       words.unratedNote:
           'No agency has rated this bond. Treat it as high risk.',
-      words.agenciesDiffer('CRISIL AA, CARE A+'):
-          'Agencies differ: CRISIL AA, CARE A+',
       words.ratingUnknownNote: 'Rating not known. Tap Fetch again.',
       words.lowRatingNote: 'High risk: you may not get your money back.',
       words.unsecuredNote: 'No assets protect your money.',

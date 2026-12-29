@@ -5,7 +5,9 @@ from decimal import Decimal
 
 from backend.src.features.sync.gateways.config import SourceConfig
 from backend.src.features.sync.gateways.engine import Pages, cell, pick, rows
-from backend.src.features.sync.rules import SourceFacts, SourceFailed, Subject, text
+from backend.src.features.sync.money_risks import deep_discount
+from backend.src.features.sync.rules import SourceFacts, SourceFailed, Subject
+from backend.src.shared.texts import text
 
 LAST_ALLOTMENT = re.compile(r"UPTO\W*\d{2}\s?[A-Z]{2,4}\s?\d{2}(?:\d{2})?(?=FV|LOA|(?![A-Z0-9]))")
 DATE = re.compile(
@@ -67,17 +69,19 @@ def read(pages: Pages, subject: Subject, config: SourceConfig) -> SourceFacts | 
     named_by_issue_date = config.table("named_by_issue_date")
     code = subject.isin[7:9] if subject.isin.startswith("INE") else ""
     government = "GOVERNMENT" in kind or subject.isin[2].isdigit()
+    by_code = code in named_by_issue_date
+    ending = None if by_code else maturity(description, config.table("months"), government)
     return SourceFacts(
         source=config.code,
         isin=subject.isin,
         company=company,
         bond_name=name or None,
         issuer_type=(
-            named_by_issue_date[code] or None
-            if code in named_by_issue_date
-            else issuer_type(kind, description, config.table("kinds"))
+            named_by_issue_date[code] or None if by_code else issuer_type(kind, description, config.table("kinds"))
         ),
         face_value_minor=face_value(description, config.table("amounts")),
         coupon_percent=coupon(description),
-        maturity_on=None if code in named_by_issue_date else maturity(description, config.table("months"), government),
+        maturity_on=ending,
+        no_end_date=("PERPETUAL" in description and ending is None) or None,
+        deep_discount=deep_discount(kind, description),
     )

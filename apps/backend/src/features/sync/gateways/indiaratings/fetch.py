@@ -5,7 +5,8 @@ from typing import Any
 from backend.src.features.sync.gateways.config import SourceConfig
 from backend.src.features.sync.gateways.engine import Pages, Session, cell, find_companies, pick
 from backend.src.features.sync.gateways.tables import named_rows, rows_of_bond
-from backend.src.features.sync.rules import NO_END_YEAR, SourceFailed, Subject, without_legal_words
+from backend.src.features.sync.names import without_legal_words
+from backend.src.features.sync.rules import NO_END_YEAR, SourceFailed, Subject
 
 
 def released_on(release: Mapping[str, Any], config: SourceConfig) -> dt.date | None:

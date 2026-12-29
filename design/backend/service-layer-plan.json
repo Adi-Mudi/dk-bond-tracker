@@ -2,15 +2,15 @@
   "id": "backend_service_layer_plan",
   "kind": "backend_design_service_plan",
   "title": "Service layer plan — functions, own tables, projections, called services and gateways per service",
-  "version": "2.2.4+twelve-websites",
+  "version": "2.5.0+sync-shows-what-changed",
   "status": "draft",
   "stage": 1,
   "generated_by": "tools/be-design/gen_plans.py",
   "sources": [
-    "contracts/openapi.yaml v0.6.0",
+    "contracts/openapi.yaml v0.7.0",
     "design/db/coverage/crud-matrix.csv",
     "docs/planning/feature-inventory.html",
-    "design/backend/layers/layers.json 2.2.2+twelve-websites"
+    "design/backend/layers/layers.json 2.4.0+last-look-at-a-bond"
   ],
   "rules": [
     "A service is the only place for business rules; it never builds SQL and never opens a network connection itself.",
@@ -58,38 +58,51 @@
       "functions": [
         "get_bonds",
         "create_bond",
+        "update_bond",
         "delete_watch_bond",
         "move_bond",
         "get_bond_facts",
         "browse_facts",
         "lookup_isin",
         "apply_lookup",
+        "get_watch_detail",
         "get_watch_months",
+        "get_liquidity",
+        "mark_changes_seen",
+        "set_watch_sort",
         "refresh_watchlist"
       ],
       "owns_tables": {
-        "watchlist_entry": "RUD"
+        "app_settings": "RU",
+        "watchlist_entry": "CRUD"
       },
       "reads_by_projection": [
+        "alert",
         "bond_instrument",
         "bond_position",
         "data_source",
         "fetch_run",
         "holding",
+        "instrument_change",
         "issuer_company",
+        "market_day",
+        "market_trade",
         "monthly_payment",
         "source_snapshot"
       ],
       "writes_via_service": {
-        "issuer_company": "SyncService (CU)",
-        "bond_instrument": "SyncService (CU)",
-        "bond_position": "PortfolioService (UD)",
+        "issuer_company": "SyncService (CUD)",
+        "bond_instrument": "SyncService (CUD)",
+        "instrument_rating": "SyncService (CUD)",
+        "bond_position": "PortfolioService (CUD)",
         "holding": "PortfolioService (C)",
         "monthly_payment": "PortfolioService (C)",
         "fetch_run": "SyncService (C)",
-        "source_snapshot": "SyncService (C)",
+        "source_snapshot": "SyncService (CD)",
         "change_log": "shared audit recorder",
-        "instrument_change": "SyncService (C)"
+        "instrument_change": "SyncService (CD)",
+        "market_day": "SyncService (CUD)",
+        "market_trade": "SyncService (CD)"
       },
       "calls_services": [
         "SyncService",
@@ -103,7 +116,6 @@
       "level": 1,
       "functions": [
         "get_bond",
-        "update_bond",
         "get_bond_detail",
         "get_bond_history",
         "refresh_bond_facts",
@@ -116,7 +128,7 @@
         "get_payout_schedule"
       ],
       "owns_tables": {
-        "bond_position": "CU",
+        "bond_position": "U",
         "holding": "R",
         "monthly_payment": "RU"
       },
@@ -174,7 +186,8 @@
       "reads_by_projection": [
         "app_settings",
         "fetch_run",
-        "holding"
+        "holding",
+        "watchlist_entry"
       ],
       "writes_via_service": {},
       "calls_services": [
@@ -203,6 +216,7 @@
       "writes_via_service": {
         "issuer_company": "SyncService (CU)",
         "bond_instrument": "SyncService (CU)",
+        "instrument_rating": "SyncService (CU)",
         "bond_position": "PortfolioService (C)",
         "watchlist_entry": "WatchlistService (C)",
         "fetch_run": "SyncService (C)",
@@ -272,10 +286,13 @@
       "owns_tables": {
         "data_source": "via other features or jobs",
         "issuer_company": "via other features or jobs",
-        "bond_instrument": "U",
+        "bond_instrument": "RU",
+        "instrument_rating": "via other features or jobs",
         "fetch_run": "CR",
         "source_snapshot": "C",
-        "instrument_change": "C"
+        "instrument_change": "CR",
+        "market_day": "via other features or jobs",
+        "market_trade": "via other features or jobs"
       },
       "reads_by_projection": [],
       "writes_via_service": {},

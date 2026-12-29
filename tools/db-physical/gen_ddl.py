@@ -21,8 +21,8 @@ for n in order:
         s=f"  {f['name']} {f['type']}"
         if f['notNull'] and not (len(pk)==1 and f['primary']): s+=" NOT NULL"
         if f['notNull'] and len(pk)==1 and f['primary']: s+=" NOT NULL"
-        g=re.search(r'GENERATED ALWAYS AS \((.*)\) STORED$', f['comment'])
-        if g: s+=f" GENERATED ALWAYS AS ({g.group(1)}) STORED"
+        g=re.search(r'GENERATED ALWAYS AS \((.*)\) (STORED|VIRTUAL)$', f['comment'])
+        if g: s+=f" GENERATED ALWAYS AS ({g.group(1)}) {g.group(2)}"
         elif f['default']: s+=f" DEFAULT {f['default']}"
         if f.get('check'): s+=f"\n    CONSTRAINT ck_{n}_{f['name']} CHECK ({f['check']})"
         cols.append(s)

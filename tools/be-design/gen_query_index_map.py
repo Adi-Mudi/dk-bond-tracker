@@ -11,7 +11,7 @@ import contextlib, io, json, os, re, runpy, sqlite3, sys
 W = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 P = lambda *a: os.path.join(W, *a)
 OUT = P("design/backend/data-access/query-index-map.json")
-VER = "1.0.6+files-moved-to-the-new-folder-plan"
+VER = "1.3.0+sync-shows-what-changed"
 
 argv = sys.argv[:]
 sys.argv = ["p3_workload.py", P("design/db/erd/physical_erd.json")]
@@ -19,6 +19,9 @@ with contextlib.redirect_stdout(io.StringIO()):
     g = runpy.run_path(P("tools/db-physical/p3_workload.py"))
 sys.argv = argv
 c, U = g["c"], g["U"]
+have = {r[0] for r in c.execute("SELECT name FROM sqlite_master WHERE type = 'view'")}
+for name, text in [(m[1], m[0]) for m in re.finditer(r"CREATE VIEW (\w+) AS.*?;\n", open(P("design/db/schema.sql"), encoding="utf-8").read(), re.S)]:
+    if name not in have: c.execute(text)
 
 # (id, repository method, used by, SQL with named parameters, sample parameters, note)
 Q = [
@@ -38,7 +41,7 @@ Q = [
  ("R6", "monthly_payment.page_of_holding", "getPayments page (DB Q5, keyset)",
   "SELECT id, payout_month, cycle_number, received_minor FROM monthly_payment WHERE holding_id = :h AND (payout_month, id) > (:k, :id) ORDER BY payout_month, id LIMIT :n",
   {"h": U("P", 7), "k": "", "id": "", "n": 101}, ""),
- ("R7", "alert.feed_page", "getAlerts page, getDashboard recentAlerts (DB Q6, keyset)",
+ ("R7", "alert.feed_page", "getDashboard recentAlerts (DB Q6, keyset)",
   "SELECT id, alert_type, severity, title, raised_at FROM alert WHERE dismissed_at IS NULL AND raised_at > :cleared AND (raised_at, id) < (:k, :id) ORDER BY raised_at DESC, id DESC LIMIT :n",
   {"cleared": 0, "k": 9e18, "id": "~", "n": 51}, "the index gives the order of the first sort key; only rows that tie on it are sorted by id (temporary b-tree for the last ORDER BY term), within the LIMIT"),
  ("R8", "alert.purge_batch", "midnight_job_run alert retention (DB Q7, batch of 500)",
@@ -51,9 +54,9 @@ Q = [
  ("R11", "bond_position.linked_to_goal", "getGoalDetail linkedBonds (DB Q11)",
   "SELECT id, bond_instrument_id, planned_amount_minor FROM bond_position WHERE goal_id = :g LIMIT 500", {"g": U("G", 1)},
   "the heavy load has no goals, so ANALYZE makes the planner scan; with goals it uses ix_bond_position_goal_id (DB test_p3_indexes.py)"),
- ("R12", "bond_position.watching_page", "getBonds page, view watching (DB Q12, keyset)",
-  "SELECT p.id, p.bond_instrument_id, p.broker_name, p.saved_at FROM bond_position p JOIN watchlist_entry w ON w.bond_position_id = p.id WHERE w.moved_at IS NULL AND (p.saved_at, p.id) > (:k, :id) ORDER BY p.saved_at, p.id LIMIT :n",
-  {"k": 0, "id": "", "n": 101}, "≤ 400 positions: scan of watchlist_entry, primary-key lookup of each position"),
+ ("R12", "bond_position.watched", "getBonds, view watching; the engine works out the status and cuts the pages by company (FEAT-022)",
+  "SELECT p.id, p.bond_instrument_id, p.own_values, f.company_name, f.maturity_on FROM bond_position p JOIN v_bond_fact f ON f.bond_position_id = p.id JOIN v_bond_position v ON v.bond_position_id = p.id WHERE v.watch_state = 'watching' AND v.is_active ORDER BY p.saved_at, p.id",
+  {}, "≤ 400 positions, all read once: the counts and the order need every row"),
  ("R13", "goal.page", "getGoals page (keyset)",
   "SELECT id, goal_name, monthly_amount_minor, start_on, end_on, goal_status FROM goal WHERE (start_on, id) > (:k, :id) ORDER BY start_on, id LIMIT :n",
   {"k": "", "id": "", "n": 101}, "≤ 20 goals (inputs §8): a scan is cheaper than any index"),
@@ -65,7 +68,7 @@ Q = [
   {"q": "%abc%", "n": 101}, "a contains-search cannot use a b-tree index; ≤ 400 instruments + 400 companies"),
  ("R16", "monthly_payment.update_versioned", "updatePayment (optimistic, S5-L1-1.4)",
   "UPDATE monthly_payment SET note = :note WHERE id = :id AND row_version = :v", {"note": "x", "id": U("M", 1), "v": 1}, ""),
- ("R17", "holding.update_versioned", "updateBond holding part (primary key bond_position_id)",
+ ("R17", "holding.update_versioned", "changes of a holding (primary key bond_position_id); updateBond refuses a bought bond",
   "UPDATE holding SET broker_ref = :r WHERE bond_position_id = :id AND row_version = :v", {"r": "x", "id": U("P", 7), "v": 1}, ""),
  ("R18", "job_run.claim", "every MaintenanceService job: midnight_job_run, watchlist_expiry, alert_rules, sync_on_the_auto_fetch_setting, update_check, feedback_outbox_retry (S5-L2-4.7)",
   "INSERT INTO job_run (id, job_type, run_on, started_at, created_at, updated_at) VALUES (:id, :t, :d, :now, :now, :now) ON CONFLICT (job_type, run_on) DO UPDATE SET run_outcome = 'running', attempt_number = attempt_number + 1, started_at = excluded.started_at, finished_at = NULL WHERE job_run.run_outcome = 'failed' OR (job_run.run_outcome = 'running' AND job_run.started_at < :stale_before)",
@@ -91,6 +94,35 @@ Q = [
   "SELECT (SELECT COUNT(*) FROM bond_position), (SELECT COUNT(*) FROM goal)", {}, "once per restore, at most some hundred rows: scan"),
  ("R28", "app_settings.set_drive_connected", "oauthCallback (Drive grant stored), disconnectDrive (the time of the last backup stays) (optimistic, S5-L1-1.4)",
   "UPDATE app_settings SET is_drive_connected = :c WHERE id = :id AND row_version = :v", {"c": 1, "id": "0" * 26, "v": 1}, ""),
+ ("R29", "alert.feed", "getAlerts (FEAT-006): every alert that stands, the dangerous first; the engine cuts the page",
+  "SELECT id, severity, raised_at, new_grade FROM alert WHERE dismissed_at IS NULL AND ended_at IS NULL ORDER BY CASE severity WHEN 'Danger' THEN 0 WHEN 'Mismatch' THEN 1 ELSE 2 END, raised_at DESC, id DESC", {},
+  "every alert that stands is counted for the chips: scan and sort"),
+ ("R30", "alert.open_lowerings", "createBond, lookupIsin, refreshWatchlist: the alerts of one bond that no later rating ended",
+  "SELECT id, rating_agency, agency_name, new_grade, changed_on FROM alert WHERE bond_instrument_id = :b AND direction = 'downgrade' AND new_grade IS NOT NULL AND ended_at IS NULL ORDER BY raised_at, id", {"b": U("B", 7)},
+  "a few alerts of one bond"),
+ ("R31", "bond_instrument.watched_isins", "refreshWatchlist: the bond asked longest ago first",
+  "SELECT DISTINCT b.isin, b.last_fetched_at FROM bond_instrument b JOIN v_bond_position v ON v.bond_instrument_id = b.id WHERE v.watch_state = 'watching' AND v.is_active ORDER BY coalesce(b.last_fetched_at, 0), b.isin", {},
+  "≤ 400 positions, once for each Sync"),
+ ("R32", "fetch_run.last_sync", "getSyncState after a start",
+  "SELECT max(finished_at) FROM fetch_run WHERE trigger_code = 'refreshIcon' AND run_outcome <> 'failed'", {}, "once after a start: scan"),
+ ("R33", "market_day.known_days", "getLiquidity, getBonds, the reading of the trading days",
+  "SELECT trade_on, day_outcome, read_at FROM market_day", {}, "about 35 rows, all of them needed: scan"),
+ ("R34", "market_trade.of_bond", "getLiquidity, lookupIsin, getBonds, getWatchDetail",
+  "SELECT t.trade_on, t.bonds_traded, t.value_minor, t.trades, t.last_price_minor FROM market_day d JOIN market_trade t ON t.trade_on = d.trade_on AND t.isin = :i WHERE d.trade_on BETWEEN :a AND :b ORDER BY d.trade_on DESC",
+  {"i": "INE000A07018", "a": "2026-11-01", "b": "2026-12-18"}, ""),
+ ("R35", "market_day.drop_before", "the reading of the trading days", "DELETE FROM market_day WHERE trade_on < :on", {"on": "2026-11-01"}, ""),
+ ("R36", "app_settings.watchlist_sort", "getBonds without a sort: the order the owner chose (FEAT-045)",
+  "SELECT watchlist_sort FROM app_settings", {}, "single-row table (trigger ONE)"),
+ ("R37", "app_settings.keep_watchlist_sort", "setWatchSort (FEAT-045)",
+  "UPDATE app_settings SET watchlist_sort = :s WHERE watchlist_sort <> :s", {"s": "company"}, "single-row table (trigger ONE)"),
+ ("R38", "instrument_change.moments", "getBonds, getWatchDetail: first Save, last look and last Fetch of a bond (FEAT-047)",
+  "SELECT b.id, coalesce((SELECT min(p.saved_at) FROM bond_position p WHERE p.bond_instrument_id = b.id), 0), coalesce(b.changes_seen_at, 0), coalesce(b.last_fetched_at, 0) FROM bond_instrument b WHERE b.isin = :i", {"i": "INE002A08534"}, "both by an index"),
+ ("R39", "instrument_change.changes_after", "getBonds, getWatchDetail: what the websites changed since (FEAT-047)",
+  "SELECT changed_field, old_value, new_value, changed_at FROM instrument_change WHERE bond_instrument_id = :b AND changed_at > :at ORDER BY changed_at, id", {"b": "0" * 26, "at": 0}, "only the rows of one bond"),
+ ("R40", "bond_instrument.keep_seen", "markChangesSeen (FEAT-047)",
+  "UPDATE bond_instrument SET changes_seen_at = max(:at, coalesce((SELECT max(h.changed_at) FROM instrument_change h WHERE h.bond_instrument_id = bond_instrument.id), 0)) WHERE isin = :i", {"at": 1, "i": "INE002A08534"}, "one row by its ISIN"),
+ ("R41", "instrument_change.free_moment", "refreshBondFacts, triggerSync: a moment after the last change, look and Save (FEAT-047)",
+  "SELECT max(coalesce((SELECT max(h.changed_at) FROM instrument_change h WHERE h.bond_instrument_id = b.id), 0), coalesce((SELECT min(p.saved_at) FROM bond_position p WHERE p.bond_instrument_id = b.id), 0), coalesce(b.changes_seen_at, 0)) FROM bond_instrument b WHERE b.id = :b", {"b": "0" * 26}, "only the rows of one bond"),
 ]
 
 def plan(sql, p):

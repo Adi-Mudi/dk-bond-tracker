@@ -97,8 +97,15 @@ class Reference(Base):
         self.refused(self.bond, "B9", "INE999Z07238", "C1", code="L4-4")
     def test_isin_never_changes_and_master_never_deleted(self):
         self.refused(self.c.execute, "UPDATE bond_instrument SET isin = 'INE601U07999' WHERE id = ?", (uid("B1"),), code="B10")
+        self.watch("P3", "B3")
         self.refused(self.c.execute, "DELETE FROM bond_instrument WHERE id = ?", (uid("B3"),), code="CRUD")
         self.refused(self.c.execute, "DELETE FROM issuer_company WHERE id = ?", (uid("C2"),), code="CRUD")
+    def test_a_bond_that_nobody_holds_or_watches_can_go(self):
+        self.c.execute("INSERT INTO instrument_change(id, bond_instrument_id, data_source_id, changed_field, changed_at) VALUES (?,?,?,?,?)", (uid("IC"), uid("B3"), SRC, "credit_rating", 1))
+        self.refused(self.c.execute, "DELETE FROM issuer_company WHERE id = ?", (uid("C2"),), code="CRUD")
+        self.c.execute("DELETE FROM instrument_change WHERE bond_instrument_id = ?", (uid("B3"),))
+        self.c.execute("DELETE FROM bond_instrument WHERE id = ?", (uid("B3"),))
+        self.c.execute("DELETE FROM issuer_company WHERE id = ?", (uid("C2"),))
 
 class B1_OneActivePerCompany(Base):
     def test_other_isin_same_company_blocked(self):
@@ -162,8 +169,12 @@ class B7_FillOnce(Base):
         self.c.execute("INSERT INTO goal(id, goal_name, monthly_amount_minor, start_on, end_on, goal_status) VALUES (?,?,?,?,?,?)", (uid("G"), "Car", 100, "2026-01-01", "2027-01-01", "active"))
         self.watch("P1", "B1", broker_name=None)
         self.c.execute("UPDATE bond_position SET goal_id = ?, broker_name = 'Coin', planned_quantity = 50", (uid("G"),))   # empty -> filled
-        self.refused(self.c.execute, "UPDATE bond_position SET broker_name = 'Zerodha'", code="B7")
+        self.c.execute("UPDATE bond_position SET broker_name = 'Zerodha', planned_quantity = 60")                          # watched: it can change (FEAT-242)
+        self.refused(self.c.execute, "UPDATE bond_position SET goal_id = NULL", code="B7")
         self.refused(self.c.execute, "UPDATE bond_position SET saved_at = 99", code="B7")
+        self.move("P1")
+        self.refused(self.c.execute, "UPDATE bond_position SET broker_name = 'Coin'", code="B7")
+        self.refused(self.c.execute, "UPDATE bond_position SET own_values = '{}'", code="B7")
     def test_holding(self):
         self.watch("P1", "B1"); self.move("P1")
         self.c.execute("UPDATE holding SET credit_day = 15")
@@ -196,8 +207,8 @@ class B11_B12_History(Base):
     def test_append_only(self):
         self.c.execute("INSERT INTO instrument_change(id, bond_instrument_id, data_source_id, changed_field, changed_at) VALUES (?,?,?,?,?)", (uid("IC"), uid("B1"), SRC, "credit_rating", 1))
         self.refused(self.c.execute, "UPDATE instrument_change SET new_value = 'AA'", code="B11")
-        self.refused(self.c.execute, "DELETE FROM instrument_change", code="B11")
         self.watch("P1", "B1")
+        self.refused(self.c.execute, "DELETE FROM instrument_change", code="B11")
         self.c.execute("INSERT INTO change_log(id, bond_position_id, action_code, actor, logged_at) VALUES (?,?,?,?,?)", (uid("CL"), uid("P1"), "saved", "user", 1))
         self.refused(self.c.execute, "UPDATE change_log SET actor = 'job'", code="B11")
         self.move("P1")

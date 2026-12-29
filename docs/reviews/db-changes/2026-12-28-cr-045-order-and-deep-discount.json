@@ -1,0 +1,28 @@
+{
+ "id": "CR-045",
+ "title": "The order of the Watchlist and deep discount bonds, database version 4",
+ "date": "2026-12-28",
+ "by": "Claude, for the Developer (PROVISIONAL)",
+ "feature": "FEAT-242",
+ "decision": "FE-D-42, FE-D-44 (the Developer, 2026-12-28); design/db/adr/0017-the-order-of-the-watchlist-and-deep-discount.md",
+ "contract_change": "CR-API-29",
+ "risk": "low: three columns are added; no row, table, view, index or trigger changes",
+ "changes": [
+  {
+   "what": "app_settings.watchlist_sort (monthsLeft, expectedYield, company; never empty, monthsLeft at first)",
+   "where": "db/on-device/v004/010_sort_and_deep_discount.sql, design/db/erd/ (through the DrawDB MCP)"
+  },
+  {
+   "what": "bond_instrument.is_deep_discount and source_snapshot.is_deep_discount (1, or empty when no website said it)",
+   "where": "db/on-device/v004/010_sort_and_deep_discount.sql, design/db/erd/ (through the DrawDB MCP)"
+  }
+ ],
+ "why_a_new_version": "version 3 is on the Developer's phone since 2026-12-28 and is never changed again",
+ "proof": [
+  "apps/backend/tests/test_feat045_version_4.py",
+  "tests/integration/test_p6_migrations.py",
+  "tools/db-changelog/build_changelog.py --check",
+  "tools/db-design/gen_coverage.py --check",
+  "tools/db-design/gen_locks.py --check"
+ ]
+}

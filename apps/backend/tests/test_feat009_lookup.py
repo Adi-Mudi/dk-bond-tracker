@@ -18,7 +18,6 @@ from dataclasses import replace
 from pathlib import Path
 
 import httpx
-import jsonschema
 import pytest
 import yaml
 
@@ -29,6 +28,7 @@ from backend.src.app import build
 from backend.src.features.sync.gateways import Engines, load_engines
 from backend.src.shared import logging as log
 from backend.src.shared.config import Settings
+from contract_help import assert_schema
 
 CHANGELOG = ROOT / "db/on-device"
 FIXTURE = ROOT / "design/integration/fixtures/nsdl/nsdl_web_api_ine002z08143.json"
@@ -118,16 +118,8 @@ def lookup(client, headers, isin):
     return client.get("/watch/lookup", query_string={} if isin is None else {"isin": isin}, headers=headers)
 
 
-def lookup_schema() -> dict:
-    """lookup.json with the shared types of the contract folder put inside it."""
-    folder = ROOT / "contracts"
-    shared = json.loads((folder / "shared-conventions.json").read_text(encoding="utf-8"))
-    text = (folder / "schemas/lookup.json").read_text(encoding="utf-8").replace("../shared-conventions.json#", "#")
-    return {**json.loads(text), "$defs": shared["$defs"]}
-
-
 def assert_contract(body: dict) -> None:
-    jsonschema.Draft202012Validator(lookup_schema()).validate(body)
+    assert_schema("lookup.json", body)
 
 
 def test_FEAT009_AC1_TC1_found(engine):
@@ -165,8 +157,10 @@ def test_FEAT009_AC2_TC4_not_found(engine):
     assert answer.status_code == 200
     assert_contract(body)
     assert (body["isin"], body["state"], body["isinLocked"]) == (UNKNOWN, "notFound", False)
-    assert body["agencyRatings"] == []
-    assert all(body[name] is None for name in FACTS if name != "agencyRatings")
+    lists = ("agencyRatings", "ratingSignals", "ratingHistory", "negativeWatches")
+    assert [body[name] for name in lists] == [[]] * 4
+    assert (body["noEndDate"], body["agenciesDiffer"]) == (False, False)
+    assert all(body[name] is None for name in (*FACTS, "agencyName", "assetCover") if name != "agencyRatings")
 
 
 def test_FEAT009_AC3_TC6_no_network_is_502(engine):
@@ -261,6 +255,16 @@ def test_FEAT009_XC6_TC27_no_nonce_is_401_and_no_source_call(engine):
     assert events(folder, "auth_failed") and not events(folder, "outbound_call")
     assert sources.calls == []
     assert events(folder, "request_summary")[0]["operationId"] == "lookupIsin"
+
+
+def test_FEAT240_XC30_TC107_a_stored_bond_without_the_nonce_is_401(engine):
+    client, headers, sources, _ = engine
+    assert lookup(client, headers, FOUND).status_code == 200
+    asked = len(sources.calls)
+    answer = client.get("/watch/lookup", query_string={"isin": FOUND})
+    assert answer.status_code == 401
+    assert not {"assetCover", "rating", "agencyRatings", "ratingSignals", "ratingHistory"} & set(answer.get_json())
+    assert len(sources.calls) == asked
 
 
 def test_FEAT009_XC7_TC28_a_save_with_an_official_fact_is_refused():
@@ -362,7 +366,8 @@ def test_FEAT009_edge2_a_saved_isin_carries_the_duplicate_flag_and_its_broker(en
     assert (other["duplicateInWatchlist"], other["existingBroker"]) == (None, None)  # notFound: no facts, no flag
 
 
-def test_FEAT009_edge12_a_lookup_stores_nothing(engine):
+def test_FEAT009_edge12_TC1_a_lookup_makes_no_watchlist_entry(engine):
+    """The facts of the websites are stored since FEAT-237; the owner's tables stay as they are."""
     client, headers, _, folder = engine
     import sqlite3
 
@@ -370,7 +375,7 @@ def test_FEAT009_edge12_a_lookup_stores_nothing(engine):
         with sqlite3.connect(folder / "bonds.db") as db:
             return [db.execute(f"SELECT count(*) FROM {t}").fetchone()[0] for t in TABLES]  # noqa: S608 - fixed names
 
-    TABLES = ("issuer_company", "bond_instrument", "fetch_run", "source_snapshot", "instrument_change")
+    TABLES = ("bond_position", "watchlist_entry", "holding", "monthly_payment", "goal", "change_log")
     before = counts()
     lookup(client, headers, FOUND)
     assert counts() == before
@@ -381,7 +386,7 @@ def test_FEAT009_contract_names_the_operation():
     assert spec["paths"]["/watch/lookup"]["get"]["operationId"] == "lookupIsin"
     from backend.src.features.watchlist import controller
 
-    assert controller.OPERATIONS == {"lookupIsin": ("GET", "/watch/lookup")}
+    assert controller.OPERATIONS["lookupIsin"] == ("GET", "/watch/lookup")
 
 
 def test_FEAT009_XC3_a_gzip_page_over_the_cap_after_decoding_is_502(engine):

@@ -202,20 +202,22 @@ class ApiClient {
     );
   }
 
-  /// A random UUID, version 4.
-  String newKey() {
-    final b = [for (var i = 0; i < 16; i++) _random.nextInt(256)];
-    b[6] = b[6] & 0x0f | 0x40;
-    b[8] = b[8] & 0x3f | 0x80;
-    final hex = [for (final x in b) x.toRadixString(16).padLeft(2, '0')].join();
-    return [
-      hex.substring(0, 8),
-      hex.substring(8, 12),
-      hex.substring(12, 16),
-      hex.substring(16, 20),
-      hex.substring(20),
-    ].join('-');
-  }
+  String newKey() => randomKey(_random);
+}
+
+/// A random UUID, version 4.
+String randomKey(Random random) {
+  final b = [for (var i = 0; i < 16; i++) random.nextInt(256)];
+  b[6] = b[6] & 0x0f | 0x40;
+  b[8] = b[8] & 0x3f | 0x80;
+  final hex = [for (final x in b) x.toRadixString(16).padLeft(2, '0')].join();
+  return [
+    hex.substring(0, 8),
+    hex.substring(8, 12),
+    hex.substring(12, 16),
+    hex.substring(16, 20),
+    hex.substring(20),
+  ].join('-');
 }
 
 /// The engine for all features; main.dart fills it in.

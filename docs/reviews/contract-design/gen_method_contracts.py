@@ -83,9 +83,9 @@ FETCH = 'fetch merge through SyncService: fetch_run + source_snapshot + bond_ins
 # operation descriptions). change_log records POSITION actions only (saved / moved / fieldFilled / limitOverride /
 # paymentRecorded), so it appears only on those operations.
 WRITES = {
-    'createBond': 'issuer_company + bond_instrument + bond_position + watchlist_entry + change_log (saved), one unit of work',
-    'updateBond': 'bond_position (filled fields) + change_log (fieldFilled)',
-    'deleteWatchBond': 'deletes watchlist_entry + its bond_position (its change_log rows go with the position)',
+    'createBond': 'issuer_company + bond_instrument (only when nobody fetched the bond) + bond_position + watchlist_entry + change_log (saved, fieldFilled) + alert (a lowered rating that already stands), one unit of work',
+    'updateBond': 'bond_position (the fields of the owner of this entry; own_values of every watched entry of the bond) + change_log (fieldFilled)',
+    'deleteWatchBond': 'deletes change_log + watchlist_entry + bond_position of the entry; with the last entry of the bond also its facts, ratings, history and alerts through SyncService (DBC-32), one unit of work',
     'moveBond': 'holding + monthly_payment × N (payout schedule) + bond_position + watchlist_entry.moved_at + change_log (moved; limitOverride when acknowledged), one commit; holding / monthly_payment / bond_position written through PortfolioService',
     'removeInvalidBond': 'deletes the invalid candidate row (bond_position / watchlist_entry); a held row is refused (409)',
     'setListingStatus': 'bond_instrument listing status through SyncService (not called by the version 1 app)',
@@ -95,6 +95,8 @@ WRITES = {
     'updateGoal': 'goal only', 'archiveGoal': 'goal only (archived flag)',
     'dismissAlert': 'alert (dismissed)', 'markAllAlertsRead': 'alert read watermark (rows kept)', 'clearAlerts': 'alert cleared-through watermark (rows kept)',
     'updatePrefs': 'app_settings (settings column group)',
+    'setWatchSort': 'app_settings.watchlist_sort only (query R37 app_settings.keep_watchlist_sort; the trigger raises the row version of the settings)',
+    'markChangesSeen': 'bond_instrument.changes_seen_at only, through the sync feature (query R40 bond_instrument.keep_seen)',
     'autoFetchConsent': 'app_settings consent answer (query R21 app_settings.update_versioned); auto-fetch itself stays off in version 1 (DBC-12, COMING SOON)',
     'dismissUpdate': 'update_check (Later / Remind me tomorrow) — the update query is missing in query-index-map (hand-off HO-CT-06)',
     'oauthCallback': 'app_settings Google connection columns (the stored grant) — a GET with a side effect on purpose (catalog EX-13)',
@@ -108,17 +110,26 @@ WRITES = {
     'retryFeedback': 'feedback_outbox rows updated with the send result',
     'checkUpdates': 'update_check (latest result, at most once per 24 h) — the update query is missing in query-index-map (hand-off HO-CT-06)',
 }
-FETCHES = {'refreshBondFacts', 'refreshWatchlist', 'triggerSync', 'autoFetchSync', 'applyLookup'}
+FETCHES = {'lookupIsin', 'refreshBondFacts', 'refreshWatchlist', 'triggerSync', 'autoFetchSync', 'applyLookup'}
 # service-notes.json derives the transaction from the HTTP verb; these four follow what the method really writes
 # (contract checklist batch 5 round 3, OpenCode): the back-end record is locked, so the correction lives here.
 TX_OVERRIDE = {
+    'lookupIsin': 'write: the websites are asked first with no transaction open, then one `uow.write` stores their answers (DB W4) and one of its own clears old answers; then one `uow.read`',
+    'refreshWatchlist': 'read: the watched bonds; then the request ends and one worker asks for each bond outside a transaction, with one `uow.write` for each bond (DB W4)',
+    'getSyncState': 'none while the engine runs (state in memory); after a start one `uow.read` over fetch_run',
     'oauthCallback': 'write: the token exchange runs first with no transaction open, then one `uow.write` stores the grant (R21; ROLLBACK on any error)',
     'checkUpdates': 'read (R22), then the outside call with no transaction open, then one `uow.write` storing the result (update query to be added, HO-CT-06)',
     'restoreBackup': 'no row transaction: download and checks first, then every connection is closed, the checked copy replaces the empty database file in one atomic rename, and the connections open again',
     'checkExtraLock': 'no write transaction: reads the key from the SecretStore',
     'testEmailAlert': 'no write transaction: reads prefs (R20) in autocommit, then the outside call through OauthService',
 }
-NO_SAVE = {'checkExtraLock': 'nothing saved (compares the typed password with the key in the SecretStore)', 'testEmailAlert': 'nothing in the database; one test e-mail sent by calling OauthService (Gmail API, send-only grant)', 'lookupIsin': 'nothing saved (preview only)', 'searchEntities': 'nothing saved (local search; an exact ISIN may offer a fetch preview)'}
+NO_SAVE = {'checkExtraLock': 'nothing saved (compares the typed password with the key in the SecretStore)', 'testEmailAlert': 'nothing in the database; one test e-mail sent by calling OauthService (Gmail API, send-only grant)', 'searchEntities': 'nothing saved (local search; an exact ISIN may offer a fetch preview)'}
+
+
+# what a method does besides its own answer
+MORE = {'lookupIsin': 'no Watchlist Entry is made; one worker then reads the trading days of NSE that are missing (market_day, market_trade), one `uow.write` for each day'}
+# service-notes.json is locked and names the method after its operation; these have another name in the code
+IN_CODE = {'getBonds': 'all_watched', 'getWatchDetail': 'watch_detail', 'getWatchMonths': 'watch_months', 'getLiquidity': 'liquidity'}
 
 
 def side_effects(service, method, op):
@@ -130,6 +141,8 @@ def side_effects(service, method, op):
         out.append('writes: ' + FETCH)
     elif oid in NO_SAVE:
         out.append(NO_SAVE[oid])
+    if oid in MORE:
+        out.append(MORE[oid])
     m = re.search(r'Outside call: ([^.]+)\.', op.get('description', ''))
     if m:
         out.append('outside call: ' + m.group(1) + ' — before BEGIN or after COMMIT, never inside the transaction')
@@ -158,7 +171,7 @@ for s in notes['services']:
             if o['function'] in BACKUP_CODES:
                 errs = [e.replace('409 conflict', '409 ' + BACKUP_CODES[o['function']]) for e in errs]
             rows.append({
-                'service': s['service'], 'method': fn, 'door': f'{m} {path} ({op_id})',
+                'service': s['service'], 'method': fn, **({'in_code': IN_CODE[op_id]} if op_id in IN_CODE else {}), 'door': f'{m} {path} ({op_id})',
                 'inputs': inputs_of(op), 'output': output_of(op),
                 'errors_raised': errs or ['none (the service raises nothing; the edge answers ' + ', '.join(c for c in op['responses'] if c[0] in '45') + ')'],
                 'transaction': TX_OVERRIDE.get(op_id, o.get('transaction', '')), 'side_effects': side_effects(s['service'], m, op),

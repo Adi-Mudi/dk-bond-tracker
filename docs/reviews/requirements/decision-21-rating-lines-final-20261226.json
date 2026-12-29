@@ -1,0 +1,208 @@
+{
+ "id": "decision-21-rating-lines-final-20261226",
+ "kind": "review_record",
+ "title": "Decision 21: the rating lines final",
+ "version": "0.1.0-dev.1+rating-lines-final",
+ "date": "2026-12-26",
+ "author": "Claude (helper Builder 2), PROVISIONAL; not audited yet",
+ "order": "the Developer, 2026-12-26: \"rating-lines-final.html lock the design\" = FE-D-30, issue 525; built with FEAT-240. It completes FE-D-29 and changes \"none is hidden\" of FE-D-28 for one box; the records of the decisions 19 and 20 stay as they were written",
+ "places": [
+  {
+   "place": "design/frontend/stitch/confirmed/watchlist/watchlist_rating_lines_final.*",
+   "what": "the locked board, unchanged copy"
+  },
+  {
+   "place": "INDEX.json, STITCH_LOCK_REGISTRY.json, design/frontend/CHANGELOG.md",
+   "what": "one entry each; the older entries are locked by guard G-002"
+  },
+  {
+   "place": "docs/reviews/fe-design/developer-list.json; generated: front-end-gaps-report.html, post-v1/checkpoints.yaml",
+   "what": "FE-D-30; one sentence added to FE-D-28 and FE-D-29"
+  },
+  {
+   "place": "docs/planning/locks/front-end-design-v1.13.0.json",
+   "what": "new lock step, PROVISIONAL"
+  },
+  {
+   "place": "PRD, RTM",
+   "what": "WL-C26, WL-C29, WL-C31 and WL-C36 with new words, criteria and test cases; no requirement more"
+  },
+  {
+   "place": "docs/planning/feature-inventory.csv and .html, component-inventory.csv and .html",
+   "what": "FEAT-012, FEAT-240, W17, W18"
+  },
+  {
+   "place": "docs/planning/glossary.csv and .md",
+   "what": "new: Withdrawn; new words: Agencies differ, Raised, Rating history"
+  },
+  {
+   "place": "docs/planning/test-plan.md, user-docs-plan.md, requirements-plan.md",
+   "what": "two rows, the explanation, the counts"
+  },
+  {
+   "place": "docs/reviews/watchlist-order/order-proof.json",
+   "what": "one board part; FEAT-240 at WL-C29"
+  },
+  {
+   "place": "design/db/coverage, generated files",
+   "what": "CR-039, words only"
+  },
+  {
+   "place": "docs/specs/FEAT-240.md 0.9.0",
+   "what": "27 requirements, 36 criteria, 97 test cases; the points 17, 23 and 28 are closed; the points 31 to 36"
+  }
+ ],
+ "with_the_code": [
+  {
+   "place": "contracts/ (lookup, bond-master, openapi, changelog)",
+   "what": "ratingHistory gets withdrawn and ratedAgain, with an empty rating at withdrawn; agencyRatings stays complete, the app shortens it"
+  },
+  {
+   "place": "apps/backend: the function for the history",
+   "what": "the ended sentences of instrument_rating"
+  },
+  {
+   "place": "apps/frontend: the box of the agencies, the window, app_en.arb",
+   "what": "\"and 1 more agency\", \"and {count} more agencies\""
+  },
+  {
+   "place": "docs/specs/FEAT-009.md XC-42",
+   "what": "\"does not show\" becomes \"does not show on the form\""
+  }
+ ],
+ "not_needed": [
+  {
+   "place": "an SRS document",
+   "reason": "the project has none"
+  },
+  {
+   "place": "docs/planning/app-navigation.yaml",
+   "reason": "no new window"
+  },
+  {
+   "place": "a new requirement",
+   "reason": "four existing ones hold the new words"
+  },
+  {
+   "place": "DBC-29",
+   "reason": "the red box and a holding are unchanged"
+  },
+  {
+   "place": "a database change",
+   "reason": "the end of a rating and its day are stored by FEAT-237 in version 3"
+  },
+  {
+   "place": "finished, dated records (decisions 19 and 20, CR-037, CR-038)",
+   "reason": "history"
+  }
+ ],
+ "contradictions": [
+  {
+   "documents": "order of FE-D-30, point 4, against decision 19",
+   "contradiction": "\"The agency is not on the form\" against \"withdrawn after a lowering: the red box stays\"",
+   "proposal": "the red box stays, because it is never shortened; the agency leaves the Rating boxes, the list and the green box"
+  },
+  {
+   "documents": "WL-C29 against the window",
+   "contradiction": "\"SHALL not show\" against the row Withdrawn",
+   "proposal": "WL-C29 speaks of the form; the window names the end"
+  },
+  {
+   "documents": "three rows against \"a weaker one is always seen\"",
+   "contradiction": "a lowest rating older than two years can be missing in the Rating box and in the three rows",
+   "proposal": "it gets a fourth row under the three, and \"and … more agencies\" counts the rest; no new words"
+  },
+  {
+   "documents": "the board",
+   "contradiction": "no word for a rating after a withdrawal with the same grade",
+   "proposal": "grey \"Rated again\"; a lower or higher grade reads Lowered or Raised, as before"
+  },
+  {
+   "documents": "the websites",
+   "contradiction": "withdrawn, suspended and discontinued are three words",
+   "proposal": "one word: Withdrawn"
+  },
+  {
+   "documents": "three rows with one grade under \"Agencies differ\"",
+   "contradiction": "the agency that differs can be behind More",
+   "proposal": "keep it: a lower one is always seen, a better one is no danger"
+  },
+  {
+   "documents": "\"all of them are behind More\"",
+   "contradiction": "the window has the changes; the month of a rating that was only said again is not in it",
+   "proposal": "keep it as on the board"
+  }
+ ],
+ "checklist": [
+  {
+   "checklist": "04_requirements/01_overview",
+   "id": "2.13",
+   "point": "AI-drafted requirements checked",
+   "verdict": "pass",
+   "evidence": "owner_check stands on WL-C26, WL-C31 and WL-C36"
+  },
+  {
+   "checklist": "04_requirements/01_overview",
+   "id": "10.2",
+   "point": "Change request rule",
+   "verdict": "pass",
+   "evidence": "CR-039, PROVISIONAL"
+  },
+  {
+   "checklist": "04_requirements/01_overview",
+   "id": "10.6",
+   "point": "Two-way traceability",
+   "verdict": "pass",
+   "evidence": "the four requirements, FEAT-012, FEAT-240 and their test cases name each other; check_order.py 0 errors"
+  },
+  {
+   "checklist": "04_requirements/02_documentation, Component Inventory",
+   "id": "4.5",
+   "point": "Content limits",
+   "verdict": "pass",
+   "evidence": "3, 4, 6 and 12 agencies"
+  },
+  {
+   "checklist": "04_requirements/02_documentation, Feature map",
+   "id": "4.5",
+   "point": "Change impact",
+   "verdict": "pass",
+   "evidence": "places, with_the_code and not_needed of this record"
+  },
+  {
+   "checklist": "04_requirements/02_documentation, Glossary",
+   "id": "3.1",
+   "point": "Every term has a short, clear definition",
+   "verdict": "pass",
+   "evidence": "Withdrawn new"
+  },
+  {
+   "checklist": "04_requirements/07_test-plan",
+   "id": "10.3",
+   "point": "Accessibility tests",
+   "verdict": "pass",
+   "evidence": "FEAT-240 TC-86, TC-87, TC-97"
+  },
+  {
+   "checklist": "04_requirements/08_feature-spec",
+   "id": "5.2",
+   "point": "Write what the migration does",
+   "verdict": "n/a",
+   "evidence": "no migration for this decision"
+  },
+  {
+   "checklist": "04_requirements/08_feature-spec",
+   "id": "16.5",
+   "point": "Test cases updated in the same change as the criterion",
+   "verdict": "pass",
+   "evidence": "TC-WL-C26, TC-WL-C29, TC-WL-C31, TC-WL-C36; spec 0.9.0"
+  },
+  {
+   "checklist": "04_requirements/09_handoff-checklist",
+   "id": "4.17",
+   "point": "AI-drafted content checked",
+   "verdict": "open",
+   "evidence": "the audit of this change"
+  }
+ ]
+}

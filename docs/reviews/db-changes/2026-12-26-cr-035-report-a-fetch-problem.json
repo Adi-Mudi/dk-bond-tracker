@@ -1,0 +1,25 @@
+{
+ "id": "CR-035",
+ "title": "FEAT-241 Report a Fetch problem in the database coverage, for a later version",
+ "date": "2026-12-26",
+ "by": "Claude, for the Developer (PROVISIONAL)",
+ "feature": "FEAT-241",
+ "decision": "register the feature for a later version (the Developer, 2026-12-26, issue 534)",
+ "contract_change": "none",
+ "risk": "low: the requirement map and the record of processing only; no table, column, rule or row of the database changes",
+ "changes": [
+  {
+   "what": "WL-C34 is parked: no data before the feature is planned; FEAT-241 has a row without a table",
+   "where": "design/db/coverage/requirement_map.py, requirement-extraction.csv, crud-matrix.csv, tools/db-design/gen_coverage.py"
+  },
+  {
+   "what": "the record of processing names the later report: only on a tap, content shown first, no amounts and no holdings (proposal, to be discussed)",
+   "where": "design/db/governance/retention-and-erasure.md"
+  }
+ ],
+ "why_no_new_version": "nothing is stored before the feature is planned",
+ "proof": [
+  "tools/db-design/gen_coverage.py --check",
+  "tools/db-design/gen_locks.py --check"
+ ]
+}

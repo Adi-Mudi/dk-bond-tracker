@@ -28,7 +28,7 @@ Baseline: **db-baseline 1.1.0** (locked 2026-12-11, tag `db-baseline-1.1.0`; 1.0
 | Master ER diagram (S13-2.1) | every table, column and link on `physical_erd.json` (config audit: ERD = changelog) | `verification/config-audit.md` |
 | Changelog on an empty database (S13-2.2) | 0 errors (`test_p6_migrations.py`, config audit) | tests |
 | Rollback noted (S13-2.3) | forward-only versions; failed version rolls back atomically; data path back = verified backup restore | `migration-plan.md` |
-| Growth decision (S13-2.4) | no partitioning (single ≤ 12 MB file, inputs §16); purge: raw snapshots after 1 day, alerts after the retention days; re-decide if the file passes 100 MB or a table passes 1 million rows | `operations/topology.md`, `physical/P8_measured_baseline.md` |
+| Growth decision (S13-2.4) | no partitioning (single ≤ 48.6 MB file, of it the rating sentences estimated 36.4 MB (404 bytes × 90,000 rows; CR-031); inputs §16); purge: raw snapshots after 1 day, alerts after the retention days; re-decide if the file passes 100 MB or a table passes 1 million rows | `operations/topology.md`, `physical/P8_measured_baseline.md` |
 | Configuration audit (S13-3.2, 6.2) | changelog = schema.sql = ERD = dictionary: empty diff, with SHA-256 of every artefact | `verification/config-audit.md` |
 | Cross-tab consistency (S13-3.3) | 188 / 188 contract fields have a home; 68 calculated fields with formulas; NFR numbers in `operations/topology.md` = NFR v1.0.6 | `coverage/field_register.csv`, `coverage/data-requirements-inventory.csv` |
 | Privacy + security approved (S13-3.4) | Governance gate signed 2026-12-10 | `gates.md` |

@@ -45,6 +45,7 @@ class Engine {
 
   File get _keyFile => File('${dataDir.path}/run/nonce');
   File get _stopped => File('${dataDir.path}/run/stopped');
+  File get _full => File('${dataDir.path}/run/$storageFull');
 
   /// Completes with the contract version when the engine is ready.
   ///
@@ -52,7 +53,7 @@ class Engine {
   /// only when the first one has stopped; a slow one is waited for again.
   Future<String> start({required bool release}) async {
     if (_running && !_stopped.existsSync()) return _wait(() => false);
-    for (final old in [_keyFile, _stopped]) {
+    for (final old in [_keyFile, _full, _stopped]) {
       if (old.existsSync()) old.deleteSync();
     }
     _nonce = null;
@@ -80,7 +81,9 @@ class Engine {
       await Future<void>.delayed(poll);
     }
     throw EngineNotReady(
-      failed()
+      _full.existsSync()
+          ? storageFull
+          : failed()
           ? 'not_started'
           : _stopped.existsSync()
           ? 'stopped'
@@ -107,9 +110,12 @@ class Engine {
   }
 }
 
+/// The empty file the engine leaves, and the word for the log, when the phone has too little free space.
+const storageFull = 'storage_full';
+
 class EngineNotReady implements Exception {
   const EngineNotReady(this.reason);
 
-  /// A fixed word for the log: not_started, stopped or no_answer.
+  /// A fixed word for the log: not_started, stopped, no_answer or [storageFull].
   final String reason;
 }

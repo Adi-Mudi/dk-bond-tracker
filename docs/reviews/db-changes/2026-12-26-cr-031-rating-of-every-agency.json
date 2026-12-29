@@ -1,0 +1,59 @@
+{
+ "id": "CR-031",
+ "title": "The rating of every agency, own values and one broker with three names — database version 3",
+ "date": "2026-12-26",
+ "by": "Claude, for the Developer (PROVISIONAL)",
+ "feature": "FEAT-237, FEAT-240",
+ "decision": "design/db/adr/0016-the-rating-of-every-agency.md; the Developer, 2026-12-26: the facts are stored at Fetch, and any step down of one agency is Danger",
+ "contract_change": "CR-API-24 (contract 0.7.0)",
+ "risk": "high: bond_instrument is rebuilt; a checked copy of the file and free space of 3 times its size, with its write-ahead log, are needed first",
+ "changes": [
+  {
+   "what": "table instrument_rating: one row for each sentence of one website in one unbroken run, deleted only with its bond (CR-041) (two triggers B11, 64 in all); new columns of bond_instrument, source_snapshot and bond_position; view v_bond_fact; rules B1 and B7",
+   "where": "db/on-device/v003/, design/db/erd/, design/db/physical/, design/db/schema.sql"
+  },
+  {
+   "what": "instrument_change stays as in version 1: the columns rating_agency and rated_on and the key uq_instrument_change_2 of the first form go again, because a rating has no history row; its sentences are its history (audits E44 to E47, decision of t2cx)",
+   "where": "db/on-device/v003/010_all_ratings.sql, db/on-device/v003/030_triggers.sql, design/db/erd/, design/db/schema.sql, design/db/physical/index-list.md"
+  },
+  {
+   "what": "DBC-41: every rating sentence of every website is stored; DBC-29 (3): each agency is compared with itself (built with FEAT-240)",
+   "where": "docs/planning/db_claude_core_rules_psrs_20261209.json, docs/planning/dk_bond_tracker_global_rtm_20261130.json"
+  },
+  {
+   "what": "contract: the optional field olderFacts beside staleData names the facts that come from an earlier Fetch, in the order of the form; the form shows them as \"Bond website down. This is old data: {names}.\" (FE-D-23); no table and no column",
+   "where": "contracts/schemas/lookup.json, apps/backend/src/features/sync/joining.py, apps/frontend/lib/features/watchlist/presentation/widgets/older_facts.dart"
+  },
+  {
+   "what": "how long the copies of an upgrade stay, and the free space it needs",
+   "where": "design/db/migration-plan.md, design/db/governance/retention-and-erasure.md, design/db/operations/runbooks.md"
+  },
+  {
+   "what": "sync owns the table instrument_rating (18 tables); lock record s3-layers and the evidence manifest refreshed in place, PROVISIONAL",
+   "where": "design/backend/layers/layers.json, design/backend/feature-folder-map.json, design/backend/service-layer-plan.json, design/backend/locks/s3-layers-pass1-v0.10.0.json"
+  },
+  {
+   "what": "contract: agencyRatings holds up to 20 entries and the optional field agencyName, the name of an agency without a code",
+   "where": "contracts/schemas/lookup.json, contracts/openapi.yaml, apps/backend/src/features/watchlist/schemas.py"
+  },
+  {
+   "what": "the file after 10 years: 48.6 MB instead of 12.2 MB (estimate, 404 bytes × 90,000 rows)",
+   "where": "design/db/inputs/inputs_baseline.md, design/db/physical/P5_storage_security.md, design/db/physical/P8_measured_baseline.md, design/db/operations/topology.md, design/db/schema-lock.md"
+  }
+ ],
+ "why_no_new_version": "not applicable: this is version 3; versions 1 and 2 are not changed",
+ "proof": [
+  "apps/backend/tests/test_feat237_store_upgrade.py",
+  "apps/backend/tests/test_feat237_store_ratings.py",
+  "apps/backend/tests/test_feat237_store_audit.py",
+  "apps/backend/tests/test_database_upgrade.py",
+  "tests/integration/test_p6_migrations.py",
+  "tools/db-changelog/build_changelog.py --check",
+  "apps/backend/tests/test_feat237_store_rules.py",
+  "apps/backend/tests/test_feat237_shown_rating.py",
+  "storing on the phone: p95 252.6 ms, limit 300 (FEAT-237.TC-33, 2026-12-27)"
+ ],
+ "open": [
+  "the rehearsal of the upgrade on a phone (FEAT-237 step 4)"
+ ]
+}

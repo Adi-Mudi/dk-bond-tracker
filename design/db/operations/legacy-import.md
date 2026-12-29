@@ -30,7 +30,7 @@
 | no `bonds.db`, but `legacy-bonds.db` and `bonds.new.db` | stopped between the two renames | do the second rename |
 | our `bonds.db` and `legacy-bonds.db` | the import is finished | start; do step 6 if a `gmail_` key is still there |
 
-`legacy-bonds.db` is kept as a safety copy; the app never deletes it and it is not part of the Drive backup. `migrate.py` refuses a foreign `application_id`, so without these steps the new app would stop at its first start on every phone that has the old app.
+`legacy-bonds.db` is kept as a safety copy; the app never deletes it and it is not part of the Drive backup. It holds all rows of the old app, also of a bond that the owner removes later; the 30 days of DBC-49 do not count for it (question for the Developer when the Portfolio is ready). `migrate.py` refuses a foreign `application_id`, so without these steps the new app would stop at its first start on every phone that has the old app.
 
 ## 3. Field map
 
@@ -44,7 +44,7 @@ The old app writes fewer columns than its tables have. Columns marked "never wri
 |---|---|---|
 | `isin` | `bond_instrument.isin`; characters 4–7 → `issuer_company.issuer_code` | trimmed, upper case, check digit verified |
 | `company`, `name` | `company_name`, `bond_name` | |
-| `face_value`, `coupon_pct`, `rating`, `rating_agency`, `payout_cycle`, `issuer_type`, `secured`, `listing_status`, `maturity_date` | `face_value_minor`, `coupon_percent`, `credit_rating`, `rating_agency`, `payout_cycle`, `issuer_type`, `is_secured`, `listing_status`, `maturity_on` | coupon: percent × 10,000, exact decimal (8.5 → 85,000); face value in paise; first the fetched value of the old `bond_master`, then this one; `field_sources` = `{"all":"oldApp"}`, `last_fetched_at` = import time; the next successful fetch replaces them (DBC-28) |
+| `face_value`, `coupon_pct`, `rating`, `rating_agency`, `payout_cycle`, `issuer_type`, `secured`, `listing_status`, `maturity_date` | `face_value_minor`, `coupon_percent`, `instrument_rating`: `sent_grade` (the text as stored), `grade` (only when it is one of the 26), `rating_agency` (one valid row without a day and a website; an empty agency is `other`; an unknown name goes to `agency_name`; CR-031), `payout_cycle`, `issuer_type`, `is_secured`, `listing_status`, `maturity_on` | coupon: percent × 10,000, exact decimal (8.5 → 85,000); face value in paise; first the fetched value of the old `bond_master`, then this one; `field_sources` = `{"all":"oldApp"}`, `last_fetched_at` = import time; the next successful fetch replaces them (DBC-28) |
 | `broker`, `expected_yield_pct`, `source_note`, `goal_id` | `broker_name`, `offered_yield_percent`, `source_note`, `goal_id` | percent × 10,000, exact decimal |
 | `watch_investment` (bought bond: `amount`) | `planned_amount_minor` | rupees to paise, exact decimal |
 | `qty` | `planned_quantity`, `holding.quantity` | whole units only |

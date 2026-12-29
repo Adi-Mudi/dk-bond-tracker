@@ -1,7 +1,7 @@
 {
  "id": "agent-mistake-register",
  "kind": "mistake_register",
- "version": "1.0.0+five-whys-complete",
+ "version": "1.1.0-dev.1+layout-lock",
  "owner": "the Developer (AI owner); kept by Claude",
  "rule": "Only mistakes made by an AI agent; people's mistakes go to the retrospective. A mistake the Developer marks never again, every S1 and any mistake seen twice gets a guard in .agents/guards/ and a case in .agents/guard-tests/ before the next agent session. Sessions are named by the first 8 characters of the local session log; no secret and no personal data here.",
  "review": {
@@ -131,6 +131,35 @@
      "model": "claude-opus-5-5",
      "session": "0ac93c12",
      "evidence": "caught before the commit; the file was restored with git checkout and edited by line (commit a438cc4c)"
+    }
+   ]
+  },
+  {
+   "id": "AM-005",
+   "date": "2026-12-28",
+   "class": "project rule broken",
+   "severity": "S2",
+   "what": "The box Expected Yield was moved to the first card and Coupon made full width in version 5202. The Developer had asked only that the page goes to the empty box.",
+   "root_cause": "rule unclear",
+   "five_whys": [
+    "The Developer saw another layout on the phone.",
+    "The agent moved the box.",
+    "It read 'move their location or input' as 'move the box' and not as 'go to the box'.",
+    "The drawing showed the move, but no plain sentence said that something moves, and no test compared the places with the approved ones.",
+    "Fix: a test compares every screen with the approved layout and G-016 lets the approved layout change only with the Developer's words."
+   ],
+   "fix_order": "guard",
+   "guard": "G-016",
+   "guard_test": ".agents/guard-tests/G-016.json",
+   "status": "guarded",
+   "sightings": [
+    {
+     "date": "2026-12-28",
+     "tool": "Claude Code",
+     "tool_version": "unknown",
+     "model": "claude-opus-5-6",
+     "session": "b7b517ba",
+     "evidence": "commit 0521c263, installed as 5202; put back in commit d2424fed"
     }
    ]
   }

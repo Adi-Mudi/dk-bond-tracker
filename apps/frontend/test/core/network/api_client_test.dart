@@ -38,7 +38,8 @@ void main() {
   );
 
   final synced = http.Response(
-    '{"state":"synced","success":true,"lastFetched":null,"stale":false,"error":null}',
+    '{"state":"synced","success":true,"lastFetched":null,"stale":false,"error":null,'
+    '"done":0,"total":0,"failed":0,"failure":null,"waitSeconds":0}',
     200,
     headers: {'etag': '"7"'},
   );

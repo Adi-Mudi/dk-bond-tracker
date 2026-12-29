@@ -8,11 +8,14 @@ import 'package:app/core/network/api_client.dart';
 import 'package:app/core/network/connection.dart';
 import 'package:app/core/network/engine.dart';
 import 'package:app/core/network/generated/engine_api.dart';
+import 'package:app/features/watchlist/data/repositories/watchlist_store.dart';
 import 'package:app/main.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
+
+import 'watchlist_fake.dart';
 
 const known = 'INE002Z08143';
 const unknown = 'INE000A00006';
@@ -92,6 +95,7 @@ void main() {
             ),
           ),
           connectedProvider.overrideWithValue(() async => true),
+          watchlistRepositoryProvider.overrideWithValue(FakeWatchlist()),
         ],
         child: DkBondAlertApp(
           startEngine: () async => version,
@@ -126,7 +130,7 @@ void main() {
     tester,
   ) async {
     await open(tester);
-    expect(version, startsWith('0.6.0'));
+    expect(version, startsWith('0.7.0'));
     await ask(tester, known, find.text('Found'));
     expect(
       find.textContaining('WELSPUN AUNTA-SIMARIA PROJECT PRIVATE LIMITED'),
@@ -144,8 +148,13 @@ void main() {
     await ask(
       tester,
       broken,
-      find.text('Bond websites did not answer. Wait a minute.'),
+      find.textContaining('Bond websites down. Tap Fetch again in'),
     );
+  });
+
+  testWidgets('FEAT-009 TC-125 a busy website of the real engine has its '
+      'message', (tester) async {
+    await open(tester);
     await ask(
       tester,
       busy,

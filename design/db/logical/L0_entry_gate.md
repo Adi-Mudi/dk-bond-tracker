@@ -15,7 +15,7 @@
 | D2 (ⓐ) | Can the same ISIN be bought again (top-up / second purchase)? | No top-up or second-purchase requirement exists. With D1, a held ISIN stays active, so a second position is blocked. | **No re-buy in MVP. One Holding per Bond Position.** Re-buy after a position is fully settled = a new Bond Position (allowed, because the old one is no longer active). |
 | D3 (ⓑ) | Can a watchlist item be pinned so it never expires? | No pin requirement. Contract `watchlistAutoDeleteDays`: integer 0–90, default 3, **0 disables**, holdings never auto-deleted. | **No per-item pin.** Expiry is one global setting (0–90 days, default 3; 0 = never). "expires on" is fixed at save (BR10). |
 | D4 (ⓒ) | Are monthly payments generated automatically? | Portfolio PSRS: mini-ledger "scheduled-first"; Payment Edit sheet shows "Cycle #N · Scheduled Gross (Expected Net)". | **Yes.** The schedule is generated at Move (one row per payout cycle); the user records the actual credit on the scheduled row (fill-once). |
-| D5 | Raw scraped data retention | Developer ruling 2026-12-09. | **Confirmed:** Bond Instrument permanent; raw per-source data cleared at midnight after merge. |
+| D5 | Raw scraped data retention | Developer ruling 2026-12-09. | **Confirmed:** Bond Instrument permanent; raw per-source data cleared at midnight after merge. Changed 2026-12-26 (DBC-32, CR-041): a bond stays only while it is on the Watchlist or in the Portfolio. |
 
 ## 2. Cross-cutting conventions (fixed by the signed contract — confirm, not decide)
 

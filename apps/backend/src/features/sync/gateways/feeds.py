@@ -2,7 +2,9 @@ import re
 from html import unescape
 from xml.parsers import expat
 
-from backend.src.features.sync.rules import NewsItem, SourceFailed, Subject, moment, text, without_legal_words
+from backend.src.features.sync.names import without_legal_words
+from backend.src.features.sync.rules import NewsItem, SourceFailed, Subject, moment
+from backend.src.shared.texts import text
 
 OTHER_COMPANY = r"(?!(?-i:(?:\s+(?!Limited|Ltd|LIMITED|LTD)[A-Z][\w&]*){1,3}\s+(?:Limited|Ltd|LIMITED|LTD)\b))"
 PARTS = ("title", "link", "pubDate", "description")

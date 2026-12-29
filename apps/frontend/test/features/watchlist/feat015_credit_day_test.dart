@@ -10,11 +10,7 @@ void main() {
   testWidgets(
     'FEAT-015 TC-1: the credit day is read-only, without a help text',
     (tester) async {
-      await show(tester, {
-        'payoutCycle': 'monthly',
-        'creditDay': 17,
-        'nextInterestDate': '2099-01-17',
-      });
+      await show(tester, {'payoutCycle': 'monthly', 'creditDay': 17});
       expect(inBox('Interest Credit Day', '17'), findsOne);
       expect(
         find.descendant(
@@ -23,7 +19,6 @@ void main() {
         ),
         findsNothing,
       );
-      expect(find.textContaining('Next interest: '), findsOne);
     },
   );
 

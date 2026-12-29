@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'package:app/core/theme/app_theme.dart';
 import 'package:app/core/utils/formats.dart';
-import 'package:app/core/widgets/app_text_field.dart';
+import 'package:app/core/widgets/isin_tag.dart';
 import 'package:app/core/widgets/sheet_header.dart';
 import 'package:app/features/watchlist/domain/entities/company_bonds.dart';
 import 'package:app/l10n/app_localizations.dart';
@@ -128,10 +128,7 @@ class _BondRow extends StatelessWidget {
               spacing: AppSpace.s,
               crossAxisAlignment: WrapCrossAlignment.center,
               children: [
-                Text(
-                  bond.isin,
-                  style: AppText.button.copyWith(fontFeatures: clearSigns),
-                ),
+                IsinTag(bond.isin),
                 Text(
                   details,
                   style: AppText.caption.copyWith(color: AppColor.slate),

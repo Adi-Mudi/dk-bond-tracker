@@ -1,46 +1,71 @@
 import concurrent.futures as cf
 import contextvars
-import datetime as dt
 import time
 from collections.abc import Callable, Mapping
+from typing import Protocol
 
-from backend.src.features.sync import rules
+from backend.src.features.sync import storing
 from backend.src.features.sync.gateways.client import Caller, Deadline
 from backend.src.features.sync.gateways.engine import Engine
 from backend.src.features.sync.rules import BondFacts, SourceFacts, SourceFailed, Subject
+from backend.src.features.sync.storing import Fetched, Outcome
 from backend.src.shared import logging as log
-from backend.src.shared.errors import RateLimited, UpstreamFailed
+from backend.src.shared.errors import AppError, NoInternet, RateLimited, UpstreamFailed
 
-INDIA = dt.timezone(dt.timedelta(hours=5, minutes=30))
 REGISTER = "nsdl"
 NAMING = ("indiabondinfo", "bondcentral", "indiabonds", REGISTER)
 PATIENCE_S = 20.0
 NAMING_WAIT_S = 5.0
 
-Outcome = SourceFacts | SourceFailed | None
+
+class Store(Protocol):
+    def keep(self, fetched: Fetched) -> BondFacts: ...
+
+    def keep_run(self, fetched: Fetched, error_code: str | None = None) -> None: ...
 
 
 class SyncService:
-    def __init__(self, engines: Mapping[str, Engine], caller: Caller) -> None:
+    def __init__(self, engines: Mapping[str, Engine], caller: Caller, store: Store) -> None:
         self._engines = engines
         self._caller = caller
+        self._store = store
 
     def ask(self, name: str, subject: Subject, deadline: Deadline | None = None) -> SourceFacts | None:
         if name not in self._engines:
             raise SourceFailed("config_error", name)
         return self._engines[name].look_up(subject, self._caller, deadline)
 
-    def look_up(self, isin: str) -> BondFacts | None:
-        outcomes = Round(self._engines, self._ask_safely, isin).run()
-        answers = [found for name in self._engines if isinstance(found := outcomes.get(name), SourceFacts)]
-        if any(one.isin == isin for one in answers):
-            return rules.merge(isin, answers, dt.datetime.now(INDIA).date())
+    def look_up(self, isin: str, trigger: str = "isinEntry") -> BondFacts | None:
+        started = storing.now()
+        asking = Round(self._engines, self._ask_safely, isin)
+        outcomes = asking.run()
+        late = SourceFailed("timeout")
+        by_code = {self._engines[n].config.code: outcomes.get(n, late) for n in self._engines if n in asking.asked}
+        told = {code: one for code, one in by_code.items() if code not in asking.only_from_memory()}
+        offline = not asking.answered() and is_offline(told)
+        proven = any(not isinstance(one, SourceFailed) for one in told.values())
+        fetched = Fetched(isin, started, by_code if proven and not offline else told, trigger)
+        if any(isinstance(one, SourceFacts) and one.isin == isin for one in fetched.outcomes.values()):
+            return self._store.keep(fetched)
         if self._nobody_knows(outcomes):
+            self._store.keep_run(fetched)
             return None
-        register = outcomes.get(REGISTER)
+        error = self._error(outcomes.get(REGISTER))
+        if offline and not isinstance(error, RateLimited):
+            error = NoInternet()
+        self._note(fetched, error.code)
+        raise error
+
+    def _error(self, register: Outcome) -> AppError:
         if isinstance(register, SourceFailed) and register.kind == "rate_limited":
-            raise RateLimited(register.retry_after)
-        raise UpstreamFailed
+            return RateLimited(register.retry_after)
+        return UpstreamFailed()
+
+    def _note(self, fetched: Fetched, code: str) -> None:
+        try:
+            self._store.keep_run(fetched, code)
+        except Exception as fault:  # noqa: BLE001 - the owner sees that no website answered, not this second fault
+            log.event("job_failed", jobType=storing.JOB, code="internalError", **log.error_fields(fault))
 
     def _nobody_knows(self, outcomes: Mapping[str, Outcome]) -> bool:
         if REGISTER in outcomes:
@@ -60,6 +85,13 @@ class SyncService:
         return SourceFailed("layout_changed", "another bond")
 
 
+def is_offline(outcomes: Mapping[str, Outcome]) -> bool:
+    """At least one website could not be reached and none answered. A website that is left alone for a while was not
+    asked, and one that is too late did not answer: both say nothing about the line."""
+    kinds = {one.kind if isinstance(one, SourceFailed) else "answered" for one in outcomes.values()}
+    return "unreachable" in kinds and kinds <= {"unreachable", "timeout", "blocked", "rate_limited"}
+
+
 def by_role(engines: Mapping[str, Engine], role: str) -> list[str]:
     return [name for name, engine in engines.items() if engine.config.role == role]
 
@@ -71,6 +103,7 @@ class Round:
         self._engines = engines
         self._ask = ask
         self._isin = isin
+        self.asked: set[str] = set()
         self._deadline = Deadline()
         self._patient_until = time.monotonic() + PATIENCE_S
         self._outcomes: dict[str, Outcome] = {}
@@ -97,7 +130,14 @@ class Round:
             self._deadline.closed = True
             self._pool.shutdown(wait=False, cancel_futures=True)
 
+    def answered(self) -> bool:
+        return self._deadline.answered()
+
+    def only_from_memory(self) -> set[str]:
+        return self._deadline.only_from_memory()
+
     def _send(self, names: list[str], subject: Subject) -> None:
+        self.asked.update(names)
         for name in names:
             context = contextvars.copy_context()
             self._waiting[self._pool.submit(context.run, self._ask, name, subject, self._deadline)] = name

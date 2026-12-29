@@ -1,0 +1,860 @@
+{
+ "id": "requirements-change-feat-240-step1",
+ "title": "FEAT-240 step 1, the full add form: edge cases, test cases and the requirement checkpoints this change touches",
+ "version": "0.1.0-dev.1+feat-240-step1",
+ "date": "2026-12-27",
+ "by": "Claude (helper Builder 2), self-audit, PROVISIONAL; the audit by AGY and Kimi is open",
+ "approach": "The checklists were passed once for the project. This record looks again only at the points that the change touches; all others keep their earlier answer. The points of the checklists 05, 06 and 07 are answered by Builder 4, only where this change touches them.",
+ "edge_cases": [
+  {
+   "case": "three agencies A, B and C",
+   "expected": "a row for each, no last line",
+   "tests": [
+    "apps/frontend/test/features/watchlist/feat240_rating_test.dart :: FEAT240 XC24 TC77 TC80 four boxes in order, then the history"
+   ]
+  },
+  {
+   "case": "twelve agencies",
+   "expected": "three rows and \"and 9 more agencies\"; in Danger all twelve",
+   "tests": [
+    "apps/frontend/test/features/watchlist/feat240_rating_test.dart :: FEAT240 XC23 TC79 $count agencies end with \"$last\"",
+    "apps/frontend/test/features/watchlist/feat240_cases_test.dart :: FEAT240 XC21 TC95 twelve agencies in Danger, twelve rows"
+   ]
+  },
+  {
+   "case": "a rating without a day",
+   "expected": "\"Date not known\", last",
+   "tests": [
+    "apps/frontend/test/features/watchlist/feat240_rating_test.dart :: FEAT240 XC23 TC77 TC79 equal ratings are grey, no date is named",
+    "apps/frontend/test/features/watchlist/feat240_cases_test.dart :: FEAT240 XC28 TC96 TC97 withdrawn is told by sign and word"
+   ]
+  },
+  {
+   "case": "two ratings of one day",
+   "expected": "the lowest first",
+   "tests": [
+    "apps/backend/tests/test_feat240_rating_story.py :: test_FEAT240_XC21_TC73_on_one_day_the_lowest_rating_first_and_without_a_day_last"
+   ]
+  },
+  {
+   "case": "a bond that ended yesterday, ends today, ends tomorrow",
+   "expected": "only yesterday; midnight in India also with the form open",
+   "tests": [
+    "apps/frontend/test/features/watchlist/feat240_cases_test.dart :: FEAT240 XC14 TC45 yesterday, today and tomorrow by the day in India",
+    "apps/frontend/test/features/watchlist/feat240_security_test.dart :: FEAT240 XC14 TC45 the day changes at midnight in India"
+   ]
+  },
+  {
+   "case": "a website that is silent",
+   "expected": "the stored cover stays and its old data is named",
+   "tests": [
+    "apps/backend/tests/test_feat240_cover.py :: test_FEAT240_XC17_TC59_kept_changed_and_gone"
+   ]
+  },
+  {
+   "case": "asset cover 0, negative, 1.1 and 9.9999 percent",
+   "expected": "below 10 counts as not known: \"Cover not known\"",
+   "tests": [
+    "apps/backend/tests/test_feat240_cover.py :: test_FEAT240_XC17_TC57_a_percentage_outside_its_rule_counts_as_not_known"
+   ]
+  },
+  {
+   "case": "asset cover 74.9, 74.99, 74.9999, 75, 99.6, 99.99, 99.9999 and 100 percent",
+   "expected": "red below 75, orange below 100, green from 100; never rounded up",
+   "tests": [
+    "apps/frontend/test/features/watchlist/feat240_security_test.dart :: FEAT240 XC19 TC64 the number is rounded down and fits its colour",
+    "apps/frontend/test/features/watchlist/feat240_cases_test.dart :: FEAT240 XC20 TC68 the sign starts below 75 percent",
+    "apps/backend/tests/test_feat240_cover.py :: test_FEAT240_XC17_TC58_the_borders_and_never_rounded_up"
+   ]
+  },
+  {
+   "case": "an old lowest rating",
+   "expected": "a fourth row",
+   "tests": [
+    "apps/frontend/test/features/watchlist/feat240_rating_test.dart :: FEAT240 XC23 TC95 an old lowest rating gets a fourth row"
+   ]
+  },
+  {
+   "case": "one agency twice (an old BB+ or lower beside its newer rating)",
+   "expected": "both rows; it counts as one agency",
+   "tests": [
+    "apps/frontend/test/features/watchlist/feat240_rating_test.dart :: FEAT240 XC23 TC79 a second row of one agency is no more agency"
+   ]
+  },
+  {
+   "case": "withdrawn, then rated again",
+   "expected": "\"Rated again\" above \"Withdrawn\"",
+   "tests": [
+    "apps/backend/tests/test_feat240_rating_story.py :: test_FEAT240_XC28_TC97_rated_again_after_the_end",
+    "apps/frontend/test/features/watchlist/feat240_rating_test.dart :: FEAT240 XC28 TC92 TC96 TC97 the window with every change"
+   ]
+  },
+  {
+   "case": "D(CE), (SO), (CE) of another agency",
+   "expected": "no box of the support",
+   "tests": [
+    "apps/frontend/test/features/watchlist/feat240_rating_test.dart :: FEAT240 XC29 TC98 TC99 $rating support box: $support",
+    "apps/frontend/test/features/watchlist/feat240_cases_test.dart :: FEAT240 XC29 TC99 support of another agency opens no box"
+   ]
+  },
+  {
+   "case": "a web address or marks in the text of a website",
+   "expected": "plain text, opens nothing",
+   "tests": [
+    "apps/frontend/test/features/watchlist/feat240_cases_test.dart :: FEAT240 XC16 TC55 a web address is plain text",
+    "apps/backend/tests/test_feat240_cover.py :: test_FEAT240_edge9_TC58_the_text_is_plain"
+   ]
+  }
+ ],
+ "criteria_of_step_1": [
+  {
+   "criterion": "XC-10",
+   "about": "no end date (issue 523)",
+   "tests": {
+    "apps/frontend/test/features/watchlist/feat240_security_test.dart": [
+     "FEAT240 XC10 TC35 TC36 a bond without an end date"
+    ]
+   },
+   "open": "FEAT-242: the owner chooses \"No end date\""
+  },
+  {
+   "criterion": "XC-14",
+   "about": "a bond that already ended (FE-D-20)",
+   "tests": {
+    "apps/frontend/test/features/watchlist/feat240_cases_test.dart": [
+     "FEAT240 XC14 TC44 ended and unsecured, cannot be closed",
+     "FEAT240 XC14 TC45 yesterday, today and tomorrow by the day in India",
+     "FEAT240 XC14 TC46 no end date, no date, a government bond"
+    ],
+    "apps/frontend/test/features/watchlist/feat240_security_test.dart": [
+     "FEAT240 XC14 TC44 a bond that already ended",
+     "FEAT240 XC14 TC45 the day changes at midnight in India"
+    ]
+   },
+   "open": ""
+  },
+  {
+   "criterion": "XC-15",
+   "about": "the box Security (FE-D-26)",
+   "tests": {
+    "apps/frontend/test/features/watchlist/feat240_cases_test.dart": [
+     "FEAT240 XC15 TC49 row 13 an ended bond keeps its cover",
+     "FEAT240 XC15 TC50 row 9 nobody knows if it is secured",
+     "FEAT240 XC15 TC52 133.3333 percent is rounded down"
+    ],
+    "apps/frontend/test/features/watchlist/feat240_security_test.dart": [
+     "FEAT240 XC15 XC19 TC49 TC50 TC52 TC63 TC66 $row",
+     "FEAT240 XC15 TC50 TC65 rows 6 and 7 Unsecured is red and has no More",
+     "FEAT240 XC15 TC50 TC65 TC67 rows 8 and 17 a government bond has no sign"
+    ]
+   },
+   "open": "FEAT-242: rows 10 to 12"
+  },
+  {
+   "criterion": "XC-16",
+   "about": "the window \"How is it secured?\" (FE-D-26)",
+   "tests": {
+    "apps/frontend/test/features/watchlist/feat240_cases_test.dart": [
+     "FEAT240 XC16 TC53 three ways to close, no website is asked",
+     "FEAT240 XC16 TC54 the last word of a long text can be read",
+     "FEAT240 XC16 TC55 a web address is plain text"
+    ],
+    "apps/frontend/test/features/watchlist/feat240_security_test.dart": [
+     "FEAT240 XC16 TC53 TC54 the window How is it secured?"
+    ]
+   },
+   "open": ""
+  },
+  {
+   "criterion": "XC-17",
+   "about": "SEC-09, SEC-18: reading and keeping the cover facts",
+   "tests": {
+    "apps/backend/tests/test_feat240_store.py": [
+     "test_FEAT240_XC17_TC60_the_upgrade_keeps_every_bond_and_leaves_the_cover_empty",
+     "test_FEAT240_XC17_TC65_an_own_value_of_security_hides_the_cover_of_the_website",
+     "test_FEAT240_XC17_TC59_the_cover_goes_with_the_bond"
+    ],
+    "apps/backend/tests/test_feat240_cover.py": [
+     "test_FEAT240_XC17_TC56_every_saved_answer",
+     "test_FEAT240_XC17_TC57_a_percentage_outside_its_rule_counts_as_not_known",
+     "test_FEAT240_XC17_TC57_a_percentage_of_something_unknown_counts_as_not_known",
+     "test_FEAT240_XC17_TC57_the_log_names_field_and_rule_but_not_the_value",
+     "test_FEAT240_XC17_TC58_the_borders_and_never_rounded_up",
+     "test_FEAT240_XC17_TC56_the_first_filled_text_of_the_list_stands_in",
+     "test_FEAT240_XC17_TC59_an_answer_without_the_part_is_no_failure",
+     "test_FEAT240_XC17_TC57_never_for_an_unsecured_bond",
+     "test_FEAT240_XC17_TC59_kept_changed_and_gone",
+     "test_FEAT240_XC17_TC56_only_the_text_is_known",
+     "test_FEAT240_XC17_TC58_the_database_refuses_what_the_engine_refuses",
+     "test_FEAT240_XC17_TC57_the_merge_takes_the_three_from_one_website"
+    ]
+   },
+   "open": ""
+  },
+  {
+   "criterion": "XC-18",
+   "about": "accessibility of Security and its window",
+   "tests": {
+    "apps/frontend/test/features/watchlist/feat240_cases_test.dart": [
+     "FEAT240 XC18 TC61 the words and the targets of Security",
+     "FEAT240 XC18 TC69 the tag goes under the word"
+    ],
+    "apps/frontend/test/features/watchlist/feat240_security_test.dart": [
+     "FEAT240 XC18 TC54 TC61 320 dp and letters at 200 % cut nothing"
+    ]
+   },
+   "open": "the focus after closing and the order for the ear: TC-62, by hand with TalkBack on the phone"
+  },
+  {
+   "criterion": "XC-19",
+   "about": "the cover tag (FE-D-27)",
+   "tests": {
+    "apps/frontend/test/features/watchlist/feat240_cases_test.dart": [
+     "FEAT240 XC19 TC63 the words of a tag have contrast"
+    ],
+    "apps/frontend/test/features/watchlist/feat240_security_test.dart": [
+     "FEAT240 XC15 XC19 TC49 TC50 TC52 TC63 TC66 $row",
+     "FEAT240 XC19 TC64 the number is rounded down and fits its colour"
+    ]
+   },
+   "open": "FEAT-242: an own value of Security"
+  },
+  {
+   "criterion": "XC-20",
+   "about": "the risk sign \"Low asset cover\" (FE-D-27, WL-C24)",
+   "tests": {
+    "apps/frontend/test/features/watchlist/feat240_cases_test.dart": [
+     "FEAT240 XC20 TC66 a low cover and Unrated, each once",
+     "FEAT240 XC20 TC67 80, 110 and not known give no sign",
+     "FEAT240 XC20 TC68 the sign starts below 75 percent"
+    ]
+   },
+   "open": ""
+  },
+  {
+   "criterion": "XC-21",
+   "about": "the red box of a rating (FE-D-29, FE-D-28)",
+   "tests": {
+    "apps/frontend/test/features/watchlist/feat240_cases_test.dart": [
+     "FEAT240 XC21 TC71 $row is red and counted once",
+     "FEAT240 XC21 TC72 raised, never changed, and withdrawn",
+     "FEAT240 XC21 TC73 an old lowering names its month",
+     "FEAT240 XC21 TC95 twelve agencies in Danger, twelve rows"
+    ],
+    "apps/frontend/test/features/watchlist/feat240_rating_test.dart": [
+     "FEAT240 XC21 XC24 TC71 TC73 TC82 $row",
+     "FEAT240 XC21 TC71 TC72 the boxes are red only for its agency",
+     "FEAT240 XC21 TC71 a lowering to BB+ counts as two signs",
+     "FEAT240 XC21 TC71 row 13 the name of an agency, never \"Other\""
+    ],
+    "apps/backend/tests/test_feat240_rating_story.py": [
+     "test_FEAT240_XC21_TC83_the_box_of_each_row",
+     "test_FEAT240_XC21_TC71_two_agencies_the_newest_change_first",
+     "test_FEAT240_XC21_TC73_on_one_day_the_lowest_rating_first_and_without_a_day_last",
+     "test_FEAT240_XC21_TC73_a_day_after_today_is_no_day",
+     "test_FEAT240_XC21_TC72_row_14_never_changed"
+    ]
+   },
+   "open": "FEAT-242: an own rating beside it"
+  },
+  {
+   "criterion": "XC-22",
+   "about": "the early warning (FE-D-28)",
+   "tests": {
+    "apps/frontend/test/features/watchlist/feat240_cases_test.dart": [
+     "FEAT240 XC22 TC74 one, two and three agencies watch"
+    ],
+    "apps/backend/tests/test_feat240_rating_story.py": [
+     "test_FEAT240_XC22_TC74_TC75_only_a_negative_watch_warns",
+     "test_FEAT240_XC22_TC75_TC76_only_the_valid_rating_of_the_newest_day_counts",
+     "test_FEAT240_XC22_TC74_a_watch_never_stands_in_the_outlook"
+    ]
+   },
+   "open": ""
+  },
+  {
+   "criterion": "XC-23",
+   "about": "the list of all ratings (FE-D-30, FE-D-29, WL-C26)",
+   "tests": {
+    "apps/frontend/test/features/watchlist/feat240_cases_test.dart": [
+     "FEAT240 XC23 TC77 five and six agencies, three rows",
+     "FEAT240 XC23 TC78 one agency has no box, AA and AA(CE) agree"
+    ],
+    "apps/frontend/test/features/watchlist/feat240_rating_test.dart": [
+     "FEAT240 XC23 TC77 TC79 equal ratings are grey, no date is named",
+     "FEAT240 XC23 TC95 an old lowest rating gets a fourth row",
+     "FEAT240 XC23 TC79 $count agencies end with \"$last\"",
+     "FEAT240 XC23 TC79 a second row of one agency is no more agency"
+    ],
+    "apps/backend/tests/test_feat240_rating_story.py": [
+     "test_FEAT240_XC23_TC79_the_list_and_when_the_agencies_differ",
+     "test_FEAT240_XC23_TC95_an_old_low_rating_of_the_same_agency_stays_in_the_list",
+     "test_FEAT240_XC23_TC78_the_unnamed_rating_of_the_old_app_goes_with_the_first_one_of_a_website"
+    ]
+   },
+   "open": "FEAT-242: an own rating is not named"
+  },
+  {
+   "criterion": "XC-24",
+   "about": "order and number of the boxes (FE-D-28, FE-D-29)",
+   "tests": {
+    "apps/frontend/test/features/watchlist/feat240_cases_test.dart": [
+     "FEAT240 XC24 TC80 the words of the green box",
+     "FEAT240 XC24 TC81 a kind without content leaves no gap",
+     "FEAT240 XC24 TC82 a raise of 2015 is still green"
+    ],
+    "apps/frontend/test/features/watchlist/feat240_rating_test.dart": [
+     "FEAT240 XC21 XC24 TC71 TC73 TC82 $row",
+     "FEAT240 XC24 TC77 TC80 four boxes in order, then the history"
+    ],
+    "apps/backend/tests/test_feat240_rating_story.py": [
+     "test_FEAT240_XC24_TC80_the_answer_of_a_whole_fetch"
+    ]
+   },
+   "open": ""
+  },
+  {
+   "criterion": "XC-25",
+   "about": "working out the answer to the two questions (FE-D-29, DBC-29)",
+   "tests": {
+    "apps/backend/tests/test_feat240_store.py": [
+     "test_FEAT240_XC25_TC84_a_second_fetch_and_the_reading_write_no_result"
+    ],
+    "apps/backend/tests/test_feat240_rating_story.py": [
+     "test_FEAT240_XC25_TC83_the_cases_of_the_evidence",
+     "test_FEAT240_XC25_TC84_the_same_answers_twice_and_a_late_repeat_bring_nothing_new",
+     "test_FEAT240_XC25_TC85_two_hundred_sentences_take_no_time"
+    ]
+   },
+   "open": "a bought bond (DBC-29), with the first page that shows Danger"
+  },
+  {
+   "criterion": "XC-26",
+   "about": "accessibility of the rating messages",
+   "tests": {
+    "apps/frontend/test/features/watchlist/feat240_cases_test.dart": [
+     "FEAT240 XC26 TC86 the messages are read in their order"
+    ],
+    "apps/frontend/test/features/watchlist/feat240_rating_test.dart": [
+     "FEAT240 XC26 TC86 TalkBack reads ratings and months in full",
+     "FEAT240 XC26 TC86 320 dp, letters 200 %, height $height"
+    ]
+   },
+   "open": "by ear: TC-87, by hand with TalkBack on the phone"
+  },
+  {
+   "criterion": "XC-27",
+   "about": "First rating or First known (FE-D-29)",
+   "tests": {
+    "apps/frontend/test/features/watchlist/feat240_cases_test.dart": [
+     "FEAT240 XC27 TC89 TC90 \"$word\" on the form and in the window"
+    ],
+    "apps/backend/tests/test_feat240_rating_story.py": [
+     "test_FEAT240_XC27_TC91_the_first_90_days",
+     "test_FEAT240_XC27_TC90_the_word_new_proves_nothing",
+     "test_FEAT240_XC27_TC90_rows_7_and_8_are_red_with_the_first_known"
+    ]
+   },
+   "open": ""
+  },
+  {
+   "criterion": "XC-28",
+   "about": "the window Rating history (FE-D-29, FE-D-30)",
+   "tests": {
+    "apps/frontend/test/features/watchlist/feat240_cases_test.dart": [
+     "FEAT240 XC28 TC92 Close and Back, no call goes out",
+     "FEAT240 XC28 TC93 an agency that withdrew stands last",
+     "FEAT240 XC28 TC94 100 changes scroll to the oldest",
+     "FEAT240 XC28 TC96 TC97 withdrawn is told by sign and word"
+    ],
+    "apps/frontend/test/features/watchlist/feat240_rating_test.dart": [
+     "FEAT240 XC28 TC92 TC96 TC97 the window with every change",
+     "FEAT240 XC28 TC93 one known rating has the row, also ended",
+     "FEAT240 XC28 TC93 no known rating has no row Rating history"
+    ],
+    "apps/backend/tests/test_feat240_rating_story.py": [
+     "test_FEAT240_XC28_TC92_every_change_the_newest_first",
+     "test_FEAT240_XC28_TC93_said_again_and_withdrawn",
+     "test_FEAT240_XC28_TC97_rated_again_after_the_end",
+     "test_FEAT240_XC28_TC96_one_word_for_all_three_ends",
+     "test_FEAT240_XC28_TC97_red_stays_and_green_goes_after_a_withdrawal",
+     "test_FEAT240_XC28_TC94_many_changes_and_many_agencies"
+    ]
+   },
+   "open": ""
+  },
+  {
+   "criterion": "XC-29",
+   "about": "extra support, a rating with (CE) (FE-D-31, WL-C37)",
+   "tests": {
+    "apps/frontend/test/features/watchlist/feat240_cases_test.dart": [
+     "FEAT240 XC29 TC98 lowered and supported: red first",
+     "FEAT240 XC29 TC99 support of another agency opens no box",
+     "FEAT240 XC29 TC100 a low rating with support has both",
+     "FEAT240 XC29 TC101 five boxes at 320 dp and 200 percent"
+    ],
+    "apps/frontend/test/features/watchlist/feat240_rating_test.dart": [
+     "FEAT240 XC29 TC98 TC99 $rating support box: $support"
+    ],
+    "apps/backend/tests/test_feat240_rating_story.py": [
+     "test_FEAT240_XC29_TC100_extra_support_is_no_change"
+    ]
+   },
+   "open": "FEAT-242: an own grade"
+  }
+ ],
+ "sets": [
+  {
+   "checklist": "tools/checklists/04_requirements/01_overview.json",
+   "rows": [
+    {
+     "id": "6.3",
+     "check": "CONFLICT RULE",
+     "verdict": "pass",
+     "where": "docs/specs/FEAT-240.md §9",
+     "note": "FE-D-32 closes the points 19, 32, 33 and 38; where the board was incomplete (Try again, None) the app of today stays, decided by the main terminal"
+    },
+    {
+     "id": "7.2",
+     "check": "SINGULAR",
+     "verdict": "pass",
+     "where": "docs/planning/dk_bond_tracker_global_prd_20261130.json",
+     "note": "WL-C10, C24, C26, C31, C36 and C37 have more than one SHALL; each clause has its own criterion, as the screen allows with a note"
+    },
+    {
+     "id": "7.3",
+     "check": "UNAMBIGUOUS",
+     "verdict": "pass",
+     "where": "docs/planning/dk_bond_tracker_global_prd_20261130.json",
+     "note": "WL-C37 held the word \"about\"; repaired in the PRD and the RTM"
+    },
+    {
+     "id": "8.1",
+     "check": "ACCEPTANCE CRITERIA WRITTEN",
+     "verdict": "pass",
+     "where": "docs/planning/dk_bond_tracker_global_prd_20261130.json",
+     "note": "every WL rule of step 1 has 2 to 8 criteria"
+    },
+    {
+     "id": "8.2",
+     "check": "HIDDEN STATES INCLUDED",
+     "verdict": "pass",
+     "where": "docs/specs/FEAT-240.md §3",
+     "note": "27 edge cases and 12 scenes; the list below names their tests"
+    },
+    {
+     "id": "8.4",
+     "check": "CONSISTENT",
+     "verdict": "pass",
+     "where": "docs, contracts, apps/frontend/lib",
+     "note": "searched for Secured bond, Secured NCD, Backed by assets, amber line: only the old words in the glossary are left"
+    },
+    {
+     "id": "10.6",
+     "check": "TWO-WAY TRACEABILITY",
+     "verdict": "pass",
+     "where": "docs/specs/FEAT-240.md §2 \"Product requirements\"; docs/planning/traceability-matrix.csv",
+     "note": "every requirement and criterion names its WL, DBC, DS or NFR number; ten rows of the matrix name their test files"
+    }
+   ]
+  },
+  {
+   "checklist": "tools/checklists/04_requirements/02_documentation.json",
+   "rows": [
+    {
+     "id": "Feature Inventory 2.9",
+     "check": "REQUIREMENT LINKS",
+     "verdict": "pass",
+     "where": "docs/planning/feature-inventory.csv",
+     "note": "FEAT-240 has createBond, lookupIsin and updateBond again; the guess getBonds and moveBond is gone, and gen_feature_spec.py reads the list"
+    },
+    {
+     "id": "Component Inventory 3.8",
+     "check": "NEW ONES FLAGGED",
+     "verdict": "pass",
+     "where": "docs/planning/component-inventory.csv",
+     "note": "W16 Security Window, W17 Rating Messages, W18 stand there"
+    },
+    {
+     "id": "Traceability 3.4",
+     "check": "NO ORPHAN TEST",
+     "verdict": "pass",
+     "where": "docs/planning/traceability-matrix.csv",
+     "note": "the generator: 674 rows, 0 errors"
+    },
+    {
+     "id": "Traceability 3.9",
+     "check": "TESTS CARRY A REQUIREMENT TAG",
+     "verdict": "pass",
+     "where": "apps/frontend/test, apps/backend/tests",
+     "note": "every test of FEAT-240 has its criterion and its number"
+    },
+    {
+     "id": "Glossary 4.6",
+     "check": "USER-FACING WORDS MATCH THE UI",
+     "verdict": "pass",
+     "where": "docs/planning/glossary.csv",
+     "note": "Already ended, Rating lowered, Low asset cover, Asset cover, Rating history, Security, Withdrawn"
+    },
+    {
+     "id": "User Docs 9.4",
+     "check": "STEPS TESTED",
+     "verdict": "partial",
+     "where": "docs/user/how-to/fetch-the-facts-of-one-isin.md",
+     "note": "the new signs are explained; the steps are tested again on the phone build, then the version of the article rises"
+    }
+   ]
+  },
+  {
+   "checklist": "tools/checklists/04_requirements/03_non-functional.json",
+   "rows": [
+    {
+     "id": "NFR-UX",
+     "check": "USABILITY NUMBERS",
+     "verdict": "pass",
+     "where": "apps/frontend/test/features/watchlist/feat240_cases_test.dart",
+     "note": "48 dp (TC-61, TC-86), 200 percent at 320 dp (TC-54, TC-69, TC-86, TC-101), contrast 4.5:1 (TC-63), spoken words (TC-61, TC-86)"
+    }
+   ]
+  },
+  {
+   "checklist": "tools/checklists/04_requirements/04_interface.json",
+   "rows": [
+    {
+     "id": "IR-001",
+     "check": "THE ONE CLIENT",
+     "verdict": "pass",
+     "where": "apps/frontend/lib/core/network/generated/engine_api.dart",
+     "note": "made from the contract of Builder 4; gen_api_client.py --check says fresh"
+    }
+   ]
+  },
+  {
+   "checklist": "tools/checklists/04_requirements/05_design-constraints.json",
+   "rows": [
+    {
+     "id": "DC-011",
+     "check": "NOTHING LEAVES THE PHONE",
+     "verdict": "pass",
+     "where": "apps/frontend/test/features/watchlist/feat240_cases_test.dart",
+     "note": "both windows open without a call (TC-53, TC-92); nothing can be shared"
+    }
+   ]
+  },
+  {
+   "checklist": "tools/checklists/04_requirements/06_security.json",
+   "rows": [
+    {
+     "id": "SEC-09, SEC-18",
+     "check": "OUTSIDE TEXT IS DATA",
+     "verdict": "pass",
+     "where": "apps/backend/tests/test_feat240_cover.py; apps/frontend/test/features/watchlist/feat240_cases_test.dart",
+     "note": "marks removed, 1,000 characters at most, the log without the value, plain text on the screen (TC-55, TC-57, TC-58)"
+    }
+   ]
+  },
+  {
+   "checklist": "tools/checklists/04_requirements/07_test-plan.json",
+   "rows": [
+    {
+     "id": "9.3",
+     "check": "EVERY ACCEPTANCE CRITERION HAS A TEST",
+     "verdict": "pass",
+     "where": "docs/specs/FEAT-240.md §8",
+     "note": "step 1: all; TC-62 and TC-87 are by hand and open"
+    },
+    {
+     "id": "9.5",
+     "check": "CONTRACT TESTS CHECK BOTH SIDES",
+     "verdict": "pass",
+     "where": "apps/frontend/test/features/watchlist/feat009_real_engine_test.dart",
+     "note": "the app reads the answer of the real engine"
+    },
+    {
+     "id": "12.5",
+     "check": "BOUNDARY DATA",
+     "verdict": "pass",
+     "where": "docs/specs/FEAT-240.md §3",
+     "note": "see edge_cases"
+    },
+    {
+     "id": "20.9",
+     "check": "TESTS THAT ASSERT NOTHING",
+     "verdict": "pass",
+     "where": "feat240 test files",
+     "note": "each has an expectation of words, colour, order or count"
+    }
+   ]
+  },
+  {
+   "checklist": "tools/checklists/04_requirements/08_feature-spec.json",
+   "rows": [
+    {
+     "id": "Functional 12.1",
+     "check": "EVERY CRITERION HAS AT LEAST ONE NAMED TEST CASE",
+     "verdict": "partial",
+     "where": "docs/specs/FEAT-240.md §8",
+     "note": "yes: every case of FEAT-240 has an automated test, or is done by ear on the phone (TC-62, TC-87); the 43 cases of own values moved to FEAT-242"
+    },
+    {
+     "id": "Functional 13.1",
+     "check": "WHEN A CRITERION CHANGES, ITS TESTS ARE REASSESSED",
+     "verdict": "pass",
+     "where": "docs/specs/FEAT-240.md",
+     "note": "XC-21 (6), XC-29 (2), AC-7 rows g and o changed; TC-71, TC-72 and TC-99 follow"
+    },
+    {
+     "id": "Functional 13.7",
+     "check": "EACH TEST RESULT RECORDED",
+     "verdict": "pass",
+     "where": "docs/specs/FEAT-240.md §8 Results",
+     "note": "2026-12-27, automated run"
+    },
+    {
+     "id": "Requirement Rules 10.2",
+     "check": "A CHANGE BUMPS THE VERSION",
+     "verdict": "pass",
+     "where": "docs/specs/FEAT-240.md; docs/specs/FEAT-009.md",
+     "note": "FEAT-240 0.12.0, FEAT-009 0.58.0, FEAT-236 0.12.1, FEAT-237 0.7.1"
+    }
+   ]
+  },
+  {
+   "checklist": "tools/checklists/04_requirements/09_handoff-checklist.json",
+   "rows": [
+    {
+     "id": "spec",
+     "check": "THE SPEC IS APPROVED",
+     "verdict": "pending",
+     "where": "docs/specs/FEAT-240.md §10",
+     "note": "the audit by AGY and Kimi is open"
+    }
+   ]
+  },
+  {
+   "checklist": "tools/checklists/05_design/04_contract.json",
+   "rows": [
+    {
+     "id": "Output files 2.5",
+     "check": "CHANGELOG",
+     "verdict": "pass",
+     "where": "contracts/CHANGELOG.md, contracts/changelog.json",
+     "note": "CR-API-25: date, breaking, what changed"
+    },
+    {
+     "id": "Compatibility 8.3",
+     "check": "BREAKING NEEDS NEW MAJOR",
+     "verdict": "pass",
+     "where": "contracts/changelog.json (rules)",
+     "note": "adapted: before 1.0 a breaking change may come in a MINOR when it is marked breaking; app and engine ship in one file"
+    },
+    {
+     "id": "Safeguards 10.15",
+     "check": "EVERY EXAMPLE VALIDATES AGAINST ITS SCHEMA",
+     "verdict": "pass",
+     "where": "tests/contract, contracts/openapi.yaml",
+     "note": "both lookup examples hold the new fields"
+    },
+    {
+     "id": "Data 5.19",
+     "check": "NULLABLE EXPLICIT",
+     "verdict": "pass",
+     "where": "contracts/schemas/lookup.json",
+     "note": "assetCover, its three parts, agencyName and the days can be null and say so"
+    }
+   ]
+  },
+  {
+   "checklist": "tools/checklists/05_design/05_database.json",
+   "rows": [
+    {
+     "id": "Migrations 3.4",
+     "check": "MIGRATIONS AS CHANGE MECHANISM",
+     "verdict": "pass",
+     "where": "db/on-device/v003/010_all_ratings.sql",
+     "note": "changesets 020 to 025; versions 1 and 2 unchanged; build_changelog.py --check: no drift"
+    },
+    {
+     "id": "Physical 3.4",
+     "check": "CHECK IN DDL",
+     "verdict": "pass",
+     "where": "apps/backend/tests/test_feat240_cover.py (TC-58)",
+     "note": "the database refuses what the engine refuses, in both tables"
+    },
+    {
+     "id": "Physical 3.13",
+     "check": "VIEWS DECLARED",
+     "verdict": "pass",
+     "where": "design/db/physical/P4_derived_data_views.md",
+     "note": "six columns more in v_bond_fact"
+    },
+    {
+     "id": "Logical 14.2",
+     "check": "DATA DICTIONARY COMPLETE",
+     "verdict": "pass",
+     "where": "design/db/dictionary.md",
+     "note": "generated, with the six columns; no field without a place"
+    },
+    {
+     "id": "Conceptual 11.18",
+     "check": "REVIEW FIXES REDRAWN",
+     "verdict": "pass",
+     "where": "design/db/erd/",
+     "note": "changed in DrawDB and exported; the live diagram is the physical one"
+    },
+    {
+     "id": "Coverage 6.6",
+     "check": "HISTORY RETENTION SET",
+     "verdict": "pass",
+     "where": "apps/backend/tests/test_feat240_store.py (TC-59)",
+     "note": "cover and history go with the bond (DBC-32); a changed percentage or kind has a history row"
+    },
+    {
+     "id": "Reviews 15.11",
+     "check": "INDEPENDENT REVIEWERS, ONE BRIEF",
+     "verdict": "pending",
+     "where": "design/db/locks/",
+     "note": "the audit by AGY and Kimi is open"
+    }
+   ]
+  },
+  {
+   "checklist": "tools/checklists/05_design/06_back-end.json",
+   "rows": [
+    {
+     "id": "Cross-cutting 6.1",
+     "check": "VALIDATION SPLIT",
+     "verdict": "pass",
+     "where": "apps/backend/src/features/sync/limits.py, cover.py",
+     "note": "website text is read and limited in sync, the database has the last word"
+    },
+    {
+     "id": "Layers 1.7",
+     "check": "ONE LAYER DOWN ONLY",
+     "verdict": "pass",
+     "where": "apps/backend/.importlinter.ini",
+     "note": "9 rules kept, 0 broken; moves.py and rating_story.py are pure and open no file or database"
+    },
+    {
+     "id": "Outbound 3.7",
+     "check": "RESPONSES VALIDATED",
+     "verdict": "pass",
+     "where": "apps/backend/tests/test_feat240_cover.py (TC-57)",
+     "note": "a wrong cover counts as not sent; every other fact of the answer stays"
+    }
+   ]
+  },
+  {
+   "checklist": "tools/checklists/05_design/07_security.json",
+   "rows": [
+    {
+     "id": "Untrusted inflow 5.1",
+     "check": "UNTRUSTED INPUT",
+     "verdict": "pass",
+     "where": "apps/backend/tests/test_feat240_cover.py (TC-58)",
+     "note": "the text of a website is plain text of at most 1,000 characters, without tags and control signs; SQL gets values only as parameters"
+    },
+    {
+     "id": "Security logging 7.2",
+     "check": "LOG HYGIENE",
+     "verdict": "pass",
+     "where": "apps/backend/tests/test_feat240_cover.py (TC-57)",
+     "note": "the log names website, field and rule, never the value"
+    }
+   ]
+  },
+  {
+   "checklist": "tools/checklists/06_implementation/07_contract-build.json",
+   "rows": [
+    {
+     "id": "Status 3.10",
+     "check": "CONTRACT CHANGELOG",
+     "verdict": "pass",
+     "where": "contracts/CHANGELOG.md",
+     "note": "CR-API-25"
+    },
+    {
+     "id": "Contract file 3.16",
+     "check": "SPEC FILE IS VALID",
+     "verdict": "pass",
+     "where": "tests/contract",
+     "note": "32 tests; the generated app client equals the contract (gen_api_client.py --check)"
+    }
+   ]
+  },
+  {
+   "checklist": "tools/checklists/06_implementation/08_db-build.json",
+   "rows": [
+    {
+     "id": "On-device 7.2",
+     "check": "UPGRADE FROM EVERY SUPPORTED VERSION",
+     "verdict": "pass",
+     "where": "apps/backend/tests/test_feat240_store.py (TC-60)",
+     "note": "from version 1 and version 2: every row and value stays, the new columns are empty"
+    },
+    {
+     "id": "Changelog 5.3",
+     "check": "CHECKSUMS NEVER EDITED",
+     "verdict": "pass",
+     "where": "db/on-device/v001, v002",
+     "note": "adapted: version 3 is not released, so it was changed; a phone with a test build of version 3 needs its database put back"
+    },
+    {
+     "id": "Migration plan 3.6",
+     "check": "ROLLBACK OR ROLL-FORWARD",
+     "verdict": "pass",
+     "where": "design/db/migration-plan.md",
+     "note": "forward only; the safety copy of 30 days is the way back"
+    }
+   ]
+  },
+  {
+   "checklist": "tools/checklists/06_implementation/09_be-build.json",
+   "rows": [
+    {
+     "id": "Order of work 2.2",
+     "check": "LAYER ORDER PER FEATURE",
+     "verdict": "pass",
+     "where": "apps/backend/src/features/sync/",
+     "note": "reader, limits, store, story, answer; each with its tests"
+    }
+   ]
+  },
+  {
+   "checklist": "tools/checklists/07_testing/05_unit-component.json",
+   "rows": [
+    {
+     "id": "own point",
+     "check": "THE RULES OF THE RATING",
+     "verdict": "pass",
+     "where": "apps/backend/tests/test_feat240_rating_story.py (TC-71 to TC-97, TC-100)",
+     "note": "256 cases of the evidence, each also with its rows in another order; 23 planted faults, all found"
+    },
+    {
+     "id": "own point",
+     "check": "TIME OF THE ANSWER",
+     "verdict": "pending",
+     "where": "apps/backend/tests/test_feat240_rating_story.py (TC-85)",
+     "note": "200 sentences take 7 ms on the computer (limit 20 ms on the emulator); the time on the emulator or phone is not measured yet"
+    }
+   ]
+  },
+  {
+   "checklist": "tools/checklists/07_testing/06_integration-contract.json",
+   "rows": [
+    {
+     "id": "own point",
+     "check": "A WHOLE FETCH",
+     "verdict": "pass",
+     "where": "apps/backend/tests/test_feat240_rating_story.py (TC-80), apps/backend/tests/test_feat240_cover.py (TC-56, TC-59), apps/backend/tests/test_feat240_store.py (TC-84)",
+     "note": "from the answers of the websites through the database to the body of the contract; a second Fetch changes nothing"
+    }
+   ]
+  }
+ ],
+ "open": [
+  "TC-62 and TC-87 by ear on the phone",
+  "the audit of FEAT-240 0.12.0 by AGY and Kimi; until then the spec is a draft without a lock record",
+  "the 20 ms of XC-25 (6) on the emulator or the phone"
+ ]
+}

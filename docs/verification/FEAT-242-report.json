@@ -1,0 +1,144 @@
+{
+ "id": "FEAT-242-verification-report",
+ "title": "FEAT-242 and the Watchlist page — contract verification report",
+ "version": "0.1.0-dev.2+watchlist-page",
+ "status": "PROVISIONAL, written by Claude for the Developer; the audit of the final commit and the signature are open",
+ "owner": "Claude (tech lead); signed by the Developer",
+ "date": "2026-12-29",
+ "updatedOn": "2026-12-29",
+ "feature": "FEAT-242",
+ "build": {
+  "commit": "6899e98d",
+  "contract": "0.7.0-dev.10",
+  "database": "5",
+  "release_digest": "comes with the release build, Complete step"
+ },
+ "results": [
+  {
+   "what": "GitHub run 52417746113 on 5092f331, engine tests",
+   "result": "3,667 passed in 3 min 22 s; the job with the app tests and the Android build is green; 7,748 of 7,898 changed lines tested, 98 %"
+  },
+  {
+   "what": "queries of the list, run 52417746113",
+   "result": "1 bond: 10 queries, 4.4 ms; 100 bonds: 703 queries, 147.2 ms; 7 for each bond plus 3. On the GitHub computer, not on the phone"
+  },
+  {
+   "what": "upgrade from version 2 to 5 with 500 bonds and 10,000 payments, run 52417746113",
+   "result": "0.10 s with the safety copy, every row kept; limit 5 s. On the GitHub computer, not on the phone"
+  },
+  {
+   "what": "engine tests, run 52367645784",
+   "result": "3,663 passed in 3 min 53 s"
+  },
+  {
+   "what": "app tests, run 52367645784",
+   "result": "894 passed"
+  },
+  {
+   "what": "changed lines tested, run 52367645784",
+   "result": "7,747 of 7,896, 98 %; 80 % needed"
+  },
+  {
+   "what": "Android build, run 52367645784",
+   "result": "green"
+  },
+  {
+   "what": "CI 52367645808, db-migrate 52367645798, contract-lint 52367645885, security 52367645778, codeql 52367645783",
+   "result": "green"
+  },
+  {
+   "what": "storing one Fetch on phone 1dffcaf1, 2026-12-26, an earlier build",
+   "result": "p95 252.6 ms (limit 300), 60 Fetches with 500 watched bonds and 26,700 rating rows"
+  },
+  {
+   "what": "walks 16 to 23 on the phone in the TEST app",
+   "result": "done by the phone tester on earlier builds; their reports are not in the repository"
+  }
+ ],
+ "replaced": "the websites and the day files of NSE, by their saved answers",
+ "defects": [
+  {
+   "id": "W-1",
+   "found": "a value that came back to the old one was still told as news",
+   "contract": "FEAT-047: Sync shows what changed",
+   "severity": "minor",
+   "cause": "code",
+   "owner": "Claude",
+   "found_on": "2026-12-28",
+   "fixed_in": "6899e98d",
+   "retest": "apps/backend/tests/test_feat047_changes.py",
+   "status": "closed"
+  },
+  {
+   "id": "W-2",
+   "found": "two changes in the same millisecond lost a Fetch",
+   "contract": "FEAT-237: every Fetch is stored",
+   "severity": "major",
+   "cause": "code",
+   "owner": "Claude",
+   "found_on": "2026-12-28",
+   "fixed_in": "6899e98d",
+   "retest": "apps/backend/tests/test_feat047_changes.py",
+   "status": "closed"
+  },
+  {
+   "id": "W-3",
+   "found": "New stayed after the clock of the phone had been ahead",
+   "contract": "FEAT-047: New goes away when the Details are opened",
+   "severity": "minor",
+   "cause": "code",
+   "owner": "Claude",
+   "found_on": "2026-12-28",
+   "fixed_in": "6899e98d",
+   "retest": "apps/backend/tests/test_feat047_changes.py",
+   "status": "closed"
+  }
+ ],
+ "not_changed": "no test was switched off or loosened, and no contract line was changed to fit the code",
+ "coverage": {
+  "operations": "14 of 14 of the plan have a test",
+  "generated_requests": "1 of 14",
+  "test_cases": "FEAT-237 84 of 84; FEAT-240 all but two retired; FEAT-242 all but one retired"
+ },
+ "exit_values": [
+  {
+   "value": "0 differences from the contract",
+   "result": "met"
+  },
+  {
+   "value": "all tests pass",
+   "result": "met, run 52367645784"
+  },
+  {
+   "value": "0 open defects of level critical or major",
+   "result": "met for the known ones; the final audit is open"
+  },
+  {
+   "value": "80 % of the changed lines",
+   "result": "met, 98 %"
+  },
+  {
+   "value": "an upgrade keeps every row",
+   "result": "met, also with 500 bonds and 10,000 payments"
+  },
+  {
+   "value": "storing p95 300 ms",
+   "result": "met, 252.6 ms, on an earlier build"
+  },
+  {
+   "value": "reads p95 200 ms, engine 150 MB",
+   "result": "not measured for this page"
+  }
+ ],
+ "open": [
+  "the released app was never upgraded to version 5 on a device",
+  "Android 9, Android 16 and a tablet were not run",
+  "speed and memory of the page",
+  "the audit of the final commit",
+  "build 5205 is not tested by the Developer yet",
+  "the list needs 7 queries for each bond; with many bonds the 200 ms on the phone are in doubt"
+ ],
+ "remaining_risk": "an upgrade on a real phone and the whole way through app and engine are proven only in parts",
+ "run_again": "push the branch; the GitHub workflow code-checks runs all of it",
+ "raw_logs": "GitHub Actions, runs 52367645784 (green) and 52365755450 (red, before the repairs), and 52417746113 (green)"
+}

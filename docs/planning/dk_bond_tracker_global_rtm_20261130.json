@@ -2,22 +2,22 @@
  "id": "dk_bond_tracker_global_rtm_20261130",
  "kind": "global_rtm",
  "title": "DK Bond Tracker — Global RTM (single traceability matrix)",
- "version": "1.5.2+top-bar-upgrade",
+ "version": "1.6.0-dev.192+watchlist-page",
  "status": "draft",
  "project": "dk-bond-tracker",
  "source": "docs/planning/dk_bond_tracker_global_prd_20261130.json (computed trace from test_bindings)",
  "derived_from": "Developer Q4: single global RTM after consolidation (2026-11-30); ISO/IEC/IEEE 29148 computed traceability — requirement ↔ test_case with area routing",
  "totals": {
-  "rows": 326,
+  "rows": 359,
   "areas": 12,
-  "requirements": 326,
-  "test_cases": 326,
-  "bindings": 326,
-  "covered_requirements": 326,
+  "requirements": 359,
+  "test_cases": 359,
+  "bindings": 359,
+  "covered_requirements": 359,
   "uncovered_requirements": 0,
-  "covered": 326,
+  "covered": 359,
   "uncovered": 0,
-  "superseded": 3,
+  "superseded": 4,
   "on_hold": 4
  },
  "rows": [
@@ -143,7 +143,7 @@
   {
    "requirement_id": "AF-A11",
    "area": "App frame",
-   "requirement_text": "The shell SHALL use Nordic Mist Light only (Q12, Zero Theme Switcher) and SHALL NOT contain any export, CSV, share or send action (no-export ruling; nothing is ever shared from the app — the only copy that leaves the phone is the owner's Google Drive backup, ST-D1).",
+   "requirement_text": "The shell SHALL use Nordic Mist Light only (Q12, Zero Theme Switcher) and SHALL NOT contain any export, CSV, share or send action. The only share of the app is the one of a watched bond on the Watchlist (WL-F5); the only copy of the data that leaves the phone is the owner's Google Drive backup (ST-D1).",
    "test_case_id": "TC-AF-A11",
    "covers": "full",
    "acceptance_count": 1,
@@ -217,7 +217,7 @@
   {
    "requirement_id": "WL-B1",
    "area": "Watchlist",
-   "requirement_text": "The app SHALL surface critical rating-watch alerts as an alert card with severity and advisory text.",
+   "requirement_text": "The app SHALL show each lowered rating of a watched bond on a red alert card with the company, the agency, both ratings and the month.",
    "test_case_id": "TC-WL-B1",
    "covers": "full",
    "acceptance_count": 1,
@@ -230,10 +230,23 @@
   {
    "requirement_id": "WL-B2",
    "area": "Watchlist",
-   "requirement_text": "The alert card SHALL offer Read Advisory and Dismiss actions.",
+   "requirement_text": "The alert card SHALL offer \"See details\", which opens the bond, and Dismiss.",
    "test_case_id": "TC-WL-B2",
    "covers": "full",
    "acceptance_count": 1,
+   "phase": "MVP",
+   "status": "accepted",
+   "contract_items": [
+    "dismissAlert"
+   ]
+  },
+  {
+   "requirement_id": "WL-B3",
+   "area": "Watchlist",
+   "requirement_text": "After Dismiss the app SHALL offer Undo for 5 seconds and SHALL tell the engine only after them; leaving the page or the app SHALL end the time and dismiss the alert.",
+   "test_case_id": "TC-WL-B3",
+   "covers": "full",
+   "acceptance_count": 2,
    "phase": "MVP",
    "status": "accepted",
    "contract_items": [
@@ -254,10 +267,10 @@
   {
    "requirement_id": "WL-C2",
    "area": "Watchlist",
-   "requirement_text": "The lookup SHALL accept a 12-character ISIN and run Fetch.",
+   "requirement_text": "The lookup SHALL accept a 12-character ISIN and run Fetch; the facts of a found bond SHALL be stored at Fetch, without a Watchlist Entry.",
    "test_case_id": "TC-WL-C2",
    "covers": "full",
-   "acceptance_count": 1,
+   "acceptance_count": 2,
    "phase": "MVP",
    "status": "accepted",
    "contract_items": [
@@ -294,7 +307,7 @@
   {
    "requirement_id": "WL-C5",
    "area": "Watchlist",
-   "requirement_text": "Identity fields SHALL auto-fill from fetch and SHALL be read-only; the ISIN SHALL show once, in the ISIN field.",
+   "requirement_text": "Company, Rating and Rating Agency SHALL auto-fill from Fetch and MAY get an own value of the owner; the ISIN SHALL show once, in the ISIN field, without a pencil.",
    "test_case_id": "TC-WL-C5",
    "covers": "full",
    "acceptance_count": 1,
@@ -307,10 +320,10 @@
   {
    "requirement_id": "WL-C6",
    "area": "Watchlist",
-   "requirement_text": "Fetched facts SHALL stand read-only under the title \"Fetched facts\", without an \"auto\" tag on each box; Expected Yield SHALL stay for the owner to type.",
+   "requirement_text": "Fetched facts SHALL stand under the title \"Fetched facts\", each with a pencil and without an \"auto\" tag; Expected Yield SHALL stand beside Coupon for the owner to type, from 0 to 100 with at most 2 decimals.",
    "test_case_id": "TC-WL-C6",
    "covers": "full",
-   "acceptance_count": 1,
+   "acceptance_count": 3,
    "phase": "MVP",
    "status": "accepted",
    "contract_items": [
@@ -320,10 +333,10 @@
   {
    "requirement_id": "WL-C7",
    "area": "Watchlist",
-   "requirement_text": "Issuer type, listing status and maturity date SHALL auto-fill from fetch.",
+   "requirement_text": "Issuer type, listing status and maturity date SHALL auto-fill from Fetch and MAY get an own value; a bond without an end date SHALL read \"No end date\".",
    "test_case_id": "TC-WL-C7",
    "covers": "full",
-   "acceptance_count": 1,
+   "acceptance_count": 3,
    "phase": "MVP",
    "status": "accepted",
    "contract_items": [
@@ -334,7 +347,7 @@
   {
    "requirement_id": "WL-C8",
    "area": "Watchlist",
-   "requirement_text": "Add Bond SHALL show Interest Credit Day as readonly AUTO (never user-entered; the separate Move credit-day 1-31 stays a Move-form field).",
+   "requirement_text": "Add Bond SHALL show Interest Credit Day from Fetch, without a help text; it MAY get an own value, and the credit day of the Move stays a Move-form field.",
    "test_case_id": "TC-WL-C8",
    "covers": "full",
    "acceptance_count": 1,
@@ -359,23 +372,24 @@
   {
    "requirement_id": "WL-C10",
    "area": "Watchlist",
-   "requirement_text": "The Secured NCD flag SHALL display with helper text explaining the senior claim.",
+   "requirement_text": "The form SHALL show the box \"Security\" with \"Secured\" or \"Unsecured\": for a secured bond the asset cover in one line and \"More\" with the text of the website, or \"Asset details not known.\"; a tag in the box SHALL name the asset cover, green from 100%, orange from 75% to below 100% or when it is not known, red below 75%; for an unsecured bond \"No assets protect your money.\" in red. It MAY get an own value, which never removes the sign \"Unsecured\".",
    "test_case_id": "TC-WL-C10",
    "covers": "full",
-   "acceptance_count": 1,
+   "acceptance_count": 8,
    "phase": "MVP",
    "status": "accepted",
    "contract_items": [
-    "getBondFacts"
+    "getBondFacts",
+    "lookupIsin"
    ]
   },
   {
    "requirement_id": "WL-C11",
    "area": "Watchlist",
-   "requirement_text": "Target Invested and Planned Quantity SHALL accept user input and start empty.",
+   "requirement_text": "Target Invested and Planned Quantity SHALL start empty and accept an amount above 0 with at most 2 decimals and a whole quantity from 1 to 1,00,00,000; Hide amounts SHALL hide Target Invested.",
    "test_case_id": "TC-WL-C11",
    "covers": "full",
-   "acceptance_count": 1,
+   "acceptance_count": 5,
    "phase": "MVP",
    "status": "accepted",
    "contract_items": [
@@ -385,10 +399,10 @@
   {
    "requirement_id": "WL-C12",
    "area": "Watchlist",
-   "requirement_text": "Value per unit SHALL compute Target Invested divided by Quantity, showing an em-dash until both are present.",
+   "requirement_text": "Value per unit SHALL compute Target Invested divided by Quantity, showing an em-dash until both are present; Hide amounts SHALL hide it.",
    "test_case_id": "TC-WL-C12",
    "covers": "full",
-   "acceptance_count": 1,
+   "acceptance_count": 2,
    "phase": "MVP",
    "status": "accepted",
    "contract_items": [
@@ -398,10 +412,10 @@
   {
    "requirement_id": "WL-C13",
    "area": "Watchlist",
-   "requirement_text": "The broker field SHALL accept free-text entry and SHALL offer suggested broker names.",
+   "requirement_text": "The broker field SHALL accept free text of at most 60 characters and SHALL suggest broker names only after the first typed letter, and only those that fit.",
    "test_case_id": "TC-WL-C13",
    "covers": "full",
-   "acceptance_count": 2,
+   "acceptance_count": 4,
    "phase": "MVP",
    "status": "accepted",
    "contract_items": [
@@ -411,10 +425,10 @@
   {
    "requirement_id": "WL-C14",
    "area": "Watchlist",
-   "requirement_text": "Save SHALL persist the watch entry with the origin of each value (fetched or typed by the owner); Source Note is optional (v1.1).",
+   "requirement_text": "Save SHALL persist the watch entry with the origin of each value (fetched or typed by the owner) and SHALL refuse a bond whose maturity date that counts is before today; Source Note is optional (v1.1).",
    "test_case_id": "TC-WL-C14",
    "covers": "full",
-   "acceptance_count": 1,
+   "acceptance_count": 2,
    "phase": "split",
    "status": "accepted",
    "contract_items": [
@@ -425,7 +439,7 @@
   {
    "requirement_id": "WL-C15",
    "area": "Watchlist",
-   "requirement_text": "The ISIN field SHALL have a cross that empties the ISIN and every fetched fact without a lookup.",
+   "requirement_text": "The ISIN field SHALL have a cross that empties the ISIN, every fetched fact and every own value without a lookup.",
    "test_case_id": "TC-WL-C15",
    "covers": "full",
    "acceptance_count": 1,
@@ -493,10 +507,10 @@
   {
    "requirement_id": "WL-C21",
    "area": "Watchlist",
-   "requirement_text": "When the ISIN changes after Fetch, the form SHALL remove the state and the fetched facts of the earlier ISIN.",
+   "requirement_text": "When the ISIN changes after Fetch, the form SHALL remove the state and the fetched facts of the earlier ISIN; a Fetch of another ISIN after a found bond SHALL also empty Expected Yield, Target Invested and Planned Quantity, and the broker stays.",
    "test_case_id": "TC-WL-C21",
    "covers": "full",
-   "acceptance_count": 1,
+   "acceptance_count": 3,
    "phase": "MVP",
    "status": "accepted",
    "contract_items": "none — the app does this without the engine (docs/specs/FEAT-009.md)"
@@ -517,7 +531,7 @@
   {
    "requirement_id": "WL-C23",
    "area": "Watchlist",
-   "requirement_text": "A long press on a fetched fact SHALL offer Copy and SHALL offer no share.",
+   "requirement_text": "A long press on a fetched fact SHALL offer Copy and SHALL offer no share; a bond is shared only with its share sign (WL-F5).",
    "test_case_id": "TC-WL-C23",
    "covers": "full",
    "acceptance_count": 1,
@@ -528,10 +542,10 @@
   {
    "requirement_id": "WL-C24",
    "area": "Watchlist",
-   "requirement_text": "The form SHALL mark Unrated, a rating of BB+ or lower, Unsecured and interest only at maturity with colour, sign and words, and SHALL list them under Found.",
+   "requirement_text": "The form SHALL mark Already ended, Rating lowered (the red Danger box of WL-C31, counted once), No end date, Unrated, a rating of BB+ or lower, Unsecured, Low asset cover (below 75%) and interest only at maturity with colour, sign and words, SHALL list them under Found, and SHALL show a sign when the value of the website or the own value gives it. The same facts SHALL give the same signs for every bond, whoever issues it.",
    "test_case_id": "TC-WL-C24",
    "covers": "full",
-   "acceptance_count": 1,
+   "acceptance_count": 9,
    "phase": "MVP",
    "status": "accepted",
    "contract_items": [
@@ -541,7 +555,7 @@
   {
    "requirement_id": "WL-C25",
    "area": "Watchlist",
-   "requirement_text": "When no website tells the rating of a company bond, Rating and Rating Agency SHALL read \"Not known\" and ask for another Fetch.",
+   "requirement_text": "When no website tells the rating of a bond, Rating and Rating Agency SHALL read \"Not known\" and ask for another Fetch.",
    "test_case_id": "TC-WL-C25",
    "covers": "full",
    "acceptance_count": 1,
@@ -554,10 +568,10 @@
   {
    "requirement_id": "WL-C26",
    "area": "Watchlist",
-   "requirement_text": "When agencies give one bond different ratings, the form SHALL name the rating of each agency in one line; beside the shown rating, a rating older than two years SHALL not count.",
+   "requirement_text": "The Rating boxes SHALL show the lowest valid rating of the last two years, with equal ratings the newest, whichever website answered, and an older one only when there is no newer one; the form SHALL name the three agencies with the newest valid ratings in a row of their own, each with its latest rating, the month and year of it and the word \"Latest\", the newest first; it SHALL say how many more agencies there are, and all of them SHALL stand behind More. When the lowest valid rating of all is neither in the Rating box nor in these rows, it SHALL get a fourth row; a rating without a day SHALL read \"Date not known\" and stand last. The box SHALL be orange when the agencies differ and grey when they agree; a rating older than two years SHALL not make it orange.",
    "test_case_id": "TC-WL-C26",
    "covers": "full",
-   "acceptance_count": 1,
+   "acceptance_count": 8,
    "phase": "MVP",
    "status": "accepted",
    "contract_items": [
@@ -583,7 +597,7 @@
    "requirement_text": "The messages of Fetch and of the start fault SHALL be exactly those the Developer approved; each names the cause and the next step.",
    "test_case_id": "TC-WL-C28",
    "covers": "full",
-   "acceptance_count": 1,
+   "acceptance_count": 3,
    "phase": "MVP",
    "status": "accepted",
    "contract_items": [
@@ -593,14 +607,235 @@
   {
    "requirement_id": "WL-C29",
    "area": "Watchlist",
-   "requirement_text": "A rating that its agency has withdrawn, suspended or discontinued SHALL not show, also when another website still names it.",
+   "requirement_text": "A rating that its agency has withdrawn, suspended or discontinued SHALL not show in the Rating boxes, in the list of the agencies and in the green box, also when another website still names it. The window Rating history SHALL name the end as \"Withdrawn\" with its month and year (WL-C36).",
    "test_case_id": "TC-WL-C29",
    "covers": "full",
-   "acceptance_count": 1,
+   "acceptance_count": 2,
    "phase": "MVP",
    "status": "accepted",
    "contract_items": [
     "lookupIsin"
+   ]
+  },
+  {
+   "requirement_id": "WL-C30",
+   "area": "Watchlist",
+   "requirement_text": "When a Fetch ended with Found, Not Found, Offline or No answer, the owner SHALL be able to enter an own value in every box of a fetched fact, and \"Use it\" SHALL bring back the value of the website.",
+   "test_case_id": "TC-WL-C30",
+   "covers": "full",
+   "acceptance_count": 3,
+   "phase": "MVP",
+   "status": "accepted",
+   "contract_items": [
+    "createBond",
+    "lookupIsin",
+    "updateBond"
+   ]
+  },
+  {
+   "requirement_id": "WL-C31",
+   "area": "Watchlist",
+   "requirement_text": "For a bond that is not bought the form SHALL ask two questions for each agency, compared only with itself: (1) is its rating of today lower than its first one, (2) did its last change go down? When one answer is yes, the agency SHALL stand under Rating in one red box with the word Danger, however long ago it was; when both are no and its last change was a raise, in a green one, also without a limit of age; when its rating never changed, in none. Each box SHALL name the last change and the first rating with month and year. The oldest known rating SHALL be called \"First rating\" when its day is at most 90 days after the start of the bond, else \"First known\". Every agency in Danger SHALL stand in the red box; it is never shortened. The form SHALL show one box for each kind of message, in the order red, early warning, ratings of the agencies, green.",
+   "test_case_id": "TC-WL-C31",
+   "covers": "full",
+   "acceptance_count": 12,
+   "phase": "MVP",
+   "status": "accepted",
+   "contract_items": [
+    "lookupIsin"
+   ]
+  },
+  {
+   "requirement_id": "WL-C32",
+   "area": "Watchlist",
+   "requirement_text": "When the form shows a saved value that no website sent in the latest Fetch, it SHALL say \"Bond website down. This is old data: Rating.\" and name every such value in the order of the form.",
+   "test_case_id": "TC-WL-C32",
+   "covers": "full",
+   "acceptance_count": 3,
+   "phase": "MVP",
+   "status": "accepted",
+   "contract_items": [
+    "lookupIsin"
+   ]
+  },
+  {
+   "requirement_id": "WL-C33",
+   "area": "Watchlist",
+   "requirement_text": "When no bond website answers, Fetch SHALL wait 60 seconds, and when a website asks the app to wait, as long as it asks; the Fetch button SHALL show a ring with the seconds left, and no lookup SHALL be sent before the time is over.",
+   "test_case_id": "TC-WL-C33",
+   "covers": "full",
+   "acceptance_count": 4,
+   "phase": "MVP",
+   "status": "accepted",
+   "contract_items": [
+    "lookupIsin"
+   ]
+  },
+  {
+   "requirement_id": "WL-C34",
+   "area": "Watchlist",
+   "requirement_text": "COMING SOON: when Fetch has failed three times in a row, a later version SHALL offer the owner a Report button; the content is shown first, and nothing leaves the phone without a tap. Not in version 1; what counts as a failure, the content, the way to send it and the words are decided when the feature is planned (issue 534).",
+   "test_case_id": "TC-WL-C34",
+   "covers": "full",
+   "acceptance_count": 1,
+   "phase": "v1.1",
+   "status": "accepted",
+   "contract_items": "none in version 1 — the way to send the report is decided when FEAT-241 is planned (issue 534)"
+  },
+  {
+   "requirement_id": "WL-C35",
+   "area": "Watchlist",
+   "requirement_text": "When an agency watches its valid rating with a negative direction, the form SHALL show the orange early warning \"CARE watches this rating, it may be lowered\", without the word Danger and without red Rating boxes.",
+   "test_case_id": "TC-WL-C35",
+   "covers": "full",
+   "acceptance_count": 4,
+   "phase": "MVP",
+   "status": "accepted",
+   "contract_items": [
+    "lookupIsin"
+   ]
+  },
+  {
+   "requirement_id": "WL-C36",
+   "area": "Watchlist",
+   "requirement_text": "When at least one rating is known, the form SHALL show under the messages the row \"Rating history\" with More, and More SHALL open a window with the latest day and every known change of each agency, the newest first, each line with agency, rating, month and year and one word: Latest, Lowered, Raised, First rating, First known, Rated again or Withdrawn, and with Close. Withdrawn SHALL have a row of its own with \"–\" in place of the rating, and SHALL be told by sign and word, not by colour alone.",
+   "test_case_id": "TC-WL-C36",
+   "covers": "full",
+   "acceptance_count": 7,
+   "phase": "MVP",
+   "status": "accepted",
+   "contract_items": [
+    "lookupIsin"
+   ]
+  },
+  {
+   "requirement_id": "WL-C37",
+   "area": "Watchlist",
+   "requirement_text": "When the rating in the Rating box ends with (CE) and is not D(CE), the form SHALL show under the other rating messages a box in the app colour with \"+ Extra support (CE)\" and \"A guarantee or similar support makes this rating higher.\" It is information: it SHALL NOT count as a risk sign, SHALL NOT use the word Danger and SHALL NOT replace the red box. A grade SHALL always show with its ending; for comparing two grades the ending SHALL not count.",
+   "test_case_id": "TC-WL-C37",
+   "covers": "full",
+   "acceptance_count": 6,
+   "phase": "MVP",
+   "status": "accepted",
+   "contract_items": [
+    "lookupIsin"
+   ]
+  },
+  {
+   "requirement_id": "WL-C38",
+   "area": "Watchlist",
+   "requirement_text": "Before the first save of a bond whose rating is BBB+, BBB or BBB- the form SHALL wait 15 seconds, and 30 seconds when it is BB+ or lower, Unrated or not known, or when the bond has no end date; the worse of the website's rating and the own rating counts, for every bond, whoever issues it. Only a tap of the owner after the wait SHALL save it.",
+   "test_case_id": "TC-WL-C38",
+   "covers": "full",
+   "acceptance_count": 5,
+   "phase": "MVP",
+   "status": "accepted",
+   "contract_items": [
+    "createBond"
+   ]
+  },
+  {
+   "requirement_id": "WL-C39",
+   "area": "Watchlist",
+   "requirement_text": "Every ISIN SHALL show in one colour pair on every page, with a sign that copies it, and Copy SHALL answer with a tick and \"ISIN copied\". In the window Remove there SHALL be no copy sign and a pasted ISIN SHALL be refused.",
+   "test_case_id": "TC-WL-C39",
+   "covers": "full",
+   "acceptance_count": 2,
+   "phase": "MVP",
+   "status": "accepted",
+   "contract_items": []
+  },
+  {
+   "requirement_id": "WL-C40",
+   "area": "Watchlist",
+   "requirement_text": "A bond SHALL be saved only when the groups A, B and C are full, Expected Yield included; every empty box SHALL turn red with \"Needed\" and be named above Save; when Expected Yield is empty, the page SHALL go to its box, and the box SHALL keep its place. Group D and Source Note SHALL stay optional. A rating that no website tells, or that all withdrew, SHALL count as \"Not known\" with its agency when a website knows the bond; the 30 seconds of DBC-50 stand before that save. A bond saved before SHALL stay and SHALL show what is missing with \"Fill in\".",
+   "test_case_id": "TC-WL-C40",
+   "covers": "full",
+   "acceptance_count": 6,
+   "phase": "MVP",
+   "status": "accepted",
+   "contract_items": [
+    "createBond",
+    "updateBond"
+   ]
+  },
+  {
+   "requirement_id": "WL-C41",
+   "area": "Watchlist",
+   "requirement_text": "The app SHALL show the whole months left until the maturity date, by the day in India: days under one month, \"No end date\" for a bond without one, orange from 90 days; the form and Details SHALL also show the interest payments left and the next interest date, or for a bond that pays only at the end \"No interest until maturity\" and \"Paid once\" with that day, in orange. The engine SHALL calculate it once for card, form and Details, and the form SHALL follow typed values.",
+   "test_case_id": "TC-WL-C41",
+   "covers": "full",
+   "acceptance_count": 4,
+   "phase": "MVP",
+   "status": "accepted",
+   "contract_items": [
+    "getWatchMonths"
+   ]
+  },
+  {
+   "requirement_id": "WL-C42",
+   "area": "Watchlist",
+   "requirement_text": "The app SHALL show the liquidity of a bond from the trades of the latest 30 trading days on NSE: Liquid from 15 days with trades, Active from 5, Thin from 1, No trades at 0 (in red), with the volume in bonds, rupees and trades and the day of the last trade. A day without a file SHALL NOT count as a day without trades, and with fewer than 30 days read the app SHALL say how many and give no grade. When a Planned Quantity is known, the app SHALL say if it is small or large beside the average of a day with trades: in Details under Planned Quantity, in the Add form after More. The liquidity SHALL never be needed for Save and never be shared.",
+   "test_case_id": "TC-WL-C42",
+   "covers": "full",
+   "acceptance_count": 4,
+   "phase": "MVP",
+   "status": "accepted",
+   "contract_items": [
+    "getLiquidity",
+    "lookupIsin"
+   ]
+  },
+  {
+   "requirement_id": "WL-C43",
+   "area": "Watchlist",
+   "requirement_text": "The form, Details and the shared bond SHALL mark \"Can end early\" with the first call day when a website names one, and \"Paid last\" for a subordinated or perpetual bond, in orange, a perpetual one in red, and with a sentence; both SHALL count among the risk signs and SHALL add no wait. Without a website that says so there SHALL be no sign.",
+   "test_case_id": "TC-WL-C43",
+   "covers": "full",
+   "acceptance_count": 3,
+   "phase": "MVP",
+   "status": "accepted",
+   "contract_items": [
+    "lookupIsin"
+   ]
+  },
+  {
+   "requirement_id": "WL-C44",
+   "area": "Watchlist",
+   "requirement_text": "The Add form and Edit target SHALL stand in five cards, 24 dp apart: the lookup, then the groups A, B, C and D, each group with a grey title band over the full width of its card. Save, Cancel and what belongs to Save SHALL stand below the cards.",
+   "test_case_id": "TC-WL-C44",
+   "covers": "full",
+   "acceptance_count": 2,
+   "phase": "MVP",
+   "status": "accepted",
+   "contract_items": "none — presentation only in version 1"
+  },
+  {
+   "requirement_id": "WL-C45",
+   "area": "Watchlist",
+   "requirement_text": "When an own value differs from the value of the website, its box SHALL be orange and name the value of the website, and one orange box above Save SHALL count and name all such details without ever blocking Save. A better own rating SHALL say that the app keeps the rating of the website for its warnings. Details SHALL name the value of the website under such a fact. A fact that no website told SHALL NOT count as changed.",
+   "test_case_id": "TC-WL-C45",
+   "covers": "full",
+   "acceptance_count": 4,
+   "phase": "MVP",
+   "status": "accepted",
+   "contract_items": [
+    "lookupIsin",
+    "getWatchDetail"
+   ]
+  },
+  {
+   "requirement_id": "WL-C46",
+   "area": "Watchlist",
+   "requirement_text": "A coupon of 0 SHALL read \"No coupon\" in orange with a sentence that all the money comes at the end. When a website itself calls a bond with a coupon above 0 a deep discount bond, the app SHALL say so in orange; the number alone SHALL NOT decide it.",
+   "test_case_id": "TC-WL-C46",
+   "covers": "full",
+   "acceptance_count": 3,
+   "phase": "MVP",
+   "status": "accepted",
+   "contract_items": [
+    "lookupIsin",
+    "getWatchDetail"
    ]
   },
   {
@@ -619,10 +854,10 @@
   {
    "requirement_id": "WL-D2",
    "area": "Watchlist",
-   "requirement_text": "Each company card SHALL show a four-tier status pill (Danger, Maturing, On-going, Matured).",
+   "requirement_text": "Each company card SHALL show one of four tags: Danger, Maturing (the last 90 days), Watching or Ended. It SHALL stand in a line of 2 dp that can be told from the page (contrast at least 3:1), red in Danger together with a thick red left edge, and 24 dp from the next company card.",
    "test_case_id": "TC-WL-D2",
    "covers": "full",
-   "acceptance_count": 1,
+   "acceptance_count": 2,
    "phase": "MVP",
    "status": "accepted",
    "contract_items": [
@@ -658,10 +893,10 @@
   {
    "requirement_id": "WL-D5",
    "area": "Watchlist",
-   "requirement_text": "Watch rows SHALL show broker, cycle/date/structure meta, yield, and Move to Portfolio plus Details actions.",
+   "requirement_text": "Watch rows SHALL show broker, months left, yield, payout cycle, end date, security and liquidity; a tap on a row or on its card SHALL open the Details of the bond, and no button SHALL stand on the card. Details SHALL show a saved bond in the groups and boxes of the Add form, at the same places and only for reading, and a dash in an empty box. Details SHALL show the rating history, how the bond is secured and its trades on the page, without More. Move to Portfolio SHALL stand only at the end of Details. The ISIN with its copy and share signs SHALL stand once on the card, under the company name, and the card SHALL NOT be higher than before.",
    "test_case_id": "TC-WL-D5",
    "covers": "full",
-   "acceptance_count": 1,
+   "acceptance_count": 3,
    "phase": "MVP",
    "status": "accepted",
    "contract_items": [
@@ -712,6 +947,33 @@
    "phase": "MVP",
    "status": "accepted",
    "contract_items": "none — presentation/layout only (design/backend/inputs/coverage.csv: no-backend)"
+  },
+  {
+   "requirement_id": "WL-D10",
+   "area": "Watchlist",
+   "requirement_text": "Above the cards the ledger SHALL show the chips All, Danger, Maturing, Watching and Ended with their number of bonds; a chip with 0 SHALL NOT show, All always SHALL. One tap SHALL show only that group; the app SHALL always open with All.",
+   "test_case_id": "TC-WL-D10",
+   "covers": "full",
+   "acceptance_count": 3,
+   "phase": "MVP",
+   "status": "accepted",
+   "contract_items": [
+    "getBonds"
+   ]
+  },
+  {
+   "requirement_id": "WL-D11",
+   "area": "Watchlist",
+   "requirement_text": "The owner SHALL be able to sort the ledger by Months left (the standard), Expected Yield or Company name; the sort SHALL work inside the groups of WL-H5, SHALL be done by the engine over all pages, and SHALL be kept after a restart.",
+   "test_case_id": "TC-WL-D11",
+   "covers": "full",
+   "acceptance_count": 3,
+   "phase": "MVP",
+   "status": "accepted",
+   "contract_items": [
+    "getBonds",
+    "setWatchSort"
+   ]
   },
   {
    "requirement_id": "WL-E1",
@@ -778,10 +1040,10 @@
   {
    "requirement_id": "WL-F2",
    "area": "Watchlist",
-   "requirement_text": "The overflow sheet SHALL list exactly three actions: View history and Edit target, each disabled with a COMING SOON label in version 1, and Remove in destructive styling. There is no Share prospectus or any other share, export or send action (nothing is ever shared from the app).",
+   "requirement_text": "The overflow sheet SHALL list exactly three actions: View history, disabled with a COMING SOON label in version 1; Edit target, which opens the form with the saved values; and Remove in destructive styling. It holds no share; the share sign stands beside the ISIN (WL-F5).",
    "test_case_id": "TC-WL-F2",
    "covers": "full",
-   "acceptance_count": 2,
+   "acceptance_count": 3,
    "phase": "MVP",
    "status": "accepted",
    "contract_items": [
@@ -812,6 +1074,32 @@
    "phase": "MVP",
    "status": "accepted",
    "contract_items": "none — presentation/layout only (design/backend/inputs/coverage.csv: no-backend)"
+  },
+  {
+   "requirement_id": "WL-F5",
+   "area": "Watchlist",
+   "requirement_text": "Only a bond of the Watchlist SHALL be shareable, from its card and from Details: the owner sees first what the other person gets, then the share window of the phone opens with a picture, the full text and the link of the app. The share SHALL hold the facts, the risk signs and every broker with its yield, and SHALL NEVER hold Target Invested, Planned Quantity, Source Note, liquidity or volume, nor the name of a website a fact came from.",
+   "test_case_id": "TC-WL-F5",
+   "covers": "full",
+   "acceptance_count": 4,
+   "phase": "MVP",
+   "status": "accepted",
+   "contract_items": [
+    "getWatchDetail"
+   ]
+  },
+  {
+   "requirement_id": "WL-F6",
+   "area": "Watchlist",
+   "requirement_text": "Details SHALL name how many websites gave the facts and the day of the last Fetch, and More SHALL list each fact with its website, \"You typed this\" for an own value, and the day of a fact that is older than the last Fetch.",
+   "test_case_id": "TC-WL-F6",
+   "covers": "full",
+   "acceptance_count": 3,
+   "phase": "MVP",
+   "status": "accepted",
+   "contract_items": [
+    "getWatchDetail"
+   ]
   },
   {
    "requirement_id": "WL-G1",
@@ -900,7 +1188,7 @@
   {
    "requirement_id": "WL-H5",
    "area": "Watchlist",
-   "requirement_text": "Company cards SHALL sort Danger > Maturing > On-going > Matured.",
+   "requirement_text": "Company cards SHALL stand in the groups Danger, Maturing, Watching and Ended, in this order, and inside a group in the order the owner chose (WL-D11).",
    "test_case_id": "TC-WL-H5",
    "covers": "full",
    "acceptance_count": 1,
@@ -924,14 +1212,17 @@
   {
    "requirement_id": "WL-H7",
    "area": "Watchlist",
-   "requirement_text": "Manual Sync SHALL spin until the Sync completes or errors and respect the Sync cooldown (429).",
+   "requirement_text": "Manual Sync SHALL spin until the Sync completes or errors and respect the Sync cooldown (429). After a Sync the app SHALL show which watched bonds have new details and, in Details, the value of the website before and now, until the owner has opened them; it SHALL NOT write over a value the owner typed.",
    "test_case_id": "TC-WL-H7",
    "covers": "full",
-   "acceptance_count": 1,
+   "acceptance_count": 2,
    "phase": "MVP",
    "status": "accepted",
    "contract_items": [
+    "getSyncState",
     "lookupIsin",
+    "markChangesSeen",
+    "refreshWatchlist",
     "triggerSync"
    ]
   },
@@ -995,7 +1286,7 @@
   {
    "requirement_id": "WL-X5",
    "area": "Watchlist",
-   "requirement_text": "The page SHALL be local-first: all features except ISIN fetch work offline; Save SHALL never double-post.",
+   "requirement_text": "The page SHALL be local-first: all features except ISIN fetch and the reading of trading days work offline; Save SHALL never double-post.",
    "test_case_id": "TC-WL-X5",
    "covers": "full",
    "acceptance_count": 1,
@@ -3344,6 +3635,17 @@
    "contract_items": "none — presentation/layout only (design/backend/inputs/coverage.csv: no-backend)"
   },
   {
+   "requirement_id": "AF-X2",
+   "area": "App frame",
+   "requirement_text": "Every field for an amount in the app SHALL set the commas of the Indian system while the owner types.",
+   "test_case_id": "TC-AF-X2",
+   "covers": "full",
+   "acceptance_count": 2,
+   "phase": "MVP",
+   "status": "accepted",
+   "contract_items": []
+  },
+  {
    "requirement_id": "WL-X7",
    "area": "Watchlist",
    "requirement_text": "Watchlist auto-delete SHALL remove only bonds with watch_state='watching' whose created_at is older than watchlistAutoDeleteDays (default 3) days; holding bonds are never auto-deleted; matching payment_ledger rows are deleted with the bond; the age basis is created_at (not last_seen).",
@@ -3403,7 +3705,7 @@
   {
    "requirement_id": "DS-03",
    "area": "Data Sources",
-   "requirement_text": "The system SHALL merge the 10 Bond Instrument facts (company, coupon_percent, payout_cycle, face_value, rating, rating_agency, issuer_type, secured, listing_status, maturity_date) using a deterministic cross-source priority order extending AF-06: core depository/instrument facts SHALL resolve in order NSDL India Bond Info -> Bond Central -> India Bonds -> NSDL (live API / bulk CSV / CC0 snapshot) -> CDSL -> NSE -> BSE (with RBI/SEBI supplying regulatory/G-sec context only), credit rating & rating_agency facts SHALL resolve in order NSDL India Bond Info -> Bond Central -> India Bonds -> NSDL -> CDSL -> rating agencies (CRISIL -> Acuite -> ICRA -> CARE -> India Ratings, then Grip -> EZBond -> GoldenPi, preferring freshest verified rationale date), and user-edited values (fieldSources='user') SHALL never be overwritten by fetched facts.",
+   "requirement_text": "The system SHALL merge the 10 Bond Instrument facts (company, coupon_percent, payout_cycle, face_value, rating, rating_agency, issuer_type, secured, listing_status, maturity_date) using a deterministic cross-source priority order extending AF-06: core depository/instrument facts SHALL resolve in order NSDL India Bond Info -> Bond Central -> India Bonds -> NSDL (live API / bulk CSV / CC0 snapshot) -> CDSL -> NSE -> BSE (with RBI/SEBI supplying regulatory/G-sec context only), the credit rating and its rating_agency SHALL follow FE-D-18 and no website order: the lowest of the agencies' present ratings of the last two years, with equal grades the newest, a rating without a day counted as new, and only without any of the last two years the lowest of the older ones, and user-edited values (fieldSources='user') SHALL never be overwritten by fetched facts.",
    "test_case_id": "TC-DS-03",
    "covers": "full",
    "acceptance_count": 1,
@@ -3420,7 +3722,7 @@
   {
    "requirement_id": "DS-04",
    "area": "Data Sources",
-   "requirement_text": "Each of the 17 data sources SHALL enforce a source-appropriate cache TTL/refresh cadence (ISIN static facts 7–30 days, rating rationales 24 hours–7 days, regulatory RSS 1–6 hours, liquidity daily on-demand) and isolate failures per source (generalizing WL-X1/PF-X1/AF-02/AF-06): response validation SHALL classify WAF/HTML blocks, malformed payloads, timeouts, and HTTP 403/418/429/5xx errors without crashing or blocking bond entry, preserve last-known cached Bond Instrument data, expose per-source error state with manual retry, apply bounded exponential backoff with jitter honoring Retry-After, and never retry permanent 404/401/418 responses.",
+   "requirement_text": "Each of the 17 data sources SHALL enforce a source-appropriate cache TTL/refresh cadence (ISIN static facts 7–30 days, rating rationales 24 hours–7 days, regulatory RSS 1–6 hours, liquidity one file for each trading day, read once and only after a tap on Fetch or Sync) and isolate failures per source (generalizing WL-X1/PF-X1/AF-02/AF-06): response validation SHALL classify WAF/HTML blocks, malformed payloads, timeouts, and HTTP 403/418/429/5xx errors without crashing or blocking bond entry, preserve last-known cached Bond Instrument data, expose per-source error state with manual retry, apply bounded exponential backoff with jitter honoring Retry-After, and never retry permanent 404/401/418 responses.",
    "test_case_id": "TC-DS-04",
    "covers": "full",
    "acceptance_count": 1,
@@ -3435,10 +3737,10 @@
   {
    "requirement_id": "DS-05",
    "area": "Data Sources",
-   "requirement_text": "All web data access SHALL enforce scraping and feed compliance: every adapter SHALL check and obey domain robots.txt rules (including CRISIL crawler disallows, SEBI /js /css disallows, and CDSL Content-Signal), SHALL never scrape authenticated/OTP/PII portals (CARE OTP, SCORES, SmartODR), SHALL prefer official JSON APIs, bulk CSVs, and RSS feeds over HTML/SPA scraping, SHALL enforce per-domain token-bucket rate limits (<=1–2 req/s rating agencies/CDSL, <=3 req/s exchanges, >=5s bulk page delay) plus the 60-second refresh cooldown (WL-H7/AF-07/AF-15), SHALL refresh liquidity grade at most once per day on demand (LIQ-04), and SHALL perform NO live web fetch or scraping on app start.",
+   "requirement_text": "All web data access SHALL enforce scraping and feed compliance: every adapter SHALL check and obey domain robots.txt rules (including CRISIL crawler disallows, SEBI /js /css disallows, and CDSL Content-Signal), SHALL never scrape authenticated/OTP/PII portals (CARE OTP, SCORES, SmartODR), SHALL prefer official JSON APIs, bulk CSVs, and RSS feeds over HTML/SPA scraping, SHALL enforce per-domain token-bucket rate limits (<=1–2 req/s rating agencies/CDSL, <=3 req/s exchanges, >=5s bulk page delay; for the daily trading files of NSE 10 seconds between two files and 60 seconds after every 10) plus the 60-second refresh cooldown (WL-H7/AF-07/AF-15), SHALL read the trading days of NSE only after a tap on Fetch or Sync, one file at a time, each day once, and SHALL stop when NSE refuses (LIQ-04), and SHALL perform NO live web fetch or scraping on app start. The terms of use of NSE forbid automatic reading; the Developer ordered the download of its daily trading files without permission, knowing this (FE-D-36).",
    "test_case_id": "TC-DS-05",
    "covers": "full",
-   "acceptance_count": 1,
+   "acceptance_count": 2,
    "phase": "MVP",
    "status": "accepted",
    "contract_items": [
@@ -3477,12 +3779,87 @@
    ]
   },
   {
+   "requirement_id": "DS-08",
+   "area": "Data Sources",
+   "requirement_text": "When a website sends older ratings of an agency, the engine SHALL use them at the first Fetch to find the newest rating step of that agency.",
+   "test_case_id": "TC-DS-08",
+   "covers": "full",
+   "acceptance_count": 1,
+   "phase": "MVP",
+   "status": "accepted",
+   "contract_items": [
+    "lookupIsin",
+    "refreshBondFacts",
+    "triggerSync"
+   ]
+  },
+  {
+   "requirement_id": "DS-09",
+   "area": "Data Sources",
+   "requirement_text": "When a website says that a bond has no end date, the engine SHALL store this apart from a maturity date that nobody knows.",
+   "test_case_id": "TC-DS-09",
+   "covers": "full",
+   "acceptance_count": 1,
+   "phase": "MVP",
+   "status": "accepted",
+   "contract_items": [
+    "lookupIsin",
+    "refreshBondFacts",
+    "triggerSync"
+   ]
+  },
+  {
+   "requirement_id": "DS-10",
+   "area": "Data Sources",
+   "requirement_text": "A Fetch or a Sync SHALL never change, replace or remove a value that the owner typed.",
+   "test_case_id": "TC-DS-10",
+   "covers": "full",
+   "acceptance_count": 1,
+   "phase": "MVP",
+   "status": "accepted",
+   "contract_items": [
+    "lookupIsin",
+    "refreshBondFacts",
+    "triggerSync"
+   ]
+  },
+  {
+   "requirement_id": "DS-11",
+   "area": "Data Sources",
+   "requirement_text": "When the rating of one agency changes two times on one day, the engine SHALL store each step as its own history row.",
+   "test_case_id": "TC-DS-11",
+   "covers": "full",
+   "acceptance_count": 1,
+   "phase": "MVP",
+   "status": "accepted",
+   "contract_items": [
+    "lookupIsin",
+    "refreshBondFacts",
+    "triggerSync"
+   ]
+  },
+  {
+   "requirement_id": "DS-12",
+   "area": "Data Sources",
+   "requirement_text": "Storing a Fetch SHALL take at most 300 ms at p95 with 500 bonds in the database.",
+   "test_case_id": "TC-DS-12",
+   "covers": "full",
+   "acceptance_count": 1,
+   "phase": "MVP",
+   "status": "accepted",
+   "contract_items": [
+    "lookupIsin",
+    "refreshBondFacts",
+    "triggerSync"
+   ]
+  },
+  {
    "requirement_id": "DBC-01",
    "area": "Core data rules",
-   "requirement_text": "Only ONE bond per issuer company SHALL be bought and not finished at a time. While the company has no bought bond, the Watchlist accepts one ISIN of the company, once per broker; another ISIN of the company, or the same ISIN at the same broker, is refused. While the company has a bought bond that is not finished, the Watchlist refuses every bond of the company, from any broker and by any way of input.",
+   "requirement_text": "Only ONE bond per issuer company SHALL be bought and not finished at a time. While the company has no bought bond, the Watchlist accepts one ISIN of the company, once per broker; another ISIN of the company, or the same ISIN at the same broker, is refused. While the company has a bought bond that is not finished, the Watchlist refuses every bond of the company, from any broker and by any way of input. The broker names \"Zerodha\", \"Kite\" and \"Zerodha-Kite\" are one broker, also in entries saved earlier. The rule holds for every issuer, the government included.",
    "test_case_id": "TC-DBC-01",
    "covers": "full",
-   "acceptance_count": 5,
+   "acceptance_count": 7,
    "phase": "MVP",
    "status": "accepted",
    "contract_items": [
@@ -3507,7 +3884,7 @@
   {
    "requirement_id": "DBC-03",
    "area": "Core data rules",
-   "requirement_text": "The same company SHALL be detected by TWO mechanisms, and EITHER one blocks the save with the existing duplicate-company error (AF-04 — no new screen): (1) PRIMARY — the NSDL issuer code inside the ISIN (characters 4-7, e.g. 601U in INE601U07238; ISO 6166 structure); (2) SECONDARY — the normalised company name (uppercase, punctuation and spaces removed, LIMITED/LTD/PRIVATE/PVT removed), which catches cases the code cannot, such as a renamed or merged issuer.",
+   "requirement_text": "The same company SHALL be detected by TWO mechanisms, and EITHER one blocks the save with the existing duplicate-company error (AF-04 — no new screen): (1) PRIMARY — the NSDL issuer code inside the ISIN (characters 4-7, e.g. 601U in INE601U07238; ISO 6166 structure); (2) SECONDARY — the normalised company name (uppercase, punctuation and spaces removed, LIMITED/LTD/PRIVATE/PVT removed), which catches cases the code cannot, such as a renamed or merged issuer. Both hold for every issuer.",
    "test_case_id": "TC-DBC-03",
    "covers": "full",
    "acceptance_count": 1,
@@ -3657,13 +4034,13 @@
   {
    "requirement_id": "DBC-15",
    "area": "Core data rules",
-   "requirement_text": "The merged bond record (Bond Instrument), Issuer Company and Data Source SHALL be permanent — never cleared at midnight.",
+   "requirement_text": "Data Source SHALL be permanent. A Bond Instrument and its Issuer Company SHALL be kept and deleted only as DBC-32 says; the midnight clear of the raw data SHALL NOT change them.",
    "test_case_id": "TC-DBC-15",
    "covers": "full",
-   "acceptance_count": 1,
+   "acceptance_count": 2,
    "phase": "MVP",
    "status": "accepted",
-   "contract_items": "engine / database rule R-NEVER-DEL — no own operation; enforced inside the write operations (design/db/coverage/business-rules.csv)"
+   "contract_items": "engine / database rules R-NEVER-DEL and R-KEPT — no own operation; enforced inside the write operations (design/db/coverage/business-rules.csv)"
   },
   {
    "requirement_id": "DBC-16",
@@ -3737,10 +4114,10 @@
   {
    "requirement_id": "DBC-22",
    "area": "Core data rules",
-   "requirement_text": "Watchlist entries SHALL be deleted only by the human, through the confirmed guarded Remove flow (WL-F1..F4: type full ISIN + hold 2 s). Remove deletes the watching-only entry COMPLETELY — the entry, its position and its whole history log — and NO trace is kept (no 'removed' record). The only other removal is the Move, which drops the other brokers' entries of the bought ISIN (DBC-10). Held positions can never be removed.",
+   "requirement_text": "Watchlist entries SHALL be deleted only by the human, through the confirmed guarded Remove flow (WL-F1..F4: type full ISIN + hold 2 s). Remove deletes the watching-only entry COMPLETELY — the entry, its position and its whole history log — and NO trace is kept in the database (no 'removed' record). The safety copy made before a database upgrade is never deleted by the app and can still hold the entry. The only other removal is the Move, which drops the other brokers' entries of the bought ISIN (DBC-10). Held positions can never be removed.",
    "test_case_id": "TC-DBC-22",
    "covers": "full",
-   "acceptance_count": 2,
+   "acceptance_count": 3,
    "phase": "MVP",
    "status": "accepted",
    "contract_items": "engine / database rule B6 X-REMOVE — no own operation; enforced inside the write operations (design/db/coverage/business-rules.csv)"
@@ -3759,10 +4136,10 @@
   {
    "requirement_id": "DBC-24",
    "area": "Core data rules",
-   "requirement_text": "Entered data SHALL never be edited; an empty field (e.g. goal) MAY be filled once and then locks; every fill writes a Change Log row.",
+   "requirement_text": "Everything the owner entered on the Watchlist CAN be changed and deleted by the owner, also after Save. From the Move to the Portfolio on, entered data SHALL never be edited; an empty field (e.g. goal) MAY be filled once and then locks. Every fill and every change SHALL write a Change Log row.",
    "test_case_id": "TC-DBC-24",
    "covers": "full",
-   "acceptance_count": 1,
+   "acceptance_count": 3,
    "phase": "MVP",
    "status": "accepted",
    "contract_items": "engine / database rule B11 B7 — no own operation; enforced inside the write operations (design/db/coverage/business-rules.csv)"
@@ -3792,10 +4169,10 @@
   {
    "requirement_id": "DBC-27",
    "area": "Core data rules",
-   "requirement_text": "The suggested payout per cycle (Scheduled Gross / Expected Net hint) SHALL be calculated from OFFICIAL scraped facts (face value, coupon rate, interest frequency from NSDL) x the user's quantity. It is a hint only, never stored; it may differ by a few rupees from the bank credit (day-count), and the bank amount the user records is always the truth.",
+   "requirement_text": "The suggested payout per cycle (Scheduled Gross / Expected Net hint) SHALL be calculated from the values that count (face value, coupon rate and interest frequency: the own value, else the one of the website) x the user's quantity. It is a hint only, never stored; it may differ by a few rupees from the bank credit (day-count), and the bank amount the user records is always the truth.",
    "test_case_id": "TC-DBC-27",
    "covers": "full",
-   "acceptance_count": 1,
+   "acceptance_count": 2,
    "phase": "MVP",
    "status": "accepted",
    "contract_items": "engine / database rule C-SCHED — no own operation; enforced inside the write operations (design/db/coverage/business-rules.csv)"
@@ -3803,10 +4180,10 @@
   {
    "requirement_id": "DBC-28",
    "area": "Core data rules",
-   "requirement_text": "Official bond facts (face value, coupon rate, interest frequency, maturity date, rating, listing status) SHALL come only from web scraping and SHALL be read-only to the user; the app never invents or estimates them.",
+   "requirement_text": "The website's value of a bond fact (company, face value, coupon rate, interest frequency, maturity date, rating with its agency, issuer type, listing status, secured, credit day) SHALL come only from web scraping, and nobody SHALL edit it; the app never invents or estimates one. The owner MAY enter an own value beside it: the own value shows and counts, the website's value stays visible, and a warning counts the worse of the two.",
    "test_case_id": "TC-DBC-28",
    "covers": "full",
-   "acceptance_count": 1,
+   "acceptance_count": 2,
    "phase": "MVP",
    "status": "accepted",
    "contract_items": "engine / database rule B10 B11 X-MERGE — no own operation; enforced inside the write operations (design/db/coverage/business-rules.csv)"
@@ -3814,7 +4191,7 @@
   {
    "requirement_id": "DBC-29",
    "area": "Core data rules",
-   "requirement_text": "Holding status SHALL be one of four states on every page: Danger, Maturing, On-going, Matured. The backend engine SHALL calculate it when read and SHALL NOT store it in the database. The first rule that fits applies: (1) Matured: the final exit is recorded (DBC-02); (2) Danger, reason Missed payout: a payout month is past its credit day and not recorded; (3) Danger, reason Rating lowered: the newest rating change since the purchase is a downgrade; it ends with a later upgrade; (4) Maturing: the maturity date is 90 days away or less, or has passed; (5) On-going: every other bond.",
+   "requirement_text": "Holding status SHALL be one of four states on every page: Danger, Maturing, On-going, Matured. The backend engine SHALL calculate it when read and SHALL NOT store it in the database. The first rule that fits applies: (1) Matured: the final exit is recorded (DBC-02); (2) Danger, reason Missed payout: a payout month is past its credit day and not recorded; (3) Danger, reason Rating lowered: for at least one agency, a downgrade since the purchase (the day of the purchase counts) that no later upgrade by the same agency has ended; (4) Maturing: the maturity date is 90 days away or less, or has passed; (5) On-going: every other bond. A bond that is not bought has no status; its Add form asks two questions for each agency instead: is its rating of today lower than its first one, and did its last change go down (WL-C31)?",
    "test_case_id": "TC-DBC-29",
    "covers": "full",
    "acceptance_count": 6,
@@ -3847,13 +4224,13 @@
   {
    "requirement_id": "DBC-32",
    "area": "Core data rules",
-   "requirement_text": "A merged bond record (Bond Instrument) SHALL be kept permanently for every ISIN that has been fetched, even if it was only looked up and never saved — the industry 'security master' pattern: instrument reference data is kept independently of positions. The one-day raw data (DBC-14) still needs this parent record.",
+   "requirement_text": "Only What the Owner Keeps: a bond in the Portfolio SHALL be kept for good with its facts, ratings and full history. A bond on the Watchlist SHALL be kept with everything until its last entry is removed; then the bond, its facts, ratings and history SHALL be deleted. A bond that was only looked up SHALL be deleted in the same way when its last Fetch is more than 24 hours ago; a failed Fetch does not count as its last Fetch. An Issuer Company SHALL go with its last bond. The database SHALL refuse to delete a bond that is on the Watchlist or in the Portfolio. A new table, file or log SHALL be planned with the answer to: who needs it, and when is it deleted?",
    "test_case_id": "TC-DBC-32",
    "covers": "full",
-   "acceptance_count": 1,
+   "acceptance_count": 3,
    "phase": "MVP",
    "status": "accepted",
-   "contract_items": "engine / database rule R-NEVER-DEL — no own operation; enforced inside the write operations (design/db/coverage/business-rules.csv)"
+   "contract_items": "engine / database rules R-KEPT and X-CLEAN — no own operation; enforced by the clean-up of the engine and by the database (design/db/coverage/business-rules.csv)"
   },
   {
    "requirement_id": "DBC-33",
@@ -3873,10 +4250,10 @@
   {
    "requirement_id": "DBC-34",
    "area": "Core data rules",
-   "requirement_text": "Interest credit day SHALL have two sources: (1) the OFFICIAL credit day scraped from the websites, shown read-only as AUTO on the Add form and stored with the bond's official facts; (2) an OPTIONAL credit day typed in the Move form. The backend uses the Move-form value when entered, otherwise the official one.",
+   "requirement_text": "Interest credit day SHALL have three sources: (1) the OFFICIAL credit day scraped from the websites, stored with the bond's official facts; (2) an OPTIONAL own value on the Add form; (3) an OPTIONAL credit day typed in the Move form. The backend uses (3) when entered, else (2), else (1).",
    "test_case_id": "TC-DBC-34",
    "covers": "full",
-   "acceptance_count": 2,
+   "acceptance_count": 3,
    "phase": "MVP",
    "status": "accepted",
    "contract_items": "engine / database rule C-CREDITDAY — no own operation; enforced inside the write operations (design/db/coverage/business-rules.csv)"
@@ -3884,7 +4261,7 @@
   {
    "requirement_id": "DBC-35",
    "area": "Core data rules",
-   "requirement_text": "Watchlist Target Parameters SHALL store Target Invested and Planned Quantity (whole units). Both are optional and start empty; each may be filled once later through Edit target (DBC-24). Value per unit (Target Invested / Planned Quantity) is calculated, never stored.",
+   "requirement_text": "Watchlist Target Parameters SHALL store Target Invested and Planned Quantity (whole units). Both are optional and start empty; each can be filled, changed and emptied through Edit target while the bond is watched, and the Move locks them (DBC-24). Value per unit (Target Invested / Planned Quantity) is calculated, never stored.",
    "test_case_id": "TC-DBC-35",
    "covers": "full",
    "acceptance_count": 1,
@@ -3935,10 +4312,10 @@
   {
    "requirement_id": "DBC-39",
    "area": "Core data rules",
-   "requirement_text": "A failed or empty fetch (Offline / Not Found) SHALL NEVER block Save to Watchlist: the bond is saved with its ISIN and the user's entries; the company is identified by the issuer code inside the ISIN, and the company name and official facts are filled by a later successful fetch or the bundled CC0 snapshot. Broker is optional (contract).",
+   "requirement_text": "A failed or empty Fetch (Offline / Not Found) SHALL NOT by itself block Save to Watchlist: the owner's own values can fill every needed box, and the company is identified by the issuer code inside the ISIN. A bond with an empty needed box SHALL NOT be saved (DBC-51). Broker, amount, quantity and note are optional.",
    "test_case_id": "TC-DBC-39",
    "covers": "full",
-   "acceptance_count": 1,
+   "acceptance_count": 3,
    "phase": "MVP",
    "status": "accepted",
    "contract_items": [
@@ -3960,10 +4337,10 @@
   {
    "requirement_id": "DBC-41",
    "area": "Core data rules",
-   "requirement_text": "When sources disagree on a bond's rating, the disagreeing rating SHALL be stored with the bond at fetch merge so the Rating Audit (\"AAA · provider shows AA\") survives the midnight raw-data clear. At most one payment / maturity reminder SHALL exist per holding, month and type.",
+   "requirement_text": "Every rating sentence of every website SHALL be stored with the bond at fetch merge, with its day and its website, so the Rating Audit (\"AAA · provider shows AA\") survives the midnight raw-data clear. At most one payment / maturity reminder SHALL exist per holding, month and type.",
    "test_case_id": "TC-DBC-41",
    "covers": "full",
-   "acceptance_count": 1,
+   "acceptance_count": 3,
    "phase": "MVP",
    "status": "accepted",
    "contract_items": "engine / database rule B14 X-MERGE — no own operation; enforced inside the write operations (design/db/coverage/business-rules.csv)"
@@ -4002,6 +4379,57 @@
    "contract_items": [
     "createBackup",
     "restoreBackup"
+   ]
+  },
+  {
+   "requirement_id": "DBC-49",
+   "area": "Core data rules",
+   "requirement_text": "Before an update of its database the app SHALL keep a safety copy of the bonds (bonds.before-v<N>.db) for 30 full days, and SHALL then delete it at the next start, only when the present database has the present version, passes the health check and is not damaged. When the time is unknown or the clock went back, the copy SHALL stay. Each copy SHALL have its own 30 days. The file of the old app (legacy-bonds.db) is not part of this rule.",
+   "test_case_id": "TC-DBC-49",
+   "covers": "full",
+   "acceptance_count": 3,
+   "phase": "MVP",
+   "status": "accepted",
+   "contract_items": "engine rule X-COPY — no own operation; enforced at the start of the engine (design/db/coverage/business-rules.csv)"
+  },
+  {
+   "requirement_id": "DBC-50",
+   "area": "Core data rules",
+   "requirement_text": "A Bond Position of a bond with a risky rating or without an end date SHALL be stored only with the owner's confirmation of that risk: \"raised\" for BBB+, BBB and BBB-, \"high\" for BB+ or lower, Unrated or not known, and for a bond without an end date, whatever its rating. The worse of the website's rating and the own rating counts, and one rule holds for every bond, whoever issues it. A confirmation of a lower risk SHALL NOT open a higher one. A change of a saved bond needs none.",
+   "test_case_id": "TC-DBC-50",
+   "covers": "full",
+   "acceptance_count": 4,
+   "phase": "MVP",
+   "status": "accepted",
+   "contract_items": [
+    "createBond"
+   ]
+  },
+  {
+   "requirement_id": "DBC-51",
+   "area": "Core data rules",
+   "requirement_text": "The engine SHALL store or change a watched bond only when company, rating, agency, coupon, expected yield, face value, payout cycle, issuer type, listing, maturity date, interest credit day and security have a value of a website or an own one, and SHALL name every missing one. A rating that no website tells, or that all withdrew, SHALL count as \"Not known\" with its agency when a website knows the bond; the 30 seconds of DBC-50 stand before that save. The refusals of DBC-01 come before it, the wait of DBC-50 after it. A Sync SHALL never empty such a value, and a bond stored before SHALL stay.",
+   "test_case_id": "TC-DBC-51",
+   "covers": "full",
+   "acceptance_count": 4,
+   "phase": "MVP",
+   "status": "accepted",
+   "contract_items": [
+    "createBond",
+    "updateBond"
+   ]
+  },
+  {
+   "requirement_id": "DBC-52",
+   "area": "Core data rules",
+   "requirement_text": "The trading days of NSE SHALL be stored apart from the owner's bonds, for every traded bond alike, so that they never tell which ISIN the owner looked up. Only the days needed for 30 trading days SHALL stay. They SHALL be read only after a tap on Fetch or Sync, and a reading SHALL end with the app.",
+   "test_case_id": "TC-DBC-52",
+   "covers": "full",
+   "acceptance_count": 3,
+   "phase": "MVP",
+   "status": "accepted",
+   "contract_items": [
+    "getLiquidity"
    ]
   },
   {
@@ -4056,14 +4484,26 @@
    "covers": "full",
    "acceptance_count": 1,
    "phase": "MVP",
-   "status": "accepted",
-   "contract_items": "none — presentation only in version 1"
+   "status": "superseded",
+   "contract_items": "none — presentation only in version 1",
+   "superseded_by": "the decision of the Developer, 2026-12-28 (TalkBack retired: the owner is the only user and does not use it)"
   },
   {
    "requirement_id": "AF-A13",
    "area": "App frame",
    "requirement_text": "All text SHALL follow the font size chosen in the phone settings, up to 200 %, without cut-off or overlapping text and without losing a function. At 100 % no text SHALL be smaller than 11, taken from one shared design values file.",
    "test_case_id": "TC-AF-A13",
+   "covers": "full",
+   "acceptance_count": 2,
+   "phase": "MVP",
+   "status": "accepted",
+   "contract_items": "none — presentation only in version 1"
+  },
+  {
+   "requirement_id": "AF-A14",
+   "area": "App frame",
+   "requirement_text": "Every outer card of every page SHALL be the one shared card of the app: a line of 2 dp that can be told from the page (contrast at least 3:1), red on all four sides in danger, where wanted with a thick red left edge. No page SHALL draw an outer card of its own.",
+   "test_case_id": "TC-AF-A14",
    "covers": "full",
    "acceptance_count": 2,
    "phase": "MVP",
@@ -4173,6 +4613,106 @@
   {
    "date": "2026-12-25",
    "note": "The top bar upgrade (final design 6, locked by the Developer): AF-A1 to AF-A5, AF-A8 and AF-A10 rewritten; the pages name the new order search, sync, eye, bell. The red name for an alert that is not read comes with the alerts (FEAT-232)."
+  },
+  {
+   "date": "2026-12-26",
+   "note": "FEAT-237 Fetch merge: DS-08 to DS-12 added (older ratings at the first Fetch, no end date, own values stay, two rating steps on one day, time to store a Fetch)."
+  },
+  {
+   "date": "2026-12-26",
+   "note": "The Developer's decisions of 2026-12-25 and 2026-12-26 (docs/reviews/requirements/docs-sync-20261226.json). New rows WL-C30, WL-C31, WL-C32, AF-X2; changed texts: WL-C2, WL-C5, WL-C6, WL-C7, WL-C8, WL-C10, WL-C11, WL-C12, WL-C13, WL-C14, WL-C15, WL-C21, WL-C23, WL-C24, WL-C26, WL-C28, WL-F2, DBC-01, DBC-22, DBC-24, DBC-27, DBC-28, DBC-29, DBC-34, DBC-35, DBC-39, DBC-41."
+  },
+  {
+   "date": "2026-12-26",
+   "note": "Decision 17 of the Developer: WL-C33 added (Fetch counts down after no answer), WL-C28 with the new words, WL-C3 names the way to fetch again."
+  },
+  {
+   "date": "2026-12-26",
+   "note": "Repairs of audit E40: limits with their exact messages (WL-C6, WL-C11, WL-C13), the end of a Danger in WL-C31, the exact line of WL-C32, own values offline (DBC-39), every agency with day and website (DBC-41); drafted_by on all rules changed on 2026-12-26."
+  },
+  {
+   "date": "2026-12-26",
+   "note": "FEAT-237, CR-041: DBC-15 and DBC-32 say \"Only What the Owner Keeps\"; DBC-49 added (the safety copy lives 30 days)."
+  },
+  {
+   "date": "2026-12-26",
+   "note": "WL-C34 added for a later version (FEAT-241 Report a Fetch problem, issue 534). 337 rows."
+  },
+  {
+   "date": "2026-12-26",
+   "note": "WL-C10 rewritten for the box Security (FE-D-26, FE-D-27, issue 535); 8 criteria. WL-C24 has the sign Low asset cover."
+  },
+  {
+   "date": "2026-12-26",
+   "note": "FE-D-28: WL-C26, WL-C31 and DBC-29 with new words, WL-C35 added. 338 rows."
+  },
+  {
+   "date": "2026-12-26",
+   "note": "FE-D-29: WL-C26, WL-C31 and DBC-29 with new words, WL-C36 added. 339 rows."
+  },
+  {
+   "date": "2026-12-26",
+   "note": "FE-D-30: WL-C26, WL-C29, WL-C31 and WL-C36 with new words; no row added."
+  },
+  {
+   "date": "2026-12-26",
+   "note": "FE-D-31: WL-C37 added. 340 rows."
+  },
+  {
+   "date": "2026-12-27",
+   "note": "FE-D-32: new words for WL-C24, WL-C36 and WL-C37, four criteria more. No new row."
+  },
+  {
+   "date": "2026-12-27",
+   "note": "FEAT-240 is split. FEAT-240 Rating messages and Security box: WL-C10, WL-C24, WL-C26, WL-C29, WL-C31, WL-C35, WL-C36, WL-C37 for what the websites say. FEAT-242 Edit a fetched value: the parts of them with an own value, and WL-C15 and WL-C30. No row changed, only the feature that a source names."
+  },
+  {
+   "date": "2026-12-27",
+   "note": "FE-D-34, the whole Watchlist page: WL-C38 is new, the wait before a risky bond is saved. One rule for every bond, by order of the Developer: WL-C24 and WL-C25 have no exception for government bonds any more; DBC-50 is new, DBC-01 and DBC-03 hold for every issuer."
+  },
+  {
+   "date": "2026-12-27",
+   "note": "FE-D-35 and FE-D-36, the final Watchlist page. The share names no website as the source of a fact (WL-F5, FE-D-37). New: WL-B3, WL-C39, WL-C40, WL-C41, WL-C42, WL-C43, WL-F5, WL-F6, DBC-51, DBC-52. Changed: AF-A11, WL-B2, WL-C23, WL-D2, WL-D5, WL-F2, WL-H5, WL-X5, DS-04, DS-05, DBC-39."
+  },
+  {
+   "date": "2026-12-27",
+   "note": "FE-D-38, the outline of the company cards: WL-D2 names the line, the red line of a card in Danger and the space between two cards; one criterion more."
+  },
+  {
+   "date": "2026-12-27",
+   "note": "FE-D-39, one outer card for the whole app. New: AF-A14."
+  },
+  {
+   "date": "2026-12-27",
+   "note": "FE-D-40, the Add form in five cards. New: WL-C44."
+  },
+  {
+   "date": "2026-12-28",
+   "note": "FE-D-41 to FE-D-44, the Watchlist design 2.3. New: WL-C45, WL-C46, WL-D10, WL-D11. Changed: WL-C24, WL-C38, WL-C42, WL-C43, WL-D5, WL-H5, DBC-50."
+  },
+  {
+   "date": "2026-12-28",
+   "note": "FE-D-45 to FE-D-47, the Watchlist design 2.4. Changed: WL-C6, WL-C26, WL-C36, WL-C40, WL-C41, WL-C46."
+  },
+  {
+   "date": "2026-12-28",
+   "note": "FE-D-48, the Watchlist design 2.5. Changed: WL-C6, WL-C40."
+  },
+  {
+   "date": "2026-12-28",
+   "note": "FE-D-49, the Watchlist design 2.6. Changed: WL-D5."
+  },
+  {
+   "date": "2026-12-28",
+   "note": "FE-D-50, the Watchlist design 2.7. Changed: WL-D5, WL-C42."
+  },
+  {
+   "date": "2026-12-28",
+   "note": "FE-D-51, CR-046, CR-API-31. Changed: WL-H7."
+  },
+  {
+   "date": "2026-12-28",
+   "note": "TalkBack retired by the Developer: the owner is the only user and does not use it. Retired: AF-A12. Changed: WL-C39 (no spoken words). Contrast, touch size and large letters stay."
   }
  ],
  "traceability_note": "contract_items (2026-12-17, contract checklist S11-L2-4.1): each requirement links to its contract operations — from design/backend/inputs/coverage.csv for screen requirements and design/db/coverage/business-rules.csv for core data rules (DBC-*)."

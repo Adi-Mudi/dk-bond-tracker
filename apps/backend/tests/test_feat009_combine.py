@@ -12,10 +12,10 @@ from backend.src.features.sync import service as sync
 from backend.src.features.sync.gateways import load_engines
 from backend.src.features.sync.gateways.client import Caller
 from backend.src.features.sync.rules import NextInterest, Rating, SourceFacts, SourceFailed
-from backend.src.features.sync.rules import merge as merge_on
 from backend.src.features.sync.service import NAMING, SyncService
 from backend.src.shared.errors import RateLimited, UpstreamFailed
 from sources import SAMPLES, reply
+from stored import first_fetch
 
 ISIN = "INE002Z08143"
 TODAY = dt.date(2026, 12, 24)
@@ -30,8 +30,16 @@ def bond(name, **values):
     return SourceFacts(source=READY[name].config.code, **({"isin": ISIN, "company": f"{name} Limited"} | values))
 
 
-def merge(isin, answers, today=TODAY):
-    return merge_on(isin, answers, today)
+def first_look(isin, answers):
+    return first_fetch(isin, answers, TODAY)
+
+
+class NoStore:
+    def keep(self, fetched):
+        return first_look(fetched.isin, [one for one in fetched.outcomes.values() if isinstance(one, SourceFacts)])
+
+    def keep_run(self, fetched, error_code=None):
+        pass
 
 
 def joined(answers):
@@ -49,7 +57,7 @@ def joined(answers):
 
         return replace(READY[name], fetch=fetch, read=lambda pages, subject, config: pages["facts"])
 
-    return SyncService({name: fake(name) for name in READY}, Caller(None)), asked
+    return SyncService({name: fake(name) for name in READY}, Caller(None), NoStore()), asked
 
 
 def everyone(**changed):
@@ -149,7 +157,7 @@ def test_FEAT009_websites_are_asked_at_the_same_time():
 
 
 def test_FEAT009_XC15_TC38_each_fact_comes_from_the_first_website_that_has_it():
-    found = merge(
+    found = first_look(
         ISIN,
         [
             bond("indiabondinfo", secured=False, listing_status="unknown"),
@@ -169,22 +177,23 @@ def test_FEAT009_XC15_TC38_each_fact_comes_from_the_first_website_that_has_it():
 
 
 def test_FEAT009_an_unknown_listing_stays_when_nobody_knows_more():
-    found = merge(ISIN, [bond("indiabondinfo", listing_status="unknown")])
+    found = first_look(ISIN, [bond("indiabondinfo", listing_status="unknown")])
     assert found.facts.listing_status == "unknown"
 
 
 def test_FEAT009_the_newer_rating_of_the_same_agency_wins():
     old, new = Rating("AA", "crisil", None, dt.date(2025, 1, 1)), Rating("A", "crisil", None, dt.date(2026, 1, 1))
     other = Rating("AAA", "care", None, dt.date(2026, 6, 1))
-    found = merge(
+    found = first_look(
         ISIN, [bond("indiabondinfo", ratings=(old,)), bond("crisil", ratings=(new,)), bond("care", ratings=(other,))]
     )
     assert (found.rating, found.given_by["rating"]) == (new, "crisil")
+    assert [(one.agency, one.rating) for one in found.story.ratings] == [("care", "AAA"), ("crisil", "A")]
 
 
 def test_FEAT009_a_rating_of_the_company_is_not_shown_as_the_rating_of_the_bond():
     company_level = bond("care", isin=None, ratings=(Rating("AAA", "care", None, dt.date(2026, 6, 1)),))
-    found = merge(ISIN, [bond("nsdl"), company_level])
+    found = first_look(ISIN, [bond("nsdl"), company_level])
     assert found.rating is None
     assert "rating" not in found.given_by
 
@@ -200,7 +209,7 @@ def test_FEAT009_the_real_engines_answer_together_when_only_one_website_is_up():
         saved = json.loads((SAMPLES / f"indiabondinfo/monthly__{page}.json").read_text(encoding="utf-8"))
         return reply(saved["body"], saved["status"])
 
-    found = SyncService(READY, Caller(httpx.MockTransport(websites))).look_up("INE721A07NU1")
+    found = SyncService(READY, Caller(httpx.MockTransport(websites)), NoStore()).look_up("INE721A07NU1")
     assert found.facts.payout_cycle == "monthly"
     assert set(found.given_by.values()) == {"indiabondinfo"}
     assert len(hosts) >= len(FACTS + RATERS)
@@ -231,17 +240,17 @@ def test_FEAT009_agencies_are_asked_while_the_naming_websites_hang(monkeypatch):
 def test_FEAT009_a_payment_day_never_comes_with_another_payment_cycle():
     at_end = bond("indiabondinfo", payout_cycle="atMaturity")
     yearly = bond("nse", payout_cycle="annual", credit_day=15)
-    found = merge(ISIN, [at_end, yearly])
+    found = first_look(ISIN, [at_end, yearly])
     assert (found.facts.payout_cycle, found.facts.credit_day) == ("atMaturity", None)
     assert "credit_day" not in found.given_by
     monthly = [bond("nsdl", payout_cycle="monthly"), yearly, bond("bse", credit_day=7)]
-    assert merge(ISIN, monthly).facts.credit_day == 7
+    assert first_look(ISIN, monthly).facts.credit_day == 7
 
 
 def test_FEAT009_between_agencies_the_newest_rating_wins():
     older = bond("crisil", ratings=(Rating("AA", "crisil", None, dt.date(2024, 1, 1)),))
     newer = bond("care", ratings=(Rating("A", "care", None, dt.date(2026, 1, 1)),))
-    found = merge(ISIN, [older, newer])
+    found = first_look(ISIN, [older, newer])
     assert (found.rating.grade, found.given_by["rating"]) == ("A", "care")
 
 
@@ -254,11 +263,11 @@ def test_FEAT009_agencies_get_the_name_from_another_website_when_the_naming_ones
 
 def test_FEAT009_XC31_TC109_unrated_only_when_a_website_says_so():
     says_so = bond("indiabondinfo", unrated=True)
-    assert merge(ISIN, [says_so, bond("nsdl")]).unrated is True
-    assert merge(ISIN, [bond("nsdl")]).unrated is None
-    assert merge(ISIN, [bond("indiabondinfo", unrated=False)]).unrated is None
+    assert first_look(ISIN, [says_so, bond("nsdl")]).unrated is True
+    assert first_look(ISIN, [bond("nsdl")]).unrated is None
+    assert first_look(ISIN, [bond("indiabondinfo", unrated=False)]).unrated is None
     rated = bond("crisil", ratings=(Rating("A", "crisil"),))
-    assert merge(ISIN, [says_so, rated]).unrated is False
+    assert first_look(ISIN, [says_so, rated]).unrated is False
 
 
 def days(*written):
@@ -283,20 +292,20 @@ def days(*written):
 )
 def test_FEAT009_XC32_TC110_the_next_interest_date(facts, expected):
     wanted = expected and NextInterest(dt.date.fromisoformat(expected[0]), expected[1])
-    assert merge(ISIN, [bond("nsdl", **facts)]).next_interest == wanted
+    assert first_look(ISIN, [bond("nsdl", **facts)]).next_interest == wanted
 
 
 def test_FEAT009_XC32_TC110_dates_of_another_payment_cycle_do_not_count():
     monthly = bond("indiabondinfo", payout_cycle="monthly", maturity_on=dt.date(2028, 9, 30))
     yearly = bond("nse", payout_cycle="annual", interest_on=days("2027-06-15"))
-    assert merge(ISIN, [monthly, yearly]).next_interest == NextInterest(dt.date(2026, 12, 30), estimated=True)
+    assert first_look(ISIN, [monthly, yearly]).next_interest == NextInterest(dt.date(2026, 12, 30), estimated=True)
 
 
 def test_FEAT009_XC32_TC132_a_bond_without_interest_has_no_next_date():
     for dates in ((), days("2027-01-14")):
         facts = {"payout_cycle": "annual", "maturity_on": dt.date(2028, 9, 30), "interest_on": dates}
-        assert merge(ISIN, [bond("nsdl", coupon_percent=Decimal(0), **facts)]).next_interest is None
-        assert merge(ISIN, [bond("nsdl", coupon_percent=Decimal("0.01"), **facts)]).next_interest
+        assert first_look(ISIN, [bond("nsdl", coupon_percent=Decimal(0), **facts)]).next_interest is None
+        assert first_look(ISIN, [bond("nsdl", coupon_percent=Decimal("0.01"), **facts)]).next_interest
 
 
 OLD, NEW = dt.date(2023, 1, 1), dt.date(2026, 12, 1)
@@ -308,29 +317,29 @@ OLD, NEW = dt.date(2023, 1, 1), dt.date(2026, 12, 1)
         (("AA", OLD), [("D", NEW)], "D"),
         (("AA", OLD), [("BB+(CE)", NEW)], "BB+(CE)"),
         (("AA", OLD), [("CCC", None)], "CCC"),
-        (("AA", None), [("C", OLD)], "C"),
+        (("AA", None), [("C", OLD)], "AA"),
         (("AA", NEW), [("D", NEW)], "D"),
-        (("AA", OLD), [("BBB-", NEW)], "AA"),
+        (("AA", OLD), [("BBB-", NEW)], "BBB-"),
         (("AA", NEW), [("D", OLD)], "AA"),
-        (("D", OLD), [("AAA", NEW)], "D"),
-        (("AA", OLD), [("D", dt.date(2024, 1, 1)), ("A", NEW)], "AA"),
-        (("AA", OLD), [("BB", dt.date(2024, 1, 1)), ("AAA", NEW), ("D", dt.date(2024, 1, 1))], "AA"),
+        (("D", OLD), [("AAA", NEW)], "AAA"),
+        (("AA", OLD), [("D", dt.date(2024, 1, 1)), ("A", NEW)], "A"),
+        (("AA", OLD), [("BB", dt.date(2024, 1, 1)), ("AAA", NEW), ("D", dt.date(2024, 1, 1))], "AAA"),
     ],
 )
-def test_FEAT009_XC31_TC131_a_newer_low_rating_of_another_agency_is_never_hidden(named, others, shown):
+def test_FEAT009_XC31_TC131_the_lowest_of_the_last_two_years_shows(named, others, shown):
     first = bond("indiabondinfo", ratings=(Rating(named[0], "crisil", None, named[1]),))
     rest = bond("care", ratings=tuple(Rating(letters, "care", None, on) for letters, on in others))
-    found = merge(ISIN, [first, rest])
+    found = first_look(ISIN, [first, rest])
     assert found.rating.grade == shown
     assert found.given_by["rating"] == ("indiabondinfo" if found.rating.agency == "crisil" else "care")
 
 
 def test_FEAT009_XC31_TC133_one_website_that_says_unsecured_is_enough():
     for order in ((True, False), (False, True)):
-        found = merge(ISIN, [bond(name, secured=said) for name, said in zip(("nsdl", "cdsl"), order, strict=True)])
+        found = first_look(ISIN, [bond(name, secured=said) for name, said in zip(("nsdl", "cdsl"), order, strict=True)])
         assert found.facts.secured is False
         assert found.given_by["secured"] == ("nsdl", "cdsl")[order.index(False)]
-    assert merge(ISIN, [bond("nsdl", secured=True), bond("cdsl")]).facts.secured is True
+    assert first_look(ISIN, [bond("nsdl", secured=True), bond("cdsl")]).facts.secured is True
 
 
 def rated(name, *ratings):
@@ -374,7 +383,7 @@ MID = dt.date(2025, 1, 1)
     ],
 )
 def test_FEAT009_XC31_TC131_same_day_no_date_and_unnamed_agencies_hide_no_warning(answers, shown):
-    assert merge(ISIN, answers).rating.grade == shown
+    assert first_look(ISIN, answers).rating.grade == shown
 
 
 def test_FEAT009_XC31_TC135_every_hidden_low_rating_has_a_reason():
@@ -386,15 +395,15 @@ def test_FEAT009_XC31_TC135_every_hidden_low_rating_has_a_reason():
     ]
     for three in itertools.combinations(one, 3):
         given = {name: rated(name, *[row[1:] for row in three if row[0] == name]) for name in {row[0] for row in three}}
-        merged = merge(ISIN, [given[name] for name in ("nsdl", "care", "bse") if name in given])
+        merged = first_look(ISIN, [given[name] for name in ("nsdl", "care", "bse") if name in given])
         found = merged.rating
         shown = (merged.given_by["rating"], found.agency, found.grade, found.rated_on)
         assert shown in three
         for name, who, letters, on in three:
             if letters != "D" or found.grade == "D":
                 continue
-            older = on and found.rated_on and on < found.rated_on
+            in_line = (who, letters) in [(other.agency, other.rating) for other in merged.story.ratings]
             replaced = who != "other" and any(
                 other[1] == who and other[3] and (other[3] > on if on else other[0] == name) for other in three
             )
-            assert older or replaced, three
+            assert in_line or replaced, three

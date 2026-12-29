@@ -46,6 +46,8 @@ EVENTS = {
     ),
     "source_blocked": ("WARNING", {"source", "reason"}),
     "source_drift": ("WARNING", {"source", "selector"}),
+    "data_rejected": ("WARNING", {"source", "field", "rule"}),
+    "job_failed": ("ERROR", {"jobId", "jobType", "attempt", "code", "excType", "stack"}),
     "job_finished": ("INFO", {"jobId", "jobType", "durationMs", "counts"}),
 }
 request_id: ContextVar[str | None] = ContextVar("request_id", default=None)

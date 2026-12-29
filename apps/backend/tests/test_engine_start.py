@@ -290,7 +290,7 @@ def test_error_codes_are_those_of_the_contract_catalog():
     ours = [
         (c.code, c.status, c.title) for c in AppError.__subclasses__() if c.__module__ == "backend.src.shared.errors"
     ]
-    assert len(ours) == 6
+    assert len(ours) == 8
     examples = {}
     for answer in yaml.safe_load((ROOT / "contracts/openapi.yaml").read_text(encoding="utf-8"))["components"][
         "responses"

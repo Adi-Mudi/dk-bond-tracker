@@ -1,7 +1,7 @@
 {
-  "title": "DK Bond Tracker · logical · v0.9.0 · 2026-12-13",
-  "version": "0.9.1+twelve-websites",
-  "date": "2026-12-13",
+  "title": "DK Bond Tracker · logical · v0.10.0 · 2026-12-26",
+  "version": "0.10.0-dev.6+instrument-change-lower",
+  "date": "2026-12-28",
   "database": "generic",
   "tables": [
     {
@@ -533,9 +533,9 @@
           "check": "",
           "primary": false,
           "unique": false,
-          "notNull": true,
+          "notNull": false,
           "increment": false,
-          "comment": "domain: instant — UTC; last manual fetch that merged into this row"
+          "comment": "domain: instant — UTC; last manual fetch that merged into this row; empty = never fetched"
         },
         {
           "id": "Z25l-t3y6cZXiw_PuuSxu",
@@ -584,6 +584,141 @@
           "notNull": true,
           "increment": false,
           "comment": "domain: count — optimistic-concurrency version: starts at 1, raised by 1 on every change by a trigger; the engine updates WHERE row_version = the value it read (ADR-0008)"
+        },
+        {
+          "id": "rCOSGZqqHEqucOte_xUqm",
+          "name": "is_unrated",
+          "type": "BOOLEAN",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "0",
+          "check": "",
+          "comment": "domain: boolean — a website says that the bond has no rating, and no agency has a row (FEAT-237)"
+        },
+        {
+          "id": "hZvvyiloHFQ8QPFoE-Yb-",
+          "name": "has_no_end_date",
+          "type": "BOOLEAN",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "0",
+          "check": "",
+          "comment": "domain: boolean — a website says that the bond never ends; never 1 beside a maturity date (FEAT-237)"
+        },
+        {
+          "id": "VZi-obWn0-hXbaRh1aGzU",
+          "name": "cover_percent",
+          "type": "DECIMAL",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": "domain: decimal — asset cover of the pledged assets in percent, 10 to 1,000; only when secured (FEAT-240, FE-D-27)"
+        },
+        {
+          "id": "gSLIQ-NUIu0athRJ6Jf32",
+          "name": "cover_kind",
+          "type": "VARCHAR",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": "domain: code — what the asset cover refers to; empty exactly when cover_percent is empty (FEAT-240)",
+          "size": 12
+        },
+        {
+          "id": "2rOTLaOVLLfJIlZ9o0JwL",
+          "name": "cover_description",
+          "type": "VARCHAR",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": "domain: text — the website's text about the pledged assets, plain text; only when secured (FEAT-240, FE-D-26)",
+          "size": 1000
+        },
+        {
+          "id": "GE9USbwvbmihuTPboLA_C",
+          "name": "has_early_end",
+          "type": "BOOLEAN",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": "domain: boolean — a website says that the company may pay back before the end; empty = nothing said (FEAT-249)"
+        },
+        {
+          "id": "2FrX1eykJxUFi3NCgxDf9",
+          "name": "call_days",
+          "type": "JSON",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": "domain: document — next days of the call option (FEAT-249)"
+        },
+        {
+          "id": "rgMLOSC-dIMwXHJl7sSry",
+          "name": "payment_rank",
+          "type": "VARCHAR",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": "domain: code — who is paid first when the company fails (FEAT-249)",
+          "size": 12
+        },
+        {
+          "id": "xfBuE5_LNEP2f-ZHOndUf",
+          "name": "field_days",
+          "type": "JSON",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": "domain: document — the day on which the website said each merged fact (FEAT-250)"
+        },
+        {
+          "id": "F0046cr45l",
+          "name": "is_deep_discount",
+          "type": "BOOLEAN",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": "domain: boolean — a website calls it a deep discount bond; empty = nothing said (FE-D-44)"
+        },
+        {
+          "id": "F0048cr46l",
+          "name": "changes_seen_at",
+          "type": "TIMESTAMP",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "comment": "domain: instant — when the owner last opened the Details of this bond; empty = never (FE-D-51)"
         }
       ]
     },
@@ -594,7 +729,7 @@
       "color": "#175e7a",
       "indices": [],
       "x": 40,
-      "y": 1316,
+      "y": 1356,
       "fields": [
         {
           "id": "F0033ldm",
@@ -1037,6 +1172,31 @@
           "notNull": true,
           "increment": false,
           "comment": "domain: count — optimistic-concurrency version: starts at 1, raised by 1 on every change by a trigger; the engine updates WHERE row_version = the value it read (ADR-0008)"
+        },
+        {
+          "id": "9tCqS3aDG14d32cgfPlB2",
+          "name": "own_values",
+          "type": "JSON",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": "domain: document — the owner's own values of bond facts, one key for each fact; empty = none (FEAT-242)"
+        },
+        {
+          "id": "iXdGFBxRh95Es6BUAnxX8",
+          "name": "broker_key",
+          "type": "VARCHAR",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": "domain: text — broker_name for comparing: Zerodha, Kite and Zerodha-Kite are one broker (DBC-01, FE-D-19); worked out, never written",
+          "size": 60
         }
       ],
       "uniqueConstraints": [
@@ -1850,6 +2010,82 @@
           "notNull": true,
           "increment": false,
           "comment": "domain: count — optimistic-concurrency version: starts at 1, raised by 1 on every change by a trigger; the engine updates WHERE row_version = the value it read (ADR-0008)"
+        },
+        {
+          "id": "8pq0ziuHWD7w86IEEpS_a",
+          "name": "rating_agency",
+          "type": "VARCHAR",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": "domain: code — agency that changed its rating; only for a rating change (FEAT-006)",
+          "size": 12
+        },
+        {
+          "id": "J906Jh0NT2-35pVzquT3L",
+          "name": "agency_name",
+          "type": "VARCHAR",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": "domain: text — raw name of an agency without a code (FEAT-006)",
+          "size": 100
+        },
+        {
+          "id": "OMPoZdMRHW_A8VAgoaaQ-",
+          "name": "old_grade",
+          "type": "VARCHAR",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": "domain: code — grade before the change; empty = not known (FEAT-006)",
+          "size": 10
+        },
+        {
+          "id": "74IJ1tKJllbUGdQiFZWkf",
+          "name": "new_grade",
+          "type": "VARCHAR",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": "domain: code — grade after the change (FEAT-006)",
+          "size": 10
+        },
+        {
+          "id": "vOU1Ix82v6WTB7R5hAoz8",
+          "name": "changed_on",
+          "type": "DATE",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": "domain: date — day of the change; empty = no website named it (FEAT-006)"
+        },
+        {
+          "id": "hotD1dfUpRu24Lp2XQIpB",
+          "name": "ended_at",
+          "type": "TIMESTAMP",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": "domain: instant — when a later rating ended this lowering; empty = it still counts (FEAT-006)"
         }
       ],
       "uniqueConstraints": [
@@ -2163,6 +2399,117 @@
           "check": "",
           "comment": "domain: identifier — SHA-256 (lower-case hex) of the fetched page; the same value means the page did not change (DBC-13)",
           "size": 64
+        },
+        {
+          "id": "50F8PijA_T-2CzIdYF_Lj",
+          "name": "all_ratings",
+          "type": "JSON",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": "domain: document — the ratings as this website sent them, kept one day (DBC-13)"
+        },
+        {
+          "id": "o_gqCcZf9kyMeh_CzZyQQ",
+          "name": "has_no_end_date",
+          "type": "BOOLEAN",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": "domain: boolean — this website says that the bond never ends; empty = not said"
+        },
+        {
+          "id": "zm4hVaXIryxYFZWpXIwQr",
+          "name": "cover_percent",
+          "type": "DECIMAL",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": "domain: decimal — asset cover of the pledged assets in percent, 10 to 1,000; only when secured (FEAT-240, FE-D-27)"
+        },
+        {
+          "id": "WDBuC7JuJVMC4tKDXMpfl",
+          "name": "cover_kind",
+          "type": "VARCHAR",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": "domain: code — what the asset cover refers to; empty exactly when cover_percent is empty (FEAT-240)",
+          "size": 12
+        },
+        {
+          "id": "wXSn-naRcZfsMpu8jV2NW",
+          "name": "cover_description",
+          "type": "VARCHAR",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": "domain: text — the website's text about the pledged assets, plain text; only when secured (FEAT-240, FE-D-26)",
+          "size": 1000
+        },
+        {
+          "id": "VfpwMiof4JzeYwW2GoNyP",
+          "name": "has_early_end",
+          "type": "BOOLEAN",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": "domain: boolean — this website says that the company may pay back before the end (FEAT-249)"
+        },
+        {
+          "id": "b40YezsB9BmP4JHPKCr1f",
+          "name": "call_days",
+          "type": "JSON",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": "domain: document — days of the call option as this website names them (FEAT-249)"
+        },
+        {
+          "id": "rZIXFQYHQDg387zqC6x57",
+          "name": "payment_rank",
+          "type": "VARCHAR",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": "domain: code — who is paid first when the company fails, by this website (FEAT-249)",
+          "size": 12
+        },
+        {
+          "id": "F0047cr45l",
+          "name": "is_deep_discount",
+          "type": "BOOLEAN",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": "domain: boolean — this website calls it a deep discount bond (FE-D-44)"
         }
       ]
     },
@@ -2807,6 +3154,19 @@
           "check": "last_backup_hash_algorithm IN ('SHA-256') AND (last_backup_hash_algorithm IS NULL OR last_backup_at IS NOT NULL)",
           "comment": "domain: code — hash used to verify the last backup: SHA-256 (DBC-44)",
           "size": 10
+        },
+        {
+          "id": "F0045cr45l",
+          "name": "watchlist_sort",
+          "type": "VARCHAR",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "'monthsLeft'",
+          "check": "watchlist_sort IN ('monthsLeft', 'expectedYield', 'company')",
+          "comment": "domain: code — contract WatchSort, the order the owner chose last: monthsLeft / expectedYield / company (FE-D-42)",
+          "size": 13
         }
       ]
     },
@@ -3169,6 +3529,367 @@
           "comment": "domain: count — optimistic-concurrency version: starts at 1, raised by 1 on every change by a trigger; the engine updates WHERE row_version = the value it read (ADR-0008)"
         }
       ]
+    },
+    {
+      "id": "hNMrjLPAw_ZQvfRSz_d6Q",
+      "name": "instrument_rating",
+      "x": 40,
+      "y": 2760,
+      "locked": false,
+      "fields": [
+        {
+          "id": "zcKrtTJbIoIpUCOD0wtUU",
+          "name": "id",
+          "type": "CHAR",
+          "primary": true,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": "domain: identifier — ULID, time-sortable, opaque",
+          "size": 26
+        },
+        {
+          "id": "Cm-8u5HO1KW19YetAf5Hw",
+          "name": "bond_instrument_id",
+          "type": "CHAR",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": "domain: identifier — links to bond_instrument",
+          "size": 26
+        },
+        {
+          "id": "hEWjQckYvWkHGBnLvFxFt",
+          "name": "data_source_id",
+          "type": "CHAR",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": "domain: identifier — links to data_source; the website that said it; empty = from the old app",
+          "size": 26
+        },
+        {
+          "id": "B-pFFh2NHR337uQTGjgh3",
+          "name": "rating_agency",
+          "type": "VARCHAR",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": "domain: code — contract RatingAgency",
+          "size": 12
+        },
+        {
+          "id": "qZ2nY6zctVMnVt0vVSKQs",
+          "name": "agency_name",
+          "type": "VARCHAR",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "default": "",
+          "check": "agency_name IS NULL OR rating_agency = 'other'",
+          "comment": "domain: text — the raw name of an agency without a code, in small letters; empty = not known",
+          "size": 100
+        },
+        {
+          "id": "U4aawmsENqKmv5H8dE1WJ",
+          "name": "statement_kind",
+          "type": "VARCHAR",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "",
+          "check": "statement_kind IN ('valid', 'earlier', 'ended')",
+          "comment": "domain: code — valid / earlier / ended: how the website names the rating",
+          "size": 7
+        },
+        {
+          "id": "yIvGO5Rr5MKPamTmLDpL9",
+          "name": "grade",
+          "type": "VARCHAR",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": "domain: code — the grade as read, e.g. AA(CE); empty = none of the 26 grades",
+          "size": 10
+        },
+        {
+          "id": "m6n1NrA0ttr6rvYUFr7wt",
+          "name": "sent_grade",
+          "type": "VARCHAR",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "default": "",
+          "check": "sent_grade IS NOT NULL OR statement_kind = 'ended'",
+          "comment": "domain: text — the grade as sent; empty only for an end",
+          "size": 100
+        },
+        {
+          "id": "Mp8r8DQqgCTEL6T2DNaXN",
+          "name": "outlook",
+          "type": "VARCHAR",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": "domain: text — the outlook as sent",
+          "size": 100
+        },
+        {
+          "id": "nH3cTz8QTrZutS5GXfxq2",
+          "name": "rating_action",
+          "type": "VARCHAR",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": "domain: text — the website's own word, e.g. Reaffirm, Downgrade",
+          "size": 100
+        },
+        {
+          "id": "ZE0ZtZGrs1XWPZWNSZFuX",
+          "name": "rating_watch",
+          "type": "VARCHAR",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": "domain: text — the rating watch as sent",
+          "size": 100
+        },
+        {
+          "id": "7XUvHsW4i_NKpBDh4Kztw",
+          "name": "rated_on",
+          "type": "DATE",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": "domain: date — YYYY-MM-DD; the day of the rating or of the end, as sent"
+        },
+        {
+          "id": "ADB36omy6x9Pav3eXxwxM",
+          "name": "first_seen_at",
+          "type": "TIMESTAMP",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": "domain: instant — UTC; when the website began to say this sentence"
+        },
+        {
+          "id": "1IZkfhLPubKXHu1mVKJb8",
+          "name": "last_seen_at",
+          "type": "TIMESTAMP",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "",
+          "check": "last_seen_at >= first_seen_at",
+          "comment": "domain: instant — UTC; when the website said it last without a break"
+        }
+      ],
+      "comment": "entity: Instrument Rating",
+      "indices": [],
+      "color": "#175e7a",
+      "uniqueConstraints": [
+        {
+          "name": "uq_instrument_rating_1",
+          "fields": [
+            "bond_instrument_id",
+            "data_source_id",
+            "rating_agency",
+            "agency_name",
+            "statement_kind",
+            "grade",
+            "sent_grade",
+            "outlook",
+            "rating_action",
+            "rating_watch",
+            "rated_on",
+            "first_seen_at"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "PQ6On9wkoFLgyg1gq1CUZ",
+      "name": "market_day",
+      "x": 1960,
+      "y": 2130,
+      "locked": false,
+      "fields": [
+        {
+          "id": "IInZK3Bw4tM6z8Y-X--sr",
+          "name": "trade_on",
+          "type": "DATE",
+          "primary": true,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": "domain: date — weekday that NSE was asked for (FEAT-248)"
+        },
+        {
+          "id": "z1tJa8E3rrQIa0prp8R0M",
+          "name": "day_outcome",
+          "type": "VARCHAR",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": "domain: code — read, or noFile: a holiday or not out yet (FEAT-248)",
+          "size": 12
+        },
+        {
+          "id": "ZrWmR89Q0o1v8kC_BXbNP",
+          "name": "read_at",
+          "type": "TIMESTAMP",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": "domain: instant — when the file was read or was missing (FEAT-248)"
+        }
+      ],
+      "comment": "entity: Market Day",
+      "indices": [],
+      "color": "#5b5b7a",
+      "uniqueConstraints": [
+        {
+          "name": "uq_market_day_1",
+          "fields": [
+            "trade_on"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "np8cOF5SJWRYKTDaVkURm",
+      "name": "market_trade",
+      "x": 1580,
+      "y": 2130,
+      "locked": false,
+      "fields": [
+        {
+          "id": "pnY7cn2vEYEaVV9YRswgC",
+          "name": "trade_on",
+          "type": "DATE",
+          "primary": true,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": "domain: date — links to market_day (FEAT-248)"
+        },
+        {
+          "id": "U6leZyOifdD3STNwdxcBi",
+          "name": "isin",
+          "type": "CHAR",
+          "primary": true,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": "domain: identifier — any bond traded that day, never a sign of the owner's bonds (DBC-32)",
+          "size": 12
+        },
+        {
+          "id": "voE5J-yo5N2HcdEsK4n0g",
+          "name": "bonds_traded",
+          "type": "INT",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": "domain: count — bonds traded on the day (FEAT-248)"
+        },
+        {
+          "id": "Qx8mTlOGiyY5AHciyFNcm",
+          "name": "value_minor",
+          "type": "BIGINT",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": "domain: amount — value of all trades of the day (FEAT-248)"
+        },
+        {
+          "id": "A29KkA8LrO57iLYprRX-6",
+          "name": "trades",
+          "type": "INT",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": "domain: count — trades of the day (FEAT-248)"
+        },
+        {
+          "id": "0uru7DO37Rj4THjqJ2FJJ",
+          "name": "last_price_minor",
+          "type": "BIGINT",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": "domain: amount — price of the last trade; empty = the file names none (FEAT-248)"
+        }
+      ],
+      "comment": "entity: Market Trade",
+      "indices": [],
+      "color": "#5b5b7a",
+      "uniqueConstraints": [
+        {
+          "name": "uq_market_trade_1",
+          "fields": [
+            "trade_on",
+            "isin"
+          ]
+        }
+      ]
     }
   ],
   "relationships": [
@@ -3353,6 +4074,48 @@
       "endParticipation": "optional",
       "updateConstraint": "Restrict",
       "deleteConstraint": "Cascade"
+    },
+    {
+      "id": "dmbRWj5KcSba5IjEygBnQ",
+      "name": "fk_instrument_rating_bond_instrument",
+      "startTableId": "hNMrjLPAw_ZQvfRSz_d6Q",
+      "startFieldId": "Cm-8u5HO1KW19YetAf5Hw",
+      "endTableId": "T0012ldm",
+      "endFieldId": "F0013ldm",
+      "cardinality": "many_to_one",
+      "updateConstraint": "Restrict",
+      "deleteConstraint": "Restrict",
+      "startParticipation": "mandatory",
+      "endParticipation": "optional",
+      "comment": "rates"
+    },
+    {
+      "id": "7P3X5yaY_8eTFHep0Tjb2",
+      "name": "fk_instrument_rating_data_source",
+      "startTableId": "hNMrjLPAw_ZQvfRSz_d6Q",
+      "startFieldId": "hEWjQckYvWkHGBnLvFxFt",
+      "endTableId": "T0005ldm",
+      "endFieldId": "F0006ldm",
+      "cardinality": "many_to_one",
+      "updateConstraint": "Restrict",
+      "deleteConstraint": "Restrict",
+      "startParticipation": "optional",
+      "endParticipation": "optional",
+      "comment": "is said by"
+    },
+    {
+      "id": "qagvdFobOkPrioYaEqZ9_",
+      "name": "fk_market_trade_market_day",
+      "startTableId": "np8cOF5SJWRYKTDaVkURm",
+      "startFieldId": "pnY7cn2vEYEaVV9YRswgC",
+      "endTableId": "PQ6On9wkoFLgyg1gq1CUZ",
+      "endFieldId": "IInZK3Bw4tM6z8Y-X--sr",
+      "cardinality": "many_to_one",
+      "updateConstraint": "Restrict",
+      "deleteConstraint": "Cascade",
+      "startParticipation": "optional",
+      "endParticipation": "optional",
+      "comment": "is read with"
     }
   ],
   "areas": [
@@ -3362,7 +4125,7 @@
       "x": 20,
       "y": 10,
       "width": 390,
-      "height": 2544,
+      "height": 2900,
       "color": "#175e7a",
       "locked": false
     },
@@ -3401,7 +4164,7 @@
     {
       "id": 0,
       "x": 20,
-      "y": 2100,
+      "y": 2930,
       "height": 260,
       "color": "#fcf7ac",
       "title": "Legend · Logical ERD v0.9.0 (CR-010: watchlist expiry job type; CR-009: fetch limits, error detail, backup check, retry counters)",
@@ -3410,20 +4173,20 @@
     {
       "id": 1,
       "x": 480,
-      "y": 2100,
+      "y": 2930,
       "height": 260,
       "color": "#d9f2e6",
       "title": "Delete policy",
-      "content": "Links are Restrict. Human Remove (guarded, WL-F1..F4) deletes a watching-only bond_position with its watchlist_entry and its own change_log rows in one transaction — no trace kept (DBC-22). No automatic deletion in MVP. holding permanent (BR5) — a position with a holding can never be removed. Early exit: unrecorded monthly_payment schedule rows after the exit month are deleted in the same transaction (B16); recorded rows and earlier unpaid months never. Midnight clear deletes source_snapshot rows only (raw data, one day kept); fetch_run rows are kept so last-synced time and the red failure state survive (AF-A3..A5). The fetch_run -> source_snapshot Cascade applies only if a run is ever deleted."
+      "content": "Links are Restrict. Only What the Owner Keeps (DBC-32, CR-041): a bond stays in the Portfolio for good, on the Watchlist until its last entry is removed, and 24 hours when it was only looked up; then the bond goes with its ratings and history, and its company with its last bond. Human Remove (guarded, WL-F1..F4) deletes a watching-only bond_position with its watchlist_entry and its own change_log rows in one transaction — no trace kept (DBC-22). No automatic deletion in MVP. holding permanent (BR5) — a position with a holding can never be removed. Early exit: unrecorded monthly_payment schedule rows after the exit month are deleted in the same transaction (B16); recorded rows and earlier unpaid months never. Midnight clear deletes source_snapshot rows only (raw data, one day kept); fetch_run rows are kept so last-synced time and the red failure state survive (AF-A3..A5). The fetch_run -> source_snapshot Cascade applies only if a run is ever deleted."
     },
     {
       "id": 2,
       "x": 940,
-      "y": 2100,
+      "y": 2930,
       "height": 260,
       "color": "#fcf7ac",
       "title": "Integrity rules (L4 — design/db/logical/L4_integrity_rules.md)",
-      "content": "B1 one active ISIN per company (issuer code OR normalised name; existing AF-04 error). B2 company limit at Move: invested <= limit (or acknowledged per-position override) + Rs 5,000. B3 one purchase per position. B4 Move one-way, moved_at write-once. B5 holding never deleted. B6 human-only Remove: change_log -> watchlist_entry -> bond_position, only without a holding, no trace. B7 fill-once (goal, target, planned quantity, broker, offered yield, source note, holding, recorded payment fields); instrument link and saved_at never change. B8 payment recorded as one of two sets: regular (received, tds, principal, remarks_chip; exit fields empty) or Early exit (exit_on, liquidation_proceeds, exit_reason_chip, exit_remark; regular amounts empty); TDS only on interest. B9 one payment per holding per month. B10 official facts read-only, changes logged. B11 history append-only. B12 raw data (source_snapshot) one day; fetch_run kept. B13 override pair. B14 alert targets by type; one reminder per holding per month per type. B15 final exit = a RECORDED Maturity redemption or Early exit row (recorded_at set) — frees the company (DBC-02). B16 Early exit deletes later unrecorded schedule rows. Domain CHECKs use contract enums. Every rule enforced twice: ENGINE (friendly error) + DB (constraint/trigger in Physical)."
+      "content": "B1 one active ISIN per company (issuer code OR normalised name; existing AF-04 error). B2 company limit at Move: invested <= limit (or acknowledged per-position override) + Rs 5,000. B3 one purchase per position. B4 Move one-way, moved_at write-once. B5 holding never deleted. B6 human-only Remove: change_log -> watchlist_entry -> bond_position, only without a holding, no trace. B7 fill-once (goal, target, planned quantity, broker, offered yield, source note, holding, recorded payment fields); instrument link and saved_at never change. B8 payment recorded as one of two sets: regular (received, tds, principal, remarks_chip; exit fields empty) or Early exit (exit_on, liquidation_proceeds, exit_reason_chip, exit_remark; regular amounts empty); TDS only on interest. B9 one payment per holding per month. B10 official facts read-only, changes logged. B11 history append-only; it goes only with a bond that nobody holds or watches. B12 raw data (source_snapshot) one day; fetch_run kept. B13 override pair. B14 alert targets by type; one reminder per holding per month per type. B15 final exit = a RECORDED Maturity redemption or Early exit row (recorded_at set) — frees the company (DBC-02). B16 Early exit deletes later unrecorded schedule rows. Domain CHECKs use contract enums. Every rule enforced twice: ENGINE (friendly error) + DB (constraint/trigger in Physical)."
     }
   ],
   "enums": [],
@@ -3435,7 +4198,7 @@
       "x": 20,
       "y": 10,
       "width": 390,
-      "height": 2544,
+      "height": 2900,
       "color": "#175e7a",
       "locked": false
     },

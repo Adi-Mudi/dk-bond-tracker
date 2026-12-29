@@ -2,6 +2,38 @@
 
 Contract changes are recorded here per contract-lock.
 
+## 0.7.0 — 2026-12-28 (CR-API-31, breaking for a strict reader)
+
+CR-API-31 (2026-12-28, the Developer: decision FE-D-51, design 2.7; FEAT-047, FEAT-026): Sync shows what changed. Bond has hasNewDetails and the counts of getBonds have newDetails: a website changed a fact of a watched bond and the owner has not opened its Details since. getWatchDetail has before: the old value of each changed fact, null for the others. New markChangesSeen stores that the Details were opened. Marked breaking: required fields were added. App and engine ship in one file, so no older reader exists.
+
+## 0.7.0 — 2026-12-28 (CR-API-30, breaking for a strict reader)
+
+CR-API-30 (2026-12-28, the Developer: decisions FE-D-45 and FE-D-47, design 2.4; FEAT-240, FEAT-246): each entry of ratingHistory in the lookup answer has latest, the rating of today with its day, or null without a valid rating or without a day; it is the same as in agencyRatings, which is empty with one agency. Marked breaking: a required field was added. App and engine ship in one file, so no older reader exists.
+
+## 0.7.0 — 2026-12-28 (CR-API-29, breaking for a strict reader)
+
+CR-API-29 (2026-12-28, the Developer: decisions FE-D-41 to FE-D-44, design 2.3; FEAT-242): the order, the groups and two signs of the Watchlist. getBonds sorts by the new shared type WatchSort (monthsLeft, expectedYield, company) in place of status, name and nextPayout; without sort it uses the order the owner chose last, and the answer names it in sort. Its counts have danger, maturing, onGoing and matured. A cursor belongs to one sort, one status and one q. New setWatchSort stores the choice. The refusal has noEndDate: a bond without an end date is a high risk like a risky rating, with the same 30 seconds. The lookup answer has deepDiscount: a website itself calls the bond a deep discount bond. Marked breaking: required fields were added and words of sort replaced. App and engine ship in one file, so no older reader exists.
+
+## 0.7.0 — 2026-12-27 (CR-API-28, words only; 0.7.0 as a whole is breaking for a strict reader)
+
+CR-API-28 (2026-12-27, a finding of the walk on the phone; FEAT-246, DBC-28, DBC-34): words only. Bond.creditDay is the day of the holding, else the own value, else the one of the websites, and null when none is known. The day of the maturity date no longer stands in for it: the app never invents a fact. The field could be null before, so no field, type, bound, path or error code changed. This request itself breaks nothing. The mark breaking stands for 0.7.0 as a whole: it is not released yet, and against the released contract it is breaking because of CR-API-25 to CR-API-27.
+
+## 0.7.0 — 2026-12-27 (CR-API-27, breaking for a strict reader)
+
+CR-API-27 (2026-12-27, the Developer: decision FE-D-35, the final Watchlist design; FEAT-242, FEAT-246 to FEAT-250): the facts of the final page. New shared types LiquidityGrade and NeededFact, new schemas PayoutPlan and Liquidity. The lookup answer and a watched bond have payoutPlan: months, days and interest payments left and the next interest, one count in the engine. getWatchMonths, which had no code and no page, now answers this count for the values typed in the form instead of a months strip. The lookup answer has earlyEnd (the company may pay back early), paidLast (other lenders get their money first), liquidity (trades on NSE on the latest 30 trading days) and factDays (the day on which the website last said each fact); each row of agencyRatings names its website and that day. New getLiquidity: the same trades for the open box while the engine still reads the day files. getWatchDetail lists the brokers of the ISIN with their expected yield, for Share. A bond has liquidityGrade and missing, the empty boxes of an entry saved earlier. A refusal has the reason detailsMissing and the list missing: createBond and updateBond refuse a bond with an empty box of the groups A, B and C. Marked breaking: required fields were added and the answer of getWatchMonths changed. App and engine ship in one file, so no older reader exists.
+
+## 0.7.0 — 2026-12-27 (CR-API-26, breaking for a strict reader)
+
+CR-API-26 (2026-12-27, the Developer: decision FE-D-34, the whole Watchlist page in one go; FEAT-242, FEAT-021, FEAT-047): the contract of the Watchlist page. New: getWatchDetail (one watched bond with the stored facts of the websites), the shared words RatingGrade and RiskLevel, and the object refusal in a Problem, which says why a Save, change or Remove was refused. createBond and updateBond take ownValues, always the whole set; company and name left both requests, because a company name is now an own value; createBond takes confirmedRisk and refuses a riskier bond until the owner confirmed it after the wait. A bond answers with companyKey, agencyName, unrated, noEndDate, daysToMaturity and ownValues; amount and creditDay can be null. getBonds counts ratingLowered and never cuts a company in two. An alert has ratingChange, the lookup ownValues. refreshWatchlist starts the Sync and answers at once; a sync result tells done, total, failed, failure and waitSeconds. Marked breaking: required fields were added and two request fields removed. App and engine ship in one file, so no older reader exists.
+
+## 0.7.0 — 2026-12-27 (CR-API-25, breaking for a strict reader)
+
+CR-API-25 (2026-12-27, the Developer: decisions FE-D-18 and FE-D-26 to FE-D-32; FEAT-240 step 1, CR-042): the lookup answer has eight more fields. agencyName names the agency of the rating when it has no code. noEndDate says that the bond never ends. assetCover holds the percentage, what it covers and the website's text about the pledged assets of a secured bond, and factSources names its website. agenciesDiffer, ratingSignals, ratingHistory and negativeWatches hold the facts of the messages under Rating; the app writes every sentence. agencyRatings changed: it names the latest rating of every agency with its day, also when they agree and also older than two years, the newest day first. No path, request field or error code changed. Marked breaking: the fields are required, and a strict reader with the old schema would refuse them. App and engine ship in one file, so no older reader exists.
+
+## 0.7.0 — 2026-12-26 (CR-API-24, not breaking)
+
+CR-API-24 (2026-12-26, the Developer: the facts are stored at Fetch, and any step down of one agency is Danger; FEAT-237, CR-031): two optional fields, one wider list and texts. IsinLookup gets olderFacts: the names of the facts that make staleData true, in the order of the form, rating once. lookupIsin stores the facts of the websites and makes no Watchlist Entry; staleData is also true when a fact of the answer comes from an earlier Fetch or no website confirmed a stored rating; ratingLowered compares each agency with its own earlier rating. agencyRatings holds up to 20 ratings instead of 6 and has one more optional field, agencyName: the name of an agency without a code. No path or error code changed, one bound is wider, and no field was removed. Not breaking.
+
 ## 0.6.0 — 2026-12-25 (CR-API-23, breaking for a strict reader)
 
 CR-API-23 (2026-12-25, the Developer: "that one is a good idea, add this one."; FEAT-009): the lookup answer has one more field, agencyRatings: the rating of each agency when the agencies differ, the shown one first; an empty list when they agree. No path, bound or error code changed. Marked breaking: the field is required, and a strict reader with the old schema would refuse it. App and engine ship in one file, so no older reader exists.

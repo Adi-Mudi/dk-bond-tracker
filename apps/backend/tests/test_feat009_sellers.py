@@ -6,9 +6,10 @@ import httpx
 import pytest
 from backend.src.features.sync.gateways import FOLDER, load_engine
 from backend.src.features.sync.gateways.client import Caller
-from backend.src.features.sync.rules import Rating, SourceFacts, SourceFailed, Subject, merge
+from backend.src.features.sync.rules import Rating, SourceFacts, SourceFailed, Subject
 from backend.src.shared import logging as log
 from sources import SAMPLES, Website, ask, reply
+from stored import first_fetch
 
 TODAY = dt.date(2026, 12, 25)
 LOW = "INE04UP07162"
@@ -49,14 +50,14 @@ PAGES = {
         "halfYearly",
         None,
         "2032-12-01",
-        [("indiaRatings", "AAA", None), ("care", "AAA", None)],
+        [("indiaRatings", "AAA(CE)", None), ("care", "AAA(CE)", None)],
     ),
     ("grip", "low_rating", LOW): ("12.5", "monthly", None, "2029-03-18", [("other", "BBB", None)]),
     ("ezbond", "low_rating", LOW): ("12.5", "monthly", True, "2029-03-18", [("other", "BBB", "2026-02-18")]),
     ("ezbond", "yearly", "INE053F07BC1"): ("8.35", "annual", True, "2029-03-13", [("care", "AAA", "2019-02-25")]),
     ("goldenpi", "matured", "INE721A08CC0"): ("10.65", "annual", False, None, [("care", "AA+", None)]),
-    ("goldenpi", "yearly", "INE774D07UG8"): ("7.45", "annual", True, None, [("indiaRatings", "AAA", None)]),
-    ("goldenpi", "monthly", "INE08XP07522"): ("12.5", "monthly", True, None, [("acuite", "BBB+", None)]),
+    ("goldenpi", "yearly", "INE774D07UG8"): ("7.45", "annual", True, None, [("indiaRatings", "AAA", "2024-10-09")]),
+    ("goldenpi", "monthly", "INE08XP07522"): ("12.5", "monthly", True, None, [("acuite", "BBB+", "2026-07-06")]),
 }
 CHANGED = [
     ("indiabonds", "monthly", "INE05F407EC8", "isin-number"),
@@ -188,17 +189,17 @@ def test_FEAT009_XC40_TC161_the_cookies_of_the_website_are_kept():
 def test_FEAT009_XC40_TC160_an_old_good_rating_never_hides_the_new_low_one():
     new = facts_of("indiabonds", "low_rating", LOW)
     old = [facts_of(name, "low_rating", LOW) for name in ("grip", "ezbond")]
-    found = merge(LOW, [new, *old], TODAY)
+    found = first_fetch(LOW, [new, *old], TODAY)
     assert (found.rating.grade, found.given_by["rating"]) == ("C", "indiabonds")
     late = SourceFacts("nse", isin=LOW, ratings=new.ratings)
-    assert merge(LOW, [late, *old], TODAY).rating.grade == "C"
+    assert first_fetch(LOW, [late, *old], TODAY).rating.grade == "C"
 
 
 def test_FEAT009_XC40_TC160_a_seller_fills_only_what_is_missing():
     isin = "INE721A08CC0"
     seller = facts_of("goldenpi", "matured", isin)
     first = SourceFacts("nse", isin=isin, coupon_percent=Decimal("9"))
-    found = merge(isin, [first, seller], TODAY)
+    found = first_fetch(isin, [first, seller], TODAY)
     assert (found.facts.coupon_percent, found.rating.grade, found.given_by["rating"]) == (
         Decimal("9"),
         "AA+",
@@ -206,8 +207,10 @@ def test_FEAT009_XC40_TC160_a_seller_fills_only_what_is_missing():
     )
 
 
-@pytest.mark.parametrize("name", ["nse", "grip", "ezbond", "goldenpi"])
-def test_FEAT009_XC40_TC160_a_list_of_old_ratings_does_not_hold_back_a_newer_agency(name):
+@pytest.mark.parametrize(
+    ("name", "agency"), [("nse", "care"), ("grip", "care"), ("ezbond", "care"), ("goldenpi", "icra")]
+)
+def test_FEAT009_XC40_TC160_only_a_sure_old_day_makes_a_rating_old(name, agency):
     old = SourceFacts(name, isin=LOW, ratings=(Rating("AA", "icra", None, dt.date(2022, 8, 8)),))
     new = SourceFacts("care", isin=LOW, ratings=(Rating("AA+", "care", None, dt.date(2026, 9, 1)),))
-    assert merge(LOW, [old, new], TODAY).rating.agency == "care"
+    assert first_fetch(LOW, [old, new], TODAY).rating.agency == agency

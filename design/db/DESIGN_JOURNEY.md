@@ -50,7 +50,7 @@ The developer chose "upgrade" over a custom style. Changes:
 - **Checker rule:** each box has exactly one identity line plus link lines.
 
 ## C4. Developer clarifications (v0.2.1 — commit `43cb261e`, tag `v0.2.1-db-claude-draft`)
-- **Bond Instrument is permanent.** Only the raw scraped data is cleared at midnight.
+- **Bond Instrument is permanent.** Only the raw scraped data is cleared at midnight. Changed 2026-12-26 (DBC-32, CR-041): it stays while the owner keeps the bond.
 - **Payment reminders link to the Holding.**
 - **Broker is an attribute** (free text), not a separate entity.
 
@@ -95,7 +95,7 @@ No entity or relationship changed. Checker: **0 errors**.
 | D2b company limit | Default **₹1,00,000 per company + fixed ₹5,000** (broker charges). Above it, Move is blocked until the user acknowledges an override for **that one company only**. The override never carries over and is logged. No monthly limit. |
 | D3 expiry / pinning | **No automatic deletion in MVP.** Only the human deletes. Approval-based expiry is coming soon (DBC-H2). |
 | D4 payments | Schedule rows are generated at Move; the user records each credit once. |
-| D5 raw data | Bond Instrument is permanent; the raw per-source data is kept **one day** with a fixed field set, then cleared at midnight. No alert for the clear. Fetching is **fully manual** (auto-fetch coming soon). |
+| D5 raw data | Bond Instrument is permanent; the raw per-source data is kept **one day** with a fixed field set, then cleared at midnight. No alert for the clear. Fetching is **fully manual** (auto-fetch coming soon). Changed 2026-12-26 (DBC-32, CR-041): a bond stays while the owner keeps it. |
 | C1 money | Integer **paise** (`_minor`). Typed amounts are stored exactly (₹100.09 = 10009); calculated amounts are rounded once (half-up). |
 | C2 ids | ULID text ids (26 chars), time-sortable; ISIN is the natural key. |
 | C3 dates | Stored as `YYYY-MM-DD`, displayed as DD-MM-YYYY; payout month `YYYY-MM`; timestamps in UTC. |

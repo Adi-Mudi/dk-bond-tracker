@@ -1,0 +1,38 @@
+{
+ "id": "CR-042",
+ "title": "The asset cover of a secured bond in database version 3",
+ "date": "2026-12-27",
+ "by": "Claude, for the Developer (PROVISIONAL)",
+ "feature": "FEAT-240",
+ "decision": "design/db/adr/0016-the-rating-of-every-agency.md (addition 2026-12-27); the Developer, decisions FE-D-26 and FE-D-27",
+ "contract_change": "CR-API-25 (contract 0.7.0)",
+ "risk": "low: six new empty columns, no table is rebuilt for them and no row changes",
+ "changes": [
+  {
+   "what": "cover_percent, cover_kind and cover_description in bond_instrument and source_snapshot, with their CHECK rules: 10 to 1,000 percent, a kind only beside a percentage, a text of at most 1,000 characters, and all three only when the bond is secured",
+   "where": "db/on-device/v003/010_all_ratings.sql, design/db/erd/, design/db/schema.sql, design/db/dictionary.md"
+  },
+  {
+   "what": "six columns more in v_bond_fact; an own value of Security hides the cover of the website",
+   "where": "db/on-device/v003/020_views.sql, design/db/physical/P4_views.sql, design/db/physical/P4_derived_data_views.md"
+  },
+  {
+   "what": "a changed percentage or kind writes a row in instrument_change; the text writes none, because a value there has at most 200 characters",
+   "where": "apps/backend/src/features/sync/joining.py"
+  },
+  {
+   "what": "the ratings, the signals and the history of the form are worked out from instrument_rating at each read; nothing of them is stored",
+   "where": "apps/backend/src/features/sync/rating_story.py, apps/backend/src/features/sync/moves.py"
+  }
+ ],
+ "why_no_new_version": "version 3 is not released yet, so the columns go into it; versions 1 and 2 are not changed",
+ "proof": [
+  "apps/backend/tests/test_feat240_store.py (upgrade from version 1 and 2, view, clean-up)",
+  "apps/backend/tests/test_feat240_cover.py",
+  "tests/integration/",
+  "tools/db-changelog/build_changelog.py --check"
+ ],
+ "open": [
+  "a phone with a test build of version 3 from before 2026-12-27 needs its database put back, because the runner reads only the version number"
+ ]
+}

@@ -144,23 +144,30 @@
    "additionalProperties": false,
    "properties": {
     "amount": {
-     "additionalProperties": false,
-     "properties": {
-      "amountMinor": {
-       "maximum": 9007199254740991,
-       "minimum": 0,
-       "type": "integer"
+     "oneOf": [
+      {
+       "additionalProperties": false,
+       "properties": {
+        "amountMinor": {
+         "maximum": 9007199254740991,
+         "minimum": 0,
+         "type": "integer"
+        },
+        "currency": {
+         "const": "INR",
+         "type": "string"
+        }
+       },
+       "required": [
+        "amountMinor",
+        "currency"
+       ],
+       "type": "object"
       },
-      "currency": {
-       "const": "INR",
-       "type": "string"
+      {
+       "type": "null"
       }
-     },
-     "required": [
-      "amountMinor",
-      "currency"
-     ],
-     "type": "object"
+     ]
     },
     "broker": {
      "maxLength": 60,
@@ -169,8 +176,12 @@
       "null"
      ]
     },
-    "company": {
-     "maxLength": 120,
+    "confirmedRisk": {
+     "enum": [
+      "none",
+      "raised",
+      "high"
+     ],
      "type": "string"
     },
     "expectedYieldPercent": {
@@ -187,9 +198,172 @@
      "pattern": "^[A-Z]{2}[A-Z0-9]{9}[0-9]$",
      "type": "string"
     },
-    "name": {
-     "maxLength": 120,
-     "type": "string"
+    "ownValues": {
+     "additionalProperties": false,
+     "properties": {
+      "agency": {
+       "oneOf": [
+        {
+         "enum": [
+          "crisil",
+          "icra",
+          "care",
+          "acuite",
+          "indiaRatings",
+          "other"
+         ],
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ]
+      },
+      "company": {
+       "maxLength": 120,
+       "minLength": 1,
+       "type": [
+        "string",
+        "null"
+       ]
+      },
+      "couponPercent": {
+       "maximum": 100,
+       "minimum": 0,
+       "type": [
+        "number",
+        "null"
+       ]
+      },
+      "creditDay": {
+       "maximum": 31,
+       "minimum": 1,
+       "type": [
+        "integer",
+        "null"
+       ]
+      },
+      "faceValue": {
+       "oneOf": [
+        {
+         "additionalProperties": false,
+         "properties": {
+          "amountMinor": {
+           "maximum": 9007199254740991,
+           "minimum": 0,
+           "type": "integer"
+          },
+          "currency": {
+           "const": "INR",
+           "type": "string"
+          }
+         },
+         "required": [
+          "amountMinor",
+          "currency"
+         ],
+         "type": "object"
+        },
+        {
+         "type": "null"
+        }
+       ]
+      },
+      "issuerType": {
+       "oneOf": [
+        {
+         "enum": [
+          "corporate_bond",
+          "ncd",
+          "sdi",
+          "government",
+          "fd",
+          "nbfc"
+         ],
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ]
+      },
+      "listingStatus": {
+       "enum": [
+        "listed",
+        "unlisted",
+        null
+       ],
+       "type": [
+        "string",
+        "null"
+       ]
+      },
+      "maturityDate": {
+       "oneOf": [
+        {
+         "format": "date",
+         "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ]
+      },
+      "noEndDate": {
+       "type": "boolean"
+      },
+      "payoutCycle": {
+       "oneOf": [
+        {
+         "enum": [
+          "monthly",
+          "quarterly",
+          "halfYearly",
+          "annual",
+          "atMaturity"
+         ],
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ]
+      },
+      "rating": {
+       "maxLength": 10,
+       "pattern": "^(AAA|(AA|A|BBB|BB|B|CCC|CC|C)[+-]?|D)(\\((CE|SO)\\))?$",
+       "type": [
+        "string",
+        "null"
+       ]
+      },
+      "secured": {
+       "type": [
+        "boolean",
+        "null"
+       ]
+      },
+      "unrated": {
+       "type": "boolean"
+      }
+     },
+     "required": [
+      "company",
+      "rating",
+      "agency",
+      "unrated",
+      "couponPercent",
+      "faceValue",
+      "payoutCycle",
+      "issuerType",
+      "listingStatus",
+      "maturityDate",
+      "noEndDate",
+      "creditDay",
+      "secured"
+     ],
+     "type": "object"
     },
     "qty": {
      "maximum": 10000000,
@@ -738,11 +912,10 @@
      "type": "string"
     },
     "sort": {
-     "default": "status",
      "enum": [
-      "status",
-      "name",
-      "nextPayout"
+      "monthsLeft",
+      "expectedYield",
+      "company"
      ],
      "type": "string"
     },
@@ -839,6 +1012,23 @@
    "type": "object"
   }
  },
+ "getLiquidity": {
+  "query": {
+   "additionalProperties": false,
+   "properties": {
+    "isin": {
+     "maxLength": 12,
+     "minLength": 12,
+     "pattern": "^[A-Z]{2}[A-Z0-9]{9}[0-9]$",
+     "type": "string"
+    }
+   },
+   "required": [
+    "isin"
+   ],
+   "type": "object"
+  }
+ },
  "getPayments": {
   "query": {
    "additionalProperties": false,
@@ -895,11 +1085,56 @@
    "type": "object"
   }
  },
- "getWatchMonths": {
+ "getWatchDetail": {
   "query": {
    "additionalProperties": false,
    "properties": {},
    "required": [],
+   "type": "object"
+  }
+ },
+ "getWatchMonths": {
+  "query": {
+   "additionalProperties": false,
+   "properties": {
+    "couponPercent": {
+     "maximum": 100,
+     "minimum": 0,
+     "type": "number"
+    },
+    "creditDay": {
+     "maximum": 31,
+     "minimum": 1,
+     "type": "integer"
+    },
+    "isin": {
+     "maxLength": 12,
+     "minLength": 12,
+     "pattern": "^[A-Z]{2}[A-Z0-9]{9}[0-9]$",
+     "type": "string"
+    },
+    "maturityDate": {
+     "format": "date",
+     "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+     "type": "string"
+    },
+    "noEndDate": {
+     "type": "boolean"
+    },
+    "payoutCycle": {
+     "enum": [
+      "monthly",
+      "quarterly",
+      "halfYearly",
+      "annual",
+      "atMaturity"
+     ],
+     "type": "string"
+    }
+   },
+   "required": [
+    "isin"
+   ],
    "type": "object"
   }
  },
@@ -929,6 +1164,14 @@
   }
  },
  "markAllAlertsRead": {
+  "query": {
+   "additionalProperties": false,
+   "properties": {},
+   "required": [],
+   "type": "object"
+  }
+ },
+ "markChangesSeen": {
   "query": {
    "additionalProperties": false,
    "properties": {},
@@ -1226,6 +1469,31 @@
    "type": "object"
   }
  },
+ "setWatchSort": {
+  "body": {
+   "additionalProperties": false,
+   "properties": {
+    "sort": {
+     "enum": [
+      "monthsLeft",
+      "expectedYield",
+      "company"
+     ],
+     "type": "string"
+    }
+   },
+   "required": [
+    "sort"
+   ],
+   "type": "object"
+  },
+  "query": {
+   "additionalProperties": false,
+   "properties": {},
+   "required": [],
+   "type": "object"
+  }
+ },
  "startDriveConnect": {
   "query": {
    "additionalProperties": false,
@@ -1264,23 +1532,30 @@
    "minProperties": 1,
    "properties": {
     "amount": {
-     "additionalProperties": false,
-     "properties": {
-      "amountMinor": {
-       "maximum": 9007199254740991,
-       "minimum": 0,
-       "type": "integer"
+     "oneOf": [
+      {
+       "additionalProperties": false,
+       "properties": {
+        "amountMinor": {
+         "maximum": 9007199254740991,
+         "minimum": 0,
+         "type": "integer"
+        },
+        "currency": {
+         "const": "INR",
+         "type": "string"
+        }
+       },
+       "required": [
+        "amountMinor",
+        "currency"
+       ],
+       "type": "object"
       },
-      "currency": {
-       "const": "INR",
-       "type": "string"
+      {
+       "type": "null"
       }
-     },
-     "required": [
-      "amountMinor",
-      "currency"
-     ],
-     "type": "object"
+     ]
     },
     "broker": {
      "maxLength": 60,
@@ -1288,10 +1563,6 @@
       "string",
       "null"
      ]
-    },
-    "company": {
-     "maxLength": 120,
-     "type": "string"
     },
     "expectedYieldPercent": {
      "maximum": 100,
@@ -1301,9 +1572,172 @@
       "null"
      ]
     },
-    "name": {
-     "maxLength": 120,
-     "type": "string"
+    "ownValues": {
+     "additionalProperties": false,
+     "properties": {
+      "agency": {
+       "oneOf": [
+        {
+         "enum": [
+          "crisil",
+          "icra",
+          "care",
+          "acuite",
+          "indiaRatings",
+          "other"
+         ],
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ]
+      },
+      "company": {
+       "maxLength": 120,
+       "minLength": 1,
+       "type": [
+        "string",
+        "null"
+       ]
+      },
+      "couponPercent": {
+       "maximum": 100,
+       "minimum": 0,
+       "type": [
+        "number",
+        "null"
+       ]
+      },
+      "creditDay": {
+       "maximum": 31,
+       "minimum": 1,
+       "type": [
+        "integer",
+        "null"
+       ]
+      },
+      "faceValue": {
+       "oneOf": [
+        {
+         "additionalProperties": false,
+         "properties": {
+          "amountMinor": {
+           "maximum": 9007199254740991,
+           "minimum": 0,
+           "type": "integer"
+          },
+          "currency": {
+           "const": "INR",
+           "type": "string"
+          }
+         },
+         "required": [
+          "amountMinor",
+          "currency"
+         ],
+         "type": "object"
+        },
+        {
+         "type": "null"
+        }
+       ]
+      },
+      "issuerType": {
+       "oneOf": [
+        {
+         "enum": [
+          "corporate_bond",
+          "ncd",
+          "sdi",
+          "government",
+          "fd",
+          "nbfc"
+         ],
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ]
+      },
+      "listingStatus": {
+       "enum": [
+        "listed",
+        "unlisted",
+        null
+       ],
+       "type": [
+        "string",
+        "null"
+       ]
+      },
+      "maturityDate": {
+       "oneOf": [
+        {
+         "format": "date",
+         "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ]
+      },
+      "noEndDate": {
+       "type": "boolean"
+      },
+      "payoutCycle": {
+       "oneOf": [
+        {
+         "enum": [
+          "monthly",
+          "quarterly",
+          "halfYearly",
+          "annual",
+          "atMaturity"
+         ],
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ]
+      },
+      "rating": {
+       "maxLength": 10,
+       "pattern": "^(AAA|(AA|A|BBB|BB|B|CCC|CC|C)[+-]?|D)(\\((CE|SO)\\))?$",
+       "type": [
+        "string",
+        "null"
+       ]
+      },
+      "secured": {
+       "type": [
+        "boolean",
+        "null"
+       ]
+      },
+      "unrated": {
+       "type": "boolean"
+      }
+     },
+     "required": [
+      "company",
+      "rating",
+      "agency",
+      "unrated",
+      "couponPercent",
+      "faceValue",
+      "payoutCycle",
+      "issuerType",
+      "listingStatus",
+      "maturityDate",
+      "noEndDate",
+      "creditDay",
+      "secured"
+     ],
+     "type": "object"
     },
     "qty": {
      "maximum": 10000000,

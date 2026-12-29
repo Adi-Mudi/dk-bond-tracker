@@ -1,0 +1,25 @@
+{
+ "id": "CR-038",
+ "title": "Words for the two questions and the rating history in the database documents",
+ "date": "2026-12-26",
+ "by": "Claude, for the Developer (PROVISIONAL)",
+ "feature": "FEAT-240",
+ "decision": "FE-D-29, issue 525 (the Developer, 2026-12-26)",
+ "contract_change": "none now; the fields ratingSignals and ratingHistory come with the code of FEAT-240",
+ "risk": "low: words and the requirement map only; no table, column, rule or row of the database changes",
+ "changes": [
+  {
+   "what": "DBC-29: the sentence for a bond that is not bought names the two questions; the rule for a holding is unchanged",
+   "where": "docs/planning/db_claude_core_rules_psrs_20261209.json and the generated files"
+  },
+  {
+   "what": "WL-C26, WL-C31 with new words, WL-C36 new",
+   "where": "design/db/coverage/requirement_map.py, requirement-extraction.csv"
+  }
+ ],
+ "why_no_new_version": "the first rating, the last change and the history are worked out when read and never stored; the sentences with their days are stored by FEAT-237 in version 3, and bond_instrument.start_on exists",
+ "proof": [
+  "tools/db-design/gen_coverage.py --check",
+  "tools/db-design/gen_locks.py --check"
+ ]
+}

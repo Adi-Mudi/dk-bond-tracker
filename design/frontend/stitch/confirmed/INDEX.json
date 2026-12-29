@@ -2,7 +2,7 @@
  "id": "design_confirmed_index",
  "kind": "design_index",
  "title": "Confirmed designs registry — the ONLY source of truth for what is developer-confirmed",
- "version": "2.5.0+ended-bond",
+ "version": "2.6.0-dev.106+watchlist-page",
  "project": "dk-bond-tracker",
  "rules": {
   "R1": "frontend/confirmed/ contains ONLY confirmed designs, organized per page in its own subfolder (dashboard/, portfolio/, mobile/...). Anything not confirmed stays in the track worktrees and MUST NOT appear here.",
@@ -541,6 +541,353 @@
     "own_value": "an own date typed with the pencil does not switch the warning off"
    },
    "rework_items": []
+  },
+  {
+   "page": "watchlist_fetch_countdown",
+   "folder": "frontend/confirmed/watchlist/",
+   "files": [
+    "watchlist_fetch_countdown.html",
+    "watchlist_fetch_countdown.png"
+   ],
+   "kind": "the add form while Fetch counts down after no website answered",
+   "confirmed_by": "Developer, 2026-12-26: \"Yeah, design is good. And we need to update the RTM features list and everywhere documents and update the app.\"",
+   "status": "confirmed",
+   "note": "adds to the older boards of the add form, which stay unchanged; it wins for the Fetch button and the red strip of \"No answer\", and for the button while a website asks us to wait. Its ISIN and numbers are examples only",
+   "contract": {
+    "no_answer": "60 seconds; the strip reads \"Bond websites down. Tap Fetch again in {n} seconds.\", at 0 \"Bond websites down. Tap Fetch again.\"; no Try again",
+    "asked_to_wait": "the seconds of the website and its own sentence, the same ring",
+    "ring": "runs down with the number; with reduced motion only the number shows",
+    "one_clock": "button and sentence show the same number"
+   },
+   "rework_items": []
+  },
+  {
+   "page": "watchlist_fetch_countdown_steps",
+   "folder": "frontend/confirmed/watchlist/",
+   "files": [
+    "watchlist_fetch_countdown_steps.html",
+    "watchlist_fetch_countdown_steps.png"
+   ],
+   "kind": "the Fetch countdown in seven pictures, from the first no answer to the next Fetch",
+   "confirmed_by": "Developer, 2026-12-26: \"countdown-step-by-step.html, design is locked\"",
+   "status": "confirmed",
+   "note": "goes with watchlist_fetch_countdown and shows what happens with other ISINs; no older board changed. Its ISINs and numbers are examples only",
+   "contract": {
+    "one_countdown": "for every ISIN; another ISIN or coming back neither stops nor restarts it",
+    "at_zero": "Fetch works again; the app does not fetch by itself",
+    "next_fetch": "asks for the ISIN in the field; again no answer starts 60 seconds anew"
+   },
+   "rework_items": []
+  },
+  {
+   "page": "watchlist_security_box",
+   "folder": "frontend/confirmed/watchlist/",
+   "files": [
+    "watchlist_security_box.html",
+    "watchlist_security_box.png"
+   ],
+   "kind": "the box Security of the add form in three states, and the window behind More",
+   "confirmed_by": "Developer, 2026-12-26: \"security-final.html - Design, locked and update all the documents, including glossary.\"",
+   "status": "confirmed",
+   "note": "adds to the older boards of the add form, which stay unchanged; for the box Security it wins over all of them: the tick \"Secured bond\" or \"Secured NCD\" and its help text are gone. Its bond and values are examples only",
+   "contract": {
+    "box": "label \"Security\"; \"Secured\", or \"Unsecured\" in red with the sign; a pencil",
+    "remark_secured": "\"Assets cover 110% of principal.\" or \"Assets cover 100% of principal and interest.\" with \"More\"",
+    "remark_unknown": "\"Asset details not known.\" without \"More\"",
+    "remark_unsecured": "\"No assets protect your money.\" in red, without \"More\"",
+    "window": "\"How is it secured?\" · \"The company pledged assets for this bond. If it cannot pay, these assets can be sold to pay you back.\" · \"Text of the website:\" with that text · the button Close",
+    "other_cases": "docs/specs/FEAT-240.md, the rows of XC-15; words that the board does not show are PROVISIONAL until Stop 1"
+   },
+   "rework_items": []
+  },
+  {
+   "page": "watchlist_asset_cover",
+   "folder": "frontend/confirmed/watchlist/",
+   "files": [
+    "watchlist_asset_cover.html",
+    "watchlist_asset_cover.png"
+   ],
+   "kind": "the box Security of a secured bond with the cover tag, in four steps",
+   "confirmed_by": "Developer, 2026-12-26: \"design locked asset-cover-final.html\"",
+   "status": "confirmed",
+   "note": "goes with watchlist_security_box and wins over it for a secured bond: the tag in the box. Unsecured stays as there. Its values are examples only",
+   "contract": {
+    "green": "100% or more: \"110% covered\"",
+    "orange": "from 75% to below 100%: \"80% covered\"; not known: \"Cover not known\"",
+    "red": "below 75%: \"60% covered\", and under Found the risk sign \"Low asset cover\"",
+    "remark": "grey in every step",
+    "limits": "compared before rounding; the shown number never contradicts the colour",
+    "no_tag": "Unsecured, a government bond, an own value of the owner",
+    "large_letters": "the tag goes under the word, never over the pencil"
+   },
+   "rework_items": []
+  },
+  {
+   "page": "watchlist_rating_warnings",
+   "folder": "frontend/confirmed/watchlist/",
+   "files": [
+    "watchlist_rating_warnings.html",
+    "watchlist_rating_warnings.png"
+   ],
+   "kind": "the messages under Rating on the add form: lowered lately, lowered long ago, early warning, both",
+   "confirmed_by": "Developer, 2026-12-26: \"Yeah, this one is good.\"",
+   "status": "confirmed",
+   "note": "adds to watchlist_final_add_form, which stays unchanged; for a lowered rating of an earlier year and for the early warning this board wins. Its bond and values are examples only",
+   "contract": {
+    "recent": "\"Danger: CARE lowered it from AA to AA-\" in red, both Rating boxes red (unchanged)",
+    "older": "more than 12 months ago: the same red with the year, \"Danger: CARE lowered AA to AA- in 2018\"; no limit of age on a bond that is not bought; only a later raise of the same agency ends it",
+    "watch": "orange, only for a negative watch: \"CARE watches this rating, it may be lowered\"; no Danger, the Rating boxes stay as they are",
+    "both": "red first, then the early warning"
+   },
+   "rework_items": []
+  },
+  {
+   "page": "watchlist_rating_many_agencies",
+   "folder": "frontend/confirmed/watchlist/",
+   "files": [
+    "watchlist_rating_many_agencies.html",
+    "watchlist_rating_many_agencies.png"
+   ],
+   "kind": "the messages under Rating when a bond has two to six ratings",
+   "confirmed_by": "Developer, 2026-12-26: \"Lock the design. All good.\"",
+   "status": "confirmed",
+   "note": "goes with watchlist_rating_warnings; for more than one agency this board wins over watchlist_final_add_form. Its bond and values are examples only",
+   "contract": {
+    "box": "one Rating box with one rating, the lowest of the last two years, with equal ones the newest",
+    "line": "every valid rating in one line, the lowest first; more rows, never more boxes; none is hidden",
+    "lowered_by_two": "one red box: \"Danger: 2 agencies lowered it\", then a row for each agency, the newest lowering first",
+    "order": "one box for each kind: red, watch, agencies differ or the grey \"All ratings\", green",
+    "other_cases": "docs/specs/FEAT-240.md, the rows of XC-21; words that the boards do not show are PROVISIONAL until Stop 1"
+   },
+   "rework_items": []
+  },
+  {
+   "page": "watchlist_rating_two_checks",
+   "folder": "frontend/confirmed/watchlist/",
+   "files": [
+    "watchlist_rating_two_checks.html",
+    "watchlist_rating_two_checks.png"
+   ],
+   "kind": "the messages under Rating with month and year, the two questions that decide the colour, and the window Rating history",
+   "confirmed_by": "Developer, 2026-12-26: \"rating-two-checks.html lock the design\"",
+   "status": "confirmed",
+   "note": "for the messages under Rating this board wins over watchlist_final_add_form, watchlist_rating_warnings and watchlist_rating_many_agencies where it shows them; those stay unchanged. Its bond and values are examples only. \"First rating\" on the form and \"First known\" in the window for the same day is a slip of the picture: the rule of the 90 days decides",
+   "contract": {
+    "replaces": "in watchlist_final_add_form: the line \"Agencies differ\" (now a row for each agency with month and year, the newest first) and the words of the red and the green line; in watchlist_rating_warnings: the words of the red box (now with month and year and the first rating) and \"only a later raise of the same agency ends it\" (now two questions); the early warning stays; in watchlist_rating_many_agencies: the order \"the lowest first\" (now the newest first), the one line (now a row for each agency) and the rows of the red box; the order of the boxes stays",
+    "questions": "each agency against itself: (1) is the rating of today lower than the first one, (2) did the last change go down; one yes: red, two times no after a raise: green, never changed: nothing",
+    "red": "\"Danger: CARE lowered it\" or \"Danger: CARE below first rating\", then the last change and the first rating, each with month and year",
+    "first": "\"First rating\" up to 90 days after the start of the bond, else \"First known\"",
+    "list": "\"Agencies differ\" (orange) or \"All ratings\" (grey): a row for each agency with its latest rating, the newest first; the Rating box still shows the lowest valid rating of the last two years",
+    "window": "row \"Rating history\" with More; the window has every change of each agency, the newest first, and Close",
+    "other_cases": "docs/specs/FEAT-240.md, the rows of XC-21; words that the board does not show are PROVISIONAL until Stop 1"
+   },
+   "rework_items": []
+  },
+  {
+   "page": "watchlist_rating_lines_final",
+   "folder": "frontend/confirmed/watchlist/",
+   "files": [
+    "watchlist_rating_lines_final.html",
+    "watchlist_rating_lines_final.png"
+   ],
+   "kind": "the messages under Rating when a raise is old or many agencies rate the bond, and Withdrawn in the window Rating history",
+   "confirmed_by": "Developer, 2026-12-26: \"rating-lines-final.html lock the design\"",
+   "status": "confirmed",
+   "note": "goes with watchlist_rating_two_checks, which stays unchanged; for a list of more than three agencies, an old raise and a withdrawn rating this board wins. Its bond and values are examples only",
+   "contract": {
+    "replaces": "in watchlist_rating_many_agencies: \"none is hidden\", for the box Agencies differ and All ratings only; in watchlist_rating_two_checks: nothing",
+    "green": "no limit of age; the date says how old it is",
+    "list": "the three agencies with the newest dates, then \"and 2 more agencies\" or \"and 1 more agency\", also with exactly four; all of them are behind More",
+    "red": "never shortened: every agency in Danger stands on the form",
+    "withdrawn": "a row of its own in Rating history: month and year, \"–\", \"✕ Withdrawn\" in the orange #8C5409; the agency is not in the boxes, the list and the green box of the form",
+    "other_cases": "docs/specs/FEAT-240.md, XC-21 to XC-28; words that the board does not show are PROVISIONAL until Stop 1"
+   },
+   "rework_items": []
+  },
+  {
+   "page": "watchlist_rating_ce",
+   "folder": "frontend/confirmed/watchlist/",
+   "files": [
+    "watchlist_rating_ce.html",
+    "watchlist_rating_ce.png"
+   ],
+   "kind": "the box Extra support (CE) under Rating",
+   "confirmed_by": "Developer, 2026-12-26: \"lock this 'App colour (my recommendation)'\"",
+   "status": "confirmed",
+   "note": "goes with watchlist_rating_two_checks and watchlist_rating_lines_final, which stay unchanged. Its bond and values are examples only",
+   "contract": {
+    "shows": "only when the rating in the box Rating ends with (CE)",
+    "words": "\"+ Extra support (CE)\" and \"A guarantee or similar support makes this rating higher.\"",
+    "colour": "the app colour #28595B on #E1EFEF; not green, because green means raised",
+    "order": "red, early warning, ratings of the agencies, green, extra support, then the row Rating history",
+    "meaning": "information: no risk sign, no Danger, and it never replaces the red box",
+    "other_cases": "docs/specs/FEAT-240.md, XC-29"
+   },
+   "rework_items": []
+  },
+  {
+   "page": "watchlist_add_form_full",
+   "folder": "frontend/confirmed/watchlist/",
+   "files": [
+    "watchlist_add_form_full.html",
+    "watchlist_add_form_full.png"
+   ],
+   "kind": "the whole add form with every locked part in one picture",
+   "confirmed_by": "Developer, 2026-12-27: \"Lock this design and move to our folder as per the folder structure first.\"",
+   "status": "confirmed",
+   "note": "shows the locked boards of the add form together; every older board stays unchanged and stays the source of its own part. Its bonds and values are examples only",
+   "contract": {
+    "shows": "four bonds from top to bottom, more rating cases, the windows Rating history and How is it secured?, the cover tags, the small cases, and the messages after a Fetch",
+    "decided_here": "an old low rating gets a fourth row; no box Extra support (CE) at D(CE); \"Rated again\" in the window after a withdrawal; the line of the risk signs counts \"Rating lowered\" once, for the whole red Danger box",
+    "later": "Source Note, Save, \"already in watchlist\" and the edit icon: short examples; the older boards and FEAT-021, FEAT-011 and FEAT-242 count",
+    "other_cases": "docs/specs/FEAT-240.md"
+   },
+   "rework_items": []
+  },
+  {
+   "page": "watchlist_page_full",
+   "folder": "frontend/confirmed/watchlist/",
+   "files": [
+    "watchlist_page_full.html",
+    "watchlist_page_full.png"
+   ],
+   "kind": "the whole Watchlist page: ledger, complete add form, wait before Save, details, remove, sync",
+   "confirmed_by": "Developer, 2026-12-27: \"All the design is good . lock And complete the watch list.\"",
+   "status": "confirmed",
+   "note": "FE-D-34. Every older board stays unchanged; where this one differs, this one counts. The ratings and the Security box stay with watchlist_add_form_full. Its bonds and values are examples only",
+   "contract": {
+    "shows": "the ledger in four states, the form with pencils, own values and Edit target, the refusals, the wait before Save, a bond already bought, Details, the menu, Remove, Sync, offline, the long list and Hide amounts",
+    "decided_here": "15 seconds at BBB+, BBB and BBB-, 30 seconds at BB+ or lower, Unrated and rating not known; the countdown goes on inside the Save button after Go back; I already bought this bond; the tag Watching; Save changes; Saved to Watchlist",
+    "later": "Move to Portfolio and I already bought this bond show COMING SOON until the Portfolio page is built",
+    "other_cases": "docs/specs of the Watchlist features"
+   },
+   "rework_items": []
+  },
+  {
+   "page": "watchlist_final_design",
+   "folder": "frontend/confirmed/watchlist/",
+   "files": [
+    "watchlist_final_design.html",
+    "watchlist_final_design.png"
+   ],
+   "kind": "the whole Watchlist in one page: every locked part and the new parts of 2026-12-27",
+   "confirmed_by": "Developer, 2026-12-27: \"I think I'll okay, lock  the design, start the building, then proceed the sequence.\"",
+   "status": "confirmed",
+   "note": "FE-D-35. THE one page to build the Watchlist from. Every older board stays unchanged; where this one differs, this one counts, also against watchlist_page_full and watchlist_add_form_full. Its bonds and values are examples only",
+   "contract": {
+    "shows": "ledger, add form in eight cases, months left, liquidity, rating and Security cases, Fetch messages, refusals, the wait before Save, Details, website list, menu, Remove, Share, alerts, Sync, Hide amounts, rules, colours, COMING SOON",
+    "decided_here": "the ISIN in blue under the company name with copy and share; smaller cards; months left in violet, orange from 90 days; payout details in group B; groups A, B and C needed, D and Source Note optional; liquidity and trading volume of 30 trading days from NSE with a More window; share only in the Watchlist, never the amounts, quantity or note; the website of each fact only in Details; Undo for 5 seconds after Dismiss; Try again counts down after a failed Sync; risk signs Can end early and Paid last if the company fails",
+    "later": "COMING SOON: Move to Portfolio, I already bought this bond, Default History, Browse NSDL, View history, Report a Fetch problem, Interest you will get, Compare brokers, Coupon can change",
+    "other_cases": "docs/specs of the Watchlist features"
+   },
+   "rework_items": []
+  },
+  {
+   "page": "watchlist_card_outline",
+   "folder": "frontend/confirmed/watchlist/",
+   "files": [
+    "watchlist_card_outline.html",
+    "watchlist_card_outline.png"
+   ],
+   "kind": "the outline of the company cards in the ledger; the right phone (Combined) is the locked one, the left one shows how it was before",
+   "confirmed_by": "Developer, 2026-12-27: \"I think design is locked. All good.\"",
+   "status": "confirmed",
+   "note": "FE-D-38. A line of 2 dp in #7B8B9C round every company card; in Danger a red line on all four sides together with the thick red left edge; 24 dp between two company cards. Only this outline counts; its bonds and values are examples"
+  },
+  {
+   "page": "watchlist_final_design_v2.1",
+   "folder": "frontend/confirmed/watchlist/",
+   "files": [
+    "watchlist_final_design_v2.1.html"
+   ],
+   "kind": "the whole Watchlist in one page, version 2.1: the locked page with the outline of FE-D-38",
+   "confirmed_by": "Developer, 2026-12-27: \"I think design is locked. All good.\"",
+   "status": "confirmed",
+   "note": "FE-D-38. THE one page to build the Watchlist from; it replaces watchlist_final_design (FE-D-35), which stays unchanged as history. Only the outline of the company cards and the space between them differ"
+  },
+  {
+   "page": "app_card_outline",
+   "folder": "frontend/confirmed/app_frame/",
+   "files": [
+    "app_card_outline.html",
+    "app_card_outline.png"
+   ],
+   "kind": "the one outline of every outer card of the app; the right phones (New) are the locked ones, the left ones show how it was before",
+   "confirmed_by": "Developer, 2026-12-27: \"Outer box concept is really good ... we need to follow and update in all the pages, the whole app, including details, in upcoming portfolio, goals everywhere ... it should be centralized. We need to update for all the cards.\"",
+   "status": "confirmed",
+   "note": "FE-D-39. Counts for the outline of every card on every page, also against watchlist_final_design_v2.1 and the boards of pages that are not built yet. Boxes inside a card, notes, dashed COMING SOON boxes, windows and the shared picture keep their look. Its bonds and values are examples"
+  },
+  {
+   "page": "watchlist_form_cards",
+   "folder": "frontend/confirmed/watchlist/",
+   "files": [
+    "watchlist_form_cards.html",
+    "watchlist_form_cards.png"
+   ],
+   "kind": "the Add form in five cards; the third phone (2. Split, with a grey title) is the locked one, the other two are what was not chosen",
+   "confirmed_by": "Developer, 2026-12-27: \"2. Split, with a grey title ... This theme is really good, locked this.\"",
+   "status": "confirmed",
+   "note": "FE-D-40. Counts for the cards of the Add form and of Edit target, also against app_card_outline and watchlist_final_design_v2.1. Words, order, boxes and notes stay as on watchlist_final_design_v2.1. Its bonds and values are examples"
+  },
+  {
+   "page": "watchlist_final_design_v2.3",
+   "folder": "frontend/confirmed/watchlist/",
+   "files": [
+    "watchlist_final_design_v2.3.html",
+    "watchlist_final_design_v2.3.png"
+   ],
+   "kind": "the whole Watchlist in one page, version 2.3: cards without buttons, filter and sort, changed values, risk words",
+   "confirmed_by": "Developer, 2026-12-28: \"Design locks and complete all the things\"",
+   "status": "confirmed",
+   "note": "FE-D-41 to FE-D-44. THE one page to build the Watchlist from; it replaces watchlist_final_design_v2.1. What is new stands in its first table. The line \"You typed this. Website: ...\" in Details is decided (FE-D-43) and not drawn. Its bonds and values are examples"
+  },
+  {
+   "page": "watchlist_final_design_v2.4",
+   "folder": "frontend/confirmed/watchlist/",
+   "files": [
+    "watchlist_final_design_v2.4.html",
+    "watchlist_final_design_v2.4.png"
+   ],
+   "kind": "the whole Watchlist in one page, version 2.4: Expected Yield under Fetch, the words of a bond that pays only at the end, one form for every list of ratings",
+   "confirmed_by": "Developer, 2026-12-28: \"proceed\", the answer to \"Do you approve locking design 2.4 and building it?\"",
+   "status": "confirmed",
+   "note": "FE-D-45 to FE-D-47. THE one page to build the Watchlist from; it replaces watchlist_final_design_v2.3. What is new stands in its first table. Its bonds and values are examples"
+  },
+  {
+   "page": "watchlist_final_design_v2.5",
+   "folder": "frontend/confirmed/watchlist/",
+   "files": [
+    "watchlist_final_design_v2.5.html",
+    "watchlist_final_design_v2.5.png"
+   ],
+   "kind": "the whole Watchlist in one page, version 2.5: version 2.4 with Expected Yield back beside Coupon",
+   "confirmed_by": "Developer, 2026-12-28: \"Don't touch the layout, only we are adding the functions.\"",
+   "status": "confirmed",
+   "note": "FE-D-48. THE one page to build the Watchlist from; it replaces watchlist_final_design_v2.4, whose place of Expected Yield the Developer never asked for. Everything else is version 2.4 (FE-D-46, FE-D-47)."
+  },
+  {
+   "page": "watchlist_final_design_v2.6",
+   "folder": "frontend/confirmed/watchlist/",
+   "files": [
+    "watchlist_final_design_v2.6.html",
+    "watchlist_final_design_v2.6.png"
+   ],
+   "kind": "the whole Watchlist in one page, version 2.6: version 2.5 with Details in the groups and boxes of the Add form",
+   "confirmed_by": "Developer, 2026-12-28: \"3. Details, new, This only approved [...] Approve this one.\"",
+   "status": "confirmed",
+   "note": "FE-D-49. THE one page to build the Watchlist from; it replaces watchlist_final_design_v2.5. Only Details changed."
+  },
+  {
+   "page": "watchlist_final_design_v2.7",
+   "folder": "frontend/confirmed/watchlist/",
+   "files": [
+    "watchlist_final_design_v2.7.html",
+    "watchlist_final_design_v2.7.png"
+   ],
+   "kind": "the whole Watchlist in one page, version 2.7: version 2.6 with the facts of Details open on the page, without More, and with what a Sync changed",
+   "confirmed_by": "Developer, 2026-12-28: \"All good, lock the design\" and, with the pages after Sync, \"Approve, we are not adding any new functions. We are just replacing the layouts\"",
+   "status": "confirmed",
+   "note": "FE-D-50 and FE-D-51. THE one page to build the Watchlist from; it replaces watchlist_final_design_v2.6."
   }
  ],
  "changelog": [
@@ -727,6 +1074,86 @@
   {
    "date": "2026-12-26",
    "entry": "watchlist/watchlist_ended_bond.html added: the warning for a bond that already ended; no older board changed"
+  },
+  {
+   "date": "2026-12-26",
+   "entry": "watchlist/watchlist_fetch_countdown.html added: Fetch counts down after no website answered; no older board changed"
+  },
+  {
+   "date": "2026-12-26",
+   "entry": "watchlist/watchlist_fetch_countdown_steps.html added: the countdown step by step; no older board changed"
+  },
+  {
+   "date": "2026-12-26",
+   "entry": "watchlist/watchlist_security_box.html added: the box Security with its remark and the window behind More; no older board changed"
+  },
+  {
+   "date": "2026-12-26",
+   "entry": "watchlist/watchlist_asset_cover.html added: the cover tag in the box Security; no older board changed"
+  },
+  {
+   "date": "2026-12-26",
+   "entry": "watchlist/watchlist_rating_warnings.html added: the messages under Rating on the add form: lowered lately, lowered long ago, early warning, both; no older board changed"
+  },
+  {
+   "date": "2026-12-26",
+   "entry": "watchlist/watchlist_rating_many_agencies.html added: the messages under Rating when a bond has two to six ratings; no older board changed"
+  },
+  {
+   "date": "2026-12-26",
+   "entry": "watchlist/watchlist_rating_two_checks.html added: the messages under Rating with month and year, the two questions that decide the colour, and the window Rating history; its entry says what it replaces in three older boards; no older board or entry changed"
+  },
+  {
+   "date": "2026-12-26",
+   "entry": "watchlist/watchlist_rating_lines_final.html added: the messages under Rating when a raise is old or many agencies rate the bond, and Withdrawn in the window Rating history; no older board or entry changed"
+  },
+  {
+   "date": "2026-12-26",
+   "entry": "watchlist/watchlist_rating_ce.html added: the box Extra support (CE) under Rating; no older board or entry changed"
+  },
+  {
+   "date": "2026-12-27",
+   "entry": "watchlist/watchlist_add_form_full.html added: the whole add form with every locked part in one picture; no older board or entry changed"
+  },
+  {
+   "date": "2026-12-27",
+   "entry": "watchlist/watchlist_page_full.html added: the whole Watchlist page; no older board or entry changed"
+  },
+  {
+   "date": "2026-12-27",
+   "entry": "watchlist/watchlist_final_design.html added: the whole Watchlist in one page; no older board or entry changed"
+  },
+  {
+   "date": "2026-12-27",
+   "entry": "watchlist/watchlist_card_outline.html and watchlist/watchlist_final_design_v2.1.html added (FE-D-38); no older board or entry changed"
+  },
+  {
+   "date": "2026-12-27",
+   "entry": "app_frame/app_card_outline.html added (FE-D-39); no older board or entry changed"
+  },
+  {
+   "date": "2026-12-27",
+   "entry": "watchlist/watchlist_form_cards.html added (FE-D-40); no older board or entry changed"
+  },
+  {
+   "date": "2026-12-28",
+   "entry": "watchlist/watchlist_final_design_v2.3.html added (FE-D-41 to FE-D-44); it replaces watchlist_final_design_v2.1, whose file and entry stay unchanged as history"
+  },
+  {
+   "date": "2026-12-28",
+   "entry": "watchlist/watchlist_final_design_v2.4.html added (FE-D-45 to FE-D-47); it replaces watchlist_final_design_v2.3, whose file and entry stay unchanged as history"
+  },
+  {
+   "date": "2026-12-28",
+   "entry": "watchlist/watchlist_final_design_v2.5.html added (FE-D-48); it replaces watchlist_final_design_v2.4, whose file and entry stay unchanged as history"
+  },
+  {
+   "date": "2026-12-28",
+   "entry": "watchlist/watchlist_final_design_v2.6.html added (FE-D-49); it replaces watchlist_final_design_v2.5, whose file and entry stay unchanged as history"
+  },
+  {
+   "date": "2026-12-28",
+   "entry": "watchlist/watchlist_final_design_v2.7.html added (FE-D-50, FE-D-51); it replaces watchlist_final_design_v2.6, whose file and entry stay unchanged as history"
   }
  ],
  "stitch_lock_registry": "frontend/confirmed/STITCH_LOCK_REGISTRY.json — authoritative list of locked Stitch screens; work ONLY with these",

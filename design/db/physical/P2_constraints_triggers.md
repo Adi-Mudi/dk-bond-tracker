@@ -57,14 +57,14 @@ Every message starts with its rule id (e.g. `B1: DBC-01 …`), so the engine map
 | Group | Triggers | Rule |
 |---|---|---|
 | Technical | 14 × `created_at` never changes · 14 × `updated_at` refreshed after every change | P0 §5 |
-| Reference | ISIN chars 4–7 = issuer code · ISIN / issuer link / issuer code never change · company, bond, goal, data source never deleted | L4 §4, B10, CRUD |
-| **B1 + B15** | before inserting a position: refuse if the same company (issuer code **or** normalised name) has a watching entry of another ISIN or of the same ISIN at the same broker (CR-016), or a holding **without a RECORDED** maturity redemption / early exit | DBC-01..03, DBC-37 |
+| Reference | ISIN chars 4–7 = issuer code · ISIN / issuer link / issuer code never change · goal and data source never deleted · a bond is not deleted while it is on the Watchlist or in the Portfolio, a company not while a bond names it (DBC-32, CR-041) | L4 §4, B10, CRUD |
+| **B1 + B15** | before inserting a position: refuse if the same company (issuer code **or** normalised name) has a watching entry of another ISIN or of the same ISIN at the same broker (CR-016; "Zerodha", "Kite" and "Zerodha-Kite" are one broker, `broker_key`, CR-031), or a holding **without a RECORDED** maturity redemption / early exit | DBC-01..03, DBC-37 |
 | **B2** | before inserting a holding: invested ≤ (this position's override, else the default limit) + buffer; settings row must exist | DBC-04..08 |
 | **B4** | a holding only from an unmoved watchlist entry · `moved_at` set **automatically** by the Move, once, never faked · a new entry can't start as moved | conceptual BR4 |
 | **B5** | a holding is never deleted | DBC-23 |
 | **B6** | a moved watchlist entry is never deleted | DBC-22 |
 | **B7** fill-once | position: identity fixed, 8 fields fill-once · holding: purchase facts fixed, broker ref and credit day fill-once · payment: identity fixed, type changes only until recorded, 11 recorded fields fill-once | DBC-24/25 |
-| **B11** | instrument history never updated or deleted · change log never updated; deleted only for a never-held position (Remove) | conceptual BR6 |
+| **B11** | instrument history never updated · of a rating sentence only `last_seen_at` moves, never back (CR-031) · both not deleted while the bond is on the Watchlist or in the Portfolio (CR-041) · change log never updated; deleted only for a never-held position (Remove) | conceptual BR6 |
 | **B12** | raw snapshots never edited | DBC-14 |
 | **B16** | a payment row may be deleted only if it is unrecorded **and after** a recorded early exit | DBC-38 |
 | Single row | `app_settings`, `update_check`: no second row, never deleted | L4 §3 |
@@ -72,7 +72,7 @@ Every message starts with its rule id (e.g. `B1: DBC-01 …`), so the engine map
 Already enforced by P1 keys: **B3** one holding per position (PK), **B9** one payment per month (UNIQUE), one reminder per holding + month + type (UNIQUE), raw data cleared with its fetch run (Cascade). **B10** single writer is enforced by the engine (only the fetch merge writes facts).
 
 ## 6. Tests and what they caught
-`tests/integration/test_p2_rules.py`: 33 tests in 10 groups (domains, reference, B1, B2, B4–B6, B7, B8/B9/B16, B11/B12, B14, technical).
+`tests/integration/test_p2_rules.py`: 34 tests in 10 groups (domains, reference, B1, B2, B4–B6, B7, B8/B9/B16, B11/B12, B14, technical).
 
 | Found by testing | Fix |
 |---|---|
@@ -81,7 +81,7 @@ Already enforced by P1 keys: **B3** one holding per position (PK), **B9** one pa
 
 ## 7. Files
 - `design/db/erd/physical_erd.json`: physical v0.2.0 (column checks, generated column, anchored table rules)
-- `design/db/physical/P2_triggers.sql`: 62 triggers since CR-016 (60 since CR-011, 58 at P7, 56 at P2; generated, do not hand-edit)
+- `design/db/physical/P2_triggers.sql`: 64 triggers since CR-031 (62 since CR-016, 60 since CR-011, 58 at P7, 56 at P2; generated, do not hand-edit)
 - `tools/db-physical/gen_ddl.py`: diagram → CREATE TABLE / INDEX SQL
 - `tools/db-physical/gen_triggers.py`: diagram → trigger SQL
 - `tests/integration/test_p2_rules.py`: the rule tests

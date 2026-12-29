@@ -1,0 +1,143 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://dk-bond-tracker.local/contracts/schemas/own-values.json",
+ "title": "OwnValues",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "company",
+  "rating",
+  "agency",
+  "unrated",
+  "couponPercent",
+  "faceValue",
+  "payoutCycle",
+  "issuerType",
+  "listingStatus",
+  "maturityDate",
+  "noEndDate",
+  "creditDay",
+  "secured"
+ ],
+ "properties": {
+  "company": {
+   "type": [
+    "string",
+    "null"
+   ],
+   "maxLength": 120,
+   "description": "Own company name.",
+   "minLength": 1
+  },
+  "rating": {
+   "type": [
+    "string",
+    "null"
+   ],
+   "maxLength": 10,
+   "description": "Own grade, one of RatingGrade, with (CE) or (SO) if wanted; stands together with agency.",
+   "pattern": "^(AAA|(AA|A|BBB|BB|B|CCC|CC|C)[+-]?|D)(\\((CE|SO)\\))?$"
+  },
+  "agency": {
+   "oneOf": [
+    {
+     "$ref": "../shared-conventions.json#/$defs/RatingAgency"
+    },
+    {
+     "type": "null"
+    }
+   ],
+   "description": "Agency of the own grade; stands together with rating."
+  },
+  "unrated": {
+   "type": "boolean",
+   "description": "True when the owner says that no agency rates the bond; rating and agency are then null."
+  },
+  "couponPercent": {
+   "type": [
+    "number",
+    "null"
+   ],
+   "minimum": 0,
+   "maximum": 100,
+   "description": "Own coupon in percent, at most 4 decimals."
+  },
+  "faceValue": {
+   "oneOf": [
+    {
+     "$ref": "../shared-conventions.json#/$defs/Money"
+    },
+    {
+     "type": "null"
+    }
+   ],
+   "description": "Own face value: from 1 paisa to 1,00,00,00,000 rupees."
+  },
+  "payoutCycle": {
+   "oneOf": [
+    {
+     "$ref": "../shared-conventions.json#/$defs/PayoutCycle"
+    },
+    {
+     "type": "null"
+    }
+   ],
+   "description": "Own payout cycle."
+  },
+  "issuerType": {
+   "oneOf": [
+    {
+     "$ref": "../shared-conventions.json#/$defs/IssuerType"
+    },
+    {
+     "type": "null"
+    }
+   ],
+   "description": "Own issuer type."
+  },
+  "listingStatus": {
+   "type": [
+    "string",
+    "null"
+   ],
+   "enum": [
+    "listed",
+    "unlisted",
+    null
+   ],
+   "description": "Own listing status."
+  },
+  "maturityDate": {
+   "oneOf": [
+    {
+     "$ref": "../shared-conventions.json#/$defs/DateUtc"
+    },
+    {
+     "type": "null"
+    }
+   ],
+   "description": "Own maturity date, from 1990-01-01 to 2199-12-31 and not before the start date of the website."
+  },
+  "noEndDate": {
+   "type": "boolean",
+   "description": "True when the owner says that the bond has no end date; maturityDate is then null."
+  },
+  "creditDay": {
+   "type": [
+    "integer",
+    "null"
+   ],
+   "minimum": 1,
+   "maximum": 31,
+   "description": "Own interest credit day; 31 is the last day of a month."
+  },
+  "secured": {
+   "type": [
+    "boolean",
+    "null"
+   ],
+   "description": "Own answer whether the bond is secured."
+  }
+ },
+ "description": "The values the owner put beside the facts of the websites (FEAT-242). It is always the whole set: null, or false for unrated and noEndDate, means no own value. All watched entries of one bond share it."
+}

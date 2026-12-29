@@ -3,7 +3,7 @@
 # which checks it against the requirements and writes docs/planning/app-navigation.html.
 # The locked screens in design/frontend/stitch/confirmed/ are the truth; this file only describes how they connect.
 id: app-navigation
-version: 1.5.1-dev.1+company-rule-message
+version: 1.5.1-dev.2+company-rule-message
 date: 2026-12-17
 rules:
   - {text: "The same frame on every page: app name, search, sync, eye, bell on top; five items below.", req: AF-A2}
@@ -12,6 +12,7 @@ rules:
   - {text: "A refresh or a save failure never opens another screen: a message with Retry appears in place.", src: navigation_flow.md section 4 g}
   - {text: "Every bottom-bar item remembers its own screens. Back on its first screen goes to Dashboard; Back on Dashboard closes the app.", src: app_essentials.html section 2}
   - {text: "Typed text is kept when you leave a form with Back or Cancel.", req: WL-H6}
+  - {text: "Every outer card of every page, also of a new one, is the one shared card (AppCard).", req: AF-A14}
 # kind: page = full screen · tab = part of the page · sheet = slides up · dialog = small window
 # state: shown when a screen is not fully drawn on the locked boards
 lanes:
@@ -35,13 +36,18 @@ lanes:
   - id: watchlist
     name: Watchlist
     screens:
-      - {id: watch, name: Watchlist · Ledger, kind: page, req: WL-G1, opens: [{to: addbond, by: + button or ADD FORM tab}, {to: move, by: Move to Portfolio}, {to: wdetail, by: Details, req: WL-D5}, {to: advisory, by: Read Advisory, req: WL-B2}, {to: nsdl, by: Browse NSDL Depository List}]}
-      - {id: addbond, name: Add Bond, kind: sheet, req: WL-C1, opens: [{to: watch, by: Save}]}
+      - {id: watch, name: Watchlist · Ledger, kind: page, req: WL-G1, opens: [{to: addbond, by: + button or ADD FORM tab}, {to: move, by: Move to Portfolio}, {to: wdetail, by: Details, req: WL-D5}, {to: wdetail, by: See details, req: WL-B2}, {to: share, by: share sign, req: WL-F5}, {to: nsdl, by: Browse NSDL Depository List}]}
+      - {id: addbond, name: Add Bond, kind: sheet, req: WL-C1, opens: [{to: watch, by: Save}, {to: secured, by: More under Security, req: WL-C10}, {to: ratings, by: More beside Rating history, req: WL-C36}, {to: liquidity, by: More under Liquidity, req: WL-C42}]}
+      - {id: liquidity, name: "Liquidity: can you sell it early?", kind: dialog, req: WL-C42, opens: [{to: addbond, by: Close or Back}, {to: wdetail, by: Close or Back}]}
+      - {id: secured, name: "How is it secured?", kind: dialog, req: WL-C10, opens: [{to: addbond, by: Close or Back}]}
+      - {id: ratings, name: Rating history, kind: dialog, req: WL-C36, opens: [{to: addbond, by: Close or Back}]}
       - {id: move, name: Move to Portfolio, kind: page, req: WL-E1, opens: [{to: goals, by: Update goals (and back), req: WL-E3}, {to: port, by: Confirm Move, req: WL-E4}]}
-      - {id: wdetail, name: Watched bond, kind: page, req: WL-D5, state: only its header is drawn (FE-S-07), opens: [{to: wmenu, by: ⋮ menu}]}
-      - {id: wmenu, name: Bond menu, kind: sheet, req: WL-F2, opens: [{to: history, by: View history}, {to: edittarget, by: Edit target}, {outside: the browser, by: prospectus (FE-S-06)}, {to: remove, by: Remove}]}
+      - {id: wdetail, name: Watched bond, kind: page, req: WL-D5, opens: [{to: wmenu, by: ⋮ menu}, {to: share, by: share sign, req: WL-F5}, {to: liquidity, by: More under Liquidity, req: WL-C42}, {to: sources, by: More beside Where the facts come from, req: WL-F6}]}
+      - {id: share, name: Share this bond, kind: sheet, req: WL-F5, opens: [{to: watch, by: Cancel or Share picture and text}]}
+      - {id: sources, name: Where the facts come from, kind: dialog, req: WL-F6, opens: [{to: wdetail, by: Close or Back}]}
+      - {id: wmenu, name: Bond menu, kind: sheet, req: WL-F2, opens: [{to: history, by: View history}, {to: edittarget, by: Edit target}, {to: remove, by: Remove}]}
       - {id: history, name: Change history, kind: page, req: WL-F2, state: not drawn yet (FE-S-07)}
-      - {id: edittarget, name: Edit target, kind: page, req: WL-F2, state: not drawn yet (FE-S-07)}
+      - {id: edittarget, name: Edit target, kind: page, req: WL-F2, state: "opens the Add Bond form with the saved values (WL-F2, the Developer 2026-12-26); shown to the Developer with FEAT-035"}
       - {id: remove, name: Remove, kind: dialog, req: WL-F3, opens: [{to: watch, by: type the ISIN and hold 2 seconds}]}
       - {id: nsdl, name: NSDL depository list, kind: page, req: WL-D8, state: "later version, not drawn (FE-S-10)"}
   - id: goals
@@ -89,9 +95,9 @@ flows:
     path: [watch, addbond, watch]
     end: the bond is in the Watchlist
     fail: "Not Found, or the company rule refuses it (same broker again, another ISIN, or a bond of the company is in the Portfolio): nothing is saved (DBC-01)"
-    slow: "Checking always ends, after 30 seconds at the latest, with Offline or Not Found and Retry"
+    slow: "Checking always ends, after 30 seconds at the latest, with Found, Not Found, Offline, No answer or App error (WL-C3); after No answer the Fetch button counts down 60 seconds (WL-C33)"
     cancel: Back keeps the typed values (WL-H6)
-    offline: the lookup shows Offline; saving needs the official facts first
+    offline: "the lookup shows Offline; the bond can be saved when the owner types every needed box (DBC-39, DBC-51)"
   - task: Move a watched bond to the portfolio
     path: [watch, move, port]
     end: the bond is a holding

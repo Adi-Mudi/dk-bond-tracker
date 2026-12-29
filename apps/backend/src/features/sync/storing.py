@@ -1,0 +1,259 @@
+"""Stores one Fetch in one transaction, after the last website has answered (FEAT-237 §11; NFR-CAP-002)."""
+
+import datetime as dt
+import time
+from collections.abc import Callable, Mapping, Sequence
+from dataclasses import dataclass, replace
+from functools import partial
+from typing import TYPE_CHECKING
+
+from backend.src.features.sync import change_store, limits, lowerings, repository
+from backend.src.features.sync.evidence import INDIA
+from backend.src.features.sync.joining import FactChange, Joined, Stored, join
+from backend.src.features.sync.names import company_key
+from backend.src.features.sync.repository import Run, Snapshot
+from backend.src.features.sync.rules import BondFacts, SourceFacts, SourceFailed, merge
+from backend.src.shared import logging as log
+from backend.src.shared.ids import new_id
+
+if TYPE_CHECKING:
+    from sqlite3 import Connection
+
+    from backend.src.shared.db import Database
+
+JOB = "storeFetch"
+SYNC = "refreshIcon"
+DAY_MS = 24 * 60 * 60 * 1000
+Outcome = SourceFacts | SourceFailed | None
+
+
+def now() -> dt.datetime:
+    return dt.datetime.now(dt.UTC)
+
+
+def in_ms(moment: dt.datetime) -> int:
+    return int(moment.timestamp() * 1000)
+
+
+@dataclass(frozen=True)
+class Fetched:
+    """What the asked websites said about one ISIN, by website code; a late website is a timeout."""
+
+    isin: str
+    started_at: dt.datetime
+    outcomes: Mapping[str, Outcome]
+    trigger: str = "isinEntry"
+
+    def failures(self) -> dict[str, SourceFailed]:
+        return {code: one for code, one in self.outcomes.items() if isinstance(one, SourceFailed)}
+
+
+class NoLongerWatched(Exception):
+    """The last entry was removed while the Sync asked for the bond: nothing about it comes back (DBC-22)."""
+
+
+def bond_with_only_its_isin(conn: "Connection", isin: str) -> str:
+    """For a Save after a failed Fetch (FEAT-021, AF-02): the stored bond, or a new one that was never fetched."""
+    now_ms = in_ms(now())
+    return repository.bond_id(conn, isin) or repository.add_bond(
+        conn, isin, repository.company_of(conn, isin, now_ms)[0], now_ms
+    )
+
+
+class FetchStore:
+    def __init__(self, database: "Database") -> None:
+        self._database = database
+
+    def keep(self, fetched: Fetched) -> BondFacts:
+        """The bond was found: stores the Fetch and answers with what is stored."""
+        began = time.monotonic()
+        moment = now()
+        try:
+            answers, snapshots = check(fetched)
+            with self._database.write() as conn:
+                joined, rows = self._store(conn, fetched, answers, snapshots, moment)
+        except NoLongerWatched:
+            raise
+        except Exception:
+            self._try_failed_run(fetched)
+            clean_up(self._database, moment, fetched.isin)
+            raise
+        clean_up(self._database, moment, fetched.isin)
+        run = run_of(fetched, moment)
+        self._report(run, began, rows)
+        return joined.answer
+
+    def keep_run(self, fetched: Fetched, error_code: str | None = None) -> None:
+        """Nobody knows the bond, or nobody answered: only the run, and the failures when the bond is stored."""
+        began, moment = time.monotonic(), now()
+        run = run_of(fetched, moment)
+        if error_code:
+            run = replace(run, outcome="failed", error_code=error_code)
+        with self._database.write() as conn:
+            row = repository.add_run(conn, run)
+            bond = repository.bond_id(conn, fetched.isin) if error_code else None
+            if bond:
+                repository.add_snapshots(conn, row, bond, check(fetched)[1], in_ms(moment))
+        clean_up(self._database, moment, fetched.isin)
+        self._report(run, began, 0)
+
+    def _store(
+        self,
+        conn: "Connection",
+        fetched: Fetched,
+        answers: Sequence[SourceFacts],
+        snapshots: Sequence[Snapshot],
+        moment: dt.datetime,
+    ) -> tuple[Joined, int]:
+        now_ms, today = in_ms(moment), moment.astimezone(INDIA).date()
+        if fetched.trigger == SYNC and not repository.is_watched(conn, fetched.isin):
+            raise NoLongerWatched
+        company, name = repository.company_of(conn, fetched.isin, now_ms)
+        left_out = []
+        while told := merge(fetched.isin, answers).facts.company:
+            if company_key(told) == company_key(name) or repository.name_company(conn, company, told):
+                break
+            left_out += [one for one in answers if company_key(one.company) == company_key(told)][:1]
+            answers = [without_name(one, company_key(told)) for one in answers]
+        stored = repository.read_bond(conn, fetched.isin)
+        bond = repository.bond_id(conn, fetched.isin) or repository.add_bond(conn, fetched.isin, company, now_ms)
+        known = stored or Stored(SourceFacts("stored", fetched.isin), {})
+        known = replace(known, facts=replace(known.facts, company=name))
+        before = join(known, (), today, now_ms).answer
+        joined = join(known, answers, today, now_ms)
+        repository.update_bond(conn, bond, joined, now_ms)
+        repository.store_ratings(conn, bond, joined.heard)
+        lowerings.renew(conn, bond, joined.answer.story, now_ms)
+        run = repository.add_run(conn, run_of(fetched, moment))
+        repository.add_snapshots(conn, run, bond, snapshots, now_ms)
+        rows = change_store.add_changes(conn, bond, (*joined.changes, *new_rating(before, joined.answer)), now_ms)
+        if joined.facts.company is None:
+            rows += keep_left_out(conn, company, bond, left_out, now_ms)
+        return joined, rows
+
+    def _try_failed_run(self, fetched: Fetched) -> None:
+        run = replace(run_of(fetched, now()), outcome="failed", error_code="internalError", error_detail=None)
+        try:
+            with self._database.write() as conn:
+                repository.add_run(conn, run)
+        except Exception as fault:  # noqa: BLE001 - the first fault goes on to the owner, this one only to the log
+            failed(fault)
+
+    def _report(self, run: Run, began: float, rows: int) -> None:
+        log.event(
+            "job_finished",
+            jobId=new_id(run.started_at),
+            jobType=JOB,
+            durationMs=int((time.monotonic() - began) * 1000),
+            counts={run.outcome: 1, "websites": run.ok, "websitesFailed": run.failed, "historyRows": rows},
+        )
+
+
+def new_rating(before: BondFacts, after: BondFacts) -> tuple[FactChange, ...]:
+    """The grade in the box Rating before and now; without a grade on one side it is no change (FE-D-51)."""
+    old, new, source = before.rating, after.rating, after.given_by.get("rating")
+    if not (old and new and source and old.grade and new.grade) or old.grade == new.grade:
+        return ()
+    return (FactChange("credit_rating", old.grade, new.grade, source),)
+
+
+def keep_left_out(conn: "Connection", company: str, bond: str, answers: Sequence[SourceFacts], now_ms: int) -> int:
+    """A name left out by rule B1 stays in the history of the bond while its company has none: the raw answers live
+    only a day, and without the name a Save could not be sure of the company rule (FEAT-011)."""
+    known = {company_key(one) for one in repository.names_left_out(conn, company)}
+    new = [one for one in answers if company_key(one.company) not in known]
+    if not new:
+        return 0
+    changes = [FactChange("company", None, one.company, one.source) for one in new]
+    return sum(change_store.add_changes(conn, bond, [one], now_ms + place) for place, one in enumerate(changes))
+
+
+def without_name(answer: SourceFacts, taken: str) -> SourceFacts:
+    """The answer without its company name when that name belongs to another active company (B1)."""
+    if answer.company is None or company_key(answer.company) != taken:
+        return answer
+    log.event("data_rejected", source=answer.source, field="company", rule="B1")
+    return replace(answer, company=None)
+
+
+def check(fetched: Fetched) -> tuple[list[SourceFacts], list[Snapshot]]:
+    """The answers inside the limits of the tables, and one row for each asked website."""
+    answers, snapshots = [], []
+    for code, said in fetched.outcomes.items():
+        if isinstance(said, SourceFailed):
+            kind = "timeout" if said.kind == "timeout" else "error"
+            snapshots.append(Snapshot(code, kind, error=f"{code}: {said.kind}"))
+        elif said is None or said.isin != fetched.isin:
+            snapshots.append(Snapshot(code, "notFound"))
+        else:
+            facts, refused = limits.checked(said)
+            for one in refused:
+                log.event("data_rejected", source=one.source, field=one.field, rule=one.rule)
+            answers.append(facts)
+            snapshots.append(Snapshot(code, "ok", facts))
+    return answers, snapshots
+
+
+def run_of(fetched: Fetched, moment: dt.datetime) -> Run:
+    failures = fetched.failures()
+    ok = sum(1 for one in fetched.outcomes.values() if isinstance(one, SourceFacts) and one.isin == fetched.isin)
+    detail = ", ".join(f"{code}: {one.kind}" for code, one in failures.items())[:500]
+    return Run(
+        in_ms(fetched.started_at),
+        in_ms(moment),
+        fetched.trigger,
+        "partial" if failures else "succeeded",
+        ok,
+        len(failures),
+        error_detail=detail or None,
+    )
+
+
+def clean_up(database: "Database", moment: dt.datetime, keep: str | None = None) -> None:
+    """Deletes the raw answers of earlier days and each bond only looked up more than 24 hours ago, not `keep`.
+
+    Each step alone, and after a fault each bond: it goes to the log, never to the Fetch or the start; the next call tries again."""
+    midnight = moment.astimezone(INDIA).replace(hour=0, minute=0, second=0, microsecond=0)
+    gone = attempt(lambda: clear_snapshots(database, in_ms(midnight)))
+    gone += attempt(lambda: drop_unused_bonds(database, in_ms(moment) - DAY_MS, keep))
+    if gone:
+        attempt(database.empty_log)
+
+
+def attempt(step: Callable[[], int]) -> int:
+    """How many rows or bonds a step deleted; nothing when it failed."""
+    try:
+        return step()
+    except Exception as fault:  # noqa: BLE001 - the Fetch is stored and the engine starts, whatever happens here
+        failed(fault)
+        return 0
+
+
+def clear_snapshots(database: "Database", before_ms: int) -> int:
+    with database.write() as conn:
+        return repository.clear_snapshots(conn, before_ms)
+
+
+def drop_unused_bonds(database: "Database", before_ms: int, keep: str | None) -> int:
+    """All in one transaction, which is four times faster than one for each. After a fault they go one by one."""
+    bonds: list[str] = []
+    try:
+        with database.write() as conn:
+            bonds = repository.unused_bonds(conn, before_ms, keep)
+            return sum(repository.drop_bond(conn, bond) for bond in bonds)
+    except Exception:
+        if not bonds:
+            raise
+    return sum(attempt(partial(drop_alone, database, bond, before_ms, keep)) for bond in bonds)
+
+
+def drop_alone(database: "Database", bond: str, before_ms: int, keep: str | None) -> int:
+    """One bond in its own transaction: with a fault it stays whole, and the others go on.
+
+    A Fetch can have renewed it since the list was read, so the list is asked again inside."""
+    with database.write() as conn:
+        return int(bond in repository.unused_bonds(conn, before_ms, keep) and repository.drop_bond(conn, bond))
+
+
+def failed(fault: Exception) -> None:
+    log.event("job_failed", jobType=JOB, code="internalError", **log.error_fields(fault))

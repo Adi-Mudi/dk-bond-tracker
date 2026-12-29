@@ -74,7 +74,7 @@ class _SyncButtonState extends State<SyncButton>
       ),
       SyncStatus.idle => switch (widget.state.age) {
         SyncAge.never => (
-          words.syncNothing,
+          widget.state.bondsSaved ? words.syncFirst : words.syncNothing,
           AppColor.slate.withValues(alpha: 0.7),
           null,
         ),

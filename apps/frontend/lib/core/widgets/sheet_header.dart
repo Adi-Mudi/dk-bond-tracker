@@ -4,9 +4,12 @@ import 'package:app/core/theme/app_theme.dart';
 import 'package:app/l10n/app_localizations.dart';
 
 class SheetHeader extends StatelessWidget {
-  const SheetHeader(this.title, {super.key});
+  const SheetHeader(this.title, {this.child, super.key});
 
   final String title;
+
+  /// Another look for the title.
+  final Widget? child;
 
   @override
   Widget build(BuildContext context) => Padding(
@@ -19,7 +22,12 @@ class SheetHeader extends StatelessWidget {
         Expanded(
           child: Semantics(
             header: true,
-            child: Text(title, style: AppText.button),
+            child: child == null
+                ? Text(title, style: AppText.button)
+                : Align(
+                    alignment: AlignmentDirectional.centerStart,
+                    child: child,
+                  ),
           ),
         ),
         IconButton(

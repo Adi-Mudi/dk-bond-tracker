@@ -12,14 +12,17 @@ for t in changeable:
     T(f"tr_{t}_bu_created_at", f"BEFORE UPDATE OF created_at ON {t} FOR EACH ROW WHEN NEW.created_at IS NOT OLD.created_at", R("TECH","created_at cannot change"))
     T(f"tr_{t}_au_row_version", f"AFTER UPDATE ON {t} FOR EACH ROW WHEN NEW.row_version IS OLD.row_version",
       f"UPDATE {t} SET row_version = OLD.row_version + 1, updated_at = CASE WHEN NEW.updated_at IS OLD.updated_at THEN {NOW} ELSE NEW.updated_at END WHERE rowid = NEW.rowid;")
-out.append("-- 2. Reference data: ISIN / issuer code fixed; ISIN chars 4-7 = issuer code (L4 §4); security master never deleted")
+out.append("-- 2. Reference data: ISIN / issuer code fixed; ISIN chars 4-7 = issuer code (L4 §4); a bond in use, its company, goals and websites are never deleted")
 T("tr_bond_instrument_bi_issuer_code","BEFORE INSERT ON bond_instrument FOR EACH ROW WHEN (SELECT issuer_code FROM issuer_company WHERE id = NEW.issuer_company_id) IS NOT substr(NEW.isin, 4, 4)",R("L4-4","ISIN characters 4-7 must equal the issuer code of its company"))
 T("tr_bond_instrument_bu_identity","BEFORE UPDATE OF isin, issuer_company_id ON bond_instrument FOR EACH ROW WHEN NEW.isin IS NOT OLD.isin OR NEW.issuer_company_id IS NOT OLD.issuer_company_id",R("B10","ISIN and issuer link never change"))
 T("tr_issuer_company_bu_code","BEFORE UPDATE OF issuer_code ON issuer_company FOR EACH ROW WHEN NEW.issuer_code IS NOT OLD.issuer_code",R("B10","issuer code never changes"))
-for t,code in (("issuer_company","CRUD"),("bond_instrument","CRUD"),("goal","CRUD"),("data_source","CRUD")):
+IN_USE=lambda bond: f"WHEN EXISTS (SELECT 1 FROM bond_position p WHERE p.bond_instrument_id = OLD.{bond})"  # Watchlist or Portfolio (DBC-32, CR-041)
+T("tr_issuer_company_bd_in_use","BEFORE DELETE ON issuer_company FOR EACH ROW WHEN EXISTS (SELECT 1 FROM bond_instrument b WHERE b.issuer_company_id = OLD.id)",R("CRUD","a company with a bond is not deleted"))
+T("tr_bond_instrument_bd_in_use",f"BEFORE DELETE ON bond_instrument FOR EACH ROW {IN_USE('id')}",R("CRUD","a bond on the Watchlist or in the Portfolio is not deleted"))
+for t,code in (("goal","CRUD"),("data_source","CRUD")):
     T(f"tr_{t}_bd_never",f"BEFORE DELETE ON {t} FOR EACH ROW",R(code,f"{t} rows are never deleted"))
 out.append("-- 3. B1 + B15: one BOUGHT bond per company (issuer code OR normalised name); while nothing is bought, the Watchlist takes the same ISIN once per broker (CR-016); 'active' is defined ONCE in v_bond_position (P4_views.sql)")
-BROKER=lambda a: f"lower(trim(COALESCE({a}.broker_name, '')))"
+BROKER=lambda a: f"{a}.broker_key"  # Zerodha, Kite and Zerodha-Kite are one broker (FE-D-19)
 T("tr_bond_position_bi_b1_one_active",f"""BEFORE INSERT ON bond_position FOR EACH ROW WHEN EXISTS (
   SELECT 1
   FROM v_bond_position v,
@@ -40,10 +43,12 @@ T("tr_issuer_company_au_b1_rename","""AFTER UPDATE OF company_name ON issuer_com
   AND EXISTS (SELECT 1 FROM v_bond_position v WHERE v.is_active AND v.issuer_company_id = NEW.id)
   AND EXISTS (SELECT 1 FROM v_bond_position v WHERE v.is_active AND v.issuer_company_id <> NEW.id AND v.normalised_name = NEW.normalised_name)""",
   R("B1","DBC-03 this name belongs to another company that already has an active ISIN"))
-out.append("-- 4. B7 fill-once on bond_position (identity never changes; empty fields may be filled once)")
-fo=["goal_id","planned_amount_minor","planned_quantity","broker_name","offered_yield_percent","source_note","limit_override_minor","limit_override_acknowledged_at"]
-cond=" OR ".join(["NEW.id IS NOT OLD.id","NEW.bond_instrument_id IS NOT OLD.bond_instrument_id","NEW.saved_at IS NOT OLD.saved_at"]+[f"(OLD.{c} IS NOT NULL AND NEW.{c} IS NOT OLD.{c})" for c in fo])
-T("tr_bond_position_bu_b7_fill_once",f"BEFORE UPDATE ON bond_position FOR EACH ROW WHEN {cond}",R("B7","DBC-24 entered values never change; empty fields may be filled once"))
+out.append("-- 4. B7 on bond_position: identity never changes; goal and limit override are filled once; the rest can change until the Move (FEAT-242)")
+once=lambda cols: [f"(OLD.{c} IS NOT NULL AND NEW.{c} IS NOT OLD.{c})" for c in cols]
+held=" OR ".join(once(["planned_amount_minor","planned_quantity","broker_name","offered_yield_percent","source_note"])+["NEW.own_values IS NOT OLD.own_values"])
+cond=" OR ".join([f"NEW.{c} IS NOT OLD.{c}" for c in ("id","bond_instrument_id","saved_at")]+once(["goal_id","limit_override_minor","limit_override_acknowledged_at"])
+                 +[f"(EXISTS (SELECT 1 FROM holding h WHERE h.bond_position_id = OLD.id) AND ({held}))"])
+T("tr_bond_position_bu_b7_fill_once",f"BEFORE UPDATE ON bond_position FOR EACH ROW WHEN {cond}",R("B7","DBC-24 entered values can change while the bond is watched; from the Move on an empty field may be filled once"))
 out.append("-- 5. B4: Move is one-way — holding only from an unmoved watchlist entry; moved_at set automatically, write-once")
 T("tr_watchlist_entry_bi_b4_unmoved","BEFORE INSERT ON watchlist_entry FOR EACH ROW WHEN NEW.moved_at IS NOT NULL",R("B4","a new watchlist entry cannot start as moved"))
 T("tr_watchlist_entry_bu_b4_moved_once","BEFORE UPDATE ON watchlist_entry FOR EACH ROW WHEN NEW.bond_position_id IS NOT OLD.bond_position_id OR (OLD.moved_at IS NOT NULL AND NEW.moved_at IS NOT OLD.moved_at) OR (NEW.moved_at IS NOT NULL AND NOT EXISTS (SELECT 1 FROM holding h WHERE h.bond_position_id = NEW.bond_position_id))",R("B4","moved_at is set once, only by a Move"))
@@ -74,7 +79,13 @@ out.append("-- 8. B6: Remove — a moved watchlist entry (and the log of a held 
 T("tr_watchlist_entry_bd_b6","BEFORE DELETE ON watchlist_entry FOR EACH ROW WHEN OLD.moved_at IS NOT NULL",R("B6","a moved entry belongs to a holding and cannot be removed"))
 out.append("-- 9. B11 history append-only; B12 raw snapshots never edited")
 T("tr_instrument_change_bu_b11","BEFORE UPDATE ON instrument_change FOR EACH ROW",R("B11","history is append-only"))
-T("tr_instrument_change_bd_b11","BEFORE DELETE ON instrument_change FOR EACH ROW",R("B11","history is append-only"))
+T("tr_instrument_change_bd_b11",f"BEFORE DELETE ON instrument_change FOR EACH ROW {IN_USE('bond_instrument_id')}",R("B11","the history of a bond on the Watchlist or in the Portfolio is not deleted"))
+SENTENCE=[f['name'] for t in P['tables'] if t['name']=='instrument_rating' for f in t['fields'] if f['name']!='last_seen_at']
+same=lambda row: "("+", ".join(f"{row}.{c}" for c in SENTENCE)+")"
+T("tr_instrument_rating_bu_b11",f"""BEFORE UPDATE ON instrument_rating FOR EACH ROW WHEN NEW.last_seen_at < OLD.last_seen_at
+  OR {same('NEW')}
+  IS NOT {same('OLD')}""",R("B11","only last_seen_at moves, and only upwards"))
+T("tr_instrument_rating_bd_b11",f"BEFORE DELETE ON instrument_rating FOR EACH ROW {IN_USE('bond_instrument_id')}",R("B11","a rating sentence of a bond on the Watchlist or in the Portfolio is not deleted"))
 T("tr_change_log_bu_b11","BEFORE UPDATE ON change_log FOR EACH ROW",R("B11","history is append-only"))
 T("tr_change_log_bd_b11","BEFORE DELETE ON change_log FOR EACH ROW WHEN EXISTS (SELECT 1 FROM holding h WHERE h.bond_position_id = OLD.bond_position_id)",R("B11","the log of a held position is never deleted (only Remove of a watching entry, B6)"))
 T("tr_source_snapshot_bu_b12","BEFORE UPDATE ON source_snapshot FOR EACH ROW",R("B12","raw scraped data is never edited"))

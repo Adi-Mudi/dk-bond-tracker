@@ -1,0 +1,70 @@
+"""The stored facts of a bond without asking a website: the door for the Watchlist (FEAT-021, FEAT-026, FEAT-034)."""
+
+import datetime as dt
+from collections.abc import Mapping
+from dataclasses import dataclass, replace
+from typing import TYPE_CHECKING, Any
+
+from backend.src.features.sync import lowerings, repository, storing
+from backend.src.features.sync.evidence import INDIA
+from backend.src.features.sync.joining import join
+from backend.src.features.sync.payouts import PayoutPlan, plan_of
+from backend.src.features.sync.rules import BondFacts, NextInterest, SourceFacts, next_interest
+
+if TYPE_CHECKING:
+    from sqlite3 import Connection
+
+
+@dataclass(frozen=True)
+class SavedFacts:
+    """`answer` is what a Fetch would show; `fetched_at` is empty when no website was ever asked with success."""
+
+    answer: BondFacts
+    fetched_at: dt.datetime | None
+
+
+def today() -> dt.date:
+    return storing.now().astimezone(INDIA).date()
+
+
+def read(conn: "Connection", isin: str) -> SavedFacts | None:
+    stored = repository.read_bond(conn, isin)
+    if stored is None:
+        return None
+    moment = storing.now()
+    answer = join(stored, (), moment.astimezone(INDIA).date(), storing.in_ms(moment)).answer
+    fetched = repository.fetched_at(conn, isin)
+    at = dt.datetime.fromtimestamp(fetched / 1000, dt.UTC) if fetched else None
+    return SavedFacts(replace(answer, older=()), at)
+
+
+def next_interest_with(answer: BondFacts, own: Mapping[str, Any]) -> NextInterest | None:
+    """The next interest date of a saved bond: from the values that count, so the own ones come first."""
+    return next_interest(replace(answer.facts, **own), (), today()) if own else answer.next_interest
+
+
+def payouts(answer: BondFacts | None, own: Mapping[str, Any]) -> PayoutPlan:
+    """Months left and interest payments from the values that count, so the own ones come first."""
+    if answer:
+        return plan_of(replace(answer.facts, **own), next_interest_with(answer, own), today())
+    typed = SourceFacts("typed", **own)
+    return plan_of(typed, next_interest(typed, (), today()), today())
+
+
+def names_left_out(conn: "Connection", company: str) -> list[str]:
+    return repository.names_left_out(conn, company)
+
+
+def make_bond(conn: "Connection", isin: str) -> str:
+    return storing.bond_with_only_its_isin(conn, isin)
+
+
+def warn(conn: "Connection", bond: str, saved: SavedFacts | None) -> None:
+    """The alerts of a bond that is now on the Watchlist: a lowering found before the Save counts too."""
+    if saved:
+        lowerings.renew(conn, bond, saved.answer.story, storing.in_ms(storing.now()))
+
+
+def forget(conn: "Connection", bond: str) -> None:
+    """After its last entry: the bond with its facts, ratings, history and alerts (DBC-32)."""
+    repository.drop_bond(conn, bond)

@@ -4,7 +4,7 @@
 - Purpose: the one record of everything the database design received and rests on. Checklist `tools/checklists/design/05_database.json` › S3 Inputs · Path B. The working notes of the entry stage are in `design/db/logical/L0_entry_gate.md`. This file consolidates them and adds what was missing.
 - Ids: inputs are `IN-…` (§3), fields are `FR-…` (`design/db/coverage/field_register.csv`), requirements are `DBC-…` (IN-01).
 
-> **Output line (S3-12.1):** Database inputs — path: **B (with requirements)**, entities: **17 tables in 4 subject areas (bond reference · investor positions · notifications · system)**, top queries: **Q1–Q12 (§7)**, scale: **single user, ≤ 500 bonds / 10k ledger rows (NFR-CAP-001), 12.2 MB at 10-year heavy use**, compliance: **no PHI, no PCI; one optional email address (owner's own); DPDP-Act personal-use exemption; GDPR principles applied by design; DPIA not required** — recorded and sourced.
+> **Output line (S3-12.1):** Database inputs — path: **B (with requirements)**, entities: **17 tables in 4 subject areas (bond reference · investor positions · notifications · system)**, top queries: **Q1–Q12 (§7)**, scale: **single user, ≤ 500 bonds in use / 10k ledger rows (NFR-CAP-001), 12.2 MB at 10-year heavy use** (plus the rating sentences, estimated 36.4 MB (404 bytes × 90,000 rows; CR-031), together 48.6 MB), compliance: **no PHI, no PCI; one optional email address (owner's own); DPDP-Act personal-use exemption; GDPR principles applied by design; DPIA not required** — recorded and sourced.
 
 ## 1. Path choice (S3-1.1, 1.2, 1.4, 2.24 · S1-3.2)
 - **Path B chosen** on 2026-12-09, at the start of the L0 gate. **Path A (direct database) was not used**, and its page is not ticked.
@@ -162,19 +162,19 @@ All 50 operations with their tables are listed in L5 §2 and the CRUD owner of e
 | Entity / table | Fresh install | 1 year (typical, estimate) | 10 years heavy (measured, P3/P5) | Kept |
 |---|---|---|---|---|
 | data_source | 11 | 11 | 11 | permanent (DBC-15) |
-| issuer_company, bond_instrument | 0 | ~50 | 400 | permanent (DBC-15/32) |
+| issuer_company, bond_instrument | 0 | ~50 | 400 | while on the Watchlist or in the Portfolio; only looked up 24 hours (DBC-32, CR-041) |
 | bond_position / watchlist_entry | 0 | ~40 | 400 | until Remove (watching) / permanent once held (DBC-22/23) |
 | holding | 0 | ~25 | 250 | permanent (DBC-23) |
 | monthly_payment | 0 | ~300 | 30,000 | permanent (later unrecorded rows deleted after early exit, DBC-38) |
 | change_log | 0 | ~2,000 | 20,000 | with its position |
-| instrument_change | 0 | ~200 | ~2,000 | permanent (append-only) |
+| instrument_change | 0 | ~200 | ~2,000 | with its bond (append-only, DBC-32) |
 | alert | 0 | ~540 | 5,400 | `notification_retention_days` 1–365, or never (DBC-36) |
 | source_snapshot | 0 | ≤ 11 × fetches of one day | same | **1 day** (DBC-14) |
 | fetch_run, job_run | 0 | ~500 / 365 | ~5,000 / 3,650 | permanent, small (DBC-14) |
 | goal | 0 | ~5 | 20 | permanent (archive only) |
 | app_settings, update_check | 1 / 1 | 1 / 1 | 1 / 1 | permanent |
 | feedback_outbox | 0 | few | few | until sent |
-| **File size** | 308 KB | ~1.5 MB | **12.2 MB** | |
+| **File size** | 308 KB | ~1.5 MB | **12.2 MB** | plus the rating sentences, estimated 36.4 MB (404 bytes × 90,000 rows; CR-031), together 48.6 MB |
 
 - **Query recency** (S3-7.2):
   - screens read the current month ± 12 months (schedule, matrix, alerts);
@@ -209,7 +209,7 @@ All 50 operations with their tables are listed in L5 §2 and the CRUD owner of e
   - the app makes no other transfer;
   - the market sites are read only.
 - **Tenant and security scope:** one device = one user = one file. The isolation boundary is the Android app sandbox (DBC-42). Confidential columns are marked in `design/db/governance/classification.csv`.
-- **Audit requirement:** "who changed what" must be queryable for positions, through `change_log` (actor, field, old/new, time; kept with its position, DBC-24), and for official facts, through `instrument_change` (source, field, old/new; permanent).
+- **Audit requirement:** "who changed what" must be queryable for positions, through `change_log` (actor, field, old/new, time; kept with its position, DBC-24), and for official facts, through `instrument_change` (source, field, old/new; kept with its bond, DBC-32).
 - **Classification per entity:** `design/db/governance/classification.csv`, refined per column there.
 - **Data-subject rights** (S3-10.5):
 
@@ -217,7 +217,7 @@ All 50 operations with their tables are listed in L5 §2 and the CRUD owner of e
 |---|---|
 | Access | every stored value is visible in the app |
 | Rectification | by product rule, entered values are fill-once (DBC-24); a wrong watchlist entry is removed and re-entered; holdings are permanent (DBC-23), a deliberate owner ruling |
-| Erasure | Remove (no trace, DBC-22/43); uninstall / clear data deletes the file; the owner deletes the Drive backup |
+| Erasure | Remove (no trace, DBC-22/43; with the last entry also the facts, ratings and history of the bond, DBC-32); a safety copy of a database update can hold the bond for at most 30 days (DBC-49); uninstall / clear data deletes the file; the owner deletes the Drive backup |
 | Portability | **not offered in MVP**: no export (ST-D1, owner ruling); the backup file is the only copy-out |
 
 - **Disposal methods** (S3-10.6, NIST SP 800-88):
@@ -231,13 +231,13 @@ All 50 operations with their tables are listed in L5 §2 and the CRUD owner of e
 ## 10. Technical inputs (S3-9.1–9.3, 11.5, 11.6)
 - **Engine:** SQLite ≥ 3.37, STRICT tables (P0; Select tab). **Source systems:** the 12 data websites (fetch, read-only) and the retired legacy `bonds.db` (its code is reference only; the owner's data in it is imported at the first start after the update: DC-018, `design/db/operations/legacy-import.md`; corrected 2026-12-20, the earlier text said no data migration).
 - **Freshness:** official facts are as fresh as the last manual fetch, and their age is shown (`last_fetched_at`, top bar).
-- **Cost:** the app has **no running cost**. There is no server, and storage is ≤ 12.2 MB on the device plus the owner's own Drive.
+- **Cost:** the app has **no running cost**. There is no server, and storage is ≤ 48.6 MB on the device (12.2 MB plus the rating sentences, estimated 36.4 MB (404 bytes × 90,000 rows; CR-031)) plus the owner's own Drive.
 - **Languages and time:** English UI. Text is stored as UTF-8, because company names may contain non-ASCII. The user's time zone is India, Asia/Kolkata (IST): dates are shown as DD-MM-YYYY, instants are stored in UTC epoch-ms, dates as YYYY-MM-DD (DBC-19), and "today" is the device-local date.
 - **Offline and on-device:** **yes.** All data lives on the device, the app works offline after the first fetch (NFR-PERF-002), and nothing syncs back (the only off-device copy is the backup). Conflict rule: **none needed** (single writer, single device). Owner: the Developer.
 
 ## 11. System of record, reference data and quality (S3-11.2, 11.3, 5.4)
 - **This database is the system of record for the owner's data:** positions, holdings, payments, goals, alerts, settings and the change log.
-- **It is a kept copy of external reference data:** `bond_instrument` and `issuer_company` facts, whose systems of record are the depositories, exchanges and rating agencies. The merged copy is permanent (DBC-32), with the winning source recorded per field (`field_sources`).
+- **It is a kept copy of external reference data:** `bond_instrument` and `issuer_company` facts, whose systems of record are the depositories, exchanges and rating agencies. The merged copy is kept while the bond is on the Watchlist or in the Portfolio (DBC-32, CR-041), with the winning source recorded per field (`field_sources`).
 - **Code standards:** ISIN = ISO 6166 (issuer code = characters 4–7); dates = ISO 8601; currency = INR only (ISO 4217; single currency, not stored). Country and language lists are not needed. The value lists are the contract enums (DBC-20).
 - **Quality expectations** (ISO/IEC 25012; rules in `design/db/governance/quality-rules.md`):
 
@@ -264,7 +264,7 @@ All 50 operations with their tables are listed in L5 §2 and the CRUD owner of e
 | R2 | Leak: lost unlocked phone, or backup file exposed | low | high | private storage + device encryption + app lock + encrypted backup (DBC-42/44) | Developer |
 | R3 | Wrong data: sources disagree, or a site changes format | medium | medium | priority rank, per-field source, dissenting rating, manual refresh, history | Developer |
 | R4 | Upgrade failure | low | high | atomic per-version migration, refuse newer/foreign/damaged, links checked before commit (P7) | Developer |
-| R5 | Growth surprise | low | low | 12.2 MB at 10 years heavy; incremental vacuum; raw data 1 day | Developer |
+| R5 | Growth surprise | low | low | 12.2 MB at 10 years heavy, plus the rating sentences, estimated 36.4 MB (404 bytes × 90,000 rows; CR-031), together 48.6 MB; incremental vacuum; raw data 1 day | Developer |
 | R6 | Wrong user entry (fill-once, no edit) | medium | medium | guarded flows, change log, Remove for watching entries | Developer |
 | R7 | Device SQLite too old | low | high | engine refuses SQLite < 3.37 with a clear error | Developer |
 
@@ -282,7 +282,7 @@ The details are in P5 §6 and `design/db/operations/backup-and-restore.md`.
 See §11 and `design/db/governance/quality-rules.md`.
 
 ## 16. Partitioning (S3-7.3)
-**n/a.** It is a single file of ≤ 12.2 MB, with no tenants and no time partitions.
+**n/a.** It is a single file of ≤ 48.6 MB (12.2 MB plus the rating sentences, estimated 36.4 MB (404 bytes × 90,000 rows; CR-031)), with no tenants and no time partitions.
 
 ## 17. Open questions and pending inputs (S3-3.5, 2.11, 11.11)
 

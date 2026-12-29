@@ -4,9 +4,10 @@ from decimal import Decimal
 
 import httpx
 import pytest
-from backend.src.features.sync.rules import Rating, SourceFacts, SourceFailed, Subject, grade, merge
+from backend.src.features.sync.rules import Rating, SourceFacts, SourceFailed, Subject, grade
 from backend.src.shared import logging as log
 from sources import SAMPLES, ask, reply
+from stored import first_fetch
 
 NAME = "nse"
 FILE = (SAMPLES / NAME / "bonds_sample.csv").read_text(encoding="utf-8")
@@ -55,7 +56,7 @@ def events(monkeypatch):
 @pytest.mark.parametrize("isin", SHOWN)
 def test_FEAT009_XC39_TC154_the_newest_rating_of_each_agency_is_read(isin):
     facts, site = ask(NAME, Subject(isin), website(RATINGS[isin]))
-    assert [(one.agency, one.grade, str(one.rated_on)) for one in facts.ratings] == SHOWN[isin]
+    assert [(one.agency, one.grade, str(one.rated_on)) for one in facts.ratings if one.grade] == SHOWN[isin]
     assert facts.company == RATINGS[isin][0]["CompanyName"]
     assert facts.unrated is None
     assert site.calls[-1].url.params["isin"] == isin
@@ -64,26 +65,28 @@ def test_FEAT009_XC39_TC154_the_newest_rating_of_each_agency_is_read(isin):
 def test_FEAT009_XC39_TC154_the_rating_joins_the_facts_of_the_daily_file():
     facts, _ = ask(NAME, Subject(IN_FILE), website([row()]))
     assert (facts.coupon_percent, facts.credit_day) == (Decimal("10.04"), 15)
-    assert facts.ratings == (Rating("AA+", "care", "Stable", dt.date(2023, 9, 28)),)
+    assert facts.ratings == (
+        Rating("AA+", "care", "Stable", dt.date(2023, 9, 28), action=ROW["RatingAction"], text=ROW["CreditRating"]),
+    )
 
 
 def test_FEAT009_XC39_TC155_a_newer_rating_of_the_same_agency_wins_over_the_list():
     facts, _ = ask(NAME, Subject(RATED), website(RATINGS[RATED]))
     newer = SourceFacts("care", isin=RATED, ratings=(Rating("BBB", "care", None, dt.date(2026, 1, 1)),))
-    assert merge(RATED, [facts, newer], TODAY).rating == newer.ratings[0]
+    assert first_fetch(RATED, [facts, newer], TODAY).rating == newer.ratings[0]
 
 
-def test_FEAT009_XC39_TC155_the_first_websites_keep_the_choice_and_a_danger_wins():
+def test_FEAT009_XC39_TC155_the_lowest_agency_shows():
     good = SourceFacts("bondcentral", isin=IN_FILE, ratings=(Rating("AA", "crisil", None, dt.date(2026, 1, 1)),))
     same, _ = ask(NAME, Subject(IN_FILE), website([row(CreditRating="CARE AAA", DateofCR="01-06-2026")]))
     danger, _ = ask(NAME, Subject(IN_FILE), website([row(CreditRating="CARE D", DateofCR="01-06-2026")]))
-    assert merge(IN_FILE, [good, same], TODAY).rating.grade == "AA"
-    assert merge(IN_FILE, [good, danger], TODAY).rating.grade == "D"
+    assert first_fetch(IN_FILE, [good, same], TODAY).rating.grade == "AA"
+    assert first_fetch(IN_FILE, [good, danger], TODAY).rating.grade == "D"
 
 
 def test_FEAT009_XC39_TC155_the_list_alone_gives_the_rating():
     facts, _ = ask(NAME, Subject(RATED), website(RATINGS[RATED]))
-    found = merge(RATED, [facts], TODAY)
+    found = first_fetch(RATED, [facts], TODAY)
     assert (found.rating.grade, found.rating.agency, found.given_by["rating"]) == ("AA+", "care", "nse")
     assert found.unrated is False
 

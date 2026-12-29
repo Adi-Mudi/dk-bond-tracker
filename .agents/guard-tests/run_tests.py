@@ -33,7 +33,10 @@ def case_hash(case: dict) -> str:
     return hashlib.sha256(json.dumps(body, sort_keys=True, ensure_ascii=False).encode()).hexdigest()
 
 
-def replay(case: dict, skip: str | None) -> tuple[int, str]:
+WHOLE_FOLDER = "G-013"   # checks the whole folder, about 5 s for each run: only its own cases need it
+
+
+def replay(case: dict, *skip: str) -> tuple[int, str]:
     event = dict(case["event"])
     if "content_lines" in case:
         event["content"] = "\n".join(f"line {i}" for i in range(case["content_lines"]))
@@ -52,7 +55,7 @@ def replay(case: dict, skip: str | None) -> tuple[int, str]:
             for k in ("path",):
                 if k in event and not event[k].startswith(("/", "~", "$")):
                     event[k] = str(root / event[k])
-        args = [sys.executable, "-B", str(RUNNER), "--root", str(root)] + (["--skip", skip] if skip else []) + ["event", "-"]
+        args = [sys.executable, "-B", str(RUNNER), "--root", str(root)] + [x for g in skip for x in ("--skip", g)] + ["event", "-"]
         r = subprocess.run(args, input=json.dumps(event), capture_output=True, text=True, timeout=60, check=False)
         return r.returncode, r.stderr
 
@@ -114,13 +117,14 @@ def adapter_problems() -> list[str]:
 def case_problems(item: tuple[str, str, dict]) -> list[str]:
     name, gid, case = item
     out = []
-    rc, err = replay(case, None)
+    others = [] if gid == WHOLE_FOLDER else [WHOLE_FOLDER]
+    rc, err = replay(case, *others)
     if case["kind"] == "fail":
         if rc != 1 or gid not in err:
             out.append(f"{name}: expected a block by {gid}, got exit {rc}: {err.strip()[:200]}")
         elif case.get("expect_text") and case["expect_text"] not in err:
             out.append(f"{name}: the reason lacks '{case['expect_text']}'")
-        if gid in replay(case, gid)[1]:
+        if gid in replay(case, gid, *others)[1]:
             out.append(f"{name}: still blocked by {gid} with {gid} removed")
     elif gid in err:
         out.append(f"{name}: an allowed action was blocked: {err.strip()[:200]}")

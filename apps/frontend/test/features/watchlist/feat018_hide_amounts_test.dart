@@ -11,7 +11,7 @@ import 'feat009_large_letters_test.dart' show Android14Letters, loadFonts;
 import 'feat018_target_fields_test.dart'
     show amount, eye, quantity, type, typed;
 
-const dots = '₹ ••••';
+const dots = '••••';
 final amountDots = find.descendant(
   of: find.ancestor(of: amount, matching: find.byType(Stack)).first,
   matching: find.text(dots),
@@ -90,7 +90,7 @@ void main() {
       of: find.byType(OwnerField),
       matching: find.byType(TextField),
     );
-    expect(fields, findsNWidgets(4));
+    expect(fields, findsNWidgets(5));
     for (var at = 0; at < 4; at++) {
       final focus = tester.widget<TextField>(fields.at(at)).focusNode!;
       await tester.ensureVisible(fields.at(at));
@@ -126,6 +126,58 @@ void main() {
     await tester.pump(const Duration(milliseconds: 600));
     await tester.pumpAndSettle();
     expect(amountDots, findsOne);
+  });
+
+  group('the keyboard closed, the cursor waits', () {
+    Future<FocusNode> closedKeyboard(WidgetTester tester) async {
+      addTearDown(tester.view.reset);
+      await openAddForm(tester, engine);
+      await type(tester, amount, '200000');
+      tester.view.viewInsets = const FakeViewPadding(bottom: 800);
+      await tester.pumpAndSettle();
+      tester.view.viewInsets = FakeViewPadding.zero;
+      await tester.pump();
+      return tester.widget<TextField>(amount).focusNode!;
+    }
+
+    testWidgets('FEAT-018 TC-29: for half a second', (tester) async {
+      final focus = await closedKeyboard(tester);
+      await tester.pump(const Duration(milliseconds: 499));
+      expect(focus.hasFocus, isTrue);
+      await tester.pump(const Duration(milliseconds: 1));
+      await tester.pump();
+      expect(focus.hasFocus, isFalse);
+    });
+
+    testWidgets('FEAT-018 TC-30: a second tap keeps it', (tester) async {
+      final focus = await closedKeyboard(tester);
+      await tester.pump(const Duration(milliseconds: 200));
+      await tester.tap(amount);
+      await tester.pump(const Duration(seconds: 1));
+      expect(focus.hasFocus, isTrue, reason: 'the keyboard opens slowly');
+      tester.view.viewInsets = const FakeViewPadding(bottom: 800);
+      await tester.pumpAndSettle();
+      tester.view.viewInsets = FakeViewPadding.zero;
+      await tester.pump(const Duration(milliseconds: 600));
+      await tester.pumpAndSettle();
+      expect(focus.hasFocus, isFalse, reason: 'closed again');
+    });
+
+    testWidgets('FEAT-018 TC-31: a new focus stops the wait', (tester) async {
+      final focus = await closedKeyboard(tester);
+      focus.unfocus();
+      await tester.pump(const Duration(milliseconds: 200));
+      focus.requestFocus();
+      await tester.pump(const Duration(seconds: 1));
+      expect(focus.hasFocus, isTrue);
+    });
+
+    testWidgets('FEAT-018 TC-32: leaving the page stops the wait', (
+      tester,
+    ) async {
+      await closedKeyboard(tester);
+      await tester.pumpWidget(const SizedBox());
+    });
   });
 
   testWidgets('FEAT-018 TC-23: a hardware keyboard keeps the cursor', (

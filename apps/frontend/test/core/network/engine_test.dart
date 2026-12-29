@@ -125,4 +125,27 @@ void main() {
     expect(key().existsSync(), isFalse);
     expect(e.nonce, 'second');
   });
+
+  for (final (full, raises, want) in [
+    (true, false, 'storage_full'),
+    (true, true, 'storage_full'),
+    (false, false, 'stopped'),
+  ]) {
+    test('FEAT237 AC-8 TC42 full storage: $full, raises: $raises', () async {
+      var runs = 0;
+      final e = engine((_) async {
+        final again = ++runs > 1;
+        expect(File('${dir.path}/run/storage_full').existsSync(), isFalse);
+        for (final sign in [if (full && !again) 'storage_full', 'stopped']) {
+          File('${dir.path}/run/$sign').createSync(recursive: true);
+        }
+        if (raises) throw StateError('engine did not start, code 3');
+      }, (_) async => http.Response('', 500));
+      Matcher because(Object reason) => throwsA(
+        isA<EngineNotReady>().having((x) => x.reason, 'reason', reason),
+      );
+      await expectLater(e.start(release: true), because(want));
+      await expectLater(e.start(release: true), because(isNot('storage_full')));
+    });
+  }
 }
