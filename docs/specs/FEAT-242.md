@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | Feature | FEAT-242 Edit a fetched value |
-| Spec version | 0.9.1 |
+| Spec version | 0.12.0 |
 | Status | In review |
 | Template | 1.0.0 |
 | User story | As the owner, I want to correct or fill in a fetched fact with my own value and still see what the website says, so that my bond is saved with the facts I know to be right. |
@@ -21,7 +21,7 @@
 | Drafted by | AI (Claude, helper Builder 2); the PM checks every section before review |
 | Outline approval | PROVISIONAL — the answers of the Developer and the review of t2cx, 2026-12-26; final signature at step 6.2 |
 | Reviewer | pending |
-| Content hash | 2a478e7908b89cf4d80cb5b518bc2e612f1ebdf87eecd6a20fdd8fd2fc25fbb1 |
+| Content hash | d5563747d3a20e1907d814e34b254e4446cd8b342ab7c63caf2de56f9071119f |
 
 ## 1. Goal and non-goals
 
@@ -72,7 +72,7 @@ Each requirement is one behaviour, numbered inside this spec.
 | FEAT-242.FR-013 | The app shall offer the same 26 grades that the engine compares, and Unrated. | Must | audit E35, AGY REAL 3 | no | a grade that a website can name can also be chosen by the owner | Draft | test | XC-12 and AC-5 |
 | FEAT-242.FR-014 | When the owner opens Maturity Date, the app shall offer "No end date" beside the calendar. | Must | issue 523, FE-D-18 | no | a bond without an end date can be entered when no website says so | Draft | test | XC-13 and AC-2 |
 
-**Product requirements** (PRD and RTM 1.6.0): FR-001 to FR-003 WL-C30 · FR-004 WL-C15 and WL-C30 · FR-006 WL-C30 and DS-10 · FR-010 and XC-10 WL-C30 · FR-013 and XC-12 WL-C30 · FR-012 and XC-11 DBC-27 and DBC-28 · FR-007 WL-C24 · FR-014 and XC-13 WL-C7 · XC-14 WL-C10 · XC-15 WL-C26 and WL-C37 · XC-19 WL-C45 · XC-6 NFR-UX-001 and NFR-UX-006 · XC-7 NFR-UX-002 and NFR-UX-003.
+**Product requirements** (PRD and RTM 1.6.0): FR-001 to FR-003 WL-C30 · FR-004 WL-C15 and WL-C30 · FR-006 WL-C30 and DS-10 · FR-010 and XC-10 WL-C30 · FR-013 and XC-12 WL-C30 · FR-012 and XC-11 DBC-27 and DBC-28 · FR-007 WL-C24 · FR-014 and XC-13 WL-C7 · XC-14 WL-C10 · XC-15 WL-C26 and WL-C37 · XC-19 WL-C45 · XC-20 NFR-UX-003, NFR-CMP-001 and WL-C45 · XC-6 NFR-UX-001 and NFR-UX-006 · XC-7 NFR-UX-002 and NFR-UX-003.
 
 ### Acceptance criteria
 
@@ -136,6 +136,9 @@ The rows of XC-14. Row 1, 6 and 9 are those of FEAT-240 XC-15: 110 percent of pr
 | FEAT-242.XC-18 | WL-C44, the form in five cards (FE-D-40) | Given the Add form or Edit target, before or after a Fetch, when it shows, then (1) five shared cards stand 24 dp apart: the lookup, A, B, C and D; Coupon and Expected Yield stand side by side at the start of B, (2) A to D begin with a band in #E3E9EE over the full width with a line of 1 dp under it; "Optional" is white with a line, and all words have a contrast of at least 4.5:1, (3) Save, "I already bought this bond" and Cancel stand below the cards, (4) Save with a wrong value puts the cursor in the first such box from top to bottom and brings it into view, in every card, also when the cursor is in it already, and (5) with 320 dp and letters at 200 % nothing overflows. |
 | FEAT-242.XC-19 | WL-C45, values the owner changed (FE-D-43) | Given an own value in one of the 11 boxes, when form, Edit target or Details show, then (1) a value that differs from the website's has an orange box with "You changed this. Website: ..." and "Use it"; a red box of a danger stays red and has the same line, (2) above Save one orange box counts and names all of them, and Save works, (3) the same value as the website's, or a fact no website told, does not count, (4) a better own rating has the box "Your rating ... is better than the website: ...", also a grade better than BB+ beside Unrated, and the warnings stay those of the worse rating, (5) Details has the line "You typed this. Website: ..." under such a fact, and (6) with 320 dp and letters at 200 % nothing overflows. |
 | FEAT-242.XC-20 | WL-C44, the layout is never touched (FE-D-48) | Given any page of the Watchlist, when a change moves, widens, narrows, adds or removes something on it, then (1) a test fails and names the part with its approved and its new place, and (2) the approved places change only in a commit with the line "Layout-approved: Developer", the date and the Developer's words (guard G-016). |
+| FEAT-242.XC-21 | NFR-UX-003, NFR-CMP-001, WL-C45, every page as approved (test plan 9.11) | Given each state of the Watchlist pages at 360 and 412 dp and with letters at 100, 115 and 200 %, when a pull request changes the app, then (1) each page is compared with its approved picture, (2) any difference fails, and (3) a new picture counts only after somebody looked at it and approved it. |
+| FEAT-242.XC-22 | NFR-UX-007, NFR-CMP-001, the main journeys in the whole app (test plan L5) | Given the whole app with its own engine on Android 9 and on the newest Android, and saved answers in place of the websites, when a pull request changes the app, then (1) every journey of TC-89 to TC-98 reaches its end, (2) Back closes only the uppermost thing, (3) without network and without the websites the saved bonds stay on the page, and (4) an app that is closed during Save has the whole bond or nothing after the next start. |
+| FEAT-242.XC-23 | NFR-CMP-002, NFR-FLX-002, the update of an installed older app (test plan 9.6) | Given the first app that can save bonds (database version 3) with a bond at two brokers, a bond with an own value, and an alert, when the app of today is installed over it on Android 9 and on the newest Android, then (1) the Watchlist and Details show every bond, broker, own value and alert, (2) every row and value of the older database is still there and no row of the owner is doubled, (3) the safety copy holds the same rows, and (4) the next Save works. |
 
 ### Criteria that do not apply
 
@@ -469,6 +472,23 @@ Every case verifies one criterion. Common to all unless a row says otherwise: **
 | FEAT-242.TC-83 | XC-19 | boundary | 320 dp and letters at 200 %, long names | 1. Show the form with changed values. | nothing overflows | widget | feature, regression · automated | critical |
 | FEAT-242.TC-84 | XC-20 | positive | the ledger, the Add form empty, found and with red boxes, Details and Edit target; 411 dp with letters at 115 % and 360 dp | 1. Compare every part with the approved places. | nothing moved | widget | feature, regression · automated | critical |
 | FEAT-242.TC-85 | XC-20 | negative | a wider box, and two boxes in another order | 1. Compare them. | both are found and named | unit | feature, regression · automated | critical |
+| FEAT-242.TC-86 | XC-21 | positive | the ledger: full, empty, loading, list of the sort open, after a Sync | 1. Open the state on four phones. 2. Compare. | the same as the approved picture | widget | feature, regression · automated | critical |
+| FEAT-242.TC-87 | XC-21 | positive | the form: empty, found, own values, no Expected Yield after Save, list of agencies, Rating history, risk window at 26 seconds | 1. Open the state on four phones. 2. Compare. | the same as the approved picture | widget | feature, regression · automated | critical |
+| FEAT-242.TC-88 | XC-21 | positive | a saved bond: Details, Details after a Sync, Edit target, Remove, share, the months box in six states | 1. Open the state on four phones. 2. Compare. | the same as the approved picture | widget | feature, regression · automated | critical |
+| FEAT-242.TC-89 | XC-22 | positive | an empty app | 1. Fetch a bond. 2. Save without Expected Yield. 3. Fill it in. 4. Save. | the page goes to the empty box; then the bond stands in the ledger | integration | feature, regression · automated | critical |
+| FEAT-242.TC-90 | XC-22 | negative | one saved bond | 1. Save it at a second broker. 2. The same broker again. 3. Another bond of the company. 4. An unknown ISIN. | 2 brokers; then the two refusals; then Not Found | integration | feature, regression · automated | critical |
+| FEAT-242.TC-91 | XC-22 | positive | a bond with BBB | 1. Save. 2. Wait. 3. Confirm. | no button before the wait is over; then the bond is saved | integration | feature, regression · automated | critical |
+| FEAT-242.TC-92 | XC-22 | positive | a saved bond | 1. Edit target. 2. An own Coupon. 3. Save changes. 4. Use it. | Details shows the own value beside the website's; then the website's alone | integration | feature, regression · automated | critical |
+| FEAT-242.TC-93 | XC-22 | positive | a website lowers a rating | 1. Sync. 2. Dismiss. 3. Undo. 4. See details. 5. Back. | the alert comes, goes, comes back and opens Details; the blue line and New come, Details shows AAA → A, then both are gone | integration | feature, regression · automated | critical |
+| FEAT-242.TC-94 | XC-22 | boundary | a ledger with two companies | 1. Filter. 2. Sort. 3. Back from the open list, the menu, Edit target, Details, the form and Search. | each Back closes only the uppermost thing | integration | feature, regression · automated | critical |
+| FEAT-242.TC-95 | XC-22 | negative | a saved bond | 1. Open the share window. 2. Cancel. | no own amount and no note in it | integration | feature, regression · automated | critical |
+| FEAT-242.TC-96 | XC-22 | positive | a saved bond | 1. Remove. 2. Type the ISIN. 3. Hold. | the bond is gone, the others stay | integration | feature, regression · automated | critical |
+| FEAT-242.TC-97 | XC-22 | boundary | the websites are down; Wi-Fi and mobile data are off | 1. Fetch. 2. Sync. | No answer; Offline; the saved bonds stay | integration | feature, regression · automated | critical |
+| FEAT-242.TC-98 | XC-22 | boundary | the phone ends the app while the engine writes a Save | 1. Start again. 2. Save again. | every earlier bond is there, nothing half saved, the second Save works | integration | feature, regression · automated | critical |
+| FEAT-242.TC-99 | XC-22 | positive | the saved answers of the journeys | 1. Ask the engine without a phone. | each bond has all facts; a write that is cut stores nothing | integration | feature, regression · automated | critical |
+| FEAT-242.TC-100 | XC-23 | positive | the older app with two bonds, three entries, an own value and an alert | 1. Install the app of today over it. 2. Open the Watchlist. 3. Compare the databases. | everything of before shows; every row and value is there, also in the safety copy | integration | feature, regression · automated | critical |
+| FEAT-242.TC-101 | XC-23 | positive | the updated app | 1. Open the Details of the bond with the own value. 2. Fetch and Save one more bond. | the own value stands beside the website's; four entries | integration | feature, regression · automated | critical |
+| FEAT-242.TC-102 | XC-23 | negative | an update that loses, changes or drops something, or an older app without bonds | 1. Compare the databases. | the comparison fails and names the table | integration | feature, regression · automated | critical |
 
 ### Coverage per criterion
 
@@ -502,6 +522,9 @@ Every case verifies one criterion. Common to all unless a row says otherwise: **
 | XC-18 | TC-66, TC-67, TC-70 | TC-69, TC-72, TC-74, TC-75 | TC-68, TC-71, TC-73 |
 | XC-20 | TC-84 | TC-85 | not applicable — the pages of TC-84 are shown on two widths |
 | XC-19 | TC-76, TC-77, TC-78, TC-80, TC-82 | TC-79 | TC-81, TC-83 |
+| XC-21 | TC-86, TC-87, TC-88 | not applicable — the case of the other kind proves the criterion | not applicable — the case of the other kind proves the criterion |
+| XC-22 | TC-89, TC-91, TC-92, TC-93, TC-96, TC-99 | TC-90, TC-95 | TC-94, TC-97, TC-98 |
+| XC-23 | TC-100, TC-101 | TC-102 | not applicable — the start and the end of an update are the cases of FEAT-237 AC-8 |
 
 Known coverage gaps: none — every criterion has at least one case.
 
@@ -931,6 +954,9 @@ Every decision: Claude for the Developer, 2026-12-26, PROVISIONAL.
   13. 0.8.2 · 2026-12-28 · Details shows its facts without More (FE-D-50): the approved places of the page Details are new; no criterion and no test case more.
   14. 0.8.3 · 2026-12-28 · the lines of §4 name markChangesSeen (FE-D-51, FEAT-047); no criterion and no test case more.
   15. 0.9.0 · 2026-12-28 · TalkBack is retired by the Developer (the owner is the only user and does not use it): XC-6 (1) to (4), TC-31 and the first two points of "Screen reader" in §11; touch size, contrast and large letters stay; no number is deleted.
+  16. 0.10.0 · 2026-12-28 · one criterion (XC-21) and three test cases (TC-86 to TC-88) more: every page is compared with its approved picture, also the ledger and Details after a Sync.
+  17. 0.11.0 · 2026-12-29 · one criterion (XC-22) and eleven test cases (TC-89 to TC-99) more: the main journeys in the whole app on Android 9 and the newest Android.
+  18. 0.12.0 · 2026-12-29 · one criterion (XC-23) and three test cases (TC-100 to TC-102) more: the update of an installed older app keeps every bond.
 
 ### Old and new numbers
 

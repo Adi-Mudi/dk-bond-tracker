@@ -1,16 +1,19 @@
 #!/usr/bin/env bash
 # Packs the Python engine and builds the Android app with the pinned stack (docs/stack/stack-register.json).
-# Usage: config/scripts/build_android.sh debug|release [engine folder]
+# Usage: config/scripts/build_android.sh debug|release|journeys [engine folder]
+# journeys: the test app (com.dkbondtracker.app.test) is built, installed and tested on the emulator DKBT_DEVICE;
+#   with DKBT_JOURNEYS_FOR=phone it is only built, with a data folder of its own for the journeys
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
-MODE="${1:?usage: build_android.sh debug|release [engine folder]}"
-[[ "$MODE" == debug || "$MODE" == release ]] || { echo "first word must be debug or release, not $MODE"; exit 1; }
+MODE="${1:?usage: build_android.sh debug|release|journeys [engine folder]}"
+[[ "$MODE" =~ ^(debug|release|journeys)$ ]] || { echo "first word must be debug, release or journeys, not $MODE"; exit 1; }
 ENGINE="${2:-}"
 # one fixed time for the whole build, the time of the commit: compiled Python files and the build record do not
 # depend on the clock, so two builds of one commit match (Reproducible Builds; docs/build/step6-checklist-status.json)
 export SOURCE_DATE_EPOCH="${SOURCE_DATE_EPOCH:-$(git -C "$ROOT" log -1 --format=%ct)}"
 if [ -z "$ENGINE" ]; then   # the engine as it ships: main.py, the package backend.src, the database runner and its SQL files
   ENGINE="$ROOT/apps/frontend/build/engine"
+  if [ "$MODE" = journeys ]; then ENGINE="$ENGINE-journeys"; fi   # its own folder: a release never holds the saved answers
   mkdir -p "$ENGINE/backend/src" "$ENGINE/on-device"
   rsync -a --delete --prune-empty-dirs --exclude '__pycache__' --include '*/' --include '*.py' --include 'source.json' --include 'operations.json' --exclude '*' "$ROOT/apps/backend/src/" "$ENGINE/backend/src/"
   mv "$ENGINE/backend/src/main.py" "$ENGINE/main.py"
@@ -19,6 +22,11 @@ if [ -z "$ENGINE" ]; then   # the engine as it ships: main.py, the package backe
   rsync -a --delete "$ROOT/db/on-device/" "$ENGINE/on-device/"
   printf '{"appVersion": "%s", "buildCommit": "%s", "buildTime": "%s"}\n' "${DKBT_BUILD_NAME:-$(sed -n 's/^version: \([^+]*\).*/\1/p' "$ROOT/apps/frontend/pubspec.yaml")}" \
     "$(git -C "$ROOT" rev-parse --short HEAD)" "$(date -u -d "@$SOURCE_DATE_EPOCH" +%Y-%m-%dT%H:%M:%SZ)" > "$ENGINE/build_info.json"
+  if [ "$MODE" = journeys ]; then   # the same engine with saved answers in place of the websites
+    cp "$ROOT/apps/backend/tests/journey_engine.py" "$ENGINE/journey_engine.py"
+    cp "$ROOT/apps/backend/tests/fixtures/bondcentral/half_yearly__security.json" "$ENGINE/saved_bond.json"
+    printf 'import journey_engine\n\njourney_engine.start()\n' > "$ENGINE/main.py"
+  fi
 fi
 ENGINE="$(cd "$ENGINE" && pwd)"
 [ -f "$ENGINE/main.py" ] || { echo "no main.py in $ENGINE"; exit 1; }
@@ -40,13 +48,32 @@ dart run serious_python:main package "$ENGINE" -p Android --compile-packages --c
 echo "$SUM" > "$MARK"
 # Python itself and its bridge come from GitHub without a checksum; ours are in python-android.sha256 (new version: new list)
 SUMS="$ROOT/apps/backend/python-android.sha256"; CACHE="${FLET_CACHE_DIR:-$HOME/.flet/cache}"
-if [ "${WRITE_LOCKS:-}" = 1 ]; then   # after a wanted change of an Android package
+if [ "${WRITE_LOCKS:-}" = 1 ] && [ "$MODE" = journeys ]; then   # new packages of the test app: their checksums, to be read before they are added
+  (cd android && ./gradlew -q --write-verification-metadata sha256 :app:assembleDebug -Ptarget-platform=android-x64)
+  exit 0
+elif [ "${WRITE_LOCKS:-}" = 1 ]; then   # after a wanted change of an Android package
   (cd android && ./gradlew -q :app:dependencies --configuration releaseRuntimeClasspath --write-locks -Ptarget-platform=android-arm64,android-x64 >/dev/null)
 fi
 # the release pipeline gives the version: DKBT_BUILD_NAME (2.2.6) and DKBT_BUILD_NUMBER (higher than the old app's 11)
 NUMBER=(); [ -z "${DKBT_BUILD_NAME:-}" ] || NUMBER=(--build-name "$DKBT_BUILD_NAME" --build-number "${DKBT_BUILD_NUMBER:?DKBT_BUILD_NUMBER is needed with DKBT_BUILD_NAME}")
-apk() { flutter build apk --no-pub "--$MODE" --target-platform android-arm64,android-x64 --split-per-abi "${NUMBER[@]}"; }
-if (cd "$CACHE" 2>/dev/null && sha256sum --quiet -c "$SUMS" 2>/dev/null); then
+# with --no-pub Flutter leaves the test packages (integration_test) in the plugin list of a release; the lock file must stay as it is
+PUB=(--no-pub); if [ "$MODE" = release ]; then PUB=(); fi
+LOCKED="$(sha256sum pubspec.lock)"
+apk() {
+  flutter build apk "${PUB[@]}" "--$MODE" --target-platform android-arm64,android-x64 --split-per-abi "${NUMBER[@]}" || return 1
+  [ "$(sha256sum pubspec.lock)" = "$LOCKED" ] || { echo "the build changed pubspec.lock: do not use this build"; rm -rf build/app/outputs/flutter-apk; exit 1; }
+  if [ "$MODE" = release ] && grep -q integration_test android/app/src/main/java/io/flutter/plugins/GeneratedPluginRegistrant.java; then
+    echo "a test package is in the release: do not use this build"; rm -rf build/app/outputs/flutter-apk; exit 1
+  fi
+}
+if [ "$MODE" = journeys ]; then   # never the original app: only a debug build has the app id of the test app
+  FOR="${DKBT_JOURNEYS_FOR:-emulator}"; OWN=(); PROCESSOR=android-x64
+  [[ "$FOR" =~ ^(emulator|phone)$ ]] || { echo "DKBT_JOURNEYS_FOR must be emulator or phone, not $FOR"; exit 1; }
+  if [ "$FOR" = phone ]; then OWN=(--dart-define=DKBT_JOURNEYS_FOLDER=journeys); PROCESSOR="${DKBT_JOURNEYS_PROCESSOR:-android-arm64}"; fi
+  flutter build apk --debug --no-pub --target-platform "$PROCESSOR" --target integration_test/journeys_test.dart "${NUMBER[@]}" "${OWN[@]}" --dart-define=DKBT_TEST_WITHOUT_LOCK=true
+  if [ "$FOR" = phone ]; then echo "built, not started: config/scripts/journeys.sh <this apk> <installed apk>"
+  else bash "$ROOT/config/scripts/journeys.sh" build/app/outputs/flutter-apk/app-debug.apk; fi
+elif (cd "$CACHE" 2>/dev/null && sha256sum --quiet -c "$SUMS" 2>/dev/null); then
   DKBT_GRADLE_OFFLINE=1 apk || { echo "offline build failed, trying again with internet"; apk; }
 else
   apk

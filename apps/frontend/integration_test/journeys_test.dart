@@ -1,0 +1,533 @@
+// The main journeys of FEAT-242 in the whole app with its own engine; only the
+// websites are replaced by saved answers (apps/backend/tests/journey_engine.py).
+// config/scripts/journeys.sh starts the app once for each part.
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:app/core/network/api_client.dart';
+import 'package:app/core/network/connection.dart';
+import 'package:app/core/network/engine.dart';
+import 'package:app/core/network/generated/engine_api.dart';
+import 'package:app/core/widgets/app_text_field.dart';
+import 'package:app/features/watchlist/presentation/widgets/ledger_view.dart';
+import 'package:app/features/watchlist/presentation/widgets/own_fact.dart';
+import 'package:app/features/watchlist/presentation/widgets/remove_window.dart';
+import 'package:app/main.dart' as app;
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:integration_test/integration_test.dart';
+import 'package:path_provider/path_provider.dart';
+import 'package:serious_python/serious_python.dart';
+
+const fine = 'INE000X07011';
+const sameCompany = 'INE000X07029';
+const risky = 'INE000Y07019';
+const second = 'INE000Z07016';
+const third = 'INE000W07013';
+const unknown = 'INE000V07015';
+
+const emptyList = 'No bonds in your watchlist yet';
+const lowered = 'Danger: CARE lowered it';
+
+/// On a phone the journeys have a folder and an engine of their own, so that
+/// the bonds and the secrets of the test app stay; empty on an emulator.
+const ownFolder = String.fromEnvironment('DKBT_JOURNEYS_FOLDER');
+const ownPort = 5001;
+
+late final Directory data;
+
+/// The network of a phone stays on: then the journeys say if it is there.
+var offline = false;
+
+/// Tells the websites how to behave from now on.
+void websites({
+  String line = 'up',
+  List<String> lowered = const [],
+  bool closeInSave = false,
+}) {
+  offline = line == 'offline';
+  File('${data.path}/journey.json').writeAsStringSync(
+    jsonEncode({'line': line, 'lowered': lowered, 'closeInSave': closeInSave}),
+  );
+}
+
+/// Waits for [what]; the name in the top bar moves, so the app never settles.
+Future<void> until(
+  WidgetTester tester,
+  Finder what, {
+  bool gone = false,
+  Duration limit = const Duration(seconds: 60),
+}) async {
+  final clock = Stopwatch()..start();
+  while (what.evaluate().isEmpty != gone) {
+    if (clock.elapsed > limit) {
+      final shown = [
+        for (final text in find.byType(Text).evaluate())
+          (text.widget as Text).data,
+      ];
+      fail('$what: gone $gone not reached in $limit. On the page: $shown');
+    }
+    await tester.pump(const Duration(milliseconds: 100));
+  }
+}
+
+Future<void> see(WidgetTester tester, String text) =>
+    until(tester, find.text(text));
+
+Future<void> rest(WidgetTester tester) =>
+    tester.pump(const Duration(milliseconds: 500));
+
+/// Taps like a finger: only on what can be touched. A keyboard that is still
+/// sliding in moves the page, so the place is looked for again.
+Future<void> tapOn(WidgetTester tester, Finder what) async {
+  await until(tester, what);
+  final clock = Stopwatch()..start();
+  do {
+    await tester.ensureVisible(what);
+    await rest(tester);
+  } while (what.hitTestable().evaluate().isEmpty &&
+      clock.elapsed < const Duration(seconds: 15));
+  await tester.tap(what);
+  await rest(tester);
+}
+
+Future<void> tapText(WidgetTester tester, String text) =>
+    tapOn(tester, find.text(text));
+
+Future<void> back(WidgetTester tester) async {
+  await tester.binding.handlePopRoute();
+  await rest(tester);
+}
+
+Finder input(String hint) => find.byWidgetPredicate(
+  (part) => part is TextField && part.decoration?.hintText == hint,
+);
+
+final isinBox = find.descendant(
+  of: find.byWidgetPredicate(
+    (part) => part is AppTextField && part.spokenName == 'ISIN',
+  ),
+  matching: find.byType(EditableText),
+);
+final openBox = find.descendant(
+  of: find.byType(OpenBox),
+  matching: find.byType(EditableText),
+);
+final expectedYield = input('e.g. 9.65');
+final broker = input('Type or select a broker');
+final fetch = find.widgetWithText(FilledButton, 'Fetch');
+final save = find.widgetWithText(FilledButton, 'Save to Watchlist');
+final add = find.byTooltip('Add bond');
+
+/// The three dots stand only on Details.
+final details = find.byTooltip('More actions');
+final sortedByMonths = find.text('Months left ▾');
+
+Future<void> type(WidgetTester tester, Finder field, String text) async {
+  await until(tester, field);
+  await tester.ensureVisible(field);
+  await rest(tester);
+  await tester.enterText(field, text);
+  await rest(tester);
+}
+
+final ownEngine = Engine(
+  dataDir: data,
+  port: ownPort,
+  run: (environment) async {
+    final problem = await SeriousPython.run(environmentVariables: environment);
+    if (problem != null) throw StateError(problem);
+  },
+);
+
+/// The app of main.dart, only with [ownEngine] and without a look at the network.
+void startApart() {
+  late Future<String> started;
+  runApp(
+    ProviderScope(
+      overrides: [
+        apiProvider.overrideWithValue(
+          EngineApi(
+            ApiClient(
+              nonce: () => ownEngine.nonce,
+              port: ownPort,
+              ready: () async => started,
+            ),
+          ),
+        ),
+        connectedProvider.overrideWithValue(() async => !offline),
+      ],
+      child: app.DkBondAlertApp(
+        startEngine: () => started = ownEngine.start(release: false),
+        unlock: app.unlock,
+      ),
+    ),
+  );
+}
+
+/// The app from its first page to the Watchlist, as after a tap on its icon.
+Future<void> openWatchlist(WidgetTester tester) async {
+  final onError = FlutterError.onError;
+  ownFolder.isEmpty ? app.main() : startApart();
+  FlutterError.onError = onError;
+  await until(tester, find.text('Watchlist'));
+  await tester.tap(find.text('Watchlist').last);
+  await rest(tester);
+  await until(tester, find.text('Loading your bonds'), gone: true);
+}
+
+Future<void> fetchBond(WidgetTester tester, String isin) async {
+  await tapOn(tester, add);
+  await type(tester, isinBox, isin);
+  await tapOn(tester, fetch);
+}
+
+Future<void> fill(WidgetTester tester, String rate, String at) async {
+  await type(tester, expectedYield, rate);
+  await type(tester, broker, at);
+}
+
+Future<void> saveBond(
+  WidgetTester tester,
+  String isin, {
+  String rate = '9.65',
+  String at = 'GoldenPi',
+}) async {
+  await fetchBond(tester, isin);
+  await see(tester, 'Found');
+  await fill(tester, rate, at);
+  await tapOn(tester, save);
+}
+
+/// Part 1: an empty app until six journeys later.
+void mainJourneys() {
+  testWidgets('FEAT242 XC22 TC89 Fetch, the empty yield, Save', (tester) async {
+    websites();
+    await openWatchlist(tester);
+    await see(tester, emptyList);
+    await fetchBond(tester, fine);
+    await see(tester, 'Found');
+    await tapOn(tester, save);
+    await see(tester, '1 detail still needed');
+    final box = tester.widget<TextField>(expectedYield);
+    expect(box.focusNode!.hasFocus, isTrue, reason: 'the page goes to the box');
+    await fill(tester, '9.65', 'GoldenPi');
+    await tapOn(tester, save);
+    await see(tester, 'Saved to Watchlist');
+    await see(tester, 'EXAMPLE FINANCE LIMITED');
+    await see(tester, '9.65%');
+  });
+
+  testWidgets('FEAT242 XC22 TC90 a second broker, and the refused bonds', (
+    tester,
+  ) async {
+    await openWatchlist(tester);
+    await saveBond(tester, fine, rate: '9.75', at: 'Grip');
+    await see(tester, '2 brokers');
+
+    await saveBond(tester, fine, at: 'Grip');
+    await see(tester, '$fine already in watchlist (Broker: Grip)');
+    await back(tester);
+
+    await saveBond(tester, sameCompany);
+    await see(tester, 'You already watch another bond of this company');
+    await back(tester);
+
+    await fetchBond(tester, unknown);
+    await see(tester, 'Not Found');
+  });
+
+  testWidgets('FEAT242 XC22 TC91 the wait before a riskier bond', (
+    tester,
+  ) async {
+    await openWatchlist(tester);
+    await saveBond(tester, risky, rate: '11.5');
+    await see(tester, 'Riskier bond: BBB');
+    final confirm = find.text('I understand, save anyway');
+    expect(confirm, findsNothing, reason: 'first the wait');
+    final clock = Stopwatch()..start();
+    await until(tester, confirm);
+    expect(clock.elapsed, greaterThan(const Duration(seconds: 10)));
+    await tapOn(tester, confirm);
+    await see(tester, 'Saved to Watchlist');
+    await see(tester, 'EXAMPLE INFRA LIMITED');
+  });
+
+  testWidgets('FEAT242 XC22 TC92 Edit target, an own value and Use it', (
+    tester,
+  ) async {
+    const typed = 'You typed this. Website: 10.04%';
+    await openWatchlist(tester);
+    await tapText(tester, '11.50%');
+    await until(tester, details);
+    await tapOn(tester, details);
+    await tapText(tester, 'Edit target');
+    await tapOn(tester, find.byTooltip('Edit Coupon (%)'));
+    await type(tester, openBox, '10.5');
+    await tapText(tester, 'B. FINANCIAL ECONOMICS');
+    await see(tester, 'Use it');
+    await tapText(tester, 'Save changes');
+    await until(tester, details);
+    await see(tester, '10.50');
+    await see(tester, typed);
+
+    await tapOn(tester, details);
+    await tapText(tester, 'Edit target');
+    await tapText(tester, 'Use it');
+    await type(tester, expectedYield, '11.75');
+    await tapText(tester, 'Save changes');
+    await until(tester, details);
+    await see(tester, '11.75');
+    await see(tester, '10.04');
+    expect(find.text(typed), findsNothing);
+  });
+
+  testWidgets('FEAT242 XC22 TC93 Sync, what changed, Dismiss and Undo', (
+    tester,
+  ) async {
+    await openWatchlist(tester);
+    websites(lowered: [fine]);
+    await tapOn(tester, find.byIcon(Icons.sync));
+    await until(tester, find.text(lowered), limit: const Duration(minutes: 2));
+    await until(tester, find.textContaining('AAA to A'));
+    await see(tester, '1 bond has new details');
+    expect(find.text('New'), findsOne, reason: 'one card, two brokers');
+    await tapText(tester, 'Dismiss');
+    await see(tester, 'Alert dismissed');
+    expect(find.text(lowered), findsNothing);
+    await tapText(tester, 'Undo');
+    await see(tester, lowered);
+    await tapText(tester, 'See details');
+    await until(tester, details);
+    await see(tester, lowered);
+    await see(tester, 'AAA → A');
+    await back(tester);
+    await until(tester, find.text('1 bond has new details'), gone: true);
+    await until(tester, find.text('New'), gone: true);
+    await see(tester, 'EXAMPLE FINANCE LIMITED');
+  });
+
+  testWidgets('FEAT242 XC22 TC94 filter, sort, and Back from every place', (
+    tester,
+  ) async {
+    await openWatchlist(tester);
+    await tapText(tester, 'Danger 2');
+    await until(tester, find.text('EXAMPLE INFRA LIMITED'), gone: true);
+    await see(tester, 'EXAMPLE FINANCE LIMITED');
+    await tapText(tester, 'All 3');
+    await see(tester, 'EXAMPLE INFRA LIMITED');
+
+    await tapOn(tester, sortedByMonths);
+    await see(tester, 'A to Z');
+    await back(tester);
+    expect(find.text('A to Z'), findsNothing, reason: 'only the list closes');
+    await see(tester, 'EXAMPLE FINANCE LIMITED');
+    await tapOn(tester, sortedByMonths);
+    await tapText(tester, 'Company name');
+    await see(tester, 'Company name ▾');
+
+    await tapText(tester, '11.75%');
+    await until(tester, details);
+    await tapOn(tester, details);
+    await see(tester, 'Edit target');
+    await back(tester);
+    await until(tester, details);
+    await tapOn(tester, details);
+    await tapText(tester, 'Edit target');
+    await see(tester, 'Save changes');
+    await back(tester);
+    await until(tester, details);
+    await back(tester);
+    await see(tester, 'Company name ▾');
+    await tapOn(tester, add);
+    await see(tester, 'Add Bond to Watchlist');
+    await back(tester);
+    await see(tester, 'Company name ▾');
+
+    await tapOn(tester, find.byTooltip('Search'));
+    await until(tester, find.text('Company name ▾'), gone: true);
+    await back(tester);
+    await tester.tap(find.text('Watchlist').last);
+    await see(tester, 'Company name ▾');
+  });
+
+  testWidgets('FEAT242 XC22 TC95 the share sheet shows no own amount', (
+    tester,
+  ) async {
+    await openWatchlist(tester);
+    await tapOn(tester, find.byTooltip('Share the bond $risky'));
+    await see(tester, 'Share this bond');
+    await see(tester, '11.75%');
+    Finder shown(String text) => find.descendant(
+      of: find.byType(BottomSheet),
+      matching: find.textContaining(text),
+    );
+    expect(shown('Target Invested'), findsNothing);
+    expect(shown('Source Note'), findsNothing);
+    await tapText(tester, 'Cancel');
+    await until(tester, find.text('Share this bond'), gone: true);
+  });
+
+  testWidgets('FEAT242 XC22 TC96 Remove needs the ISIN and a hold', (
+    tester,
+  ) async {
+    await openWatchlist(tester);
+    await tapText(tester, '11.75%');
+    await tapOn(tester, details);
+    await tapText(tester, 'Remove from Watchlist');
+    final typed = find.descendant(
+      of: find.byType(Dialog),
+      matching: find.byType(TextField),
+    );
+    for (var end = 1; end <= risky.length; end++) {
+      await tester.enterText(typed, risky.substring(0, end));
+      await tester.pump();
+    }
+    final hold = find.byType(HoldButton);
+    await until(tester, hold);
+    await tester.ensureVisible(hold);
+    await rest(tester);
+    final finger = await tester.startGesture(tester.getCenter(hold));
+    await until(tester, find.byType(Dialog), gone: true);
+    await finger.up();
+    await until(tester, find.text('EXAMPLE INFRA LIMITED'), gone: true);
+    await see(tester, 'EXAMPLE FINANCE LIMITED');
+  });
+
+  testWidgets('FEAT242 XC22 TC97 the bond websites are down', (tester) async {
+    websites(line: 'down');
+    await openWatchlist(tester);
+    await fetchBond(tester, second);
+    await see(tester, 'No answer');
+    await back(tester);
+    await see(tester, 'EXAMPLE FINANCE LIMITED');
+  });
+}
+
+/// Part 2: on an emulator journeys.sh has turned Wi-Fi and mobile data off.
+void withoutNetwork() {
+  testWidgets('FEAT242 XC22 TC97 no network: the saved bonds stay', (
+    tester,
+  ) async {
+    websites(line: 'offline');
+    await openWatchlist(tester);
+    await see(tester, 'EXAMPLE FINANCE LIMITED');
+    await fetchBond(tester, second);
+    await see(tester, 'No internet. Turn on Wi-Fi or mobile data.');
+    await back(tester);
+    await tapOn(tester, find.byIcon(Icons.sync));
+    await see(tester, 'No internet. You see the bonds saved on this phone.');
+    await see(tester, '9.75%');
+  });
+}
+
+/// Part 3: the phone ends the app while the engine writes.
+void closedDuringSave() {
+  testWidgets('FEAT242 XC22 TC98 the app is closed during Save', (
+    tester,
+  ) async {
+    websites();
+    await openWatchlist(tester);
+    await fetchBond(tester, third);
+    await see(tester, 'Found');
+    await fill(tester, '8.85', 'Grip');
+    websites(closeInSave: true);
+    debugPrint('JOURNEYS: the app is closed now');
+    await tapOn(tester, save);
+    await rest(tester);
+    fail('the app is still open');
+  });
+}
+
+/// Part 4: the next start.
+void afterRestart() {
+  testWidgets('FEAT242 XC22 TC98 a new start keeps every saved bond', (
+    tester,
+  ) async {
+    websites();
+    await openWatchlist(tester);
+    await see(tester, 'EXAMPLE FINANCE LIMITED');
+    await see(tester, lowered);
+    await see(tester, '9.65%');
+    await see(tester, '9.75%');
+    await see(tester, 'Company name ▾');
+    expect(find.text('EXAMPLE BANK LIMITED'), findsNothing);
+    expect(find.text('All 2'), findsOne, reason: 'nothing half saved');
+
+    await saveBond(tester, third, rate: '8.85', at: 'Grip');
+    await see(tester, 'All 3');
+    await tester.scrollUntilVisible(
+      find.text('EXAMPLE BANK LIMITED'),
+      200,
+      scrollable: find
+          .descendant(
+            of: find.byType(Ledger),
+            matching: find.byType(Scrollable),
+          )
+          .first,
+    );
+  });
+}
+
+/// Part 5: the first start after the update of an older app with bonds
+/// (apps/backend/tests/update_data.py). It opens no Details, because
+/// they mark the bond as seen; then the rows are compared.
+void afterUpdate() {
+  testWidgets('FEAT242 XC23 TC100 an update shows every bond of before', (
+    tester,
+  ) async {
+    await openWatchlist(tester);
+    await see(tester, 'EXAMPLE FINANCE LIMITED');
+    await see(tester, 'EXAMPLE POWER LIMITED');
+    await see(tester, 'All 3');
+    await see(tester, 'GoldenPi');
+    await see(tester, 'Grip');
+    await see(tester, '9.65%');
+    await see(tester, '9.75%');
+    await see(tester, lowered);
+    await see(tester, '8.90%');
+  });
+}
+
+/// Part 6: the updated app is used further.
+void savedAfterUpdate() {
+  testWidgets('FEAT242 XC23 TC101 Details and a Save after the update', (
+    tester,
+  ) async {
+    websites();
+    await openWatchlist(tester);
+    await tapText(tester, '8.90%');
+    await until(tester, details);
+    await see(tester, '10.50');
+    await see(tester, 'You typed this. Website: 10.04%');
+    await see(tester, 'Zerodha');
+    await back(tester);
+    await saveBond(tester, third, rate: '8.85', at: 'Grip');
+    await see(tester, 'All 4');
+  });
+}
+
+Future<void> main() async {
+  IntegrationTestWidgetsFlutterBinding.ensureInitialized();
+  WidgetController.hitTestWarningShouldBeFatal = true;
+  final support = await getApplicationSupportDirectory();
+  data = ownFolder.isEmpty ? support : Directory('${support.path}/$ownFolder');
+  final part = File('${data.path}/journey-part').readAsStringSync().trim();
+  switch (part) {
+    case '1':
+      mainJourneys();
+    case '2':
+      withoutNetwork();
+    case '3':
+      closedDuringSave();
+    case '4':
+      afterRestart();
+    case '5':
+      afterUpdate();
+    case '6':
+      savedAfterUpdate();
+    default:
+      test('no journey', () => fail('unknown part $part'));
+  }
+}
