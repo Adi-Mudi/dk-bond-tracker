@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | Feature | FEAT-242 Edit a fetched value |
-| Spec version | 0.19.0 |
+| Spec version | 0.20.0 |
 | Status | In review |
 | Template | 1.0.0 |
 | User story | As the owner, I want to correct or fill in a fetched fact with my own value and still see what the website says, so that my bond is saved with the facts I know to be right. |
@@ -21,7 +21,7 @@
 | Drafted by | AI (Claude, helper Builder 2); the PM checks every section before review |
 | Outline approval | PROVISIONAL — the answers of the Developer and the review of t2cx, 2026-12-26; final signature at step 6.2 |
 | Reviewer | pending |
-| Content hash | 2e7fdcf2ab5cfee6ff0a09f68bd2652285925f57d9bb8acde3462188926cfec4 |
+| Content hash | f22847c585cea2d9d93434b4d2d99d354dd2ce953385e715eb6d4553b3193aed |
 
 ## 1. Goal and non-goals
 
@@ -146,6 +146,7 @@ The rows of XC-14. Row 1, 6 and 9 are those of FEAT-240 XC-15: 110 percent of pr
 | FEAT-242.XC-28 | NFR-MNT-001, the strength of the engine tests (test plan 8.5) | Given the rules of every feature, when mutmut plants one small change after another in them, then (1) the tests notice at least 70 % of the changes, (2) the code of the app itself is not touched, and (3) the script fails under that share. |
 | FEAT-242.XC-29 | NFR-PERF-001, NFR-CAP-001, the list without work it never shows | Given watched bonds of every kind, when the list is asked, then (1) every bond in it is the same, byte for byte, as in its Details, (2) a bond without a rating and without a fact of a website keeps its past, and (3) every write of trades shows in the next list. |
 | FEAT-242.XC-30 | NFR-PERF-004, SEC-16, the first list without the large library | Given the rules made from the contract, when a flat request arrives (every question, and the order of the list), then (1) it is refused or let through exactly as by the library, with the same words, (2) the library is not loaded for it, (3) a rule that the small check does not know goes to the library, and (4) the library is loaded 2 seconds after the first list; when that fails, the log says so and no body passes unchecked. |
+| FEAT-242.XC-31 | NFR-PERF-004, the engine compiled in the app | Given the source of one commit, when the app is built, then (1) it holds only compiled files of the engine, the same in two builds, (2) a changed source gives new code, (3) a fault ends the build, and (4) an installed older app runs the new code after the update. |
 
 ### Criteria that do not apply
 
@@ -535,6 +536,9 @@ Every case verifies one criterion. Common to all unless a row says otherwise: **
 | FEAT-242.TC-139 | XC-30 | positive | a fresh engine | 1. ask health, Sync, list, alerts and months. 2. change the order. | the library is not loaded, wrong values are refused | integration | feature, regression · automated | critical |
 | FEAT-242.TC-140 | XC-30 | positive | a fresh engine | 1. ask the Sync state. 2. ask the list three times. | the loading begins once, after the first list, and the log tells its time | integration | feature, regression · automated | critical |
 | FEAT-242.TC-141 | XC-30 | negative | a library that cannot be loaded | 1. ask the list. 2. save a wrong bond. 3. repair it and save again. | the log tells the failure, the first Save is 500, the second 400 | integration | feature, regression · automated | critical |
+| FEAT-242.TC-142 | XC-31 | positive | the whole engine in two folders with different names | 1. compile both. | the same bytes, no source file, no folder name of the computer; a fault still names file and line | integration | feature, regression · automated | critical |
+| FEAT-242.TC-143 | XC-31 | positive | a source that changed between two builds | 1. build and run both. | each runs its own code | integration | feature, regression · automated | critical |
+| FEAT-242.TC-144 | XC-31 | negative | a compiled file from before, a wrong source, no main.py | 1. compile. | each ends the build with its reason; the build script compiles after the folder is new and before the app is made | integration | feature, regression · automated | critical |
 
 ### Coverage per criterion
 
@@ -578,6 +582,7 @@ Every case verifies one criterion. Common to all unless a row says otherwise: **
 | XC-28 | TC-115, TC-124 | TC-116, TC-120 | TC-117, TC-118, TC-119, TC-121, TC-122, TC-123, TC-125, TC-126, TC-127, TC-128 |
 | XC-29 | TC-131, TC-134 | TC-135 | TC-132, TC-133 |
 | XC-30 | TC-136, TC-139, TC-140 | TC-137, TC-141 | TC-138 |
+| XC-31 | TC-142, TC-143 | TC-144 | not applicable — the code is compiled or the build ends |
 
 Known coverage gaps: none — every criterion has at least one case.
 
@@ -1020,6 +1025,7 @@ Every decision: Claude for the Developer, 2026-12-26, PROVISIONAL.
   25. 0.17.1 · 2026-12-29 · XC-25 has an outcome (5) and two test cases (TC-129, TC-130) more, after audit E69: each operation gives its success at least once, and a renamed operation is found.
   26. 0.18.0 · 2026-12-29 · one criterion (XC-29) and five test cases (TC-131 to TC-135) more: the list no longer works out the rating story, which it never shows.
   27. 0.19.0 · 2026-12-29 · one criterion (XC-30) and six test cases (TC-136 to TC-141) more: the first list comes without the library that checks the requests.
+  28. 0.20.0 · 2026-12-29 · one criterion (XC-31) and three test cases (TC-142 to TC-144) more: the engine goes into the app compiled.
 
 ### Old and new numbers
 
