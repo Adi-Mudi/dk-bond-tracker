@@ -90,6 +90,17 @@ jobs:
         run: |
           export JAVA_HOME="$JAVA_HOME_21_X64" PATH="$ANDROID_HOME/platform-tools:$PATH"
           DKBT_DEVICE=emulator-5554 bash config/scripts/update_test.sh tmp/older apps/frontend/build/app/outputs/flutter-apk/app-debug.apk
+      - name: Once only, an update that changes a note must be found
+        if: matrix.api == 36
+        run: |
+          export JAVA_HOME="$JAVA_HOME_21_X64" PATH="$ANDROID_HOME/platform-tools:$PATH"
+          APK=build/app/outputs/flutter-apk/app-debug.apk
+          printf '\n--changeset db-claude:v005-010-999-fault labels:schema splitStatements:false\n--comment: planted\nUPDATE bond_position SET source_note = '"'lost'"' WHERE source_note IS NOT NULL;\n' >> db/on-device/v005/010_seen_changes.sql
+          rm "apps/frontend/$APK"
+          DKBT_DEVICE=only-build bash config/scripts/build_android.sh journeys || test -f "apps/frontend/$APK"
+          if DKBT_DEVICE=emulator-5554 bash config/scripts/journeys.sh "apps/frontend/$APK" older "tmp/older/apps/frontend/$APK" > "$RUNNER_TEMP/fault.txt" 2>&1; then echo "the fault was NOT found"; cat "$RUNNER_TEMP/fault.txt"; exit 1; fi
+          grep -E '^=== part|^database version|gone or changed' "$RUNNER_TEMP/fault.txt"
+          grep -q '^bond_position: 1 of 3 rows are gone or changed' "$RUNNER_TEMP/fault.txt"
       - name: Checksums of new Android packages, a proposal to be read
         if: failure() && matrix.api == 36 && hashFiles('apps/frontend/android/build/reports/dependency-verification/**') != ''
         run: |
