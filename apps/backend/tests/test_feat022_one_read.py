@@ -4,7 +4,6 @@ import base64
 import datetime as dt
 import itertools
 import json
-import zlib
 from dataclasses import replace
 from decimal import Decimal
 from pathlib import Path
@@ -180,12 +179,8 @@ def whole_answer(engine):
     return text
 
 
-def test_FEAT022_AC2_TC13_the_whole_answer_with_100_bonds_of_every_kind_stays(hundred, measured):
+def test_FEAT022_AC2_TC13_the_whole_answer_with_100_bonds_of_every_kind_stays(hundred):
     now = whole_answer(hundred)
-    if not KEPT.exists():
-        packed = base64.b64encode(zlib.compress(now.encode(), 9)).decode()
-        for part in itertools.batched(packed, 4000, strict=False):
-            measured(f"kept {''.join(part)}")
     kept = KEPT.read_text(encoding="utf-8")
     other = [pair for pair in itertools.zip_longest(now.splitlines(), kept.splitlines()) if pair[0] != pair[1]]
     assert other[:2] == []
