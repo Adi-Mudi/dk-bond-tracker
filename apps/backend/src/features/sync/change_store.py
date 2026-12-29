@@ -1,12 +1,15 @@
 """The statements of the history of a bond: what the websites changed, and the last look of the owner (FE-D-51)."""
 
+import json
 import sqlite3
-from collections.abc import Iterable
+from collections.abc import Iterable, Mapping
 
 from backend.src.features.sync.columns import as_text
 from backend.src.features.sync.joining import FactChange
 from backend.src.features.sync.repository import COLUMNS, insert, source_ids
 from backend.src.shared.ids import new_id
+
+Change = tuple[str, str | None, str | None, int]  # the column, the old and the new value, the moment
 
 
 def add_changes(conn: sqlite3.Connection, bond: str, facts: Iterable[FactChange], now_ms: int) -> int:
@@ -37,24 +40,18 @@ def free_moment(conn: sqlite3.Connection, bond: str, now_ms: int) -> int:
     return max(now_ms, int(row[0]) + 1)
 
 
-def moments(conn: sqlite3.Connection, isin: str) -> tuple[str | None, int, int, int]:
-    """The bond, its first Save, the last look at its Details and its last Fetch or Sync; 0 when there was none."""
-    row = conn.execute(
-        "SELECT b.id, coalesce((SELECT min(p.saved_at) FROM bond_position p WHERE p.bond_instrument_id = b.id), 0),"
-        " coalesce(b.changes_seen_at, 0), coalesce(b.last_fetched_at, 0) FROM bond_instrument b WHERE b.isin = ?",
-        (isin,),
-    ).fetchone()
-    return tuple(row) if row else (None, 0, 0, 0)
-
-
-def changes_after(conn: sqlite3.Connection, bond: str, at_ms: int) -> list[tuple[str, str | None, str | None, int]]:
-    """The history of a bond after a moment, the oldest first."""
+def changes_after(conn: sqlite3.Connection, moments: Mapping[str, int]) -> dict[str, list[Change]]:
+    """The history of each bond after its own moment, by the id of the bond, the oldest first."""
     rows = conn.execute(
-        "SELECT changed_field, old_value, new_value, changed_at FROM instrument_change"
-        " WHERE bond_instrument_id = ? AND changed_at > ? ORDER BY changed_at, id",
-        (bond, at_ms),
+        "SELECT h.bond_instrument_id, h.changed_field, h.old_value, h.new_value, h.changed_at"
+        " FROM json_each(?) a JOIN instrument_change h ON h.bond_instrument_id = a.key AND h.changed_at > a.value"
+        " ORDER BY h.bond_instrument_id, h.changed_at, h.id",
+        (json.dumps(dict(moments)),),
     )
-    return [tuple(row) for row in rows]
+    found: dict[str, list[Change]] = {}
+    for bond, column, old, new, at in rows:
+        found.setdefault(bond, []).append((column, old, new, at))
+    return found
 
 
 def keep_seen(conn: sqlite3.Connection, isin: str, now_ms: int) -> None:

@@ -9,7 +9,7 @@ from watchlist_help import NO_OWN, isin_of, money
 
 GOOD = rated("AA", "care", d(1))
 SORTS = ("monthsLeft", "expectedYield", "company")
-QUERIES_OF_A_BOND = 7  # facts, ratings, last Fetch, days, trades, last look, changes: one bond at a time
+QUERIES = 8  # entries, holdings, order, facts, ratings, days, trades, changes: each once, for all bonds
 
 
 def fill(engine, count):
@@ -302,5 +302,4 @@ def test_FEAT022_AC2_TC12_the_queries_of_the_list_with_1_100_and_500_bonds(engin
         queries[size] = found[0][1]
         best = min(row[2] for row in found)
         measured(f"getBonds, watched bonds {size}: {queries[size]} queries, {best:.1f} ms, the best of 5")
-    assert queries[1] >= QUERIES_OF_A_BOND
-    assert queries[500] - queries[1] <= 499 * QUERIES_OF_A_BOND
+    assert queries == {1: QUERIES, 100: QUERIES, 500: QUERIES}

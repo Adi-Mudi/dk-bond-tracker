@@ -107,7 +107,7 @@ Each one runs with every commit. The words are the name of the test. A test with
 | FEAT-022.TC-9 | AC-3 | a company stands by its worst bond and twins count once | engine |
 | FEAT-022.TC-10 | AC-4 | an unknown sort and status are refused | engine |
 | FEAT-022.TC-11 | AC-9 | one group shows and the numbers of all groups stay | engine |
-| FEAT-022.TC-12 | AC-2 | the queries of the list with 1, 100 and 500 bonds | engine |
+| FEAT-022.TC-12 | AC-2 | the list asks the database 8 times with 1, 100 and 500 bonds | engine |
 | FEAT-022.TC-13 | AC-2 | the whole answer with 100 bonds of every kind stays the same | engine |
 | FEAT-022.TC-14 | AC-2 | each bond of the list is the one of its Details | engine |
 | FEAT-022.TC-31 | AC-6 | the cards of the board | app |

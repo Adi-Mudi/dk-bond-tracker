@@ -221,14 +221,7 @@ class WatchlistService:
     def all_watched(self) -> tuple[list[Watched], int, str]:
         """Every watched entry, the number of holdings and the order the owner chose, all from one moment."""
         with self._database.read() as conn:
-            found: dict[str, SavedFacts | None] = {}
-            entries = repository.watched(conn)
-            for one in entries:
-                if one.isin not in found:
-                    found[one.isin] = saved.read(conn, one.isin)
-            traded = {isin: self._market.of_bond(conn, isin) for isin in found}
-            told = {isin: news.of_bond(conn, isin) for isin in found}
-            rows = [worked_out(one, found[one.isin], traded[one.isin], told[one.isin]) for one in entries]
+            rows = self._all_worked_out(conn, repository.watched(conn))
             return rows, repository.holdings(conn), repository.kept_sort(conn)
 
     def _entry(self, conn: Connection, row: str) -> Entry:
@@ -246,8 +239,14 @@ class WatchlistService:
         return one
 
     def _watched(self, conn: Connection, one: Entry) -> Watched:
-        facts, traded = saved.read(conn, one.isin), self._market.of_bond(conn, one.isin)
-        return worked_out(one, facts, traded, news.of_bond(conn, one.isin))
+        return self._all_worked_out(conn, [one])[0]
+
+    def _all_worked_out(self, conn: Connection, entries: Sequence[Entry]) -> list[Watched]:
+        """Each table is asked once for all bonds, never once for each bond."""
+        isins = {one.isin for one in entries}
+        facts, traded = saved.read_all(conn, isins), self._market.of_bonds(conn, isins)
+        told = news.of_bonds(conn, {isin: found.moments for isin, found in facts.items()})
+        return [worked_out(one, facts[one.isin], traded[one.isin], told[one.isin]) for one in entries]
 
     def _refuse_new_name(self, conn: Connection, old: Entry, own: Own) -> None:
         """A changed own name counts when no website gave one; who was of the company before the change stays (DBC-03)."""
@@ -267,11 +266,10 @@ class WatchlistService:
             raise refused(reason, bondId=one.entry, isin=one.isin, company=one.shown_name, broker=one.broker)
 
 
-def worked_out(one: Entry, facts: SavedFacts | None, traded: Liquidity, told: News) -> Watched:
+def worked_out(one: Entry, facts: SavedFacts, traded: Liquidity, told: News) -> Watched:
     days = rules.days_to(one.maturity_on, saved.today())
-    answer = facts.answer if facts else None
-    plan = saved.payouts(answer, for_payouts(one.own))
-    return Watched(one, facts, rules.status_of(answer, days), days, plan, traded, told)
+    plan = saved.payouts(facts.answer, for_payouts(one.own))
+    return Watched(one, facts, rules.status_of(facts.answer, days), days, plan, traded, told)
 
 
 def best_yield(one: Entry) -> tuple[bool, int, str, str]:
