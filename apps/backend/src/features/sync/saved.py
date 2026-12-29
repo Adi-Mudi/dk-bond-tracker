@@ -1,13 +1,13 @@
 """The stored facts of a bond without asking a website: the door for the Watchlist (FEAT-021, FEAT-026, FEAT-034)."""
 
 import datetime as dt
-from collections.abc import Mapping
+from collections.abc import Iterable, Mapping
 from dataclasses import dataclass, replace
 from typing import TYPE_CHECKING, Any
 
 from backend.src.features.sync import lowerings, repository, storing
 from backend.src.features.sync.evidence import INDIA
-from backend.src.features.sync.joining import join
+from backend.src.features.sync.joining import Moments, join
 from backend.src.features.sync.payouts import PayoutPlan, plan_of
 from backend.src.features.sync.rules import BondFacts, NextInterest, SourceFacts, next_interest
 
@@ -21,6 +21,7 @@ class SavedFacts:
 
     answer: BondFacts
     fetched_at: dt.datetime | None
+    moments: Moments
 
 
 def today() -> dt.date:
@@ -28,14 +29,18 @@ def today() -> dt.date:
 
 
 def read(conn: "Connection", isin: str) -> SavedFacts | None:
-    stored = repository.read_bond(conn, isin)
-    if stored is None:
-        return None
+    return read_all(conn, [isin]).get(isin)
+
+
+def read_all(conn: "Connection", isins: Iterable[str]) -> dict[str, SavedFacts]:
+    """By ISIN; a bond that is not stored is left out."""
     moment = storing.now()
-    answer = join(stored, (), moment.astimezone(INDIA).date(), storing.in_ms(moment)).answer
-    fetched = repository.fetched_at(conn, isin)
-    at = dt.datetime.fromtimestamp(fetched / 1000, dt.UTC) if fetched else None
-    return SavedFacts(replace(answer, older=()), at)
+    found: dict[str, SavedFacts] = {}
+    for isin, (stored, moments) in repository.read_bonds(conn, isins).items():
+        answer = join(stored, (), moment.astimezone(INDIA).date(), storing.in_ms(moment)).answer
+        at = dt.datetime.fromtimestamp(moments.fetched_at / 1000, dt.UTC) if moments.fetched_at else None
+        found[isin] = SavedFacts(replace(answer, older=()), at, moments)
+    return found
 
 
 def next_interest_with(answer: BondFacts, own: Mapping[str, Any]) -> NextInterest | None:

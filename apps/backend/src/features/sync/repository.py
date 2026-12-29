@@ -9,7 +9,7 @@ from typing import Any
 
 from backend.src.features.sync.columns import as_column, as_day, as_days, as_percent, as_yes_or_no
 from backend.src.features.sync.evidence import Heard, Sentence
-from backend.src.features.sync.joining import FACTS, Joined, Stored
+from backend.src.features.sync.joining import FACTS, Joined, Moments, Stored
 from backend.src.features.sync.names import name_key
 from backend.src.features.sync.rating_facts import Lowered, Signal
 from backend.src.features.sync.rules import Rating, SourceFacts, grade
@@ -115,15 +115,31 @@ def add_bond(conn: sqlite3.Connection, isin: str, company: str, now_ms: int) -> 
 
 
 def read_bond(conn: sqlite3.Connection, isin: str) -> Stored | None:
+    found = read_bonds(conn, [isin]).get(isin)
+    return found[0] if found else None
+
+
+def read_bonds(conn: sqlite3.Connection, isins: Iterable[str]) -> dict[str, tuple[Stored, Moments]]:
+    """The stored facts of these bonds and their moments, by ISIN: two questions, however many bonds."""
     names = ", ".join(f"b.{COLUMNS[name]}" for name in OF_BOND)
-    row = conn.execute(
-        f"SELECT b.id, c.company_name, b.field_sources, b.is_unrated, b.has_no_end_date, b.last_fetched_at, b.field_days, {names}"  # noqa: S608 - names from this file
-        " FROM bond_instrument b JOIN issuer_company c ON c.id = b.issuer_company_id WHERE b.isin = ?",
-        (isin,),
-    ).fetchone()
-    if row is None:
-        return None
-    bond, company, sources, unrated, endless, fetched_at, days, *values = tuple(row)
+    rows = conn.execute(
+        "SELECT b.isin, b.id, b.last_fetched_at, coalesce(b.changes_seen_at, 0),"  # noqa: S608 - names from this file
+        " coalesce((SELECT min(p.saved_at) FROM bond_position p WHERE p.bond_instrument_id = b.id), 0),"
+        f" c.company_name, b.field_sources, b.is_unrated, b.has_no_end_date, b.field_days, {names}"
+        " FROM bond_instrument b JOIN issuer_company c ON c.id = b.issuer_company_id"
+        " WHERE b.isin IN (SELECT value FROM json_each(?))",
+        (json.dumps(list(isins)),),
+    ).fetchall()
+    ratings = ratings_of(conn, [row[1] for row in rows])
+    found: dict[str, tuple[Stored, Moments]] = {}
+    for isin, bond, fetched_at, seen_at, saved_at, *values in rows:
+        stored = as_stored(isin, values, fetched_at is not None, ratings.get(bond, ()))
+        found[isin] = (stored, Moments(bond, saved_at, seen_at, fetched_at))
+    return found
+
+
+def as_stored(isin: str, row: Iterable[Any], fetched: bool, ratings: tuple[Sentence, ...]) -> Stored:
+    company, sources, unrated, endless, days, *values = row
     facts = dict(zip(OF_BOND, values, strict=True))
     facts |= {name: as_percent(facts[name]) for name in ("coupon_percent", "cover_percent")}
     facts |= {name: as_yes_or_no(facts[name]) for name in ("secured", "can_end_early", "deep_discount")}
@@ -133,31 +149,35 @@ def read_bond(conn: sqlite3.Connection, isin: str) -> Stored | None:
         SourceFacts("stored", isin, company, no_end_date=bool(endless) or None, **facts),
         {NAMES.get(column, column): code for column, code in json.loads(sources or "{}").items()},
         bool(unrated),
-        fetched_at is not None,
-        read_ratings(conn, bond),
+        fetched,
+        ratings,
         {NAMES.get(column, column): dt.date.fromisoformat(on) for column, on in json.loads(days or "{}").items()},
     )
 
 
 def read_ratings(conn: sqlite3.Connection, bond: str) -> tuple[Sentence, ...]:
-    """Every sentence in the order in which it was written; the ids of one moment have no order.
+    return ratings_of(conn, [bond]).get(bond, ())
+
+
+def ratings_of(conn: sqlite3.Connection, bonds: Iterable[str]) -> dict[str, tuple[Sentence, ...]]:
+    """Every sentence of these bonds in the order in which it was written; the ids of one moment have no order.
 
     An old app's text without a grade is read here, never by the upgrade; a website's was read when it came."""
     names = ", ".join(f"r.{column}" for column in OF_RATING.values())
     found = conn.execute(
-        f"SELECT r.id, s.source_code, r.statement_kind, r.first_seen_at, r.last_seen_at, {names}"  # noqa: S608 - names from this file
+        f"SELECT r.bond_instrument_id, r.id, s.source_code, r.statement_kind, r.first_seen_at, r.last_seen_at, {names}"  # noqa: S608 - names from this file
         " FROM instrument_rating r LEFT JOIN data_source s ON s.id = r.data_source_id"
-        " WHERE r.bond_instrument_id = ? ORDER BY r.rowid",
-        (bond,),
+        " WHERE r.bond_instrument_id IN (SELECT value FROM json_each(?)) ORDER BY r.bond_instrument_id, r.rowid",
+        (json.dumps(list(bonds)),),
     )
-    rows = []
-    for row, source, kind, first, last, *values in found:
+    rows: dict[str, list[Sentence]] = {}
+    for bond, row, source, kind, first, last, *values in found:
         said: dict[str, Any] = dict(zip(OF_RATING, values, strict=True))
         said["rated_on"] = as_day(said["rated_on"])
         if source is None:
             said["grade"] = said["grade"] or grade(said["text"])
-        rows.append(Sentence(source, kind, Rating(**said), first, last, row))
-    return tuple(rows)
+        rows.setdefault(bond, []).append(Sentence(source, kind, Rating(**said), first, last, row))
+    return {bond: tuple(sentences) for bond, sentences in rows.items()}
 
 
 def source_ids(conn: sqlite3.Connection) -> dict[str, str]:
@@ -261,11 +281,6 @@ def is_in_use(conn: sqlite3.Connection, bond: str) -> bool:
 
 def is_watched(conn: sqlite3.Connection, isin: str) -> bool:
     return isin in watched_isins(conn)
-
-
-def fetched_at(conn: sqlite3.Connection, isin: str) -> int | None:
-    asked = "SELECT last_fetched_at FROM bond_instrument WHERE isin = ?"
-    return next((row[0] for row in conn.execute(asked, (isin,))), None)
 
 
 def names_left_out(conn: sqlite3.Connection, company: str) -> list[str]:

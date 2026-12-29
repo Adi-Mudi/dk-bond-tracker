@@ -4,6 +4,16 @@ All notable changes to this project are documented in this file. The format is b
 
 ## [Unreleased]
 
+## [3.1.1] - 2026-12-29 — 3.1.1+feat-022-the-moments-stand-beside
+
+### Changed
+
+- sync: FEAT-022 the moments stand beside the stored facts (d1eca319)
+- watchlist: FEAT-022 the list reads its bonds in one go (b26753c3)
+- watchlist: FEAT-022 the kept answer without the real time (62af0621)
+- watchlist: FEAT-022 keep the list answer of the old engine (32bc8bbd)
+- watchlist: FEAT-022 the whole list answer with 100 bonds (6356ccae)
+
 ## [3.1.0] - 2026-12-29 — 3.1.0+feat-242-changes-after-a-sync
 
 ### Added
