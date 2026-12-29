@@ -42,9 +42,11 @@ def rows_of(conn: "Connection", isins: Iterable[str]) -> dict[str, tuple[Stored,
     return repository.read_bonds(conn, isins)
 
 
-def worked_out(stored: Stored, moments: Moments) -> SavedFacts:
+def worked_out(stored: Stored, moments: Moments, *, for_list: bool = False) -> SavedFacts:
+    """With `for_list` the story of the ratings is left out where the list does not need it."""
     moment = storing.now()
-    answer = join(stored, (), moment.astimezone(INDIA).date(), storing.in_ms(moment)).answer
+    today = moment.astimezone(INDIA).date()
+    answer = join(stored, (), today, storing.in_ms(moment), for_list=for_list).answer
     at = dt.datetime.fromtimestamp(moments.fetched_at / 1000, dt.UTC) if moments.fetched_at else None
     return SavedFacts(replace(answer, older=()), at, moments)
 

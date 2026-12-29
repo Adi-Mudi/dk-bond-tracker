@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | Feature | FEAT-242 Edit a fetched value |
-| Spec version | 0.17.1 |
+| Spec version | 0.18.0 |
 | Status | In review |
 | Template | 1.0.0 |
 | User story | As the owner, I want to correct or fill in a fetched fact with my own value and still see what the website says, so that my bond is saved with the facts I know to be right. |
@@ -21,7 +21,7 @@
 | Drafted by | AI (Claude, helper Builder 2); the PM checks every section before review |
 | Outline approval | PROVISIONAL — the answers of the Developer and the review of t2cx, 2026-12-26; final signature at step 6.2 |
 | Reviewer | pending |
-| Content hash | 19e6387d596531790168fe5b99f084f8a3e4fbc075a2680692c22a5e803310ae |
+| Content hash | eaa9a753576c20548bce9a6d0ef7bd834fa25727d873469c62112244ef379114 |
 
 ## 1. Goal and non-goals
 
@@ -144,6 +144,7 @@ The rows of XC-14. Row 1, 6 and 9 are those of FEAT-240 XC-15: 110 percent of pr
 | FEAT-242.XC-26 | SEC-09, SEC-14, SEC-18, the engine under attack (test plan 9.2) | Given the running engine with invented bonds in a network without a way out, when OWASP ZAP attacks every built operation, then (1) it has no finding, (2) each operation gave its success answer at least once, so that the attacks came through to its code, and (3) no website can be reached. |
 | FEAT-242.XC-27 | NFR-CAP-001, NFR-CAP-002, the engine with the full data set (test plan 9.1, 9.16) | Given 500 bonds, 10,000 payments, 1,000 alerts and 5,000 cached bonds, all invented, in a network without a way out, when every operation of the pages runs 20 times and then 9 reads a second and a write every 2 seconds run for 60 seconds beside a Sync, then (1) each operation stays within its limit (reads 200 ms at p95 and 500 ms at p99, writes 300 ms and 800 ms), (2) the engine takes at most 150 MB and starts within 3.5 seconds, and (3) nothing is refused, locked or damaged. |
 | FEAT-242.XC-28 | NFR-MNT-001, the strength of the engine tests (test plan 8.5) | Given the rules of every feature, when mutmut plants one small change after another in them, then (1) the tests notice at least 70 % of the changes, (2) the code of the app itself is not touched, and (3) the script fails under that share. |
+| FEAT-242.XC-29 | NFR-PERF-001, NFR-CAP-001, the list without work it never shows | Given watched bonds of every kind, when the list is asked, then (1) every bond in it is the same, byte for byte, as in its Details, (2) a bond without a rating and without a fact of a website keeps its past, and (3) every write of trades shows in the next list. |
 
 ### Criteria that do not apply
 
@@ -522,6 +523,11 @@ Every case verifies one criterion. Common to all unless a row says otherwise: **
 | FEAT-242.TC-128 | XC-28 | boundary | 0, 0.5 and 1 in the old file | 1. read the quantity and the payment. | 0 is no quantity and no payment, 1 is one | unit | feature, regression · automated | every pull request |
 | FEAT-242.TC-129 | XC-25 | negative | an engine that answers every GET /bonds with a correct refusal (400) | 1. Ask it 100 times with requests made from the contract. | each answer alone is one of the contract, and the test still fails and names getBonds | integration | feature, regression · automated | critical |
 | FEAT-242.TC-130 | XC-25 | negative | a contract in which getBonds has another operationId | 1. Compare the names of the contract with those of the test. | the comparison names both | integration | feature, regression · automated | critical |
+| FEAT-242.TC-131 | XC-29 | positive | 100 bonds of every kind | 1. ask the list and the Details of each bond. | each bond is the same in both | integration | feature, regression · automated | critical |
+| FEAT-242.TC-132 | XC-29 | boundary | a bond whose only rating was lowered and then ended, and a rated bond | 1. work both out for the list. | the first keeps its story, so its rating is not missing; the second has none | unit | feature, regression · automated | critical |
+| FEAT-242.TC-133 | XC-29 | boundary | every payment cycle, days 1 to 31, 70 end months | 1. count the payments. | the same number as with a loop over the months | unit | feature, regression · automated | critical |
+| FEAT-242.TC-134 | XC-29 | positive | 30 trading days in memory | 1. do each of the four writes of trades. 2. ask again. | the answer of an engine that kept nothing; no other place in the code writes trades | integration | feature, regression · automated | critical |
+| FEAT-242.TC-135 | XC-29 | negative | a reader that began before a write | 1. write a trading day. 2. let the old reader ask. 3. ask again. | the old reader gets the old days, the next one the new days; the trades are read once | integration | feature, regression · automated | critical |
 
 ### Coverage per criterion
 
@@ -563,6 +569,7 @@ Every case verifies one criterion. Common to all unless a row says otherwise: **
 | XC-26 | TC-111 | TC-112 | not applicable — the scan tries the limits of each field itself |
 | XC-27 | TC-113 | TC-114 | TC-114 (exactly at the limit and just over it) |
 | XC-28 | TC-115, TC-124 | TC-116, TC-120 | TC-117, TC-118, TC-119, TC-121, TC-122, TC-123, TC-125, TC-126, TC-127, TC-128 |
+| XC-29 | TC-131, TC-134 | TC-135 | TC-132, TC-133 |
 
 Known coverage gaps: none — every criterion has at least one case.
 
@@ -1003,6 +1010,7 @@ Every decision: Claude for the Developer, 2026-12-26, PROVISIONAL.
   23. 0.16.0 · 2026-12-29 · one criterion (XC-27) and two test cases (TC-113, TC-114) more: speed and memory of the engine with the full data set.
   24. 0.17.0 · 2026-12-29 · one criterion (XC-28) and 14 test cases (TC-115 to TC-128) more: the share of planted changes that the engine tests notice, and the edges of the rules that no quick test looked at.
   25. 0.17.1 · 2026-12-29 · XC-25 has an outcome (5) and two test cases (TC-129, TC-130) more, after audit E69: each operation gives its success at least once, and a renamed operation is found.
+  26. 0.18.0 · 2026-12-29 · one criterion (XC-29) and five test cases (TC-131 to TC-135) more: the list no longer works out the rating story, which it never shows.
 
 ### Old and new numbers
 
