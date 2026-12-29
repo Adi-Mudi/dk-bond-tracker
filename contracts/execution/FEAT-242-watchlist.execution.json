@@ -1,0 +1,94 @@
+{
+ "id": "FEAT-242-execution",
+ "title": "The Watchlist page (FEAT-242 and its neighbours) — execution record",
+ "version": "0.1.0+watchlist-page",
+ "status": "engine and app built; tested against the contract, each on its own side",
+ "owner": "Claude (tech lead); signed by the Developer",
+ "date": "2026-12-29",
+ "updatedOn": "2026-12-29",
+ "feature": "FEAT-242",
+ "spec": [
+  {
+   "file": "docs/specs/FEAT-242.md",
+   "version": "0.9.1"
+  },
+  {
+   "file": "docs/specs/FEAT-237.md",
+   "version": "0.8.1"
+  },
+  {
+   "file": "docs/specs/FEAT-240.md",
+   "version": "0.15.1"
+  }
+ ],
+ "contract": {
+  "file": "contracts/openapi.yaml",
+  "version": "0.7.0-dev.10",
+  "operations": [
+   "lookupIsin",
+   "getWatchDetail",
+   "getWatchMonths",
+   "getLiquidity",
+   "getBonds",
+   "setWatchSort",
+   "createBond",
+   "updateBond",
+   "deleteWatchBond",
+   "markChangesSeen",
+   "refreshWatchlist",
+   "getSyncState",
+   "getAlerts",
+   "dismissAlert"
+  ],
+  "changes": "CR-API-24 to CR-API-31, contracts/changelog.json"
+ },
+ "mock": "the app tests use a stand-in written by hand, apps/frontend/test/features/watchlist/watchlist_fake.dart; make mock (Prism) exists and no test uses it (issue 504)",
+ "generators": [
+  {
+   "for": "app client",
+   "run": "config/scripts/gen_api_client.py",
+   "result": "apps/frontend/lib/core/network/generated/"
+  },
+  {
+   "for": "engine request checks",
+   "run": "config/scripts/gen_request_checks.py",
+   "result": "apps/backend/src/shared/http/operations.json"
+  }
+ ],
+ "test_runs": [
+  {
+   "date": "2026-12-28",
+   "what": "GitHub run 52365755450 on 8947890c",
+   "result": "red: 9 failed, 6 errors, 3,646 passed"
+  },
+  {
+   "date": "2026-12-28",
+   "what": "GitHub run 52367645784 on 6899e98d, engine tests",
+   "result": "3,663 passed"
+  },
+  {
+   "date": "2026-12-28",
+   "what": "GitHub run 52367645784 on 6899e98d, app tests",
+   "result": "894 passed"
+  },
+  {
+   "date": "2026-12-29",
+   "what": "GitHub run 52417746113 on 5092f331, engine tests, app tests and Android build",
+   "result": "green; 3,667 engine tests passed"
+  }
+ ],
+ "errors_tested": [
+  "validationError 400",
+  "authRequired 401",
+  "notFound 404",
+  "conflict 409",
+  "conflict 412",
+  "rateLimited 429",
+  "internalError 500",
+  "fetchFailed 502"
+ ],
+ "open": [
+  "app and real engine together: only Fetch; the journeys of pull request 541 cover the rest"
+ ],
+ "differences_found": []
+}

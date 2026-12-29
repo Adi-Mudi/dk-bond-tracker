@@ -13,6 +13,7 @@ from backend.src.features.sync.gateways import client
 from backend.src.features.sync.market import Market
 from backend.src.shared import logging as log
 
+MEASURED = pytest.StashKey[list[str]]()
 LOCAL = ("127.0.0.1", "localhost", "::1", "", None)
 
 
@@ -50,6 +51,17 @@ def quick_waits(monkeypatch):
 def no_market_days(monkeypatch):
     """Only the tests of the trading days read them; they start the reading by market_help.START."""
     monkeypatch.setattr(Market, "start", lambda market: None)
+
+
+@pytest.fixture
+def measured(request):
+    """Takes a line with a number for the end of the test log, where a passing test is silent."""
+    return request.config.stash.setdefault(MEASURED, []).append
+
+
+def pytest_terminal_summary(terminalreporter, config):
+    for line in config.stash.get(MEASURED, []):
+        terminalreporter.write_line(f"measured: {line}")
 
 
 @pytest.fixture

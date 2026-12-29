@@ -1,7 +1,7 @@
 {
  "id": "FEAT-242-contract-verification",
  "title": "FEAT-242 — contract verification checklist",
- "version": "0.1.0-dev.1+watchlist-record",
+ "version": "0.1.0+watchlist-record",
  "status": "answered by Claude (Builder 2); audits by AGY and Kimi pending",
  "owner": "Claude (tech lead); signed by the Developer",
  "date": "2026-12-29",
@@ -18,9 +18,9 @@
  "work_order_step": "17 (Full testing)",
  "rule": "one row per point of the named subtabs, each with a reason; pass, partial (the issue that closes it, or adapted: the project decision it follows), pending (the later step, feature or issue that closes it) or n/a (why it does not apply); a point set once for the project points to the project's answer (AGENTS.md Feature sequence)",
  "counts": {
-  "pending": 56,
-  "partial": 77,
-  "pass": 158,
+  "partial": 74,
+  "pending": 39,
+  "pass": 178,
   "n/a": 108
  },
  "items": [
@@ -28,11 +28,11 @@
    "subtab": "Scope & Entry",
    "id": "1.1",
    "title": "CONTRACT LOCK BASELINE TAGGED",
-   "status": "pending",
+   "status": "partial",
    "evidence": [
-    "contracts/locks/contract-baseline.json"
+    "contracts/locks/contract-baseline.json#contract_version"
    ],
-   "note": "the baseline names an older contract, Complete step"
+   "note": "the baseline names the present contract and its files; the tag comes with the release — Complete step"
   },
   {
    "subtab": "Scope & Entry",
@@ -80,9 +80,9 @@
    "title": "FEATURE SPEC APPROVED",
    "status": "partial",
    "evidence": [
-    "docs/specs/FEAT-242.md#Approval of the whole spec"
+    "docs/specs/FEAT-242.md#in review since"
    ],
-   "note": "GAP: the specs are Draft — Full testing step"
+   "note": "the three specs are In review with their results, PROVISIONAL; the verdict waits for the audit of the final commit — Full testing step"
   },
   {
    "subtab": "Scope & Entry",
@@ -118,11 +118,11 @@
    "subtab": "Scope & Entry",
    "id": "2.1",
    "title": "PLAN FILE EXISTS",
-   "status": "pending",
+   "status": "pass",
    "evidence": [
-    "docs/verification/README.md"
+    "docs/verification/FEAT-242-plan.json"
    ],
-   "note": "GAP: no plan file docs/verification for FEAT-242, Full testing step"
+   "note": "the plan for the whole Watchlist page"
   },
   {
    "subtab": "Scope & Entry",
@@ -138,11 +138,12 @@
    "subtab": "Scope & Entry",
    "id": "2.3",
    "title": "RUN SETS PER TRIGGER",
-   "status": "partial",
+   "status": "pass",
    "evidence": [
+    "docs/verification/FEAT-242-plan.json#runs",
     ".github/workflows/code-checks.yml"
    ],
-   "note": "every push runs everything; no plan names other sets — Full testing step"
+   "note": "every push, and the release"
   },
   {
    "subtab": "Scope & Entry",
@@ -168,21 +169,21 @@
    "subtab": "Scope & Entry",
    "id": "2.6",
    "title": "RISK TIER PER CONTRACT",
-   "status": "pending",
+   "status": "pass",
    "evidence": [
-    "docs/verification/README.md"
+    "docs/verification/FEAT-242-plan.json#risk"
    ],
-   "note": "no tier written: no plan file docs/verification for FEAT-242, Full testing step"
+   "note": "higher than FEAT-009: the page writes the owner's rows and version 3 rebuilds a table"
   },
   {
    "subtab": "Scope & Entry",
    "id": "2.7",
    "title": "TEST DESIGN TECHNIQUES NAMED",
-   "status": "pending",
+   "status": "pass",
    "evidence": [
-    "docs/verification/README.md"
+    "docs/verification/FEAT-242-plan.json#techniques"
    ],
-   "note": "not named: no plan file docs/verification for FEAT-242, Full testing step"
+   "note": "named for operations, database, websites and page"
   },
   {
    "subtab": "Scope & Entry",
@@ -218,11 +219,11 @@
    "subtab": "Scope & Entry",
    "id": "2.11",
    "title": "CONTRACT ELEMENT INVENTORY",
-   "status": "pending",
+   "status": "pass",
    "evidence": [
-    "docs/verification/README.md"
+    "docs/verification/FEAT-242-elements.json"
    ],
-   "note": "GAP: no list of the operations with their tests, Full testing step"
+   "note": "14 operations, 3 database versions and the page, each with its test files"
   },
   {
    "subtab": "Scope & Entry",
@@ -271,9 +272,9 @@
    "title": "PLAN REVIEWED",
    "status": "pending",
    "evidence": [
-    "AGENTS.md"
+    "docs/verification/FEAT-242-plan.json#status"
    ],
-   "note": "no plan file docs/verification for FEAT-242, Full testing step"
+   "note": "read by the auditors with the final commit, Full testing step"
   },
   {
    "subtab": "Scope & Entry",
@@ -392,11 +393,11 @@
    "subtab": "Scope & Entry",
    "id": "4.3",
    "title": "BUILD UNDER TEST",
-   "status": "partial",
+   "status": "pass",
    "evidence": [
-    "docs/build/features/FEAT-242/contract-verification.json"
+    "docs/verification/FEAT-242-report.json#build"
    ],
-   "note": "the runs name their commit on GitHub; no report collects them — Full testing step"
+   "note": "commit, contract and database version stand in the report"
   },
   {
    "subtab": "Scope & Entry",
@@ -556,11 +557,11 @@
    "subtab": "Scope & Entry",
    "id": "5.6",
    "title": "VIRTUALISED DEPENDENCIES MARKED",
-   "status": "partial",
+   "status": "pass",
    "evidence": [
-    "apps/backend/tests/conftest.py"
+    "docs/verification/FEAT-242-report.json#replaced"
    ],
-   "note": "the websites are replaced by saved answers; no report lists it — Full testing step"
+   "note": "the websites and the day files of NSE, by their saved answers"
   },
   {
    "subtab": "Scope & Entry",
@@ -708,11 +709,11 @@
    "subtab": "Scope & Entry",
    "id": "7.1",
    "title": "VERIFYING AGAINST A DRAFT",
-   "status": "pending",
+   "status": "partial",
    "evidence": [
-    "contracts/locks/contract-baseline.json"
+    "contracts/locks/contract-baseline.json#contract_version"
    ],
-   "note": "the contract is not frozen at 0.7.0, Complete step"
+   "note": "the baseline names the working version 0.7.0-dev.10; it is frozen with the release — Complete step"
   },
   {
    "subtab": "Scope & Entry",
@@ -728,21 +729,21 @@
    "subtab": "Scope & Entry",
    "id": "7.3",
    "title": "PLAN WRITTEN AFTER THE RUN",
-   "status": "pending",
+   "status": "partial",
    "evidence": [
-    "docs/verification/README.md"
+    "docs/verification/FEAT-242-plan.json#written"
    ],
-   "note": "GAP: tests ran before a plan exists, Full testing step"
+   "note": "the plan was written after the runs and says so; the exit values are older than the runs — Full testing step"
   },
   {
    "subtab": "Scope & Entry",
    "id": "7.4",
    "title": "BUILD NOT IDENTIFIED",
-   "status": "partial",
+   "status": "pass",
    "evidence": [
-    "docs/build/features/FEAT-242/contract-verification.json"
+    "docs/verification/FEAT-242-report.json#build"
    ],
-   "note": "runs name the commit; no report — Full testing step"
+   "note": "avoided: the report names commit and run"
   },
   {
    "subtab": "Scope & Entry",
@@ -768,11 +769,11 @@
    "subtab": "Scope & Entry",
    "id": "7.7",
    "title": "ELEMENTS WITHOUT TESTS",
-   "status": "pending",
+   "status": "pass",
    "evidence": [
-    "docs/verification/README.md"
+    "docs/verification/FEAT-242-elements.json"
    ],
-   "note": "no list to compare with, Full testing step"
+   "note": "avoided: every element of the list has a test; the two gaps are named there"
   },
   {
    "subtab": "Scope & Entry",
@@ -800,9 +801,9 @@
    "title": "SCOPE GATE SIGNED",
    "status": "pending",
    "evidence": [
-    "docs/verification/README.md"
+    "docs/verification/FEAT-242-plan.json"
    ],
-   "note": "not signed: no plan file docs/verification for FEAT-242, Full testing step"
+   "note": "the plan is there; signed after the audits, Full testing step"
   },
   {
    "subtab": "Conformance per Stage",
@@ -810,9 +811,9 @@
    "title": "SCOPE SIGN-OFF PRESENT",
    "status": "pending",
    "evidence": [
-    "docs/verification/README.md"
+    "docs/verification/FEAT-242-plan.json"
    ],
-   "note": "no plan to sign, Full testing step"
+   "note": "the plan is there, not signed before the audits, Full testing step"
   },
   {
    "subtab": "Conformance per Stage",
@@ -3141,11 +3142,11 @@
    "subtab": "Runtime, Defects & Evidence",
    "id": "4.1",
    "title": "MISMATCH = DEFECT",
-   "status": "partial",
+   "status": "pass",
    "evidence": [
-    ".github/workflows/code-checks.yml"
+    "docs/verification/FEAT-242-report.json#defects"
    ],
-   "note": "failures stand in the runs on GitHub and in the commits, not in a list — Full testing step"
+   "note": "three defects of the last round are in the list"
   },
   {
    "subtab": "Runtime, Defects & Evidence",
@@ -3161,11 +3162,11 @@
    "subtab": "Runtime, Defects & Evidence",
    "id": "4.3",
    "title": "SEVERITY AND OWNER",
-   "status": "partial",
+   "status": "pass",
    "evidence": [
-    "docs/verification/README.md"
+    "docs/verification/FEAT-242-report.json#severity"
    ],
-   "note": "no list with weight and owner — Full testing step"
+   "note": "weight and owner for each"
   },
   {
    "subtab": "Runtime, Defects & Evidence",
@@ -3201,11 +3202,11 @@
    "subtab": "Runtime, Defects & Evidence",
    "id": "4.7",
    "title": "ROOT CAUSE CLASSIFIED",
-   "status": "partial",
+   "status": "pass",
    "evidence": [
-    "docs/verification/README.md"
+    "docs/verification/FEAT-242-report.json#cause"
    ],
-   "note": "causes stand in the commits only — Full testing step"
+   "note": "the cause stands with each defect"
   },
   {
    "subtab": "Runtime, Defects & Evidence",
@@ -3221,11 +3222,11 @@
    "subtab": "Runtime, Defects & Evidence",
    "id": "4.9",
    "title": "DEFECT RECORD FIELDS",
-   "status": "partial",
+   "status": "pass",
    "evidence": [
-    "docs/verification/README.md"
+    "docs/verification/FEAT-242-report.json#defects"
    ],
-   "note": "not collected — Full testing step"
+   "note": "the fields of FEAT-009"
   },
   {
    "subtab": "Runtime, Defects & Evidence",
@@ -3321,21 +3322,21 @@
    "subtab": "Runtime, Defects & Evidence",
    "id": "5.2",
    "title": "REPORT STORED",
-   "status": "pending",
+   "status": "pass",
    "evidence": [
-    "docs/verification/README.md"
+    "docs/verification/FEAT-242-report.json"
    ],
-   "note": "GAP: no report file docs/verification for FEAT-242, Full testing step"
+   "note": "the report names results, coverage, how to run it again and the runs on GitHub"
   },
   {
    "subtab": "Runtime, Defects & Evidence",
    "id": "5.3",
    "title": "COVERAGE STATED",
-   "status": "pending",
+   "status": "pass",
    "evidence": [
-    "docs/verification/README.md"
+    "docs/verification/FEAT-242-report.json"
    ],
-   "note": "GAP: no report file docs/verification for FEAT-242, Full testing step"
+   "note": "the report names results, coverage, how to run it again and the runs on GitHub"
   },
   {
    "subtab": "Runtime, Defects & Evidence",
@@ -3371,11 +3372,11 @@
    "subtab": "Runtime, Defects & Evidence",
    "id": "5.7",
    "title": "COMPLETION REPORT",
-   "status": "pending",
+   "status": "partial",
    "evidence": [
-    "docs/verification/README.md"
+    "docs/verification/FEAT-242-report.json#open"
    ],
-   "note": "GAP: no report file docs/verification for FEAT-242, Full testing step"
+   "note": "written; it closes when its open points are done — Full testing step"
   },
   {
    "subtab": "Runtime, Defects & Evidence",
@@ -3421,11 +3422,11 @@
    "subtab": "Runtime, Defects & Evidence",
    "id": "5.12",
    "title": "COVERAGE NUMBERS",
-   "status": "pending",
+   "status": "pass",
    "evidence": [
-    "docs/verification/README.md"
+    "docs/verification/FEAT-242-report.json"
    ],
-   "note": "GAP: no report file docs/verification for FEAT-242, Full testing step"
+   "note": "the report names results, coverage, how to run it again and the runs on GitHub"
   },
   {
    "subtab": "Runtime, Defects & Evidence",
@@ -3441,21 +3442,21 @@
    "subtab": "Runtime, Defects & Evidence",
    "id": "5.14",
    "title": "RE-RUN COMMAND RECORDED",
-   "status": "pending",
+   "status": "pass",
    "evidence": [
-    "docs/verification/README.md"
+    "docs/verification/FEAT-242-report.json"
    ],
-   "note": "GAP: no report file docs/verification for FEAT-242, Full testing step"
+   "note": "the report names results, coverage, how to run it again and the runs on GitHub"
   },
   {
    "subtab": "Runtime, Defects & Evidence",
    "id": "5.15",
    "title": "EVIDENCE INDEX",
-   "status": "pending",
+   "status": "pass",
    "evidence": [
-    "docs/verification/README.md"
+    "docs/verification/FEAT-242-report.json"
    ],
-   "note": "GAP: no report file docs/verification for FEAT-242, Full testing step"
+   "note": "the report names results, coverage, how to run it again and the runs on GitHub"
   },
   {
    "subtab": "Runtime, Defects & Evidence",
@@ -3471,11 +3472,11 @@
    "subtab": "Runtime, Defects & Evidence",
    "id": "5.17",
    "title": "DEFECT METRICS",
-   "status": "pending",
+   "status": "pass",
    "evidence": [
-    "docs/verification/README.md"
+    "docs/verification/FEAT-242-report.json#defects"
    ],
-   "note": "GAP: no report file docs/verification for FEAT-242, Full testing step"
+   "note": "three, all closed"
   },
   {
    "subtab": "Runtime, Defects & Evidence",
@@ -3593,29 +3594,29 @@
    "title": "THREE GATES SIGNED",
    "status": "pending",
    "evidence": [
-    "docs/verification/README.md"
+    "docs/verification/FEAT-242-report.json"
    ],
-   "note": "no report file docs/verification for FEAT-242; the gates are signed after the audits, Full testing step"
+   "note": "the gates are signed after the audits, Full testing step"
   },
   {
    "subtab": "Errors & Go / No-go",
    "id": "1.2",
    "title": "REPORT COMPLETE",
-   "status": "pending",
+   "status": "partial",
    "evidence": [
-    "docs/verification/README.md"
+    "docs/verification/FEAT-242-report.json#open"
    ],
-   "note": "no report file docs/verification for FEAT-242; the gates are signed after the audits, Full testing step"
+   "note": "five open points are named in it — Full testing step"
   },
   {
    "subtab": "Errors & Go / No-go",
    "id": "1.3",
    "title": "DEFECT LIST CURRENT",
-   "status": "pending",
+   "status": "pass",
    "evidence": [
-    "docs/verification/README.md"
+    "docs/verification/FEAT-242-report.json#defects"
    ],
-   "note": "no report file docs/verification for FEAT-242; the gates are signed after the audits, Full testing step"
+   "note": "the list is of 2026-12-29"
   },
   {
    "subtab": "Errors & Go / No-go",

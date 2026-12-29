@@ -10,6 +10,30 @@ APK="$(realpath "${2:?usage: update_test.sh <older source> <apk of the journeys>
 cp "$ROOT/config/scripts/build_android.sh" "$OLDER/config/scripts/build_android.sh"
 cp "$ROOT/apps/backend/tests/journey_engine.py" "$OLDER/apps/backend/tests/journey_engine.py"
 mkdir -p "$OLDER/apps/frontend/integration_test"
-printf "import 'package:app/main.dart' as app;\n\nvoid main() => app.main();\n" > "$OLDER/apps/frontend/integration_test/journeys_test.dart"
+# The app takes the key of its engine and deletes the file; here it is handed on, so that the bonds can be saved.
+cat > "$OLDER/apps/frontend/integration_test/journeys_test.dart" <<'DART'
+import 'dart:io';
+
+import 'package:app/core/network/engine.dart';
+import 'package:flutter/widgets.dart';
+import 'package:path_provider/path_provider.dart';
+import 'package:serious_python/serious_python.dart';
+
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  runApp(const SizedBox.expand());
+  final data = await getApplicationSupportDirectory();
+  final engine = Engine(
+    dataDir: data,
+    limit: const Duration(seconds: 90),
+    run: (environment) async {
+      final problem = await SeriousPython.run(environmentVariables: environment);
+      if (problem != null) throw StateError(problem);
+    },
+  );
+  await engine.start(release: false);
+  File('${data.path}/journey-nonce').writeAsStringSync(engine.nonce);
+}
+DART
 DKBT_JOURNEYS_FOR=phone DKBT_JOURNEYS_PROCESSOR=android-x64 bash "$OLDER/config/scripts/build_android.sh" journeys
 bash "$ROOT/config/scripts/journeys.sh" "$APK" older "$OLDER/apps/frontend/build/app/outputs/flutter-apk/app-debug.apk"

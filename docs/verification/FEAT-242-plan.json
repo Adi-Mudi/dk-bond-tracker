@@ -1,0 +1,131 @@
+{
+ "id": "FEAT-242-verification-plan",
+ "title": "FEAT-242 and the Watchlist page — contract verification plan",
+ "version": "0.1.0+watchlist-page",
+ "status": "PROVISIONAL, written by Claude for the Developer; the audit of the final commit and the signature are open",
+ "owner": "Claude (tech lead); signed by the Developer",
+ "date": "2026-12-29",
+ "updatedOn": "2026-12-29",
+ "feature": "FEAT-242",
+ "written": "on 2026-12-29, after the tests had run; the exit values come from the test plan and the specs, which stood before",
+ "covers": [
+  "FEAT-237",
+  "FEAT-240",
+  "FEAT-242",
+  "FEAT-243",
+  "FEAT-047",
+  "and the other features of the Watchlist page"
+ ],
+ "scope": {
+  "contract": "contracts/openapi.yaml 0.7.0-dev.10",
+  "operations": [
+   "lookupIsin",
+   "getWatchDetail",
+   "getWatchMonths",
+   "getLiquidity",
+   "getBonds",
+   "setWatchSort",
+   "createBond",
+   "updateBond",
+   "deleteWatchBond",
+   "markChangesSeen",
+   "refreshWatchlist",
+   "getSyncState",
+   "getAlerts",
+   "dismissAlert"
+  ],
+  "stages": [
+   "external API",
+   "app client",
+   "engine layers",
+   "database, versions 3 to 5",
+   "the websites and the day files of NSE",
+   "the pages Watchlist, Add form and Details",
+   "the share window"
+  ]
+ },
+ "out_of_scope": [
+  "accounts and roles: one owner on one phone",
+  "messages, queues and events: none",
+  "staging server: none, the engine runs inside the app",
+  "Move to Portfolio: a later feature",
+  "TalkBack: retired by the Developer, 2026-12-28"
+ ],
+ "risk": "internal contract. Higher than FEAT-009: the page writes the owner's own rows (Save, change, Remove), and database version 3 rebuilds a table (High in the migration plan)",
+ "environments": [
+  "GitHub Actions: Python 3.13, flutter test, Android build",
+  "Android 9 and Android 16 emulators, by the journeys of pull request 541",
+  "phone 1dffcaf1, Android 10"
+ ],
+ "data": "saved public answers of the websites (apps/backend/tests/fixtures, design/integration/fixtures) and made-up ISINs; no data of the owner",
+ "tools": [
+  "Spectral",
+  "oasdiff",
+  "Schemathesis 4.36.1",
+  "import-linter",
+  "mypy strict",
+  "pytest",
+  "flutter test"
+ ],
+ "techniques": {
+  "api": [
+   "every answer of the engine tests is compared with the contract",
+   "wrong requests",
+   "boundary values",
+   "generated requests for lookupIsin and getHealth only"
+  ],
+  "database": [
+   "upgrade from versions 2, 3 and 4",
+   "a stop in the middle",
+   "wrong rows refused"
+  ],
+  "websites": [
+   "saved answers",
+   "faults"
+  ],
+  "page": [
+   "states",
+   "boundary values",
+   "large letters",
+   "the layout lock"
+  ]
+ },
+ "order": [
+  "lint and types",
+  "document checks",
+  "engine and app tests",
+  "contract tests",
+  "Android build",
+  "journeys on the emulators",
+  "phone"
+ ],
+ "runs": {
+  "push": "everything on GitHub except the phone; nothing on the computer (the Developer, 2026-12-27)",
+  "release": "everything, with the release build on the phone"
+ },
+ "again_when": [
+  "a new contract version",
+  "a new database version",
+  "a tool or package update",
+  "a website changes its page",
+  "every release"
+ ],
+ "exit_values": [
+  "0 differences from the contract",
+  "all tests pass",
+  "0 open defects of level critical or major",
+  "80 % or more of the changed lines tested",
+  "an upgrade keeps every row",
+  "storing one Fetch p95 300 ms or less (FEAT-237 TC-33)",
+  "reads p95 200 ms or less (test plan 9.1)",
+  "engine 150 MB or less (test plan 9.1)"
+ ],
+ "roles": {
+  "verification": "Claude, helper Builder 2",
+  "contract_owner": "the Developer",
+  "review": [
+   "the audit of the final commit, by the Dual-Auditor Dispatch Rule"
+  ],
+  "decision": "the Developer, at Stop 2: go, go with conditions, or no-go"
+ }
+}

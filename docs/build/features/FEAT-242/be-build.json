@@ -1,7 +1,7 @@
 {
  "id": "FEAT-242-be-build",
  "title": "FEAT-242 — be build checklist",
- "version": "0.1.0-dev.1+watchlist-record",
+ "version": "0.1.0+watchlist-record",
  "status": "answered by Claude (Builder 2); audits by AGY and Kimi pending",
  "owner": "Claude (tech lead); signed by the Developer",
  "date": "2026-12-29",
@@ -23,8 +23,8 @@
  "work_order_step": "10 (Engine)",
  "rule": "one row per point of the named subtabs, each with a reason; pass, partial (the issue that closes it, or adapted: the project decision it follows), pending (the later step, feature or issue that closes it) or n/a (why it does not apply); a point set once for the project points to the project's answer (AGENTS.md Feature sequence)",
  "counts": {
-  "pass": 192,
-  "partial": 89,
+  "pass": 193,
+  "partial": 88,
   "pending": 6,
   "n/a": 117
  },
@@ -129,9 +129,9 @@
    "title": "HIGH-RISK WORK REVIEWED TWICE",
    "status": "pending",
    "evidence": [
-    "docs/specs/FEAT-242.md#not started"
+    "docs/specs/FEAT-242.md#in review since"
    ],
-   "note": "the audits by AGY and Kimi of the last designs have not begun, Full testing step"
+   "note": "the audits of the final commit have not begun, Full testing step"
   },
   {
    "subtab": "Overview",
@@ -704,9 +704,9 @@
    "title": "SPEC LOCKED FOR THE FEATURE",
    "status": "partial",
    "evidence": [
-    "contracts/openapi.yaml"
+    "contracts/locks/contract-baseline.json#contract_version"
    ],
-   "note": "contract 0.7.0-dev.10 is a working version, its lock names an older text — Complete step"
+   "note": "the baseline names the present contract; it is a working version until the release — Complete step"
   },
   {
    "subtab": "API & validation",
@@ -1351,12 +1351,12 @@
    "subtab": "Data access & transactions",
    "id": "3.1",
    "title": "LISTED OPERATIONS ONLY",
-   "status": "partial",
+   "status": "pass",
    "evidence": [
-    "contracts/layer_contract.json",
+    "contracts/layer_contract.json#in_code",
     "apps/backend/src/features/watchlist/repository.py"
    ],
-   "note": "GAP: the operations are there, but four method names differ between the layer contract and the code (see contract-build, Level 2, 5.5) — Full testing step"
+   "note": "every operation is there; where the name in the code differs, the layer contract names it"
   },
   {
    "subtab": "Data access & transactions",
@@ -1395,9 +1395,9 @@
    "title": "NO N+1",
    "status": "partial",
    "evidence": [
-    "apps/backend/src/features/watchlist/service.py#all_watched"
+    "apps/backend/tests/test_feat022_ledger.py#test_FEAT022_AC2_TC12"
    ],
-   "note": "GAP: the page asks bond by bond for facts, trades and changes (N+1), and no test fixes the number of queries — Full testing step"
+   "note": "found N+1: 7 queries for each bond plus 3: 10 with 1 bond, 703 with 100 (147 ms on GitHub, run 52417746113); the number is fixed by a test, joining is open — Full testing step"
   },
   {
    "subtab": "Data access & transactions",
@@ -1683,7 +1683,7 @@
    "evidence": [
     "docs/build/features/FEAT-242/be-build.json"
    ],
-   "note": "built; 3.1 and 3.5 are open — Full testing step"
+   "note": "built; 3.5 is open — Full testing step"
   },
   {
    "subtab": "Auth & security",

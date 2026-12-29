@@ -1,7 +1,7 @@
 {
  "id": "FEAT-242-contract-build",
  "title": "FEAT-242 — contract build checklist",
- "version": "0.1.0-dev.1+watchlist-record",
+ "version": "0.1.0+watchlist-record",
  "status": "answered by Claude (Builder 2) for contract 0.7.0; audits by AGY and Kimi pending",
  "owner": "Claude (tech lead); signed by the Developer",
  "date": "2026-12-29",
@@ -20,10 +20,10 @@
  "work_order_step": "8 (Plan)",
  "rule": "one row per point of the named subtabs, each with a reason; pass, partial (the issue that closes it, or adapted: the project decision it follows), pending (the later step, feature or issue that closes it) or n/a (why it does not apply); a point set once for the project points to the project's answer (AGENTS.md Feature sequence)",
  "counts": {
-  "pass": 212,
-  "partial": 87,
+  "pass": 217,
+  "partial": 84,
   "n/a": 30,
-  "pending": 6
+  "pending": 4
  },
  "items": [
   {
@@ -73,11 +73,11 @@
    "title": "FEATURE REACHED STEP 3",
    "status": "partial",
    "evidence": [
-    "docs/specs/FEAT-242.md#not started",
-    "docs/specs/FEAT-240.md#not started",
-    "docs/specs/FEAT-237.md#not started"
+    "docs/specs/FEAT-242.md#in review since",
+    "docs/specs/FEAT-240.md#in review since",
+    "docs/specs/FEAT-237.md#in review since"
    ],
-   "note": "GAP: the three specs are Draft and say \"spec version reviewed: none yet, not started\", but the contract and the code are built; the outlines were approved PROVISIONAL — Full testing step"
+   "note": "the three specs are In review with their results, PROVISIONAL; contract and code were built before a verdict, which waits for the audit — Full testing step"
   },
   {
    "subtab": "Overview",
@@ -149,9 +149,9 @@
    "title": "LEVELS LOCKED BEFORE EXECUTION",
    "status": "partial",
    "evidence": [
-    "contracts/locks/contract-baseline.json"
+    "contracts/locks/contract-baseline.json#contract_version"
    ],
-   "note": "GAP: the baseline still names contract 0.7.0+asset-cover-and-rating-messages, openapi.yaml is at 0.7.0-dev.10+watchlist-page; no level was locked before the code — Complete step"
+   "note": "the baseline names the present contract; no level was locked before the code — Complete step"
   },
   {
    "subtab": "Overview",
@@ -1626,12 +1626,13 @@
    "subtab": "Level 2 · Controller ↔ Service",
    "id": "5.5",
    "title": "SERVICE INTERFACE DOCUMENTED",
-   "status": "partial",
+   "status": "pass",
    "evidence": [
-    "contracts/layer_contract.json",
+    "contracts/layer_contract.json#in_code",
+    "contracts/layer_contract.json#2_method_contracts",
     "apps/backend/src/features/watchlist/service.py"
    ],
-   "note": "GAP: the layer contract still says lookup_isin saves nothing, but each Fetch stores facts since FEAT-237; and get_bonds, get_watch_detail, get_watch_months, get_liquidity are named all_watched, watch_detail, watch_months, liquidity in the code — Full testing step"
+   "note": "the layer contract says what a Fetch stores and names the four methods as the code does (CR-API-32)"
   },
   {
    "subtab": "Level 2 · Controller ↔ Service",
@@ -1858,7 +1859,7 @@
    "evidence": [
     "docs/build/features/FEAT-242/contract-build.json"
    ],
-   "note": "approval after the repair of 5.5 — Full testing step"
+   "note": "approval with the audit — Full testing step"
   },
   {
    "subtab": "Level 3 · Service ↔ Repository",
@@ -2122,9 +2123,9 @@
    "title": "FIXED QUERY COUNT",
    "status": "partial",
    "evidence": [
-    "apps/backend/src/features/watchlist/service.py#all_watched"
+    "apps/backend/tests/test_feat022_ledger.py#test_FEAT022_AC2_TC12"
    ],
-   "note": "GAP: the page reads facts, trades and changes bond by bond: four or more queries for each watched bond (N+1), and no test counts them; small numbers on one phone — Full testing step"
+   "note": "found N+1: 7 queries for each bond plus 3: 10 with 1 bond, 703 with 100 (147 ms on GitHub, run 52417746113); the test stops a higher number; joining them is open — Full testing step"
   },
   {
    "subtab": "Level 3 · Service ↔ Repository",
@@ -2348,9 +2349,9 @@
    "title": "N+1 QUERIES",
    "status": "partial",
    "evidence": [
-    "apps/backend/src/features/watchlist/service.py#all_watched"
+    "apps/backend/tests/test_feat022_ledger.py#QUERIES_OF_A_BOND"
    ],
-   "note": "found: one set of queries for each bond of the page, see 5.2 — Full testing step"
+   "note": "counted, see 5.2; not joined yet — Full testing step"
   },
   {
    "subtab": "Level 3 · Service ↔ Repository",
@@ -2686,11 +2687,11 @@
    "subtab": "Level 4 · Repository ↔ Database",
    "id": "5.8",
    "title": "BACKFILL TIMED",
-   "status": "partial",
+   "status": "pass",
    "evidence": [
-    "docs/specs/FEAT-237.md#Batches"
+    "apps/backend/tests/test_feat047_version_5.py#test_FEAT047_XC4_TC53"
    ],
-   "note": "the old ratings are copied in one go; the time on data of ten years is not measured for version 3 — Full testing step"
+   "note": "500 bonds and 10,000 payments from version 2 to 5 in 0.10 s with the safety copy, every row kept (GitHub run 52417746113)"
   },
   {
    "subtab": "Level 4 · Repository ↔ Database",
@@ -2924,9 +2925,9 @@
    "title": "FOUR LEVELS LOCKED",
    "status": "partial",
    "evidence": [
-    "contracts/locks/contract-baseline.json"
+    "contracts/locks/contract-baseline.json#contract_version"
    ],
-   "note": "the levels are answered here, the baseline is older than the contract — Complete step"
+   "note": "the levels are answered here and the baseline names the present contract; the signature waits for the audit — Complete step"
   },
   {
    "subtab": "Execution",
@@ -3028,11 +3029,11 @@
    "subtab": "Execution",
    "id": "3.1",
    "title": "EXECUTION RECORD FILE NAME FOLLOWS THE RULE: FEAT-NNN-[FEATURE-NAME].EXECUTION.JSON",
-   "status": "partial",
+   "status": "pass",
    "evidence": [
-    "contracts/execution/README.md"
+    "contracts/execution/FEAT-242-watchlist.execution.json"
    ],
-   "note": "GAP: there is no execution record for the Watchlist, only the one of FEAT-009 — Complete step"
+   "note": "the record of the Watchlist page, with its 14 operations"
   },
   {
    "subtab": "Execution",
@@ -3378,11 +3379,11 @@
    "subtab": "Execution",
    "id": "5.5",
    "title": "EXECUTION RECORD COMPLETE",
-   "status": "pending",
+   "status": "pass",
    "evidence": [
-    "contracts/execution/README.md"
+    "contracts/execution/FEAT-242-watchlist.execution.json"
    ],
-   "note": "the execution record is missing (3.1), Complete step"
+   "note": "written on 2026-12-29"
   },
   {
    "subtab": "Execution",
@@ -3398,11 +3399,12 @@
    "subtab": "Execution",
    "id": "5.7",
    "title": "EVIDENCE HANDED TO CONTRACT VERIFICATION",
-   "status": "pending",
+   "status": "pass",
    "evidence": [
-    "docs/verification/README.md"
+    "docs/verification/FEAT-242-plan.json",
+    "docs/verification/FEAT-242-report.json"
    ],
-   "note": "there is no FEAT-242 plan and report yet, Full testing step"
+   "note": "plan, list and report exist, PROVISIONAL"
   },
   {
    "subtab": "Execution",
@@ -3482,7 +3484,7 @@
    "evidence": [
     "docs/build/features/FEAT-242/contract-build.json"
    ],
-   "note": "answered; 3.1, 3.5, 5.1, 5.4, 5.5 and 5.7 are open — Full testing and Complete steps"
+   "note": "answered; 3.5, 5.1 and 5.4 are open — Full testing and Complete steps"
   },
   {
    "subtab": "Execution",

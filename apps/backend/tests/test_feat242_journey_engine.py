@@ -134,7 +134,7 @@ def test_FEAT242_XC23_TC102_an_update_that_only_adds_a_column_loses_nothing(upda
     ("place", "fault", "said"),
     [
         (1, "UPDATE bond_position SET broker_name = 'Other' WHERE broker_name = 'Grip'", "1 of 3 rows"),
-        (1, "UPDATE bond_position SET own_values = NULL", "1 of 3 rows"),
+        (1, "UPDATE bond_position SET own_values = NULL WHERE own_values IS NOT NULL", "1 of 3 rows"),
         (1, "DROP TABLE alert", "alert: no longer there"),
         (1, "PRAGMA user_version = 1", "stayed at version"),
         (2, "UPDATE bond_position SET broker_name = 'Other' WHERE broker_name = 'Grip'", "safety copy, bond_position"),

@@ -4,6 +4,44 @@ All notable changes to this project are documented in this file. The format is b
 
 ## [Unreleased]
 
+## [3.0.0] - 2026-12-29 — 3.0.0+feat-242-the-final-watchlist-page
+
+### Changed
+
+- watchlist: FEAT-242 one shared filter chip (efb27222)
+- watchlist: FEAT-242 one shared filter chip (f3259c14)
+- watchlist: FEAT-242 split Details, repair three tests (b9e3b481)
+- **BREAKING** watchlist: FEAT-242 the final Watchlist page (3132d631)
+
+### Added
+
+- watchlist: FEAT-242 Details without More, changes after a Sync (b32e5470)
+- watchlist: FEAT-242 Details in the groups of the Add form (08277aa9)
+- watchlist: FEAT-242 the Watchlist design 2.4 (0521c263)
+- watchlist: FEAT-242 the Watchlist design 2.3 (2e38653b)
+- watchlist: FEAT-242 the Add form in five cards (7a91a2bc)
+- watchlist: FEAT-242 one outer card for the whole app (9e1ecf8a)
+- watchlist: FEAT-242 a clear outline of the company cards (e7807d2c)
+
+### Fixed
+
+- watchlist: FEAT-246 an unknown listing is asked for at Save (dddd9117)
+- sync: FEAT-047 a wrong clock of the phone hides no change (1379947c)
+- watchlist: FEAT-047 before and now on the light blue of the design (f96958c9)
+- sync: FEAT-047 a change that came back is no news, no lost Fetch (6899e98d)
+- database: FEAT-242 the word list names the column changes seen (8947890c)
+- watchlist: FEAT-242 database tests know version 5, types repaired (9730522a)
+- watchlist: FEAT-246 Expected Yield back beside Coupon (d2424fed)
+- watchlist: FEAT-240 months in one line, Back closes the sort list (e0b3b6d8)
+- watchlist: FEAT-240 grey words in Rating history (6d6583c7)
+- watchlist: FEAT-242 Save always shows the wrong box (9392a0a4)
+- watchlist: FEAT-246 no guess of the interest credit day (3f588c12)
+- watchlist: FEAT-011 one bond of a company also after a later Sync (d19a2986)
+- watchlist: FEAT-248 last places of the old names after the repair (e67d6837)
+- watchlist: FEAT-011 an own name obeys the company rule at a change (4b510d70)
+- watchlist: FEAT-242 menu in its own file, new tests in the matrix (889a8aff)
+- watchlist: FEAT-007 every dismissed alert has its own Undo time (4b83b4b1)
+
 ## [2.8.2] - 2026-12-26 — 2.8.2+feat-240-plans-wait-for-their
 
 ### Changed

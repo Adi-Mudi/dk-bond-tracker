@@ -4,7 +4,7 @@
 |---|---|
 | Feature | FEAT-242 Edit a fetched value |
 | Spec version | 0.12.0 |
-| Status | Draft |
+| Status | In review |
 | Template | 1.0.0 |
 | User story | As the owner, I want to correct or fill in a fetched fact with my own value and still see what the website says, so that my bond is saved with the facts I know to be right. |
 | Page and design | Watchlist · `design/frontend/stitch/confirmed/watchlist/` · E9 Text input, E8 Buttons, E15 IconButton |
@@ -21,7 +21,7 @@
 | Drafted by | AI (Claude, helper Builder 2); the PM checks every section before review |
 | Outline approval | PROVISIONAL — the answers of the Developer and the review of t2cx, 2026-12-26; final signature at step 6.2 |
 | Reviewer | pending |
-| Content hash | 0c96a13e843eb134acf2cc053866951989b3be5889dc28d833b2b3e7f63143a1 |
+| Content hash | a9afe4c1aaba61dcf113c1980697392fde23ccf9676b7acc3ac70f0f66381b46 |
 
 ## 1. Goal and non-goals
 
@@ -486,8 +486,8 @@ Every case verifies one criterion. Common to all unless a row says otherwise: **
 | FEAT-242.TC-97 | XC-22 | boundary | the websites are down; Wi-Fi and mobile data are off | 1. Fetch. 2. Sync. | No answer; Offline; the saved bonds stay | integration | feature, regression · automated | critical |
 | FEAT-242.TC-98 | XC-22 | boundary | the phone ends the app while the engine writes a Save | 1. Start again. 2. Save again. | every earlier bond is there, nothing half saved, the second Save works | integration | feature, regression · automated | critical |
 | FEAT-242.TC-99 | XC-22 | positive | the saved answers of the journeys | 1. Ask the engine without a phone. | each bond has all facts; a write that is cut stores nothing | integration | feature, regression · automated | critical |
-| FEAT-242.TC-100 | XC-23 | positive | the older app with two bonds, three entries, an own value and an alert | 1. Install the app of today over it. 2. Open the Watchlist and Details. 3. Compare the databases. | everything of before shows; every row and value is there, also in the safety copy | integration | feature, regression · automated | critical |
-| FEAT-242.TC-101 | XC-23 | positive | the updated app | 1. Fetch and Save one more bond. | three bonds | integration | feature, regression · automated | critical |
+| FEAT-242.TC-100 | XC-23 | positive | the older app with two bonds, three entries, an own value and an alert | 1. Install the app of today over it. 2. Open the Watchlist. 3. Compare the databases. | everything of before shows; every row and value is there, also in the safety copy | integration | feature, regression · automated | critical |
+| FEAT-242.TC-101 | XC-23 | positive | the updated app | 1. Open the Details of the bond with the own value. 2. Fetch and Save one more bond. | the own value stands beside the website's; three bonds | integration | feature, regression · automated | critical |
 | FEAT-242.TC-102 | XC-23 | negative | an update that loses, changes or drops something, or an older app without bonds | 1. Compare the databases. | the comparison fails and names the table | integration | feature, regression · automated | critical |
 
 ### Coverage per criterion
@@ -532,7 +532,8 @@ Known coverage gaps: none — every criterion has at least one case.
 
 | TC | Status | Environment | Date | Tester | Defect |
 |---|---|---|---|---|---|
-| TC-1 … TC-50 | unexecuted | — | — | — | — |
+| TC-1 … TC-85 but TC-31 | pass | GitHub, code-checks run 52367645784 on 6899e98d (3,663 engine tests, 894 app tests) | 2026-12-28 | Claude (automated run) | all red cases of run 52365755450 repaired in 6899e98d |
+| TC-31 | retired, not run | retired by the Developer, 2026-12-28 | — | — | — |
 
 A run updates this table and the traceability matrix in the same change. A changed criterion marks its cases "reassess".
 
@@ -598,11 +599,11 @@ None that changes the design.
 
 | Field | Value |
 |---|---|
-| Spec version reviewed | none yet |
+| Spec version reviewed | none in full; 0.9.1 not audited |
 | Review checklist | `docs/specs/README.md` §12, template 1.0.0 |
 | Reviewers by role | Kimi — developer and tester; AGY — security reviewer and tester; the Developer — product owner; the Developer — designer at Stop 1 |
 | Where | the audit before the build and the pull request into `feat` |
-| In review → verdict | not started |
+| In review → verdict | in review since 2026-12-29, PROVISIONAL; no verdict yet: the audit of the final commit is open |
 | Outcome | pending |
 | Rationale | pending |
 | Open risks | see §11 "Risks" |
@@ -619,7 +620,7 @@ The author's own check; the reviewers decide.
 | Completeness | pass | every step has its error path; 27 edge kinds |
 | Consistency | accepted risk | the places of §11 say "read-only" until the change request; owner: the Developer |
 | Correctness | pass | limits from `design/db/schema.sql` and the locked boards |
-| Testability | pass | 50 cases, each for one criterion |
+| Testability | pass | 85 cases, TC-31 retired, each for one criterion |
 | Scope | pass | 6 named non-goals |
 | Contracts and data | accepted risk | the contract waits for the yes; `own_values` stands in database version 3; owner: the Developer |
 | Release safety | pass | an empty column only, which version 3 has already |
@@ -935,8 +936,9 @@ Every decision: Claude for the Developer, 2026-12-26, PROVISIONAL.
 
 - **Outline approval:** PROVISIONAL — the answers of the Developer and the review of t2cx, 2026-12-26; final signature at step 6.2.
 - **Approval of the whole spec:** pending; an audit comes first.
-- **Readiness:** waits for Save (FEAT-021) and the change request for own values. This file stands outside the repository until the feature is built (CR-030).
+- **Readiness:** built with Save (FEAT-021) and own values, contract CR-API-26 to CR-API-31; the audit of the final commit, the walk of the Developer on the phone (Stop 1) and the final signature are open.
 - **Version history:**
+  16. 0.9.1 · 2026-12-29 · status In review, the results of the run on GitHub, and the readiness as it is now; no criterion and no test case changes.
   1. 0.2.0 · 2026-12-27 · built: 6 test cases more (TC-51 to TC-56); the words of the locked page (FE-D-34) for a better own rating; one rule for every bond; two criteria that stood among the open questions by mistake are out.
   2. 0.1.0 · 2026-12-27 · taken out of FEAT-240 0.11.0 without a new decision: 14 requirements, 8 criteria, 15 cross-cutting criteria and 50 test cases, all with new numbers.
   3. 0.2.1 · 2026-12-27 · the dependency lines and the table of §4 follow the final Watchlist page (FEAT-244 to FEAT-250 are new); no criterion and no test case changes.
@@ -948,12 +950,12 @@ Every decision: Claude for the Developer, 2026-12-26, PROVISIONAL.
   9. 0.7.0 · 2026-12-28 · one criterion (XC-19) and eight test cases (TC-76 to TC-83) more: values the owner changed (FE-D-43); the rows a, h and k of AC-7 have the new words.
   10. 0.7.1 · 2026-12-28 · XC-18 (1) names the place of Expected Yield, under Fetch (FE-D-45); no criterion and no test case more.
   11. 0.8.0 · 2026-12-28 · Expected Yield is back beside Coupon (the Developer: only the page goes to the box); XC-20, TC-84 and TC-85 are new: the layout lock.
-  12. 0.9.0 · 2026-12-28 · one criterion (XC-21) and three test cases (TC-86 to TC-88) more: every page is compared with its approved picture.
-  13. 0.10.0 · 2026-12-28 · one criterion (XC-22) and eleven test cases (TC-89 to TC-99) more: the main journeys in the whole app on Android 9 and the newest Android.
-  14. 0.10.1 · 2026-12-28 · Details has the groups and boxes of the Add form (FE-D-49): TC-60 names its five cards; no criterion and no test case more.
-  15. 0.10.2 · 2026-12-29 · Details shows its facts without More (FE-D-50): the approved places of the page Details are new; the lines of §4 name markChangesSeen (FE-D-51, FEAT-047).
-  16. 0.10.3 · 2026-12-29 · two pictures more, the ledger and Details after a Sync; TC-93 also walks the blue line, New, before and now; no criterion and no test case more.
-  17. 0.11.0 · 2026-12-29 · TalkBack is retired by the Developer (the owner is the only user and does not use it): XC-6 (1) to (4), TC-31 and the first two points of "Screen reader" in §11; touch size, contrast and large letters stay; no number is deleted.
+  12. 0.8.1 · 2026-12-28 · Details has the groups and boxes of the Add form (FE-D-49): TC-60 names its five cards; no criterion and no test case more.
+  13. 0.8.2 · 2026-12-28 · Details shows its facts without More (FE-D-50): the approved places of the page Details are new; no criterion and no test case more.
+  14. 0.8.3 · 2026-12-28 · the lines of §4 name markChangesSeen (FE-D-51, FEAT-047); no criterion and no test case more.
+  15. 0.9.0 · 2026-12-28 · TalkBack is retired by the Developer (the owner is the only user and does not use it): XC-6 (1) to (4), TC-31 and the first two points of "Screen reader" in §11; touch size, contrast and large letters stay; no number is deleted.
+  16. 0.10.0 · 2026-12-28 · one criterion (XC-21) and three test cases (TC-86 to TC-88) more: every page is compared with its approved picture, also the ledger and Details after a Sync.
+  17. 0.11.0 · 2026-12-29 · one criterion (XC-22) and eleven test cases (TC-89 to TC-99) more: the main journeys in the whole app on Android 9 and the newest Android.
   18. 0.12.0 · 2026-12-29 · one criterion (XC-23) and three test cases (TC-100 to TC-102) more: the update of an installed older app keeps every bond.
 
 ### Old and new numbers

@@ -110,10 +110,11 @@ WRITES = {
     'retryFeedback': 'feedback_outbox rows updated with the send result',
     'checkUpdates': 'update_check (latest result, at most once per 24 h) — the update query is missing in query-index-map (hand-off HO-CT-06)',
 }
-FETCHES = {'refreshBondFacts', 'refreshWatchlist', 'triggerSync', 'autoFetchSync', 'applyLookup'}
+FETCHES = {'lookupIsin', 'refreshBondFacts', 'refreshWatchlist', 'triggerSync', 'autoFetchSync', 'applyLookup'}
 # service-notes.json derives the transaction from the HTTP verb; these four follow what the method really writes
 # (contract checklist batch 5 round 3, OpenCode): the back-end record is locked, so the correction lives here.
 TX_OVERRIDE = {
+    'lookupIsin': 'write: the websites are asked first with no transaction open, then one `uow.write` stores their answers (DB W4) and one of its own clears old answers; then one `uow.read`',
     'refreshWatchlist': 'read: the watched bonds; then the request ends and one worker asks for each bond outside a transaction, with one `uow.write` for each bond (DB W4)',
     'getSyncState': 'none while the engine runs (state in memory); after a start one `uow.read` over fetch_run',
     'oauthCallback': 'write: the token exchange runs first with no transaction open, then one `uow.write` stores the grant (R21; ROLLBACK on any error)',
@@ -122,7 +123,13 @@ TX_OVERRIDE = {
     'checkExtraLock': 'no write transaction: reads the key from the SecretStore',
     'testEmailAlert': 'no write transaction: reads prefs (R20) in autocommit, then the outside call through OauthService',
 }
-NO_SAVE = {'checkExtraLock': 'nothing saved (compares the typed password with the key in the SecretStore)', 'testEmailAlert': 'nothing in the database; one test e-mail sent by calling OauthService (Gmail API, send-only grant)', 'lookupIsin': 'nothing saved (preview only)', 'searchEntities': 'nothing saved (local search; an exact ISIN may offer a fetch preview)'}
+NO_SAVE = {'checkExtraLock': 'nothing saved (compares the typed password with the key in the SecretStore)', 'testEmailAlert': 'nothing in the database; one test e-mail sent by calling OauthService (Gmail API, send-only grant)', 'searchEntities': 'nothing saved (local search; an exact ISIN may offer a fetch preview)'}
+
+
+# what a method does besides its own answer
+MORE = {'lookupIsin': 'no Watchlist Entry is made; one worker then reads the trading days of NSE that are missing (market_day, market_trade), one `uow.write` for each day'}
+# service-notes.json is locked and names the method after its operation; these have another name in the code
+IN_CODE = {'getBonds': 'all_watched', 'getWatchDetail': 'watch_detail', 'getWatchMonths': 'watch_months', 'getLiquidity': 'liquidity'}
 
 
 def side_effects(service, method, op):
@@ -134,6 +141,8 @@ def side_effects(service, method, op):
         out.append('writes: ' + FETCH)
     elif oid in NO_SAVE:
         out.append(NO_SAVE[oid])
+    if oid in MORE:
+        out.append(MORE[oid])
     m = re.search(r'Outside call: ([^.]+)\.', op.get('description', ''))
     if m:
         out.append('outside call: ' + m.group(1) + ' — before BEGIN or after COMMIT, never inside the transaction')
@@ -162,7 +171,7 @@ for s in notes['services']:
             if o['function'] in BACKUP_CODES:
                 errs = [e.replace('409 conflict', '409 ' + BACKUP_CODES[o['function']]) for e in errs]
             rows.append({
-                'service': s['service'], 'method': fn, 'door': f'{m} {path} ({op_id})',
+                'service': s['service'], 'method': fn, **({'in_code': IN_CODE[op_id]} if op_id in IN_CODE else {}), 'door': f'{m} {path} ({op_id})',
                 'inputs': inputs_of(op), 'output': output_of(op),
                 'errors_raised': errs or ['none (the service raises nothing; the edge answers ' + ', '.join(c for c in op['responses'] if c[0] in '45') + ')'],
                 'transaction': TX_OVERRIDE.get(op_id, o.get('transaction', '')), 'side_effects': side_effects(s['service'], m, op),

@@ -1,0 +1,168 @@
+{
+ "id": "FEAT-242-verification-elements",
+ "title": "FEAT-242 and the Watchlist page — contract elements and their tests",
+ "version": "0.1.0+watchlist-page",
+ "status": "PROVISIONAL, written by Claude for the Developer; the audit of the final commit and the signature are open",
+ "owner": "Claude (tech lead); signed by the Developer",
+ "date": "2026-12-29",
+ "updatedOn": "2026-12-29",
+ "feature": "FEAT-242",
+ "note": "apps/backend/tests/watchlist_help.py compares every answer of the engine tests with contracts/openapi.yaml",
+ "elements": [
+  {
+   "element": "lookupIsin",
+   "kind": "operation",
+   "tests": [
+    "apps/backend/tests/test_feat009_lookup.py",
+    "apps/backend/tests/test_feat240_cover.py",
+    "tests/contract/test_feat009_contract.py",
+    "apps/frontend/test/features/watchlist/feat009_real_engine_test.dart"
+   ]
+  },
+  {
+   "element": "getWatchDetail",
+   "kind": "operation",
+   "tests": [
+    "apps/backend/tests/test_feat047_changes.py",
+    "apps/frontend/test/features/watchlist/feat034_details_test.dart"
+   ]
+  },
+  {
+   "element": "getWatchMonths",
+   "kind": "operation",
+   "tests": [
+    "apps/backend/tests/test_feat247_payouts.py",
+    "apps/frontend/test/features/watchlist/feat247_months_test.dart"
+   ]
+  },
+  {
+   "element": "getLiquidity",
+   "kind": "operation",
+   "tests": [
+    "apps/backend/tests/test_feat248_liquidity.py",
+    "apps/frontend/test/features/watchlist/feat248_liquidity_test.dart"
+   ]
+  },
+  {
+   "element": "getBonds",
+   "kind": "operation",
+   "tests": [
+    "apps/backend/tests/test_feat022_ledger.py",
+    "apps/frontend/test/features/watchlist/feat022_ledger_test.dart"
+   ]
+  },
+  {
+   "element": "setWatchSort",
+   "kind": "operation",
+   "tests": [
+    "apps/backend/tests/test_feat022_ledger.py",
+    "apps/frontend/test/features/watchlist/feat022_order_test.dart"
+   ]
+  },
+  {
+   "element": "createBond",
+   "kind": "operation",
+   "tests": [
+    "apps/backend/tests/test_feat021_save.py",
+    "apps/frontend/test/features/watchlist/feat021_save_test.dart"
+   ]
+  },
+  {
+   "element": "updateBond",
+   "kind": "operation",
+   "tests": [
+    "apps/backend/tests/test_feat242_own_values.py",
+    "apps/backend/tests/test_feat022_ledger.py",
+    "apps/frontend/test/features/watchlist/feat242_changed_test.dart"
+   ]
+  },
+  {
+   "element": "deleteWatchBond",
+   "kind": "operation",
+   "tests": [
+    "apps/backend/tests/test_feat034_remove.py",
+    "apps/frontend/test/features/watchlist/feat034_details_test.dart"
+   ]
+  },
+  {
+   "element": "markChangesSeen",
+   "kind": "operation",
+   "tests": [
+    "apps/backend/tests/test_feat047_changes.py",
+    "apps/frontend/test/features/watchlist/feat047_changes_test.dart"
+   ]
+  },
+  {
+   "element": "refreshWatchlist and getSyncState",
+   "kind": "operation",
+   "tests": [
+    "apps/backend/tests/test_feat047_sync.py",
+    "apps/frontend/test/features/watchlist/feat047_sync_failure_test.dart"
+   ]
+  },
+  {
+   "element": "getAlerts and dismissAlert",
+   "kind": "operation",
+   "tests": [
+    "apps/backend/tests/test_feat006_alerts.py",
+    "apps/frontend/test/features/watchlist/feat034_details_test.dart"
+   ]
+  },
+  {
+   "element": "Problem with refusal",
+   "kind": "error answer",
+   "tests": [
+    "apps/backend/tests/test_feat021_save.py",
+    "apps/frontend/test/features/watchlist/feat246_needed_boxes_test.dart"
+   ]
+  },
+  {
+   "element": "database version 3",
+   "kind": "table",
+   "tests": [
+    "apps/backend/tests/test_feat237_store_upgrade.py",
+    "tests/integration/test_p6_migrations.py"
+   ]
+  },
+  {
+   "element": "database version 4",
+   "kind": "table",
+   "tests": [
+    "apps/backend/tests/test_feat045_version_4.py"
+   ]
+  },
+  {
+   "element": "database version 5",
+   "kind": "table",
+   "tests": [
+    "apps/backend/tests/test_feat047_version_5.py"
+   ]
+  },
+  {
+   "element": "ownValues",
+   "kind": "field",
+   "tests": [
+    "apps/frontend/test/features/watchlist/feat242_own_values_test.dart",
+    "apps/frontend/test/features/watchlist/feat242_cases_test.dart"
+   ]
+  },
+  {
+   "element": "the approved layout",
+   "kind": "page",
+   "tests": [
+    "apps/frontend/test/features/watchlist/feat242_layout_lock_test.dart"
+   ]
+  },
+  {
+   "element": "the share window",
+   "kind": "page",
+   "tests": [
+    "apps/frontend/test/features/watchlist/feat245_share_test.dart"
+   ]
+  }
+ ],
+ "gaps": [
+  "generated requests: only lookupIsin and getHealth",
+  "no test drives the app and the real engine through Save, Sync and Remove; the journeys of pull request 541 will"
+ ]
+}

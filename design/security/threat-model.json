@@ -1,13 +1,13 @@
 {
  "id": "dk-bond-tracker-threat-model",
  "title": "Threat model — data-flow diagram, STRIDE and LINDDUN",
- "version": "1.0.2+files-moved-to-the-new-folder-plan",
+ "version": "1.1.0+share-window",
  "status": "draft — PROVISIONAL (Developer approval at the final sign-off)",
  "date": "2026-12-17",
  "author": "PM (Claude)",
  "source": "design/security/security-design.json (baseline Security Plan v1.1.0 + current_alignment_2026_12)",
  "method": "OWASP four questions; STRIDE per element for security, LINDDUN for privacy, on the same data-flow diagram. Re-run on every new boundary or feature (baseline 3_assets_and_threat_model.method).",
- "dfd_mermaid": "flowchart LR\n  owner((Owner)) -->|touch| shell[Flutter shell\\napp lock, recent-apps preview hidden (setRecentsScreenshotEnabled(false), Android 13+)]\n  shell <-->|TB1 loopback HTTP + X-DKBT-Nonce| engine[Python engine 127.0.0.1:5000]\n  shell <-->|TB5 SecretStore| ks[(Android Keystore)]\n  engine <-->|TB2 repository layer| db[(bonds.db SQLite, FBE)]\n  engine -->|TB3 HTTPS allow-list| src[Market sources NSDL CDSL RBI ...]\n  engine -->|TB4 OAuth PKCE gmail.send| gmail[Gmail API]\n  engine -->|TB6 HTTPS GET| gh[GitHub Releases]\n  engine -.->|TB7 after SEC-P7| drive[Drive appDataFolder]\n  browser[System browser] -->|consent redirect 127.0.0.1 callback| engine",
+ "dfd_mermaid": "flowchart LR\n  owner((Owner)) -->|touch| shell[Flutter shell\\napp lock, recent-apps preview hidden (setRecentsScreenshotEnabled(false), Android 13+)]\n  shell <-->|TB1 loopback HTTP + X-DKBT-Nonce| engine[Python engine 127.0.0.1:5000]\n  shell <-->|TB5 SecretStore| ks[(Android Keystore)]\n  engine <-->|TB2 repository layer| db[(bonds.db SQLite, FBE)]\n  engine -->|TB3 HTTPS allow-list| src[Market sources NSDL CDSL RBI ...]\n  engine -->|TB4 OAuth PKCE gmail.send| gmail[Gmail API]\n  engine -->|TB6 HTTPS GET| gh[GitHub Releases]\n  engine -.->|TB7 after SEC-P7| drive[Drive appDataFolder]\n  shell -->|TB9 Share, one watched bond, picture and text| other[App the owner picks]\n  browser[System browser] -->|consent redirect 127.0.0.1 callback| engine",
  "trust_boundaries": {
   "TB1": "shell ↔ engine (loopback, per-run nonce)",
   "TB2": "engine ↔ bonds.db (repository layer only)",
@@ -16,7 +16,8 @@
   "TB5": "shell ↔ Keystore",
   "TB6": "engine ↔ GitHub Releases",
   "TB7": "engine ↔ Google Drive (off until the proofs of SEC-P7 pass)",
-  "TB8": "system browser → OAuth callback route"
+  "TB8": "system browser → OAuth callback route",
+  "TB9": "shell → another app of the phone, by the Android share window (one watched bond, only after a tap on Share)"
  },
  "stride": [
   {
@@ -130,6 +131,14 @@
    "threat": "personal data in logs",
    "mitigation": "request id only, no amounts / ISINs / e-mail / tokens / message ids; scrub gate SEC-P3",
    "status": "designed"
+  },
+  {
+   "id": "T-15",
+   "element": "TB9",
+   "stride": "I",
+   "threat": "the share window hands out more than the owner meant, or another app reads the shared file",
+   "mitigation": "only facts of the bond, brokers and expected yields go out; never amounts, quantity, note, liquidity or volume (DC-011, FEAT-245); the owner sees the content and picks the app; the file provider is not exported and opens only cache/share/bond.png, by a read grant for that one app; the next Share overwrites the file",
+   "status": "built (FEAT-245); test: apps/frontend/test/features/watchlist/feat245_share_test.dart"
   }
  ],
  "linddun": [
@@ -161,7 +170,13 @@
    "id": "P-05",
    "category": "Unawareness",
    "threat": "owner unaware what leaves the phone",
-   "mitigation": "About / Settings copy names the three outbound flows (sources, Gmail, update check)"
+   "mitigation": "About / Settings copy names the three outbound flows (sources, Gmail, update check); a Share is a fourth one, and only by the owner's own tap"
+  },
+  {
+   "id": "P-06",
+   "category": "Disclosure",
+   "threat": "the app that gets the share learns that the owner looks at this bond, and keeps the copy",
+   "mitigation": "the owner starts every Share and picks the receiver; nothing about holdings goes out; what the other app does with it is outside this app"
   }
  ],
  "accepted_risks": [

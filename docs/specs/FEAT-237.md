@@ -3,8 +3,8 @@
 | | |
 |---|---|
 | Feature | FEAT-237 Fetch merge |
-| Spec version | 0.8.0 |
-| Status | Draft |
+| Spec version | 0.8.1 |
+| Status | In review |
 | Template | 1.0.0 |
 | User story | As the engine, started by an answered Fetch (trigger `isinEntry`) and later by a Sync (trigger `refreshIcon`), I want to store what the websites said and the winning value of each fact, so that the owner's saved bonds keep their facts, their history and the rating of every agency. |
 | Page and design | Engine (no screen) · `locked back-end design design/backend/service-layer-plan.json (SyncService.trigger_sync)` |
@@ -21,7 +21,7 @@
 | Drafted by | AI (Claude, helper Builder 2); the PM checks every section before review |
 | Outline approval | PROVISIONAL — the answers of the Developer and the review of t2cx, 2026-12-26; final signature at step 6.2 |
 | Reviewer | pending |
-| Content hash | 1bfdc9cc1fc8151f09e51c1bc4e773bba057244c560faef478b43852d36734fe |
+| Content hash | 95c561c7beb1b9d83fe317d0da544e41906710f2f89288fee2329cacfc1a876a |
 
 ## 1. Goal and non-goals
 
@@ -523,7 +523,7 @@ Known coverage gaps: none — every criterion has at least one case.
 
 | TC | Status | Environment | Date | Tester | Defect |
 |---|---|---|---|---|---|
-| every case but TC-33 | pass | the computer, automated tests | 2026-12-26 | Claude | — |
+| every case but TC-33 | pass | GitHub, code-checks run 52367645784 on 6899e98d (3,663 engine tests, 894 app tests) | 2026-12-28 | Claude (automated run) | all red cases of run 52365755450 repaired in 6899e98d |
 | TC-33 | pass — p95 252.6 ms (limit 300), longest 282.3 ms, 60 Fetches with 500 watched bonds and 26,700 rating rows. The TEST app asks 15 websites; 17 cost about 5 % more on the computer, so about 266 ms. 200 old look-ups cleaned at once: start 2.9 s, Fetch 3.1 s, about 15 ms for each bond; accepted (§11) | the reference phone, TEST build 5183 | 2026-12-27 | the phone tester; Claude | — |
 
 A run updates this table and the traceability matrix in the same change. A changed criterion marks its cases "reassess".
@@ -580,11 +580,11 @@ None that changes the design. Not proven on a real answer: an end that ICRA or G
 
 | Field | Value |
 |---|---|
-| Spec version reviewed | none yet |
+| Spec version reviewed | parts of 0.4.0 to 0.7.0 (audits E35 to E56, §13); 0.8.1 not audited |
 | Review checklist | `docs/specs/README.md` §12, template 1.0.0 |
 | Reviewers by role | Kimi — developer and tester; AGY — security reviewer and tester; the Developer — product owner; the Developer — designer for the one new line |
 | Where | the audit before the build and the pull request into `feat` |
-| In review → verdict | not started |
+| In review → verdict | in review since 2026-12-29, PROVISIONAL; no verdict yet: the audit of the final commit is open |
 | Outcome | pending |
 | Rationale | pending |
 | Open risks | see §11 "Risks" |
@@ -953,6 +953,7 @@ Every decision: Claude for the Developer, 2026-12-26, PROVISIONAL.
 - **Approval of the whole spec:** PROVISIONAL by Claude for the Developer on the word of t2cx, 2026-12-26, with the conditions of the lock record; version 0.5.2 was audited by AGY (E42) and version 0.5.3 too (E43); version 0.5.4 is with AGY (E44); version 0.5.5 adds only the sentence on a second upgrade and TC-76; version 0.6.0 was audited by AGY (E48); version 0.7.0 was audited by AGY (E50; repairs E51 and E52, pass); audit E53 found one REAL in the reader of a grade (AGY), audit E54 none in the rest (three Kimi); the page of the new reader was audited in E55 (AGY: 7 REAL, all decided and brought in) and E56 (two Kimi: 0 REAL); its code is not audited yet.
 - **Readiness:** ready — the change requests CR-031 (schema, DBC-29, DBC-41), CR-041 (DBC-15, DBC-32, DBC-49) and CR-API-24 (contract) stand in the same commit.
 - **Version history:**
+  19. 0.8.1 · 2026-12-29 · status In review and the results of the run on GitHub; no criterion and no test case changes; lock record `docs/planning/locks/FEAT-237-v0.8.1.json`.
   18. 0.8.0 · 2026-12-28 · TalkBack is retired by the Developer (the owner is the only user and does not use it): XC-11 (1); touch size, contrast and large letters stay; no number is deleted; lock record `docs/planning/locks/FEAT-237-v0.8.0.json`.
   17. 0.7.6 · 2026-12-28 · the lines of §4 name markChangesSeen (FE-D-51, FEAT-047); no criterion and no test case changes; lock record `docs/planning/locks/FEAT-237-v0.7.6.json`.
   1. 0.7.5 · 2026-12-27 · the list of operations in §4: getLiquidity leaves the line of bond_position, a duplicate key of the contract had put it under Load More (FEAT-044); no criterion and no test case changes; lock record `docs/planning/locks/FEAT-237-v0.7.5.json`.

@@ -66,8 +66,8 @@ older_app() {   # the older app with bonds, a second broker, an own value and an
   "${PHONE[@]}" install -r "$OLDER"
   inside 'rm -rf files databases shared_prefs'
   "${PHONE[@]}" shell am start -W -n "$APP/com.dkbondtracker.app.MainActivity" >/dev/null
-  for _ in $(seq 1 60); do if inside 'test -s files/run/nonce'; then break; fi; sleep 2; done
-  DKBT_NONCE="$(inside 'cat files/run/nonce')" || stop "the older app did not start its engine"
+  for _ in $(seq 1 60); do if inside 'test -s files/journey-nonce'; then break; fi; sleep 2; done
+  DKBT_NONCE="$(inside 'cat files/journey-nonce')" || stop "the older app did not start its engine"
   export DKBT_NONCE
   "${PHONE[@]}" forward tcp:5055 tcp:5000 >/dev/null
   data fill 5055
