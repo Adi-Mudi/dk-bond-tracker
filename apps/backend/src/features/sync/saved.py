@@ -5,11 +5,10 @@ from collections.abc import Iterable, Mapping
 from dataclasses import dataclass, replace
 from typing import TYPE_CHECKING, Any
 
-from backend.src.features.sync import lowerings, repository, storing
+from backend.src.features.sync import lowerings, rating_story, repository, storing
 from backend.src.features.sync.evidence import INDIA
 from backend.src.features.sync.joining import Moments, Stored, join
 from backend.src.features.sync.payouts import PayoutPlan, plan_of
-from backend.src.features.sync.rating_story import tell
 from backend.src.features.sync.rules import BondFacts, NextInterest, SourceFacts, next_interest
 
 if TYPE_CHECKING:
@@ -52,7 +51,7 @@ def worked_out(stored: Stored, moments: Moments) -> SavedFacts:
 
 def in_danger(stored: Stored) -> bool:
     """Whether a rating of the bond was lowered, from its stored sentences alone (DBC-29)."""
-    return bool(lowerings.lowered(tell(stored.ratings, stored.facts.start_on, today())))
+    return rating_story.in_danger(stored.ratings, today())
 
 
 def next_interest_with(answer: BondFacts, own: Mapping[str, Any]) -> NextInterest | None:

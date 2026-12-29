@@ -129,6 +129,10 @@ Each one runs with every commit. The words are the name of the test. A test with
 | FEAT-022.TC-47 | XC-1 | TalkBack words of chips, sort and row | app |
 | FEAT-022.TC-48 | XC-2 | chips, sort and rows at 320 dp and 200 percent | app |
 | FEAT-022.TC-49 | AC-2 | only the bonds that are sent are worked out in full | engine |
+| FEAT-022.TC-50 | AC-2 | Danger is that of the rating story: more than 20 sentences, withdrawn, two lowerings on one day, the old app | engine |
+| FEAT-022.TC-51 | AC-2 | Danger is that of the rating story for 1,500 random bonds | engine |
+| FEAT-022.TC-52 | AC-2 | a dismissed alert leaves the bond in Danger in the list | engine |
+| FEAT-022.TC-53 | AC-2 | a lowered bond at two brokers is in Danger at both | engine |
 | FEAT-023.TC-1 | AC-1 | the cards of the board | app |
 | FEAT-024.TC-1 | AC-1 | the cards of the board | app |
 | FEAT-038.TC-1 | AC-1 | an empty list | app |
