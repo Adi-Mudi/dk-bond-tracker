@@ -64,6 +64,16 @@ class Stored:
 
 
 @dataclass(frozen=True)
+class Moments:
+    """The first Save of a bond and the last look at its Details, 0 when there was none, and its last Fetch or Sync."""
+
+    bond: str
+    saved_at: int
+    seen_at: int
+    fetched_at: int | None
+
+
+@dataclass(frozen=True)
 class FactChange:
     fact: str
     old: object

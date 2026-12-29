@@ -7,7 +7,7 @@ from typing import TYPE_CHECKING, Any
 
 from backend.src.features.sync import lowerings, repository, storing
 from backend.src.features.sync.evidence import INDIA
-from backend.src.features.sync.joining import join
+from backend.src.features.sync.joining import Moments, join
 from backend.src.features.sync.payouts import PayoutPlan, plan_of
 from backend.src.features.sync.rules import BondFacts, NextInterest, SourceFacts, next_interest
 
@@ -21,7 +21,7 @@ class SavedFacts:
 
     answer: BondFacts
     fetched_at: dt.datetime | None
-    moments: repository.Moments
+    moments: Moments
 
 
 def today() -> dt.date:

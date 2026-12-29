@@ -9,7 +9,7 @@ from typing import Any
 
 from backend.src.features.sync.columns import as_column, as_day, as_days, as_percent, as_yes_or_no
 from backend.src.features.sync.evidence import Heard, Sentence
-from backend.src.features.sync.joining import FACTS, Joined, Stored
+from backend.src.features.sync.joining import FACTS, Joined, Moments, Stored
 from backend.src.features.sync.names import name_key
 from backend.src.features.sync.rating_facts import Lowered, Signal
 from backend.src.features.sync.rules import Rating, SourceFacts, grade
@@ -63,16 +63,6 @@ class Snapshot:
     outcome: str
     facts: SourceFacts | None = None
     error: str | None = None
-
-
-@dataclass(frozen=True)
-class Moments:
-    """The first Save of a bond and the last look at its Details, 0 when there was none, and its last Fetch or Sync."""
-
-    bond: str
-    saved_at: int
-    seen_at: int
-    fetched_at: int | None
 
 
 def insert(conn: sqlite3.Connection, table: str, values: Mapping[str, object]) -> int:

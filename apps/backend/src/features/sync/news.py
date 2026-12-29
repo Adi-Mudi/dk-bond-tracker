@@ -8,12 +8,10 @@ from typing import TYPE_CHECKING
 
 from backend.src.features.sync import change_store
 from backend.src.features.sync.columns import as_day, as_percent
-from backend.src.features.sync.joining import NO_END
+from backend.src.features.sync.joining import NO_END, Moments
 
 if TYPE_CHECKING:
     from sqlite3 import Connection
-
-    from backend.src.features.sync.repository import Moments
 
 RATING = "credit_rating"
 Told = str | int | bool | Decimal | dt.date | None
@@ -51,13 +49,13 @@ class News:
     fresh: bool = False
 
 
-def of_bonds(conn: "Connection", moments: Mapping[str, "Moments"]) -> dict[str, News]:
+def of_bonds(conn: "Connection", moments: Mapping[str, Moments]) -> dict[str, News]:
     """By the key of each bond in `moments`: only the changes after its first Save count."""
     rows = change_store.changes_after(conn, {one.bond: one.saved_at for one in moments.values()})
     return {key: told(rows.get(one.bond, []), one) for key, one in moments.items()}
 
 
-def told(rows: Sequence[change_store.Change], moments: "Moments") -> News:
+def told(rows: Sequence[change_store.Change], moments: Moments) -> News:
     """The changes the owner has not seen, else those of the last Fetch or Sync."""
     seen_at, fetched_at = moments.seen_at, moments.fetched_at or 0
     unseen = changed(row for row in rows if row[3] > seen_at)

@@ -1,7 +1,7 @@
 {
  "id": "FEAT-242-be-build",
  "title": "FEAT-242 — be build checklist",
- "version": "0.1.0+watchlist-record",
+ "version": "0.1.1-dev.1+list-in-one-read",
  "status": "answered by Claude (Builder 2); audits by AGY and Kimi pending",
  "owner": "Claude (tech lead); signed by the Developer",
  "date": "2026-12-29",
@@ -23,8 +23,8 @@
  "work_order_step": "10 (Engine)",
  "rule": "one row per point of the named subtabs, each with a reason; pass, partial (the issue that closes it, or adapted: the project decision it follows), pending (the later step, feature or issue that closes it) or n/a (why it does not apply); a point set once for the project points to the project's answer (AGENTS.md Feature sequence)",
  "counts": {
-  "pass": 193,
-  "partial": 88,
+  "pass": 195,
+  "partial": 86,
   "pending": 6,
   "n/a": 117
  },
@@ -1393,21 +1393,21 @@
    "subtab": "Data access & transactions",
    "id": "3.5",
    "title": "NO N+1",
-   "status": "partial",
+   "status": "pass",
    "evidence": [
     "apps/backend/tests/test_feat022_ledger.py#test_FEAT022_AC2_TC12"
    ],
-   "note": "found N+1: 7 queries for each bond plus 3: 10 with 1 bond, 703 with 100 (147 ms on GitHub, run 52417746113); the number is fixed by a test, joining is open — Full testing step"
+   "note": "joined in FEAT-022: 8 queries for 1, 100 and 500 bonds, the limit of the test; before that 7 for each bond plus 3"
   },
   {
    "subtab": "Data access & transactions",
    "id": "3.6",
    "title": "FETCH PLANS EXPLICIT",
-   "status": "partial",
+   "status": "pass",
    "evidence": [
-    "apps/backend/src/features/watchlist/service.py#all_watched"
+    "apps/backend/src/features/watchlist/service.py#_all_worked_out"
    ],
-   "note": "the entries come with their joins, but facts, trades and changes come one bond at a time — Full testing step"
+   "note": "entries, facts, ratings, days, trades and changes are each read once for all watched bonds (FEAT-022); the query plans stand in query-index-map.json"
   },
   {
    "subtab": "Data access & transactions",
