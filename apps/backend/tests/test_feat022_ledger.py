@@ -1,9 +1,15 @@
+import time
+
 import pytest
+from backend.src.features.sync import market_store
+from backend.src.shared.db import Database
+from market_help import weekdays
 from stored import d, rated, whole_bond
 from watchlist_help import NO_OWN, isin_of, money
 
 GOOD = rated("AA", "care", d(1))
 SORTS = ("monthsLeft", "expectedYield", "company")
+QUERIES_OF_A_BOND = 7  # facts, ratings, last Fetch, days, trades, last look, changes: one bond at a time
 
 
 def fill(engine, count):
@@ -261,3 +267,41 @@ def test_FEAT045_AC3_TC8_an_unknown_order_is_not_kept(engine):
     for body in ({"sort": "name"}, {"sort": None}, {}, {"sort": "company", "more": 1}):
         assert engine.ask("setWatchSort", "POST", "/watch/sort", body).status_code == 400, body
     assert engine.bonds().json["sort"] == "company"
+
+
+def test_FEAT022_AC2_TC12_the_queries_of_the_list_with_1_and_with_100_bonds(engine, monkeypatch, measured):
+    asked, connect = [], Database.connect
+
+    def counted(database, read_only=False):
+        conn = connect(database, read_only)
+        conn.set_trace_callback(asked.append)
+        return conn
+
+    def read_list():
+        asked.clear()
+        began = time.perf_counter()
+        body = engine.bonds().json
+        took = (time.perf_counter() - began) * 1000
+        return len(body["items"]), sum(one.lstrip().startswith("SELECT") for one in asked), took
+
+    def add(number):
+        isin = isin_of(f"{number:04}")
+        engine.saved(whole_bond("nsdl", GOOD, isin=isin, company=f"Company {number} Limited"), isin=isin)
+
+    with engine.phone.database.write() as conn:
+        for on in weekdays(d(18), 30):
+            market_store.keep_day(conn, on, {}, engine.now_ms())
+    add(0)
+    monkeypatch.setattr(Database, "connect", counted)
+    one = [read_list() for _ in range(5)]
+    monkeypatch.setattr(Database, "connect", connect)
+    for number in range(1, 100):
+        add(number)
+    monkeypatch.setattr(Database, "connect", counted)
+    hundred = [read_list() for _ in range(5)]
+    assert ({row[0] for row in one}, {row[0] for row in hundred}) == ({1}, {100})
+    few, many = one[0][1], hundred[0][1]
+    for name, rows in (("1 bond", one), ("100 bonds", hundred)):
+        measured(f"getBonds with {name}: {rows[0][1]} queries, {min(row[2] for row in rows):.1f} ms, the best of 5")
+    assert few >= QUERIES_OF_A_BOND
+    assert many - few <= 99 * QUERIES_OF_A_BOND

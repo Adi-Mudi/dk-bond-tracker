@@ -1,7 +1,7 @@
 {
  "id": "FEAT-242-db-build",
  "title": "FEAT-242 — db build checklist",
- "version": "0.1.0-dev.1+watchlist-record",
+ "version": "0.1.0-dev.3+watchlist-record",
  "status": "answered by Claude (Builder 2) for database versions 3, 4 and 5; audits by AGY and Kimi pending",
  "owner": "Claude (tech lead); signed by the Developer",
  "date": "2026-12-29",
@@ -16,9 +16,9 @@
  "work_order_step": "9 (Plan)",
  "rule": "one row per point of the named subtabs, each with a reason; pass, partial (the issue that closes it, or adapted: the project decision it follows), pending (the later step, feature or issue that closes it) or n/a (why it does not apply); a point set once for the project points to the project's answer (AGENTS.md Feature sequence)",
  "counts": {
-  "pass": 61,
+  "pass": 64,
   "n/a": 80,
-  "partial": 29,
+  "partial": 26,
   "pending": 7
  },
  "items": [
@@ -1012,12 +1012,12 @@
    "subtab": "Build Rules",
    "id": "4.19",
    "title": "MIGRATION TIME MEASURED",
-   "status": "partial",
+   "status": "pass",
    "evidence": [
-    "tests/integration/test_p15_cr024.py#test_ten_years_of_rows_stay_the_same",
-    "docs/specs/FEAT-237.md#Run on production-size data"
+    "apps/backend/tests/test_feat047_version_5.py#test_FEAT047_XC4_TC53",
+    "tests/integration/test_p15_cr024.py#test_ten_years_of_rows_stay_the_same"
    ],
-   "note": "GAP: the test with ten years of rows covers only the step from version 1 to 2. The rebuild in version 3 is High risk and the plan asks for a timed rehearsal on 500 bonds and 10,000 payments; none is recorded — Full testing step"
+   "note": "500 bonds and 10,000 payments from version 2 to 5 in 0.10 s with the safety copy, every row kept (GitHub run 52417746113)"
   },
   {
    "subtab": "Build Rules",
@@ -1045,12 +1045,12 @@
    "subtab": "Build Rules",
    "id": "4.22",
    "title": "CHANGESET CITES REQUIREMENTS OR GAPS",
-   "status": "partial",
+   "status": "pass",
    "evidence": [
     "db/on-device/v003/010_all_ratings.sql#CR-044",
-    "design/db/adr/0016-the-rating-of-every-agency.md"
+    "docs/reviews/db-changes/2026-12-27-cr-044-trading-days-and-early-end.json"
    ],
-   "note": "GAP: every changeset names its change request, but CR-044 (market_day, market_trade, early end, days of facts) has no record in docs/reviews/db-changes/ like the others — Complete step"
+   "note": "every changeset names its change request, and each request has its record"
   },
   {
    "subtab": "Build Rules",
@@ -1828,11 +1828,11 @@
    "subtab": "Build Rules",
    "id": "14.3",
    "title": "EXIT TICKS",
-   "status": "partial",
+   "status": "pass",
    "evidence": [
     "docs/build/features/FEAT-242/db-build.json"
    ],
-   "note": "the rules are in force; the rehearsal (4.19) and the missing record of CR-044 (4.22) are open — Full testing step"
+   "note": "the rules are in force; rehearsal (4.19) and records (4.22) are there"
   }
  ]
 }

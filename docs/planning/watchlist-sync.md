@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | Features | FEAT-042 Error/offline + Retry (save/move/load) · FEAT-047 Manual Sync · FEAT-118 Local-first + no double-post |
-| Spec version | 0.3.0 · 2026-12-28 · Draft, PROVISIONAL (final signature at step 6.2) |
+| Spec version | 0.3.1 · 2026-12-29 · Draft, PROVISIONAL (final signature at step 6.2) |
 | Order | the Developer, 2026-12-27: "All the design is good . lock And complete the watch list." (FE-D-34). One short spec for each feature group. Sync shows what changed: FE-D-51 (the Developer, 2026-12-28) |
 | Design | `design/frontend/stitch/confirmed/watchlist/watchlist_final_design_v2.7.html` (FE-D-35) counts first; then `watchlist_page_full.html`, `watchlist_add_form_full.html` |
 | Contract | `refreshWatchlist`, `getSyncState`, `getBonds`, `getWatchDetail`, `markChangesSeen`, `createBond`, `updateBond`, `deleteWatchBond` — `contracts/openapi.yaml` |
@@ -85,6 +85,7 @@ Each one runs with every commit. The words are the name of the test.
 | FEAT-047.TC-49 | AC-7 | New goes away also after the clock was ahead | engine |
 | FEAT-047.TC-51 | AC-7 | a change in the millisecond of the look is new | engine |
 | FEAT-047.TC-52 | AC-6 | a clock that goes back hides no change | engine |
+| FEAT-047.TC-53 | XC-4 | 500 bonds and 10,000 payments upgrade in time | engine |
 | FEAT-047.TC-31 | AC-1 | Sync turns, then reads the list again | app |
 | FEAT-047.TC-32 | AC-2 | a second Sync within a minute | app |
 | FEAT-047.TC-33 | AC-3 | Sync failed, the bonds stay | app |

@@ -3,8 +3,8 @@
 | | |
 |---|---|
 | Feature | FEAT-240 Rating messages and Security box |
-| Spec version | 0.15.0 |
-| Status | Draft |
+| Spec version | 0.15.1 |
+| Status | In review |
 | Template | 1.0.0 |
 | User story | As the owner, I want to see at a glance what the agencies did with the rating and what stands behind the bond, so that I notice a danger before I buy. |
 | Page and design | Watchlist · `design/frontend/stitch/confirmed/watchlist/` · E8 Buttons, W16 Security Window, W17 Rating Messages, W18 Rating History Window |
@@ -21,7 +21,7 @@
 | Drafted by | AI (Claude, helper Builder 2); the PM checks every section before review |
 | Outline approval | PROVISIONAL — the answers of the Developer and the review of t2cx, 2026-12-26; final signature at step 6.2 |
 | Reviewer | pending |
-| Content hash | acb52c5fca1cb7cdc95bba5810e9669a6c2a8e539835b1c3b2afef4cb0d9802d |
+| Content hash | d3c69d92fd66726c49aedb926990d0b1223080e6a33584f1bfe2ec31c18a9cb2 |
 
 ## 1. Goal and non-goals
 
@@ -497,7 +497,7 @@ Known coverage gaps: none — every criterion has at least one case.
 
 | TC | Status | Environment | Date | Tester | Defect |
 |---|---|---|---|---|---|
-| every case but the two below | pass | the computer, automated tests | 2026-12-27 | Claude (automated run) | — |
+| every case but the two below | pass | GitHub, code-checks run 52367645784 on 6899e98d (3,663 engine tests, 894 app tests) | 2026-12-28 | Claude (automated run) | all red cases of run 52365755450 repaired in 6899e98d |
 | TC-62, TC-87 | retired, not run | retired by the Developer, 2026-12-28 | — | — | — |
 
 A run updates this table and the traceability matrix in the same change. A changed criterion marks its cases "reassess".
@@ -610,11 +610,11 @@ None that changes the design.
 
 | Field | Value |
 |---|---|
-| Spec version reviewed | none yet |
+| Spec version reviewed | none in full; 0.15.1 not audited |
 | Review checklist | `docs/specs/README.md` §12, template 1.0.0 |
 | Reviewers by role | Kimi — developer and tester; AGY — security reviewer and tester; the Developer — product owner; the Developer — designer at Stop 1 |
 | Where | the audit before the build and the pull request into `feat` |
-| In review → verdict | not started |
+| In review → verdict | in review since 2026-12-29, PROVISIONAL; no verdict yet: the audit of the final commit is open |
 | Outcome | pending |
 | Rationale | pending |
 | Open risks | see §11 "Risks" |
@@ -883,6 +883,7 @@ Every decision: Claude for the Developer, 2026-12-26, PROVISIONAL.
 - **Approval of the whole spec:** pending; an audit comes first.
 - **Readiness:** built with FEAT-237; the audit and the signatures of CR-042 and CR-API-25 are open.
 - **Version history:**
+  16. 0.15.1 · 2026-12-29 · status In review and the results of the run on GitHub; no criterion and no test case changes.
   1. 0.13.0 · 2026-12-27 · one rule for every bond: rows 8 and 17, XC-14 (7), XC-19, XC-20 (4) and TC-67 have no exception for government bonds.
   2. 0.12.0 · 2026-12-27 · the second step, the edit icon and own values, left with FEAT-242; new name "Rating messages and Security box". Here stay 15 requirements, 19 cross-cutting criteria and 64 test cases with their numbers. AC-7 became AC-1; AC-2, AC-3, XC-30, XC-31 and TC-102 to TC-108 are new, because AC-1 to AC-6 and AC-8, and the criteria of SEC-01, SEC-03, SEC-12 and SEC-15, spoke of own values.
   3. 0.11.0 · 2026-12-27 · built in two steps, with every requirement, criterion and test case named for its step; the six cover columns in database version 3; the new rule DBC-32; the names of the contract fields as FEAT-237 has them; the decisions of the full add form (FE-D-32); no new requirement.

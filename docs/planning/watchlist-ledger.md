@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | Features | FEAT-006 Rating Mismatch alert card · FEAT-007 Alert actions (Read / Dismiss) · FEAT-022 Company-first merged card · FEAT-023 4-tier status pill · FEAT-024 Header invested + counts · FEAT-038 First-open defaults (LEDGER, zeros) · FEAT-039 Empty state + Add first bond CTA · FEAT-041 Ledger skeleton loading · FEAT-043 Scroll-to-top (TOP button) · FEAT-044 Load More (>100 rows) · FEAT-045 List ordering (4-tier sort) |
-| Spec version | 0.2.1 · 2026-12-28 · Draft, PROVISIONAL (final signature at step 6.2) |
+| Spec version | 0.2.2 · 2026-12-29 · Draft, PROVISIONAL (final signature at step 6.2) |
 | Order | the Developer, 2026-12-27: "All the design is good . lock And complete the watch list." (FE-D-34). One short spec for each feature group |
 | Design | `design/frontend/stitch/confirmed/watchlist/watchlist_final_design_v2.7.html` (FE-D-35, FE-D-38, FE-D-41, FE-D-42) counts first; then `watchlist_page_full.html`, `watchlist_add_form_full.html` |
 | Contract | `getBonds`, `setWatchSort`, `getAlerts`, `dismissAlert` — `contracts/openapi.yaml` |
@@ -107,6 +107,7 @@ Each one runs with every commit. The words are the name of the test. A test with
 | FEAT-022.TC-9 | AC-3 | a company stands by its worst bond and twins count once | engine |
 | FEAT-022.TC-10 | AC-4 | an unknown sort and status are refused | engine |
 | FEAT-022.TC-11 | AC-9 | one group shows and the numbers of all groups stay | engine |
+| FEAT-022.TC-12 | AC-2 | the queries of the list with 1 and with 100 bonds | engine |
 | FEAT-022.TC-31 | AC-6 | the cards of the board | app |
 | FEAT-022.TC-32 | AC-2 | rows, counts and the next page | app |
 | FEAT-022.TC-33 | XC-1 | TalkBack words, touch and contrast | app |

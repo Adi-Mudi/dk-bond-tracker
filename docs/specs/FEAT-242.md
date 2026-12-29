@@ -3,8 +3,8 @@
 | | |
 |---|---|
 | Feature | FEAT-242 Edit a fetched value |
-| Spec version | 0.9.0 |
-| Status | Draft |
+| Spec version | 0.9.1 |
+| Status | In review |
 | Template | 1.0.0 |
 | User story | As the owner, I want to correct or fill in a fetched fact with my own value and still see what the website says, so that my bond is saved with the facts I know to be right. |
 | Page and design | Watchlist · `design/frontend/stitch/confirmed/watchlist/` · E9 Text input, E8 Buttons, E15 IconButton |
@@ -21,7 +21,7 @@
 | Drafted by | AI (Claude, helper Builder 2); the PM checks every section before review |
 | Outline approval | PROVISIONAL — the answers of the Developer and the review of t2cx, 2026-12-26; final signature at step 6.2 |
 | Reviewer | pending |
-| Content hash | ecefcd409a82d20c1c759c78a0cc1bb6ea2b6707268bfdd0d1fb908bef6c95da |
+| Content hash | 2a478e7908b89cf4d80cb5b518bc2e612f1ebdf87eecd6a20fdd8fd2fc25fbb1 |
 
 ## 1. Goal and non-goals
 
@@ -509,7 +509,8 @@ Known coverage gaps: none — every criterion has at least one case.
 
 | TC | Status | Environment | Date | Tester | Defect |
 |---|---|---|---|---|---|
-| TC-1 … TC-50 | unexecuted | — | — | — | — |
+| TC-1 … TC-85 but TC-31 | pass | GitHub, code-checks run 52367645784 on 6899e98d (3,663 engine tests, 894 app tests) | 2026-12-28 | Claude (automated run) | all red cases of run 52365755450 repaired in 6899e98d |
+| TC-31 | retired, not run | retired by the Developer, 2026-12-28 | — | — | — |
 
 A run updates this table and the traceability matrix in the same change. A changed criterion marks its cases "reassess".
 
@@ -575,11 +576,11 @@ None that changes the design.
 
 | Field | Value |
 |---|---|
-| Spec version reviewed | none yet |
+| Spec version reviewed | none in full; 0.9.1 not audited |
 | Review checklist | `docs/specs/README.md` §12, template 1.0.0 |
 | Reviewers by role | Kimi — developer and tester; AGY — security reviewer and tester; the Developer — product owner; the Developer — designer at Stop 1 |
 | Where | the audit before the build and the pull request into `feat` |
-| In review → verdict | not started |
+| In review → verdict | in review since 2026-12-29, PROVISIONAL; no verdict yet: the audit of the final commit is open |
 | Outcome | pending |
 | Rationale | pending |
 | Open risks | see §11 "Risks" |
@@ -596,7 +597,7 @@ The author's own check; the reviewers decide.
 | Completeness | pass | every step has its error path; 27 edge kinds |
 | Consistency | accepted risk | the places of §11 say "read-only" until the change request; owner: the Developer |
 | Correctness | pass | limits from `design/db/schema.sql` and the locked boards |
-| Testability | pass | 50 cases, each for one criterion |
+| Testability | pass | 85 cases, TC-31 retired, each for one criterion |
 | Scope | pass | 6 named non-goals |
 | Contracts and data | accepted risk | the contract waits for the yes; `own_values` stands in database version 3; owner: the Developer |
 | Release safety | pass | an empty column only, which version 3 has already |
@@ -912,8 +913,9 @@ Every decision: Claude for the Developer, 2026-12-26, PROVISIONAL.
 
 - **Outline approval:** PROVISIONAL — the answers of the Developer and the review of t2cx, 2026-12-26; final signature at step 6.2.
 - **Approval of the whole spec:** pending; an audit comes first.
-- **Readiness:** waits for Save (FEAT-021) and the change request for own values. This file stands outside the repository until the feature is built (CR-030).
+- **Readiness:** built with Save (FEAT-021) and own values, contract CR-API-26 to CR-API-31; the audit of the final commit, the walk of the Developer on the phone (Stop 1) and the final signature are open.
 - **Version history:**
+  16. 0.9.1 · 2026-12-29 · status In review, the results of the run on GitHub, and the readiness as it is now; no criterion and no test case changes.
   1. 0.2.0 · 2026-12-27 · built: 6 test cases more (TC-51 to TC-56); the words of the locked page (FE-D-34) for a better own rating; one rule for every bond; two criteria that stood among the open questions by mistake are out.
   2. 0.1.0 · 2026-12-27 · taken out of FEAT-240 0.11.0 without a new decision: 14 requirements, 8 criteria, 15 cross-cutting criteria and 50 test cases, all with new numbers.
   3. 0.2.1 · 2026-12-27 · the dependency lines and the table of §4 follow the final Watchlist page (FEAT-244 to FEAT-250 are new); no criterion and no test case changes.

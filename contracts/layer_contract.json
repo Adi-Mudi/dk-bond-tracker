@@ -2,7 +2,7 @@
  "id": "dk-bond-tracker-layer-contract-v1",
  "kind": "layer_contract",
  "title": "DK Bond Tracker — Level 2: Internal Layer Contract",
- "version": "1.2.6-dev.3+watchlist-page",
+ "version": "1.2.6-dev.4+watchlist-page",
  "status": "frozen — SIGNED 2026-12-13",
  "project": "DK Bond Tracker",
  "date": "2026-12-03",
@@ -287,6 +287,7 @@
      {
       "service": "WatchlistService",
       "method": "get_bonds",
+      "in_code": "all_watched",
       "door": "GET /bonds (getBonds)",
       "inputs": [
        "view (query)",
@@ -433,9 +434,10 @@
       "errors_raised": [
        "UpstreamFailed → 502 fetchFailed"
       ],
-      "transaction": "read: single query in autocommit on a read connection, or `uow.read` (one snapshot) when it runs two or more queries (S5-L2-3.6)",
+      "transaction": "write: the websites are asked first with no transaction open, then one `uow.write` stores their answers (DB W4) and one of its own clears old answers; then one `uow.read`",
       "side_effects": [
-       "nothing saved (preview only)",
+       "writes: fetch merge through SyncService: fetch_run + source_snapshot + bond_instrument (U) + instrument_change, one short transaction after the network part (DB W4)",
+       "no Watchlist Entry is made; one worker then reads the trading days of NSE that are missing (market_day, market_trade), one `uow.write` for each day",
        "outside call: sync: Source gateways — before BEGIN or after COMMIT, never inside the transaction"
       ],
       "auth": "X-DKBT-Nonce checked by the nonce guard before the service; one owner, no roles — no object-level rule beyond \"the record exists\" (DB ADR-0004)"
@@ -463,6 +465,7 @@
      {
       "service": "WatchlistService",
       "method": "get_watch_detail",
+      "in_code": "watch_detail",
       "door": "GET /watch/bonds/{bondId} (getWatchDetail)",
       "inputs": [
        "bondId (path)"
@@ -480,6 +483,7 @@
      {
       "service": "WatchlistService",
       "method": "get_watch_months",
+      "in_code": "watch_months",
       "door": "GET /watch/months (getWatchMonths)",
       "inputs": [
        "isin (query)",
@@ -502,6 +506,7 @@
      {
       "service": "WatchlistService",
       "method": "get_liquidity",
+      "in_code": "liquidity",
       "door": "GET /watch/liquidity (getLiquidity)",
       "inputs": [
        "isin (query)"
