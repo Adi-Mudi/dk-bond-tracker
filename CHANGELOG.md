@@ -4,6 +4,22 @@ All notable changes to this project are documented in this file. The format is b
 
 ## [Unreleased]
 
+## [3.1.0] - 2026-12-29 — 3.1.0+feat-242-changes-after-a-sync
+
+### Added
+
+- watchlist: FEAT-242 changes after a Sync, with their tests (e2a6c8ec)
+- watchlist: FEAT-242 Details in the groups of the Add form (112ada7f)
+
+### Removed
+
+- FEAT-242 the trial with the planted fault goes again (d2ee4653)
+
+### Fixed
+
+- watchlist: FEAT-242 the repairs up to dddd9117 join this branch (cd21975f)
+- sync: FEAT-047 the repairs of version 5 come into this branch (095c5241)
+
 ## [3.0.0] - 2026-12-29 — 3.0.0+feat-242-the-final-watchlist-page
 
 ### Changed
