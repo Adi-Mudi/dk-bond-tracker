@@ -7,8 +7,9 @@ from typing import TYPE_CHECKING, Any
 
 from backend.src.features.sync import lowerings, repository, storing
 from backend.src.features.sync.evidence import INDIA
-from backend.src.features.sync.joining import Moments, join
+from backend.src.features.sync.joining import Moments, Stored, join
 from backend.src.features.sync.payouts import PayoutPlan, plan_of
+from backend.src.features.sync.rating_story import tell
 from backend.src.features.sync.rules import BondFacts, NextInterest, SourceFacts, next_interest
 
 if TYPE_CHECKING:
@@ -34,13 +35,24 @@ def read(conn: "Connection", isin: str) -> SavedFacts | None:
 
 def read_all(conn: "Connection", isins: Iterable[str]) -> dict[str, SavedFacts]:
     """By ISIN; a bond that is not stored is left out."""
+    return {isin: worked_out(*one) for isin, one in rows_of(conn, isins).items()}
+
+
+def rows_of(conn: "Connection", isins: Iterable[str]) -> dict[str, tuple[Stored, Moments]]:
+    """The stored rows by ISIN, before anything is worked out from them."""
+    return repository.read_bonds(conn, isins)
+
+
+def worked_out(stored: Stored, moments: Moments) -> SavedFacts:
     moment = storing.now()
-    found: dict[str, SavedFacts] = {}
-    for isin, (stored, moments) in repository.read_bonds(conn, isins).items():
-        answer = join(stored, (), moment.astimezone(INDIA).date(), storing.in_ms(moment)).answer
-        at = dt.datetime.fromtimestamp(moments.fetched_at / 1000, dt.UTC) if moments.fetched_at else None
-        found[isin] = SavedFacts(replace(answer, older=()), at, moments)
-    return found
+    answer = join(stored, (), moment.astimezone(INDIA).date(), storing.in_ms(moment)).answer
+    at = dt.datetime.fromtimestamp(moments.fetched_at / 1000, dt.UTC) if moments.fetched_at else None
+    return SavedFacts(replace(answer, older=()), at, moments)
+
+
+def in_danger(stored: Stored) -> bool:
+    """Whether a rating of the bond was lowered, from its stored sentences alone (DBC-29)."""
+    return bool(lowerings.lowered(tell(stored.ratings, stored.facts.start_on, today())))
 
 
 def next_interest_with(answer: BondFacts, own: Mapping[str, Any]) -> NextInterest | None:

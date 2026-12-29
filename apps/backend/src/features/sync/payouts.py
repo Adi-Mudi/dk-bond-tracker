@@ -33,13 +33,19 @@ def plan_of(facts: SourceFacts, coming: NextInterest | None, today: dt.date) -> 
         return PayoutPlan(end, ended=True, payments_left=0)
     if facts.payout_cycle == "atMaturity" and facts.coupon_percent != 0:
         coming = NextInterest(end, estimated=False)
+    months, days = time_left(end, today)
     return PayoutPlan(
         end,
-        months_left=months_left(today, end),
-        days_left=(end - today).days,
+        months_left=months,
+        days_left=days,
         payments_left=payments_left(facts, coming, end),
         coming=coming,
     )
+
+
+def time_left(end: dt.date, today: dt.date) -> tuple[int, int]:
+    """Whole months and days until a day that has not passed."""
+    return months_left(today, end), (end - today).days
 
 
 def months_left(today: dt.date, end: dt.date) -> int:

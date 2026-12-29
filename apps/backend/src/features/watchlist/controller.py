@@ -29,7 +29,8 @@ def add_watchlist(app: Flask, service: WatchlistService, replays: Replays) -> No
 
     @app.get("/bonds", endpoint="getBonds")
     def get_bonds() -> Response:
-        return jsonify(page_body(page_of(*service.all_watched(), g.query)))
+        page, rows = service.page(lambda entries, holdings, sort: page_of(entries, holdings, sort, g.query))
+        return jsonify(page_body(page, rows))
 
     @app.post("/bonds", endpoint="createBond")
     @replays.once

@@ -128,6 +128,7 @@ Each one runs with every commit. The words are the name of the test. A test with
 | FEAT-022.TC-46 | AC-9 | without a bond no chip and no sort | app |
 | FEAT-022.TC-47 | XC-1 | TalkBack words of chips, sort and row | app |
 | FEAT-022.TC-48 | XC-2 | chips, sort and rows at 320 dp and 200 percent | app |
+| FEAT-022.TC-49 | AC-2 | only the bonds that are sent are worked out in full | engine |
 | FEAT-023.TC-1 | AC-1 | the cards of the board | app |
 | FEAT-024.TC-1 | AC-1 | the cards of the board | app |
 | FEAT-038.TC-1 | AC-1 | an empty list | app |
