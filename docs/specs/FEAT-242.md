@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | Feature | FEAT-242 Edit a fetched value |
-| Spec version | 0.12.1 |
+| Spec version | 0.13.0 |
 | Status | In review |
 | Template | 1.0.0 |
 | User story | As the owner, I want to correct or fill in a fetched fact with my own value and still see what the website says, so that my bond is saved with the facts I know to be right. |
@@ -21,7 +21,7 @@
 | Drafted by | AI (Claude, helper Builder 2); the PM checks every section before review |
 | Outline approval | PROVISIONAL — the answers of the Developer and the review of t2cx, 2026-12-26; final signature at step 6.2 |
 | Reviewer | pending |
-| Content hash | d3243febd209b371de0bba59770fc5956ea2bf98c5542a6a40727ff0ab66f785 |
+| Content hash | 6eb89e12e0d1997a2c73c476c01d4ab494b606c811873b38d9c48ee09533ecd3 |
 
 ## 1. Goal and non-goals
 
@@ -139,6 +139,7 @@ The rows of XC-14. Row 1, 6 and 9 are those of FEAT-240 XC-15: 110 percent of pr
 | FEAT-242.XC-21 | NFR-UX-003, NFR-CMP-001, WL-C45, every page as approved (test plan 9.11) | Given each state of the Watchlist pages at 360 and 412 dp and with letters at 100, 115 and 200 %, when a pull request changes the app, then (1) each page is compared with its approved picture, (2) any difference fails, and (3) a new picture counts only after somebody looked at it and approved it. |
 | FEAT-242.XC-22 | NFR-UX-007, NFR-CMP-001, the main journeys in the whole app (test plan L5) | Given the whole app with its own engine on Android 9 and on the newest Android, and saved answers in place of the websites, when a pull request changes the app, then (1) every journey of TC-89 to TC-98 reaches its end, (2) Back closes only the uppermost thing, (3) without network and without the websites the saved bonds stay on the page, and (4) an app that is closed during Save has the whole bond or nothing after the next start. |
 | FEAT-242.XC-23 | NFR-CMP-002, NFR-FLX-002, the update of an installed older app (test plan 9.6) | Given the first app that can save bonds (database version 3) with a bond at two brokers, a bond with an own value, and an alert, when the app of today is installed over it on Android 9 and on the newest Android, then (1) the Watchlist and Details show every bond, broker, own value and alert, (2) every row and value of the older database is still there and no row of the owner is doubled, (3) the safety copy holds the same rows, and (4) the next Save works. |
+| FEAT-242.XC-24 | SEC-09, SEC-18, IR-002, the engine and its contract (test plan 8.6) | Given the running engine with saved answers in place of the websites, when 100 requests for each built operation are made from `contracts/openapi.yaml`, right and broken ones, then (1) every answer has a status, a form and headers of the contract, (2) none is an error 500, (3) without the key of the app nothing is answered, and (4) a request that is right by the contract is refused only by a rule between fields. |
 
 ### Criteria that do not apply
 
@@ -489,6 +490,8 @@ Every case verifies one criterion. Common to all unless a row says otherwise: **
 | FEAT-242.TC-100 | XC-23 | positive | the older app with two bonds, three entries, an own value and an alert | 1. Install the app of today over it. 2. Open the Watchlist. 3. Compare the databases. | everything of before shows; every row and value is there, also in the safety copy | integration | feature, regression · automated | critical |
 | FEAT-242.TC-101 | XC-23 | positive | the updated app | 1. Open the Details of the bond with the own value. 2. Fetch and Save one more bond. | the own value stands beside the website's; four entries | integration | feature, regression · automated | critical |
 | FEAT-242.TC-102 | XC-23 | negative | an update that loses, changes or drops something, or an older app without bonds | 1. Compare the databases. | the comparison fails and names the table | integration | feature, regression · automated | critical |
+| FEAT-242.TC-103 | XC-24 | positive | the engine with a bond and an alert | 1. Ask each built operation 100 times, with requests made from the contract. | every answer is one of the contract; no operation is left out | integration | feature, regression · automated | critical |
+| FEAT-242.TC-104 | XC-24 | negative | an answer of getHealth with a renamed field | 1. Compare it with the contract. | the comparison fails and names the field | integration | feature, regression · automated | critical |
 
 ### Coverage per criterion
 
@@ -525,6 +528,7 @@ Every case verifies one criterion. Common to all unless a row says otherwise: **
 | XC-21 | TC-86, TC-87, TC-88 | not applicable — the case of the other kind proves the criterion | not applicable — the case of the other kind proves the criterion |
 | XC-22 | TC-89, TC-91, TC-92, TC-93, TC-96, TC-99 | TC-90, TC-95 | TC-94, TC-97, TC-98 |
 | XC-23 | TC-100, TC-101 | TC-102 | not applicable — the start and the end of an update are the cases of FEAT-237 AC-8 |
+| XC-24 | TC-103 | TC-104 | not applicable — the requests hold the limits of each field themselves |
 
 Known coverage gaps: none — every criterion has at least one case.
 
@@ -958,6 +962,7 @@ Every decision: Claude for the Developer, 2026-12-26, PROVISIONAL.
   17. 0.11.0 · 2026-12-29 · one criterion (XC-22) and eleven test cases (TC-89 to TC-99) more: the main journeys in the whole app on Android 9 and the newest Android.
   18. 0.12.0 · 2026-12-29 · one criterion (XC-23) and three test cases (TC-100 to TC-102) more: the update of an installed older app keeps every bond.
   19. 0.12.1 · 2026-12-29 · no criterion and no test case more: an error answer names its address as a correct URI reference, `/bonds/%7BbondId%7D`; the contract said so before, the real number stays hidden (SEC-09).
+  20. 0.13.0 · 2026-12-29 · one criterion (XC-24) and two test cases (TC-103, TC-104) more: requests made from the contract are sent to every built operation.
 
 ### Old and new numbers
 

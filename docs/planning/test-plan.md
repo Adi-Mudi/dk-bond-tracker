@@ -228,6 +228,8 @@ Before a tool's result counts, it runs once on a planted fault and must fail: a 
 |---|---|---|---|
 | golden files (L2), FEAT-242 XC-21 | one colour by the smallest step; one gap 4 dp larger; Coupon and Expected Yield swapped; the button Cancel missing; the month of the Rating history in two lines | all five, in 8, 6, 7, 6 and 5 pictures; the unchanged app passed | 2026-12-28, a Codespace, commit 87bc67af |
 | integration_test (L5), FEAT-242 XC-22 | Back does not close the open sort list, it leaves the page | yes, TC-94 failed at that step; the other journeys of that part passed | 2026-12-28, Android 16, run 52355373105 |
+| the update of an older app (L5), FEAT-242 XC-23 | the update changes the note of one bond, which the ledger does not show | yes, by the comparison of the rows: 1 of 3 rows of bond_position; the page itself looked right | 2026-12-29, Android 16, run 52426822568 |
+| Schemathesis (L4), FEAT-242 XC-24 | a field of an answer has another name | yes, TC-104 plants it in every run and must find it; the first run also found a real difference: `instance` with { } was no URI reference | 2026-12-29, a Codespace, branch feat-242-tests-part-2 |
 
 The faults were planted on the test computer only; no commit holds one.
 
@@ -277,7 +279,7 @@ mutmut runs on the engine services before each release. At least 70 % of the pla
 
 ### 8.6 Generated requests
 
-Schemathesis sends 100 generated requests per operation on every merge to `feat`, and 1,000 per operation once a week.
+Schemathesis sends 100 generated requests per operation on every pull request and every merge to `feat`, and 1,000 per operation once a week (`DKBT_REQUESTS=1000`). The first 1,000 passed on 2026-12-29 in a Codespace; the weekly run needs a line in a workflow and waits for the Developer's yes.
 
 ### 8.7 Every fixed fault gets its own test
 
