@@ -6,7 +6,7 @@
   "subtab": "3 Backend Layers",
   "stage": 1,
   "pass": 1,
-  "version": "0.10.10+records-kept-as-json",
+  "version": "0.10.11+one-writer-for-each-table",
   "supersedes": "design/backend/locks/s3-layers-pass1-v0.9.0.json (PROVISIONAL)",
   "change_request": {
     "id": "CR-BE-L-09",
@@ -17,7 +17,7 @@
   "records": [
     {
       "path": "design/backend/layers/layers.json",
-      "sha256": "ff9e0fad22ef327be7561fca8b91a77ebef0c7f068100ad9f25c0aba7fae07d9"
+      "sha256": "9389b0f07c63ee68f280d9ab9035d5af18fce2696f296fbcc93f2bde64c54ec8"
     },
     {
       "path": "design/backend/adr/0001-three-layers.json",
@@ -37,11 +37,11 @@
     },
     {
       "path": "design/backend/feature-folder-map.json",
-      "sha256": "16fc30325847ee703cfd10d196285bafa726ec328aa413a8ad597541f37881e1"
+      "sha256": "047018c9b0badb22ba34e11858f548220eed601d4b2d221319044088dfe44da2"
     },
     {
       "path": "design/backend/service-layer-plan.json",
-      "sha256": "2fcf44a98226a87a891a760db0e38d0f8c337d27cb7cef3f054b5f93d07c678b"
+      "sha256": "3495fe4f9d885e644081f0612f69cf4b5a80394244bdf2176b8319bab26f3a9a"
     }
   ],
   "approver": {
@@ -70,6 +70,13 @@
       "class": "database version 7: one table is added, nothing is rebuilt; no operation changed",
       "item": "kit audit, line 20 (CR-049): Sync and the reading of the trading days start after the save, end by a lease and are kept when they fail; a kept answer stays the full 24 hours; DBC-55 is new",
       "approval": "the Developer, 2026-12-30 (line 20 approved); the renewed record PROVISIONAL"
+    },
+    {
+      "date": "2026-12-31",
+      "id": "FEAT-118",
+      "class": "one writer for each table; no page changes",
+      "item": "Line 23 of the audit report: every file of the engine has its layer and every table its one place that writes it; repairs of line 21 and 22",
+      "approval": "PROVISIONAL: the Developer, 2026-12-30, \"Okay, update all\"; recorded by Claude under delegation"
     }
   ]
 }

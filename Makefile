@@ -44,6 +44,7 @@ lint:    ## code rules, layer rules and import rules
 	bash config/scripts/check_flutter_imports.sh
 	$(PY) config/scripts/check_contract_lists.py
 	$(PY) config/scripts/check_sql.py
+	$(PY) config/scripts/check_table_owners.py
 	$(PY) config/scripts/check_nodes.py
 	$(PY) config/scripts/check_wrappers.py
 	$(PY) config/scripts/check_time_plan.py

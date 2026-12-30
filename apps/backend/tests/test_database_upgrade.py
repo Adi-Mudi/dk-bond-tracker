@@ -11,7 +11,7 @@ ROOT = Path(__file__).resolve().parents[3]
 sys.path[:0] = [str(ROOT / "apps"), str(ROOT / "tools/db-changelog")]
 
 import migrate
-from backend.src.features.maintenance.repository import data_source_seed
+from backend.src.features.sync.first_rows import data_source_seed
 from backend.src.features.sync.gateways import load_engines
 from backend.src.shared.db import Database
 

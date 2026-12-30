@@ -47,15 +47,6 @@ ADD_SNAPSHOT = (
     ":rating_agency, :all_ratings, :has_no_end_date, :error_message"
     ")"
 )
-ADD_ALERT = (
-    "INSERT INTO alert ("
-    "id, bond_instrument_id, alert_type, severity, direction, message, raised_at, rating_agency, agency_name, "
-    "old_grade, new_grade, changed_on"
-    ") VALUES ("
-    ":id, :bond_instrument_id, :alert_type, :severity, :direction, :message, :raised_at, :rating_agency, "
-    ":agency_name, :old_grade, :new_grade, :changed_on"
-    ")"
-)
 READ_BONDS = (
     "SELECT b.isin, b.id, b.last_fetched_at, coalesce(b.changes_seen_at, 0),"
     " coalesce((SELECT min(p.saved_at) FROM bond_position p WHERE p.bond_instrument_id = b.id), 0),"
@@ -85,12 +76,7 @@ UPDATE_BOND = (
     "field_days = :field_days, last_fetched_at = :last_fetched_at"
     " WHERE id = :id"
 )
-CHANGE_LOWERING = {
-    "ended_at": "UPDATE alert SET ended_at = ? WHERE id = ?",
-    "changed_on": "UPDATE alert SET changed_on = ? WHERE id = ?",
-}
 TABLES_OF_A_BOND = {
-    "alert": "DELETE FROM alert WHERE bond_instrument_id = ?",
     "source_snapshot": "DELETE FROM source_snapshot WHERE bond_instrument_id = ?",
     "instrument_change": "DELETE FROM instrument_change WHERE bond_instrument_id = ?",
     "instrument_rating": "DELETE FROM instrument_rating WHERE bond_instrument_id = ?",

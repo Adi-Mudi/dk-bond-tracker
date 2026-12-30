@@ -37,6 +37,15 @@ ADD = (
     ":offered_yield_percent, :planned_quantity, :broker_name, :source_note"
     ")"
 )
+ADD_OLD = (
+    "INSERT INTO bond_position ("
+    "id, bond_instrument_id, goal_id, broker_name, planned_amount_minor, offered_yield_percent, "
+    "source_note, limit_override_minor, limit_override_acknowledged_at, saved_at, planned_quantity"
+    ") VALUES ("
+    ":id, :bond_instrument_id, :goal_id, :broker_name, :planned_amount_minor, :offered_yield_percent, "
+    ":source_note, :limit_override_minor, :limit_override_acknowledged_at, :saved_at, :planned_quantity"
+    ")"
+)
 CHANGE_PLAN = (
     "UPDATE bond_position SET"
     " planned_amount_minor = iif(:has_planned_amount_minor, :planned_amount_minor, planned_amount_minor),"
@@ -110,10 +119,6 @@ def kept_sort(conn: sqlite3.Connection) -> str:
     return str(conn.execute("SELECT watchlist_sort FROM app_settings").fetchone()[0])
 
 
-def keep_sort(conn: sqlite3.Connection, sort: str) -> None:
-    conn.execute("UPDATE app_settings SET watchlist_sort = ?1 WHERE watchlist_sort <> ?1", (sort,))
-
-
 def active(conn: sqlite3.Connection) -> list[Active]:
     rows = conn.execute(
         "SELECT v.bond_position_id, v.isin, v.issuer_company_id, v.normalised_name, f.company_name, v.broker_name,"
@@ -155,6 +160,22 @@ def add_entry(conn: sqlite3.Connection, bond: str, plan: Mapping[str, object], n
     )
     log(conn, row, ("saved", None, None, None), now_ms)
     return row
+
+
+def add_old_entry(conn: sqlite3.Connection, values: Mapping[str, object]) -> None:
+    """An entry of the old app: its log begins with the first change here."""
+    conn.execute(ADD_OLD, values)
+    conn.execute("INSERT INTO watchlist_entry (bond_position_id) VALUES (?)", (values["id"],))
+
+
+def brokers_of(conn: sqlite3.Connection, isin: str) -> list[str]:
+    """The brokers of the watched entries of one bond, as they were typed."""
+    rows = conn.execute(
+        "SELECT p.broker_name FROM bond_position p JOIN bond_instrument b ON b.id = p.bond_instrument_id"
+        " JOIN watchlist_entry w ON w.bond_position_id = p.id WHERE b.isin = ?",
+        (isin,),
+    )
+    return [name or "" for (name,) in rows]
 
 
 def change_plan(conn: sqlite3.Connection, old: Entry, plan: Mapping[str, object], now_ms: int) -> None:

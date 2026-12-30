@@ -18,9 +18,7 @@ from backend.src.shared.ids import new_id
 from backend.src.shared.jobs import LeaseLost, nothing
 
 if TYPE_CHECKING:
-    from sqlite3 import Connection
-
-    from backend.src.shared.db import Database
+    from backend.src.shared.db import Connection, Database
 
 JOB = "storeFetch"
 SYNC = "refreshIcon"

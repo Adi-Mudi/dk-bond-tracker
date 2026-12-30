@@ -14,6 +14,7 @@ from backend.src.features.sync.joining import FACTS, Joined, Moments, Stored
 from backend.src.features.sync.names import name_key
 from backend.src.features.sync.rating_facts import Lowered, Signal
 from backend.src.features.sync.rules import Rating, SourceFacts, grade
+from backend.src.shared.db import alert_rows
 from backend.src.shared.ids import new_id
 from backend.src.shared.texts import CAME_IN, COMPLETE
 
@@ -320,11 +321,7 @@ def add_lowering(conn: sqlite3.Connection, bond: str, one: Signal, now_ms: int) 
         "new_grade": one.to,
         "changed_on": as_column(one.on),
     }
-    conn.execute(statements.ADD_ALERT, row)
-
-
-def change_lowering(conn: sqlite3.Connection, row: str, column: str, value: int | dt.date) -> None:
-    conn.execute(statements.CHANGE_LOWERING[column], (as_column(value), row))
+    alert_rows.add(conn, row)
 
 
 def last_sync(conn: sqlite3.Connection) -> tuple[int | None, int]:
@@ -369,13 +366,11 @@ def drop_bond(conn: sqlite3.Connection, bond: str) -> bool:
     if found is None:
         return False
     isin, company = found
+    alert_rows.drop_of_bond(conn, bond)
     for table in statements.TABLES_OF_A_BOND:
         conn.execute(statements.TABLES_OF_A_BOND[table], (bond,))
     begins = f"{isin}{CAME_IN}"
-    conn.execute(
-        "DELETE FROM alert WHERE bond_instrument_id IS NULL AND title = ? AND substr(message, 1, ?) = ?",
-        (COMPLETE, len(begins), begins),
-    )
+    alert_rows.drop_reminders(conn, COMPLETE, begins)
     conn.execute("DELETE FROM bond_instrument WHERE id = ?", (bond,))
     conn.execute(
         "DELETE FROM issuer_company WHERE id = ?1"

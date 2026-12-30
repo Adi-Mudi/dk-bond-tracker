@@ -11,7 +11,7 @@ from backend.src.features.sync.columns import as_day, as_percent
 from backend.src.features.sync.joining import NO_END, Moments
 
 if TYPE_CHECKING:
-    from sqlite3 import Connection
+    from backend.src.shared.db import Connection
 
 RATING = "credit_rating"
 Told = str | int | bool | Decimal | dt.date | None

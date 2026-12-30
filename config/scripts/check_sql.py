@@ -15,7 +15,7 @@ ROOT = Path(__file__).resolve().parents[2]
 PLACES = ("apps/backend/src", "tools/db-changelog/migrate.py")
 RUNS = {"execute", "executemany", "executescript"}
 # the statements of the released seed files, read from db/on-device, run again when a starting row is missing (FEAT-236)
-SEEDS = {("apps/backend/src/features/maintenance/repository.py", "add_data_sources")}
+SEEDS = {("apps/backend/src/features/sync/first_rows.py", "add_data_sources")}
 
 
 def fixed(node, constants):

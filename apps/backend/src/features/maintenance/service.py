@@ -11,8 +11,9 @@ from pathlib import Path
 from typing import Any
 
 from backend.src.features.maintenance import legacy_import, repository, safety_copy
+from backend.src.features.sync import old_app as bonds
 from backend.src.shared import logging as log
-from backend.src.shared.db import Database
+from backend.src.shared.db import Database, settings_row
 from backend.src.shared.ids import new_id
 
 IMPORTED = (
@@ -61,17 +62,10 @@ def first_start(database: Database, clock: Callable[[], dt.datetime] | None = No
 
 def starting_rows(database: Database, now_ms: int) -> dict[str, int]:
     """FR-001, FR-002: the 17 Data Sources, one App Settings row and one Update Check row, each only when missing."""
-    seed = repository.data_source_seed(database.changelog)
     with closing(database.connect()) as conn:
-        conn.execute("BEGIN IMMEDIATE")
-        try:
-            written = {
-                "data_source": repository.add_data_sources(conn, seed),
-                "app_settings": repository.add_app_settings(conn, new_id(now_ms), new_id(now_ms)),
+        with repository.whole(conn):
+            return {
+                "data_source": bonds.add_missing_sources(conn, database.changelog),
+                "app_settings": settings_row.add_missing(conn, new_id(now_ms), new_id(now_ms)),
                 "update_check": repository.add_update_check(conn, new_id(now_ms)),
             }
-            conn.execute("COMMIT")
-        except BaseException:
-            conn.execute("ROLLBACK")
-            raise
-    return written

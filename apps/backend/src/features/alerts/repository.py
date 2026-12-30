@@ -41,11 +41,3 @@ def feed(conn: sqlite3.Connection) -> Sequence[Alert]:
     """Every alert that still stands: the dangerous first, in each group the newest first."""
     rows = conn.execute(STANDS)
     return [Alert(*row) for row in rows]
-
-
-def dismiss(conn: sqlite3.Connection, row: str, now_ms: int) -> bool:
-    """A second Dismiss keeps the time of the first."""
-    done = conn.execute(
-        "UPDATE alert SET dismissed_at = coalesce(dismissed_at, ?), updated_at = ? WHERE id = ?", (now_ms, now_ms, row)
-    )
-    return done.rowcount == 1

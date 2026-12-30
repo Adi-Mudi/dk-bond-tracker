@@ -32,7 +32,7 @@ from backend.src.features.watchlist.repository import Entry
 from backend.src.features.watchlist.rules import Active, Risk
 from backend.src.features.watchlist.watched import Listed, Watched, best_yield, listed_of, worked_out
 from backend.src.shared.brokers import broker_key, clean_broker
-from backend.src.shared.db import Connection, Database, answers
+from backend.src.shared.db import Connection, Database, answers, settings_row
 from backend.src.shared.errors import AppError, NoInternet, NotFound, PreconditionFailed, Refused, ValidationFailed
 
 Rows = tuple[Stored, Moments]
@@ -211,7 +211,7 @@ class WatchlistService:
     def set_watch_sort(self, sort: str) -> None:
         """The order the owner chose stays after a restart (FE-D-42)."""
         with self._database.write() as conn:
-            repository.keep_sort(conn, sort)
+            settings_row.keep_sort(conn, sort)
 
     def page[Page: Chosen](self, choose: Callable[[Sequence[Listed], int, str], Page]) -> tuple[Page, list[Watched]]:
         """`choose` gets every watched entry, the number of holdings and the order the owner chose.

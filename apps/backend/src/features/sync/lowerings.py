@@ -7,9 +7,10 @@ from backend.src.features.sync import repository
 from backend.src.features.sync.agency_names import one_name
 from backend.src.features.sync.grades import letters
 from backend.src.features.sync.rating_facts import Lowered, RatingStory, Signal
+from backend.src.shared.db import alert_rows
 
 if TYPE_CHECKING:
-    from sqlite3 import Connection
+    from backend.src.shared.db import Connection
 
 SAME = dt.timedelta(days=30)  # two websites can name different days for one lowering
 
@@ -22,11 +23,11 @@ def renew(conn: "Connection", bond: str, story: RatingStory, now_ms: int) -> Non
     for known in repository.open_lowerings(conn, bond):
         again = next((one for one in new if is_same(known, one)), None)
         if again is None:
-            repository.change_lowering(conn, known.row, "ended_at", now_ms)
+            alert_rows.change(conn, known.row, "ended_at", now_ms)
         else:
             new.remove(again)
             if again.on and not known.on:
-                repository.change_lowering(conn, known.row, "changed_on", again.on)
+                alert_rows.change(conn, known.row, "changed_on", again.on)
     unread = read_later(conn, bond) if new else set()
     for one in new:
         if (one.agency, one.name, one.to, one.on) in unread:

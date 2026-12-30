@@ -10,7 +10,7 @@
     "contracts/openapi.yaml v0.7.0",
     "design/db/coverage/crud-matrix.json",
     "docs/planning/feature-inventory.html",
-    "design/backend/layers/layers.json 2.6.2+records-kept-as-json"
+    "design/backend/layers/layers.json 2.6.2+one-writer-for-each-table"
   ],
   "layout": {
     "feature_folder": "apps/backend/src/features/<feature>/",
@@ -22,7 +22,7 @@
       "rules.py": "pure business rules called by the service (optional)",
       "schemas.py": "request/response models at the edge"
     },
-    "rule": "one feature = one folder = the three roles; grow files, never the layer count",
+    "rule": "one feature = one folder = the three roles; grow files, never the layer count. Every file has its layer in contract 1 of apps/backend/.importlinter.all.ini; a file without a layer stops the check",
     "tests": "apps/backend/tests/features/<feature>/",
     "gateways": "inside the feature that owns the outside system (sync, oauth, about, feedback, backup)",
     "job_door": "apps/backend/src/features/maintenance/jobs.py"

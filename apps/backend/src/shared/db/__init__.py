@@ -33,6 +33,8 @@ class StorageFull(Exception):
 
 
 Connection = sqlite3.Connection
+RowRefused = sqlite3.IntegrityError  # a rule of the database says no to one row
+DatabaseFault = sqlite3.Error
 
 
 class Database:

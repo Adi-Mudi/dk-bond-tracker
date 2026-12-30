@@ -23,12 +23,12 @@ from test_feat236_first_start import Old, count, isin, rows, start
 
 TABLES = "instrument_rating|instrument_change|fetch_run|source_snapshot"
 STATEMENT = re.compile(rf"\b(?:INSERT INTO|UPDATE|DELETE FROM|FROM|JOIN)\s+(?:{TABLES})\b")
-IMPORT = "features/maintenance/legacy_import.py"
+FIRST_START = "features/sync/first_rows.py"
 STATEMENT_FILES = (
     "features/sync/repository.py",
     "features/sync/statements.py",
     "features/sync/change_store.py",
-    IMPORT,
+    FIRST_START,
 )
 STORE_FOREVER = """
 import sys
