@@ -169,10 +169,10 @@ def test_an_emergency_gets_its_records_in_2_and_its_test_in_5_working_days():
     first = merged(571, "Closes #570", ["apps/backend/src/x.py"])  # Monday
     assert after([first], text, 6) == []
     assert "records are not written" in after([first], text, 7)[0]
-    records = merged(572, "Records of #570", ["docs/x.json"], day=5)
+    records = merged(572, "Closes #570", ["docs/x.json"], day=5)
     assert after([first, records], text, 11) == []
     assert "no test shows" in after([first, records], text, 12)[0]
-    assert after([first, records, merged(573, "Test of #570", ["apps/backend/tests/test_x.py"])], text, 12) == []
+    assert after([first, records, merged(573, "Closes #570", ["apps/backend/tests/test_x.py"])], text, 12) == []
 
 
 def test_the_form_on_github_has_the_same_fields_and_choices():

@@ -1,0 +1,118 @@
+"""Writes docs/build/change-links.json: which issue, pull request and release belong to each number of the matrix.
+
+Issues come from GitHub, pull requests and releases from the history of feat. docs/reviews/requirements/gen_traceability.py
+fills the matrix from this file, so nobody types a link by hand.
+
+Usage: gen_change_links.py            write the file, then run gen_traceability.py
+       gen_change_links.py --late     exit 1 when a merge older than 2 days is not in the file yet
+"""
+
+import csv
+import json
+import re
+import subprocess
+import sys
+from datetime import UTC, date, datetime
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+REPO = "Adi-Mudi/dk-bond-tracker"
+FILE, MATRIX = "docs/build/change-links.json", "docs/planning/traceability-matrix.csv"
+BRANCH = "origin/feat"
+NUMBER = re.compile(r"\b[A-Z]+(?:-[A-Z]+)*-[A-Z]?\d+\b")
+ROW = re.compile(r"^### Row of the traceability matrix\s*\n+(.+)", re.M)
+LATE = 2
+
+
+def run(*args):
+    return subprocess.run(args, cwd=ROOT, capture_output=True, text=True, check=True).stdout
+
+
+def merges(log):
+    """The first-parent history, newest first, as (kind, text, day, commit): each pull request with its release."""
+    release, out = None, []
+    for line in log.splitlines():
+        commit, day, subject = line.split("\t", 2)
+        if found := re.match(r"chore\(release\): (\d+\.\d+\.\d+\S*)", subject):
+            release = found[1]
+        elif found := re.match(r"Merge pull request #(\d+)", subject):
+            out.append({"pull_request": int(found[1]), "day": day, "release": release, "commit": commit})
+    return out
+
+
+def numbers(text, known):
+    """Also the short list of a title: FEAT-010, 012, 014."""
+    lists = re.findall(r"\b(FEAT-\d{3}(?:, (?:and )?\d{3})+)", text)
+    return (set(NUMBER.findall(text)) | {f"FEAT-{n}" for one in lists for n in re.findall(r"\d{3}", one)}) & known
+
+
+def links(pulls, issues, known):
+    """number of the matrix -> its issues, open defects, newest pull request, release and day."""
+    out = {}
+    for issue in sorted(issues, key=lambda i: i["number"]):
+        row = ROW.search(issue["body"] or "")
+        for number in numbers(issue["title"] + " " + (row[1] if row else ""), known):
+            one = out.setdefault(number, {})
+            defect = "type:bug" in issue["labels"] or "Repair of a mistake" in (issue["body"] or "")
+            if defect and issue["state"] == "open":
+                one.setdefault("defects", []).append(issue["number"])
+            elif not defect:
+                one.setdefault("issues", []).append(issue["number"])
+    for pull in reversed(pulls):  # the oldest first, so the newest stays
+        for number in numbers(pull["text"], known):
+            out.setdefault(number, {}).update({k: pull[k] for k in ("pull_request", "release", "day")})
+    return dict(sorted(out.items()))
+
+
+def history():
+    pulls = merges(run("git", "log", "--first-parent", "--format=%H%x09%as%x09%s", BRANCH))
+    for pull in pulls:
+        subjects = run("git", "log", "--no-merges", "--format=%s", f"{pull['commit']}^1..{pull['commit']}").splitlines()
+        pull["text"] = "\n".join(
+            s for s in subjects if re.match(r"(feat|fix|perf|test)\b", s)
+        )  # a document builds nothing
+    return pulls
+
+
+def late(pulls, newest, today):
+    return [
+        p["pull_request"]
+        for p in pulls
+        if p["pull_request"] > newest and (today - date.fromisoformat(p["day"])).days > LATE
+    ]
+
+
+def main(argv):
+    if argv == ["--late"]:
+        newest = json.loads((ROOT / FILE).read_text(encoding="utf-8"))["newest_pull_request"]
+        missing = late(
+            merges(run("git", "log", "--first-parent", "--format=%H%x09%as%x09%s", BRANCH)),
+            newest,
+            datetime.now(tz=UTC).date(),
+        )
+        for one in missing:
+            print(f"ERROR pull request #{one} is not in {FILE}: run config/scripts/gen_change_links.py")
+        return 1 if missing else 0
+    known = {row["ID"] for row in csv.DictReader((ROOT / MATRIX).read_text(encoding="utf-8").splitlines())}
+    pages = json.loads(run("gh", "api", "--paginate", "--slurp", f"repos/{REPO}/issues?state=all&per_page=100"))
+    issues = [
+        one | {"labels": [x["name"] for x in one["labels"]]}
+        for page in pages
+        for one in page
+        if "pull_request" not in one
+    ]
+    pulls = history()
+    out = {
+        "id": "change-links",
+        "generated_by": "config/scripts/gen_change_links.py",
+        "read_on": datetime.now(tz=UTC).date().isoformat(),
+        "newest_pull_request": max(p["pull_request"] for p in pulls),
+        "links": links(pulls, issues, known),
+    }
+    (ROOT / FILE).write_text(json.dumps(out, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    print(f"change links: {len(pulls)} pull requests, {len(issues)} issues, {len(out['links'])} numbers")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

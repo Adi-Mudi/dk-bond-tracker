@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | Feature | FEAT-001 Top app bar |
-| Spec version | 0.7.0 |
+| Spec version | 0.7.1 |
 | Status | In review |
 | Template | 1.0.0 |
 | User story | As the owner, I want one bar on every page that shows the name of the app, search, sync, hidden amounts and alerts, so that I reach them from anywhere and see at once when my data is old or something is wrong. |
@@ -21,7 +21,7 @@
 | Drafted by | AI (Claude); the look and the movement were chosen by the Developer step by step |
 | Outline approval | the Developer, 2026-12-25 (final design 6 locked; specification asked for the same day) |
 | Reviewer | pending |
-| Content hash | 935912451ae5fb6181695bbcf54f04031b719c9e64351a06a48cdf2a4ae470f8 |
+| Content hash | 91c465a09cc46babc98d0e326aecc8ee453d31e196442e4d95b72ba59cc51886 |
 
 ## 1. Goal and non-goals
 
@@ -458,3 +458,6 @@ Decided by Claude for the Developer, 2026-12-25, PROVISIONAL.
   3. 0.6.0 · 2026-12-26 · audit E29: the movement ends on a busy phone (TC-31) and stays still while the app is hidden (TC-7); the grey of "never synced" is darker, 3 to 1 or more (TC-25); more proof in TC-12 and TC-18; retired copies left out of §4.
   4. 0.6.1 · 2026-12-28 · the lines of §4 name markChangesSeen (FE-D-51, FEAT-047); no criterion and no test case changes.
   5. 0.7.0 · 2026-12-28 · TalkBack is retired by the Developer (the owner is the only user and does not use it): AC-4 (3), the names in XC-4 and TC-28; touch size, contrast and large letters stay; no number is deleted.
+  6. 0.7.1 · 2026-12-30 · Linked requirements named, so the matrix finds their tests; no function changes.
+
+**Linked requirements**: FEAT-001: FEAT-218

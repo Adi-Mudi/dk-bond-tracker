@@ -97,6 +97,9 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: python3 -B config/scripts/check_change.py --after
+      - name: The traceability matrix knows every merge that is older than 2 days
+        if: ${{ !cancelled() }}
+        run: python3 -B config/scripts/gen_change_links.py --late
 
   settings:   # the settings on GitHub are the written ones (docs/source-policy.json)
     # a pull request from a fork never gets the read login, so it skips this job instead of failing it

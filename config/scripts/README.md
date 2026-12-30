@@ -11,6 +11,7 @@
 - `check_flutter_imports.sh`: checks the import rules of the app, and that nothing trusts a wrong certificate.
 - `check_contract_lists.py`: `contracts/errors.json` is current (`--write`), each page opens with at most 3 calls one after the other, the engine sends no CORS header.
 - `check_tracking.py [--base origin/feat]`: every function has its requirement, test case and test numbers, no number stands twice, and no two features or requirements say the same; part of `make check` and of the GitHub check `tracking-check`. Known old gaps: `docs/build/tracking-baseline.json`, which may only get shorter.
+- `gen_change_links.py`: writes `docs/build/change-links.json` (issue, pull request and release of each number) after a merge; `docs/reviews/requirements/gen_traceability.py` fills the matrix from it.
 - `check_change.py`: every change has its issue with the filled form, the clear approval and the right size (`CONTRIBUTING.md`); `--form`, `--issue`, `--pull` and `--after`.
 - `check_built_app.py APP.apk`: the finished app is not larger than 60 MB, has only the written permissions and parts, went through R8 and holds no debug symbols; `security.sh apk` calls it for every release.
 - `find_library.py NAME [VERSION]`: which published versions of the app hold this library; see `docs/operations/vulnerabilities/trace-a-weak-library.md`.

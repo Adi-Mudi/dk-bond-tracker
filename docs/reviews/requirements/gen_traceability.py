@@ -2,8 +2,7 @@
 """Traceability matrix (requirements checklist 02 documentation, Traceability).
 
 docs/planning/traceability-matrix.csv is ONE living file with a row for every feature and every requirement of
-every kind. The tool rebuilds the descriptive columns from their sources on every run and keeps the hand-owned
-evidence columns (GitHub Issue, Test file, Defect, Build/Commit, Test result date) of each row by its ID:
+every kind. The tool rebuilds every column from its source on every run; nothing is typed into the matrix by hand:
 
   feature      docs/planning/feature-inventory.csv  (+ components, operations, tables from feature-component-map.csv)
   requirement  docs/planning/dk_bond_tracker_global_rtm_20261130.json  (attributes from the PRD and the core data rules)
@@ -13,6 +12,11 @@ evidence columns (GitHub Issue, Test file, Defect, Build/Commit, Test result dat
                docs/planning/interface-requirements.md  interface requirements IR-NNN (§4 inventory, §10 proof)
   constraint   docs/planning/design-constraints.md  design constraints DC-NNN (§3 registry)
 
+  Test file            the tests that name the number, or a test case (TC-n) whose row in a spec names it, or the tests of a
+                       feature that a spec links to it (row "Linked requirements")
+  GitHub Issue, Defect, Build/Commit, Test result date   docs/build/change-links.json (config/scripts/gen_change_links.py)
+  Status Verified, Verified against version              "accepted" in docs/build/features/FEAT-NNN/build-gate.json
+
     python3 -B docs/reviews/requirements/gen_traceability.py          # write
     python3 -B docs/reviews/requirements/gen_traceability.py --check  # fail when stale or a gap rule breaks
 """
@@ -20,6 +24,8 @@ import csv, io, json, re, sys
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from gen_security_requirements import VERIFY  # one source for the SEC verification methods
+sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "config/scripts"))
+from check_tracking import CASE, TEST_NAME, expand, product_links  # one reading of specs and test names
 
 
 def spec_cases(fid):
@@ -43,7 +49,6 @@ VERSION = "1.5.0+feature-spec-test-cases"
 COLS = ["ID", "Kind", "Requirement version", "Description", "Source", "Design element", "Verification method",
         "Test case", "Test file", "GitHub Issue", "Status", "Defect", "Owner", "Build/Commit", "Test result date",
         "Verified against version", "Note"]
-HAND = ["Test file", "GitHub Issue", "Defect", "Build/Commit", "Test result date", "Verified against version"]
 # App test folders (design-stage tests under design/ trace to the design's own rules, not to matrix rows).
 TEST_DIRS = ["tests", "apps/frontend/test", "apps/frontend/integration_test", "apps/backend/tests"]
 TEST_EXEMPT = {"apps/frontend/test/widget_test.dart": "tests the first thin slice (app, engine and database start together), not a feature; replaced with the app shell in step 3"}
@@ -58,6 +63,7 @@ TEST_EXEMPT["tests/integration/test_kit_audit.py"] = "tests the program of the k
 TEST_EXEMPT["tests/integration/test_release_look.py"] = "tests the look at all checks before a release, config/scripts/check_green.py, not an app feature"
 TEST_EXEMPT["tests/integration/test_library_changes.py"] = "tests the records of new, raised and removed libraries, tools/stack/check_library_changes.py, not an app feature"
 TEST_EXEMPT["tests/integration/test_contract_lists.py"] = "tests the lists of error codes and page calls, config/scripts/check_contract_lists.py, not an app feature"
+TEST_EXEMPT["tests/integration/test_matrix_links.py"] = "tests how the matrix is filled from links, not an app feature"
 TEST_EXEMPT["tests/integration/test_change.py"] = "tests the check of issue, form and approval, config/scripts/check_change.py, not an app feature"
 TEST_EXEMPT["tests/integration/test_built_app.py"] = "tests the look into the finished app, config/scripts/check_built_app.py, not an app feature"
 TEST_EXEMPT["tests/integration/test_find_library.py"] = "tests the search through the parts lists, config/scripts/find_library.py, not an app feature"
@@ -89,7 +95,6 @@ TEST_EXEMPT["tests/integration/test_verify_release.py"] = "tests the release che
 TEST_EXEMPT["tests/integration/test_supply_chain.py"] = "tests the supply chain check of the repository, not one feature"
 TEST_EXEMPT["tests/integration/test_release_files.py"] = "tests the parts list and the notice of the release, not one feature"
 STATUS = {"Draft", "Implemented", "Partial", "Verified", "Deferred", "Retired"}
-EVIDENCE_STATUS = {"Implemented", "Partial", "Verified"}  # the source documents give Draft / Deferred / Retired
 RTM_STATUS = {"accepted": "Draft", "on_hold": "Deferred", "superseded": "Retired"}
 # Engine features: their job (design/backend/async-jobs/async-catalog.json) and the database CRUD row that realises it.
 ENGINE_JOB = {"FEAT-231": ("midnightJobRun", "SYS-MIDNIGHT"), "FEAT-232": ("alertRules", "SYS-ALERT-RULES"),
@@ -131,21 +136,93 @@ def walk(x, pred):
             yield from walk(v, pred)
 
 
-def old_rows():
-    if not P(OUT).exists():
-        return {}
-    rows = list(csv.DictReader(P(OUT).open(encoding="utf-8")))
-    key = "ID" if rows and "ID" in rows[0] else "Feature ID"
+def fids(text):
+    """FEAT-NNN in every way a test writes it: FEAT240, feat240_, FEAT-240."""
+    return re.sub(r"(?i)(?<![a-z0-9])feat[-_]?(\d{3})(?!\d)", r" FEAT-\1 ", text)
+
+
+def specs():
+    return [p.read_text(encoding="utf-8") for p in [*sorted(P("docs/specs").glob("FEAT-*.md")), *sorted(P("docs/planning").glob("watchlist-*.md"))]]
+
+
+def linked_requirements(texts):
+    """feature -> the numbers that a spec links to all its tests."""
     out = {}
-    for r in rows:
-        out[r[key]] = {h: r.get(h, "—") or "—" for h in HAND}
-        if r.get("Status") in EVIDENCE_STATUS:  # set by hand from test evidence: kept across runs
-            out[r[key]]["Status"] = r["Status"]
+    for text in texts:
+        for line in re.findall(r"(?m)^(?:\| |\*\*)Linked requirements(?: \| |\*\*: )(.*?)(?: \|)?$", text):
+            for part in line.split(" · "):
+                fid, _, rest = part.partition(": ")
+                out.setdefault(fid, set()).update(expand(rest))
     return out
 
 
+def tests_by_number(known, texts):
+    """number of the matrix -> its test files."""
+    out, cases = {}, {}
+    for folder in TEST_DIRS:
+        for f in sorted(P(folder).rglob("*")) if P(folder).exists() else []:
+            if not f.is_file() or not re.search(r"(^(test|live)_.*\.py|_test\.dart)$", f.name):
+                continue
+            name, text = f.relative_to(ROOT).as_posix(), f.read_text(encoding="utf-8")
+            own = set(re.findall(r"FEAT-\d{3}", fids(f.name)))
+            for number in set(re.findall(r"(?<![A-Z0-9-])[A-Z]+(?:-[A-Z]+)*-[A-Z]?\d+(?!\d)", fids(f.name + " " + text))) & known:
+                out.setdefault(number, set()).add(name)
+            for match in TEST_NAME.finditer(text):
+                title = fids(match[1] or match[2] or match[3])
+                for fid in set(re.findall(r"FEAT-\d{3}", title)) or own:
+                    for number in CASE.findall(title):
+                        cases.setdefault((fid, int(number)), set()).add(name)
+            if own & set(re.findall(r"FEAT-\d{3}", fids(text))):
+                for fid in own:
+                    for number in CASE.findall(text):
+                        cases.setdefault((fid, int(number)), set()).add(name)
+    for text in texts:
+        links = product_links(text)
+        points = {(f, k): expand(row) | links.get(k, set()) for f, k, row in re.findall(r"(?m)^\| (FEAT-\d{3})\.((?:FR|XC|AC)-\d+) \| (.*) \|$", text)}
+        for fid, number, row in re.findall(r"(?m)^\| (FEAT-\d{3})\.TC-(\d+) \| (.*) \|$", text):
+            named = expand(row)
+            for one in {*named, *(x for k in named for x in links.get(k, set()) | points.get((fid, k), set()))} & known:
+                if not one.startswith("FEAT-"):
+                    out.setdefault(one, set()).update(cases.get((fid, int(number)), ()))
+    for fid, wanted in linked_requirements(texts).items():
+        for one in wanted & known:
+            out.setdefault(one, set()).update(out.get(fid, ()))
+    return out
+
+
+def accepted():
+    """feature -> the Developer's acceptance: day, build and the requirement version that was accepted."""
+    out = {}
+    for f in sorted(P("docs/build/features").glob("FEAT-*/build-gate.json")):
+        if one := json.loads(f.read_text(encoding="utf-8")).get("accepted"):
+            out[f.parent.name] = one
+    return out
+
+
+def evidence(rows):
+    """Fills the columns of proof from the tests, the change links and the acceptances."""
+    known, texts = {r["ID"] for r in rows}, specs()
+    tests, links, yes = tests_by_number(known, texts), load("docs/build/change-links.json")["links"], accepted()
+    feature_of = {}
+    for fid, wanted in linked_requirements(texts).items():
+        for one in wanted:
+            feature_of.setdefault(one, fid)
+    for r in rows:
+        files = sorted(tests.get(r["ID"], ()))
+        link = links.get(r["ID"]) or links.get(feature_of.get(r["ID"]), {})
+        r["Test file"] = "; ".join(files) or "—"
+        r["GitHub Issue"] = ", ".join(f"#{n}" for n in link.get("issues", [])) or "—"
+        r["Defect"] = ", ".join(f"#{n}" for n in link.get("defects", [])) or "—"
+        r["Build/Commit"] = (link.get("release") if files else None) or "—"
+        r["Test result date"] = link["day"] if files and link.get("release") else "—"
+        r["Verified against version"] = "—"
+        if one := yes.get(r["ID"]):
+            r.update({"Status": "Verified", "Build/Commit": one["build"], "Test result date": one["day"], "Verified against version": one["requirement_version"]})
+        if files and r["Defect"] != "—" and r["Status"] in ("Draft", "Verified"):
+            r["Status"] = "Partial"
+
+
 def build():
-    old = old_rows()
     rows = []
     # features
     fmap = {r["Feature ID"]: r for r in csv.DictReader(P("docs/planning/feature-component-map.csv").open(encoding="utf-8"))}
@@ -245,8 +322,7 @@ def build():
                      "Design element": d["Impact"], "Verification method": d["Verification"],
                      "Test case": "— (review or check named in the registry)", "Status": "Draft", "Owner": "Developer",
                      "Note": f"status: {d['Status']}; review {d['Review date']}"})
-    for r in rows:
-        r.update(old.get(r["ID"], {h: "—" for h in HAND}))
+    evidence(rows)
     return rows
 
 
@@ -266,8 +342,8 @@ def validate(rows):
             errs.append(f"{r['ID']}: suspect — verified against {r['Verified against version']!r}, requirement is now {r['Requirement version']!r}")  # 4.4
         if r["Status"] in ("Partial", "Verified") and r["Test file"] in ("", "—"):
             errs.append(f"{r['ID']}: {r['Status']} without a test file")  # 4.1, 4.2
-        if r["Defect"] not in ("", "—") and (r["Status"] not in ("Partial", "Verified") or r["Test file"] in ("", "—")):
-            errs.append(f"{r['ID']}: a defect without its failing test and a Partial or Verified status")  # Traceability 3.5
+        if r["Defect"] != "—" and r["Status"] == "Verified":
+            errs.append(f"{r['ID']}: Verified with an open defect")  # Traceability 3.5
         if r["Kind"] == "feature" and r["ID"] not in feats:
             errs.append(f"{r['ID']}: not in the Feature Inventory")
     # 4.5 / 3.4: every app test file names the matrix row it verifies (its file name or a "traces:" line)

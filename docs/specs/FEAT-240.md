@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | Feature | FEAT-240 Rating messages and Security box |
-| Spec version | 0.15.1 |
+| Spec version | 0.15.2 |
 | Status | In review |
 | Template | 1.0.0 |
 | User story | As the owner, I want to see at a glance what the agencies did with the rating and what stands behind the bond, so that I notice a danger before I buy. |
@@ -21,7 +21,7 @@
 | Drafted by | AI (Claude, helper Builder 2); the PM checks every section before review |
 | Outline approval | PROVISIONAL — the answers of the Developer and the review of t2cx, 2026-12-26; final signature at step 6.2 |
 | Reviewer | pending |
-| Content hash | d3c69d92fd66726c49aedb926990d0b1223080e6a33584f1bfe2ec31c18a9cb2 |
+| Content hash | 0c7bf5a4a6c5e351bec7fe3f193af5b282abe5b7211403344f8d89b3d54ff9ef |
 
 ## 1. Goal and non-goals
 
@@ -884,6 +884,7 @@ Every decision: Claude for the Developer, 2026-12-26, PROVISIONAL.
 - **Readiness:** built with FEAT-237; the audit and the signatures of CR-042 and CR-API-25 are open.
 - **Version history:**
   16. 0.15.1 · 2026-12-29 · status In review and the results of the run on GitHub; no criterion and no test case changes.
+  17. 0.15.2 · 2026-12-30 · Linked requirements named, so the matrix finds their tests; no function changes.
   1. 0.13.0 · 2026-12-27 · one rule for every bond: rows 8 and 17, XC-14 (7), XC-19, XC-20 (4) and TC-67 have no exception for government bonds.
   2. 0.12.0 · 2026-12-27 · the second step, the edit icon and own values, left with FEAT-242; new name "Rating messages and Security box". Here stay 15 requirements, 19 cross-cutting criteria and 64 test cases with their numbers. AC-7 became AC-1; AC-2, AC-3, XC-30, XC-31 and TC-102 to TC-108 are new, because AC-1 to AC-6 and AC-8, and the criteria of SEC-01, SEC-03, SEC-12 and SEC-15, spoke of own values.
   3. 0.11.0 · 2026-12-27 · built in two steps, with every requirement, criterion and test case named for its step; the six cover columns in database version 3; the new rule DBC-32; the names of the contract fields as FEAT-237 has them; the decisions of the full add form (FE-D-32); no new requirement.
@@ -911,3 +912,5 @@ Every decision: Claude for the Developer, 2026-12-26, PROVISIONAL.
 A bond without an end date reads "No end date" instead of "—" (issue 523). The first date on which the company can pay back early is not wanted now (the finding stands in FEAT-242). The questions about own values and their answers stand in FEAT-242.
 
 Issue 525 was decided on 2026-12-26: two boxes with the lowest rating, and one line with the rating of every agency. The messages under it were locked the same day (FE-D-28), and changed the same day by FE-D-29: two questions for each agency, month and year, the window Rating history.
+
+**Linked requirements**: FEAT-240: DS-08, DS-11, FEAT-012, FEAT-014, FEAT-017

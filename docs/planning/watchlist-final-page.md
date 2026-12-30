@@ -8,6 +8,7 @@
 | Design | `design/frontend/stitch/confirmed/watchlist/watchlist_final_design_v2.7.html` |
 | Contract | `getWatchMonths`, `getLiquidity`, `lookupIsin`, `getBonds`, `getWatchDetail`, `createBond`, `updateBond` — `contracts/openapi.yaml` |
 | Requirements | WL-C24, WL-C39, WL-C40, WL-C41, WL-C42, WL-C43, WL-C46, WL-F5, WL-F6 · DBC-39, DBC-51, DBC-52 · DS-04, DS-05, DS-06 · ILF-10, LIQ-01 to LIQ-04 |
+| Linked requirements | FEAT-244: WL-C39 · FEAT-245: WL-F5 · FEAT-246: WL-C40, DBC-39, DBC-51 · FEAT-247: WL-C41 · FEAT-248: WL-C42, DS-04, DS-05, DBC-52 · FEAT-249: WL-C43 · FEAT-250: WL-F6 |
 | Drafted by | AI (Claude, helpers Builder 2 and Builder 4) |
 
 The owner sees on one page what a bond is, how long it binds the money, how easily it can be sold and what can go wrong, and can tell a friend about it without telling the own money. Undo after Dismiss stands in `watchlist-ledger.md`.

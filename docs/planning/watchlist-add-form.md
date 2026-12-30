@@ -8,6 +8,7 @@
 | Design | `design/frontend/stitch/confirmed/watchlist/watchlist_final_design_v2.7.html` (FE-D-35, FE-D-43, FE-D-44) counts first, for the company names `company_name_colour_blue.html` (FE-D-52), for the cards `watchlist_form_cards.html` (FE-D-40); then `watchlist_page_full.html`, `watchlist_add_form_full.html` |
 | Contract | `createBond`, `updateBond`, `lookupIsin` — `contracts/openapi.yaml` |
 | Requirements | WL-C13, WL-C14, WL-C38, WL-H6, WL-X5 · DBC-01, DBC-03, DBC-22, DBC-24, DBC-39, DBC-50, DBC-51 |
+| Linked requirements | FEAT-243: WL-C38, DBC-50 |
 | Drafted by | AI (Claude, helper Builder 2) |
 
 The owner saves a bond with one tap. The app refuses what the company rule forbids, and makes the owner wait before a risky bond is saved. The own values of the pencils have their own spec, `../FEAT-242.md`.

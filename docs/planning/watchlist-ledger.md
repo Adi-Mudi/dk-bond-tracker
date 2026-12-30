@@ -8,6 +8,7 @@
 | Design | `design/frontend/stitch/confirmed/watchlist/watchlist_final_design_v2.7.html` (FE-D-35, FE-D-38, FE-D-41, FE-D-42) counts first; then `watchlist_page_full.html`, `watchlist_add_form_full.html` |
 | Contract | `getBonds`, `setWatchSort`, `getAlerts`, `dismissAlert` — `contracts/openapi.yaml` |
 | Requirements | WL-A3, WL-B1, WL-B2, WL-B3, WL-D1, WL-D2, WL-D5, WL-D9, WL-D10, WL-D11, WL-G1, WL-G2, WL-H1, WL-H3, WL-H4, WL-H5 · DBC-29 |
+| Linked requirements | FEAT-007: WL-B3 |
 | Drafted by | AI (Claude, helper Builder 2) |
 
 The owner sees every watched bond on one page: one card for each company, the dangerous first. The + button (FEAT-008, FEAT-040) keeps its tests in the test files of FEAT-008.
