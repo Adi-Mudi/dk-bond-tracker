@@ -7,7 +7,7 @@ for any other one the version stands in the list, with a checksum, so a change w
 Usage: document_list.py --check              exit 1: a document is missing, has no known owner, no true day or no new version
        document_list.py --write              new documents get a row, gone ones lose it, changed ones a new version
        document_list.py --read FILE...       these were read today and are still right
-       document_list.py --due FOLDER [DAY]   one file for each folder with living documents that nobody read for 90 days
+       document_list.py --due FILE [DAY]     writes one line for each living document that nobody read for 90 days
 """
 
 import datetime
@@ -105,38 +105,31 @@ def problems(book, names, today, now=told):
 
 
 def due(book, today):
-    """folder -> its living documents that nobody read for 90 days, the oldest first; a finished one is history and is never read again."""
-    last, out = (today - datetime.timedelta(days=book["read_again_after_days"])).isoformat(), {}
-    for path, owner, day, *_ in sorted(book["rows"], key=lambda row: (row[2], row[0])):
-        if day < last and not is_finished(book, path):
-            out.setdefault((path.rpartition("/")[0] or ".") + "/", []).append((path, day, owner))
-    return dict(sorted(out.items()))
+    """The living documents that nobody read for 90 days, the oldest first; a finished one is history and is never read again."""
+    last = (today - datetime.timedelta(days=book["read_again_after_days"])).isoformat()
+    return sorted((row for row in book["rows"] if row[2] < last and not is_finished(book, row[0])), key=lambda row: (row[2], row[0]))
 
 
-def write_due(book, today, home):
-    """For the job that may write issues but runs no program of ours: a list of the tasks, and the text of each."""
-    home.mkdir(parents=True, exist_ok=True)
-    tasks = []
-    for number, (folder, late) in enumerate(due(book, today).items()):
-        accounts = ",".join(sorted({book["owners"][owner]["github"] for _, _, owner in late}))
-        lines = [
-            f"Nobody read these {len(late)} documents for {book['read_again_after_days']} days. Is every sentence still right? Correct what is not, then run",
-            "`python3 tools/records/document_list.py --read FILE...` for the ones that were really read.",
-            "This list is written again every Monday; the task closes by itself when nothing is left.",
-            "",
-            *(f"- [ ] `{path}` (last read {day}, owner: {book['owners'][owner]['name']})" for path, day, owner in late),
-        ]
-        (home / f"{number}.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
-        tasks.append(f"{number}.md\t{accounts}\tRead again: {folder}")
-    (home / "tasks.txt").write_text("".join(one + "\n" for one in tasks), encoding="utf-8")
-    print(f"{len(tasks)} folder(s) with documents to read again")
+def write_due(book, today, file):
+    """For the job that may write issues but runs no program of ours: one line for each document: path, GitHub account, words of the task."""
+    lines = []
+    for path, owner, day, *_ in due(book, today):
+        who = book["owners"][owner]
+        words = (
+            f"Nobody read this document for {book['read_again_after_days']} days (last {'read' if path in book['read'] else 'changed'} {day}, owner: {who['name']}). "
+            f"Is every sentence still right? Correct what is not, then run: python3 tools/records/document_list.py --read {path} "
+            "The task closes by itself when the new day is on feat."
+        )
+        lines.append(f"{path}\t{who['github']}\t{words}\n")
+    file.write_text("".join(lines), encoding="utf-8")
+    print(f"{len(lines)} document(s) to read again")
 
 
-def written(book, names, today, first_day=None):
+def written(book, names, today):
     """The rows as they must be now."""
     old, out = {row[0]: row for row in book["rows"]}, []
     for name in names:
-        _, owner, day, version, check = old.get(name) or (name, "tech-lead", (first_day or {}).get(name) or today.isoformat(), None, None)
+        _, owner, day, version, check = old.get(name) or (name, "tech-lead", today.isoformat(), None, None)
         own, words, says = told(name)
         owner = says or owner
         if own:
@@ -153,10 +146,11 @@ def dump(book):
     return json.dumps({**book, "rows": []}, ensure_ascii=False, indent=1).replace('"rows": []', f'"rows": [\n{rows}\n ]') + "\n"
 
 
-def save(book, rows, today):
-    if rows == book["rows"]:
+def save(book, rows, today, read=()):
+    read = [path for path in sorted({*book["read"], *read}) if path in {row[0] for row in rows}]
+    if rows == book["rows"] and read == book["read"]:
         return
-    new = {**book, "rows": rows, "updatedOn": today.isoformat()}
+    new = {**book, "read": read, "rows": rows, "updatedOn": today.isoformat()}
     new["version"] = rt.raised(book, LIST, None)
     (ROOT / LIST).write_text(dump(new), encoding="utf-8")
 
@@ -178,7 +172,7 @@ def main(args):
             if unknown:
                 print("not in the list:", ", ".join(sorted(unknown)))
                 return 1
-            save(book, [[*row[:2], today.isoformat(), *row[3:]] if row[0] in names else row for row in book["rows"]], today)
+            save(book, [[*row[:2], today.isoformat(), *row[3:]] if row[0] in names else row for row in book["rows"]], today, names)
         case ["--due", home, *day] if len(day) < 2:
             write_due(book, datetime.date.fromisoformat(day[0]) if day else today, Path(home))
         case _:

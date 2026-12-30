@@ -4,7 +4,7 @@
  "title": "The list of all documents (docs/records.json)",
  "type": "object",
  "additionalProperties": false,
- "required": ["$schema", "id", "title", "version", "status", "owner", "updatedOn", "rule", "read_again_after_days", "owners", "finished", "living", "columns", "rows"],
+ "required": ["$schema", "id", "title", "version", "status", "owner", "updatedOn", "rule", "read", "read_again_after_days", "owners", "finished", "living", "columns", "rows"],
  "properties": {
   "$schema": {"const": "tools/records/records.schema.json"},
   "id": {"const": "records"},
@@ -15,6 +15,7 @@
   "updatedOn": {"type": "string", "format": "date"},
   "rule": {"type": "string"},
   "first_days": {"type": "string"},
+  "read": {"type": "array", "uniqueItems": true, "items": {"type": "string"}},
   "read_again_after_days": {"const": 90},
   "owners": {"type": "object", "minProperties": 1, "additionalProperties": {
    "type": "object", "additionalProperties": false, "required": ["name", "github"],

@@ -82,22 +82,22 @@ ROWS_OF_90_DAYS = [
 
 def test_after_90_days_a_living_document_is_due_and_a_finished_one_never():
     book = {**BOOK, "rows": ROWS_OF_90_DAYS}
-    late = documents.due(book, datetime.date(2026, 12, 31))
-    assert {folder: [path for path, *_ in rows] for folder, rows in late.items()} == {
-        "docs/": ["docs/b.md"], "docs/reviews/fe-design/": ["docs/reviews/fe-design/tokens.proposed.json"]}
-    assert [path for path, *_ in documents.due(book, datetime.date(2027, 1, 1))["docs/"]] == ["docs/b.md", "docs/a.json"]
+    assert [row[0] for row in documents.due(book, datetime.date(2026, 12, 31))] == ["docs/reviews/fe-design/tokens.proposed.json", "docs/b.md"]
+    assert [row[0] for row in documents.due(book, datetime.date(2027, 1, 1))][1:] == ["docs/b.md", "docs/a.json"]
 
 
-def test_every_late_document_stands_in_the_one_task_of_its_folder(tmp_path):
-    day = datetime.date(2028, 1, 1)
-    documents.write_due(BOOK, day, tmp_path)
-    tasks = [one.split("\t") for one in (tmp_path / "tasks.txt").read_text(encoding="utf-8").splitlines()]
-    assert len({title for _, _, title in tasks}) == len(tasks)
-    written = "".join((tmp_path / file).read_text(encoding="utf-8") for file, _, _ in tasks)
-    living = [row[0] for row in BOOK["rows"] if not documents.is_finished(BOOK, row[0])]
-    assert written.count("- [ ] ") == len(living)
-    assert all(f"`{path}`" in written for path in living)
-    assert max((tmp_path / file).stat().st_size for file, _, _ in tasks) < 60_000   # GitHub takes 65536 letters
+def test_every_late_document_has_its_own_line(tmp_path):
+    documents.write_due(BOOK, datetime.date(2028, 1, 1), tmp_path / "due.txt")
+    lines = [one.split("\t") for one in (tmp_path / "due.txt").read_text(encoding="utf-8").splitlines()]
+    assert sorted(path for path, _, _ in lines) == sorted(row[0] for row in BOOK["rows"] if not documents.is_finished(BOOK, row[0]))
+    assert {account for _, account, _ in lines} == {"Adi-Mudi"}
+
+
+def test_the_task_says_changed_until_somebody_read_the_document(tmp_path):
+    documents.write_due({**BOOK, "read": ["docs/b.md"], "rows": ROWS_OF_90_DAYS}, datetime.date(2027, 1, 1), tmp_path / "due.txt")
+    words = {one.split("\t")[0]: one for one in (tmp_path / "due.txt").read_text(encoding="utf-8").splitlines()}
+    assert "(last read 2026-10-01," in words["docs/b.md"]
+    assert "(last changed 2026-10-02," in words["docs/a.json"]
 
 
 def test_new_words_raise_the_version_and_keep_the_day(monkeypatch):
@@ -113,21 +113,78 @@ def test_the_version_of_another_document_is_no_new_word():
     assert documents.checksum("one") != documents.checksum("two")
 
 
-WEEKLY = yaml.safe_load((ROOT / ".github/workflows/weekly.yml").read_text(encoding="utf-8"))["jobs"]["read-again"]["steps"][-1]["run"]
-GH = """#!/bin/bash
-[ "$2" = list ] && cat "$RUNNER_TEMP/github.txt"
-echo "$2 $3 $*" >> "$RUNNER_TEMP/calls.txt"
+JOB = yaml.safe_load((ROOT / ".github/workflows/weekly.yml").read_text(encoding="utf-8"))["jobs"]["read-again"]
+GITHUB = """#!/usr/bin/env python3
+import json, os, sys
+home = os.environ["RUNNER_TEMP"]
+issues = json.load(open(home + "/issues.json"))
+said = sys.argv[1:]
+value = lambda name: said[said.index(name) + 1]
+if said[1] == "list":
+    assert int(value("--limit")) >= 2 * len(issues)
+    print("".join(f"{number}\\t{title}\\n" for number, title in issues.items() if title.startswith("Read again: ")), end="")
+elif said[1] == "create":
+    assert value("--assignee") and value("--body")
+    issues[str(len(issues) + 1000)] = value("--title")
+elif said[1] == "close":
+    del issues[said[2]]
+json.dump(issues, open(home + "/issues.json", "w"))
 """
 
 
-def test_the_weekly_job_keeps_one_open_task_for_each_folder(tmp_path):
+@pytest.fixture
+def github(tmp_path):
+    """A false GitHub that keeps its issues in a file; run(paths that are due, most texts of one run) gives the exit code."""
     (tmp_path / "bin").mkdir()
-    for name, text in {"gh": GH, "sleep": "#!/bin/bash\n"}.items():
-        (tmp_path / "bin" / name).write_text(text, encoding="utf-8")
-        (tmp_path / "bin" / name).chmod(0o755)
-    (tmp_path / "github.txt").write_text("7\tRead again: docs/\n8\tRead again: docs/old/\n", encoding="utf-8")
-    documents.write_due({**BOOK, "rows": ROWS_OF_90_DAYS}, DAY, tmp_path / "due")
-    env = {"PATH": f"{tmp_path / 'bin'}:{os.environ['PATH']}", "RUNNER_TEMP": str(tmp_path), "GITHUB_REPOSITORY": "o/r"}
-    subprocess.run(["bash", "-eo", "pipefail", "-c", WEEKLY], env=env, check=True)
-    calls = [one.split(" ")[:2] for one in (tmp_path / "calls.txt").read_text(encoding="utf-8").splitlines()]
-    assert calls == [["list", "--repo"], ["edit", "7"], ["create", "--repo"], ["close", "8"]]
+    (tmp_path / "bin/gh").write_text(GITHUB, encoding="utf-8")
+    (tmp_path / "bin/gh").chmod(0o755)
+    issues = tmp_path / "issues.json"
+    issues.write_text('{"7": "Another issue"}', encoding="utf-8")
+
+    def run(paths, most=400):
+        (tmp_path / "due.txt").write_text("".join(f"{one}\tAdi-Mudi\twords\n" for one in paths), encoding="utf-8")
+        env = {"PATH": f"{tmp_path / 'bin'}:{os.environ['PATH']}", "RUNNER_TEMP": str(tmp_path), "GITHUB_REPOSITORY": "o/r", "MOST": str(most), "PAUSE": "0",
+               "GITHUB_STEP_SUMMARY": str(tmp_path / "summary.txt")}
+        done = subprocess.run(["bash", "-e", "-c", JOB["steps"][-1]["run"]], env=env, capture_output=True, text=True, check=False)
+        return done.returncode, sorted(json.loads(issues.read_text(encoding="utf-8")).values())
+
+    return run
+
+
+def titles(*paths):
+    return sorted(["Another issue", *(f"Read again: {one}" for one in paths)])
+
+
+def test_one_task_for_each_document_and_never_a_second_one(github):
+    assert github(["docs/a.json", "docs/a.json.md"]) == (0, titles("docs/a.json", "docs/a.json.md"))
+    assert github(["docs/a.json", "docs/a.json.md"]) == (0, titles("docs/a.json", "docs/a.json.md"))
+
+
+def test_a_task_closes_when_its_document_was_read_and_no_other_issue_does(github):
+    github(["docs/a.json", "docs/b.md"])
+    assert github(["docs/b.md"]) == (0, titles("docs/b.md"))
+    assert github([]) == (0, titles())
+
+
+def test_a_run_that_cannot_make_all_is_red_and_the_next_one_goes_on(github):
+    paths = [f"docs/{number}.json" for number in range(5)]
+    assert github(paths, most=2) == (1, titles(*paths[:2]))
+    assert github(paths, most=2) == (1, titles(*paths[:4]))
+    assert github(paths, most=2) == (0, titles(*paths))
+
+
+def test_the_job_keeps_the_limits_of_github():
+    most, pause = (int(JOB["steps"][-1]["env"][name]) for name in ("MOST", "PAUSE"))
+    assert most < 500
+    assert pause * 80 > 60 * 1   # GitHub takes 80 new texts in a minute
+    assert most * (pause + 3) < JOB["timeout-minutes"] * 60
+
+
+def test_a_reading_is_written_down(tmp_path, monkeypatch):
+    (tmp_path / "docs").mkdir()
+    (tmp_path / documents.LIST).write_text(documents.dump({**BOOK, "rows": ROWS}), encoding="utf-8")
+    monkeypatch.setattr(documents, "ROOT", tmp_path)
+    assert documents.main(["--read", "docs/b.md"]) == 0
+    new = json.loads((tmp_path / documents.LIST).read_text(encoding="utf-8"))
+    assert new["read"] == ["docs/b.md"]
+    assert [row[2] for row in new["rows"]] == ["2026-12-01", TODAY.isoformat()]
