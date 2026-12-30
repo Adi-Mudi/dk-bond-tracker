@@ -35,7 +35,7 @@ void main() {
     await show(tester, const FrameState());
     expect(find.byTooltip('Alerts'), findsOneWidget);
     expect(tester.widget<Badge>(find.byType(Badge)).isLabelVisible, isFalse);
-    expect(find.text('0'), findsOneWidget);
+    expect(find.text('0'), findsNothing);
     await show(tester, const FrameState(unreadAlerts: 3));
     expect(find.text('3'), findsOneWidget);
   });
