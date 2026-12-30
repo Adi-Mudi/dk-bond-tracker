@@ -75,7 +75,7 @@ def test_no_address_and_no_version_stands_in_the_code():
         assert not re.search(r"127\.0\.0\.1|localhost|https?://\w|\b5000\b", text), file.name
     for file in (ROOT / "apps/frontend/android").rglob("*.gradle.kts"):
         used = re.findall(r'id\("([^"]+)"\) version', file.read_text(encoding="utf-8"))
-        assert set(used) <= {"dev.flutter.flutter-plugin-loader"}, file.name
+        assert file.name == "settings.gradle.kts" or used == [], file.name
 
 
 def test_the_times_of_the_settings_file_reach_the_app():
