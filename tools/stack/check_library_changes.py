@@ -1,15 +1,17 @@
 """Every new, raised or removed library has its record in docs/stack/library-changes.json (kit: Adding a Library, 9, 11 and 13).
 
-Compared with the branch of --base are: the packages that the app and the engine name themselves, the parts of the Android build
-(libs.versions.toml, settings.gradle.kts, build.gradle.kts), every other part of docs/stack/stack-register.json (tools, services, fonts), and
+Compared with the branch of --base are: every part that a file of the project names (all spellings: tools/stack/part_lists.py),
+every other part of docs/stack/stack-register.json (tools, services, fonts), and
 the packages that come along with others (the lock files).
-  added       record with the search in what we already have, the page of the library, who proposed it, the approval, the
+  added       record with the search in what we already have, the page of the library, who proposed it, the
               comparison, the trial, its row in the score table and its signed page (docs/stack/part-pages.json)
   raised      a big step: changelog and migration guide read; native code: the changed code read and scanned;
               saved data or sign-in: a test with data of the old version, and the way back
   came along  a package with native code or build steps that comes with another one: the changed code read and scanned
   removed     nothing of it is left: manifests, locks, register, settings, keep rules, Android parts, licences and code
   young       a version younger than 7 days needs its own entry in early_fixes, at most 14 days long
+  approved    docs/stack/part-approvals.json: the yes of the Developer in six parts, with the approved issue; never one of an AI
+  big steps   one in each pull request
 The list itself is reviewed every 180 days.
 
 Usage: check_library_changes.py [--base origin/feat [--pull 571]]     without --base only the file itself is checked;
@@ -17,24 +19,27 @@ Usage: check_library_changes.py [--base origin/feat [--pull 571]]     without --
 """
 
 import argparse
+import io
 import json
 import os
 import re
 import subprocess
 import sys
-import tomllib
 import urllib.request
+import zipfile
 from concurrent.futures import ThreadPoolExecutor
 from datetime import UTC, date, datetime
 from email.utils import parsedate_to_datetime
+from functools import cache
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import part_lists
 
 ROOT = Path(__file__).resolve().parents[2]
 RECORD = "docs/stack/library-changes.json"
 REGISTER = "docs/stack/stack-register.json"
-APP = "apps/frontend/pubspec.yaml"
-ENGINE = ("apps/backend/requirements.txt", "apps/backend/requirements-dev.txt")
-GRADLE = ("apps/frontend/android/gradle/libs.versions.toml", "apps/frontend/android/settings.gradle.kts", "apps/frontend/android/app/build.gradle.kts")
+PACKAGES = {"pub", "pypi"}   # these stand in `libraries`, with native code and saved data
 ANDROID = "apps/frontend/android/gradle/verification-metadata.xml"
 NODE = "config/settings/api-tools/package-lock.json"
 LOCKS = (
@@ -48,6 +53,10 @@ LOCKS = (
 MATRIX, MARKS, PAGES = "docs/stack/decision-matrix.json", "docs/stack/library-marks.json", "docs/stack/part-pages.json"
 ANSWERS, IN_USE = "docs/stack/part-answers.json", "docs/stack/part-pages-in-use.json"
 KIT = "tools/workshop-kit/checklists/01_overview/01_overall-flow.json"
+APPROVALS = "docs/stack/part-approvals.json"
+WAITS = "waits for the Developer"
+SIX = ("request", "today", "different", "why", "agreed", "date")
+ADVISORY = re.compile(r"GHSA(-[23456789cfghjmpqrvwx]{4}){3}|CVE-\d{4}-\d{4,}|(PYSEC|OSV|GO|RUSTSEC)-\d{4}-\d+")
 PULL_FIELD = "What we already have:"
 SIGNERS = {"tech lead", "supply-chain owner"}
 MAVEN = (
@@ -64,12 +73,13 @@ LEFT = re.compile(
     r"|docs/security/(supply-chain|secrets)\.json|docs/source-policy\.json|design/backend/settings\.json"
     r"|config/scripts/check_supply_chain\.py)$"
 )
+OPEN = re.compile(r"^(apps/frontend/android/|apps/backend/\.env\.example$|config/(settings|env)/|\.github/)")   # here every spelling counts
 CODE = {".dart": r"package:{}/", ".py": r"^\s*(?:import|from)\s+{}\b"}
 EVERY = 180
 WAIT = 7
 LONGEST = 14
 NEEDS = {
-    "added": ("existing_options", "page", "proposed_by", "approved", "why", "compared", "trial"),
+    "added": ("existing_options", "page", "proposed_by", "why", "compared", "trial"),
     "big step": ("changelog", "migration_guide", "what_breaks", "tests", "hours"),
     "native code": ("code_read", "static_scan"),
     "saved data or sign-in": ("old_data_test", "way_back"),
@@ -78,30 +88,8 @@ NEEDS = {
 EARLY = ("package", "version", "advisory", "approved_by", "from", "until")
 
 
-def app_packages(text):
-    """The packages of a pubspec.yaml; the parts of Flutter itself have no version."""
-    found = {}
-    for block in re.findall(r"(?ms)^(?:dev_)?dependencies:\n(.*?)(?=^\S|\Z)", text):
-        for name, version in re.findall(r"(?m)^  (\w+):[ ]*([^#\n]*)", block):
-            if version.strip():
-                found[name] = version.strip().strip("'\"")
-    return found
-
-
 def engine_packages(text):
     return dict(re.findall(r"(?m)^([\w.-]+)==([^\s;\\]+)", text))
-
-
-def android_parts(text):
-    """The parts that the Android build names itself: plugins with a version, and packages of the app."""
-    if "[versions]" in text:
-        book = tomllib.loads(text)
-        named = {one.get("id") or one.get("module") or f"{one.get('group')}:{one.get('name')}": one["version"]
-                 for kind in ("plugins", "libraries") for one in book.get(kind, {}).values()}
-        return {name: book["versions"][v["ref"]] if isinstance(v, dict) else v for name, v in named.items()}
-    found = dict(re.findall(r'(?m)^\s*id\("([\w.-]+)"\)\s+version\s+"([^"]+)"', text))
-    found |= {f"{group}:{name}": version for group, name, version in re.findall(r'(?m)^\s*\w+\(\s*"([\w.-]+):([\w.-]+):([^"]+)"', text)}
-    return found
 
 
 def locked(name, text):
@@ -117,20 +105,27 @@ def locked(name, text):
     return {("pypi", package): version for package, version in engine_packages(text).items()}
 
 
-def direct(read):
-    found = {("pub", n): v for n, v in app_packages(read(APP)).items()}
-    for name in ENGINE:
-        found |= {("pypi", n): v for n, v in engine_packages(read(name)).items()}
-    for name in GRADLE:
-        found |= {("gradle", n): v for n, v in android_parts(read(name)).items()}
-    return found
+def unknown(known, name, text):
+    """The versions of one lock file that no lock file held before."""
+    return {key: version for key, version in locked(name, text).items() if (key, version) not in known}
 
 
-def others(read):
+def direct(read, files):
+    """Every part that one of our files names, in whatever form (part_lists.py)."""
+    return part_lists.parts(files, read)
+
+
+def others(read, mine):
     """The parts of the register that no list of packages names: tools, services, fonts, the Flutter SDK."""
-    mine = {name.lower() for kind, name in direct(read) if kind != "gradle"}
+    names = {name.lower() for _, name in mine}
     parts = json.loads(read(REGISTER) or '{"components": []}')["components"]
-    return {("part", c["name"]): c["version"] for c in parts if c["name"].lower() not in mine}
+    return {("part", c["name"]): c["version"] for c in parts if c["name"].lower() not in names}
+
+
+def aligned(before, now):
+    """A part that was known only from the register and stands in a list of packages today is the same part."""
+    known = {name.lower(): (kind, name) for kind, name in now}
+    return {known.get(key[1].lower(), key) if key not in now else key: version for key, version in before.items()}
 
 
 def big(old, new):
@@ -162,9 +157,43 @@ def file_gaps(record, packages, today):
         missing = [k for k in EARLY if not one.get(k)]
         if missing:
             out.append(f"early fix {one.get('package')}: {', '.join(missing)} is missing")
+        elif not ADVISORY.fullmatch(one["advisory"]):
+            out.append(f"early fix {one['package']}: the advisory is a number like GHSA-xxxx-xxxx-xxxx or CVE-2026-12345, not {one['advisory']}")
+        elif "the Developer" not in one["approved_by"]:
+            out.append(f"early fix {one['package']}: only the Developer approves it")
         elif not day(one["from"]) or not day(one["until"]) or not 0 <= (day(one["until"]) - day(one["from"])).days <= LONGEST:
             out.append(f"early fix {one['package']}: at most {LONGEST} days")
     return out
+
+
+def approval_gaps(parts, book, before):
+    """Only the Developer approves a part. The list of the parts that still wait was made once and only gets shorter."""
+    given, out = book["parts"], []
+    for name in sorted({name for _, name in parts}):
+        said = given.get(name, {}).get("approval")
+        if said == WAITS:
+            if before is not None and before["parts"].get(name, {}).get("approval") != WAITS:
+                out.append(f"{name} waits for the Developer in {APPROVALS}: a new part comes in only after the yes")
+        elif not isinstance(said, dict):
+            out.append(f"{name} is not in {APPROVALS}: a new part needs the yes of the Developer, in the six parts {', '.join(SIX)}")
+        else:
+            short = [key for key in SIX[:-1] if len(str(said.get(key) or "").split()) < 5]
+            short += [] if re.fullmatch(r"\d{4}-\d{2}-\d{2} \d{2}:\d{2}", str(said.get("date"))) else ["date (a day and a time)"]
+            short += [] if said.get("by") == "the Developer" else ["by (the Developer; an AI never approves a part)"]
+            short += [] if isinstance(said.get("issue"), int) else ["issue (the number of the approved issue)"]
+            if short:
+                out.append(f"{name}: its approval in {APPROVALS} does not explain {', '.join(short)}")
+    return out + [f"{name} is in {APPROVALS}, but it is no part any more" for name in sorted(given.keys() - {name for _, name in parts})]
+
+
+def alone_gaps(before, now):
+    """Each big step comes alone: two parts with the same old and new version are one step (the plugin and its register row)."""
+    steps = {}
+    for key, new in now.items():
+        old = before.get(key)
+        if old and new and old != new and big(old, new):
+            steps.setdefault((old, new), key[1])
+    return [f"{len(steps)} big steps in one pull request ({', '.join(sorted(steps.values()))}): each one needs its own"] if len(steps) > 1 else []
 
 
 def needed(kind, old, new, traits):
@@ -207,7 +236,7 @@ def change_gaps(record, before, now, leftovers, extra=lambda key: []):
 
 def score_gaps(name, register, matrix):
     """A new part stands in a table with at least two options, scored by weights that add up to 100."""
-    part = next((c for c in register["components"] if c["name"].lower() == name.lower()), None)
+    part = next((c for c in register["components"] if name.lower() in (c["name"].lower(), *map(str.lower, c.get("also", [])))), None)
     if not part:
         return ["it is not in the register"]
     table = next((a for a in matrix["areas"] if part["id"] in a["component"].split(", ")), None)
@@ -308,6 +337,15 @@ def young_gaps(record, before, now, released, today):
     return out
 
 
+def native_file(address):
+    """Does this Android or Java archive hold machine code? None: it is not there."""
+    try:
+        with urllib.request.urlopen(address, timeout=60) as answer, zipfile.ZipFile(io.BytesIO(answer.read())) as archive:
+            return any(re.search(r"\.(so|dll|dylib|jnilib|exe)$", one) for one in archive.namelist())
+    except (OSError, zipfile.BadZipFile):
+        return None
+
+
 def ask(address):
     try:
         with urllib.request.urlopen(address, timeout=20) as answer:
@@ -325,6 +363,7 @@ def dated(address):
         return None
 
 
+@cache
 def released(registry, name, version):
     """The day this version came out, or None when nobody tells it."""
     if registry == "maven":
@@ -341,6 +380,7 @@ def released(registry, name, version):
     return day(told[:10]) if told else None
 
 
+@cache
 def has_native_code(registry, name, version):
     """Does the registry show native code or a build step in this package?"""
     if registry == "pypi":
@@ -352,16 +392,33 @@ def has_native_code(registry, name, version):
     if registry == "npm":
         packages = json.loads((ROOT / NODE).read_text(encoding="utf-8"))["packages"]
         return any(one.get("hasInstallScript") for path, one in packages.items() if path.rpartition("node_modules/")[2] == name)
-    return False  # Android packages: the ones with native code stand in came_along
+    group, part = name.split(":")[:2]
+    listed = re.search(rf'(?s)<component group="{re.escape(group)}" name="{re.escape(part)}" version="{re.escape(version)}">(.*?)</component>', (ROOT / ANDROID).read_text(encoding="utf-8"))
+    files = re.findall(r'<artifact name="([^"]+)"', listed[1] if listed else "")
+    archives = [file for file in files if file.endswith((".aar", ".jar"))]
+    if files and not archives:
+        return False   # only a list of versions
+    place = f"{group.replace('.', '/')}/{part}/{version}"
+    told = [next((seen for host in MAVEN if (seen := native_file(f"{host}/{place}/{file}")) is not None), None) for file in archives]
+    return not told or any(one is not False for one in told)   # what nobody can read has to be read by hand
 
 
 def git(*args):
     return subprocess.run(["git", *args], cwd=ROOT, capture_output=True, text=True, check=True).stdout
 
 
+def our_files():
+    """All files of the project, also new ones that nobody added yet."""
+    return [name for name in git("ls-files", "--cached", "--others", "--exclude-standard").splitlines() if (ROOT / name).is_file()]
+
+
 def leftovers(name):
     """Where a removed package is still named: our lists, settings and Android files, and the imports of our code."""
     spelled = f"(?:{re.escape(name)}|{re.escape(name.replace('-', '_'))})"
+    words = [re.escape(word) for word in re.split(r"[-_./:]", name) if word]
+    free = r"[-_./:]?".join(words) if len(words) > 1 else None   # ghost_box, ghost-box, GHOST_BOX_URL, com.ghostbox
+    alone = rf"-keep[^\n]*\b{words[0]}\b|^\W*{words[0]}_\w+\s*[=:]"   # one plain word: only in a keep rule or as a setting
+    ours = re.compile(rf"(?im)(?<![a-z0-9]){free}(?![a-z0-9])" if free else rf"(?im){alone}")
     listed = re.compile(rf"""(?mi)(?:^\s*|["'(,]|dependency-name: ){spelled}(?:["'),]|==|:$|: \d)""")
     out = []
     for path in git("ls-files", "apps", "tools", "config", "docs", "design/backend", ".github", "Makefile").splitlines():
@@ -369,7 +426,8 @@ def leftovers(name):
         if not file.is_file():
             continue
         if LEFT.match(path):
-            if listed.search(file.read_text(encoding="utf-8")):
+            text = file.read_text(encoding="utf-8")
+            if listed.search(text) or (OPEN.match(path) and ours.search(text)):
                 out.append(path)
         elif pattern:
             word = name if path.endswith(".dart") else name.replace("-", "_")
@@ -392,26 +450,31 @@ def compare(record, base, pull, today, here):
 
     book = {name: json.loads(here(name)) for name in (REGISTER, MATRIX, MARKS, PAGES, ANSWERS, IN_USE)}
     signed = book[ANSWERS] | {"parts": book[IN_USE]["parts"] | book[PAGES]["parts"]}
-    now = direct(here) | others(here)
-    before = direct(there) | others(there)
+    now, tracked = direct(here, our_files()), direct(there, git("ls-tree", "-r", "--name-only", start).splitlines())
+    now, before = now | others(here, now), tracked | others(there, tracked)
+    before = aligned(before, now)
 
     def extra(key):
-        gaps = score_gaps(key[1], book[REGISTER], book[MATRIX]) if key[0] != "gradle" else []
+        gaps = score_gaps(key[1], book[REGISTER], book[MATRIX])
         gaps += page_gaps(key[1], now[key], signed, kit_points())
         return gaps + android_gaps(key[0], key[1], book[REGISTER], book[MARKS])
 
     out = change_gaps(record, before, now, leftovers, extra)
-    old, new = ({k: v for f in LOCKS for k, v in locked(f, read(f)).items()} for read in (there, lambda f: here(f) if (ROOT / f).is_file() else ""))
-    own = {name.lower() for _, name in now}
-    out += young_gaps(record, old, new, released, today) + part_age_gaps(record, others(there), others(here), today)
-    out += came_along_gaps(record, old, new, own, has_native_code)
+    was = json.loads(there(APPROVALS) or "null")
+    out += approval_gaps(now, json.loads(here(APPROVALS)), was) + alone_gaps(before, now)
+    known = {one for file in LOCKS for one in locked(file, there(file)).items()}
+    own, came = {name.lower() for _, name in now}, set()
+    for file in LOCKS:   # each lock file by itself: a version in one of them never hides another one in the next
+        fresh = unknown(known, file, here(file) if (ROOT / file).is_file() else "")
+        out += young_gaps(record, {}, fresh, released, today) + came_along_gaps(record, {}, fresh, own, has_native_code)
+        came |= {key for key in fresh if key[1].lower() not in own}
+    out += part_age_gaps(record, others(there, tracked), others(here, now), today)
     if pull:
         asked = ["gh", "api", f"repos/{os.environ.get('GITHUB_REPOSITORY', 'Adi-Mudi/dk-bond-tracker')}/pulls/{pull}", "--jq", ".body"]
         body = subprocess.run(asked, capture_output=True, text=True, check=True).stdout
         out += pull_gaps(body, {key[1] for key in now.keys() - before.keys()})
-    fresh = new.keys() - old.keys()
-    print(f"new parts: {len(now.keys() - before.keys())} named by us, {sum(k[1].lower() not in own for k in fresh)} came along with others")
-    return out
+    print(f"new parts: {len(now.keys() - before.keys())} named by us, {len(came)} new or raised ones came along with others")
+    return list(dict.fromkeys(out))
 
 
 def main(argv):
@@ -425,8 +488,11 @@ def main(argv):
     def here(path):
         return (ROOT / path).read_text(encoding="utf-8")
 
-    packages = {key: version for key, version in direct(here).items() if key[0] != "gradle"}
+    named = direct(here, our_files())
+    packages = {key: version for key, version in named.items() if key[0] in PACKAGES}
+    book = json.loads(here(APPROVALS))
     out = file_gaps(record, packages, today)
+    out += [] if args.base else approval_gaps(named | others(here, named), book, None)
     if args.base:
         out += compare(record, args.base, args.pull, today, here)
     for one in out:

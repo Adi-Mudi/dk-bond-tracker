@@ -15,6 +15,7 @@ SPEC.loader.exec_module(lib)
 TODAY = date(2027, 1, 10)
 PLAIN = {"native_code": False, "saved_data_or_sign_in": False}
 KEY = ("pub", "http")
+FIX = {"advisory": "CVE-2026-12345", "approved_by": "the Developer"}
 
 
 def record(changes=(), early=(), traits=PLAIN, reviewed="2026-12-30"):
@@ -34,7 +35,7 @@ def test_a_new_library_needs_its_record():
     assert "existing_options" in gaps(None, "1.7.0", record())[0]
     good = entry("added", None, "1.7.0", "added")
     assert gaps(None, "1.7.0", record([good])) == []
-    assert gaps(None, "1.7.0", record([good | {"approved": ""}])) == ["http added: approved is empty"]
+    assert gaps(None, "1.7.0", record([good | {"trial": ""}])) == ["http added: trial is empty"]
 
 
 def test_a_big_step_needs_its_record_and_a_small_one_does_not():
@@ -63,7 +64,7 @@ def young(seen, early=()):
 
 
 def test_a_young_version_waits_or_has_its_early_fix():
-    fix = {"package": "http", "version": "2.0.0", "advisory": "GHSA-1", "approved_by": "the Developer", "from": "2027-01-08", "until": "2027-01-20"}
+    fix = {"package": "http", "version": "2.0.0", "advisory": "GHSA-2222-3333-4444", "approved_by": "the Developer", "from": "2027-01-08", "until": "2027-01-20"}
     assert young(date(2027, 1, 3)) == []
     assert "only 6 days old" in young(date(2027, 1, 4))[0]
     assert "unknown age" in young(None)[0]
@@ -77,7 +78,9 @@ def test_a_young_version_waits_or_has_its_early_fix():
     [
         (record(reviewed="2026-07-01"), "not reviewed"),
         (record(early=[{"package": "http"}]), "is missing"),
-        (record(early=[dict.fromkeys(lib.EARLY, "x") | {"from": "2027-01-01", "until": "2027-02-01"}]), "at most 14 days"),
+        (record(early=[dict.fromkeys(lib.EARLY, "x") | FIX | {"from": "2027-01-01", "until": "2027-02-01"}]), "at most 14 days"),
+        (record(early=[dict.fromkeys(lib.EARLY, "x") | FIX | {"advisory": "soon"}]), "not soon"),
+        (record(early=[dict.fromkeys(lib.EARLY, "x") | FIX | {"approved_by": "Claude"}]), "only the Developer"),
         (record(traits={}), "say native_code"),
         (record() | {"came_along": {"jni": {"what": "C, in the app", "read": ""}}}, "jni in came_along: read is empty"),
         (record() | {"libraries": {}}, "http is missing in libraries"),
@@ -88,9 +91,7 @@ def test_the_file_itself(book, said):
     assert any(said in one for one in lib.file_gaps(book, {KEY: "1.7.0"}, TODAY))
 
 
-def test_the_manifests_and_locks_are_read():
-    text = "dependencies:\n  flutter:\n    sdk: flutter\n  http: 1.7.0  # why\n\ndev_dependencies:\n  lints: ^6.0.0\n\nflutter:\n  generate: true\n"
-    assert lib.app_packages(text) == {"http": "1.7.0", "lints": "^6.0.0"}
+def test_the_locks_are_read():
     lock = (ROOT / lib.LOCKS[0]).read_text(encoding="utf-8")
     assert len(lib.locked(lib.LOCKS[0], lock)) == lock.count("source: hosted")
 
@@ -102,14 +103,14 @@ MATRIX = {"criteria": [{"weight": 60}, {"weight": 40}], "areas": [{"component": 
 def test_tools_services_and_android_parts_are_compared_too():
     files = {
         lib.REGISTER: json.dumps(REGISTER),
-        lib.APP: "dependencies:\n  http: 1.7.0\n\nflutter:\n",
-        lib.GRADLE[0]: '[versions]\nagp = "9.1.0"\n[plugins]\na = {id = "com.android.application", version.ref = "agp"}\n[libraries]\nw = {module = "a.b:c", version = "2"}\n',
-        lib.GRADLE[1]: 'plugins {\n    id("a.plugin") version "3.0" apply false\n}\n',
-        lib.GRADLE[2]: 'dependencies {\n    implementation("androidx.work:work-runtime:2.11.0")\n}\n',
+        "apps/frontend/pubspec.yaml": "dependencies:\n  http: 1.7.0\n\nflutter:\n",
+        "apps/frontend/android/gradle/libs.versions.toml": '[versions]\nagp = "9.1.0"\n[plugins]\na = {id = "com.android.application", version.ref = "agp"}\n[libraries]\nw = {module = "a.b:c", version = "2"}\n',
+        "apps/frontend/android/settings.gradle.kts": 'plugins {\n    id("a.plugin") version "3.0" apply false\n}\n',
+        "apps/frontend/android/app/build.gradle.kts": 'dependencies {\n    implementation("androidx.work:work-runtime:2.11.0")\n}\n',
     }
     read = lambda path: files.get(path, "")
-    assert lib.others(read) == {("part", "Gitleaks"): "8.30.1"}
-    now = lib.direct(read)
+    now = lib.direct(read, files)
+    assert lib.others(read, now) == {("part", "Gitleaks"): "8.30.1"}
     assert now["gradle", "com.android.application"] == "9.1.0"
     assert (now["gradle", "a.b:c"], now["gradle", "a.plugin"]) == ("2", "3.0")
     assert now["gradle", "androidx.work:work-runtime"] == "2.11.0"
@@ -211,6 +212,8 @@ def test_every_kind_of_lock_is_read():
         ("apps/frontend/android/app/proguard-rules.pro", "-keep class (dio)"),
         ("apps/backend/requirements.lock", "dio==1.0 \\"),
         (".github/dependabot.yml", "- {dependency-name: dio, update-types: []}"),
+        ("apps/frontend/android/app/proguard-rules.pro", "-keep class dio.** { *; }"),
+        ("apps/backend/.env.example", "DIO_URL=x"),
         ("apps/frontend/lib/a.dart", "import 'package:dio/dio.dart';"),
     ],
 )
@@ -221,7 +224,7 @@ def test_a_removed_part_is_looked_for_everywhere(monkeypatch, tmp_path, path, te
     monkeypatch.setattr(lib, "git", lambda *_: path)
     file.write_text(text, encoding="utf-8")
     assert lib.leftovers("dio") == [path]
-    file.write_text(text.replace("dio", "radio"), encoding="utf-8")
+    file.write_text(text.replace("dio", "radio").replace("DIO", "RADIO"), encoding="utf-8")
     assert lib.leftovers("dio") == []
 
 
@@ -231,7 +234,8 @@ def test_the_kit_points_are_those_of_the_new_library():
 
 def test_the_real_file_is_complete():
     book = json.loads((ROOT / lib.RECORD).read_text(encoding="utf-8"))
-    now = {key: v for key, v in lib.direct(lambda p: (ROOT / p).read_text(encoding="utf-8")).items() if key[0] != "gradle"}
+    named = lib.direct(lambda p: (ROOT / p).read_text(encoding="utf-8"), lib.our_files())
+    now = {key: v for key, v in named.items() if key[0] in lib.PACKAGES}
     assert lib.file_gaps(book, now, lib.day(book["reviews"][-1]["date"])) == []
     assert "check_library_changes.py --base" in (ROOT / ".github/workflows/tracking-check.yml").read_text(encoding="utf-8")
 
@@ -248,3 +252,100 @@ def test_a_package_after_a_part_of_flutter_is_not_skipped():
     version: "6.0.0"
 """
     assert lib.locked("apps/frontend/pubspec.lock", lock) == {("pub", "flutter_lints"): "6.0.0"}
+
+
+@pytest.mark.parametrize(
+    "path, text",
+    [
+        ("apps/frontend/android/app/proguard-rules.pro", "-keep class com.ghost.ghost_box.** { *; }"),
+        ("apps/frontend/android/app/src/main/AndroidManifest.xml", '<uses-permission android:name="com.ghostbox.READ" />'),
+        ("apps/backend/.env.example", "GHOST_BOX_URL=x"),
+        ("config/settings/app/x.json", '{"ghostBox": 1}'),
+        (".github/workflows/a.yml", "run: ghost-box --all"),
+    ],
+)
+def test_a_removed_part_in_another_spelling(monkeypatch, tmp_path, path, text):
+    file = tmp_path / path
+    file.parent.mkdir(parents=True)
+    monkeypatch.setattr(lib, "ROOT", tmp_path)
+    monkeypatch.setattr(lib, "git", lambda *_: path)
+    file.write_text(text, encoding="utf-8")
+    assert lib.leftovers("ghost_box") == lib.leftovers("ghost-box") == [path]
+    assert lib.leftovers("ghost_car") == []
+
+
+NAMED = {("pub", "dio"): "5.9.0"}
+YES = {
+    "request": "I want the app to follow a moved page",
+    "today": "The app stops at a moved page",
+    "different": "The app opens the new page by itself",
+    "why": "Two bonds could not be fetched last week",
+    "agreed": "Only dio, no other package comes with it",
+    "date": "2027-01-10 14:05",
+    "by": "the Developer",
+    "issue": 600,
+}
+
+
+def approved(said, before=None):
+    return lib.approval_gaps(NAMED, {"parts": {"dio": {"approval": said}} if said else {}}, before)
+
+
+def test_only_the_developer_approves_a_part():
+    assert approved(YES) == approved(YES, {"parts": {}}) == []
+    assert "is not in" in approved(None)[0]
+    assert "not in" in approved("Claude")[0]
+    assert "an AI never approves" in approved(YES | {"by": "Claude"})[0]
+    assert "why" in approved(YES | {"why": "yes"})[0]
+    assert "date" in approved(YES | {"date": "2027-01-10"})[0]
+    assert "issue" in approved({k: v for k, v in YES.items() if k != "issue"})[0]
+
+
+def test_the_list_of_waiting_parts_only_gets_shorter():
+    assert approved(lib.WAITS) == []  # the first list, made on 2026-12-31
+    assert approved(lib.WAITS, {"parts": {"dio": {"approval": lib.WAITS}}}) == []
+    assert "only after the yes" in approved(lib.WAITS, {"parts": {}})[0]
+    assert "only after the yes" in approved(lib.WAITS, {"parts": {"dio": {"approval": YES}}})[0]
+    assert "no part any more" in lib.approval_gaps({}, {"parts": {"dio": {"approval": YES}}}, None)[0]
+
+
+def test_every_big_step_comes_alone():
+    before = {("part", "Flutter SDK"): "3.47.9", ("part", "Android Gradle Plugin"): "9.1.0", ("gradle", "com.android.application"): "9.1.0"}
+    agp = before | {("part", "Android Gradle Plugin"): "10.0.0", ("gradle", "com.android.application"): "10.0.0"}
+    assert lib.alone_gaps(before, agp) == []  # one step, named in two places
+    assert "2 big steps" in lib.alone_gaps(before, agp | {("part", "Flutter SDK"): "4.0.0"})[0]
+    assert lib.alone_gaps(before, agp | {("part", "Flutter SDK"): "3.48.0"}) == []
+
+
+def test_a_version_in_one_lock_does_not_hide_another_one():
+    name = "apps/backend/requirements.lock"
+    known = {(("pypi", "six"), "1.17.0")}
+    assert lib.unknown(known, name, "six==1.18.0 \\\n") == {("pypi", "six"): "1.18.0"}
+    assert lib.unknown(known, name, "six==1.17.0 \\\n") == {}
+
+
+def test_the_same_part_in_a_register_and_in_a_list_is_no_new_part():
+    now = {("npm", "@stoplight/prism-cli"): "5.16.0"}
+    assert lib.aligned({("part", "@stoplight/prism-cli"): "5.16.0"}, now) == now
+
+
+@pytest.mark.parametrize(
+    "artifacts, holds, native",
+    [
+        (["n-1.0.aar"], True, True),
+        (["n-1.0.aar"], False, False),
+        (["n-1.0.aar"], None, True),  # nobody can read it, so a person has to
+        (["n-1.0.pom"], None, False),
+        ([], None, True),
+    ],
+)
+def test_machine_code_in_an_android_part(monkeypatch, tmp_path, artifacts, holds, native):
+    file = tmp_path / lib.ANDROID
+    file.parent.mkdir(parents=True)
+    inside = "".join(f'<artifact name="{one}"/>' for one in artifacts)
+    file.write_text(f'<component group="a.b" name="n" version="1.0">{inside}</component>', encoding="utf-8")
+    monkeypatch.setattr(lib, "ROOT", tmp_path)
+    monkeypatch.setattr(lib, "native_file", lambda address: holds)
+    lib.has_native_code.cache_clear()
+    assert lib.has_native_code("maven", "a.b:n", "1.0") is native
+    lib.has_native_code.cache_clear()

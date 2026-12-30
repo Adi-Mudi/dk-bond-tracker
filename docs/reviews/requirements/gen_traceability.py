@@ -72,6 +72,7 @@ TEST_EXEMPT["tests/integration/test_red_first.py"] = "tests the check of repairs
 TEST_EXEMPT["tests/integration/test_workshop_kit.py"] = "tests the check of the tools kit, tools/build-plan/check_kit.py, not an app feature"
 TEST_EXEMPT["tests/integration/test_kit_audit.py"] = "tests the program of the kit audit, tools/build-plan/kit_audit.py, not an app feature"
 TEST_EXEMPT["tests/integration/test_release_look.py"] = "tests the look at all checks before a release, config/scripts/check_green.py, not an app feature"
+TEST_EXEMPT["tests/integration/test_part_lists.py"] = "tests the reader of every list of parts, tools/stack/part_lists.py, not an app feature"
 TEST_EXEMPT["tests/integration/test_library_changes.py"] = "tests the records of new, raised and removed libraries, tools/stack/check_library_changes.py, not an app feature"
 TEST_EXEMPT["tests/integration/test_contract_lists.py"] = "tests the lists of error codes and page calls, config/scripts/check_contract_lists.py, not an app feature"
 TEST_EXEMPT["tests/integration/test_sql_texts.py"] = "tests the check of fixed SQL texts, config/scripts/check_sql.py, not an app feature"

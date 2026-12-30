@@ -1,6 +1,6 @@
 {
  "id": "library-changes",
- "version": "0.1.0-dev.7+records-kept-as-json",
+ "version": "0.1.0-dev.8+only-the-developer-approves",
  "date": "2026-12-30",
  "owner": "Claude (tech lead); approvals: the Developer",
  "rule": "A pull request that adds, raises or removes a part writes its record here; tools/stack/check_library_changes.py compares with feat and names the needed fields. Parts are: packages we name, plugins and packages of the Android build, tools, services and fonts of the register, and packages with native code that come along with others (came_along). A small step of a package without native code needs no record. A new part also needs its score table (decision-matrix.json) and its signed page (part-pages.json). A version younger than 7 days passes only with an entry in early_fixes for that one version, at most 14 days long. Parts proposed by an AI go the same way.",
@@ -9,7 +9,6 @@
    "existing_options",
    "page",
    "proposed_by",
-   "approved",
    "why",
    "compared",
    "trial"
@@ -192,7 +191,7 @@
    "existing_options": "the list of certificates of Android: Python on Android cannot read it",
    "page": "https://pypi.org/project/certifi/",
    "proposed_by": "Claude (AI)",
-   "approved": "Claude (tech lead), PROVISIONAL; docs/adr/0009-back-end-http-client.json",
+   "approved": "waits for the Developer (docs/stack/part-approvals.json)",
    "why": "the engine reads the list of trusted web certificates itself",
    "compared": "with the list of Android; no other package was compared at that time",
    "trial": "docs/stack/engine-spike.json: a secure web request on the phone answered 200"
@@ -208,7 +207,7 @@
    "existing_options": "pytest-cov counts tested lines, but does not tell if a test would notice a mistake",
    "page": "https://pypi.org/project/mutmut/",
    "proposed_by": "Claude (AI)",
-   "approved": "Claude (tech lead), PROVISIONAL; docs/adr/0003-test-tools.json, addition of 2026-12-29",
+   "approved": "waits for the Developer (docs/stack/part-approvals.json)",
    "why": "shows how strong the engine tests are (test plan 8.5)",
    "compared": "afterwards, 2026-12-30: cosmic-ray 8.10.0 (safety score 4.2 against 5.1, needs an own settings file and session file); mutatest 3.1.0 (no release since 2022)",
    "trial": "config/scripts/strength_test.py: 914 planted changes, 95.1 % noticed"
