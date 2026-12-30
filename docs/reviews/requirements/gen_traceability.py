@@ -90,6 +90,7 @@ TEST_EXEMPT["tests/integration/test_release_lists.py"] = "tests the release tool
 TEST_EXEMPT["tests/integration/test_tracking.py"] = "tests the check of the numbers, config/scripts/check_tracking.py, not an app feature"
 TEST_EXEMPT["tests/integration/test_record_text.py"] = "tests the form of every written record, tools/records/record_text.py, not an app feature"
 TEST_EXEMPT["tests/integration/test_record_forms.py"] = "tests the form of every record and the pages built from records, tools/records/, not an app feature"
+TEST_EXEMPT["tests/integration/test_adrs.py"] = "tests the check of the decision records, design/architecture/adr/check_adrs.py, not an app feature"
 TEST_EXEMPT["tests/integration/test_documents.py"] = "tests links, vague words, programs and code examples of the documents, tools/records/check_documents.py, not an app feature"
 TEST_EXEMPT["tests/integration/test_formats.py"] = "tests which file may have which format, tools/records/check_formats.py, not an app feature"
 TEST_EXEMPT["tests/integration/test_document_list.py"] = "tests the list of all documents, tools/records/document_list.py, not an app feature"

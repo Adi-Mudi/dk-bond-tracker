@@ -1,0 +1,36 @@
+{
+ "id": "ADR-0043",
+ "title": "The versions of the Android build stand in settings.gradle.kts",
+ "version": "0.1.0-dev.1+decision-has-its-page",
+ "format": "MADR 4.0 fields in JSON",
+ "status": "accepted (PROVISIONAL; the Developer signs at the end)",
+ "date": "2026-12-31",
+ "decision_makers": "the Developer, with Claude (tech lead)",
+ "context": "The kit asks for a Gradle version catalog (gradle/libs.versions.toml) when a native Android library is added. The Android part of this project names no library of its own: the app uses Flutter packages, whose versions stand in pubspec.lock. Three plugins of the build have a version: the loader of Flutter, the Android plugin and the Kotlin plugin. This is how we do it since the beginning; the page was written on 2026-12-31.",
+ "decision_outcome": "The three versions stay in the plugins block of apps/frontend/android/settings.gradle.kts, where Flutter creates them.",
+ "reason": "Gradle cannot read a catalog inside the plugins block of a settings file, so the versions would stand there anyway; one place is enough",
+ "considered_options": [
+  {
+   "option": "versions in settings.gradle.kts, as Flutter creates it",
+   "result": "chosen"
+  },
+  {
+   "option": "a version catalog, gradle/libs.versions.toml",
+   "result": "rejected: the settings file cannot read it, and no library of our own would stand in it; it would be an empty second place"
+  },
+  {
+   "option": "versions in build.gradle.kts",
+   "result": "rejected: Flutter creates its projects with the versions in the settings file"
+  }
+ ],
+ "consequences": {
+  "good": [
+   "one place, the one that Flutter and Dependabot know"
+  ],
+  "bad": [
+   "a first library of our own needs the catalog first"
+  ]
+ },
+ "confirmation": "tools/stack/check_stack.py compares the versions with the register; apps/frontend/android/gradle/verification-metadata.xml holds the checksum of every file, and the build stops at another one",
+ "revisit_when": "the first native library of our own is added: then the catalog comes in the same pull request"
+}

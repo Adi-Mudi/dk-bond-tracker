@@ -1,6 +1,6 @@
 {
  "id": "stack-decision-matrix",
- "version": "0.1.9-dev.7+records-kept-as-json",
+ "version": "0.1.9-dev.8+records-kept-as-json",
  "date": "2026-12-21",
  "scored_by": "Claude (tech lead); reviewers: AGY (security), OpenCode (developer)",
  "method": "pass / fail first (licence, Android support, not discontinued), then 1 (poor) to 5 (best) per criterion; total = sum of weight x score / 100; sensitivity = each weight moved by 10 points up and down, the others scaled",
@@ -742,11 +742,11 @@
    "date": "2026-12-22"
   },
   {
-   "adr": "0033",
-   "slug": "update-bot",
-   "area": "Package update bot",
+   "adr": "0042",
+   "slug": "update-bot-big-updates-alone",
+   "area": "package update bot, big updates alone",
    "component": "ST-55",
-   "date": "2026-12-22",
+   "date": "2026-12-30",
    "chosen": "Dependabot",
    "options": {
     "Dependabot": [
@@ -771,7 +771,7 @@
      5
     ]
    },
-   "why": "built into GitHub, needs no app with write access; one file .github/dependabot.yml for pip, pub, gradle and github-actions; monthly, the small updates of a kind together, each big one alone, 7 days of waiting so a harmful new version is usually found first; it only opens pull requests, which pass the same 9 checks and need the Developer's yes",
+   "why": "a big step needs its own reading and its own record (docs/stack/library-changes.json), so each one comes alone and the small ones together; before, all of a kind came together (ADR-0033). Built into GitHub, needs no app with write access; one file .github/dependabot.yml for pip, pub, gradle and github-actions; monthly, the small updates of a kind together, each big one alone, 7 days of waiting so a harmful new version is usually found first; it only opens pull requests, which pass the same 9 checks and need the Developer's yes",
    "risk": "fewer grouping rules than Renovate",
    "revisit": "Dependabot stops supporting one of our four ecosystems"
   },

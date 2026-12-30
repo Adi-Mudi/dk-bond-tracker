@@ -1,0 +1,40 @@
+{
+ "id": "ADR-0045",
+ "title": "App and engine speak HTTP inside the phone",
+ "version": "0.1.0-dev.1+decision-has-its-page",
+ "format": "MADR 4.0 fields in JSON",
+ "status": "accepted (PROVISIONAL; the Developer signs at the end)",
+ "date": "2026-12-31",
+ "decision_makers": "the Developer, with Claude (tech lead)",
+ "context": "App and engine are two parts in one Android package and talk over 127.0.0.1. The kit asks for TLS on every call between parts. ADR-BE-0006 decides who may call the engine, but does not weigh HTTP against HTTPS. This is how we do it since the beginning; the page was written on 2026-12-31, and nothing changes.",
+ "decision_outcome": "HTTP on 127.0.0.1, with a new key at every start. Every call that leaves the phone uses HTTPS.",
+ "reason": "the calls never reach a network, so nobody on a network can read or change them; another app of the phone is kept out by the key, which HTTPS would not do",
+ "considered_options": [
+  {
+   "option": "HTTP on 127.0.0.1 with a new key at every start (ADR-BE-0006)",
+   "result": "chosen"
+  },
+  {
+   "option": "HTTPS on 127.0.0.1 with a certificate inside the app",
+   "result": "rejected: the private key of the certificate would lie inside the app too, where everybody can take it out; the server (Waitress, ADR-0007) has no TLS of its own, so one more part would be needed"
+  },
+  {
+   "option": "HTTPS with a certificate made on the phone at the first start",
+   "result": "rejected: the app must be told to trust it over the same way that it protects; it adds a fault at the start and keeps out nobody whom the key lets in"
+  },
+  {
+   "option": "no network at all: a platform channel between app and engine",
+   "result": "rejected on 2026-12-05 (AGENTS.md, IF-P1): the contract is an HTTP contract"
+  }
+ ],
+ "consequences": {
+  "good": [
+   "no certificate that can run out or be taken from the app"
+  ],
+  "bad": [
+   "a person with full rights on the phone (root) could listen; that person could read the database as well"
+  ]
+ },
+ "confirmation": "apps/frontend/android/app/src/main/res/xml/network_security_config.xml allows HTTP for 127.0.0.1 and localhost only; the engine listens on 127.0.0.1 and refuses a call without the key (tests of SEC-02)",
+ "revisit_when": "app and engine no longer run on the same phone"
+}

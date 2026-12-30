@@ -1,0 +1,140 @@
+{
+ "id": "ADR-0046",
+ "title": "The other options of seven old decisions",
+ "version": "0.1.0-dev.1+decision-has-its-page",
+ "format": "MADR 4.0 fields in JSON",
+ "status": "accepted (PROVISIONAL; the Developer signs at the end)",
+ "date": "2026-12-31",
+ "decision_makers": "the Developer, with Claude (tech lead)",
+ "context": "The decisions 001, 003, 004, 005, 0001, 0002 and 0003 say what was chosen and why, but not what was rejected. They are accepted and are not rewritten. The options below were written down on 2026-12-31, after the decisions; they are the ways that were open at that time, not a protocol of a talk.",
+ "decisions": [
+  {
+   "id": "001",
+   "record": "docs/adr/001-docs-structure.json",
+   "chosen": "four places for documents that already existed, each with one purpose, written in docs/INDEX.json; a new folder needs a decision first",
+   "reason": "nothing had to move, and every folder got one meaning",
+   "rejected": [
+    {
+     "option": "move all documents into one new tree at once",
+     "why": "many links and signed records name the old places"
+    },
+    {
+     "option": "no rule, folders grow as needed",
+     "why": "the same subject would stand in several places"
+    }
+   ]
+  },
+  {
+   "id": "003",
+   "record": "docs/adr/003-planning-stage-tree.json",
+   "chosen": "four living planning documents for the whole app and one spec file for each feature, all with the number FEAT-NNN",
+   "reason": "one number leads from the list to the map, the matrix and the spec",
+   "rejected": [
+    {
+     "option": "one folder for each group of features (decision 002)",
+     "why": "a feature that belongs to two groups has no clear place"
+    },
+    {
+     "option": "planning documents for each page",
+     "why": "parts that several pages share would be written several times"
+    }
+   ]
+  },
+  {
+   "id": "004",
+   "record": "docs/adr/004-design-docs-folder.json",
+   "chosen": "one folder for texts about the design, apart from the locked designs of Stitch",
+   "reason": "the locked designs change only through Stitch; texts beside them may change",
+   "rejected": [
+    {
+     "option": "texts and locked designs in one folder",
+     "why": "a change of a text would look like a change of a locked design"
+    },
+    {
+     "option": "no texts, only the designs",
+     "why": "rules for colours, words and repeated parts have no page of their own"
+    }
+   ]
+  },
+  {
+   "id": "005",
+   "record": "docs/adr/005-top-level-folders.json",
+   "chosen": "contracts/, design/ and db/ at the top of the project",
+   "reason": "programs read them; docs/ is for people",
+   "rejected": [
+    {
+     "option": "leave them under docs/",
+     "why": "checks and builds would read their input from the folder for people"
+    },
+    {
+     "option": "put them beside the engine under apps/",
+     "why": "the app and the database tools read them too"
+    }
+   ]
+  },
+  {
+   "id": "0001",
+   "record": "docs/adr/0001-folder-structure.json",
+   "chosen": "the folder standard of the kit, with the values and the left-out parts of this project named one by one",
+   "reason": "a program can compare the folders with the standard, and every difference has its reason",
+   "rejected": [
+    {
+     "option": "the standard without any change",
+     "why": "it holds folders for a website and a server, which this project does not have"
+    },
+    {
+     "option": "our own structure without a standard",
+     "why": "no program could compare it"
+    }
+   ]
+  },
+  {
+   "id": "0002",
+   "record": "docs/adr/0002-stage-locks.json",
+   "chosen": "the front-end design is locked; back end, requirements and contracts stay open",
+   "reason": "the Developer had looked at all boards of the front end and found them good; the others were not finished",
+   "rejected": [
+    {
+     "option": "lock everything at once",
+     "why": "the back-end design had not begun"
+    },
+    {
+     "option": "lock nothing until all is finished",
+     "why": "the other parts would build on designs that can still change"
+    }
+   ]
+  },
+  {
+   "id": "0003",
+   "record": "docs/adr/0003-test-tools.json",
+   "chosen": "one test tool for each level, mostly the ones that come with Flutter and Python tests that we already had",
+   "reason": "no new tool to learn, and each fault has one place where it must show",
+   "rejected": [
+    {
+     "option": "several tools for one level",
+     "why": "two reports for the same question, and nobody knows which one counts"
+    },
+    {
+     "option": "one tool for everything, on the phone only",
+     "why": "slow, and a fault in a rule would show only as a wrong page"
+    }
+   ]
+  }
+ ],
+ "decision_outcome": "the seven decisions stay as they are; this page names what they rejected",
+ "considered_options": [
+  {
+   "option": "one page that names the options of all seven",
+   "result": "chosen"
+  },
+  {
+   "option": "write the options into the old pages",
+   "result": "rejected: an accepted decision is not rewritten"
+  },
+  {
+   "option": "leave it",
+   "result": "rejected: a decision without its other options cannot be judged later"
+  }
+ ],
+ "revisit_when": "one of the seven decisions is replaced"
+}

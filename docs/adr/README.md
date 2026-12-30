@@ -1,6 +1,6 @@
 # adr
 
-Project-level decisions. `0005` lists the tools the Developer fixed; `0006` to `0026` are written by `tools/stack/gen_decisions.py` from `docs/stack/decision-matrix.json`, so change the matrix and not the record.
+Project-level decisions. `0005` lists the tools the Developer fixed; the records with `generated_by` are written by `tools/stack/gen_decisions.py` from `docs/stack/decision-matrix.json`. An accepted decision is never rewritten: a change gets a new record, and the old one says which record replaced it. `design/architecture/adr/check_adrs.py --base origin/feat` compares this on every pull request.
 The three-digit files are older folder decisions; their numbers stay because other records cite them.
 
 - [`0001-folder-structure.json`](0001-folder-structure.json): ADR-0001: Folder structure tailoring (structure.json 1.0.0)
@@ -42,6 +42,15 @@ The three-digit files are older folder decisions; their numbers stay because oth
 - [`0035-ai-tools.json`](0035-ai-tools.json): AI tools: one builder and two auditors
 - [`0036-one-start-screen.json`](0036-one-start-screen.json): One start screen: the app opens at once and its pages load inside it
 - [`0037-five-old-decisions.json`](0037-five-old-decisions.json): Five decisions that we follow since the beginning
+- [`0038-architecture-drawings.json`](0038-architecture-drawings.json): Stack: architecture drawings
+- [`0039-own-request-check.json`](0039-own-request-check.json): Stack: request check against the contract
+- [`0040-signatures-of-tools.json`](0040-signatures-of-tools.json): Stack: signature check of syft
+- [`0041-link-check.json`](0041-link-check.json): Stack: link check of the documents
+- [`0042-update-bot-big-updates-alone.json`](0042-update-bot-big-updates-alone.json): Stack: package update bot, big updates alone
+- [`0043-android-versions-in-the-settings-file.json`](0043-android-versions-in-the-settings-file.json): The versions of the Android build stand in settings.gradle.kts
+- [`0044-no-right-to-left.json`](0044-no-right-to-left.json): The app is written from left to right only
+- [`0045-http-inside-the-phone.json`](0045-http-inside-the-phone.json): App and engine speak HTTP inside the phone
+- [`0046-other-options-of-seven-old-decisions.json`](0046-other-options-of-seven-old-decisions.json): The other options of seven old decisions
 - [`003-planning-stage-tree.json`](003-planning-stage-tree.json): Docs planning-stage tree — README entry point, four living planning docs, per-feature specs, contracts
 - [`004-design-docs-folder.json`](004-design-docs-folder.json): Design documentation folder — community-researched structure for docs/design/
 - [`005-top-level-folders.json`](005-top-level-folders.json): Top-level contracts/, design/, db/ folders — developer target tree
