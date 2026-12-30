@@ -1,6 +1,7 @@
 """The one door to the library that opens the port of the engine; read only when the engine starts."""
 
 from collections.abc import Callable
+from http import HTTPStatus
 from typing import Any
 
 import waitress
@@ -8,16 +9,17 @@ import waitress
 __all__ = ["create_server"]
 
 
-def create_server(app: Any, refusal: Callable[[int], tuple[dict[str, str], bytes]], **options: Any) -> Any:
+def create_server(
+    app: Any, refusal: Callable[[Any, int], tuple[int, list[tuple[str, str]], bytes]], **options: Any
+) -> Any:
     """`refusal` writes the answer to a request that is so broken that the app never sees it."""
     server = waitress.create_server(app, **options)
     channel = server.channel_class
 
     def execute(task: Any) -> None:
-        error = task.request.error
-        headers, body = refusal(error.code)
-        task.status = f"{error.code} {error.reason}"
-        task.response_headers.extend(headers.items())
+        status, headers, body = refusal(app, task.request.error.code)
+        task.status = f"{status} {HTTPStatus(status).phrase}"
+        task.response_headers.extend(headers)
         task.set_close_on_finish()
         task.content_length = len(body)
         task.write(body)

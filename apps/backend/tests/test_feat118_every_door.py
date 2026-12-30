@@ -14,7 +14,7 @@ from backend.src.app import build
 from backend.src.shared import logging as log
 from backend.src.shared.config import Settings
 from backend.src.shared.errors import AppError, RateLimited, Refused, ValidationFailed
-from backend.src.shared.http.errors import refused_by_the_server
+from backend.src.shared.http.unread import refused_by_the_server
 from backend.src.shared.web_server import create_server
 from stored import CHANGELOG, ROOT, copy_ready
 from werkzeug.exceptions import HTTPException, default_exceptions
@@ -203,8 +203,8 @@ HEAD = b"GET /health HTTP/1.1\r\nHost: x\r\n"
 BROKEN = {
     "length": (400, b"POST /bonds HTTP/1.1\r\nHost: x\r\nContent-Length: abc\r\n\r\n"),
     "chunk": (400, b"POST /bonds HTTP/1.1\r\nHost: x\r\nTransfer-Encoding: chunked\r\n\r\nzz\r\n\r\n"),
-    "coding": (501, b"POST /bonds HTTP/1.1\r\nHost: x\r\nTransfer-Encoding: gzip\r\n\r\n"),
-    "long head": (431, HEAD + b"X-A: " + b"a" * 263_000 + b"\r\n\r\n"),
+    "coding": (400, b"POST /bonds HTTP/1.1\r\nHost: x\r\nTransfer-Encoding: gzip\r\n\r\n"),
+    "long head": (400, HEAD + b"X-A: " + b"a" * 263_000 + b"\r\n\r\n"),
     "too much": (413, b"POST /bonds HTTP/1.1\r\nHost: x\r\nContent-Length: 2000000000\r\n\r\n"),
     "no colon": (400, HEAD + b"nonsense\r\n\r\n"),
     "method": (400, b"get /health HTTP/1.1\r\nHost: x\r\n\r\n"),
@@ -228,6 +228,8 @@ def test_FEAT118_XC3_TC24_a_request_that_the_app_never_sees_gets_the_same_form(p
         answer.begin()
         said = answer.read().decode()
     body = json.loads(said)
+    codes = {one["code"]: one["status"] for one in json.loads((ROOT / "contracts/errors.json").read_text())["errors"]}
+    assert status in codes[body["code"]]
     assert (answer.status, body["status"], answer.headers["Content-Type"]) == (
         status,
         status,

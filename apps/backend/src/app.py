@@ -108,7 +108,7 @@ def main(changelog: Path) -> int:
 
 
 def run(changelog: Path) -> int:
-    from backend.src.shared.http.errors import refused_by_the_server
+    from backend.src.shared.http.unread import refused_by_the_server
     from backend.src.shared.web_server import create_server
 
     try:
