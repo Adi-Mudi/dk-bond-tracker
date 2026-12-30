@@ -4,6 +4,20 @@ All notable changes to this project are documented in this file. The format is b
 
 ## [Unreleased]
 
+## [3.2.9] - 2026-12-30 — 3.2.9+feat-242-the-row
+
+### Changed
+
+- watchlist: FEAT-242 the row of the list has its own file (4a84072a)
+- watchlist: FEAT-242 the list keeps what it worked out (9207c801)
+
+## [3.2.8] - 2026-12-30 — 3.2.8+the-missing-import-of-the-lock
+
+### Changed
+
+- app: the missing import of the lock tests (73f4f841)
+- app: local_auth 3.0.4 and tests of the app lock (64b7d17f)
+
 ## [3.2.7] - 2026-12-29 — 3.2.7+feat-242-name-the-pull-request
 
 ### Changed
