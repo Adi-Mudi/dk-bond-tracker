@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | Feature | FEAT-118 Local-first + no double-post |
-| Spec version | 0.2.0 |
+| Spec version | 0.2.1 |
 | Status | In review |
 | Template | 1.0.0 |
 | User story | As the owner, I want one tap on Save to store my entry once, also when the app or the engine stops in the middle, so that no bond and no payment ever stands there twice. |
@@ -21,7 +21,7 @@
 | Drafted by | AI (Claude, helper Builder 2); moved from `docs/planning/watchlist-sync.md` 0.4.0 |
 | Outline approval | the Developer, 2026-12-30 (line 13 of the audit report of tab 1: "a save is remembered for good"); the page itself PROVISIONAL |
 | Reviewer | pending |
-| Content hash | 3f770c67658d80989316a5692737b4ddf425a939698d9804814eea1177164c9b |
+| Content hash | 64330f24660bb543389b2bb5412da26c02282ee005d044941fb4a9659836a472 |
 
 ## 1. Goal and non-goals
 
@@ -300,24 +300,24 @@ Every automated case carries its number in the name of the test. The test data i
 
 | Case | Status | Environment | Date | Tester | Defect or note |
 |---|---|---|---|---|---|
-| TC-1 | unexecuted | `test_feat047_sync.py` | — | — | waits for the run of pull request 560 |
-| TC-2 | unexecuted | `test_feat047_sync.py` | — | — | waits for the run of pull request 560 |
-| TC-3 | unexecuted | `test_feat047_sync.py` | — | — | waits for the run of pull request 560 |
-| TC-4 | unexecuted | `test_feat047_sync.py` | — | — | waits for the run of pull request 560 |
-| TC-5 | unexecuted | `test_feat047_sync.py` | — | — | waits for the run of pull request 560 |
-| TC-6 | unexecuted | `test_feat118_version_6.py` | — | — | waits for the run of pull request 560 |
-| TC-7 | unexecuted | `test_feat118_version_6.py` | — | — | waits for the run of pull request 560 |
-| TC-8 | unexecuted | `test_feat118_replays.py` | — | — | waits for the run of pull request 560 |
-| TC-9 | unexecuted | `test_feat118_replays.py` | — | — | waits for the run of pull request 560 |
-| TC-10 | unexecuted | `test_feat118_replays.py` | — | — | waits for the run of pull request 560 |
-| TC-11 | unexecuted | `test_feat118_replays.py` | — | — | waits for the run of pull request 560 |
-| TC-12 | unexecuted | `test_feat118_replays.py` | — | — | waits for the run of pull request 560 |
-| TC-13 | unexecuted | `test_feat118_replays.py` | — | — | waits for the run of pull request 560 |
-| TC-14 | unexecuted | `test_feat118_replays.py` | — | — | waits for the run of pull request 560 |
-| TC-15 | unexecuted | `test_feat118_replays.py` | — | — | waits for the run of pull request 560 |
-| TC-16 | unexecuted | `test_feat118_replays.py` | — | — | waits for the run of pull request 560 |
-| TC-17 | unexecuted | `test_feat118_replays.py` | — | — | waits for the run of pull request 560 |
-| TC-18 | unexecuted | `test_feat118_replays.py` | — | — | waits for the run of pull request 560 |
+| TC-1 | pass | GitHub, `test_feat047_sync.py` | 2026-12-30 | the job engine-tests | commit 44ea417d7 |
+| TC-2 | pass | GitHub, `test_feat047_sync.py` | 2026-12-30 | the job engine-tests | commit 44ea417d7 |
+| TC-3 | pass | GitHub, `test_feat047_sync.py` | 2026-12-30 | the job engine-tests | commit 44ea417d7 |
+| TC-4 | pass | GitHub, `test_feat047_sync.py` | 2026-12-30 | the job engine-tests | commit 44ea417d7 |
+| TC-5 | pass | GitHub, `test_feat047_sync.py` | 2026-12-30 | the job engine-tests | commit 44ea417d7 |
+| TC-6 | pass | GitHub, `test_feat118_version_6.py` | 2026-12-30 | the job engine-tests | commit 44ea417d7 |
+| TC-7 | pass | GitHub, `test_feat118_version_6.py` | 2026-12-30 | the job engine-tests | commit 44ea417d7 |
+| TC-8 | pass | GitHub, `test_feat118_replays.py` | 2026-12-30 | the job engine-tests | commit 44ea417d7 |
+| TC-9 | pass | GitHub, `test_feat118_replays.py` | 2026-12-30 | the job engine-tests | commit 44ea417d7 |
+| TC-10 | pass | GitHub, `test_feat118_replays.py` | 2026-12-30 | the job engine-tests | commit 44ea417d7 |
+| TC-11 | pass | GitHub, `test_feat118_replays.py` | 2026-12-30 | the job engine-tests | commit 44ea417d7 |
+| TC-12 | pass | GitHub, `test_feat118_replays.py` | 2026-12-30 | the job engine-tests | commit 44ea417d7 |
+| TC-13 | pass | GitHub, `test_feat118_replays.py` | 2026-12-30 | the job engine-tests | commit 44ea417d7 |
+| TC-14 | pass | GitHub, `test_feat118_replays.py` | 2026-12-30 | the job engine-tests | commit 44ea417d7 |
+| TC-15 | pass | GitHub, `test_feat118_replays.py` | 2026-12-30 | the job engine-tests | commit 44ea417d7 |
+| TC-16 | pass | GitHub, `test_feat118_replays.py` | 2026-12-30 | the job engine-tests | commit 44ea417d7 |
+| TC-17 | pass | GitHub, `test_feat118_replays.py` | 2026-12-30 | the job engine-tests | commit 44ea417d7 |
+| TC-18 | pass | GitHub, `test_feat118_replays.py` | 2026-12-30 | the job engine-tests | commit 44ea417d7 |
 
 ### Exploratory charter
 
