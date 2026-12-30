@@ -17,9 +17,9 @@ test:    ## all tests: engine, repository, app; the full log stays in tmp/test-l
 	@bash config/scripts/with_log.sh engine $(PY) -m pytest -v tests apps/backend/tests
 	@bash config/scripts/with_log.sh app bash -c '$(APP_TEST) --reporter expanded'
 coverage: coverage-engine coverage-app coverage-check   ## at least 80% of the lines changed since feat are tested
-coverage-engine:   ## part 1: every engine test, with the list of tested lines
+coverage-engine:   ## part 1: every engine test, with the list of tested lines; a test that waits 2 minutes shows where
 	mkdir -p tmp
-	COVERAGE_FILE=tmp/.coverage $(PY) -m pytest -q --durations=25 apps/backend/tests --cov=apps/backend/src --cov-report=json:tmp/engine-coverage.json --cov-report=
+	COVERAGE_FILE=tmp/.coverage $(PY) -m pytest -q --durations=25 -o faulthandler_timeout=120 apps/backend/tests --cov=apps/backend/src --cov-report=json:tmp/engine-coverage.json --cov-report=
 coverage-app:   ## part 2: every app test, with the list of tested lines
 	mkdir -p tmp
 	$(APP_TEST) --concurrency=$$(nproc) --coverage --coverage-path=../../tmp/app-coverage.info
