@@ -1,10 +1,10 @@
 {
  "id": "change-rules",
  "title": "This code changes, so this record changes in the same pull request",
- "version": "0.1.0-dev.1+code-and-its-records",
+ "version": "0.1.0-dev.2+every-record-of-a-rule",
  "date": "2026-12-30",
  "owner": "Claude (tech lead); signed by the Developer",
- "rule": "config/scripts/check_records.py reads this file. In a path, * stands for any text, also for folders. One changed file of \"records\" is enough for a rule. New code folders get their row here in the same pull request.",
+ "rule": "config/scripts/check_records.py reads this file. In a path, * stands for any text, also for folders. \"records\" is a list of groups: each group needs one changed file. In a group with \"numbers\", a changed line of that file must hold such a number, so a criterion or a test case really changed. New code folders get their row here in the same pull request.",
  "first_pull_request": 560,
  "reasons": {
   "no visible change": "the code is written better and the app does the same; its old tests are not changed, and no commit is a feat",
@@ -12,7 +12,7 @@
   "build or pipeline only": "the same, and the app that is built stays the same",
   "record typo only": "only words of records changed"
  },
- "reason_form": "In the text of the pull request: \"Records: none, tests only, read at 1a2b3c4\". The last part is the newest commit; after a new push it is written again.",
+ "reason_form": "In the text of the pull request: \"Records: none, tests only, read at 1a2b3c4\", and the label no-docs on it. The last part is the newest commit; after a new push it is written again.",
  "production": [
   "apps/backend/src/*",
   "apps/frontend/lib/*",
@@ -51,9 +51,20 @@
     "apps/frontend/lib/l10n/*"
    ],
    "records": [
-    "docs/user/*"
+    {
+     "one_of": [
+      "docs/user/*"
+     ]
+    },
+    {
+     "one_of": [
+      "docs/specs/FEAT-*.md",
+      "docs/planning/feature-inventory.csv"
+     ],
+     "numbers": "\\b(?:FR|AC|XC|TC)-\\d+|^[+-]FEAT-\\d{3},"
+    }
    ],
-   "why": "the user guide describes this app; when its words are still right, its line \"Last checked\" gets the day"
+   "why": "the user guide describes this app (when its words are still right, its line \"Last checked\" gets the day), and the criterion or the test case says what the owner sees; the release note is made from the feat, fix or perf commit"
   },
   {
    "id": "screen",
@@ -66,12 +77,26 @@
     "apps/frontend/assets/*"
    ],
    "records": [
-    "design/frontend/*",
-    "docs/planning/component-inventory.csv",
-    "docs/specs/FEAT-*.md",
-    "docs/planning/watchlist-*.md"
+    {
+     "one_of": [
+      "design/frontend/*",
+      "docs/planning/watchlist-*.md"
+     ]
+    },
+    {
+     "one_of": [
+      "docs/planning/component-inventory.csv"
+     ]
+    },
+    {
+     "one_of": [
+      "docs/specs/FEAT-*.md",
+      "docs/planning/feature-inventory.csv"
+     ],
+     "numbers": "\\b(?:FR|AC|XC|TC)-\\d+|^[+-]FEAT-\\d{3},"
+    }
    ],
-   "why": "the design page, the list of components or the test case of the feature"
+   "why": "the design page, the list of components, and the criterion or the test case of the feature"
   },
   {
    "id": "app-rule",
@@ -82,13 +107,19 @@
     "apps/frontend/lib/features/*/presentation/state/*",
     "apps/frontend/lib/core/utils/*",
     "apps/frontend/lib/core/router/*",
-    "apps/frontend/lib/main.dart"
+    "apps/frontend/lib/main.dart",
+    "apps/frontend/lib/core/network/*.dart"
    ],
    "records": [
-    "docs/specs/FEAT-*.md",
-    "docs/planning/watchlist-*.md"
+    {
+     "one_of": [
+      "docs/specs/FEAT-*.md",
+      "docs/planning/feature-inventory.csv"
+     ],
+     "numbers": "\\b(?:FR|AC|XC|TC)-\\d+|^[+-]FEAT-\\d{3},"
+    }
    ],
-   "why": "the criterion or the test case of the feature"
+   "why": "the criterion or the test case of the feature: a changed line with its number (FR, AC, XC, TC), or the row of a small feature"
   },
   {
    "id": "engine-rule",
@@ -100,10 +131,15 @@
     "apps/backend/src/shared/texts.py"
    ],
    "records": [
-    "docs/specs/FEAT-*.md",
-    "docs/planning/watchlist-*.md"
+    {
+     "one_of": [
+      "docs/specs/FEAT-*.md",
+      "docs/planning/feature-inventory.csv"
+     ],
+     "numbers": "\\b(?:FR|AC|XC|TC)-\\d+|^[+-]FEAT-\\d{3},"
+    }
    ],
-   "why": "the criterion or the test case of the feature"
+   "why": "the criterion or the test case of the feature: a changed line with its number (FR, AC, XC, TC), or the row of a small feature"
   },
   {
    "id": "engine-shared",
@@ -113,7 +149,8 @@
     "apps/backend/src/main.py",
     "apps/backend/src/__init__.py",
     "apps/backend/src/shared/__init__.py",
-    "apps/backend/src/README.md","apps/backend/src/shared/README.md",
+    "apps/backend/src/README.md",
+    "apps/backend/src/shared/README.md",
     "apps/backend/src/shared/db/*",
     "apps/backend/src/shared/health/*",
     "apps/backend/src/shared/logging/*",
@@ -122,11 +159,14 @@
     "apps/backend/src/shared/web*.py"
    ],
    "records": [
-    "design/backend/*",
-    "observability/*",
-    "docs/adr/*",
-    "docs/specs/FEAT-*.md",
-    "docs/planning/watchlist-*.md"
+    {
+     "one_of": [
+      "design/backend/*",
+      "observability/*",
+      "docs/adr/*",
+      "docs/specs/FEAT-*.md"
+     ]
+    }
    ],
    "why": "the back-end design, a decision or the criterion of the feature"
   },
@@ -140,10 +180,18 @@
     "contracts/shared/*"
    ],
    "records": [
-    "contracts/changelog.json",
-    "contracts/CHANGELOG.md"
+    {
+     "one_of": [
+      "contracts/changelog.json"
+     ]
+    },
+    {
+     "one_of": [
+      "contracts/CHANGELOG.md"
+     ]
+    }
    ],
-   "why": "the change list of the contract; a field that goes away is first marked deprecated"
+   "why": "both change lists of the contract; a field that goes away is first marked deprecated with its last day"
   },
   {
    "id": "contract-client",
@@ -153,12 +201,16 @@
     "apps/backend/src/shared/http/contract.py"
    ],
    "records": [
-    "contracts/openapi.yaml",
-    "contracts/paths/*",
-    "contracts/schemas/*",
-    "design/backend/*",
-    "config/scripts/gen_api_client.py",
-    "config/scripts/gen_request_checks.py"
+    {
+     "one_of": [
+      "contracts/openapi.yaml",
+      "contracts/paths/*",
+      "contracts/schemas/*",
+      "design/backend/*",
+      "config/scripts/gen_api_client.py",
+      "config/scripts/gen_request_checks.py"
+     ]
+    }
    ],
    "why": "the contract, or the program that writes them"
   },
@@ -167,15 +219,41 @@
    "what": "a table or a column",
    "when": [
     "db/on-device/v*",
-    "db/on-device/db.changelog-master.yaml",
+    "db/on-device/db.changelog-master.yaml"
+   ],
+   "records": [
+    {
+     "one_of": [
+      "design/db/erd/logical_erd.json"
+     ]
+    },
+    {
+     "one_of": [
+      "design/db/erd/physical_erd.json"
+     ]
+    },
+    {
+     "one_of": [
+      "design/db/schema.sql"
+     ]
+    }
+   ],
+   "why": "the logical and the physical DrawDB picture and the schema"
+  },
+  {
+   "id": "database-settings",
+   "what": "a setting of the database connection",
+   "when": [
     "db/on-device/connection_pragmas.sql"
    ],
    "records": [
-    "design/db/erd/logical_erd.json",
-    "design/db/erd/physical_erd.json",
-    "design/db/schema.sql"
+    {
+     "one_of": [
+      "design/db/*"
+     ]
+    }
    ],
-   "why": "the DrawDB picture and the schema"
+   "why": "the physical design explains each setting"
   },
   {
    "id": "error-codes",
@@ -186,60 +264,99 @@
     "apps/frontend/lib/features/*/data/repositories/engine_words.dart"
    ],
    "records": [
-    "contracts/errors.json",
-    "design/backend/errors-logs/errors-detail.json"
+    {
+     "one_of": [
+      "contracts/errors.json"
+     ]
+    },
+    {
+     "one_of": [
+      "apps/frontend/lib/l10n/*",
+      "apps/frontend/lib/features/*/data/repositories/engine_words.dart"
+     ]
+    }
    ],
-   "why": "the list of error codes"
+   "why": "the list of error codes and the sentence the owner reads"
   },
   {
    "id": "events",
-   "what": "an event of the log",
+   "what": "an event of the log, or a job that starts",
    "when": [
     "apps/backend/src/*.py"
    ],
-   "lines": "^[+-].*log\\.event\\(\\s*\\\"\\w+\\\"",
+   "lines": "^[+-].*(?:log\\.event\\(\\s*\\\"\\w+\\\"|threading\\.Thread\\()",
    "records": [
-    "design/backend/errors-logs/errors-detail.json",
-    "observability/*"
+    {
+     "one_of": [
+      "design/backend/errors-logs/errors-detail.json",
+      "design/backend/async-jobs/*"
+     ]
+    }
    ],
-   "why": "the list of events; read only when a changed line writes a new or another event"
+   "why": "the list of events and jobs; read only when a changed line writes a new or another event, or starts a job"
   },
   {
    "id": "settings",
    "what": "a setting",
    "when": [
     "config/settings/*",
-    "apps/backend/src/shared/config/*",
     "apps/frontend/lib/core/constants/*"
    ],
    "records": [
-    "config/README.md",
-    "config/env/README.md",
-    ".env.example",
-    "docs/stack/*",
-    "docs/planning/interface-requirements.md",
-    "design/*",
-    "docs/specs/FEAT-*.md",
-    "docs/planning/watchlist-*.md"
+    {
+     "one_of": [
+      "config/README.md",
+      "config/env/README.md",
+      "docs/stack/*",
+      "docs/planning/interface-requirements.md",
+      "docs/planning/security-requirements.md",
+      "design/*"
+     ]
+    }
    ],
-   "why": "the place that explains the setting; a removed setting leaves both"
+   "why": "the page that explains the setting; a removed setting leaves both"
+  },
+  {
+   "id": "start-settings",
+   "what": "a setting of the start environment",
+   "when": [
+    "apps/backend/src/shared/config/*"
+   ],
+   "records": [
+    {
+     "one_of": [
+      "design/backend/settings.json"
+     ]
+    },
+    {
+     "one_of": [
+      "apps/backend/.env.example"
+     ]
+    }
+   ],
+   "why": "the list of settings and the example file; a removed setting leaves both"
   },
   {
    "id": "websites",
-   "what": "a bond website or the way to it",
+   "what": "a bond website: its address, rate, limits or fields",
    "when": [
-    "apps/backend/src/features/sync/gateways/*",
-    "apps/frontend/lib/core/network/*.dart"
+    "apps/backend/src/features/sync/gateways/*.json"
    ],
    "records": [
-    "contracts/third_party_contract.json",
-    "contracts/catalog.json",
-    "docs/planning/interface-requirements.md",
-    "design/integration/*",
-    "docs/specs/FEAT-*.md",
-    "docs/planning/watchlist-*.md"
+    {
+     "one_of": [
+      "docs/planning/interface-requirements.md",
+      "design/integration/*"
+     ]
+    },
+    {
+     "one_of": [
+      "contracts/third_party_contract.json",
+      "contracts/catalog.json"
+     ]
+    }
    ],
-   "why": "the list of outside systems or the page of the feature"
+   "why": "the list of outside systems and the catalogue of the contracts"
   },
   {
    "id": "access",
@@ -252,14 +369,23 @@
     "apps/frontend/android/app/src/*"
    ],
    "records": [
-    "design/security/*",
-    "docs/planning/security-requirements.md",
-    "docs/security/*",
-    "docs/adr/*",
-    "docs/specs/FEAT-*.md",
-    "docs/planning/watchlist-*.md"
+    {
+     "one_of": [
+      "design/security/*",
+      "docs/planning/security-requirements.md",
+      "docs/security/*"
+     ]
+    },
+    {
+     "one_of": [
+      "apps/backend/tests/*",
+      "apps/frontend/test/*",
+      "apps/frontend/integration_test/*",
+      "tests/*"
+     ]
+    }
    ],
-   "why": "the security design or a decision"
+   "why": "the security design, and a test that shows the refusal"
   },
   {
    "id": "android-build",
@@ -274,9 +400,13 @@
     "apps/backend/python-android.sha256"
    ],
    "records": [
-    "docs/stack/*",
-    "design/deployment/*",
-    "docs/adr/*"
+    {
+     "one_of": [
+      "docs/stack/*",
+      "design/deployment/*",
+      "docs/adr/*"
+     ]
+    }
    ],
    "why": "the list of outside parts and their versions"
   },
@@ -288,11 +418,15 @@
     ".github/dependabot.yml"
    ],
    "records": [
-    "docs/source-policy.json",
-    "docs/release/*",
-    "design/deployment/*",
-    "config/scripts/README.md",
-    "docs/build/*"
+    {
+     "one_of": [
+      "docs/source-policy.json",
+      "docs/release/*",
+      "design/deployment/*",
+      "config/scripts/README.md",
+      "docs/build/*"
+     ]
+    }
    ],
    "why": "the rules of the source, the release steps or the list of scripts"
   },
@@ -307,15 +441,42 @@
     "tools/build-plan/*"
    ],
    "records": [
-    "config/scripts/README.md",
-    "docs/build/*",
-    "docs/stack/*",
-    "docs/source-policy.json",
-    "docs/onboarding/*",
-    "docs/release/*",
-    "AGENTS.md"
+    {
+     "one_of": [
+      "config/scripts/README.md",
+      "docs/build/*",
+      "docs/stack/*",
+      "docs/source-policy.json",
+      "docs/onboarding/*",
+      "docs/release/*",
+      "AGENTS.md"
+     ]
+    }
    ],
    "why": "the list of scripts or the page that names the command"
+  },
+  {
+   "id": "architecture",
+   "what": "a choice of the architecture: layers, parts, outside systems",
+   "when": [
+    "apps/backend/.importlinter.all.ini",
+    "config/scripts/check_flutter_imports.sh",
+    "design/architecture/architecture-design.json",
+    "design/architecture/container-edges.json",
+    "design/architecture/context-partners.json"
+   ],
+   "records": [
+    {
+     "one_of": [
+      "docs/adr/*",
+      "design/architecture/adr/*",
+      "design/backend/adr/*",
+      "design/db/adr/*",
+      "observability/adr/*"
+     ]
+    }
+   ],
+   "why": "a decision record with its options"
   },
   {
    "id": "alarm",
@@ -325,10 +486,14 @@
     "observability/slo/*"
    ],
    "records": [
-    "observability/runbooks/*",
-    "observability/observability-design.json",
-    "observability/telemetry-plan.json",
-    "observability/dashboards/*"
+    {
+     "one_of": [
+      "observability/runbooks/*",
+      "observability/observability-design.json",
+      "observability/telemetry-plan.json",
+      "observability/dashboards/*"
+     ]
+    }
    ],
    "why": "the steps to follow when it rings"
   },
@@ -339,7 +504,11 @@
     "docs/planning/glossary.csv"
    ],
    "records": [
-    "docs/planning/glossary.md"
+    {
+     "one_of": [
+      "docs/planning/glossary.md"
+     ]
+    }
    ],
    "why": "both lists are written together"
   }
@@ -361,8 +530,12 @@
  "not_here": {
   "feature flag": "the app has none (design/deployment/deployment-design.json)",
   "message queue": "none; the jobs of the engine write events, rule \"events\"",
-  "docs/security/access.json": "one owner, one role: the access rules stand in design/security/roles.json, rule \"access\"",
-  "architecture choice": "no path shows it; the form of the issue asks for it, and a new library needs its decision (check_library_changes.py)",
-  "GitHub label no-docs": "the reason stands in the text of the pull request, where it can be read with the commit it was given for"
- }
+  "docs/security/access.json": "one owner, one role: the access rules stand in design/security/roles.json, rule \"access\""
+ },
+ "labels": {
+  "no-docs": "the pull request changes no record and gives one of the reasons",
+  "emergency": "the app is broken for the owner; the records come within 2 working days, the test within 5",
+  "standard-change": "approved before as a kind: only documents, tests and new versions of libraries"
+ },
+ "updatedOn": "2026-12-30"
 }

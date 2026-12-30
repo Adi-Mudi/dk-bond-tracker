@@ -23,6 +23,7 @@ REASON = re.compile(r"^Records: none, ([a-z ]+?)(?:, read at ([0-9a-f]{7,40}))?\
 NOTES = re.compile(r"<!--.*?-->", re.S)
 TESTS = ("apps/backend/tests/*", "apps/frontend/test/*", "apps/frontend/integration_test/*", "tests/*")
 RECORDS = ("docs/*", "design/*", "observability/*", "*.md")
+IMPORT = re.compile(r"\s*(?:(?:from \S+ )?import .*[^(,]|import '[^']*'.*;|)\s*$")
 MERGE = re.compile(r"^Merge pull request #(\d+) ")
 RELEASE = re.compile(r"[0-9a-f]+ chore\(release\): \d")
 
@@ -42,12 +43,16 @@ def fits(path, patterns):
     return any(fnmatchcase(path, one) for one in patterns)
 
 
+def named(rule):
+    return [path for group in rule["records"] for path in group["one_of"]]
+
+
 def rule_gaps(book, tracked):
     """The rule file against the files that exist."""
     out = []
     for rule in book["rules"]:
-        for kind in ("when", "records"):
-            dead = [one for one in rule[kind] if not any(fnmatchcase(f, one) for f in tracked)]
+        for paths in (rule["when"], named(rule)):
+            dead = [one for one in paths if not any(fnmatchcase(f, one) for f in tracked)]
             out += [f"rule {rule['id']}: no file fits {one}; move or remove it" for one in dead]
     held = [one for rule in book["rules"] if "lines" not in rule for one in rule["when"]]
     out += [
@@ -71,16 +76,29 @@ def lines_of(patch):
     return out
 
 
+def only_imports(changed):
+    """Nothing but import lines and empty lines: that cannot change what the app does."""
+    return bool(changed) and all(IMPORT.match(line[1:]) for line in changed)
+
+
 def met(book, files, patch):
-    """The rules that this change meets, each with its changed records."""
+    """The rules that this change meets: the code, and the changed records of each group."""
     lines, out = lines_of(patch), {}
+    moved = {f for f in files if only_imports(lines.get(f))}
     for rule in book["rules"]:
-        code = [f for f in files if fits(f, rule["when"])]
+        code = [f for f in files if fits(f, rule["when"]) and f not in moved]
         if "lines" in rule:
             code = [f for f in code if any(re.search(rule["lines"], line) for line in lines.get(f, []))]
         if code:
-            out[rule["id"]] = (code, [f for f in files if fits(f, rule["records"])])
+            out[rule["id"]] = (code, [[f for f in files if counts(f, group, lines)] for group in rule["records"]])
     return out
+
+
+def counts(path, group, lines):
+    """Is it a record of this group, and did a line with a number change where the group asks for one?"""
+    if not fits(path, group["one_of"]):
+        return False
+    return "numbers" not in group or any(re.search(group["numbers"], line) for line in lines.get(path, []))
 
 
 def reason_gaps(book, given, head, files, changed, subjects):
@@ -102,19 +120,54 @@ def reason_gaps(book, given, head, files, changed, subjects):
     return out
 
 
-def change_gaps(book, body, head, files, patch, changed, subjects):
-    found = met(book, files, patch)
+def missing(book, files, patch):
+    """Every group of records that did not change with its code."""
+    rules = {rule["id"]: rule for rule in book["rules"]}
+    return [
+        f"{code[0]} changed, its record did not: {' or '.join(group['one_of'])} ({rules[name]['why']})"
+        for name, (code, found) in met(book, files, patch).items()
+        for group, records in zip(rules[name]["records"], found, strict=True)
+        if not records
+    ]
+
+
+def change_gaps(book, pull, files, patch, changed, subjects):
+    """pull: its text, its newest commit and its labels. An emergency brings its records later (check_change.py --after)."""
+    body, head, labels = pull["body"], pull["head"]["sha"], {one["name"] for one in pull["labels"]}
     given = REASON.findall(NOTES.sub("", (body or "").replace("\r\n", "\n")))
     if len(given) > 1:
         return ["the text gives more than one reason"]
+    if given and "no-docs" not in labels:
+        return ["a reason for no record needs the label no-docs on the pull request"]
     if given:
         return reason_gaps(book, given[0], head, files, changed, subjects)
-    whys = {rule["id"]: rule for rule in book["rules"]}
+    if "no-docs" in labels:
+        return ['the label no-docs needs its reason in the text: "Records: none, tests only, read at 1a2b3c4"']
+    return [] if "emergency" in labels else missing(book, files, patch)
+
+
+def late_gaps(pull, files, code_of):
+    """A pull request of only records, for an issue whose code is merged already: the records came too late."""
+    if not files or not all(fits(f, RECORDS) for f in files) or "emergency" in {one["name"] for one in pull["labels"]}:
+        return []
+    numbers = dict.fromkeys(re.findall(r"#(\d+)\b", NOTES.sub("", pull["body"] or "")))
     return [
-        f"{code[0]} changed, its record did not: {' or '.join(whys[name]['records'])} ({whys[name]['why']})"
-        for name, (code, records) in found.items()
-        if not records
+        f"the code of #{n} is merged already ({code_of[n]}): its records belong in the same pull request"
+        for n in numbers
+        if n in code_of
     ]
+
+
+def merged_code(base):
+    """The issues whose commits changed something other than records, up to this point."""
+    out = {}
+    for one in run(
+        "git", "log", "--no-merges", "--since=2026-12-30", "--format=%x1e%h%x1f%B%x1f", "--name-only", base
+    ).split("\x1e")[1:]:
+        commit, text, files = one.split("\x1f")
+        if any(not fits(f, RECORDS) for f in files.split()):
+            out |= dict.fromkeys(re.findall(r"#(\d+)\b", text), commit)
+    return out
 
 
 def work(base, head):
@@ -129,18 +182,18 @@ def check_pull(book, number, base):
         print(f"#{number} is older than the rule")
         return []
     pull = pull_of(number)
-    if pull["user"]["login"] == "dependabot[bot]":
-        print("an update of a library by Dependabot: check_library_changes.py looks at its record")
-        return []
-    return change_gaps(book, pull["body"], pull["head"]["sha"], *work(base, "HEAD"))
+    files, patch, changed, subjects = work(base, "HEAD")
+    return change_gaps(book, pull, files, patch, changed, subjects) + late_gaps(pull, files, merged_code(base))
 
 
 def told(book, pull, files, patch, gaps):
     """One line of the release list."""
     issues = re.findall(r"\b(?:close[sd]?|fix(?:e[sd])?|resolve[sd]?):?\s+#(\d+)", pull["body"] or "", re.I)
     given = REASON.findall(NOTES.sub("", (pull["body"] or "").replace("\r\n", "\n")))
-    records = sorted({f for _, found in met(book, files, patch).values() for f in found})
+    records = sorted({f for _, groups in met(book, files, patch).values() for found in groups for f in found})
     more = f" and {len(records) - 3} more" if len(records) > 3 else ""
+    if "emergency" in {one["name"] for one in pull["labels"]}:
+        more += " (emergency: its records follow within 2 working days)"
     says = f"no record: {given[0][0]}" if given else ", ".join(records[:3]) + more or "no code with a rule"
     kind = pull["title"].split(":")[0]
     issue = f"issue #{', #'.join(issues)}" if issues else "no issue"
@@ -185,8 +238,7 @@ def check_release(book, write):
             continue
         pull = pull_of(found[1])
         files, patch, changed, subjects = work(f"{commit}^1", f"{commit}^2")
-        bot = pull["user"]["login"] == "dependabot[bot]"
-        gaps = [] if bot else change_gaps(book, pull["body"], pull["head"]["sha"], files, patch, changed, subjects)
+        gaps = change_gaps(book, pull, files, patch, changed, subjects)
         rows.append(told(book, pull, files, patch, gaps))
         out += [f"#{found[1]}: {one}" for one in gaps]
     text = summary(rows, len(out))

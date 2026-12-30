@@ -2,7 +2,7 @@
 """Write apps/backend/.env.example from design/backend/settings.json, the one settings list (checklist S10 3.8).
 
 --check fails when the example file is stale, a row is incomplete, runtime-detail.json config_keys names another set,
-the engine code reads a name that is not listed, or (once shared/config.py exists) a listed name is never read.
+the engine code reads a name that is not listed, or a listed name is never read.
 
 Usage: python3 -B tools/be-design/gen_settings.py [--check]
 """
@@ -50,8 +50,7 @@ def main():
     bad += [f"{r['name']}: default {r['default']} differs from config_keys" for r in rows if r["name"] in keys and r["default"] != keys[r["name"]]]
     code = {p: p.read_text(encoding="utf-8") for p in sorted(SRC.rglob("*.py"))}
     bad += [f"{p.relative_to(ROOT)} reads {n}, which is not listed" for p, t in code.items() for n in READS.findall(t) if n not in names]
-    if any(p.as_posix().endswith("shared/config.py") and t.strip() for p, t in code.items()):
-        bad += [f"{n} is listed and never read" for n in sorted(engine) if not any(re.search(rf"\b{n}\b", t) for t in code.values())]
+    bad += [f"{n} is listed and never read" for n in sorted(engine) if not any(re.search(rf"\b{n}\b", t) for t in code.values())]
     text = example(rows)
     if "--check" in sys.argv:
         if not EXAMPLE.exists() or EXAMPLE.read_text(encoding="utf-8") != text:

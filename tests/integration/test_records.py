@@ -4,7 +4,6 @@ import copy
 import importlib.util
 import json
 import subprocess
-from fnmatch import fnmatchcase
 from pathlib import Path
 
 import pytest
@@ -27,8 +26,23 @@ def tracked():
     return subprocess.run(["git", "ls-files"], cwd=ROOT, capture_output=True, text=True, check=True).stdout.splitlines()
 
 
-def gaps(files, body="", patch="", changed=(), subjects=()):
-    return records.change_gaps(BOOK, body, HEAD, list(files), patch, list(changed), list(subjects))
+def pull_of(body="", labels=()):
+    return {"body": body, "head": {"sha": HEAD}, "labels": [{"name": one} for one in labels]}
+
+
+def gaps(files, body="", patch="", changed=(), subjects=(), labels=None):
+    found = labels if labels is not None else ["no-docs"] if "Records: none" in body else []
+    return records.change_gaps(BOOK, pull_of(body, found), list(files), patch, list(changed), list(subjects))
+
+
+def patch_of(path, line="+x"):
+    return f"diff --git a/{path} b/{path}\n{line}\n"
+
+
+def record_of(group, tracked):
+    """A changed record of this group, with a changed line that counts."""
+    one = next(f for f in tracked if records.fits(f, group["one_of"]))
+    return one, patch_of(one, "+| FEAT-242.TC-1 | x |")
 
 
 def test_the_rule_file_fits_the_project(tracked):
@@ -38,27 +52,50 @@ def test_the_rule_file_fits_the_project(tracked):
 @pytest.mark.parametrize("name", RULES)
 def test_code_without_its_record_is_found(name, tracked):
     rule = RULES[name]
-    one = next(f for f in tracked if records.fits(f, rule["when"]) and not records.fits(f, rule["records"]))
-    patch = f"diff --git a/{one} b/{one}\n{LINE.get(name, '+x')}\n"
-    others = [RULES[other]["records"][0] for other in records.met(BOOK, [one], patch) if other != name]
-    others = [next(f for f in tracked if fnmatchcase(f, path)) for path in others]
-    if not any(records.fits(f, rule["records"]) for f in others):
-        assert any(one in gap and rule["why"] in gap for gap in gaps([one, *others], patch=patch))
-    record = next(f for f in tracked if records.fits(f, rule["records"]))
-    assert not any(rule["why"] in gap for gap in gaps([one, record], patch=patch))
+    one = next(f for f in tracked if records.fits(f, rule["when"]) and not records.fits(f, records.named(rule)))
+    code = patch_of(one, LINE.get(name, "+x"))
+    all_of_them = [record_of(group, tracked) for group in rule["records"]]
+    for left_out in range(len(all_of_them)):
+        others = [pair for n, pair in enumerate(all_of_them) if n != left_out]
+        if any(records.fits(f, rule["records"][left_out]["one_of"]) for f, _ in others):
+            continue
+        found = gaps([one, *(f for f, _ in others)], patch=code + "".join(p for _, p in others))
+        assert any(one in gap and " or ".join(rule["records"][left_out]["one_of"]) in gap for gap in found)
+    found = gaps([one, *(f for f, _ in all_of_them)], patch=code + "".join(p for _, p in all_of_them))
+    assert not any(rule["why"] in gap for gap in found)
+
+
+def test_a_criterion_counts_only_when_its_line_changed():
+    spec = "docs/specs/FEAT-242.md"
+    assert gaps([APP, spec], patch=patch_of(APP) + patch_of(spec, "+a word")) != []
+    assert gaps([APP, spec], patch=patch_of(APP) + patch_of(spec, "+| FEAT-242.AC-3 | says more |")) == []
+
+
+def test_only_other_imports_change_nothing():
+    assert gaps([APP], patch=patch_of(APP, "-from flask import g\n+from backend.src.shared.web import g")) == []
+    assert gaps([APP], patch=patch_of(APP, "-import a\n+A = 1")) != []
+
+
+def test_the_kit_rows_each_need_every_record():
+    names = {name: len(rule["records"]) for name, rule in RULES.items()}
+    assert names["screen"] == names["database"] == 3
+    assert names["guide"] == names["contract"] == names["websites"] == names["access"] == names["error-codes"] == names["start-settings"] == 2
+    assert RULES["architecture"]["records"][0]["one_of"][0] == "docs/adr/*"
 
 
 def test_an_event_counts_only_when_its_line_changed():
     one = "apps/backend/src/features/sync/round.py"
     spec = "docs/specs/FEAT-237.md"
-    assert gaps([one, spec], patch=f"diff --git a/{one} b/{one}\n+    x = 1\n") == []
-    assert len(gaps([one, spec], patch=f"diff --git a/{one} b/{one}\n{LINE['events']}\n")) == 1
+    told = patch_of(spec, "+| FEAT-237.TC-1 | x |")
+    assert gaps([one, spec], patch=patch_of(one, "+    x = 1") + told) == []
+    assert len(gaps([one, spec], patch=patch_of(one, LINE["events"]) + told)) == 1
+    assert len(gaps([one, spec], patch=patch_of(one, "+    threading.Thread(target=run)") + told)) == 1
 
 
 def test_a_rule_that_fits_no_file_is_found(tracked):
     book = copy.deepcopy(BOOK)
     book["rules"][0]["when"].append("apps/frontend/lib/features/gone/*")
-    book["rules"][0]["records"].append("docs/gone.md")
+    book["rules"][0]["records"][0]["one_of"].append("docs/gone.md")
     assert len(records.rule_gaps(book, tracked)) == 2
 
 
@@ -92,8 +129,37 @@ def test_a_wrong_reason_fails(body, files, more):
     assert gaps(files, body, **more)
 
 
+def test_a_reason_and_its_label_belong_together():
+    body = f"Records: none, no visible change, read at {HEAD[:7]}"
+    assert "needs the label no-docs" in gaps([APP], body, labels=[])[0]
+    assert "needs its reason" in gaps([APP], "", labels=["no-docs"])[0]
+
+
+def test_an_emergency_brings_its_records_later():
+    assert gaps([APP], labels=["emergency"]) == []
+    assert gaps([APP], labels=[]) != []
+
+
+def test_records_that_come_later_are_refused():
+    code_of = {"570": "abc1234"}
+    late = pull_of("Closes #580, the page of #570")
+    assert "merged already" in records.late_gaps(late, ["docs/specs/FEAT-242.md"], code_of)[0]
+    assert records.late_gaps(late, ["docs/specs/FEAT-242.md", APP], code_of) == []
+    assert records.late_gaps(pull_of("Closes #580"), ["docs/specs/FEAT-242.md"], code_of) == []
+    assert records.late_gaps(pull_of("Closes #570", ["emergency"]), ["docs/specs/FEAT-242.md"], code_of) == []
+
+
+def test_a_pull_request_of_the_update_robot_is_judged_like_any_other(monkeypatch):
+    robot = pull_of("Bumps x") | {"user": {"login": "dependabot[bot]"}}
+    lock = "apps/backend/requirements.txt"
+    monkeypatch.setattr(records, "pull_of", lambda number: robot)
+    monkeypatch.setattr(records, "work", lambda base, head: ([lock], patch_of(lock), [lock], []))
+    monkeypatch.setattr(records, "merged_code", lambda base: {})
+    assert any(lock in gap for gap in records.check_pull(BOOK, 999, "origin/feat"))
+
+
 def merged(number, body, title="fix(app): FEAT-242 x"):
-    return {"number": number, "title": title, "body": body}
+    return pull_of(body) | {"number": number, "title": title}
 
 
 def test_the_release_list_names_issue_records_reason_and_counts():

@@ -2,12 +2,12 @@
 
 | | |
 |---|---|
-| Version | 0.3.1-dev.1+true-counts · 2026-12-29 · PROVISIONAL (final signature at step 6.2) |
+| Version | 0.3.1-dev.2+limits-in-source-json · 2026-12-30 · PROVISIONAL (final signature at step 6.2) |
 | Owner | the Developer (owns every interface on our side); written by Claude |
 | Sources | `design/architecture/architecture-design.json` › context (actors, external systems, data flows, classes) · `design/integration/catalog.json` (IF-EXT seams) · `contracts/openapi.yaml` and `contracts/third_party_contract.json` · `design/security/security-design.json` (data classes) · locked front-end boards `design/frontend/stitch/confirmed/` |
 | Check | `python3 -B docs/reviews/requirements/check_interface_requirements.py` (runs before every merge) |
 
-This document names every boundary the app crosses, once, with its direction, criticality, data class and status, and says where its detail is designed. It states **what** crosses; timeouts, retries, fixtures and wire formats live in the designs it points to (§7).
+This document names every boundary the app crosses, once, with its direction, criticality, data class and status, and says where its detail is designed. It states **what** crosses; timeouts, retries, fixtures and wire formats live in the designs it points to (§7). The limits of each website stand in its `source.json`: calls per minute, parallel calls, waiting times and reading rules.
 
 ## 1. Entry: inputs in hand
 
