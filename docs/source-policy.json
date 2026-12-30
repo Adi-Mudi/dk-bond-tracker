@@ -1,7 +1,7 @@
 {
  "id": "source-policy",
  "title": "Source policy: how the source is protected",
- "version": "0.1.9+agent-guard-checks-required",
+ "version": "0.2.0-dev.1+second-look-before-a-release",
  "owner": "the Developer",
  "status": "signed (PROVISIONAL); the Developer signs at the end",
  "access": [
@@ -22,6 +22,10 @@
   "AI agents merge code only when the Developer says so for that pull request.",
   "The title of a pull request has the Conventional Commits form.",
   "When feat is red after a merge: repaired within 1 hour or taken back by a revert pull request; nothing else is merged until it is green."
+ ],
+ "before_a_release": [
+  "release.yml looks at the checks again (config/scripts/check_green.py): every check above, and every other check that ran, such as the journeys, is green for all changes since the last release.",
+  "One check red, missing or not finished: no version, no tag, no release. One open issue reminds the Developer; a later red look adds a comment to it. After the repair, run the failed release again or merge the repair."
  ],
  "tags": [
   "VERSION+suffix, written only by .github/workflows/release.yml on feat; never moved or deleted."

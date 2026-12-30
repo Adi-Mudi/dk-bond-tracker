@@ -19,8 +19,65 @@ concurrency:                       # one release job at a time on feat; a second
   cancel-in-progress: false
 
 jobs:
-  release:
+  look:   # the second look: every check of every change since the last release is green (docs/source-policy.json)
     if: ${{ !startsWith(github.event.head_commit.message, 'chore(release):') }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    permissions:
+      contents: read
+      checks: read
+      pull-requests: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Every check is green, or no release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 config/scripts/check_green.py --repo "$GITHUB_REPOSITORY" --wait 45 2>&1 | tee "$RUNNER_TEMP/look.txt"
+        shell: bash   # pipefail: the check's own result counts, not tee's
+      - name: Keep the result for the reminder
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: look
+          path: ${{ runner.temp }}/look.txt
+          if-no-files-found: ignore
+          retention-days: 7
+          overwrite: true
+
+  reminder:   # its own job: only it may write issues, and it runs no project code
+    needs: look
+    if: always() && needs.look.result != 'success' && needs.look.result != 'skipped'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      issues: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        continue-on-error: true   # without the list the reminder still comes
+        with:
+          name: look
+          path: ${{ runner.temp }}/look
+      - name: Open the reminder, or add to the open one
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TITLE: No release because a check is red or missing
+          RUN: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          { echo "No version was released after the last merge into feat. Repair the check, then run the failed release again:"
+            echo "$RUN"; echo; echo '```'; cat "$RUNNER_TEMP/look/look.txt" || echo "the look itself did not finish"; echo '```'
+          } > "$RUNNER_TEMP/issue.md"
+          open=$(gh issue list --repo "$GITHUB_REPOSITORY" --state open --search "in:title \"$TITLE\"" --json number --jq '.[0].number // empty')
+          if [ -n "$open" ]; then
+            gh issue comment "$open" --repo "$GITHUB_REPOSITORY" --body-file "$RUNNER_TEMP/issue.md"
+          else
+            gh issue create --repo "$GITHUB_REPOSITORY" --title "$TITLE" --body-file "$RUNNER_TEMP/issue.md"
+          fi
+
+  release:
+    needs: look   # red or missing: this job does not start
     runs-on: ubuntu-latest
     permissions:
       contents: write   # pushes the version and makes the release; only this job
