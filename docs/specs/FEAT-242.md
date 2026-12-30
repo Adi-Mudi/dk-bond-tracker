@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | Feature | FEAT-242 Edit a fetched value |
-| Spec version | 0.21.0 |
+| Spec version | 0.22.0 |
 | Status | In review |
 | Template | 1.0.0 |
 | User story | As the owner, I want to correct or fill in a fetched fact with my own value and still see what the website says, so that my bond is saved with the facts I know to be right. |
@@ -21,7 +21,7 @@
 | Drafted by | AI (Claude, helper Builder 2); the PM checks every section before review |
 | Outline approval | PROVISIONAL — the answers of the Developer and the review of t2cx, 2026-12-26; final signature at step 6.2 |
 | Reviewer | pending |
-| Content hash | b113ab879f1adc73fb01522bcd8b92f69d51d11c63644e2807206b975d3dfbda |
+| Content hash | 73890d169916ace290005437b93ddc9687ed830a9c1fd92d29557ed8d8cfe077 |
 
 ## 1. Goal and non-goals
 
@@ -147,6 +147,7 @@ The rows of XC-14. Row 1, 6 and 9 are those of FEAT-240 XC-15: 110 percent of pr
 | FEAT-242.XC-29 | NFR-PERF-001, NFR-CAP-001, the list without work it never shows | Given watched bonds of every kind, when the list is asked, then (1) every bond in it is the same, byte for byte, as in its Details, (2) a bond without a rating and without a fact of a website keeps its past, and (3) every write of trades shows in the next list. |
 | FEAT-242.XC-30 | NFR-PERF-004, SEC-16, requests checked without the large library | Given the rules made from the contract, when a request arrives, then (1) it is refused or let through exactly as by the library, at the same places, by the same rules and in the same order, (2) the library is loaded for no request of the contract, (3) a kind of rule that the small check does not know goes to the library, and a test tells it, and (4) without the library such a request ends with an error and never passes unchecked. |
 | FEAT-242.XC-31 | NFR-PERF-004, the engine compiled in the app | Given the source of one commit, when the app is built, then (1) it holds only compiled files of the engine and the start file main.py, the same in two builds, (2) a changed source gives new code, (3) a fault ends the build, and (4) an installed older app runs the new code after the update. |
+| FEAT-242.XC-32 | NFR-PERF-004, NFR-CAP-001, worked-out facts kept for the list | Given a list that was asked before, when it is asked again, then (1) a bond with the same stored rows on the same day in India is not worked out again, (2) after every write and on another day, also with the clock set back, each answer is byte for byte the one without this memory, (3) one answer uses one day, and (4) at most 1,000 bonds are kept, only of one day. Details, Fetch and Save never use this memory. |
 
 ### Criteria that do not apply
 
@@ -542,6 +543,13 @@ Every case verifies one criterion. Common to all unless a row says otherwise: **
 | FEAT-242.TC-145 | XC-30 | boundary | the kinds of rules of a Save: one of (none, one or two fit), object in object, fixed value, two allowed types, null, at least one field, write only | 1. check each by both. | the result that is written down, by both | unit | feature, regression · automated | critical |
 | FEAT-242.TC-146 | XC-30 | negative | eight planted faults in the small check, three of them in "one of" | 1. check the values of TC-145 again. | each fault is found | unit | feature, regression · automated | critical |
 | FEAT-242.TC-147 | XC-30 | positive | the list of the packages in the app | 1. compare it with what the library loads. | the library and all it needs are in the app, with the same versions | integration | feature, regression · automated | critical |
+| FEAT-242.TC-148 | XC-32 | positive | bonds of every kind, one at two brokers, and a list that was asked | 1. do each of the 12 writes: Save, own value, own note, Remove, Details seen, five kinds of Fetch and Sync, a buy, trading days; then a clean-up. 2. ask every order, group, search and page. | each answer is the one without memory | integration | feature, regression · automated | critical |
+| FEAT-242.TC-149 | XC-32 | positive | a list that was asked | 1. ask again. 2. change a note. 3. fetch other facts of one bond, then another rating of a second one. 4. block the memory; ask the Details, fetch, change, save and remove. | nothing is worked out for the first two; then only what changed; all of step 4 works without the memory | integration | feature, regression · automated | critical |
+| FEAT-242.TC-150 | XC-32 | boundary | 23:59:59 in India on the last day of a bond; a rating on its last day of two years | 1. ask. 2. one second later ask again. 3. set the clock back and ask. | the bond is Matured, the other rating counts, every bond is worked out anew; back again, the first answer | integration | feature, regression · automated | critical |
+| FEAT-242.TC-151 | XC-32 | boundary | midnight comes while the list is made | 1. ask. | the whole answer is of the day on which it began | integration | feature, regression · automated | critical |
+| FEAT-242.TC-152 | XC-32 | negative | two readers beside 25 Fetches of one bond | 1. ask all the time. | no reader sees an older value than the last stored one | integration | feature, regression · automated | critical |
+| FEAT-242.TC-153 | XC-32 | boundary | 1,000 lists; then a limit of 3 bonds | 1. compare the memory before and after. 2. ask with the limit. | the memory is unchanged; with the limit the answers are right | integration | feature, regression · automated | critical |
+| FEAT-242.TC-154 | XC-32 | negative | a memory without the day, without the ratings or without the facts | 1. compare again after a change. | each fault is found | integration | feature, regression · automated | critical |
 
 ### Coverage per criterion
 
@@ -586,6 +594,7 @@ Every case verifies one criterion. Common to all unless a row says otherwise: **
 | XC-29 | TC-131, TC-134 | TC-135 | TC-132, TC-133 |
 | XC-30 | TC-136, TC-139, TC-140, TC-147 | TC-137, TC-141, TC-146 | TC-138, TC-145 |
 | XC-31 | TC-142, TC-143 | TC-144 | not applicable — the code is compiled or the build ends |
+| XC-32 | TC-148, TC-149 | TC-152, TC-154 | TC-150, TC-151, TC-153 |
 
 Known coverage gaps: none — every criterion has at least one case.
 
@@ -1031,6 +1040,7 @@ Every decision: Claude for the Developer, 2026-12-26, PROVISIONAL.
   28. 0.20.0 · 2026-12-29 · one criterion (XC-31) and three test cases (TC-142 to TC-144) more: the engine goes into the app compiled.
   29. 0.20.1 · 2026-12-29 · XC-31 and TC-142 corrected: the start file main.py stays as source, because the app reads it as text; the journeys on GitHub found that the engine did not start without it.
   30. 0.21.0 · 2026-12-30 · XC-30 with TC-136 to TC-141 rewritten and three test cases (TC-145 to TC-147) more: no request of the contract needs the large library; its later loading, which delayed one answer on the phone by 1.3 s, is gone.
+  31. 0.22.0 · 2026-12-30 · one criterion (XC-32) and seven test cases (TC-148 to TC-154) more: what was worked out of a bond stays in memory for the list, as long as its stored rows and the day are the same.
 
 ### Old and new numbers
 

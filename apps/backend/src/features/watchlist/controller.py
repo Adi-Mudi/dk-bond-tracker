@@ -4,7 +4,8 @@ from backend.src.features.sync.schemas import sync_body
 from backend.src.features.watchlist import schemas
 from backend.src.features.watchlist.bond_schemas import before_body, bond_body, brokers_body, page_body
 from backend.src.features.watchlist.ledger import page_of
-from backend.src.features.watchlist.service import Watched, WatchlistService, etag
+from backend.src.features.watchlist.service import WatchlistService, etag
+from backend.src.features.watchlist.watched import Watched
 from backend.src.shared.http.writes import Replays, json_body
 
 OPERATIONS = {
