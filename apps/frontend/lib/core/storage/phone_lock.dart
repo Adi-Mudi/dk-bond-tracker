@@ -1,3 +1,4 @@
+import 'package:app/core/constants/app_settings.dart';
 import 'package:flutter/services.dart';
 import 'package:local_auth/local_auth.dart';
 
@@ -7,7 +8,7 @@ Future<bool> unlock(String reason, {required bool tapped}) async {
   try {
     return await LocalAuthentication().authenticate(
       localizedReason: reason,
-      sensitiveTransaction: false,
+      sensitiveTransaction: AppSettings.askTwiceAfterAFace,
     );
   } on LocalAuthException catch (e) {
     if (tapped && e.code == LocalAuthExceptionCode.noCredentialsSet) {

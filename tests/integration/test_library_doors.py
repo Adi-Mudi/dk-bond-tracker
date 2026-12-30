@@ -1,5 +1,6 @@
 """Every outside library stands behind one own file, and settings come from a file (line 11 of the audit list)."""
 
+import ast
 import importlib.util
 import json
 import re
@@ -75,9 +76,23 @@ def test_a_clean_project_passes(project):
         (APP_TEST, "import 'package:flutter_riverpod/flutter_riverpod.dart';", "flutter_riverpod has no door"),
         (ENGINE_TEST, "from flask import request", "flask has no door"),
         (PAGE, "import 'package:flutter_test/flutter_test.dart';", "flutter_test has no door"),
+        (PAGE, 'import "package:http/http.dart" as http;', "only apps/frontend/lib/web.dart imports http"),
+        (PAGE, "import 'x.dart' if (dart.library.io) 'package:http/io_client.dart';", "imports http"),
+        (PAGE, "import 'x.dart'\n    if (dart.library.io)\n        \"package:http/io_client.dart\";", "imports http"),
+        (PAGE, "import 'x.dart'; import 'package:http/http.dart';", "imports http"),
+        (PAGE, "import /* a */ 'package:http/http.dart'; // b", "imports http"),
+        (PAGE, "import 'package:' 'http/http.dart';", "imports http"),
+        ("apps/frontend/lib/l10n/app_localizations_help.dart", "import 'package:http/http.dart';", "imports http"),
+        (SERVICE, "import importlib\nimportlib.import_module('flask')", "only apps/backend/src/web.py imports flask"),
+        (SERVICE, "def f():\n    return __import__('requests')", "requests has no door"),
+        (SERVICE, "import importlib\nimportlib.import_module('fla' + 'sk')", "loads code by a name"),
+        (SERVICE, "from importlib import import_module as x\nx('flask')", "loads code by a name"),
+        (SERVICE, "exec('import flask')", "loads code by a name"),
+        (ENGINE_TEST, "__import__('flask')", "flask has no door"),
     ],
 )
 def test_a_library_beside_its_door_is_named(project, file, line, told):
+    (project / file).parent.mkdir(exist_ok=True)
     (project / file).write_text(line + "\n", encoding="utf-8")
     assert any(one.startswith(file) and told in one for one in doors.problems(project))
 
@@ -117,6 +132,87 @@ def test_no_page_and_no_test_uses_a_name_of_the_state_library():
             assert not found, f"{file.name}: {found}"
 
 
-def test_no_option_of_the_web_server_stands_in_the_code():
-    text = (ROOT / "apps/backend/src/app.py").read_text(encoding="utf-8")
-    assert not re.search(r"threads=\d|ident=|127\.0\.0\.1", text)
+def test_only_the_files_that_flutter_writes_are_not_read(project):
+    words = project / "apps/frontend/lib/l10n"
+    words.mkdir()
+    (words / "app_en.arb").write_text("{}", encoding="utf-8")
+    for name in ("app_localizations.dart", "app_localizations_en.dart"):
+        (words / name).write_text("import 'package:intl/intl.dart' as intl;\n", encoding="utf-8")
+    assert doors.problems(project) == []
+
+
+def test_a_file_that_loads_no_code_by_a_name_any_more_leaves_the_list(project):
+    file = project / doors.DOORS
+    given = json.loads(file.read_text(encoding="utf-8"))
+    given["engine"]["loads_by_name"] = {SERVICE: "an example"}
+    file.write_text(json.dumps(given), encoding="utf-8")
+    assert doors.problems(project) == [f"{SERVICE}: it loads no code by a name any more"]
+
+
+OPTION_FILES = (
+    "app.py",
+    "shared/web*.py",
+    "shared/http/__init__.py",
+    "features/sync/gateways/*.py",
+    "features/sync/gateways/nse/*.py",
+)
+OPTIONS = {
+    "timeout",
+    "trust_env",
+    "follow_redirects",
+    "threads",
+    "ident",
+    "connect",
+    "read",
+    "http2",
+    "max_redirects",
+    "verify",
+}
+
+
+def options_in_the_code(text):
+    """Numbers with a name of their own, and options of a library that are given as a plain value."""
+    for node in ast.walk(tree := ast.parse(text)):
+        if isinstance(node, ast.Call):
+            yield from (
+                one.arg
+                for one in node.keywords
+                if one.arg in OPTIONS and isinstance(one.value, ast.Constant) and one.value.value is not None
+            )
+    for node in tree.body:
+        if isinstance(node, (ast.Assign, ast.AnnAssign)) and node.value:
+            value = node.value.left if isinstance(node.value, ast.BinOp) else node.value
+            if isinstance(value, ast.Constant) and type(value.value) in (int, float):
+                yield ast.unparse(node)
+
+
+def test_no_option_of_a_library_stands_in_the_engine():
+    source = ROOT / "apps/backend/src"
+    files = [file for pattern in OPTION_FILES for file in source.glob(pattern)]
+    assert len(files) > 12
+    assert {
+        file.name: found for file in files if (found := list(options_in_the_code(file.read_text(encoding="utf-8"))))
+    } == {}
+
+
+@pytest.mark.parametrize("line", ["ATTEMPTS = 3", "LONG: int = 64 * 1024", "Client(trust_env=False)", "f(timeout=5)"])
+def test_an_option_in_the_code_is_found(line):
+    assert list(options_in_the_code(line))
+
+
+def test_no_option_of_a_library_stands_in_the_app():
+    given = json.loads((ROOT / doors.DOORS).read_text(encoding="utf-8"))
+    names = r"\b(resetOnError|sensitiveTransaction|biometricOnly|persistAcrossBackgrounding|encryptedSharedPreferences)"
+    names += r": *(true|false)|Duration\(\w+: \d"
+    for door in given["app"]["doors"].values():
+        assert not (found := re.search(names, (ROOT / door).read_text(encoding="utf-8"))), f"{door}: {found}"
+
+
+def test_no_name_of_the_web_library_stands_outside_its_door():
+    """Another library has other names for its errors: a name kept as a text would change the caller too."""
+    names = re.compile(
+        r"""["'](ReadError|WriteError|RemoteProtocolError|ConnectError|ReadTimeout|ConnectTimeout|PoolTimeout)["']"""
+    )
+    for file in (ROOT / "apps/backend/src").rglob("*.py"):
+        if file.name != "web_client.py":
+            assert not names.search(file.read_text(encoding="utf-8")), file.name

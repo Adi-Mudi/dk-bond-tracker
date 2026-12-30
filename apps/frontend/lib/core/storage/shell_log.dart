@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:app/core/constants/app_settings.dart';
 import 'package:crypto/crypto.dart';
 import 'package:flutter/foundation.dart';
 
@@ -12,7 +13,7 @@ class ShellLog {
       _startedAt = _utc(clock());
 
   static const maxBytes = 1000 * 1000;
-  static const _keep = Duration(days: 7);
+  static const _keep = AppSettings.startLogKept;
   static const _linesPerMinute = 100;
   static const _textLimit = 500;
   static const _stackLimit = 8000;

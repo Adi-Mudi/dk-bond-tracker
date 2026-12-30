@@ -20,7 +20,10 @@ from httpx import (
     TimeoutException,
 )
 
+from backend.src.shared.config import WEBSITES
+
 __all__ = [
+    "LINE_CUT",
     "BaseTransport",
     "Client",
     "ConnectTimeout",
@@ -37,6 +40,9 @@ __all__ = [
     "open_client",
     "trusted_certificates",
 ]
+
+# the website closed the line in the middle; the names of this library stay here
+LINE_CUT = (httpx.ReadError, httpx.WriteError, httpx.RemoteProtocolError)
 
 
 def trusted_certificates() -> str:
@@ -61,5 +67,10 @@ class Client(httpx.Client):
 def open_client(transport: BaseTransport | None = None, headers: Mapping[str, str] | None = None) -> Client:
     trusted = ssl.create_default_context(cadata=trusted_certificates())
     return Client(
-        transport=transport, verify=trusted, follow_redirects=False, trust_env=False, headers=headers, timeout=None
+        transport=transport,
+        verify=trusted,
+        follow_redirects=WEBSITES["follow_redirects"],
+        trust_env=WEBSITES["use_the_proxy_of_the_phone"],
+        headers=headers,
+        timeout=None,
     )

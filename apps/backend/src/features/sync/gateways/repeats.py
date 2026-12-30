@@ -2,8 +2,10 @@
 
 import threading
 
-REPEATS_IN_RESERVE = 2
-CALLS_FOR_A_REPEAT = 10  # so the repeats add at most 10 % to the calls of a website
+from backend.src.shared.config import WEBSITES
+
+REPEATS_IN_RESERVE: int = WEBSITES["repeats_in_reserve"]
+CALLS_FOR_A_REPEAT: int = WEBSITES["calls_for_a_repeat"]  # so the repeats add at most 10 % to the calls of a website
 
 
 class Repeats:

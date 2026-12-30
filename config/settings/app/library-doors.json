@@ -2,10 +2,10 @@
   "id": "library-doors",
   "kind": "library_doors",
   "title": "The one file that may import each outside library",
-  "version": "0.1.0-dev.2+the-tests-have-doors-too",
+  "version": "0.1.0-dev.3+loading-by-a-name",
   "date": "2026-12-30",
   "owner": "the Developer",
-  "rule": "config/scripts/check_wrappers.py stops a change that imports a library in another file; a new library gets its door here; a test uses the same doors, and test_doors names the one test file that puts something invented in the place of a library; tools are the libraries that only test",
+  "rule": "config/scripts/check_wrappers.py stops a change that imports a library in another file; a new library gets its door here; a test uses the same doors, and test_doors names the one test file that puts something invented in the place of a library; tools are the libraries that only test; loads_by_name names the files of the engine that load code by a name, each with its reason, and no other file may",
   "app": {
     "own": [
       "app",
@@ -49,6 +49,7 @@
     "tools": [
       "hypothesis",
       "jsonschema",
+      "old_app",
       "pytest",
       "schemathesis",
       "yaml"
@@ -57,6 +58,9 @@
       "httpx": "apps/backend/tests/web_double.py",
       "openapi_schema_validator": "apps/backend/tests/test_feat242_question_checks.py",
       "werkzeug": "apps/backend/tests/request_double.py"
+    },
+    "loads_by_name": {
+      "apps/backend/src/features/sync/gateways/__init__.py": "loads our own two files of each website folder"
     }
   }
 }

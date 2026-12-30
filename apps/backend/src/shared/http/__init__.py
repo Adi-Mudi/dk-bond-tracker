@@ -5,6 +5,7 @@ import time
 from typing import Any
 
 from backend.src.shared import logging as log
+from backend.src.shared.config import MAX_BODY
 from backend.src.shared.errors import AuthRequired
 from backend.src.shared.http.contract import check_query
 from backend.src.shared.http.errors import add_error_handler
@@ -12,7 +13,6 @@ from backend.src.shared.http.nonce import matches
 from backend.src.shared.web import Flask, MethodNotAllowed, NotAcceptable, Response, g, request
 
 ALPHABET = "0123456789ABCDEFGHJKMNPQRSTVWXYZ"
-MAX_BODY = 64 * 1024
 ANSWERS = ("application/json", "application/problem+json")
 
 

@@ -106,7 +106,7 @@ def copy(tmp_path):
     wanted = [ROOT / "design/nfr/nfr-design.json", ROOT / "config/settings/app/app-settings.json"]
     wanted += [ROOT / "db/on-device/connection_pragmas.sql", ROOT / "apps/backend/src/shared/db/__init__.py"]
     wanted += [ROOT / "apps/backend/src/features/sync" / name for name in ("round.py", "market.py")]
-    wanted += [FOLDER / "client.py", *FOLDER.glob("*/source.json")]
+    wanted += [ROOT / "apps/backend/src/shared/config/engine-settings.json", *FOLDER.glob("*/source.json")]
     for file in wanted:
         there = tmp_path / file.relative_to(ROOT)
         there.parent.mkdir(parents=True, exist_ok=True)
@@ -117,7 +117,7 @@ def copy(tmp_path):
 @pytest.mark.parametrize(
     ("file", "old", "new", "said"),
     [
-        ("apps/backend/src/features/sync/gateways/client.py", "DEADLINE_S = 24.0", "DEADLINE_S = 30.0", "30000 ms"),
+        ("apps/backend/src/shared/config/engine-settings.json", '"deadline_s": 24.0', '"deadline_s": 30.0', "30000 ms"),
         ("apps/backend/src/shared/db/__init__.py", "READ_WAIT =", "READ_PATIENCE =", "is not there"),
         ("config/settings/app/app-settings.json", '"save": 10000', '"save": 10000, "x": 1', "wait_ms.x"),
         ("design/nfr/nfr-design.json", '"later": "FEAT-163"', '"note": ""', "no step"),

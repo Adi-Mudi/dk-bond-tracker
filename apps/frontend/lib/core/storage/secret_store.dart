@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:typed_data';
 
+import 'package:app/core/constants/app_settings.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
 /// Keeps the secrets of the engine in the Keystore-backed storage of the phone
@@ -9,7 +10,7 @@ class SecretStore {
   const SecretStore([
     this._storage = const FlutterSecureStorage(
       // A fault must not empty the storage in silence.
-      aOptions: AndroidOptions(resetOnError: false),
+      aOptions: AndroidOptions(resetOnError: AppSettings.emptySecretsOnAFault),
     ),
   ]);
 

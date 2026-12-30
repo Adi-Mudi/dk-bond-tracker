@@ -1,15 +1,35 @@
 {
   "id": "engine-settings",
   "kind": "engine_settings",
-  "title": "Settings of the engine: the port and how it is served",
-  "version": "0.1.0-dev.1+how-the-port-is-served",
+  "title": "Settings of the engine: the port, how it is served and how the websites are asked",
+  "version": "0.1.0-dev.2+websites-from-a-file",
   "date": "2026-12-31",
   "owner": "the Developer",
-  "rule": "no address and no option of the web server stands in the code; the list with every meaning is design/backend/settings.json",
+  "rule": "no address, no waiting time for a website and no option of an outside library stands in the code; the list with every meaning is design/backend/settings.json",
   "server": {
     "host": "127.0.0.1",
     "port": 5000,
     "threads": 4,
-    "name": null
+    "name": null,
+    "most_body_bytes": 65536
+  },
+  "websites": {
+    "deadline_s": 24.0,
+    "attempts": 3,
+    "redirects": 3,
+    "repeats_in_reserve": 2,
+    "calls_for_a_repeat": 10,
+    "kept_answers": 32,
+    "kept_bytes": 60000000,
+    "most_connect_s": 10,
+    "most_read_s": 12,
+    "most_parallel": 4,
+    "most_cut_pause_minutes": 60,
+    "most_page_bytes": 2000000,
+    "most_file_bytes": 25000000,
+    "most_day_file_bytes": 10000000,
+    "most_day_file_plain_bytes": 100000000,
+    "follow_redirects": false,
+    "use_the_proxy_of_the_phone": false
   }
 }

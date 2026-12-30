@@ -4,13 +4,17 @@ import os
 from collections.abc import Mapping
 from dataclasses import dataclass
 from pathlib import Path
+from typing import Any
 
 from backend.src.shared import packed
 
-_SERVER = packed.read_json(packed.SOURCE / "shared/config/engine-settings.json")["server"]
+_GIVEN = packed.read_json(packed.SOURCE / "shared/config/engine-settings.json")
+_SERVER = _GIVEN["server"]
 BIND_HOST: str = _SERVER["host"]
 SERVER_THREADS: int = _SERVER["threads"]
 SERVER_NAME: str | None = _SERVER["name"]
+MAX_BODY: int = _SERVER["most_body_bytes"]
+WEBSITES: Mapping[str, Any] = _GIVEN["websites"]
 LEVELS = ("DEBUG", "INFO", "WARNING", "ERROR", "CRITICAL")
 
 

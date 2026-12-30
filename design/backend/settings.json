@@ -1,7 +1,7 @@
 {
  "id": "backend-settings",
  "kind": "settings_list",
- "version": "0.1.2+server-options-from-a-file",
+ "version": "0.1.2+websites-from-a-file",
  "date": "2026-12-21",
  "checkpoint": "S10-L2-3.8",
  "rule": "the only list of settings and environment variables; apps/backend/.env.example is written from it by tools/be-design/gen_settings.py; the root .env.example names the release pipeline's secrets",
@@ -158,6 +158,36 @@
    ],
    "source": "config.py constant",
    "meaning": "what the answers tell about the server: nothing, from shared/config/engine-settings.json · same in debug and release"
+  },
+  {
+   "name": "MAX_BODY",
+   "type": "whole number",
+   "unit": "bytes",
+   "range": "always 65536",
+   "default": 65536,
+   "required": false,
+   "secret": false,
+   "owner": "back end",
+   "read_by": [
+    "engine"
+   ],
+   "source": "config.py constant",
+   "meaning": "longest body of a request, from shared/config/engine-settings.json · same in debug and release"
+  },
+  {
+   "name": "WEBSITES",
+   "type": "table",
+   "unit": null,
+   "range": "the values of the block websites",
+   "default": null,
+   "required": false,
+   "secret": false,
+   "owner": "back end",
+   "read_by": [
+    "engine"
+   ],
+   "source": "config.py constant",
+   "meaning": "how the websites are asked: times, attempts, redirects, sizes and kept answers, from shared/config/engine-settings.json · same in debug and release"
   },
   {
    "name": "DKBT_RELEASE_KEYSTORE_BASE64",

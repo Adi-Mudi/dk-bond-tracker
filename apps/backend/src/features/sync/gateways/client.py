@@ -16,16 +16,19 @@ from backend.src.features.sync.gateways.repeats import Repeats
 from backend.src.features.sync.rules import SourceFailed
 from backend.src.shared import logging as log
 from backend.src.shared import web_client
+from backend.src.shared.config import WEBSITES
 
 __all__ = ["DEADLINE_S", "MAX_BYTES", "Answer", "Caller", "Deadline"]
 
-DEADLINE_S = 24.0  # with the storing and the read after it, it fits into the 30 s of the app (time_plan in design/nfr/nfr-design.json)
-ATTEMPTS = 3
-REDIRECTS = 3
-KEPT_ANSWERS = 32
-KEPT_BYTES = 60_000_000
+DEADLINE_S: float = WEBSITES[
+    "deadline_s"
+]  # with the storing and the read after it, it fits into the 30 s of the app (time_plan in design/nfr/nfr-design.json)
+ATTEMPTS: int = WEBSITES["attempts"]
+REDIRECTS: int = WEBSITES["redirects"]
+KEPT_ANSWERS: int = WEBSITES["kept_answers"]
+KEPT_BYTES: int = WEBSITES["kept_bytes"]
 RETRIED = frozenset({502, 503, 504})
-CUTS = frozenset({"ReadError", "WriteError", "RemoteProtocolError"})
+CUT = "line cut"
 REFUSED = frozenset({401, 403, 418})
 WALL_MARKS = (b"access denied", b"just a moment", b"cf-chl", b"request rejected", b"unauthorised access")
 HEADINGS = re.compile(rb"<(?:title|h1|h2)[^>]*>(.*?)</(?:title|h1|h2)", re.DOTALL)
@@ -34,6 +37,14 @@ CONTENT = {"json": ("json",), "html": ("html",), "xml": ("xml",), "file": ("",)}
 
 def is_approved(url: web_client.URL) -> bool:
     return url.scheme == "https" and url.host in APPROVED_HOSTS and url.port in (None, 443)
+
+
+def failure_of(error: web_client.HTTPError) -> SourceFailed:
+    if isinstance(error, web_client.TimeoutException) and not isinstance(error, web_client.ConnectTimeout):
+        return SourceFailed("timeout", "read")
+    if isinstance(error, web_client.DecodingError):
+        return SourceFailed("layout_changed", "encoding")
+    return SourceFailed("unreachable", CUT if isinstance(error, web_client.LINE_CUT) else type(error).__name__)
 
 
 @dataclass(frozen=True)
@@ -162,9 +173,9 @@ class Caller:
             try:
                 answer = self._follow(config, page, request, deadline, attempt)
             except SourceFailed as failure:
-                if config.cut_pause_minutes and failure.field in CUTS:
+                if config.cut_pause_minutes and failure.field == CUT:
                     self._pause(config, config.cut_pause_minutes * 60, refused=False)
-                    log.event("source_blocked", source=config.code, reason="line cut")
+                    log.event("source_blocked", source=config.code, reason=CUT)
                     raise
                 if failure.kind not in ("timeout", "unreachable") or attempt == ATTEMPTS or deadline.left() <= 0:
                     raise
@@ -339,12 +350,8 @@ class Caller:
             result = box.get(timeout=deadline.need())
         except queue.Empty:
             raise SourceFailed("timeout", "deadline") from None
-        if isinstance(result, web_client.TimeoutException) and not isinstance(result, web_client.ConnectTimeout):
-            raise SourceFailed("timeout", "read")
-        if isinstance(result, web_client.DecodingError):
-            raise SourceFailed("layout_changed", "encoding")
         if isinstance(result, web_client.HTTPError):
-            raise SourceFailed("unreachable", type(result).__name__)
+            raise failure_of(result)
         if isinstance(result, SourceFailed):
             raise result
         return result

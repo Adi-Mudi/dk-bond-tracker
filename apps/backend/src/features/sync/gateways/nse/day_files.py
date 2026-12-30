@@ -18,10 +18,11 @@ from backend.src.features.sync.gateways.client import is_approved, is_wall, retr
 from backend.src.features.sync.liquidity import Trade
 from backend.src.shared import logging as log
 from backend.src.shared import packed, web_client
+from backend.src.shared.config import WEBSITES
 
 SOURCE = "nse"
-MOST_BYTES = 10_000_000
-MOST_PLAIN = 100_000_000
+MOST_BYTES: int = WEBSITES["most_day_file_bytes"]
+MOST_PLAIN: int = WEBSITES["most_day_file_plain_bytes"]
 REFUSED = frozenset({401, 403, 418, 429})
 ISIN = re.compile(r"[A-Z]{2}[A-Z0-9]{9}[0-9]")
 

@@ -5,15 +5,16 @@ from typing import Any
 
 from backend.src.features.sync.rules import SourceFailed
 from backend.src.shared import packed
+from backend.src.shared.config import WEBSITES
 
 KINDS = {"json", "html", "xml", "file"}
 ROLES = ("facts", "ratings", "news")
-MAX_BYTES = 2_000_000
-MAX_READ_S = 12
-MAX_FILE_BYTES = 25_000_000
-MAX_CUT_PAUSE_MINUTES = 60
-MAX_PARALLEL = 4
-MAX_CONNECT_S = 10
+MAX_BYTES: int = WEBSITES["most_page_bytes"]
+MAX_READ_S: int = WEBSITES["most_read_s"]
+MAX_FILE_BYTES: int = WEBSITES["most_file_bytes"]
+MAX_CUT_PAUSE_MINUTES: int = WEBSITES["most_cut_pause_minutes"]
+MAX_PARALLEL: int = WEBSITES["most_parallel"]
+MAX_CONNECT_S: int = WEBSITES["most_connect_s"]
 APPROVED_HOSTS = frozenset(packed.read_json(packed.SOURCE / "features/sync/gateways/approved-hosts.json")["hosts"])
 
 

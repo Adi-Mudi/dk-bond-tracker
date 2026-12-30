@@ -26,6 +26,9 @@ def body(given):
         f"startLimit = {time(engine['start_limit_ms'])}",
         f"healthLimit = {time(engine['health_limit_ms'])}",
         *(f"wait{name.capitalize()} = {time(value)}" for name, value in wait.items()),
+        f"emptySecretsOnAFault = {json.dumps(given['phone']['empty_the_secrets_on_a_fault'])}",
+        f"askTwiceAfterAFace = {json.dumps(given['phone']['ask_twice_after_a_face'])}",
+        f"startLogKept = Duration(days: {given['start_log_days']})",
         "repeats = [\n" + "".join(f"    {time(value)},\n" for value in given["repeats_ms"]) + "  ]",
         f"getTheApp =\n      '{given['links']['get_the_app']}'",
     ]

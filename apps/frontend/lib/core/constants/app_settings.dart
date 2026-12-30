@@ -11,6 +11,9 @@ abstract final class AppSettings {
   static const waitSave = Duration(seconds: 10);
   static const waitFetch = Duration(seconds: 30);
   static const waitBackup = Duration(seconds: 300);
+  static const emptySecretsOnAFault = false;
+  static const askTwiceAfterAFace = false;
+  static const startLogKept = Duration(days: 7);
   static const repeats = [
     Duration(seconds: 1),
     Duration(seconds: 2),
