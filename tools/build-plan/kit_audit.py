@@ -64,7 +64,8 @@ ROW_KEYS = {"id", "status", "proof", "why", "reason", "issue", "root", "by", "da
 BUILDER = "builder"
 WORDS = ("title", "now", "missing", "change", "advice", "example")
 REPAIR_ROW = {"topic": "Topic", "today": "Today", "after": "After the repair", "advice": "My advice"}
-LEAVE_ROW = {"topic": "Topic", "wants": "The rule book wants", "today": "Today", "why": "Why leave it"}
+STAY_ROW = {"topic", "why", "explain", "roots"}
+TAB_WORDS = {"about", "note", "questions", "extra", "stays", "tables", "corrected", "risks", "yes"}
 HARD = re.compile(
     r"\b(?:roots?|n/a|ADR|SBOM|commit\w*|workflows?|pull requests?|repositor\w+|branch\w*|merg\w+|script\w*|JSON|API|CI|lint\w*|schemas?|"
     r"checksums?|metadata|config\w*|backend|frontend|librar\w+|FEAT-\d+)\b|\b\d+\.\d+|\b[\w-]+\.(?:json|md|py|yml|yaml|sh|dart|html|csv)\b|\w/\w",
@@ -349,16 +350,26 @@ def hard_words(text):
     return out + [f"no word for this page: {m.group()}" for m in HARD.finditer(text)]
 
 
+def row_problems_of_table(one):
+    """A line of the table of repairs: its cells, and one explanation under it."""
+    row, out = one.get("row"), []
+    if not isinstance(row, dict) or row.keys() != REPAIR_ROW.keys() or not all(str(text).strip() for text in row.values()):
+        out.append(f"the row for the table needs {', '.join(REPAIR_ROW)}")
+    if not str(one.get("explain") or "").strip():
+        out.append("explain is empty: one line under the topic says what it is")
+    return out
+
+
 def words_problems(root_words):
     if not isinstance(root_words, dict):
         return ["the words for the Developer are missing"]
     out = [f"{k} is empty" for k in WORDS if not str(root_words.get(k) or "").strip()]
-    out += [f"{k} is no part of the words" for k in root_words if k not in {*WORDS, "leave", "yes", "row"}]
-    row, wanted = root_words.get("row"), LEAVE_ROW if root_words.get("leave") else REPAIR_ROW
-    if not isinstance(row, dict) or row.keys() != wanted.keys() or not all(str(text).strip() for text in row.values()):
-        out.append(f"the row for the table needs {', '.join(wanted)}")
-        row = {}
-    texts = [text for k, text in root_words.items() if k not in ("leave", "row")] + list(row.values())
+    out += [f"{k} is no part of the words" for k in root_words if k not in {*WORDS, "leave", "yes", "row", "explain"}]
+    row = {}
+    if not root_words.get("leave"):
+        out += row_problems_of_table(root_words)
+        row = root_words["row"] if isinstance(root_words.get("row"), dict) else {}
+    texts = [text for k, text in root_words.items() if k not in ("leave", "row", "explain")] + list(row.values())
     return out + [one for text in texts for one in hard_words(str(text))]
 
 
@@ -440,6 +451,8 @@ def check():
     problems += [f"roots.json main tab {tab}: {one}" for tab, said in known_tabs().items() for one in tab_problems(said)]
     corrections = [f"{key} {r['id']}" for key, record in found.items() for r in record["answers"] if is_corrected(r)]
     problems += [f"{one}: the corrected answer has no words for the Developer" for one in corrections if one not in known_tabs().get(one[:2], {}).get("corrected", {})]
+    if not problems:
+        problems += [f"roots.json main tab {tab}: {one}" for tab, said in known_tabs().items() for one in sum_problems(tab, said, found)]
     if not problems:
         problems += [f"{path.name} is old: run kit_audit.py page" for path, text in pages(found, wanted).items() if not path.exists() or path.read_text(encoding="utf-8") != text]
     for p in problems:
@@ -671,8 +684,14 @@ def root(name, text, points):
 
 def tab_problems(said):
     """The words that belong to a whole main tab."""
-    if not isinstance(said, dict) or said.keys() != {"about", "note", "corrected", "risks", "yes"} or not said["about"]:
-        return ["the words of the tab are about, note, corrected, risks and yes"]
+    if not isinstance(said, dict) or said.keys() != TAB_WORDS or not said["about"]:
+        return [f"the words of the tab are {', '.join(sorted(TAB_WORDS))}"]
+    if not all(one.keys() == STAY_ROW and one["explain"] for one in said["stays"]):
+        return [f"a line of what stays has {', '.join(sorted(STAY_ROW))}"]
+    if not all(len(line) == len(one["head"]) for one in said["tables"] for line in one["lines"]) or not all(len(line) == 3 for line in said["questions"]):
+        return ["a line of a table has another number of cells than its head"]
+    if out := [problem for one in said["extra"] for problem in row_problems_of_table(one)]:
+        return out
     texts = [said["about"], said["note"], *said["corrected"].values(), *said["risks"], *said["yes"]]
     return [one for text in texts for one in hard_words(text)]
 
@@ -908,11 +927,12 @@ th:first-child,td:first-child{text-align:left}th{color:var(--soft);font-weight:6
 ul{padding-left:1.2rem}li{margin:.55rem 0}.points{border-top:1px solid var(--line);padding:.7rem 0 .2rem;margin:0;font-size:.95rem}.points table{font-size:.85rem}
 .points th,.points td{text-align:left;vertical-align:top}.points td:nth-child(2){white-space:nowrap}
 .numbers{max-width:32rem}.compare{table-layout:fixed;font-size:1rem;line-height:1.4}.compare th,.compare td{text-align:left;vertical-align:top;border:1px solid var(--line);overflow-wrap:break-word}
-.compare th:first-child{width:2.6rem;text-align:center}.compare td:nth-child(2){font-weight:650}
+.compare th:first-child{width:2.6rem;text-align:center}.compare th+td{font-weight:650}.compare th.short{width:7rem}
 .compare td.today{background:#fbe3df;color:#1b2a3a}.compare td.after{background:#dcf1e4;color:#1b2a3a}
+.compare .explain td{font-size:.85em;font-weight:400;color:var(--soft)}
 .everything{font-size:1rem;color:var(--ink);margin-top:3rem;border-top:2px solid var(--line);padding-top:1rem}.everything>summary{font-size:1.2rem;font-weight:650}
 .everything article,.everything dl{max-width:46rem}
-@media (max-width:44rem){.compare{font-size:.8rem}.compare th,.compare td{padding:.35rem}.compare th:first-child{width:1.6rem}}
+@media (max-width:44rem){.compare{font-size:.8rem}.compare th,.compare td{padding:.35rem}.compare th:first-child{width:1.6rem}.compare th.short{width:4rem}}
 @media (max-width:34rem){dl{grid-template-columns:1fr;gap:.1rem}dd{margin-bottom:.9rem}}
 """.strip()
 
@@ -939,21 +959,38 @@ def block(number, name, one_root, points):
     return f"<article{' class=\"leave\"' if said.get('leave') else ''}><h3>{number}. {text['title']}</h3><dl>{cells}</dl>{after}{folded('Details for the helpers', lines)}</article>"
 
 
-def comparison(columns, groups, roots):
-    """One line for each group: what is today, and what comes or why it stays."""
-    widths = {"topic": 23, "advice": 14}
-    share = (100 - sum(widths.get(k, 0) for k in columns)) / sum(k not in widths for k in columns)
-    head = "<th></th>" + "".join(f'<th style="width:{widths.get(k, share):.0f}%">{text}</th>' for k, text in columns.items())
-    lines = []
-    for number, (name, points) in enumerate(groups, 1):
-        said = dict((roots[name].get("words") or {}).get("row") or {})
-        if "why" in columns:
-            said["topic"] = f"{said.get('topic', 'Not written yet')} ({len(points)}{' points' if number == 1 and len(points) > 1 else ''})"
-        elif roots[name]["repairs"]:
-            said["advice"] = "Done"
-        cells = "".join(f'<td class="{k}">{html.escape(said.get(k) or "Not written yet")}</td>' for k in columns)
-        lines.append(f'<tr><th scope="row">{number}</th>{cells}</tr>')
-    return f'<table class="compare"><thead><tr>{head}</tr></thead><tbody>\n' + "\n".join(lines) + "\n</tbody></table>" if lines else "<p>None.</p>"
+def comparison(head, lines):
+    """A table with a number for each line; what changes is red today and green after; the explanation stands under its line."""
+    out = []
+    for number, (cells, explain) in enumerate(lines, 1):
+        marks = dict.fromkeys(head, "")
+        if "Today" in head and (after := next((h for h in head if h.startswith("After")), "")):
+            old, new = (cells[head.index(h)] for h in ("Today", after))
+            marks |= {"Today": ' class="today"', after: ' class="after"'} if old != new else {}
+        body = "".join(f"<td{marks[h]}>{html.escape(c)}</td>" for h, c in zip(head, cells, strict=True))
+        more = f'<tr class="explain"><td colspan="{len(head)}">{html.escape(explain)}</td></tr>' if explain else ""
+        out.append(f'<tr><th scope="row"{" rowspan=\"2\"" if more else ""}>{number}</th>{body}</tr>{more}')
+    top = "<th></th>" + "".join(f"<th{' class=\"short\"' if h == 'My advice' else ''}>{html.escape(h)}</th>" for h in head)
+    return f'<table class="compare"><thead><tr>{top}</tr></thead><tbody>\n' + "\n".join(out) + "\n</tbody></table>" if out else "<p>None.</p>"
+
+
+def sum_problems(tab, said, found):
+    """Every point that is not good stands in one line only, and a number in a line is the number of its points."""
+    points, roots = {}, known_roots()
+    for key, record in found.items():
+        for row in record["answers"] if key.startswith(tab) else ():
+            if name := last_root(row):
+                points[name] = points.get(name, 0) + 1
+    lines = [([name], roots[name]["words"]["row"]["topic"]) for name in points if not roots[name]["words"].get("leave")]
+    lines += [(one["roots"], one["topic"]) for one in said["stays"]]
+    named = [name for one in said["stays"] for name in one["roots"]]
+    leave = [name for name in points if roots[name]["words"].get("leave")]
+    out = [] if sorted(named) == sorted(leave) else [f"the lines of what stays name {sorted(named)}, the points that stay belong to {sorted(leave)}"]
+    for names, topic in lines:
+        written = [int(n) for n in re.findall(r"\((\d+)\)", topic)]
+        if (written or len(names) > 1) and written != [points.get(name, 0) for name in names]:
+            out.append(f"{topic}: the points are {[points.get(name, 0) for name in names]}")
+    return out
 
 
 def plain(head, lines, before=""):
@@ -993,14 +1030,21 @@ def report_text(tab, found, wanted):
     start, end = counted(first), counted(now)
     ordered = [(name, of_root[name]) for name in roots if name in of_root]
     repairs = [one for one in ordered if not (roots[one[0]].get("words") or {}).get("leave")]
-    leave = sorted((one for one in ordered if one not in repairs), key=lambda one: -len(one[1]))
+    leave = [one for one in ordered if one not in repairs]
+    stays = said.get("stays", [])
+    line_of = {name: number for number, one in enumerate(stays, 1) for name in one["roots"]}
+    leave.sort(key=lambda one: line_of.get(one[0], 99))
+    lines = [(roots[name]["words"], roots[name]["repairs"]) if roots[name].get("words") else ({}, []) for name, _ in repairs]
+    lines = [({**one.get("row", {}), **({"advice": "Done"} if made else {})}, one.get("explain", "")) for one, made in lines]
+    lines += [(one["row"], one["explain"]) for one in said.get("extra", [])]
+    repair_lines = [([row.get(k) or "Not written yet" for k in REPAIR_ROW], explain) for row, explain in lines]
     done = sum(bool(roots[name]["repairs"]) for name, _ in repairs)
     if all(s in ("closed", "finished, points left") for s in states):
         state = "This tab is finished. The next one starts only when you say so."
     elif "round 1" in states or "open" in states:
         state = "The first check is still running."
     elif not done:
-        state = f"The first check is finished. The {len(repairs)} repairs wait for your word."
+        state = f"{sum(len(p) for _, p in repairs)} points will be repaired, {sum(len(p) for _, p in leave)} stay."
     else:
         state = f"{done} of {len(repairs)} repairs are made. The second check comes after them."
     table_rows = [[names[k], start[k], end[k]] for k in names if start[k] or end[k]] + [["<strong>All points</strong>", len(first), len(now)]]
@@ -1008,18 +1052,20 @@ def report_text(tab, found, wanted):
         "<!DOCTYPE html>", '<html lang="en">', "<head>", '<meta charset="utf-8">', '<meta name="viewport" content="width=device-width, initial-scale=1">',
         f"<title>Audit report {TAB_NAMES[tab]}</title>", f"<style>{REPORT_STYLE}</style>", "</head>", "<body>",
         f"<h1>Report {int(tab)}: {TAB_NAMES[tab]}</h1>", f'<p class="state">{'' if done else '<strong>Nothing is changed yet.</strong> '}{state}</p>',
+        *(["<h2>Your questions and my recommendation</h2>", comparison(("Your question", "Answer", "My recommendation"), [(one, "") for one in said["questions"]])] if said.get("questions") else []),
         "<h2>The numbers</h2>", f'<div class="numbers">{table(("Result", "First check", "Now"), table_rows)}</div>',
         f"<p>{len(unsorted)} more points are not sorted yet.</p>" if unsorted else "",
         f"<p>{html.escape(said['note'])}</p>" if said.get("note") else "",
-        "<h2>Table 1: what we repair</h2>", comparison(REPAIR_ROW, repairs, roots),
-        "<h2>Table 2: what we leave</h2>", comparison(LEAVE_ROW, leave, roots),
+        "<h2>Table 1: what we repair</h2>", comparison(tuple(REPAIR_ROW.values()), repair_lines),
+        f"<h2>Table 2: what stays ({sum(len(p) for _, p in leave)})</h2>", comparison(("Topic", "Why"), [((one["topic"], one["why"]), one["explain"]) for one in stays]),
+        *(part for n, one in enumerate(said.get("tables", []), 3) for part in (f"<h2>Table {n}: {html.escape(one['title'])}</h2>", comparison(one["head"], [(line, "") for line in one["lines"]]), f"<p>{html.escape(one['note'])}</p>")),
         *plain("What your yes includes", [] if done else said.get("yes", [])),
         '<details class="everything"><summary>Everything in detail</summary>',
         f'<section class="about"><h2>What this tab is about</h2><p>{html.escape(said.get("about") or "Not written yet.")}</p></section>',
         f"<p>Of the points that were not good, {sum(len(p) for _, p in repairs)} belong to repairs. I advise to leave {sum(len(p) for _, p in leave)} as they are.</p>" if ordered else "",
         "<h2>Table 1 in detail</h2>", *(block(n, name, roots[name], points) for n, (name, points) in enumerate(repairs, 1)),
         "" if repairs else "<p>None.</p>",
-        "<h2>Table 2 in detail</h2>", *(block(n, name, roots[name], points) for n, (name, points) in enumerate(leave, 1)),
+        "<h2>Table 2 in detail</h2>", *(block(line_of.get(name, "?"), name, roots[name], points) for name, points in leave),
         "" if leave else "<p>None.</p>",
         folded("Points that are not sorted yet", unsorted),
         *plain("One risk to remember" if len(said.get("risks", [])) == 1 else "Risks to remember", said.get("risks", [])),
