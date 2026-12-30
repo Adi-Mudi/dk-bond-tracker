@@ -90,7 +90,8 @@ void main() {
         (e) => e.refreshWatchlist(),
       ]) {
         final e = await failure(call(api([null])));
-        expect((e.problem, seen.length, pauses), (null, 1, isEmpty));
+        expect((e.problem, seen.length, pauses.length), (null, 1, 0));
+        expect(seen.single.persistentConnection, isFalse);
       }
     },
   );

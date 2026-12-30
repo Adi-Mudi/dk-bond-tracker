@@ -123,7 +123,9 @@ class ApiClient {
     var left = wait.limit;
     final most = wait == Wait.fetch ? 0 : repeats.length;
     for (var turn = 0; ; turn++) {
+      // No line is kept: after a new start of the engine an old one is dead, and a Fetch is not repeated.
       final request = http.Request(method, address)
+        ..persistentConnection = false
         ..headers.addAll({
           'X-DKBT-Nonce': nonce(),
           'Accept': 'application/json, application/problem+json',
