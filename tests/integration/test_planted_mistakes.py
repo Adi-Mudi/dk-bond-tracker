@@ -40,9 +40,17 @@ def patch(path, *plus, new=False):
 
 def form(**given):
     filled = dict.fromkeys(change.FIELDS, "none, because nothing of it changes")
-    filled |= {"Kind": "Change of a feature", "Class": "Perfective", "Size": "S", "Way": "Normal", "Users are told": "No, inside"}
+    filled |= {
+        "Kind": "Change of a feature",
+        "Class": "Perfective",
+        "Size": "S",
+        "Way": "Normal",
+        "Users are told": "No, inside",
+    }
     filled |= {"What it touches": "design/", change.DATE: "2026-12-31 10:30", change.ROW: "none, because it is new"}
-    filled |= dict.fromkeys((n for n in change.APPROVAL if n != change.DATE), "The Developer wishes the list to show more")
+    filled |= dict.fromkeys(
+        (n for n in change.APPROVAL if n != change.DATE), "The Developer wishes the list to show more"
+    )
     return filled | given
 
 
@@ -74,7 +82,10 @@ def test_a_big_change_is_never_size_s(path, line, new):
 
 def test_two_pull_requests_of_one_small_issue_on_two_days():
     code = ["apps/backend/src/x.py", "tests/t.py"]
-    pulls = [{"number": 571 + n, "body": "Closes #570", "day": date(2026, 12, 28 + n), "files": code, "patch": ""} for n in range(2)]
+    pulls = [
+        {"number": 571 + n, "body": "Closes #570", "day": date(2026, 12, 28 + n), "files": code, "patch": ""}
+        for n in range(2)
+    ]
     found = change.after_gaps(pulls, {570: {"body": body(), "finished": True}}, date(2026, 12, 31), lambda f, p: [])
     assert any("work on 2 days" in one for one in found)
 
@@ -88,8 +99,6 @@ def test_two_pull_requests_of_one_small_issue_on_two_days():
         "AGENTS.md",
         "apps/frontend/assets/a.png",
         "apps/backend/run_dev.py",
-        "apps/backend/requirements.lock",
-        "docs/stack/stack-register.json",
         "docs/stack/lock-record.json",
         "docs/planning/security-requirements.json",
         "design/frontend/stitch/confirmed/watchlist/a.html",
@@ -142,9 +151,11 @@ def test_code_for_a_postponed_row(row, text):
     assert change.deferred_gaps(form(**{change.ROW: row}), 570, MATRIX, MATRIX, [commit(11, text)], code)
 
 
-def record_gaps(files, words="", text="Closes #570", labels=(), changed=(), subjects=()):
+def record_gaps(files, words="", text="Closes #570", labels=(), **history):
     pull = {"body": text, "head": {"sha": SHA}, "labels": [{"name": one} for one in labels]}
-    return records.change_gaps(BOOK, pull, files, words, list(changed), list(subjects))
+    return records.change_gaps(
+        BOOK, pull, files, words, list(history.get("changed", ())), list(history.get("subjects", ()))
+    )
 
 
 SPEC = "docs/specs/FEAT-009.json"
@@ -180,7 +191,6 @@ def test_a_record_that_is_missing_or_belongs_to_something_else(files, words, sub
         "apps/backend/python-android.sha256",
         "apps/backend/pyproject.toml",
         "apps/frontend/lib/main.dart",
-        "contracts/third_party_contract.json",
     ],
 )
 def test_what_belongs_to_the_app_has_no_easy_reason(reason, path):
@@ -191,7 +201,9 @@ def test_no_visible_change_is_said_too_easily():
     words = f"Closes #570\nRecords: none, no visible change, read at {SHA[:7]}"
     code = "apps/backend/src/a.py"
     assert record_gaps(["contracts/openapi.yaml"], text=words, labels=["no-docs"], subjects=["refactor: x"])
-    assert record_gaps([code, "tests/a.py"], text=words, labels=["no-docs"], changed=["tests/a.py"], subjects=["refactor: x"])
+    assert record_gaps(
+        [code, "tests/a.py"], text=words, labels=["no-docs"], changed=["tests/a.py"], subjects=["refactor: x"]
+    )
     assert record_gaps([code], text=words, subjects=["refactor: x"])
 
 

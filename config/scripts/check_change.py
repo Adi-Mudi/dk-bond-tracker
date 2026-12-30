@@ -97,7 +97,7 @@ A_TEST = re.compile(
 APP = ("apps/backend/src/", "apps/frontend/lib/", "apps/frontend/android/", *CONTRACT, DATABASE)
 PERSONAL = re.compile(r'^\s*\[?\s*"?([\w*]+)"?\s*,\s*"?([\w*]+)"?\s*,\s*"?\w+"?\s*,\s*"?yes\b')
 TRIGGERS = {
-    "a new page": re.compile(r"^\+\+\+ b/apps/frontend/lib/.*_page\.dart$"),
+    "a new page": re.compile(r"^\+\+\+ b/apps/frontend/lib/.*(?:_page|/pages/.+)\.dart$"),
     "a new operation": re.compile(r"^\+\s*\"?operationId\"?:"),
     "a new table": re.compile(r"^\+\s*(?:CREATE\s+TABLE\b|-?\s*createTable:)", re.I),
     "a new payment step": re.compile(r"^\+\+\+ b/apps/.*(?:pay_|checkout|billing|purchase)[^/]*\.(?:dart|py)$"),
