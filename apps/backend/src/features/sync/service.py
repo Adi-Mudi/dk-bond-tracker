@@ -11,6 +11,7 @@ from backend.src.features.sync.rules import BondFacts, SourceFacts, SourceFailed
 from backend.src.features.sync.storing import Fetched, Outcome
 from backend.src.shared import logging as log
 from backend.src.shared.errors import AppError, NoInternet, RateLimited, UpstreamFailed
+from backend.src.shared.jobs import LeaseLost, nothing
 
 REGISTER = "nsdl"
 NAMING = ("indiabondinfo", "bondcentral", "indiabonds", REGISTER)
@@ -35,7 +36,7 @@ class SyncService:
             raise SourceFailed("config_error", name)
         return self._engines[name].look_up(subject, self._caller, deadline)
 
-    def look_up(self, isin: str, trigger: str = "isinEntry") -> BondFacts | None:
+    def look_up(self, isin: str, trigger: str = "isinEntry", turn: Callable[[], None] = nothing) -> BondFacts | None:
         started = storing.now()
         asking = Round(self._engines, self._ask_safely, isin)
         outcomes = asking.run()
@@ -44,7 +45,7 @@ class SyncService:
         told = {code: one for code, one in by_code.items() if code not in asking.only_from_memory()}
         offline = not asking.answered() and is_offline(told)
         proven = any(not isinstance(one, SourceFailed) for one in told.values())
-        fetched = Fetched(isin, started, by_code if proven and not offline else told, trigger)
+        fetched = Fetched(isin, started, by_code if proven and not offline else told, trigger, turn)
         if any(isinstance(one, SourceFacts) and one.isin == isin for one in fetched.outcomes.values()):
             return self._store.keep(fetched)
         if self._nobody_knows(outcomes):
@@ -64,6 +65,8 @@ class SyncService:
     def _note(self, fetched: Fetched, code: str) -> None:
         try:
             self._store.keep_run(fetched, code)
+        except LeaseLost:
+            raise
         except Exception as fault:  # noqa: BLE001 - the owner sees that no website answered, not this second fault
             log.event("job_failed", jobType=storing.JOB, code="internalError", **log.error_fields(fault))
 

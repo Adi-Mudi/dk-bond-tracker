@@ -84,8 +84,8 @@ def closing(write, orders, close):
         return conn.execute("SELECT count(*) FROM watchlist_entry").fetchone()[0]
 
     @contextmanager
-    def one_write(database):
-        with write(database) as conn:
+    def one_write(*given):
+        with write(*given) as conn:
             before = saved(conn)
             yield conn
             if orders().get("closeInSave") and saved(conn) > before:

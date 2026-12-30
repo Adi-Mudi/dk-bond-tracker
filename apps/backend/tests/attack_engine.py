@@ -143,7 +143,7 @@ class Ready:
 def main():
     folder = Path(sys.argv[1])
     with pytest.MonkeyPatch.context() as patch:
-        patch.setattr(Market, "start", lambda market: None)
+        patch.setattr(Market, "start", lambda *_: None)
         with running(folder, patch) as engine:
             (folder / "contract.json").write_text(json.dumps(contract(engine)))
             (folder / "nonce.txt").write_text(engine.nonce["X-DKBT-Nonce"])

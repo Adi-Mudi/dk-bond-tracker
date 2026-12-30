@@ -27,6 +27,13 @@ def keep(conn: sqlite3.Connection, one: FailedJob) -> None:
     )
 
 
+def last_code(conn: sqlite3.Connection, job: str) -> str | None:
+    """Why the job was given up the last time; None after a good run."""
+    asked = "SELECT error_code FROM failed_job WHERE job_type = ? ORDER BY failed_at DESC, rowid DESC LIMIT 1"
+    row = conn.execute(asked, (job,)).fetchone()
+    return row[0] if row else None
+
+
 def forget(conn: sqlite3.Connection, job: str) -> int:
     """A good run of the job: what failed before is done."""
     return conn.execute("DELETE FROM failed_job WHERE job_type = ?", (job,)).rowcount

@@ -18,7 +18,7 @@ from backend.src.shared import web_client
 
 __all__ = ["DEADLINE_S", "MAX_BYTES", "Answer", "Caller", "Deadline"]
 
-DEADLINE_S = 24.0  # with the 5 s for storing it fits into the 30 s of the app (time_plan in design/nfr/nfr-design.json)
+DEADLINE_S = 24.0  # with the storing and the read after it, it fits into the 30 s of the app (time_plan in design/nfr/nfr-design.json)
 ATTEMPTS = 3
 REPEATS_IN_RESERVE = 2
 CALLS_FOR_A_REPEAT = 10  # so the repeats add at most 10 % to the calls of a website
@@ -93,6 +93,31 @@ def is_wall(body: bytes) -> bool:
     return any(mark in start for mark in WALL_MARKS)
 
 
+class Repeats:
+    """The repeats that one website has left: two in reserve, and each ten calls earn one more, never above two."""
+
+    def __init__(self) -> None:
+        self._guard = threading.Lock()
+        self._most = REPEATS_IN_RESERVE * CALLS_FOR_A_REPEAT
+        self._earned = self._most
+
+    def earn(self) -> None:
+        """For each call that is no repeat."""
+        with self._guard:
+            self._earned = min(self._most, self._earned + 1)
+
+    def take(self) -> bool:
+        """A website that is down for long is not asked again and again: then only the next tap asks it."""
+        with self._guard:
+            may = self._earned >= CALLS_FOR_A_REPEAT
+            self._earned -= CALLS_FOR_A_REPEAT * may
+        return may
+
+    def use_up(self) -> None:
+        with self._guard:
+            self._earned = min(self._earned, CALLS_FOR_A_REPEAT - 1)
+
+
 class Caller:
     def __init__(self, transport: web_client.BaseTransport | None = None) -> None:
         self._http = web_client.open_client(transport)
@@ -100,7 +125,7 @@ class Caller:
         self._hosts: dict[str, threading.Semaphore] = {}
         self._calls: dict[str, collections.deque[float]] = {}
         self._pauses: dict[str, tuple[float, bool]] = {}
-        self._earned: dict[str, int] = {}
+        self._repeats: dict[str, Repeats] = {}
         self._kept: dict[str, tuple[float, Answer]] = {}
         self._downloads: dict[str, tuple[threading.Lock, int]] = {}
 
@@ -156,7 +181,9 @@ class Caller:
 
     def _try(self, config: SourceConfig, page: Page, request: web_client.Request, deadline: Deadline) -> Answer:
         waits = 0
-        self._earn(config)
+        with self._guard:
+            repeats = self._repeats.setdefault(config.code, Repeats())
+        repeats.earn()
         for attempt in range(1, ATTEMPTS + 1):
             try:
                 answer = self._follow(config, page, request, deadline, attempt)
@@ -167,31 +194,18 @@ class Caller:
                     raise
                 if failure.kind not in ("timeout", "unreachable") or attempt == ATTEMPTS or deadline.left() <= 0:
                     raise
-                if not self._may_repeat(config):
+                if not repeats.take():
                     raise
                 self._pause_before_retry(config, attempt, deadline)
                 continue
             if answer.status == 429:
                 waits += 1
-                self._wait_as_told(config, answer, waits, deadline)
-            elif answer.status in RETRIED and attempt < ATTEMPTS and self._may_repeat(config):
+                self._wait_as_told(config, answer, waits, repeats, deadline)
+            elif answer.status in RETRIED and attempt < ATTEMPTS and repeats.take():
                 self._pause_before_retry(config, attempt, deadline)
             else:
                 return self._judge(config, page, answer)
         raise SourceFailed("rate_limited", retry_after=config.waits.unknown)
-
-    def _earn(self, config: SourceConfig) -> None:
-        """A call that is no repeat earns a tenth of one; more than the reserve is never kept."""
-        most = REPEATS_IN_RESERVE * CALLS_FOR_A_REPEAT
-        with self._guard:
-            self._earned[config.code] = min(most, self._earned.get(config.code, most) + 1)
-
-    def _may_repeat(self, config: SourceConfig) -> bool:
-        """A website that is down for long is not asked again and again: then only the next Fetch or Sync asks it."""
-        with self._guard:
-            may = self._earned[config.code] >= CALLS_FOR_A_REPEAT
-            self._earned[config.code] -= CALLS_FOR_A_REPEAT * may
-        return may
 
     def _check_pause(self, config: SourceConfig) -> None:
         with self._guard:
@@ -212,11 +226,13 @@ class Caller:
         wait = secrets.SystemRandom().uniform(longest / 2, longest)
         time.sleep(min(wait, deadline.need()))
 
-    def _wait_as_told(self, config: SourceConfig, answer: Answer, waits: int, deadline: Deadline) -> None:
+    def _wait_as_told(
+        self, config: SourceConfig, answer: Answer, waits: int, repeats: Repeats, deadline: Deadline
+    ) -> None:
         if waits == ATTEMPTS:
             self.block(config, "third 429")
         wait = retry_seconds(answer.headers.get("Retry-After"), config.waits.blocked, config.waits.unknown)
-        if wait >= deadline.left() or not self._may_repeat(config):
+        if wait >= deadline.left() or not repeats.take():
             self._pause(config, wait, refused=False)
             raise SourceFailed("rate_limited", retry_after=wait)
         time.sleep(wait)

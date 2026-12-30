@@ -274,7 +274,7 @@ def test_FEAT237_XC14_TC98_without_a_fault_all_bonds_go_in_one_transaction(phone
     look_up(phone)
     look_up(phone, OTHER)
     writes, write = [], Database.write
-    monkeypatch.setattr(Database, "write", lambda database: writes.append(1) or write(database))
+    monkeypatch.setattr(Database, "write", lambda *given: writes.append(1) or write(*given))
     assert storing.drop_unused_bonds(phone.database, storing.in_ms(phone.now + 30 * HOUR), None) == 2
     assert (len(writes), bond_of(phone), bond_of(phone, OTHER)) == (1, None, None)
 
@@ -284,7 +284,7 @@ def test_FEAT237_XC14_TC98_a_locked_database_is_asked_once_and_not_for_each_bond
     look_up(phone, OTHER)
     asked = []
 
-    def locked(_):
+    def locked(*_):
         asked.append(1)
         raise sqlite3.OperationalError("database is locked")
 

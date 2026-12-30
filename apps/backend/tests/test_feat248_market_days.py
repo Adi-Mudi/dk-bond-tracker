@@ -9,6 +9,8 @@ import pytest
 from backend.src.features.sync import market_store
 from backend.src.features.sync.gateways.client import is_approved
 from backend.src.features.sync.gateways.nse.day_files import DayFiles
+from backend.src.features.sync.market_reading import OneRun
+from backend.src.shared.jobs import nothing
 from market_help import BOND, HEAD, RULES, START, Nse, day_file, read, weekdays
 from stored import INDIA, Phone, bond_a, d
 
@@ -92,7 +94,7 @@ def test_FEAT248_AC4_TC6_after_12_files_the_next_start_goes_on(phone):
     nse.meanwhile = stop
     market = nse.market(phone.database)
     with pytest.raises(Killed):
-        market.reader()._read_all(DayFiles(RULES, httpx.MockTransport(nse)))
+        market.reader()._read_all(DayFiles(RULES, httpx.MockTransport(nse)), OneRun(nothing))
     found = of(market, phone)
     assert (len(found.days), found.grade, len(found.trades)) == (12, None, 1)
     nse.meanwhile = None

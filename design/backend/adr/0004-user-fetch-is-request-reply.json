@@ -23,7 +23,7 @@
     "good": ["matches the signed contract", "one simple path the user can retry", "no write lock held across the network"],
     "bad": ["a slow source keeps one request thread busy up to 30 s"]
   },
-  "changed_2026_12_30": "The websites get 24 s of the 30 s, so that storing the answer (at most 5 s of waiting for the database) ends before the app gives up. The plan of all waiting times is time_plan in design/nfr/nfr-design.json, checked by config/scripts/check_time_plan.py.",
+  "changed_2026_12_30": "The websites get 24 s of the 30 s, so that storing the answer (at most 3 s of waiting for the database) and the one read after it (2 s) end before the app gives up. The plan of all waiting times is time_plan in design/nfr/nfr-design.json, checked by config/scripts/check_time_plan.py.",
   "confirmation": "layers-detail.json service 4.6 and controller 3.13; fetch p95 ≤ 15 s / p99 ≤ 30 s budget (inputs.json latency_budget); re-open if a fetch operation is added that has no waiting user",
   "links": [
     "design/backend/layers/layers-detail.json",

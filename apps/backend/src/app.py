@@ -5,6 +5,7 @@ import json
 import os
 import sys
 import threading
+from collections.abc import Callable
 from pathlib import Path
 from typing import TYPE_CHECKING
 
@@ -42,11 +43,13 @@ class Websites:
         self._guard = threading.Lock()
         self._sync: SyncService | None = None
 
-    def look_up(self, isin: str, trigger: str = "isinEntry") -> "BondFacts | None":
+    def look_up(
+        self, isin: str, trigger: str = "isinEntry", turn: Callable[[], None] = jobs.nothing
+    ) -> "BondFacts | None":
         with self._guard:
             if self._sync is None:
                 self._sync = self._load()
-        return self._sync.look_up(isin, trigger)
+        return self._sync.look_up(isin, trigger, turn)
 
     def _load(self) -> "SyncService":
         from backend.src.features.sync.gateways import load_engines

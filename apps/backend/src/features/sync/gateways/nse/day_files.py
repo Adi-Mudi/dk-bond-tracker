@@ -7,6 +7,7 @@ import datetime as dt
 import io
 import json
 import re
+import time
 import zipfile
 from collections.abc import Mapping
 from dataclasses import dataclass
@@ -62,7 +63,8 @@ class Rules:
     ask_again_after_s: int
     out_from_hour: int
     most_without_file: int
-    timeout_s: int
+    timeout_s: int  # of silence
+    whole_s: int  # of one file, however it comes
 
 
 def load() -> Rules:
@@ -102,10 +104,13 @@ class DayFiles:
 
     def _ask(self, address: web_client.URL) -> tuple[int, web_client.Headers, bytes]:
         status: int | None = None
+        end = time.monotonic() + self._rules.whole_s
         try:
             with self._line.stream("GET", address, timeout=self._rules.timeout_s) as answer:
                 body = bytearray()
                 for chunk in answer.iter_bytes():
+                    if time.monotonic() > end:
+                        raise TryAgain("too slow")
                     body += chunk
                     if len(body) > MOST_BYTES:
                         raise Changed("size")

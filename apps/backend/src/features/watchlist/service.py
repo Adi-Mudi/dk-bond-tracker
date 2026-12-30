@@ -98,9 +98,11 @@ class WatchlistService:
         self._facts = Kept(saved.answer_for_list)
 
     def lookup_isin(self, isin: str) -> Lookup:
+        """The websites first; a Fetch also starts the reading of the trading days, or joins the one that runs."""
         found = self._ask(isin)
         fetched_at = dt.datetime.now(dt.UTC)
         with self._database.read() as conn:
+            self._market.start(conn)
             traded = self._market.of_bond(conn, isin)
             if found is None:
                 return Lookup(isin, liquidity=traded)
@@ -109,16 +111,13 @@ class WatchlistService:
         return Lookup(isin, found, duplicate, broker, fetched_at, others[0].own if others else {}, liquidity=traded)
 
     def _ask(self, isin: str) -> BondFacts | None:
-        """The websites first; a Fetch also starts the reading of the trading days, or joins the one that runs."""
         try:
-            found = self._look_up(isin)
+            return self._look_up(isin)
         except NoInternet:
             raise
         except AppError:
             self._market.start()
             raise
-        self._market.start()
-        return found
 
     def liquidity(self, isin: str) -> Liquidity:
         with self._database.read() as conn:

@@ -2,7 +2,7 @@
  "id": "dk-bond-tracker-nfr-design",
  "kind": "nfr_design",
  "title": "Non-functional design — DK Bond Tracker",
- "version": "0.8.11-dev.6+records-kept-as-json",
+  "version": "0.8.11-dev.7+late-runs-store-nothing",
  "date": "2026-12-17",
  "author": "PM (Claude)",
  "status": "draft — PROVISIONAL (Developer approval at the final sign-off)",
@@ -1077,7 +1077,7 @@
    "db_query": "every hot query is measured on the 10-year heavy load: Q1–Q12 ≤ 12.7 ms (Q4 returns ledger 12.626 ms is a full scan by design; Q12 scans watchlist_entry; Q11 shows a scan only on the goal-less fixture — the planner uses ix_bond_position_goal_id once goals exist) (design/db/physical/P8_measured_baseline.json); database share of a screen ≤ 13 ms (design/db/operations/topology.json); per-endpoint query-count and time budgets in design/backend/data-access/data-access-detail.json S5-L3-5.6 (getDashboard ≤ 8 queries / ≤ 40 ms …); a hot query over 50 ms is logged as slow.",
    "throughput": "no throughput target beyond the peak (≈ 10 requests / s for under 1 s, one user); the latency budgets govern (design/db/inputs/inputs_baseline.json §7 \"Throughput\").",
    "tail": "p99 set for every call type (500 ms / 800 ms / 30 s) and hard maxima: app timeouts read 5 s, save 10 s, fetch 30 s; cold open as the worst of 3.",
-   "end_to_end": "screen open 2.0 s = app render + loopback call(s) p95 ≤ 200 ms each + database share ≤ 13 ms; fetch 30 s = up to 17 sources at the same time inside 24 s, then at most 5 s until the save has the database. These are goals; the limits of each step stand in time_plan and are added up by config/scripts/check_time_plan.py.",
+   "end_to_end": "screen open 2.0 s = app render + loopback call(s) p95 ≤ 200 ms each + database share ≤ 13 ms; fetch 30 s = up to 17 sources at the same time inside 24 s, then at most 3 s until the storing has the database and 2 s until the one read after it has it. These are goals; the limits of each step stand in time_plan and are added up by config/scripts/check_time_plan.py.",
    "async": "design/backend/async-jobs/async-detail.json S6-L2-3.5 job deadlines: midnight job 5 min, watchlist expiry 1 min (the job is OFF in version 1: DBC-11, CR-BE-A-01), alert rules 1 min, alert e-mail copy 30 s, auto-fetch 30 s per source / 5 min per run, update check 30 s, feedback send 30 s per message, first start 1 min; queue wait: one job thread, jobs due at app open run within the run."
   },
   "client_vitals": {
@@ -1777,11 +1777,17 @@
       "unit": "s"
      },
      {
-      "what": "a save waits for the database",
-      "ms": 5000,
-      "set_in": "db/on-device/connection_pragmas.sql::busy_timeout"
+      "what": "the storing of the Fetch waits for the database",
+      "ms": 3000,
+      "set_in": "apps/backend/src/shared/db/__init__.py::FETCH_WAIT"
+     },
+     {
+      "what": "the one read after it waits for the database: the answer, and which trading day is missing",
+      "ms": 2000,
+      "set_in": "apps/backend/src/shared/db/__init__.py::READ_WAIT"
      }
-    ]
+    ],
+    "note": "The housekeeping after a Fetch waits for nobody: a busy file is left alone, and the next Fetch or start does it."
    },
    {
     "id": "website",
@@ -1841,9 +1847,9 @@
       "unit": "s"
      },
      {
-      "what": "a save waits for the database",
-      "ms": 5000,
-      "set_in": "db/on-device/connection_pragmas.sql::busy_timeout"
+      "what": "the storing of the Fetch waits for the database",
+      "ms": 3000,
+      "set_in": "apps/backend/src/shared/db/__init__.py::FETCH_WAIT"
      }
     ]
    },
@@ -1871,7 +1877,13 @@
       "times": 2.4
      },
      {
-      "what": "silence while the file is read",
+      "what": "one whole file, however it comes",
+      "ms": 60000,
+      "set_in": "apps/backend/src/features/sync/gateways/nse/source.json::day_files.whole_s",
+      "unit": "s"
+     },
+     {
+      "what": "the last silence of that file",
       "ms": 12000,
       "set_in": "apps/backend/src/features/sync/gateways/nse/source.json::day_files.timeout_s",
       "unit": "s"
@@ -1897,7 +1909,7 @@
   ],
   "repeats": {
    "rule": "On each path only one side repeats.",
-   "to_a_website": "The shared caller of the engine, at most three tries. A website has two repeats in reserve, and each ten calls earn one more: so the repeats add at most 10 % to the calls. The app does not repeat a call that asks a website, and a trading file is repeated only by its job.",
+   "to_a_website": "The shared caller of the engine, at most three tries. A website has two repeats in reserve, and each ten calls earn one more: so the repeats add at most 10 % to the calls. The app does not repeat a call that asks a website, and a trading file is repeated only by its job, inside the same reserve. After a reading that got no answer each tap asks NSE once, also after a new start of the app.",
    "to_the_engine": "The app, and only when the engine was not reached. All tries together stay inside the time of the call."
   }
  }

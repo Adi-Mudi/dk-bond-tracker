@@ -14,7 +14,7 @@ from backend.src.shared import logging as log
 from backend.src.shared.db import answers, failed_jobs
 
 if TYPE_CHECKING:
-    from backend.src.shared.db import Database
+    from backend.src.shared.db import Database, Wait
 
 
 class LeaseLost(Exception):
@@ -30,10 +30,18 @@ class Fault:
     key: str | None = None
 
 
-@dataclass(eq=False)
 class Turn:
-    key: str
-    alive_at: float
+    """The right of one run. Its thread waits at the gate until the tap is stored, or goes home when it is not."""
+
+    def __init__(self, key: str, alive_at: float) -> None:
+        self.key = key
+        self.alive_at = alive_at
+        self.gate = threading.Event()
+        self.stored = False
+
+    def open(self, stored: bool) -> None:
+        self.stored = stored
+        self.gate.set()
 
 
 def nothing() -> None:
@@ -61,36 +69,49 @@ class Job:
                 return turn is not None
             self._turn = None
         log.event("job_timeout", jobType=self._name)
-        self._note(Fault("tookTooLong"), turn.key)
+        self._note(Fault("tookTooLong"), turn.key, "none")  # an owner waits: the log line above is enough
         return False
 
     def start(self, key: str, work: Callable[[Turn], Fault | None], undo: Callable[[], None] = nothing) -> bool:
         """Takes the turn now and begins after the commit. False when the job runs already.
 
-        `undo` is called when the transaction is not stored: then the job never begins."""
+        `undo` is called when the transaction is not stored: then the job never begins. The thread is made inside the
+        transaction, so a phone without a free thread stores nothing, and the next tap works."""
         if self.running():
             return False
         with self._guard:
             if self._turn is not None:
                 return False
             turn = self._turn = Turn(key, self._clock())
-        self.worker = threading.Thread(target=self._run, args=(turn, work), name=self._thread, daemon=True)
+        worker = threading.Thread(target=self._run, args=(turn, work), name=self._thread, daemon=True)
+        try:
+            worker.start()
+        except BaseException:
+            self._end(turn)
+            raise
+        self.worker = worker
 
         def give_back() -> None:
             self._end(turn)
+            turn.open(stored=False)
             undo()
 
-        self._database.after_commit(self.worker.start, give_back)
+        self._database.after_commit(lambda: turn.open(stored=True), give_back)
         return True
 
     def step(self, turn: Turn) -> None:
-        """Called between two steps of the work: the lease begins again, or the run ends here."""
+        """Called between two steps and inside each transaction of the work: the lease begins again, or the run ends here.
+
+        Inside a transaction it also keeps the order: no other run can write until this one is stored."""
         with self._guard:
             if self._turn is not turn:
                 raise LeaseLost
             turn.alive_at = self._clock()
 
     def _run(self, turn: Turn, work: Callable[[Turn], Fault | None]) -> None:
+        turn.gate.wait()
+        if not turn.stored:
+            return
         try:
             fault = work(turn)
             self.step(turn)
@@ -109,10 +130,10 @@ class Job:
             if self._turn is turn:
                 self._turn = None
 
-    def _note(self, fault: Fault | None, key: str) -> None:
+    def _note(self, fault: Fault | None, key: str, wait: "Wait | None" = None) -> None:
         """Keeps the fault until the next good run, or forgets the old ones. A full phone changes nothing else."""
         try:
-            with self._database.write() as conn:
+            with self._database.write(wait) as conn:
                 if fault is None:
                     failed_jobs.forget(conn, self._name)
                 else:

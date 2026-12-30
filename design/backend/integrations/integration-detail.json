@@ -120,7 +120,7 @@
     "S8-L2-3.10": {
       "title": "End-to-end deadline",
       "status": "done",
-      "design": "The deadline (24 s for the websites of a Fetch, so that the save after it still fits into the 30 s of the app: time_plan in design/nfr/nfr-design.json; job deadlines in Stage 4) wraps every attempt and backoff: each attempt's timeout = min(per-call timeout, time left); no new attempt or backoff starts if less than 1 s would be left. When the deadline passes, the gateway stops (the socket times out within its bound) and no follow-up call is made — no orphan work keeps running for a caller that is gone.",
+      "design": "The deadline (24 s for the websites of a Fetch, so that the storing and the one read after it still fit into the 30 s of the app: time_plan in design/nfr/nfr-design.json; job deadlines in Stage 4) wraps every attempt and backoff: each attempt's timeout = min(per-call timeout, time left); no new attempt or backoff starts if less than 1 s would be left. When the deadline passes, the gateway stops (the socket times out within its bound) and no follow-up call is made — no orphan work keeps running for a caller that is gone.",
       "evidence": [
         "layers-detail shared_terms RequestContext",
         "ADR-BE-0004"

@@ -10,6 +10,7 @@ import threading
 from collections.abc import Callable, Iterator
 from contextlib import closing, contextmanager
 from pathlib import Path
+from typing import Literal
 
 import migrate
 
@@ -18,6 +19,10 @@ STORAGE_FULL = "phone storage is full — free some space and try again"
 # How long a busy file is waited for; a save waits as connection_pragmas.sql says (time_plan in design/nfr/nfr-design.json).
 READ_WAIT = "PRAGMA busy_timeout = 2000"
 HEALTH_WAIT = "PRAGMA busy_timeout = 1000"
+FETCH_WAIT = "PRAGMA busy_timeout = 3000"
+NO_WAIT = "PRAGMA busy_timeout = 0"
+WAITS = {"fetch": FETCH_WAIT, "none": NO_WAIT}
+Wait = Literal["fetch", "none"]
 
 
 class StorageFull(Exception):
@@ -96,12 +101,17 @@ class Database:
         return conn
 
     @contextmanager
-    def write(self) -> Iterator[sqlite3.Connection]:
-        """One write transaction: everything in it is stored, or nothing. A second writer waits, at most 5 s."""
+    def write(self, wait: Wait | None = None) -> Iterator[sqlite3.Connection]:
+        """One write transaction: everything in it is stored, or nothing. A second writer waits, at most 5 s.
+
+        `wait` is "fetch" for the storing of a Fetch, whose owner is still waiting, and "none" for the housekeeping
+        after it: a busy file is left alone, the next call does it."""
         if (joined := self._in_together()) is not None:
             yield joined
             return
         with closing(self.connect()) as conn:
+            if wait:
+                conn.execute(WAITS[wait])
             conn.execute("BEGIN IMMEDIATE")
             try:
                 yield conn
@@ -155,7 +165,7 @@ class Database:
 
         It does not wait for a reader; the next delete does it then."""
         with closing(self.connect()) as conn:
-            conn.execute("PRAGMA busy_timeout = 0")
+            conn.execute(NO_WAIT)
             return int(conn.execute("PRAGMA wal_checkpoint(TRUNCATE)").fetchone()[0])
 
     def failed_check(self) -> str | None:

@@ -1,16 +1,19 @@
 """The one rule of the two jobs: after the commit, one at a time, a lease, tries that end and a place for what failed."""
 
+import datetime as dt
 import threading
+from types import SimpleNamespace
 
 import httpx
 import pytest
 from backend.src.features.sync import round as rounds
 from backend.src.features.sync.gateways.client import SourceFailed
+from backend.src.features.sync.gateways.nse import day_files
 from backend.src.shared import jobs
 from backend.src.shared.db import answers, failed_jobs
 from backend.src.shared.jobs import Fault, Job
-from market_help import Nse, read, weekdays
-from stored import Phone, d, whole_bond
+from market_help import RULES, START, Nse, read, weekdays
+from stored import ISIN, Phone, d, whole_bond
 from test_feat047_sync import GOOD, OTHER, finished, state, sync
 from watchlist_help import tap
 
@@ -41,14 +44,13 @@ def job_of(phone):
 
 def test_FEAT047_XC6_TC60_the_sync_begins_only_when_the_answer_of_the_tap_is_stored(engine, clock, monkeypatch):
     engine.saved(whole_bond("nsdl", GOOD))
-    seen, start = [], threading.Thread.start
+    seen, run = [], rounds.SyncRound._run
 
-    def watched(thread):
-        if thread.name == "sync":
-            seen.append(engine.rows("SELECT count(*) FROM saved_answer WHERE idempotency_key = ?", KEY))
-        start(thread)
+    def watched(self, turn, bonds):
+        seen.append(engine.rows("SELECT count(*) FROM saved_answer WHERE idempotency_key = ?", KEY))
+        return run(self, turn, bonds)
 
-    monkeypatch.setattr(threading.Thread, "start", watched)
+    monkeypatch.setattr(rounds.SyncRound, "_run", watched)
     assert sync(engine, key=KEY).status_code == 200
     finished(engine)
     assert seen == [[(1,)]]
@@ -173,7 +175,7 @@ def test_FEAT248_XC9_TC67_a_reading_that_is_given_up_is_kept_with_its_day_and_it
     assert 24 <= first <= 36 and 48 <= second <= 72
     assert phone.rows(FAILED) == [(third.isoformat(), "readMarketDays", 3, "timeout")]
     read(nse.market(phone.database))
-    assert phone.rows(FAILED) == [(third.isoformat(), "readMarketDays", 6, "timeout")]
+    assert phone.rows(FAILED) == [(third.isoformat(), "readMarketDays", 4, "timeout")], "then one try a tap"
     nse.special.clear()
     read(nse.market(phone.database))
     assert phone.rows(FAILED) == []
@@ -223,3 +225,177 @@ def test_FEAT047_XC8_TC72_a_job_runs_once_at_a_time_and_a_fault_frees_it(phone):
     assert job.start(tap(42), lambda _: Fault("websites"))
     job.worker.join(20)
     assert [row[0] for row in phone.rows(FAILED)] == sorted([KEY, tap(42)])
+
+
+def hanging(day):
+    """A website that answers only when it is allowed to: the answer, whether it was asked, and the permission."""
+    asked, go = threading.Event(), threading.Event()
+
+    def answer():
+        asked.set()
+        assert go.wait(20)
+        return whole_bond("nsdl", GOOD, credit_day=day)
+
+    return answer, asked, go
+
+
+def test_FEAT047_XC6_TC73_a_phone_without_a_free_thread_stores_nothing_and_the_next_tap_works(
+    engine, clock, monkeypatch
+):
+    engine.saved(whole_bond("nsdl", GOOD))
+    before, start = state(engine), threading.Thread.start
+
+    def full(thread):
+        if thread.name == "sync":
+            raise RuntimeError("can't start new thread")
+        start(thread)
+
+    with monkeypatch.context() as patch:
+        patch.setattr(threading.Thread, "start", full)
+        assert sync(engine, key=KEY).status_code == 500
+    assert state(engine) == before
+    assert engine.rows("SELECT count(*) FROM saved_answer WHERE idempotency_key = ?", KEY) == [(0,)]
+    assert sync(engine, key=KEY).json["state"] == "syncing"
+    assert finished(engine)["state"] == "success"
+
+
+def test_FEAT047_XC8_TC74_a_late_sync_writes_nothing_over_the_new_one(engine, clock):
+    engine.saved(whole_bond("nsdl", GOOD, credit_day=5))
+    answer, asked, go = hanging(11)
+    engine.websites()
+    engine.answers["nsdl"] = answer
+    sync(engine, key=KEY)
+    assert asked.wait(20)
+    [old] = [one for one in threading.enumerate() if one.name == "sync"]
+    clock.at += rounds.LEASE_S + 1
+    assert state(engine)["state"] == "failure"
+    engine.websites(whole_bond("nsdl", GOOD, credit_day=22))
+    sync(engine, key=tap(42))
+    for one in threading.enumerate():
+        if one.name == "sync" and one is not old:
+            one.join(20)
+    new = engine.everything()
+    assert engine.bonds().json["items"][0]["creditDay"] == 22
+    go.set()
+    old.join(20)
+    assert not old.is_alive()
+    assert engine.everything() == new
+
+
+def test_FEAT047_XC8_TC74_a_late_sync_writes_nothing_when_no_new_one_runs(engine, clock):
+    engine.saved(whole_bond("nsdl", GOOD, credit_day=5))
+    before, runs = engine.everything(), engine.rows("SELECT count(*) FROM fetch_run")
+    answer, asked, go = hanging(11)
+    engine.websites()
+    engine.answers["nsdl"] = answer
+    sync(engine, key=KEY)
+    assert asked.wait(20)
+    [old] = [one for one in threading.enumerate() if one.name == "sync"]
+    clock.at += rounds.LEASE_S + 1
+    assert state(engine)["state"] == "failure"
+    go.set()
+    old.join(20)
+    assert (engine.everything(), engine.rows("SELECT count(*) FROM fetch_run")) == (before, runs)
+
+
+@pytest.mark.parametrize("midnight", [False, True])
+def test_FEAT047_XC8_TC75_an_older_fetch_never_goes_over_a_newer_one(phone, midnight):
+    phone.step *= 0
+    phone.fetch(whole_bond("nsdl", GOOD, credit_day=5))
+    answer, asked, go = hanging(11)
+    late = []
+    phone.now += dt.timedelta(minutes=1)
+    old = threading.Thread(target=lambda: late.append(phone.service({"nsdl": answer}).look_up(ISIN)))
+    old.start()
+    assert asked.wait(20)
+    phone.now += dt.timedelta(seconds=5)
+    phone.fetch(whole_bond("nsdl", GOOD, credit_day=22))
+    if midnight:  # the raw answers of the newer Fetch are gone already
+        phone.run("DELETE FROM source_snapshot")
+    stored = phone.content("bond_instrument", "instrument_rating", "instrument_change", "source_snapshot")
+    phone.now += dt.timedelta(seconds=5)
+    go.set()
+    old.join(20)
+    assert phone.content(*stored) == stored
+    assert late[0].facts.credit_day == 22
+
+
+def test_FEAT047_XC8_TC75_a_clock_that_was_set_back_never_stops_a_fetch(phone):
+    phone.fetch(whole_bond("nsdl", GOOD, credit_day=5))
+    phone.now -= dt.timedelta(days=2)
+    assert phone.fetch(whole_bond("nsdl", GOOD, credit_day=22)).facts.credit_day == 22
+    assert phone.rows("SELECT credit_day FROM bond_instrument") == [(22,)]
+
+
+def test_FEAT248_XC9_TC76_a_reading_that_was_given_up_never_goes_on_beside_the_new_one(phone):
+    nse = Nse()
+    market = nse.market(phone.database)
+    hung, go, by = threading.Event(), threading.Event(), []
+
+    def meanwhile(on):
+        by.append((threading.current_thread(), on))
+        if len(by) == 2:
+            hung.set()
+            assert go.wait(20)
+        if len(by) == 5:  # the new reading holds the turn, and the old one wakes up
+            go.set()
+            by[0][0].join(20)
+            assert not by[0][0].is_alive()
+
+    nse.meanwhile = meanwhile
+    START(market)
+    assert hung.wait(20)
+    nse.seconds += 1000
+    assert market.reading is False
+    read(market)
+    first = by[0][0]
+    assert [on for thread, on in by if thread is first] == weekdays(FRIDAY, 2)
+    assert [on for thread, on in by if thread is not first] == weekdays(FRIDAY, 30)[1:]
+    assert phone.rows(FAILED) == []
+
+
+def test_FEAT248_XC9_TC77_a_silent_nse_gets_at_most_two_repeats_however_often_the_owner_taps(phone):
+    nse = Nse()
+    nse.special = {on: httpx.ReadTimeout("slow") for on in weekdays(FRIDAY, 40)}
+    for _ in range(5):  # after a new start of the app
+        read(nse.market(phone.database))
+    market = nse.market(phone.database)
+    for _ in range(5):  # in the running app
+        read(market)
+    assert len(nse.asked) == 10 + 2
+
+
+def test_FEAT248_XC9_TC77_repeats_between_good_files_are_few_too(phone):
+    nse = Nse()
+    nse.special = {on: [httpx.ReadTimeout("slow")] for on in weekdays(FRIDAY, 30)}
+    read(nse.market(phone.database))
+    assert nse.asked == [day for on in weekdays(FRIDAY, 3) for day in (on, on)][:5]
+
+
+def test_FEAT248_XC9_TC78_a_file_that_drips_has_a_whole_time(phone, monkeypatch):
+    seconds = [0.0]
+
+    def drip():
+        while True:
+            seconds[0] += 7
+            yield b"x"
+
+    monkeypatch.setattr(day_files, "time", SimpleNamespace(monotonic=lambda: seconds[0]))
+    files = day_files.DayFiles(RULES, httpx.MockTransport(lambda _: httpx.Response(200, content=drip())))
+    with pytest.raises(day_files.TryAgain, match="too slow"):
+        files.read(FRIDAY)
+    assert RULES.whole_s < seconds[0] <= RULES.whole_s + RULES.timeout_s
+
+
+def test_FEAT009_XC45_TC194_the_housekeeping_after_a_fetch_waits_for_nobody(phone, monkeypatch):
+    waits, connect = [], type(phone.database).connect
+
+    def watched(self, read_only=False):
+        conn = connect(self, read_only)
+        conn.set_trace_callback(lambda text: waits.append(text) if "busy_timeout" in text else None)
+        return conn
+
+    monkeypatch.setattr(type(phone.database), "connect", watched)
+    phone.fetch(whole_bond("nsdl", GOOD))
+    assert waits[0].endswith("= 3000")
+    assert waits[1:] and all(one.endswith("= 0") for one in waits[1:])

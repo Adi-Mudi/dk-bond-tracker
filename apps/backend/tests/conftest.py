@@ -51,7 +51,7 @@ def quick_waits(monkeypatch):
 @pytest.fixture(autouse=True)
 def no_market_days(monkeypatch):
     """Only the tests of the trading days read them; they start the reading by market_help.START."""
-    monkeypatch.setattr(Market, "start", lambda market: None)
+    monkeypatch.setattr(Market, "start", lambda *_: None)
 
 
 @pytest.fixture

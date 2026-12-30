@@ -20,7 +20,7 @@ if TYPE_CHECKING:
 
 MOST_KEPT = 5_000  # bonds
 JOB = "readMarketDays"
-LEASE_S = 240.0  # one file needs at most its longest wait, 72 s, and its own time
+LEASE_S = 240.0  # one file needs at most its longest wait, 72 s, and its own time, 60 s
 
 
 class Market:
@@ -53,12 +53,21 @@ class Market:
         self._reader = self._reader or MarketReading(*self._made_of)
         return self._reader
 
-    def start(self) -> None:
-        """Starts the reading, or joins the one that runs. Without a missing day nothing is asked."""
+    def start(self, conn: "Connection | None" = None) -> None:
+        """Starts the reading, or joins the one that runs. Without a missing day nothing is asked.
+
+        `conn` is the open read of a Fetch, so its owner waits for the database once. A phone without a free thread
+        reads nothing now; the Fetch itself is good."""
         with self._guard:
-            if self._job.running() or storing.attempt(lambda: int(self.reader().has_work())) == 0:
+            if self._job.running() or storing.attempt(lambda: self._has_work(conn)) == 0:
                 return
-            self._job.start(storing.now().date().isoformat(), self._run)
+            storing.attempt(lambda: int(self._job.start(storing.now().date().isoformat(), self._run)))
+
+    def _has_work(self, conn: "Connection | None") -> int:
+        if conn is not None:
+            return int(self.reader().has_work(conn))
+        with self._database.read() as own:
+            return int(self.reader().has_work(own))
 
     def _run(self, turn: Turn) -> Fault | None:
         return self.reader().run(lambda: self._job.step(turn))

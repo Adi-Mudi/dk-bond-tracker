@@ -10,7 +10,7 @@ from typing import TYPE_CHECKING, Literal
 from backend.src.features.sync import repository, storing
 from backend.src.shared import logging as log
 from backend.src.shared.errors import AppError, NoInternet, RateLimited
-from backend.src.shared.jobs import Fault, Job, Turn
+from backend.src.shared.jobs import Fault, Job, LeaseLost, Turn
 
 if TYPE_CHECKING:
     from backend.src.features.sync.rules import BondFacts
@@ -37,7 +37,10 @@ class SyncState:
 
 class SyncRound:
     def __init__(
-        self, database: "Database", look_up: "Callable[[str, str], BondFacts | None]", then: Callable[[], None]
+        self,
+        database: "Database",
+        look_up: "Callable[[str, str, Callable[[], None]], BondFacts | None]",
+        then: Callable[[], None],
     ) -> None:
         self._database = database
         self._look_up = look_up
@@ -92,7 +95,7 @@ class SyncRound:
     def _run(self, turn: Turn, bonds: list[str]) -> Fault | None:
         began, faults, fault = time.monotonic(), 0, None
         for isin in bonds:
-            found = self._ask(isin)
+            found = self._ask(isin, turn)
             self._job.step(turn)
             faults += found is not None
             fault = found or fault
@@ -120,9 +123,11 @@ class SyncRound:
             counts={"bonds": len(bonds), "failed": faults},
         )
 
-    def _ask(self, isin: str) -> Failure | None:
+    def _ask(self, isin: str, turn: Turn) -> Failure | None:
         try:
-            self._look_up(isin, storing.SYNC)
+            self._look_up(isin, storing.SYNC, lambda: self._job.step(turn))
+        except LeaseLost:
+            raise
         except NoInternet:
             return "noInternet"
         except storing.NoLongerWatched:

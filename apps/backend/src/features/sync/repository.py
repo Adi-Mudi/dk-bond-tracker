@@ -223,6 +223,19 @@ def add_run(conn: sqlite3.Connection, run: Run) -> str:
     return row
 
 
+def has_newer_fetch(conn: sqlite3.Connection, bond: str, started_ms: int, now_ms: int) -> bool:
+    """A Fetch that began later is stored already. A time after now comes from a clock that was set back: it is no proof."""
+    asked = (
+        "SELECT max(r.started_at) FROM source_snapshot s JOIN fetch_run r ON r.id = s.fetch_run_id"
+        " WHERE s.bond_instrument_id = ? AND s.fetch_outcome = 'ok' AND r.started_at <= ?"
+    )
+    last = conn.execute(asked, (bond, now_ms)).fetchone()[0]
+    if last is None:  # the raw answers of yesterday are gone, the time of the facts is still there
+        row = conn.execute("SELECT last_fetched_at FROM bond_instrument WHERE id = ?", (bond,)).fetchone()
+        last = row[0] if row and row[0] is not None and row[0] <= now_ms else 0
+    return bool(last > started_ms)
+
+
 def add_snapshots(conn: sqlite3.Connection, run: str, bond: str, snapshots: Iterable[Snapshot], now_ms: int) -> None:
     ids = source_ids(conn)
     for one in snapshots:

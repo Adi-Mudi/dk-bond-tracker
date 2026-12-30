@@ -61,7 +61,7 @@ CONTRACT.config.checks.positive_data_acceptance.enabled = False
 def saved(tmp_path_factory):
     """One engine for all requests, so that each finds what the earlier ones left."""
     with pytest.MonkeyPatch.context() as patch:
-        patch.setattr(Market, "start", lambda market: None)
+        patch.setattr(Market, "start", lambda *_: None)
         with running(tmp_path_factory.mktemp("generated"), patch) as engine:
             RUNNING[:] = [engine]
             yield engine

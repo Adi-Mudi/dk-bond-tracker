@@ -52,7 +52,7 @@ def templates(folder):
     assert conftest.LOCAL
     good = [rated("AA", "care", d(1, 1)), rated("AA+", "crisil", d(2, 2)), rated("AA", "icra", d(3, 3))]
     with pytest.MonkeyPatch.context() as patch:
-        patch.setattr(Market, "start", lambda market: None)
+        patch.setattr(Market, "start", lambda *_: None)
         with running(folder, patch) as engine:
             engine.phone.now = dt.datetime.now(INDIA)
             for number, later in ((9_998, rated("AA-", "care", d(1, 11))), (9_999, None)):
