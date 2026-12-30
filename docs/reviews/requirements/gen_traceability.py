@@ -78,6 +78,7 @@ TEST_EXEMPT["tests/integration/test_table_owners.py"] = "tests the check of the 
 TEST_EXEMPT["tests/integration/test_nodes.py"] = "tests the check of the architecture IDs, config/scripts/check_nodes.py, not an app feature"
 TEST_EXEMPT["tests/integration/test_library_doors.py"] = "tests the doors of the outside libraries and the settings file, not an app feature"
 TEST_EXEMPT["tests/integration/test_matrix_links.py"] = "tests how the matrix is filled from links, not an app feature"
+TEST_EXEMPT["tests/integration/test_part_pages.py"] = "tests the pages of the parts in use, tools/stack/gen_part_pages.py, not an app feature"
 TEST_EXEMPT["tests/integration/test_library_options.py"] = "tests the facts of the options we did not choose, tools/stack/gen_library_options.py, not an app feature"
 TEST_EXEMPT["tests/integration/test_library_marks.py"] = "tests the marks of the parts of other people, tools/stack/gen_library_marks.py, not an app feature"
 TEST_EXEMPT["tests/integration/test_records.py"] = "tests the list of code and its records, config/scripts/check_records.py, not an app feature"

@@ -45,7 +45,7 @@ LOCKS = (
     NODE,
 )
 MATRIX, MARKS, PAGES = "docs/stack/decision-matrix.json", "docs/stack/library-marks.json", "docs/stack/part-pages.json"
-ANSWERS = "docs/stack/part-answers.json"
+ANSWERS, IN_USE = "docs/stack/part-answers.json", "docs/stack/part-pages-in-use.json"
 KIT = "tools/workshop-kit/checklists/01_overview/01_overall-flow.json"
 PULL_FIELD = "What we already have:"
 SIGNERS = {"tech lead", "supply-chain owner"}
@@ -59,7 +59,7 @@ MAVEN = (
 LEFT = re.compile(
     r"^(apps/frontend/(pubspec\.(yaml|lock)|\.importlinter.*|android/.*\.(kts|pro|xml|lockfile|properties))"
     r"|apps/backend/([^/]*\.(txt|lock|toml|ini)|\.env\.example)|config/(settings|env)/.*|\.github/.*\.yml|Makefile"
-    r"|docs/stack/(stack-register|library-marks|library-judgements|licences|part-pages|decision-matrix)\.json"
+    r"|docs/stack/(stack-register|library-marks|library-judgements|licences|part-pages|part-pages-in-use|decision-matrix)\.json"
     r"|docs/security/(supply-chain|secrets)\.json|docs/source-policy\.json|design/backend/settings\.json"
     r"|config/scripts/check_supply_chain\.py)$"
 )
@@ -210,15 +210,28 @@ def score_gaps(name, register, matrix):
     return []
 
 
-def page_gaps(name, version, pages, points):
-    """The signed page of a part: every point of the kit has its answer, both owners signed for this version."""
+def of_kind(kinds, name):
+    """The answers of a kind, with those of the kind it is like."""
+    one = kinds.get(name, {})
+    taken = of_kind(kinds, one["like"]) if "like" in one else {}
+    taken = {k: v for k, v in taken.items() if k not in one.get("waiting", {})}  # "never in the app" is no answer for a part of the app
+    return taken | {k: v for k, v in one.items() if re.fullmatch(r"\d+\.\d+", k)}
+
+
+def page_gaps(name, version, pages, points, *, in_use=False):
+    """The signed page of a part: every point of the kit has its answer, both owners signed for this version.
+
+    What a kind lets wait counts only for parts that were in use before; a new part answers these points.
+    """
     page = pages["parts"].get(name)
     if not page:
         return [f"no page in {PAGES}"]
-    kind, waiting = pages.get("kinds", {}).get(page.get("kind"), {}), pages.get("waiting", {})
+    kinds = pages.get("kinds", {})
+    kind = of_kind(kinds, page.get("kind"))
+    waiting = pages.get("waiting", {}) | (kinds.get(page.get("kind"), {}).get("waiting", {}) if in_use else {})
     answers = kind | page["points"]
     out = [f"point {p} has no answer" for p in points if p not in answers and p not in waiting]
-    out += [f"point {p} needs its own answer, not the one of its kind" for p in pages.get("own", []) if p in points and p not in page["points"]]
+    out += [f"point {p} needs its own answer, not the one of its kind" for p in pages.get("own", []) if p in points and p not in page["points"] and p not in waiting]
     for point, one in answers.items():
         if point in waiting:
             continue
@@ -371,13 +384,14 @@ def compare(record, base, pull, today, here):
         told = subprocess.run(["git", "show", f"{start}:{path}"], cwd=ROOT, capture_output=True, text=True, check=False)
         return told.stdout
 
-    book = {name: json.loads(here(name)) for name in (REGISTER, MATRIX, MARKS, PAGES, ANSWERS)}
+    book = {name: json.loads(here(name)) for name in (REGISTER, MATRIX, MARKS, PAGES, ANSWERS, IN_USE)}
+    signed = book[ANSWERS] | {"parts": book[IN_USE]["parts"] | book[PAGES]["parts"]}
     now = direct(here) | others(here)
     before = direct(there) | others(there)
 
     def extra(key):
         gaps = score_gaps(key[1], book[REGISTER], book[MATRIX]) if key[0] != "gradle" else []
-        gaps += page_gaps(key[1], now[key], book[ANSWERS] | book[PAGES], kit_points())
+        gaps += page_gaps(key[1], now[key], signed, kit_points())
         return gaps + android_gaps(key[0], key[1], book[REGISTER], book[MARKS])
 
     out = change_gaps(record, before, now, leftovers, extra)

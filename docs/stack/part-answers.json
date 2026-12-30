@@ -1,9 +1,9 @@
 {
  "id": "part-answers",
- "version": "0.1.0-dev.2+records-kept-as-json",
+ "version": "0.1.0-dev.4+pages-of-all-parts",
  "date": "2026-12-30",
  "owner": "Claude (tech lead)",
- "rule": "Belongs to part-pages.json. kinds: answers that are the same for every part of a kind. own: points that every part answers for itself. waiting: points that wait for a decision of the Developer; when it falls, the line goes and the check asks every part.",
+ "rule": "Belongs to part-pages.json. kinds: answers that are the same for every part of a kind. own: points that every part answers for itself. waiting: points that wait for a decision of the Developer; when it falls, the line goes and the check asks every part. A kind may say like: it takes the answers of that kind and changes some. waiting inside a kind counts only for parts that are already in use; a new part must answer these points. kind_of: the kind by number or by scope. no_parts: lines of the register that are no part of other people.",
  "own": [
   "1.1",
   "2.1",
@@ -40,11 +40,11 @@
    },
    "1.5": {
     "status": "done",
-    "why": "its change record in docs/stack/library-changes.json, compared on every pull request"
+    "why": "chosen before the lock of 2026-12-21, or its change record stands in docs/stack/library-changes.json; compared on every pull request"
    },
    "2.2": {
     "status": "done",
-    "why": "its row in docs/stack/stack-register.json: scope, licence and requirement; it needs Linux on GitHub, no size or speed limit of the app touches it"
+    "why": "the needs of its choice in docs/stack/library-options.json: platforms, work without internet, size, speed"
    },
    "3.1": {
     "status": "done",
@@ -289,7 +289,426 @@
    "13.7": {
     "status": "done",
     "why": "config/scripts/check_supply_chain.py --online asks every day"
+   },
+   "trial": "its job on GitHub runs the real use on every pull request or every week"
+  },
+  "test package": {
+   "like": "tool",
+   "trial": "the tests and checks on GitHub use it, on every pull request or every week",
+   "3.1": {
+    "status": "done",
+    "why": "its page at PyPI or pub.dev"
+   },
+   "6.7": {
+    "status": "done",
+    "why": "no trial code: its use in the tests is the real one"
+   },
+   "8.2": {
+    "status": "done",
+    "why": "apps/backend/requirements-dev.lock or apps/frontend/pubspec.lock, with checksums"
+   },
+   "8.4": {
+    "status": "n/a",
+    "why": "a test tool: no code of the app calls it; config/scripts/check_wrappers.py lets it stand only in tests"
+   },
+   "8.5": {
+    "status": "n/a",
+    "why": "a test tool: no code of the app calls it"
+   },
+   "8.6": {
+    "status": "done",
+    "why": "the test runs on GitHub use the real one"
+   },
+   "9.3": {
+    "status": "done",
+    "why": "config/scripts/security.sh on every pull request; it is not in the app, so not in the list of the app parts"
+   },
+   "9.5": {
+    "status": "done",
+    "why": "its checksum stands in the lock file; the signature of its maker is checked by config/scripts/check_origin.py"
+   },
+   "11.9": {
+    "status": "done",
+    "why": "only tests name it, so a change touches no code of the app"
+   },
+   "13.3": {
+    "status": "n/a",
+    "why": "a test tool; it is never in the app"
+   }
+  },
+  "app package": {
+   "like": "tool",
+   "waiting": {
+    "6.1": "line 14 of docs/reviews/kit-audit/report-01.html: a trial of each part of the app, in work",
+    "6.2": "line 14 of docs/reviews/kit-audit/report-01.html: a trial of each part of the app, in work",
+    "6.3": "line 14 of docs/reviews/kit-audit/report-01.html: a trial of each part of the app, in work",
+    "12.3": "line 14 of docs/reviews/kit-audit/report-01.html: a trial of each part of the app, in work",
+    "13.3": "line 14 of docs/reviews/kit-audit/report-01.html: a trial of each part of the app, in work",
+    "8.6": "line 17 of docs/reviews/kit-audit/report-01.html: a test with the real app lock, in work"
+   },
+   "1.3": {
+    "status": "done",
+    "why": "design/backend/layers/layers.json and config/settings: the one own file that calls it, held by config/scripts/check_wrappers.py"
+   },
+   "1.4": {
+    "status": "done",
+    "why": "docs/stack/lock-record.json: chosen once and locked; the release build runs on it"
+   },
+   "3.1": {
+    "status": "done",
+    "why": "its page at pub.dev or PyPI, behind the Android gate of docs/stack/decision-matrix.json"
+   },
+   "4.1": {
+    "status": "done",
+    "why": "docs/stack/library-marks.json (Android) or apps/backend/requirements-android.lock; the web is dropped (AGENTS.md)"
+   },
+   "4.2": {
+    "status": "done",
+    "why": "tools/stack/check_stack.py: one exact version; the release build proves that the set works together"
+   },
+   "4.7": {
+    "status": "done",
+    "why": "design/nfr/nfr-design.json: 60 MB for each app file, measured at each release"
+   },
+   "6.4": {
+    "status": "done",
+    "why": "app_permissions in docs/stack/stack-register.json, compared with the finished app; native code read: docs/stack/library-changes.json"
+   },
+   "6.5": {
+    "status": "n/a",
+    "why": "the app is not on Google Play (ADR-0007)"
+   },
+   "6.6": {
+    "status": "done",
+    "why": "letters at 200 % are tested on GitHub; right to left is not needed: docs/adr/0044-no-right-to-left.json"
+   },
+   "6.7": {
+    "status": "done",
+    "why": "docs/stack/engine-spike.json: the trial app ran on Android 9 and 16 and was removed; its code is no part of the app"
+   },
+   "6.8": {
+    "status": "done",
+    "why": "docs/stack/engine-spike.json: release build, all native files fit 16 KB; the finished app is compared at each release"
+   },
+   "8.2": {
+    "status": "done",
+    "why": "the lock file, with checksums; an installation that does not fit it stops"
+   },
+   "8.3": {
+    "status": "done",
+    "why": "apps/frontend/android/gradle/verification-metadata.xml; the versions stand in one file: docs/adr/0043-android-versions-in-the-settings-file.json"
+   },
+   "8.4": {
+    "status": "done",
+    "why": "config/scripts/check_wrappers.py: only its one own file may name it"
+   },
+   "8.5": {
+    "status": "done",
+    "why": "created once: apps/frontend/lib/main.dart, or the start of the engine"
+   },
+   "8.7": {
+    "status": "done",
+    "why": "config/settings/app/app-settings.json and apps/backend/src/shared/config/engine-settings.json"
+   },
+   "9.3": {
+    "status": "done",
+    "why": "config/scripts/security.sh on every pull request; the release writes the list of the parts of the app"
+   },
+   "9.5": {
+    "status": "done",
+    "why": "its checksum stands in the lock file; the signature of its maker is checked where the registry gives one"
+   },
+   "11.6": {
+    "status": "done",
+    "why": "tools/stack/check_library_changes.py asks for the read code when native code is raised"
+   },
+   "11.9": {
+    "status": "done",
+    "why": "its own file has names of our own, so another package changes this file alone"
+   },
+   "11.12": {
+    "status": "done",
+    "why": "tools/stack/check_library_changes.py asks for a test with old data at a big step"
+   },
+   "13.5": {
+    "status": "done",
+    "why": "config/scripts/check_wrappers.py stops every other file that names it"
+   }
+  },
+  "frame": {
+   "like": "app package",
+   "waiting": {
+    "6.1": "line 14 of docs/reviews/kit-audit/report-01.html: a trial of each part of the app, in work",
+    "6.2": "line 14 of docs/reviews/kit-audit/report-01.html: a trial of each part of the app, in work",
+    "6.3": "line 14 of docs/reviews/kit-audit/report-01.html: a trial of each part of the app, in work",
+    "12.3": "line 14 of docs/reviews/kit-audit/report-01.html: a trial of each part of the app, in work"
+   },
+   "1.2": {
+    "status": "done",
+    "why": "design/architecture/adr/0002-technology-stack.json and docs/adr/0005-fixed-tools.json"
+   },
+   "1.3": {
+    "status": "n/a",
+    "why": "it is the ground on which the layers stand, not a package that one of them calls"
+   },
+   "3.1": {
+    "status": "done",
+    "why": "the page of its makers"
+   },
+   "8.1": {
+    "status": "done",
+    "why": "one exact version, compared by tools/stack/check_stack.py"
+   },
+   "8.4": {
+    "status": "n/a",
+    "why": "it is the ground of the app; an own file in front of all of it would be the app itself"
+   },
+   "8.5": {
+    "status": "n/a",
+    "why": "it starts the app; nothing creates it"
+   },
+   "8.6": {
+    "status": "done",
+    "why": "every test and every journey on GitHub runs on it"
+   },
+   "11.9": {
+    "status": "n/a",
+    "why": "another frame means a new app (ADR-0005)"
+   },
+   "13.5": {
+    "status": "n/a",
+    "why": "it is the ground of the app, not a package of a feature"
+   },
+   "12.1": {
+    "status": "done",
+    "why": "docs/stack/decision-matrix.json: every area has options that pass the screen"
+   },
+   "12.2": {
+    "status": "done",
+    "why": "upkeep of each part in docs/stack/stack-register.json"
+   },
+   "12.4": {
+    "status": "n/a",
+    "why": "faults stay on the phone: observability/adr/0001-local-telemetry-no-otel.json"
+   },
+   "12.5": {
+    "status": "done",
+    "why": "docs/build/foundation.json: app, engine and database answered one real request"
+   },
+   "13.2": {
+    "status": "done",
+    "why": "fixed by the Developer (docs/adr/0005-fixed-tools.json) or its score table in docs/stack/decision-matrix.json"
+   },
+   "13.3": {
+    "status": "n/a",
+    "why": "it is no package of Flutter"
+   },
+   "2.2": {
+    "status": "done",
+    "why": "docs/planning/design-constraints.json, or the needs of its choice in docs/stack/library-options.json"
+   }
+  },
+  "service or picture tool": {
+   "like": "tool",
+   "trial": "in use for the design, the drawings or GitHub itself; it changes nothing inside the app",
+   "4.6": {
+    "status": "n/a",
+    "why": "nothing of it is installed from a list of packages"
+   },
+   "8.1": {
+    "status": "n/a",
+    "why": "nothing of it is installed from a list of packages"
+   },
+   "8.2": {
+    "status": "n/a",
+    "why": "nothing of it is installed from a list of packages"
+   },
+   "8.6": {
+    "status": "done",
+    "why": "its results are compared on GitHub: tools/workshop-kit/drawdb/check_levels.py, or the settings read by config/scripts/check_supply_chain.py"
+   },
+   "9.5": {
+    "status": "n/a",
+    "why": "nothing of it is installed from a list of packages"
+   },
+   "13.4": {
+    "status": "n/a",
+    "why": "nothing of it is installed from a list of packages"
+   },
+   "13.2": {
+    "status": "done",
+    "why": "fixed by the Developer (docs/adr/0005-fixed-tools.json) or its score table in docs/stack/decision-matrix.json"
+   },
+   "5.2": {
+    "status": "n/a",
+    "why": "it has no public page for these facts: without_marks in docs/stack/library-judgements.json"
+   },
+   "5.3": {
+    "status": "n/a",
+    "why": "it has no public page for these facts: without_marks in docs/stack/library-judgements.json"
+   },
+   "5.4": {
+    "status": "n/a",
+    "why": "it has no public page for these facts: without_marks in docs/stack/library-judgements.json"
+   },
+   "5.5": {
+    "status": "n/a",
+    "why": "it has no public page for these facts: without_marks in docs/stack/library-judgements.json"
+   },
+   "5.6": {
+    "status": "n/a",
+    "why": "it has no public page for these facts: without_marks in docs/stack/library-judgements.json"
+   },
+   "5.7": {
+    "status": "n/a",
+    "why": "it has no public page for these facts: without_marks in docs/stack/library-judgements.json"
+   },
+   "5.8": {
+    "status": "n/a",
+    "why": "it has no public page for these facts: without_marks in docs/stack/library-judgements.json"
+   },
+   "5.9": {
+    "status": "n/a",
+    "why": "it has no public page for these facts: without_marks in docs/stack/library-judgements.json"
+   },
+   "5.10": {
+    "status": "n/a",
+    "why": "it has no public page for these facts: without_marks in docs/stack/library-judgements.json"
+   },
+   "4.2": {
+    "status": "n/a",
+    "why": "it runs at its makers or beside our build, not with our fixed versions"
+   },
+   "8.4": {
+    "status": "done",
+    "why": "no code of the app calls it"
+   },
+   "8.5": {
+    "status": "n/a",
+    "why": "no code creates it"
+   },
+   "8.8": {
+    "status": "n/a",
+    "why": "nothing of it is installed from a list of packages"
+   },
+   "6.7": {
+    "status": "done",
+    "why": "no trial code was written"
+   },
+   "11.1": {
+    "status": "n/a",
+    "why": "its makers raise it themselves, or its version is raised by hand with a record"
+   },
+   "11.2": {
+    "status": "n/a",
+    "why": "no package that a search for weaknesses could find"
+   },
+   "11.3": {
+    "status": "done",
+    "why": "read with the list of parts every 180 days: reviews in docs/stack/library-changes.json"
+   },
+   "13.7": {
+    "status": "done",
+    "why": "read with the list of parts every 180 days: reviews in docs/stack/library-changes.json"
+   }
+  },
+  "font": {
+   "like": "service or picture tool",
+   "trial": "both font files stand in apps/frontend/pubspec.yaml, and every page of the app is written with them",
+   "4.7": {
+    "status": "done",
+    "why": "about 1 MB for both; each app file stays below 60 MB"
+   },
+   "8.1": {
+    "status": "done",
+    "why": "the files stand in apps/frontend/assets with their checksum"
+   },
+   "6.6": {
+    "status": "done",
+    "why": "letters at 200 % are tested on GitHub"
+   },
+   "13.4": {
+    "status": "done",
+    "why": "the files themselves are kept, so no version can change"
+   },
+   "1.3": {
+    "status": "n/a",
+    "why": "a file with letters: no layer calls it"
+   },
+   "4.1": {
+    "status": "done",
+    "why": "a font file of the usual form; Android 9 and 16 show it in every run of the app on GitHub"
+   },
+   "4.2": {
+    "status": "n/a",
+    "why": "a file with letters: no version of a program touches it"
+   },
+   "6.2": {
+    "status": "done",
+    "why": "about 1 MB for both, docs/adr/0024-app-fonts.json"
+   },
+   "6.3": {
+    "status": "n/a",
+    "why": "a file with letters: it starts nothing"
+   },
+   "6.4": {
+    "status": "n/a",
+    "why": "a file with letters: no code, no permission"
+   },
+   "6.8": {
+    "status": "done",
+    "why": "the release build of the app holds both files"
+   },
+   "8.3": {
+    "status": "n/a",
+    "why": "a file with letters: no native code"
+   },
+   "8.4": {
+    "status": "done",
+    "why": "only the style of the app names it"
+   },
+   "9.3": {
+    "status": "n/a",
+    "why": "a file with letters: no code that could be weak; its licence stands in the app"
+   },
+   "11.6": {
+    "status": "n/a",
+    "why": "a file with letters: no native code"
+   },
+   "3.1": {
+    "status": "done",
+    "why": "the font collection of Google, github.com/google/fonts"
+   },
+   "11.9": {
+    "status": "done",
+    "why": "two lines in apps/frontend/pubspec.yaml"
    }
   }
+ },
+ "no_parts": {
+  "minSdk (Android 9)": "a setting, not a part of other people",
+  "targetSdk and compileSdk (Android 16)": "a setting, not a part of other people"
+ },
+ "kind_of": {
+  "app": "app package",
+  "dev": "test package",
+  "ci": "tool",
+  "build": "frame",
+  "design": "service or picture tool",
+  "ST-01": "frame",
+  "ST-02": "frame",
+  "ST-06": "frame",
+  "ST-11": "frame",
+  "ST-46": "font",
+  "ST-47": "font",
+  "ST-55": "service or picture tool",
+  "ST-56": "service or picture tool",
+  "ST-32": "test package",
+  "ST-33": "test package",
+  "ST-49": "test package",
+  "ST-63": "test package",
+  "ST-64": "test package",
+  "ST-37": "test package",
+  "ST-42": "test package"
  }
 }

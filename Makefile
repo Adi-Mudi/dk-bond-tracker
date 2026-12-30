@@ -69,6 +69,7 @@ check:   ## records, locks, versions and folders
 	$(PY) design/architecture/adr/check_adrs.py --base origin/feat
 	$(PY) tools/stack/gen_library_marks.py --check
 	$(PY) tools/stack/gen_library_options.py --check
+	$(PY) tools/stack/gen_part_pages.py --check
 	$(PY) config/scripts/check_supply_chain.py
 	$(PY) config/scripts/check_origin.py
 	$(PY) config/scripts/check_records.py --rules
