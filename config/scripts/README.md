@@ -21,6 +21,10 @@
 - `check_change.py`: every change has its issue with the filled form, the clear approval and the right size (`CONTRIBUTING.md`); `--form`, `--issue`, `--pull` and `--after`.
 - `check_records.py`: this code changes, so this record changes in the same pull request; the list is `docs/build/change-rules.json`. `--rules` looks at the list, `--pull` at a pull request, `--release` writes the list of changes, records and reasons for the release text. Without a record a pull request gives one of four reasons.
 - `check_red_first.py --kind python|app`: runs the tests of each repair (`fix` commit) on the code before it; when none is red there, the test does not show the mistake.
+- `check_product_audit.py --begin|--gate|--records`: before a version for the phone, 5 changes or 10 % of all since the last one are compared with the running app and every reason for no document is read (`docs/release/product-audits/`); without that record `app-release.yml` builds no app.
+- `check_contract_rules.py [--spectral FILE]`: every rule of the contract check has a planted mistake; with FILE the real program must stop each of them.
+- `given_up.py`: used by `check_supply_chain.py --online`: asks the registries and GitHub which parts their makers gave up; each gets its own issue.
+- `ask_web.py`: used by the two checks that ask registries: few questions at once, a wait when one says "too many", and one refused question stops only its own part.
 - `check_origin.py [--verify|--write]`: the makers' signatures of the Python and Android packages (`docs/security/origins.json`); `--write` reads who signs each package today.
 - `copy_sources.py [--write|--store]`: the list of the sources of Flutter, Python and every library in the app, at our versions (`docs/stack/source-list.json`); `--write` reads new versions, `--store` copies them, once the Developer has said where.
 - `check_drawings.sh [write]`: checks the architecture model and compares its pictures with what it draws; `write` draws them again.

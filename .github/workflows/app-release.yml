@@ -34,6 +34,9 @@ env:
 jobs:
   build:   # no secret here
     runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      pull-requests: read   # what each merged change says about its documents
     timeout-minutes: 40
     outputs:
       tag: ${{ steps.version.outputs.tag }}
@@ -64,6 +67,11 @@ jobs:
           if [ "$GITHUB_EVENT_NAME" = workflow_dispatch ] && grep -q '\.apk$' <<< "$ASSETS"; then
             echo "the release $TAG already holds the app; published files are never replaced. Start it again on the next release."; exit 1
           fi
+      - name: This version was compared with the running app, and every reason for no document was read
+        if: github.event_name == 'workflow_dispatch'
+        env:
+          GH_TOKEN: ${{ github.token }}   # read only: the merged pull requests
+        run: python3 -B config/scripts/check_product_audit.py --gate
       - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
           distribution: temurin
