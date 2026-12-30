@@ -3,7 +3,7 @@ import 'dart:async';
 import 'package:app/features/watchlist/presentation/widgets/state_pill.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:http/http.dart' as http;
+import 'package:app/core/network/web_client.dart' as http;
 
 import 'feat009_fetch_test.dart'
     show

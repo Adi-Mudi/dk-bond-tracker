@@ -5,7 +5,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:http/http.dart' as http;
+import 'package:app/core/network/web_client.dart' as http;
 
 import 'feat009_countdown_test.dart' show number, ring, waits;
 import 'feat009_fetch_test.dart'

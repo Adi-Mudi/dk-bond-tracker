@@ -20,12 +20,12 @@ import 'package:app/features/watchlist/presentation/widgets/fact_box.dart';
 import 'package:app/main.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:app/core/utils/state.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:http/http.dart' as http;
-import 'package:http/testing.dart';
+import 'package:app/core/network/web_client.dart' as http;
 
 import 'watchlist_fake.dart';
+import '../../core/network/web_double.dart';
 
 const found = 'INE002Z08143';
 const unknown = 'INE000A00006';
@@ -181,7 +181,7 @@ Future<void> openAddForm(
   FakeWatchlist? watchlist,
 }) async {
   await tester.pumpWidget(
-    ProviderScope(
+    StateScope(
       overrides: [
         apiProvider.overrideWithValue(engine.api()),
         watchlistRepositoryProvider.overrideWithValue(

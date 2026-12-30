@@ -159,7 +159,7 @@ def keep_trades(conn, now):
 
 def serve(folder, fault):
     """The engine as the phone starts it; the register answers with a saved page, every other website with 404."""
-    import httpx
+    import web_double
     from backend.src import app
 
     text = PAGE.read_text(encoding="utf-8")
@@ -168,15 +168,15 @@ def serve(folder, fault):
     def answer(request):
         time.sleep(WEBSITE_S)
         if "nsdl" not in request.url.host:
-            return httpx.Response(404)
+            return web_double.Response(404)
         asked = request.url.params.get("isin") or request.url.params.get("search", "")
-        return httpx.Response(200, text=text.replace("INE002Z08143", asked), headers=kind)
+        return web_double.Response(200, text=text.replace("INE002Z08143", asked), headers=kind)
 
     build = app.build
     kept = []
 
     def built(settings, changelog):
-        made = build(settings, changelog, transport=httpx.MockTransport(answer))
+        made = build(settings, changelog, transport=web_double.MockTransport(answer))
         if fault:
             view = made.view_functions[SLOW]
             kept.append(b"x" * MEMORY_MB * 1024 * 1024)

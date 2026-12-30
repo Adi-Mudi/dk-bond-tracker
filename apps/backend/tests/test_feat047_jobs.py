@@ -8,8 +8,8 @@ import threading
 import time
 from types import SimpleNamespace
 
-import httpx
 import pytest
+import web_double
 from backend.src.features.sync import round as rounds
 from backend.src.features.sync.gateways.client import SourceFailed
 from backend.src.features.sync.gateways.nse import day_files
@@ -173,7 +173,7 @@ def test_FEAT047_XC9_TC66_a_failed_job_goes_after_30_days(phone):
 def test_FEAT248_XC9_TC67_a_reading_that_is_given_up_is_kept_with_its_day_and_its_tries(phone):
     nse = Nse()
     third = weekdays(FRIDAY, 3)[2]
-    nse.special[third] = httpx.ReadTimeout("slow")
+    nse.special[third] = web_double.ReadTimeout("slow")
     read(nse.market(phone.database))
     first, second = nse.at[-2] - nse.at[-3], nse.at[-1] - nse.at[-2]
     assert 24 <= first <= 36 and 48 <= second <= 72
@@ -360,7 +360,7 @@ def test_FEAT248_XC9_TC76_a_reading_that_was_given_up_never_goes_on_beside_the_n
 
 def test_FEAT248_XC9_TC77_a_silent_nse_gets_at_most_two_repeats_however_often_the_owner_taps(phone):
     nse = Nse()
-    nse.special = {on: httpx.ReadTimeout("slow") for on in weekdays(FRIDAY, 40)}
+    nse.special = {on: web_double.ReadTimeout("slow") for on in weekdays(FRIDAY, 40)}
     for _ in range(5):  # after a new start of the app
         read(nse.market(phone.database))
     market = nse.market(phone.database)
@@ -371,7 +371,7 @@ def test_FEAT248_XC9_TC77_a_silent_nse_gets_at_most_two_repeats_however_often_th
 
 def test_FEAT248_XC9_TC77_repeats_between_good_files_are_few_too(phone):
     nse = Nse()
-    nse.special = {on: [httpx.ReadTimeout("slow")] for on in weekdays(FRIDAY, 30)}
+    nse.special = {on: [web_double.ReadTimeout("slow")] for on in weekdays(FRIDAY, 30)}
     read(nse.market(phone.database))
     assert nse.asked == [day for on in weekdays(FRIDAY, 3) for day in (on, on)][:5]
 
@@ -385,7 +385,7 @@ def test_FEAT248_XC9_TC78_a_file_that_drips_has_a_whole_time(phone, monkeypatch)
             yield b"x"
 
     monkeypatch.setattr(day_files, "time", SimpleNamespace(monotonic=lambda: seconds[0]))
-    files = day_files.DayFiles(RULES, httpx.MockTransport(lambda _: httpx.Response(200, content=drip())))
+    files = day_files.DayFiles(RULES, web_double.MockTransport(lambda _: web_double.Response(200, content=drip())))
     with pytest.raises(day_files.TryAgain, match="too slow"):
         files.read(FRIDAY)
     assert RULES.whole_s < seconds[0] <= RULES.whole_s + RULES.timeout_s
@@ -409,7 +409,7 @@ def test_FEAT248_XC9_TC78_a_head_that_drips_has_the_same_whole_time_and_the_next
     with socket.create_server(("127.0.0.1", 0)) as server:
         threading.Thread(target=answers, args=(server,), daemon=True).start()
         files = day_files.DayFiles(dataclasses.replace(RULES, timeout_s=2, whole_s=1))
-        address = httpx.URL(f"http://127.0.0.1:{server.getsockname()[1]}/file")
+        address = web_double.URL(f"http://127.0.0.1:{server.getsockname()[1]}/file")
         began = time.monotonic()
         with pytest.raises(day_files.TryAgain):
             files._ask(address)

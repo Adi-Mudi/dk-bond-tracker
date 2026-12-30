@@ -58,9 +58,9 @@ class LookupView {
 }
 
 /// The time of the phone; a test gives its own.
-final nowProvider = Provider<DateTime Function()>((ref) => DateTime.now);
+final nowProvider = SharedProvider<DateTime Function()>((ref) => DateTime.now);
 
-class IsinLookupController extends Notifier<LookupView> {
+class IsinLookupController extends Store<LookupView> {
   IsinLookupController([this._start = const LookupView()]);
 
   static const noAnswerWait = 60;
@@ -181,7 +181,7 @@ class IsinLookupController extends Notifier<LookupView> {
   }
 }
 
-final isinLookupProvider = NotifierProvider<IsinLookupController, LookupView>(
+final isinLookupProvider = StoreProvider<IsinLookupController, LookupView>(
   IsinLookupController.new,
   dependencies: [ownValuesProvider],
 );

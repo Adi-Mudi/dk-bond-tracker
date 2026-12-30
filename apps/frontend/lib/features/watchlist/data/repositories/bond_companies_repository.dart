@@ -12,10 +12,10 @@ const _bonds = 'assets/data/company_bonds.tsv';
 Future<String> _read(String list) async =>
     utf8.decode(Uint8List.sublistView(await rootBundle.load(list)));
 
-final bondCompaniesProvider = FutureProvider<BondCompanies>(
+final bondCompaniesProvider = LoadedProvider<BondCompanies>(
   (ref) async => BondCompanies.parse(await _read(_companies)),
 );
 
-final companyBondsProvider = FutureProvider<CompanyBonds>(
+final companyBondsProvider = LoadedProvider<CompanyBonds>(
   (ref) async => CompanyBonds.parse(await _read(_bonds)),
 );

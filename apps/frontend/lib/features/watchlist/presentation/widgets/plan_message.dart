@@ -40,13 +40,13 @@ class PlanMessage extends StatelessWidget {
 }
 
 /// The same message under Planned Quantity in Details (FE-D-50).
-class SavedPlanMessage extends ConsumerWidget {
+class SavedPlanMessage extends ReadingWidget {
   const SavedPlanMessage(this.facts, {required this.quantity, super.key});
 
   final BondFacts facts;
   final int? quantity;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) =>
+  Widget build(BuildContext context, StateReader ref) =>
       PlanMessage(knownLiquidity(ref, facts), quantity: quantity);
 }

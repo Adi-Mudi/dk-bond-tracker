@@ -4,9 +4,10 @@ import 'dart:convert';
 
 import 'package:app/core/network/api_client.dart';
 import 'package:app/core/network/generated/engine_api.dart';
+import 'package:app/core/network/web_client.dart' as http;
 import 'package:flutter_test/flutter_test.dart';
-import 'package:http/http.dart' as http;
-import 'package:http/testing.dart';
+
+import '../web_double.dart';
 
 Map<String, dynamic> json(String text) => jsonDecode(text) as Map<String, dynamic>;
 

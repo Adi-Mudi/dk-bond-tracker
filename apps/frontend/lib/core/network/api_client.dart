@@ -228,6 +228,6 @@ String randomKey(Random random) {
 }
 
 /// The engine for all features; main.dart fills it in.
-final apiProvider = Provider<EngineApi>(
+final apiProvider = SharedProvider<EngineApi>(
   (ref) => throw StateError('main.dart gives the engine'),
 );

@@ -13,7 +13,7 @@ abstract final class AppRoute {
 }
 
 /// What the top bar shows. Amounts are hidden at every start until the eye is tapped.
-class FrameController extends Notifier<FrameState> {
+class FrameController extends Store<FrameState> {
   @override
   FrameState build() => const FrameState();
 
@@ -29,26 +29,26 @@ class FrameController extends Notifier<FrameState> {
       state = state.copyWith(unreadAlerts: unread, danger: unread > 0);
 }
 
-final frameProvider = NotifierProvider<FrameController, FrameState>(
+final frameProvider = StoreProvider<FrameController, FrameState>(
   FrameController.new,
 );
 
 /// The add form of Watchlist, as the menu, "+" and Back see it.
 abstract interface class AddBond {
-  void open(WidgetRef ref);
-  void close(WidgetRef ref);
+  void open(StateReader ref);
+  void close(StateReader ref);
 
   /// One step back; false when only the first page is left.
-  bool back(WidgetRef ref);
-  bool isOpen(WidgetRef ref);
+  bool back(StateReader ref);
+  bool isOpen(StateReader ref);
 }
 
 /// The Sync of the top bar, on every page.
 abstract interface class SyncAction {
-  void start(WidgetRef ref);
+  void start(StateReader ref);
 
   /// Keeps the sign, the age and the number of alerts right while the app runs.
-  void follow(WidgetRef ref);
+  void follow(StateReader ref);
 }
 
 /// Every item of the bottom menu keeps its own pages. Back goes to Dashboard first, then closes the app.
@@ -77,7 +77,7 @@ GoRouter createRouter(
 GoRoute _page(String path, Map<String, WidgetBuilder> pages) =>
     GoRoute(path: path, builder: (context, state) => pages[path]!(context));
 
-class _Frame extends ConsumerWidget {
+class _Frame extends ReadingWidget {
   const _Frame(this.shell, this.addBond, this.sync);
 
   static final _watchlist = AppRoute.menu.indexOf(AppRoute.watchlist);
@@ -86,7 +86,7 @@ class _Frame extends ConsumerWidget {
   final AddBond? addBond;
   final SyncAction? sync;
 
-  Future<void> _select(BuildContext context, WidgetRef ref, int item) async {
+  Future<void> _select(BuildContext context, StateReader ref, int item) async {
     if (item < AppRoute.menu.length) {
       if (item == _watchlist) addBond?.close(ref);
       // A tap on the open item goes back to its first page.
@@ -98,30 +98,30 @@ class _Frame extends ConsumerWidget {
   }
 
   /// "+" opens the add form of Watchlist; on Goals the goal form comes with its feature.
-  void _add(WidgetRef ref) {
+  void _add(StateReader ref) {
     if (shell.currentIndex > _watchlist) return;
     addBond?.open(ref);
     shell.goBranch(_watchlist);
   }
 
-  void _back(WidgetRef ref) {
+  void _back(StateReader ref) {
     if (shell.currentIndex == _watchlist && (addBond?.back(ref) ?? false)) {
       return;
     }
     shell.goBranch(0);
   }
 
-  bool _hasAdd(WidgetRef ref) =>
+  bool _hasAdd(StateReader ref) =>
       shell.currentIndex < AppRoute.menu.length &&
       !(shell.currentIndex == _watchlist && (addBond?.isOpen(ref) ?? false));
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context, StateReader ref) {
     sync?.follow(ref);
     return _shown(context, ref);
   }
 
-  Widget _shown(BuildContext context, WidgetRef ref) => PopScope(
+  Widget _shown(BuildContext context, StateReader ref) => PopScope(
     canPop: shell.currentIndex == 0,
     onPopInvokedWithResult: (didPop, _) {
       if (!didPop) _back(ref);

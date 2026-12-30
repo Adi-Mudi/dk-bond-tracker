@@ -84,7 +84,7 @@ class SaveView {
   bool get canSave => !busy && !counting;
 }
 
-class SaveController extends Notifier<SaveView> {
+class SaveController extends Store<SaveView> {
   Timer? _second;
 
   /// One key for one content: a repeat after a lost answer stores nothing twice.
@@ -262,7 +262,7 @@ class SaveController extends Notifier<SaveView> {
   }
 }
 
-final saveProvider = NotifierProvider<SaveController, SaveView>(
+final saveProvider = StoreProvider<SaveController, SaveView>(
   SaveController.new,
   dependencies: const [],
 );

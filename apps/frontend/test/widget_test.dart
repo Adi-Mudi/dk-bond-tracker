@@ -9,7 +9,7 @@ import 'package:app/core/widgets/start_page.dart';
 import 'package:app/main.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:app/core/utils/state.dart';
 import 'package:flutter_test/flutter_test.dart';
 // ignore: depend_on_referenced_packages, the plugin's own part for tests
 import 'package:local_auth_platform_interface/local_auth_platform_interface.dart';
@@ -20,7 +20,7 @@ void main() {
   ) async {
     final engine = Completer<String>();
     await tester.pumpWidget(
-      ProviderScope(
+      StateScope(
         child: DkBondAlertApp(
           startEngine: () => engine.future,
           unlock: (_, {required tapped}) async => true,
@@ -41,7 +41,7 @@ void main() {
     final owner = Completer<bool>();
     var asked = 0;
     await tester.pumpWidget(
-      ProviderScope(
+      StateScope(
         child: DkBondAlertApp(
           startEngine: () => engine.future,
           unlock: (_, {required tapped}) {
@@ -70,7 +70,7 @@ void main() {
     tester,
   ) async {
     await tester.pumpWidget(
-      ProviderScope(
+      StateScope(
         child: DkBondAlertApp(
           startEngine: () async => throw Exception('no'),
           unlock: (_, {required tapped}) async => false,
@@ -86,7 +86,7 @@ void main() {
   ) async {
     var calls = 0;
     await tester.pumpWidget(
-      ProviderScope(
+      StateScope(
         child: DkBondAlertApp(
           startEngine: () async => ++calls == 1
               ? throw const EngineNotReady('storage_full')
@@ -110,7 +110,7 @@ void main() {
   testWidgets('a failed start can be tried again', (tester) async {
     var calls = 0;
     await tester.pumpWidget(
-      ProviderScope(
+      StateScope(
         child: DkBondAlertApp(
           startEngine: () async =>
               ++calls == 1 ? throw Exception('no') : '1.0.0',
@@ -135,7 +135,7 @@ void main() {
     var calls = 0;
     var asked = 0;
     await tester.pumpWidget(
-      ProviderScope(
+      StateScope(
         child: DkBondAlertApp(
           startEngine: () => ++calls == 1 ? first.future : Future.value('1'),
           unlock: (_, {required tapped}) async {
@@ -159,7 +159,7 @@ void main() {
   ) async {
     var calls = 0;
     await tester.pumpWidget(
-      ProviderScope(
+      StateScope(
         child: DkBondAlertApp(
           startEngine: () async => ++calls == 1 ? throw Exception('no') : '1',
           unlock: (_, {required tapped}) async => false,
@@ -256,7 +256,7 @@ void main() {
 }
 
 /// The app with its real way to the lock of the phone.
-Widget _locked() => ProviderScope(
+Widget _locked() => StateScope(
   child: DkBondAlertApp(startEngine: () async => '1.0.0', unlock: unlock),
 );
 

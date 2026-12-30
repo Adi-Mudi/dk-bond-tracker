@@ -40,7 +40,7 @@ extension LiquidityLook on LiquidityGrade {
 }
 
 /// The newest reading, else the one stored with the bond.
-Liquidity knownLiquidity(WidgetRef ref, BondFacts facts) =>
+Liquidity knownLiquidity(StateReader ref, BondFacts facts) =>
     ref.watch(liquidityProvider(facts.isin)).value ??
     facts.liquidity ??
     const Liquidity();
@@ -73,7 +73,7 @@ class GradeTag extends StatelessWidget {
 }
 
 /// How often the bond is traded (FEAT-248); it is never needed for Save.
-class LiquidityBox extends ConsumerWidget {
+class LiquidityBox extends ReadingWidget {
   const LiquidityBox(
     this.facts, {
     this.quantity,
@@ -90,7 +90,7 @@ class LiquidityBox extends ConsumerWidget {
   final int? Function()? quantity;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context, StateReader ref) {
     final words = AppLocalizations.of(context);
     final known = knownLiquidity(ref, facts);
     final grade = known.grade;

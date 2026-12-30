@@ -2,8 +2,8 @@ import datetime as dt
 import json
 from decimal import Decimal
 
-import httpx
 import pytest
+import web_double
 from backend.src.features.sync.rules import Rating, SourceFacts, SourceFailed, Subject, grade
 from backend.src.shared import logging as log
 from sources import SAMPLES, ask, reply
@@ -34,10 +34,10 @@ SHOWN = {
 def website(ratings, file=FILE, reports=REPORTS):
     def answer(request):
         if request.url.path == "/api/corporate-credit-rating":
-            return ratings if isinstance(ratings, httpx.Response) else reply(ratings)
+            return ratings if isinstance(ratings, web_double.Response) else reply(ratings)
         if request.url.host == "www.nseindia.in":
-            return reports if isinstance(reports, httpx.Response) else reply(reports)
-        return httpx.Response(200, content=file.encode(), headers={"Content-Type": "text/csv"})
+            return reports if isinstance(reports, web_double.Response) else reply(reports)
+        return web_double.Response(200, content=file.encode(), headers={"Content-Type": "text/csv"})
 
     return answer
 
@@ -127,7 +127,7 @@ def test_FEAT009_XC39_TC156_a_row_of_another_bond_is_left_out():
         (reply({}, status=503), "source_blocked"),
         (reply({"rows": []}), "source_drift"),
         (reply([{key: value for key, value in row().items() if key != "CreditRating"}]), "source_drift"),
-        (httpx.Response(200, content=b"<html>new page</html>", headers={"Content-Type": "text/html"}), None),
+        (web_double.Response(200, content=b"<html>new page</html>", headers={"Content-Type": "text/html"}), None),
     ],
 )
 def test_FEAT009_XC39_TC157_a_broken_rating_list_keeps_the_other_facts_and_is_named(events, ratings, event):

@@ -59,7 +59,7 @@ class IsinLookupRepository {
   }
 }
 
-final isinLookupRepositoryProvider = Provider<IsinLookupRepository>(
+final isinLookupRepositoryProvider = SharedProvider<IsinLookupRepository>(
   (ref) => IsinLookupRepository(
     ref.watch(apiProvider),
     ref.watch(connectedProvider),

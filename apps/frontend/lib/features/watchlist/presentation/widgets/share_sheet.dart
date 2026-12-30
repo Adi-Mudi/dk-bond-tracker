@@ -33,16 +33,16 @@ Future<void> showShareSheet(BuildContext context, String bondId) =>
       builder: (_) => _ShareSheet(bondId),
     );
 
-class _ShareSheet extends ConsumerStatefulWidget {
+class _ShareSheet extends ReadingStatefulWidget {
   const _ShareSheet(this.bondId);
 
   final String bondId;
 
   @override
-  ConsumerState<_ShareSheet> createState() => _ShareSheetState();
+  ReadingState<_ShareSheet> createState() => _ShareSheetState();
 }
 
-class _ShareSheetState extends ConsumerState<_ShareSheet> {
+class _ShareSheetState extends ReadingState<_ShareSheet> {
   static const double _sharpness = 3;
 
   final _picture = GlobalKey();

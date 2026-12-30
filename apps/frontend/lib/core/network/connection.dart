@@ -12,6 +12,6 @@ Future<bool> phoneIsConnected() async {
   }
 }
 
-final connectedProvider = Provider<Future<bool> Function()>(
+final connectedProvider = SharedProvider<Future<bool> Function()>(
   (ref) => phoneIsConnected,
 );

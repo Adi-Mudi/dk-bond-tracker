@@ -27,7 +27,7 @@ class OwnEdits {
   final bool emptied;
 }
 
-class OwnValuesController extends Notifier<OwnEdits> {
+class OwnValuesController extends Store<OwnEdits> {
   OwnValuesController([this._start = const OwnEdits()]);
 
   final OwnEdits _start;
@@ -86,7 +86,7 @@ class OwnValuesController extends Notifier<OwnEdits> {
   }
 }
 
-final ownValuesProvider = NotifierProvider<OwnValuesController, OwnEdits>(
+final ownValuesProvider = StoreProvider<OwnValuesController, OwnEdits>(
   OwnValuesController.new,
   dependencies: const [],
 );

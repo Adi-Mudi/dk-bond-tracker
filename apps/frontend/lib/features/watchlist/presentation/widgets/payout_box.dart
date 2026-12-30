@@ -156,16 +156,16 @@ class PayoutBox extends StatelessWidget {
 
 /// The payout box of the form: it follows the values that count. While the
 /// engine counts anew, the last answer stays.
-class LivePayoutBox extends ConsumerStatefulWidget {
+class LivePayoutBox extends ReadingStatefulWidget {
   const LivePayoutBox(this.facts, {super.key});
 
   final BondFacts facts;
 
   @override
-  ConsumerState<LivePayoutBox> createState() => _LivePayoutBoxState();
+  ReadingState<LivePayoutBox> createState() => _LivePayoutBoxState();
 }
 
-class _LivePayoutBoxState extends ConsumerState<LivePayoutBox> {
+class _LivePayoutBoxState extends ReadingState<LivePayoutBox> {
   PayoutPlan? _last;
 
   PayoutPlan? _now(BondFacts facts) {

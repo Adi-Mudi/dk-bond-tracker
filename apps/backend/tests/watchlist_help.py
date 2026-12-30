@@ -4,7 +4,7 @@ import json
 import uuid
 from contextlib import contextmanager
 
-import httpx
+import web_double
 from backend.src.app import build
 from backend.src.features.sync.gateways import Engines
 from backend.src.shared import logging as log
@@ -82,7 +82,7 @@ class Engine:
         self.app = build(
             Settings.from_env({"DKBT_DATA_DIR": str(self.folder)}),
             CHANGELOG,
-            transport=httpx.MockTransport(lambda _: None),
+            transport=web_double.MockTransport(lambda _: None),
         )
         self.nonce = {"X-DKBT-Nonce": (self.folder / "run/nonce").read_text()}
 

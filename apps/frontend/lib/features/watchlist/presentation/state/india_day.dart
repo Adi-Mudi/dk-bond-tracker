@@ -5,7 +5,7 @@ import 'package:app/features/watchlist/domain/usecases/bond_risk.dart';
 import 'package:app/features/watchlist/presentation/state/isin_lookup.dart';
 
 /// Today in India; it changes at midnight there, also while the form is open.
-class IndiaDay extends Notifier<DateTime> {
+class IndiaDay extends Store<DateTime> {
   Timer? _midnight;
 
   @override
@@ -24,4 +24,4 @@ class IndiaDay extends Notifier<DateTime> {
   }
 }
 
-final indiaDayProvider = NotifierProvider<IndiaDay, DateTime>(IndiaDay.new);
+final indiaDayProvider = StoreProvider<IndiaDay, DateTime>(IndiaDay.new);

@@ -13,7 +13,7 @@
 - `check_sql.py`: every statement the engine runs is a fixed text; values are bound.
 - `check_table_owners.py`: every table has its writers in one folder (`table_writers` in `design/backend/layers/layers.json`), and only data access files run statements.
 - `check_nodes.py`: every part of the architecture model has its ID in `design/architecture/nodes.json`, in the model and in the pictures.
-- `check_wrappers.py`: every outside library is imported in one own file only; the list is `config/settings/app/library-doors.json`.
+- `check_wrappers.py`: every outside library is imported in one own file only, tests included; the list is `config/settings/app/library-doors.json`.
 - `check_time_plan.py`: the waiting times of each path fit into the time of the one who asked; the plan is `time_plan` in `design/nfr/nfr-design.json`.
 - `gen_app_settings.py`: writes the addresses and waiting times of the app from `config/settings/app/app-settings.json`; `--check` finds a stale file.
 - `check_tracking.py [--base origin/feat]`: every function has its requirement, test case and test numbers, no number stands twice, and no two features or requirements say the same; part of `make check` and of the GitHub check `tracking-check`. Known old gaps: `docs/build/tracking-baseline.json`, which may only get shorter.

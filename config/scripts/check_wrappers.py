@@ -2,6 +2,7 @@
 
 config/settings/app/library-doors.json names the door of each library. So another library can take its place behind the
 door, and no other file changes. A library without a door, and a door without its library, are problems too.
+Tests use the same doors; a library that a test replaces by something invented has one test door for that.
 
 Usage: python3 -B config/scripts/check_wrappers.py [project folder]
 """
@@ -15,19 +16,20 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 DOORS = "config/settings/app/library-doors.json"
 APP, ENGINE = "apps/frontend/lib", "apps/backend/src"
+APP_TESTS, ENGINE_TESTS = ("apps/frontend/test", "apps/frontend/integration_test"), ("apps/backend/tests",)
 DART = re.compile(r"^\s*(?:import|export)\s+'package:(\w+)/", re.M)
 
 
-def of_the_app(root):
+def of_the_app(root, folder=APP):
     """(file, library) for each import in the app; the words of the app are written by Flutter itself."""
-    for file in sorted((root / APP).rglob("*.dart")):
+    for file in sorted((root / folder).rglob("*.dart")):
         name = file.relative_to(root).as_posix()
         if not name.startswith(f"{APP}/l10n/app_localizations"):
             yield from ((name, one) for one in DART.findall(file.read_text(encoding="utf-8")))
 
 
-def of_the_engine(root):
-    for file in sorted((root / ENGINE).rglob("*.py")):
+def of_the_engine(root, folder=ENGINE):
+    for file in sorted((root / folder).rglob("*.py")):
         for node in ast.walk(ast.parse(file.read_text(encoding="utf-8"))):
             names = [one.name for one in node.names] if isinstance(node, ast.Import) else []
             names += [node.module or ""] if isinstance(node, ast.ImportFrom) and not node.level else []
@@ -39,14 +41,25 @@ def of_the_engine(root):
 def problems(root):
     given = json.loads((root / DOORS).read_text(encoding="utf-8"))
     out = []
-    for part, found in (("app", of_the_app(root)), ("engine", of_the_engine(root))):
-        doors, own, seen = given[part]["doors"], set(given[part]["own"]), set()
+    own_tests = {file.stem for folder in ENGINE_TESTS for file in (root / folder).rglob("*.py")}
+    for part, field, own, found in (
+        ("app", "doors", set(), of_the_app(root)),
+        ("app", "test_doors", set(given["app"]["tools"]), (one for at in APP_TESTS for one in of_the_app(root, at))),
+        ("engine", "doors", set(), of_the_engine(root)),
+        (
+            "engine",
+            "test_doors",
+            set(given["engine"]["tools"]) | own_tests,
+            (one for at in ENGINE_TESTS for one in of_the_engine(root, at)),
+        ),
+    ):
+        doors, own, seen = given[part][field], own | set(given[part]["own"]), set()
         for file, library in found:
             if library in own:
                 continue
             seen.add(library)
             if library not in doors:
-                out.append(f"{file}: {library} has no door in {DOORS}")
+                out.append(f"{file}: {library} has no door in {DOORS} ({field})")
             elif file != doors[library]:
                 out.append(f"{file}: only {doors[library]} imports {library}")
         out += [f"{doors[one]}: the door of {one} does not import it" for one in sorted(set(doors) - seen)]

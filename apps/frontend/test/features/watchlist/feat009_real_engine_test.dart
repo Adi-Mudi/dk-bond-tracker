@@ -11,9 +11,9 @@ import 'package:app/core/network/generated/engine_api.dart';
 import 'package:app/features/watchlist/data/repositories/watchlist_store.dart';
 import 'package:app/main.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:app/core/utils/state.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:http/http.dart' as http;
+import 'package:app/core/network/web_client.dart' as http;
 
 import 'watchlist_fake.dart';
 
@@ -83,7 +83,7 @@ void main() {
       real.folder.deleteSync(recursive: true);
     });
     await tester.pumpWidget(
-      ProviderScope(
+      StateScope(
         overrides: [
           apiProvider.overrideWithValue(
             EngineApi(

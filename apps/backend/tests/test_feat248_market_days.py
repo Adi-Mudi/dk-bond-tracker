@@ -4,8 +4,8 @@ import sqlite3
 import threading
 import zipfile
 
-import httpx
 import pytest
+import web_double
 from backend.src.features.sync import market_store
 from backend.src.features.sync.gateways.client import is_approved
 from backend.src.features.sync.gateways.nse.day_files import DayFiles
@@ -94,7 +94,7 @@ def test_FEAT248_AC4_TC6_after_12_files_the_next_start_goes_on(phone):
     nse.meanwhile = stop
     market = nse.market(phone.database)
     with pytest.raises(Killed):
-        market.reader()._read_all(DayFiles(RULES, httpx.MockTransport(nse)), OneRun(nothing))
+        market.reader()._read_all(DayFiles(RULES, web_double.MockTransport(nse)), OneRun(nothing))
     found = of(market, phone)
     assert (len(found.days), found.grade, len(found.trades)) == (12, None, 1)
     nse.meanwhile = None
@@ -105,7 +105,7 @@ def test_FEAT248_AC4_TC6_after_12_files_the_next_start_goes_on(phone):
 
 @pytest.mark.parametrize(
     "fault",
-    [httpx.ConnectError("no internet"), httpx.ReadTimeout("slow"), 503, b"PK\x03\x04half", "cut", "no line"],
+    [web_double.ConnectError("no internet"), web_double.ReadTimeout("slow"), 503, b"PK\x03\x04half", "cut", "no line"],
     ids=["no internet", "time-out", "server fault", "half a file", "a cut line", "no line"],
 )
 def test_FEAT248_AC4_TC7_a_fault_is_tried_again_twice_and_leaves_the_rest(phone, fault):
@@ -199,7 +199,7 @@ def test_FEAT248_AC5_TC12_without_any_file_it_stops_after_five(phone):
         (401, 24),
         (403, 24),
         (429, 24),
-        (httpx.Response(429, headers={"Retry-After": "7200"}), 2),
+        (web_double.Response(429, headers={"Retry-After": "7200"}), 2),
         (b"<html><title>Access Denied</title></html>", 24),
     ],
     ids=["401", "403", "429", "Retry-After", "block page"],
@@ -312,7 +312,7 @@ def test_FEAT248_AC9_TC19_the_days_are_apart_from_the_bonds_of_the_owner(phone):
 
 def test_FEAT248_AC2_TC20_the_numbers_and_the_address_stand_in_the_source_file():
     assert (RULES.gap_s, RULES.rest_after_files, RULES.rest_s, RULES.retry_wait_s, RULES.retries) == (10, 10, 60, 30, 2)
-    assert RULES.pause_s == 86_400 and is_approved(httpx.URL(RULES.address.format(day="20261218")))
+    assert RULES.pause_s == 86_400 and is_approved(web_double.URL(RULES.address.format(day="20261218")))
 
 
 @pytest.mark.parametrize(

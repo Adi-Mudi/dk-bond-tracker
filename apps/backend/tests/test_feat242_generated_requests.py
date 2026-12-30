@@ -15,10 +15,10 @@ import yaml
 from backend.src.features.sync.market import Market
 from contract_help import CONTRACTS
 from hypothesis import HealthCheck, given, settings
+from request_double import Response
 from schemathesis.core.failures import FailureGroup
 from stored import ISIN, d, rated, whole_bond
 from watchlist_help import running
-from werkzeug.wrappers import Response
 
 BUILT = (
     "createBond",

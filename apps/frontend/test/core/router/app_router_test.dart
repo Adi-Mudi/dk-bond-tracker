@@ -4,7 +4,7 @@ import 'package:app/core/widgets/app_frame.dart';
 import 'package:app/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:app/core/utils/state.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 Future<void> open(WidgetTester tester) async {
@@ -31,7 +31,7 @@ Future<void> open(WidgetTester tester) async {
   });
   addTearDown(router.dispose);
   await tester.pumpWidget(
-    ProviderScope(
+    StateScope(
       child: MaterialApp.router(
         theme: appTheme,
         localizationsDelegates: AppLocalizations.localizationsDelegates,

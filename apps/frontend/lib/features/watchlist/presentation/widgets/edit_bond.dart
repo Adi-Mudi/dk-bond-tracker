@@ -17,7 +17,7 @@ import 'package:app/l10n/app_localizations.dart';
 
 /// Edit target: the add form with the values of a saved bond. It has its own
 /// state, so a half filled add form stays as it is.
-class EditBond extends ConsumerWidget {
+class EditBond extends ReadingWidget {
   const EditBond(this.id, {super.key});
 
   final String id;
@@ -29,7 +29,7 @@ class EditBond extends ConsumerWidget {
       site.maturityDate == null;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context, StateReader ref) {
     final loaded = ref.watch(savedBondProvider(id));
     final bond = loaded.value;
     if (loaded.hasError || bond == null) {
@@ -42,7 +42,7 @@ class EditBond extends ConsumerWidget {
             )
           : const LoadingCards(count: 1);
     }
-    return ProviderScope(
+    return StateScope(
       overrides: [
         ownValuesProvider.overrideWith(
           () => OwnValuesController(
@@ -66,16 +66,16 @@ class EditBond extends ConsumerWidget {
   }
 }
 
-class _EditForm extends ConsumerStatefulWidget {
+class _EditForm extends ReadingStatefulWidget {
   const _EditForm(this.bond);
 
   final SavedBond bond;
 
   @override
-  ConsumerState<_EditForm> createState() => _EditFormState();
+  ReadingState<_EditForm> createState() => _EditFormState();
 }
 
-class _EditFormState extends ConsumerState<_EditForm> {
+class _EditFormState extends ReadingState<_EditForm> {
   late final SavedBond _bond = widget.bond;
   late final _isin = TextEditingController(text: _bond.isin);
   final _isinFocus = FocusNode();

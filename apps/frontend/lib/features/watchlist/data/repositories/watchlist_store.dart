@@ -354,12 +354,12 @@ class WatchlistStore implements WatchlistRepository {
   );
 }
 
-final watchlistRepositoryProvider = Provider<WatchlistRepository>(
+final watchlistRepositoryProvider = SharedProvider<WatchlistRepository>(
   (ref) => WatchlistStore(ref.watch(apiProvider)),
 );
 
 /// The key of one write; a repeat with the same key stores nothing twice.
-final newKeyProvider = Provider<String Function()>(
+final newKeyProvider = SharedProvider<String Function()>(
   (ref) =>
       () => randomKey(Random.secure()),
 );

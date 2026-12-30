@@ -6,14 +6,19 @@ from typing import Any
 
 import waitress
 
+from backend.src.shared.config import Serving
+
 __all__ = ["create_server"]
 
 
 def create_server(
-    app: Any, refusal: Callable[[Any, int], tuple[int, list[tuple[str, str]], bytes]], **options: Any
+    app: Any,
+    refusal: Callable[[Any, int], tuple[int, list[tuple[str, str]], bytes]],
+    port: int,
+    how: Serving,
 ) -> Any:
     """`refusal` writes the answer to a request that is so broken that the app never sees it."""
-    server = waitress.create_server(app, **options)
+    server = waitress.create_server(app, host=how.host, port=port, threads=how.threads, ident=how.name)
     channel = server.channel_class
 
     def execute(task: Any) -> None:

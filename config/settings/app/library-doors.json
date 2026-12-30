@@ -2,10 +2,10 @@
   "id": "library-doors",
   "kind": "library_doors",
   "title": "The one file that may import each outside library",
-  "version": "0.1.0-dev.1+one-door-for-each-library",
+  "version": "0.1.0-dev.2+the-tests-have-doors-too",
   "date": "2026-12-30",
   "owner": "the Developer",
-  "rule": "config/scripts/check_wrappers.py stops a change that imports a library in another file; a new library gets its door here",
+  "rule": "config/scripts/check_wrappers.py stops a change that imports a library in another file; a new library gets its door here; a test uses the same doors, and test_doors names the one test file that puts something invented in the place of a library; tools are the libraries that only test",
   "app": {
     "own": [
       "app",
@@ -21,6 +21,16 @@
       "local_auth": "apps/frontend/lib/core/storage/phone_lock.dart",
       "path_provider": "apps/frontend/lib/core/storage/app_folder.dart",
       "serious_python": "apps/frontend/lib/core/network/python_engine.dart"
+    },
+    "tools": [
+      "flutter_test",
+      "integration_test"
+    ],
+    "test_doors": {
+      "flutter_secure_storage": "apps/frontend/test/core/storage/secret_store_test.dart",
+      "flutter_secure_storage_platform_interface": "apps/frontend/test/core/storage/secret_store_test.dart",
+      "http": "apps/frontend/test/core/network/web_double.dart",
+      "local_auth_platform_interface": "apps/frontend/test/widget_test.dart"
     }
   },
   "engine": {
@@ -35,6 +45,18 @@
       "openapi_schema_validator": "apps/backend/src/shared/http/contract.py",
       "waitress": "apps/backend/src/shared/web_server.py",
       "werkzeug": "apps/backend/src/shared/web.py"
+    },
+    "tools": [
+      "hypothesis",
+      "jsonschema",
+      "pytest",
+      "schemathesis",
+      "yaml"
+    ],
+    "test_doors": {
+      "httpx": "apps/backend/tests/web_double.py",
+      "openapi_schema_validator": "apps/backend/tests/test_feat242_question_checks.py",
+      "werkzeug": "apps/backend/tests/request_double.py"
     }
   }
 }

@@ -12,12 +12,12 @@ import pytest
 import yaml
 from backend.src.app import build
 from backend.src.shared import logging as log
-from backend.src.shared.config import Settings
+from backend.src.shared.config import Serving, Settings
 from backend.src.shared.errors import AppError, RateLimited, Refused, ValidationFailed
 from backend.src.shared.http.unread import refused_by_the_server
 from backend.src.shared.web_server import create_server
+from request_double import HTTPException, default_exceptions
 from stored import CHANGELOG, ROOT, copy_ready
-from werkzeug.exceptions import HTTPException, default_exceptions
 
 SOURCE = ROOT / "apps/backend/src"
 WRONG = [{}, {"X-DKBT-Nonce": ""}, {"X-DKBT-Nonce": "x" * 43}]
@@ -213,7 +213,7 @@ BROKEN = {
 
 @pytest.fixture
 def port(app):
-    server = create_server(app, refused_by_the_server, host="127.0.0.1", port=0, threads=1, ident=None)
+    server = create_server(app, refused_by_the_server, 0, Serving(threads=1))
     threading.Thread(target=server.run, daemon=True).start()
     yield server.effective_port
     server.close()

@@ -8,7 +8,7 @@ import 'package:app/core/utils/state.dart';
 /// A short line that goes away by itself; [Toast.about] is what it speaks of.
 typedef Toast = ({String text, String? about});
 
-class ToastController extends Notifier<Toast?> {
+class ToastController extends Store<Toast?> {
   static const time = Duration(seconds: 3);
 
   Timer? _end;
@@ -27,7 +27,7 @@ class ToastController extends Notifier<Toast?> {
   }
 }
 
-final toastProvider = NotifierProvider<ToastController, Toast?>(
+final toastProvider = StoreProvider<ToastController, Toast?>(
   ToastController.new,
 );
 

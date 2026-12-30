@@ -12,8 +12,8 @@ from contextlib import closing
 from pathlib import Path
 from types import SimpleNamespace
 
-import httpx
 import pytest
+import web_double
 import yaml
 
 ROOT = Path(__file__).resolve().parents[3]
@@ -61,7 +61,9 @@ class Websites:
 def engine(tmp_path):
     websites = Websites()
     log.start(tmp_path, "INFO")
-    app = build(Settings.from_env({"DKBT_DATA_DIR": str(tmp_path)}), CHANGELOG, transport=httpx.MockTransport(websites))
+    app = build(
+        Settings.from_env({"DKBT_DATA_DIR": str(tmp_path)}), CHANGELOG, transport=web_double.MockTransport(websites)
+    )
     yield app, {"X-DKBT-Nonce": (tmp_path / "run/nonce").read_text()}, websites, tmp_path
     log.stop()
 

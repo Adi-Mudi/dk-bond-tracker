@@ -32,7 +32,7 @@ class EditDrafts {
   void dispose() => [..._all.keys].forEach(forget);
 }
 
-final editDraftsProvider = Provider<EditDrafts>((ref) {
+final editDraftsProvider = SharedProvider<EditDrafts>((ref) {
   final drafts = EditDrafts();
   ref.onDispose(drafts.dispose);
   return drafts;

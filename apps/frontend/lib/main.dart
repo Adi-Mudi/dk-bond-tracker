@@ -28,7 +28,7 @@ void main() {
   WidgetsBinding.instance.addPostFrameCallback((_) => logStart(_log));
   LicenseRegistry.addLicense(fontLicences);
   runApp(
-    ProviderScope(
+    StateScope(
       overrides: [
         apiProvider.overrideWithValue(
           EngineApi(

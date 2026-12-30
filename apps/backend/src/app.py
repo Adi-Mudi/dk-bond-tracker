@@ -22,7 +22,7 @@ from backend.src.features.watchlist.controller import add_watchlist
 from backend.src.features.watchlist.service import WatchlistService
 from backend.src.shared import jobs
 from backend.src.shared import logging as log
-from backend.src.shared.config import BIND_HOST, ConfigError, Settings
+from backend.src.shared.config import ConfigError, Serving, Settings
 from backend.src.shared.db import Database, StorageFull
 from backend.src.shared.health import add_health
 from backend.src.shared.http import create_app
@@ -126,7 +126,7 @@ def run(changelog: Path) -> int:
         log.event("db_open_failed", excType=type(e).__name__)
         return 3
     try:
-        server = create_server(app, refused_by_the_server, host=BIND_HOST, port=settings.port, threads=4, ident=None)
+        server = create_server(app, refused_by_the_server, settings.port, Serving())
     except OSError:
         log.event("startup_failed", key="DKBT_PORT")
         return 4

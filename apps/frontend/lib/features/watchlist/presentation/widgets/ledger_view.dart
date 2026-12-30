@@ -17,7 +17,7 @@ import 'package:app/features/watchlist/presentation/widgets/share_sheet.dart';
 import 'package:app/l10n/app_localizations.dart';
 
 /// The list of the watched bonds, one card for each company.
-class Ledger extends ConsumerStatefulWidget {
+class Ledger extends ReadingStatefulWidget {
   const Ledger({this.start = 0, this.onMoved, super.key});
 
   /// Where the list stands when it opens.
@@ -25,10 +25,10 @@ class Ledger extends ConsumerStatefulWidget {
   final ValueChanged<double>? onMoved;
 
   @override
-  ConsumerState<Ledger> createState() => _LedgerState();
+  ReadingState<Ledger> createState() => _LedgerState();
 }
 
-class _LedgerState extends ConsumerState<Ledger> {
+class _LedgerState extends ReadingState<Ledger> {
   late final _scroll = ScrollController(initialScrollOffset: widget.start);
   var _far = false;
 
@@ -211,11 +211,11 @@ class _EndButton extends StatelessWidget {
   );
 }
 
-class _SyncNote extends ConsumerWidget {
+class _SyncNote extends ReadingWidget {
   const _SyncNote();
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context, StateReader ref) {
     final words = AppLocalizations.of(context);
     final view = ref.watch(syncProvider);
     final store = ref.read(syncProvider.notifier);

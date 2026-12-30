@@ -4,8 +4,8 @@ import json
 import re
 
 from attack_engine import Ready, contract, reached
+from request_double import Client
 from sources import ROOT
-from werkzeug.test import Client
 
 
 def ask_all(engine, app):

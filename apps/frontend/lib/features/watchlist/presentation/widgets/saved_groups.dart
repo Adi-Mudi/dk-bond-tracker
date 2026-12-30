@@ -35,13 +35,13 @@ const _gap = SizedBox(height: AppSpace.s);
 
 /// The groups A, B, C and D of the Add form with a saved bond, only for
 /// reading (FE-D-49).
-class SavedGroups extends ConsumerWidget {
+class SavedGroups extends ReadingWidget {
   const SavedGroups(this.bond, {super.key});
 
   final SavedBond bond;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context, StateReader ref) {
     final groups = _Groups(
       AppLocalizations.of(context),
       bond,

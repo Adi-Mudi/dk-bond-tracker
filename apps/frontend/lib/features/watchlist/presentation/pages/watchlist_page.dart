@@ -17,14 +17,14 @@ import 'package:app/features/watchlist/presentation/widgets/edit_bond.dart';
 import 'package:app/features/watchlist/presentation/widgets/ledger_view.dart';
 import 'package:app/l10n/app_localizations.dart';
 
-class WatchlistPage extends ConsumerStatefulWidget {
+class WatchlistPage extends ReadingStatefulWidget {
   const WatchlistPage({super.key});
 
   @override
-  ConsumerState<WatchlistPage> createState() => _WatchlistPageState();
+  ReadingState<WatchlistPage> createState() => _WatchlistPageState();
 }
 
-class _WatchlistPageState extends ConsumerState<WatchlistPage> {
+class _WatchlistPageState extends ReadingState<WatchlistPage> {
   final _isin = MarkedTextController((text) {
     final slip = slipToShow(text);
     return slip == null ? null : (from: slip.from, to: slip.to);
@@ -159,11 +159,11 @@ class _WatchlistPageState extends ConsumerState<WatchlistPage> {
 }
 
 /// Undo of a dismissed alert, and the line after a copy.
-class _Toasts extends ConsumerWidget {
+class _Toasts extends ReadingWidget {
   const _Toasts();
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context, StateReader ref) {
     final words = AppLocalizations.of(context);
     final toast = ref.watch(toastProvider);
     final undo = ref.watch(ledgerProvider.select((view) => view.undo));

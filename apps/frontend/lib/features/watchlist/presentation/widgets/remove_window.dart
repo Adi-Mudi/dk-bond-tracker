@@ -26,16 +26,16 @@ Future<bool> showRemoveWindow(BuildContext context, SavedBond bond) async =>
     ) ??
     false;
 
-class _RemoveWindow extends ConsumerStatefulWidget {
+class _RemoveWindow extends ReadingStatefulWidget {
   const _RemoveWindow(this.bond);
 
   final SavedBond bond;
 
   @override
-  ConsumerState<_RemoveWindow> createState() => _RemoveWindowState();
+  ReadingState<_RemoveWindow> createState() => _RemoveWindowState();
 }
 
-class _RemoveWindowState extends ConsumerState<_RemoveWindow> {
+class _RemoveWindowState extends ReadingState<_RemoveWindow> {
   static const _length = 12;
 
   final _isin = TextEditingController();

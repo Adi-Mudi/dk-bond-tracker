@@ -5,8 +5,8 @@ import json
 import runpy
 import shutil
 
-import httpx
 import pytest
+import web_double
 from backend.src.features.sync.gateways import FOLDER
 from backend.src.features.sync.gateways.client import APPROVED_HOSTS, Caller, Deadline
 from backend.src.features.sync.gateways.config import load, page
@@ -25,7 +25,7 @@ problems = runpy.run_path(str(ROOT / "config/scripts/check_time_plan.py"))["prob
 
 def ask_often(answer, times, config=CONFIG):
     site = Website(answer)
-    caller = Caller(httpx.MockTransport(site))
+    caller = Caller(web_double.MockTransport(site))
     for number in range(times):
         try:
             caller.get(config, PAGE, {"isin": str(number)}, Deadline(30.0))
@@ -36,7 +36,7 @@ def ask_often(answer, times, config=CONFIG):
 
 @pytest.mark.parametrize("calls", [1, 10, 100, 400])
 def test_FEAT009_XC15_TC192_the_repeats_add_at_most_a_tenth_and_the_reserve(quick_waits, calls):
-    asked = ask_often(lambda request: httpx.Response(503), calls)
+    asked = ask_often(lambda request: web_double.Response(503), calls)
     assert calls < asked <= calls + calls // 10 + 2
 
 
@@ -45,14 +45,14 @@ def test_FEAT009_XC15_TC192_answers_do_not_save_up_more_than_two_repeats(quick_w
 
     def down_after_a_hundred(request):
         seen.append(1)
-        return reply({}) if len(seen) <= 100 else httpx.Response(503)
+        return reply({}) if len(seen) <= 100 else web_double.Response(503)
 
     assert ask_often(down_after_a_hundred, 105) == 105 + 2
 
 
 def test_FEAT009_XC15_TC192_each_website_has_its_own_repeats(quick_waits):
-    site = Website(lambda request: httpx.Response(503))
-    caller = Caller(httpx.MockTransport(site))
+    site = Website(lambda request: web_double.Response(503))
+    caller = Caller(web_double.MockTransport(site))
     for code in ("one", "one", "two"):
         with pytest.raises(SourceFailed):
             caller.get(dataclasses.replace(CONFIG, code=code), PAGE, {"isin": "A"}, Deadline(30.0))
@@ -60,20 +60,20 @@ def test_FEAT009_XC15_TC192_each_website_has_its_own_repeats(quick_waits):
 
 
 def test_FEAT009_XC15_TC192_without_a_repeat_left_a_short_wait_goes_to_the_app(quick_waits):
-    site = Website(lambda request: httpx.Response(503))
-    caller = Caller(httpx.MockTransport(site))
+    site = Website(lambda request: web_double.Response(503))
+    caller = Caller(web_double.MockTransport(site))
     with pytest.raises(SourceFailed):
         caller.get(CONFIG, PAGE, {"isin": "A"}, Deadline(30.0))
-    site.answer = lambda request: httpx.Response(429, headers={"Retry-After": "2"})
+    site.answer = lambda request: web_double.Response(429, headers={"Retry-After": "2"})
     with pytest.raises(SourceFailed) as failed:
         caller.get(CONFIG, PAGE, {"isin": "B"}, Deadline(30.0))
     assert (failed.value.kind, failed.value.retry_after, len(site.calls)) == ("rate_limited", 2, 4)
 
 
-@pytest.mark.parametrize("limits", [None, httpx.Timeout(5, read=None), httpx.Timeout(5, connect=None)])
+@pytest.mark.parametrize("limits", [None, web_double.Timeout(5, read=None), web_double.Timeout(5, connect=None)])
 def test_FEAT009_XC45_TC193_a_call_without_a_time_limit_is_refused(limits):
     site = Website(lambda request: reply({}))
-    with web_client.open_client(httpx.MockTransport(site)) as client:
+    with web_client.open_client(web_double.MockTransport(site)) as client:
         with pytest.raises(web_client.NoTimeLimit):
             client.get("https://nsdl.com/a", timeout=limits)
         with pytest.raises(web_client.NoTimeLimit):

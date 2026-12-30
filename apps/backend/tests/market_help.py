@@ -5,7 +5,7 @@ import datetime as dt
 import io
 import zipfile
 
-import httpx
+import web_double
 from backend.src.features.sync.gateways.nse import day_files
 from backend.src.features.sync.liquidity import before
 from backend.src.features.sync.market import Market
@@ -60,12 +60,12 @@ class Nse:
             answer = answer.pop(0) if answer else None
         if isinstance(answer, Exception):
             raise answer
-        if isinstance(answer, httpx.Response):
+        if isinstance(answer, web_double.Response):
             return answer
         if isinstance(answer, int):
-            return httpx.Response(answer)
+            return web_double.Response(answer)
         rows = [(BOND, 10, 2)] if on in self.traded else []
-        return httpx.Response(200, content=answer or day_file(on, *rows))
+        return web_double.Response(200, content=answer or day_file(on, *rows))
 
     def sleep(self, seconds):
         self.seconds += seconds
@@ -74,7 +74,7 @@ class Nse:
         return self.seconds
 
     def market(self, database):
-        return Market(database, httpx.MockTransport(self), self.sleep, self.clock)
+        return Market(database, web_double.MockTransport(self), self.sleep, self.clock)
 
 
 def read(market):

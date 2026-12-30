@@ -52,11 +52,11 @@ Future<bool> showRiskWindow(BuildContext context) async =>
     ) ??
     false;
 
-class _RiskWindow extends ConsumerWidget {
+class _RiskWindow extends ReadingWidget {
   const _RiskWindow();
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context, StateReader ref) {
     // The app was left: the window goes, nothing is saved.
     ref.listen(saveProvider.select((view) => view.wait == null), (_, gone) {
       final open = ModalRoute.of(context)?.isCurrent ?? false;

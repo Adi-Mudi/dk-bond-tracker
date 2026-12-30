@@ -5,7 +5,7 @@ import 'package:app/features/watchlist/domain/entities/watched_bond.dart';
 import 'package:app/features/watchlist/domain/repositories/watchlist_repository.dart';
 import 'package:app/features/watchlist/presentation/state/own_values.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:app/core/utils/state.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'feat009_fetch_test.dart'
@@ -189,7 +189,7 @@ void main() {
         tester,
         facts: {'maturityDate': website.isEmpty ? null : website},
       );
-      final container = ProviderScope.containerOf(tester.element(save));
+      final container = StateScope.containerOf(tester.element(save));
       container
           .read(ownValuesProvider.notifier)
           .start(

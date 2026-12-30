@@ -17,11 +17,11 @@ import 'package:app/features/watchlist/presentation/widgets/remove_window.dart';
 import 'package:app/l10n/app_localizations.dart';
 import 'package:app/main.dart' as app;
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:app/core/utils/state.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
-import 'package:path_provider/path_provider.dart';
-import 'package:serious_python/serious_python.dart';
+import 'package:app/core/storage/app_folder.dart';
+import 'package:app/core/network/python_engine.dart';
 
 const fine = 'INE000X07011';
 const sameCompany = 'INE000X07029';
@@ -135,20 +135,13 @@ Future<void> type(WidgetTester tester, Finder field, String text) async {
   await rest(tester);
 }
 
-final ownEngine = Engine(
-  dataDir: data,
-  port: ownPort,
-  run: (environment) async {
-    final problem = await SeriousPython.run(environmentVariables: environment);
-    if (problem != null) throw StateError(problem);
-  },
-);
+final ownEngine = Engine(dataDir: data, port: ownPort, run: runPython);
 
 /// The app of main.dart, only with [ownEngine] and without a look at the network.
 void startApart() {
   late Future<String> started;
   runApp(
-    ProviderScope(
+    StateScope(
       overrides: [
         apiProvider.overrideWithValue(
           EngineApi(
@@ -547,7 +540,7 @@ void realLock() {
 Future<void> main() async {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
   WidgetController.hitTestWarningShouldBeFatal = true;
-  final support = await getApplicationSupportDirectory();
+  final support = await appFolder();
   data = ownFolder.isEmpty ? support : Directory('${support.path}/$ownFolder');
   final part = File('${data.path}/journey-part').readAsStringSync().trim();
   switch (part) {

@@ -14,8 +14,7 @@ from pathlib import Path
 import jsonschema
 import pytest
 import yaml
-from flask import request
-from werkzeug.exceptions import BadRequest, NotAcceptable, UnsupportedMediaType
+from request_double import BadRequest, NotAcceptable, UnsupportedMediaType, request
 
 ROOT = Path(__file__).resolve().parents[3]
 sys.path[:0] = [str(ROOT / "apps"), str(ROOT / "tools/db-changelog")]

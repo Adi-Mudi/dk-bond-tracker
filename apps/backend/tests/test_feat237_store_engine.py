@@ -10,8 +10,8 @@ import sys
 import time
 from decimal import Decimal
 
-import httpx
 import pytest
+import web_double
 from backend.src.app import build
 from backend.src.features.sync import repository, storing
 from backend.src.features.sync.gateways import Engines
@@ -53,7 +53,9 @@ def engine(tmp_path, monkeypatch):
     monkeypatch.setattr("backend.src.features.sync.gateways.load_engines", lambda: Engines(fakes, {}))
     log.start(tmp_path, "INFO")
     app = build(
-        Settings.from_env({"DKBT_DATA_DIR": str(tmp_path)}), CHANGELOG, transport=httpx.MockTransport(lambda _: None)
+        Settings.from_env({"DKBT_DATA_DIR": str(tmp_path)}),
+        CHANGELOG,
+        transport=web_double.MockTransport(lambda _: None),
     )
     nonce = {"X-DKBT-Nonce": (tmp_path / "run/nonce").read_text()}
 

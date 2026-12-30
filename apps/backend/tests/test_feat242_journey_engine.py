@@ -5,9 +5,9 @@ import sqlite3
 import uuid
 from contextlib import closing as closed
 
-import httpx
 import pytest
 import update_data
+import web_double
 from backend.src.app import build
 from backend.src.shared import logging as log
 from backend.src.shared.config import Settings
@@ -33,7 +33,7 @@ def phone(tmp_path):
     assert TEMPLATE.endswith(".json")
     websites = SavedWebsites(template, orders_of(tmp_path))
     log.start(tmp_path, "INFO")
-    app = build(Settings.from_env({"DKBT_DATA_DIR": str(tmp_path)}), CHANGELOG, httpx.MockTransport(websites))
+    app = build(Settings.from_env({"DKBT_DATA_DIR": str(tmp_path)}), CHANGELOG, web_double.MockTransport(websites))
     nonce = (tmp_path / "run/nonce").read_text()
 
     def ask(method, path, body=None, **orders):

@@ -17,4 +17,4 @@ Future<bool> shareByPhone(Uint8List picture, String text) async {
   }
 }
 
-final phoneShareProvider = Provider<PhoneShare>((ref) => shareByPhone);
+final phoneShareProvider = SharedProvider<PhoneShare>((ref) => shareByPhone);

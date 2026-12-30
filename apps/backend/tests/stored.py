@@ -7,7 +7,7 @@ from decimal import Decimal
 from functools import cache
 from pathlib import Path
 
-import httpx
+import web_double
 from backend.src.features.maintenance.service import starting_rows
 from backend.src.features.sync import storing
 from backend.src.features.sync.gateways import load_engines
@@ -91,12 +91,12 @@ class Phone:
         self.now = dt.datetime(2026, 12, 20, 12, tzinfo=INDIA)
         self.step = dt.timedelta(minutes=1)
         self.downloads = 0
-        self.lists = Caller(httpx.MockTransport(self.give_list))
+        self.lists = Caller(web_double.MockTransport(self.give_list))
         monkeypatch.setattr(storing, "now", lambda: self.now)
 
     def give_list(self, _):
         self.downloads += 1
-        return httpx.Response(200, content=b"{}", headers={"Content-Type": "application/json"})
+        return web_double.Response(200, content=b"{}", headers={"Content-Type": "application/json"})
 
     def read_list(self, config, session):
         page = replace(next(iter(config.pages.values())), path="/list", query={}, kind="json", keep_minutes=60)

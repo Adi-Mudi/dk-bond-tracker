@@ -3,7 +3,7 @@ import runpy
 import sys
 from pathlib import Path
 
-import httpx
+import web_double
 
 ROOT = Path(__file__).resolve().parents[3]
 sys.path[:0] = [str(ROOT / "apps")]
@@ -32,8 +32,8 @@ def engine(name):
 
 def ask(name, subject, answer, deadline=None):
     website = Website(answer)
-    return engine(name).look_up(subject, Caller(httpx.MockTransport(website)), deadline), website
+    return engine(name).look_up(subject, Caller(web_double.MockTransport(website)), deadline), website
 
 
 def reply(body, status=200, headers=JSON):
-    return httpx.Response(status, content=json.dumps(body).encode(), headers=headers)
+    return web_double.Response(status, content=json.dumps(body).encode(), headers=headers)

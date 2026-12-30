@@ -2,8 +2,8 @@ import datetime as dt
 import json
 from decimal import Decimal
 
-import httpx
 import pytest
+import web_double
 from backend.src.features.sync.gateways import FOLDER, load_engine
 from backend.src.features.sync.gateways.client import Caller
 from backend.src.features.sync.rules import Rating, SourceFacts, SourceFailed, Subject
@@ -85,7 +85,7 @@ def page(name, sample):
 
 
 def html(body, status=200):
-    return httpx.Response(status, content=body.encode(), headers={"Content-Type": "text/html"})
+    return web_double.Response(status, content=body.encode(), headers={"Content-Type": "text/html"})
 
 
 def website(name, sample, body=None):
@@ -95,7 +95,7 @@ def website(name, sample, body=None):
             return reply(json.loads((SAMPLES / name / f"{sample}__search.json").read_text(encoding="utf-8")))
         if path == "/sitemap.xml":
             listed = (SAMPLES / name / "list.xml").read_bytes()
-            return httpx.Response(200, content=listed, headers={"Content-Type": "application/xml"})
+            return web_double.Response(200, content=listed, headers={"Content-Type": "application/xml"})
         return html(body or page(name, sample))
 
     return answer
@@ -166,7 +166,7 @@ def test_FEAT009_XC40_TC161_the_sign_in_page_is_named_and_the_website_left_alone
     assert "AAA" in body
     assert "Tata Motors" in body
     site = Website(website("indiabonds", "perpetual", body))
-    caller = Caller(httpx.MockTransport(site))
+    caller = Caller(web_double.MockTransport(site))
     engine = load_engine(FOLDER / "indiabonds")
     for _ in range(2):
         with pytest.raises(SourceFailed) as failed:

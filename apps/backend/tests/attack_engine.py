@@ -17,9 +17,11 @@ sys.path[:0] = [str(Path(__file__).resolve().parent)]
 import conftest
 import pytest
 from backend.src.features.sync.market import Market
+from backend.src.shared.config import Serving
+from backend.src.shared.http.unread import refused_by_the_server
+from backend.src.shared.web_server import create_server
 from contract_help import CONTRACTS, page, whole
 from stored import ISIN, d, rated, whole_bond
-from waitress import serve
 from watchlist_help import running, tap
 
 BOND, REMOVED, ALERT = "BONDTHATISTHERE", "BONDTOREMOVE", "ALERTTHATISTHERE"
@@ -147,7 +149,8 @@ def main():
         with running(folder, patch) as engine:
             (folder / "contract.json").write_text(json.dumps(contract(engine)))
             (folder / "nonce.txt").write_text(engine.nonce["X-DKBT-Nonce"])
-            serve(Ready(engine, folder, sys.argv[2:] == ["fault"]), host="127.0.0.1", port=5000, threads=4)
+            asked = Ready(engine, folder, sys.argv[2:] == ["fault"])
+            create_server(asked, lambda _, found: refused_by_the_server(engine.app, found), 5000, Serving()).run()
 
 
 def reached(folder):
