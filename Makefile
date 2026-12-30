@@ -72,6 +72,7 @@ check:   ## records, locks, versions and folders
 	$(PY) tools/stack/gen_part_pages.py --check
 	$(PY) config/scripts/check_supply_chain.py
 	$(PY) config/scripts/check_origin.py
+	$(PY) config/scripts/copy_sources.py
 	$(PY) config/scripts/check_records.py --rules
 	$(PY) config/scripts/check_closed_faults.py
 	$(PY) docs/reviews/requirements/gen_glossary.py --check

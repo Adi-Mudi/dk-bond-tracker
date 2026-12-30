@@ -234,3 +234,17 @@ def test_the_real_file_is_complete():
     now = {key: v for key, v in lib.direct(lambda p: (ROOT / p).read_text(encoding="utf-8")).items() if key[0] != "gradle"}
     assert lib.file_gaps(book, now, lib.day(book["reviews"][-1]["date"])) == []
     assert "check_library_changes.py --base" in (ROOT / ".github/workflows/tracking-check.yml").read_text(encoding="utf-8")
+
+
+def test_a_package_after_a_part_of_flutter_is_not_skipped():
+    lock = """packages:
+  flutter:
+    dependency: "direct main"
+    source: sdk
+    version: "0.0.0"
+  flutter_lints:
+    dependency: "direct dev"
+    source: hosted
+    version: "6.0.0"
+"""
+    assert lib.locked("apps/frontend/pubspec.lock", lock) == {("pub", "flutter_lints"): "6.0.0"}

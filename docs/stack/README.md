@@ -4,6 +4,7 @@ Stack records, in JSON, checked by `tools/build-plan/check_build_records.py` and
 
 - `stack-register.json`: every tool and package with its exact version, licence, decision and the files that pin it
 - `part-pages.json`, `part-answers.json`: one signed page for each new part, and the answers that all parts of a kind share
+- `source-list.json`: the address and fingerprint of the source of Flutter, Python and every library in the app; the copies wait for the Developer's yes, `config/scripts/copy_sources.py`
 - `part-pages-in-use.json`: the pages of the parts that were in use before, written by `tools/stack/gen_part_pages.py`; a signature counts for one version
 - `decision-matrix.json`: options, scores and reasons; `tools/stack/gen_decisions.py` writes the decision records of the parts from it; the numbers of the requirements stand in the register
 - `library-judgements.json`: by hand for each part: our use, unsafe settings, days to replace it, and why a part with a bad mark stays

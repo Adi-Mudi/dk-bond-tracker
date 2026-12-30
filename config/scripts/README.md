@@ -22,6 +22,7 @@
 - `check_records.py`: this code changes, so this record changes in the same pull request; the list is `docs/build/change-rules.json`. `--rules` looks at the list, `--pull` at a pull request, `--release` writes the list of changes, records and reasons for the release text. Without a record a pull request gives one of four reasons.
 - `check_red_first.py --kind python|app`: runs the tests of each repair (`fix` commit) on the code before it; when none is red there, the test does not show the mistake.
 - `check_origin.py [--verify|--write]`: the makers' signatures of the Python and Android packages (`docs/security/origins.json`); `--write` reads who signs each package today.
+- `copy_sources.py [--write|--store]`: the list of the sources of Flutter, Python and every library in the app, at our versions (`docs/stack/source-list.json`); `--write` reads new versions, `--store` copies them, once the Developer has said where.
 - `check_drawings.sh [write]`: checks the architecture model and compares its pictures with what it draws; `write` draws them again.
 - `pack_engine.py pack FOLDER [journeys]`, `pack_engine.py check [journeys] APP.apk …`: packs the engine for the app from the one list in `apps/backend/src/shared/packed.py`, and looks if every file is inside the finished app; `build_android.sh` calls both, and a missing file ends the build.
 - `check_built_app.py APP.apk`: the finished app is not larger than 60 MB, has only the written permissions and parts, went through R8 and holds no debug symbols; `security.sh apk` calls it for every release.

@@ -112,7 +112,7 @@ def locked(name, text):
         found = json.loads(text)["packages"] if text else {}
         return {("npm", f"{path.rpartition('node_modules/')[2]}@{one['version']}"): one["version"] for path, one in found.items() if path}
     if name.endswith("pubspec.lock"):
-        blocks = re.findall(r'(?ms)^  (\w+):\n    dependency:.*?source: hosted\n    version: "([^"]+)"', text)
+        blocks = re.findall(r'(?ms)^  (\w+):\n    dependency:(?:(?!^  \w).)*?source: hosted\n    version: "([^"]+)"', text)
         return {("pub", package): version for package, version in blocks}
     return {("pypi", package): version for package, version in engine_packages(text).items()}
 
