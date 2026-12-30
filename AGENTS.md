@@ -66,7 +66,7 @@ Design changes happen ONLY via `stitch edit screen` on the SAME screen chain —
 
 ## Dual-Auditor Dispatch Rule (developer ruling 2026-12-06, changed 2026-12-26 — STRICT)
 
-Two independent auditors check every feature: **AGY** (fast) and **Kimi** (slow, finds what AGY misses). The full audit of all checkpoints has only Kimi, see its own section. OpenCode is not dispatched (Developer 2026-12-22). Order, one step after the other:
+Two independent auditors check every feature: **AGY** (fast) and **Kimi** (slow, finds what AGY misses). The full audit of all checkpoints has one fresh Claude Code for each check, see its own section. OpenCode is not dispatched (Developer 2026-12-22). Order, one step after the other:
 1. The builder is finished with all tests, and the phone tester is finished; the repairs are in.
 2. **AGY** audits everything. Repairs.
 3. The Developer's stop, where the feature has one. Repairs.
@@ -94,10 +94,10 @@ Every checklist audit runs in SMALL batches (about 20–30 checkpoints: one or t
 
 ## Full audit of all checkpoints (Developer 2026-12-30)
 For this audit only, these lines replace the batch size of the Checklist Audit Loop and the order of the Dual-Auditor Dispatch Rule:
-1. **One subtab = one batch.** One main tab at a time. Above 60 checkpoints, several Kimi share a batch by whole groups. Up to 4 subtabs of the same main tab run at once.
-2. **Only Kimi, at least 4 at the same time**, model MiMo-V2.6-Flash from commandcode. No AGY.
+1. **One subtab = one batch.** One main tab at a time. Above 60 checkpoints, several sessions share a batch by whole groups. Up to 4 subtabs of the same main tab run at once.
+2. **One fresh Claude Code session for each check**, in its own visible tab, one at a time, never the builder. No Kimi, no AGY.
 3. Every checkpoint is answered from scratch with a new proof; an old record only shows where to look.
-4. **Two rounds of Kimi for each main tab, no third:** check, repair, check, repair. Before round 2 the builder repairs by root and corrects wrong answers with a proof, under its own name. Round 2, at most 4 new Kimi, answers every repaired point and reads every `n/a`, every correction, every fifth `pass` and the points named by the lead. After it, a new `pass` needs a test or a check as proof. A point that is still not good stays `fail`, and the report shows it with its reason.
+4. **Two rounds for each main tab, no third:** check, repair, check, repair. Before round 2 the builder repairs by root and corrects wrong answers with a proof, under its own name. Round 2 begins only after all repairs are complete and every check is green. One fresh Claude Code session answers every repaired point and reads every `n/a`, every correction, every fifth `pass` and the points named by the lead. After it, a new `pass` needs a test or a check as proof. A point that is still not good stays `fail`, and the report shows it with its reason.
 5. **Full stop after each main tab.** The Developer gets a full report: the numbers before and after, what existed, what was changed, what is still open and why. Only their word starts the next main tab.
 6. A checkpoint of a feature that is not built yet has the reason `later: FEAT-NNN`. It is counted on its own and never as closed. It does not stop the next main tab.
 

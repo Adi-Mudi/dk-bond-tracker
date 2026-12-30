@@ -1,5 +1,8 @@
 """The full audit of the tools kit: one answer file for each subtab in docs/reviews/kit-audit/.
 
+Each round of a main tab is read by one fresh Claude Code session, never the builder. It answers the parts one after the other
+and saves each. Round 2 begins only after all repairs are complete and every check is green.
+
 kit_audit.py write                      creates the missing answer files, every point open; never overwrites one
 kit_audit.py questions TAB N FOLDER     round 1: cuts the open points of a main tab into N parts of whole groups, one question and one answer file each
 kit_audit.py round2 TAB N FOLDER [SUBTAB:ID...]  round 2, the last one: the repaired points, every n/a, every correction of the builder,
