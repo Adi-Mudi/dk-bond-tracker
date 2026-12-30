@@ -1,13 +1,17 @@
 {
  "id": "ADR-0030",
  "title": "Stack: Code security scan",
- "version": "0.1.9+big-updates-alone",
+ "version": "0.1.9+numbers-of-the-requirements",
  "format": "MADR 4.0 fields in JSON",
  "status": "accepted (PROVISIONAL; the Developer signs at the end)",
  "date": "2026-12-21",
  "decision_makers": "Claude (tech lead), delegated 2026-12-17",
  "consulted": "AGY (security), OpenCode (developer)",
  "register_component": "ST-50",
+ "requirements": [
+  "DC-024",
+  "SEC-10"
+ ],
  "decision_outcome": "CodeQL 4.39.7",
  "reason": "follows data from input to use through the engine and also reads the workflow files; free for public projects; results stand on the Security page of GitHub",
  "considered_options": [
@@ -49,7 +53,9 @@
   }
  ],
  "sensitivity": "the choice stays the same when any weight moves by 10 points",
+ "measured": "not measured in the trial; its tests and the checks of every pull request prove that it works",
  "accepted_risk": "does not read Dart: the app is covered by the Flutter analyzer, the import rules and review",
+ "exit_plan": "cost of a change: 4 of 5 (5 = cheap); then the next option of this list",
  "revisit_when": "the project is no longer public, or a scanner for Dart of the same depth exists",
  "matrix": "docs/stack/decision-matrix.json",
  "generated_by": "tools/stack/gen_decisions.py"

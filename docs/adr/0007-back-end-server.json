@@ -1,13 +1,18 @@
 {
  "id": "ADR-0007",
  "title": "Stack: back-end server",
- "version": "0.1.9+big-updates-alone",
+ "version": "0.1.9+numbers-of-the-requirements",
  "format": "MADR 4.0 fields in JSON",
  "status": "accepted (PROVISIONAL; the Developer signs at the end)",
  "date": "2026-12-21",
  "decision_makers": "Claude (tech lead), delegated 2026-12-17",
  "consulted": "AGY (security), OpenCode (developer)",
  "register_component": "ST-08",
+ "requirements": [
+  "DC-023",
+  "IR-002",
+  "NFR-CAP-002"
+ ],
  "decision_outcome": "Waitress 3.0.2",
  "reason": "pure Python, threads in one process, works inside an Android app; Gunicorn needs process forking, which an app may not use",
  "considered_options": [
@@ -49,7 +54,22 @@
   }
  ],
  "sensitivity": "the choice stays the same when any weight moves by 10 points",
+ "measured": [
+  {
+   "record": "docs/stack/engine-spike.json S02.02",
+   "result": "Android 9: all import; a secure web request answers 200; Android 16: same"
+  },
+  {
+   "record": "docs/stack/engine-spike.json S05.02",
+   "result": "all import on arm64-v8a; the secure web request (https, certificate checked) answered 200 in 697 ms in a second run the same day, once the phone had internet (approved by the Developer: \"phone has internet now\"); the trial app was removed again afterwards"
+  },
+  {
+   "record": "docs/stack/engine-spike.json S05.04",
+   "result": "engine start to the first health answer: 1.26 to 1.29 s in starts 2 to 8"
+  }
+ ],
  "accepted_risk": "last release 2024-11-16 and a low maintenance score (4 of 10): accepted, because it listens only on 127.0.0.1 and swapping it is one line",
+ "exit_plan": "cost of a change: 5 of 5 (5 = cheap); then the next option of this list",
  "revisit_when": "any unfixed flaw, or no release by 2027-06-30",
  "matrix": "docs/stack/decision-matrix.json",
  "generated_by": "tools/stack/gen_decisions.py"

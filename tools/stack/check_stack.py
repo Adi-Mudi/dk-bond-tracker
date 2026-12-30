@@ -2,9 +2,9 @@
 
 A difference is: a file that names another version, a range, or no version; a decision record that does not exist; a
 version without a number; a licence that docs/stack/licences.json does not allow; a package in a manifest that the
-register does not list; lock files that do not agree with each other. Exit 1 on any difference.
+register does not list; lock files that do not agree with each other; a part that no requirement needs. Exit 1 on any difference.
 --lock also fails while a component is still pending (used when the stack is locked)."""
-import json, os, re, sys
+import csv, json, os, re, sys
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 reg = json.load(open(os.path.join(ROOT, "docs/stack/stack-register.json"), encoding="utf-8"))
@@ -19,6 +19,9 @@ def text(path):
         return f.read()
 
 
+KNOWN = {r["ID"] for r in csv.DictReader(text("docs/planning/traceability-matrix.csv").splitlines())}
+
+
 def pins(path):
     return dict(re.findall(r"(?m)^([\w.-]+)==([^\s;\\]+)", text(path)))
 
@@ -30,6 +33,9 @@ for c in reg["components"]:
     for k in ("name", "version", "licence", "owner", "decision"):
         if not str(c[k] or "").strip():
             diff.append(f"{c['id']}: no {k}")
+    if not c.get("requirements"):
+        diff.append(f"{c['id']} {c['name']}: no requirement needs it")
+    diff += [f"{c['id']}: {i} is no known requirement" for i in c.get("requirements", []) if i not in KNOWN]
     if c["decision"] and not os.path.isfile(os.path.join(ROOT, c["decision"].split(" (")[0])):
         diff.append(f"{c['id']}: decision record {c['decision']} does not exist")
     elif re.match(r"docs/adr/\d{4}-.*\.json$", c["decision"] or ""):

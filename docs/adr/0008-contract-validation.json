@@ -1,13 +1,17 @@
 {
  "id": "ADR-0008",
  "title": "Stack: contract validation",
- "version": "0.1.9+big-updates-alone",
+ "version": "0.1.9+numbers-of-the-requirements",
  "format": "MADR 4.0 fields in JSON",
  "status": "accepted (PROVISIONAL; the Developer signs at the end)",
  "date": "2026-12-21",
  "decision_makers": "Claude (tech lead), delegated 2026-12-17",
  "consulted": "AGY (security), OpenCode (developer)",
  "register_component": "ST-09, ST-61",
+ "requirements": [
+  "IR-002",
+  "SEC-18"
+ ],
  "decision_outcome": "openapi-core 0.23.1",
  "reason": "checks requests and answers against the frozen OpenAPI 3.1 contract; proved on the phone",
  "considered_options": [
@@ -37,7 +41,22 @@
   }
  ],
  "sensitivity": "the choice stays the same when any weight moves by 10 points",
+ "measured": [
+  {
+   "record": "docs/stack/engine-spike.json S02.02",
+   "result": "Android 9: all import; a secure web request answers 200; Android 16: same"
+  },
+  {
+   "record": "docs/stack/engine-spike.json S03.04",
+   "result": "`openapi.json`, `shared-conventions.json` and `schemas/` are packed together. CI checks the contract itself; the engine skips that check at start (0.8 s saved on the PM's computer)."
+  },
+  {
+   "record": "docs/stack/engine-spike.json S05.02",
+   "result": "all import on arm64-v8a; the secure web request (https, certificate checked) answered 200 in 697 ms in a second run the same day, once the phone had internet (approved by the Developer: \"phone has internet now\"); the trial app was removed again afterwards"
+  }
+ ],
  "accepted_risk": "brings pydantic with native parts: versions are held to those that exist for Android",
+ "exit_plan": "cost of a change: 3 of 5 (5 = cheap); then the next option of this list",
  "revisit_when": "no Android build of a native part for a needed fix",
  "matrix": "docs/stack/decision-matrix.json",
  "generated_by": "tools/stack/gen_decisions.py"

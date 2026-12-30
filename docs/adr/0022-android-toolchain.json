@@ -1,13 +1,18 @@
 {
  "id": "ADR-0022",
  "title": "Stack: Android build tools",
- "version": "0.1.9+big-updates-alone",
+ "version": "0.1.9+numbers-of-the-requirements",
  "format": "MADR 4.0 fields in JSON",
  "status": "accepted (PROVISIONAL; the Developer signs at the end)",
  "date": "2026-12-21",
  "decision_makers": "Claude (tech lead), delegated 2026-12-17",
  "consulted": "AGY (security), OpenCode (developer)",
  "register_component": "ST-20, ST-21, ST-22, ST-23, ST-25, ST-26",
+ "requirements": [
+  "DC-001",
+  "DC-003",
+  "SEC-08"
+ ],
  "decision_outcome": "JDK 21, Android Gradle Plugin 9.1.0, Kotlin 2.4.0, Gradle 9.3.1, SDK 36, NDK 28.2",
  "reason": "the set Flutter 3.47.9 brings and tests; proved by the engine trial on three Android versions and by the release build of the real app on 2026-12-21; the release is stamped on GitHub with apksigner of the Android build-tools 36.0.0 (ST-54)",
  "considered_options": [
@@ -37,7 +42,18 @@
   }
  ],
  "sensitivity": "the choice stays the same when any weight moves by 10 points",
+ "measured": [
+  {
+   "record": "docs/stack/engine-spike.json S02.01",
+   "result": "Android 9: builds, plugin unchanged; APK 47 MB (arm64-v8a), 49 MB (x86_64); Android 16: same build"
+  },
+  {
+   "record": "docs/stack/engine-spike.json S02.08",
+   "result": "Android 9: 66 native files, all 64-bit, all 16 KB; Android 16: same build"
+  }
+ ],
  "accepted_risk": "Kotlin 2.4 support ends 2027-12-03: the upgrade to 2.5 is planned after the first release",
+ "exit_plan": "cost of a change: 4 of 5 (5 = cheap); then the next option of this list",
  "revisit_when": "the next Flutter upgrade, or 180 days before a support end",
  "matrix": "docs/stack/decision-matrix.json",
  "generated_by": "tools/stack/gen_decisions.py"

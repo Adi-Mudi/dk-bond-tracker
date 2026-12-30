@@ -1,6 +1,6 @@
 {
  "id": "stack-decision-matrix",
- "version": "0.1.9-dev.2+big-updates-alone",
+ "version": "0.1.9-dev.3+numbers-of-the-requirements",
  "date": "2026-12-21",
  "scored_by": "Claude (tech lead); reviewers: AGY (security), OpenCode (developer)",
  "method": "pass / fail first (licence, Android support, not discontinued), then 1 (poor) to 5 (best) per criterion; total = sum of weight x score / 100; sensitivity = each weight moved by 10 points up and down, the others scaled",
@@ -10,31 +10,31 @@
    "id": "fit",
    "weight": 30,
    "meaning": "fits the locked design and the contract",
-   "trace": "design locks"
+   "trace": "DC-022, DC-023, DC-014"
   },
   {
    "id": "security",
    "weight": 25,
    "meaning": "security record, policy, safe defaults",
-   "trace": "SEC-07"
+   "trace": "SEC-07, DC-024"
   },
   {
    "id": "upkeep",
    "weight": 20,
    "meaning": "releases, maintainers, publisher",
-   "trace": "NFR maintainability"
+   "trace": "SEC-07, NFR-MNT-001"
   },
   {
    "id": "simple",
    "weight": 15,
    "meaning": "little code and setup for one developer",
-   "trace": "one-person team"
+   "trace": "DC-020"
   },
   {
    "id": "exit",
    "weight": 10,
    "meaning": "cheap to replace",
-   "trace": "reversibility"
+   "trace": "DC-016, DC-020"
   }
  ],
  "areas": [
@@ -76,7 +76,12 @@
    },
    "why": "the locked back-end design is written for Flask, and it passed the trial on the phone; FastAPI needs an async server and more native parts",
    "risk": "none new",
-   "revisit": "a critical flaw unfixed for 30 days, or the read budget of 200 ms is missed"
+   "revisit": "a critical flaw unfixed for 30 days, or the read budget of 200 ms is missed",
+   "measured": [
+    "S02.02",
+    "S05.02",
+    "S05.04"
+   ]
   },
   {
    "adr": "0007",
@@ -109,7 +114,12 @@
    },
    "why": "pure Python, threads in one process, works inside an Android app; Gunicorn needs process forking, which an app may not use",
    "risk": "last release 2024-11-16 and a low maintenance score (4 of 10): accepted, because it listens only on 127.0.0.1 and swapping it is one line",
-   "revisit": "any unfixed flaw, or no release by 2027-06-30"
+   "revisit": "any unfixed flaw, or no release by 2027-06-30",
+   "measured": [
+    "S02.02",
+    "S05.02",
+    "S05.04"
+   ]
   },
   {
    "adr": "0008",
@@ -135,7 +145,12 @@
    },
    "why": "checks requests and answers against the frozen OpenAPI 3.1 contract; proved on the phone",
    "risk": "brings pydantic with native parts: versions are held to those that exist for Android",
-   "revisit": "no Android build of a native part for a needed fix"
+   "revisit": "no Android build of a native part for a needed fix",
+   "measured": [
+    "S02.02",
+    "S03.04",
+    "S05.02"
+   ]
   },
   {
    "adr": "0009",
@@ -161,7 +176,12 @@
    },
    "why": "named by the locked integration design; time limits on by default; proved on the phone (https 200); it brings certifi (ST-62), which the engine reads directly",
    "risk": "no security policy file in its repository",
-   "revisit": "a critical flaw unfixed for 30 days"
+   "revisit": "a critical flaw unfixed for 30 days",
+   "measured": [
+    "S02.02",
+    "S03.05",
+    "S05.02"
+   ]
   },
   {
    "adr": "0010",
@@ -272,7 +292,10 @@
    },
    "why": "uses the Android Keystore; writing our own security code is riskier",
    "risk": "must be proved with the engine's secret bridge (HO-S6-01) in step 3",
-   "revisit": "the proof in step 3 fails"
+   "revisit": "the proof in step 3 fails",
+   "measured": [
+    "S06.01"
+   ]
   },
   {
    "adr": "0014",
@@ -506,7 +529,11 @@
    },
    "why": "the set Flutter 3.47.9 brings and tests; proved by the engine trial on three Android versions and by the release build of the real app on 2026-12-21; the release is stamped on GitHub with apksigner of the Android build-tools 36.0.0 (ST-54)",
    "risk": "Kotlin 2.4 support ends 2027-12-03: the upgrade to 2.5 is planned after the first release",
-   "revisit": "the next Flutter upgrade, or 180 days before a support end"
+   "revisit": "the next Flutter upgrade, or 180 days before a support end",
+   "measured": [
+    "S02.01",
+    "S02.08"
+   ]
   },
   {
    "adr": "0023",

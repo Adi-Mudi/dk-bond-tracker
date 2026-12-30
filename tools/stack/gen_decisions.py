@@ -1,11 +1,28 @@
 """Writes docs/adr/NNNN-*.json (one decision per stack area) from docs/stack/decision-matrix.json and computes totals
 and sensitivity. --check exits 1 when a record is stale or the chosen option does not have the highest total."""
-import json, os, re, sys
+import csv, json, os, re, sys
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 m = json.load(open(os.path.join(ROOT, "docs/stack/decision-matrix.json"), encoding="utf-8"))
 C = m["criteria"]
 W = [c["weight"] for c in C]
+REG = {c["id"]: c for c in json.load(open(os.path.join(ROOT, "docs/stack/stack-register.json"), encoding="utf-8"))["components"]}
+SPIKE = {i["id"]: i for s in json.load(open(os.path.join(ROOT, "docs/stack/engine-spike.json"), encoding="utf-8"))["sections"] for i in s["items"]}
+KNOWN = {r["ID"] for r in csv.DictReader(open(os.path.join(ROOT, "docs/planning/traceability-matrix.csv"), encoding="utf-8"))}
+
+
+def requirements(area):
+    """The numbers of the requirements that need this area: those of its parts in the register."""
+    return sorted({i for part in area["component"].split(", ") for i in REG.get(part, {}).get("requirements", [])})
+
+
+def measured(area):
+    """What the trial on the phone measured, with the place where it stands."""
+    out = []
+    for i in area.get("measured", []):
+        one = SPIKE[i]
+        out.append({"record": f"docs/stack/engine-spike.json {i}", "result": one.get("result") or one.get("text") or f"Android 9: {one['android_9']}; Android 16: {one['android_16']}"})
+    return out or "not measured in the trial; its tests and the checks of every pull request prove that it works"
 
 
 def total(s, w):
@@ -14,10 +31,17 @@ def total(s, w):
 
 def input_errors():
     out = [] if sum(W) == 100 and all(0 < w < 100 for w in W) else ["weights must each lie between 1 and 99 and add up to 100"]
+    for c in C:
+        numbers = [i for i in str(c.get("trace") or "").split(", ") if i]
+        out += [f"weight {c['id']}: {i} is no known requirement" for i in numbers if i not in KNOWN]
+        out += [] if numbers else [f"weight {c['id']}: no requirement"]
     ids = [a["adr"] for a in m["areas"]]
     out += [f"ADR-{i} is used twice" for i in sorted(set(ids)) if ids.count(i) > 1]
     for a in m["areas"]:
         out += [f"ADR-{a['adr']}: {k} is empty" for k in ("area", "component", "chosen", "why", "risk", "revisit") if not str(a.get(k) or "").strip()]
+        out += [f"ADR-{a['adr']}: {i} is no measurement of the trial" for i in a.get("measured", []) if i not in SPIKE]
+        if not requirements(a):
+            out.append(f"ADR-{a['adr']}: no requirement needs it")
         if len(a["options"]) < 2:
             out.append(f"ADR-{a['adr']}: at least two options are needed")
         out += [f"ADR-{a['adr']}: scores of {o} must be {len(C)} whole numbers from 1 to 5" for o, s in a["options"].items()
@@ -51,9 +75,9 @@ for a in m["areas"]:
                 flips.append(f"{c['id']} {d:+d}: {win}")
     rec = {"id": f"ADR-{a['adr']}", "title": f"Stack: {a['area']}", "version": re.sub(r"-dev\.\d+", "", m["version"]), "format": "MADR 4.0 fields in JSON",
            "status": "accepted (PROVISIONAL; the Developer signs at the end)", "date": a.get("date", m["date"]), "decision_makers": "Claude (tech lead), delegated 2026-12-17",
-           "consulted": "AGY (security), OpenCode (developer)", "register_component": a["component"], "decision_outcome": a["chosen"], "reason": a["why"],
+           "consulted": "AGY (security), OpenCode (developer)", "register_component": a["component"], "requirements": requirements(a), "decision_outcome": a["chosen"], "reason": a["why"],
            "considered_options": [{"option": o, "scores": dict(zip([c["id"] for c in C], s)), "total": t[o], "result": "chosen" if o == a["chosen"] else "rejected: lower total"} for o, s in a["options"].items()],
-           "sensitivity": flips or "the choice stays the same when any weight moves by 10 points", "accepted_risk": a["risk"], "revisit_when": a["revisit"],
+           "sensitivity": flips or "the choice stays the same when any weight moves by 10 points", "measured": measured(a), "accepted_risk": a["risk"], "exit_plan": f"cost of a change: {a['options'][a['chosen']][-1]} of 5 (5 = cheap); then the next option of this list", "revisit_when": a["revisit"],
            "matrix": "docs/stack/decision-matrix.json", "generated_by": "tools/stack/gen_decisions.py"}
     p = os.path.join(ROOT, "docs/adr", f"{a['adr']}-{a['slug']}.json")
     text = json.dumps(rec, indent=1, ensure_ascii=False) + "\n"

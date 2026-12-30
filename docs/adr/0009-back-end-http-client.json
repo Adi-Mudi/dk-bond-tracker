@@ -1,13 +1,19 @@
 {
  "id": "ADR-0009",
  "title": "Stack: back-end HTTP client",
- "version": "0.1.9+big-updates-alone",
+ "version": "0.1.9+numbers-of-the-requirements",
  "format": "MADR 4.0 fields in JSON",
  "status": "accepted (PROVISIONAL; the Developer signs at the end)",
  "date": "2026-12-21",
  "decision_makers": "Claude (tech lead), delegated 2026-12-17",
  "consulted": "AGY (security), OpenCode (developer)",
  "register_component": "ST-10, ST-62",
+ "requirements": [
+  "IR-003",
+  "NFR-PERF-003",
+  "SEC-14",
+  "SEC-20"
+ ],
  "decision_outcome": "HTTPX 0.29.0",
  "reason": "named by the locked integration design; time limits on by default; proved on the phone (https 200); it brings certifi (ST-62), which the engine reads directly",
  "considered_options": [
@@ -37,7 +43,22 @@
   }
  ],
  "sensitivity": "the choice stays the same when any weight moves by 10 points",
+ "measured": [
+  {
+   "record": "docs/stack/engine-spike.json S02.02",
+   "result": "Android 9: all import; a secure web request answers 200; Android 16: same"
+  },
+  {
+   "record": "docs/stack/engine-spike.json S03.05",
+   "result": "openapi-core and httpx are imported after the health answer (0.6 to 0.9 s)."
+  },
+  {
+   "record": "docs/stack/engine-spike.json S05.02",
+   "result": "all import on arm64-v8a; the secure web request (https, certificate checked) answered 200 in 697 ms in a second run the same day, once the phone had internet (approved by the Developer: \"phone has internet now\"); the trial app was removed again afterwards"
+  }
+ ],
  "accepted_risk": "no security policy file in its repository",
+ "exit_plan": "cost of a change: 4 of 5 (5 = cheap); then the next option of this list",
  "revisit_when": "a critical flaw unfixed for 30 days",
  "matrix": "docs/stack/decision-matrix.json",
  "generated_by": "tools/stack/gen_decisions.py"

@@ -1,13 +1,17 @@
 {
  "id": "ADR-0012",
  "title": "Stack: app HTTP client",
- "version": "0.1.9+big-updates-alone",
+ "version": "0.1.9+numbers-of-the-requirements",
  "format": "MADR 4.0 fields in JSON",
  "status": "accepted (PROVISIONAL; the Developer signs at the end)",
  "date": "2026-12-21",
  "decision_makers": "Claude (tech lead), delegated 2026-12-17",
  "consulted": "AGY (security), OpenCode (developer)",
  "register_component": "ST-15",
+ "requirements": [
+  "IR-002",
+  "SEC-15"
+ ],
  "decision_outcome": "http 1.7.0",
  "reason": "published by the Dart team; the app only calls its own engine on 127.0.0.1, so extra features are not needed",
  "considered_options": [
@@ -37,7 +41,9 @@
   }
  ],
  "sensitivity": "the choice stays the same when any weight moves by 10 points",
+ "measured": "not measured in the trial; its tests and the checks of every pull request prove that it works",
  "accepted_risk": "none new",
+ "exit_plan": "cost of a change: 5 of 5 (5 = cheap); then the next option of this list",
  "revisit_when": "the app needs upload progress or request interceptors",
  "matrix": "docs/stack/decision-matrix.json",
  "generated_by": "tools/stack/gen_decisions.py"

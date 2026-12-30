@@ -32,7 +32,7 @@ class StackChecks(unittest.TestCase):
         files = {w["file"] for c in reg["components"] for w in c["found_in"]} | {c["decision"].split(" (")[0] for c in reg["components"]}
         files |= {"docs/stack/" + f for f in os.listdir(os.path.join(ROOT, "docs/stack"))} | {"docs/adr/" + f for f in os.listdir(os.path.join(ROOT, "docs/adr"))}
         files |= {B + f for f in ("requirements.txt", "requirements-dev.txt", "requirements.lock", "requirements-dev.lock", "requirements-android.lock", "constraints-android.txt")}
-        files |= {"tools/stack/check_stack.py", "tools/stack/gen_decisions.py"}
+        files |= {"tools/stack/check_stack.py", "tools/stack/gen_decisions.py", "docs/planning/traceability-matrix.csv"}
         for f in files:
             if os.path.isfile(os.path.join(ROOT, f)):
                 os.makedirs(os.path.dirname(os.path.join(self.dir.name, f)), exist_ok=True)
@@ -87,6 +87,8 @@ class StackChecks(unittest.TestCase):
             (REG, c("ST-07", found_in=[], note=""), "no file names it"),
             (REG, c("ST-07", name="other"), "package flask"),
             (REG, c("ST-07", owner=" "), "no owner"),
+            (REG, c("ST-07", requirements=[]), "no requirement needs it"),
+            (REG, c("ST-07", requirements=["NFR-NONE-1"]), "NFR-NONE-1 is no known requirement"),
             ("apps/frontend/pubspec.yaml", lambda t: t + "\ndependency_overrides:\n  http: 1.6.0\n", "dependency_overrides"),
             (B + "requirements-android.lock", lambda t: t.replace("flet-libyaml==0.2.5", "flet-libyaml==0.2.6"), "flet-libyaml"),
             (B + "requirements-dev.lock", lambda t: t + "leftpad==1.0 \\\n    --hash=sha256:" + "0" * 64 + "\n", "leftpad==1.0 was not written by uv"),
@@ -116,6 +118,8 @@ class StackChecks(unittest.TestCase):
         cases = [
             (MATRIX, self.area(why=""), "why is empty"),
             (MATRIX, self.area(risk=" "), "risk is empty"),
+            (MATRIX, self.area(measured=["S99.99"]), "S99.99 is no measurement of the trial"),
+            (REG, self.component("ST-07", requirements=[]), "0006-back-end-framework.json is stale"),
             (MATRIX, self.area(options={chosen: first["options"][chosen]}), "at least two options"),
             (MATRIX, self.area(options={**first["options"], chosen: [99, 5, 5, 5, 5]}), "from 1 to 5"),
             (MATRIX, weights, "weights must"),

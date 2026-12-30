@@ -23,4 +23,4 @@ Never send real bond data, account data, passwords or keys.
 
 ## Supported versions
 
-The latest release tag is supported. Older tags receive fixes at the maintainer's discretion.
+Only the newest release is supported ([decision](docs/adr/0037-five-old-decisions.json)). A weakness is repaired in the next release; older ones get no repair.
