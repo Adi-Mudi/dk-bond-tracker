@@ -1,7 +1,7 @@
 {
  "id": "ADR-0015",
  "title": "Stack: app lock",
- "version": "0.1.9+records-kept-as-json",
+ "version": "0.1.9+facts-of-all-options",
  "format": "MADR 4.0 fields in JSON",
  "status": "accepted (PROVISIONAL; the Developer signs at the end)",
  "date": "2026-12-21",
@@ -13,6 +13,13 @@
   "NFR-MNT-001",
   "SEC-02"
  ],
+ "needs": {
+  "platforms": "Android 9 to 16 on arm64-v8a and x86_64; the web is dropped (AGENTS.md, Platform Scope)",
+  "offline": "must work without internet (NFR-PERF-002)",
+  "size": "the whole download stays at 60 MB or less (app_size_budget)",
+  "speed": "cold start 3.5 s or less, a warm page 2.0 s or less (NFR-PERF-004, NFR-PERF-001)"
+ },
+ "what_we_already_have": "Flutter has nothing for it; Android has BiometricPrompt, which needs a bridge in Kotlin",
  "decision_outcome": "local_auth 3.0.4",
  "reason": "published by the Flutter team; uses Android's own fingerprint and phone PIN screen",
  "considered_options": [
@@ -26,7 +33,41 @@
     "exit": 4
    },
    "total": 4.9,
-   "result": "chosen"
+   "result": "chosen",
+   "way_of_calling": {
+    "mark": 5,
+    "line": "async, null safe; each fault has its own code"
+   },
+   "marks": {
+    "docs": 5,
+    "quality": 5,
+    "answers": 4,
+    "security": 5,
+    "people": 5,
+    "rhythm": 3,
+    "size": 3,
+    "exit": 4,
+    "fit": 5,
+    "known": 5
+   },
+   "packages": [
+    {
+     "name": "local_auth",
+     "version": "3.0.4",
+     "page": "https://github.com/flutter/packages",
+     "maker": "flutter.dev",
+     "safety_score": 8.4,
+     "brings": 7
+    },
+    {
+     "name": "local_auth_platform_interface",
+     "version": "1.1.0",
+     "page": "https://github.com/flutter/packages",
+     "maker": "flutter.dev",
+     "safety_score": 8.4,
+     "brings": 2
+    }
+   ]
   },
   {
    "option": "own BiometricPrompt bridge",
@@ -38,9 +79,55 @@
     "exit": 3
    },
    "total": 3.25,
-   "result": "rejected: lower total"
+   "result": "rejected: lower total",
+   "way_of_calling": {
+    "mark": 3,
+    "line": "async; every fault text is ours to write"
+   },
+   "no_public_facts": "our own code: no maker, no package"
   }
  ],
+ "looked_at_later": {
+  "read_on": "2026-12-31",
+  "options": [
+   {
+    "option": "biometric_signature 14.3.0",
+    "scores": {
+     "fit": 2,
+     "security": 3,
+     "upkeep": 3,
+     "simple": 3,
+     "exit": 3
+    },
+    "total": 2.7,
+    "way_of_calling": {
+     "mark": 3,
+     "line": "async, null safe; made to sign, more than we need"
+    },
+    "marks": {
+     "docs": 5,
+     "quality": 5,
+     "answers": 5,
+     "people": 2,
+     "rhythm": 5,
+     "size": 5,
+     "exit": 4,
+     "fit": 2,
+     "known": 2
+    },
+    "packages": [
+     {
+      "name": "biometric_signature",
+      "version": "14.3.0",
+      "page": "https://github.com/chamodanethra/biometric_signature",
+      "maker": "visionflutter.com",
+      "safety_score": null,
+      "brings": 2
+     }
+    ]
+   }
+  ]
+ },
  "sensitivity": "the choice stays the same when any weight moves by 10 points",
  "measured": "not measured in the trial; its tests and the checks of every pull request prove that it works",
  "accepted_risk": "none new",

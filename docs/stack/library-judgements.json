@@ -1,6 +1,6 @@
 {
  "id": "library-judgements",
- "version": "0.1.0-dev.8+what-draws-on-a-page",
+ "version": "0.1.0-dev.9+facts-of-all-options",
  "date": "2026-12-31",
  "owner": "Claude (tech lead); the risk lines are read by the Developer",
  "rule": "What no public page can tell about the parts of docs/stack/stack-register.json. tools/stack/gen_library_marks.py adds the public facts and writes library-marks.json. fit and known: 1 (poor) to 5 (best); exit_days: days of work to replace the part, estimated. A bad mark (1 or 2) or a part closed by its makers needs the line risk. elsewhere: questions are answered at another place, so the days on GitHub say nothing. on_the_page: what each part that reaches a page offers for writing from right to left, for large letters and for screen readers, with its source and the day of the reading; every other part of the app stands in draws_nothing.",
@@ -41,7 +41,8 @@
    "exit_days": 3,
    "job": "checks the database changes on GitHub; the phone runs the same files with our own small runner",
    "unsafe": "dropAll deletes a database; we never call it, and it only sees a trial database",
-   "tools": "it is a program for GitHub or the computer: its exit code and log show a fault"
+   "tools": "it is a program for GitHub or the computer: its exit code and log show a fault",
+   "support_page": "liquibase"
   },
   "ST-06": {
    "source": "python/cpython",
@@ -56,7 +57,8 @@
    "exact": {
     "file": "apps/backend/python-android.sha256",
     "pattern": "python-build/v([\\d.]+)/"
-   }
+   },
+   "support_page": "python"
   },
   "ST-07": {
    "source": "pallets/flask",
@@ -105,7 +107,8 @@
    "risk": "to leave it means a new database. The low safety score judges only the copy on GitHub; the makers test each line of the code and promise repairs until 2050",
    "run_by": "company",
    "elsewhere": "questions are answered in its own forum, sqlite.org/forum",
-   "tag": "version-{}"
+   "tag": "version-{}",
+   "support_page": "sqlite"
   },
   "ST-12": {
    "source": "flet-dev/serious-python",
@@ -218,7 +221,8 @@
    "newest": {
     "repo": "adoptium/temurin21-binaries",
     "pattern": "jdk-([\\d.+]+)"
-   }
+   },
+   "support_page": "eclipse-temurin"
   },
   "ST-22": {
    "source": "JetBrains/kotlin",
@@ -238,7 +242,8 @@
      "ecosystem": "Maven",
      "name": "org.jetbrains.kotlin:kotlin-stdlib"
     }
-   ]
+   ],
+   "support_page": "kotlin"
   },
   "ST-23": {
    "source": "gradle/gradle",
@@ -249,7 +254,8 @@
    "job": "builds the Android app; Flutter needs it",
    "unsafe": "files without a checksum could be loaded; our list of checksums stops them",
    "tools": "it is a program for GitHub or the computer: its exit code and log show a fault",
-   "risk": "a low safety score, and Flutter cannot build without it. It is not inside the app, and every file it loads has its checksum"
+   "risk": "a low safety score, and Flutter cannot build without it. It is not inside the app, and every file it loads has its checksum",
+   "support_page": "gradle"
   },
   "ST-26": {
    "source": "android/ndk",
@@ -350,7 +356,8 @@
    "exit_days": 3,
    "job": "checks the contract against our rules",
    "unsafe": "a rule file may run code; ours stands in the project",
-   "tools": "it is a program for GitHub or the computer: its exit code and log show a fault"
+   "tools": "it is a program for GitHub or the computer: its exit code and log show a fault",
+   "risk": "it brings 242 packages; all have a checksum and are searched for weaknesses every day, and none is in the app"
   },
   "ST-35": {
    "source": "oasdiff/oasdiff",

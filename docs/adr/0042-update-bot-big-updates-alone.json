@@ -1,7 +1,7 @@
 {
  "id": "ADR-0042",
  "title": "Stack: package update bot, monthly, big updates alone",
- "version": "0.1.9+records-kept-as-json",
+ "version": "0.1.9+facts-of-all-options",
  "format": "MADR 4.0 fields in JSON",
  "status": "accepted (PROVISIONAL; the Developer signs at the end)",
  "date": "2026-12-30",
@@ -11,6 +11,13 @@
  "requirements": [
   "SEC-07"
  ],
+ "needs": {
+  "platforms": "Linux on GitHub and on the computer; never in the app",
+  "offline": "not needed: it runs before a release, not on the phone",
+  "size": "0 MB of the app",
+  "speed": "its job ends within the time limit of its workflow; one pull request within 15 minutes (NFR-MNT-004)"
+ },
+ "what_we_already_have": "pip, pub and Gradle can list newer versions by hand; none opens a pull request",
  "decision_outcome": "Dependabot",
  "reason": "two changes of ADR-0033, both on 2026-12-30: once a month in place of once a week, because dangerous packages are searched every day on their own (weekly.yml); and each big step alone in place of all of a kind together, because it needs its own reading and its own record (docs/stack/library-changes.json). Built into GitHub, needs no app with write access; one file .github/dependabot.yml for pip, pub, gradle and github-actions; monthly, the small updates of a kind together, each big one alone, 7 days of waiting so a harmful new version is usually found first; it only opens pull requests, which pass the same 9 checks and need the Developer's yes",
  "considered_options": [
@@ -24,7 +31,12 @@
     "exit": 5
    },
    "total": 4.75,
-   "result": "chosen"
+   "result": "chosen",
+   "way_of_calling": {
+    "mark": 5,
+    "line": "one settings file"
+   },
+   "no_public_facts": "its parts stand in without_marks of docs/stack/library-judgements.json"
   },
   {
    "option": "Renovate (GitHub app)",
@@ -36,7 +48,32 @@
     "exit": 4
    },
    "total": 4.05,
-   "result": "rejected: lower total"
+   "result": "rejected: lower total",
+   "way_of_calling": {
+    "mark": 4,
+    "line": "one settings file, many choices"
+   },
+   "marks": {
+    "docs": 5,
+    "quality": 5,
+    "answers": 4,
+    "security": 5,
+    "people": 5,
+    "rhythm": 5,
+    "exit": 5,
+    "fit": 4,
+    "known": 3
+   },
+   "packages": [
+    {
+     "name": "renovate",
+     "version": "45.60.2",
+     "page": "https://github.com/renovatebot/renovate",
+     "maker": "renovatebot",
+     "safety_score": 7.5,
+     "brings": null
+    }
+   ]
   },
   {
    "option": "Updates by hand",
@@ -48,7 +85,12 @@
     "exit": 5
    },
    "total": 2.75,
-   "result": "rejected: lower total"
+   "result": "rejected: lower total",
+   "way_of_calling": {
+    "mark": 2,
+    "line": "a list to read each month"
+   },
+   "no_public_facts": "our own work: no maker, no package"
   }
  ],
  "sensitivity": "the choice stays the same when any weight moves by 10 points",

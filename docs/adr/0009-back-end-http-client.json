@@ -1,7 +1,7 @@
 {
  "id": "ADR-0009",
  "title": "Stack: back-end HTTP client",
- "version": "0.1.9+records-kept-as-json",
+ "version": "0.1.9+facts-of-all-options",
  "format": "MADR 4.0 fields in JSON",
  "status": "accepted (PROVISIONAL; the Developer signs at the end)",
  "date": "2026-12-21",
@@ -14,8 +14,18 @@
   "SEC-14",
   "SEC-20"
  ],
+ "needs": {
+  "platforms": "Python 3.13 inside the app on Android 9 to 16 (arm64-v8a and x86_64); native parts only with a build for Android",
+  "offline": "says \"no internet\" at once, never hangs",
+  "size": "the whole download stays at 60 MB or less (app_size_budget)",
+  "speed": "each call ends within its limit (NFR-PERF-003)"
+ },
+ "what_we_already_have": "Python has urllib: no time limit by default, no shared connections, no size limit while reading",
  "decision_outcome": "HTTPX 0.29.0",
  "reason": "named by the locked integration design; time limits on by default; proved on the phone (https 200); it brings certifi (ST-62), which the engine reads directly",
+ "kept_although_the_facts_speak_for": {
+  "Requests 2.34.2": "open for the Developer: Requests has the better safety score (7.7 of 10). HTTPX stays until they decide, because the locked integration design names it, it sets time limits by itself and it passed the trial on the phone"
+ },
  "considered_options": [
   {
    "option": "HTTPX 0.29.0",
@@ -27,7 +37,41 @@
     "exit": 4
    },
    "total": 4.3,
-   "result": "chosen"
+   "result": "chosen",
+   "way_of_calling": {
+    "mark": 5,
+    "line": "time limits on by default, clear error types"
+   },
+   "marks": {
+    "docs": 3,
+    "quality": 4,
+    "answers": 5,
+    "security": 2,
+    "people": 3,
+    "rhythm": 5,
+    "size": 3,
+    "exit": 4,
+    "fit": 5,
+    "known": 5
+   },
+   "packages": [
+    {
+     "name": "httpx",
+     "version": "0.29.0",
+     "page": "https://github.com/encode/httpx",
+     "maker": "PyPI: cagil, lovelydinosaur",
+     "safety_score": 4.4,
+     "brings": 6
+    },
+    {
+     "name": "certifi",
+     "version": "2026.11.20",
+     "page": "https://github.com/certifi/python-certifi",
+     "maker": "PyPI: certifi",
+     "safety_score": 6.7,
+     "brings": 0
+    }
+   ]
   },
   {
    "option": "Requests 2.34.2",
@@ -39,9 +83,93 @@
     "exit": 4
    },
    "total": 4.15,
-   "result": "rejected: lower total"
+   "result": "rejected: lower total",
+   "way_of_calling": {
+    "mark": 4,
+    "line": "one call; no time limit unless each call names one"
+   },
+   "marks": {
+    "docs": 5,
+    "quality": 5,
+    "answers": 5,
+    "security": 5,
+    "people": 3,
+    "rhythm": 4,
+    "size": 4,
+    "exit": 4,
+    "fit": 4,
+    "known": 5
+   },
+   "packages": [
+    {
+     "name": "requests",
+     "version": "2.34.2",
+     "page": "https://github.com/psf/requests",
+     "maker": "PyPI: Lukasa, graffatcolmingov, nateprewitt",
+     "safety_score": 7.7,
+     "brings": 4
+    }
+   ]
   }
  ],
+ "looked_at_later": {
+  "read_on": "2026-12-31",
+  "options": [
+   {
+    "option": "aiohttp 3.14.5",
+    "scores": {
+     "fit": 2,
+     "security": 4,
+     "upkeep": 5,
+     "simple": 3,
+     "exit": 3
+    },
+    "total": 3.35,
+    "way_of_calling": {
+     "mark": 2,
+     "line": "async only, our engine is not"
+    },
+    "marks": {
+     "docs": 5,
+     "quality": 5,
+     "answers": 4,
+     "security": 4,
+     "people": 3,
+     "rhythm": 5,
+     "size": 3,
+     "exit": 3,
+     "fit": 2,
+     "known": 4
+    },
+    "packages": [
+     {
+      "name": "aiohttp",
+      "version": "3.14.5",
+      "page": "https://github.com/aio-libs/aiohttp",
+      "maker": "PyPI: aio-libs",
+      "safety_score": 6.7,
+      "brings": 8
+     }
+    ]
+   },
+   {
+    "option": "urllib (built into Python)",
+    "scores": {
+     "fit": 3,
+     "security": 4,
+     "upkeep": 5,
+     "simple": 2,
+     "exit": 5
+    },
+    "total": 3.7,
+    "way_of_calling": {
+     "mark": 2,
+     "line": "old calls, faults of three kinds, no limits by default"
+    },
+    "no_public_facts": "comes with Python: no page of its own facts"
+   }
+  ]
+ },
  "sensitivity": "the choice stays the same when any weight moves by 10 points",
  "measured": [
   {
@@ -57,7 +185,7 @@
    "result": "all import on arm64-v8a; the secure web request (https, certificate checked) answered 200 in 697 ms in a second run the same day, once the phone had internet (approved by the Developer: \"phone has internet now\"); the trial app was removed again afterwards"
   }
  ],
- "accepted_risk": "no security policy file in its repository",
+ "accepted_risk": "a safety score of 4.4 of 10 and no page for reports of weaknesses: accepted, because its one known weakness was repaired in 24 days and it stands behind one own file; the facts of 2026-12-31 speak for Requests, which the Developer may choose instead (3 days of work)",
  "exit_plan": "cost of a change: 4 of 5 (5 = cheap); then the next option of this list",
  "revisit_when": "a critical flaw unfixed for 30 days",
  "matrix": "docs/stack/decision-matrix.json",

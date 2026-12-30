@@ -1,7 +1,7 @@
 {
  "id": "ADR-0023",
  "title": "Stack: path of the app's private folder",
- "version": "0.1.9+records-kept-as-json",
+ "version": "0.1.9+facts-of-all-options",
  "format": "MADR 4.0 fields in JSON",
  "status": "accepted (PROVISIONAL; the Developer signs at the end)",
  "date": "2026-12-21",
@@ -11,6 +11,13 @@
  "requirements": [
   "SEC-17"
  ],
+ "needs": {
+  "platforms": "Android 9 to 16 on arm64-v8a and x86_64; the web is dropped (AGENTS.md, Platform Scope)",
+  "offline": "must work without internet (NFR-PERF-002)",
+  "size": "the whole download stays at 60 MB or less (app_size_budget)",
+  "speed": "cold start 3.5 s or less, a warm page 2.0 s or less (NFR-PERF-004, NFR-PERF-001)"
+ },
+ "what_we_already_have": "Dart knows only the folder for short-lived files; Android gives the private folder only to its own code",
  "decision_outcome": "path_provider 2.1.7",
  "reason": "the app must tell the engine where its private folder is; the package is from the Flutter team and is already in the build through serious_python, so nothing new ships",
  "considered_options": [
@@ -24,7 +31,33 @@
     "exit": 4
    },
    "total": 4.65,
-   "result": "chosen"
+   "result": "chosen",
+   "way_of_calling": {
+    "mark": 5,
+    "line": "async, null safe"
+   },
+   "marks": {
+    "docs": 5,
+    "quality": 5,
+    "answers": 4,
+    "security": 5,
+    "people": 5,
+    "rhythm": 5,
+    "size": 1,
+    "exit": 5,
+    "fit": 5,
+    "known": 5
+   },
+   "packages": [
+    {
+     "name": "path_provider",
+     "version": "2.1.7",
+     "page": "https://github.com/flutter/packages",
+     "maker": "flutter.dev",
+     "safety_score": 8.4,
+     "brings": 29
+    }
+   ]
   },
   {
    "option": "own Kotlin channel that returns filesDir",
@@ -36,9 +69,55 @@
     "exit": 5
    },
    "total": 3.6,
-   "result": "rejected: lower total"
+   "result": "rejected: lower total",
+   "way_of_calling": {
+    "mark": 3,
+    "line": "async; the fault text is ours to write"
+   },
+   "no_public_facts": "our own code: no maker, no package"
   }
  ],
+ "looked_at_later": {
+  "read_on": "2026-12-31",
+  "options": [
+   {
+    "option": "external_path 3.1.0",
+    "scores": {
+     "fit": 1,
+     "security": 3,
+     "upkeep": 4,
+     "simple": 4,
+     "exit": 4
+    },
+    "total": 2.85,
+    "way_of_calling": {
+     "mark": 2,
+     "line": "async; gives the shared folders, not the private one"
+    },
+    "marks": {
+     "docs": 3,
+     "quality": 5,
+     "answers": 4,
+     "people": 2,
+     "rhythm": 5,
+     "size": 5,
+     "exit": 5,
+     "fit": 1,
+     "known": 2
+    },
+    "packages": [
+     {
+      "name": "external_path",
+      "version": "3.1.0",
+      "page": "https://github.com/aakashkondhalkar/external_path",
+      "maker": "no publisher that pub.dev has checked",
+      "safety_score": null,
+      "brings": 2
+     }
+    ]
+   }
+  ]
+ },
  "sensitivity": "the choice stays the same when any weight moves by 10 points",
  "measured": "not measured in the trial; its tests and the checks of every pull request prove that it works",
  "accepted_risk": "none known beyond a normal package update",

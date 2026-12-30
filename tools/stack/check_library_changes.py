@@ -69,7 +69,7 @@ WAIT = 7
 LONGEST = 14
 NEEDS = {
     "added": ("existing_options", "page", "proposed_by", "approved", "why", "compared", "trial"),
-    "big step": ("changelog", "migration_guide", "what_breaks", "tests"),
+    "big step": ("changelog", "migration_guide", "what_breaks", "tests", "hours"),
     "native code": ("code_read", "static_scan"),
     "saved data or sign-in": ("old_data_test", "way_back"),
     "removed": ("decision_closed", "settings_and_secrets", "shrinker_rules", "gradle_entries", "permissions", "licence_notice"),

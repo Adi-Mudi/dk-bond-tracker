@@ -7,6 +7,8 @@ Stack records, in JSON, checked by `tools/build-plan/check_build_records.py` and
 - `decision-matrix.json`: options, scores and reasons; `tools/stack/gen_decisions.py` writes the decision records of the parts from it; the numbers of the requirements stand in the register
 - `library-judgements.json`: by hand for each part: our use, unsafe settings, days to replace it, and why a part with a bad mark stays
 - `library-marks.json`: the public facts and the marks from 1 to 5 of each part, written by `tools/stack/gen_library_marks.py`; run it when a part is added or raised
+- `library-options.json`: by hand for each choice: the needs, what we already have, the options we did not choose, and why ours stays where the facts speak for another one
+- `library-option-facts.json`: the same public facts for those options, written by `tools/stack/gen_library_options.py`; run it when a choice is added or opened again
 - `licences.json`: allowed licences and the exceptions
 - `compatibility.json`: the version set that was built and tested together
 - `lock-record.json`: the stack lock with a checksum of every locked file, written by `tools/stack/update_lock.py`

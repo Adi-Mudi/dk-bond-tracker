@@ -1,7 +1,7 @@
 {
  "id": "ADR-0016",
  "title": "Stack: Python lint and format",
- "version": "0.1.9+records-kept-as-json",
+ "version": "0.1.9+facts-of-all-options",
  "format": "MADR 4.0 fields in JSON",
  "status": "accepted (PROVISIONAL; the Developer signs at the end)",
  "date": "2026-12-21",
@@ -11,6 +11,13 @@
  "requirements": [
   "DC-026"
  ],
+ "needs": {
+  "platforms": "Linux on GitHub and on the computer; never in the app",
+  "offline": "not needed: it runs before a release, not on the phone",
+  "size": "0 MB of the app",
+  "speed": "its job ends within the time limit of its workflow; one pull request within 15 minutes (NFR-MNT-004)"
+ },
+ "what_we_already_have": "Python has only compileall: it finds broken code, no unsafe calls and no form",
  "decision_outcome": "Ruff 0.17.7",
  "reason": "already named in the test tool record; one tool for both jobs",
  "considered_options": [
@@ -24,7 +31,32 @@
     "exit": 5
    },
    "total": 4.75,
-   "result": "chosen"
+   "result": "chosen",
+   "way_of_calling": {
+    "mark": 5,
+    "line": "one program, one settings file, exit code"
+   },
+   "marks": {
+    "docs": 5,
+    "quality": 5,
+    "answers": 5,
+    "people": 3,
+    "rhythm": 5,
+    "size": 5,
+    "exit": 5,
+    "fit": 5,
+    "known": 5
+   },
+   "packages": [
+    {
+     "name": "ruff",
+     "version": "0.17.7",
+     "page": "https://github.com/astral-sh/ruff",
+     "maker": "PyPI: astral-bot, crmarsh, sarasklenka, zanie",
+     "safety_score": null,
+     "brings": 0
+    }
+   ]
   },
   {
    "option": "flake8 with black",
@@ -36,9 +68,93 @@
     "exit": 5
    },
    "total": 3.95,
-   "result": "rejected: lower total"
+   "result": "rejected: lower total",
+   "way_of_calling": {
+    "mark": 4,
+    "line": "two programs, two settings files, exit codes"
+   },
+   "marks": {
+    "docs": 5,
+    "quality": 5,
+    "answers": 5,
+    "security": 3,
+    "people": 3,
+    "rhythm": 5,
+    "size": 3,
+    "exit": 5,
+    "fit": 4,
+    "known": 5
+   },
+   "packages": [
+    {
+     "name": "flake8",
+     "version": "7.5.0",
+     "page": "https://github.com/pycqa/flake8",
+     "maker": "PyPI: PyCQA",
+     "safety_score": 5.2,
+     "brings": 3
+    },
+    {
+     "name": "black",
+     "version": "26.12.0",
+     "page": "https://github.com/psf/black",
+     "maker": "PyPI: JelleZijlstra, ambv, cooperlees, willingc, zsolzsol",
+     "safety_score": 7.9,
+     "brings": 6
+    }
+   ]
   }
  ],
+ "looked_at_later": {
+  "read_on": "2026-12-31",
+  "options": [
+   {
+    "option": "pylint with black",
+    "scores": {
+     "fit": 3,
+     "security": 4,
+     "upkeep": 5,
+     "simple": 3,
+     "exit": 5
+    },
+    "total": 3.85,
+    "way_of_calling": {
+     "mark": 3,
+     "line": "two programs; slow on the whole engine"
+    },
+    "marks": {
+     "docs": 5,
+     "quality": 5,
+     "answers": 1,
+     "security": 5,
+     "people": 3,
+     "rhythm": 5,
+     "size": 3,
+     "exit": 4,
+     "fit": 3,
+     "known": 4
+    },
+    "packages": [
+     {
+      "name": "pylint",
+      "version": "4.2.1",
+      "page": "https://github.com/pylint-dev/pylint",
+      "maker": "PyPI: pylint-dev",
+      "safety_score": 8.1,
+      "brings": 7
+     },
+     {
+      "name": "black",
+      "version": "26.12.0",
+      "page": "https://github.com/psf/black",
+      "maker": "PyPI: JelleZijlstra, ambv, cooperlees, willingc, zsolzsol",
+      "safety_score": 7.9,
+      "brings": 6
+     }
+    ]
+   }
+  ]
+ },
  "sensitivity": "the choice stays the same when any weight moves by 10 points",
  "measured": "not measured in the trial; its tests and the checks of every pull request prove that it works",
  "accepted_risk": "rules may change in a new 0.x version: the version is exact",

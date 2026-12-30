@@ -1,7 +1,7 @@
 {
  "id": "ADR-0026",
  "title": "Stack: checksum in the app",
- "version": "0.1.9+records-kept-as-json",
+ "version": "0.1.9+facts-of-all-options",
  "format": "MADR 4.0 fields in JSON",
  "status": "accepted (PROVISIONAL; the Developer signs at the end)",
  "date": "2026-12-21",
@@ -11,6 +11,13 @@
  "requirements": [
   "NFR-OBS-003"
  ],
+ "needs": {
+  "platforms": "Android 9 to 16 on arm64-v8a and x86_64; the web is dropped (AGENTS.md, Platform Scope)",
+  "offline": "must work without internet (NFR-PERF-002)",
+  "size": "the whole download stays at 60 MB or less (app_size_budget)",
+  "speed": "cold start 3.5 s or less, a warm page 2.0 s or less (NFR-PERF-004, NFR-PERF-001)"
+ },
+ "what_we_already_have": "Dart has no SHA-256; Android has it behind a bridge",
  "decision_outcome": "crypto 3.0.8",
  "reason": "the app's own log marks equal faults with the same short SHA-256 mark (observability client_ux, HO-OBS-04). crypto comes from the Dart team and is already in the app through other packages, so nothing new is shipped",
  "considered_options": [
@@ -24,7 +31,32 @@
     "exit": 4
    },
    "total": 4.9,
-   "result": "chosen"
+   "result": "chosen",
+   "way_of_calling": {
+    "mark": 5,
+    "line": "one call, null safe"
+   },
+   "marks": {
+    "docs": 5,
+    "quality": 5,
+    "answers": 5,
+    "people": 5,
+    "rhythm": 5,
+    "size": 5,
+    "exit": 5,
+    "fit": 5,
+    "known": 5
+   },
+   "packages": [
+    {
+     "name": "crypto",
+     "version": "3.0.8",
+     "page": "https://github.com/dart-lang/core",
+     "maker": "dart.dev",
+     "safety_score": null,
+     "brings": 0
+    }
+   ]
   },
   {
    "option": "cryptography (dart package)",
@@ -36,7 +68,32 @@
     "exit": 3
    },
    "total": 3.55,
-   "result": "rejected: lower total"
+   "result": "rejected: lower total",
+   "way_of_calling": {
+    "mark": 3,
+    "line": "async, null safe; far more than one checksum"
+   },
+   "marks": {
+    "docs": 5,
+    "quality": 5,
+    "answers": 1,
+    "people": 1,
+    "rhythm": 3,
+    "size": 4,
+    "exit": 5,
+    "fit": 4,
+    "known": 3
+   },
+   "packages": [
+    {
+     "name": "cryptography",
+     "version": "2.8.1",
+     "page": "https://github.com/dint-dev/cryptography",
+     "maker": "dint.dev",
+     "safety_score": null,
+     "brings": 5
+    }
+   ]
   },
   {
    "option": "Android MessageDigest over a method channel",
@@ -48,7 +105,12 @@
     "exit": 3
    },
    "total": 3.55,
-   "result": "rejected: lower total"
+   "result": "rejected: lower total",
+   "way_of_calling": {
+    "mark": 2,
+    "line": "async; one bridge for one checksum"
+   },
+   "no_public_facts": "our own code: no maker, no package"
   }
  ],
  "sensitivity": "the choice stays the same when any weight moves by 10 points",

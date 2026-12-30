@@ -1,7 +1,7 @@
 {
  "id": "ADR-0032",
  "title": "Stack: App signing",
- "version": "0.1.9+records-kept-as-json",
+ "version": "0.1.9+facts-of-all-options",
  "format": "MADR 4.0 fields in JSON",
  "status": "accepted (PROVISIONAL; the Developer signs at the end)",
  "date": "2026-12-22",
@@ -12,6 +12,13 @@
   "DC-006",
   "SEC-08"
  ],
+ "needs": {
+  "platforms": "Linux on GitHub and on the computer; never in the app",
+  "offline": "not needed: it runs before a release, not on the phone",
+  "size": "0 MB of the app",
+  "speed": "its job ends within the time limit of its workflow; one pull request within 15 minutes (NFR-MNT-004)"
+ },
+ "what_we_already_have": "Gradle can sign too, but then the key lies beside the code that is built",
  "decision_outcome": "apksigner 36.0.0 on GitHub with the old app's key in the protected environment android-release",
  "reason": "the new app must keep the old app's key to install as an update; GitHub stamps it only after the Developer's approval, checks the fingerprint, proves the origin and checks every file again before it is published (config/scripts/verify_release.sh); schemes v2 and v3",
  "considered_options": [
@@ -25,7 +32,12 @@
     "exit": 4
    },
    "total": 4.55,
-   "result": "chosen"
+   "result": "chosen",
+   "way_of_calling": {
+    "mark": 4,
+    "line": "one command; the key exists only inside one job"
+   },
+   "no_public_facts": "its parts stand in without_marks of docs/stack/library-judgements.json"
   },
   {
    "option": "Stamp on the Developer's laptop",
@@ -37,7 +49,12 @@
     "exit": 5
    },
    "total": 3.55,
-   "result": "rejected: lower total"
+   "result": "rejected: lower total",
+   "way_of_calling": {
+    "mark": 3,
+    "line": "one command by hand"
+   },
+   "no_public_facts": "the same program at another place"
   },
   {
    "option": "Google Play App Signing",
@@ -49,7 +66,12 @@
     "exit": 2
    },
    "total": 3.0,
-   "result": "rejected: lower total"
+   "result": "rejected: lower total",
+   "way_of_calling": {
+    "mark": 2,
+    "line": "only through the Play Store, which we do not use"
+   },
+   "no_public_facts": "a service of Google, no package"
   }
  ],
  "sensitivity": "the choice stays the same when any weight moves by 10 points",

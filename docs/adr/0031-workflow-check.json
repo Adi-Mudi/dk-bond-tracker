@@ -1,7 +1,7 @@
 {
  "id": "ADR-0031",
  "title": "Stack: Workflow file check",
- "version": "0.1.9+records-kept-as-json",
+ "version": "0.1.9+facts-of-all-options",
  "format": "MADR 4.0 fields in JSON",
  "status": "accepted (PROVISIONAL; the Developer signs at the end)",
  "date": "2026-12-21",
@@ -12,6 +12,13 @@
   "SEC-08",
   "SEC-19"
  ],
+ "needs": {
+  "platforms": "Linux on GitHub and on the computer; never in the app",
+  "offline": "not needed: it runs before a release, not on the phone",
+  "size": "0 MB of the app",
+  "speed": "its job ends within the time limit of its workflow; one pull request within 15 minutes (NFR-MNT-004)"
+ },
+ "what_we_already_have": "GitHub refuses only a file it cannot read; it says nothing of unsafe steps",
  "decision_outcome": "zizmor 1.33.1, actionlint 1.7.12, ShellCheck 0.11.0",
  "reason": "zizmor finds unsafe workflow files (actions without exact commit, too many rights, names run as commands), actionlint finds mistakes in their form, ShellCheck reads the scripts inside",
  "considered_options": [
@@ -25,7 +32,48 @@
     "exit": 5
    },
    "total": 4.65,
-   "result": "chosen"
+   "result": "chosen",
+   "way_of_calling": {
+    "mark": 5,
+    "line": "three programs with exit codes"
+   },
+   "marks": {
+    "docs": 5,
+    "quality": 5,
+    "answers": 1,
+    "security": 1,
+    "people": 2,
+    "rhythm": 4,
+    "exit": 5,
+    "fit": 5,
+    "known": 4
+   },
+   "packages": [
+    {
+     "name": "zizmor",
+     "version": "1.33.1",
+     "page": "https://github.com/zizmorcore/zizmor",
+     "maker": "zizmorcore",
+     "safety_score": null,
+     "brings": null
+    },
+    {
+     "name": "actionlint",
+     "version": "1.7.12",
+     "page": "https://github.com/rhysd/actionlint",
+     "maker": "rhysd",
+     "safety_score": 3.6,
+     "brings": null
+    },
+    {
+     "name": "ShellCheck",
+     "version": "0.11.0",
+     "page": "https://github.com/koalaman/shellcheck",
+     "maker": "koalaman",
+     "safety_score": 4.3,
+     "brings": null
+    }
+   ]
   },
   {
    "option": "actionlint alone",
@@ -37,12 +85,86 @@
     "exit": 5
    },
    "total": 3.7,
-   "result": "rejected: lower total"
+   "result": "rejected: lower total",
+   "way_of_calling": {
+    "mark": 5,
+    "line": "one program with exit code"
+   },
+   "marks": {
+    "docs": 5,
+    "quality": 5,
+    "answers": 1,
+    "security": 1,
+    "people": 2,
+    "rhythm": 4,
+    "exit": 5,
+    "fit": 3,
+    "known": 4
+   },
+   "packages": [
+    {
+     "name": "actionlint",
+     "version": "1.7.12",
+     "page": "https://github.com/rhysd/actionlint",
+     "maker": "rhysd",
+     "safety_score": 3.6,
+     "brings": null
+    }
+   ]
   }
  ],
+ "looked_at_later": {
+  "read_on": "2026-12-31",
+  "options": [
+   {
+    "option": "poutine with actionlint",
+    "scores": {
+     "fit": 4,
+     "security": 4,
+     "upkeep": 4,
+     "simple": 3,
+     "exit": 5
+    },
+    "total": 3.95,
+    "way_of_calling": {
+     "mark": 4,
+     "line": "two programs with exit codes"
+    },
+    "marks": {
+     "docs": 3,
+     "quality": 4,
+     "answers": 1,
+     "security": 1,
+     "people": 2,
+     "rhythm": 4,
+     "exit": 5,
+     "fit": 4,
+     "known": 2
+    },
+    "packages": [
+     {
+      "name": "actionlint",
+      "version": "1.7.12",
+      "page": "https://github.com/rhysd/actionlint",
+      "maker": "rhysd",
+      "safety_score": 3.6,
+      "brings": null
+     },
+     {
+      "name": "poutine",
+      "version": "v1.1.7",
+      "page": "https://github.com/boostsecurityio/poutine",
+      "maker": "boostsecurityio",
+      "safety_score": 7.9,
+      "brings": null
+     }
+    ]
+   }
+  ]
+ },
  "sensitivity": "the choice stays the same when any weight moves by 10 points",
  "measured": "not measured in the trial; its tests and the checks of every pull request prove that it works",
- "accepted_risk": "none new: build tools only, never in the app",
+ "accepted_risk": "one person keeps actionlint (safety score 3.6 of 10) and one person keeps ShellCheck (4.3 of 10): accepted, because they only read our files on GitHub, are held by checksum and are never in the app",
  "exit_plan": "cost of a change: 5 of 5 (5 = cheap); then the next option of this list",
  "revisit_when": "one tool covers all three",
  "matrix": "docs/stack/decision-matrix.json",

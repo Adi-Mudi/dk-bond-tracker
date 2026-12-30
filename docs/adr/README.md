@@ -51,6 +51,16 @@ The three-digit files are older folder decisions; their numbers stay because oth
 - [`0044-no-right-to-left.json`](0044-no-right-to-left.json): The app is written from left to right only
 - [`0045-http-inside-the-phone.json`](0045-http-inside-the-phone.json): App and engine speak HTTP inside the phone
 - [`0046-other-options-of-seven-old-decisions.json`](0046-other-options-of-seven-old-decisions.json): The other options of seven old decisions
+- [`0047-python-test-runner.json`](0047-python-test-runner.json): Stack: Python test runner
+- [`0048-mutation-test.json`](0048-mutation-test.json): Stack: test of the tests (small planted changes)
+- [`0049-yaml-reader.json`](0049-yaml-reader.json): Stack: reader of YAML files
+- [`0050-import-rules.json`](0050-import-rules.json): Stack: rules who may import whom in the engine
+- [`0051-test-coverage.json`](0051-test-coverage.json): Stack: which lines the tests run
+- [`0052-no-internet-in-tests.json`](0052-no-internet-in-tests.json): Stack: no internet in the tests
+- [`0053-app-lint-rules.json`](0053-app-lint-rules.json): Stack: rules for the code of the app
+- [`0054-python-in-the-app.json`](0054-python-in-the-app.json): Stack: Python inside the app
+- [`0055-database-in-the-app.json`](0055-database-in-the-app.json): Stack: database inside the app
+- [`0056-database-changes.json`](0056-database-changes.json): Stack: tool for changes of the database
 - [`0057-other-options-of-two-database-decisions.json`](0057-other-options-of-two-database-decisions.json): The other options of two decisions about the database
 - [`003-planning-stage-tree.json`](003-planning-stage-tree.json): Docs planning-stage tree — README entry point, four living planning docs, per-feature specs, contracts
 - [`004-design-docs-folder.json`](004-design-docs-folder.json): Design documentation folder — community-researched structure for docs/design/

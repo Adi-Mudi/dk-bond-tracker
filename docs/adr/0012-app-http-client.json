@@ -1,7 +1,7 @@
 {
  "id": "ADR-0012",
  "title": "Stack: app HTTP client",
- "version": "0.1.9+records-kept-as-json",
+ "version": "0.1.9+facts-of-all-options",
  "format": "MADR 4.0 fields in JSON",
  "status": "accepted (PROVISIONAL; the Developer signs at the end)",
  "date": "2026-12-21",
@@ -12,6 +12,13 @@
   "IR-002",
   "SEC-15"
  ],
+ "needs": {
+  "platforms": "Android 9 to 16 on arm64-v8a and x86_64; the web is dropped (AGENTS.md, Platform Scope)",
+  "offline": "talks only with our own engine inside the phone",
+  "size": "the whole download stays at 60 MB or less (app_size_budget)",
+  "speed": "cold start 3.5 s or less, a warm page 2.0 s or less (NFR-PERF-004, NFR-PERF-001)"
+ },
+ "what_we_already_have": "Dart has HttpClient: works, but text, bytes and closing are handled by hand and tests need a real server",
  "decision_outcome": "http 1.7.0",
  "reason": "published by the Dart team; the app only calls its own engine on 127.0.0.1, so extra features are not needed",
  "considered_options": [
@@ -25,7 +32,33 @@
     "exit": 5
    },
    "total": 4.7,
-   "result": "chosen"
+   "result": "chosen",
+   "way_of_calling": {
+    "mark": 4,
+    "line": "async, null safe; no time limit of its own, we set one"
+   },
+   "marks": {
+    "docs": 5,
+    "quality": 5,
+    "answers": 5,
+    "security": 5,
+    "people": 3,
+    "rhythm": 5,
+    "size": 3,
+    "exit": 4,
+    "fit": 4,
+    "known": 5
+   },
+   "packages": [
+    {
+     "name": "http",
+     "version": "1.7.0",
+     "page": "https://github.com/dart-lang/http",
+     "maker": "dart.dev",
+     "safety_score": 7.4,
+     "brings": 10
+    }
+   ]
   },
   {
    "option": "dio 5.11.1",
@@ -37,9 +70,55 @@
     "exit": 4
    },
    "total": 3.75,
-   "result": "rejected: lower total"
+   "result": "rejected: lower total",
+   "way_of_calling": {
+    "mark": 4,
+    "line": "async, null safe; many extras that we do not use"
+   },
+   "marks": {
+    "docs": 5,
+    "quality": 5,
+    "answers": 3,
+    "people": 3,
+    "rhythm": 5,
+    "size": 2,
+    "exit": 4,
+    "fit": 4,
+    "known": 4
+   },
+   "packages": [
+    {
+     "name": "dio",
+     "version": "5.12.0",
+     "page": "https://github.com/cfug/dio",
+     "maker": "flutter.cn",
+     "safety_score": null,
+     "brings": 12
+    }
+   ]
   }
  ],
+ "looked_at_later": {
+  "read_on": "2026-12-31",
+  "options": [
+   {
+    "option": "HttpClient (built into Dart)",
+    "scores": {
+     "fit": 3,
+     "security": 5,
+     "upkeep": 5,
+     "simple": 2,
+     "exit": 4
+    },
+    "total": 3.85,
+    "way_of_calling": {
+     "mark": 3,
+     "line": "async, null safe; five steps for one question"
+    },
+    "no_public_facts": "comes with Dart: no page of its own facts"
+   }
+  ]
+ },
  "sensitivity": "the choice stays the same when any weight moves by 10 points",
  "measured": "not measured in the trial; its tests and the checks of every pull request prove that it works",
  "accepted_risk": "none new",

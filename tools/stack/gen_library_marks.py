@@ -5,7 +5,7 @@ no page can tell (our use, unsafe settings, days to replace it) stands in docs/s
 The limits in LIMITS turn a fact into a mark. A part with a bad mark needs a line "risk" that says why we keep it; the
 Developer reads these lines.
 
-Usage: gen_library_marks.py           read the public pages and write docs/stack/library-marks.json (needs gh)
+Usage: gen_library_marks.py           read the public pages, write docs/stack/library-marks.json (needs gh) and the lines "upkeep" of the register
        gen_library_marks.py --check   reads only our files: every part of the register has marks for the version we use,
                                       or a reason why it has none; every bad mark has its risk line; the marks fit the limits;
                                       every part of the app says what it offers on a page (kit 6.6)
@@ -23,8 +23,8 @@ from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-REGISTER, HAND, OUT = "docs/stack/stack-register.json", "docs/stack/library-judgements.json", "docs/stack/library-marks.json"
-LOCK, APP = "apps/backend/requirements-dev.lock", "apps/frontend"
+CHANGES, REGISTER, HAND, OUT = "docs/stack/library-changes.json", "docs/stack/stack-register.json", "docs/stack/library-judgements.json", "docs/stack/library-marks.json"
+LOCK, NPM_LOCK, APP = "apps/backend/requirements-dev.lock", "config/settings/api-tools/package-lock.json", "apps/frontend"
 BAD = 2
 ON_A_PAGE = ("right_to_left", "large_letters", "screen_reader")
 LIMITS = {
@@ -40,7 +40,7 @@ LIMITS = {
     "known": "by hand: how well our helpers know it",
 }
 STEPS = {"answers": (14, 30, 60, 120), "rhythm": (180, 365, 540, 730), "size": (2, 5, 10, 20), "exit": (1, 3, 8, 20)}
-QUERY = """query($o:String!,$n:String!,$s:GitTimestamp!,$i:String!,$p:String!){repository(owner:$o,name:$n){isArchived stargazerCount owner{__typename}
+QUERY = """query($o:String!,$n:String!,$s:GitTimestamp!,$i:String!,$p:String!){repository(owner:$o,name:$n){isArchived stargazerCount owner{login __typename} homepageUrl
  isSecurityPolicyEnabled releases(first:40,orderBy:{field:CREATED_AT,direction:DESC}){nodes{publishedAt isPrerelease}} defaultBranchRef{target{... on Commit{history(first:100,since:$s){nodes{author{name user{login}}}}}}}
  refs(refPrefix:"refs/tags/",first:100,orderBy:{field:TAG_COMMIT_DATE,direction:DESC}){nodes{name target{... on Commit{committedDate} ... on Tag{tagger{date} target{... on Commit{committedDate}}}}}}}
  issues:search(query:$i,type:ISSUE,first:40){nodes{... on Issue{createdAt author{login __typename} comments(first:8){nodes{createdAt author{login __typename}}}}}}
@@ -96,8 +96,10 @@ def of_github(repo, now):
     asked = f"repo:{repo} created:{year:%Y-%m-%d}..{month:%Y-%m-%d} sort:created-desc"
     told = gh("api", "graphql", "-f", f"query={QUERY}", "-f", f"o={owner}", "-f", f"n={name}", "-f", f"s={year:%Y-%m-%dT%H:%M:%SZ}", "-f", f"i={asked} is:issue", "-f", f"p={asked} is:pr")["data"]
     r, tree = told["repository"], gh("api", f"repos/{repo}/git/trees/HEAD?recursive=1", "--jq", TREE)
-    days_of_tags = [t["target"].get("committedDate") or (t["target"].get("tagger") or {}).get("date") or t["target"].get("target", {}).get("committedDate")
-                    for t in r["refs"]["nodes"] if re.search(r"\d", t["name"]) and not re.search(r"alpha|beta|rc|dev|pre|canary|nightly|\da\d|\db\d|M\d|main", t["name"], re.I)]
+    def dated(nodes):
+        return [(t["name"], t["target"].get("committedDate") or (t["target"].get("tagger") or {}).get("date") or t["target"].get("target", {}).get("committedDate")) for t in nodes]
+
+    tags = [t for t in dated(r["refs"]["nodes"]) if re.search(r"\d", t[0]) and not re.search(r"alpha|beta|rc|dev|pre|canary|nightly|\da\d|\db\d|M\d|main", t[0], re.I)]
     people = {}
     for c in (r["defaultBranchRef"] or {"target": {"history": {"nodes": []}}})["target"]["history"]["nodes"]:
         who = (c["author"]["user"] or {}).get("login") or c["author"]["name"] or "?"
@@ -118,26 +120,69 @@ def of_github(repo, now):
         "half_of_the_changes_by": count, "changes_of_12_months": sum(people.values()),
         "answer_days": None if middle is None else "no answer yet" if middle >= 1000 else round(middle, 1), "questions_read": len(recent),
         "scorecard": card["score"] if card else None, "best_practices_badge": badge, "security_page": r["isSecurityPolicyEnabled"],
-        **tree, "releases": sorted({d[:10] for d in [*days_of_tags, *(x["publishedAt"] for x in r["releases"]["nodes"] if not x["isPrerelease"])] if d}, reverse=True),
+        **tree, "owner": r["owner"]["login"], "help": r["homepageUrl"] or None, "dated": {n: d[:10] for n, d in tags if d},
+        "releases": sorted({d[:10] for d in [*(d for _, d in tags), *(x["publishedAt"] for x in r["releases"]["nodes"] if not x["isPrerelease"])] if d}, reverse=True),
     }
 
 
-def of_registry(kind, name):
-    """Release days, points and publisher of a package."""
+def three_numbers(versions):
+    """Semantic versions: the newest ten names all have three numbers."""
+    return bool(versions) and all(re.search(r"(?<![\d.])\d+\.\d+\.\d+(?![\d.])", v) for v in versions[:10])
+
+
+def majors(dated):
+    """The first release of each of the newest three big versions; below 1.0 the second number counts as the big one."""
+    first = {}
+    for name, day in dated.items():
+        found = re.search(r"(\d+)\.(\d+)", name)
+        if found:
+            big = (int(found[1]), int(found[2]) if found[1] == "0" else 0)
+            first[big] = min(first.get(big, (day, name)), (day, name))
+    return [{"version": name, "date": day} for _, (day, name) in sorted(first.items(), reverse=True)[:3]]
+
+
+def big_tags(repo, newest):
+    """The days of the newest three big versions of a program on GitHub, asked by the exact names of their tags."""
+    found = re.match(r"(.*?)(\d+)(?:\.(\d+))?", newest)
+    if not found:
+        return []
+    before, first, second = found[1], int(found[2]), int(found[3] or 0)
+    names = [[f"{before}{n}.0.0", f"{before}{n}.0", f"{before}{n}"] for n in range(first, max(first - 3, 0), -1)] if first else [[f"{before}0.{n}.0"] for n in range(second, max(second - 3, -1), -1)]
+    owner, name = repo.split("/")
+    when_made = "target{... on Commit{committedDate} ... on Tag{tagger{date} target{... on Commit{committedDate}}}}"
+    asked = " ".join(f'a{i}_{k}:ref(qualifiedName:"refs/tags/{n}"){{name {when_made}}}' for i, group in enumerate(names) for k, n in enumerate(group))
+    told = gh("api", "graphql", "-f", f'query={{repository(owner:"{owner}",name:"{name}"){{{asked}}}}}')["data"]["repository"]
+    days = [next((t for k in range(3) if (t := told.get(f"a{i}_{k}"))), None) for i in range(len(names))]
+    return [{"version": t["name"], "date": (t["target"].get("committedDate") or (t["target"].get("tagger") or {}).get("date") or t["target"]["target"]["committedDate"])[:10]} for t in days if t]
+
+
+def of_registry(kind, name, source):
+    """Release days, points and publisher of a package, and whether its page names the source that we read."""
+    def ours(*links):
+        return any(f"/{source.lower()}" in str(u).lower() for u in links)
+
+    if kind == "npm":
+        info = fetch(f"https://registry.npmjs.org/{name.replace('/', '%2F')}")
+        return {"releases": {v: info["time"][v][:10] for v in info["versions"] if re.fullmatch(r"[\d.]+", v)}, "publisher": "npm: " + ", ".join(sorted(m["name"] for m in info["maintainers"])[:5]),
+                "names_our_source": ours((info.get("repository") or {}).get("url"))}
     if kind == "pub":
         info, score = fetch(f"https://pub.dev/api/packages/{name}"), fetch(f"https://pub.dev/api/packages/{name}/score")
         tags = score["tags"]
-        return {"releases": {v["version"]: v["published"][:10] for v in info["versions"]}, "publisher": (fetch(f"https://pub.dev/api/packages/{name}/publisher") or {}).get("publisherId"),
+        spec = info["latest"]["pubspec"]
+        return {"releases": {v["version"]: v["published"][:10] for v in info["versions"]}, "publisher": (fetch(f"https://pub.dev/api/packages/{name}/publisher") or {}).get("publisherId") or "no publisher that pub.dev has checked",
+                "names_our_source": ours(spec.get("repository"), spec.get("homepage"), spec.get("issue_tracker")),
                 "points": f"{score['grantedPoints']}/{score['maxPoints']}", "likes": score["likeCount"], "downloads_30_days": score["downloadCount30Days"],
                 "favorite": "is:flutter-favorite" in tags, "null_safe": "is:null-safe" in tags, "android": "platform:android" in tags}
     info = fetch(f"https://pypi.org/pypi/{name}/json")
+    owned = info.get("ownership") or {}
+    who = [owned["organization"]] if owned.get("organization") else sorted({r["user"] for r in owned.get("roles") or []})[:5]
     return {"releases": {v: files[0]["upload_time"][:10] for v, files in info["releases"].items() if files and re.fullmatch(r"[\d.]+", v)},
-            "publisher": "PyPI page of the source " + next((u for u in (info["info"].get("project_urls") or {}).values() if urllib.parse.urlsplit(u).hostname == "github.com"), info["info"].get("home_page") or "?")}
+            "publisher": f"PyPI: {', '.join(who) or '?'}", "names_our_source": ours(*(info["info"].get("project_urls") or {}).values(), info["info"].get("home_page"))}
 
 
 def fixes(kind, name, releases):
     """The newest 3 known weaknesses: days from the public notice to the release that repairs it (0: repaired before)."""
-    found = (fetch("https://api.osv.dev/v1/query", {"package": {"name": name, "ecosystem": {"pub": "Pub", "pypi": "PyPI"}[kind]}}) or {}).get("vulns", [])
+    found = (fetch("https://api.osv.dev/v1/query", {"package": {"name": name, "ecosystem": {"pub": "Pub", "pypi": "PyPI", "npm": "npm"}[kind]}}) or {}).get("vulns", [])
     own = [v for v in found if v["id"].startswith("GHSA")] or found
     out = []
     for v in sorted(own, key=lambda v: v["published"], reverse=True)[:3]:
@@ -154,6 +199,8 @@ def brings():
         child = block.split("==")[0]
         for parent in re.findall(r"(?m)^    #(?: via)?\s+([\w.-]+)$", block):
             needs.setdefault(parent, set()).add(child)
+    for path, one in json.loads((ROOT / NPM_LOCK).read_text(encoding="utf-8"))["packages"].items():
+        needs.setdefault(path.rpartition("node_modules/")[2], set()).update(one.get("dependencies", {}))
     told = subprocess.run(["flutter", "pub", "deps", "--json"], cwd=ROOT / APP, capture_output=True, text=True, check=True).stdout
     for one in json.loads(told[told.index("{"):])["packages"]:
         needs.setdefault(one["name"], set()).update(set(one.get("dependencies", [])) - {"flutter"})
@@ -176,7 +223,8 @@ def marks(facts, hand, day):
     """Every mark that the facts allow; None means that no public page has the fact."""
     g = facts["source"]
     points = [int(x) for x in facts["package"]["points"].split("/")] if facts.get("package", {}).get("points") else None
-    docs = 5 if g["example"] and hand.get("help") else 3 if g["example"] or hand.get("help") else 1
+    page = hand.get("help") or g.get("help")
+    docs = 5 if g["example"] and page else 3 if g["example"] or page else 1
     quality = {3: 5, 2: 4, 1: 2, 0: 1}[g["tests"] + g["automatic_checks"] + g["change_list"]]
     people = {0: 1, 1: 2 if g["run_by"] == "one person" else 3, 2: 4}.get(g["half_of_the_changes_by"], 5)
     card, answer = g["scorecard"], g["answer_days"]
@@ -193,18 +241,45 @@ def one(part, hand, small, now):
     source = {"page": f"https://github.com/{hand['source']}", **of_github(hand["source"], now)}
     source["run_by"] = hand.get("run_by") or source["run_by"]
     out = {"name": part["name"], "version": part["version"], "scope": part["scope"], "source": source}
-    kind = {"PyPI": "pypi", "pub.dev": "pub"}.get(part["registry"])
-    dates = source.pop("releases")
+    kind = {"PyPI": "pypi", "pub.dev": "pub", "npm": "npm"}.get(part["registry"])
+    out["registry"] = part["registry"]
+    dates, named = source.pop("releases"), source.pop("dated")
     if kind:
-        out["package"] = of_registry(kind, part["name"])
+        out["package"] = of_registry(kind, part["name"], hand["source"])
         dated = out["package"].pop("releases")
         dates = sorted((d for v, d in dated.items() if re.fullmatch(r"[\d.]+", v)), reverse=True)
+        named = {v: d for v, d in sorted(dated.items(), key=lambda x: x[1], reverse=True) if re.fullmatch(r"[\d.]+", v)}
         out["package"]["weaknesses"] = fixes(kind, part["name"], dated)
     out["newest_release"] = dates[0] if dates else None
+    out["newest_version"], out["three_numbers"], out["majors"] = next(iter(named), None), three_numbers(list(named)), majors(named) if kind else big_tags(hand["source"], next(iter(named), ""))
     out["releases_in_24_months"] = sum((now - when(d + "T00:00:00Z")).days <= 730 for d in dates)
     out["brings"] = small.get(part["name"], 0 if kind else None)
+    if hand.get("support_page"):
+        lines = fetch(f"https://endoflife.date/api/{hand['support_page']}.json")
+        out["support"] = until(hand["support_page"], part["version"], lines)
+        out["majors"] = [{"version": str(x["cycle"]), "date": x["releaseDate"]} for x in lines[:3]]
     out["marks"] = marks(out, hand, now.date().isoformat())
     return out
+
+
+def upkeep(row, own):
+    """What the register says about new versions: how often, until when repaired, and the work of the last big steps."""
+    days = round(730 / row["releases_in_24_months"]) if row["releases_in_24_months"] else None
+    return {"rhythm": f"{row['releases_in_24_months']} releases in 24 months" + (f", about one in {days} days" if days else ""),
+            "support": row.get("support") or "the makers name no end day; repairs come with the newest version",
+            "last_big_versions": [{**one, "our_work": own.get(one["version"], "none: it was there before we began")} for one in row["majors"]] or "its numbers show no big step"}
+
+
+def our_work(changes, name):
+    """version -> the hours we needed for a big step, from the record of changes."""
+    return {c["to"]: f"{c['hours']} hours" for c in changes["changes"] if c["package"] == name and c["kind"] == "raised" and c.get("hours") is not None}
+
+
+def until(slug, version, lines):
+    """The last day of repairs, from endoflife.date."""
+    found = max((x for x in lines if f"{version}.".startswith(f"{x['cycle']}.")), key=lambda x: len(str(x["cycle"])), default=None)
+    end = found and found.get("eol")
+    return None if found is None else f"until {end} (https://endoflife.date/{slug})" if isinstance(end, str) else f"{'ended' if end else 'repaired now, no end day'} (https://endoflife.date/{slug})"
 
 
 def bad(row):
@@ -229,7 +304,8 @@ def page_gaps(parts, hand):
     return out
 
 
-def problems(register, hand, given):
+def problems(register, hand, given, changes=None):
+    changes = changes or load(CHANGES)
     out, parts = [], {c["id"]: c for c in register["components"]}
     for i, c in parts.items():
         if i in hand["without_marks"]:
@@ -244,6 +320,8 @@ def problems(register, hand, given):
         mine = hand["parts"].get(i)
         if not mine or i not in parts:
             continue
+        if parts[i].get("upkeep") != upkeep(row, our_work(changes, row["name"])):
+            out.append(f"{i} {row['name']}: the register has no or old lines on its new versions; run tools/stack/gen_library_marks.py")
         if row["marks"] != marks(row, mine, given["read_on"]):
             out.append(f"{i} {row['name']}: the marks do not fit the facts and limits")
         if bad(row) and len(str(mine.get("risk") or "")) < 20:
@@ -262,6 +340,9 @@ def main(argv):
         text = {"id": "library-marks", "generated_by": "tools/stack/gen_library_marks.py", "read_on": now.date().isoformat(), "limits": LIMITS,
                 "parts": {c["id"]: row for c, row in zip(parts, rows, strict=True)}}
         (ROOT / OUT).write_text(json.dumps(text, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+        for c in parts:
+            c["upkeep"] = upkeep(text["parts"][c["id"]], our_work(load(CHANGES), c["name"]))
+        (ROOT / REGISTER).write_text(json.dumps(register, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
     given = load(OUT)
     found = problems(register, hand, given)
     print(*found, sep="\n", end="\n" if found else "")

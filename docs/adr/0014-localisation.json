@@ -1,7 +1,7 @@
 {
  "id": "ADR-0014",
  "title": "Stack: localisation",
- "version": "0.1.9+records-kept-as-json",
+ "version": "0.1.9+facts-of-all-options",
  "format": "MADR 4.0 fields in JSON",
  "status": "accepted (PROVISIONAL; the Developer signs at the end)",
  "date": "2026-12-21",
@@ -12,6 +12,13 @@
   "DC-014",
   "NFR-UX-003"
  ],
+ "needs": {
+  "platforms": "Android 9 to 16 on arm64-v8a and x86_64; the web is dropped (AGENTS.md, Platform Scope)",
+  "offline": "must work without internet (NFR-PERF-002)",
+  "size": "the whole download stays at 60 MB or less (app_size_budget)",
+  "speed": "cold start 3.5 s or less, a warm page 2.0 s or less (NFR-PERF-004, NFR-PERF-001)"
+ },
+ "what_we_already_have": "Flutter has the text files (ARB); the numbers and dates of India come from intl, which Flutter itself needs",
  "decision_outcome": "intl 0.20.3 with flutter_localizations",
  "reason": "Flutter's own way (ARB files), and it formats rupees and dates",
  "considered_options": [
@@ -25,7 +32,32 @@
     "exit": 3
    },
    "total": 4.4,
-   "result": "chosen"
+   "result": "chosen",
+   "way_of_calling": {
+    "mark": 4,
+    "line": "null safe; wrong text gives an error or null, as asked"
+   },
+   "marks": {
+    "docs": 5,
+    "quality": 5,
+    "answers": 3,
+    "people": 3,
+    "rhythm": 4,
+    "size": 4,
+    "exit": 3,
+    "fit": 5,
+    "known": 5
+   },
+   "packages": [
+    {
+     "name": "intl",
+     "version": "0.20.3",
+     "page": "https://github.com/dart-lang/i18n",
+     "maker": "dart.dev",
+     "safety_score": null,
+     "brings": 3
+    }
+   ]
   },
   {
    "option": "own text table",
@@ -37,9 +69,56 @@
     "exit": 4
    },
    "total": 3.05,
-   "result": "rejected: lower total"
+   "result": "rejected: lower total",
+   "way_of_calling": {
+    "mark": 2,
+    "line": "plain text by key; numbers and dates by hand"
+   },
+   "no_public_facts": "our own code: no maker, no package"
   }
  ],
+ "looked_at_later": {
+  "read_on": "2026-12-31",
+  "options": [
+   {
+    "option": "easy_localization 3.0.8",
+    "scores": {
+     "fit": 3,
+     "security": 3,
+     "upkeep": 2,
+     "simple": 4,
+     "exit": 3
+    },
+    "total": 2.95,
+    "way_of_calling": {
+     "mark": 3,
+     "line": "null safe; a missing text is seen only when the page opens"
+    },
+    "marks": {
+     "docs": 5,
+     "quality": 5,
+     "answers": 1,
+     "security": 2,
+     "people": 2,
+     "rhythm": 3,
+     "size": 1,
+     "exit": 3,
+     "fit": 3,
+     "known": 3
+    },
+    "packages": [
+     {
+      "name": "easy_localization",
+      "version": "3.0.8",
+      "page": "https://github.com/aissat/easy_localization",
+      "maker": "no publisher that pub.dev has checked",
+      "safety_score": 4.2,
+      "brings": 38
+     }
+    ]
+   }
+  ]
+ },
  "sensitivity": "the choice stays the same when any weight moves by 10 points",
  "measured": "not measured in the trial; its tests and the checks of every pull request prove that it works",
  "accepted_risk": "its version is fixed by Flutter",

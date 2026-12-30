@@ -1,7 +1,7 @@
 {
  "id": "ADR-0039",
  "title": "Stack: request check against the contract",
- "version": "0.1.9+records-kept-as-json",
+ "version": "0.1.9+facts-of-all-options",
  "format": "MADR 4.0 fields in JSON",
  "status": "accepted (PROVISIONAL; the Developer signs at the end)",
  "date": "2026-12-31",
@@ -12,8 +12,18 @@
   "IR-002",
   "SEC-18"
  ],
+ "needs": {
+  "platforms": "Python 3.13 inside the app on Android 9 to 16 (arm64-v8a and x86_64); native parts only with a build for Android",
+  "offline": "must work without internet (NFR-PERF-002)",
+  "size": "the whole download stays at 60 MB or less (app_size_budget)",
+  "speed": "the engine answers within 2.0 s of a cold start (NFR-PERF-004)"
+ },
+ "what_we_already_have": "our own check is there; Python has no judge for JSON Schema",
  "decision_outcome": "openapi-schema-validator 0.8.1 behind our own check",
  "reason": "the engine never called openapi-core: it needs more than a second to load on a phone. Our own check reads the rules written from the contract, and this validator is its judge in the tests and the way out for a rule that is not known. openapi-core and 8 packages it brought leave the app",
+ "kept_although_the_facts_speak_for": {
+  "jsonschema alone": "it does not know the extra words of OpenAPI, so some rules of our contract would never be checked"
+ },
  "considered_options": [
   {
    "option": "openapi-schema-validator 0.8.1 behind our own check",
@@ -25,7 +35,32 @@
     "exit": 4
    },
    "total": 4.3,
-   "result": "chosen"
+   "result": "chosen",
+   "way_of_calling": {
+    "mark": 4,
+    "line": "one call; each fault names its place"
+   },
+   "marks": {
+    "docs": 5,
+    "quality": 4,
+    "answers": 4,
+    "people": 3,
+    "rhythm": 4,
+    "size": 2,
+    "exit": 4,
+    "fit": 5,
+    "known": 5
+   },
+   "packages": [
+    {
+     "name": "openapi-schema-validator",
+     "version": "0.8.1",
+     "page": "https://github.com/python-openapi/openapi-schema-validator",
+     "maker": "PyPI: p1c2u",
+     "safety_score": null,
+     "brings": 14
+    }
+   ]
   },
   {
    "option": "openapi-core 0.23.1 (the decision until now)",
@@ -37,7 +72,32 @@
     "exit": 3
    },
    "total": 3.45,
-   "result": "rejected: lower total"
+   "result": "rejected: lower total",
+   "way_of_calling": {
+    "mark": 3,
+    "line": "three objects for one request; more than a second to load on a phone"
+   },
+   "marks": {
+    "docs": 3,
+    "quality": 4,
+    "answers": 1,
+    "people": 3,
+    "rhythm": 4,
+    "size": 1,
+    "exit": 4,
+    "fit": 3,
+    "known": 4
+   },
+   "packages": [
+    {
+     "name": "openapi-core",
+     "version": "0.23.1",
+     "page": "https://github.com/python-openapi/openapi-core",
+     "maker": "PyPI: p1c2u",
+     "safety_score": null,
+     "brings": 24
+    }
+   ]
   },
   {
    "option": "jsonschema alone",
@@ -49,7 +109,33 @@
     "exit": 4
    },
    "total": 3.75,
-   "result": "rejected: lower total"
+   "result": "rejected: lower total",
+   "way_of_calling": {
+    "mark": 4,
+    "line": "one call; does not know the extra words of OpenAPI"
+   },
+   "marks": {
+    "docs": 5,
+    "quality": 5,
+    "answers": 4,
+    "security": 5,
+    "people": 3,
+    "rhythm": 4,
+    "size": 4,
+    "exit": 4,
+    "fit": 3,
+    "known": 5
+   },
+   "packages": [
+    {
+     "name": "jsonschema",
+     "version": "4.26.0",
+     "page": "https://github.com/python-jsonschema/jsonschema",
+     "maker": "PyPI: jsonschema",
+     "safety_score": 7.7,
+     "brings": 4
+    }
+   ]
   }
  ],
  "sensitivity": "the choice stays the same when any weight moves by 10 points",

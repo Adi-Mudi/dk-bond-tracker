@@ -1,7 +1,7 @@
 {
  "id": "ADR-0041",
  "title": "Stack: link check of the documents",
- "version": "0.1.9+records-kept-as-json",
+ "version": "0.1.9+facts-of-all-options",
  "format": "MADR 4.0 fields in JSON",
  "status": "accepted (PROVISIONAL; the Developer signs at the end)",
  "date": "2026-12-31",
@@ -11,6 +11,13 @@
  "requirements": [
   "NFR-MNT-001"
  ],
+ "needs": {
+  "platforms": "Linux on GitHub and on the computer; never in the app",
+  "offline": "not needed: it runs before a release, not on the phone",
+  "size": "0 MB of the app",
+  "speed": "its job ends within the time limit of its workflow; one pull request within 15 minutes (NFR-MNT-004)"
+ },
+ "what_we_already_have": "our own check knows links between records; it reads no places inside a page",
  "decision_outcome": "lychee 0.24.2",
  "reason": "one program reads Markdown and HTML, finds missing places inside a page, and works without the internet for links inside the project; the other one reads Markdown only, and most of our pages are HTML",
  "considered_options": [
@@ -24,7 +31,32 @@
     "exit": 5
    },
    "total": 4.5,
-   "result": "chosen"
+   "result": "chosen",
+   "way_of_calling": {
+    "mark": 4,
+    "line": "one program, one settings file, exit code"
+   },
+   "marks": {
+    "docs": 5,
+    "quality": 5,
+    "answers": 5,
+    "security": 2,
+    "people": 4,
+    "rhythm": 5,
+    "exit": 5,
+    "fit": 5,
+    "known": 4
+   },
+   "packages": [
+    {
+     "name": "lychee",
+     "version": "0.24.2",
+     "page": "https://github.com/lycheeverse/lychee",
+     "maker": "lycheeverse",
+     "safety_score": 4.7,
+     "brings": null
+    }
+   ]
   },
   {
    "option": "markdown-link-check (npm)",
@@ -36,7 +68,33 @@
     "exit": 5
    },
    "total": 3.05,
-   "result": "rejected: lower total"
+   "result": "rejected: lower total",
+   "way_of_calling": {
+    "mark": 3,
+    "line": "one program; reads Markdown only"
+   },
+   "marks": {
+    "docs": 1,
+    "quality": 5,
+    "answers": 1,
+    "security": 1,
+    "people": 2,
+    "rhythm": 5,
+    "size": 1,
+    "exit": 5,
+    "fit": 2,
+    "known": 3
+   },
+   "packages": [
+    {
+     "name": "markdown-link-check",
+     "version": "3.15.0",
+     "page": "https://github.com/tcort/markdown-link-check",
+     "maker": "npm: tcort",
+     "safety_score": 3.1,
+     "brings": 72
+    }
+   ]
   },
   {
    "option": "our own program for all links",
@@ -48,12 +106,17 @@
     "exit": 5
    },
    "total": 3.35,
-   "result": "rejected: lower total"
+   "result": "rejected: lower total",
+   "way_of_calling": {
+    "mark": 3,
+    "line": "our own code"
+   },
+   "no_public_facts": "our own code: no maker, no package"
   }
  ],
  "sensitivity": "the choice stays the same when any weight moves by 10 points",
  "measured": "not measured in the trial; its tests and the checks of every pull request prove that it works",
- "accepted_risk": "its makers sign nothing: the file is held by its checksum, which GitHub shows too; it only reads, gets no key and is never in the app",
+ "accepted_risk": "its makers sign nothing: the file is held by its checksum, which GitHub shows too; it only reads, gets no key and is never in the app; its safety score of 4.7 of 10 is accepted for the same reason",
  "exit_plan": "cost of a change: 5 of 5 (5 = cheap); then the next option of this list",
  "revisit_when": "no release for a year, or a weakness without a repair",
  "matrix": "docs/stack/decision-matrix.json",

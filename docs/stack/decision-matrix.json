@@ -1,6 +1,6 @@
 {
  "id": "stack-decision-matrix",
- "version": "0.1.9-dev.9+records-kept-as-json",
+ "version": "0.1.9-dev.10+facts-of-all-options",
  "date": "2026-12-21",
  "scored_by": "Claude (tech lead); reviewers: AGY (security), OpenCode (developer)",
  "method": "pass / fail first (licence, Android support, not discontinued), then 1 (poor) to 5 (best) per criterion; total = sum of weight x score / 100; sensitivity = each weight moved by 10 points up and down, the others scaled",
@@ -113,7 +113,7 @@
     ]
    },
    "why": "pure Python, threads in one process, works inside an Android app; Gunicorn needs process forking, which an app may not use",
-   "risk": "last release 2024-11-16 and a low maintenance score (4 of 10): accepted, because it listens only on 127.0.0.1 and swapping it is one line",
+   "risk": "last release 2024-11-16, a safety score of 4.4 of 10: accepted, because it listens only on 127.0.0.1 and swapping it is one line; read again by 2027-06-30 (issue 561)",
    "revisit": "any unfixed flaw, or no release by 2027-06-30",
    "measured": [
     "S02.02",
@@ -144,7 +144,7 @@
     ]
    },
    "why": "named by the locked integration design; time limits on by default; proved on the phone (https 200); it brings certifi (ST-62), which the engine reads directly",
-   "risk": "no security policy file in its repository",
+   "risk": "a safety score of 4.4 of 10 and no page for reports of weaknesses: accepted, because its one known weakness was repaired in 24 days and it stands behind one own file; the facts of 2026-12-31 speak for Requests, which the Developer may choose instead (3 days of work)",
    "revisit": "a critical flaw unfixed for 30 days",
    "measured": [
     "S02.02",
@@ -260,7 +260,7 @@
     ]
    },
    "why": "uses the Android Keystore; writing our own security code is riskier",
-   "risk": "must be proved with the engine's secret bridge (HO-S6-01) in step 3",
+   "risk": "one person keeps it: accepted, because it only hands the secret to the Android Keystore, stands behind one own file and 3 days replace it; its bridge to the engine is proved by tests (HO-S6-01)",
    "revisit": "the proof in step 3 fails",
    "measured": [
     "S06.01"
@@ -367,7 +367,7 @@
     ]
    },
    "why": "makes test requests from the contract itself; named by the locked API design",
-   "risk": "none new",
+   "risk": "Hypothesis, which it uses, has a safety score of 4.3 of 10: accepted, because both are test tools and never in the app",
    "revisit": "it stops supporting OpenAPI 3.1"
   },
   {
@@ -393,7 +393,7 @@
     ]
    },
    "why": "our contract rules are already written for Spectral, oasdiff runs in CI, and Prism is from the same maker (OQ-09)",
-   "risk": "Spectral and Prism have no security policy file: they run on contract files only, never on user data",
+   "risk": "the safety scores are 5.1 of 10 (Spectral) and 4.9 of 10 (Prism), and neither has a page for reports of weaknesses: accepted, because they read contract files only, never data of the owner",
    "revisit": "no release for 12 months"
   },
   {
@@ -497,7 +497,7 @@
     ]
    },
    "why": "the set Flutter 3.47.9 brings and tests; proved by the engine trial on three Android versions and by the release build of the real app on 2026-12-21; the release is stamped on GitHub with apksigner of the Android build-tools 36.0.0 (ST-54)",
-   "risk": "Kotlin 2.4 support ends 2027-12-03: the upgrade to 2.5 is planned after the first release",
+   "risk": "Kotlin 2.4 is repaired until 2027-12-03: the step to 2.5 is planned after the first release. The safety scores of the pages on GitHub are 3.8 of 10 (JDK), 5.2 of 10 (Kotlin), 4.6 of 10 (Gradle) and 3 of 10 (NDK, a page for questions only): accepted, because Flutter needs these four, Google, JetBrains and Gradle keep them, and every file has its checksum",
    "revisit": "the next Flutter upgrade, or 180 days before a support end",
    "measured": [
     "S02.01",
@@ -678,7 +678,7 @@
     ]
    },
    "why": "follows data from input to use through the engine and also reads the workflow files; free for public projects; results stand on the Security page of GitHub",
-   "risk": "does not read Dart: the app is covered by the Flutter analyzer, the import rules and review",
+   "risk": "does not read Dart: the app is covered by the Flutter analyzer, the import rules and review. Its page has a safety score of 5.8 of 10: accepted, because GitHub itself keeps and runs it",
    "revisit": "the project is no longer public, or a scanner for Dart of the same depth exists"
   },
   {
@@ -704,7 +704,7 @@
     ]
    },
    "why": "zizmor finds unsafe workflow files (actions without exact commit, too many rights, names run as commands), actionlint finds mistakes in their form, ShellCheck reads the scripts inside",
-   "risk": "none new: build tools only, never in the app",
+   "risk": "one person keeps actionlint (safety score 3.6 of 10) and one person keeps ShellCheck (4.3 of 10): accepted, because they only read our files on GitHub, are held by checksum and are never in the app",
    "revisit": "one tool covers all three"
   },
   {
@@ -740,40 +740,6 @@
    "risk": "one person holds the key; three copies (GitHub environment, laptop, encrypted Google Drive); no KMS",
    "revisit": "the app goes to Google Play, or a second maintainer joins",
    "date": "2026-12-22"
-  },
-  {
-   "adr": "0042",
-   "slug": "update-bot-big-updates-alone",
-   "area": "package update bot, monthly, big updates alone",
-   "component": "ST-55",
-   "date": "2026-12-30",
-   "chosen": "Dependabot",
-   "options": {
-    "Dependabot": [
-     5,
-     4,
-     5,
-     5,
-     5
-    ],
-    "Renovate (GitHub app)": [
-     4,
-     4,
-     5,
-     3,
-     4
-    ],
-    "Updates by hand": [
-     3,
-     2,
-     2,
-     3,
-     5
-    ]
-   },
-   "why": "two changes of ADR-0033, both on 2026-12-30: once a month in place of once a week, because dangerous packages are searched every day on their own (weekly.yml); and each big step alone in place of all of a kind together, because it needs its own reading and its own record (docs/stack/library-changes.json). Built into GitHub, needs no app with write access; one file .github/dependabot.yml for pip, pub, gradle and github-actions; monthly, the small updates of a kind together, each big one alone, 7 days of waiting so a harmful new version is usually found first; it only opens pull requests, which pass the same 9 checks and need the Developer's yes",
-   "risk": "fewer grouping rules than Renovate",
-   "revisit": "Dependabot stops supporting one of our four ecosystems"
   },
   {
    "adr": "0034",
@@ -954,9 +920,390 @@
     ]
    },
    "why": "one program reads Markdown and HTML, finds missing places inside a page, and works without the internet for links inside the project; the other one reads Markdown only, and most of our pages are HTML",
-   "risk": "its makers sign nothing: the file is held by its checksum, which GitHub shows too; it only reads, gets no key and is never in the app",
+   "risk": "its makers sign nothing: the file is held by its checksum, which GitHub shows too; it only reads, gets no key and is never in the app; its safety score of 4.7 of 10 is accepted for the same reason",
    "revisit": "no release for a year, or a weakness without a repair"
+  },
+  {
+   "adr": "0042",
+   "slug": "update-bot-big-updates-alone",
+   "area": "package update bot, monthly, big updates alone",
+   "component": "ST-55",
+   "date": "2026-12-30",
+   "chosen": "Dependabot",
+   "options": {
+    "Dependabot": [
+     5,
+     4,
+     5,
+     5,
+     5
+    ],
+    "Renovate (GitHub app)": [
+     4,
+     4,
+     5,
+     3,
+     4
+    ],
+    "Updates by hand": [
+     3,
+     2,
+     2,
+     3,
+     5
+    ]
+   },
+   "why": "two changes of ADR-0033, both on 2026-12-30: once a month in place of once a week, because dangerous packages are searched every day on their own (weekly.yml); and each big step alone in place of all of a kind together, because it needs its own reading and its own record (docs/stack/library-changes.json). Built into GitHub, needs no app with write access; one file .github/dependabot.yml for pip, pub, gradle and github-actions; monthly, the small updates of a kind together, each big one alone, 7 days of waiting so a harmful new version is usually found first; it only opens pull requests, which pass the same 9 checks and need the Developer's yes",
+   "risk": "fewer grouping rules than Renovate",
+   "revisit": "Dependabot stops supporting one of our four ecosystems"
+  },
+  {
+   "adr": "0047",
+   "slug": "python-test-runner",
+   "area": "Python test runner",
+   "component": "ST-27",
+   "chosen": "pytest 9.2.0",
+   "options": {
+    "pytest 9.2.0": [
+     5,
+     5,
+     5,
+     5,
+     3
+    ],
+    "unittest (built into Python)": [
+     3,
+     5,
+     5,
+     2,
+     4
+    ],
+    "nose2 0.16.0": [
+     2,
+     4,
+     3,
+     4,
+     3
+    ]
+   },
+   "why": "plain functions, shared preparations and one test for many cases; more than 3,900 tests are written for it",
+   "risk": "none new: it is a test tool, never in the app",
+   "revisit": "closed by its makers, a weakness without repair, or a big version that breaks our tests",
+   "date": "2026-12-31"
+  },
+  {
+   "adr": "0048",
+   "slug": "mutation-test",
+   "area": "test of the tests (small planted changes)",
+   "component": "ST-64",
+   "chosen": "mutmut 3.10.0",
+   "options": {
+    "mutmut 3.10.0": [
+     5,
+     4,
+     4,
+     4,
+     5
+    ],
+    "cosmic-ray 8.10.0": [
+     4,
+     4,
+     4,
+     3,
+     5
+    ],
+    "mutatest 3.1.0": [
+     2,
+     3,
+     1,
+     4,
+     5
+    ]
+   },
+   "why": "one command plants the changes in the rules of the engine and runs only the tests that touch them; the weekly run uses it since 2026-12-29",
+   "risk": "one person keeps it and its safety score is 5.1 of 10: accepted, because it runs once a week on GitHub and is never in the app",
+   "revisit": "closed by its makers, a weakness without repair, or a run longer than its 60 minutes",
+   "date": "2026-12-31"
+  },
+  {
+   "adr": "0049",
+   "slug": "yaml-reader",
+   "area": "reader of YAML files",
+   "component": "ST-31",
+   "chosen": "PyYAML 6.0.3",
+   "options": {
+    "PyYAML 6.0.3": [
+     5,
+     3,
+     3,
+     5,
+     5
+    ],
+    "ruamel.yaml 0.19.1": [
+     4,
+     3,
+     3,
+     4,
+     5
+    ],
+    "strictyaml 1.7.3": [
+     2,
+     3,
+     1,
+     3,
+     4
+    ]
+   },
+   "why": "reads the contract and the workflow files; other test tools bring it anyway, so nothing new is installed",
+   "risk": "a safety score of 5.3 of 10: accepted, because it reads only our own files with safe_load and is never in the app",
+   "revisit": "closed by its makers, a weakness without repair, or a file of other people that must be read",
+   "date": "2026-12-31"
+  },
+  {
+   "adr": "0050",
+   "slug": "import-rules",
+   "area": "rules who may import whom in the engine",
+   "component": "ST-30",
+   "chosen": "import-linter 2.16",
+   "options": {
+    "import-linter 2.16": [
+     5,
+     4,
+     4,
+     5,
+     5
+    ],
+    "Tach 0.35.3": [
+     4,
+     4,
+     3,
+     3,
+     4
+    ],
+    "PyTestArch 5.1.1": [
+     3,
+     3,
+     3,
+     3,
+     5
+    ]
+   },
+   "why": "the layers and the closed features of the locked back-end design stand in one file, and one command checks them",
+   "risk": "none new: it is a test tool, never in the app",
+   "revisit": "closed by its makers, a weakness without repair, or a rule it cannot say",
+   "date": "2026-12-31"
+  },
+  {
+   "adr": "0051",
+   "slug": "test-coverage",
+   "area": "which lines the tests run",
+   "component": "ST-28",
+   "chosen": "pytest-cov 7.1.0",
+   "options": {
+    "pytest-cov 7.1.0": [
+     5,
+     4,
+     3,
+     5,
+     5
+    ],
+    "coverage alone": [
+     4,
+     4,
+     5,
+     3,
+     5
+    ],
+    "SlipCover 1.1.0": [
+     2,
+     3,
+     3,
+     3,
+     5
+    ]
+   },
+   "why": "one option of the test run gives the limits for each layer; it uses coverage inside",
+   "risk": "a safety score of 5.3 of 10: accepted, because it only starts coverage and is never in the app",
+   "revisit": "closed by its makers, a weakness without repair, or coverage that can do the same alone",
+   "date": "2026-12-31"
+  },
+  {
+   "adr": "0052",
+   "slug": "no-internet-in-tests",
+   "area": "no internet in the tests",
+   "component": "ST-29",
+   "chosen": "pytest-socket 0.8.1",
+   "options": {
+    "pytest-socket 0.8.1": [
+     5,
+     4,
+     3,
+     5,
+     5
+    ],
+    "own preparation in conftest.py": [
+     3,
+     3,
+     3,
+     3,
+     5
+    ],
+    "pytest-recording 0.15.0": [
+     2,
+     3,
+     3,
+     3,
+     4
+    ]
+   },
+   "why": "one option closes every way out, so no test can call a real bond website",
+   "risk": "one person keeps it: accepted, because it is small, never in the app, and one day replaces it",
+   "revisit": "closed by its makers, a weakness without repair, or a way out that it does not close",
+   "date": "2026-12-31"
+  },
+  {
+   "adr": "0053",
+   "slug": "app-lint-rules",
+   "area": "rules for the code of the app",
+   "component": "ST-19",
+   "chosen": "flutter_lints 6.0.0",
+   "options": {
+    "flutter_lints 6.0.0": [
+     5,
+     5,
+     3,
+     5,
+     5
+    ],
+    "very_good_analysis 11.1.0": [
+     4,
+     4,
+     5,
+     3,
+     5
+    ],
+    "lint 2.14.0": [
+     3,
+     3,
+     4,
+     3,
+     5
+    ]
+   },
+   "why": "the list of the Flutter team; our own stricter rules stand in analysis_options.yaml beside it",
+   "risk": "no new version since May 2025: it is a list of rules, and the Flutter team keeps it",
+   "revisit": "closed by its makers, a weakness without repair, or a list of the Flutter team that follows it",
+   "date": "2026-12-31"
+  },
+  {
+   "adr": "0054",
+   "slug": "python-in-the-app",
+   "area": "Python inside the app",
+   "component": "ST-06, ST-12",
+   "chosen": "serious_python 6.1.4 with CPython 3.13",
+   "options": {
+    "serious_python 6.1.4 with CPython 3.13": [
+     5,
+     3,
+     4,
+     4,
+     1
+    ],
+    "Chaquopy": [
+     3,
+     4,
+     4,
+     3,
+     2
+    ],
+    "python-for-android": [
+     2,
+     3,
+     4,
+     1,
+     2
+    ]
+   },
+   "why": "made for Flutter, takes the engine as it is and passed the trial on Android 9, 10 and 16 (design/backend/adr/0008-engine-embedding-serious-python.json)",
+   "risk": "it brings 47 packages and 20 days replace it: accepted, because the engine itself stays plain Python",
+   "revisit": "closed by its makers, a weakness without repair, or the end of repairs for Python 3.13 on 2029-10-31",
+   "date": "2026-12-31",
+   "measured": [
+    "S02.02"
+   ]
+  },
+  {
+   "adr": "0055",
+   "slug": "database-in-the-app",
+   "area": "database inside the app",
+   "component": "ST-11",
+   "chosen": "SQLite 3.53.4",
+   "options": {
+    "SQLite 3.53.4": [
+     5,
+     4,
+     5,
+     5,
+     1
+    ],
+    "DuckDB 2.0.1": [
+     2,
+     4,
+     5,
+     3,
+     2
+    ],
+    "Realm for Dart": [
+     1,
+     3,
+     1,
+     3,
+     2
+    ]
+   },
+   "why": "comes with Python, one file, exact types and rules inside the tables; the locked database design is written for it (design/db/adr/0001-engine-sqlite.json)",
+   "risk": "the page on GitHub has a safety score of 4.5 of 10: it judges only a copy; the makers test each line and promise repairs until 2050",
+   "revisit": "closed by its makers, a weakness without repair, or a second user or a server",
+   "date": "2026-12-31"
+  },
+  {
+   "adr": "0056",
+   "slug": "database-changes",
+   "area": "tool for changes of the database",
+   "component": "ST-05, ST-41",
+   "chosen": "Liquibase 5.0.5 with sqlite-jdbc 3.47.1.0",
+   "options": {
+    "Liquibase 5.0.5 with sqlite-jdbc 3.47.1.0": [
+     5,
+     4,
+     4,
+     3,
+     2
+    ],
+    "Flyway": [
+     4,
+     4,
+     4,
+     3,
+     2
+    ],
+    "Alembic 1.20.1": [
+     3,
+     4,
+     5,
+     3,
+     3
+    ]
+   },
+   "why": "the Developer's fixed tool (docs/adr/0005-fixed-tools.json); plain SQL files that also run in our own runner on the phone",
+   "risk": "one person keeps the driver sqlite-jdbc, and its safety score is 4.7 of 10: accepted, because it only opens a trial database on GitHub, never the data of the owner",
+   "revisit": "the Developer's word, or a new licence",
+   "date": "2026-12-31"
   }
  ],
- "note_on_scores": "fit weighs most and compares with designs that are already locked, so a tool the design names starts ahead; that is intended: replacing it would reopen a lock"
+ "note_on_scores": "fit weighs most and compares with designs that are already locked, so a tool the design names starts ahead; that is intended: replacing it would reopen a lock",
+ "limits": {
+  "scorecard": 6,
+  "meaning": "a part in use with an OpenSSF safety score below 6 of 10 needs a line on it in the risk of its decision (kit: Adding a Library 5.5)"
+ }
 }

@@ -1,7 +1,7 @@
 {
  "id": "ADR-0020",
  "title": "Stack: vulnerability and secret scan",
- "version": "0.1.9+records-kept-as-json",
+ "version": "0.1.9+facts-of-all-options",
  "format": "MADR 4.0 fields in JSON",
  "status": "accepted (PROVISIONAL; the Developer signs at the end)",
  "date": "2026-12-21",
@@ -14,8 +14,18 @@
   "SEC-09",
   "SEC-19"
  ],
+ "needs": {
+  "platforms": "Linux on GitHub and on the computer; never in the app",
+  "offline": "not needed: it runs before a release, not on the phone",
+  "size": "0 MB of the app",
+  "speed": "its job ends within the time limit of its workflow; one pull request within 15 minutes (NFR-MNT-004)"
+ },
+ "what_we_already_have": "GitHub finds secrets in a push and tells of weak packages; it does not stop a pull request here and does not try the running engine",
  "decision_outcome": "OSV-Scanner 2.7.0, Gitleaks 8.30.1, pip-audit 2.10.1, OWASP ZAP 2.17.1",
  "reason": "all named in the locked security design: OSV-Scanner reads the Python and Flutter lock files, pip-audit checks the Python packages a second way, Gitleaks finds secrets, ZAP tests the running engine; the bandit-class check is done by Ruff's S rules (ADR-0016)",
+ "kept_although_the_facts_speak_for": {
+  "Trivy for all file scans, ZAP for the running engine": "the locked security design names our four tools. The safety score of Trivy is 6.4 of 10; ours have 8.6, 8.4 and 6.8, and gitleaks has none. The marks fall mostly because questions to gitleaks wait long"
+ },
  "considered_options": [
   {
    "option": "OSV-Scanner 2.7.0, Gitleaks 8.30.1, pip-audit 2.10.1, OWASP ZAP 2.17.1",
@@ -27,7 +37,57 @@
     "exit": 5
    },
    "total": 4.5,
-   "result": "chosen"
+   "result": "chosen",
+   "way_of_calling": {
+    "mark": 4,
+    "line": "four programs with exit codes and JSON lists"
+   },
+   "marks": {
+    "docs": 3,
+    "quality": 4,
+    "answers": 1,
+    "security": 4,
+    "people": 3,
+    "rhythm": 4,
+    "size": 5,
+    "exit": 4,
+    "fit": 5,
+    "known": 5
+   },
+   "packages": [
+    {
+     "name": "osv-scanner",
+     "version": "2.7.0",
+     "page": "https://github.com/google/osv-scanner",
+     "maker": "google",
+     "safety_score": 8.6,
+     "brings": null
+    },
+    {
+     "name": "gitleaks",
+     "version": "8.30.1",
+     "page": "https://github.com/gitleaks/gitleaks",
+     "maker": "gitleaks",
+     "safety_score": null,
+     "brings": null
+    },
+    {
+     "name": "pip-audit",
+     "version": "2.10.1",
+     "page": "https://github.com/pypa/pip-audit",
+     "maker": "PyPI: pypa",
+     "safety_score": 8.4,
+     "brings": 0
+    },
+    {
+     "name": "OWASP ZAP",
+     "version": "2.17.1",
+     "page": "https://github.com/zaproxy/zaproxy",
+     "maker": "zaproxy",
+     "safety_score": 6.8,
+     "brings": null
+    }
+   ]
   },
   {
    "option": "Trivy for all file scans, ZAP for the running engine",
@@ -39,9 +99,99 @@
     "exit": 4
    },
    "total": 3.85,
-   "result": "rejected: lower total"
+   "result": "rejected: lower total",
+   "way_of_calling": {
+    "mark": 4,
+    "line": "two programs with exit codes and JSON lists"
+   },
+   "marks": {
+    "docs": 5,
+    "quality": 5,
+    "answers": 5,
+    "security": 4,
+    "people": 4,
+    "rhythm": 5,
+    "exit": 4,
+    "fit": 3,
+    "known": 4
+   },
+   "packages": [
+    {
+     "name": "OWASP ZAP",
+     "version": "2.17.1",
+     "page": "https://github.com/zaproxy/zaproxy",
+     "maker": "zaproxy",
+     "safety_score": 6.8,
+     "brings": null
+    },
+    {
+     "name": "trivy",
+     "version": "v0.77.0",
+     "page": "https://github.com/aquasecurity/trivy",
+     "maker": "aquasecurity",
+     "safety_score": 6.4,
+     "brings": null
+    }
+   ]
   }
  ],
+ "looked_at_later": {
+  "read_on": "2026-12-31",
+  "options": [
+   {
+    "option": "TruffleHog for secrets, Grype for packages, ZAP for the running engine",
+    "scores": {
+     "fit": 3,
+     "security": 4,
+     "upkeep": 4,
+     "simple": 3,
+     "exit": 4
+    },
+    "total": 3.55,
+    "way_of_calling": {
+     "mark": 4,
+     "line": "three programs with exit codes and JSON lists"
+    },
+    "marks": {
+     "docs": 1,
+     "quality": 4,
+     "answers": 1,
+     "security": 4,
+     "people": 4,
+     "rhythm": 5,
+     "exit": 4,
+     "fit": 3,
+     "known": 3
+    },
+    "packages": [
+     {
+      "name": "OWASP ZAP",
+      "version": "2.17.1",
+      "page": "https://github.com/zaproxy/zaproxy",
+      "maker": "zaproxy",
+      "safety_score": 6.8,
+      "brings": null
+     },
+     {
+      "name": "trufflehog",
+      "version": "v3.101.0",
+      "page": "https://github.com/trufflesecurity/trufflehog",
+      "maker": "trufflesecurity",
+      "safety_score": 7.7,
+      "brings": null
+     },
+     {
+      "name": "grype",
+      "version": "v0.124.0",
+      "page": "https://github.com/anchore/grype",
+      "maker": "anchore",
+      "safety_score": 8.2,
+      "brings": null
+     }
+    ]
+   }
+  ]
+ },
  "sensitivity": "the choice stays the same when any weight moves by 10 points",
  "measured": "not measured in the trial; its tests and the checks of every pull request prove that it works",
  "accepted_risk": "none new",

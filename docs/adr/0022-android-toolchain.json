@@ -1,7 +1,7 @@
 {
  "id": "ADR-0022",
  "title": "Stack: Android build tools",
- "version": "0.1.9+records-kept-as-json",
+ "version": "0.1.9+facts-of-all-options",
  "format": "MADR 4.0 fields in JSON",
  "status": "accepted (PROVISIONAL; the Developer signs at the end)",
  "date": "2026-12-21",
@@ -13,6 +13,13 @@
   "DC-003",
   "SEC-08"
  ],
+ "needs": {
+  "platforms": "Android 9 to 16 on arm64-v8a and x86_64; the web is dropped (AGENTS.md, Platform Scope)",
+  "offline": "must work without internet (NFR-PERF-002)",
+  "size": "the whole download stays at 60 MB or less (app_size_budget)",
+  "speed": "the build ends within the 40 minutes of its job"
+ },
+ "what_we_already_have": "Flutter needs these tools; it brings none of them",
  "decision_outcome": "JDK 21, Android Gradle Plugin 9.1.0, Kotlin 2.4.0, Gradle 9.9.4, SDK 36, NDK 28.2",
  "reason": "the set Flutter 3.47.9 brings and tests; proved by the engine trial on three Android versions and by the release build of the real app on 2026-12-21; the release is stamped on GitHub with apksigner of the Android build-tools 36.0.0 (ST-54)",
  "considered_options": [
@@ -26,7 +33,56 @@
     "exit": 4
    },
    "total": 4.45,
-   "result": "chosen"
+   "result": "chosen",
+   "way_of_calling": {
+    "mark": 4,
+    "line": "settings in three files; Flutter names the tested set"
+   },
+   "marks": {
+    "docs": 3,
+    "quality": 1,
+    "answers": 5,
+    "security": 1,
+    "people": 3,
+    "rhythm": 5,
+    "exit": 4,
+    "fit": 5,
+    "known": 4
+   },
+   "packages": [
+    {
+     "name": "JDK",
+     "version": "21",
+     "page": "https://github.com/openjdk/jdk21u",
+     "maker": "openjdk",
+     "safety_score": 3.8,
+     "brings": null
+    },
+    {
+     "name": "Kotlin",
+     "version": "2.4.0",
+     "page": "https://github.com/JetBrains/kotlin",
+     "maker": "JetBrains",
+     "safety_score": 5.2,
+     "brings": null
+    },
+    {
+     "name": "Gradle",
+     "version": "9.9.4",
+     "page": "https://github.com/gradle/gradle",
+     "maker": "gradle",
+     "safety_score": 4.6,
+     "brings": null
+    },
+    {
+     "name": "NDK",
+     "version": "28.2.13676358",
+     "page": "https://github.com/android/ndk",
+     "maker": "android",
+     "safety_score": 3,
+     "brings": null
+    }
+   ]
   },
   {
    "option": "newest of each (Kotlin 2.5.0, Gradle 9.9.4, SDK 37)",
@@ -38,7 +94,12 @@
     "exit": 4
    },
    "total": 3.6,
-   "result": "rejected: lower total"
+   "result": "rejected: lower total",
+   "way_of_calling": {
+    "mark": 4,
+    "line": "the same files; Flutter has not tested this set"
+   },
+   "no_public_facts": "the same makers with newer numbers: their facts stand at the parts in use"
   }
  ],
  "sensitivity": "the choice stays the same when any weight moves by 10 points",
@@ -52,7 +113,7 @@
    "result": "Android 9: 66 native files, all 64-bit, all 16 KB; Android 16: same build"
   }
  ],
- "accepted_risk": "Kotlin 2.4 support ends 2027-12-03: the upgrade to 2.5 is planned after the first release",
+ "accepted_risk": "Kotlin 2.4 is repaired until 2027-12-03: the step to 2.5 is planned after the first release. The safety scores of the pages on GitHub are 3.8 of 10 (JDK), 5.2 of 10 (Kotlin), 4.6 of 10 (Gradle) and 3 of 10 (NDK, a page for questions only): accepted, because Flutter needs these four, Google, JetBrains and Gradle keep them, and every file has its checksum",
  "exit_plan": "cost of a change: 4 of 5 (5 = cheap); then the next option of this list",
  "revisit_when": "the next Flutter upgrade, or 180 days before a support end",
  "matrix": "docs/stack/decision-matrix.json",

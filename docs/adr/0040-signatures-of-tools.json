@@ -1,7 +1,7 @@
 {
  "id": "ADR-0040",
  "title": "Stack: signature check of syft",
- "version": "0.1.9+records-kept-as-json",
+ "version": "0.1.9+facts-of-all-options",
  "format": "MADR 4.0 fields in JSON",
  "status": "accepted (PROVISIONAL; the Developer signs at the end)",
  "date": "2026-12-31",
@@ -11,6 +11,13 @@
  "requirements": [
   "SEC-07"
  ],
+ "needs": {
+  "platforms": "Linux on GitHub and on the computer; never in the app",
+  "offline": "not needed: it runs before a release, not on the phone",
+  "size": "0 MB of the app",
+  "speed": "its job ends within the time limit of its workflow; one pull request within 15 minutes (NFR-MNT-004)"
+ },
+ "what_we_already_have": "sha256sum shows only that a file is the same as last time, not who made it",
  "decision_outcome": "cosign 3.1.7",
  "reason": "syft signs its list of files with cosign, and the program of GitHub cannot read that kind of signature. A checksum alone shows only that the file is the same as last time, not who made it",
  "considered_options": [
@@ -24,7 +31,32 @@
     "exit": 4
    },
    "total": 4.75,
-   "result": "chosen"
+   "result": "chosen",
+   "way_of_calling": {
+    "mark": 4,
+    "line": "one command, exit code"
+   },
+   "marks": {
+    "docs": 5,
+    "quality": 5,
+    "answers": 5,
+    "security": 5,
+    "people": 4,
+    "rhythm": 5,
+    "exit": 5,
+    "fit": 5,
+    "known": 4
+   },
+   "packages": [
+    {
+     "name": "cosign",
+     "version": "3.1.7",
+     "page": "https://github.com/sigstore/cosign",
+     "maker": "sigstore",
+     "safety_score": 8.8,
+     "brings": null
+    }
+   ]
   },
   {
    "option": "gh attestation verify (used for our other tools)",
@@ -36,7 +68,32 @@
     "exit": 5
    },
    "total": 3.8,
-   "result": "rejected: lower total"
+   "result": "rejected: lower total",
+   "way_of_calling": {
+    "mark": 4,
+    "line": "one command, exit code; cannot read this kind of signature"
+   },
+   "marks": {
+    "docs": 5,
+    "quality": 4,
+    "answers": 1,
+    "security": 5,
+    "people": 3,
+    "rhythm": 5,
+    "exit": 5,
+    "fit": 1,
+    "known": 5
+   },
+   "packages": [
+    {
+     "name": "gh",
+     "version": "v2.108.0",
+     "page": "https://github.com/cli/cli",
+     "maker": "cli",
+     "safety_score": 7.7,
+     "brings": null
+    }
+   ]
   },
   {
    "option": "only the checksum (until now)",
@@ -48,7 +105,12 @@
     "exit": 5
    },
    "total": 4.1,
-   "result": "rejected: lower total"
+   "result": "rejected: lower total",
+   "way_of_calling": {
+    "mark": 5,
+    "line": "one command, exit code"
+   },
+   "no_public_facts": "comes with Linux: no page of its own facts"
   }
  ],
  "sensitivity": "the choice stays the same when any weight moves by 10 points",
