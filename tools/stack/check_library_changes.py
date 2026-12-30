@@ -1,7 +1,7 @@
 """Every new, raised or removed library has its record in docs/stack/library-changes.json (kit: Adding a Library, 9, 11 and 13).
 
 Compared with the branch of --base are: the packages that the app and the engine name themselves, the parts of the Android build
-(settings.gradle.kts, build.gradle.kts), every other part of docs/stack/stack-register.json (tools, services, fonts), and
+(libs.versions.toml, settings.gradle.kts, build.gradle.kts), every other part of docs/stack/stack-register.json (tools, services, fonts), and
 the packages that come along with others (the lock files).
   added       record with the search in what we already have, the page of the library, who proposed it, the approval, the
               comparison, the trial, its row in the score table and its signed page (docs/stack/part-pages.json)
@@ -22,6 +22,7 @@ import os
 import re
 import subprocess
 import sys
+import tomllib
 import urllib.request
 from concurrent.futures import ThreadPoolExecutor
 from datetime import UTC, date, datetime
@@ -33,7 +34,7 @@ RECORD = "docs/stack/library-changes.json"
 REGISTER = "docs/stack/stack-register.json"
 APP = "apps/frontend/pubspec.yaml"
 ENGINE = ("apps/backend/requirements.txt", "apps/backend/requirements-dev.txt")
-GRADLE = ("apps/frontend/android/settings.gradle.kts", "apps/frontend/android/app/build.gradle.kts")
+GRADLE = ("apps/frontend/android/gradle/libs.versions.toml", "apps/frontend/android/settings.gradle.kts", "apps/frontend/android/app/build.gradle.kts")
 ANDROID = "apps/frontend/android/gradle/verification-metadata.xml"
 NODE = "config/settings/api-tools/package-lock.json"
 LOCKS = (
@@ -93,6 +94,11 @@ def engine_packages(text):
 
 def android_parts(text):
     """The parts that the Android build names itself: plugins with a version, and packages of the app."""
+    if "[versions]" in text:
+        book = tomllib.loads(text)
+        named = {one.get("id") or one.get("module") or f"{one.get('group')}:{one.get('name')}": one["version"]
+                 for kind in ("plugins", "libraries") for one in book.get(kind, {}).values()}
+        return {name: book["versions"][v["ref"]] if isinstance(v, dict) else v for name, v in named.items()}
     found = dict(re.findall(r'(?m)^\s*id\("([\w.-]+)"\)\s+version\s+"([^"]+)"', text))
     found |= {f"{group}:{name}": version for group, name, version in re.findall(r'(?m)^\s*\w+\(\s*"([\w.-]+):([\w.-]+):([^"]+)"', text)}
     return found

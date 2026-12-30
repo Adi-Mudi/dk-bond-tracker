@@ -4,6 +4,7 @@ import ast
 import importlib.util
 import json
 import re
+import tomllib
 from pathlib import Path
 
 import pytest
@@ -107,9 +108,44 @@ def test_no_address_and_no_version_stands_in_the_code():
     for file in network.glob("*.dart"):
         text = re.sub(r"///.*", "", file.read_text(encoding="utf-8"))
         assert not re.search(r"127\.0\.0\.1|localhost|https?://\w|\b5000\b", text), file.name
-    for file in (ROOT / "apps/frontend/android").rglob("*.gradle.kts"):
-        used = re.findall(r'id\("([^"]+)"\) version', file.read_text(encoding="utf-8"))
-        assert file.name == "settings.gradle.kts" or used == [], file.name
+
+
+NUMBER = re.compile(r'\bversion "|(?:Sdk|ndkVersion|jvmTarget|Compatibility) = .*\d')
+
+
+def test_every_version_of_the_android_build_stands_in_the_catalog():
+    android = ROOT / "apps/frontend/android"
+    book = tomllib.loads((android / "gradle/libs.versions.toml").read_text(encoding="utf-8"))
+    assert {one["id"] for one in book["plugins"].values()} == {
+        "com.android.application",
+        "org.jetbrains.kotlin.android",
+    }
+    named = [
+        line.strip()
+        for file in ("settings.gradle.kts", "build.gradle.kts", "app/build.gradle.kts")
+        for line in (android / file).read_text(encoding="utf-8").splitlines()
+        if NUMBER.search(line)
+    ]
+    assert named == [
+        'id("dev.flutter.flutter-plugin-loader") version "1.0.0"'
+    ]  # a part of Flutter, in Flutter's own folder
+    used = set(
+        re.findall(
+            r'libs\.versions\.(\w+)|version\("(\w+)"\)',
+            "".join((android / f).read_text() for f in ("settings.gradle.kts", "app/build.gradle.kts")),
+        )
+    )
+    assert {a or b for a, b in used} == set(book["versions"])
+
+
+def test_a_version_in_a_build_file_is_seen():
+    for line in (
+        'id("com.android.application") version "9.1.0"',
+        "minSdk = 28",
+        'ndkVersion = "28.2.1"',
+        "targetCompatibility = JavaVersion.VERSION_17",
+    ):
+        assert NUMBER.search(line), line
 
 
 def test_the_times_of_the_settings_file_reach_the_app():

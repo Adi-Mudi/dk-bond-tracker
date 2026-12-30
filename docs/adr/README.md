@@ -47,7 +47,7 @@ The three-digit files are older folder decisions; their numbers stay because oth
 - [`0040-signatures-of-tools.json`](0040-signatures-of-tools.json): Stack: signature check of syft
 - [`0041-link-check.json`](0041-link-check.json): Stack: link check of the documents
 - [`0042-update-bot-big-updates-alone.json`](0042-update-bot-big-updates-alone.json): Stack: package update bot, monthly, big updates alone
-- [`0043-android-versions-in-the-settings-file.json`](0043-android-versions-in-the-settings-file.json): The versions of the Android build stand in settings.gradle.kts
+- [`0043-android-version-catalog.json`](0043-android-version-catalog.json): The versions of the Android build stand in a version catalog
 - [`0044-no-right-to-left.json`](0044-no-right-to-left.json): The app is written from left to right only
 - [`0045-http-inside-the-phone.json`](0045-http-inside-the-phone.json): App and engine speak HTTP inside the phone
 - [`0046-other-options-of-seven-old-decisions.json`](0046-other-options-of-seven-old-decisions.json): The other options of seven old decisions

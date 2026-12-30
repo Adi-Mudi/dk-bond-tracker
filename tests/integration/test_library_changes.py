@@ -103,13 +103,15 @@ def test_tools_services_and_android_parts_are_compared_too():
     files = {
         lib.REGISTER: json.dumps(REGISTER),
         lib.APP: "dependencies:\n  http: 1.7.0\n\nflutter:\n",
-        lib.GRADLE[0]: 'plugins {\n    id("com.android.application") version "9.1.0" apply false\n}\n',
-        lib.GRADLE[1]: 'dependencies {\n    implementation("androidx.work:work-runtime:2.11.0")\n}\n',
+        lib.GRADLE[0]: '[versions]\nagp = "9.1.0"\n[plugins]\na = {id = "com.android.application", version.ref = "agp"}\n[libraries]\nw = {module = "a.b:c", version = "2"}\n',
+        lib.GRADLE[1]: 'plugins {\n    id("a.plugin") version "3.0" apply false\n}\n',
+        lib.GRADLE[2]: 'dependencies {\n    implementation("androidx.work:work-runtime:2.11.0")\n}\n',
     }
     read = lambda path: files.get(path, "")
     assert lib.others(read) == {("part", "Gitleaks"): "8.30.1"}
     now = lib.direct(read)
     assert now["gradle", "com.android.application"] == "9.1.0"
+    assert (now["gradle", "a.b:c"], now["gradle", "a.plugin"]) == ("2", "3.0")
     assert now["gradle", "androidx.work:work-runtime"] == "2.11.0"
     found = lib.change_gaps(record(), {}, {("gradle", "androidx.work:work-runtime"): "2.11.0"}, lambda _: [])
     assert "no record" in found[0]
