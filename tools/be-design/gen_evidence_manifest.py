@@ -70,6 +70,7 @@ def build():
     return {
         "id": "backend-evidence-manifest",
         "kind": "evidence_manifest",
+        "lock_state": "Frozen",
         "generated_by": "tools/be-design/gen_evidence_manifest.py",
         "note": "GENERATED — do not edit; re-run the tool. Commit history is the timestamp trail (git log per path).",
         "count": len(rows),

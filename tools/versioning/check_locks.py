@@ -27,6 +27,7 @@ import record_text
 from check_versions import read_version
 from release import set_version
 ROOT = Path(__file__).resolve().parents[2]
+LOCK_STATES = ("Draft", "Frozen")
 GATE, INDEX = "docs/reviews/design-gate/design-gate.json", "docs/INDEX.json"
 HEX = re.compile(r"^[0-9a-f]{64}$")
 DEV = re.compile(r"-dev\.\d+\+")
@@ -180,26 +181,37 @@ def stale_versions(record):
             yield f"OLD VERSION {path}: the record says {told}, the file {now}"
 
 
-def gate_gaps(gate, index, records, status_of):
+def gate_gaps(gate, index, records, record_of):
     """The design gate and the map of the documents name the newest lock records, and the gate says what each record says."""
     newest = {old: rec for rec, earlier in records for old in earlier}
-    named = [(one["area"], one["lock"], one["state"], one.get("records")) for one in gate["areas"]]
-    named.append(("Requirements", gate["requirements_baseline"], gate["requirements_state"], None))
+    named = [(one["area"], one["lock"], one["state"], one.get("lock_state"), one.get("records")) for one in gate["areas"]]
+    named.append(("Requirements", gate["requirements_baseline"], gate["requirements_state"], gate.get("requirements_lock_state"), None))
     out = [f"{INDEX} names {old}, the newest is {newest[old]}" for old in sorted(newest) if old in index]
-    for area, lock, state, count in named:
+    for area, lock, state, frozen, count in named:
+        found = [rec for rec, _ in records if rec == lock or (lock.endswith("/") and rec.startswith(lock))]
         if lock in newest:
             out.append(f"{area}: the gate names {lock}, the newest is {newest[lock]}")
-        elif lock.endswith("/"):
-            found = sum(rec.startswith(lock) for rec, _ in records)
-            if not found or found != count:
-                out.append(f"{area}: the gate counts {count} records in {lock}, there are {found}")
-        elif lock not in {rec for rec, _ in records}:
+        elif not found:
             out.append(f"{area}: the gate names {lock}, which is no lock record")
-        elif not status_of(lock):
-            out.append(f"{area}: {lock} states no status")
-        elif status_of(lock) != state:
-            out.append(f"{area}: the gate says {state!r}, {lock} says {status_of(lock)!r}")
+        elif lock.endswith("/") and len(found) != count:
+            out.append(f"{area}: the gate counts {count} records in {lock}, there are {len(found)}")
+        for rec in found:
+            told = record_of(rec)
+            if told.get("lock_state") != frozen:
+                out.append(f"{area}: the gate says {frozen}, {rec} says {told.get('lock_state')}")
+            if rec == lock and told.get("status") != state:
+                out.append(f"{area}: the gate says {state!r}, {rec} says {told.get('status')!r}")
     return out
+
+
+def state_gap(record):
+    """Each lock record says Draft or Frozen; its own words may stand beside it."""
+    state, words = record.get("lock_state"), str(record.get("status") or "")
+    if state not in LOCK_STATES:
+        return [f"NO STATE lock_state must be Draft or Frozen, it is {state!r}"]
+    if state == "Frozen" and re.match(r"(?i)not locked|draft", words):
+        return [f"OTHER STATE lock_state is Frozen and the status says {words[:40]!r}"]
+    return []
 
 
 def main():
@@ -210,6 +222,7 @@ def main():
         have = {(p, s) for p, s, _ in entries(record)}
         notes = [f"NOT LISTED {f}" for f in unlisted(rec, record)]
         notes += stale_versions(record)
+        notes += state_gap(record)
         notes += [gap for path in sorted({p for p, _ in have}) for gap in header_gaps(path)]
         if not have:
             notes.append("NO CHECKSUM")
@@ -241,7 +254,7 @@ def main():
                 bad += 1
                 print(f"{'CHANGED' if HEX.match(want) else 'BAD CHECKSUM'} {path}{' › ' + section if section else ''}  (signed in {rec})")
     if (ROOT / GATE).is_file():
-        gaps = gate_gaps(json.loads((ROOT / GATE).read_text(encoding="utf-8")), (ROOT / INDEX).read_text(encoding="utf-8"), records, lambda rec: load(rec).get("status"))
+        gaps = gate_gaps(json.loads((ROOT / GATE).read_text(encoding="utf-8")), (ROOT / INDEX).read_text(encoding="utf-8"), records, load)
         bad += len(gaps)
         print(*(f"GATE {one}" for one in gaps), sep="\n", end="\n" if gaps else "")
     print(f"lock-check: {len(records)} current lock record(s) · {total} checksum(s) · {bad} problem(s)")
