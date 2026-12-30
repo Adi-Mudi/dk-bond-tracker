@@ -22,6 +22,7 @@ def write(path, text):
 
 
 RTM, NFR = "docs/planning/traceability-matrix.json", "design/nfr/nfr-design.json"
+CONSTRAINTS = "docs/planning/design-constraints.json"
 REG, MATRIX, B = "docs/stack/stack-register.json", "docs/stack/decision-matrix.json", "apps/backend/"
 
 
@@ -33,7 +34,7 @@ class StackChecks(unittest.TestCase):
         files = {w["file"] for c in reg["components"] for w in c["found_in"]} | {c["decision"].split(" (")[0] for c in reg["components"]}
         files |= {"docs/stack/" + f for f in os.listdir(os.path.join(ROOT, "docs/stack"))} | {"docs/adr/" + f for f in os.listdir(os.path.join(ROOT, "docs/adr"))}
         files |= {B + f for f in ("requirements.txt", "requirements-dev.txt", "requirements.lock", "requirements-dev.lock", "requirements-android.lock", "constraints-android.txt")}
-        files |= {"tools/stack/check_stack.py", "tools/stack/gen_decisions.py", "tools/records/record_text.py", "docs/planning/traceability-matrix.json", "design/nfr/nfr-design.json"}
+        files |= {"tools/stack/check_stack.py", "tools/stack/gen_decisions.py", "tools/records/record_text.py", "docs/planning/traceability-matrix.json", "design/nfr/nfr-design.json", CONSTRAINTS}
         for f in files:
             if os.path.isfile(os.path.join(ROOT, f)):
                 os.makedirs(os.path.dirname(os.path.join(self.dir.name, f)), exist_ok=True)
@@ -96,6 +97,10 @@ class StackChecks(unittest.TestCase):
             (REG, c("ST-07", status="pending"), "1 pending"),
             (RTM, lambda t: t.replace("run of all automated tests", "pytest run", 1), "NFR-MNT-001: the requirement names pytest"),
             (RTM, lambda t: t.replace("generated requests, and a scan", "Schemathesis, and a scan", 1), "names Schemathesis"),
+            (RTM, lambda t: t.replace("physically overwrite it in the database file", "physically overwrite it in SQLite", 1), "DBC-43: the requirement names SQLite"),
+            (NFR, lambda t: t.replace("soak of the official Android build", "soak of Flutter", 1), "NFR-REL-003: the requirement names Flutter"),
+            (NFR, lambda t: t.replace('"conditions": "local data present', '"conditions": "Python, local data present', 1), "NFR-PERF-001: the requirement names Python"),
+            (CONSTRAINTS, lambda t: t.replace("the embedded engine and the database library", "serious_python", 1), "DC-003: the requirement names serious_python"),
             (NFR, lambda t: t.replace("every write is one transaction", "every write goes through Flask", 1), "NFR-REL-001: the requirement names Flask"),
             (B + "requirements.txt", lambda t: t + "leftpad==1.0\n", "package leftpad"),
             (B + "requirements.txt", lambda t: t + "leftpad>=1.0\n", "not an exact pin"),

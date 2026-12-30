@@ -2,7 +2,7 @@
  "id": "db_claude_core_rules_psrs_20261209",
  "kind": "srs_rtm",
  "title": "Core business rules for the database design (db-claude lane) — requirements & RTM",
- "version": "1.12.0-dev.6+records-kept-as-json",
+ "version": "1.12.0-dev.7+records-kept-as-json",
  "status": "approved",
  "project": "dk-bond-tracker",
  "lane": "db-claude (worktree 01_excel_dashboard-db-claude, branch db-claude)",
@@ -573,7 +573,7 @@
   },
   {
    "id": "DBC-21",
-   "text": "Database names SHALL follow the industry standard: lowercase snake_case, singular tables, id primary key, <table>_id foreign keys, is_/has_ booleans, suffixes _at (timestamp), _on (date), _minor (paise); percentage columns end in _percent (exact decimal, stored x 10,000 as a whole number in SQLite) — digit endings such as _e4 are not allowed by the project checker (rule B9).",
+   "text": "Database names SHALL follow the industry standard: lowercase snake_case, singular tables, id primary key, <table>_id foreign keys, is_/has_ booleans, suffixes _at (timestamp), _on (date), _minor (paise); percentage columns end in _percent (exact decimal, stored x 10,000 as a whole number) — digit endings such as _e4 are not allowed by the project checker (rule B9).",
    "category": "conventions",
    "check_method": "db_review",
    "status": "accepted",
@@ -1170,7 +1170,7 @@
   },
   {
    "id": "DBC-43",
-   "text": "Deleting data SHALL physically overwrite it (SQLite secure_delete ON), and the engine SHALL checkpoint the write-ahead log after a Remove and after the midnight purge, so removed data leaves no readable trace in the file.",
+   "text": "Deleting data SHALL physically overwrite it in the database file, and the engine SHALL checkpoint the write-ahead log after a Remove and after the midnight purge, so removed data leaves no readable trace in the file.",
    "category": "storage",
    "check_method": "db_review",
    "status": "accepted",
@@ -1192,7 +1192,7 @@
   },
   {
    "id": "DBC-44",
-   "text": "A Google Drive backup SHALL be a consistent snapshot (SQLite online backup) with a SHA-256 hash, encrypted on the device before upload. A restore SHALL verify the hash, the app marker (application_id), the schema version (never newer than the app), integrity and links, then replace the database in one atomic step; any failure leaves the current data untouched.",
+   "text": "A Google Drive backup SHALL be a consistent snapshot, made while the app runs, with a SHA-256 hash, encrypted on the device before upload. A restore SHALL verify the hash, the app marker (application_id), the schema version (never newer than the app), integrity and links, then replace the database in one atomic step; any failure leaves the current data untouched.",
    "category": "storage",
    "check_method": "db_review",
    "status": "accepted",
@@ -1927,7 +1927,7 @@
   },
   {
    "id": "TC-DBC-43",
-   "title": "Deleting data SHALL physically overwrite it (SQLite secure_delete ON), and the engine SHAL",
+   "title": "Deleting data SHALL physically overwrite it in the database file, and the engine SHAL",
    "type": "db_review",
    "steps": "Given a watching entry with a private source note; when the user Removes it.",
    "expected": "the note's text no longer appears anywhere in bonds.db or its WAL file",
@@ -1935,7 +1935,7 @@
   },
   {
    "id": "TC-DBC-44",
-   "title": "A Google Drive backup SHALL be a consistent snapshot (SQLite online backup) with a SHA-256",
+   "title": "A Google Drive backup SHALL be a consistent snapshot, made while the app runs, with a SHA-256",
    "type": "db_review",
    "steps": "Given a backup file damaged in transit; when the user restores it.",
    "expected": "the restore is refused ('hash mismatch') and the current data is unchanged",

@@ -3,7 +3,7 @@
 A difference is: a file that names another version, a range, or no version; a decision record that does not exist; a
 version without a number; a licence that docs/stack/licences.json does not allow; a package in a manifest that the
 register does not list; lock files that do not agree with each other; a part that no requirement needs; a requirement that
-names a part instead of what is needed (only the parts that the constraints DC-022 and DC-023 fix may be named). Exit 1 on any difference.
+names a part instead of what is needed (only the constraints that fix the stack themselves, DC-022, DC-023 and DC-026, may name one). Exit 1 on any difference.
 --lock also fails while a component is still pending (used when the stack is locked)."""
 import csv, json, os, re, sys
 from pathlib import Path
@@ -28,25 +28,39 @@ KNOWN = set(REQUIREMENTS)
 PLAIN_WORDS = {"http", "crypto", "intl", "uv", "Inter"}   # names that are words or protocols too: only their exact letters count
 
 
-def conditions(data):
-    """number -> conditions of each record of the non-functional requirements; the matrix shows every other field."""
+FIX_THE_STACK = {"DC-022", "DC-023", "DC-026"}   # their content is the choice of these tools; no other requirement may name one
+
+
+def words_of(one):
+    """Every text in a field, however deep."""
+    if isinstance(one, str):
+        yield one
+    for part in one.values() if isinstance(one, dict) else one if isinstance(one, list) else []:
+        yield from words_of(part)
+
+
+def records_in(data):
+    """number -> each field of the records of the non-functional requirements and of the constraints."""
     if isinstance(data, dict):
         if "statement" in data and "conditions" in data:
-            yield data["id"], data["conditions"]
+            yield from ((data["id"], one) for one in words_of(data))
+            return
+        if "Constraint" in (data.get("columns") or []):
+            yield from ((row[0], one) for row in data["rows"] for one in words_of(row))
+            return
         data = list(data.values())
     for one in data if isinstance(data, list) else []:
-        yield from conditions(one)
+        yield from records_in(one)
 
 
 def names_in_requirements():
-    fixed = REQUIREMENTS["DC-022"]["Description"] + REQUIREMENTS["DC-023"]["Description"]
-    names = {re.sub(r"^@.*/|\s*\(.*\)$", "", c["name"]) for c in reg["components"] if not re.search(r"Sdk\b", c["name"])}   # a level of Android is no part
-    names = {n for n in names if not re.search(rf"\b{re.escape(n)}\b", fixed)}
+    names = {re.sub(r"^@.*/|\s*\(.*\)$| SDK$", "", c["name"]) for c in reg["components"] if not re.search(r"Sdk\b", c["name"])} | {"Python"}   # a level of Android is no part
     names |= {n.replace("-", " ") for n in names} | {n.replace("_", " ") for n in names}
     found = re.compile("|".join(rf"(?<![\w/.-]){'' if n in PLAIN_WORDS else '(?i:'}{re.escape(n)}{'' if n in PLAIN_WORDS else ')'}(?![\w/-]|\.\w)" for n in sorted(names, key=len, reverse=True)))
-    texts = [(i, f"{r['Description']}\n{r['Verification method']}") for i, r in REQUIREMENTS.items() if r["Kind"] != "feature"]
-    texts += conditions(json.loads(text("design/nfr/nfr-design.json")))
-    return [f"{i}: the requirement names {m[0]}; say what is needed, not which part does it" for i, words in texts for m in found.finditer(words)]
+    texts = [(i, r[k]) for i, r in REQUIREMENTS.items() if r["Kind"] != "feature" for k in ("Description", "Source", "Design element", "Verification method")]
+    for file in ("design/nfr/nfr-design.json", "docs/planning/design-constraints.json"):
+        texts += records_in(json.load(open(os.path.join(ROOT, file), encoding="utf-8")))
+    return sorted({f"{i}: the requirement names {m[0]}; say what is needed, not which part does it" for i, words in texts if i not in FIX_THE_STACK for m in found.finditer(words)})
 
 
 diff += names_in_requirements()
