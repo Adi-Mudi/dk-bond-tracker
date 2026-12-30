@@ -2,7 +2,7 @@
  "$schema": "tools/records/document.schema.json",
  "id": "db-conventions",
  "title": "Database conventions — DK Bond Tracker (the house rules, one file)",
- "version": "1.0.0-dev.3+records-kept-as-json",
+ "version": "1.0.0-dev.4+records-kept-as-json",
  "status": "in use",
  "owner": "Claude (tech lead); signed by the Developer",
  "updatedOn": "2026-12-30",
@@ -100,7 +100,7 @@
   ]},
   {"points": [
    "**Title format:** `DK Bond Tracker · <level> · v<semver> · <YYYY-MM-DD>`. The legend note repeats the version. Legend text changes are presentation only and do not change the model version.",
-   {"point": "**Layout:**", "points": ["0 overlapping boxes;", "one area column per subject area, parents above or left of children where possible;", "≤ 20 tables per diagram;", "in the generated SVG, lines meet the facing box sides and are drawn **beneath** the boxes, so a line never covers table text."]},
+   {"point": "**Layout:**", "points": ["0 overlapping boxes;", "one area column per subject area, parents above or left of their children; on 2026-12-31 this holds for 13 of the 17 relations of the physical level (not for issuer_company – bond_instrument, goal – bond_position, fetch_run – source_snapshot, market_day – market_trade);", "≤ 20 tables per diagram;", "in the generated SVG, lines meet the facing box sides and are drawn **beneath** the boxes, so a line never covers table text."]},
    "**Contrast:** text ≥ 4.5:1 (body `#0f172a` on white 17.9:1; white header text on the area colours 5.0–7.2:1); lines and markers ≥ 3:1 (`#64748b` 4.8:1, `#334155` 10.4:1 on white). The light area outline `#94a3b8` (2.6:1) is decorative: every area also carries its name. **One light theme only** (Nordic Mist Light, AGENTS.md Q12), so there is no dark variant. **Colour is never the only cue:** every area is named, every key is labelled `PK` / `UQ`, optional columns end in `?`, and cascade lines are dashed *and* named in the legend.",
    "**SQL import/export hand-check:** DDL is generated from the JSON by `tools/db-physical/gen_ddl.py`, not by DrawDB's SQL export, and DrawDB SQL import is not used. If either is ever used, hand-check the known gaps (enum / CHECK lists, time zones, numeric precision, STRICT, generated columns) against `design/db/schema.sql` before accepting.",
    "**Line routing:** in the generated SVG no relationship line crosses a table: `gen_docs.py` draws the straight facing-sides line when it is clear, otherwise an orthogonal path around the boxes (and around the area names). `test_p9_layout.py` proves 0 overlapping tables and 0 line crossings on all three levels.",

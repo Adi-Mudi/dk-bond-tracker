@@ -2,7 +2,7 @@
  "$schema": "tools/records/document.schema.json",
  "id": "db-physical-P6_migrations_tests",
  "title": "P6 — Migrations, seed data and tests (db-claude lane)",
- "version": "1.0.0-dev.2+records-kept-as-json",
+ "version": "1.0.0-dev.3+records-kept-as-json",
  "status": "in use",
  "owner": "Claude (tech lead); signed by the Developer",
  "updatedOn": "2026-12-21",
@@ -67,7 +67,7 @@
    "A refused or failed file is always closed. A test found it was being left open, and that is fixed.",
    "No Liquibase tables are created on the phone."
   ], "gap": 0},
-  {"text": "**How future changes work:** a released version folder is never edited. A schema change adds `v002/`, then `v003/`, and so on. Phones upgrade in order on the next start, and each step is atomic."},
+  {"text": "**How future changes work:** a released version folder is never edited. A schema change adds `v002/`, then `v003/`: always the next number. Phones upgrade in order on the next start, and each step is atomic."},
   {"heading": "4. Tests (56, all pass, zero warnings)", "level": 2},
   {"text": "Every test file now builds its database **through the real migration**, so the tests check exactly what the phone gets.", "gap": 0},
   {"columns": ["File", "Tests", "Covers"], "rows": [

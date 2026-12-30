@@ -2,7 +2,7 @@
  "id": "dk-bond-tracker-security-design",
  "kind": "security_design",
  "title": "DK Bond Tracker — Security design (current)",
- "version": "1.3.1-dev.4+records-kept-as-json",
+ "version": "1.3.1-dev.5+records-kept-as-json",
  "status": "draft — PROVISIONAL (content change since the 2026-12-06 approval: needs the Developer's re-approval, plan rule 11_document_control)",
  "date": "2026-12-17",
  "author": "PM (Claude) under the Developer's full-access delegation of 2026-12-17",
@@ -225,7 +225,7 @@
    "ISO/IEC 27001:2022 Annex A.8.25-A.8.34 secure SDLC; A.8.27 vulnerability disclosure",
    "OWASP ASVS 5.0 (app verification), OWASP SAMM (program maturity), OWASP Threat Modeling (four questions, STRIDE)",
    "SOC 2 CC7/CC8; GDPR Art. 25 data protection by design",
-   "Project standards: docs/documentation_issues_and_gate_v1.json, DM.1-DM.23 boundaries, global PRD local-first constraints, Q12/Q13, RTM.1"
+   "Project standards: legacy/pre-professional/docs/architecture/documentation_issues_and_gate_v1.json, DM.1-DM.23 boundaries, global PRD local-first constraints, Q12/Q13, RTM.1"
   ],
   "sections": {
    "1_scope_and_context": {
@@ -520,7 +520,7 @@
      "note": "Every future operation must be classified here before its feature issue is created (Issues & Gate pre-issue checks).",
      "mark_source": "The open/protected mark comes from the contract (docs/contracts/ L1-L4 when that stage opens; until then THIS matrix is the mark of record). Every protected entry names the allowed role: 'local owner (single user)' — the only role that exists."
     },
-    "freeze_before_first_feature": "This security plan is part of the build gate: it must be APPROVED (not draft) before the first feature issue is created. The per-feature readiness gate in docs/documentation_issues_and_gate_v1.json requires plan approval; security requirements are approved before development — not during it. New features that change a boundary re-open this plan for review (DM.19 alignment).",
+    "freeze_before_first_feature": "This security plan is part of the build gate: it must be APPROVED (not draft) before the first feature issue is created. The per-feature readiness gate in legacy/pre-professional/docs/architecture/documentation_issues_and_gate_v1.json requires plan approval; security requirements are approved before development — not during it. New features that change a boundary re-open this plan for review (DM.19 alignment).",
     "session_policy_once": "ONE session/lock policy every feature follows (SEC.10): identifier strength = CSPRNG, never sequential (loopback nonce); app-lock idle timeout = user-configurable (Immediate/1min/5min/Never per FEAT-158), absolute re-auth timeout = 12h maximum regardless of idle setting; logout invalidation = server-side where a server exists (N/A today — only Drive disconnect revokes, per SEC-15); cookie flags HttpOnly/Secure/SameSite = N/A (Android/Flutter build only, no web build — revisit if a web build appears)."
    },
    "5_secure_sdlc_gates": {

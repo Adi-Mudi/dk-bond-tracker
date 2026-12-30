@@ -86,17 +86,20 @@ void main() {
     expect(undo, findsOne, reason: 'one line for all');
   }
 
-  testWidgets('FEAT007 XC1 TC34 two alerts dismissed quickly', (tester) async {
-    await dismissAll(tester, [lowered, other]);
-    await tester.tap(undo);
-    await tester.pump();
-    expect(otherAlarm, findsOne, reason: 'Undo is for the last one');
-    expect(alarm, findsNothing);
-    expect(undo, findsOne, reason: 'the first one still has time');
-    await tester.pump(const Duration(seconds: 6));
-    expect(list.dismissed, ['a1']);
-    expect(undo, findsNothing);
-  });
+  testWidgets(
+    'FEAT007 XC1 TC34 two alerts dismissed inside the same 5 seconds',
+    (tester) async {
+      await dismissAll(tester, [lowered, other]);
+      await tester.tap(undo);
+      await tester.pump();
+      expect(otherAlarm, findsOne, reason: 'Undo is for the last one');
+      expect(alarm, findsNothing);
+      expect(undo, findsOne, reason: 'the first one still has time');
+      await tester.pump(const Duration(seconds: 6));
+      expect(list.dismissed, ['a1']);
+      expect(undo, findsNothing);
+    },
+  );
 
   testWidgets('FEAT007 XC1 TC39 every alert has its own 5 seconds', (
     tester,
@@ -143,7 +146,7 @@ void main() {
     expect(list.dismissed, ['a1']);
   });
 
-  testWidgets('FEAT007 XC1 TC42 three alerts dismissed quickly', (
+  testWidgets('FEAT007 XC1 TC42 three alerts, one second after the other', (
     tester,
   ) async {
     await dismissAll(tester, [lowered, other, third]);

@@ -2,7 +2,7 @@
  "$schema": "tools/records/document.schema.json",
  "id": "reviews-db-design-batch11_brief",
  "title": "Checklist audit · Batch 11 of 11 — DK Bond Tracker database design (db-claude lane)",
- "version": "1.0.0-dev.2+records-kept-as-json",
+ "version": "1.0.0-dev.3+records-kept-as-json",
  "status": "finished",
  "owner": "Claude (tech lead); signed by the Developer",
  "updatedOn": "2026-12-21",
@@ -26,7 +26,7 @@
    "Governance / operations / verification: `design/db/governance/`, `design/db/operations/`, `design/db/verification/`; plans `design/db/schema-plan.json`, `migration-plan.json`, `seed-data-plan.json`.",
    "Schema + migrations: `design/db/schema.sql`, `db/` (Liquibase changelog, phone runner `tools/db-changelog/migrate.py`, `db/README.md`).",
    "Requirements: `docs/planning/db_claude_core_rules_psrs_20261209.json` (v1.6 approved; its `supersedes_items`, `contract_flags`, `front_end_design_needed` are known, accepted items), global PRD/RTM and page PSRS in `docs/planning/`. Contract: `contracts/`. Locked front end: `design/frontend/stitch/confirmed/`.",
-   "Read-only checks you may run from the worktree root: `python3 -B -m unittest discover -s design/db/physical/tests -p \"test_*.py\"` (73 OK) · `python3 -B tools/db-changelog/build_changelog.py --check` (drift: none) · `python3 -B tools/db-design/gen_docs.py --check` (stale: none) · checker `python3 -B /mnt/Just_Do_It/02_Devp_Soft/01_Adi-Mudi/04_Bonds/01_excel_dashboard/tools/drawdb/check_levels.py physical design/db/erd/physical_erd.json --against design/db/erd/logical_erd.json --technical created_at,updated_at` (errors 0)."
+   "Read-only checks you may run from the worktree root: `python3 -B -m unittest discover -s f735b3a6b4:design/db/physical/tests -p \"test_*.py\"` (73 OK) · `python3 -B tools/db-changelog/build_changelog.py --check` (drift: none) · `python3 -B tools/db-design/gen_docs.py --check` (stale: none) · checker `python3 -B /mnt/Just_Do_It/02_Devp_Soft/01_Adi-Mudi/04_Bonds/01_excel_dashboard/tools/drawdb/check_levels.py physical design/db/erd/physical_erd.json --against design/db/erd/logical_erd.json --technical created_at,updated_at` (errors 0)."
   ], "gap": 0},
   {"text": [
    "Product context: single-user Android app; a local Python engine owns one SQLite file on the phone; no server, no tenants, no other database user.",

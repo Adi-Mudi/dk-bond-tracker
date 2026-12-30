@@ -9,7 +9,7 @@ mark left after pass 1; a retired feature has a Retired spec.
 
     python3 -B docs/reviews/requirements/check_feature_specs.py
 """
-import re, sys
+import json, re, sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -17,7 +17,8 @@ import gen_feature_spec as g  # noqa: E402
 sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "tools/records"))
 import record_text as rt
 
-VERSION = "1.6.1+review-record-where"
+ROOT = Path(__file__).resolve().parents[3]
+VERSION = "1.6.2+one-list-of-vague-words"
 S12_PARTS = ["### Breaking-change test", "### Parallel window", "### Data migration", "### Downstream impact",
              "### Additive changes", "### Launch records"]
 S8_PARTS = ["### Test cases", "### Coverage per criterion", "### Results", "### Exploratory charter"]
@@ -34,10 +35,8 @@ EDGE_KINDS = ["Empty", "Duplicate", "Permission", "Outside-call failure", "Concu
               "Role change mid-session", "Partial success", "Combined conditions", "Error copy", "Offline and sync conflict",
               "App lifecycle", "Rate limit reached", "Edit conflict", "Other user's data", "Deep link into the feature",
               "Old app version"]
-BANNED = ["fast", "quickly", "slow", "user-friendly", "user friendly", "easy", "easily", "simple", "simply", "intuitive",
-          "robust", "seamless", "appropriate", "appropriately", "adequate", "flexible", "efficient", "as needed",
-          "if possible", "where possible", "as appropriate", "etc.", "and so on", "tbd", "tbc", "to be decided",
-          "some", "several", "many", "various", "normally", "usually", "should", "may"]
+WORDS = json.loads((ROOT / "tools/records/documents.json").read_text(encoding="utf-8"))
+BANNED = [*WORDS["vague_words"], *WORDS["forbidden_in_a_spec_too"]["words"]]
 
 
 def header(text):

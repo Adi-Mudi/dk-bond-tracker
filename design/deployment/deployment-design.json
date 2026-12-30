@@ -2,7 +2,7 @@
  "id": "dk-bond-tracker-deployment-design",
  "kind": "deployment_design",
  "title": "Deployment design — DK Bond Tracker",
- "version": "0.7.5-dev.5+records-kept-as-json",
+ "version": "0.7.5-dev.6+records-kept-as-json",
  "date": "2026-12-17",
  "author": "PM (Claude)",
  "status": "draft — PROVISIONAL (Developer approval at the final sign-off)",
@@ -470,7 +470,7 @@
    "config_infra": "config is code in the APK (rolled forward with the app); workflows are reverted by commit; repository settings (branch / tag protection, HO-DEP-02) are reverted in GitHub Settings; Actions secrets are replaced through the incident runbook; no infrastructure exists."
   },
   "decision": {
-   "first": "restore service first: if the installed release breaks a tier-1 journey, the owner keeps using the app read-only where possible and the Developer ships a fix release within 1 day; investigation follows (Issues & Gate).",
+   "first": "restore service first: if the installed release breaks a tier-1 journey, the owner keeps using the parts of the app that still open, read-only, and the Developer ships a fix release within 1 day; investigation follows (Issues & Gate).",
    "automatic": "adapted: there is nothing to roll back automatically on a phone; automatic stops exist instead — the engine refuses a damaged or newer database and stops with the restore offer, the shell restarts the engine once and then shows the start-up error (runtime-detail S10-L3-5.10); CI stops a release on any failed check before it is published.",
    "flag_first": "for flagged features the first lever is the build flag (off in the fix release); there are no runtime flags to flip without a release (no server).",
    "recorded": "every fix-forward release and every restore is an Issues & Gate record with time, reason and who decided, linked from the GitHub Release."

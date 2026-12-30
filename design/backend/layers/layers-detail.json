@@ -2,7 +2,7 @@
  "id": "backend_layers_detail",
  "kind": "backend_design_layers_detail",
  "title": "Backend Stage 1 — Layers: pass 2 detail record",
- "version": "1.5.2+records-kept-as-json",
+ "version": "1.5.3+records-kept-as-json",
  "status": "pass 2 complete — all 172 checkpoints audited clean by AGY and OpenCode (rounds 1–4); Stage 1 gate PROVISIONAL pending the Developer's final sign-off",
  "stage": 1,
  "pass": 2,
@@ -333,7 +333,7 @@
    },
    "S3-L2-4.3": {
     "title": "Transaction boundary here",
-    "design": "apps/backend/src/shared/db/unit_of_work.py: `with uow.write(ctx) as tx:` runs BEGIN IMMEDIATE on the single writer connection, COMMIT on success, ROLLBACK on any exception. Repository methods take tx and only execute statements; they never call commit or rollback (layer_contract 2.7, 3.x). Reads use `uow.read(ctx)` — a deferred BEGIN on a WAL read connection, so a multi-query read sees one snapshot. Network work is never done inside a write transaction: fetch first, then one short transaction to save."
+    "design": "apps/backend/src/shared/db/__init__.py: `with uow.write(ctx) as tx:` runs BEGIN IMMEDIATE on the single writer connection, COMMIT on success, ROLLBACK on any exception. Repository methods take tx and only execute statements; they never call commit or rollback (layer_contract 2.7, 3.x). Reads use `uow.read(ctx)` — a deferred BEGIN on a WAL read connection, so a multi-query read sees one snapshot. Network work is never done inside a write transaction: fetch first, then one short transaction to save."
    },
    "S3-L2-4.4": {
     "title": "Optimistic locking default",
@@ -1178,7 +1178,7 @@
    "runs": [
     "lint-imports --config apps/backend/.importlinter.ini",
     "ruff check backend (rules: C901 max-complexity 10, S608, TID251 banned-api)",
-    "python3 -B tools/arch/check_backend_rules.py (AST rules)",
+    "python3 -B config/scripts/check_table_owners.py, config/scripts/check_sql.py, config/scripts/check_wrappers.py (AST rules)",
     "pytest apps/backend/tests -m 'unit or integration or web' with the tier ratio check"
    ],
    "blocking": true

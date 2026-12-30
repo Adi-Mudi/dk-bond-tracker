@@ -22,11 +22,13 @@ import check_documents as documents  # noqa: E402 - the folder stands in the pat
 import document_list  # noqa: E402
 
 BOOK = json.loads((ROOT / documents.BOOK).read_text(encoding="utf-8"))
-LIVING = list(documents.living(json.loads((ROOT / document_list.LIST).read_text(encoding="utf-8"))))
+RECORDS = json.loads((ROOT / document_list.LIST).read_text(encoding="utf-8"))
+LIVING = list(documents.living(RECORDS))
 EXAMPLES = [(name, language, text) for name, words in LIVING
             if not name.startswith("design/frontend/stitch/")   # locked by the Developer, belongs to main tab 5
             for language, text in re.findall(r"^```(\w*)\n(.*?)^```", words, re.S | re.M)]
 NAMES = documents.git_files()
+ALL = list(documents.everything(RECORDS, NAMES))
 WORKFLOWS = "\n".join(path.read_text(encoding="utf-8") for path in (ROOT / ".github/workflows").glob("*.yml"))
 HAS_LYCHEE = shutil.which("lychee") or (Path.home() / ".local/bin/lychee").exists()
 
@@ -78,7 +80,7 @@ def test_a_program_whose_compare_mode_is_red_is_found(tmp_path, monkeypatch):
 
 @pytest.mark.skipif(not HAS_LYCHEE, reason="lychee is not on this computer; the job structure-check has it")
 def test_every_link_leads_somewhere():
-    assert documents.links(BOOK, NAMES, LIVING) == []
+    assert documents.links(BOOK, NAMES, ALL) == []
 
 
 @pytest.mark.skipif(not HAS_LYCHEE, reason="lychee is not on this computer; the job structure-check has it")
@@ -95,23 +97,69 @@ def test_a_broken_link_in_a_page_is_found(tmp_path):
 @pytest.mark.parametrize(("text", "found"), [
     ("[a](README.md)", 0), ("[a](gone.json)", 1), ("[a](https://example.com/x)", 0), ("[a](#part)", 0), ("`tools/records/forms.json`", 0),
     ("`tools/records/gone.json`", 1), ("`python3 tools/gone.py --check`", 1), ("`docs/planning/watchlist-*`", 0), ("`docs/specs/FEAT-NNN.json`", 0),
-    ("`tools/records/`", 0), ("tools/gone.py without marks", 0),
+    ("`tools/records/`", 0), ("tools/gone.py without marks", 1), ("see tools/gone/ and docs/then", 0), ("docs/build/step2..6-gate.json", 0),
+    ("605ab8c4f1:docs/gone.json", 0), ("`design/db/L[1-3].json`", 0), ("a design/x.json.bz2 file", 0),
 ])
 def test_a_link_and_a_path_in_a_record(text, found):
     there = set(NAMES) | {"tools/records"}
     assert len(documents.broken("docs/planning/x.json", text.replace("README.md", "../README.md"), there, BOOK["paths_that_may_be_gone"])) == found
 
 
+def test_every_document_is_read():
+    read = {name for name, _ in ALL}
+    assert "contracts/openapi.yaml" in read
+    assert any(document_list.is_finished(RECORDS, name) for name in read)
+    left = [row[0] for row in RECORDS["rows"] if row[0] not in read and not row[0].startswith(documents.MAIN_TAB_5)]
+    assert left == []
+
+
+def test_a_path_in_a_plain_field_and_in_yaml_is_found(tmp_path, monkeypatch):
+    (tmp_path / "docs").mkdir()
+    (tmp_path / "docs/a.json").write_text('{"rows": [{"evidence": "See docs/gone/plain.json"}]}', encoding="utf-8")
+    (tmp_path / "docs/b.yaml").write_text("runbook_url: docs/gone/other.md\n", encoding="utf-8")
+    monkeypatch.setattr(documents, "ROOT", tmp_path)
+    read = documents.everything({"rows": [["docs/a.json"]]}, ["docs/a.json", "docs/b.yaml"])
+    found = [one for name, text in read for one in documents.broken(name, text, set(), [])]
+    assert len(found) == 2
+
+
+def test_a_file_that_is_gone_is_named_with_a_commit_that_has_it():
+    text = "f735b3a6b4:design/db/tools/gen_docs.py and f735b3a6b4:design/db/never.md"
+    assert documents.not_in_git([("docs/x.json", text)]) == ["docs/x.json: names f735b3a6b4:design/db/never.md, which Git does not have"]
+
+
+def test_a_line_of_the_list_that_nobody_needs_is_found(monkeypatch):
+    monkeypatch.setattr(documents, "program", lambda: None)
+    book = {"paths_that_may_be_gone": [{"document": "x", "path": "gone"}, {"document": "x", "path": "never"}]}
+    found = documents.links(book, [], [("docs/x.json", "tools/gone.py")])
+    assert len(found) == 2   # the line, and that lychee is missing
+    assert "never" in found[0]
+
+
+def test_a_program_that_is_called_check_may_write_too(tmp_path, monkeypatch):
+    (tmp_path / "tools").mkdir()
+    (tmp_path / "tools/check_x.py").write_text("Path('a').open('w').writelines(rows)", encoding="utf-8")
+    monkeypatch.setattr(documents, "ROOT", tmp_path)
+    assert len(documents.unknown_programs({"programs": {}}, ["tools/check_x.py"])) == 1
+
+
 def test_no_word_is_vague():
-    assert documents.words(BOOK, LIVING) == []
+    assert documents.words(BOOK, ALL) == []
 
 
 @pytest.mark.parametrize(("text", "found"), [
-    ("A page opens fast.", 1), ("An EASY way", 1), ("coupon, rating, etc.", 1), ("user-friendly", 1), ("TBD", 1), ("It fails fast.", 0), ("breakfast", 0),
+    ("A page opens fast.", 1), ("An EASY way", 1), ("coupon, rating, etc.", 1), ("user-friendly", 1), ("TBD", 1), ("It fails fast.", 0), ("breakfast", 0), ("It opens quickly.", 1), ("as soon as possible", 1),
+    ("various pages", 1), ("to be decided", 1), ("as appropriate", 1), ("sufficient", 1), ("0 TBD or TBC", 0),
     ("a fast-forward", 0), ("It opens in 2.0 s.", 0),
 ])
 def test_a_vague_word_is_found(text, found):
     assert len(documents.words(BOOK, [("docs/x.json", text)])) == found
+
+
+def test_the_specs_are_read_with_the_same_list():
+    sys.path.insert(0, str(ROOT / "docs/reviews/requirements"))
+    import check_feature_specs
+    assert set(BOOK["vague_words"]) < set(check_feature_specs.BANNED)
 
 
 # ---- code examples: a new one without a test fails test_every_example_has_a_test
