@@ -1,0 +1,155 @@
+name: Change
+description: One form for every feature, change, repair, setting, library or document. Every field is needed.
+body:
+  - type: markdown
+    attributes:
+      value: "Do not write a security weakness here: report it privately (SECURITY.md). The rules and the three sizes are in CONTRIBUTING.md."
+  - type: dropdown
+    id: field-01
+    attributes:
+      label: "Kind"
+      description: "What is it?"
+      options:
+        - "New feature"
+        - "Change of a feature"
+        - "Repair of a mistake"
+        - "Settings"
+        - "Library"
+        - "Documentation only"
+    validations:
+      required: true
+  - type: dropdown
+    id: field-02
+    attributes:
+      label: "Class"
+      description: "Corrective: something is wrong. Adaptive: the world around the app changed. Perfective: the owner wishes it better. Preventive: it stops a later mistake."
+      options:
+        - "Corrective"
+        - "Adaptive"
+        - "Perfective"
+        - "Preventive"
+    validations:
+      required: true
+  - type: dropdown
+    id: field-03
+    attributes:
+      label: "Size"
+      description: "S: at most 1 day, no new page, no change of the contract, the database, a setting or a permission. M: at most 5 days, one change of the contract on a page that exists. L: more, or a new page, operation, table, permission, kind of personal data, payment step or safety control. The table is in CONTRIBUTING.md."
+      options:
+        - "S"
+        - "M"
+        - "L"
+    validations:
+      required: true
+  - type: dropdown
+    id: field-04
+    attributes:
+      label: "Way"
+      description: "Standard: only documents and tests, approved before as a kind (CONTRIBUTING.md). Emergency: the app is broken for the owner; records follow within 2 working days, a test within 5."
+      options:
+        - "Normal"
+        - "Standard"
+        - "Emergency"
+    validations:
+      required: true
+  - type: textarea
+    id: field-05
+    attributes:
+      label: "What and why"
+      description: "What changes, for whom, and how we see that it is done. A mistake: the steps, what you expected, what happened, app version, phone. No amounts, keys or personal data."
+    validations:
+      required: true
+  - type: textarea
+    id: field-06
+    attributes:
+      label: "What it touches"
+      description: "Before the first commit: every file or folder that changes, one per line: design, contract, database, documents, code. Every changed design file must stand here."
+    validations:
+      required: true
+  - type: textarea
+    id: field-07
+    attributes:
+      label: "Locked records to reopen"
+      description: "Each locked record by its path, or: none."
+    validations:
+      required: true
+  - type: textarea
+    id: field-08
+    attributes:
+      label: "Row of the traceability matrix"
+      description: "The number in docs/planning/traceability-matrix.csv, also of a postponed idea (FEAT-012, PF-...). Without one: none, because ..."
+    validations:
+      required: true
+  - type: textarea
+    id: field-09
+    attributes:
+      label: "Tests, cost and days"
+      description: "Which tests are new or change, what it costs in money, how many days."
+    validations:
+      required: true
+  - type: textarea
+    id: field-10
+    attributes:
+      label: "Released versions it affects"
+      description: "For example: all since 3.0.0. Or: none, because ..."
+    validations:
+      required: true
+  - type: textarea
+    id: field-11
+    attributes:
+      label: "Users are told"
+      description: "No, because ... Or: yes, and where (release notes, user guide)."
+    validations:
+      required: true
+  - type: textarea
+    id: field-12
+    attributes:
+      label: "Risks, security and privacy"
+      description: "Which rows of design/security/risks.json and the privacy record you looked at, and what changes."
+    validations:
+      required: true
+  - type: markdown
+    attributes:
+      value: "## Approval of the Developer\nSix parts. The check stops a change when one is empty or only says yes."
+  - type: textarea
+    id: field-13
+    attributes:
+      label: "Request in the Developer's own words"
+      description: "The sentence the Developer wrote."
+    validations:
+      required: true
+  - type: textarea
+    id: field-14
+    attributes:
+      label: "What is there today"
+      description: "What the app or the project does now."
+    validations:
+      required: true
+  - type: textarea
+    id: field-15
+    attributes:
+      label: "What will be different"
+      description: "What the Developer sees or gets afterwards."
+    validations:
+      required: true
+  - type: textarea
+    id: field-16
+    attributes:
+      label: "Why the Developer wants it"
+      description: "The reason, in full words. Only \"yes\" is no reason."
+    validations:
+      required: true
+  - type: textarea
+    id: field-17
+    attributes:
+      label: "What was agreed and what was not"
+      description: "What the Developer said yes to, and what stays out. Not approved yet: write \"nothing is agreed yet, waiting for the Developer\" and leave the date as \"not yet\"."
+    validations:
+      required: true
+  - type: input
+    id: field-18
+    attributes:
+      label: "Date of the approval"
+      description: "Like 2026-12-30. Not approved: not yet. Work starts only after this day."
+    validations:
+      required: true

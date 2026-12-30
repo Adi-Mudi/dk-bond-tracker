@@ -4,11 +4,14 @@ name: tracking-check
 
 on:
   pull_request:
+    types: [opened, synchronize, reopened, edited]   # edited: the text of the pull request names the issue
   push:
     branches: [feat]
 
 permissions:
   contents: read
+  issues: read
+  pull-requests: read
 
 jobs:
   tracking-check:
@@ -34,3 +37,9 @@ jobs:
         run: python3 -B docs/reviews/requirements/gen_traceability.py --check
       - name: Every function has its requirement, test case and test numbers
         run: python3 -B config/scripts/check_tracking.py --base "$BASE"
+      - name: The change has its issue, its filled form and its approval
+        if: ${{ !cancelled() && github.event_name == 'pull_request' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NUMBER: ${{ github.event.pull_request.number }}
+        run: python3 -B config/scripts/check_change.py --pull "$NUMBER" --base "$BASE"

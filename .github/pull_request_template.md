@@ -12,7 +12,7 @@ Reused: <!-- the existing functions, classes or components this change reuses â€
 
 ## Issue
 
-Closes #  <!-- the feature issue; the title of this pull request and every commit carry the issue number and the FEAT-NNN -->
+Closes #  <!-- exactly one issue with the filled change form and the approval; every commit names its number (#570) -->
 Feature ID: FEAT-
 
 ## Feature done (only for a feature pull request â€” every box ticked before merge)

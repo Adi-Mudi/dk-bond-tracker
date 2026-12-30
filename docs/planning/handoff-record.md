@@ -153,7 +153,7 @@ These rules are written once for all components; a row of the Component Inventor
 
 ## 12. Issues and gate rules
 
-The tracker is GitHub Issues (`docs/adr/0004-requirements-tool.md`). One approved feature spec becomes one issue, from the template `.github/ISSUE_TEMPLATE/feature_request.md`; a defect uses `.github/ISSUE_TEMPLATE/bug_report.md`.
+The tracker is GitHub Issues (`docs/adr/0004-requirements-tool.md`). One approved feature spec becomes one issue, with the form `.github/ISSUE_TEMPLATE/change.yml`, which every other change uses too (since 2026-12-30; sizes and ways: `CONTRIBUTING.md`).
 
 - **Before any issue:** every feature has its FEAT-NNN row, its components, contract operations and tables in the feature map, and its new components flagged.
 - **Fields:** type and priority use the repository labels: `type:feature`, `type:bug`; priority Must / Should / Could → `priority:P1` / `priority:P2` / `priority:P3` (P4–P6 are not used for features). The existing `area:*` labels name platforms and kinds of work (android, web, design, docs, tests, config, store), plus two older page labels (watchlist, portfolio); labels for the other pages, risk class, release and owner do not exist — those are fields in the issue body until the Developer creates labels (a change to the GitHub repository).

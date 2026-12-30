@@ -10,6 +10,7 @@ on:
   pull_request:
     paths:
       - .github/workflows/weekly.yml
+      - config/scripts/check_change.py
       - config/scripts/check_settings.py
       - config/scripts/security.sh
       - config/scripts/check_supply_chain.py
@@ -79,6 +80,23 @@ jobs:
             gh issue create --repo "$GITHUB_REPOSITORY" --title "Replace packages flagged by the daily check ($(date -u +%F))" \
               --body-file "$RUNNER_TEMP/issue.md"
           fi
+
+  open-records:   # after a merge: an emergency without its records or test, a closed issue without its repair (CONTRIBUTING.md)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      issues: read
+      pull-requests: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: What was left open after a merge
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 -B config/scripts/check_change.py --after
 
   settings:   # the settings on GitHub are the written ones (docs/source-policy.json)
     # a pull request from a fork never gets the read login, so it skips this job instead of failing it
