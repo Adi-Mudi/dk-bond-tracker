@@ -220,10 +220,12 @@ class KitAudit(unittest.TestCase):
         self.fails("without a proof", "part", answer(key, point, []))
         self.fails("begins a case with when, if or where", "part", answer("01-02-01", "1.1", [f"design.md:2 | {WORDS}"]))
 
+    row = {"topic": "Plan of a change", "today": "Free text", "after": "A fixed form", "advice": "Yes, first"}
+
     def words_file(self, corrected=(), **change):
-        said = dict.fromkeys(("title", "now", "missing", "advice", "example"), "Plain words.") | {"change": "We add a form."} | change
+        said = dict.fromkeys(("title", "now", "missing", "advice", "example"), "Plain words.") | {"change": "We add a form.", "row": dict(self.row)} | change
         roots = json.loads((self.tmp / HOME / "roots.json").read_text("utf-8"))["roots"] if (self.tmp / HOME / "roots.json").exists() else {}
-        tab = {"about": "This is about plans.", "corrected": dict.fromkeys(corrected, "The first check was wrong."), "risks": [], "yes": ["One form."]}
+        tab = {"about": "This is about plans.", "note": "A part is made by others.", "corrected": dict.fromkeys(corrected, "The first check was wrong."), "risks": [], "yes": ["One form."]}
         file = self.tmp / "words.json"
         file.write_text(json.dumps({"tab": tab, "roots": dict.fromkeys(roots, said)}), encoding="utf-8")
         return str(file)
@@ -241,6 +243,9 @@ class KitAudit(unittest.TestCase):
         }.items():
             with self.subTest(bad):
                 self.fails(bad, "words", "01", self.words_file(example=wrong))
+        self.fails("the row for the table needs topic, today, after, advice", "words", "01", self.words_file(row={"topic": "A plan"}))
+        self.fails("the row for the table needs topic, wants, today, why", "words", "01", self.words_file(leave=True))
+        self.fails("no word for this page: workflow", "words", "01", self.words_file(row=self.row | {"today": "The workflow"}))
         self.must("words", "01", self.words_file())
         self.must("check")
         self.fails("words in one sentence", "repaired", "no-form", "word " * 16, "HEAD~1")
@@ -266,11 +271,21 @@ class KitAudit(unittest.TestCase):
         for text in ("Nothing is changed yet.", "What we have now", "We add a form.", "What your yes includes", "nothing measures it", "All 193 points"):
             self.assertIn(text, self.report())
         self.assertEqual(self.report().count("<tr><td>") - 5, 193)
+        seen, folded = self.report().split('<details class="everything">')
+        for text in ('<td class="today">Free text</td><td class="after">A fixed form</td><td class="advice">Yes, first</td>', "What your yes includes", "A part is made by others."):
+            self.assertIn(text, seen)
+        self.assertEqual(seen.count("<table"), 2)
+        self.assertNotIn("nothing measures it", seen)
+        self.assertIn("nothing measures it", folded)
+        left = {"topic": "Own store", "wants": "Our own server", "today": "Checked", "why": "Made for a company"}
+        self.must("words", "01", self.words_file(leave=True, row=left))
+        self.assertIn('<td class="topic">Own store (1)</td><td class="wants">Our own server</td>', self.report())
+        self.must("words", "01", self.words_file())
         self.fails("a repair needs a known root", "repaired", "no-such-root", "A form was added", "HEAD~1")
         self.fails("a repair needs a known root", "repaired", "no-form", "A form was added", "no-commit")
         self.must("repaired", "no-form", "A form was added", "HEAD~1")
         self.must("reopen", FIRST, "1.1")
-        for text in ("What we changed</dt><dd>A form was added", "design.md", "Repaired, waits for round 2", "1 of 1 repairs are made"):
+        for text in ("What we changed</dt><dd>A form was added", "design.md", "Repaired, waits for round 2", '<td class="advice">Done</td>', "1 of 1 repairs are made"):
             self.assertIn(text, self.report())
         for text in ("Nothing is changed yet.", "What your yes includes"):
             self.assertNotIn(text, self.report())

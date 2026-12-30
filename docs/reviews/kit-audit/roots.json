@@ -1,6 +1,6 @@
 {
  "id": "kit-audit-roots",
- "version": "0.1.0-dev.24+answers-of-the-kit-audit",
+ "version": "0.1.0-dev.26+answers-of-the-kit-audit",
  "tabs": {
   "01": {
    "about": "We compare our project with a rule book for good software. This tab asks how we work when the app grows. It has three lists. The first list is about new functions and repairs. The second list is about ready-made parts, which other people wrote and our app uses. The third list is about how our app is divided. Most gaps are in our written order, not in the app on your phone.",
@@ -18,15 +18,16 @@
    ],
    "yes": [
     "Three automatic checks on GitHub change.",
-    "Two forms on GitHub change: the one for tasks and the one for finished work.",
+    "Two forms on GitHub change: for tasks and for finished work.",
     "One new check must be green before anything new goes in.",
-    "Three signed records are opened and signed again: ready-made parts, size and speed, and the plan for new versions.",
+    "Three signed records are opened and signed again: parts, size and speed, new versions.",
     "One new page is written with five decisions of your project.",
     "A finished app may have at most 60 MB.",
-    "The robot keeps its key.",
-    "The groups under \"What stays open\" stay open.",
-    "Not part of your yes: the app on your phone and your data. Neither one is touched."
-   ]
+    "The release robot keeps its key.",
+    "Everything in Table 2 stays as it is.",
+    "Not touched: the app on your phone and your data."
+   ],
+   "note": "\"Part\" means: software from other people that our app uses."
   }
  },
  "roots": {
@@ -41,7 +42,13 @@
     "change": "The program looks every day. It warns us when a part had no new version for a year. One tool no longer runs foreign code while it is installed.",
     "advice": "Repair this first. It is small work and makes the app safer.",
     "example": "A fault in a part becomes known on Tuesday. Today we see it next Monday. After the change we see it within a day.",
-    "yes": "Your yes is needed, because the automatic checks and a signed list change."
+    "yes": "Your yes is needed, because the automatic checks and a signed list change.",
+    "row": {
+     "topic": "Safety search",
+     "today": "Once a week",
+     "after": "Every day",
+     "advice": "Yes, first"
+    }
    }
   },
   "built-app-is-not-checked": {
@@ -55,7 +62,13 @@
     "change": "A new check looks at every finished app. It stops an app that is too big. It stops an app that wants more rights than we wrote down.",
     "advice": "Repair this. The last published app has 51 MB. I advise a limit of 60 MB.",
     "example": "A new part asks for the right to read your contacts. Today no check stops it. After the change, that app is not published.",
-    "yes": "Your yes is needed for the 60 MB and for two signed documents."
+    "yes": "Your yes is needed for the 60 MB and for two signed documents.",
+    "row": {
+     "topic": "App size and permissions",
+     "today": "Not checked",
+     "after": "Above 60 MB or with a new permission: not published",
+     "advice": "Yes, first"
+    }
    }
   },
   "no-search-through-the-parts-lists": {
@@ -68,7 +81,13 @@
     "missing": "We cannot search all these lists at once.",
     "change": "We make a small search tool. We type a name and see every version that contains it.",
     "advice": "Repair this. It is small work and saves time when there is a danger.",
-    "example": "The news says that a part is dangerous. We type its name. We see which versions of your app have it."
+    "example": "The news says that a part is dangerous. We type its name. We see which versions of your app have it.",
+    "row": {
+     "topic": "Find a dangerous part",
+     "today": "Search each version by hand",
+     "after": "One search shows all versions with it",
+     "advice": "Yes, first"
+    }
    }
   },
   "no-form-for-a-change": {
@@ -82,7 +101,13 @@
     "change": "We make one form with fixed questions. How big is it? What does it touch? What can go wrong? There are three sizes: one day, five days, or more.",
     "advice": "Repair this together with the next two. The helpers fill in the form, not you.",
     "example": "We want a new button on the Watchlist. The form asks which page, test and text must change too.",
-    "yes": "Your yes is needed, because the form on GitHub changes."
+    "yes": "Your yes is needed, because the form on GitHub changes.",
+    "row": {
+     "topic": "Plan of a change",
+     "today": "Free text, details are forgotten",
+     "after": "Fixed form: size, pages, tests, risks",
+     "advice": "Yes"
+    }
    }
   },
   "no-check-of-the-issue-behind-a-change": {
@@ -96,7 +121,13 @@
     "change": "A check stops a change without its task number. It also stops work that began before the task was approved.",
     "advice": "Repair this. It costs the helpers one more step for each change.",
     "example": "In a year you ask why a colour was changed. The number leads to the task and to your words.",
-    "yes": "Your yes is needed, because an automatic check changes."
+    "yes": "Your yes is needed, because an automatic check changes.",
+    "row": {
+     "topic": "Your yes for a change",
+     "today": "Only in our chat",
+     "after": "Written in the task. Without it, the change is stopped",
+     "advice": "Yes"
+    }
    }
   },
   "no-rules-from-code-to-records": {
@@ -110,7 +141,13 @@
     "change": "We make one list. It says which document belongs to which part of the app. When only the app changes, the check stops.",
     "advice": "Repair this. It is the largest work here, but it keeps the documents true.",
     "example": "A helper changes a message in the app. The user guide still shows the old one. The check stops and names the guide.",
-    "yes": "Your yes is needed. Without this check, nothing new could go into the project."
+    "yes": "Your yes is needed. After this repair, a change goes into the project only when this check is green.",
+    "row": {
+     "topic": "App and documents",
+     "today": "A document can become old",
+     "after": "App changed, document not: the change is stopped",
+     "advice": "Yes"
+    }
    }
   },
   "library-changes-have-no-record": {
@@ -124,7 +161,13 @@
     "change": "Every such change gets a short note with fixed questions. We also look at all parts every 180 days.",
     "advice": "Repair this. A big new version can break the app.",
     "example": "The part that keeps your secret key gets a big new version. We first test that it still reads the old key.",
-    "yes": "Your yes is needed for one new question in a form on GitHub."
+    "yes": "Your yes is needed for one new question in a form on GitHub.",
+    "row": {
+     "topic": "Update of a part",
+     "today": "No note",
+     "after": "A short note and a test each time",
+     "advice": "Yes"
+    }
    }
   },
   "small-gaps-of-the-architecture": {
@@ -137,7 +180,13 @@
     "missing": "Four small things are not written down or not checked.",
     "change": "We write one list of all error kinds. We count how often each page asks the engine. We check that the app never accepts an unsafe connection. The auditors get one more question.",
     "advice": "Repair this. It is middle-sized work, and all later pages gain from it.",
-    "example": "A new page asks the engine ten times and opens slowly. The count shows it before you notice it."
+    "example": "A new page asks the engine ten times and opens slowly. The count shows it before you notice it.",
+    "row": {
+     "topic": "Error codes and page plans",
+     "today": "In different places",
+     "after": "One list for each, checked",
+     "advice": "Yes"
+    }
    }
   },
   "decisions-stand-in-no-decision-record": {
@@ -151,7 +200,13 @@
     "change": "We write one page with these five decisions.",
     "advice": "Repair this. It is only one page.",
     "example": "We repair only the newest version of the app. This is true today, but it is written somewhere else.",
-    "yes": "Your yes is needed, because these are decisions of your project."
+    "yes": "Your yes is needed, because these are decisions of your project.",
+    "row": {
+     "topic": "Five old decisions",
+     "today": "Followed, but not in the decision list",
+     "after": "In the decision list",
+     "advice": "Yes"
+    }
    }
   },
   "library-decisions-name-no-requirement": {
@@ -165,7 +220,13 @@
     "change": "We add the number of the wish and a link to our measurements.",
     "advice": "Do this last. It is the least useful repair.",
     "example": "We chose a part because it is safe. The page will then name your safety rule.",
-    "yes": "Your yes is needed, because signed pages change."
+    "yes": "Your yes is needed, because signed pages change.",
+    "row": {
+     "topic": "Why we chose each part",
+     "today": "Reason written, requirement number missing",
+     "after": "Number added",
+     "advice": "Yes, last"
+    }
    }
   },
   "release-robot-may-bypass": {
@@ -179,7 +240,13 @@
     "change": "Nothing.",
     "advice": "Leave it. Without this key, no new version gets its number.",
     "example": "You say yes to a change. The robot then writes the new version number by itself.",
-    "yes": "You decide: may the robot keep its key?"
+    "yes": "You decide: may the robot keep its key?",
+    "row": {
+     "topic": "Release robot",
+     "wants": "Nobody passes the rules",
+     "today": "Only the robot may, to publish a version",
+     "why": "Without it no version is published"
+    }
    }
   },
   "review-of-every-record-by-an-owner": {
@@ -192,7 +259,13 @@
     "missing": "No document shows when somebody last read it. No second person approves the changes.",
     "change": "Nothing.",
     "advice": "Leave it. This is made for a team. One person cannot be their own second person.",
-    "example": "Hundreds of documents would need a new date every 90 days. Nobody would really read them all."
+    "example": "Hundreds of documents would need a new date every 90 days. Nobody would really read them all.",
+    "row": {
+     "topic": "Review dates",
+     "wants": "Each document has an owner and a date",
+     "today": "Programs check the documents",
+     "why": "You work alone"
+    }
    }
   },
   "release-checks-by-hand": {
@@ -205,7 +278,13 @@
     "missing": "The rule book also wants checks by hand for every single version.",
     "change": "Nothing.",
     "advice": "Leave it. We make too many small versions for this.",
-    "example": "This morning we made four versions. Each one would need at least five checks by hand."
+    "example": "This morning we made four versions. Each one would need at least five checks by hand.",
+    "row": {
+     "topic": "Checks by hand",
+     "wants": "Before every version",
+     "today": "Automatic tests, and a phone test for each function",
+     "why": "Too many versions"
+    }
    }
   },
   "matrix-columns-by-hand": {
@@ -218,7 +297,13 @@
     "missing": "Six columns are still filled in by hand.",
     "change": "Nothing.",
     "advice": "Leave it. The list has 702 lines. A program for this is much work for little use.",
-    "example": "A helper writes a task number into the list. A typing mistake is possible, but it harms nothing in the app."
+    "example": "A helper writes a task number into the list. A typing mistake is possible, but it harms nothing in the app.",
+    "row": {
+     "topic": "Requirement table",
+     "wants": "Filled by a program",
+     "today": "Six columns by hand",
+     "why": "Much work, little use"
+    }
    }
   },
   "old-libraries-not-scored-again": {
@@ -231,7 +316,13 @@
     "missing": "The rule book wants more marks and trials for each part. It wants them also for parts we did not choose.",
     "change": "Nothing.",
     "advice": "Leave it. The app is already built with these parts. New marks would change nothing. The next new part gets these questions.",
-    "example": "For the pages we compared three parts and took one. It works. New marks for the other two help nobody."
+    "example": "For the pages we compared three parts and took one. It works. New marks for the other two help nobody.",
+    "row": {
+     "topic": "Parts we already use",
+     "wants": "Test and score all of them again",
+     "today": "They work and are checked for dangers",
+     "why": "The choice would stay the same"
+    }
    }
   },
   "waitress-has-no-new-release": {
@@ -244,7 +335,13 @@
     "missing": "Its last new version came in November 2024.",
     "change": "Nothing now. A reminder stays open. We decide again by June 2027.",
     "advice": "Leave it. This part works only inside your phone. It is easy to replace.",
-    "example": "It is like an old door between two rooms of your house. It does not lead to the street."
+    "example": "It is like an old door between two rooms of your house. It does not lead to the street.",
+    "row": {
+     "topic": "Part \"waitress\"",
+     "wants": "A new version each year",
+     "today": "None for two years, it works inside the phone only",
+     "why": "Watch it, replace it by June 2027 at the latest"
+    }
    }
   },
   "no-own-package-store": {
@@ -257,7 +354,13 @@
     "missing": "We keep no copies of our own.",
     "change": "Nothing.",
     "advice": "Leave it. This is made for companies. It needs a computer that runs day and night.",
-    "example": "An official place deletes a part. Then we cannot build a new version at once. The app on your phone still works."
+    "example": "An official place deletes a part. Then we cannot build a new version at once. The app on your phone still works.",
+    "row": {
+     "topic": "Own store of parts",
+     "wants": "Our own server with copies",
+     "today": "Each part is checked for changes",
+     "why": "Made for a company"
+    }
    }
   },
   "libraries-without-a-wrapper": {
@@ -270,7 +373,13 @@
     "missing": "The rule book wants our own code around every part.",
     "change": "Nothing.",
     "advice": "Leave it. It would be more code and no gain for you.",
-    "example": "One part tells the pages when a value has changed. All pages are built on it. A cover would change nothing."
+    "example": "One part tells the pages when a value has changed. All pages are built on it. A cover would change nothing.",
+    "row": {
+     "topic": "Extra code around parts",
+     "wants": "A cover around each part",
+     "today": "Used directly",
+     "why": "More code, little use"
+    }
    }
   },
   "update-robot-is-paused": {
@@ -283,7 +392,13 @@
     "missing": "So nobody offers us new versions at the moment.",
     "change": "Nothing now. After the audit we switch it on again, with your yes.",
     "advice": "Leave it until the audit is over. The check for dangers still runs.",
-    "example": "A part gets a new version today. The robot tells us only after we switch it on again."
+    "example": "A part gets a new version today. The robot tells us only after we switch it on again.",
+    "row": {
+     "topic": "Update robot",
+     "wants": "It is on",
+     "today": "You paused it",
+     "why": "On again after the audit, with your yes"
+    }
    }
   },
   "belongs-to-a-coming-feature": {
@@ -297,7 +412,13 @@
     "change": "Nothing now. We build both together with the later pages.",
     "advice": "Wait with this, but do not forget it. It must be solved before the first page that saves payments.",
     "example": "You save a payment, and the app crashes at that moment. You save again. Without this repair, the payment could stand there twice.",
-    "yes": "Your yes will be needed then, because the database changes."
+    "yes": "Your yes will be needed then, because the database changes.",
+    "row": {
+     "topic": "Later functions",
+     "wants": "No double save after a crash; old data is marked by age",
+     "today": "Not built yet",
+     "why": "Double save: MUST be solved with Move to Portfolio"
+    }
    }
   },
   "costs-more-than-it-gives": {
@@ -310,7 +431,13 @@
     "missing": "The rule book wants numbers for the three parts. It also wants two stricter rules for the code.",
     "change": "Nothing.",
     "advice": "Leave it. This work would not make the app better or safer.",
-    "example": "The parts are called app, engine and database. Numbers for them would help nobody."
+    "example": "The parts are called app, engine and database. Numbers for them would help nobody.",
+    "row": {
+     "topic": "Three small records",
+     "wants": "More numbers and lists",
+     "today": "The important ones exist",
+     "why": "Little use"
+    }
    }
   },
   "only-the-end-or-the-past": {
@@ -323,7 +450,13 @@
     "missing": "The rule book wants one signature before the first function was built. It also wants your signature under the plan.",
     "change": "Nothing now. You sign everything once, at the very end.",
     "advice": "Leave it. The first signature is too late, and the second one comes at the end.",
-    "example": "The Watchlist is already on your phone. We can no longer sign something before it."
+    "example": "The Watchlist is already on your phone. We can no longer sign something before it.",
+    "row": {
+     "topic": "Past or end",
+     "wants": "Lock before the first function; your signature",
+     "today": "That day is over; you sign at the end",
+     "why": "Cannot be done now"
+    }
    }
   }
  }
