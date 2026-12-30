@@ -217,10 +217,9 @@ def test_the_versions_of_a_warning(version, span, inside):
     assert supply.touches(version, span) is inside
 
 
-def test_old_lonely_and_given_up_packages(monkeypatch):
+def test_old_and_lonely_packages(monkeypatch):
     monkeypatch.setattr(supply, "issue_is_open", lambda number: True)
     day = supply.TODAY.isoformat()
     released = {"old": "2021-01-01", "one": day, "good": day}
     found = supply.without_release(released, {"replacement_issues": []}, {"one": "one maker alone"})
     assert [one.split(":")[0] for one in found] == ["old", "one"]
-    assert {"npm:glob", "npm:inflight"} <= supply.given_up().keys()

@@ -3,6 +3,7 @@
 import copy
 import datetime
 import importlib.util
+import io
 import json
 import re
 from pathlib import Path
@@ -261,8 +262,8 @@ def test_a_version_is_compared_with_the_versions_of_a_warning(version, span, ins
 MADE_FROM = {"oid": "abc"}
 
 
-def github_says(monkeypatch, archived=False, day="2099-01-01", warnings=(), commit=MADE_FROM, listed=()):
-    repo = {"isArchived": archived, "releases": {"nodes": [{"publishedAt": f"{day}T00:00:00Z"}]}, "refs": {"nodes": []}, "a": commit}
+def github_says(monkeypatch, day="2099-01-01", warnings=(), commit=MADE_FROM, listed=()):
+    repo = {"releases": {"nodes": [{"publishedAt": f"{day}T00:00:00Z"}]}, "refs": {"nodes": []}, "a": commit}
     monkeypatch.setattr(check, "ask_github", lambda *a: {"data": {"repository": repo}} if a[0] == "graphql" else list(warnings))
     monkeypatch.setattr(check, "osv", lambda question: {"vulns": list(listed)} if question == {"commit": "abc"} else {})
     monkeypatch.setattr(check, "issue_is_open", lambda number: number == 561)
@@ -278,14 +279,12 @@ def tool_says(rec=None, part=None):
     return check.tool_gaps([state], REC | {"replacement_issues": [], "advisories_read": []} | (rec or {}))
 
 
-def test_a_closed_or_old_tool_needs_an_open_issue(monkeypatch):
+def test_an_old_tool_needs_an_open_issue(monkeypatch):
     github_says(monkeypatch)
     assert tool_says() == []
-    github_says(monkeypatch, archived=True)
-    assert "its makers closed the project" in tool_says()[0]
-    assert tool_says({"replacement_issues": [{"package": "Gradle", "issue": 561}]})[1:] == []
     github_says(monkeypatch, day="2020-01-01")
     assert "last release 2020-01-01" in tool_says()[0]
+    assert tool_says({"replacement_issues": [{"package": "Gradle", "issue": 561}]}) == []
 
 
 def test_a_weak_tool_is_found(monkeypatch):
@@ -325,7 +324,7 @@ def test_a_tool_that_cannot_be_read_is_a_problem(monkeypatch):
     assert any("cannot be read" in one for one in tool_says())
 
 
-def test_a_package_with_one_maker_or_given_up_is_watched(monkeypatch):
+def test_a_package_with_one_maker_alone_is_watched(monkeypatch):
     monkeypatch.setattr(check, "issue_is_open", lambda number: number == 561)
     today = check.TODAY.isoformat()
     found = check.without_release({"alone": today, "good": today}, {"replacement_issues": []}, {"alone": "one maker alone"})
@@ -341,7 +340,6 @@ def test_the_upkeep_reads_every_package_in_the_app(monkeypatch):
     assert set(inside) | check.hosted() <= days.keys()
     assert len(inside) > 20
     assert reasons["h11"] == "one maker alone"
-    assert "given up by its makers" in reasons["npm:glob"]
 
 
 def test_the_working_place_in_the_cloud_installs_only_locked_files(tmp_path, monkeypatch):
@@ -388,3 +386,13 @@ def test_the_update_robot_offers_big_updates_alone_and_leaves_out_what_follows_a
     python = next(one for one in robot["updates"] if one["package-ecosystem"] == "pip")
     follow = names("constraints-android.txt") - names("requirements.txt") - names("requirements-dev.txt")
     assert {one["dependency-name"] for one in python["ignore"]} == follow
+
+
+def test_a_registry_is_asked_with_its_address_its_headers_and_its_question(monkeypatch):
+    asked = []
+    monkeypatch.setattr(check.urllib.request, "urlopen", lambda request, timeout: asked.append(request) or io.BytesIO(b'{"vulns": []}'))
+    assert check.osv({"commit": "abc"}) == {"vulns": []}
+    assert check.get_json("https://pypi.org/simple/a/", {"Accept": "x"}) == {"vulns": []}
+    assert [one.full_url for one in asked] == ["https://api.osv.dev/v1/query", "https://pypi.org/simple/a/"]
+    assert [one.data for one in asked] == [b'{"commit": "abc"}', None]
+    assert asked[1].get_header("Accept") == "x"

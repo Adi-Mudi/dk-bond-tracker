@@ -16,6 +16,7 @@ on:
       - config/scripts/security.sh
       - config/scripts/check_origin.py
       - config/scripts/check_supply_chain.py
+      - config/scripts/given_up.py
       - docs/build/closed-faults.json
       - docs/security/origins.json
       - docs/security/supply-chain.json
@@ -34,8 +35,6 @@ jobs:
     permissions:
       contents: read
       issues: read   # is the replacement issue still open?
-    outputs:
-      online: ${{ steps.online.outcome }}
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -46,12 +45,14 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: bash config/scripts/security.sh
-      - name: Packages that became discontinued, withdrawn or inactive, or had no release for 12 months; archived source projects
+      - name: Parts given up by their makers, withdrawn, or without a release for 12 months; known weaknesses of the tools
         id: online
         if: ${{ !cancelled() }}   # also when the step before found something
         env:
           GH_TOKEN: ${{ github.token }}
-        run: python3 config/scripts/check_supply_chain.py --online 2>&1 | tee "$RUNNER_TEMP/online.txt"
+        run: >-
+          python3 config/scripts/check_supply_chain.py --online --given-up "$RUNNER_TEMP/given-up.txt" 2>&1
+          | tee "$RUNNER_TEMP/online.txt"
         shell: bash   # pipefail: the check's own result counts, not tee's
       - name: Every signed package is signed by its makers
         if: ${{ !cancelled() }}
@@ -59,38 +60,85 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: python3 -B config/scripts/check_origin.py --verify
       - name: Keep the result for the issue job
-        if: failure() && steps.online.outcome == 'failure'
+        if: ${{ !cancelled() }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: online
-          path: ${{ runner.temp }}/online.txt
+          path: |
+            ${{ runner.temp }}/online.txt
+            ${{ runner.temp }}/given-up.txt
           retention-days: 7
 
   replacement-issue:   # its own job: only it may write issues, and it runs no project code
     needs: weekly-security
-    if: always() && needs.weekly-security.outputs.online == 'failure' && github.event_name != 'pull_request'
+    if: ${{ !cancelled() && github.event_name != 'pull_request' }}   # also on a good day: it closes what was replaced
     runs-on: ubuntu-24.04
-    timeout-minutes: 5
+    timeout-minutes: 30
+    concurrency:   # two runs at once would open an issue twice
+      group: replacement-issue
     permissions:
       issues: write
     steps:
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: online
-          path: ${{ runner.temp }}/online
-      - name: Open the replacement issue, or bring the open one up to date (owner rule, 7 days)
+          path: ${{ runner.temp }}
+      - name: One issue for each part that was given up; it closes when the part is used no more
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PAUSE: 5   # seconds between two of them
+        run: |
+          cd "$RUNNER_TEMP"
+          if [ "$(tail -n 1 given-up.txt | cut -f1)" != end ]; then
+            echo "::error::the list of given up parts is not whole, so no issue is opened or closed"
+            exit 1
+          fi
+          gh issue list --repo "$GITHUB_REPOSITORY" --state all --limit 10000 --json number,state,title \
+            --jq '.[] | select(.title | startswith("Replace: ")) | "\(.state)\t\(.number)\t\(.title)"' > issues.txt
+          while IFS=$'\t' read -r kind part why; do
+            if [ "$kind" != "given up" ]; then continue; fi
+            title="Replace: $part"
+            if awk -F'\t' -v t="$title" '$1 == "OPEN" && $3 == t { f = 1 } END { exit !f }' issues.txt; then continue; fi
+            {
+              echo "The makers of \`$part\` gave it up: $why."
+              echo
+              echo "Within 7 days: name the replacement and its date here (docs/security/supply-chain.json, discontinued_rule)."
+              echo "This issue closes by itself when the part is used no more. Closed earlier, it is opened again."
+            } > body.md
+            old=$(awk -F'\t' -v t="$title" '$3 == t { print $2; exit }' issues.txt)
+            if [ -n "$old" ]; then
+              gh issue reopen "$old" --repo "$GITHUB_REPOSITORY"
+              gh issue comment "$old" --repo "$GITHUB_REPOSITORY" --body-file body.md
+            else
+              gh issue create --repo "$GITHUB_REPOSITORY" --title "$title" --body-file body.md
+            fi
+            sleep "$PAUSE"
+          done < given-up.txt
+          while IFS=$'\t' read -r state number title; do
+            if [ "$state" != OPEN ]; then continue; fi
+            # a part that could not be read today keeps its issue
+            if cut -f2 given-up.txt | grep -qxF -- "${title#Replace: }"; then continue; fi
+            gh issue close "$number" --repo "$GITHUB_REPOSITORY" \
+              --comment "The project uses this part no more, or its makers took it up again."
+            sleep "$PAUSE"
+          done < issues.txt
+      - name: One issue for all other findings of the day
+        if: ${{ !cancelled() }}
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          { echo "The daily check found packages to replace. Name the replacement and its date within 7 days"
-            echo "(docs/security/supply-chain.json, discontinued_rule)."; echo; echo '```'; cat "$RUNNER_TEMP/online/online.txt"; echo '```'
-          } > "$RUNNER_TEMP/issue.md"
+          cd "$RUNNER_TEMP"
+          grep '^ERROR' online.txt | grep -v ' is given up (' > rest.txt || true
+          if [ ! -s rest.txt ]; then exit 0; fi
+          { echo "The daily check found parts to look at. Name for each what we do and its date within 7 days"
+            echo "(docs/security/supply-chain.json, discontinued_rule)."; echo; echo '```'; cat rest.txt; echo '```'
+          } > issue.md
           open=$(gh issue list --repo "$GITHUB_REPOSITORY" --state open --search 'in:title "Replace packages flagged by the daily check"' --json number --jq '.[0].number // empty')
           if [ -n "$open" ]; then
-            gh issue edit "$open" --repo "$GITHUB_REPOSITORY" --body-file "$RUNNER_TEMP/issue.md"
+            gh issue edit "$open" --repo "$GITHUB_REPOSITORY" --body-file issue.md
           else
             gh issue create --repo "$GITHUB_REPOSITORY" --title "Replace packages flagged by the daily check ($(date -u +%F))" \
-              --body-file "$RUNNER_TEMP/issue.md"
+              --body-file issue.md
           fi
 
   open-records:   # after a merge: an emergency without its records or test, a closed issue without its repair (CONTRIBUTING.md)

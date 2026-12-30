@@ -82,6 +82,7 @@ TEST_EXEMPT["tests/integration/test_library_marks.py"] = "tests the marks of the
 TEST_EXEMPT["tests/integration/test_records.py"] = "tests the list of code and its records, config/scripts/check_records.py, not an app feature"
 TEST_EXEMPT["tests/integration/test_change.py"] = "tests the check of issue, form and approval, config/scripts/check_change.py, not an app feature"
 TEST_EXEMPT["tests/integration/test_closed_faults.py"] = "tests the check of the old closed faults, config/scripts/check_closed_faults.py, not an app feature"
+TEST_EXEMPT["tests/integration/test_given_up.py"] = "tests the search for parts given up by their makers, config/scripts/given_up.py and the job of weekly.yml, not an app feature"
 TEST_EXEMPT["tests/integration/test_packed_engine.py"] = "tests the packing of the engine and the look into the finished app, config/scripts/pack_engine.py, not an app feature"
 TEST_EXEMPT["tests/integration/test_built_app.py"] = "tests the look into the finished app, config/scripts/check_built_app.py, not an app feature"
 TEST_EXEMPT["tests/integration/test_find_library.py"] = "tests the search through the parts lists, config/scripts/find_library.py, not an app feature"

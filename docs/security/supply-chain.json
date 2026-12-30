@@ -1,7 +1,7 @@
 {
  "id": "supply-chain-record",
  "title": "Supply chain record of DK Bond Tracker",
- "version": "0.2.4-dev.4+packages-left-alone-are-watched",
+ "version": "0.2.4-dev.5+each-given-up-part-has-its-issue",
  "date": "2026-12-22",
  "owner": "Claude (tech lead), PROVISIONAL; the Developer signs at the end",
  "slsa": {
@@ -328,22 +328,6 @@
   },
   {
    "package": "mutmut",
-   "issue": 561
-  },
-  {
-   "package": "npm:glob",
-   "issue": 561
-  },
-  {
-   "package": "npm:inflight",
-   "issue": 561
-  },
-  {
-   "package": "npm:json-schema-ref-parser",
-   "issue": 561
-  },
-  {
-   "package": "npm:sourcemap-codec",
    "issue": 561
   },
   {
@@ -689,7 +673,7 @@
    "revisit": "when Flet's Android wheels move to PyPI, or at step 19"
   }
  ],
- "discontinued_rule": "the weekly job (weekly.yml, check_supply_chain.py --online) fails when a package in use is discontinued, yanked or inactive, or the GitHub project of an action or direct package is archived; its replacement-issue job then opens the issue (or adds to the open one); within 7 days the owner names the replacement and its date there",
+ "discontinued_rule": "the daily job (weekly.yml, check_supply_chain.py --online) asks the makers' own registries which part they gave up: discontinued, archived, deprecated, moved or gone (config/scripts/given_up.py). Its replacement-issue job opens one issue for each such part, \"Replace: PART\", never twice, and closes it when the part is used no more; the check fails while a given up part has no open issue. Within 7 days the owner names the replacement and its date there. A withdrawn version, a part without a release for 12 months or with one maker alone fails the check until it is replaced or watched (replacement_issues)",
  "findings_rule": "each finding is ranked by CVSS, EPSS (api.first.org) and whether it is in the CISA KEV list, and by whether our code reaches the weak part; not-affected findings get a VEX statement in vex.list",
  "reproducible": {
   "checked": "2026-12-22, commit 98729de2, runs 51022519103 and 51026422701",
@@ -713,6 +697,6 @@
   ],
   "note": "serious_python also downloads the armeabi-v7a Python, which the split build does not ship (time only, not in the app)"
  },
- "online_scope": "daily (check_supply_chain.py --online): every pub.dev package of pubspec.lock (discontinued), every PyPI package of the three Python locks (yanked, inactive; Android wheels only on Flet's index are skipped), and whether the GitHub projects of the actions and of the direct pub and Python packages are archived; Maven has no discontinued flag, so Gradle packages are watched by Dependabot. Since 2026-12-30 also every tool of the stack register with a GitHub project: archived, deprecated on npm, no release for 12 months, or a published weakness of high or critical weight for our version; a warning without comparable versions is read by a person and noted in advisories_read. The packages of the two npm tools stand in config/settings/api-tools/package-lock.json and are searched by config/scripts/security.sh",
+ "online_scope": "daily (check_supply_chain.py --online): every pub.dev package of pubspec.lock, every PyPI package of the three Python locks (also withdrawn versions; Android wheels only on Flet's index are skipped there), every npm package of the two npm tools, every Android library of gradle.lockfile and every Gradle plugin of the build, each asked at its registry and for its GitHub project. Google's and Maven's registries have no mark for given up: a library there is found when it moved, when its newest description says deprecated, or when its GitHub project is archived or gone. Flutter's own parts are asked as Flutter. Since 2026-12-30 also every tool of the stack register with a GitHub project: archived, no release for 12 months, or a published weakness of high or critical weight for our version; a warning without comparable versions is read by a person and noted in advisories_read. The packages of the two npm tools stand in config/settings/api-tools/package-lock.json and are searched by config/scripts/security.sh",
  "secrets_scope": "check_supply_chain.py compares the secret names of the workflows, .env.example and design/backend/settings.json (the code reads secrets only through that settings list) with docs/security/secrets.json, which needs an owner and a rotation rule for each"
 }
