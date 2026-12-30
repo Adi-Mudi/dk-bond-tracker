@@ -295,7 +295,8 @@ def not_read(answers):
     """What nobody read, although round 2 is over."""
     out = []
     for row in answers:
-        last_repair = row.get("by") == BUILDER and round_of(row.get("before", [])) == 2
+        by_builder = row.get("by") == BUILDER  # after round 2 a pass needs a program as proof; a pass turned into a fail is only stricter
+        last_repair = by_builder and (round_of(row.get("before", [])) == 2 or row["status"] == "fail")
         if (row["status"] == "n/a" or row.get("by") == BUILDER) and not (row.get("second") or last_repair or ROUND_2.match(row["by"])):
             out.append(row["id"])
     first = [

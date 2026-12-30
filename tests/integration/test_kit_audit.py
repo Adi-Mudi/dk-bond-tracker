@@ -350,6 +350,16 @@ class KitAudit(unittest.TestCase):
         self.change(lambda rows: rows[1].pop("second"))
         self.fails("1.2: not read in round 2")
 
+    def test_a_pass_nobody_read_may_only_become_a_fail_after_round_2(self):
+        self.round_2()
+        left = next(r["id"] for r in reversed(self.record()["answers"]) if r["status"] == "pass" and "second" not in r and not r.get("before"))
+        self.must("take", "HEAD", self.one_part({"status": "fail", "why": "only half of it is there"}, "builder", left))
+        self.must("words", "01", self.words_file(corrected=[f"01-02-01 {left}"]))
+        self.must("check")
+        proof = [f"docs/adr/0001-parts.json:1 | {DECISION}"]
+        self.must("take", "HEAD", self.one_part({"status": "n/a", "reason": "no-web-app", "proof": proof, "why": "no"}, "builder", left))
+        self.fails(f"{left}: not read in round 2")
+
     def test_the_last_repair_needs_a_test_as_proof(self):
         self.round_2(wrong=("01-02-01:1.1",))
         self.assertIn("<td>last repairs</td>", (self.tmp / HOME / "progress.html").read_text("utf-8"))
