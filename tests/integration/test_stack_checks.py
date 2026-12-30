@@ -130,5 +130,16 @@ class StackChecks(unittest.TestCase):
                 self.caught("gen_decisions.py", "--check", path, change, words)
 
 
+def test_a_new_gradle_brings_the_checksums_of_its_own_plugin():
+    """Gradle 9.9.4 came without them on 2026-12-30, and no Android build could run."""
+    android = os.path.join(ROOT, "apps/frontend/android/gradle")
+    wrapper, known = read(f"{android}/wrapper/gradle-wrapper.properties"), read(f"{android}/verification-metadata.xml")
+    tried = json.loads(read(os.path.join(ROOT, "docs/stack/compatibility.json")))["set"]
+    assert f"gradle-{tried['Gradle']}-" in wrapper, "a new Gradle: write down which kotlin-dsl plugin it brings"
+    plugin = tried["Gradle kotlin-dsl plugin"]
+    assert f'name="org.gradle.kotlin.kotlin-dsl.gradle.plugin" version="{plugin}"' in known
+    assert f'name="gradle-kotlin-dsl-plugins" version="{plugin}"' in known
+
+
 if __name__ == "__main__":
     unittest.main()
