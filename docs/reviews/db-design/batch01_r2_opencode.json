@@ -2,7 +2,7 @@
  "$schema": "tools/records/document.schema.json",
  "id": "reviews-db-design-batch01_r2_opencode",
  "title": "Batch01 r2 opencode",
- "version": "1.0.0-dev.2+records-kept-as-json",
+ "version": "1.0.0-dev.3+records-kept-as-json",
  "status": "finished",
  "owner": "Claude (tech lead); signed by the Developer",
  "updatedOn": "2026-12-21",
@@ -15,8 +15,10 @@
    "  1.1, S3-1.2, S3-1.3, S3-1.4, S3-2.1 … S3-2.24 (all 24), S3-3.1, S3-3.2, S3-3.3, S3-3.4, S3-3.5, S3-4.1, S3-4.2, S3-4.3, S3-4.4, S3-4.5, S3-4.6, S3-5.1 … S3-5.5, S3-6.1 … S3-6.6, S3-7.1, S3-7.2, S3-7.4,",
    "  S3-8.1 … S3-8.4, S3-9.1, S3-9.2, S3-9.3, S3-10.1 … S3-10.6, S3-11.1 … S3-11.12, S3-11.14, S3-11.15, S3-12.1, S3-12.2, S3-12.3, S3-12.4, S3-12.5, S3-12.7, S3-12.8",
    "- N/A (1): S3-7.3 (single SQLite file ≤ 12.2 MB, no tenants, no time window — partitioning cannot apply; recorded as n/a in inputs/inputs_baseline.json §16)",
-   "3. Findings (9 PARTIAL, 0 FAIL — most important first)",
-   "#  id        V        what is missing / wrong                                                                        evidence looked at                         suggested fix",
+   "3. Findings (9 PARTIAL, 0 FAIL — most important first)"
+  ]},
+  {"heading": " id        V        what is missing / wrong                                                                        evidence looked at                         suggested fix", "level": 1, "gap": 0},
+  {"text": [
    "1  S3-11.13  PARTIAL  Coverage % is computed and documented (94.3 % inputs, 100.0 % fields) but no stage-gate        coverage/README.md, inputs/                add one coverage line to the next gate record",
    "                      record reports it yet; coverage/README.md claims \"the gate records cite this file\" — no gate   inputs_baseline.json §12, greps of all gate  (this re-audit / Schema Lock) and to",
    "                      record (L0, L6, P7, DESIGN_JOURNEY) cites it                                                   records = 0 hits                           DESIGN_JOURNEY.json PART 4",
@@ -44,7 +46,9 @@
    "Closed since round 1 (spot-verified): all 15 round-1 FAILs now have evidence — sign-off (inputs §20), output line (inputs header), Path B choice (§1), stakeholder map (§2), data roles (§2), workload OLTP (",
    "§7), coverage tracker + field register (coverage/), data risks (§13), DPIA (§9), browse tool DBeaver (conventions.json §7), folder layout (design/db/ now has conventions, dictionary, coverage/, governance/,",
    "operations/, verification/, adr/), ADR-0001…0006 with options, SVGs per level, dictionary 17 tables / 205 columns / 0 without description, RPO-RTO-SLO in inputs §14 + P5_storage_security.json §6, psrs",
-   "approval_record v1.6.",
+   "approval_record v1.6."
+  ], "gap": 0},
+  {"lines": [
    "4. Counts (total 120)",
    "- PASS: 110",
    "- PARTIAL: 9",
@@ -52,6 +56,6 @@
    "- N/A: 1",
    "- Total: 110 + 9 + 0 + 1 = 120 ✓",
    "TAG: DB-CHECKLIST-B1-R2-OC PASS-WITH-MINORS"
-  ]}
+  ], "gap": 0}
  ]
 }

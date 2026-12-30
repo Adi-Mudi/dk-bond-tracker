@@ -29,6 +29,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 SCHEMA = "tools/records/document.schema.json"
 PAGES = ("docs/user/**/*.json", "docs/planning/glossary.json")
+OWNER = "Claude (tech lead); signed by the Developer"
 FENCE = re.compile(r"^(```+|~~~+)(.*)$")
 HEADING = re.compile(r"^(#{1,6}) (.*)$")
 MARK = re.compile(r"^( *)([-*+]|\d+[.)]) (.*)$")
@@ -37,12 +38,12 @@ VERSION = re.compile(r"^(\d+)\.(\d+)\.(\d+)(?:-dev\.(\d+))?(\+[a-z0-9-]+)$")
 
 
 def cells(line):
-    """The cells of one table line: a bar after a backslash belongs to the cell."""
-    return [one.strip() for one in re.split(r"(?<!\\)\|", line.strip()[1:-1])]
+    """The cells of one table line: a bar after a backslash belongs to the cell, which holds it without the backslash."""
+    return [one.strip().replace("\\|", "|") for one in re.split(r"(?<!\\)\|", line.strip()[1:-1])]
 
 
 def table_line(row):
-    return "|" + "|".join(f" {one} " if one else " " for one in row) + "|"
+    return "|" + "|".join(f" {one.replace('|', chr(92) + '|')} " if one else " " for one in row) + "|"
 
 
 def is_table(chunk):
@@ -54,6 +55,11 @@ def table_block(chunk):
     head, width = cells(chunk[0]), chunk[1].count("|") - 1
     block = {"columns": head, "rows": [cells(one) for one in chunk[2:]]}
     return block if chunk[1] == "|" + "---|" * width else {**block, "rule": chunk[1]}
+
+
+def same_width(table):
+    """Has every row one cell for each column? A bar inside a cell needs a backslash in the text."""
+    return all(len(row) == len(table["columns"]) for row in table["rows"])
 
 
 def list_tree(chunk):
@@ -134,8 +140,8 @@ def block_lines(block):
 def typed(chunk):
     """The block that says what these lines are; it must give the same lines back."""
     ways = []
-    if is_table(chunk):
-        ways.append(table_block(chunk))
+    if is_table(chunk) and same_width(table := table_block(chunk)):
+        ways.append(table)
     if MARK.match(chunk[0]):
         ways.append(list_block(chunk))
     if all(one.startswith(">") for one in chunk):
@@ -257,6 +263,14 @@ def text_of(record):
 
 def is_record(data):
     return isinstance(data, dict) and str(data.get("$schema", "")).endswith(SCHEMA)
+
+
+def id_of(name):
+    return re.sub(r"^(docs|design)/", "", name.rsplit(".", 1)[0]).replace("/", "-")
+
+
+def status_of(name):
+    return "finished" if name.startswith("docs/reviews/") else "in use"
 
 
 def load(path):

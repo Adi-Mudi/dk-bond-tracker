@@ -35,7 +35,7 @@ SUBTABS = [
         "design/db/coverage/state-models.json",
         "design/db/coverage/history-and-audit.json"]),
     ("03", "select", "Select (conventions)", [
-        "design/db/conventions.json", "design/db/standards_register.json", "design/db/adr/0*.json"]),
+        "design/db/conventions.json", "design/db/standards_register.json", "design/db/adr/0*.json", "design/db/adr/README.md"]),
     ("04", "conceptual", "Conceptual", [
         "design/db/erd/conceptual_erd.json", "design/db/erd/conceptual_erd.svg",
         "design/db/conceptual/conceptual_design.json", "design/db/conceptual/glossary.json"]),

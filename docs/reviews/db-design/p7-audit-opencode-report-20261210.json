@@ -2,17 +2,19 @@
  "$schema": "tools/records/document.schema.json",
  "id": "reviews-db-design-p7-audit-opencode-report-20261210",
  "title": "P7 audit opencode report 20261210",
- "version": "1.0.0-dev.1+records-kept-as-json",
+ "version": "1.0.0-dev.2+records-kept-as-json",
  "status": "finished",
  "owner": "Claude (tech lead); signed by the Developer",
  "updatedOn": "2026-12-21",
  "blocks": [
-  {"lines": [
+  {"text": [
    "Audited commit: b6c45dd52effcb6c1d651cf751c9c4a47961eb7f (branch db-claude)",
    "Read-only commands run, all as expected: 56 tests OK · drift: none · checker errors 0. Additional evidence gathered with one in-memory SQLite probe (no",
    "files written). Composition: 0 BLOCKER · 3 MAJOR · 8 MINOR.",
-   "Findings",
-   "#   severit  artifact + location       finding                                               evidence                       suggested fix",
+   "Findings"
+  ]},
+  {"heading": "  severit  artifact + location       finding                                               evidence                       suggested fix", "level": 1, "gap": 0},
+  {"lines": [
    "    y",
    "1   MAJOR    db/tools/                 The generator is single-version, so the documented    build_changelog.py code        Generate master + snapshot from",
    "             build_changelog.py:13,    v002 path is broken. Bumping VERSION=2 regenerates    above; db/README.md \"How a     all existing v* folders; make --",
@@ -76,7 +78,9 @@
    "                                       source_snapshot → fetch_run CASCADE delete; goal/",
    "                                       data_source never-delete triggers; all ON UPDATE",
    "                                       RESTRICT FK paths; maturityNear target rule.",
-   "What is correct",
+   "What is correct"
+  ], "gap": 0},
+  {"lines": [
    "- Logical → physical fidelity: 14/14 FKs match the logical model exactly (13 Restrict + source_snapshot→fetch_run Cascade, all ON UPDATE RESTRICT); checker",
    "  0 errors; 17 tables / 205 columns; no REAL anywhere — every domain follows the P0 STRICT mapping; all value enums match the signed contract (",
    "  AlertSeverity, PayoutType, RemarksChip, ExitReasonChip, GoalStatus, lockTimeout, checkStatus, snapshotStatus verified).",
@@ -93,6 +97,6 @@
    "Verdict: no BLOCKER, but three MAJOR findings (v002 tooling, B1 UPDATE path, DBC-41 maturity uniqueness) block the P7 freeze until fixed and re-audited —",
    "consistent with the lane's L6 precedent (FAIL with no BLOCKER).",
    "TAG: DB-CLAUDE-P7-AUDIT-OC FAIL"
-  ]}
+  ], "gap": 0}
  ]
 }

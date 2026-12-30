@@ -28,6 +28,7 @@ UNTOUCHED = re.compile(
     r"|^tools/records/|^docs/reviews/kit-audit/\d|^design/frontend/stitch/confirmed/|/generated/|^contracts/changelog\.json$"
 )
 TOKEN = re.compile(r"[\w.][\w./-]*\.(?:md|csv|txt)\b")
+QUOTED = re.compile(r"\bgit (?:log|show|blame) [^|`\"\n]*\Z")   # a command somebody ran on the old file: its answer belongs to that name
 WORDS = "records-kept-as-json"
 GENERATED = {
     "tools/db-design/gen_docs.py": ("design/db/dictionary.md", "design/db/physical/index-list.md", "design/db/coverage/field_register.csv", "design/db/coverage/coverage_tracker.csv"),
@@ -43,7 +44,6 @@ GENERATED = {
     "tools/be-design/gen_verification_trace.py": ("design/backend/output-gate/verification-trace.csv",),
 }
 WRITER = {name: program for program, names in GENERATED.items() for name in names}
-OWNER = "Claude (tech lead); signed by the Developer"
 
 
 def git(*args):
@@ -64,11 +64,11 @@ def record_of(name, text, day):
     title = first or Path(stem).name.replace("-", " ").replace("_", " ").capitalize()
     return {
         "$schema": rt.SCHEMA,
-        "id": re.sub(r"^(docs|design)/", "", stem).replace("/", "-"),
+        "id": rt.id_of(name),
         "title": title[:300],
         "version": f"1.0.0+{WORDS}" if written else f"1.0.0-dev.1+{WORDS}",
-        "status": "finished" if name.startswith("docs/reviews/") else "in use",
-        "owner": OWNER,
+        "status": rt.status_of(name),
+        "owner": rt.OWNER,
         "updatedOn": day,
         **({"generated_by": written} if written else {}),
         **body,
@@ -169,7 +169,7 @@ def correct_paths(moves):
             text = (ROOT / name).read_text(encoding="utf-8")
         except UnicodeDecodeError:
             continue
-        after = TOKEN.sub(lambda m, where=name: new_name(m[0], where) or m[0], text)
+        after = TOKEN.sub(lambda m, where=name, text=text: m[0] if QUOTED.search(text, 0, m.start()) else new_name(m[0], where) or m[0], text)
         if after != text:
             (ROOT / name).write_text(raise_version(name, after), encoding="utf-8", newline="")
             changed.append(name)

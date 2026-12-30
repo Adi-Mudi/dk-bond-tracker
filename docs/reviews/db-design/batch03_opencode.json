@@ -2,7 +2,7 @@
  "$schema": "tools/records/document.schema.json",
  "id": "reviews-db-design-batch03_opencode",
  "title": "Batch03 opencode",
- "version": "1.0.0-dev.2+records-kept-as-json",
+ "version": "1.0.0-dev.3+records-kept-as-json",
  "status": "finished",
  "owner": "Claude (tech lead); signed by the Developer",
  "updatedOn": "2026-12-21",
@@ -20,8 +20,10 @@
    "  locked in conventions §4), S5-2.7 (no future wall-clock appointment entities; only YYYY-MM-DD / YYYY-MM calendar facts, Asia/Kolkata fixed — inputs §10, dictionary.json), S5-3.5 (SQLite has one built-",
    "  in BINARY collation, no ICU/builtin provider choice or provider version to pin; the related risk — unknown bundled SQLite on Android — is recorded as P0 §8 K1), S5-4.3 (no auto-numbered keys at all;",
    "  PKs are engine-generated ULID TEXT — ADR-0002, schema.sql pk_*), S5-4.4 (UUID keys were not chosen; 26-char ULID is used instead — ADR-0002)",
-   "3. Findings table (2 FAIL + 26 PARTIAL = 28 rows, most important first)",
-   "#   id       V        what is missing or wrong                                                        evidence looked at                                 suggested fix",
+   "3. Findings table (2 FAIL + 26 PARTIAL = 28 rows, most important first)"
+  ]},
+  {"heading": "  id       V        what is missing or wrong                                                        evidence looked at                                 suggested fix", "level": 1, "gap": 0},
+  {"text": [
    "1   S5-7.6   FAIL     No Select exit-gate record exists (items 1.1–7.5 ticked → Conceptual opens);    conventions.json line 3; DESIGN_JOURNEY.json stage     add a \"Select gate\" section (items, date,",
    "                      conventions were consolidated \"at P0 (2026-12-10)\", i.e. after Conceptual v0.   table; physical/P0_entry_gate.json §9                owner) to design/db/conventions.json",
    "                      2.3 and Logical v0.5.0, and ~14 S5 lines are unwritten, so the gate cannot be",
@@ -48,7 +50,9 @@
    "10  S5-6.3   PARTIAL  All 14 relationships carry cardinality + optionality both ends; notation named  erd/physical_erd.json relationship fields;         add crow's-foot rule to conventions.json §6;",
    "                      in DESIGN_JOURNEY.json / standards_register.json, but conventions.json §6 omits it    gen_docs.py:45; DESIGN_JOURNEY.json:11               render markers in gen_docs.py",
    "                      and SVGs render plain lines with no crow's-foot markers",
-   "11  S5-6.7   PARTIAL  Title format database · level · vX · date holds for logical (v0.5.0 · 2026-12-  erd/*_erd.json title; DESIGN_JOURNEY.json stage      fix conceptual title via DrawDB MCP; document",
+   "11  S5-6.7   PARTIAL  Title format database · level · vX · date holds for logical (v0.5.0 · 2026-12-  erd/*_erd.json title; DESIGN_JOURNEY.json stage      fix conceptual title via DrawDB MCP; document"
+  ], "gap": 0},
+  {"lines": [
    "                      10) and physical (v0.5.1), but conceptual still reads v0.2.2 · 2026-12-09 vs    table                                              format in conventions.json §6",
    "                      frozen v0.2.3; format not documented",
    "12  S5-6.14  PARTIAL  README lists the 3 JSON/SVG pairs with per-level tags, but has no shared        design/db/erd/README.md                            add the level map + shared baseline line to",
@@ -97,6 +101,6 @@
    "                      written value nor an explicit default/N-A",
    "4. Counts: PASS 37 · PARTIAL 26 · FAIL 2 · N/A 6 — total 71",
    "TAG: DB-CHECKLIST-B3-OC FAIL"
-  ]}
+  ], "gap": 0}
  ]
 }

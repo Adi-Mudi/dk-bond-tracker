@@ -50,6 +50,41 @@ def test_a_table_is_kept_as_rows_and_not_as_lines():
     assert block == {"columns": ["a", "b"], "rows": [["1", "2"]]}
 
 
+def test_a_bar_in_a_cell_is_kept_without_the_backslash():
+    text = "| a | b |\n|---|---|\n| `x \\|\\| 1` | 2 |"
+    block = rt.blocks_of(text)[0]
+    assert block["rows"] == [["`x || 1`", "2"]]
+    assert "\n".join(rt.block_lines(block)) == text
+
+
+def test_a_row_with_more_cells_than_columns_is_no_table():
+    assert "rows" not in rt.blocks_of("| a | b |\n|---|---|\n| x || 1 | 2 |")[0]
+
+
+def test_the_header_of_a_signed_record_is_guarded(tmp_path, monkeypatch):
+    sys.path.insert(0, str(ROOT / "tools/versioning"))
+    import check_locks
+
+    monkeypatch.setattr(check_locks, "ROOT", tmp_path)
+    path = tmp_path / "docs/a.json"
+    path.parent.mkdir()
+    good = {**HEAD, "owner": rt.OWNER, **rt.body_of("# A\n", "document")}
+    path.write_text(rt.dump(good), encoding="utf-8")
+    assert check_locks.header_gaps("docs/a.json") == []
+    for field, wrong in {"status": "replaced", "owner": "nobody", "title": "B", "id": "b"}.items():
+        path.write_text(rt.dump({**good, field: wrong}), encoding="utf-8")
+        assert [field in gap for gap in check_locks.header_gaps("docs/a.json")] == [True]
+
+
+def test_a_quoted_git_command_keeps_the_old_name():
+    import convert
+
+    assert convert.QUOTED.search("proof `git log --diff-filter=A ")
+    assert not convert.QUOTED.search("proof `git log x.md` and see ")
+    lock = (ROOT / "design/db/locks/03_select_pass1_lock.json").read_text(encoding="utf-8")
+    assert '["`design/db/adr/README.md`"' in lock, "the list of decisions is signed too"
+
+
 def test_saving_the_same_text_changes_nothing_and_new_text_raises_the_version(tmp_path, monkeypatch):
     monkeypatch.setattr(rt, "ROOT", tmp_path)
     path = tmp_path / "a.json"
@@ -118,5 +153,6 @@ def test_every_record_of_the_project_keeps_the_form():
         assert not [e.message[:200] for e in check.iter_errors(record)], name
         assert path.read_text(encoding="utf-8") == rt.dump(record), f"{name}: run record_text.py format {name}"
         assert seen.setdefault(record["id"], name) == name, f"{name} and {seen[record['id']]} have the same id"
-        assert rt.body_of(rt.text_of(record), "table" if "rows" in record else "document") or name
+        for table in [record] if "rows" in record else [one for one in record["blocks"] if "rows" in one]:
+            assert rt.same_width(table), f"{name}: a row has not one cell for each column"
     assert seen

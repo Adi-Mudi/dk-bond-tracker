@@ -143,6 +143,19 @@ def unlisted(rec, record):
     return [f for f in inside if f != rec and f not in listed and (ROOT / f).exists()]
 
 
+def header_gaps(path):
+    """The checksum of a written record is taken on its text, so its header is compared with what it must say."""
+    if not path.endswith(".json") or not (ROOT / path).is_file():
+        return []
+    data = json.loads((ROOT / path).read_text(encoding="utf-8"))
+    if not record_text.is_record(data):
+        return []
+    heading = next((b["heading"] for b in data.get("blocks", []) if "heading" in b), None)
+    must = {"id": record_text.id_of(path), "owner": record_text.OWNER, "status": record_text.status_of(path)}
+    must |= {"title": heading[:300]} if heading else {}
+    return [f"HEADER {path}: {k} is {data.get(k)!r}, it must be {v!r}" for k, v in must.items() if data.get(k) != v]
+
+
 def version_rows(node):
     """Every entry that names a file, its version and its checksum."""
     if isinstance(node, dict):
@@ -174,6 +187,7 @@ def main():
         have = {(p, s) for p, s, _ in entries(record)}
         notes = [f"NOT LISTED {f}" for f in unlisted(rec, record)]
         notes += stale_versions(record)
+        notes += [gap for path in sorted({p for p, _ in have}) for gap in header_gaps(path)]
         if not have:
             notes.append("NO CHECKSUM")
         if earlier:

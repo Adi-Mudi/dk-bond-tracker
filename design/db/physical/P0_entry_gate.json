@@ -2,7 +2,7 @@
  "$schema": "tools/records/document.schema.json",
  "id": "db-physical-P0_entry_gate",
  "title": "P0 — Physical design entry gate (db-claude lane)",
- "version": "1.0.0-dev.1+records-kept-as-json",
+ "version": "1.0.0-dev.2+records-kept-as-json",
  "status": "in use",
  "owner": "Claude (tech lead); signed by the Developer",
  "updatedOn": "2026-12-21",
@@ -42,7 +42,7 @@
    ["decimal (`_percent`)", "INTEGER", "percent × 10,000 (9.1250% = 91250)", "`x BETWEEN 0 AND 1000000`"],
    ["count", "INTEGER", "whole number", "ranges from L4 §2"],
    ["date (`_on`)", "TEXT", "`YYYY-MM-DD`", "`x IS date(x)` (NULL-safe; refuses 2026-13-40, 2026-02-30, 10-12-2026)"],
-   ["month (`payout_month`)", "TEXT", "`YYYY-MM`", "`x IS strftime('%Y-%m', x \\|\\| '-01')`"],
+   ["month (`payout_month`)", "TEXT", "`YYYY-MM`", "`x IS strftime('%Y-%m', x || '-01')`"],
    ["instant (`_at`)", "INTEGER", "Unix epoch **milliseconds, UTC**", "`x > 0`"],
    ["boolean (`is_`/`has_`)", "INTEGER", "0 / 1", "`x IN (0,1)`"],
    ["document (`field_sources`)", "TEXT", "JSON", "`json_valid(x)`"]

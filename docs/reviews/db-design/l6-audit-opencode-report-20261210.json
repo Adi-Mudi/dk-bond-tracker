@@ -2,16 +2,18 @@
  "$schema": "tools/records/document.schema.json",
  "id": "reviews-db-design-l6-audit-opencode-report-20261210",
  "title": "L6 audit opencode report 20261210",
- "version": "1.0.0-dev.2+records-kept-as-json",
+ "version": "1.0.0-dev.3+records-kept-as-json",
  "status": "finished",
  "owner": "Claude (tech lead); signed by the Developer",
  "updatedOn": "2026-12-21",
  "blocks": [
-  {"lines": [
+  {"text": [
    "Audited commit: cfbd0feeae9bc06c09ba878f7a52b30491bd4590 (branch db-claude)",
    "Project checker: check_levels.py logical ... --against conceptual → 0 errors (run read-only, exit 0).",
-   "Findings",
-   "#   severity  artifact + location             finding                        evidence                                      suggested fix",
+   "Findings"
+  ]},
+  {"heading": "  severity  artifact + location             finding                        evidence                                      suggested fix", "level": 1, "gap": 0},
+  {"text": [
    "1   MAJOR     logical_erd.json →              No updated_at column, but the  contracts/schemas/bond.json, payment.json,    Add updated_at (instant, NOT",
    "              bond_position,                  contract requires it on all    goal.json property updatedAt: \"Matches DB     NULL) to the three tables; L5 C-",
    "              monthly_payment, goal           three resources.               updated_at NOT NULL DEFAULT now\"; grep        list gets a new note.",
@@ -96,7 +98,9 @@
    "24  MINOR     logical_erd.json →              Value spelling differs         ERD comment: \"no trades\"; L4 internal list:   Use one spelling (noTrades).",
    "              bond_instrument.                between artifacts.             noTrades.",
    "              liquidity_grade vs L4 §2",
-   "What is correct",
+   "What is correct"
+  ], "gap": 0},
+  {"lines": [
    "- Traceability of the core chain: all 11 conceptual entities map to logical tables; the 6 extra tables are exactly the system entities deferred by",
    "  conceptual_design.json §8; every field comment starts with domain: and every table comment with a kind (checked over all 175 fields / 17 tables).",
    "- Normalisation: F1–F5 are applied; gross, interest, TDS flag, expected interest, holding status and goal derived values are absent from the ERD and",
@@ -108,6 +112,6 @@
    "  pass.",
    "TAG: DB-CLAUDE-L6-AUDIT-OC FAIL",
    "┃"
-  ]}
+  ], "gap": 0}
  ]
 }

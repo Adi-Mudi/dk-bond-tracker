@@ -43,7 +43,8 @@ out = [f"# P8 — measured physical baseline ({DATE})", "",
        "Volume = the P3 heavy 10-year load (400 companies / bonds / positions, 250 holdings × 120 months = 30,000 payments, ~5,400 alerts, 20,000 change-log rows). "
        "Timings are an average of 50 runs on this machine (a dated record; re-run after any index change).", "",
        "## 1. Query plans and timings, Q1–Q12 (S8-7.5)", "", "| Query | Plan (EXPLAIN QUERY PLAN) | ms |", "|---|---|---|"]
-out += [f"| {name} | {plan} | {ms} |" for name, (plan, ms) in res.items()]
+bar = "\\|"   # a bar inside a cell
+out += [f"| {name} | {plan.replace('|', bar)} | {ms} |" for name, (plan, ms) in res.items()]
 out += ["", "Notes: Q4 reads all paid months (a full scan by design; an index made it slower — rejected in P3 §3). Q11 shows a scan here only because the heavy load has no goals, so ANALYZE tells the planner `ix_bond_position_goal_id` is useless; with linked goals the planner uses it (`test_p3_indexes.py`). Q8 sorts at most ~100 rows of one position. Every query is far under the 2 s target (inputs §7).", "",
         "## 2. Size per table (S8-6.1, S8-6.7)", "",
         "Size class: **small** = under 1 million rows in 10 years; **purge** = rows are deleted on a schedule. No table is large.", "",
