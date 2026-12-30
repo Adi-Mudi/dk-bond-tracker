@@ -28,8 +28,7 @@ from backend.src.features.watchlist.own_values import (
     typed_payouts,
     without_the_same,
 )
-from backend.src.features.watchlist.repository import Entry
-from backend.src.features.watchlist.rules import Active, Risk
+from backend.src.features.watchlist.rules import Active, Entry, Risk
 from backend.src.features.watchlist.watched import Listed, Watched, best_yield, listed_of, worked_out
 from backend.src.shared.brokers import broker_key, clean_broker
 from backend.src.shared.db import Connection, Database, answers, settings_row

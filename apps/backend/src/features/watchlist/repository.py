@@ -1,15 +1,13 @@
 """The only place with the statements of the Watchlist. Each function runs inside the caller's transaction."""
 
-import datetime as dt
 import sqlite3
 from collections.abc import Mapping
-from dataclasses import dataclass
 from typing import Any
 
 from backend.src.features.sync import saved
 from backend.src.features.sync.names import name_key
 from backend.src.features.watchlist.own_values import Own, loaded, written
-from backend.src.features.watchlist.rules import Active
+from backend.src.features.watchlist.rules import Active, Entry
 from backend.src.shared.ids import new_id
 
 PLAN = ("planned_amount_minor", "offered_yield_percent", "planned_quantity", "broker_name", "source_note")
@@ -55,27 +53,6 @@ CHANGE_PLAN = (
     " source_note = iif(:has_source_note, :source_note, source_note),"
     " updated_at = :now WHERE id = :row"
 )
-
-
-@dataclass(frozen=True)
-class Entry:
-    """One entry of a bond at one broker; `facts` are the values that count, `own` those the owner typed."""
-
-    row: str
-    bond: str
-    isin: str
-    company_key: str
-    watching: bool
-    version: int
-    saved_at: int
-    updated_at: int
-    values: Mapping[str, Any]
-    own: Own
-
-    @property
-    def maturity_on(self) -> dt.date | None:
-        found = self.values["maturity_on"]
-        return dt.date.fromisoformat(found) if found else None
 
 
 def entries_of(cursor: sqlite3.Cursor) -> list[Entry]:

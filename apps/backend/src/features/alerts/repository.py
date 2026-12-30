@@ -2,7 +2,8 @@
 
 import sqlite3
 from collections.abc import Sequence
-from dataclasses import dataclass
+
+from backend.src.features.alerts.rules import Alert
 
 OPEN = "a.dismissed_at IS NULL AND a.ended_at IS NULL"
 RANK = "CASE a.severity WHEN 'Danger' THEN 0 WHEN 'Mismatch' THEN 1 ELSE 2 END"
@@ -15,26 +16,6 @@ FEED = (
     " LEFT JOIN v_bond_fact f ON f.bond_position_id = p.id"
 )
 STANDS = FEED + " WHERE " + OPEN + " ORDER BY " + RANK + ", a.raised_at DESC, a.id DESC"
-
-
-@dataclass(frozen=True)
-class Alert:
-    row: str
-    raised_at: int
-    severity: str
-    title: str | None
-    body: str | None
-    message: str
-    is_read: int
-    direction: str | None
-    agency: str | None
-    agency_name: str | None
-    before: str | None
-    to: str | None
-    on: str | None
-    isin: str | None
-    bond_id: str | None
-    company: str | None
 
 
 def feed(conn: sqlite3.Connection) -> Sequence[Alert]:

@@ -1,14 +1,14 @@
 """The rules of the Watchlist: the risk of a bond, its status, and the one bond of a company (DBC-01, DBC-29, FE-D-34)."""
 
 import datetime as dt
-from collections.abc import Iterable
+from collections.abc import Iterable, Mapping
 from dataclasses import dataclass, replace
-from typing import Literal
+from typing import Any, Literal
 
 from backend.src.features.sync.grades import weakness
 from backend.src.features.sync.payouts import SOON_DAYS
 from backend.src.features.sync.rules import BondFacts
-from backend.src.features.watchlist.own_values import OwnRating
+from backend.src.features.watchlist.own_values import Own, OwnRating
 
 Level = Literal["none", "raised", "high"]
 Status = Literal["Danger", "Maturing", "On-going", "Matured"]
@@ -105,3 +105,24 @@ def in_the_way(new: Active, active: Iterable[Active]) -> tuple[str, Active] | No
         if found:
             return reason, found[0]
     return None
+
+
+@dataclass(frozen=True)
+class Entry:
+    """One entry of a bond at one broker; `facts` are the values that count, `own` those the owner typed."""
+
+    row: str
+    bond: str
+    isin: str
+    company_key: str
+    watching: bool
+    version: int
+    saved_at: int
+    updated_at: int
+    values: Mapping[str, Any]
+    own: Own
+
+    @property
+    def maturity_on(self) -> dt.date | None:
+        found = self.values["maturity_on"]
+        return dt.date.fromisoformat(found) if found else None

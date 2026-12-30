@@ -30,7 +30,8 @@ class LayerRules(unittest.TestCase):
                 p.parent.mkdir(parents=True, exist_ok=True)
                 if p.suffix == ".py":
                     p.touch()
-        (cls.features / "goals/rules.py").touch()
+        for x in ("rules.py", "schemas.py"):
+            (cls.features / "goals" / x).touch()
 
     def generate(self, root, *args):
         return subprocess.run([sys.executable, "-B", str(root / "config/scripts/gen_layer_rules.py"), *args], capture_output=True, text=True, check=False)
@@ -47,11 +48,16 @@ class LayerRules(unittest.TestCase):
     def test_all_features_and_planted_breaks(self):
         r = self.generate(self.root)
         self.assertEqual(r.returncode, 0, r.stdout)
-        self.assertIn("21 active", r.stdout)
+        self.assertIn("23 active", r.stdout)
         clean = self.lint()
         self.assertEqual(clean.returncode, 0, clean.stdout + clean.stderr)
         for file, line, rule in (
             ("goals/controller.py", f"import {F}goals.repository", "Controllers and the job door"),
+            ("goals/controller.py", "from backend.src.shared.db import Database", "Controllers and the job door"),
+            ("goals/controller.py", "from backend.src.shared.db import alert_rows", "Controllers and the job door"),
+            ("goals/schemas.py", f"from {F}goals import repository", "Schemas never import"),
+            ("goals/schemas.py", "import backend.src.shared.db", "Schemas never import"),
+            ("goals/rules.py", "from backend.src.shared.db import Database", "Rules never import"),
             ("goals/service.py", "import flask", "never import flask"),
             ("goals/service.py", "import backend.src.shared.web", "never import flask"),
             ("goals/rules.py", "import sqlite3", "sqlite3 only in"),

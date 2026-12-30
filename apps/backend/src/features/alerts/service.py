@@ -2,7 +2,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 
 from backend.src.features.alerts import repository
-from backend.src.features.alerts.repository import Alert
+from backend.src.features.alerts.rules import Alert
 from backend.src.features.sync import storing
 from backend.src.shared.db import Database, alert_rows
 from backend.src.shared.errors import NotFound, ValidationFailed

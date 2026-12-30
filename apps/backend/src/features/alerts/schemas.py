@@ -1,7 +1,7 @@
 import datetime as dt
 from typing import Any
 
-from backend.src.features.alerts.repository import Alert
+from backend.src.features.alerts.rules import Alert
 from backend.src.features.alerts.service import AlertPage
 
 AGENCIES = {
