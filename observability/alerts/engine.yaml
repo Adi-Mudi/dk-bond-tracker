@@ -20,8 +20,8 @@ groups:
     annotations:
       summary: The engine did not start.
       impact: The app cannot show or save data.
-      runbook_url: observability/runbooks/engine-start-failed.md
-      dashboard: observability/dashboards/daily-summary.md
+      runbook_url: observability/runbooks/engine-start-failed.json
+      dashboard: observability/dashboards/daily-summary.json
     test: unit test with fixture metrics_summary / rows (apps/backend/tests/observability)
     inhibits:
     - ErrorBudgetBurn
@@ -40,8 +40,8 @@ groups:
     annotations:
       summary: The database could not be opened.
       impact: No data can be read or saved; committed data must not be touched.
-      runbook_url: observability/runbooks/db-open-failed.md
-      dashboard: observability/dashboards/daily-summary.md
+      runbook_url: observability/runbooks/db-open-failed.json
+      dashboard: observability/dashboards/daily-summary.json
     test: unit test with fixture metrics_summary / rows (apps/backend/tests/observability)
     inhibits:
     - ErrorBudgetBurn
@@ -59,8 +59,8 @@ groups:
     annotations:
       summary: Critical-path errors are spending the 0.1 % budget too fast.
       impact: Saves or reads fail for the owner more often than allowed.
-      runbook_url: observability/runbooks/errors-spiking.md
-      dashboard: observability/dashboards/quarterly-review.md
+      runbook_url: observability/runbooks/errors-spiking.json
+      dashboard: observability/dashboards/quarterly-review.json
     test: unit test with fixture metrics_summary / rows (apps/backend/tests/observability)
   - alert: ErrorSpike
     class: ticket
@@ -75,8 +75,8 @@ groups:
     annotations:
       summary: An error code is spiking.
       impact: 'A hint: one feature may be failing.'
-      runbook_url: observability/runbooks/errors-spiking.md
-      dashboard: observability/dashboards/daily-summary.md
+      runbook_url: observability/runbooks/errors-spiking.json
+      dashboard: observability/dashboards/daily-summary.json
     test: unit test with fixture metrics_summary / rows (apps/backend/tests/observability)
   - alert: NewErrorFingerprint
     class: ticket
@@ -91,8 +91,8 @@ groups:
     annotations:
       summary: A new kind of internal error appeared.
       impact: A new bug, likely from the last release.
-      runbook_url: observability/runbooks/errors-spiking.md
-      dashboard: observability/dashboards/daily-summary.md
+      runbook_url: observability/runbooks/errors-spiking.json
+      dashboard: observability/dashboards/daily-summary.json
     test: unit test with fixture metrics_summary / rows (apps/backend/tests/observability)
   - alert: AuthAnomaly
     class: ticket
@@ -107,8 +107,8 @@ groups:
     annotations:
       summary: Repeated failed engine authentication.
       impact: Another app on the phone may be probing the engine.
-      runbook_url: observability/runbooks/auth-anomaly.md
-      dashboard: observability/dashboards/daily-summary.md
+      runbook_url: observability/runbooks/auth-anomaly.json
+      dashboard: observability/dashboards/daily-summary.json
     test: unit test with fixture metrics_summary / rows (apps/backend/tests/observability)
   - alert: LogDrops
     class: ticket
@@ -123,8 +123,8 @@ groups:
     annotations:
       summary: Log lines were dropped or could not be written.
       impact: Evidence for an incident may be missing.
-      runbook_url: observability/runbooks/telemetry-gap.md
-      dashboard: observability/dashboards/daily-summary.md
+      runbook_url: observability/runbooks/telemetry-gap.json
+      dashboard: observability/dashboards/daily-summary.json
     test: unit test with fixture metrics_summary / rows (apps/backend/tests/observability)
   - alert: MetricsSummaryMissing
     class: ticket
@@ -139,6 +139,6 @@ groups:
     annotations:
       summary: The daily summary is missing.
       impact: Health for that day is unknown — shown as "no data", never healthy.
-      runbook_url: observability/runbooks/telemetry-gap.md
-      dashboard: observability/dashboards/daily-summary.md
+      runbook_url: observability/runbooks/telemetry-gap.json
+      dashboard: observability/dashboards/daily-summary.json
     test: unit test with fixture metrics_summary / rows (apps/backend/tests/observability)

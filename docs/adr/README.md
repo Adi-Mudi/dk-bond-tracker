@@ -3,10 +3,10 @@
 Project-level decisions. `0005` lists the tools the Developer fixed; `0006` to `0026` are written by `tools/stack/gen_decisions.py` from `docs/stack/decision-matrix.json`, so change the matrix and not the record.
 The three-digit files are older folder decisions; their numbers stay because other records cite them.
 
-- [`0001-folder-structure.md`](0001-folder-structure.md): ADR-0001: Folder structure tailoring (structure.json 1.0.0)
-- [`0002-stage-locks.md`](0002-stage-locks.md): ADR-0002: Stage lock states after the 2026-12-08 developer recheck
-- [`0003-test-tools.md`](0003-test-tools.md): ADR-0003: One test tool per level
-- [`0004-requirements-tool.md`](0004-requirements-tool.md): ADR-0004: Requirements live as JSON documents in the repository
+- [`0001-folder-structure.json`](0001-folder-structure.json): ADR-0001: Folder structure tailoring (structure.json 1.0.0)
+- [`0002-stage-locks.json`](0002-stage-locks.json): ADR-0002: Stage lock states after the 2026-12-08 developer recheck
+- [`0003-test-tools.json`](0003-test-tools.json): ADR-0003: One test tool per level
+- [`0004-requirements-tool.json`](0004-requirements-tool.json): ADR-0004: Requirements live as JSON documents in the repository
 - [`0005-fixed-tools.json`](0005-fixed-tools.json): Fixed tools: Flutter, Stitch, DrawDB, Liquibase
 - [`0006-back-end-framework.json`](0006-back-end-framework.json): Stack: back-end framework
 - [`0007-back-end-server.json`](0007-back-end-server.json): Stack: back-end server

@@ -35,7 +35,7 @@ One type per article (Diátaxis). The navigation follows the types and the main 
 | `reference/` | reference | "What does this setting / limit / message mean?" — tables for lookup |
 | `explanation/` | explanation | "Why does the app work this way?" — one idea per article |
 
-`docs/user/index.md` (written with the first article) lists every article by type and task. Search: GitHub's repository search over `docs/user/`; the app itself sends nothing and has no search analytics (ADR-OBS-0001).
+`docs/user/index.json` (written with the first article) lists every article by type and task. Search: GitHub's repository search over `docs/user/`; the app itself sends nothing and has no search analytics (ADR-OBS-0001).
 
 ## 4. Writing rules (one style guide for docs and screens)
 
@@ -129,4 +129,4 @@ Screenshots live next to the article and carry the app version in the file name 
 ## 11. Gate
 
 - Entry: the feature list is approved (`docs/planning/feature-inventory.csv`, PROVISIONAL until step 6.2).
-- Exit, per release: the articles of the release are merged, the release notes are published in the GitHub Release and link to `docs/user/index.md`.
+- Exit, per release: the articles of the release are merged, the release notes are published in the GitHub Release and link to `docs/user/index.json`.

@@ -32,6 +32,9 @@ import subprocess
 import sys
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "records"))
+import record_text as rt
+
 ARGS = sys.argv[1:]
 ROOT = Path(__file__).resolve().parents[2]
 if "--root" in ARGS:
@@ -192,9 +195,10 @@ class Tree:
             if self.commit:
                 text = git("show", f"{self.commit}:{name}")
             else:
-                path = ROOT / name
+                path = ROOT / rt.now(name, ROOT)
                 inside = path.resolve().is_relative_to(ROOT) and path.is_file()
-                text = path.read_text(encoding="utf-8", errors="replace") if inside else None
+                raw = path.read_text(encoding="utf-8", errors="replace") if inside else None
+                text = rt.text_in(raw, path) if raw and path != ROOT / name else raw   # moved: the words as they were
             self.known[name] = None if text is None else text.split("\n")
         return self.known[name]
 

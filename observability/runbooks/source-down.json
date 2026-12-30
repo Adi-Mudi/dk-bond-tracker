@@ -1,0 +1,42 @@
+{
+ "$schema": "tools/records/document.schema.json",
+ "id": "observability-runbooks-source-down",
+ "title": "Runbook: A data source is down, blocked or stale",
+ "version": "1.0.0-dev.1+records-kept-as-json",
+ "status": "in use",
+ "owner": "Claude (tech lead); signed by the Developer",
+ "updatedOn": "2026-12-21",
+ "blocks": [
+  {"heading": "Runbook: A data source is down, blocked or stale", "level": 1},
+  {"text": [
+   "Owner: the Developer · Version: 0.1.0-dev.1+first-runbook · Last tested: not yet (dry run before the first release — drill plan, observability-design response_2026_12.learning.drills)",
+   "Alert: `FetchRunFailed, SourceBlocked, BreakerOpenIdentity, SourceStale` (alerts/sources.yaml) · Class: page (notifications feed) · Severity: Sev3 (Sev2 if down > 3 days)"
+  ]},
+  {"heading": "Meaning", "level": 2},
+  {"text": "A refresh failed, a source blocked the app for 24 h, an identity source breaker stayed open 24 h, or a held bond's facts are older than twice their cache time (integration-detail S8-L6-14.2).", "gap": 0},
+  {"heading": "User impact", "level": 2},
+  {"text": "Bond facts are getting old; new bonds may not be identified.", "gap": 0},
+  {"heading": "Mitigate first", "level": 2},
+  {"steps": [
+   "Nothing to undo: the app keeps showing the last good facts with their age.",
+   "Do not hammer the source: no manual refresh loop (the breaker protects the source)."
+  ], "gap": 0},
+  {"heading": "Confirm (checks)", "level": 2},
+  {"steps": [
+   "pull the logs from the debug-capable build over USB (`adb exec-out run-as <applicationId> tar c files/logs`, errors-detail S9-L5-7.13) and record the file list with sha256 in the incident note.",
+   "`jq 'select(.event==\"outbound_call\" and (.status == null or .status == 0 or .status >= 400)) | [.source, .host, .status, .attempt, .breaker] | @tsv' engine*.jsonl | sort | uniq -c` — which source, which status (null / 0 = timeout or no connection).",
+   "Open the source in a browser on the phone: is it down for everyone?"
+  ], "gap": 0},
+  {"heading": "Fix", "level": 2},
+  {"text": "Follow `design/backend/integrations/integration-runbook.json` case 1 (a source down or blocked).", "gap": 0},
+  {"heading": "Escalate / declare", "level": 2},
+  {"text": "The Developer is the only responder and decides (errors-detail S9-L6-8.7). Declare an incident when the severity is Sev0–Sev2 (observability-design response_2026_12.decisions.severity); write the incident note (docs/operations/incidents/incident-note.json). Vendors offer no support contract (integration outline 1.3).", "gap": 0},
+  {"heading": "Links", "level": 2},
+  {"points": [
+   "Health view: `observability/dashboards/daily-summary.json`",
+   "Log query: see Confirm 2",
+   "Way back from a bad release: roll forward — a fixed release with a higher version (`design/deployment/deployment-design.json`, roll-forward rule; Android blocks a downgrade)",
+   "design/backend/integrations/integration-runbook.json"
+  ], "gap": 0}
+ ]
+}

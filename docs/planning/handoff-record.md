@@ -133,7 +133,7 @@ These rules are written once for all components; a row of the Component Inventor
 - **Reduced motion:** every animated component follows the Android "remove animations" setting (HO-NFR-07 (2), to be built in Flutter); timings in `app_essentials.html` §8.
 - **Platform:** Android only (`problem.md`); there is no web version, so no component has a web difference.
 - **Touch and spoken name:** every tap target is at least 48 × 48 dp (a small visual keeps an invisible 48 dp hit area); every icon button has a spoken label that says its action, decorative icons have none (`app_essentials.html`, accessibility). The role, label source and focus order of each component are not written per row yet.
-- **Tests:** every component is tested with widget tests and golden files at level L2, with touch area, spoken name and contrast checked in every widget test (Test Plan, `docs/adr/0003-test-tools.md`). The test names per shared component are not written yet.
+- **Tests:** every component is tested with widget tests and golden files at level L2, with touch area, spoken name and contrast checked in every widget test (Test Plan, `docs/adr/0003-test-tools.json`). The test names per shared component are not written yet.
 - **Long lists:** the capacity limits are 500 bonds, 10,000 ledger rows, 1,000 alerts and 5,000 cached bond rows, with scrolling at p99 100 ms or less (`design/nfr/nfr-design.json`); lists show all rows with a scroll-to-top button at today's sizes (14 to 50 bonds) and switch to a Load More button beyond 100 rows (`app_essentials.html` §16, scroll and lists; for the ledger the requirement WL-H4 says Load More beyond 100 rows, never infinite scroll). No page uses infinite scroll. The behaviour of each list component is not written per row yet.
 
 ## 11. Traceability rules
@@ -153,7 +153,7 @@ These rules are written once for all components; a row of the Component Inventor
 
 ## 12. Issues and gate rules
 
-The tracker is GitHub Issues (`docs/adr/0004-requirements-tool.md`). One approved feature spec becomes one issue, with the form `.github/ISSUE_TEMPLATE/change.yml`, which every other change uses too (since 2026-12-30; sizes and ways: `CONTRIBUTING.md`).
+The tracker is GitHub Issues (`docs/adr/0004-requirements-tool.json`). One approved feature spec becomes one issue, with the form `.github/ISSUE_TEMPLATE/change.yml`, which every other change uses too (since 2026-12-30; sizes and ways: `CONTRIBUTING.md`).
 
 - **Before any issue:** every feature has its FEAT-NNN row, its components, contract operations and tables in the feature map, and its new components flagged.
 - **Fields:** type and priority use the repository labels: `type:feature`, `type:bug`; priority Must / Should / Could → `priority:P1` / `priority:P2` / `priority:P3` (P4–P6 are not used for features). The existing `area:*` labels name platforms and kinds of work (android, web, design, docs, tests, config, store), plus two older page labels (watchlist, portfolio); labels for the other pages, risk class, release and owner do not exist — those are fields in the issue body until the Developer creates labels (a change to the GitHub repository).

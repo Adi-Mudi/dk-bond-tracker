@@ -4,7 +4,7 @@ An Android app that tracks your bonds and their payments, and later warns you wh
 
 **Open source:** anyone can read, download, use and change this code ([MIT licence](LICENSE)) and send a pull request ([how](CONTRIBUTING.md)). The code is open; your data never is: it stays on your phone.
 
-**State:** in development. The Watchlist works: Fetch the facts of a bond, save it, change it, share it, Sync. Dashboard, Portfolio, Goals, Alerts, Search, Settings and About are still empty. How to use the app: [`docs/user/index.md`](docs/user/index.md).
+**State:** in development. The Watchlist works: Fetch the facts of a bond, save it, change it, share it, Sync. Dashboard, Portfolio, Goals, Alerts, Search, Settings and About are still empty. How to use the app: [`docs/user/index.html`](docs/user/index.html).
 
 ## How it works
 

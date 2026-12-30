@@ -2,7 +2,7 @@
  "id": "system-architecture-design",
  "kind": "architecture_description",
  "title": "DK Bond Tracker — system architecture description",
- "version": "0.7.0-dev.2+records-kept-as-json",
+ "version": "0.7.0-dev.3+records-kept-as-json",
  "date": "2026-12-17",
  "author": "PM (Claude)",
  "owner": "the Developer (Adi-Mudi) — architecture owner",
@@ -992,7 +992,7 @@
   {
    "id": "HO-AR-03",
    "to": "non-functional and database design owners (change requests)",
-   "item": "(a) design/nfr/nfr-design.json reliability_2026_12.slo and design/db/operations/topology.json say no error budget exists; observability/error-budget-policy.md now defines one — align the wording. (b) nfr-design storage_logs says \"logs ≤ 5 MB × 5 files\"; the design is 5 MB in total (engine 4 MB + shell 1 MB, HO-OBS-04 c) — align.",
+   "item": "(a) design/nfr/nfr-design.json reliability_2026_12.slo and design/db/operations/topology.json say no error budget exists; observability/error-budget-policy.json now defines one — align the wording. (b) nfr-design storage_logs says \"logs ≤ 5 MB × 5 files\"; the design is 5 MB in total (engine 4 MB + shell 1 MB, HO-OBS-04 c) — align.",
    "status": "open",
    "raised": "2026-12-17"
   },
@@ -1514,7 +1514,7 @@
    "targets": {
     "performance": "warm screen ≤ 2.0 s p95 (PERF-001); cold open ≤ 3.5 s worst run (PERF-004); screen at maximum volume ≤ 3.0 s p95 (CAP-001); engine reads p95 ≤ 200 ms, p99 ≤ 500 ms; writes p95 ≤ 300 ms, p99 ≤ 800 ms; fetch p95 ≤ 15 s, p99 ≤ 30 s (design/backend/inputs/inputs.json latency_budget, D-BE0-1 and D-BE0-6). Method: 20 runs per operation and timed device passes on the reference phone; evidence: Test Summary Report.",
     "availability": "adapted: no server, so no uptime percentage. Available = the app starts and getHealth answers 200. Targets: 100 % clean start in the release test (REL-006); in use, 99 % of app starts reach engine ready over a rolling 28 days (observability/slo/app-startup.yaml, adapted field target). No external SLA, so no margin to state.",
-    "sli_budget": "8 SLOs in observability/slo/*.yaml, e.g. 99.9 % of critical-path requests without internalError over 28 days; budget = 1 − target (observability/error-budget-policy.md). The earlier non-functional and database designs say no error budget exists; this description follows the later observability lock — HO-AR-03.",
+    "sli_budget": "8 SLOs in observability/slo/*.yaml, e.g. 99.9 % of critical-path requests without internalError over 28 days; budget = 1 − target (observability/error-budget-policy.json). The earlier non-functional and database designs say no error budget exists; this description follows the later observability lock — HO-AR-03.",
     "scaling": "adapted: one user on one phone, nothing scales out. Trigger: a screen above 2.0 s p95, a hot query above 50 ms, or a database file above 50 MB. Order of moves: index → narrower query → smaller pages → cache only with evidence (design/nfr/nfr-design.json growth_trigger).",
     "capacity": "target limit (the release test data set, not run yet): 500 bonds, 10,000 ledger rows, 1,000 alerts, 5,000 cache rows (CAP-001); forecast ≈ 48.6 MB after 10 heavy years; GitHub 60 requests per hour per IP (the app calls once a day); sources: own limit, 30 per minute by default and one call in flight per host. Re-architect signal: the moves above no longer meet CAP-001, or a second user or device is required (ADR-AR-0001 revisit).",
     "recovery": "bonds.db: zero committed writes lost on a crash (REL-001); restart ≤ 10 s (REL-005); restore ≤ 5 min (REL-007). Strategy: backup and restore — designed, the flag DRIVE_BACKUP is off until its proofs pass, so today the off-device recovery point is unbounded: a lost phone loses everything (ARCH-R-01).",

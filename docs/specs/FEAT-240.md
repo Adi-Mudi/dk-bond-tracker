@@ -21,7 +21,7 @@
 | Drafted by | AI (Claude, helper Builder 2); the PM checks every section before review |
 | Outline approval | PROVISIONAL — the answers of the Developer and the review of t2cx, 2026-12-26; final signature at step 6.2 |
 | Reviewer | pending |
-| Content hash | 2b6a59f919d5e51c83bf57053f92a206be6952c84e00d67f47cc3ff7020666c9 |
+| Content hash | 458361a042d9069633f662adebb9121ea2e3c61a753067ab5b582b0a613e0f5f |
 
 ## 1. Goal and non-goals
 
@@ -799,7 +799,7 @@ Changed together with the code. The places that speak of own values stand in FEA
 | `glossary.csv` | Coupon only | new terms Security, Secured, Unsecured, Asset cover, Low asset cover, Principal, Pledged assets, Lowered, Raised, Rating watch, First rating, First known, Rating history, Withdrawn, Credit Enhancement (CE); Risk sign names the new sign; Agencies differ and Rating lowered get new words |
 | `design/db/coverage/definitions.py` and `design/db/conceptual/glossary.json`: `is_secured` | backed by security (secured NCD) | "whether the company pledged assets for the bond" |
 | README of the gateway `indiabondinfo`, and its `source.json` | gives: secured | "secured, asset cover, text about the pledged assets"; two new fields |
-| `docs/user/how-to/fetch-the-facts-of-one-isin.md` | names only Unsecured | a part "What stands behind the bond" with the tag, the remark and "More", and "Low asset cover" in the table of the signs, when this feature is built |
+| `docs/user/how-to/fetch-the-facts-of-one-isin.json` | names only Unsecured | a part "What stands behind the bond" with the tag, the remark and "More", and "Low asset cover" in the table of the signs, when this feature is built |
 
 ### Risks
 

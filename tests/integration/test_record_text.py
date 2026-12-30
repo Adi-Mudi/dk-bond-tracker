@@ -88,6 +88,23 @@ def test_a_page_shows_words_and_never_runs_them():
     assert "<strong>x</strong>" in page
 
 
+def test_a_link_to_a_record_opens_its_page():
+    assert rt.inline("[Fetch](how-to/fetch.json)") == '<a href="how-to/fetch.html">Fetch</a>'
+    assert "href" not in rt.inline('[x](javascript:alert(1))')
+
+
+def test_an_old_page_is_found(tmp_path, monkeypatch):
+    monkeypatch.setattr(rt, "ROOT", tmp_path)
+    (tmp_path / "docs/user").mkdir(parents=True)
+    path = tmp_path / "docs/user/a.json"
+    path.write_text(rt.dump({**HEAD, **rt.body_of("# A\n", "document")}), encoding="utf-8")
+    assert rt.pages(True) == 1
+    assert rt.pages(False) == 0
+    assert rt.pages(True) == 0
+    path.write_text(path.read_text(encoding="utf-8").replace('"heading": "A"', '"heading": "B"'), encoding="utf-8")
+    assert rt.pages(True) == 1
+
+
 def test_every_record_of_the_project_keeps_the_form():
     names = subprocess.run(["git", "ls-files", "-co", "--exclude-standard", "*.json"], cwd=ROOT, capture_output=True, text=True, check=True)
     check, seen = jsonschema.Draft202012Validator(SCHEMA), {}

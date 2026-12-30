@@ -201,7 +201,7 @@ Chapters 7 to 15 were written after the outline was locked on 2026-12-18.
 
 ### 7.1 Tools
 
-One tool per level, decided in `docs/adr/0003-test-tools.md`: pytest and flutter_test (L1), flutter_test with golden files (L2), pytest with a temporary SQLite file (L3), Schemathesis (L4), integration_test with written hand checks (L5), a written walk-through (L6).
+One tool per level, decided in `docs/adr/0003-test-tools.json`: pytest and flutter_test (L1), flutter_test with golden files (L2), pytest with a temporary SQLite file (L3), Schemathesis (L4), integration_test with written hand checks (L5), a written walk-through (L6).
 
 ### 7.2 How many tests per level
 

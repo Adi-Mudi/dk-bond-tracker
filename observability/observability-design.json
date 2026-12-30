@@ -2,7 +2,7 @@
  "id": "dk-bond-tracker-observability-design",
  "kind": "observability_design",
  "title": "Observability design — DK Bond Tracker",
- "version": "1.0.5+audit-e40",
+ "version": "1.0.6-dev.1+records-kept-as-json",
  "date": "2026-12-17",
  "author": "PM (Claude)",
  "status": "LOCKED WITH CONDITIONS — PROVISIONAL (2026-12-17)",
@@ -58,14 +58,14 @@
   "cost": "cost is zero money (no backend); the cost line is phone storage (≤ 5 MB logs) and a few kB of daily summaries; each signal has an owner (the Developer)."
  },
  "output_files_2026_12": {
-  "format": "observability/: telemetry-plan.json (signals per feature) and semconv.json (names, fields, units — the registry) written in batch 3–5; slo/*.yaml in OpenSLO format (batch 7); alerts/*.yaml for the in-app gap alerts and release checks (batch 7); dashboards/: the local daily summary view and the quarterly review table (batch 7); runbooks/: one per alert (batch 8); error-budget-policy.md (batch 7); inputs.json (batch 2); collector.yaml documents the local pipeline (batch 3); adr/ decisions. Today only READMEs exist in those folders.",
+  "format": "observability/: telemetry-plan.json (signals per feature) and semconv.json (names, fields, units — the registry) written in batch 3–5; slo/*.yaml in OpenSLO format (batch 7); alerts/*.yaml for the in-app gap alerts and release checks (batch 7); dashboards/: the local daily summary view and the quarterly review table (batch 7); runbooks/: one per alert (batch 8); error-budget-policy.json (batch 7); inputs.json (batch 2); collector.yaml documents the local pipeline (batch 3); adr/ decisions. Today only READMEs exist in those folders.",
   "naming": "one telemetry plan for the app, one SLO file per user-facing area (engine, app start-up, sources), one runbook per alert, lowercase kebab-case file names.",
   "location": "observability/ at the repository root; owner @Adi-Mudi in CODEOWNERS (/observability/).",
   "versioned": "every versioned design, spec and YAML file carries a version line (check_versions.py) and changes by PR review (AGENTS.md versioning); ADRs are immutable dated records (id, status, date) — a change is a new ADR.",
   "as_code": "SLOs, alerts and the summary views are files in observability/, never only a UI (there is no UI to click).",
   "registry": "semconv.json will list every field, event and metric with type, unit, stability and owner — built from the field dictionary and event catalog in design/backend/errors-logs/errors-detail.json (batch 3–5).",
   "inputs": "observability/inputs.json (batch 2).",
-  "budget_policy": "observability/error-budget-policy.md (batch 7) — adapted policy: fail fast and fix-first (no live budget).",
+  "budget_policy": "observability/error-budget-policy.json (batch 7) — adapted policy: fail fast and fix-first (no live budget).",
   "adr": "observability/adr/0001-local-telemetry-no-otel.json (this batch); one record per tool, retention or backend decision.",
   "templates": "runbook template (alert, impact, checks, actions, escalation, fix-forward) and post-incident template fixed in batch 8.",
   "root": "observability/ holds the files listed in format; today: READMEs + this design + ADR-OBS-0001."
@@ -171,7 +171,7 @@
   {
    "id": "HO-OBS-05",
    "to": "back-end design owner (change request — errors-detail metrics_summary and S9-L6-8.3) + implementation",
-   "item": "(a) Fix the metrics_summary JSON layout (key paths used by observability/slo/*.yaml and dashboards/daily-summary.md) and add, per operation class (reads / writes), the count of requests under the SLO threshold (≤ 200 ms reads, ≤ 300 ms writes), plus vendor.lookups (total, answered within deadline), vendor.identity (total, succeeded) and daily outbox counters sentToday, failedToday, sentWithin24h; buildType and appVersion on metrics_summary (with HO-OBS-03). (b) errors-detail S9-L6-8.3 says \"roll back (install the previous APK…)\": Android blocks a downgrade, so the way back is roll forward (NFR alignment A8, deployment roll-forward rule) — correct the wording. (c) Build the alert rules in observability/alerts/*.yaml with a unit test each.",
+   "item": "(a) Fix the metrics_summary JSON layout (key paths used by observability/slo/*.yaml and dashboards/daily-summary.json) and add, per operation class (reads / writes), the count of requests under the SLO threshold (≤ 200 ms reads, ≤ 300 ms writes), plus vendor.lookups (total, answered within deadline), vendor.identity (total, succeeded) and daily outbox counters sentToday, failedToday, sentWithin24h; buildType and appVersion on metrics_summary (with HO-OBS-03). (b) errors-detail S9-L6-8.3 says \"roll back (install the previous APK…)\": Android blocks a downgrade, so the way back is roll forward (NFR alignment A8, deployment roll-forward rule) — correct the wording. (c) Build the alert rules in observability/alerts/*.yaml with a unit test each.",
    "status": "open",
    "raised": "2026-12-17"
   },
@@ -683,7 +683,7 @@
   }
  },
  "slo_alerting_2026_12": {
-  "note": "SLOs, Dashboards & Alerting (checklist 11 subtab 7), 2026-12-17 — PROVISIONAL. Files: observability/slo/engine.yaml, app-startup.yaml, sources.yaml (OpenSLO v1), observability/alerts/engine.yaml, sources.yaml, release-checks.yaml, observability/error-budget-policy.md, observability/dashboards/daily-summary.md, quarterly-review.md. Built on errors-detail S9-L6-8.x and integration-detail S8-L6-14.x; no pager, no Prometheus, no dashboard service (ADR-OBS-0001). Everything is evaluated by the engine or read from the local log — built in Implementation.",
+  "note": "SLOs, Dashboards & Alerting (checklist 11 subtab 7), 2026-12-17 — PROVISIONAL. Files: observability/slo/engine.yaml, app-startup.yaml, sources.yaml (OpenSLO v1), observability/alerts/engine.yaml, sources.yaml, release-checks.yaml, observability/error-budget-policy.json, observability/dashboards/daily-summary.json, quarterly-review.json. Built on errors-detail S9-L6-8.x and integration-detail S8-L6-14.x; no pager, no Prometheus, no dashboard service (ADR-OBS-0001). Everything is evaluated by the engine or read from the local log — built in Implementation.",
   "decisions": {
    "sli_per_journey": "8 SLIs as good / valid events: critical-path availability, read latency, write latency (engine); cold start, engine start (app shell); lookup within deadline, identity success, feedback sent (sources).",
    "sli_type": "request service (engine): availability + latency; pipelines (sources, outbox): freshness / coverage as \"answered within deadline\", identity success and feedback sent; storage durability is not an SLO but a hard requirement tested every release (NFR-REL-001 0 rows lost, REL-006) — a 100 % target belongs in a test, not a budget.",
@@ -695,11 +695,11 @@
    "dependency": "the lookup SLO counts a clear 502 within the deadline as good, so it is not stricter than vendors that offer no SLA; the identity SLO (95 %) sits below the two depositories' observed availability; engine SLOs depend only on the phone (OS, file, engine).",
    "as_code": "observability/slo/engine.yaml, app-startup.yaml, sources.yaml — OpenSLO v1 YAML in the repository, reviewed by PR.",
    "openslo_version": "apiVersion openslo/v1 in every document; v2 (alpha) not used.",
-   "budget_policy": "observability/error-budget-policy.md: availability budget spent or Sev0 / Sev1 open → only fixes ship; decider the Developer (errors-detail S9-L6-8.9).",
+   "budget_policy": "observability/error-budget-policy.json: availability budget spent or Sev0 / Sev1 open → only fixes ship; decider the Developer (errors-detail S9-L6-8.9).",
    "burn_rate": "adapted (errors-detail S9-L6-8.6): two windows, 1 day and 7 days, alert (ticket) when both burn > 2× — at a few hundred requests a day, 5-minute and 1-hour windows hold too few events, and there is no one to page; the 14.4× / 6× page pairs are not used.",
    "alerts_as_code": "observability/alerts/engine.yaml, sources.yaml, release-checks.yaml — reviewed by PR like code.",
    "severity": "Sev0 data lost / secret leaked — same day; Sev1 app or engine cannot serve — within 1 day; Sev2 one feature broken or a source down > 3 days — next release; Sev3 cosmetic / single failure — backlog; responder the Developer (errors-detail S9-L6-8.7).",
-   "output": "SLOs: 8 (3 engine, 2 app start-up, 3 sources), window rolling 28 days (identity 30), budget policy = only fixes ship when spent (error-budget-policy.md), alerting burn-rate = 2 windows (1 d / 7 d) at 2× as tickets — adapted for one user."
+   "output": "SLOs: 8 (3 engine, 2 app start-up, 3 sources), window rolling 28 days (identity 30), budget policy = only fixes ship when spent (error-budget-policy.json), alerting burn-rate = 2 windows (1 d / 7 d) at 2× as tickets — adapted for one user."
   },
   "slo_document": {
    "per_service": "each SLO file carries owner, SLIs, target, window, rationale, exclusions and review date (annotations dkbt/*); approvers recorded in the file header.",
@@ -710,12 +710,12 @@
    "review_date": "quarterly, next 2027-03-31, in each file."
   },
   "budget": {
-   "math": "error-budget-policy.md §1: budget = (1 − target) × valid events, in events and (availability) minutes, with today's estimated volumes.",
+   "math": "error-budget-policy.json §1: budget = (1 − target) × valid events, in events and (availability) minutes, with today's estimated volumes.",
    "spent": "§2: only fixes ship; reliability work first until back within SLO.",
    "single_incident": "§3: > 20 % of a 28-day budget, or any Sev0–2, → postmortem within 48 h.",
    "exceptions": "§4: security, data-safety and vulnerability fixes, and changes that cannot burn the budget.",
    "escalation": "§5: no one to escalate to — the Developer decides; auditor disagreements recorded in the release record (accepted limit, S9-L6-8.7).",
-   "reporting": "§6: every release (go / no-go pack) and every quarter (quarterly-review.md)."
+   "reporting": "§6: every release (go / no-go pack) and every quarter (quarterly-review.json)."
   },
   "alerts": {
    "two_classes": "by design (built in Implementation): page = shown to the owner in the app (start-up error screen, a fetchFailed row in the notifications feed); ticket = WARNING log line read at the next USB pull or release check; a lost Google grant is a setting state (not connected), not an alert (S8-L6-14.2); everything else is a summary-table line (errors-detail S9-L6-8.8).",
@@ -739,9 +739,9 @@
    "silences": "not applicable: no planned maintenance windows (the app runs on one phone); a release install is the owner's own action."
   },
   "dashboards": {
-   "golden_one_page": "dashboards/daily-summary.md: traffic, errors, latency, saturation per day in one table.",
-   "one_primary": "daily-summary.md is the one health page; deep-dives link from it.",
-   "per_audience": "owner: the app's notifications feed and the quarterly status line; Developer: daily-summary.md (on-call / service) and the debug jq; review: quarterly-review.md.",
+   "golden_one_page": "dashboards/daily-summary.json: traffic, errors, latency, saturation per day in one table.",
+   "one_primary": "daily-summary.json is the one health page; deep-dives link from it.",
+   "per_audience": "owner: the app's notifications feed and the quarterly status line; Developer: daily-summary.json (on-call / service) and the debug jq; review: quarterly-review.json.",
    "owner": "every view and alert rule: owner the Developer (labels.owner).",
    "targets_drawn": "adapted: each column header carries its target and each row a text status (OK / BREACH / NO DATA).",
    "hierarchy": "overview → per operation → per vendor / query → raw lines of one request.",
@@ -750,7 +750,7 @@
    "units_colours": "ms / MB / counts everywhere; status as words, no colour.",
    "accessible": "text tables; colour never the only signal (WCAG 2.2 SC 1.4.1).",
    "as_code": "markdown files in observability/dashboards/.",
-   "slo_dashboard": "quarterly-review.md: budget remaining and burn 1 d / 7 d per SLO.",
+   "slo_dashboard": "quarterly-review.json: budget remaining and burn 1 d / 7 d per SLO.",
    "unused": "a column or view unused in two reviews in a row is removed."
   },
   "errors_avoided": {
@@ -784,9 +784,9 @@
   }
  ],
  "response_2026_12": {
-  "note": "Response Readiness (checklist 11 subtab 8), 2026-12-17 — PROVISIONAL. One-person project: the Developer is owner, on-call, incident commander and only responder (errors-detail S9-L6-8.7, accepted limit). Files: observability/runbooks/ (9 runbooks: engine-start-failed, db-open-failed, errors-spiking, auth-anomaly, telemetry-gap, source-down, source-layout-changed, google-grant-lost, release-regression); observability/runbooks/runbook-template.md, incident-note.md, postmortem.md, problem-record.md. The back-end runbooks stay where they are (design/backend/auth-security/incident-runbook.json, design/backend/integrations/integration-runbook.json) and are linked. Drills and reviews are planned here and run in Maintenance.",
+  "note": "Response Readiness (checklist 11 subtab 8), 2026-12-17 — PROVISIONAL. One-person project: the Developer is owner, on-call, incident commander and only responder (errors-detail S9-L6-8.7, accepted limit). Files: observability/runbooks/ (9 runbooks: engine-start-failed, db-open-failed, errors-spiking, auth-anomaly, telemetry-gap, source-down, source-layout-changed, google-grant-lost, release-regression); observability/runbooks/runbook-template.json, incident-note.json, postmortem.json, problem-record.json. The back-end runbooks stay where they are (design/backend/auth-security/incident-runbook.json, design/backend/integrations/integration-runbook.json) and are linked. Drills and reviews are planned here and run in Maintenance.",
   "decisions": {
-   "definition": "incident = an unplanned break the owner notices or could notice (app cannot open, data at risk, a feature broken, a secret exposed, a source down > 3 days); problem = the cause of one or more incidents (problem-record.md, opened on a repeat); service request = an owner's wish or question (new feature, how-to) — GitHub issue, never an incident.",
+   "definition": "incident = an unplanned break the owner notices or could notice (app cannot open, data at risk, a feature broken, a secret exposed, a source down > 3 days); problem = the cause of one or more incidents (problem-record.json, opened on a repeat); service request = an owner's wish or question (new feature, how-to) — GitHub issue, never an incident.",
    "on_call": "adapted: no rotation, shifts, handover or pay — the Developer is the only responder; pages reach the owner in the app and tickets reach the Developer at the next USB pull or release check; the page cap is the alert noise policy (once a day per rule, errors-detail S9-L6-8.8).",
    "primary_secondary": "not applicable: one person, no secondary and no escalation timer (accepted limit, S9-L6-8.7).",
    "page_load": "adapted: target at most 2 owner-visible pages a week; more than that triggers an alerting review at the next release check.",
@@ -804,7 +804,7 @@
   },
   "runbooks": {
    "per_alert": "observability/runbooks/ (9 runbooks: engine-start-failed, db-open-failed, errors-spiking, auth-anomaly, telemetry-gap, source-down, source-layout-changed, google-grant-lost, release-regression) — one per rule in observability/alerts/*.yaml; written before the first release.",
-   "template": "observability/runbooks/runbook-template.md: meaning, user impact, mitigate first, confirm, fix, escalate / declare, links.",
+   "template": "observability/runbooks/runbook-template.json: meaning, user impact, mitigate first, confirm, fix, escalate / declare, links.",
    "format": "markdown in the repository with fixed headings, owner, version and \"last tested\" (not yet — dry run before the first release).",
    "mitigate_first": "every runbook starts with \"Mitigate first\" (switch off, retry, do not uninstall, do not promote) before the checks.",
    "rollback": "adapted: the way back is roll forward — every runbook links the deployment roll-forward rule; there is no one-command rollback because Android blocks a downgrade (NFR A8).",
@@ -812,10 +812,10 @@
    "escalation": "adapted: no one to wake; each runbook says when to declare and who decides (the Developer).",
    "diagnosis": "each runbook names its jq log query and links the daily health view; there is no trace search (no spans, ADR-OBS-0001).",
    "access": "adapted: access = USB + a debug-capable build on the measured device (OD-OBS-1); no break-glass account exists; each evidence pull is recorded in the incident note with sha256 (S9-L5-7.13).",
-   "vendors": "adapted: the public sources and Google offer no support contract or contract number (integration outline 1.3); source-down.md points to integration-runbook case 1 and to checking the source in a browser.",
+   "vendors": "adapted: the public sources and Google offer no support contract or contract number (integration outline 1.3); source-down.json points to integration-runbook case 1 and to checking the source in a browser.",
    "two_person": "adapted: one person — data-changing steps are made safe instead: never uninstall or clear data, take the pre-migration copy (HO-DEP-07) first, keep evidence before restarting; AGY (first) and Kimi (last) review the postmortem.",
    "safe_steps": "runbook steps are read-only (USB pull, jq) or owner-safe app actions; the repeated step — the USB pull command and its jq query — is written out in each runbook that needs logs.",
-   "security": "auth-anomaly.md and google-grant-lost.md route into design/backend/auth-security/incident-runbook.json (NIST SP 800-61, ISO 27001 A.5.26) with evidence preserved first."
+   "security": "auth-anomaly.json and google-grant-lost.json route into design/backend/auth-security/incident-runbook.json (NIST SP 800-61, ISO 27001 A.5.26) with evidence preserved first."
   },
   "communication": {
    "templates": "investigating / identified / monitoring / resolved lines in templates/incident-note.md.",
@@ -832,10 +832,10 @@
    "rotation": "not applicable: one person."
   },
   "learning": {
-   "efficacy_review": "planned for Maintenance: at each quarterly review — did each alert fire, was it acted on, did it catch a real problem (quarterly-review.md).",
+   "efficacy_review": "planned for Maintenance: at each quarterly review — did each alert fire, was it acted on, did it catch a real problem (quarterly-review.json).",
    "noise": "a rule that fired twice without action is removed or turned into a table line at that review (slo_alerting alerts.fatigue).",
-   "triggers": "postmortem when: Sev0–Sev2, any data loss, any manual data repair, one incident using > 20 % of a 28-day budget, or a detection missed (found by the owner, not an alert) — error-budget-policy.md §3.",
-   "template": "docs/operations/postmortems/postmortem.md (blameless).",
+   "triggers": "postmortem when: Sev0–Sev2, any data loss, any manual data repair, one incident using > 20 % of a 28-day budget, or a detection missed (found by the owner, not an alert) — error-budget-policy.json §3.",
+   "template": "docs/operations/postmortems/postmortem.json (blameless).",
    "content": "summary, impact, timeline, detection, root causes and contributing factors, what went well / badly, action items.",
    "review": "reviewed by AGY (first) and Kimi (last) at the next release review and kept with the release record.",
    "actions": "every action has owner (the Developer) and due date; an open item past its date blocks the next feature release.",
@@ -858,7 +858,7 @@
    "actions_never_done": "open actions block the next feature release",
    "same_platform": "runbooks and notes are off the phone",
    "one_channel": "two in-app places; tickets wait for the pull",
-   "security_as_outage": "evidence pulled before any restart (auth-anomaly.md)"
+   "security_as_outage": "evidence pulled before any restart (auth-anomaly.json)"
   },
   "gate": {
    "level1": "1.1–1.15 decided (adapted or not applicable).",
@@ -913,7 +913,7 @@
    "failure_domain": "shared on purpose: the log lives on the phone it observes; the start-up error screen covers the case where the engine cannot run, and a lost phone loses only 7 days of logs (data backup is a separate design, SEC-P7) — accepted.",
    "degraded": "when the engine is down the shell still writes its own log (HO-OBS-04) and shows the start-up error; when storage is full the queue drops DEBUG / INFO first and counts the drops.",
    "restorable": "every rule, SLO, dashboard recipe, runbook and the registry are files in the repository — nothing to restore from a backend.",
-   "capacity": "by design (built in Implementation): capacity = the 5 MB cap (engine 4 MB + shell 1 MB, HO-OBS-04 c; the debug failed-pages folder has its own cap, ≤ 10 files × 512 KB, debug builds only): ≈ 0.7 MB used for 7 days at today's estimate (≈ 14 %); reviewed quarterly from log.pipeline bytes (quarterly-review.md) — log.pipeline counts the engine file; the shell file size is read from the pulled folder (ls -l)."
+   "capacity": "by design (built in Implementation): capacity = the 5 MB cap (engine 4 MB + shell 1 MB, HO-OBS-04 c; the debug failed-pages folder has its own cap, ≤ 10 files × 512 KB, debug builds only): ≈ 0.7 MB used for 7 days at today's estimate (≈ 14 %); reviewed quarterly from log.pipeline bytes (quarterly-review.json) — log.pipeline counts the engine file; the shell file size is read from the pulled folder (ls -l)."
   },
   "governance": {
    "schema_versioned": "semconv.json is versioned (version line, check_versions.py) and changes by PR; a rename or removal goes through change control and is listed in the PR (logSchema bumped on a breaking change).",
@@ -958,9 +958,9 @@
    "inputs": "observability/inputs.json (IN-01…16 with source versions).",
    "plan_registry": "observability/telemetry-plan.json and semconv.json, versioned; registry = semconv.json (fields, events, metrics, deprecation_rule).",
    "slo": "observability/slo/engine.yaml, app-startup.yaml, sources.yaml — 8 SLOs, every critical journey covered (traceability table).",
-   "budget_policy": "observability/error-budget-policy.md (signed PROVISIONAL).",
+   "budget_policy": "observability/error-budget-policy.json (signed PROVISIONAL).",
    "alerts_runbooks": "observability/alerts/*.yaml (16 rules) and observability/runbooks/*.md (9) — every rule has exactly one runbook.",
-   "dashboards": "observability/dashboards/daily-summary.md (primary + service + dependency views), quarterly-review.md (SLO view) — as code.",
+   "dashboards": "observability/dashboards/daily-summary.json (primary + service + dependency views), quarterly-review.json (SLO view) — as code.",
    "pipeline": "observability/collector.yaml (in-process pipeline, redaction order, drop policy; no sampling).",
    "response": "response_2026_12 (severity matrix, one-person on-call model), the templates (incident note with status templates in docs/operations/incidents/, postmortem in docs/operations/postmortems/, problem record in docs/operations/problems/, runbook template in observability/runbooks/).",
    "platform": "ADR-OBS-0001 (backend, sampling, exit), retention table (logs_events_2026_12.retention), role matrix (platform_governance_2026_12.access.roles).",
@@ -976,7 +976,7 @@
    "glossary": "13 observability terms added to docs/planning/glossary.csv as active, approved PROVISIONAL at this lock; \"Alert rule\" and \"Incident severity\" named apart from the existing \"Alert\" (feed row) and \"Severity order\"; metrics_summary uses the existing term \"Metrics summary\" (no duplicate); \"Problem record\" has no alias, so it does not collide with \"Problem\" (the error body)."
   },
   "readiness": {
-   "golden": "dashboards/daily-summary.md defined as code; going live is checked in Maintenance.",
+   "golden": "dashboards/daily-summary.json defined as code; going live is checked in Maintenance.",
    "journeys": "every critical journey has planned structured logs (request_summary, fetch_summary, shell lines) and the requestId path (no spans by design, ADR-OBS-0001).",
    "page_runbooks": "every page / ticket rule has a runbook with mitigation, escalation and the roll-forward link.",
    "alert_tests": "a unit test is planned per rule (test field in each rule; HO-OBS-05 c).",
@@ -990,7 +990,7 @@
   },
   "handoff": {
    "implementation": "the emit list per feature is telemetry-plan.json (feature column) — each back-end feature spec and the shell build read their rows; HO-OBS-02 … 06.",
-   "maintenance": "Monitor Setup / Monitoring receive dashboards/, alerts/, runbooks/, slo/, error-budget-policy.md and the drill plan.",
+   "maintenance": "Monitor Setup / Monitoring receive dashboards/, alerts/, runbooks/, slo/, error-budget-policy.json and the drill plan.",
    "security": "the security stream (auth_failed, auth_anomaly, oauth_callback_rejected, malicious_host_refused, oauth_grant_lost) and detection rules go with the security design (incident-runbook.json).",
    "accepted": "pending: the receiving roles are the Developer — acceptance is part of the final signature.",
    "change_control": "after the lock a change is a change request: new version of the file(s), re-run of the affected subtab gate, a new release tag.",

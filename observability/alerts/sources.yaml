@@ -20,8 +20,8 @@ groups:
     annotations:
       summary: A data refresh failed.
       impact: Some bond facts were not refreshed.
-      runbook_url: observability/runbooks/source-down.md
-      dashboard: observability/dashboards/daily-summary.md
+      runbook_url: observability/runbooks/source-down.json
+      dashboard: observability/dashboards/daily-summary.json
     test: unit test with fixture metrics_summary / rows (apps/backend/tests/observability)
   - alert: SourceBlocked
     class: page
@@ -36,8 +36,8 @@ groups:
     annotations:
       summary: A data source is blocking the app.
       impact: Facts from that source are getting old.
-      runbook_url: observability/runbooks/source-down.md
-      dashboard: observability/dashboards/daily-summary.md
+      runbook_url: observability/runbooks/source-down.json
+      dashboard: observability/dashboards/daily-summary.json
     test: unit test with fixture metrics_summary / rows (apps/backend/tests/observability)
     inhibits:
     - SourceDrift
@@ -55,8 +55,8 @@ groups:
     annotations:
       summary: An identity source has been unreachable for a day.
       impact: New bonds cannot be identified.
-      runbook_url: observability/runbooks/source-down.md
-      dashboard: observability/dashboards/daily-summary.md
+      runbook_url: observability/runbooks/source-down.json
+      dashboard: observability/dashboards/daily-summary.json
     test: unit test with fixture metrics_summary / rows (apps/backend/tests/observability)
     inhibits:
     - SourceBlocked
@@ -74,8 +74,8 @@ groups:
     annotations:
       summary: A source page may have changed.
       impact: Some facts may be missing or wrong.
-      runbook_url: observability/runbooks/source-layout-changed.md
-      dashboard: observability/dashboards/daily-summary.md
+      runbook_url: observability/runbooks/source-layout-changed.json
+      dashboard: observability/dashboards/daily-summary.json
     test: unit test with fixture metrics_summary / rows (apps/backend/tests/observability)
   - alert: SourceStale
     class: page
@@ -90,8 +90,8 @@ groups:
     annotations:
       summary: Facts for a held bond are out of date.
       impact: Ratings or payment data shown may be old.
-      runbook_url: observability/runbooks/source-down.md
-      dashboard: observability/dashboards/daily-summary.md
+      runbook_url: observability/runbooks/source-down.json
+      dashboard: observability/dashboards/daily-summary.json
     test: unit test with fixture metrics_summary / rows (apps/backend/tests/observability)
   - alert: GoogleGrantLost
     class: state
@@ -106,6 +106,6 @@ groups:
     annotations:
       summary: Google access was lost — shown as not connected in Settings, not as a feed alert.
       impact: Feedback and backup wait until the owner reconnects.
-      runbook_url: observability/runbooks/google-grant-lost.md
-      dashboard: observability/dashboards/daily-summary.md
+      runbook_url: observability/runbooks/google-grant-lost.json
+      dashboard: observability/dashboards/daily-summary.json
     test: unit test with fixture metrics_summary / rows (apps/backend/tests/observability)

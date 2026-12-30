@@ -42,7 +42,8 @@ for c in reg["components"]:
     if c["decision"] and not os.path.isfile(os.path.join(ROOT, c["decision"].split(" (")[0])):
         diff.append(f"{c['id']}: decision record {c['decision']} does not exist")
     elif re.match(r"docs/adr/\d{4}-.*\.json$", c["decision"] or ""):
-        if c["id"] not in (json.loads(text(c["decision"])).get("register_component") or "").split(", "):
+        decision = rt.load(os.path.join(ROOT, c["decision"]))   # the first four decisions are written as text and hold no register ids
+        if not rt.is_record(decision) and c["id"] not in (decision.get("register_component") or "").split(", "):
             diff.append(f"{c['id']}: {c['decision']} does not name this component")
     if c["version"] and c["version"] != "hosted service" and not re.match(r"v?\d", c["version"]):
         diff.append(f"{c['id']}: '{c['version']}' is not an exact version")

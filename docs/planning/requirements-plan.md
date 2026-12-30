@@ -116,7 +116,7 @@ Besides its method, every requirement has its test case (TC-…) in the PRD, run
 
 ## 11. Tools, reviews, baseline, time-box
 
-- **Tools:** JSON documents in this repository, with GitHub pull requests and issues (`docs/adr/0004-requirements-tool.md`).
+- **Tools:** JSON documents in this repository, with GitHub pull requests and issues (`docs/adr/0004-requirements-tool.json`).
 - **Reviews:** every change is audited by AGY first and by Kimi last, in a new session each time (OpenCode until 2026-12-22); the owner rules on findings that change scope.
 - **AI-written requirements:** the existing 308 were drafted with AI help and approved by the owner document by document (status accepted; `approval_record` of the core data rules). They are **not yet marked one by one**. From now on, a requirement that Claude writes or changes gets `drafted_by: Claude` and `owner_check: open`, and its words stay unconfirmed until the owner has checked them against the source, at the latest at the final signature (step 6.2). `status: accepted` on such a requirement means that the decision is the Developer's; `owner_check: open` means that Claude's wording of it is not confirmed yet. Marking the existing 308 is another task and is done before the baseline (step 4.3).
 - **Baseline:** at step 4.3 the approved set is tagged (`requirements-v1.0.0`), with a file list and SHA-256 in `docs/planning/requirements-baseline.md`. After that, every change needs a change request with its effect on design, tests, cost and date.

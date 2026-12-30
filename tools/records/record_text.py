@@ -11,6 +11,7 @@ In a program:  import record_text as rt
 
 Usage: record_text.py show FILE          print the record as text
        record_text.py page FILE [OUT]    a page to read in the browser (standard: tmp/records/)
+       record_text.py pages [--check]    the pages that are kept in the project: user guide and glossary
        record_text.py put FILE NEW       write the text in NEW into the record FILE
        record_text.py format FILE...     one line for each block, row and point, as the check wants it
 """
@@ -27,7 +28,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 SCHEMA = "tools/records/document.schema.json"
-KINDS = ("document", "table", "plain")
+PAGES = ("docs/user/**/*.json", "docs/planning/glossary.json")
 FENCE = re.compile(r"^(```+|~~~+)(.*)$")
 HEADING = re.compile(r"^(#{1,6}) (.*)$")
 MARK = re.compile(r"^( *)([-*+]|\d+[.)]) (.*)$")
@@ -271,6 +272,13 @@ def text_in(raw, name):
     return raw
 
 
+def now(name, root=ROOT):
+    """Where a file is today that was Markdown, CSV or plain text when somebody named it: a record with the same name."""
+    new = re.sub(r"\.(?:md|csv|txt)$", ".json", name)
+    moved = new != name and not (root / name).exists() and (root / new).is_file()
+    return new if moved and is_record(load(root / new)) else name
+
+
 def text(path):
     return text_in(Path(path).read_text(encoding="utf-8"), path)
 
@@ -361,7 +369,8 @@ def inline(words):
     out = html.escape(words, quote=False)
     out = re.sub(r"`([^`]+)`", r"<code>\1</code>", out)
     out = re.sub(r"\*\*([^*]+)\*\*", r"<strong>\1</strong>", out)
-    return re.sub(r"\[([^\]]+)\]\((https?://[^)\s]+)\)", r'<a href="\2">\1</a>', out)
+    out = re.sub(r"\[([^\]]+)\]\((https?://[^)\s\"]+)\)", r'<a href="\2">\1</a>', out)
+    return re.sub(r"\[([^\]]+)\]\(([\w./-]+)\.json(#[\w-]+)?\)", r'<a href="\2.html\3">\1</a>', out)
 
 
 def html_points(points, ordered):
@@ -408,7 +417,7 @@ table{{border-collapse:collapse}}th,td{{border:1px solid #8886;padding:.4rem .6r
 
 
 def page(record):
-    head = f"{record['title']} · version {record['version']} · {record['updatedOn']} · {record['owner']}"
+    head = f"{record['title']} · {record['updatedOn']} · {record['owner']}"
     if "blocks" in record:
         body = "\n".join(map(html_block, record["blocks"]))
     else:
@@ -416,8 +425,25 @@ def page(record):
     return PAGE.format(title=html.escape(record["title"]), head=html.escape(head), body=body)
 
 
+def pages(check):
+    """The committed pages: the user guide and the glossary. A page is built from its record, never written by hand."""
+    old = []
+    for name in sorted(p for folder in PAGES for p in ROOT.glob(folder)):
+        if not is_record(record := load(name)):
+            continue
+        out, new = name.with_suffix(".html"), page(record)
+        if not out.exists() or out.read_text(encoding="utf-8") != new:
+            old.append(out.relative_to(ROOT).as_posix())
+            if not check:
+                out.write_text(new, encoding="utf-8")
+    print(f"pages: {len(old)} {'not built from their record, run: record_text.py pages' if check else 'written'} {' '.join(old)}")
+    return 1 if check and old else 0
+
+
 def main(args):
     match args:
+        case ["pages", *rest] if rest in ([], ["--check"]):
+            return pages(bool(rest))
         case ["show", name]:
             sys.stdout.write(text(name))
         case ["page", name, *rest]:

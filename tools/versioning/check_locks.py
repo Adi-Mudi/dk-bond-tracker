@@ -38,9 +38,7 @@ def released_form(text, path):
 
 def now_at(path):
     """A record signed as Markdown, CSV or plain text is a JSON file now, with the same name and the same text."""
-    old = re.fullmatch(r"(.+)\.(?:md|csv|txt)", path)
-    new = f"{old.group(1)}.json" if old and not (ROOT / path).exists() else None
-    return new if new and (ROOT / new).exists() and record_text.is_record(json.loads((ROOT / new).read_text(encoding="utf-8"))) else path
+    return record_text.now(path, ROOT)
 
 
 def file_hash(path):

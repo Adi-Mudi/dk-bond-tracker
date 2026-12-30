@@ -196,6 +196,17 @@ class KitAudit(unittest.TestCase):
         self.assertEqual((row["status"], row["before"][0]["status"]), ("open", "pass"))
         self.must("check")
 
+    def test_a_proof_follows_a_record_into_json(self):
+        old, new = self.tmp / "design.md", self.tmp / "design.json"
+        words = old.read_text(encoding="utf-8")
+        record = {"$schema": "tools/records/document.schema.json", "blocks": [{"text": words.rstrip("\n").split("\n")}]}
+        self.addCleanup(new.unlink)
+        old.unlink()
+        new.write_text(json.dumps(record), encoding="utf-8")
+        self.must("check")
+        new.write_text(json.dumps(record).replace("three parts", "four parts"), encoding="utf-8")
+        self.fails("no longer holds the words")
+
     def test_the_facts_of_git_are_a_proof(self):
         self.must("history")
         facts = self.tmp / HOME / "git.json"

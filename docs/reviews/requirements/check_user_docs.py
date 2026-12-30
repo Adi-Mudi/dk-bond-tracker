@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Check the user docs (requirements checklist 02 documentation, User Docs part; plan: docs/planning/user-docs-plan.md).
 
-Every article in docs/user/{tutorials,how-to,reference,explanation}/*.md:
+Every article in docs/user/{tutorials,how-to,reference,explanation}/*.json:
   * starts with the header table: Type (= its folder's type), App version (X.Y.Z), Owner, Last checked (YYYY-MM-DD);
     tutorials and how-to also carry "Steps tested on" (X.Y.Z);
   * a how-to title starts with "How to" (task pages, never feature pages);
@@ -58,7 +58,7 @@ def main():
     banned = deprecated_terms()
     n = 0
     for folder, kind in TYPES.items():
-        for f in sorted((DOCS / folder).glob("*.md")):
+        for f in sorted((DOCS / folder).glob("*.json")):
             n += 1
             rel = f.relative_to(ROOT)
             t = rt.text(f)

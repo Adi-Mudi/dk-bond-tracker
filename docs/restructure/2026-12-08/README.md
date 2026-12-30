@@ -5,7 +5,7 @@ Written on 2026-12-20 from the git history; no record was kept on the day itself
 | | |
 |---|---|
 | Order | the Developer, 2026-12-08: folders first, content later (issue #348, closed 2026-12-08) |
-| Standard | `tools/structure/structure.json` 1.0.0 (today 1.2.0); tailoring in `docs/adr/0001-folder-structure.md` |
+| Standard | `tools/structure/structure.json` 1.0.0 (today 1.2.0); tailoring in `docs/adr/0001-folder-structure.json` |
 | Landed | pull request #349 and the commits below |
 
 ## What was found

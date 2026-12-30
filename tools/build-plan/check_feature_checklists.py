@@ -20,8 +20,8 @@ NAMES = {
 # rows with answer, note and evidence, so nothing changes without a new number here. A new feature never joins this list.
 FINISHED_KIT = "2.5.682"
 FINISHED = {
-    "FEAT-009": "8fa8a4172b323e51cc5f972eee0f4c3d6c2a1787d69e6de4f57296124a79f678",
-    "FEAT-236": "2b178ab6cdefe8e93aae2f953cba58fae0e45d201c7d48c980dfb8aa6a854b01",
+    "FEAT-009": "87f5be4cc9b6ee5816f688be7cd5447119a6b745142a40fd6da4f132817fe3b1",
+    "FEAT-236": "1dcb50fe6d25950e865d23e0fe52378afa6e4378255a950f60ca4db5a3c03ecb",
 }
 
 # Done before one record for each checklist was asked for (2026-12-23), or part of the frame of all pages.

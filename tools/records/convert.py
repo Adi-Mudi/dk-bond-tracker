@@ -3,6 +3,7 @@
 
 Usage: convert.py FOLDER_OR_FILE...   convert, correct the paths, raise the versions (nothing is committed)
        convert.py --paths             only correct paths again, for example after a rebase
+       convert.py --versions          raise a version that is still the one of the last commit
        convert.py --locks             renew the checksums of signed files whose paths were corrected
 Every converted text is compared with the old file, character by character, before the old file goes.
 """
@@ -24,7 +25,7 @@ KEEP = re.compile(
 )
 UNTOUCHED = re.compile(
     r"^legacy/|^tools/workshop-kit/|(^|/)CHANGELOG\.md$|^contracts/openapi\.yaml$|^contracts/schemas/|^design/db/erd/|^contracts/paths/|^(?!design/db/).*/locks/|(^|/)(lock-record|be-lock)\.json$"
-    r"|^tools/records/|^design/frontend/stitch/confirmed/|/generated/|^contracts/changelog\.json$"
+    r"|^tools/records/|^docs/reviews/kit-audit/\d|^design/frontend/stitch/confirmed/|/generated/|^contracts/changelog\.json$"
 )
 TOKEN = re.compile(r"[\w.][\w./-]*\.(?:md|csv|txt)\b")
 WORDS = "records-kept-as-json"
@@ -93,7 +94,8 @@ def finder(moves):
     by_name = {}
     for old in moves:
         by_name.setdefault(old.split("/")[-1], []).append(old)
-    there = {f for f in tracked()}
+    there = set(tracked())
+    names_left = {f.split("/")[-1] for f in there}
 
     def new_name(word, where):
         if word in moves:
@@ -108,7 +110,8 @@ def finder(moves):
             if full in moves:
                 return word.rsplit(".", 1)[0] + ".json"
         fits = [old for old in by_name.get(word.split("/")[-1], []) if old.endswith("/" + word.lstrip("./"))]
-        return word.rsplit(".", 1)[0] + ".json" if len(fits) == 1 else None
+        alone = "/" not in word and word not in names_left
+        return word.rsplit(".", 1)[0] + ".json" if len(fits) == 1 or (fits and alone) else None
 
     return new_name
 
@@ -234,7 +237,18 @@ def renew_locks():
             return
 
 
+def raise_versions():
+    """After a rebase two changes may hold the same version: raise it once more."""
+    for name in git("diff", "--name-only", "--diff-filter=AM", "HEAD", "--", "*.json", ":!legacy").splitlines():
+        text = (ROOT / name).read_text(encoding="utf-8")
+        if (new := raise_version(name, text)) != text:
+            (ROOT / name).write_text(new, encoding="utf-8")
+            print(f"  version of {name}")
+
+
 def main(args):
+    if args == ["--versions"]:
+        return raise_versions()
     if args == ["--locks"]:
         renew_pins(json.loads(MOVES.read_text(encoding="utf-8")))
         return renew_locks()

@@ -801,7 +801,7 @@ def outputs():
         C + "backward-trace.json": csv_text(["column", "element_id", "traced_by"], back),
         C + "business-rules.json": csv_text(list(rules[0]), rules),
         C + "gap-log.json": csv_text(list(gaps[0]), gaps),
-        C + "coverage-report.md": rep,
+        C + "coverage-report.json": rep,
     }
     return out, ok
 

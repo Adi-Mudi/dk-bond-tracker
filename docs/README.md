@@ -1,12 +1,12 @@
 # DK Bond Tracker — Documentation
 
-Entry point for everything people-read. The machine-readable surface map is [INDEX.json](INDEX.json). The folder standard itself is [`tools/structure/structure.json`](../tools/structure/structure.json) (enforced by `tools/structure/check_structure.py`); the tailoring record is [`adr/0001-folder-structure.md`](adr/0001-folder-structure.md).
+Entry point for everything people-read. The machine-readable surface map is [INDEX.json](INDEX.json). The folder standard itself is [`tools/structure/structure.json`](../tools/structure/structure.json) (enforced by `tools/structure/check_structure.py`); the tailoring record is [`adr/0001-folder-structure.json`](adr/0001-folder-structure.json).
 
 ## Folder map
 
 | Folder | What lives there |
 | --- | --- |
-| `adr/` | Project-level decision records; `0001-folder-structure.md` is the tailoring record |
+| `adr/` | Project-level decision records; `0001-folder-structure.json` is the tailoring record |
 | `ai/` | AI-assisted build records: use policy, tool register, skills, task template |
 | `archive/` | Superseded documents, one folder per year |
 | `build/` | Build-order records: feature order, story map, definitions of ready and done |
@@ -15,7 +15,7 @@ Entry point for everything people-read. The machine-readable surface map is [IND
 | `onboarding/` | `README.md` — run the project locally |
 | `operations/` | Operations records: incidents, postmortems, problems, changes, vulnerabilities, SLO and contract monitoring |
 | `planning/` | Living planning documents: readiness document, design status, requirements documents, inventories, traceability matrix, glossary, open questions; signed lock records in `locks/` |
-| `release/` | Release records: `RELEASING.md`, per-version notes/checklists/go-no-go/rollback, compliance texts |
+| `release/` | Release records: `RELEASING.json`, per-version notes/checklists/go-no-go/rollback, compliance texts |
 | `restructure/` | Restructure runs, one folder per run (`2026-12-08/`) |
 | `reviews/` | Audit and review records per area; database change reports in `db-changes/`; the Design Gate and the findings register in `design-gate/` |
 | `specs/` | Feature specs: template and rules, one page for each built feature; the smaller Watchlist features stand in `planning/watchlist-*.md` |

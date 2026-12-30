@@ -27,7 +27,7 @@ The new plan, checked against the folders as they were: 13 top-level items outsi
 | `db/changelog/` (`v001/`, master list, connection settings) | `db/on-device/` | `db/on-device/{schema-version}/`; database change record CR-020 |
 | `db/tools/` | `tools/db-changelog/` | `tools/{tool}/` |
 | `contracts/spectral/` | `tools/spectral-rules/` | `tools/{tool}/`; `contracts/.spectral.yaml` points there |
-| `contracts/fixtures/README.md` | `tests/fixtures/contract-fixtures.md` | `tests/fixtures/` |
+| `contracts/fixtures/README.md` | `tests/fixtures/contract-fixtures.json` | `tests/fixtures/` |
 | `observability/templates/` | runbook template → `observability/runbooks/`; incident, postmortem, problem templates → `docs/operations/incidents/`, `postmortems/`, `problems/` | one home each |
 | `design/architecture/diagrams/` | `design/architecture/` | no sub-folder in the plan |
 | `design/frontend/foundations/`, `guidelines/`, `patterns/` (one file each) | `design/frontend/themes.md`, `guidelines.md`, `patterns.md` | no sub-folder in the plan |
