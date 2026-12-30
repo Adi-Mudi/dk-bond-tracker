@@ -2,7 +2,7 @@
  "id": "db_claude_core_rules_psrs_20261209",
  "kind": "srs_rtm",
  "title": "Core business rules for the database design (db-claude lane) — requirements & RTM",
- "version": "1.12.0-dev.2+records-kept-as-json",
+ "version": "1.12.0-dev.3+failed-jobs-are-kept",
  "status": "approved",
  "project": "dk-bond-tracker",
  "lane": "db-claude (worktree 01_excel_dashboard-db-claude, branch db-claude)",
@@ -56,8 +56,8 @@
   "v1.1": "post-MVP"
  },
  "totals": {
-  "requirements": 54,
-  "MVP": 50,
+  "requirements": 55,
+  "MVP": 51,
   "on_hold": 4,
   "proposed": 0
  },
@@ -1430,6 +1430,45 @@
    "owner_check": "open: the decision is the Developer's; the words are Claude's and are checked against the source at the final signature (step 6.2)"
   },
   {
+   "id": "DBC-55",
+   "text": "A Sync and a reading of the trading days SHALL start only by a tap and only after the write of that tap is stored. A run without a step for the time of its lease SHALL count as dead and never block the next tap. A run that was given up SHALL be kept with its key, its number of tries, a fixed code and the time, without an ISIN, until the next good run and at most 30 days. A kept run SHALL never start by itself.",
+   "category": "storage",
+   "check_method": "test",
+   "status": "accepted",
+   "phase": "MVP",
+   "priority": "Must",
+   "owner": "Developer",
+   "source": "line 20 of the audit report of tab 1 (the Developer, 2026-12-30) · FEAT-047 · FEAT-248 · design/db/adr/0020-a-failed-job-is-kept.md",
+   "rationale": "a job that hangs or fails must be visible and must never stop the next tap",
+   "rationale_status": "confirmed by the owner (line 20, 2026-12-30)",
+   "verification_method": "test",
+   "changed": "2026-12-30",
+   "acceptance_criteria": [
+    {
+     "given": "the answer of the tap cannot be stored",
+     "when": "Sync is tapped",
+     "then": "no Sync starts and no bond is asked for"
+    },
+    {
+     "given": "a Sync hangs at one bond",
+     "when": "its lease is over",
+     "then": "it counts as failed, the next tap starts a new Sync and the late one stores no state"
+    },
+    {
+     "given": "a reading was given up at a day",
+     "when": "the next reading fails there again, and then one is good",
+     "then": "the row counts its tries on, and the good one takes it away"
+    },
+    {
+     "given": "a database of the versions 2 to 6 with bonds",
+     "when": "the app is updated",
+     "then": "every bond and every value is still there"
+    }
+   ],
+   "drafted_by": "Claude",
+   "owner_check": "open: the decision is the Developer's; the words are Claude's and are checked against the source at the final signature (step 6.2)"
+  },
+  {
    "id": "DBC-H1",
    "text": "Re-buy (top-up) of the same ISIN — many purchases per Bond Position, with the company limit applied to the running total.",
    "category": "coming_soon",
@@ -1953,6 +1992,15 @@
    "expected": "(1) the same key is sent and the payment is stored once. (2) a new key is used. (3) a new key is used.",
    "level": "LOCAL",
    "status": "planned"
+  },
+  {
+   "id": "TC-DBC-55",
+   "title": "A job starts after the save, ends by its lease and is kept when it fails (DBC-55)",
+   "type": "integration",
+   "steps": "(1) Given the answer of the tap cannot be stored; when Sync is tapped. (2) Given a Sync hangs at one bond; when its lease is over. (3) Given a reading was given up at a day; when the next reading fails there again, and then one is good. (4) Given a database of the versions 2 to 6 with bonds; when the app is updated.",
+   "expected": "(1) no Sync starts and no bond is asked for. (2) it counts as failed, the next tap starts a new Sync and the late one stores no state. (3) the row counts its tries on, and the good one takes it away. (4) every bond and every value is still there.",
+   "level": "LOCAL",
+   "status": "planned"
   }
  ],
  "test_bindings": [
@@ -2225,6 +2273,11 @@
    "requirement_id": "DBC-54",
    "test_case_id": "TC-DBC-54",
    "covers": "full"
+  },
+  {
+   "requirement_id": "DBC-55",
+   "test_case_id": "TC-DBC-55",
+   "covers": "full"
   }
  ],
  "changelog": [
@@ -2331,6 +2384,10 @@
   {
    "date": "2026-12-30",
    "note": "Line 13 of the audit report of tab 1, CR-047. New: DBC-53, DBC-54."
+  },
+  {
+   "date": "2026-12-30",
+   "note": "Line 20 of the audit report of tab 1, CR-049. New: DBC-55."
   }
  ],
  "approval_record": {

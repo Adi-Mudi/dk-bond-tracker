@@ -1,6 +1,6 @@
 {
   "title": "DK Bond Tracker · physical · v0.11.0 · 2026-12-30",
-  "version": "0.11.0-dev.1+saved-answer-table",
+  "version": "0.11.0-dev.2+failed-job-table",
   "date": "2026-12-30",
   "database": "sqlite",
   "tables": [
@@ -3941,6 +3941,78 @@
         }
       ],
       "comment": "reference: Saved Answer — the answers of the writes of the last 24 hours (system)",
+      "indices": [],
+      "color": "#5b5b7a"
+    },
+    {
+      "id": "rSG0xnCmyGdaQczgy-S3b",
+      "name": "failed_job",
+      "x": 1200,
+      "y": 1870,
+      "locked": false,
+      "fields": [
+        {
+          "id": "yXJbkYLfHW54dts10wOEH",
+          "name": "job_key",
+          "type": "TEXT",
+          "primary": true,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "",
+          "check": "length(job_key) BETWEEN 10 AND 40",
+          "comment": "domain: identifier — the number of the tap that started the job (contract Idempotency-Key), or the trading day that was read; never an ISIN"
+        },
+        {
+          "id": "6qfZnvSQhSqBqgQFRt4Zo",
+          "name": "job_type",
+          "type": "TEXT",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "",
+          "check": "job_type IN ('sync', 'readMarketDays')",
+          "comment": "domain: code — which job failed: sync or readMarketDays"
+        },
+        {
+          "id": "ZufiTbQMfxvBx26-XcTnL",
+          "name": "attempt_number",
+          "type": "INTEGER",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "",
+          "check": "attempt_number >= 1",
+          "comment": "domain: count — which try was the last one, before the job was given up"
+        },
+        {
+          "id": "zni3AZMVo6YApidifdHn8",
+          "name": "error_code",
+          "type": "TEXT",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "",
+          "check": "error_code IN ('noInternet', 'websites', 'blocked', 'changed', 'timeout', 'tookTooLong', 'internalError')",
+          "comment": "domain: code — why it failed: noInternet, websites, blocked, changed, timeout, tookTooLong or internalError"
+        },
+        {
+          "id": "uljHyyFuFotcbDB4VbMu2",
+          "name": "failed_at",
+          "type": "INTEGER",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "",
+          "check": "failed_at > 0",
+          "comment": "domain: instant — when it was given up; the row goes with the next good run of the job, at the latest after 30 days · SQLite INTEGER epoch ms UTC"
+        }
+      ],
+      "comment": "reference: Failed Job — the jobs that were given up, until the next good run of the same job (system)",
       "indices": [],
       "color": "#5b5b7a"
     }

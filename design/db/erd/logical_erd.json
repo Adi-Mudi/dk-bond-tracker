@@ -1,6 +1,6 @@
 {
   "title": "DK Bond Tracker · logical · v0.11.0 · 2026-12-30",
-  "version": "0.11.0-dev.1+saved-answer-table",
+  "version": "0.11.0-dev.2+failed-job-table",
   "date": "2026-12-30",
   "database": "generic",
   "tables": [
@@ -3995,6 +3995,89 @@
           "name": "uq_saved_answer_1",
           "fields": [
             "idempotency_key"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lSgP4WdRpvsL7zzvDsBAY",
+      "name": "failed_job",
+      "x": 1200,
+      "y": 1870,
+      "locked": false,
+      "fields": [
+        {
+          "id": "CW4rP8bqmub9k_0rObTiK",
+          "name": "job_key",
+          "type": "VARCHAR",
+          "primary": true,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": "domain: identifier — the number of the tap that started the job (contract Idempotency-Key), or the trading day that was read; never an ISIN",
+          "size": 40
+        },
+        {
+          "id": "vzqO1Vx6hH1QpDFdJcxU6",
+          "name": "job_type",
+          "type": "VARCHAR",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "",
+          "check": "job_type IN ('sync', 'readMarketDays')",
+          "comment": "domain: code — which job failed: sync or readMarketDays",
+          "size": 20
+        },
+        {
+          "id": "HHs4FDE8WBLR7-IFaWFf5",
+          "name": "attempt_number",
+          "type": "INT",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "",
+          "check": "attempt_number >= 1",
+          "comment": "domain: count — which try was the last one, before the job was given up"
+        },
+        {
+          "id": "I8Uo80vlMOIWW0o5_t9NF",
+          "name": "error_code",
+          "type": "VARCHAR",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "",
+          "check": "error_code IN ('noInternet', 'websites', 'blocked', 'changed', 'timeout', 'tookTooLong', 'internalError')",
+          "comment": "domain: code — why it failed: noInternet, websites, blocked, changed, timeout, tookTooLong or internalError",
+          "size": 20
+        },
+        {
+          "id": "e0KmV6N17WD28Jr_oV2hM",
+          "name": "failed_at",
+          "type": "TIMESTAMP",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": "domain: instant — when it was given up; the row goes with the next good run of the job, at the latest after 30 days"
+        }
+      ],
+      "comment": "system: the jobs that were given up, until the next good run of the same job (FEAT-047, FEAT-248); writer: the Sync and the reading of the trading days",
+      "indices": [],
+      "color": "#5b5b7a",
+      "uniqueConstraints": [
+        {
+          "name": "uq_failed_job_1",
+          "fields": [
+            "job_key"
           ]
         }
       ]

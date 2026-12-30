@@ -7,7 +7,7 @@ import os
 import shutil
 import sqlite3
 import threading
-from collections.abc import Iterator
+from collections.abc import Callable, Iterator
 from contextlib import closing, contextmanager
 from pathlib import Path
 
@@ -114,12 +114,27 @@ class Database:
     @contextmanager
     def together(self) -> Iterator[sqlite3.Connection]:
         """Every write and read of this thread inside it joins one transaction: all of them are stored, or none."""
-        with self.write() as conn:
-            self._joined.conn = conn
-            try:
-                yield conn
-            finally:
-                self._joined.conn = None
+        waiting: list[tuple[Callable[[], None], Callable[[], None]]] = []
+        try:
+            with self.write() as conn:
+                self._joined.conn, self._joined.waiting = conn, waiting
+                try:
+                    yield conn
+                finally:
+                    self._joined.conn = None
+        except BaseException:
+            for _, undo in waiting:
+                undo()
+            raise
+        for work, _ in waiting:
+            work()
+
+    def after_commit(self, work: Callable[[], None], undo: Callable[[], None]) -> None:
+        """Does the work once the transaction of `together` is stored, or `undo` when it is not; without one, now."""
+        if self._in_together() is None:
+            work()
+        else:
+            self._joined.waiting.append((work, undo))
 
     @contextmanager
     def read(self) -> Iterator[sqlite3.Connection]:

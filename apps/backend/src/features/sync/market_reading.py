@@ -3,6 +3,7 @@
 
 import contextlib
 import datetime as dt
+import secrets
 from collections.abc import Callable, Mapping
 from typing import TYPE_CHECKING
 
@@ -11,13 +12,15 @@ from backend.src.features.sync.evidence import INDIA
 from backend.src.features.sync.gateways.nse import day_files
 from backend.src.features.sync.gateways.nse.day_files import Changed, DayFiles, Refused, TryAgain
 from backend.src.features.sync.liquidity import DAYS_NEEDED, Outcome, Trade, before, rows_of
+from backend.src.features.sync.market import JOB
 from backend.src.shared import logging as log
+from backend.src.shared.jobs import Fault, LeaseLost, nothing
 
 if TYPE_CHECKING:
     from backend.src.shared import web_client
     from backend.src.shared.db import Connection, Database
 
-JOB = "readMarketDays"
+JITTER = 0.2
 Known = Mapping[dt.date, tuple[Outcome, int]]
 
 
@@ -36,6 +39,8 @@ class MarketReading:
         self._rules = day_files.load()
         self._asked = 0
         self._last_ask: float | None = None
+        self._day: dt.date | None = None
+        self._step: Callable[[], None] = nothing
 
     def has_work(self) -> bool:
         """A refusal ends the tap; the rest after the last file does not: the reading starts and waits."""
@@ -78,20 +83,31 @@ class MarketReading:
         then = dt.datetime.fromtimestamp(at_ms / 1000, INDIA).date()
         return (then - on).days < self._rules.ask_again_days
 
-    def run(self) -> None:
-        began, read = self._clock(), 0
+    def run(self, step: Callable[[], None] = nothing) -> Fault | None:
+        """Reads until no day is missing. `step` is called before each file and ends a run that lost its right.
+
+        The answer says why the reading was given up and at which day; the next tap begins at that day again."""
+        began, read, code, attempts = self._clock(), 0, None, 1
+        self._step, self._day = step, None
         try:
             with contextlib.closing(DayFiles(self._rules, self._transport)) as files:
                 read = self._read_all(files)
         except Refused as refusal:
             self._pause(refusal.seconds)
+            code = "blocked"
         except Changed as change:
             log.event("source_drift", source=market_store.SOURCE, selector=str(change))
+            code = "changed"
         except TryAgain as fault:
             log.event("source_blocked", source=market_store.SOURCE, reason=str(fault))
+            code, attempts = "timeout", self._rules.retries + 1
+        except LeaseLost:
+            raise
         except Exception as error:  # noqa: BLE001 - a full phone or a busy file ends this reading and nothing else
             log.event("job_failed", jobType=JOB, code="internalError", **log.error_fields(error))
+            code = "internalError"
         log.event("job_finished", jobType=JOB, durationMs=int((self._clock() - began) * 1000), counts={"days": read})
+        return Fault(code, attempts, self._day.isoformat() if self._day else None) if code else None
 
     def _read_all(self, files: DayFiles) -> int:
         read, asked, empty = 0, set[dt.date](), list[dt.date]()
@@ -119,8 +135,10 @@ class MarketReading:
             market_store.drop_before(conn, row[-1])
 
     def _ask(self, files: DayFiles, on: dt.date) -> dict[str, Trade] | None:
+        self._day = on
         for attempt in range(self._rules.retries + 1):
-            self._wait(self._rules.retry_wait_s if attempt else self._rules.gap_s)
+            self._wait(self._longer(attempt) if attempt else self._rules.gap_s)
+            self._step()
             self._note_ask()
             self._asked += 1
             try:
@@ -133,6 +151,10 @@ class MarketReading:
                 storing.attempt(self._note_ask)
         raise AssertionError
 
+    def _longer(self, attempt: int) -> float:
+        """Each try waits twice as long as the one before, a fifth more or less."""
+        return self._rules.retry_wait_s * 2.0 ** (attempt - 1) * secrets.SystemRandom().uniform(1 - JITTER, 1 + JITTER)
+
     def _note_ask(self) -> int:
         """Kept over a restart, and written before the file is asked: the app can be closed in the middle. The count
         to ten is not kept, so the first file after a restart waits the whole rest."""
@@ -141,7 +163,7 @@ class MarketReading:
             market_store.pause(conn, now_ms, now_ms + self._rules.rest_s * 1000, refused=False)
         return 0
 
-    def _wait(self, gap: int) -> None:
+    def _wait(self, gap: float) -> None:
         """At least the gap since the last answer, and a longer rest after every 10 files."""
         if self._last_ask is None:
             left = (self._stored_pause().until - storing.in_ms(storing.now())) / 1000

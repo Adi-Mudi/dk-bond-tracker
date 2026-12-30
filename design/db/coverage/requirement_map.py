@@ -85,7 +85,7 @@ DBC = {
  "DBC-25": "MP:U", "DBC-26": "MP:R", "DBC-27": "BI:R HO:R", "DBC-28": "BI:U BP:CU", "DBC-29": "HO:R MP:R", "DBC-30": "AL:CU",
  "DBC-31": "MP:R GO:R", "DBC-32": "BI:CD IC:D ICH:D IR:D AL:D SS:D BP:R", "DBC-33": "HO:C BP:C", "DBC-34": "BI:U BP:CU HO:C", "DBC-35": "BP:CU", "DBC-36": "AS:U AL:R",
  "DBC-37": "MP:U", "DBC-38": "MP:D", "DBC-39": "IC:C BI:C BP:C", "DBC-40": "MP:U", "DBC-41": "BI:U IR:CU AL:C", "DBC-42": "AS:R",
- "DBC-43": "BP:D", "DBC-44": "AS:U", "DBC-49": "-FILE", "DBC-50": "BI:R BP:C", "DBC-51": "BI:R BP:CU", "DBC-52": "MD:CRD MT:CRD", "DBC-53": "SA:CRD", "DBC-54": "-UI",
+ "DBC-43": "BP:D", "DBC-44": "AS:U", "DBC-49": "-FILE", "DBC-50": "BI:R BP:C", "DBC-51": "BI:R BP:CU", "DBC-52": "MD:CRD MT:CRD", "DBC-53": "SA:CRD", "DBC-54": "-UI", "DBC-55": "FJ:CRUD",
  "DBC-H1": "-V11", "DBC-H2": "-V11", "DBC-H3": "-V11", "DBC-H4": "-V11",
 }
 # Features (docs/planning/feature-component-map.csv, FEAT-001..226, FEAT-240 and FEAT-242 to FEAT-250; build order = feature order) → CRUD.
@@ -94,7 +94,7 @@ FEAT = {
  12: "BI:R IC:R", 13: "BI:R BP:C", 14: "BI:R", 15: "BI:R", 17: "BI:R", 18: "BP:C", 19: "BP:R", 20: "BP:C",
  21: "BP:C WE:C CL:C IC:C BI:C", 22: "BP:R WE:R HO:R BI:R IC:R", 23: "HO:R MP:R", 24: "HO:R", 25: "HO:R MP:R BI:R", 26: "BP:R WE:R BI:R",
  30: "HO:C", 31: "BP:U GO:R", 32: "GO:C", 33: "HO:C WE:U MP:C CL:C BP:U", 35: "CL:R ICH:R BP:U", 36: "CL:D WE:D BP:D BI:D IC:D ICH:D IR:D SS:D",
- 38: "WE:R AL:R", 44: "BP:R", 45: "BP:R WE:R BI:R AS:RU", 47: "FR:C SS:C BI:RU ICH:CR",
+ 38: "WE:R AL:R", 44: "BP:R", 45: "BP:R WE:R BI:R AS:RU", 47: "FR:C SS:C BI:RU ICH:CR FJ:CRUD",
  49: "GO:R", 51: TOPBAR, 52: "GO:R", 54: "GO:R BP:R HO:R MP:R", 55: "GO:R MP:R", 56: "GO:R", 57: "GO:R HO:R", 58: "GO:R",
  60: "GO:C", 61: "GO:R", 62: "GO:R", 63: "GO:C", 65: "GO:R HO:R MP:R", 66: "GO:R HO:R MP:R", 67: "HO:R", 68: "MP:R",
  69: "BP:R HO:R MP:R", 70: "GO:U", 71: "HO:R MP:R", 72: "GO:C", 74: "GO:U", 75: "GO:R MP:R", 77: "GO:R", 79: "BP:R",
@@ -119,7 +119,7 @@ FEAT = {
  243: "BI:R",
  244: "-UI",
  245: "BI:R IC:R BP:R", 246: "BI:R BP:R", 247: "BI:R BP:R",
- 248: "MD:CRUD MT:CRD", 249: "BI:R SS:R", 250: "BI:R IR:R",
+ 248: "MD:CRUD MT:CRD FJ:CRUD", 249: "BI:R SS:R", 250: "BI:R IR:R",
 }
 # System and contract paths that are not page features (so every entity has a creator, S4-5.2).
 SYSTEM = {

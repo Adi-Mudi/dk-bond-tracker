@@ -47,9 +47,9 @@ class Upgrade(unittest.TestCase):
         self.dir = tempfile.mkdtemp()
         self.addCleanup(shutil.rmtree, self.dir)
         self.old = os.path.join(self.dir, "old")
-        shutil.copytree(os.path.join(ROOT, "db", "on-device"), self.old, ignore=shutil.ignore_patterns("v002", "v003", "v004", "v005", "v006"))
+        shutil.copytree(os.path.join(ROOT, "db", "on-device"), self.old, ignore=shutil.ignore_patterns("v002", "v003", "v004", "v005", "v006", "v007"))
         self.next = os.path.join(self.dir, "next")
-        shutil.copytree(os.path.join(ROOT, "db", "on-device"), self.next, ignore=shutil.ignore_patterns("v003", "v004", "v005", "v006"))
+        shutil.copytree(os.path.join(ROOT, "db", "on-device"), self.next, ignore=shutil.ignore_patterns("v003", "v004", "v005", "v006", "v007"))
 
     def heavy_version_1(self):
         argv, sys.argv = sys.argv, ["p3_workload.py", os.path.join(ROOT, "design", "db", "erd", "physical_erd.json")]

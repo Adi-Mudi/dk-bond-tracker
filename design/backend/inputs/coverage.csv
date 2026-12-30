@@ -49,7 +49,7 @@ feature,FEAT-043,Scroll-to-top (TOP button),Watchlist,,no-backend,,,,presentatio
 feature,FEAT-044,Load More (>100 rows),Watchlist,bond_position:R,linked,getBonds,watchlist_service,,
 feature,FEAT-045,List ordering (4-tier sort),Watchlist,app_settings:RU bond_instrument:R bond_position:R watchlist_entry:R,linked,getBonds setWatchSort,watchlist_service,,
 feature,FEAT-046,Back/Cancel with entry preservation,Watchlist,,no-backend,,,,presentation or layout only: no table in crud-matrix
-feature,FEAT-047,Manual Sync,Watchlist,bond_instrument:RU fetch_run:C source_snapshot:C instrument_change:CR,linked,getSyncState markChangesSeen refreshWatchlist triggerSync,sync_service watchlist_service,Source gateways,
+feature,FEAT-047,Manual Sync,Watchlist,bond_instrument:RU fetch_run:C source_snapshot:C instrument_change:CR failed_job:CDRU,linked,getSyncState markChangesSeen refreshWatchlist triggerSync,sync_service watchlist_service,Source gateways,
 feature,FEAT-084,Top app bar,Portfolio,app_settings:R alert:R fetch_run:R,inferred,getBond,portfolio_service,,
 feature,FEAT-085,HOLDINGS | PAYOUT DETAILS tabs,Portfolio,holding:R monthly_payment:R,linked,getBonds,watchlist_service,,
 feature,FEAT-086,Bottom nav + FAB + board scroll buttons,Portfolio,,no-backend,,,,presentation or layout only: no table in crud-matrix
@@ -233,7 +233,7 @@ feature,FEAT-244,ISIN tag and Copy,Watchlist,,no-backend,,,,presentation or layo
 feature,FEAT-245,Share a watched bond,Watchlist,issuer_company:R bond_instrument:R bond_position:R,linked,getWatchDetail,watchlist_service,,
 feature,FEAT-246,Needed boxes before Save,Watchlist,bond_instrument:R bond_position:R,linked,createBond updateBond,watchlist_service,,
 feature,FEAT-247,Months left and payouts,Watchlist,bond_instrument:R bond_position:R,linked,getWatchMonths,watchlist_service,,
-feature,FEAT-248,Liquidity,Watchlist,market_day:CDRU market_trade:CDR,linked,getLiquidity,watchlist_service,,
+feature,FEAT-248,Liquidity,Watchlist,market_day:CDRU market_trade:CDR failed_job:CDRU,linked,getLiquidity,watchlist_service,,
 feature,FEAT-249,"Two risk signs: Can end early, Paid last",Watchlist,bond_instrument:R source_snapshot:R,inferred,getBondFacts lookupIsin,watchlist_service,Source gateways,
 feature,FEAT-250,Where the facts come from,Watchlist,bond_instrument:R instrument_rating:R,inferred,getWatchDetail,watchlist_service,,
 requirement,AF-A1,"The static top app bar SHALL be 56px with the name on the left: the round DK sign and ""Bond Alert"" together in",App frame,,no-backend,,,,"presentation, layout or navigation only — nothing stored"
@@ -588,6 +588,7 @@ requirement,DBC-51,"The engine SHALL store or change a watched bond only when co
 requirement,DBC-52,"The trading days of NSE SHALL be stored apart from the owner's bonds, for every traded bond alike, so that the",Core data rules,market_day:CDR market_trade:CDR,linked,getLiquidity,watchlist_service,,getLiquidity
 requirement,DBC-53,"Every write with an Idempotency-Key SHALL be stored together with its key and its answer, in one transaction. ",Core data rules,saved_answer:CDR,linked,createBond dismissAlert markChangesSeen refreshWatchlist setWatchSort updateBond,alerts_service watchlist_service,Source gateways,createBond updateBond markChangesSeen setWatchSort dismissAlert refreshWatchlist
 requirement,DBC-54,"Every page that saves a payment or a holding (first Move to Portfolio, then the payment sheet and the early ex",Core data rules,,no-backend,,,,"presentation, layout or navigation only — nothing stored"
+requirement,DBC-55,A Sync and a reading of the trading days SHALL start only by a tap and only after the write of that tap is sto,Core data rules,failed_job:CDRU,linked,getLiquidity getSyncState lookupIsin refreshWatchlist,sync_service watchlist_service,Source gateways,refreshWatchlist getSyncState lookupIsin getLiquidity
 requirement,DBC-H1,"Re-buy (top-up) of the same ISIN — many purchases per Bond Position, with the company limit applied to the run",Core data rules,,no-backend,,,,"parked: v1.1 / coming soon (DBC-H1..H4, WL-C34, WL-D6..D8, PF-E10, ST-X7, ST-X8) — no MVP data"
 requirement,DBC-H2,"Automatic watchlist expiry WITH human approval: after N days (setting 0-90, default 3) the app asks the user t",Core data rules,,no-backend,,,,"parked: v1.1 / coming soon (DBC-H1..H4, WL-C34, WL-D6..D8, PF-E10, ST-X7, ST-X8) — no MVP data"
 requirement,DBC-H3,Automatic fetch (scheduled Sync of tracked bonds).,Core data rules,,no-backend,,,,"parked: v1.1 / coming soon (DBC-H1..H4, WL-C34, WL-D6..D8, PF-E10, ST-X7, ST-X8) — no MVP data"

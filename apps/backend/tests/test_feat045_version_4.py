@@ -34,14 +34,14 @@ def test_FEAT045_AC3_TC9_an_upgrade_keeps_every_row_and_begins_with_months_left(
     file = folder / "bonds.db"
     Database(file, CHANGELOG).prepare()
     after = content(file)
-    assert (old, version(file)) in ((3, 6), (2, 6))
+    assert (old, version(file)) in ((3, 7), (2, 7))
     for table, kept in rows.items():
         now = [{name: row[name] for name in kept[0]} for row in after[table]] if kept else after[table]
         assert now == kept, table
     assert {row["watchlist_sort"] for row in after["app_settings"]} == {"monthsLeft"}
     for table in ("bond_instrument", "source_snapshot"):
         assert {row["is_deep_discount"] for row in after[table]} == {None}
-    copy = folder / "bonds.before-v6.db"
+    copy = folder / "bonds.before-v7.db"
     assert (version(copy), content(copy)) == (old, rows)
 
 

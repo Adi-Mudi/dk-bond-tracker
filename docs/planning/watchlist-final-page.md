@@ -3,12 +3,12 @@
 | | |
 |---|---|
 | Features | FEAT-244 ISIN tag and Copy · FEAT-245 Share a watched bond · FEAT-246 Needed boxes before Save · FEAT-247 Months left and payouts · FEAT-248 Liquidity · FEAT-249 Two risk signs: Can end early, Paid last · FEAT-250 Where the facts come from |
-| Spec version | 0.3.1 · 2026-12-28 · Draft, PROVISIONAL (final signature at step 6.2) |
+| Spec version | 0.4.0 · 2026-12-30 · Draft, PROVISIONAL (final signature at step 6.2) |
 | Order | the Developer, 2026-12-27: "lock  the design, start the building, then proceed the sequence." (FE-D-35), and the download of the trading days (FE-D-36) |
 | Design | `design/frontend/stitch/confirmed/watchlist/watchlist_final_design_v2.7.html` |
 | Contract | `getWatchMonths`, `getLiquidity`, `lookupIsin`, `getBonds`, `getWatchDetail`, `createBond`, `updateBond` — `contracts/openapi.yaml` |
-| Requirements | WL-C24, WL-C39, WL-C40, WL-C41, WL-C42, WL-C43, WL-C46, WL-F5, WL-F6 · DBC-39, DBC-51, DBC-52 · DS-04, DS-05, DS-06 · ILF-10, LIQ-01 to LIQ-04 |
-| Linked requirements | FEAT-244: WL-C39 · FEAT-245: WL-F5 · FEAT-246: WL-C40, DBC-39, DBC-51 · FEAT-247: WL-C41 · FEAT-248: WL-C42, DS-04, DS-05, DBC-52 · FEAT-249: WL-C43 · FEAT-250: WL-F6 |
+| Requirements | WL-C24, WL-C39, WL-C40, WL-C41, WL-C42, WL-C43, WL-C46, WL-F5, WL-F6 · DBC-39, DBC-51, DBC-52, DBC-55 · DS-04, DS-05, DS-06 · ILF-10, LIQ-01 to LIQ-04 |
+| Linked requirements | FEAT-244: WL-C39 · FEAT-245: WL-F5 · FEAT-246: WL-C40, DBC-39, DBC-51 · FEAT-247: WL-C41 · FEAT-248: WL-C42, DS-04, DS-05, DBC-52, DBC-55 · FEAT-249: WL-C43 · FEAT-250: WL-F6 |
 | Drafted by | AI (Claude, helpers Builder 2 and Builder 4) |
 
 The owner sees on one page what a bond is, how long it binds the money, how easily it can be sold and what can go wrong, and can tell a friend about it without telling the own money. Undo after Dismiss stands in `watchlist-ledger.md`.
@@ -66,7 +66,7 @@ The owner sees on one page what a bond is, how long it binds the money, how easi
 | FEAT-248.AC-1 | Given nothing is stored, when a reading starts, then it asks for 30 trading days, the newest first. |
 | FEAT-248.AC-2 | Given a reading, then one file is asked at a time, with the pauses of the rules, also after the app was closed, as a browser would and with nothing of the owner; a stored day is never asked again. |
 | FEAT-248.AC-3 | Given all days are stored, then nothing is asked until a new trading day is out. |
-| FEAT-248.AC-4 | Given a stop after 12 files, then the next tap goes on with the missing ones; a fault is tried again twice after 30 seconds; a file with a changed layout stores nothing. |
+| FEAT-248.AC-4 | Given a stop after 12 files, then the next tap goes on with the missing ones; a fault is tried again twice, after 30 and after 60 seconds (each a fifth more or less); a file with a changed layout stores nothing. |
 | FEAT-248.AC-5 | Given a holiday or a file that is not out yet, then it is no day without trades; the newest 3 days are asked again at the next tap; a day never asked cuts the row. |
 | FEAT-248.AC-6 | Given NSE answers 401, 403 or 429, or a block page, then the reading stops at once and waits as long as NSE says, at most 30 days, else 24 hours. |
 | FEAT-248.AC-7 | Given two taps at once, then there is one reading. |
@@ -88,6 +88,7 @@ The owner sees on one page what a bond is, how long it binds the money, how easi
 | FEAT-248.XC-6 | Given the engine does not answer, then the box says "Not checked yet", and all else works. |
 | FEAT-248.XC-7 | Given 320 dp and letters at 200 percent, then nothing is cut. |
 | FEAT-248.XC-8 | Given the box Liquidity, then every target is at least 48 dp, and the contrast is at least 4.5:1. The words for TalkBack are retired (2026-12-28, the Developer). |
+| FEAT-248.XC-9 | Given a reading was given up, then its day, its tries, a fixed code and the time are kept without an ISIN until the next good reading; given it makes no step for 240 seconds, then it counts as dead and asks for nothing more. |
 | FEAT-249.AC-1 | Given a website names a call option, then the orange sign "Can end early" shows with the first day, in form and Details, and is counted; only the words of a website make it. |
 | FEAT-249.AC-2 | Given a website calls the bond subordinated or perpetual, then the sign "Paid last" shows and is counted: orange for a subordinated bond, red for a perpetual one. |
 | FEAT-249.AC-3 | Given one website warns and another is silent, then the sign stays. |
@@ -237,6 +238,9 @@ Each one runs with every commit. The words are the name of the test. A test with
 | FEAT-248.TC-64 | XC-1 | a changed clock never makes the rest longer | engine |
 | FEAT-248.TC-65 | AC-6 | the full time of NSE counts, as seconds and as a date, up to 30 days | engine |
 | FEAT-248.TC-66 | XC-1 | a clock set back keeps the length of the pause | engine |
+| FEAT-248.TC-67 | XC-9 | a reading that is given up is kept with its day and its tries | engine |
+| FEAT-248.TC-68 | XC-9 | a refusal and a changed file are kept too | engine |
+| FEAT-248.TC-69 | XC-9 | a reading that was given up asks for nothing more | engine |
 | FEAT-249.TC-1 | AC-2 | who is paid last by the words of a website | engine |
 | FEAT-249.TC-2 | AC-1 | whether a website names a call option | engine |
 | FEAT-249.TC-3 | AC-1 | the days in a text | engine |

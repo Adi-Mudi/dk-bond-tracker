@@ -113,7 +113,7 @@ def test_FEAT248_AC4_TC7_a_fault_is_tried_again_twice_and_leaves_the_rest(phone,
     nse.special[third] = packed(texts[fault]) if isinstance(fault, str) else fault
     read(nse.market(phone.database))
     assert nse.asked == [*weekdays(FRIDAY, 2), third, third, third]
-    assert [nse.at[-1] - nse.at[-2], nse.at[-2] - nse.at[-3]] == [30, 30]
+    assert 24 <= nse.at[-2] - nse.at[-3] <= 36 and 48 <= nse.at[-1] - nse.at[-2] <= 72, "each wait is longer"
     assert days_read(phone) == weekdays(FRIDAY, 2)
     nse.special.clear()
     nse.asked.clear()

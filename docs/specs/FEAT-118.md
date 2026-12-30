@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | Feature | FEAT-118 Local-first + no double-post |
-| Spec version | 0.2.1 |
+| Spec version | 0.2.2 |
 | Status | In review |
 | Template | 1.0.0 |
 | User story | As the owner, I want one tap on Save to store my entry once, also when the app or the engine stops in the middle, so that no bond and no payment ever stands there twice. |
@@ -21,7 +21,7 @@
 | Drafted by | AI (Claude, helper Builder 2); moved from `docs/planning/watchlist-sync.md` 0.4.0 |
 | Outline approval | the Developer, 2026-12-30 (line 13 of the audit report of tab 1: "a save is remembered for good"); the page itself PROVISIONAL |
 | Reviewer | pending |
-| Content hash | 64330f24660bb543389b2bb5412da26c02282ee005d044941fb4a9659836a472 |
+| Content hash | 7b5319c4c6d637a5c4b9b7d38f90f589875fdb83a56f9650d0d8ea204fad670d |
 
 ## 1. Goal and non-goals
 
@@ -49,7 +49,7 @@
 | FEAT-118.FR-002 | If a write was refused, then the engine shall keep no answer. | Must | DBC-53 | no | the owner can correct the form and try again | Implemented | test | AC-1 |
 | FEAT-118.FR-003 | If a key is not a UUID version 4 or was used for another request, then the engine shall refuse the write. | Must | DBC-53 | no | a key stands for one request | Implemented | test | AC-2 |
 | FEAT-118.FR-004 | The engine shall store a write and its answer in one transaction. | Must | DBC-53 | no | a stop in between leaves both or neither | Implemented | test | AC-3 |
-| FEAT-118.FR-005 | The engine shall keep an answer for 24 hours, also after a new start, and at most the newest 500. | Should | DBC-53 | no | long enough for a repeat, small on the phone | Implemented | test | AC-3 |
+| FEAT-118.FR-005 | The engine shall keep an answer for 24 hours, also after a new start. | Should | DBC-53 | no | long enough for a repeat | Implemented | test | AC-3 |
 | FEAT-118.FR-006 | When a watched bond is removed, the engine shall delete the kept answers that name its entry. | Must | DBC-32 | no | Remove leaves no trace | Implemented | test | AC-3 |
 
 ### Acceptance criteria
@@ -62,7 +62,7 @@
 
 | ID | Covers | Criterion |
 |---|---|---|
-| FEAT-118.XC-1 | performance (DBC-53) | Given more writes than the memory holds, when the next write is stored, then (1) only the newest 500 answers stay. |
+| FEAT-118.XC-1 | performance (DBC-53) | Given 1,000 answers of the same day, when the next write is stored, then (1) every answer of the last 24 hours stays. |
 | FEAT-118.XC-2 | SEC-01, SEC-15 (DBC-53) | Given a kept answer, when its request comes without the nonce of this start, then (1) the engine answers 401 and (2) the stored rows stay as they were. |
 | FEAT-118.XC-3 | SEC-05, SEC-09, SEC-18 (DBC-53) | Given a key that is wrong or used, when the engine refuses it, then (1) the answer holds a fixed code and a sentence, without the key, a table name or a statement, and (2) the text of the key never becomes a part of a statement. |
 | FEAT-118.XC-4 | SEC-03, SEC-11, SEC-12, SEC-14, SEC-20 (DBC-53) | Given a repeat, when it is answered, then (1) no website is asked, (2) no stored value changes, also not the hidden amounts, and (3) no kept row holds the nonce. The feature draws nothing of its own, so the preview of the app (SEC-12) stays as it is. |
@@ -72,7 +72,7 @@
 
 - **Copy and localisation:** no words on a screen; the words of a failed save belong to FEAT-042.
 - **Defaults, lists, notifications:** none — nothing is shown.
-- **Destructive actions:** old answers go away by age and number; a bond is never touched by that.
+- **Destructive actions:** old answers go away by age; a bond is never touched by that.
 
 ## 3. Edge cases
 
@@ -83,7 +83,7 @@
 | 3 | Permission | a request without the nonce is refused (XC-2) | Blocker |
 | 4 | Outside-call failure | none — a repeat asks no website (XC-4) | Not applicable (no outside call) |
 | 5 | Concurrency | two taps at the same moment: the second waits for the transaction of the first; other threads never join it (AC-3) | Blocker |
-| 6 | Boundary values | 23 hours, 25 hours, 500 answers (AC-3, XC-1) | Blocker |
+| 6 | Boundary values | 23 hours, 25 hours, 1,000 answers (AC-3, XC-1) | Blocker |
 | 7 | Malformed data | a key that is empty, too long or of another version (AC-2) | Blocker |
 | 8 | Timing and interruption | the engine stops before the answer is stored: neither the bond nor the answer is there (AC-3) | Blocker |
 | 9 | Special characters | a quotation mark in the key is refused (XC-3) | Blocker |
@@ -93,7 +93,7 @@
 | 13 | Blockers versus accepted risks | every blocker of this table has a test in §8 | Not applicable (a summary row) |
 | 14 | State check | a changed bond with an old If-Match is another request (AC-2) | Blocker |
 | 15 | Network loss mid-action | the hop stays on the phone; a lost answer is repeated (AC-3) | Blocker |
-| 16 | Scale limits | 500 answers (XC-1) | Blocker |
+| 16 | Scale limits | 1,000 answers in a day (XC-1) | Blocker |
 | 17 | Role change mid-session | none — one role | Not applicable (one role) |
 | 18 | Partial success | none — a save and its answer are one transaction (AC-3) | Not applicable (one transaction) |
 | 19 | Combined conditions | a repeat after a new start and after Remove: the kept answer is gone (AC-3) | Blocker |
@@ -218,7 +218,7 @@ flowchart LR
 | Abandonment and return | An answer nobody asks for goes away after 24 hours. |
 | Prerequisites | The nonce of this start and a key. |
 | Multi-actor steps | None — one owner. |
-| Timing and expiry | 24 hours, at most 500 answers. |
+| Timing and expiry | 24 hours. |
 | Reversal | A saved bond is removed with Remove; its kept answers go with it. |
 | Cross-device continuation | Not supported: the rows belong to one phone. |
 | End states | Stored once with its answer, or not stored; a refusal is not kept. |
@@ -250,7 +250,7 @@ The seven columns of `saved_answer`; definition, size, values and owner stand in
 
 ### History and deletion
 
-No history. A row goes after 24 hours, as one of more than 500, or with the bond it names.
+No history. A row goes after 24 hours or with the bond it names.
 
 ### Error paths, their tests and safe answers
 
@@ -268,7 +268,7 @@ Every automated case carries its number in the name of the test. The test data i
 | FEAT-118.TC-2 | AC-2 | negative | a stored bond | 1. Send another broker with the same key. 2. Send a change with it | 422 both times; one bond | integration | feature · automated | critical |
 | FEAT-118.TC-3 | AC-2 | negative | keys that are empty, short, too long or of version 1 | 1. Save with each key | 400; no bond | integration | feature · automated | critical |
 | FEAT-118.TC-4 | AC-1 | negative | a save that was refused for its risk | 1. Fetch a better rating. 2. Save with the same key | 201 | integration | feature · automated | critical |
-| FEAT-118.TC-5 | XC-1 | boundary | a memory of 3 answers | 1. Save 5 times. 2. Repeat the last and the first | the last is repeated, the first is judged anew | integration | feature · automated | critical |
+| FEAT-118.TC-5 | XC-1 | boundary | 1,000 newer answers of the same day | 1. Save. 2. Store 1,000 answers. 3. Save another. 4. Repeat the first | the first answer comes back | integration | feature · automated | critical |
 | FEAT-118.TC-6 | AC-3 | positive | databases of version 5, 4, 3 and 2 with bonds | 1. Start the new engine | every bond and every value is there | integration | feature · automated | critical |
 | FEAT-118.TC-7 | AC-3 | negative | the new table | 1. Write a wrong value into each column | the database refuses it | integration | feature · automated | critical |
 | FEAT-118.TC-8 | AC-3 | positive | a stored bond | 1. Start the engine again. 2. Send the save again | the first answer; one bond | integration | feature · automated | critical |
@@ -304,7 +304,7 @@ Every automated case carries its number in the name of the test. The test data i
 | TC-2 | pass | GitHub, `test_feat047_sync.py` | 2026-12-30 | the job engine-tests | commit 44ea417d7 |
 | TC-3 | pass | GitHub, `test_feat047_sync.py` | 2026-12-30 | the job engine-tests | commit 44ea417d7 |
 | TC-4 | pass | GitHub, `test_feat047_sync.py` | 2026-12-30 | the job engine-tests | commit 44ea417d7 |
-| TC-5 | pass | GitHub, `test_feat047_sync.py` | 2026-12-30 | the job engine-tests | commit 44ea417d7 |
+| TC-5 | not run | GitHub, `test_feat047_sync.py` | — | the job engine-tests | changed with CR-049; the result comes with the pull request |
 | TC-6 | pass | GitHub, `test_feat118_version_6.py` | 2026-12-30 | the job engine-tests | commit 44ea417d7 |
 | TC-7 | pass | GitHub, `test_feat118_version_6.py` | 2026-12-30 | the job engine-tests | commit 44ea417d7 |
 | TC-8 | pass | GitHub, `test_feat118_replays.py` | 2026-12-30 | the job engine-tests | commit 44ea417d7 |
@@ -337,6 +337,7 @@ Test Plan §9.10, 30 minutes on the practice app before the release that brings 
 |---|---|---|---|
 | 2026-12-30 | the Developer | A save is remembered in the database (line 13 of the audit report) | the engine forgot its answers when it stopped |
 | 2026-12-30 | Claude | One table, 24 hours, 500 rows, the same transaction (`design/db/adr/0019-a-save-is-remembered.md`) | no write without its answer |
+| 2026-12-30 | the Developer | The limit of 500 rows is dropped: an answer stays the full 24 hours (line 20 of the audit report, `design/db/adr/0020-a-failed-job-is-kept.md`) | the promise is 24 hours, not 500 answers |
 
 ### Assumptions
 
@@ -420,7 +421,7 @@ Version 6 of the database adds the empty table `saved_answer` (CR-047). No row o
 | Area | Impact | Decision |
 |---|---|---|
 | Tests | the tests of the upgrade expect version 6 | accept |
-| Stored data | at most 500 rows for 24 hours | accept |
+| Stored data | the writes of 24 hours | accept |
 | Security, privacy | a kept answer holds what the bond table holds; Remove deletes both | accept |
 | Old app versions | an older app cannot open a database of version 6; the safety copy is there | accept |
 
@@ -448,3 +449,4 @@ Decided by Claude for the Developer, 2026-12-30, PROVISIONAL.
 - **Version history:**
   1. 0.1.0 · 2026-12-30 · scaffold from the locked sources.
   2. 0.2.0 · 2026-12-30 · criteria and tests moved from `docs/planning/watchlist-sync.md` 0.4.0 with their numbers; new are XC-2 to XC-5 and TC-16 to TC-18.
+  3. 0.2.2 · 2026-12-30 · the limit of 500 answers is dropped (FR-005, XC-1, TC-5; CR-049).

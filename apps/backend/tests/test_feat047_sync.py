@@ -4,6 +4,7 @@ import uuid
 import pytest
 from backend.src.features.sync import round as rounds
 from backend.src.features.sync.gateways.client import SourceFailed
+from backend.src.shared.db import answers
 from stored import CODES, ISIN, MERGED, OWNER, Listed, d, rated, whole_bond
 from watchlist_help import isin_of, tap
 
@@ -203,14 +204,17 @@ def test_FEAT118_AC1_TC4_a_refusal_is_not_remembered(engine):
     assert engine.save(key=KEY, risk="raised").status_code == 201
 
 
-def test_FEAT118_XC1_TC5_the_memory_of_the_answers_stays_small(engine, monkeypatch):
-    monkeypatch.setattr("backend.src.shared.db.answers.KEPT", 3)
+def test_FEAT118_XC1_TC5_every_answer_of_the_day_stays_however_many_there_are(engine):
     engine.fetch(whole_bond("nsdl", GOOD))
-    keys = [tap(n) for n in range(5)]
-    for n, key in enumerate(keys):
-        assert engine.save(key=key, broker=f"Broker {n}").status_code == 201
-    assert engine.save(key=keys[-1], broker="Broker 4").status_code == 201
-    assert engine.save(key=keys[0], broker="Broker 0").status_code == 409
+    first = engine.save(key=KEY)
+    now = answers.time_ms()
+    with engine.phone.database.write() as conn:
+        for n in range(1000):
+            answers.keep(conn, tap(100 + n), answers.SavedAnswer("a" * 64, 204, None), now)
+    assert engine.save(broker="Grip").status_code == 201
+    again = engine.save(key=KEY)
+    assert (again.status_code, again.data) == (201, first.data)
+    assert engine.rows("SELECT count(*) FROM saved_answer") == [(1002,)]
 
 
 BOTH = {"exchange": "BSE, NSE"}

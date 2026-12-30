@@ -2,7 +2,7 @@
   "id": "backend-query-index-map",
   "kind": "query_index_map",
   "checkpoint": "S5-L5-9.2",
-  "version": "1.5.0+answers-in-the-database",
+  "version": "1.6.0+failed-jobs-are-kept",
   "generated_by": "tools/be-design/gen_query_index_map.py",
   "data": "DB lane P3 heavy 10-year load (random.seed(1)): 400 companies / instruments / positions, 250 holdings × 120 months = 30,000 payments, ~5,400 alerts, 20,000 change-log rows",
   "sqlite": "3.46.1",
@@ -558,19 +558,7 @@
         "none"
       ],
       "full_scan": true,
-      "why_ok": "at most 500 rows: scan"
-    },
-    {
-      "id": "R45",
-      "repository_method": "saved_answer.clean_many",
-      "used_by": "every operation with an Idempotency-Key: all but the 500 newest answers",
-      "sql": "DELETE FROM saved_answer WHERE idempotency_key IN (SELECT idempotency_key FROM saved_answer ORDER BY answered_at DESC, rowid DESC LIMIT -1 OFFSET 500)",
-      "plan": "SEARCH saved_answer USING COVERING INDEX sqlite_autoindex_saved_answer_1 (idempotency_key=?) | LIST SUBQUERY 1 | SCAN saved_answer | USE TEMP B-TREE FOR ORDER BY",
-      "indexes": [
-        "sqlite_autoindex_saved_answer_1"
-      ],
-      "full_scan": true,
-      "why_ok": "at most 500 rows: scan"
+      "why_ok": "the writes of one day: scan"
     },
     {
       "id": "R46",
@@ -582,7 +570,43 @@
         "none"
       ],
       "full_scan": true,
-      "why_ok": "at most 500 rows: scan"
+      "why_ok": "the writes of one day: scan"
+    },
+    {
+      "id": "R47",
+      "repository_method": "failed_job.keep",
+      "used_by": "Sync and the reading of the trading days: a run that was given up",
+      "sql": "INSERT INTO failed_job (job_key, job_type, attempt_number, error_code, failed_at) VALUES (:k, 'sync', 1, 'websites', :now) ON CONFLICT (job_key) DO UPDATE SET attempt_number = attempt_number + excluded.attempt_number, error_code = excluded.error_code, failed_at = excluded.failed_at",
+      "plan": "",
+      "indexes": [
+        "none"
+      ],
+      "full_scan": false,
+      "why_ok": ""
+    },
+    {
+      "id": "R48",
+      "repository_method": "failed_job.forget",
+      "used_by": "Sync and the reading of the trading days: a good run",
+      "sql": "DELETE FROM failed_job WHERE job_type = 'sync'",
+      "plan": "SCAN failed_job",
+      "indexes": [
+        "none"
+      ],
+      "full_scan": true,
+      "why_ok": "a few rows: scan"
+    },
+    {
+      "id": "R49",
+      "repository_method": "failed_job.clean",
+      "used_by": "start of the engine: rows older than 30 days",
+      "sql": "DELETE FROM failed_job WHERE abs(:now - failed_at) > 2592000000",
+      "plan": "SCAN failed_job",
+      "indexes": [
+        "none"
+      ],
+      "full_scan": true,
+      "why_ok": "a few rows: scan"
     }
   ],
   "unexplained_full_scans": []

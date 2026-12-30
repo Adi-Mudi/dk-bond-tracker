@@ -11,7 +11,7 @@ import contextlib, io, json, os, re, runpy, sqlite3, sys
 W = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 P = lambda *a: os.path.join(W, *a)
 OUT = P("design/backend/data-access/query-index-map.json")
-VER = "1.5.0+answers-in-the-database"
+VER = "1.6.0+failed-jobs-are-kept"
 
 argv = sys.argv[:]
 sys.argv = ["p3_workload.py", P("design/db/erd/physical_erd.json")]
@@ -128,11 +128,15 @@ Q = [
  ("R43", "saved_answer.find", "every operation with an Idempotency-Key: the answer of the first request (FEAT-118)",
   "SELECT request_digest, answer_status, answer_body, version_tag, location FROM saved_answer WHERE idempotency_key = :k", {"k": "00000000-0000-4000-8000-000000000000"}, ""),
  ("R44", "saved_answer.clean", "every operation with an Idempotency-Key: answers older than a day",
-  "DELETE FROM saved_answer WHERE abs(:now - answered_at) > 86400000", {"now": 1}, "at most 500 rows: scan"),
- ("R45", "saved_answer.clean_many", "every operation with an Idempotency-Key: all but the 500 newest answers",
-  "DELETE FROM saved_answer WHERE idempotency_key IN (SELECT idempotency_key FROM saved_answer ORDER BY answered_at DESC, rowid DESC LIMIT -1 OFFSET 500)", {}, "at most 500 rows: scan"),
+  "DELETE FROM saved_answer WHERE abs(:now - answered_at) > 86400000", {"now": 1}, "the writes of one day: scan"),
  ("R46", "saved_answer.forget", "deleteWatchBond: the answers that name the entry (DBC-32)",
-  "DELETE FROM saved_answer WHERE instr(answer_body, :b) > 0", {"b": U("B", 7)}, "at most 500 rows: scan"),
+  "DELETE FROM saved_answer WHERE instr(answer_body, :b) > 0", {"b": U("B", 7)}, "the writes of one day: scan"),
+ ("R47", "failed_job.keep", "Sync and the reading of the trading days: a run that was given up",
+  "INSERT INTO failed_job (job_key, job_type, attempt_number, error_code, failed_at) VALUES (:k, 'sync', 1, 'websites', :now) ON CONFLICT (job_key) DO UPDATE SET attempt_number = attempt_number + excluded.attempt_number, error_code = excluded.error_code, failed_at = excluded.failed_at", {"k": "00000000-0000-4000-8000-000000000000", "now": 1}, ""),
+ ("R48", "failed_job.forget", "Sync and the reading of the trading days: a good run",
+  "DELETE FROM failed_job WHERE job_type = 'sync'", {}, "a few rows: scan"),
+ ("R49", "failed_job.clean", "start of the engine: rows older than 30 days",
+  "DELETE FROM failed_job WHERE abs(:now - failed_at) > 2592000000", {"now": 1}, "a few rows: scan"),
 ]
 
 def plan(sql, p):

@@ -10,6 +10,7 @@ from typing import TYPE_CHECKING, Literal
 from backend.src.features.sync import repository, storing
 from backend.src.shared import logging as log
 from backend.src.shared.errors import AppError, NoInternet, RateLimited
+from backend.src.shared.jobs import Fault, Job, Turn
 
 if TYPE_CHECKING:
     from backend.src.features.sync.rules import BondFacts
@@ -17,6 +18,8 @@ if TYPE_CHECKING:
 
 WAIT_S = 60
 JOB = "sync"
+LEASE_S = 120.0  # one bond needs at most the 30 s of its websites and the storing
+CODES = {"noInternet": "noInternet", "websites": "websites", "internal": "internalError"}
 Failure = Literal["noInternet", "websites", "internal"]
 State = Literal["synced", "syncing", "success", "failure"]
 
@@ -42,14 +45,17 @@ class SyncRound:
         self._guard = threading.Lock()
         self._state: SyncState | None = None
         self._ended = 0.0
-        self.worker: threading.Thread | None = None
+        self._job = Job(database, JOB, "sync", LEASE_S, lambda: time.monotonic())
 
     def state(self) -> SyncState:
         with self._guard:
             return self._now()
 
-    def start(self) -> SyncState:
-        """Starts a Sync, or answers with the one that runs. Too early after the last one it says how long to wait."""
+    def start(self, key: str) -> SyncState:
+        """Starts a Sync, or answers with the one that runs. Too early after the last one it says how long to wait.
+
+        `key` is the number of the tap: the kept answer of FEAT-118 stops a second Sync for one tap. The Sync begins
+        when that answer is stored; when it cannot be stored, there is no Sync."""
         with self._guard:
             now = self._now()
             if now.state == "syncing":
@@ -58,14 +64,21 @@ class SyncRound:
                 raise RateLimited(now.wait_seconds)
             with self._database.read() as conn:
                 bonds = repository.watched_isins(conn)
-            self._state = SyncState("syncing", now.last_fetched, total=len(bonds))
-            self.worker = threading.Thread(target=self._run, args=(bonds,), name="sync", daemon=True)
-            self.worker.start()
-            return self._state
+            before = self._state
+            began = SyncState("syncing", now.last_fetched, total=len(bonds))
+            if self._job.start(key, lambda turn: self._run(turn, bonds), lambda: self._go_back(before)):
+                self._state = began
+            return self._state or began
+
+    def _go_back(self, before: SyncState | None) -> None:
+        with self._guard:
+            self._state = before
 
     def _now(self) -> SyncState:
         if self._state is None:
             self._state = self._after_a_start()
+        if self._state.state == "syncing" and not self._job.running():  # it hung, or its thread broke off
+            self._state = replace(self._state, state="failure", failure="internal")
         left = self._ended + WAIT_S - time.monotonic() if self._ended else 0.0
         return replace(self._state, wait_seconds=max(0, min(WAIT_S, int(left) + (left > 0))))
 
@@ -76,10 +89,11 @@ class SyncRound:
         at = dt.datetime.fromtimestamp(good / 1000, dt.UTC) if good else None
         return SyncState("failure", at, failure="websites") if failed and failed >= bonds else SyncState("synced", at)
 
-    def _run(self, bonds: list[str]) -> None:
+    def _run(self, turn: Turn, bonds: list[str]) -> Fault | None:
         began, faults, fault = time.monotonic(), 0, None
         for isin in bonds:
             found = self._ask(isin)
+            self._job.step(turn)
             faults += found is not None
             fault = found or fault
             with self._guard:
@@ -87,18 +101,17 @@ class SyncRound:
                 self._state = replace(self._state, done=self._state.done + 1)
             if found == "noInternet":
                 break
-        self._end(bonds, faults, fault, began)
+        bad = fault == "noInternet" or (bool(bonds) and faults >= len(bonds))
+        self._end(bonds, faults, fault if bad else None, began)
         if fault != "noInternet":
             self._then()
+        return Fault(CODES[fault]) if bad and fault else None
 
     def _end(self, bonds: list[str], faults: int, fault: Failure | None, began: float) -> None:
-        bad = fault == "noInternet" or (bool(bonds) and faults >= len(bonds))
         with self._guard:
             old = self._state or SyncState("syncing")
-            at = old.last_fetched if bad else storing.now()
-            self._state = replace(
-                old, state="failure" if bad else "success", failure=fault if bad else None, last_fetched=at
-            )
+            at = old.last_fetched if fault else storing.now()
+            self._state = replace(old, state="failure" if fault else "success", failure=fault, last_fetched=at)
             self._ended = time.monotonic()
         log.event(
             "job_finished",

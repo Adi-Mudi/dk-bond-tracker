@@ -19,6 +19,7 @@ from backend.src.features.sync.market import Market
 from backend.src.features.sync.round import SyncRound
 from backend.src.features.watchlist.controller import add_watchlist
 from backend.src.features.watchlist.service import WatchlistService
+from backend.src.shared import jobs
 from backend.src.shared import logging as log
 from backend.src.shared.config import BIND_HOST, ConfigError, Settings
 from backend.src.shared.db import Database, StorageFull
@@ -67,6 +68,7 @@ def build(settings: Settings, changelog: Path, transport: "web_client.BaseTransp
     database = Database(settings.data_dir / "bonds.db", changelog)
     maintenance.first_start(database)  # the old-app import, the migrations, the starting rows (FEAT-236)
     storing.clean_up(database, storing.now())  # the bonds only looked up (FEAT-237 XC-14)
+    jobs.clean_up(database)
     log.event(
         "engine_started",
         buildType=settings.build,

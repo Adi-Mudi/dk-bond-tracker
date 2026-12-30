@@ -2,20 +2,20 @@
  "id": "dk_bond_tracker_global_rtm_20261130",
  "kind": "global_rtm",
  "title": "DK Bond Tracker — Global RTM (single traceability matrix)",
- "version": "1.8.0-dev.1+one-save-once",
+ "version": "1.8.0-dev.2+failed-jobs-are-kept",
  "status": "draft",
  "project": "dk-bond-tracker",
  "source": "docs/planning/dk_bond_tracker_global_prd_20261130.json (computed trace from test_bindings)",
  "derived_from": "Developer Q4: single global RTM after consolidation (2026-11-30); ISO/IEC/IEEE 29148 computed traceability — requirement ↔ test_case with area routing",
  "totals": {
-  "rows": 362,
+  "rows": 363,
   "areas": 12,
-  "requirements": 362,
-  "test_cases": 362,
-  "bindings": 362,
-  "covered_requirements": 362,
+  "requirements": 363,
+  "test_cases": 363,
+  "bindings": 363,
+  "covered_requirements": 363,
   "uncovered_requirements": 0,
-  "covered": 362,
+  "covered": 363,
   "uncovered": 0,
   "superseded": 4,
   "on_hold": 4
@@ -4465,6 +4465,22 @@
    ]
   },
   {
+   "requirement_id": "DBC-55",
+   "area": "Core data rules",
+   "requirement_text": "A Sync and a reading of the trading days SHALL start only by a tap and only after the write of that tap is stored. A run without a step for the time of its lease SHALL count as dead and never block the next tap. A run that was given up SHALL be kept with its key, its number of tries, a fixed code and the time, without an ISIN, until the next good run and at most 30 days. A kept run SHALL never start by itself.",
+   "test_case_id": "TC-DBC-55",
+   "covers": "full",
+   "acceptance_count": 4,
+   "phase": "MVP",
+   "status": "accepted",
+   "contract_items": [
+    "refreshWatchlist",
+    "getSyncState",
+    "lookupIsin",
+    "getLiquidity"
+   ]
+  },
+  {
    "requirement_id": "DBC-H1",
    "area": "Core data rules",
    "requirement_text": "Re-buy (top-up) of the same ISIN — many purchases per Bond Position, with the company limit applied to the running total.",
@@ -4764,6 +4780,10 @@
   {
    "date": "2026-12-30",
    "note": "Line 13 of the audit report of tab 1, CR-047. New: DBC-53, DBC-54."
+  },
+  {
+   "date": "2026-12-30",
+   "note": "Line 20 of the audit report of tab 1, CR-049. New: DBC-55."
   }
  ],
  "traceability_note": "contract_items (2026-12-17, contract checklist S11-L2-4.1): each requirement links to its contract operations — from design/backend/inputs/coverage.csv for screen requirements and design/db/coverage/business-rules.csv for core data rules (DBC-*)."

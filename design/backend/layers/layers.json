@@ -2,7 +2,7 @@
  "id": "backend_layers",
  "kind": "backend_design_layers",
  "title": "Backend Stage 1 — Layers: pass 1 outline record",
- "version": "2.5.0+answers-in-the-database",
+ "version": "2.6.0+failed-jobs-are-kept",
  "status": "draft — pass 1 outline, audited; waiting for the Developer's pass 1 lock signature",
  "stage": 1,
  "pass": 1,
@@ -281,7 +281,7 @@
    "note": "holds the Job scheduler door: midnight Job Run, watchlist expiry, alert rules, update check, feedback retry, first start"
   }
  ],
- "table_owner_rule": "21 tables: 18 have exactly one owning feature; saved_answer is written only by the shared write door (shared/http/writes.py with shared/db/answers.py; cross-cutting, no feature owner); app_settings is one singleton row split by column group (Google connection columns → oauth, backup columns → backup, watchlist_sort → watchlist, all other columns → settings); change_log is written only by the shared audit recorder (cross-cutting, no feature owner). Only the owner's repository writes a table; another feature changes it only by calling the owner's service, and reads it only through named SELECT-only projections in its own repository (never by importing the owner's repository). Checked by tools/be-design/gen_plans.py: every write in the contract reaches its owner through the allowed calls (ownership problems 0; the generator fails otherwise).",
+ "table_owner_rule": "22 tables: 18 have exactly one owning feature; saved_answer is written only by the shared write door (shared/http/writes.py with shared/db/answers.py; cross-cutting, no feature owner); failed_job is written only by the shared rule of the jobs (shared/jobs.py with shared/db/failed_jobs.py; cross-cutting, no feature owner); app_settings is one singleton row split by column group (Google connection columns → oauth, backup columns → backup, watchlist_sort → watchlist, all other columns → settings); change_log is written only by the shared audit recorder (cross-cutting, no feature owner). Only the owner's repository writes a table; another feature changes it only by calling the owner's service, and reads it only through named SELECT-only projections in its own repository (never by importing the owner's repository). Checked by tools/be-design/gen_plans.py: every write in the contract reaches its owner through the allowed calls (ownership problems 0; the generator fails otherwise).",
  "transaction_rule_outline": "The first service called by the door owns the unit of work; services it calls join that transaction and never commit on their own (detail in pass 2, checkpoint 4.18).",
  "shared_kernel": {
   "path": "apps/backend/src/shared/",
@@ -411,6 +411,11 @@
    "date": "2026-12-30",
    "version": "2.5.0",
    "note": "CR-047: the table saved_answer keeps the answer of each write with its Idempotency-Key; the shared write door owns it, no feature does"
+  },
+  {
+   "date": "2026-12-30",
+   "version": "2.6.0",
+   "note": "CR-049: the table failed_job keeps the Sync and the readings of trading days that were given up; the shared rule of the jobs owns it, no feature does"
   }
  ],
  "generated_from_this_record": [

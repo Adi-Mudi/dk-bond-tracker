@@ -46,6 +46,7 @@ Engine-independent rules (naming, money, time, keys) were locked at the L0 gate 
 - **`id` exceptions** (all deliberate):
   - subtype tables `watchlist_entry` and `holding` use the supertype key `bond_position_id` as their primary key (one-to-one);
   - `saved_answer` uses the key of the request (`idempotency_key`, a UUID the app makes) as its primary key: the row has no other identity (CR-047);
+  - `failed_job` uses the key of the run (`job_key`: the number of the tap, or the trading day) as its primary key, so a second fault of the same run is the same row (CR-049);
   - the junction `source_snapshot` uses the composite key (`fetch_run_id`, `bond_instrument_id`, `data_source_id`).
   - Every other table uses `id`.
 - **Code values** are stored **exactly as the signed contract enum** (DBC-20), never display labels. The contract mixes styles (camelCase `earlyExit`, snake_case `corporate_bond`, PascalCase `Danger`), and the database keeps them verbatim, so the API needs no mapping. They are stable: a value is never renamed, only added. Every list and every meaning is in `coverage/code-lists.csv`.

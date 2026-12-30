@@ -19,12 +19,12 @@ FOREIGN = (
     "legacy-bonds.db",
     "legacy-bonds-1780000000000.db",
     "bonds.before-v1.db",
-    "bonds.before-v7.db",
+    "bonds.before-v8.db",
     "bonds.before-v03.db",
-    "bonds.before-v6.db.bak",
-    "bonds.before-v6 (1).db",
-    "my-bonds.before-v6.db",
-    "backup/bonds.before-v6.db",
+    "bonds.before-v7.db.bak",
+    "bonds.before-v7 (1).db",
+    "my-bonds.before-v7.db",
+    "backup/bonds.before-v7.db",
 )
 
 
@@ -36,7 +36,7 @@ def start(folder, at, changelog=CHANGELOG):
 def updated(version_2):  # noqa: F811 - the fixture
     """The first start after the update; the copy holds version 2."""
     start(version_2, UPDATED)
-    assert version(version_2 / "bonds.before-v6.db") == 2
+    assert version(version_2 / "bonds.before-v7.db") == 2
     return version_2
 
 
@@ -51,16 +51,16 @@ def copies(folder):
 )
 def test_FEAT237_XC15_TC103_the_copy_goes_after_30_full_days(updated, after, stays):
     before = content(updated / "bonds.db")
-    kept = (updated / "bonds.before-v6.db").read_bytes()
+    kept = (updated / "bonds.before-v7.db").read_bytes()
     start(updated, UPDATED + after)
-    assert (updated / "bonds.before-v6.db").exists() is stays
+    assert (updated / "bonds.before-v7.db").exists() is stays
     assert (copies(updated) == []) is not stays
-    assert not stays or (updated / "bonds.before-v6.db").read_bytes() == kept
+    assert not stays or (updated / "bonds.before-v7.db").read_bytes() == kept
     assert content(updated / "bonds.db") == before
 
 
 def test_FEAT237_XC15_TC103_a_new_file_date_changes_nothing(updated):
-    copy = updated / "bonds.before-v6.db"
+    copy = updated / "bonds.before-v7.db"
     shutil.copy(copy, updated / "other")
     (updated / "other").replace(copy)
     start(updated, UPDATED + DAYS_30)
@@ -87,7 +87,7 @@ UNREADABLE = {
 @pytest.mark.parametrize("since", UNREADABLE.values(), ids=UNREADABLE)
 def test_FEAT237_XC15_TC104_an_unknown_time_starts_the_30_days_now(updated, since):
     """Also the copy of an earlier app version, which wrote no time."""
-    copy, sign = updated / "bonds.before-v6.db", updated / "bonds.before-v6.since"
+    copy, sign = updated / "bonds.before-v7.db", updated / "bonds.before-v7.since"
     sign.unlink() if since is None else sign.write_bytes(since)
     later = UPDATED + dt.timedelta(days=100)
     start(updated, later)
@@ -99,22 +99,22 @@ def test_FEAT237_XC15_TC104_an_unknown_time_starts_the_30_days_now(updated, sinc
 
 
 def test_FEAT237_XC15_TC104_a_stop_while_the_time_is_written_leaves_no_half_time(updated, monkeypatch):
-    sign = updated / "bonds.before-v6.since"
+    sign = updated / "bonds.before-v7.since"
     sign.unlink()
     monkeypatch.setattr("backend.src.features.maintenance.safety_copy.os.replace", lambda *_: 1 // 0)
     start(updated, UPDATED + dt.timedelta(days=1))
     assert not sign.exists()
     monkeypatch.undo()
     start(updated, UPDATED + dt.timedelta(days=2))
-    assert copies(updated) == ["bonds.before-v6.db", "bonds.before-v6.since"]
+    assert copies(updated) == ["bonds.before-v7.db", "bonds.before-v7.since"]
     start(updated, UPDATED + dt.timedelta(days=2) + DAYS_30 - MS)
-    assert (updated / "bonds.before-v6.db").exists()
+    assert (updated / "bonds.before-v7.db").exists()
 
 
 def test_FEAT237_XC15_TC104_the_clock_goes_back(updated):
     for at in (UPDATED - dt.timedelta(days=4000), UPDATED - MS, UPDATED + dt.timedelta(days=1)):
         start(updated, at)
-        assert (updated / "bonds.before-v6.db").exists()
+        assert (updated / "bonds.before-v7.db").exists()
 
 
 def test_FEAT237_XC15_TC104_each_copy_has_its_own_30_days(tmp_path):
@@ -131,17 +131,17 @@ def test_FEAT237_XC15_TC104_each_copy_has_its_own_30_days(tmp_path):
     ):
         start(tmp_path, at)
         seen[name] = [name for name in copies(tmp_path) if name.endswith(".db")]
-    second = ["bonds.before-v6.db"]
+    second = ["bonds.before-v7.db"]
     assert seen == {"29 days": ["bonds.before-v2.db", *second], "first": second, "39 days": second, "second": []}
 
 
 def test_FEAT237_XC15_TC104_a_second_update_begins_the_30_days_again(updated):
     """The owner put the copy back; the time of the first update may not delete the new copy."""
-    copy = updated / "bonds.before-v6.db"
+    copy = updated / "bonds.before-v7.db"
     shutil.copy(copy, updated / "bonds.db")
     again = UPDATED + dt.timedelta(days=60)
     start(updated, again)
-    assert (version(updated / "bonds.db"), copy.exists()) == (6, True)
+    assert (version(updated / "bonds.db"), copy.exists()) == (7, True)
     start(updated, again + DAYS_30 - MS)
     assert copy.exists()
     start(updated, again + DAYS_30)
@@ -149,7 +149,7 @@ def test_FEAT237_XC15_TC104_a_second_update_begins_the_30_days_again(updated):
 
 
 def test_FEAT237_XC15_TC104_a_stop_between_the_new_copy_and_its_time_keeps_it(updated, monkeypatch):
-    copy = updated / "bonds.before-v6.db"
+    copy = updated / "bonds.before-v7.db"
     shutil.copy(copy, updated / "bonds.db")
     monkeypatch.setattr("backend.src.shared.db.migrate.open_db", lambda *_: 1 // 0)
     with pytest.raises(ZeroDivisionError):
@@ -172,7 +172,7 @@ def damage(file):
 
 def test_FEAT237_XC15_TC105_a_damaged_database_keeps_the_copy(updated):
     """The check of every start finds the damage, before the copy is looked at."""
-    file, copy = updated / "bonds.db", updated / "bonds.before-v6.db"
+    file, copy = updated / "bonds.db", updated / "bonds.before-v7.db"
     good = file.read_bytes()
     damage(file)
     with pytest.raises(migrate.MigrationError, match="damaged"):
@@ -187,14 +187,14 @@ def test_FEAT237_XC15_TC105_a_damaged_database_keeps_the_copy(updated):
 def test_FEAT237_XC15_TC105_an_unhealthy_database_keeps_the_copy(updated, monkeypatch, log_lines, check):
     monkeypatch.setattr(Database, "failed_check", lambda _: check)
     start(updated, UPDATED + DAYS_30)
-    assert (updated / "bonds.before-v6.db").exists()
+    assert (updated / "bonds.before-v7.db").exists()
     lines = log_lines()
     assert lines.count('"job_failed"') == 1
     assert str(updated) not in lines
 
 
 def test_FEAT237_XC15_TC106_a_locked_file_stays_and_goes_at_the_next_start(updated, monkeypatch, log_lines):
-    copy, unlink = updated / "bonds.before-v6.db", Path.unlink
+    copy, unlink = updated / "bonds.before-v7.db", Path.unlink
 
     def locked(path, missing_ok=False):
         if path == copy:
@@ -216,17 +216,17 @@ def test_FEAT237_XC15_TC106_a_locked_file_stays_and_goes_at_the_next_start(updat
 
 def test_FEAT237_XC15_TC106_only_the_exact_names_go(updated):
     (updated / "backup").mkdir()
-    whole = (updated / "bonds.before-v6.db").read_bytes()
+    whole = (updated / "bonds.before-v7.db").read_bytes()
     for name in FOREIGN:
         (updated / name).write_bytes(whole)
     for side in ("-wal", "-shm", "-journal"):
-        (updated / f"bonds.before-v6.db{side}").write_bytes(b"")
+        (updated / f"bonds.before-v7.db{side}").write_bytes(b"")
     start(updated, UPDATED + DAYS_30)
     assert [name for name in FOREIGN if (updated / name).read_bytes() != whole] == []
     own = {
-        "bonds.before-v6.db",
-        "bonds.before-v6.since",
-        *(f"bonds.before-v6.db{x}" for x in ("-wal", "-shm", "-journal")),
+        "bonds.before-v7.db",
+        "bonds.before-v7.since",
+        *(f"bonds.before-v7.db{x}" for x in ("-wal", "-shm", "-journal")),
     }
     assert not own & {file.name for file in updated.iterdir()}
     assert (updated / "bonds.db").exists()
@@ -237,7 +237,7 @@ def test_FEAT237_XC15_TC106_a_folder_with_the_name_of_the_copy_does_not_stop_the
     start(updated, UPDATED)
     start(updated, UPDATED + DAYS_30)
     assert (updated / "bonds.before-v2.db").is_dir()
-    assert not (updated / "bonds.before-v6.db").exists()
+    assert not (updated / "bonds.before-v7.db").exists()
 
 
 def test_FEAT237_XC15_TC106_without_a_copy_nothing_is_written(tmp_path):

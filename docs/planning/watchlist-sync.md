@@ -3,11 +3,11 @@
 | | |
 |---|---|
 | Features | FEAT-042 Error/offline + Retry (save/move/load) · FEAT-047 Manual Sync · FEAT-118 has its own page since 0.5.0: `docs/specs/FEAT-118.md` |
-| Spec version | 0.5.0 · 2026-12-30 · Draft, PROVISIONAL (final signature at step 6.2) |
+| Spec version | 0.6.0 · 2026-12-30 · Draft, PROVISIONAL (final signature at step 6.2) |
 | Order | the Developer, 2026-12-27: "All the design is good . lock And complete the watch list." (FE-D-34). One short spec for each feature group. Sync shows what changed: FE-D-51 (the Developer, 2026-12-28) |
 | Design | `design/frontend/stitch/confirmed/watchlist/watchlist_final_design_v2.7.html` (FE-D-35) counts first; then `watchlist_page_full.html`, `watchlist_add_form_full.html` |
 | Contract | `refreshWatchlist`, `getSyncState`, `getBonds`, `getWatchDetail`, `markChangesSeen`, `createBond`, `updateBond`, `deleteWatchBond` — `contracts/openapi.yaml` |
-| Requirements | WL-H2, WL-H7, WL-X2, WL-X5 · DBC-12, DBC-39, DBC-51 |
+| Requirements | WL-H2, WL-H7, WL-X2, WL-X5 · DBC-12, DBC-39, DBC-51, DBC-55 |
 | Drafted by | AI (Claude, helper Builder 2) |
 
 The owner asks the bond websites for all watched bonds with one tap, always sees the saved bonds, and never loses or doubles an entry when something fails.
@@ -40,6 +40,11 @@ The owner asks the bond websites for all watched bonds with one tap, always sees
 | FEAT-047.XC-3 | Given "Details opened" is sent again with the same key, then it is stored once; given the bond is gone, then the answer is 404. |
 | FEAT-047.XC-4 | Given a database of an older version, when it is upgraded to version 5, then every row stays; the database refuses a wrong moment. |
 | FEAT-047.XC-5 | Given 360 dp and letters at 200 percent, then the blue line, "New" and the values before and now are not cut. |
+| FEAT-047.XC-6 | Given Sync is tapped, then it begins only when the tap and its answer are stored; when they cannot be stored, no Sync begins and the state stays as it was. |
+| FEAT-047.XC-7 | Given the same tap is sent twice, then there is one Sync; given two Syncs find the same facts, then the bonds are the same after the second. |
+| FEAT-047.XC-8 | Given a Sync makes no step for 120 seconds, then it counts as failed, the next tap starts a new one, and the late one changes the state no more. After a stop of the app nothing starts by itself. |
+| FEAT-047.XC-9 | Given a Sync was given up, then its key, its tries, a fixed code and the time are kept without an ISIN, until the next good Sync and at most 30 days. |
+| FEAT-047.XC-10 | Given a database of the versions 2 to 6, when it is upgraded to version 7, then every bond and every value stays; the table refuses a wrong row. |
 
 ## Test cases
 
@@ -83,6 +88,16 @@ Each one runs with every commit. The words are the name of the test.
 | FEAT-047.TC-51 | AC-7 | a change in the millisecond of the look is new | engine |
 | FEAT-047.TC-52 | AC-6 | a clock that goes back hides no change | engine |
 | FEAT-047.TC-53 | XC-4 | 500 bonds and 10,000 payments upgrade in time | engine |
+| FEAT-047.TC-60 | XC-6 | the sync begins only when the answer of the tap is stored | engine |
+| FEAT-047.TC-61 | XC-6 | without a stored answer there is no sync | engine |
+| FEAT-047.TC-62 | XC-7 | one tap is one sync and two syncs leave the same | engine |
+| FEAT-047.TC-63 | XC-8 | a sync that hangs is given up and the next tap works | engine |
+| FEAT-047.TC-64 | XC-8 | after a stop nothing blocks and nothing starts by itself | engine |
+| FEAT-047.TC-65 | XC-9 | a failed sync is kept until the next good one | engine |
+| FEAT-047.TC-66 | XC-9 | a failed job goes after 30 days | engine |
+| FEAT-047.TC-70 | XC-10 | an upgrade keeps every bond and every value | engine |
+| FEAT-047.TC-71 | XC-10 | the table refuses a wrong row | engine |
+| FEAT-047.TC-72 | XC-8 | a job runs once at a time and a fault frees it | engine |
 | FEAT-047.TC-31 | AC-1 | Sync turns, then reads the list again | app |
 | FEAT-047.TC-32 | AC-2 | a second Sync within a minute | app |
 | FEAT-047.TC-33 | AC-3 | Sync failed, the bonds stay | app |

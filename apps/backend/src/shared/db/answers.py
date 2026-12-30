@@ -8,7 +8,6 @@ import time
 from dataclasses import dataclass
 
 KEPT_MS = 24 * 60 * 60 * 1000
-KEPT = 500
 
 
 @dataclass(frozen=True)
@@ -25,14 +24,8 @@ def time_ms() -> int:
 
 
 def clean(conn: sqlite3.Connection, now_ms: int) -> int:
-    """Takes away what is older than a day, also after a change of the clock, and all but the newest answers."""
-    old = conn.execute("DELETE FROM saved_answer WHERE abs(? - answered_at) > ?", (now_ms, KEPT_MS)).rowcount
-    many = conn.execute(
-        "DELETE FROM saved_answer WHERE idempotency_key IN"
-        " (SELECT idempotency_key FROM saved_answer ORDER BY answered_at DESC, rowid DESC LIMIT -1 OFFSET ?)",
-        (KEPT,),
-    ).rowcount
-    return old + many
+    """Takes away what is older than a day, also after a change of the clock. Nothing younger goes, however many."""
+    return conn.execute("DELETE FROM saved_answer WHERE abs(? - answered_at) > ?", (now_ms, KEPT_MS)).rowcount
 
 
 def find(conn: sqlite3.Connection, key: str) -> SavedAnswer | None:

@@ -1,0 +1,131 @@
+"""The one rule for work beside the requests: Sync and the reading of the trading days (ADR-0020).
+
+A job starts only by a tap, after the transaction of that tap is stored. It runs once at a time. Its right to run ends
+when no step was done for the time of its lease, so a job that hangs never blocks the next tap; when the app stops, the
+right is gone with it. A run that was missed is skipped: nothing is made up for, the next tap starts anew."""
+
+import threading
+import time
+from collections.abc import Callable
+from dataclasses import dataclass
+from typing import TYPE_CHECKING
+
+from backend.src.shared import logging as log
+from backend.src.shared.db import answers, failed_jobs
+
+if TYPE_CHECKING:
+    from backend.src.shared.db import Database
+
+
+class LeaseLost(Exception):
+    """This run took too long and was given up. Another one may be running: it does nothing more."""
+
+
+@dataclass(frozen=True)
+class Fault:
+    """Why a job was given up, and after how many tries. Without its own key it is the key of the run."""
+
+    code: str
+    attempts: int = 1
+    key: str | None = None
+
+
+@dataclass(eq=False)
+class Turn:
+    key: str
+    alive_at: float
+
+
+def nothing() -> None:
+    return None
+
+
+class Job:
+    def __init__(
+        self, database: "Database", name: str, thread: str, lease_s: float, clock: Callable[[], float] = time.monotonic
+    ) -> None:
+        self._database = database
+        self._name = name
+        self._thread = thread
+        self._lease_s = lease_s
+        self._clock = clock
+        self._guard = threading.Lock()
+        self._turn: Turn | None = None
+        self.worker: threading.Thread | None = None
+
+    def running(self) -> bool:
+        """Also finds a job that hangs and gives it up."""
+        with self._guard:
+            turn = self._turn
+            if turn is None or self._clock() - turn.alive_at <= self._lease_s:
+                return turn is not None
+            self._turn = None
+        log.event("job_timeout", jobType=self._name)
+        self._note(Fault("tookTooLong"), turn.key)
+        return False
+
+    def start(self, key: str, work: Callable[[Turn], Fault | None], undo: Callable[[], None] = nothing) -> bool:
+        """Takes the turn now and begins after the commit. False when the job runs already.
+
+        `undo` is called when the transaction is not stored: then the job never begins."""
+        if self.running():
+            return False
+        with self._guard:
+            if self._turn is not None:
+                return False
+            turn = self._turn = Turn(key, self._clock())
+        self.worker = threading.Thread(target=self._run, args=(turn, work), name=self._thread, daemon=True)
+
+        def give_back() -> None:
+            self._end(turn)
+            undo()
+
+        self._database.after_commit(self.worker.start, give_back)
+        return True
+
+    def step(self, turn: Turn) -> None:
+        """Called between two steps of the work: the lease begins again, or the run ends here."""
+        with self._guard:
+            if self._turn is not turn:
+                raise LeaseLost
+            turn.alive_at = self._clock()
+
+    def _run(self, turn: Turn, work: Callable[[Turn], Fault | None]) -> None:
+        try:
+            fault = work(turn)
+            self.step(turn)
+        except LeaseLost:
+            return
+        except Exception as error:  # noqa: BLE001 - a fault of a job never ends the engine
+            log.event("job_failed", jobType=self._name, code="internalError", **log.error_fields(error))
+            fault = Fault("internalError")
+        try:
+            self._note(fault, turn.key)
+        finally:
+            self._end(turn)
+
+    def _end(self, turn: Turn) -> None:
+        with self._guard:
+            if self._turn is turn:
+                self._turn = None
+
+    def _note(self, fault: Fault | None, key: str) -> None:
+        """Keeps the fault until the next good run, or forgets the old ones. A full phone changes nothing else."""
+        try:
+            with self._database.write() as conn:
+                if fault is None:
+                    failed_jobs.forget(conn, self._name)
+                else:
+                    one = (fault.key or key, self._name, fault.attempts, fault.code, answers.time_ms())
+                    failed_jobs.keep(conn, failed_jobs.FailedJob(*one))
+        except Exception as error:  # noqa: BLE001 - the job itself is over, only its note is missing
+            log.event("job_failed", jobType=self._name, code="internalError", **log.error_fields(error))
+
+
+def clean_up(database: "Database") -> None:
+    """At the start of the engine: what failed more than 30 days ago goes."""
+    try:
+        with database.write() as conn:
+            failed_jobs.clean(conn, answers.time_ms())
+    except Exception as error:  # noqa: BLE001 - the engine starts, whatever happens here
+        log.event("job_failed", jobType="cleanUp", code="internalError", **log.error_fields(error))

@@ -85,7 +85,7 @@ def add_page_parts(app: Flask, service: WatchlistService, replays: Replays) -> N
     @app.post("/watch/refresh", endpoint="refreshWatchlist")
     @replays.once
     def refresh_watchlist() -> Response:
-        return jsonify(sync_body(service.refresh_watchlist()))
+        return jsonify(sync_body(service.refresh_watchlist(request.headers["Idempotency-Key"].lower())))
 
 
 def changed(one: Watched, status: int = 200) -> Response:

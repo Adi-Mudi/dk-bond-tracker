@@ -2,7 +2,7 @@
   "id": "backend_service_layer_plan",
   "kind": "backend_design_service_plan",
   "title": "Service layer plan — functions, own tables, projections, called services and gateways per service",
-  "version": "2.6.0+answers-in-the-database",
+  "version": "2.7.0+failed-jobs-are-kept",
   "status": "draft",
   "stage": 1,
   "generated_by": "tools/be-design/gen_plans.py",
@@ -10,7 +10,7 @@
     "contracts/openapi.yaml v0.7.0",
     "design/db/coverage/crud-matrix.csv",
     "docs/planning/feature-inventory.html",
-    "design/backend/layers/layers.json 2.5.0+answers-in-the-database"
+    "design/backend/layers/layers.json 2.6.0+failed-jobs-are-kept"
   ],
   "rules": [
     "A service is the only place for business rules; it never builds SQL and never opens a network connection itself.",
@@ -102,7 +102,8 @@
         "change_log": "shared audit recorder",
         "instrument_change": "SyncService (CD)",
         "market_day": "SyncService (CUD)",
-        "market_trade": "SyncService (CD)"
+        "market_trade": "SyncService (CD)",
+        "failed_job": "shared audit recorder"
       },
       "calls_services": [
         "SyncService",
@@ -296,7 +297,9 @@
         "market_trade": "via other features or jobs"
       },
       "reads_by_projection": [],
-      "writes_via_service": {},
+      "writes_via_service": {
+        "failed_job": "shared audit recorder"
+      },
       "calls_services": [],
       "gateway": "apps/backend/src/features/sync/gateways/ (one per Data Source)"
     },

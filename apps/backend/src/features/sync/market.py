@@ -11,6 +11,7 @@ from typing import TYPE_CHECKING
 
 from backend.src.features.sync import market_store, storing
 from backend.src.features.sync.liquidity import Liquidity, Outcome, Trade, days_that_count
+from backend.src.shared.jobs import Fault, Job, Turn
 
 if TYPE_CHECKING:
     from backend.src.features.sync.market_reading import MarketReading
@@ -18,6 +19,8 @@ if TYPE_CHECKING:
     from backend.src.shared.db import Connection, Database
 
 MOST_KEPT = 5_000  # bonds
+JOB = "readMarketDays"
+LEASE_S = 240.0  # one file needs at most its longest wait, 72 s, and its own time
 
 
 class Market:
@@ -32,13 +35,16 @@ class Market:
         self._made_of = (database, transport, sleep, clock)
         self._guard = threading.Lock()
         self._reader: MarketReading | None = None
-        self._reading = False
+        self._job = Job(database, JOB, "market", LEASE_S, clock)
         self._kept: tuple[Mapping[dt.date, tuple[Outcome, int]], dict[str, tuple[Trade, ...]]] = ({}, {})
-        self.worker: threading.Thread | None = None
+
+    @property
+    def worker(self) -> threading.Thread | None:
+        return self._job.worker
 
     @property
     def reading(self) -> bool:
-        return self._reading
+        return self._job.running()
 
     def reader(self) -> "MarketReading":
         """One for the life of the app, so the pause after a file also counts for the next tap."""
@@ -50,17 +56,12 @@ class Market:
     def start(self) -> None:
         """Starts the reading, or joins the one that runs. Without a missing day nothing is asked."""
         with self._guard:
-            if self._reading or storing.attempt(lambda: int(self.reader().has_work())) == 0:
+            if self._job.running() or storing.attempt(lambda: int(self.reader().has_work())) == 0:
                 return
-            self._reading = True
-            self.worker = threading.Thread(target=self._run, name="market", daemon=True)
-            self.worker.start()
+            self._job.start(storing.now().date().isoformat(), self._run)
 
-    def _run(self) -> None:
-        try:
-            self.reader().run()
-        finally:
-            self._reading = False
+    def _run(self, turn: Turn) -> Fault | None:
+        return self.reader().run(lambda: self._job.step(turn))
 
     def of_bond(self, conn: "Connection", isin: str) -> Liquidity:
         """From the stored days, for any ISIN: watched, bought or only typed."""
@@ -80,5 +81,5 @@ class Market:
         if new := [isin for isin in isins if isin not in trades]:
             found = market_store.trades_of(conn, new, days)
             trades.update({isin: found.get(isin, ()) for isin in new})
-        reading = self._reading
+        reading = self.reading
         return {isin: Liquidity(days, trades[isin], reading) for isin in isins}

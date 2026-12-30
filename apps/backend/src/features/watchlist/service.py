@@ -131,8 +131,8 @@ class WatchlistService:
             facts = saved.read(conn, query["isin"])
         return saved.payouts(facts.answer if facts else None, typed)
 
-    def refresh_watchlist(self) -> SyncState:
-        return self._rounds.start()
+    def refresh_watchlist(self, key: str) -> SyncState:
+        return self._rounds.start(key)
 
     def watch_detail(self, row: str) -> tuple[Watched, Lookup, list[Entry]]:
         with self._database.read() as conn:
