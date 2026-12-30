@@ -7,13 +7,14 @@ This file is the project rules loader. It supplements (does not replace) the glo
 The 18 canonical global sections live in `~/.agents/AGENTS.md` and apply in full; this loader points to them: 1. COMMUNICATION · 2. CLARITY & STOP PROTOCOL · 3. DIRECT CLI COORDINATION · 4. INTENT & TASK DETECTION · 5. PLAN LIFECYCLE · 6. EXECUTION & VALIDATION · 7. SAFETY GATES · 8. FILE HANDLING · 9. EFFICIENCY · 10. OUTPUT STANDARDS · 11. TASK TRACKING · 12. PLAN VERIFICATION · 13. PARALLEL EXECUTION · 14. WORKTREE MERGE & SEQUENCE · 15. REVIEW LOOP · 16. PM & CLI CONTROL SKILLS · 17. CONTENT & DOC STORE · 18. CONTEXT MANAGEMENT
 
 ## Tools kit (Developer 2026-12-26)
-
 Before any phase, feature, release or maintenance work, read `tools/workshop-kit/AGENTS.md` and follow it. The folder `tools/workshop-kit/` is replaced as a whole with each new kit and never edited. Our own checklists and the rule for auditors stand in `docs/build/README.md`. Where the two differ, this file wins.
 
 Every auditor reads `tools/workshop-kit/AGENTS.md` and then `docs/build/README.md` first, before each audit and each batch, and only then the brief. Every brief says so in its first line.
 
-## Mobile Layout Standard (developer ruling 2026-11-25)
+## Document format (Developer 2026-12-30 — CORE, STRICT)
+**Every record is a JSON file with a schema**: plans, requirements, specs, designs, decisions, reviews, tests, releases, guides. **HTML only for people to read**, built from the JSON by a program, never by hand; a design page and a diagram keep the format of their tool. **Markdown only** for README, CHANGELOG, CONTRIBUTING, SECURITY, CODE_OF_CONDUCT, SUPPORT, GOVERNANCE, MAINTAINERS, the agent rule files and the pull request template. A record in Markdown, plain text, Word, CSV or YAML = 0, checked on every pull request; a file whose tool fixes the format keeps it. Source: `outputRule` in every kit checklist.
 
+## Mobile Layout Standard (developer ruling 2026-11-25)
 EVERY page ships as a proper mobile design at the 412dp reference viewport with the SAME layout language — no page may look like a different kind of UI. The standard = `design/frontend/stitch/confirmed/app_frame/` chrome (56px bar: glass name left, search/sync/eye/bell right (`app_frame/top_bar.html`); sticky section tabs; content one-column; FAB 56px right:16/bottom:104; 5-item bottom nav; 16px padding; Midnight Ledger tokens). One row, one column per screen — consistent mobile density, cards/lists only (no desktop tables or wide grids on mobile). This is the acceptance bar for every design review. STITCH SCOPE (developer 2026-11-25): the Stitch project holds FRONTEND DESIGN ONLY — no documents, specs, notes, or other agents' material (shared account; other agents may work there). Locked screens are listed in `design/frontend/stitch/confirmed/STITCH_LOCK_REGISTRY.json` — work ONLY with those as references; redesign only pending/approved screens. EMPTY-STATE-FIRST (developer 2026-11-25, EVERY TIME): every page design STARTS from the EMPTY page — first-open state (zeroed stats, empty lists, form hidden until +, no mock content) — and content is added on top of that foundation. Never design the populated state first. REVIEW PRESENTATION FORMAT (developer 2026-11-25, ALWAYS): every design deliverable IS the ALL-SECTIONS LAYOUT — one row, multiple columns (one 412dp phone frame per section, side by side, 48px gaps) showing the full flow at a glance. This is the standing focus for every page: design it, present it, and review it in all-sections multi-column form — never a single-column mockup and never a partial single-section view.
 
 ## Design Lock Import Checklist (developer rule 2026-11-25, 12 items — never miss an item)
@@ -36,7 +37,6 @@ When the developer locks a design, the PM imports ALL of these from the Stitch M
 Only locked inputs live in `design/frontend/stitch/confirmed/` — superseded/previous-work designs are removed from the active evidence folders (clean-input rule).
 
 ## Lane Permission (developer ruling 2026-11-25 — CORE)
-
 Never touch another agent's lane without EXPLICIT developer permission: no commits, no merges, no file edits, no WIP commits on `backend-design-upgrade`, `db-store`, or any other active lane. Each branch is owned by whoever works it; the PM acts only on its own frontend lane and on `dev` after developer approval. (Violation 2026-11-25: PM committed + merged the backend lane unbidden — fully reverted to the backend agent's exact state.) Also: re-read AGENTS.md from disk before git-structural actions — session-start copies go stale.
 
 ## Platform Scope (developer rulings 2026-11-24/25)
