@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:app/core/theme/app_theme.dart';
+import 'package:app/core/utils/state.dart';
 import 'package:app/core/widgets/marked_text_controller.dart';
 import 'package:app/core/widgets/toast.dart';
 import 'package:app/features/watchlist/domain/usecases/isin.dart';

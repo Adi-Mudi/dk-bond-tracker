@@ -53,6 +53,7 @@ class LayerRules(unittest.TestCase):
         for file, line, rule in (
             ("goals/controller.py", f"import {F}goals.repository", "Controllers and the job door"),
             ("goals/service.py", "import flask", "never import flask"),
+            ("goals/service.py", "import backend.src.shared.web", "never import flask"),
             ("goals/rules.py", "import sqlite3", "sqlite3 only in"),
             ("goals/repository.py", f"import {F}goals.service", "Inside a feature"),
             ("goals/service.py", f"import {F}search.service", "level order"),

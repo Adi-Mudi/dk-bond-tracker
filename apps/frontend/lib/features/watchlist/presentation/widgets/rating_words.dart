@@ -1,10 +1,7 @@
-import 'package:intl/intl.dart';
-
+import 'package:app/core/utils/formats.dart';
 import 'package:app/features/watchlist/domain/entities/rating_facts.dart';
 import 'package:app/features/watchlist/presentation/widgets/fact_words.dart';
 import 'package:app/l10n/app_localizations.dart';
-
-String monthWords(DateTime day) => DateFormat('MMM yyyy', 'en_US').format(day);
 
 /// The same words for TalkBack: "AA minus" for "AA-", "October" for "Oct".
 String spoken(String text) => text
@@ -15,10 +12,7 @@ String spoken(String text) => text
     .replaceAllMapped(RegExp(r'\(([A-Z])([A-Z])\)'), (m) => ' ${m[1]} ${m[2]}')
     .replaceAllMapped(
       RegExp(r'\b([A-Z][a-z]{2}) (\d{4})\b'),
-      (m) => switch (DateFormat('MMM yyyy', 'en_US').tryParse(m[0] ?? '')) {
-        final day? => DateFormat('MMMM yyyy', 'en_US').format(day),
-        null => m[0] ?? '',
-      },
+      (m) => fullMonth(m[0] ?? '') ?? m[0] ?? '',
     )
     .replaceAll('  ', ' ');
 

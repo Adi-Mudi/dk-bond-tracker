@@ -11,11 +11,9 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from typing import Any, NoReturn
 
-from flask import Response, make_response, request
-from werkzeug.exceptions import UnsupportedMediaType
-
 from backend.src.shared.errors import RuleViolated, ValidationFailed
 from backend.src.shared.http.contract import check_body
+from backend.src.shared.web import Response, UnsupportedMediaType, make_response, request
 
 KEY = re.compile(r"[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}", re.IGNORECASE)
 KEPT_S = 24 * 60 * 60

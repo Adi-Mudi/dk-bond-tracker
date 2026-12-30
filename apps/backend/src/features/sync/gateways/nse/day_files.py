@@ -15,12 +15,10 @@ from decimal import Decimal, InvalidOperation
 from pathlib import Path
 from typing import Any
 
-import certifi
-import httpx
-
 from backend.src.features.sync.gateways.client import is_approved, is_wall, retry_seconds
 from backend.src.features.sync.liquidity import Trade
 from backend.src.shared import logging as log
+from backend.src.shared import web_client
 
 SOURCE = "nse"
 MOST_BYTES = 10_000_000
@@ -77,10 +75,10 @@ def load() -> Rules:
 class DayFiles:
     """One connection that stays open while the days are read."""
 
-    def __init__(self, rules: Rules, transport: httpx.BaseTransport | None = None) -> None:
+    def __init__(self, rules: Rules, transport: web_client.BaseTransport | None = None) -> None:
         self._rules = rules
-        trusted = ssl.create_default_context(cadata=certifi.contents())
-        self._line = httpx.Client(
+        trusted = ssl.create_default_context(cadata=web_client.trusted_certificates())
+        self._line = web_client.Client(
             transport=transport, verify=trusted, follow_redirects=False, trust_env=False, headers=dict(rules.headers)
         )
 
@@ -89,7 +87,7 @@ class DayFiles:
 
     def read(self, on: dt.date) -> dict[str, Trade] | None:
         """The trades of the day by ISIN, or None when NSE has no file for it."""
-        address = httpx.URL(self._rules.address.format(day=f"{on:%Y%m%d}"))
+        address = web_client.URL(self._rules.address.format(day=f"{on:%Y%m%d}"))
         if not is_approved(address):
             raise Changed("address not approved")
         status, headers, body = self._ask(address)
@@ -106,7 +104,7 @@ class DayFiles:
             raise Refused(self._rules.pause_s)
         return trades_in(body, on, self._rules)
 
-    def _ask(self, address: httpx.URL) -> tuple[int, httpx.Headers, bytes]:
+    def _ask(self, address: web_client.URL) -> tuple[int, web_client.Headers, bytes]:
         status: int | None = None
         try:
             with self._line.stream("GET", address, timeout=self._rules.timeout_s) as answer:
@@ -117,7 +115,7 @@ class DayFiles:
                         raise Changed("size")
                 status = answer.status_code
                 return status, answer.headers, bytes(body)
-        except httpx.HTTPError as error:
+        except web_client.HTTPError as error:
             raise TryAgain(type(error).__name__) from error
         finally:
             log.event(

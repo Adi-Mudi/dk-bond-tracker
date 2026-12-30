@@ -2,10 +2,9 @@
 
 from collections.abc import Callable
 
-from flask import Flask, Response, g, jsonify
-
 from backend.src.shared import logging as log
 from backend.src.shared.http.errors import INTERNAL, problem
+from backend.src.shared.web import Flask, Response, g, jsonify
 
 API_VERSION = "0.7.0+watchlist-page"  # info.version of contracts/openapi.yaml, compared by a test
 

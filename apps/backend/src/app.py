@@ -9,7 +9,6 @@ from pathlib import Path
 from typing import TYPE_CHECKING
 
 import migrate
-from flask import Flask
 
 from backend.src.features.alerts.controller import add_alerts
 from backend.src.features.alerts.service import AlertsService
@@ -27,16 +26,16 @@ from backend.src.shared.health import add_health
 from backend.src.shared.http import create_app
 from backend.src.shared.http.nonce import write_nonce
 from backend.src.shared.http.writes import Replays
+from backend.src.shared.web import Flask
 
 if TYPE_CHECKING:
-    import httpx
-
     from backend.src.features.sync.rules import BondFacts
     from backend.src.features.sync.service import SyncService
+    from backend.src.shared import web_client
 
 
 class Websites:
-    def __init__(self, database: Database, transport: "httpx.BaseTransport | None") -> None:
+    def __init__(self, database: Database, transport: "web_client.BaseTransport | None") -> None:
         self._database = database
         self._transport = transport
         self._guard = threading.Lock()
@@ -63,7 +62,7 @@ def build_facts(folder: Path) -> dict[str, str]:
     return json.loads(file.read_text(encoding="utf-8")) if file.is_file() else {}
 
 
-def build(settings: Settings, changelog: Path, transport: "httpx.BaseTransport | None" = None) -> Flask:
+def build(settings: Settings, changelog: Path, transport: "web_client.BaseTransport | None" = None) -> Flask:
     """The one place where the parts are put together."""
     database = Database(settings.data_dir / "bonds.db", changelog)
     maintenance.first_start(database)  # the old-app import, the migrations, the starting rows (FEAT-236)
@@ -104,7 +103,7 @@ def main(changelog: Path) -> int:
 
 
 def run(changelog: Path) -> int:
-    from waitress import create_server
+    from backend.src.shared.web_server import create_server
 
     try:
         settings = Settings.from_env()

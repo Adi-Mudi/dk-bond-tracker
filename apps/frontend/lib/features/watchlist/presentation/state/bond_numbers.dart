@@ -1,7 +1,6 @@
 import 'dart:async';
 
-import 'package:flutter_riverpod/flutter_riverpod.dart';
-
+import 'package:app/core/utils/state.dart';
 import 'package:app/features/watchlist/data/repositories/watchlist_store.dart';
 import 'package:app/features/watchlist/domain/entities/liquidity.dart';
 import 'package:app/features/watchlist/domain/entities/payout_plan.dart';

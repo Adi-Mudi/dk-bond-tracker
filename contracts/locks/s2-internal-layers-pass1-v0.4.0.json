@@ -1,0 +1,39 @@
+{
+ "id": "contract-lock-s2-internal-layers",
+ "kind": "pass1_lock_record",
+ "standard": "IEEE 828-2012 baselines · EIA-649C",
+ "checkpoint": "contract checklist S11-L1-1.9 (pass 1 lock per stage)",
+ "stage": 2,
+ "title": "Stage 2 Internal Layers — pass 1 (in-process calls, DTOs, layer rules)",
+ "pass": 1,
+ "version": "0.4.0-dev.1+one-door-for-each-library",
+ "records": [
+  {
+   "path": "contracts/internal_api_selection.json",
+   "sha256": "00cd46efe783bb77dae9be1af85e000f115b74e9ee0f03bff3bad8dc64ebe347"
+  },
+  {
+   "path": "apps/backend/.importlinter.all.ini",
+   "sha256": "0155c9a9ca33e5f3923053bec48189cc6fbc8016a30a8d509b236ab19e13de09"
+  }
+ ],
+ "pass1_basis": "Pass 1 decision signed by the Developer 2026-12-03 (internal_api_selection, FROZEN); back-end pass 1 locks design/backend/locks/s3-layers-pass1-v0.4.0.json and s5-data-access-pass1-v0.2.0.json (EX-16).",
+ "approver": {
+  "name": "Adi-Mudi",
+  "role": "Developer / product owner",
+  "date": "2026-12-30",
+  "status": "PROVISIONAL — recorded by Claude under the Developer's delegation; final Developer signature at step 6.2"
+ },
+ "rules": [
+  "After the lock, a change to a locked record needs a change request naming items, reason, class and impact (catalog governance.change_classes) and a new lock record v0.N+1.0 (S4-L1-3.4 pattern).",
+  "The checksums are verified by contracts/locks/check_contract_lock.py --check."
+ ],
+ "hashed_on": "2026-12-30",
+ "supersedes": "contracts/locks/s2-internal-layers-pass1-v0.3.0.json (PROVISIONAL)",
+ "change": {
+  "id": "CR-AUDIT-11",
+  "date": "2026-12-30",
+  "class": "names and places only; no version, rule or behaviour changed",
+  "item": "kit audit, line 11: each outside library is imported in one own file; the rule against web code below the controllers also names that file; Android versions stand in gradle/libs.versions.toml"
+ }
+}

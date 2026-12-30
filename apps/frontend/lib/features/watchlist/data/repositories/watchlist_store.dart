@@ -1,10 +1,9 @@
 import 'dart:math';
 
-import 'package:flutter_riverpod/flutter_riverpod.dart';
-
 import 'package:app/core/network/api_client.dart';
 import 'package:app/core/network/generated/engine_api.dart'
     hide Liquidity, OwnValues, PayoutPlan;
+import 'package:app/core/utils/state.dart';
 import 'package:app/features/watchlist/data/repositories/engine_words.dart';
 import 'package:app/features/watchlist/domain/entities/liquidity.dart'
     show Liquidity;

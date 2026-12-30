@@ -1,8 +1,7 @@
-from flask import Flask, Response, g, jsonify
-
 from backend.src.features.alerts.schemas import alerts_body
 from backend.src.features.alerts.service import AlertsService
 from backend.src.shared.http.writes import Replays
+from backend.src.shared.web import Flask, Response, g, jsonify
 
 OPERATIONS = {
     "getAlerts": ("GET", "/alerts"),

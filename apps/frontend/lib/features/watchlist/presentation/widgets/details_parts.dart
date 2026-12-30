@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'package:app/core/theme/app_theme.dart';
+import 'package:app/core/utils/formats.dart';
 import 'package:app/core/widgets/app_card.dart';
 import 'package:app/features/watchlist/domain/entities/bond_facts.dart';
 import 'package:app/features/watchlist/domain/entities/own_values.dart';
@@ -9,7 +10,6 @@ import 'package:app/features/watchlist/domain/usecases/bond_risk.dart';
 import 'package:app/features/watchlist/domain/usecases/changed_values.dart';
 import 'package:app/features/watchlist/domain/usecases/own_input.dart';
 import 'package:app/features/watchlist/presentation/widgets/bond_facts.dart';
-import 'package:app/features/watchlist/presentation/widgets/security_box.dart';
 import 'package:app/l10n/app_localizations.dart';
 
 /// One card of Details.

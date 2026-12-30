@@ -1,5 +1,4 @@
-import 'package:flutter_riverpod/flutter_riverpod.dart';
-
+import 'package:app/core/utils/state.dart';
 import 'package:app/features/watchlist/domain/entities/own_values.dart';
 import 'package:app/features/watchlist/domain/entities/watched_bond.dart';
 import 'package:app/features/watchlist/presentation/state/typed_fields.dart';

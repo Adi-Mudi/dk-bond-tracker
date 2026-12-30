@@ -2,7 +2,8 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:http/http.dart' as http;
+import 'package:app/core/constants/app_settings.dart';
+import 'package:app/core/network/web_client.dart' as http;
 
 /// Starts the engine and gives access to it.
 ///
@@ -13,9 +14,9 @@ class Engine {
     required this.dataDir,
     required this.run,
     http.Client? client,
-    this.port = 5000,
-    this.poll = const Duration(milliseconds: 200),
-    this.limit = const Duration(seconds: 15),
+    this.port = AppSettings.enginePort,
+    this.poll = AppSettings.startPoll,
+    this.limit = AppSettings.startLimit,
   }) : _client = client ?? http.Client();
 
   final Directory dataDir;
@@ -97,10 +98,10 @@ class Engine {
     try {
       final answer = await _client
           .get(
-            Uri.parse('http://127.0.0.1:$port/health'),
+            http.engineAddress(port, '/health'),
             headers: {'X-DKBT-Nonce': _nonce!},
           )
-          .timeout(const Duration(seconds: 2));
+          .timeout(AppSettings.healthLimit);
       if (answer.statusCode != 200) return null;
       final body = jsonDecode(answer.body) as Map<String, dynamic>;
       return body['status'] == 'ok' ? body['version'] as String : null;

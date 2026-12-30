@@ -65,6 +65,7 @@ TEST_EXEMPT["tests/integration/test_library_changes.py"] = "tests the records of
 TEST_EXEMPT["tests/integration/test_contract_lists.py"] = "tests the lists of error codes and page calls, config/scripts/check_contract_lists.py, not an app feature"
 TEST_EXEMPT["tests/integration/test_sql_texts.py"] = "tests the check of fixed SQL texts, config/scripts/check_sql.py, not an app feature"
 TEST_EXEMPT["tests/integration/test_nodes.py"] = "tests the check of the architecture IDs, config/scripts/check_nodes.py, not an app feature"
+TEST_EXEMPT["tests/integration/test_library_doors.py"] = "tests the doors of the outside libraries and the settings file, not an app feature"
 TEST_EXEMPT["tests/integration/test_matrix_links.py"] = "tests how the matrix is filled from links, not an app feature"
 TEST_EXEMPT["tests/integration/test_change.py"] = "tests the check of issue, form and approval, config/scripts/check_change.py, not an app feature"
 TEST_EXEMPT["tests/integration/test_built_app.py"] = "tests the look into the finished app, config/scripts/check_built_app.py, not an app feature"

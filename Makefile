@@ -45,6 +45,8 @@ lint:    ## code rules, layer rules and import rules
 	$(PY) config/scripts/check_contract_lists.py
 	$(PY) config/scripts/check_sql.py
 	$(PY) config/scripts/check_nodes.py
+	$(PY) config/scripts/check_wrappers.py
+	$(PY) config/scripts/gen_app_settings.py --check
 	$(PY) config/scripts/gen_theme.py --check
 	$(PY) config/scripts/gen_api_client.py --check
 	$(PY) config/scripts/gen_request_checks.py --check
@@ -54,6 +56,7 @@ format:  ## write the standard code format
 	$(VENV)/bin/ruff format $(C) apps/backend config/scripts
 	cd apps/frontend && dart format lib test
 	$(PY) config/scripts/gen_theme.py
+	$(PY) config/scripts/gen_app_settings.py
 	$(PY) config/scripts/gen_api_client.py
 	$(PY) config/scripts/gen_request_checks.py
 check:   ## records, locks, versions and folders

@@ -13,9 +13,8 @@ from backend.src.features.sync import market_store, storing
 from backend.src.features.sync.liquidity import Liquidity, Outcome, Trade, days_that_count
 
 if TYPE_CHECKING:
-    import httpx
-
     from backend.src.features.sync.market_reading import MarketReading
+    from backend.src.shared import web_client
     from backend.src.shared.db import Connection, Database
 
 MOST_KEPT = 5_000  # bonds
@@ -25,7 +24,7 @@ class Market:
     def __init__(
         self,
         database: "Database",
-        transport: "httpx.BaseTransport | None" = None,
+        transport: "web_client.BaseTransport | None" = None,
         sleep: Callable[[float], None] = time.sleep,
         clock: Callable[[], float] = time.monotonic,
     ) -> None:

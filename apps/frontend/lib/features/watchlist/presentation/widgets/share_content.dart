@@ -1,3 +1,4 @@
+import 'package:app/core/constants/app_settings.dart';
 import 'package:app/core/utils/formats.dart';
 import 'package:app/features/watchlist/domain/entities/bond_facts.dart';
 import 'package:app/features/watchlist/domain/entities/own_values.dart';
@@ -11,10 +12,9 @@ import 'package:app/features/watchlist/presentation/widgets/fact_words.dart';
 import 'package:app/features/watchlist/presentation/widgets/payout_box.dart';
 import 'package:app/features/watchlist/presentation/widgets/rating_words.dart';
 import 'package:app/features/watchlist/presentation/widgets/risk_marks.dart';
-import 'package:app/features/watchlist/presentation/widgets/security_box.dart';
 import 'package:app/l10n/app_localizations.dart';
 
-const appAddress = 'github.com/Adi-Mudi/dk-bond-tracker/releases/latest';
+const appAddress = AppSettings.getTheApp;
 
 typedef SharedRisk = ({String title, List<String> rows, bool high});
 

@@ -1,20 +1,17 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
-import 'package:local_auth/local_auth.dart';
-import 'package:path_provider/path_provider.dart';
-import 'package:serious_python/bridge.dart';
-import 'package:serious_python/serious_python.dart';
 
 import 'package:app/core/network/api_client.dart';
 import 'package:app/core/network/engine.dart';
 import 'package:app/core/network/generated/engine_api.dart';
+import 'package:app/core/network/python_engine.dart';
 import 'package:app/core/router/app_router.dart';
-import 'package:app/core/storage/secret_store.dart';
+import 'package:app/core/storage/app_folder.dart';
+import 'package:app/core/storage/phone_lock.dart';
 import 'package:app/core/storage/shell_log.dart';
 import 'package:app/core/theme/app_theme.dart';
+import 'package:app/core/utils/state.dart';
 import 'package:app/core/widgets/app_lock.dart';
 import 'package:app/core/widgets/focus_ring.dart';
 import 'package:app/core/widgets/start_page.dart';
@@ -96,29 +93,12 @@ Engine? _engine;
 Future<String>? _started;
 int _attempt = 0;
 
-/// The way of the engine to the safe storage; it lives as long as the engine.
-final PythonBridge _secrets = PythonBridge()
-  ..messages.listen((question) async {
-    _secrets.send(await const SecretStore().answer(question));
-  });
-
 Future<String> startEngine() async {
   final clock = Stopwatch()..start();
   // One engine for the life of the app: "Try again" must know the first start.
-  final data = await getApplicationSupportDirectory();
+  final data = await appFolder();
   if (_attempt++ == 0) _log.open(data);
-  final engine = _engine ??= Engine(
-    dataDir: data,
-    run: (environment) async {
-      final problem = await SeriousPython.run(
-        environmentVariables: {
-          ...environment,
-          'DKBT_SECRETS_PORT': '${_secrets.port}',
-        },
-      );
-      if (problem != null) throw StateError(problem);
-    },
-  );
+  final engine = _engine ??= Engine(dataDir: data, run: runPython);
   try {
     final version = await engine.start(release: kReleaseMode);
     _log.event('INFO', 'engine_ready', {
@@ -131,22 +111,6 @@ Future<String> startEngine() async {
       'reason': e.reason,
     });
     rethrow;
-  }
-}
-
-/// Asks for the fingerprint, face or screen lock of the phone (SEC-02).
-/// A phone without a screen lock never opens the app: a tap leads to Android's page to set one.
-Future<bool> unlock(String reason, {required bool tapped}) async {
-  try {
-    return await LocalAuthentication().authenticate(
-      localizedReason: reason,
-      sensitiveTransaction: false,
-    );
-  } on LocalAuthException catch (e) {
-    if (tapped && e.code == LocalAuthExceptionCode.noCredentialsSet) {
-      await const MethodChannel('dkbt/phone').invokeMethod('setScreenLock');
-    }
-    return false;
   }
 }
 
@@ -167,7 +131,7 @@ class DkBondAlertApp extends StatefulWidget {
 class _DkBondAlertAppState extends State<DkBondAlertApp> {
   late Future<String> _start = widget.startEngine();
 
-  late final GoRouter _router = createRouter(
+  late final _router = createRouter(
     {
       // Empty until each feature brings its page (steps 7 to 18).
       for (final path in [...AppRoute.menu, ...AppRoute.more])

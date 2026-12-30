@@ -2,6 +2,7 @@ import 'package:app/core/network/engine.dart';
 
 import 'dart:async';
 
+import 'package:app/core/storage/phone_lock.dart';
 import 'package:app/core/widgets/app_frame.dart';
 import 'package:app/core/widgets/app_lock.dart';
 import 'package:app/core/widgets/start_page.dart';

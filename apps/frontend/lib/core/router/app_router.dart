@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import 'package:app/core/utils/state.dart';
 import 'package:app/core/widgets/app_frame.dart';
 
 /// Addresses of the pages. The first four are the bottom menu, the others are behind "More".

@@ -14,8 +14,7 @@ from backend.src.features.sync.liquidity import DAYS_NEEDED, Outcome, Trade, bef
 from backend.src.shared import logging as log
 
 if TYPE_CHECKING:
-    import httpx
-
+    from backend.src.shared import web_client
     from backend.src.shared.db import Connection, Database
 
 JOB = "readMarketDays"
@@ -26,7 +25,7 @@ class MarketReading:
     def __init__(
         self,
         database: "Database",
-        transport: "httpx.BaseTransport | None",
+        transport: "web_client.BaseTransport | None",
         sleep: Callable[[float], None],
         clock: Callable[[], float],
     ) -> None:

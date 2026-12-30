@@ -1,9 +1,9 @@
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:app/core/router/app_router.dart';
+import 'package:app/core/utils/state.dart';
 import 'package:app/core/widgets/frame_state.dart';
 import 'package:app/features/watchlist/data/repositories/watchlist_store.dart';
 import 'package:app/features/watchlist/domain/repositories/watchlist_repository.dart';

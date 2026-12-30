@@ -1,0 +1,40 @@
+{
+  "id": "library-doors",
+  "kind": "library_doors",
+  "title": "The one file that may import each outside library",
+  "version": "0.1.0-dev.1+one-door-for-each-library",
+  "date": "2026-12-30",
+  "owner": "the Developer",
+  "rule": "config/scripts/check_wrappers.py stops a change that imports a library in another file; a new library gets its door here",
+  "app": {
+    "own": [
+      "app",
+      "flutter"
+    ],
+    "doors": {
+      "crypto": "apps/frontend/lib/core/storage/shell_log.dart",
+      "flutter_riverpod": "apps/frontend/lib/core/utils/state.dart",
+      "flutter_secure_storage": "apps/frontend/lib/core/storage/secret_store.dart",
+      "go_router": "apps/frontend/lib/core/router/app_router.dart",
+      "http": "apps/frontend/lib/core/network/web_client.dart",
+      "intl": "apps/frontend/lib/core/utils/formats.dart",
+      "local_auth": "apps/frontend/lib/core/storage/phone_lock.dart",
+      "path_provider": "apps/frontend/lib/core/storage/app_folder.dart",
+      "serious_python": "apps/frontend/lib/core/network/python_engine.dart"
+    }
+  },
+  "engine": {
+    "own": [
+      "backend",
+      "migrate"
+    ],
+    "doors": {
+      "certifi": "apps/backend/src/shared/web_client.py",
+      "flask": "apps/backend/src/shared/web.py",
+      "httpx": "apps/backend/src/shared/web_client.py",
+      "openapi_schema_validator": "apps/backend/src/shared/http/contract.py",
+      "waitress": "apps/backend/src/shared/web_server.py",
+      "werkzeug": "apps/backend/src/shared/web.py"
+    }
+  }
+}

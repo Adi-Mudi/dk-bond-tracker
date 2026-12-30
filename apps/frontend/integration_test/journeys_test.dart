@@ -8,6 +8,7 @@ import 'package:app/core/network/api_client.dart';
 import 'package:app/core/network/connection.dart';
 import 'package:app/core/network/engine.dart';
 import 'package:app/core/network/generated/engine_api.dart';
+import 'package:app/core/storage/phone_lock.dart';
 import 'package:app/core/widgets/app_text_field.dart';
 import 'package:app/features/watchlist/presentation/widgets/ledger_view.dart';
 import 'package:app/features/watchlist/presentation/widgets/own_fact.dart';
@@ -160,7 +161,7 @@ void startApart() {
       ],
       child: app.DkBondAlertApp(
         startEngine: () => started = ownEngine.start(release: false),
-        unlock: app.unlock,
+        unlock: unlock,
       ),
     ),
   );
