@@ -1,7 +1,7 @@
 {
   "doc": "DK Bond Tracker — business glossary (conceptual)",
-  "version": "0.3.3+changes-seen-term",
-  "date": "2026-12-28",
+  "version": "0.3.4-dev.1+saved-answer-term",
+  "date": "2026-12-30",
   "standard": "DAMA-DMBOK2 ch. 5 business glossary; ISO/IEC 11179-5 naming",
   "terms": [
     "Data Source",
@@ -173,7 +173,14 @@
     "last seen",
     "deep discount",
     "watchlist sort",
-    "changes seen"
+    "changes seen",
+    "Saved Answer",
+    "request digest",
+    "answer status",
+    "answer body",
+    "version tag",
+    "location",
+    "answered"
   ],
   "abbreviations": {
     "ISIN": "International Securities Identification Number (ISO 6166)",
@@ -338,7 +345,13 @@
     "missed dates processed": "How many missed dates one job run processed after the phone was off at midnight. (column job_run.missed_dates_processed)",
     "deep discount": "A bond with a small coupon that is sold far below its face value; only the words of a website say so. (columns bond_instrument.is_deep_discount, source_snapshot.is_deep_discount)",
     "watchlist sort": "The order of the Watchlist the owner chose: months left, Expected Yield or company name. (column app_settings.watchlist_sort)",
-    "changes seen": "The moment the owner last opened the Details of a bond: a later change of a website is new. (column bond_instrument.changes_seen_at)"
+    "changes seen": "The moment the owner last opened the Details of a bond: a later change of a website is new. (column bond_instrument.changes_seen_at)",
+    "request digest": "The mark (SHA-256) of a request, so that a repeat with the same key is known. (column saved_answer.request_digest)",
+    "answer status": "The HTTP status of the answer that was sent. (column saved_answer.answer_status)",
+    "answer body": "The answer that was sent, word for word. (column saved_answer.answer_body)",
+    "version tag": "The mark of the version of an entry in the answer that was sent. (column saved_answer.version_tag)",
+    "location": "The address of the new entry in the answer that was sent. (column saved_answer.location)",
+    "answered": "The moment a write was stored together with its answer. (column saved_answer.answered_at)"
   },
   "relationship_verbs": {
     "changes / is changed by": "conceptual relationship R1 (conceptual_design.md §4, §12.3)",
@@ -359,7 +372,8 @@
     "Fetch Run": "One manual fetch of bond facts from the data sources: when it started and finished, why, and its outcome. App-owned.",
     "Job Run": "One run of a midnight job (raw data clear, alert retention) for one date. App-owned.",
     "Feedback Outbox": "One feedback message waiting to be sent to support; removed after a successful send. App-owned.",
-    "Source Snapshot": "The raw facts one Data Source returned for one Bond Instrument in one fetch; kept one day, then cleared. Realises the link 'Bond Instrument is supplied by Data Source'."
+    "Source Snapshot": "The raw facts one Data Source returned for one Bond Instrument in one fetch; kept one day, then cleared. Realises the link 'Bond Instrument is supplied by Data Source'.",
+    "Saved Answer": "The answer of one write, kept for 24 hours, so that a repeat with the same key saves nothing twice (DBC-53). App-owned."
   },
   "property_terms_note": "Terms after the business terms are property terms (ISO/IEC 11179-5): the property part of a column name; each definition names the column it comes from. Representation terms and approved abbreviations are in 'abbreviations' (conventions §2)."
 }
