@@ -42,6 +42,7 @@ lint:    ## code rules, layer rules and import rules
 	$(PY) config/scripts/gen_layer_rules.py --check
 	cd apps && PYTHONPATH=. $(VENV)/bin/lint-imports --config backend/.importlinter.ini --no-logo --no-cache
 	bash config/scripts/check_flutter_imports.sh
+	$(PY) config/scripts/check_contract_lists.py
 	$(PY) config/scripts/gen_theme.py --check
 	$(PY) config/scripts/gen_api_client.py --check
 	$(PY) config/scripts/gen_request_checks.py --check
