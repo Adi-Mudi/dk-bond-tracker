@@ -7,9 +7,9 @@ from email.utils import format_datetime
 import httpx
 import pytest
 from backend.src.features.sync import market_store
-from backend.src.features.sync.gateways import READY, client
+from backend.src.features.sync.gateways import client
 from market_help import RULES, Nse, read, weekdays
-from stored import Phone, d
+from stored import READY, Phone, d
 
 FRIDAY = d(18)
 DAY_S = 86_400

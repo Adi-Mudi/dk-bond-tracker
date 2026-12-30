@@ -1,9 +1,9 @@
 {
  "id": "kit-audit-roots",
- "version": "0.1.0-dev.35+answers-of-the-kit-audit",
+ "version": "0.1.0-dev.47+answers-of-the-kit-audit",
  "tabs": {
   "01": {
-   "note": "Your app looks the same after all four.",
+   "note": "",
    "extra": [
     {
      "row": {
@@ -29,7 +29,67 @@
  },
  "roots": {
   "daily-scan-and-safe-installs": {
-   "repairs": [],
+   "repairs": [
+    {
+     "changed": "A program looks for dangers every day. It warns us when a part gets no new version for a year.",
+     "commit": "95509f351557efd30e7c1a8e97071f00e533197c",
+     "files": [
+      ".github/workflows/contract-lint.yml",
+      ".github/workflows/weekly.yml",
+      "Makefile",
+      "SECURITY.md",
+      "config/scripts/check_supply_chain.py",
+      "config/scripts/release-checklist.sh",
+      "design/deployment/deployment-design.json",
+      "design/deployment/lock-record.json",
+      "design/nfr/lock-record.json",
+      "design/nfr/nfr-design.json",
+      "design/security/lock-record.json",
+      "design/security/security-design.json",
+      "docs/adr/0006-back-end-framework.json",
+      "docs/adr/0007-back-end-server.json",
+      "docs/adr/0008-contract-validation.json",
+      "docs/adr/0009-back-end-http-client.json",
+      "docs/adr/0010-state-management.json",
+      "docs/adr/0011-routing.json",
+      "docs/adr/0012-app-http-client.json",
+      "docs/adr/0013-secure-storage.json",
+      "docs/adr/0014-localisation.json",
+      "docs/adr/0015-app-lock.json",
+      "docs/adr/0016-python-lint-format.json",
+      "docs/adr/0017-contract-tests.json",
+      "docs/adr/0018-contract-lint-diff-mock.json",
+      "docs/adr/0019-python-lock-files.json",
+      "docs/adr/0020-security-scans.json",
+      "docs/adr/0021-sbom.json",
+      "docs/adr/0022-android-toolchain.json",
+      "docs/adr/0023-app-folder-path.json",
+      "docs/adr/0024-app-fonts.json",
+      "docs/adr/0025-api-client-generator.json",
+      "docs/adr/0026-app-checksum.json",
+      "docs/adr/0029-python-type-check.json",
+      "docs/adr/0030-code-security-scan.json",
+      "docs/adr/0031-workflow-check.json",
+      "docs/adr/0032-app-signing.json",
+      "docs/adr/0033-update-bot.json",
+      "docs/adr/0034-secret-store.json",
+      "docs/planning/locks/requirements-baseline-v0.2.0.json",
+      "docs/planning/locks/security-requirements-pass1-v0.2.0.json",
+      "docs/planning/locks/security-requirements-v0.4.0.json",
+      "docs/planning/non-functional-requirements.md",
+      "docs/planning/security-requirements.md",
+      "docs/reviews/requirements/gen_nfr_requirements.py",
+      "docs/reviews/requirements/gen_security_requirements.py",
+      "docs/reviews/requirements/gen_traceability.py",
+      "docs/security/supply-chain.json",
+      "docs/source-policy.json",
+      "docs/stack/decision-matrix.json",
+      "docs/stack/lock-record.json",
+      "docs/stack/stack-register.json",
+      "tests/integration/test_supply_chain.py"
+     ]
+    }
+   ],
    "existed": "A weekly scan for weak, withdrawn and archived packages opens an issue by itself. Repair times stand in SECURITY.md. Missing: The scan runs on Mondays only; no 3 days for a weakness that is already attacked; a library without a release for 12 months is not reported; one contract tool (npm) installs with its scripts on.",
    "words": {
     "title": "Look for dangers every day",
@@ -50,7 +110,31 @@
    }
   },
   "built-app-is-not-checked": {
-   "repairs": [],
+   "repairs": [
+    {
+     "changed": "The finished app is checked for its size and its permissions. The check also looks at what it opens to others.",
+     "commit": "47f5e3861ded4bd6d22633fd881c9b8c82f78308",
+     "files": [
+      "config/scripts/README.md",
+      "config/scripts/check_built_app.py",
+      "config/scripts/find_library.py",
+      "config/scripts/security.sh",
+      "design/deployment/deployment-design.json",
+      "design/deployment/lock-record.json",
+      "design/nfr/lock-record.json",
+      "design/nfr/nfr-design.json",
+      "docs/planning/locks/non-functional-requirements-v0.3.0.json",
+      "docs/planning/locks/requirements-baseline-v0.2.0.json",
+      "docs/planning/non-functional-requirements.md",
+      "docs/reviews/requirements/gen_nfr_requirements.py",
+      "docs/reviews/requirements/gen_traceability.py",
+      "docs/stack/lock-record.json",
+      "docs/stack/stack-register.json",
+      "tests/integration/test_built_app.py",
+      "tests/integration/test_find_library.py"
+     ]
+    }
+   ],
    "existed": "The release job checks the app for weak packages, keys and its stamp. The three permissions are written down with reasons. Missing: No size limit; nobody compares the finished app with the written permissions; nothing stops debug symbols in a release (none is there today; the plan even wants to attach them).",
    "words": {
     "title": "Check the finished app before it goes out",
@@ -71,7 +155,31 @@
    }
   },
   "no-search-through-the-parts-lists": {
-   "repairs": [],
+   "repairs": [
+    {
+     "changed": "One command shows every version of the app that holds a dangerous part.",
+     "commit": "47f5e3861ded4bd6d22633fd881c9b8c82f78308",
+     "files": [
+      "config/scripts/README.md",
+      "config/scripts/check_built_app.py",
+      "config/scripts/find_library.py",
+      "config/scripts/security.sh",
+      "design/deployment/deployment-design.json",
+      "design/deployment/lock-record.json",
+      "design/nfr/lock-record.json",
+      "design/nfr/nfr-design.json",
+      "docs/planning/locks/non-functional-requirements-v0.3.0.json",
+      "docs/planning/locks/requirements-baseline-v0.2.0.json",
+      "docs/planning/non-functional-requirements.md",
+      "docs/reviews/requirements/gen_nfr_requirements.py",
+      "docs/reviews/requirements/gen_traceability.py",
+      "docs/stack/lock-record.json",
+      "docs/stack/stack-register.json",
+      "tests/integration/test_built_app.py",
+      "tests/integration/test_find_library.py"
+     ]
+    }
+   ],
    "existed": "Every published app has a parts list (SBOM) beside it. Missing: Nothing searches these lists.",
    "words": {
     "title": "Find a dangerous part quickly",
@@ -91,7 +199,28 @@
    }
   },
   "no-form-for-a-change": {
-   "repairs": [],
+   "repairs": [
+    {
+     "changed": "Every change begins with one fixed form. It asks what, why, how big and what can go wrong.",
+     "commit": "537fb2c28cd143e1ad19ab40a00df9d6e16a830c",
+     "files": [
+      ".github/ISSUE_TEMPLATE/bug_report.md",
+      ".github/ISSUE_TEMPLATE/change.yml",
+      ".github/ISSUE_TEMPLATE/config.yml",
+      ".github/ISSUE_TEMPLATE/feature_request.md",
+      ".github/pull_request_template.md",
+      ".github/workflows/tracking-check.yml",
+      ".github/workflows/weekly.yml",
+      "CONTRIBUTING.md",
+      "config/scripts/README.md",
+      "config/scripts/check_change.py",
+      "docs/build/step4-checklist-status.json",
+      "docs/planning/handoff-record.md",
+      "docs/reviews/requirements/gen_traceability.py",
+      "tests/integration/test_change.py"
+     ]
+    }
+   ],
    "existed": "Free text templates for issues; labels for the type; the 5-day limit in CONTRIBUTING.md; size S at 11 features of the inventory; 7 deferred rows in the matrix. Missing: No required fields, no list of what the change touches, no size on the issue, no written limits of S, M and L.",
    "words": {
     "title": "One form for every change",
@@ -112,7 +241,28 @@
    }
   },
   "no-check-of-the-issue-behind-a-change": {
-   "repairs": [],
+   "repairs": [
+    {
+     "changed": "A check stops a change without your yes. The yes says what changes and why.",
+     "commit": "537fb2c28cd143e1ad19ab40a00df9d6e16a830c",
+     "files": [
+      ".github/ISSUE_TEMPLATE/bug_report.md",
+      ".github/ISSUE_TEMPLATE/change.yml",
+      ".github/ISSUE_TEMPLATE/config.yml",
+      ".github/ISSUE_TEMPLATE/feature_request.md",
+      ".github/pull_request_template.md",
+      ".github/workflows/tracking-check.yml",
+      ".github/workflows/weekly.yml",
+      "CONTRIBUTING.md",
+      "config/scripts/README.md",
+      "config/scripts/check_change.py",
+      "docs/build/step4-checklist-status.json",
+      "docs/planning/handoff-record.md",
+      "docs/reviews/requirements/gen_traceability.py",
+      "tests/integration/test_change.py"
+     ]
+    }
+   ],
    "existed": "tracking-check ties features to spec and test. Locked files have checksums. Most pull requests name no issue. Missing: No check of the issue number, of the approval before the first commit, of a lock change without a change request, of emergencies, of closed bugs without their repair.",
    "words": {
     "title": "Every change shows why it was made",
@@ -148,13 +298,28 @@
      "topic": "Documents",
      "today": "We change the app. The user guide can stay old",
      "after": "The check stops the change until the guide is changed too",
-     "advice": "Yes"
+     "advice": "Approved, in work"
     },
     "explain": "Example: the waiting time before Save changes from 15 to 20 seconds. Today the user guide can still say 15, and nobody sees it. After the repair the check stops the change and says: \"The user guide belongs to this. Change it too.\" If no document is touched, the helper picks a reason from a fixed list."
    }
   },
   "library-changes-have-no-record": {
-   "repairs": [],
+   "repairs": [
+    {
+     "changed": "Every new version of a part has a line that says why we took it.",
+     "commit": "ee4ca792a102a1e4479d336429f5b7e299c01fe4",
+     "files": [
+      ".github/pull_request_template.md",
+      ".github/workflows/tracking-check.yml",
+      "Makefile",
+      "docs/reviews/requirements/gen_traceability.py",
+      "tests/integration/test_library_changes.py",
+      "tests/integration/test_stack_checks.py",
+      "tools/stack/check_library_changes.py",
+      "tools/stack/check_stack.py"
+     ]
+    }
+   ],
    "existed": "The stack check refuses a library that is not in the register, has no decision or a licence we do not allow. Python versions are exact by check. Missing: No record of a big upgrade or a removal; no review date; no check for exact versions in the app's own list; no entry for one early security fix.",
    "words": {
     "title": "Write down every change of a ready-made part",
@@ -175,7 +340,23 @@
    }
   },
   "small-gaps-of-the-architecture": {
-   "repairs": [],
+   "repairs": [
+    {
+     "changed": "One list holds every error code. One list holds what each page asks the engine.",
+     "commit": "a1ea7dd71e142e9a4e18887c35b3ce4aef2c62d4",
+     "files": [
+      "Makefile",
+      "config/scripts/README.md",
+      "config/scripts/check_contract_lists.py",
+      "config/scripts/check_flutter_imports.sh",
+      "contracts/errors.json",
+      "design/frontend/screen-operations.json",
+      "docs/review-checklist.json",
+      "docs/reviews/requirements/gen_traceability.py",
+      "tests/integration/test_contract_lists.py"
+     ]
+    }
+   ],
    "existed": "One error form with 13 fixed codes in shared-conventions.json; Python code that trusts every certificate fails in the lint; pages and controllers are held apart by a check; the feature map names page and operation. Missing: No contracts/errors.json; the same certificate check for Dart; a line in the review checklist; a count of calls for each page.",
    "words": {
     "title": "Four small gaps in the plan of the app",
@@ -210,7 +391,7 @@
      "topic": "Old decisions",
      "today": "We follow five decisions, but they are not in our decision list",
      "after": "They are in the list",
-     "advice": "Yes"
+     "advice": "Approved, in work"
     },
     "explain": "We follow them, but they are not in our decision list. (1) The app has one engine, without an extra layer between it and the pages. (2) We make no trial versions before a release. (3) All parts we use stand in one register. (4) The record of the design check stays in its present folder. (5) Only the newest version of the app is supported. We write them down; nothing else changes."
    }
@@ -231,7 +412,7 @@
      "topic": "Reasons",
      "today": "We wrote why we chose each part of other people",
      "after": "The number of your requirement stands beside it",
-     "advice": "Yes"
+     "advice": "Approved, in work"
     },
     "explain": "Example: we chose the part that keeps the secret key because \"it is safe\". After the repair the requirement stands beside it, with its number. Later we see at once which wish needs this part. Only documents change."
    }
@@ -256,7 +437,86 @@
    }
   },
   "costs-more-than-it-gives": {
-   "repairs": [],
+   "repairs": [
+    {
+     "changed": "Every question to the database is a fixed text. A check watches it.",
+     "commit": "d5832a786ade7db77e8f683513ecd0f305cfe3e6",
+     "files": [
+      "Makefile",
+      "apps/backend/src/features/alerts/repository.py",
+      "apps/backend/src/features/maintenance/legacy_check.py",
+      "apps/backend/src/features/maintenance/legacy_import.py",
+      "apps/backend/src/features/maintenance/repository.py",
+      "apps/backend/src/features/sync/change_store.py",
+      "apps/backend/src/features/sync/repository.py",
+      "apps/backend/src/features/sync/statements.py",
+      "apps/backend/src/features/watchlist/repository.py",
+      "apps/backend/src/shared/db/__init__.py",
+      "apps/backend/tests/test_feat237_clean_up.py",
+      "apps/backend/tests/test_feat237_store_engine.py",
+      "config/scripts/README.md",
+      "config/scripts/check_sql.py",
+      "docs/reviews/requirements/gen_traceability.py",
+      "tests/integration/test_sql_texts.py",
+      "tools/db-changelog/migrate.py"
+     ]
+    },
+    {
+     "changed": "Every part of the app has a number, and the drawing shows it.",
+     "commit": "388b13a14457d2b5881a3312ec8e96164adba3a0",
+     "files": [
+      "Makefile",
+      "config/scripts/README.md",
+      "config/scripts/check_nodes.py",
+      "design/architecture/README.md",
+      "design/architecture/app-start.svg",
+      "design/architecture/architecture-design.json",
+      "design/architecture/containers.svg",
+      "design/architecture/context.svg",
+      "design/architecture/deployment-release.svg",
+      "design/architecture/deployment-staging.svg",
+      "design/architecture/lock-record.json",
+      "design/architecture/locks/containers-pass1-v0.4.0.json",
+      "design/architecture/locks/context-pass1-v0.6.0.json",
+      "design/architecture/look-up-a-bond.svg",
+      "design/architecture/nodes.json",
+      "design/architecture/open-portfolio.svg",
+      "design/architecture/save-one-payment.svg",
+      "design/architecture/workspace.dsl",
+      "docs/reviews/requirements/gen_traceability.py",
+      "tests/integration/test_nodes.py"
+     ]
+    },
+    {
+     "changed": "The waiting times of each website stand in its own settings.",
+     "commit": "e15f797c9fbb7266b645be1bc958d468e5635e81",
+     "files": [
+      "apps/backend/src/features/sync/gateways/acuite/source.json",
+      "apps/backend/src/features/sync/gateways/bondcentral/source.json",
+      "apps/backend/src/features/sync/gateways/bse/source.json",
+      "apps/backend/src/features/sync/gateways/care/source.json",
+      "apps/backend/src/features/sync/gateways/cdsl/source.json",
+      "apps/backend/src/features/sync/gateways/client.py",
+      "apps/backend/src/features/sync/gateways/config.py",
+      "apps/backend/src/features/sync/gateways/crisil/source.json",
+      "apps/backend/src/features/sync/gateways/ezbond/source.json",
+      "apps/backend/src/features/sync/gateways/goldenpi/source.json",
+      "apps/backend/src/features/sync/gateways/grip/source.json",
+      "apps/backend/src/features/sync/gateways/icra/source.json",
+      "apps/backend/src/features/sync/gateways/indiabondinfo/read.py",
+      "apps/backend/src/features/sync/gateways/indiabondinfo/source.json",
+      "apps/backend/src/features/sync/gateways/indiabonds/source.json",
+      "apps/backend/src/features/sync/gateways/indiaratings/source.json",
+      "apps/backend/src/features/sync/gateways/nsdl/source.json",
+      "apps/backend/src/features/sync/gateways/nse/source.json",
+      "apps/backend/src/features/sync/gateways/rbi/source.json",
+      "apps/backend/src/features/sync/gateways/sebi/source.json",
+      "apps/backend/tests/test_feat009_caller.py",
+      "apps/backend/tests/test_feat009_engines.py",
+      "apps/backend/tests/test_feat248_pauses.py"
+     ]
+    }
+   ],
    "existed": "The Developer decided on 2026-12-30: this is repaired now. 1.8: numbers for three parts that everybody knows, in a locked picture. 2.6: every value is bound; only fixed names from the code stand in the text of the query. 4.3: address, rate and time limits do stand in a source.json for each website (the auditor missed it); only the reading rules are code, with tests for each website.",
    "words": {
     "title": "Three small records",
@@ -294,7 +554,28 @@
    }
   },
   "matrix-columns-by-hand": {
-   "repairs": [],
+   "repairs": [
+    {
+     "changed": "A program fills the requirement table from the real tests and changes.",
+     "commit": "62d20ee86576c8a5e87c37e120e0ee4c02635281",
+     "files": [
+      ".github/workflows/weekly.yml",
+      "config/scripts/README.md",
+      "config/scripts/gen_change_links.py",
+      "docs/build/change-links.json",
+      "docs/planning/locks/requirements-baseline-v0.2.0.json",
+      "docs/planning/traceability-matrix.csv",
+      "docs/planning/watchlist-add-form.md",
+      "docs/planning/watchlist-final-page.md",
+      "docs/planning/watchlist-ledger.md",
+      "docs/reviews/requirements/gen_traceability.py",
+      "docs/specs/FEAT-001.md",
+      "docs/specs/FEAT-240.md",
+      "tests/integration/test_change.py",
+      "tests/integration/test_matrix_links.py"
+     ]
+    }
+   ],
    "existed": "The Developer decided on 2026-12-30: this is repaired now. The text is made by a script and a check compares it. Reading issues and results from GitHub for 702 rows is a large work for little.",
    "words": {
     "title": "The long list is filled by a program",
@@ -326,7 +607,7 @@
      "topic": "Marks",
      "today": "Each part has marks for five things",
      "after": "Marks for more things. A bad part is shown to you",
-     "advice": "Yes"
+     "advice": "Approved, in work"
     },
     "explain": "When we chose the parts, we gave marks for five things, for example safety and cost of change. The rule book wants more: good documents, tests, how fast faults are repaired, how many people make it, how big it is. We give these marks too. A part with bad marks is shown to you; nothing is replaced without your yes."
    }
