@@ -64,6 +64,7 @@ ROW_KEYS = {"id", "status", "proof", "why", "reason", "issue", "root", "by", "da
 BUILDER = "builder"
 WORDS = ("title", "now", "missing", "change", "advice", "example")
 REPAIR_ROW = {"topic": "Topic", "today": "Today", "after": "After the repair", "advice": "My advice"}
+IN_WORK = "Approved, in work"
 STAY_ROW = {"topic", "why", "explain", "roots"}
 TAB_WORDS = {"about", "note", "questions", "extra", "stays", "tables", "corrected", "risks", "yes"}
 HARD = re.compile(
@@ -974,6 +975,18 @@ def comparison(head, lines):
     return f'<table class="compare"><thead><tr>{top}</tr></thead><tbody>\n' + "\n".join(out) + "\n</tbody></table>" if out else "<p>None.</p>"
 
 
+def more_tables(tables):
+    """The other tables of the page. One with a text before it has no number, a drawing (our own SVG) stands under it."""
+    number, out = 2, []
+    for one in tables:
+        number += "text" not in one
+        out.append(f"<h2>{html.escape(one['title'] if 'text' in one else f'Table {number}: ' + one['title'])}</h2>")
+        out += [f"<p>{html.escape(one['text'])}</p>"] if one.get("text") else []
+        out += [comparison(one["head"], [(line, "") for line in one["lines"]])] if one["lines"] else []
+        out += [one.get("drawing", ""), f"<p>{html.escape(one['note'])}</p>"]
+    return out
+
+
 def sum_problems(tab, said, found):
     """Every point that is not good stands in one line only, and a number in a line is the number of its points."""
     points, roots = {}, known_roots()
@@ -1045,6 +1058,8 @@ def report_text(tab, found, wanted):
         state = "The first check is still running."
     elif not done:
         state = f"{sum(len(p) for _, p in repairs)} points will be repaired, {sum(len(p) for _, p in leave)} stay."
+        in_work = sum(row.get("advice") == IN_WORK for row, _ in lines)
+        state += f" {in_work} lines of Table 1 are approved and in work." if in_work else ""
     else:
         state = f"{done} of {len(repairs)} repairs are made. The second check comes after them."
     table_rows = [[names[k], start[k], end[k]] for k in names if start[k] or end[k]] + [["<strong>All points</strong>", len(first), len(now)]]
@@ -1058,7 +1073,7 @@ def report_text(tab, found, wanted):
         f"<p>{html.escape(said['note'])}</p>" if said.get("note") else "",
         "<h2>Table 1: what we repair</h2>", comparison(tuple(REPAIR_ROW.values()), repair_lines),
         f"<h2>Table 2: what stays ({sum(len(p) for _, p in leave)})</h2>", comparison(("Topic", "Why"), [((one["topic"], one["why"]), one["explain"]) for one in stays]),
-        *(part for n, one in enumerate(said.get("tables", []), 3) for part in (f"<h2>Table {n}: {html.escape(one['title'])}</h2>", comparison(one["head"], [(line, "") for line in one["lines"]]), f"<p>{html.escape(one['note'])}</p>")),
+        *more_tables(said.get("tables", [])),
         *plain("What your yes includes", [] if done else said.get("yes", [])),
         '<details class="everything"><summary>Everything in detail</summary>',
         f'<section class="about"><h2>What this tab is about</h2><p>{html.escape(said.get("about") or "Not written yet.")}</p></section>',

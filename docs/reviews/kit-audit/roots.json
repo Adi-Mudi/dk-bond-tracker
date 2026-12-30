@@ -1,6 +1,6 @@
 {
  "id": "kit-audit-roots",
- "version": "0.1.0-dev.30+answers-of-the-kit-audit",
+ "version": "0.1.0-dev.32+answers-of-the-kit-audit",
  "tabs": {
   "01": {
    "about": "We compare our project with a rule book for good software. This tab asks how we work when the app grows. It has three lists. The first list is about new functions and repairs. The second list is about ready-made parts, which other people wrote and our app uses. The third list is about how our app is divided. Most gaps are in our written order, not in the app on your phone.",
@@ -14,7 +14,7 @@
     "01-02-01 6.4": "The first check said: a website could keep us waiting for ever. That was wrong. Every question has a time limit. Now: good."
    },
    "risks": [
-    "A payment could be saved twice. When the app crashes during a save, it forgets that save. You save again, and the payment stands there two times. Today this cannot happen, because no page saves payments yet. For the Watchlist it is harmless, because each bond is saved only once. We repair it now: line 13 of Table 1."
+    "A payment could be saved twice. When the engine inside the app stops during a save, it forgets that save. The app sends it again, and the payment stands there two times. Today this cannot happen, because no page saves payments yet. For the Watchlist it is harmless, because each bond is saved only once. The repair is line 13 of Table 1. It waits for your yes."
    ],
    "yes": [
     "Three automatic checks on GitHub change.",
@@ -75,12 +75,12 @@
      "explain": "A program that gives each new version its number and publishes it. It may write into the project without the checks."
     },
     {
-     "topic": "Mark old data by age (1)",
-     "why": "It shows something new on your page, so your drawing comes first",
+     "topic": "Alert for old data (1)",
+     "why": "It belongs to the page of alerts, which is not built yet",
      "roots": [
       "old-data-is-not-marked-by-age"
      ],
-     "explain": "Today a fact is marked only after a failed Sync, not by its age."
+     "explain": "The Sync button shows the age of the data already: yellow after one hour, red after twelve hours. Only the alert is missing."
     }
    ],
    "questions": [
@@ -96,8 +96,8 @@
     ],
     [
      "Later functions: now or later?",
-     "\"No double save\" can be done now. \"Mark old data\" shows something new on your page",
-     "Double save now. Old data after your drawing"
+     "\"No double save\" can be done now. \"Mark old data\" is in the app already, only an alert is missing",
+     "Double save now. The alert together with the page of alerts"
     ],
     [
      "Release robot: is it a GitHub action? Are all checks done before a release?",
@@ -126,12 +126,89 @@
       "topic": "Check before a release (extra)",
       "today": "The release robot does not look again at the checks",
       "after": "One check red or missing: no release, and a reminder",
-      "advice": "Yes"
+      "advice": "Approved, in work"
      },
      "explain": "The checks are needed before a change goes in. This is a second lock."
     }
    ],
    "tables": [
+    {
+     "title": "Later functions: today and after",
+     "text": "No double save, example with a purchase. The Watchlist is safe today.",
+     "head": [
+      "Step",
+      "Today",
+      "After the repair"
+     ],
+     "note": "",
+     "lines": [
+      [
+       "You tap Save",
+       "The app saves the purchase and remembers the number of this Save only in its short memory",
+       "It writes the purchase and the number of this Save together into the database"
+      ],
+      [
+       "The engine inside the app stops before you see \"Saved\"",
+       "The short memory is empty",
+       "The number is still in the database"
+      ],
+      [
+       "The app sends the same Save again",
+       "It does not know the number. The purchase is there TWICE",
+       "It knows the number. The purchase is there ONCE"
+      ],
+      [
+       "What you see on the page",
+       "-",
+       "No change"
+      ],
+      [
+       "What changes inside",
+       "-",
+       "One new small table in the database"
+      ]
+     ]
+    },
+    {
+     "title": "Mark old data: the app does it already",
+     "text": "This is the Sync button at the top of the app, as it is today.",
+     "head": [],
+     "lines": [],
+     "drawing": "<svg viewBox=\"0 0 700 56\" width=\"700\" style=\"max-width:100%;font-family:Inter,system-ui,sans-serif\" role=\"img\" aria-label=\"The Sync button at three ages\"><rect x=\"0\" y=\"0\" width=\"48\" height=\"56\" fill=\"#fff\"/><path transform=\"translate(12 16)\" d=\"M12 4V1L8 5l4 4V6c3.31 0 6 2.69 6 6 0 1.01-.25 1.97-.7 2.8l1.46 1.46C19.54 15.03 20 13.57 20 12c0-4.42-3.58-8-8-8zm0 14c-3.31 0-6-2.69-6-6 0-1.01.25-1.97.7-2.8L5.24 7.74C4.46 8.97 4 10.43 4 12c0 4.42 3.58 8 8 8v3l4-4-4-4v3z\" fill=\"#28614E\"/><rect x=\"30\" y=\"4\" width=\"16\" height=\"16\" rx=\"8\" fill=\"#28614E\"/><path d=\"M35 12l2.5 2.5 5-5\" fill=\"none\" stroke=\"#FFFFFF\" stroke-width=\"1.8\"/><text x=\"60\" y=\"33\" font-size=\"14\" fill=\"currentColor\">Less than 1 hour</text><rect x=\"240\" y=\"0\" width=\"48\" height=\"56\" fill=\"#fff\"/><path transform=\"translate(252 16)\" d=\"M12 4V1L8 5l4 4V6c3.31 0 6 2.69 6 6 0 1.01-.25 1.97-.7 2.8l1.46 1.46C19.54 15.03 20 13.57 20 12c0-4.42-3.58-8-8-8zm0 14c-3.31 0-6-2.69-6-6 0-1.01.25-1.97.7-2.8L5.24 7.74C4.46 8.97 4 10.43 4 12c0 4.42 3.58 8 8 8v3l4-4-4-4v3z\" fill=\"#525F70\"/><rect x=\"268\" y=\"4\" width=\"20\" height=\"16\" rx=\"8\" fill=\"#FFC233\"/><text x=\"278\" y=\"16\" font-size=\"11\" font-weight=\"700\" fill=\"#18212C\" text-anchor=\"middle\">3h</text><text x=\"300\" y=\"33\" font-size=\"14\" fill=\"currentColor\">From 1 hour</text><rect x=\"460\" y=\"0\" width=\"48\" height=\"56\" fill=\"#fff\"/><path transform=\"translate(472 16)\" d=\"M12 4V1L8 5l4 4V6c3.31 0 6 2.69 6 6 0 1.01-.25 1.97-.7 2.8l1.46 1.46C19.54 15.03 20 13.57 20 12c0-4.42-3.58-8-8-8zm0 14c-3.31 0-6-2.69-6-6 0-1.01.25-1.97.7-2.8L5.24 7.74C4.46 8.97 4 10.43 4 12c0 4.42 3.58 8 8 8v3l4-4-4-4v3z\" fill=\"#525F70\"/><rect x=\"488\" y=\"4\" width=\"20\" height=\"16\" rx=\"8\" fill=\"#C62828\"/><text x=\"498\" y=\"16\" font-size=\"11\" font-weight=\"700\" fill=\"#FFFFFF\" text-anchor=\"middle\">9d</text><text x=\"520\" y=\"33\" font-size=\"14\" fill=\"currentColor\">From 12 hours</text></svg>",
+     "note": "Nothing on your page has to change. Only an alert about old data is missing. It belongs to the page of alerts, which is not built yet."
+    },
+    {
+     "title": "The update robot in simple words",
+     "text": "Our app uses parts that other people make. They bring out new versions. The robot looks for them and offers each new version to us. Example: a part goes from version 1 to version 2.",
+     "head": [
+      "Step",
+      "Today",
+      "After the repair"
+     ],
+     "note": "",
+     "lines": [
+      [
+       "The offer",
+       "The robot writes version 2 into one list",
+       "The same"
+      ],
+      [
+       "The check",
+       "Our second list still says version 1. The check says: wrong",
+       "A helper changes the second list too. The check says: right"
+      ],
+      [
+       "The end",
+       "The offer waits. Another change goes in, and the robot begins again",
+       "The new version goes in, and the offer is finished"
+      ],
+      [
+       "How often",
+       "Again and again, so you paused it",
+       "Once a month"
+      ]
+     ]
+    },
     {
      "title": "the update robot, the loop and the repair",
      "head": [
@@ -223,7 +300,7 @@
      "topic": "Safety search",
      "today": "The project once a week, published apps every day",
      "after": "Both every day",
-     "advice": "Yes, first"
+     "advice": "Approved, in work"
     },
     "explain": "A program looks for known dangers in the parts that we use. A danger can become known on any day."
    }
@@ -429,7 +506,7 @@
      "topic": "Code around parts (5)",
      "today": "One part is called directly in 34 of our files",
      "after": "Only one file of ours calls each shared part",
-     "advice": "Yes"
+     "advice": "Approved, in work"
     },
     "explain": "If we replace a part one day, we change one place. This is not about duplicate code."
    }
@@ -448,7 +525,7 @@
      "topic": "Three small records (3)",
      "today": "Areas without a number; some query text joined; reading rules of websites in the code",
      "after": "Each area has a number; fixed query text; reading rules in each website's settings file",
-     "advice": "Yes"
+     "advice": "Approved, in work"
     },
     "explain": "Pages, engine and database are the three areas. Your values are already safe today."
    }
@@ -459,10 +536,10 @@
    "words": {
     "title": "No double save after a crash",
     "now": "When the same save arrives twice, the app saves it once.",
-    "missing": "After a crash, the app forgets what it saved last.",
+    "missing": "When the engine inside the app stops, it forgets what it saved last.",
     "change": "The app writes down each save in a new table of the database.",
     "advice": "Do it now. It must be ready before the first page that saves payments.",
-    "example": "You save a payment, and the app crashes. You save again. The payment stands there only once.",
+    "example": "You save a payment, and the engine stops at that moment. The app sends the same save again. The payment stands there only once.",
     "row": {
      "topic": "No double save (1)",
      "today": "After a crash, the app forgets that it already saved",
@@ -486,7 +563,7 @@
      "topic": "Requirement table (1)",
      "today": "Helpers type six columns by hand",
      "after": "A program fills them",
-     "advice": "Yes"
+     "advice": "Approved, in work"
     },
     "explain": "One long list: each wish of yours, its test and its result."
    }
@@ -610,14 +687,14 @@
   },
   "old-data-is-not-marked-by-age": {
    "repairs": [],
-   "existed": "Old data is marked only after a failed Sync, not by its age. It shows something new on a page, so the drawing of the Developer comes first.",
+   "existed": "The Sync button shows the age: green, yellow after 1 hour, red after 12 hours (frame_state.dart). Missing: no alert fires at the limit; source_stale stands only in the plan. It belongs to the alerts page.",
    "words": {
-    "title": "Mark old data by its age",
-    "now": "When a Sync fails, the app marks the old facts.",
-    "missing": "Facts that are only old get no mark.",
-    "change": "Nothing now. Your drawing comes first.",
-    "advice": "Wait for your drawing, because something new appears on your page.",
-    "example": "You open the app after three months. The rating is old, but no sign says so.",
+    "title": "An alert for old data",
+    "now": "The sign on the Sync button shows the age. It is yellow after one hour and red after twelve hours.",
+    "missing": "No alert tells you that the data is old.",
+    "change": "Nothing now. The alert belongs to the page of alerts.",
+    "advice": "Build it together with the page of alerts.",
+    "example": "You did not sync for nine days. The red sign says 9d. An alert would tell you too.",
     "leave": true
    }
   }

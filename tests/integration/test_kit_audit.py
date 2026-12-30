@@ -289,6 +289,10 @@ class KitAudit(unittest.TestCase):
         self.must("words", "01", self.words_file(tab_words={"stays": [line]}, leave=True))
         self.must("check")
         self.assertIn('<td>Own store (1)</td><td>Made for a company</td></tr><tr class="explain"><td colspan="2">A company keeps its own copies.</td></tr>', self.report())
+        parts = [{"title": "Later", "text": "In simple words.", "head": [], "lines": [], "drawing": "<svg></svg>", "note": ""}, {"title": "jobs", "head": ["Job"], "lines": [["Tests"]], "note": ""}]
+        self.must("words", "01", self.words_file(tab_words={"tables": parts}, row=self.row | {"advice": "Approved, in work"}))
+        for text in ("<h2>Later</h2>\n<p>In simple words.</p>\n<svg></svg>", "<h2>Table 3: jobs</h2>", "1 lines of Table 1 are approved and in work."):
+            self.assertIn(text, self.report())
         self.must("words", "01", self.words_file(row=self.row | {"topic": "Plan (3)"}))
         self.fails("Plan (3): the points are [1]")
         self.must("words", "01", self.words_file())
