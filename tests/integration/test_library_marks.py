@@ -52,9 +52,39 @@ def closed(register, hand, given):
     given["parts"]["ST-07"]["source"]["archived"] = True
 
 
+def app_part(register, hand, given):
+    register["components"].append({**register["components"][0], "id": "ST-98", "name": "chart", "scope": "app"})
+
+
+def silent_reader(register, hand, given):
+    hand["on_the_page"]["ST-14"]["screen_reader"] = " "
+
+
+def no_source(register, hand, given):
+    hand["on_the_page"]["ST-46"]["sources"] = []
+
+
+def no_day(register, hand, given):
+    hand["on_the_page"]["ST-46"]["read_on"] = "today"
+
+
+def older(register, hand, given):
+    hand["on_the_page"]["ST-01"]["version"] = "3.0.0"
+
+
+def no_reason(register, hand, given):
+    hand["draws_nothing"]["ST-12"] = ""
+
+
 @pytest.mark.parametrize(
     ("plant", "words"),
     [
+        (app_part, "ST-98 chart: neither in on_the_page"),
+        (silent_reader, "ST-14: screen_reader is empty"),
+        (no_source, "ST-46: no source"),
+        (no_day, "ST-46: no day of the reading"),
+        (older, "ST-01 Flutter SDK: on_the_page was read for 3.0.0"),
+        (no_reason, "ST-12: no reason why it draws nothing"),
         (new_part, "ST-99 leftpad: no marks"),
         (raised, "the marks are for 3.1.3, we use 9.9.9"),
         (no_risk, "ST-08 waitress: bad marks for security, rhythm, and no line"),

@@ -1,14 +1,14 @@
 {
  "id": "library-judgements",
- "version": "0.1.0-dev.7+records-kept-as-json",
- "date": "2026-12-30",
+ "version": "0.1.0-dev.8+what-draws-on-a-page",
+ "date": "2026-12-31",
  "owner": "Claude (tech lead); the risk lines are read by the Developer",
- "rule": "What no public page can tell about the parts of docs/stack/stack-register.json. tools/stack/gen_library_marks.py adds the public facts and writes library-marks.json. fit and known: 1 (poor) to 5 (best); exit_days: days of work to replace the part, estimated. A bad mark (1 or 2) or a part closed by its makers needs the line risk. elsewhere: questions are answered at another place, so the days on GitHub say nothing.",
+ "rule": "What no public page can tell about the parts of docs/stack/stack-register.json. tools/stack/gen_library_marks.py adds the public facts and writes library-marks.json. fit and known: 1 (poor) to 5 (best); exit_days: days of work to replace the part, estimated. A bad mark (1 or 2) or a part closed by its makers needs the line risk. elsewhere: questions are answered at another place, so the days on GitHub say nothing. on_the_page: what each part that reaches a page offers for writing from right to left, for large letters and for screen readers, with its source and the day of the reading; every other part of the app stands in draws_nothing.",
  "measured_in_the_app": {
   "start": "docs/stack/engine-spike.json S05.05: 1.61 to 1.65 s from the tap to the first page in seven starts on the reference phone, release build",
   "list": "config/scripts/speed_test.sh measures start, scrolling and memory of the finished app with the full data set (docs/specs/FEAT-242.json, XC-27)",
-  "large_letters_and_contrast": "the pages are our own; no part of other people draws one. The app tests check letters at 200 % and pictures of the pages",
-  "right_to_left": "not needed: the app has only English words (apps/frontend/lib/l10n/app_en.arb)"
+  "large_letters_and_contrast": "the pages are our own; what the parts below them offer stands in on_the_page. The app tests check letters at 200 % and pictures of the pages",
+  "right_to_left": "not needed: the app has only English words (docs/adr/0044-no-right-to-left.json)"
  },
  "parts": {
   "ST-01": {
@@ -670,5 +670,93 @@
   "ST-54": "it comes from Google with the Android tools and has no page of its own",
   "ST-55": "a service of GitHub, no package",
   "ST-56": "a service of GitHub, no package"
+ },
+ "on_the_page": {
+  "ST-01": {
+   "version": "3.47.9",
+   "right_to_left": "yes: Directionality turns a page around, and flutter_localizations sets it by the language (Arabic, Farsi, Hebrew, Pashto, Sindhi, Urdu)",
+   "large_letters": "yes: text follows the letter size of the phone by itself (TextScaler); the page must leave room for it",
+   "screen_reader": "yes: its widgets describe themselves to TalkBack, and Semantics adds or hides words",
+   "sources": [
+    "https://docs.flutter.dev/ui/internationalization",
+    "https://docs.flutter.dev/ui/accessibility/ui-design-and-styling",
+    "https://docs.flutter.dev/ui/accessibility/assistive-technologies",
+    "https://api.flutter.dev/flutter/widgets/Directionality-class.html",
+    "the source of 3.47.9: packages/flutter_localizations/lib/src/widgets_localizations.dart"
+   ],
+   "read_on": "2026-12-31"
+  },
+  "ST-14": {
+   "version": "18.2.1",
+   "right_to_left": "nothing of its own: it draws only a page for a wrong address, from the widgets of Flutter, which turn around",
+   "large_letters": "nothing of its own: that page uses the text widgets of Flutter, which follow the phone; it cannot be scrolled",
+   "screen_reader": "yes: it marks each page as an own area (Semantics with scopesRoute and container)",
+   "sources": [
+    "https://pub.dev/documentation/go_router/latest/topics/Error%20handling-topic.html",
+    "the source of 18.2.1: lib/src/pages/material.dart, lib/src/pages/custom_transition_page.dart"
+   ],
+   "read_on": "2026-12-31"
+  },
+  "ST-17": {
+   "version": "0.20.3",
+   "right_to_left": "yes: Bidi and BidiFormatter find the direction of a text and keep mixed text in order",
+   "large_letters": "draws nothing: it gives only the text of numbers and days",
+   "screen_reader": "draws nothing: the text widget of Flutter reads its text aloud",
+   "sources": [
+    "the source of 0.20.3: lib/src/intl/bidi.dart, lib/src/intl/bidi_formatter.dart"
+   ],
+   "read_on": "2026-12-31"
+  },
+  "ST-18": {
+   "version": "3.0.4",
+   "right_to_left": "nothing of its own: the window for the finger belongs to Android; the page of the maker says nothing about it",
+   "large_letters": "nothing of its own: the window belongs to Android; the page of the maker says nothing about it",
+   "screen_reader": "nothing of its own: the window belongs to Android; the page of the maker says nothing about it",
+   "sources": [
+    "https://pub.dev/packages/local_auth",
+    "https://developer.android.com/identity/sign-in/biometric-auth",
+    "the source of local_auth_android 2.4.0: AuthenticationHelper.kt (BiometricPrompt)"
+   ],
+   "read_on": "2026-12-31"
+  },
+  "ST-46": {
+   "version": "4.001",
+   "right_to_left": "no: the font has Latin, Greek and Cyrillic letters, and no Arabic or Hebrew ones",
+   "large_letters": "yes: a font of outlines is sharp at every size",
+   "screen_reader": "not touched: a font has no words of its own",
+   "sources": [
+    "https://rsms.me/inter/",
+    "fc-query on apps/frontend/assets/fonts/Inter.ttf: no ar, fa, he, ur"
+   ],
+   "read_on": "2026-12-31"
+  },
+  "ST-47": {
+   "version": "2.211",
+   "right_to_left": "no: the font has no Arabic or Hebrew letters",
+   "large_letters": "yes: a font of outlines is sharp at every size",
+   "screen_reader": "not touched: a font has no words of its own",
+   "sources": [
+    "https://www.jetbrains.com/lp/mono/",
+    "fc-query on apps/frontend/assets/fonts/JetBrainsMono.ttf: no ar, fa, he, ur"
+   ],
+   "read_on": "2026-12-31"
+  }
+ },
+ "draws_nothing": {
+  "ST-02": "a language; the drawing is done by Flutter",
+  "ST-06": "it runs in the engine, which has no page",
+  "ST-07": "it runs in the engine, which has no page",
+  "ST-08": "it runs in the engine, which has no page",
+  "ST-10": "it runs in the engine, which has no page",
+  "ST-11": "it runs in the engine, which has no page",
+  "ST-57": "it runs in the engine, which has no page",
+  "ST-61": "it runs in the engine, which has no page",
+  "ST-62": "it runs in the engine, which has no page",
+  "ST-12": "it starts the engine; its package has no widget",
+  "ST-13": "it keeps the state; its widgets only pass a page on",
+  "ST-15": "it calls the engine",
+  "ST-16": "it stores the keys",
+  "ST-45": "it names the folder of the app",
+  "ST-48": "it computes checksums"
  }
 }

@@ -7,7 +7,8 @@ Developer reads these lines.
 
 Usage: gen_library_marks.py           read the public pages and write docs/stack/library-marks.json (needs gh)
        gen_library_marks.py --check   reads only our files: every part of the register has marks for the version we use,
-                                      or a reason why it has none; every bad mark has its risk line; the marks fit the limits
+                                      or a reason why it has none; every bad mark has its risk line; the marks fit the limits;
+                                      every part of the app says what it offers on a page (kit 6.6)
 """
 import json
 import re
@@ -25,6 +26,7 @@ ROOT = Path(__file__).resolve().parents[2]
 REGISTER, HAND, OUT = "docs/stack/stack-register.json", "docs/stack/library-judgements.json", "docs/stack/library-marks.json"
 LOCK, APP = "apps/backend/requirements-dev.lock", "apps/frontend"
 BAD = 2
+ON_A_PAGE = ("right_to_left", "large_letters", "screen_reader")
 LIMITS = {
     "docs": "5: help pages and an example · 3: one of them · 1: none (pub.dev points below 80 % take one off)",
     "quality": "5: tests, automatic checks and a change list in the source · 4: two of them · 2: one · 1: none",
@@ -210,6 +212,23 @@ def bad(row):
     return [k for k, v in row["marks"].items() if v is not None and v <= BAD] + (["closed by its makers"] if row["source"]["archived"] else [])
 
 
+def page_gaps(parts, hand):
+    """Each part of the app says what it offers on a page, for the version in use, or why it draws nothing."""
+    drawn, silent = hand["on_the_page"], hand["draws_nothing"]
+    in_app = {i for i, c in parts.items() if c["scope"] == "app"}
+    out = [f"{i} {parts[i]['name']}: neither in on_the_page nor in draws_nothing of {HAND}" for i in sorted(in_app - {*drawn, *silent})]
+    out += [f"{i}: is no part of the app, and {HAND} says what it draws" for i in sorted({*drawn, *silent} - in_app)]
+    out += [f"{i}: draws something and draws nothing" for i in sorted({*drawn} & {*silent})]
+    out += [f"{i}: no reason why it draws nothing" for i, why in silent.items() if not why.strip()]
+    for i, told in drawn.items():
+        out += [f"{i}: {k} is empty" for k in ON_A_PAGE if not str(told.get(k) or "").strip()]
+        out += [] if told.get("sources") else [f"{i}: no source"]
+        out += [] if re.fullmatch(r"\d{4}-\d{2}-\d{2}", str(told.get("read_on"))) else [f"{i}: no day of the reading"]
+        if i in parts and told.get("version") != parts[i]["version"]:
+            out.append(f"{i} {parts[i]['name']}: on_the_page was read for {told.get('version')}, we use {parts[i]['version']}")
+    return out
+
+
 def problems(register, hand, given):
     out, parts = [], {c["id"]: c for c in register["components"]}
     for i, c in parts.items():
@@ -220,6 +239,7 @@ def problems(register, hand, given):
         elif given["parts"][i]["version"] != c["version"]:
             out.append(f"{i} {c['name']}: the marks are for {given['parts'][i]['version']}, we use {c['version']}")
     out += [f"{i}: is not in the register" for i in {*hand["parts"], *hand["without_marks"], *given["parts"]} - parts.keys()]
+    out += page_gaps(parts, hand)
     for i, row in given["parts"].items():
         mine = hand["parts"].get(i)
         if not mine or i not in parts:
