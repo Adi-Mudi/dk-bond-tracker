@@ -21,11 +21,17 @@ This project is open source ([MIT licence](LICENSE)). Everyone is welcome to rea
 
 The days are the days with commits. When the work grows, raise the size in the issue **before the next commit**. Nothing is merged under a size that is too small.
 
-**Three ways:** *Normal*: the approval comes before the first commit. *Standard*: approved before as a kind: only documents, tests and Dependabot's updates, never app code, contract, database, settings, workflows or locked records. *Emergency*: the app is broken for the owner; the records are written within 2 working days and a test that shows the mistake is merged within 5; what was only a stopgap is taken out or gets its own issue.
+**Three ways:** *Normal*: the approval comes before the first commit. *Standard*: approved before as a kind: only documents, tests and new versions of libraries, never app code, contract, database, settings, workflows, requirements or locked records; the pull request has the label `standard-change`. *Emergency*: the app is broken for the owner; the approval comes first here too, and the pull request has the label `emergency`. Every record that belongs to the changed code is written within 2 working days. Within 5, a test that shows the mistake is merged, and the issue gets two more headings: `### Outcome and side effects`, and `### Stopgap` with the change that took it out, its own issue, or "none, because ...".
 
-**The approval is clear, not only yes.** It has six parts: the request in the Developer's own words, what is there today, what will be different, why, what was agreed and what was not, and the date.
+**The update robot only makes offers.** Its pull request names no issue, so it is never merged. A helper takes the offer over in an own branch with an issue and closes the pull request of the robot.
 
-**Code and its records change together.** `docs/build/change-rules.json` says which record belongs to which code; `config/scripts/check_records.py` stops a pull request without it. A change that needs no record says so in its text with one of four reasons and the newest commit: `Records: none, tests only, read at 1a2b3c4`. The reviewer reads the change and says if the reason is true; the owner of the release reads all reasons in the release text, and a wrong one opens the change again and corrects a rule.
+**A postponed idea** (status Deferred in the traceability matrix) starts only when the issue names its row and holds the approval.
+
+**A repair shows its mistake:** `config/scripts/check_red_first.py` runs the tests of each `fix` commit on the code before it; one of them must be red there. So the test and the repair stand in the same commit.
+
+**The approval is clear, not only yes.** It has six parts: the request in the Developer's own words, what is there today, what will be different, why, what was agreed and what was not, and the day and time. The issue and the approval are older than the first commit.
+
+**Code and its records change together.** `docs/build/change-rules.json` says which record belongs to which code; `config/scripts/check_records.py` stops a pull request without it. A rule can ask for several records, and then each of them changes; a criterion counts only when a line with its number changed. A change that needs no record has the label `no-docs` and says so in its text with one of four reasons and the newest commit: `Records: none, tests only, read at 1a2b3c4`. Records that come later, in a pull request of their own, are refused. The reviewer reads the change and says if the reason is true; the owner of the release reads all reasons in the release text, and a wrong one opens the change again and corrects a rule.
 
 `config/scripts/check_change.py` checks all of this in every pull request (`tracking-check`) and once a day for what was left open after a merge. `--form` prints the empty form, `--issue 570` checks an issue before the first commit.
 

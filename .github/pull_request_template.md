@@ -16,7 +16,7 @@ New, raised or removed: <!-- none — or the package and its record in docs/stac
 
 ## Records
 
-Records: <!-- write here "changed", or one reason of docs/build/change-rules.json: none, tests only, read at 1a2b3c4 (the newest commit). Reasons: no visible change · tests only · build or pipeline only · record typo only. The reviewer reads the change and says if the reason is true -->
+Records: <!-- write here "changed", or one reason of docs/build/change-rules.json: none, tests only, read at 1a2b3c4 (the newest commit). A reason needs the label no-docs on this pull request. Reasons: no visible change · tests only · build or pipeline only · record typo only. The reviewer reads the change and says if the reason is true -->
 
 ## Issue
 

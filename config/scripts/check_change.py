@@ -8,11 +8,12 @@ exit 1: something is missing. It only reads GitHub; numbers below FIRST are olde
 """
 
 import argparse
+import csv
 import json
 import re
 import subprocess
 import sys
-from datetime import UTC, date, datetime, timedelta
+from datetime import UTC, datetime, timedelta, timezone
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -50,6 +51,9 @@ APPROVAL = (
 )
 DATE = "Date of the approval"
 FIELDS = (*CHOICES, *PLAN, *APPROVAL, DATE)
+OUTCOME, STOPGAP = "Outcome and side effects", "Stopgap"  # an emergency gets them in its issue after the merge
+LABELS = {"Emergency": "emergency", "Standard": "standard-change"}
+INDIA = timezone(timedelta(hours=5, minutes=30))
 FEW = 5  # an approval part with fewer words explains nothing
 BARE = {
     "yes",
@@ -82,15 +86,26 @@ NOT_STANDARD = (
     ".github/",
     *CONTRACT,
     DATABASE,
+    "docs/planning/feature-inventory.csv",
+    "docs/specs/FEAT-",
 )
+WISHES = re.compile(r"^docs/planning/[^/]*(?:_prd_|_rtm_|_psrs_)[^/]*\.json$|^docs/planning/[a-z-]*requirements\.md$")
+MATRIX = "docs/planning/traceability-matrix.csv"
 TESTS = ("apps/backend/tests/", "apps/frontend/test/", "apps/frontend/integration_test/", "tests/")
-RECORDS = ("docs/", "design/", "contracts/")
 TRIGGERS = {
     "a new page": re.compile(r"^\+\+\+ b/apps/frontend/lib/.*_page\.dart$"),
     "a new operation": re.compile(r"^\+\s*\"?operationId\"?:"),
-    "a new table": re.compile(r"^\+\s*CREATE\s+TABLE\b", re.I),
+    "a new table": re.compile(r"^\+\s*(?:CREATE\s+TABLE\b|-?\s*createTable:)", re.I),
+    "a new payment step": re.compile(r"^\+\+\+ b/apps/.*(?:pay_|checkout|billing|purchase)[^/]*\.(?:dart|py)$"),
+    "a new safety control": re.compile(
+        r"^\+\+\+ b/apps/(?:backend/src/shared/(?:secrets|http/nonce)|frontend/lib/core/(?:storage/|widgets/app_lock)).*$"
+    ),
     "a new permission": re.compile(r"^\+\s*<uses-permission\b"),
 }
+NEW_FILE = {"a new page", "a new payment step", "a new safety control"}
+SAFETY = re.compile(r"\bSEC-\d+\b")
+SETTING = re.compile(r'^\s*"([\w.-]+)"\s*:')
+SETTING_NAME = re.compile(r'"name"\s*:\s*"([A-Z][A-Z0-9_]+)"')
 DAYS = {"S": 1, "M": 5}
 
 
@@ -121,9 +136,12 @@ def said_nothing(text):
     return len(words) < FEW or set(words) <= BARE
 
 
-def day_of(form):
+def moment_of(form):
+    """Day and time of the approval, in the time of India; a day alone does not show what came first."""
+    if not re.fullmatch(r"\d{4}-\d\d-\d\d \d\d:\d\d", form.get(DATE, "")):
+        return None
     try:
-        return date.fromisoformat(form.get(DATE, ""))
+        return datetime.fromisoformat(form[DATE]).replace(tzinfo=INDIA)
     except ValueError:
         return None
 
@@ -146,8 +164,8 @@ def form_gaps(form, rows):
         for name in APPROVAL
         if form.get(name, "").lower() not in EMPTY and said_nothing(form[name])
     ]
-    if not day_of(form):
-        out.append(f'"{DATE}" must be a day like 2026-12-30: without it the change is not approved')
+    if not moment_of(form):
+        out.append(f'"{DATE}" must be a day and a time like 2026-12-30 14:05: without it the change is not approved')
     return out
 
 
@@ -157,17 +175,41 @@ def stands_in(path, text):
     return any(re.search(rf"(?<![\w/.-]){re.escape(name)}(?![\w-])", text) for name in names if name.count("/"))
 
 
+def new_things(patch):
+    """Settings, safety requirements and personal data that stand in the added lines and not in the removed ones."""
+    name, seen = "", {"+": {}, "-": {}}
+    for line in patch.splitlines():
+        if line.startswith("diff --git "):
+            name = line.rpartition(" b/")[2]
+        if line[:1] not in seen or line.startswith(("+++ ", "--- ")):
+            continue
+        found, text = seen[line[:1]], line[1:]
+        if name.startswith("config/settings/") and (key := SETTING.match(text)):
+            found.setdefault("a new setting", set()).add((name, key[1]))
+        if name == "design/backend/settings.json":
+            found.setdefault("a new setting", set()).update(SETTING_NAME.findall(text))
+        if name == "docs/planning/security-requirements.md":
+            found.setdefault("a new safety control", set()).update(SAFETY.findall(text))
+        if name == "design/db/governance/classification.csv" and ",yes" in text:
+            found.setdefault("a new kind of personal data", set()).add(",".join(text.split(",")[:2]))
+    return {kind for kind, names in seen["+"].items() if names - seen["-"].get(kind, set())}
+
+
 def size_gaps(size, files, patch, days):
     out, page = [], False
-    found = set()
+    found = new_things(patch)
+    setting = "a new setting" in found
+    found.discard("a new setting")
     for line in patch.splitlines():
         if line.startswith("--- "):
             page = line == "--- /dev/null"
         for name, pattern in TRIGGERS.items():
-            if pattern.search(line) and (name != "a new page" or page):
+            if pattern.search(line) and (name not in NEW_FILE or page):
                 found.add(name)
     if found and size != "L":
         out.append(f"{', '.join(sorted(found))}: this is size L, not {size}")
+    if setting and size == "S":
+        out.append("a new setting: this is never size S")
     added = [f for f in files if f.startswith((*CONTRACT, DATABASE))]
     if size == "S" and added and not found:
         out.append(f"{added[0]} changes the contract or the database: this is never size S")
@@ -176,8 +218,35 @@ def size_gaps(size, files, patch, days):
     return out
 
 
-def pull_gaps(form, number, commits, files, patch):
-    """The pull request against the filled form of its issue."""
+def deferred(text):
+    """The rows of the matrix that wait for later."""
+    return {row["ID"] for row in csv.DictReader(text.splitlines()) if row["Status"] == "Deferred"}
+
+
+def deferred_gaps(form, number, before, after):
+    """A row leaves Deferred only with its number and its approval in the issue."""
+    way = form.get("Way", "").split(":")[0]
+    out = []
+    for row in sorted(deferred(before) - deferred(after)):
+        if not re.search(rf"\b{row}\b", form.get(ROW, "")):
+            out.append(f'{row} was postponed and is not any more: name it in "{ROW}" of #{number}')
+        elif way == "Standard" or not moment_of(form):
+            out.append(f"{row} was postponed: it starts only with the approval of the Developer in #{number}")
+    return out
+
+
+def label_gaps(form, number, labels):
+    """The way in the form and the label on the pull request say the same."""
+    way = form.get("Way", "").split(":")[0]
+    return [
+        f'the way of #{number} is "{way}": the label {label} is {"missing" if way == name else "wrong"}'
+        for name, label in LABELS.items()
+        if (way == name) != (label in labels)
+    ]
+
+
+def pull_gaps(form, number, commits, files, patch, opened=None):
+    """The pull request against the filled form of its issue. opened: when GitHub got the issue."""
     out = []
     way = form.get("Way", "").split(":")[0]
     for one in commits:
@@ -187,11 +256,15 @@ def pull_gaps(form, number, commits, files, patch):
         out += [
             f"{f} is no standard change: it needs an approval"
             for f in files
-            if f.startswith(NOT_STANDARD) or LOCK_FILE.search(f)
+            if f.startswith(NOT_STANDARD) or WISHES.match(f) or LOCK_FILE.search(f)
         ]
-    first, approved = min((c["day"] for c in commits), default=None), day_of(form)
-    if way == "Normal" and first and approved and first < approved:
-        out.append(f"the first commit is of {first}, the approval of {approved}: approval comes first")
+    first, approved = min((c["at"] for c in commits), default=None), moment_of(form)
+    if way != "Standard" and first and approved and first < approved:
+        out.append(
+            f"the first commit is of {first:%Y-%m-%d %H:%M %z}, the approval of {form[DATE]}: approval comes first"
+        )
+    if first and opened and first < opened:
+        out.append(f"the first commit is older than #{number}: the issue comes first")
     out += [
         f'{f} is a locked record: name it in "{LOCKED}" of #{number}'
         for f in files
@@ -217,37 +290,47 @@ def working_days(start, end):
     return sum((start + timedelta(n)).weekday() < 5 for n in range(1, (end - start).days + 1))
 
 
-def after_gaps(pulls, issues, today):
-    """What a merge or a closed issue left open. pulls: merged ones with number, body, day and files."""
-    out = [
-        f"pull request #{p['number']} was merged without an issue"
-        for p in pulls
-        if not p["bot"] and not linked(p["body"])
-    ]
-    closing = {n: [p for p in pulls if n in linked(p["body"])] for n in issues}
-    naming = {n: [p for p in pulls if re.search(rf"(?<!\w)#{n}\b", p["body"] or "")] for n in issues}
+def emergency_gaps(number, form, waited, finished, tested, missing, known):
+    """What an emergency still owes: its records after 2 working days; after 5 the test, the outcome and the stopgap."""
+    lead, out = f"issue #{number}: emergency, {waited} working days old,", []
+    if waited > 2 or finished:
+        out += [f"{lead} its records are not written yet (limit 2): {one}" for one in missing]
+    if waited <= 5 and not finished:
+        return out
+    if not tested:
+        out.append(f"{lead} no test shows the mistake yet (limit 5)")
+    if said_nothing(form.get(OUTCOME, "")):
+        out.append(f'{lead} "### {OUTCOME}" is not written in the issue')
+    stopgap = form.get(STOPGAP, "")
+    others = {int(n) for n in re.findall(r"#(\d+)", stopgap)} - {number}
+    if not (others and others <= known) and (not stopgap.lower().startswith("none, ") or said_nothing(stopgap)):
+        out.append(
+            f'{lead} "### {STOPGAP}" must name the change that took it out or its own issue (#570), or say "none, because ..."'
+        )
+    return out
+
+
+def after_gaps(pulls, issues, today, missing):
+    """What a merge or a closed issue left open. pulls: merged ones with number, body, day, files and patch.
+    missing: names the records that a set of files still needs (docs/build/change-rules.json)."""
+    out = [f"pull request #{p['number']} was merged without an issue" for p in pulls if not linked(p["body"])]
+    known = {*issues, *(p["number"] for p in pulls)}
     for number, issue in issues.items():
-        form, done = answers(issue["body"]), closing[number]
+        form = answers(issue["body"])
         if "Kind" not in form:
             continue
+        done = [p for p in pulls if number in linked(p["body"])]
+        naming = [p for p in pulls if re.search(rf"(?<!\w)#{number}\b", p["body"] or "")]
         if issue["finished"] and not done:
             out.append(f"issue #{number} was closed as done, but no merged pull request closes it")
-        tested = any(f.startswith(TESTS) for p in naming[number] for f in p["files"])
+        tested = any(f.startswith(TESTS) for p in naming for f in p["files"])
         emergency = form.get("Way", "").startswith("Emergency")
         if issue["finished"] and form["Kind"] == "Repair of a mistake" and not emergency and done and not tested:
             out.append(f"issue #{number}: the repair has no test")
-        if not emergency or not done:
-            continue
-        waited = working_days(min(p["day"] for p in done), today)
-        written = any(f.startswith(RECORDS) for p in naming[number] for f in p["files"])
-        if waited > 2 and not written:
-            out.append(
-                f"issue #{number}: emergency, {waited} working days old, its records are not written yet (limit 2)"
-            )
-        if waited > 5 and not tested:
-            out.append(
-                f"issue #{number}: emergency, {waited} working days old, no test shows the mistake yet (limit 5)"
-            )
+        if emergency and done:
+            waited = working_days(min(p["day"] for p in done), today)
+            left = missing(sorted({f for p in naming for f in p["files"]}), "\n".join(p["patch"] for p in naming))
+            out += emergency_gaps(number, form, waited, issue["finished"] and waited > 5, tested, left, known)
     return out
 
 
@@ -258,9 +341,13 @@ def matrix_rows():
 
 def work(base, head):
     """Commits, files and patch between two points; what came in from the base branch is not counted."""
-    log = run("git", "log", "--no-merges", "--format=%H%x1f%as%x1f%B%x1e", f"{base}..{head}")
+    log = run("git", "log", "--no-merges", "--format=%H%x1f%aI%x1f%B%x1e", f"{base}..{head}")
     parts = [one.strip().split("\x1f") for one in log.split("\x1e") if one.strip()]
-    commits = [{"id": c, "day": date.fromisoformat(d), "text": text or "-"} for c, d, text in parts]
+    times = [datetime.fromisoformat(at) for _, at, _ in parts]
+    commits = [
+        {"id": c, "at": at, "day": at.astimezone(INDIA).date(), "text": text or "-"}
+        for (c, _, text), at in zip(parts, times, strict=True)
+    ]
     files = run("git", "diff", "--name-only", f"{base}...{head}").splitlines()
     return commits, files, run("git", "diff", "--unified=0", f"{base}...{head}")
 
@@ -268,26 +355,31 @@ def work(base, head):
 def check_issue(number):
     issue = github(f"repos/{REPO}/issues/{number}")
     if "pull_request" in issue:
-        return {}, [f"#{number} is a pull request, not an issue"]
+        return {}, None, [f"#{number} is a pull request, not an issue"]
     form = answers(issue["body"])
     if "Kind" not in form:
-        return {}, [f"#{number} has no change form: open one with .github/ISSUE_TEMPLATE/change.yml or --form"]
-    return form, [f"#{number}: {gap}" for gap in form_gaps(form, matrix_rows())]
+        return {}, None, [f"#{number} has no change form: open one with .github/ISSUE_TEMPLATE/change.yml or --form"]
+    opened = datetime.fromisoformat(issue["created_at"])
+    return form, opened, [f"#{number}: {gap}" for gap in form_gaps(form, matrix_rows())]
 
 
 def check_pull(number, base):
-    pull = github(f"repos/{REPO}/pulls/{number}")
     if number < FIRST:
         print(f"#{number} is older than the rule (first: #{FIRST})")
         return []
-    if pull["user"]["login"] == "dependabot[bot]":
-        print("an update of a library by Dependabot is a standard change (design/deployment/deployment-design.json)")
-        return []
+    pull = github(f"repos/{REPO}/pulls/{number}")
     issues = linked(pull["body"])
     if len(issues) != 1:
-        return [f'the text must close exactly one issue ("Closes #570"), it closes {len(issues)}']
-    form, out = check_issue(issues[0])
-    return out + (pull_gaps(form, issues[0], *work(base, "HEAD")) if form else [])
+        robot = " A helper makes the robot's offer in an own branch." if pull["user"]["type"] == "Bot" else ""
+        return [f'the text must close exactly one issue ("Closes #570"), it closes {len(issues)}.{robot}']
+    form, opened, out = check_issue(issues[0])
+    if not form:
+        return out
+    start = run("git", "merge-base", base, "HEAD").strip()
+    before, after = run("git", "show", f"{start}:{MATRIX}"), (ROOT / MATRIX).read_text(encoding="utf-8")
+    out += deferred_gaps(form, issues[0], before, after)
+    out += label_gaps(form, issues[0], {one["name"] for one in pull["labels"]})
+    return out + pull_gaps(form, issues[0], *work(base, "HEAD"), opened)
 
 
 def pages(path):
@@ -295,26 +387,26 @@ def pages(path):
 
 
 def check_after(today):
+    from check_records import RULES, missing  # both stand in config/scripts/
+
+    book = json.loads(RULES.read_text(encoding="utf-8"))
     since = "2026-12-30T00:00:00Z"
-    issues, pulls = {}, []
+    issues, pulls, sizes = {}, [], []
     for one in pages(f"repos/{REPO}/issues?state=all&since={since}&per_page=100"):
         if one["number"] >= FIRST and "pull_request" not in one:
             finished = one["state"] == "closed" and one["state_reason"] == "completed"
             issues[one["number"]] = {"body": one["body"], "finished": finished}
         elif one["number"] >= FIRST and one["pull_request"].get("merged_at"):
-            bot = one["user"]["login"] == "dependabot[bot]"
-            files = [f["filename"] for f in pages(f"repos/{REPO}/pulls/{one['number']}/files?per_page=100")]
-            day = date.fromisoformat(one["pull_request"]["merged_at"][:10])
-            pulls.append({"number": one["number"], "body": one["body"], "bot": bot, "day": day, "files": files})
-    out = after_gaps(pulls, issues, today)
-    for pull in pulls:
-        for number in linked(pull["body"])[:1]:
-            size = answers(issues.get(number, {}).get("body")).get("Size", "").split(":")[0]
-            merge = github(f"repos/{REPO}/pulls/{pull['number']}")["merge_commit_sha"]
-            if size and len(run("git", "rev-list", "--parents", "-1", merge).split()) == 3:
-                commits, files, patch = work(f"{merge}^1", f"{merge}^2")
-                gaps = size_gaps(size, files, patch, len({c["day"] for c in commits}))
-                out += [f"#{pull['number']} was merged under a size that is too small: {gap}" for gap in gaps]
+            merge = github(f"repos/{REPO}/pulls/{one['number']}")["merge_commit_sha"]
+            commits, files, patch = work(f"{merge}^1", merge)
+            day = datetime.fromisoformat(one["pull_request"]["merged_at"]).astimezone(INDIA).date()
+            pulls.append({"number": one["number"], "body": one["body"], "day": day, "files": files, "patch": patch})
+            sizes.append((one["number"], linked(one["body"])[:1], commits))
+    out = after_gaps(pulls, issues, today, lambda files, patch: missing(book, files, patch))
+    for pull, (number, closes, commits) in zip(pulls, sizes, strict=True):
+        size = answers(issues.get(closes[0], {}).get("body")).get("Size", "").split(":")[0] if closes else ""
+        gaps = size_gaps(size, pull["files"], pull["patch"], len({c["day"] for c in commits})) if size else []
+        out += [f"#{number} was merged under a size that is too small: {gap}" for gap in gaps]
     return out
 
 
@@ -331,7 +423,7 @@ def main(argv):
         print("\n\n".join(f"### {name}\n" for name in FIELDS))
         return 0
     if args.issue:
-        found = check_issue(args.issue)[1]
+        found = check_issue(args.issue)[2]
     elif args.pull:
         found = check_pull(args.pull, args.base)
     else:

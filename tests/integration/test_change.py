@@ -1,7 +1,8 @@
 """Every change has its issue, its filled form, a clear approval and the right size: each rule with a planted mistake."""
 
 import importlib.util
-from datetime import date
+import sys
+from datetime import date, datetime
 from pathlib import Path
 
 import pytest
@@ -11,6 +12,7 @@ ROOT = Path(__file__).resolve().parents[2]
 SPEC = importlib.util.spec_from_file_location("check_change", ROOT / "config/scripts/check_change.py")
 change = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(change)
+sys.path.append(str(ROOT / "config/scripts"))  # check_change.py asks check_records.py for the records of an emergency
 
 ROWS = {"FEAT-010", "PF-12"}
 GOOD = {
@@ -31,7 +33,7 @@ GOOD = {
     "What will be different": "Each card shows the day of the next payment",
     "Why the Developer wants it": "They forget when the money comes and look it up",
     "What was agreed and what was not": "The day is agreed, the amount stays out of the list",
-    "Date of the approval": "2027-01-05",
+    "Date of the approval": "2027-01-05 14:00",
 }
 
 
@@ -40,8 +42,9 @@ def body(**new):
     return "\n\n".join(f"### {k}\n\n{v}" for k, v in form.items())
 
 
-def commit(day=6, text="feat(watchlist): show the next payment (#570)"):
-    return {"id": "abcdef1234", "day": date(2027, 1, day), "text": text}
+def commit(day=6, text="feat(watchlist): show the next payment (#570)", hour=12):
+    at = datetime(2027, 1, day, hour, tzinfo=change.INDIA)
+    return {"id": "abcdef1234", "at": at, "day": at.date(), "text": text}
 
 
 def pull(form=None, commits=None, files=("apps/frontend/lib/x.dart",), patch=""):
@@ -65,8 +68,9 @@ def test_an_approval_that_only_says_yes_is_none(name, words):
     assert any("not only yes" in one for one in change.form_gaps(GOOD | {name: words}, ROWS))
 
 
-def test_no_day_is_no_approval():
-    assert any("not approved" in one for one in change.form_gaps(GOOD | {change.DATE: "not yet"}, ROWS))
+@pytest.mark.parametrize("day", ["not yet", "2027-01-05", "2027-01-05 25:00", "5 January 14:00"])
+def test_no_day_and_time_is_no_approval(day):
+    assert any("not approved" in one for one in change.form_gaps(GOOD | {change.DATE: day}, ROWS))
 
 
 def test_wrong_choice_and_unknown_row():
@@ -91,14 +95,44 @@ def test_a_commit_without_the_number():
 
 def test_work_before_the_approval():
     assert "approval comes first" in pull(commits=[commit(day=4)])[0]
-    assert pull({"Way": "Emergency"}, commits=[commit(day=4)]) == []
+    assert "approval comes first" in pull({"Way": "Emergency"}, commits=[commit(day=4)])[0]
+    assert "approval comes first" in pull(commits=[commit(day=5, hour=9)])[0]  # the morning before the approval
+    assert pull(commits=[commit(day=5, hour=15)]) == []
+
+
+def test_work_before_the_issue():
+    opened = datetime(2027, 1, 6, 13, tzinfo=change.INDIA)
+    assert "the issue comes first" in change.pull_gaps(GOOD, 570, [commit(hour=12)], ["a"], "", opened)[0]
+    assert change.pull_gaps(GOOD, 570, [commit(hour=14)], ["a"], "", opened) == []
+
+
+def test_the_label_and_the_way_say_the_same():
+    assert change.label_gaps(GOOD, 570, {"dart"}) == []
+    assert "emergency is wrong" in change.label_gaps(GOOD, 570, {"emergency"})[0]
+    assert "emergency is missing" in change.label_gaps(GOOD | {"Way": "Emergency"}, 570, set())[0]
+    assert "standard-change is missing" in change.label_gaps(GOOD | {"Way": "Standard"}, 570, set())[0]
+    assert change.label_gaps(GOOD | {"Way": "Standard: x"}, 570, {"standard-change"}) == []
+
+
+def test_a_postponed_row_starts_only_with_its_number_and_an_approval():
+    before = "ID,Status\nPF-12,Deferred\nPF-13,Deferred\n"
+    after = "ID,Status\nPF-12,Draft\nPF-13,Deferred\n"
+    row = {change.ROW: "PF-12"}
+    assert "was postponed" in change.deferred_gaps(GOOD, 570, before, after)[0]
+    assert change.deferred_gaps(GOOD | row, 570, before, after) == []
+    assert "only with the approval" in change.deferred_gaps(GOOD | row | {"Way": "Standard"}, 570, before, after)[0]
+    assert "only with the approval" in change.deferred_gaps(GOOD | row | {change.DATE: "not yet"}, 570, before, after)[0]
+    assert change.deferred_gaps(GOOD, 570, before, before) == []
 
 
 def test_a_standard_change_holds_no_app_code():
     way = {"Way": "Standard", "Users are told": "No, because nothing changes for them"}
     assert "no standard change" in pull(way)[0]
     assert "no standard change" in pull(way, files=["docs/planning/locks/x.json"])[0]
+    assert "no standard change" in pull(way, files=["docs/planning/dk_bond_tracker_global_prd_20261130.json"])[0]
+    assert "no standard change" in pull(way, files=["docs/planning/feature-inventory.csv"])[0]
     assert pull(way, files=["docs/README.md"]) == []
+    assert pull(way, files=["apps/backend/requirements.txt", "apps/frontend/pubspec.lock"]) == []
 
 
 def test_locked_records_and_design_files_stand_in_the_form():
@@ -138,6 +172,44 @@ def test_new_page_operation_table_or_permission_is_size_l(patch):
     assert pull({"Size": "L"}, patch=patch) == []
 
 
+def lines(path, *text):
+    return "\n".join([f"diff --git a/{path} b/{path}", f"--- a/{path}", f"+++ b/{path}", *text])
+
+
+@pytest.mark.parametrize(
+    "patch",
+    [
+        lines("design/db/governance/classification.csv", "+app_settings,phone_number,confidential,yes,typed by the owner"),
+        lines("docs/planning/security-requirements.md", "+| SEC-99 | the app asks twice |"),
+        "--- /dev/null\n+++ b/apps/frontend/lib/core/storage/second_lock.dart\n+x",
+        "--- /dev/null\n+++ b/apps/backend/src/features/portfolio/checkout.py\n+x",
+        "+        - createTable:",
+    ],
+    ids=["personal data", "safety requirement", "safety file", "payment step", "table by Liquibase"],
+)
+def test_new_personal_data_safety_or_payment_is_size_l(patch):
+    for size in ("S", "M"):
+        assert "this is size L" in pull({"Size": size}, patch=patch)[0]
+    assert pull({"Size": "L"}, patch=patch) == []
+
+
+@pytest.mark.parametrize(
+    "patch",
+    [
+        lines("config/settings/app/app-settings.json", '+    "new_wait_ms": 5000,'),
+        lines("design/backend/settings.json", '+   "name": "DKBT_NEW",'),
+    ],
+)
+def test_a_new_setting_is_never_size_s(patch):
+    assert "a new setting: this is never size S" in pull({"Size": "S"}, patch=patch)
+    assert pull(patch=patch) == []
+
+
+def test_a_changed_setting_is_not_a_new_one():
+    patch = lines("config/settings/app/app-settings.json", '-    "read": 5000,', '+    "read": 4000,')
+    assert pull({"Size": "S"}, patch=patch) == []
+
+
 def test_a_changed_page_is_not_a_new_page():
     assert pull(patch="--- a/apps/frontend/lib/w_page.dart\n+++ b/apps/frontend/lib/w_page.dart\n+x") == []
 
@@ -148,17 +220,22 @@ def test_more_days_than_the_size_has():
     assert pull({"Size": "L"}, commits=[commit(n) for n in range(6, 20)]) == []
 
 
-def merged(number, text, files=(), day=4, bot=False):
-    return {"number": number, "body": text, "files": list(files), "day": date(2027, 1, day), "bot": bot}
+def merged(number, text, files=(), day=4):
+    return {"number": number, "body": text, "files": list(files), "day": date(2027, 1, day), "patch": ""}
+
+
+def one_record(files, patch):
+    """Stands for docs/build/change-rules.json: code of the engine needs docs/x.json."""
+    return [] if "docs/x.json" in files or not any(f.startswith("apps/") for f in files) else ["docs/x.json"]
 
 
 def after(pulls, issue_body, day, finished=True):
-    return change.after_gaps(pulls, {570: {"body": issue_body, "finished": finished}}, date(2027, 1, day))
+    issues = {570: {"body": issue_body, "finished": finished}}
+    return change.after_gaps(pulls, issues, date(2027, 1, day), one_record)
 
 
 def test_a_merge_without_an_issue_and_an_issue_without_a_merge():
     assert "without an issue" in after([merged(571, "")], "", 5)[0]
-    assert after([merged(571, "", bot=True)], "", 5) == []
     assert "no merged pull request" in after([], body(), 5)[0]
     assert after([], body(), 5, finished=False) == []
     assert after([], "an alarm of a robot", 5) == []
@@ -166,13 +243,29 @@ def test_a_merge_without_an_issue_and_an_issue_without_a_merge():
 
 def test_an_emergency_gets_its_records_in_2_and_its_test_in_5_working_days():
     text = body(Way="Emergency", Kind="Repair of a mistake")
+    ended = text + "\n\n### Outcome and side effects\n\nThe list opens again and nothing else changed"
+    ended += "\n\n### Stopgap\n\nnone, because the repair is the real one"
     first = merged(571, "Closes #570", ["apps/backend/src/x.py"])  # Monday
     assert after([first], text, 6) == []
     assert "records are not written" in after([first], text, 7)[0]
+    other = merged(572, "Closes #570", ["docs/other.json"], day=5)
+    assert "records are not written" in after([first, other], text, 7)[0]  # any other document is not enough
     records = merged(572, "Closes #570", ["docs/x.json"], day=5)
     assert after([first, records], text, 11) == []
-    assert "no test shows" in after([first, records], text, 12)[0]
-    assert after([first, records, merged(573, "Closes #570", ["apps/backend/tests/test_x.py"])], text, 12) == []
+    assert "no test shows" in after([first, records], ended, 12)[0]
+    test = merged(573, "Closes #570", ["apps/backend/tests/test_x.py"])
+    assert after([first, records, test], ended, 12) == []
+    left = after([first, records, test], text, 12)
+    assert len(left) == 2
+    assert "Outcome and side effects" in left[0]
+    assert "Stopgap" in left[1]
+
+
+@pytest.mark.parametrize(("words", "good"), [("it stays", False), ("#570", False), ("#999", False), ("own issue #571", True)])
+def test_a_stopgap_is_taken_out_or_has_its_own_issue(words, good):
+    form = {change.OUTCOME: "The list opens again and nothing else changed", change.STOPGAP: words}
+    found = change.emergency_gaps(570, form, 6, False, True, [], {570, 571})
+    assert (found == []) is good
 
 
 def test_the_form_on_github_has_the_same_fields_and_choices():
@@ -187,4 +280,5 @@ def test_every_pull_request_is_checked():
     text = (ROOT / ".github/workflows/tracking-check.yml").read_text(encoding="utf-8")
     assert "check_change.py --pull" in text
     assert "edited" in text
+    assert "labeled" in text
     assert "check_change.py --after" in (ROOT / ".github/workflows/weekly.yml").read_text(encoding="utf-8")
