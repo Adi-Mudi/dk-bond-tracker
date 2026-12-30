@@ -211,6 +211,18 @@ class Tracking(unittest.TestCase):
         self.commit("fix(tools): a lock record")
         self.assertEqual(self.found(before), "")
 
+    def test_a_repair_of_a_tool_or_the_android_part_brings_its_test(self):
+        for name in ("config/scripts/a.py", "apps/frontend/android/app/build.gradle.kts"):
+            before = self.git("rev-parse", "HEAD")
+            self.write(name, "x\n")
+            self.commit("fix(tools): a hole")
+            self.assertIn("changes no test", self.found(before))
+            before = self.git("rev-parse", "HEAD")
+            self.write(name, "y\n")
+            self.write("tests/integration/test_a.py", f"# {name}\n")
+            self.commit("fix(tools): another hole")
+            self.assertEqual(self.found(before), "")
+
     def test_a_commit_that_changes_the_app_names_its_feature(self):
         start = self.git("rev-parse", "HEAD")
         for kind in ("feat", "fix", "refactor"):

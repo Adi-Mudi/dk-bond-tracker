@@ -19,6 +19,7 @@ TEST_DIRS = ("apps/backend/tests", "apps/frontend/test", "apps/frontend/integrat
 CONTRACT = ("contracts/openapi", "contracts/schemas/", "contracts/paths/", "contracts/shared")
 NOT_SMALL = (*CONTRACT, "db/on-device/")
 APP_CODE = ("apps/backend/src/", "apps/frontend/lib/", *NOT_SMALL)
+TOOLS = ("apps/frontend/android/", "config/scripts/")  # a repair here needs its test too, but no feature number
 TEST_NAME = re.compile(
     r"^\s*(?:async\s+)?def (test_\w+)|\btest(?:Widgets)?\(\s*(?:'((?:[^'\\]|\\.)*)'|\"((?:[^\"\\]|\\.)*)\")", re.M
 )
@@ -245,9 +246,12 @@ def commit_gaps(root: Path, base: str, since: str) -> dict[str, str]:
         paths = git(root, "show", "--name-only", "--format=", commit).split()
         kind = re.match(r"(feat|fix)\b", subject)
         added = git(root, "show", "--name-only", "--diff-filter=A", "--format=", commit).split()
-        if not any(p.startswith(APP_CODE) for p in (paths if kind else added)):
-            continue
         where = f"{commit[:8]} {subject}"
+        if not any(p.startswith(APP_CODE) for p in (paths if kind else added)):
+            repaired = subject.startswith("fix") and any(p.startswith(TOOLS) for p in paths)
+            if repaired and not any(p.startswith(TEST_DIRS) for p in paths):
+                out[f"{where}>test"] = "repairs a tool or the Android part and changes no test"
+            continue
         if not any(p.startswith(TEST_DIRS) for p in paths):
             out[f"{where}>test"] = "changes the app and no test"
         named = re.findall(r"FEAT-\d{3}", subject)

@@ -4,7 +4,7 @@ name: tracking-check
 
 on:
   pull_request:
-    types: [opened, synchronize, reopened, edited]   # edited: the text of the pull request names the issue
+    types: [opened, synchronize, reopened, edited, labeled, unlabeled]   # the text names the issue; a label says emergency or no-docs
   push:
     branches: [feat]
 
@@ -16,7 +16,7 @@ permissions:
 jobs:
   tracking-check:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 20
     env:
       BASE: ${{ github.event_name == 'pull_request' && format('origin/{0}', github.base_ref) || github.event.before }}
     steps:
@@ -40,6 +40,9 @@ jobs:
       - name: A new, raised or removed library has its record
         if: ${{ !cancelled() }}
         run: python3 -B tools/stack/check_library_changes.py --base "$BASE"
+      - name: The test of a repair was red before it
+        if: ${{ !cancelled() && github.event_name == 'pull_request' }}
+        run: python3 -B config/scripts/check_red_first.py --kind python --base "$BASE"
       - name: The change has its issue, its filled form and its approval
         if: ${{ !cancelled() && github.event_name == 'pull_request' }}
         env:

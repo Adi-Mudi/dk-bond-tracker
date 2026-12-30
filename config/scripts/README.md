@@ -18,6 +18,7 @@
 - `gen_change_links.py`: writes `docs/build/change-links.json` (issue, pull request and release of each number) after a merge; `docs/reviews/requirements/gen_traceability.py` fills the matrix from it.
 - `check_change.py`: every change has its issue with the filled form, the clear approval and the right size (`CONTRIBUTING.md`); `--form`, `--issue`, `--pull` and `--after`.
 - `check_records.py`: this code changes, so this record changes in the same pull request; the list is `docs/build/change-rules.json`. `--rules` looks at the list, `--pull` at a pull request, `--release` writes the list of changes, records and reasons for the release text. Without a record a pull request gives one of four reasons.
+- `check_red_first.py --kind python|app`: runs the tests of each repair (`fix` commit) on the code before it; when none is red there, the test does not show the mistake.
 - `check_built_app.py APP.apk`: the finished app is not larger than 60 MB, has only the written permissions and parts, went through R8 and holds no debug symbols; `security.sh apk` calls it for every release.
 - `find_library.py NAME [VERSION]`: which published versions of the app hold this library; see `docs/operations/vulnerabilities/trace-a-weak-library.md`.
 - `check_green.py --repo OWNER/NAME`: the second look of `release.yml`: every check of every change since the last release is green, or there is no release; it only reads.
