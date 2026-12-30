@@ -12,6 +12,8 @@ MAX_BYTES = 2_000_000
 MAX_READ_S = 12
 MAX_FILE_BYTES = 25_000_000
 MAX_CUT_PAUSE_MINUTES = 60
+MAX_PARALLEL = 4
+MAX_CONNECT_S = 10
 
 
 @dataclass(frozen=True)
@@ -26,6 +28,16 @@ class Page:
 
 
 @dataclass(frozen=True)
+class Waits:
+    """Seconds: to connect, before a second try, after a 429 without a time, and after a refusal."""
+
+    connect: float
+    retry: float
+    unknown: int
+    blocked: int
+
+
+@dataclass(frozen=True)
 class SourceConfig:
     code: str
     name: str
@@ -35,6 +47,8 @@ class SourceConfig:
     last_checked: str
     headers: Mapping[str, str]
     requests_per_minute: int
+    parallel: int
+    waits: Waits
     cut_pause_minutes: int
     not_found_status: int
     not_found_text: str
@@ -87,10 +101,26 @@ def page(name: str, row: Mapping[str, Any], base_url: str) -> Page:
     )
 
 
+def waits(row: Mapping[str, Any]) -> Waits:
+    numbers = (int, float)
+    found = Waits(
+        float(need(row, "connect", numbers)),
+        float(need(row, "retry", numbers)),
+        need(row, "unknown", int),
+        need(row, "blocked", int),
+    )
+    if not 0 < found.connect <= MAX_CONNECT_S or found.retry <= 0 or not 0 < found.unknown <= found.blocked:
+        raise SourceFailed("config_error", "waits_s")
+    return found
+
+
 def parse(row: Mapping[str, Any]) -> SourceConfig:
     limit = need(row, "requests_per_minute", int)
     if not 1 <= limit <= 600:
         raise SourceFailed("config_error", "requests_per_minute")
+    parallel = need(row, "parallel", int)
+    if not 1 <= parallel <= MAX_PARALLEL:
+        raise SourceFailed("config_error", "parallel")
     cut_pause = need({"cut_pause_minutes": 0, **row}, "cut_pause_minutes", int)
     if not 0 <= cut_pause <= MAX_CUT_PAUSE_MINUTES:
         raise SourceFailed("config_error", "cut_pause_minutes")
@@ -108,6 +138,8 @@ def parse(row: Mapping[str, Any]) -> SourceConfig:
         last_checked=need(row, "last_checked", str),
         headers={str(k): str(v) for k, v in need(row, "headers", dict).items()},
         requests_per_minute=limit,
+        parallel=parallel,
+        waits=waits(need(row, "waits_s", dict)),
         cut_pause_minutes=cut_pause,
         not_found_status=int(not_found.get("status", 0)),
         not_found_text=str(not_found.get("text", "")),

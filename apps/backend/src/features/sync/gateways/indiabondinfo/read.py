@@ -88,9 +88,10 @@ def read_interest_dates(pages: Pages, config: SourceConfig) -> tuple[dt.date, ..
 def read_cover(pages: Pages, config: SourceConfig) -> dict[str, Any]:
     """The percentage, what it covers and the text of the pledged assets; an answer without them is no failure."""
     page = pick(pages, config, "cover_page") or {}
-    found = page.get("assetCover") or {}
-    texts = [optional(page.get("instruments") or {}, config, "charge_text")]
-    texts += [optional(row, config, "asset_text") for row in found.get("assetList") or [] if isinstance(row, Mapping)]
+    found = page.get(config.field("cover_box")) or {}
+    texts = [optional(page.get(config.field("terms_box")) or {}, config, "charge_text")]
+    assets = found.get(config.field("asset_rows")) or []
+    texts += [optional(row, config, "asset_text") for row in assets if isinstance(row, Mapping)]
     return {
         "cover_percent": cover_percent(optional(found, config, "cover_percent")),
         "cover_kind": cover_kind(optional(found, config, "cover_kind")),

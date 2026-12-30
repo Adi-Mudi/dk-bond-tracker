@@ -7,12 +7,13 @@ from email.utils import format_datetime
 import httpx
 import pytest
 from backend.src.features.sync import market_store
-from backend.src.features.sync.gateways import client
+from backend.src.features.sync.gateways import READY, client
 from market_help import RULES, Nse, read, weekdays
 from stored import Phone, d
 
 FRIDAY = d(18)
 DAY_S = 86_400
+WAITS = READY["nse"].config.waits
 
 
 @pytest.fixture
@@ -181,6 +182,6 @@ def test_FEAT248_XC1_TC66_a_clock_set_back_keeps_the_length_of_the_pause(phone, 
 
 
 def test_FEAT248_AC6_TC65_the_other_websites_keep_their_day():
-    assert client.retry_seconds("172800") == client.BLOCK_S == DAY_S
+    assert client.retry_seconds("172800", WAITS.blocked, WAITS.unknown) == WAITS.blocked == DAY_S
     assert RULES.most_pause_s == 30 * DAY_S
     assert weekdays(FRIDAY, 1) == [FRIDAY]

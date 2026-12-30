@@ -435,7 +435,7 @@ def test_FEAT009_a_redirect_to_another_website_does_not_say_where_it_came_from()
 
 @pytest.mark.parametrize("told", ["soon", "Wed, 99 Foo 2026", ""])
 def test_FEAT009_a_wait_that_cannot_be_read_is_one_minute(told):
-    assert client.retry_seconds(told) == client.COOLDOWN_S
+    assert client.retry_seconds(told, 86_400, 60) == 60
 
 
 def test_FEAT009_a_lookup_does_not_wait_past_its_time_for_a_running_download():

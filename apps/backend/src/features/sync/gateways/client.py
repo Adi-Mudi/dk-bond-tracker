@@ -45,12 +45,8 @@ APPROVED_HOSTS = frozenset(
     }
 )
 DEADLINE_S = 30.0
-CONNECT_S = 5.0
 ATTEMPTS = 3
-RETRY_S = 2.0
 REDIRECTS = 3
-COOLDOWN_S = 60
-BLOCK_S = 86_400
 KEPT_ANSWERS = 32
 KEPT_BYTES = 60_000_000
 RETRIED = frozenset({502, 503, 504})
@@ -101,7 +97,7 @@ class Deadline:
         return left
 
 
-def retry_seconds(value: str | None, most: int = BLOCK_S, unknown: int = COOLDOWN_S) -> int:
+def retry_seconds(value: str | None, most: int, unknown: int) -> int:
     if value is None:
         return unknown
     if value.strip().isdigit():
@@ -126,7 +122,7 @@ class Caller:
         trusted = ssl.create_default_context(cadata=certifi.contents())
         self._http = httpx.Client(transport=transport, verify=trusted, follow_redirects=False, trust_env=False)
         self._guard = threading.Lock()
-        self._hosts: dict[str, threading.Lock] = {}
+        self._hosts: dict[str, threading.Semaphore] = {}
         self._calls: dict[str, collections.deque[float]] = {}
         self._pauses: dict[str, tuple[float, bool]] = {}
         self._kept: dict[str, tuple[float, Answer]] = {}
@@ -194,16 +190,16 @@ class Caller:
                     raise
                 if failure.kind not in ("timeout", "unreachable") or attempt == ATTEMPTS or deadline.left() <= 0:
                     raise
-                self._pause_before_retry(attempt, deadline)
+                self._pause_before_retry(config, attempt, deadline)
                 continue
             if answer.status == 429:
                 waits += 1
                 self._wait_as_told(config, answer, waits, deadline)
             elif answer.status in RETRIED and attempt < ATTEMPTS:
-                self._pause_before_retry(attempt, deadline)
+                self._pause_before_retry(config, attempt, deadline)
             else:
                 return self._judge(config, page, answer)
-        raise SourceFailed("rate_limited", retry_after=COOLDOWN_S)
+        raise SourceFailed("rate_limited", retry_after=config.waits.unknown)
 
     def _check_pause(self, config: SourceConfig) -> None:
         with self._guard:
@@ -217,24 +213,24 @@ class Caller:
         with self._guard:
             self._pauses[config.code] = (time.monotonic() + seconds, refused)
 
-    def _pause_before_retry(self, attempt: int, deadline: Deadline) -> None:
+    def _pause_before_retry(self, config: SourceConfig, attempt: int, deadline: Deadline) -> None:
         if deadline.closed:
             raise SourceFailed("timeout", "answer already given")
-        longest = min(4.0, RETRY_S * 2 ** (attempt - 1))
+        longest = config.waits.retry * min(2, 2 ** (attempt - 1))
         wait = secrets.SystemRandom().uniform(longest / 2, longest)
         time.sleep(min(wait, deadline.need()))
 
     def _wait_as_told(self, config: SourceConfig, answer: Answer, waits: int, deadline: Deadline) -> None:
         if waits == ATTEMPTS:
             self.block(config, "third 429")
-        wait = retry_seconds(answer.headers.get("Retry-After"))
+        wait = retry_seconds(answer.headers.get("Retry-After"), config.waits.blocked, config.waits.unknown)
         if wait >= deadline.left():
             self._pause(config, wait, refused=False)
             raise SourceFailed("rate_limited", retry_after=wait)
         time.sleep(wait)
 
     def block(self, config: SourceConfig, reason: str) -> None:
-        self._pause(config, BLOCK_S, refused=True)
+        self._pause(config, config.waits.blocked, refused=True)
         log.event("source_blocked", source=config.code, reason=reason)
         raise SourceFailed("blocked", reason)
 
@@ -302,7 +298,7 @@ class Caller:
     ) -> Answer:
         host = request.url.host
         with self._guard:
-            turn = self._hosts.setdefault(host, threading.Lock())
+            turn = self._hosts.setdefault(host, threading.Semaphore(config.parallel))
         if not turn.acquire(timeout=deadline.need()):
             raise SourceFailed("timeout", "deadline")
         try:
@@ -329,7 +325,7 @@ class Caller:
                 breaker="closed",
             )
 
-    def _in_time(self, work: Callable[[], Answer], deadline: Deadline, turn: threading.Lock) -> Answer:
+    def _in_time(self, work: Callable[[], Answer], deadline: Deadline, turn: threading.Semaphore) -> Answer:
         box: queue.Queue[Answer | httpx.HTTPError | SourceFailed] = queue.Queue(1)
 
         def run() -> None:
@@ -375,14 +371,14 @@ class Caller:
         return answer.status == config.not_found_status and config.not_found_text.encode() in answer.body
 
     def _send_and_note(self, config: SourceConfig, request: httpx.Request, page: Page, deadline: Deadline) -> Answer:
-        answer = self._send(request, page, deadline)
+        answer = self._send(config, request, page, deadline)
         if answer.status in REFUSED and not self._is_not_found(config, answer):
-            self._pause(config, BLOCK_S, refused=True)
+            self._pause(config, config.waits.blocked, refused=True)
         return answer
 
-    def _send(self, request: httpx.Request, page: Page, deadline: Deadline) -> Answer:
+    def _send(self, config: SourceConfig, request: httpx.Request, page: Page, deadline: Deadline) -> Answer:
         left = max(0.1, deadline.left())
-        limits = httpx.Timeout(min(page.read_timeout_s, left), connect=min(CONNECT_S, left))
+        limits = httpx.Timeout(min(page.read_timeout_s, left), connect=min(config.waits.connect, left))
         request.extensions = {**request.extensions, "timeout": limits.as_dict()}
         response = self._http.send(request, stream=True)
         try:
