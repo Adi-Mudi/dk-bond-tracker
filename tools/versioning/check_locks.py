@@ -27,6 +27,7 @@ import record_text
 from check_versions import read_version
 from release import set_version
 ROOT = Path(__file__).resolve().parents[2]
+GATE, INDEX = "docs/reviews/design-gate/design-gate.json", "docs/INDEX.json"
 HEX = re.compile(r"^[0-9a-f]{64}$")
 DEV = re.compile(r"-dev\.\d+\+")
 
@@ -179,6 +180,28 @@ def stale_versions(record):
             yield f"OLD VERSION {path}: the record says {told}, the file {now}"
 
 
+def gate_gaps(gate, index, records, status_of):
+    """The design gate and the map of the documents name the newest lock records, and the gate says what each record says."""
+    newest = {old: rec for rec, earlier in records for old in earlier}
+    named = [(one["area"], one["lock"], one["state"], one.get("records")) for one in gate["areas"]]
+    named.append(("Requirements", gate["requirements_baseline"], gate["requirements_state"], None))
+    out = [f"{INDEX} names {old}, the newest is {newest[old]}" for old in sorted(newest) if old in index]
+    for area, lock, state, count in named:
+        if lock in newest:
+            out.append(f"{area}: the gate names {lock}, the newest is {newest[lock]}")
+        elif lock.endswith("/"):
+            found = sum(rec.startswith(lock) for rec, _ in records)
+            if not found or found != count:
+                out.append(f"{area}: the gate counts {count} records in {lock}, there are {found}")
+        elif lock not in {rec for rec, _ in records}:
+            out.append(f"{area}: the gate names {lock}, which is no lock record")
+        elif not status_of(lock):
+            out.append(f"{area}: {lock} states no status")
+        elif status_of(lock) != state:
+            out.append(f"{area}: the gate says {state!r}, {lock} says {status_of(lock)!r}")
+    return out
+
+
 def main():
     bad = total = 0
     records = current_records()
@@ -217,6 +240,10 @@ def main():
             if now != want:
                 bad += 1
                 print(f"{'CHANGED' if HEX.match(want) else 'BAD CHECKSUM'} {path}{' › ' + section if section else ''}  (signed in {rec})")
+    if (ROOT / GATE).is_file():
+        gaps = gate_gaps(json.loads((ROOT / GATE).read_text(encoding="utf-8")), (ROOT / INDEX).read_text(encoding="utf-8"), records, lambda rec: load(rec).get("status"))
+        bad += len(gaps)
+        print(*(f"GATE {one}" for one in gaps), sep="\n", end="\n" if gaps else "")
     print(f"lock-check: {len(records)} current lock record(s) · {total} checksum(s) · {bad} problem(s)")
     return 1 if bad or not total else 0
 
