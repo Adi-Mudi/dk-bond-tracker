@@ -2,7 +2,8 @@
 
 A difference is: a file that names another version, a range, or no version; a decision record that does not exist; a
 version without a number; a licence that docs/stack/licences.json does not allow; a package in a manifest that the
-register does not list; lock files that do not agree with each other; a part that no requirement needs. Exit 1 on any difference.
+register does not list; lock files that do not agree with each other; a part that no requirement needs; a requirement that
+names a part instead of what is needed (only the parts that the constraints DC-022 and DC-023 fix may be named). Exit 1 on any difference.
 --lock also fails while a component is still pending (used when the stack is locked)."""
 import csv, json, os, re, sys
 from pathlib import Path
@@ -22,7 +23,33 @@ def text(path):
         return f.read()
 
 
-KNOWN = {r["ID"] for r in csv.DictReader(text("docs/planning/traceability-matrix.json").splitlines())}
+REQUIREMENTS = {r["ID"]: r for r in csv.DictReader(text("docs/planning/traceability-matrix.json").splitlines())}
+KNOWN = set(REQUIREMENTS)
+PLAIN_WORDS = {"http", "crypto", "intl", "uv", "Inter"}   # names that are words or protocols too: only their exact letters count
+
+
+def conditions(data):
+    """number -> conditions of each record of the non-functional requirements; the matrix shows every other field."""
+    if isinstance(data, dict):
+        if "statement" in data and "conditions" in data:
+            yield data["id"], data["conditions"]
+        data = list(data.values())
+    for one in data if isinstance(data, list) else []:
+        yield from conditions(one)
+
+
+def names_in_requirements():
+    fixed = REQUIREMENTS["DC-022"]["Description"] + REQUIREMENTS["DC-023"]["Description"]
+    names = {re.sub(r"^@.*/|\s*\(.*\)$", "", c["name"]) for c in reg["components"] if not re.search(r"Sdk\b", c["name"])}   # a level of Android is no part
+    names = {n for n in names if not re.search(rf"\b{re.escape(n)}\b", fixed)}
+    names |= {n.replace("-", " ") for n in names} | {n.replace("_", " ") for n in names}
+    found = re.compile("|".join(rf"(?<![\w/.-]){'' if n in PLAIN_WORDS else '(?i:'}{re.escape(n)}{'' if n in PLAIN_WORDS else ')'}(?![\w/-]|\.\w)" for n in sorted(names, key=len, reverse=True)))
+    texts = [(i, f"{r['Description']}\n{r['Verification method']}") for i, r in REQUIREMENTS.items() if r["Kind"] != "feature"]
+    texts += conditions(json.loads(text("design/nfr/nfr-design.json")))
+    return [f"{i}: the requirement names {m[0]}; say what is needed, not which part does it" for i, words in texts for m in found.finditer(words)]
+
+
+diff += names_in_requirements()
 
 
 def pins(path):
