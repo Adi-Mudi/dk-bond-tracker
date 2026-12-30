@@ -8,6 +8,8 @@ on:
       - 'design/backend/data-access/service-notes.json'
       - 'docs/reviews/contract-design/gen_method_contracts.py'
       - 'config/settings/api-tools/**'
+      - 'config/scripts/check_contract_rules.py'
+      - 'tools/spectral-rules/**'
       - '.github/workflows/contract-lint.yml'
   pull_request:
     branches: [dev, feat]
@@ -17,6 +19,8 @@ on:
       - 'design/backend/data-access/service-notes.json'
       - 'docs/reviews/contract-design/gen_method_contracts.py'
       - 'config/settings/api-tools/**'
+      - 'config/scripts/check_contract_rules.py'
+      - 'tools/spectral-rules/**'
       - '.github/workflows/contract-lint.yml'
 permissions:
   contents: read
@@ -68,6 +72,8 @@ jobs:
           npm audit signatures
       - name: Spectral lint (OAS ruleset)
         run: config/settings/api-tools/node_modules/.bin/spectral lint contracts/openapi.yaml --ruleset contracts/.spectral.yaml
+      - name: The lint still stops one planted mistake for each of its rules
+        run: python3 -B config/scripts/check_contract_rules.py --spectral config/settings/api-tools/node_modules/.bin/spectral
       - name: The stand-in engine starts and answers (make mock)
         run: |
           NODE_OPTIONS="--require $PWD/config/settings/api-tools/no-postman-names.cjs" \
