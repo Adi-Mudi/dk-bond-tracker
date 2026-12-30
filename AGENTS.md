@@ -97,8 +97,8 @@ For this audit only, these lines replace the batch size of the Checklist Audit L
 1. **One subtab = one batch.** One main tab at a time. Above 60 checkpoints, several Kimi share a batch by whole groups. Up to 4 subtabs of the same main tab run at once.
 2. **Only Kimi, at least 4 at the same time**, model MiMo-V2.6-Flash from commandcode. No AGY.
 3. Every checkpoint is answered from scratch with a new proof; an old record only shows where to look.
-4. **Two rounds of Kimi for each main tab, no third.** Round 1 answers every point. Then the builder repairs by root and corrects wrong answers with a proof, under its own name. Round 2, at most 4 new Kimi, answers every repaired point and reads every `n/a`, every correction, every fifth `pass` and the points named by the lead.
-5. The builder repairs what round 2 found; such a `pass` needs a test or a check as proof. What stays a `fail` is listed openly with its reason. A subtab is closed with 0 `open` and 0 `fail`.
+4. **Two rounds of Kimi for each main tab, no third:** check, repair, check, repair. Before round 2 the builder repairs by root and corrects wrong answers with a proof, under its own name. Round 2, at most 4 new Kimi, answers every repaired point and reads every `n/a`, every correction, every fifth `pass` and the points named by the lead. After it, a new `pass` needs a test or a check as proof. A point that is still not good stays `fail`, and the report shows it with its reason.
+5. **Full stop after each main tab.** The Developer gets a full report: the numbers before and after, what existed, what was changed, what is still open and why. Only their word starts the next main tab.
 6. A checkpoint of a feature that is not built yet has the reason `later: FEAT-NNN`. It is counted on its own and never as closed. It does not stop the next main tab.
 
 ## Pre-implementation Sequence (developer ruling 2026-12-16 — followed in this order, one track at a time per Q11)

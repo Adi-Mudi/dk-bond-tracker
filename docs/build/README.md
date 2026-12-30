@@ -26,7 +26,7 @@ The kit in `tools/workshop-kit/` is replaced as a whole and never edited; what i
 
 - The answers in these records are `pass`, `partial`, `pending` or `n/a`; `partial` names the step, feature or issue that closes it.
 - `python3 -B tools/build-plan/check_feature_checklists.py` and `python3 -B tools/build-plan/check_build_records.py` check them. `python3 -B tools/build-plan/check_kit.py` proves that the kit is unchanged, against `docs/build/workshop-kit.sha256`.
-- `tools/build-plan/kit_audit.py` writes, takes and checks the answers of the full audit; its first lines name every command. There the answers are `pass`, `fail` or `n/a`; a `pass` and an `n/a` have a proof: file, line and words copied from that line. Each main tab has two rounds of Kimi, with the repairs between them and after them (`AGENTS.md`, Full audit).
+- `tools/build-plan/kit_audit.py` writes, takes and checks the answers of the full audit; its first lines name every command. There the answers are `pass`, `fail` or `n/a`; a `pass` and an `n/a` have a proof: file, line and words copied from that line. Each main tab has two rounds of Kimi: check, repair, check, repair. A main tab may finish with points that stay `fail`; `report-<tab>.html` in `docs/reviews/kit-audit/` shows each with its reason. Then all work stops until the Developer says that the next main tab begins (`AGENTS.md`, Full audit).
 
 ## For auditors
 

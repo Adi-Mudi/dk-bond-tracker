@@ -230,6 +230,27 @@ class KitAudit(unittest.TestCase):
         self.change(lambda rows: rows[0].update({"root": "another"}))
         self.fails("one of roots.json")
 
+    def report(self):
+        return (self.tmp / HOME / "report-01.html").read_text("utf-8")
+
+    def test_the_report_of_a_main_tab(self):
+        self.change(lambda rows: rows[0].update({"status": "fail", "proof": [], "why": "nothing measures it"}))
+        self.must("root", "no-form", "There was a plain text, but no form", "01-02-01:1.1")
+        self.assertIn("nothing measures it", self.report())
+        self.assertIn("nothing yet.", self.report())
+        self.fails("a repair needs a known root", "repaired", "no-such-root", "A form was added", "HEAD~1")
+        self.fails("a repair needs a known root", "repaired", "no-form", "A form was added", "no-commit")
+        self.must("repaired", "no-form", "A form was added", "HEAD~1")
+        self.must("reopen", FIRST, "1.1")
+        for words in ("There was a plain text, but no form", "A form was added", "design.md", "Repaired, waits for round 2", "still in work"):
+            self.assertIn(words, self.report())
+        self.round_2()
+        self.must("check")
+        self.assertIn("This main tab is finished", self.report())
+        self.assertIn("1 of 1 points are settled", self.report())
+        (self.tmp / HOME / "report-01.html").write_text("old", encoding="utf-8")
+        self.fails("report-01.html is old")
+
     def round_2(self, *named, wrong=()):
         folder = Path(tempfile.mkdtemp(dir=self.tmp))
         self.must("round2", "01", "2", str(folder), *named)
