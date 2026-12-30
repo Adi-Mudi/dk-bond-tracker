@@ -31,6 +31,8 @@ def test_the_checks_run_on_every_change_and_every_day():
     (lambda one: one["test"].update(name="test_nobody_wrote"), "has no test 'test_nobody_wrote'"),
     (lambda one: one["test"].update(file="484624c9d8:tests/none.py"), "484624c9d8:tests/none.py has no test"),
     (lambda one: one.update(test=None), "no test, and no note"),
+    (lambda one: one["repair"].update(pull=None), "no pull request, and no note"),
+    (lambda one: one["test"].update(file="3e22d95b0d:apps/backend/tests/test_feat009_sync_rules.py"), "of another commit than the repair"),
 ])
 def test_a_false_link_is_found(change, words):
     one = copy.deepcopy(ONE)
@@ -40,6 +42,14 @@ def test_a_false_link_is_found(change, words):
 
 def test_github_is_compared_with_the_record():
     said = {ONE["issue"]: "Done.\n" + faults.words(ONE)}
-    assert faults.github_gaps([ONE], [523], said.get) == []
-    assert "#77: a closed fault that is not in" in faults.github_gaps([ONE], [523, 77], said.get)[0]
-    assert "does not name the repair" in faults.github_gaps([ONE], [523], lambda _: "Done.")[0]
+    good = {523: ["type:bug"], 511: ["type:feature"]}
+    assert faults.github_gaps([ONE], good, said.get) == []
+    assert "#77: a closed fault that is not in" in faults.github_gaps([ONE], {**good, 77: ["type:bug"]}, said.get)[0]
+    assert "#78: a closed task without a type" in faults.github_gaps([ONE], {**good, 78: ["priority:P1"]}, said.get)[0]
+    assert "does not name the repair" in faults.github_gaps([ONE], good, lambda _: "Done.")[0]
+
+
+def test_an_open_place_is_counted(capsys):
+    assert faults.lacks({"repair": {"pull": None}, "test": None}) == ["pull request", "test"]
+    assert faults.main([]) == 0
+    assert f"{sum(bool(faults.lacks(one)) for one in ALL)} open: " in capsys.readouterr().out

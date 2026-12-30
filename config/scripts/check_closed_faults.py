@@ -1,7 +1,7 @@
 """The faults closed before the rule of 2026-12-30 name their repair and its test (docs/build/closed-faults.json).
 
 Usage: check_closed_faults.py            asks Git: each commit is in our history, names its pull request or issue, and holds the test
-       check_closed_faults.py --github   also asks GitHub: a closed fault missing here, or a task that does not name its repair
+       check_closed_faults.py --github   asks GitHub too: a closed task has a type, a fault stands here, its task names the repair
        check_closed_faults.py --words N  prints the words for the task N
 exit 1: something is missing. It only reads. Newer faults are looked at by check_change.py --after.
 """
@@ -39,9 +39,16 @@ def fault_gaps(one, ask=git):
         )
     if test and test["name"] not in (ask("show", test["file"]) or ""):
         out.append(f"#{number}: {test['file']} has no test {test['name']!r}")
-    if not test and not one["note"]:
-        out.append(f"#{number}: no test, and no note says why")
+    if (missing := lacks(one)) and not one["note"]:
+        out.append(f"#{number}: no {' and no '.join(missing)}, and no note says why")
+    if test and not test["file"].startswith(repair["commit"]) and not one["note"]:
+        out.append(f"#{number}: the test is of another commit than the repair, and no note says so")
     return out
+
+
+def lacks(one):
+    """What an open place does not have."""
+    return [name for name, there in (("pull request", one["repair"]["pull"]), ("test", one["test"])) if not there]
 
 
 def words(one):
@@ -54,10 +61,13 @@ def words(one):
     )
 
 
-def github_gaps(faults, closed, said):
-    """closed: numbers of the closed old faults on GitHub; said: number -> all texts of its task."""
+def github_gaps(faults, tasks, said):
+    """tasks: number -> labels of each closed old task on GitHub; said: number -> all texts of its task."""
+    closed = [number for number, labels in tasks.items() if LABEL in labels]
+    untyped = [number for number, labels in tasks.items() if not any(one.startswith("type:") for one in labels)]
     known = {one["issue"]: one for one in faults}
     out = [f"#{number}: a closed fault that is not in {RECORD}" for number in sorted(set(closed) - set(known))]
+    out += [f"#{number}: a closed task without a type, so nobody knows if it was a fault" for number in sorted(untyped)]
     return out + [
         f"#{number}: its task does not name the repair {one['repair']['commit']} and its test"
         for number, one in known.items()
@@ -72,13 +82,13 @@ def texts_of(number):
     )
 
 
-def closed_faults():
-    found = pages(f"repos/{REPO}/issues?state=closed&labels={LABEL}&per_page=100")
-    return [
-        one["number"]
+def closed_tasks():
+    found = pages(f"repos/{REPO}/issues?state=closed&per_page=100")
+    return {
+        one["number"]: [label["name"] for label in one["labels"]]
         for one in found
         if "pull_request" not in one and one["number"] < FIRST and one["state_reason"] == "completed"
-    ]
+    }
 
 
 def main(argv):
@@ -91,12 +101,10 @@ def main(argv):
         return 2
     found = [gap for one in faults for gap in fault_gaps(one)]
     if argv:
-        found += github_gaps(faults, closed_faults(), texts_of)
+        found += github_gaps(faults, closed_tasks(), texts_of)
     print(*(f"ERROR {one}" for one in found), sep="\n", end="\n" if found else "")
-    without = [f"#{one['issue']}" for one in faults if not one["test"]]
-    print(
-        f"closed faults: {len(faults)}, {len(found)} problem(s), without a test (open): {', '.join(without) or 'none'}"
-    )
+    without = [f"#{one['issue']} (no {', no '.join(lacks(one))})" for one in faults if lacks(one)]
+    print(f"closed faults: {len(faults)}, {len(found)} problem(s), {len(without)} open: {', '.join(without) or 'none'}")
     return 1 if found else 0
 
 
