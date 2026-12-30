@@ -18,7 +18,7 @@ th:first-child,td:first-child{text-align:left;white-space:normal}th{font-weight:
 <h1>Audit of the tools kit</h1>
 <p>Kit 2.5.838. Written by tools/build-plan/kit_audit.py. “Later” points wait for a feature that is not built yet and are not closed.</p>
 <div class="wide"><table><thead><tr><th>Main tab</th><th>Subtabs closed</th><th>Finished, points left</th><th>Points</th><th>Pass</th><th>N/a</th><th>Later</th><th>Fail</th><th>Open</th><th></th></tr></thead><tbody>
-<tr><td>1 Overview</td><td>0 of 3</td><td>0</td><td>193</td><td>0</td><td>0</td><td>0</td><td>0</td><td>193</td><td><div class="bar"></div></td></tr>
+<tr><td>1 Overview</td><td>0 of 3</td><td>0</td><td>193</td><td>56</td><td>14</td><td>6</td><td>117</td><td>0</td><td><div class="bar"><i class="pass" style="width:29.02%"></i><i class="na" style="width:7.25%"></i><i class="later" style="width:3.11%"></i><i class="fail" style="width:60.62%"></i></div></td></tr>
 <tr><td>2 Folder plan</td><td>0 of 11</td><td>0</td><td>484</td><td>0</td><td>0</td><td>0</td><td>0</td><td>484</td><td><div class="bar"></div></td></tr>
 <tr><td>3 Agents</td><td>0 of 13</td><td>0</td><td>578</td><td>0</td><td>0</td><td>0</td><td>0</td><td>578</td><td><div class="bar"></div></td></tr>
 <tr><td>4 Requirements</td><td>0 of 21</td><td>0</td><td>1601</td><td>0</td><td>0</td><td>0</td><td>0</td><td>1601</td><td><div class="bar"></div></td></tr>
@@ -28,15 +28,169 @@ th:first-child,td:first-child{text-align:left;white-space:normal}th{font-weight:
 <tr><td>8 Review</td><td>0 of 15</td><td>0</td><td>488</td><td>0</td><td>0</td><td>0</td><td>0</td><td>488</td><td><div class="bar"></div></td></tr>
 <tr><td>9 Release</td><td>0 of 22</td><td>0</td><td>508</td><td>0</td><td>0</td><td>0</td><td>0</td><td>508</td><td><div class="bar"></div></td></tr>
 <tr><td>10 Maintenance</td><td>0 of 26</td><td>0</td><td>690</td><td>0</td><td>0</td><td>0</td><td>0</td><td>690</td><td><div class="bar"></div></td></tr>
-<tr><td><strong>All</strong></td><td>0 of 358</td><td>0</td><td>19179</td><td>0</td><td>0</td><td>0</td><td>0</td><td>19179</td><td><div class="bar"></div></td></tr>
+<tr><td><strong>All</strong></td><td>0 of 358</td><td>0</td><td>19179</td><td>56</td><td>14</td><td>6</td><td>117</td><td>18986</td><td><div class="bar"><i class="pass" style="width:0.29%"></i><i class="na" style="width:0.07%"></i><i class="later" style="width:0.03%"></i><i class="fail" style="width:0.61%"></i></div></td></tr>
 </tbody></table></div>
 <h2>Subtabs in work or with points left</h2>
-<p>None.</p>
+<div class="wide"><table><thead><tr><th>Subtab</th><th>State</th><th>Pass</th><th>N/a</th><th>Later</th><th>Fail</th><th>Open</th></tr></thead><tbody>
+<tr><td>01-01-06 Overall Flow › Adding a Feature Later</td><td>repairs</td><td>7</td><td>1</td><td>0</td><td>52</td><td>0</td></tr>
+<tr><td>01-01-07 Overall Flow › Adding a Library or Framework</td><td>repairs</td><td>26</td><td>4</td><td>0</td><td>51</td><td>0</td></tr>
+<tr><td>01-02-01 App Architecture › App Architecture</td><td>repairs</td><td>23</td><td>9</td><td>6</td><td>14</td><td>0</td></tr>
+</tbody></table></div>
 <h2>Fails by root</h2>
-<p>None.</p>
+<div class="wide"><table><thead><tr><th>Root</th><th>Number</th></tr></thead><tbody>
+<tr><td><strong>old-libraries-not-scored-again</strong> They work in the app and are checked for weaknesses. Scoring rejected options again changes no choice. The new record asks these questions for the next library.</td><td>18</td></tr>
+<tr><td><strong>no-rules-from-code-to-records</strong> Single checks do a part: settings, contract client, stack, spec, matrix. The release text lists the commits. Missing: No one list for all kinds of code, no &quot;no record needed&quot; with a fixed reason, no count at a release.</td><td>16</td></tr>
+<tr><td><strong>no-check-of-the-issue-behind-a-change</strong> tracking-check ties features to spec and test. Locked files have checksums. Most pull requests name no issue. Missing: No check of the issue number, of the approval before the first commit, of a lock change without a change request, of emergencies, of closed bugs without their repair.</td><td>13</td></tr>
+<tr><td><strong>no-form-for-a-change</strong> Free text templates for issues; labels for the type; the 5-day limit in CONTRIBUTING.md; size S at 11 features of the inventory; 7 deferred rows in the matrix. Missing: No required fields, no list of what the change touches, no size on the issue, no written limits of S, M and L.</td><td>12</td></tr>
+<tr><td><strong>library-changes-have-no-record</strong> The stack check refuses a library that is not in the register, has no decision or a licence we do not allow. Python versions are exact by check. Missing: No record of a big upgrade or a removal; no review date; no check for exact versions in the app&#x27;s own list; no entry for one early security fix.</td><td>9</td></tr>
+<tr><td><strong>review-of-every-record-by-an-owner</strong> Made for a team. Hundreds of records would get a date that nobody reads, and one person cannot review their own change. Locks, generators and checks do the work; I counted 0 broken links in 485 Markdown files. 132 of 689 JSON records have no version.</td><td>6</td></tr>
+<tr><td><strong>built-app-is-not-checked</strong> The release job checks the app for weak packages, keys and its stamp. The three permissions are written down with reasons. Missing: No size limit; nobody compares the finished app with the written permissions; nothing stops debug symbols in a release (none is there today; the plan even wants to attach them).</td><td>6</td></tr>
+<tr><td><strong>decisions-stand-in-no-decision-record</strong> The decisions are made: one API without a layer for each front end (contracts/stage_selection.json), no release candidates, libraries only in the stack register, gate file in docs/reviews/design-gate/, only the newest version supported. Missing: A decision record (ADR) that says so.</td><td>5</td></tr>
+<tr><td><strong>libraries-without-a-wrapper</strong> Riverpod is the way the pages are built; a wrapper around it only adds code. The engine&#x27;s address is fixed inside the phone, and a setting for it would make it less safe. Flutter keeps plugin versions in settings.gradle.kts.</td><td>5</td></tr>
+<tr><td><strong>small-gaps-of-the-architecture</strong> One error form with 13 fixed codes in shared-conventions.json; Python code that trusts every certificate fails in the lint; pages and controllers are held apart by a check; the feature map names page and operation. Missing: No contracts/errors.json; the same certificate check for Dart; a line in the review checklist; a count of calls for each page.</td><td>4</td></tr>
+<tr><td><strong>library-decisions-name-no-requirement</strong> Weights, scores, reasons, rejected options and the measurements of the trial exist. Missing: The weights point to topics, not to numbers; the decision records do not name the measurements.</td><td>3</td></tr>
+<tr><td><strong>daily-scan-and-safe-installs</strong> A weekly scan for weak, withdrawn and archived packages opens an issue by itself. Repair times stand in SECURITY.md. Missing: The scan runs on Mondays only; no 3 days for a weakness that is already attacked; a library without a release for 12 months is not reported; one contract tool (npm) installs with its scripts on.</td><td>3</td></tr>
+<tr><td><strong>no-own-package-store</strong> Made for a company; needs a server that runs always. Every package is held by its checksum; if one disappears, the build stops but nothing wrong gets in.</td><td>3</td></tr>
+<tr><td><strong>costs-more-than-it-gives</strong> 1.8: numbers for three parts that everybody knows, in a locked picture. 2.6: every value is bound; only fixed names from the code stand in the text of the query. 4.3: address, rate and time limits do stand in a source.json for each website (the auditor missed it); only the reading rules are code, with tests for each website.</td><td>3</td></tr>
+<tr><td><strong>release-checks-by-hand</strong> Every merge is a release here, sometimes four a day. The phone tester checks each feature instead.</td><td>2</td></tr>
+<tr><td><strong>belongs-to-a-coming-feature</strong> 2.13: after a crash of the engine a repeated save is no longer recognised. For the Watchlist the ISIN protects; for payments it could write twice. Must be solved with the first page that saves payments (database change, needs a yes). 4.4: old data is marked only after a failed Sync, not by its age; build it with Sync and alerts.</td><td>2</td></tr>
+<tr><td><strong>only-the-end-or-the-past</strong> 5.5: the foundation should have been locked before the first feature; that day is over. I can lock it now if the Developer wants, the point stays a fail. 7.2: the Developer signs everything once, at the end.</td><td>2</td></tr>
+<tr><td><strong>release-robot-may-bypass</strong> Only its deploy key may, to write the version commit and tag. Without it no release is made. The Developer decides; nothing changes on GitHub.</td><td>1</td></tr>
+<tr><td><strong>matrix-columns-by-hand</strong> The text is made by a script and a check compares it. Reading issues and results from GitHub for 702 rows is a large work for little.</td><td>1</td></tr>
+<tr><td><strong>waitress-has-no-new-release</strong> Accepted in ADR-0007: it listens only inside the phone and is easy to change. The issue stays open until a release comes or we replace it (ADR: by 2027-06-30).</td><td>1</td></tr>
+<tr><td><strong>update-robot-is-paused</strong> The Developer paused it until the audit is over. It passes when the robot is on again; that needs a yes then.</td><td>1</td></tr>
+<tr><td><strong>no-search-through-the-parts-lists</strong> Every published app has a parts list (SBOM) beside it. Missing: Nothing searches these lists.</td><td>1</td></tr>
+</tbody></table></div>
 <h2>Every fail</h2>
-<p>None.</p>
+<div class="wide"><table><thead><tr><th>Point</th><th>Root</th><th>Issue</th></tr></thead><tbody>
+<tr><td>01-01-06 1.1: issues without a type label and pull requests without a linked issue exist, and no check fails them</td><td>no-check-of-the-issue-behind-a-change</td><td>no issue yet</td></tr>
+<tr><td>01-01-06 1.2: issues carry only type labels; none names a14764 class such as corrective or perfective</td><td>no-form-for-a-change</td><td>no issue yet</td></tr>
+<tr><td>01-01-06 1.3: the template is plain markdown, so no field is required and it has no impact list</td><td>no-form-for-a-change</td><td>no issue yet</td></tr>
+<tr><td>01-01-06 1.4: locked content is checksummed, but no pull request check links a locks change to a change-request issue</td><td>no-check-of-the-issue-behind-a-change</td><td>no issue yet</td></tr>
+<tr><td>01-01-06 1.5: the issue template has no fields for released versions, users told or risk rows</td><td>no-form-for-a-change</td><td>no issue yet</td></tr>
+<tr><td>01-01-06 1.6: the rule is written, but merged pull requests carry no emergency label and no check counts gaps</td><td>no-check-of-the-issue-behind-a-change</td><td>no issue yet</td></tr>
+<tr><td>01-01-06 1.7: no rule or check requires a regression test within 5 working days of an emergency merge</td><td>no-check-of-the-issue-behind-a-change</td><td>no issue yet</td></tr>
+<tr><td>01-01-06 1.8: no issue carries a size tier S, M or L, so later changes are not tiered</td><td>no-form-for-a-change</td><td>no issue yet</td></tr>
+<tr><td>01-01-06 1.9: no record shows an item re-tiered on its issue before the next commit</td><td>no-check-of-the-issue-behind-a-change</td><td>no issue yet</td></tr>
+<tr><td>01-01-06 1.10: no project record writes the tier S limits; they stand only in the kit</td><td>no-form-for-a-change</td><td>no issue yet</td></tr>
+<tr><td>01-01-06 1.11: a size cap of 5 working days is written, but never as tier M and without its path</td><td>no-form-for-a-change</td><td>no issue yet</td></tr>
+<tr><td>01-01-06 1.12: size tiers are not set, so no item is routed as tier S</td><td>no-form-for-a-change</td><td>no issue yet</td></tr>
+<tr><td>01-01-06 1.13: size tiers are not set, so no tier M path or short spec is recorded</td><td>no-form-for-a-change</td><td>no issue yet</td></tr>
+<tr><td>01-01-06 1.14: tier L appears only as an audit rule; no full spec, lock reopening or feature-loop path</td><td>no-form-for-a-change</td><td>no issue yet</td></tr>
+<tr><td>01-01-06 1.15: without tiers on issues the count cannot be kept and no check reports it</td><td>no-check-of-the-issue-behind-a-change</td><td>no issue yet</td></tr>
+<tr><td>01-01-06 1.16: no project record defines the tier L limits or its triggers</td><td>no-form-for-a-change</td><td>no issue yet</td></tr>
+<tr><td>01-01-06 1.17: the matrix is a csv with no deferred rows, and issues name no row ID from it</td><td>no-form-for-a-change</td><td>no issue yet</td></tr>
+<tr><td>01-01-06 1.18: no impact list exists, so its lines for tests, cost and schedule cannot be counted</td><td>no-form-for-a-change</td><td>no issue yet</td></tr>
+<tr><td>01-01-06 1.19: the change classes are written, but no approval is recorded on issues before commits</td><td>no-check-of-the-issue-behind-a-change</td><td>no issue yet</td></tr>
+<tr><td>01-01-06 2.1: no labeler or Danger rule file maps code paths to the records that change with them</td><td>no-rules-from-code-to-records</td><td>no issue yet</td></tr>
+<tr><td>01-01-06 2.2: no rule file exists, so none of the required mapping rows is held</td><td>no-rules-from-code-to-records</td><td>no issue yet</td></tr>
+<tr><td>01-01-06 2.3: the required checks hold no changed-paths or records check, and no such check runs</td><td>no-rules-from-code-to-records</td><td>no issue yet</td></tr>
+<tr><td>01-01-06 2.4: there is no no-docs label and no reason check anywhere in the workflows</td><td>no-rules-from-code-to-records</td><td>no issue yet</td></tr>
+<tr><td>01-01-06 2.5: no rule file exists for a new code folder to be added to in a pull request</td><td>no-rules-from-code-to-records</td><td>no issue yet</td></tr>
+<tr><td>01-01-06 2.6: no check counts record-only follow-up pull requests, so the count is not kept</td><td>no-rules-from-code-to-records</td><td>no issue yet</td></tr>
+<tr><td>01-01-06 2.7: the feat rulesets allow one bypass actor and require no changed-paths check</td><td>release-robot-may-bypass</td><td>no issue yet</td></tr>
+<tr><td>01-01-06 2.8: no planted-change test exists, because the check itself does not exist</td><td>no-rules-from-code-to-records</td><td>no issue yet</td></tr>
+<tr><td>01-01-06 2.9: no rule file exists, so a rule matching no file cannot be found</td><td>no-rules-from-code-to-records</td><td>no issue yet</td></tr>
+<tr><td>01-01-06 2.10: no changed-paths check runs, so its head-to-merge-base rule has nothing to do</td><td>no-rules-from-code-to-records</td><td>no issue yet</td></tr>
+<tr><td>01-01-06 2.11: no no-docs label exists and no review item checks a reason against the diff</td><td>no-rules-from-code-to-records</td><td>no issue yet</td></tr>
+<tr><td>01-01-06 2.12: no check compares changed design files with the impact list of an issue</td><td>no-check-of-the-issue-behind-a-change</td><td>no issue yet</td></tr>
+<tr><td>01-01-06 3.5: there is no no-docs label, so a preventive change cannot pass with that reason</td><td>no-rules-from-code-to-records</td><td>no issue yet</td></tr>
+<tr><td>01-01-06 3.6: the deprecation rule covers contract fields, but no check sees settings and flags removed together</td><td>no-rules-from-code-to-records</td><td>no issue yet</td></tr>
+<tr><td>01-01-06 4.1: most merged pull requests have no closing keyword and no check fails one without it</td><td>no-check-of-the-issue-behind-a-change</td><td>no issue yet</td></tr>
+<tr><td>01-01-06 4.2: the commit check tests the conventional form and length, never the issue ID</td><td>no-check-of-the-issue-behind-a-change</td><td>no issue yet</td></tr>
+<tr><td>01-01-06 4.3: the script rebuilds the text but keeps issue and test links as hand-owned columns</td><td>matrix-columns-by-hand</td><td>no issue yet</td></tr>
+<tr><td>01-01-06 4.4: no check fails a pull request without a changelog line; the changelog is written at release</td><td>no-check-of-the-issue-behind-a-change</td><td>no issue yet</td></tr>
+<tr><td>01-01-06 4.5: closed defect issues have no fix pull request link, so the count is not zero</td><td>no-check-of-the-issue-behind-a-change</td><td>no issue yet</td></tr>
+<tr><td>01-01-06 5.1: CODEOWNERS names owners for records folders, but the branch rules do not require their review</td><td>review-of-every-record-by-an-owner</td><td>no issue yet</td></tr>
+<tr><td>01-01-06 5.2: no record carries lastReviewed and owner, and no pipeline check reads them</td><td>review-of-every-record-by-an-owner</td><td>no issue yet</td></tr>
+<tr><td>01-01-06 5.3: the weekly job opens issues for old packages only, never for records past 90 days</td><td>review-of-every-record-by-an-owner</td><td>no issue yet</td></tr>
+<tr><td>01-01-06 5.4: no check ties a lastReviewed change to a review approved by the record owner</td><td>review-of-every-record-by-an-owner</td><td>no issue yet</td></tr>
+<tr><td>01-01-06 5.6: version-check only validates documents that already carry a version, not every record</td><td>review-of-every-record-by-an-owner</td><td>no issue yet</td></tr>
+<tr><td>01-01-06 5.8: no pipeline runs a link checker, a schema check of every JSON record or doc examples</td><td>review-of-every-record-by-an-owner</td><td>no issue yet</td></tr>
+<tr><td>01-01-06 5.9: no workflow publishes user docs per app version and no end-of-support list exists</td><td>decisions-stand-in-no-decision-record</td><td>no issue yet</td></tr>
+<tr><td>01-01-06 6.1: the script lists commits with type and text only; no issue, records changed or no-docs reasons</td><td>no-rules-from-code-to-records</td><td>no issue yet</td></tr>
+<tr><td>01-01-06 6.2: the release list maps no records and the project has no no-docs reason field</td><td>no-rules-from-code-to-records</td><td>no issue yet</td></tr>
+<tr><td>01-01-06 6.3: the gate checks versions and tests; nothing compares release changes with the running product</td><td>release-checks-by-hand</td><td>no issue yet</td></tr>
+<tr><td>01-01-06 6.4: the release list carries no no-docs reasons, so the release owner has none to read</td><td>no-rules-from-code-to-records</td><td>no issue yet</td></tr>
+<tr><td>01-01-06 6.5: issues 523 and 521 closed with no linked merged pull request; no record-gap count exists</td><td>no-check-of-the-issue-behind-a-change</td><td>no issue yet</td></tr>
+<tr><td>01-01-06 6.7: no release records counts of no-docs labels, audit mismatches or record gaps</td><td>no-rules-from-code-to-records</td><td>no issue yet</td></tr>
+<tr><td>01-01-06 7.1: the release gate checks versions and tests; it never ticks the groups of this checklist</td><td>release-checks-by-hand</td><td>no issue yet</td></tr>
+<tr><td>01-01-07 1.1: requirements name no library, and the stack ADRs cite design locks, not a requirement or NFR ID</td><td>library-decisions-name-no-requirement</td><td>no issue yet</td></tr>
+<tr><td>01-01-07 2.2: the screen has no list of platform, offline, size and speed must-haves per library, and the size budget is open</td><td>built-app-is-not-checked</td><td>no issue yet</td></tr>
+<tr><td>01-01-07 3.2: the matrix lists two to four options per area, with no links and no note where fewer than three exist</td><td>old-libraries-not-scored-again</td><td>no issue yet</td></tr>
+<tr><td>01-01-07 3.3: names and versions are verified, but no candidate&#x27;s package publisher is confirmed anywhere</td><td>old-libraries-not-scored-again</td><td>no issue yet</td></tr>
+<tr><td>01-01-07 4.3: waitress last released 25 months ago, over the 12-month limit, and no maintainer or publisher is recorded</td><td>waitress-has-no-new-release</td><td>no issue yet</td></tr>
+<tr><td>01-01-07 4.7: the APK size is measured, but design/nfr holds no size budget to compare it with</td><td>built-app-is-not-checked</td><td>no issue yet</td></tr>
+<tr><td>01-01-07 5.1: the weights sum to 100, but four traces name topics, not an NFR or constraint ID</td><td>library-decisions-name-no-requirement</td><td>no issue yet</td></tr>
+<tr><td>01-01-07 5.2: fit is scored, but API style — async, null safety, error handling — is not a scored criterion</td><td>old-libraries-not-scored-again</td><td>no issue yet</td></tr>
+<tr><td>01-01-07 5.3: five criteria score fit, security, upkeep, simplicity and exit; docs, tests and pub points are not scored</td><td>old-libraries-not-scored-again</td><td>no issue yet</td></tr>
+<tr><td>01-01-07 5.4: no criterion records median response time on issues and pull requests over 12 months</td><td>old-libraries-not-scored-again</td><td>no issue yet</td></tr>
+<tr><td>01-01-07 5.5: scorecard values, badge levels and fix times are not recorded per candidate, and the matrix sets no threshold</td><td>old-libraries-not-scored-again</td><td>no issue yet</td></tr>
+<tr><td>01-01-07 5.6: safe defaults enter the score, but no candidate&#x27;s unsafe options are named in any record</td><td>old-libraries-not-scored-again</td><td>no issue yet</td></tr>
+<tr><td>01-01-07 5.7: no criterion counts transitive packages or compares footprints between candidates</td><td>old-libraries-not-scored-again</td><td>no issue yet</td></tr>
+<tr><td>01-01-07 5.8: only the Riverpod ADR names a one-person risk; who runs each project and its bus factor are unrecorded</td><td>old-libraries-not-scored-again</td><td>no issue yet</td></tr>
+<tr><td>01-01-07 5.9: no criterion records AI coding-tool support, and team experience is only the one-developer score</td><td>old-libraries-not-scored-again</td><td>no issue yet</td></tr>
+<tr><td>01-01-07 5.10: exit cost is scored one to five, not estimated in person-days as the condition asks</td><td>old-libraries-not-scored-again</td><td>no issue yet</td></tr>
+<tr><td>01-01-07 6.2: the size is measured once with no budget in design/nfr, no before-and-after, and no web size</td><td>built-app-is-not-checked</td><td>no issue yet</td></tr>
+<tr><td>01-01-07 6.3: the spike measures start time only; frame time and a median of five runs are not recorded</td><td>old-libraries-not-scored-again</td><td>no issue yet</td></tr>
+<tr><td>01-01-07 6.4: the three permissions are justified, but no merged manifest diff and no install-script reading exists</td><td>built-app-is-not-checked</td><td>no issue yet</td></tr>
+<tr><td>01-01-07 6.6: semantics and 200% text are design rules; no record checks the libraries for them or for right-to-left</td><td>old-libraries-not-scored-again</td><td>no issue yet</td></tr>
+<tr><td>01-01-07 6.8: release build and 16 KB alignment are proven, but no shrinking setting and no manifest component diff exist</td><td>built-app-is-not-checked</td><td>no issue yet</td></tr>
+<tr><td>01-01-07 7.1: the ADR has options, scores, rejections and an exit plan, but no spike measurements</td><td>library-decisions-name-no-requirement</td><td>no issue yet</td></tr>
+<tr><td>01-01-07 8.3: plugin versions are written inline and no Gradle version catalog file exists in the project</td><td>libraries-without-a-wrapper</td><td>no issue yet</td></tr>
+<tr><td>01-01-07 8.4: riverpod is imported directly in many files and no import rule confines a library to one wrapper</td><td>libraries-without-a-wrapper</td><td>no issue yet</td></tr>
+<tr><td>01-01-07 8.7: the engine URL is written in code, so URLs are not all read from configuration</td><td>libraries-without-a-wrapper</td><td>no issue yet</td></tr>
+<tr><td>01-01-07 8.8: duplicate majors fail the check, but the npm install in CI does not disable install scripts</td><td>daily-scan-and-safe-installs</td><td>no issue yet</td></tr>
+<tr><td>01-01-07 9.4: packages resolve straight from the registries and no proxy exists that could block malicious versions</td><td>no-own-package-store</td><td>no issue yet</td></tr>
+<tr><td>01-01-07 9.6: a pull request needs no approval and no check proves an AI-suggested library passed steps 1-8</td><td>library-changes-have-no-record</td><td>no issue yet</td></tr>
+<tr><td>01-01-07 9.7: the stack register lists libraries, but component-inventory.json does not exist and its CSV lists UI components</td><td>decisions-stand-in-no-decision-record</td><td>no issue yet</td></tr>
+<tr><td>01-01-07 9.8: no proxy exists, so no copy of the locked package versions is kept for the builds</td><td>no-own-package-store</td><td>no issue yet</td></tr>
+<tr><td>01-01-07 10.1: no rule or check in the release flow makes lock-file changes security-only after the release-candidate tag</td><td>decisions-stand-in-no-decision-record</td><td>no issue yet</td></tr>
+<tr><td>01-01-07 11.1: the cooldown is 7 days, but the bot is paused and opens no update pull requests</td><td>update-robot-is-paused</td><td>no issue yet</td></tr>
+<tr><td>01-01-07 11.2: the scan runs weekly instead of every day and no 3-day KEV fix deadline is recorded</td><td>daily-scan-and-safe-installs</td><td>no issue yet</td></tr>
+<tr><td>01-01-07 11.4: no record reviews the approved list every 180 days or removes unused entries on that cycle</td><td>library-changes-have-no-record</td><td>no issue yet</td></tr>
+<tr><td>01-01-07 11.5: no pull request record shows a major upgrade whose changelog and migration guide were read</td><td>library-changes-have-no-record</td><td>no issue yet</td></tr>
+<tr><td>01-01-07 11.6: no upgrade pull request of a native-code library carries the version diff and a static analysis result</td><td>library-changes-have-no-record</td><td>no issue yet</td></tr>
+<tr><td>01-01-07 11.7: the runbook upgrades the library, but nothing traces the SBOM to every affected release within 4 hours</td><td>no-search-through-the-parts-lists</td><td>no issue yet</td></tr>
+<tr><td>01-01-07 11.8: the source of the framework and core libraries at their pinned versions is not mirrored or archived</td><td>no-own-package-store</td><td>no issue yet</td></tr>
+<tr><td>01-01-07 11.9: no library replacement has been made, so no change shows callers keeping zero changed lines</td><td>libraries-without-a-wrapper</td><td>no issue yet</td></tr>
+<tr><td>01-01-07 11.10: no library has been removed, so no pull request shows manifest, lock, wrapper, tests and ADR superseded</td><td>library-changes-have-no-record</td><td>no issue yet</td></tr>
+<tr><td>01-01-07 11.11: the 7-day rule names an exception, but no allow-list entry carries version, advisory, approver and expiry</td><td>library-changes-have-no-record</td><td>no issue yet</td></tr>
+<tr><td>01-01-07 11.12: no major upgrade of a storage, serialisation or sign-in library has a test on old data</td><td>library-changes-have-no-record</td><td>no issue yet</td></tr>
+<tr><td>01-01-07 12.2: the register has versions and some support dates, but no release cadence and no upgrade effort</td><td>old-libraries-not-scored-again</td><td>no issue yet</td></tr>
+<tr><td>01-01-07 12.3: the spike proves build, imports and speed, but not debugger, profiler, IDE and screenshot test support</td><td>old-libraries-not-scored-again</td><td>no issue yet</td></tr>
+<tr><td>01-01-07 13.1: the template asks for reused code, but no pipeline check fails a dependency pull request when it is empty</td><td>library-changes-have-no-record</td><td>no issue yet</td></tr>
+<tr><td>01-01-07 13.2: the fixed tools have no scores and no check fails a pull request that adds a library without one</td><td>old-libraries-not-scored-again</td><td>no issue yet</td></tr>
+<tr><td>01-01-07 13.3: Web does not apply, and no package spike record or platform check exists for the Android half</td><td>old-libraries-not-scored-again</td><td>no issue yet</td></tr>
+<tr><td>01-01-07 13.4: a version range fails the check in the Python manifests, but none fails it in pubspec.yaml</td><td>library-changes-have-no-record</td><td>no issue yet</td></tr>
+<tr><td>01-01-07 13.5: a library used by every feature is imported in many files and no import rule confines it to one wrapper</td><td>libraries-without-a-wrapper</td><td>no issue yet</td></tr>
+<tr><td>01-01-07 13.7: the scan runs weekly instead of daily and waitress had no release within 12 months or a replacement issue</td><td>daily-scan-and-safe-installs</td><td>no issue yet</td></tr>
+<tr><td>01-01-07 14.1: no signed record ticks every checkpoint of this page for a library addition with the two owners</td><td>old-libraries-not-scored-again</td><td>no issue yet</td></tr>
+<tr><td>01-02-01 1.7: no ADR in the adr folder records a back-end-for-frontend decision with its reason</td><td>decisions-stand-in-no-decision-record</td><td>no issue yet</td></tr>
+<tr><td>01-02-01 1.8: design/architecture/nodes.json does not exist, so no part has a node record or an ID on the diagram</td><td>costs-more-than-it-gives</td><td>no issue yet</td></tr>
+<tr><td>01-02-01 2.6: queries bind their values, but SQL text is still built with f-strings, so string-built SQL is not zero</td><td>costs-more-than-it-gives</td><td>no issue yet</td></tr>
+<tr><td>01-02-01 2.7: one problem shape exists, but contracts/errors.json, the home named for the stable error codes, is missing</td><td>small-gaps-of-the-architecture</td><td>no issue yet</td></tr>
+<tr><td>01-02-01 2.10: the workflow scans packages, secrets and workflows, but no scan checks trust-all overrides and CORS has no origin list</td><td>small-gaps-of-the-architecture</td><td>no issue yet</td></tr>
+<tr><td>01-02-01 2.13: a repeated key gets the first answer for 24 hours, but the answers are kept in memory, not in the write transaction</td><td>belongs-to-a-coming-feature</td><td>no issue yet</td></tr>
+<tr><td>01-02-01 4.3: no source config file holds request rate, parallelism and wait time; waits and website links live in gateway code</td><td>costs-more-than-it-gives</td><td>no issue yet</td></tr>
+<tr><td>01-02-01 4.4: the app marks data stale, but the age alert exists only in the plan and no code fires it at the limit</td><td>belongs-to-a-coming-feature</td><td>no issue yet</td></tr>
+<tr><td>01-02-01 5.4: the gate file is not at design/design-gate.json and docs/planning/requirements-baseline.json does not exist</td><td>decisions-stand-in-no-decision-record</td><td>no issue yet</td></tr>
+<tr><td>01-02-01 5.5: the Foundation Lock record is still pending, so the pre-build freeze was not written down before the first feature</td><td>only-the-end-or-the-past</td><td>no issue yet</td></tr>
+<tr><td>01-02-01 6.1: layer-guard covers controllers, but no architecture test covers widgets and the review checklist does not check business rules</td><td>small-gaps-of-the-architecture</td><td>no issue yet</td></tr>
+<tr><td>01-02-01 6.2: no screen-to-operation map exists, so no review can fail a screen that needs more than three calls</td><td>small-gaps-of-the-architecture</td><td>no issue yet</td></tr>
+<tr><td>01-02-01 6.6: no crash service takes debug symbols and the release has no check that keeps source maps or symbols out</td><td>built-app-is-not-checked</td><td>no issue yet</td></tr>
+<tr><td>01-02-01 7.2: the architect and lead sign only at the end and that final signature is still pending, so the page is unsigned</td><td>only-the-end-or-the-past</td><td>no issue yet</td></tr>
+</tbody></table></div>
 <h2>Points that do not apply</h2>
-<p>None.</p>
+<div class="wide"><table><thead><tr><th>Reason</th><th>Number</th><th>Points</th></tr></thead><tbody>
+<tr><td>One person does the work</td><td>3</td><td><span style="white-space:normal">01-01-07 9.2, 01-01-07 13.6, 01-02-01 2.4</span></td></tr>
+<tr><td>Our own written decision replaces it</td><td>5</td><td><span style="white-space:normal">01-01-07 12.4, 01-02-01 2.1, 01-02-01 2.8, 01-02-01 2.15, 01-02-01 3.1</span></td></tr>
+<tr><td>The app is in no shop</td><td>1</td><td><span style="white-space:normal">01-01-07 6.5</span></td></tr>
+<tr><td>The case that the point begins with is not there</td><td>1</td><td><span style="white-space:normal">01-01-06 4.6</span></td></tr>
+<tr><td>There is no server and no account</td><td>2</td><td><span style="white-space:normal">01-02-01 1.10, 01-02-01 2.11</span></td></tr>
+<tr><td>There is no web app</td><td>2</td><td><span style="white-space:normal">01-02-01 1.5, 01-02-01 1.9</span></td></tr>
+<tr><td>later: FEAT-231</td><td>3</td><td><span style="white-space:normal">01-02-01 3.2, 01-02-01 3.4, 01-02-01 3.6</span></td></tr>
+<tr><td>later: FEAT-235</td><td>3</td><td><span style="white-space:normal">01-02-01 3.3, 01-02-01 3.5, 01-02-01 3.7</span></td></tr>
+</tbody></table></div>
 </body>
 </html>
