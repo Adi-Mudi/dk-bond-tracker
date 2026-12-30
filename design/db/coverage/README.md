@@ -2,7 +2,7 @@
 
 | Register | Rows | Done | Pending | N/A | Coverage (done ÷ (total − N/A)) |
 |---|---|---|---|---|---|
-| `coverage_tracker.csv` (inputs → tables → C/L/P) | 89 | 85 | 4 | 0 | **95.5 %** |
+| `coverage_tracker.csv` (inputs → tables → C/L/P) | 91 | 87 | 4 | 0 | **95.6 %** |
 | `field_register.csv` (contract fields → home) | 303 | 303 | 0 | 0 | **100.0 %** |
 
 - Pending tracker rows are the four on-hold requirements DBC-H1..H4. Each arrives with its own release, and the owner is the developer. They are not part of MVP. Review: at the v1.1 release plan, latest 2027-06-30 (waiver, `design/db/schema-lock.md` §3).

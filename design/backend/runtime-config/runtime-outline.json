@@ -2,7 +2,7 @@
   "id": "backend-runtime-outline",
   "kind": "pass1_outline",
   "title": "Stage 8 · Runtime & config — pass 1 outline (subtab 10 group 1)",
-  "version": "1.0.4+files-moved-to-the-new-folder-plan",
+  "version": "1.0.5+answers-in-the-database",
   "status": "pass 1 outline — locked by design/backend/locks/s10-runtime-pass1-v0.2.0.json (PROVISIONAL)",
   "stage": 8,
   "pass": 1,
@@ -63,7 +63,7 @@
     "S10-L1-1.5": {
       "title": "Stateless processes",
       "status": "done (adapted)",
-      "outline": "Adapted: one engine process per phone, so 'between requests' state is allowed only where losing it is safe, and each case is listed: idempotency-key store (backstop: duplicate check + database, api-detail), in-memory Google / GitHub breaker (re-learns), rate-group counters, the nonce, metrics counters (written daily). Everything that must survive is in SQLite or the Keystore.",
+      "outline": "Adapted: one engine process per phone, so 'between requests' state is allowed only where losing it is safe, and each case is listed: in-memory Google / GitHub breaker (re-learns), rate-group counters, the nonce, metrics counters (written daily). Everything that must survive is in SQLite or the Keystore, the Idempotency-Key store too (saved_answer, CR-047).",
       "evidence": [
         "api-detail (idempotency store)",
         "integration-detail (breaker)"

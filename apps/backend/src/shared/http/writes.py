@@ -4,20 +4,16 @@ import functools
 import hashlib
 import json
 import re
-import threading
-import time
-from collections import OrderedDict
 from collections.abc import Callable
-from dataclasses import dataclass
 from typing import Any, NoReturn
 
+from backend.src.shared.db import Database, answers
+from backend.src.shared.db.answers import SavedAnswer
 from backend.src.shared.errors import RuleViolated, ValidationFailed
 from backend.src.shared.http.contract import check_body
 from backend.src.shared.web import Response, UnsupportedMediaType, make_response, request
 
 KEY = re.compile(r"[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}", re.IGNORECASE)
-KEPT_S = 24 * 60 * 60
-KEPT = 500
 
 
 def no_number(word: str) -> NoReturn:
@@ -38,55 +34,55 @@ def json_body(operation: str) -> dict[str, Any]:
     return found
 
 
-@dataclass
-class Kept:
-    print: str
-    guard: threading.Lock
-    at: float
-    answer: Response | None = None
-
-
 class Replays:
-    """The answers of the last writes, only in memory: a repeat with the same key gets the same answer again.
+    """A repeat with the same key gets the same answer again and changes nothing, also after a new start of the engine.
 
-    An error is not kept, because nothing was written: the repeat tries again."""
+    The answer is stored in the transaction of the write. An error is not kept, because nothing was written: the repeat
+    tries again."""
 
-    def __init__(self) -> None:
-        self._guard = threading.Lock()
-        self._kept: OrderedDict[str, Kept] = OrderedDict()
+    def __init__(self, database: Database) -> None:
+        self._database = database
 
     def once[**P](self, view: Callable[P, Response]) -> Callable[P, Response]:
         @functools.wraps(view)
         def write(*args: P.args, **kwargs: P.kwargs) -> Response:
-            key = request.headers.get("Idempotency-Key", "")
-            if not KEY.fullmatch(key):
-                raise ValidationFailed(errors=[("header:Idempotency-Key", "is no UUID v4")])
-            sent = (
-                f"{request.method} {request.path} {request.headers.get('If-Match', '')}\n".encode() + request.get_data()
-            )
-            one = self._entry(key.lower(), hashlib.sha256(sent).hexdigest())
-            with one.guard:  # a second tap waits here for the answer of the first
-                if one.answer is None:
+            key, digest, now_ms = asked()
+            with self._database.together() as conn:  # a second tap waits here for the answer of the first
+                answers.clean(conn, now_ms)
+                if (one := answers.find(conn, key)) is None:
                     answer = make_response(view(*args, **kwargs))
-                    one.answer = copy_of(answer)
+                    answers.keep(conn, key, kept_of(answer, digest), now_ms)
                     return answer
-                return copy_of(one.answer)
+            return again(one, digest)
 
         return write
 
-    def _entry(self, key: str, print_: str) -> Kept:
-        with self._guard:
-            now = time.monotonic()
-            while self._kept and (len(self._kept) >= KEPT or next(iter(self._kept.values())).at < now - KEPT_S):
-                self._kept.popitem(last=False)
-            one = self._kept.setdefault(key, Kept(print_, threading.Lock(), now))
-        if one.print != print_:
-            raise RuleViolated("This Idempotency-Key was used for another request.")
-        return one
+
+def asked() -> tuple[str, str, int]:
+    """The key of the request, the mark of what it asks for, and the moment."""
+    key = request.headers.get("Idempotency-Key", "")
+    if not KEY.fullmatch(key):
+        raise ValidationFailed(errors=[("header:Idempotency-Key", "is no UUID v4")])
+    sent = f"{request.method} {request.path} {request.headers.get('If-Match', '')}\n".encode() + request.get_data()
+    return key.lower(), hashlib.sha256(sent).hexdigest(), answers.time_ms()
 
 
-def copy_of(answer: Response) -> Response:
-    kept = Response(answer.get_data(), answer.status_code)
-    kept.headers.clear()
-    kept.headers.extend((name, value) for name, value in answer.headers if name in ("Content-Type", "ETag", "Location"))
-    return kept
+def kept_of(answer: Response, digest: str) -> SavedAnswer:
+    """Every write answers with JSON or with nothing."""
+    headers = answer.headers
+    return SavedAnswer(
+        digest, answer.status_code, answer.get_data(as_text=True) or None, headers.get("ETag"), headers.get("Location")
+    )
+
+
+def again(one: SavedAnswer, digest: str) -> Response:
+    if one.request_digest != digest:
+        raise RuleViolated("This Idempotency-Key was used for another request.")
+    answer = Response(one.answer_body, one.answer_status)
+    answer.headers.clear()
+    if one.answer_body:
+        answer.headers["Content-Type"] = "application/json"
+    for name, value in (("ETag", one.version_tag), ("Location", one.location)):
+        if value is not None:
+            answer.headers[name] = value
+    return answer

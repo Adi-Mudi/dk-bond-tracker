@@ -45,6 +45,7 @@ Engine-independent rules (naming, money, time, keys) were locked at the L0 gate 
 - **Role prefix:** when a table needs two links to the same parent, each is named `<role>_<parent>_id` (for example `buyer_party_id`, `seller_party_id`). No table needs it today.
 - **`id` exceptions** (all deliberate):
   - subtype tables `watchlist_entry` and `holding` use the supertype key `bond_position_id` as their primary key (one-to-one);
+  - `saved_answer` uses the key of the request (`idempotency_key`, a UUID the app makes) as its primary key: the row has no other identity (CR-047);
   - the junction `source_snapshot` uses the composite key (`fetch_run_id`, `bond_instrument_id`, `data_source_id`).
   - Every other table uses `id`.
 - **Code values** are stored **exactly as the signed contract enum** (DBC-20), never display labels. The contract mixes styles (camelCase `earlyExit`, snake_case `corporate_bond`, PascalCase `Danger`), and the database keeps them verbatim, so the API needs no mapping. They are stable: a value is never renamed, only added. Every list and every meaning is in `coverage/code-lists.csv`.
@@ -67,7 +68,7 @@ Engine-independent rules (naming, money, time, keys) were locked at the L0 gate 
 
 All CHECKs are NULL-safe (`IS`).
 
-**JSON use rule:** a `document` (JSON) column is allowed only for a part whose keys differ from row to row and that is never filtered, joined or constrained field by field. Anything the database filters, joins, sorts or checks gets a real column. The one JSON column is `bond_instrument.field_sources` (which data source supplied each merged field; the keys are the fields present in that fetch). It is read whole by the engine and never queried inside.
+**JSON use rule:** a `document` (JSON) column is allowed only for a part whose keys differ from row to row and that is never filtered, joined or constrained field by field. Anything the database filters, joins, sorts or checks gets a real column. `saved_answer.answer_body` keeps an answer word for word and is read whole (CR-047). The first JSON column is `bond_instrument.field_sources` (which data source supplied each merged field; the keys are the fields present in that fetch). It is read whole by the engine and never queried inside.
 
 - **NOT NULL by default.** A column is nullable only when "not known yet" or "not applicable" is a real state, and every nullable column says why in the dictionary. Examples:
   - official facts are empty until a fetch (DBC-39);

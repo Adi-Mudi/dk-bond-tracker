@@ -1,7 +1,7 @@
 {
-  "title": "DK Bond Tracker · logical · v0.10.0 · 2026-12-26",
-  "version": "0.10.0+instrument-change-lower",
-  "date": "2026-12-28",
+  "title": "DK Bond Tracker · logical · v0.11.0 · 2026-12-30",
+  "version": "0.11.0-dev.1+saved-answer-table",
+  "date": "2026-12-30",
   "database": "generic",
   "tables": [
     {
@@ -3887,6 +3887,114 @@
           "fields": [
             "trade_on",
             "isin"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "T0060cr48l",
+      "name": "saved_answer",
+      "x": 1580,
+      "y": 1800,
+      "locked": false,
+      "fields": [
+        {
+          "id": "F0061cr48l",
+          "name": "idempotency_key",
+          "type": "CHAR",
+          "primary": true,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": "domain: identifier — the UUID the app gives to one tap and repeats with it (contract Idempotency-Key)",
+          "size": 36
+        },
+        {
+          "id": "F0062cr48l",
+          "name": "request_digest",
+          "type": "CHAR",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": "domain: identifier — SHA-256 of the request: the same key with another request is refused",
+          "size": 64
+        },
+        {
+          "id": "F0063cr48l",
+          "name": "answer_status",
+          "type": "INT",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": "domain: count — the HTTP status of the answer; only a write that was stored has one"
+        },
+        {
+          "id": "F0064cr48l",
+          "name": "answer_body",
+          "type": "JSON",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": "domain: document — the answer as it was sent, read whole and never searched; empty = the answer had no body"
+        },
+        {
+          "id": "F0065cr48l",
+          "name": "version_tag",
+          "type": "VARCHAR",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": "domain: text — the ETag of the answer; empty = it had none",
+          "size": 80
+        },
+        {
+          "id": "F0066cr48l",
+          "name": "location",
+          "type": "VARCHAR",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": "domain: text — the Location of the answer; empty = it had none",
+          "size": 80
+        },
+        {
+          "id": "F0067cr48l",
+          "name": "answered_at",
+          "type": "TIMESTAMP",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": "domain: instant — when the write was stored; the row goes 24 hours later"
+        }
+      ],
+      "comment": "system: the answers of the writes of the last 24 hours, so that a repeat saves nothing twice (FEAT-118); writer: every operation with an Idempotency-Key",
+      "indices": [],
+      "color": "#5b5b7a",
+      "uniqueConstraints": [
+        {
+          "name": "uq_saved_answer_1",
+          "fields": [
+            "idempotency_key"
           ]
         }
       ]

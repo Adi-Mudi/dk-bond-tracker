@@ -11,7 +11,7 @@ import contextlib, io, json, os, re, runpy, sqlite3, sys
 W = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 P = lambda *a: os.path.join(W, *a)
 OUT = P("design/backend/data-access/query-index-map.json")
-VER = "1.4.0+list-in-one-read"
+VER = "1.5.0+answers-in-the-database"
 
 argv = sys.argv[:]
 sys.argv = ["p3_workload.py", P("design/db/erd/physical_erd.json")]
@@ -125,6 +125,14 @@ Q = [
   "SELECT max(coalesce((SELECT max(h.changed_at) FROM instrument_change h WHERE h.bond_instrument_id = b.id), 0), coalesce((SELECT min(p.saved_at) FROM bond_position p WHERE p.bond_instrument_id = b.id), 0), coalesce(b.changes_seen_at, 0)) FROM bond_instrument b WHERE b.id = :b", {"b": "0" * 26}, "only the rows of one bond"),
  ("R42", "instrument_rating.ratings_of", "getBonds, getWatchDetail and the merges: every rating of all asked bonds, as written (FEAT-022, FEAT-237)",
   "SELECT r.bond_instrument_id, r.id, s.source_code, r.statement_kind, r.first_seen_at, r.last_seen_at, r.grade FROM instrument_rating r LEFT JOIN data_source s ON s.id = r.data_source_id WHERE r.bond_instrument_id IN (SELECT value FROM json_each(:b)) ORDER BY r.bond_instrument_id, r.rowid", {"b": '["00000000000000000000000000"]'}, "the scans are the list of the asked bonds and the 17 websites; the ratings are found by an index"),
+ ("R43", "saved_answer.find", "every operation with an Idempotency-Key: the answer of the first request (FEAT-118)",
+  "SELECT request_digest, answer_status, answer_body, version_tag, location FROM saved_answer WHERE idempotency_key = :k", {"k": "00000000-0000-4000-8000-000000000000"}, ""),
+ ("R44", "saved_answer.clean", "every operation with an Idempotency-Key: answers older than a day",
+  "DELETE FROM saved_answer WHERE abs(:now - answered_at) > 86400000", {"now": 1}, "at most 500 rows: scan"),
+ ("R45", "saved_answer.clean_many", "every operation with an Idempotency-Key: all but the 500 newest answers",
+  "DELETE FROM saved_answer WHERE idempotency_key IN (SELECT idempotency_key FROM saved_answer ORDER BY answered_at DESC, rowid DESC LIMIT -1 OFFSET 500)", {}, "at most 500 rows: scan"),
+ ("R46", "saved_answer.forget", "deleteWatchBond: the answers that name the entry (DBC-32)",
+  "DELETE FROM saved_answer WHERE instr(answer_body, :b) > 0", {"b": U("B", 7)}, "at most 500 rows: scan"),
 ]
 
 def plan(sql, p):

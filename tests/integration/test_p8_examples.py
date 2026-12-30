@@ -34,7 +34,7 @@ class Rows(Base):
 
     def minimal(self, table, k):
         """The required columns only — every optional value empty."""
-        b = None if table in ("issuer_company", "data_source", "goal", "fetch_run", "job_run", "feedback_outbox", "update_check", "app_settings", "market_day", "market_trade") else self.parents(k)
+        b = None if table in ("issuer_company", "data_source", "goal", "fetch_run", "job_run", "feedback_outbox", "update_check", "app_settings", "market_day", "market_trade", "saved_answer") else self.parents(k)
         if table == "issuer_company":
             return {"id": uid("XIC", k), "issuer_code": f"{k:03d}Y"}
         if table == "data_source":
@@ -81,6 +81,8 @@ class Rows(Base):
                 return day
             self.ins("market_day", day)
             return {"trade_on": day["trade_on"], "isin": f"INE{k:03d}Z07{k:03d}", "bonds_traded": 0, "value_minor": 0, "trades": 1}
+        if table == "saved_answer":
+            return {"idempotency_key": UUID.format(k), "request_digest": f"{k:064d}", "answer_status": 204, "answered_at": 1}
         raise KeyError(table)
 
 ENTITIES = [t["name"] for t in ERD["tables"]]
@@ -94,7 +96,7 @@ class EdgeRows(Rows):
         return r
 
     def test_every_entity_has_edge_rows(self):
-        self.assertEqual(len(ENTITIES), 20)
+        self.assertEqual(len(ENTITIES), 21)
 
     def test_edge1_all_optional_empty(self):
         for k, t in enumerate(ENTITIES, 1):

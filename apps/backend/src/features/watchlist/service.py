@@ -32,7 +32,7 @@ from backend.src.features.watchlist.repository import Entry
 from backend.src.features.watchlist.rules import Active, Risk
 from backend.src.features.watchlist.watched import Listed, Watched, best_yield, listed_of, worked_out
 from backend.src.shared.brokers import broker_key, clean_broker
-from backend.src.shared.db import Connection, Database
+from backend.src.shared.db import Connection, Database, answers
 from backend.src.shared.errors import AppError, NoInternet, NotFound, PreconditionFailed, Refused, ValidationFailed
 
 Rows = tuple[Stored, Moments]
@@ -199,6 +199,7 @@ class WatchlistService:
         """Remove leaves no trace of the entry; with the last entry the bond goes with everything about it (DBC-32)."""
         with self._database.write() as conn:
             one = self._changeable(conn, row)
+            answers.forget(conn, row)
             if repository.remove_entry(conn, one):
                 saved.forget(conn, one.bond)
         storing.attempt(self._database.empty_log)  # the entry is gone: a busy file is no failed Remove

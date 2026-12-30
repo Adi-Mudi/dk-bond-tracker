@@ -18,7 +18,7 @@ th:first-child,td:first-child{text-align:left;white-space:normal}th{font-weight:
 <h1>Audit of the tools kit</h1>
 <p>Kit 2.5.838. Written by tools/build-plan/kit_audit.py. “Later” points wait for a feature that is not built yet and are not closed.</p>
 <div class="wide"><table><thead><tr><th>Main tab</th><th>Subtabs closed</th><th>Finished, points left</th><th>Points</th><th>Pass</th><th>N/a</th><th>Later</th><th>Fail</th><th>Open</th><th></th></tr></thead><tbody>
-<tr><td>1 Overview</td><td>0 of 3</td><td>0</td><td>193</td><td>55</td><td>14</td><td>6</td><td>59</td><td>59</td><td><div class="bar"><i class="pass" style="width:28.50%"></i><i class="na" style="width:7.25%"></i><i class="later" style="width:3.11%"></i><i class="fail" style="width:30.57%"></i></div></td></tr>
+<tr><td>1 Overview</td><td>0 of 3</td><td>0</td><td>193</td><td>55</td><td>14</td><td>6</td><td>58</td><td>60</td><td><div class="bar"><i class="pass" style="width:28.50%"></i><i class="na" style="width:7.25%"></i><i class="later" style="width:3.11%"></i><i class="fail" style="width:30.05%"></i></div></td></tr>
 <tr><td>2 Folder plan</td><td>0 of 11</td><td>0</td><td>484</td><td>0</td><td>0</td><td>0</td><td>0</td><td>484</td><td><div class="bar"></div></td></tr>
 <tr><td>3 Agents</td><td>0 of 13</td><td>0</td><td>578</td><td>0</td><td>0</td><td>0</td><td>0</td><td>578</td><td><div class="bar"></div></td></tr>
 <tr><td>4 Requirements</td><td>0 of 21</td><td>0</td><td>1601</td><td>0</td><td>0</td><td>0</td><td>0</td><td>1601</td><td><div class="bar"></div></td></tr>
@@ -28,13 +28,13 @@ th:first-child,td:first-child{text-align:left;white-space:normal}th{font-weight:
 <tr><td>8 Review</td><td>0 of 15</td><td>0</td><td>488</td><td>0</td><td>0</td><td>0</td><td>0</td><td>488</td><td><div class="bar"></div></td></tr>
 <tr><td>9 Release</td><td>0 of 22</td><td>0</td><td>508</td><td>0</td><td>0</td><td>0</td><td>0</td><td>508</td><td><div class="bar"></div></td></tr>
 <tr><td>10 Maintenance</td><td>0 of 26</td><td>0</td><td>690</td><td>0</td><td>0</td><td>0</td><td>0</td><td>690</td><td><div class="bar"></div></td></tr>
-<tr><td><strong>All</strong></td><td>0 of 358</td><td>0</td><td>19179</td><td>55</td><td>14</td><td>6</td><td>59</td><td>19045</td><td><div class="bar"><i class="pass" style="width:0.29%"></i><i class="na" style="width:0.07%"></i><i class="later" style="width:0.03%"></i><i class="fail" style="width:0.31%"></i></div></td></tr>
+<tr><td><strong>All</strong></td><td>0 of 358</td><td>0</td><td>19179</td><td>55</td><td>14</td><td>6</td><td>58</td><td>19046</td><td><div class="bar"><i class="pass" style="width:0.29%"></i><i class="na" style="width:0.07%"></i><i class="later" style="width:0.03%"></i><i class="fail" style="width:0.30%"></i></div></td></tr>
 </tbody></table></div>
 <h2>Subtabs in work or with points left</h2>
 <div class="wide"><table><thead><tr><th>Subtab</th><th>State</th><th>Pass</th><th>N/a</th><th>Later</th><th>Fail</th><th>Open</th></tr></thead><tbody>
 <tr><td>01-01-06 Overall Flow › Adding a Feature Later</td><td>repairs</td><td>7</td><td>1</td><td>0</td><td>25</td><td>27</td></tr>
 <tr><td>01-01-07 Overall Flow › Adding a Library or Framework</td><td>repairs</td><td>26</td><td>4</td><td>0</td><td>28</td><td>23</td></tr>
-<tr><td>01-02-01 App Architecture › App Architecture</td><td>repairs</td><td>22</td><td>9</td><td>6</td><td>6</td><td>9</td></tr>
+<tr><td>01-02-01 App Architecture › App Architecture</td><td>repairs</td><td>22</td><td>9</td><td>6</td><td>5</td><td>10</td></tr>
 </tbody></table></div>
 <h2>Fails by root</h2>
 <div class="wide"><table><thead><tr><th>Root</th><th>Number</th></tr></thead><tbody>
@@ -49,7 +49,6 @@ th:first-child,td:first-child{text-align:left;white-space:normal}th{font-weight:
 <tr><td><strong>release-robot-may-bypass</strong> Only its deploy key may, to write the version commit and tag. Without it no release is made. The Developer decides; nothing changes on GitHub.</td><td>1</td></tr>
 <tr><td><strong>waitress-has-no-new-release</strong> Accepted in ADR-0007: it listens only inside the phone and is easy to change. The issue stays open until a release comes or we replace it (ADR: by 2027-06-30).</td><td>1</td></tr>
 <tr><td><strong>libraries-without-a-wrapper</strong> The Developer decided on 2026-12-30: this is repaired now. Riverpod is the way the pages are built; a wrapper around it only adds code. The engine&#x27;s address is fixed inside the phone, and a setting for it would make it less safe. Flutter keeps plugin versions in settings.gradle.kts.</td><td>1</td></tr>
-<tr><td><strong>no-lasting-memory-of-a-save</strong> After a crash of the engine a repeated save is no longer recognised. For the Watchlist the ISIN protects; for payments it could write twice. Needs a database table.</td><td>1</td></tr>
 <tr><td><strong>old-data-is-not-marked-by-age</strong> The Sync button shows the age: green, yellow after 1 hour, red after 12 hours (frame_state.dart). Missing: no alert fires at the limit; source_stale stands only in the plan. It belongs to the alerts page.</td><td>1</td></tr>
 </tbody></table></div>
 <h2>Every fail</h2>
@@ -108,7 +107,6 @@ th:first-child,td:first-child{text-align:left;white-space:normal}th{font-weight:
 <tr><td>01-01-07 13.3: Web does not apply, and no package spike record or platform check exists for the Android half</td><td>old-libraries-not-scored-again</td><td>no issue yet</td></tr>
 <tr><td>01-01-07 14.1: no signed record ticks every checkpoint of this page for a library addition with the two owners</td><td>old-libraries-not-scored-again</td><td>no issue yet</td></tr>
 <tr><td>01-02-01 1.7: no ADR in the adr folder records a back-end-for-frontend decision with its reason</td><td>decisions-stand-in-no-decision-record</td><td>no issue yet</td></tr>
-<tr><td>01-02-01 2.13: a repeated key gets the first answer for 24 hours, but the answers are kept in memory, not in the write transaction</td><td>no-lasting-memory-of-a-save</td><td>no issue yet</td></tr>
 <tr><td>01-02-01 4.4: the app marks data stale, but the age alert exists only in the plan and no code fires it at the limit</td><td>old-data-is-not-marked-by-age</td><td>no issue yet</td></tr>
 <tr><td>01-02-01 5.4: the gate file is not at design/design-gate.json and docs/planning/requirements-baseline.json does not exist</td><td>decisions-stand-in-no-decision-record</td><td>no issue yet</td></tr>
 <tr><td>01-02-01 5.5: the Foundation Lock record is still pending, so the pre-build freeze was not written down before the first feature</td><td>only-the-end-or-the-past</td><td>no issue yet</td></tr>

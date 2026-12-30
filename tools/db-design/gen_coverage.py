@@ -22,15 +22,15 @@ MODEL = "physical v0.10.0 (CR-031, after baseline tag db-baseline-1.1.0) — sna
 CODES = {"IC": "issuer_company", "DS": "data_source", "BI": "bond_instrument", "ICH": "instrument_change", "IR": "instrument_rating", "GO": "goal",
          "BP": "bond_position", "WE": "watchlist_entry", "HO": "holding", "MP": "monthly_payment", "CL": "change_log", "AL": "alert",
          "SS": "source_snapshot", "FR": "fetch_run", "JR": "job_run", "AS": "app_settings", "FO": "feedback_outbox", "UC": "update_check",
-         "MD": "market_day", "MT": "market_trade"}
+         "MD": "market_day", "MT": "market_trade", "SA": "saved_answer"}
 ENTITY_ORDER = ["data_source", "app_settings", "update_check", "issuer_company", "bond_instrument", "instrument_rating", "goal", "bond_position", "watchlist_entry",
                 "holding", "monthly_payment", "alert", "fetch_run", "feedback_outbox", "source_snapshot", "job_run", "change_log", "instrument_change",
-                "market_day", "market_trade"]
+                "market_day", "market_trade", "saved_answer"]
 CATEGORY = {"data_source": "reference", "app_settings": "foundation", "update_check": "foundation", "issuer_company": "master",
             "bond_instrument": "master", "instrument_rating": "master", "goal": "master", "bond_position": "transaction", "watchlist_entry": "transaction", "holding": "transaction",
             "monthly_payment": "transaction", "alert": "transaction", "fetch_run": "transaction", "source_snapshot": "link",
             "job_run": "history", "feedback_outbox": "transaction", "change_log": "history", "instrument_change": "history",
-            "market_day": "history", "market_trade": "history"}
+            "market_day": "history", "market_trade": "history", "saved_answer": "transaction"}
 
 def load(p):
     with open(P(p), encoding="utf-8") as f:
@@ -103,7 +103,7 @@ TABLE_REQ = {
  "watchlist_entry": "WL-E4 DBC-11 DBC-22", "holding": "WL-E1 DBC-10 DBC-23", "monthly_payment": "DBC-16 DBC-25 DBC-40 PF-E1",
  "change_log": "DBC-24 WL-F2", "alert": "WL-B1 AL-L1 DBC-30 DBC-36", "source_snapshot": "DBC-13 DBC-14", "fetch_run": "DBC-12 DBC-14 AF-A3",
  "job_run": "DBC-14", "app_settings": "ST-O1 DBC-04 DBC-36", "feedback_outbox": "AB-P2", "update_check": "AB-F2 AB-U1",
- "market_day": "DS-04 DBC-14", "market_trade": "DS-04 DBC-32"}
+ "market_day": "DS-04 DBC-14", "market_trade": "DS-04 DBC-32", "saved_answer": "DBC-53"}
 COL_REQ = {
  ("app_settings", "company_limit_minor"): "DBC-04", ("app_settings", "company_limit_buffer_minor"): "DBC-05",
  ("bond_position", "limit_override_minor"): "DBC-07", ("bond_position", "limit_override_acknowledged_at"): "DBC-07",
@@ -150,7 +150,7 @@ COL_REQ = {
 TECH = {"id", "created_at", "updated_at", "row_version"}
 RETENTION = {"bond_instrument": "while on the Watchlist or in the Portfolio; only looked up: 24 hours", "issuer_company": "with its last bond",
              "instrument_change": "with its bond", "instrument_rating": "with its bond",
-             "market_day": "the latest 30 trading days", "market_trade": "with its trading day",
+             "market_day": "the latest 30 trading days", "market_trade": "with its trading day", "saved_answer": "24 hours",
              "source_snapshot": "1 day (midnight clear)", "alert": "notification_retention_days or never", "feedback_outbox": "until sent",
              "bond_position": "until Remove (watching) / permanent once held", "watchlist_entry": "until Remove / permanent once moved",
              "change_log": "with its position", "monthly_payment": "permanent (later unrecorded rows deleted after early exit)"}
@@ -346,7 +346,7 @@ NO_U_D = {  # recorded reasons when an entity has no U or no D (S4-4.4)
  "data_source": ("no U in MVP: reference list (is_enabled reserved for the steward)", "never deleted (trigger)"),
  "issuer_company": ("", ""), "bond_instrument": ("", ""),
  "instrument_change": ("append-only history (B11)", ""), "goal": ("", "never deleted: archive only (GL-17)"),
- "instrument_rating": ("", ""), "market_day": ("", ""), "market_trade": ("never edited: a day is read whole or not at all", ""),
+ "instrument_rating": ("", ""), "market_day": ("", ""), "market_trade": ("never edited: a day is read whole or not at all", ""), "saved_answer": ("never edited: a repeat gets the answer of the first request", ""),
  "holding": ("fill-once only (B7, DBC-24)", "never deleted (B5, DBC-23)"), "change_log": ("append-only (B11)", ""),
  "source_snapshot": ("raw data never edited (B12)", ""), "fetch_run": ("", "kept (DBC-14, small)"), "job_run": ("", "kept (one per date)"),
  "app_settings": ("", "single row, never deleted"), "update_check": ("", "single row, never deleted"), "alert": ("", ""),
@@ -376,24 +376,24 @@ def entity_rows(crud):
            "source_snapshot": ("0", "≤ 17 × fetches of one day", "fetches (cleared daily)"), "fetch_run": ("0", "~500", "manual fetches"),
            "job_run": ("0", "~365", "nights"), "app_settings": ("1", "1", "single row"), "feedback_outbox": ("0", "few", "feedback sent"),
            "update_check": ("1", "1", "single row"), "market_day": ("0", "~35", "trading days of NSE, holidays among them"),
-           "market_trade": ("0", "~10,000", "bonds traded on a day × 30 days")}
+           "market_trade": ("0", "~10,000", "bonds traded on a day × 30 days"), "saved_answer": ("0", "≤ 500", "writes of the last 24 hours")}
     hist = {"instrument_change": ("event log", "append-only change events of official facts (B11)"), "change_log": ("event log", "user actions + old/new values (DBC-24)"),
             "bond_instrument": ("full row history (via instrument_change)", "every fact change kept with source and time (DBC-28, B11)"),
             "instrument_rating": ("event log", "every sentence kept with its first and last time; only last_seen_at moves (B11, DBC-41)"),
             "bond_position": ("full row history (via change_log)", "fill-once values; every fill logged (DBC-24)"),
             "holding": ("audit columns + change_log", "fill-once; moved / filled actions logged"), "monthly_payment": ("audit columns", "recorded rows never change (B7); recorded_at = the event time"),
             "source_snapshot": ("none", "raw, 1 day, never edited"), "job_run": ("event log", "one row per job per date"),
-            "market_day": ("none", "the latest 30 trading days, never edited"), "market_trade": ("none", "with its trading day"), "fetch_run": ("event log", "one row per fetch")}
+            "market_day": ("none", "the latest 30 trading days, never edited"), "market_trade": ("none", "with its trading day"), "saved_answer": ("none", "a copy of an answer, 24 hours"), "fetch_run": ("event log", "one row per fetch")}
     dele = {"issuer_company": "hard delete with its last bond (DBC-32); refused while a bond names it (trigger)", "data_source": "never (trigger)", "bond_instrument": "hard delete when nobody holds or watches it (DBC-32); refused while in use (trigger)", "instrument_change": "hard delete only with its bond (DBC-32); refused while the bond is in use (trigger B11)",
             "instrument_rating": "hard delete only with its bond (DBC-32); refused while the bond is in use (trigger B11)",
             "goal": "never (trigger; archive)", "bond_position": "hard delete by Remove only while not held (B6); no trace (DBC-22/43)",
             "watchlist_entry": "hard delete by Remove (B6)", "holding": "never (B5)", "monthly_payment": "hard delete of later unrecorded rows after a recorded early exit (B16); recorded rows never",
             "change_log": "hard delete only with its watching position (B6)", "alert": "hard delete by the retention purge, or with its bond (DBC-32)", "source_snapshot": "hard delete by the midnight clear, or with its bond (DBC-32)",
-            "market_day": "hard delete when 30 newer trading days are stored", "market_trade": "hard delete with its trading day (cascade)",
+            "market_day": "hard delete when 30 newer trading days are stored", "market_trade": "hard delete with its trading day (cascade)", "saved_answer": "hard delete by the next write when older than 24 hours or not among the 500 newest; at once when Remove takes the bond it names (DBC-32)",
             "fetch_run": "never in MVP (kept)", "job_run": "never", "app_settings": "never (trigger)", "update_check": "never (trigger)", "feedback_outbox": "hard delete after a successful send"}
     action = {"bond_instrument": "delete — with the last entry, or 24 hours after the last Fetch when only looked up", "issuer_company": "delete — with its last bond",
               "instrument_change": "delete — with its bond", "instrument_rating": "delete — with its bond",
-              "market_day": "delete — by the next reading of the trading days", "market_trade": "delete — with its trading day",
+              "market_day": "delete — by the next reading of the trading days", "market_trade": "delete — with its trading day", "saved_answer": "delete — by the next write",
               "source_snapshot": "delete — midnight job (rawDataClear, job_run)", "alert": "delete — midnight job retention purge (notification_retention_days)",
               "feedback_outbox": "delete — engine after a successful send", "bond_position": "delete — human Remove (watching only)",
               "watchlist_entry": "delete — human Remove", "change_log": "delete — with its position (Remove)", "monthly_payment": "delete — early-exit clean-up (B16)"}

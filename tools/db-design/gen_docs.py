@@ -210,7 +210,7 @@ def index_list():
     return "\n".join(out) + "\n"
 
 ORDER = ["data_source", "app_settings", "update_check", "issuer_company", "bond_instrument", "instrument_rating", "goal", "bond_position", "watchlist_entry",
-         "holding", "monthly_payment", "alert", "fetch_run", "feedback_outbox", "source_snapshot", "job_run", "change_log", "instrument_change", "market_day", "market_trade"]
+         "holding", "monthly_payment", "alert", "fetch_run", "feedback_outbox", "source_snapshot", "job_run", "change_log", "instrument_change", "market_day", "market_trade", "saved_answer"]
 NORMAL_FORM = {t: "BCNF + 4NF" for t in ORDER}   # L3 §3 (BCNF) and §7 (4NF); kept derivations are listed in the L3 denormalisation register
 FK_REASON = {   # why each link's delete / update rule (checklist S7-12.6; L4 §4)
  "issuer_company": "Restrict: a company goes only after its last bond (DBC-32); ids never change",
@@ -428,7 +428,7 @@ DBC_TABLES = {
  37: "monthly_payment, v_bond_position", 38: "monthly_payment (B16)", 39: "issuer_company, bond_instrument", 40: "monthly_payment (B8)",
  41: "instrument_rating, alert UNIQUE", 42: "file bonds.db (P5)", 43: "PRAGMA secure_delete / WAL checkpoint (P5)", 44: "backup / restore (P5 §6)", 49: "— (a file beside the database)",
  50: "bond_instrument, instrument_rating, bond_position (checked by the engine before the save)", 51: "bond_instrument, instrument_rating, bond_position (checked by the engine before the save)",
- 52: "market_day, market_trade"}
+ 52: "market_day, market_trade", 53: "saved_answer", 54: "— (the app keeps the key of the open form)"}
 CONVENTION = {17, 18, 19, 20, 21, 42, 43, 44, 49}
 OTHER_INPUTS = [  # (id, title, tables, C, L, P)
  ("IN-NFR-CAP-001", "volume bounds 500 bonds / 10k ledger / 1k alerts / 5k cache", "all (P3 measured at 30k payments)", "n/a", "done", "done"),

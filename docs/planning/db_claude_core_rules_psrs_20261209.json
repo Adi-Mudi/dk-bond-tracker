@@ -2,7 +2,7 @@
  "id": "db_claude_core_rules_psrs_20261209",
  "kind": "srs_rtm",
  "title": "Core business rules for the database design (db-claude lane) — requirements & RTM",
- "version": "1.11.0+watchlist-page",
+ "version": "1.12.0-dev.1+one-save-once",
  "status": "approved",
  "project": "dk-bond-tracker",
  "lane": "db-claude (worktree 01_excel_dashboard-db-claude, branch db-claude)",
@@ -56,8 +56,8 @@
   "v1.1": "post-MVP"
  },
  "totals": {
-  "requirements": 52,
-  "MVP": 48,
+  "requirements": 54,
+  "MVP": 50,
   "on_hold": 4,
   "proposed": 0
  },
@@ -1357,6 +1357,79 @@
    "owner_check": "open: the decision is the Developer's; the words are Claude's and are checked against the source at the final signature (step 6.2)"
   },
   {
+   "id": "DBC-53",
+   "text": "Every write with an Idempotency-Key SHALL be stored together with its key and its answer, in one transaction. For 24 hours a repeat with the same key and the same request SHALL get the same answer and change nothing, also after a new start of the engine.",
+   "category": "storage",
+   "check_method": "test",
+   "status": "accepted",
+   "phase": "MVP",
+   "priority": "Must",
+   "owner": "Developer",
+   "source": "line 13 of the audit report of tab 1 (the Developer, 2026-12-30) · FEAT-118 · design/db/adr/0019-a-save-is-remembered.md",
+   "rationale": "a save must never be stored twice, also when the engine stops before its answer arrives",
+   "rationale_status": "confirmed by the owner (line 13, 2026-12-30)",
+   "verification_method": "test",
+   "changed": "2026-12-30",
+   "acceptance_criteria": [
+    {
+     "given": "a bond was saved and the engine stopped before the answer",
+     "when": "the app sends the same request with the same key again",
+     "then": "the first answer comes back and the bond stands there once"
+    },
+    {
+     "given": "the answer cannot be stored",
+     "when": "a bond is saved",
+     "then": "neither the bond nor the answer is stored"
+    },
+    {
+     "given": "a database of an older version with bonds",
+     "when": "the app is updated",
+     "then": "every bond and every value is still there"
+    },
+    {
+     "given": "a bond is removed from the Watchlist",
+     "when": "the kept answers are read",
+     "then": "none names that bond"
+    }
+   ],
+   "drafted_by": "Claude",
+   "owner_check": "open: the decision is the Developer's; the words are Claude's and are checked against the source at the final signature (step 6.2)"
+  },
+  {
+   "id": "DBC-54",
+   "text": "Every page that saves a payment or a holding (first Move to Portfolio, then the payment sheet and the early exit) SHALL give one key to one filled form, keep it outside the memory of the app until the answer came, and send the same key again after a new start of the app. A changed form SHALL get a new key.",
+   "category": "storage",
+   "check_method": "test",
+   "status": "accepted",
+   "phase": "MVP",
+   "priority": "Must",
+   "owner": "Developer",
+   "source": "line 13 of the audit report of tab 1 (the Developer, 2026-12-30) · FEAT-118 · design/db/adr/0019-a-save-is-remembered.md",
+   "rationale": "the engine can refuse a second save only when the app still knows the key of the first",
+   "rationale_status": "confirmed by the owner (line 13, 2026-12-30)",
+   "verification_method": "test",
+   "changed": "2026-12-30",
+   "acceptance_criteria": [
+    {
+     "given": "a payment was sent and the app was closed before the answer",
+     "when": "the app starts and the same form is saved again",
+     "then": "the same key is sent and the payment is stored once"
+    },
+    {
+     "given": "the answer came",
+     "when": "the same page is opened for a new payment",
+     "then": "a new key is used"
+    },
+    {
+     "given": "a refused form",
+     "when": "a value is changed and saved again",
+     "then": "a new key is used"
+    }
+   ],
+   "drafted_by": "Claude",
+   "owner_check": "open: the decision is the Developer's; the words are Claude's and are checked against the source at the final signature (step 6.2)"
+  },
+  {
    "id": "DBC-H1",
    "text": "Re-buy (top-up) of the same ISIN — many purchases per Bond Position, with the company limit applied to the running total.",
    "category": "coming_soon",
@@ -1862,6 +1935,24 @@
    "expected": "(1) nothing in them points to that ISIN. (2) the oldest one is deleted. (3) there is none.",
    "level": "LOCAL",
    "status": "planned"
+  },
+  {
+   "id": "TC-DBC-53",
+   "title": "One save is stored once, also after a stop (DBC-53)",
+   "type": "integration",
+   "steps": "(1) Given a bond was saved and the engine stopped before the answer; when the app sends the same request with the same key again. (2) Given the answer cannot be stored; when a bond is saved. (3) Given a database of an older version with bonds; when the app is updated. (4) Given a bond is removed from the Watchlist; when the kept answers are read.",
+   "expected": "(1) the first answer comes back and the bond stands there once. (2) neither the bond nor the answer is stored. (3) every bond and every value is still there. (4) none names that bond.",
+   "level": "LOCAL",
+   "status": "planned"
+  },
+  {
+   "id": "TC-DBC-54",
+   "title": "A payment form keeps its key until the answer came (DBC-54)",
+   "type": "ui",
+   "steps": "(1) Given a payment was sent and the app was closed before the answer; when the app starts and the same form is saved again. (2) Given the answer came; when the same page is opened for a new payment. (3) Given a refused form; when a value is changed and saved again.",
+   "expected": "(1) the same key is sent and the payment is stored once. (2) a new key is used. (3) a new key is used.",
+   "level": "LOCAL",
+   "status": "planned"
   }
  ],
  "test_bindings": [
@@ -2124,6 +2215,16 @@
    "requirement_id": "DBC-52",
    "test_case_id": "TC-DBC-52",
    "covers": "full"
+  },
+  {
+   "requirement_id": "DBC-53",
+   "test_case_id": "TC-DBC-53",
+   "covers": "full"
+  },
+  {
+   "requirement_id": "DBC-54",
+   "test_case_id": "TC-DBC-54",
+   "covers": "full"
   }
  ],
  "changelog": [
@@ -2226,6 +2327,10 @@
   {
    "date": "2026-12-28",
    "note": "FE-D-44. Changed: DBC-50, a bond without an end date needs the confirmation \"high\"."
+  },
+  {
+   "date": "2026-12-30",
+   "note": "Line 13 of the audit report of tab 1, CR-047. New: DBC-53, DBC-54."
   }
  ],
  "approval_record": {

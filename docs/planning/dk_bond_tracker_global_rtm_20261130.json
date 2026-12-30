@@ -2,20 +2,20 @@
  "id": "dk_bond_tracker_global_rtm_20261130",
  "kind": "global_rtm",
  "title": "DK Bond Tracker — Global RTM (single traceability matrix)",
- "version": "1.7.0+company-name-colour",
+ "version": "1.8.0-dev.1+one-save-once",
  "status": "draft",
  "project": "dk-bond-tracker",
  "source": "docs/planning/dk_bond_tracker_global_prd_20261130.json (computed trace from test_bindings)",
  "derived_from": "Developer Q4: single global RTM after consolidation (2026-11-30); ISO/IEC/IEEE 29148 computed traceability — requirement ↔ test_case with area routing",
  "totals": {
-  "rows": 360,
+  "rows": 362,
   "areas": 12,
-  "requirements": 360,
-  "test_cases": 360,
-  "bindings": 360,
-  "covered_requirements": 360,
+  "requirements": 362,
+  "test_cases": 362,
+  "bindings": 362,
+  "covered_requirements": 362,
   "uncovered_requirements": 0,
-  "covered": 360,
+  "covered": 362,
   "uncovered": 0,
   "superseded": 4,
   "on_hold": 4
@@ -4433,6 +4433,38 @@
    ]
   },
   {
+   "requirement_id": "DBC-53",
+   "area": "Core data rules",
+   "requirement_text": "Every write with an Idempotency-Key SHALL be stored together with its key and its answer, in one transaction. For 24 hours a repeat with the same key and the same request SHALL get the same answer and change nothing, also after a new start of the engine.",
+   "test_case_id": "TC-DBC-53",
+   "covers": "full",
+   "acceptance_count": 4,
+   "phase": "MVP",
+   "status": "accepted",
+   "contract_items": [
+    "createBond",
+    "updateBond",
+    "markChangesSeen",
+    "setWatchSort",
+    "dismissAlert",
+    "refreshWatchlist"
+   ]
+  },
+  {
+   "requirement_id": "DBC-54",
+   "area": "Core data rules",
+   "requirement_text": "Every page that saves a payment or a holding (first Move to Portfolio, then the payment sheet and the early exit) SHALL give one key to one filled form, keep it outside the memory of the app until the answer came, and send the same key again after a new start of the app. A changed form SHALL get a new key.",
+   "test_case_id": "TC-DBC-54",
+   "covers": "full",
+   "acceptance_count": 3,
+   "phase": "MVP",
+   "status": "accepted",
+   "contract_items": [
+    "moveBond",
+    "createPayment"
+   ]
+  },
+  {
    "requirement_id": "DBC-H1",
    "area": "Core data rules",
    "requirement_text": "Re-buy (top-up) of the same ISIN — many purchases per Bond Position, with the company limit applied to the running total.",
@@ -4728,6 +4760,10 @@
   {
    "date": "2026-12-29",
    "note": "FE-D-52, every company name in the blue of the ISIN. New: AF-A15."
+  },
+  {
+   "date": "2026-12-30",
+   "note": "Line 13 of the audit report of tab 1, CR-047. New: DBC-53, DBC-54."
   }
  ],
  "traceability_note": "contract_items (2026-12-17, contract checklist S11-L2-4.1): each requirement links to its contract operations — from design/backend/inputs/coverage.csv for screen requirements and design/db/coverage/business-rules.csv for core data rules (DBC-*)."

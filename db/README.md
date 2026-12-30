@@ -15,6 +15,7 @@ This folder **creates the real `bonds.db`**. Everything in `db/on-device/` is **
 | `on-device/v003/` | version 3 (CR-031): the table `instrument_rating` (every rating sentence of every website: 2 new triggers, 64 in all), the marks for unrated and no end date, own values, `broker_key`, the view `v_bond_fact`; rebuilds `bond_instrument`; four delete triggers refuse only while the bond is in use (CR-041) |
 | `on-device/v004/` | version 4 (CR-045): the order of the Watchlist the owner chose, and whether a website calls a bond a deep discount bond; three columns are added, nothing is rebuilt |
 | `on-device/v005/` | version 5 (CR-046): when the owner last opened the Details of a bond, so that a newer change of a website shows as new; one column is added, nothing is rebuilt |
+| `on-device/v006/` | version 6 (CR-047): the table `saved_answer`, the answers of the writes of the last 24 hours, so that a repeat saves nothing twice; one table is added, nothing is rebuilt |
 | `on-device/connection_pragmas.sql` | settings the engine runs on **every** connection (from P5) |
 | `../tools/db-changelog/build_changelog.py` | regenerates all of the above + `design/db/schema.sql`; `--check` fails on drift |
 | `../tools/db-changelog/migrate.py` | **phone-side runner**: applies the same SQL by `PRAGMA user_version`, one transaction per version |

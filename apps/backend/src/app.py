@@ -75,7 +75,7 @@ def build(settings: Settings, changelog: Path, transport: "web_client.BaseTransp
     )
     app = create_app(write_nonce(settings.data_dir))
     add_health(app, database.failed_check)
-    websites, replays = Websites(database, transport), Replays()
+    websites, replays = Websites(database, transport), Replays(database)
     market = Market(database, transport)
     rounds = SyncRound(database, websites.look_up, market.start)
     add_sync(app, rounds)

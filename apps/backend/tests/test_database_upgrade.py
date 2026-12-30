@@ -21,7 +21,7 @@ CHANGELOG = ROOT / "db/on-device"
 @pytest.fixture
 def version_1(tmp_path):
     changelog = tmp_path / "old"
-    shutil.copytree(CHANGELOG, changelog, ignore=shutil.ignore_patterns("v002", "v003", "v004", "v005"))
+    shutil.copytree(CHANGELOG, changelog, ignore=shutil.ignore_patterns("v002", "v003", "v004", "v005", "v006"))
     database = Database(tmp_path / "bonds.db", changelog)
     database.prepare()
     with closing(database.connect()) as conn:
@@ -36,8 +36,8 @@ def version(file):
 
 def test_an_upgrade_leaves_a_private_copy_of_the_old_file(version_1):
     Database(version_1 / "bonds.db", CHANGELOG).prepare()
-    copy = version_1 / "bonds.before-v5.db"
-    assert (version(version_1 / "bonds.db"), version(copy)) == (5, 1)
+    copy = version_1 / "bonds.before-v6.db"
+    assert (version(version_1 / "bonds.db"), version(copy)) == (6, 1)
     assert copy.stat().st_mode & 0o777 == 0o600
     with closing(sqlite3.connect(copy)) as conn:
         assert conn.execute("SELECT install_key FROM app_settings").fetchall() == [("1" * 26,)]

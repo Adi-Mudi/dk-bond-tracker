@@ -204,15 +204,15 @@ def test_FEAT237_AC8_TC22_every_row_and_value_of_version_2_stays(version_2):
     assert all(before.values()), "every table needs a row"
     Database(file, CHANGELOG).prepare()
     after = content(file)
-    assert version(file) == 5
-    assert set(after) - set(before) == {"instrument_rating", "market_day", "market_trade"}
+    assert version(file) == 6
+    assert set(after) - set(before) == {"instrument_rating", "market_day", "market_trade", "saved_answer"}
     for table, rows in before.items():
         kept = [{name: row[name] for name in rows[0]} for row in after[table]]
         assert kept == rows, table
     with closing(sqlite3.connect(file)) as conn:
         assert conn.execute("PRAGMA foreign_key_check").fetchall() == []
-    assert version(version_2 / "bonds.before-v5.db") == 2
-    assert content(version_2 / "bonds.before-v5.db") == before
+    assert version(version_2 / "bonds.before-v6.db") == 2
+    assert content(version_2 / "bonds.before-v6.db") == before
 
 
 def test_FEAT237_AC8_TC22_each_rating_gets_one_row_of_its_agency(version_2):
@@ -357,7 +357,7 @@ def test_FEAT237_AC8_TC23_a_stop_in_the_middle_leaves_version_2(version_2):
         Database(file, broken).prepare()
     assert (version(file), content(file)) == (2, before)
     Database(file, CHANGELOG).prepare()
-    assert version(file) == 5
+    assert version(file) == 6
 
 
 @pytest.mark.parametrize("left_out", [("v002", "v003"), ("v003",)])
@@ -365,12 +365,12 @@ def test_FEAT237_AC8_TC24_an_empty_older_file_reaches_the_newest_version(tmp_pat
     file = tmp_path / "bonds.db"
     Database(file, older(tmp_path, *left_out)).prepare()
     Database(file, CHANGELOG).prepare()
-    assert version(file) == 5
+    assert version(file) == 6
 
 
 def test_FEAT237_AC8_TC41_no_start_changes_a_kept_copy_within_30_days(version_2):
     file = version_2 / "bonds.db"
-    kept = [version_2 / name for name in ("bonds.before-v2.db", "bonds.before-v5.db", "legacy-bonds.db")]
+    kept = [version_2 / name for name in ("bonds.before-v2.db", "bonds.before-v6.db", "legacy-bonds.db")]
     Database(file, CHANGELOG).prepare()
     for copy in (kept[0], kept[2]):
         copy.write_bytes(kept[1].read_bytes())
@@ -391,10 +391,10 @@ def test_FEAT237_AC8_TC42_too_little_free_space_changes_nothing(version_2, monke
     with pytest.raises(StorageFull, match="phone storage is full"):
         Database(file, CHANGELOG).prepare()
     assert (version(file), content(file)) == (2, before)
-    assert not list(version_2.glob("*before-v5*"))
+    assert not list(version_2.glob("*before-v6*"))
     free[0] = size * 3
     Database(file, CHANGELOG).prepare()
-    assert version(file) == 5
+    assert version(file) == 6
 
 
 @pytest.mark.parametrize(("times", "code", "signs"), [(2.9, 3, ["stopped", "storage_full"]), (0, 0, ["stopped"])])
@@ -415,7 +415,7 @@ def test_FEAT237_AC8_TC42_the_engine_tells_the_app_why_it_stopped(version_2, mon
 @pytest.fixture
 def second_upgrade(version_2):
     """The owner put the copy back and went on: version 2 again, with one more company, beside the older copy."""
-    file, copy = version_2 / "bonds.db", version_2 / "bonds.before-v5.db"
+    file, copy = version_2 / "bonds.db", version_2 / "bonds.before-v6.db"
     Database(file, CHANGELOG).prepare()
     shutil.copy(copy, file)
     with closing(sqlite3.connect(file)) as conn:
@@ -464,7 +464,7 @@ def test_FEAT237_AC8_TC76_the_new_copy_is_checked_before_it_takes_the_place(seco
     monkeypatch.setattr("backend.src.shared.db.os.replace", watched)
     Database(file, CHANGELOG).prepare()
     assert seen == [(2, True, True)]
-    assert (content(copy), version(file)) == (before, 5)
+    assert (content(copy), version(file)) == (before, 6)
 
 
 def test_FEAT237_AC8_TC76_a_damaged_file_does_not_replace_a_good_copy(second_upgrade):

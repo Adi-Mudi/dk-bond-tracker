@@ -2,7 +2,7 @@
   "id": "backend-async-detail",
   "kind": "pass2_detail_record",
   "title": "Stage 4 · Async & jobs — pass 2 detail (subtab 6 groups 3–11)",
-  "version": "1.4.0+new-checklist-points",
+  "version": "1.4.1+answers-in-the-database",
   "stage": 4,
   "pass": 2,
   "status": "complete — all batches audited clean; gate PROVISIONAL (pass2-review.json); the points added on 2026-12-21 are in review",
@@ -175,7 +175,7 @@
     "S6-L3-6.1": {
       "title": "Idempotent consumer",
       "status": "done",
-      "design": "Every job handler is idempotent by a database key or state check (async-outline 1.3): midnight run and watchlist expiry — job_run claim (uq_job_run_1); alert rules — ON CONFLICT (uq_alert_1) DO NOTHING; sync merge — writes a change only when a value changed, ratingChange inserted with its instrument_change row; update check — overwrites the single update_check row; feedback relay — re-reads the row under the sender lock and skips a missing (already sent and deleted) row. Correction CX-S4-4: because a sent feedback row is deleted (retention rule), its Idempotency-Key is gone too; a sendFeedback replay after an engine restart (in-memory replay store empty) that arrives after the first copy was sent creates and sends a second copy. Accepted as at-least-once (1.3): the window is the app's own retry within its 30 s timeout across an engine restart, and the effect is a duplicate feedback message. Stage 3 data-access-detail 4.8 and layers-detail 3.14 ('202 from the existing row') are corrected to say this holds while the row is pending or failed.",
+      "design": "Every job handler is idempotent by a database key or state check (async-outline 1.3): midnight run and watchlist expiry — job_run claim (uq_job_run_1); alert rules — ON CONFLICT (uq_alert_1) DO NOTHING; sync merge — writes a change only when a value changed, ratingChange inserted with its instrument_change row; update check — overwrites the single update_check row; feedback relay — re-reads the row under the sender lock and skips a missing (already sent and deleted) row. Correction CX-S4-4: because a sent feedback row is deleted (retention rule), its Idempotency-Key is gone too; a sendFeedback replay after an engine restart (its kept answer older than 24 h, CR-047) that arrives after the first copy was sent creates and sends a second copy. Accepted as at-least-once (1.3): the window is the app's own retry within its 30 s timeout across an engine restart, and the effect is a duplicate feedback message. Stage 3 data-access-detail 4.8 and layers-detail 3.14 ('202 from the existing row') are corrected to say this holds while the row is pending or failed.",
       "evidence": [
         "async-outline › S6-L1-1.3",
         "design/db/governance/retention-and-erasure.md"

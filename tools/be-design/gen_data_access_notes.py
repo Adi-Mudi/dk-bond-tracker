@@ -11,7 +11,7 @@ import yaml
 W = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 P = lambda *a: os.path.join(W, *a)
 OUT = P("design/backend/data-access/service-notes.json")
-VER = "1.5.0+list-in-one-read"
+VER = "1.6.0+answers-in-the-database"
 
 plan = json.load(open(P("design/backend/service-layer-plan.json"), encoding="utf-8"))
 qim = json.load(open(P("design/backend/data-access/query-index-map.json"), encoding="utf-8"))
@@ -26,7 +26,7 @@ COMMON = {
  "isolation": "SERIALIZABLE (SQLite: one writer at a time by the database write lock; a read transaction sees one WAL snapshot) — S5-L1-1.2",
  "locks": "no row locks; the database write lock is taken at BEGIN IMMEDIATE, waiting at most busy_timeout = min(deadline, 5 s) — S5-L1-1.5, S5-L3-6.2",
  "pool": "shared engine pool: 1 writer + 3 read connections (query_only), acquire timeout min(deadline, 2 s) — S5-L3-6.1, 6.2, 6.7",
- "cache": "none (S5-L1-1.7); write operations pass through the 24 h in-memory Idempotency-Key replay store (Stage 1 3.14)",
+ "cache": "none (S5-L1-1.7); write operations pass through the 24 h Idempotency-Key replay store in the database (saved_answer, CR-047) (Stage 1 3.14)",
  "lost_update": "UPDATE … WHERE <primary key> = :key AND row_version = :expected; a stale If-Match → 412 (S5-L1-1.4, S5-L2-4.1)",
 }
 

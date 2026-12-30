@@ -6,6 +6,7 @@ db/on-device next to main.py; on a computer apps/backend/run_dev.py puts it on t
 import os
 import shutil
 import sqlite3
+import threading
 from collections.abc import Iterator
 from contextlib import closing, contextmanager
 from pathlib import Path
@@ -32,6 +33,7 @@ class Database:
         self.file = file
         self.changelog = changelog
         self.schema_version = migrate.versions(str(changelog))[-1]
+        self._joined = threading.local()  # the open transaction of `together`, seen only by its own thread
 
     def prepare(self) -> None:
         """Creates or upgrades the file. Raises migrate.MigrationError and changes nothing when it cannot."""
@@ -93,6 +95,9 @@ class Database:
     @contextmanager
     def write(self) -> Iterator[sqlite3.Connection]:
         """One write transaction: everything in it is stored, or nothing. A second writer waits, at most 5 s."""
+        if (joined := self._in_together()) is not None:
+            yield joined
+            return
         with closing(self.connect()) as conn:
             conn.execute("BEGIN IMMEDIATE")
             try:
@@ -103,9 +108,25 @@ class Database:
                     conn.execute("ROLLBACK")
                 raise
 
+    def _in_together(self) -> sqlite3.Connection | None:
+        return getattr(self._joined, "conn", None)
+
+    @contextmanager
+    def together(self) -> Iterator[sqlite3.Connection]:
+        """Every write and read of this thread inside it joins one transaction: all of them are stored, or none."""
+        with self.write() as conn:
+            self._joined.conn = conn
+            try:
+                yield conn
+            finally:
+                self._joined.conn = None
+
     @contextmanager
     def read(self) -> Iterator[sqlite3.Connection]:
         """One view of the file: every statement in it sees the same moment."""
+        if (joined := self._in_together()) is not None:
+            yield joined
+            return
         with closing(self.connect(read_only=True)) as conn:
             conn.execute("BEGIN")
             yield conn

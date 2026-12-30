@@ -85,7 +85,7 @@ DBC = {
  "DBC-25": "MP:U", "DBC-26": "MP:R", "DBC-27": "BI:R HO:R", "DBC-28": "BI:U BP:CU", "DBC-29": "HO:R MP:R", "DBC-30": "AL:CU",
  "DBC-31": "MP:R GO:R", "DBC-32": "BI:CD IC:D ICH:D IR:D AL:D SS:D BP:R", "DBC-33": "HO:C BP:C", "DBC-34": "BI:U BP:CU HO:C", "DBC-35": "BP:CU", "DBC-36": "AS:U AL:R",
  "DBC-37": "MP:U", "DBC-38": "MP:D", "DBC-39": "IC:C BI:C BP:C", "DBC-40": "MP:U", "DBC-41": "BI:U IR:CU AL:C", "DBC-42": "AS:R",
- "DBC-43": "BP:D", "DBC-44": "AS:U", "DBC-49": "-FILE", "DBC-50": "BI:R BP:C", "DBC-51": "BI:R BP:CU", "DBC-52": "MD:CRD MT:CRD",
+ "DBC-43": "BP:D", "DBC-44": "AS:U", "DBC-49": "-FILE", "DBC-50": "BI:R BP:C", "DBC-51": "BI:R BP:CU", "DBC-52": "MD:CRD MT:CRD", "DBC-53": "SA:CRD", "DBC-54": "-UI",
  "DBC-H1": "-V11", "DBC-H2": "-V11", "DBC-H3": "-V11", "DBC-H4": "-V11",
 }
 # Features (docs/planning/feature-component-map.csv, FEAT-001..226, FEAT-240 and FEAT-242 to FEAT-250; build order = feature order) → CRUD.
@@ -102,7 +102,7 @@ FEAT = {
  84: TOPBAR, 85: "HO:R MP:R", 87: "FR:C SS:C BI:U ICH:C", 88: "HO:R MP:R", 89: "HO:R BI:R IC:R MP:R", 90: "MP:R", 91: "HO:R MP:R",
  95: "MP:R HO:R IC:R BI:R", 96: "MP:R", 97: "MP:R", 98: "MP:R", 101: "HO:R MP:R", 102: "BI:R", 103: "BI:RU FR:C SS:C ICH:C",
  104: "MP:R", 105: "MP:R BI:R HO:R", 106: "MP:U", 107: "MP:U", 108: "MP:U", 109: "MP:R", 110: "MP:U", 111: "MP:U", 112: "MP:U",
- 113: "MP:UD", 114: "FR:C SS:C BI:U", 115: "MP:U HO:C", 118: "MP:U",
+ 113: "MP:UD", 114: "FR:C SS:C BI:U", 115: "MP:U HO:C", 118: "MP:U SA:CRD",
  120: TOPBAR, 123: "FR:C SS:C BI:U", 124: "HO:R MP:R", 125: "HO:R MP:R", 126: "HO:R MP:R", 127: "HO:R BI:R IC:R", 128: "HO:R MP:R",
  129: "HO:R MP:R", 132: "MP:R", 133: "MP:R", 134: "MP:R", 135: "MP:R", 136: "MP:R", 137: "MP:R", 138: "MP:R", 139: "MP:R",
  140: "MP:R HO:R IC:R", 143: "BI:R IC:R HO:R", 144: "HO:R MP:R", 145: "MP:R",

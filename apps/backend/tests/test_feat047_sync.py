@@ -204,7 +204,7 @@ def test_FEAT118_AC1_TC4_a_refusal_is_not_remembered(engine):
 
 
 def test_FEAT118_XC1_TC5_the_memory_of_the_answers_stays_small(engine, monkeypatch):
-    monkeypatch.setattr("backend.src.shared.http.writes.KEPT", 3)
+    monkeypatch.setattr("backend.src.shared.db.answers.KEPT", 3)
     engine.fetch(whole_bond("nsdl", GOOD))
     keys = [tap(n) for n in range(5)]
     for n, key in enumerate(keys):

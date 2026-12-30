@@ -1,7 +1,7 @@
 {
-  "title": "DK Bond Tracker · physical · v0.10.0 · 2026-12-26",
-  "version": "0.10.0+instrument-change-lower",
-  "date": "2026-12-28",
+  "title": "DK Bond Tracker · physical · v0.11.0 · 2026-12-30",
+  "version": "0.11.0-dev.1+saved-answer-table",
+  "date": "2026-12-30",
   "database": "sqlite",
   "tables": [
     {
@@ -3845,6 +3845,102 @@
         }
       ],
       "comment": "entity: Market Trade",
+      "indices": [],
+      "color": "#5b5b7a"
+    },
+    {
+      "id": "T0060cr48p",
+      "name": "saved_answer",
+      "x": 1580,
+      "y": 1800,
+      "locked": false,
+      "fields": [
+        {
+          "id": "F0061cr48p",
+          "name": "idempotency_key",
+          "type": "TEXT",
+          "primary": true,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "",
+          "check": "length(idempotency_key) = 36",
+          "comment": "domain: identifier — the UUID the app gives to one tap and repeats with it (contract Idempotency-Key)"
+        },
+        {
+          "id": "F0062cr48p",
+          "name": "request_digest",
+          "type": "TEXT",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "",
+          "check": "length(request_digest) = 64",
+          "comment": "domain: identifier — SHA-256 of the request: the same key with another request is refused"
+        },
+        {
+          "id": "F0063cr48p",
+          "name": "answer_status",
+          "type": "INTEGER",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "",
+          "check": "answer_status BETWEEN 200 AND 299",
+          "comment": "domain: count — the HTTP status of the answer; only a write that was stored has one"
+        },
+        {
+          "id": "F0064cr48p",
+          "name": "answer_body",
+          "type": "TEXT",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "default": "",
+          "check": "json_valid(answer_body)",
+          "comment": "domain: document — the answer as it was sent, read whole and never searched; empty = the answer had no body · SQLite TEXT JSON"
+        },
+        {
+          "id": "F0065cr48p",
+          "name": "version_tag",
+          "type": "TEXT",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "default": "",
+          "check": "length(version_tag) <= 80",
+          "comment": "domain: text — the ETag of the answer; empty = it had none"
+        },
+        {
+          "id": "F0066cr48p",
+          "name": "location",
+          "type": "TEXT",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "default": "",
+          "check": "length(location) <= 80",
+          "comment": "domain: text — the Location of the answer; empty = it had none"
+        },
+        {
+          "id": "F0067cr48p",
+          "name": "answered_at",
+          "type": "INTEGER",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "",
+          "check": "answered_at > 0",
+          "comment": "domain: instant — when the write was stored; the row goes 24 hours later · SQLite INTEGER epoch ms UTC"
+        }
+      ],
+      "comment": "reference: Saved Answer — the answers of the writes of the last 24 hours (system)",
       "indices": [],
       "color": "#5b5b7a"
     }
