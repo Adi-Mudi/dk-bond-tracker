@@ -1,0 +1,143 @@
+{
+ "id": "ADR-0055",
+ "title": "Stack: database inside the app",
+ "version": "0.1.9+facts-of-all-options",
+ "format": "MADR 4.0 fields in JSON",
+ "status": "accepted (PROVISIONAL; the Developer signs at the end)",
+ "date": "2026-12-31",
+ "decision_makers": "Claude (tech lead), delegated 2026-12-17",
+ "consulted": "AGY (security), OpenCode (developer)",
+ "register_component": "ST-11",
+ "requirements": [
+  "DC-023",
+  "NFR-REL-001",
+  "NFR-REL-006"
+ ],
+ "needs": {
+  "platforms": "Python 3.13 inside the app on Android 9 to 16 (arm64-v8a and x86_64); native parts only with a build for Android",
+  "offline": "must work without internet (NFR-PERF-002)",
+  "size": "the whole download stays at 60 MB or less (app_size_budget)",
+  "speed": "a page with 500 bonds and 10,000 rows opens within 3.0 s (NFR-CAP-001)"
+ },
+ "what_we_already_have": "Python brings SQLite itself: nothing is added",
+ "decision_outcome": "SQLite 3.53.4",
+ "reason": "comes with Python, one file, exact types and rules inside the tables; the locked database design is written for it (design/db/adr/0001-engine-sqlite.json)",
+ "considered_options": [
+  {
+   "option": "SQLite 3.53.4",
+   "scores": {
+    "fit": 5,
+    "security": 4,
+    "upkeep": 5,
+    "simple": 5,
+    "exit": 1
+   },
+   "total": 4.35,
+   "result": "chosen",
+   "way_of_calling": {
+    "mark": 5,
+    "line": "one module of Python; each fault has its type"
+   },
+   "marks": {
+    "docs": 5,
+    "quality": 4,
+    "security": 2,
+    "people": 4,
+    "rhythm": 5,
+    "exit": 2,
+    "fit": 5,
+    "known": 5
+   },
+   "packages": [
+    {
+     "name": "SQLite",
+     "version": "3.53.4",
+     "page": "https://github.com/sqlite/sqlite",
+     "maker": "sqlite",
+     "safety_score": 4.5,
+     "brings": null
+    }
+   ]
+  },
+  {
+   "option": "DuckDB 2.0.1",
+   "scores": {
+    "fit": 2,
+    "security": 4,
+    "upkeep": 5,
+    "simple": 3,
+    "exit": 2
+   },
+   "total": 3.25,
+   "result": "rejected: lower total",
+   "way_of_calling": {
+    "mark": 4,
+    "line": "one module; made for reading large tables"
+   },
+   "marks": {
+    "docs": 3,
+    "quality": 4,
+    "answers": 5,
+    "people": 3,
+    "rhythm": 5,
+    "size": 5,
+    "exit": 2,
+    "fit": 2,
+    "known": 3
+   },
+   "packages": [
+    {
+     "name": "duckdb",
+     "version": "2.0.1",
+     "page": "https://github.com/duckdb/duckdb-python",
+     "maker": "PyPI: Mytherin, duckdb_admin, hfmuehleisen",
+     "safety_score": null,
+     "brings": 0
+    }
+   ]
+  },
+  {
+   "option": "Realm for Dart",
+   "scores": {
+    "fit": 1,
+    "security": 3,
+    "upkeep": 1,
+    "simple": 3,
+    "exit": 2
+   },
+   "total": 1.9,
+   "result": "rejected: lower total",
+   "way_of_calling": {
+    "mark": 2,
+    "line": "objects in Dart; the engine in Python could not read them"
+   },
+   "marks": {
+    "docs": 3,
+    "quality": 5,
+    "answers": 1,
+    "people": 1,
+    "rhythm": 3,
+    "exit": 1,
+    "fit": 1,
+    "known": 2
+   },
+   "packages": [
+    {
+     "name": "realm-dart",
+     "version": "3.5.0",
+     "page": "https://github.com/realm/realm-dart",
+     "maker": "realm",
+     "safety_score": null,
+     "brings": null
+    }
+   ]
+  }
+ ],
+ "sensitivity": "the choice stays the same when any weight moves by 10 points",
+ "measured": "not measured in the trial; its tests and the checks of every pull request prove that it works",
+ "accepted_risk": "the page on GitHub has a safety score of 4.5 of 10: it judges only a copy; the makers test each line and promise repairs until 2050",
+ "exit_plan": "cost of a change: 1 of 5 (5 = cheap); then the next option of this list",
+ "revisit_when": "closed by its makers, a weakness without repair, or a second user or a server",
+ "matrix": "docs/stack/decision-matrix.json",
+ "generated_by": "tools/stack/gen_decisions.py"
+}

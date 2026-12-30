@@ -1,0 +1,2213 @@
+{
+ "id": "library-options",
+ "version": "0.1.0-dev.1+facts-of-all-options",
+ "date": "2026-12-31",
+ "owner": "Claude (tech lead)",
+ "rule": "What no public page can tell about the options of docs/stack/decision-matrix.json: the needs, what we already have, the way of calling (mark 1 to 5 and a line), how well we know it, the days to replace it. tools/stack/gen_library_options.py adds the public facts. scores: an option that was looked at only on 2026-12-31, after the decision; it stands here and not in the matrix, because a decision is never rewritten. kept: why we keep ours although the facts speak for another one.",
+ "areas": {
+  "0006": {
+   "needs": {
+    "platforms": "Python 3.13 inside the app on Android 9 to 16 (arm64-v8a and x86_64); native parts only with a build for Android",
+    "offline": "must work without internet (NFR-PERF-002)",
+    "size": "the whole download stays at 60 MB or less (app_size_budget)",
+    "speed": "the engine answers within 2.0 s of a cold start (NFR-PERF-004)"
+   },
+   "built_in": "Python has http.server: no routes, no error pages, not meant for real use",
+   "options": {
+    "Flask 3.1.3": {
+     "api": [
+      5,
+      "plain functions, no async needed; faults become our own error answers"
+     ],
+     "known": 5,
+     "exit_days": 8,
+     "fit": 5
+    },
+    "Falcon 4.4.0": {
+     "api": [
+      4,
+      "classes for each path, sync or async, own error types"
+     ],
+     "known": 3,
+     "exit_days": 8,
+     "parts": [
+      {
+       "registry": "PyPI",
+       "name": "falcon",
+       "source": "falconry/falcon"
+      }
+     ],
+     "fit": 3
+    },
+    "Bottle 0.13.5": {
+     "api": [
+      3,
+      "plain functions, one file, few error types"
+     ],
+     "known": 3,
+     "exit_days": 8,
+     "parts": [
+      {
+       "registry": "PyPI",
+       "name": "bottle",
+       "source": "bottlepy/bottle"
+      }
+     ],
+     "fit": 3
+    },
+    "FastAPI 0.168.3": {
+     "api": [
+      3,
+      "made for async; checks every answer with pydantic"
+     ],
+     "known": 4,
+     "exit_days": 12,
+     "parts": [
+      {
+       "registry": "PyPI",
+       "name": "fastapi",
+       "source": "fastapi/fastapi"
+      }
+     ],
+     "fit": 2
+    }
+   }
+  },
+  "0007": {
+   "needs": {
+    "platforms": "Python 3.13 inside the app on Android 9 to 16 (arm64-v8a and x86_64); native parts only with a build for Android",
+    "offline": "must work without internet (NFR-PERF-002)",
+    "size": "the whole download stays at 60 MB or less (app_size_budget)",
+    "speed": "the engine answers within 2.0 s of a cold start (NFR-PERF-004)"
+   },
+   "built_in": "Python has wsgiref: one request at a time, so a long job would stop every page",
+   "options": {
+    "Waitress 3.0.2": {
+     "api": [
+      5,
+      "one call starts it, one stops it"
+     ],
+     "known": 5,
+     "exit_days": 1,
+     "fit": 5
+    },
+    "Gunicorn 27.0.1": {
+     "api": [
+      2,
+      "a program that starts copies of itself; an app may not do that"
+     ],
+     "known": 4,
+     "exit_days": 1,
+     "parts": [
+      {
+       "registry": "PyPI",
+       "name": "gunicorn",
+       "source": "benoitc/gunicorn"
+      }
+     ],
+     "fit": 1
+    },
+    "Werkzeug development server": {
+     "api": [
+      3,
+      "one call; its makers say not to use it for real work"
+     ],
+     "known": 5,
+     "exit_days": 1,
+     "used": [
+      "ST-57"
+     ],
+     "fit": 3
+    }
+   },
+   "kept": {
+    "Werkzeug development server": "its makers write that it must not be used for real work; the marks cannot show that"
+   }
+  },
+  "0009": {
+   "needs": {
+    "platforms": "Python 3.13 inside the app on Android 9 to 16 (arm64-v8a and x86_64); native parts only with a build for Android",
+    "offline": "says \"no internet\" at once, never hangs",
+    "size": "the whole download stays at 60 MB or less (app_size_budget)",
+    "speed": "each call ends within its limit (NFR-PERF-003)"
+   },
+   "built_in": "Python has urllib: no time limit by default, no shared connections, no size limit while reading",
+   "options": {
+    "HTTPX 0.29.0": {
+     "api": [
+      5,
+      "time limits on by default, clear error types"
+     ],
+     "known": 5,
+     "exit_days": 3,
+     "fit": 5
+    },
+    "Requests 2.34.2": {
+     "api": [
+      4,
+      "one call; no time limit unless each call names one"
+     ],
+     "known": 5,
+     "exit_days": 3,
+     "parts": [
+      {
+       "registry": "PyPI",
+       "name": "requests",
+       "source": "psf/requests"
+      }
+     ],
+     "fit": 4
+    },
+    "aiohttp 3.14.5": {
+     "api": [
+      2,
+      "async only, our engine is not"
+     ],
+     "known": 4,
+     "exit_days": 8,
+     "parts": [
+      {
+       "registry": "PyPI",
+       "name": "aiohttp",
+       "source": "aio-libs/aiohttp"
+      }
+     ],
+     "scores": [
+      2,
+      4,
+      5,
+      3,
+      3
+     ],
+     "fit": 2
+    },
+    "urllib (built into Python)": {
+     "api": [
+      2,
+      "old calls, faults of three kinds, no limits by default"
+     ],
+     "known": 5,
+     "exit_days": 3,
+     "own": "comes with Python: no page of its own facts",
+     "link": "https://docs.python.org/3/library/urllib.request.html",
+     "scores": [
+      3,
+      4,
+      5,
+      2,
+      5
+     ],
+     "fit": 3
+    }
+   },
+   "kept": {
+    "Requests 2.34.2": "open for the Developer: Requests has the better safety score (7.7 of 10). HTTPX stays until they decide, because the locked integration design names it, it sets time limits by itself and it passed the trial on the phone"
+   }
+  },
+  "0010": {
+   "needs": {
+    "platforms": "Android 9 to 16 on arm64-v8a and x86_64; the web is dropped (AGENTS.md, Platform Scope)",
+    "offline": "must work without internet (NFR-PERF-002)",
+    "size": "the whole download stays at 60 MB or less (app_size_budget)",
+    "speed": "cold start 3.5 s or less, a warm page 2.0 s or less (NFR-PERF-004, NFR-PERF-001)"
+   },
+   "built_in": "Flutter has setState and InheritedWidget: state shared by many pages needs much own code",
+   "options": {
+    "flutter_riverpod 3.5.0": {
+     "api": [
+      5,
+      "async and null safe; a fault becomes a state that the page shows"
+     ],
+     "known": 5,
+     "exit_days": 20,
+     "fit": 5
+    },
+    "provider 6.1.6": {
+     "api": [
+      4,
+      "null safe; async state by hand"
+     ],
+     "known": 5,
+     "exit_days": 20,
+     "parts": [
+      {
+       "registry": "pub.dev",
+       "name": "provider",
+       "source": "rrousselGit/provider"
+      }
+     ],
+     "fit": 3
+    },
+    "flutter_bloc 9.1.4": {
+     "api": [
+      4,
+      "null safe streams; three classes for each state"
+     ],
+     "known": 4,
+     "exit_days": 25,
+     "parts": [
+      {
+       "registry": "pub.dev",
+       "name": "flutter_bloc",
+       "source": "felangel/bloc"
+      }
+     ],
+     "fit": 3
+    }
+   },
+   "kept": {
+    "provider 6.1.6": "the locked front-end design names Riverpod; provider has a safety score of 3 of 10, the same maker, and states that wait for the engine must be written by hand"
+   }
+  },
+  "0011": {
+   "needs": {
+    "platforms": "Android 9 to 16 on arm64-v8a and x86_64; the web is dropped (AGENTS.md, Platform Scope)",
+    "offline": "must work without internet (NFR-PERF-002)",
+    "size": "the whole download stays at 60 MB or less (app_size_budget)",
+    "speed": "cold start 3.5 s or less, a warm page 2.0 s or less (NFR-PERF-004, NFR-PERF-001)"
+   },
+   "built_in": "Flutter has Navigator: tabs that keep their page and links into a page need own code",
+   "options": {
+    "go_router 18.2.1": {
+     "api": [
+      4,
+      "null safe, typed by our own file"
+     ],
+     "known": 5,
+     "exit_days": 5,
+     "fit": 4
+    },
+    "auto_route 11.2.0": {
+     "api": [
+      4,
+      "null safe and typed, by generated code"
+     ],
+     "known": 3,
+     "exit_days": 6,
+     "parts": [
+      {
+       "registry": "pub.dev",
+       "name": "auto_route",
+       "source": "Milad-Akarie/auto_route_library"
+      }
+     ],
+     "fit": 4
+    },
+    "Navigator (built into Flutter)": {
+     "api": [
+      3,
+      "null safe; page names are plain text"
+     ],
+     "known": 5,
+     "exit_days": 5,
+     "own": "comes with Flutter: no page of its own facts",
+     "link": "https://api.flutter.dev/flutter/widgets/Navigator-class.html",
+     "scores": [
+      3,
+      5,
+      5,
+      2,
+      4
+     ],
+     "fit": 3
+    }
+   }
+  },
+  "0012": {
+   "needs": {
+    "platforms": "Android 9 to 16 on arm64-v8a and x86_64; the web is dropped (AGENTS.md, Platform Scope)",
+    "offline": "talks only with our own engine inside the phone",
+    "size": "the whole download stays at 60 MB or less (app_size_budget)",
+    "speed": "cold start 3.5 s or less, a warm page 2.0 s or less (NFR-PERF-004, NFR-PERF-001)"
+   },
+   "built_in": "Dart has HttpClient: works, but text, bytes and closing are handled by hand and tests need a real server",
+   "options": {
+    "http 1.7.0": {
+     "api": [
+      4,
+      "async, null safe; no time limit of its own, we set one"
+     ],
+     "known": 5,
+     "exit_days": 2,
+     "fit": 4
+    },
+    "dio 5.11.1": {
+     "api": [
+      4,
+      "async, null safe; many extras that we do not use"
+     ],
+     "known": 4,
+     "exit_days": 3,
+     "parts": [
+      {
+       "registry": "pub.dev",
+       "name": "dio",
+       "source": "cfug/dio"
+      }
+     ],
+     "fit": 4
+    },
+    "HttpClient (built into Dart)": {
+     "api": [
+      3,
+      "async, null safe; five steps for one question"
+     ],
+     "known": 4,
+     "exit_days": 3,
+     "own": "comes with Dart: no page of its own facts",
+     "link": "https://api.dart.dev/dart-io/HttpClient-class.html",
+     "scores": [
+      3,
+      5,
+      5,
+      2,
+      4
+     ],
+     "fit": 3
+    }
+   }
+  },
+  "0013": {
+   "needs": {
+    "platforms": "Android 9 to 16 on arm64-v8a and x86_64; the web is dropped (AGENTS.md, Platform Scope)",
+    "offline": "must work without internet (NFR-PERF-002)",
+    "size": "the whole download stays at 60 MB or less (app_size_budget)",
+    "speed": "cold start 3.5 s or less, a warm page 2.0 s or less (NFR-PERF-004, NFR-PERF-001)"
+   },
+   "built_in": "Flutter has nothing for it; Android has the Keystore, which needs a bridge in Kotlin",
+   "options": {
+    "flutter_secure_storage 11.2.0": {
+     "api": [
+      4,
+      "async, null safe"
+     ],
+     "known": 5,
+     "exit_days": 3,
+     "fit": 4
+    },
+    "own bridge to the Android Keystore": {
+     "api": [
+      3,
+      "async; every fault text is ours to write"
+     ],
+     "known": 3,
+     "exit_days": 8,
+     "own": "our own code: no maker, no package",
+     "link": "https://developer.android.com/privacy-and-security/keystore",
+     "fit": 5
+    },
+    "biometric_storage 5.0.1": {
+     "api": [
+      3,
+      "async, null safe; made for secrets behind a fingerprint"
+     ],
+     "known": 2,
+     "exit_days": 4,
+     "parts": [
+      {
+       "registry": "pub.dev",
+       "name": "biometric_storage",
+       "source": "authpass/biometric_storage"
+      }
+     ],
+     "scores": [
+      3,
+      3,
+      1,
+      3,
+      3
+     ],
+     "fit": 3
+    },
+    "flutter_keychain 3.0.1": {
+     "api": [
+      3,
+      "async, null safe; three calls, no settings"
+     ],
+     "known": 2,
+     "exit_days": 3,
+     "parts": [
+      {
+       "registry": "pub.dev",
+       "name": "flutter_keychain",
+       "source": "jeroentrappers/flutter_keychain"
+      }
+     ],
+     "scores": [
+      3,
+      3,
+      3,
+      4,
+      3
+     ],
+     "fit": 3
+    }
+   }
+  },
+  "0014": {
+   "needs": {
+    "platforms": "Android 9 to 16 on arm64-v8a and x86_64; the web is dropped (AGENTS.md, Platform Scope)",
+    "offline": "must work without internet (NFR-PERF-002)",
+    "size": "the whole download stays at 60 MB or less (app_size_budget)",
+    "speed": "cold start 3.5 s or less, a warm page 2.0 s or less (NFR-PERF-004, NFR-PERF-001)"
+   },
+   "built_in": "Flutter has the text files (ARB); the numbers and dates of India come from intl, which Flutter itself needs",
+   "options": {
+    "intl 0.20.3 with flutter_localizations": {
+     "api": [
+      4,
+      "null safe; wrong text gives an error or null, as asked"
+     ],
+     "known": 5,
+     "exit_days": 8,
+     "fit": 5
+    },
+    "own text table": {
+     "api": [
+      2,
+      "plain text by key; numbers and dates by hand"
+     ],
+     "known": 5,
+     "exit_days": 6,
+     "own": "our own code: no maker, no package",
+     "link": "https://docs.flutter.dev/ui/internationalization",
+     "fit": 2
+    },
+    "easy_localization 3.0.8": {
+     "api": [
+      3,
+      "null safe; a missing text is seen only when the page opens"
+     ],
+     "known": 3,
+     "exit_days": 6,
+     "parts": [
+      {
+       "registry": "pub.dev",
+       "name": "easy_localization",
+       "source": "aissat/easy_localization"
+      }
+     ],
+     "scores": [
+      3,
+      3,
+      2,
+      4,
+      3
+     ],
+     "fit": 3
+    }
+   }
+  },
+  "0015": {
+   "needs": {
+    "platforms": "Android 9 to 16 on arm64-v8a and x86_64; the web is dropped (AGENTS.md, Platform Scope)",
+    "offline": "must work without internet (NFR-PERF-002)",
+    "size": "the whole download stays at 60 MB or less (app_size_budget)",
+    "speed": "cold start 3.5 s or less, a warm page 2.0 s or less (NFR-PERF-004, NFR-PERF-001)"
+   },
+   "built_in": "Flutter has nothing for it; Android has BiometricPrompt, which needs a bridge in Kotlin",
+   "options": {
+    "local_auth 3.0.4": {
+     "api": [
+      5,
+      "async, null safe; each fault has its own code"
+     ],
+     "known": 5,
+     "exit_days": 2,
+     "fit": 5
+    },
+    "own BiometricPrompt bridge": {
+     "api": [
+      3,
+      "async; every fault text is ours to write"
+     ],
+     "known": 3,
+     "exit_days": 6,
+     "own": "our own code: no maker, no package",
+     "link": "https://developer.android.com/identity/sign-in/biometric-auth",
+     "fit": 5
+    },
+    "biometric_signature 14.3.0": {
+     "api": [
+      3,
+      "async, null safe; made to sign, more than we need"
+     ],
+     "known": 2,
+     "exit_days": 3,
+     "parts": [
+      {
+       "registry": "pub.dev",
+       "name": "biometric_signature",
+       "source": "chamodanethra/biometric_signature"
+      }
+     ],
+     "scores": [
+      2,
+      3,
+      3,
+      3,
+      3
+     ],
+     "fit": 2
+    }
+   }
+  },
+  "0016": {
+   "needs": {
+    "platforms": "Linux on GitHub and on the computer; never in the app",
+    "offline": "not needed: it runs before a release, not on the phone",
+    "size": "0 MB of the app",
+    "speed": "its job ends within the time limit of its workflow; one pull request within 15 minutes (NFR-MNT-004)"
+   },
+   "built_in": "Python has only compileall: it finds broken code, no unsafe calls and no form",
+   "options": {
+    "Ruff 0.17.7": {
+     "api": [
+      5,
+      "one program, one settings file, exit code"
+     ],
+     "known": 5,
+     "exit_days": 1,
+     "fit": 5
+    },
+    "flake8 with black": {
+     "api": [
+      4,
+      "two programs, two settings files, exit codes"
+     ],
+     "known": 5,
+     "exit_days": 1,
+     "parts": [
+      {
+       "registry": "PyPI",
+       "name": "flake8",
+       "source": "pycqa/flake8"
+      },
+      {
+       "registry": "PyPI",
+       "name": "black",
+       "source": "psf/black"
+      }
+     ],
+     "fit": 4
+    },
+    "pylint with black": {
+     "api": [
+      3,
+      "two programs; slow on the whole engine"
+     ],
+     "known": 4,
+     "exit_days": 2,
+     "parts": [
+      {
+       "registry": "PyPI",
+       "name": "pylint",
+       "source": "pylint-dev/pylint"
+      },
+      {
+       "registry": "PyPI",
+       "name": "black",
+       "source": "psf/black"
+      }
+     ],
+     "scores": [
+      3,
+      4,
+      5,
+      3,
+      5
+     ],
+     "fit": 3
+    }
+   }
+  },
+  "0017": {
+   "needs": {
+    "platforms": "Linux on GitHub and on the computer; never in the app",
+    "offline": "not needed: it runs before a release, not on the phone",
+    "size": "0 MB of the app",
+    "speed": "its job ends within the time limit of its workflow; one pull request within 15 minutes (NFR-MNT-004)"
+   },
+   "built_in": "pytest is there; it asks only what we write by hand",
+   "options": {
+    "Schemathesis 4.36.1": {
+     "api": [
+      5,
+      "reads the contract itself and calls the engine without a network"
+     ],
+     "known": 4,
+     "exit_days": 3,
+     "fit": 5
+    },
+    "hand-written contract tests": {
+     "api": [
+      3,
+      "plain pytest"
+     ],
+     "known": 5,
+     "exit_days": 1,
+     "own": "our own code: no maker, no package",
+     "link": "https://docs.pytest.org/",
+     "fit": 3
+    },
+    "Tavern 4.1.0": {
+     "api": [
+      3,
+      "tests written as YAML files, one for each case"
+     ],
+     "known": 2,
+     "exit_days": 4,
+     "parts": [
+      {
+       "registry": "PyPI",
+       "name": "tavern",
+       "source": "taverntesting/tavern"
+      }
+     ],
+     "scores": [
+      3,
+      4,
+      4,
+      3,
+      4
+     ],
+     "fit": 3
+    }
+   }
+  },
+  "0018": {
+   "needs": {
+    "platforms": "Linux on GitHub and on the computer; never in the app",
+    "offline": "not needed: it runs before a release, not on the phone",
+    "size": "0 MB of the app",
+    "speed": "its job ends within the time limit of its workflow; one pull request within 15 minutes (NFR-MNT-004)"
+   },
+   "built_in": "nothing in Flutter or Python reads an OpenAPI contract",
+   "options": {
+    "Spectral 6.17.1, oasdiff 1.45.0, Prism 5.16.0": {
+     "api": [
+      4,
+      "three programs with exit codes; our rules stand in one file"
+     ],
+     "known": 5,
+     "exit_days": 3,
+     "fit": 5
+    },
+    "Redocly CLI for lint and mock, oasdiff for diff": {
+     "api": [
+      4,
+      "two programs with exit codes; other form of rules"
+     ],
+     "known": 3,
+     "exit_days": 3,
+     "parts": [
+      {
+       "registry": "npm",
+       "name": "@redocly/cli",
+       "source": "Redocly/redocly-cli"
+      }
+     ],
+     "used": [
+      "ST-35"
+     ],
+     "fit": 3
+    },
+    "vacuum for lint, oasdiff for diff, Prism for the mock": {
+     "api": [
+      4,
+      "reads the rules of Spectral, not all of them"
+     ],
+     "known": 2,
+     "exit_days": 2,
+     "parts": [
+      {
+       "registry": "GitHub",
+       "name": "vacuum",
+       "source": "daveshanley/vacuum"
+      }
+     ],
+     "used": [
+      "ST-35",
+      "ST-36"
+     ],
+     "scores": [
+      3,
+      4,
+      4,
+      3,
+      4
+     ],
+     "fit": 3
+    }
+   },
+   "kept": {
+    "Redocly CLI for lint and mock, oasdiff for diff": "our own contract rules are written for Spectral, and Prism also checks each question of the app; the lower marks count packages of a tool that is never in the app"
+   }
+  },
+  "0019": {
+   "needs": {
+    "platforms": "Linux on GitHub and on the computer; never in the app",
+    "offline": "not needed: it runs before a release, not on the phone",
+    "size": "0 MB of the app",
+    "speed": "its job ends within the time limit of its workflow; one pull request within 15 minutes (NFR-MNT-004)"
+   },
+   "built_in": "pip can install a lock file with checksums but cannot write one for other systems",
+   "options": {
+    "uv 0.11.19": {
+     "api": [
+      5,
+      "one command writes the plain form of pip"
+     ],
+     "known": 5,
+     "exit_days": 1,
+     "fit": 5
+    },
+    "pip-tools": {
+     "api": [
+      4,
+      "one command, one lock for each system"
+     ],
+     "known": 5,
+     "exit_days": 1,
+     "parts": [
+      {
+       "registry": "PyPI",
+       "name": "pip-tools",
+       "source": "pypa/pip-tools"
+      }
+     ],
+     "fit": 5
+    },
+    "Poetry 2.5.4": {
+     "api": [
+      3,
+      "own form of lock; pip needs an extra export"
+     ],
+     "known": 4,
+     "exit_days": 3,
+     "parts": [
+      {
+       "registry": "PyPI",
+       "name": "poetry",
+       "source": "python-poetry/poetry"
+      }
+     ],
+     "scores": [
+      3,
+      4,
+      5,
+      3,
+      3
+     ],
+     "fit": 3
+    }
+   }
+  },
+  "0020": {
+   "needs": {
+    "platforms": "Linux on GitHub and on the computer; never in the app",
+    "offline": "not needed: it runs before a release, not on the phone",
+    "size": "0 MB of the app",
+    "speed": "its job ends within the time limit of its workflow; one pull request within 15 minutes (NFR-MNT-004)"
+   },
+   "built_in": "GitHub finds secrets in a push and tells of weak packages; it does not stop a pull request here and does not try the running engine",
+   "options": {
+    "OSV-Scanner 2.7.0, Gitleaks 8.30.1, pip-audit 2.10.1, OWASP ZAP 2.17.1": {
+     "api": [
+      4,
+      "four programs with exit codes and JSON lists"
+     ],
+     "known": 5,
+     "exit_days": 2,
+     "fit": 5
+    },
+    "Trivy for all file scans, ZAP for the running engine": {
+     "api": [
+      4,
+      "two programs with exit codes and JSON lists"
+     ],
+     "known": 4,
+     "exit_days": 2,
+     "parts": [
+      {
+       "registry": "GitHub",
+       "name": "trivy",
+       "source": "aquasecurity/trivy"
+      }
+     ],
+     "used": [
+      "ST-43"
+     ],
+     "fit": 3
+    },
+    "TruffleHog for secrets, Grype for packages, ZAP for the running engine": {
+     "api": [
+      4,
+      "three programs with exit codes and JSON lists"
+     ],
+     "known": 3,
+     "exit_days": 2,
+     "parts": [
+      {
+       "registry": "GitHub",
+       "name": "trufflehog",
+       "source": "trufflesecurity/trufflehog"
+      },
+      {
+       "registry": "GitHub",
+       "name": "grype",
+       "source": "anchore/grype"
+      }
+     ],
+     "used": [
+      "ST-43"
+     ],
+     "scores": [
+      3,
+      4,
+      4,
+      3,
+      4
+     ],
+     "fit": 3
+    }
+   },
+   "kept": {
+    "Trivy for all file scans, ZAP for the running engine": "the locked security design names our four tools. The safety score of Trivy is 6.4 of 10; ours have 8.6, 8.4 and 6.8, and gitleaks has none. The marks fall mostly because questions to gitleaks wait long"
+   }
+  },
+  "0021": {
+   "needs": {
+    "platforms": "Linux on GitHub and on the computer; never in the app",
+    "offline": "not needed: it runs before a release, not on the phone",
+    "size": "0 MB of the app",
+    "speed": "its job ends within the time limit of its workflow; one pull request within 15 minutes (NFR-MNT-004)"
+   },
+   "built_in": "GitHub can export a list of its own; it knows neither the parts inside the finished app nor their licences",
+   "options": {
+    "Syft 1.57.0": {
+     "api": [
+      5,
+      "one program, reads folders and the finished app"
+     ],
+     "known": 5,
+     "exit_days": 1,
+     "fit": 5
+    },
+    "cyclonedx-bom for Python only": {
+     "api": [
+      4,
+      "one program, reads one Python environment"
+     ],
+     "known": 3,
+     "exit_days": 1,
+     "parts": [
+      {
+       "registry": "PyPI",
+       "name": "cyclonedx-bom",
+       "source": "CycloneDX/cyclonedx-python"
+      }
+     ],
+     "fit": 2
+    },
+    "cdxgen": {
+     "api": [
+      4,
+      "one program, reads many kinds of projects"
+     ],
+     "known": 3,
+     "exit_days": 1,
+     "parts": [
+      {
+       "registry": "GitHub",
+       "name": "cdxgen",
+       "source": "cdxgen/cdxgen"
+      }
+     ],
+     "scores": [
+      4,
+      4,
+      4,
+      4,
+      5
+     ],
+     "fit": 4
+    }
+   }
+  },
+  "0022": {
+   "needs": {
+    "platforms": "Android 9 to 16 on arm64-v8a and x86_64; the web is dropped (AGENTS.md, Platform Scope)",
+    "offline": "must work without internet (NFR-PERF-002)",
+    "size": "the whole download stays at 60 MB or less (app_size_budget)",
+    "speed": "the build ends within the 40 minutes of its job"
+   },
+   "built_in": "Flutter needs these tools; it brings none of them",
+   "options": {
+    "JDK 21, Android Gradle Plugin 9.1.0, Kotlin 2.4.0, Gradle 9.9.4, SDK 36, NDK 28.2": {
+     "api": [
+      4,
+      "settings in three files; Flutter names the tested set"
+     ],
+     "known": 4,
+     "exit_days": 3,
+     "fit": 5
+    },
+    "newest of each (Kotlin 2.5.0, Gradle 9.9.4, SDK 37)": {
+     "api": [
+      4,
+      "the same files; Flutter has not tested this set"
+     ],
+     "known": 3,
+     "exit_days": 3,
+     "own": "the same makers with newer numbers: their facts stand at the parts in use",
+     "link": "https://docs.flutter.dev/release/breaking-changes",
+     "fit": 3
+    }
+   },
+   "fewer": "each Flutter version names one tested set; beside it there is only the newest of each, and no other build tool can build a Flutter app for Android"
+  },
+  "0023": {
+   "needs": {
+    "platforms": "Android 9 to 16 on arm64-v8a and x86_64; the web is dropped (AGENTS.md, Platform Scope)",
+    "offline": "must work without internet (NFR-PERF-002)",
+    "size": "the whole download stays at 60 MB or less (app_size_budget)",
+    "speed": "cold start 3.5 s or less, a warm page 2.0 s or less (NFR-PERF-004, NFR-PERF-001)"
+   },
+   "built_in": "Dart knows only the folder for short-lived files; Android gives the private folder only to its own code",
+   "options": {
+    "path_provider 2.1.7": {
+     "api": [
+      5,
+      "async, null safe"
+     ],
+     "known": 5,
+     "exit_days": 1,
+     "fit": 5
+    },
+    "own Kotlin channel that returns filesDir": {
+     "api": [
+      3,
+      "async; the fault text is ours to write"
+     ],
+     "known": 4,
+     "exit_days": 1,
+     "own": "our own code: no maker, no package",
+     "link": "https://docs.flutter.dev/platform-integration/platform-channels",
+     "fit": 4
+    },
+    "external_path 3.1.0": {
+     "api": [
+      2,
+      "async; gives the shared folders, not the private one"
+     ],
+     "known": 2,
+     "exit_days": 1,
+     "parts": [
+      {
+       "registry": "pub.dev",
+       "name": "external_path",
+       "source": "aakashkondhalkar/external_path"
+      }
+     ],
+     "scores": [
+      1,
+      3,
+      4,
+      4,
+      4
+     ],
+     "fit": 1
+    }
+   }
+  },
+  "0024": {
+   "needs": {
+    "platforms": "Android 9 to 16 on arm64-v8a and x86_64; the web is dropped (AGENTS.md, Platform Scope)",
+    "offline": "must work without internet (NFR-PERF-002)",
+    "size": "the whole download stays at 60 MB or less (app_size_budget)",
+    "speed": "cold start 3.5 s or less, a warm page 2.0 s or less (NFR-PERF-004, NFR-PERF-001)"
+   },
+   "built_in": "Android has Roboto: no JetBrains Mono, and each phone maker may change it",
+   "options": {
+    "Inter 4.001 and JetBrains Mono 2.211 as files in the app": {
+     "api": [
+      5,
+      "two lines in pubspec.yaml"
+     ],
+     "known": 5,
+     "exit_days": 1,
+     "fit": 5
+    },
+    "google_fonts package (loads fonts from the internet)": {
+     "api": [
+      3,
+      "one call for each text; needs internet the first time"
+     ],
+     "known": 4,
+     "exit_days": 1,
+     "parts": [
+      {
+       "registry": "pub.dev",
+       "name": "google_fonts",
+       "source": "flutter/packages"
+      }
+     ],
+     "fit": 2
+    },
+    "the fonts of the phone": {
+     "api": [
+      5,
+      "nothing to call"
+     ],
+     "known": 5,
+     "exit_days": 1,
+     "own": "comes with Android: no page of its own facts",
+     "link": "https://developer.android.com/develop/ui/views/text-and-emoji/fonts-in-xml",
+     "scores": [
+      1,
+      5,
+      5,
+      5,
+      5
+     ],
+     "fit": 1
+    }
+   }
+  },
+  "0025": {
+   "needs": {
+    "platforms": "Linux on GitHub and on the computer; never in the app",
+    "offline": "not needed: it runs before a release, not on the phone",
+    "size": "0 MB of the app",
+    "speed": "its job ends within the time limit of its workflow; one pull request within 15 minutes (NFR-MNT-004)"
+   },
+   "built_in": "nothing in Flutter writes calls from a contract; Python can write text files, which is what our script does",
+   "options": {
+    "own script config/scripts/gen_api_client.py, output apps/frontend/lib/core/network/generated/": {
+     "api": [
+      5,
+      "async, null safe; written as our app calls it"
+     ],
+     "known": 5,
+     "exit_days": 5,
+     "own": "our own code: no maker, no package",
+     "link": "https://spec.openapis.org/oas/v3.1.1.html",
+     "fit": 5
+    },
+    "openapi-generator (dart)": {
+     "api": [
+      3,
+      "async, null safe; many files and extra packages"
+     ],
+     "known": 3,
+     "exit_days": 8,
+     "parts": [
+      {
+       "registry": "GitHub",
+       "name": "openapi-generator",
+       "source": "OpenAPITools/openapi-generator"
+      }
+     ],
+     "fit": 3
+    },
+    "swagger_parser (dart package)": {
+     "api": [
+      3,
+      "async, null safe; needs two more generators"
+     ],
+     "known": 2,
+     "exit_days": 8,
+     "parts": [
+      {
+       "registry": "pub.dev",
+       "name": "swagger_parser",
+       "source": "Carapacik/swagger_parser"
+      }
+     ],
+     "fit": 3
+    }
+   }
+  },
+  "0026": {
+   "needs": {
+    "platforms": "Android 9 to 16 on arm64-v8a and x86_64; the web is dropped (AGENTS.md, Platform Scope)",
+    "offline": "must work without internet (NFR-PERF-002)",
+    "size": "the whole download stays at 60 MB or less (app_size_budget)",
+    "speed": "cold start 3.5 s or less, a warm page 2.0 s or less (NFR-PERF-004, NFR-PERF-001)"
+   },
+   "built_in": "Dart has no SHA-256; Android has it behind a bridge",
+   "options": {
+    "crypto 3.0.8": {
+     "api": [
+      5,
+      "one call, null safe"
+     ],
+     "known": 5,
+     "exit_days": 1,
+     "fit": 5
+    },
+    "cryptography (dart package)": {
+     "api": [
+      3,
+      "async, null safe; far more than one checksum"
+     ],
+     "known": 3,
+     "exit_days": 1,
+     "parts": [
+      {
+       "registry": "pub.dev",
+       "name": "cryptography",
+       "source": "dint-dev/cryptography"
+      }
+     ],
+     "fit": 4
+    },
+    "Android MessageDigest over a method channel": {
+     "api": [
+      2,
+      "async; one bridge for one checksum"
+     ],
+     "known": 4,
+     "exit_days": 1,
+     "own": "our own code: no maker, no package",
+     "link": "https://developer.android.com/reference/java/security/MessageDigest",
+     "fit": 3
+    }
+   }
+  },
+  "0029": {
+   "needs": {
+    "platforms": "Linux on GitHub and on the computer; never in the app",
+    "offline": "not needed: it runs before a release, not on the phone",
+    "size": "0 MB of the app",
+    "speed": "its job ends within the time limit of its workflow; one pull request within 15 minutes (NFR-MNT-004)"
+   },
+   "built_in": "Python writes types but never checks them",
+   "options": {
+    "mypy 2.5.0": {
+     "api": [
+      5,
+      "one program, one settings file, exit code"
+     ],
+     "known": 5,
+     "exit_days": 1,
+     "fit": 5
+    },
+    "Pyright": {
+     "api": [
+      4,
+      "one program; needs Node.js"
+     ],
+     "known": 4,
+     "exit_days": 2,
+     "parts": [
+      {
+       "registry": "PyPI",
+       "name": "pyright",
+       "source": "RobertCraigie/pyright-python"
+      }
+     ],
+     "fit": 5
+    },
+    "ty 1.5.0": {
+     "api": [
+      4,
+      "one program; its own rules, no strict mode like ours"
+     ],
+     "known": 2,
+     "exit_days": 2,
+     "parts": [
+      {
+       "registry": "PyPI",
+       "name": "ty",
+       "source": "astral-sh/ty"
+      }
+     ],
+     "scores": [
+      3,
+      4,
+      4,
+      5,
+      5
+     ],
+     "fit": 3
+    }
+   }
+  },
+  "0030": {
+   "needs": {
+    "platforms": "Linux on GitHub and on the computer; never in the app",
+    "offline": "not needed: it runs before a release, not on the phone",
+    "size": "0 MB of the app",
+    "speed": "its job ends within the time limit of its workflow; one pull request within 15 minutes (NFR-MNT-004)"
+   },
+   "built_in": "Ruff finds single unsafe calls; it does not follow data from input to use",
+   "options": {
+    "CodeQL 4.39.7": {
+     "api": [
+      4,
+      "one step of a workflow; findings on the Security page"
+     ],
+     "known": 5,
+     "exit_days": 2,
+     "fit": 5
+    },
+    "Semgrep 1.190.0": {
+     "api": [
+      4,
+      "one program with exit code; rules as files"
+     ],
+     "known": 4,
+     "exit_days": 2,
+     "parts": [
+      {
+       "registry": "PyPI",
+       "name": "semgrep",
+       "source": "semgrep/semgrep"
+      }
+     ],
+     "fit": 4
+    },
+    "Bandit": {
+     "api": [
+      4,
+      "one program with exit code"
+     ],
+     "known": 5,
+     "exit_days": 1,
+     "parts": [
+      {
+       "registry": "PyPI",
+       "name": "bandit",
+       "source": "PyCQA/bandit"
+      }
+     ],
+     "fit": 3
+    }
+   }
+  },
+  "0031": {
+   "needs": {
+    "platforms": "Linux on GitHub and on the computer; never in the app",
+    "offline": "not needed: it runs before a release, not on the phone",
+    "size": "0 MB of the app",
+    "speed": "its job ends within the time limit of its workflow; one pull request within 15 minutes (NFR-MNT-004)"
+   },
+   "built_in": "GitHub refuses only a file it cannot read; it says nothing of unsafe steps",
+   "options": {
+    "zizmor 1.33.1, actionlint 1.7.12, ShellCheck 0.11.0": {
+     "api": [
+      5,
+      "three programs with exit codes"
+     ],
+     "known": 4,
+     "exit_days": 1,
+     "fit": 5
+    },
+    "actionlint alone": {
+     "api": [
+      5,
+      "one program with exit code"
+     ],
+     "known": 4,
+     "exit_days": 1,
+     "used": [
+      "ST-52"
+     ],
+     "fit": 3
+    },
+    "poutine with actionlint": {
+     "api": [
+      4,
+      "two programs with exit codes"
+     ],
+     "known": 2,
+     "exit_days": 1,
+     "parts": [
+      {
+       "registry": "GitHub",
+       "name": "poutine",
+       "source": "boostsecurityio/poutine"
+      }
+     ],
+     "used": [
+      "ST-52"
+     ],
+     "scores": [
+      4,
+      4,
+      4,
+      3,
+      5
+     ],
+     "fit": 4
+    }
+   }
+  },
+  "0032": {
+   "needs": {
+    "platforms": "Linux on GitHub and on the computer; never in the app",
+    "offline": "not needed: it runs before a release, not on the phone",
+    "size": "0 MB of the app",
+    "speed": "its job ends within the time limit of its workflow; one pull request within 15 minutes (NFR-MNT-004)"
+   },
+   "built_in": "Gradle can sign too, but then the key lies beside the code that is built",
+   "options": {
+    "apksigner 36.0.0 on GitHub with the old app's key in the protected environment android-release": {
+     "api": [
+      4,
+      "one command; the key exists only inside one job"
+     ],
+     "known": 5,
+     "exit_days": 2,
+     "fit": 5
+    },
+    "Stamp on the Developer's laptop": {
+     "api": [
+      3,
+      "one command by hand"
+     ],
+     "known": 5,
+     "exit_days": 1,
+     "own": "the same program at another place",
+     "link": "https://developer.android.com/tools/apksigner",
+     "fit": 4
+    },
+    "Google Play App Signing": {
+     "api": [
+      2,
+      "only through the Play Store, which we do not use"
+     ],
+     "known": 3,
+     "exit_days": 8,
+     "own": "a service of Google, no package",
+     "link": "https://developer.android.com/studio/publish/app-signing",
+     "fit": 1
+    }
+   }
+  },
+  "0034": {
+   "needs": {
+    "platforms": "Linux on GitHub and on the computer; never in the app",
+    "offline": "not needed: it runs before a release, not on the phone",
+    "size": "0 MB of the app",
+    "speed": "its job ends within the time limit of its workflow; one pull request within 15 minutes (NFR-MNT-004)"
+   },
+   "built_in": "a file beside the code would be readable by everyone: never",
+   "options": {
+    "GitHub encrypted secrets and environments": {
+     "api": [
+      5,
+      "one name inside one job"
+     ],
+     "known": 5,
+     "exit_days": 1,
+     "fit": 5
+    },
+    "A cloud secret manager (Google Secret Manager)": {
+     "api": [
+      4,
+      "one more sign-in for each job"
+     ],
+     "known": 4,
+     "exit_days": 2,
+     "own": "a paid service of Google, no package",
+     "link": "https://cloud.google.com/secret-manager/docs",
+     "fit": 3
+    },
+    "HashiCorp Vault (self-run)": {
+     "api": [
+      3,
+      "a server of our own that must always run"
+     ],
+     "known": 3,
+     "exit_days": 4,
+     "parts": [
+      {
+       "registry": "GitHub",
+       "name": "vault",
+       "source": "hashicorp/vault"
+      }
+     ],
+     "fit": 2
+    }
+   }
+  },
+  "0038": {
+   "needs": {
+    "platforms": "Linux on GitHub and on the computer; never in the app",
+    "offline": "not needed: it runs before a release, not on the phone",
+    "size": "0 MB of the app",
+    "speed": "its job ends within the time limit of its workflow; one pull request within 15 minutes (NFR-MNT-004)"
+   },
+   "built_in": "nothing in Flutter or Python draws C4 pictures from a text file",
+   "options": {
+    "Structurizr 2026.10.26 and PlantUML 1.2026.10": {
+     "api": [
+      4,
+      "two commands; the model is plain text"
+     ],
+     "known": 5,
+     "exit_days": 1,
+     "fit": 5
+    },
+    "Structurizr CLI v2025.11.09 (the program until now)": {
+     "api": [
+      4,
+      "one command; its makers closed it"
+     ],
+     "known": 5,
+     "exit_days": 1,
+     "parts": [
+      {
+       "registry": "GitHub",
+       "name": "structurizr-cli",
+       "source": "structurizr/cli"
+      }
+     ],
+     "fit": 5
+    },
+    "LikeC4": {
+     "api": [
+      3,
+      "own language for the model"
+     ],
+     "known": 2,
+     "exit_days": 4,
+     "parts": [
+      {
+       "registry": "npm",
+       "name": "likec4",
+       "source": "likec4/likec4"
+      }
+     ],
+     "fit": 3
+    },
+    "Mermaid C4 drawings": {
+     "api": [
+      3,
+      "text inside a page; its C4 part is marked as a trial"
+     ],
+     "known": 4,
+     "exit_days": 4,
+     "parts": [
+      {
+       "registry": "npm",
+       "name": "mermaid",
+       "source": "mermaid-js/mermaid"
+      }
+     ],
+     "fit": 2
+    }
+   }
+  },
+  "0039": {
+   "needs": {
+    "platforms": "Python 3.13 inside the app on Android 9 to 16 (arm64-v8a and x86_64); native parts only with a build for Android",
+    "offline": "must work without internet (NFR-PERF-002)",
+    "size": "the whole download stays at 60 MB or less (app_size_budget)",
+    "speed": "the engine answers within 2.0 s of a cold start (NFR-PERF-004)"
+   },
+   "built_in": "our own check is there; Python has no judge for JSON Schema",
+   "options": {
+    "openapi-schema-validator 0.8.1 behind our own check": {
+     "api": [
+      4,
+      "one call; each fault names its place"
+     ],
+     "known": 5,
+     "exit_days": 2,
+     "fit": 5
+    },
+    "openapi-core 0.23.1 (the decision until now)": {
+     "api": [
+      3,
+      "three objects for one request; more than a second to load on a phone"
+     ],
+     "known": 4,
+     "exit_days": 3,
+     "parts": [
+      {
+       "registry": "PyPI",
+       "name": "openapi-core",
+       "source": "python-openapi/openapi-core"
+      }
+     ],
+     "fit": 3
+    },
+    "jsonschema alone": {
+     "api": [
+      4,
+      "one call; does not know the extra words of OpenAPI"
+     ],
+     "known": 5,
+     "exit_days": 3,
+     "used": [
+      "ST-58"
+     ],
+     "fit": 3
+    }
+   },
+   "kept": {
+    "jsonschema alone": "it does not know the extra words of OpenAPI, so some rules of our contract would never be checked"
+   }
+  },
+  "0040": {
+   "needs": {
+    "platforms": "Linux on GitHub and on the computer; never in the app",
+    "offline": "not needed: it runs before a release, not on the phone",
+    "size": "0 MB of the app",
+    "speed": "its job ends within the time limit of its workflow; one pull request within 15 minutes (NFR-MNT-004)"
+   },
+   "built_in": "sha256sum shows only that a file is the same as last time, not who made it",
+   "options": {
+    "cosign 3.1.7": {
+     "api": [
+      4,
+      "one command, exit code"
+     ],
+     "known": 4,
+     "exit_days": 1,
+     "fit": 5
+    },
+    "gh attestation verify (used for our other tools)": {
+     "api": [
+      4,
+      "one command, exit code; cannot read this kind of signature"
+     ],
+     "known": 5,
+     "exit_days": 1,
+     "parts": [
+      {
+       "registry": "GitHub",
+       "name": "gh",
+       "source": "cli/cli"
+      }
+     ],
+     "fit": 1
+    },
+    "only the checksum (until now)": {
+     "api": [
+      5,
+      "one command, exit code"
+     ],
+     "known": 5,
+     "exit_days": 1,
+     "own": "comes with Linux: no page of its own facts",
+     "link": "https://www.gnu.org/software/coreutils/sha256sum",
+     "fit": 2
+    }
+   }
+  },
+  "0041": {
+   "needs": {
+    "platforms": "Linux on GitHub and on the computer; never in the app",
+    "offline": "not needed: it runs before a release, not on the phone",
+    "size": "0 MB of the app",
+    "speed": "its job ends within the time limit of its workflow; one pull request within 15 minutes (NFR-MNT-004)"
+   },
+   "built_in": "our own check knows links between records; it reads no places inside a page",
+   "options": {
+    "lychee 0.24.2": {
+     "api": [
+      4,
+      "one program, one settings file, exit code"
+     ],
+     "known": 4,
+     "exit_days": 1,
+     "fit": 5
+    },
+    "markdown-link-check (npm)": {
+     "api": [
+      3,
+      "one program; reads Markdown only"
+     ],
+     "known": 3,
+     "exit_days": 1,
+     "parts": [
+      {
+       "registry": "npm",
+       "name": "markdown-link-check",
+       "source": "tcort/markdown-link-check"
+      }
+     ],
+     "fit": 2
+    },
+    "our own program for all links": {
+     "api": [
+      3,
+      "our own code"
+     ],
+     "known": 5,
+     "exit_days": 2,
+     "own": "our own code: no maker, no package",
+     "link": "https://docs.python.org/3/library/html.parser.html",
+     "fit": 3
+    }
+   }
+  },
+  "0042": {
+   "needs": {
+    "platforms": "Linux on GitHub and on the computer; never in the app",
+    "offline": "not needed: it runs before a release, not on the phone",
+    "size": "0 MB of the app",
+    "speed": "its job ends within the time limit of its workflow; one pull request within 15 minutes (NFR-MNT-004)"
+   },
+   "built_in": "pip, pub and Gradle can list newer versions by hand; none opens a pull request",
+   "options": {
+    "Dependabot": {
+     "api": [
+      5,
+      "one settings file"
+     ],
+     "known": 5,
+     "exit_days": 1,
+     "fit": 5
+    },
+    "Renovate (GitHub app)": {
+     "api": [
+      4,
+      "one settings file, many choices"
+     ],
+     "known": 3,
+     "exit_days": 1,
+     "parts": [
+      {
+       "registry": "GitHub",
+       "name": "renovate",
+       "source": "renovatebot/renovate"
+      }
+     ],
+     "fit": 4
+    },
+    "Updates by hand": {
+     "api": [
+      2,
+      "a list to read each month"
+     ],
+     "known": 5,
+     "exit_days": 1,
+     "own": "our own work: no maker, no package",
+     "link": "https://docs.github.com/en/code-security/dependabot",
+     "fit": 3
+    }
+   }
+  },
+  "0047": {
+   "needs": {
+    "platforms": "Linux on GitHub and on the computer; never in the app",
+    "offline": "not needed: it runs before a release, not on the phone",
+    "size": "0 MB of the app",
+    "speed": "its job ends within the time limit of its workflow; one pull request within 15 minutes (NFR-MNT-004)"
+   },
+   "built_in": "Python has unittest: a class for each group and no list of cases for one test",
+   "options": {
+    "pytest 9.2.0": {
+     "api": [
+      5,
+      "plain functions and assert"
+     ],
+     "known": 5,
+     "exit_days": 20,
+     "fit": 5
+    },
+    "unittest (built into Python)": {
+     "api": [
+      3,
+      "classes with special names"
+     ],
+     "known": 5,
+     "exit_days": 20,
+     "own": "comes with Python: no page of its own facts",
+     "link": "https://docs.python.org/3/library/unittest.html",
+     "fit": 3
+    },
+    "nose2 0.16.0": {
+     "api": [
+      3,
+      "classes or functions; few add-ons"
+     ],
+     "known": 3,
+     "exit_days": 15,
+     "parts": [
+      {
+       "registry": "PyPI",
+       "name": "nose2",
+       "source": "nose-devs/nose2"
+      }
+     ],
+     "fit": 2
+    }
+   }
+  },
+  "0048": {
+   "needs": {
+    "platforms": "Linux on GitHub and on the computer; never in the app",
+    "offline": "not needed: it runs before a release, not on the phone",
+    "size": "0 MB of the app",
+    "speed": "the weekly run ends within its 60 minutes"
+   },
+   "built_in": "pytest shows which lines ran, not whether a test would notice a mistake",
+   "options": {
+    "mutmut 3.10.0": {
+     "api": [
+      4,
+      "one command, settings in one file"
+     ],
+     "known": 4,
+     "exit_days": 1,
+     "fit": 5
+    },
+    "cosmic-ray 8.10.0": {
+     "api": [
+      3,
+      "four commands and a small database for each run"
+     ],
+     "known": 3,
+     "exit_days": 1,
+     "parts": [
+      {
+       "registry": "PyPI",
+       "name": "cosmic-ray",
+       "source": "sixty-north/cosmic-ray"
+      }
+     ],
+     "fit": 4
+    },
+    "mutatest 3.1.0": {
+     "api": [
+      4,
+      "one command; picks the places by chance"
+     ],
+     "known": 2,
+     "exit_days": 1,
+     "parts": [
+      {
+       "registry": "PyPI",
+       "name": "mutatest",
+       "source": "EvanKepner/mutatest"
+      }
+     ],
+     "fit": 2
+    }
+   }
+  },
+  "0049": {
+   "needs": {
+    "platforms": "Linux on GitHub and on the computer; never in the app",
+    "offline": "not needed: it runs before a release, not on the phone",
+    "size": "0 MB of the app",
+    "speed": "its job ends within the time limit of its workflow; one pull request within 15 minutes (NFR-MNT-004)"
+   },
+   "built_in": "Python reads JSON and TOML, no YAML",
+   "options": {
+    "PyYAML 6.0.3": {
+     "api": [
+      4,
+      "one call; a wrong file gives an error with the line"
+     ],
+     "known": 5,
+     "exit_days": 1,
+     "fit": 5
+    },
+    "ruamel.yaml 0.19.1": {
+     "api": [
+      4,
+      "one object; keeps remarks when it writes"
+     ],
+     "known": 4,
+     "exit_days": 1,
+     "own": "kept at SourceForge, so no page gives its facts in the same way",
+     "link": "https://pypi.org/project/ruamel.yaml/",
+     "fit": 4
+    },
+    "strictyaml 1.7.3": {
+     "api": [
+      3,
+      "needs a form for each file; cannot read all of a contract"
+     ],
+     "known": 2,
+     "exit_days": 3,
+     "parts": [
+      {
+       "registry": "PyPI",
+       "name": "strictyaml",
+       "source": "crdoconnor/strictyaml"
+      }
+     ],
+     "fit": 2
+    }
+   }
+  },
+  "0050": {
+   "needs": {
+    "platforms": "Linux on GitHub and on the computer; never in the app",
+    "offline": "not needed: it runs before a release, not on the phone",
+    "size": "0 MB of the app",
+    "speed": "its job ends within the time limit of its workflow; one pull request within 15 minutes (NFR-MNT-004)"
+   },
+   "built_in": "Ruff can forbid single imports; it knows no layers",
+   "options": {
+    "import-linter 2.16": {
+     "api": [
+      5,
+      "one file of rules, one command, exit code"
+     ],
+     "known": 5,
+     "exit_days": 1,
+     "fit": 5
+    },
+    "Tach 0.35.3": {
+     "api": [
+      4,
+      "one file of rules, one command"
+     ],
+     "known": 2,
+     "exit_days": 2,
+     "parts": [
+      {
+       "registry": "PyPI",
+       "name": "tach",
+       "source": "gauge-sh/tach"
+      }
+     ],
+     "fit": 4
+    },
+    "PyTestArch 5.1.1": {
+     "api": [
+      3,
+      "each rule is a test in Python"
+     ],
+     "known": 2,
+     "exit_days": 2,
+     "parts": [
+      {
+       "registry": "PyPI",
+       "name": "PyTestArch",
+       "source": "zyskarch/pytestarch"
+      }
+     ],
+     "fit": 3
+    }
+   }
+  },
+  "0051": {
+   "needs": {
+    "platforms": "Linux on GitHub and on the computer; never in the app",
+    "offline": "not needed: it runs before a release, not on the phone",
+    "size": "0 MB of the app",
+    "speed": "its job ends within the time limit of its workflow; one pull request within 15 minutes (NFR-MNT-004)"
+   },
+   "built_in": "Python has trace: slow, and no limit that turns a run red",
+   "options": {
+    "pytest-cov 7.1.0": {
+     "api": [
+      5,
+      "one option of the test run"
+     ],
+     "known": 5,
+     "exit_days": 1,
+     "fit": 5
+    },
+    "coverage alone": {
+     "api": [
+      4,
+      "three commands around the test run"
+     ],
+     "known": 5,
+     "exit_days": 1,
+     "parts": [
+      {
+       "registry": "PyPI",
+       "name": "coverage",
+       "source": "coveragepy/coveragepy"
+      }
+     ],
+     "fit": 4
+    },
+    "SlipCover 1.1.0": {
+     "api": [
+      3,
+      "one command; fewer kinds of limits"
+     ],
+     "known": 2,
+     "exit_days": 1,
+     "parts": [
+      {
+       "registry": "PyPI",
+       "name": "slipcover",
+       "source": "plasma-umass/slipcover"
+      }
+     ],
+     "fit": 2
+    }
+   },
+   "kept": {
+    "coverage alone": "pytest-cov only starts coverage from the test run; without it three commands would do the same"
+   }
+  },
+  "0052": {
+   "needs": {
+    "platforms": "Linux on GitHub and on the computer; never in the app",
+    "offline": "not needed: it runs before a release, not on the phone",
+    "size": "0 MB of the app",
+    "speed": "its job ends within the time limit of its workflow; one pull request within 15 minutes (NFR-MNT-004)"
+   },
+   "built_in": "pytest can replace a function; a forgotten one would still go out",
+   "options": {
+    "pytest-socket 0.8.1": {
+     "api": [
+      5,
+      "one option closes all"
+     ],
+     "known": 5,
+     "exit_days": 1,
+     "fit": 5
+    },
+    "own preparation in conftest.py": {
+     "api": [
+      3,
+      "our own code around the sockets"
+     ],
+     "known": 5,
+     "exit_days": 1,
+     "own": "our own code: no maker, no package",
+     "link": "https://docs.python.org/3/library/socket.html",
+     "fit": 3
+    },
+    "pytest-recording 0.15.0": {
+     "api": [
+      3,
+      "keeps answers of real websites as files"
+     ],
+     "known": 3,
+     "exit_days": 2,
+     "parts": [
+      {
+       "registry": "PyPI",
+       "name": "pytest-recording",
+       "source": "kiwicom/pytest-recording"
+      }
+     ],
+     "fit": 2
+    }
+   }
+  },
+  "0053": {
+   "needs": {
+    "platforms": "Linux on GitHub and on the computer; never in the app",
+    "offline": "not needed: it runs before a release, not on the phone",
+    "size": "0 MB of the app",
+    "speed": "its job ends within the time limit of its workflow; one pull request within 15 minutes (NFR-MNT-004)"
+   },
+   "built_in": "Dart checks types by itself; advice on style and usual mistakes must be switched on by a list",
+   "options": {
+    "flutter_lints 6.0.0": {
+     "api": [
+      5,
+      "one line"
+     ],
+     "known": 5,
+     "exit_days": 1,
+     "fit": 5
+    },
+    "very_good_analysis 11.1.0": {
+     "api": [
+      4,
+      "one line; many more rules of style"
+     ],
+     "known": 4,
+     "exit_days": 3,
+     "parts": [
+      {
+       "registry": "pub.dev",
+       "name": "very_good_analysis",
+       "source": "VeryGoodOpenSource/very_good_analysis"
+      }
+     ],
+     "fit": 4
+    },
+    "lint 2.14.0": {
+     "api": [
+      4,
+      "one line; the rules of one person"
+     ],
+     "known": 3,
+     "exit_days": 2,
+     "parts": [
+      {
+       "registry": "pub.dev",
+       "name": "lint",
+       "source": "passsy/dart-lint"
+      }
+     ],
+     "fit": 3
+    }
+   }
+  },
+  "0054": {
+   "needs": {
+    "platforms": "Python 3.13 inside the app on Android 9 to 16 (arm64-v8a and x86_64); native parts only with a build for Android",
+    "offline": "must work without internet (NFR-PERF-002)",
+    "size": "the whole download stays at 60 MB or less (app_size_budget)",
+    "speed": "the engine answers within 2.0 s of a cold start (NFR-PERF-004)"
+   },
+   "built_in": "neither Flutter nor Android can run Python",
+   "options": {
+    "serious_python 6.1.4 with CPython 3.13": {
+     "api": [
+      4,
+      "async, starts the engine once"
+     ],
+     "known": 4,
+     "exit_days": 20,
+     "fit": 5
+    },
+    "Chaquopy": {
+     "api": [
+      3,
+      "started from Kotlin, so one more bridge to Flutter"
+     ],
+     "known": 4,
+     "exit_days": 20,
+     "parts": [
+      {
+       "registry": "GitHub",
+       "name": "chaquopy",
+       "source": "chaquo/chaquopy"
+      }
+     ],
+     "fit": 3
+    },
+    "python-for-android": {
+     "api": [
+      2,
+      "builds a whole app of its own; no plugin for Flutter"
+     ],
+     "known": 2,
+     "exit_days": 30,
+     "parts": [
+      {
+       "registry": "GitHub",
+       "name": "python-for-android",
+       "source": "kivy/python-for-android"
+      }
+     ],
+     "fit": 2
+    }
+   }
+  },
+  "0055": {
+   "needs": {
+    "platforms": "Python 3.13 inside the app on Android 9 to 16 (arm64-v8a and x86_64); native parts only with a build for Android",
+    "offline": "must work without internet (NFR-PERF-002)",
+    "size": "the whole download stays at 60 MB or less (app_size_budget)",
+    "speed": "a page with 500 bonds and 10,000 rows opens within 3.0 s (NFR-CAP-001)"
+   },
+   "built_in": "Python brings SQLite itself: nothing is added",
+   "options": {
+    "SQLite 3.53.4": {
+     "api": [
+      5,
+      "one module of Python; each fault has its type"
+     ],
+     "known": 5,
+     "exit_days": 20,
+     "fit": 5
+    },
+    "DuckDB 2.0.1": {
+     "api": [
+      4,
+      "one module; made for reading large tables"
+     ],
+     "known": 3,
+     "exit_days": 20,
+     "parts": [
+      {
+       "registry": "PyPI",
+       "name": "duckdb",
+       "source": "duckdb/duckdb-python"
+      }
+     ],
+     "fit": 2
+    },
+    "Realm for Dart": {
+     "api": [
+      2,
+      "objects in Dart; the engine in Python could not read them"
+     ],
+     "known": 2,
+     "exit_days": 30,
+     "parts": [
+      {
+       "registry": "GitHub",
+       "name": "realm-dart",
+       "source": "realm/realm-dart"
+      }
+     ],
+     "fit": 1
+    }
+   }
+  },
+  "0056": {
+   "needs": {
+    "platforms": "Linux on GitHub and on the computer; never in the app",
+    "offline": "not needed: it runs before a release, not on the phone",
+    "size": "0 MB of the app",
+    "speed": "its job ends within the time limit of its workflow; one pull request within 15 minutes (NFR-MNT-004)"
+   },
+   "built_in": "Python can run SQL files; the order, the checksums and the way back are what the tool adds",
+   "options": {
+    "Liquibase 5.0.5 with sqlite-jdbc 3.47.1.0": {
+     "api": [
+      4,
+      "one command; plain SQL files"
+     ],
+     "known": 5,
+     "exit_days": 8,
+     "fit": 5
+    },
+    "Flyway": {
+     "api": [
+      4,
+      "one command; plain SQL files, the way back only in the paid one"
+     ],
+     "known": 3,
+     "exit_days": 8,
+     "parts": [
+      {
+       "registry": "GitHub",
+       "name": "flyway",
+       "source": "flyway/flyway"
+      }
+     ],
+     "fit": 4
+    },
+    "Alembic 1.20.1": {
+     "api": [
+      3,
+      "steps written in Python; made for SQLAlchemy, which we do not use"
+     ],
+     "known": 4,
+     "exit_days": 10,
+     "parts": [
+      {
+       "registry": "PyPI",
+       "name": "alembic",
+       "source": "sqlalchemy/alembic"
+      }
+     ],
+     "fit": 3
+    }
+   }
+  }
+ },
+ "not_compared": {
+  "ST-01": "the frame of the app, a fixed tool of the Developer (ADR-0005)",
+  "ST-02": "comes with Flutter and cannot be chosen alone",
+  "ST-03": "a fixed tool of the Developer for drawing screens (ADR-0005)",
+  "ST-04": "a fixed tool of the Developer for drawing the database (ADR-0005)",
+  "ST-24": "a setting, not a part of other people"
+ }
+}

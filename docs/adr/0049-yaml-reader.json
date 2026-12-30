@@ -1,0 +1,125 @@
+{
+ "id": "ADR-0049",
+ "title": "Stack: reader of YAML files",
+ "version": "0.1.9+facts-of-all-options",
+ "format": "MADR 4.0 fields in JSON",
+ "status": "accepted (PROVISIONAL; the Developer signs at the end)",
+ "date": "2026-12-31",
+ "decision_makers": "Claude (tech lead), delegated 2026-12-17",
+ "consulted": "AGY (security), OpenCode (developer)",
+ "register_component": "ST-31",
+ "requirements": [
+  "NFR-MNT-001"
+ ],
+ "needs": {
+  "platforms": "Linux on GitHub and on the computer; never in the app",
+  "offline": "not needed: it runs before a release, not on the phone",
+  "size": "0 MB of the app",
+  "speed": "its job ends within the time limit of its workflow; one pull request within 15 minutes (NFR-MNT-004)"
+ },
+ "what_we_already_have": "Python reads JSON and TOML, no YAML",
+ "decision_outcome": "PyYAML 6.0.3",
+ "reason": "reads the contract and the workflow files; other test tools bring it anyway, so nothing new is installed",
+ "considered_options": [
+  {
+   "option": "PyYAML 6.0.3",
+   "scores": {
+    "fit": 5,
+    "security": 3,
+    "upkeep": 3,
+    "simple": 5,
+    "exit": 5
+   },
+   "total": 4.1,
+   "result": "chosen",
+   "way_of_calling": {
+    "mark": 4,
+    "line": "one call; a wrong file gives an error with the line"
+   },
+   "marks": {
+    "docs": 5,
+    "quality": 5,
+    "answers": 1,
+    "security": 3,
+    "people": 3,
+    "rhythm": 5,
+    "size": 5,
+    "exit": 5,
+    "fit": 5,
+    "known": 5
+   },
+   "packages": [
+    {
+     "name": "pyyaml",
+     "version": "6.0.3",
+     "page": "https://github.com/yaml/pyyaml",
+     "maker": "PyPI: ingy, nitzmahone, tinita",
+     "safety_score": 5.3,
+     "brings": 0
+    }
+   ]
+  },
+  {
+   "option": "ruamel.yaml 0.19.1",
+   "scores": {
+    "fit": 4,
+    "security": 3,
+    "upkeep": 3,
+    "simple": 4,
+    "exit": 5
+   },
+   "total": 3.65,
+   "result": "rejected: lower total",
+   "way_of_calling": {
+    "mark": 4,
+    "line": "one object; keeps remarks when it writes"
+   },
+   "no_public_facts": "kept at SourceForge, so no page gives its facts in the same way"
+  },
+  {
+   "option": "strictyaml 1.7.3",
+   "scores": {
+    "fit": 2,
+    "security": 3,
+    "upkeep": 1,
+    "simple": 3,
+    "exit": 4
+   },
+   "total": 2.4,
+   "result": "rejected: lower total",
+   "way_of_calling": {
+    "mark": 3,
+    "line": "needs a form for each file; cannot read all of a contract"
+   },
+   "marks": {
+    "docs": 5,
+    "quality": 5,
+    "answers": 1,
+    "security": 1,
+    "people": 1,
+    "rhythm": 1,
+    "size": 5,
+    "exit": 4,
+    "fit": 2,
+    "known": 2
+   },
+   "packages": [
+    {
+     "name": "strictyaml",
+     "version": "1.7.3",
+     "page": "https://github.com/crdoconnor/strictyaml",
+     "maker": "PyPI: crdoconnor",
+     "safety_score": 3.1,
+     "brings": 2
+    }
+   ]
+  }
+ ],
+ "sensitivity": "the choice stays the same when any weight moves by 10 points",
+ "measured": "not measured in the trial; its tests and the checks of every pull request prove that it works",
+ "accepted_risk": "a safety score of 5.3 of 10: accepted, because it reads only our own files with safe_load and is never in the app",
+ "exit_plan": "cost of a change: 5 of 5 (5 = cheap); then the next option of this list",
+ "revisit_when": "closed by its makers, a weakness without repair, or a file of other people that must be read",
+ "matrix": "docs/stack/decision-matrix.json",
+ "generated_by": "tools/stack/gen_decisions.py"
+}

@@ -1,0 +1,145 @@
+{
+ "id": "ADR-0048",
+ "title": "Stack: test of the tests (small planted changes)",
+ "version": "0.1.9+facts-of-all-options",
+ "format": "MADR 4.0 fields in JSON",
+ "status": "accepted (PROVISIONAL; the Developer signs at the end)",
+ "date": "2026-12-31",
+ "decision_makers": "Claude (tech lead), delegated 2026-12-17",
+ "consulted": "AGY (security), OpenCode (developer)",
+ "register_component": "ST-64",
+ "requirements": [
+  "NFR-MNT-001"
+ ],
+ "needs": {
+  "platforms": "Linux on GitHub and on the computer; never in the app",
+  "offline": "not needed: it runs before a release, not on the phone",
+  "size": "0 MB of the app",
+  "speed": "the weekly run ends within its 60 minutes"
+ },
+ "what_we_already_have": "pytest shows which lines ran, not whether a test would notice a mistake",
+ "decision_outcome": "mutmut 3.10.0",
+ "reason": "one command plants the changes in the rules of the engine and runs only the tests that touch them; the weekly run uses it since 2026-12-29",
+ "considered_options": [
+  {
+   "option": "mutmut 3.10.0",
+   "scores": {
+    "fit": 5,
+    "security": 4,
+    "upkeep": 4,
+    "simple": 4,
+    "exit": 5
+   },
+   "total": 4.4,
+   "result": "chosen",
+   "way_of_calling": {
+    "mark": 4,
+    "line": "one command, settings in one file"
+   },
+   "marks": {
+    "docs": 5,
+    "quality": 5,
+    "answers": 4,
+    "security": 3,
+    "people": 5,
+    "rhythm": 5,
+    "size": 2,
+    "exit": 5,
+    "fit": 5,
+    "known": 4
+   },
+   "packages": [
+    {
+     "name": "mutmut",
+     "version": "3.10.0",
+     "page": "https://github.com/boxed/mutmut",
+     "maker": "PyPI: boxed",
+     "safety_score": 5.1,
+     "brings": 20
+    }
+   ]
+  },
+  {
+   "option": "cosmic-ray 8.10.0",
+   "scores": {
+    "fit": 4,
+    "security": 4,
+    "upkeep": 4,
+    "simple": 3,
+    "exit": 5
+   },
+   "total": 3.95,
+   "result": "rejected: lower total",
+   "way_of_calling": {
+    "mark": 3,
+    "line": "four commands and a small database for each run"
+   },
+   "marks": {
+    "docs": 3,
+    "quality": 5,
+    "answers": 5,
+    "security": 2,
+    "people": 4,
+    "rhythm": 5,
+    "size": 1,
+    "exit": 5,
+    "fit": 4,
+    "known": 3
+   },
+   "packages": [
+    {
+     "name": "cosmic-ray",
+     "version": "8.10.0",
+     "page": "https://github.com/sixty-north/cosmic-ray",
+     "maker": "PyPI: abingham, sixty-north",
+     "safety_score": 4.2,
+     "brings": 27
+    }
+   ]
+  },
+  {
+   "option": "mutatest 3.1.0",
+   "scores": {
+    "fit": 2,
+    "security": 3,
+    "upkeep": 1,
+    "simple": 4,
+    "exit": 5
+   },
+   "total": 2.65,
+   "result": "rejected: lower total",
+   "way_of_calling": {
+    "mark": 4,
+    "line": "one command; picks the places by chance"
+   },
+   "marks": {
+    "docs": 5,
+    "quality": 5,
+    "security": 1,
+    "people": 1,
+    "rhythm": 1,
+    "size": 5,
+    "exit": 5,
+    "fit": 2,
+    "known": 2
+   },
+   "packages": [
+    {
+     "name": "mutatest",
+     "version": "3.1.0",
+     "page": "https://github.com/EvanKepner/mutatest",
+     "maker": "PyPI: ekepner",
+     "safety_score": 2.4,
+     "brings": 2
+    }
+   ]
+  }
+ ],
+ "sensitivity": "the choice stays the same when any weight moves by 10 points",
+ "measured": "not measured in the trial; its tests and the checks of every pull request prove that it works",
+ "accepted_risk": "one person keeps it and its safety score is 5.1 of 10: accepted, because it runs once a week on GitHub and is never in the app",
+ "exit_plan": "cost of a change: 5 of 5 (5 = cheap); then the next option of this list",
+ "revisit_when": "closed by its makers, a weakness without repair, or a run longer than its 60 minutes",
+ "matrix": "docs/stack/decision-matrix.json",
+ "generated_by": "tools/stack/gen_decisions.py"
+}

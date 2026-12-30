@@ -1,0 +1,124 @@
+{
+ "id": "ADR-0047",
+ "title": "Stack: Python test runner",
+ "version": "0.1.9+facts-of-all-options",
+ "format": "MADR 4.0 fields in JSON",
+ "status": "accepted (PROVISIONAL; the Developer signs at the end)",
+ "date": "2026-12-31",
+ "decision_makers": "Claude (tech lead), delegated 2026-12-17",
+ "consulted": "AGY (security), OpenCode (developer)",
+ "register_component": "ST-27",
+ "requirements": [
+  "NFR-MNT-001"
+ ],
+ "needs": {
+  "platforms": "Linux on GitHub and on the computer; never in the app",
+  "offline": "not needed: it runs before a release, not on the phone",
+  "size": "0 MB of the app",
+  "speed": "its job ends within the time limit of its workflow; one pull request within 15 minutes (NFR-MNT-004)"
+ },
+ "what_we_already_have": "Python has unittest: a class for each group and no list of cases for one test",
+ "decision_outcome": "pytest 9.2.0",
+ "reason": "plain functions, shared preparations and one test for many cases; more than 3,900 tests are written for it",
+ "considered_options": [
+  {
+   "option": "pytest 9.2.0",
+   "scores": {
+    "fit": 5,
+    "security": 5,
+    "upkeep": 5,
+    "simple": 5,
+    "exit": 3
+   },
+   "total": 4.8,
+   "result": "chosen",
+   "way_of_calling": {
+    "mark": 5,
+    "line": "plain functions and assert"
+   },
+   "marks": {
+    "docs": 5,
+    "quality": 5,
+    "answers": 5,
+    "people": 3,
+    "rhythm": 5,
+    "size": 4,
+    "exit": 2,
+    "fit": 5,
+    "known": 5
+   },
+   "packages": [
+    {
+     "name": "pytest",
+     "version": "9.2.0",
+     "page": "https://github.com/pytest-dev/pytest",
+     "maker": "PyPI: The_Compiler, anatoly, flub, hpk, nicoddemus",
+     "safety_score": null,
+     "brings": 5
+    }
+   ]
+  },
+  {
+   "option": "unittest (built into Python)",
+   "scores": {
+    "fit": 3,
+    "security": 5,
+    "upkeep": 5,
+    "simple": 2,
+    "exit": 4
+   },
+   "total": 3.85,
+   "result": "rejected: lower total",
+   "way_of_calling": {
+    "mark": 3,
+    "line": "classes with special names"
+   },
+   "no_public_facts": "comes with Python: no page of its own facts"
+  },
+  {
+   "option": "nose2 0.16.0",
+   "scores": {
+    "fit": 2,
+    "security": 4,
+    "upkeep": 3,
+    "simple": 4,
+    "exit": 3
+   },
+   "total": 3.1,
+   "result": "rejected: lower total",
+   "way_of_calling": {
+    "mark": 3,
+    "line": "classes or functions; few add-ons"
+   },
+   "marks": {
+    "docs": 5,
+    "quality": 5,
+    "answers": 5,
+    "security": 2,
+    "people": 3,
+    "rhythm": 4,
+    "size": 5,
+    "exit": 2,
+    "fit": 2,
+    "known": 3
+   },
+   "packages": [
+    {
+     "name": "nose2",
+     "version": "0.16.0",
+     "page": "https://github.com/nose-devs/nose2",
+     "maker": "PyPI: sirosen",
+     "safety_score": 4.9,
+     "brings": 0
+    }
+   ]
+  }
+ ],
+ "sensitivity": "the choice stays the same when any weight moves by 10 points",
+ "measured": "not measured in the trial; its tests and the checks of every pull request prove that it works",
+ "accepted_risk": "none new: it is a test tool, never in the app",
+ "exit_plan": "cost of a change: 3 of 5 (5 = cheap); then the next option of this list",
+ "revisit_when": "closed by its makers, a weakness without repair, or a big version that breaks our tests",
+ "matrix": "docs/stack/decision-matrix.json",
+ "generated_by": "tools/stack/gen_decisions.py"
+}

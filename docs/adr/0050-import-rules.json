@@ -1,0 +1,143 @@
+{
+ "id": "ADR-0050",
+ "title": "Stack: rules who may import whom in the engine",
+ "version": "0.1.9+facts-of-all-options",
+ "format": "MADR 4.0 fields in JSON",
+ "status": "accepted (PROVISIONAL; the Developer signs at the end)",
+ "date": "2026-12-31",
+ "decision_makers": "Claude (tech lead), delegated 2026-12-17",
+ "consulted": "AGY (security), OpenCode (developer)",
+ "register_component": "ST-30",
+ "requirements": [
+  "NFR-MNT-001",
+  "SEC-01"
+ ],
+ "needs": {
+  "platforms": "Linux on GitHub and on the computer; never in the app",
+  "offline": "not needed: it runs before a release, not on the phone",
+  "size": "0 MB of the app",
+  "speed": "its job ends within the time limit of its workflow; one pull request within 15 minutes (NFR-MNT-004)"
+ },
+ "what_we_already_have": "Ruff can forbid single imports; it knows no layers",
+ "decision_outcome": "import-linter 2.16",
+ "reason": "the layers and the closed features of the locked back-end design stand in one file, and one command checks them",
+ "considered_options": [
+  {
+   "option": "import-linter 2.16",
+   "scores": {
+    "fit": 5,
+    "security": 4,
+    "upkeep": 4,
+    "simple": 5,
+    "exit": 5
+   },
+   "total": 4.55,
+   "result": "chosen",
+   "way_of_calling": {
+    "mark": 5,
+    "line": "one file of rules, one command, exit code"
+   },
+   "marks": {
+    "docs": 5,
+    "quality": 5,
+    "answers": 5,
+    "people": 3,
+    "rhythm": 5,
+    "size": 3,
+    "exit": 5,
+    "fit": 5,
+    "known": 5
+   },
+   "packages": [
+    {
+     "name": "import-linter",
+     "version": "2.16",
+     "page": "https://github.com/import-linter/import-linter",
+     "maker": "PyPI: seddonym",
+     "safety_score": null,
+     "brings": 7
+    }
+   ]
+  },
+  {
+   "option": "Tach 0.35.3",
+   "scores": {
+    "fit": 4,
+    "security": 4,
+    "upkeep": 3,
+    "simple": 3,
+    "exit": 4
+   },
+   "total": 3.65,
+   "result": "rejected: lower total",
+   "way_of_calling": {
+    "mark": 4,
+    "line": "one file of rules, one command"
+   },
+   "marks": {
+    "docs": 5,
+    "quality": 4,
+    "people": 3,
+    "rhythm": 5,
+    "size": 2,
+    "exit": 4,
+    "fit": 4,
+    "known": 2
+   },
+   "packages": [
+    {
+     "name": "tach",
+     "version": "0.35.3",
+     "page": "https://github.com/gauge-sh/tach",
+     "maker": "PyPI: caelean, detachhead, edoyle",
+     "safety_score": null,
+     "brings": 14
+    }
+   ]
+  },
+  {
+   "option": "PyTestArch 5.1.1",
+   "scores": {
+    "fit": 3,
+    "security": 3,
+    "upkeep": 3,
+    "simple": 3,
+    "exit": 5
+   },
+   "total": 3.2,
+   "result": "rejected: lower total",
+   "way_of_calling": {
+    "mark": 3,
+    "line": "each rule is a test in Python"
+   },
+   "marks": {
+    "docs": 5,
+    "quality": 5,
+    "answers": 5,
+    "people": 2,
+    "rhythm": 5,
+    "size": 5,
+    "exit": 4,
+    "fit": 3,
+    "known": 2
+   },
+   "packages": [
+    {
+     "name": "PyTestArch",
+     "version": "5.1.1",
+     "page": "https://github.com/zyskarch/pytestarch",
+     "maker": "PyPI: zyskarch",
+     "safety_score": null,
+     "brings": 1
+    }
+   ]
+  }
+ ],
+ "sensitivity": "the choice stays the same when any weight moves by 10 points",
+ "measured": "not measured in the trial; its tests and the checks of every pull request prove that it works",
+ "accepted_risk": "none new: it is a test tool, never in the app",
+ "exit_plan": "cost of a change: 5 of 5 (5 = cheap); then the next option of this list",
+ "revisit_when": "closed by its makers, a weakness without repair, or a rule it cannot say",
+ "matrix": "docs/stack/decision-matrix.json",
+ "generated_by": "tools/stack/gen_decisions.py"
+}
