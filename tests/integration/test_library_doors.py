@@ -138,6 +138,27 @@ def test_every_version_of_the_android_build_stands_in_the_catalog():
     assert {a or b for a, b in used} == set(book["versions"])
 
 
+def test_a_missing_or_wrong_version_stops_the_build():
+    """Every version is read by one function of the settings file, which stops with the name of the entry."""
+    text = (ROOT / "apps/frontend/android/settings.gradle.kts").read_text(encoding="utf-8")
+    catalog = (ROOT / "apps/frontend/android/gradle/libs.versions.toml").read_text(encoding="utf-8")
+    rule = (
+        re.search(r'requireNotNull\(Regex\("(.+)"\)\.find\(catalog\)\)', text)[1]
+        .replace('\\"', '"')
+        .replace("\\\\", "\\")
+    )
+    asked = set(re.findall(r'version version\("(\w+)"\)', text)) | set(
+        re.findall(r'"(\w+)"', re.search(r"listOf\((.+?)\)\.forEach", text)[1])
+    )
+    assert asked == set(tomllib.loads(catalog)["versions"])
+    assert "has no true version for $name" in text
+    for name in asked:
+        line = rule.replace("$name", name)
+        assert re.search(line, catalog), name
+        for wrong in ("", f'{name} = ""', f'{name} = "new"', f"{name} = 9"):
+            assert not re.search(line, re.sub(rf"(?m)^{name} = .*$", wrong, catalog)), wrong
+
+
 def test_a_version_in_a_build_file_is_seen():
     for line in (
         'id("com.android.application") version "9.1.0"',
