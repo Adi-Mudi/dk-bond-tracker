@@ -14,6 +14,10 @@ Reused: <!-- the existing functions, classes or components this change reuses �
 
 New, raised or removed: <!-- none — or the package and its record in docs/stack/library-changes.json: what we already have was looked at first, the page, who proposed it (also an AI), the approval; tracking-check reads the record -->
 
+## Records
+
+Records: <!-- write here "changed", or one reason of docs/build/change-rules.json: none, tests only, read at 1a2b3c4 (the newest commit). Reasons: no visible change · tests only · build or pipeline only · record typo only. The reviewer reads the change and says if the reason is true -->
+
 ## Issue
 
 Closes #  <!-- exactly one issue with the filled change form and the approval; every commit names its number (#570) -->

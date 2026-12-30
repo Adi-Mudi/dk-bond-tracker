@@ -25,6 +25,8 @@ The days are the days with commits. When the work grows, raise the size in the i
 
 **The approval is clear, not only yes.** It has six parts: the request in the Developer's own words, what is there today, what will be different, why, what was agreed and what was not, and the date.
 
+**Code and its records change together.** `docs/build/change-rules.json` says which record belongs to which code; `config/scripts/check_records.py` stops a pull request without it. A change that needs no record says so in its text with one of four reasons and the newest commit: `Records: none, tests only, read at 1a2b3c4`. The reviewer reads the change and says if the reason is true; the owner of the release reads all reasons in the release text, and a wrong one opens the change again and corrects a rule.
+
 `config/scripts/check_change.py` checks all of this in every pull request (`tracking-check`) and once a day for what was left open after a merge. `--form` prints the empty form, `--issue 570` checks an issue before the first commit.
 
 The rules: [source](docs/source-policy.json), [code](docs/coding-standards.json), [review](docs/review-checklist.json).

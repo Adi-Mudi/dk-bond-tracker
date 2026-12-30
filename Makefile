@@ -65,6 +65,7 @@ check:   ## records, locks, versions and folders
 	$(PY) tools/stack/check_stack.py --lock
 	$(PY) tools/stack/check_library_changes.py
 	$(PY) config/scripts/check_supply_chain.py
+	$(PY) config/scripts/check_records.py --rules
 	$(PY) tools/build-plan/check_kit.py
 	$(PY) tools/build-plan/kit_audit.py check
 	$(PY) tools/build-plan/check_build_records.py

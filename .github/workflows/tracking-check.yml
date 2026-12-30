@@ -46,3 +46,9 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           NUMBER: ${{ github.event.pull_request.number }}
         run: python3 -B config/scripts/check_change.py --pull "$NUMBER" --base "$BASE"
+      - name: The records of the changed code changed too
+        if: ${{ !cancelled() && github.event_name == 'pull_request' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NUMBER: ${{ github.event.pull_request.number }}
+        run: python3 -B config/scripts/check_records.py --pull "$NUMBER" --base "$BASE"
