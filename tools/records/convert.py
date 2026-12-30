@@ -27,7 +27,7 @@ UNTOUCHED = re.compile(
     r"^legacy/|^tools/workshop-kit/|(^|/)CHANGELOG\.md$|^contracts/openapi\.yaml$|^contracts/schemas/|^design/db/erd/|^contracts/paths/|^(?!design/db/).*/locks/|(^|/)(lock-record|be-lock)\.json$"
     r"|^tools/records/|^docs/reviews/kit-audit/\d|^design/frontend/stitch/confirmed/|/generated/|^contracts/changelog\.json$"
 )
-TOKEN = re.compile(r"[\w.][\w./-]*\.(?:md|csv|txt)\b")
+TOKEN = re.compile(r"[\w.][\w./-]*\.(?:md|csv|txt)\b|(?:[\w.-]+/)*(?:app-navigation|checkpoints)\.yaml\b")
 QUOTED = re.compile(r"\bgit (?:log|show|blame) [^|`\"\n]*\Z")   # a command somebody ran on the old file: its answer belongs to that name
 WORDS = "records-kept-as-json"
 GENERATED = {
@@ -41,6 +41,11 @@ GENERATED = {
         "field-mapping.csv", "backward-trace.csv", "business-rules.csv", "gap-log.csv", "coverage-report.md")),
     "tools/db-physical/p8_measure.py": ("design/db/physical/P8_measured_baseline.md",),
     "tools/be-design/gen_coverage.py": ("design/backend/inputs/coverage.csv", "design/backend/inputs/coverage-report.md"),
+    "docs/reviews/requirements/gen_traceability.py": ("docs/planning/traceability-matrix.csv",),
+    "docs/reviews/requirements/gen_domain_model.py": ("docs/planning/domain-model.md",),
+    "docs/reviews/requirements/gen_nfr_requirements.py": ("docs/planning/non-functional-requirements.md",),
+    "docs/reviews/requirements/gen_security_requirements.py": ("docs/planning/security-requirements.md",),
+    "docs/reviews/requirements/gen_handoff_files.py": tuple(f"docs/planning/{n}.csv" for n in ("feature-inventory", "component-inventory", "feature-component-map")),
     "tools/be-design/gen_verification_trace.py": ("design/backend/output-gate/verification-trace.csv",),
 }
 WRITER = {name: program for program, names in GENERATED.items() for name in names}
@@ -55,33 +60,13 @@ def tracked():
     return sorted(f for f in {*git("ls-files", "-co", "--exclude-standard").splitlines(), *new} if (ROOT / f).is_file())
 
 
-def record_of(name, text, day):
-    kind = {"csv": "table", "txt": "plain"}.get(name.rsplit(".", 1)[1], "document")
-    body = rt.body_of(text, kind)
-    first = next((b["heading"] for b in body.get("blocks", []) if "heading" in b), None)
-    stem = name.rsplit(".", 1)[0]
-    written = WRITER.get(name)
-    title = first or Path(stem).name.replace("-", " ").replace("_", " ").capitalize()
-    return {
-        "$schema": rt.SCHEMA,
-        "id": rt.id_of(name),
-        "title": title[:300],
-        "version": f"1.0.0+{WORDS}" if written else f"1.0.0-dev.1+{WORDS}",
-        "status": rt.status_of(name),
-        "owner": rt.OWNER,
-        "updatedOn": day,
-        **({"generated_by": written} if written else {}),
-        **body,
-    }
-
-
 def convert(name):
     with (ROOT / name).open(encoding="utf-8", newline="") as file:
         text = file.read()
     new = name.rsplit(".", 1)[0] + ".json"
     if (ROOT / new).exists():
         raise SystemExit(f"{new} exists already")
-    record = record_of(name, text, git("log", "-1", "--format=%cs", "--", name).strip())
+    record = rt.new(name, text, WORDS, git("log", "-1", "--format=%cs", "--", name).strip(), WRITER.get(name))
     (ROOT / new).write_text(rt.dump(record), encoding="utf-8")
     if rt.text(ROOT / new) != text:
         raise SystemExit(f"{name}: the text does not come back unchanged")
@@ -108,7 +93,9 @@ def finder(moves):
             if full in there:
                 return None
             if full in moves:
-                return word.rsplit(".", 1)[0] + ".json"
+                return word.rsplit(".", 1)[0] + "." + moves[full].rsplit(".", 1)[1]
+        if word.endswith("glossary.md"):
+            return None
         fits = [old for old in by_name.get(word.split("/")[-1], []) if old.endswith("/" + word.lstrip("./"))]
         alone = "/" not in word and word not in names_left
         return word.rsplit(".", 1)[0] + ".json" if len(fits) == 1 or (fits and alone) else None
@@ -255,7 +242,7 @@ def main(args):
     moves = json.loads(MOVES.read_text(encoding="utf-8")) if MOVES.exists() else {}
     if args != ["--paths"]:
         for name in tracked():
-            if name.endswith((".md", ".csv", ".txt")) and not KEEP.search(name) and any(name == a or name.startswith(a.rstrip("/") + "/") for a in args):
+            if name.endswith((".md", ".csv", ".txt")) and name != "docs/planning/glossary.md" and not KEEP.search(name) and any(name == a or name.startswith(a.rstrip("/") + "/") for a in args):
                 moves[name] = convert(name)
         MOVES.write_text(json.dumps(moves, indent=0) + "\n", encoding="utf-8")
     changed = correct_paths(moves)

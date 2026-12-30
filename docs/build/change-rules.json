@@ -1,7 +1,7 @@
 {
  "id": "change-rules",
  "title": "This code changes, so this record changes in the same pull request",
- "version": "0.1.0-dev.5+a-test-that-refuses",
+ "version": "0.1.0-dev.6+records-kept-as-json",
  "date": "2026-12-30",
  "owner": "Claude (tech lead); signed by the Developer",
  "rule": "config/scripts/check_records.py reads this file. In a path, * stands for any text, also for folders. \"records\" is a list of groups: each group needs one changed file. In a group with \"holds\", a changed line of the file must fit these words. In a group with \"numbers\", a changed line of that file must hold such a number, so a criterion or a test case really changed; it must be one of the feature that the commits name. New code folders get their row here in the same pull request.",
@@ -71,10 +71,10 @@
     },
     {
      "one_of": [
-      "docs/specs/FEAT-*.md",
-      "docs/planning/feature-inventory.csv"
+      "docs/specs/FEAT-*.json",
+      "docs/planning/feature-inventory.json"
      ],
-     "numbers": "\\b(?:FR|AC|XC|TC)-\\d+|^[+-]FEAT-\\d{3},"
+     "numbers": "\\b(?:FR|AC|XC|TC)-\\d+|^[+-]\\s*\\[\"FEAT-\\d{3}\""
     }
    ],
    "why": "the user guide describes this app (when its words are still right, its line \"Last checked\" gets the day), and the criterion or the test case says what the owner sees; the release note is made from the feat, fix or perf commit"
@@ -93,20 +93,20 @@
     {
      "one_of": [
       "design/frontend/*",
-      "docs/planning/watchlist-*.md"
+      "docs/planning/watchlist-*.json"
      ]
     },
     {
      "one_of": [
-      "docs/planning/component-inventory.csv"
+      "docs/planning/component-inventory.json"
      ]
     },
     {
      "one_of": [
-      "docs/specs/FEAT-*.md",
-      "docs/planning/feature-inventory.csv"
+      "docs/specs/FEAT-*.json",
+      "docs/planning/feature-inventory.json"
      ],
-     "numbers": "\\b(?:FR|AC|XC|TC)-\\d+|^[+-]FEAT-\\d{3},"
+     "numbers": "\\b(?:FR|AC|XC|TC)-\\d+|^[+-]\\s*\\[\"FEAT-\\d{3}\""
     }
    ],
    "why": "the design page, the list of components, and the criterion or the test case of the feature"
@@ -126,10 +126,10 @@
    "records": [
     {
      "one_of": [
-      "docs/specs/FEAT-*.md",
-      "docs/planning/feature-inventory.csv"
+      "docs/specs/FEAT-*.json",
+      "docs/planning/feature-inventory.json"
      ],
-     "numbers": "\\b(?:FR|AC|XC|TC)-\\d+|^[+-]FEAT-\\d{3},"
+     "numbers": "\\b(?:FR|AC|XC|TC)-\\d+|^[+-]\\s*\\[\"FEAT-\\d{3}\""
     }
    ],
    "why": "the criterion or the test case of the feature: a changed line with its number (FR, AC, XC, TC), or the row of a small feature"
@@ -146,10 +146,10 @@
    "records": [
     {
      "one_of": [
-      "docs/specs/FEAT-*.md",
-      "docs/planning/feature-inventory.csv"
+      "docs/specs/FEAT-*.json",
+      "docs/planning/feature-inventory.json"
      ],
-     "numbers": "\\b(?:FR|AC|XC|TC)-\\d+|^[+-]FEAT-\\d{3},"
+     "numbers": "\\b(?:FR|AC|XC|TC)-\\d+|^[+-]\\s*\\[\"FEAT-\\d{3}\""
     }
    ],
    "why": "the criterion or the test case of the feature: a changed line with its number (FR, AC, XC, TC), or the row of a small feature"
@@ -178,7 +178,7 @@
       "design/backend/*",
       "observability/*",
       "docs/adr/*",
-      "docs/specs/FEAT-*.md"
+      "docs/specs/FEAT-*.json"
      ]
     }
    ],
@@ -321,8 +321,8 @@
      "one_of": [
       "config/README.md",
       "config/env/README.md",
-      "docs/planning/interface-requirements.md",
-      "docs/planning/security-requirements.md",
+      "docs/planning/interface-requirements.json",
+      "docs/planning/security-requirements.json",
       "docs/security/supply-chain.json",
       "design/backend/settings.json",
       "design/backend/runtime-config/*",
@@ -362,7 +362,7 @@
    "records": [
     {
      "one_of": [
-      "docs/planning/interface-requirements.md",
+      "docs/planning/interface-requirements.json",
       "design/integration/*"
      ]
     },
@@ -389,7 +389,7 @@
     {
      "one_of": [
       "design/security/*",
-      "docs/planning/security-requirements.md"
+      "docs/planning/security-requirements.json"
      ]
     },
     {
@@ -524,12 +524,12 @@
    "id": "words",
    "what": "a word of the project",
    "when": [
-    "docs/planning/glossary.csv"
+    "docs/planning/glossary.json"
    ],
    "records": [
     {
      "one_of": [
-      "docs/planning/glossary.md"
+      "docs/planning/glossary.html"
      ]
     }
    ],

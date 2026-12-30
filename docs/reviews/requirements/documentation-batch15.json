@@ -1,19 +1,19 @@
 {
  "id": "requirements-documentation-batch15",
  "title": "Requirements audit (step 4.2) — documentation checklist batch 15, Glossary groups 4 to 7",
- "version": "0.1.2-dev.1+records-kept-as-json",
+ "version": "0.1.2-dev.2+records-kept-as-json",
  "date": "2026-12-18",
  "checklist": "tools/checklists/requirements/02_documentation.json",
  "changed_files": [
-  "docs/planning/glossary.csv: 'Reference bucket (Q13)' removed (used nowhere), 'Legacy ID' deprecated → FEAT-NNN (209 terms)",
+  "docs/planning/glossary.json: 'Reference bucket (Q13)' removed (used nowhere), 'Legacy ID' deprecated → FEAT-NNN (209 terms)",
   "docs/reviews/requirements/gen_glossary.py 1.2.0: deprecated code-style names refused in the living planning documents; rules for renames and the 90-day sweep in glossary.md",
-  "AGENTS.md: new Glossary section pointing agents to docs/planning/glossary.md"
+  "AGENTS.md: new Glossary section pointing agents to docs/planning/glossary.html"
  ],
  "findings": [
   {
    "id": "D15-F-01",
    "severity": "REAL",
-   "what": "the retired names are still used outside the glossary (search of every file except legacy/, review records and the changelog): sources to change by change request — PRD DS-03, DS-04, DS-06 (BondMaster); design/security/security-design.json SEC-05, SEC-16 (5 times); contracts/schemas/bond-master.json and payment.json (schema titles); design/backend/auth-security/auth-detail.json, design/backend/backend_design_overview.html and backend_design_overview.drawio (BondMaster); generated copies that follow their sources — design/backend/inputs/coverage.json, design/db/coverage/requirement-extraction.json, the RTM and docs/planning/traceability-matrix.csv; recorded early input, not changed — design/architecture/dk_bond_tracker_domain_model_v1.json and .puml (BondMaster, PaymentLedgerEntry, AppPrefs, AlertPrefs), which design/architecture/README.md already marks as superseded by the later designs",
+   "what": "the retired names are still used outside the glossary (search of every file except legacy/, review records and the changelog): sources to change by change request — PRD DS-03, DS-04, DS-06 (BondMaster); design/security/security-design.json SEC-05, SEC-16 (5 times); contracts/schemas/bond-master.json and payment.json (schema titles); design/backend/auth-security/auth-detail.json, design/backend/backend_design_overview.html and backend_design_overview.drawio (BondMaster); generated copies that follow their sources — design/backend/inputs/coverage.json, design/db/coverage/requirement-extraction.json, the RTM and docs/planning/traceability-matrix.json; recorded early input, not changed — design/architecture/dk_bond_tracker_domain_model_v1.json and .puml (BondMaster, PaymentLedgerEntry, AppPrefs, AlertPrefs), which design/architecture/README.md already marks as superseded by the later designs",
    "fix": "change requests at each source in the requirements (03 / 04), security (06), interface and back-end follow-ups: PRD wording (with the database coverage CR and back-end relock it triggers), security design CR, contract CR (schema titles), back-end CR (auth detail and design overview); the generated copies then follow",
    "status": "open, scheduled"
   }
@@ -24,7 +24,7 @@
    "id": "4.1",
    "check": "EVERY TERM IS USED SOMEWHERE",
    "verdict": "pass",
-   "where": "docs/planning/glossary.csv",
+   "where": "docs/planning/glossary.json",
    "note": "every term was searched in the living documents (planning, architecture, ADRs, front-end design, locked boards, AGENTS.md): 'Reference bucket (Q13)' was used nowhere and is removed; 'Legacy ID' is kept as deprecated → FEAT-NNN; the rest are used"
   },
   {
@@ -38,28 +38,28 @@
    "id": "4.3",
    "check": "ONE TERM MEANS ONE THING IN ALL DOCUMENTS",
    "verdict": "pass",
-   "where": "docs/planning/glossary.csv",
+   "where": "docs/planning/glossary.json",
    "note": "the overloaded word Watchlist is split (Watchlist (page), Watchlist Entry; the old holding-set sense deprecated); no term is listed twice (check)"
   },
   {
    "id": "4.4",
    "check": "ALIASES AND OVERLOADED WORDS ARE LISTED",
    "verdict": "pass",
-   "where": "docs/planning/glossary.csv Aliases, Replaced by",
+   "where": "docs/planning/glossary.json Aliases, Replaced by",
    "note": "other names are in Aliases (for example Move for Move to Portfolio); retired names point to the official one through Replaced by"
   },
   {
    "id": "4.5",
    "check": "CODE NAMES MAPPED",
    "verdict": "partial",
-   "where": "docs/planning/glossary.csv Code name",
+   "where": "docs/planning/glossary.json Code name",
    "note": "29 terms name their table or column (derived from the data dictionary); the other domain terms and the contract / class names are not mapped yet"
   },
   {
    "id": "4.6",
    "check": "USER-FACING WORDS MATCH THE UI",
    "verdict": "pass",
-   "where": "docs/planning/glossary.csv Audience",
+   "where": "docs/planning/glossary.json Audience",
    "note": "the 36 user-facing terms are kept by hand and are words shown on the locked boards (both auditors checked them in batch 14)"
   },
   {
@@ -81,14 +81,14 @@
    "check": "AI AGENTS USE THE GLOSSARY",
    "verdict": "pass",
    "where": "AGENTS.md (Glossary section)",
-   "note": "NEW: AGENTS.md tells agents to use the official terms of docs/planning/glossary.md and to update it in the same change as a rename"
+   "note": "NEW: AGENTS.md tells agents to use the official terms of docs/planning/glossary.html and to update it in the same change as a rename"
   },
   {
    "id": "4.10",
    "check": "API AND DATABASE NAMES FOLLOW THE GLOSSARY",
    "verdict": "partial",
    "where": "design/db/dictionary.json; contracts/openapi.yaml",
-   "note": "the database tables and columns are the glossary's code forms (17 entity terms), but the contract groups them under other names (bond, bond-master, payment, prefs; domain-model.md §3)"
+   "note": "the database tables and columns are the glossary's code forms (17 entity terms), but the contract groups them under other names (bond, bond-master, payment, prefs; domain-model.json §3)"
   },
   {
    "id": "4.11",
@@ -101,21 +101,21 @@
    "id": "5.1",
    "check": "A RENAME UPDATES THE GLOSSARY IN THE SAME CHANGE",
    "verdict": "partial",
-   "where": "AGENTS.md; docs/planning/glossary.md rules",
+   "where": "AGENTS.md; docs/planning/glossary.html rules",
    "note": "the rule is written in AGENTS.md and the glossary, but no check fails a merge that renames without touching the glossary"
   },
   {
    "id": "5.2",
    "check": "QUARTERLY SWEEP AGAINST CODE, TICKETS AND DOCUMENTS",
    "verdict": "partial",
-   "where": "docs/planning/glossary.md rules",
+   "where": "docs/planning/glossary.html rules",
    "note": "the 90-day sweep is written as a rule (first one due 2027-03-18); none has run yet"
   },
   {
    "id": "5.3",
    "check": "DEPRECATED TERMS KEPT",
    "verdict": "pass",
-   "where": "docs/planning/glossary.csv Status, Replaced by",
+   "where": "docs/planning/glossary.json Status, Replaced by",
    "note": "10 deprecated terms stay listed, each with a replacement the check finds in the glossary"
   },
   {
@@ -129,14 +129,14 @@
    "id": "6.2",
    "check": "SYNONYM DRIFT",
    "verdict": "partial",
-   "where": "domain-model.md §3 names across the layers",
+   "where": "domain-model.json §3 names across the layers",
    "note": "the error is present: the screens say bond, the contract bond / bond-master, the database bond_position / bond_instrument (mapped, not yet one name)"
   },
   {
    "id": "6.3",
    "check": "GLOSSARY STARTED LATE",
    "verdict": "partial",
-   "where": "glossary.csv history; D14-F-01, D15-F-01",
+   "where": "glossary.json history; D14-F-01, D15-F-01",
    "note": "the error is present in part: the glossary kept the retired app's words until 2026-12-18 and the PRD, security design and contract still carry some"
   },
   {
@@ -150,7 +150,7 @@
    "id": "7.2",
    "check": "EXIT TICKS",
    "verdict": "partial",
-   "where": "docs/planning/glossary.md",
+   "where": "docs/planning/glossary.html",
    "note": "not baselined yet: the requirements baseline (step 4.3) tags it"
   }
  ],

@@ -1,4 +1,3 @@
-import csv
 import json
 import os
 import re
@@ -9,6 +8,9 @@ import tempfile
 import unittest
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
+sys.path.insert(0, os.path.join(ROOT, "tools", "records"))
+import record_text as rt  # noqa: E402 - the folder stands in the path only now
+
 CHECK = os.path.join(ROOT, "tools", "build-plan", "check_feature_checklists.py")
 RECORD = "docs/build/features/FEAT-009/contract-build.json"
 
@@ -80,7 +82,7 @@ class FeatureChecklistCheck(unittest.TestCase):
                     continue
                 os.makedirs(os.path.dirname(dst), exist_ok=True)
                 (shutil.copytree if os.path.isdir(src) else shutil.copy)(src, dst)
-            for name in ("docs/build/feature-order.json", "docs/planning/feature-inventory.csv"):
+            for name in ("docs/build/feature-order.json", "docs/planning/feature-inventory.json"):
                 os.makedirs(os.path.dirname(os.path.join(tmp, name)), exist_ok=True)
                 shutil.copy(os.path.join(ROOT, name), os.path.join(tmp, name))
             if lists:
@@ -132,17 +134,16 @@ class FeatureChecklistCheck(unittest.TestCase):
                 d = json.load(open(p, encoding="utf-8"))
                 next(x for x in d["features"] if x["feature"] == "FEAT-010")["status"] = "done"
                 json.dump(d, open(p, "w", encoding="utf-8"))
-                p = os.path.join(tmp, "docs/planning/feature-inventory.csv")
-                rows = list(csv.DictReader(open(p, encoding="utf-8")))
-                next(r for r in rows if r["Feature ID"] == "FEAT-010")["Size"] = size
-                with open(p, "w", encoding="utf-8", newline="") as f:
-                    out = csv.DictWriter(f, rows[0])
-                    out.writeheader()
-                    out.writerows(rows)
+                p = os.path.join(tmp, "docs/planning/feature-inventory.json")
+                book = rt.load(p)
+                number, wanted = book["columns"].index("Feature ID"), book["columns"].index("Size")
+                next(r for r in book["rows"] if r[number] == "FEAT-010")[wanted] = size
+                with open(p, "w", encoding="utf-8") as f:
+                    f.write(rt.dump(book))
             return change
         out = self.run_on(None, lists=done("M"))
         self.assertEqual(out.returncode, 1)
-        self.assertEqual(out.stdout.count("missing, but the feature is done"), 7)
+        self.assertEqual(out.stdout.count("missing, but the feature is done"), 7, out.stdout + out.stderr)
         self.assertEqual(self.run_on(None, lists=done("S")).returncode, 0)
 
     def test_a_new_feature_uses_the_new_kit(self):

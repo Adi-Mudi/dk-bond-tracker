@@ -1,4 +1,4 @@
-// FEAT-009 ISIN lookup + Fetch — the screen half of the acceptance tests (docs/specs/FEAT-009.md §8).
+// FEAT-009 ISIN lookup + Fetch — the screen half of the acceptance tests (docs/specs/FEAT-009.json §8).
 //
 // The engine half is apps/backend/tests/test_feat009_lookup.py.
 @Tags(['feat009'])

@@ -2,7 +2,7 @@
  "$schema": "tools/records/document.schema.json",
  "id": "db-operations-legacy-import",
  "title": "Import of the old app's data (first start after the update)",
- "version": "1.0.0-dev.1+records-kept-as-json",
+ "version": "1.0.0-dev.2+records-kept-as-json",
  "status": "in use",
  "owner": "Claude (tech lead); signed by the Developer",
  "updatedOn": "2026-12-27",
@@ -76,7 +76,7 @@
    "**Missing versus unreadable:** a detail is missing when the old cell is empty (NULL or blank); only then does the Watchlist rule above apply. A value that is there but cannot be read (a date not in the form YYYY-MM-DD or not a real date, an amount or quantity that is not a number or is below 0) is never treated as missing: the bond stays in `legacy-bonds.db`. An amount of 0 is a value, not a missing one (the schema allows 0).",
    "**Stays in `legacy-bonds.db`:** a bond with an unreadable date, amount or quantity, a bond that a rule of the new schema refuses (the alert names the rule), a bond without a valid ISIN, a second unfinished bond of one company (§6), a watched bond of a company with a bought one, a goal without its dates or amount."
   ]},
-  {"text": "Each row that stays is named in one alert, so the owner can add it by hand. Each bought bond that went to the Watchlist because a detail is missing gets one alert too: which bond, and how many recorded payments come in when the owner moves it to the Portfolio. No alert type fits exactly; `fetchFailed` with its own title and message is used (the exact texts are those of `docs/specs/FEAT-236.md` AC-4 and AC-5: title \"Not brought over from the old app\" or \"Please complete this bond\", the message names the ISIN or the goal name, never a row number), so no table changes (PROVISIONAL); `severity` = `Reminder`, `raised_at` = import time, no link to a bond or holding. Payments have no alert of their own: their number is in the alert of their bond."},
+  {"text": "Each row that stays is named in one alert, so the owner can add it by hand. Each bought bond that went to the Watchlist because a detail is missing gets one alert too: which bond, and how many recorded payments come in when the owner moves it to the Portfolio. No alert type fits exactly; `fetchFailed` with its own title and message is used (the exact texts are those of `docs/specs/FEAT-236.json` AC-4 and AC-5: title \"Not brought over from the old app\" or \"Please complete this bond\", the message names the ISIN or the goal name, never a row number), so no table changes (PROVISIONAL); `severity` = `Reminder`, `raised_at` = import time, no link to a bond or holding. Payments have no alert of their own: their number is in the alert of their bond."},
   {"heading": "5. Proof and tests", "level": 2},
   {"text": "**Design proof:** `design/db/verification/legacy_import_proof.py` fills the old tables (`legacy/src/db.py`) with every case of §4, imports them into the real new schema with all its triggers, stops the start sequence after each of its steps and starts again. Result 2026-12-20: OK, the same 7 bonds, 7 payments and paise total after each stop, no second import, no token left in the old file."},
   {"text": "**Tests of the app (written before its code):** update 1.0.8, 1.0.9 and 1.0.12 → new app on Android 9 and the newest Android; counts and paise totals equal; a kill at every step; a second start imports nothing twice; an empty old database; every case of §4; the signature check of the release job against the fingerprint of §1. Last, the Developer's own phone."},

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Non-functional requirements document (requirements checklist 03, non-functional).
 
-GENERATED: docs/planning/non-functional-requirements.md from the ONE source, the locked NFR design
+GENERATED: docs/planning/non-functional-requirements.json from the ONE source, the locked NFR design
 design/nfr/nfr-design.json (baseline_nfr_register + overview_2026_12 + performance / reliability parts). The register
 keeps its records; this file is the requirements-level view the checklist asks for: quality goals first, quality tree,
 one measurable form, reference conditions, trade-offs, then one table per ISO/IEC 25010:2023 category with ID,
@@ -18,7 +18,7 @@ import record_text as rt
 ROOT = pathlib.Path(__file__).resolve().parents[3]
 SRC = ROOT / "design/nfr/nfr-design.json"
 LOCK = ROOT / "design/nfr/lock-record.json"
-OUT = ROOT / "docs/planning/non-functional-requirements.md"
+OUT = ROOT / "docs/planning/non-functional-requirements.json"
 VERSION = "0.3.1-dev.7+app-size-budget"
 DATE = "2026-12-27"
 OWNER_ROLE = {
@@ -71,7 +71,7 @@ TOPICS = [  # checklist topic -> fields of the locked design that set it (one so
     ("12.4 User error protection", [f"{UA}.principles.error_protection", "NOTE:no error rate per main task is targeted as a number (one user; the UAT walkthrough of NFR-UX-007 records any error it meets)"]),
     ("12.5 Cognitive accessibility", [f"{UA}.interaction.cognitive", f"{UA}.platform.motion_time"]),
     ("13.1 Build and deploy times", ["REC:NFR-MNT-004", f"{CM}.upkeep.delivery"]),
-    ("13.2 Code quality limits", [f"{CM}.code_quality.measures", "NOTE:coverage floors per layer are in docs/planning/test-plan.md §8.1; no duplication limit is set"]),
+    ("13.2 Code quality limits", [f"{CM}.code_quality.measures", "NOTE:coverage floors per layer are in docs/planning/test-plan.json §8.1; no duplication limit is set"]),
     ("13.3 Platform floor", [f"{CM}.support_matrix.devices", f"{CM}.support_matrix.api_levels", f"{CM}.support_matrix.browsers"]),
     ("13.4 Telemetry targets", ["REC:NFR-OBS-001", "REC:NFR-OBS-002"]),
     ("13.5 Delivery performance", [f"{CM}.upkeep.delivery"]),
@@ -93,7 +93,7 @@ LIFECYCLE = [  # how the requirements are written, verified and kept (checklist 
     ("14.6 Solution-free", ["NOTE:six statements name the solution or a design element — NFR-CAP-002 (SQLite single writer with WAL), NFR-REL-006 (WAL recovery), NFR-MNT-002 (a coding rule), NFR-UX-005 (the 5-item bottom bar), NFR-UX-006 (Android Semantics), NFR-FLX-001 (in-place migrations); tools named only in conditions or thresholds are the measuring environment (NFR-MNT-004 pytest / flutter, NFR-REL-001 SQLite writes, NFR-CMP-002 adb update), and NFR-FLX-002's condition still names the retired android-release.yml", "HO:HO-NFR-09"]),
     ("15.1 Must and plan levels", [f"{OV}.levels"]),
     ("16.1 Feature spec notes which targets apply", [f"{VR}.ci.dod", "NOTE:the feature specs are written with the feature-spec checklist (requirements 08); each spec records the categories that apply and any stricter per-feature target"]),
-    ("16.2 Test plan verifies each applicable target", [f"{VR}.plan.matrix", "NOTE:docs/planning/test-plan.md maps every ISO 25010 category to test levels (L1–L6), by NFR prefix (NFR-PERF, NFR-CAP, NFR-UX, NFR-REL, NFR-MNT, NFR-OBS) and by id for the others; the per-record evidence is listed when each RTM row gets its test"]),
+    ("16.2 Test plan verifies each applicable target", [f"{VR}.plan.matrix", "NOTE:docs/planning/test-plan.json maps every ISO 25010 category to test levels (L1–L6), by NFR prefix (NFR-PERF, NFR-CAP, NFR-UX, NFR-REL, NFR-MNT, NFR-OBS) and by id for the others; the per-record evidence is listed when each RTM row gets its test"]),
     ("16.3 Results recorded against the build", [f"{VR}.measurement.environment", f"{VR}.production.retention"]),
     ("16.4 Verification method per NFR", [f"{VR}.rigour.method", "RULE:NFR.4"]),
     ("16.5 Fitness functions in CI", [f"{VR}.ci.perf_budget", f"{VR}.ci.quality_gate", f"{VR}.ci.a11y_gate", f"{CM}.code_quality.fitness"]),
@@ -140,10 +140,10 @@ def topic_text(n, ref, sec, prd, recs, nas):
         missing = [r["id"] for r in recs if not r.get("rationale")]
         return f"{len(recs) - len(missing)} of {len(recs)} records carry a rationale" + (f"; missing: {', '.join(missing)}" if missing else "") + "; the register approver is the Developer (who asked for every number)", "register records (counted)"
     if kind == "COUNT" and rest == "traceability":
-        rows = [r for r in rt.rows(ROOT / "docs/planning/traceability-matrix.csv") if r["Kind"] == "nfr"]
+        rows = [r for r in rt.rows(ROOT / "docs/planning/traceability-matrix.json") if r["Kind"] == "nfr"]
         ids = {r["ID"] for r in rows}
         missing = [r["id"] for r in recs if r["id"] not in ids]
-        return f"{len(rows)} nfr rows in docs/planning/traceability-matrix.csv for {len(recs)} records" + (f"; missing: {', '.join(missing)}" if missing else "; every record has its row"), "docs/planning/traceability-matrix.csv (counted)"
+        return f"{len(rows)} nfr rows in docs/planning/traceability-matrix.json for {len(recs)} records" + (f"; missing: {', '.join(missing)}" if missing else "; every record has its row"), "docs/planning/traceability-matrix.json (counted)"
     if kind == "NOTE":
         return "Note — " + rest, "this document"
     if kind == "OPEN":
@@ -190,8 +190,8 @@ def build():
     a(f"- **Platforms and constraints:** {ov['constraints']}")
     a("- **Minimum Android level, decided 2026-12-20:** Android 9 (API 28), NFR-CMP-001; the same level as the Android area document and the context of use. It is pinned in the build at the first build (HO-NFR-01).")
     a(f"- **Context of use and usage estimates:** {ov['context_of_use']} Users at launch and after 12 months: 1 (the owner; no accounts). Peak concurrency: {perf['capacity']['concurrency']} Region: India.")
-    a(f"- **Laws that set quality floors:** {ov['legal_obligations']} (law screen: `docs/planning/problem.md`).")
-    a(f"- **Stakeholders consulted:** {ov['stakeholders_owners']} Operations, security, support, accessibility and product are all roles of the one owner (`docs/planning/stakeholders.md`); the Developer's rulings are the recorded session (register approver: {reg['approver']}).")
+    a(f"- **Laws that set quality floors:** {ov['legal_obligations']} (law screen: `docs/planning/problem.json`).")
+    a(f"- **Stakeholders consulted:** {ov['stakeholders_owners']} Operations, security, support, accessibility and product are all roles of the one owner (`docs/planning/stakeholders.json`); the Developer's rulings are the recorded session (register approver: {reg['approver']}).")
     a("")
     a("## 2. Order of work")
     a("")
@@ -286,7 +286,7 @@ def build():
             via += f" (NFR-P4 signed {str(signed[0].get('signed_at', ''))[:10]}: the numbers are set)"
         a(f"| {cell(r.get('nfr_prefix'))} | {via} |")
     a("")
-    a("Coverage floors are set once in the Test Plan (`docs/planning/test-plan.md` §8.1, per layer, never one number for the whole product); NFR-MNT-001 keeps the suite green and NFR-MNT-004 is the CI time budget.")
+    a("Coverage floors are set once in the Test Plan (`docs/planning/test-plan.json` §8.1, per layer, never one number for the whole product); NFR-MNT-001 keeps the suite green and NFR-MNT-004 is the CI time budget.")
     a("")
     a("## 11. Sign-off items")
     a("")
@@ -339,7 +339,7 @@ def build():
     a("| Role | Who | Decision | Date |")
     a("|---|---|---|---|")
     for role in ("Product owner", "Architect", "QA lead", "Operations lead"):
-        a(f"| {role} | the Developer (one person holds every role, `docs/planning/stakeholders.md`) | approved — PROVISIONAL, recorded by Claude under the Developer's delegation; final signature at step 6.2 | {DATE} |")
+        a(f"| {role} | the Developer (one person holds every role, `docs/planning/stakeholders.json`) | approved — PROVISIONAL, recorded by Claude under the Developer's delegation; final signature at step 6.2 | {DATE} |")
     a("")
     a("- Every applicable category has a live number and an owner (§3, §9); the sign-off items still open are listed in §11, the handoffs in §14 and §15.")
     a("- Locks: pass 1 `docs/planning/locks/non-functional-pass1-v0.1.0.json`; whole document `docs/planning/locks/non-functional-requirements-v0.3.0.json`. The register itself is locked by `design/nfr/lock-record.json`.")

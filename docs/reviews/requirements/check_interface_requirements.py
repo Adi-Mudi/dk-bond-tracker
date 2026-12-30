@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Check the interface requirements (requirements checklist 04; docs/planning/interface-requirements.md).
+"""Check the interface requirements (requirements checklist 04; docs/planning/interface-requirements.json).
 
   * every inventory id appears in the N² matrix (§5);
   * every arrow of the context diagram carries an IR-NNN id and every id is one inventory row (0 arrows without a row,
@@ -22,7 +22,7 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[3] / "tools/reco
 import record_text as rt
 
 ROOT = pathlib.Path(__file__).resolve().parents[3]
-DOC = ROOT / "docs/planning/interface-requirements.md"
+DOC = ROOT / "docs/planning/interface-requirements.json"
 COLS = ["ID", "Name", "Type", "Direction", "Counterpart and contact", "Our owner", "Criticality (journey that stops)",
         "Highest data class (fields)", "Status", "Detail designed in", "Design ID"]
 FLOW_MAP = {

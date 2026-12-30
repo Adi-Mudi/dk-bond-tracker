@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# The update of an installed older app with data, on an emulator (docs/planning/test-plan.md 9.6).
+# The update of an installed older app with data, on an emulator (docs/planning/test-plan.json 9.6).
 # Usage: config/scripts/update_test.sh <folder with the older source> <apk of the journeys of today>
 # The older app is built from its own source, only with the saved website answers of the journeys.
 set -euo pipefail

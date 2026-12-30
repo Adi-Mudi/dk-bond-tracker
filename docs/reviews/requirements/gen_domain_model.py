@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Domain model (requirements checklist 02 documentation, Domain Model).
 
-Writes docs/planning/domain-model.md from the locked database design, so the model and the database cannot drift:
+Writes docs/planning/domain-model.json from the locked database design, so the model and the database cannot drift:
   design/db/erd/logical_erd.json        tables and their subject area (bounded context)
   design/db/schema.sql                  foreign keys and their delete behaviour
   design/db/dictionary.json               candidate keys (identifiers)
@@ -18,7 +18,7 @@ import record_text as rt
 
 ROOT = Path(__file__).resolve().parents[3]
 P = lambda p: ROOT / p
-OUT = "docs/planning/domain-model.md"
+OUT = "docs/planning/domain-model.json"
 VERSION = "0.3.3-dev.3+true-counts"
 
 AREA_OF_COLOUR = {"#175e7a": "A · Bond reference", "#2f7d4f": "B · Investor positions", "#7a5a17": "C · Notifications",
@@ -130,7 +130,7 @@ def build():
              "", "## 1. Sources and precedence", "",
              "The model is generated from the locked database design: the logical diagram `design/db/erd/logical_erd.json`, `design/db/schema.sql`, the data dictionary `design/db/dictionary.json`, the database glossary `design/db/conceptual/glossary.json` and the conceptual design `design/db/conceptual/conceptual_design.json`. "
              "The early architecture domain model (`design/architecture/dk_bond_tracker_domain_model_v1.json`, 2026-12-02) is kept only as the recorded input of the database design; where the two differ, this model and the database design win. "
-             "The meaning of every domain term is in `docs/planning/glossary.csv` and in the database glossary.", "",
+             "The meaning of every domain term is in `docs/planning/glossary.json` and in the database glossary.", "",
              "## 2. Bounded contexts and context map", "",
              "One app, one owner, one database on the phone: the four contexts are the subject areas of the locked database design. They share one database and talk only through the engine's services, never by reaching into another context's tables from the screens.", "",
              "| Context | Entities | Who writes |", "|---|---|---|"]

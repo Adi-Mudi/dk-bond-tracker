@@ -21,7 +21,7 @@ import record_text as rt
 
 ROOT = Path(__file__).resolve().parents[2]
 REPO = "Adi-Mudi/dk-bond-tracker"
-FILE, MATRIX = "docs/build/change-links.json", "docs/planning/traceability-matrix.csv"
+FILE, MATRIX = "docs/build/change-links.json", "docs/planning/traceability-matrix.json"
 BRANCH = "origin/feat"
 NUMBER = re.compile(r"\b[A-Z]+(?:-[A-Z]+)*-[A-Z]?\d+\b")
 ROW = re.compile(r"^### Row of the traceability matrix\s*\n+(.+)", re.M)

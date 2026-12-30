@@ -1,15 +1,15 @@
 {
  "id": "requirements-documentation-batch03",
  "title": "Requirements audit (step 4.2) — documentation checklist batch 3, Feature Inventory groups 1 to 3",
- "version": "0.1.2-dev.1+records-kept-as-json",
+ "version": "0.1.2-dev.2+records-kept-as-json",
  "date": "2026-12-18",
  "checklist": "tools/checklists/requirements/02_documentation.json",
  "changed_files": [
-  "docs/planning/feature-inventory.csv: now the source; 21 columns; 226 screen features + 9 engine features (FEAT-231..239); Status in the fixed vocabulary, old review notes in Checked",
+  "docs/planning/feature-inventory.json: now the source; 21 columns; 226 screen features + 9 engine features (FEAT-231..239); Status in the fixed vocabulary, old review notes in Checked",
   "docs/planning/feature-inventory.html: table and header line generated from the CSV (screen features only); FI.1 file decision updated",
   "docs/reviews/requirements/gen_handoff_files.py 1.1.0: derived columns, validation, the HTML view",
-  "docs/planning/handoff-record.md 0.3.0: §3, §4 and new §8 (columns and rules)",
-  "docs/planning/open-questions.md 0.2.0: OQ-12 size, OQ-13 success measures"
+  "docs/planning/handoff-record.json 0.3.0: §3, §4 and new §8 (columns and rules)",
+  "docs/planning/open-questions.json 0.2.0: OQ-12 size, OQ-13 success measures"
  ],
  "side_effect_check": "the back-end tools read feature-inventory.html as their list of page features (tools/be-design/gen_coverage.py, gen_plans.py): the view keeps the 226 screen features with the same first four columns, so both stay fresh; the engine features stay in the CSV",
  "findings": [],
@@ -19,7 +19,7 @@
    "id": "1.1",
    "check": "HANDOFF PLAN IN FORCE",
    "verdict": "pass",
-   "where": "docs/planning/handoff-record.md §2, §3",
+   "where": "docs/planning/handoff-record.json §2, §3",
    "note": "order and output locations recorded (batch 1, rows 2.1 and 2.4)"
   },
   {
@@ -33,49 +33,49 @@
    "id": "2.1",
    "check": "ONE LIVING FILE FOR THE WHOLE APP",
    "verdict": "pass",
-   "where": "docs/planning/feature-inventory.csv; docs/planning/feature-inventory.html (FI.1)",
+   "where": "docs/planning/feature-inventory.json; docs/planning/feature-inventory.html (FI.1)",
    "note": "FIXED: the CSV is now the one living file (235 rows, all columns); the HTML is a generated view of the screen features; before, the HTML was the source and the CSV a copy"
   },
   {
    "id": "2.2",
    "check": "COLUMNS FIXED",
    "verdict": "pass",
-   "where": "docs/planning/feature-inventory.csv; docs/planning/handoff-record.md §8",
+   "where": "docs/planning/feature-inventory.json; docs/planning/handoff-record.json §8",
    "note": "all ten columns present (Feature ID, Name, description, Page, Depends On, Priority, Status, Source, Owner, Release slice), plus the planning columns"
   },
   {
    "id": "2.3",
    "check": "PRIORITY IS SET BEFORE BUILD ORDER",
    "verdict": "partial",
-   "where": "docs/planning/feature-inventory.csv Priority; open-questions OQ-02",
+   "where": "docs/planning/feature-inventory.json Priority; open-questions OQ-02",
    "note": "every row shows '—': the MoSCoW decision with the Developer is open; the map already carries a build order (1 to 9) that was set without priorities, so it is not final"
   },
   {
    "id": "2.4",
    "check": "STATUS VOCABULARY",
    "verdict": "pass",
-   "where": "docs/planning/feature-inventory.csv Status; gen_handoff_files.py validate()",
+   "where": "docs/planning/feature-inventory.json Status; gen_handoff_files.py validate()",
    "note": "FIXED: Draft, Approved, Built, Verified, Deferred, Retired only (233 Draft, 2 Deferred); the old 'audited (…)' review notes moved to the column Checked; the check fails on any other value"
   },
   {
    "id": "2.5",
    "check": "IDS NEVER REUSED",
    "verdict": "pass",
-   "where": "docs/planning/feature-inventory.csv; gen_handoff_files.py RESERVED",
+   "where": "docs/planning/feature-inventory.json; gen_handoff_files.py RESERVED",
    "note": "no feature retired yet; the next free number was used for the new engine features (FEAT-231); FEAT-227..230 are held for the proposals and the check fails if they are used"
   },
   {
    "id": "2.6",
    "check": "STORY MAP BUILT",
    "verdict": "partial",
-   "where": "docs/planning/feature-inventory.csv Release slice",
+   "where": "docs/planning/feature-inventory.json Release slice",
    "note": "release slices exist (v1, held, later), but the features are not laid out along the owner's journey"
   },
   {
    "id": "2.7",
    "check": "PLANNING COLUMNS",
    "verdict": "partial",
-   "where": "docs/planning/feature-inventory.csv; docs/planning/handoff-record.md §8",
+   "where": "docs/planning/feature-inventory.json; docs/planning/handoff-record.json §8",
    "note": "roles, platforms, offline, risk class and feature flag are filled; size and success measure are '—' (OQ-12, OQ-13)"
   },
   {
@@ -89,14 +89,14 @@
    "id": "2.9",
    "check": "REQUIREMENT LINKS",
    "verdict": "partial",
-   "where": "docs/planning/feature-inventory.csv Requirement links",
+   "where": "docs/planning/feature-inventory.json Requirement links",
    "note": "the interface requirements (contract operations) are linked per feature; the NFR and security requirement IDs are not linked per feature"
   },
   {
    "id": "3.1",
    "check": "ONE SENTENCE PER USER ACTION",
    "verdict": "pass",
-   "where": "docs/planning/feature-inventory.csv One-sentence description",
+   "where": "docs/planning/feature-inventory.json One-sentence description",
    "note": "each feature has one When/Then sentence (from the PRD acceptance criteria, FI-7)"
   },
   {
@@ -138,35 +138,35 @@
    "id": "3.7",
    "check": "DEPENDENCIES MAPPED",
    "verdict": "pass",
-   "where": "docs/planning/feature-inventory.csv Depends On",
+   "where": "docs/planning/feature-inventory.json Depends On",
    "note": "36 screen features and 8 of the 9 engine features name the features they need (FEAT-236 first start needs none); the check fails if a Depends On names no feature"
   },
   {
    "id": "3.8",
    "check": "EVERY FEATURE HAS A STABLE ID AND ONE SENTENCE",
    "verdict": "pass",
-   "where": "docs/planning/feature-inventory.csv; docs/planning/feature-inventory.html FI-1..FI-7",
+   "where": "docs/planning/feature-inventory.json; docs/planning/feature-inventory.html FI-1..FI-7",
    "note": "IDs unchanged since 2026-12-02; open questions flagged, not guessed"
   },
   {
    "id": "3.9",
    "check": "RISK CLASS SET",
    "verdict": "pass",
-   "where": "docs/planning/feature-inventory.csv Risk class; docs/planning/handoff-record.md §8",
+   "where": "docs/planning/feature-inventory.json Risk class; docs/planning/handoff-record.json §8",
    "note": "every feature has High (25), Normal (62) or Low (148) by the written rule: Normal now also covers any C/U/D letter in the coverage tables and any outside call (round 1 fix: 19 rows such as FEAT-182, 200, 208, 010, 022, 199, 209, 212 were Low); derived by the tool, waits for the Developer's line check like every row"
   },
   {
    "id": "3.10",
    "check": "OFFLINE BEHAVIOUR DECIDED",
    "verdict": "pass",
-   "where": "docs/planning/feature-inventory.csv Offline",
+   "where": "docs/planning/feature-inventory.json Offline",
    "note": "three values: 188 work offline; 43 need the network only for the outside call (gateways in the locked back-end coverage, plus FEAT-163 Drive backup, and the engine features FEAT-231 and FEAT-237); 4 background jobs need the network and wait while offline (FEAT-233, 234, 235, 238)"
   },
   {
    "id": "3.11",
    "check": "SIZE ESTIMATED",
    "verdict": "partial",
-   "where": "docs/planning/feature-inventory.csv Size; OQ-12",
+   "where": "docs/planning/feature-inventory.json Size; OQ-12",
    "note": "not estimated yet"
   }
  ],

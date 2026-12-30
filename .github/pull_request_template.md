@@ -39,7 +39,7 @@ Feature ID: FEAT-
 - [ ] Documentation: feature spec status Verified; traceability row complete (issue, test file, status Verified, build); changed contract or schema documents updated
 - [ ] Accessibility: automated checks show 0 WCAG 2.2 A / AA failures; text at 200 % stays readable on the changed screens
 - [ ] Performance: the changed operations and screens stay within their NFR budgets
-- [ ] Constraints: no row of `docs/planning/design-constraints.md` is broken (a broken constraint blocks review like a failing test); the feature spec's constraints line names the rows it obeys
+- [ ] Constraints: no row of `docs/planning/design-constraints.json` is broken (a broken constraint blocks review like a failing test); the feature spec's constraints line names the rows it obeys
 - [ ] Product owner: the Developer saw the feature on the staging build and recorded acceptance
 - [ ] Feature flag (flagged features only): flag name, default and removal issue recorded
 

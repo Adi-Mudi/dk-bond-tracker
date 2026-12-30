@@ -32,7 +32,7 @@ class StackChecks(unittest.TestCase):
         files = {w["file"] for c in reg["components"] for w in c["found_in"]} | {c["decision"].split(" (")[0] for c in reg["components"]}
         files |= {"docs/stack/" + f for f in os.listdir(os.path.join(ROOT, "docs/stack"))} | {"docs/adr/" + f for f in os.listdir(os.path.join(ROOT, "docs/adr"))}
         files |= {B + f for f in ("requirements.txt", "requirements-dev.txt", "requirements.lock", "requirements-dev.lock", "requirements-android.lock", "constraints-android.txt")}
-        files |= {"tools/stack/check_stack.py", "tools/stack/gen_decisions.py", "tools/records/record_text.py", "docs/planning/traceability-matrix.csv"}
+        files |= {"tools/stack/check_stack.py", "tools/stack/gen_decisions.py", "tools/records/record_text.py", "docs/planning/traceability-matrix.json"}
         for f in files:
             if os.path.isfile(os.path.join(ROOT, f)):
                 os.makedirs(os.path.dirname(os.path.join(self.dir.name, f)), exist_ok=True)

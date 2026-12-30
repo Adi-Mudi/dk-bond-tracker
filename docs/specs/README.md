@@ -8,20 +8,20 @@
 | Scaffold | `python3 -B docs/reviews/requirements/gen_feature_spec.py FEAT-NNN` writes a new spec with the header and §11 filled from the locked sources |
 | Lint | `python3 -B docs/reviews/requirements/check_feature_specs.py` — 0 errors before any review |
 
-A feature of size S (column Size in `docs/planning/feature-inventory.csv`; limits in `tools/sequence/implementation-flow-checklist.json`, `sizeTiers`) has no spec: its criterion and its test stand in its issue and in its row of the traceability matrix (Developer 2026-12-26).
+A feature of size S (column Size in `docs/planning/feature-inventory.json`; limits in `tools/sequence/implementation-flow-checklist.json`, `sizeTiers`) has no spec: its criterion and its test stand in its issue and in its row of the traceability matrix (Developer 2026-12-26).
 
 The small features of the Watchlist page share four short specs in `docs/planning/watchlist-*.md`, one for each group: criteria and test cases in tables, no 13 sections (order of 2026-12-27, FE-D-34). Each of their test cases has a test with its number, and each test its row; no check reads these four files yet.
 
-This folder holds one feature spec per feature, `docs/specs/FEAT-NNN.md`, read by people and by AI agents. A spec is written in the feature loop: after the Design Gate, before the feature's handoff checklist (requirements checklist 09) and before any code. A template change follows the same rule as any baseline change: a change request, a new template version, approval by the Developer.
+This folder holds one feature spec per feature, `docs/specs/FEAT-NNN.json`, read by people and by AI agents. A spec is written in the feature loop: after the Design Gate, before the feature's handoff checklist (requirements checklist 09) and before any code. A template change follows the same rule as any baseline change: a change request, a new template version, approval by the Developer.
 
 ## 1. Rules
 
-1. **One file per feature.** The file name is the feature code, `FEAT-NNN.md`, exactly as in `docs/planning/feature-inventory.csv` (the one registry of codes) and the traceability matrix. The name never changes.
+1. **One file per feature.** The file name is the feature code, `FEAT-NNN.md`, exactly as in `docs/planning/feature-inventory.json` (the one registry of codes) and the traceability matrix. The name never changes.
 2. **Codes are permanent.** A code is taken from the registry, never typed from memory. It never changes and is never reused. A dropped feature keeps its row and its spec with status Retired; its spec moves to `docs/archive/specs/`.
 3. **Code and title together.** Every place that names a feature writes the code and its plain title side by side (`FEAT-009 ISIN lookup + Fetch`). Other documents point to the spec by code; they never copy its goal or criteria.
 4. **The code travels.** The contract names the feature in `x-feature-ids` on each operation; test files carry the code in their name or first line; every commit that changes the feature names the code in its message.
 5. **Fixed structure.** The metadata header and the 13 body sections below, in this order, with these headings. A section that does not apply says "none" with the reason; no section is left out or empty.
-6. **Glossary words only.** Domain words are terms of `docs/planning/glossary.csv`. A new term is added to the glossary in the same change.
+6. **Glossary words only.** Domain words are terms of `docs/planning/glossary.json`. A new term is added to the glossary in the same change.
 7. **Linked, not copied.** Contract operations, tables, NFR, security, interface and constraint rows are named by their ID and linked; their text is not pasted into the spec.
 8. **No vague words.** The lint refuses the words in its `BANNED` list (for example fast, easy, user-friendly, appropriate, etc., TBD). Numbers carry units.
 9. **AI drafts are marked.** The header field "Drafted by" says when AI tools drafted the spec; the author checks every section before review.
@@ -76,7 +76,7 @@ A table with these rows, in this order:
 
 The scaffold reads only locked or living sources and never invents a value:
 
-- **Front end:** the page and board of the feature inventory; components and their states from `docs/planning/feature-component-map.csv` and `docs/planning/component-inventory.csv`.
+- **Front end:** the page and board of the feature inventory; components and their states from `docs/planning/feature-component-map.json` and `docs/planning/component-inventory.json`.
 - **Contract:** the operations of the locked back-end coverage (`design/backend/inputs/coverage.json`), with method, path and response codes read from `contracts/openapi.yaml`.
 - **Database:** the tables and CRUD letters of the coverage, all in the locked schema `design/db/schema.sql`; a migration is "no" unless the feature adds a table or column.
 - **Back end:** the services of the coverage; every write is one transaction (NFR-CAP-002); every call passes the nonce guard (SEC-15) and the service rules.

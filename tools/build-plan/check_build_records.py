@@ -203,7 +203,7 @@ for sf in sorted(glob.glob(os.path.join(ROOT, "docs/build/step*-checklist-status
         if r["title"] in state and r["status"] != state[r["title"]]:
             P.append(f"{rel} {r['subtab']} {r['id']}: {r['status']}, but the gate says {state[r['title']]} for {r['title']}")
 
-rows = list(rt.rows(os.path.join(ROOT, "docs/planning/feature-inventory.csv")))
+rows = list(rt.rows(os.path.join(ROOT, "docs/planning/feature-inventory.json")))
 inv, src = [x["Feature ID"] for x in rows], {x["Feature ID"]: x for x in rows}
 got = [f["feature"] for f in order["features"]]
 if sorted(got) != sorted(inv):

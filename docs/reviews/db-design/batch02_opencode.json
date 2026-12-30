@@ -2,7 +2,7 @@
  "$schema": "tools/records/document.schema.json",
  "id": "reviews-db-design-batch02_opencode",
  "title": "Batch02 opencode",
- "version": "1.0.0-dev.3+records-kept-as-json",
+ "version": "1.0.0-dev.4+records-kept-as-json",
  "status": "finished",
  "owner": "Claude (tech lead); signed by the Developer",
  "updatedOn": "2026-12-21",
@@ -19,10 +19,8 @@
    "- N/A (4): S4-9.4 (no subscription, offer or rate entity exists; period facts are bond tenor and goal dates, change time kept separately in change_log/instrument_change), S4-9.5 (no sign-in,",
    "  permission change, export (ST-D1 out of scope), admin change or multi-user access exists — single user, no DB logins, governance/access-roles.json), S4-15.1 (no pre-existing as-is schema; model built",
    "  from scratch, legacy bonds.db reference-only with no migration — inputs/inputs_baseline.json §10), S4-15.2 (no existing rows to check; fresh install, all constraints ship in v001)",
-   "3. Findings table"
-  ]},
-  {"heading": "  id       P/F      missing or wrong                                                                 evidence looked at                              suggested fix", "level": 1, "gap": 0},
-  {"text": [
+   "3. Findings table",
+   "#   id       P/F      missing or wrong                                                                 evidence looked at                              suggested fix",
    "1   S4-2.3   FAIL     Prescribed fill order (                                                          design/db/coverage/ (3 files), DESIGN_JOURNEY.  Record the order in design/db/coverage/README.md",
    "                      inventory→CRUD→states→mapping→rules→history→walkthroughs→gap→report) is written  md                                              or mark it N/A with reason",
    "                      nowhere; only 3 of the 9 named artifacts exist",
@@ -127,11 +125,9 @@
    "45  S4-14.2  PARTIAL  Contract/spec change impact recorded before acceptance (L5 C1–C4 →               L5_validation.json §6–§7, PSRS changelog          Record the pre-release exception (all in v001)",
    "                      contract_flags, G1–G4 → DBC-34..36); changeset impact only exists post-release",
    "46  S4-15.3  PARTIAL  After L6/P7 fixes all generated docs regenerated (--check clean) and README re-  gen_docs.py --check, coverage/README.md         Re-run and log after this batch's fixes",
-   "                      reported, but targets not yet met (94.3 %) and no full S4 re-run record"
-  ], "gap": 0},
-  {"lines": [
+   "                      reported, but targets not yet met (94.3 %) and no full S4 re-run record",
    "4. Counts: PASS 39 · PARTIAL 42 · FAIL 4 · N/A 4 (total 89)",
    "TAG: DB-CHECKLIST-B2-OC FAIL"
-  ], "gap": 0}
+  ]}
  ]
 }

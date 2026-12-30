@@ -1,16 +1,16 @@
 #!/usr/bin/env python3
 """Traceability matrix (requirements checklist 02 documentation, Traceability).
 
-docs/planning/traceability-matrix.csv is ONE living file with a row for every feature and every requirement of
+docs/planning/traceability-matrix.json is ONE living file with a row for every feature and every requirement of
 every kind. The tool rebuilds every column from its source on every run; nothing is typed into the matrix by hand:
 
-  feature      docs/planning/feature-inventory.csv  (+ components, operations, tables from feature-component-map.csv)
+  feature      docs/planning/feature-inventory.json  (+ components, operations, tables from feature-component-map.json)
   requirement  docs/planning/dk_bond_tracker_global_rtm_20261130.json  (attributes from the PRD and the core data rules)
   nfr          design/nfr/nfr-design.json  baseline NFR register
   security     design/security/security-design.json  security requirements SEC-nn
   interface    design/integration/catalog.json  outside interfaces IF-EXT-nnn (design seams)
-               docs/planning/interface-requirements.md  interface requirements IR-NNN (§4 inventory, §10 proof)
-  constraint   docs/planning/design-constraints.md  design constraints DC-NNN (§3 registry)
+               docs/planning/interface-requirements.json  interface requirements IR-NNN (§4 inventory, §10 proof)
+  constraint   docs/planning/design-constraints.json  design constraints DC-NNN (§3 registry)
 
   Test file            the tests that name the number, or a test case (TC-n) whose row in a spec names it, or the tests of a
                        feature that a spec links to it (row "Linked requirements")
@@ -34,21 +34,21 @@ import record_text as rt
 
 
 def spec_cases(fid):
-    """The test cases of the feature's spec (docs/specs/FEAT-NNN.md §8), or the note that the spec comes in the feature loop."""
-    p = Path(__file__).resolve().parents[3] / "docs/specs" / f"{fid}.md"
+    """The test cases of the feature's spec (docs/specs/FEAT-NNN.json §8), or the note that the spec comes in the feature loop."""
+    p = Path(__file__).resolve().parents[3] / "docs/specs" / f"{fid}.json"
     if not p.exists():
-        for group in sorted(P("docs/planning").glob("watchlist-*.md")):  # a short spec that holds several features
+        for group in sorted(P("docs/planning").glob("watchlist-*.json")):  # a short spec that holds several features
             ids = [int(n) for n in re.findall(r"^\| " + re.escape(fid) + r"\.TC-(\d+) \|", rt.text(group), re.M)]
             if ids: return f"{fid}.TC-{min(ids)} … TC-{max(ids)} (docs/planning/{group.name})"
         own = "".join(rt.text(t) for t in (P("apps/frontend/test")).rglob(f"{fid.replace('-', '').lower()}_*.dart"))
         ids = [int(n) for n in re.findall(r"\bTC-(\d+)", own)]
         return f"{fid}.TC-{min(ids)} … TC-{max(ids)} (size S: in the tests)" if ids else "— (written with the feature spec)"
     ids = [int(n) for n in re.findall(r"^\| " + re.escape(fid) + r"\.TC-(\d+) \|", rt.text(p), re.M)]
-    return f"{fid}.TC-{min(ids)} … TC-{max(ids)} (docs/specs/{fid}.md §8)" if ids else "— (written with the feature spec)"
+    return f"{fid}.TC-{min(ids)} … TC-{max(ids)} (docs/specs/{fid}.json §8)" if ids else "— (written with the feature spec)"
 
 ROOT = Path(__file__).resolve().parents[3]
 P = lambda p: ROOT / p
-OUT = "docs/planning/traceability-matrix.csv"
+OUT = "docs/planning/traceability-matrix.json"
 VERSION = "1.5.0+feature-spec-test-cases"
 
 COLS = ["ID", "Kind", "Requirement version", "Description", "Source", "Design element", "Verification method",
@@ -156,7 +156,7 @@ def fids(text):
 
 
 def specs():
-    return [rt.text(p) for p in [*sorted(P("docs/specs").glob("FEAT-*.md")), *sorted(P("docs/planning").glob("watchlist-*.md"))]]
+    return [rt.text(p) for p in [*sorted(P("docs/specs").glob("FEAT-*.json")), *sorted(P("docs/planning").glob("watchlist-*.json"))]]
 
 
 def linked_requirements(texts):
@@ -245,8 +245,8 @@ def evidence(rows):
 def build():
     rows = []
     # features
-    fmap = {r["Feature ID"]: r for r in rt.rows(P("docs/planning/feature-component-map.csv"))}
-    for f in rt.rows(P("docs/planning/feature-inventory.csv")):
+    fmap = {r["Feature ID"]: r for r in rt.rows(P("docs/planning/feature-component-map.json"))}
+    for f in rt.rows(P("docs/planning/feature-inventory.json")):
         m = fmap.get(f["Feature ID"])
         if m:
             design = f"components {m['Components Used']}; {m['API Endpoint']}; tables {m['DB Table(s)']}"
@@ -291,7 +291,7 @@ def build():
         rows.append({"ID": s["id"], "Kind": "security", "Requirement version": fp(s["text"]),
                      "Description": s["text"], "Source": s.get("maps_to", "—"), "Design element": "design/security/security-design.json controls",
                      "Verification method": VERIFY[s["id"]][0] + " — " + VERIFY[s["id"]][1] + " (Test Plan " + VERIFY[s["id"]][2] + ")",
-                     "Test case": "— (Test Plan " + VERIFY[s["id"]][2] + ")", "Status": "Draft", "Owner": "Developer", "Note": "method from docs/planning/security-requirements.md §13"})
+                     "Test case": "— (Test Plan " + VERIFY[s["id"]][2] + ")", "Status": "Draft", "Owner": "Developer", "Note": "method from docs/planning/security-requirements.json §13"})
     # interfaces
     cat = load("design/integration/catalog.json")
     need = {}
@@ -311,8 +311,8 @@ def build():
                      "Design element": "; ".join(sorted({x.get('wrapper', '—') for x in ss})),
                      "Verification method": "test (contract tests against recorded fixtures, design/integration/fixtures)" + (" and review (privacy and security review, tier 1)" if any(x.get("tier") == "1" for x in ss) else ""),
                      "Test case": "— (Test Plan, interface level)", "Status": "Draft", "Owner": "Developer", "Note": f"{len(ss)} seam(s)"})
-    # interface requirements IR-NNN (docs/planning/interface-requirements.md §4 inventory, §10 proof)
-    ir_doc = rt.text(ROOT / "docs/planning/interface-requirements.md")
+    # interface requirements IR-NNN (docs/planning/interface-requirements.json §4 inventory, §10 proof)
+    ir_doc = rt.text(ROOT / "docs/planning/interface-requirements.json")
 
     def table(section):
         part = ir_doc.split(section, 1)[1].split("\n## ", 1)[0]
@@ -324,12 +324,12 @@ def build():
         s = stm.get(iid, {})
         rows.append({"ID": iid, "Kind": "interface", "Requirement version": fp(*[r.get(k) for k in ("Name", "Type", "Direction", "Highest data class (fields)")], s.get("Protocol, data and direction"), s.get("Failure expectation")),
                      "Description": f"{r['Name']} ({r['Type']}, {r['Direction']})",
-                     "Source": f"docs/planning/interface-requirements.md §4, §10; criticality {r['Criticality (journey that stops)']}",
+                     "Source": f"docs/planning/interface-requirements.json §4, §10; criticality {r['Criticality (journey that stops)']}",
                      "Design element": r["Detail designed in"] + ("" if r["Design ID"] in ("—", "") else f"; seam {r['Design ID']}"),
                      "Verification method": s.get("Proof", "—"),
                      "Test case": "— (Test Plan, interface level)", "Status": "Retired" if r["Status"].startswith("retired") else "Draft", "Owner": "Developer", "Note": f"status: {r['Status']}"})
-    # design constraints DC-NNN (docs/planning/design-constraints.md §3 registry)
-    dc_doc = rt.text(ROOT / "docs/planning/design-constraints.md")
+    # design constraints DC-NNN (docs/planning/design-constraints.json §3 registry)
+    dc_doc = rt.text(ROOT / "docs/planning/design-constraints.json")
     part = dc_doc.split("## 3. Registry", 1)[1].split("\n## ", 1)[0]
     lines = [l for l in part.splitlines() if l.startswith("| ")]
     head = [c.strip() for c in lines[0].strip().strip("|").split("|")]
@@ -338,7 +338,7 @@ def build():
         if not d.get("ID", "").startswith("DC-"):
             continue
         rows.append({"ID": d["ID"], "Kind": "constraint", "Requirement version": fp(d["Constraint"], d["Category"], d["Source"], d["Status"]),
-                     "Description": d["Constraint"], "Source": f"{d['Source']} (category {d['Category']}; docs/planning/design-constraints.md)",
+                     "Description": d["Constraint"], "Source": f"{d['Source']} (category {d['Category']}; docs/planning/design-constraints.json)",
                      "Design element": d["Impact"], "Verification method": d["Verification"],
                      "Test case": "— (review or check named in the registry)", "Status": "Draft", "Owner": "Developer",
                      "Note": f"status: {d['Status']}; review {d['Review date']}"})
@@ -351,7 +351,7 @@ def validate(rows):
     ids = [r["ID"] for r in rows]
     if len(ids) != len(set(ids)):
         errs.append("duplicate ID")
-    feats = {r["Feature ID"] for r in rt.rows(P("docs/planning/feature-inventory.csv"))}
+    feats = {r["Feature ID"] for r in rt.rows(P("docs/planning/feature-inventory.json"))}
     for r in rows:
         if r["Status"] not in STATUS: errs.append(f"{r['ID']}: status {r['Status']!r}")
         for k in COLS:

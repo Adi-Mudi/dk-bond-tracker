@@ -15,8 +15,8 @@ import record_text as rt
 BASELINE = "docs/build/tracking-baseline.json"
 PRD = "docs/planning/dk_bond_tracker_global_prd_20261130.json"
 RTM = "docs/planning/dk_bond_tracker_global_rtm_20261130.json"
-MATRIX = "docs/planning/traceability-matrix.csv"
-INVENTORY = "docs/planning/feature-inventory.csv"
+MATRIX = "docs/planning/traceability-matrix.json"
+INVENTORY = "docs/planning/feature-inventory.json"
 ALIKE = 0.9
 TEST_DIRS = ("apps/backend/tests", "apps/frontend/test", "apps/frontend/integration_test", "tests")
 CONTRACT = ("contracts/openapi", "contracts/schemas/", "contracts/paths/", "contracts/shared")
@@ -179,7 +179,7 @@ def double_numbers(root: Path) -> list[str]:
     )
     out += twice("the feature inventory", [r["Feature ID"] for r in features(root)])
     out += twice("the traceability matrix", [r["ID"] for r in csv.DictReader(read(root, MATRIX).splitlines())])
-    for path in sorted((root / "docs/specs").glob("FEAT-*.md")):
+    for path in sorted((root / "docs/specs").glob("FEAT-*.json")):
         text = rt.text(path)
         out += twice(path.name, re.findall(rf"^(?:\| |\d+\. \**)({path.stem}\.(?:FR|AC|XC|TC)-\d+)\b", text, re.M))
     return out
@@ -204,7 +204,7 @@ def double_words(root: Path) -> dict[str, str]:
 def due_now(root: Path, accepted: set[str]) -> list[str]:
     pairs = [key for key in sorted(accepted) if re.fullmatch(r"[A-Z0-9-]+=[A-Z0-9-]+", key)]
     out = []
-    for path in sorted((root / "docs/specs").glob("FEAT-*.md")):
+    for path in sorted((root / "docs/specs").glob("FEAT-*.json")):
         numbers = expand(rt.text(path)) | {path.stem}
         out += [
             f"{key}: {path.stem} is being built, so this double is solved now: build it once, and close the copy as the same thing"
@@ -232,7 +232,7 @@ def record_gap(fid: str, paths: list[str], small: set[str], new: bool) -> str:
     if not new:
         return ""
     if fid not in small:
-        spec = f"docs/specs/{fid}.md"
+        spec = f"docs/specs/{fid}.json"
         return "" if spec in paths else f"adds to the app and does not change {spec}"
     return "" if MATRIX in paths else f"{fid} has size S: its criterion belongs in its row of {MATRIX}"
 
@@ -269,7 +269,7 @@ def commit_gaps(root: Path, base: str, since: str) -> dict[str, str]:
 def standing_gaps(root: Path) -> dict[str, str]:
     rows, files = matrix_rows(root), test_files(root)
     out = product_gaps(root, set(rows)) | double_words(root)
-    texts = {p.stem: rt.text(p) for p in (root / "docs/specs").glob("FEAT-*.md")}
+    texts = {p.stem: rt.text(p) for p in (root / "docs/specs").glob("FEAT-*.json")}
     for fid in sorted(
         {f"FEAT-{n}" for name in files for n in re.findall(r"feat(\d{3})", Path(name).name)} | set(texts)
     ):

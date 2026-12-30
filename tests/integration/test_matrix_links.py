@@ -70,7 +70,7 @@ def test_a_requirement_gets_the_tests_of_its_test_cases():
 
 def test_the_real_matrix_names_only_files_that_exist_and_is_current():
     rows = matrix.build()
-    assert matrix.to_csv(rows) == (ROOT / matrix.OUT).read_text(encoding="utf-8")
+    assert matrix.to_csv(rows) == matrix.rt.text(ROOT / matrix.OUT)
     named = {f for r in rows for f in r["Test file"].split("; ") if f != "—"}
     assert named
     assert [f for f in named if not (ROOT / f).is_file()] == []

@@ -2,7 +2,7 @@
  "$schema": "tools/records/document.schema.json",
  "id": "reviews-requirements-documentation-batch11-brief",
  "title": "Checklist audit · Requirements (step 4.2) — documentation batch 11 (Domain Model groups 9 to 14, 26 checkpoints)",
- "version": "1.0.0-dev.2+records-kept-as-json",
+ "version": "1.0.0-dev.3+records-kept-as-json",
  "status": "finished",
  "owner": "Claude (tech lead); signed by the Developer",
  "updatedOn": "2026-12-21",
@@ -12,7 +12,7 @@
   {"text": "Repository: `/mnt/Just_Do_It/02_Devp_Soft/01_Adi-Mudi/04_Bonds/01_excel_dashboard` · branch `contract-upgrade` · audit the commit named in the dispatch message."},
   {"heading": "0. Background", "level": 2},
   {"text": "Domain Model groups 1–8 are closed (pass 1 locked). This batch: `tools/checklists/requirements/02_documentation.json` (md5 `451d5b8bb89b150725ab0ef5be1529bf`), sub-tab **Domain Model**, groups 9–14 (checkpoints 9.1–14.3) — the last Domain Model batch.", "gap": 0},
-  {"text": "Changed: `docs/planning/domain-model.md` 0.3.0 — new §9 invariants (the 38 business rules with owner, layer, database object, tests, source), §10 domain events (after-commit callbacks, the outbox, the 8 jobs with trigger, payload, consumer, version), §11 boundaries, §12 retention and delete style, §13 change log; `docs/reviews/requirements/gen_domain_model.py` (those sections; rule owners derived from the database objects, wildcards expanded against `design/db/schema.sql`, a fixed list for rules that name no table; the contract citation count computed). §1–§6 unchanged."},
+  {"text": "Changed: `docs/planning/domain-model.json` 0.3.0 — new §9 invariants (the 38 business rules with owner, layer, database object, tests, source), §10 domain events (after-commit callbacks, the outbox, the 8 jobs with trigger, payload, consumer, version), §11 boundaries, §12 retention and delete style, §13 change log; `docs/reviews/requirements/gen_domain_model.py` (those sections; rule owners derived from the database objects, wildcards expanded against `design/db/schema.sql`, a fixed list for rules that name no table; the contract citation count computed). §1–§6 unchanged."},
   {"heading": "1. What to audit", "level": 2},
   {"text": "The author's verdicts are in `docs/reviews/requirements/documentation-batch11.json` (19 pass, 6 partial, 1 n/a). Look hardest at:", "gap": 0},
   {"points": [
@@ -30,6 +30,6 @@
    {"point": "Delivery: send the complete reply to terminal **t29n** with `hc send t29n \"$(cat <<'REPORT' … REPORT)\"`, then stop.", "mark": "6."}
   ], "gap": 0},
   {"heading": "Round 2", "level": 2},
-  {"text": "AGY's round 1 finding is fixed (`documentation-batch11.json` › `round_1`): `domain-model.md` 0.3.1 §12 now says, from `design/db/governance/retention-and-erasure.json`, that the e-mail address is kept until the owner clears it or uninstalls the app, and that switching e-mail alerts off only stops the sending (consent withdrawn) without deleting the address; the change log has a 0.3.1 entry; row 12.4's note and source follow (verdict pass). Check the sentence against `retention-and-erasure.json` (retention table and \"Consent and withdrawal\"), `PATCH /prefs` in `contracts/openapi.yaml` (emailAddress null clears) and `entities.json`; confirm nothing else changed and re-run every check.", "gap": 0}
+  {"text": "AGY's round 1 finding is fixed (`documentation-batch11.json` › `round_1`): `domain-model.json` 0.3.1 §12 now says, from `design/db/governance/retention-and-erasure.json`, that the e-mail address is kept until the owner clears it or uninstalls the app, and that switching e-mail alerts off only stops the sending (consent withdrawn) without deleting the address; the change log has a 0.3.1 entry; row 12.4's note and source follow (verdict pass). Check the sentence against `retention-and-erasure.json` (retention table and \"Consent and withdrawal\"), `PATCH /prefs` in `contracts/openapi.yaml` (emailAddress null clears) and `entities.json`; confirm nothing else changed and re-run every check.", "gap": 0}
  ]
 }

@@ -88,7 +88,7 @@ DBC = {
  "DBC-43": "BP:D", "DBC-44": "AS:U", "DBC-49": "-FILE", "DBC-50": "BI:R BP:C", "DBC-51": "BI:R BP:CU", "DBC-52": "MD:CRD MT:CRD", "DBC-53": "SA:CRD", "DBC-54": "-UI", "DBC-55": "FJ:CRUD",
  "DBC-H1": "-V11", "DBC-H2": "-V11", "DBC-H3": "-V11", "DBC-H4": "-V11",
 }
-# Features (docs/planning/feature-component-map.csv, FEAT-001..226, FEAT-240 and FEAT-242 to FEAT-250; build order = feature order) → CRUD.
+# Features (docs/planning/feature-component-map.json, FEAT-001..226, FEAT-240 and FEAT-242 to FEAT-250; build order = feature order) → CRUD.
 FEAT = {
  1: TOPBAR, 2: "BP:R WE:R", 3: "WE:R AL:R", 6: "AL:R", 7: "AL:U", 9: FETCH, 10: "FR:R SS:R", 11: "BP:R WE:R HO:R BI:R IC:R",
  12: "BI:R IC:R", 13: "BI:R BP:C", 14: "BI:R", 15: "BI:R", 17: "BI:R", 18: "BP:C", 19: "BP:R", 20: "BP:C",

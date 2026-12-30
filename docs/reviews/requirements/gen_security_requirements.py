@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Security requirements document (requirements checklist 06, security).
 
-GENERATED: docs/planning/security-requirements.md from the ONE source, the locked security design:
+GENERATED: docs/planning/security-requirements.json from the ONE source, the locked security design:
 design/security/security-design.json (baseline plan SEC-01…SEC-20, overview, current alignment, data and transport,
 devsecops), design/security/asvs-l2.json and masvs-l2.json (tailoring), design/security/threat-model.json and risks.json,
 and design/db/governance/classification.json (data inventory). Change the sources, never this file.
@@ -17,7 +17,7 @@ import record_text as rt
 
 ROOT = pathlib.Path(__file__).resolve().parents[3]
 SEC = ROOT / "design/security"
-OUT = ROOT / "docs/planning/security-requirements.md"
+OUT = ROOT / "docs/planning/security-requirements.json"
 VERSION = "0.5.1-dev.1+daily-search"
 DATE = "2026-12-27"
 AREAS = [  # checklist area -> SEC ids whose statement covers it, and the design part that details it
@@ -187,7 +187,7 @@ OBLIG = [  # checklist groups 16 (product obligations), 17 (abuse cases), 18 (ve
     ("18.3 Security acceptance criteria per feature", ["NOTE:rule 1 below; the feature specs are written next (requirements checklist 08)"]),
     ("18.4 Security tests in the test plan", ["NOTE:the test plan §9.2 holds static analysis, dependency and secret scans, the dynamic scan, the nonce test on every operation (the one role), one test per core data rule and the misuse cases T-01 to T-03"]),
     ("18.5 Independent test before first release", [f"{DO}.dynamic.external_check", "NOTE:who does it and at what cost is still open (OQ-10)"]),
-    ("18.6 Traceability rows", ["NOTE:every SEC requirement has a row in docs/planning/traceability-matrix.csv (20 security rows)"]),
+    ("18.6 Traceability rows", ["NOTE:every SEC requirement has a row in docs/planning/traceability-matrix.json (20 security rows)"]),
     ("18.7 Security review for high-risk features", ["NOTE:rule 2 below"]),
     ("18.8 Re-test cadence", [f"{DO}.dynamic.external_check", "NOTE:the outside check is repeated after a major architecture change, but no 12-month repeat is set"]),
     ("18.9 Security requirement coverage measured", ["NOTE:rule 3 below"]),
@@ -261,7 +261,7 @@ def build():
     a("")
     a("## 1. Entry: inputs in hand")
     a("")
-    a("- **Problem and stakeholders:** `docs/planning/problem.md`, `docs/planning/stakeholders.md`.")
+    a("- **Problem and stakeholders:** `docs/planning/problem.json`, `docs/planning/stakeholders.json`.")
     a("- **Regulation screen:**")
     for law, verdict in ov["regulation_check"].items():
         a(f"  - {law}: {cell(verdict)}")

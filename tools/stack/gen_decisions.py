@@ -11,7 +11,7 @@ C = m["criteria"]
 W = [c["weight"] for c in C]
 REG = {c["id"]: c for c in json.load(open(os.path.join(ROOT, "docs/stack/stack-register.json"), encoding="utf-8"))["components"]}
 SPIKE = {i["id"]: i for s in json.load(open(os.path.join(ROOT, "docs/stack/engine-spike.json"), encoding="utf-8"))["sections"] for i in s["items"]}
-KNOWN = {r["ID"] for r in rt.rows(os.path.join(ROOT, "docs/planning/traceability-matrix.csv"))}
+KNOWN = {r["ID"] for r in rt.rows(os.path.join(ROOT, "docs/planning/traceability-matrix.json"))}
 
 
 def requirements(area):

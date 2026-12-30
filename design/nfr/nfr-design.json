@@ -2,7 +2,7 @@
  "id": "dk-bond-tracker-nfr-design",
  "kind": "nfr_design",
  "title": "Non-functional design — DK Bond Tracker",
- "version": "0.8.11-dev.5+records-kept-as-json",
+ "version": "0.8.11-dev.6+records-kept-as-json",
  "date": "2026-12-17",
  "author": "PM (Claude)",
  "status": "draft — PROVISIONAL (Developer approval at the final sign-off)",
@@ -95,7 +95,7 @@
        "metric": "count of shipping rows not Verified",
        "threshold": "0",
        "conditions": "pre-release RTM review",
-       "verification": "inspection of docs/planning/traceability-matrix.csv + Test Plan TP.9/TP.16 gate",
+       "verification": "inspection of docs/planning/traceability-matrix.json + Test Plan TP.9/TP.16 gate",
        "priority": "Must",
        "status": "draft",
        "coverage": "existing — Test Plan TP.9, Issues & Gate closing rule",
@@ -620,7 +620,7 @@
     "routing": [
      {
       "nfr_prefix": "NFR-FS-*",
-      "verify_via": "inspection — traceability-matrix.csv pre-release review (TP.9)"
+      "verify_via": "inspection — traceability-matrix.json pre-release review (TP.9)"
      },
      {
       "nfr_prefix": "NFR-PERF-*",
@@ -1675,7 +1675,7 @@
    "cross_tab": "numbers compared with Database (inputs §7, §14, topology), Back end (inputs, runtime, data-access, async), Security and Integration — all match (A6; batches 2–3 audits). Not yet comparable: System Architecture, Deployment, Observability (checklists 02, 10, 11 not done).",
    "legal": "each duty maps to an NFR: Android platform rules (target API current, 64-bit, 16 KB pages; Play is not used in version 1, ADR-0007) → NFR-CMP-001 + HO-NFR-08; data protection (DPDP personal use) → NFR-SEC-001 (security design) + NFR-OBS-003; accessibility (voluntary WCAG 2.2 AA) → NFR-UX-001…006; APK signing → NFR-FLX-002.",
    "cost": "implied cost: no infrastructure (no server, no paid service), tools free (pytest, ruff, Flutter tooling, GitHub Actions free tier), one reference phone (owned), test time ≈ 1 day per release for the device passes; budget owner: the Developer — approval PROVISIONAL with the signature.",
-   "glossary": "product terms used in the targets are glossary terms in docs/planning/glossary.csv, all active: Data Source, Source Snapshot, Feedback Outbox, Outbox relay, Gateway, Sync (Sync approved PROVISIONAL at this lock). Standard quality terms are expanded once here (abbreviations)."
+   "glossary": "product terms used in the targets are glossary terms in docs/planning/glossary.json, all active: Data Source, Source Snapshot, Feedback Outbox, Outbox relay, Gateway, Sync (Sync approved PROVISIONAL at this lock). Standard quality terms are expanded once here (abbreviations)."
   },
   "risk": {
    "register": "lock-record.json risks NR-01…NR-06 with likelihood, impact and treatment.",
@@ -1726,7 +1726,7 @@
   "measured": [
    "a read of the engine: p95 11 ms, p99 25 ms on the computer with the full data set (docs/build/features/FEAT-009/contract-verification.json)",
    "one question to the database: at most 12.7 ms (design/db/physical/P8_measured_baseline.json)",
-   "storing a Fetch: p95 252.6 ms, longest 282.3 ms on the reference phone (docs/specs/FEAT-237.md TC-33)"
+   "storing a Fetch: p95 252.6 ms, longest 282.3 ms on the reference phone (docs/specs/FEAT-237.json TC-33)"
   ],
   "paths": [
    {

@@ -14,7 +14,7 @@ Entry point for the design layer (ADR-004, community-researched structure · 202
 docs/design/
 ├── README.md                 # this file — entry + reading order
 ├── foundations/
-│   └── themes.md            # 4 locked themes · Nordic Mist PRIMARY · token sources
+│   └── themes.json            # 4 locked themes · Nordic Mist PRIMARY · token sources
 ├── guidelines/
 │   └── overview.md          # routing map → the essentials that hold the rules
 ├── patterns/

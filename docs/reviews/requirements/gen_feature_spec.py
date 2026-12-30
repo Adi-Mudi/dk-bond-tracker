@@ -1,13 +1,14 @@
 #!/usr/bin/env python3
 """Feature spec scaffold (requirements checklist 08, template docs/specs/README.md).
 
-Writes a new docs/specs/FEAT-NNN.md with the metadata header and §11 filled from the locked sources; the author
+Writes a new docs/specs/FEAT-NNN.json with the metadata header and §11 filled from the locked sources; the author
 writes the user story and §1, gets the outline approved (§13), then writes pass 2. The same derivation is used by
 check_feature_specs.py to catch drift between a spec and its sources.
 
     python3 -B docs/reviews/requirements/gen_feature_spec.py FEAT-NNN   # write a new scaffold (never overwrites)
     python3 -B docs/reviews/requirements/gen_feature_spec.py --check    # every feature in the registry derives cleanly
 """
+import datetime
 import hashlib, re, sys
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "tools/records"))
@@ -44,13 +45,13 @@ def load():
     import yaml
     sys.path.insert(0, str(Path(__file__).resolve().parent))
     import gen_handoff_files
-    src = {"inv": {r["Feature ID"]: r for r in rows("docs/planning/feature-inventory.csv")},
-           "map": {r["Feature ID"]: r for r in rows("docs/planning/feature-component-map.csv")},
+    src = {"inv": {r["Feature ID"]: r for r in rows("docs/planning/feature-inventory.json")},
+           "map": {r["Feature ID"]: r for r in rows("docs/planning/feature-component-map.json")},
            "cov": gen_handoff_files.coverage(),  # the same operations as the feature list, never the guess of the coverage
-           "comp": {r["Component ID"]: r for r in rows("docs/planning/component-inventory.csv")},
+           "comp": {r["Component ID"]: r for r in rows("docs/planning/component-inventory.json")},
            "ent": {r["entity"]: r["glossary_term"] for r in rows("design/db/coverage/entities.json")},
            "pii": {(r["table"], r["column"]) for r in rows("design/db/governance/classification.json") if r["personal_data"].startswith("yes")},
-           "terms": {r["Term"] for r in rows("docs/planning/glossary.csv")}}
+           "terms": {r["Term"] for r in rows("docs/planning/glossary.json")}}
     ops = {}
     spec = yaml.safe_load(open(P("contracts/openapi.yaml"), encoding="utf-8"))
     for path, methods in spec["paths"].items():
@@ -330,11 +331,12 @@ def main():
         sys.exit(1 if errs else 0)
     fid = sys.argv[1] if len(sys.argv) > 1 else ""
     if fid not in src["inv"]:
-        sys.exit(f"unknown feature code {fid!r}: take it from docs/planning/feature-inventory.csv")
-    out = P(f"docs/specs/{fid}.md")
+        sys.exit(f"unknown feature code {fid!r}: take it from docs/planning/feature-inventory.json")
+    out = P(f"docs/specs/{fid}.json")
     if out.exists():
         sys.exit(f"{out} exists; a spec is never overwritten — edit it and raise its version")
-    rt.save(out, render(fid, src))
+    day = datetime.datetime.now(datetime.UTC).date().isoformat()
+    out.write_text(rt.dump(rt.new(f"docs/specs/{fid}.md", render(fid, src), "new-feature-spec", day)), encoding="utf-8")
     print(f"written {out.relative_to(ROOT)}")
 
 

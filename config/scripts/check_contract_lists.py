@@ -18,7 +18,7 @@ import record_text as rt
 
 ROOT = Path(__file__).resolve().parents[2]
 SHARED, ERRORS = "contracts/shared-conventions.json", "contracts/errors.json"
-SCREENS, MAP = "design/frontend/screen-operations.json", "docs/planning/feature-component-map.csv"
+SCREENS, MAP = "design/frontend/screen-operations.json", "docs/planning/feature-component-map.json"
 MOST = 3
 NO_PAGE = {"App shell (all pages)", "App frame (contract)", "Essentials"}  # parts of every page, not pages
 

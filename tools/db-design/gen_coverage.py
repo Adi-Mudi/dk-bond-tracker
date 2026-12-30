@@ -5,7 +5,7 @@
 
 Sources (never edited by this tool): requirements (global PRD v1.2, DB requirements v1.6), contract (openapi.yaml +
 schemas), physical ERD (DrawDB snapshot), coverage/requirement_map.py (hand-kept requirement → entity CRUD map),
-feature map (docs/planning/feature-component-map.csv), governance/classification.json, tests (rule → test ids).
+feature map (docs/planning/feature-component-map.json), governance/classification.json, tests (rule → test ids).
 Fill order (S4-2.3): inventory → CRUD matrix → state models → field mapping → business rules → history and audit →
 walk-throughs → gap log → coverage report.
 """
@@ -328,7 +328,7 @@ def inventory():
 # ------------------------------------------------------------------ 3. CRUD matrix (S4-5.x)
 def crud_rows():
     feats = []
-    with rt.opened(P("docs/planning/feature-component-map.csv")) as f:
+    with rt.opened(P("docs/planning/feature-component-map.json")) as f:
         for r in csv.DictReader(f):
             n = int(r["Feature ID"][5:])
             ents, _ = parse(RM.FEAT.get(n, "-UI"))

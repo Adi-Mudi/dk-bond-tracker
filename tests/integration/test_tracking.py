@@ -8,7 +8,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "config" / "scripts"))
 import check_tracking as tracking
 
-SPEC = "docs/specs/FEAT-901.md"
+SPEC = "docs/specs/FEAT-901.json"
 TESTS = "apps/backend/tests/test_feat901_lookup.py"
 FILES = {
     SPEC: "| FEAT-901.FR-001 | The app looks up. | Must | WL-C1 | AC-1 |\n"
@@ -94,7 +94,7 @@ class Tracking(unittest.TestCase):
             (tracking.MATRIX, "WL-C1,—\n", "WL-C1,—\nWL-C1,x\n", "WL-C1: stands 2 times in the traceability matrix"),
             (tracking.PRD, '{"id": "WL-C1", "text": "one"}', '{"id": "WL-C1", "text": "one"}, {"id": "WL-C1", "text": "far"}', "WL-C1: stands 2 times in the PRD"),
             (tracking.RTM, '"rows": [', '"rows": [{"requirement_id": "WL-C1", "requirement_text": "one", "test_case_id": "T"}, ', "WL-C1: stands 2 times in the RTM"),
-            (SPEC, "| FEAT-901.TC-2 |", "| FEAT-901.TC-1 |", "FEAT-901.TC-1: stands 2 times in FEAT-901.md"),
+            (SPEC, "| FEAT-901.TC-2 |", "| FEAT-901.TC-1 |", "FEAT-901.TC-1: stands 2 times in FEAT-901.json"),
         ):
             with self.subTest(wanted):
                 before = (self.root / name).read_text(encoding="utf-8")
@@ -163,7 +163,7 @@ class Tracking(unittest.TestCase):
         self.write("apps/backend/src/a.py", "A = 1\n")
         self.commit("feat(watchlist): FEAT-901 one more thing")
         found = self.found(start)
-        self.assertIn("does not change docs/specs/FEAT-901.md", found)
+        self.assertIn("does not change docs/specs/FEAT-901.json", found)
         self.assertIn("changes the app and no test", found)
 
     def small_feature(self, *files):

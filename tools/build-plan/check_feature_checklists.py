@@ -20,8 +20,8 @@ NAMES = {
 # rows with answer, note and evidence, so nothing changes without a new number here. A new feature never joins this list.
 FINISHED_KIT = "2.5.682"
 FINISHED = {
-    "FEAT-009": "87f5be4cc9b6ee5816f688be7cd5447119a6b745142a40fd6da4f132817fe3b1",
-    "FEAT-236": "1dcb50fe6d25950e865d23e0fe52378afa6e4378255a950f60ca4db5a3c03ecb",
+    "FEAT-009": "14ee6f3cfbefe060995fea0c45b76ff2ffb28069249bd88a3fbf69ab249710e6",
+    "FEAT-236": "b760959143a1e8b09e13811eba4601565c97cf3f9b4e119d16e69fdc6e4c50ea",
 }
 
 # Done before one record for each checklist was asked for (2026-12-23), or part of the frame of all pages.
@@ -135,7 +135,7 @@ def read_json(path):
 
 def complete(problems):
     """A feature that is done has all seven records, each with at least the parts that FEAT-009 answered. Size S has none."""
-    with rt.opened(os.path.join(ROOT, "docs/planning/feature-inventory.csv")) as f:
+    with rt.opened(os.path.join(ROOT, "docs/planning/feature-inventory.json")) as f:
         small = {r["Feature ID"] for r in csv.DictReader(f) if r["Size"] == "S"}
     done = {x["feature"] for x in read_json("docs/build/feature-order.json")["features"] if x["status"] == "done"}
     for feature in sorted(done - small - DONE_WITHOUT_ALL_RECORDS):

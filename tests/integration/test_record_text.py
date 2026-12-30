@@ -156,3 +156,31 @@ def test_every_record_of_the_project_keeps_the_form():
         for table in [record] if "rows" in record else [one for one in record["blocks"] if "rows" in one]:
             assert rt.same_width(table), f"{name}: a row has not one cell for each column"
     assert seen
+
+
+def test_a_plain_report_stays_plain(tmp_path, monkeypatch):
+    monkeypatch.setattr(rt, "ROOT", tmp_path)
+    path = tmp_path / "a.json"
+    path.write_text(rt.dump({**HEAD, **rt.body_of("# | id | verdict |\nwords\n", "plain")}), encoding="utf-8")
+    assert rt.save(path, "# | id | verdict |\nother words\n")
+    assert rt.load(path)["blocks"] == [{"lines": ["# | id | verdict |", "other words"]}]
+
+
+def test_a_page_keeps_the_numbers_of_the_steps():
+    page = rt.page({**HEAD, **rt.body_of("1. a\n\nwords\n\n2. b\n", "document")})
+    assert "<li value=2>b</li>" in page
+
+
+@pytest.mark.parametrize("end", [".csv", ".md"])
+def test_an_older_commit_may_hold_the_old_file(monkeypatch, end):
+    monkeypatch.setattr(rt, "git", lambda _, name: "ID,Status\n" if name == f"HEAD:docs/a{end}" else None)
+    assert rt.text_at("HEAD", "docs/a.json") == "ID,Status\n"
+    with pytest.raises(FileNotFoundError):
+        rt.text_at("HEAD", "docs/b.json")
+
+
+def test_a_file_that_moved_is_found_by_its_old_name(tmp_path):
+    (tmp_path / "map.json").write_text("{}", encoding="utf-8")
+    (tmp_path / "notes.json").write_text("{}", encoding="utf-8")
+    assert rt.now("map.yaml", tmp_path) == "map.json"
+    assert rt.now("notes.md", tmp_path) == "notes.md", "an ordinary JSON file is not the old text"

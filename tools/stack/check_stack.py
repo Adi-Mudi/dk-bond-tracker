@@ -22,7 +22,7 @@ def text(path):
         return f.read()
 
 
-KNOWN = {r["ID"] for r in csv.DictReader(text("docs/planning/traceability-matrix.csv").splitlines())}
+KNOWN = {r["ID"] for r in csv.DictReader(text("docs/planning/traceability-matrix.json").splitlines())}
 
 
 def pins(path):

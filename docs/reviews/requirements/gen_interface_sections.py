@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generated parts of docs/planning/interface-requirements.md (requirements checklist 04, groups 8 and 10).
+"""Generated parts of docs/planning/interface-requirements.json (requirements checklist 04, groups 8 and 10).
 
 Fills two marked blocks from their one source, never by hand:
   * §9 Counterpart facts per interface — contracts/third_party_contract.json (vendor table, sandbox, quota, error
@@ -16,7 +16,7 @@ import record_text as rt
 
 
 ROOT = pathlib.Path(__file__).resolve().parents[3]
-DOC = ROOT / "docs/planning/interface-requirements.md"
+DOC = ROOT / "docs/planning/interface-requirements.json"
 BLOCKS = ("counterparts", "data")
 IR_VENDORS = {  # IR row -> vendor rows of the third-party contract; every other vendor is a bond website (IR-003)
     "IR-004": ["Google Sign-In / Gmail API"],

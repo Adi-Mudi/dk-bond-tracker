@@ -1,4 +1,4 @@
-"""FEAT-009 ISIN lookup + Fetch — the engine half of the acceptance tests (docs/specs/FEAT-009.md §8).
+"""FEAT-009 ISIN lookup + Fetch — the engine half of the acceptance tests (docs/specs/FEAT-009.json §8).
 
 Written first (kit step 7.4), before the engine had the lookupIsin route. These cases follow ONE website, NSDL, from the
 request to the answer: the other sixteen are switched off here. test_feat009_combine.py tests the seventeen together.

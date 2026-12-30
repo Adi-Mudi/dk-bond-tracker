@@ -130,9 +130,9 @@ def test_a_standard_change_holds_no_app_code():
     assert "no standard change" in pull(way)[0]
     assert "no standard change" in pull(way, files=["docs/planning/locks/x.json"])[0]
     assert "no standard change" in pull(way, files=["docs/planning/dk_bond_tracker_global_prd_20261130.json"])[0]
-    assert "no standard change" in pull(way, files=["docs/planning/feature-inventory.csv"])[0]
+    assert "no standard change" in pull(way, files=["docs/planning/feature-inventory.json"])[0]
     for rule in ("tools/stack/check_stack.py", "Makefile", "AGENTS.md", ".agents/guards/run.py", "docs/source-policy.json",
-                 "docs/build/change-rules.json", "apps/frontend/assets/a.png", "design/frontend/themes.md", "tests/conftest.py"):
+                 "docs/build/change-rules.json", "apps/frontend/assets/a.png", "design/frontend/themes.json", "tests/conftest.py"):
         assert any("no standard change" in one for one in pull(way, files=[rule])), rule
     assert pull(way, files=["docs/README.md"]) == []
     assert pull(way, files=["tests/integration/test_change.py", "docs/user/watchlist.md"]) == []
@@ -181,7 +181,7 @@ def test_no_app_code_for_a_postponed_feature():
     app = ["apps/backend/src/features/sync/round.py"]
     assert "is postponed in the matrix" in change.deferred_gaps(GOOD, 570, matrix, matrix, named, app)[0]
     assert "is postponed" in change.deferred_gaps(GOOD | {change.ROW: "FEAT-238"}, 570, matrix, matrix, [commit()], app)[0]
-    assert change.deferred_gaps(GOOD, 570, matrix, matrix, named, ["docs/specs/FEAT-238.md"]) == []
+    assert change.deferred_gaps(GOOD, 570, matrix, matrix, named, ["docs/specs/FEAT-238.json"]) == []
     table = "ID,Status\nDBC-H1,Deferred\n"
     assert "DBC-H1 is postponed" in change.deferred_gaps(GOOD | {change.ROW: "DBC-H1"}, 570, table, table, [commit()], app)[0]
     assert change.deferred_gaps(GOOD | {change.ROW: "DBC-H12"}, 570, table, table, [commit()], app) == []
@@ -216,7 +216,7 @@ def lines(path, *text):
     [
         lines("design/db/governance/classification.json", "+app_settings,phone_number,confidential,yes,typed by the owner"),
         lines("design/db/governance/classification.json", '+  ["owner", "phone_number", "restricted", "yes", "typed"],'),
-        lines("docs/planning/security-requirements.md", "+| SEC-99 | the app asks twice |"),
+        lines("docs/planning/security-requirements.json", '+   ["SEC-99", "the app asks twice"],'),
         "--- /dev/null\n+++ b/apps/frontend/lib/core/storage/second_lock.dart\n+x",
         "--- /dev/null\n+++ b/apps/backend/src/features/portfolio/checkout.py\n+x",
         "+        - createTable:",

@@ -89,7 +89,7 @@ STANDARD = re.compile(
     r"|^apps/frontend/android/(?:app/gradle\.lockfile|gradle/verification-metadata\.xml)$"
     r"|^config/settings/api-tools/package(?:-lock)?\.json$"
 )
-MATRIX = "docs/planning/traceability-matrix.csv"
+MATRIX = "docs/planning/traceability-matrix.json"
 TESTS = ("apps/backend/tests/", "apps/frontend/test/", "apps/frontend/integration_test/", "tests/")
 A_TEST = re.compile(
     r"(?:^|/)(?:test_[^/]*\.py|[^/]*_test\.dart)$"
@@ -173,7 +173,7 @@ def form_gaps(form, rows):
     row = form.get(ROW, "")
     if row and not row.lower().startswith("none, ") and not set(re.findall(r"\b[A-Z]+(?:-[A-Z]+)*-\w+\b", row)) & rows:
         out.append(
-            f'"{ROW}" names no row of docs/planning/traceability-matrix.csv; without one write "none, because ..."'
+            f'"{ROW}" names no row of docs/planning/traceability-matrix.json; without one write "none, because ..."'
         )
     if form.get("Way", "").startswith("Standard"):
         return out
@@ -198,7 +198,7 @@ def new_things(patch):
     name, seen = "", {"+": {}, "-": {}}
     for line in patch.splitlines():
         if line.startswith("diff --git "):
-            name = line.rpartition(" b/")[2]
+            name = rt.now(line.rpartition(" b/")[2], ROOT)
         if line[:1] not in seen or line.startswith(("+++ ", "--- ")):
             continue
         found, text = seen[line[:1]], line[1:]
@@ -206,7 +206,7 @@ def new_things(patch):
             found.setdefault("a new setting", set()).add((name, key[1]))
         if name == "design/backend/settings.json":
             found.setdefault("a new setting", set()).update(SETTING_NAME.findall(text))
-        if name == "docs/planning/security-requirements.md":
+        if name == "docs/planning/security-requirements.json":
             found.setdefault("a new safety control", set()).update(SAFETY.findall(text))
         if name.startswith("design/db/governance/classification.") and (row := PERSONAL.match(text)):
             found.setdefault("a new kind of personal data", set()).add(row.groups())
@@ -372,7 +372,7 @@ def after_gaps(pulls, issues, today, missing):
 
 
 def matrix_rows():
-    lines = rt.text(ROOT / "docs/planning/traceability-matrix.csv").splitlines()
+    lines = rt.text(ROOT / "docs/planning/traceability-matrix.json").splitlines()
     return {line.split(",")[0] for line in lines[1:]}
 
 
@@ -426,7 +426,7 @@ def check_pull(number, base):
     if not form:
         return out
     start = run("git", "merge-base", base, "HEAD").strip()
-    before, after = run("git", "show", f"{start}:{MATRIX}"), rt.text(ROOT / MATRIX)
+    before, after = rt.text_at(start, MATRIX), rt.text(ROOT / MATRIX)
     commits, files, patch = work(base, "HEAD")
     out += deferred_gaps(form, issues[0], before, after, commits, files)
     out += label_gaps(form, issues[0], {one["name"] for one in pull["labels"]})

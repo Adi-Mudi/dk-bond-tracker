@@ -68,7 +68,7 @@ def test_code_without_its_record_is_found(name, tracked):
 
 
 def test_a_criterion_counts_only_when_its_line_changed():
-    spec = "docs/specs/FEAT-242.md"
+    spec = "docs/specs/FEAT-242.json"
     assert gaps([APP, spec], patch=patch_of(APP) + patch_of(spec, "+a word")) != []
     assert gaps([APP, spec], patch=patch_of(APP) + patch_of(spec, "+| FEAT-242.AC-3 | says more |")) == []
 
@@ -86,7 +86,7 @@ def test_the_kit_rows_each_need_every_record():
 
 
 def test_a_criterion_of_another_feature_does_not_count():
-    spec = "docs/specs/FEAT-237.md"
+    spec = "docs/specs/FEAT-237.json"
     patch = patch_of(APP) + patch_of(spec, "+| FEAT-237.TC-1 | x |")
     assert gaps([APP, spec], patch=patch, subjects=["fix(sync): FEAT-237 x"]) == []
     assert "its record did not" in gaps([APP, spec], patch=patch, subjects=["fix(watchlist): FEAT-242 x"])[0]
@@ -135,7 +135,7 @@ def test_a_cut_call_and_a_new_job_count_as_an_event():
 
 def test_an_event_counts_only_when_its_line_changed():
     one = "apps/backend/src/features/sync/round.py"
-    spec = "docs/specs/FEAT-237.md"
+    spec = "docs/specs/FEAT-237.json"
     told = patch_of(spec, "+| FEAT-237.TC-1 | x |")
     assert gaps([one, spec], patch=patch_of(one, "+    x = 1") + told) == []
     assert len(gaps([one, spec], patch=patch_of(one, LINE["events"]) + told)) == 1
@@ -193,10 +193,10 @@ def test_an_emergency_brings_its_records_later():
 def test_records_that_come_later_are_refused():
     code_of = {"570": "abc1234"}
     late = pull_of("Closes #580, the page of #570")
-    assert "merged already" in records.late_gaps(late, ["docs/specs/FEAT-242.md"], code_of)[0]
-    assert records.late_gaps(late, ["docs/specs/FEAT-242.md", APP], code_of) == []
-    assert records.late_gaps(pull_of("Closes #580"), ["docs/specs/FEAT-242.md"], code_of) == []
-    assert records.late_gaps(pull_of("Closes #570", ["emergency"]), ["docs/specs/FEAT-242.md"], code_of) == []
+    assert "merged already" in records.late_gaps(late, ["docs/specs/FEAT-242.json"], code_of)[0]
+    assert records.late_gaps(late, ["docs/specs/FEAT-242.json", APP], code_of) == []
+    assert records.late_gaps(pull_of("Closes #580"), ["docs/specs/FEAT-242.json"], code_of) == []
+    assert records.late_gaps(pull_of("Closes #570", ["emergency"]), ["docs/specs/FEAT-242.json"], code_of) == []
 
 
 def test_a_pull_request_of_the_update_robot_is_judged_like_any_other(monkeypatch):
@@ -213,7 +213,7 @@ def merged(number, body, title="fix(app): FEAT-242 x"):
 
 
 def test_the_release_list_names_issue_records_reason_and_counts():
-    spec = "docs/specs/FEAT-242.md"
+    spec = "docs/specs/FEAT-242.json"
     patch = patch_of(APP) + patch_of(spec, "+| FEAT-242.TC-1 | x |")
     rows = [
         records.told(BOOK, merged(570, "Closes #569"), [APP, spec], patch, []),

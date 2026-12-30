@@ -2,7 +2,7 @@
  "$schema": "tools/records/document.schema.json",
  "id": "db-conceptual-conceptual_design",
  "title": "DK Bond Tracker — Conceptual Data Model (CDM) v0.2.7",
- "version": "1.0.0-dev.1+records-kept-as-json",
+ "version": "1.0.0-dev.2+records-kept-as-json",
  "status": "in use",
  "owner": "Claude (tech lead); signed by the Developer",
  "updatedOn": "2026-12-27",
@@ -365,7 +365,7 @@
   {"heading": "12.11 Layer and feature order (S6-1.14, 1.17)", "level": 3},
   {"points": [
    "**Layer order:** reference (Data Source, Issuer Company) → master (Bond Instrument, Goal, Bond Position) → transaction (Holding, Monthly Payment, Alert) → history (Instrument Change, Change Log). The foundation and system entities (settings, fetch and job runs, feedback, update check) are **not business concepts**, so they were added at the Logical level (§8). This is a recorded choice for an app-state layer with no business meaning.",
-   {"point": "**Feature order:** the transaction and event entities follow the feature build order in `docs/planning/feature-component-map.csv` (`Build Order` column):", "points": ["Save (Bond Position) → Move (Holding) → payments (Monthly Payment) → alerts (Alert).", "All MVP features were specified before design started (Path B), so they were modelled in one pass in that dependency order. Later features re-enter at Requirements Coverage (checklist S1-1.8)."]}
+   {"point": "**Feature order:** the transaction and event entities follow the feature build order in `docs/planning/feature-component-map.json` (`Build Order` column):", "points": ["Save (Bond Position) → Move (Holding) → payments (Monthly Payment) → alerts (Alert).", "All MVP features were specified before design started (Path B), so they were modelled in one pass in that dependency order. Later features re-enter at Requirements Coverage (checklist S1-1.8)."]}
   ], "gap": 0},
   {"heading": "12.12 Conceptual gate (S6-8.1)", "level": 3},
   {"columns": ["Item", "Status"], "rows": [

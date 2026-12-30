@@ -30,7 +30,7 @@ The new plan, checked against the folders as they were: 13 top-level items outsi
 | `contracts/fixtures/README.md` | `tests/fixtures/contract-fixtures.json` | `tests/fixtures/` |
 | `observability/templates/` | runbook template → `observability/runbooks/`; incident, postmortem, problem templates → `docs/operations/incidents/`, `postmortems/`, `problems/` | one home each |
 | `design/architecture/diagrams/` | `design/architecture/` | no sub-folder in the plan |
-| `design/frontend/foundations/`, `guidelines/`, `patterns/` (one file each) | `design/frontend/themes.md`, `guidelines.md`, `patterns.md` | no sub-folder in the plan |
+| `design/frontend/foundations/`, `guidelines/`, `patterns/` (one file each) | `design/frontend/themes.json`, `guidelines.json`, `patterns.json` | no sub-folder in the plan |
 | `docs/reviews/fe-design/pictures/` | `docs/reviews/fe-design/` | `docs/reviews/{gate}/` has no sub-folder |
 | `docs/specs/locks/` | `docs/planning/locks/` | lock records of the requirement documents |
 | `docs/architecture/decisions/` | `docs/adr/` | project-level decisions |

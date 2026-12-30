@@ -11,7 +11,7 @@ In a program:  import record_text as rt
 
 Usage: record_text.py show FILE          print the record as text
        record_text.py page FILE [OUT]    a page to read in the browser (standard: tmp/records/)
-       record_text.py pages [--check]    the pages that are kept in the project: user guide and glossary
+       record_text.py pages [--check]    the pages that are kept in the project: the user guide
        record_text.py put FILE NEW       write the text in NEW into the record FILE
        record_text.py format FILE...     one line for each block, row and point, as the check wants it
 """
@@ -28,7 +28,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 SCHEMA = "tools/records/document.schema.json"
-PAGES = ("docs/user/**/*.json", "docs/planning/glossary.json")
+PAGES = ("docs/user/**/*.json",)
 OWNER = "Claude (tech lead); signed by the Developer"
 FENCE = re.compile(r"^(```+|~~~+)(.*)$")
 HEADING = re.compile(r"^(#{1,6}) (.*)$")
@@ -287,10 +287,36 @@ def text_in(raw, name):
 
 
 def now(name, root=ROOT):
-    """Where a file is today that was Markdown, CSV or plain text when somebody named it: a record with the same name."""
-    new = re.sub(r"\.(?:md|csv|txt)$", ".json", name)
+    """Where a file is today that was Markdown, CSV, YAML or plain text when somebody named it: a JSON file with the same name."""
+    new = re.sub(r"\.(?:md|csv|txt|yaml)$", ".json", name)
     moved = new != name and not (root / name).exists() and (root / new).is_file()
-    return new if moved and is_record(load(root / new)) else name
+    return new if moved and (name.endswith(".yaml") or is_record(load(root / new))) else name
+
+
+def new(name, text, words, day, written=None):
+    """A record made from this text, with its header."""
+    kind = {"csv": "table", "txt": "plain"}.get(name.rsplit(".", 1)[1], "document")
+    body = body_of(text, kind)
+    first = next((b["heading"] for b in body.get("blocks", []) if "heading" in b), None)
+    return {
+        "$schema": SCHEMA,
+        "id": id_of(name),
+        "title": (first or Path(name).stem.replace("-", " ").replace("_", " ").capitalize())[:300],
+        "version": f"1.0.0+{words}" if written else f"1.0.0-dev.1+{words}",
+        "status": status_of(name),
+        "owner": OWNER,
+        "updatedOn": day,
+        **({"generated_by": written} if written else {}),
+        **body,
+    }
+
+
+def text_at(commit, name):
+    """The text of a record in an older commit, also when it was Markdown or CSV there."""
+    for one in (name, *(re.sub(r"\.json$", end, name) for end in (".csv", ".md", ".txt"))):
+        if (raw := git("show", f"{commit}:{one}")) is not None:
+            return text_in(raw, one)
+    raise FileNotFoundError(f"{name} is not in {commit}")
 
 
 def text(path):
@@ -358,6 +384,13 @@ def raised(record, name, words):
     return f"{major}.{int(minor) + 1}.0-dev.1{words}"
 
 
+def kind_of_record(record):
+    """A table, a document, or plain text: that is one block of lines, and it stays one."""
+    if "rows" in record:
+        return "table"
+    return "plain" if [set(one) - {"gap"} for one in record["blocks"]] == [{"lines"}] else "document"
+
+
 def save(path, new_text, words=None):
     """Write new_text into the record. Nothing happens when the text is the same. Any other file is written as it is."""
     path = Path(path)
@@ -366,7 +399,7 @@ def save(path, new_text, words=None):
         return True
     if text_of(record) == new_text:
         return False
-    kind = "table" if "rows" in record else "document"
+    kind = kind_of_record(record)
     head = {k: v for k, v in record.items() if k not in ("columns", "rows", "line_end", "end", "blocks")}
     name = path.resolve().relative_to(ROOT).as_posix()
     head["version"] = raised(record, name, words)
@@ -393,7 +426,8 @@ def html_points(points, ordered):
         node = one if isinstance(one, dict) else {"point": one}
         words = " ".join(node["point"]) if isinstance(node["point"], list) else node["point"]
         deeper = "".join(html_points(node[name], name == "steps") for name in ("points", "steps") if name in node)
-        out.append(f"<li>{inline(words)}{deeper}</li>")
+        number = re.match(r"\d+", node.get("mark", "")) if ordered else None
+        out.append(f"<li{f' value={number[0]}' if number else ''}>{inline(words)}{deeper}</li>")
     tag = "ol" if ordered else "ul"
     return f"<{tag}>{''.join(out)}</{tag}>"
 
