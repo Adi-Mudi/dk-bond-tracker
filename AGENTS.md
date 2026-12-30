@@ -66,7 +66,7 @@ Design changes happen ONLY via `stitch edit screen` on the SAME screen chain —
 
 ## Dual-Auditor Dispatch Rule (developer ruling 2026-12-06, changed 2026-12-26 — STRICT)
 
-Two independent auditors check every feature: **AGY** (fast) and **Kimi** (slow, finds what AGY misses). OpenCode is not dispatched (Developer 2026-12-22). Order, one step after the other:
+Two independent auditors check every feature: **AGY** (fast) and **Kimi** (slow, finds what AGY misses). The full audit of all checkpoints has only Kimi, see its own section. OpenCode is not dispatched (Developer 2026-12-22). Order, one step after the other:
 1. The builder is finished with all tests, and the phone tester is finished; the repairs are in.
 2. **AGY** audits everything. Repairs.
 3. The Developer's stop, where the feature has one. Repairs.
@@ -84,13 +84,22 @@ Every audit starts in a **new session without memory**: the auditor judges only 
 
 ## Checklist Audit Loop (developer ruling 2026-12-16 — STRICT, overrides the Q11 efficiency addendum for checklist audits)
 
-Every checklist audit runs in SMALL batches (about 20–30 checkpoints: one or two groups of a checklist tab; a whole tab only when it is N/A by an earlier decision). Per batch, in this order — never start the next batch before step 6:
+Every checklist audit runs in SMALL batches (about 20–30 checkpoints: one or two groups of a checklist tab; a whole tab only when it is N/A by an earlier decision). The full audit of all checkpoints has its own batches, see the next section. Per batch, in this order — never start the next batch before step 6:
 1. Self-audit every checkpoint of the batch (verdict + evidence in `docs/reviews/<area>/batchNN-*.json`).
 2. Fix every gap found.
 3. Send the brief to the auditors in the order of the Dual-Auditor Dispatch Rule.
 4. Fix EVERY finding (REAL and MINOR).
 5. Re-audit only the changed rows, by the Dual-Auditor Dispatch Rule.
 6. Fix again; repeat 5–6 until both verdicts are PASS. Then, and only then, the next batch.
+
+## Full audit of all checkpoints (Developer 2026-12-30)
+For this audit only, these lines replace the batch size of the Checklist Audit Loop and the order of the Dual-Auditor Dispatch Rule:
+1. **One subtab = one batch.** One main tab at a time. Above 60 checkpoints, several Kimi share a batch by whole groups. Up to 4 subtabs of the same main tab run at once.
+2. **Only Kimi, at least 4 at the same time**, model MiMo-V2.6-Flash from commandcode. No AGY.
+3. Every checkpoint is answered from scratch with a new proof; an old record only shows where to look.
+4. A second Kimi, who did not write the answers, reads every `fail`, every `n/a` and every fifth `pass`. One wrong `pass`: it reads the whole subtab.
+5. Every `fail` is repaired, and another Kimi in a new session answers it again. A subtab is closed with 0 `open` and 0 `fail`.
+6. A checkpoint of a feature that is not built yet has the reason `later: FEAT-NNN`. It is counted on its own and never as closed. It does not stop the next main tab.
 
 ## Pre-implementation Sequence (developer ruling 2026-12-16 — followed in this order, one track at a time per Q11)
 

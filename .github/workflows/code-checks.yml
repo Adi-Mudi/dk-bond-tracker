@@ -19,8 +19,9 @@ env:
   FLUTTER_COMMIT: c197ca5199e9ee5661e865596c9c07294dfab51c   # version 3.47.9, apps/frontend/.flutter-version
 
 jobs:
-  code:
-    if: github.event_name != 'push' || !startsWith(github.event.head_commit.message, 'chore(release)')
+  code:   # the rules of feat ask for this name; it is green only when both test jobs are green
+    needs: [engine-tests, app-tests]
+    if: always() && (github.event_name != 'push' || !startsWith(github.event.head_commit.message, 'chore(release)'))
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
@@ -47,12 +48,14 @@ jobs:
           echo "$HOME/flutter/bin" >> "$GITHUB_PATH"
           ~/flutter/bin/flutter config --no-analytics >/dev/null
           cd apps/frontend && ~/flutter/bin/flutter pub get --enforce-lockfile
-      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+      - &python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version-file: .python-version
           cache: pip
           cache-dependency-path: apps/backend/requirements-dev.lock
-      - name: Locked Python packages
+      - &python-packages
+        name: Locked Python packages
         run: |
           python -m venv .venv
           .venv/bin/pip install --quiet --only-binary=:all: --require-hashes -r apps/backend/requirements-dev.lock
@@ -60,8 +63,63 @@ jobs:
         run: make lint
       - name: Records, locks, versions, folders
         run: make check
-      - name: Engine and app tests, 80% of the changed lines tested
-        run: make coverage
+      - name: Engine tests and app tests are green
+        env:
+          ENGINE: ${{ needs.engine-tests.result }}
+          APP: ${{ needs.app-tests.result }}
+        run: |
+          echo "engine tests: $ENGINE, app tests: $APP"
+          test "$ENGINE" = success && test "$APP" = success
+      - name: Their lists of tested lines
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: '*-coverage'
+          path: tmp
+          merge-multiple: true
+      - name: 80% of the changed lines tested
+        run: make coverage-check
+
+  engine-tests:
+    if: github.event_name != 'push' || !startsWith(github.event.head_commit.message, 'chore(release)')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - *checkout
+      - *flutter-store
+      - *flutter
+      - *python
+      - *python-packages
+      - name: Every engine test
+        run: make coverage-engine
+      - name: Keep the list of tested lines
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: engine-coverage
+          path: tmp/engine-coverage.json
+          if-no-files-found: error
+          overwrite: true
+          retention-days: 7
+
+  app-tests:   # one of them starts our own engine, so it needs the Python packages too
+    if: github.event_name != 'push' || !startsWith(github.event.head_commit.message, 'chore(release)')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - *checkout
+      - *flutter-store
+      - *flutter
+      - *python
+      - *python-packages
+      - name: Every app test
+        run: make coverage-app
+      - name: Keep the list of tested lines
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: app-coverage
+          path: tmp/app-coverage.info
+          if-no-files-found: error
+          overwrite: true
+          retention-days: 7
 
   android-build:
     if: github.event_name != 'push' || !startsWith(github.event.head_commit.message, 'chore(release)')
