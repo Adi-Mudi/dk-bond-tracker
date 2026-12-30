@@ -76,6 +76,29 @@ def test_the_real_matrix_names_only_files_that_exist_and_is_current():
     assert [f for f in named if not (ROOT / f).is_file()] == []
 
 
+def test_a_test_file_gets_the_newest_release_that_changed_it():
+    one, two = "apps/backend/tests/test_a.py", "apps/frontend/test/b_test.dart"
+    pulls = [
+        {**pull(9, "", release=None), "files": {one}},
+        {**pull(8, "", release="1.2.0+x"), "files": {one}},
+        {**pull(7, "", release="1.1.0+x"), "files": {one, two, "tests/gone_test.dart"}},
+    ]
+    out = links.released_tests(pulls, {one, two})
+    assert {k: v["release"] for k, v in out.items()} == {one: "1.2.0+x", two: "1.1.0+x"}
+
+
+def test_a_built_function_has_test_and_release_and_no_invented_status():
+    order = {f["feature"]: f["status"] for f in json.loads((ROOT / "docs/build/feature-order.json").read_text(encoding="utf-8"))["features"]}
+    for row in matrix.build():
+        if row["Kind"] != "feature":
+            assert row["Status"] not in ("Implemented", "Partial"), row["ID"]
+        elif order[row["ID"]] in ("done", "in build"):
+            assert row["Test file"] != "—" and row["Build/Commit"] != "—" and row["Test result date"] != "—", row["ID"]
+            assert row["Status"] in ("Implemented", "Partial", "Verified"), row["ID"]
+        else:
+            assert row["Status"] in ("Draft", "Deferred", "Retired"), row["ID"]
+
+
 def test_the_links_file_is_written_by_the_program():
     assert json.loads((ROOT / links.FILE).read_text(encoding="utf-8"))["generated_by"] == "config/scripts/gen_change_links.py"
     assert "gen_change_links.py --late" in (ROOT / ".github/workflows/weekly.yml").read_text(encoding="utf-8")

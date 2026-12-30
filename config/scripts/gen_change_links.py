@@ -1,4 +1,5 @@
-"""Writes docs/build/change-links.json: which issue, pull request and release belong to each number of the matrix.
+"""Writes docs/build/change-links.json: which issue, pull request and release belong to each number of the matrix,
+and which release has the newest form of each test file (a merge needs green tests, so they passed in it).
 
 Issues come from GitHub, pull requests and releases from the history of feat. docs/reviews/requirements/gen_traceability.py
 fills the matrix from this file, so nobody types a link by hand.
@@ -21,6 +22,7 @@ FILE, MATRIX = "docs/build/change-links.json", "docs/planning/traceability-matri
 BRANCH = "origin/feat"
 NUMBER = re.compile(r"\b[A-Z]+(?:-[A-Z]+)*-[A-Z]?\d+\b")
 ROW = re.compile(r"^### Row of the traceability matrix\s*\n+(.+)", re.M)
+TESTS = re.compile(r"(?:^|/)(?:test|live)_[^/]*\.py$|_test\.dart$")
 LATE = 2
 
 
@@ -64,6 +66,16 @@ def links(pulls, issues, known):
     return dict(sorted(out.items()))
 
 
+def released_tests(pulls, present):
+    """test file -> the newest pull request that changed it, with its release and day."""
+    out = {}
+    for pull in reversed(pulls):
+        for name in pull["files"] & present:
+            if pull["release"]:
+                out[name] = {k: pull[k] for k in ("pull_request", "release", "day")}
+    return dict(sorted(out.items()))
+
+
 def history():
     pulls = merges(run("git", "log", "--first-parent", "--format=%H%x09%as%x09%s", BRANCH))
     for pull in pulls:
@@ -71,6 +83,8 @@ def history():
         pull["text"] = "\n".join(
             s for s in subjects if re.match(r"(feat|fix|perf|test)\b", s)
         )  # a document builds nothing
+        changed = run("git", "diff", "--name-only", f"{pull['commit']}^1", pull["commit"]).splitlines()
+        pull["files"] = {name for name in changed if TESTS.search(name)}
     return pulls
 
 
@@ -80,6 +94,13 @@ def late(pulls, newest, today):
         for p in pulls
         if p["pull_request"] > newest and (today - date.fromisoformat(p["day"])).days > LATE
     ]
+
+
+def as_text(out):
+    """One line for each test file, so that a change stays easy to read."""
+    text = json.dumps(out | {"tests": {}}, ensure_ascii=False, indent=1)
+    rows = ",\n".join(f"  {json.dumps(name)}: {json.dumps(one)}" for name, one in out["tests"].items())
+    return text.replace('"tests": {}', '"tests": {\n' + rows + "\n }") + "\n"
 
 
 def main(argv):
@@ -108,8 +129,9 @@ def main(argv):
         "read_on": datetime.now(tz=UTC).date().isoformat(),
         "newest_pull_request": max(p["pull_request"] for p in pulls),
         "links": links(pulls, issues, known),
+        "tests": released_tests(pulls, set(run("git", "ls-tree", "-r", "--name-only", BRANCH).splitlines())),
     }
-    (ROOT / FILE).write_text(json.dumps(out, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    (ROOT / FILE).write_text(as_text(out), encoding="utf-8")
     print(f"change links: {len(pulls)} pull requests, {len(issues)} issues, {len(out['links'])} numbers")
     return 0
 

@@ -15,7 +15,10 @@ every kind. The tool rebuilds every column from its source on every run; nothing
   Test file            the tests that name the number, or a test case (TC-n) whose row in a spec names it, or the tests of a
                        feature that a spec links to it (row "Linked requirements")
   GitHub Issue, Defect, Build/Commit, Test result date   docs/build/change-links.json (config/scripts/gen_change_links.py)
+                       no release of its own: the newest release that changed one of its tests; every merge needs green tests
   Status Verified, Verified against version              "accepted" in docs/build/features/FEAT-NNN/build-gate.json
+  Status Implemented, Partial   a feature with released tests: Implemented when docs/build/feature-order.json says done, Partial
+                       while it is in build or has an open defect. A requirement stays Draft: a test that names it proves a part of it
 
     python3 -B docs/reviews/requirements/gen_traceability.py          # write
     python3 -B docs/reviews/requirements/gen_traceability.py --check  # fail when stale or a gap rule breaks
@@ -205,8 +208,9 @@ def accepted():
 
 def evidence(rows):
     """Fills the columns of proof from the tests, the change links and the acceptances."""
-    known, texts = {r["ID"] for r in rows}, specs()
-    tests, links, yes = tests_by_number(known, texts), load("docs/build/change-links.json")["links"], accepted()
+    known, texts, history = {r["ID"] for r in rows}, specs(), load("docs/build/change-links.json")
+    tests, links, yes = tests_by_number(known, texts), history["links"], accepted()
+    built = {f["feature"]: {"done": "Implemented", "in build": "Partial"}.get(f["status"]) for f in load("docs/build/feature-order.json")["features"]}
     feature_of = {}
     for fid, wanted in linked_requirements(texts).items():
         for one in wanted:
@@ -214,15 +218,20 @@ def evidence(rows):
     for r in rows:
         files = sorted(tests.get(r["ID"], ()))
         link = links.get(r["ID"]) or links.get(feature_of.get(r["ID"]), {})
+        if files and not link.get("release"):
+            newest = max((history["tests"][f] for f in files if f in history["tests"]), key=lambda one: one["pull_request"], default={})
+            link = {**link, **newest}
         r["Test file"] = "; ".join(files) or "—"
         r["GitHub Issue"] = ", ".join(f"#{n}" for n in link.get("issues", [])) or "—"
         r["Defect"] = ", ".join(f"#{n}" for n in link.get("defects", [])) or "—"
         r["Build/Commit"] = (link.get("release") if files else None) or "—"
         r["Test result date"] = link["day"] if files and link.get("release") else "—"
         r["Verified against version"] = "—"
+        if r["Status"] == "Draft" and r["Build/Commit"] != "—" and built.get(r["ID"]):
+            r["Status"] = built[r["ID"]]
         if one := yes.get(r["ID"]):
             r.update({"Status": "Verified", "Build/Commit": one["build"], "Test result date": one["day"], "Verified against version": one["requirement_version"]})
-        if files and r["Defect"] != "—" and r["Status"] in ("Draft", "Verified"):
+        if files and r["Defect"] != "—" and r["Status"] in ("Draft", "Implemented", "Verified"):
             r["Status"] = "Partial"
 
 
