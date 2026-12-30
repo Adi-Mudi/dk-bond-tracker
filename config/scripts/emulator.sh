@@ -13,7 +13,12 @@ mkdir -p "$ANDROID_AVD_HOME"; : > "$LOG"
 tell() { local code=$?; if [ "$code" != 0 ]; then echo "the emulator is not ready (code $code); its log:"; tail -40 "$LOG"; fi; }
 trap tell EXIT
 if [ ! -r /dev/kvm ] || [ ! -w /dev/kvm ]; then echo "no KVM: the emulator would be too slow"; exit 1; fi
-{ yes || true; } | "$SDK/cmdline-tools/latest/bin/sdkmanager" --install emulator platform-tools "$IMAGE" >"$LOG" 2>&1
+for try in 1 2 3; do   # a package of Google sometimes arrives broken: fetch it again, at most 3 times
+  if { yes || true; } | "$SDK/cmdline-tools/latest/bin/sdkmanager" --install emulator platform-tools "$IMAGE" >>"$LOG" 2>&1; then break; fi
+  echo "the Android packages did not arrive whole, try $try of 3"
+  if [ "$try" = 3 ]; then exit 1; fi
+  sleep 10
+done
 echo no | "$SDK/cmdline-tools/latest/bin/avdmanager" create avd --force --name journeys --package "$IMAGE" --device pixel_6 >>"$LOG" 2>&1
 sed -i '/^disk.dataPartition.size/d' "$ANDROID_AVD_HOME/journeys.avd/config.ini"
 echo "disk.dataPartition.size=6G" >> "$ANDROID_AVD_HOME/journeys.avd/config.ini"
