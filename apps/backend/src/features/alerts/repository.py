@@ -14,6 +14,7 @@ FEED = (
     " WHERE v.bond_instrument_id = a.bond_instrument_id ORDER BY v.is_active DESC, v.saved_at, v.bond_position_id LIMIT 1))"
     " LEFT JOIN v_bond_fact f ON f.bond_position_id = p.id"
 )
+STANDS = FEED + " WHERE " + OPEN + " ORDER BY " + RANK + ", a.raised_at DESC, a.id DESC"
 
 
 @dataclass(frozen=True)
@@ -38,7 +39,7 @@ class Alert:
 
 def feed(conn: sqlite3.Connection) -> Sequence[Alert]:
     """Every alert that still stands: the dangerous first, in each group the newest first."""
-    rows = conn.execute(f"{FEED} WHERE {OPEN} ORDER BY {RANK}, a.raised_at DESC, a.id DESC")
+    rows = conn.execute(STANDS)
     return [Alert(*row) for row in rows]
 
 

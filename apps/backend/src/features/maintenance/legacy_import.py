@@ -360,13 +360,12 @@ def import_file(
 def remove_google_keys(kept: Path) -> None:
     """Step 6: every old Google key leaves legacy-bonds.db, the empty ones too, with secure delete (XC-3)."""
     with closing(sqlite3.connect(kept, isolation_level=None)) as c:
-        keys = r"FROM alert_prefs WHERE key LIKE 'gmail\_%' ESCAPE '\'"
         if (
             c.execute("SELECT count(*) FROM sqlite_master WHERE name = 'alert_prefs'").fetchone()[0]
-            and c.execute(f"SELECT count(*) {keys}").fetchone()[0]
+            and c.execute(r"SELECT count(*) FROM alert_prefs WHERE key LIKE 'gmail\_%' ESCAPE '\'").fetchone()[0]
         ):
             c.execute("PRAGMA secure_delete = ON")
-            c.execute(f"DELETE {keys}")
+            c.execute(r"DELETE FROM alert_prefs WHERE key LIKE 'gmail\_%' ESCAPE '\'")
             c.execute("VACUUM")
             c.execute("PRAGMA wal_checkpoint(TRUNCATE)")
     after_step("keys removed")

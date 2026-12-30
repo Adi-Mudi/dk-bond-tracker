@@ -10,6 +10,7 @@
 - `gen_layer_rules.py [--check]`: writes the layer rules for the features that exist. Run it after adding a feature.
 - `check_flutter_imports.sh`: checks the import rules of the app, and that nothing trusts a wrong certificate.
 - `check_contract_lists.py`: `contracts/errors.json` is current (`--write`), each page opens with at most 3 calls one after the other, the engine sends no CORS header.
+- `check_sql.py`: every statement the engine runs is a fixed text; values are bound.
 - `check_tracking.py [--base origin/feat]`: every function has its requirement, test case and test numbers, no number stands twice, and no two features or requirements say the same; part of `make check` and of the GitHub check `tracking-check`. Known old gaps: `docs/build/tracking-baseline.json`, which may only get shorter.
 - `gen_change_links.py`: writes `docs/build/change-links.json` (issue, pull request and release of each number) after a merge; `docs/reviews/requirements/gen_traceability.py` fills the matrix from it.
 - `check_change.py`: every change has its issue with the filled form, the clear approval and the right size (`CONTRIBUTING.md`); `--form`, `--issue`, `--pull` and `--after`.

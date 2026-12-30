@@ -24,6 +24,30 @@ ENTRY = (
 )
 
 
+ORDER = " ORDER BY p.saved_at, p.id"
+ONE = ENTRY + " WHERE p.id = ?" + ORDER
+WATCHED = ENTRY + " WHERE v.watch_state = 'watching' AND v.is_active" + ORDER
+WATCHED_OF = ENTRY + " WHERE b.isin = ? AND v.watch_state = 'watching' AND v.is_active" + ORDER
+ADD = (
+    "INSERT INTO bond_position ("
+    "id, bond_instrument_id, saved_at, created_at, updated_at, planned_amount_minor, offered_yield_percent, "
+    "planned_quantity, broker_name, source_note"
+    ") VALUES ("
+    ":id, :bond_instrument_id, :saved_at, :created_at, :updated_at, :planned_amount_minor, "
+    ":offered_yield_percent, :planned_quantity, :broker_name, :source_note"
+    ")"
+)
+CHANGE_PLAN = (
+    "UPDATE bond_position SET"
+    " planned_amount_minor = iif(:has_planned_amount_minor, :planned_amount_minor, planned_amount_minor),"
+    " offered_yield_percent = iif(:has_offered_yield_percent, :offered_yield_percent, offered_yield_percent),"
+    " planned_quantity = iif(:has_planned_quantity, :planned_quantity, planned_quantity),"
+    " broker_name = iif(:has_broker_name, :broker_name, broker_name),"
+    " source_note = iif(:has_source_note, :source_note, source_note),"
+    " updated_at = :now WHERE id = :row"
+)
+
+
 @dataclass(frozen=True)
 class Entry:
     """One entry of a bond at one broker; `facts` are the values that count, `own` those the owner typed."""
@@ -45,8 +69,7 @@ class Entry:
         return dt.date.fromisoformat(found) if found else None
 
 
-def read_entries(conn: sqlite3.Connection, where: str, *values: object) -> list[Entry]:
-    cursor = conn.execute(f"{ENTRY} WHERE {where} ORDER BY p.saved_at, p.id", values)
+def entries_of(cursor: sqlite3.Cursor) -> list[Entry]:
     names = [column[0] for column in cursor.description]
     return [as_entry(dict(zip(names, tuple(row), strict=True))) for row in cursor]
 
@@ -67,16 +90,16 @@ def as_entry(row: Mapping[str, Any]) -> Entry:
 
 
 def entry(conn: sqlite3.Connection, row: str) -> Entry | None:
-    found = read_entries(conn, "p.id = ?", row)
+    found = entries_of(conn.execute(ONE, (row,)))
     return found[0] if found else None
 
 
 def watched(conn: sqlite3.Connection) -> list[Entry]:
-    return read_entries(conn, "v.watch_state = 'watching' AND v.is_active")
+    return entries_of(conn.execute(WATCHED))
 
 
 def watched_of(conn: sqlite3.Connection, isin: str) -> list[Entry]:
-    return read_entries(conn, "b.isin = ? AND v.watch_state = 'watching' AND v.is_active", isin)
+    return entries_of(conn.execute(WATCHED_OF, (isin,)))
 
 
 def holdings(conn: sqlite3.Connection) -> int:
@@ -118,10 +141,15 @@ def company_of(conn: sqlite3.Connection, isin: str) -> tuple[str, str]:
 
 def add_entry(conn: sqlite3.Connection, bond: str, plan: Mapping[str, object], now_ms: int) -> str:
     row = new_id(now_ms)
-    values = {"id": row, "bond_instrument_id": bond, "saved_at": now_ms, "created_at": now_ms, "updated_at": now_ms}
+    values: dict[str, object] = {
+        "id": row,
+        "bond_instrument_id": bond,
+        "saved_at": now_ms,
+        "created_at": now_ms,
+        "updated_at": now_ms,
+    }
     values |= {name: plan.get(name) for name in PLAN}
-    marks = ", ".join("?" * len(values))
-    conn.execute(f"INSERT INTO bond_position ({', '.join(values)}) VALUES ({marks})", tuple(values.values()))  # noqa: S608 - names from this file
+    conn.execute(ADD, values)
     conn.execute(
         "INSERT INTO watchlist_entry (bond_position_id, created_at, updated_at) VALUES (?, ?, ?)", (row, now_ms, now_ms)
     )
@@ -133,11 +161,9 @@ def change_plan(conn: sqlite3.Connection, old: Entry, plan: Mapping[str, object]
     changed = {name: plan[name] for name in PLAN if name in plan and plan[name] != old.values[name]}
     if not changed:
         return
-    sets = ", ".join(f"{name} = ?" for name in changed)
-    conn.execute(
-        f"UPDATE bond_position SET {sets}, updated_at = ? WHERE id = ?",  # noqa: S608 - names from this file
-        (*changed.values(), now_ms, old.row),
-    )
+    told: dict[str, object] = {f"has_{name}": name in changed for name in PLAN}
+    told |= {name: changed.get(name) for name in PLAN}
+    conn.execute(CHANGE_PLAN, {**told, "now": now_ms, "row": old.row})
     for name, value in changed.items():
         log(conn, old.row, ("fieldFilled", name, old.values[name], value), now_ms)
 

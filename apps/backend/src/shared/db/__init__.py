@@ -14,7 +14,7 @@ import migrate
 
 UPGRADE_SPACE = 3  # times the size of the file with its write-ahead log: the copy, the write-ahead log of the rebuild and the growth
 STORAGE_FULL = "phone storage is full — free some space and try again"
-HEALTH_BUSY_MS = 1000  # the health answer must not wait 5 s for a busy file
+HEALTH_BUSY = "PRAGMA busy_timeout = 1000"  # the health answer must not wait 5 s for a busy file
 
 
 class StorageFull(Exception):
@@ -124,7 +124,7 @@ class Database:
         step = "open"
         try:
             with closing(self.connect()) as conn:
-                conn.execute(f"PRAGMA busy_timeout = {HEALTH_BUSY_MS}")
+                conn.execute(HEALTH_BUSY)
                 step = "schema_version"
                 if conn.execute("PRAGMA user_version").fetchone()[0] != self.schema_version:
                     return step

@@ -24,6 +24,12 @@ from test_feat236_first_start import Old, count, isin, rows, start
 TABLES = "instrument_rating|instrument_change|fetch_run|source_snapshot"
 STATEMENT = re.compile(rf"\b(?:INSERT INTO|UPDATE|DELETE FROM|FROM|JOIN)\s+(?:{TABLES})\b")
 IMPORT = "features/maintenance/legacy_import.py"
+STATEMENT_FILES = (
+    "features/sync/repository.py",
+    "features/sync/statements.py",
+    "features/sync/change_store.py",
+    IMPORT,
+)
 STORE_FOREVER = """
 import sys
 sys.path[:0] = {paths!r}
@@ -206,9 +212,7 @@ def statements_outside(folder):
             for node in ast.walk(ast.parse(file.read_text(encoding="utf-8")))
             if isinstance(node, ast.Constant)
         ]
-        if name not in ("features/sync/repository.py", "features/sync/change_store.py", IMPORT) and any(
-            isinstance(t, str) and STATEMENT.search(t) for t in texts
-        ):
+        if name not in STATEMENT_FILES and any(isinstance(t, str) and STATEMENT.search(t) for t in texts):
             found.append(name)
     return found
 
