@@ -2,7 +2,6 @@ import threading
 import uuid
 
 import pytest
-from backend.src.features.sync import round as rounds
 from backend.src.features.sync.gateways.client import SourceFailed
 from backend.src.shared.db import answers
 from stored import CODES, ISIN, MERGED, OWNER, Listed, d, rated, whole_bond
@@ -10,21 +9,6 @@ from watchlist_help import isin_of, tap
 
 GOOD = rated("AA", "care", d(1))
 OTHER = isin_of("1A1A")
-
-
-@pytest.fixture
-def clock(monkeypatch):
-    """The waiting time of the Sync without waiting."""
-
-    class Clock:
-        at = 1000.0
-
-        def monotonic(self):
-            return self.at
-
-    one = Clock()
-    monkeypatch.setattr(rounds, "time", one)
-    return one
 
 
 def sync(engine, **more):

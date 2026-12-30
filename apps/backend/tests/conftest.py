@@ -9,6 +9,7 @@ import pytest
 APPS = Path(__file__).resolve().parents[2]
 sys.path[:0] = [str(APPS), str(APPS.parent / "tools/db-changelog")]
 
+from backend.src.features.sync import round as rounds
 from backend.src.features.sync.gateways import client
 from backend.src.features.sync.market import Market
 from backend.src.shared import logging as log
@@ -78,3 +79,18 @@ def engine(tmp_path, monkeypatch):
 
     with running(tmp_path, monkeypatch) as one:
         yield one
+
+
+@pytest.fixture
+def clock(monkeypatch):
+    """The waiting time of the Sync without waiting."""
+
+    class Clock:
+        at = 1000.0
+
+        def monotonic(self):
+            return self.at
+
+    one = Clock()
+    monkeypatch.setattr(rounds, "time", one)
+    return one

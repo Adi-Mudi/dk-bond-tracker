@@ -11,7 +11,7 @@ from backend.src.shared.db import answers, failed_jobs
 from backend.src.shared.jobs import Fault, Job
 from market_help import Nse, read, weekdays
 from stored import Phone, d, whole_bond
-from test_feat047_sync import GOOD, OTHER, clock, finished, state, sync  # noqa: F401 - a fixture
+from test_feat047_sync import GOOD, OTHER, finished, state, sync
 from watchlist_help import tap
 
 FRIDAY = d(18)
@@ -39,7 +39,7 @@ def job_of(phone):
     return Job(phone.database, "sync", "sync", 100.0, hands), hands
 
 
-def test_FEAT047_XC6_TC60_the_sync_begins_only_when_the_answer_of_the_tap_is_stored(engine, clock, monkeypatch):  # noqa: F811
+def test_FEAT047_XC6_TC60_the_sync_begins_only_when_the_answer_of_the_tap_is_stored(engine, clock, monkeypatch):
     engine.saved(whole_bond("nsdl", GOOD))
     seen, start = [], threading.Thread.start
 
@@ -54,7 +54,7 @@ def test_FEAT047_XC6_TC60_the_sync_begins_only_when_the_answer_of_the_tap_is_sto
     assert seen == [[(1,)]]
 
 
-def test_FEAT047_XC6_TC61_without_a_stored_answer_there_is_no_sync(engine, clock, monkeypatch):  # noqa: F811
+def test_FEAT047_XC6_TC61_without_a_stored_answer_there_is_no_sync(engine, clock, monkeypatch):
     engine.saved(whole_bond("nsdl", GOOD))
     runs = "SELECT count(*) FROM fetch_run WHERE trigger_code = 'refreshIcon'"
     before = state(engine)
@@ -66,7 +66,7 @@ def test_FEAT047_XC6_TC61_without_a_stored_answer_there_is_no_sync(engine, clock
     assert finished(engine)["state"] == "success"
 
 
-def test_FEAT047_XC7_TC62_one_tap_is_one_sync_and_two_syncs_leave_the_same(engine, clock):  # noqa: F811
+def test_FEAT047_XC7_TC62_one_tap_is_one_sync_and_two_syncs_leave_the_same(engine, clock):
     engine.saved(whole_bond("nsdl", GOOD))
     first = sync(engine, key=KEY)
     finished(engine)
@@ -80,7 +80,7 @@ def test_FEAT047_XC7_TC62_one_tap_is_one_sync_and_two_syncs_leave_the_same(engin
     assert engine.bonds().json == before
 
 
-def test_FEAT047_XC8_TC63_a_sync_that_hangs_is_given_up_and_the_next_tap_works(engine, clock):  # noqa: F811
+def test_FEAT047_XC8_TC63_a_sync_that_hangs_is_given_up_and_the_next_tap_works(engine, clock):
     engine.saved(whole_bond("nsdl", GOOD))
     engine.saved(isin=OTHER)
     asked, go = threading.Event(), threading.Event()
@@ -111,7 +111,7 @@ def test_FEAT047_XC8_TC63_a_sync_that_hangs_is_given_up_and_the_next_tap_works(e
     assert (state(engine), engine.rows(FAILED)) == (done, [])
 
 
-def test_FEAT047_XC8_TC64_after_a_stop_nothing_blocks_and_nothing_starts_by_itself(engine, clock):  # noqa: F811
+def test_FEAT047_XC8_TC64_after_a_stop_nothing_blocks_and_nothing_starts_by_itself(engine, clock):
     engine.saved(whole_bond("nsdl", GOOD))
     asked, go = threading.Event(), threading.Event()
 
@@ -134,7 +134,7 @@ def test_FEAT047_XC8_TC64_after_a_stop_nothing_blocks_and_nothing_starts_by_itse
 
 
 @pytest.mark.parametrize(("kind", "code"), [("unreachable", "noInternet"), ("timeout", "websites")])
-def test_FEAT047_XC9_TC65_a_failed_sync_is_kept_until_the_next_good_one(engine, clock, kind, code):  # noqa: F811
+def test_FEAT047_XC9_TC65_a_failed_sync_is_kept_until_the_next_good_one(engine, clock, kind, code):
     engine.saved(whole_bond("nsdl", GOOD))
     engine.websites(everyone=SourceFailed(kind))
     sync(engine, key=KEY)
