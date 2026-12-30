@@ -1,94 +1,330 @@
 {
  "id": "kit-audit-roots",
- "version": "0.1.0-dev.22+answers-of-the-kit-audit",
+ "version": "0.1.0-dev.24+answers-of-the-kit-audit",
+ "tabs": {
+  "01": {
+   "about": "We compare our project with a rule book for good software. This tab asks how we work when the app grows. It has three lists. The first list is about new functions and repairs. The second list is about ready-made parts, which other people wrote and our app uses. The third list is about how our app is divided. Most gaps are in our written order, not in the app on your phone.",
+   "corrected": {
+    "01-01-06 3.1": "The first check said: a repair can come without a test. That was wrong. An automatic check stops it. Now: good.",
+    "01-01-06 3.2": "The first check said: a new function can come without its written rules. That was wrong. A check stops it. Now: good.",
+    "01-01-06 4.6": "The first check said: good. But the point is about a setting that we do not use. Now: does not fit our app.",
+    "01-01-07 4.4": "The first check said: nobody looks for parts that their makers gave up. That was wrong. A weekly check does it. Now: good.",
+    "01-01-07 9.2": "The first check wanted a second person who approves new parts. You are one person, so this does not fit. Now: does not fit our app.",
+    "01-01-07 13.6": "This is the same question again, for every later change of a part. Now: does not fit our app.",
+    "01-02-01 6.4": "The first check said: a website could keep us waiting for ever. That was wrong. Every question has a time limit. Now: good."
+   },
+   "risks": [
+    "A payment could be saved twice. When the app crashes during a save, it forgets that save. You save again, and the payment stands there two times. Today this cannot happen, because no page saves payments yet. For the Watchlist it is harmless, because each bond is saved only once. We must solve it before the first page that saves payments."
+   ],
+   "yes": [
+    "Three automatic checks on GitHub change.",
+    "Two forms on GitHub change: the one for tasks and the one for finished work.",
+    "One new check must be green before anything new goes in.",
+    "Three signed records are opened and signed again: ready-made parts, size and speed, and the plan for new versions.",
+    "One new page is written with five decisions of your project.",
+    "A finished app may have at most 60 MB.",
+    "The robot keeps its key.",
+    "The groups under \"What stays open\" stay open.",
+    "Not part of your yes: the app on your phone and your data. Neither one is touched."
+   ]
+  }
+ },
  "roots": {
   "daily-scan-and-safe-installs": {
    "repairs": [],
-   "existed": "A weekly scan for weak, withdrawn and archived packages opens an issue by itself. Repair times stand in SECURITY.md. Missing: The scan runs on Mondays only; no 3 days for a weakness that is already attacked; a library without a release for 12 months is not reported; one contract tool (npm) installs with its scripts on."
+   "existed": "A weekly scan for weak, withdrawn and archived packages opens an issue by itself. Repair times stand in SECURITY.md. Missing: The scan runs on Mondays only; no 3 days for a weakness that is already attacked; a library without a release for 12 months is not reported; one contract tool (npm) installs with its scripts on.",
+   "words": {
+    "title": "Look for dangers every day",
+    "leave": false,
+    "now": "A program looks for dangerous ready-made parts once a week, on Monday.",
+    "missing": "A danger that becomes known on Tuesday stays unseen for six days. Nobody warns us when a part gets no new versions.",
+    "change": "The program looks every day. It warns us when a part had no new version for a year. One tool no longer runs foreign code while it is installed.",
+    "advice": "Repair this first. It is small work and makes the app safer.",
+    "example": "A fault in a part becomes known on Tuesday. Today we see it next Monday. After the change we see it within a day.",
+    "yes": "Your yes is needed, because the automatic checks and a signed list change."
+   }
   },
   "built-app-is-not-checked": {
    "repairs": [],
-   "existed": "The release job checks the app for weak packages, keys and its stamp. The three permissions are written down with reasons. Missing: No size limit; nobody compares the finished app with the written permissions; nothing stops debug symbols in a release (none is there today; the plan even wants to attach them)."
+   "existed": "The release job checks the app for weak packages, keys and its stamp. The three permissions are written down with reasons. Missing: No size limit; nobody compares the finished app with the written permissions; nothing stops debug symbols in a release (none is there today; the plan even wants to attach them).",
+   "words": {
+    "title": "Check the finished app before it goes out",
+    "leave": false,
+    "now": "The finished app is checked for dangerous parts and for our own signature.",
+    "missing": "No check looks at its size. No check looks at what it may do on your phone.",
+    "change": "A new check looks at every finished app. It stops an app that is too big. It stops an app that wants more rights than we wrote down.",
+    "advice": "Repair this. The last published app has 51 MB. I advise a limit of 60 MB.",
+    "example": "A new part asks for the right to read your contacts. Today no check stops it. After the change, that app is not published.",
+    "yes": "Your yes is needed for the 60 MB and for two signed documents."
+   }
   },
   "no-search-through-the-parts-lists": {
    "repairs": [],
-   "existed": "Every published app has a parts list (SBOM) beside it. Missing: Nothing searches these lists."
+   "existed": "Every published app has a parts list (SBOM) beside it. Missing: Nothing searches these lists.",
+   "words": {
+    "title": "Find a dangerous part quickly",
+    "leave": false,
+    "now": "Every published app has a list of its ready-made parts.",
+    "missing": "We cannot search all these lists at once.",
+    "change": "We make a small search tool. We type a name and see every version that contains it.",
+    "advice": "Repair this. It is small work and saves time when there is a danger.",
+    "example": "The news says that a part is dangerous. We type its name. We see which versions of your app have it."
+   }
   },
   "no-form-for-a-change": {
    "repairs": [],
-   "existed": "Free text templates for issues; labels for the type; the 5-day limit in CONTRIBUTING.md; size S at 11 features of the inventory; 7 deferred rows in the matrix. Missing: No required fields, no list of what the change touches, no size on the issue, no written limits of S, M and L."
+   "existed": "Free text templates for issues; labels for the type; the 5-day limit in CONTRIBUTING.md; size S at 11 features of the inventory; 7 deferred rows in the matrix. Missing: No required fields, no list of what the change touches, no size on the issue, no written limits of S, M and L.",
+   "words": {
+    "title": "One form for every change",
+    "leave": false,
+    "now": "For a change, the helpers write a free text.",
+    "missing": "Nothing asks how big the change is, or what else it touches.",
+    "change": "We make one form with fixed questions. How big is it? What does it touch? What can go wrong? There are three sizes: one day, five days, or more.",
+    "advice": "Repair this together with the next two. The helpers fill in the form, not you.",
+    "example": "We want a new button on the Watchlist. The form asks which page, test and text must change too.",
+    "yes": "Your yes is needed, because the form on GitHub changes."
+   }
   },
   "no-check-of-the-issue-behind-a-change": {
    "repairs": [],
-   "existed": "tracking-check ties features to spec and test. Locked files have checksums. Most pull requests name no issue. Missing: No check of the issue number, of the approval before the first commit, of a lock change without a change request, of emergencies, of closed bugs without their repair."
+   "existed": "tracking-check ties features to spec and test. Locked files have checksums. Most pull requests name no issue. Missing: No check of the issue number, of the approval before the first commit, of a lock change without a change request, of emergencies, of closed bugs without their repair.",
+   "words": {
+    "title": "Every change shows why it was made",
+    "leave": false,
+    "now": "Most changes do not say which task they belong to.",
+    "missing": "Later, nobody can easily find the reason for a change.",
+    "change": "A check stops a change without its task number. It also stops work that began before the task was approved.",
+    "advice": "Repair this. It costs the helpers one more step for each change.",
+    "example": "In a year you ask why a colour was changed. The number leads to the task and to your words.",
+    "yes": "Your yes is needed, because an automatic check changes."
+   }
   },
   "no-rules-from-code-to-records": {
    "repairs": [],
-   "existed": "Single checks do a part: settings, contract client, stack, spec, matrix. The release text lists the commits. Missing: No one list for all kinds of code, no \"no record needed\" with a fixed reason, no count at a release."
+   "existed": "Single checks do a part: settings, contract client, stack, spec, matrix. The release text lists the commits. Missing: No one list for all kinds of code, no \"no record needed\" with a fixed reason, no count at a release.",
+   "words": {
+    "title": "Documents stay true when the app changes",
+    "leave": false,
+    "now": "Several single checks compare the app with its documents.",
+    "missing": "No check knows all the pairs. A document can become old and nobody sees it.",
+    "change": "We make one list. It says which document belongs to which part of the app. When only the app changes, the check stops.",
+    "advice": "Repair this. It is the largest work here, but it keeps the documents true.",
+    "example": "A helper changes a message in the app. The user guide still shows the old one. The check stops and names the guide.",
+    "yes": "Your yes is needed. Without this check, nothing new could go into the project."
+   }
   },
   "library-changes-have-no-record": {
    "repairs": [],
-   "existed": "The stack check refuses a library that is not in the register, has no decision or a licence we do not allow. Python versions are exact by check. Missing: No record of a big upgrade or a removal; no review date; no check for exact versions in the app's own list; no entry for one early security fix."
+   "existed": "The stack check refuses a library that is not in the register, has no decision or a licence we do not allow. Python versions are exact by check. Missing: No record of a big upgrade or a removal; no review date; no check for exact versions in the app's own list; no entry for one early security fix.",
+   "words": {
+    "title": "Write down every change of a ready-made part",
+    "leave": false,
+    "now": "A new part needs a written reason and a licence that we allow.",
+    "missing": "Nothing is written when a part gets a big new version or is taken out.",
+    "change": "Every such change gets a short note with fixed questions. We also look at all parts every 180 days.",
+    "advice": "Repair this. A big new version can break the app.",
+    "example": "The part that keeps your secret key gets a big new version. We first test that it still reads the old key.",
+    "yes": "Your yes is needed for one new question in a form on GitHub."
+   }
   },
   "small-gaps-of-the-architecture": {
    "repairs": [],
-   "existed": "One error form with 13 fixed codes in shared-conventions.json; Python code that trusts every certificate fails in the lint; pages and controllers are held apart by a check; the feature map names page and operation. Missing: No contracts/errors.json; the same certificate check for Dart; a line in the review checklist; a count of calls for each page."
+   "existed": "One error form with 13 fixed codes in shared-conventions.json; Python code that trusts every certificate fails in the lint; pages and controllers are held apart by a check; the feature map names page and operation. Missing: No contracts/errors.json; the same certificate check for Dart; a line in the review checklist; a count of calls for each page.",
+   "words": {
+    "title": "Four small gaps in the plan of the app",
+    "leave": false,
+    "now": "The app is clearly divided, and checks watch over that. The engine is the part that calculates and saves.",
+    "missing": "Four small things are not written down or not checked.",
+    "change": "We write one list of all error kinds. We count how often each page asks the engine. We check that the app never accepts an unsafe connection. The auditors get one more question.",
+    "advice": "Repair this. It is middle-sized work, and all later pages gain from it.",
+    "example": "A new page asks the engine ten times and opens slowly. The count shows it before you notice it."
+   }
   },
   "decisions-stand-in-no-decision-record": {
    "repairs": [],
-   "existed": "The decisions are made: one API without a layer for each front end (contracts/stage_selection.json), no release candidates, libraries only in the stack register, gate file in docs/reviews/design-gate/, only the newest version supported. Missing: A decision record (ADR) that says so."
+   "existed": "The decisions are made: one API without a layer for each front end (contracts/stage_selection.json), no release candidates, libraries only in the stack register, gate file in docs/reviews/design-gate/, only the newest version supported. Missing: A decision record (ADR) that says so.",
+   "words": {
+    "title": "Put five decisions in the right place",
+    "leave": false,
+    "now": "Five decisions are made, and we follow them.",
+    "missing": "They are not in the folder where we keep all decisions.",
+    "change": "We write one page with these five decisions.",
+    "advice": "Repair this. It is only one page.",
+    "example": "We repair only the newest version of the app. This is true today, but it is written somewhere else.",
+    "yes": "Your yes is needed, because these are decisions of your project."
+   }
   },
   "library-decisions-name-no-requirement": {
    "repairs": [],
-   "existed": "Weights, scores, reasons, rejected options and the measurements of the trial exist. Missing: The weights point to topics, not to numbers; the decision records do not name the measurements."
+   "existed": "Weights, scores, reasons, rejected options and the measurements of the trial exist. Missing: The weights point to topics, not to numbers; the decision records do not name the measurements.",
+   "words": {
+    "title": "Connect our choices with your wishes",
+    "leave": false,
+    "now": "We wrote down why we chose each ready-made part.",
+    "missing": "The pages do not name the exact wish behind each choice.",
+    "change": "We add the number of the wish and a link to our measurements.",
+    "advice": "Do this last. It is the least useful repair.",
+    "example": "We chose a part because it is safe. The page will then name your safety rule.",
+    "yes": "Your yes is needed, because signed pages change."
+   }
   },
   "release-robot-may-bypass": {
    "repairs": [],
-   "existed": "Only its deploy key may, to write the version commit and tag. Without it no release is made. The Developer decides; nothing changes on GitHub."
+   "existed": "Only its deploy key may, to write the version commit and tag. Without it no release is made. The Developer decides; nothing changes on GitHub.",
+   "words": {
+    "title": "The robot that numbers the versions",
+    "leave": true,
+    "now": "A robot gives every new version its number. Its key lets it write without the usual checks.",
+    "missing": "The rule book wants no exception at all.",
+    "change": "Nothing.",
+    "advice": "Leave it. Without this key, no new version gets its number.",
+    "example": "You say yes to a change. The robot then writes the new version number by itself.",
+    "yes": "You decide: may the robot keep its key?"
+   }
   },
   "review-of-every-record-by-an-owner": {
    "repairs": [],
-   "existed": "Made for a team. Hundreds of records would get a date that nobody reads, and one person cannot review their own change. Locks, generators and checks do the work; I counted 0 broken links in 485 Markdown files. 132 of 689 JSON records have no version."
+   "existed": "Made for a team. Hundreds of records would get a date that nobody reads, and one person cannot review their own change. Locks, generators and checks do the work; I counted 0 broken links in 485 Markdown files. 132 of 689 JSON records have no version.",
+   "words": {
+    "title": "A second person who reads every document",
+    "leave": true,
+    "now": "Automatic checks watch over many of our documents.",
+    "missing": "No document shows when somebody last read it. No second person approves the changes.",
+    "change": "Nothing.",
+    "advice": "Leave it. This is made for a team. One person cannot be their own second person.",
+    "example": "Hundreds of documents would need a new date every 90 days. Nobody would really read them all."
+   }
   },
   "release-checks-by-hand": {
    "repairs": [],
-   "existed": "Every merge is a release here, sometimes four a day. The phone tester checks each feature instead."
+   "existed": "Every merge is a release here, sometimes four a day. The phone tester checks each feature instead.",
+   "words": {
+    "title": "More checks by hand for every version",
+    "leave": true,
+    "now": "A tester checks every new function on a phone.",
+    "missing": "The rule book also wants checks by hand for every single version.",
+    "change": "Nothing.",
+    "advice": "Leave it. We make too many small versions for this.",
+    "example": "This morning we made four versions. Each one would need at least five checks by hand."
+   }
   },
   "matrix-columns-by-hand": {
    "repairs": [],
-   "existed": "The text is made by a script and a check compares it. Reading issues and results from GitHub for 702 rows is a large work for little."
+   "existed": "The text is made by a script and a check compares it. Reading issues and results from GitHub for 702 rows is a large work for little.",
+   "words": {
+    "title": "A few columns are filled in by hand",
+    "leave": true,
+    "now": "One long list connects every wish with its test. A program writes most of it.",
+    "missing": "Six columns are still filled in by hand.",
+    "change": "Nothing.",
+    "advice": "Leave it. The list has 702 lines. A program for this is much work for little use.",
+    "example": "A helper writes a task number into the list. A typing mistake is possible, but it harms nothing in the app."
+   }
   },
   "old-libraries-not-scored-again": {
    "repairs": [],
-   "existed": "They work in the app and are checked for weaknesses. Scoring rejected options again changes no choice. The new record asks these questions for the next library."
+   "existed": "They work in the app and are checked for weaknesses. Scoring rejected options again changes no choice. The new record asks these questions for the next library.",
+   "words": {
+    "title": "Marks for parts we already use",
+    "leave": true,
+    "now": "The ready-made parts work, and we check them for dangers.",
+    "missing": "The rule book wants more marks and trials for each part. It wants them also for parts we did not choose.",
+    "change": "Nothing.",
+    "advice": "Leave it. The app is already built with these parts. New marks would change nothing. The next new part gets these questions.",
+    "example": "For the pages we compared three parts and took one. It works. New marks for the other two help nobody."
+   }
   },
   "waitress-has-no-new-release": {
    "repairs": [],
-   "existed": "Accepted in ADR-0007: it listens only inside the phone and is easy to change. The issue stays open until a release comes or we replace it (ADR: by 2027-06-30)."
+   "existed": "Accepted in ADR-0007: it listens only inside the phone and is easy to change. The issue stays open until a release comes or we replace it (ADR: by 2027-06-30).",
+   "words": {
+    "title": "One part is two years old",
+    "leave": true,
+    "now": "A small part connects the pages of the app with its engine. It works.",
+    "missing": "Its last new version came in November 2024.",
+    "change": "Nothing now. A reminder stays open. We decide again by June 2027.",
+    "advice": "Leave it. This part works only inside your phone. It is easy to replace.",
+    "example": "It is like an old door between two rooms of your house. It does not lead to the street."
+   }
   },
   "no-own-package-store": {
    "repairs": [],
-   "existed": "Made for a company; needs a server that runs always. Every package is held by its checksum; if one disappears, the build stops but nothing wrong gets in."
+   "existed": "Made for a company; needs a server that runs always. Every package is held by its checksum; if one disappears, the build stops but nothing wrong gets in.",
+   "words": {
+    "title": "Our own store of ready-made parts",
+    "leave": true,
+    "now": "We load every part from its official place. We compare each one with its known fingerprint.",
+    "missing": "We keep no copies of our own.",
+    "change": "Nothing.",
+    "advice": "Leave it. This is made for companies. It needs a computer that runs day and night.",
+    "example": "An official place deletes a part. Then we cannot build a new version at once. The app on your phone still works."
+   }
   },
   "libraries-without-a-wrapper": {
    "repairs": [],
-   "existed": "Riverpod is the way the pages are built; a wrapper around it only adds code. The engine's address is fixed inside the phone, and a setting for it would make it less safe. Flutter keeps plugin versions in settings.gradle.kts."
+   "existed": "Riverpod is the way the pages are built; a wrapper around it only adds code. The engine's address is fixed inside the phone, and a setting for it would make it less safe. Flutter keeps plugin versions in settings.gradle.kts.",
+   "words": {
+    "title": "Our own cover around every part",
+    "leave": true,
+    "now": "Our pages use some ready-made parts directly.",
+    "missing": "The rule book wants our own code around every part.",
+    "change": "Nothing.",
+    "advice": "Leave it. It would be more code and no gain for you.",
+    "example": "One part tells the pages when a value has changed. All pages are built on it. A cover would change nothing."
+   }
   },
   "update-robot-is-paused": {
    "repairs": [],
-   "existed": "The Developer paused it until the audit is over. It passes when the robot is on again; that needs a yes then."
+   "existed": "The Developer paused it until the audit is over. It passes when the robot is on again; that needs a yes then.",
+   "words": {
+    "title": "The robot for new versions is resting",
+    "leave": true,
+    "now": "You paused the robot that offers new versions of the parts.",
+    "missing": "So nobody offers us new versions at the moment.",
+    "change": "Nothing now. After the audit we switch it on again, with your yes.",
+    "advice": "Leave it until the audit is over. The check for dangers still runs.",
+    "example": "A part gets a new version today. The robot tells us only after we switch it on again."
+   }
   },
   "belongs-to-a-coming-feature": {
    "repairs": [],
-   "existed": "2.13: after a crash of the engine a repeated save is no longer recognised. For the Watchlist the ISIN protects; for payments it could write twice. Must be solved with the first page that saves payments (database change, needs a yes). 4.4: old data is marked only after a failed Sync, not by its age; build it with Sync and alerts."
+   "existed": "2.13: after a crash of the engine a repeated save is no longer recognised. For the Watchlist the ISIN protects; for payments it could write twice. Must be solved with the first page that saves payments (database change, needs a yes). 4.4: old data is marked only after a failed Sync, not by its age; build it with Sync and alerts.",
+   "words": {
+    "title": "Two things that later pages need",
+    "leave": true,
+    "now": "When the same save arrives twice, the app saves it once.",
+    "missing": "After a crash, the engine forgets what it saved last. Also, old facts get no warning because of their age.",
+    "change": "Nothing now. We build both together with the later pages.",
+    "advice": "Wait with this, but do not forget it. It must be solved before the first page that saves payments.",
+    "example": "You save a payment, and the app crashes at that moment. You save again. Without this repair, the payment could stand there twice.",
+    "yes": "Your yes will be needed then, because the database changes."
+   }
   },
   "costs-more-than-it-gives": {
    "repairs": [],
-   "existed": "1.8: numbers for three parts that everybody knows, in a locked picture. 2.6: every value is bound; only fixed names from the code stand in the text of the query. 4.3: address, rate and time limits do stand in a source.json for each website (the auditor missed it); only the reading rules are code, with tests for each website."
+   "existed": "1.8: numbers for three parts that everybody knows, in a locked picture. 2.6: every value is bound; only fixed names from the code stand in the text of the query. 4.3: address, rate and time limits do stand in a source.json for each website (the auditor missed it); only the reading rules are code, with tests for each website.",
+   "words": {
+    "title": "Three small things with little use",
+    "leave": true,
+    "now": "The app has three parts with clear names. Every website has its own settings. What you type can never become an order to the database.",
+    "missing": "The rule book wants numbers for the three parts. It also wants two stricter rules for the code.",
+    "change": "Nothing.",
+    "advice": "Leave it. This work would not make the app better or safer.",
+    "example": "The parts are called app, engine and database. Numbers for them would help nobody."
+   }
   },
   "only-the-end-or-the-past": {
    "repairs": [],
-   "existed": "5.5: the foundation should have been locked before the first feature; that day is over. I can lock it now if the Developer wants, the point stays a fail. 7.2: the Developer signs everything once, at the end."
+   "existed": "5.5: the foundation should have been locked before the first feature; that day is over. I can lock it now if the Developer wants, the point stays a fail. 7.2: the Developer signs everything once, at the end.",
+   "words": {
+    "title": "Two signatures",
+    "leave": true,
+    "now": "The base of the app is built. The papers about it are not signed as finished.",
+    "missing": "The rule book wants one signature before the first function was built. It also wants your signature under the plan.",
+    "change": "Nothing now. You sign everything once, at the very end.",
+    "advice": "Leave it. The first signature is too late, and the second one comes at the end.",
+    "example": "The Watchlist is already on your phone. We can no longer sign something before it."
+   }
   }
  }
 }

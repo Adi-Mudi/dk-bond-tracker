@@ -8,6 +8,9 @@ kit_audit.py part FILE                  checks a filled part against the files o
 kit_audit.py take COMMIT FILE...        checks filled parts at the commit their writers had, and brings them into the answer files
 kit_audit.py reopen FILE ID...          a repaired point is open again; the old answer stays under "before"
 kit_audit.py root NAME EXISTED SUBTAB:ID...  gives fails their common root and says what existed and what is missing (roots.json)
+kit_audit.py words TAB FILE               takes the words of the report for the Developer, in simple English: what the tab is about,
+                                        the corrected answers, risks, what a yes includes, and for each root
+                                        now, missing, change, advice and example
 kit_audit.py repaired NAME CHANGED COMMIT  writes down one repair of a root: what changed, the commit and its files
 kit_audit.py lost                       opens every point whose copied words are gone from the project
 kit_audit.py facts                      writes what only GitHub knows into github.json (reads GitHub, changes nothing there)
@@ -59,6 +62,12 @@ DECISION = re.compile(r"(^|/)adr/")
 FEWEST_WORDS, LONGEST, MOST_PROOFS = 8, 300, 3
 ROW_KEYS = {"id", "status", "proof", "why", "reason", "issue", "root", "by", "date", "commit", "second", "before"}
 BUILDER = "builder"
+WORDS = ("title", "now", "missing", "change", "advice", "example")
+HARD = re.compile(
+    r"\b(?:roots?|n/a|ADR|SBOM|commit\w*|workflows?|pull requests?|repositor\w+|branch\w*|merg\w+|script\w*|JSON|API|CI|lint\w*|schemas?|"
+    r"checksums?|metadata|config\w*|backend|frontend|librar\w+|FEAT-\d+)\b|\b\d+\.\d+|\b[\w-]+\.(?:json|md|py|yml|yaml|sh|dart|html|csv)\b|\w/\w",
+    re.IGNORECASE,
+)
 ROUND_1, ROUND_2 = re.compile(r"^tab\d\d-\d+$"), re.compile(r"^tab\d\d-r2-\d+$")
 PROVED_BY_PROGRAM = re.compile(r"(^|/)(tests?|guard-tests|integration_test)/|^\.github/workflows/|^Makefile$|(^|/)(check|verify)_[^/]*$|^\.agents/guards/")
 TAB_NAMES = {
@@ -322,6 +331,30 @@ def known_roots():
     return load(ROOTS)["roots"] if ROOTS.exists() else {}
 
 
+def known_tabs():
+    found = load(ROOTS).get("tabs", {}) if ROOTS.exists() else {}
+    return {tab: said if isinstance(said, dict) else {} for tab, said in found.items()}
+
+
+def save_roots(roots, tabs=None):
+    kept = {"id": "kit-audit-roots", "version": next_version(ROOTS), "tabs": known_tabs() if tabs is None else tabs, "roots": roots}
+    ROOTS.write_text(json.dumps(kept, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+
+
+def hard_words(text):
+    """What a person without computer studies would not understand."""
+    out = [f"{len(one.split())} words in one sentence: {one}" for one in re.split(r"(?<=[.?!:])\s+", text) if len(one.split()) > 15]
+    return out + [f"no word for this page: {m.group()}" for m in HARD.finditer(text)]
+
+
+def words_problems(root_words):
+    if not isinstance(root_words, dict):
+        return ["the words for the Developer are missing"]
+    out = [f"{k} is empty" for k in WORDS if not str(root_words.get(k) or "").strip()]
+    out += [f"{k} is no part of the words" for k in root_words if k not in {*WORDS, "leave", "yes"}]
+    return out + [one for k, text in root_words.items() if k != "leave" for one in hard_words(str(text))]
+
+
 def check_record(name, record, key, sub, present, commits, features, tab_round):
     problems, roots, texts = [], known_roots(), texts_of(sub)
     want = {k: v for k, v in new_record(key, sub).items() if k not in ("version", "answers")}
@@ -396,6 +429,10 @@ def check():
     rounds = tab_rounds(found)
     for key, record in found.items():
         problems += check_record(wanted[key][0].name, record, key, wanted[key][1], present, commits, features, rounds[key[:2]])
+    problems += [f"roots.json {name}: {one}" for name, root_ in known_roots().items() for one in words_problems(root_.get("words"))]
+    problems += [f"roots.json main tab {tab}: {one}" for tab, said in known_tabs().items() for one in tab_problems(said)]
+    corrections = [f"{key} {r['id']}" for key, record in found.items() for r in record["answers"] if is_corrected(r)]
+    problems += [f"{one}: the corrected answer has no words for the Developer" for one in corrections if one not in known_tabs().get(one[:2], {}).get("corrected", {})]
     if not problems:
         problems += [f"{path.name} is old: run kit_audit.py page" for path, text in pages(found, wanted).items() if not path.exists() or path.read_text(encoding="utf-8") != text]
     for p in problems:
@@ -620,9 +657,31 @@ def root(name, text, points):
             if row["id"] in ids:
                 row["root"] = name
         save(wanted[key][0], record)
-    kept = {"id": "kit-audit-roots", "version": next_version(ROOTS), "roots": {**known_roots(), name: {"repairs": [], **known_roots().get(name, {}), "existed": text.strip()}}}
-    ROOTS.write_text(json.dumps(kept, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    save_roots({**known_roots(), name: {"repairs": [], **known_roots().get(name, {}), "existed": text.strip()}})
     print(f"{name}: {len(points)} points")
+    return page()
+
+
+def tab_problems(said):
+    """The words that belong to a whole main tab."""
+    if not isinstance(said, dict) or said.keys() != {"about", "corrected", "risks", "yes"} or not said["about"]:
+        return ["the words of the tab are about, corrected, risks and yes"]
+    texts = [said["about"], *said["corrected"].values(), *said["risks"], *said["yes"]]
+    return [one for text in texts for one in hard_words(text)]
+
+
+def words(tab, path):
+    given, roots = load(path), known_roots()
+    out = tab_problems(given.get("tab"))
+    out += [f"{name} is no known root" for name in given["roots"] if name not in roots]
+    out += [f"{name}: {one}" for name, one_root in given["roots"].items() for one in words_problems(one_root)]
+    if out:
+        print("\n".join(out))
+        return 1
+    for name, one_root in given["roots"].items():
+        roots[name]["words"] = one_root
+    save_roots(roots, {**known_tabs(), tab: given["tab"]})
+    print(f"main tab {tab}: the words of {len(given['roots'])} roots")
     return page()
 
 
@@ -634,8 +693,11 @@ def repaired(name, changed, given):
     if name not in roots or not changed.strip() or not files:
         print("a repair needs a known root, words that say what changed, and a commit that changed files")
         return 1
+    if hard := hard_words(changed):
+        print("\n".join(hard))
+        return 1
     roots[name]["repairs"].append({"changed": changed.strip(), "commit": commit, "files": files})
-    ROOTS.write_text(json.dumps({"id": "kit-audit-roots", "version": next_version(ROOTS), "roots": roots}, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    save_roots(roots)
     print(f"{name}: repair written down, {len(files)} files")
     return page()
 
@@ -814,10 +876,6 @@ def last_root(row):
     return next((one["root"] for one in [row, *reversed(row.get("before", []))] if one.get("root")), "")
 
 
-def wide(text):
-    return f'<span style="white-space:normal">{html.escape(text)}</span>'
-
-
 def still_open(row):
     """Why a point is not finished, or nothing."""
     if row["status"] == "open":
@@ -827,11 +885,62 @@ def still_open(row):
     return row["why"] if row["status"] == "fail" else ""
 
 
+REPORT_STYLE = """
+:root{color-scheme:light dark;--ink:#1b2a3a;--soft:#566475;--line:#d5dce4;--back:#f7f9fb;--card:#fff;--mark:#1d5fa8;--do:#256b4a;--wait:#7a5a12}
+@media (prefers-color-scheme:dark){:root{--ink:#e7ecf1;--soft:#a3afbc;--line:#33404d;--back:#11171d;--card:#19212a;--mark:#7db4ee;--do:#6cc79c;--wait:#dcb865}}
+body{font:18px/1.55 system-ui,sans-serif;color:var(--ink);background:var(--back);max-width:46rem;margin:0 auto;padding:2rem 1.1rem 5rem}
+h1{font-size:1.9rem;line-height:1.2;margin:0 0 .3rem}h2{font-size:1.45rem;margin:3rem 0 .3rem}h3{font-size:1.2rem;line-height:1.3;margin:0 0 .9rem}
+p{margin:.3rem 0 1rem}.state{color:var(--soft)}.about{border-left:4px solid var(--mark);padding:.1rem 0 .1rem 1.1rem;margin:1.6rem 0}
+.about h2{margin:0;font-size:1.15rem}
+article{background:var(--card);border:1px solid var(--line);border-radius:.5rem;padding:1.2rem 1.3rem;margin:1.1rem 0}
+dl{margin:0;display:grid;grid-template-columns:9.5rem 1fr;gap:.75rem 1.1rem}dt{font-weight:650;color:var(--soft)}dd{margin:0}
+dt.advice{color:var(--do)}.leave dt.advice{color:var(--wait)}dt.advice+dd{font-weight:600}
+details{margin-top:1.1rem;color:var(--soft);font-size:.85rem}summary{cursor:pointer}details li{margin:.25rem 0;overflow-wrap:anywhere}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}th,td{padding:.5rem .6rem;border-bottom:1px solid var(--line);text-align:right}
+th:first-child,td:first-child{text-align:left}th{color:var(--soft);font-weight:600}.wide{overflow-x:auto}
+ul{padding-left:1.2rem}li{margin:.55rem 0}.points{border-top:1px solid var(--line);padding:.7rem 0 .2rem;margin:0;font-size:.95rem}.points table{font-size:.85rem}
+.points th,.points td{text-align:left;vertical-align:top}.points td:nth-child(2){white-space:nowrap}
+@media (max-width:34rem){dl{grid-template-columns:1fr;gap:.1rem}dd{margin-bottom:.9rem}}
+""".strip()
+
+
+def folded(title, lines):
+    return f"<details><summary>{title}</summary><ul>{''.join(f'<li>{html.escape(one)}</li>' for one in lines)}</ul></details>" if lines else ""
+
+
+def block(number, name, one_root, points):
+    said, done = one_root.get("words") or {}, one_root["repairs"]
+    text = {k: html.escape(str(said.get(k) or "Not written yet.")) for k in WORDS}
+    change = " ".join(html.escape(r["changed"]) for r in done) or text["change"]
+    left = sum(bool(still_open(row)) for _, _, row in points)
+    rows = [
+        ("What we have now" if not done else "What we had", text["now"]), ("What is missing" if not done else "What was missing", text["missing"]),
+        ("What we changed" if done else "What we will change", change), ("Example", text["example"]),
+        ("My recommendation", f"{text['advice']} {html.escape(said.get('yes') or '')}".strip()),
+    ]
+    lines = [f"Root: {name}. {one_root['existed']}"]
+    lines += [f"Repair, commit {r['commit'][:9]}: {', '.join(r['files'])}" for r in done]
+    lines += [f"{point} {title}: {still_open(row) or 'settled: ' + row['why']}" for point, title, row in points]
+    cells = "".join(f"<dt{' class=\"advice\"' if head.startswith('My') else ''}>{head}</dt><dd>{body}</dd>" for head, body in rows)
+    after = f"<p>{len(points) - left} of {len(points)} points of this group are good now.</p>" if done else ""
+    return f"<article{' class=\"leave\"' if said.get('leave') else ''}><h3>{number}. {text['title']}</h3><dl>{cells}</dl>{after}{folded('Details for the helpers', lines)}</article>"
+
+
+def plain(head, lines, before=""):
+    if not lines:
+        return []
+    return [f"<h2>{head}</h2>", f"<p>{before}</p>" if before else "", "<ul>", *(f"<li>{html.escape(one)}</li>" for one in lines), "</ul>"]
+
+
+def is_corrected(row):
+    return row.get("by") == BUILDER and row["status"] != "open"
+
+
 def report_text(tab, found, wanted):
-    """The report of one main tab for the Developer: what existed, what changed, what is left."""
-    numbers, left, waiting, corrected, of_root, states = [], [], [], [], {}, []
-    first, now = [], []
-    tab_round = tab_rounds(found)[tab]
+    """The report of one main tab for the Developer, in simple words; what only helpers need is folded."""
+    first, now, corrected, unsorted, lists, of_root, states = [], [], [], [], [], {}, []
+    tab_round, roots, said = tab_rounds(found)[tab], known_roots(), known_tabs().get(tab, {})
+    names = {"pass": "Good", "n/a": "Does not fit our app", "later": "Comes with a later page", "fail": "Not good yet", "open": "Waits for the next check"}
     for key, (_, sub) in wanted.items():
         if sub["tab"] != tab:
             continue
@@ -840,44 +949,47 @@ def report_text(tab, found, wanted):
         first += start
         now += answers
         states.append(state_of(answers, tab_round))
-        cells = [f"{a} → {b}" for a, b in zip(counted(start).values(), counted(answers).values(), strict=True)]
-        numbers.append([html.escape(f"{key} {sub['title']}"), len(answers), *cells])
+        parts = ", ".join(f"{names[k]} {b}" for k, b in counted(answers).items() if b)
+        lines = [[html.escape(f"{r['id']} {titles[r['id']].capitalize()}"), names["later" if LATER.match(str(r.get("reason"))) else r["status"]], html.escape(r.get("why") or "")] for r in answers]
+        lists.append(f'<details class="points"><summary>{html.escape(sub["title"])}: {len(answers)} points. {parts}</summary>{table(("Point", "Answer", "Reason"), lines)}</details>')
         for row in answers:
-            point = html.escape(f"{key} {row['id']} {titles[row['id']]}")
+            point = f"{key} {row['id']}"
             if last_root(row):
-                of_root.setdefault(last_root(row), []).append((f"{key} {row['id']}", row))
-            if why := still_open(row):
-                left.append([point, wide(why), html.escape(last_root(row))])
-            if LATER.match(str(row.get("reason"))):
-                waiting.append([point, html.escape(row["reason"].removeprefix("later: "))])
-            if row.get("by") == BUILDER and row["status"] != "open":
-                old = row["before"][-1]
-                corrected.append([point, wide(f"{old['status']}: {old['why']}"), wide(f"{row['status']}: {row['why']}")])
+                of_root.setdefault(last_root(row), []).append((point, titles[row["id"]], row))
+            elif why := still_open(row):
+                unsorted.append(f"{point} {titles[row['id']]}: {why}")
+            if is_corrected(row):
+                corrected.append(said.get("corrected", {}).get(point) or "Not written yet.")
     start, end = counted(first), counted(now)
-    numbers.append(["<strong>All</strong>", len(now), *(f"<strong>{a} → {b}</strong>" for a, b in zip(start.values(), end.values(), strict=True))])
-    finished = all(s in ("closed", "finished, points left") for s in states)
+    ordered = [(name, of_root[name]) for name in roots if name in of_root]
+    repairs = [one for one in ordered if not (roots[one[0]].get("words") or {}).get("leave")]
+    leave = [one for one in ordered if one not in repairs]
+    done = sum(bool(roots[name]["repairs"]) for name, _ in repairs)
+    if all(s in ("closed", "finished, points left") for s in states):
+        state = "This tab is finished. The next one starts only when you say so."
+    elif "round 1" in states or "open" in states:
+        state = "The first check is still running."
+    elif not done:
+        state = f"The first check is finished. The {len(repairs)} repairs wait for your word."
+    else:
+        state = f"{done} of {len(repairs)} repairs are made. The second check comes after them."
+    table_rows = [[names[k], start[k], end[k]] for k in names if start[k] or end[k]] + [["<strong>All points</strong>", len(first), len(now)]]
     out = [
         "<!DOCTYPE html>", '<html lang="en">', "<head>", '<meta charset="utf-8">', '<meta name="viewport" content="width=device-width, initial-scale=1">',
-        f"<title>Audit report {TAB_NAMES[tab]}</title>", f"<style>{STYLE}</style>", "</head>", "<body>", f"<h1>Audit report: main tab {int(tab)}, {TAB_NAMES[tab]}</h1>",
-        f"<p>{'This main tab is finished. The next one starts only when the Developer says so.' if finished else 'This main tab is still in work; the numbers will change.'}</p>",
-        f"<p>{len(now)} points. Passed: {start['pass']} at the first check, {end['pass']} now. Not good: {start['fail']} at the first check, {end['fail']} now.</p>",
-        "<h2>Numbers, first check → now</h2>", table(("Part", "Points", "Good", "Does not apply", "Later", "Not good", "No answer"), numbers),
-        "<h2>What was repaired</h2>",
-    ]
-    roots = known_roots()
-    for name, rows in sorted(of_root.items(), key=lambda one: -len(one[1])):
-        good = sum(not still_open(row) for _, row in rows)
-        out += [f"<h3>{html.escape(name.replace('-', ' '))}</h3>", f"<p><strong>What existed:</strong> {html.escape(roots[name]['existed'])}</p>"]
-        for one in roots[name]["repairs"]:
-            out += [f"<p><strong>What changed:</strong> {html.escape(one['changed'])}<br>Commit {one['commit'][:9]}, {len(one['files'])} files: {html.escape(', '.join(one['files']))}</p>"]
-        if not roots[name]["repairs"]:
-            out.append("<p><strong>What changed:</strong> nothing yet.</p>")
-        out.append(f"<p>{good} of {len(rows)} points are settled: {html.escape(', '.join(point for point, _ in rows))}</p>")
-    out += [
-        "" if of_root else "<p>Nothing yet.</p>",
-        "<h2>Answers corrected by the builder</h2>", table(("Point", "Answer of the auditor", "Corrected answer"), corrected) if corrected else "<p>None.</p>",
-        "<h2>Still open, with the reason</h2>", table(("Point", "Reason", "Root"), left) if left else "<p>None.</p>",
-        "<h2>Waits for a feature that is not built yet</h2>", table(("Point", "Feature"), waiting) if waiting else "<p>None.</p>",
+        f"<title>Audit report {TAB_NAMES[tab]}</title>", f"<style>{REPORT_STYLE}</style>", "</head>", "<body>",
+        f"<h1>Report {int(tab)}: {TAB_NAMES[tab]}</h1>", f'<p class="state">{'' if done else '<strong>Nothing is changed yet.</strong> '}{state}</p>',
+        f'<section class="about"><h2>What this tab is about</h2><p>{html.escape(said.get("about") or "Not written yet.")}</p></section>',
+        "<h2>The numbers</h2>", table(("Result", "First check", "Now"), table_rows),
+        f"<p>Of the points that were not good, {sum(len(p) for _, p in repairs)} belong to repairs. I advise to leave {sum(len(p) for _, p in leave)} as they are.</p>" if ordered else "",
+        "<h2>Repairs</h2>", *(block(n, name, roots[name], points) for n, (name, points) in enumerate(repairs, 1)),
+        "" if repairs else "<p>None.</p>",
+        "<h2>What stays open</h2>", *(block(n, name, roots[name], points) for n, (name, points) in enumerate(leave, len(repairs) + 1)),
+        "" if leave else "<p>None.</p>",
+        f"<p>{len(unsorted)} more points are not sorted yet.</p>" if unsorted else "", folded("Details for the helpers", unsorted),
+        *plain("One risk to remember" if len(said.get("risks", [])) == 1 else "Risks to remember", said.get("risks", [])),
+        *plain("Answers I corrected", corrected, "In these points the first check was wrong. I corrected each one with a proof. The second check reads them again."),
+        *plain("What your yes includes", [] if done else said.get("yes", [])),
+        f"<h2>All {len(now)} points</h2>", "<p>Open a list to see every point, its answer and the reason. These texts are for the helpers.</p>", *lists,
         "</body>", "</html>", "",
     ]
     return "\n".join(out)
@@ -908,6 +1020,8 @@ def main():
         return take(rest[0], rest[1:])
     if name == "root" and len(rest) > 2:
         return root(rest[0], rest[1], rest[2:])
+    if name == "words" and len(rest) == 2:
+        return words(*rest)
     if name == "repaired" and len(rest) == 3:
         return repaired(*rest)
     if name == "reopen" and len(rest) > 1:
