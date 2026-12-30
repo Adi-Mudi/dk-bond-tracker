@@ -4,6 +4,17 @@ All notable changes to this project are documented in this file. The format is b
 
 ## [Unreleased]
 
+## [3.2.11] - 2026-12-30 — 3.2.11+dependabot-is-paused-until-the-full
+
+### Changed
+
+- Dependabot is paused until the full audit is finished (e5549c53)
+- app: the trial test is right again (2b2b422c)
+- app: trial, one test is wrong on purpose (087f0097)
+- a broken Android package is fetched again, at most 3 times (0ee4c7d0)
+- engine tests and app tests run at the same time (7636849e)
+- agents: the rules of the full audit (7112b1e7)
+
 ## [3.2.10] - 2026-12-30 — 3.2.10+feat-009-one-proof-names
 
 ### Changed
