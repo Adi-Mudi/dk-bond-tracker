@@ -23,8 +23,8 @@ import document_list  # noqa: E402
 
 BOOK = json.loads((ROOT / documents.BOOK).read_text(encoding="utf-8"))
 RECORDS = json.loads((ROOT / document_list.LIST).read_text(encoding="utf-8"))
-LIVING = list(documents.living(RECORDS))
-EXAMPLES = [(name, language, text) for name, words in LIVING
+PAGES = list(documents.readable(RECORDS))
+EXAMPLES = [(name, language, text) for name, words in PAGES
             if not name.startswith("design/frontend/stitch/")   # locked by the Developer, belongs to main tab 5
             for language, text in re.findall(r"^```(\w*)\n(.*?)^```", words, re.S | re.M)]
 NAMES = documents.git_files()
@@ -108,7 +108,7 @@ def test_a_link_and_a_path_in_a_record(text, found):
 def test_every_document_is_read():
     read = {name for name, _ in ALL}
     assert "contracts/openapi.yaml" in read
-    assert any(document_list.is_finished(RECORDS, name) for name in read)
+    assert "docs/reviews/db-design/batch01_agy.json" in read   # a finished record is read too
     left = [row[0] for row in RECORDS["rows"] if row[0] not in read and not row[0].startswith(documents.MAIN_TAB_5)]
     assert left == []
 

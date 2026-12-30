@@ -7,7 +7,7 @@ for any other one the version stands in the list, with a checksum, so a change w
 Usage: document_list.py --check              exit 1: a document is missing, has no known owner, no true day or no new version
        document_list.py --write              new documents get a row, gone ones lose it, changed ones a new version
        document_list.py --read FILE...       these were read today and are still right
-       document_list.py --due FILE [DAY]     writes one line for each living document that nobody read for 90 days
+       document_list.py --due FILE [DAY]     writes one line for each document that nobody read for 90 days
 """
 
 import datetime
@@ -73,10 +73,6 @@ def told(name):
     return (IN_FILE, "", named_owner(name, text)) if own_version(name, text) else (None, checksum(text), named_owner(name, text))
 
 
-def is_finished(book, name):
-    return not re.search(book["living"]["paths"], name) and any(re.match(one["paths"], name) for one in book["finished"])
-
-
 def problems(book, names, today, now=told):
     out, seen = [], {}
     for path, owner, day, version, check in book["rows"]:
@@ -105,9 +101,9 @@ def problems(book, names, today, now=told):
 
 
 def due(book, today):
-    """The living documents that nobody read for 90 days, the oldest first; a finished one is history and is never read again."""
+    """The documents that nobody read for 90 days, the oldest first; a finished record is read again too."""
     last = (today - datetime.timedelta(days=book["read_again_after_days"])).isoformat()
-    return sorted((row for row in book["rows"] if row[2] < last and not is_finished(book, row[0])), key=lambda row: (row[2], row[0]))
+    return sorted((row for row in book["rows"] if row[2] < last), key=lambda row: (row[2], row[0]))
 
 
 def write_due(book, today, file):

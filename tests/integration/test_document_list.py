@@ -78,18 +78,20 @@ ROWS_OF_90_DAYS = [
     ["docs/reviews/c.json", "tech-lead", "2026-01-01", "in the file", ""], ["docs/planning/locks/d.json", "tech-lead", "2026-01-01", "in the file", ""],
     ["docs/reviews/fe-design/tokens.proposed.json", "tech-lead", "2026-01-01", "in the file", ""],
 ]
+OLD = ["docs/planning/locks/d.json", "docs/reviews/c.json", "docs/reviews/fe-design/tokens.proposed.json"]
 
 
-def test_after_90_days_a_living_document_is_due_and_a_finished_one_never():
+def test_after_90_days_every_document_is_due_a_finished_record_too():
     book = {**BOOK, "rows": ROWS_OF_90_DAYS}
-    assert [row[0] for row in documents.due(book, datetime.date(2026, 12, 31))] == ["docs/reviews/fe-design/tokens.proposed.json", "docs/b.md"]
-    assert [row[0] for row in documents.due(book, datetime.date(2027, 1, 1))][1:] == ["docs/b.md", "docs/a.json"]
+    assert [row[0] for row in documents.due(book, datetime.date(2026, 12, 31))] == [*OLD, "docs/b.md"]
+    assert [row[0] for row in documents.due(book, datetime.date(2027, 1, 1))]== [*OLD, "docs/b.md", "docs/a.json"]
 
 
 def test_every_late_document_has_its_own_line(tmp_path):
     documents.write_due(BOOK, datetime.date(2028, 1, 1), tmp_path / "due.txt")
     lines = [one.split("\t") for one in (tmp_path / "due.txt").read_text(encoding="utf-8").splitlines()]
-    assert sorted(path for path, _, _ in lines) == sorted(row[0] for row in BOOK["rows"] if not documents.is_finished(BOOK, row[0]))
+    assert sorted(path for path, _, _ in lines) == sorted(row[0] for row in BOOK["rows"])
+    assert not {"finished", "living"} & set(BOOK)   # no document is left out
     assert {account for _, account, _ in lines} == {"Adi-Mudi"}
 
 

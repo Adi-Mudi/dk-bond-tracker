@@ -91,10 +91,10 @@ def words_of(name):
     return rt.text_of(data) if rt.is_record(data) else text
 
 
-def living(book_of_records):
-    """(name, words) of every document that is still used."""
+def readable(book_of_records):
+    """(name, words) of every record and every page in Markdown."""
     for name, *_ in book_of_records["rows"]:
-        if not document_list.is_finished(book_of_records, name) and name.endswith((".json", ".md")) and (ROOT / name).is_file():
+        if name.endswith((".json", ".md")) and (ROOT / name).is_file():
             yield name, words_of(name)
 
 
@@ -222,7 +222,7 @@ def main(args):
         return 2
     book, names = json.loads((ROOT / BOOK).read_text(encoding="utf-8")), git_files()
     records = json.loads((ROOT / document_list.LIST).read_text(encoding="utf-8"))
-    documents = list(living(records) if args == ["outside"] else everything(records, names))
+    documents = list(readable(records) if args == ["outside"] else everything(records, names))
     parts = {"programs": lambda: programs(book, names), "links": lambda: links(book, names, documents), "words": lambda: words(book, documents)}
     bad = 0
     for part in args or parts:
