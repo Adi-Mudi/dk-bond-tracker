@@ -28,7 +28,7 @@ class KitAudit(unittest.TestCase):
         (cls.tmp / "design.md").write_text(f"first line\n{WORDS}\n", encoding="utf-8")
         (cls.tmp / "docs/build/step1-gate.json").write_text(f"{WORDS}\n", encoding="utf-8")
         cls.git("init", "--quiet")
-        cls.commit("start")
+        cls.commit("test: the state called start")
         features = json.loads((cls.tmp / "docs/build/feature-order.json").read_text("utf-8"))["features"]
         states = {f["feature"]: f["status"] for f in features}
         cls.done = next(k for k, v in states.items() if v == "done")
@@ -39,7 +39,7 @@ class KitAudit(unittest.TestCase):
             cls.fill(file)
             cls.must("part", str(file))
             cls.must("take", "HEAD", str(file))
-        cls.commit("answers")
+        cls.commit("test: the state called answers")
         cls.saved = {p.name: p.read_bytes() for p in (cls.tmp / HOME).iterdir()}
 
     @classmethod
