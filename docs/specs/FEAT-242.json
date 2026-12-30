@@ -2,7 +2,7 @@
  "$schema": "tools/records/document.schema.json",
  "id": "specs-FEAT-242",
  "title": "FEAT-242 Edit a fetched value",
- "version": "1.0.0-dev.2+records-kept-as-json",
+ "version": "1.0.0-dev.3+records-kept-as-json",
  "status": "in use",
  "owner": "the Developer",
  "updatedOn": "2026-12-30",
@@ -28,7 +28,7 @@
    ["Drafted by", "AI (Claude, helper Builder 2); the PM checks every section before review"],
    ["Outline approval", "PROVISIONAL — the answers of the Developer and the review of t2cx, 2026-12-26; final signature at step 6.2"],
    ["Reviewer", "pending"],
-   ["Content hash", "b449ddf3c500aae12a16f1e9d0944e15b8dfc3e2015934c107ff96e2a9643acf"]
+   ["Content hash", "fd95226afffb4055d597934d5597dd355d6bbdef9067ab34db83d7622a424ad2"]
   ]},
   {"heading": "1. Goal and non-goals", "level": 2},
   {"points": [
@@ -635,7 +635,7 @@
    "**Observability:** `request_summary` per operation; the outbound-call events of the gateway (`design/backend/errors-logs/errors-detail.json` event catalog); no metrics leave the phone (ADR-OBS-0001).",
    "**Feature flag:** no.",
    "**Tables, more exactly:** `bond_position` has the new column `own_values` in database version 3 (see \"How both values are stored\" and §12); this feature needs no database change of its own.",
-   "**Size:** tier L of `sizeTiers` (`tools/sequence/work-order.json`). The amount of work is that of tier M, but the feature changes a security control, which is a tier L trigger: SEC-16 says today that no caller can write an official bond fact. It also reopens four locks: contract, schema, rule DBC-28 and the board of the form. So this spec gets all 13 sections.",
+   "**Size:** tier L of `sizeTiers` (`tools/workshop-kit/sequence/work-order.json`). The amount of work is that of tier M, but the feature changes a security control, which is a tier L trigger: SEC-16 says today that no caller can write an official bond fact. It also reopens four locks: contract, schema, rule DBC-28 and the board of the form. So this spec gets all 13 sections.",
    "**Build order:** after FEAT-237 (it stores the values of the websites) and after the last child of #521 (same form files), before FEAT-021 (its Save carries the own values). FEAT-240 is built first, because the pencil of Rating stands above its messages.",
    "**What this feature builds:** the pencils and boxes of the form, the check of an own value in app and engine, the function that stores, changes and removes own values, the lock at the Move, and the view. FEAT-021 and FEAT-035 call the function."
   ]},

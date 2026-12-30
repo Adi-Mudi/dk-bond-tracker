@@ -108,7 +108,7 @@ design/backend/
 ├── inputs/                        # Stage 9 traceability · GENERATED
 │   ├── coverage.json
 │   └── coverage-report.json
-├── docs/reviews/be-design/                 # audit batches against tools/checklists/design/06_back-end.json
+├── docs/reviews/be-design/                 # audit batches against tools/workshop-kit/checklists/05_design/06_back-end.json
 │   ├── show_batch.py
 │   ├── batch02_brief.json             # Stage 0 audit brief (AGY + OpenCode)
 │   ├── batch03_brief.json             # Stage 1 pass 1 audit brief

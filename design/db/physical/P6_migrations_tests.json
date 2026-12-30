@@ -2,7 +2,7 @@
  "$schema": "tools/records/document.schema.json",
  "id": "db-physical-P6_migrations_tests",
  "title": "P6 — Migrations, seed data and tests (db-claude lane)",
- "version": "1.0.0-dev.1+records-kept-as-json",
+ "version": "1.0.0-dev.2+records-kept-as-json",
  "status": "in use",
  "owner": "Claude (tech lead); signed by the Developer",
  "updatedOn": "2026-12-21",
@@ -11,7 +11,7 @@
   {"points": [
    "Date: 2026-12-10 · Status: **COMPLETE except one dev-tool step (§6)**",
    "Method: evolutionary database design (versioned, forward-only migrations, as in Liquibase / Flyway practice) · Connolly & Begg Step 8 preparation (test the implementation).",
-   {"point": "Result:", "points": ["`db/` now **creates the real `bonds.db`**;", "**56 tests pass**: `python3 -m unittest discover -s design/db/physical/tests -p \"test_*.py\"`;", "the drift check is clean: `python3 tools/db-changelog/build_changelog.py --check`."]}
+   {"point": "Result:", "points": ["`db/` now **creates the real `bonds.db`**;", "**56 tests pass**: `python3 -m unittest discover -s tests/integration -p \"test_p[0-9]*.py\"`;", "the drift check is clean: `python3 tools/db-changelog/build_changelog.py --check`."]}
   ]},
   {"quote": [
    "**Where this belongs (checklist S8-8.6):** P6 was written while the physical layer was built, so it records the migration runner and changelog here. The Migrations subtab owns them now: the procedure is in `design/db/migration-plan.json`, `db/README.md` and ADR-0005, and is audited in checklist batch 9. This file stays as the build record; nothing in it is a second source."
@@ -91,7 +91,7 @@
   {"heading": "6. Remaining dev-tool step", "level": 2},
   {"text": "**Run Liquibase itself once against a test file.** Liquibase 5.0.4 is installed, but it has no SQLite driver. The `sqlite-jdbc` jar (open source, Apache-2.0, from Maven Central) has to be downloaded. P0 recorded that I would ask before downloading anything. With the jar, the check is:", "gap": 0},
   {"code": [
-   "liquibase update --changelog-file=db/on-device/db.changelog-master.yaml --url=jdbc:sqlite:/tmp/lb_test.db"
+   "cd db && liquibase --url=jdbc:sqlite:/tmp/lb_bonds.db --changeLogFile=on-device/db.changelog-master.yaml update"
   ]},
   {"text": "Then compare the resulting schema with the one `migrate.py` creates. The phone path does not depend on this step."},
   {"heading": "7. P7 update (dual audit)", "level": 2},

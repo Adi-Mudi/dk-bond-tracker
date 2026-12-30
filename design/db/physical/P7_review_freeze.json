@@ -2,7 +2,7 @@
  "$schema": "tools/records/document.schema.json",
  "id": "db-physical-P7_review_freeze",
  "title": "P7 — Review, dual audit and freeze (db-claude lane)",
- "version": "1.0.0-dev.1+records-kept-as-json",
+ "version": "1.0.0-dev.2+records-kept-as-json",
  "status": "in use",
  "owner": "Claude (tech lead); signed by the Developer",
  "updatedOn": "2026-12-21",
@@ -41,7 +41,7 @@
   {"text": "Learned while testing #14: `PRAGMA incremental_vacuum` frees **one page per result row**, so the engine must read all its rows (for example `fetchall()`). Otherwise it frees only one page. This is recorded in P5 §3."},
   {"heading": "3. Result after the fixes", "level": 2},
   {"columns": ["Check", "Result"], "rows": [
-   ["Tests", "**73 pass** (56 + 17), no warnings: `python3 -m unittest discover -s design/db/physical/tests -p \"test_*.py\"`"],
+   ["Tests", "**73 pass** (56 + 17), no warnings: `python3 -m unittest discover -s tests/integration -p \"test_p[0-9]*.py\"`"],
    ["Drift guard", "`python3 tools/db-changelog/build_changelog.py --check` → `drift: none` (files **and** migrated-schema equality)"],
    ["Checker", "`check_levels.py physical … --against logical_erd.json` → **0 errors**"],
    ["Physical ERD", "**v0.5.1** (DrawDB MCP import → fresh export)"],
@@ -70,7 +70,7 @@
    ["primary keys · unique keys · foreign keys", "17 · 14 · 14", "`index-list.json`, `schema.sql`"],
    ["indexes (named + automatic)", "24 + 17 = 41, each with its query or rule", "`index-list.json`"],
    ["CHECK constraints · triggers · views", "on every column with a domain rule · 58 · 2", "`schema.sql`, P2, P4"],
-   ["level checker", "0 errors (conceptual, logical, physical)", "`tools/drawdb/check_levels.py`"],
+   ["level checker", "0 errors (conceptual, logical, physical)", "`tools/workshop-kit/drawdb/check_levels.py`"],
    ["tests", "all pass (`tests/integration/`)", "CI `db-migrate.yml`"],
    ["measured baseline", "Q1–Q12 under 13 ms at 10-year volume", "`P8_measured_baseline.json`"]
   ]}

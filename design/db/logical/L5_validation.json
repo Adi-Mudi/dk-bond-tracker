@@ -2,7 +2,7 @@
  "$schema": "tools/records/document.schema.json",
  "id": "db-logical-L5_validation",
  "title": "L5 — Validate the logical model against screens and the contract (db-claude lane)",
- "version": "1.0.0-dev.1+records-kept-as-json",
+ "version": "1.0.0-dev.2+records-kept-as-json",
  "status": "in use",
  "owner": "Claude (tech lead); signed by the Developer",
  "updatedOn": "2026-12-27",
@@ -85,7 +85,7 @@
   {"columns": ["#", "Note"], "rows": [
    ["C1", "`setListingStatus` lets the user change listing status, but DBC-28 makes listing status an official, read-only scraped fact, and no locked screen uses it. Mark it unused in MVP."],
    ["C2", "The company limit (DBC-04) has no `prefs` field, and the Move override (DBC-06/07) has no `moveBond` fields. Both need front-end design first; they are already in the requirements `front_end_design_needed` list."],
-   ["C3", "`createBond` / `updateBond` accept official facts (coupon, rating, etc.). The backend ignores client values for official facts (DBC-28) and accepts only fill-once user fields (DBC-24)."],
+   ["C3", "`createBond` / `updateBond` accept official facts (for example coupon and rating). The backend ignores client values for official facts (DBC-28) and accepts only fill-once user fields (DBC-24)."],
    ["C4", "`createBond` says \"same ISIN under a different broker allowed (WL-D6)\". That is v1.1, parked as DBC-H4; MVP blocks it through DBC-01."]
   ]},
   {"text": "Not needing storage now (v1.1 / coming soon): Browse NSDL list (WL-D8), Default History (WL-C9), multi-broker compare (WL-D6), Link to Goal at Move is v1.1 (WL-E2) but `goal_id` already exists."},

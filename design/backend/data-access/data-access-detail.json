@@ -2,11 +2,11 @@
  "id": "backend-data-access-detail",
  "kind": "pass2_detail_record",
  "title": "Stage 3 · Data access & transactions — pass 2 detail (subtab 5 groups 3–9)",
- "version": "1.4.2+one-time-plan",
+ "version": "1.4.3+records-kept-as-json",
  "stage": 3,
  "pass": 2,
  "status": "complete — all batches audited clean; gate PROVISIONAL (pass2-review.json); the points added on 2026-12-21 are in review",
- "checklist": "tools/checklists/design/06_back-end.json v1.0.0 (md5 8b8b46ee9058a1fcb190de13b593d598) subtab 5",
+ "checklist": "tools/workshop-kit/checklists/05_design/06_back-end.json v1.0.0 (md5 8b8b46ee9058a1fcb190de13b593d598) subtab 5",
  "lock_basis": "design/backend/locks/s5-data-access-pass1-v0.1.0.json (PROVISIONAL, commit 5c781841) — pass 2 starts after it",
  "engine": "SQLite (WAL) on the phone: one writer connection (BEGIN IMMEDIATE), read connections opened with PRAGMA query_only = ON; busy_timeout 5 s for a save, 2 s for a read, 1 s for the health check (time_plan in design/nfr/nfr-design.json); plain sqlite3, no ORM, no pooler, no replica.",
  "batches": [
@@ -189,7 +189,7 @@
   "S5-L3-5.3": {
    "title": "Bounded reads",
    "status": "done",
-   "design": "Paged lists run `LIMIT :limit + 1` (the extra row says whether nextCursor is set), with limit from the contract bounds (getGoals etc. 1..1000 default 100, getAlerts ≤ 200, searchEntities ≤ 100). Unpaged lists carry a SQL LIMIT equal to the contract maxItems: getWatchMonths 24, dashboard recentAlerts 3 and holdings 500, matrix rows 500, goal linkedBonds 500. Aggregates (sums, counts) read many rows but return one row per group. No unbounded SELECT on a request path; only jobs scan whole tables, in batches (5.8).",
+   "design": "Paged lists run `LIMIT :limit + 1` (the extra row says whether nextCursor is set), with limit from the contract bounds (for example getGoals 1..1000 default 100, getAlerts ≤ 200, searchEntities ≤ 100). Unpaged lists carry a SQL LIMIT equal to the contract maxItems: getWatchMonths 24, dashboard recentAlerts 3 and holdings 500, matrix rows 500, goal linkedBonds 500. Aggregates (sums, counts) read many rows but return one row per group. No unbounded SELECT on a request path; only jobs scan whole tables, in batches (5.8).",
    "evidence": [
     "api-detail › S4-L3-5.2",
     "contracts/openapi.yaml 0.3.2 maxItems"

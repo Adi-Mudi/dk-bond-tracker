@@ -37,6 +37,11 @@ jobs:
           python3 -B docs/reviews/requirements/gen_domain_model.py --check
           python3 -B docs/reviews/requirements/gen_nfr_requirements.py --check
           python3 -B docs/reviews/requirements/gen_security_requirements.py --check
+      - name: No link in our documents leads to nothing, and no word is vague
+        if: ${{ !cancelled() }}
+        run: |
+          TEST_LINKS=1 bash config/scripts/security.sh links
+          python3 -B tools/records/check_documents.py words
       - name: Every document has its owner, the day of its last reading and its version
         if: ${{ !cancelled() }}
         run: python3 -B tools/records/document_list.py --check

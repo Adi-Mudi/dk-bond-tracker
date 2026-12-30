@@ -2,7 +2,7 @@
  "id": "dk-bond-tracker-deployment-design",
  "kind": "deployment_design",
  "title": "Deployment design — DK Bond Tracker",
- "version": "0.7.5-dev.4+records-kept-as-json",
+ "version": "0.7.5-dev.5+records-kept-as-json",
  "date": "2026-12-17",
  "author": "PM (Claude)",
  "status": "draft — PROVISIONAL (Developer approval at the final sign-off)",
@@ -77,7 +77,7 @@
    }
   },
   "segregation": "one-person team: the author of a design or code change is the PM / implementer, not the approver (the Developer); compensating controls: two independent AI reviewers on every batch / PR, CI gates on every PR, the release key only in Actions secrets used by the release job, and every release recorded (tag, notes, CI run). Production deploy rights = the phone owner, who is also the approver — accepted and recorded.",
-  "standards_register": "tools/checklists/design/10_deployment.json subtabs[0].references S1–S21 apply; each audit row names its standard; the 8 entries with a \"To check\" clause (S2, S3, S4, S7, S8, S10, S11, S21) are resolved before the Deployment Lock (batch 7).",
+  "standards_register": "tools/workshop-kit/checklists/05_design/10_deployment.json subtabs[0].references S1–S21 apply; each audit row names its standard; the 8 entries with a \"To check\" clause (S2, S3, S4, S7, S8, S10, S11, S21) are resolved before the Deployment Lock (batch 7).",
   "risks": [
    {
     "id": "DR-01",
@@ -522,7 +522,7 @@
   },
   "backup_dr": {
    "rpo": "local writes: RPO 0 by atomic commits (WAL); off-device: the encrypted Drive backup, at most once a day when something changed and on Back up now (design/db/operations/backup-and-restore.json) — off until the proofs of SEC-P7 pass, so today there is no off-device copy.",
-   "restore_test": "test_p5_storage.py restores a snapshot on every db-migrate CI run (.github/workflows/db-migrate.yml, triggered by changes to db/, design/db/, tools/drawdb/); the device restore drill runs per release and at least every 90 days while releasing, timed against RTO 5 min (first run at the first app release).",
+   "restore_test": "test_p5_storage.py restores a snapshot on every db-migrate CI run (.github/workflows/db-migrate.yml, triggered by changes to db/, design/db/, tools/workshop-kit/drawdb/); the device restore drill runs per release and at least every 90 days while releasing, timed against RTO 5 min (first run at the first app release).",
    "redundancy": "not applicable: no instances; availability is local (no failover target in the NFRs).",
    "secure_state": "after an incident the app is rebuilt from the baseline tag (locks + signed APK) and verified (signature, getHealth, integrity checks) before the owner uses it again.",
    "exercises": "restore and kill drills per release (≥ every 90 days); this plan is updated after each drill and each major change.",

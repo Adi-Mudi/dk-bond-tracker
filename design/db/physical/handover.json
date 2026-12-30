@@ -2,7 +2,7 @@
  "$schema": "tools/records/document.schema.json",
  "id": "db-physical-handover",
  "title": "Hand-over list — decided in Physical, built or proved later (checklist S8-8.26)",
- "version": "1.0.0-dev.1+records-kept-as-json",
+ "version": "1.0.0-dev.2+records-kept-as-json",
  "status": "in use",
  "owner": "Claude (tech lead); signed by the Developer",
  "updatedOn": "2026-12-21",
@@ -19,7 +19,7 @@
    ["P7", "Backup = online backup API snapshot → SHA-256 → encrypted on the phone → Drive; restore checks hash, application_id, version, quick_check, foreign keys, then atomic swap (P5 §6)", "Operations & Resilience", "`operations/backup-and-restore.json`; restore test at build step 8", "open by phase"],
    ["P8", "Encryption at rest = Android file-based encryption + app sandbox; secrets only in the Keystore", "Governance & Security", "`governance/control-map.json`", "recorded (batch 7)"],
    ["P9", "Liquibase CLI cross-check with `sqlite-jdbc`", "Migrations + CI", "`.github/workflows/db-migrate.yml` Liquibase step", "open — runs on the first push"],
-   ["P10", "Index-usage review each release (`tools/p8_measure.py` vs `P8_measured_baseline.json`)", "Verification", "release checklist row", "active rule (P3 §7)"],
+   ["P10", "Index-usage review each release (`tools/db-physical/p8_measure.py` vs `P8_measured_baseline.json`)", "Verification", "release checklist row", "active rule (P3 §7)"],
    ["P11", "On-device GO run (real phone, real Android SQLite version)", "Verification (build step 8)", "inputs §17 O6", "open by phase"]
   ]}
  ]

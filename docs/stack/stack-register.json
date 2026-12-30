@@ -1,6 +1,6 @@
 {
  "id": "stack-register",
- "version": "0.1.10-dev.11+cosign-verifies-syft",
+ "version": "0.1.10-dev.12+records-kept-as-json",
  "date": "2026-12-21",
  "status": "locked, PROVISIONAL (docs/stack/lock-record.json)",
  "checker": "tools/stack/check_stack.py",
@@ -1676,6 +1676,31 @@
    "type": "tool",
    "requirements": [
     "SEC-07"
+   ]
+  },
+  {
+   "id": "ST-68",
+   "area": "link check of the documents",
+   "name": "lychee",
+   "version": "0.24.2",
+   "licence": "Apache-2.0",
+   "scope": "ci",
+   "status": "selected",
+   "owner": "Claude (tech lead)",
+   "decision": "docs/adr/0041-link-check.json",
+   "support_end": null,
+   "found_in": [
+    {
+     "file": "config/scripts/security.sh",
+     "pattern": "lychee/releases/download/lychee-v([0-9.]+)/"
+    }
+   ],
+   "note": "reads the links of our documents, config/scripts/security.sh links and outside",
+   "released": "2026-05-01",
+   "registry": "GitHub",
+   "type": "tool",
+   "requirements": [
+    "NFR-MNT-001"
    ]
   }
  ],

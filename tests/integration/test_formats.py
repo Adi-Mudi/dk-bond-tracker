@@ -53,3 +53,17 @@ def test_a_hidden_new_file_in_docs_is_seen():
         assert planted.relative_to(ROOT).as_posix() in formats.files()
     finally:
         planted.unlink()
+
+
+def test_the_store_of_python_is_no_record():
+    store = ROOT / "docs/reviews/requirements/__pycache__"
+    mine = not store.exists()
+    store.mkdir(exist_ok=True)
+    planted = store / "planted-by-a-test.pyc"
+    planted.write_bytes(b"x")
+    try:
+        assert not [one for one in formats.files() if "__pycache__" in one]
+    finally:
+        planted.unlink()
+        if mine:
+            store.rmdir()

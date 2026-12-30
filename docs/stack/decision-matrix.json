@@ -1,6 +1,6 @@
 {
  "id": "stack-decision-matrix",
- "version": "0.1.9-dev.6+cosign-verifies-syft",
+ "version": "0.1.9-dev.7+records-kept-as-json",
  "date": "2026-12-21",
  "scored_by": "Claude (tech lead); reviewers: AGY (security), OpenCode (developer)",
  "method": "pass / fail first (licence, Android support, not discontinued), then 1 (poor) to 5 (best) per criterion; total = sum of weight x score / 100; sensitivity = each weight moved by 10 points up and down, the others scaled",
@@ -922,6 +922,40 @@
    "why": "syft signs its list of files with cosign, and the program of GitHub cannot read that kind of signature. A checksum alone shows only that the file is the same as last time, not who made it",
    "risk": "none new: it only verifies, holds no key and is never in the app",
    "revisit": "syft publishes a signature that GitHub can verify"
+  },
+  {
+   "adr": "0041",
+   "slug": "link-check",
+   "area": "link check of the documents",
+   "component": "ST-68",
+   "chosen": "lychee 0.24.2",
+   "date": "2026-12-31",
+   "options": {
+    "lychee 0.24.2": [
+     5,
+     3,
+     5,
+     5,
+     5
+    ],
+    "markdown-link-check (npm)": [
+     2,
+     3,
+     3,
+     4,
+     5
+    ],
+    "our own program for all links": [
+     3,
+     5,
+     2,
+     2,
+     5
+    ]
+   },
+   "why": "one program reads Markdown and HTML, finds missing places inside a page, and works without the internet for links inside the project; the other one reads Markdown only, and most of our pages are HTML",
+   "risk": "its makers sign nothing: the file is held by its checksum, which GitHub shows too; it only reads, gets no key and is never in the app",
+   "revisit": "no release for a year, or a weakness without a repair"
   }
  ],
  "note_on_scores": "fit weighs most and compares with designs that are already locked, so a tool the design names starts ahead; that is intended: replacing it would reopen a lock"

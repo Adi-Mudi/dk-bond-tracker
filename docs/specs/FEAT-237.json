@@ -2,7 +2,7 @@
  "$schema": "tools/records/document.schema.json",
  "id": "specs-FEAT-237",
  "title": "FEAT-237 Fetch merge",
- "version": "1.0.0-dev.2+records-kept-as-json",
+ "version": "1.0.0-dev.3+records-kept-as-json",
  "status": "in use",
  "owner": "the Developer",
  "updatedOn": "2026-12-30",
@@ -28,7 +28,7 @@
    ["Drafted by", "AI (Claude, helper Builder 2); the PM checks every section before review"],
    ["Outline approval", "PROVISIONAL — the answers of the Developer and the review of t2cx, 2026-12-26; final signature at step 6.2"],
    ["Reviewer", "pending"],
-   ["Content hash", "89a6ba23a707534385911691c2ff0fb7252f60b827b2abd9e3abd213927c088c"]
+   ["Content hash", "e14af9b8033b1031852410e0de59f2dab3de875f42dfbc9633fff66a93142886"]
   ]},
   {"heading": "1. Goal and non-goals", "level": 2},
   {"points": [
@@ -541,7 +541,7 @@
    "**CRUD letters:** the first Fetch of a bond creates its rows, a later one updates them. The rows of `source_snapshot` of earlier days are deleted (FR-012); the midnight job deletes them too. A bond that nobody holds or watches is deleted with its rows and alerts (FR-019).",
    "**DC-013, no automatic deletion:** kept for every record of the owner: no watch entry, amount, payment or bond in use is deleted. The engine clears raw answers after one day (DBC-14), what was only looked up (DBC-32) and the safety copy of an update after 30 days (DBC-49).",
    "**Migration:** database version 3 (question 2; §12 \"Data migration\").",
-   "**Size:** tier L of `sizeTiers` (`tools/sequence/work-order.json`), since the decision that all ratings are kept: a new table is a tier L trigger. Without it the feature was tier M. So all 13 sections are written in pass 2, and the locks of the schema and the contract are opened by a change request.",
+   "**Size:** tier L of `sizeTiers` (`tools/workshop-kit/sequence/work-order.json`), since the decision that all ratings are kept: a new table is a tier L trigger. Without it the feature was tier M. So all 13 sections are written in pass 2, and the locks of the schema and the contract are opened by a change request.",
    "**New table:** `instrument_rating` is missing in the generated lines above and in the header, because the locked schema does not have it yet."
   ]},
   {"heading": "What is written, when and in which transaction", "level": 3},
@@ -586,7 +586,7 @@
    "Take the present ratings of each website.",
    "Leave out what an end covers. Both have a day: an end of the same day or later, from any website. One has none: an end of another website that began after the rating was last said, or one of the same website said in the same Fetch or later.",
    "The rating of the old app counts only while no website has a rating or an end for this agency; for \"Other\" only while no website has any rating.",
-   "When a rating of the last two years is left, the older ones do not count; a rating without a day counts as new. Then the newest day wins, a rating with a day before one without; then the weakest grade; then \"(CE)\" and \"(SO)\" before the plain spelling, because a website leaves the ending out more easily than it invents one; then the code of the website.",
+   "When a rating of the last two years is left, the older ones do not count; a rating without a day counts as new. Then the newest day wins, a rating with a day before one without; then the weakest grade; then \"(CE)\" and \"(SO)\" before the plain spelling, because a website leaves the ending out more often than it invents one; then the code of the website.",
    "**A danger is never hidden.** A low rating without a day is not beaten by a better or equal one with a day of another website; a rating with a day of the same website beats it only when it is not low itself. Two unnamed ratings in one answer can be two agencies: when one is low, the weakest one shows, whether it has a day or not (audit E60)."
   ]},
   {"text": "**The headline** (the Developer, FE-D-18 and FE-D-30) is the lowest of the shown ratings of the last two years; with equal grades the newest, a day before none; then \"(CE)\" and \"(SO)\", the name of the agency and the code of the website, so that it never depends on who answered. A rating without a day counts as new, from every website, also when the old app gave it and for GoldenPi, whose day is not sure. Only when no agency has a rating of the last two years, it is the lowest of the older ones. The other ratings follow in the same order. **One more, worse rating never improves it.** "},

@@ -1,0 +1,61 @@
+{
+ "id": "ADR-0041",
+ "title": "Stack: link check of the documents",
+ "version": "0.1.9+records-kept-as-json",
+ "format": "MADR 4.0 fields in JSON",
+ "status": "accepted (PROVISIONAL; the Developer signs at the end)",
+ "date": "2026-12-31",
+ "decision_makers": "Claude (tech lead), delegated 2026-12-17",
+ "consulted": "AGY (security), OpenCode (developer)",
+ "register_component": "ST-68",
+ "requirements": [
+  "NFR-MNT-001"
+ ],
+ "decision_outcome": "lychee 0.24.2",
+ "reason": "one program reads Markdown and HTML, finds missing places inside a page, and works without the internet for links inside the project; the other one reads Markdown only, and most of our pages are HTML",
+ "considered_options": [
+  {
+   "option": "lychee 0.24.2",
+   "scores": {
+    "fit": 5,
+    "security": 3,
+    "upkeep": 5,
+    "simple": 5,
+    "exit": 5
+   },
+   "total": 4.5,
+   "result": "chosen"
+  },
+  {
+   "option": "markdown-link-check (npm)",
+   "scores": {
+    "fit": 2,
+    "security": 3,
+    "upkeep": 3,
+    "simple": 4,
+    "exit": 5
+   },
+   "total": 3.05,
+   "result": "rejected: lower total"
+  },
+  {
+   "option": "our own program for all links",
+   "scores": {
+    "fit": 3,
+    "security": 5,
+    "upkeep": 2,
+    "simple": 2,
+    "exit": 5
+   },
+   "total": 3.35,
+   "result": "rejected: lower total"
+  }
+ ],
+ "sensitivity": "the choice stays the same when any weight moves by 10 points",
+ "measured": "not measured in the trial; its tests and the checks of every pull request prove that it works",
+ "accepted_risk": "its makers sign nothing: the file is held by its checksum, which GitHub shows too; it only reads, gets no key and is never in the app",
+ "exit_plan": "cost of a change: 5 of 5 (5 = cheap); then the next option of this list",
+ "revisit_when": "no release for a year, or a weakness without a repair",
+ "matrix": "docs/stack/decision-matrix.json",
+ "generated_by": "tools/stack/gen_decisions.py"
+}

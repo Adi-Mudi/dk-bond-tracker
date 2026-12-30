@@ -2,7 +2,7 @@
  "id": "system-architecture-design",
  "kind": "architecture_description",
  "title": "DK Bond Tracker — system architecture description",
- "version": "0.7.0-dev.5+records-kept-as-json",
+ "version": "0.7.0-dev.6+records-kept-as-json",
  "date": "2026-12-17",
  "author": "PM (Claude)",
  "owner": "the Developer (Adi-Mudi) — architecture owner",
@@ -32,7 +32,7 @@
   "stakeholders": [
    {
     "who": "Owner (only user)",
-    "expects": "correct money data, privacy, works offline, fast screens",
+    "expects": "correct money data, privacy, works offline, screens open in 2.0 s",
     "reads": "Overview, Quality & risks"
    },
    {
@@ -298,7 +298,7 @@
   },
   {
    "rank": 3,
-   "goal": "Performance — screens open fast on a mid-range phone",
+   "goal": "Performance — screens open in 2.0 s on a mid-range phone",
    "measure": "warm ≤ 2.0 s p95, ≤ 3.0 s p95 at max volume, cold ≤ 3.5 s (PERF-001, CAP-001, PERF-004)"
   },
   {
@@ -483,7 +483,7 @@
      "purpose": "optional: send alert copies and feedback mail from the owner's own Gmail (IF-EXT-004); Drive backup off until its proofs pass (SEC-P7, IF-EXT-002)",
      "criticality": "soft: mail waits in the outbox; nothing else depends on Google",
      "sla": "Google's public service terms; no contract",
-     "owner_terms": "Google LLC; Google APIs Terms of Service; OAuth app verification as needed; support = Google public status / docs",
+     "owner_terms": "Google LLC; Google APIs Terms of Service; OAuth app verification when Google asks for it; support = Google public status / docs",
      "interface": "HTTPS; OAuth 2.0 authorization code with PKCE in Custom Tabs, redirect to the loopback callback; Gmail API JSON; Google quotas (Gmail per-user send limits)",
      "failure": "grant lost → Settings shows not connected; send failures retried by the outbox (5 attempts) then outbox_failed"
     },

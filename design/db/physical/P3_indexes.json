@@ -2,7 +2,7 @@
  "$schema": "tools/records/document.schema.json",
  "id": "db-physical-P3_indexes",
  "title": "P3 — Indexes (db-claude lane)",
- "version": "1.0.0-dev.1+records-kept-as-json",
+ "version": "1.0.0-dev.2+records-kept-as-json",
  "status": "in use",
  "owner": "Claude (tech lead); signed by the Developer",
  "updatedOn": "2026-12-21",
@@ -50,7 +50,7 @@
   {"heading": "4. Result", "level": 2},
   {"points": [
    "**3 indexes added** (24 total, counting the keys and foreign-key indexes from P1).",
-   "The partial index is stored in the diagram as an index with a `where` condition. DrawDB keeps it through import and export (verified), and `tools/gen_ddl.py` writes `CREATE INDEX … WHERE recorded_at IS NULL`.",
+   "The partial index is stored in the diagram as an index with a `where` condition. DrawDB keeps it through import and export (verified), and `tools/db-physical/gen_ddl.py` writes `CREATE INDEX … WHERE recorded_at IS NULL`.",
    "**Rule for the engine:** \"unpaid months\" queries must include `recorded_at IS NULL` literally. That is how SQLite knows it can use the partial index.",
    {"point": "Not indexed on purpose:", "points": ["free-text search (`LIKE '%x%'` can't use a normal index, and the tables are small);", "goal status, send status (a handful of rows);", "`source_snapshot.fetched_at` (only one day of data, deleted nightly)."]},
    "Statistics (`ANALYZE` / `PRAGMA optimize`) are set in P5 so the planner keeps choosing well as data grows."
@@ -85,7 +85,7 @@
   {"heading": "7. Index-usage review after go-live (checklist S8-5.14)", "level": 2},
   {"text": "The app runs on one phone with no server, so there is no remote index monitoring. The review is part of every release instead:"},
   {"steps": [
-   "Before each release, `tools/p8_measure.py` is re-run on the heavy load and `P8_measured_baseline.json` is compared with the last one: any query that changes from SEARCH to SCAN, or slows down by more than 2×, is a finding.",
+   "Before each release, `tools/db-physical/p8_measure.py` is re-run on the heavy load and `P8_measured_baseline.json` is compared with the last one: any query that changes from SEARCH to SCAN, or slows down by more than 2×, is a finding.",
    "`test_p3_indexes.py` fails the build if a screen query stops using its index.",
    "An index that no Q1–Q12 plan and no rule in `index-list.json` uses is a drop candidate; it is dropped through a new migration version (`v00N/`), never by hand.",
    "On the phone, `PRAGMA optimize` (on close and after the midnight job, P5 §3) keeps `sqlite_stat1` current, so the planner keeps choosing well as the owner's data grows."

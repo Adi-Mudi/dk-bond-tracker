@@ -1,7 +1,7 @@
 {
  "id": "context-partners",
  "kind": "context_partner_register",
- "version": "0.2.4-dev.1+records-kept-as-json",
+ "version": "0.2.4-dev.2+records-kept-as-json",
  "date": "2026-12-20",
  "owner": "the Developer",
  "source": "design/architecture/architecture-design.json › context; design/integration/catalog.json (IF-EXT-001…004)",
@@ -20,7 +20,7 @@
    "purpose": "optional: send alert copies and feedback mail from the owner's own Gmail (IF-EXT-004); keep the encrypted backups in the hidden app folder of the owner's Drive (IF-EXT-002, off until its proofs pass, SEC-P7)",
    "criticality": "soft: mail waits in the outbox, a failed backup is tried again; nothing else depends on Google",
    "sla": "Google's public service terms; no contract",
-   "owner_terms": "Google LLC; Google APIs Terms of Service; OAuth app verification as needed; support = Google public status / docs",
+   "owner_terms": "Google LLC; Google APIs Terms of Service; OAuth app verification when Google asks for it; support = Google public status / docs",
    "interface": "HTTPS; OAuth 2.0 authorization code with PKCE in Custom Tabs, redirect to the loopback callback; Gmail API JSON; Drive API v3 (scope drive.appdata); Google quotas (Gmail per-user send limits)",
    "failure": "grant lost → Settings shows not connected; send failures retried by the outbox (5 attempts) then outbox_failed; a failed backup leaves the phone's data untouched and shows on the backup page"
   },

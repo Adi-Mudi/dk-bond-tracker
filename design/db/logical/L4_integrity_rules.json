@@ -2,7 +2,7 @@
  "$schema": "tools/records/document.schema.json",
  "id": "db-logical-L4_integrity_rules",
  "title": "L4 — Integrity rules (db-claude lane)",
- "version": "1.0.0-dev.1+records-kept-as-json",
+ "version": "1.0.0-dev.2+records-kept-as-json",
  "status": "in use",
  "owner": "Claude (tech lead); signed by the Developer",
  "updatedOn": "2026-12-27",
@@ -90,7 +90,7 @@
   ]},
   {"heading": "8. L6 dual-audit fixes (2026-12-10)", "level": 2},
   {"points": [
-   "Inputs: AGY (15 findings) and OpenCode (24 findings), both FAIL with no BLOCKER. Reports are in `design/db/logical/L6_audit/`.",
+   "Inputs: AGY (15 findings) and OpenCode (24 findings), both FAIL with no BLOCKER. Reports: `docs/reviews/db-design/l6-audit-agy-report-20261210.json` and `docs/reviews/db-design/l6-audit-opencode-report-20261210.json`.",
    {"point": "**Applied** (logical v0.5.0, 175 → 177 columns):", "points": ["`change_log` key includes `changed_field`;", "B8 split into regular / early-exit sets;", "midnight keeps `fetch_run`;", "`bond_instrument.dissenting_rating` added;", "`issuer_company.normalised_name` added;", "one reminder per holding + month + type;", "B7 lists every `bond_position` column;", "`removed` dropped from `action_code`;", "code lists in camelCase;", "a failed fetch never blocks Save (AF-02, WL-X5), so `issuer_company.company_name` and `bond_position.broker_name` are optional;", "credit-day fallback (holding → instrument → maturity day);", "documentation clean-up."]},
    "**Physical rule recorded:** `created_at` / `updated_at` technical columns are added to every mutable table (contract `updatedAt`).",
    "**Rejected:** AGY #10 (delete *earlier* unrecorded months on Early exit). Those are real missed payments and must stay visible.",

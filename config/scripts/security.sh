@@ -2,6 +2,8 @@
 # Security checks, the same here and on GitHub: known weak or harmful packages, forgotten keys, safe workflow files.
 # Usage: config/scripts/security.sh [packages|secrets|workflows ...]   no word: all three. A tool that cannot run is a failure.
 #        config/scripts/security.sh makers             the program that writes the parts list is signed by its makers
+#        config/scripts/security.sh links              no link in our documents leads to nothing (inside the project)
+#        config/scripts/security.sh outside            the same for addresses of other websites (only the daily job)
 #        config/scripts/security.sh staged             keys in the changes ready for a commit (the pre-commit hook)
 #        config/scripts/security.sh apk APP.apk ...    keys, size, permissions and debug symbols of built app files (the release, before publishing)
 #        config/scripts/security.sh sbom PARTS.cdx.json  known weaknesses in the parts list of a released app
@@ -134,11 +136,22 @@ workflows() {
   fi
 }
 
+lychee() {   # reads links; it changes nothing and is never in the app
+  fetch lychee lychee-x86_64-unknown-linux-gnu.tar.gz https://github.com/lycheeverse/lychee/releases/download/lychee-v0.24.2/lychee-x86_64-unknown-linux-gnu.tar.gz \
+    1f4e0ef7f6554a6ed33dd7ac144fb2e1bbed98598e7af973042fc5cd43951c9a
+}
+links() {
+  lychee; local dir; dir="$(dirname "$TOOL")"
+  PATH="$dir:$PATH" python3 -B tools/records/check_documents.py links
+  [ -z "${TEST_LINKS:-}" ] || PATH="$dir:$PATH" python3 -B -m pytest -q -p no:cacheprovider tests/integration/test_documents.py -k link   # GitHub: the check finds planted mistakes
+}
+outside() { lychee; PATH="$(dirname "$TOOL"):$PATH" python3 -B tools/records/check_documents.py outside; }
+
 [ $# -gt 0 ] || set -- packages secrets workflows
 case "$1" in
   apk|sbom) part="$1"; shift; [ $# -gt 0 ] || { echo "$part: name the files"; exit 1; }; echo "== $part"; "$part" "$@";;
   *) for part in "$@"; do
-       case "$part" in packages|secrets|workflows|makers|staged) echo "== $part"; "$part";; *) echo "unknown part: $part"; exit 1;; esac
+       case "$part" in packages|secrets|workflows|makers|links|outside|staged) echo "== $part"; "$part";; *) echo "unknown part: $part"; exit 1;; esac
      done;;
 esac
 echo "security: no problem found"

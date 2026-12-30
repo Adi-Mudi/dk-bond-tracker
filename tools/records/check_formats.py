@@ -21,7 +21,7 @@ def files():
     known = ["git", "ls-files", "-co", "--exclude-standard"]
     hidden = ["git", "ls-files", "-o", "docs", "design", "contracts", "observability", "tests/fixtures"]
     out = [subprocess.run(one, cwd=ROOT, capture_output=True, text=True, check=True).stdout.splitlines() for one in (known, hidden)]
-    return sorted(f for f in {*out[0], *out[1]} if not f.startswith(NOT_OURS) and (ROOT / f).is_file())
+    return sorted(f for f in {*out[0], *out[1]} if not f.startswith(NOT_OURS) and "__pycache__/" not in f and (ROOT / f).is_file())
 
 
 def pattern(path, folders=False):

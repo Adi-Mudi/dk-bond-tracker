@@ -1,6 +1,6 @@
 {
  "id": "library-changes",
- "version": "0.1.0-dev.6+cosign-verifies-syft",
+ "version": "0.1.0-dev.7+records-kept-as-json",
  "date": "2026-12-30",
  "owner": "Claude (tech lead); approvals: the Developer",
  "rule": "A pull request that adds, raises or removes a part writes its record here; tools/stack/check_library_changes.py compares with feat and names the needed fields. Parts are: packages we name, plugins and packages of the Android build, tools, services and fonts of the register, and packages with native code that come along with others (came_along). A small step of a package without native code needs no record. A new part also needs its score table (decision-matrix.json) and its signed page (part-pages.json). A version younger than 7 days passes only with an entry in early_fixes for that one version, at most 14 days long. Parts proposed by an AI go the same way.",
@@ -339,6 +339,22 @@
    "why": "shows that syft was made by its makers",
    "compared": "gh (cannot read it) and a checksum alone (does not show the maker), docs/adr/0040-signatures-of-tools.json",
    "trial": "2026-12-31: true list accepted, changed list and wrong maker refused"
+  },
+  {
+   "package": "lychee",
+   "kind": "added",
+   "from": null,
+   "to": "0.24.2",
+   "date": "2026-12-31",
+   "pull_request": 560,
+   "released": "2026-05-01",
+   "existing_options": "tools/records/check_documents.py reads the paths in JSON records; it cannot read HTML pages and the places inside them",
+   "page": "https://github.com/lycheeverse/lychee",
+   "proposed_by": "Claude (AI)",
+   "approved": "the Developer, 2026-12-30 (line 8 of report-01.html, the Developer installed it on this computer); records PROVISIONAL",
+   "why": "the kit asks for 0 broken links on every pull request",
+   "compared": "markdown-link-check and our own program, docs/adr/0041-link-check.json",
+   "trial": "2026-12-31: all pages of the project read in 1 second, a missing file and a missing place inside a page found (tests/integration/test_documents.py)"
   }
  ],
  "early_fixes": [],
