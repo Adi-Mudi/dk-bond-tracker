@@ -39,7 +39,11 @@ jobs:
         run: python3 -B config/scripts/check_tracking.py --base "$BASE"
       - name: A new, raised or removed library has its record
         if: ${{ !cancelled() }}
-        run: python3 -B tools/stack/check_library_changes.py --base "$BASE"
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NUMBER: ${{ github.event.pull_request.number }}
+        run: python3 -B tools/stack/check_library_changes.py --base "$BASE" --pull "$NUMBER" | tee -a "$GITHUB_STEP_SUMMARY"
+        shell: bash
       - name: The test of a repair was red before it
         if: ${{ !cancelled() && github.event_name == 'pull_request' }}
         run: python3 -B config/scripts/check_red_first.py --kind python --base "$BASE"

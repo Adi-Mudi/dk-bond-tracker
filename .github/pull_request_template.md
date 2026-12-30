@@ -14,6 +14,8 @@ Reused: <!-- the existing functions, classes or components this change reuses �
 
 New, raised or removed: <!-- none — or the package and its record in docs/stack/library-changes.json: what we already have was looked at first, the page, who proposed it (also an AI), the approval; tracking-check reads the record -->
 
+What we already have: <!-- only for a new part: what we looked at in our own code and parts, and why it is not enough. tracking-check stops a new part when this line is empty -->
+
 ## Records
 
 Records: <!-- write here "changed", or one reason of docs/build/change-rules.json: none, tests only, read at 1a2b3c4 (the newest commit). A reason needs the label no-docs on this pull request. Reasons: no visible change · tests only · build or pipeline only · record typo only. The reviewer reads the change and says if the reason is true -->

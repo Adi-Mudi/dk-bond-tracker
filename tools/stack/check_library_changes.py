@@ -1,23 +1,31 @@
 """Every new, raised or removed library has its record in docs/stack/library-changes.json (kit: Adding a Library, 9, 11 and 13).
 
-Compared are the direct packages of apps/frontend/pubspec.yaml and apps/backend/requirements*.txt with the branch of --base.
-  added       record with the search in what we already have, the page of the library, who proposed it, and the approval
+Compared with the branch of --base are: the packages that the app and the engine name themselves, the parts of the Android build
+(settings.gradle.kts, build.gradle.kts), every other part of docs/stack/stack-register.json (tools, services, fonts), and
+the packages that come along with others (the lock files).
+  added       record with the search in what we already have, the page of the library, who proposed it, the approval, the
+              comparison, the trial, its row in the score table and its signed page (docs/stack/part-pages.json)
   raised      a big step: changelog and migration guide read; native code: the changed code read and scanned;
               saved data or sign-in: a test with data of the old version, and the way back
-  removed     nothing of it is left in the manifests, the register and the code
+  came along  a package with native code or build steps that comes with another one: the changed code read and scanned
+  removed     nothing of it is left: manifests, locks, register, settings, keep rules, Android parts, licences and code
   young       a version younger than 7 days needs its own entry in early_fixes, at most 14 days long
 The list itself is reviewed every 180 days.
 
-Usage: check_library_changes.py [--base origin/feat]     without --base only the file itself is checked
+Usage: check_library_changes.py [--base origin/feat [--pull 571]]     without --base only the file itself is checked;
+       --pull also reads the field "What we already have" in the text of the pull request
 """
 
 import argparse
 import json
+import os
 import re
 import subprocess
 import sys
 import urllib.request
+from concurrent.futures import ThreadPoolExecutor
 from datetime import UTC, date, datetime
+from email.utils import parsedate_to_datetime
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -25,13 +33,41 @@ RECORD = "docs/stack/library-changes.json"
 REGISTER = "docs/stack/stack-register.json"
 APP = "apps/frontend/pubspec.yaml"
 ENGINE = ("apps/backend/requirements.txt", "apps/backend/requirements-dev.txt")
-LOCKS = ("apps/frontend/pubspec.lock", "apps/backend/requirements.lock", "apps/backend/requirements-dev.lock")
+GRADLE = ("apps/frontend/android/settings.gradle.kts", "apps/frontend/android/app/build.gradle.kts")
+ANDROID = "apps/frontend/android/gradle/verification-metadata.xml"
+NODE = "config/settings/api-tools/package-lock.json"
+LOCKS = (
+    "apps/frontend/pubspec.lock",
+    "apps/backend/requirements.lock",
+    "apps/backend/requirements-dev.lock",
+    "apps/backend/requirements-android.lock",
+    ANDROID,
+    NODE,
+)
+MATRIX, MARKS, PAGES = "docs/stack/decision-matrix.json", "docs/stack/library-marks.json", "docs/stack/part-pages.json"
+KIT = "tools/workshop-kit/checklists/01_overview/01_overall-flow.json"
+PULL_FIELD = "What we already have:"
+SIGNERS = {"tech lead", "supply-chain owner"}
+MAVEN = (
+    "https://repo1.maven.org/maven2",
+    "https://dl.google.com/dl/android/maven2",
+    "https://plugins.gradle.org/m2",
+    "https://storage.googleapis.com/download.flutter.io",
+)
+# where a removed part can leave something behind; the history (decisions, lock records, change records) may still name it
+LEFT = re.compile(
+    r"^(apps/frontend/(pubspec\.(yaml|lock)|\.importlinter.*|android/.*\.(kts|pro|xml|lockfile|properties))"
+    r"|apps/backend/([^/]*\.(txt|lock|toml|ini)|\.env\.example)|config/(settings|env)/.*|\.github/.*\.yml|Makefile"
+    r"|docs/stack/(stack-register|library-marks|library-judgements|licences|part-pages|decision-matrix)\.json"
+    r"|docs/security/(supply-chain|secrets)\.json|docs/source-policy\.json|design/backend/settings\.json"
+    r"|config/scripts/check_supply_chain\.py)$"
+)
 CODE = {".dart": r"package:{}/", ".py": r"^\s*(?:import|from)\s+{}\b"}
 EVERY = 180
 WAIT = 7
 LONGEST = 14
 NEEDS = {
-    "added": ("existing_options", "page", "proposed_by", "approved", "why"),
+    "added": ("existing_options", "page", "proposed_by", "approved", "why", "compared", "trial"),
     "big step": ("changelog", "migration_guide", "what_breaks", "tests"),
     "native code": ("code_read", "static_scan"),
     "saved data or sign-in": ("old_data_test", "way_back"),
@@ -54,7 +90,20 @@ def engine_packages(text):
     return dict(re.findall(r"(?m)^([\w.-]+)==([^\s;\\]+)", text))
 
 
+def android_parts(text):
+    """The parts that the Android build names itself: plugins with a version, and packages of the app."""
+    found = dict(re.findall(r'(?m)^\s*id\("([\w.-]+)"\)\s+version\s+"([^"]+)"', text))
+    found |= {f"{group}:{name}": version for group, name, version in re.findall(r'(?m)^\s*\w+\(\s*"([\w.-]+):([\w.-]+):([^"]+)"', text)}
+    return found
+
+
 def locked(name, text):
+    if name == ANDROID:
+        found = re.findall(r'<component group="([^"]+)" name="([^"]+)" version="([^"]+)"', text)
+        return {("maven", f"{group}:{part}:{version}"): version for group, part, version in found}
+    if name == NODE:
+        found = json.loads(text)["packages"] if text else {}
+        return {("npm", f"{path.rpartition('node_modules/')[2]}@{one['version']}"): one["version"] for path, one in found.items() if path}
     if name.endswith("pubspec.lock"):
         blocks = re.findall(r'(?ms)^  (\w+):\n    dependency:.*?source: hosted\n    version: "([^"]+)"', text)
         return {("pub", package): version for package, version in blocks}
@@ -65,7 +114,16 @@ def direct(read):
     found = {("pub", n): v for n, v in app_packages(read(APP)).items()}
     for name in ENGINE:
         found |= {("pypi", n): v for n, v in engine_packages(read(name)).items()}
+    for name in GRADLE:
+        found |= {("gradle", n): v for n, v in android_parts(read(name)).items()}
     return found
+
+
+def others(read):
+    """The parts of the register that no list of packages names: tools, services, fonts, the Flutter SDK."""
+    mine = {name.lower() for kind, name in direct(read) if kind != "gradle"}
+    parts = json.loads(read(REGISTER) or '{"components": []}')["components"]
+    return {("part", c["name"]): c["version"] for c in parts if c["name"].lower() not in mine}
 
 
 def big(old, new):
@@ -84,6 +142,8 @@ def day(text):
 def file_gaps(record, packages, today):
     """The record file itself: every direct package stands in it, the review is not too old, early fixes are short."""
     out = [f"{name} is missing in libraries" for _, name in sorted(packages) if name not in record["libraries"]]
+    for name, one in record["came_along"].items():
+        out += [f"{name} in came_along: {key} is empty" for key in ("what", "read") if len(str(one.get(key) or "")) < 10]
     out += [f"{name} stands in libraries, but no manifest names it" for name in record["libraries"] if name not in {n for _, n in packages}]
     for one in record["libraries"].items():
         if set(one[1]) != {"native_code", "saved_data_or_sign_in"}:
@@ -111,8 +171,12 @@ def needed(kind, old, new, traits):
     return out
 
 
-def change_gaps(record, before, now, leftovers):
-    """One record for each package that is new, raised or gone."""
+def records_of(record, name, kind, old, new):
+    return [r for r in record["changes"] if (r["package"], r["kind"], r.get("from"), r.get("to")) == (name, kind, old, new)]
+
+
+def change_gaps(record, before, now, leftovers, extra=lambda key: []):
+    """One record for each package that is new, raised or gone. extra: score, page and platform of a new one."""
     out = []
     for key in sorted(before.keys() | now.keys()):
         old, new, name = before.get(key), now.get(key), key[1]
@@ -120,13 +184,87 @@ def change_gaps(record, before, now, leftovers):
             continue
         kind = "added" if old is None else "removed" if new is None else "raised"
         fields = needed(kind, old or "0", new or "0", record["libraries"].get(name, {}))
-        found = [r for r in record["changes"] if (r["package"], r["kind"], r.get("from"), r.get("to")) == (name, kind, old, new)]
+        if key[0] == "part" and kind != "removed":
+            fields += ("released",)  # no list of packages tells its age
+        found = records_of(record, name, kind, old, new)
         if fields and not found:
             out.append(f"{name} {kind} ({old or 'new'} to {new or 'gone'}): no record in {RECORD}, needed: {', '.join(fields)}")
         for one in found:
             out += [f"{name} {kind}: {field} is empty" for field in fields if len(str(one.get(field) or "")) < 3]
+        if kind == "added":
+            out += [f"{name} added: {gap}" for gap in extra(key)]
         if kind == "removed":
             out += [f"{name} was removed, but {place} still names it" for place in leftovers(name)]
+    return out
+
+
+def score_gaps(name, register, matrix):
+    """A new part stands in a table with at least two options, scored by weights that add up to 100."""
+    part = next((c for c in register["components"] if c["name"].lower() == name.lower()), None)
+    if not part:
+        return ["it is not in the register"]
+    table = next((a for a in matrix["areas"] if part["id"] in a["component"].split(", ")), None)
+    if not table or len(table["options"]) < 2 or sum(c["weight"] for c in matrix["criteria"]) != 100:
+        return [f"{part['id']} has no score table with two options in {MATRIX}"]
+    return []
+
+
+def page_gaps(name, version, pages, points):
+    """The signed page of a part: every point of the kit has its answer, both owners signed for this version."""
+    page = pages["parts"].get(name)
+    if not page:
+        return [f"no page in {PAGES}"]
+    out = [f"point {p} has no answer" for p in points if p not in page["points"]]
+    for point, one in page["points"].items():
+        if one["status"] not in ("done", "n/a") or len(str(one.get("why") or "")) < 10:
+            out.append(f"point {point} is open or has no reason")
+    signed = {s["role"] for s in page["signed"] if s.get("by") and day(s.get("date")) and s.get("version") == version}
+    return out + [f"the {role} has not signed for {version}" for role in sorted(SIGNERS - signed)]
+
+
+def android_gaps(key, name, register, marks):
+    """A package of the app runs on Android; the web app is dropped (AGENTS.md, Platform Scope)."""
+    if key != "pub":
+        return []
+    part = next((c["id"] for c in register["components"] if c["name"] == name), None)
+    row = marks["parts"].get(part, {}).get("package", {})
+    return [] if row.get("android") else ["no fact says that it runs on Android"]
+
+
+def came_along_gaps(record, before, now, own, native):
+    """A package that comes with another one and brings native code or build steps: its changed code is read."""
+    changed = [key for key, version in now.items() if before.get(key) != version]
+    names = {key: re.sub(r"(?<=.)[:@][^:@]*$", "", key[1]) if key[0] in ("maven", "npm") else key[1] for key in changed}
+    changed = [key for key in changed if names[key].lower() not in own]
+    with ThreadPoolExecutor(8) as pool:
+        asked = dict(zip(changed, pool.map(lambda key: native(key[0], names[key], now[key]), changed), strict=True))
+    out = []
+    for key in sorted(changed):
+        if names[key] not in record["came_along"] and not asked[key]:
+            continue
+        found = [r for r in record["changes"] if (r["package"], r.get("to")) == (names[key], now[key])]
+        if not any(all(len(str(r.get(field) or "")) >= 3 for field in NEEDS["native code"]) for r in found):
+            out.append(f"{names[key]} {now[key]} came along with native code: its record needs {', '.join(NEEDS['native code'])}")
+    return out
+
+
+def pull_gaps(body, added):
+    """The pull request says what we already have before it brings something new."""
+    said = re.search(rf"(?m)^{PULL_FIELD}[ \t]*(.*)$", re.sub(r"<!--.*?-->", "", body or "", flags=re.S))
+    if added and (not said or len(said[1].strip()) < 20):
+        return [f'the text of the pull request must answer "{PULL_FIELD}" for {", ".join(sorted(added))}']
+    return []
+
+
+def part_age_gaps(record, before, now, today):
+    """A new version of a tool or service: its record holds the day it came out."""
+    out = []
+    for key, version in now.items():
+        old = before.get(key)
+        if old == version:
+            continue
+        for one in records_of(record, key[1], "raised" if old else "added", old, version):
+            out += young_gaps(record, {}, {key: version}, lambda *_, seen=day(one.get("released")): seen, today)
     return out
 
 
@@ -146,15 +284,47 @@ def young_gaps(record, before, now, released, today):
     return out
 
 
-def released(registry, name, version):
-    address = f"https://pub.dev/api/packages/{name}/versions/{version}" if registry == "pub" else f"https://pypi.org/pypi/{name}/{version}/json"
+def ask(address):
     try:
         with urllib.request.urlopen(address, timeout=20) as answer:
-            data = json.load(answer)
+            return json.load(answer)
     except (OSError, ValueError):
+        return {}
+
+
+def released(registry, name, version):
+    """The day this version came out, or None when nobody tells it."""
+    if registry == "maven":
+        group, part, _ = name.split(":")
+        for host in MAVEN:
+            question = urllib.request.Request(f"{host}/{group.replace('.', '/')}/{part}/{version}/{part}-{version}.pom", method="HEAD")
+            try:
+                with urllib.request.urlopen(question, timeout=20) as answer:
+                    return parsedate_to_datetime(answer.headers["Last-Modified"]).date()
+            except (OSError, TypeError, ValueError):
+                continue
         return None
-    told = data.get("published") if registry == "pub" else min((u["upload_time"] for u in data.get("urls", [])), default=None)
+    if registry == "npm":
+        told = ask(f"https://registry.npmjs.org/{name.rpartition('@')[0]}").get("time", {}).get(version)
+    elif registry == "pub":
+        told = ask(f"https://pub.dev/api/packages/{name}/versions/{version}").get("published")
+    else:
+        told = min((u["upload_time"] for u in ask(f"https://pypi.org/pypi/{name}/{version}/json").get("urls", [])), default=None)
     return day(told[:10]) if told else None
+
+
+def has_native_code(registry, name, version):
+    """Does the registry show native code or a build step in this package?"""
+    if registry == "pypi":
+        wheels = [u["filename"] for u in ask(f"https://pypi.org/pypi/{name}/{version}/json").get("urls", []) if u["filename"].endswith(".whl")]
+        return any(not wheel.endswith("-any.whl") for wheel in wheels) or not wheels
+    if registry == "pub":
+        spec = ask(f"https://pub.dev/api/packages/{name}/versions/{version}").get("pubspec", {})
+        return "android" in ((spec.get("flutter") or {}).get("plugin") or {}).get("platforms", {}) or "hooks" in (spec.get("dependencies") or {})
+    if registry == "npm":
+        info = ask(f"https://registry.npmjs.org/{name}/{version}")
+        return bool({"preinstall", "install", "postinstall"} & (info.get("scripts") or {}).keys())
+    return False  # Android packages: the ones with native code stand in came_along
 
 
 def git(*args):
@@ -162,43 +332,77 @@ def git(*args):
 
 
 def leftovers(name):
-    """Where a removed package is still named: the register and the imports of our code."""
-    listed = json.loads((ROOT / REGISTER).read_text(encoding="utf-8"))["components"]
-    out = [REGISTER] if name.lower() in {c["name"].lower() for c in listed} else []
-    for path in git("ls-files", "apps", "tools", "config").splitlines():
-        pattern = CODE.get(Path(path).suffix)
-        file = ROOT / path
-        if pattern and file.is_file():
+    """Where a removed package is still named: our lists, settings and Android files, and the imports of our code."""
+    spelled = f"(?:{re.escape(name)}|{re.escape(name.replace('-', '_'))})"
+    listed = re.compile(rf"""(?mi)(?:^\s*|["'(,]|dependency-name: ){spelled}(?:["'),]|==|:$|: \d)""")
+    out = []
+    for path in git("ls-files", "apps", "tools", "config", "docs", "design/backend", ".github", "Makefile").splitlines():
+        file, pattern = ROOT / path, CODE.get(Path(path).suffix)
+        if not file.is_file():
+            continue
+        if LEFT.match(path):
+            if listed.search(file.read_text(encoding="utf-8")):
+                out.append(path)
+        elif pattern:
             word = name if path.endswith(".dart") else name.replace("-", "_")
             if re.search(pattern.format(re.escape(word)), file.read_text(encoding="utf-8"), re.M):
                 out.append(path)
     return out
 
 
+def kit_points():
+    tab = next(t for t in json.loads((ROOT / KIT).read_text(encoding="utf-8"))["subtabs"] if "library" in json.dumps(t)[:400].lower())
+    return [c["id"] for level in tab["levels"] for group in level["groups"] for c in group["checkpoints"]]
+
+
+def compare(record, base, pull, today, here):
+    start = git("merge-base", base, "HEAD").strip()
+
+    def there(path):
+        told = subprocess.run(["git", "show", f"{start}:{path}"], cwd=ROOT, capture_output=True, text=True, check=False)
+        return told.stdout
+
+    book = {name: json.loads(here(name)) for name in (REGISTER, MATRIX, MARKS, PAGES)}
+    now = direct(here) | others(here)
+    before = direct(there) | others(there)
+
+    def extra(key):
+        gaps = score_gaps(key[1], book[REGISTER], book[MATRIX]) if key[0] != "gradle" else []
+        gaps += page_gaps(key[1], now[key], book[PAGES], kit_points())
+        return gaps + android_gaps(key[0], key[1], book[REGISTER], book[MARKS])
+
+    out = change_gaps(record, before, now, leftovers, extra)
+    old, new = ({k: v for f in LOCKS for k, v in locked(f, read(f)).items()} for read in (there, lambda f: here(f) if (ROOT / f).is_file() else ""))
+    own = {name.lower() for _, name in now}
+    out += young_gaps(record, old, new, released, today) + part_age_gaps(record, others(there), others(here), today)
+    out += came_along_gaps(record, old, new, own, has_native_code)
+    if pull:
+        asked = ["gh", "api", f"repos/{os.environ.get('GITHUB_REPOSITORY', 'Adi-Mudi/dk-bond-tracker')}/pulls/{pull}", "--jq", ".body"]
+        body = subprocess.run(asked, capture_output=True, text=True, check=True).stdout
+        out += pull_gaps(body, {key[1] for key in now.keys() - before.keys()})
+    fresh = new.keys() - old.keys()
+    print(f"new parts: {len(now.keys() - before.keys())} named by us, {sum(k[1].lower() not in own for k in fresh)} came along with others")
+    return out
+
+
 def main(argv):
     parser = argparse.ArgumentParser()
     parser.add_argument("--base")
-    base = parser.parse_args(argv).base
+    parser.add_argument("--pull")
+    args = parser.parse_args(argv)
     today = datetime.now(tz=UTC).date()
     record = json.loads((ROOT / RECORD).read_text(encoding="utf-8"))
 
     def here(path):
         return (ROOT / path).read_text(encoding="utf-8")
 
-    now = direct(here)
-    out = file_gaps(record, now, today)
-    if base:
-        start = git("merge-base", base, "HEAD").strip()
-
-        def there(path):
-            return git("show", f"{start}:{path}")
-
-        out += change_gaps(record, direct(there), now, leftovers)
-        old, new = ({k: v for f in LOCKS for k, v in locked(f, read(f)).items()} for read in (there, here))
-        out += young_gaps(record, old, new, released, today)
+    packages = {key: version for key, version in direct(here).items() if key[0] != "gradle"}
+    out = file_gaps(record, packages, today)
+    if args.base:
+        out += compare(record, args.base, args.pull, today, here)
     for one in out:
         print(f"ERROR {one}")
-    print(f"library changes: {len(now)} direct packages, {len(out)} problem(s)")
+    print(f"library changes: {len(packages)} direct packages, {len(out)} problem(s)")
     return 1 if out else 0
 
 

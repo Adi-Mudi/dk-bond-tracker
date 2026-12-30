@@ -1,16 +1,18 @@
 {
  "id": "library-changes",
- "version": "0.1.0-dev.1+library-change-records",
+ "version": "0.1.0-dev.2+every-kind-of-part",
  "date": "2026-12-30",
  "owner": "Claude (tech lead); approvals: the Developer",
- "rule": "A pull request that adds, raises or removes a direct package writes its record here; tools/stack/check_library_changes.py compares the manifests with feat and names the needed fields. A small step of a package without native code needs no record. A version younger than 7 days passes only with an entry in early_fixes for that one version, at most 14 days long. Packages proposed by an AI go the same way.",
+ "rule": "A pull request that adds, raises or removes a part writes its record here; tools/stack/check_library_changes.py compares with feat and names the needed fields. Parts are: packages we name, plugins and packages of the Android build, tools, services and fonts of the register, and packages with native code that come along with others (came_along). A small step of a package without native code needs no record. A new part also needs its score table (decision-matrix.json) and its signed page (part-pages.json). A version younger than 7 days passes only with an entry in early_fixes for that one version, at most 14 days long. Parts proposed by an AI go the same way.",
  "fields": {
   "added": [
    "existing_options",
    "page",
    "proposed_by",
    "approved",
-   "why"
+   "why",
+   "compared",
+   "trial"
   ],
   "big step": [
    "changelog",
@@ -33,6 +35,9 @@
    "gradle_entries",
    "permissions",
    "licence_notice"
+  ],
+  "tool or service": [
+   "released"
   ]
  },
  "early_fix_fields": [
@@ -175,6 +180,38 @@
  ],
  "changes": [
   {
+   "package": "certifi",
+   "kind": "added",
+   "from": null,
+   "to": "2026.11.20",
+   "date": "2026-12-25",
+   "pull_request": null,
+   "note": "written 2026-12-30, afterwards: it had come with httpx before and was named by us on 2026-12-25 without a record",
+   "existing_options": "the list of certificates of Android: Python on Android cannot read it",
+   "page": "https://pypi.org/project/certifi/",
+   "proposed_by": "Claude (AI)",
+   "approved": "Claude (tech lead), PROVISIONAL; docs/adr/0009-back-end-http-client.json",
+   "why": "the engine reads the list of trusted web certificates itself",
+   "compared": "with the list of Android; no other package was compared at that time",
+   "trial": "docs/stack/engine-spike.json: a secure web request on the phone answered 200"
+  },
+  {
+   "package": "mutmut",
+   "kind": "added",
+   "from": null,
+   "to": "3.10.0",
+   "date": "2026-12-29",
+   "pull_request": null,
+   "note": "written 2026-12-30, afterwards: it came in with a line in the lock record, but without this record",
+   "existing_options": "pytest-cov counts tested lines, but does not tell if a test would notice a mistake",
+   "page": "https://pypi.org/project/mutmut/",
+   "proposed_by": "Claude (AI)",
+   "approved": "Claude (tech lead), PROVISIONAL; docs/adr/0003-test-tools.md, addition of 2026-12-29",
+   "why": "shows how strong the engine tests are (test plan 8.5)",
+   "compared": "afterwards, 2026-12-30: cosmic-ray 8.10.0 (safety score 4.2 against 5.1, needs an own settings file and session file); mutatest 3.1.0 (no release since 2022)",
+   "trial": "config/scripts/strength_test.py: 914 planted changes, 95.1 % noticed"
+  },
+  {
    "package": "local_auth",
    "kind": "raised",
    "from": "3.0.3",
@@ -186,5 +223,111 @@
    "tests": "new tests of the app lock in apps/frontend/test/widget_test.dart"
   }
  ],
- "early_fixes": []
+ "early_fixes": [],
+ "came_along": {
+  "pydantic-core": {
+   "what": "Rust, in the app: checks the settings of the engine",
+   "read": "read 2026-12-30: the list of functions it asks the system for; none opens the network, starts a program or loads another file"
+  },
+  "rpds-py": {
+   "what": "Rust, in the app: lists and maps of the schema check",
+   "read": "read 2026-12-30: the list of functions it asks the system for; none opens the network, starts a program or loads another file"
+  },
+  "markupsafe": {
+   "what": "C, in the app: makes text safe for web pages",
+   "read": "read 2026-12-30: the list of functions it asks the system for; none opens the network, starts a program or loads another file"
+  },
+  "lazy-object-proxy": {
+   "what": "C or plain Python; came with openapi-core",
+   "read": "read 2026-12-30: the version in use on the computer is the plain Python one"
+  },
+  "flet-libyaml": {
+   "what": "C, in the app: the part of pyyaml for Android",
+   "read": "read 2026-12-30: not read, only its checksum is compared; it leaves the app together with openapi-core"
+  },
+  "ast-serialize": {
+   "what": "test or check tool, never in the app; Rust, comes with mypy",
+   "read": "read 2026-12-30: the list of functions it asks the system for; none opens the network, starts a program or loads another file"
+  },
+  "charset-normalizer": {
+   "what": "test or check tool, never in the app; C, comes with schemathesis",
+   "read": "read 2026-12-30: the list of functions it asks the system for; none opens the network, starts a program or loads another file"
+  },
+  "coverage": {
+   "what": "test or check tool, never in the app; C, comes with pytest-cov",
+   "read": "read 2026-12-30: the list of functions it asks the system for; none opens the network, starts a program or loads another file"
+  },
+  "grimp": {
+   "what": "test or check tool, never in the app; Rust, comes with import-linter",
+   "read": "read 2026-12-30: the list of functions it asks the system for; none opens the network, starts a program or loads another file"
+  },
+  "libcst": {
+   "what": "test or check tool, never in the app; Rust, comes with mutmut",
+   "read": "read 2026-12-30: the list of functions it asks the system for; none opens the network, starts a program or loads another file"
+  },
+  "librt": {
+   "what": "test or check tool, never in the app; C, comes with mypy",
+   "read": "read 2026-12-30: the list of functions it asks the system for; none opens the network, starts a program or loads another file"
+  },
+  "pyyaml-ft": {
+   "what": "test or check tool, never in the app; C, comes with mutmut",
+   "read": "read 2026-12-30: the list of functions it asks the system for; none opens the network, starts a program or loads another file"
+  },
+  "setproctitle": {
+   "what": "test or check tool, never in the app; C, comes with mutmut",
+   "read": "read 2026-12-30: the list of functions it asks the system for; none opens the network, starts a program or loads another file"
+  },
+  "tomli": {
+   "what": "test or check tool, never in the app; C, comes with other test tools",
+   "read": "read 2026-12-30: the list of functions it asks the system for; none opens the network, starts a program or loads another file"
+  },
+  "jsonschema-rs": {
+   "what": "test or check tool, never in the app; Rust, comes with schemathesis",
+   "read": "read 2026-12-30: the list of functions it asks the system for; it can open a connection, to load a schema from an address; our schemas are files of this project"
+  },
+  "jni": {
+   "what": "C, in the app: lets Dart call Android; comes with path_provider",
+   "read": "read 2026-12-30: its own C files (src/dartjni.c) open no network, start no program; the build compiles them on the machine"
+  },
+  "jni_flutter": {
+   "what": "Java, in the app; comes with path_provider",
+   "read": "read 2026-12-30: one small Java class, no network, no program start; plain Android build file"
+  },
+  "local_auth_android": {
+   "what": "Kotlin, in the app; comes with local_auth",
+   "read": "read 2026-12-30: three Kotlin files, no network, no program start; plain Android build file"
+  },
+  "flutter_plugin_android_lifecycle": {
+   "what": "Java, in the app; comes with local_auth",
+   "read": "read 2026-12-30: two Java files, no network, no program start; plain Android build file"
+  },
+  "path_provider_android": {
+   "what": "Dart and Android, in the app; comes with path_provider",
+   "read": "read 2026-12-30: Dart code that asks Android through jni; it has no Android folder of its own"
+  },
+  "serious_python_android": {
+   "what": "Java and ready-made files, in the app: Python on Android; comes with serious_python",
+   "read": "read 2026-12-30: one Java file; the build loads Python and its bridge from GitHub. build_android.sh compares both with apps/backend/python-android.sha256 and stops at a difference"
+  },
+  "objective_c": {
+   "what": "C for iPhone and Mac; comes with path_provider",
+   "read": "read 2026-12-30: its build step (hook/build.dart) loads nothing from the internet and makes nothing for Android"
+  },
+  "com.getkeepsafe.relinker:relinker": {
+   "what": "Java, in the app: opens the native files of the app; comes with jni",
+   "read": "read 2026-12-30: only its name, version and checksum were compared; it is a Java package without own native files"
+  },
+  "io.flutter:arm64_v8a_release": {
+   "what": "the Flutter engine, in the app",
+   "read": "read 2026-12-30: too large to read; it comes from the makers of Flutter, fixed by the Flutter commit and its checksum"
+  },
+  "io.flutter:x86_64_release": {
+   "what": "the Flutter engine, in the app",
+   "read": "read 2026-12-30: too large to read; it comes from the makers of Flutter, fixed by the Flutter commit and its checksum"
+  },
+  "io.flutter:flutter_embedding_release": {
+   "what": "the Flutter engine, in the app",
+   "read": "read 2026-12-30: too large to read; it comes from the makers of Flutter, fixed by the Flutter commit and its checksum"
+  }
+ }
 }

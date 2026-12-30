@@ -18,7 +18,7 @@ KEY = ("pub", "http")
 
 
 def record(changes=(), early=(), traits=PLAIN, reviewed="2026-12-30"):
-    return {"libraries": {"http": traits}, "reviews": [{"date": reviewed}], "changes": list(changes), "early_fixes": list(early)}
+    return {"libraries": {"http": traits}, "came_along": {}, "reviews": [{"date": reviewed}], "changes": list(changes), "early_fixes": list(early)}
 
 
 def gaps(old, new, book, left=()):
@@ -79,6 +79,7 @@ def test_a_young_version_waits_or_has_its_early_fix():
         (record(early=[{"package": "http"}]), "is missing"),
         (record(early=[dict.fromkeys(lib.EARLY, "x") | {"from": "2027-01-01", "until": "2027-02-01"}]), "at most 14 days"),
         (record(traits={}), "say native_code"),
+        (record() | {"came_along": {"jni": {"what": "C, in the app", "read": ""}}}, "jni in came_along: read is empty"),
         (record() | {"libraries": {}}, "http is missing in libraries"),
         (record() | {"libraries": {"http": PLAIN, "dio": PLAIN}}, "no manifest names it"),
     ],
@@ -94,8 +95,124 @@ def test_the_manifests_and_locks_are_read():
     assert len(lib.locked(lib.LOCKS[0], lock)) == lock.count("source: hosted")
 
 
+REGISTER = {"components": [{"id": "ST-90", "name": "http", "version": "1.7.0"}, {"id": "ST-91", "name": "Gitleaks", "version": "8.30.1"}]}
+MATRIX = {"criteria": [{"weight": 60}, {"weight": 40}], "areas": [{"component": "ST-90, ST-92", "options": {"http": [5, 4], "dio": [3, 3]}}]}
+
+
+def test_tools_services_and_android_parts_are_compared_too():
+    files = {
+        lib.REGISTER: json.dumps(REGISTER),
+        lib.APP: "dependencies:\n  http: 1.7.0\n\nflutter:\n",
+        lib.GRADLE[0]: 'plugins {\n    id("com.android.application") version "9.1.0" apply false\n}\n',
+        lib.GRADLE[1]: 'dependencies {\n    implementation("androidx.work:work-runtime:2.11.0")\n}\n',
+    }
+    read = lambda path: files.get(path, "")
+    assert lib.others(read) == {("part", "Gitleaks"): "8.30.1"}
+    now = lib.direct(read)
+    assert now["gradle", "com.android.application"] == "9.1.0"
+    assert now["gradle", "androidx.work:work-runtime"] == "2.11.0"
+    found = lib.change_gaps(record(), {}, {("gradle", "androidx.work:work-runtime"): "2.11.0"}, lambda _: [])
+    assert "no record" in found[0]
+    big = lib.change_gaps(record(), {("gradle", "kotlin"): "2.4.0"}, {("gradle", "kotlin"): "3.0.0"}, lambda _: [])
+    assert "migration_guide" in big[0]
+    assert "released" in lib.change_gaps(record(), {("part", "x"): "1.0.0"}, {("part", "x"): "1.0.1"}, lambda _: [])[0]
+
+
+def test_a_new_part_needs_its_score_table():
+    assert lib.score_gaps("http", REGISTER, MATRIX) == []
+    assert "no score table" in lib.score_gaps("Gitleaks", REGISTER, MATRIX)[0]
+    assert "not in the register" in lib.score_gaps("dio", REGISTER, MATRIX)[0]
+    alone = MATRIX | {"areas": [{"component": "ST-90", "options": {"http": [5, 4]}}]}
+    assert lib.score_gaps("http", REGISTER, alone)
+    assert lib.score_gaps("http", REGISTER, MATRIX | {"criteria": [{"weight": 60}]})
+
+
+def test_a_new_part_needs_its_signed_page():
+    signed = [{"role": role, "by": "a person", "date": "2027-01-09", "version": "1.7.0"} for role in lib.SIGNERS]
+    page = {"points": {"1.1": {"status": "done", "why": "docs/stack/x.json"}, "1.2": {"status": "n/a", "why": "no web app any more"}}, "signed": signed}
+
+    def told(change, version="1.7.0"):
+        return lib.page_gaps("http", version, {"parts": {"http": page | change}}, ["1.1", "1.2"])
+
+    assert told({}) == []
+    assert "no page" in lib.page_gaps("dio", "1", {"parts": {}}, ["1.1"])[0]
+    assert "1.2 has no answer" in told({"points": {"1.1": page["points"]["1.1"]}})[0]
+    assert "is open" in told({"points": page["points"] | {"1.2": {"status": "open", "why": "not looked at yet"}}})[0]
+    assert "has no reason" in told({"points": page["points"] | {"1.2": {"status": "n/a", "why": ""}}})[0]
+    assert "has not signed" in told({"signed": signed[:1]})[0]
+    assert len(told({}, "1.8.0")) == 2  # signed for another version
+
+
+def test_a_new_app_package_runs_on_android():
+    marks = {"parts": {"ST-90": {"package": {"android": True}}}}
+    assert lib.android_gaps("pub", "http", REGISTER, marks) == []
+    assert lib.android_gaps("pub", "http", REGISTER, {"parts": {"ST-90": {"package": {"android": False}}}})
+    assert lib.android_gaps("pub", "dio", REGISTER, marks)
+    assert lib.android_gaps("pypi", "flask", REGISTER, marks) == []
+
+
+def test_native_code_that_comes_along_is_read():
+    old, new = {("pypi", "rpds-py"): "1.0"}, {("pypi", "rpds-py"): "1.1", ("maven", "a.b:jni:2.0"): "2.0"}
+    plain, native = (lambda *_: False), (lambda *_: True)
+    assert lib.came_along_gaps(record(), old, new, set(), plain) == []
+    assert len(lib.came_along_gaps(record(), old, new, set(), native)) == 2
+    assert lib.came_along_gaps(record(), old, new, {"rpds-py", "a.b:jni"}, native) == []
+    known = record() | {"came_along": {"a.b:jni": {}}}
+    assert "a.b:jni 2.0 came along" in lib.came_along_gaps(known, old, new, set(), plain)[0]
+    read = record([{"package": "a.b:jni", "to": "2.0", "code_read": "the diff", "static_scan": "no finding"}]) | known
+    read["changes"] = [{"package": "a.b:jni", "to": "2.0", "code_read": "the diff", "static_scan": "no finding"}]
+    assert lib.came_along_gaps(read, old, new, set(), plain) == []
+
+
+def test_the_pull_request_says_what_we_already_have():
+    good = "What we already have: our own web client cannot follow redirects"
+    assert lib.pull_gaps(good, {"dio"}) == []
+    assert lib.pull_gaps("", set()) == []
+    for body in ("", "What we already have:", "What we already have: <!-- only for a new part, fill it here -->", "What we already have: no"):
+        assert "must answer" in lib.pull_gaps(body, {"dio"})[0]
+    assert lib.PULL_FIELD in (ROOT / ".github/pull_request_template.md").read_text(encoding="utf-8")
+
+
+def test_a_young_tool_waits_too():
+    book = record([{"package": "zizmor", "kind": "raised", "from": "1.0", "to": "1.1", "released": "2027-01-08"}])
+    assert "only 2 days old" in lib.part_age_gaps(book, {("part", "zizmor"): "1.0"}, {("part", "zizmor"): "1.1"}, TODAY)[0]
+
+
+def test_every_kind_of_lock_is_read():
+    android = (ROOT / lib.ANDROID).read_text(encoding="utf-8")
+    assert len(lib.locked(lib.ANDROID, android)) > 500
+    node = json.dumps({"packages": {"": {}, "node_modules/a/node_modules/@x/b": {"version": "2.0.0"}}})
+    assert lib.locked(lib.NODE, node) == {("npm", "@x/b@2.0.0"): "2.0.0"}
+
+
+@pytest.mark.parametrize(
+    "path, text",
+    [
+        ("docs/stack/licences.json", '{"dio": "MIT"}'),
+        ("config/settings/app/library-doors.json", '{"dio": "a.dart"}'),
+        ("apps/frontend/android/app/proguard-rules.pro", "-keep class (dio)"),
+        ("apps/backend/requirements.lock", "dio==1.0 \\"),
+        (".github/dependabot.yml", "- {dependency-name: dio, update-types: []}"),
+        ("apps/frontend/lib/a.dart", "import 'package:dio/dio.dart';"),
+    ],
+)
+def test_a_removed_part_is_looked_for_everywhere(monkeypatch, tmp_path, path, text):
+    file = tmp_path / path
+    file.parent.mkdir(parents=True)
+    monkeypatch.setattr(lib, "ROOT", tmp_path)
+    monkeypatch.setattr(lib, "git", lambda *_: path)
+    file.write_text(text, encoding="utf-8")
+    assert lib.leftovers("dio") == [path]
+    file.write_text(text.replace("dio", "radio"), encoding="utf-8")
+    assert lib.leftovers("dio") == []
+
+
+def test_the_kit_points_are_those_of_the_new_library():
+    assert {"1.1", "9.6", "14.1"} <= set(lib.kit_points())
+
+
 def test_the_real_file_is_complete():
     book = json.loads((ROOT / lib.RECORD).read_text(encoding="utf-8"))
-    now = lib.direct(lambda p: (ROOT / p).read_text(encoding="utf-8"))
+    now = {key: v for key, v in lib.direct(lambda p: (ROOT / p).read_text(encoding="utf-8")).items() if key[0] != "gradle"}
     assert lib.file_gaps(book, now, lib.day(book["reviews"][-1]["date"])) == []
     assert "check_library_changes.py --base" in (ROOT / ".github/workflows/tracking-check.yml").read_text(encoding="utf-8")
