@@ -11,15 +11,21 @@ BIN="${DKBT_TOOLS:-$HOME/.cache/dkbt-tools}"; mkdir -p "$BIN"
 RUN="$(mktemp -d "$BIN/run.XXXX")"; trap 'rm -rf "$RUN"' EXIT
 
 # fetch NAME FILE URL SHA256: downloads one pinned tool once; the checksum is looked at before every run
-# signed REPO: the file just loaded was made by the makers of this GitHub project (only with a login; GitHub always has one)
+# login: the proof of the makers is read with a login of GitHub. There it must be: a check that cannot run is red.
+login() {   # WHAT
+  if [ -n "${GH_TOKEN:-}" ] || gh auth token >/dev/null 2>&1; then return 0; fi
+  [ -z "${GITHUB_ACTIONS:-}" ] || { echo "$1: this step has no GH_TOKEN, so nobody looked who made the file"; exit 1; }
+  echo "$1: no login of GitHub on this computer, who made the file is looked at only there"; return 1
+}
+# signed REPO: the file just loaded was made by the makers of this GitHub project
 signed() {
-  [ -n "${GH_TOKEN:-}" ] || { echo "$1: no GH_TOKEN, its signature is not looked at here"; return 0; }
+  login "$1" || return 0
   gh attestation verify "$FILE" --repo "$1" >/dev/null || { echo "$1: the file is not signed by its makers"; exit 1; }
 }
 proven() {   # REPO FILE-OF-THE-RELEASE: like signed, for a maker who puts the proof (SLSA) beside the files of the release
-  [ -n "${GH_TOKEN:-}" ] || { echo "$1: no GH_TOKEN, its proof is not looked at here"; return 0; }
-  curl -fsSL --retry 3 --max-time 120 -o "$RUN/proof" "https://github.com/$1/releases/download/$2"
-  gh attestation verify "$FILE" --repo "$1" --bundle "$RUN/proof" --predicate-type https://slsa.dev/provenance/v0.2 \
+  login "$1" || return 0
+  curl -fsSL --retry 3 --max-time 120 -o "$RUN/proof.jsonl" "https://github.com/$1/releases/download/$2"
+  gh attestation verify "$FILE" --repo "$1" --bundle "$RUN/proof.jsonl" --predicate-type https://slsa.dev/provenance/v0.2 \
     --signer-repo slsa-framework/slsa-github-generator >/dev/null || { echo "$1: the file is not made by its makers"; exit 1; }
 }
 fetch() {

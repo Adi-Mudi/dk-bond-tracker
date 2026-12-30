@@ -94,6 +94,7 @@ jobs:
       - name: Parts list (CycloneDX), notice, and checks of the app files
         env:
           VERSION: ${{ steps.version.outputs.name }}
+          GH_TOKEN: ${{ github.token }}   # read only; shows who made the scanner
         run: |
           SOURCE_DATE_EPOCH="$(git log -1 --format=%ct)"; export SOURCE_DATE_EPOCH
           curl -fsSL --retry 3 -o "$RUNNER_TEMP/syft.tgz" "$SYFT"
