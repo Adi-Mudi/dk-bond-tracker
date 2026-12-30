@@ -23,7 +23,7 @@ def test_all_decisions_of_the_project_are_complete():
     assert adrs.main([]) == 0
 
 
-@pytest.mark.parametrize("words", ["android-versions", "right-to-left", "http-inside-the-phone"])
+@pytest.mark.parametrize("words", ["android-version-catalog", "right-to-left", "http-inside-the-phone"])
 def test_the_three_missing_decisions_have_their_page(words):
     name = next(one for one in NAMES if words in one)
     assert adrs.rejected(DATA[name]) >= 2

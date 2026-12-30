@@ -13,12 +13,18 @@ replacement-issue of weekly.yml opens it, never twice, and closes it when the pa
 
 import json
 import re
+import sys
 import urllib.parse
 import xml.etree.ElementTree as ET
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tools/stack"))
+import part_lists
 
 TITLE = "Replace: "
 LOCKS = ("requirements.lock", "requirements-dev.lock", "requirements-android.lock")
 GRADLE = "apps/frontend/android"
+BUILD_FILES = ("gradle/libs.versions.toml", "settings.gradle.kts", "build.gradle.kts", "app/build.gradle.kts")
 MAVEN = (
     "https://dl.google.com/dl/android/maven2",
     "https://repo.maven.apache.org/maven2",
@@ -153,14 +159,18 @@ def npm_parts(text):
     return {name: tuple(sorted(every)) for name, every in versions.items()}
 
 
+def plugin_or_package(name, version):
+    """A plugin lies on the server as a package with the name of the plugin twice."""
+    group, _, part = name.partition(":")
+    return group, part or f"{name}.gradle.plugin", version
+
+
 def gradle_parts(text):
     """The Android libraries of the lock file and the plugins of the build. Flutter's own parts come with Flutter."""
     locked = re.findall(r"(?m)^([\w.-]+):([\w.-]+):([^=\s]+)=", text(f"{GRADLE}/app/gradle.lockfile"))
-    build = "".join(
-        text(f"{GRADLE}/{one}") for one in ("settings.gradle.kts", "build.gradle.kts", "app/build.gradle.kts")
-    )
-    plugins = re.findall(r'id\("([\w.-]+)"\)\s+version\s+"([^"]+)"', build)
-    every = {*locked, *((name, f"{name}.gradle.plugin", version) for name, version in plugins)}
+    files = [f"{GRADLE}/{one}" for one in BUILD_FILES]
+    named = {name: version for (_, name), version in part_lists.parts(files, text).items() if version}
+    every = {*locked, *(plugin_or_package(name, version) for name, version in named.items())}
     return {one for one in every if not one[0].startswith(("io.flutter", "dev.flutter"))}
 
 

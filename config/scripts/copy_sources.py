@@ -86,7 +86,11 @@ def gaps(book, wanted, versions):
         f"{name} ({kind}) is in {LIST}, but in no lock file"
         for kind, name in sorted((rows.keys() | inside.keys()) - wanted.keys())
     ]
-    out += [f"{name}: stands twice" for (_, name), n in Counter([*rows, *inside]).items() if n > 1]
+    out += [
+        f"{name}: stands twice"
+        for (_, name), n in Counter([*((r["registry"], r["name"]) for r in book["files"]), *inside]).items()
+        if n > 1
+    ]
     out += [
         f"{r['name']}: no SHA-256 or no https address"
         for r in book["files"]

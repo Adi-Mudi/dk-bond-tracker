@@ -131,7 +131,7 @@ def test_every_version_of_the_android_build_stands_in_the_catalog():
     ]  # a part of Flutter, in Flutter's own folder
     used = set(
         re.findall(
-            r'libs\.versions\.(\w+)|version\("(\w+)"\)',
+            r'libs\.versions\.(\w+)\.get|version\("(\w+)"\)',
             "".join((android / f).read_text() for f in ("settings.gradle.kts", "app/build.gradle.kts")),
         )
     )
