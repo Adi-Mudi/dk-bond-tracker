@@ -400,7 +400,9 @@ def test_FEAT237_AC8_TC42_too_little_free_space_changes_nothing(version_2, monke
 @pytest.mark.parametrize(("times", "code", "signs"), [(2.9, 3, ["stopped", "storage_full"]), (0, 0, ["stopped"])])
 def test_FEAT237_AC8_TC42_the_engine_tells_the_app_why_it_stopped(version_2, monkeypatch, times, code, signs):
     monkeypatch.setenv("DKBT_DATA_DIR", str(version_2))
-    monkeypatch.setattr("backend.src.shared.web_server.create_server", lambda *_, **__: SimpleNamespace(run=lambda: None))
+    monkeypatch.setattr(
+        "backend.src.shared.web_server.create_server", lambda *_, **__: SimpleNamespace(run=lambda: None)
+    )
     size = (version_2 / "bonds.db").stat().st_size
     if times:
         monkeypatch.setattr("backend.src.shared.db.shutil.disk_usage", lambda _: Space(0, 0, int(size * times)))
