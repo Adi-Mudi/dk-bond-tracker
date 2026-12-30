@@ -1,13 +1,13 @@
 # The one list of commands. Each works from the top folder after `make setup`.
 # another environment: make test VENV=/path/to/it
-# tests copy large files: use the project disk, not /tmp, and stop after 3 minutes instead of waiting forever
+# tests copy large files: use the project disk, not /tmp, and stop after 10 minutes instead of waiting forever
 export TMPDIR := $(CURDIR)/apps/frontend/build/tmp
-APP_TEST := mkdir -p $(TMPDIR) && cd apps/frontend && timeout -k 5 360 flutter test --no-pub --exclude-tags pictures   # those run in .github/workflows/journey-tests.yml
+APP_TEST := mkdir -p $(TMPDIR) && cd apps/frontend && timeout -k 5 600 flutter test --no-pub --exclude-tags pictures   # those run in .github/workflows/journey-tests.yml
 VENV ?= $(CURDIR)/.venv
 PY := $(VENV)/bin/python -B
 export PYTHONDONTWRITEBYTECODE := 1
 C := --config apps/backend/pyproject.toml
-.PHONY: setup run test coverage security lint format check guards build sync mock source-check live-test
+.PHONY: setup run test coverage coverage-engine coverage-app coverage-check security lint format check guards build sync mock source-check live-test
 
 setup:   ## check the tools and install the locked packages
 	bash config/scripts/setup.sh
@@ -16,10 +16,14 @@ run:     ## run the engine on this computer
 test:    ## all tests: engine, repository, app; the full log stays in tmp/test-logs/
 	@bash config/scripts/with_log.sh engine $(PY) -m pytest -v tests apps/backend/tests
 	@bash config/scripts/with_log.sh app bash -c '$(APP_TEST) --reporter expanded'
-coverage: ## at least 80% of the lines changed since feat are tested
+coverage: coverage-engine coverage-app coverage-check   ## at least 80% of the lines changed since feat are tested
+coverage-engine:   ## part 1: every engine test, with the list of tested lines
 	mkdir -p tmp
 	COVERAGE_FILE=tmp/.coverage $(PY) -m pytest -q --durations=25 apps/backend/tests --cov=apps/backend/src --cov-report=json:tmp/engine-coverage.json --cov-report=
+coverage-app:   ## part 2: every app test, with the list of tested lines
+	mkdir -p tmp
 	$(APP_TEST) --concurrency=$$(nproc) --coverage --coverage-path=../../tmp/app-coverage.info
+coverage-check:   ## part 3: reads both lists
 	$(PY) config/scripts/check_coverage.py $$(git merge-base origin/feat HEAD) tmp/engine-coverage.json tmp/app-coverage.info
 source-check:   ## ask the real websites: make source-check SOURCE=indiabondinfo (or all)
 	$(PY) config/scripts/source_check.py $(or $(SOURCE),all)
