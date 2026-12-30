@@ -67,6 +67,7 @@ check:   ## records, locks, versions and folders
 	$(PY) tools/stack/check_library_changes.py
 	$(PY) tools/stack/gen_library_marks.py --check
 	$(PY) config/scripts/check_supply_chain.py
+	$(PY) config/scripts/check_origin.py
 	$(PY) config/scripts/check_records.py --rules
 	$(PY) tools/records/record_text.py pages --check
 	$(PY) tools/build-plan/check_kit.py
@@ -92,4 +93,5 @@ sync:    ## after a merge: move the work branch straight to the new feat, withou
 	git push --quiet origin HEAD
 	git log -1 --oneline
 mock:    ## a stand-in engine that answers from the contract, on port 4010 (needs Node.js 24)
-	npm_config_ignore_scripts=true npx --yes @stoplight/prism-cli@5.16.0 mock contracts/openapi.yaml --host 127.0.0.1 --port 4010
+	npm_config_ignore_scripts=true npm ci --prefix config/settings/api-tools --no-audit --no-fund --silent
+	config/settings/api-tools/node_modules/.bin/prism mock contracts/openapi.yaml --host 127.0.0.1 --port 4010

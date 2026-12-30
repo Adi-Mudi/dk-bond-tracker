@@ -12,11 +12,14 @@ Offline, on every pull request (make check):
   support    no register component is past its end of support
   duplicates no package in two major versions unless listed with a reason
 Online, daily (--online): no package in use is discontinued, yanked or inactive, no action's repository is
-archived, and a direct package without a release for 12 months has its open issue (replacement_issues).
+archived, and a direct package without a release for 12 months has its open issue (replacement_issues). The tools of the
+stack register (docs/stack/stack-register.json) are asked the same: archived, deprecated on npm, no release for 12 months,
+or a published weakness of high or critical weight for the version we use.
 """
 
 import ast
 import datetime
+import functools
 import json
 import os
 import re
@@ -332,6 +335,13 @@ def get_json(url, tries=3):
     return None
 
 
+def each(task, items):
+    """(item, answer) of every item in its order; ten questions at a time."""
+    items = list(items)
+    with ThreadPoolExecutor(10) as pool:
+        return zip(items, list(pool.map(task, items)), strict=True)
+
+
 def gh_archived(repo, tries=3):
     for _ in range(tries):
         res = subprocess.run(
@@ -385,15 +395,104 @@ def last_releases():
         return dict([*pool.map(of_the_app, app), *pool.map(of_the_engine, engine)])
 
 
+def tools():
+    """The parts of the register that come from no list of packages: (name, version, GitHub project, registry)."""
+    hand = json.loads(text("docs/stack/library-judgements.json"))["parts"]
+    for one in json.loads(text("docs/stack/stack-register.json"))["components"]:
+        if one["registry"] not in ("PyPI", "pub.dev") and one["id"] in hand:
+            yield one["name"], one["version"], hand[one["id"]]["source"], one["registry"]
+
+
+def numbers(version):
+    return [int(n) for n in re.findall(r"\d+", version)][:4]
+
+
+def touches(version, span):
+    """Is this version inside a span like ">= 5.3, <= 8.14.8" or "3.6.14.1-3.41.2.1"? None: the words are not understood."""
+    ours = numbers(version)
+    if two := re.fullmatch(r"\s*v?([\d.]+)\s*-\s*v?([\d.]+)\s*", span):
+        return numbers(two[1]) <= ours <= numbers(two[2])
+    limits = re.findall(r"(<=|>=|<|>|=)\s*v?(\d[\w.]*)", span)
+    if not limits:
+        return None
+    is_true = {
+        "<": lambda n: ours < n,
+        "<=": lambda n: ours <= n,
+        ">": lambda n: ours > n,
+        ">=": lambda n: ours >= n,
+        "=": lambda n: ours == n,
+    }
+    return all(is_true[sign](numbers(limit)) for sign, limit in limits)
+
+
+NEWEST = """query($o:String!,$n:String!){repository(owner:$o,name:$n){isArchived
+ releases(first:1,orderBy:{field:CREATED_AT,direction:DESC}){nodes{publishedAt}}
+ refs(refPrefix:"refs/tags/",first:1,orderBy:{field:TAG_COMMIT_DATE,direction:DESC}){nodes{target{
+  ... on Commit{committedDate} ... on Tag{tagger{date}}}}}}}"""
+
+
+def ask_github(*args):
+    for _ in range(3):
+        res = subprocess.run(["gh", "api", *args], capture_output=True, text=True, check=False)
+        if not res.returncode:
+            return json.loads(res.stdout)
+        time.sleep(5)
+    return None
+
+
+def tool_state(tool):
+    """What GitHub and npm say about one tool: (name, archived, last release, weaknesses, notes)."""
+    name, version, repo, registry = tool
+    owner, project = repo.split("/")
+    told = ask_github("graphql", "-f", f"query={NEWEST}", "-f", f"o={owner}", "-f", f"n={project}")
+    known = ask_github(f"repos/{repo}/security-advisories?state=published&per_page=100")
+    if told is None or known is None:
+        return name, False, None, [], [f"{name}: {repo} cannot be read, so not checked"]
+    r, notes, weak = told["data"]["repository"], [], []
+    dates = [n["publishedAt"] for n in r["releases"]["nodes"]]
+    for tag in r["refs"]["nodes"]:
+        dates.append(tag["target"].get("committedDate") or (tag["target"].get("tagger") or {}).get("date"))
+    for one in known:
+        if one["severity"] not in ("high", "critical"):
+            continue
+        found = one["vulnerabilities"] or []
+        own = [v for v in found if (v.get("package") or {}).get("name", "").lower() == name.lower()]
+        spans = [v.get("vulnerable_version_range") or "" for v in own or found]
+        answers = [touches(version, span) for span in spans]
+        if True in answers:
+            weak.append(one["ghsa_id"])
+        elif not answers or None in answers:
+            notes.append(
+                f"{name}: {one['ghsa_id']} names no versions that can be compared ({', '.join(spans) or 'none'}); read it"
+            )
+    if registry == "npm" and ((get_json(f"https://registry.npmjs.org/{name}/{version}") or {}).get("deprecated")):
+        notes.append(f"npm: {name} {version} is deprecated by its makers")
+    return name, r["isArchived"], max((d[:10] for d in dates if d), default=None), weak, notes
+
+
+def tool_gaps(states, rec):
+    """An archived or old tool needs its open replacement issue; a weakness needs a waiver (docs/security/supply-chain.json)."""
+    issues = {one["package"]: one["issue"] for one in rec["replacement_issues"]}
+    waived = {w["finding"] for w in rec["waivers"]["list"]} | {r["finding"] for r in rec["advisories_read"]}
+    out = without_release({s[0]: s[2] for s in states}, rec | {"replacement_issues": rec["replacement_issues"]})
+    for name, archived, _, weak, notes in states:
+        if archived and not (name in issues and issue_is_open(issues[name])):
+            out.append(f"{name}: its makers closed the project, and no open issue says how it is replaced")
+        out += [f"{name}: known weakness {one} in the version we use" for one in weak if one not in waived]
+        out += [note for note in notes if not any(one in note for one in waived)]
+    return out
+
+
 def check_online(rec):
     out = without_release(last_releases(), rec)
+    out += tool_gaps([state for _, state in each(tool_state, tools())], rec)
     hosted = {
         n
         for n, body in re.findall(r"(?ms)^  (\w+):\n(.*?)(?=^  \w+:|^sdks:)", text("apps/frontend/pubspec.lock"))
         if "source: hosted" in body
     }
-    for name in sorted(hosted):  # every app package in the lock, not only the direct ones
-        info = get_json(f"https://pub.dev/api/packages/{name}")
+    of_pub = functools.cache(lambda name: get_json(f"https://pub.dev/api/packages/{name}"))
+    for name, info in each(of_pub, sorted(hosted)):  # every app package in the lock, not only the direct ones
         if info is None:
             out.append(f"pub.dev: {name} is not found")
         elif info.get("isDiscontinued"):
@@ -405,8 +504,10 @@ def check_online(rec):
         "apps/backend/requirements-android.lock",
     ):
         pinned |= set(re.findall(r"(?m)^([A-Za-z0-9_.-]+)==(\S+)", text(rel)))
-    for name, version in sorted(pinned):  # every Python package in the locks
-        info = get_json(f"https://pypi.org/pypi/{name}/{version}/json")
+    # every Python package in the locks
+    for (name, version), info in each(
+        lambda one: get_json(f"https://pypi.org/pypi/{one[0]}/{one[1]}/json"), sorted(pinned)
+    ):
         if info is None:
             continue  # an Android wheel only on Flet's index (requirements-android.lock), which has no such data
         if info["info"].get("yanked"):
@@ -419,23 +520,23 @@ def check_online(rec):
     for name in sorted(
         pub_section("dependencies") - {"flutter", "flutter_localizations"}
     ):  # source projects of direct packages
-        info = get_json(f"https://pub.dev/api/packages/{name}") or {}
+        info = of_pub(name) or {}
         pubspec = info.get("latest", {}).get("pubspec", {})
         repos |= set(
             re.findall(
                 r"github\.com/([\w.-]+/[\w.-]+)", str(pubspec.get("repository") or pubspec.get("homepage") or "")
             )
         )
-    for name, _v in re.findall(
-        r"(?m)^([A-Za-z0-9_.-]+)==(\S+)",
+    ours = re.findall(
+        r"(?m)^([A-Za-z0-9_.-]+)==\S+",
         text("apps/backend/requirements.txt") + text("apps/backend/requirements-dev.txt"),
-    ):
-        urls = ((get_json(f"https://pypi.org/pypi/{name}/json") or {}).get("info") or {}).get("project_urls") or {}
+    )
+    for _, info in each(lambda name: get_json(f"https://pypi.org/pypi/{name}/json"), ours):
+        urls = ((info or {}).get("info") or {}).get("project_urls") or {}
         for key, url in urls.items():
             if key.lower() in ("source", "source code", "repository", "code", "github"):
                 repos |= set(re.findall(r"github\.com/([\w.-]+/[\w.-]+)", url))
-    for repo in sorted({r.removesuffix(".git") for r in repos}):
-        archived = gh_archived(repo)
+    for repo, archived in each(gh_archived, sorted({r.removesuffix(".git") for r in repos})):
         if archived == "true":
             out.append(f"GitHub: the action repository {repo} is archived")
         elif archived is None:

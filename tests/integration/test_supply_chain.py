@@ -233,6 +233,73 @@ def test_npm_tools_that_may_run_install_scripts_are_found(tmp_path, monkeypatch)
     assert not check.check_installs(REC)
 
 
+@pytest.mark.parametrize(
+    "version, span, inside",
+    [
+        ("9.3.1", ">= 9.0.0, <= 9.9.3", True),
+        ("9.9.4", ">= 9.0.0, <= 9.9.3", False),
+        ("3.47.1.0", "3.6.14.1-3.41.2.1", False),
+        ("3.40.0.0", "3.6.14.1-3.41.2.1", True),
+        ("8.12", "= 8.12", True),
+        ("v2025.11.09", "< 2026.1", True),
+        ("1.0", "all of them", None),
+    ],
+)
+def test_a_version_is_compared_with_the_versions_of_a_warning(version, span, inside):
+    assert check.touches(version, span) is inside
+
+
+def github_says(monkeypatch, archived=False, day="2099-01-01", warnings=()):
+    repo = {"isArchived": archived, "releases": {"nodes": [{"publishedAt": f"{day}T00:00:00Z"}]}, "refs": {"nodes": []}}
+    monkeypatch.setattr(check, "ask_github", lambda *a: {"data": {"repository": repo}} if a[0] == "graphql" else list(warnings))
+    monkeypatch.setattr(check, "issue_is_open", lambda number: number == 561)
+
+
+def warning(span, package="Gradle", weight="high"):
+    vulnerable = [{"package": {"name": package}, "vulnerable_version_range": span}]
+    return {"ghsa_id": "GHSA-1", "severity": weight, "vulnerabilities": vulnerable}
+
+
+def tool_says(rec=None):
+    state = check.tool_state(("Gradle", "9.3.1", "gradle/gradle", "GitHub"))
+    return check.tool_gaps([state], REC | {"replacement_issues": [], "advisories_read": []} | (rec or {}))
+
+
+def test_a_closed_or_old_tool_needs_an_open_issue(monkeypatch):
+    github_says(monkeypatch)
+    assert tool_says() == []
+    github_says(monkeypatch, archived=True)
+    assert "its makers closed the project" in tool_says()[0]
+    assert tool_says({"replacement_issues": [{"package": "Gradle", "issue": 561}]})[1:] == []
+    github_says(monkeypatch, day="2020-01-01")
+    assert "last release 2020-01-01" in tool_says()[0]
+
+
+def test_a_weak_tool_is_found(monkeypatch):
+    github_says(monkeypatch, warnings=[warning("<= 9.9.3")])
+    assert "known weakness GHSA-1" in tool_says()[0]
+    assert tool_says({"advisories_read": [{"finding": "GHSA-1"}]}) == []
+    for harmless in (warning("<= 9.9.3", weight="low"), warning("< 9.0")):
+        github_says(monkeypatch, warnings=[harmless])
+        assert tool_says() == []
+    github_says(monkeypatch, warnings=[warning("some versions")])
+    assert "read it" in tool_says()[0]
+
+
+def test_a_tool_that_cannot_be_read_is_a_problem(monkeypatch):
+    monkeypatch.setattr(check, "ask_github", lambda *a: None)
+    assert "cannot be read" in tool_says()[0]
+
+
+def test_every_tool_of_the_register_is_searched():
+    names = {name for name, *_ in check.tools()}
+    assert {"Gradle", "@stoplight/prism-cli", "Liquibase"} <= names
+    register = json.loads(check.text("docs/stack/stack-register.json"))["components"]
+    hand = json.loads(check.text("docs/stack/library-judgements.json"))
+    own = {c["name"] for c in register if c["registry"] not in ("PyPI", "pub.dev") and c["id"] not in hand["without_marks"]}
+    assert names == own
+
+
 def test_the_search_runs_every_day():
     text = (check.ROOT / ".github/workflows/weekly.yml").read_text(encoding="utf-8")
     assert "cron: '17 3 * * 0,2-6'" in text

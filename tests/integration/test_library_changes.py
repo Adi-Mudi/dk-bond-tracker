@@ -143,6 +143,22 @@ def test_a_new_part_needs_its_signed_page():
     assert len(told({}, "1.8.0")) == 2  # signed for another version
 
 
+def test_a_page_takes_the_answers_of_its_kind():
+    signed = [{"role": "tech lead", "by": "a person", "date": "2027-01-09", "version": "1"}]
+    answer = {"status": "done", "why": "docs/stack/x.json"}
+    pages = {
+        "kinds": {"tool": {"1.1": answer, "1.2": answer}},
+        "own": ["1.1"],
+        "waiting": {"9.2": "line 24 of the page", "supply-chain owner": "line 24 of the page"},
+        "parts": {"jq": {"kind": "tool", "points": {"1.1": answer}, "signed": signed}},
+    }
+    points = ["1.1", "1.2", "9.2"]
+    assert lib.page_gaps("jq", "1", pages, points) == []
+    assert "own answer" in lib.page_gaps("jq", "1", pages | {"parts": {"jq": {"kind": "tool", "points": {}, "signed": signed}}}, points)[0]
+    assert len(lib.page_gaps("jq", "1", pages | {"waiting": {}}, points)) == 2  # the decision fell: point and owner are asked
+    assert "1.2 has no answer" in lib.page_gaps("jq", "1", pages | {"kinds": {}}, points)[0]
+
+
 def test_a_new_app_package_runs_on_android():
     marks = {"parts": {"ST-90": {"package": {"android": True}}}}
     assert lib.android_gaps("pub", "http", REGISTER, marks) == []

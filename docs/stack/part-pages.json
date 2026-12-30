@@ -1,9 +1,9 @@
 {
  "id": "part-pages",
- "version": "0.1.0-dev.1+first-form",
+ "version": "0.1.0-dev.2+answers-by-kind",
  "date": "2026-12-30",
  "owner": "Claude (tech lead)",
- "rule": "One signed page for each part (kit, Adding a Library 14.1): every point of tools/workshop-kit/checklists/01_overview/01_overall-flow.json, subtab 07, is done or n/a with its reason, and the tech lead and the supply-chain owner sign for one version. tools/stack/check_library_changes.py stops a new part without its page.",
+ "rule": "One signed page for each part (kit, Adding a Library 14.1): every point of tools/workshop-kit/checklists/01_overview/01_overall-flow.json, subtab 07, is done or n/a with its reason. Points that are the same for every part of a kind are answered once in docs/stack/part-answers.json; the points in own there are always answered for the part itself; the points in waiting there wait for a decision of the Developer and are answered for all parts when it falls, and the tech lead and the supply-chain owner sign for one version. tools/stack/check_library_changes.py stops a new part without its page.",
  "form": {
   "points": {
    "1.1": {
@@ -26,5 +26,104 @@
    }
   ]
  },
- "parts": {}
+ "parts": {
+  "Structurizr": {
+   "kind": "tool",
+   "points": {
+    "1.1": {
+     "status": "done",
+     "why": "NFR-MNT-003: checks the architecture model"
+    },
+    "2.1": {
+     "status": "done",
+     "why": "the old Structurizr CLI, closed by its makers; nothing else we have reads the model"
+    },
+    "3.2": {
+     "status": "done",
+     "why": "4 ways compared in docs/adr/0038-architecture-drawings.json"
+    },
+    "3.3": {
+     "status": "done",
+     "why": "github.com/structurizr/structurizr, the makers of the old program; file from their page download.structurizr.com, its checksum stands in the script"
+    },
+    "4.3": {
+     "status": "done",
+     "why": "released 2026-10-26 by the makers of the C4 model"
+    },
+    "4.4": {
+     "status": "done",
+     "why": "not closed by its makers on 2026-12-30; asked again every day"
+    },
+    "4.5": {
+     "status": "done",
+     "why": "no published weakness for this version on 2026-12-30; asked again every day"
+    },
+    "6.1": {
+     "status": "done",
+     "why": "2026-12-30: all 8 pictures of our model came out the same, byte for byte; config/scripts/check_drawings.sh repeats it"
+    },
+    "7.1": {
+     "status": "done",
+     "why": "docs/adr/0038-architecture-drawings.json"
+    }
+   },
+   "signed": [
+    {
+     "role": "tech lead",
+     "by": "Claude (tech lead), PROVISIONAL; the Developer signs at the end",
+     "date": "2026-12-30",
+     "version": "2026.10.26"
+    }
+   ]
+  },
+  "PlantUML": {
+   "kind": "tool",
+   "points": {
+    "1.1": {
+     "status": "done",
+     "why": "NFR-MNT-003: draws the pictures of the architecture"
+    },
+    "2.1": {
+     "status": "done",
+     "why": "Structurizr draws only in a browser; nothing else we have draws a picture file"
+    },
+    "3.2": {
+     "status": "done",
+     "why": "4 ways compared in docs/adr/0038-architecture-drawings.json"
+    },
+    "3.3": {
+     "status": "done",
+     "why": "github.com/plantuml/plantuml, file of its release page with the checksum that GitHub shows"
+    },
+    "4.3": {
+     "status": "done",
+     "why": "released 2026-11-11, a new version nearly every month"
+    },
+    "4.4": {
+     "status": "done",
+     "why": "not closed by its makers on 2026-12-30; asked again every day"
+    },
+    "4.5": {
+     "status": "done",
+     "why": "no published weakness for this version on 2026-12-30; asked again every day"
+    },
+    "6.1": {
+     "status": "done",
+     "why": "2026-12-30: all 8 pictures of our model came out the same, byte for byte; config/scripts/check_drawings.sh repeats it"
+    },
+    "7.1": {
+     "status": "done",
+     "why": "docs/adr/0038-architecture-drawings.json"
+    }
+   },
+   "signed": [
+    {
+     "role": "tech lead",
+     "by": "Claude (tech lead), PROVISIONAL; the Developer signs at the end",
+     "date": "2026-12-30",
+     "version": "1.2026.10"
+    }
+   ]
+  }
+ }
 }

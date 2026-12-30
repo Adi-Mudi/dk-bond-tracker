@@ -10,12 +10,18 @@ BIN="${DKBT_TOOLS:-$HOME/.cache/dkbt-tools}"; mkdir -p "$BIN"
 RUN="$(mktemp -d "$BIN/run.XXXX")"; trap 'rm -rf "$RUN"' EXIT
 
 # fetch NAME FILE URL SHA256: downloads one pinned tool once; the checksum is looked at before every run
+# signed REPO: the file just loaded was made by the makers of this GitHub project (only with a login; GitHub always has one)
+signed() {
+  [ -n "${GH_TOKEN:-}" ] || { echo "$1: no GH_TOKEN, its signature is not looked at here"; return 0; }
+  gh attestation verify "$FILE" --repo "$1" >/dev/null || { echo "$1: the file is not signed by its makers"; exit 1; }
+}
 fetch() {
   local dir="$BIN/$1-${4:0:12}"
   if ! echo "$4  $dir/$2" | sha256sum --quiet -c - >/dev/null 2>&1; then
     mkdir -p "$dir"; curl -fsSL --retry 3 --max-time 120 -o "$dir/$2" "$3"
     echo "$4  $dir/$2" | sha256sum --quiet -c - || { echo "$1: not the recorded file, not used"; exit 1; }
   fi
+  FILE="$dir/$2"
   local run; run="$(mktemp -d "$RUN/$1.XXXX")"   # unpacked fresh from the checked file for each run, also when two runs meet
   case "$2" in *.tar.gz) tar -xzf "$dir/$2" -C "$run";; *) install -m 755 "$dir/$2" "$run/$1";; esac
   TOOL="$(find "$run" -type f -name "$1" | head -1)"; [ -n "$TOOL" ] || { echo "$1: program not found"; exit 1; }
@@ -30,6 +36,7 @@ packages() {   # OSV data: known weaknesses and the list of harmful packages (MA
   allowed="$(python3 -c 'import json; print(",".join(x for x in json.load(open("docs/stack/licences.json"))["allowed_in_the_app"] if " " not in x))')"
   "$TOOL" scan source --no-resolve --config config/settings/security/osv-scanner.toml --licenses="$allowed" "${lists[@]}" \
     -L gradle.lockfile:apps/frontend/android/app/gradle.lockfile
+  "$TOOL" scan source --no-resolve -L config/settings/api-tools/package-lock.json   # the two npm tools and all they bring
 }
 
 gitleaks() {
@@ -82,10 +89,12 @@ workflows() {
   shell="$TOOL"   # named here, so this computer and GitHub use the same one
   fetch actionlint actionlint_1.7.12_linux_amd64.tar.gz https://github.com/rhysd/actionlint/releases/download/v1.7.12/actionlint_1.7.12_linux_amd64.tar.gz \
     8aca8db96f1b94770f1b0d72b6dddcb1ebb8123cb3712530b08cc387b349a3d8
+  signed rhysd/actionlint
   "$TOOL" -shellcheck "$shell"
   "$shell" config/scripts/*.sh tools/git-hooks/*   # our own scripts too
   fetch zizmor zizmor-x86_64-unknown-linux-gnu.tar.gz https://github.com/zizmorcore/zizmor/releases/download/v1.33.1/zizmor-x86_64-unknown-linux-gnu.tar.gz \
     3e6a301c7a820a2501915f5a9de8c0486da82bdec7965f068477538a98743d43
+  signed zizmorcore/zizmor
   if [ -n "${GH_TOKEN:-}" ]; then   # with a login it also asks GitHub whether a pinned commit is real and has known weaknesses
     "$TOOL" .github
   else

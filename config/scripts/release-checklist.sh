@@ -3,7 +3,7 @@ set -u
 
 VER="${1:-}"
 [ -n "$VER" ] || { echo "usage: sh config/scripts/release-checklist.sh X.Y.Z"; exit 2; }
-ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 cd "$ROOT" || exit 2
 FAILS=0
 
@@ -50,23 +50,24 @@ if grep -qiE "(may|might|could|can) (lose|wipe)|data (may be|will be|is) (lost|w
 fi
 
 
-# contract checks (AGY F-CHK-10): spec validity + breaking-change diff
-if [ -f docs/contracts/openapi.yaml ]; then
-  if command -v npx >/dev/null 2>&1; then
-    npm_config_ignore_scripts=true npx --yes @stoplight/spectral-cli lint docs/contracts/openapi.yaml --ruleset oas >/dev/null 2>&1 || fail "contract: spectral lint failed on docs/contracts/openapi.yaml"
+# contract checks (AGY F-CHK-10): spec validity + breaking-change diff; the tool comes from the lock file of config/settings/api-tools
+if [ -f contracts/openapi.yaml ]; then
+  if command -v npm >/dev/null 2>&1; then
+    npm_config_ignore_scripts=true npm ci --prefix config/settings/api-tools --no-audit --no-fund --silent
+    config/settings/api-tools/node_modules/.bin/spectral lint contracts/openapi.yaml --ruleset contracts/.spectral.yaml >/dev/null 2>&1 || fail "contract: spectral lint failed on contracts/openapi.yaml"
   fi
   if command -v oasdiff >/dev/null 2>&1; then
     PREV_SPEC="$(mktemp)"
-    if git show "$(git describe --tags --abbrev=0 2>/dev/null || echo HEAD~1):docs/contracts/openapi.yaml" >"$PREV_SPEC" 2>/dev/null; then
-      oasdiff breaking "$PREV_SPEC" docs/contracts/openapi.yaml >/dev/null 2>&1 || fail "contract: oasdiff reports breaking changes vs last release (MAJOR bump + 12-month deprecation window required)"
+    if git show "$(git describe --tags --abbrev=0 2>/dev/null || echo HEAD~1):contracts/openapi.yaml" >"$PREV_SPEC" 2>/dev/null; then
+      oasdiff breaking "$PREV_SPEC" contracts/openapi.yaml >/dev/null 2>&1 || fail "contract: oasdiff reports breaking changes vs last release (MAJOR bump + 12-month deprecation window required)"
     else
       echo "release-checklist: no previous release spec found — first-release baseline (oasdiff diff skipped)"
     fi
     rm -f "$PREV_SPEC"
   fi
-  python3 -c "import yaml,sys; yaml.safe_load(open('docs/contracts/openapi.yaml'))" || fail "contract: openapi.yaml does not parse"
+  python3 -c "import yaml,sys; yaml.safe_load(open('contracts/openapi.yaml'))" || fail "contract: openapi.yaml does not parse"
 else
-  fail "contract: docs/contracts/openapi.yaml missing"
+  fail "contract: contracts/openapi.yaml missing"
 fi
 
 if [ "$FAILS" -eq 0 ]; then

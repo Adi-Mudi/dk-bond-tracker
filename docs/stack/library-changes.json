@@ -1,6 +1,6 @@
 {
  "id": "library-changes",
- "version": "0.1.0-dev.3+records-kept-as-json",
+ "version": "0.1.0-dev.4+gradle-structurizr-plantuml",
  "date": "2026-12-30",
  "owner": "Claude (tech lead); approvals: the Developer",
  "rule": "A pull request that adds, raises or removes a part writes its record here; tools/stack/check_library_changes.py compares with feat and names the needed fields. Parts are: packages we name, plugins and packages of the Android build, tools, services and fonts of the register, and packages with native code that come along with others (came_along). A small step of a package without native code needs no record. A new part also needs its score table (decision-matrix.json) and its signed page (part-pages.json). A version younger than 7 days passes only with an entry in early_fixes for that one version, at most 14 days long. Parts proposed by an AI go the same way.",
@@ -176,6 +176,12 @@
    "by": "Claude (tech lead)",
    "next": "2027-06-28",
    "result": "All direct packages are used (check_supply_chain.py: every declared package is imported or is a tool). None is discontinued, withdrawn or inactive (check_supply_chain.py --online). Three had no release for 12 months: waitress, flutter_lints, local_auth_platform_interface; watched in issue 561. Nothing was removed."
+  },
+  {
+   "date": "2026-12-30",
+   "by": "Claude (tech lead)",
+   "next": "2027-06-28",
+   "result": "Second look, now with every tool of the register (check_supply_chain.py --online). One unhealthy part was found and removed: the Structurizr CLI, closed by its makers. Gradle 9.3.1 had 12 known weaknesses and was raised to 9.9.4. The two npm tools brought 5 known weaknesses with them; their lock file now names repaired versions."
   }
  ],
  "changes": [
@@ -221,29 +227,98 @@
    "code_read": "both packages were downloaded and compared: only README, change list and version number differ",
    "static_scan": "not needed: no line of code changed; the checksums match the lock file",
    "tests": "new tests of the app lock in apps/frontend/test/widget_test.dart"
+  },
+  {
+   "package": "Gradle",
+   "kind": "raised",
+   "from": "9.3.1",
+   "to": "9.9.4",
+   "date": "2026-12-30",
+   "pull_request": 560,
+   "released": "2026-12-10",
+   "why": "12 published weaknesses of high or critical weight touch 9.3.1; 9.9.4 closes all of them",
+   "changelog": "https://docs.gradle.org/9.9.4/release-notes.html",
+   "migration_guide": "https://docs.gradle.org/current/userguide/upgrading_version_9.html, read from 9.3.1 on",
+   "what_breaks": "nothing in our build: the changes touch plugins that use inner parts of Gradle. The guide names Android build plugin 9.x as fit",
+   "tests": "the Android build, its tests and the emulators on GitHub in pull request 560",
+   "approved": "the Developer, 2026-12-30 (line 16 of report-01.html); records PROVISIONAL"
+  },
+  {
+   "package": "Structurizr CLI",
+   "kind": "removed",
+   "from": "v2025.11.09",
+   "to": null,
+   "date": "2026-12-30",
+   "pull_request": 560,
+   "why": "its makers closed it in 2026-02",
+   "decision_closed": "docs/adr/0038-architecture-drawings.json",
+   "settings_and_secrets": "it had none",
+   "shrinker_rules": "none, never in the app",
+   "gradle_entries": "none, never in the app",
+   "permissions": "none, never in the app",
+   "licence_notice": "none, never in the app"
+  },
+  {
+   "package": "Structurizr",
+   "kind": "added",
+   "from": null,
+   "to": "2026.10.26",
+   "date": "2026-12-30",
+   "pull_request": 560,
+   "released": "2026-10-26",
+   "existing_options": "the old Structurizr CLI, closed by its makers; nothing else we have reads the model",
+   "page": "https://github.com/structurizr/structurizr",
+   "proposed_by": "Claude (AI)",
+   "approved": "the Developer, 2026-12-30 (line 16 of report-01.html); records PROVISIONAL",
+   "why": "checks and exports the architecture model",
+   "compared": "with the old program, LikeC4 and Mermaid: docs/adr/0038-architecture-drawings.json",
+   "trial": "2026-12-30: validate and inspect without a finding; 8 exports and 8 pictures the same, byte for byte, as with the old program"
+  },
+  {
+   "package": "PlantUML",
+   "kind": "added",
+   "from": null,
+   "to": "1.2026.10",
+   "date": "2026-12-30",
+   "pull_request": 560,
+   "released": "2026-11-11",
+   "note": "used since the first pictures, but it stood in no list until now",
+   "existing_options": "Structurizr draws only in a browser; no other part draws a picture file",
+   "page": "https://github.com/plantuml/plantuml",
+   "proposed_by": "Claude (AI)",
+   "approved": "the Developer, 2026-12-30 (line 16 of report-01.html); records PROVISIONAL",
+   "why": "draws the picture files from the export",
+   "compared": "its editions: LGPL and Apache draw the same 8 pictures; the one with the Apache licence is taken",
+   "trial": "2026-12-30: 8 pictures, the same as the ones in the repository"
+  },
+  {
+   "package": "@scarf/scarf",
+   "kind": "came along",
+   "from": null,
+   "to": "1.4.0",
+   "date": "2026-12-30",
+   "pull_request": 560,
+   "why": "comes with the two npm tools",
+   "code_read": "read: its install script sends the name of the project to a counting service; it never runs here, installations may not start scripts of packages",
+   "static_scan": "OSV search 2026-12-30: no known weakness; check_supply_chain.py stops an installation that may run scripts"
+  },
+  {
+   "package": "fsevents",
+   "kind": "came along",
+   "from": null,
+   "to": "2.3.3",
+   "date": "2026-12-30",
+   "pull_request": 560,
+   "why": "comes with the two npm tools",
+   "code_read": "read: a ready file for macOS only; Linux never loads it",
+   "static_scan": "OSV search 2026-12-30: no known weakness; check_supply_chain.py stops an installation that may run scripts"
   }
  ],
  "early_fixes": [],
  "came_along": {
-  "pydantic-core": {
-   "what": "Rust, in the app: checks the settings of the engine",
-   "read": "read 2026-12-30: the list of functions it asks the system for; none opens the network, starts a program or loads another file"
-  },
-  "rpds-py": {
-   "what": "Rust, in the app: lists and maps of the schema check",
-   "read": "read 2026-12-30: the list of functions it asks the system for; none opens the network, starts a program or loads another file"
-  },
-  "markupsafe": {
-   "what": "C, in the app: makes text safe for web pages",
-   "read": "read 2026-12-30: the list of functions it asks the system for; none opens the network, starts a program or loads another file"
-  },
-  "lazy-object-proxy": {
-   "what": "C or plain Python; came with openapi-core",
-   "read": "read 2026-12-30: the version in use on the computer is the plain Python one"
-  },
-  "flet-libyaml": {
-   "what": "C, in the app: the part of pyyaml for Android",
-   "read": "read 2026-12-30: not read, only its checksum is compared; it leaves the app together with openapi-core"
+  "@scarf/scarf": {
+   "what": "comes with the two npm tools, never in the app",
+   "read": "read 2026-12-30: its install script sends the name of the project to a counting service; it never runs here, installations may not start scripts of packages"
   },
   "ast-serialize": {
    "what": "test or check tool, never in the app; Rust, comes with mypy",
@@ -253,37 +328,41 @@
    "what": "test or check tool, never in the app; C, comes with schemathesis",
    "read": "read 2026-12-30: the list of functions it asks the system for; none opens the network, starts a program or loads another file"
   },
+  "com.getkeepsafe.relinker:relinker": {
+   "what": "Java, in the app: opens the native files of the app; comes with jni",
+   "read": "read 2026-12-30: only its name, version and checksum were compared; it is a Java package without own native files"
+  },
   "coverage": {
    "what": "test or check tool, never in the app; C, comes with pytest-cov",
    "read": "read 2026-12-30: the list of functions it asks the system for; none opens the network, starts a program or loads another file"
+  },
+  "flet-libyaml": {
+   "what": "C, in the app: the part of pyyaml for Android",
+   "read": "read 2026-12-30: not read, only its checksum is compared; it leaves the app together with openapi-core"
+  },
+  "flutter_plugin_android_lifecycle": {
+   "what": "Java, in the app; comes with local_auth",
+   "read": "read 2026-12-30: two Java files, no network, no program start; plain Android build file"
+  },
+  "fsevents": {
+   "what": "comes with the two npm tools, never in the app",
+   "read": "read 2026-12-30: a ready file for macOS only; Linux never loads it"
   },
   "grimp": {
    "what": "test or check tool, never in the app; Rust, comes with import-linter",
    "read": "read 2026-12-30: the list of functions it asks the system for; none opens the network, starts a program or loads another file"
   },
-  "libcst": {
-   "what": "test or check tool, never in the app; Rust, comes with mutmut",
-   "read": "read 2026-12-30: the list of functions it asks the system for; none opens the network, starts a program or loads another file"
+  "io.flutter:arm64_v8a_release": {
+   "what": "the Flutter engine, in the app",
+   "read": "read 2026-12-30: too large to read; it comes from the makers of Flutter, fixed by the Flutter commit and its checksum"
   },
-  "librt": {
-   "what": "test or check tool, never in the app; C, comes with mypy",
-   "read": "read 2026-12-30: the list of functions it asks the system for; none opens the network, starts a program or loads another file"
+  "io.flutter:flutter_embedding_release": {
+   "what": "the Flutter engine, in the app",
+   "read": "read 2026-12-30: too large to read; it comes from the makers of Flutter, fixed by the Flutter commit and its checksum"
   },
-  "pyyaml-ft": {
-   "what": "test or check tool, never in the app; C, comes with mutmut",
-   "read": "read 2026-12-30: the list of functions it asks the system for; none opens the network, starts a program or loads another file"
-  },
-  "setproctitle": {
-   "what": "test or check tool, never in the app; C, comes with mutmut",
-   "read": "read 2026-12-30: the list of functions it asks the system for; none opens the network, starts a program or loads another file"
-  },
-  "tomli": {
-   "what": "test or check tool, never in the app; C, comes with other test tools",
-   "read": "read 2026-12-30: the list of functions it asks the system for; none opens the network, starts a program or loads another file"
-  },
-  "jsonschema-rs": {
-   "what": "test or check tool, never in the app; Rust, comes with schemathesis",
-   "read": "read 2026-12-30: the list of functions it asks the system for; it can open a connection, to load a schema from an address; our schemas are files of this project"
+  "io.flutter:x86_64_release": {
+   "what": "the Flutter engine, in the app",
+   "read": "read 2026-12-30: too large to read; it comes from the makers of Flutter, fixed by the Flutter commit and its checksum"
   },
   "jni": {
    "what": "C, in the app: lets Dart call Android; comes with path_provider",
@@ -293,41 +372,61 @@
    "what": "Java, in the app; comes with path_provider",
    "read": "read 2026-12-30: one small Java class, no network, no program start; plain Android build file"
   },
+  "jsonschema-rs": {
+   "what": "test or check tool, never in the app; Rust, comes with schemathesis",
+   "read": "read 2026-12-30: the list of functions it asks the system for; it can open a connection, to load a schema from an address; our schemas are files of this project"
+  },
+  "lazy-object-proxy": {
+   "what": "C or plain Python; came with openapi-core",
+   "read": "read 2026-12-30: the version in use on the computer is the plain Python one"
+  },
+  "libcst": {
+   "what": "test or check tool, never in the app; Rust, comes with mutmut",
+   "read": "read 2026-12-30: the list of functions it asks the system for; none opens the network, starts a program or loads another file"
+  },
+  "librt": {
+   "what": "test or check tool, never in the app; C, comes with mypy",
+   "read": "read 2026-12-30: the list of functions it asks the system for; none opens the network, starts a program or loads another file"
+  },
   "local_auth_android": {
    "what": "Kotlin, in the app; comes with local_auth",
    "read": "read 2026-12-30: three Kotlin files, no network, no program start; plain Android build file"
   },
-  "flutter_plugin_android_lifecycle": {
-   "what": "Java, in the app; comes with local_auth",
-   "read": "read 2026-12-30: two Java files, no network, no program start; plain Android build file"
-  },
-  "path_provider_android": {
-   "what": "Dart and Android, in the app; comes with path_provider",
-   "read": "read 2026-12-30: Dart code that asks Android through jni; it has no Android folder of its own"
-  },
-  "serious_python_android": {
-   "what": "Java and ready-made files, in the app: Python on Android; comes with serious_python",
-   "read": "read 2026-12-30: one Java file; the build loads Python and its bridge from GitHub. build_android.sh compares both with apps/backend/python-android.sha256 and stops at a difference"
+  "markupsafe": {
+   "what": "C, in the app: makes text safe for web pages",
+   "read": "read 2026-12-30: the list of functions it asks the system for; none opens the network, starts a program or loads another file"
   },
   "objective_c": {
    "what": "C for iPhone and Mac; comes with path_provider",
    "read": "read 2026-12-30: its build step (hook/build.dart) loads nothing from the internet and makes nothing for Android"
   },
-  "com.getkeepsafe.relinker:relinker": {
-   "what": "Java, in the app: opens the native files of the app; comes with jni",
-   "read": "read 2026-12-30: only its name, version and checksum were compared; it is a Java package without own native files"
+  "path_provider_android": {
+   "what": "Dart and Android, in the app; comes with path_provider",
+   "read": "read 2026-12-30: Dart code that asks Android through jni; it has no Android folder of its own"
   },
-  "io.flutter:arm64_v8a_release": {
-   "what": "the Flutter engine, in the app",
-   "read": "read 2026-12-30: too large to read; it comes from the makers of Flutter, fixed by the Flutter commit and its checksum"
+  "pydantic-core": {
+   "what": "Rust, in the app: checks the settings of the engine",
+   "read": "read 2026-12-30: the list of functions it asks the system for; none opens the network, starts a program or loads another file"
   },
-  "io.flutter:x86_64_release": {
-   "what": "the Flutter engine, in the app",
-   "read": "read 2026-12-30: too large to read; it comes from the makers of Flutter, fixed by the Flutter commit and its checksum"
+  "pyyaml-ft": {
+   "what": "test or check tool, never in the app; C, comes with mutmut",
+   "read": "read 2026-12-30: the list of functions it asks the system for; none opens the network, starts a program or loads another file"
   },
-  "io.flutter:flutter_embedding_release": {
-   "what": "the Flutter engine, in the app",
-   "read": "read 2026-12-30: too large to read; it comes from the makers of Flutter, fixed by the Flutter commit and its checksum"
+  "rpds-py": {
+   "what": "Rust, in the app: lists and maps of the schema check",
+   "read": "read 2026-12-30: the list of functions it asks the system for; none opens the network, starts a program or loads another file"
+  },
+  "serious_python_android": {
+   "what": "Java and ready-made files, in the app: Python on Android; comes with serious_python",
+   "read": "read 2026-12-30: one Java file; the build loads Python and its bridge from GitHub. build_android.sh compares both with apps/backend/python-android.sha256 and stops at a difference"
+  },
+  "setproctitle": {
+   "what": "test or check tool, never in the app; C, comes with mutmut",
+   "read": "read 2026-12-30: the list of functions it asks the system for; none opens the network, starts a program or loads another file"
+  },
+  "tomli": {
+   "what": "test or check tool, never in the app; C, comes with other test tools",
+   "read": "read 2026-12-30: the list of functions it asks the system for; none opens the network, starts a program or loads another file"
   }
  }
 }

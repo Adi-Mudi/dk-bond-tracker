@@ -45,6 +45,7 @@ LOCKS = (
     NODE,
 )
 MATRIX, MARKS, PAGES = "docs/stack/decision-matrix.json", "docs/stack/library-marks.json", "docs/stack/part-pages.json"
+ANSWERS = "docs/stack/part-answers.json"
 KIT = "tools/workshop-kit/checklists/01_overview/01_overall-flow.json"
 PULL_FIELD = "What we already have:"
 SIGNERS = {"tech lead", "supply-chain owner"}
@@ -214,12 +215,17 @@ def page_gaps(name, version, pages, points):
     page = pages["parts"].get(name)
     if not page:
         return [f"no page in {PAGES}"]
-    out = [f"point {p} has no answer" for p in points if p not in page["points"]]
-    for point, one in page["points"].items():
+    kind, waiting = pages.get("kinds", {}).get(page.get("kind"), {}), pages.get("waiting", {})
+    answers = kind | page["points"]
+    out = [f"point {p} has no answer" for p in points if p not in answers and p not in waiting]
+    out += [f"point {p} needs its own answer, not the one of its kind" for p in pages.get("own", []) if p in points and p not in page["points"]]
+    for point, one in answers.items():
+        if point in waiting:
+            continue
         if one["status"] not in ("done", "n/a") or len(str(one.get("why") or "")) < 10:
             out.append(f"point {point} is open or has no reason")
     signed = {s["role"] for s in page["signed"] if s.get("by") and day(s.get("date")) and s.get("version") == version}
-    return out + [f"the {role} has not signed for {version}" for role in sorted(SIGNERS - signed)]
+    return out + [f"the {role} has not signed for {version}" for role in sorted(SIGNERS - signed - waiting.keys())]
 
 
 def android_gaps(key, name, register, marks):
@@ -270,11 +276,10 @@ def part_age_gaps(record, before, now, today):
 
 def young_gaps(record, before, now, released, today):
     """Every changed version of the lock files is old enough, or has its early fix."""
-    out = []
-    for key, version in sorted(now.items()):
-        if before.get(key) == version:
-            continue
-        seen = released(*key, version)
+    out, changed = [], sorted((key, version) for key, version in now.items() if before.get(key) != version)
+    with ThreadPoolExecutor(12) as pool:
+        days = list(pool.map(lambda one: released(*one[0], one[1]), changed))
+    for (key, version), seen in zip(changed, days, strict=True):
         if seen and (today - seen).days >= WAIT:
             continue
         early = [e for e in record["early_fixes"] if (e.get("package"), e.get("version")) == (key[1], version)]
@@ -292,21 +297,25 @@ def ask(address):
         return {}
 
 
+def dated(address):
+    """The day a file was put on the server."""
+    try:
+        with urllib.request.urlopen(urllib.request.Request(address, method="HEAD"), timeout=20) as answer:
+            return parsedate_to_datetime(answer.headers["Last-Modified"]).date()
+    except (OSError, TypeError, ValueError):
+        return None
+
+
 def released(registry, name, version):
     """The day this version came out, or None when nobody tells it."""
     if registry == "maven":
         group, part, _ = name.split(":")
-        for host in MAVEN:
-            question = urllib.request.Request(f"{host}/{group.replace('.', '/')}/{part}/{version}/{part}-{version}.pom", method="HEAD")
-            try:
-                with urllib.request.urlopen(question, timeout=20) as answer:
-                    return parsedate_to_datetime(answer.headers["Last-Modified"]).date()
-            except (OSError, TypeError, ValueError):
-                continue
-        return None
+        file = f"{group.replace('.', '/')}/{part}/{version}/{part}-{version}.pom"
+        return next((seen for host in MAVEN if (seen := dated(f"{host}/{file}"))), None)
     if registry == "npm":
-        told = ask(f"https://registry.npmjs.org/{name.rpartition('@')[0]}").get("time", {}).get(version)
-    elif registry == "pub":
+        package = name.rpartition("@")[0]
+        return dated(f"https://registry.npmjs.org/{package}/-/{package.rpartition('/')[2]}-{version}.tgz")
+    if registry == "pub":
         told = ask(f"https://pub.dev/api/packages/{name}/versions/{version}").get("published")
     else:
         told = min((u["upload_time"] for u in ask(f"https://pypi.org/pypi/{name}/{version}/json").get("urls", [])), default=None)
@@ -322,8 +331,8 @@ def has_native_code(registry, name, version):
         spec = ask(f"https://pub.dev/api/packages/{name}/versions/{version}").get("pubspec", {})
         return "android" in ((spec.get("flutter") or {}).get("plugin") or {}).get("platforms", {}) or "hooks" in (spec.get("dependencies") or {})
     if registry == "npm":
-        info = ask(f"https://registry.npmjs.org/{name}/{version}")
-        return bool({"preinstall", "install", "postinstall"} & (info.get("scripts") or {}).keys())
+        packages = json.loads((ROOT / NODE).read_text(encoding="utf-8"))["packages"]
+        return any(one.get("hasInstallScript") for path, one in packages.items() if path.rpartition("node_modules/")[2] == name)
     return False  # Android packages: the ones with native code stand in came_along
 
 
@@ -362,13 +371,13 @@ def compare(record, base, pull, today, here):
         told = subprocess.run(["git", "show", f"{start}:{path}"], cwd=ROOT, capture_output=True, text=True, check=False)
         return told.stdout
 
-    book = {name: json.loads(here(name)) for name in (REGISTER, MATRIX, MARKS, PAGES)}
+    book = {name: json.loads(here(name)) for name in (REGISTER, MATRIX, MARKS, PAGES, ANSWERS)}
     now = direct(here) | others(here)
     before = direct(there) | others(there)
 
     def extra(key):
         gaps = score_gaps(key[1], book[REGISTER], book[MATRIX]) if key[0] != "gradle" else []
-        gaps += page_gaps(key[1], now[key], book[PAGES], kit_points())
+        gaps += page_gaps(key[1], now[key], book[ANSWERS] | book[PAGES], kit_points())
         return gaps + android_gaps(key[0], key[1], book[REGISTER], book[MARKS])
 
     out = change_gaps(record, before, now, leftovers, extra)

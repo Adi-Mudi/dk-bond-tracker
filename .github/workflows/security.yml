@@ -32,6 +32,18 @@ jobs:
           GH_TOKEN: ${{ github.token }}   # read only (permissions above); lets zizmor ask GitHub about each pinned commit
         run: bash config/scripts/security.sh workflows
 
+  origin:   # the makers' signatures of the Python and Android packages (docs/security/origins.json)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Every signed package is signed by its makers
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 -B config/scripts/check_origin.py --verify
+
   package-review:   # each pull request: added or changed packages, their weaknesses and their OpenSSF Scorecard
     if: github.event_name == 'pull_request'
     runs-on: ubuntu-24.04

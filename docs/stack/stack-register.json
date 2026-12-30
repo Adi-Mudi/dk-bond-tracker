@@ -1,6 +1,6 @@
 {
  "id": "stack-register",
- "version": "0.1.10-dev.7+records-kept-as-json",
+ "version": "0.1.10-dev.8+safe-gradle-and-new-drawing-program",
  "date": "2026-12-21",
  "status": "locked, PROVISIONAL (docs/stack/lock-record.json)",
  "checker": "tools/stack/check_stack.py",
@@ -608,7 +608,7 @@
    "id": "ST-23",
    "area": "Android build",
    "name": "Gradle",
-   "version": "9.3.1",
+   "version": "9.9.4",
    "licence": "Apache-2.0",
    "scope": "build",
    "status": "selected",
@@ -621,8 +621,8 @@
      "pattern": "gradle-([\\d.]+)-all"
     }
    ],
-   "note": "",
-   "released": null,
+   "note": "raised from 9.3.1 on 2026-12-30: 12 known weaknesses of high or critical weight are closed",
+   "released": "2026-12-10",
    "registry": "Gradle distribution server",
    "type": "toolchain",
    "requirements": [
@@ -902,8 +902,8 @@
    "support_end": null,
    "found_in": [
     {
-     "file": ".github/workflows/contract-lint.yml",
-     "pattern": "spectral-cli(?:@(\\S+))? lint"
+     "file": "config/settings/api-tools/package.json",
+     "pattern": "\"@stoplight/spectral-cli\": \"([^\"]+)\""
     }
    ],
    "note": "",
@@ -950,8 +950,13 @@
    "owner": "Claude (tech lead)",
    "decision": "docs/adr/0018-contract-lint-diff-mock.json",
    "support_end": null,
-   "found_in": [],
-   "note": "joins CI at step 3",
+   "found_in": [
+    {
+     "file": "config/settings/api-tools/package.json",
+     "pattern": "\"@stoplight/prism-cli\": \"([^\"]+)\""
+    }
+   ],
+   "note": "the stand-in engine of make mock; contract-lint starts it once",
    "released": "2026-07-17",
    "registry": "npm",
    "type": "tool",
@@ -1120,31 +1125,6 @@
    "requirements": [
     "DC-024",
     "SEC-09"
-   ]
-  },
-  {
-   "id": "ST-44",
-   "area": "architecture diagrams",
-   "name": "Structurizr CLI",
-   "version": "v2025.11.09",
-   "licence": "Apache-2.0",
-   "scope": "design",
-   "status": "selected",
-   "owner": "Claude (tech lead)",
-   "decision": "design/architecture/adr/0002-technology-stack.json",
-   "support_end": null,
-   "found_in": [
-    {
-     "file": "design/architecture/README.md",
-     "pattern": "Structurizr CLI \\((v[\\d.]+) was used\\)"
-    }
-   ],
-   "note": "draws and checks the architecture model; never shipped",
-   "released": null,
-   "registry": "GitHub",
-   "type": "tool",
-   "requirements": [
-    "NFR-MNT-003"
    ]
   },
   {
@@ -1647,6 +1627,56 @@
    "type": "tool",
    "requirements": [
     "NFR-MNT-001"
+   ]
+  },
+  {
+   "id": "ST-65",
+   "area": "architecture diagrams",
+   "name": "Structurizr",
+   "version": "2026.10.26",
+   "licence": "Apache-2.0",
+   "scope": "design",
+   "status": "selected",
+   "owner": "Claude (tech lead)",
+   "decision": "docs/adr/0038-architecture-drawings.json",
+   "support_end": null,
+   "found_in": [
+    {
+     "file": "config/scripts/check_drawings.sh",
+     "pattern": "(?m)^STRUCTURIZR=([\\d.]+);"
+    }
+   ],
+   "note": "checks and exports the architecture model; follows the closed Structurizr CLI (ST-44); never shipped",
+   "released": "2026-10-26",
+   "registry": "GitHub",
+   "type": "tool",
+   "requirements": [
+    "NFR-MNT-003"
+   ]
+  },
+  {
+   "id": "ST-66",
+   "area": "architecture diagrams",
+   "name": "PlantUML",
+   "version": "1.2026.10",
+   "licence": "Apache-2.0",
+   "scope": "design",
+   "status": "selected",
+   "owner": "Claude (tech lead)",
+   "decision": "docs/adr/0038-architecture-drawings.json",
+   "support_end": null,
+   "found_in": [
+    {
+     "file": "config/scripts/check_drawings.sh",
+     "pattern": "PLANTUML=([\\d.]+)"
+    }
+   ],
+   "note": "draws the pictures from the export; the edition with the Apache licence (plantuml-asl); never shipped",
+   "released": "2026-11-11",
+   "registry": "GitHub",
+   "type": "tool",
+   "requirements": [
+    "NFR-MNT-003"
    ]
   }
  ],

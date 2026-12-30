@@ -63,6 +63,7 @@ TEST_EXEMPT.update({f"tests/integration/{n}.py": "database design proof test (CR
     "test_p2_rules", "test_p3_indexes", "test_p4_views", "test_p5_storage", "test_p6_migrations", "test_p8_examples",
     "test_p9_concurrency", "test_p9_layout", "test_p9_lint", "test_p10_restore_volume", "test_p11_cr009")})
 TEST_EXEMPT["tests/integration/test_build_records.py"] = "tests the record checker tools/build-plan/check_build_records.py, not an app feature"
+TEST_EXEMPT["tests/integration/test_origin.py"] = "tests the check of the makers' signatures, config/scripts/check_origin.py, not an app feature"
 TEST_EXEMPT["tests/integration/test_settings_list.py"] = "tests the list of settings, tools/be-design/gen_settings.py, not an app feature"
 TEST_EXEMPT["tests/integration/test_red_first.py"] = "tests the check of repairs, config/scripts/check_red_first.py, not an app feature"
 TEST_EXEMPT["tests/integration/test_workshop_kit.py"] = "tests the check of the tools kit, tools/build-plan/check_kit.py, not an app feature"

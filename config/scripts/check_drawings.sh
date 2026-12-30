@@ -1,0 +1,39 @@
+#!/usr/bin/env bash
+# The architecture model is sound, and its pictures are the ones it draws today. Needs Java 21.
+# Usage: config/scripts/check_drawings.sh          compare; exit 1 when the model is broken or a picture is old
+#        config/scripts/check_drawings.sh write    draw the pictures again after a change of the model
+set -euo pipefail
+cd "$(dirname "$0")/../.."
+MODEL="$PWD/design/architecture"; STORE="${DKBT_TOOLS:-$HOME/.cache/dkbt-tools}"
+STRUCTURIZR=2026.10.26; PLANTUML=1.2026.10
+mkdir -p "$STORE"; OUT="$(mktemp -d "$STORE/draw.XXXX")"; trap 'rm -rf "$OUT"' EXIT
+
+fetch() {   # FILE URL SHA256: loaded once, its checksum is compared before every use
+  if ! echo "$3  $STORE/$1" | sha256sum --quiet -c - >/dev/null 2>&1; then
+    curl -fsSL --retry 3 --max-time 300 -o "$STORE/$1" "$2"
+    echo "$3  $STORE/$1" | sha256sum --quiet -c - || { echo "$1: not the recorded file, not used"; exit 1; }
+  fi
+}
+fetch "structurizr-$STRUCTURIZR.war" "https://download.structurizr.com/structurizr-$STRUCTURIZR.war" \
+  495443517dc2186087c32c2eb6d762a9a265c8deabe509b072d49bea8d3049a4
+fetch "plantuml-asl-$PLANTUML.jar" "https://github.com/plantuml/plantuml/releases/download/v$PLANTUML/plantuml-asl-$PLANTUML.jar" \
+  254b90414f67394feabf6f8a3ca25dc93e5184075f19e1edfa62a659b7022ad0
+
+model() { java -jar "$STORE/structurizr-$STRUCTURIZR.war" "$@" > "$OUT/log" 2>&1 || { grep -v '^\s*at ' "$OUT/log" | tail -20; echo "the model is broken: $*"; exit 1; }; }
+for file in workspace dynamic-views; do
+  model validate -workspace "$MODEL/$file.dsl"
+  model inspect -workspace "$MODEL/$file.dsl" -severity error,warning
+done
+model export -workspace "$MODEL/dynamic-views.dsl" -format plantuml/c4plantuml -output "$OUT"
+java -Djava.awt.headless=true -jar "$STORE/plantuml-asl-$PLANTUML.jar" -tsvg -Playout=smetana "$OUT"/*.puml
+
+old=0; count=0
+for drawn in "$OUT"/structurizr-*.svg; do
+  view="$(basename "$drawn" .svg)"; count=$((count + 1))
+  name="$(sed -E 's/^structurizr-//; s/([a-z])([A-Z])/\1-\2/g; s/ABond/A-Bond/' <<< "$view" | tr '[:upper:]' '[:lower:]')"
+  if [ "${1:-}" = write ]; then cp "$drawn" "$MODEL/$name.svg"
+  elif ! cmp -s "$drawn" "$MODEL/$name.svg"; then echo "$name.svg is not what the model draws: run config/scripts/check_drawings.sh write"; old=$((old + 1)); fi
+done
+[ "$count" -gt 0 ] || { echo "no picture was drawn"; exit 1; }
+echo "drawings: $count pictures, $old old"
+[ "$old" = 0 ]

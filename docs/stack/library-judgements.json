@@ -1,6 +1,6 @@
 {
  "id": "library-judgements",
- "version": "0.1.0-dev.1+marks-by-hand",
+ "version": "0.1.0-dev.2+drawing-program",
  "date": "2026-12-30",
  "owner": "Claude (tech lead); the risk lines are read by the Developer",
  "rule": "What no public page can tell about the parts of docs/stack/stack-register.json. tools/stack/gen_library_marks.py adds the public facts and writes library-marks.json. fit and known: 1 (poor) to 5 (best); exit_days: days of work to replace the part, estimated. A bad mark (1 or 2) or a part closed by its makers needs the line risk. elsewhere: questions are answered at another place, so the days on GitHub say nothing.",
@@ -432,17 +432,6 @@
    "unsafe": "against a foreign server it is an attack; it only calls our trial engine",
    "tools": "it is a program for GitHub or the computer: its exit code and log show a fault"
   },
-  "ST-44": {
-   "source": "structurizr/cli",
-   "help": "https://docs.structurizr.com/",
-   "fit": 4,
-   "known": 4,
-   "exit_days": 1,
-   "job": "draws the pictures of the architecture",
-   "unsafe": "none is needed: it never opens anything to the network",
-   "tools": "it is a program for GitHub or the computer: its exit code and log show a fault",
-   "risk": "its makers closed it in favour of a new program with the same files. It only draws pictures; the change to the new program is proposed to the Developer"
-  },
   "ST-45": {
    "source": "flutter/packages",
    "help": "https://pub.dev/documentation/path_provider/latest/",
@@ -607,6 +596,28 @@
    "unsafe": "none is needed: it never opens anything to the network",
    "tools": "it is a program for GitHub or the computer: its exit code and log show a fault",
    "risk": "it brings 20 packages; it is a test tool, never in the app"
+  },
+  "ST-65": {
+   "source": "structurizr/structurizr",
+   "help": "https://docs.structurizr.com/",
+   "fit": 4,
+   "known": 4,
+   "exit_days": 1,
+   "job": "checks the model of the architecture and exports its views",
+   "unsafe": "none is needed: it never opens anything to the network",
+   "tools": "it is a program for GitHub or the computer: its exit code and log show a fault",
+   "risk": "questions wait long for an answer. It only draws pictures, and its files are plain text that other programs can read"
+  },
+  "ST-66": {
+   "source": "plantuml/plantuml",
+   "help": "https://plantuml.com/",
+   "fit": 5,
+   "known": 5,
+   "exit_days": 1,
+   "job": "draws the pictures of the architecture",
+   "unsafe": "a drawing could load a file from the internet; our drawings name none, and the check would see another picture",
+   "tools": "it is a program for GitHub or the computer: its exit code and log show a fault",
+   "risk": "one maker does most of the work. It only draws pictures and is never in the app"
   }
  },
  "without_marks": {

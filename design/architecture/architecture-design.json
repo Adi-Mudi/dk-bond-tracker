@@ -2,7 +2,7 @@
  "id": "system-architecture-design",
  "kind": "architecture_description",
  "title": "DK Bond Tracker — system architecture description",
- "version": "0.7.0-dev.3+records-kept-as-json",
+ "version": "0.7.0-dev.4+new-drawing-program",
  "date": "2026-12-17",
  "author": "PM (Claude)",
  "owner": "the Developer (Adi-Mudi) — architecture owner",
@@ -412,7 +412,7 @@
   }
  ],
  "formats": {
-  "diagrams_as_code": "design/architecture/workspace.dsl (Structurizr DSL) is the one model, dynamic-views.dsl extends it; both pass validate and inspect of the Structurizr CLI v2025.11.09 with no finding. system-architecture-overview.html is the animated companion, checked against the model and contract 0.4.0 at the lock; design/backend/backend_design_overview.drawio and .html are the back end's own pictures under the back-end lock.",
+  "diagrams_as_code": "design/architecture/workspace.dsl (Structurizr DSL) is the one model, dynamic-views.dsl extends it; both pass validate and inspect of Structurizr (config/scripts/check_drawings.sh) with no finding. system-architecture-overview.html is the animated companion, checked against the model and contract 0.4.0 at the lock; design/backend/backend_design_overview.drawio and .html are the back end's own pictures under the back-end lock.",
   "notation": "every element and deployment node in workspace.dsl has name, description and technology (type from the C4 keyword); every view has a title and scope; the key is the Structurizr styles block, with a style for every tag used.",
   "one_model": "each element is defined once in workspace.dsl and reused in the context, container and deployment views.",
   "adr_format": "MADR 4.0 in design/architecture/adr/ (system-level decisions, batch 4); the back-end ADRs stay in design/backend/adr/ and are linked.",
@@ -692,6 +692,15 @@
    "change": "every part of the model has an ID, listed in design/architecture/nodes.json and shown in every picture",
    "reason": "kit audit, line 12 (01-02-01 point 1.8), approved by the Developer 2026-12-30",
    "impact_on_pass2": "none: no part and no connection changed",
+   "status": "done 2026-12-30 (PROVISIONAL)"
+  },
+  {
+   "id": "CR-ARCH-07",
+   "date": "2026-12-30",
+   "subtab": "diagrams",
+   "change": "the model is checked and drawn by Structurizr 2026.10.26 and PlantUML 1.2026.10 (config/scripts/check_drawings.sh); the makers closed the old Structurizr CLI. GitHub runs the check on every pull request that changes this folder",
+   "reason": "kit audit, line 16 (01-01-07 points 4.4 and 11.3), approved by the Developer 2026-12-30",
+   "impact_on_pass2": "none: all 8 pictures came out byte for byte the same",
    "status": "done 2026-12-30 (PROVISIONAL)"
   }
  ],
@@ -986,7 +995,7 @@
    "id": "HO-AR-02",
    "to": "implementation (CI)",
    "item": "Run design/architecture/adr/check_adrs.py and the Structurizr CLI (validate and inspect on both .dsl files) in a CI job, so a broken record or model fails the PR.",
-   "status": "open",
+   "status": "done 2026-12-30: the job \"drawings\" of .github/workflows/structure-check.yml checks the model; make check runs check_adrs.py",
    "raised": "2026-12-17"
   },
   {
@@ -1679,7 +1688,7 @@
    "batches 1–5 closed by both auditors (releases 2.0.30 … 2.0.34)",
    "all ADR-AR records accepted",
    "four pass 1 lock records signed PROVISIONAL and matching their content (tools/versioning/check_locks.py)",
-   "both model files pass the Structurizr CLI",
+   "both model files pass Structurizr",
    "evidence pack complete (below)"
   ],
   "evidence_pack": {
@@ -1690,7 +1699,7 @@
    "data_flows": "context.pass2.data_flows, context-partners.json"
   },
   "model_validation": {
-   "tool": "Structurizr CLI v2025.11.09 (official release file, sha256 f5365a463fc44d539ed19bec00c48ba1e1ecda0ccfd1ba40d2e7472d264eb79a), installed by the Developer",
+   "tool": "Structurizr CLI v2025.11.09 (official release file, sha256 f5365a463fc44d539ed19bec00c48ba1e1ecda0ccfd1ba40d2e7472d264eb79a), installed by the Developer. Since 2026-12-30: Structurizr 2026.10.26 (sha256 495443517dc2186087c32c2eb6d762a9a265c8deabe509b072d49bea8d3049a4), same result",
    "date": "2026-12-17",
    "results": {
     "workspace.dsl": "validate exit 0, inspect exit 0 with no finding",
