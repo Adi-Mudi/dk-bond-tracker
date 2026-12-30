@@ -173,6 +173,8 @@ void main() {
         'DKBT_PORT': '${real.port}',
         'DKBT_BUILD': 'debug',
       });
+      // The app waits until the engine is ready before it sends a Fetch.
+      await real.engine.start(release: false);
     });
     await ask(tester, known, find.text('Found'));
   });

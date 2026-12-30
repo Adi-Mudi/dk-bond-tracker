@@ -93,6 +93,18 @@ def test_the_packed_engine_starts(tmp_path, journeys):
     assert health(packed(tmp_path / "engine", journeys), tmp_path / "data") == "ok"
 
 
+def test_the_engine_of_an_older_app_is_packed_and_starts(tmp_path):
+    """The update test on the emulator builds an app from before the one list and before the door of the tests."""
+    older = tmp_path / "older"
+    for name in ("apps/backend", "db/on-device", "tools/db-changelog", "config/scripts"):
+        shutil.copytree(ROOT / name, older / name, ignore=shutil.ignore_patterns("__pycache__", ".venv"))
+    (older / "apps/backend/tests/web_double.py").unlink()
+    (tmp_path / "app.apk").touch()
+    asked = ["bash", str(SCRIPTS / "update_test.sh"), str(older), str(tmp_path / "app.apk"), "pack"]
+    subprocess.run(asked, check=True, timeout=30)
+    assert health(older / "apps/frontend/build/engine-older", tmp_path / "data") == "ok"
+
+
 def test_the_packed_engine_loads_every_website(tmp_path):
     folder = packed(tmp_path / "engine")
     done = subprocess.run(
@@ -146,7 +158,9 @@ def test_the_engine_refuses_a_file_that_is_not_in_the_list(tmp_path):
     folder = tmp_path / "engine"
     pack_engine.pack(folder)
     (folder / "backend/src/shared/config/new.json").write_text("{}", encoding="utf-8")
-    done = subprocess.run([sys.executable, "-B", "-c", OPEN, str(folder)], capture_output=True, text=True, timeout=30, check=False)
+    done = subprocess.run(
+        [sys.executable, "-B", "-c", OPEN, str(folder)], capture_output=True, text=True, timeout=30, check=False
+    )
     assert done.returncode == 1 and "NotPacked: new.json" in done.stderr
 
 

@@ -377,7 +377,8 @@ def test_FEAT237_XC14_TC99_the_function_knows_every_table_that_names_a_bond(phon
         for link in phone.rows(f"SELECT \"table\" FROM pragma_foreign_key_list('{table}')")  # noqa: S608 - names of the schema
         if link[0] == "bond_instrument"
     }
-    assert naming - {"bond_position"} == set(statements.TABLES_OF_A_BOND)
+    assert naming - {"bond_position"} == set(OF_THE_BOND) - {"bond_instrument"}  # TC95 sees that all of them are empty
+    assert set(statements.TABLES_OF_A_BOND) | {"alert"} == naming - {"bond_position"}  # alert: shared/db/alert_rows.py
 
 
 def test_FEAT237_XC14_TC99_a_later_fetch_is_a_first_fetch(phone):
