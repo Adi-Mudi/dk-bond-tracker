@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | Feature | FEAT-118 Local-first + no double-post |
-| Spec version | 0.2.2 |
+| Spec version | 0.2.3 |
 | Status | In review |
 | Template | 1.0.0 |
 | User story | As the owner, I want one tap on Save to store my entry once, also when the app or the engine stops in the middle, so that no bond and no payment ever stands there twice. |
@@ -21,7 +21,7 @@
 | Drafted by | AI (Claude, helper Builder 2); moved from `docs/planning/watchlist-sync.md` 0.4.0 |
 | Outline approval | the Developer, 2026-12-30 (line 13 of the audit report of tab 1: "a save is remembered for good"); the page itself PROVISIONAL |
 | Reviewer | pending |
-| Content hash | a5d9f8e0aaa64b56950f10e2c3878e93516cb91f7f6c3c4036f2e34edcc9e184 |
+| Content hash | 370cee081f6385ad98fd34a0e6c66628480eeda2570b93f07455dc8262127937 |
 
 ## 1. Goal and non-goals
 
@@ -64,7 +64,7 @@
 |---|---|---|
 | FEAT-118.XC-1 | performance (DBC-53) | Given 1,000 answers of the same day, when the next write is stored, then (1) every answer of the last 24 hours stays. |
 | FEAT-118.XC-2 | SEC-01, SEC-15 (DBC-53) | Given a kept answer, when its request comes without the nonce of this start, then (1) the engine answers 401 and (2) the stored rows stay as they were. |
-| FEAT-118.XC-3 | SEC-05, SEC-09, SEC-18 (DBC-53) | Given a key that is wrong or used, when the engine refuses it, then (1) the answer holds a fixed code and a sentence, without the key, a table name or a statement, and (2) the text of the key never becomes a part of a statement. |
+| FEAT-118.XC-3 | SEC-05, SEC-09, SEC-18 (DBC-53) | Given a key that is wrong or used, when the engine refuses it, then (1) the answer holds a fixed code and a sentence, without the key, a table name or a statement, and (2) the text of the key never becomes a part of a statement. Given any built address or any kind of error, when the engine refuses or fails, then (3) a missing or wrong nonce gets 401 before anything runs, and (4) the answer carries the number of the request and nothing of the inside. |
 | FEAT-118.XC-4 | SEC-03, SEC-11, SEC-12, SEC-14, SEC-20 (DBC-53) | Given a repeat, when it is answered, then (1) no website is asked, (2) no stored value changes, also not the hidden amounts, and (3) no kept row holds the nonce. The feature draws nothing of its own, so the preview of the app (SEC-12) stays as it is. |
 | FEAT-118.XC-5 | accessibility, analytics | none — the feature has no screen of its own and sends no use data. |
 
@@ -282,6 +282,11 @@ Every automated case carries its number in the name of the test. The test data i
 | FEAT-118.TC-16 | XC-2 | negative | a kept answer | 1. Send the same key without the nonce | 401; the rows stay | integration | feature · automated | critical |
 | FEAT-118.TC-17 | XC-3 | negative | a kept answer | 1. Send a key with quotation marks. 2. Send the used key with another broker | 400 and 422 without key, table or statement; the rows stay | integration | feature · automated | critical |
 | FEAT-118.TC-18 | XC-4 | negative | a kept answer; every website is a trap | 1. Send the save again | 201, no website asked, no value changed, no nonce in a row | integration | feature · automated | critical |
+| FEAT-118.TC-19 | XC-3 | negative | every built address | 1. Ask each without the nonce, with an empty one and with a wrong one | 401 each time; nothing ran and the database stays the same | integration | feature · automated | critical |
+| FEAT-118.TC-20 | XC-3 | negative | the built addresses and the contract | 1. Compare both lists | every built address is written in the contract | integration | feature · automated | critical |
+| FEAT-118.TC-21 | XC-3 | negative | the list of the kinds of error | 1. Compare it with the file of the errors | every kind is in the list of TC-22 | integration | feature · automated | critical |
+| FEAT-118.TC-22 | XC-3 | negative | each kind of error, made from an inner error with a statement, a path and the nonce | 1. Let an address fail with it | a problem with the number of the request, without any of the inner words | integration | feature · automated | critical |
+| FEAT-118.TC-23 | XC-3 | negative | the code of the engine | 1. Look for a sentence made of another error | there is none | integration | feature · automated | critical |
 
 ### Coverage per criterion
 
@@ -292,7 +297,7 @@ Every automated case carries its number in the name of the test. The test data i
 | AC-3 | TC-6, TC-8, TC-9, TC-13, TC-14 | TC-7, TC-10, TC-11, TC-15 | TC-12 |
 | XC-1 | not applicable — covered by the other kinds | not applicable — covered by the other kinds | TC-5 |
 | XC-2 | not applicable — covered by the other kinds | TC-16 | not applicable — covered by the other kinds |
-| XC-3 | not applicable — covered by the other kinds | TC-17 | not applicable — covered by the other kinds |
+| XC-3 | not applicable — covered by the other kinds | TC-17, TC-19, TC-20, TC-21, TC-22, TC-23 | not applicable — covered by the other kinds |
 | XC-4 | not applicable — covered by the other kinds | TC-18 | not applicable — covered by the other kinds |
 | XC-5 | none — nothing to test | — | — |
 
@@ -318,6 +323,11 @@ Every automated case carries its number in the name of the test. The test data i
 | TC-16 | pass | GitHub, `test_feat118_replays.py` | 2026-12-30 | the job engine-tests | commit 44ea417d7 |
 | TC-17 | pass | GitHub, `test_feat118_replays.py` | 2026-12-30 | the job engine-tests | commit 44ea417d7 |
 | TC-18 | pass | GitHub, `test_feat118_replays.py` | 2026-12-30 | the job engine-tests | commit 44ea417d7 |
+| TC-19 | not run | GitHub, `test_feat118_every_door.py` | 2026-12-31 | the job engine-tests | waits for the run on GitHub |
+| TC-20 | not run | GitHub, `test_feat118_every_door.py` | 2026-12-31 | the job engine-tests | waits for the run on GitHub |
+| TC-21 | not run | GitHub, `test_feat118_every_door.py` | 2026-12-31 | the job engine-tests | waits for the run on GitHub |
+| TC-22 | not run | GitHub, `test_feat118_every_door.py` | 2026-12-31 | the job engine-tests | waits for the run on GitHub |
+| TC-23 | not run | GitHub, `test_feat118_every_door.py` | 2026-12-31 | the job engine-tests | waits for the run on GitHub |
 
 ### Exploratory charter
 
@@ -450,3 +460,4 @@ Decided by Claude for the Developer, 2026-12-30, PROVISIONAL.
   1. 0.1.0 · 2026-12-30 · scaffold from the locked sources.
   2. 0.2.0 · 2026-12-30 · criteria and tests moved from `docs/planning/watchlist-sync.md` 0.4.0 with their numbers; new are XC-2 to XC-5 and TC-16 to TC-18.
   3. 0.2.2 · 2026-12-30 · the limit of 500 answers is dropped (FR-005, XC-1, TC-5; CR-049).
+  4. 0.2.3 · 2026-12-31 · every built address and every kind of error is tested (XC-3, TC-19 to TC-23; line 22 of the audit report).

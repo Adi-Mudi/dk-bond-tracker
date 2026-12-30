@@ -46,7 +46,7 @@ def built(app):
             yield rule.endpoint, method, re.sub("<[^>]+>", "INE002Z08143", rule.rule), rule.rule
 
 
-def test_FEAT118_XC3_every_built_address_refuses_a_missing_or_wrong_key_before_it_does_anything(app, tmp_path):
+def test_FEAT118_XC3_TC19_every_built_address_refuses_a_missing_or_wrong_key_before_it_does_anything(app, tmp_path):
     reached = []
     for name in list(app.view_functions):
         app.view_functions[name] = lambda name=name, **_: reached.append(name)
@@ -64,7 +64,7 @@ def test_FEAT118_XC3_every_built_address_refuses_a_missing_or_wrong_key_before_i
     assert reached == ["getHealth"]  # with the right key the same way leads inside
 
 
-def test_FEAT118_XC3_every_built_address_stands_in_the_contract(app):
+def test_FEAT118_XC3_TC20_every_built_address_stands_in_the_contract(app):
     def shape(path):
         return re.sub("<[^>]+>|{[^}]+}", "{}", path)
 
@@ -94,7 +94,7 @@ NAMED = [kind for kind in dict.fromkeys(kinds()) if kind is not AppError]
 OF_THE_LIBRARY = [kind for code, kind in sorted(default_exceptions.items()) if 400 <= code < 600]
 
 
-def test_FEAT118_XC3_the_test_below_knows_every_kind_of_error():
+def test_FEAT118_XC3_TC21_the_test_below_knows_every_kind_of_error():
     written = {
         node.name
         for node in ast.parse((SOURCE / "shared/errors/__init__.py").read_text(encoding="utf-8")).body
@@ -105,7 +105,7 @@ def test_FEAT118_XC3_the_test_below_knows_every_kind_of_error():
 
 
 @pytest.mark.parametrize("kind", [*NAMED, *OF_THE_LIBRARY, sqlite3.OperationalError, KeyError, OSError, MemoryError])
-def test_FEAT118_XC3_no_kind_of_error_tells_anything_of_the_inside(app, tmp_path, kind):
+def test_FEAT118_XC3_TC22_no_kind_of_error_tells_anything_of_the_inside(app, tmp_path, kind):
     key = (tmp_path / "run/nonce").read_text()
     sql = "SELECT secret_column FROM bond_position WHERE isin = 'INE0007070001'"
     inner = f"{sql} failed in {tmp_path}/bonds.db with key {key}"
@@ -145,7 +145,7 @@ def caught_names_in_details(code):
                     yield raised.lineno
 
 
-def test_FEAT118_XC3_no_sentence_for_the_app_is_made_of_another_error():
+def test_FEAT118_XC3_TC23_no_sentence_for_the_app_is_made_of_another_error():
     planted = "try:\n    pass\nexcept ValueError as e:\n    raise Conflict(f'{e}') from e\n"
     assert list(caught_names_in_details(planted)) == [4]
     for file in sorted(Path(SOURCE).rglob("*.py")):
