@@ -3,10 +3,10 @@
 | | |
 |---|---|
 | Type | how-to |
-| App version | 2.5.0 |
-| Steps tested on | 2.5.0 |
+| App version | 3.2.11 |
+| Steps tested on | 3.2.11 |
 | Owner | the Developer |
-| Last checked | 2026-12-27 |
+| Last checked | 2026-12-30 |
 
 Fetch asks public bond websites about one bond. The app joins the answers and shows them in the form. You need internet.
 
@@ -69,11 +69,13 @@ When websites disagree, the app shows the warning. A bond without a sign can sti
 | Not Found | No bond website knows this ISIN. Check each letter and number. |
 | Offline | Turn on Wi-Fi or mobile data. Tap Try again. |
 | Bond websites down. | The Fetch button counts 60 seconds down. Then tap Fetch again. |
+| App error | Tap Fetch again. |
 | A bond website asked us to wait. | The Fetch button counts the seconds down. Then tap Fetch again. |
 
 ## Good to know
 
 - Fetch does not save the bond. See [How to save a bond to the Watchlist](save-a-bond-to-the-watchlist.md).
+- "Default History" is not checked yet. It is COMING SOON.
 - The same signs hold for every bond, also for a government bond.
 - After "Found", a Fetch of another ISIN empties Expected Yield, Target Invested and Planned Quantity. The broker stays.
 - A date with "estimated" is worked out by the app. Check it with your broker.

@@ -3,10 +3,10 @@
 | | |
 |---|---|
 | Type | how-to |
-| App version | 2.7.0 |
-| Steps tested on | 2.7.0 |
+| App version | 3.2.11 |
+| Steps tested on | 3.2.11 |
 | Owner | the Developer |
-| Last checked | 2026-12-28 |
+| Last checked | 2026-12-30 |
 
 The Watchlist keeps the bonds you think about buying. Fetch the bond first: [How to Fetch the facts of one ISIN](fetch-the-facts-of-one-isin.md).
 
@@ -38,7 +38,8 @@ The lower rating counts, the one of the website or your own. After the wait, tap
 | Already in watchlist | Choose another broker, or change the saved bond. |
 | You already watch another bond of this company | Remove that bond first, or choose another company. |
 | This bond already ended | You cannot buy it any more. |
-| Could not save the bond | Your values are still there. Tap **Try again**. |
+| Could not save the bond | Your values are still there. Tap **Try again**. The bond is saved once, also when you tap twice. |
+| This bond was changed or removed meanwhile | Tap **Cancel** and open it again. |
 
 ## Read a saved bond
 
@@ -59,7 +60,7 @@ The lower rating counts, the one of the website or your own. After the wait, tap
 1. Tap the share sign beside the ISIN. You see what the other person gets.
 2. Tap **Share picture and text** and choose an app. **Cancel** sends nothing.
 
-Your amounts, your quantity, your note and the liquidity are never in it. A value that you typed is marked.
+Your brokers with your Expected Yield are in it. Your amounts, your quantity, your note and the liquidity are never in it. A value that you typed is marked.
 
 ## Change or remove a saved bond
 
@@ -78,4 +79,4 @@ Tap **Sync** at the top. The app asks for every saved bond. When an agency lower
 - A value that you typed stays. The orange line under it shows what the website changed.
 - No blue line? Then you have seen every change, or nothing changed.
 
-Move to Portfolio, View history and the NSDL list are COMING SOON.
+Move to Portfolio, View history, the NSDL list, the interest you will get, Compare brokers, coupons that can change and the report of a Fetch problem are COMING SOON.
