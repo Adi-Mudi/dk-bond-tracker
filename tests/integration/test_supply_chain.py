@@ -4,9 +4,11 @@ import copy
 import datetime
 import importlib.util
 import json
+import re
 from pathlib import Path
 
 import pytest
+import yaml
 
 FILE = Path(__file__).resolve().parents[2] / "config/scripts/check_supply_chain.py"
 SPEC = importlib.util.spec_from_file_location("check_supply_chain", FILE)
@@ -235,3 +237,22 @@ def test_the_search_runs_every_day():
     text = (check.ROOT / ".github/workflows/weekly.yml").read_text(encoding="utf-8")
     assert "cron: '17 3 * * 0,2-6'" in text
     assert "cron: '17 3 * * 1'" in text
+
+
+def test_the_update_robot_offers_big_updates_alone_and_leaves_out_what_follows_another_part():
+    robot = yaml.safe_load(REAL_TEXT(".github/dependabot.yml"))
+    for one in robot["updates"]:
+        assert one["schedule"] == {"interval": "monthly"}
+        assert one["open-pull-requests-limit"] > 0
+        assert one["cooldown"]["default-days"] >= 7
+        assert [group["update-types"] for group in one["groups"].values()] == [["minor", "patch"]]
+        for left_out in one.get("ignore", []):  # a repair of a weak part still comes
+            assert all(kind.startswith("version-update:") for kind in left_out["update-types"])
+
+    def names(file):
+        lines = REAL_TEXT(f"apps/backend/{file}").splitlines()
+        return {re.split(r"[=\[ ;]", line)[0].lower() for line in lines if re.match(r"[A-Za-z]", line)}
+
+    python = next(one for one in robot["updates"] if one["package-ecosystem"] == "pip")
+    follow = names("constraints-android.txt") - names("requirements.txt") - names("requirements-dev.txt")
+    assert {one["dependency-name"] for one in python["ignore"]} == follow

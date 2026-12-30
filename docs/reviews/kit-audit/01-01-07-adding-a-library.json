@@ -1,7 +1,7 @@
 {
  "id": "kit-audit-01-01-07",
  "title": "Overall Flow › Adding a Library or Framework",
- "version": "0.1.0-dev.18+answers-of-the-kit-audit",
+ "version": "0.1.0-dev.19+answers-of-the-kit-audit",
  "kit": "2.5.838",
  "checklist": "checklists/01_overview/01_overall-flow.json",
  "subtab": "07_adding-a-library",
@@ -61,7 +61,7 @@
   {"id": "9.7", "status": "fail", "proof": ["docs/planning/component-inventory.csv:1 | Component ID,Component,Size"], "why": "the stack register lists libraries, but component-inventory.json does not exist and its CSV lists UI components", "by": "tab01-3", "date": "2026-12-30", "commit": "6ae472dc0d8dd4477b0c3f5d7b1fbe4ec9e3e72a", "root": "decisions-stand-in-no-decision-record"},
   {"id": "9.8", "status": "fail", "proof": [], "why": "no proxy exists, so no copy of the locked package versions is kept for the builds", "by": "tab01-3", "date": "2026-12-30", "commit": "6ae472dc0d8dd4477b0c3f5d7b1fbe4ec9e3e72a", "root": "no-own-package-store"},
   {"id": "10.1", "status": "fail", "proof": [], "why": "no rule or check in the release flow makes lock-file changes security-only after the release-candidate tag", "by": "tab01-3", "date": "2026-12-30", "commit": "6ae472dc0d8dd4477b0c3f5d7b1fbe4ec9e3e72a", "root": "decisions-stand-in-no-decision-record"},
-  {"id": "11.1", "status": "fail", "proof": [".github/dependabot.yml:8 | open-pull-requests-limit: 0", ".github/dependabot.yml:2 | Paused until the full audit is finished"], "why": "the cooldown is 7 days, but the bot is paused and opens no update pull requests", "by": "tab01-3", "date": "2026-12-30", "commit": "6ae472dc0d8dd4477b0c3f5d7b1fbe4ec9e3e72a", "root": "update-robot-is-paused"},
+  {"id": "11.1", "status": "open", "before": [{"status": "fail", "proof": [".github/dependabot.yml:8 | open-pull-requests-limit: 0", ".github/dependabot.yml:2 | Paused until the full audit is finished"], "why": "the cooldown is 7 days, but the bot is paused and opens no update pull requests", "by": "tab01-3", "date": "2026-12-30", "commit": "6ae472dc0d8dd4477b0c3f5d7b1fbe4ec9e3e72a", "root": "update-robot-is-paused"}]},
   {"id": "11.2", "status": "open", "before": [{"status": "fail", "proof": [".github/workflows/weekly.yml:6 | cron: '17 3 * * 1'", "SECURITY.md:14 | critical, or already used by attackers: within 7 days"], "why": "the scan runs weekly instead of every day and no 3-day KEV fix deadline is recorded", "by": "tab01-3", "date": "2026-12-30", "commit": "6ae472dc0d8dd4477b0c3f5d7b1fbe4ec9e3e72a", "root": "daily-scan-and-safe-installs"}]},
   {"id": "11.3", "status": "pass", "proof": [".github/workflows/weekly.yml:75 | gh issue create --repo \"$GITHUB_REPOSITORY\"", "docs/security/supply-chain.json:434 | its replacement-issue job then opens the issue"], "why": "the weekly check flags discontinued packages and opens the replacement issue in the same run", "by": "tab01-3", "date": "2026-12-30", "commit": "6ae472dc0d8dd4477b0c3f5d7b1fbe4ec9e3e72a"},
   {"id": "11.4", "status": "open", "before": [{"status": "fail", "proof": [], "why": "no record reviews the approved list every 180 days or removes unused entries on that cycle", "by": "tab01-3", "date": "2026-12-30", "commit": "6ae472dc0d8dd4477b0c3f5d7b1fbe4ec9e3e72a", "root": "library-changes-have-no-record"}]},
