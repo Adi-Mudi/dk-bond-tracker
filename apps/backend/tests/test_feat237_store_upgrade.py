@@ -450,7 +450,7 @@ def test_FEAT237_AC8_TC76_a_stop_halfway_leaves_the_older_copy(second_upgrade, o
     assert copy.read_bytes() == old_copy
     assert (version(file), content(file)) == (2, before)
     Database(file, CHANGELOG).prepare()
-    assert (version(file), version(copy), content(copy)) == (5, 2, before)
+    assert (version(file), version(copy), content(copy)) == (6, 2, before)
     assert not list(file.parent.glob("*.part*"))
 
 

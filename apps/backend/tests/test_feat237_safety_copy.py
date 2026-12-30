@@ -19,7 +19,7 @@ FOREIGN = (
     "legacy-bonds.db",
     "legacy-bonds-1780000000000.db",
     "bonds.before-v1.db",
-    "bonds.before-v6.db",
+    "bonds.before-v7.db",
     "bonds.before-v03.db",
     "bonds.before-v6.db.bak",
     "bonds.before-v6 (1).db",
