@@ -164,8 +164,9 @@ def merged(number, body, title="fix(app): FEAT-242 x"):
 
 def test_the_release_list_names_issue_records_reason_and_counts():
     spec = "docs/specs/FEAT-242.md"
+    patch = patch_of(APP) + patch_of(spec, "+| FEAT-242.TC-1 | x |")
     rows = [
-        records.told(BOOK, merged(570, "Closes #569"), [APP, spec], "", []),
+        records.told(BOOK, merged(570, "Closes #569"), [APP, spec], patch, []),
         records.told(BOOK, merged(571, "Records: none, tests only, read at 1a2b3c4"), ["tests/x.py"], "", []),
         records.told(BOOK, merged(572, "Closes #569", "docs: late"), [spec], "", ["one is missing"]),
     ]
