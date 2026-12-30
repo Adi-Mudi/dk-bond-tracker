@@ -38,7 +38,7 @@ class KitAudit(unittest.TestCase):
         for file in sorted((cls.tmp / "ask").glob("*.json")):
             cls.fill(file)
             cls.must("part", str(file))
-            cls.must("take", str(file))
+            cls.must("take", "HEAD", str(file))
         cls.commit("answers")
         cls.saved = {p.name: p.read_bytes() for p in (cls.tmp / HOME).iterdir()}
 
@@ -106,9 +106,9 @@ class KitAudit(unittest.TestCase):
         self.assertEqual(out.returncode, 1, out.stdout + out.stderr)
         self.assertIn(words, out.stdout)
 
-    def one_part(self, row):
+    def one_part(self, row, by="tab01-9", point="1.1"):
         file = self.tmp / "part.json"
-        part = {"by": "new one", "second": False, "answers": {"01-02-01": [{"id": "1.1", **row}]}}
+        part = {"by": by, "answers": {"01-02-01": [{"id": point, **row}]}}
         file.write_text(json.dumps(part), encoding="utf-8")
         return str(file)
 
@@ -146,7 +146,9 @@ class KitAudit(unittest.TestCase):
             "is no feature of": {"status": "n/a", "reason": "later: FEAT-999"},
             f"{self.done} is done": {"status": "n/a", "reason": f"later: {self.done}"},
             "the second reader is the one": {"second": {"by": first, "date": "2026-12-30", "agrees": True}},
-            "gives no reason": {"second": {"by": "another", "date": "2026-12-30", "agrees": False}},
+            "gives no reason": {"second": {"by": "tab01-r2-1", "date": "2026-12-30", "agrees": False}},
+            "by is the name of a part": {"by": "Kimi"},
+            "the first one comes from an auditor": {"by": "builder"},
             "another auditor than before": {"before": [{"status": "fail", "by": first}]},
         }
         for words, new in plants.items():
@@ -178,12 +180,13 @@ class KitAudit(unittest.TestCase):
         before = (self.tmp / HOME / FIRST).read_bytes()
         file = self.one_part({"status": "pass", "proof": [], "why": "sure"})
         self.fails("without a proof", "part", file)
-        self.fails("NOT taken", "take", file)
+        self.fails("NOT taken", "take", "HEAD", file)
         self.assertEqual((self.tmp / HOME / FIRST).read_bytes(), before)
 
     def test_an_answer_is_never_overwritten(self):
         file = self.one_part({"status": "fail", "why": "it is not there"})
-        self.fails("has an answer already", "take", file)
+        self.fails("has an answer already", "take", "HEAD", file)
+        self.fails("is no commit", "take", "nothing", file)
 
     def test_lost_words_open_the_point_again(self):
         (self.tmp / "design.md").write_text("first line\nsomething else\n", encoding="utf-8")
@@ -193,37 +196,92 @@ class KitAudit(unittest.TestCase):
         self.assertEqual((row["status"], row["before"][0]["status"]), ("open", "pass"))
         self.must("check")
 
-    def test_the_second_reading(self):
-        folder = self.tmp / "second"
-        self.must("second", "01", "2", str(folder))
-        files = sorted(folder.glob("*.json"))
-        parts = [json.loads(f.read_text("utf-8")) for f in files]
-        asked = {r["id"] for p in parts for r in p["answers"].get("01-02-01", [])}
-        self.assertLessEqual({"1.1", "1.2", "1.3"}, asked)
-        self.assertLess(len(asked), 52)
-        for file, part in zip(files, parts, strict=True):
+    def test_the_facts_of_git_are_a_proof(self):
+        self.must("history")
+        facts = self.tmp / HOME / "git.json"
+        self.assertIn('{"folder": "docs/adr", "files": 1}', facts.read_text("utf-8"))
+        self.must("reopen", FIRST, "1.1")
+        number = next(n for n, one in enumerate(facts.read_text("utf-8").split("\n"), 1) if '"docs/adr"' in one)
+        file = self.one_part({"status": "pass", "proof": [f'docs/reviews/kit-audit/git.json:{number} | "folder": "docs/adr"'], "why": "it is there"})
+        self.must("part", file)
+        self.must("check")
+
+    def test_a_case_that_is_not_there(self):
+        name, key, point = "01-01-06-adding-a-feature-later.json", "01-01-06", "4.6"
+        self.must("reopen", name, point)
+        file = self.tmp / "part.json"
+
+        def answer(where, one, proof):
+            row = {"id": one, "status": "n/a", "reason": "case-not-present", "proof": proof, "why": "the case is not there"}
+            file.write_text(json.dumps({"by": "tab01-9", "answers": {where: [row]}}), encoding="utf-8")
+            return str(file)
+
+        self.must("part", answer(key, point, [f"design.md:2 | {WORDS}"]))
+        self.fails("without a proof", "part", answer(key, point, []))
+        self.fails("begins a case with when, if or where", "part", answer("01-02-01", "1.1", [f"design.md:2 | {WORDS}"]))
+
+    def test_fails_share_a_root(self):
+        self.fails("is no fail", "root", "no-form", "There is no form", "01-02-01:1.1")
+        self.change(lambda rows: [row.update({"status": "fail", "proof": []}) for row in rows if row["id"] in ("1.1", "1.4")])
+        self.must("root", "no-form", "There is no form", "01-02-01:1.1", "01-02-01:1.4")
+        self.assertEqual([r["id"] for r in self.record()["answers"] if r.get("root") == "no-form"], ["1.1", "1.4"])
+        self.must("check")
+        self.assertIn("<strong>no-form</strong> There is no form</td><td>2</td>", (self.tmp / HOME / "progress.html").read_text("utf-8"))
+        self.change(lambda rows: rows[0].update({"root": "another"}))
+        self.fails("one of roots.json")
+
+    def round_2(self, *named, wrong=()):
+        folder = Path(tempfile.mkdtemp(dir=self.tmp))
+        self.must("round2", "01", "2", str(folder), *named)
+        files, seen = sorted(folder.glob("*.json")), {}
+        for file in files:
+            part = json.loads(file.read_text("utf-8"))
             for key, rows in part["answers"].items():
                 for row in rows:
-                    row["agrees"] = (key, row["id"]) != ("01-02-01", "1.1")
-                    row["why"] = "" if row["agrees"] else "the line says something else"
+                    seen[f"{key}:{row['id']}"] = "read" if "agrees" in row else "answer"
+                    if "agrees" in row:
+                        no = f"{key}:{row['id']}" in wrong
+                        row.update({"agrees": not no, "why": "the line says something else" if no else ""})
+                    else:
+                        row.update({"status": "pass", "proof": [f"design.md:2 | {WORDS}"], "why": "repaired"})
             file.write_text(json.dumps(part), encoding="utf-8")
-        self.must("take", *map(str, files))
+        self.must("take", "HEAD", *map(str, files))
+        return seen
+
+    def test_round_2_holds_everything_in_one_go(self):
+        self.must("reopen", FIRST, "1.4")
+        proof = [f"docs/adr/0001-parts.json:1 | {DECISION}"]
+        correction = self.one_part({"status": "n/a", "reason": "no-web-app", "proof": proof, "why": "corrected"}, "builder", "1.5")
+        self.must("take", "HEAD", correction)
         self.must("check")
-        page = (self.tmp / HOME / "progress.html").read_text("utf-8")
-        self.assertIn("<td>1 Overview</td><td>2 of 3</td>", page)
-        again = self.tmp / "again"
-        self.must("second", "01", "1", str(again))
-        rest = json.loads(next(again.glob("*.json")).read_text("utf-8"))["answers"]["01-02-01"]
-        self.assertEqual(len(rest) + len(asked), 52)
+        left = next(r["id"] for r in reversed(self.record()["answers"]) if r["status"] == "pass")
+        seen = self.round_2(f"01-02-01:{left}")
+        self.assertEqual(seen["01-02-01:1.4"], "answer")
+        for point in ("1.1", "1.2", "1.3", "1.5", left):
+            self.assertEqual(seen[f"01-02-01:{point}"], "read")
+        self.assertLess(sum(one.startswith("01-02-01") for one in seen), 52)
+        self.must("check")
+        self.assertIn("<td>1 Overview</td><td>3 of 3</td>", (self.tmp / HOME / "progress.html").read_text("utf-8"))
+        self.fails("there is no third round", "round2", "01", "1", str(self.tmp / "none"))
 
-    def test_a_fail_needs_an_issue_after_the_second_reading(self):
-        def all_read(rows):
-            rows[0].update({"status": "fail", "proof": []})
-            for row in rows:
-                row["second"] = {"by": "another", "date": "2026-12-30", "agrees": True}
+    def test_round_2_waits_for_round_1(self):
+        self.fails("round 1 is not complete", "round2", "02", "1", str(self.tmp / "none"))
+        self.fails("round 1 is complete", "questions", "01", "1", str(self.tmp / "none"))
+        self.fails("no point of main tab 01", "round2", "01", "1", str(self.tmp / "none"), "01-02-01:99.9")
 
-        self.change(all_read)
-        self.fails("a fail names its issue")
+    def test_an_na_that_nobody_read_fails(self):
+        self.round_2()
+        self.change(lambda rows: rows[1].pop("second"))
+        self.fails("1.2: not read in round 2")
+
+    def test_the_last_repair_needs_a_test_as_proof(self):
+        self.round_2(wrong=("01-02-01:1.1",))
+        self.assertIn("<td>last repairs</td>", (self.tmp / HOME / "progress.html").read_text("utf-8"))
+        self.must("take", "HEAD", self.one_part({"status": "pass", "proof": [f"design.md:2 | {WORDS}"], "why": "sure"}, "builder"))
+        self.fails("needs a test or a check as proof")
+        self.must("take", "HEAD", self.one_part({"status": "fail", "why": "it stays open, nothing measures it"}, "builder"))
+        self.must("check")
+        self.assertIn("<td>finished, points left</td>", (self.tmp / HOME / "progress.html").read_text("utf-8"))
 
 
 if __name__ == "__main__":

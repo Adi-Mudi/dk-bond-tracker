@@ -1,13 +1,16 @@
 """The full audit of the tools kit: one answer file for each subtab in docs/reviews/kit-audit/.
 
 kit_audit.py write                      creates the missing answer files, every point open; never overwrites one
-kit_audit.py questions TAB N FOLDER     cuts the open points of a main tab into N parts of whole groups, one question and one answer file each
-kit_audit.py second TAB N FOLDER        the same for the points a second reader has to read
+kit_audit.py questions TAB N FOLDER     round 1: cuts the open points of a main tab into N parts of whole groups, one question and one answer file each
+kit_audit.py round2 TAB N FOLDER [SUBTAB:ID...]  round 2, the last one: the repaired points, every n/a, every correction of the builder,
+                                        every fifth pass and the points named here
 kit_audit.py part FILE                  checks a filled part against the files of this folder (no Git needed)
-kit_audit.py take FILE...               checks filled parts and brings them into the answer files
+kit_audit.py take COMMIT FILE...        checks filled parts at the commit their writers had, and brings them into the answer files
 kit_audit.py reopen FILE ID...          a repaired point is open again; the old answer stays under "before"
+kit_audit.py root NAME TEXT SUBTAB:ID...  gives fails their common root, so that repairs are planned by root (roots.json)
 kit_audit.py lost                       opens every point whose copied words are gone from the project
 kit_audit.py facts                      writes what only GitHub knows into github.json (reads GitHub, changes nothing there)
+kit_audit.py history                    writes what only Git knows into git.json: tags, folders, large files, commits
 kit_audit.py page                       writes progress.html
 kit_audit.py check                      checks everything; runs in make check
 """
@@ -30,6 +33,8 @@ KIT = ROOT / "tools/workshop-kit"
 HOME = ROOT / "docs/reviews/kit-audit"
 PAGE = HOME / "progress.html"
 FACTS = HOME / "github.json"
+HISTORY = HOME / "git.json"
+ROOTS = HOME / "roots.json"
 FEATURES = ROOT / "docs/build/feature-order.json"
 
 STATUSES = ("open", "pass", "fail", "n/a")
@@ -39,17 +44,22 @@ REASONS = {
     "one-person": "One person does the work",
     "no-app-shop": "The app is in no shop",
     "own-decision": "Our own written decision replaces it",
+    "case-not-present": "The case that the point begins with is not there",
 }
+CASE = re.compile(r"(?:^|[.;:] )(?:when|if|where) ", re.IGNORECASE)
 LATER = re.compile(r"^later: (FEAT-\d{3})$")
 PROOF = re.compile(r"^([^\s:|][^:|]*):([1-9]\d*) \| (\S.*\S)$")
 COMMIT = re.compile(r"^[0-9a-f]{40}$")
 OLD_RECORDS = re.compile(
     r"^(legacy/|tools/workshop-kit/|docs/build/step\d|docs/build/features/|docs/verification/"
-    r"|docs/reviews/kit-audit/(?!github\.json$)|docs/reviews/.*batch[^/]*\.json$)"
+    r"|docs/reviews/kit-audit/(?!git(hub)?\.json$)|docs/reviews/.*batch[^/]*\.json$)"
 )
 DECISION = re.compile(r"(^|/)adr/")
 FEWEST_WORDS, LONGEST, MOST_PROOFS = 8, 300, 3
-ROW_KEYS = {"id", "status", "proof", "why", "reason", "issue", "by", "date", "commit", "second", "before"}
+ROW_KEYS = {"id", "status", "proof", "why", "reason", "issue", "root", "by", "date", "commit", "second", "before"}
+BUILDER = "builder"
+ROUND_1, ROUND_2 = re.compile(r"^tab\d\d-\d+$"), re.compile(r"^tab\d\d-r2-\d+$")
+PROVED_BY_PROGRAM = re.compile(r"(^|/)(tests?|guard-tests|integration_test)/|^\.github/workflows/|^Makefile$|(^|/)(check|verify)_[^/]*$|^\.agents/guards/")
 TAB_NAMES = {
     "01": "Overview", "02": "Folder plan", "03": "Agents", "04": "Requirements", "05": "Design",
     "06": "Implementation", "07": "Testing", "08": "Review", "09": "Release", "10": "Maintenance",
@@ -107,6 +117,10 @@ def kit_version():
 
 def file_of(key, sub):
     return HOME / f"{key}-{slug(sub['subtab'].split('/')[-1].lstrip('0123456789_'))}.json"
+
+
+def texts_of(sub):
+    return {p["id"]: p["condition"] for g in sub["groups"] for p in g["points"]}
 
 
 def ids_of(sub):
@@ -199,7 +213,7 @@ def date_problem(text):
     return None if datetime.date(2026, 12, 30) <= day <= tomorrow else "the date is not a day of this audit"
 
 
-def row_problems(row, tree, features, exact):
+def row_problems(row, tree, features, exact, text):
     """Everything that is wrong in one answer."""
     status = row.get("status")
     out = [f"unknown field {k}" for k in sorted(row.keys() - ROW_KEYS)]
@@ -237,19 +251,40 @@ def row_problems(row, tree, features, exact):
         out.append(f"the reason of n/a is one of {', '.join(REASONS)} or 'later: FEAT-NNN'")
     elif reason == "own-decision" and not any(DECISION.search(str(one).partition(":")[0]) for one in proofs):
         out.append("own-decision needs a proof in a folder adr/")
+    elif reason == "case-not-present" and not CASE.search(text):
+        out.append("case-not-present is only for a point whose own text begins a case with when, if or where")
     return out
 
 
+def people(row):
+    for one in [row, *row.get("before", [])]:
+        yield one.get("by") or ""
+        yield one.get("second", {}).get("by") or ""
+
+
+def round_of(rows):
+    """0, 1 or 2: the last round that answered or read one of these points."""
+    names = [name for row in rows for name in people(row)]
+    return 2 if any(ROUND_2.match(n) for n in names) else int(any(ROUND_1.match(n) for n in names))
+
+
 def to_read(answers):
-    """The ids a second reader has to read: every fail, every n/a, every fifth pass; all after one wrong pass."""
-    wrong = any(
-        old.get("status") == "pass" and old.get("second", {}).get("agrees") is False
-        for row in answers
-        for old in [row, *row.get("before", [])]
-    )
-    passes = [r["id"] for r in answers if r["status"] == "pass"]
-    chosen = set(passes if wrong else passes[::5])
-    return [r["id"] for r in answers if r["status"] in ("fail", "n/a") or r["id"] in chosen]
+    """What round 2 reads: every n/a, every correction of the builder, every fifth pass. The open points are answered anew."""
+    passes = [r["id"] for r in answers if r["status"] == "pass" and r["by"] != BUILDER]
+    return [r["id"] for r in answers if r["status"] == "n/a" or r.get("by") == BUILDER or r["id"] in passes[::5]]
+
+
+def not_read(answers):
+    """What nobody read, although round 2 is over."""
+    out = []
+    for row in answers:
+        last_repair = row.get("by") == BUILDER and round_of(row.get("before", [])) == 2
+        if (row["status"] == "n/a" or row.get("by") == BUILDER) and not (row.get("second") or last_repair or ROUND_2.match(row["by"])):
+            out.append(row["id"])
+    first = [r for r in answers if r["status"] == "pass" and ROUND_1.match(r["by"])]
+    if first and 5 * sum("second" in r for r in first) < len(first):
+        out.append("every fifth pass")
+    return out
 
 
 def second_problems(row):
@@ -266,19 +301,25 @@ def second_problems(row):
     return out
 
 
-def state_of(answers):
-    if any(r["status"] == "open" for r in answers):
-        return "open" if all(r["status"] == "open" for r in answers) else "in work"
-    read = {r["id"] for r in answers if r.get("second")}
-    if set(to_read(answers)) - read:
-        return "second reading"
-    if any(r["status"] == "fail" or r.get("second", {}).get("agrees") is False for r in answers):
-        return "repairs"
-    return "closed"
+def state_of(answers, tab_round):
+    waiting = [r for r in answers if r["status"] == "open"]
+    if len(waiting) == len(answers) and not any(r.get("before") for r in answers):
+        return "open"
+    if tab_round < 2:
+        if any(not r.get("before") for r in waiting):
+            return "round 1"
+        return "repairs" if waiting or any(r["status"] == "fail" for r in answers) else "ready for round 2"
+    if waiting or any(r.get("second", {}).get("agrees") is False for r in answers):
+        return "last repairs"
+    return "finished, points left" if any(r["status"] == "fail" for r in answers) else "closed"
 
 
-def check_record(name, record, key, sub, present, commits, features):
-    problems = []
+def known_roots():
+    return load(ROOTS)["roots"] if ROOTS.exists() else {}
+
+
+def check_record(name, record, key, sub, present, commits, features, tab_round):
+    problems, roots, texts = [], known_roots(), texts_of(sub)
     want = {k: v for k, v in new_record(key, sub).items() if k not in ("version", "answers")}
     problems += [f"{name}: {k} is {record.get(k)!r}, not {v!r}" for k, v in want.items() if record.get(k) != v]
     answers = record.get("answers", [])
@@ -286,7 +327,9 @@ def check_record(name, record, key, sub, present, commits, features):
         problems.append(f"{name}: the ids are not those of the kit, each once and in order")
         return problems
     for row in answers:
-        found = row_problems(row, present, features, exact=False) + second_problems(row)
+        found = row_problems(row, present, features, False, texts[row["id"]]) + second_problems(row)
+        if "root" in row and (row["status"] != "fail" or row["root"] not in roots):
+            found.append("a root stands only at a fail and is one of roots.json")
         if row["status"] != "open":
             commit = str(row.get("commit"))
             if not COMMIT.match(commit):
@@ -298,16 +341,33 @@ def check_record(name, record, key, sub, present, commits, features):
                     found.append(f"the commit {commit[:9]} is not in Git")
                 else:
                     found += [p for p in (proof_problem(one, commits[commit], True) for one in row.get("proof", []) if isinstance(one, str) and PROOF.match(one)) if p]
-            last = (row.get("before") or [{}])[-1]
-            if last.get("by") and last["by"] == row.get("by"):
-                found.append("a repaired point is answered by another auditor than before")
+            found += name_problems(row)
         problems += [f"{name} {row['id']}: {p}" for p in dict.fromkeys(found)]
-    if state_of(answers) in ("repairs", "second reading"):
-        problems += [
-            f"{name} {r['id']}: a fail names its issue" for r in answers
-            if r["status"] == "fail" and r.get("second", {}).get("agrees") and not isinstance(r.get("issue"), int)
-        ]
+    if tab_round == 2:
+        problems += [f"{name} {one}: not read in round 2" for one in not_read(answers)]
     return problems
+
+
+def name_problems(row):
+    by, before = str(row.get("by")), row.get("before", [])
+    if by != BUILDER:
+        out = [] if ROUND_1.match(by) or ROUND_2.match(by) else ["by is the name of a part, like tab01-1 or tab01-r2-1, or builder"]
+        return out + (["a repaired point is answered by another auditor than before"] if before and before[-1].get("by") == by else [])
+    if not before:
+        return ["the builder only corrects an answer, the first one comes from an auditor"]
+    names = [str(one).partition(":")[0] for one in row.get("proof", [])]
+    old = before[-1]
+    moved = old["status"] == "pass" and old.get("second", {}).get("agrees") is not False and {str(o).partition(":")[0] for o in old["proof"]} >= set(names)
+    if round_of(before) == 2 and not moved and row["status"] == "pass" and not any(PROVED_BY_PROGRAM.search(one) for one in names):
+        return ["after round 2 a pass of the builder needs a test or a check as proof"]
+    return []
+
+
+def tab_rounds(found):
+    rows = {}
+    for key, record in found.items():
+        rows.setdefault(key[:2], []).extend(record.get("answers", []))
+    return {tab: round_of(one) for tab, one in rows.items()}
 
 
 def records():
@@ -316,7 +376,7 @@ def records():
 
 def check():
     problems, wanted, commits, present, features = [], records(), {}, Tree(), built_features()
-    names = {path.name for path, _ in wanted.values()} | {PAGE.name, FACTS.name}
+    names = {path.name for path, _ in wanted.values()} | {PAGE.name, FACTS.name, HISTORY.name, ROOTS.name}
     problems += [f"{p.name}: no subtab of the kit has this file" for p in sorted(HOME.glob("*")) if p.name not in names]
     found = {}
     for key, (path, sub) in wanted.items():
@@ -328,7 +388,9 @@ def check():
         except ValueError:
             problems.append(f"{path.name}: is no JSON")
             continue
-        problems += check_record(path.name, found[key], key, sub, present, commits, features)
+    rounds = tab_rounds(found)
+    for key, record in found.items():
+        problems += check_record(wanted[key][0].name, record, key, wanted[key][1], present, commits, features, rounds[key[:2]])
     if not problems and (not PAGE.exists() or PAGE.read_text(encoding="utf-8") != page_text(found, wanted)):
         problems.append("progress.html is old: run kit_audit.py page")
     for p in problems:
@@ -369,14 +431,25 @@ def cut(groups, parts):
     return split(limit)
 
 
-def questions(tab, parts, folder, second=False):
+def questions(tab, parts, folder, *extra, last=False):
     wanted, groups = records(), []
-    for key, (path, sub) in wanted.items():
-        if sub["tab"] != tab:
-            continue
-        answers = {r["id"]: r for r in load(path)["answers"]}
-        chosen = to_read(list(answers.values())) if second else [i for i, r in answers.items() if r["status"] == "open"]
-        chosen = {i for i in chosen if not (second and answers[i].get("second"))}
+    asked = {one: tuple(one.split(":", 1)) for one in extra}
+    if unknown := [one for one, at in asked.items() if len(at) != 2 or at[0] not in wanted or wanted[at[0]][1]["tab"] != tab or at[1] not in ids_of(wanted[at[0]][1])]:
+        print(f"no point of main tab {tab}: {', '.join(unknown)}")
+        return 1
+    records_of_tab = {key: load(path) for key, (path, sub) in wanted.items() if sub["tab"] == tab}
+    rows = [r for record in records_of_tab.values() for r in record["answers"]]
+    if round_of(rows) == 2:
+        print(f"main tab {tab} had its round 2; there is no third round")
+        return 1
+    if last != (not any(r["status"] == "open" and not r.get("before") for r in rows)):
+        print("round 1 is not complete" if last else "round 1 is complete; the next one is round2")
+        return 1
+    for key, record in records_of_tab.items():
+        sub, answers = wanted[key][1], {r["id"]: r for r in record["answers"]}
+        chosen = {i for i, r in answers.items() if r["status"] == "open"}
+        if last:
+            chosen |= {*to_read(record["answers"]), *(i for k, i in asked.values() if k == key)}
         for group in sub["groups"]:
             points = [p for p in group["points"] if p["id"] in chosen]
             if points:
@@ -386,8 +459,9 @@ def questions(tab, parts, folder, second=False):
         return 1
     folder = Path(folder)
     folder.mkdir(parents=True, exist_ok=True)
+    kind = f"tab{tab}-{'r2-' if last else ''}"
     for number, part in enumerate(cut(groups, int(parts)), 1):
-        name = f"tab{tab}-{'second-' if second else ''}{number}"
+        name = f"{kind}{number}"
         file = (folder / f"{name}.json").resolve()
         text = [f"# Your points: {sum(len(g[2]) for g in part)}", "", f"Your answer file: `{file}`. It holds these points already; fill it, add none.", ""]
         rows = {}
@@ -399,16 +473,18 @@ def questions(tab, parts, folder, second=False):
             text += [f"### {title}", ""]
             for p in points:
                 text.append(f"- **{p['id']} {p['title']}** {p['condition']}")
-                if second:
-                    old = answers[p["id"]]
-                    text.append(f"  - Answer: `{old['status']}` {old.get('reason', '')} {old['why']}")
+                old = answers[p["id"]]
+                if old["status"] == "open" and old.get("before"):
+                    text.append(f"  - REPAIRED, answer it anew. Before: `{old['before'][-1]['status']}` {old['before'][-1]['why']}")
+                if old["status"] != "open":
+                    text.append(f"  - READ this answer: `{old['status']}` {old.get('reason', '')} {old['why']}")
                     text += [f"  - Proof: `{one}`" for one in old.get("proof", [])]
                     rows.setdefault(key, []).append({"id": p["id"], "agrees": None, "why": ""})
                 else:
                     rows.setdefault(key, []).append({"id": p["id"], "status": "open"})
             text.append("")
         (folder / f"{name}.md").write_text("\n".join(text), encoding="utf-8")
-        filled = {"by": name, "second": second, "answers": rows}
+        filled = {"by": name, "answers": rows}
         file.write_text(json.dumps(filled, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
         print(f"{name}: {sum(len(g[2]) for g in part)} points in {len(part)} groups")
     return 0
@@ -423,20 +499,22 @@ def part_problems(part, tree, features):
         if key not in known:
             problems.append(f"{key}: no subtab of the kit")
             continue
-        ids = [r.get("id") for r in rows]
+        ids, texts = [r.get("id") for r in rows], texts_of(known[key])
         if len(set(ids)) != len(ids) or not set(ids) <= set(ids_of(known[key])):
             problems.append(f"{key}: a point stands twice or is not in the kit")
         for row in rows:
             where = f"{key} {row.get('id')}"
-            if part.get("second"):
+            if "agrees" in row:
                 still_open += row.get("agrees") is None
+                if row.keys() != {"id", "agrees", "why"} or row["agrees"] not in (True, False, None):
+                    problems.append(f"{where}: a read answer has id, agrees and why")
                 if row.get("agrees") is False and not str(row.get("why") or "").strip():
                     problems.append(f"{where}: agrees is false and why is empty")
                 continue
             still_open += row.get("status") == "open"
             if row.get("status") != "open":
                 full = {**row, "by": part.get("by"), "date": today()}
-                problems += [f"{where}: {p}" for p in row_problems(full, tree, features, exact=True)]
+                problems += [f"{where}: {p}" for p in row_problems(full, tree, features, True, texts.get(row.get("id"), ""))]
     return problems, still_open
 
 
@@ -452,8 +530,11 @@ def part(path):
     return 1 if problems or still_open else 0
 
 
-def take(paths):
-    commit = (git("rev-parse", "HEAD") or "").strip()
+def take(given, paths):
+    commit = (git("rev-parse", "--verify", "--quiet", f"{given}^{{commit}}") or "").strip()
+    if not commit:
+        print(f"{given} is no commit")
+        return 1
     tree, features, wanted, bad = Tree(commit), built_features(), records(), 0
     for path in paths:
         filled = load(path)
@@ -465,10 +546,10 @@ def take(paths):
             at = {r["id"]: n for n, r in enumerate(target["answers"])}
             for row in rows:
                 old = target["answers"][at[row["id"]]]
-                if filled.get("second"):
+                if "agrees" in row:
                     if old["status"] == "open" or old.get("by") == filled["by"]:
                         problems.append(f"{key} {row['id']}: nothing to read, or read by the one who wrote it")
-                elif row["status"] != "open" and old["status"] != "open":
+                elif row["status"] != "open" and old["status"] != "open" and filled["by"] != BUILDER:
                     problems.append(f"{key} {row['id']}: has an answer already")
         if problems:
             bad += 1
@@ -478,9 +559,11 @@ def take(paths):
             continue
         for key, rows in filled["answers"].items():
             record = load(wanted[key][0])
+            if filled["by"] == BUILDER:
+                reopen_rows(record, {r["id"] for r in rows if r["status"] != "open"})
             at = {r["id"]: r for r in record["answers"]}
             for row in rows:
-                if filled.get("second"):
+                if "agrees" in row:
                     if row["agrees"] is not None:
                         note = {"by": filled["by"], "date": today(), "agrees": row["agrees"]}
                         at[row["id"]]["second"] = note if row["agrees"] else {**note, "why": row["why"]}
@@ -511,6 +594,30 @@ def reopen(name, ids):
     reopen_rows(record, set(ids))
     save(path, record)
     print(f"{path.name}: {len(set(ids))} points open again")
+    return page()
+
+
+def root(name, text, points):
+    wanted, chosen = records(), {}
+    for one in points:
+        key, _, point = one.partition(":")
+        rows = {r["id"]: r for r in load(wanted[key][0])["answers"]} if key in wanted else {}
+        if rows.get(point, {}).get("status") != "fail":
+            print(f"{one} is no fail")
+            return 1
+        chosen.setdefault(key, set()).add(point)
+    if name != slug(name) or not text.strip():
+        print("the name of a root is written like-this, and its text says what is missing")
+        return 1
+    for key, ids in chosen.items():
+        record = load(wanted[key][0])
+        for row in record["answers"]:
+            if row["id"] in ids:
+                row["root"] = name
+        save(wanted[key][0], record)
+    kept = {"id": "kit-audit-roots", "version": next_version(ROOTS), "roots": {**known_roots(), name: text.strip()}}
+    ROOTS.write_text(json.dumps(kept, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    print(f"{name}: {len(points)} points")
     return page()
 
 
@@ -563,15 +670,47 @@ def facts():
             {**i, "labels": names(i["labels"]), "closedByPullRequestsReferences": names(i["closedByPullRequestsReferences"], "number")} for i in issues
         ],
     }
-    known = re.match(r"^0\.(\d+)\.0", load(FACTS)["version"]) if FACTS.exists() else None
+    write_facts(FACTS, "facts", "facts-read-from-github", "The last 200 merged pull requests and 300 issues, the rules and the settings of the repository; one fact in each line", sections)
+    return 0
+
+
+def write_facts(path, command, suffix, note, sections):
+    known = re.match(r"^0\.(\d+)\.0", load(path)["version"]) if path.exists() else None
     head = {
-        "id": "kit-audit-github", "version": f"0.{int(known.group(1)) + 1 if known else 1}.0+facts-read-from-github",
-        "generated_by": "tools/build-plan/kit_audit.py facts", "read_on": today(),
-        "note": "The last 200 merged pull requests and 300 issues, the rules and the settings of the repository; one fact in each line",
+        "id": f"kit-audit-{path.stem}", "version": f"0.{int(known.group(1)) + 1 if known else 1}.0+{suffix}",
+        "generated_by": f"tools/build-plan/kit_audit.py {command}", "read_on": today(), "note": note,
     }
     body = [f' "{name}": [\n  ' + ",\n  ".join(json.dumps(r, ensure_ascii=False) for r in rows) + "\n ]" for name, rows in sections.items()]
-    FACTS.write_text(json.dumps(head, ensure_ascii=False, indent=1)[:-2] + ",\n" + ",\n".join(body) + "\n}\n", encoding="utf-8")
-    print(f"kit audit: {sum(map(len, sections.values()))} facts from GitHub")
+    path.write_text(json.dumps(head, ensure_ascii=False, indent=1)[:-2] + ",\n" + ",\n".join(body) + "\n}\n", encoding="utf-8")
+    print(f"kit audit: {sum(map(len, sections.values()))} facts in {path.name}")
+
+
+def history():
+    folders, large, files = {}, [], 0
+    for line in git("ls-tree", "-r", "-l", "-z", "HEAD").split("\0"):
+        if not line:
+            continue
+        info, name = line.split("\t", 1)
+        size = info.split()[3]
+        files += 1
+        folder = name.rpartition("/")[0] or "."
+        folders[folder] = folders.get(folder, 0) + 1
+        if size.isdigit() and int(size) >= 1_000_000:
+            large.append({"file": name, "bytes": int(size)})
+    tags = [dict(zip(("tag", "kind", "date"), one.split("|"), strict=True)) for one in git("for-each-ref", "refs/tags", "--sort=-creatordate", "--format=%(refname:short)|%(objecttype)|%(creatordate:short)").splitlines()]
+    commits = []
+    for one in git("log", "-300", "--no-merges", "--format=%x1e%h%x1f%as%x1f%s%x1f%(trailers:key=Co-Authored-By,valueonly,separator=%x2C)%x1f%(trailers:key=Approved-change,valueonly)", "--shortstat").split("\x1e")[1:]:
+        number, day, subject, rest = one.split("\x1f", 3)
+        helper, _, tail = rest.partition("\x1f")
+        approved, _, stat = tail.partition("\n")
+        commits.append({
+            "commit": number, "date": day, "subject": subject, "helper": re.sub(r"\s*<[^>]*>", "", helper).strip(),
+            "approved": approved.strip(), "size": " ".join(stat.split()),
+        })
+    write_facts(HISTORY, "history", "facts-read-from-git", "Read at the commit below; a folder that is missing here has no file in Git; one fact in each line", {
+        "read_at": [{"commit": git("rev-parse", "HEAD").strip(), "tracked_files": files, "folders": len(folders), "tags": len(tags)}],
+        "large_files": large, "tags": tags, "folders": [{"folder": k, "files": v} for k, v in sorted(folders.items())], "last_300_commits_without_merges": commits,
+    })
     return 0
 
 
@@ -602,21 +741,24 @@ def table(head, rows):
 
 
 def page_text(found, wanted):
-    tabs, work, repairs, reasons = {}, [], [], {}
+    tabs, work, repairs, reasons, roots = {}, [], [], {}, {}
+    rounds = tab_rounds(found)
     for key, (_, sub) in wanted.items():
         answers = found[key]["answers"]
-        state, numbers = state_of(answers), counted(answers)
-        tab = tabs.setdefault(sub["tab"], {"subtabs": 0, "closed": 0, **dict.fromkeys(numbers, 0)})
+        state, numbers = state_of(answers, rounds[sub["tab"]]), counted(answers)
+        tab = tabs.setdefault(sub["tab"], {"subtabs": 0, "closed": 0, "left": 0, **dict.fromkeys(numbers, 0)})
         tab["subtabs"] += 1
         tab["closed"] += state == "closed"
+        tab["left"] += state == "finished, points left"
         for k, v in numbers.items():
             tab[k] += v
-        if state in ("in work", "second reading", "repairs"):
+        if state not in ("open", "closed"):
             work.append([html.escape(f"{key} {sub['title']}"), state, *numbers.values()])
         for row in answers:
             if row["status"] == "fail" or row.get("second", {}).get("agrees") is False:
                 issue = f"#{row['issue']}" if row.get("issue") else "no issue yet"
-                repairs.append([html.escape(f"{key} {row['id']}: {row['why']}"), issue])
+                repairs.append([html.escape(f"{key} {row['id']}: {row['why']}"), html.escape(row.get("root", "")), issue])
+                roots.setdefault(row.get("root", ""), []).append(f"{key} {row['id']}")
             if row["status"] == "n/a":
                 reasons.setdefault(REASONS.get(row["reason"], row["reason"]), []).append(f"{key} {row['id']}")
     total = {k: sum(t[k] for t in tabs.values()) for k in next(iter(tabs.values()))}
@@ -624,18 +766,20 @@ def page_text(found, wanted):
     def line(name, t):
         points = sum(t[k] for k in ("pass", "n/a", "later", "fail", "open"))
         parts = "".join(f'<i class="{c}" style="width:{100 * t[k] / points:.2f}%"></i>' for k, c in (("pass", "pass"), ("n/a", "na"), ("later", "later"), ("fail", "fail")) if t[k])
-        return [name, f"{t['closed']} of {t['subtabs']}", points, t["pass"], t["n/a"], t["later"], t["fail"], t["open"], f'<div class="bar">{parts}</div>']
+        return [name, f"{t['closed']} of {t['subtabs']}", t["left"], points, t["pass"], t["n/a"], t["later"], t["fail"], t["open"], f'<div class="bar">{parts}</div>']
 
     rows = [line(f"{int(tab)} {TAB_NAMES[tab]}", t) for tab, t in sorted(tabs.items())] + [line("<strong>All</strong>", total)]
-    head = ("Main tab", "Subtabs closed", "Points", "Pass", "N/a", "Later", "Fail", "Open", "")
+    head = ("Main tab", "Subtabs closed", "Finished, points left", "Points", "Pass", "N/a", "Later", "Fail", "Open", "")
     out = [
         "<!DOCTYPE html>", '<html lang="en">', "<head>", '<meta charset="utf-8">', '<meta name="viewport" content="width=device-width, initial-scale=1">',
         "<title>Audit of the tools kit</title>", f"<style>{STYLE}</style>", "</head>", "<body>", "<h1>Audit of the tools kit</h1>",
         f"<p>Kit {kit_version()}. Written by tools/build-plan/kit_audit.py. “Later” points wait for a feature that is not built yet and are not closed.</p>",
         table(head, rows),
-        "<h2>Subtabs in work</h2>",
+        "<h2>Subtabs in work or with points left</h2>",
         table(("Subtab", "State", "Pass", "N/a", "Later", "Fail", "Open"), work) if work else "<p>None.</p>",
-        "<h2>Open repairs</h2>", table(("Point", "Issue"), repairs) if repairs else "<p>None.</p>",
+        "<h2>Fails by root</h2>",
+        table(("Root", "Number"), [[f"<strong>{html.escape(r or 'own cause or not sorted yet')}</strong> {html.escape(known_roots().get(r, ''))}", len(p)] for r, p in sorted(roots.items(), key=lambda one: -len(one[1]))]) if roots else "<p>None.</p>",
+        "<h2>Every fail</h2>", table(("Point", "Root", "Issue"), repairs) if repairs else "<p>None.</p>",
         "<h2>Points that do not apply</h2>",
         table(("Reason", "Number", "Points"), [[html.escape(r), len(p), f'<span style="white-space:normal">{html.escape(", ".join(p))}</span>'] for r, p in sorted(reasons.items())]) if reasons else "<p>None.</p>",
         "</body>", "</html>", "",
@@ -650,16 +794,18 @@ def page():
 
 
 def main():
-    commands = {"write": write, "check": check, "page": page, "lost": lost, "facts": facts}
+    commands = {"write": write, "check": check, "page": page, "lost": lost, "facts": facts, "history": history}
     name, rest = (ARGS[0], ARGS[1:]) if ARGS else ("", [])
     if name in commands and not rest:
         return commands[name]()
-    if name in ("questions", "second") and len(rest) == 3:
-        return questions(*rest, second=name == "second")
+    if (name == "questions" and len(rest) == 3) or (name == "round2" and len(rest) >= 3):
+        return questions(*rest, last=name == "round2")
     if name == "part" and len(rest) == 1:
         return part(rest[0])
-    if name == "take" and rest:
-        return take(rest)
+    if name == "take" and len(rest) > 1:
+        return take(rest[0], rest[1:])
+    if name == "root" and len(rest) > 2:
+        return root(rest[0], rest[1], rest[2:])
     if name == "reopen" and len(rest) > 1:
         return reopen(rest[0], rest[1:])
     print(__doc__)
