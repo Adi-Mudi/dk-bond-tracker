@@ -1,9 +1,21 @@
 {
  "id": "kit-audit-roots",
- "version": "0.1.0-dev.34+answers-of-the-kit-audit",
+ "version": "0.1.0-dev.35+answers-of-the-kit-audit",
  "tabs": {
   "01": {
-   "about": "We compare our project with a rule book for good software. This tab asks how we work when the app grows. It has three lists. The first list is about new functions and repairs. The second list is about ready-made parts, which other people wrote and our app uses. The third list is about how our app is divided. Most gaps are in our written order, not in the app on your phone.",
+   "note": "Your app looks the same after all four.",
+   "extra": [
+    {
+     "row": {
+      "topic": "Check before a release",
+      "today": "The release robot does not look again at the checks",
+      "after": "One check red or missing: no release, and a reminder",
+      "advice": "Done"
+     },
+     "explain": "The checks are needed before a change goes in. This is a second lock."
+    }
+   ],
+   "stays": "They need a second person, an own server or a later page.",
    "corrected": {
     "01-01-06 3.1": "The first check said: a repair can come without a test. That was wrong. An automatic check stops it. Now: good.",
     "01-01-06 3.2": "The first check said: a new function can come without its written rules. That was wrong. A check stops it. Now: good.",
@@ -12,276 +24,7 @@
     "01-01-07 9.2": "The first check wanted a second person who approves new parts. You are one person, so this does not fit. Now: does not fit our app.",
     "01-01-07 13.6": "This is the same question again, for every later change of a part. Now: does not fit our app.",
     "01-02-01 6.4": "The first check said: a website could keep us waiting for ever. That was wrong. Every question has a time limit. Now: good."
-   },
-   "risks": [
-    "A payment could be saved twice. When the engine inside the app stops during a save, it forgets that save. The app sends it again, and the payment stands there two times. Today this cannot happen, because no page saves payments yet. For the Watchlist it is harmless, because each bond is saved only once. The repair is line 13 of Table 1. You approved it, it is in work."
-   ],
-   "yes": [
-    "Lines 6, 9, 10 and 15 of Table 1 still wait for your yes. The thirteen other lines are approved.",
-    "Three automatic checks on GitHub change.",
-    "Two forms on GitHub change: for tasks and for finished work.",
-    "One new check must be green before anything new goes in.",
-    "Three signed records are opened and signed again: parts, size and speed, new versions.",
-    "One new page is written with five decisions of your project.",
-    "A finished app may have at most 60 MB.",
-    "The release robot keeps its key.",
-    "Everything in Table 2 stays as it is.",
-    "One new database table.",
-    "The release action changes.",
-    "The update robot is on again, and GitHub's safety updates are on. Both come last, after everything else is in.",
-    "The signed plan of the app's areas is opened and signed again.",
-    "The app changes inside, but its pages look the same. Your saved data stays."
-   ],
-   "note": "\"Part\" means: software from other people that our app uses.",
-   "stays": [
-    {
-     "topic": "Review dates (6), checks by hand (2)",
-     "why": "They need a second person or much hand work",
-     "roots": [
-      "review-of-every-record-by-an-owner",
-      "release-checks-by-hand"
-     ],
-     "explain": "Each document would get an owner and a date, and somebody reads it again every 90 days. You are the only person. Before every new version, a person would go through a long list. We sometimes make four versions a day. Automatic tests, and a phone test of each new function, do most of it."
-    },
-    {
-     "topic": "Own store of parts (3)",
-     "why": "Needs a server that always runs",
-     "roots": [
-      "no-own-package-store"
-     ],
-     "explain": "We get the parts from the internet when we build the app. A company keeps its own copies on its own server. We only check that nobody has changed a part."
-    },
-    {
-     "topic": "Past or end (2)",
-     "why": "That day is over, or it is your last signature",
-     "roots": [
-      "only-the-end-or-the-past"
-     ],
-     "explain": "One record should have been signed before the first function was built. That day is over. The other one is your own signature, and you sign everything once at the end."
-    },
-    {
-     "topic": "Part \"waitress\" (1)",
-     "why": "We watch it, and replace it by June 2027 at the latest",
-     "roots": [
-      "waitress-has-no-new-release"
-     ],
-     "explain": "A small program inside the app. It carries the data between the pages and the database. Its makers brought out no new version for two years. It works, and it only listens inside your phone."
-    },
-    {
-     "topic": "Key of the release robot (1)",
-     "why": "It needs the key to write the version",
-     "roots": [
-      "release-robot-may-bypass"
-     ],
-     "explain": "A program that gives each new version its number and publishes it. It may write into the project without the checks."
-    },
-    {
-     "topic": "Alert for old data (1)",
-     "why": "It belongs to the page of alerts, which is not built yet",
-     "roots": [
-      "old-data-is-not-marked-by-age"
-     ],
-     "explain": "The Sync button shows the age of the data already: yellow after one hour, red after twelve hours. Only the alert is missing."
-    }
-   ],
-   "questions": [
-    [
-     "Extra code around parts: do it now?",
-     "Yes. The rule book asks for it now",
-     "Do it now. Only one file of ours calls each shared part"
-    ],
-    [
-     "Three small records: what are they?",
-     "A number for each area of the app, safe database questions, and the reading rules of each website in its settings file",
-     "Do all three now"
-    ],
-    [
-     "Later functions: now or later?",
-     "\"No double save\" can be done now. \"Mark old data\" is in the app already, only an alert is missing",
-     "Double save now. The alert together with the page of alerts"
-    ],
-    [
-     "Release robot: is it a GitHub action? Are all checks done before a release?",
-     "Yes, it is an action. 11 checks must be green before a change goes in. The robot itself does not look again",
-     "Add this second look. One check red or missing: no release, and a reminder"
-    ],
-    [
-     "How many GitHub actions are recommended?",
-     "There is no fixed number. Each job must be covered. We have 16 actions, and two jobs have a gap",
-     "Close both gaps: the look before a release, and the daily search for dangers"
-    ],
-    [
-     "Requirement table: what is it?",
-     "One long list: each wish of yours, its test and its result. Six columns are typed by hand",
-     "Do it now. A program fills them"
-    ],
-    [
-     "Update robot: where is the gap? Switch it on again?",
-     "Its offers were always red, because it cannot update our own lists. So it started again and again",
-     "Repair it first, then switch it on, together with the safety updates"
-    ]
-   ],
-   "extra": [
-    {
-     "row": {
-      "topic": "Check before a release (extra)",
-      "today": "The release robot does not look again at the checks",
-      "after": "One check red or missing: no release, and a reminder",
-      "advice": "Approved, in work"
-     },
-     "explain": "The checks are needed before a change goes in. This is a second lock."
-    }
-   ],
-   "tables": [
-    {
-     "title": "Later functions: today and after",
-     "text": "No double save, example with a purchase. The Watchlist is safe today.",
-     "head": [
-      "Step",
-      "Today",
-      "After the repair"
-     ],
-     "note": "",
-     "lines": [
-      [
-       "You tap Save",
-       "The app saves the purchase and remembers the number of this Save only in its short memory",
-       "It writes the purchase and the number of this Save together into the database"
-      ],
-      [
-       "The engine inside the app stops before you see \"Saved\"",
-       "The short memory is empty",
-       "The number is still in the database"
-      ],
-      [
-       "The app sends the same Save again",
-       "It does not know the number. The purchase is there TWICE",
-       "It knows the number. The purchase is there ONCE"
-      ],
-      [
-       "What you see on the page",
-       "-",
-       "No change"
-      ],
-      [
-       "What changes inside",
-       "-",
-       "One new small table in the database"
-      ]
-     ]
-    },
-    {
-     "title": "Mark old data: the app does it already",
-     "text": "This is the Sync button at the top of the app, as it is today.",
-     "head": [],
-     "lines": [],
-     "drawing": "<svg viewBox=\"0 0 700 56\" width=\"700\" style=\"max-width:100%;font-family:Inter,system-ui,sans-serif\" role=\"img\" aria-label=\"The Sync button at three ages\"><rect x=\"0\" y=\"0\" width=\"48\" height=\"56\" fill=\"#fff\"/><path transform=\"translate(12 16)\" d=\"M12 4V1L8 5l4 4V6c3.31 0 6 2.69 6 6 0 1.01-.25 1.97-.7 2.8l1.46 1.46C19.54 15.03 20 13.57 20 12c0-4.42-3.58-8-8-8zm0 14c-3.31 0-6-2.69-6-6 0-1.01.25-1.97.7-2.8L5.24 7.74C4.46 8.97 4 10.43 4 12c0 4.42 3.58 8 8 8v3l4-4-4-4v3z\" fill=\"#28614E\"/><rect x=\"30\" y=\"4\" width=\"16\" height=\"16\" rx=\"8\" fill=\"#28614E\"/><path d=\"M35 12l2.5 2.5 5-5\" fill=\"none\" stroke=\"#FFFFFF\" stroke-width=\"1.8\"/><text x=\"60\" y=\"33\" font-size=\"14\" fill=\"currentColor\">Less than 1 hour</text><rect x=\"240\" y=\"0\" width=\"48\" height=\"56\" fill=\"#fff\"/><path transform=\"translate(252 16)\" d=\"M12 4V1L8 5l4 4V6c3.31 0 6 2.69 6 6 0 1.01-.25 1.97-.7 2.8l1.46 1.46C19.54 15.03 20 13.57 20 12c0-4.42-3.58-8-8-8zm0 14c-3.31 0-6-2.69-6-6 0-1.01.25-1.97.7-2.8L5.24 7.74C4.46 8.97 4 10.43 4 12c0 4.42 3.58 8 8 8v3l4-4-4-4v3z\" fill=\"#525F70\"/><rect x=\"268\" y=\"4\" width=\"20\" height=\"16\" rx=\"8\" fill=\"#FFC233\"/><text x=\"278\" y=\"16\" font-size=\"11\" font-weight=\"700\" fill=\"#18212C\" text-anchor=\"middle\">3h</text><text x=\"300\" y=\"33\" font-size=\"14\" fill=\"currentColor\">From 1 hour</text><rect x=\"460\" y=\"0\" width=\"48\" height=\"56\" fill=\"#fff\"/><path transform=\"translate(472 16)\" d=\"M12 4V1L8 5l4 4V6c3.31 0 6 2.69 6 6 0 1.01-.25 1.97-.7 2.8l1.46 1.46C19.54 15.03 20 13.57 20 12c0-4.42-3.58-8-8-8zm0 14c-3.31 0-6-2.69-6-6 0-1.01.25-1.97.7-2.8L5.24 7.74C4.46 8.97 4 10.43 4 12c0 4.42 3.58 8 8 8v3l4-4-4-4v3z\" fill=\"#525F70\"/><rect x=\"488\" y=\"4\" width=\"20\" height=\"16\" rx=\"8\" fill=\"#C62828\"/><text x=\"498\" y=\"16\" font-size=\"11\" font-weight=\"700\" fill=\"#FFFFFF\" text-anchor=\"middle\">9d</text><text x=\"520\" y=\"33\" font-size=\"14\" fill=\"currentColor\">From 12 hours</text></svg>",
-     "note": "Nothing on your page has to change. Only an alert about old data is missing. It belongs to the page of alerts, which is not built yet."
-    },
-    {
-     "title": "The update robot in simple words",
-     "text": "Our app uses parts that other people make. They bring out new versions. The robot looks for them and offers each new version to us. Example: a part goes from version 1 to version 2.",
-     "head": [
-      "Step",
-      "Today",
-      "After the repair"
-     ],
-     "note": "",
-     "lines": [
-      [
-       "The offer",
-       "The robot writes version 2 into one list",
-       "The same"
-      ],
-      [
-       "The check",
-       "Our second list still says version 1. The check says: wrong",
-       "A helper changes the second list too. The check says: right"
-      ],
-      [
-       "The end",
-       "The offer waits. Another change goes in, and the robot begins again",
-       "The new version goes in, and the offer is finished"
-      ],
-      [
-       "How often",
-       "Again and again, so you paused it",
-       "Once a month"
-      ]
-     ]
-    },
-    {
-     "title": "the update robot, the loop and the repair",
-     "head": [
-      "What went wrong",
-      "Repair"
-     ],
-     "lines": [
-      [
-       "The robot could not update our own lists and checksums, so our checks were always red",
-       "A helper completes the lists once a month"
-      ],
-      [
-       "Each merge made its branch old, and it started again",
-       "Once a month, all updates one after the other, then finished"
-      ],
-      [
-       "One part that we cannot use yet can block the others in its group",
-       "Such parts are left out until we can use them"
-      ],
-      [
-       "Small and big updates came together",
-       "Small ones together, each big one alone"
-      ],
-      [
-       "Repairs for dangerous parts were switched off",
-       "On, they do not wait for the month"
-      ]
-     ],
-     "note": ""
-    },
-    {
-     "title": "our 16 GitHub actions, by job",
-     "head": [
-      "Job",
-      "Today",
-      "After"
-     ],
-     "lines": [
-      [
-       "Tests, code rules, app build",
-       "Yes",
-       "Yes"
-      ],
-      [
-       "Search for faults, keys and dangerous parts",
-       "Yes",
-       "Yes"
-      ],
-      [
-       "Safety mark of the whole project (\"Scorecard\")",
-       "Every week",
-       "Every week"
-      ],
-      [
-       "Search for new dangers",
-       "Published apps every day, the project every week",
-       "Both every day"
-      ],
-      [
-       "All checks green before a release",
-       "No",
-       "Yes"
-      ],
-      [
-       "Robot offers repairs for dangerous parts",
-       "Off",
-       "On"
-      ]
-     ],
-     "note": "There is no fixed number of actions in the industry. Each job must be covered."
-    }
-   ]
+   }
   }
  },
  "roots": {
@@ -402,9 +145,9 @@
     "example": "A helper changes a message in the app. The user guide still shows the old one. The check stops and names the guide.",
     "yes": "Your yes is needed. After this repair, a change goes into the project only when this check is green.",
     "row": {
-     "topic": "App and documents",
-     "today": "A document can become old",
-     "after": "App changed, document not: the change is stopped",
+     "topic": "Documents",
+     "today": "We change the app. The user guide can stay old",
+     "after": "The check stops the change until the guide is changed too",
      "advice": "Yes"
     },
     "explain": "Example: the waiting time before Save changes from 15 to 20 seconds. Today the user guide can still say 15, and nobody sees it. After the repair the check stops the change and says: \"The user guide belongs to this. Change it too.\" If no document is touched, the helper picks a reason from a fixed list."
@@ -464,9 +207,9 @@
     "example": "We repair only the newest version of the app. This is true today, but it is written somewhere else.",
     "yes": "Your yes is needed, because these are decisions of your project.",
     "row": {
-     "topic": "Five old decisions",
-     "today": "Followed, but not in the decision list",
-     "after": "In the decision list",
+     "topic": "Old decisions",
+     "today": "We follow five decisions, but they are not in our decision list",
+     "after": "They are in the list",
      "advice": "Yes"
     },
     "explain": "We follow them, but they are not in our decision list. (1) The app has one engine, without an extra layer between it and the pages. (2) We make no trial versions before a release. (3) All parts we use stand in one register. (4) The record of the design check stays in its present folder. (5) Only the newest version of the app is supported. We write them down; nothing else changes."
@@ -485,10 +228,10 @@
     "example": "We chose a part because it is safe. The page will then name your safety rule.",
     "yes": "Your yes is needed, because signed pages change.",
     "row": {
-     "topic": "Why we chose each part",
-     "today": "Reason written, requirement number missing",
-     "after": "Number added",
-     "advice": "Yes, last"
+     "topic": "Reasons",
+     "today": "We wrote why we chose each part of other people",
+     "after": "The number of your requirement stands beside it",
+     "advice": "Yes"
     },
     "explain": "Example: we chose the part that keeps the secret key because \"it is safe\". After the repair the requirement stands beside it, with its number. Later we see at once which wish needs this part. Only documents change."
    }
@@ -504,7 +247,7 @@
     "advice": "Do it now. The pages look the same.",
     "example": "A part gets a new form one day. We change one file, not 34.",
     "row": {
-     "topic": "Code around parts (5)",
+     "topic": "Code around parts",
      "today": "One part is called directly in 34 of our files",
      "after": "Only one file of ours calls each shared part",
      "advice": "Approved, in work"
@@ -523,7 +266,7 @@
     "advice": "Do all three now. Your values are already safe today.",
     "example": "A website moves its price to another place. We change its settings file, not the code.",
     "row": {
-     "topic": "Three small records (3)",
+     "topic": "Three small records",
      "today": "Areas without a number; some query text joined; reading rules of websites in the code",
      "after": "Each area has a number; fixed query text; reading rules in each website's settings file",
      "advice": "Approved, in work"
@@ -542,7 +285,7 @@
     "advice": "Do it now. It must be ready before the first page that saves payments.",
     "example": "You save a payment, and the engine stops at that moment. The app sends the same save again. The payment stands there only once.",
     "row": {
-     "topic": "No double save (1)",
+     "topic": "No double save",
      "today": "After a crash, the app forgets that it already saved",
      "after": "A repeated save is recognised",
      "advice": "Approved, in work"
@@ -561,7 +304,7 @@
     "advice": "Do it now. A person can forget a line, a program cannot.",
     "example": "A test is finished today. The list shows it without any typing.",
     "row": {
-     "topic": "Requirement table (1)",
+     "topic": "Requirement table",
      "today": "Helpers type six columns by hand",
      "after": "A program fills them",
      "advice": "Approved, in work"
@@ -580,9 +323,9 @@
     "advice": "Do it now. This is work for the helpers. The app does not change.",
     "example": "Who looks after a part? How many people are they? Today this is not written down.",
     "row": {
-     "topic": "Parts we already use (18)",
-     "today": "Chosen with a short list of marks",
-     "after": "Scored with the full list of the rule book",
+     "topic": "Marks",
+     "today": "Each part has marks for five things",
+     "after": "Marks for more things. A bad part is shown to you",
      "advice": "Yes"
     },
     "explain": "When we chose the parts, we gave marks for five things, for example safety and cost of change. The rule book wants more: good documents, tests, how fast faults are repaired, how many people make it, how big it is. We give these marks too. A part with bad marks is shown to you; nothing is replaced without your yes."
@@ -599,7 +342,7 @@
     "advice": "Repair it first, then switch it on.",
     "example": "A part gets a small new version. Once a month we take all small ones together.",
     "row": {
-     "topic": "Update robot (1)",
+     "topic": "Update robot",
      "today": "Paused, its offers were always red",
      "after": "On again, repaired",
      "advice": "Approved, in work"

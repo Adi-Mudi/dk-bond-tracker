@@ -8,14 +8,15 @@ kit_audit.py part FILE                  checks a filled part against the files o
 kit_audit.py take COMMIT FILE...        checks filled parts at the commit their writers had, and brings them into the answer files
 kit_audit.py reopen FILE ID...          a repaired point is open again; the old answer stays under "before"
 kit_audit.py root NAME EXISTED SUBTAB:ID...  gives fails their common root and says what existed and what is missing (roots.json)
-kit_audit.py words TAB FILE               takes the words of the report for the Developer, in simple English: what the tab is about,
-                                        the corrected answers, risks, what a yes includes, and for each root
-                                        now, missing, change, advice and example
+kit_audit.py words TAB FILE               takes the words of the report for the Developer, in simple English: one line for
+                                        each repair (topic, today, after, advice), why the other points stay,
+                                        and for each root now, missing, change, advice and example
 kit_audit.py repaired NAME CHANGED COMMIT  writes down one repair of a root: what changed, the commit and its files
 kit_audit.py lost                       opens every point whose copied words are gone from the project
 kit_audit.py facts                      writes what only GitHub knows into github.json (reads GitHub, changes nothing there)
 kit_audit.py history                    writes what only Git knows into git.json: tags, folders, large files, commits
-kit_audit.py page                       writes progress.html and, for each main tab that has begun, report-TAB.html for the Developer
+kit_audit.py page                       writes progress.html and, for each main tab that has begun, report-TAB.html for the Developer:
+                                        what needs a yes, what is approved, what stays, and nothing else
 kit_audit.py check                      checks everything; runs in make check
 """
 
@@ -64,9 +65,8 @@ ROW_KEYS = {"id", "status", "proof", "why", "reason", "issue", "root", "by", "da
 BUILDER = "builder"
 WORDS = ("title", "now", "missing", "change", "advice", "example")
 REPAIR_ROW = {"topic": "Topic", "today": "Today", "after": "After the repair", "advice": "My advice"}
-IN_WORK = "Approved, in work"
-STAY_ROW = {"topic", "why", "explain", "roots"}
-TAB_WORDS = {"about", "note", "questions", "extra", "stays", "tables", "corrected", "risks", "yes"}
+IN_WORK, DONE = "Approved, in work", "Done"
+TAB_WORDS = {"note", "extra", "stays", "corrected"}
 HARD = re.compile(
     r"\b(?:roots?|n/a|ADR|SBOM|commit\w*|workflows?|pull requests?|repositor\w+|branch\w*|merg\w+|script\w*|JSON|API|CI|lint\w*|schemas?|"
     r"checksums?|metadata|config\w*|backend|frontend|librar\w+|FEAT-\d+)\b|\b\d+\.\d+|\b[\w-]+\.(?:json|md|py|yml|yaml|sh|dart|html|csv)\b|\w/\w",
@@ -453,8 +453,6 @@ def check():
     corrections = [f"{key} {r['id']}" for key, record in found.items() for r in record["answers"] if is_corrected(r)]
     problems += [f"{one}: the corrected answer has no words for the Developer" for one in corrections if one not in known_tabs().get(one[:2], {}).get("corrected", {})]
     if not problems:
-        problems += [f"roots.json main tab {tab}: {one}" for tab, said in known_tabs().items() for one in sum_problems(tab, said, found)]
-    if not problems:
         problems += [f"{path.name} is old: run kit_audit.py page" for path, text in pages(found, wanted).items() if not path.exists() or path.read_text(encoding="utf-8") != text]
     for p in problems:
         print(p)
@@ -685,15 +683,11 @@ def root(name, text, points):
 
 def tab_problems(said):
     """The words that belong to a whole main tab."""
-    if not isinstance(said, dict) or said.keys() != TAB_WORDS or not said["about"]:
+    if not isinstance(said, dict) or said.keys() != TAB_WORDS or not said["stays"]:
         return [f"the words of the tab are {', '.join(sorted(TAB_WORDS))}"]
-    if not all(one.keys() == STAY_ROW and one["explain"] for one in said["stays"]):
-        return [f"a line of what stays has {', '.join(sorted(STAY_ROW))}"]
-    if not all(len(line) == len(one["head"]) for one in said["tables"] for line in one["lines"]) or not all(len(line) == 3 for line in said["questions"]):
-        return ["a line of a table has another number of cells than its head"]
     if out := [problem for one in said["extra"] for problem in row_problems_of_table(one)]:
         return out
-    texts = [said["about"], said["note"], *said["corrected"].values(), *said["risks"], *said["yes"]]
+    texts = [said["note"], said["stays"], *said["corrected"].values()]
     return [one for text in texts for one in hard_words(text)]
 
 
@@ -903,113 +897,15 @@ def last_root(row):
     return next((one["root"] for one in [row, *reversed(row.get("before", []))] if one.get("root")), "")
 
 
-def still_open(row):
-    """Why a point is not finished, or nothing."""
-    if row["status"] == "open":
-        return f"Repaired, waits for round 2. Before: {row['before'][-1]['why']}" if row.get("before") else "Not answered yet"
-    if row.get("second", {}).get("agrees") is False:
-        return f"Round 2 refused the answer {row['status']}: {row['second']['why']}"
-    return row["why"] if row["status"] == "fail" else ""
-
-
 REPORT_STYLE = """
-:root{color-scheme:light dark;--ink:#1b2a3a;--soft:#566475;--line:#d5dce4;--back:#f7f9fb;--card:#fff;--mark:#1d5fa8;--do:#256b4a;--wait:#7a5a12}
-@media (prefers-color-scheme:dark){:root{--ink:#e7ecf1;--soft:#a3afbc;--line:#33404d;--back:#11171d;--card:#19212a;--mark:#7db4ee;--do:#6cc79c;--wait:#dcb865}}
-body{font:18px/1.55 system-ui,sans-serif;color:var(--ink);background:var(--back);max-width:72rem;margin:0 auto;padding:2rem 1.1rem 5rem}
-h1{font-size:1.9rem;line-height:1.2;margin:0 0 .3rem}h2{font-size:1.45rem;margin:3rem 0 .3rem}h3{font-size:1.2rem;line-height:1.3;margin:0 0 .9rem}
-p{margin:.3rem 0 1rem}.state{color:var(--soft)}.about{border-left:4px solid var(--mark);padding:.1rem 0 .1rem 1.1rem;margin:1.6rem 0}
-.about h2{margin:0;font-size:1.15rem}
-article{background:var(--card);border:1px solid var(--line);border-radius:.5rem;padding:1.2rem 1.3rem;margin:1.1rem 0}
-dl{margin:0;display:grid;grid-template-columns:9.5rem 1fr;gap:.75rem 1.1rem}dt{font-weight:650;color:var(--soft)}dd{margin:0}
-dt.advice{color:var(--do)}.leave dt.advice{color:var(--wait)}dt.advice+dd{font-weight:600}
-details{margin-top:1.1rem;color:var(--soft);font-size:.85rem}summary{cursor:pointer}details li{margin:.25rem 0;overflow-wrap:anywhere}
-table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}th,td{padding:.5rem .6rem;border-bottom:1px solid var(--line);text-align:right}
-th:first-child,td:first-child{text-align:left}th{color:var(--soft);font-weight:600}.wide{overflow-x:auto}
-ul{padding-left:1.2rem}li{margin:.55rem 0}.points{border-top:1px solid var(--line);padding:.7rem 0 .2rem;margin:0;font-size:.95rem}.points table{font-size:.85rem}
-.points th,.points td{text-align:left;vertical-align:top}.points td:nth-child(2){white-space:nowrap}
-.numbers{max-width:32rem}.compare{table-layout:fixed;font-size:1rem;line-height:1.4}.compare th,.compare td{text-align:left;vertical-align:top;border:1px solid var(--line);overflow-wrap:break-word}
-.compare th:first-child{width:2.6rem;text-align:center}.compare th+td{font-weight:650}.compare th.short{width:7rem}
-.compare td.today{background:#fbe3df;color:#1b2a3a}.compare td.after{background:#dcf1e4;color:#1b2a3a}
-.compare .explain td{font-size:.85em;font-weight:400;color:var(--soft)}
-.everything{font-size:1rem;color:var(--ink);margin-top:3rem;border-top:2px solid var(--line);padding-top:1rem}.everything>summary{font-size:1.2rem;font-weight:650}
-.everything article,.everything dl{max-width:46rem}
-@media (max-width:44rem){.compare{font-size:.8rem}.compare th,.compare td{padding:.35rem}.compare th:first-child{width:1.6rem}.compare th.short{width:4rem}}
-@media (max-width:34rem){dl{grid-template-columns:1fr;gap:.1rem}dd{margin-bottom:.9rem}}
+:root{color-scheme:light dark;--ink:#1b2a3a;--soft:#566475;--line:#d5dce4;--back:#fff;--red:#fbe3df;--green:#dcf1e4}
+@media (prefers-color-scheme:dark){:root{--ink:#e7ecf1;--soft:#a3afbc;--line:#33404d;--back:#11171d;--red:#4a2622;--green:#1d4030}}
+body{font:21px/1.5 system-ui,sans-serif;color:var(--ink);background:var(--back);max-width:70rem;margin:0 auto;padding:2.5rem 1.5rem}
+h1{font-size:2.1rem;line-height:1.2;margin:0 0 2rem}h2{font-size:1.5rem;margin:0 0 1rem}p{margin:1.8rem 0 0}
+table{border-collapse:collapse;width:100%}th,td{padding:.9rem 1rem;border:1px solid var(--line);text-align:left;vertical-align:top}
+thead th{color:var(--soft);font-weight:600}td.old{background:var(--red)}td.new{background:var(--green)}td:last-child{font-weight:700}
+@media (max-width:44rem){body{font-size:17px;padding:1.2rem .7rem}th,td{padding:.5rem}}
 """.strip()
-
-
-def folded(title, lines):
-    return f"<details><summary>{title}</summary><ul>{''.join(f'<li>{html.escape(one)}</li>' for one in lines)}</ul></details>" if lines else ""
-
-
-def block(number, name, one_root, points):
-    said, done = one_root.get("words") or {}, one_root["repairs"]
-    text = {k: html.escape(str(said.get(k) or "Not written yet.")) for k in WORDS}
-    change = " ".join(html.escape(r["changed"]) for r in done) or text["change"]
-    left = sum(bool(still_open(row)) for _, _, row in points)
-    rows = [
-        ("What we have now" if not done else "What we had", text["now"]), ("What is missing" if not done else "What was missing", text["missing"]),
-        ("What we changed" if done else "What we will change", change), ("Example", text["example"]),
-        ("My recommendation", f"{text['advice']} {html.escape(said.get('yes') or '')}".strip()),
-    ]
-    lines = [f"Root: {name}. {one_root['existed']}"]
-    lines += [f"Repair, commit {r['commit'][:9]}: {', '.join(r['files'])}" for r in done]
-    lines += [f"{point} {title}: {still_open(row) or 'settled: ' + row['why']}" for point, title, row in points]
-    cells = "".join(f"<dt{' class=\"advice\"' if head.startswith('My') else ''}>{head}</dt><dd>{body}</dd>" for head, body in rows)
-    after = f"<p>{len(points) - left} of {len(points)} points of this group are good now.</p>" if done else ""
-    return f"<article{' class=\"leave\"' if said.get('leave') else ''}><h3>{number}. {text['title']}</h3><dl>{cells}</dl>{after}{folded('Details for the helpers', lines)}</article>"
-
-
-def comparison(head, lines):
-    """A table with a number for each line; what changes is red today and green after; the explanation stands under its line."""
-    out = []
-    for number, (cells, explain) in enumerate(lines, 1):
-        marks = dict.fromkeys(head, "")
-        if "Today" in head and (after := next((h for h in head if h.startswith("After")), "")):
-            old, new = (cells[head.index(h)] for h in ("Today", after))
-            marks |= {"Today": ' class="today"', after: ' class="after"'} if old != new else {}
-        body = "".join(f"<td{marks[h]}>{html.escape(c)}</td>" for h, c in zip(head, cells, strict=True))
-        more = f'<tr class="explain"><td colspan="{len(head)}">{html.escape(explain)}</td></tr>' if explain else ""
-        out.append(f'<tr><th scope="row"{" rowspan=\"2\"" if more else ""}>{number}</th>{body}</tr>{more}')
-    top = "<th></th>" + "".join(f"<th{' class=\"short\"' if h == 'My advice' else ''}>{html.escape(h)}</th>" for h in head)
-    return f'<table class="compare"><thead><tr>{top}</tr></thead><tbody>\n' + "\n".join(out) + "\n</tbody></table>" if out else "<p>None.</p>"
-
-
-def more_tables(tables):
-    """The other tables of the page. One with a text before it has no number, a drawing (our own SVG) stands under it."""
-    number, out = 2, []
-    for one in tables:
-        number += "text" not in one
-        out.append(f"<h2>{html.escape(one['title'] if 'text' in one else f'Table {number}: ' + one['title'])}</h2>")
-        out += [f"<p>{html.escape(one['text'])}</p>"] if one.get("text") else []
-        out += [comparison(one["head"], [(line, "") for line in one["lines"]])] if one["lines"] else []
-        out += [one.get("drawing", ""), f"<p>{html.escape(one['note'])}</p>"]
-    return out
-
-
-def sum_problems(tab, said, found):
-    """Every point that is not good stands in one line only, and a number in a line is the number of its points."""
-    points, roots = {}, known_roots()
-    for key, record in found.items():
-        for row in record["answers"] if key.startswith(tab) else ():
-            if name := last_root(row):
-                points[name] = points.get(name, 0) + 1
-    lines = [([name], roots[name]["words"]["row"]["topic"]) for name in points if not roots[name]["words"].get("leave")]
-    lines += [(one["roots"], one["topic"]) for one in said["stays"]]
-    named = [name for one in said["stays"] for name in one["roots"]]
-    leave = [name for name in points if roots[name]["words"].get("leave")]
-    out = [] if sorted(named) == sorted(leave) else [f"the lines of what stays name {sorted(named)}, the points that stay belong to {sorted(leave)}"]
-    for names, topic in lines:
-        written = [int(n) for n in re.findall(r"\((\d+)\)", topic)]
-        if (written or len(names) > 1) and written != [points.get(name, 0) for name in names]:
-            out.append(f"{topic}: the points are {[points.get(name, 0) for name in names]}")
-    return out
-
-
-def plain(head, lines, before=""):
-    if not lines:
-        return []
-    return [f"<h2>{head}</h2>", f"<p>{before}</p>" if before else "", "<ul>", *(f"<li>{html.escape(one)}</li>" for one in lines), "</ul>"]
 
 
 def is_corrected(row):
@@ -1017,79 +913,42 @@ def is_corrected(row):
 
 
 def report_text(tab, found, wanted):
-    """The report of one main tab for the Developer, in simple words; what only helpers need is folded."""
-    first, now, corrected, unsorted, lists, of_root, states = [], [], [], [], [], {}, []
-    tab_round, roots, said = tab_rounds(found)[tab], known_roots(), known_tabs().get(tab, {})
-    names = {"pass": "Good", "n/a": "Does not fit our app", "later": "Comes with a later page", "fail": "Not good yet", "open": "Waits for the next check"}
-    for key, (_, sub) in wanted.items():
-        if sub["tab"] != tab:
-            continue
-        answers, titles = found[key]["answers"], {p["id"]: p["title"] for g in sub["groups"] for p in g["points"]}
-        start = [[*r.get("before", []), r][0] for r in answers]
-        first += start
-        now += answers
-        states.append(state_of(answers, tab_round))
-        parts = ", ".join(f"{names[k]} {b}" for k, b in counted(answers).items() if b)
-        lines = [[html.escape(f"{r['id']} {titles[r['id']].capitalize()}"), names["later" if LATER.match(str(r.get("reason"))) else r["status"]], html.escape(r.get("why") or "")] for r in answers]
-        lists.append(f'<details class="points"><summary>{html.escape(sub["title"])}: {len(answers)} points. {parts}</summary>{table(("Point", "Answer", "Reason"), lines)}</details>')
-        for row in answers:
-            point = f"{key} {row['id']}"
-            if last_root(row):
-                of_root.setdefault(last_root(row), []).append((point, titles[row["id"]], row))
-            elif why := still_open(row):
-                unsorted.append(f"{point} {titles[row['id']]}: {why}")
-            if is_corrected(row):
-                corrected.append(said.get("corrected", {}).get(point) or "Not written yet.")
-    start, end = counted(first), counted(now)
-    ordered = [(name, of_root[name]) for name in roots if name in of_root]
-    repairs = [one for one in ordered if not (roots[one[0]].get("words") or {}).get("leave")]
-    leave = [one for one in ordered if one not in repairs]
-    stays = said.get("stays", [])
-    line_of = {name: number for number, one in enumerate(stays, 1) for name in one["roots"]}
-    leave.sort(key=lambda one: line_of.get(one[0], 99))
-    lines = [(roots[name]["words"], roots[name]["repairs"]) if roots[name].get("words") else ({}, []) for name, _ in repairs]
-    lines = [({**one.get("row", {}), **({"advice": "Done"} if made else {})}, one.get("explain", "")) for one, made in lines]
-    lines += [(one["row"], one["explain"]) for one in said.get("extra", [])]
-    repair_lines = [([row.get(k) or "Not written yet" for k in REPAIR_ROW], explain) for row, explain in lines]
-    done = sum(bool(roots[name]["repairs"]) for name, _ in repairs)
-    if all(s in ("closed", "finished, points left") for s in states):
-        state = "This tab is finished. The next one starts only when you say so."
-    elif "round 1" in states or "open" in states:
-        state = "The first check is still running."
-    elif not done:
-        state = f"{sum(len(p) for _, p in repairs)} points will be repaired, {sum(len(p) for _, p in leave)} stay."
-        in_work = sum(row.get("advice") == IN_WORK for row, _ in lines)
-        state += f" {in_work} lines of Table 1 are approved and in work." if in_work else ""
-    else:
-        state = f"{done} of {len(repairs)} repairs are made. The second check comes after them."
-    table_rows = [[names[k], start[k], end[k]] for k in names if start[k] or end[k]] + [["<strong>All points</strong>", len(first), len(now)]]
+    """The page of one main tab for the Developer: what needs a yes, what is approved, what stays. All else is in the answer files."""
+    answers = [found[key]["answers"] for key, (_, sub) in wanted.items() if sub["tab"] == tab]
+    states = [state_of(one, tab_rounds(found)[tab]) for one in answers]
+    points = [last_root(row) for one in answers for row in one if last_root(row)]
+    roots, said = known_roots(), known_tabs().get(tab, {})
+    of_tab = [(roots[name].get("words") or {}, roots[name]["repairs"]) for name in roots if name in points]
+    lines = [(one.get("row") or {}, bool(made)) for one, made in of_tab if not one.get("leave")]
+    lines += [(one["row"], one["row"]["advice"] == DONE) for one in said.get("extra", [])]
+    lines = [(number, {k: row.get(k) or "Not written yet" for k in REPAIR_ROW}, made) for number, (row, made) in enumerate(lines, 1)]
+    waiting = [one for one in lines if not one[2] and one[1]["advice"] != IN_WORK]
+    approved = [one for one in lines if one not in waiting]
+    ready = bool(approved) and all(made for _, _, made in approved)
+    staying = sum((roots[name].get("words") or {}).get("leave") is True for name in points)
+    shown, title = waiting, f"{len(waiting)} {'thing' if len(waiting) == 1 else 'things'} to approve"
+    if not waiting:
+        shown, title = (approved, "Nothing to approve. This is changed:") if ready else ([], "Nothing to approve")
+    if "round 1" in states or "open" in states:
+        title += ". The check is still running."
     out = [
         "<!DOCTYPE html>", '<html lang="en">', "<head>", '<meta charset="utf-8">', '<meta name="viewport" content="width=device-width, initial-scale=1">',
-        f"<title>Audit report {TAB_NAMES[tab]}</title>", f"<style>{REPORT_STYLE}</style>", "</head>", "<body>",
-        f"<h1>Report {int(tab)}: {TAB_NAMES[tab]}</h1>", f'<p class="state">{'' if done else '<strong>Nothing is changed yet.</strong> '}{state}</p>',
-        *(["<h2>Your questions and my recommendation</h2>", comparison(("Your question", "Answer", "My recommendation"), [(one, "") for one in said["questions"]])] if said.get("questions") else []),
-        "<h2>The numbers</h2>", f'<div class="numbers">{table(("Result", "First check", "Now"), table_rows)}</div>',
-        f"<p>{len(unsorted)} more points are not sorted yet.</p>" if unsorted else "",
-        f"<p>{html.escape(said['note'])}</p>" if said.get("note") else "",
-        "<h2>Table 1: what we repair</h2>", comparison(tuple(REPAIR_ROW.values()), repair_lines),
-        f"<h2>Table 2: what stays ({sum(len(p) for _, p in leave)})</h2>", comparison(("Topic", "Why"), [((one["topic"], one["why"]), one["explain"]) for one in stays]),
-        *more_tables(said.get("tables", [])),
-        *plain("What your yes includes", [] if done else said.get("yes", [])),
-        '<details class="everything"><summary>Everything in detail</summary>',
-        f'<section class="about"><h2>What this tab is about</h2><p>{html.escape(said.get("about") or "Not written yet.")}</p></section>',
-        f"<p>Of the points that were not good, {sum(len(p) for _, p in repairs)} belong to repairs. I advise to leave {sum(len(p) for _, p in leave)} as they are.</p>" if ordered else "",
-        "<h2>Table 1 in detail</h2>", *(block(n, name, roots[name], points) for n, (name, points) in enumerate(repairs, 1)),
-        "" if repairs else "<p>None.</p>",
-        "<h2>Table 2 in detail</h2>", *(block(line_of.get(name, "?"), name, roots[name], points) for name, points in leave),
-        "" if leave else "<p>None.</p>",
-        folded("Points that are not sorted yet", unsorted),
-        *plain("One risk to remember" if len(said.get("risks", [])) == 1 else "Risks to remember", said.get("risks", [])),
-        *plain("Answers I corrected", corrected, "In these points the first check was wrong. I corrected each one with a proof. The second check reads them again."),
-        f"<h2>All {len(now)} points</h2>", "<p>Open a list to see every point, its answer and the reason. These texts are for the helpers.</p>", *lists,
-        "</details>",
-        "</body>", "</html>", "",
+        f"<title>{TAB_NAMES[tab]}: what I need from you</title>", f"<style>{REPORT_STYLE}</style>", "</head>", "<body>",
+        f"<h1>{TAB_NAMES[tab]}: what I need from you</h1>", f"<h2>{title}</h2>",
     ]
-    return "\n".join(out)
+    if shown:
+        out.append(f"<table><thead><tr><th></th><th>{'Before' if ready else 'Today'}</th><th>After</th><th>My advice</th></tr></thead><tbody>")
+        for number, row, made in shown:
+            topic, today, after, advice = (html.escape(row[k]) for k in REPAIR_ROW)
+            out.append(f'<tr><th>{number}. {topic}</th><td class="old">{today}</td><td class="new">{after}</td><td>{DONE if made else advice}</td></tr>')
+        out.append("</tbody></table>")
+    out += [f"<p>{html.escape(said['note'])}</p>"] if said.get("note") and waiting else []
+    if approved:
+        names = ", ".join(html.escape(row["topic"]) for _, row, _ in approved)
+        out.append(f"<p><strong>Approved by you: {len(approved)}.</strong> {'All are made' if ready else 'Being built now'}: {names}.</p>")
+    if staying:
+        out.append(f"<p><strong>Stays as it is: {staying} points.</strong> {html.escape(said.get('stays') or '')}</p>")
+    return "\n".join([*out, "</body>", "</html>", ""])
 
 
 def pages(found, wanted):

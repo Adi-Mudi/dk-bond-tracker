@@ -225,8 +225,7 @@ class KitAudit(unittest.TestCase):
     def words_file(self, corrected=(), tab_words=None, **change):
         said = dict.fromkeys(("title", "now", "missing", "advice", "example"), "Plain words.") | {"change": "We add a form.", "row": dict(self.row), "explain": "This is a form."} | change
         roots = json.loads((self.tmp / HOME / "roots.json").read_text("utf-8"))["roots"] if (self.tmp / HOME / "roots.json").exists() else {}
-        tab = {"about": "This is about plans.", "note": "A part is made by others.", "corrected": dict.fromkeys(corrected, "The first check was wrong."), "risks": [], "yes": ["One form."]}
-        tab |= {"questions": [["Why?", "So.", "Do it."]], "extra": [], "stays": [], "tables": [{"title": "jobs", "head": ["Job", "Today", "After"], "lines": [["Tests", "Yes", "Yes"], ["Search", "No", "Yes"]], "note": ""}]} | (tab_words or {})
+        tab = {"note": "The app looks the same.", "extra": [], "stays": "They need a second person.", "corrected": dict.fromkeys(corrected, "The first check was wrong.")} | (tab_words or {})
         file = self.tmp / "words.json"
         file.write_text(json.dumps({"tab": tab, "roots": dict.fromkeys(roots, said)}), encoding="utf-8")
         return str(file)
@@ -246,7 +245,7 @@ class KitAudit(unittest.TestCase):
                 self.fails(bad, "words", "01", self.words_file(example=wrong))
         self.fails("the row for the table needs topic, today, after, advice", "words", "01", self.words_file(row={"topic": "A plan"}))
         self.fails("explain is empty", "words", "01", self.words_file(explain=""))
-        self.fails("another number of cells", "words", "01", self.words_file(tab_words={"questions": [["Why?"]]}))
+        self.fails("the words of the tab are", "words", "01", self.words_file(tab_words={"stays": ""}))
         self.fails("no word for this page: workflow", "words", "01", self.words_file(row=self.row | {"today": "The workflow"}))
         self.must("words", "01", self.words_file())
         self.must("check")
@@ -266,48 +265,42 @@ class KitAudit(unittest.TestCase):
     def report(self):
         return (self.tmp / HOME / "report-01.html").read_text("utf-8")
 
-    def test_the_report_of_a_main_tab(self):
+    def test_the_report_shows_only_what_the_developer_needs(self):
         self.change(lambda rows: rows[0].update({"status": "fail", "proof": [], "why": "nothing measures it"}))
         self.must("root", "no-form", "There was a plain text", "01-02-01:1.1")
         self.must("words", "01", self.words_file())
-        for text in ("Nothing is changed yet.", "What we have now", "We add a form.", "What your yes includes", "nothing measures it", "All 193 points"):
+        for text in (
+            "<h1>Overview: what I need from you</h1>", "<h2>1 thing to approve", "<th>Today</th>", "<th>1. Plan of a change</th>",
+            '<td class="old">Free text</td><td class="new">A fixed form</td><td>Yes, first</td>', "The app looks the same.",
+        ):
             self.assertIn(text, self.report())
-        self.assertEqual(self.report().count("<tr><td>") - 5, 193)
-        seen, folded = self.report().split('<details class="everything">')
-        for text in ('<td class="today">Free text</td><td class="after">A fixed form</td><td>Yes, first</td>', "What your yes includes", "A part is made by others."):
-            self.assertIn(text, seen)
-        self.assertEqual(seen.count("<table"), 4)
-        self.assertLess(seen.index("Why?"), seen.index("The numbers"))
-        self.assertIn('<td>Tests</td><td>Yes</td><td>Yes</td>', seen)
-        self.assertIn('<td class="today">No</td><td class="after">Yes</td>', seen)
-        self.assertNotIn("nothing measures it", seen)
-        self.assertIn("nothing measures it", folded)
-        line = {"topic": "Own store (1)", "why": "Made for a company", "explain": "A company keeps its own copies.", "roots": ["no-form"]}
-        for bad, stays in {"the points that stay belong to": [], "Own store (2)": [line | {"topic": "Own store (2)"}]}.items():
-            self.must("words", "01", self.words_file(tab_words={"stays": stays}, leave=True))
-            self.fails(bad)
-        self.must("words", "01", self.words_file(tab_words={"stays": [line]}, leave=True))
+        for text in ("<details", "nothing measures it", "1.1", "We add a form.", "This is a form.", "Approved by you", "Stays as it is"):
+            self.assertNotIn(text, self.report().split("</style>")[1])
+        self.assertEqual(self.report().count("<table"), 1)
+
+        self.must("words", "01", self.words_file(row=self.row | {"advice": "Approved, in work"}))
+        self.assertIn("<strong>Approved by you: 1.</strong> Being built now: Plan of a change.", self.report())
+        self.assertIn("<h2>Nothing to approve", self.report())
+        self.assertNotIn("<table", self.report())
+
+        self.must("words", "01", self.words_file(leave=True))
         self.must("check")
-        self.assertIn('<td>Own store (1)</td><td>Made for a company</td></tr><tr class="explain"><td colspan="2">A company keeps its own copies.</td></tr>', self.report())
-        parts = [{"title": "Later", "text": "In simple words.", "head": [], "lines": [], "drawing": "<svg></svg>", "note": ""}, {"title": "jobs", "head": ["Job"], "lines": [["Tests"]], "note": ""}]
-        self.must("words", "01", self.words_file(tab_words={"tables": parts}, row=self.row | {"advice": "Approved, in work"}))
-        for text in ("<h2>Later</h2>\n<p>In simple words.</p>\n<svg></svg>", "<h2>Table 3: jobs</h2>", "1 lines of Table 1 are approved and in work."):
-            self.assertIn(text, self.report())
-        self.must("words", "01", self.words_file(row=self.row | {"topic": "Plan (3)"}))
-        self.fails("Plan (3): the points are [1]")
+        self.assertIn("<strong>Stays as it is: 1 points.</strong> They need a second person.", self.report())
+
+    def test_after_the_repairs_today_becomes_before(self):
+        self.change(lambda rows: rows[0].update({"status": "fail", "proof": [], "why": "nothing measures it"}))
+        self.must("root", "no-form", "There was a plain text", "01-02-01:1.1")
         self.must("words", "01", self.words_file())
         self.fails("a repair needs a known root", "repaired", "no-such-root", "A form was added", "HEAD~1")
         self.fails("a repair needs a known root", "repaired", "no-form", "A form was added", "no-commit")
         self.must("repaired", "no-form", "A form was added", "HEAD~1")
         self.must("reopen", FIRST, "1.1")
-        for text in ("What we changed</dt><dd>A form was added", "design.md", "Repaired, waits for round 2", '<td>Done</td>', "1 of 1 repairs are made"):
+        for text in ("<th>Before</th>", "<td>Done</td>", "All are made: Plan of a change."):
             self.assertIn(text, self.report())
-        for text in ("Nothing is changed yet.", "What your yes includes"):
-            self.assertNotIn(text, self.report())
+        self.assertNotIn("<th>Today</th>", self.report())
         self.round_2()
         self.must("check")
-        self.assertIn("This tab is finished", self.report())
-        self.assertIn("1 of 1 points of this group are good now", self.report())
+        self.assertIn("<h2>Nothing to approve. This is changed:</h2>", self.report())
         (self.tmp / HOME / "report-01.html").write_text("old", encoding="utf-8")
         self.fails("report-01.html is old")
 
