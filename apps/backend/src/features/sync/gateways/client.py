@@ -12,6 +12,7 @@ from dataclasses import dataclass
 from urllib.parse import quote
 
 from backend.src.features.sync.gateways.config import APPROVED_HOSTS, MAX_BYTES, Page, SourceConfig
+from backend.src.features.sync.gateways.repeats import Repeats
 from backend.src.features.sync.rules import SourceFailed
 from backend.src.shared import logging as log
 from backend.src.shared import web_client
@@ -20,8 +21,6 @@ __all__ = ["DEADLINE_S", "MAX_BYTES", "Answer", "Caller", "Deadline"]
 
 DEADLINE_S = 24.0  # with the storing and the read after it, it fits into the 30 s of the app (time_plan in design/nfr/nfr-design.json)
 ATTEMPTS = 3
-REPEATS_IN_RESERVE = 2
-CALLS_FOR_A_REPEAT = 10  # so the repeats add at most 10 % to the calls of a website
 REDIRECTS = 3
 KEPT_ANSWERS = 32
 KEPT_BYTES = 60_000_000
@@ -91,31 +90,6 @@ def is_wall(body: bytes) -> bool:
     if len(body) > 20_000:
         start = b" ".join(HEADINGS.findall(start))
     return any(mark in start for mark in WALL_MARKS)
-
-
-class Repeats:
-    """The repeats that one website has left: two in reserve, and each ten calls earn one more, never above two."""
-
-    def __init__(self) -> None:
-        self._guard = threading.Lock()
-        self._most = REPEATS_IN_RESERVE * CALLS_FOR_A_REPEAT
-        self._earned = self._most
-
-    def earn(self) -> None:
-        """For each call that is no repeat."""
-        with self._guard:
-            self._earned = min(self._most, self._earned + 1)
-
-    def take(self) -> bool:
-        """A website that is down for long is not asked again and again: then only the next tap asks it."""
-        with self._guard:
-            may = self._earned >= CALLS_FOR_A_REPEAT
-            self._earned -= CALLS_FOR_A_REPEAT * may
-        return may
-
-    def use_up(self) -> None:
-        with self._guard:
-            self._earned = min(self._earned, CALLS_FOR_A_REPEAT - 1)
 
 
 class Caller:

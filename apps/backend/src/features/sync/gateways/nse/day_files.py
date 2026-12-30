@@ -7,6 +7,7 @@ import datetime as dt
 import io
 import json
 import re
+import threading
 import time
 import zipfile
 from collections.abc import Mapping
@@ -77,7 +78,7 @@ class DayFiles:
     """One connection that stays open while the days are read."""
 
     def __init__(self, rules: Rules, transport: web_client.BaseTransport | None = None) -> None:
-        self._rules = rules
+        self._rules, self._transport = rules, transport
         self._line = web_client.open_client(transport, rules.headers)
 
     def close(self) -> None:
@@ -105,6 +106,10 @@ class DayFiles:
     def _ask(self, address: web_client.URL) -> tuple[int, web_client.Headers, bytes]:
         status: int | None = None
         end = time.monotonic() + self._rules.whole_s
+        # a head that comes drop by drop never reaches the look at the time below: then the line is cut
+        cut = threading.Timer(self._rules.whole_s, self._line.close)
+        cut.daemon = True
+        cut.start()
         try:
             with self._line.stream("GET", address, timeout=self._rules.timeout_s) as answer:
                 body = bytearray()
@@ -119,6 +124,10 @@ class DayFiles:
         except web_client.HTTPError as error:
             raise TryAgain(type(error).__name__) from error
         finally:
+            cut.cancel()
+            cut.join()
+            if self._line.is_closed:
+                self._line = web_client.open_client(self._transport, self._rules.headers)
             log.event(
                 "outbound_call",
                 failed=status is None or (status >= 400 and status != 404),

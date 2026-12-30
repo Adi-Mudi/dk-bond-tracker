@@ -1,7 +1,11 @@
 """The one rule of the two jobs: after the commit, one at a time, a lease, tries that end and a place for what failed."""
 
+import contextlib
+import dataclasses
 import datetime as dt
+import socket
 import threading
+import time
 from types import SimpleNamespace
 
 import httpx
@@ -385,6 +389,32 @@ def test_FEAT248_XC9_TC78_a_file_that_drips_has_a_whole_time(phone, monkeypatch)
     with pytest.raises(day_files.TryAgain, match="too slow"):
         files.read(FRIDAY)
     assert RULES.whole_s < seconds[0] <= RULES.whole_s + RULES.timeout_s
+
+
+def test_FEAT248_XC9_TC78_a_head_that_drips_has_the_same_whole_time_and_the_next_try_works():
+    slow = [True, False]
+
+    def answers(server):
+        for drips in slow:
+            line, _ = server.accept()
+            with line:
+                line.recv(4096)
+                line.sendall(b"HTTP/1.1 200 OK\r\nContent-Length: 2\r\nX-A: ")
+                with contextlib.suppress(OSError):
+                    for _ in range(100 * drips):
+                        line.sendall(b"x")
+                        time.sleep(0.1)
+                    line.sendall(b"x\r\n\r\nok")
+
+    with socket.create_server(("127.0.0.1", 0)) as server:
+        threading.Thread(target=answers, args=(server,), daemon=True).start()
+        files = day_files.DayFiles(dataclasses.replace(RULES, timeout_s=2, whole_s=1))
+        address = httpx.URL(f"http://127.0.0.1:{server.getsockname()[1]}/file")
+        began = time.monotonic()
+        with pytest.raises(day_files.TryAgain):
+            files._ask(address)
+        assert time.monotonic() - began < 4
+        assert files._ask(address)[::2] == (200, b"ok")
 
 
 def test_FEAT009_XC45_TC194_the_housekeeping_after_a_fetch_waits_for_nobody(phone, monkeypatch):

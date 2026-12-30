@@ -1,0 +1,32 @@
+"""How often a website that did not answer is asked again."""
+
+import threading
+
+REPEATS_IN_RESERVE = 2
+CALLS_FOR_A_REPEAT = 10  # so the repeats add at most 10 % to the calls of a website
+
+
+class Repeats:
+    """The repeats that one website has left: two in reserve, and each ten calls earn one more, never above two."""
+
+    def __init__(self) -> None:
+        self._guard = threading.Lock()
+        self._most = REPEATS_IN_RESERVE * CALLS_FOR_A_REPEAT
+        self._earned = self._most
+
+    def earn(self) -> None:
+        """For each call that is no repeat."""
+        with self._guard:
+            self._earned = min(self._most, self._earned + 1)
+
+    def take(self) -> bool:
+        """A website that is down for long is not asked again and again: then only the next tap asks it."""
+        with self._guard:
+            may = self._earned >= CALLS_FOR_A_REPEAT
+            self._earned -= CALLS_FOR_A_REPEAT * may
+        return may
+
+    def use_up(self) -> None:
+        """Nothing is left: only ten calls earn the next repeat."""
+        with self._guard:
+            self._earned = 0
