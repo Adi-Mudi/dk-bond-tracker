@@ -15,6 +15,7 @@ import statistics
 import subprocess
 import sys
 import urllib.error
+import urllib.parse
 import urllib.request
 from concurrent.futures import ThreadPoolExecutor
 from datetime import UTC, datetime, timedelta
@@ -129,7 +130,7 @@ def of_registry(kind, name):
                 "favorite": "is:flutter-favorite" in tags, "null_safe": "is:null-safe" in tags, "android": "platform:android" in tags}
     info = fetch(f"https://pypi.org/pypi/{name}/json")
     return {"releases": {v: files[0]["upload_time"][:10] for v, files in info["releases"].items() if files and re.fullmatch(r"[\d.]+", v)},
-            "publisher": "PyPI page of the source " + next((u for u in (info["info"].get("project_urls") or {}).values() if "github.com" in u), info["info"].get("home_page") or "?")}
+            "publisher": "PyPI page of the source " + next((u for u in (info["info"].get("project_urls") or {}).values() if urllib.parse.urlsplit(u).hostname == "github.com"), info["info"].get("home_page") or "?")}
 
 
 def fixes(kind, name, releases):
