@@ -2,12 +2,12 @@
 
 | | |
 |---|---|
-| Features | FEAT-042 Error/offline + Retry (save/move/load) · FEAT-047 Manual Sync · FEAT-118 Local-first + no double-post |
-| Spec version | 0.4.0 · 2026-12-30 · Draft, PROVISIONAL (final signature at step 6.2) |
+| Features | FEAT-042 Error/offline + Retry (save/move/load) · FEAT-047 Manual Sync · FEAT-118 has its own page since 0.5.0: `docs/specs/FEAT-118.md` |
+| Spec version | 0.5.0 · 2026-12-30 · Draft, PROVISIONAL (final signature at step 6.2) |
 | Order | the Developer, 2026-12-27: "All the design is good . lock And complete the watch list." (FE-D-34). One short spec for each feature group. Sync shows what changed: FE-D-51 (the Developer, 2026-12-28) |
 | Design | `design/frontend/stitch/confirmed/watchlist/watchlist_final_design_v2.7.html` (FE-D-35) counts first; then `watchlist_page_full.html`, `watchlist_add_form_full.html` |
 | Contract | `refreshWatchlist`, `getSyncState`, `getBonds`, `getWatchDetail`, `markChangesSeen`, `createBond`, `updateBond`, `deleteWatchBond` — `contracts/openapi.yaml` |
-| Requirements | WL-H2, WL-H7, WL-X2, WL-X5 · DBC-12, DBC-39, DBC-51, DBC-53 |
+| Requirements | WL-H2, WL-H7, WL-X2, WL-X5 · DBC-12, DBC-39, DBC-51 |
 | Drafted by | AI (Claude, helper Builder 2) |
 
 The owner asks the bond websites for all watched bonds with one tap, always sees the saved bonds, and never loses or doubles an entry when something fails.
@@ -17,7 +17,7 @@ The owner asks the bond websites for all watched bonds with one tap, always sees
 - **Sync** starts only by a tap. It asks for each watched bond once, also when it is watched at two brokers. The next one can start 60 seconds later. It also starts or goes on with the reading of the trading days (FEAT-248); a failure there never makes Sync red. It never empties a box that was full.
 - **Sync shows what changed (FE-D-51).** After a Sync the owner sees which bonds have new details, and in Details the value before and now. Only a website change counts. Sync never writes over a value the owner typed.
 - **The saved bonds always show,** also offline and after a failed Sync.
-- **One tap, one save:** each tap has its own key. A repeat with the same key gets the same answer and stores nothing twice, for 24 hours and also after a new start of the app. The answer is stored together with the save, or neither is (CR-047).
+- **One tap, one save:** the rule, its criteria and its tests stand in `docs/specs/FEAT-118.md`.
 
 ## Criteria
 
@@ -40,10 +40,6 @@ The owner asks the bond websites for all watched bonds with one tap, always sees
 | FEAT-047.XC-3 | Given "Details opened" is sent again with the same key, then it is stored once; given the bond is gone, then the answer is 404. |
 | FEAT-047.XC-4 | Given a database of an older version, when it is upgraded to version 5, then every row stays; the database refuses a wrong moment. |
 | FEAT-047.XC-5 | Given 360 dp and letters at 200 percent, then the blue line, "New" and the values before and now are not cut. |
-| FEAT-118.AC-1 | Given a write was answered, when it is sent again with the same key, then the same answer comes and nothing is stored twice; a refusal is not remembered. |
-| FEAT-118.AC-2 | Given one key for two different requests, or no valid key, then the write is refused. |
-| FEAT-118.AC-3 | Given a save was stored and the engine stopped before its answer, when the same request comes again after the start, then the first answer comes back and the bond stands there once. |
-| FEAT-118.XC-1 | Given many writes, then the memory of the answers stays small. |
 
 ## Test cases
 
@@ -105,18 +101,3 @@ Each one runs with every commit. The words are the name of the test.
 | FEAT-047.TC-46 | AC-6 | the old values and the open Details | app |
 | FEAT-047.TC-47 | AC-6 | each line stands under its own box | app |
 | FEAT-047.TC-50 | AC-6 | before and now stand on the light blue | app |
-| FEAT-118.TC-1 | AC-1 | a repeat with the same key gets the same answer | engine |
-| FEAT-118.TC-2 | AC-2 | one key for two requests is 422 | engine |
-| FEAT-118.TC-3 | AC-2 | a write without a right key is 400 | engine |
-| FEAT-118.TC-4 | AC-1 | a refusal is not remembered | engine |
-| FEAT-118.TC-5 | XC-1 | the memory of the answers stays small | engine |
-| FEAT-118.TC-6 | AC-3 | an update from version 5, 4, 3 or 2 keeps every bond and value | engine |
-| FEAT-118.TC-7 | AC-3 | the table of the answers refuses a wrong row | engine |
-| FEAT-118.TC-8 | AC-3 | after a new start a repeat gets the first answer | engine |
-| FEAT-118.TC-9 | AC-3 | an answer without a body is repeated too | engine |
-| FEAT-118.TC-10 | AC-3 | a stop before the answer is stored leaves nothing of the save | engine |
-| FEAT-118.TC-11 | AC-3 | a refused save keeps no answer | engine |
-| FEAT-118.TC-12 | AC-3 | an answer is kept for 24 hours | engine |
-| FEAT-118.TC-13 | AC-3 | Remove takes the kept answers of the bond away | engine |
-| FEAT-118.TC-14 | AC-3 | a save and its answer are one transaction | engine |
-| FEAT-118.TC-15 | AC-3 | other threads do not join the transaction | engine |

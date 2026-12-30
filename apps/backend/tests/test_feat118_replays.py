@@ -101,3 +101,35 @@ def test_FEAT118_AC3_TC15_other_threads_do_not_join_the_transaction(engine):
 def read_alone(database, joined):
     with database.read() as own:
         return own is not joined
+
+
+def test_FEAT118_XC2_TC16_a_repeat_without_the_nonce_gets_no_kept_answer(engine):
+    engine.save(key=KEY)
+    before = (engine.everything(), kept(engine))
+    sent = {"isin": engine.rows("SELECT isin FROM bond_instrument")[0][0], "watchState": "watching"}
+    answer = engine.app.test_client().post("/bonds", json=sent, headers={"Idempotency-Key": KEY})
+    assert answer.status_code == 401
+    assert (engine.everything(), kept(engine)) == before
+
+
+def test_FEAT118_XC3_TC17_a_refused_key_tells_nothing_and_is_never_part_of_a_statement(engine):
+    engine.save(key=KEY)
+    before = (engine.everything(), kept(engine))
+    wrong = "x' OR '1'='1"
+    unknown = engine.save(key=wrong)
+    other = engine.save(key=KEY, broker="Grip")
+    assert (unknown.status_code, other.status_code) == (400, 422)
+    for answer in (unknown, other):
+        told = answer.get_data(as_text=True)
+        assert all(word not in told for word in (wrong, KEY, "saved_answer", "SELECT", "Traceback"))
+    assert (engine.everything(), kept(engine)) == before
+
+
+def test_FEAT118_XC4_TC18_a_repeat_asks_no_website_and_keeps_no_secret(engine):
+    engine.save(key=KEY)
+    before = engine.everything()
+    engine.websites(everyone=AssertionError("a website was asked"))
+    assert engine.save(key=KEY).status_code == 201
+    assert engine.everything() == before
+    [secret] = engine.nonce.values()
+    assert all(secret not in str(row) for row in engine.rows("SELECT * FROM saved_answer"))
