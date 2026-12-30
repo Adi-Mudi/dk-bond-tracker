@@ -304,6 +304,16 @@ class KitAudit(unittest.TestCase):
         (self.tmp / HOME / "report-01.html").write_text("old", encoding="utf-8")
         self.fails("report-01.html is old")
 
+    def test_the_question_after_round_2_stands_alone_on_the_page(self):
+        last = {"title": "The last repairs", "repair": [["Checks", "They have holes", "They are closed"]], "leave": [["Robot", "It costs too much"]], "end": ["The app looks the same."]}
+        self.must("words", "01", self.words_file(tab_words={"last": last}))
+        self.must("check")
+        for text in ("<h1>The last repairs</h1>", '<td class="new">They are closed</td>', "<tr><th>Robot</th><td>It costs too much</td></tr>", "<p>The app looks the same.</p>"):
+            self.assertIn(text, self.report())
+        self.assertNotIn("Approved by you", self.report())
+        self.fails("a repair has three cells", "words", "01", self.words_file(tab_words={"last": last | {"repair": [["Checks", "They have holes"]]}}))
+        self.fails("no word for this page: script", "words", "01", self.words_file(tab_words={"last": last | {"end": ["A script does it."]}}))
+
     def round_2(self, *named, wrong=()):
         folder = Path(tempfile.mkdtemp(dir=self.tmp))
         self.must("round2", "01", "2", str(folder), *named)
