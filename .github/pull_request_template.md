@@ -27,7 +27,7 @@ Feature ID: FEAT-
 - [ ] Security: dependency and static scans show 0 open high or critical findings for this change, and 0 secrets in the diff
 - [ ] Logging: authentication events, errors and significant actions log a structured entry carrying the requestId / correlationId (ADR-OBS-0001: the engine's own id, no W3C traceparent); no sensitive field logged
 - [ ] Documentation: feature spec status Verified; traceability row complete (issue, test file, status Verified, build); changed contract or schema documents updated
-- [ ] Accessibility: automated checks show 0 WCAG 2.2 A / AA failures; one manual TalkBack pass recorded
+- [ ] Accessibility: automated checks show 0 WCAG 2.2 A / AA failures; text at 200 % stays readable on the changed screens
 - [ ] Performance: the changed operations and screens stay within their NFR budgets
 - [ ] Constraints: no row of `docs/planning/design-constraints.md` is broken (a broken constraint blocks review like a failing test); the feature spec's constraints line names the rows it obeys
 - [ ] Product owner: the Developer saw the feature on the staging build and recorded acceptance
@@ -43,7 +43,7 @@ Feature ID: FEAT-
 ## Database changes (only when `db/` or `design/db/` changed)
 
 - [ ] DrawDB MCP changed first; JSON/SVG/SQL exported; `gen_docs.py`, `gen_coverage.py`, `gen_locks.py`, `build_changelog.py --check` clean
-- [ ] `tools/drawdb/check_levels.py` 0 errors on all three levels
+- [ ] `tools/workshop-kit/drawdb/check_levels.py` 0 errors on all three levels
 - [ ] new `db/on-device/vNNN/` only (released versions never edited); labels set; requirement / gap ids in changeset comments
 - [ ] risk tier: Low / High (High = rehearsal on heavy load + restore test; `design/db/migration-plan.md`)
 - [ ] change request recorded if a signed lock changed (`gen_locks.py --change-request`)

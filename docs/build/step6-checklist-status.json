@@ -1,18 +1,18 @@
 {
  "id": "implementation-step6-checklist-status",
  "title": "Secure the pipeline: answers to the checklist",
- "version": "0.1.7+tools-kit-2-5-790",
+ "version": "0.2.0-dev.1+tools-kit-2-5-838",
  "status": "in progress",
  "owner": "Claude (tech lead); signed by the Developer",
  "date": "2026-12-22",
- "updatedOn": "2026-12-26",
- "checklist": "tools/checklists/06_implementation/11_secure-build.json",
+ "updatedOn": "2026-12-30",
+ "checklist": "tools/workshop-kit/checklists/06_implementation/11_secure-build.json",
  "counts": {
   "pass": 110,
-  "n/a": 33,
+  "n/a": 34,
   "partial": 71
  },
- "rule": "pass = answered at the evidence; partial = owned, the note names what closes it and when (step numbers of tools/sequence/implementation-flow-checklist.json); pending = waits for the reviewers, the merge or the signature; n/a = does not apply, with the reason",
+ "rule": "pass = answered at the evidence; partial = owned, the note names what closes it and when (step numbers of tools/workshop-kit/sequence/implementation-flow-checklist.json); pending = waits for the reviewers, the merge or the signature; n/a = does not apply, with the reason",
  "items": [
   {
    "subtab": "Dependencies",
@@ -1796,7 +1796,7 @@
     ".github/workflows/app-release.yml",
     "docs/security/secrets.json"
    ],
-   "note": "adapted: the key only in the environment android-release after the Developer's approval, three copies (GitHub, laptop, encrypted Google Drive); Play App Signing does not exist without Google Play, looked at again if the app goes there, step 19"
+   "note": "the key is in the environment android-release, used only after the Developer's approval, never in the repository; the two copies (laptop, encrypted Google Drive) are not in a hardware key store; looked at again at step 19"
   },
   {
    "subtab": "Build integrity & SBOM",
@@ -1966,6 +1966,17 @@
     ".github/workflows/app-release.yml"
    ],
    "note": "each release has its parts list; it is not compared with the one before; issue 503"
+  },
+  {
+   "subtab": "Build integrity & SBOM",
+   "level": "Level 4 — Evidence",
+   "id": "4.21",
+   "title": "STORE APP SIGNING ENABLED",
+   "status": "n/a",
+   "evidence": [
+    "docs/adr/0027-open-source.json"
+   ],
+   "note": "no Google Play; looked at again if the app goes there, step 19"
   },
   {
    "subtab": "Build integrity & SBOM",

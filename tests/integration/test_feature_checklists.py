@@ -50,7 +50,7 @@ def bad_section(d):
 
 
 def wrong_checklist(d):
-    d["checklist"] = "tools/checklists/06_implementation/08_db-build.json"
+    d["checklist"] = "tools/workshop-kit/checklists/06_implementation/08_db-build.json"
 
 
 def better_answer(d):
@@ -71,7 +71,7 @@ def no_kit(d):
 class FeatureChecklistCheck(unittest.TestCase):
     def run_on(self, change, feature="FEAT-009", lists=None):
         with tempfile.TemporaryDirectory(dir=os.environ.get("TMPDIR")) as tmp:
-            for part in ("tools/checklists/06_implementation", "docs/build/features"):
+            for part in ("tools/workshop-kit/checklists/06_implementation", "docs/build/features"):
                 shutil.copytree(os.path.join(ROOT, part), os.path.join(tmp, part))
             records = [os.path.join(dp, n) for dp, _, ns in os.walk(os.path.join(ROOT, "docs/build/features")) for n in ns]
             for f in {e.split("#")[0] for rec in records for r in json.load(open(rec, encoding="utf-8"))["items"] for e in r["evidence"]}:
@@ -116,11 +116,10 @@ class FeatureChecklistCheck(unittest.TestCase):
                 self.assertEqual(out.returncode, 1)
                 self.assertIn(message, out.stdout)
 
-    def test_kit_agent_file_names_our_checklists(self):
-        with open(os.path.join(ROOT, "tools", "AGENTS.md"), encoding="utf-8") as f:
-            kit, own = f.read().split("## This project's own checklists")
+    def test_build_readme_names_our_checklists(self):
+        with open(os.path.join(ROOT, "docs", "build", "README.md"), encoding="utf-8") as f:
+            _, own = f.read().split("## This project's own checklists")
         self.assertIn("## For auditors", own)
-        self.assertNotIn("docs/build/", kit)
         paths = re.findall(r"`(?:python3 -B )?((?:docs|design|tools)/[^`]+)`", own)
         self.assertGreaterEqual(len(paths), 10)
         for path in paths:
