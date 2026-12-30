@@ -10,6 +10,10 @@ AI tools: <!-- which AI tools took part and their roles, for example: Claude Cod
 
 Reused: <!-- the existing functions, classes or components this change reuses — or: none fits, with the reason (kit 2.5.682, implementation flow 20.9) -->
 
+## Libraries
+
+New, raised or removed: <!-- none — or the package and its record in docs/stack/library-changes.json: what we already have was looked at first, the page, who proposed it (also an AI), the approval; tracking-check reads the record -->
+
 ## Issue
 
 Closes #  <!-- exactly one issue with the filled change form and the approval; every commit names its number (#570) -->

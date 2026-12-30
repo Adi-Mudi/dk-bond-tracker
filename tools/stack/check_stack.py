@@ -61,6 +61,9 @@ section = re.search(r"(?ms)^dependencies:\n(.*?)^flutter:", text("apps/frontend/
 if re.search(r"(?m)^dependency_overrides:", text("apps/frontend/pubspec.yaml")):
     diff.append("pubspec.yaml: dependency_overrides changes tested versions; it needs a decision record first")
 app = [n for n, v in re.findall(r"(?m)^  (\w+):[ ]*(\S*)", section) if v]
+for n, v in re.findall(r"(?m)^  (\w+):[ ]*([^#\n]*)", section):
+    if v.strip() and not re.fullmatch(r"\d+\.\d+\.\d+(?:[-+][\w.+-]+)?", v.strip()):
+        diff.append(f"pubspec.yaml: {n} '{v.strip()}' is not an exact version")
 for n in [*direct, *app]:
     if n.lower() not in names:
         diff.append(f"package {n} is in a manifest and not in the register")

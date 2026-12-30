@@ -94,6 +94,8 @@ class StackChecks(unittest.TestCase):
             (B + "requirements.txt", lambda t: t + "leftpad==1.0\n", "package leftpad"),
             (B + "requirements.txt", lambda t: t + "leftpad>=1.0\n", "not an exact pin"),
             ("apps/frontend/pubspec.yaml", lambda t: t.replace("  http: 1.7.0", "  http: 1.7.0\n  dio: 5.9.0"), "package dio"),
+            ("apps/frontend/pubspec.yaml", lambda t: t.replace("  crypto: 3", "  crypto: ^3"), "crypto '^3.0.8' is not an exact version"),
+            ("apps/frontend/pubspec.yaml", lambda t: t.replace("  crypto: 3.0.8", "  crypto: any"), "crypto 'any' is not an exact version"),
             (B + "requirements.lock", lambda t: t.replace("idna==", "idna==9"), "idna"),
             (B + "constraints-android.txt", lambda t: t.replace("idna==", "idna==9"), "idna"),
             (B + "requirements-android.lock", lambda t: t.replace("idna==", "idna==9"), "idna"),
