@@ -16,10 +16,10 @@ import re
 import subprocess
 import sys
 import tempfile
-import urllib.error
-import urllib.request
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
+
+import ask_web
 
 ROOT = Path(__file__).resolve().parents[2]
 ORIGINS = "docs/security/origins.json"
@@ -43,19 +43,7 @@ def text(name):
 
 def get(address):
     """The bytes at an address, or None when there is no such file."""
-    for attempt in range(3):
-        try:
-            with urllib.request.urlopen(address, timeout=60) as answer:  # noqa: S310 - fixed https registry addresses
-                return answer.read()
-        except urllib.error.HTTPError as problem:
-            if problem.code in (403, 404):
-                return None
-            if attempt == 2:
-                raise
-        except OSError:
-            if attempt == 2:
-                raise
-    return None
+    return ask_web.get(address, missing=(403, 404))
 
 
 def python_packages():
@@ -221,6 +209,14 @@ def verify_android(name, version, files, maker, place):
     return []
 
 
+def alone(check, name, version, *rest):
+    """A registry that refuses leaves this package unproved; all others are still checked."""
+    try:
+        return check(name, version, *rest)
+    except ask_web.Refused as problem:
+        return [f"{name} {version}: {problem}, so its maker is not proved today"]
+
+
 def make_keyring(place):
     call = ["gpg", "--homedir", str(place), "--dearmor", "--yes", "-o", str(place / RING), str(ROOT / KEYS)]
     subprocess.run(call, capture_output=True, check=True)
@@ -233,8 +229,13 @@ def verify(origins, python, android):
         place.chmod(0o700)
         make_keyring(place)
         files = android_files()
-        jobs = [pool.submit(verify_python, n, v, sums, signed.get(n), place) for n, (v, sums) in sorted(python.items())]
-        jobs += [pool.submit(verify_android, n, v, files, signed.get(n), place) for n, v in sorted(android.items())]
+        jobs = [
+            pool.submit(alone, verify_python, n, v, sums, signed.get(n), place)
+            for n, (v, sums) in sorted(python.items())
+        ]
+        jobs += [
+            pool.submit(alone, verify_android, n, v, files, signed.get(n), place) for n, v in sorted(android.items())
+        ]
         return [one for job in jobs for one in job.result()]
 
 

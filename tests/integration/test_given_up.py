@@ -35,7 +35,10 @@ class Web:
         self.pages = pages
 
     def json(self, url, headers=None):
-        return self.pages.get(url)
+        page = self.pages.get(url)
+        if isinstance(page, Exception):
+            raise page
+        return page
 
     text = json
 
@@ -57,16 +60,16 @@ def pub(project="good", **more):
     return {"https://pub.dev/api/packages/a": {"latest": {"pubspec": {"repository": f"https://github.com/o/{project}/tree/main"}}, **more}}
 
 
-def pypi(status="active", classifiers=(), project="good"):
+def pypi(status="active", classifiers=(), project="good", summary=""):
     return {
         "https://pypi.org/simple/a/": {"project-status": {"status": status}},
-        "https://pypi.org/pypi/a/json": {"info": {"classifiers": list(classifiers), "project_urls": {"Source": f"https://github.com/o/{project}"}}},
+        "https://pypi.org/pypi/a/json": {"info": {"summary": summary, "classifiers": list(classifiers), "project_urls": {"Source": f"https://github.com/o/{project}"}}},
     }
 
 
-def npm(project="good", **old):
+def npm(project="good", newest=None, **old):
     place = "https://registry.npmjs.org/a/"
-    return {f"{place}1.0.0": old, f"{place}latest": {"repository": {"url": f"git+https://github.com/o/{project}.git"}}}
+    return {f"{place}1.0.0": old, f"{place}latest": {**(newest or {}), "repository": {"url": f"git+https://github.com/o/{project}.git"}}}
 
 
 def gradle(new="", old="", project="o/good", where=GOOGLE):
@@ -89,6 +92,8 @@ NPM, GRADLE = (given_up.of_npm, ("a", ("1.0.0",))), (given_up.of_gradle, ("g.x",
         (PYPI, pypi(project="gone"), "o/gone is gone"),
         (NPM, npm(deprecated="use b"), "1.0.0 is deprecated on npm: use b"),
         (NPM, npm("archived"), "o/archived is archived"),
+        (NPM, npm(newest={"deprecated": "use b"}), "latest is deprecated on npm: use b"),
+        (PYPI, pypi(summary="DEPRECATED: use b instead"), "DEPRECATED: use b instead"),
         (GRADLE, gradle(new=MOVED), "moved to g.y"),
         (GRADLE, gradle(old=MOVED, where=PLUGINS), "moved to g.y"),
         (GRADLE, gradle(new="<description>This library is deprecated.</description>", where=CENTRAL), "This library is deprecated"),
@@ -105,6 +110,37 @@ def test_a_part_that_was_given_up_is_found(part, pages, why):
 def test_a_good_part_is_left_alone_and_a_missing_page_is_told(part, pages):
     assert say(part, pages) == ({}, {})
     assert say(part, {}) == ({}, {"it": "is not found where it comes from"})
+
+
+@pytest.mark.parametrize(
+    "words",
+    ["This library is discontinued", "This project is archived", "end of life", "DEPRECATED: use b instead", "It is no longer maintained.",
+     "[deprecated] old reader", "Deprecated in favour of b", "This module has been officially retired", "Deprecated", "not actively maintained",
+     "It reached its end-of-life in 2025", "This library is now deprecated."],
+)
+def test_the_makers_own_words_are_understood(words):
+    assert given_up.told(words)
+    assert given_up.plain(words) in say(PYPI, pypi(summary=words))[0]["it"]
+    assert say(GRADLE, gradle(new=f"<description>{words}</description>"))[0]
+
+
+@pytest.mark.parametrize(
+    "words",
+    [None, "", "Python @deprecated decorator to deprecate old python classes, functions or methods.", "Reads archived files", "A maintained and supported library",
+     "Warns about deprecated calls", "Finds obsolete files", "The library is maintained"],
+)
+def test_a_part_that_is_only_named_like_that_is_left_alone(words):
+    assert given_up.told(words) == []
+
+
+def test_a_refused_question_is_told_for_its_part_and_all_others_go_on():
+    pages = {**pub(isDiscontinued=True), "https://pypi.org/simple/a/": supply.ask_web.Refused("pypi.org answers 429")}
+    pages |= {f"{GOOGLE}/g/x/a/maven-metadata.xml": "<html>not a list", "https://registry.npmjs.org/a/1.0.0": []}
+    given, unread = given_up.ask({"b": PYPI, "c": PUB, "d": GRADLE, "e": NPM}, Web(pages), lambda task, items: [(one, task(one)) for one in items])
+    assert list(given) == ["c"]
+    assert unread["b"] == "cannot be read: pypi.org answers 429"
+    assert unread.keys() == {"b", "d", "e"}
+    assert given_up.lines(given, unread).endswith("end\t\t\n")
 
 
 def test_a_parent_page_names_the_project():

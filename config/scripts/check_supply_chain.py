@@ -26,11 +26,10 @@ import re
 import subprocess
 import sys
 import time
-import urllib.error
-import urllib.request
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
+import ask_web
 import given_up
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -319,27 +318,8 @@ def check_duplicates(rec):
     return out
 
 
-def get(url, headers=None, data=None, tries=3):
-    for left in range(tries - 1, -1, -1):  # a short network error is tried again
-        try:
-            asked = urllib.request.Request(url, data=data, headers=headers or {})  # noqa: S310 - fixed https registry addresses
-            with urllib.request.urlopen(asked, timeout=30) as r:  # noqa: S310 - fixed https registry addresses
-                return r.read()
-        except urllib.error.HTTPError as e:
-            if e.code == 404:
-                return None  # not on this registry
-            if not left:
-                raise
-            time.sleep(5)
-        except OSError:
-            if not left:
-                raise
-            time.sleep(5)
-    return None
-
-
 def get_json(url, headers=None, data=None):
-    page = get(url, headers, data)
+    page = ask_web.get(url, headers, data)
     return None if page is None else json.loads(page)
 
 
@@ -350,7 +330,7 @@ class Web:
 
     @staticmethod
     def text(url):
-        page = get(url)
+        page = ask_web.get(url)
         return None if page is None else page.decode("utf-8")
 
     @staticmethod
@@ -589,17 +569,9 @@ def tool_gaps(states, rec):
     return out
 
 
-def check_online(rec, page=None):
-    days, reasons = upkeep()
-    states = [state for _, state in each(tool_state, tools())]
-    out = left_by_makers(rec, page) + without_release(days, rec, reasons) + tool_gaps(states, rec)
-    known = days.keys() | {state[0] for state in states}
-    out += [
-        f"{one['package']} is used no more: take it out of supply-chain.json replacement_issues"
-        for one in rec["replacement_issues"]
-        if one["package"] not in known
-    ]
-    pinned = set()
+def withdrawn():
+    """Every Python package of the locks whose version its makers took back."""
+    pinned, out = set(), []
     for rel in (
         "apps/backend/requirements.lock",
         "apps/backend/requirements-dev.lock",
@@ -614,6 +586,33 @@ def check_online(rec, page=None):
             continue  # an Android wheel only on Flet's index (requirements-android.lock), which has no such data
         if info["info"].get("yanked"):
             out.append(f"PyPI: {name} {version} is yanked: {info['info'].get('yanked_reason')}")
+    return out
+
+
+def upkeep_gaps(rec):
+    days, reasons = upkeep()
+    states = [state for _, state in each(tool_state, tools())]
+    known = days.keys() | {state[0] for state in states}
+    gone = [
+        f"{one['package']} is used no more: take it out of supply-chain.json replacement_issues"
+        for one in rec["replacement_issues"]
+        if one["package"] not in known
+    ]
+    return without_release(days, rec, reasons) + tool_gaps(states, rec) + gone
+
+
+def check_online(rec, page=None):
+    """Three searches; one that gets no answer is a problem of its own and does not stop the others."""
+    out = []
+    for what, search in (
+        ("parts given up by their makers", lambda: left_by_makers(rec, page)),
+        ("old parts and weak tools", lambda: upkeep_gaps(rec)),
+        ("withdrawn Python packages", withdrawn),
+    ):
+        try:
+            out += search()
+        except ask_web.Refused as problem:
+            out.append(f"{what}: {problem}, so not checked to the end")
     return out
 
 

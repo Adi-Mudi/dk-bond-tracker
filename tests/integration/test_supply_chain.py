@@ -390,9 +390,19 @@ def test_the_update_robot_offers_big_updates_alone_and_leaves_out_what_follows_a
 
 def test_a_registry_is_asked_with_its_address_its_headers_and_its_question(monkeypatch):
     asked = []
-    monkeypatch.setattr(check.urllib.request, "urlopen", lambda request, timeout: asked.append(request) or io.BytesIO(b'{"vulns": []}'))
+    monkeypatch.setattr(check.ask_web.urllib.request, "urlopen", lambda request, timeout: asked.append(request) or io.BytesIO(b'{"vulns": []}'))
     assert check.osv({"commit": "abc"}) == {"vulns": []}
     assert check.get_json("https://pypi.org/simple/a/", {"Accept": "x"}) == {"vulns": []}
     assert [one.full_url for one in asked] == ["https://api.osv.dev/v1/query", "https://pypi.org/simple/a/"]
     assert [one.data for one in asked] == [b'{"commit": "abc"}', None]
     assert asked[1].get_header("Accept") == "x"
+
+
+def test_one_search_without_an_answer_does_not_stop_the_others(monkeypatch):
+    def refused(*_):
+        raise check.ask_web.Refused("pypi.org answers 429")
+
+    monkeypatch.setattr(check, "left_by_makers", lambda rec, page: ["one part"])
+    monkeypatch.setattr(check, "upkeep_gaps", refused)
+    monkeypatch.setattr(check, "withdrawn", lambda: ["one version"])
+    assert check.check_online(REC) == ["one part", "old parts and weak tools: pypi.org answers 429, so not checked to the end", "one version"]

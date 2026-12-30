@@ -3,9 +3,10 @@
 Used by check_supply_chain.py --online. A part is given up when its makers say so:
   pub.dev  the package is discontinued
   PyPI     the project is archived, deprecated or in quarantine, or marked inactive
-  npm      a version we use is deprecated
-  Gradle   the plugin or Android library moved to another name, or its newest description says deprecated
-  all      the GitHub project it comes from is archived or gone, also for the actions and the tools of the stack register
+  npm      a version we use, or the newest one, is deprecated
+  Gradle   the plugin or Android library moved to another name
+  all      the makers' own short description says so (deprecated, discontinued, no longer maintained, end of life), or
+           the GitHub project it comes from is archived or gone, also for the actions and the tools of the stack register
 Our lock files only say which parts we use. Each part that is given up has its own issue, "Replace: PART"; the job
 replacement-issue of weekly.yml opens it, never twice, and closes it when the part is used no more.
 """
@@ -23,7 +24,15 @@ MAVEN = (
     "https://repo.maven.apache.org/maven2",
     "https://plugins.gradle.org/m2",
 )
-LEFT = re.compile(r"\bdeprecated\b|\bno longer (?:maintained|supported)\b|\bunmaintained\b", re.IGNORECASE)
+GONE = r"(?:deprecated|discontinued|archived|abandoned|obsolete|retired|unmaintained)"
+LEFT = re.compile(  # the makers speak of the part itself; a part that is only named "deprecated" or reads archived files is fine
+    rf"^\W*{GONE}\s*(?:$|[\]):;.,!-]|in favou?r|use\b|please\b|since\b)"
+    rf"|[\[(]{GONE}[\])]"
+    rf"|\b(?:is|are|was|been|being|now)\s+(?:\w+ly\s+|now\s+)?{GONE}\b"
+    r"|\b(?:no longer|not)\s+(?:being\s+|actively\s+)*(?:maintained|supported|developed)\b"
+    r"|\bunmaintained\b|\bend[- ]of[- ]life\b",
+    re.IGNORECASE,
+)
 PROJECT = re.compile(r"github\.com[/:]([\w.-]+/[\w.-]+)")
 SIMPLE = {"Accept": "application/vnd.pypi.simple.v1+json"}
 
@@ -31,6 +40,11 @@ SIMPLE = {"Accept": "application/vnd.pypi.simple.v1+json"}
 def plain(words):
     """Words of a stranger that go into an issue: one short line that calls nobody and formats nothing."""
     return re.sub(r"\s+", " ", re.sub(r"[^\w\s.,:;/()+-]", " ", str(words))).strip()[:200]
+
+
+def told(words):
+    """What the makers write about the part in their own short description."""
+    return [f"its makers say: {words}"] if LEFT.search(words or "") else []
 
 
 def project_of(*places):
@@ -45,7 +59,7 @@ def of_pub(name, web):
     spec = info.get("latest", {}).get("pubspec", {})
     new = info.get("replacedBy")
     why = [f"discontinued on pub.dev, replaced by {new or 'nothing'}"] if info.get("isDiscontinued") else []
-    return why, project_of(spec.get("repository") or spec.get("homepage"))
+    return why + told(spec.get("description")), project_of(spec.get("repository") or spec.get("homepage"))
 
 
 def of_pypi(name, web):
@@ -59,6 +73,7 @@ def of_pypi(name, web):
         why.append(f"{status['status']} on PyPI {status.get('reason') or ''}")
     if "Development Status :: 7 - Inactive" in (info.get("classifiers") or []):
         why.append("marked inactive on PyPI")
+    why += told(info.get("summary"))
     source = ("source", "source code", "repository", "code", "github", "homepage")
     urls = {key.lower(): url for key, url in (info.get("project_urls") or {}).items()}
     return why, project_of(*(urls.get(key) for key in source), info.get("home_page"))
@@ -68,16 +83,19 @@ def of_npm(part, web):
     """The versions we use; the newest one knows where the project lives today."""
     name, versions = part
     place = f"https://registry.npmjs.org/{urllib.parse.quote(name, safe='@')}"
-    pages = [web.json(f"{place}/{one}") for one in (*versions, "latest")]
+    names = (*versions, "latest")
+    pages = [web.json(f"{place}/{one}") for one in names]
     if None in pages:
         return None
     source = pages[-1].get("repository") or {}
     why = [
         f"{version} is deprecated on npm: {page['deprecated']}"
-        for version, page in zip(versions, pages, strict=False)
+        for version, page in zip(names, pages, strict=True)
         if page.get("deprecated")
     ]
-    return why, project_of(source.get("url") if isinstance(source, dict) else source)
+    return why + told(pages[-1].get("description")), project_of(
+        source.get("url") if isinstance(source, dict) else source
+    )
 
 
 def tree(xml):
@@ -110,8 +128,7 @@ def of_gradle(part, web):
             if moved is not None:
                 to = [moved.findtext(key) for key in ("groupId", "artifactId")]
                 why.append(f"moved to {':'.join(one for one in to if one) or 'another version'}")
-            if LEFT.search(words := page.findtext("description") or ""):
-                why.append(f"its makers say: {words}")
+            why += told(page.findtext("description"))
         return list(dict.fromkeys(why)), source_of(pages[0], where, web)
     return None
 
@@ -185,7 +202,19 @@ def states(projects, web):
 def ask(parts, web, each):
     """(given up: part -> why, not read: part -> why). A part that could not be read keeps its issue as it is."""
     given, unread, projects = {}, {}, {}
-    for part, said in each(lambda one: parts[one][0](parts[one][1], web), sorted(parts)):
+
+    def one_part(name):
+        """A refused question or a broken page is told for this part alone; all others go on."""
+        how, what = parts[name]
+        try:
+            return how(what, web)
+        except (OSError, ValueError, LookupError, AttributeError, TypeError, ET.ParseError) as problem:
+            return plain(f"cannot be read: {problem or type(problem).__name__}")
+
+    for part, said in each(one_part, sorted(parts)):
+        if isinstance(said, str):
+            unread[part] = said
+            continue
         if said is None:
             unread[part] = "is not found where it comes from"
             continue
