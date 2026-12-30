@@ -1,0 +1,190 @@
+{
+ "id": "library-changes",
+ "version": "0.1.0-dev.1+library-change-records",
+ "date": "2026-12-30",
+ "owner": "Claude (tech lead); approvals: the Developer",
+ "rule": "A pull request that adds, raises or removes a direct package writes its record here; tools/stack/check_library_changes.py compares the manifests with feat and names the needed fields. A small step of a package without native code needs no record. A version younger than 7 days passes only with an entry in early_fixes for that one version, at most 14 days long. Packages proposed by an AI go the same way.",
+ "fields": {
+  "added": [
+   "existing_options",
+   "page",
+   "proposed_by",
+   "approved",
+   "why"
+  ],
+  "big step": [
+   "changelog",
+   "migration_guide",
+   "what_breaks",
+   "tests"
+  ],
+  "native code": [
+   "code_read",
+   "static_scan"
+  ],
+  "saved data or sign-in": [
+   "old_data_test",
+   "way_back"
+  ],
+  "removed": [
+   "decision_closed",
+   "settings_and_secrets",
+   "shrinker_rules",
+   "gradle_entries",
+   "permissions",
+   "licence_notice"
+  ]
+ },
+ "early_fix_fields": [
+  "package",
+  "version",
+  "advisory",
+  "approved_by",
+  "from",
+  "until"
+ ],
+ "libraries": {
+  "certifi": {
+   "native_code": false,
+   "saved_data_or_sign_in": false
+  },
+  "crypto": {
+   "native_code": false,
+   "saved_data_or_sign_in": false
+  },
+  "flask": {
+   "native_code": false,
+   "saved_data_or_sign_in": false
+  },
+  "flutter_lints": {
+   "native_code": false,
+   "saved_data_or_sign_in": false
+  },
+  "flutter_riverpod": {
+   "native_code": false,
+   "saved_data_or_sign_in": false
+  },
+  "flutter_secure_storage": {
+   "native_code": true,
+   "saved_data_or_sign_in": true
+  },
+  "flutter_secure_storage_platform_interface": {
+   "native_code": false,
+   "saved_data_or_sign_in": false
+  },
+  "go_router": {
+   "native_code": false,
+   "saved_data_or_sign_in": false
+  },
+  "http": {
+   "native_code": false,
+   "saved_data_or_sign_in": false
+  },
+  "httpx": {
+   "native_code": false,
+   "saved_data_or_sign_in": false
+  },
+  "hypothesis": {
+   "native_code": false,
+   "saved_data_or_sign_in": false
+  },
+  "import-linter": {
+   "native_code": false,
+   "saved_data_or_sign_in": false
+  },
+  "intl": {
+   "native_code": false,
+   "saved_data_or_sign_in": false
+  },
+  "jsonschema": {
+   "native_code": false,
+   "saved_data_or_sign_in": false
+  },
+  "local_auth": {
+   "native_code": true,
+   "saved_data_or_sign_in": true
+  },
+  "local_auth_platform_interface": {
+   "native_code": false,
+   "saved_data_or_sign_in": false
+  },
+  "mutmut": {
+   "native_code": false,
+   "saved_data_or_sign_in": false
+  },
+  "mypy": {
+   "native_code": true,
+   "saved_data_or_sign_in": false
+  },
+  "openapi-core": {
+   "native_code": false,
+   "saved_data_or_sign_in": false
+  },
+  "openapi-schema-validator": {
+   "native_code": false,
+   "saved_data_or_sign_in": false
+  },
+  "path_provider": {
+   "native_code": true,
+   "saved_data_or_sign_in": false
+  },
+  "pytest": {
+   "native_code": false,
+   "saved_data_or_sign_in": false
+  },
+  "pytest-cov": {
+   "native_code": false,
+   "saved_data_or_sign_in": false
+  },
+  "pytest-socket": {
+   "native_code": false,
+   "saved_data_or_sign_in": false
+  },
+  "pyyaml": {
+   "native_code": true,
+   "saved_data_or_sign_in": false
+  },
+  "ruff": {
+   "native_code": true,
+   "saved_data_or_sign_in": false
+  },
+  "schemathesis": {
+   "native_code": true,
+   "saved_data_or_sign_in": false
+  },
+  "serious_python": {
+   "native_code": true,
+   "saved_data_or_sign_in": false
+  },
+  "waitress": {
+   "native_code": false,
+   "saved_data_or_sign_in": false
+  },
+  "werkzeug": {
+   "native_code": false,
+   "saved_data_or_sign_in": false
+  }
+ },
+ "reviews": [
+  {
+   "date": "2026-12-30",
+   "by": "Claude (tech lead)",
+   "next": "2027-06-28",
+   "result": "All direct packages are used (check_supply_chain.py: every declared package is imported or is a tool). None is discontinued, withdrawn or inactive (check_supply_chain.py --online). Three had no release for 12 months: waitress, flutter_lints, local_auth_platform_interface; watched in issue 561. Nothing was removed."
+  }
+ ],
+ "changes": [
+  {
+   "package": "local_auth",
+   "kind": "raised",
+   "from": "3.0.3",
+   "to": "3.0.4",
+   "date": "2026-12-29",
+   "pull_request": 555,
+   "code_read": "both packages were downloaded and compared: only README, change list and version number differ",
+   "static_scan": "not needed: no line of code changed; the checksums match the lock file",
+   "tests": "new tests of the app lock in apps/frontend/test/widget_test.dart"
+  }
+ ],
+ "early_fixes": []
+}
