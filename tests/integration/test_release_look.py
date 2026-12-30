@@ -2,6 +2,7 @@
 
 import importlib.util
 import json
+import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -70,7 +71,8 @@ def test_the_needed_checks_are_those_of_the_rule():
 
 def test_the_release_waits_for_the_look():
     text = (ROOT / ".github/workflows/release.yml").read_text(encoding="utf-8")
-    job = text.split("\n  release:\n")[1]
+    look_job, rest = re.split(r"\n  look:.*\n", text)[1].split("\n  reminder:")
+    job = rest.split("\n  release:\n")[1]
     assert "needs: look" in job
     assert "always()" not in job
-    assert "check_green.py" in text.split("\n  look:\n")[1].split("\n  reminder:\n")[0]
+    assert "check_green.py" in look_job
