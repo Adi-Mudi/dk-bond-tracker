@@ -22,6 +22,11 @@ jobs:
           python-version: '3.13'
       - name: Folder structure check
         run: python3 tools/structure/check_structure.py --stages "$STAGES" --exclude legacy
+      - name: Every record is a JSON file, and each page is the one of its record
+        if: ${{ !cancelled() }}
+        run: |
+          python3 -B tools/records/check_formats.py
+          python3 -B tools/records/record_text.py pages --check
 
   drawings:   # the model of the architecture is sound, and its pictures are the ones it draws today
     runs-on: ubuntu-24.04
