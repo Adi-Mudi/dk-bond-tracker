@@ -120,7 +120,7 @@ design/backend/
 │   ├── batch09_brief.md             # Stage 6 Integrations audit briefs
 │   ├── batch10_brief.md             # Stage 7 Errors & logs audit briefs
 │   ├── batch11_brief.md             # Stage 8 Runtime & config audit briefs
-│   └── batch12_brief.md             # Stage 9 Output & gate audit briefs
+│   └── batch12_brief.json             # Stage 9 Output & gate audit briefs
 └── tools/                           # generators and checks
     ├── gen_plans.py
     ├── gen_query_index_map.py

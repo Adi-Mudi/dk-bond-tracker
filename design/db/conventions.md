@@ -141,11 +141,11 @@ All CHECKs are NULL-safe (`IS`).
 |---|---|
 | Every Select line written above, or an explicit default / N/A with a reason | done (2026-12-10, checklist batch 3 fixes) |
 | Naming linter | `tests/integration/test_p9_lint.py` runs on every test run: names, lengths, abbreviations, no type names, STRICT, no REAL, NULL-safe date checks, booleans |
-| Review | conventions walked by the db-claude modeller and audited by AGY + OpenCode (checklist batch 3). Record: `docs/reviews/2026-12-10-db-select-conventions-review.md` |
+| Review | conventions walked by the db-claude modeller and audited by AGY + OpenCode (checklist batch 3). Record: `docs/reviews/2026-12-10-db-select-conventions-review.json` |
 | Version | conventions v1.0 (2026-12-10) |
 | Data modeller | db-claude lane — signed 2026-12-10 |
 | Hand-over list | §10 (S1–S10) |
-| Findings and dispositions | `docs/reviews/db-design/batch03_dispositions.md` |
+| Findings and dispositions | `docs/reviews/db-design/batch03_dispositions.json` |
 | Product owner / tech lead | Developer — **signed 2026-12-10** (`design/db/gates.md`) |
 
 ## 10. Hand-over list for later subtabs (checklist S5-11.10)

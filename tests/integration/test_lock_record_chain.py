@@ -19,10 +19,11 @@ class LockRecordChain(unittest.TestCase):
         """versions: (locked files with their text, moved paths). The files on disk are those of the last one."""
         with tempfile.TemporaryDirectory() as d:
             root = Path(d)
-            for folder in ("tools/versioning", "docs/locks"):
+            for folder in ("tools/versioning", "tools/records", "docs/locks"):
                 (root / folder).mkdir(parents=True)
             for tool in TOOLS.glob("*.py"):
                 shutil.copy(tool, root / "tools/versioning")
+            shutil.copy(TOOLS.parent / "records/record_text.py", root / "tools/records")
             for n, (files, moved) in enumerate(versions, 1):
                 (root / f"docs/locks/x-v0.{n}.0.json").write_text(json.dumps({
                     "id": "x", "kind": "lock_record", "moved": [{"from": a, "to": b} for a, b in moved.items()],

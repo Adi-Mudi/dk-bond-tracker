@@ -22,6 +22,8 @@ Usage: python3 -B tools/versioning/check_locks.py              check (exit 1 whe
 import hashlib, json, re, subprocess, sys
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "records"))
+import record_text
 from check_versions import read_version
 from release import set_version
 ROOT = Path(__file__).resolve().parents[2]
@@ -34,10 +36,18 @@ def released_form(text, path):
     return set_version(text, path, v, DEV.sub("+", v)) if v and DEV.search(v) else text
 
 
+def now_at(path):
+    """A record signed as Markdown, CSV or plain text is a JSON file now, with the same name and the same text."""
+    old = re.fullmatch(r"(.+)\.(?:md|csv|txt)", path)
+    new = f"{old.group(1)}.json" if old and not (ROOT / path).exists() else None
+    return new if new and (ROOT / new).exists() and record_text.is_record(json.loads((ROOT / new).read_text(encoding="utf-8"))) else path
+
+
 def file_hash(path):
     raw = (ROOT / path).read_bytes()
     try:
-        raw = released_form(raw.decode("utf-8").replace("\r\n", "\n"), path).encode("utf-8")
+        raw = record_text.text_in(raw.decode("utf-8"), path).replace("\r\n", "\n")
+        raw = released_form(raw, path).encode("utf-8")
     except UnicodeDecodeError:
         pass
     return hashlib.sha256(raw).hexdigest()
@@ -52,7 +62,7 @@ def section_hash(path, section):
 
 def text_hash(path, first, last):
     """sha256 of the chapters first … last of a Markdown file; each heading must exist exactly once."""
-    lines = (ROOT / path).read_text(encoding="utf-8").replace("\r\n", "\n").split("\n")
+    lines = record_text.text(ROOT / path).replace("\r\n", "\n").split("\n")
     if lines.count(first) != 1 or lines.count(last) != 1:
         raise KeyError("heading")
     a, b = lines.index(first), lines.index(last)
@@ -62,7 +72,20 @@ def text_hash(path, first, last):
     return hashlib.sha256("\n".join(lines[a:end]).rstrip().encode("utf-8")).hexdigest()
 
 
+def checksum(path, section):
+    """The checksum of a file, a part of a JSON file, or the chapters of a text."""
+    if section and section.startswith("## "):
+        return text_hash(path, *section.split(" … "))
+    return section_hash(path, section) if section else file_hash(path)
+
+
 def entries(node):
+    """Every checksum of a record, each with the place of its file today."""
+    for path, section, want in signed(node):
+        yield now_at(path), section, want
+
+
+def signed(node):
     """(path, section or None, sha256) for every checksum in a record, in the shapes the lock records use.
 
     A damaged checksum is yielded too: it can never match, so it is reported instead of skipped."""
@@ -79,10 +102,10 @@ def entries(node):
             if isinstance(v, str) and "/" in k and re.fullmatch(r"[0-9a-fA-F]{32,}", v):
                 yield k, None, v
             else:
-                yield from entries(v)
+                yield from signed(v)
     elif isinstance(node, list):
         for v in node:
-            yield from entries(v)
+            yield from signed(v)
 
 
 def current_records():
@@ -159,8 +182,8 @@ def main():
                 step = load(old)
                 listed = {(p, s): h for p, s, h in entries(step)}
                 for m in step.get("moved", []):
-                    for p, s in [k for k in before if k[0] == m["from"] and k not in listed]:
-                        if listed.get((m["to"], s)) == before[p, s][0]:  # moved unchanged: from here on the new path counts
+                    for p, s in [k for k in before if k[0] == now_at(m["from"]) and k not in listed]:
+                        if listed.get((now_at(m["to"]), s)) == before[p, s][0]:  # moved unchanged: from here on the new path counts
                             del before[p, s]
                 if old != rec:
                     before.update({k: (h, old) for k, h in listed.items()})
@@ -172,8 +195,7 @@ def main():
         for path, section, want in entries(record):
             total += 1
             try:
-                now = (text_hash(path, *section.split(" … ")) if section and section.startswith("## ")
-                       else section_hash(path, section) if section else file_hash(path))
+                now = checksum(path, section)
             except (OSError, KeyError, ValueError) as e:
                 now = f"missing ({type(e).__name__})"
             if now != want:

@@ -1,0 +1,60 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "tools/records/document.schema.json",
+ "title": "A written record: the header of tools/workshop-kit/master-files/record.schema.json, then blocks of text or one table",
+ "description": "The version has the form of AGENTS.md (Versioning), so the number is followed by its suffix. In a text, `code`, **strong** and [links](address) are marked like this.",
+ "type": "object",
+ "additionalProperties": false,
+ "required": ["$schema", "id", "title", "version", "status", "owner", "updatedOn"],
+ "oneOf": [{"required": ["blocks"]}, {"required": ["columns", "rows"]}],
+ "properties": {
+  "$schema": {"const": "tools/records/document.schema.json"},
+  "id": {"type": "string", "pattern": "^\\S+$", "maxLength": 300},
+  "title": {"type": "string", "minLength": 1, "maxLength": 300},
+  "version": {"type": "string", "pattern": "^\\d+\\.\\d+\\.\\d+(-dev\\.[1-9]\\d*)?\\+[a-z0-9]+(-[a-z0-9]+)+$"},
+  "status": {"enum": ["in use", "finished", "replaced"]},
+  "owner": {"type": "string", "minLength": 1, "maxLength": 300},
+  "updatedOn": {"type": "string", "pattern": "^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])$"},
+  "generated_by": {"type": "string", "minLength": 1, "description": "The program that writes this record; nobody edits it by hand"},
+  "columns": {"type": "array", "minItems": 1, "items": {"type": "string"}},
+  "rows": {"type": "array", "items": {"$ref": "#/$defs/lines"}},
+  "line_end": {"const": "\r\n", "description": "Only when the old table had Windows line ends"},
+  "end": {"type": "string", "pattern": "^\\n*$", "description": "Only when the text does not end with exactly one line end"},
+  "blocks": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/block"}}
+ },
+ "$defs": {
+  "lines": {"type": "array", "items": {"type": "string"}},
+  "words": {"oneOf": [{"type": "string"}, {"type": "array", "minItems": 2, "items": {"type": "string"}}]},
+  "list": {"type": "array", "minItems": 1, "items": {"oneOf": [{"type": "string"}, {
+   "type": "object", "additionalProperties": false, "required": ["point"],
+   "properties": {"point": {"$ref": "#/$defs/words"}, "mark": {"type": "string"}, "points": {"$ref": "#/$defs/list"}, "steps": {"$ref": "#/$defs/list"}}
+  }]}},
+  "block": {
+   "type": "object",
+   "additionalProperties": false,
+   "minProperties": 1,
+   "properties": {
+    "gap": {"type": "integer", "minimum": 0, "description": "Empty lines before this block, when it is not one"},
+    "heading": {"type": "string"},
+    "level": {"type": "integer", "minimum": 1, "maximum": 6},
+    "text": {"$ref": "#/$defs/words"},
+    "points": {"$ref": "#/$defs/list"},
+    "steps": {"$ref": "#/$defs/list"},
+    "columns": {"$ref": "#/$defs/lines"},
+    "rows": {"type": "array", "items": {"$ref": "#/$defs/lines"}},
+    "rule": {"type": "string", "description": "The line under the head of a table, when it is not the usual one"},
+    "code": {"$ref": "#/$defs/lines"},
+    "language": {"type": "string"},
+    "fence": {"type": "string"},
+    "quote": {"$ref": "#/$defs/lines"},
+    "fields": {"type": "object", "additionalProperties": {"type": "string"}, "description": "Short facts at the top"},
+    "lines": {"$ref": "#/$defs/lines"}
+   },
+   "dependentRequired": {"heading": ["level"], "level": ["heading"], "columns": ["rows"], "rows": ["columns"], "language": ["code"], "fence": ["code"], "rule": ["rows"]},
+   "oneOf": [
+    {"required": ["heading"]}, {"required": ["text"]}, {"required": ["points"]}, {"required": ["steps"]}, {"required": ["rows"]},
+    {"required": ["code"]}, {"required": ["quote"]}, {"required": ["fields"]}, {"required": ["lines"]}
+   ]
+  }
+ }
+}

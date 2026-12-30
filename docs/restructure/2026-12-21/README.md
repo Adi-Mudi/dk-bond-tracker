@@ -42,7 +42,7 @@ Local files that git does not track (build output, IDE files in `frontend/`, cac
 
 Only paths. Every text that named an old place now names the new one (354 files, then the generated documents were rebuilt). Not touched: `legacy/`, the locked Stitch screens, the Developer's tools kit, `CHANGELOG.md` files, the 2026-12-08 record and old auditor reports (they say what was true on their day).
 
-Locks: every current lock record rehashed; the contract baseline got CR-API-15, the database locks CR-020 (`docs/reviews/db-changes/2026-12-21-cr-020-new-folder-plan.md`), and the feature spec FEAT-009 a new version 0.9.2 with its lock record. No requirement, operation, schema, table or screen changed.
+Locks: every current lock record rehashed; the contract baseline got CR-API-15, the database locks CR-020 (`docs/reviews/db-changes/2026-12-21-cr-020-new-folder-plan.json`), and the feature spec FEAT-009 a new version 0.9.2 with its lock record. No requirement, operation, schema, table or screen changed.
 
 The automatic checks that name paths were updated in the same commit: `.github/workflows/ci.yml` (install file and layer guard), `db-migrate.yml` (builder path). The folder checker `tools/structure/check_structure.py` was kept (the new kit has none) and reads the new plan.
 

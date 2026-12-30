@@ -47,7 +47,7 @@ One role only: **the owner** (one person, one phone, no other users; `problem.md
 
 Sensitive = shows or sends the owner's money, holdings or personal data. Protection planned for every sensitive page: no preview in the app switcher (setRecentsScreenshotEnabled(false) on Android 13 and newer, SEC-12); screenshots are allowed (FE-S-23), the eye button hides every amount fully (front-end decision FE-S-02, 2026-12-17), no export or share of anything (ST-X2, decision FE-D-02), no Android backup of app data (allowBackup=false, SEC-13).
 
-**Still open (step 3.1, open-questions OQ-03):** FE-S-23 — screenshots blocked on the money pages only or everywhere (this sets the scope of SEC-12); the locked Search and Goals boards still show amounts in the old way and wait for the full-masking fix of FE-S-02 / FE-S-03 (`docs/reviews/fe-design/decisions-2026-12-17.md`).
+**Still open (step 3.1, open-questions OQ-03):** FE-S-23 — screenshots blocked on the money pages only or everywhere (this sets the scope of SEC-12); the locked Search and Goals boards still show amounts in the old way and wait for the full-masking fix of FE-S-02 / FE-S-03 (`docs/reviews/fe-design/decisions-2026-12-17.json`).
 
 Motion on every page: the timing scale of `design/frontend/stitch/confirmed/essentials/app_essentials.html` §8 (small elements such as buttons, chips and toggles 150 ms; sheets and dialogs 300 ms; page push and pop 400 ms; ease-in-out; every animation has a purpose). Reduced motion: animations follow the Android "remove animations" setting (HO-NFR-07 (2), to be built in Flutter).
 

@@ -1,0 +1,102 @@
+"""A written record is JSON; its old text comes back without losing a character."""
+
+import json
+import subprocess
+import sys
+from pathlib import Path
+
+import jsonschema
+import pytest
+
+ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / "tools/records"))
+import record_text as rt  # noqa: E402
+
+SCHEMA = json.loads((ROOT / rt.SCHEMA).read_text(encoding="utf-8"))
+HEAD = {
+    "$schema": rt.SCHEMA, "id": "a", "title": "A", "version": "1.0.0-dev.1+first-words-written", "status": "in use",
+    "owner": "Developer", "updatedOn": "2026-12-30",
+}
+TEXTS = {
+    "headings and text": "# One\n\nWords here\nand here.\n## Two\nNo empty line.\n",
+    "table": "| a | b |\n|---|---|\n| 1 \\| 2 |  |\n| `x` | y |\n",
+    "table with its own rule": "| a | b |\n|:--|--:|\n| 1 | 2 |\n",
+    "lists": "- one\n  goes on\n  - deeper\n    1. first\n    2. second\n* star\n\n1. a\n2. b\n4. d\n",
+    "code": "```python\n# no heading\n\n- no list\n```\n\n~~~\nx\n~~~\n",
+    "open code": "```\nnever closed\n\n# x\n",
+    "fields": "---\nstatus: accepted\ndate: 2026-12-17\n---\n\n# T\n",
+    "quote and a line that fits nothing": "> said\n>\n> more\n\n   three spaces\n<!-- a note -->\n",
+    "many empty lines and no end": "\n\n# T\n\n\n\nx",
+}
+
+
+@pytest.mark.parametrize("text", TEXTS.values(), ids=TEXTS)
+def test_every_character_comes_back(text):
+    record = {**HEAD, **rt.body_of(text, "document")}
+    assert rt.text_of(json.loads(rt.dump(record))) == text
+    jsonschema.validate(record, SCHEMA)
+
+
+@pytest.mark.parametrize("end", ["\n", "\r\n"])
+def test_a_table_file_comes_back(end):
+    text = f'a,b{end}"x, y","he said ""no"""{end},2{end}'
+    record = {**HEAD, **rt.body_of(text, "table")}
+    assert rt.text_of(record) == text
+    jsonschema.validate(record, SCHEMA)
+
+
+def test_a_table_is_kept_as_rows_and_not_as_lines():
+    block = rt.blocks_of("| a | b |\n|---|---|\n| 1 | 2 |")[0]
+    assert block == {"columns": ["a", "b"], "rows": [["1", "2"]]}
+
+
+def test_saving_the_same_text_changes_nothing_and_new_text_raises_the_version(tmp_path, monkeypatch):
+    monkeypatch.setattr(rt, "ROOT", tmp_path)
+    path = tmp_path / "a.json"
+    path.write_text(rt.dump({**HEAD, **rt.body_of("# A\n", "document")}), encoding="utf-8")
+    assert not rt.save(path, "# A\n")
+    assert rt.save(path, "# B\n", "second-words-written")
+    assert rt.text(path) == "# B\n"
+    assert rt.load(path)["version"] == "1.0.0-dev.2+second-words-written"
+
+
+def test_a_checksum_signed_for_the_markdown_file_still_counts(tmp_path, monkeypatch):
+    sys.path.insert(0, str(ROOT / "tools/versioning"))
+    import check_locks
+
+    monkeypatch.setattr(check_locks, "ROOT", tmp_path)
+    old = tmp_path / "a.md"
+    old.write_text("## 1. A\none\n\n## 2. B\ntwo\n", encoding="utf-8")
+    whole, part = check_locks.checksum("a.md", None), check_locks.checksum("a.md", "## 1. A … ## 2. B")
+    record = {**HEAD, **rt.body_of(old.read_text(encoding="utf-8"), "document")}
+    old.unlink()
+    new = tmp_path / "a.json"
+    new.write_text(rt.dump(record), encoding="utf-8")
+    signed = {"list": [{"path": "a.md", "sha256": whole}, {"path": "a.md", "from": "## 1. A", "to": "## 2. B", "sha256_of_text": part}]}
+    assert [(path, check_locks.checksum(path, section) == want) for path, section, want in check_locks.entries(signed)] == [("a.json", True)] * 2
+    new.write_text(new.read_text(encoding="utf-8").replace("two", "three"), encoding="utf-8")
+    assert not any(check_locks.checksum(path, section) == want for path, section, want in check_locks.entries(signed))
+
+
+def test_a_page_shows_words_and_never_runs_them():
+    record = {**HEAD, **rt.body_of("# T <script>\n\n| a |\n|---|\n| **x** |\n", "document")}
+    page = rt.page(record)
+    assert "<script>" not in page
+    assert "<strong>x</strong>" in page
+
+
+def test_every_record_of_the_project_keeps_the_form():
+    names = subprocess.run(["git", "ls-files", "-co", "--exclude-standard", "*.json"], cwd=ROOT, capture_output=True, text=True, check=True)
+    check, seen = jsonschema.Draft202012Validator(SCHEMA), {}
+    for name in names.stdout.splitlines():
+        path = ROOT / name
+        if name.startswith("legacy/") or not path.exists() or rt.SCHEMA not in path.read_text(encoding="utf-8")[:300]:
+            continue
+        record = rt.load(path)
+        if not rt.is_record(record):
+            continue
+        assert not [e.message[:200] for e in check.iter_errors(record)], name
+        assert path.read_text(encoding="utf-8") == rt.dump(record), f"{name}: run record_text.py format {name}"
+        assert seen.setdefault(record["id"], name) == name, f"{name} and {seen[record['id']]} have the same id"
+        assert rt.body_of(rt.text_of(record), "table" if "rows" in record else "document") or name
+    assert seen
