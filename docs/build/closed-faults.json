@@ -1,0 +1,216 @@
+{
+ "id": "closed-faults",
+ "title": "Old faults: which repair closed each, and which test proves it",
+ "version": "0.1.0-dev.1+old-faults-name-their-repair",
+ "status": "in use",
+ "owner": "Claude (tech lead); signed by the Developer",
+ "updatedOn": "2026-12-31",
+ "rule": "The faults that were closed before the rule of 2026-12-30 (config/scripts/check_change.py, issue 562 and later), and issue 521. Only what Git proves stands here. config/scripts/check_closed_faults.py asks Git for each commit and test; with --github it asks GitHub whether a closed fault is missing here or does not name its repair. A fault without a test is an open place and says why.",
+ "faults": [
+  {
+   "issue": 114,
+   "title": "[P1] daily_sweep aborts on watch candidates: missing watch_state filter + no per-row error isolation (alerts.py)",
+   "repair": {
+    "commit": "6ecaf36202",
+    "pull": 117
+   },
+   "test": {
+    "file": "6ecaf36202:tests/test_tc78_daywise_sweep.py",
+    "name": "test_tc78_watch_candidate_does_not_abort_sweep"
+   },
+   "note": ""
+  },
+  {
+   "issue": 189,
+   "title": "[BUG] Version markers disagree — shipped v1.0.3 renders Version 1.0.0 (MAJOR)",
+   "repair": {
+    "commit": "f12500c006",
+    "pull": 192
+   },
+   "test": {
+    "file": "f12500c006:tests/test_ui26_version_single_source.py",
+    "name": "test_common_reexports_the_single_version_source"
+   },
+   "note": ""
+  },
+  {
+   "issue": 203,
+   "title": "[Bug] Mobile navigation toggles are one-way: bottom \"More\" opens but never closes, and the sidebar \"hide\" button does nothing below 768px",
+   "repair": {
+    "commit": "4a93dbb605",
+    "pull": 204
+   },
+   "test": {
+    "file": "4a93dbb605:tests/test_ui01_chrome.py",
+    "name": "test_ui01_more_tab_toggles_the_drawer"
+   },
+   "note": ""
+  },
+  {
+   "issue": 209,
+   "title": "[Bug] Duplicated handle on the About page after the name removal",
+   "repair": {
+    "commit": "7cd8e2b38e",
+    "pull": 210
+   },
+   "test": null,
+   "note": "No test was ever written. The page belonged to the old web app, which is gone and never tested; the new app has no About page yet. The test comes with that page."
+  },
+  {
+   "issue": 250,
+   "title": "Add Candidate form opens with Secured pre-selected (fresh form must open empty)",
+   "repair": {
+    "commit": "d32d43e293",
+    "pull": 253
+   },
+   "test": {
+    "file": "3132d63108:apps/frontend/test/features/watchlist/feat246_needed_boxes_test.dart",
+    "name": "FEAT246 AC1 AC3 TC33 the empty boxes turn red and are named"
+   },
+   "note": "The repair of the old web app brought no test. The new form is tested: Security stands empty and is asked for until the owner chooses."
+  },
+  {
+   "issue": 257,
+   "title": "About & Updates: update check is a stub - always claims 'newest version', never compares GitHub releases",
+   "repair": {
+    "commit": "da509e95b5",
+    "pull": null
+   },
+   "test": {
+    "file": "da509e95b5:tests/test_uc_updater.py",
+    "name": "test_check_reports_newer"
+   },
+   "note": "Repaired with issue 274, as the last comment of issue 257 says."
+  },
+  {
+   "issue": 258,
+   "title": "[P1] Releases can never update in place - ephemeral debug signature + no import makes every upgrade destroy all user data",
+   "repair": {
+    "commit": "62cd115f8a",
+    "pull": 260
+   },
+   "test": {
+    "file": "62cd115f8a:tests/test_ir_import_restore.py",
+    "name": "test_round_trip_backup_import_backup_is_equal"
+   },
+   "note": ""
+  },
+  {
+   "issue": 273,
+   "title": "[BUG] Auto-fetch fires on every app start for ALL known ISINs - bond master data is reference data, not live data",
+   "repair": {
+    "commit": "d817040cb5",
+    "pull": null
+   },
+   "test": {
+    "file": "d817040cb5:tests/bond_master/test_service_refresh.py",
+    "name": "test_af10_1_auto_refresh_runs_at_most_once_per_twelve_hours"
+   },
+   "note": "Merged without a pull request."
+  },
+  {
+   "issue": 278,
+   "title": "AF-246 offline fetch test is order/environment-dependent (fails standalone on dev 688db00, passes in full suite)",
+   "repair": {
+    "commit": "96f8ea7589",
+    "pull": null
+   },
+   "test": {
+    "file": "96f8ea7589:tests/test_af246_isin_autofetch_form.py",
+    "name": "test_tc_af_03b_real_failure_with_nothing_cached_shows_banner_only"
+   },
+   "note": "The fault was a test that depended on the order; new tests took its place, as the last comment of issue 278 says."
+  },
+  {
+   "issue": 282,
+   "title": "[Bug] Update-check test asserts stale 'newest' wording - test_ui11_update_check_records_and_persists fails on dev CI and locally (blocks G4)",
+   "repair": {
+    "commit": "3096d3e871",
+    "pull": 284
+   },
+   "test": {
+    "file": "3096d3e871:tests/test_ui11_15.py",
+    "name": "test_ui11_update_check_records_and_persists"
+   },
+   "note": "The fault was in this test itself."
+  },
+  {
+   "issue": 286,
+   "title": "[Bug] /watch/refresh manual path does not render the per-ISIN popup with offline banner + cached facts + as-of",
+   "repair": {
+    "commit": "c0e16c2d8d",
+    "pull": 287
+   },
+   "test": {
+    "file": "c0e16c2d8d:tests/test_286_refresh_popup_offline.py",
+    "name": "test_refresh_offline_renders_the_popup_banner_with_cached_facts_and_asof"
+   },
+   "note": ""
+  },
+  {
+   "issue": 294,
+   "title": "[Bug] ISIN error hint example is itself invalid (13 chars) - watch.py:617",
+   "repair": {
+    "commit": "0c5ecfb43d",
+    "pull": 296
+   },
+   "test": {
+    "file": "0c5ecfb43d:tests/test_ui04_watchlist.py",
+    "name": "test_ui04_isin_error_example_is_a_valid_isin"
+   },
+   "note": ""
+  },
+  {
+   "issue": 324,
+   "title": "[Tests] isin_smoke_120.csv fixture: wrong expectations for normalized lookups + malformed newline row (bulk-run F-1/F-2)",
+   "repair": {
+    "commit": "2fe451fbc2",
+    "pull": 325
+   },
+   "test": {
+    "file": "deaa0198c3:legacy/tests/fixtures/isin_lookup_smoke.postman_collection.json",
+    "name": "HTTP status matches expected"
+   },
+   "note": "The fault was in the test data; the collection reads this file and compares each answer with it."
+  },
+  {
+   "issue": 326,
+   "title": "[Touch] 5 controls below 48px found in Stage-5 device re-stage - extend #303 contract (chips, More-details, 2 inline links)",
+   "repair": {
+    "commit": "0d63c2c127",
+    "pull": 327
+   },
+   "test": {
+    "file": "0d63c2c127:tests/test_303_touch_targets.py",
+    "name": "test_t1_round2_five_controls_extend_contract"
+   },
+   "note": ""
+  },
+  {
+   "issue": 521,
+   "title": "Group 1: the typed fields of the Add Bond form (FEAT-013, 016, 018, 019, 020)",
+   "repair": {
+    "commit": "3e22d95b0d",
+    "pull": 527
+   },
+   "test": {
+    "file": "3e22d95b0d:apps/frontend/test/core/feat018_indian_commas_test.dart",
+    "name": "FEAT-018 TC-10: commas appear while the owner types"
+   },
+   "note": "A group of features, no fault; it was closed by hand."
+  },
+  {
+   "issue": 523,
+   "title": "FEAT-009 a bond without an end date shows 31 Dec 9999",
+   "repair": {
+    "commit": "484624c9d8",
+    "pull": 524
+   },
+   "test": {
+    "file": "484624c9d8:apps/backend/tests/test_feat009_sync_rules.py",
+    "name": "test_FEAT009_XC32_TC175_the_year_9999_means_no_end_date"
+   },
+   "note": ""
+  }
+ ]
+}

@@ -11,10 +11,12 @@ on:
     paths:
       - .github/workflows/weekly.yml
       - config/scripts/check_change.py
+      - config/scripts/check_closed_faults.py
       - config/scripts/check_settings.py
       - config/scripts/security.sh
       - config/scripts/check_origin.py
       - config/scripts/check_supply_chain.py
+      - docs/build/closed-faults.json
       - docs/security/origins.json
       - docs/security/supply-chain.json
       - docs/stack/stack-register.json
@@ -107,6 +109,11 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: python3 -B config/scripts/check_change.py --after
+      - name: Every old closed fault names its repair and its test
+        if: ${{ !cancelled() }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 -B config/scripts/check_closed_faults.py --github
       - name: The traceability matrix knows every merge that is older than 2 days
         if: ${{ !cancelled() }}
         run: python3 -B config/scripts/gen_change_links.py --late

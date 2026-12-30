@@ -71,6 +71,7 @@ check:   ## records, locks, versions and folders
 	$(PY) config/scripts/check_supply_chain.py
 	$(PY) config/scripts/check_origin.py
 	$(PY) config/scripts/check_records.py --rules
+	$(PY) config/scripts/check_closed_faults.py
 	$(PY) docs/reviews/requirements/gen_glossary.py --check
 	$(PY) tools/records/record_text.py pages --check
 	$(PY) tools/records/check_formats.py
