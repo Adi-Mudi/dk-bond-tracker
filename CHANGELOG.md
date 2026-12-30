@@ -4,6 +4,21 @@ All notable changes to this project are documented in this file. The format is b
 
 ## [Unreleased]
 
+## [3.2.10] - 2026-12-30 — 3.2.10+feat-009-one-proof-names
+
+### Changed
+
+- build: FEAT-009 one proof names the kit's new folder (1e5fdfdf)
+- agents: the kit's new folder in the rules, workflow and PR form (b44d035e)
+- tools: tools kit 2.5.838 in its own folder tools/workshop-kit (beb21c96)
+
+## [3.2.9] - 2026-12-30 — 3.2.9+feat-242-the-row
+
+### Changed
+
+- watchlist: FEAT-242 the row of the list has its own file (4a84072a)
+- watchlist: FEAT-242 the list keeps what it worked out (9207c801)
+
 ## [3.2.8] - 2026-12-30 — 3.2.8+the-missing-import-of-the-lock
 
 ### Changed

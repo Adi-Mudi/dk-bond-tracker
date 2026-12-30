@@ -1,14 +1,14 @@
 {
  "id": "FEAT-242-fe-build",
  "title": "FEAT-242 — fe build checklist",
- "version": "0.1.1+company-name-colour",
+ "version": "0.2.0+tools-kit-2-5-838",
  "status": "answered by Claude (Builder 2); audits by AGY and Kimi pending",
  "owner": "Claude (tech lead); signed by the Developer",
  "date": "2026-12-29",
- "updatedOn": "2026-12-29",
+ "updatedOn": "2026-12-30",
  "feature": "FEAT-242",
  "scope": "the whole Watchlist work of this branch against feat: FEAT-242 with its parts, FEAT-047 and the database versions 3 to 5",
- "checklist": "tools/checklists/06_implementation/10_fe-build.json",
+ "checklist": "tools/workshop-kit/checklists/06_implementation/10_fe-build.json",
  "subtabs": [
   "Overview",
   "Project & architecture",
@@ -27,10 +27,10 @@
  "work_order_step": "14 (Front end)",
  "rule": "one row per point of the named subtabs, each with a reason; pass, partial (the issue that closes it, or adapted: the project decision it follows), pending (the later step, feature or issue that closes it) or n/a (why it does not apply); a point set once for the project points to the project's answer (AGENTS.md Feature sequence)",
  "counts": {
-  "pass": 197,
-  "partial": 97,
-  "n/a": 178,
-  "pending": 11
+  "pass": 196,
+  "partial": 100,
+  "n/a": 179,
+  "pending": 12
  },
  "items": [
   {
@@ -2676,16 +2676,6 @@
   {
    "subtab": "Accessibility & localisation",
    "id": "4.2",
-   "title": "TALKBACK WALK-THROUGH",
-   "status": "n/a",
-   "evidence": [
-    "docs/planning/test-plan.md#Retired by the Developer"
-   ],
-   "note": "the walk is retired: TalkBack was retired by the Developer on 2026-12-28"
-  },
-  {
-   "subtab": "Accessibility & localisation",
-   "id": "4.3",
    "title": "WEB SCREEN READER WALK-THROUGH",
    "status": "n/a",
    "evidence": [
@@ -2695,7 +2685,7 @@
   },
   {
    "subtab": "Accessibility & localisation",
-   "id": "4.4",
+   "id": "4.3",
    "title": "200% TEXT AND DISPLAY SIZE",
    "status": "pass",
    "evidence": [
@@ -4450,6 +4440,26 @@
   },
   {
    "subtab": "Build & release readiness",
+   "id": "4.9",
+   "title": "HASHED ASSETS CACHED FOR 1 YEAR",
+   "status": "n/a",
+   "evidence": [
+    "AGENTS.md"
+   ],
+   "note": "the web app is dropped, Android only (AGENTS.md)"
+  },
+  {
+   "subtab": "Build & release readiness",
+   "id": "4.10",
+   "title": "SERVICE WORKER UPDATES ON RELEASE",
+   "status": "n/a",
+   "evidence": [
+    "AGENTS.md"
+   ],
+   "note": "the web app is dropped, Android only (AGENTS.md)"
+  },
+  {
+   "subtab": "Build & release readiness",
    "id": "5.1",
    "title": "RELEASE NOTES",
    "status": "pass",
@@ -4462,11 +4472,11 @@
    "subtab": "Build & release readiness",
    "id": "5.2",
    "title": "BUILD PROVENANCE",
-   "status": "pass",
+   "status": "partial",
    "evidence": [
     "config/scripts/build_android.sh"
    ],
-   "note": "commit, version and time are in the app and in the engine's first log line"
+   "note": "commit, version and time are in the app and in the engine's first log line; the digest of the build image is not recorded — Complete step"
   },
   {
    "subtab": "Build & release readiness",
@@ -4879,6 +4889,36 @@
     "docs/adr/0027-open-source.json"
    ],
    "note": "no Google Play"
+  },
+  {
+   "subtab": "FE Build Gate",
+   "id": "3.9",
+   "title": "IMPROVEMENTS FOUND ARE DEFERRED",
+   "status": "partial",
+   "evidence": [
+    "docs/build/feature-order.json"
+   ],
+   "note": "ideas for later wait in feature-order.json, checkpoints.yaml and issues; the matrix has no row with a target for them — Complete step"
+  },
+  {
+   "subtab": "FE Build Gate",
+   "id": "3.10",
+   "title": "DEFERRED IMPROVEMENTS NOT BUILT",
+   "status": "partial",
+   "evidence": [
+    "docs/build/feature-order.json"
+   ],
+   "note": "no check compares the change with the deferred rows yet — Complete step"
+  },
+  {
+   "subtab": "FE Build Gate",
+   "id": "3.11",
+   "title": "SPEC DEFECTS OPEN ONLY WITH OWNER APPROVAL",
+   "status": "pending",
+   "evidence": [
+    "docs/verification/FEAT-242-report.json"
+   ],
+   "note": "not signed yet; the Developer sees the open defects at Stop 2"
   },
   {
    "subtab": "FE Build Gate",

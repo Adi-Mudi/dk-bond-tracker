@@ -8,3 +8,24 @@ Build records, in JSON, checked by `tools/build-plan/check_build_records.py`.
 - `foundation.json`: the parts of the foundation and how a feature uses them
 - `standards-register.json`: standards cited by the checklists (generated)
 - `feature-order.md`: a pointer only, because a locked database document cites that name
+- `workshop-kit.sha256`: the checksum of every file of the tools kit
+
+## This project's own checklists
+
+The kit in `tools/workshop-kit/` is replaced as a whole and never edited; what is ours stands here (Developer 2026-12-26 and 2026-12-30).
+
+| File | What it holds |
+|---|---|
+| `docs/build/feature-order.json` | The order of the features and the state of each |
+| `docs/build/step1-checklist-status.json` to `docs/build/step6-checklist-status.json` | Our answers to kit steps 1–6, each with a gate file (`docs/build/step1-gate.json` to `docs/build/step6-gate.json`) |
+| `docs/build/features/` | Our answers to kit steps 7–18: a folder for each feature, a record for each checklist |
+| `docs/review-checklist.json` | What a reviewer checks on a pull request |
+| `docs/planning/release_checklist.json` | What is checked before a release |
+| `design/db/operations/readiness-checklist.md` | What is checked before the database goes live |
+
+- The answers in these records are `pass`, `partial`, `pending` or `n/a`; `partial` names the step, feature or issue that closes it.
+- `python3 -B tools/build-plan/check_feature_checklists.py` and `python3 -B tools/build-plan/check_build_records.py` check them. `python3 -B tools/build-plan/check_kit.py` proves that the kit is unchanged, against `docs/build/workshop-kit.sha256`.
+
+## For auditors
+
+Read `tools/workshop-kit/AGENTS.md` first and then this file, before every audit and every batch, also in a second round. Then read the brief: it names the batch, its checklists and our records. Audit only that batch, against the kit condition and the evidence in our record. An auditor changes no project file.

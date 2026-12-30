@@ -1,11 +1,11 @@
 {
  "id": "implementation-step2-checklist-status",
- "version": "0.1.4+tools-kit-2-5-790",
+ "version": "0.2.0+tools-kit-2-5-838",
  "date": "2026-12-21",
- "checklist": "tools/checklists/06_implementation/02_stack.json",
+ "checklist": "tools/workshop-kit/checklists/06_implementation/02_stack.json",
  "counts": {
-  "pass": 131,
-  "partial": 76,
+  "pass": 128,
+  "partial": 80,
   "n/a": 32
  },
  "rule": "pass = answered at the evidence; partial = owned, with what closes it; pending = waits for the reviewers or the signature; n/a = does not apply, with the reason",
@@ -81,34 +81,34 @@
    "level": "Level 1 — Entry & fixed tools",
    "id": "2.2",
    "title": "STITCH IS THE DESIGN TOOL",
-   "status": "pass",
+   "status": "partial",
    "evidence": [
     "docs/stack/stack-register.json",
     "docs/adr/0005-fixed-tools.json"
    ],
-   "note": "the project link is in component ST-03"
+   "note": "the project link is in component ST-03; design/tools.json does not exist yet; closes with repair A of the kit 2.5.838 audit"
   },
   {
    "subtab": "Selection & fit",
    "level": "Level 1 — Entry & fixed tools",
    "id": "2.3",
    "title": "DRAWDB IS THE ERD TOOL",
-   "status": "pass",
+   "status": "partial",
    "evidence": [
     "docs/adr/0005-fixed-tools.json"
    ],
-   "note": ""
+   "note": "the three diagrams stand in design/db/erd/; design/tools.json does not exist yet; closes with repair A of the kit 2.5.838 audit"
   },
   {
    "subtab": "Selection & fit",
    "level": "Level 1 — Entry & fixed tools",
    "id": "2.4",
    "title": "LIQUIBASE IS THE MIGRATION TOOL",
-   "status": "pass",
+   "status": "partial",
    "evidence": [
     "docs/adr/0005-fixed-tools.json"
    ],
-   "note": ""
+   "note": "the version is pinned in the stack register; design/tools.json does not exist yet; closes with repair A of the kit 2.5.838 audit"
   },
   {
    "subtab": "Selection & fit",
@@ -2629,6 +2629,17 @@
   },
   {
    "subtab": "Stack Lock",
+   "level": "Level 2 — Change control",
+   "id": "3.8",
+   "title": "LOCK RECORD RE-VERSIONED, NEVER OVERWRITTEN",
+   "status": "partial",
+   "evidence": [
+    "docs/stack/lock-record.json"
+   ],
+   "note": "each change gives the lock record a new version; the fields changeRequest and previousVersion and their check are missing; closes with repair C of the kit 2.5.838 audit"
+  },
+  {
+   "subtab": "Stack Lock",
    "level": "Level 3 — Common errors",
    "id": "4.1",
    "title": "LOCK WITH PENDING AREAS",
@@ -2698,5 +2709,5 @@
    "note": "PROVISIONAL 2026-12-21: AGY passed 7df07182, OpenCode passed 81efff24; signed by the tech lead under the delegation of 2026-12-17; the Developer signs at the end"
   }
  ],
- "updatedOn": "2026-12-26"
+ "updatedOn": "2026-12-30"
 }
