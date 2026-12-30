@@ -7,12 +7,12 @@ Offline, on every pull request (make check):
              the Gradle plugin portal; Flet's index pypi.flet.dev only for the Android Python lock)
   imports    code imports only declared packages; a declared package is imported, is a tool, or has a
              written first-use date that has not passed
-  installs   Python packages install only as ready-made wheels and by checksum (no package build code runs)
+  installs   Python packages install only as ready-made wheels and by checksum, npm tools without install scripts
   waivers    no waiver is expired or longer than 90 days
   support    no register component is past its end of support
   duplicates no package in two major versions unless listed with a reason
-Online, weekly (--online): no package in use is discontinued, yanked or inactive, and no action's
-repository is archived.
+Online, daily (--online): no package in use is discontinued, yanked or inactive, no action's repository is
+archived, and a direct package without a release for 12 months has its open issue (replacement_issues).
 """
 
 import ast
@@ -25,6 +25,7 @@ import sys
 import time
 import urllib.error
 import urllib.request
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -243,6 +244,11 @@ def check_installs(_rec):
     for f in files:
         joined = re.sub(r"\\\n\s*", " ", f.read_text(encoding="utf-8"))  # a command over several lines is one command
         for line in joined.splitlines():
+            if (
+                re.search(r"\b(npx\s+[-@\w]|npm\s+(install|ci|exec)\b)", line)
+                and "npm_config_ignore_scripts=true" not in line
+            ):
+                out.append(f"{f.name}: '{line.strip()}' must set npm_config_ignore_scripts=true (no install scripts)")
             if line.lstrip().startswith("#") or not re.search(r"\bpip3?\s+(install|sync|download)\b", line):
                 continue
             if not re.search(r"--only-binary[= ]['\"]?:all:", line) or "--require-hashes" not in line:
@@ -337,8 +343,50 @@ def gh_archived(repo, tries=3):
     return None
 
 
-def check_online(rec):
+def issue_is_open(number):
+    res = subprocess.run(
+        ["gh", "issue", "view", str(number), "--json", "state", "--jq", ".state"],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    return res.returncode == 0 and res.stdout.strip() == "OPEN"
+
+
+def without_release(released, rec):
+    """Direct packages whose last release is older than 12 months and that no open issue watches."""
+    issues = {one["package"]: one["issue"] for one in rec["replacement_issues"]}
+    limit = (TODAY - datetime.timedelta(days=365)).isoformat()
     out = []
+    for name, day in sorted(released.items()):
+        old = day is None or day < limit
+        if old and not (name in issues and issue_is_open(issues[name])):
+            out.append(f"{name}: last release {day or 'not found'}, and no open issue says how it is replaced")
+        elif not old and name in issues:
+            out.append(f"{name}: released {day} again; take it out of supply-chain.json replacement_issues")
+    return out
+
+
+def last_releases():
+    """The day of the last release of every package that we name ourselves."""
+    own = {"flutter", "flutter_localizations", "flutter_test", "integration_test"}  # parts of the Flutter SDK
+
+    def of_the_app(name):
+        info = get_json(f"https://pub.dev/api/packages/{name}") or {}
+        return name, info.get("latest", {}).get("published", "")[:10] or None
+
+    def of_the_engine(name):
+        files = (get_json(f"https://pypi.org/pypi/{name}/json") or {}).get("urls") or []
+        return name, max((one["upload_time"][:10] for one in files), default=None)
+
+    app = (pub_section("dependencies") | pub_section("dev_dependencies")) - own
+    engine = pins("apps/backend/requirements.txt") | pins("apps/backend/requirements-dev.txt")
+    with ThreadPoolExecutor(8) as pool:  # eight questions at a time
+        return dict([*pool.map(of_the_app, app), *pool.map(of_the_engine, engine)])
+
+
+def check_online(rec):
+    out = without_release(last_releases(), rec)
     hosted = {
         n
         for n, body in re.findall(r"(?ms)^  (\w+):\n(.*?)(?=^  \w+:|^sdks:)", text("apps/frontend/pubspec.lock"))

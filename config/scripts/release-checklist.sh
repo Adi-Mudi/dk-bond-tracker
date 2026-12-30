@@ -53,7 +53,7 @@ fi
 # contract checks (AGY F-CHK-10): spec validity + breaking-change diff
 if [ -f docs/contracts/openapi.yaml ]; then
   if command -v npx >/dev/null 2>&1; then
-    npx --yes @stoplight/spectral-cli lint docs/contracts/openapi.yaml --ruleset oas >/dev/null 2>&1 || fail "contract: spectral lint failed on docs/contracts/openapi.yaml"
+    npm_config_ignore_scripts=true npx --yes @stoplight/spectral-cli lint docs/contracts/openapi.yaml --ruleset oas >/dev/null 2>&1 || fail "contract: spectral lint failed on docs/contracts/openapi.yaml"
   fi
   if command -v oasdiff >/dev/null 2>&1; then
     PREV_SPEC="$(mktemp)"

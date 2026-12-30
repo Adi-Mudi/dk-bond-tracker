@@ -81,4 +81,4 @@ sync:    ## after a merge: move the work branch straight to the new feat, withou
 	git push --quiet origin HEAD
 	git log -1 --oneline
 mock:    ## a stand-in engine that answers from the contract, on port 4010 (needs Node.js 24)
-	npx --yes @stoplight/prism-cli@5.16.0 mock contracts/openapi.yaml --host 127.0.0.1 --port 4010
+	npm_config_ignore_scripts=true npx --yes @stoplight/prism-cli@5.16.0 mock contracts/openapi.yaml --host 127.0.0.1 --port 4010

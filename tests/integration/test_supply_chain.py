@@ -205,3 +205,33 @@ def test_secrets_inherit_is_found(tmp_path, monkeypatch):
     wf.write_text("jobs:\n  call:\n    uses: ./.github/workflows/y.yml\n    secrets: inherit\n")
     monkeypatch.setattr(check, "workflows", lambda: [wf])
     assert any("secrets: inherit" in p for p in check.check_secrets(REC))
+
+
+def test_a_library_without_a_release_for_a_year_needs_an_open_issue(monkeypatch):
+    old = (check.TODAY - datetime.timedelta(days=366)).isoformat()
+    new = (check.TODAY - datetime.timedelta(days=300)).isoformat()
+    monkeypatch.setattr(check, "issue_is_open", lambda number: number == 7)
+    rec = {"replacement_issues": [{"package": "waiting", "issue": 7}, {"package": "closed", "issue": 8}]}
+    found = check.without_release({"fresh": new, "waiting": old, "closed": old, "alone": old, "gone": None}, rec)
+    assert [p.split(":")[0] for p in found] == ["alone", "closed", "gone"]
+
+
+def test_a_replacement_issue_that_is_no_longer_needed_is_found(monkeypatch):
+    monkeypatch.setattr(check, "issue_is_open", lambda number: True)
+    rec = {"replacement_issues": [{"package": "fresh", "issue": 7}]}
+    assert "take it out" in check.without_release({"fresh": check.TODAY.isoformat()}, rec)[0]
+
+
+def test_npm_tools_that_may_run_install_scripts_are_found(tmp_path, monkeypatch):
+    wf = tmp_path / "x.yml"
+    wf.write_text("run: npx --yes @stoplight/spectral-cli@6.17.1 lint a.yaml\n")
+    monkeypatch.setattr(check, "workflows", lambda: [wf])
+    assert any("install scripts" in p for p in check.check_installs(REC))
+    wf.write_text("run: npm_config_ignore_scripts=true npx --yes @stoplight/spectral-cli@6.17.1 lint a.yaml\n")
+    assert not check.check_installs(REC)
+
+
+def test_the_search_runs_every_day():
+    text = (check.ROOT / ".github/workflows/weekly.yml").read_text(encoding="utf-8")
+    assert "cron: '17 3 * * 0,2-6'" in text
+    assert "cron: '17 3 * * 1'" in text

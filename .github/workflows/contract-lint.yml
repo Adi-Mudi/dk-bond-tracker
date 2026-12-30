@@ -60,7 +60,7 @@ jobs:
           print(f'ref check OK: {len(refs)} refs')
           PY
       - name: Spectral lint (OAS ruleset)
-        run: npx --yes @stoplight/spectral-cli@6.17.1 lint contracts/openapi.yaml --ruleset contracts/.spectral.yaml
+        run: npm_config_ignore_scripts=true npx --yes @stoplight/spectral-cli@6.17.1 lint contracts/openapi.yaml --ruleset contracts/.spectral.yaml
 
       - name: Method contracts are current (layer_contract 2_method_contracts, contract checklist S5-L2-6.8)
         run: python3 -B docs/reviews/contract-design/gen_method_contracts.py --check

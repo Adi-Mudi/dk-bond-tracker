@@ -1,9 +1,11 @@
-# Step 6, part 3 (the Developer's yes, 2026-12-21): the weekly check of feat. It also runs in a pull request that changes it.
+# Step 6, part 3 (the Developer's yes, 2026-12-21): the check of feat: the search for new dangers
+# runs every day, the settings and the Scorecard every Monday. It also runs in a pull request that changes it.
 name: weekly
 
 on:
   schedule:
-    - cron: '17 3 * * 1'   # Monday 03:17 UTC
+    - cron: '17 3 * * 0,2-6'   # every other day 03:17 UTC: only the search for new dangers
+    - cron: '17 3 * * 1'   # Monday 03:17 UTC: everything
   workflow_dispatch:
   pull_request:
     paths:
@@ -23,6 +25,7 @@ jobs:
     runs-on: ubuntu-24.04
     permissions:
       contents: read
+      issues: read   # is the replacement issue still open?
     outputs:
       online: ${{ steps.online.outcome }}
     timeout-minutes: 10
@@ -35,8 +38,9 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: bash config/scripts/security.sh
-      - name: Packages that became discontinued, withdrawn or inactive; archived source projects
+      - name: Packages that became discontinued, withdrawn or inactive, or had no release for 12 months; archived source projects
         id: online
+        if: ${{ !cancelled() }}   # also when the step before found something
         env:
           GH_TOKEN: ${{ github.token }}
         run: python3 config/scripts/check_supply_chain.py --online 2>&1 | tee "$RUNNER_TEMP/online.txt"
@@ -61,24 +65,26 @@ jobs:
         with:
           name: online
           path: ${{ runner.temp }}/online
-      - name: Open the replacement issue, or add to the open one (owner rule, 7 days)
+      - name: Open the replacement issue, or bring the open one up to date (owner rule, 7 days)
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          { echo "The weekly check found packages to replace. Name the replacement and its date within 7 days"
+          { echo "The daily check found packages to replace. Name the replacement and its date within 7 days"
             echo "(docs/security/supply-chain.json, discontinued_rule)."; echo; echo '```'; cat "$RUNNER_TEMP/online/online.txt"; echo '```'
           } > "$RUNNER_TEMP/issue.md"
-          open=$(gh issue list --repo "$GITHUB_REPOSITORY" --state open --search 'in:title "Replace packages flagged by the weekly check"' --json number --jq '.[0].number // empty')
+          open=$(gh issue list --repo "$GITHUB_REPOSITORY" --state open --search 'in:title "Replace packages flagged by the daily check"' --json number --jq '.[0].number // empty')
           if [ -n "$open" ]; then
-            gh issue comment "$open" --repo "$GITHUB_REPOSITORY" --body-file "$RUNNER_TEMP/issue.md"
+            gh issue edit "$open" --repo "$GITHUB_REPOSITORY" --body-file "$RUNNER_TEMP/issue.md"
           else
-            gh issue create --repo "$GITHUB_REPOSITORY" --title "Replace packages flagged by the weekly check ($(date -u +%F))" \
+            gh issue create --repo "$GITHUB_REPOSITORY" --title "Replace packages flagged by the daily check ($(date -u +%F))" \
               --body-file "$RUNNER_TEMP/issue.md"
           fi
 
   settings:   # the settings on GitHub are the written ones (docs/source-policy.json)
     # a pull request from a fork never gets the read login, so it skips this job instead of failing it
-    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+    if: >-
+      github.event.schedule != '17 3 * * 0,2-6' &&
+      (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
@@ -95,6 +101,7 @@ jobs:
           python3 config/scripts/check_settings.py --repo "$GITHUB_REPOSITORY"
 
   scorecard:   # OpenSSF Scorecard; the result stands on the Security page, nothing is published
+    if: github.event.schedule != '17 3 * * 0,2-6'
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     permissions:

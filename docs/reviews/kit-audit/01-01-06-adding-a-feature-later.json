@@ -1,7 +1,7 @@
 {
  "id": "kit-audit-01-01-06",
  "title": "Overall Flow › Adding a Feature Later",
- "version": "0.1.0-dev.12+answers-of-the-kit-audit",
+ "version": "0.1.0-dev.13+answers-of-the-kit-audit",
  "kit": "2.5.838",
  "checklist": "checklists/01_overview/01_overall-flow.json",
  "subtab": "06_adding-a-feature-later",
@@ -51,7 +51,7 @@
   {"id": "4.6", "status": "n/a", "before": [{"status": "pass", "proof": ["docs/reviews/kit-audit/github.json:11 | \"allow_squash_merge\": false"], "why": "squash merge is off, so the title rule and its pipeline check do not apply", "by": "tab01-1", "date": "2026-12-30", "commit": "6ae472dc0d8dd4477b0c3f5d7b1fbe4ec9e3e72a"}], "reason": "case-not-present", "proof": ["docs/reviews/kit-audit/github.json:11 | \"allow_squash_merge\": false"], "why": "the point begins with squash merge being on; it is off", "by": "builder", "date": "2026-12-30", "commit": "f9af204a5c819248d3fa906b16b6676bb5660185"},
   {"id": "5.1", "status": "fail", "proof": ["docs/reviews/kit-audit/github.json:20 | \"require_code_owner_review\": false", "CODEOWNERS:17 | @Adi-Mudi"], "why": "CODEOWNERS names owners for records folders, but the branch rules do not require their review", "by": "tab01-1", "date": "2026-12-30", "commit": "6ae472dc0d8dd4477b0c3f5d7b1fbe4ec9e3e72a", "root": "review-of-every-record-by-an-owner"},
   {"id": "5.2", "status": "fail", "why": "no record carries lastReviewed and owner, and no pipeline check reads them", "by": "tab01-1", "date": "2026-12-30", "commit": "6ae472dc0d8dd4477b0c3f5d7b1fbe4ec9e3e72a", "root": "review-of-every-record-by-an-owner"},
-  {"id": "5.3", "status": "fail", "proof": [".github/workflows/weekly.yml:64 | Open the replacement issue, or add to the open one"], "why": "the weekly job opens issues for old packages only, never for records past 90 days", "by": "tab01-1", "date": "2026-12-30", "commit": "6ae472dc0d8dd4477b0c3f5d7b1fbe4ec9e3e72a", "root": "review-of-every-record-by-an-owner"},
+  {"id": "5.3", "status": "open", "before": [{"status": "fail", "proof": [".github/workflows/weekly.yml:64 | Open the replacement issue, or add to the open one"], "why": "the weekly job opens issues for old packages only, never for records past 90 days", "by": "tab01-1", "date": "2026-12-30", "commit": "6ae472dc0d8dd4477b0c3f5d7b1fbe4ec9e3e72a", "root": "review-of-every-record-by-an-owner"}]},
   {"id": "5.4", "status": "fail", "why": "no check ties a lastReviewed change to a review approved by the record owner", "by": "tab01-1", "date": "2026-12-30", "commit": "6ae472dc0d8dd4477b0c3f5d7b1fbe4ec9e3e72a", "root": "review-of-every-record-by-an-owner"},
   {"id": "5.5", "status": "pass", "proof": ["Makefile:67 | $(PY) docs/reviews/requirements/gen_traceability.py --check", "Makefile:46 | $(PY) config/scripts/gen_api_client.py --check", ".github/workflows/code-checks.yml:65 | run: make check"], "why": "generated files are rebuilt and compared in make check, which every pull request runs", "by": "tab01-1", "date": "2026-12-30", "commit": "6ae472dc0d8dd4477b0c3f5d7b1fbe4ec9e3e72a"},
   {"id": "5.6", "status": "fail", "why": "version-check only validates documents that already carry a version, not every record", "by": "tab01-1", "date": "2026-12-30", "commit": "6ae472dc0d8dd4477b0c3f5d7b1fbe4ec9e3e72a", "root": "review-of-every-record-by-an-owner"},

@@ -2,7 +2,7 @@
  "id": "dk-bond-tracker-deployment-design",
  "kind": "deployment_design",
  "title": "Deployment design — DK Bond Tracker",
- "version": "0.7.4+only-what-the-owner-keeps",
+ "version": "0.7.5-dev.1+daily-search",
  "date": "2026-12-17",
  "author": "PM (Claude)",
  "status": "draft — PROVISIONAL (Developer approval at the final sign-off)",
@@ -167,7 +167,7 @@
    "segmentation": "adapted: the engine binds 127.0.0.1 only (no port reachable from the network), the database is a private file reachable only through the repository layer, and outbound calls go only to allow-listed hosts (integration S8-L2-3.17).",
    "certs_keys": "inventory: the APK release signing key of the old app is kept, so that the new app installs as an update (Developer 2026-12-20): certificate CN=DK Bond Tracker, SHA-256 64193af35c7c0d8ed79a8f8bd240127d56fe1e35f52b1d555dfa2237c71018c8, created 2026-11-14, valid to 2054-04-01, checked in the published APKs 1.0.8, 1.0.9 and 1.0.12; the four DKBT_RELEASE_* secrets exist in GitHub Actions; the Flutter scaffold still signs with the debug key until the release job is built (HO-SEC-05); the Google OAuth client ids (no expiry); no TLS certificates of ours.",
    "time": "one time source: the phone's network time (Android automatic time); logs use UTC; token expiry is checked against the same clock.",
-   "patching": "app dependencies: Dependabot weekly + security SLA 7 / 30 / 90 days (nfr compatibility_maintainability_2026_12.upkeep.freshness); runtime: CPython 3.13 inside security support to 2029-10 (design/backend/runtime-config/runtime-outline.json S10-L1-1.8); the phone OS is patched by its maker (outside our control, minSdk floor HO-NFR-01)."
+   "patching": "app dependencies: daily search for known weaknesses, Dependabot monthly + security SLA 3 / 7 / 30 / 90 days (nfr compatibility_maintainability_2026_12.upkeep.freshness); runtime: CPython 3.13 inside security support to 2029-10 (design/backend/runtime-config/runtime-outline.json S10-L1-1.8); the phone OS is patched by its maker (outside our control, minSdk floor HO-NFR-01)."
   },
   "baseline": {
    "per_env": "baseline = the release tag: pubspec.lock (Flutter / serious_python), requirements.lock with hashes (Python, design/backend/runtime-config/runtime-detail.json S10-L2-4.1), CPython 3.13, schema version (PRAGMA user_version), config.py constants, minSdk / targetSdk; debug and staging use the same locks with DKBT_BUILD different.",
@@ -607,7 +607,7 @@
    "changes": "after lock every change goes through change_control_2026_12 and updates the baseline (new version + lock-record entry).",
    "review_dates": "baseline audit: every release and quarterly; production access review: every 90 days; DR exercise: per release and at least every 90 days while releasing; this design: yearly (next 2027-12-17).",
    "measurement": "the first app release captures the first values of the five DORA measures and the release success rate in its release record, as the comparison baseline.",
-   "monitoring": "after lock: dependency vulnerabilities (Dependabot weekly + pip-audit / osv-scanner when wired), access (90-day review), backups (backup age shown, restore drills), signing key (offline backups, key life), drift (CI lock rebuilds) — reviewed by the Developer.",
+   "monitoring": "after lock: dependency vulnerabilities (daily osv-scanner in weekly.yml, Dependabot monthly), access (90-day review), backups (backup age shown, restore drills), signing key (offline backups, key life), drift (CI lock rebuilds) — reviewed by the Developer.",
    "relock": "a new platform or distribution (Play, iOS, a server), a new provider in the release path (CI, artifact host, signing service), a new environment, a new release type, a major incident (SEV1), a store policy change that binds the app, a lost signing key, or a revision of the S1–S21 standards this checklist cites (checked at the yearly review) reopens the lock."
   },
   "errors_avoided": {
