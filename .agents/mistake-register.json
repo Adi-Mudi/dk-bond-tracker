@@ -1,7 +1,7 @@
 {
  "id": "agent-mistake-register",
  "kind": "mistake_register",
- "version": "1.1.0+layout-lock",
+ "version": "1.1.1-dev.1+records-kept-as-json",
  "owner": "the Developer (AI owner); kept by Claude",
  "rule": "Only mistakes made by an AI agent; people's mistakes go to the retrospective. A mistake the Developer marks never again, every S1 and any mistake seen twice gets a guard in .agents/guards/ and a case in .agents/guard-tests/ before the next agent session. Sessions are named by the first 8 characters of the local session log; no secret and no personal data here.",
  "review": {
@@ -52,10 +52,10 @@
    "date": "2026-12-22",
    "class": "check skipped or weakened",
    "severity": "S2",
-   "what": "design/db/dictionary.md was regenerated for CR-022 but design/db/verification/config-audit.md, which records its fingerprint, was not; the stale record reached the pull request and the database check failed.",
+   "what": "design/db/dictionary.json was regenerated for CR-022 but design/db/verification/config-audit.json, which records its fingerprint, was not; the stale record reached the pull request and the database check failed.",
    "root_cause": "missing rule",
    "five_whys": [
-    "The pull request check failed: config-audit.md was stale.",
+    "The pull request check failed: config-audit.json was stale.",
     "It was stale: the agent did not run config_audit.py after gen_docs.py.",
     "It did not run it: make check, the agent's local check, does not run config_audit.py.",
     "make check lacks it: the database checks run only in the database workflow.",

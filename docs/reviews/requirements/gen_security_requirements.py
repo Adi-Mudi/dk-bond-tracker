@@ -3,16 +3,17 @@
 
 GENERATED: docs/planning/security-requirements.md from the ONE source, the locked security design:
 design/security/security-design.json (baseline plan SEC-01…SEC-20, overview, current alignment, data and transport,
-devsecops), design/security/asvs-l2.csv and masvs-l2.csv (tailoring), design/security/threat-model.json and risks.json,
-and design/db/governance/classification.csv (data inventory). Change the sources, never this file.
+devsecops), design/security/asvs-l2.json and masvs-l2.json (tailoring), design/security/threat-model.json and risks.json,
+and design/db/governance/classification.json (data inventory). Change the sources, never this file.
 
 Usage: python3 -B docs/reviews/requirements/gen_security_requirements.py [--check]
 """
-import csv
 import json
 import pathlib
 import re
 import sys
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[3] / "tools/records"))
+import record_text as rt
 
 ROOT = pathlib.Path(__file__).resolve().parents[3]
 SEC = ROOT / "design/security"
@@ -24,7 +25,7 @@ AREAS = [  # checklist area -> SEC ids whose statement covers it, and the design
     ("4.2 Session management", ["SEC-02", "SEC-15"], "identity_access_2026_12 (app lock timeout; loopback nonce per engine start)"),
     ("4.3 Authorization", ["SEC-01", "SEC-16"], "identity_access_2026_12; roles.json"),
     ("4.4 Data protection", ["SEC-01", "SEC-03", "SEC-04", "SEC-06", "SEC-12", "SEC-13", "SEC-14", "SEC-17"], "data_transport_2026_12; crypto-policy.json"),
-    ("4.5 Data classification scheme", [], "data_transport_2026_12.classification; design/db/governance/classification.csv (§1)"),
+    ("4.5 Data classification scheme", [], "data_transport_2026_12.classification; design/db/governance/classification.json (§1)"),
     ("4.6 API protection", ["SEC-05", "SEC-09", "SEC-18"], "application_api_2026_12"),
     ("4.7 Secrets", ["SEC-11", "SEC-19"], "devsecops_2026_12; identity_access_2026_12"),
     ("4.8 External calls and data collection", ["SEC-05", "SEC-14", "SEC-20"], "data_transport_2026_12; design/integration/"),
@@ -42,7 +43,7 @@ AUTH = [  # checklist groups 6 (authentication) and 7 (sessions) -> design field
     ("6.4 Breached-password check", ["NOTE:not applicable — no password is ever set"]),
     ("6.5 Login throttling", [f"{IA}.lockout"]),
     ("6.6 Phishing-resistant option", [f"{IA}.login_and_mfa", "NOTE:no account and no administrator exist; the app lock is bound to the phone, and Google sign-in happens on Google's own page in the system browser"]),
-    ("6.7 Account recovery", ["NOTE:not applicable — no account exists; a lost phone is covered by the backup and restore (design/security/backup-encryption.md)"]),
+    ("6.7 Account recovery", ["NOTE:not applicable — no account exists; a lost phone is covered by the backup and restore (design/security/backup-encryption.json)"]),
     ("6.8 Re-authentication for sensitive actions", [f"{IA}.privileged_actions"]),
     ("6.9 App sign-in standard", [f"{IA}.oauth"]),
     ("6.10 No account enumeration", ["NOTE:not applicable — no sign-in, sign-up or recovery endpoint exists"]),
@@ -222,7 +223,7 @@ def cell(v):
 
 
 def build():
-    s = json.loads((SEC / "security-design.json").read_text(encoding="utf-8"))
+    s = rt.load(SEC / "security-design.json")
     ov = s["overview_2026_12"]
     reqs = s["baseline_security_plan"]["sections"]["4_security_requirements"]["requirements"]
     ca = s["current_alignment_2026_12"]
@@ -239,11 +240,11 @@ def build():
             if any(re.search(r"(?<![\w-])" + re.escape(i) + r"(?![\w-])", body) for i in ids):
                 out.append(key.split("_", 1)[0])
         return out
-    asvs = list(csv.DictReader(open(SEC / "asvs-l2.csv", encoding="utf-8")))
-    masvs = list(csv.DictReader(open(SEC / "masvs-l2.csv", encoding="utf-8")))
-    tm = json.loads((SEC / "threat-model.json").read_text(encoding="utf-8"))
-    rk = json.loads((SEC / "risks.json").read_text(encoding="utf-8"))
-    cls = list(csv.DictReader(open(ROOT / "design/db/governance/classification.csv", encoding="utf-8")))
+    asvs = list(rt.rows(SEC / "asvs-l2.json"))
+    masvs = list(rt.rows(SEC / "masvs-l2.json"))
+    tm = rt.load(SEC / "threat-model.json")
+    rk = rt.load(SEC / "risks.json")
+    cls = list(rt.rows(ROOT / "design/db/governance/classification.json"))
     L = []
     a = L.append
     a("# Security requirements — DK Bond Tracker")
@@ -443,10 +444,10 @@ def build():
 def main():
     text = build()
     if "--check" in sys.argv:
-        ok = OUT.exists() and OUT.read_text(encoding="utf-8") == text
+        ok = OUT.exists() and rt.text(OUT) == text
         print("security requirements: " + ("current" if ok else "stale — run without --check"))
         return 0 if ok else 1
-    OUT.write_text(text, encoding="utf-8")
+    rt.save(OUT, text)
     print(f"security requirements written: {OUT.relative_to(ROOT)}")
     return 0
 

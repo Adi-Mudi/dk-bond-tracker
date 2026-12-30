@@ -1,6 +1,6 @@
 {
  "id": "implementation-step4-checklist-status",
- "version": "0.2.1-dev.1+one-issue-form",
+ "version": "0.2.1-dev.2+records-kept-as-json",
  "date": "2026-12-21",
  "checklist": "tools/workshop-kit/checklists/06_implementation/03_foundation.json",
  "counts": {
@@ -943,10 +943,10 @@
    "title": "ON-DEVICE STORE SELECTED",
    "status": "pass",
    "evidence": [
-    "design/db/adr/0001-engine-sqlite.md",
+    "design/db/adr/0001-engine-sqlite.json",
     "docs/adr/0013-secure-storage.json",
     "design/security/security-design.json",
-    "design/db/migration-plan.md"
+    "design/db/migration-plan.json"
    ],
    "note": ""
   },
@@ -2439,7 +2439,7 @@
    "title": "SCHEMA LOCK SIGNED",
    "status": "pass",
    "evidence": [
-    "design/db/schema-lock.md"
+    "design/db/schema-lock.json"
    ],
    "note": ""
   },
@@ -2484,7 +2484,7 @@
    "title": "CHANGESET NAMING RULE",
    "status": "pass",
    "evidence": [
-    "design/db/adr/0005-changelog-naming-on-device.md"
+    "design/db/adr/0005-changelog-naming-on-device.json"
    ],
    "note": "adapted: one folder vNNN per version with numbered files, because the phone's runner applies them by version number"
   },
@@ -2529,7 +2529,7 @@
    "title": "BASELINE HAS A ROLLBACK",
    "status": "n/a",
    "evidence": [
-    "design/db/migration-plan.md"
+    "design/db/migration-plan.json"
    ],
    "note": "released versions are never taken back on the phone: a fault is mended with a new version"
   },
@@ -2573,7 +2573,7 @@
    "title": "ENCODING, COLLATION AND TIME ZONE FIXED",
    "status": "pass",
    "evidence": [
-    "design/db/conventions.md"
+    "design/db/conventions.json"
    ],
    "note": ""
   },
@@ -2617,7 +2617,7 @@
    "title": "BASELINE TAGGED IN THE DATABASE",
    "status": "n/a",
    "evidence": [
-    "design/db/migration-plan.md"
+    "design/db/migration-plan.json"
    ],
    "note": "the phone keeps its version number in the file (user_version)"
   },
@@ -2639,7 +2639,7 @@
    "title": "AUDIT COLUMNS IN THE BASELINE",
    "status": "pass",
    "evidence": [
-    "design/db/conventions.md"
+    "design/db/conventions.json"
    ],
    "note": ""
   },
@@ -2650,7 +2650,7 @@
    "title": "PERSONAL-DATA COLUMNS MARKED",
    "status": "pass",
    "evidence": [
-    "design/db/governance/classification.csv"
+    "design/db/governance/classification.json"
    ],
    "note": "adapted: SQLite has no column comments, so the classes stand in this list"
   },
@@ -2661,7 +2661,7 @@
    "title": "DATA DICTIONARY GENERATED",
    "status": "pass",
    "evidence": [
-    "design/db/dictionary.md"
+    "design/db/dictionary.json"
    ],
    "note": ""
   },
@@ -2683,7 +2683,7 @@
    "title": "CONSTRAINT NAMES EXPLICIT",
    "status": "pass",
    "evidence": [
-    "design/db/conventions.md"
+    "design/db/conventions.json"
    ],
    "note": ""
   },
@@ -2694,7 +2694,7 @@
    "title": "REFERENCE DATA SEPARATE FROM SEEDS",
    "status": "pass",
    "evidence": [
-    "design/db/seed-data-plan.md"
+    "design/db/seed-data-plan.json"
    ],
    "note": "adapted: reference rows are in 040_seed_reference.sql; demo data is never in the changelog, so no contexts are needed"
   },
@@ -2705,7 +2705,7 @@
    "title": "VIEWS AND FUNCTIONS REPEATABLE",
    "status": "pass",
    "evidence": [
-    "design/db/migration-plan.md"
+    "design/db/migration-plan.json"
    ],
    "note": "adapted: views and triggers are written again by the version that changes them, because the phone's runner knows no runOnChange"
   },
@@ -2738,7 +2738,7 @@
    "title": "RELEASE TAG FOR ROLLBACK",
    "status": "n/a",
    "evidence": [
-    "design/db/migration-plan.md"
+    "design/db/migration-plan.json"
    ],
    "note": "the phone keeps its version number in the file (user_version)"
   },
@@ -2760,7 +2760,7 @@
    "title": "SEED CHANGESETS CARRY CONTEXTS",
    "status": "n/a",
    "evidence": [
-    "design/db/seed-data-plan.md"
+    "design/db/seed-data-plan.json"
    ],
    "note": "no demo or test data in the changelog, so no contexts are needed"
   },
@@ -2771,7 +2771,7 @@
    "title": "SYNTHETIC SEED DATA ONLY",
    "status": "pass",
    "evidence": [
-    "design/db/seed-data-plan.md"
+    "design/db/seed-data-plan.json"
    ],
    "note": ""
   },
@@ -2914,7 +2914,7 @@
    "title": "BACKUPS ON STAGING FROM DAY 1",
    "status": "partial",
    "evidence": [
-    "design/db/operations/backup-and-restore.md"
+    "design/db/operations/backup-and-restore.json"
    ],
    "note": "with the backup feature, step 7, after its encryption is proved (C6)"
   },
@@ -2936,7 +2936,7 @@
    "title": "ENCRYPTION AT REST ON",
    "status": "pass",
    "evidence": [
-    "design/db/operations/backup-and-restore.md"
+    "design/db/operations/backup-and-restore.json"
    ],
    "note": ""
   },
@@ -2947,7 +2947,7 @@
    "title": "POINT-IN-TIME RECOVERY PLANNED",
    "status": "n/a",
    "evidence": [
-    "design/db/operations/backup-and-restore.md"
+    "design/db/operations/backup-and-restore.json"
    ],
    "note": "whole-file backups only"
   },
@@ -2958,7 +2958,7 @@
    "title": "BACKUP RETENTION RECORDED",
    "status": "pass",
    "evidence": [
-    "design/db/operations/backup-and-restore.md"
+    "design/db/operations/backup-and-restore.json"
    ],
    "note": ""
   },
@@ -2980,7 +2980,7 @@
    "title": "BACKFILL PATTERN READY",
    "status": "n/a",
    "evidence": [
-    "design/db/migration-plan.md"
+    "design/db/migration-plan.json"
    ],
    "note": "no table comes near one million rows"
   },
@@ -3013,7 +3013,7 @@
    "title": "LOCK TABLE LEFT HELD",
    "status": "n/a",
    "evidence": [
-    "design/db/migration-plan.md"
+    "design/db/migration-plan.json"
    ],
    "note": "the phone's own runner works in one transaction and keeps no lock table"
   },
@@ -3024,7 +3024,7 @@
    "title": "COLLATION DIFFERS PER ENVIRONMENT",
    "status": "pass",
    "evidence": [
-    "design/db/conventions.md"
+    "design/db/conventions.json"
    ],
    "note": ""
   },
@@ -3046,7 +3046,7 @@
    "title": "UNTAGGED PERSONAL DATA",
    "status": "pass",
    "evidence": [
-    "design/db/governance/classification.csv"
+    "design/db/governance/classification.json"
    ],
    "note": ""
   },
@@ -3057,7 +3057,7 @@
    "title": "UNNAMED CONSTRAINTS",
    "status": "pass",
    "evidence": [
-    "design/db/conventions.md"
+    "design/db/conventions.json"
    ],
    "note": ""
   },
@@ -3497,7 +3497,7 @@
    "title": "RETENTION CHECK FAILS THE PULL REQUEST",
    "status": "partial",
    "evidence": [
-    "design/db/governance/retention-and-erasure.md"
+    "design/db/governance/retention-and-erasure.json"
    ],
    "note": "the list exists; the check comes in step 6"
   },
@@ -4655,7 +4655,7 @@
    "title": "READINESS CHECKLIST RUN",
    "status": "partial",
    "evidence": [
-    "design/db/operations/readiness-checklist.md"
+    "design/db/operations/readiness-checklist.json"
    ],
    "note": "before the first release, step 19"
   },
@@ -4721,7 +4721,7 @@
    "title": "RESTORE EXERCISED",
    "status": "partial",
    "evidence": [
-    "design/db/operations/backup-and-restore.md"
+    "design/db/operations/backup-and-restore.json"
    ],
    "note": "with the backup feature, step 7"
   },

@@ -15,6 +15,8 @@ import sys
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "tools/versioning"))
 from check_locks import file_hash  # noqa: E402  the released form (no -dev.N), the same hash the lock check takes
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[2] / "tools/records"))
+import record_text as rt
 BASE = ROOT / "design/backend"
 OUT = BASE / "output-gate/evidence-manifest.json"
 # checklist-audit/ is left out: audit briefs are instructions, not design artifacts
@@ -27,7 +29,7 @@ def pinned_by():
     def order(lock):   # v0.10.0 comes after v0.9.0: compare the version numbers, not the text
         return [int(n) if n.isdigit() else n for n in re.split(r"(\d+)", lock.name)]
     for lock in sorted((BASE / "locks").glob("*.json"), key=order):
-        data = json.loads(lock.read_text())
+        data = rt.load(lock)
         for rec in data.get("records", []):
             pins[str(pathlib.Path(rec["path"]))] = f"locks/{lock.name}"
     return pins
@@ -38,7 +40,7 @@ def row(path, pins):
     version, date = None, None
     if path.suffix == ".json":
         try:
-            data = json.loads(path.read_text())
+            data = rt.load(path)
         except ValueError:
             data = {}
         if isinstance(data, dict):
@@ -78,10 +80,10 @@ def build():
 def main():
     text = json.dumps(build(), ensure_ascii=False, indent=2) + "\n"
     if "--check" in sys.argv:
-        ok = OUT.exists() and OUT.read_text() == text
+        ok = OUT.exists() and rt.text(OUT) == text
         print("evidence manifest: " + ("fresh" if ok else "STALE — re-run gen_evidence_manifest.py"))
         return 0 if ok else 1
-    OUT.write_text(text)
+    rt.save(OUT, text)
     print(f"evidence manifest written: {json.loads(text)['count']} artifacts")
     return 0
 

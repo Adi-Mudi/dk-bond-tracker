@@ -2,7 +2,7 @@
  "id": "dk-bond-tracker-deployment-design",
  "kind": "deployment_design",
  "title": "Deployment design — DK Bond Tracker",
- "version": "0.7.5-dev.2+no-public-symbols",
+ "version": "0.7.5-dev.3+records-kept-as-json",
  "date": "2026-12-17",
  "author": "PM (Claude)",
  "status": "draft — PROVISIONAL (Developer approval at the final sign-off)",
@@ -119,7 +119,7 @@
   "delivery_measures": "design/nfr/nfr-design.json compatibility_maintainability_2026_12.upkeep.delivery: deployment frequency on ready; change lead time ≤ 1 day for small changes; change failure rate target 0 (a release losing data or failing a Must NFR); failed-release recovery ≤ 1 day by a roll-forward release; release success rate = releases installed without a fix release / all releases, target ≥ 90 %. Measured from the GitHub Releases and Actions history. Rework rate (DORA's fifth metric) = fix or roll-forward releases made to repair a previous release, as a share of all app releases in the quarter; tracked only to improve the process, never to rank anyone.",
   "release_review": "every failed or emergency release gets an Issues & Gate record with cause and actions, tracked to closure (security incident post_mortem_rotation).",
   "communication": "before: release notes in the GitHub Release (CHANGELOG entry); during: nothing to tell (no service outage); after: the in-app update check shows the new version (About / update modal); stakeholders = the owner.",
-  "operator_readiness": "runbooks exist before the first release: design/db/operations/runbooks.md, design/backend/integrations/integration-runbook.json, design/backend/auth-security/incident-runbook.json; the operator (owner) installs and updates through the update modal and GitHub Releases — no extra training needed.",
+  "operator_readiness": "runbooks exist before the first release: design/db/operations/runbooks.json, design/backend/integrations/integration-runbook.json, design/backend/auth-security/incident-runbook.json; the operator (owner) installs and updates through the update modal and GitHub Releases — no extra training needed.",
   "review_cadence": "this design is reviewed yearly (next 2027-12-17) and on any platform change (Play publication, a server, iOS); version history = git history + the version line.",
   "model": "push pipeline: GitHub Actions builds, signs and publishes; the owner pulls the APK by installing it. GitOps does not apply (no cluster or declarative runtime state).",
   "golden_path": "commit on contract-upgrade → PR into feat → CI green → merge → release.yml tags VERSION+suffix and publishes the GitHub Release → (app releases) the Android release job builds the APK once, signs it with the release key, verifies the signature and attaches it → the owner installs it. The Android release job is not wired yet (HO-SEC-06 (4)); deviations are recorded in the release notes.",
@@ -145,7 +145,7 @@
   },
   "data_access": {
    "prod_copy": "copying the owner's real data to Staging needs the owner's written approval in an Issues & Gate record, uses a backup restore with amounts and broker references replaced (masked) before use, is logged, and the staging app is cleared after the test.",
-   "location": "all data on the owner's phone in India; the encrypted backup in the owner's own Google Drive (off until its proofs pass); the repository and Actions on GitHub (no personal data); matches the residency note in design/db/governance/retention-and-erasure.md S9-2.3.",
+   "location": "all data on the owner's phone in India; the encrypted backup in the owner's own Google Drive (off until its proofs pass); the repository and Actions on GitHub (no personal data); matches the residency note in design/db/governance/retention-and-erasure.json S9-2.3.",
    "privileged": "production \"admin\" = the phone owner (device unlock + app lock); no remote admin access exists; GitHub and Google Cloud console access use the Developer's own accounts with 2-step verification; no shared accounts."
   },
   "platform": {
@@ -155,7 +155,7 @@
    "iac": "not applicable: no infrastructure; the closest items — GitHub workflows and repository settings — are code in .github/ reviewed by PR (settings: HO-DEP-02).",
    "backing_services": "the database is a file path from config (DKBT_DATA_DIR/bonds.db) and vendors are base URLs from the allow-list (design/backend/runtime-config/runtime-outline.json S10-L1-1.6); no cache, queue or mail server.",
    "provider": "hosting provider = GitHub (repository, Actions, Releases) under GitHub's terms; shared responsibility: GitHub runs the runners and storage, the Developer owns workflow code, secrets and access; exit plan: the repository is plain git, builds can run locally with the same scripts, releases can move to another host.",
-   "capacity": "GitHub Actions free-tier minutes and storage are far above use (CI ≤ 15 min per PR, NFR-MNT-004); on the phone: storage forecast ≈ 48.6 MB database (design/db/operations/topology.md), SQLITE_FULL runbook.",
+   "capacity": "GitHub Actions free-tier minutes and storage are far above use (CI ≤ 15 min per PR, NFR-MNT-004); on the phone: storage forecast ≈ 48.6 MB database (design/db/operations/topology.json), SQLITE_FULL runbook.",
    "policy_as_code": "not applicable: no infrastructure; workflow policies are checked by CI (version check, structure check) and pinned actions (HO-SEC-06).",
    "preview": "not used: no server environments to create per branch; PR checks run in CI.",
    "carbon": "not applicable: no hosting region chosen (no server)."
@@ -171,7 +171,7 @@
   },
   "baseline": {
    "per_env": "baseline = the release tag: pubspec.lock (Flutter / serious_python), requirements.lock with hashes (Python, design/backend/runtime-config/runtime-detail.json S10-L2-4.1), CPython 3.13, schema version (PRAGMA user_version), config.py constants, minSdk / targetSdk; debug and staging use the same locks with DKBT_BUILD different.",
-   "benchmark": "secure settings from a named benchmark: OWASP MASVS v2.1 L2 (design/security/masvs-l2.csv) for the app and the security design's Android settings (allowBackup=false, network security config, recent-apps preview hidden (setRecentsScreenshotEnabled(false), Android 13+)); deviations recorded there (W-01 resilience waived). CIS benchmarks do not apply (no servers).",
+   "benchmark": "secure settings from a named benchmark: OWASP MASVS v2.1 L2 (design/security/masvs-l2.json) for the app and the security design's Android settings (allowBackup=false, network security config, recent-apps preview hidden (setRecentsScreenshotEnabled(false), Android 13+)); deviations recorded there (W-01 resilience waived). CIS benchmarks do not apply (no servers).",
    "least_functionality": "release build: DEBUG_TOOLS off, ENGINE_LOG_LEVEL ignored, no debug endpoints (the contract has none), engine bound to 127.0.0.1, no exported components beyond the launcher (HO-SEC-04 manifest review), cleartext only to loopback.",
    "previous": "the last known-good release stays available as a GitHub Release asset with its tag and locks; it can be rebuilt from the tag. It cannot be installed over a newer version (Android downgrade rule) — it is kept for rebuilds and comparison.",
    "config_items": "configuration items with name, owner (the Developer) and location: config.py, pubspec.yaml / .lock, requirements.lock, build.gradle.kts, AndroidManifest.xml, network_security_config.xml, the db changelog, .github/workflows/*, Actions secret names (RELEASE_KEYSTORE, …), OAuth client ids.",
@@ -184,7 +184,7 @@
    "controlled": "config values are code (config.py, gradle, manifest) changed only by PR, review and a new APK — nothing is edited on a device."
   },
   "drift": {
-   "detection": "adapted: an installed app cannot drift from its APK. At start the engine compares PRAGMA user_version with the schema version it was built for and refuses a newer or damaged database (design/db/operations/runbooks.md); only then does getHealth answer 200 with {status, version} — version = the contract info.version (contracts/openapi.yaml getHealth). CI rebuilds from the hash locks, so a lock drift fails the build.",
+   "detection": "adapted: an installed app cannot drift from its APK. At start the engine compares PRAGMA user_version with the schema version it was built for and refuses a newer or damaged database (design/db/operations/runbooks.json); only then does getHealth answer 200 with {status, version} — version = the contract info.version (contracts/openapi.yaml getHealth). CI rebuilds from the hash locks, so a lock drift fails the build.",
    "audit": "baselines reviewed at every release and quarterly with the NFR review.",
    "unauthorized": "an unapproved change can only arrive by a merge to feat; any such commit is reverted or raised as an Issues & Gate record within 1 day.",
    "status_accounting": "per environment: About shows the installed APP_VERSION (one version for the APK, which bundles the shell and the engine — contracts/schemas/about.json) and getHealth reports the contract version (info.version); the baseline for that version is its release tag; the contract baseline and the lock records list the approved versions.",
@@ -249,7 +249,7 @@
   {
    "id": "HO-DEP-08",
    "to": "DB lane + back-end implementation (first v002 migration)",
-   "item": "Wire the v002+ migration rehearsal into CI or the release PR: run each new version on the heavy fixture and a 12-month copy, compare row counts and checksums before and after, record time and result (design/db/migration-plan.md).",
+   "item": "Wire the v002+ migration rehearsal into CI or the release PR: run each new version on the heavy fixture and a 12-month copy, compare row counts and checksums before and after, record time and result (design/db/migration-plan.json).",
    "status": "open",
    "raised": "2026-12-17"
   }
@@ -435,12 +435,12 @@
    "critical_path": "critical fix path: an emergency patch release (change_control_2026_12.policy.types) + the update modal on next app open; no forced immediate update (no server to enforce a minimum version) — the owner is told directly (one user)."
   },
   "migrations": {
-   "tested_backup": "today: CI (db-migrate.yml) runs every migration on an empty database — Liquibase validate / update and the phone runner, compared by schema fingerprint. Designed for every v002+ version: a rehearsal on the heavy load (p3_workload.py / p8_measure.py) and on a copy of a 12-month database, time and result in the PR (design/db/migration-plan.md), plus the staging phone with synthetic data. Restore point: the release notes tell the owner to make a backup first; an automatic local copy of bonds.db before a migration is not designed yet — HO-DEP-07.",
-   "repeatable": "forward migrations run by schema version (PRAGMA user_version) per folder db/on-device/vNNN, each folder one atomic upgrade (design/db/adr/0005), recorded by the version number (the ledger); today 0 errors on an empty database in CI; the run on a populated / heavy copy is required for every v002+ (design/db/migration-plan.md) and is not wired yet (only v001 exists).",
+   "tested_backup": "today: CI (db-migrate.yml) runs every migration on an empty database — Liquibase validate / update and the phone runner, compared by schema fingerprint. Designed for every v002+ version: a rehearsal on the heavy load (p3_workload.py / p8_measure.py) and on a copy of a 12-month database, time and result in the PR (design/db/migration-plan.json), plus the staging phone with synthetic data. Restore point: the release notes tell the owner to make a backup first; an automatic local copy of bonds.db before a migration is not designed yet — HO-DEP-07.",
+   "repeatable": "forward migrations run by schema version (PRAGMA user_version) per folder db/on-device/vNNN, each folder one atomic upgrade (design/db/adr/0005), recorded by the version number (the ledger); today 0 errors on an empty database in CI; the run on a populated / heavy copy is required for every v002+ (design/db/migration-plan.json) and is not wired yet (only v001 exists).",
    "order": "adapted: there is no deploy window with old code running — the app and its migrations ship as one unit, the old engine stops before the new one starts, and the new engine migrates before serving; expand-contract across versions is still used for data that later releases depend on (DB lane rules), but no old code ever reads the new schema.",
    "one_off": "deviation (recorded): migrations run inside engine start-up, before the port opens (design/backend/runtime-config/runtime-detail.json readiness), because a phone app has no separate admin process; the same release and config are used and the step is atomic per version.",
-   "big_tables": "not applicable at this size: the largest table is ≈ 30,000 rows at 10 years (design/db/physical/P8_measured_baseline.md); a migration is one transaction well under the start-up budget (≤ 10 s, NFR-REL-005).",
-   "verified": "after migrating, the engine runs quick_check and foreign_key_check before serving (design/db/operations/runbooks.md); CI compares the schema fingerprint of the two runners on an empty database. Row-count / checksum comparison before and after a migration on populated data is part of the v002+ rehearsal (design/db/migration-plan.md) — not wired yet (HO-DEP-08)."
+   "big_tables": "not applicable at this size: the largest table is ≈ 30,000 rows at 10 years (design/db/physical/P8_measured_baseline.json); a migration is one transaction well under the start-up budget (≤ 10 s, NFR-REL-005).",
+   "verified": "after migrating, the engine runs quick_check and foreign_key_check before serving (design/db/operations/runbooks.json); CI compares the schema fingerprint of the two runners on an empty database. Row-count / checksum comparison before and after a migration on populated data is part of the v002+ rehearsal (design/db/migration-plan.json) — not wired yet (HO-DEP-08)."
   },
   "zero_downtime": {
    "contracts": "adapted: the app and engine ship together, so no older app talks to a newer engine during a rollout; the contract still follows SemVer with the 12-month deprecation window (contracts/changelog.json rules), which governs any later separation.",
@@ -453,7 +453,7 @@
    "flag_changes": "flags are build-time constants: turning one on or off is a code change through change control (PR, review, release) — logged in git."
   },
   "errors_avoided": {
-   "big_bang_migration": "by rule: across versions the DB lane uses expand → backfill → contract (add new columns / tables first, fill them, drop the old ones only in a later version after the app no longer reads them — design/db/migration-plan.md \"Existing user data in v002+\"), each version is atomic, refuses newer or damaged files, and the owner is told to back up first. Designed, not yet exercised: the v002+ heavy-load and 12-month-copy rehearsal and the staging run (HO-DEP-08).",
+   "big_bang_migration": "by rule: across versions the DB lane uses expand → backfill → contract (add new columns / tables first, fill them, drop the old ones only in a later version after the app no longer reads them — design/db/migration-plan.json \"Existing user data in v002+\"), each version is atomic, refuses newer or damaged files, and the owner is told to back up first. Designed, not yet exercised: the v002+ heavy-load and 12-month-copy rehearsal and the staging run (HO-DEP-08).",
    "all_users_day_one": "the one user installs only after the staging pass; there is no larger audience to stage"
   }
  },
@@ -461,12 +461,12 @@
   "note": "Rollback, Recovery & Verification (checklist 10 subtab 6), 2026-12-17 — PROVISIONAL. Recovery targets and analysis live in design/nfr/nfr-design.json reliability_2026_12 (BIA, RPO / RTO, FMEA, backup — Drive off until the proofs of SEC-P7 pass); this section adds the release-specific way back and the post-release checks. Key fact: Android blocks an APK downgrade without uninstall, so the way back from a bad release is roll forward.",
   "rollback": {
    "method": "per strategy (ADR-DEP-0001): no redeploy of the previous APK (Android refuses a lower versionCode without uninstall, which deletes the data); the way back = a fix (roll-forward) release built from the last good code with a higher versionCode; for data: restore from the backup (local now, Drive once the flag DRIVE_BACKUP is on).",
-   "script": "migrations are forward-only; a reverse script does not exist by design (design/db/migration-plan.md \"forward-only\"); the restore point instead is the pre-migration copy (HO-DEP-07) or the owner's backup taken before the update (release notes).",
+   "script": "migrations are forward-only; a reverse script does not exist by design (design/db/migration-plan.json \"forward-only\"); the restore point instead is the pre-migration copy (HO-DEP-07) or the owner's backup taken before the update (release notes).",
    "trigger": "roll forward (fix release) is triggered by: a failed start after the update (getHealth not 200 within 15 s twice), any data-integrity check failing (quick_check / foreign_key_check), a crash in a tier-1 journey, or a Must NFR failing in the 7-day observation; decision within 1 day (failed-release recovery target).",
    "rehearsed": "per release type the fix-forward path is the normal release path (rehearsed by every release on staging); the restore path is rehearsed on staging at each release that migrates (restore drill, design/nfr/nfr-design.json reliability_2026_12.readiness.drills) — first timed run at the first app release.",
    "fix_forward": "written: owner = the Developer; path = emergency change (change_control_2026_12.policy.types) → patch release with higher versionCode → owner installs; data repaired from the backup if needed.",
    "previous_kept": "the previous release's APK, tag and locks stay on GitHub Releases, so its code can be rebuilt with a higher versionCode as the fix release; the APK itself cannot be reinstalled over the newer one.",
-   "data_safe": "within one version upgrade the old engine never runs again (no downgrade); across versions expand → backfill → contract keeps data readable by the code that still needs it (design/db/migration-plan.md); a newer database is refused by an older engine instead of being damaged.",
+   "data_safe": "within one version upgrade the old engine never runs again (no downgrade); across versions expand → backfill → contract keeps data readable by the code that still needs it (design/db/migration-plan.json); a newer database is refused by an older engine instead of being damaged.",
    "config_infra": "config is code in the APK (rolled forward with the app); workflows are reverted by commit; repository settings (branch / tag protection, HO-DEP-02) are reverted in GitHub Settings; Actions secrets are replaced through the incident runbook; no infrastructure exists."
   },
   "decision": {
@@ -478,7 +478,7 @@
   "business": {
    "bia": "design/nfr/nfr-design.json reliability_2026_12.inputs.bia (impact over time; tiers) — MTD 1 day for the app, signed PROVISIONAL with the Developer.",
    "rto_rpo": "design/nfr/nfr-design.json reliability_2026_12.availability.rpo_rto: RPO 0 committed writes on a crash, off-device RPO = last Drive backup (unbounded while the flag DRIVE_BACKUP is off); RTO restart ≤ 10 s, restore ≤ 5 min — all shorter than the 1-day MTD.",
-   "plan": "contingency plan = this section + design/nfr/nfr-design.json reliability_2026_12.readiness (severity, runbooks) + design/backend/auth-security/incident-runbook.json + design/db/operations/runbooks.md; roles: the Developer (incident lead, communications, scribe — one person), contacts: vendor contacts in the integration vendor rows; order of recovery below.",
+   "plan": "contingency plan = this section + design/nfr/nfr-design.json reliability_2026_12.readiness (severity, runbooks) + design/backend/auth-security/incident-runbook.json + design/db/operations/runbooks.json; roles: the Developer (incident lead, communications, scribe — one person), contacts: vendor contacts in the integration vendor rows; order of recovery below.",
    "scenarios": [
     {
      "scenario": "phone lost / reset",
@@ -521,14 +521,14 @@
    "major_incident": "major incident = SEV1 (design/nfr/nfr-design.json reliability_2026_12.readiness.severity); roles incident lead, communications and scribe are all the Developer; escalation to vendors through their published contacts."
   },
   "backup_dr": {
-   "rpo": "local writes: RPO 0 by atomic commits (WAL); off-device: the encrypted Drive backup, at most once a day when something changed and on Back up now (design/db/operations/backup-and-restore.md) — off until the proofs of SEC-P7 pass, so today there is no off-device copy.",
+   "rpo": "local writes: RPO 0 by atomic commits (WAL); off-device: the encrypted Drive backup, at most once a day when something changed and on Back up now (design/db/operations/backup-and-restore.json) — off until the proofs of SEC-P7 pass, so today there is no off-device copy.",
    "restore_test": "test_p5_storage.py restores a snapshot on every db-migrate CI run (.github/workflows/db-migrate.yml, triggered by changes to db/, design/db/, tools/drawdb/); the device restore drill runs per release and at least every 90 days while releasing, timed against RTO 5 min (first run at the first app release).",
    "redundancy": "not applicable: no instances; availability is local (no failover target in the NFRs).",
    "secure_state": "after an incident the app is rebuilt from the baseline tag (locks + signed APK) and verified (signature, getHealth, integrity checks) before the owner uses it again.",
    "exercises": "restore and kill drills per release (≥ every 90 days); this plan is updated after each drill and each major change.",
    "coverage": "bonds.db (the one data store) by the encrypted backup (off until its proofs pass); config = code in git; the release keystore: two offline backups held by the Developer (HO-DEP-03); no uploaded files or infrastructure state exist. Retention: Drive backup — the last three, and the newest of an earlier installation (BK-6); pre-migration copy — the last one (HO-DEP-07); code and config — git history for the life of the product; keystore backups — for the life of the key.",
    "immutable_access": "not met: the Drive copy (when enabled) is deletable by the owner's Google account; the keystore backups are offline. A separate-credential immutable copy of the user data is not designed — accepted for a personal app (recorded).",
-   "integrity": "each backup carries a SHA-256 checked on restore (design/db/operations/backup-and-restore.md); a 7-day integrity check of stored backups is not designed (each upload is checked against the checksum of Google Drive) — recorded gap.",
+   "integrity": "each backup carries a SHA-256 checked on restore (design/db/operations/backup-and-restore.json); a 7-day integrity check of stored backups is not designed (each upload is checked against the checksum of Google Drive) — recorded gap.",
    "alternate_site": "backups: the owner's Google Drive (another location, when enabled); processing: any Android phone with the app installed — no second site needed for RTO.",
    "dependency_recovery": "outside dependencies recover on their own (sources, Gmail, GitHub — no SLA); the app keeps working on local data; Google identity: reconnect Gmail (incident runbook); no DNS or payment provider.",
    "immutable_copy": "not met: no immutable or offline copy of the user data (3-2-1-1-0) — accepted for a personal app; the keystore has offline copies.",
@@ -549,7 +549,7 @@
    "slo_check": "the 7-day observation compares the release's local metrics and the NFR targets with the previous release; a drop counts as a failed release (fix forward)."
   },
   "handover": {
-   "operations": "runbooks (design/db/operations/runbooks.md, integration-runbook, design/backend/auth-security/incident-runbook.json), local monitoring, on-call (the Developer) and the owner (same person) ready before the first release.",
+   "operations": "runbooks (design/db/operations/runbooks.json, integration-runbook, design/backend/auth-security/incident-runbook.json), local monitoring, on-call (the Developer) and the owner (same person) ready before the first release.",
    "early_life": "adapted: the Developer gives early-life support for the 7-day observation window (the checklist asks 14 days — the window is shorter because there is one user and every signal is local; extended to 14 days for a release that migrates data).",
    "dora": "the five DORA measures — deployment frequency, change lead time, change fail rate, failed-deployment recovery time and rework rate — are defined in overview_2026_12.delivery_measures (plus release success rate), measured from GitHub Releases and Actions, and tracked to improve, not to rank people.",
    "closed": "the Developer closes the release once the observation window ends and acceptance is confirmed — recorded as a line in the release verification record, which is not in place yet (HO-DEP-06).",
@@ -570,7 +570,7 @@
    "baseline": "baseline per environment = the release tag + locks (environments_2026_12.baseline); no app release tag exists yet — the first app release sets it.",
    "access": "designed: only the release job publishes, keystore only in its secrets; not enforced yet (HO-DEP-02, HO-DEP-03, HO-SEC-06 (4)).",
    "monitoring": "on-device logs and daily metrics are designed (errors-logs, integration S8-L6) but not built (no engine code); the Observability design (checklist 11) is not done — condition.",
-   "oncall_runbooks": "on-call = the Developer; runbooks exist (design/db/operations/runbooks.md, integration-runbook.json, incident-runbook.json) but none was followed once by someone other than the author — condition (first release drill).",
+   "oncall_runbooks": "on-call = the Developer; runbooks exist (design/db/operations/runbooks.json, integration-runbook.json, incident-runbook.json) but none was followed once by someone other than the author — condition (first release drill).",
    "upstream_locks": "locked (PROVISIONAL): Contract (contracts/locks/contract-baseline.json), Security (design/security/risks.json lock_record), Integration (design/integration/lock-record.json), Non-functional (design/nfr/lock-record.json), Database (db-baseline-1.1.0), Back end (design/backend/be-lock.json). Not yet: Observability (checklist 11) and System Architecture (checklist 02) — condition."
   },
   "evidence": {

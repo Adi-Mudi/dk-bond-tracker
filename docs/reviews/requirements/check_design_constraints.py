@@ -11,10 +11,11 @@
 
 Usage: python3 -B docs/reviews/requirements/check_design_constraints.py
 """
-import json
 import pathlib
 import re
 import sys
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[3] / "tools/records"))
+import record_text as rt
 
 ROOT = pathlib.Path(__file__).resolve().parents[3]
 DOC = ROOT / "docs/planning/design-constraints.md"
@@ -34,7 +35,7 @@ def table(text, heading):
 
 def main():
     errs = []
-    t = DOC.read_text(encoding="utf-8")
+    t = rt.text(DOC)
     vdate = re.search(r"\| Version \| \S+ · (\d{4})-(\d{2}-\d{2})", t)
     global CAP
     CAP = f"{int(vdate.group(1)) + 1}-{vdate.group(2)}" if vdate else "9999-12-31"
@@ -66,7 +67,7 @@ def main():
                 errs.append(f"{r['ID']}: {k} is empty")
     if len(ids) != len(set(ids)):
         errs.append("duplicate DC ids")
-    cl = json.loads((ROOT / "tools/workshop-kit/checklists/04_requirements/05_design-constraints.json").read_text(encoding="utf-8"))
+    cl = rt.load(ROOT / "tools/workshop-kit/checklists/04_requirements/05_design-constraints.json")
     want = [c["id"] for L in cl["subtabs"][0]["levels"] for g in L["groups"] if g["group"] in (4, 5) for c in g["checkpoints"]]
     _, src = table(t, "## 4. Source checklist")
     _, src2 = table(t, "## 4b. Source checklist")

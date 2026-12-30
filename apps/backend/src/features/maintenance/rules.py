@@ -1,4 +1,4 @@
-"""Pure rules of the first start and the old-app import (FEAT-236; design/db/operations/legacy-import.md §3, §4).
+"""Pure rules of the first start and the old-app import (FEAT-236; design/db/operations/legacy-import.json §3, §4).
 
 No database and no files here: values in, values out."""
 

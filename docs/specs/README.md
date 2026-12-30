@@ -77,11 +77,11 @@ A table with these rows, in this order:
 The scaffold reads only locked or living sources and never invents a value:
 
 - **Front end:** the page and board of the feature inventory; components and their states from `docs/planning/feature-component-map.csv` and `docs/planning/component-inventory.csv`.
-- **Contract:** the operations of the locked back-end coverage (`design/backend/inputs/coverage.csv`), with method, path and response codes read from `contracts/openapi.yaml`.
+- **Contract:** the operations of the locked back-end coverage (`design/backend/inputs/coverage.json`), with method, path and response codes read from `contracts/openapi.yaml`.
 - **Database:** the tables and CRUD letters of the coverage, all in the locked schema `design/db/schema.sql`; a migration is "no" unless the feature adds a table or column.
 - **Back end:** the services of the coverage; every write is one transaction (NFR-CAP-002); every call passes the nonce guard (SEC-15) and the service rules.
-- **Privacy:** the personal-data columns of `design/db/governance/classification.csv` among the feature's tables.
-- **Domain entities:** the glossary term of each table in `design/db/coverage/entities.csv`.
+- **Privacy:** the personal-data columns of `design/db/governance/classification.json` among the feature's tables.
+- **Domain entities:** the glossary term of each table in `design/db/coverage/entities.json`.
 - **Observability:** `request_summary` for each operation, plus the gateway events when the feature calls outside (`design/backend/errors-logs/errors-detail.json` event catalog).
 - **Security, NFR, interface and constraint IDs:** by the rules `SEC_RULES`, `NFR_RULES`, `IR_RULES` and `DC_RULES` in the scaffold (for example: a feature that calls the public sources gets SEC-05, SEC-14, SEC-20, IR-003, DC-010, DC-019). The author checks every derived ID in pass 1 and may add one with a reason; the lint reports a derived ID that is missing.
 
@@ -94,10 +94,10 @@ The scaffold reads only locked or living sources and never invents a value:
 5. **Criteria that do not apply.** Copy and localisation, defaults, lists (sort, filters, page size, empty and end of list), notifications (trigger, recipient, content, opt-out), destructive actions (confirmation or undo) and system behaviour — each answered, or "none" with the reason.
 6. Criteria are written in pass 2, before any code of the feature exists (README rule 10).
 7. **Shape of one criterion** (functional and cross-cutting alike). One sentence with a named starting state, the actor in active voice and the action; each outcome after "then" is numbered (1), (2), … and is separately pass or fail; each outcome is something the owner sees or a tester measures. Numbers carry their unit and population (for example "within 30 seconds, for every Fetch"). No slash between words — write "and" or "or" (a slash inside quoted screen copy is kept as the screen shows it). No outcome is only a negative: a "no …" outcome sits beside a positive one.
-8. **Data line.** Every acceptance criterion (AC) ends with "Data:" and the data elements it reads or writes — the element ID of `design/db/coverage/data-requirements-inventory.csv`, the action (C, R, U or D) and the rule ID — or "none" with the reason; the §7 "Data per criterion" row of the criterion repeats that text exactly.
+8. **Data line.** Every acceptance criterion (AC) ends with "Data:" and the data elements it reads or writes — the element ID of `design/db/coverage/data-requirements-inventory.json`, the action (C, R, U or D) and the rule ID — or "none" with the reason; the §7 "Data per criterion" row of the criterion repeats that text exactly.
 
 9. **Classify before writing.** Can a test pass or fail on it? → functional (a requirement here). Does it carry a number or a quality word? → non-functional (the NFR document). Does it talk to something the app does not own? → interface (the contract and the interface inventory). Is it a forced limit? → constraint (the design-constraints registry). Still unsure → write it as functional and mark it "flagged for review" in §9.
-10. **Business rules** are not hidden in one screen: they live once in the global catalog (`design/db/coverage/business-rules.csv`, core data rules DBC-nn) and §4 lists the ones the feature obeys.
+10. **Business rules** are not hidden in one screen: they live once in the global catalog (`design/db/coverage/business-rules.json`, core data rules DBC-nn) and §4 lists the ones the feature obeys.
 
 ## 6. How to write §3 Edge cases
 

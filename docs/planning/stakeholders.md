@@ -4,7 +4,7 @@
 |---|---|
 | Version | 0.1.1 · 2026-12-28 · PROVISIONAL (final signature at step 6.2) |
 | Owner | the Developer |
-| Sources | `design/backend/inputs/inputs.json` (stakeholders); `design/db/inputs/inputs_baseline.md` §2; security design (roles) |
+| Sources | `design/backend/inputs/inputs.json` (stakeholders); `design/db/inputs/inputs_baseline.json` §2; security design (roles) |
 
 One person is the sponsor, the product owner, the only user and the builder. Several roles therefore land on the same person; each role is still named, so that every review has a clear owner.
 
@@ -24,4 +24,4 @@ One person is the sponsor, the product owner, the only user and the builder. Sev
 
 - **Other users:** there are none. The app has one owner and no accounts (product scope).
 - **People who use assistive technology:** the owner is the only user and is represented by the accessibility checks (200 % text, Switch Access, Voice Access in the Test Plan §9.3). TalkBack is retired since 2026-12-28: the owner does not use it.
-- **A compliance officer:** none exists. The owner self-assesses (`design/db/inputs/inputs_baseline.md` §2).
+- **A compliance officer:** none exists. The owner self-assesses (`design/db/inputs/inputs_baseline.json` §2).

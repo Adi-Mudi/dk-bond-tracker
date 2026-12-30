@@ -7,7 +7,6 @@ Build records, in JSON, checked by `tools/build-plan/check_build_records.py`.
 - `stepN-checklist-status.json`, `stepN-gate.json`: points and gate of steps 1 to 4 (numbers of tools kit 2.5.557: step 3 is Protect the source, step 4 is Foundation)
 - `foundation.json`: the parts of the foundation and how a feature uses them
 - `standards-register.json`: standards cited by the checklists (generated)
-- `feature-order.md`: a pointer only, because a locked database document cites that name
 - `workshop-kit.sha256`: the checksum of every file of the tools kit
 
 ## This project's own checklists
@@ -22,7 +21,7 @@ The kit in `tools/workshop-kit/` is replaced as a whole and never edited; what i
 | `docs/reviews/kit-audit/` | The full audit from 2026-12-30: every point of the kit answered from scratch, one file for each subtab; `progress.html` shows the state |
 | `docs/review-checklist.json` | What a reviewer checks on a pull request |
 | `docs/planning/release_checklist.json` | What is checked before a release |
-| `design/db/operations/readiness-checklist.md` | What is checked before the database goes live |
+| `design/db/operations/readiness-checklist.json` | What is checked before the database goes live |
 
 - The answers in these records are `pass`, `partial`, `pending` or `n/a`; `partial` names the step, feature or issue that closes it.
 - `python3 -B tools/build-plan/check_feature_checklists.py` and `python3 -B tools/build-plan/check_build_records.py` check them. `python3 -B tools/build-plan/check_kit.py` proves that the kit is unchanged, against `docs/build/workshop-kit.sha256`.

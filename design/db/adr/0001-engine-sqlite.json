@@ -1,0 +1,27 @@
+{
+ "$schema": "tools/records/document.schema.json",
+ "id": "db-adr-0001-engine-sqlite",
+ "title": "ADR-0001 — Engine: SQLite (STRICT) on the device",
+ "version": "1.0.0-dev.1+records-kept-as-json",
+ "status": "in use",
+ "owner": "Claude (tech lead); signed by the Developer",
+ "updatedOn": "2026-12-10",
+ "blocks": [
+  {"heading": "ADR-0001 — Engine: SQLite (STRICT) on the device", "level": 1},
+  {"points": [
+   "Status: **accepted** · Date: 2026-12-10 (P0) · Decider: Developer (data owner) · Proposed by: db-claude lane"
+  ]},
+  {"heading": "Context", "level": 2},
+  {"text": "The app is Android-only and single-user, and the local Python engine owns the data (IF-P1, `contracts/stage_selection.json`).", "gap": 0},
+  {"heading": "Options", "level": 2},
+  {"points": [
+   "SQLite via Python `sqlite3` (chosen)",
+   "Room / drift in Flutter (rejected: the engine, not the UI, owns the data)",
+   "a server database (rejected: no server, offline-first, NFR-PERF-002)"
+  ], "gap": 0},
+  {"heading": "Decision", "level": 2},
+  {"text": "SQLite ≥ 3.37 with STRICT tables, one private file `bonds.db`. The engine refuses an older SQLite.", "gap": 0},
+  {"heading": "Consequences", "level": 2},
+  {"text": "Exact types, CHECKs, triggers and views are available. There is no network attack surface and backup is a single file.", "gap": 0}
+ ]
+}

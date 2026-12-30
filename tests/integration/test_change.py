@@ -179,7 +179,7 @@ def lines(path, *text):
 @pytest.mark.parametrize(
     "patch",
     [
-        lines("design/db/governance/classification.csv", "+app_settings,phone_number,confidential,yes,typed by the owner"),
+        lines("design/db/governance/classification.json", "+app_settings,phone_number,confidential,yes,typed by the owner"),
         lines("docs/planning/security-requirements.md", "+| SEC-99 | the app asks twice |"),
         "--- /dev/null\n+++ b/apps/frontend/lib/core/storage/second_lock.dart\n+x",
         "--- /dev/null\n+++ b/apps/backend/src/features/portfolio/checkout.py\n+x",

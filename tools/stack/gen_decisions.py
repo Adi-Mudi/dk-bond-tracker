@@ -1,6 +1,9 @@
 """Writes docs/adr/NNNN-*.json (one decision per stack area) from docs/stack/decision-matrix.json and computes totals
 and sensitivity. --check exits 1 when a record is stale or the chosen option does not have the highest total."""
-import csv, json, os, re, sys
+import json, os, re, sys
+from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tools/records"))
+import record_text as rt
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 m = json.load(open(os.path.join(ROOT, "docs/stack/decision-matrix.json"), encoding="utf-8"))
@@ -8,7 +11,7 @@ C = m["criteria"]
 W = [c["weight"] for c in C]
 REG = {c["id"]: c for c in json.load(open(os.path.join(ROOT, "docs/stack/stack-register.json"), encoding="utf-8"))["components"]}
 SPIKE = {i["id"]: i for s in json.load(open(os.path.join(ROOT, "docs/stack/engine-spike.json"), encoding="utf-8"))["sections"] for i in s["items"]}
-KNOWN = {r["ID"] for r in csv.DictReader(open(os.path.join(ROOT, "docs/planning/traceability-matrix.csv"), encoding="utf-8"))}
+KNOWN = {r["ID"] for r in rt.rows(os.path.join(ROOT, "docs/planning/traceability-matrix.csv"))}
 
 
 def requirements(area):
@@ -82,10 +85,10 @@ for a in m["areas"]:
     p = os.path.join(ROOT, "docs/adr", f"{a['adr']}-{a['slug']}.json")
     text = json.dumps(rec, indent=1, ensure_ascii=False) + "\n"
     if "--check" in sys.argv:
-        if not os.path.exists(p) or open(p, encoding="utf-8").read() != text:
+        if not os.path.exists(p) or rt.text(p) != text:
             bad.append(f"{os.path.relpath(p, ROOT)} is stale")
     else:
-        open(p, "w", encoding="utf-8").write(text)
+        rt.save(p, text)
     print(a["adr"], a["area"], t, "FLIPS " + str(flips) if flips else "stable")
 print("decisions:", len(m["areas"]), "areas,", len(bad), "problem(s)", *bad)
 sys.exit(1 if bad else 0)

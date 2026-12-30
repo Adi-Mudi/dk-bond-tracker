@@ -1,7 +1,7 @@
 {
  "id": "requirements-documentation-batch11",
  "title": "Requirements audit (step 4.2) — documentation checklist batch 11, Domain Model groups 9 to 14 (pass 2 relationships, invariants, events, retention)",
- "version": "0.1.1+files-moved-to-the-new-folder-plan",
+ "version": "0.1.2-dev.1+records-kept-as-json",
  "date": "2026-12-18",
  "checklist": "tools/checklists/requirements/02_documentation.json",
  "changed_files": [
@@ -29,7 +29,7 @@
    "id": "10.1",
    "check": "EVERY INVARIANT IS WRITTEN AS A PLAIN SENTENCE THAT CAN BE TESTED",
    "verdict": "pass",
-   "where": "docs/planning/domain-model.md §9; design/db/coverage/business-rules.csv",
+   "where": "docs/planning/domain-model.md §9; design/db/coverage/business-rules.json",
    "note": "38 invariants, each a short statement of a condition with the tests that check it (every rule names its test ids); none is an aim like 'data must be valid'"
   },
   {
@@ -85,7 +85,7 @@
    "id": "12.2",
    "check": "AGGREGATES AND VALUE OBJECTS ARE MARKED ONLY WHERE COMPLEXITY DEMANDS",
    "verdict": "pass",
-   "where": "docs/planning/domain-model.md §4; conceptual_design.md §12.6",
+   "where": "docs/planning/domain-model.md §4; conceptual_design.json §12.6",
    "note": "aggregate roots only where several objects change in one transaction (Bond Position with its members, Bond Instrument with Instrument Change, Fetch Run with Source Snapshot); every other entity is plain"
   },
   {
@@ -99,7 +99,7 @@
    "id": "12.4",
    "check": "RETENTION PER ENTITY",
    "verdict": "pass",
-   "where": "docs/planning/domain-model.md §12; design/db/governance/retention-and-erasure.md",
+   "where": "docs/planning/domain-model.md §12; design/db/governance/retention-and-erasure.json",
    "note": "every entity states retention and end-of-retention action; the two personal-data holders: the e-mail address is kept until the owner clears it or uninstalls (switching e-mail alerts off only stops sending), a feedback message is deleted after a successful send"
   },
   {
@@ -141,7 +141,7 @@
    "id": "13.3",
    "check": "PERSONAL DATA UNMARKED",
    "verdict": "pass",
-   "where": "design/db/dictionary.md; classification.csv",
+   "where": "design/db/dictionary.json; classification.json",
    "note": "every attribute has a privacy class"
   },
   {
@@ -202,10 +202,10 @@
  "result": "batch 11 CLOSED 2026-12-18 (both auditors PASS); the Domain Model part is complete (62 of 62); documentation checklist 219 of 368",
  "round_1": {
   "commit": "4eab30b3",
-  "agy": "TAG: RQ-DOC-B11 FAIL — 25/26; REAL 12.4: §12 said the e-mail address is removed when e-mail alerts are turned off; retention-and-erasure.md keeps it until cleared or uninstall (alerts off only stops sending)",
-  "opencode": "TAG: RQ-DOC-B11-OC PASS — 26/26, no findings (it read the old e-mail sentence as matching; AGY's finding stands, because retention-and-erasure.md keeps the address until it is cleared or the app is uninstalled)",
+  "agy": "TAG: RQ-DOC-B11 FAIL — 25/26; REAL 12.4: §12 said the e-mail address is removed when e-mail alerts are turned off; retention-and-erasure.json keeps it until cleared or uninstall (alerts off only stops sending)",
+  "opencode": "TAG: RQ-DOC-B11-OC PASS — 26/26, no findings (it read the old e-mail sentence as matching; AGY's finding stands, because retention-and-erasure.json keeps the address until it is cleared or the app is uninstalled)",
   "dispositions": [
-   "accepted and fixed: §12 now follows retention-and-erasure.md (domain-model 0.3.1, change log entry); row 12.4 note and source corrected; verdict stays pass"
+   "accepted and fixed: §12 now follows retention-and-erasure.json (domain-model 0.3.1, change log entry); row 12.4 note and source corrected; verdict stays pass"
   ]
  },
  "round_2": {

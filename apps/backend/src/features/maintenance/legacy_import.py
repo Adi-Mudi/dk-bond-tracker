@@ -1,4 +1,4 @@
-"""The old app's data comes over once, before the migrations (FEAT-236 FR-003…FR-012; design/db/operations/legacy-import.md).
+"""The old app's data comes over once, before the migrations (FEAT-236 FR-003…FR-012; design/db/operations/legacy-import.json).
 
 Order of a start (legacy import §2): a left-over bonds.new.db is deleted; bonds.new.db is made with the schema; every old
 row is copied in one transaction; the counts and the paise totals are checked before COMMIT; bonds.db becomes

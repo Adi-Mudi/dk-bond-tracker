@@ -2,7 +2,7 @@
  "id": "dk-bond-tracker-layer-contract-v1",
  "kind": "layer_contract",
  "title": "DK Bond Tracker — Level 2: Internal Layer Contract",
- "version": "1.2.6+watchlist-page",
+ "version": "1.2.7-dev.1+records-kept-as-json",
  "status": "frozen — SIGNED 2026-12-13",
  "project": "DK Bond Tracker",
  "date": "2026-12-03",
@@ -1546,7 +1546,7 @@
    "3.7_single_data_path": "No second data path to the database outside repositories — workers included (worker rule Level-1 1.6: workers -> Service -> Repository).",
    "legacy_debt": "F-L2-12: 31 legacy modules touch sqlite3/get_conn directly — INT-P2 debt for the JSON wave to close.",
    "legacy_debt_current_note": "2026-12-16: legacy/ is retired (reference only); the new engine is written from scratch in apps/backend/src/ and starts with this debt at zero — INT-P2 / INT-P3 are superseded.",
-   "3.5_tables_inventory_current_note": "2026-12-16: tables = design/db/schema.sql (17 tables, 2 views, db-baseline 1.1.0); migrations per design/db/migration-plan.md. Ownership (design/backend/layers/layers.json table_owner_rule): 15 tables have exactly one owning feature repository; app_settings is one singleton row split by column group (Google connection columns → oauth, all other columns → settings); change_log is written only by the shared audit recorder (apps/backend/src/shared/audit, no feature owner). Corrected in round 1 (was \"17/17 one owner each\").",
+   "3.5_tables_inventory_current_note": "2026-12-16: tables = design/db/schema.sql (17 tables, 2 views, db-baseline 1.1.0); migrations per design/db/migration-plan.json. Ownership (design/backend/layers/layers.json table_owner_rule): 15 tables have exactly one owning feature repository; app_settings is one singleton row split by column group (Google connection columns → oauth, all other columns → settings); change_log is written only by the shared audit recorder (apps/backend/src/shared/audit, no feature owner). Corrected in round 1 (was \"17/17 one owner each\").",
    "3.8_not_found_rule": "find_* repository methods return None (one record) or an empty list; the service method get_* raises NotFound (problem notFound, 404) when the record must exist. One rule for the whole code base (contract checklist S5-L2-6.10).",
    "3.1_current_note": "2026-12-16: sqlite3 may be imported only by apps/backend/src/shared/db and the feature repository.py files — enforced by apps/backend/.importlinter.ini contract sqlite-only-in-repositories (and door-bans for controllers and the job door)."
   },

@@ -23,12 +23,14 @@ every kind. The tool rebuilds every column from its source on every run; nothing
     python3 -B docs/reviews/requirements/gen_traceability.py          # write
     python3 -B docs/reviews/requirements/gen_traceability.py --check  # fail when stale or a gap rule breaks
 """
-import csv, io, json, re, sys
+import csv, io, re, sys
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from gen_security_requirements import VERIFY  # one source for the SEC verification methods
 sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "config/scripts"))
 from check_tracking import CASE, TEST_NAME, expand, product_links  # one reading of specs and test names
+sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "tools/records"))
+import record_text as rt
 
 
 def spec_cases(fid):
@@ -36,12 +38,12 @@ def spec_cases(fid):
     p = Path(__file__).resolve().parents[3] / "docs/specs" / f"{fid}.md"
     if not p.exists():
         for group in sorted(P("docs/planning").glob("watchlist-*.md")):  # a short spec that holds several features
-            ids = [int(n) for n in re.findall(r"^\| " + re.escape(fid) + r"\.TC-(\d+) \|", group.read_text(encoding="utf-8"), re.M)]
+            ids = [int(n) for n in re.findall(r"^\| " + re.escape(fid) + r"\.TC-(\d+) \|", rt.text(group), re.M)]
             if ids: return f"{fid}.TC-{min(ids)} … TC-{max(ids)} (docs/planning/{group.name})"
-        own = "".join(t.read_text(encoding="utf-8") for t in (P("apps/frontend/test")).rglob(f"{fid.replace('-', '').lower()}_*.dart"))
+        own = "".join(rt.text(t) for t in (P("apps/frontend/test")).rglob(f"{fid.replace('-', '').lower()}_*.dart"))
         ids = [int(n) for n in re.findall(r"\bTC-(\d+)", own)]
         return f"{fid}.TC-{min(ids)} … TC-{max(ids)} (size S: in the tests)" if ids else "— (written with the feature spec)"
-    ids = [int(n) for n in re.findall(r"^\| " + re.escape(fid) + r"\.TC-(\d+) \|", p.read_text(encoding="utf-8"), re.M)]
+    ids = [int(n) for n in re.findall(r"^\| " + re.escape(fid) + r"\.TC-(\d+) \|", rt.text(p), re.M)]
     return f"{fid}.TC-{min(ids)} … TC-{max(ids)} (docs/specs/{fid}.md §8)" if ids else "— (written with the feature spec)"
 
 ROOT = Path(__file__).resolve().parents[3]
@@ -118,7 +120,7 @@ ENGINE_JOB = {"FEAT-231": ("midnightJobRun", "SYS-MIDNIGHT"), "FEAT-232": ("aler
 def crud_tables(row_ids):
     """The tables of one or more database CRUD rows (space-separated ids), letters joined in CRUD order."""
     found, ids = {}, row_ids.split()
-    for r in csv.DictReader(P("design/db/coverage/crud-matrix.csv").open(encoding="utf-8")):
+    for r in rt.rows(P("design/db/coverage/crud-matrix.json")):
         if r["feature_id"] in ids:
             for k, v in r.items():
                 if k not in ("feature_id", "feature", "build_order", "page", "note") and v:
@@ -133,7 +135,7 @@ def fp(*parts):
 
 
 def load(p):
-    return json.loads(P(p).read_text(encoding="utf-8"))
+    return rt.load(P(p))
 
 
 def walk(x, pred):
@@ -153,7 +155,7 @@ def fids(text):
 
 
 def specs():
-    return [p.read_text(encoding="utf-8") for p in [*sorted(P("docs/specs").glob("FEAT-*.md")), *sorted(P("docs/planning").glob("watchlist-*.md"))]]
+    return [rt.text(p) for p in [*sorted(P("docs/specs").glob("FEAT-*.md")), *sorted(P("docs/planning").glob("watchlist-*.md"))]]
 
 
 def linked_requirements(texts):
@@ -174,7 +176,7 @@ def tests_by_number(known, texts):
         for f in sorted(P(folder).rglob("*")) if P(folder).exists() else []:
             if not f.is_file() or not re.search(r"(^(test|live)_.*\.py|_test\.dart)$", f.name):
                 continue
-            name, text = f.relative_to(ROOT).as_posix(), f.read_text(encoding="utf-8")
+            name, text = f.relative_to(ROOT).as_posix(), rt.text(f)
             own = set(re.findall(r"FEAT-\d{3}", fids(f.name)))
             for number in set(re.findall(r"(?<![A-Z0-9-])[A-Z]+(?:-[A-Z]+)*-[A-Z]?\d+(?!\d)", fids(f.name + " " + text))) & known:
                 out.setdefault(number, set()).add(name)
@@ -205,7 +207,7 @@ def accepted():
     """feature -> the Developer's acceptance: day, build and the requirement version that was accepted."""
     out = {}
     for f in sorted(P("docs/build/features").glob("FEAT-*/build-gate.json")):
-        if one := json.loads(f.read_text(encoding="utf-8")).get("accepted"):
+        if one := rt.load(f).get("accepted"):
             out[f.parent.name] = one
     return out
 
@@ -242,8 +244,8 @@ def evidence(rows):
 def build():
     rows = []
     # features
-    fmap = {r["Feature ID"]: r for r in csv.DictReader(P("docs/planning/feature-component-map.csv").open(encoding="utf-8"))}
-    for f in csv.DictReader(P("docs/planning/feature-inventory.csv").open(encoding="utf-8")):
+    fmap = {r["Feature ID"]: r for r in rt.rows(P("docs/planning/feature-component-map.csv"))}
+    for f in rt.rows(P("docs/planning/feature-inventory.csv")):
         m = fmap.get(f["Feature ID"])
         if m:
             design = f"components {m['Components Used']}; {m['API Endpoint']}; tables {m['DB Table(s)']}"
@@ -309,7 +311,7 @@ def build():
                      "Verification method": "test (contract tests against recorded fixtures, design/integration/fixtures)" + (" and review (privacy and security review, tier 1)" if any(x.get("tier") == "1" for x in ss) else ""),
                      "Test case": "— (Test Plan, interface level)", "Status": "Draft", "Owner": "Developer", "Note": f"{len(ss)} seam(s)"})
     # interface requirements IR-NNN (docs/planning/interface-requirements.md §4 inventory, §10 proof)
-    ir_doc = (ROOT / "docs/planning/interface-requirements.md").read_text(encoding="utf-8")
+    ir_doc = rt.text(ROOT / "docs/planning/interface-requirements.md")
 
     def table(section):
         part = ir_doc.split(section, 1)[1].split("\n## ", 1)[0]
@@ -326,7 +328,7 @@ def build():
                      "Verification method": s.get("Proof", "—"),
                      "Test case": "— (Test Plan, interface level)", "Status": "Retired" if r["Status"].startswith("retired") else "Draft", "Owner": "Developer", "Note": f"status: {r['Status']}"})
     # design constraints DC-NNN (docs/planning/design-constraints.md §3 registry)
-    dc_doc = (ROOT / "docs/planning/design-constraints.md").read_text(encoding="utf-8")
+    dc_doc = rt.text(ROOT / "docs/planning/design-constraints.md")
     part = dc_doc.split("## 3. Registry", 1)[1].split("\n## ", 1)[0]
     lines = [l for l in part.splitlines() if l.startswith("| ")]
     head = [c.strip() for c in lines[0].strip().strip("|").split("|")]
@@ -348,7 +350,7 @@ def validate(rows):
     ids = [r["ID"] for r in rows]
     if len(ids) != len(set(ids)):
         errs.append("duplicate ID")
-    feats = {r["Feature ID"] for r in csv.DictReader(P("docs/planning/feature-inventory.csv").open(encoding="utf-8"))}
+    feats = {r["Feature ID"] for r in rt.rows(P("docs/planning/feature-inventory.csv"))}
     for r in rows:
         if r["Status"] not in STATUS: errs.append(f"{r['ID']}: status {r['Status']!r}")
         for k in COLS:
@@ -388,7 +390,7 @@ def main():
     rows = build()
     errs = validate(rows)
     text = to_csv(rows)
-    old = P(OUT).read_text(encoding="utf-8") if P(OUT).exists() else None
+    old = rt.text(P(OUT)) if P(OUT).exists() else None
     for e in errs:
         print("ERROR", e)
     kinds = {}
@@ -398,7 +400,7 @@ def main():
     if "--check" in sys.argv:
         print("traceability:", "stale" if text != old else "current", f"· {len(rows)} rows ({summary}) · {len(errs)} error(s)")
         sys.exit(1 if text != old or errs else 0)
-    P(OUT).write_text(text, encoding="utf-8")
+    rt.save(P(OUT), text)
     print("traceability written", f"· {len(rows)} rows ({summary}) · {len(errs)} error(s)")
     sys.exit(1 if errs else 0)
 

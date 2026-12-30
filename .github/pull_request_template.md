@@ -55,7 +55,7 @@ Feature ID: FEAT-
 - [ ] DrawDB MCP changed first; JSON/SVG/SQL exported; `gen_docs.py`, `gen_coverage.py`, `gen_locks.py`, `build_changelog.py --check` clean
 - [ ] `tools/workshop-kit/drawdb/check_levels.py` 0 errors on all three levels
 - [ ] new `db/on-device/vNNN/` only (released versions never edited); labels set; requirement / gap ids in changeset comments
-- [ ] risk tier: Low / High (High = rehearsal on heavy load + restore test; `design/db/migration-plan.md`)
+- [ ] risk tier: Low / High (High = rehearsal on heavy load + restore test; `design/db/migration-plan.json`)
 - [ ] change request recorded if a signed lock changed (`gen_locks.py --change-request`)
 
 ## Screenshots

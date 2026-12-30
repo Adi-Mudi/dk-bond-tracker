@@ -5,7 +5,7 @@
 
 Sources (never edited by this tool): requirements (global PRD v1.2, DB requirements v1.6), contract (openapi.yaml +
 schemas), physical ERD (DrawDB snapshot), coverage/requirement_map.py (hand-kept requirement → entity CRUD map),
-feature map (docs/planning/feature-component-map.csv), governance/classification.csv, tests (rule → test ids).
+feature map (docs/planning/feature-component-map.csv), governance/classification.json, tests (rule → test ids).
 Fill order (S4-2.3): inventory → CRUD matrix → state models → field mapping → business rules → history and audit →
 walk-throughs → gap log → coverage report.
 """
@@ -15,6 +15,9 @@ P = lambda *a: os.path.join(ROOT, *a)
 sys.path.insert(0, P("design", "db", "coverage"))
 import requirement_map as RM  # noqa: E402
 import definitions as DEFS  # noqa: E402
+from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tools/records"))
+import record_text as rt
 
 DATE = "2026-12-13"
 OWNER = "Developer (data owner)"
@@ -33,7 +36,7 @@ CATEGORY = {"data_source": "reference", "app_settings": "foundation", "update_ch
             "market_day": "history", "market_trade": "history", "saved_answer": "transaction", "failed_job": "transaction"}
 
 def load(p):
-    with open(P(p), encoding="utf-8") as f:
+    with rt.opened(P(p)) as f:
         return json.load(f)
 
 def parse(spec):
@@ -60,12 +63,12 @@ PRD = load("docs/planning/dk_bond_tracker_global_prd_20261130.json")
 DBC = load("docs/planning/db_claude_core_rules_psrs_20261209.json")
 TESTCASE = {b["requirement_id"]: b["test_case_id"] for b in PRD["test_bindings"] + DBC["test_bindings"]}
 CLASS = {}
-with open(P("design/db/governance/classification.csv"), encoding="utf-8") as f:
+with rt.opened(P("design/db/governance/classification.json")) as f:
     for r in csv.DictReader(f):
         CLASS[(r["table"], r["column"])] = r["classification"] + (" · personal data" if r["personal_data"].startswith("yes") else "")
 RANK = ["public", "internal", "confidential", "restricted"]
 FIELD_REG = []
-with open(P("design/db/coverage/field_register.csv"), encoding="utf-8") as f:
+with rt.opened(P("design/db/coverage/field_register.json")) as f:
     FIELD_REG = list(csv.DictReader(f))
 
 def requirements():
@@ -278,7 +281,7 @@ def derived_allowed(cf):
     return ", ".join(str(e) for e in prop.get("enum", []) if e is not None)
 
 def derived_privacy(cf):
-    """Highest classification of the tables the formula reads (governance/classification.csv)."""
+    """Highest classification of the tables the formula reads (governance/classification.json)."""
     text = DEFS.FORMULA[cf][0]; best = None; personal = False
     for t in TABLES:
         if re.search(rf"\b{t}\b", text):
@@ -325,7 +328,7 @@ def inventory():
 # ------------------------------------------------------------------ 3. CRUD matrix (S4-5.x)
 def crud_rows():
     feats = []
-    with open(P("docs/planning/feature-component-map.csv"), encoding="utf-8") as f:
+    with rt.opened(P("docs/planning/feature-component-map.csv")) as f:
         for r in csv.DictReader(f):
             n = int(r["Feature ID"][5:])
             ents, _ = parse(RM.FEAT.get(n, "-UI"))
@@ -435,7 +438,7 @@ def role_rows(crud):
 
 # ------------------------------------------------------------------ 4. field mapping both directions (S4-7.x)
 def openapi_ops():
-    y = open(P("contracts/openapi.yaml"), encoding="utf-8").read()
+    y = rt.text(P("contracts/openapi.yaml"))
     out = {}
     for blk in re.split(r"\n\s{6}operationId:\s*", y)[1:]:
         oid = blk.split("\n", 1)[0].strip()
@@ -612,7 +615,7 @@ def backward(inv, fmap):
 # ------------------------------------------------------------------ 5. business rules (S4-8.x)
 TESTS = {}
 for p in glob.glob(P("tests/integration/test_*.py")):
-    src = open(p, encoding="utf-8").read(); mod = os.path.basename(p)[:-3]
+    src = rt.text(p); mod = os.path.basename(p)[:-3]
     for cls in re.finditer(r"^class (\w+)\(", src, re.M):
         TESTS.setdefault(cls.group(1), mod)
 RULES = [  # (id, statement, source, enforcement, db object, tests)
@@ -756,7 +759,7 @@ GAPS = [  # gap log (S4-12.x): every gap found so far, typed, owned, decided, cl
  ("GAP-P7-05", "2026-12-10", "missing rule or constraint", "P7 audit", "monthly_payment early exit set", "remarks_chip NULL, remark non-blank", "0a6469ab"),
  ("GAP-P7-06", "2026-12-10", "missing rule or constraint", "P7 audit", "required text columns", "non-blank CHECKs", "0a6469ab"),
  ("GAP-P7-07", "2026-12-10", "contradiction between layers", "P7 audit", "changelog builder vs v002", "frozen v001 + migrated = design check", "0a6469ab"),
- ("GAP-CK1-01", "2026-12-10", "missing history or audit", "checklist batch 1", "inputs baseline / sign-off", "inputs_baseline.md v1.0 signed", "9e23dc76"),
+ ("GAP-CK1-01", "2026-12-10", "missing history or audit", "checklist batch 1", "inputs baseline / sign-off", "inputs_baseline.json v1.0 signed", "9e23dc76"),
  ("GAP-CK1-02", "2026-12-10", "contradiction between layers", "checklist batch 1", "conceptual flow 4 (midnight)", "text fixed (fetch_run kept)", "0a6469ab"),
  ("GAP-CK1-03", "2026-12-10", "contradiction between layers", "inputs §9", "IN-08 'pii: none' vs app_settings.email_address", "classified confidential personal data", "9e23dc76"),
  ("GAP-CK2-01", "2026-12-10", "orphan table or column", "backward trace (S4-9.3)", "all 205 columns", "every column traced or tagged technical", "1c2b169c"),
@@ -788,16 +791,16 @@ def outputs():
     rep, ok = report(extr, inv, crud, ents, fmap + page_extra() + OPROWS, back, rules, gaps)
     C = "design/db/coverage/"
     out = {
-        C + "requirement-extraction.csv": csv_text(list(extr[0]), extr),
-        C + "data-requirements-inventory.csv": csv_text(list(inv[0]), inv),
-        C + "entities.csv": csv_text(list(ents[0]), ents),
-        C + "code-lists.csv": csv_text(["code_list", "value", "meaning"], code_lists()),
-        C + "crud-matrix.csv": csv_text(["feature_id", "feature", "build_order", "page"] + ENTITY_ORDER + ["note"], crud),
-        C + "role-access.csv": csv_text(["role"] + ENTITY_ORDER, role_rows(crud)),
-        C + "field-mapping.csv": csv_text(list(fmap[0]) + ["note"], fmap + page_extra() + OPROWS),
-        C + "backward-trace.csv": csv_text(["column", "element_id", "traced_by"], back),
-        C + "business-rules.csv": csv_text(list(rules[0]), rules),
-        C + "gap-log.csv": csv_text(list(gaps[0]), gaps),
+        C + "requirement-extraction.json": csv_text(list(extr[0]), extr),
+        C + "data-requirements-inventory.json": csv_text(list(inv[0]), inv),
+        C + "entities.json": csv_text(list(ents[0]), ents),
+        C + "code-lists.json": csv_text(["code_list", "value", "meaning"], code_lists()),
+        C + "crud-matrix.json": csv_text(["feature_id", "feature", "build_order", "page"] + ENTITY_ORDER + ["note"], crud),
+        C + "role-access.json": csv_text(["role"] + ENTITY_ORDER, role_rows(crud)),
+        C + "field-mapping.json": csv_text(list(fmap[0]) + ["note"], fmap + page_extra() + OPROWS),
+        C + "backward-trace.json": csv_text(["column", "element_id", "traced_by"], back),
+        C + "business-rules.json": csv_text(list(rules[0]), rules),
+        C + "gap-log.json": csv_text(list(gaps[0]), gaps),
         C + "coverage-report.md": rep,
     }
     return out, ok
@@ -805,9 +808,8 @@ def outputs():
 if __name__ == "__main__":
     out, ok = outputs()
     if "--check" in sys.argv:
-        stale = [p for p, b in out.items() if not os.path.exists(P(p)) or open(P(p), encoding="utf-8").read() != b]
+        stale = [p for p, b in out.items() if not os.path.exists(P(p)) or rt.text(P(p)) != b]
         print("stale:", stale or "none", "· targets met:", ok); sys.exit(1 if stale or not ok else 0)
     for p, b in out.items():
-        with open(P(p), "w", encoding="utf-8") as f:
-            f.write(b)
+        rt.save(P(p), b)
     print({os.path.basename(p): b.count("\n") for p, b in out.items()}, "targets met:", ok)

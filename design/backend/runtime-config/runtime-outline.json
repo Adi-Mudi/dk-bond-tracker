@@ -2,7 +2,7 @@
   "id": "backend-runtime-outline",
   "kind": "pass1_outline",
   "title": "Stage 8 · Runtime & config — pass 1 outline (subtab 10 group 1)",
-  "version": "1.0.5+answers-in-the-database",
+  "version": "1.0.6+records-kept-as-json",
   "status": "pass 1 outline — locked by design/backend/locks/s10-runtime-pass1-v0.2.0.json (PROVISIONAL)",
   "stage": 8,
   "pass": 1,
@@ -18,7 +18,7 @@
     },
     {
       "id": "D8-3",
-      "decision": "start sequence: the shell starts the engine with the start environment → the engine reads config, imports the old app's data if its file is found (first start after the update, design/db/operations/legacy-import.md), opens bonds.db, runs migrations, calls OauthService.retry_pending_revokes once (HO-S6-01, D6-5), makes the per-run nonce and writes it to the start channel, starts the threads, then binds 127.0.0.1:5000; the shell reads the start channel and polls getHealth. Start channel = DKBT_DATA_DIR/run/nonce: removed at every engine start before a new one is written; written to a temp name with mode 0600 and renamed into place; the shell reads it once, keeps the value in memory and deletes the file; app-private storage (no other app can read it) and outside every backup (allowBackup = false, SEC-13). After an engine restart a 401 tells the shell to read the new file (errors-and-logs authRequired next_action)."
+      "decision": "start sequence: the shell starts the engine with the start environment → the engine reads config, imports the old app's data if its file is found (first start after the update, design/db/operations/legacy-import.json), opens bonds.db, runs migrations, calls OauthService.retry_pending_revokes once (HO-S6-01, D6-5), makes the per-run nonce and writes it to the start channel, starts the threads, then binds 127.0.0.1:5000; the shell reads the start channel and polls getHealth. Start channel = DKBT_DATA_DIR/run/nonce: removed at every engine start before a new one is written; written to a temp name with mode 0600 and renamed into place; the shell reads it once, keeps the value in memory and deletes the file; app-private storage (no other app can read it) and outside every backup (allowBackup = false, SEC-13). After an engine restart a 401 tells the shell to read the new file (errors-and-logs authRequired next_action)."
     },
     {
       "id": "D8-4",
@@ -72,11 +72,11 @@
     "S10-L1-1.6": {
       "title": "Backing services attached",
       "status": "done",
-      "outline": "The database is a file path from config (DKBT_DATA_DIR/bonds.db (the DB lane's file name, design/db/adr/0001-engine-sqlite.md)); outside providers are base URLs from the 16-host allow-list in config.py; the token store is the SecretStore port. Swapping any of them is a config or adapter change, not a code change in features.",
+      "outline": "The database is a file path from config (DKBT_DATA_DIR/bonds.db (the DB lane's file name, design/db/adr/0001-engine-sqlite.json)); outside providers are base URLs from the 16-host allow-list in config.py; the token store is the SecretStore port. Swapping any of them is a config or adapter change, not a code change in features.",
       "evidence": [
         "integration-detail (allow-list)",
         "data-access-outline",
-        "design/db/adr/0001-engine-sqlite.md (bonds.db)"
+        "design/db/adr/0001-engine-sqlite.json (bonds.db)"
       ]
     },
     "S10-L1-1.7": {

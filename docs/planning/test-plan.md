@@ -45,7 +45,7 @@ This is the one test plan of the product. There is no separate company test poli
 | Later parts of WL-C14, DBC-04, DBC-07 (source note, editable limit, limit exception) | only their version 1 part is tested |
 | On hold: DBC-H1 to DBC-H4 (with real automatic fetch) | no design yet |
 | Replaced: WL-C4, WL-X7, ST-X5 | the newer rules DBC-01 and DBC-11 are tested instead |
-| Google Drive backup and restore | part of version 1; designed in `design/security/backup-encryption.md`; its tests are section 8 there and run before the flag DRIVE_BACKUP is switched on |
+| Google Drive backup and restore | part of version 1; designed in `design/security/backup-encryption.json`; its tests are section 8 there and run before the flag DRIVE_BACKUP is switched on |
 | Other languages and right-to-left text | English (India) only |
 | Sessions with several users | one owner, one phone |
 | Files in `legacy/` | reference only |
@@ -128,7 +128,7 @@ Impact 5 = money data lost or wrong for ever · 4 = app unusable or data seen by
 | TR-12 | A package from outside brings harmful code | 3 | 4 | 12 medium | ARCH-R-03, SEC-07 | build |
 | TR-13 | The app lock can be passed, or the owner is locked out | 2 | 4 | 8 medium | SEC-02, T-01 | app lock, return to the app |
 | TR-14 | The Google connection leaks its key, or stays broken without notice | 2 | 4 | 8 medium | SEC-11, SEC-14, SEC-15, HO-SEC-02 | email alerts, feedback, connect and disconnect |
-| TR-15 | The phone is lost and no second copy exists | 2 | 5 | 10 medium | ARCH-R-01, SEC-P7 | backup: the proofs of `design/security/backup-encryption.md` section 8; open until they pass |
+| TR-15 | The phone is lost and no second copy exists | 2 | 5 | 10 medium | ARCH-R-01, SEC-P7 | backup: the proofs of `design/security/backup-encryption.json` section 8; open until they pass |
 
 TR-02 and TR-03 are treated as high although their score is lower: their result cannot be undone. Where a risk also stands in `design/architecture/risk-register.json`, the score is the same; a different score is explained in the row.
 
@@ -407,10 +407,10 @@ Test cases: `docs/specs/FEAT-237.md` §8.
 
 | Data | Where | Use |
 |---|---|---|
-| Reference data (the 17 sources) | `db/on-device`, `design/db/seed-data-plan.md` | every test with a database |
+| Reference data (the 17 sources) | `db/on-device`, `design/db/seed-data-plan.json` | every test with a database |
 | Rows made by each test | the test itself | L1, L3 |
 | Saved pages of the sources | `design/integration/fixtures/` | gateways, lookup, sync |
-| The 10-year heavy set (400 bonds, 30,000 monthly payments) | measured in `design/db/physical/P8_measured_baseline.md`, made by `tools/db-physical/p8_measure.py` | database speed |
+| The 10-year heavy set (400 bonds, 30,000 monthly payments) | measured in `design/db/physical/P8_measured_baseline.json`, made by `tools/db-physical/p8_measure.py` | database speed |
 | The full data set of NFR-CAP-001 (500 bonds, 10,000 payments, 1,000 alerts, 5,000 cached facts) | `apps/backend/tests/speed_engine.py`, made new for each run (400 bonds watched, 100 bought with 100 payments each) | speed and volume (9.1, 9.16) |
 | Boundary values | per field: empty, longest, Indian and other characters, zero, the highest allowed value; negative amounts must be refused (the contract bounds, `minimum: 0` in `contracts/openapi.yaml`); amounts in whole paise with at most 2 decimals (DBC-17) | L1, L3 |
 

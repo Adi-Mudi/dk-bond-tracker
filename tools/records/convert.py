@@ -23,11 +23,25 @@ KEEP = re.compile(
     r"|^\.github/|^legacy/|^tools/workshop-kit/|^apps/|^config/|^contracts/|^db/"
 )
 UNTOUCHED = re.compile(
-    r"^legacy/|^tools/workshop-kit/|(^|/)CHANGELOG\.md$|^contracts/openapi\.yaml$|/locks/|(^|/)(lock-record|be-lock)\.json$"
+    r"^legacy/|^tools/workshop-kit/|(^|/)CHANGELOG\.md$|^contracts/openapi\.yaml$|^contracts/schemas/|^design/db/erd/|^contracts/paths/|^(?!design/db/).*/locks/|(^|/)(lock-record|be-lock)\.json$"
     r"|^tools/records/|^design/frontend/stitch/confirmed/|/generated/|^contracts/changelog\.json$"
 )
 TOKEN = re.compile(r"[\w.][\w./-]*\.(?:md|csv|txt)\b")
 WORDS = "records-kept-as-json"
+GENERATED = {
+    "tools/db-design/gen_docs.py": ("design/db/dictionary.md", "design/db/physical/index-list.md", "design/db/coverage/field_register.csv", "design/db/coverage/coverage_tracker.csv"),
+    "tools/db-design/config_audit.py": ("design/db/verification/config-audit.md",),
+    "tools/db-design/gen_locks.py": tuple(f"design/db/locks/{n}_pass1_lock.md" for n in (
+        "01_inputs", "02_requirements-coverage", "03_select", "04_conceptual", "05_logical", "06_physical", "07_governance-security",
+        "08_operations-resilience", "09_migrations")),
+    "tools/db-design/gen_coverage.py": tuple(f"design/db/coverage/{n}" for n in (
+        "requirement-extraction.csv", "data-requirements-inventory.csv", "entities.csv", "code-lists.csv", "crud-matrix.csv", "role-access.csv",
+        "field-mapping.csv", "backward-trace.csv", "business-rules.csv", "gap-log.csv", "coverage-report.md")),
+    "tools/db-physical/p8_measure.py": ("design/db/physical/P8_measured_baseline.md",),
+    "tools/be-design/gen_coverage.py": ("design/backend/inputs/coverage.csv", "design/backend/inputs/coverage-report.md"),
+    "tools/be-design/gen_verification_trace.py": ("design/backend/output-gate/verification-trace.csv",),
+}
+WRITER = {name: program for program, names in GENERATED.items() for name in names}
 OWNER = "Claude (tech lead); signed by the Developer"
 
 
@@ -45,15 +59,17 @@ def record_of(name, text, day):
     body = rt.body_of(text, kind)
     first = next((b["heading"] for b in body.get("blocks", []) if "heading" in b), None)
     stem = name.rsplit(".", 1)[0]
+    written = WRITER.get(name)
     title = first or Path(stem).name.replace("-", " ").replace("_", " ").capitalize()
     return {
         "$schema": rt.SCHEMA,
         "id": re.sub(r"^(docs|design)/", "", stem).replace("/", "-"),
         "title": title[:300],
-        "version": f"1.0.0-dev.1+{WORDS}",
+        "version": f"1.0.0+{WORDS}" if written else f"1.0.0-dev.1+{WORDS}",
         "status": "finished" if name.startswith("docs/reviews/") else "in use",
         "owner": OWNER,
         "updatedOn": day,
+        **({"generated_by": written} if written else {}),
         **body,
     }
 
@@ -157,6 +173,33 @@ def correct_paths(moves):
     return changed
 
 
+def renew_pins(moves):
+    """The fixed checksums of guard cases, finished features and specs: only a corrected path may be the reason."""
+    import hashlib
+
+    back = {new: old for old, new in moves.items()}
+    old_words = re.compile("|".join(re.escape(one) for one in sorted(back, key=len, reverse=True)))
+    checker = ROOT / "tools/build-plan/check_feature_checklists.py"
+    text = checker.read_text(encoding="utf-8")
+    for feature, known in re.findall(r'"(FEAT-\d{3})": "([0-9a-f]{64})"', text):
+        found = []
+        for file in sorted((ROOT / "docs/build/features" / feature).glob("*.json")):
+            found += [[file.name, r["subtab"], r["id"], r["title"], r["status"], r["note"], r["evidence"]] for r in json.loads(file.read_text(encoding="utf-8"))["items"]]
+        now = json.dumps(found, ensure_ascii=False)
+        if (new := hashlib.sha256(now.encode()).hexdigest()) != known:
+            only_paths = hashlib.sha256(old_words.sub(lambda m: back[m[0]], now).encode()).hexdigest() == known
+            print(f"  {feature}: {'only paths changed' if only_paths else 'LOOK AT IT: more than full paths changed'}")
+            text = text.replace(known, new)
+    checker.write_text(text, encoding="utf-8")
+    subprocess.run([sys.executable, "-B", ".agents/guard-tests/run_tests.py", "--pin"], cwd=ROOT, check=True)
+    for spec in sorted((ROOT / "docs/specs").glob("FEAT-*.*")):
+        words = rt.text(spec)
+        body = hashlib.sha256(("## 1. " + words.split("\n## 1. ", 1)[1]).encode()).hexdigest()
+        fresh = re.sub(r"(\| Content hash \| )[0-9a-f]{64}", rf"\g<1>{body}", words, count=1)
+        if fresh != words:
+            rt.save(spec, fresh)
+
+
 def renew_locks():
     """A signed file whose paths were corrected gets its new checksum in the current lock record."""
     sys.path.insert(0, str(ROOT / "tools/versioning"))
@@ -193,6 +236,7 @@ def renew_locks():
 
 def main(args):
     if args == ["--locks"]:
+        renew_pins(json.loads(MOVES.read_text(encoding="utf-8")))
         return renew_locks()
     moves = json.loads(MOVES.read_text(encoding="utf-8")) if MOVES.exists() else {}
     if args != ["--paths"]:

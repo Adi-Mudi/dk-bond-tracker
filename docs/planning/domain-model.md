@@ -10,7 +10,7 @@
 
 ## 1. Sources and precedence
 
-The model is generated from the locked database design: the logical diagram `design/db/erd/logical_erd.json`, `design/db/schema.sql`, the data dictionary `design/db/dictionary.md`, the database glossary `design/db/conceptual/glossary.json` and the conceptual design `design/db/conceptual/conceptual_design.md`. The early architecture domain model (`design/architecture/dk_bond_tracker_domain_model_v1.json`, 2026-12-02) is kept only as the recorded input of the database design; where the two differ, this model and the database design win. The meaning of every domain term is in `docs/planning/glossary.csv` and in the database glossary.
+The model is generated from the locked database design: the logical diagram `design/db/erd/logical_erd.json`, `design/db/schema.sql`, the data dictionary `design/db/dictionary.json`, the database glossary `design/db/conceptual/glossary.json` and the conceptual design `design/db/conceptual/conceptual_design.json`. The early architecture domain model (`design/architecture/dk_bond_tracker_domain_model_v1.json`, 2026-12-02) is kept only as the recorded input of the database design; where the two differ, this model and the database design win. The meaning of every domain term is in `docs/planning/glossary.csv` and in the database glossary.
 
 ## 2. Bounded contexts and context map
 
@@ -59,7 +59,7 @@ Identifier strategy: every entity has a generated identifier, a ULID stored as 2
 | Market Day | `market_day` | D | entity | — | {trade_on} |
 | Market Trade | `market_trade` | D | entity | — | {trade_on, isin} |
 
-**Names across the layers** (from `conceptual_design.md` §10). The database and this model use the entity names above; the contract groups some of them into one resource. The mapping is fixed, but the names are not yet the same in every layer:
+**Names across the layers** (from `conceptual_design.json` §10). The database and this model use the entity names above; the contract groups some of them into one resource. The mapping is fixed, but the names are not yet the same in every layer:
 
 | Entity | Contract schema | Screens |
 |---|---|---|
@@ -108,11 +108,11 @@ All 17 entities are **owned**: the app creates, reads, updates or deletes them o
 | Bond facts on the data websites | the 17 data websites in `data_source` (NSDL India Bond Info, Bond Central, India Bonds, Grip, EZBond, GoldenPi, NSDL, CDSL, BSE, NSE, CRISIL, ICRA, CARE, Acuite, India Ratings, RBI, SEBI) | explicit fetch by the owner (triggerSync); scheduled auto-fetch is coming soon (DBC-H3) | the app keeps its own merged copy as Bond Instrument; raw replies are kept 1 day as Source Snapshot |
 | App releases | GitHub Releases | API call by the daily update check (checkUpdates) | the app keeps only the last check result (Update Check) |
 | Google account and Gmail | Google, under the owner's own account | OAuth sign-in and Gmail API calls (alert e-mail copy, feedback) | the app keeps the e-mail address and grant state in App Settings; the mails live in Gmail |
-| Google Drive backup file | Google Drive (appDataFolder) | designed (design/security/backup-encryption.md) | in version 1, switched off until its proofs pass |
+| Google Drive backup file | Google Drive (appDataFolder) | designed (design/security/backup-encryption.json) | in version 1, switched off until its proofs pass |
 
 ## 6. Class diagram
 
-Entities with their identifier and foreign keys; the attributes are in the data dictionary (`design/db/dictionary.md`). The full picture of the tables is the DrawDB diagram `design/db/erd/logical_erd.json`.
+Entities with their identifier and foreign keys; the attributes are in the data dictionary (`design/db/dictionary.json`). The full picture of the tables is the DrawDB diagram `design/db/erd/logical_erd.json`.
 
 ```mermaid
 classDiagram
@@ -211,7 +211,7 @@ classDiagram
 
 ## 7. Entity details (pass 2)
 
-Lifecycle states and their allowed transitions are in `design/db/coverage/state-models.md`; no feature may put an entity into a state that is not listed there. Volumes, history and deletion come from `design/db/coverage/entities.csv`.
+Lifecycle states and their allowed transitions are in `design/db/coverage/state-models.json`; no feature may put an entity into a state that is not listed there. Volumes, history and deletion come from `design/db/coverage/entities.json`.
 
 | Entity | Lifecycle states | Rows at launch → after 12 months (growth driver) | History rule | Optimistic locking | Reference data owner |
 |---|---|---|---|---|---|
@@ -237,14 +237,14 @@ Lifecycle states and their allowed transitions are in `design/db/coverage/state-
 | Market Trade | — (never edited; goes with its day) | 0 → ~10,000 (bonds traded on a day × 30 days) | none: with its trading day | none: append-only or written once, never edited | — |
 
 - **Every entity in a feature spec exists here first.** A feature spec that needs an entity not in this model stops until the model (and the database design) is changed by a change request and approved again.
-- **Identifiers are not guessable.** Every exposed id is a ULID: 26 characters with 80 random bits after the time part, not sequential (`design/db/conventions.md`, ADR-0002; `design/security/security-design.json`). With one owner on one phone there is no other user whose ids could be guessed.
+- **Identifiers are not guessable.** Every exposed id is a ULID: 26 characters with 80 random bits after the time part, not sequential (`design/db/conventions.json`, ADR-0002; `design/security/security-design.json`). With one owner on one phone there is no other user whose ids could be guessed.
 - **One editor.** There is one owner; the row version still stops a lost update between two screens or a screen and a background job.
 
 ## 8. Attributes (pass 2)
 
-All 284 attributes of the 20 entities are listed in the data dictionary `design/db/dictionary.md` (generated from the locked diagrams): name, meaning, domain, SQLite type, required or optional (with what NULL means), key role, foreign key with delete behaviour, default, validity rule (CHECK), privacy class and source element. This model does not copy them; it fixes the shared rules.
+All 284 attributes of the 20 entities are listed in the data dictionary `design/db/dictionary.json` (generated from the locked diagrams): name, meaning, domain, SQLite type, required or optional (with what NULL means), key role, foreign key with delete behaviour, default, validity rule (CHECK), privacy class and source element. This model does not copy them; it fixes the shared rules.
 
-**The one shared type list** (`design/db/conventions.md`):
+**The one shared type list** (`design/db/conventions.json`):
 
 | Domain | Stored as | Meaning of time / rounding |
 |---|---|---|
@@ -262,16 +262,16 @@ All 284 attributes of the 20 entities are listed in the data dictionary `design/
 
 - **Required or optional:** 152 required, 132 optional; every optional attribute says what NULL means.
 - **Size limits:** 37 of the 41 text attributes carry a maximum length in their CHECK; the other one, `issuer_company.normalised_name`, is derived from the company name (which has its limit) by the engine. Lists are not stored as columns; each list in the contract has a maximum page size.
-- **Personal data:** every attribute has a privacy class (public, internal, confidential · personal); the classification and its basis are in `design/db/governance/classification.csv`. Personal data: only `app_settings.email_address` (needed by the e-mail alert copy, FEAT-160 / FEAT-233) and the feedback message in `feedback_outbox` (needed by feedback, FEAT-210 / FEAT-235); OAuth tokens and lock secrets live in the Android Keystore, never in the database.
-- **Enumerations:** every code attribute takes the values of the signed contract's enum; all values with their meaning are in `design/db/coverage/code-lists.csv`. A new value needs a contract change request and a database change request.
-- **Derived attributes:** values calculated from others (goal target, months, saved, health, pace; bond tenure; value per unit; totals) are never stored; they are computed at read time (DBC-31), and each has its formula in `design/db/coverage/data-requirements-inventory.csv` (category derived).
+- **Personal data:** every attribute has a privacy class (public, internal, confidential · personal); the classification and its basis are in `design/db/governance/classification.json`. Personal data: only `app_settings.email_address` (needed by the e-mail alert copy, FEAT-160 / FEAT-233) and the feedback message in `feedback_outbox` (needed by feedback, FEAT-210 / FEAT-235); OAuth tokens and lock secrets live in the Android Keystore, never in the database.
+- **Enumerations:** every code attribute takes the values of the signed contract's enum; all values with their meaning are in `design/db/coverage/code-lists.json`. A new value needs a contract change request and a database change request.
+- **Derived attributes:** values calculated from others (goal target, months, saved, health, pace; bond tenure; value per unit; totals) are never stored; they are computed at read time (DBC-31), and each has its formula in `design/db/coverage/data-requirements-inventory.json` (category derived).
 - **Audit attributes:** every table that is changed carries `created_at` and `updated_at`; there is one owner, so who changed a row is always the owner and no created-by column is kept (ADR-0007). Change Log, Instrument Change and Source Snapshot are append-only or written once and carry their own time column.
 - **Multi-language:** not applicable: English only (HO-FE-04).
 - **Validity rules:** every attribute has its rule in the dictionary's CHECK column (format, range, allowed values).
 
 ## 9. Invariants (pass 2)
 
-The 43 business rules of the locked database design (`design/db/coverage/business-rules.csv`) are the invariants. Each is a plain, testable statement with its own tests; it belongs to the entity whose database object enforces it (two or more entities = the relationship between them).
+The 43 business rules of the locked database design (`design/db/coverage/business-rules.json`) are the invariants. Each is a plain, testable statement with its own tests; it belongs to the entity whose database object enforces it (two or more entities = the relationship between them).
 
 | Rule | Invariant | Belongs to | Enforced in | Database object | Tests | Source |
 |---|---|---|---|---|---|---|
@@ -368,7 +368,7 @@ Every payload is a closed JSON Schema (`additionalProperties: false`) with `sche
 | Market Day | hard delete when 30 newer trading days are stored | the latest 30 trading days | delete — by the next reading of the trading days | market_trade.trade_on → Cascade |
 | Market Trade | hard delete with its trading day (cascade) | with its trading day | delete — with its trading day | — |
 
-Personal data (`design/db/governance/retention-and-erasure.md`): the e-mail address is kept until the owner clears it or uninstalls the app; switching e-mail alerts off only stops the sending (consent withdrawn), it does not delete the address. A feedback message is deleted from the database after a successful send. The owner erases everything else by removing records or uninstalling the app (inputs §9).
+Personal data (`design/db/governance/retention-and-erasure.json`): the e-mail address is kept until the owner clears it or uninstalls the app; switching e-mail alerts off only stops the sending (consent withdrawn), it does not delete the address. A feedback message is deleted from the database after a successful send. The owner erases everything else by removing records or uninstalling the app (inputs §9).
 
 ## 13. Change log
 

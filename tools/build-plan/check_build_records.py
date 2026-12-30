@@ -6,10 +6,13 @@ does not exist; a checklist point has no row, or a partial / pending / n/a row h
 the gate and the checklist status disagree; a feature is missing from the feature order, or its MVP list differs
 from the plan, or a dependency differs from the inventory; the gate decides while something is open; a signature has
 no date; a new Markdown record appears where JSON is the rule. --root checks another copy (used by the tests)."""
-import csv, datetime, glob, json, os, re, subprocess, sys
+import datetime, glob, json, os, re, subprocess, sys
+from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tools/records"))
+import record_text as rt
 
 ROOT = os.path.abspath(sys.argv[sys.argv.index("--root") + 1] if "--root" in sys.argv else os.path.join(os.path.dirname(__file__), "..", ".."))
-MARKDOWN_ALLOWED = {"docs/build/README.md", "docs/stack/README.md", "docs/build/feature-order.md"}   # the last: a pointer, cited by a locked database document
+MARKDOWN_ALLOWED = {"docs/build/README.md", "docs/stack/README.md"}
 LISTS = {"milestones", "risks", "conditions", "raci", "training", "signatures"}   # plan lists that evidence may point to
 P = []
 # files git knows; a file that is only on this computer is no evidence. None when the folder is a plain copy (tests)
@@ -95,7 +98,7 @@ for f in sorted(f for d in ("docs/build", "docs/stack") for f in glob.glob(os.pa
         d = load(rel)
     except ValueError as e:
         P.append(f"{rel}: not valid JSON ({e})"); continue
-    if not open(f, encoding="utf-8").read().endswith("}\n"):
+    if not rt.text(f).endswith("}\n"):
         P.append(f"{rel}: no newline at the end")
     found = ids(d, [])
     if any(not isinstance(i, str) or not i.strip() for i in found):
@@ -200,7 +203,7 @@ for sf in sorted(glob.glob(os.path.join(ROOT, "docs/build/step*-checklist-status
         if r["title"] in state and r["status"] != state[r["title"]]:
             P.append(f"{rel} {r['subtab']} {r['id']}: {r['status']}, but the gate says {state[r['title']]} for {r['title']}")
 
-rows = list(csv.DictReader(open(os.path.join(ROOT, "docs/planning/feature-inventory.csv"), encoding="utf-8")))
+rows = list(rt.rows(os.path.join(ROOT, "docs/planning/feature-inventory.csv")))
 inv, src = [x["Feature ID"] for x in rows], {x["Feature ID"]: x for x in rows}
 got = [f["feature"] for f in order["features"]]
 if sorted(got) != sorted(inv):

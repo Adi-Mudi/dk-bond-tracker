@@ -13,10 +13,11 @@ written per release, as features ship.
 
 Usage: python3 -B docs/reviews/requirements/check_user_docs.py
 """
-import csv
 import pathlib
 import re
 import sys
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[3] / "tools/records"))
+import record_text as rt
 
 ROOT = pathlib.Path(__file__).resolve().parents[3]
 DOCS = ROOT / "docs/user"
@@ -31,7 +32,7 @@ EVERYDAY = {"Bond", "Payment", "Hold"}  # retired only as old data-model names o
 def deprecated_terms():
     """Deprecated glossary terms an article must not use: code-style names, and plain words except EVERYDAY."""
     out = []
-    for r in csv.DictReader(open(ROOT / "docs/planning/glossary.csv", encoding="utf-8")):
+    for r in rt.rows(ROOT / "docs/planning/glossary.csv"):
         if r["Status"] == "deprecated" and r["Term"] not in EVERYDAY and " " not in r["Term"]:
             out.append(r["Term"])
     return out
@@ -48,7 +49,7 @@ def main():
     if not plan.exists():
         errs.append("docs/planning/user-docs-plan.md (the docs plan) is missing")
     else:
-        p = plan.read_text(encoding="utf-8")
+        p = rt.text(plan)
         if "| Owner |" not in p:
             errs.append("docs plan: no named owner")
         for folder in TYPES:
@@ -60,7 +61,7 @@ def main():
         for f in sorted((DOCS / folder).glob("*.md")):
             n += 1
             rel = f.relative_to(ROOT)
-            t = f.read_text(encoding="utf-8")
+            t = rt.text(f)
             h = header(t)
             if h.get("Type") != kind:
                 errs.append(f"{rel}: Type must be '{kind}' (its folder), found {h.get('Type')!r}")

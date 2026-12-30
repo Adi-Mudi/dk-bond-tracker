@@ -2,7 +2,7 @@
   "id": "backend-auth-detail",
   "kind": "pass2_detail_record",
   "title": "Stage 5 · Auth & security — pass 2 detail (subtab 7 groups 4–7)",
-  "version": "1.4.0+new-checklist-points",
+  "version": "1.4.1+records-kept-as-json",
   "stage": 5,
   "pass": 2,
   "status": "complete — all batches audited clean; gate PROVISIONAL (pass2-review.json); the points added on 2026-12-21 are in review",
@@ -201,7 +201,7 @@
       "design": "One owner and no other principal (DB ADR-0004), so no id can reach another user's data. The object check that remains is existence and state: every service that takes an id loads the row and answers 404 notFound if it is absent, or 409/400 if its state forbids the action (layers-detail S3-L3-6.14). Ids are opaque and prefixed (api-detail 5.14); a malformed or wrong-prefix id is 404, never a different row.",
       "evidence": [
         "layers-detail › S3-L3-6.14",
-        "design/db/adr/0004-no-tenancy.md"
+        "design/db/adr/0004-no-tenancy.json"
       ]
     },
     "S7-L3-5.2": {

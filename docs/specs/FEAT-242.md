@@ -21,7 +21,7 @@
 | Drafted by | AI (Claude, helper Builder 2); the PM checks every section before review |
 | Outline approval | PROVISIONAL — the answers of the Developer and the review of t2cx, 2026-12-26; final signature at step 6.2 |
 | Reviewer | pending |
-| Content hash | 73890d169916ace290005437b93ddc9687ed830a9c1fd92d29557ed8d8cfe077 |
+| Content hash | 84d6ee6cc834fdbedd855559c1f4a4f5ab906901245da6c1a15e4eb8be3b813f |
 
 ## 1. Goal and non-goals
 
@@ -196,7 +196,7 @@ Each scene is testable; its mark is **Blocker**, **Accepted risk** (with its own
 
 ### Business rules
 
-The rules live once in `design/db/coverage/business-rules.csv` and `docs/planning/db_claude_core_rules_psrs_20261209.json`; the owner of all is the Developer. DBC-24, DBC-28, DBC-34, DBC-35 and DBC-39 get the new words of §11 before the build.
+The rules live once in `design/db/coverage/business-rules.json` and `docs/planning/db_claude_core_rules_psrs_20261209.json`; the owner of all is the Developer. DBC-24, DBC-28, DBC-34, DBC-35 and DBC-39 get the new words of §11 before the build.
 
 | Rule | Statement | Where this feature meets it |
 |---|---|---|
@@ -378,7 +378,7 @@ stateDiagram-v2
 | `bond_position.own_values` | the own values of this entry, one key for each fact | a JSON object of at most 1,000 characters, checked by the database; keys and values checked by the engine; empty = none | no | the Developer; internal, the owner's entry |
 | `v_bond_fact` | a view: for each Bond Position the value that counts and whose it is, for each fact but the rating | worked out when read | — | the Developer |
 
-The change request adds the row to `design/db/coverage/data-requirements-inventory.csv` and to `design/db/governance/classification.csv`.
+The change request adds the row to `design/db/coverage/data-requirements-inventory.json` and to `design/db/governance/classification.json`.
 
 ### History and deletion
 
@@ -703,7 +703,7 @@ The author's own check; the reviewers decide.
 - **Contract:** `createBond` POST /bonds, request: Idempotency-Key (header, required); body {isin*, amount, watchState*, expectedYieldPercent, qty, broker, sourceNote, ownValues, confirmedRisk} → 201, 400, 401, 409, 413, 415, 422, 500; `lookupIsin` GET /watch/lookup, request: isin (query, required) → 200, 400, 401, 429, 500, 502; `updateBond` PATCH /bonds/{bondId}, request: bondId (path, required); If-Match (header); Idempotency-Key (header, required); body {amount, expectedYieldPercent, qty, broker, sourceNote, ownValues} → 200, 400, 401, 404, 409, 412, 413, 415, 422, 500 (* = required) — linked, never copied: `contracts/openapi.yaml`.
 - **Database:** `bond_instrument` R, `bond_position` RU, `change_log` C; all existing tables of the locked schema (`design/db/schema.sql`); migration: yes, §12.
 - **Back end:** controller → service `watchlist_service` → repository; each write is one transaction (NFR-CAP-002); authorization: the nonce guard (SEC-15) before routing, then the service rules. Outside call: Source gateways.
-- **Privacy:** no PII — none of the feature's tables holds a personal-data column (`design/db/governance/classification.csv`).
+- **Privacy:** no PII — none of the feature's tables holds a personal-data column (`design/db/governance/classification.json`).
 - **Security:** SEC-01, SEC-03, SEC-05, SEC-09, SEC-12, SEC-14, SEC-15, SEC-16, SEC-18, SEC-20.
 - **Non-functional:** NFR-CAP-002, NFR-OBS-003, NFR-PERF-002, NFR-PERF-003, NFR-REL-001, NFR-UX-001, NFR-UX-002, NFR-UX-003; no stricter per-feature target.
 - **Constraints:** DC-001, DC-005, DC-010, DC-011, DC-014, DC-023.
@@ -893,7 +893,7 @@ To be changed after the review, in one commit with the code; nothing outside the
 | DBC-24, its acceptance and TC-DBC-24, also in the RTM | entered data is never edited; an empty field may be filled once and then locks | "Everything the owner entered on the Watchlist CAN be changed and deleted by the owner. From the Move to the Portfolio on, entered data SHALL never be edited; an empty field (e.g. goal) MAY be filled once and then locks. Every fill and every change writes a Change Log row." New acceptance row: a watched bond with the target 50,000 · the owner enters 60,000 · 60,000 is saved with a Change Log row; after the Move the same change is refused |
 | DBC-35, the rule of the Target Parameters, and its acceptance | each may be filled once later through Edit target | "Both are optional and start empty; each can be filled, changed and emptied while the bond is watched; the Move locks them." |
 | WL-F2 (PRD, both files), its acceptance, FE-S-07 and inventory FEAT-035 | View history and Edit target are disabled with COMING SOON | "View history, disabled with COMING SOON; Edit target, which opens the form with the saved values; and Remove." No share or send action, as today |
-| B7 in `business-rules.csv`, `L4_integrity_rules.md`, `P2_constraints_triggers.md`, `domain-model.md`, and the trigger of `bond_position` | entered values fill-once | "entered values can change while the entry is only watched; fill-once from the Move on" |
+| B7 in `business-rules.json`, `L4_integrity_rules.json`, `P2_constraints_triggers.json`, `domain-model.md`, and the trigger of `bond_position` | entered values fill-once | "entered values can change while the entry is only watched; fill-once from the Move on" |
 | Contract `updateBond` and `createBond`, `catalog.json` line 541 to 543: "fill-once (DBC-24)" on five fields | a filled field cannot be changed (409) | "can be changed while the bond is watched; 409 once it is in the Portfolio" |
 | DBC-27 | the payout hint is worked out from official facts | "from the value that counts: the own value, else the website's" |
 | `supersedes_items` for AF-14 and ILF-05 | typing official facts is replaced by DBC-28 | add: "partly back since 2026-12-26: own values beside the website's (FEAT-242)" |
@@ -910,9 +910,9 @@ To be changed after the review, in one commit with the code; nothing outside the
 | WL-C8 | credit day read-only AUTO, never user-entered | "… SHALL show Interest Credit Day from fetch; the owner MAY enter an own value; the Move credit day stays a Move-form field." |
 | WL-C9 | Default History is disabled, COMING SOON | no change: it is no fetched fact |
 | WL-C5 to WL-C10 in `watchlist_psrs_20261126.json` | older words of the same rules | the same new words |
-| B10 in `business-rules.csv`, `domain-model.md`, `L4_integrity_rules.md`, `P2_constraints_triggers.md` | official facts written only by the fetch merge | "the website's facts are written only by the fetch merge; own values stand in `bond_position` and never change a fact; ISIN and issuer link never change". The database triggers of B10 stay |
-| `design/db/conventions.md`, the JSON use rule and rule S8 | the one JSON column is `field_sources` | "`field_sources`, `bond_position.own_values` (keys differ from entry to entry; the engine checks them) and `source_snapshot.all_ratings` (a raw copy of one day)" |
-| `quality-rules.md`, `history-and-audit.md` | official facts only from fetch; kept as fetched | add: "own values are kept apart, in `bond_position.own_values`" |
+| B10 in `business-rules.json`, `domain-model.md`, `L4_integrity_rules.json`, `P2_constraints_triggers.json` | official facts written only by the fetch merge | "the website's facts are written only by the fetch merge; own values stand in `bond_position` and never change a fact; ISIN and issuer link never change". The database triggers of B10 stay |
+| `design/db/conventions.json`, the JSON use rule and rule S8 | the one JSON column is `field_sources` | "`field_sources`, `bond_position.own_values` (keys differ from entry to entry; the engine checks them) and `source_snapshot.all_ratings` (a raw copy of one day)" |
+| `quality-rules.json`, `history-and-audit.json` | official facts only from fetch; kept as fetched | add: "own values are kept apart, in `bond_position.own_values`" |
 | Contract `createBond`, also its 400 text | facts come only from the sync and are read-only; sending one is a 400 | "The website's facts come only from the sync. The owner's own values go in `ownValues`; a fact outside it is a 400." |
 | Contract `updateBond` | official bond facts are read-only and not in this body | "The website's facts are not in this body; own values go in `ownValues` while the bond is watched; for a bought bond a change is a 409." |
 | Contract `setListingStatus` | listing status is an official read-only fact | "an own listing status goes in `ownValues`"; it stays deprecated |

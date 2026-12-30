@@ -12,7 +12,7 @@ Sources, nothing typed twice:
   * docs/planning/component-inventory.csv — THE Component Inventory (derived: Design link, Used by features,
     Drafted by); docs/planning/component-inventory.html is a view generated from it.
   * docs/planning/asset-inventory.csv — icons, fonts and images with source and licence (checked for blanks).
-  * design/backend/inputs/coverage.csv (locked back-end coverage) -> the "API Endpoint" and "DB Table(s)"
+  * design/backend/inputs/coverage.json (locked back-end coverage) -> the "API Endpoint" and "DB Table(s)"
     columns of docs/planning/feature-component-map.csv (every other column of the map is kept as it is).
     A feature that no contract operation names yet (status "inferred") keeps the operations of the Feature Inventory
     and the vendor of the map: the coverage only guesses them. A new feature starts with the guess.
@@ -22,6 +22,8 @@ Sources, nothing typed twice:
 """
 import csv, html, io, re, sys
 from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "tools/records"))
+import record_text as rt
 
 ROOT = Path(__file__).resolve().parents[3]
 P = lambda p: ROOT / p
@@ -56,7 +58,7 @@ ENGINE = {
     "FEAT-237": (["triggerSync"], "partly"), "FEAT-238": (["autoFetchSync"], "online"), "FEAT-239": (["deleteWatchBond"], "offline"),
 }
 ENGINE_SOURCE = {  # the locked back-end design each engine feature comes from
-    "FEAT-237": "locked back-end design design/backend/service-layer-plan.json (SyncService.trigger_sync) · design/db/coverage/crud-matrix.csv (SYS-FETCH-MERGE)",
+    "FEAT-237": "locked back-end design design/backend/service-layer-plan.json (SyncService.trigger_sync) · design/db/coverage/crud-matrix.json (SYS-FETCH-MERGE)",
 }
 # Screen features whose outside call is not a gateway in the back-end coverage (held features).
 # Registered for a later version and not planned yet: no board, no contract, no table.
@@ -96,7 +98,7 @@ def cells(tr):
 
 
 def table(path):
-    s = P(path).read_text(encoding="utf-8")
+    s = rt.text(P(path))
     t = s[s.index("<table"):s.index("</table>")]
     rows = [cells(tr) for tr in re.findall(r"<tr[^>]*>(.*?)</tr>", t, re.S)]
     return rows[0], rows[1:]
@@ -111,9 +113,9 @@ def to_csv(header, rows):
 
 
 def coverage():
-    cov = {r["id"]: r for r in csv.DictReader(P("design/backend/inputs/coverage.csv").open(encoding="utf-8")) if r["kind"] == "feature"}
-    vendor = {r["Feature ID"]: r["Vendor"] for r in csv.DictReader(P("docs/planning/feature-component-map.csv").open(encoding="utf-8"))}
-    for r in csv.DictReader(P("docs/planning/feature-inventory.csv").open(encoding="utf-8")):
+    cov = {r["id"]: r for r in rt.rows(P("design/backend/inputs/coverage.json")) if r["kind"] == "feature"}
+    vendor = {r["Feature ID"]: r["Vendor"] for r in rt.rows(P("docs/planning/feature-component-map.csv"))}
+    for r in rt.rows(P("docs/planning/feature-inventory.csv")):
         c = cov.get(r["Feature ID"])
         if c and c["status"] == "inferred" and r["Requirement links"].startswith("interface: "):
             c["operations"] = r["Requirement links"].removeprefix("interface: ").replace(",", "")
@@ -178,7 +180,7 @@ def validate(rows):
 
 
 def feature_inventory():
-    rows = list(csv.DictReader(P("docs/planning/feature-inventory.csv").open(encoding="utf-8")))
+    rows = list(rt.rows(P("docs/planning/feature-inventory.csv")))
     assert list(rows[0].keys()) == COLS, list(rows[0].keys())
     cov = coverage()
     rows = [derive(dict(r), cov) for r in rows]
@@ -193,7 +195,7 @@ def feature_view(all_rows):
     # The view shows the screen features only: the locked back-end design reads this table as its list of page
     # features (tools/be-design/gen_coverage.py, gen_plans.py) and traces the engine jobs on its own
     # (design/backend/async-jobs/async-catalog.json). The engine features stay in the CSV.
-    s = P("docs/planning/feature-inventory.html").read_text(encoding="utf-8")
+    s = rt.text(P("docs/planning/feature-inventory.html"))
     rows = [r for r in all_rows if r["Page"] != "Engine (no screen)"]
     eng = [r["Feature ID"] for r in all_rows if r["Page"] == "Engine (no screen)"]
     n = len(rows)
@@ -230,10 +232,10 @@ def design_link(r):
 def component_inventory():
     """docs/planning/component-inventory.csv is THE Component Inventory; Design link, Used by features and Drafted by
     are derived on every run (from the ID and page, and from the Components Used column of the feature map)."""
-    rows = list(csv.DictReader(P("docs/planning/component-inventory.csv").open(encoding="utf-8")))
+    rows = list(rt.rows(P("docs/planning/component-inventory.csv")))
     assert list(rows[0].keys()) == CCOLS, list(rows[0].keys())
     used = {}
-    for m in csv.DictReader(P("docs/planning/feature-component-map.csv").open(encoding="utf-8")):
+    for m in rt.rows(P("docs/planning/feature-component-map.csv")):
         for t in re.split(r"[,;]", m["Components Used"]):
             used.setdefault(t.strip(), []).append(m["Feature ID"])
     for r in rows:
@@ -262,7 +264,7 @@ def validate_components(rows):
 
 def validate_assets():
     errs = []
-    for a in csv.DictReader(P("docs/planning/asset-inventory.csv").open(encoding="utf-8")):
+    for a in rt.rows(P("docs/planning/asset-inventory.csv")):
         for k in ("Asset", "Kind", "Used for", "Source", "Licence", "Status"):
             if not a[k].strip(): errs.append(f"asset {a['Asset'] or '?'}: blank {k}")
     return errs
@@ -274,7 +276,7 @@ CCLS = ["name", "size", "shared", "var", "stt", "nr", "cst", "wid"]
 
 def component_view(rows):
     # The first six columns keep their order: docs/reviews/fe-design/check_components.py reads cells 0, 2 and 3.
-    s = P("docs/planning/component-inventory.html").read_text(encoding="utf-8")
+    s = rt.text(P("docs/planning/component-inventory.html"))
     n = len(rows)
     meta = (f'<div class="meta">{n} components · generated from <code>component-inventory.csv</code> (the one living file; all columns '
             f'there) by <code>docs/reviews/requirements/gen_handoff_files.py</code> — do not edit this table by hand · design system: '
@@ -300,7 +302,7 @@ def feature_map(fi_rows):
     from the Feature Inventory."""
     cov = coverage()
     fi = {r["Feature ID"]: r for r in fi_rows}
-    src = list(csv.DictReader(P("docs/planning/feature-component-map.csv").open(encoding="utf-8")))
+    src = list(rt.rows(P("docs/planning/feature-component-map.csv")))
     needed = {}
     for r in src:
         for d in re.findall(r"FEAT-\d{3}", r["Depends On"]):
@@ -337,7 +339,7 @@ def feature_map(fi_rows):
 def schema_tables():
     t = set()
     for f in ("design/db/schema.sql",):
-        t |= set(re.findall(r"CREATE TABLE (?:IF NOT EXISTS )?\"?([a-z_]+)", P(f).read_text(encoding="utf-8")))
+        t |= set(re.findall(r"CREATE TABLE (?:IF NOT EXISTS )?\"?([a-z_]+)", rt.text(P(f))))
     return t
 
 
@@ -348,7 +350,7 @@ def validate_map(out, fi_rows, crows):
     errs = []
     fids = {r["Feature ID"] for r in fi_rows}
     cids = {r["Component ID"] for r in crows}
-    spec = yaml.safe_load(P("contracts/openapi.yaml").read_text(encoding="utf-8"))
+    spec = yaml.safe_load(rt.text(P("contracts/openapi.yaml")))
     ops = {o["operationId"] for v in spec["paths"].values() for o in v.values() if isinstance(o, dict) and "operationId" in o}
     tables = schema_tables()
     H = MAP_BASE + MAP_EXTRA
@@ -402,11 +404,11 @@ def main():
     }
     stale = []
     for path, new in targets.items():
-        old = P(path).read_text(encoding="utf-8") if P(path).exists() else None
+        old = rt.text(P(path)) if P(path).exists() else None
         if new != old:
             stale.append(path)
             if not check:
-                P(path).write_text(new, encoding="utf-8")
+                rt.save(P(path), new)
     for e in errs:
         print("ERROR", e)
     if check:

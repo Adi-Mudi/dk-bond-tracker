@@ -272,8 +272,7 @@ def text_in(raw, name):
 
 
 def text(path):
-    with Path(path).open(encoding="utf-8", newline="") as file:
-        return text_in(file.read(), path)
+    return text_in(Path(path).read_text(encoding="utf-8"), path)
 
 
 def rows(path):
@@ -323,6 +322,9 @@ def raised(record, name, words):
     """The next version: one raise for each branch, then only the counter; a generated record has no counter."""
     major, minor, patch, counter, old_words = VERSION.match(record["version"]).groups()
     words = f"+{words}" if words else old_words
+    before = git("show", f"HEAD:{name}")
+    if before is None or json.loads(before).get("version") != record["version"]:
+        return record["version"]   # raised already since the last commit
     if counter:
         return f"{major}.{minor}.{patch}-dev.{int(counter) + 1}{words}"
     if "generated_by" in record:
@@ -335,9 +337,11 @@ def raised(record, name, words):
 
 
 def save(path, new_text, words=None):
-    """Write new_text into the record. Nothing happens when the text is the same."""
+    """Write new_text into the record. Nothing happens when the text is the same. Any other file is written as it is."""
     path = Path(path)
-    record = load(path)
+    if path.suffix != ".json" or not path.exists() or not is_record(record := load(path)):
+        path.write_text(new_text, encoding="utf-8")
+        return True
     if text_of(record) == new_text:
         return False
     kind = "table" if "rows" in record else "document"

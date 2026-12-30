@@ -3,7 +3,7 @@
 
 docs/planning/glossary.csv is the source (edited by hand, one row per term). On every run this tool:
   * derives two columns: Abbreviation (from "ABBR (full form)" in the term, the database glossary's
-    abbreviations or the ABBR table below) and Code name (the table or column of design/db/dictionary.md
+    abbreviations or the ABBR table below) and Code name (the table or column of design/db/dictionary.json
     whose snake_case name equals the term);
   * sorts the rows alphabetically and checks them (one row per term, status draft / approved / deprecated,
     a deprecated term names its replacement, no definition uses its own term, no blank cell);
@@ -12,9 +12,11 @@ docs/planning/glossary.csv is the source (edited by hand, one row per term). On 
     python3 -B docs/reviews/requirements/gen_glossary.py          # write
     python3 -B docs/reviews/requirements/gen_glossary.py --check  # fail when stale or invalid
 """
-import csv, io, json, re, sys
+import csv, io, re, sys
 from pathlib import Path
 from html.parser import HTMLParser
+sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "tools/records"))
+import record_text as rt
 
 ROOT = Path(__file__).resolve().parents[3]
 P = lambda p: ROOT / p
@@ -65,7 +67,7 @@ def board_text():
 
 
 def dictionary_names():
-    s = P("design/db/dictionary.md").read_text(encoding="utf-8")
+    s = rt.text(P("design/db/dictionary.json"))
     tables, cols, cur = set(), {}, None
     for line in s.splitlines():
         m = re.match(r"^## (\w+)", line)
@@ -83,7 +85,7 @@ def snake(term):
 
 def derive(rows):
     tables, cols = dictionary_names()
-    abbr = json.loads(P("design/db/conceptual/glossary.json").read_text(encoding="utf-8")).get("abbreviations", {})
+    abbr = rt.load(P("design/db/conceptual/glossary.json")).get("abbreviations", {})
     for r in rows:
         t = r["Term"]
         m = re.match(r"^([A-Z][A-Za-z0-9]{1,9}) \((.+)\)$", t)
@@ -160,19 +162,19 @@ def to_csv(rows):
 
 
 def main():
-    rows = list(csv.DictReader(P(SRC).open(encoding="utf-8")))
+    rows = list(rt.rows(P(SRC)))
     assert list(rows[0].keys()) == COLS, list(rows[0].keys())
     rows = sorted(derive(rows), key=lambda r: r["Term"].lower())
     errs = validate(rows)
     targets = {SRC: to_csv(rows), OUT: markdown(rows)}
-    stale = [p for p, t in targets.items() if (P(p).read_text(encoding="utf-8") if P(p).exists() else None) != t]
+    stale = [p for p, t in targets.items() if (rt.text(P(p)) if P(p).exists() else None) != t]
     for e in errs:
         print("ERROR", e)
     if "--check" in sys.argv:
         print("glossary:", ("stale: " + ", ".join(stale)) if stale else "current", f"· {len(rows)} terms · {len(errs)} error(s)")
         sys.exit(1 if stale or errs else 0)
     for p in stale:
-        P(p).write_text(targets[p], encoding="utf-8")
+        rt.save(P(p), targets[p])
     print("glossary written:", ", ".join(stale) or "none changed", f"· {len(rows)} terms · {len(errs)} error(s)")
     sys.exit(1 if errs else 0)
 

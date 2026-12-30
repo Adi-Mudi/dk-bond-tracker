@@ -16,6 +16,9 @@ import sys
 from datetime import UTC, datetime, timedelta, timezone
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tools/records"))
+import record_text as rt
+
 ROOT = Path(__file__).resolve().parents[2]
 REPO = "Adi-Mudi/dk-bond-tracker"
 FIRST = 562  # the first number after the rule was made, 2026-12-30
@@ -190,7 +193,7 @@ def new_things(patch):
             found.setdefault("a new setting", set()).update(SETTING_NAME.findall(text))
         if name == "docs/planning/security-requirements.md":
             found.setdefault("a new safety control", set()).update(SAFETY.findall(text))
-        if name == "design/db/governance/classification.csv" and ",yes" in text:
+        if name == "design/db/governance/classification.json" and ",yes" in text:
             found.setdefault("a new kind of personal data", set()).add(",".join(text.split(",")[:2]))
     return {kind for kind, names in seen["+"].items() if names - seen["-"].get(kind, set())}
 
@@ -335,7 +338,7 @@ def after_gaps(pulls, issues, today, missing):
 
 
 def matrix_rows():
-    lines = (ROOT / "docs/planning/traceability-matrix.csv").read_text(encoding="utf-8").splitlines()
+    lines = rt.text(ROOT / "docs/planning/traceability-matrix.csv").splitlines()
     return {line.split(",")[0] for line in lines[1:]}
 
 
@@ -376,7 +379,7 @@ def check_pull(number, base):
     if not form:
         return out
     start = run("git", "merge-base", base, "HEAD").strip()
-    before, after = run("git", "show", f"{start}:{MATRIX}"), (ROOT / MATRIX).read_text(encoding="utf-8")
+    before, after = run("git", "show", f"{start}:{MATRIX}"), rt.text(ROOT / MATRIX)
     out += deferred_gaps(form, issues[0], before, after)
     out += label_gaps(form, issues[0], {one["name"] for one in pull["labels"]})
     return out + pull_gaps(form, issues[0], *work(base, "HEAD"), opened)
@@ -389,7 +392,7 @@ def pages(path):
 def check_after(today):
     from check_records import RULES, missing  # both stand in config/scripts/
 
-    book = json.loads(RULES.read_text(encoding="utf-8"))
+    book = rt.load(RULES)
     since = "2026-12-30T00:00:00Z"
     issues, pulls, sizes = {}, [], []
     for one in pages(f"repos/{REPO}/issues?state=all&since={since}&per_page=100"):

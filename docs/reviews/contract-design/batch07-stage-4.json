@@ -2,7 +2,7 @@
  "id": "contract-checklist-batch07",
  "kind": "checklist_audit_record",
  "title": "Contract design checklist — batch 7: Stage 4 Async & Events Contract (S7) — N/A by Stage 0",
- "version": "0.1.1+files-moved-to-the-new-folder-plan",
+ "version": "0.1.2-dev.1+records-kept-as-json",
  "date": "2026-12-17",
  "author": "PM (Claude) — self-audit before the auditors",
  "checklist": {
@@ -661,7 +661,7 @@
    "title": "SERVER LOCAL TIME CRON",
    "verdict": "pass",
    "note": "round 1",
-   "evidence": "checked on purpose: every schedule is device-local — the user's day (design/backend/async-jobs/async-outline.json S6-L1-1.7: \"Times are device-local … India IST: 00:00 local = 18:30 UTC the day before\"; async-catalog.json). The user's time zone is India, Asia/Kolkata (IST) and \"today\" is the device-local date (design/db/inputs/inputs_baseline.md; design/db/physical/P4_derived_data_views.md §3). Instants are stored in UTC epoch-ms (design/db/conventions.md; DBC-19). Views never use now / date('now') — P4 §3 \"A test enforces this\", the test is tests/integration/test_p4_views.py; the engine passes today as a parameter. Re-open triggers: \"a new async job type, queue, broker or webhook\" (contracts/stage_selection.json revisit_triggers) and \"re-open if a second service or a broker is added\" (contracts/catalog.json EX-4)"
+   "evidence": "checked on purpose: every schedule is device-local — the user's day (design/backend/async-jobs/async-outline.json S6-L1-1.7: \"Times are device-local … India IST: 00:00 local = 18:30 UTC the day before\"; async-catalog.json). The user's time zone is India, Asia/Kolkata (IST) and \"today\" is the device-local date (design/db/inputs/inputs_baseline.json; design/db/physical/P4_derived_data_views.json §3). Instants are stored in UTC epoch-ms (design/db/conventions.json; DBC-19). Views never use now / date('now') — P4 §3 \"A test enforces this\", the test is tests/integration/test_p4_views.py; the engine passes today as a parameter. Re-open triggers: \"a new async job type, queue, broker or webhook\" (contracts/stage_selection.json revisit_triggers) and \"re-open if a second service or a broker is added\" (contracts/catalog.json EX-4)"
   },
   {
    "id": "S7-L4-10.9",
@@ -739,10 +739,10 @@
   "agy": "TAG: CT-CHECKLIST-B7 FAIL — 99/102 (10.9 REAL: contradicted the job_missed dead-man switch S6-L4-8.4; 10.8 and 10.14 MINOR: wrong / incomplete citations)",
   "dispositions": [
    "10.9 rewritten: job_missed dead-man switch + metrics_summary + catch-up (author error: the design had the alert; my reason said none was needed)",
-   "10.8 citations: async-outline S6-L1-1.7, async-catalog, inputs_baseline.md, P4_derived_data_views §3, tests/test_p4_views.py; unsourced \"no DST\" dropped",
+   "10.8 citations: async-outline S6-L1-1.7, async-catalog, inputs_baseline.json, P4_derived_data_views §3, tests/test_p4_views.py; unsourced \"no DST\" dropped",
    "10.14: outbox_failed, failed count, S6-L3-6.4, S6-L5-10.8"
   ],
-  "opencode": "TAG: CT-CHECKLIST-B7-OC FAIL — 100/102 (10.9 REAL: same dead-man switch contradiction as AGY; 10.8 MINOR: Asia/Kolkata and the test cited to conventions.md, \"no DST\" unsourced)"
+  "opencode": "TAG: CT-CHECKLIST-B7-OC FAIL — 100/102 (10.9 REAL: same dead-man switch contradiction as AGY; 10.8 MINOR: Asia/Kolkata and the test cited to conventions.json, \"no DST\" unsourced)"
  },
  "round_2": {
   "audited_commit": "7e0f7483",

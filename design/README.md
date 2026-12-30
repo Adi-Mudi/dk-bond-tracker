@@ -7,7 +7,7 @@ Entry point for the design layer (ADR-004, community-researched structure · 202
 2. `foundations/` — tokens & themes (colors, typography, radius, the 4-theme matrix)
 3. `guidelines/` — UX rules, chrome contract, accessibility, microcopy (routing pages)
 4. `patterns/` — repeated-layout recipes
-5. `governance.md` — owners, status lifecycle, review & deprecation path
+5. `governance.json` — owners, status lifecycle, review & deprecation path
 6. `changelog.md` — design change log
 
 ```
@@ -19,7 +19,7 @@ docs/design/
 │   └── overview.md          # routing map → the essentials that hold the rules
 ├── patterns/
 │   └── README.md            # pattern index (recipes, not components)
-├── governance.md            # ownership · status · deprecation · drift watch
+├── governance.json            # ownership · status · deprecation · drift watch
 └── changelog.md             # design change log
 ```
 

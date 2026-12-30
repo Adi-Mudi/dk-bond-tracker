@@ -561,7 +561,7 @@
         <li><strong>True 3NF/BCNF/5NF modeling:</strong> <code>issuer_company</code> with generated <code>normalised_name</code> and ISIN chars 4–7 check; <code>bond_position</code> supertype unifying <code>watchlist_entry</code> and <code>holding</code>; composite PK on <code>source_snapshot</code>.</li>
         <li><strong>Engine-enforced business invariants:</strong> 60 SQLite triggers enforce permanent holdings (<code>B5</code>), fill-once immutability (<code>B7</code>), company exposure limit ₹1L+₹5k (<code>B2</code>), early-exit row cleanup (<code>B16</code>), final-exit payment lock (<code>B17</code>), append-only logs (<code>B11/B12</code>), and <code>row_version</code> optimistic concurrency (<code>ADR-0008</code>).</li>
         <li><strong>Production SQLite rigor:</strong> 100% <code>STRICT</code> tables, epoch-ms integers, ISO-8601 date strings with <code>date()</code> CHECKs, integer paise (<code>*_minor</code>), integer rates (×10,000), <code>secure_delete=ON</code>, <code>WAL</code>, <code>trusted_schema=OFF</code>.</li>
-        <li><strong>Full SDLC &amp; Automation:</strong> Liquibase <code>v001/</code> SQL generated via <code>build_changelog.py</code>, <code>migrate.py</code> phone runner, <code>config_audit.py</code> SHA-256 parity check, <code>P8_measured_baseline.md</code> (30k payments &le;12.6 ms), Governance/Ops/Verification docs, 11 ADRs, 120 passing pytest tests.</li>
+        <li><strong>Full SDLC &amp; Automation:</strong> Liquibase <code>v001/</code> SQL generated via <code>build_changelog.py</code>, <code>migrate.py</code> phone runner, <code>config_audit.py</code> SHA-256 parity check, <code>P8_measured_baseline.json</code> (30k payments &le;12.6 ms), Governance/Ops/Verification docs, 11 ADRs, 120 passing pytest tests.</li>
       </ul>
     </div>
     <div>
@@ -628,7 +628,7 @@
     </tr>
     <tr>
       <td><strong>Security &amp; Privacy (<code>SEC-01..20</code>, GDPR)</strong></td>
-      <td>All four keep OAuth/SMTP secrets out of <code>bonds.db</code> (Android Keystore per <code>SEC-15</code>). <code>db-claude</code> additionally models <code>classification.csv</code>, <code>retention-and-erasure.md</code>, <code>secure_delete=ON</code>, backup SHA-256 verification fields (<code>DBC-44</code>), and avoids storing extra email PII that <code>wt-fb</code> added.</td>
+      <td>All four keep OAuth/SMTP secrets out of <code>bonds.db</code> (Android Keystore per <code>SEC-15</code>). <code>db-claude</code> additionally models <code>classification.json</code>, <code>retention-and-erasure.json</code>, <code>secure_delete=ON</code>, backup SHA-256 verification fields (<code>DBC-44</code>), and avoids storing extra email PII that <code>wt-fb</code> added.</td>
     </tr>
     <tr>
       <td><strong>Evolutionary Migrations (Liquibase + Verification)</strong></td>
@@ -741,7 +741,7 @@ ALTER TABLE app_settings ADD COLUMN last_backup_records_ingested INTEGER CHECK (
   <h3>Execution Steps to Finalize &amp; Merge</h3>
   <ol style="margin-bottom:0;">
     <li><strong>Resolve the 4 rulings in Section 9</strong> (especially <code>WL-D6</code> vs <code>DBC-01</code> and <code>RecentSearch</code> client-local ADR).</li>
-    <li><strong>Apply <code>CR-012</code> in DrawDB MCP</strong> on the <code>db-claude</code> base diagram (Logical <code>v1.0.0</code> &rarr; Physical <code>v1.0.0</code>), export fresh JSON/SVG snapshots, and regenerate <code>db/on-device/v001/*.sql</code> (since <code>v001</code> is unreleased) + <code>schema.sql</code> + <code>dictionary.md</code>.</li>
+    <li><strong>Apply <code>CR-012</code> in DrawDB MCP</strong> on the <code>db-claude</code> base diagram (Logical <code>v1.0.0</code> &rarr; Physical <code>v1.0.0</code>), export fresh JSON/SVG snapshots, and regenerate <code>db/on-device/v001/*.sql</code> (since <code>v001</code> is unreleased) + <code>schema.sql</code> + <code>dictionary.json</code>.</li>
     <li><strong>Extend pytest suite</strong> with tests for <code>alert_dedup_key</code> across all 5 alert types, <code>fetch_run.job_run_id</code>, and <code>has_auto_fetch_consent</code>, then run <code>check_levels.py</code>, <code>build_changelog.py --check</code>, <code>config_audit.py --check</code>, and <code>gen_coverage.py --check</code>.</li>
     <li><strong>Dual-Auditor Final Sign-off &amp; Developer Merge Approval</strong>: Run AGY + OpenCode check on the <code>CR-012</code> delta (tag <code>db-baseline-2.0.0</code>), then merge into <code>dev</code> (retiring the 4 comparison worktrees per Q6).</li>
   </ol>

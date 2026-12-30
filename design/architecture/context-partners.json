@@ -1,7 +1,7 @@
 {
  "id": "context-partners",
  "kind": "context_partner_register",
- "version": "0.2.3+seventeen-websites",
+ "version": "0.2.4-dev.1+records-kept-as-json",
  "date": "2026-12-20",
  "owner": "the Developer",
  "source": "design/architecture/architecture-design.json › context; design/integration/catalog.json (IF-EXT-001…004)",
@@ -68,7 +68,7 @@
    "flow": "owner → app",
    "direction": "in",
    "data": "holdings, payments, goals, settings typed by the owner",
-   "class": "internal — the owner's own records (classification.csv: holding, monthly_payment, goal, app_settings); contract x-data-class personal-financial / user-text; confidential for the optional e-mail address",
+   "class": "internal — the owner's own records (classification.json: holding, monthly_payment, goal, app_settings); contract x-data-class personal-financial / user-text; confidential for the optional e-mail address",
    "business": "record and read my bonds",
    "technical": "touch on the phone screen"
   },
@@ -116,7 +116,7 @@
    "flow": "app ↔ Google Drive (backup)",
    "direction": "both",
    "data": "the encrypted backup file (out at a backup, in at a restore), its private properties and checksum",
-   "class": "restricted content, encrypted on the phone before it leaves (design/security/backup-encryption.md)",
+   "class": "restricted content, encrypted on the phone before it leaves (design/security/backup-encryption.json)",
    "business": "do not lose my records with the phone",
    "technical": "HTTPS, Drive API v3, scope drive.appdata; off until the proofs pass"
   },
@@ -161,5 +161,5 @@
    "technical": "adb over USB"
   }
  ],
- "classes": "security design scheme (data_transport_2026_12.classification): public · internal · confidential · restricted; row-level source design/db/governance/classification.csv; field-level x-data-class tags in the contract (0.4.0)."
+ "classes": "security design scheme (data_transport_2026_12.classification): public · internal · confidential · restricted; row-level source design/db/governance/classification.json; field-level x-data-class tags in the contract (0.4.0)."
 }

@@ -5,6 +5,9 @@ version without a number; a licence that docs/stack/licences.json does not allow
 register does not list; lock files that do not agree with each other; a part that no requirement needs. Exit 1 on any difference.
 --lock also fails while a component is still pending (used when the stack is locked)."""
 import csv, json, os, re, sys
+from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tools/records"))
+import record_text as rt
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 reg = json.load(open(os.path.join(ROOT, "docs/stack/stack-register.json"), encoding="utf-8"))
@@ -15,7 +18,7 @@ diff, pending, seen = [], [], set()
 
 
 def text(path):
-    with open(os.path.join(ROOT, path), encoding="utf-8") as f:
+    with rt.opened(os.path.join(ROOT, path)) as f:
         return f.read()
 
 
@@ -56,7 +59,7 @@ for c in reg["components"]:
         p = os.path.join(ROOT, w["file"])
         if not os.path.exists(p):
             diff.append(f"{c['id']} {c['name']}: {w['file']} does not exist"); continue
-        found = {m.group(1) for m in re.finditer(w["pattern"], open(p, encoding="utf-8").read())}
+        found = {m.group(1) for m in re.finditer(w["pattern"], rt.text(p))}
         for v in found or {None}:
             if v != c["version"]:
                 diff.append(f"{c['id']} {c['name']}: register {c['version']}, {w['file']} {v or 'has no exact version'}")

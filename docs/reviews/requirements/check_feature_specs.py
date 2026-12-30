@@ -9,11 +9,13 @@ mark left after pass 1; a retired feature has a Retired spec.
 
     python3 -B docs/reviews/requirements/check_feature_specs.py
 """
-import hashlib, re, sys
+import re, sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import gen_feature_spec as g  # noqa: E402
+sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "tools/records"))
+import record_text as rt
 
 VERSION = "1.6.1+review-record-where"
 S12_PARTS = ["### Breaking-change test", "### Parallel window", "### Data migration", "### Downstream impact",
@@ -53,7 +55,7 @@ def section_text(text, n):
 
 
 def lint(path, src):
-    return lint_text(path.stem, path.read_text(encoding="utf-8"), src, path.name)
+    return lint_text(path.stem, rt.text(path), src, path.name)
 
 
 def lint_text(fid, text, src, name=None):

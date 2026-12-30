@@ -2,7 +2,7 @@
  "$schema": "tools/records/document.schema.json",
  "id": "reviews-db-design-batch08_reaudit_brief",
  "title": "Checklist audit · Batch 8 RE-AUDIT — DK Bond Tracker database design (db-claude lane)",
- "version": "1.0.0-dev.1+records-kept-as-json",
+ "version": "1.0.0-dev.2+records-kept-as-json",
  "status": "finished",
  "owner": "Claude (tech lead); signed by the Developer",
  "updatedOn": "2026-12-21",
@@ -13,7 +13,7 @@
   {"heading": "What changed since the first round (updated checklist, 1,222 checkpoints)", "level": 2},
   {"points": [
    "**Round 1 on the updated checklist:** `docs/reviews/db-design/batch08_v2_agy.json` (FAIL 21/26/2/16). Every finding and its disposition: `docs/reviews/db-design/batch08_dispositions.json`.",
-   {"point": "**Fix commit:** the HEAD you audit (message starts \"db-claude: checklist batch 8\").", "points": ["`design/db/operations/topology.md`: service levels (NFR v1.0.6 / NFR-P4), error-budget policy, capacity forecast + review, connection settings + maintenance + slow-query log, platform versions;", "`design/db/operations/backup-and-restore.md`: cadence, copies, failure surfacing, verification, drill cadence, restore warnings (G4), recovery window;", "`design/db/operations/runbooks.md`: disk full, database busy; `readiness-checklist.md`: test count, freeze wording, go-live sign-off block; new `operations/handover.md` (O1–O8)."]},
+   {"point": "**Fix commit:** the HEAD you audit (message starts \"db-claude: checklist batch 8\").", "points": ["`design/db/operations/topology.json`: service levels (NFR v1.0.6 / NFR-P4), error-budget policy, capacity forecast + review, connection settings + maintenance + slow-query log, platform versions;", "`design/db/operations/backup-and-restore.json`: cadence, copies, failure surfacing, verification, drill cadence, restore warnings (G4), recovery window;", "`design/db/operations/runbooks.json`: disk full, database busy; `readiness-checklist.json`: test count, freeze wording, go-live sign-off block; new `operations/handover.json` (O1–O8)."]},
    "**Change control:** CR-003 is folded into lock 08 v0.2.0 (already pending with CR-002) — waiting for the developer's approval. The backup stale age (O3) is a developer decision (proposal 7 days).",
    "**Read-only checks:** `gen_docs.py --check`, `gen_coverage.py --check`, `gen_locks.py --check`, `tools/db-changelog/build_changelog.py --check`, `tools/drawdb/check_levels.py` (3 levels), unittest.",
    "**Waiting for the developer:** CR-001/002/003 approval, gate signatures, P7 freeze approval, the stale-age decision."

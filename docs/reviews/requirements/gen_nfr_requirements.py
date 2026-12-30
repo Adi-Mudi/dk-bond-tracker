@@ -9,10 +9,11 @@ statement, scale, meter, target, condition, owner, priority, verification and st
 
 Usage: python3 -B docs/reviews/requirements/gen_nfr_requirements.py [--check]
 """
-import json
 import pathlib
 import re
 import sys
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[3] / "tools/records"))
+import record_text as rt
 
 ROOT = pathlib.Path(__file__).resolve().parents[3]
 SRC = ROOT / "design/nfr/nfr-design.json"
@@ -34,10 +35,10 @@ def released(v):
 
 PC, RL, CM, OV, UA = "performance_capacity_2026_12", "reliability_2026_12", "compatibility_maintainability_2026_12", "overview_2026_12", "usability_accessibility_2026_12"
 TOPICS = [  # checklist topic -> fields of the locked design that set it (one source); "PRD:" = requirement texts
-    ("7.1 Compatibility — interoperability, co-existence", [f"{CM}.inputs.integrations_formats", f"{CM}.interop.standards", f"{CM}.interop.coexistence", f"{CM}.interop.export", "NOTE:the Drive backup named here is off until its proofs pass (§8 A2, design/security/backup-encryption.md): until then no backup copy leaves the phone"]),
+    ("7.1 Compatibility — interoperability, co-existence", [f"{CM}.inputs.integrations_formats", f"{CM}.interop.standards", f"{CM}.interop.coexistence", f"{CM}.interop.export", "NOTE:the Drive backup named here is off until its proofs pass (§8 A2, design/security/backup-encryption.json): until then no backup copy leaves the phone"]),
     ("7.2 Flexibility — scalability, adaptability, installability", [f"{PC}.scale.target", f"{PC}.scale.autoscaling", f"{CM}.flexibility.adaptability", f"{CM}.flexibility.installability"]),
     ("7.3 Safety — harm to people or property", ["NA:NFR-SAFE-NA1", f"{RL}.degraded.fail_safe"]),
-    ("7.4 Privacy and compliance — retention, data rights, consent", ["SEC:data_transport_2026_12.retention.periods_and_jobs", "SEC:data_transport_2026_12.retention.subject_requests", "SEC:data_transport_2026_12.retention.minimisation", "SEC:baseline_security_plan.ropa.legal_basis", "SEC:baseline_security_plan.erasure_map.consent_records", f"usability_accessibility_2026_12.principles.engagement", f"{PC}.capacity.storage_logs", "NOTE:the Drive backup named here is off until its proofs pass (§8 A2, design/security/backup-encryption.md): until then no backup copy leaves the phone"]),
+    ("7.4 Privacy and compliance — retention, data rights, consent", ["SEC:data_transport_2026_12.retention.periods_and_jobs", "SEC:data_transport_2026_12.retention.subject_requests", "SEC:data_transport_2026_12.retention.minimisation", "SEC:baseline_security_plan.ropa.legal_basis", "SEC:baseline_security_plan.erasure_map.consent_records", f"usability_accessibility_2026_12.principles.engagement", f"{PC}.capacity.storage_logs", "NOTE:the Drive backup named here is off until its proofs pass (§8 A2, design/security/backup-encryption.json): until then no backup copy leaves the phone"]),
     ("7.5 Localisation — locales, text expansion, RTL", [f"{CM}.flexibility.i18n", f"{CM}.flexibility.localisation"]),
     ("7.6 Data quality — accuracy, completeness, timeliness", ["PRD:DS-03", "PRD:DS-04", "PRD:DS-06", "PRD:DBC-17", "PRD:DBC-28"]),
     ("7.7 Operability and support — deploy, rollback, support hours", [f"{CM}.upkeep.delivery", f"{CM}.upkeep.modifiability", "DEP:recovery_2026_12.errors_avoided.rollback_breaks_data", f"{RL}.inputs.service_hours", f"{RL}.readiness.severity"]),
@@ -114,11 +115,11 @@ def dig(node, path):
 def topic_text(n, ref, sec, prd, recs, nas):
     kind, _, rest = ref.partition(":") if ":" in ref.split(".")[0] else ("", "", ref)
     if kind == "SEC":
-        return dig(json.loads((ROOT / "design/security/security-design.json").read_text(encoding="utf-8")), rest), "design/security/security-design.json › " + rest
+        return dig(rt.load(ROOT / "design/security/security-design.json"), rest), "design/security/security-design.json › " + rest
     if kind == "DEP":
-        return dig(json.loads((ROOT / "design/deployment/deployment-design.json").read_text(encoding="utf-8")), rest), "design/deployment/deployment-design.json › " + rest
+        return dig(rt.load(ROOT / "design/deployment/deployment-design.json"), rest), "design/deployment/deployment-design.json › " + rest
     if kind == "OBS":
-        return dig(json.loads((ROOT / "observability/observability-design.json").read_text(encoding="utf-8")), rest), "observability/observability-design.json › " + rest
+        return dig(rt.load(ROOT / "observability/observability-design.json"), rest), "observability/observability-design.json › " + rest
     if kind == "PRD":
         return prd[rest], f"requirement {rest}"
     if kind == "NA":
@@ -139,8 +140,7 @@ def topic_text(n, ref, sec, prd, recs, nas):
         missing = [r["id"] for r in recs if not r.get("rationale")]
         return f"{len(recs) - len(missing)} of {len(recs)} records carry a rationale" + (f"; missing: {', '.join(missing)}" if missing else "") + "; the register approver is the Developer (who asked for every number)", "register records (counted)"
     if kind == "COUNT" and rest == "traceability":
-        import csv
-        rows = [r for r in csv.DictReader(open(ROOT / "docs/planning/traceability-matrix.csv", encoding="utf-8")) if r["Kind"] == "nfr"]
+        rows = [r for r in rt.rows(ROOT / "docs/planning/traceability-matrix.csv") if r["Kind"] == "nfr"]
         ids = {r["ID"] for r in rows}
         missing = [r["id"] for r in recs if r["id"] not in ids]
         return f"{len(rows)} nfr rows in docs/planning/traceability-matrix.csv for {len(recs)} records" + (f"; missing: {', '.join(missing)}" if missing else "; every record has its row"), "docs/planning/traceability-matrix.csv (counted)"
@@ -160,17 +160,17 @@ def cell(v):
 
 
 def build():
-    n = json.loads(SRC.read_text(encoding="utf-8"))
+    n = rt.load(SRC)
     reg = n["baseline_nfr_register"]
     sec = reg["sections"]
     ov = n["overview_2026_12"]
     perf = n["performance_capacity_2026_12"]
-    lock = json.loads(LOCK.read_text(encoding="utf-8"))
+    lock = rt.load(LOCK)
     cats = sec["4_categories"]
     recs = [r for c in cats for r in c["requirements"]]
     opened = [o for o in sec["6_open_targets"] if str(o.get("status", "")).upper() != "SIGNED"]
     signed = [o for o in sec["6_open_targets"] if str(o.get("status", "")).upper() == "SIGNED"]
-    prd_n = len(json.loads((ROOT / "docs/planning/dk_bond_tracker_global_prd_20261130.json").read_text(encoding="utf-8"))["requirements"])
+    prd_n = len(rt.load(ROOT / "docs/planning/dk_bond_tracker_global_prd_20261130.json")["requirements"])
     nas = [a for c in cats for a in c["na"]]
     L = []
     a = L.append
@@ -311,7 +311,7 @@ def build():
     a("- One source: the register in the locked NFR design is the record; this document is generated from it, so the two cannot drift (`--check`).")
     a("")
     prd = {r["id"]: r["text"] for f in ("dk_bond_tracker_global_prd_20261130.json", "db_claude_core_rules_psrs_20261209.json")
-           for r in json.loads((ROOT / "docs/planning" / f).read_text(encoding="utf-8"))["requirements"]}
+           for r in rt.load(ROOT / "docs/planning" / f)["requirements"]}
     a("## 14. Targets by checklist topic")
     a("")
     a("Each topic of the non-functional checklist (groups 7, 10, 11, 12 and 13) with what the locked designs set for it, quoted from its one source. \"Not applicable\" lines are decisions with their reason.")
@@ -352,10 +352,10 @@ def build():
 def main():
     text = build()
     if "--check" in sys.argv:
-        ok = OUT.exists() and OUT.read_text(encoding="utf-8") == text
+        ok = OUT.exists() and rt.text(OUT) == text
         print("non-functional requirements: " + ("current" if ok else "stale — run without --check"))
         return 0 if ok else 1
-    OUT.write_text(text, encoding="utf-8")
+    rt.save(OUT, text)
     print(f"non-functional requirements written: {OUT.relative_to(ROOT)}")
     return 0
 

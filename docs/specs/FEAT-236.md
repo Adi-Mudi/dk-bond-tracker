@@ -21,7 +21,7 @@
 | Drafted by | AI (Claude), checked section by section by the PM before review; OpenCode, Kimi and AGY review |
 | Outline approval | PROVISIONAL — Claude for the Developer (delegation of 2026-12-17), 2026-12-22; the Developer signs at the end |
 | Reviewer | pending — OpenCode, Kimi and AGY (independent auditors, not the author), step 7 audit |
-| Content hash | 882ceac095ced8db080aa4d37a424843bf2f076491c72780881401c6e9a6fa3d |
+| Content hash | 3d19dbfc0bc33b4203879b4261ffe7ff9873f5373f4046af678cfaa634968dcb |
 
 ## 1. Goal and non-goals
 
@@ -43,7 +43,7 @@
 - **Old file:** `files/bonds.db` whose `application_id` is 0 and which holds the tables `bonds` and `payment_ledger` (the old app 1.0.8 to 1.0.12, `legacy/src/db.py`).
 - **Our file:** `files/bonds.db` whose `application_id` is the new app's (`tools/db-changelog/migrate.py`).
 - **Foreign file:** a `files/bonds.db` that is neither the old file nor our file.
-- **Starting rows:** the 11 Data Source rows of `design/db/seed-data-plan.md` (NSDL to SEBI, merge priority 1 to 11), one App Settings row with its defaults and a new install key, and one Update Check row with status `notChecked`.
+- **Starting rows:** the 11 Data Source rows of `design/db/seed-data-plan.json` (NSDL to SEBI, merge priority 1 to 11), one App Settings row with its defaults and a new install key, and one Update Check row with status `notChecked`.
 - **Missing and unreadable:** a detail is missing when the old cell is empty (NULL or blank). A value that is there but cannot be read — a date not in the form YYYY-MM-DD or not a real date, an amount or quantity that is not a number — is unreadable, never missing.
 - **Old Google keys:** every `alert_prefs` row of the old file whose key starts with `gmail_`; the old app writes six: `gmail_access_token`, `gmail_refresh_token`, `gmail_token_expiry`, `gmail_user`, `gmail_client_id` and `gmail_client_secret`.
 - **Rows that do not fit:** the cases of legacy import §4 — a bond with an unreadable date, amount or quantity, a bond without a valid ISIN, a second unfinished bought bond of one company, a watched bond of a company with a bought one, a goal without its dates or amount.
@@ -144,7 +144,7 @@ Each scene is testable; its mark is **Blocker** (must pass before release), **Ac
 
 ### Business rules
 
-The rules live once in the global catalog (`design/db/coverage/business-rules.csv`, from the core data rules `docs/planning/db_claude_core_rules_psrs_20261209.json`); this feature obeys these, owned by the Developer:
+The rules live once in the global catalog (`design/db/coverage/business-rules.json`, from the core data rules `docs/planning/db_claude_core_rules_psrs_20261209.json`); this feature obeys these, owned by the Developer:
 
 | Rule or constraint | Statement | Where this feature meets it |
 |---|---|---|
@@ -308,11 +308,11 @@ stateDiagram-v2
 
 ### New data elements
 
-None — the feature adds no table, column or stored field (`design/db/coverage/data-requirements-inventory.csv` unchanged); CR-022 only lists the import's table writes in the coverage lists.
+None — the feature adds no table, column or stored field (`design/db/coverage/data-requirements-inventory.json` unchanged); CR-022 only lists the import's table writes in the coverage lists.
 
 ### History and deletion
 
-`legacy-bonds.db` is kept for good as the safety copy and is never part of the Drive backup; the 30 days of a copy before a database update (DBC-49) do not count for it. The Alert "Please complete this bond" goes with its bond (DBC-32, FEAT-237). The imported rows follow the retention of their tables (`design/db/governance/retention-and-erasure.md`). The old Google keys (tokens and client secret) are deleted with secure delete and a vacuum, so no byte of them stays.
+`legacy-bonds.db` is kept for good as the safety copy and is never part of the Drive backup; the 30 days of a copy before a database update (DBC-49) do not count for it. The Alert "Please complete this bond" goes with its bond (DBC-32, FEAT-237). The imported rows follow the retention of their tables (`design/db/governance/retention-and-erasure.json`). The old Google keys (tokens and client secret) are deleted with secure delete and a vacuum, so no byte of them stays.
 
 ### Error paths, their tests and safe answers
 
@@ -458,14 +458,14 @@ None open: this spec holds no clarification marker, and no unknown can change th
 - **Contract:** none — an engine job; no operation of the contract calls it.
 - **Database:** `data_source` C, `app_settings` C, `update_check` C, `issuer_company` C, `bond_instrument` C, `instrument_rating` C, `goal` C, `bond_position` C, `watchlist_entry` C, `holding` C, `monthly_payment` C, `alert` C; all existing tables of the locked schema (`design/db/schema.sql`); migration: no.
 - **Back end:** engine job `firstStart` (`design/backend/async-jobs/async-catalog.json`) → service `MaintenanceService.first_start` → repositories; no controller and no HTTP route; each write is one transaction (NFR-CAP-002); database CRUD rows SYS-INSTALL SYS-LEGACY-IMPORT.
-- **Privacy:** `app_settings.email_address` (retention per `design/db/governance/retention-and-erasure.md`).
+- **Privacy:** `app_settings.email_address` (retention per `design/db/governance/retention-and-erasure.json`).
 - **Security:** SEC-01, SEC-18.
 - **Non-functional:** NFR-CAP-002, NFR-REL-001; no stricter per-feature target.
 - **Constraints:** DC-001, DC-005, DC-011, DC-023.
 - **Domain entities:** Data Source, App Settings, Update Check, Issuer Company, Bond Instrument, Instrument Rating, Goal, Bond Position, Watchlist Entry, Holding, Monthly Payment, Alert.
 - **Observability:** the job and start-up events of the engine log (`design/backend/errors-logs/errors-detail.json` event catalog); no metrics leave the phone (ADR-OBS-0001).
 - **Feature flag:** no.
-- **Import step:** the import of the old app's data runs in the start sequence before the migrations (`design/backend/runtime-config/runtime-outline.json` D8-3), as `design/db/operations/legacy-import.md` describes; NFR-CMP-002 and DC-018 are its requirements.
+- **Import step:** the import of the old app's data runs in the start sequence before the migrations (`design/backend/runtime-config/runtime-outline.json` D8-3), as `design/db/operations/legacy-import.json` describes; NFR-CMP-002 and DC-018 are its requirements.
 
 ## 12. Impact and launch
 
@@ -487,7 +487,7 @@ Not applicable — no breaking change, and the engine ships in the same APK as t
 
 ### Data migration
 
-The feature is itself the data migration from the old app: it follows `design/db/operations/legacy-import.md` (one transaction, a count and paise check before commit, the old file kept, a safe stop at every step) and NFR-CMP-002. It adds no table or column to the locked schema, so no schema migration exists for it.
+The feature is itself the data migration from the old app: it follows `design/db/operations/legacy-import.json` (one transaction, a count and paise check before commit, the old file kept, a safe stop at every step) and NFR-CMP-002. It adds no table or column to the locked schema, so no schema migration exists for it.
 
 ### Downstream impact
 
@@ -576,7 +576,7 @@ Run 2026-12-22 on spec version 0.5.0 and re-run on 0.8.0 for the lines its chang
 | 2.8 | Checklist improved from escapes | pass | docs/specs/README.md §12 rule 14 — an escaped defect adds a line and a new checklist version |
 | 3.1 | Front end | pass | docs/specs/FEAT-236.md §11 Front end — not applicable — no screen of its own; the fault screen is the shell's locked board |
 | 3.2 | Contract | pass | docs/specs/FEAT-236.md §11 Contract — not applicable — an engine job; no operation calls it |
-| 3.3 | Database | pass | docs/specs/FEAT-236.md §11 Database — 11 existing tables, migration no; design/db/coverage/crud-matrix.csv rows SYS-INSTALL and SYS-LEGACY-IMPORT (CR-022) |
+| 3.3 | Database | pass | docs/specs/FEAT-236.md §11 Database — 11 existing tables, migration no; design/db/coverage/crud-matrix.json rows SYS-INSTALL and SYS-LEGACY-IMPORT (CR-022) |
 | 3.4 | Back end | pass | docs/specs/FEAT-236.md §11 Back end — job firstStart → MaintenanceService.first_start → repositories; one transaction per write |
 | 3.5 | Supporting lines | pass | docs/specs/FEAT-236.md §11 — entities, privacy, security, NFR, constraints, observability, flag, import step |
 | 4.1 | Problem statement written | pass | docs/specs/FEAT-236.md §1 — one-sentence problem |
@@ -603,12 +603,12 @@ Run 2026-12-22 on spec version 0.5.0 and re-run on 0.8.0 for the lines its chang
 | 5.4 | Tokens, not values | pass | not applicable — no screen of its own |
 | 5.5 | Copy final with keys | pass | docs/specs/FEAT-236.md §2 — the fault copy of the locked board and the two Alert texts are exact; one locale, English |
 | 5.6 | Assets exported with naming rule | pass | not applicable — no asset |
-| 5.7 | Data coverage confirmed | pass | docs/specs/FEAT-236.md §7; design/db/coverage/data-requirements-inventory.csv — no new element |
+| 5.7 | Data coverage confirmed | pass | docs/specs/FEAT-236.md §7; design/db/coverage/data-requirements-inventory.json — no new element |
 | 6.1 | Estimate and owner | partial | docs/planning/feature-inventory.csv — owner the Developer; size is '—' until OQ-12 |
 | 6.2 | Dependencies delivered or dated | pass | docs/build/feature-order.json — FEAT-236 depends on no feature (seq 1); the engine start (step 4 foundation) is built |
 | 6.3 | Contract mock available | pass | not applicable — no contract operation |
 | 6.4 | Test environment and data ready | pass | apps/backend/tests/test_feat236_first_start.py — synthetic old files built from legacy/src/db.py; no real data |
-| 6.5 | Technical approach noted | pass | design/db/operations/legacy-import.md; design/db/verification/legacy_import_proof.py — the approach is proven on the real schema; no new pattern or library |
+| 6.5 | Technical approach noted | pass | design/db/operations/legacy-import.json; design/db/verification/legacy_import_proof.py — the approach is proven on the real schema; no new pattern or library |
 | 6.6 | Rollout plan one line | pass | docs/specs/FEAT-236.md §12 — no flag; ships on; roll forward by a new APK, owner the Developer |
 | 6.7 | Operability ready | partial | docs/specs/FEAT-236.md §11, §12 — log events job_finished (jobType firstStart) and db_open_failed are in the event catalog design/backend/errors-logs/errors-detail.json; the runbook entry for a failed first start is written in the build (step 10) |
 | 6.8 | Contract operations frozen | pass | not applicable — no contract operation |

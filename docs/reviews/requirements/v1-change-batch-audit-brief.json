@@ -2,7 +2,7 @@
  "$schema": "tools/records/document.schema.json",
  "id": "reviews-requirements-v1-change-batch-audit-brief",
  "title": "Audit · version 1 change batch (the Developer's front-end answers of 2026-12-20)",
- "version": "1.0.0-dev.1+records-kept-as-json",
+ "version": "1.0.0-dev.2+records-kept-as-json",
  "status": "finished",
  "owner": "Claude (tech lead); signed by the Developer",
  "updatedOn": "2026-12-21",
@@ -14,7 +14,7 @@
   {"lines": [
    "1. Company rule (DBC-01): one bought, unfinished bond per company. Before buying, the same ISIN may be on the Watchlist once per broker. Once bought, no bond of that company is accepted. A Move keeps only the bought entry. DB CR-016, ADR-0012, CR-API-11.",
    "2. Four bond states (DBC-29, PF-H3, PF-H4): Danger with its reason (missed payout | rating lowered), Maturing, On-going, Matured. CR-API-12. The 90 days for \"Maturing\" and \"Danger before Maturing\" were confirmed by the Developer on 2026-12-20.",
-   "3. Google Drive backup (ST-D1, `design/security/backup-encryption.md`): always encrypted on the phone; the same Google account opens it; a password is an optional extra lock, off at the start; at most once a day when something changed, and Back up now; the last three kept; restore only at the first start after an installation. CR-API-13, ADR-BE-0010.",
+   "3. Google Drive backup (ST-D1, `design/security/backup-encryption.json`): always encrypted on the phone; the same Google account opens it; a password is an optional extra lock, off at the start; at most once a day when something changed, and Back up now; the last three kept; restore only at the first start after an installation. CR-API-13, ADR-BE-0010.",
    "4. Email alerts and backup stay in version 1; 16 pages approved. \"Depository Mismatch Alerts\" removed; two alert switches (ST-N2).",
    "5. Screenshots allowed; the recent-apps preview hidden on Android 13 and newer (SEC-12). Smallest text 11 (AF-A13).",
    "6. Nothing is deleted except on the Watchlist; nothing is exported or shared. App name DK Bond Alert.",
@@ -22,8 +22,8 @@
   ], "gap": 0},
   {"heading": "2. What to check", "level": 2},
   {"points": [
-   "A. Contract: `contracts/openapi.yaml` 0.5.0 (58 operations, 48 paths). Are the eight backup operations complete, consistent with `backup-encryption.md`, and safe (password never kept or logged, 409 when data exists, wrong password told apart from a damaged file, failures change nothing)? Is every answer code justified? Can every one of the 16 pages in `design/frontend/stitch/confirmed/backup/` and `design/frontend/stitch/confirmed/email-alerts/` be built from the contract? Name any value a page shows that no operation returns.",
-   "B. Encryption design: is anything in `backup-encryption.md` wrong, unsafe or impossible on Android with Python 3.13? Is the weakness of the account key stated honestly?",
+   "A. Contract: `contracts/openapi.yaml` 0.5.0 (58 operations, 48 paths). Are the eight backup operations complete, consistent with `backup-encryption.json`, and safe (password never kept or logged, 409 when data exists, wrong password told apart from a damaged file, failures change nothing)? Is every answer code justified? Can every one of the 16 pages in `design/frontend/stitch/confirmed/backup/` and `design/frontend/stitch/confirmed/email-alerts/` be built from the contract? Name any value a page shows that no operation returns.",
+   "B. Encryption design: is anything in `backup-encryption.json` wrong, unsafe or impossible on Android with Python 3.13? Is the weakness of the account key stated honestly?",
    "C. Four states: is DBC-29 complete (no bond without a state, none with two)? Does any current document still use the old words (settled, delayed) for a bond state, or \"held until SEC-P7\" for the backup?",
    "D. Database: triggers of CR-016 right, also for a broker filled in later and a refused Move; CR-017 and CR-018 really change no table or column; a separate report for each in `docs/reviews/db-changes/`.",
    "E. Back end: feature `backup` in layers, plans, import rules (`apps/backend/.importlinter.ini`), coverage and the query map; ADR-BE-0010; no operation missing from a list that names operations one by one.",
@@ -41,7 +41,7 @@
    "`docs/planning/settings_psrs_20261130.json` and `portfolio_psrs_20261129.json` have `\"status\": \"superseded\"`; they are history and stay as they were. The valid text is the global PRD.",
    "\"64 %\" on `backup_running` and \"three newest backups\" on `restore_choose` stay on the approved pages; `design/frontend/stitch/confirmed/backup/` notes tell the builder what to show."
   ], "gap": 0},
-  {"text": "Fixed: own 502 text per backup operation; one error code per cause (`driveNotConnected`, `appNotEmpty`, `appUpdateRequired`, `backupDamaged`, `backupPasswordWrong`); `prefs.driveEmailAddress` and `prefs.lastEmailSentAt` (kept in the SecretStore, no column); password minimum only when it is set; WAL side files and the Drive checksum in `backup-encryption.md`; queries R24 to R27; old counts and \"held\" wording; `P2` §8 marked as history; Python bytecode removed from git."},
+  {"text": "Fixed: own 502 text per backup operation; one error code per cause (`driveNotConnected`, `appNotEmpty`, `appUpdateRequired`, `backupDamaged`, `backupPasswordWrong`); `prefs.driveEmailAddress` and `prefs.lastEmailSentAt` (kept in the SecretStore, no column); password minimum only when it is set; WAL side files and the Drive checksum in `backup-encryption.json`; queries R24 to R27; old counts and \"held\" wording; `P2` §8 marked as history; Python bytecode removed from git."},
   {"text": "Check: (1) each round 1 finding is really closed, (2) the fixes brought no new mistake (`git diff daf128b6 <commit>`), (3) part G again. Same reply format and TAG lines. Never run rm."},
   {"heading": "Round 3", "level": 2},
   {"text": "Round 2 (`38200e8e`): AGY PASS-WITH-MINORS, OpenCode FAIL. All findings fixed:", "gap": 0},
@@ -55,7 +55,7 @@
   {"heading": "Round 4 (small, after `a8e76c25`)", "level": 2},
   {"text": [
    "The Developer confirmed on 2026-12-20 a help line on the fault screen: `design/frontend/stitch/confirmed/app-start/fault.html`, its picture, notes and source record, FE-S-08 in the developer list. Glossary 1.4.0: Danger, Maturing, Matured, On-going, Google Drive Backup reworded; new: Missed payout, Rating lowered, Restore, Extra lock, Back up now, Fault screen.",
-   "Check only `git diff a8e76c25 <commit>` (words agree with DBC-29 and `backup-encryption.md`) and part G. Same reply format and TAG lines. Never run rm."
+   "Check only `git diff a8e76c25 <commit>` (words agree with DBC-29 and `backup-encryption.json`) and part G. Same reply format and TAG lines. Never run rm."
   ], "gap": 0},
   {"heading": "Round 5 (small, final)", "level": 2},
   {"text": [

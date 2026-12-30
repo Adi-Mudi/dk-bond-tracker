@@ -1,16 +1,18 @@
 #!/usr/bin/env python3
 """GENERATES design/backend/api-route-plan.json, service-layer-plan.json, feature-folder-map.json
-from contracts/openapi.yaml, design/db/coverage/crud-matrix.csv, docs/planning/feature-inventory.html
+from contracts/openapi.yaml, design/db/coverage/crud-matrix.json, docs/planning/feature-inventory.html
 and the Stage 1 layer decisions in design/backend/layers/layers.json (table owners, allowed service calls, gateways).
 Re-run after any contract, CRUD or layer change: python3 -B tools/be-design/gen_plans.py  (--check: fail if stale).
 Fails (exit 2) when a write cannot reach the owner of its table through the allowed service calls."""
-import csv, json, re, sys, collections, html as H
+import json, re, sys, collections, html as H
 from pathlib import Path
 import yaml
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tools/records"))
+import record_text as rt
 ROOT = Path(__file__).resolve().parents[2]; D = ROOT / 'design/backend'
-VER = '2.7.0+failed-jobs-are-kept'
+VER = '2.8.0+records-kept-as-json'
 o = yaml.safe_load(open(ROOT / 'contracts/openapi.yaml'))
-L = json.loads((D / 'layers/layers.json').read_text())
+L = rt.load(D / 'layers/layers.json')
 FEATURES = {f['feature']: f for f in L['features']}
 PAGE = {'dashboard':'Dashboard','watchlist':'Watchlist','portfolio':'Portfolio','goals':'Goals','alerts':'Alerts','search':'Search','settings':'Settings','about':'About'}
 EXEMPT = {'/gmail/connect', '/drive/connect', '/auth/google/callback'}
@@ -50,7 +52,7 @@ for p, v in o['paths'].items():
     for m, op in v.items():
         if m in ('get','post','put','patch','delete'):
             ops.setdefault(op.get('tags',['?'])[0], []).append((m.upper(), p, op))
-cm = list(csv.DictReader(open(ROOT / 'design/db/coverage/crud-matrix.csv')))
+cm = list(rt.rows(ROOT / 'design/db/coverage/crud-matrix.json'))
 TABLES = [c for c in cm[0] if c not in ('feature_id','feature','build_order','page','note')]
 BYID = {r['feature_id']: r for r in cm}
 
@@ -66,7 +68,7 @@ def owned_schema_text(spec):
     out = collections.defaultdict(str)
     for f_, users in refs.items():
         if len(users) == 1:
-            out[next(iter(users))] += ' ' + (ROOT / 'contracts/schemas' / f_).read_text()
+            out[next(iter(users))] += ' ' + rt.text(ROOT / 'contracts/schemas' / f_)
     return out
 
 OWN = owned_schema_text(o)
@@ -120,7 +122,7 @@ def gateway(tag, p, op):
 
 def hdr(i, kind, title, stage):
     return {"id": i, "kind": kind, "title": title, "version": VER, "status": "draft", "stage": stage, "generated_by": "tools/be-design/gen_plans.py",
-            "sources": ["contracts/openapi.yaml v" + re.match(r'\d+\.\d+\.\d+', str(o['info']['version'])).group(), "design/db/coverage/crud-matrix.csv", "docs/planning/feature-inventory.html",
+            "sources": ["contracts/openapi.yaml v" + re.match(r'\d+\.\d+\.\d+', str(o['info']['version'])).group(), "design/db/coverage/crud-matrix.json", "docs/planning/feature-inventory.html",
                         "design/backend/layers/layers.json " + L['version']]}
 
 route = hdr('backend_api_route_plan','backend_design_route_plan','API route plan — every operation, one section per feature', 2)
@@ -173,7 +175,7 @@ svc['services'].append({"service": "MaintenanceService", "file": "apps/backend/s
     "calls_services": sorted({f"{cls(c)}Service" for c in calls['maintenance']} | {w for j in JOBS for c in j['calls'] for w in re.findall(r'[A-Z][a-z]+Service', c)}), "gateway": None})
 svc['engine_jobs'] = JOBS
 
-h = (ROOT / 'docs/planning/feature-inventory.html').read_text()
+h = rt.text(ROOT / 'docs/planning/feature-inventory.html')
 pages = collections.Counter()
 for r in re.findall(r'<tr>(.*?)</tr>', h, re.S)[1:]:
     c = [re.sub(r'\s+', ' ', H.unescape(re.sub('<[^>]+>', '', x))).strip() for x in re.findall(r'<td[^>]*>(.*?)</td>', r, re.S)]
@@ -203,7 +205,7 @@ stale = []
 for name, doc in out.items():
     text = json.dumps(doc, indent=2, ensure_ascii=False) + '\n'
     if '--check' in sys.argv:
-        if not (D / name).exists() or (D / name).read_text() != text: stale.append(name)
-    else: (D / name).write_text(text)
+        if not (D / name).exists() or rt.text(D / name) != text: stale.append(name)
+    else: rt.save(D / name, text)
 if '--check' in sys.argv: print('stale: ' + (', '.join(stale) or 'none')); sys.exit(1 if stale else 0)
 print('written:', ', '.join(out), '| operations', route['totals']['operations'], '| ownership problems 0')

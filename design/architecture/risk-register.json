@@ -1,7 +1,7 @@
 {
  "id": "architecture-risk-register",
  "kind": "risk_register",
- "version": "0.1.2+only-what-the-owner-keeps",
+ "version": "0.1.3-dev.1+records-kept-as-json",
  "date": "2026-12-17",
  "owner": "the Developer",
  "scoring": "likelihood (1 rare … 5 almost certain) × impact (1 minor … 5 severe), same scale as design/security/risks.json; a score of 9 or more needs a written treatment with a due point",
@@ -22,7 +22,7 @@
    "impact": 5,
    "status": "Escalated",
    "treatment": "reduce",
-   "mitigation": "build backup and restore as designed (design/security/backup-encryption.md) and pass its proofs (SEC-P2, NFR-REL-004 / 007)",
+   "mitigation": "build backup and restore as designed (design/security/backup-encryption.json) and pass its proofs (SEC-P2, NFR-REL-004 / 007)",
    "treatment_due": "Developer decides at the final sign-off, before real data is entered in a release",
    "links": "SEC-P7, R-02, OR-04 (observability lock)",
    "severity": 10,
@@ -270,12 +270,12 @@
   {
    "choice": "no application cache",
    "why": "database queries alone take at most about 12.7 ms, against a 200 ms read budget",
-   "evidence": "design/db/physical/P8_measured_baseline.md (SQLite on a desktop computer); full engine reads are not measured yet — re-check at the first device pass"
+   "evidence": "design/db/physical/P8_measured_baseline.json (SQLite on a desktop computer); full engine reads are not measured yet — re-check at the first device pass"
   },
   {
    "choice": "storage growth",
    "why": "≈ 48.6 MB after 10 years of heavy use",
-   "evidence": "design/db/operations/topology.md (measured)"
+   "evidence": "design/db/operations/topology.json (measured)"
   },
   {
    "choice": "vendor lock-in of owner data",

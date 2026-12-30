@@ -31,7 +31,7 @@ Android only. The minimum Android version is set in the non-functional design (N
 
 | Regulation | Applies? | Reason | Source |
 |---|---|---|---|
-| GDPR | no, applied as good practice | the user and the phone are in India; its principles (minimisation, storage limit, privacy by design) are followed | `design/db/inputs/inputs_baseline.md` §9 |
+| GDPR | no, applied as good practice | the user and the phone are in India; its principles (minimisation, storage limit, privacy by design) are followed | `design/db/inputs/inputs_baseline.json` §9 |
 | India DPDP Act 2023 | no | personal or domestic use is exempt (Sec. 3(c)(i)) | security design, regulation_check |
 | European Accessibility Act | no | not placed on the EU market; WCAG 2.2 AA is adopted voluntarily | nfr design, legal |
 | EU Cyber Resilience Act | no | not a commercial product on the EU market; re-check if the APK is ever distributed commercially | security design |

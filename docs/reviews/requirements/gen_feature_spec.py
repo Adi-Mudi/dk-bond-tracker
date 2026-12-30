@@ -8,8 +8,10 @@ check_feature_specs.py to catch drift between a spec and its sources.
     python3 -B docs/reviews/requirements/gen_feature_spec.py FEAT-NNN   # write a new scaffold (never overwrites)
     python3 -B docs/reviews/requirements/gen_feature_spec.py --check    # every feature in the registry derives cleanly
 """
-import csv, hashlib, json, re, sys
+import hashlib, re, sys
 from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "tools/records"))
+import record_text as rt
 
 ROOT = Path(__file__).resolve().parents[3]
 P = lambda p: ROOT / p
@@ -35,7 +37,7 @@ MIGRATES = {"FEAT-237", "FEAT-240", "FEAT-242"}
 
 
 def rows(path):
-    return list(csv.DictReader(open(P(path), encoding="utf-8")))
+    return list(rt.rows(P(path)))
 
 
 def load():
@@ -46,8 +48,8 @@ def load():
            "map": {r["Feature ID"]: r for r in rows("docs/planning/feature-component-map.csv")},
            "cov": gen_handoff_files.coverage(),  # the same operations as the feature list, never the guess of the coverage
            "comp": {r["Component ID"]: r for r in rows("docs/planning/component-inventory.csv")},
-           "ent": {r["entity"]: r["glossary_term"] for r in rows("design/db/coverage/entities.csv")},
-           "pii": {(r["table"], r["column"]) for r in rows("design/db/governance/classification.csv") if r["personal_data"].startswith("yes")},
+           "ent": {r["entity"]: r["glossary_term"] for r in rows("design/db/coverage/entities.json")},
+           "pii": {(r["table"], r["column"]) for r in rows("design/db/governance/classification.json") if r["personal_data"].startswith("yes")},
            "terms": {r["Term"] for r in rows("docs/planning/glossary.csv")}}
     ops = {}
     spec = yaml.safe_load(open(P("contracts/openapi.yaml"), encoding="utf-8"))
@@ -58,7 +60,7 @@ def load():
                                           op.get("x-feature-ids", []), request_shape(spec, methods.get("parameters", []) + op.get("parameters", []), op.get("requestBody")))
     src["ops"] = ops
     src["cov"].update(engine_coverage(src["inv"], src["cov"]))
-    src["schema"] = set(re.findall(r"CREATE TABLE (?:IF NOT EXISTS )?(\w+)", P("design/db/schema.sql").read_text(encoding="utf-8")))
+    src["schema"] = set(re.findall(r"CREATE TABLE (?:IF NOT EXISTS )?(\w+)", rt.text(P("design/db/schema.sql"))))
     return src
 
 
@@ -73,7 +75,7 @@ def engine_coverage(inv, cov):
     named in the traceability generator (ENGINE_JOB) and their service from the job's consumer in the async catalog."""
     sys.path.insert(0, str(Path(__file__).resolve().parent))
     import gen_traceability as T
-    jobs = {j["job"]: j for j in json.loads(P("design/backend/async-jobs/async-catalog.json").read_text(encoding="utf-8")).get("jobs", [])}
+    jobs = {j["job"]: j for j in rt.load(P("design/backend/async-jobs/async-catalog.json")).get("jobs", [])}
     out = {}
     for fid, (job, crud) in T.ENGINE_JOB.items():
         if fid in cov or fid not in inv or not crud or not crud.startswith("SYS-"):
@@ -213,7 +215,7 @@ def outline(fid, src):
     else:
         L.append("- **Back end:** none — the feature has no engine work of its own.")
     pii = sorted(f"`{t}.{col}`" for t, _ in tbs for (tt, col) in src["pii"] if tt == t)
-    L.append(f"- **Privacy:** {', '.join(pii)} (retention per `design/db/governance/retention-and-erasure.md`)." if pii else "- **Privacy:** no PII — none of the feature's tables holds a personal-data column (`design/db/governance/classification.csv`).")
+    L.append(f"- **Privacy:** {', '.join(pii)} (retention per `design/db/governance/retention-and-erasure.json`)." if pii else "- **Privacy:** no PII — none of the feature's tables holds a personal-data column (`design/db/governance/classification.json`).")
     L.append(f"- **Security:** {', '.join(r['Security'])}.")
     L.append(f"- **Non-functional:** {', '.join(r['NFR']) or 'none'}; no stricter per-feature target.")
     L.append(f"- **Constraints:** {', '.join(r['Constraints'])}.")
@@ -332,7 +334,7 @@ def main():
     out = P(f"docs/specs/{fid}.md")
     if out.exists():
         sys.exit(f"{out} exists; a spec is never overwritten — edit it and raise its version")
-    out.write_text(render(fid, src), encoding="utf-8")
+    rt.save(out, render(fid, src))
     print(f"written {out.relative_to(ROOT)}")
 
 

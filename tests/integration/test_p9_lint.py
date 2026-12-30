@@ -1,7 +1,7 @@
 """Schema linter (checklist S5-7.4) — the Select naming and type rules, checked on the database the migration builds.
 
 Run:  python3 -m unittest tests/integration/test_p9_lint.py   (from the worktree root)
-Rules: design/db/conventions.md §2–§4.
+Rules: design/db/conventions.json §2–§4.
 """
 import os, re, sqlite3, sys, unittest
 sys.path.insert(0, os.path.dirname(__file__))

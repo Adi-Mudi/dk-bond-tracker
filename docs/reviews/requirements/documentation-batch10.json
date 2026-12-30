@@ -1,7 +1,7 @@
 {
  "id": "requirements-documentation-batch10",
  "title": "Requirements audit (step 4.2) — documentation checklist batch 10, Domain Model groups 6 to 8 (pass 1 lock; pass 2 entities and attributes)",
- "version": "0.1.0+both-auditors-passed",
+ "version": "0.1.1-dev.1+records-kept-as-json",
  "date": "2026-12-18",
  "checklist": "tools/checklists/requirements/02_documentation.json",
  "changed_files": [
@@ -43,8 +43,8 @@
    "id": "7.1",
    "check": "EVERY ENTITY HAS ITS LIFECYCLE STATES WRITTEN DOWN",
    "verdict": "pass",
-   "where": "docs/planning/domain-model.md §7; design/db/coverage/state-models.md",
-   "note": "every entity lists its states (from conceptual §12.2 and state-models.md, which also gives the allowed transitions); entities without a lifecycle say so (permanent, append-only, one row, kept 1 day)"
+   "where": "docs/planning/domain-model.md §7; design/db/coverage/state-models.json",
+   "note": "every entity lists its states (from conceptual §12.2 and state-models.json, which also gives the allowed transitions); entities without a lifecycle say so (permanent, append-only, one row, kept 1 day)"
   },
   {
    "id": "7.2",
@@ -57,21 +57,21 @@
    "id": "7.3",
    "check": "IDENTIFIERS NOT GUESSABLE WHEN EXPOSED",
    "verdict": "pass",
-   "where": "docs/planning/domain-model.md §7; design/db/adr/0002-ulid-keys.md; design/security/security-design.json",
+   "where": "docs/planning/domain-model.md §7; design/db/adr/0002-ulid-keys.json; design/security/security-design.json",
    "note": "every exposed id is a ULID with 80 random bits, not sequential"
   },
   {
    "id": "7.4",
    "check": "VOLUME ESTIMATE",
    "verdict": "pass",
-   "where": "docs/planning/domain-model.md §7; design/db/coverage/entities.csv",
+   "where": "docs/planning/domain-model.md §7; design/db/coverage/entities.json",
    "note": "every entity has rows at launch, rows after 12 months and the growth driver"
   },
   {
    "id": "7.5",
    "check": "CONCURRENCY ATTRIBUTE",
    "verdict": "pass",
-   "where": "docs/planning/domain-model.md §7; design/db/adr/0008-row-version-concurrency.md",
+   "where": "docs/planning/domain-model.md §7; design/db/adr/0008-row-version-concurrency.json",
    "note": "14 entities that are edited carry row_version; the 3 without it are append-only or written once (Change Log, Instrument Change, Source Snapshot); one owner, but the version stops a lost update between a screen and a background job"
   },
   {
@@ -85,63 +85,63 @@
    "id": "7.7",
    "check": "REFERENCE DATA OWNER",
    "verdict": "pass",
-   "where": "docs/planning/domain-model.md §7; design/db/coverage/code-lists.csv",
+   "where": "docs/planning/domain-model.md §7; design/db/coverage/code-lists.json",
    "note": "the reference list Data Source is owned by the Developer, seeded at install and changed only by a database change request; the code lists follow the signed contract (§8)"
   },
   {
    "id": "8.1",
    "check": "EVERY ATTRIBUTE HAS A NAME, A TYPE, AND A REQUIRED OR OPTIONAL DECISION",
    "verdict": "pass",
-   "where": "design/db/dictionary.md; docs/planning/domain-model.md §8",
+   "where": "design/db/dictionary.json; docs/planning/domain-model.md §8",
    "note": "all 232 attributes have name, domain, SQLite type and required or optional (136 / 96), with what NULL means"
   },
   {
    "id": "8.2",
    "check": "ALL TYPES COME FROM ONE SHARED TYPE LIST",
    "verdict": "pass",
-   "where": "docs/planning/domain-model.md §8; design/db/conventions.md",
+   "where": "docs/planning/domain-model.md §8; design/db/conventions.json",
    "note": "one type list: ULID ids, amounts in whole paise of one currency INR (ISO 4217), instants in epoch ms UTC (RFC 3339 on the wire), local dates YYYY-MM-DD, percent × 10,000, codes from the contract enums"
   },
   {
    "id": "8.3",
    "check": "SIZE LIMITS ARE STATED FOR TEXT AND LIST ATTRIBUTES",
    "verdict": "partial",
-   "where": "docs/planning/domain-model.md §8; design/db/dictionary.md",
+   "where": "docs/planning/domain-model.md §8; design/db/dictionary.json",
    "note": "31 of 32 text attributes have a maximum length; issuer_company.normalised_name has no CHECK of its own (it is derived from the company name, which has one); lists are not stored, and each contract list has a maximum page size"
   },
   {
    "id": "8.4",
    "check": "PERSONAL DATA MARKED",
    "verdict": "pass",
-   "where": "design/db/dictionary.md Privacy; design/db/governance/classification.csv",
+   "where": "design/db/dictionary.json Privacy; design/db/governance/classification.json",
    "note": "every attribute has a privacy class; personal data is only the e-mail address and the feedback message"
   },
   {
    "id": "8.5",
    "check": "ENUMERATIONS LISTED",
    "verdict": "pass",
-   "where": "design/db/coverage/code-lists.csv; docs/planning/domain-model.md §8",
+   "where": "design/db/coverage/code-lists.json; docs/planning/domain-model.md §8",
    "note": "every allowed value with its meaning (123 values); a new value needs a contract and a database change request"
   },
   {
    "id": "8.6",
    "check": "DERIVED ATTRIBUTES MARKED",
    "verdict": "pass",
-   "where": "design/db/coverage/data-requirements-inventory.csv (category derived); docs/planning/domain-model.md §8",
+   "where": "design/db/coverage/data-requirements-inventory.json (category derived); docs/planning/domain-model.md §8",
    "note": "82 derived values, never stored, each with its formula (DBC-31)"
   },
   {
    "id": "8.7",
    "check": "AUDIT ATTRIBUTES",
    "verdict": "pass",
-   "where": "docs/planning/domain-model.md §8; design/db/adr/0007-audit-columns-single-user.md",
+   "where": "docs/planning/domain-model.md §8; design/db/adr/0007-audit-columns-single-user.json",
    "note": "created_at and updated_at on every changed table; no created-by / updated-by because the only writer is the owner (deviation recorded in ADR-0007)"
   },
   {
    "id": "8.8",
    "check": "TIME MEANING PER DATE",
    "verdict": "pass",
-   "where": "docs/planning/domain-model.md §8; design/db/conventions.md",
+   "where": "docs/planning/domain-model.md §8; design/db/conventions.json",
    "note": "_at = instant in UTC ms; _on = local date; month = local month; the domain of every date column says which"
   },
   {
@@ -162,14 +162,14 @@
    "id": "8.11",
    "check": "VALIDITY RULES",
    "verdict": "pass",
-   "where": "design/db/dictionary.md Rule (CHECK)",
+   "where": "design/db/dictionary.json Rule (CHECK)",
    "note": "every attribute has its format, range or allowed values"
   },
   {
    "id": "8.12",
    "check": "DATA MINIMISATION CHECK",
    "verdict": "pass",
-   "where": "docs/planning/domain-model.md §8; classification.csv",
+   "where": "docs/planning/domain-model.md §8; classification.json",
    "note": "the two personal attributes name the features that need them (e-mail address: FEAT-160, FEAT-233; feedback message: FEAT-210, FEAT-235); no other personal attribute"
   }
  ],

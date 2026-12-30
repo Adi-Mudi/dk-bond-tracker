@@ -1,6 +1,6 @@
 # Review records (database design)
 
-Dated records of walk-throughs and reviews (IEEE 1028). Each record names the attendees, what was reviewed and the findings; findings go to `design/db/coverage/gap-log.csv`.
+Dated records of walk-throughs and reviews (IEEE 1028). Each record names the attendees, what was reviewed and the findings; findings go to `design/db/coverage/gap-log.json`.
 
 | Date | Record | Type |
 |---|---|---|

@@ -1,0 +1,81 @@
+{
+ "$schema": "tools/records/document.schema.json",
+ "id": "architecture-adr-0003-sync-and-async-split",
+ "title": "Sync and async split: user requests answer at once, background work runs on the job door",
+ "version": "1.0.0-dev.1+records-kept-as-json",
+ "status": "in use",
+ "owner": "Claude (tech lead); signed by the Developer",
+ "updatedOn": "2026-12-21",
+ "blocks": [
+  {"fields": {"status": "accepted", "date": "2026-12-17", "decision-makers": "Adi-Mudi (Developer) — PROVISIONAL, recorded by PM (Claude) under the Developer's delegation", "consulted": "AGY and OpenCode (advice through the architecture batch 4 audit — both PASS 2026-12-17)", "informed": "front-end and back-end implementation", "id": "ADR-AR-0003", "reversibility": "two-way"}},
+  {"heading": "Sync and async split: user requests answer at once, background work runs on the job door", "level": 1},
+  {"heading": "Context and Problem Statement", "level": 2},
+  {"text": "Some work must answer the owner immediately (screens, saves, a lookup); other work is periodic or slow (midnight run, alerts, outbox mail, update check). Which flows are synchronous and which are queued?"},
+  {"heading": "Decision Drivers", "level": 2},
+  {"points": [
+   {"point": "the owner waits on screen only for what they asked for", "mark": "*"},
+   {"point": "no lost work when the app is killed", "mark": "*"},
+   {"point": "one process, no broker", "mark": "*"},
+   {"point": "NFR-PERF-001 / 004 budgets", "mark": "*"}
+  ]},
+  {"heading": "Considered Options", "level": 2},
+  {"points": [
+   {"point": "user requests sync (fetch with a 30 s deadline); everything else on the in-process job door, durable through SQLite", "mark": "*"},
+   {"point": "all fetches async with polling", "mark": "*"},
+   {"point": "a separate worker process / WorkManager", "mark": "*"},
+   {"point": "a message broker", "mark": "*"}
+  ]},
+  {"heading": "Decision Outcome", "level": 2},
+  {"text": "Chosen option: \"user requests sync; everything else on the in-process job door\", because the owner expects a lookup answer in the same screen, and the remaining work is small, periodic and safely restartable from database state (ADR-BE-0004, ADR-BE-0005)."},
+  {"text": "**Y-statement.** In the context of one engine process on a phone, facing user-facing lookups and small periodic jobs, we decided for synchronous user requests and an in-process job door made durable by SQLite, to achieve simple, restart-safe background work, accepting that jobs run only while the app runs."},
+  {"heading": "Consequences", "level": 3},
+  {"points": [
+   {"point": "Good, because one rule for implementers: request-reply for user actions, job door for the rest", "mark": "*"},
+   {"point": "Good, because durability from job_run and feedback_outbox rows — no broker to run", "mark": "*"},
+   {"point": "Good, because jobs share the same service functions as HTTP", "mark": "*"},
+   {"point": "Bad, because jobs run only while the app runs; missed work is caught up at the next start (HO-S4-01)", "mark": "*"},
+   {"point": "Bad, because a slow user lookup holds a request thread up to 30 s", "mark": "*"},
+   {"point": "Bad, because no parallel job execution (one job thread)", "mark": "*"}
+  ]},
+  {"heading": "Confirmation", "level": 3},
+  {"text": "the async catalog (design/backend/async-jobs/async-catalog.json) lists every job with producer, consumer, timeout and idempotency; tests per job are planned in the back-end test design."},
+  {"heading": "Pros and Cons of the Options", "level": 2},
+  {"heading": "Sync user requests + job door", "level": 3},
+  {"points": [
+   {"point": "Good: simple, durable via SQLite", "mark": "*"},
+   {"point": "Bad: jobs only while the app runs", "mark": "*"}
+  ]},
+  {"heading": "All fetches async", "level": 3},
+  {"points": [
+   {"point": "Good: no long requests", "mark": "*"},
+   {"point": "Bad: polling UI, more states", "mark": "*"}
+  ]},
+  {"heading": "Worker process / WorkManager", "level": 3},
+  {"points": [
+   {"point": "Good: runs when the app is closed", "mark": "*"},
+   {"point": "Bad: a second process and lifecycle; not needed for v1", "mark": "*"}
+  ]},
+  {"heading": "Message broker", "level": 3},
+  {"points": [
+   {"point": "Good: standard async", "mark": "*"},
+   {"point": "Bad: a broker on a phone for one user", "mark": "*"}
+  ]},
+  {"heading": "Scoring (1 = poor … 5 = best, weights from the decision criteria in architecture-design.json › decisions.pass1.criteria)", "level": 3},
+  {"columns": ["Option", "Privacy 30 %", "Reliability 25 %", "Effort 20 %", "Run cost 15 %", "Reversibility 10 %", "Total"], "rows": [
+   ["Sync + job door", "5", "4", "5", "5", "4", "4.65"],
+   ["All async", "5", "4", "3", "5", "4", "4.25"],
+   ["Worker / WorkManager", "5", "4", "2", "5", "3", "3.95"],
+   ["Broker", "4", "4", "1", "4", "2", "3.2"]
+  ]},
+  {"heading": "Cost and effort", "level": 3},
+  {"text": "run cost 0; effort: the chosen option needs one scheduler and one queue in the engine."},
+  {"heading": "More Information", "level": 2},
+  {"points": [
+   {"point": "Reversibility: **two-way**.", "mark": "*"},
+   {"point": "Revisit when: the owner needs alerts while the app is closed (then WorkManager or a foreground service — async-outline HO-S4-01).", "mark": "*"},
+   {"point": "Related: ADR-BE-0004, ADR-BE-0005, ADR-AR-0001", "mark": "*"},
+   {"point": "Design: design/backend/async-jobs/", "mark": "*"},
+   {"point": "Quality scenarios: reliability (batch 5)", "mark": "*"}
+  ]}
+ ]
+}

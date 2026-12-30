@@ -16,6 +16,9 @@ from collections import Counter
 from fnmatch import fnmatchcase
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tools/records"))
+import record_text as rt
+
 ROOT = Path(__file__).resolve().parents[2]
 REPO = "Adi-Mudi/dk-bond-tracker"
 RULES = ROOT / "docs/build/change-rules.json"
@@ -244,7 +247,7 @@ def check_release(book, write):
     text = summary(rows, len(out))
     print(text)
     if write:
-        Path(write).write_text(text, encoding="utf-8")
+        rt.save(Path(write), text)
     return out
 
 
@@ -257,7 +260,7 @@ def main(argv):
     parser.add_argument("--base", default="origin/feat")
     parser.add_argument("--write")
     args = parser.parse_args(argv)
-    book = json.loads(RULES.read_text(encoding="utf-8"))
+    book = rt.load(RULES)
     found = rule_gaps(book, run("git", "ls-files").splitlines())
     if args.pull:
         found += check_pull(book, args.pull, args.base)

@@ -13,6 +13,9 @@ import re
 import sys
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tools/records"))
+import record_text as rt
+
 ROOT = Path(__file__).resolve().parents[2]
 SHARED, ERRORS = "contracts/shared-conventions.json", "contracts/errors.json"
 SCREENS, MAP = "design/frontend/screen-operations.json", "docs/planning/feature-component-map.csv"
@@ -75,33 +78,25 @@ def cors_gaps(files):
 
 def problems(root):
     def read(path):
-        return (root / path).read_text(encoding="utf-8")
+        return rt.text(root / path)
 
     out = []
     file = root / ERRORS
-    if not file.is_file() or file.read_text(encoding="utf-8") != errors_text(json.loads(read(SHARED))):
+    if not file.is_file() or rt.text(file) != errors_text(json.loads(read(SHARED))):
         out.append(f"{ERRORS} is old: run config/scripts/check_contract_lists.py --write")
     screens = json.loads(read(SCREENS))["screens"]
     pages = {row["Page"] for row in csv.DictReader(read(MAP).splitlines())} - NO_PAGE
     reads = set(re.findall(r"(?m)^    get:\n(?:      .*\n)*?      operationId: (\w+)", read("contracts/openapi.yaml")))
     features = root / "apps/frontend/lib/features"
-    code = {
-        f.name: "\n".join(p.read_text(encoding="utf-8") for p in sorted(f.rglob("*.dart")))
-        for f in features.iterdir()
-        if f.is_dir()
-    }
+    code = {f.name: "\n".join(rt.text(p) for p in sorted(f.rglob("*.dart"))) for f in features.iterdir() if f.is_dir()}
     engine = root / "apps/backend/src"
     out += screen_gaps(screens, pages, reads) + code_gaps(screens, code)
-    return out + cors_gaps(
-        {str(p.relative_to(root)): p.read_text(encoding="utf-8") for p in sorted(engine.rglob("*.py"))}
-    )
+    return out + cors_gaps({str(p.relative_to(root)): rt.text(p) for p in sorted(engine.rglob("*.py"))})
 
 
 def main(argv):
     if argv == ["--write"]:
-        (ROOT / ERRORS).write_text(
-            errors_text(json.loads((ROOT / SHARED).read_text(encoding="utf-8"))), encoding="utf-8"
-        )
+        rt.save(ROOT / ERRORS, errors_text(json.loads((ROOT / SHARED).read_text(encoding="utf-8"))))
     out = problems(ROOT)
     for one in out:
         print(f"ERROR {one}")

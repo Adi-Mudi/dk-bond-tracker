@@ -1,12 +1,15 @@
 """Measured physical baseline (checklist S8-6.1, S8-6.7, S8-7.5): loads the P3 heavy 10-year volume
-(tools/db-physical/p3_workload.py), then writes design/db/physical/P8_measured_baseline.md with
+(tools/db-physical/p3_workload.py), then writes design/db/physical/P8_measured_baseline.json with
   - EXPLAIN QUERY PLAN + average time (50 runs) of every screen query Q1-Q12,
   - size per table and per index from SQLite's dbstat (bytes, rows, bytes per row),
-  - the 12-month estimate (rows from coverage/entities.csv x measured or width-class bytes per row) and the size class.
+  - the 12-month estimate (rows from coverage/entities.json x measured or width-class bytes per row) and the size class.
 Timings depend on the machine, so this file is a dated record, not a --check target. Re-run after any index change:
     python3 -B tools/db-physical/p8_measure.py
 """
-import contextlib, csv, io, os, platform, re, runpy, sqlite3, sys
+import contextlib, io, os, platform, re, runpy, sqlite3, sys
+from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tools/records"))
+import record_text as rt
 
 W = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 P = lambda *a: os.path.join(W, *a)
@@ -17,7 +20,7 @@ with contextlib.redirect_stdout(io.StringIO()):
     g = runpy.run_path(P("tools/db-physical/p3_workload.py"))
 c, res = g["c"], g["res"]
 
-ents = {r["entity"]: r for r in csv.DictReader(open(P("design/db/coverage/entities.csv"), encoding="utf-8"))}
+ents = {r["entity"]: r for r in rt.rows(P("design/db/coverage/entities.json"))}
 WIDTH = {"TEXT": 24, "INTEGER": 4}       # width class for tables the workload does not load (ULID TEXT = 26)
 
 def width(table):
@@ -56,5 +59,5 @@ for t in tables:
 out += ["", f"Total table data at 12 months ≈ **{total12 / 1024:,.0f} KB**; heavy 10-year file ≈ **{sum(size.values()) / 1024 / 1024:,.1f} MB** (all tables + indexes, this load).", "",
         "## 3. Size per index (S8-6.7)", "", "| Index | Table | Bytes (heavy load) |", "|---|---|---|"]
 out += [f"| `{'pk_' + t + ' (automatic)' if n.startswith('sqlite_autoindex') else n}` | {t} | {size.get(n, 0):,} |" for n, t in idx]
-open(P("design/db/physical/P8_measured_baseline.md"), "w", encoding="utf-8").write("\n".join(out) + "\n")
-print("wrote design/db/physical/P8_measured_baseline.md")
+rt.save(P("design/db/physical/P8_measured_baseline.json"), "\n".join(out) + "\n")
+print("wrote design/db/physical/P8_measured_baseline.json")

@@ -21,7 +21,7 @@
 | Drafted by | AI (Claude); the look and the movement were chosen by the Developer step by step |
 | Outline approval | the Developer, 2026-12-25 (final design 6 locked; specification asked for the same day) |
 | Reviewer | pending |
-| Content hash | 91c465a09cc46babc98d0e326aecc8ee453d31e196442e4d95b72ba59cc51886 |
+| Content hash | 48582d743fd248a49cf33f1dac231a94b838dca61bf484ecef57905dd5ac84df |
 
 ## 1. Goal and non-goals
 
@@ -393,7 +393,7 @@ Not required — risk class Low.
 - **Contract:** `getDashboard` GET /, request: fy (query); month (query) → 200, 401, 429, 500 (* = required) — linked, never copied: `contracts/openapi.yaml`.
 - **Database:** `app_settings` R, `alert` R, `fetch_run` R; all existing tables of the locked schema (`design/db/schema.sql`); migration: no.
 - **Back end:** controller → service `dashboard_service` → repository; reads only; authorization: the nonce guard (SEC-15) before routing, then the service rules.
-- **Privacy:** `app_settings.email_address` (retention per `design/db/governance/retention-and-erasure.md`).
+- **Privacy:** `app_settings.email_address` (retention per `design/db/governance/retention-and-erasure.json`).
 - **Security:** SEC-01, SEC-09, SEC-15.
 - **Non-functional:** NFR-OBS-003, NFR-PERF-002, NFR-UX-001, NFR-UX-002, NFR-UX-003; no stricter per-feature target.
 - **Constraints:** DC-001, DC-011, DC-014, DC-023.

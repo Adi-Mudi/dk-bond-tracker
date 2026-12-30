@@ -4,20 +4,23 @@ Builds the schema three ways and compares them, then lists the SHA-256 of every 
   1. the tagged changelog applied by the phone runner (tools/db-changelog/migrate.py on db/on-device/),
   2. design/db/schema.sql applied directly,
   3. the physical ERD (design/db/erd/physical_erd.json) through physical/tools/gen_ddl.py (tables + indexes),
-  and the data dictionary (design/db/dictionary.md: one row per column).
-Writes design/db/verification/config-audit.md.   --check: exit 1 if the file is stale or any diff is not empty.
+  and the data dictionary (design/db/dictionary.json: one row per column).
+Writes design/db/verification/config-audit.json.   --check: exit 1 if the file is stale or any diff is not empty.
 
     python3 -B tools/db-design/config_audit.py [--check]
 """
-import glob, hashlib, json, os, re, sqlite3, subprocess, sys, tempfile
+import glob, hashlib, os, re, sqlite3, subprocess, sys, tempfile
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 P = lambda *a: os.path.join(ROOT, *a)
 sys.path.insert(0, P("tools", "db-changelog"))
 import migrate  # noqa: E402
 from build_changelog import fingerprint  # noqa: E402
+from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tools/records"))
+import record_text as rt
 
-OUT = P("design", "db", "verification", "config-audit.md")
+OUT = P("design", "db", "verification", "config-audit.json")
 
 
 def strip(fp, keep=lambda k: True):
@@ -26,17 +29,17 @@ def strip(fp, keep=lambda k: True):
 
 def main():
     a = sqlite3.connect(":memory:"); migrate.migrate(a)
-    b = sqlite3.connect(":memory:"); b.executescript(open(P("design", "db", "schema.sql"), encoding="utf-8").read())
+    b = sqlite3.connect(":memory:"); b.executescript(rt.text(P("design", "db", "schema.sql")))
     fa, fb = fingerprint(a), fingerprint(b)
     out = os.path.join(tempfile.mkdtemp(), "erd.sql")
     subprocess.run([sys.executable, P("tools", "db-physical", "gen_ddl.py"), P("design", "db", "erd", "physical_erd.json"), out], check=True, capture_output=True)
-    c = sqlite3.connect(":memory:"); c.executescript(open(out, encoding="utf-8").read())
+    c = sqlite3.connect(":memory:"); c.executescript(rt.text(out))
     fc = fingerprint(c)
     tables_idx = lambda k, fp: fp[k][0] in ("table", "index")
     d1 = sorted(set(strip(fa)) ^ set(strip(fb))) + sorted(k for k in strip(fa) if k in fb and fa[k] != fb[k])
     erd_keys = {k for k in strip(fa) if tables_idx(k, fa)}
     d2 = sorted(erd_keys ^ {k for k in strip(fc) if tables_idx(k, fc)}) + sorted(k for k in erd_keys if k in fc and fa[k] != fc[k])
-    dic = open(P("design", "db", "dictionary.md"), encoding="utf-8").read()
+    dic = rt.text(P("design", "db", "dictionary.json"))
     dict_cols = {}
     for sec in re.split(r"\n## ", dic)[1:]:
         name = sec.split("\n", 1)[0].strip()
@@ -45,7 +48,7 @@ def main():
     d3 = sorted(t for t in set(db_cols) | set(dict_cols) if sorted(db_cols.get(t, [])) != sorted(dict_cols.get(t, [])))
     uv = a.execute("PRAGMA user_version").fetchone()[0]
     for x in (a, b, c): x.close()
-    files = sorted(set(glob.glob(P("db", "on-device", "**", "*.*"), recursive=True)) | {P("design", "db", "schema.sql"), P("design", "db", "dictionary.md")}
+    files = sorted(set(glob.glob(P("db", "on-device", "**", "*.*"), recursive=True)) | {P("design", "db", "schema.sql"), P("design", "db", "dictionary.json")}
                    | set(glob.glob(P("design", "db", "erd", "*_erd.*"))))
     rows = "\n".join(f"| `{os.path.relpath(f, ROOT)}` | `{hashlib.sha256(open(f, 'rb').read()).hexdigest()}` |" for f in files)
     ok = not (d1 or d2 or d3)
@@ -54,7 +57,7 @@ def main():
 - Schema version (`PRAGMA user_version` after the changelog): **{uv}** · objects compared: {len(strip(fa))} (tables, indexes, views, triggers)
 - changelog (phone runner) vs `schema.sql`: **{'empty diff' if not d1 else 'DIFF: ' + ', '.join(d1)}**
 - changelog vs physical ERD (tables + indexes, via `gen_ddl.py`): **{'empty diff' if not d2 else 'DIFF: ' + ', '.join(d2)}**
-- database columns vs `dictionary.md` rows: **{'empty diff' if not d3 else 'DIFF: ' + ', '.join(d3)}**
+- database columns vs `dictionary.json` rows: **{'empty diff' if not d3 else 'DIFF: ' + ', '.join(d3)}**
 - Result: **{'PASS' if ok else 'FAIL'}** · re-run: `python3 -B tools/db-design/config_audit.py --check` (CI)
 
 ## SHA-256 of the locked artefacts
@@ -64,10 +67,10 @@ def main():
 {rows}
 """
     if "--check" in sys.argv:
-        cur = open(OUT, encoding="utf-8").read() if os.path.exists(OUT) else ""
+        cur = rt.text(OUT) if os.path.exists(OUT) else ""
         print(f"config audit: {'PASS' if ok else 'FAIL'} · file {'current' if cur == text else 'STALE'}")
         return 0 if ok and cur == text else 1
-    open(OUT, "w", encoding="utf-8").write(text)
+    rt.save(OUT, text)
     print(f"config audit: {'PASS' if ok else 'FAIL'} · wrote {os.path.relpath(OUT, ROOT)}")
     return 0 if ok else 1
 

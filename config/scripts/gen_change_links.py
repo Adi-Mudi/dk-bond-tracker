@@ -16,6 +16,9 @@ import sys
 from datetime import UTC, date, datetime
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tools/records"))
+import record_text as rt
+
 ROOT = Path(__file__).resolve().parents[2]
 REPO = "Adi-Mudi/dk-bond-tracker"
 FILE, MATRIX = "docs/build/change-links.json", "docs/planning/traceability-matrix.csv"
@@ -105,7 +108,7 @@ def as_text(out):
 
 def main(argv):
     if argv == ["--late"]:
-        newest = json.loads((ROOT / FILE).read_text(encoding="utf-8"))["newest_pull_request"]
+        newest = rt.load(ROOT / FILE)["newest_pull_request"]
         missing = late(
             merges(run("git", "log", "--first-parent", "--format=%H%x09%as%x09%s", BRANCH)),
             newest,
@@ -114,7 +117,7 @@ def main(argv):
         for one in missing:
             print(f"ERROR pull request #{one} is not in {FILE}: run config/scripts/gen_change_links.py")
         return 1 if missing else 0
-    known = {row["ID"] for row in csv.DictReader((ROOT / MATRIX).read_text(encoding="utf-8").splitlines())}
+    known = {row["ID"] for row in csv.DictReader(rt.text(ROOT / MATRIX).splitlines())}
     pages = json.loads(run("gh", "api", "--paginate", "--slurp", f"repos/{REPO}/issues?state=all&per_page=100"))
     issues = [
         one | {"labels": [x["name"] for x in one["labels"]]}
@@ -131,7 +134,7 @@ def main(argv):
         "links": links(pulls, issues, known),
         "tests": released_tests(pulls, set(run("git", "ls-tree", "-r", "--name-only", BRANCH).splitlines())),
     }
-    (ROOT / FILE).write_text(as_text(out), encoding="utf-8")
+    rt.save(ROOT / FILE, as_text(out))
     print(f"change links: {len(pulls)} pull requests, {len(issues)} issues, {len(out['links'])} numbers")
     return 0
 

@@ -1,7 +1,7 @@
 {
  "id": "FEAT-242-db-build",
  "title": "FEAT-242 — db build checklist",
- "version": "0.1.1+tools-kit-2-5-838",
+ "version": "0.1.2-dev.1+records-kept-as-json",
  "status": "answered by Claude (Builder 2) for database versions 3, 4 and 5; audits by AGY and Kimi pending",
  "owner": "Claude (tech lead); signed by the Developer",
  "date": "2026-12-29",
@@ -158,7 +158,7 @@
    "title": "ROLLBACK OR ROLL-FORWARD PER CHANGESET",
    "status": "partial",
    "evidence": [
-    "design/db/migration-plan.md",
+    "design/db/migration-plan.json",
     "db/on-device/v003/010_all_ratings.sql"
    ],
    "note": "adapted: versions only go forward (ADR-0005); a failed version is undone whole and the copy before the upgrade is the way back; no changeset of versions 3 to 5 names its own recovery"
@@ -230,7 +230,7 @@
    "title": "NEW COLUMNS READ BEHIND A FLAG",
    "status": "n/a",
    "evidence": [
-    "design/db/migration-plan.md"
+    "design/db/migration-plan.json"
    ],
    "note": "the app and the engine ship in one APK; the upgrade runs before the engine answers, so no flag is needed"
   },
@@ -550,7 +550,7 @@
    "status": "pass",
    "evidence": [
     "docs/adr/0013-secure-storage.json",
-    "design/db/governance/classification.csv"
+    "design/db/governance/classification.json"
    ],
    "note": "secrets are in the Android Keystore; the new tables market_day and market_trade are public, own values stay in the private folder of the app"
   },
@@ -742,7 +742,7 @@
    "status": "pass",
    "evidence": [
     "docs/build/features/FEAT-242/contract-build.json",
-    "design/db/locks/06_physical_pass1_lock.md"
+    "design/db/locks/06_physical_pass1_lock.json"
    ],
    "note": "Level 4 is answered for versions 3 to 5; approved PROVISIONAL"
   },
@@ -815,7 +815,7 @@
    "title": "DANGEROUS OPERATIONS LISTED",
    "status": "pass",
    "evidence": [
-    "design/db/migration-plan.md#Risk tiers"
+    "design/db/migration-plan.json#Risk tiers"
    ],
    "note": "table rebuilds, stricter rules and data changes stand as High"
   },
@@ -825,7 +825,7 @@
    "title": "EVERY CHANGESET HAS A ROLLBACK",
    "status": "partial",
    "evidence": [
-    "design/db/migration-plan.md"
+    "design/db/migration-plan.json"
    ],
    "note": "adapted: versions only go forward; the version is undone as a whole and the old file is kept as a copy"
   },
@@ -909,7 +909,7 @@
    "title": "NON-BLOCKING INDEX BUILDS",
    "status": "n/a",
    "evidence": [
-    "design/db/migration-plan.md"
+    "design/db/migration-plan.json"
    ],
    "note": "nobody reads the file during the upgrade"
   },
@@ -950,8 +950,8 @@
    "title": "COMMENTS ON TABLES AND COLUMNS",
    "status": "pass",
    "evidence": [
-    "design/db/dictionary.md### market_day",
-    "design/db/dictionary.md#changes_seen_at"
+    "design/db/dictionary.json### market_day",
+    "design/db/dictionary.json#changes_seen_at"
    ],
    "note": "SQLite has no remarks; the generated dictionary describes each new table and column"
   },
@@ -961,7 +961,7 @@
    "title": "PERSONAL DATA COLUMNS TAGGED",
    "status": "pass",
    "evidence": [
-    "design/db/governance/classification.csv#market_day"
+    "design/db/governance/classification.json#market_day"
    ],
    "note": "the new market tables are public; the owner's own values are classed with their table"
   },
@@ -971,7 +971,7 @@
    "title": "GRANTS IN CHANGESETS",
    "status": "n/a",
    "evidence": [
-    "design/db/migration-plan.md"
+    "design/db/migration-plan.json"
    ],
    "note": "SQLite has no database users"
   },
@@ -983,7 +983,7 @@
    "evidence": [
     "db/on-device/v003/020_views.sql",
     "db/on-device/v003/030_triggers.sql",
-    "design/db/migration-plan.md"
+    "design/db/migration-plan.json"
    ],
    "note": "adapted: version 3 drops the views and triggers and makes them again in the same transaction"
   },
@@ -993,7 +993,7 @@
    "title": "PRECONDITIONS ON RISKY CHANGES",
    "status": "partial",
    "evidence": [
-    "design/db/migration-plan.md#M7",
+    "design/db/migration-plan.json#M7",
     "tools/db-changelog/migrate.py"
    ],
    "note": "the runner refuses another file, a newer version and broken links; the planned precondition line of a changeset (M7) is not built, although version 3 rebuilds a table — issue 504"
@@ -1058,7 +1058,7 @@
    "title": "KEY TYPE SIZED",
    "status": "pass",
    "evidence": [
-    "design/db/dictionary.md"
+    "design/db/dictionary.json"
    ],
    "note": "set once: text ULID keys"
   },
@@ -1068,7 +1068,7 @@
    "title": "SERVER TIME ZONE UTC",
    "status": "pass",
    "evidence": [
-    "design/db/dictionary.md"
+    "design/db/dictionary.json"
    ],
    "note": "set once: times are UTC epoch milliseconds"
   },
@@ -1078,7 +1078,7 @@
    "title": "ENCODING AND COLLATION FIXED",
    "status": "pass",
    "evidence": [
-    "design/db/dictionary.md"
+    "design/db/dictionary.json"
    ],
    "note": "set once: UTF-8"
   },
@@ -1088,7 +1088,7 @@
    "title": "CONSTRAINTS ADDED WITHOUT LONG LOCKS",
    "status": "n/a",
    "evidence": [
-    "design/db/migration-plan.md"
+    "design/db/migration-plan.json"
    ],
    "note": "the upgrade runs before the engine answers, so nobody waits for a lock"
   },
@@ -1202,7 +1202,7 @@
    "title": "SCHEMA MATCHES THE COVERAGE FILES",
    "status": "pass",
    "evidence": [
-    "design/db/coverage/field-mapping.csv#changes_seen_at",
+    "design/db/coverage/field-mapping.json#changes_seen_at",
     ".github/workflows/db-migrate.yml"
    ],
    "note": "gen_coverage.py --check compares columns and data elements (GitHub run 52367645798 of commit 6899e98d, green)"
@@ -1456,7 +1456,7 @@
    "title": "BACKUP RETENTION MATCHES ERASURE POLICY",
    "status": "pending",
    "evidence": [
-    "design/db/governance/retention-and-erasure.md",
+    "design/db/governance/retention-and-erasure.json",
     "docs/build/feature-order.json"
    ],
    "note": "the safety copy goes after 30 days (tested); the Google Drive backup and its retention come with FEAT-163"
@@ -1750,7 +1750,7 @@
    "title": "BLOCKING INDEX BUILD",
    "status": "n/a",
    "evidence": [
-    "design/db/migration-plan.md"
+    "design/db/migration-plan.json"
    ],
    "note": "nobody reads the file during the upgrade"
   },
@@ -1790,7 +1790,7 @@
    "title": "32-BIT KEY OVERFLOW",
    "status": "pass",
    "evidence": [
-    "design/db/dictionary.md"
+    "design/db/dictionary.json"
    ],
    "note": "avoided: text ULID keys"
   },

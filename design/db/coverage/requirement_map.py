@@ -16,7 +16,7 @@ NO_DATA = {
  "PERF": "non-functional response target — served by the P3 indexes; no element",
  "ASSUME": "scope assumption — no element",
  "FIXTURE": "design-review fixture (locked roster) — sample data, not a stored rule",
- "FMT": "display format — the stored canonical form is in conventions.md §3–4",
+ "FMT": "display format — the stored canonical form is in conventions.json §3–4",
  "NOREC": "recent searches are not stored (privacy; nothing kept)",
  "FILE": "a copy of the whole database as a file beside it — no element of the database",
  "SUPER": "superseded by DBC-11 (no automatic watchlist deletion in MVP) — no longer used since CR-010: the schema supports both",
@@ -124,7 +124,7 @@ FEAT = {
 # System and contract paths that are not page features (so every entity has a creator, S4-5.2).
 SYSTEM = {
  "SYS-INSTALL": ("first install / first start (seed + settings rows, P6)", "DS:C AS:C UC:C"),
- "SYS-LEGACY-IMPORT": ("first start after the update: import of the old app's data (DC-018, NFR-CMP-002, operations/legacy-import.md, CR-022)",
+ "SYS-LEGACY-IMPORT": ("first start after the update: import of the old app's data (DC-018, NFR-CMP-002, operations/legacy-import.json, CR-022)",
                        "AS:C IC:C BI:C IR:C GO:C BP:C WE:C HO:C MP:C AL:C"),
  "SYS-MIDNIGHT": ("midnight job: raw data clear + alert retention + bonds only looked up (DBC-14, DBC-32, DBC-36)", "JR:CRU SS:D AL:D FR:R BI:D IC:D ICH:D IR:D BP:R"),
  "SYS-ALERT-RULES": ("engine alert rules: payout due/delayed, rating change, maturity, fetch failed", "AL:C HO:R MP:R BI:R FR:R"),

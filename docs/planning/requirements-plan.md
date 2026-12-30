@@ -20,7 +20,7 @@ The checklist puts the foundations before design. In this project the designs (d
 
 | Stakeholder group | Techniques | Where the notes are |
 |---|---|---|
-| Owner and user | document analysis of the owner's spreadsheet and the retired app (`legacy/`, reference only); prototypes (Stitch boards, locked in `design/frontend/stitch/confirmed/`); the owner's written rulings | area documents in `docs/planning/` (`source` of the core data rules, dated rulings); `docs/reviews/fe-design/decisions-2026-12-17.json`; `design/db/inputs/inputs_baseline.md` |
+| Owner and user | document analysis of the owner's spreadsheet and the retired app (`legacy/`, reference only); prototypes (Stitch boards, locked in `design/frontend/stitch/confirmed/`); the owner's written rulings | area documents in `docs/planning/` (`source` of the core data rules, dated rulings); `docs/reviews/fe-design/decisions-2026-12-17.json`; `design/db/inputs/inputs_baseline.json` |
 | Security, privacy, accessibility, legal, operations | standards analysis (ASVS, MASVS, WCAG 2.2, ISO 25010), threat modelling | `design/security/`, `design/nfr/` |
 | Outside data sources | analysis of their public pages, saved as fixtures | `contracts/third_party_contract.json`, `design/integration/fixtures/` |
 

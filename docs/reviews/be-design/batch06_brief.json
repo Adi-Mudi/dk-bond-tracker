@@ -2,7 +2,7 @@
  "$schema": "tools/records/document.schema.json",
  "id": "reviews-be-design-batch06_brief",
  "title": "Checklist audit · Stage 3 Data access & transactions — DK Bond Tracker back-end design",
- "version": "1.0.0-dev.1+records-kept-as-json",
+ "version": "1.0.0-dev.2+records-kept-as-json",
  "status": "finished",
  "owner": "Claude (tech lead); signed by the Developer",
  "updatedOn": "2026-12-21",
@@ -17,7 +17,7 @@
    "The engine is one SQLite file on the phone, one process, one writer (BEGIN IMMEDIATE), WAL readers, no ORM / pooler / replica: judge each checkpoint for this engine (\"selected engine docs\" = SQLite docs)."
   ], "gap": 0},
   {"heading": "1. Pass 1 — audit now", "level": 2},
-  {"text": "**S5-L1-1.1 … 1.9 and S5-L1-2.1 (this audit is the walkthrough: back-end lead = the author, database owner = the Developer, provisional) = 10 checkpoints.** Record: `design/backend/data-access/data-access-outline.json`. Check every claim against `design/db/schema.sql`, `design/db/physical/P5_pragmas.sql`, `design/db/physical/P8_measured_baseline.md`, `design/db/adr/0001`, `0008`, `0009`, `design/backend/layers/layers-detail.json` (4.3, 4.4, 4.12, 4.13, 6.2, enforcement) and `design/backend/api/api-detail.json` (7.1, 6.5). The outline also corrects a Stage 1 sentence (CX-S3-1, layers-detail 4.13) and opens handoff DB-HO-02 — judge both. Do not audit 2.2–2.4 or groups 3+ yet.", "gap": 0},
+  {"text": "**S5-L1-1.1 … 1.9 and S5-L1-2.1 (this audit is the walkthrough: back-end lead = the author, database owner = the Developer, provisional) = 10 checkpoints.** Record: `design/backend/data-access/data-access-outline.json`. Check every claim against `design/db/schema.sql`, `design/db/physical/P5_pragmas.sql`, `design/db/physical/P8_measured_baseline.json`, `design/db/adr/0001`, `0008`, `0009`, `design/backend/layers/layers-detail.json` (4.3, 4.4, 4.12, 4.13, 6.2, enforcement) and `design/backend/api/api-detail.json` (7.1, 6.5). The outline also corrects a Stage 1 sentence (CX-S3-1, layers-detail 4.13) and opens handoff DB-HO-02 — judge both. Do not audit 2.2–2.4 or groups 3+ yet.", "gap": 0},
   {"heading": "2. How to judge", "level": 2},
   {"text": "PASS = the record answers the checkpoint for this engine with evidence that exists. PARTIAL = something is missing or a claim is wrong. FAIL = not answered. N/A only with a reason. REAL = would mislead a builder or breaks a rule; MINOR = wording / count.", "gap": 0},
   {"heading": "3. Reply format (chat only) — compact", "level": 2},
@@ -44,7 +44,7 @@
   {"heading": "7. Batch A round 3 (4.1 only) + pass 2 batch B — queries and connections", "level": 2},
   {"text": [
    "Batch A round 2 (commit `1635edd0`): AGY PASS 18/18; OpenCode FAIL tag (17/1/0: 4.1 REAL — removeInvalidBond and the fetch merges). Fix: contract **0.3.2 (CR-API-03, additive)** — 409 on removeInvalidBond; 4.1 now gives a reason for every write without 409 (per family), and the fetch-merge rule (a refused provider record is skipped; SQLite RAISE(ABORT) undoes only that statement — tested). Re-check **S5-L2-4.1** (and oasdiff vs `1635edd0`).",
-   "Batch B: **S5-L3-5.1 … 5.13 and S5-L3-6.1 … 6.11 = 24 checkpoints** in `data-access/data-access-detail.json` 1.1.0. Batch B also adds an 8th AST rule to `layers/layers-detail.json` › enforcement (CX-S3-5) and fixes the request-thread count (4) used for sizing. Check numbers against `design/db/inputs/inputs_baseline.md` §8 and `design/db/physical/P8_measured_baseline.md`; SQLite / Python sqlite3 claims against their docs; \"adapted\" and \"not applicable\" reasons must hold for this engine.",
+   "Batch B: **S5-L3-5.1 … 5.13 and S5-L3-6.1 … 6.11 = 24 checkpoints** in `data-access/data-access-detail.json` 1.1.0. Batch B also adds an 8th AST rule to `layers/layers-detail.json` › enforcement (CX-S3-5) and fixes the request-thread count (4) used for sizing. Check numbers against `design/db/inputs/inputs_baseline.json` §8 and `design/db/physical/P8_measured_baseline.json`; SQLite / Python sqlite3 claims against their docs; \"adapted\" and \"not applicable\" reasons must hold for this engine.",
    "Counts total 25 (4.1 + 24). Last line `TAG: BE-CHECKLIST-B6B <…>` (AGY) or `TAG: BE-CHECKLIST-B6B-OC <…>` (OpenCode). Deliver to t29f."
   ], "gap": 0},
   {"heading": "8. Batch B round 2 — confirmation", "level": 2},

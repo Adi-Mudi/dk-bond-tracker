@@ -32,7 +32,7 @@ One page at a time: each page goes through all four steps (purpose line, feature
 |---|---|---|
 | Feature Inventory | `docs/planning/feature-inventory.csv` (the one living file, all columns; §8) and `feature-inventory.html` (a view of the screen features) | the CSV is edited by hand except its derived columns; the HTML table is generated from the CSV |
 | Component Inventory | `docs/planning/component-inventory.csv` (the one living file, all columns; §9) and `component-inventory.html` (a view) | the CSV is edited by hand except its derived columns; the HTML table is generated from it |
-| Feature–Component Map | `docs/planning/feature-component-map.csv` | the contract operations and tables are filled from the locked back-end coverage (`design/backend/inputs/coverage.csv`) |
+| Feature–Component Map | `docs/planning/feature-component-map.csv` | the contract operations and tables are filled from the locked back-end coverage (`design/backend/inputs/coverage.json`) |
 | Traceability rows | `docs/planning/traceability-matrix.csv` | status Draft until the feature is built and tested |
 
 Generator: `python3 -B docs/reviews/requirements/gen_handoff_files.py` (`--check` fails when a CSV is stale).
@@ -65,7 +65,7 @@ Gestures (`app_essentials.html` §13, the gesture map): tap for every core flow,
 | 6 | Alerts | Lists alerts by severity (rating danger, rating mismatch, payout reminders); the owner filters them, opens the advisory or the bond, or dismisses an alert. | 16 | yes | — |
 | 7 | Search | Finds holdings, watched bonds and goals by name or ISIN; the owner opens a result, or fetches an unknown ISIN from the depository and adds it to the watchlist. | 19 | yes | — |
 | 8 | Settings | Shows the owner's preferences (hide amounts, app lock, alert switches, e-mail alerts through Gmail, Google Drive backup, auto-fetch coming soon); the owner changes them. | 19 | yes: the Gmail address | — |
-| 9 | About | Shows the app version, where its data comes from and update notices; the owner checks for updates or sends feedback. | 13 | yes: the feedback message (confidential, `design/db/inputs/inputs_baseline.md` §9) | — |
+| 9 | About | Shows the app version, where its data comes from and update notices; the owner checks for updates or sends feedback. | 13 | yes: the feedback message (confidential, `design/db/inputs/inputs_baseline.json` §9) | — |
 | 10 | Essentials | The shared design system (elements E1–E22, the 40 component types); no screen of its own. | 5 | no | — |
 
 Screen features total 226 (FEAT-001 to FEAT-226). The 9 engine features without a screen (FEAT-231 to FEAT-239, §8) are not handed off per page. FEAT-227 to FEAT-230 are proposals inside the Feature Inventory text, not features; their IDs are held and wait for the Developer.
@@ -111,7 +111,7 @@ draft → in-review → approved → verified; a retired version is deprecated o
 - **Size** and **Success measure:** "—", not set yet (open-questions OQ-12 and OQ-13).
 - **Retirement:** a retired feature keeps its row and its ID for ever; its Status becomes Retired and the column Checked gets the date and the reason (`2026-12-31 retired, reason: …`). No feature is retired today.
 - **Validation:** `gen_handoff_files.py --check` fails on a duplicate or malformed ID, a held ID (FEAT-227 to FEAT-230), a status or priority outside the lists, a blank required cell, a Depends On that names no feature, or a Retired row without a date and reason.
-- **Engine features** (no screen; from the jobs of `design/backend/async-jobs/async-catalog.json`, and FEAT-237 from `design/backend/service-layer-plan.json` SyncService.trigger_sync with `design/db/coverage/crud-matrix.csv` SYS-FETCH-MERGE; each names the features it depends on): FEAT-231 midnight job, FEAT-232 alert rules, FEAT-233 alert e-mail copy, FEAT-234 daily update check, FEAT-235 feedback resend, FEAT-236 first start, FEAT-237 fetch merge, FEAT-238 auto-fetch (later, DBC-H3), FEAT-239 watchlist auto-expiry (later, DBC-H2). They are not in the feature map or the traceability matrix yet: the database CRUD matrix is generated from the map, so adding them there needs a database change request (Feature-Comp Map part of this checklist).
+- **Engine features** (no screen; from the jobs of `design/backend/async-jobs/async-catalog.json`, and FEAT-237 from `design/backend/service-layer-plan.json` SyncService.trigger_sync with `design/db/coverage/crud-matrix.json` SYS-FETCH-MERGE; each names the features it depends on): FEAT-231 midnight job, FEAT-232 alert rules, FEAT-233 alert e-mail copy, FEAT-234 daily update check, FEAT-235 feedback resend, FEAT-236 first start, FEAT-237 fetch merge, FEAT-238 auto-fetch (later, DBC-H3), FEAT-239 watchlist auto-expiry (later, DBC-H2). They are not in the feature map or the traceability matrix yet: the database CRUD matrix is generated from the map, so adding them there needs a database change request (Feature-Comp Map part of this checklist).
 
 ## 9. Component Inventory columns and rules
 

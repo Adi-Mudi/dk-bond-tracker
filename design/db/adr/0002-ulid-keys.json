@@ -1,0 +1,27 @@
+{
+ "$schema": "tools/records/document.schema.json",
+ "id": "db-adr-0002-ulid-keys",
+ "title": "ADR-0002 — Keys: ULID surrogate keys + business keys",
+ "version": "1.0.0-dev.1+records-kept-as-json",
+ "status": "in use",
+ "owner": "Claude (tech lead); signed by the Developer",
+ "updatedOn": "2026-12-10",
+ "blocks": [
+  {"heading": "ADR-0002 — Keys: ULID surrogate keys + business keys", "level": 1},
+  {"points": [
+   "Status: **accepted** · Date: 2026-12-09 (L0 C2) · Decider: Developer (data owner) · Proposed by: db-claude lane"
+  ]},
+  {"heading": "Context", "level": 2},
+  {"text": "Rows need stable ids before they reach the API (contract `Id` = ULID) and should sort by time.", "gap": 0},
+  {"heading": "Options", "level": 2},
+  {"points": [
+   "ULID TEXT (chosen)",
+   "INTEGER rowid (rejected: leaks counts, not the contract format)",
+   "UUIDv4 (rejected: not time-sortable)"
+  ], "gap": 0},
+  {"heading": "Decision", "level": 2},
+  {"text": "Every entity has `id` = ULID. Natural keys are UNIQUE: `isin`, `issuer_code`, `source_code`, `install_key`, and (holding, month). Reference rows have fixed ULID-style ids.", "gap": 0},
+  {"heading": "Consequences", "level": 2},
+  {"text": "Ids match the contract and the engine generates them. The 26-character length is checked.", "gap": 0}
+ ]
+}

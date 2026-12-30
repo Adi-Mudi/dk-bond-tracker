@@ -2,7 +2,7 @@
  "id": "dk-bond-tracker-nfr-design",
  "kind": "nfr_design",
  "title": "Non-functional design — DK Bond Tracker",
- "version": "0.8.11-dev.2+app-size-budget",
+ "version": "0.8.11-dev.3+records-kept-as-json",
  "date": "2026-12-17",
  "author": "PM (Claude)",
  "status": "draft — PROVISIONAL (Developer approval at the final sign-off)",
@@ -839,7 +839,7 @@
    "baseline_nfr_register (this file)",
    "docs/planning/dk_bond_tracker_global_prd_20261130.json (functional scope)",
    "design/security/ (security targets)",
-   "design/db/inputs/inputs_baseline.md §7 (workload, latency, volume)",
+   "design/db/inputs/inputs_baseline.json §7 (workload, latency, volume)",
    "design/backend/inputs/inputs.json quality_goals (ranked)",
    "docs/planning/dk_bond_tracker_android_psrs_20261109.json (Android levels)",
    "budget: zero (no paid service)",
@@ -1065,7 +1065,7 @@
  "performance_capacity_2026_12": {
   "note": "Performance & Capacity (checklist 09 subtab 2), 2026-12-17 — PROVISIONAL. Targets come from baseline_nfr_register (NFR-PERF, NFR-CAP); per-call budgets were approved in the back-end design (design/backend/inputs/inputs.json latency_budget, D-BE0-1, D-BE0-6). Web-only rows are not applicable (Android app, no web pages).",
   "inputs": {
-   "users_traffic": "one user (the owner) — DAU = MAU = 1; peak ≈ 10 requests / s for under 1 s when a screen opens (dashboard + sync state + alerts + list), average < 1 request / min, no sustained load; payloads 2–20 KB typical, ≈ 150 KB largest (500-bond list or 12-month matrix), writes < 2 KB (design/backend/inputs/inputs.json capacity; design/db/inputs/inputs_baseline.md §7 access-pattern matrix). Source: estimate from the access patterns, measured at build.",
+   "users_traffic": "one user (the owner) — DAU = MAU = 1; peak ≈ 10 requests / s for under 1 s when a screen opens (dashboard + sync state + alerts + list), average < 1 request / min, no sustained load; payloads 2–20 KB typical, ≈ 150 KB largest (500-bond list or 12-month matrix), writes < 2 KB (design/backend/inputs/inputs.json capacity; design/db/inputs/inputs_baseline.json §7 access-pattern matrix). Source: estimate from the access patterns, measured at build.",
    "device_network": "\"the reference device\" is named in the register (NFR-PERF-001, PERF-004) and the back-end budgets but no model or class is fixed, and no network profile is set (most screens are offline reads; fetch is network-bound) — HO-NFR-04: fix a mid-range Android phone (RAM, Android version, 412 dp width as in NFR-CAP-001) and a throttled 4G profile for fetch timings.",
    "geography": "one user in India; all reads are local (no network); outbound sources are Indian sites + Google + GitHub; no CDN or edge (no server).",
    "third_party": "design/integration/integration-design.json foundations_2026_12 + per_integration_2026_12.contract.limits: source token bucket 30 / min, Gmail per-user quota, GitHub 60 / hour; fetch p95 ≤ 15 s sits inside them."
@@ -1074,8 +1074,8 @@
    "api": "per call on loopback (design/backend/inputs/inputs.json latency_budget, approved): reads p95 ≤ 200 ms, p99 ≤ 500 ms; writes p95 ≤ 300 ms, p99 ≤ 800 ms; fetch p95 ≤ 15 s, p99 ≤ 30 s; measured over 20 runs at the NFR-CAP-001 volume.",
    "screen": "NFR-PERF-001 warm screen open ≤ 2.0 s p95 (5 opens, reference device, offline); NFR-CAP-001 ≤ 3.0 s p95 at 500 bonds / 10,000 ledger rows.",
    "cold_start": "NFR-PERF-004 cold open ≤ 3.5 s worst of 3; engine share ≤ 2.0 s to the first getHealth 200 without a migration (design/backend/runtime-config/runtime-detail.json S10-L3-5.3); restart after a kill ≤ 10 s (NFR-REL-005).",
-   "db_query": "every hot query is measured on the 10-year heavy load: Q1–Q12 ≤ 12.7 ms (Q4 returns ledger 12.626 ms is a full scan by design; Q12 scans watchlist_entry; Q11 shows a scan only on the goal-less fixture — the planner uses ix_bond_position_goal_id once goals exist) (design/db/physical/P8_measured_baseline.md); database share of a screen ≤ 13 ms (design/db/operations/topology.md); per-endpoint query-count and time budgets in design/backend/data-access/data-access-detail.json S5-L3-5.6 (getDashboard ≤ 8 queries / ≤ 40 ms …); a hot query over 50 ms is logged as slow.",
-   "throughput": "no throughput target beyond the peak (≈ 10 requests / s for under 1 s, one user); the latency budgets govern (design/db/inputs/inputs_baseline.md §7 \"Throughput\").",
+   "db_query": "every hot query is measured on the 10-year heavy load: Q1–Q12 ≤ 12.7 ms (Q4 returns ledger 12.626 ms is a full scan by design; Q12 scans watchlist_entry; Q11 shows a scan only on the goal-less fixture — the planner uses ix_bond_position_goal_id once goals exist) (design/db/physical/P8_measured_baseline.json); database share of a screen ≤ 13 ms (design/db/operations/topology.json); per-endpoint query-count and time budgets in design/backend/data-access/data-access-detail.json S5-L3-5.6 (getDashboard ≤ 8 queries / ≤ 40 ms …); a hot query over 50 ms is logged as slow.",
+   "throughput": "no throughput target beyond the peak (≈ 10 requests / s for under 1 s, one user); the latency budgets govern (design/db/inputs/inputs_baseline.json §7 \"Throughput\").",
    "tail": "p99 set for every call type (500 ms / 800 ms / 30 s) and hard maxima: app timeouts read 5 s, save 10 s, fetch 30 s; cold open as the worst of 3.",
    "end_to_end": "screen open 2.0 s = app render + loopback call(s) p95 ≤ 200 ms each + database share ≤ 13 ms; fetch 30 s = loopback + engine + up to 17 sources (each connect 5 s / read 10 s, 2 at a time) inside the 30 s request deadline (ADR-BE-0004, integration S8-L2-3.10).",
    "async": "design/backend/async-jobs/async-detail.json S6-L2-3.5 job deadlines: midnight job 5 min, watchlist expiry 1 min (the job is OFF in version 1: DBC-11, CR-BE-A-01), alert rules 1 min, alert e-mail copy 30 s, auto-fetch 30 s per source / 5 min per run, update check 30 s, feedback send 30 s per message, first start 1 min; queue wait: one job thread, jobs due at app open run within the run."
@@ -1099,12 +1099,12 @@
   },
   "capacity": {
    "concurrency": "one client and one engine writer; peak ≤ 3 concurrent loopback calls on a screen open + 1 job (NFR-CAP-002 single writer + WAL; design/backend/data-access/data-access-detail.json S5-L3-6.7).",
-   "data_growth": "max volume 500 bonds / 10,000 ledger rows / 1,000 alerts / 5,000 cache rows (NFR-CAP-001); 10-year heavy load: ≈ 48.6 MB file (estimate; measured without the rating sentences: 11.6 MB) (design/db/operations/topology.md); no partitioning needed; alerts purged by retention (DBC-14 / notification_retention_days).",
-   "growth_trigger": "signal: a screen over 2.0 s p95 in the L3 pass, a hot query over 50 ms, or the file over 50 MB; response order: add an index → narrow the query → page smaller → (only with evidence) a cache — no replicas or splitting on one phone (design/db/operations/topology.md review every release).",
+   "data_growth": "max volume 500 bonds / 10,000 ledger rows / 1,000 alerts / 5,000 cache rows (NFR-CAP-001); 10-year heavy load: ≈ 48.6 MB file (estimate; measured without the rating sentences: 11.6 MB) (design/db/operations/topology.json); no partitioning needed; alerts purged by retention (DBC-14 / notification_retention_days).",
+   "growth_trigger": "signal: a screen over 2.0 s p95 in the L3 pass, a hot query over 50 ms, or the file over 50 MB; response order: add an index → narrow the query → page smaller → (only with evidence) a cache — no replicas or splitting on one phone (design/db/operations/topology.json review every release).",
    "peak": "peak factor: a screen open is a burst of ≤ 3 calls; no seasonal peak except month-end payment entry (still one user, a few writes).",
-   "plan": "design/db/operations/topology.md (current ≈ 0.6 MB data, forecast ≈ 48.6 MB at 10 years, review every release with p8_measure.py).",
-   "workload_model": "design/db/inputs/inputs_baseline.md §7 access-pattern matrix (Q1–Q12, W1–W3 with frequency, rows and latency) — the same model the L3 volume pass and P8 use.",
-   "storage_logs": "database ≈ 48.6 MB at 10 years; logs ≤ 5 MB × 5 files, 7 days (NFR-OBS-001); debug failure pages ≤ 10 files, 7 days; SQLITE_FULL runbook (design/db/operations/runbooks.md).",
+   "plan": "design/db/operations/topology.json (current ≈ 0.6 MB data, forecast ≈ 48.6 MB at 10 years, review every release with p8_measure.py).",
+   "workload_model": "design/db/inputs/inputs_baseline.json §7 access-pattern matrix (Q1–Q12, W1–W3 with frequency, rows and latency) — the same model the L3 volume pass and P8 use.",
+   "storage_logs": "database ≈ 48.6 MB at 10 years; logs ≤ 5 MB × 5 files, 7 days (NFR-OBS-001); debug failure pages ≤ 10 files, 7 days; SQLITE_FULL runbook (design/db/operations/runbooks.json).",
    "littles_law": "peak: ≈ 10 requests / s × p95 0.2 s ≈ 2 concurrent requests ≤ 4 request threads and the 3-call screen burst — the three numbers agree (design/backend/data-access/data-access-detail.json S5-L3-6.7).",
    "limits_register": [
     {
@@ -1278,7 +1278,7 @@
   }
  },
  "reliability_2026_12": {
-  "note": "Reliability & Availability (checklist 09 subtab 3), 2026-12-17 — PROVISIONAL. Local-first app: no server, so availability means \"the app starts cleanly and the data is intact\". Targets: baseline_nfr_register NFR-REL-*, NFR-CAP-002; recovery: design/db/operations/topology.md, design/db/operations/backup-and-restore.md, design/db/inputs/inputs_baseline.md §14.",
+  "note": "Reliability & Availability (checklist 09 subtab 3), 2026-12-17 — PROVISIONAL. Local-first app: no server, so availability means \"the app starts cleanly and the data is intact\". Targets: baseline_nfr_register NFR-REL-*, NFR-CAP-002; recovery: design/db/operations/topology.json, design/db/operations/backup-and-restore.json, design/db/inputs/inputs_baseline.json §14.",
   "inputs": {
    "bia": "impact of an outage over time for one owner: minutes — none (bond facts are not trading data; payments are recorded after they happen); days without the app — the owner cannot check payouts or record payments, but nothing is lost and no money moves; lost data — wrong tax and income records (the real harm). Derived: RPO = zero committed writes lost on a crash (NFR-REL-001); restart ≤ 10 s (REL-005); full restore ≤ 5 min (REL-007); maximum tolerable downtime below.",
    "tiers": "tier 1: local ledger reads and entry (dashboard, holdings, payments, goals) — must work offline; tier 2: bond fact fetch, alerts — degrade to last-known data; tier 3: Gmail alert copy, feedback, update check, Drive backup (off until its proofs pass) — may be off.",
@@ -1345,7 +1345,7 @@
      "failure": "phone storage full",
      "effect": "writes refused",
      "detection": "SQLITE_FULL",
-     "mitigation": "clear error, the transaction rolls back whole; SQLITE_FULL runbook (design/db/operations/runbooks.md \"Disk full\")",
+     "mitigation": "clear error, the transaction rolls back whole; SQLITE_FULL runbook (design/db/operations/runbooks.json \"Disk full\")",
      "severity": "M",
      "likelihood": "L"
     },
@@ -1361,7 +1361,7 @@
    ]
   },
   "availability": {
-   "target": "no server uptime %: availability = 100 % clean local start after an abnormal exit (NFR-REL-006) and 100 % of tier-1 flows working offline (NFR-PERF-002) (design/db/operations/topology.md service levels). Not 100 % uptime of anything remote.",
+   "target": "no server uptime %: availability = 100 % clean local start after an abnormal exit (NFR-REL-006) and 100 % of tier-1 flows working offline (NFR-PERF-002) (design/db/operations/topology.json service levels). Not 100 % uptime of anything remote.",
    "mtd": "maximum tolerable downtime of the app: 1 day (the owner records payments monthly and checks payouts a few times a week); of an outside source: indefinite (last-known data, 17 sources).",
    "rpo_rto": "RPO: zero committed writes lost on a crash (NFR-REL-001); on phone loss — the last Drive backup (NFR-REL-004), but the flag DRIVE_BACKUP is off, so today the off-device RPO is unbounded. RTO: restart ≤ 10 s (NFR-REL-005), full restore ≤ 5 min for ≤ 10k ledger rows (NFR-REL-007).",
    "available_defined": "\"available\" = the app starts and getHealth answers 200 (bonds.db opens, schema version matches, a write lock can be taken — design/backend/runtime-config/runtime-detail.json S10-L3-5.2) and tier-1 screens open within NFR-PERF-001; measured on the device in the L3 passes; there is no planned maintenance.",
@@ -1370,13 +1370,13 @@
   },
   "faultlessness": {
    "crash": "NFR-REL-003: 0 crashes in a 30-minute Flutter Android soak; field: crash rate < 1.09 % and ANR < 0.47 % of daily sessions (Android vitals bad-behaviour lines) apply only if the app is ever published on Play — version 1 is sideloaded from GitHub Releases (ADR-0007), so the soak and the release device passes are the version-1 measure.",
-   "integrity": "no lost or duplicated writes: one transaction per action (WAL, single writer, NFR-CAP-002), Idempotency-Key on every POST / PATCH (24 h replay), DB constraints and triggers (append-only history, B11) — NFR-REL-001 / REL-006; consistency rules in design/db/governance/quality-rules.md.",
+   "integrity": "no lost or duplicated writes: one transaction per action (WAL, single writer, NFR-CAP-002), Idempotency-Key on every POST / PATCH (24 h replay), DB constraints and triggers (append-only history, B11) — NFR-REL-001 / REL-006; consistency rules in design/db/governance/quality-rules.json.",
    "release": "register NFR.12: a Must NFR that fails blocks the release exit gate; open critical defects block the release (Issues & Gate); the failure count in the L3 / L4 passes must not rise between release candidates."
   },
   "recovery": {
-   "backup": "what: the whole bonds.db as a consistent SQLite online-backup snapshot, encrypted on the phone, SHA-256 stored (design/db/operations/backup-and-restore.md); where: the owner's Google Drive appDataFolder (off-device); how often: at most once a day when something changed, after the app is opened, and on Back up now; kept: the last three, and the newest of an earlier installation (design/security/backup-encryption.md). Status: contract 0.5.0 has the operations (CR-API-13); the flag DRIVE_BACKUP stays off until the proofs in design/security/backup-encryption.md section 8 pass.",
+   "backup": "what: the whole bonds.db as a consistent SQLite online-backup snapshot, encrypted on the phone, SHA-256 stored (design/db/operations/backup-and-restore.json); where: the owner's Google Drive appDataFolder (off-device); how often: at most once a day when something changed, after the app is opened, and on Back up now; kept: the last three, and the newest of an earlier installation (design/security/backup-encryption.json). Status: contract 0.5.0 has the operations (CR-API-13); the flag DRIVE_BACKUP stays off until the proofs in design/security/backup-encryption.json section 8 pass.",
    "restore_test": "now: test_p5_storage.py restores a snapshot and verifies it on every CI run, and the local-file restore drill on the device runs with each release and at least every 90 days while releasing (readiness.drills); Drive restore joins the drill when Drive backup is enabled (SEC-P7). Stays partial until the Test Plan schedules it and the first device drill has run.",
-   "pitr": "not provided by design: recovery is to the last full backup; no WAL replay or delayed copy (the WAL is checkpointed after Remove and the midnight purge, DBC-43, so removed data cannot come back) — design/db/operations/backup-and-restore.md recovery window.",
+   "pitr": "not provided by design: recovery is to the last full backup; no WAL replay or delayed copy (the WAL is checkpointed after Remove and the midnight purge, DBC-43, so removed data cannot come back) — design/db/operations/backup-and-restore.json recovery window.",
    "dr": "strategy: backup and restore (the only one that fits one phone) — new phone → install → restore from Drive; possible once the flag DRIVE_BACKUP is on.",
    "durability": "on the phone: one copy in app-private storage on flash with file-based encryption (no replication); off-device: one encrypted Drive copy (off until its proofs pass). Durability target: no committed write lost while the phone works (NFR-REL-001); phone loss is covered only once Drive backup exists."
   },
@@ -1402,7 +1402,7 @@
   },
   "slo": {
    "objective": "SLOs on what the owner feels, measured on the device per release (no rolling server window): 100 % clean starts after abnormal exit (REL-006); warm screen open ≤ 2.0 s p95 (PERF-001); user lookup returns facts or a clear 502 within 30 s in 99 % of attempts (integration S8-L6-14.5).",
-   "error_budget": "adapted: no running service to burn against; the policy is fail fast — a failed start stops with the restore offer and a failed release test blocks the release (design/db/operations/topology.md \"Error budget\").",
+   "error_budget": "adapted: no running service to burn against; the policy is fail fast — a failed start stops with the restore offer and a failed release test blocks the release (design/db/operations/topology.json \"Error budget\").",
    "burn_actions": "not applicable as burn-rate paging (no on-call, no live traffic); agreed action: any Must NFR failing in a release pass blocks that release and reliability is fixed first (NFR.12).",
    "user_sli": "success and latency of the owner's real actions: screen open time, save success, lookup success within 30 s — measured in the L3 / L4 passes and the local daily metrics (integration S8-L6-14.1).",
    "per_journey": "journeys: open dashboard (PERF-001), record a payment (REL-001, write p95 ≤ 300 ms), add / look up a bond (lookup SLO 99 % within 30 s), restore (REL-007); no login journey (no accounts).",
@@ -1412,7 +1412,7 @@
   "readiness": {
    "drills": "every release: kill-during-write and restart tests (REL-001/005/006), restore test (REL-002/007, local file now; Drive when enabled), source loss via the stub server and runbook cases 1–3 on a debug build (integration S8-L6-14.7) — at least once per release and no less than every 90 days while releasing.",
    "severity": "reliability incidents (defined here): SEV1 — data lost or corrupted, or the app cannot start: acknowledge the same day, restore within 1 day (MTD); SEV2 — a tier-1 flow broken or wrong totals: acknowledge within 2 days, fix in the next release; SEV3 — a tier-2 / 3 feature degraded (fetch, alerts e-mail, update check): tracked, fixed in a planned release. Security incidents use design/security/security-design.json devsecops_2026_12.incident.severity (SEV1 data exposure or signing-key leak — same day). On-call: the Developer (one person).",
-   "runbooks": "top failure modes from the FMEA: corrupt file / failed start → topology fail-fast + restore; storage full → SQLITE_FULL runbook (design/db/operations/runbooks.md); sources → integration-runbook cases 1–2; Gmail → case 3; GitHub → case 4; phone loss → Drive restore (off until its proofs pass).",
+   "runbooks": "top failure modes from the FMEA: corrupt file / failed start → topology fail-fast + restore; storage full → SQLITE_FULL runbook (design/db/operations/runbooks.json); sources → integration-runbook cases 1–2; Gmail → case 3; GitHub → case 4; phone loss → Drive restore (off until its proofs pass).",
    "postmortems": "every SEV1 / SEV2 gets a blameless note in the Issues & Gate record with root cause and tracked actions (security devsecops_2026_12.incident.post_mortem_rotation).",
    "outage_comms": "the app itself shows what is down (sync failure strip, backup error, update modal, start-up error); release notes and SECURITY.md advisories for anything wider; sender: the Developer.",
    "review_cadence": "targets reviewed quarterly with the register (NFR.10, next 2027-02-28) and at every release against the measured L3 values; changes by change control.",
@@ -1533,7 +1533,7 @@
    "coexistence": "one app sandbox: no background services or wake locks in v1, app-private storage only, no global settings changed, the engine binds 127.0.0.1 only; uninstall removes everything (backup in Drive stays — owner's choice).",
    "old_versions": "the engine ships inside the same APK as the shell, so app and engine are always the same version — no old client talks to a newer server; the update check tells the owner about a new release (About / update modal); no forced update.",
    "contract_tests": "shell ↔ engine: the OpenAPI contract with Spectral, oasdiff and Schemathesis against the engine in CI (contract-lint; api-detail S4-L6-8.6 with the first engine code); engine ↔ vendors: fixture parser tests (integration S8-L4-5.2).",
-   "export": "no export by owner ruling (ST-D1, retention-and-erasure.md): the Drive backup is the only copy-out and it is off until the flag DRIVE_BACKUP is switched on; the owner is the only data subject and holds the file on the phone. This is final: nothing is ever exported, and only a watched bond can be shared, without amounts and note (Developer rulings FE-S-06, 2026-12-18, and FE-D-35, 2026-12-27; PRD AF-A11, WL-F5)."
+   "export": "no export by owner ruling (ST-D1, retention-and-erasure.json): the Drive backup is the only copy-out and it is off until the flag DRIVE_BACKUP is switched on; the owner is the only data subject and holds the file on the phone. This is final: nothing is ever exported, and only a watched bond can be shared, without amounts and note (Developer rulings FE-S-06, 2026-12-18, and FE-D-35, 2026-12-27; PRD AF-A11, WL-F5)."
   },
   "flexibility": {
    "adaptability": "behaviour that differs per build is configuration, not code: config_keys table and flags in design/backend/runtime-config/runtime-detail.json (outline config sources); one market (India, INR) — no per-market switches needed.",
@@ -1596,9 +1596,9 @@
    "pass_line": "error rate 0 % for local operations, p95 / p99 within the approved budgets (reads 200 / 500 ms, writes 300 / 800 ms), no DatabaseBusy, engine RSS ≤ 150 MB — written here before any run.",
    "schedule": "the full run before each release and after any architecture change; a phone smoke run is not possible on CI runners — instead the query-counter and query-time budget tests on the heavy fixture (data-access-detail S5-L3-5.6) run on every PR and push in CI once the engine code lands (row 6.1).",
    "types": "load (3× peak), soak (NFR-REL-003 30 min; NFR-CAP-002 sync-while-scrolling), volume / scalability (NFR-CAP-001 500 bonds / 10k rows); stress and spike tests are not chosen: one user cannot create a spike beyond a screen burst.",
-   "data": "the NFR-CAP-001 maximum data set and the 10-year heavy fixture (design/db/physical/P8_measured_baseline.md) — never an empty database.",
+   "data": "the NFR-CAP-001 maximum data set and the 10-year heavy fixture (design/db/physical/P8_measured_baseline.json) — never an empty database.",
    "bottlenecks": "each report names the limiting resource (database time, render, engine CPU) and the fix or the accepted limit.",
-   "model": "closed model: one user; request mix and think time from the access-pattern matrix (design/db/inputs/inputs_baseline.md §7) and inputs.json capacity.",
+   "model": "closed model: one user; request mix and think time from the access-pattern matrix (design/db/inputs/inputs_baseline.json §7) and inputs.json capacity.",
    "baseline": "each run is compared with the last accepted run on the same device and data set (P8 baseline for database timings); a change beyond ±10 % is explained in the report."
   },
   "other": {

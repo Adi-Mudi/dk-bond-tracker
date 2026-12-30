@@ -9,6 +9,9 @@ import sys
 from collections import Counter
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tools/records"))
+import record_text as rt
+
 BASELINE = "docs/build/tracking-baseline.json"
 PRD = "docs/planning/dk_bond_tracker_global_prd_20261130.json"
 RTM = "docs/planning/dk_bond_tracker_global_rtm_20261130.json"
@@ -28,7 +31,7 @@ CASE = re.compile(r"TC[-_ ]?(\d+)(?!\d)")
 
 
 def read(root: Path, path: str) -> str:
-    return (root / path).read_text(encoding="utf-8")
+    return rt.text(root / path)
 
 
 def git(root: Path, *args: str) -> str:
@@ -177,7 +180,7 @@ def double_numbers(root: Path) -> list[str]:
     out += twice("the feature inventory", [r["Feature ID"] for r in features(root)])
     out += twice("the traceability matrix", [r["ID"] for r in csv.DictReader(read(root, MATRIX).splitlines())])
     for path in sorted((root / "docs/specs").glob("FEAT-*.md")):
-        text = path.read_text(encoding="utf-8")
+        text = rt.text(path)
         out += twice(path.name, re.findall(rf"^(?:\| |\d+\. \**)({path.stem}\.(?:FR|AC|XC|TC)-\d+)\b", text, re.M))
     return out
 
@@ -202,7 +205,7 @@ def due_now(root: Path, accepted: set[str]) -> list[str]:
     pairs = [key for key in sorted(accepted) if re.fullmatch(r"[A-Z0-9-]+=[A-Z0-9-]+", key)]
     out = []
     for path in sorted((root / "docs/specs").glob("FEAT-*.md")):
-        numbers = expand(path.read_text(encoding="utf-8")) | {path.stem}
+        numbers = expand(rt.text(path)) | {path.stem}
         out += [
             f"{key}: {path.stem} is being built, so this double is solved now: build it once, and close the copy as the same thing"
             for key in pairs
@@ -266,7 +269,7 @@ def commit_gaps(root: Path, base: str, since: str) -> dict[str, str]:
 def standing_gaps(root: Path) -> dict[str, str]:
     rows, files = matrix_rows(root), test_files(root)
     out = product_gaps(root, set(rows)) | double_words(root)
-    texts = {p.stem: p.read_text(encoding="utf-8") for p in (root / "docs/specs").glob("FEAT-*.md")}
+    texts = {p.stem: rt.text(p) for p in (root / "docs/specs").glob("FEAT-*.md")}
     for fid in sorted(
         {f"FEAT-{n}" for name in files for n in re.findall(r"feat(\d{3})", Path(name).name)} | set(texts)
     ):

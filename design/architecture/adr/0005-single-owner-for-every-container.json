@@ -1,0 +1,70 @@
+{
+ "$schema": "tools/records/document.schema.json",
+ "id": "architecture-adr-0005-single-owner-for-every-container",
+ "title": "One owner for every container and context: the Developer",
+ "version": "1.0.0-dev.1+records-kept-as-json",
+ "status": "in use",
+ "owner": "Claude (tech lead); signed by the Developer",
+ "updatedOn": "2026-12-17",
+ "blocks": [
+  {"fields": {"status": "accepted", "date": "2026-12-17", "decision-makers": "Adi-Mudi (Developer) — PROVISIONAL, recorded by PM (Claude) under the Developer's delegation", "consulted": "AGY and OpenCode (advice through the architecture batch 4 audit — both PASS 2026-12-17)", "informed": "front-end and back-end implementation", "id": "ADR-AR-0005", "reversibility": "two-way"}},
+  {"heading": "One owner for every container and context: the Developer", "level": 1},
+  {"heading": "Context and Problem Statement", "level": 2},
+  {"text": "Team Topologies asks for one owning team per container. The project has one person and two AI auditors."},
+  {"heading": "Decision Drivers", "level": 2},
+  {"points": [
+   {"point": "clear accountability", "mark": "*"},
+   {"point": "no hand-offs between teams", "mark": "*"},
+   {"point": "review independence", "mark": "*"}
+  ]},
+  {"heading": "Considered Options", "level": 2},
+  {"points": [
+   {"point": "the Developer owns every container and context; AGY and OpenCode review", "mark": "*"},
+   {"point": "split ownership between invented roles", "mark": "*"},
+   {"point": "no explicit ownership", "mark": "*"}
+  ]},
+  {"heading": "Decision Outcome", "level": 2},
+  {"text": "Chosen option: \"the Developer owns every container and context; AGY and OpenCode review\", because there is one person; naming roles that do not exist would hide that, and two independent reviewers cover the four-eyes need."},
+  {"text": "**Y-statement.** In the context of a one-person project, facing the one-team-per-container rule, we decided that the Developer owns every container and context with AI auditors as reviewers, to achieve clear accountability, accepting a bus factor of one."},
+  {"heading": "Consequences", "level": 3},
+  {"points": [
+   {"point": "Good, because one accountable owner everywhere (CODEOWNERS @Adi-Mudi)", "mark": "*"},
+   {"point": "Good, because no coordination cost", "mark": "*"},
+   {"point": "Bad, because a single point of knowledge (bus factor 1) — mitigated by written designs, ADRs and runbooks", "mark": "*"},
+   {"point": "Bad, because self-approval — mitigated by independent auditor review of every batch", "mark": "*"}
+  ]},
+  {"heading": "Confirmation", "level": 3},
+  {"text": "CODEOWNERS lists the Developer for every top-level area; every design batch carries both auditors' verdicts."},
+  {"heading": "Pros and Cons of the Options", "level": 2},
+  {"heading": "Developer owns all", "level": 3},
+  {"points": [
+   {"point": "Good: true to the team", "mark": "*"},
+   {"point": "Bad: bus factor 1", "mark": "*"}
+  ]},
+  {"heading": "Invented role split", "level": 3},
+  {"points": [
+   {"point": "Good: looks like a team", "mark": "*"},
+   {"point": "Bad: fiction", "mark": "*"}
+  ]},
+  {"heading": "No ownership", "level": 3},
+  {"points": [
+   {"point": "Good: none", "mark": "*"},
+   {"point": "Bad: nobody accountable", "mark": "*"}
+  ]},
+  {"heading": "Scoring (1 = poor … 5 = best, weights from the decision criteria in architecture-design.json › decisions.pass1.criteria)", "level": 3},
+  {"columns": ["Option", "Privacy 30 %", "Reliability 25 %", "Effort 20 %", "Run cost 15 %", "Reversibility 10 %", "Total"], "rows": [
+   ["Developer owns all", "5", "4", "5", "5", "5", "4.75"],
+   ["Invented split", "5", "4", "3", "5", "4", "4.25"],
+   ["No ownership", "5", "2", "4", "5", "3", "3.85"]
+  ]},
+  {"heading": "Cost and effort", "level": 3},
+  {"text": "no cost."},
+  {"heading": "More Information", "level": 2},
+  {"points": [
+   {"point": "Reversibility: **two-way**.", "mark": "*"},
+   {"point": "Revisit when: a second person joins the project.", "mark": "*"},
+   {"point": "Related: ADR-AR-0001, observability response_2026_12 (one-person accepted limit)", "mark": "*"},
+   {"point": "Team: architecture-design.json › inputs.team", "mark": "*"}
+  ]}
+ ]
+}

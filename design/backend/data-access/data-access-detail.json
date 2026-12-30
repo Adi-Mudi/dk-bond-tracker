@@ -2,7 +2,7 @@
  "id": "backend-data-access-detail",
  "kind": "pass2_detail_record",
  "title": "Stage 3 · Data access & transactions — pass 2 detail (subtab 5 groups 3–9)",
- "version": "1.4.1+records-kept-as-json",
+ "version": "1.4.2+records-kept-as-json",
  "stage": 3,
  "pass": 2,
  "status": "complete — all batches audited clean; gate PROVISIONAL (pass2-review.json); the points added on 2026-12-21 are in review",
@@ -208,7 +208,7 @@
    "status": "done",
    "design": "All 8 paged lists use keyset paging: cursor = opaque encoding of (last sort key, id), next page `WHERE (sort_key, id) > (:k, :id) ORDER BY sort_key, id LIMIT :n` (SQLite row values, 3.15+); no OFFSET anywhere (the contract has no offset, page or skip parameter, and the house Spectral rule house-cursor-pagination requires cursor + limit on every list GET). The tables that exceed 10,000 rows in the 10-year load — monthly_payment (30,000) and change_log (20,000) — are read by getPayments, getPayoutSchedule and getBondHistory, all keyset-paged.",
    "evidence": [
-    "design/db/inputs/inputs_baseline.md §8 (10-year heavy volumes: largest table monthly_payment 30,000 rows, change_log 20,000, alert 5,400)",
+    "design/db/inputs/inputs_baseline.json §8 (10-year heavy volumes: largest table monthly_payment 30,000 rows, change_log 20,000, alert 5,400)",
     "tools/spectral-rules/house-cursor-pagination.js"
    ]
   },
@@ -217,7 +217,7 @@
    "status": "done",
    "design": "Per hot endpoint, at the 10-year heavy data set (P8): getDashboard ≤ 8 queries / ≤ 40 ms database time (Q3, Q4 12.6 ms, Q6, Q10, holdings, totals); getBonds ≤ 3 / ≤ 10 ms (Q12); getCashflowMatrix ≤ 2 / ≤ 15 ms (Q2 4.1 ms); getPayoutSchedule ≤ 2 / ≤ 5 ms (Q3); getAlerts ≤ 3 / ≤ 5 ms (Q6); getSyncState 1 / ≤ 1 ms (Q10); every write ≤ 12 statements / ≤ 30 ms. Checked in the integration tests on the heavy fixture (query counter + timer per request) and in production by the per-query statistics (5.7).",
    "evidence": [
-    "design/db/physical/P8_measured_baseline.md",
+    "design/db/physical/P8_measured_baseline.json",
     "inputs.json latency budget 200 ms read p95"
    ]
   },
@@ -234,7 +234,7 @@
    "status": "done",
    "design": "Bulk writes use executemany inside one transaction per batch, never one commit per row: the fetch merge writes source_snapshot / instrument_change rows with executemany in its one merge transaction; payment-schedule generation for a holding inserts its ≤ 120 rows in one executemany; the midnight purge and the watchlist expiry (off in version 1, DBC-11; designed for DBC-H2) delete in batches of 500 rows (`DELETE … WHERE rowid IN (SELECT rowid … LIMIT 500)`) with a commit per batch, so a user write waits at most one batch (3.2, 3.8). There is no bulk import feature in the contract; restore is a whole-file copy (Stage 1 backup rule).",
    "evidence": [
-    "design/db/inputs/inputs_baseline.md Q7 purge"
+    "design/db/inputs/inputs_baseline.json Q7 purge"
    ]
   },
   "S5-L3-5.9": {
@@ -258,7 +258,7 @@
    "status": "not applicable (no table reaches 100,000 rows)",
    "design": "The largest table in the 10-year heavy load is monthly_payment at 30,000 rows; count fields in the contract (getBonds counts, getGoals total and counts, getAlerts counts, browseFacts total) count tables of ≤ 5,400 rows, once per request with an index. Re-open if a volume estimate passes 100,000 rows.",
    "evidence": [
-    "design/db/inputs/inputs_baseline.md §8 (10-year heavy volumes: largest table monthly_payment 30,000 rows, change_log 20,000, alert 5,400)"
+    "design/db/inputs/inputs_baseline.json §8 (10-year heavy volumes: largest table monthly_payment 30,000 rows, change_log 20,000, alert 5,400)"
    ]
   },
   "S5-L3-5.12": {
@@ -266,7 +266,7 @@
    "status": "done",
    "design": "No table is expected to exceed 100,000 rows (5.11), but the stricter house practice from P8 applies to every query anyway: a test runs EXPLAIN QUERY PLAN for each named query on the heavy fixture and compares it with the plan recorded in the query-to-index map (9.2); a new or changed query must add its plan there in the same change, so the plan is part of the review.",
    "evidence": [
-    "design/db/physical/P8_measured_baseline.md"
+    "design/db/physical/P8_measured_baseline.json"
    ]
   },
   "S5-L3-5.13": {
@@ -382,7 +382,7 @@
    "design": "No application cache exists (pass 1 S5-L1-1.7: every hot read is measured far inside the 200 ms budget; a cache is added only on measured evidence, cache-aside, invalidated in tx.on_commit, S5-L1-1.8). If a cache is ever added under the 1.7 trigger, this checkpoint becomes a required part of that change: the write path deletes the key in tx.on_commit, listed per entity. Provider data stored in bond_instrument / source_snapshot is database data with per-source cache_hours (DB ADR-0009), refreshed by the fetch merge, not a cache entry.",
    "evidence": [
     "data-access-outline › S5-L1-1.7, 1.8",
-    "design/db/adr/0009-fetch-limits-error-detail-backup-check.md"
+    "design/db/adr/0009-fetch-limits-error-detail-backup-check.json"
    ]
   },
   "S5-L4-7.3": {
@@ -400,7 +400,7 @@
    "status": "not applicable (no cache, single user)",
    "design": "No application cache exists (pass 1 S5-L1-1.7: every hot read is measured far inside the 200 ms budget; a cache is added only on measured evidence, cache-aside, invalidated in tx.on_commit, S5-L1-1.8). There is one user per install (DB ADR-0004 no tenancy), so a cross-tenant key cannot exist. If a cache is ever added under the 1.7 trigger, this checkpoint becomes a required part of that change: keys follow `v<schema>:<entity>:<id>`.",
    "evidence": [
-    "design/db/adr/0004-no-tenancy.md"
+    "design/db/adr/0004-no-tenancy.json"
    ]
   },
   "S5-L4-7.5": {
@@ -569,7 +569,7 @@
    "status": "done (planned with the first repository code)",
    "design": "Repository and unit-of-work tests run on SQLite itself — the same engine the phone runs — on a temporary database file (not ':memory:'), because WAL, the write lock, busy_timeout and query_only behave differently in memory; the schema is built by the real migration runner and the P5 pragmas. The SQLite version in CI is pinned to the version bundled with the APK's Python (pinned in Stage 8 Runtime; ≥ 3.37 per DB ADR-0001). The concurrency tests (4.5), the rollback tests (3.4) and the plan check (9.2) are part of this suite.",
    "evidence": [
-    "design/db/adr/0001-engine-sqlite.md",
+    "design/db/adr/0001-engine-sqlite.json",
     "data-access-detail › S5-L2-3.4, 4.5"
    ]
   },

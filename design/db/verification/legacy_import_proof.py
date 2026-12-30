@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Design proof for design/db/operations/legacy-import.md: the old app's tables (legacy/src/db.py, read only)
+"""Design proof for design/db/operations/legacy-import.json: the old app's tables (legacy/src/db.py, read only)
 are filled with test rows and imported into the real new schema (db/on-device through tools/db-changelog/migrate.py),
 with a stop at every step. Design evidence only, not the app's code. Run: python3 -B design/db/verification/legacy_import_proof.py"""
 import datetime as dt, json, os, re, secrets, sqlite3, sys, tempfile

@@ -2,7 +2,7 @@
   "id": "backend-api-detail",
   "kind": "pass2_detail_record",
   "title": "Stage 2 · Backend API — pass 2 detail (subtab 4 groups 4–8)",
-  "version": "1.4.0+new-checklist-points",
+  "version": "1.4.1+records-kept-as-json",
   "stage": 2,
   "pass": 2,
   "status": "complete — 88 checkpoints (groups 4–8) audited clean by both auditors (rounds 1–5); gate PROVISIONAL (api/pass2-review.json); the points added on 2026-12-21 are in review",
@@ -17,7 +17,7 @@
     "design/backend/api/api-outline.json 1.0.1",
     "design/backend/layers/layers-detail.json 1.3.2",
     "design/backend/inputs/inputs.json 3.2.0",
-    "design/db/conventions.md (ULID keys, DB ADR-0002)"
+    "design/db/conventions.json (ULID keys, DB ADR-0002)"
   ],
   "batches": [
     {
@@ -109,7 +109,7 @@
       "design": "57 of 58 operations carry x-feature-ids (feature inventory ids); CR-API-01 closed the 2 gaps of 0.2.9 (updateBond, getBondHistory). The 58th, getHealth, is marked x-infra: true — it serves the health door (layers-detail entry_points) and NFR-REL-006 clean start, not a product feature. Generated reverse trace: design/backend/inputs/ (gen_coverage.py: gaps 0; unused operations: getHealth only, as expected). Audit round 1 fix: gen_coverage.py and gen_plans.py now read a contracts/schemas file that only one operation uses as that operation's own text, so ids written in the 5 moved schemas still trace (requirements linked 55 → 73, features linked 63 → 66, gaps 0); inputs/requirement-screen.json regenerated (fresh).",
       "evidence": [
         "contracts/openapi.yaml 0.3.0 x-feature-ids / x-infra",
-        "design/backend/inputs/coverage-report.md",
+        "design/backend/inputs/coverage-report.json",
         "design/backend/api-route-plan.json"
       ]
     },
@@ -252,7 +252,7 @@
       "design": "API ids are opaque strings: a type prefix + '_' + the row's ULID text key (DB ADR-0002, 26 chars): bnd_ (bond position), pay_ (monthly payment), gol_ (goal), alr_ (alert). The repository mapper adds the prefix on the way out and checks + strips it on the way in; a wrong prefix or shape is 404 (never reveals another type). ULIDs are random after the time part, never sequential row numbers, and SQLite rowid is never exposed. This follows the contract's own rule (shared-conventions x-conventions.ids 'opaque prefixed strings') and the pass 1 style guide. The contract examples still use placeholder ids ('sample'); the shared Id $def with the pattern ^(bnd|pay|gol|alr)_[0-9A-HJKMNP-TV-Z]{26}$ is part of OI-API-01 (batch B, 6.14).",
       "evidence": [
         "contracts/shared-conventions.json x-conventions.ids",
-        "design/db/conventions.md (ULID TEXT keys)",
+        "design/db/conventions.json (ULID TEXT keys)",
         "layers-detail › repository mapper rule"
       ]
     },
@@ -484,7 +484,7 @@
       "evidence": [
         "design/backend/layers/layers-detail.json › service 4.3 unit of work, repository S3-L2-5.10",
         "design/backend/adr/0004-user-fetch-is-request-reply.json",
-        "design/db/inputs/inputs_baseline.md §7 W1–W7",
+        "design/db/inputs/inputs_baseline.json §7 W1–W7",
         "design/db/schema.sql change_log constraints",
         "design/backend/service-layer-plan.json WatchlistService"
       ]
@@ -510,12 +510,12 @@
     "S4-L5-7.4": {
       "title": "Performance",
       "status": "done",
-      "design": "Hot paths (inputs.json hot_paths) and their index support (DB query list Q1–Q12, design/db/inputs/inputs_baseline.md §7, physical indexes design/db/physical/P3_indexes.md): getDashboard — Q3 next payouts ix_monthly_payment_open, Q4 returns ledger: a full scan of paid rows on purpose (GROUP BY month, ≤ 120 groups; an index made it slower and was rejected in P3 §3; measured 12.6 ms); getBonds — Q12 watchlist: scan of watchlist_entry (moved_at IS NULL, ≤ 500 rows), then bond_position by its primary key (sqlite_autoindex_bond_position_1, id = ?); getAlerts — Q6 ix_alert_raised_at; getSyncState — Q10 uq_fetch_run_started_at; getCashflowMatrix — Q2 payout_month range on uq_monthly_payment_1; getPayments — Q5 holding_id on uq_monthly_payment_1; getBondHistory — Q8 uq_change_log_1 / uq_instrument_change_1; lookupIsin — Q9 uq_bond_instrument_isin; createBond duplicate check — Q1 ix_issuer_company_normalised_name; getGoalDetail — Q11 ix_bond_position_goal_id. Budget: reads p95 ≤ 200 ms, writes ≤ 300 ms (4.3), measured at the NFR-CAP-001 maximum data set (7.11).",
+      "design": "Hot paths (inputs.json hot_paths) and their index support (DB query list Q1–Q12, design/db/inputs/inputs_baseline.json §7, physical indexes design/db/physical/P3_indexes.json): getDashboard — Q3 next payouts ix_monthly_payment_open, Q4 returns ledger: a full scan of paid rows on purpose (GROUP BY month, ≤ 120 groups; an index made it slower and was rejected in P3 §3; measured 12.6 ms); getBonds — Q12 watchlist: scan of watchlist_entry (moved_at IS NULL, ≤ 500 rows), then bond_position by its primary key (sqlite_autoindex_bond_position_1, id = ?); getAlerts — Q6 ix_alert_raised_at; getSyncState — Q10 uq_fetch_run_started_at; getCashflowMatrix — Q2 payout_month range on uq_monthly_payment_1; getPayments — Q5 holding_id on uq_monthly_payment_1; getBondHistory — Q8 uq_change_log_1 / uq_instrument_change_1; lookupIsin — Q9 uq_bond_instrument_isin; createBond duplicate check — Q1 ix_issuer_company_normalised_name; getGoalDetail — Q11 ix_bond_position_goal_id. Budget: reads p95 ≤ 200 ms, writes ≤ 300 ms (4.3), measured at the NFR-CAP-001 maximum data set (7.11).",
       "evidence": [
         "design/backend/inputs/inputs.json › hot_paths, latency_budget",
-        "design/db/inputs/inputs_baseline.md §7 (Q1–Q12)",
+        "design/db/inputs/inputs_baseline.json §7 (Q1–Q12)",
         "design/db/schema.sql indexes",
-        "design/db/physical/P8_measured_baseline.md (measured plans Q1–Q12)"
+        "design/db/physical/P8_measured_baseline.json (measured plans Q1–Q12)"
       ]
     },
     "S4-L5-7.5": {
@@ -701,8 +701,8 @@
       "status": "done (adapted)",
       "design": "Release unit = one APK = engine + contract version + schema version (tag pair: app release tag + db-vNNN). Rollback for the engine and contract = install the previous APK; for data = forward-only schema with the automatic backup the engine takes before an upgrade, restored from the last verified Drive backup (DB migration plan). Because an older APK cannot open a newer schema (user_version check, 8.7 → 500), the rehearsal before each release is: install release N-1, upgrade to N, restore the pre-upgrade backup, reinstall N-1 and open the app — recorded in the release record. First rehearsal with the first release that changes the schema.",
       "evidence": [
-        "design/db/migration-plan.md rollback strategy",
-        "design/db/operations/backup-and-restore.md"
+        "design/db/migration-plan.json rollback strategy",
+        "design/db/operations/backup-and-restore.json"
       ]
     },
     "S4-L6-8.9": {

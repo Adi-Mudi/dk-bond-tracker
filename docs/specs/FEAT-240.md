@@ -21,7 +21,7 @@
 | Drafted by | AI (Claude, helper Builder 2); the PM checks every section before review |
 | Outline approval | PROVISIONAL — the answers of the Developer and the review of t2cx, 2026-12-26; final signature at step 6.2 |
 | Reviewer | pending |
-| Content hash | 0c7bf5a4a6c5e351bec7fe3f193af5b282abe5b7211403344f8d89b3d54ff9ef |
+| Content hash | 2b6a59f919d5e51c83bf57053f92a206be6952c84e00d67f47cc3ff7020666c9 |
 
 ## 1. Goal and non-goals
 
@@ -222,7 +222,7 @@ Each scene is testable; its mark is **Blocker**, **Accepted risk** (with its own
 
 ### Business rules
 
-The rules live once in `design/db/coverage/business-rules.csv` and `docs/planning/db_claude_core_rules_psrs_20261209.json`; the owner of all is the Developer. The new words of DBC-29 and DBC-32 stand there.
+The rules live once in `design/db/coverage/business-rules.json` and `docs/planning/db_claude_core_rules_psrs_20261209.json`; the owner of all is the Developer. The new words of DBC-29 and DBC-32 stand there.
 
 | Rule | Statement | Where this feature meets it |
 |---|---|---|
@@ -643,7 +643,7 @@ The author's own check; the reviewers decide.
 - **Contract:** `lookupIsin` GET /watch/lookup, request: isin (query, required) → 200, 400, 401, 429, 500, 502 (* = required) — linked, never copied: `contracts/openapi.yaml`.
 - **Database:** `bond_instrument` R; all existing tables of the locked schema (`design/db/schema.sql`); migration: yes, §12.
 - **Back end:** controller → service `watchlist_service` → repository; reads only; authorization: the nonce guard (SEC-15) before routing, then the service rules.
-- **Privacy:** no PII — none of the feature's tables holds a personal-data column (`design/db/governance/classification.csv`).
+- **Privacy:** no PII — none of the feature's tables holds a personal-data column (`design/db/governance/classification.json`).
 - **Security:** SEC-01, SEC-03, SEC-09, SEC-12, SEC-15.
 - **Non-functional:** NFR-OBS-003, NFR-PERF-002, NFR-UX-001, NFR-UX-002, NFR-UX-003; no stricter per-feature target.
 - **Constraints:** DC-001, DC-011, DC-014, DC-023.

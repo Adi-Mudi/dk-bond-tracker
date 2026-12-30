@@ -1,0 +1,82 @@
+{
+ "$schema": "tools/records/document.schema.json",
+ "id": "architecture-adr-0001-local-first-modular-monolith",
+ "title": "Local-first modular monolith on the owner's phone",
+ "version": "1.0.0-dev.1+records-kept-as-json",
+ "status": "in use",
+ "owner": "Claude (tech lead); signed by the Developer",
+ "updatedOn": "2026-12-17",
+ "blocks": [
+  {"fields": {"status": "accepted", "date": "2026-12-17", "decision-makers": "Adi-Mudi (Developer) — PROVISIONAL, recorded by PM (Claude) under the Developer's delegation", "consulted": "AGY and OpenCode (advice through the architecture batch 4 audit — both PASS 2026-12-17)", "informed": "front-end and back-end implementation", "id": "ADR-AR-0001", "reversibility": "one-way"}},
+  {"heading": "Local-first modular monolith on the owner's phone", "level": 1},
+  {"heading": "Context and Problem Statement", "level": 2},
+  {"text": "One person tracks their own bonds. Their financial data is private, the app must work offline, and one developer builds and runs everything with no budget. Which overall architecture style fits?"},
+  {"heading": "Decision Drivers", "level": 2},
+  {"points": [
+   {"point": "privacy: no personal finance data on a server", "mark": "*"},
+   {"point": "offline use (NFR-PERF-002)", "mark": "*"},
+   {"point": "one developer, no operations team", "mark": "*"},
+   {"point": "run cost 0", "mark": "*"},
+   {"point": "reliability of money data (NFR-REL-001)", "mark": "*"}
+  ]},
+  {"heading": "Considered Options", "level": 2},
+  {"points": [
+   {"point": "local-first modular monolith on the phone (shell + engine + SQLite in one APK)", "mark": "*"},
+   {"point": "client app + cloud backend (REST API + managed database)", "mark": "*"},
+   {"point": "microservices / serverless backend", "mark": "*"},
+   {"point": "pure Flutter app with Dart-only logic and SQLite (no engine)", "mark": "*"}
+  ]},
+  {"heading": "Decision Outcome", "level": 2},
+  {"text": "Chosen option: \"local-first modular monolith on the phone\", because it is the only option that keeps every byte on the device, works offline by construction, costs nothing to run and needs no operations, while feature folders and closed layers keep it modular inside."},
+  {"text": "**Y-statement.** In the context of a personal finance tracker for one owner, facing privacy, offline and zero-budget constraints, we decided for a local-first modular monolith on the phone and against a cloud backend or services, to achieve privacy, offline use and no operations, accepting no multi-device sync and the phone's resource limits."},
+  {"heading": "Consequences", "level": 3},
+  {"points": [
+   {"point": "Good, because nothing private leaves the phone; offline by construction", "mark": "*"},
+   {"point": "Good, because no server to run, secure or pay for", "mark": "*"},
+   {"point": "Good, because one deployable to build, test and release", "mark": "*"},
+   {"point": "Bad, because no multi-device sync and no server backup (backup is a separate decision, SEC-P7)", "mark": "*"},
+   {"point": "Bad, because the phone's CPU, storage and battery are the limits (NFR-CAP-001 bounds)", "mark": "*"},
+   {"point": "Bad, because a second language (Python) inside a Flutter app adds a loopback edge and a start-up step (ADR-BE-0008)", "mark": "*"}
+  ]},
+  {"heading": "Confirmation", "level": 3},
+  {"text": "the deployment views in workspace.dsl show only on-device containers; the structure-check CI job runs today and the layer-guard job starts checking imports with the first engine code; any new outbound host must be in the integration allow-list."},
+  {"heading": "Pros and Cons of the Options", "level": 2},
+  {"heading": "Local-first modular monolith", "level": 3},
+  {"points": [
+   {"point": "Good: privacy, offline, cost 0", "mark": "*"},
+   {"point": "Bad: no sync across devices", "mark": "*"}
+  ]},
+  {"heading": "Client + cloud backend", "level": 3},
+  {"points": [
+   {"point": "Good: sync and server backup", "mark": "*"},
+   {"point": "Bad: personal data on a server, run cost, operations, online dependency", "mark": "*"}
+  ]},
+  {"heading": "Microservices / serverless", "level": 3},
+  {"points": [
+   {"point": "Good: independent scaling", "mark": "*"},
+   {"point": "Bad: distributed complexity with one user and one developer (Fowler MonolithFirst)", "mark": "*"}
+  ]},
+  {"heading": "Pure Flutter / Dart", "level": 3},
+  {"points": [
+   {"point": "Good: one language, no loopback edge", "mark": "*"},
+   {"point": "Bad: the source parsers and rules are planned in Python (back-end design); Dart HTML / CSV tooling is thinner — see ADR-AR-0002", "mark": "*"}
+  ]},
+  {"heading": "Scoring (1 = poor … 5 = best, weights from the decision criteria in architecture-design.json › decisions.pass1.criteria)", "level": 3},
+  {"columns": ["Option", "Privacy 30 %", "Reliability 25 %", "Effort 20 %", "Run cost 15 %", "Reversibility 10 %", "Total"], "rows": [
+   ["Local-first modular monolith", "5", "5", "4", "5", "3", "4.6"],
+   ["Client + cloud backend", "1", "4", "2", "1", "3", "2.15"],
+   ["Microservices / serverless", "1", "3", "1", "1", "2", "1.6"],
+   ["Pure Flutter / Dart", "5", "4", "3", "5", "3", "4.15"]
+  ]},
+  {"heading": "Cost and effort", "level": 3},
+  {"text": "run cost: 0 / month for the chosen option; a cloud backend would cost a server or managed DB plus its security work; build effort: chosen option ≈ the back-end plan (working engine by 2027-01-31, D-BE0-3)."},
+  {"heading": "More Information", "level": 2},
+  {"points": [
+   {"point": "Reversibility: **one-way** — reviewed by both auditors before acceptance.", "mark": "*"},
+   {"point": "Revisit when: a second device or a second user is required, the app is published to other people, or a measured NFR-CAP limit is missed.", "mark": "*"},
+   {"point": "Related: ADR-AR-0002, ADR-AR-0007, ADR-BE-0001, ADR-BE-0008, ADR-OBS-0001", "mark": "*"},
+   {"point": "Requirements: NFR-PERF-002, NFR-REL-001, inputs scope (no server)", "mark": "*"},
+   {"point": "Quality scenarios: design/architecture/quality-scenarios.json (batch 5)", "mark": "*"}
+  ]}
+ ]
+}

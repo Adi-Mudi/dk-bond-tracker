@@ -1,7 +1,7 @@
 {
  "id": "FEAT-242-contract-build",
  "title": "FEAT-242 — contract build checklist",
- "version": "0.2.1-dev.2+kept-answers-of-a-full-day",
+ "version": "0.2.1-dev.3+records-kept-as-json",
  "status": "answered by Claude (Builder 2) for contract 0.7.0; audits by AGY and Kimi pending",
  "owner": "Claude (tech lead); signed by the Developer",
  "date": "2026-12-29",
@@ -2429,7 +2429,7 @@
    "title": "SCHEMA LOCK BASELINE CURRENT",
    "status": "pass",
    "evidence": [
-    "design/db/locks/06_physical_pass1_lock.md",
+    "design/db/locks/06_physical_pass1_lock.json",
     "design/db/erd/physical_erd.json"
    ],
    "note": "the lock stands at version 5, the drawing equals the changelog (GitHub run 52365740540)"
@@ -2440,8 +2440,8 @@
    "title": "TABLES READ OR WRITTEN LISTED",
    "status": "pass",
    "evidence": [
-    "design/db/coverage/crud-matrix.csv#FEAT-242",
-    "design/db/coverage/crud-matrix.csv#FEAT-047"
+    "design/db/coverage/crud-matrix.json#FEAT-242",
+    "design/db/coverage/crud-matrix.json#FEAT-047"
    ],
    "note": "the matrix names the tables each part reads and writes"
   },
@@ -2493,7 +2493,7 @@
    "title": "CONTRACT COVERS EXACTLY ONE FEATURE",
    "status": "partial",
    "evidence": [
-    "design/db/coverage/crud-matrix.csv"
+    "design/db/coverage/crud-matrix.json"
    ],
    "note": "adapted: the tables serve many features"
   },
@@ -2534,7 +2534,7 @@
    "title": "THE MIGRATION FILE STATES WHETHER IT CAN BE REVERSED, AND HOW",
    "status": "partial",
    "evidence": [
-    "design/db/migration-plan.md"
+    "design/db/migration-plan.json"
    ],
    "note": "adapted: versions only go forward; the plan says it once for all changesets"
   },
@@ -2555,7 +2555,7 @@
    "title": "THE FINISHED CONTRACT COVERS EXACTLY ONE FEATURE",
    "status": "partial",
    "evidence": [
-    "design/db/coverage/crud-matrix.csv"
+    "design/db/coverage/crud-matrix.json"
    ],
    "note": "adapted: as 2.6"
   },
@@ -2699,7 +2699,7 @@
    "title": "LOCK-SAFE DDL",
    "status": "n/a",
    "evidence": [
-    "design/db/migration-plan.md"
+    "design/db/migration-plan.json"
    ],
    "note": "nobody reads the file during the upgrade"
   },
@@ -2729,8 +2729,8 @@
    "title": "DATA CLASS PER NEW COLUMN",
    "status": "pass",
    "evidence": [
-    "design/db/governance/classification.csv",
-    "design/db/dictionary.md"
+    "design/db/governance/classification.json",
+    "design/db/dictionary.json"
    ],
    "note": "the new tables and columns have their class"
   },
@@ -2741,7 +2741,7 @@
    "status": "pass",
    "evidence": [
     "design/db/erd/physical_erd.json",
-    "design/db/dictionary.md#market_day"
+    "design/db/dictionary.json#market_day"
    ],
    "note": "changed in the same commits; the last word was added in 8947890c"
   },
@@ -2792,7 +2792,7 @@
    "title": "RETENTION FOR NEW DATA",
    "status": "pass",
    "evidence": [
-    "design/db/dictionary.md#30 trading days",
+    "design/db/dictionary.json#30 trading days",
     "apps/backend/tests/test_feat248_market_days.py#test_FEAT248_AC1_TC1_a_first_reading_takes_30_days_the_newest_first"
    ],
    "note": "only the latest 30 trading days are kept; ratings go with their bond"
@@ -2833,7 +2833,7 @@
    "title": "RUNTIME USER LEAST PRIVILEGE",
    "status": "n/a",
    "evidence": [
-    "design/db/migration-plan.md"
+    "design/db/migration-plan.json"
    ],
    "note": "SQLite has no database users"
   },

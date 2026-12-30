@@ -80,7 +80,11 @@ def checksum(path, section):
 
 
 def entries(node):
-    """Every checksum of a record, each with the place of its file today."""
+    """Every checksum of a record, each with the place of its file today. A written record has them in a table."""
+    if record_text.is_record(node):
+        found = re.findall(r"^\| `([^`]+)` \| `([0-9a-fA-F]+)` \|$", record_text.text_of(node), re.M)
+        yield from ((now_at(path), None, want) for path, want in found)
+        return
     for path, section, want in signed(node):
         yield now_at(path), section, want
 

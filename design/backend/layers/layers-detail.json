@@ -2,7 +2,7 @@
  "id": "backend_layers_detail",
  "kind": "backend_design_layers_detail",
  "title": "Backend Stage 1 — Layers: pass 2 detail record",
- "version": "1.5.0+failed-jobs-are-kept",
+ "version": "1.5.1+records-kept-as-json",
  "status": "pass 2 complete — all 172 checkpoints audited clean by AGY and OpenCode (rounds 1–4); Stage 1 gate PROVISIONAL pending the Developer's final sign-off",
  "stage": 1,
  "pass": 2,
@@ -325,7 +325,7 @@
   "checkpoints": {
    "S3-L2-4.1": {
     "title": "Business rules here",
-    "design": "Business rules live in service.py or in the feature's rules.py, never in a controller, repository or gateway (layer_contract 2.1). Heavy rule homes: sync/rules.py (DS-03 merge order, DS-06 provenance, user-edited value never overwritten), portfolio/rules.py (payout schedule, TDS, bond status engine, maturity), goals/rules.py (GL-14/15 derivations, archive rules), alerts/rules.py (alert rules and severity order), watchlist/rules.py (Move and Remove rules, expiry). The database triggers B1–B17 stay as a last guard written in the DB design (rules in design/db/logical/L4_integrity_rules.md, triggers in design/db/schema.sql; B16/B17 added by DB ADR-0011, delete guards by DB ADR-0003); the service checks the same rule first so the user gets a clean 409 (11.10 in batch D)."
+    "design": "Business rules live in service.py or in the feature's rules.py, never in a controller, repository or gateway (layer_contract 2.1). Heavy rule homes: sync/rules.py (DS-03 merge order, DS-06 provenance, user-edited value never overwritten), portfolio/rules.py (payout schedule, TDS, bond status engine, maturity), goals/rules.py (GL-14/15 derivations, archive rules), alerts/rules.py (alert rules and severity order), watchlist/rules.py (Move and Remove rules, expiry). The database triggers B1–B17 stay as a last guard written in the DB design (rules in design/db/logical/L4_integrity_rules.json, triggers in design/db/schema.sql; B16/B17 added by DB ADR-0011, delete guards by DB ADR-0003); the service checks the same rule first so the user gets a clean 409 (11.10 in batch D)."
    },
    "S3-L2-4.2": {
     "title": "Record-level authorization",
@@ -562,7 +562,7 @@
   },
   {
    "id": "DB-HO-01",
-   "to": "DB lane (design/db/inputs/inputs_baseline.md access-pattern matrix)",
+   "to": "DB lane (design/db/inputs/inputs_baseline.json access-pattern matrix)",
    "asks": "add rows for the alert rules read of open payments, the watchlist expiry scan and the due-sources scan (9.6); all bounded and small, no new index expected."
   }
  ],
@@ -676,11 +676,11 @@
    },
    "S3-L2-5.5": {
     "title": "Table rule applied",
-    "design": "The table design is owned and already done by the database design (design/db/logical/L3_normalisation.md: one table per entity, one→column / many→table, 3NF; 17 tables in design/db/schema.sql). Layers only maps each repository to the tables its feature owns (layers.json table owners, 17/17). No repository adds or splits a table."
+    "design": "The table design is owned and already done by the database design (design/db/logical/L3_normalisation.json: one table per entity, one→column / many→table, 3NF; 17 tables in design/db/schema.sql). Layers only maps each repository to the tables its feature owns (layers.json table owners, 17/17). No repository adds or splits a table."
    },
    "S3-L2-5.6": {
     "title": "Schema owned by database design",
-    "design": "Indexes, triggers and migrations are owned by design/db (schema.sql, migration-plan.md; PRAGMA user_version bumped by every migration and checked at start — layer_contract 3.5). Repositories never run DDL: an AST/text check in CI rejects CREATE, ALTER, DROP or PRAGMA writes in apps/backend/src/features (group 10). A repository that needs a new index asks the DB lane with a change request."
+    "design": "Indexes, triggers and migrations are owned by design/db (schema.sql, migration-plan.json; PRAGMA user_version bumped by every migration and checked at start — layer_contract 3.5). Repositories never run DDL: an AST/text check in CI rejects CREATE, ALTER, DROP or PRAGMA writes in apps/backend/src/features (group 10). A repository that needs a new index asks the DB lane with a change request."
    },
    "S3-L2-5.7": {
     "title": "Interface in domain, implementation in infrastructure",
@@ -1124,12 +1124,12 @@
    },
    "S3-L5-9.5": {
     "title": "Indexes owned by Physical",
-    "design": "Indexes are in design/db/schema.sql (owned by the DB design, Physical handover design/db/physical/handover.md); repositories and jobs only use them and never CREATE INDEX (5.6).",
+    "design": "Indexes are in design/db/schema.sql (owned by the DB design, Physical handover design/db/physical/handover.json); repositories and jobs only use them and never CREATE INDEX (5.6).",
     "result": "applied"
    },
    "S3-L5-9.6": {
     "title": "Job query patterns named",
-    "design": "Named in the DB access-pattern matrix (design/db/inputs/inputs_baseline.md §7): W6 midnight job (D source_snapshot, alert; W job_run), Q7 midnight alert purge, Q3 open payments (ix_monthly_payment_open, listed for getDashboard / getPayoutSchedule). Not yet in the matrix: the alert rules read of open payments (same predicate as Q3, so it is expected to use ix_monthly_payment_open), the watchlist expiry scan (watching entries saved before the cutoff, ≤ 500 rows, DB ADR-0010) and the due-sources scan (data_source, 11 rows) — handed to the DB lane as DB-HO-01 to add as rows; all three are bounded and small, so no new index is expected.",
+    "design": "Named in the DB access-pattern matrix (design/db/inputs/inputs_baseline.json §7): W6 midnight job (D source_snapshot, alert; W job_run), Q7 midnight alert purge, Q3 open payments (ix_monthly_payment_open, listed for getDashboard / getPayoutSchedule). Not yet in the matrix: the alert rules read of open payments (same predicate as Q3, so it is expected to use ix_monthly_payment_open), the watchlist expiry scan (watching entries saved before the cutoff, ≤ 500 rows, DB ADR-0010) and the due-sources scan (data_source, 11 rows) — handed to the DB lane as DB-HO-01 to add as rows; all three are bounded and small, so no new index is expected.",
     "result": "applied, with hand-off DB-HO-01"
    },
    "S3-L5-9.7": {
@@ -1159,7 +1159,7 @@
    },
    "S3-L5-9.12": {
     "title": "Index DDL via migrations",
-    "design": "Index DDL ships only in the DB migrations (design/db/migration-plan.md, PRAGMA user_version); never at boot, in a job or as a hotfix (5.6 CI check).",
+    "design": "Index DDL ships only in the DB migrations (design/db/migration-plan.json, PRAGMA user_version); never at boot, in a job or as a hotfix (5.6 CI check).",
     "result": "applied"
    },
    "S3-L5-9.13": {
@@ -1382,7 +1382,7 @@
    },
    "S3-L6-11.10": {
     "title": "No hidden business rules in the database",
-    "absent_because": "the triggers that hold business rules (B1–B17, the never-delete guards, single-row tables) are not hidden: each is written in design/db/logical/L4_integrity_rules.md and decided in DB ADRs (ADR-0003 delete policy, ADR-0008 row_version, ADR-0011 B16/B17), and the service checks the same rule first (4.1); no stored procedures exist (SQLite)",
+    "absent_because": "the triggers that hold business rules (B1–B17, the never-delete guards, single-row tables) are not hidden: each is written in design/db/logical/L4_integrity_rules.json and decided in DB ADRs (ADR-0003 delete policy, ADR-0008 row_version, ADR-0011 B16/B17), and the service checks the same rule first (4.1); no stored procedures exist (SQLite)",
     "kept_absent_by": "a new trigger needs a DB ADR (DB lane change control); repository tests cover each trigger refusal → Conflict (5.23)"
    },
    "S3-L6-11.11": {

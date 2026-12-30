@@ -21,7 +21,7 @@
 | Drafted by | AI (Claude), checked section by section by the PM before review; AGY and OpenCode review; Kimi and AGY from 2026-12-22 |
 | Outline approval | PROVISIONAL — Adi-Mudi (Developer), 2026-12-19; final signature at step 6.2 |
 | Reviewer | AGY and OpenCode (independent auditors, not the author) — feature-spec audits 2026-12-19; Kimi and AGY from version 0.11.0; the Developer signs at step 6.2 |
-| Content hash | fe8248bfb8daa40aea74236569f1f39fa5f6b6dd31b4176fd06c6a46c5964f08 |
+| Content hash | ab04dbb80067529fe4221177e453243cdb35f8362f5b3e4240ed07764645fee5 |
 
 ## 1. Goal and non-goals
 
@@ -190,7 +190,7 @@ Each scene is testable; its mark is **Blocker** (must pass before release), **Ac
 
 ### Business rules
 
-The rules live once in the global catalog (`design/db/coverage/business-rules.csv`, from the core data rules `docs/planning/db_claude_core_rules_psrs_20261209.json`); this feature obeys these, owned by the Developer:
+The rules live once in the global catalog (`design/db/coverage/business-rules.json`, from the core data rules `docs/planning/db_claude_core_rules_psrs_20261209.json`); this feature obeys these, owned by the Developer:
 
 | Rule | Statement | Where this feature meets it |
 |---|---|---|
@@ -372,7 +372,7 @@ None of its own — the lookup stores the websites' facts through FEAT-237 and a
 
 ### History and deletion
 
-At a Fetch the merge of FEAT-237 writes `fetch_run` (trigger `isinEntry`), `source_snapshot`, `issuer_company`, `bond_instrument`, `instrument_rating` and `instrument_change`, and no Watchlist Entry; `instrument_change` is append-only history (rule B11) and raw snapshots of earlier days are cleared after the next stored Fetch (`design/db/governance/retention-and-erasure.md`) — owned by FEAT-237, not by this feature.
+At a Fetch the merge of FEAT-237 writes `fetch_run` (trigger `isinEntry`), `source_snapshot`, `issuer_company`, `bond_instrument`, `instrument_rating` and `instrument_change`, and no Watchlist Entry; `instrument_change` is append-only history (rule B11) and raw snapshots of earlier days are cleared after the next stored Fetch (`design/db/governance/retention-and-erasure.json`) — owned by FEAT-237, not by this feature.
 
 ### Error paths, their tests and safe answers
 
@@ -789,7 +789,7 @@ None open: this spec holds no clarification marker (README §12 rule 10), and no
 - **Contract:** `createBond` POST /bonds, request: Idempotency-Key (header, required); body {isin*, amount, watchState*, expectedYieldPercent, qty, broker, sourceNote, ownValues, confirmedRisk} → 201, 400, 401, 409, 413, 415, 422, 500; `lookupIsin` GET /watch/lookup, request: isin (query, required) → 200, 400, 401, 429, 500, 502 (* = required) — linked, never copied: `contracts/openapi.yaml`.
 - **Database:** `data_source` R, `issuer_company` CU, `bond_instrument` CU, `instrument_rating` CU, `fetch_run` C, `source_snapshot` C, `instrument_change` C; all existing tables of the locked schema (`design/db/schema.sql`); migration: no.
 - **Back end:** controller → service `watchlist_service` → repository; each write is one transaction (NFR-CAP-002); authorization: the nonce guard (SEC-15) before routing, then the service rules. Outside call: Source gateways.
-- **Privacy:** no PII — none of the feature's tables holds a personal-data column (`design/db/governance/classification.csv`).
+- **Privacy:** no PII — none of the feature's tables holds a personal-data column (`design/db/governance/classification.json`).
 - **Security:** SEC-01, SEC-03, SEC-05, SEC-09, SEC-12, SEC-14, SEC-15, SEC-16, SEC-18, SEC-20.
 - **Non-functional:** NFR-CAP-002, NFR-OBS-003, NFR-PERF-002, NFR-PERF-003, NFR-REL-001, NFR-UX-001, NFR-UX-002, NFR-UX-003; no stricter per-feature target.
 - **Constraints:** DC-001, DC-005, DC-010, DC-011, DC-014, DC-019, DC-023.
@@ -992,7 +992,7 @@ Run 2026-12-19 on spec version 0.9.0, after the approval with conditions; partia
 | 5.4 | Tokens, not values | partial | docs/reviews/fe-design/tokens.proposed.json — the token set is a proposal until the Developer approves it (FE-D-01) |
 | 5.5 | Copy final with keys | partial | docs/reviews/fe-design/screen-texts.proposed.json; docs/specs/FEAT-009.md §2 — the copy is final in the spec; localisation keys are given in the build (one locale, English) |
 | 5.6 | Assets exported with naming rule | partial | docs/planning/front-end-gaps-report.html FE-D-08 — the feature uses only the shared icon set; app icon and name are FE-D-08 |
-| 5.7 | Data coverage confirmed | pass | docs/specs/FEAT-009.md §7; design/db/coverage/data-requirements-inventory.csv — every element in the inventory; no new element |
+| 5.7 | Data coverage confirmed | pass | docs/specs/FEAT-009.md §7; design/db/coverage/data-requirements-inventory.json — every element in the inventory; no new element |
 | 6.1 | Estimate and owner | pass | docs/build/FEAT-009-step7.json — owner the Developer; size M (PROVISIONAL, 2026-12-23); the inventory keeps '—' until OQ-12 |
 | 6.2 | Dependencies delivered or dated | pass | docs/specs/FEAT-009.md §4, §9 — the sources: owner, fallback (Offline with Retry); the engine gateway is built with the feature (build order 1) |
 | 6.3 | Contract mock available | pass | apps/frontend/test/features/watchlist/feat009_fetch_test.dart — the Dart fake engine answers in the shape of the contract (lookup.json, problem.json); the engine side uses a fake source (apps/backend/tests/test_feat009_lookup.py) |
@@ -1002,7 +1002,7 @@ Run 2026-12-19 on spec version 0.9.0, after the approval with conditions; partia
 | 6.7 | Operability ready | pass | docs/specs/FEAT-009.md §11, §12; design/backend/errors-logs/ — log lines, in-app alert, runbook in the back-end incident runbook |
 | 6.8 | Contract operations frozen | pass | contracts/openapi.yaml 0.6.0 — both operations exist; the answer of lookupIsin gained two fields by CR-API-19 and three by CR-API-20 |
 | 6.9 | Domain model current | pass | docs/planning/domain-model.md — no new entity or attribute |
-| 6.10 | Migration plan ready | pass | docs/specs/FEAT-009.md §12 — database version 2, design/db/migration-plan.md |
+| 6.10 | Migration plan ready | pass | docs/specs/FEAT-009.md §12 — database version 2, design/db/migration-plan.json |
 | 6.11 | External interfaces registered | pass | docs/planning/interface-requirements.md IR-003 — no new external system |
 | 6.12 | Constraints checked | pass | docs/specs/FEAT-009.md header Constraints — DC IDs checked; none broken |
 | 6.13 | Old app versions covered | pass | docs/specs/FEAT-009.md §12 — app and engine ship together (EX-8) |
