@@ -87,6 +87,7 @@ TEST_EXEMPT["tests/integration/test_release_lists.py"] = "tests the release tool
 TEST_EXEMPT["tests/integration/test_tracking.py"] = "tests the check of the numbers, config/scripts/check_tracking.py, not an app feature"
 TEST_EXEMPT["tests/integration/test_record_text.py"] = "tests the form of every written record, tools/records/record_text.py, not an app feature"
 TEST_EXEMPT["tests/integration/test_formats.py"] = "tests which file may have which format, tools/records/check_formats.py, not an app feature"
+TEST_EXEMPT["tests/integration/test_document_list.py"] = "tests the list of all documents, tools/records/document_list.py, not an app feature"
 TEST_EXEMPT["tests/integration/test_structure_in_worktree.py"] = "tests the folder check, config/scripts/check_structure.sh, not an app feature"
 TEST_EXEMPT["tests/integration/test_lock_record_chain.py"] = "tests the check of the lock records, not an app feature"
 TEST_EXEMPT["apps/frontend/test/core/widgets/start_page_test.dart"] = "tests the start and fault pages of the app shell, not one feature"

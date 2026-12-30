@@ -72,6 +72,7 @@ check:   ## records, locks, versions and folders
 	$(PY) docs/reviews/requirements/gen_glossary.py --check
 	$(PY) tools/records/record_text.py pages --check
 	$(PY) tools/records/check_formats.py
+	$(PY) tools/records/document_list.py --check
 	$(PY) tools/build-plan/check_kit.py
 	$(PY) tools/build-plan/kit_audit.py check
 	$(PY) tools/build-plan/check_build_records.py

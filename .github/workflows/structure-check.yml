@@ -27,6 +27,9 @@ jobs:
         run: |
           python3 -B tools/records/check_formats.py
           python3 -B tools/records/record_text.py pages --check
+      - name: Every document has its owner, the day of its last reading and its version
+        if: ${{ !cancelled() }}
+        run: python3 -B tools/records/document_list.py --check
 
   drawings:   # the model of the architecture is sound, and its pictures are the ones it draws today
     runs-on: ubuntu-24.04

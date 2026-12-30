@@ -30,3 +30,9 @@ The kit in `tools/workshop-kit/` is replaced as a whole and never edited; what i
 ## For auditors
 
 Read `tools/workshop-kit/AGENTS.md` first and then this file, before every audit and every batch, also in a second round. Then read the brief: it names the batch, its checklists and our records. Audit only that batch, against the kit condition and the evidence in our record. An auditor changes no project file.
+
+## Every document: format, owner, day of the last reading
+
+- A record is a JSON file. `tools/records/check_formats.py` refuses any other format; the allowed files stand with their reason in `tools/records/formats.json`. A text record is read with `python3 tools/records/record_text.py show FILE` and written with `put FILE NEW`.
+- `docs/records.json` lists every document with its owner, the day of its last reading and its version. After a new or changed document: `python3 tools/records/document_list.py --write`. After somebody really read one and it is still right: `--read FILE`.
+- A living document is read again after 90 days: the job `read-again` of `weekly.yml` opens a task for its owner every Monday.
