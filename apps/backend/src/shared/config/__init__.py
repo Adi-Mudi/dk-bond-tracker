@@ -33,6 +33,9 @@ class Serving:
     host: str = BIND_HOST
     threads: int = SERVER_THREADS
     name: str | None = SERVER_NAME
+    most_head: int = _SERVER["most_head_bytes"]
+    most_body: int = _SERVER["most_read_bytes"]
+    idle_s: int = _SERVER["idle_s"]
 
 
 @dataclass(frozen=True)
