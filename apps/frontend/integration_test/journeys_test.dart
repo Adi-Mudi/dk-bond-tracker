@@ -513,7 +513,7 @@ void savedAfterUpdate() {
 
 /// Part 7: the app lock with the real unlock window of Android. The journeys
 /// themselves run without a lock, so this part shows the lock alone; its
-/// fingers come from config/scripts/finger_test.sh.
+/// fingers come from config/scripts/journeys.sh.
 void realLock() {
   testWidgets('SEC-02 only the right finger opens the app lock', (
     tester,

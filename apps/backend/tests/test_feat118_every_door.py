@@ -1,10 +1,12 @@
 """Every built address asks for the key first, and no kind of error tells anything of the inside (kit audit, line 22)."""
 
 import ast
+import http.client
 import json
 import re
+import socket
 import sqlite3
-from pathlib import Path
+import threading
 
 import pytest
 import yaml
@@ -12,6 +14,8 @@ from backend.src.app import build
 from backend.src.shared import logging as log
 from backend.src.shared.config import Settings
 from backend.src.shared.errors import AppError, RateLimited, Refused, ValidationFailed
+from backend.src.shared.http.errors import refused_by_the_server
+from backend.src.shared.web_server import create_server
 from stored import CHANGELOG, ROOT, copy_ready
 from werkzeug.exceptions import HTTPException, default_exceptions
 
@@ -134,19 +138,103 @@ def test_FEAT118_XC3_TC22_no_kind_of_error_tells_anything_of_the_inside(app, tmp
     assert "INE0007070001" not in json.dumps(lines)
 
 
-def caught_names_in_details(code):
-    """Each error of ours whose sentence is made of another error: that sentence could tell of the inside."""
+INSIDE = {"format_exc", "exc_info", "format_exception", "format_tb", "print_exc", "exception"}
+
+
+def tells(node, names):
+    """The expression holds one of the names, or asks Python for the text of the error."""
+    return any(
+        (isinstance(one, ast.Name) and one.id in names)
+        or (isinstance(one, ast.Call) and getattr(one.func, "attr", getattr(one.func, "id", "")) in INSIDE)
+        for one in ast.walk(node)
+    )
+
+
+def details_from_an_error(code):
+    """Each error of ours whose sentence is made of another error, also on a way over other names."""
     ours = {kind.__name__ for kind in NAMED}
-    for handler in (node for node in ast.walk(ast.parse(code)) if isinstance(node, ast.ExceptHandler) and node.name):
-        for raised in (node.exc for node in ast.walk(handler) if isinstance(node, ast.Raise)):
-            if isinstance(raised, ast.Call) and isinstance(raised.func, ast.Name) and raised.func.id in ours:
-                parts = [part for one in [*raised.args, *raised.keywords] for part in ast.walk(one)]
-                if any(isinstance(part, ast.Name) and part.id == handler.name for part in parts):
-                    yield raised.lineno
+    tree = ast.parse(code)
+    functions = [one for one in ast.walk(tree) if isinstance(one, (ast.FunctionDef, ast.AsyncFunctionDef))]
+    for part in [*functions, tree]:
+        inside = list(ast.walk(part))
+        caught = {one.name for one in inside if isinstance(one, ast.ExceptHandler) and one.name}
+        names, before = set(caught), None
+        while names != before:
+            before = set(names)
+            for one in inside:
+                if isinstance(one, (ast.Assign, ast.AugAssign, ast.AnnAssign, ast.NamedExpr)) and one.value:
+                    if tells(one.value, names):
+                        targets = one.targets if isinstance(one, ast.Assign) else [one.target]
+                        names |= {sub.id for each in targets for sub in ast.walk(each) if isinstance(sub, ast.Name)}
+        for one in inside:
+            if isinstance(one, ast.Call) and getattr(one.func, "attr", getattr(one.func, "id", "")) in ours:
+                if any(tells(given, names) for given in [*one.args, *(word.value for word in one.keywords)]):
+                    yield one.lineno
+
+
+@pytest.mark.parametrize(
+    "lines",
+    [
+        ["raise Conflict(f'{e}') from e"],
+        ["text = str(e)", "raise Conflict(text)"],
+        ["text = str(e)", "more = 'so: ' + text", "raise Conflict(detail=more)"],
+        ["raise errors.Conflict(str(e))"],
+        ["raise Conflict(traceback.format_exc())"],
+        ["fault = Conflict(repr(e.args))", "raise fault"],
+    ],
+)
+def test_FEAT118_XC3_TC23_a_sentence_made_of_another_error_is_found(lines):
+    body = "".join(f"        {line}\n" for line in lines)
+    planted = f"def one():\n    try:\n        pass\n    except ValueError as e:\n{body}"
+    assert list(details_from_an_error(planted))
+    assert not list(
+        details_from_an_error(
+            planted.replace("(e", "(None").replace("{e}", "").replace("format_exc", "x").replace("e.args", "0")
+        )
+    )
 
 
 def test_FEAT118_XC3_TC23_no_sentence_for_the_app_is_made_of_another_error():
-    planted = "try:\n    pass\nexcept ValueError as e:\n    raise Conflict(f'{e}') from e\n"
-    assert list(caught_names_in_details(planted)) == [4]
-    for file in sorted(Path(SOURCE).rglob("*.py")):
-        assert not list(caught_names_in_details(file.read_text(encoding="utf-8"))), file
+    for file in sorted(SOURCE.rglob("*.py")):
+        assert not list(details_from_an_error(file.read_text(encoding="utf-8"))), file
+
+
+HEAD = b"GET /health HTTP/1.1\r\nHost: x\r\n"
+BROKEN = {
+    "length": (400, b"POST /bonds HTTP/1.1\r\nHost: x\r\nContent-Length: abc\r\n\r\n"),
+    "chunk": (400, b"POST /bonds HTTP/1.1\r\nHost: x\r\nTransfer-Encoding: chunked\r\n\r\nzz\r\n\r\n"),
+    "coding": (501, b"POST /bonds HTTP/1.1\r\nHost: x\r\nTransfer-Encoding: gzip\r\n\r\n"),
+    "long head": (431, HEAD + b"X-A: " + b"a" * 263_000 + b"\r\n\r\n"),
+    "too much": (413, b"POST /bonds HTTP/1.1\r\nHost: x\r\nContent-Length: 2000000000\r\n\r\n"),
+    "no colon": (400, HEAD + b"nonsense\r\n\r\n"),
+    "method": (400, b"get /health HTTP/1.1\r\nHost: x\r\n\r\n"),
+}
+
+
+@pytest.fixture
+def port(app):
+    server = create_server(app, refused_by_the_server, host="127.0.0.1", port=0, threads=1, ident=None)
+    threading.Thread(target=server.run, daemon=True).start()
+    yield server.effective_port
+    server.close()
+
+
+@pytest.mark.parametrize("name", BROKEN)
+def test_FEAT118_XC3_TC24_a_request_that_the_app_never_sees_gets_the_same_form(port, tmp_path, name):
+    status, sent = BROKEN[name]
+    with socket.create_connection(("127.0.0.1", port), timeout=20) as line:
+        line.sendall(sent)
+        answer = http.client.HTTPResponse(line)
+        answer.begin()
+        said = answer.read().decode()
+    body = json.loads(said)
+    assert (answer.status, body["status"], answer.headers["Content-Type"]) == (
+        status,
+        status,
+        "application/problem+json",
+    )
+    assert re.fullmatch("[0-9A-HJKMNP-TV-Z]{26}", body["correlationId"])
+    assert set(body) == {"type", "code", "title", "status", "detail", "correlationId"}
+    for word in ("generated by", "waitress", "1073741824", "262144", "max_", "Traceback"):
+        assert word not in said
+    assert body["correlationId"] in (tmp_path / "logs/engine.jsonl").read_text(encoding="utf-8")

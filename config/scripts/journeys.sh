@@ -98,6 +98,72 @@ update() {
   echo "the update kept everything"
 }
 
+# The app lock with the real unlock window of Android. The emulator gets a PIN and one finger; a finger that it does not
+# know must not open the app, and the known one must. A phone of a person keeps its own fingers.
+PIN=1111; KNOWN=1; STRANGER=9
+touch_with() { "${PHONE[@]}" emu finger touch "$1" >/dev/null; sleep 1; "${PHONE[@]}" emu finger remove >/dev/null; }
+shown_page() { "${PHONE[@]}" shell 'uiautomator dump /data/local/tmp/page.xml >/dev/null 2>&1; cat /data/local/tmp/page.xml' 2>/dev/null || true; }
+fingers() {   # fingers count|accept|reject: the number that Android itself keeps
+  "${PHONE[@]}" shell dumpsys fingerprint | tr -d ' \r' | grep -oE "\"$1\":[0-9]+" | head -1 | cut -d: -f2 || true
+}
+place_of() {   # place_of <page> <words>: the middle of the first button with exactly one of these words
+  python3 -c '
+import re, sys
+for node in re.findall(r"<node [^>]*>", sys.argv[1]):
+    text = re.search(r" text=\"([^\"]*)\"", node)[1].strip().lower()
+    box = re.search(r"bounds=\"\[(\d+),(\d+)\]\[(\d+),(\d+)\]\"", node)
+    if text in sys.argv[2].split("|") and box:
+        left, top, right, bottom = map(int, box.groups())
+        print((left + right) // 2, (top + bottom) // 2)
+        break' "$1" "$2"
+}
+enroll() {   # the pages of Android differ between its versions, so each page is read and answered
+  local seen place
+  "${PHONE[@]}" shell locksettings set-pin "$PIN"
+  "${PHONE[@]}" shell am start -W -a android.settings.FINGERPRINT_ENROLL >/dev/null
+  for _ in $(seq 1 60); do
+    if [ "$(fingers count)" = 1 ]; then "${PHONE[@]}" shell input keyevent HOME; echo "the emulator knows one finger"; return; fi
+    seen="$(shown_page)"
+    if [[ "$seen" == *'password="true"'* ]]; then
+      "${PHONE[@]}" shell "input text $PIN; input keyevent ENTER"
+    else
+      place="$(place_of "$seen" 'next|more|i agree|agree|continue|start|ok|use fingerprint|got it')"
+      if [ -n "$place" ]; then "${PHONE[@]}" shell "input tap $place"; else touch_with "$KNOWN"; fi
+    fi
+    sleep 1
+  done
+  echo "the last page:"; shown_page | grep -oE ' text="[^"]+"' | head -30
+  stop "the finger could not be set up"
+}
+says() { [[ "$(log)" == *"JOURNEYS: $1"* ]]; }
+waits_for() { for _ in $(seq 1 60); do if says "$1"; then return; fi; sleep 1; done; log; stop "the app never said: $1"; }
+
+finger_test() {
+  local before seen=""
+  trap 'network enable; "${PHONE[@]}" shell locksettings clear --old "$PIN" || true' EXIT
+  enroll
+  start 7
+  waits_for "Android asks for the finger"
+  before="$(fingers reject)"
+  [[ "$before" =~ ^[0-9]+$ ]] || { "${PHONE[@]}" shell dumpsys fingerprint | head -40; stop "Android does not tell how many fingers it refused"; }
+  for _ in 1 2 3; do   # the window can open a moment later; Android itself has to say that it refused the finger
+    touch_with "$STRANGER"
+    for _ in $(seq 1 10); do
+      if [ "$(fingers reject)" -gt "$before" ]; then seen=1; break; fi
+      sleep 1
+    done
+    [ -z "$seen" ] || break
+  done
+  [ -n "$seen" ] || stop "Android never saw the strange finger"
+  if says "Android said true"; then stop "a finger that the phone does not know opened the app"; fi
+  echo "Android refused the strange finger, and the app stayed locked"
+  touch_with "$KNOWN"
+  finish 7 passed
+  says "Android said true" || stop "the app opened without a word of Android"
+  "${PHONE[@]}" shell locksettings clear --old "$PIN"
+  trap 'network enable' EXIT
+}
+
 put_back() {
   local code=$?
   trap - EXIT
@@ -170,5 +236,5 @@ start 1; finish 1 passed
 network disable; start 2; finish 2 passed; network enable
 start 3; finish 3 closed
 start 4; finish 4 passed
-if [ -z "$KEPT" ]; then . "$(dirname "$0")/finger_test.sh"; fi   # a phone of a person keeps its own fingers
+if [ -z "$KEPT" ]; then finger_test; fi
 echo "all journeys passed"

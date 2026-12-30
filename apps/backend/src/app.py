@@ -108,6 +108,7 @@ def main(changelog: Path) -> int:
 
 
 def run(changelog: Path) -> int:
+    from backend.src.shared.http.errors import refused_by_the_server
     from backend.src.shared.web_server import create_server
 
     try:
@@ -125,7 +126,7 @@ def run(changelog: Path) -> int:
         log.event("db_open_failed", excType=type(e).__name__)
         return 3
     try:
-        server = create_server(app, host=BIND_HOST, port=settings.port, threads=4, ident=None)
+        server = create_server(app, refused_by_the_server, host=BIND_HOST, port=settings.port, threads=4, ident=None)
     except OSError:
         log.event("startup_failed", key="DKBT_PORT")
         return 4

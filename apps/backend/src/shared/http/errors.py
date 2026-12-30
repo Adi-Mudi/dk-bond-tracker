@@ -2,10 +2,13 @@
 
 import json
 import re
+import time
+from typing import Any
 from urllib.parse import quote
 
 from backend.src.shared import logging as log
 from backend.src.shared.errors import AppError, RateLimited, Refused
+from backend.src.shared.ids import new_id
 from backend.src.shared.web import Flask, HTTPException, MethodNotAllowed, Response, g, request
 
 TYPE = "https://dk-bond-tracker.local/problems/"
@@ -31,16 +34,30 @@ EDGE = {
 BAD_REQUEST = ("validationError", 400, "Validation failed", "The request could not be read.")
 
 
-def problem(code: str, status: int, title: str, detail: str, errors: list[dict[str, str]] | None = None) -> Response:
+def body_of(code: str, status: int, title: str, detail: str, number: str) -> dict[str, Any]:
     slug = re.sub("([A-Z])", lambda m: "-" + m[1].lower(), code)
-    body = {
+    return {
         "type": TYPE + slug,
         "code": code,
         "title": title,
         "status": status,
         "detail": detail,
-        "correlationId": g.request_id,
+        "correlationId": number,
     }
+
+
+def refused_by_the_server(status: int) -> tuple[dict[str, str], bytes]:
+    """The server itself could not read the request, so Flask never saw it: the same Problem with its own number."""
+    code, _, title, detail = INTERNAL if status == 500 else EDGE.get(status, BAD_REQUEST)
+    number = new_id(time.time_ns() // 1_000_000)
+    log.event("request_summary", requestId=number, operationId=None, status=status, code=code, durationMs=0)
+    headers = {"Content-Type": "application/problem+json", "Cache-Control": "no-store"}
+    headers["X-Content-Type-Options"] = "nosniff"
+    return headers, json.dumps(body_of(code, status, title, detail, number)).encode()
+
+
+def problem(code: str, status: int, title: str, detail: str, errors: list[dict[str, str]] | None = None) -> Response:
+    body = body_of(code, status, title, detail, g.request_id)
     if request.url_rule:  # the pattern, never the real address: that can hold an ISIN or what the owner typed
         body["instance"] = quote(re.sub("<(?:[^:>]+:)?([^>]+)>", r"{\1}", request.url_rule.rule))
     g.error_code = code
