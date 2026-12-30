@@ -54,6 +54,7 @@ TEST_EXEMPT.update({f"tests/integration/{n}.py": "database design proof test (CR
     "test_p9_concurrency", "test_p9_layout", "test_p9_lint", "test_p10_restore_volume", "test_p11_cr009")})
 TEST_EXEMPT["tests/integration/test_build_records.py"] = "tests the record checker tools/build-plan/check_build_records.py, not an app feature"
 TEST_EXEMPT["tests/integration/test_workshop_kit.py"] = "tests the check of the tools kit, tools/build-plan/check_kit.py, not an app feature"
+TEST_EXEMPT["tests/integration/test_kit_audit.py"] = "tests the program of the kit audit, tools/build-plan/kit_audit.py, not an app feature"
 TEST_EXEMPT["tests/integration/test_stack_checks.py"] = "tests the stack checkers in tools/stack/, not an app feature"
 TEST_EXEMPT["tests/integration/test_layer_rules.py"] = "tests the layer rules and config/scripts/gen_layer_rules.py, not an app feature"
 TEST_EXEMPT["tests/integration/test_app_import_rules.py"] = "tests the import rules of the app, not an app feature"

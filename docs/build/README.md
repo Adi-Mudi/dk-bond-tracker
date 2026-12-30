@@ -19,12 +19,14 @@ The kit in `tools/workshop-kit/` is replaced as a whole and never edited; what i
 | `docs/build/feature-order.json` | The order of the features and the state of each |
 | `docs/build/step1-checklist-status.json` to `docs/build/step6-checklist-status.json` | Our answers to kit steps 1–6, each with a gate file (`docs/build/step1-gate.json` to `docs/build/step6-gate.json`) |
 | `docs/build/features/` | Our answers to kit steps 7–18: a folder for each feature, a record for each checklist |
+| `docs/reviews/kit-audit/` | The full audit from 2026-12-30: every point of the kit answered from scratch, one file for each subtab; `progress.html` shows the state |
 | `docs/review-checklist.json` | What a reviewer checks on a pull request |
 | `docs/planning/release_checklist.json` | What is checked before a release |
 | `design/db/operations/readiness-checklist.md` | What is checked before the database goes live |
 
 - The answers in these records are `pass`, `partial`, `pending` or `n/a`; `partial` names the step, feature or issue that closes it.
 - `python3 -B tools/build-plan/check_feature_checklists.py` and `python3 -B tools/build-plan/check_build_records.py` check them. `python3 -B tools/build-plan/check_kit.py` proves that the kit is unchanged, against `docs/build/workshop-kit.sha256`.
+- `tools/build-plan/kit_audit.py` writes, takes and checks the answers of the full audit; its first lines name every command. There the answers are `pass`, `fail` or `n/a`, and each has a proof: file, line and words copied from that line.
 
 ## For auditors
 
