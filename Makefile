@@ -97,4 +97,4 @@ sync:    ## after a merge: move the work branch straight to the new feat, withou
 	git log -1 --oneline
 mock:    ## a stand-in engine that answers from the contract, on port 4010 (needs Node.js 24)
 	npm_config_ignore_scripts=true npm ci --prefix config/settings/api-tools --no-audit --no-fund --silent
-	config/settings/api-tools/node_modules/.bin/prism mock contracts/openapi.yaml --host 127.0.0.1 --port 4010
+	NODE_OPTIONS="--require $(CURDIR)/config/settings/api-tools/no-postman-names.cjs" config/settings/api-tools/node_modules/.bin/prism mock contracts/openapi.yaml --host 127.0.0.1 --port 4010

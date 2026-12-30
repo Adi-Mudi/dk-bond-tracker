@@ -1,6 +1,6 @@
 {
  "id": "stack-register",
- "version": "0.1.10-dev.10+records-kept-as-json",
+ "version": "0.1.10-dev.11+cosign-verifies-syft",
  "date": "2026-12-21",
  "status": "locked, PROVISIONAL (docs/stack/lock-record.json)",
  "checker": "tools/stack/check_stack.py",
@@ -1651,6 +1651,31 @@
    "type": "tool",
    "requirements": [
     "NFR-MNT-003"
+   ]
+  },
+  {
+   "id": "ST-67",
+   "area": "signatures of tools",
+   "name": "cosign",
+   "version": "3.1.7",
+   "licence": "Apache-2.0",
+   "scope": "ci",
+   "status": "selected",
+   "owner": "Claude (tech lead)",
+   "decision": "docs/adr/0040-signatures-of-tools.json",
+   "support_end": null,
+   "found_in": [
+    {
+     "file": "config/scripts/security.sh",
+     "pattern": "cosign/releases/download/v([0-9.]+)/"
+    }
+   ],
+   "note": "verifies who signed syft, config/scripts/security.sh makers",
+   "released": "2026-12-17",
+   "registry": "GitHub",
+   "type": "tool",
+   "requirements": [
+    "SEC-07"
    ]
   }
  ],

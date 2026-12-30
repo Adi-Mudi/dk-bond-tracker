@@ -12,9 +12,10 @@ Offline, on every pull request (make check):
   support    no register component is past its end of support
   duplicates no package in two major versions unless listed with a reason
 Online, daily (--online): no package in use is discontinued, yanked or inactive, no action's repository is
-archived, and a direct package without a release for 12 months has its open issue (replacement_issues). The tools of the
-stack register (docs/stack/stack-register.json) are asked the same: archived, deprecated on npm, no release for 12 months,
-or a published weakness of high or critical weight for the version we use.
+archived. A package in the app or named by us without a release for 12 months, with one maker alone or given up by its
+makers has its open issue (replacement_issues). The tools of the stack register (docs/stack/stack-register.json) are
+asked the same: archived, deprecated on npm, no release for 12 months, or a known weakness of the version we use, in the
+makers' own list and in OSV by the commit of that version.
 """
 
 import ast
@@ -243,6 +244,7 @@ def check_installs(_rec):
     """Python packages are installed only from ready-made wheels, by checksum: no package runs its own build code."""
     out = []
     files = [*workflows(), ROOT / "Makefile", *sorted((ROOT / "config/scripts").glob("*.sh"))]
+    files += sorted((ROOT / ".devcontainer").glob("*.json"))
     for f in files:
         joined = re.sub(r"\\\n\s*", " ", f.read_text(encoding="utf-8"))  # a command over several lines is one command
         for line in joined.splitlines():
@@ -362,36 +364,62 @@ def issue_is_open(number):
     return res.returncode == 0 and res.stdout.strip() == "OPEN"
 
 
-def without_release(released, rec):
-    """Direct packages whose last release is older than 12 months and that no open issue watches."""
-    issues = {one["package"]: one["issue"] for one in rec["replacement_issues"]}
+def without_release(released, rec, reasons=None):
+    """Parts whose last release is older than 12 months, or with another reason, that no open issue watches."""
+    issues, reasons = {one["package"]: one["issue"] for one in rec["replacement_issues"]}, reasons or {}
     limit = (TODAY - datetime.timedelta(days=365)).isoformat()
     out = []
     for name, day in sorted(released.items()):
         old = day is None or day < limit
-        if old and not (name in issues and issue_is_open(issues[name])):
-            out.append(f"{name}: last release {day or 'not found'}, and no open issue says how it is replaced")
-        elif not old and name in issues:
+        why = [one for one in (f"last release {day or 'not found'}" * old, reasons.get(name)) if one]
+        if why and not (name in issues and issue_is_open(issues[name])):
+            out.append(f"{name}: {' and '.join(why)}, and no open issue says how it is replaced")
+        elif not why and name in issues:
             out.append(f"{name}: released {day} again; take it out of supply-chain.json replacement_issues")
     return out
 
 
-def last_releases():
-    """The day of the last release of every package that we name ourselves."""
+def upkeep():
+    """Every package we name or that stands in the app: the day of its last release, and why it may be left alone some day."""
     own = {"flutter", "flutter_localizations", "flutter_test", "integration_test"}  # parts of the Flutter SDK
+    in_the_app = re.findall(r"(?m)^([A-Za-z0-9_.-]+)==", text("apps/backend/requirements-android.lock"))
+    engine = {*in_the_app, *pins("apps/backend/requirements.txt"), *pins("apps/backend/requirements-dev.txt")}
+    app = {*hosted(), *pub_section("dependencies"), *pub_section("dev_dependencies")} - own
+    days, reasons = {}, {}
 
     def of_the_app(name):
         info = get_json(f"https://pub.dev/api/packages/{name}") or {}
-        return name, info.get("latest", {}).get("published", "")[:10] or None
+        maker = (get_json(f"https://pub.dev/api/packages/{name}/publisher") or {}).get("publisherId")
+        return info.get("latest", {}).get("published", "")[:10] or None, bool(maker)
 
     def of_the_engine(name):
-        files = (get_json(f"https://pypi.org/pypi/{name}/json") or {}).get("urls") or []
-        return name, max((one["upload_time"][:10] for one in files), default=None)
+        info = get_json(f"https://pypi.org/pypi/{name}/json") or {}
+        known = info.get("ownership") or {}
+        makers = bool(known.get("organization")) or len({one["user"] for one in known.get("roles") or []}) > 1
+        return max((one["upload_time"][:10] for one in info.get("urls") or []), default=None), makers
 
-    app = (pub_section("dependencies") | pub_section("dev_dependencies")) - own
-    engine = pins("apps/backend/requirements.txt") | pins("apps/backend/requirements-dev.txt")
-    with ThreadPoolExecutor(8) as pool:  # eight questions at a time
-        return dict([*pool.map(of_the_app, app), *pool.map(of_the_engine, engine)])
+    for name, (day, makers) in [*each(of_the_app, sorted(app)), *each(of_the_engine, sorted(engine))]:
+        days[name] = day
+        if not makers:
+            reasons[name] = "one maker alone"
+    for name, words in given_up().items():
+        days[name], reasons[name] = TODAY.isoformat(), f"given up by its makers ({words})"
+    return days, reasons
+
+
+def given_up():
+    """npm packages of our tools whose makers say: do not use this version any more."""
+    packages = json.loads(text("config/settings/api-tools/package-lock.json"))["packages"]
+    return {
+        f"npm:{path.rpartition('node_modules/')[2]}": one["deprecated"][:60]
+        for path, one in packages.items()
+        if one.get("deprecated")
+    }
+
+
+def hosted():
+    parts = re.findall(r"(?ms)^  (\w+):\n(.*?)(?=^  \w+:|^sdks:)", text("apps/frontend/pubspec.lock"))
+    return {name for name, body in parts if "source: hosted" in body}
 
 
 def tools():
@@ -399,35 +427,91 @@ def tools():
     hand = json.loads(text("docs/stack/library-judgements.json"))["parts"]
     for one in json.loads(text("docs/stack/stack-register.json"))["components"]:
         if one["registry"] not in ("PyPI", "pub.dev") and one["id"] in hand:
-            yield one["name"], one["version"], hand[one["id"]]["source"], one["registry"]
+            part = hand[one["id"]]
+            repo = part.get("versions", part["source"])
+            yield one["name"], exact(one["version"], part.get("exact")), repo, one["registry"], part
+
+
+def exact(version, place):
+    """The whole number of the version; the register keeps only the line (3.13) of some, a file of ours the rest."""
+    return re.search(place["pattern"], text(place["file"]))[1] if place else version
+
+
+def osv(question):
+    body = json.dumps(question).encode()
+    asked = urllib.request.Request("https://api.osv.dev/v1/query", data=body)
+    return get_json(asked) or {}
+
+
+def published(tool, commit):
+    """Known weaknesses of exactly this source, by the commit of its version (OSV reads CVE, GHSA and the makers' own lists)."""
+    name, version, _, _, part = tool
+    questions = [{"commit": commit}] if commit else []
+    questions += [{"package": one, "version": version} for one in part.get("osv", [])]
+    found = {}
+    for one in (weak for question in questions for weak in osv(question).get("vulns", [])):
+        if (one.get("database_specific") or {}).get("severity") != "LOW":
+            found[one["id"]] = {one["id"], *one.get("aliases", [])}
+    return found
+
+
+def newest_gap(tool):
+    """A part whose makers publish no list of weaknesses: each new number of its line is read by a person."""
+    name, version, _, _, part = tool
+    if not (where := part.get("newest")):
+        return []
+    told = json.dumps(ask_github(f"repos/{where['repo']}/releases/latest", "--jq", "{tag_name}"))
+    newest = re.search(where["pattern"], told)
+    if not newest:
+        return [f"{name}: its page of new versions cannot be read, so not checked"]
+    return [] if newest[1] == version else [f"{name}: {newest[1]} is out, we use {version}; read what it repairs"]
 
 
 def numbers(version):
     return [int(n) for n in re.findall(r"\d+", version)][:4]
 
 
-def touches(version, span):
-    """Is this version inside a span like ">= 5.3, <= 8.14.8" or "3.6.14.1-3.41.2.1"? None: the words are not understood."""
-    ours = numbers(version)
-    if two := re.fullmatch(r"\s*v?([\d.]+)\s*-\s*v?([\d.]+)\s*", span):
-        return numbers(two[1]) <= ours <= numbers(two[2])
-    limits = re.findall(r"(<=|>=|<|>|=)\s*v?(\d[\w.]*)", span)
-    if not limits:
+def side(ours, limit):
+    """-1, 0 or 1: our version against a limit. None: ours is too short to say, like 21 against 21.0.4."""
+    for mine, one in zip(ours, limit, strict=False):
+        if mine != one:
+            return 1 if mine > one else -1
+    if len(ours) < len(limit):
         return None
-    is_true = {
-        "<": lambda n: ours < n,
-        "<=": lambda n: ours <= n,
-        ">": lambda n: ours > n,
-        ">=": lambda n: ours >= n,
-        "=": lambda n: ours == n,
-    }
-    return all(is_true[sign](numbers(limit)) for sign, limit in limits)
+    return 1 if any(ours[len(limit) :]) else 0
 
 
-NEWEST = """query($o:String!,$n:String!){repository(owner:$o,name:$n){isArchived
+IS_TRUE = {
+    "<": lambda n: n < 0,
+    "<=": lambda n: n <= 0,
+    ">": lambda n: n > 0,
+    ">=": lambda n: n >= 0,
+    "=": lambda n: n == 0,
+}
+
+
+def touches(version, span):
+    """Is this version inside a span like ">= 5.3, <= 8.14.8", "< 2 || >= 3, < 4" or "3.6.14.1-3.41.2.1"?
+    None: the words are not understood, or our version is too short; then a person reads the warning."""
+    answers = [inside(numbers(version), part) for part in span.split("||")]
+    return True if True in answers else None if None in answers else False
+
+
+def inside(ours, span):
+    if two := re.fullmatch(r"\s*v?([\d.]+)\s*-\s*v?([\d.]+)\s*", span):
+        limits = [(">=", two[1]), ("<=", two[2])]
+    else:
+        limits = re.findall(r"(<=|>=|<|>|=)\s*v?(\d[\w.]*)", span)
+    sides = [(sign, side(ours, numbers(limit))) for sign, limit in limits]
+    answers = [None if n is None else IS_TRUE[sign](n) for sign, n in sides]
+    return False if False in answers else None if None in answers or not answers else True
+
+
+NEWEST = """query($o:String!,$n:String!,$a:String!,$b:String!){repository(owner:$o,name:$n){isArchived
  releases(first:1,orderBy:{field:CREATED_AT,direction:DESC}){nodes{publishedAt}}
  refs(refPrefix:"refs/tags/",first:1,orderBy:{field:TAG_COMMIT_DATE,direction:DESC}){nodes{target{
-  ... on Commit{committedDate} ... on Tag{tagger{date}}}}}}}"""
+  ... on Commit{committedDate} ... on Tag{tagger{date}}}}}
+ a:object(expression:$a){oid} b:object(expression:$b){oid}}}"""
 
 
 def ask_github(*args):
@@ -441,13 +525,21 @@ def ask_github(*args):
 
 def tool_state(tool):
     """What GitHub and npm say about one tool: (name, archived, last release, weaknesses, notes)."""
-    name, version, repo, registry = tool
+    name, version, repo, registry, part = tool
     owner, project = repo.split("/")
-    told = ask_github("graphql", "-f", f"query={NEWEST}", "-f", f"o={owner}", "-f", f"n={project}")
+    named = part.get("tags", {}).get(version) or (part["tag"].format(version) if "tag" in part else None)
+    tags = [named] * 2 if named else [f"v{version.removeprefix('v')}", version]
+    asked = ("-f", f"o={owner}", "-f", f"n={project}", "-f", f"a={tags[0]}^{{commit}}", "-f", f"b={tags[1]}^{{commit}}")
+    told = ask_github("graphql", "-f", f"query={NEWEST}", *asked)
     known = ask_github(f"repos/{repo}/security-advisories?state=published&per_page=100")
     if told is None or known is None:
         return name, False, None, [], [f"{name}: {repo} cannot be read, so not checked"]
-    r, notes, weak = told["data"]["repository"], [], []
+    r = told["data"]["repository"]
+    commit = (r.get("a") or r.get("b") or {}).get("oid")
+    notes, weak = newest_gap(tool), []
+    if not commit:
+        notes.append(f"{name}: {repo} has no version {version}, so its weaknesses cannot be looked up; name its tag")
+    listed = published(tool, commit)
     dates = [n["publishedAt"] for n in r["releases"]["nodes"]]
     for tag in r["refs"]["nodes"]:
         dates.append(tag["target"].get("committedDate") or (tag["target"].get("tagger") or {}).get("date"))
@@ -464,6 +556,7 @@ def tool_state(tool):
             notes.append(
                 f"{name}: {one['ghsa_id']} names no versions that can be compared ({', '.join(spans) or 'none'}); read it"
             )
+    weak += [one for one, names in sorted(listed.items()) if not names & set(weak)]
     if registry == "npm" and ((get_json(f"https://registry.npmjs.org/{name}/{version}") or {}).get("deprecated")):
         notes.append(f"npm: {name} {version} is deprecated by its makers")
     return name, r["isArchived"], max((d[:10] for d in dates if d), default=None), weak, notes
@@ -483,15 +576,17 @@ def tool_gaps(states, rec):
 
 
 def check_online(rec):
-    out = without_release(last_releases(), rec)
-    out += tool_gaps([state for _, state in each(tool_state, tools())], rec)
-    hosted = {
-        n
-        for n, body in re.findall(r"(?ms)^  (\w+):\n(.*?)(?=^  \w+:|^sdks:)", text("apps/frontend/pubspec.lock"))
-        if "source: hosted" in body
-    }
+    days, reasons = upkeep()
+    states = [state for _, state in each(tool_state, tools())]
+    out = without_release(days, rec, reasons) + tool_gaps(states, rec)
+    known = days.keys() | {state[0] for state in states}
+    out += [
+        f"{one['package']} is used no more: take it out of supply-chain.json replacement_issues"
+        for one in rec["replacement_issues"]
+        if one["package"] not in known
+    ]
     of_pub = functools.cache(lambda name: get_json(f"https://pub.dev/api/packages/{name}"))
-    for name, info in each(of_pub, sorted(hosted)):  # every app package in the lock, not only the direct ones
+    for name, info in each(of_pub, sorted(hosted())):  # every app package in the lock, not only the direct ones
         if info is None:
             out.append(f"pub.dev: {name} is not found")
         elif info.get("isDiscontinued"):

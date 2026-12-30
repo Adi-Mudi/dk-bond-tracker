@@ -1,6 +1,6 @@
 {
  "id": "stack-decision-matrix",
- "version": "0.1.9-dev.5+own-request-check",
+ "version": "0.1.9-dev.6+cosign-verifies-syft",
  "date": "2026-12-21",
  "scored_by": "Claude (tech lead); reviewers: AGY (security), OpenCode (developer)",
  "method": "pass / fail first (licence, Android support, not discontinued), then 1 (poor) to 5 (best) per criterion; total = sum of weight x score / 100; sensitivity = each weight moved by 10 points up and down, the others scaled",
@@ -888,6 +888,40 @@
     "S03.04",
     "S05.02"
    ]
+  },
+  {
+   "adr": "0040",
+   "slug": "signatures-of-tools",
+   "area": "signature check of syft",
+   "component": "ST-67",
+   "chosen": "cosign 3.1.7",
+   "date": "2026-12-31",
+   "options": {
+    "cosign 3.1.7": [
+     5,
+     5,
+     5,
+     4,
+     4
+    ],
+    "gh attestation verify (used for our other tools)": [
+     1,
+     5,
+     5,
+     5,
+     5
+    ],
+    "only the checksum (until now)": [
+     2,
+     5,
+     5,
+     5,
+     5
+    ]
+   },
+   "why": "syft signs its list of files with cosign, and the program of GitHub cannot read that kind of signature. A checksum alone shows only that the file is the same as last time, not who made it",
+   "risk": "none new: it only verifies, holds no key and is never in the app",
+   "revisit": "syft publishes a signature that GitHub can verify"
   }
  ],
  "note_on_scores": "fit weighs most and compares with designs that are already locked, so a tool the design names starts ahead; that is intended: replacing it would reopen a lock"

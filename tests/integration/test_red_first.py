@@ -56,6 +56,15 @@ def test_a_test_that_lacks_a_file_in_a_clean_copy_proves_nothing(project):
     assert "red on the repaired code too" in red.problems(root, base, "python")[0]
 
 
+def test_a_test_that_a_later_commit_mended_counts(project):
+    root, base, commit = project
+    commit("fix: add adds", code=GOOD, test="def test_add():\n    assert False\n")
+    commit("test: the test is right now", test=f"{LOOK}def test_add():\n    assert add(1, 2) == 3\n")
+    assert red.problems(root, base, "python") == []
+    commit("test: now it says nothing", test=f"{LOOK}def test_add():\n    assert add(1, 0) == 1\n")
+    assert "green on the old code too" in red.problems(root, base, "python")[0]
+
+
 def test_a_repair_without_a_test_is_refused_for_every_kind(project):
     root, base, commit = project
     commit("fix: add adds", code=GOOD)

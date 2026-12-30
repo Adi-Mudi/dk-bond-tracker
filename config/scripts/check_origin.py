@@ -154,7 +154,7 @@ def verify_python(name, version, sums, maker, place):
     ]
     for _ in range(3):  # the list of trusted signers comes from the internet; a short network error is tried again
         done = subprocess.run(call, capture_output=True, text=True, errors="replace", check=False)
-        if "initialization may have failed" not in done.stderr:
+        if not re.search("initialization may have failed|no valid Sigstore verifiers", done.stderr):
             break
     return [] if done.returncode == 0 else [f"{name} {version}: not signed by {maker}: {done.stderr.strip()[-200:]}"]
 

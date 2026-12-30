@@ -3,7 +3,7 @@
 Usage: check_red_first.py --base origin/feat --kind python    the tests of the engine, the tools and the records
        check_red_first.py --base origin/feat --kind app       the tests of the app (flutter)
 exit 1: a fix whose changed tests are all green on the old code, or a fix without a test. The same tests must be green on
-the fix itself, in the same clean copy: a test that is red only because the copy lacks a file shows no mistake. Commits
+the fix itself, or on the newest commit, in the same clean copy: a test that stays red shows no mistake. Commits
 that are older than this program are not judged. The old code is read in a clone of its own; the project folder is not
 touched.
 """
@@ -60,16 +60,14 @@ def command(kind, tests):
 
 
 def result(root, commit, kind, tests):
-    """The test folders of the fix, on the code before it and on its own: "red before", "green before" or "red after"."""
+    """The tests of the fix, on the code before it and on its own: "red before", "green before" or "red after".
+    A test that was wrong itself is judged as a later commit mended it: red on the old code, green on the newest."""
     with tempfile.TemporaryDirectory(prefix="red-") as place:
         old = Path(place) / "old"
         git(root, "clone", "--quiet", "--no-checkout", str(root), str(old))
-        git(old, "checkout", "--quiet", "--detach", f"{commit}^")
-        folders = [f for f in TESTS[kind] if git(old, "ls-tree", "--name-only", commit, f)]
-        git(old, "checkout", "--quiet", commit, "--", *folders)
-        call, folder = command(kind, tests)
 
         def is_red():
+            call, folder = command(kind, [t for t in tests if (old / t).exists()] or tests)
             done = subprocess.run(call, cwd=old / folder, capture_output=True, text=True, timeout=LONGEST, check=False)
             if done.returncode not in RED[kind] | {0}:
                 raise SystemExit(
@@ -77,10 +75,16 @@ def result(root, commit, kind, tests):
                 )
             return done.returncode != 0
 
-        if not is_red():
-            return "green before"
-        git(old, "checkout", "--quiet", "--force", "--detach", commit)
-        return "red after" if is_red() else "red before"
+        for fixed in dict.fromkeys((commit, git(root, "rev-parse", "HEAD").strip())):
+            git(old, "checkout", "--quiet", "--force", "--detach", f"{commit}^")
+            folders = [f for f in TESTS[kind] if git(old, "ls-tree", "--name-only", fixed, f)]
+            git(old, "checkout", "--quiet", fixed, "--", *folders)
+            if not is_red():
+                return "green before"
+            git(old, "checkout", "--quiet", "--force", "--detach", fixed)
+            if not is_red():
+                return "red before"
+        return "red after"
 
 
 def problems(root, base, kind):

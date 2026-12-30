@@ -245,15 +245,26 @@ def test_npm_tools_that_may_run_install_scripts_are_found(tmp_path, monkeypatch)
         ("8.12", "= 8.12", True),
         ("v2025.11.09", "< 2026.1", True),
         ("1.0", "all of them", None),
+        ("2.5", "< 2 || >= 3, < 4", False),
+        ("3.5", "< 2 || >= 3, < 4", True),
+        ("21", "= 21.0.0", None),  # our number is too short to say
+        ("9.9", "< 9.9.1", None),
+        ("9.9", "< 10.1", True),
+        ("9.9.0", "= 9.9", True),
+        ("9.9.1", "<= 9.9", False),
     ],
 )
 def test_a_version_is_compared_with_the_versions_of_a_warning(version, span, inside):
     assert check.touches(version, span) is inside
 
 
-def github_says(monkeypatch, archived=False, day="2099-01-01", warnings=()):
-    repo = {"isArchived": archived, "releases": {"nodes": [{"publishedAt": f"{day}T00:00:00Z"}]}, "refs": {"nodes": []}}
+MADE_FROM = {"oid": "abc"}
+
+
+def github_says(monkeypatch, archived=False, day="2099-01-01", warnings=(), commit=MADE_FROM, listed=()):
+    repo = {"isArchived": archived, "releases": {"nodes": [{"publishedAt": f"{day}T00:00:00Z"}]}, "refs": {"nodes": []}, "a": commit}
     monkeypatch.setattr(check, "ask_github", lambda *a: {"data": {"repository": repo}} if a[0] == "graphql" else list(warnings))
+    monkeypatch.setattr(check, "osv", lambda question: {"vulns": list(listed)} if question == {"commit": "abc"} else {})
     monkeypatch.setattr(check, "issue_is_open", lambda number: number == 561)
 
 
@@ -262,8 +273,8 @@ def warning(span, package="Gradle", weight="high"):
     return {"ghsa_id": "GHSA-1", "severity": weight, "vulnerabilities": vulnerable}
 
 
-def tool_says(rec=None):
-    state = check.tool_state(("Gradle", "9.3.1", "gradle/gradle", "GitHub"))
+def tool_says(rec=None, part=None):
+    state = check.tool_state(("Gradle", "9.3.1", "gradle/gradle", "GitHub", part or {}))
     return check.tool_gaps([state], REC | {"replacement_issues": [], "advisories_read": []} | (rec or {}))
 
 
@@ -288,9 +299,61 @@ def test_a_weak_tool_is_found(monkeypatch):
     assert "read it" in tool_says()[0]
 
 
+def test_a_weakness_that_only_the_public_list_knows_is_found(monkeypatch):
+    """CPython, SQLite and Kotlin name nothing in their own list on GitHub."""
+    github_says(monkeypatch, listed=[{"id": "PSF-1", "aliases": ["CVE-1"]}])
+    assert tool_says() == ["Gradle: known weakness PSF-1 in the version we use"]
+    github_says(monkeypatch, listed=[{"id": "CVE-9", "aliases": ["GHSA-1"]}], warnings=[warning("<= 9.9.3")])
+    assert tool_says() == ["Gradle: known weakness GHSA-1 in the version we use"]  # the same one, named once
+    github_says(monkeypatch, listed=[{"id": "PSF-2", "database_specific": {"severity": "LOW"}}])
+    assert tool_says() == []
+    github_says(monkeypatch, commit=None)
+    assert "has no version 9.3.1" in tool_says()[0]
+
+
+def test_a_newer_number_of_the_line_is_read_by_a_person(monkeypatch):
+    github_says(monkeypatch)
+    usual = check.ask_github
+    monkeypatch.setattr(check, "ask_github", lambda *a: {"tag_name": "jdk-9.3.2"} if "releases/latest" in a[0] else usual(*a))
+    line = {"newest": {"repo": "adoptium/x", "pattern": r"jdk-([\d.+]+)"}}
+    assert "9.3.2 is out, we use 9.3.1" in tool_says(part=line)[0]
+    assert tool_says({"advisories_read": [{"finding": "9.3.2"}]}, line) == []
+
+
 def test_a_tool_that_cannot_be_read_is_a_problem(monkeypatch):
     monkeypatch.setattr(check, "ask_github", lambda *a: None)
-    assert "cannot be read" in tool_says()[0]
+    assert any("cannot be read" in one for one in tool_says())
+
+
+def test_a_package_with_one_maker_or_given_up_is_watched(monkeypatch):
+    monkeypatch.setattr(check, "issue_is_open", lambda number: number == 561)
+    today = check.TODAY.isoformat()
+    found = check.without_release({"alone": today, "good": today}, {"replacement_issues": []}, {"alone": "one maker alone"})
+    assert found == ["alone: one maker alone, and no open issue says how it is replaced"]
+    watched = {"replacement_issues": [{"package": "alone", "issue": 561}]}
+    assert check.without_release({"alone": today}, watched, {"alone": "one maker alone"}) == []
+
+
+def test_the_upkeep_reads_every_package_in_the_app(monkeypatch):
+    monkeypatch.setattr(check, "each", lambda task, items: [(one, ("2099-01-01", one != "h11")) for one in items])
+    days, reasons = check.upkeep()
+    inside = check.re.findall(r"(?m)^([A-Za-z0-9_.-]+)==", check.text("apps/backend/requirements-android.lock"))
+    assert set(inside) | check.hosted() <= days.keys()
+    assert len(inside) > 20
+    assert reasons["h11"] == "one maker alone"
+    assert "given up by its makers" in reasons["npm:glob"]
+
+
+def test_the_working_place_in_the_cloud_installs_only_locked_files(tmp_path, monkeypatch):
+    place = tmp_path / ".devcontainer"
+    place.mkdir()
+    monkeypatch.setattr(check, "ROOT", tmp_path)
+    monkeypatch.setattr(check, "workflows", list)
+    (tmp_path / "Makefile").write_text("")
+    (place / "devcontainer.json").write_text('{"postCreateCommand": "pip install -r requirements-dev.txt"}')
+    assert check.check_installs(REC)
+    (place / "devcontainer.json").write_text('{"x": "pip install --only-binary=:all: --require-hashes -r requirements-dev.lock"}')
+    assert not check.check_installs(REC)
 
 
 def test_every_tool_of_the_register_is_searched():

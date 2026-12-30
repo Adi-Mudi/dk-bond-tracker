@@ -1,6 +1,6 @@
 {
  "id": "library-changes",
- "version": "0.1.0-dev.5+openapi-core-is-gone",
+ "version": "0.1.0-dev.6+cosign-verifies-syft",
  "date": "2026-12-30",
  "owner": "Claude (tech lead); approvals: the Developer",
  "rule": "A pull request that adds, raises or removes a part writes its record here; tools/stack/check_library_changes.py compares with feat and names the needed fields. Parts are: packages we name, plugins and packages of the Android build, tools, services and fonts of the register, and packages with native code that come along with others (came_along). A small step of a package without native code needs no record. A new part also needs its score table (decision-matrix.json) and its signed page (part-pages.json). A version younger than 7 days passes only with an entry in early_fixes for that one version, at most 14 days long. Parts proposed by an AI go the same way.",
@@ -323,6 +323,22 @@
    "gradle_entries": "none, a Python package",
    "permissions": "it asked for none",
    "licence_notice": "its override and the notice of LibYAML are gone; the notice of the app is written from the packages at each build"
+  },
+  {
+   "package": "cosign",
+   "kind": "added",
+   "from": null,
+   "to": "3.1.7",
+   "date": "2026-12-31",
+   "pull_request": 560,
+   "released": "2026-12-17",
+   "existing_options": "gh attestation verify, which we use for the other tools, cannot read the signature of syft",
+   "page": "https://github.com/sigstore/cosign",
+   "proposed_by": "Claude (AI)",
+   "approved": "the Developer, 2026-12-30 (line 16 of report-01.html); records PROVISIONAL",
+   "why": "shows that syft was made by its makers",
+   "compared": "gh (cannot read it) and a checksum alone (does not show the maker), docs/adr/0040-signatures-of-tools.json",
+   "trial": "2026-12-31: true list accepted, changed list and wrong maker refused"
   }
  ],
  "early_fixes": [],

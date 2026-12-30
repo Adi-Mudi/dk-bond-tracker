@@ -43,6 +43,8 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: python3 -B config/scripts/check_origin.py --verify
+      - name: The program that writes the parts list is signed by its makers
+        run: bash config/scripts/security.sh makers
 
   package-review:   # each pull request: added or changed packages, their weaknesses and their OpenSSF Scorecard
     if: github.event_name == 'pull_request'

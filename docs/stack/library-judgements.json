@@ -1,6 +1,6 @@
 {
  "id": "library-judgements",
- "version": "0.1.0-dev.4+records-kept-as-json",
+ "version": "0.1.0-dev.5+where-weaknesses-are-looked-up",
  "date": "2026-12-30",
  "owner": "Claude (tech lead); the risk lines are read by the Developer",
  "rule": "What no public page can tell about the parts of docs/stack/stack-register.json. tools/stack/gen_library_marks.py adds the public facts and writes library-marks.json. fit and known: 1 (poor) to 5 (best); exit_days: days of work to replace the part, estimated. A bad mark (1 or 2) or a part closed by its makers needs the line risk. elsewhere: questions are answered at another place, so the days on GitHub say nothing.",
@@ -52,7 +52,11 @@
    "job": "runs the engine on the phone; version 3.13 gets repairs until 2029-10-31",
    "unsafe": "pickle and eval run foreign text; the code scan and the lint rules refuse them",
    "tools": "pytest, the debugger and profiler of Python",
-   "risk": "to leave it means a new engine; many people keep it, and DC-023 fixes it"
+   "risk": "to leave it means a new engine; many people keep it, and DC-023 fixes it",
+   "exact": {
+    "file": "apps/backend/python-android.sha256",
+    "pattern": "python-build/v([\\d.]+)/"
+   }
   },
   "ST-07": {
    "source": "pallets/flask",
@@ -100,7 +104,8 @@
    "tools": "pytest, the debugger and profiler of Python",
    "risk": "to leave it means a new database. The low safety score judges only the copy on GitHub; the makers test each line of the code and promise repairs until 2050",
    "run_by": "company",
-   "elsewhere": "questions are answered in its own forum, sqlite.org/forum"
+   "elsewhere": "questions are answered in its own forum, sqlite.org/forum",
+   "tag": "version-{}"
   },
   "ST-12": {
    "source": "flet-dev/serious-python",
@@ -204,7 +209,16 @@
    "unsafe": "none is needed: it never opens anything to the network",
    "tools": "it is a program for GitHub or the computer: its exit code and log show a fault",
    "risk": "the low safety score judges only the copy on GitHub; version 21 gets repairs every three months for years",
-   "elsewhere": "questions are answered in its own system, bugs.openjdk.org"
+   "elsewhere": "questions are answered in its own system, bugs.openjdk.org",
+   "exact": {
+    "file": ".github/workflows/app-release.yml",
+    "pattern": "JAVA_VERSION: '([\\d.+]+)'"
+   },
+   "tag": "jdk-{}",
+   "newest": {
+    "repo": "adoptium/temurin21-binaries",
+    "pattern": "jdk-([\\d.+]+)"
+   }
   },
   "ST-22": {
    "source": "JetBrains/kotlin",
@@ -214,7 +228,17 @@
    "exit_days": 8,
    "job": "the few Android lines of the app",
    "unsafe": "none is needed: it never opens anything to the network",
-   "tools": "Android Studio"
+   "tools": "Android Studio",
+   "osv": [
+    {
+     "ecosystem": "Maven",
+     "name": "org.jetbrains.kotlin:kotlin-gradle-plugin"
+    },
+    {
+     "ecosystem": "Maven",
+     "name": "org.jetbrains.kotlin:kotlin-stdlib"
+    }
+   ]
   },
   "ST-23": {
    "source": "gradle/gradle",
@@ -237,7 +261,10 @@
    "unsafe": "none is needed: it never opens anything to the network",
    "tools": "it is a program for GitHub or the computer: its exit code and log show a fault",
    "risk": "the GitHub page is only for questions, so its score says nothing about the code; Google keeps the code elsewhere, and Flutter needs it",
-   "source_elsewhere": "the code stands on android.googlesource.com, the page on GitHub is only for questions"
+   "source_elsewhere": "the code stands on android.googlesource.com, the page on GitHub is only for questions",
+   "tags": {
+    "28.2.13676358": "r28c"
+   }
   },
   "ST-27": {
    "source": "pytest-dev/pytest",
@@ -461,7 +488,8 @@
    "exit_days": 3,
    "job": "looks for unsafe code in the engine and the GitHub files",
    "unsafe": "none is needed: it never opens anything to the network",
-   "tools": "it is a program for GitHub or the computer: its exit code and log show a fault"
+   "tools": "it is a program for GitHub or the computer: its exit code and log show a fault",
+   "versions": "github/codeql-action"
   },
   "ST-51": {
    "source": "zizmorcore/zizmor",
@@ -606,6 +634,17 @@
    "unsafe": "a drawing could load a file from the internet; our drawings name none, and the check would see another picture",
    "tools": "it is a program for GitHub or the computer: its exit code and log show a fault",
    "risk": "one maker does most of the work. It only draws pictures and is never in the app"
+  },
+  "ST-67": {
+   "source": "sigstore/cosign",
+   "help": "https://docs.sigstore.dev/",
+   "fit": 5,
+   "known": 5,
+   "exit_days": 1,
+   "job": "shows that the list of files of syft was signed by the makers of syft",
+   "unsafe": "it can also sign; we only let it verify, without a key",
+   "tools": "it is a program for GitHub or the computer: its exit code and log show a fault",
+   "risk": "none new; it runs only in one check and is never in the app"
   }
  },
  "without_marks": {

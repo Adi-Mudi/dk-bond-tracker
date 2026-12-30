@@ -1,0 +1,61 @@
+{
+ "id": "ADR-0040",
+ "title": "Stack: signature check of syft",
+ "version": "0.1.9+cosign-verifies-syft",
+ "format": "MADR 4.0 fields in JSON",
+ "status": "accepted (PROVISIONAL; the Developer signs at the end)",
+ "date": "2026-12-31",
+ "decision_makers": "Claude (tech lead), delegated 2026-12-17",
+ "consulted": "AGY (security), OpenCode (developer)",
+ "register_component": "ST-67",
+ "requirements": [
+  "SEC-07"
+ ],
+ "decision_outcome": "cosign 3.1.7",
+ "reason": "syft signs its list of files with cosign, and the program of GitHub cannot read that kind of signature. A checksum alone shows only that the file is the same as last time, not who made it",
+ "considered_options": [
+  {
+   "option": "cosign 3.1.7",
+   "scores": {
+    "fit": 5,
+    "security": 5,
+    "upkeep": 5,
+    "simple": 4,
+    "exit": 4
+   },
+   "total": 4.75,
+   "result": "chosen"
+  },
+  {
+   "option": "gh attestation verify (used for our other tools)",
+   "scores": {
+    "fit": 1,
+    "security": 5,
+    "upkeep": 5,
+    "simple": 5,
+    "exit": 5
+   },
+   "total": 3.8,
+   "result": "rejected: lower total"
+  },
+  {
+   "option": "only the checksum (until now)",
+   "scores": {
+    "fit": 2,
+    "security": 5,
+    "upkeep": 5,
+    "simple": 5,
+    "exit": 5
+   },
+   "total": 4.1,
+   "result": "rejected: lower total"
+  }
+ ],
+ "sensitivity": "the choice stays the same when any weight moves by 10 points",
+ "measured": "not measured in the trial; its tests and the checks of every pull request prove that it works",
+ "accepted_risk": "none new: it only verifies, holds no key and is never in the app",
+ "exit_plan": "cost of a change: 4 of 5 (5 = cheap); then the next option of this list",
+ "revisit_when": "syft publishes a signature that GitHub can verify",
+ "matrix": "docs/stack/decision-matrix.json",
+ "generated_by": "tools/stack/gen_decisions.py"
+}

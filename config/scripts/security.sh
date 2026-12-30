@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Security checks, the same here and on GitHub: known weak or harmful packages, forgotten keys, safe workflow files.
 # Usage: config/scripts/security.sh [packages|secrets|workflows ...]   no word: all three. A tool that cannot run is a failure.
+#        config/scripts/security.sh makers             the program that writes the parts list is signed by its makers
 #        config/scripts/security.sh staged             keys in the changes ready for a commit (the pre-commit hook)
 #        config/scripts/security.sh apk APP.apk ...    keys, size, permissions and debug symbols of built app files (the release, before publishing)
 #        config/scripts/security.sh sbom PARTS.cdx.json  known weaknesses in the parts list of a released app
@@ -14,6 +15,12 @@ RUN="$(mktemp -d "$BIN/run.XXXX")"; trap 'rm -rf "$RUN"' EXIT
 signed() {
   [ -n "${GH_TOKEN:-}" ] || { echo "$1: no GH_TOKEN, its signature is not looked at here"; return 0; }
   gh attestation verify "$FILE" --repo "$1" >/dev/null || { echo "$1: the file is not signed by its makers"; exit 1; }
+}
+proven() {   # REPO FILE-OF-THE-RELEASE: like signed, for a maker who puts the proof (SLSA) beside the files of the release
+  [ -n "${GH_TOKEN:-}" ] || { echo "$1: no GH_TOKEN, its proof is not looked at here"; return 0; }
+  curl -fsSL --retry 3 --max-time 120 -o "$RUN/proof" "https://github.com/$1/releases/download/$2"
+  gh attestation verify "$FILE" --repo "$1" --bundle "$RUN/proof" --predicate-type https://slsa.dev/provenance/v0.2 \
+    --signer-repo slsa-framework/slsa-github-generator >/dev/null || { echo "$1: the file is not made by its makers"; exit 1; }
 }
 fetch() {
   local dir="$BIN/$1-${4:0:12}"
@@ -30,6 +37,7 @@ fetch() {
 packages() {   # OSV data: known weaknesses and the list of harmful packages (MAL-); the lock files name every package, nothing is looked up
   fetch osv-scanner osv-scanner_linux_amd64 https://github.com/google/osv-scanner/releases/download/v2.7.0/osv-scanner_linux_amd64 \
     160c6253e2922e9e0a6a9771c5c4c40a4b3c6090b34a3cdd5e80c96cc2e4218b
+  proven google/osv-scanner v2.7.0/multiple.intoto.jsonl
   local lists=() f allowed
   for f in apps/backend/requirements*.lock; do lists+=(-L "requirements.txt:$f"); done
   "$TOOL" scan source --no-resolve -L apps/frontend/pubspec.lock   # its licences: config/scripts/check_licences.py
@@ -37,6 +45,22 @@ packages() {   # OSV data: known weaknesses and the list of harmful packages (MA
   "$TOOL" scan source --no-resolve --config config/settings/security/osv-scanner.toml --licenses="$allowed" "${lists[@]}" \
     -L gradle.lockfile:apps/frontend/android/app/gradle.lockfile
   "$TOOL" scan source --no-resolve -L config/settings/api-tools/package-lock.json   # the two npm tools and all they bring
+}
+
+makers() {   # syft writes the parts list of each release: the checksum in app-release.yml stands in the list that its makers signed
+  local version sum
+  fetch cosign cosign-linux-amd64 https://github.com/sigstore/cosign/releases/download/v3.1.7/cosign-linux-amd64 \
+    51c91de4d1a42872db0067b48518175e8cb08f6c1d53c21bdc8cb1c552f53afe
+  version="$(sed -nE 's|.*/syft_([0-9.]+)_linux_amd64.tar.gz$|\1|p' .github/workflows/app-release.yml)"
+  sum="$(sed -nE 's|.*SYFT_SHA256: ([0-9a-f]{64})$|\1|p' .github/workflows/app-release.yml)"
+  local list="syft_${version}_checksums.txt" file
+  for file in "$list" "$list.sigstore.json"; do
+    curl -fsSL --retry 3 --max-time 120 -o "$RUN/$file" "https://github.com/anchore/syft/releases/download/v$version/$file"
+  done
+  "$TOOL" verify-blob "$RUN/$list" --bundle "$RUN/$list.sigstore.json" \
+    --certificate-identity-regexp '^https://github\.com/anchore/syft/\.github/workflows/release\.yaml@refs/' \
+    --certificate-oidc-issuer https://token.actions.githubusercontent.com
+  grep -qx "$sum  syft_${version}_linux_amd64.tar.gz" "$RUN/$list" || { echo "syft: its makers signed another file than ours"; exit 1; }
 }
 
 gitleaks() {
@@ -78,6 +102,7 @@ apk() {   # every file inside each app, unpacked
 sbom() {   # the parts list of a released app against today's weaknesses
   fetch osv-scanner osv-scanner_linux_amd64 https://github.com/google/osv-scanner/releases/download/v2.7.0/osv-scanner_linux_amd64 \
     160c6253e2922e9e0a6a9771c5c4c40a4b3c6090b34a3cdd5e80c96cc2e4218b
+  proven google/osv-scanner v2.7.0/multiple.intoto.jsonl
   local f
   for f in "$@"; do "$TOOL" scan source --no-resolve --config config/settings/security/osv-scanner.toml -L "$f"; done
 }
@@ -107,7 +132,7 @@ workflows() {
 case "$1" in
   apk|sbom) part="$1"; shift; [ $# -gt 0 ] || { echo "$part: name the files"; exit 1; }; echo "== $part"; "$part" "$@";;
   *) for part in "$@"; do
-       case "$part" in packages|secrets|workflows|staged) echo "== $part"; "$part";; *) echo "unknown part: $part"; exit 1;; esac
+       case "$part" in packages|secrets|workflows|makers|staged) echo "== $part"; "$part";; *) echo "unknown part: $part"; exit 1;; esac
      done;;
 esac
 echo "security: no problem found"

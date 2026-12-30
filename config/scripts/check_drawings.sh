@@ -19,6 +19,11 @@ fetch "structurizr-$STRUCTURIZR.war" "https://download.structurizr.com/structuri
 fetch "plantuml-asl-$PLANTUML.jar" "https://github.com/plantuml/plantuml/releases/download/v$PLANTUML/plantuml-asl-$PLANTUML.jar" \
   254b90414f67394feabf6f8a3ca25dc93e5184075f19e1edfa62a659b7022ad0
 
+# The makers signed the drawing program: their key stands in config/settings/security/plantuml-key.asc
+curl -fsSL --retry 3 --max-time 60 -o "$OUT/jar.asc" "https://github.com/plantuml/plantuml/releases/download/v$PLANTUML/plantuml-asl-$PLANTUML.jar.asc"
+gpg --homedir "$OUT" --batch --quiet --dearmor --output "$OUT/makers.gpg" config/settings/security/plantuml-key.asc
+gpgv --quiet --keyring "$OUT/makers.gpg" "$OUT/jar.asc" "$STORE/plantuml-asl-$PLANTUML.jar" 2> "$OUT/log" || { cat "$OUT/log"; echo "PlantUML: not signed by its makers"; exit 1; }
+
 # Structurizr reads decisions only as Markdown; ours are JSON records. A copy of the model gets them in that form.
 cp -r "$MODEL" "$OUT/model"
 for record in "$MODEL"/adr/[0-9]*.json; do
@@ -34,12 +39,26 @@ done
 model export -workspace "$OUT/model/dynamic-views.dsl" -format plantuml/c4plantuml -output "$OUT"
 java -Djava.awt.headless=true -jar "$STORE/plantuml-asl-$PLANTUML.jar" -tsvg -Playout=smetana "$OUT"/*.puml
 
+# Each computer has other fonts, so words get another width and boxes another place. Compared is what a picture says:
+# its words in order, the colours, the kinds of shapes and the drawing text that PlantUML keeps inside the file.
+meant() {
+  python3 -I - "$1" <<'PY'
+import re, sys
+raw = open(sys.argv[1], encoding="utf-8").read()
+kept = re.findall(r"<\?plantuml-src .*?\?>", raw, re.S)
+print("no drawing text inside" if not kept else kept[0])
+print(" ".join(" ".join(re.findall(r"<text[^>]*>([^<]*)</text>", raw)).split()))
+print(sorted(set(re.findall(r"#[0-9A-Fa-f]{3,8}\b", re.sub(r"base64,[^\"]*|<\?.*?\?>", "", raw, flags=re.S)))))
+print(sorted(re.findall(r"<(rect|image|polygon|ellipse)\b", raw)), sorted(re.findall(r"<!--(.*?)-->", raw)))
+PY
+}
+
 old=0; count=0
 for drawn in "$OUT"/structurizr-*.svg; do
   view="$(basename "$drawn" .svg)"; count=$((count + 1))
   name="$(sed -E 's/^structurizr-//; s/([a-z])([A-Z])/\1-\2/g; s/ABond/A-Bond/' <<< "$view" | tr '[:upper:]' '[:lower:]')"
   if [ "${1:-}" = write ]; then cp "$drawn" "$MODEL/$name.svg"
-  elif ! cmp -s "$drawn" "$MODEL/$name.svg"; then echo "$name.svg is not what the model draws: run config/scripts/check_drawings.sh write"; old=$((old + 1)); fi
+  elif ! diff -q <(meant "$drawn") <(meant "$MODEL/$name.svg") >/dev/null; then echo "$name.svg is not what the model draws: run config/scripts/check_drawings.sh write"; old=$((old + 1)); fi
 done
 [ "$count" -gt 0 ] || { echo "no picture was drawn"; exit 1; }
 echo "drawings: $count pictures, $old old"

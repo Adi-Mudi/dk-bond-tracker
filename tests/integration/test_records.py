@@ -119,7 +119,7 @@ def test_the_nonce_needs_a_test_that_shows_the_refusal():
     code, design, test = "apps/backend/src/shared/http/nonce.py", "design/security/risks.json", "apps/backend/tests/test_x.py"
     patch = patch_of(code)
     assert any("shows the refusal" in one or "show the refusal" in one for one in gaps([code, design, test], patch=patch + patch_of(test, "+    x = 1")))
-    assert gaps([code, design, test], patch=patch + patch_of(test, "+    assert answer.status_code == 403")) == []
+    assert gaps([code, design, "docs/adr/x.json", test], patch=patch + patch_of(test, "+    assert answer.status_code == 403")) == []
     assert gaps([code, "docs/adr/x.json", "docs/security/supply-chain.json", test], patch=patch + patch_of(test, "+    assert code == 403"))
 
 

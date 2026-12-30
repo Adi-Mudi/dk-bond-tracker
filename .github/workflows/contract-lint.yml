@@ -70,6 +70,7 @@ jobs:
         run: config/settings/api-tools/node_modules/.bin/spectral lint contracts/openapi.yaml --ruleset contracts/.spectral.yaml
       - name: The stand-in engine starts and answers (make mock)
         run: |
+          NODE_OPTIONS="--require $PWD/config/settings/api-tools/no-postman-names.cjs" \
           config/settings/api-tools/node_modules/.bin/prism mock contracts/openapi.yaml --host 127.0.0.1 --port 4010 > "$RUNNER_TEMP/mock.txt" 2>&1 &
           for _ in $(seq 30); do
             code="$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:4010/bonds || true)"
