@@ -20,13 +20,23 @@ jobs:
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: '3.13'
+      - name: Install the pinned packages (jsonschema reads the forms)
+        run: 'pip install --quiet --only-binary=:all: --require-hashes -r apps/backend/requirements-dev.lock'
       - name: Folder structure check
         run: python3 tools/structure/check_structure.py --stages "$STAGES" --exclude legacy
       - name: Every record is a JSON file, and each page is the one of its record
         if: ${{ !cancelled() }}
         run: |
           python3 -B tools/records/check_formats.py
+          python3 -B tools/records/check_forms.py
           python3 -B tools/records/record_text.py pages --check
+          python3 -B tools/records/page_record.py build --check
+      - name: Three documents say what the database and the registers say today
+        if: ${{ !cancelled() }}
+        run: |
+          python3 -B docs/reviews/requirements/gen_domain_model.py --check
+          python3 -B docs/reviews/requirements/gen_nfr_requirements.py --check
+          python3 -B docs/reviews/requirements/gen_security_requirements.py --check
       - name: Every document has its owner, the day of its last reading and its version
         if: ${{ !cancelled() }}
         run: python3 -B tools/records/document_list.py --check

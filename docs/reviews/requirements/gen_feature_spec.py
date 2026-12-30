@@ -260,7 +260,8 @@ def dependencies(fid, src):
     order = sorted(chain)
     L += ["", "| depends on → | " + " | ".join(order) + " |", "|---|" + "---|" * len(order)]
     for r_ in order:
-        L.append(f"| {r_} | " + " | ".join("●" if c_ in links.get(r_, set()) else ("—" if c_ == r_ else "") for c_ in order) + " |")
+        marks = ["●" if c_ in links.get(r_, set()) else ("—" if c_ == r_ else "") for c_ in order]
+        L.append(f"| {r_} |" + "".join(f" {mark} |" if mark else " |" for mark in marks))   # an empty cell has one blank, as record_text writes it
     return L
 
 

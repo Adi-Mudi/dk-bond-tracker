@@ -13,31 +13,33 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 LIST = "tools/records/formats.json"
 NOT_OURS = ("legacy/", "tools/workshop-kit/")
-GROUPS = ("fixed_by_a_tool", "pages_built_by_a_program", "designs", "pages_from_before_the_rule")
+GROUPS = ("fixed_by_a_tool", "pages_built_by_a_program", "designs")
 
 
 def files():
     """Every file of the project, also a new one that .gitignore hides in docs/."""
     known = ["git", "ls-files", "-co", "--exclude-standard"]
-    hidden = ["git", "ls-files", "-o", "docs", "design", "contracts", "observability"]
+    hidden = ["git", "ls-files", "-o", "docs", "design", "contracts", "observability", "tests/fixtures"]
     out = [subprocess.run(one, cwd=ROOT, capture_output=True, text=True, check=True).stdout.splitlines() for one in (known, hidden)]
     return sorted(f for f in {*out[0], *out[1]} if not f.startswith(NOT_OURS) and (ROOT / f).is_file())
 
 
-def pattern(path):
-    return re.compile("[^/]*".join(re.escape(part) for part in path.split("*")))
+def pattern(path, folders=False):
+    return re.compile((".*" if folders else "[^/]*").join(re.escape(part) for part in path.split("*")))
 
 
 def problems(book, names):
     allowed = {path: pattern(path) for group in GROUPS for row in book[group] for path in row["paths"]}
+    allowed |= {path: pattern(path, True) for row in book["drawings_and_programs"] for path in row["paths"]}
     endings, exception = set(book["document_endings"]), book["open_exception"]
     waiting = {exception["folder"] + one for one in exception["files"]}   # they go, and no new one comes
     out, used = [f"{LIST}: {one} is gone; take it out" for one in sorted(waiting - set(names))], set()
     for name in names:
         last = name.rsplit("/", 1)[-1]
-        if "." not in last or last.rsplit(".", 1)[1].lower() not in endings or last in book["platform_names"]:
+        ending = last.rpartition(".")[2].lower() if "." in last else ""
+        if last in book["platform_names"] or ending not in endings and not name.startswith(tuple(book["record_folders"])):
             continue
-        if name in waiting or name.startswith(exception["folder"]) and name.endswith(".html"):   # a design page keeps its form
+        if name in waiting or name.startswith(exception["folder"]) and ending in ("html", "json", "png", "svg"):   # a design keeps its form
             continue
         fits = [path for path, form in allowed.items() if form.fullmatch(name)]
         used |= set(fits)

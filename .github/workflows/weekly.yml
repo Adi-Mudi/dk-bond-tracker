@@ -115,30 +115,24 @@ jobs:
     if: github.event.schedule != '17 3 * * 0,2-6'
     runs-on: ubuntu-24.04
     timeout-minutes: 5
-    outputs:
-      some: ${{ steps.due.outputs.some }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - name: The documents to read again
-        id: due
-        run: |
-          python3 -B tools/records/document_list.py --due > "$RUNNER_TEMP/due.txt"
-          echo "$(wc -l < "$RUNNER_TEMP/due.txt") document(s) to read again" | tee -a "$GITHUB_STEP_SUMMARY"
-          if [ -s "$RUNNER_TEMP/due.txt" ]; then echo "some=yes" >> "$GITHUB_OUTPUT"; fi
+      - name: The documents to read again, folder by folder
+        run: python3 -B tools/records/document_list.py --due "$RUNNER_TEMP/due" | tee -a "$GITHUB_STEP_SUMMARY"
+        shell: bash
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        if: steps.due.outputs.some == 'yes'
         with:
           name: due
-          path: ${{ runner.temp }}/due.txt
+          path: ${{ runner.temp }}/due
           retention-days: 7
 
   read-again:   # its own job: only it may write issues, and it runs no project code
     needs: old-records
-    if: needs.old-records.outputs.some == 'yes' && github.event_name != 'pull_request'
+    if: github.event_name != 'pull_request'
     runs-on: ubuntu-24.04
-    timeout-minutes: 30
+    timeout-minutes: 20
     permissions:
       issues: write
     steps:
@@ -146,19 +140,27 @@ jobs:
         with:
           name: due
           path: ${{ runner.temp }}/due
-      - name: One issue for each document, for its owner; at most 60 in one run, the oldest first
+      - name: One open issue for each folder, with its list; an open one is brought up to date, a finished one is closed
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh issue list --repo "$GITHUB_REPOSITORY" --state open --search 'in:title "Read again:"' --limit 1000 --json title --jq '.[].title' > "$RUNNER_TEMP/open.txt"
-          made=0
-          while IFS=$'\t' read -r path account; do
-            if grep -qxF "Read again: $path" "$RUNNER_TEMP/open.txt"; then continue; fi
-            if [ "$made" -ge 60 ]; then echo "the rest comes with the next run"; break; fi
-            printf 'Nobody read `%s` for 90 days. Is every sentence still right? Correct what is not, then run\n`python3 tools/records/document_list.py --read %s`\nand close this issue with the pull request.\n' "$path" "$path" > "$RUNNER_TEMP/issue.md"
-            gh issue create --repo "$GITHUB_REPOSITORY" --title "Read again: $path" --assignee "$account" --body-file "$RUNNER_TEMP/issue.md"
-            made=$((made + 1)); sleep 3
-          done < "$RUNNER_TEMP/due/due.txt"
+          cd "$RUNNER_TEMP/due"
+          gh issue list --repo "$GITHUB_REPOSITORY" --state open --search 'in:title "Read again:"' --limit 1000 --json number,title \
+            --jq '.[] | select(.title | startswith("Read again: ")) | "\(.number)\t\(.title)"' > "$RUNNER_TEMP/open.txt"
+          while IFS=$'\t' read -r file accounts title; do
+            number=$(awk -F'\t' -v t="$title" '$2 == t { print $1; exit }' "$RUNNER_TEMP/open.txt")
+            if [ -n "$number" ]; then
+              gh issue edit "$number" --repo "$GITHUB_REPOSITORY" --body-file "$file"
+            else
+              gh issue create --repo "$GITHUB_REPOSITORY" --title "$title" --assignee "$accounts" --body-file "$file"
+            fi
+            sleep 2
+          done < tasks.txt
+          while IFS=$'\t' read -r number title; do
+            if ! cut -f3 tasks.txt | grep -qxF "$title"; then
+              gh issue close "$number" --repo "$GITHUB_REPOSITORY" --comment "Every document of this folder was read again."
+            fi
+          done < "$RUNNER_TEMP/open.txt"
 
   settings:   # the settings on GitHub are the written ones (docs/source-policy.json)
     # a pull request from a fork never gets the read login, so it skips this job instead of failing it

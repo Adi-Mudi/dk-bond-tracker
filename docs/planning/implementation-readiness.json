@@ -1,0 +1,562 @@
+{
+ "$schema": "tools/records/page.schema.json",
+ "id": "planning-implementation-readiness",
+ "title": "Implementation readiness",
+ "version": "1.0.0-dev.1+page-built-from-its-record",
+ "status": "in use",
+ "owner": "Claude (tech lead); signed by the Developer",
+ "updatedOn": "2026-12-30",
+ "style": [
+  "<style>",
+  ":root{--bg:#ffffff;--card:#f6f8fa;--line:#d0d7de;--text:#1f2328;--muted:#57606a;--ok:#1a7f37;--warn:#9a6700;--bad:#cf222e;--accent:#0969da}",
+  "@media (prefers-color-scheme:dark){:root{--bg:#0f1419;--card:#18202a;--line:#2a3542;--text:#e6edf3;--muted:#9aa7b4;--ok:#3fb950;--warn:#d29922;--bad:#f85149;--accent:#58a6ff}}",
+  "body{background:var(--bg);color:var(--text);font:16px/1.55 system-ui,sans-serif;margin:0;padding:24px 16px}",
+  "main{max-width:980px;margin:0 auto} h1{font-size:26px;margin:0 0 6px} h2{font-size:19px;margin:28px 0 10px;border-bottom:1px solid var(--line);padding-bottom:4px}",
+  ".lead{color:var(--muted)} .card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:14px 16px;margin:12px 0}",
+  ".verdict{font-size:20px;font-weight:600;color:var(--warn)} table{border-collapse:collapse;width:100%;font-size:14px} td,th{border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}",
+  "th{background:var(--card)} .ok{color:var(--ok);font-weight:600} .bad{color:var(--bad);font-weight:600} code{font-size:13px}",
+  ".wrap{overflow-x:auto}",
+  "</style>"
+ ],
+ "blocks": [
+  {
+   "is": "main",
+   "parts": [
+    {
+     "is": "h1",
+     "words": "Implementation readiness — DK Bond Tracker"
+    },
+    {
+     "is": "p",
+     "class": "lead",
+     "words": "2026-12-20 · branch contract-upgrade → feat · prepared by the PM (Claude) under the Developer's full-access delegation of 2026-12-17 · approved by the Developer on 2026-12-20 (section 5); the earlier PROVISIONAL sign-offs are covered by it"
+    },
+    {
+     "is": "div",
+     "class": "card",
+     "parts": [
+      {
+       "is": "div",
+       "class": "verdict",
+       "words": "Decision: Conditional Go (approved 2026-12-20)"
+      },
+      {
+       "is": "p",
+       "words": "Every pre-implementation audit step is complete and passed by both independent auditors (AGY and OpenCode); the locks were PROVISIONAL until the approval in section 5, and several carry conditions or open items (the stage 6 component contract is blocked). The design set is fit to start the build <b>after your signature (C1, C2, C3 and C7 are closed; C5 and C4 are the first work of the build, before any feature; C6 and C8 are closed before the features that need them)</b>. A missed date is a hold: the build does not start on the affected area until the condition is closed or you move the date."
+      }
+     ]
+    },
+    {
+     "is": "h2",
+     "words": "In simple words"
+    },
+    {
+     "is": "div",
+     "class": "card",
+     "parts": [
+      {
+       "is": "ul",
+       "parts": [
+        {
+         "is": "li",
+         "words": "<b>The plan is finished.</b> Screens, rules, database, security and tests are designed, and two independent checkers looked at every part."
+        },
+        {
+         "is": "li",
+         "words": "<b>No feature of the new app is built yet.</b> There is only an empty starter project. The build starts after your signature."
+        },
+        {
+         "is": "li",
+         "words": "<b>\"Conditional Go\" means:</b> the build may start, but four things are still to do. First, before any feature: the project set-up (C5) and the safety settings for the AI helpers (C4). Later: a few technical details before the features that need them, for example the detailed contract of the screen parts and the proof that the Google Drive backup is safe (C6), and one walk through the first feature (C8)."
+        },
+        {
+         "is": "li",
+         "words": "<b>\"Partial\" in the table below means:</b> the check was not fully finished on the day it was audited. Some of these points were closed later by your answers and the finished records (C1, C2, C3, C7). The others still wait: for code or the AI set-up (C4, C5), for the technical details of C6, for the first feature (C8), or for your signature. A few stay partial for good: we did a step in another way than the checklist says, and wrote down why. The numbers in the table are those of the audit day."
+        },
+        {
+         "is": "li",
+         "words": "<b>Your signature means:</b> you accept the design, the temporary approvals Claude gave for you, the PROVISIONAL defaults in section 3, and the new automatic checks on GitHub listed in C5. You can still change things later; a change is then written down and checked again."
+        },
+        {
+         "is": "li",
+         "words": "<b>How we build:</b> one part at a time. You check it and say okay, then the next one starts. The ten parts are in section 4."
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "is": "h2",
+     "words": "1. What is done"
+    },
+    {
+     "is": "div",
+     "class": "wrap",
+     "parts": [
+      {
+       "is": "table",
+       "columns": [
+        "Step",
+        "Checks",
+        "Result"
+       ],
+       "rows": [
+        [
+         "Stage 1 · contract design",
+         "981",
+         {
+          "words": "locked (stage 6 component contract blocked — C6)",
+          "class": "ok"
+         }
+        ],
+        [
+         "Stage 2 · documents back in step",
+         "—",
+         {
+          "words": "done",
+          "class": "ok"
+         }
+        ],
+        [
+         "Before stage 1 · database design",
+         "1,222",
+         {
+          "words": "locked (db-baseline-1.1.0)",
+          "class": "ok"
+         }
+        ],
+        [
+         "Before stage 1 · back-end design",
+         "999 (1015 since 2026-12-21)",
+         {
+          "words": "locked (PROVISIONAL)",
+          "class": "ok"
+         }
+        ],
+        [
+         "3.1 Front-end audit and lock",
+         "557",
+         {
+          "words": "locked, 197 files, 7 waivers",
+          "class": "ok"
+         }
+        ],
+        [
+         "3.2 Design overview",
+         "30",
+         {
+          "words": "19 pass, 11 partial",
+          "class": "ok"
+         }
+        ],
+        [
+         "3.2 System architecture; 3.3–3.7 security, integration, non-functional, deployment, observability",
+         "2,035",
+         {
+          "words": "locked with conditions (PROVISIONAL; open items in each lock record)",
+          "class": "ok"
+         }
+        ],
+        [
+         "4.1 Test Plan",
+         "127",
+         {
+          "words": "locked with open items (105 pass, 17 partial, 5 n/a)",
+          "class": "ok"
+         }
+        ],
+        [
+         "4.2 Requirements audit (7 checklists)",
+         "1,307",
+         {
+          "words": "complete",
+          "class": "ok"
+         }
+        ],
+        [
+         "4.3 Requirements handoff",
+         "76",
+         {
+          "words": "adopted; run on the pilot FEAT-009",
+          "class": "ok"
+         }
+        ],
+        [
+         "5.1 Overview (libraries, app architecture)",
+         "112",
+         {
+          "words": "68 pass, 44 partial",
+          "class": "ok"
+         }
+        ],
+        [
+         "5.2 Folder lock",
+         "18",
+         {
+          "words": "8 pass, 10 partial",
+          "class": "ok"
+         }
+        ],
+        [
+         "5.3 Agents lock",
+         "507",
+         {
+          "words": "86 pass, 421 partial — most of the AI set-up is still to build (C4)",
+          "class": "ok"
+         }
+        ],
+        [
+         "6.1 Design Gate",
+         "70",
+         {
+          "words": "46 pass, 24 partial — Conditional Go",
+          "class": "ok"
+         }
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "is": "p",
+     "words": "All records: <code>docs/reviews/</code>. All locks: <code>docs/planning/locks/</code>, <code>design/*/lock-record.json</code>, <code>contracts/locks/</code>, <code>docs/planning/locks/</code> — <code>tools/versioning/check_locks.py</code> reports 40 records, 0 problems."
+    },
+    {
+     "is": "h2",
+     "words": "2. Conditions before the build (C1–C8)"
+    },
+    {
+     "is": "div",
+     "class": "wrap",
+     "parts": [
+      {
+       "is": "table",
+       "columns": [
+        "ID",
+        "What",
+        "Owner",
+        "Due (proposed)",
+        "Status"
+       ],
+       "rows": [
+        [
+         "C1",
+         "FE-D-08 app icon and name; FE-S-08 start, lock and fault screens; FE-S-09 complete payout schedule",
+         "the Developer",
+         "before implementation — proposed 2026-12-31",
+         "<b>Closed</b> 2026-12-20"
+        ],
+        [
+         "C2",
+         "the 17 open front-end answers; FE-D-01 tokens; FE-D-06 seal; FE-S-07 and FE-B-01 (on hold); builder notes FE-B-03 … FE-B-11",
+         "the Developer",
+         "before step 6.2 — proposed 2026-12-31",
+         "<b>Closed</b> 2026-12-20; the seal is your signature"
+        ],
+        [
+         "C3",
+         "OQ-01 release date, OQ-02 priority, OQ-10 outside security check, OQ-12 size, OQ-13 success measure; the Android floor (HO-NFR-01); the phone model; APK and memory budgets (HO-NFR-05)",
+         "the Developer",
+         "before step 6.2 — proposed 2026-12-31",
+         "<b>Closed</b> 2026-12-20"
+        ],
+        [
+         "C4",
+         "agents set-up — every item of the for_the_developer lists of docs/reviews/agents/batch01…batch04: docs/ai/ policy, tool register, vendor terms, skills and training; agent identity with short-lived scoped tokens, kill switch, spend caps; the MCP tool-server allow-list register; committed agent settings and sandbox; provenance rules (Signed-off-by, session links, generated-file markers); folder data classes and the AI-exclusion rule; mistake register, guards, guard tests, hidden-text scan, AI build-gate and cross-CLI proofs; pre-push hooks and server rules for the git flow, HO-DEP-02 branch and tag protection; monthly AI measures; AGENTS.md additions and fixes (incl. Q9); the one-maintainer approval adaptation",
+         "the Developer (approves); the PM drafts",
+         "before the first build task — proposed 2027-01-05",
+         "Open; first part (AGENTS.md) closed 2026-12-20"
+        ],
+        [
+         "C5",
+         "iteration 0: lock files and exact pins, CI scans and SBOM (TP3-P10), check_locks, the Flutter import check and the requirement checkers in CI, design stage in structure-check.yml, HO-NFR-08 64-bit and 16 KB checks, walking skeleton",
+         "the Developer with the build agents",
+         "first implementation step — proposed 2027-01-08",
+         "Open: start of the build"
+        ],
+        [
+         "C6",
+         "stage 6 component contract (HO-FE-01 … 03, 05); alignment handoffs HO-CT-01, 06, 09, 10, 14, HO-OBS-01, 03, 05, OR-02; SEC-18/20 timeout values (TP3-P2); HO-AR-03, 04; HO-NFR-09; SEC-P7 proofs of the Drive backup (the encryption is designed); HO-CT-16 the set-up of the mock server Prism (OQ-09)",
+         "the Developer (approves change requests); the PM drafts",
+         "before the features that use them — proposed 2027-01-15",
+         "Open: during the build"
+        ],
+        [
+         "C7",
+         "records to finish: design-gate file linking all ten areas, requirements-baseline record, design-status page refresh, docs/README.md map sync, docs/restructure/ run record and exit, ADR-0001 manifest version and checker rule key, adoption-rule additions (LIB-4.3, 5.5, 5.6, 6.4), SVGs for the DSL, PlantUML and draw.io diagrams, reopen triggers in the security and integration lock records, owner and due date per finding",
+         "the PM (Claude)",
+         "before step 6.2 — proposed 2026-12-31",
+         "<b>Closed</b> 2026-12-20"
+        ],
+        [
+         "C8",
+         "FEAT-009: the builder walkthrough and the feature issue",
+         "the Developer",
+         "when FEAT-009 enters the build",
+         "Open: during the build"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "is": "h2",
+     "words": "2b. The conditions in three groups — when each must be closed"
+    },
+    {
+     "is": "div",
+     "class": "card",
+     "parts": [
+      {
+       "is": "p",
+       "words": "<b>Group 1 — before implementation can start</b> (nothing is built until these are done)"
+      },
+      {
+       "is": "ul",
+       "parts": [
+        {
+         "is": "li",
+         "words": "<b>C1</b> your decisions that block the build: FE-D-08 app icon and name, FE-S-08 start, lock and fault screens, FE-S-09 complete payout schedule — owner: you — <b>done 2026-12-20: decided, audited by both auditors, merged (release 2.1.0)</b>"
+        },
+        {
+         "is": "li",
+         "words": "<b>C2</b> the open front-end answers and notes — owner: you — <b>done 2026-12-20</b>: every point is decided, the builder notes are approved; the seal (FE-D-06) is your signature in section 5"
+        },
+        {
+         "is": "li",
+         "words": "<b>C3</b> the open questions — owner: you — <b>done 2026-12-20</b>: decided by you, or a PROVISIONAL default that your signature confirms (section 3)"
+        },
+        {
+         "is": "li",
+         "words": "<b>C7</b> the records still to finish (design-gate file, requirements-baseline record, diagram SVGs, docs map, restructure record, reopen triggers, finding owners and dates) — owner: the PM (Claude) — <b>done 2026-12-20, passed by both auditors</b>: <code>docs/reviews/design-gate/design-gate.json</code>, <code>docs/planning/locks/requirements-baseline-v0.1.0.json</code>"
+        },
+        {
+         "is": "li",
+         "words": "<b>C4, first part</b> your approval of the AGENTS.md additions — owner: you — <b>done 2026-12-20</b>: ten working rules and five corrections are in <code>AGENTS.md</code>"
+        },
+        {
+         "is": "li",
+         "words": "<b>Your signature</b> in section 5"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "is": "div",
+     "class": "card",
+     "parts": [
+      {
+       "is": "p",
+       "words": "<b>Group 2 — at the start of implementation</b> (the first build work, before the first feature)"
+      },
+      {
+       "is": "ul",
+       "parts": [
+        {
+         "is": "li",
+         "words": "<b>C5</b> build step zero: lock files and exact pins, CI scans and SBOM, the lock check and the Flutter import check in CI, the design stage in the structure check, the requirement checkers in CI, a first working walking skeleton — owner: you with the build agents"
+        },
+        {
+         "is": "li",
+         "words": "<b>C4, the rest</b> the AI set-up: policy, tool register, vendor terms, agent identity and settings, sandbox, guards and guard tests, mistake register, build-gate proofs, branch and tag protection — owner: you approve, the PM drafts"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "is": "div",
+     "class": "card",
+     "parts": [
+      {
+       "is": "p",
+       "words": "<b>Group 3 — during implementation</b> (each closed before the features that need it)"
+      },
+      {
+       "is": "ul",
+       "parts": [
+        {
+         "is": "li",
+         "words": "<b>C6</b> the stage 6 component contract, the open alignment handoffs, the timeout values (TP3-P2), the set-up of the mock server Prism (HO-CT-16, OQ-09), the proofs of the backup encryption (SEC-P7) — owner: you approve change requests, the PM drafts"
+        },
+        {
+         "is": "li",
+         "words": "<b>C8</b> the FEAT-009 builder walkthrough and its feature issue — owner: you, when FEAT-009 enters the build"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "is": "h2",
+     "words": "3. Decide before implementation (reminder)"
+    },
+    {
+     "is": "div",
+     "class": "card",
+     "parts": [
+      {
+       "is": "ul",
+       "parts": [
+        {
+         "is": "li",
+         "words": "<b>FE-D-08</b> app name — <b>decided 2026-12-20: \"DK Bond Alert\"</b>, everywhere in the app (the requirements get the new name together with your other answers). App icon — <b>decided 2026-12-20</b>: <code>design/frontend/stitch/confirmed/app-icon/dk_bond_alert_icon.svg</code>"
+        },
+        {
+         "is": "li",
+         "words": "<b>FE-S-08</b> start, lock and fault screens — <b>decided 2026-12-20</b>: <code>design/frontend/stitch/confirmed/app-start/</code>"
+        },
+        {
+         "is": "li",
+         "words": "<b>FE-S-09</b> the complete payout schedule — <b>decided 2026-12-20</b>: <code>design/frontend/stitch/confirmed/payout-schedule/</code>"
+        },
+        {
+         "is": "li",
+         "words": "<b>FE-D-06</b> a seal on the locked files: the checksums are in the front-end lock; your signature in section 5 is the seal"
+        },
+        {
+         "is": "li",
+         "words": "The questions of <code>docs/planning/open-questions.json</code>. <b>Decided by you:</b> release on 1 February 2027; everything in version 1 is a Must; Android 9 is the lowest version; tests on the official emulator and on your phone; no paid outside security check. <b>PROVISIONAL defaults, confirmed by your signature:</b> quality is measured on an internal test build (OQ-06); Prism as the mock server (OQ-09); assumptions A3 and A5 (OQ-11); sizes in working days (OQ-12); a feature counts as working when you accept it (OQ-13)"
+        },
+        {
+         "is": "li",
+         "words": "Front-end: every point is decided (<code>docs/planning/front-end-gaps-report.html</code>)"
+        },
+        {
+         "is": "li",
+         "words": "<b>PROVISIONAL defaults, confirmed by your signature:</b> the app size and whole-app memory limits are measured at the first release build and then proposed to you (HO-NFR-05); the contract decisions OD-1 … OD-4 stay as written (<code>contracts/catalog.json</code>)"
+        },
+        {
+         "is": "li",
+         "words": "<b>PROVISIONAL defaults, confirmed by your signature:</b> the app lock uses the yes or no answer of Android for the fingerprint or the phone PIN, and the secret keys stay in the Android Keystore (6.13); the app shows that an update is ready but never forces it (16.3); the requirement checkers, which run on the PM's computer today, also run on GitHub from build step zero; your signature approves all new GitHub workflow steps listed in C5"
+        },
+        {
+         "is": "li",
+         "words": "Approval of the AGENTS.md additions: the exact text is in <code>docs/reviews/agents/agents-md-additions.json</code> — <b>approved and added 2026-12-20</b>"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "is": "h2",
+     "words": "4. How implementation starts"
+    },
+    {
+     "is": "ol",
+     "parts": [
+      {
+       "is": "li",
+       "words": "<b>Iteration 0</b> (C5): lock files and exact pins, CI scans and SBOM, the lock check and the Flutter import check in CI, the design stage in the structure check, the requirement checkers in CI, a walking skeleton."
+      },
+      {
+       "is": "li",
+       "words": "Agents set-up (C4) before the first build task."
+      },
+      {
+       "is": "li",
+       "words": "Then the feature loop: each feature gets its spec from the template (<code>docs/specs/README.md</code>, scaffold <code>gen_feature_spec.py</code>, lint <code>check_feature_specs.py</code>), the handoff checklist, approval, then build — in the build order of the feature–component map. The pilot spec FEAT-009 shows a finished spec."
+      }
+     ]
+    },
+    {
+     "is": "h3",
+     "words": "MVP: the ten parts the Developer checks first, one by one"
+    },
+    {
+     "is": "p",
+     "words": "The Developer checks and accepts each part before the next one is built. After the ten parts, the rest of version 1 is checked page by page: Watchlist, Portfolio, Dashboard, Goals, Alerts, Search, Settings, About. The first app release is 2.2.0 or the next free number. Screens are tested on the official emulator (Android 9 and 16) and on the Developer's phone (Android 10, OQ-05)."
+    },
+    {
+     "is": "div",
+     "class": "wrap",
+     "parts": [
+      {
+       "is": "table",
+       "columns": [
+        "No.",
+        "What is checked",
+        "Features"
+       ],
+       "rows": [
+        [
+         "1",
+         "Install the new app over the old one; the bonds saved on the phone are inside",
+         "FEAT-236, design/db/operations/legacy-import.json"
+        ],
+        [
+         "2",
+         "Add a bond: type the ISIN and the app fills in the details",
+         "FEAT-009, 010, 012–015, 237"
+        ],
+        [
+         "3",
+         "A bond that breaks the rules is refused: same bond twice, or a second bond of a company",
+         "FEAT-011, DBC-01"
+        ],
+        [
+         "4",
+         "Save it and see it in the Watchlist",
+         "FEAT-021, 022, 024, 026"
+        ],
+        [
+         "5",
+         "Remove a bond from the Watchlist",
+         "FEAT-034, 036, 037"
+        ],
+        [
+         "6",
+         "Move a bond to the Portfolio after buying it",
+         "FEAT-030, 033"
+        ],
+        [
+         "7",
+         "See all bought bonds and open one for its details",
+         "FEAT-088–093, 100–104"
+        ],
+        [
+         "8",
+         "See the payout table, month by month",
+         "FEAT-095–099"
+        ],
+        [
+         "9",
+         "Mark a payout as received",
+         "FEAT-105–113"
+        ],
+        [
+         "10",
+         "Dashboard: correct totals, next payout and bond state",
+         "FEAT-124–130"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "is": "h2",
+     "words": "5. Signature (step 6.2)"
+    },
+    {
+     "is": "div",
+     "class": "card",
+     "parts": [
+      {
+       "is": "p",
+       "words": "<b>Decision: Conditional Go — approved by the Developer on 2026-12-20</b> (Adi-Mudi: product owner, architect, security lead), in the chat with Claude, who wrote it down here."
+      },
+      {
+       "is": "p",
+       "words": "The Developer's words: \"I did not understand anything. I will approve. Let's see one by one. So what is next?\""
+      },
+      {
+       "is": "p",
+       "words": "So the approval was given without following the technical details. Claude explains each step in simple words when it comes, and the Developer can still change any point; a change is written down and checked again. Dates: as proposed in section 2."
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

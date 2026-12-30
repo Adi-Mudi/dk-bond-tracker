@@ -30,6 +30,10 @@ ROOT = Path(__file__).resolve().parents[2]
 SCHEMA = "tools/records/document.schema.json"
 PAGES = ("docs/user/**/*.json",)
 OWNER = "Claude (tech lead); signed by the Developer"
+DEVELOPER = "the Developer"
+OWNER_LINE = re.compile(
+    r"^(?:(?:[-*] )?(?:\*\*)?Owner(?: and decider)?(?:\*\*)?|Version [^\n]*· owner):(?:\*\*)? *(\S.*)|^\| *(?:\*\*)?Owner(?:\*\*)? *\| *(\S.*)", re.M
+)
 FENCE = re.compile(r"^(```+|~~~+)(.*)$")
 HEADING = re.compile(r"^(#{1,6}) (.*)$")
 MARK = re.compile(r"^( *)([-*+]|\d+[.)]) (.*)$")
@@ -273,6 +277,12 @@ def status_of(name):
     return "finished" if name.startswith("docs/reviews/") else "in use"
 
 
+def owner_in(words):
+    """The owner that a text names in its line "Owner: ..." or in its table of facts; else the usual one."""
+    found = OWNER_LINE.search(words)
+    return DEVELOPER if found and re.match(r"(?:the )?Developer\b", found[1] or found[2]) else OWNER
+
+
 def load(path):
     return json.loads(Path(path).read_text(encoding="utf-8"))
 
@@ -304,7 +314,7 @@ def new(name, text, words, day, written=None):
         "title": (first or Path(name).stem.replace("-", " ").replace("_", " ").capitalize())[:300],
         "version": f"1.0.0+{words}" if written else f"1.0.0-dev.1+{words}",
         "status": status_of(name),
-        "owner": OWNER,
+        "owner": owner_in(text),
         "updatedOn": day,
         **({"generated_by": written} if written else {}),
         **body,
@@ -403,6 +413,7 @@ def save(path, new_text, words=None):
     head = {k: v for k, v in record.items() if k not in ("columns", "rows", "line_end", "end", "blocks")}
     name = path.resolve().relative_to(ROOT).as_posix()
     head["version"] = raised(record, name, words)
+    head["owner"] = owner_in(new_text)
     head["updatedOn"] = datetime.datetime.now(datetime.UTC).date().isoformat()
     made = {**head, **body_of(new_text, kind)}
     if text_of(made) != new_text:

@@ -1,0 +1,534 @@
+{
+ "$schema": "tools/records/page.schema.json",
+ "id": "planning-pre-implementation-sequence",
+ "title": "Pre-implementation sequence",
+ "version": "1.0.0-dev.1+page-built-from-its-record",
+ "status": "in use",
+ "owner": "Claude (tech lead); signed by the Developer",
+ "updatedOn": "2026-12-30",
+ "style": [
+  "<style>",
+  ":root{--bg:#0f1419;--card:#18202a;--line:#2a3542;--text:#e6edf3;--muted:#9aa7b4;--done:#3fb950;--now:#58a6ff;--todo:#d29922;--gap:#f85149;--accent:#bc8cff}",
+  "*{box-sizing:border-box}",
+  "body{margin:0;background:var(--bg);color:var(--text);font:15px/1.55 system-ui,-apple-system,\"Segoe UI\",Roboto,sans-serif}",
+  "main{max-width:1080px;margin:0 auto;padding:24px 16px 48px}",
+  "h1{font-size:24px;margin:0 0 4px}",
+  "h2{font-size:18px;margin:32px 0 10px;border-bottom:1px solid var(--line);padding-bottom:6px}",
+  "p.meta{color:var(--muted);margin:0 0 18px}",
+  ".card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin:12px 0}",
+  ".wrap{overflow-x:auto}",
+  "table{border-collapse:collapse;width:100%;min-width:640px}",
+  "th,td{border-bottom:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}",
+  "th{color:var(--muted);font-weight:600;font-size:13px}",
+  "td.n{white-space:nowrap;font-weight:700;color:var(--accent)}",
+  ".s{display:inline-block;padding:1px 8px;border-radius:999px;font-size:12px;font-weight:600;white-space:nowrap}",
+  ".done{background:rgba(63,185,80,.15);color:var(--done)}",
+  ".now{background:rgba(88,166,255,.15);color:var(--now)}",
+  ".todo{background:rgba(210,153,34,.15);color:var(--todo)}",
+  ".gap{background:rgba(248,81,73,.15);color:var(--gap)}",
+  "code{background:#0b1016;padding:1px 5px;border-radius:4px;font-size:13px}",
+  "ul{margin:6px 0 0 18px;padding:0}",
+  "li{margin:3px 0}",
+  ".muted{color:var(--muted)}",
+  "</style>"
+ ],
+ "blocks": [
+  {
+   "is": "main",
+   "parts": [
+    {
+     "is": "h1",
+     "words": "Pre-implementation sequence"
+    },
+    {
+     "is": "p",
+     "class": "meta",
+     "words": "Version 1.2.0+status-after-architecture-lock · 2026-12-17 · followed from now on · source of the order: <code>tools/sequence/work-order.json</code> (map steps 1–5, Design tab order) · checklists: <code>tools/checklists/</code>"
+    },
+    {
+     "is": "div",
+     "class": "card",
+     "words": "<b>Rule of the plan.</b> Implementation (work-order step 6) starts only when two gates are ticked: <b>Design Gate 13.3</b> (<code>tools/checklists/05_design/12_design-gate.json</code>) and <b>Requirements Handoff 10.2</b> (<code>tools/checklists/04_requirements/09_handoff-checklist.json</code>). Every stage below ends in a recorded audit (self-audit → fix → the same brief to AGY and OpenCode → close) and a lock record. Test cases are written in the Testing phase (step 7, <code>testing/04_test-design.json</code>), not before implementation; only the Test Plan is needed before it."
+    },
+    {
+     "is": "h2",
+     "words": "Where we are (2026-12-19, release 2.0.104)"
+    },
+    {
+     "is": "div",
+     "class": "wrap",
+     "parts": [
+      {
+       "is": "table",
+       "columns": [
+        "Area",
+        "Checklist",
+        "State"
+       ],
+       "rows": [
+        [
+         "Database, back-end and contract design",
+         "design/04, 05, 06 (981 + 1,222 + 999)",
+         "<span class=\"s done\">audited, locked</span> provisional until the final signature"
+        ],
+        [
+         "System architecture, security, integration, non-functional, deployment, observability",
+         "design/02, 07–11 (272 + 242 + 195 + 329 + 299 + 698)",
+         "<span class=\"s done\">audited, locked</span> provisional until the final signature"
+        ],
+        [
+         "Front-end design",
+         "design/03_front-end (557)",
+         "<span class=\"s now\">in audit</span> read-only, 531 of 557 closed, step 3.1"
+        ],
+        [
+         "Design overview, design gate",
+         "design/01, 12 (30 + 70)",
+         "<span class=\"s todo\">not started</span> steps 3.2 and 6.1"
+        ],
+        [
+         "Requirements (PRD, RTM, feature lists, Test Plan)",
+         "requirements/01–09 (1,510)",
+         "<span class=\"s now\">in audit</span> the Test Plan is complete (step 4.1, provisional lock); step 4.2: the overview checklist is complete (93 of 93) and finding RQ-F-01 is fixed; documentation checklist: the Handoff, Feature Inventory, Component Inventory and Feature–Component Map, Domain Model, Traceability and Glossary parts and the Issues &amp; Gate and User Docs parts closed (368 of 368, complete); the Developer's front-end answers of 2026-12-18 are written into the requirements (change batch FE-ANS-1: PRD 1.4, 262 requirements, RTM 310 rows; both auditors passed); the user docs plan is docs/planning/user-docs-plan.json; the non-functional checklist (112): all 5 batches closed (112 of 112, complete; docs/planning/non-functional-requirements.json generated from the locked NFR register, pass 1 locked); the interface checklist (105): all 4 batches closed (105 of 105, complete; docs/planning/interface-requirements.json, pass 1 locked); the design-constraints checklist (81): all 3 batches closed (81 of 81, complete; docs/planning/design-constraints.json, 27 constraints); the security checklist (159): complete (159 of 159, locked v0.2.0; docs/planning/security-requirements.json, pass 1 locked); the feature-spec checklist (389): complete (389 of 389; docs/specs/README.md template 1.0.0, pilot FEAT-009); step 4.2 complete; next: 3.1 front-end batch 13 (the lock)"
+        ],
+        [
+         "Overview, folders, agents",
+         "overview/01–02, agents/01–09 (112 + 507)",
+         "<span class=\"s gap\">no lock record</span> stage 5"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "is": "h2",
+     "words": "The sequence — 6 stages, 24 steps, one track at a time (AGENTS.md Q11)"
+    },
+    {
+     "is": "p",
+     "words": "<b>Order actually followed (2026-12-19):</b> 4.2 requirements audit (complete) → 3.1 front-end lock (complete) → 3.2 design overview (complete) → 4.3 handoff (complete) → 5.1 → 5.2 → 5.3 → 6.1 Design Gate (all complete) → <b>now</b> the Developer's decisions (FE-D-08 and the open questions) → 6.2 final signature. Step 4.2 was started before 3.1 and 3.2 were finished, because 3.1 waits on the Developer's front-end answers."
+    },
+    {
+     "is": "div",
+     "class": "card",
+     "parts": [
+      "<b>Stage 1 · Finish the contract design</b> <span class=\"s done\">done</span>",
+      {
+       "is": "div",
+       "class": "wrap",
+       "parts": [
+        {
+         "is": "table",
+         "columns": [
+          "#",
+          "Step",
+          "Size",
+          "What it fixes / delivers"
+         ],
+         "rows": [
+          [
+           {
+            "words": "1.1",
+            "class": "n"
+           },
+           "Batch 4 — Stage 1 External API",
+           "160",
+           "close round 1 (AGY minors + OpenCode findings)"
+          ],
+          [
+           {
+            "words": "1.2",
+            "class": "n"
+           },
+           "Batch 5 — Stage 2 Internal layers",
+           "96",
+           "CR-BE-01: <code>layer_contract.json</code> still lists legacy modules → the 12 feature services"
+          ],
+          [
+           {
+            "words": "1.3",
+            "class": "n"
+           },
+           "Batches 6 + 7 — Stage 3 and Stage 4 (one combined round)",
+           "194",
+           "the checklist itself says N/A when Stage 0 = No; one record, one short round"
+          ],
+          [
+           {
+            "words": "1.4",
+            "class": "n"
+           },
+           "Batch 8 — Stage 5 Third-party",
+           "92",
+           "426 provider fields without descriptions; per-vendor quotas"
+          ],
+          [
+           {
+            "words": "1.5",
+            "class": "n"
+           },
+           "Developer decisions OD-1…OD-4",
+           "4",
+           "must come before the lock: OD-1 decides whether contract 1.0.0 (breaking bundle) ships now"
+          ],
+          [
+           {
+            "words": "1.6",
+            "class": "n"
+           },
+           "Batches 10 + 11 — Governance and Contract Lock",
+           "122",
+           "lock record in <code>contracts/locks/</code>, pass 1 locks, signed baseline (exit 9.5)"
+          ]
+         ]
+        }
+       ]
+      },
+      {
+       "is": "p",
+       "class": "muted",
+       "words": "Batch 9 (Stage 6 Component contract, 93) was audited with the contract. Its lock waits for front-end points HO-FE-01…03 and HO-FE-05."
+      }
+     ]
+    },
+    {
+     "is": "div",
+     "class": "card",
+     "parts": [
+      "<b>Stage 2 · Bring the documents back in step</b> <span class=\"s done\">done</span>",
+      {
+       "is": "div",
+       "class": "wrap",
+       "parts": [
+        {
+         "is": "table",
+         "columns": [
+          "#",
+          "Step",
+          "What"
+         ],
+         "rows": [
+          [
+           {
+            "words": "2.1",
+            "class": "n"
+           },
+           "RTM",
+           "add the 48 DB rules DBC-01…44 + DBC-H1…H4; mark WL-C4, WL-X7, ST-X5 superseded (HO-CT-03)"
+          ],
+          [
+           {
+            "words": "2.2",
+            "class": "n"
+           },
+           "Feature ↔ component map",
+           "each feature → its operationId; remove the \"Google Drive API\" line (HO-CT-03)"
+          ],
+          [
+           {
+            "words": "2.3",
+            "class": "n"
+           },
+           "Back-end design hand-offs",
+           "HO-CT-01 (error code companyLimitExceeded), HO-CT-04 (WWW-Authenticate, 414/431, in-flight Idempotency-Key)"
+          ]
+         ]
+        }
+       ]
+      },
+      {
+       "is": "p",
+       "class": "muted",
+       "words": "Open back-end hand-offs carry into implementation. Screen-design points (HO-CT-02) go to the Developer's list: the front end is locked."
+      }
+     ]
+    },
+    {
+     "is": "div",
+     "class": "card",
+     "parts": [
+      "<b>Stage 3 · Complete the design tabs</b> (work-order Design order) <span class=\"s now\">now</span>",
+      {
+       "is": "div",
+       "class": "wrap",
+       "parts": [
+        {
+         "is": "table",
+         "columns": [
+          "#",
+          "Step",
+          "Checklist",
+          "Size",
+          "Notes"
+         ],
+         "rows": [
+          [
+           {
+            "words": "3.1",
+            "class": "n"
+           },
+           "Front-end design",
+           "design/03_front-end",
+           "557",
+           "<span class=\"s now\">running</span> read-only audit of the locked design; a gap in a screen goes on the Developer's list"
+          ],
+          [
+           {
+            "words": "3.2",
+            "class": "n"
+           },
+           "Design overview + system architecture",
+           "design/01, 02",
+           "30 + 272",
+           "<span class=\"s done\">architecture done</span> <span class=\"s todo\">overview to do</span>"
+          ],
+          [
+           {
+            "words": "3.3",
+            "class": "n"
+           },
+           "Security design",
+           "design/07_security",
+           "242",
+           "<span class=\"s done\">done</span>"
+          ],
+          [
+           {
+            "words": "3.4",
+            "class": "n"
+           },
+           "Integration design",
+           "design/08_integration",
+           "195",
+           "<span class=\"s done\">done</span>"
+          ],
+          [
+           {
+            "words": "3.5",
+            "class": "n"
+           },
+           "Non-functional design",
+           "design/09_non-functional",
+           "329",
+           "<span class=\"s done\">done</span>"
+          ],
+          [
+           {
+            "words": "3.6",
+            "class": "n"
+           },
+           "Deployment design",
+           "design/10_deployment",
+           "299",
+           "<span class=\"s done\">done</span>"
+          ],
+          [
+           {
+            "words": "3.7",
+            "class": "n"
+           },
+           "Observability design",
+           "design/11_observability",
+           "698",
+           "<span class=\"s done\">done</span>"
+          ]
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "is": "div",
+     "class": "card",
+     "parts": [
+      "<b>Stage 4 · Requirements hand-off</b> <span class=\"s todo\">after stage 3</span>",
+      {
+       "is": "div",
+       "class": "wrap",
+       "parts": [
+        {
+         "is": "table",
+         "columns": [
+          "#",
+          "Step",
+          "Checklist",
+          "Size",
+          "Notes"
+         ],
+         "rows": [
+          [
+           {
+            "words": "4.1",
+            "class": "n"
+           },
+           "Test Plan",
+           "requirements/07_test-plan",
+           "127",
+           "<span class=\"s done\">done</span>"
+          ],
+          [
+           {
+            "words": "4.2",
+            "class": "n"
+           },
+           "Requirements audit (overview, documentation, NFR, interface, constraints, security, feature spec)",
+           "requirements/01–06, 08",
+           "1307",
+           "documents exist; audit them, fix gaps"
+          ],
+          [
+           {
+            "words": "4.3",
+            "class": "n"
+           },
+           "Handoff checklist",
+           "requirements/09_handoff-checklist",
+           "76",
+           "exit 10.2 — one of the two entry gates"
+          ]
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "is": "div",
+     "class": "card",
+     "parts": [
+      "<b>Stage 5 · Early-phase locks</b> <span class=\"s todo\">after stage 4</span>",
+      {
+       "is": "div",
+       "class": "wrap",
+       "parts": [
+        {
+         "is": "table",
+         "columns": [
+          "#",
+          "Step",
+          "Checklist",
+          "Size"
+         ],
+         "rows": [
+          [
+           {
+            "words": "5.1",
+            "class": "n"
+           },
+           "Overview — overall flow, app architecture",
+           "overview/01–02",
+           "112"
+          ],
+          [
+           {
+            "words": "5.2",
+            "class": "n"
+           },
+           "Folder lock",
+           "structure check + <code>docs/reviews/folder-lock/</code>",
+           "—"
+          ],
+          [
+           {
+            "words": "5.3",
+            "class": "n"
+           },
+           "Agents lock (rule files, permissions, reviewing AI output)",
+           "agents/01–09",
+           "507"
+          ]
+         ]
+        }
+       ]
+      },
+      {
+       "is": "p",
+       "class": "muted",
+       "words": "Work-order steps 1–3. The work is mostly already in place (AGENTS.md, CI, folder structure); these steps record and lock it."
+      }
+     ]
+    },
+    {
+     "is": "div",
+     "class": "card",
+     "parts": [
+      "<b>Stage 6 · Design Gate and sign-off</b> <span class=\"s todo\">last</span>",
+      {
+       "is": "div",
+       "class": "wrap",
+       "parts": [
+        {
+         "is": "table",
+         "columns": [
+          "#",
+          "Step",
+          "Checklist",
+          "Size"
+         ],
+         "rows": [
+          [
+           {
+            "words": "6.1",
+            "class": "n"
+           },
+           "Design Gate",
+           "design/12_design-gate",
+           "70"
+          ],
+          [
+           {
+            "words": "6.2",
+            "class": "n"
+           },
+           "Developer final signatures (DB, back end, contract, each lock) and release on feat",
+           "—",
+           "—"
+          ]
+         ]
+        }
+       ]
+      },
+      {
+       "is": "p",
+       "words": "<b>Then implementation starts</b> — work-order step 6: Iteration 0 once (stack, foundation, branching, coding standards), then the build tabs per feature."
+      }
+     ]
+    },
+    {
+     "is": "h2",
+     "words": "How each audit runs (kept lean)"
+    },
+    {
+     "is": "ul",
+     "parts": [
+      {
+       "is": "li",
+       "words": "Small batches of about 20–30 checkpoints (one or two checklist groups); a whole tab only when an earlier decision makes it N/A."
+      },
+      {
+       "is": "li",
+       "words": "Per batch (AGENTS.md, Checklist Audit Loop, developer 2026-12-16): self-audit → fix → identical brief to AGY and OpenCode → fix every finding → re-audit → fix again → next batch only when both say PASS."
+      },
+      {
+       "is": "li",
+       "words": "Tailor before auditing: N/A with a reason where the item cannot apply (one APK, loopback only, one user, no servers)."
+      },
+      {
+       "is": "li",
+       "words": "Records go in <code>docs/reviews/&lt;area&gt;/</code>; locks in the area's <code>locks/</code> folder; signatures stay PROVISIONAL until the Developer signs once at the end."
+      }
+     ]
+    },
+    {
+     "is": "h2",
+     "words": "Size"
+    },
+    {
+     "is": "p",
+     "words": "0 audit checks remain before implementation. Left: the Developer's decisions (Design Gate conditions C1–C8) and the one final signature (step 6.2)."
+    }
+   ]
+  }
+ ]
+}

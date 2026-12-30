@@ -27,6 +27,8 @@ def test_the_project_keeps_the_formats(names):
     "docs/reviews/new.md", "docs/reviews/new.csv", "docs/planning/new.yaml", "design/db/new.txt", "docs/new.docx", "design/new.xlsx",
     "docs/planning/new.html", "docs/reviews/NEW.MD", "observability/runbooks/new.md", "contracts/new.yaml", "notes.md",
     "design/frontend/stitch/confirmed/goals/new.md", "docs/user/how-to/deeper/new.html", "tools/records/new.toml",
+    "docs/reviews/x/NOTES", "docs/reviews/x/notes.xml", "design/db/run.log", "docs/new.org", "docs/new.pptx", "docs/new.md.bak", "observability/new.txt",
+    "docs/planning/design-status-2.html", "design/frontend/stitch/confirmed/goals/NOTES",
 ])
 def test_a_new_record_in_another_format_is_refused(names, name):
     assert [name in one for one in formats.problems(BOOK, [*names, name])] == [True]

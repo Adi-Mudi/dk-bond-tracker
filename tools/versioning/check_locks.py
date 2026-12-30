@@ -151,7 +151,7 @@ def header_gaps(path):
     if not record_text.is_record(data):
         return []
     heading = next((b["heading"] for b in data.get("blocks", []) if "heading" in b), None)
-    must = {"id": record_text.id_of(path), "owner": record_text.OWNER, "status": record_text.status_of(path)}
+    must = {"id": record_text.id_of(path), "owner": record_text.owner_in(record_text.text_of(data)), "status": record_text.status_of(path)}
     must |= {"title": heading[:300]} if heading else {}
     return [f"HEADER {path}: {k} is {data.get(k)!r}, it must be {v!r}" for k, v in must.items() if data.get(k) != v]
 

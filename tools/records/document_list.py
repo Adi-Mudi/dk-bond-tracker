@@ -7,7 +7,7 @@ for any other one the version stands in the list, with a checksum, so a change w
 Usage: document_list.py --check              exit 1: a document is missing, has no known owner, no true day or no new version
        document_list.py --write              new documents get a row, gone ones lose it, changed ones a new version
        document_list.py --read FILE...       these were read today and are still right
-       document_list.py --due [DAY]          the living documents that nobody read for 90 days: path, tab, GitHub account
+       document_list.py --due FOLDER [DAY]   one file for each folder with living documents that nobody read for 90 days
 """
 
 import datetime
@@ -25,9 +25,9 @@ from check_versions import read_version
 
 ROOT = rt.ROOT
 LIST = "docs/records.json"
-FOLDERS = ("docs/", "design/", "contracts/", "observability/")
+FOLDERS = ("docs/", "design/", "contracts/", "observability/", "tests/fixtures/")
 ENDINGS = (".json", ".md", ".html", ".csv", ".yaml", ".dsl", ".puml", ".drawio")
-NO_DOCUMENT = re.compile(r"^legacy/|^tools/workshop-kit/|/fixtures/|^docs/records\.json$|^\.github/|^contracts/\.spectral")
+NO_DOCUMENT = re.compile(r"^legacy/|^tools/workshop-kit/|^(?:apps|design)/.*/fixtures/|^docs/records\.json$|^\.github/|^contracts/\.spectral")
 OWN_VERSION = re.compile(r"\d+\.\d+\.\d+(-[\w.]+)?(\+\S+)?$")
 ANY_VERSION = re.compile(r"\d+\.\d+\.\d+(?:-dev\.\d+)?\+[a-z0-9-]+")
 HOME = datetime.timezone(datetime.timedelta(hours=5, minutes=30))   # the day of the owner, not of the computer
@@ -55,13 +55,26 @@ def checksum(text):
     return hashlib.sha256(ANY_VERSION.sub("VERSION", text.replace("\r\n", "\n")).encode()).hexdigest()[:16]
 
 
+def named_owner(name, text):
+    """Who owns it, by its own words: the Developer, or Claude; None when it names nobody."""
+    if name.endswith(".json"):
+        data = json.loads(text)
+        said = data.get("owner") if isinstance(data, dict) else None
+        if not isinstance(said, str):
+            return None
+        return "developer" if re.match(r"(?:the )?Developer\b", said) else "tech-lead"
+    if name.endswith(".md") and rt.OWNER_LINE.search(text):
+        return "developer" if rt.owner_in(text) == rt.DEVELOPER else "tech-lead"
+    return None
+
+
 def told(name):
     text = (ROOT / name).read_text(encoding="utf-8")
-    return (IN_FILE, "") if own_version(name, text) else (None, checksum(text))
+    return (IN_FILE, "", named_owner(name, text)) if own_version(name, text) else (None, checksum(text), named_owner(name, text))
 
 
 def is_finished(book, name):
-    return any(re.match(one["paths"], name) for one in book["finished"])
+    return not re.search(book["living"]["paths"], name) and any(re.match(one["paths"], name) for one in book["finished"])
 
 
 def problems(book, names, today, now=told):
@@ -81,7 +94,9 @@ def problems(book, names, today, now=told):
             true_day = False
         if not true_day:
             out.append(f"{path}: {day!r} is no day up to today")
-        own, words = now(path)
+        own, words, says = now(path)
+        if says and says != owner:
+            out.append(f"{path}: the document names the owner {says}, the list {owner}")
         if (own or version) != version or (not own and not re.fullmatch(r"\d+\.\d+\.\d+", version)):
             out.append(f"{path}: the version in the list is not right")
         elif words != check:
@@ -90,10 +105,31 @@ def problems(book, names, today, now=told):
 
 
 def due(book, today):
-    """A living document must be read again after 90 days; a finished one is history and is never read again."""
-    last = today - datetime.timedelta(days=book["read_again_after_days"])
-    late = [(day, path, book["owners"][owner]["github"]) for path, owner, day, *_ in book["rows"] if not is_finished(book, path) and day < last.isoformat()]
-    return [(path, account) for day, path, account in sorted(late)]
+    """folder -> its living documents that nobody read for 90 days, the oldest first; a finished one is history and is never read again."""
+    last, out = (today - datetime.timedelta(days=book["read_again_after_days"])).isoformat(), {}
+    for path, owner, day, *_ in sorted(book["rows"], key=lambda row: (row[2], row[0])):
+        if day < last and not is_finished(book, path):
+            out.setdefault((path.rpartition("/")[0] or ".") + "/", []).append((path, day, owner))
+    return dict(sorted(out.items()))
+
+
+def write_due(book, today, home):
+    """For the job that may write issues but runs no program of ours: a list of the tasks, and the text of each."""
+    home.mkdir(parents=True, exist_ok=True)
+    tasks = []
+    for number, (folder, late) in enumerate(due(book, today).items()):
+        accounts = ",".join(sorted({book["owners"][owner]["github"] for _, _, owner in late}))
+        lines = [
+            f"Nobody read these {len(late)} documents for {book['read_again_after_days']} days. Is every sentence still right? Correct what is not, then run",
+            "`python3 tools/records/document_list.py --read FILE...` for the ones that were really read.",
+            "This list is written again every Monday; the task closes by itself when nothing is left.",
+            "",
+            *(f"- [ ] `{path}` (last read {day}, owner: {book['owners'][owner]['name']})" for path, day, owner in late),
+        ]
+        (home / f"{number}.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
+        tasks.append(f"{number}.md\t{accounts}\tRead again: {folder}")
+    (home / "tasks.txt").write_text("".join(one + "\n" for one in tasks), encoding="utf-8")
+    print(f"{len(tasks)} folder(s) with documents to read again")
 
 
 def written(book, names, today, first_day=None):
@@ -101,7 +137,8 @@ def written(book, names, today, first_day=None):
     old, out = {row[0]: row for row in book["rows"]}, []
     for name in names:
         _, owner, day, version, check = old.get(name) or (name, "tech-lead", (first_day or {}).get(name) or today.isoformat(), None, None)
-        own, words = told(name)
+        own, words, says = told(name)
+        owner = says or owner
         if own:
             version = own
         elif words != check or version == IN_FILE:
@@ -142,9 +179,8 @@ def main(args):
                 print("not in the list:", ", ".join(sorted(unknown)))
                 return 1
             save(book, [[*row[:2], today.isoformat(), *row[3:]] if row[0] in names else row for row in book["rows"]], today)
-        case ["--due", *day] if len(day) < 2:
-            for path, account in due(book, datetime.date.fromisoformat(day[0]) if day else today):
-                print(f"{path}\t{account}")
+        case ["--due", home, *day] if len(day) < 2:
+            write_due(book, datetime.date.fromisoformat(day[0]) if day else today, Path(home))
         case _:
             print(__doc__)
             return 2

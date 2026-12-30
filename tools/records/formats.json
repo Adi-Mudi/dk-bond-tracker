@@ -1,12 +1,13 @@
 {
  "id": "document-formats",
  "title": "Which file may have which format",
- "version": "0.1.0-dev.1+one-format-for-records",
+ "version": "0.1.0-dev.2+records-kept-as-json",
  "status": "in use",
  "owner": "Claude (tech lead); signed by the Developer",
  "updatedOn": "2026-12-31",
  "source": "AGENTS.md › Document format; outputRule in every file of tools/workshop-kit/checklists/",
- "rule": "A record is a JSON file. Every other file in a document format stands here with its reason, or tools/records/check_formats.py refuses it. In a path, * stands for any text without a slash.",
+ "rule": "A record is a JSON file. In the record folders every file, and elsewhere every file in a document format, stands here with its reason, or tools/records/check_formats.py refuses it. In a path, * stands for any text without a slash; only in drawings_and_programs also for folders.",
+ "record_folders": ["docs/", "design/", "contracts/", "observability/", "tests/fixtures/"],
  "document_endings": ["md", "markdown", "mdx", "rst", "adoc", "txt", "csv", "tsv", "yaml", "yml", "toml", "ini", "doc", "docx", "odt", "rtf", "xls", "xlsx", "ods", "pdf", "html", "htm", "bz2"],
  "platform_names": ["README.md", "CHANGELOG.md", "CONTRIBUTING.md", "SECURITY.md", "CODE_OF_CONDUCT.md", "SUPPORT.md", "GOVERNANCE.md", "MAINTAINERS.md", "AGENTS.md", "CLAUDE.md", "SKILL.md"],
  "fixed_by_a_tool": [
@@ -21,9 +22,10 @@
   {"paths": ["contracts/.spectral.yaml", "contracts/oasdiff-err-ignore.txt", "contracts/oasdiff-levels.txt"], "why": "Spectral and oasdiff"},
   {"paths": ["db/on-device/db.changelog-master.yaml"], "why": "Liquibase"},
   {"paths": ["observability/alerts/*.yaml", "observability/collector.yaml", "observability/slo/*.yaml"], "why": "Prometheus rules, the OpenTelemetry collector and OpenSLO"},
-  {"paths": ["apps/backend/tests/fixtures/*/*.html", "apps/backend/tests/fixtures/*/*.csv", "design/integration/fixtures/*/*.html", "design/integration/fixtures/*/*.xlsx", "design/integration/fixtures/*/*.bz2"], "why": "answers of the websites, kept as they came"}
+  {"paths": ["apps/backend/tests/fixtures/*/*.html", "apps/backend/tests/fixtures/*/*.csv", "design/integration/fixtures/*/*.html", "design/integration/fixtures/*/*.xml", "design/integration/fixtures/*/*.xlsx", "design/integration/fixtures/*/*.bz2"], "why": "answers of the websites, kept as they came"}
  ],
  "pages_built_by_a_program": [
+  {"paths": ["docs/planning/design-status.html", "docs/planning/implementation-readiness.html", "docs/planning/pre-implementation-flowchart.html", "docs/planning/pre-implementation-sequence.html", "docs/reviews/audits/contract_compliance_report_20261208.html", "docs/reviews/audits/db_four_way_comparison_report_20261213.html"], "why": "tools/records/page_record.py"},
   {"paths": ["docs/user/index.html", "docs/user/how-to/*.html"], "why": "tools/records/record_text.py"},
   {"paths": ["docs/planning/glossary.html"], "why": "docs/reviews/requirements/gen_glossary.py"},
   {"paths": ["docs/planning/app-navigation.html"], "why": "docs/reviews/fe-design/make_navigation.py"},
@@ -32,11 +34,17 @@
   {"paths": ["docs/planning/stage_flow_status.html"], "why": "tools/be-design/gen_stage_tracker.py"},
   {"paths": ["docs/reviews/kit-audit/progress.html", "docs/reviews/kit-audit/report-01.html"], "why": "tools/build-plan/kit_audit.py"}
  ],
+ "drawings_and_programs": [
+  {"paths": ["docs/*.json", "design/*.json", "contracts/*.json", "observability/*.json", "tests/fixtures/*.json"], "why": "a record; tools/records/check_forms.py looks at its form"},
+  {"paths": ["docs/*.png", "design/*.svg"], "why": "a picture"},
+  {"paths": ["design/*.drawio", "design/*.dsl", "design/*.puml"], "why": "a diagram keeps the format of its tool: draw.io, Structurizr, PlantUML"},
+  {"paths": ["docs/*.py", "design/*.py", "contracts/*.py"], "why": "a program that writes or checks records"},
+  {"paths": ["design/*.sql"], "why": "the database reads this form"},
+  {"paths": ["docs/build/workshop-kit.sha256"], "why": "the checksum of the kit, read by sha256sum"},
+  {"paths": ["docs/*/.gitkeep"], "why": "Git keeps the empty folder"}
+ ],
  "designs": [
   {"paths": ["design/architecture/system-architecture-overview.html", "design/backend/backend_design_overview.html", "contracts/contract_design_draft.html", "docs/reviews/fe-design/input-line-preview.html"], "why": "a design page keeps the form of its tool"}
- ],
- "pages_from_before_the_rule": [
-  {"paths": ["docs/planning/design-status.html", "docs/planning/implementation-readiness.html", "docs/planning/pre-implementation-flowchart.html", "docs/planning/pre-implementation-sequence.html", "docs/reviews/audits/contract_compliance_report_20261208.html", "docs/reviews/audits/db_four_way_comparison_report_20261213.html"], "why": "a finished page to read, written by hand before 2026-12-30; no new one is added here"}
  ],
  "open_exception": {"folder": "design/frontend/stitch/confirmed/", "why": "locked by the Developer; decided at main tab 5 (t2h9, 2026-12-31)", "files": [
    "about/about_design_notes.md",
