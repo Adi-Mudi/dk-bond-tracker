@@ -349,3 +349,36 @@ def test_machine_code_in_an_android_part(monkeypatch, tmp_path, artifacts, holds
     lib.has_native_code.cache_clear()
     assert lib.has_native_code("maven", "a.b:n", "1.0") is native
     lib.has_native_code.cache_clear()
+
+
+def test_a_download_of_the_register_is_that_part_and_any_other_is_new():
+    script = "curl -o a https://github.com/x/gitleaks/releases/download/v8.30.1/g\ncurl -o b https://github.com/x/newtool/releases/download/v1.2.3/n\n"
+    files = {lib.REGISTER: json.dumps(REGISTER), "config/scripts/a.sh": script}
+    now = lib.direct(lambda path: files.get(path, ""), files)
+    assert now == {("download", "newtool"): "1.2.3"}
+    assert "no record" in lib.change_gaps(record(), {}, now, lambda _: [])[0]
+    assert "newtool is not in" in lib.approval_gaps(now, {"parts": {}}, None)[0]
+
+
+GIVEN = {"version": "1.7.0", "by": "a person", "day": "2027-01-09", "what": "all files", "result": "read: no network"}
+
+
+@pytest.mark.parametrize(
+    "change, said",
+    [
+        ({"by": ""}, "says no by"),
+        ({"version": "1.6.0"}, "read in 1.6.0, in use is 1.7.0"),
+        ({"day": "soon"}, "the day is a day"),
+        ({"result": "fine"}, "starts with read:"),
+        ({"result": "not read: too large"}, "say in instead"),
+    ],
+)
+def test_native_code_says_what_was_read(change, said):
+    def told(read):
+        return lib.file_gaps(record(traits={"native_code": True, "saved_data_or_sign_in": False, "read": read}), {KEY: "1.7.0"}, TODAY)
+
+    assert told(GIVEN) == []
+    assert any(said in one for one in told(GIVEN | change))
+    assert len(told({})) == 5
+    book = record() | {"came_along": {"engine": {"what": "the engine, in the app", "read": "not read: too large for us"}}}
+    assert "engine in came_along" in lib.file_gaps(book, {KEY: "1.7.0"}, TODAY)[0]

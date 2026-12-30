@@ -5,6 +5,8 @@
   package.json              all lists of packages; overrides only change what comes along, the lock file shows them
   Android: *.gradle, *.gradle.kts, *.versions.toml     plugins, packages in every spelling, script files from the internet
   .github                   actions and container images
+  scripts and workflows     a program that is downloaded (its address, an image, pip, npm, go and the like); the packages of
+                            the Android SDK belong to the SDK
   files                     a library that lies in the project as a file: jar, aar, so, whl, dll, dylib
 
 parts(files, read) -> {(kind, name): version}. A part without a version has the version "" and is still a part.
@@ -115,6 +117,59 @@ def workflow(text):
     return found
 
 
+PROGRAM = re.compile(r"/releases/download/|\.(?:tar(?:\.\w+)?|t?[gx]z|zip|7z|jar|aar|war|whl|deb|rpm|AppImage|exe|bin|so|sh|py|pl|gem|apk)$")
+OURS = re.compile(r"//(?:127\.|localhost)|/dk-bond-tracker/")
+IMAGE = re.compile(r"\b((?:ghcr|docker|quay|gcr|registry)\.\w+(?:\.\w+)*/[\w./-]+|mcr\.microsoft\.com/[\w./-]+)(?::([\w.-]+))?")
+LOADERS = r"(?:pip3?|pipx|uv tool|uv pip|npm|pnpm|yarn|cargo|gem|brew|apt|apt-get|dnf|go)\s+(?:install|i|add)|npx|uvx"
+
+
+def name_and_version(address):
+    """github.com/owner/project/… is the project; any other address is its file, without the version."""
+    held = re.match(r"(?:https?://)?(?:raw\.|api\.)?github(?:usercontent)?\.com/(?:repos/)?[^/]+/([^/@]+)(.*)", address)
+    name, rest = held.groups() if held else (address.rstrip("/").rpartition("/")[2], address)
+    version = re.search(r"\d+(?:\.\d+)+", rest)
+    if not held:
+        name = re.split(r"[-_]v?\d", re.sub(r"\.(?:tar\.)?\w+$", "", name) if PROGRAM.search(name) else name)[0]
+    return name, version[0] if version else ""
+
+
+def loaded(line):
+    """The words after `pip install`, `npx` and the like: no options, no lists of packages, no folder."""
+    for said in re.findall(rf"(?:^|[\s;&|(\"'])(?:{LOADERS})\s+([^;&|\"')]+)", line):
+        words = re.sub(r"(?:^|\s)(?:-r|-c|--requirement|--constraint|--index-url|--prefix)\s+\S+", " ", said).split()
+        for word in words:
+            if re.match(r"[A-Za-z@][\w@./=<>~\[\]-]*$", word) and "$" not in word:
+                name, _, version = word.replace("==", "@").rpartition("@") if "@" in word[1:] or "==" in word else (word, "", "")
+                yield (name_and_version(name)[0] if name.startswith("github.com/") else name), version.lstrip("v")
+                if re.search(r"\b(?:npx|uvx)\b", line):
+                    break   # what follows are words for that program
+
+
+def downloads(text):
+    """Shell scripts and workflows: every address that curl, wget or our own fetch loads, every image, every package."""
+    known = dict(re.findall(r"""(?m)(?:^\s*|;\s*|\bexport\s+)(\w+)(?:=|:\s+)["']?([^\s"'$;]+)["']?(?=\s*(?:;|$))""", text))
+    text = re.sub(r"\$\{?(\w+)\}?", lambda m: known.get(m[1], m[0]), re.sub(r"\\\n\s*", " ", bare(text, "#")))
+    found = {}
+    for line in text.splitlines():
+        loads = re.search(r"\b(?:curl|wget|fetch)\b", line) and "/dev/null" not in line
+        for address in re.findall(r"""https?://[^\s"'<>)]+""", line):
+            if (loads or PROGRAM.search(address)) and not OURS.search(address) and not re.search(r"\$\{?\d", address):   # $1: the caller names it
+                name, version = name_and_version(address)
+                found["download", name] = version or found.get(("download", name), "")
+        for name, version in IMAGE.findall(line):
+            found["download", name.rpartition("/")[2]] = version
+        for name in re.findall(r"\bdocker\s+pull\s+([\w./-]+)", line):
+            found.setdefault(("download", name.rpartition("/")[2]), "")
+        found |= {("download", name): version for name, version in loaded(line)}
+    return found
+
+
+def programs(text):
+    """Our own Python programs: only the addresses of files that can run."""
+    return {("download", name): version for address in re.findall(r"""https?://[^\s"'<>){}]+""", bare(text, "#")) if PROGRAM.search(address) and not OURS.search(address)
+            for name, version in [name_and_version(address)]}
+
+
 READERS = (
     (re.compile(r"(^|/)pubspec\.yaml$"), app),
     (re.compile(r"(^|/)requirements[^/]*\.txt$"), engine),
@@ -123,6 +178,8 @@ READERS = (
     (re.compile(r"\.versions\.toml$"), catalog),
     (re.compile(r"\.gradle(\.kts)?$"), gradle),
     (re.compile(r"^\.github/.*\.ya?ml$"), workflow),
+    (re.compile(r"^\.github/.*\.ya?ml$|\.(sh|bash)$|(^|/)(Makefile|Dockerfile)$|(^|/)devcontainer\.json$|^\.githooks/"), downloads),
+    (re.compile(r"^(config|tools|docs|apps/backend/src)/.*\.py$"), programs),
 )
 AS_A_FILE = re.compile(r"\.(jar|aar|so|whl|dll|dylib)$")
 

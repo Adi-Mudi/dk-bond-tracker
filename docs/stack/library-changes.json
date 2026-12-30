@@ -1,6 +1,6 @@
 {
  "id": "library-changes",
- "version": "0.1.0-dev.8+only-the-developer-approves",
+ "version": "0.1.0-dev.9+what-was-read-of-native-code",
  "date": "2026-12-30",
  "owner": "Claude (tech lead); approvals: the Developer",
  "rule": "A pull request that adds, raises or removes a part writes its record here; tools/stack/check_library_changes.py compares with feat and names the needed fields. Parts are: packages we name, plugins and packages of the Android build, tools, services and fonts of the register, and packages with native code that come along with others (came_along). A small step of a package without native code needs no record. A new part also needs its score table (decision-matrix.json) and its signed page (part-pages.json). A version younger than 7 days passes only with an entry in early_fixes for that one version, at most 14 days long. Parts proposed by an AI go the same way.",
@@ -70,7 +70,14 @@
   },
   "flutter_secure_storage": {
    "native_code": true,
-   "saved_data_or_sign_in": true
+   "saved_data_or_sign_in": true,
+   "read": {
+    "version": "11.2.0",
+    "by": "Claude (tech lead)",
+    "day": "2026-12-31",
+    "what": "all 21 Java files of its Android part, its manifest and its build file",
+    "result": "read: the key pair lies in the key store of Android, the values are locked with AES-GCM and lie in the private folder of the app. No network, no program start, no code loaded later, no permission. The log names entries and errors, never a value. With resetOnError it deletes entries that cannot be read; our app sets it to false (AppSettings.emptySecretsOnAFault). While it makes the first key pair, it sets the language of the app to English for a moment."
+   }
   },
   "flutter_secure_storage_platform_interface": {
    "native_code": false,
@@ -106,7 +113,14 @@
   },
   "local_auth": {
    "native_code": true,
-   "saved_data_or_sign_in": true
+   "saved_data_or_sign_in": true,
+   "read": {
+    "version": "3.0.4",
+    "by": "Claude (tech lead)",
+    "day": "2026-12-31",
+    "what": "all files of the package",
+    "result": "has none: it holds only Dart; the native part is local_auth_android, read in came_along"
+   }
   },
   "local_auth_platform_interface": {
    "native_code": false,
@@ -118,7 +132,15 @@
   },
   "mypy": {
    "native_code": true,
-   "saved_data_or_sign_in": false
+   "saved_data_or_sign_in": false,
+   "read": {
+    "version": "2.5.0",
+    "by": "Claude (tech lead)",
+    "day": "2026-12-31",
+    "what": "nothing",
+    "result": "not read: compiled Python",
+    "instead": "never in the app: it runs on GitHub and on this computer, from a file with a fixed checksum; every day its version is searched for known weaknesses, and who signed it is compared (config/scripts/check_origin.py)"
+   }
   },
   "openapi-schema-validator": {
    "native_code": false,
@@ -126,7 +148,14 @@
   },
   "path_provider": {
    "native_code": true,
-   "saved_data_or_sign_in": false
+   "saved_data_or_sign_in": false,
+   "read": {
+    "version": "2.1.7",
+    "by": "Claude (tech lead)",
+    "day": "2026-12-31",
+    "what": "all files of the package",
+    "result": "has none: it holds only Dart; the native part is jni and path_provider_android, read in came_along"
+   }
   },
   "pytest": {
    "native_code": false,
@@ -142,19 +171,50 @@
   },
   "pyyaml": {
    "native_code": true,
-   "saved_data_or_sign_in": false
+   "saved_data_or_sign_in": false,
+   "read": {
+    "version": "6.0.3",
+    "by": "Claude (tech lead)",
+    "day": "2026-12-31",
+    "what": "nothing",
+    "result": "not read: C, the reader libyaml",
+    "instead": "never in the app: it runs on GitHub and on this computer, from a file with a fixed checksum; every day its version is searched for known weaknesses, and who signed it is compared (config/scripts/check_origin.py)"
+   }
   },
   "ruff": {
    "native_code": true,
-   "saved_data_or_sign_in": false
+   "saved_data_or_sign_in": false,
+   "read": {
+    "version": "0.17.7",
+    "by": "Claude (tech lead)",
+    "day": "2026-12-31",
+    "what": "nothing",
+    "result": "not read: a large Rust program",
+    "instead": "never in the app: it runs on GitHub and on this computer, from a file with a fixed checksum; every day its version is searched for known weaknesses, and who signed it is compared (config/scripts/check_origin.py)"
+   }
   },
   "schemathesis": {
    "native_code": true,
-   "saved_data_or_sign_in": false
+   "saved_data_or_sign_in": false,
+   "read": {
+    "version": "4.36.1",
+    "by": "Claude (tech lead)",
+    "day": "2026-12-31",
+    "what": "nothing",
+    "result": "not read: its Rust part is the package jsonschema-rs, in came_along",
+    "instead": "never in the app: it runs on GitHub and on this computer, from a file with a fixed checksum; every day its version is searched for known weaknesses, and who signed it is compared (config/scripts/check_origin.py)"
+   }
   },
   "serious_python": {
    "native_code": true,
-   "saved_data_or_sign_in": false
+   "saved_data_or_sign_in": false,
+   "read": {
+    "version": "6.1.4",
+    "by": "Claude (tech lead)",
+    "day": "2026-12-31",
+    "what": "all files of the package",
+    "result": "has none: it holds only Dart; the native part is serious_python_android, read in came_along"
+   }
   },
   "waitress": {
    "native_code": false,
@@ -392,15 +452,18 @@
   },
   "io.flutter:arm64_v8a_release": {
    "what": "the Flutter engine, in the app",
-   "read": "read 2026-12-30: too large to read; it comes from the makers of Flutter, fixed by the Flutter commit and its checksum"
+   "read": "not read: millions of lines, too large for us",
+   "instead": "it comes only from the server of its makers, fixed by the Flutter commit and its checksum; known weaknesses are searched every day; Android gives the app only the rights in its manifest, and those are compared with the finished app"
   },
   "io.flutter:flutter_embedding_release": {
    "what": "the Flutter engine, in the app",
-   "read": "read 2026-12-30: too large to read; it comes from the makers of Flutter, fixed by the Flutter commit and its checksum"
+   "read": "not read: millions of lines, too large for us",
+   "instead": "it comes only from the server of its makers, fixed by the Flutter commit and its checksum; known weaknesses are searched every day; Android gives the app only the rights in its manifest, and those are compared with the finished app"
   },
   "io.flutter:x86_64_release": {
    "what": "the Flutter engine, in the app",
-   "read": "read 2026-12-30: too large to read; it comes from the makers of Flutter, fixed by the Flutter commit and its checksum"
+   "read": "not read: millions of lines, too large for us",
+   "instead": "it comes only from the server of its makers, fixed by the Flutter commit and its checksum; known weaknesses are searched every day; Android gives the app only the rights in its manifest, and those are compared with the finished app"
   },
   "jni": {
    "what": "C, in the app: lets Dart call Android; comes with path_provider",

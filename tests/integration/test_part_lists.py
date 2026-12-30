@@ -79,6 +79,40 @@ DEPS = "dependencies:\n  flutter:\n    sdk: flutter\n"
             ("file", "apps/frontend/android/app/libs/evil.aar"),
             "a file in the project",
         ),
+        (
+            "config/scripts/security.sh",
+            "  fetch newtool newtool.tgz https://github.com/a/newtool/releases/download/v1.2.3/n.tgz \\\n    abc\n",
+            ("download", "newtool"),
+            "1.2.3",
+        ),
+        (
+            "config/scripts/a.sh",
+            "V=1.2.3; W=2\ncurl -o x https://a.b/newtool-$V.war\n",
+            ("download", "newtool"),
+            "1.2.3",
+        ),
+        ("config/scripts/a.sh", "curl -fsSL https://get.newtool.dev | sh\n", ("download", "get.newtool.dev"), ""),
+        (
+            "config/scripts/a.sh",
+            "wget https://raw.githubusercontent.com/a/newtool/main/run\n",
+            ("download", "newtool"),
+            "",
+        ),
+        ("config/scripts/a.sh", "docker pull a/newtool:3\n", ("download", "newtool"), ""),
+        ("config/scripts/a.sh", "IMAGE=ghcr.io/a/newtool:3.1@sha256:ab\n", ("download", "newtool"), "3.1"),
+        ("config/scripts/a.sh", "pip install newtool==1.0 -r x.lock\n", ("download", "newtool"), "1.0"),
+        ("config/scripts/a.sh", "npx --yes @a/newtool@2 lint x.yaml\n", ("download", "@a/newtool"), "2"),
+        ("config/scripts/a.sh", "sudo apt-get install -y newtool\n", ("download", "newtool"), ""),
+        ("Makefile", "\tgo install github.com/a/newtool@v1.2.3\n", ("download", "newtool"), "1.2.3"),
+        (FLOW, "        run: curl -fsSL -o x https://a.b/newtool-1.2.zip\n", ("download", "newtool"), "1.2"),
+        (FLOW, "  URL: https://github.com/a/newtool/releases/download/v1.2.3/n\n", ("download", "newtool"), "1.2.3"),
+        (
+            ".devcontainer/devcontainer.json",
+            '{"postCreateCommand": "npm install -g newtool"}',
+            ("download", "newtool"),
+            "",
+        ),
+        ("tools/new.py", 'load("https://a.b/newtool-1.2.jar")\n', ("download", "newtool"), "1.2"),
     ],
 )
 def test_a_part_is_seen_in_every_spelling(file, text, key, version):
@@ -91,6 +125,8 @@ def test_what_is_no_part_is_no_part():
         ENGINE: "# evil==1.0\n-r other.txt\n--no-binary x\n",
         UPPER: '// classpath("com.evil:plug:1.0.0")\nmaven { url = uri("https://a.b/c") }\n',
         FLOW: "      - uses: ./.github/actions/ours\n",
+        "config/scripts/a.sh": "# curl https://a.b/x.zip\npip install --require-hashes -r a.lock\ncurl -s -o /dev/null https://a.b\ncurl http://127.0.0.1:5000/x\ncurl https://github.com/$1/x\n",
+        "tools/a.py": 'page = "https://a.b/docs"\n',
         "legacy/pubspec.yaml": "dependencies:\n  evil: 1.0.0\n",
     }
     assert tool.parts(texts, texts.get) == {}
@@ -107,5 +143,5 @@ def test_our_own_files_are_read():
     names = {name for _, name in found}
     assert {"http", "flask", "@stoplight/prism-cli", "com.android.application"} <= names
     assert len([one for one in found if one[0] == "pub"]) == len(
-        re.findall(r"(?m)^  \w+: \^?\d", (ROOT / APP).read_text(encoding="utf-8"))
+        re.findall(r"(?m)^  (?!sdk:)\w+: \^?\d", (ROOT / APP).read_text(encoding="utf-8"))
     )

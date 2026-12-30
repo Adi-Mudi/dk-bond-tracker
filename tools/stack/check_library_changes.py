@@ -39,6 +39,8 @@ import part_lists
 ROOT = Path(__file__).resolve().parents[2]
 RECORD = "docs/stack/library-changes.json"
 REGISTER = "docs/stack/stack-register.json"
+OTHER_NAMES = {"zaproxy": "OWASP ZAP", "python": "CPython"}  # the file or image has another name than the part
+READ = ("version", "by", "day", "what", "result")
 PACKAGES = {"pub", "pypi"}   # these stand in `libraries`, with native code and saved data
 ANDROID = "apps/frontend/android/gradle/verification-metadata.xml"
 NODE = "config/settings/api-tools/package-lock.json"
@@ -111,8 +113,10 @@ def unknown(known, name, text):
 
 
 def direct(read, files):
-    """Every part that one of our files names, in whatever form (part_lists.py)."""
-    return part_lists.parts(files, read)
+    """Every part that one of our files names, in whatever form (part_lists.py). A download of the register is that part."""
+    known = {c["name"].lower() for c in json.loads(read(REGISTER) or '{"components": []}')["components"]}
+    found = part_lists.parts(files, read)
+    return {key: version for key, version in found.items() if key[0] != "download" or OTHER_NAMES.get(key[1], key[1]).lower() not in known}
 
 
 def others(read, mine):
@@ -146,10 +150,14 @@ def file_gaps(record, packages, today):
     out = [f"{name} is missing in libraries" for _, name in sorted(packages) if name not in record["libraries"]]
     for name, one in record["came_along"].items():
         out += [f"{name} in came_along: {key} is empty" for key in ("what", "read") if len(str(one.get(key) or "")) < 10]
+        if re.search(r"not read|too large", str(one.get("read"))) and not one.get("instead"):
+            out.append(f"{name} in came_along: it was not read, so say in instead what protects us")
     out += [f"{name} stands in libraries, but no manifest names it" for name in record["libraries"] if name not in {n for _, n in packages}]
     for one in record["libraries"].items():
-        if set(one[1]) != {"native_code", "saved_data_or_sign_in"}:
+        if set(one[1]) - {"read"} != {"native_code", "saved_data_or_sign_in"}:
             out.append(f"{one[0]}: say native_code and saved_data_or_sign_in, yes or no")
+        elif one[1]["native_code"]:
+            out += read_gaps(one[0], one[1].get("read") or {}, {v for (_, name), v in packages.items() if name == one[0]})
     last = max((day(r["date"]) for r in record["reviews"]), default=None)
     if not last or (today - last).days > EVERY:
         out.append(f"the list was not reviewed in the last {EVERY} days")
@@ -163,6 +171,18 @@ def file_gaps(record, packages, today):
             out.append(f"early fix {one['package']}: only the Developer approves it")
         elif not day(one["from"]) or not day(one["until"]) or not 0 <= (day(one["until"]) - day(one["from"])).days <= LONGEST:
             out.append(f"early fix {one['package']}: at most {LONGEST} days")
+    return out
+
+
+def read_gaps(name, read, versions):
+    """Native code: which version was read, by whom, when, what and with which result; or honestly not, and what helps instead."""
+    out = [f"{name}: read says no {key}" for key in READ if not read.get(key)]
+    if not out and read["version"] not in versions:
+        out.append(f"{name}: its native code was read in {read['version']}, in use is {', '.join(sorted(versions))}")
+    if not out and (not day(read["day"]) or not re.match(r"(read|not read|has none): \S", read["result"])):
+        out.append(f"{name}: the day is a day, and the result starts with read:, not read: or has none:")
+    if str(read.get("result", "")).startswith("not read") and not read.get("instead"):
+        out.append(f"{name}: its native code was not read, so say in instead what protects us")
     return out
 
 
