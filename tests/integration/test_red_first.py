@@ -50,6 +50,12 @@ def test_a_test_that_was_green_before_is_refused(project):
     assert "green on the old code too" in red.problems(root, base, "python")[0]
 
 
+def test_a_test_that_lacks_a_file_in_a_clean_copy_proves_nothing(project):
+    root, base, commit = project
+    commit("fix: add adds", code=GOOD, test="import missing_part\n\n\ndef test_add():\n    assert missing_part\n")
+    assert "red on the repaired code too" in red.problems(root, base, "python")[0]
+
+
 def test_a_repair_without_a_test_is_refused_for_every_kind(project):
     root, base, commit = project
     commit("fix: add adds", code=GOOD)

@@ -131,7 +131,11 @@ def test_a_standard_change_holds_no_app_code():
     assert "no standard change" in pull(way, files=["docs/planning/locks/x.json"])[0]
     assert "no standard change" in pull(way, files=["docs/planning/dk_bond_tracker_global_prd_20261130.json"])[0]
     assert "no standard change" in pull(way, files=["docs/planning/feature-inventory.csv"])[0]
+    for rule in ("tools/stack/check_stack.py", "Makefile", "AGENTS.md", ".agents/guards/run.py", "docs/source-policy.json",
+                 "docs/build/change-rules.json", "apps/frontend/assets/a.png", "design/frontend/themes.md", "tests/conftest.py"):
+        assert any("no standard change" in one for one in pull(way, files=[rule])), rule
     assert pull(way, files=["docs/README.md"]) == []
+    assert pull(way, files=["tests/integration/test_change.py", "docs/user/watchlist.md"]) == []
     assert pull(way, files=["apps/backend/requirements.txt", "apps/frontend/pubspec.lock"]) == []
 
 
@@ -148,9 +152,35 @@ def test_what_users_see_gets_a_line_in_the_changelog():
 
 
 def test_a_repair_brings_its_test():
-    repair = {"Kind": "Repair of a mistake"}
-    assert "test that shows the mistake" in pull(repair)[0]
-    assert pull(repair, files=["apps/backend/tests/unit/test_x.py"]) == []
+    repair, fix = {"Kind": "Repair of a mistake"}, [commit(text="fix(watchlist): the next payment is right (#570)")]
+    assert "test that shows the mistake" in pull(repair, fix)[0]
+    assert "test that shows the mistake" in pull(repair, fix, files=["tests/integration/README.md"])[0]
+    assert pull(repair, fix, files=["apps/backend/tests/unit/test_x.py"]) == []
+    hidden = [commit(text="refactor(watchlist): the next payment (#570)")]
+    told = pull(repair | {"Users are told": "No, inside"}, hidden, files=["apps/backend/tests/unit/test_x.py"])
+    assert "has a fix commit" in told[0]
+
+
+def test_the_moment_when_the_approval_was_typed_counts():
+    start = datetime(2027, 1, 5, 9, 0, tzinfo=change.INDIA)
+    late = datetime(2027, 1, 6, 18, 0, tzinfo=change.INDIA)
+    empty = body(**{change.DATE: ""})
+    assert change.written(GOOD, [(start, body())]) == start
+    assert change.written(GOOD, [(start, empty), (late, body())]) == late
+    assert change.written(GOOD, [(start, empty)]) is None
+    told = change.pull_gaps(GOOD, 570, [commit(day=6, hour=12)], ["a"], "", start, late)
+    assert "after the first commit" in told[0]
+    assert change.pull_gaps(GOOD, 570, [commit(day=6, hour=12)], ["a"], "", start, start) == []
+
+
+def test_no_app_code_for_a_postponed_feature():
+    matrix = "ID,Status\nFEAT-238,Deferred\n"
+    named = [commit(text="feat(sync): FEAT-238 fetch alone (#570)")]
+    app = ["apps/backend/src/features/sync/round.py"]
+    assert "is postponed in the matrix" in change.deferred_gaps(GOOD, 570, matrix, matrix, named, app)[0]
+    assert "is postponed" in change.deferred_gaps(GOOD | {change.ROW: "FEAT-238"}, 570, matrix, matrix, [commit()], app)[0]
+    assert change.deferred_gaps(GOOD, 570, matrix, matrix, named, ["docs/specs/FEAT-238.md"]) == []
+    assert change.deferred_gaps(GOOD, 570, matrix, matrix, [commit()], app) == []
 
 
 def test_size_s_never_changes_contract_or_database():
@@ -180,12 +210,13 @@ def lines(path, *text):
     "patch",
     [
         lines("design/db/governance/classification.json", "+app_settings,phone_number,confidential,yes,typed by the owner"),
+        lines("design/db/governance/classification.json", '+  ["owner", "phone_number", "restricted", "yes", "typed"],'),
         lines("docs/planning/security-requirements.md", "+| SEC-99 | the app asks twice |"),
         "--- /dev/null\n+++ b/apps/frontend/lib/core/storage/second_lock.dart\n+x",
         "--- /dev/null\n+++ b/apps/backend/src/features/portfolio/checkout.py\n+x",
         "+        - createTable:",
     ],
-    ids=["personal data", "safety requirement", "safety file", "payment step", "table by Liquibase"],
+    ids=["personal data", "personal data as a record", "safety requirement", "safety file", "payment step", "table by Liquibase"],
 )
 def test_new_personal_data_safety_or_payment_is_size_l(patch):
     for size in ("S", "M"):
@@ -227,6 +258,13 @@ def merged(number, text, files=(), day=4):
 def one_record(files, patch):
     """Stands for docs/build/change-rules.json: code of the engine needs docs/x.json."""
     return [] if "docs/x.json" in files or not any(f.startswith("apps/") for f in files) else ["docs/x.json"]
+
+
+def test_the_days_of_all_pull_requests_of_one_issue_count():
+    pulls = [merged(571, "Closes #570", day=4), merged(572, "Closes #570", day=5)]
+    assert "work on 2 days in 2 pull requests, size S" in after(pulls, body(Size="S"), 5)[0]
+    assert after(pulls, body(Size="M"), 5) == []
+    assert after([one | {"day": date(2027, 1, 4)} for one in pulls], body(Size="S"), 5) == []
 
 
 def after(pulls, issue_body, day, finished=True):

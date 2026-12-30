@@ -1,7 +1,7 @@
 {
  "id": "backend-settings",
  "kind": "settings_list",
- "version": "0.1.1+secrets-port-added",
+ "version": "0.1.2+switches-say-what-they-wait-for",
  "date": "2026-12-21",
  "checkpoint": "S10-L2-3.8",
  "rule": "the only list of settings and environment variables; apps/backend/.env.example is written from it by tools/be-design/gen_settings.py; the root .env.example names the release pipeline's secrets",
@@ -95,7 +95,8 @@
     "engine"
    ],
    "source": "config.py flag",
-   "meaning": "Drive backup feature (off until the proofs of SEC-P7 pass) · same in debug and release"
+   "meaning": "Drive backup feature (off until the proofs of SEC-P7 pass) · same in debug and release",
+   "waits_for": "FEAT-163, the backup to Google Drive: its code reads the switch"
   },
   {
    "name": "DEBUG_TOOLS",
@@ -110,7 +111,8 @@
     "engine"
    ],
    "source": "config.py flag",
-   "meaning": "debug-only commands (errors-detail 6.17) · on only in debug"
+   "meaning": "debug-only commands (errors-detail 6.17) · on only in debug",
+   "waits_for": "the first command that only a debug build has; none is built yet"
   },
   {
    "name": "BIND_HOST",

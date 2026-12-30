@@ -25,7 +25,18 @@ RULES = ROOT / "docs/build/change-rules.json"
 REASON = re.compile(r"^Records: none, ([a-z ]+?)(?:, read at ([0-9a-f]{7,40}))?\.?\s*$", re.M)
 NOTES = re.compile(r"<!--.*?-->", re.S)
 TESTS = ("apps/backend/tests/*", "apps/frontend/test/*", "apps/frontend/integration_test/*", "tests/*")
-RECORDS = ("docs/*", "design/*", "observability/*", "*.md")
+RECORDS = (
+    "docs/*",
+    "design/*",
+    "observability/*",
+    "*.md",
+    "contracts/changelog.json",
+    "contracts/errors.json",
+    "contracts/catalog.json",
+    "contracts/third_party_contract.json",
+    "apps/backend/.env.example",
+)
+FEATURE = re.compile(r"\bFEAT-\d{3}\b")
 IMPORT = re.compile(r"\s*(?:(?:from \S+ )?import .*[^(,]|import '[^']*'.*;|)\s*$")
 MERGE = re.compile(r"^Merge pull request #(\d+) ")
 RELEASE = re.compile(r"[0-9a-f]+ chore\(release\): \d")
@@ -84,24 +95,51 @@ def only_imports(changed):
     return bool(changed) and all(IMPORT.match(line[1:]) for line in changed)
 
 
-def met(book, files, patch):
-    """The rules that this change meets: the code, and the changed records of each group."""
+def joined(patch):
+    """The changed lines of each file; a call that is cut after its bracket stands together with its next line."""
+    out, name, last = {}, "", ""
+    for line in patch.splitlines():
+        if line.startswith("diff --git "):
+            name, last = line.rpartition(" b/")[2], ""
+        elif line[:1] in "+- " and not line.startswith(("+++ ", "--- ")):
+            text = line[1:]
+            if line[0] != " ":
+                out.setdefault(name, []).append(text)
+            if last.rstrip().endswith("(") and line[0] != " ":
+                out[name].append(last.rstrip() + text.strip())
+            last = text
+    return out
+
+
+def met(book, files, patch, features=None):
+    """The rules that this change meets: the code, and the changed records of each group.
+    features: the numbers that its commits name; a criterion of another feature does not count."""
+    whole = joined(patch)
     lines, out = lines_of(patch), {}
     moved = {f for f in files if only_imports(lines.get(f))}
     for rule in book["rules"]:
         code = [f for f in files if fits(f, rule["when"]) and f not in moved]
         if "lines" in rule:
-            code = [f for f in code if any(re.search(rule["lines"], line) for line in lines.get(f, []))]
+            code = [f for f in code if any(re.search(rule["lines"], line) for line in whole.get(f, []))]
         if code:
-            out[rule["id"]] = (code, [[f for f in files if counts(f, group, lines)] for group in rule["records"]])
+            out[rule["id"]] = (
+                code,
+                [[f for f in files if counts(f, group, lines, features)] for group in rule["records"]],
+            )
     return out
 
 
-def counts(path, group, lines):
+def counts(path, group, lines, features=None):
     """Is it a record of this group, and did a line with a number change where the group asks for one?"""
     if not fits(path, group["one_of"]):
         return False
-    return "numbers" not in group or any(re.search(group["numbers"], line) for line in lines.get(path, []))
+    if "numbers" not in group:
+        return True
+    changed = [line for line in lines.get(path, []) if re.search(group["numbers"], line)]
+    if features is None:
+        return bool(changed)
+    of_file = FEATURE.search(path)
+    return any(({of_file[0]} if of_file else set(FEATURE.findall(line)[:1])) & features for line in changed)
 
 
 def reason_gaps(book, given, head, files, changed, subjects):
@@ -112,23 +150,29 @@ def reason_gaps(book, given, head, files, changed, subjects):
     out = []
     if not commit or not head.startswith(commit):
         out.append(f'the reason was not given for the newest commit: end the line with "read at {head[:7]}"')
-    app = [f for f in files if fits(f, book["production"])]
+    app = [f for f in files if fits(f, book["production"]) and not fits(f, book["not_in_the_app"])]
     if reason != "no visible change" and app:
         out.append(f'"{reason}" is not true: {app[0]} belongs to the app')
     if reason == "record typo only" and (code := [f for f in files if not fits(f, RECORDS)]):
         out.append(f'"{reason}" is not true: {code[0]} is no record')
     if reason == "no visible change":
+        visible = [
+            f
+            for f in files
+            if f.startswith(("contracts/openapi", "contracts/paths/", "contracts/schemas/", "db/on-device/v"))
+        ]
+        out += [f'"{reason}" is not true: {f} is the contract or the database' for f in visible]
         out += [f'"{reason}" is not true: the old test {f} was changed' for f in changed if fits(f, TESTS)]
         out += [f'"{reason}" is not true: {s}' for s in subjects if re.match(r"feat\b", s)]
     return out
 
 
-def missing(book, files, patch):
+def missing(book, files, patch, features=None):
     """Every group of records that did not change with its code."""
     rules = {rule["id"]: rule for rule in book["rules"]}
     return [
         f"{code[0]} changed, its record did not: {' or '.join(group['one_of'])} ({rules[name]['why']})"
-        for name, (code, found) in met(book, files, patch).items()
+        for name, (code, found) in met(book, files, patch, features).items()
         for group, records in zip(rules[name]["records"], found, strict=True)
         if not records
     ]
@@ -146,7 +190,9 @@ def change_gaps(book, pull, files, patch, changed, subjects):
         return reason_gaps(book, given[0], head, files, changed, subjects)
     if "no-docs" in labels:
         return ['the label no-docs needs its reason in the text: "Records: none, tests only, read at 1a2b3c4"']
-    return [] if "emergency" in labels else missing(book, files, patch)
+    if "emergency" in labels:
+        return []
+    return missing(book, files, patch, {n for one in subjects for n in FEATURE.findall(one)})
 
 
 def late_gaps(pull, files, code_of):
@@ -177,7 +223,7 @@ def work(base, head):
     files = run("git", "diff", "--name-only", f"{base}...{head}").splitlines()
     changed = run("git", "diff", "--name-only", "--diff-filter=MDR", f"{base}...{head}").splitlines()
     subjects = run("git", "log", "--no-merges", "--format=%s", f"{base}..{head}").splitlines()
-    return files, run("git", "diff", "--unified=0", f"{base}...{head}"), changed, subjects
+    return files, run("git", "diff", "--unified=1", f"{base}...{head}"), changed, subjects
 
 
 def check_pull(book, number, base):

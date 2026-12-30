@@ -1,7 +1,7 @@
 {
  "id": "change-rules",
  "title": "This code changes, so this record changes in the same pull request",
- "version": "0.1.0-dev.3+the-rule-of-the-jobs",
+ "version": "0.1.0-dev.4+the-record-of-the-same-feature",
  "date": "2026-12-30",
  "owner": "Claude (tech lead); signed by the Developer",
  "rule": "config/scripts/check_records.py reads this file. In a path, * stands for any text, also for folders. \"records\" is a list of groups: each group needs one changed file. In a group with \"numbers\", a changed line of that file must hold such a number, so a criterion or a test case really changed. New code folders get their row here in the same pull request.",
@@ -14,18 +14,31 @@
  },
  "reason_form": "In the text of the pull request: \"Records: none, tests only, read at 1a2b3c4\", and the label no-docs on it. The last part is the newest commit; after a new push it is written again.",
  "production": [
-  "apps/backend/src/*",
-  "apps/frontend/lib/*",
-  "apps/frontend/android/*",
-  "apps/frontend/assets/*",
-  "apps/frontend/pubspec.*",
-  "apps/backend/requirements*",
+  "apps/*",
+  "config/scripts/build_android.sh",
   "contracts/openapi.yaml",
   "contracts/paths/*",
   "contracts/schemas/*",
   "contracts/shared/*",
   "db/on-device/*",
   "config/settings/*"
+ ],
+ "not_in_the_app": [
+  "apps/backend/tests/*",
+  "apps/frontend/test/*",
+  "apps/frontend/integration_test/*",
+  "apps/frontend/android/app/src/androidTest/*",
+  "apps/*README.md",
+  "apps/backend/.env.example",
+  "apps/backend/.importlinter*.ini",
+  "apps/backend/run_dev.py",
+  "apps/backend/requirements-dev.*",
+  "apps/frontend/.gitignore",
+  "apps/frontend/.metadata",
+  "apps/frontend/analysis_options.yaml",
+  "apps/frontend/dart_test.yaml",
+  "config/settings/api-tools/*",
+  "config/settings/security/*"
  ],
  "code": [
   "apps/backend/src/*",
@@ -285,7 +298,7 @@
    "when": [
     "apps/backend/src/*.py"
    ],
-   "lines": "^[+-].*(?:log\\.event\\(\\s*\\\"\\w+\\\"|threading\\.Thread\\()",
+   "lines": "log\\.event\\(\\s*\\\"\\w+\\\"|threading\\.Thread\\(|(?<!class )\\bJob\\(",
    "records": [
     {
      "one_of": [
@@ -308,10 +321,13 @@
      "one_of": [
       "config/README.md",
       "config/env/README.md",
-      "docs/stack/*",
       "docs/planning/interface-requirements.md",
       "docs/planning/security-requirements.md",
-      "design/*"
+      "docs/security/supply-chain.json",
+      "design/backend/settings.json",
+      "design/backend/runtime-config/*",
+      "design/frontend/tokens.json",
+      "docs/stack/lock-record.json"
      ]
     }
    ],
@@ -398,7 +414,9 @@
     "apps/backend/requirements*",
     "apps/backend/pyproject.toml",
     "apps/backend/constraints-android.txt",
-    "apps/backend/python-android.sha256"
+    "apps/backend/python-android.sha256",
+    "apps/frontend/.flutter-version",
+    "apps/frontend/l10n.yaml"
    ],
    "records": [
     {
@@ -489,14 +507,18 @@
    "records": [
     {
      "one_of": [
-      "observability/runbooks/*",
+      "observability/runbooks/*"
+     ]
+    },
+    {
+     "one_of": [
       "observability/observability-design.json",
       "observability/telemetry-plan.json",
       "observability/dashboards/*"
      ]
     }
    ],
-   "why": "the steps to follow when it rings"
+   "why": "the steps to follow when it rings, and the page that shows its value"
   },
   {
    "id": "words",
@@ -511,7 +533,7 @@
      ]
     }
    ],
-   "why": "both lists are written together"
+   "why": "both lists are written together; gen_glossary.py --check in make check stops a stale or wrong list"
   }
  ],
  "without_a_rule": {
@@ -529,7 +551,7 @@
   "tools": "our own programs have the rule \"scripts\"; the kit is replaced as a whole"
  },
  "not_here": {
-  "feature flag": "the app has none (design/deployment/deployment-design.json)",
+  "feature flag": "the two switches DRIVE_BACKUP and DEBUG_TOOLS stand in design/backend/settings.json, rule \"start-settings\"",
   "message queue": "none; the jobs of the engine write events, rule \"events\"",
   "docs/security/access.json": "one owner, one role: the access rules stand in design/security/roles.json, rule \"access\""
  },

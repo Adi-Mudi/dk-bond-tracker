@@ -81,20 +81,22 @@ NOTES = re.compile(r"<!--.*?-->", re.S)
 LOCK_FILE = re.compile(r"(^|/)locks/|(^|/)(?!package-lock)[^/]*lock[^/]*\.(json|md)$|LOCK_REGISTRY", re.I)
 CONTRACT = ("contracts/openapi", "contracts/schemas/", "contracts/paths/", "contracts/shared")
 DATABASE = "db/on-device/"
-NOT_STANDARD = (
-    "apps/backend/src/",
-    "apps/frontend/lib/",
-    "apps/frontend/android/",
-    "config/",
-    ".github/",
-    *CONTRACT,
-    DATABASE,
-    "docs/planning/feature-inventory.csv",
-    "docs/specs/FEAT-",
+# A standard change was approved as a kind: only these files. Whatever is not in the list needs an approval.
+STANDARD = re.compile(
+    r"^docs/(?:user|onboarding|reviews|stack|build/features)/"  # documents that set no rule
+    r"|^(?:docs/(?:[\w-]+/)*)?README\.md$|^CHANGELOG\.md$"
+    r"|^apps/backend/(?:requirements[\w.-]*|constraints-android\.txt)$|^apps/frontend/pubspec\.(?:yaml|lock)$"
+    r"|^apps/frontend/android/(?:app/gradle\.lockfile|gradle/verification-metadata\.xml)$"
+    r"|^config/settings/api-tools/package(?:-lock)?\.json$"
 )
-WISHES = re.compile(r"^docs/planning/[^/]*(?:_prd_|_rtm_|_psrs_)[^/]*\.json$|^docs/planning/[a-z-]*requirements\.md$")
 MATRIX = "docs/planning/traceability-matrix.csv"
 TESTS = ("apps/backend/tests/", "apps/frontend/test/", "apps/frontend/integration_test/", "tests/")
+A_TEST = re.compile(
+    r"(?:^|/)(?:test_[^/]*\.py|[^/]*_test\.dart)$"
+)  # a page or a picture in a test folder shows no mistake
+APP = ("apps/backend/src/", "apps/frontend/lib/", "apps/frontend/android/", *CONTRACT, DATABASE)
+FEATURE = re.compile(r"\bFEAT-\d{3}\b")
+PERSONAL = re.compile(r'^\s*\[?\s*"?([\w*]+)"?\s*,\s*"?([\w*]+)"?\s*,\s*"?\w+"?\s*,\s*"?yes\b')
 TRIGGERS = {
     "a new page": re.compile(r"^\+\+\+ b/apps/frontend/lib/.*_page\.dart$"),
     "a new operation": re.compile(r"^\+\s*\"?operationId\"?:"),
@@ -149,6 +151,21 @@ def moment_of(form):
         return None
 
 
+def is_test(path):
+    return path.startswith(TESTS) and bool(A_TEST.search(path))
+
+
+def written(form, revisions):
+    """When the approval was really typed into the issue: the first revision that holds all of its parts and its time.
+    revisions: (moment, text), the oldest first; GitHub keeps every one."""
+    for moment, text in revisions:
+        then = answers(text)
+        whole = all(not said_nothing(then.get(name, "")) for name in APPROVAL)
+        if whole and then.get(DATE) == form.get(DATE):
+            return moment
+    return None
+
+
 def form_gaps(form, rows):
     """What is missing in the form of an issue, before any code."""
     out = [f'"{name}" is empty' for name in FIELDS if form.get(name, "").lower() in EMPTY]
@@ -193,8 +210,8 @@ def new_things(patch):
             found.setdefault("a new setting", set()).update(SETTING_NAME.findall(text))
         if name == "docs/planning/security-requirements.md":
             found.setdefault("a new safety control", set()).update(SAFETY.findall(text))
-        if name == "design/db/governance/classification.json" and ",yes" in text:
-            found.setdefault("a new kind of personal data", set()).add(",".join(text.split(",")[:2]))
+        if name.startswith("design/db/governance/classification.") and (row := PERSONAL.match(text)):
+            found.setdefault("a new kind of personal data", set()).add(row.groups())
     return {kind for kind, names in seen["+"].items() if names - seen["-"].get(kind, set())}
 
 
@@ -226,8 +243,8 @@ def deferred(text):
     return {row["ID"] for row in csv.DictReader(text.splitlines()) if row["Status"] == "Deferred"}
 
 
-def deferred_gaps(form, number, before, after):
-    """A row leaves Deferred only with its number and its approval in the issue."""
+def deferred_gaps(form, number, before, after, commits=(), files=()):
+    """A row leaves Deferred only with its number and its approval in the issue, and no app code is written while it stands there."""
     way = form.get("Way", "").split(":")[0]
     out = []
     for row in sorted(deferred(before) - deferred(after)):
@@ -235,6 +252,13 @@ def deferred_gaps(form, number, before, after):
             out.append(f'{row} was postponed and is not any more: name it in "{ROW}" of #{number}')
         elif way == "Standard" or not moment_of(form):
             out.append(f"{row} was postponed: it starts only with the approval of the Developer in #{number}")
+    if code := [f for f in files if f.startswith(APP)]:
+        said = {n for one in commits for n in FEATURE.findall(one["text"].splitlines()[0])}
+        said |= set(FEATURE.findall(form.get(ROW, "")))
+        out += [
+            f"{row} is postponed in the matrix, but {code[0]} is written for it: take it out of Deferred first"
+            for row in sorted(said & deferred(after))
+        ]
     return out
 
 
@@ -248,8 +272,8 @@ def label_gaps(form, number, labels):
     ]
 
 
-def pull_gaps(form, number, commits, files, patch, opened=None):
-    """The pull request against the filled form of its issue. opened: when GitHub got the issue."""
+def pull_gaps(form, number, commits, files, patch, opened=None, typed=None):
+    """The pull request against the filled form of its issue. opened: when GitHub got the issue; typed: its approval."""
     out = []
     way = form.get("Way", "").split(":")[0]
     for one in commits:
@@ -259,12 +283,16 @@ def pull_gaps(form, number, commits, files, patch, opened=None):
         out += [
             f"{f} is no standard change: it needs an approval"
             for f in files
-            if f.startswith(NOT_STANDARD) or WISHES.match(f) or LOCK_FILE.search(f)
+            if not (STANDARD.search(f) or is_test(f)) or LOCK_FILE.search(f)
         ]
     first, approved = min((c["at"] for c in commits), default=None), moment_of(form)
     if way != "Standard" and first and approved and first < approved:
         out.append(
             f"the first commit is of {first:%Y-%m-%d %H:%M %z}, the approval of {form[DATE]}: approval comes first"
+        )
+    if way != "Standard" and first and typed and first < typed:
+        out.append(
+            f"the approval was typed into #{number} at {typed.astimezone(INDIA):%Y-%m-%d %H:%M}, after the first commit"
         )
     if first and opened and first < opened:
         out.append(f"the first commit is older than #{number}: the issue comes first")
@@ -284,8 +312,11 @@ def pull_gaps(form, number, commits, files, patch, opened=None):
             out.append(
                 f"users are told, so one feat, fix or perf subject names #{number}: it becomes the line of CHANGELOG.md"
             )
-    if form.get("Kind") == "Repair of a mistake" and way != "Emergency" and not any(f.startswith(TESTS) for f in files):
-        out.append("a repair brings the test that shows the mistake")
+    if form.get("Kind") == "Repair of a mistake":
+        if way != "Emergency" and not any(is_test(f) for f in files):
+            out.append("a repair brings the test that shows the mistake")
+        if not any(re.match(r"fix\b", c["text"]) for c in commits):
+            out.append("a repair has a fix commit: its test is then run on the code before it (check_red_first.py)")
     return out + size_gaps(form.get("Size", "").split(":")[0], files, patch, len({c["day"] for c in commits}))
 
 
@@ -326,7 +357,12 @@ def after_gaps(pulls, issues, today, missing):
         naming = [p for p in pulls if re.search(rf"(?<!\w)#{number}\b", p["body"] or "")]
         if issue["finished"] and not done:
             out.append(f"issue #{number} was closed as done, but no merged pull request closes it")
-        tested = any(f.startswith(TESTS) for p in naming for f in p["files"])
+        tested = any(is_test(f) for p in naming for f in p["files"])
+        size, days = form.get("Size", "").split(":")[0], {d for p in done for d in p.get("days", [p["day"]])}
+        if len(days) > DAYS.get(size, len(days)):
+            out.append(
+                f"issue #{number}: work on {len(days)} days in {len(done)} pull requests, size {size} has at most {DAYS[size]}"
+            )
         emergency = form.get("Way", "").startswith("Emergency")
         if issue["finished"] and form["Kind"] == "Repair of a mistake" and not emergency and done and not tested:
             out.append(f"issue #{number}: the repair has no test")
@@ -355,6 +391,19 @@ def work(base, head):
     return commits, files, run("git", "diff", "--unified=0", f"{base}...{head}")
 
 
+def revisions_of(number, body, created):
+    """Every text that this issue had, the oldest first."""
+    owner, name = REPO.split("/")
+    ask = """query($o:String!,$n:String!,$i:Int!){repository(owner:$o,name:$n){issue(number:$i){
+     userContentEdits(first:100){nodes{editedAt diff}}}}}"""
+    told = json.loads(
+        run("gh", "api", "graphql", "-f", f"query={ask}", "-f", f"o={owner}", "-f", f"n={name}", "-F", f"i={number}")
+    )
+    edits = told["data"]["repository"]["issue"]["userContentEdits"]["nodes"]
+    known = [(datetime.fromisoformat(one["editedAt"]), one["diff"] or "") for one in edits]
+    return sorted(known) or [(created, body or "")]
+
+
 def check_issue(number):
     issue = github(f"repos/{REPO}/issues/{number}")
     if "pull_request" in issue:
@@ -380,9 +429,14 @@ def check_pull(number, base):
         return out
     start = run("git", "merge-base", base, "HEAD").strip()
     before, after = run("git", "show", f"{start}:{MATRIX}"), rt.text(ROOT / MATRIX)
-    out += deferred_gaps(form, issues[0], before, after)
+    commits, files, patch = work(base, "HEAD")
+    out += deferred_gaps(form, issues[0], before, after, commits, files)
     out += label_gaps(form, issues[0], {one["name"] for one in pull["labels"]})
-    return out + pull_gaps(form, issues[0], *work(base, "HEAD"), opened)
+    issue = github(f"repos/{REPO}/issues/{issues[0]}")
+    typed = written(form, revisions_of(issues[0], issue["body"], opened))
+    if typed is None and not form.get("Way", "").startswith("Standard"):
+        out.append(f"#{issues[0]}: no version of the issue holds the whole approval")
+    return out + pull_gaps(form, issues[0], commits, files, patch, opened, typed)
 
 
 def pages(path):
@@ -403,7 +457,10 @@ def check_after(today):
             merge = github(f"repos/{REPO}/pulls/{one['number']}")["merge_commit_sha"]
             commits, files, patch = work(f"{merge}^1", merge)
             day = datetime.fromisoformat(one["pull_request"]["merged_at"]).astimezone(INDIA).date()
-            pulls.append({"number": one["number"], "body": one["body"], "day": day, "files": files, "patch": patch})
+            days = {c["day"] for c in commits}
+            pulls.append(
+                {"number": one["number"], "body": one["body"], "day": day, "days": days, "files": files, "patch": patch}
+            )
             sizes.append((one["number"], linked(one["body"])[:1], commits))
     out = after_gaps(pulls, issues, today, lambda files, patch: missing(book, files, patch))
     for pull, (number, closes, commits) in zip(pulls, sizes, strict=True):

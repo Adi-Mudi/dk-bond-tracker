@@ -30,8 +30,10 @@ def pull_of(body="", labels=()):
     return {"body": body, "head": {"sha": HEAD}, "labels": [{"name": one} for one in labels]}
 
 
-def gaps(files, body="", patch="", changed=(), subjects=(), labels=None):
+def gaps(files, body="", patch="", changed=(), subjects=None, labels=None):
     found = labels if labels is not None else ["no-docs"] if "Records: none" in body else []
+    if subjects is None:  # commits that name every feature of the change
+        subjects = ["fix: " + " ".join(sorted(set(records.FEATURE.findall(" ".join([*files, patch])))))]
     return records.change_gaps(BOOK, pull_of(body, found), list(files), patch, list(changed), list(subjects))
 
 
@@ -81,6 +83,46 @@ def test_the_kit_rows_each_need_every_record():
     assert names["screen"] == names["database"] == 3
     assert names["guide"] == names["contract"] == names["websites"] == names["access"] == names["error-codes"] == names["start-settings"] == 2
     assert RULES["architecture"]["records"][0]["one_of"][0] == "docs/adr/*"
+
+
+def test_a_criterion_of_another_feature_does_not_count():
+    spec = "docs/specs/FEAT-237.md"
+    patch = patch_of(APP) + patch_of(spec, "+| FEAT-237.TC-1 | x |")
+    assert gaps([APP, spec], patch=patch, subjects=["fix(sync): FEAT-237 x"]) == []
+    assert "its record did not" in gaps([APP, spec], patch=patch, subjects=["fix(watchlist): FEAT-242 x"])[0]
+    assert "its record did not" in gaps([APP, spec], patch=patch, subjects=["fix(watchlist): x"])[0]
+
+
+def test_every_record_of_a_rule_is_known_as_a_record():
+    code = BOOK["code"] + BOOK["production"] + list(records.TESTS) + ["config/scripts/gen_*"]
+    for rule in BOOK["rules"]:
+        for one in records.named(rule):
+            path = one.replace("*", "x")
+            assert records.fits(path, records.RECORDS) or records.fits(path, code), one
+    assert records.late_gaps(pull_of("Closes #570"), ["contracts/errors.json"], {"570": "abc"})
+    assert records.late_gaps(pull_of("Closes #570"), ["apps/backend/.env.example"], {"570": "abc"})
+
+
+@pytest.mark.parametrize("name", ["apps/frontend/.flutter-version", "apps/backend/python-android.sha256", "apps/frontend/l10n.yaml"])
+def test_what_decides_the_built_app_belongs_to_the_app(name):
+    for reason in ("tests only", "build or pipeline only"):
+        assert "belongs to the app" in gaps([name], f"Records: none, {reason}, read at {HEAD[:7]}")[0]
+    assert gaps(["apps/frontend/dart_test.yaml"], f"Records: none, tests only, read at {HEAD[:7]}") == []
+
+
+def test_a_changed_contract_is_visible():
+    for one in ("contracts/openapi.yaml", "db/on-device/v012/x.sql"):
+        assert "the contract or the database" in gaps([one], f"Records: none, no visible change, read at {HEAD[:7]}")[0]
+
+
+def test_a_cut_call_and_a_new_job_count_as_an_event():
+    one = "apps/backend/src/features/sync/round.py"
+    cut = '+    log.event(\n+        "new_event",'
+    only_name = '     log.event(\n-        "old_event",\n+        "new_event",'
+    for line in (cut, only_name, '+    self._job = Job(db, "newJob")'):
+        assert any("list of events" in gap for gap in gaps([one], patch=patch_of(one, line))), line
+    for line in ("+class Job(Base):", '     log.event("x",\n+        count=1)'):
+        assert not any("list of events" in gap for gap in gaps([one], patch=patch_of(one, line))), line
 
 
 def test_an_event_counts_only_when_its_line_changed():

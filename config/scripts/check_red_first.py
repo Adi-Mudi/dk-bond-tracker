@@ -2,9 +2,10 @@
 
 Usage: check_red_first.py --base origin/feat --kind python    the tests of the engine, the tools and the records
        check_red_first.py --base origin/feat --kind app       the tests of the app (flutter)
-exit 1: a fix whose changed tests are all green on the old code, or a fix without a test. That they are green on the new
-code is seen by the normal test jobs. Commits that are older than this program are not judged. The old code is read in a
-clone of its own; the project folder is not touched.
+exit 1: a fix whose changed tests are all green on the old code, or a fix without a test. The same tests must be green on
+the fix itself, in the same clean copy: a test that is red only because the copy lacks a file shows no mistake. Commits
+that are older than this program are not judged. The old code is read in a clone of its own; the project folder is not
+touched.
 """
 
 import argparse
@@ -58,8 +59,8 @@ def command(kind, tests):
     return ["flutter", "test", "--exclude-tags", "pictures", *names], "apps/frontend"
 
 
-def is_red_before(root, commit, kind, tests):
-    """The test folders of the fix on the code of the commit before it: does a changed test fail there?"""
+def result(root, commit, kind, tests):
+    """The test folders of the fix, on the code before it and on its own: "red before", "green before" or "red after"."""
     with tempfile.TemporaryDirectory(prefix="red-") as place:
         old = Path(place) / "old"
         git(root, "clone", "--quiet", "--no-checkout", str(root), str(old))
@@ -67,12 +68,19 @@ def is_red_before(root, commit, kind, tests):
         folders = [f for f in TESTS[kind] if git(old, "ls-tree", "--name-only", commit, f)]
         git(old, "checkout", "--quiet", commit, "--", *folders)
         call, folder = command(kind, tests)
-        done = subprocess.run(call, cwd=old / folder, capture_output=True, text=True, timeout=LONGEST, check=False)
-    if done.returncode not in RED[kind] | {0}:
-        raise SystemExit(
-            f"{' '.join(call[:4])} ended with {done.returncode}:\n{done.stdout[-1500:]}{done.stderr[-1500:]}"
-        )
-    return done.returncode != 0
+
+        def is_red():
+            done = subprocess.run(call, cwd=old / folder, capture_output=True, text=True, timeout=LONGEST, check=False)
+            if done.returncode not in RED[kind] | {0}:
+                raise SystemExit(
+                    f"{' '.join(call[:4])} ended with {done.returncode}:\n{done.stdout[-1500:]}{done.stderr[-1500:]}"
+                )
+            return done.returncode != 0
+
+        if not is_red():
+            return "green before"
+        git(old, "checkout", "--quiet", "--force", "--detach", commit)
+        return "red after" if is_red() else "red before"
 
 
 def problems(root, base, kind):
@@ -82,10 +90,14 @@ def problems(root, base, kind):
         own = tests_in(root, commit, kind)
         if not any(tests_in(root, commit, one) for one in TESTS):
             out.append(f"{where}: a repair brings the test that shows the mistake")
-        elif own and not is_red_before(root, commit, kind, own):
-            out.append(f"{where}: green on the old code too, so they do not show the mistake: {', '.join(own)}")
         elif own:
-            print(f"red before, as it must be: {where}")
+            said = result(root, commit, kind, own)
+            if said == "green before":
+                out.append(f"{where}: green on the old code too, so they do not show the mistake: {', '.join(own)}")
+            elif said == "red after":
+                out.append(f"{where}: red on the repaired code too, so red proves nothing: {', '.join(own)}")
+            else:
+                print(f"red before and green after, as it must be: {where}")
     return out
 
 
