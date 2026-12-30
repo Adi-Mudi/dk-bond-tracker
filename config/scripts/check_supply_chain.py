@@ -164,7 +164,6 @@ def check_sources(_rec):
 FLET_LINE = "#   --extra-index-url https://pypi.flet.dev --index-strategy unsafe-best-match --no-header --no-annotate"
 PY_NAMES = {
     "yaml": "pyyaml",
-    "openapi_core": "openapi-core",
     "pytest_cov": "pytest-cov",
     "pytest_socket": "pytest-socket",
 }

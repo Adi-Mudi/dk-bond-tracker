@@ -1,6 +1,6 @@
 {
  "id": "stack-lock",
- "version": "0.1.16-dev.9+safe-gradle-and-daily-search",
+ "version": "0.1.16-dev.10+openapi-core-is-gone",
  "date": "2026-12-21",
  "status": "locked, PROVISIONAL",
  "components": [
@@ -70,14 +70,6 @@
    "version": "3.0.2",
    "licence": "ZPL-2.1",
    "decision": "docs/adr/0007-back-end-server.json",
-   "support_end": null
-  },
-  {
-   "id": "ST-09",
-   "name": "openapi-core",
-   "version": "0.23.1",
-   "licence": "BSD-3-Clause",
-   "decision": "docs/adr/0008-contract-validation.json",
    "support_end": null
   },
   {
@@ -489,7 +481,7 @@
    "name": "openapi-schema-validator",
    "version": "0.8.1",
    "licence": "BSD-3-Clause",
-   "decision": "docs/adr/0008-contract-validation.json",
+   "decision": "docs/adr/0039-own-request-check.json",
    "support_end": null
   },
   {
@@ -568,7 +560,7 @@
    "lock": "back end",
    "record": "design/backend/be-lock.json",
    "conflicts": 0,
-   "note": "Flask, Waitress, openapi-core, HTTPX and serious_python as designed; no cache, no broker"
+   "note": "Flask, Waitress, openapi-schema-validator, HTTPX and serious_python; openapi-core left on 2026-12-31 (ADR-0039); no cache, no broker"
   },
   {
    "lock": "front end",
@@ -580,7 +572,7 @@
    "lock": "contract",
    "record": "contracts/locks/contract-baseline.json",
    "conflicts": 0,
-   "note": "OpenAPI 3.1 is supported by openapi-core, Schemathesis, Spectral, oasdiff and Prism"
+   "note": "OpenAPI 3.1 is supported by openapi-schema-validator, Schemathesis, Spectral, oasdiff and Prism"
   },
   {
    "lock": "integration",
@@ -620,19 +612,19 @@
  "records": [
   {
    "path": "docs/stack/stack-register.json",
-   "sha256": "7df6ca63d98969cbbcc2c3d6edd4f8c0da0a1eaec1e60955bfd32875d84b48a8"
+   "sha256": "ae23869c9bac02d9ef2e98a7d1f5000d8b6127714afd85efe856b992a493a942"
   },
   {
    "path": "docs/stack/decision-matrix.json",
-   "sha256": "7d2220d6bacb5ade276edd106ae3af33e5f6262ba6bf6c2ea4cb1bedf0ca982c"
+   "sha256": "60695f4e119903c28910d1ac02d00fc6580538a3d1d0379e4bd510bc4d06d51c"
   },
   {
    "path": "docs/stack/licences.json",
-   "sha256": "72bb5edff5e8877c6be5113b994b05b12a4215eeec3a3a9fb26421cdb4ef7d1c"
+   "sha256": "d5f4b80d147afabc48a060d0ec994adbdb8695653dc3887300b17d222331ec57"
   },
   {
    "path": "docs/stack/compatibility.json",
-   "sha256": "b04da13f726f565a3b4655346ea87e148e7ffae5107ab04f99c3326fda1c9fc5"
+   "sha256": "7ae08b8d21634a61b93f347ea4030f96a4b584a5727ce8a808b6471a2df7b9ca"
   },
   {
    "path": "docs/stack/engine-spike.json",
@@ -644,87 +636,87 @@
   },
   {
    "path": "docs/adr/0006-back-end-framework.json",
-   "sha256": "4f51dd45834876055a993cbf6124ccb2b53529234812a5001bf3a97731e920c8"
+   "sha256": "fd048edb3e3c021c675dffa35cd4c25959204f1ec2dc79251d318504a81be441"
   },
   {
    "path": "docs/adr/0007-back-end-server.json",
-   "sha256": "bbd70aa66627811711be0eb04db24fb6847bfd6122191f1f3a105a3e2524a87a"
+   "sha256": "220d7e49157e5a97e740b2714ffbb66a1ff05a120a03a67c83671e9eeaaf1ac6"
   },
   {
    "path": "docs/adr/0008-contract-validation.json",
-   "sha256": "5b1260412e6521ea49da71ed9284b65554e7d6e61690db3c1793ce6090e7e12a"
+   "sha256": "2905322580748ef93b9a61c68839d3240c43f6967bc0a1aae09d5dfc5b5a5fbe"
   },
   {
    "path": "docs/adr/0009-back-end-http-client.json",
-   "sha256": "05f7136dbe0ce8e91c85c030ef7756b183ea5731ef0d27865d54bd05a8cec423"
+   "sha256": "ae543ebb403390fb4fb52f918919ce4e2f5401b2f41a90cfdcb719e933c31b79"
   },
   {
    "path": "docs/adr/0010-state-management.json",
-   "sha256": "825eb2abba4580b51deb4543741d9d30c93ddbed1ed09ee11bbf9f2074faa085"
+   "sha256": "95dcf2e295a4793b6713bc4176794bf0adc23ad076fd58f64b17f0fe6c94442b"
   },
   {
    "path": "docs/adr/0011-routing.json",
-   "sha256": "610b582a71725c9aa09e24dd5209e6a0b9a72191b36773ff6b0789517d5a5b74"
+   "sha256": "cf99c9a9e802502f7cd84d8ff6ab71d9227c73c0decbc6905654bc1d44271b83"
   },
   {
    "path": "docs/adr/0012-app-http-client.json",
-   "sha256": "aa0d18c0f17e0f905c17c0ccf6a08d17624bb49b8b19c4490acfe5217fc30b06"
+   "sha256": "fbbf2675b668a2ba85ff39200fb9f0152eedbc0dde58d9d35077f1a83df9facd"
   },
   {
    "path": "docs/adr/0013-secure-storage.json",
-   "sha256": "04094a85b324bcf05c9c4bdc0c09878e7ea976422c5ab029df384c79bb08734b"
+   "sha256": "bb4de5a0aae9f04bb6b83043a24a6c12c7f3bab1d1844a8ebd91c4c54e57c533"
   },
   {
    "path": "docs/adr/0014-localisation.json",
-   "sha256": "a4f7fb5a72583000aa3ad80f7d073977e305a3c8b11bbab3aec72def71bf210c"
+   "sha256": "f700e9e6eef74e1e0670f681deed4f9b22f4b83b131b06494a650b168fa3ef9c"
   },
   {
    "path": "docs/adr/0015-app-lock.json",
-   "sha256": "578399967ce1ee5c401a5d4674bbd89c5151e92010263b73a69d6d7256e9b6d1"
+   "sha256": "09815f63d40a025a1f86fb2a88ef1863a48e169a5d09fd1a979b3ed0941ecaaf"
   },
   {
    "path": "docs/adr/0016-python-lint-format.json",
-   "sha256": "ad2e4540151eeec2fa570e2338a745673283be63a86706a14ae07319b967f748"
+   "sha256": "28afe1b471d930aea9a1ba1089cb74a161e3b19f607411b2ae829de7486befd9"
   },
   {
    "path": "docs/adr/0017-contract-tests.json",
-   "sha256": "684657929df71bbc98fc693b1361ebdc9de396b64893acee56a11ad8ef9b34e1"
+   "sha256": "1653d38f7b72826edd2ca22de2fa4d1059ba1a4fd86bb7f8b09443e0c1433eb6"
   },
   {
    "path": "docs/adr/0018-contract-lint-diff-mock.json",
-   "sha256": "3561bab479a361549328e0c5fa2b1389bed4a61c59b7b18d81df68addf9ee25d"
+   "sha256": "2b47084bc26f91deeeb9b60356aa5ac0dae62912924b8bfccfd54b59278e4528"
   },
   {
    "path": "docs/adr/0019-python-lock-files.json",
-   "sha256": "173627fc72898fdafbbdb8eec59b47d4fee0141642460147c9fd2aac8ef9b0b2"
+   "sha256": "1e2df94b307a9dbf40fc7b83548c37255cbec870d16cb7ce1c28a2cd24d9783e"
   },
   {
    "path": "docs/adr/0020-security-scans.json",
-   "sha256": "87ea78389b9050c05a377c4a3ce63c42b78c7b253650ecdbef5e602955de8033"
+   "sha256": "dcb2fa324541a4c456cd226e97837661ba01d3a16d7a93aeefdd73767839bdf3"
   },
   {
    "path": "docs/adr/0021-sbom.json",
-   "sha256": "0d9dcc139a572896d9ad24786a44577c439f58a3df35728efae14267e24b63c4"
+   "sha256": "c833842014708a79f84288fdc95d470e74790288ba17c6413ec3e88d0feff5a8"
   },
   {
    "path": "docs/adr/0022-android-toolchain.json",
-   "sha256": "ca047e18d32a42a5f9b92f2bfbefa761f7506302f4474871f3b6f7734c330673"
+   "sha256": "07ffb98b304553d6583a60d8d5f2d34db9344257e554f1e95a89c75f0f6c454b"
   },
   {
    "path": "docs/adr/0023-app-folder-path.json",
-   "sha256": "8946930ae4a1ea91e093794198d598a38dd611e8b61afcae4b3b7260586f041c"
+   "sha256": "6dc09624102b83a4dfe8719036ea442d4f3ee764acf801382c6403353fa17c72"
   },
   {
    "path": "docs/adr/0024-app-fonts.json",
-   "sha256": "e723fdcd4161b72b4a279f3cc643bf9cadf5fe82aef3864b45ec473441947484"
+   "sha256": "d2d655e8ff758eaec4d39e3bc7f374aa5774ec8757203a57852cb368097f4f1c"
   },
   {
    "path": "docs/adr/0025-api-client-generator.json",
-   "sha256": "49ee193b8aa45ec17e381da5db52126f0b7b854b5eb47148abedd2d2481142d8"
+   "sha256": "337341265e89ebb90527d1012cf2b9fb444a843ceabe65ebe768a5d871c120a1"
   },
   {
    "path": "docs/adr/0026-app-checksum.json",
-   "sha256": "e8c32203829b8084924891112f754837b151090b3a83c8bde7f884809a6c21c2"
+   "sha256": "b160fc434d692a8afb132c49ebb89629d56f4d09fe9e54bdca97eb85fe8e7205"
   },
   {
    "path": "docs/adr/0027-open-source.json",
@@ -736,27 +728,27 @@
   },
   {
    "path": "docs/adr/0029-python-type-check.json",
-   "sha256": "121b08e67932185314d61ea95afaaadaf847df2aaf0e094aaad26ab5c4905a71"
+   "sha256": "a563ee8f1591b821b4b80bda52e81f3d01a5b961537519b80a53449ca2cae11b"
   },
   {
    "path": "docs/adr/0030-code-security-scan.json",
-   "sha256": "431bf556428d917c6d4ce7d7b16be6cb02075f058f7cf5536ef59fe9a725c54c"
+   "sha256": "47143a28fe3027b43377cccbe3980c35f3910f53ff3a4577215c2f1694826927"
   },
   {
    "path": "docs/adr/0031-workflow-check.json",
-   "sha256": "6d806f38b3bbeb5ec8e3bcc0e8e7276f188eade9dedee9493510b6cf52127258"
+   "sha256": "263af8808fd7c329a2217bea7df8974d94b777f370b8c46431fbe6d98d3bf7a5"
   },
   {
    "path": "docs/adr/0032-app-signing.json",
-   "sha256": "ff8a65decf5b746558fd931f121707d4b08a4efc5bf7fc0b9953312090d1f3b5"
+   "sha256": "e9549c33a6477995d34e4c574d0daa3432212605e0f64a6525954bba94b039fa"
   },
   {
    "path": "docs/adr/0033-update-bot.json",
-   "sha256": "2001feec03303090c3137fa4dc4179866015b9a8db22457290d37c528f6adcc1"
+   "sha256": "5759183d840f7f6d3f71fe58f4192e09f4fa117fef9116d35e2a0dfe04788b77"
   },
   {
    "path": "docs/adr/0034-secret-store.json",
-   "sha256": "e360c86bf3809d2aa40fa5f0c9cc5124ca355dfb135a70a224f35076027eb4b0"
+   "sha256": "106639f17e51dce3c5c235b69cd3954507914a150515b8b41a006dcf7eaf683b"
   },
   {
    "path": "docs/adr/0035-ai-tools.json",
@@ -772,15 +764,19 @@
   },
   {
    "path": "docs/adr/0038-architecture-drawings.json",
-   "sha256": "e0f0cb70ebd671f9cb63c1a2473ef66aa59fdc0c4ab8e523ed125dd4a093cf93"
+   "sha256": "d3400cb98553801493e29de17d4801fae35d1673a7891622a1ba179415418695"
+  },
+  {
+   "path": "docs/adr/0039-own-request-check.json",
+   "sha256": "e2b401eeef82f280c265e49908a7792eac4b52febd686359f269503a7a3952c4"
   },
   {
    "path": "apps/backend/requirements.txt",
-   "sha256": "be7fa712766f70cef218ef742ad18648ac162debfce0ff7c430152d30e8f8bf5"
+   "sha256": "2497b4ab99ef1070b4e9275acd25a05990230db605b22b25b1940e213b8167cc"
   },
   {
    "path": "apps/backend/requirements.lock",
-   "sha256": "08bb84b90bd6bc4b322a8a31aa1bab4d6486bc1f6b24e932cf3f9e88df883fc3"
+   "sha256": "acb95c537e10b022f2626613c2e174f1ba6da9b9258282785136db3c5996d27e"
   },
   {
    "path": "apps/backend/requirements-dev.txt",
@@ -788,19 +784,19 @@
   },
   {
    "path": "apps/backend/requirements-dev.lock",
-   "sha256": "df38a2077becd79ac7b884641387c2b86e203ddd9d2da11a9c42a084c4be4c72"
+   "sha256": "de57ce00db2db1421d3f40bcfcc1cb4106bc2aa20cdd9beb3909b4e1abee186f"
   },
   {
    "path": "apps/backend/requirements-android.lock",
-   "sha256": "4b12bf4466dd4f18221ad2c25decaf0c51df54fb34437864d0c01f584034caf0"
+   "sha256": "2e326ed3f4111ab2b951e468d6853447149c1d102868dcffc2174c66a150413c"
   },
   {
    "path": "apps/backend/constraints-android.txt",
-   "sha256": "956c0347d363d3fa20260d6f19d6cc495f8b18adeb60e2468a8dc9818380a1a5"
+   "sha256": "41af93711bc5df6503c76315d5306debfb201d76418e050144e17e5dd7ba2ba3"
   },
   {
    "path": "apps/backend/pyproject.toml",
-   "sha256": "122ba563af48bd2252637ce2afdb829d537b85545fe65d98c8ad65d18747e997"
+   "sha256": "4df966f65110bd9d4d761a903afaf77c8fae895b72072435499929a974cb9624"
   },
   {
    "path": "apps/frontend/pubspec.yaml",
@@ -848,7 +844,7 @@
   },
   {
    "path": "config/scripts/check_supply_chain.py",
-   "sha256": "aa3afac3771f365cba9cce4f5c8d1044baa0ed8dc6c3c478dd005165485747b1"
+   "sha256": "26fd9ea669e435c4150ac6cc6df75d8ca63f4635463b0a0ff0a7b486e8d73534"
   },
   {
    "path": "config/scripts/complete_sbom.py",
@@ -1109,6 +1105,12 @@
    "what": "kit audit, line 16: the daily search reads every tool; Gradle 9.9.4 without known weaknesses; Structurizr 2026.10.26 instead of its closed forerunner, PlantUML in the list; the two npm tools from a lock file",
    "decision": "docs/reviews/kit-audit/report-01.html",
    "approved": "the Developer, 2026-12-30 (line 16 approved); the renewed record PROVISIONAL"
+  },
+  {
+   "date": "2026-12-30",
+   "what": "kit audit, line 12: openapi-core and the 8 packages it brought are gone; ADR-0039 replaces ADR-0008",
+   "decision": "docs/reviews/kit-audit/report-01.html",
+   "approved": "the Developer, 2026-12-30 (line 12 approved); the renewed record PROVISIONAL"
   }
  ],
  "refreshed": "CR-024 and CR-API-19, 2026-12-23: twelve data websites instead of eleven (NSDL India Bond Info added first), the payment cycles quarterly and half-yearly, and the website named for each fact of a lookup (FEAT-009). Hashes refreshed in place; PROVISIONAL, recorded by Claude under the Developer's delegation and the Developer's \"Proceed.\"; final Developer signature at the end"

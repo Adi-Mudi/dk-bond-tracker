@@ -95,7 +95,6 @@ A_TEST = re.compile(
     r"(?:^|/)(?:test_[^/]*\.py|[^/]*_test\.dart)$"
 )  # a page or a picture in a test folder shows no mistake
 APP = ("apps/backend/src/", "apps/frontend/lib/", "apps/frontend/android/", *CONTRACT, DATABASE)
-FEATURE = re.compile(r"\bFEAT-\d{3}\b")
 PERSONAL = re.compile(r'^\s*\[?\s*"?([\w*]+)"?\s*,\s*"?([\w*]+)"?\s*,\s*"?\w+"?\s*,\s*"?yes\b')
 TRIGGERS = {
     "a new page": re.compile(r"^\+\+\+ b/apps/frontend/lib/.*_page\.dart$"),
@@ -156,12 +155,11 @@ def is_test(path):
 
 
 def written(form, revisions):
-    """When the approval was really typed into the issue: the first revision that holds all of its parts and its time.
+    """When the approval was really typed into the issue: the first revision that holds every part as it stands there now.
     revisions: (moment, text), the oldest first; GitHub keeps every one."""
     for moment, text in revisions:
         then = answers(text)
-        whole = all(not said_nothing(then.get(name, "")) for name in APPROVAL)
-        if whole and then.get(DATE) == form.get(DATE):
+        if all(then.get(name, "").split() == form.get(name, "").split() for name in (*APPROVAL, DATE)):
             return moment
     return None
 
@@ -253,11 +251,11 @@ def deferred_gaps(form, number, before, after, commits=(), files=()):
         elif way == "Standard" or not moment_of(form):
             out.append(f"{row} was postponed: it starts only with the approval of the Developer in #{number}")
     if code := [f for f in files if f.startswith(APP)]:
-        said = {n for one in commits for n in FEATURE.findall(one["text"].splitlines()[0])}
-        said |= set(FEATURE.findall(form.get(ROW, "")))
+        said = " ".join([form.get(ROW, ""), *(one["text"].splitlines()[0] for one in commits)])
         out += [
             f"{row} is postponed in the matrix, but {code[0]} is written for it: take it out of Deferred first"
-            for row in sorted(said & deferred(after))
+            for row in sorted(deferred(after))
+            if re.search(rf"(?<![\w-]){re.escape(row)}(?![\w-])", said)
         ]
     return out
 

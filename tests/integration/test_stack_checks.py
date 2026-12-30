@@ -90,7 +90,7 @@ class StackChecks(unittest.TestCase):
             (REG, c("ST-07", requirements=[]), "no requirement needs it"),
             (REG, c("ST-07", requirements=["NFR-NONE-1"]), "NFR-NONE-1 is no known requirement"),
             ("apps/frontend/pubspec.yaml", lambda t: t + "\ndependency_overrides:\n  http: 1.6.0\n", "dependency_overrides"),
-            (B + "requirements-android.lock", lambda t: t.replace("flet-libyaml==0.2.5", "flet-libyaml==0.2.6"), "flet-libyaml"),
+            (B + "requirements-android.lock", lambda t: t.replace("rpds-py==2026.9.1", "rpds-py==2026.9.0"), "rpds-py"),
             (B + "requirements-dev.lock", lambda t: t + "leftpad==1.0 \\\n    --hash=sha256:" + "0" * 64 + "\n", "leftpad==1.0 was not written by uv"),
             (REG, c("ST-07", status="pending"), "1 pending"),
             (B + "requirements.txt", lambda t: t + "leftpad==1.0\n", "package leftpad"),

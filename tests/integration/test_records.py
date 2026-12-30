@@ -44,7 +44,7 @@ def patch_of(path, line="+x"):
 def record_of(group, tracked):
     """A changed record of this group, with a changed line that counts."""
     one = next(f for f in tracked if records.fits(f, group["one_of"]))
-    return one, patch_of(one, "+| FEAT-242.TC-1 | x |")
+    return one, patch_of(one, "+| FEAT-242.TC-1 | x | refused with 403 |")
 
 
 def test_the_rule_file_fits_the_project(tracked):
@@ -113,6 +113,14 @@ def test_what_decides_the_built_app_belongs_to_the_app(name):
 def test_a_changed_contract_is_visible():
     for one in ("contracts/openapi.yaml", "db/on-device/v012/x.sql"):
         assert "the contract or the database" in gaps([one], f"Records: none, no visible change, read at {HEAD[:7]}")[0]
+
+
+def test_the_nonce_needs_a_test_that_shows_the_refusal():
+    code, design, test = "apps/backend/src/shared/http/nonce.py", "design/security/risks.json", "apps/backend/tests/test_x.py"
+    patch = patch_of(code)
+    assert any("shows the refusal" in one or "show the refusal" in one for one in gaps([code, design, test], patch=patch + patch_of(test, "+    x = 1")))
+    assert gaps([code, design, test], patch=patch + patch_of(test, "+    assert answer.status_code == 403")) == []
+    assert gaps([code, "docs/adr/x.json", "docs/security/supply-chain.json", test], patch=patch + patch_of(test, "+    assert code == 403"))
 
 
 def test_a_cut_call_and_a_new_job_count_as_an_event():

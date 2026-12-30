@@ -1,6 +1,6 @@
 {
  "id": "library-changes",
- "version": "0.1.0-dev.4+gradle-structurizr-plantuml",
+ "version": "0.1.0-dev.5+openapi-core-is-gone",
  "date": "2026-12-30",
  "owner": "Claude (tech lead); approvals: the Developer",
  "rule": "A pull request that adds, raises or removes a part writes its record here; tools/stack/check_library_changes.py compares with feat and names the needed fields. Parts are: packages we name, plugins and packages of the Android build, tools, services and fonts of the register, and packages with native code that come along with others (came_along). A small step of a package without native code needs no record. A new part also needs its score table (decision-matrix.json) and its signed page (part-pages.json). A version younger than 7 days passes only with an entry in early_fixes for that one version, at most 14 days long. Parts proposed by an AI go the same way.",
@@ -121,10 +121,6 @@
    "native_code": true,
    "saved_data_or_sign_in": false
   },
-  "openapi-core": {
-   "native_code": false,
-   "saved_data_or_sign_in": false
-  },
   "openapi-schema-validator": {
    "native_code": false,
    "saved_data_or_sign_in": false
@@ -175,13 +171,13 @@
    "date": "2026-12-30",
    "by": "Claude (tech lead)",
    "next": "2027-06-28",
-   "result": "All direct packages are used (check_supply_chain.py: every declared package is imported or is a tool). None is discontinued, withdrawn or inactive (check_supply_chain.py --online). Three had no release for 12 months: waitress, flutter_lints, local_auth_platform_interface; watched in issue 561. Nothing was removed."
+   "result": "All direct packages but openapi-core were used (it stood in the waiting list of check_supply_chain.py). None is discontinued, withdrawn or inactive (check_supply_chain.py --online). Three had no release for 12 months: waitress, flutter_lints, local_auth_platform_interface; watched in issue 561. Nothing was removed."
   },
   {
    "date": "2026-12-30",
    "by": "Claude (tech lead)",
    "next": "2027-06-28",
-   "result": "Second look, now with every tool of the register (check_supply_chain.py --online). One unhealthy part was found and removed: the Structurizr CLI, closed by its makers. Gradle 9.3.1 had 12 known weaknesses and was raised to 9.9.4. The two npm tools brought 5 known weaknesses with them; their lock file now names repaired versions."
+   "result": "Second look, now with every tool of the register (check_supply_chain.py --online). One unhealthy part was found and removed: the Structurizr CLI, closed by its makers. Gradle 9.3.1 had 12 known weaknesses and was raised to 9.9.4. The two npm tools brought 5 known weaknesses with them; their lock file now names repaired versions. openapi-core was declared but never used; it left on 2026-12-31 with 8 packages it brought."
   }
  ],
  "changes": [
@@ -312,6 +308,21 @@
    "why": "comes with the two npm tools",
    "code_read": "read: a ready file for macOS only; Linux never loads it",
    "static_scan": "OSV search 2026-12-30: no known weakness; check_supply_chain.py stops an installation that may run scripts"
+  },
+  {
+   "package": "openapi-core",
+   "kind": "removed",
+   "from": "0.23.1",
+   "to": null,
+   "date": "2026-12-31",
+   "pull_request": 560,
+   "why": "the engine never called it; 8 packages it brought leave the app too: openapi-spec-validator, jsonschema-path, pathable, isodate, lazy-object-proxy, more-itertools, flet-libyaml and, in the app only, pyyaml (the tools keep it)",
+   "decision_closed": "docs/adr/0008-contract-validation.json, superseded by docs/adr/0039-own-request-check.json",
+   "settings_and_secrets": "it had none; its line in not_imported_yet of docs/security/supply-chain.json is gone",
+   "shrinker_rules": "none, a Python package",
+   "gradle_entries": "none, a Python package",
+   "permissions": "it asked for none",
+   "licence_notice": "its override and the notice of LibYAML are gone; the notice of the app is written from the packages at each build"
   }
  ],
  "early_fixes": [],
@@ -335,10 +346,6 @@
   "coverage": {
    "what": "test or check tool, never in the app; C, comes with pytest-cov",
    "read": "read 2026-12-30: the list of functions it asks the system for; none opens the network, starts a program or loads another file"
-  },
-  "flet-libyaml": {
-   "what": "C, in the app: the part of pyyaml for Android",
-   "read": "read 2026-12-30: not read, only its checksum is compared; it leaves the app together with openapi-core"
   },
   "flutter_plugin_android_lifecycle": {
    "what": "Java, in the app; comes with local_auth",
@@ -375,10 +382,6 @@
   "jsonschema-rs": {
    "what": "test or check tool, never in the app; Rust, comes with schemathesis",
    "read": "read 2026-12-30: the list of functions it asks the system for; it can open a connection, to load a schema from an address; our schemas are files of this project"
-  },
-  "lazy-object-proxy": {
-   "what": "C or plain Python; came with openapi-core",
-   "read": "read 2026-12-30: the version in use on the computer is the plain Python one"
   },
   "libcst": {
    "what": "test or check tool, never in the app; Rust, comes with mutmut",

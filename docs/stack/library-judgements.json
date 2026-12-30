@@ -1,6 +1,6 @@
 {
  "id": "library-judgements",
- "version": "0.1.0-dev.2+drawing-program",
+ "version": "0.1.0-dev.3+openapi-core-is-gone",
  "date": "2026-12-30",
  "owner": "Claude (tech lead); the risk lines are read by the Developer",
  "rule": "What no public page can tell about the parts of docs/stack/stack-register.json. tools/stack/gen_library_marks.py adds the public facts and writes library-marks.json. fit and known: 1 (poor) to 5 (best); exit_days: days of work to replace the part, estimated. A bad mark (1 or 2) or a part closed by its makers needs the line risk. elsewhere: questions are answered at another place, so the days on GitHub say nothing.",
@@ -76,18 +76,6 @@
    "tools": "pytest, the debugger and profiler of Python",
    "risk": "no release for two years and a low safety score. It listens only inside the phone, its known weaknesses are repaired in our version, and one day replaces it; issue 561 looks at it again by 2027-06-30 (ADR-0007)",
    "api": "one call starts it, one stops it"
-  },
-  "ST-09": {
-   "source": "python-openapi/openapi-core",
-   "help": "https://openapi-core.readthedocs.io/en/latest/",
-   "fit": 3,
-   "known": 4,
-   "exit_days": 3,
-   "job": "today only our tests use it, to compare answers with the contract; the engine checks requests with openapi-schema-validator",
-   "unsafe": "none in use",
-   "tools": "pytest, the debugger and profiler of Python",
-   "risk": "slow answers and 24 other packages. It still ships in the app although only tests need it: moving it to the test tools makes the app smaller; proposed to the Developer",
-   "api": "takes a request and an answer, faults are Python errors"
   },
   "ST-10": {
    "source": "encode/httpx",

@@ -84,7 +84,7 @@ for f in ("requirements.txt", "requirements-dev.txt"):
 
 B = "apps/backend/"
 lock, dev, android, held = (pins(B + f) for f in ("requirements.lock", "requirements-dev.lock", "requirements-android.lock", "constraints-android.txt"))
-ANDROID_ONLY = {"flet-libyaml": "0.2.5"}  # native library package that only the Android build of pyyaml needs
+ANDROID_ONLY = {}  # packages that only the Android build needs: name and version
 for label, want, have in (("requirements.txt / requirements.lock", pins(B + "requirements.txt"), lock), ("requirements-dev.txt / requirements-dev.lock", direct, dev),
                           ("requirements.lock / requirements-dev.lock", lock, dev), ("requirements.lock / constraints-android.txt", lock, held),
                           ("constraints-android.txt / requirements.lock", held, lock), ("requirements.lock / requirements-android.lock", lock, android),

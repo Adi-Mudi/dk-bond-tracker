@@ -168,6 +168,8 @@ def test_the_moment_when_the_approval_was_typed_counts():
     assert change.written(GOOD, [(start, body())]) == start
     assert change.written(GOOD, [(start, empty), (late, body())]) == late
     assert change.written(GOOD, [(start, empty)]) is None
+    other = body(**{"Request in the Developer's own words": "I want to see the yield of each bond"})
+    assert change.written(GOOD, [(start, other), (late, body())]) == late  # another wish with the same time
     told = change.pull_gaps(GOOD, 570, [commit(day=6, hour=12)], ["a"], "", start, late)
     assert "after the first commit" in told[0]
     assert change.pull_gaps(GOOD, 570, [commit(day=6, hour=12)], ["a"], "", start, start) == []
@@ -180,6 +182,9 @@ def test_no_app_code_for_a_postponed_feature():
     assert "is postponed in the matrix" in change.deferred_gaps(GOOD, 570, matrix, matrix, named, app)[0]
     assert "is postponed" in change.deferred_gaps(GOOD | {change.ROW: "FEAT-238"}, 570, matrix, matrix, [commit()], app)[0]
     assert change.deferred_gaps(GOOD, 570, matrix, matrix, named, ["docs/specs/FEAT-238.md"]) == []
+    table = "ID,Status\nDBC-H1,Deferred\n"
+    assert "DBC-H1 is postponed" in change.deferred_gaps(GOOD | {change.ROW: "DBC-H1"}, 570, table, table, [commit()], app)[0]
+    assert change.deferred_gaps(GOOD | {change.ROW: "DBC-H12"}, 570, table, table, [commit()], app) == []
     assert change.deferred_gaps(GOOD, 570, matrix, matrix, [commit()], app) == []
 
 

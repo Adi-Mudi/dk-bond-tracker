@@ -1,10 +1,10 @@
 {
  "id": "change-rules",
  "title": "This code changes, so this record changes in the same pull request",
- "version": "0.1.0-dev.4+the-record-of-the-same-feature",
+ "version": "0.1.0-dev.5+a-test-that-refuses",
  "date": "2026-12-30",
  "owner": "Claude (tech lead); signed by the Developer",
- "rule": "config/scripts/check_records.py reads this file. In a path, * stands for any text, also for folders. \"records\" is a list of groups: each group needs one changed file. In a group with \"numbers\", a changed line of that file must hold such a number, so a criterion or a test case really changed. New code folders get their row here in the same pull request.",
+ "rule": "config/scripts/check_records.py reads this file. In a path, * stands for any text, also for folders. \"records\" is a list of groups: each group needs one changed file. In a group with \"holds\", a changed line of the file must fit these words. In a group with \"numbers\", a changed line of that file must hold such a number, so a criterion or a test case really changed; it must be one of the feature that the commits name. New code folders get their row here in the same pull request.",
  "first_pull_request": 560,
  "reasons": {
   "no visible change": "the code is written better and the app does the same; its old tests are not changed, and no commit is a feat",
@@ -389,8 +389,7 @@
     {
      "one_of": [
       "design/security/*",
-      "docs/planning/security-requirements.md",
-      "docs/security/*"
+      "docs/planning/security-requirements.md"
      ]
     },
     {
@@ -399,10 +398,11 @@
       "apps/frontend/test/*",
       "apps/frontend/integration_test/*",
       "tests/*"
-     ]
+     ],
+     "holds": "(?i)nonce|refus|reject|denied|forbidden|locked|permission|\\b40[13]\\b|raises\\(|throws"
     }
    ],
-   "why": "the security design, and a test that shows the refusal"
+   "why": "the security design, and a test whose changed lines show the refusal"
   },
   {
    "id": "android-build",

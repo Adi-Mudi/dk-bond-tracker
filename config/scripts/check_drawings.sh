@@ -19,12 +19,19 @@ fetch "structurizr-$STRUCTURIZR.war" "https://download.structurizr.com/structuri
 fetch "plantuml-asl-$PLANTUML.jar" "https://github.com/plantuml/plantuml/releases/download/v$PLANTUML/plantuml-asl-$PLANTUML.jar" \
   254b90414f67394feabf6f8a3ca25dc93e5184075f19e1edfa62a659b7022ad0
 
+# Structurizr reads decisions only as Markdown; ours are JSON records. A copy of the model gets them in that form.
+cp -r "$MODEL" "$OUT/model"
+for record in "$MODEL"/adr/[0-9]*.json; do
+  python3 -B tools/records/record_text.py show "$record" > "$OUT/model/adr/$(basename "$record" .json).md"
+done
+rm "$OUT"/model/adr/README.md "$OUT"/model/adr/*.json "$OUT"/model/adr/*.py
+
 model() { java -jar "$STORE/structurizr-$STRUCTURIZR.war" "$@" > "$OUT/log" 2>&1 || { grep -v '^\s*at ' "$OUT/log" | tail -20; echo "the model is broken: $*"; exit 1; }; }
 for file in workspace dynamic-views; do
-  model validate -workspace "$MODEL/$file.dsl"
-  model inspect -workspace "$MODEL/$file.dsl" -severity error,warning
+  model validate -workspace "$OUT/model/$file.dsl"
+  model inspect -workspace "$OUT/model/$file.dsl" -severity error,warning
 done
-model export -workspace "$MODEL/dynamic-views.dsl" -format plantuml/c4plantuml -output "$OUT"
+model export -workspace "$OUT/model/dynamic-views.dsl" -format plantuml/c4plantuml -output "$OUT"
 java -Djava.awt.headless=true -jar "$STORE/plantuml-asl-$PLANTUML.jar" -tsvg -Playout=smetana "$OUT"/*.puml
 
 old=0; count=0

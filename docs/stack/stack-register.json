@@ -1,6 +1,6 @@
 {
  "id": "stack-register",
- "version": "0.1.10-dev.8+safe-gradle-and-new-drawing-program",
+ "version": "0.1.10-dev.9+openapi-core-is-gone",
  "date": "2026-12-21",
  "status": "locked, PROVISIONAL (docs/stack/lock-record.json)",
  "checker": "tools/stack/check_stack.py",
@@ -238,32 +238,6 @@
     "IR-002",
     "DC-023",
     "NFR-CAP-002"
-   ]
-  },
-  {
-   "id": "ST-09",
-   "area": "contract validation",
-   "name": "openapi-core",
-   "version": "0.23.1",
-   "licence": "BSD-3-Clause",
-   "scope": "app",
-   "status": "selected",
-   "owner": "Claude (tech lead)",
-   "decision": "docs/adr/0008-contract-validation.json",
-   "support_end": null,
-   "found_in": [
-    {
-     "file": "apps/backend/requirements.txt",
-     "pattern": "(?m)^openapi-core==(\\S+)"
-    }
-   ],
-   "note": "",
-   "released": "2026-04-02",
-   "registry": "PyPI",
-   "type": "library",
-   "requirements": [
-    "IR-002",
-    "SEC-18"
    ]
   },
   {
@@ -1466,7 +1440,7 @@
      "pattern": "(?m)^jsonschema==(\\S+)"
     }
    ],
-   "note": "part of openapi-core; declared because the tests import it",
+   "note": "reads the schemas in the tests of the contract",
    "released": "2026-01-07",
    "registry": "PyPI",
    "type": "library",
@@ -1536,7 +1510,7 @@
    "scope": "app",
    "status": "selected",
    "owner": "Claude (tech lead)",
-   "decision": "docs/adr/0008-contract-validation.json",
+   "decision": "docs/adr/0039-own-request-check.json",
    "support_end": null,
    "found_in": [
     {
@@ -1544,7 +1518,7 @@
      "pattern": "(?m)^openapi-schema-validator==(\\S+)"
     }
    ],
-   "note": "part of openapi-core; declared because the code imports it (shared/http/contract.py)",
+   "note": "checks a request against the contract; used by shared/http/contract.py",
    "released": "2026-03-02",
    "registry": "PyPI",
    "type": "library",

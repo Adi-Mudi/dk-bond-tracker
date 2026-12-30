@@ -1,6 +1,6 @@
 {
  "id": "stack-decision-matrix",
- "version": "0.1.9-dev.4+drawing-program",
+ "version": "0.1.9-dev.5+own-request-check",
  "date": "2026-12-21",
  "scored_by": "Claude (tech lead); reviewers: AGY (security), OpenCode (developer)",
  "method": "pass / fail first (licence, Android support, not discontinued), then 1 (poor) to 5 (best) per criterion; total = sum of weight x score / 100; sensitivity = each weight moved by 10 points up and down, the others scaled",
@@ -119,37 +119,6 @@
     "S02.02",
     "S05.02",
     "S05.04"
-   ]
-  },
-  {
-   "adr": "0008",
-   "slug": "contract-validation",
-   "area": "contract validation",
-   "component": "ST-09, ST-61",
-   "chosen": "openapi-core 0.23.1",
-   "options": {
-    "openapi-core 0.23.1": [
-     5,
-     4,
-     4,
-     4,
-     3
-    ],
-    "own checks with jsonschema": [
-     3,
-     4,
-     5,
-     2,
-     4
-    ]
-   },
-   "why": "checks requests and answers against the frozen OpenAPI 3.1 contract; proved on the phone",
-   "risk": "brings pydantic with native parts: versions are held to those that exist for Android",
-   "revisit": "no Android build of a native part for a needed fix",
-   "measured": [
-    "S02.02",
-    "S03.04",
-    "S05.02"
    ]
   },
   {
@@ -880,6 +849,45 @@
    "why": "the makers closed the old program and moved its work into the new one; it reads the same model files, and all 8 pictures came out byte for byte the same on 2026-12-30",
    "risk": "none new: both draw only, are never in the app and send nothing",
    "revisit": "its makers close it, or a picture can no longer be drawn"
+  },
+  {
+   "adr": "0039",
+   "slug": "own-request-check",
+   "area": "request check against the contract",
+   "component": "ST-61",
+   "chosen": "openapi-schema-validator 0.8.1 behind our own check",
+   "date": "2026-12-31",
+   "options": {
+    "openapi-schema-validator 0.8.1 behind our own check": [
+     5,
+     4,
+     4,
+     4,
+     4
+    ],
+    "openapi-core 0.23.1 (the decision until now)": [
+     3,
+     4,
+     4,
+     3,
+     3
+    ],
+    "jsonschema alone": [
+     3,
+     4,
+     5,
+     3,
+     4
+    ]
+   },
+   "why": "the engine never called openapi-core: it needs more than a second to load on a phone. Our own check reads the rules written from the contract, and this validator is its judge in the tests and the way out for a rule that is not known. openapi-core and 8 packages it brought leave the app",
+   "risk": "one maker; it brings pydantic with native parts, held to the versions that exist for Android",
+   "revisit": "no Android build of a native part for a needed fix",
+   "measured": [
+    "S02.02",
+    "S03.04",
+    "S05.02"
+   ]
   }
  ],
  "note_on_scores": "fit weighs most and compares with designs that are already locked, so a tool the design names starts ahead; that is intended: replacing it would reopen a lock"

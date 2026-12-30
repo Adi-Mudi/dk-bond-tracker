@@ -133,6 +133,8 @@ def counts(path, group, lines, features=None):
     """Is it a record of this group, and did a line with a number change where the group asks for one?"""
     if not fits(path, group["one_of"]):
         return False
+    if "holds" in group and not any(re.search(group["holds"], line) for line in lines.get(path, [])):
+        return False
     if "numbers" not in group:
         return True
     changed = [line for line in lines.get(path, []) if re.search(group["numbers"], line)]
