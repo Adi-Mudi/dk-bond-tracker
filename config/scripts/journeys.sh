@@ -170,4 +170,5 @@ start 1; finish 1 passed
 network disable; start 2; finish 2 passed; network enable
 start 3; finish 3 closed
 start 4; finish 4 passed
+if [ -z "$KEPT" ]; then . "$(dirname "$0")/finger_test.sh"; fi   # a phone of a person keeps its own fingers
 echo "all journeys passed"

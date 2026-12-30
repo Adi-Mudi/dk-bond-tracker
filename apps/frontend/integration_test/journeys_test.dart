@@ -9,10 +9,12 @@ import 'package:app/core/network/connection.dart';
 import 'package:app/core/network/engine.dart';
 import 'package:app/core/network/generated/engine_api.dart';
 import 'package:app/core/storage/phone_lock.dart';
+import 'package:app/core/widgets/app_lock.dart';
 import 'package:app/core/widgets/app_text_field.dart';
 import 'package:app/features/watchlist/presentation/widgets/ledger_view.dart';
 import 'package:app/features/watchlist/presentation/widgets/own_fact.dart';
 import 'package:app/features/watchlist/presentation/widgets/remove_window.dart';
+import 'package:app/l10n/app_localizations.dart';
 import 'package:app/main.dart' as app;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -509,6 +511,39 @@ void savedAfterUpdate() {
   });
 }
 
+/// Part 7: the app lock with the real unlock window of Android. The journeys
+/// themselves run without a lock, so this part shows the lock alone; its
+/// fingers come from config/scripts/finger_test.sh.
+void realLock() {
+  testWidgets('SEC-02 only the right finger opens the app lock', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: AppLock(
+          unlock: (reason, {required tapped}) async {
+            debugPrint('JOURNEYS: Android asks for the finger');
+            final open = await unlock(reason, tapped: tapped);
+            debugPrint('JOURNEYS: Android said $open');
+            return open;
+          },
+          child: const Text('the private pages'),
+        ),
+      ),
+    );
+    expect(find.byType(LockPage), findsOne);
+    expect(find.text('the private pages'), findsNothing);
+    await until(
+      tester,
+      find.text('the private pages'),
+      limit: const Duration(minutes: 5),
+    );
+    expect(find.byType(LockPage), findsNothing);
+  });
+}
+
 Future<void> main() async {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
   WidgetController.hitTestWarningShouldBeFatal = true;
@@ -528,6 +563,8 @@ Future<void> main() async {
       afterUpdate();
     case '6':
       savedAfterUpdate();
+    case '7':
+      realLock();
     default:
       test('no journey', () => fail('unknown part $part'));
   }
