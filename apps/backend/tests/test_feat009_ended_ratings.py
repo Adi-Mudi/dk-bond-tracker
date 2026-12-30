@@ -149,10 +149,10 @@ def test_FEAT009_XC42_TC172_india_bonds_never_gives_a_rating_to_another_agency()
         "<div id='1-cre-div'><div>Rating Not Available</div></div>" + second
     )
     with pytest.raises(SourceFailed) as failure:
-        indiabonds.read_ratings(indiabonds.read_blocks(page), config)
+        indiabonds.read_ratings(indiabonds.read_blocks(page, config.table("elements")), config)
     assert failure.value.kind == "layout_changed"
     whole = page.replace("<div>Rating Not Available</div>", second.replace("AA+", "A").partition(">")[2][:-6])
-    found, _ = indiabonds.read_ratings(indiabonds.read_blocks(whole), config)
+    found, _ = indiabonds.read_ratings(indiabonds.read_blocks(whole, config.table("elements")), config)
     assert [(one.agency, one.grade) for one in found] == [("crisil", "A"), ("care", "AA+")]
 
 
@@ -177,7 +177,7 @@ def test_FEAT009_XC42_TC170_india_bonds_ends_the_rating(letters, view):
     page = f"<select id='{config.field('agencies')}'><option>CRISIL</option></select><div id='1-cre-div'>" + "".join(
         f"<div>{word}</div>" for word in words
     )
-    ratings, ended = indiabonds.read_ratings(indiabonds.read_blocks(page), config)
+    ratings, ended = indiabonds.read_ratings(indiabonds.read_blocks(page, config.table("elements")), config)
     assert ratings == ()
     assert [(one.agency, one.rated_on) for one in ended] == [("crisil", NEW)]
 

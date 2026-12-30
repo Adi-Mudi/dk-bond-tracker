@@ -205,7 +205,7 @@ def test_FEAT237_AC8_TC22_every_row_and_value_of_version_2_stays(version_2):
     Database(file, CHANGELOG).prepare()
     after = content(file)
     assert version(file) == 7
-    assert set(after) - set(before) == {"instrument_rating", "market_day", "market_trade", "saved_answer"}
+    assert set(after) - set(before) == {"instrument_rating", "market_day", "market_trade", "saved_answer", "failed_job"}
     for table, rows in before.items():
         kept = [{name: row[name] for name in rows[0]} for row in after[table]]
         assert kept == rows, table

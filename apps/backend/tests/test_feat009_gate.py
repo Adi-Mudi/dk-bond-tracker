@@ -195,7 +195,7 @@ def test_FEAT009_two_first_lookups_load_the_websites_once(monkeypatch):
     def load(self):
         loads.append(1)
         time.sleep(0.1)
-        return SimpleNamespace(look_up=lambda isin, trigger: isin)
+        return SimpleNamespace(look_up=lambda isin, trigger, turn: isin)
 
     monkeypatch.setattr(engine_app.Websites, "_load", load)
     websites, found = engine_app.Websites(None, None), []
