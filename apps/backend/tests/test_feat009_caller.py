@@ -383,7 +383,8 @@ def test_FEAT009_a_passed_deadline_is_a_timeout_not_a_speed_limit():
 @pytest.mark.parametrize("name", sorted(folder.parent.name for folder in FOLDER.glob("*/source.json")))
 def test_FEAT009_a_silent_page_leaves_time_for_a_second_try(name):
     for one in engine(name).config.pages.values():
-        assert 2 * one.read_timeout_s + 5 <= DEADLINE_S
+        longest_pause = engine(name).config.waits.retry
+        assert DEADLINE_S - one.read_timeout_s - longest_pause >= 10
 
 
 def test_FEAT009_a_page_that_hangs_once_answers_at_the_second_try():

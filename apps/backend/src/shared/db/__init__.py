@@ -15,7 +15,9 @@ import migrate
 
 UPGRADE_SPACE = 3  # times the size of the file with its write-ahead log: the copy, the write-ahead log of the rebuild and the growth
 STORAGE_FULL = "phone storage is full — free some space and try again"
-HEALTH_BUSY = "PRAGMA busy_timeout = 1000"  # the health answer must not wait 5 s for a busy file
+# How long a busy file is waited for; a save waits as connection_pragmas.sql says (time_plan in design/nfr/nfr-design.json).
+READ_WAIT = "PRAGMA busy_timeout = 2000"
+HEALTH_WAIT = "PRAGMA busy_timeout = 1000"
 
 
 class StorageFull(Exception):
@@ -87,6 +89,7 @@ class Database:
             migrate.connection_pragmas(conn, str(self.changelog))
             if read_only:
                 conn.execute("PRAGMA query_only = ON")
+                conn.execute(READ_WAIT)
         except BaseException:
             conn.close()
             raise
@@ -160,7 +163,7 @@ class Database:
         step = "open"
         try:
             with closing(self.connect()) as conn:
-                conn.execute(HEALTH_BUSY)
+                conn.execute(HEALTH_WAIT)
                 step = "schema_version"
                 if conn.execute("PRAGMA user_version").fetchone()[0] != self.schema_version:
                     return step

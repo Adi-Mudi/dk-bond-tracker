@@ -14,6 +14,9 @@ MAX_FILE_BYTES = 25_000_000
 MAX_CUT_PAUSE_MINUTES = 60
 MAX_PARALLEL = 4
 MAX_CONNECT_S = 10
+APPROVED_HOSTS = frozenset(
+    json.loads((Path(__file__).parent / "approved-hosts.json").read_text(encoding="utf-8"))["hosts"]
+)
 
 
 @dataclass(frozen=True)
@@ -87,7 +90,8 @@ def page(name: str, row: Mapping[str, Any], base_url: str) -> Page:
     if kind not in KINDS or not base.startswith("https://") or not path.startswith("/"):
         raise SourceFailed("config_error", f"pages.{name}")
     is_file = kind == "file"
-    read_timeout_s = float(row.get("read_timeout_s", 12 if is_file else 10))
+    given = row.get("read_timeout_s")
+    read_timeout_s = float(given) if isinstance(given, (int, float)) else 0.0
     if not 0 < read_timeout_s <= MAX_READ_S:
         raise SourceFailed("config_error", f"pages.{name}.read_timeout_s")
     return Page(

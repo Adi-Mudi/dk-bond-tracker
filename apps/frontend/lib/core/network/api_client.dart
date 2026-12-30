@@ -82,8 +82,9 @@ class ApiClient {
   final http.Client _client;
   final Random _random;
 
-  /// Waits before the repeats of a call that got no answer at all. An answer, also a 500, is never
-  /// asked again by the app itself (contract, retry guidance).
+  /// Waits before the repeats of a call that did not reach the engine. An answer, also a 500, is never
+  /// asked again by the app itself (contract, retry guidance), and neither is a call that asks a
+  /// website: there the engine alone repeats. All tries together stay inside the time of the call.
   static const repeats = AppSettings.repeats;
 
   Future<T> send<T>(
@@ -119,6 +120,8 @@ class ApiClient {
     // One key for all repeats: the engine then does the work only once.
     final key = idempotencyKey ?? newKey();
     var keyReadAgain = false;
+    var left = wait.limit;
+    final most = wait == Wait.fetch ? 0 : repeats.length;
     for (var turn = 0; ; turn++) {
       final request = http.Request(method, address)
         ..headers.addAll({
@@ -133,11 +136,12 @@ class ApiClient {
           ..body = jsonEncode(body);
       }
       http.Response? response;
+      final round = Stopwatch()..start();
       try {
         response = await _client
             .send(request)
             .then(http.Response.fromStream)
-            .timeout(wait.limit);
+            .timeout(left);
       } on TimeoutException {
         // The owner decides: the page shows Retry.
         fail(const ApiFailure(timedOut: true));
@@ -160,10 +164,13 @@ class ApiClient {
       final failure = response == null
           ? const ApiFailure()
           : _failure(response);
-      if (response != null || turn == repeats.length) {
+      if (response != null || turn >= most) {
         fail(failure, response?.statusCode);
       }
-      await pause(repeats[turn] + Duration(milliseconds: _random.nextInt(250)));
+      final rest = repeats[turn] + Duration(milliseconds: _random.nextInt(250));
+      left -= round.elapsed + rest;
+      if (left <= Duration.zero) fail(failure);
+      await pause(rest);
     }
   }
 

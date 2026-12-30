@@ -18,7 +18,7 @@ if TYPE_CHECKING:
 
 WAIT_S = 60
 JOB = "sync"
-LEASE_S = 120.0  # one bond needs at most the 30 s of its websites and the storing
+LEASE_S = 120.0  # one bond needs at most the 24 s of its websites and the storing
 CODES = {"noInternet": "noInternet", "websites": "websites", "internal": "internalError"}
 Failure = Literal["noInternet", "websites", "internal"]
 State = Literal["synced", "syncing", "success", "failure"]

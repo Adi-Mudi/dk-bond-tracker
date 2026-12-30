@@ -12,7 +12,7 @@ Gives news: press releases and notifications with title, link and time. No facts
 
 1. Run `make source-check SOURCE=rbi`. It names the page or the field that fails.
 2. Correct the name under `fields` or the link under `pages` in `source.json`.
-3. A new web address must also be added to `APPROVED_HOSTS` in `gateways/client.py`.
+3. A new web address must also be added to `gateways/approved-hosts.json`.
 4. Save a new sample in `apps/backend/tests/fixtures/rbi/`, run
    `pytest apps/backend/tests -k rbi`, and set `last_checked`.
 

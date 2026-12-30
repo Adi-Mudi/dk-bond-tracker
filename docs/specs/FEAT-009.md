@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | Feature | FEAT-009 ISIN lookup + Fetch |
-| Spec version | 0.61.0 |
+| Spec version | 0.62.0 |
 | Status | Approved |
 | Template | 1.0.0 |
 | User story | As the owner, I want to type a bond's ISIN and tap Fetch, so that the add form fills with the bond's fetched facts without my typing them. |
@@ -21,7 +21,7 @@
 | Drafted by | AI (Claude), checked section by section by the PM before review; AGY and OpenCode review; Kimi and AGY from 2026-12-22 |
 | Outline approval | PROVISIONAL — Adi-Mudi (Developer), 2026-12-19; final signature at step 6.2 |
 | Reviewer | AGY and OpenCode (independent auditors, not the author) — feature-spec audits 2026-12-19; Kimi and AGY from version 0.11.0; the Developer signs at step 6.2 |
-| Content hash | ab04dbb80067529fe4221177e453243cdb35f8362f5b3e4240ed07764645fee5 |
+| Content hash | 978cfcc15d8585dfa406c4a5422a4bbe05385397b9235c7dc336aae3b9e3e483 |
 
 ## 1. Goal and non-goals
 
@@ -112,7 +112,7 @@ Status moves Draft → Implemented → Partial → Verified only when the mapped
 | FEAT-009.XC-12 | privacy | none — the lookup handles no personal data (no PII in §11); it asks for no consent and keeps nothing to delete. |
 | FEAT-009.XC-13 | audit (NFR-OBS-003) | Given any lookup, when it ends, then (1) the engine writes one `request_summary` line (operationId, status, code, durationMs), (2) it writes one `outbound_call` line per source call, and (3) the ISIN appears in neither (query values are scrubbed); the app has no analytics event (ADR-OBS-0001). |
 | FEAT-009.XC-14 | performance (NFR-PERF-003) | Given any Fetch, when it is measured, then (1) its answer — Found, Not Found or a failure — arrives within the 30-second fetch deadline, in 100 % of runs. |
-| FEAT-009.XC-15 | reliability (NFR-REL-001) | Given the seventeen data websites are separate engines, when one of the fifteen that give bond facts fails, is silent or changes its layout, then (1) the answer still holds every fact the other websites gave, (2) each fact names the website that gave it (`factSources`), (3) nothing already saved is changed, and (4) a website that drops the line is asked at most three times, with 1 to 2 s before the second try and 2 to 4 s before the third, no wait begins after the answer is given, and (5) after a cut line India Bond Info, which has a protection wall, is asked no second time and gets no call for 3 minutes, while the other websites go on, and (6) no failure is silent: a cut line, a refusal, a website that is left alone and a website without an answer in time write a warning with its name in the log, and `make live-test` fails for each website that does not give its data, the rating of an agency and the news included. |
+| FEAT-009.XC-15 | reliability (NFR-REL-001) | Given the seventeen data websites are separate engines, when one of the fifteen that give bond facts fails, is silent or changes its layout, then (1) the answer still holds every fact the other websites gave, (2) each fact names the website that gave it (`factSources`), (3) nothing already saved is changed, and (4) a website that drops the line is asked at most three times, with 1 to 2 s before the second try and 2 to 4 s before the third, no wait begins after the answer is given, and the repeats add at most one to ten calls of a website, after two in reserve, and (5) after a cut line India Bond Info, which has a protection wall, is asked no second time and gets no call for 3 minutes, while the other websites go on, and (6) no failure is silent: a cut line, a refusal, a website that is left alone and a website without an answer in time write a warning with its name in the log, and `make live-test` fails for each website that does not give its data, the rating of an agency and the news included. |
 | FEAT-009.XC-16 | clear (FR-011) | Given the ISIN field holds text or the form shows fetched facts, when the owner taps the cross, then (1) the ISIN and every fetched fact are empty, (2) the state text and the field message are gone, (3) the cursor stands in the ISIN field, and (4) no lookup is sent. The cross is absent while the state reads "Checking", and it does not end a wait time. |
 | FEAT-009.XC-17 | capitals (FR-012) | Given the ISIN field is open, when the owner types "ine002z", then (1) the field reads "INE002Z" at once, and (2) the cursor stays where it was. |
 | FEAT-009.XC-18 | corrections (FR-013, FR-018) | Given the ISIN field holds INE015X07125 (number 1 in place of the letter I), when the 12th character is typed, then (1) no lookup is sent before a tap and the field reads "The last number does not fit. Check the ISIN, or tap Fetch.", (2) the likely right ISINs show as buttons with the changed characters marked, the reason and the company: one or two look-alikes (1 I L, 0 O, 5 S, 8 B, 2 Z, 6 G) "Character 5: letter I, not number 1", two neighbours "Swap characters 5 and 6", one too much "Remove character 8: letter X", one missing (only at Fetch, and only with at most three choices) "Add letter I as character 5", and inside a pasted text "ISIN found in your text"; each has a valid check digit and, except inside a text, a known company or the digits-only form of a government bond, (3) a tap on it puts it in the field and starts one lookup (during a wait time it only puts it in the field), and (4) the ISIN field draws I with bars and 0 with a slash. The app never changes the ISIN by itself. |
@@ -142,6 +142,7 @@ Status moves Draft → Implemented → Partial → Verified only when the mapped
 | FEAT-009.XC-42 | ended ratings (FR-025) | Given a website says that an agency withdrew, suspended or discontinued its rating, when the answers are joined, then (1) that rating does not show, (2) an older rating of the same agency does not show, whichever website names it, (3) when the end or the rating has no day, the end counts on its own website, and on another website only when it began after that website last named the rating, (4) a newer rating of the same agency and the ratings of the other agencies stay, (5) with no rating left, both boxes read "Not known" and never "Unrated", and (6) a rating always stands with the agency that gave it: India Bonds never gives it to the next agency, and the short name IND is India Ratings. |
 | FEAT-009.XC-43 | app opened again (NFR-REL-005) | Given the app was opened and Android closed its page while the app process stays (Back on Android 9 to 11), when the owner opens the app again, also while the engine still starts, then (1) the app works with the same engine and shows no start fault, (2) the lock asks again before a page shows, also when the page was closed below the unlock window, and (3) Fetch finds a bond. |
 | FEAT-009.XC-44 | Fetch countdown (FR-004, FR-006; FE-D-24, FE-D-25, WL-C33) — (7) retired 2026-12-28 by the Developer: the owner is the only user and does not use it (TalkBack) | Given a lookup ended with "No answer", or a website asked for a pause (429), when the form shows it, then (1) for 60 seconds, or for the seconds the website gave, the Fetch button is off and shows the seconds left in a ring that runs down, (2) the sentence reads "Bond websites down. Tap Fetch again in {n} seconds.", "1 second" at the last one, and for a 429 the sentence of AC-7, always with the number of the button, (3) at 0 the button reads "Fetch" and works, and after "No answer" the strip reads "Bond websites down. Tap Fetch again.", after a 429 it goes away; the app does not fetch by itself, Fetch asks for the ISIN in the field, and again no answer counts 60 seconds anew, (4) the number follows an end time, so it is right after the app was in the background, and a phone clock that is set back adds no waiting, (5) the cross, typing, another ISIN, coming back to the first one and the search key of the keyboard neither end nor restart the one countdown, (6) with "Remove animations" on the number shows without a ring, (7) TalkBack reads the sentence once at the start, after "No answer" also the one at the end (after a 429 nothing is read at the end), and the button as "Fetch", and (8) at 200 percent letters the button keeps the size of "Fetch". "Offline", "App error", "Not Found" and older facts have no countdown. |
+| FEAT-009.XC-45 | reliability (NFR-REL-001) | Given a call has more than one step, when one of them gives no answer, then (1) the steps together never wait longer than the one who asked (`time_plan` in `design/nfr/nfr-design.json`), (2) only one side repeats: the engine for a website, the app only when the engine was not reached, and all tries of the app stay inside the time of the call, (3) a call to the internet without a time limit is refused before it leaves the phone, and (4) links, rates, times, approved websites and names of page elements stand in configuration files, none in the code. |
 
 ### Criteria that do not apply
 
@@ -577,6 +578,11 @@ Every test case verifies exactly one criterion. Common to all cases unless a row
 | FEAT-009.TC-189 | XC-44 | negative | the countdown stands at 50 | 1. Type another ISIN and the first again. 2. Tap the cross and type it again. | it neither starts again nor ends early | widget | feature, regression · automated | critical |
 | FEAT-009.TC-190 | XC-44 | positive | the seven pictures of watchlist_fetch_countdown_steps.html; the engine answers 502 | 1. Fetch INE062A08413. 2. Type INE721A07NU1, INE354H07130 and INE062A08413, 15 seconds each. 3. Wait 5 minutes at 0. 4. Tap Fetch: in turn Found and 502. | 60, 45, 30, 15 in button, ring and sentence; at 0 Fetch works and no lookup starts by itself; then "Found" with its facts, or the countdown from 60 | widget | feature, regression · automated | critical |
 | FEAT-009.TC-191 | XC-44 | positive | a countdown for INE062A08413 | 1. Type INE354H07130. 2. At 0 tap Fetch. | the lookup asks for INE354H07130 | widget | feature, regression · automated | critical |
+| FEAT-009.TC-192 | XC-15 | boundary | a fake website that is down for 1, 10, 100 and 400 calls; one that is down after 100 good answers; two websites | 1. Ask each time. | at most one repeat for ten calls and two in reserve; good answers save up no more; each website has its own; without a repeat left a short wait goes to the app | unit | feature, regression · automated | critical |
+| FEAT-009.TC-193 | XC-45 | negative | a call without a time limit, or without one of its four; a page without a reading time | 1. Send it. 2. Load the page. | (1) refused, nothing is sent; Fetch and the trading files use the same client. (2) the website is refused with the name of the missing setting | unit | feature, regression · automated | critical |
+| FEAT-009.TC-194 | XC-45 | negative | the time plan with six planted mistakes | 1. Run `check_time_plan.py`. | the plan of the project has no problem; each mistake is named; a read waits 2 s for the database, a save 5 s | unit | feature, regression · automated | critical |
+| FEAT-009.TC-195 | XC-45 | positive | the seventeen configuration files | 1. Compare them with `approved-hosts.json` and with the code. | the approved websites are exactly those that are used; no code names a website or an element of a page | unit | feature, regression · automated | critical |
+| FEAT-009.TC-196 | XC-45 | boundary | the engine is not reached | 1. Fetch. 2. Read. 3. Read, and the second try gets no answer. | (1) one call, no repeat. (2) three tries inside 5 s. (3) the second try ends when the 5 s are over | unit | feature, regression · automated | critical |
 
 ### Coverage per criterion
 
@@ -601,7 +607,7 @@ Every test case verifies exactly one criterion. Common to all cases unless a row
 | XC-9, XC-10, XC-11 (accessibility) | TC-30, TC-31, TC-32 | not applicable — no input to reject | not applicable |
 | XC-13 (audit) | TC-33 | not applicable | not applicable |
 | XC-14 (performance) | — | — | TC-34 |
-| XC-15 (reliability) | TC-38, TC-148 | TC-39, TC-136, TC-144, TC-146, TC-147, TC-149, TC-166 | TC-40, TC-141, TC-145, TC-167 |
+| XC-15 (reliability) | TC-38, TC-148 | TC-39, TC-136, TC-144, TC-146, TC-147, TC-149, TC-166 | TC-40, TC-141, TC-145, TC-167, TC-192 |
 | XC-16 (clear) | TC-41, TC-42 | TC-43 | TC-44 |
 | XC-17 (capitals) | TC-45 | not applicable — other characters stay as typed and AC-5 refuses them | TC-76 |
 | XC-18 (corrections) | TC-48, TC-53, TC-54, TC-66, TC-67, TC-71, TC-81, TC-82 | TC-49, TC-50, TC-62, TC-72, TC-85 | TC-51, TC-52, TC-68, TC-69, TC-70, TC-83 |
@@ -627,6 +633,7 @@ Every test case verifies exactly one criterion. Common to all cases unless a row
 | XC-42 (ended ratings) | TC-172 | TC-170 | TC-171 |
 | XC-43 (app opened again) | TC-173 | TC-174 | TC-173 |
 | XC-44 (countdown) | TC-176, TC-177, TC-181, TC-182, TC-190, TC-191 | TC-178, TC-180, TC-189 | TC-179, TC-183 |
+| XC-45 (waiting times) | TC-195 | TC-193, TC-194 | TC-196 |
 | XC-12 | none — no personal data, nothing to test | — | — |
 
 Known coverage gaps: none — every criterion has at least one case.
@@ -638,6 +645,7 @@ Known coverage gaps: none — every criterion has at least one case.
 | TC-1 … TC-29, TC-31, TC-33 … TC-45, TC-47 … TC-147, TC-149 … TC-172, TC-174 | pass | the commit of spec 0.50.0 · engine tests on Python 3.13, app tests with flutter test | 2026-12-25 | Claude (automated run) | — |
 | TC-175 | pass | the commit of spec 0.52.0 · engine test on Python 3.13; before the repair it failed | 2026-12-26 | Claude (automated run) | issue 523, repaired |
 | TC-176 … TC-191 | pass | the commit of spec 0.56.0 · app tests with flutter test | 2026-12-26 | Claude (automated run) | — |
+| TC-192 … TC-196 | not run | GitHub, engine tests and app tests | — | — | — |
 | TC-32, TC-46 | pass | Android 16 emulator, profile build; the still mark of TC-32 by the widget test of XC-11 | 2026-12-24 | Claude (by hand) | — |
 | tablet size, 200 % letters, back movement, 4 GB of memory | pass | Android 16 emulator with 4 GB, 1600 × 2560 at 320 dpi, test app: every fact shows; the letters at 200 % cut the ISIN, repaired and looked at again there (TC-168); 0 crashes, 187 MB | 2026-12-25 | Claude (by hand) | — |
 | line cut and app stopped during a Fetch | pass | phone 1dffcaf1 and the Android 16 emulator: "Offline" with its message, then a new Fetch finds the bond; after a stop the app opens and fetches again | 2026-12-25 | Claude (by hand) | — |
@@ -945,6 +953,7 @@ All three hold, so no deprecation window is needed.
   73. 0.60.0 · 2026-12-27 · XC-32 (3) and TC-117: an unknown interest credit day stays empty and is never the day of another date; DBC-28 as changed on 2026-12-26 replaces this part of FE-S-33; lock record `docs/planning/locks/FEAT-009-v0.60.0.json`.
   74. 0.60.1 · 2026-12-28 · the lines of §4 name markChangesSeen (FE-D-51, FEAT-047); no criterion and no test case changes; lock record `docs/planning/locks/FEAT-009-v0.60.1.json`.
   75. 0.61.0 · 2026-12-28 · TalkBack is retired by the Developer (the owner is the only user and does not use it): XC-9, XC-29 (2), XC-44 (7) and TC-30; touch size, contrast and large letters stay; no number is deleted; lock record `docs/planning/locks/FEAT-009-v0.61.0.json`.
+  76. 0.62.0 · 2026-12-30 · one time plan and one side that repeats (kit audit, line 21, approved by the Developer): XC-15 (4) limits the repeats, XC-45 and TC-192 to TC-196 are new; no word on a page changes; lock record `docs/planning/locks/FEAT-009-v0.62.0.json`.
 
 ### Handoff checklist (requirements checklist 09, version 1.0.0)
 

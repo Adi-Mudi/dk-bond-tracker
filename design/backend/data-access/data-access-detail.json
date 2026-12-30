@@ -2,13 +2,13 @@
  "id": "backend-data-access-detail",
  "kind": "pass2_detail_record",
  "title": "Stage 3 · Data access & transactions — pass 2 detail (subtab 5 groups 3–9)",
- "version": "1.4.2+records-kept-as-json",
+ "version": "1.4.2+one-time-plan",
  "stage": 3,
  "pass": 2,
  "status": "complete — all batches audited clean; gate PROVISIONAL (pass2-review.json); the points added on 2026-12-21 are in review",
  "checklist": "tools/checklists/design/06_back-end.json v1.0.0 (md5 8b8b46ee9058a1fcb190de13b593d598) subtab 5",
  "lock_basis": "design/backend/locks/s5-data-access-pass1-v0.1.0.json (PROVISIONAL, commit 5c781841) — pass 2 starts after it",
- "engine": "SQLite (WAL) on the phone: one writer connection (BEGIN IMMEDIATE), read connections opened with PRAGMA query_only = ON, busy_timeout = min(remaining deadline, 5 s); plain sqlite3, no ORM, no pooler, no replica.",
+ "engine": "SQLite (WAL) on the phone: one writer connection (BEGIN IMMEDIATE), read connections opened with PRAGMA query_only = ON; busy_timeout 5 s for a save, 2 s for a read, 1 s for the health check (time_plan in design/nfr/nfr-design.json); plain sqlite3, no ORM, no pooler, no replica.",
  "batches": [
   {
    "batch": "A",
@@ -288,7 +288,7 @@
   "S5-L3-6.2": {
    "title": "Pool timeouts",
    "status": "done (adapted)",
-   "design": "Acquire timeout: a request waits at most min(remaining deadline, 2 s) for a free read connection or the writer, then DatabaseBusy → logged, 500. Statement timeout: SQLite has none, so every connection has a progress handler (set_progress_handler, every 1,000 VM steps) that interrupts the running statement when the request or job deadline has passed. Idle-in-transaction timeout: a transaction cannot stay open idle because only the unit of work opens one and closes it in the same `with` block; a watchdog on its own daemon thread (6.9) stops any transaction open > 30 s (interrupt of a running statement, or expiry on the next database call). Lock timeout: busy_timeout = min(deadline, 5 s).",
+   "design": "Acquire timeout: a request waits at most min(remaining deadline, 2 s) for a free read connection or the writer, then DatabaseBusy → logged, 500. Statement timeout: SQLite has none, so every connection has a progress handler (set_progress_handler, every 1,000 VM steps) that interrupts the running statement when the request or job deadline has passed. Idle-in-transaction timeout: a transaction cannot stay open idle because only the unit of work opens one and closes it in the same `with` block; a watchdog on its own daemon thread (6.9) stops any transaction open > 30 s (interrupt of a running statement, or expiry on the next database call). Lock timeout: busy_timeout 5 s for a save, 2 s for a read, 1 s for the health check, so each fits into the time the app waits (time_plan in design/nfr/nfr-design.json).",
    "evidence": [
     "design/db/physical/P5_pragmas.sql busy_timeout",
     "layers-detail › S3-L2-3.13 deadline"

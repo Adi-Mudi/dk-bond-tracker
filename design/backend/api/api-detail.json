@@ -2,7 +2,7 @@
   "id": "backend-api-detail",
   "kind": "pass2_detail_record",
   "title": "Stage 2 · Backend API — pass 2 detail (subtab 4 groups 4–8)",
-  "version": "1.4.1+records-kept-as-json",
+  "version": "1.4.1+one-time-plan",
   "stage": 2,
   "pass": 2,
   "status": "complete — 88 checkpoints (groups 4–8) audited clean by both auditors (rounds 1–5); gate PROVISIONAL (api/pass2-review.json); the points added on 2026-12-21 are in review",
@@ -393,7 +393,7 @@
     "S4-L4-6.10": {
       "title": "Retry guidance in contract",
       "status": "done (CR-API-01)",
-      "design": "Written in the contract (info.description, 'Retry guidance'): retryable: 429 (wait Retry-After, then retry), 502 (fetch retries are user-started only — the user taps Retry; the app never re-fetches in a loop) and a write that timed out or lost its answer (the app retries it with the SAME Idempotency-Key, up to 3 times with backoff 1 s, 2 s, 4 s plus jitter, inside the 10 s save budget's Retry flow) (inputs.json client_behaviour). 409 → read the item again, then the user decides. 412 → read again. Never retry 400, 401, 404, 405, 406, 413, 415, 422. 500 → no automatic retry; the user may try again. 503 is not used (the engine runs inside the app; if it is down there is no HTTP answer at all, handled by the app's start-up check of /health).",
+      "design": "Written in the contract (info.description, 'Retry guidance'): retryable: 429 (wait Retry-After, then retry), 502 (fetch retries are user-started only — the user taps Retry; the app never re-fetches in a loop) and a write that timed out or lost its answer (the app retries it with the SAME Idempotency-Key, up to 3 times with backoff 1 s, 2 s, 4 s plus jitter, all tries together inside the time of the call; a call that asks a website is never repeated by the app) (inputs.json client_behaviour). 409 → read the item again, then the user decides. 412 → read again. Never retry 400, 401, 404, 405, 406, 413, 415, 422. 500 → no automatic retry; the user may try again. 503 is not used (the engine runs inside the app; if it is down there is no HTTP answer at all, handled by the app's start-up check of /health).",
       "evidence": [
         "contracts/openapi.yaml 0.3.0 info.description"
       ]

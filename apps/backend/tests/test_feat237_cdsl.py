@@ -86,7 +86,7 @@ def test_FEAT237_small_letters_in_a_value_change_nothing():
 
 
 def test_FEAT237_a_label_that_is_not_closed_does_not_swallow_the_next():
-    assert read_labels('<span id="a">1<span id="b">2</span>') == {"a": "1", "b": "2"}
+    assert read_labels('<span id="a">1<span id="b">2</span>', "span") == {"a": "1", "b": "2"}
 
 
 def test_FEAT237_the_answer_of_december_2026_gives_the_main_facts():

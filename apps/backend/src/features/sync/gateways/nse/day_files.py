@@ -7,7 +7,6 @@ import datetime as dt
 import io
 import json
 import re
-import ssl
 import zipfile
 from collections.abc import Mapping
 from dataclasses import dataclass
@@ -77,10 +76,7 @@ class DayFiles:
 
     def __init__(self, rules: Rules, transport: web_client.BaseTransport | None = None) -> None:
         self._rules = rules
-        trusted = ssl.create_default_context(cadata=web_client.trusted_certificates())
-        self._line = web_client.Client(
-            transport=transport, verify=trusted, follow_redirects=False, trust_env=False, headers=dict(rules.headers)
-        )
+        self._line = web_client.open_client(transport, rules.headers)
 
     def close(self) -> None:
         self._line.close()
@@ -123,7 +119,7 @@ class DayFiles:
                 failed=status is None or (status >= 400 and status != 404),
                 source=SOURCE,
                 host=address.host,
-                pathTemplate="/content/cm/{day}",
+                pathTemplate=web_client.URL(self._rules.address).path,
                 status=status,
             )
 
