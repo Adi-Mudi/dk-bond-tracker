@@ -3,20 +3,19 @@
 The rules are checked here, because the library takes more than a second to load on a phone (NFR-PERF-004). It is the
 judge in the tests, and the way out: a request with a kind of rule that is not known here goes to it by itself."""
 
-import json
 import re
 from collections.abc import Callable, Iterable, Iterator, Mapping, Sequence
 from functools import cache, lru_cache
-from pathlib import Path
 from types import NoneType
 from typing import TYPE_CHECKING, Any
 
+from backend.src.shared import packed
 from backend.src.shared.errors import ValidationFailed
 
 if TYPE_CHECKING:
     from openapi_schema_validator import OAS31Validator
 
-FILE = Path(__file__).with_name("operations.json")
+FILE = packed.SOURCE / "shared/http/operations.json"
 MAX_ERRORS = 50
 Rules = Mapping[str, Any]
 Broken = tuple[str, str]  # the place in the request, and the name of the rule
@@ -64,7 +63,7 @@ KNOWN = BREAKS.keys() | NO_RULE | {"properties", "required"}
 
 @lru_cache(maxsize=1)
 def operations() -> dict[str, Any]:
-    found: dict[str, Any] = json.loads(FILE.read_text(encoding="utf-8"))
+    found: dict[str, Any] = packed.read_json(FILE)
     return found
 
 

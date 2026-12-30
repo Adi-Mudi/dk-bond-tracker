@@ -5,7 +5,6 @@ NSE gets no more than a person with a browser asks for: the pauses are in market
 import csv
 import datetime as dt
 import io
-import json
 import re
 import threading
 import time
@@ -13,13 +12,12 @@ import zipfile
 from collections.abc import Mapping
 from dataclasses import dataclass
 from decimal import Decimal, InvalidOperation
-from pathlib import Path
 from typing import Any
 
 from backend.src.features.sync.gateways.client import is_approved, is_wall, retry_seconds
 from backend.src.features.sync.liquidity import Trade
 from backend.src.shared import logging as log
-from backend.src.shared import web_client
+from backend.src.shared import packed, web_client
 
 SOURCE = "nse"
 MOST_BYTES = 10_000_000
@@ -69,7 +67,7 @@ class Rules:
 
 
 def load() -> Rules:
-    found = json.loads((Path(__file__).parent / "source.json").read_text(encoding="utf-8"))
+    found = packed.read_json(packed.SOURCE / "features/sync/gateways/nse/source.json")
     rules: dict[str, Any] = found["day_files"]
     return Rules(**{**rules, "other_securities": re.compile(rules["other_securities"])}, headers=found["headers"])
 

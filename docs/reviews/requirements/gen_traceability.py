@@ -81,6 +81,7 @@ TEST_EXEMPT["tests/integration/test_matrix_links.py"] = "tests how the matrix is
 TEST_EXEMPT["tests/integration/test_library_marks.py"] = "tests the marks of the parts of other people, tools/stack/gen_library_marks.py, not an app feature"
 TEST_EXEMPT["tests/integration/test_records.py"] = "tests the list of code and its records, config/scripts/check_records.py, not an app feature"
 TEST_EXEMPT["tests/integration/test_change.py"] = "tests the check of issue, form and approval, config/scripts/check_change.py, not an app feature"
+TEST_EXEMPT["tests/integration/test_packed_engine.py"] = "tests the packing of the engine and the look into the finished app, config/scripts/pack_engine.py, not an app feature"
 TEST_EXEMPT["tests/integration/test_built_app.py"] = "tests the look into the finished app, config/scripts/check_built_app.py, not an app feature"
 TEST_EXEMPT["tests/integration/test_find_library.py"] = "tests the search through the parts lists, config/scripts/find_library.py, not an app feature"
 TEST_EXEMPT["tests/integration/test_stack_checks.py"] = "tests the stack checkers in tools/stack/, not an app feature"

@@ -1,10 +1,10 @@
-import json
 from collections.abc import Mapping
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
 from backend.src.features.sync.rules import SourceFailed
+from backend.src.shared import packed
 
 KINDS = {"json", "html", "xml", "file"}
 ROLES = ("facts", "ratings", "news")
@@ -14,9 +14,7 @@ MAX_FILE_BYTES = 25_000_000
 MAX_CUT_PAUSE_MINUTES = 60
 MAX_PARALLEL = 4
 MAX_CONNECT_S = 10
-APPROVED_HOSTS = frozenset(
-    json.loads((Path(__file__).parent / "approved-hosts.json").read_text(encoding="utf-8"))["hosts"]
-)
+APPROVED_HOSTS = frozenset(packed.read_json(packed.SOURCE / "features/sync/gateways/approved-hosts.json")["hosts"])
 
 
 @dataclass(frozen=True)
@@ -156,6 +154,6 @@ def parse(row: Mapping[str, Any]) -> SourceConfig:
 
 def load(folder: Path) -> SourceConfig:
     try:
-        return parse(json.loads((folder / "source.json").read_text(encoding="utf-8")))
+        return parse(packed.read_json(folder / "source.json"))
     except (OSError, ValueError, AttributeError) as error:
         raise SourceFailed("config_error", type(error).__name__) from error

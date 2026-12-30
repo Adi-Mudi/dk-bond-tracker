@@ -1,12 +1,13 @@
 """Settings of the engine, read once at start (design S10-L1-1.1, S10-L2-3.1; list: design/backend/settings.json)."""
 
-import json
 import os
 from collections.abc import Mapping
 from dataclasses import dataclass
 from pathlib import Path
 
-_SERVER = json.loads((Path(__file__).parent / "engine-settings.json").read_text(encoding="utf-8"))["server"]
+from backend.src.shared import packed
+
+_SERVER = packed.read_json(packed.SOURCE / "shared/config/engine-settings.json")["server"]
 BIND_HOST: str = _SERVER["host"]
 SERVER_THREADS: int = _SERVER["threads"]
 SERVER_NAME: str | None = _SERVER["name"]

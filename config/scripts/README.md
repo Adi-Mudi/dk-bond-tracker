@@ -23,6 +23,7 @@
 - `check_red_first.py --kind python|app`: runs the tests of each repair (`fix` commit) on the code before it; when none is red there, the test does not show the mistake.
 - `check_origin.py [--verify|--write]`: the makers' signatures of the Python and Android packages (`docs/security/origins.json`); `--write` reads who signs each package today.
 - `check_drawings.sh [write]`: checks the architecture model and compares its pictures with what it draws; `write` draws them again.
+- `pack_engine.py pack FOLDER [journeys]`, `pack_engine.py check [journeys] APP.apk …`: packs the engine for the app from the one list in `apps/backend/src/shared/packed.py`, and looks if every file is inside the finished app; `build_android.sh` calls both, and a missing file ends the build.
 - `check_built_app.py APP.apk`: the finished app is not larger than 60 MB, has only the written permissions and parts, went through R8 and holds no debug symbols; `security.sh apk` calls it for every release.
 - `find_library.py NAME [VERSION]`: which published versions of the app hold this library; see `docs/operations/vulnerabilities/trace-a-weak-library.json`.
 - `check_green.py --repo OWNER/NAME`: the second look of `release.yml`: every check of every change since the last release is green, or there is no release; it only reads.

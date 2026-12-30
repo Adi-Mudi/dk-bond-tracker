@@ -6,8 +6,9 @@ from backend.src.features.sync.gateways.config import load
 from backend.src.features.sync.gateways.engine import Engine
 from backend.src.features.sync.rules import SourceFailed
 from backend.src.shared import logging as log
+from backend.src.shared import packed
 
-FOLDER = Path(__file__).parent
+FOLDER = packed.SOURCE / "features/sync/gateways"
 
 
 @dataclass(frozen=True)
