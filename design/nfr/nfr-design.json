@@ -2,7 +2,7 @@
  "id": "dk-bond-tracker-nfr-design",
  "kind": "nfr_design",
  "title": "Non-functional design — DK Bond Tracker",
- "version": "0.8.11-dev.1+daily-search",
+ "version": "0.8.11-dev.2+app-size-budget",
  "date": "2026-12-17",
  "author": "PM (Claude)",
  "status": "draft — PROVISIONAL (Developer approval at the final sign-off)",
@@ -1021,7 +1021,7 @@
   {
    "id": "HO-NFR-05",
    "to": "app implementation",
-   "item": "Android start-up tactics and budgets: Baseline Profiles for the release build, lazy start-up work in the shell, an APK download-size budget and a whole-app memory budget.",
+   "item": "Android start-up tactics and budgets: Baseline Profiles for the release build, lazy start-up work in the shell, the APK download-size budget (set 2026-12-30: app_size_budget) and a whole-app memory budget.",
    "status": "open",
    "raised": "2026-12-17"
   },
@@ -1055,6 +1055,13 @@
    "raised": "2026-12-17"
   }
  ],
+ "app_size_budget": {
+  "limit_bytes": 60000000,
+  "covers": "each APK file (arm64-v8a, x86_64), which is also the download size",
+  "measured": "2026-12-29, build of 3.2.6: arm64-v8a 53,844,986 bytes, x86_64 55,941,620 bytes",
+  "checked_by": "config/scripts/check_built_app.py, called by config/scripts/security.sh apk before every release; larger: not published",
+  "decided_by": "the Developer, 2026-12-30"
+ },
  "performance_capacity_2026_12": {
   "note": "Performance & Capacity (checklist 09 subtab 2), 2026-12-17 — PROVISIONAL. Targets come from baseline_nfr_register (NFR-PERF, NFR-CAP); per-call budgets were approved in the back-end design (design/backend/inputs/inputs.json latency_budget, D-BE0-1, D-BE0-6). Web-only rows are not applicable (Android app, no web pages).",
   "inputs": {
@@ -1086,7 +1093,7 @@
   "resources": {
    "cpu_memory": "engine peak RSS ≤ 150 MB at the NFR-CAP-001 volume, memory_high warning above 300 MB in a day (design/backend/runtime-config/runtime-detail.json S10-L2-4.4); no CPU % target on a phone — the frame stall target (NFR-CAP-003) and screen times stand for it.",
    "payload_network": "responses ≈ 150 KB largest, requests per screen ≤ 3 at once (api-detail chattiness), JSON only on loopback (no compression needed); outbound pages capped at 2 MB / 25 MB with gzip / br decoded (integration S8-L2-3.13).",
-   "mobile": "background work: no WorkManager job and no foreground service in v1 — jobs run while the app process is alive (ADR-BE-0008), so no wake locks; battery: no background polling. Not set yet: an APK download-size budget and a whole-app memory budget (engine 150 MB is set) — HO-NFR-05.",
+   "mobile": "background work: no WorkManager job and no foreground service in v1 — jobs run while the app process is alive (ADR-BE-0008), so no wake locks; battery: no background polling. APK download-size budget 60 MB (app_size_budget). Not set yet: a whole-app memory budget (engine 150 MB is set) — HO-NFR-05.",
    "energy": "not applicable as a measured target: one user, short sessions, no server; battery behaviour covered by \"no background work\" above.",
    "cost": "not applicable: no infrastructure cost (no server, no paid service; budget zero)."
   },
@@ -1531,7 +1538,7 @@
   "flexibility": {
    "adaptability": "behaviour that differs per build is configuration, not code: config_keys table and flags in design/backend/runtime-config/runtime-detail.json (outline config sources); one market (India, INR) — no per-market switches needed.",
    "i18n": "Unicode throughout (UTF-8, NFC), dates and money formatted by one shared formatter (INR, Indian grouping, en-IN); all UI text through Flutter l10n resources (HO-FE-04 localisation rule); English only, RTL not applicable for an English-only app (HO-FE-04 says so).",
-   "installability": "install, update over the old version (data kept, NFR-CMP-002) and uninstall pass on the reference device in the release pass; update path: a signed APK from GitHub Releases (NFR-FLX-002); install size budget HO-NFR-05.",
+   "installability": "install, update over the old version (data kept, NFR-CMP-002) and uninstall pass on the reference device in the release pass; update path: a signed APK from GitHub Releases (NFR-FLX-002); download size at most 60 MB (app_size_budget).",
    "replaceability": "vendors sit behind one gateway module each (integration S8-L1-1.13), the engine behind the HTTP contract, the database behind the repository layer; hardest to replace: serious_python (the embedding, ADR-BE-0008) and SQLite.",
    "localisation": "not applicable now: English only; the l10n resource rule keeps a new language a resource change (no translation workflow until a second language is wanted).",
    "portability": "the app runs the same in debug and release builds; no cloud host to move; provider-specific services: Google (Gmail, Drive backup) and GitHub Releases, each with an exit plan (integration lock_2026_12.decision.exit).",
@@ -1603,9 +1610,9 @@
    "l10n": "not applicable: English only (en-IN formats are covered by the formatter tests)."
   },
   "ci": {
-   "perf_budget": "designed: the query-counter and query-time budget tests (data-access S5-L3-5.6) fail the build; no bundle or route budget yet (APK size budget HO-NFR-05).",
+   "perf_budget": "designed: the query-counter and query-time budget tests (data-access S5-L3-5.6) fail the build; APK size budget 60 MB, checked before every release (app_size_budget).",
    "a11y_gate": "planned: Flutter accessibility guideline tests per component in the restored Flutter workflow — HO-FE-07; no Flutter CI job today.",
-   "asset_budget": "not applicable as JavaScript / route budgets (no web); the APK size budget is HO-NFR-05.",
+   "asset_budget": "not applicable as JavaScript / route budgets (no web); the APK size budget is app_size_budget.",
    "quality_gate": "designed: ruff / flutter analyze 0 errors and coverage not dropping block the merge — not wired yet (R-01).",
    "exceptions": "a budget may be exceeded only through a waiver in design/security/risks.json waiver_path style: named approver (the Developer) and an expiry date, listed in the release record.",
    "no_bypass": "today the CI checks run on every PR but feat is not a protected branch, so the checks are not required checks — a merge with a failing check is possible; the rule is enforced by process (the PM merges only green PRs). Making them required checks is a repository setting.",

@@ -2,7 +2,7 @@
  "id": "dk-bond-tracker-deployment-design",
  "kind": "deployment_design",
  "title": "Deployment design — DK Bond Tracker",
- "version": "0.7.5-dev.1+daily-search",
+ "version": "0.7.5-dev.2+no-public-symbols",
  "date": "2026-12-17",
  "author": "PM (Claude)",
  "status": "draft — PROVISIONAL (Developer approval at the final sign-off)",
@@ -221,8 +221,8 @@
   {
    "id": "HO-DEP-04",
    "to": "Developer (release job, with HO-SEC-06 (4))",
-   "item": "Attach the R8 mapping file and native debug symbols to each GitHub Release next to the APK.",
-   "status": "open",
+   "item": "Keep the R8 mapping file and native debug symbols out of every public release (kit audit, line 2; before: attach them).",
+   "status": "closed 2026-12-30: config/scripts/check_built_app.py",
    "raised": "2026-12-17"
   },
   {
@@ -289,7 +289,7 @@
    "registry": "GitHub Releases: versioned by tag, served over HTTPS, write access = the Developer and the release job token; tags are not overwritten by the release job: release.py creates the tag with plain git tag -a (no -f), which fails if the name exists, and the next version is always higher than the last tag — GitHub tag protection (refs/tags/* — no force-push or deletion) is not active yet — part of HO-DEP-02.",
    "stale": "adapted: no images; old APKs stay as release assets for traceability; only the latest release is supported (SECURITY.md) and the update check points to the latest.",
    "traceable": "the APK carries versionName = the release VERSION and versionCode increasing; the release notes and tag point to the commit; the build ID = the Actions run id, recorded in the release body (release job, HO-SEC-06 (4)).",
-   "mapping": "planned: the R8 mapping file and native debug symbols are attached to each GitHub Release next to the APK (release assets, not public symbols for any store), so a crash stack can be read — HO-DEP-04; not wired (no release job yet)."
+   "mapping": "the R8 mapping file and native debug symbols are never published, neither inside the APK nor beside it (config/scripts/check_built_app.py). There is no crash service; when a crash stack must be read, the same commit is built again, because two builds of one commit match."
   },
   "signing": {
    "signed_hashed": "every APK is signed (APK signature scheme v2+) and its SHA-256 published in the release notes; verified by scripts/check-release-signature.sh.",

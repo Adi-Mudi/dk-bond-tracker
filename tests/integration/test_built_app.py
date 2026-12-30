@@ -1,0 +1,118 @@
+"""The look into the finished app: size, permissions, parts, shrunk code and debug symbols, each with a planted mistake."""
+
+import importlib.util
+import struct
+import zipfile
+from pathlib import Path
+
+import pytest
+
+FILE = Path(__file__).resolve().parents[2] / "config/scripts/check_built_app.py"
+SPEC = importlib.util.spec_from_file_location("check_built_app", FILE)
+check = importlib.util.module_from_spec(SPEC)
+SPEC.loader.exec_module(check)
+
+BUDGET = {"limit_bytes": 20_000}
+REGISTER = {"app_permissions": [{"name": "net"}], "app_components": [{"kind": "activity", "name": "Main"}]}
+GOOD = [("uses-permission", "net"), ("activity", "Main")]
+
+
+def chunk(kind, head, body):
+    return struct.pack("<HHI", kind, 8 + len(head), 8 + len(head) + len(body)) + head + body
+
+
+def manifest(elements, wide=False):
+    """A binary AndroidManifest.xml with these elements and their android:name."""
+    words = ["name", *(w for pair in elements for w in pair)]
+    places, data = [], b""
+    for word in words:
+        places.append(len(data))
+        if wide:
+            data += struct.pack("<H", len(word)) + word.encode("utf-16-le") + b"\0\0"
+        else:
+            data += bytes([len(word), len(word)]) + word.encode() + b"\0"
+    data += b"\0" * (-len(data) % 4)
+    start = 28 + 4 * len(words)
+    pool = chunk(1, struct.pack("<5I", len(words), 0, 0 if wide else 0x100, start, 0), struct.pack(f"<{len(words)}I", *places) + data)
+    ids = chunk(0x180, b"", struct.pack("<I", check.NAME))
+    none = 0xFFFFFFFF
+    body = b""
+    for n in range(len(elements)):
+        attribute = struct.pack("<3IHBBI", none, 0, 2 + 2 * n, 8, 0, 3, 2 + 2 * n)
+        body += chunk(0x102, struct.pack("<2I", 1, none), struct.pack("<2I6H", none, 1 + 2 * n, 20, 20, 1, 0, 0, 0) + attribute)
+    whole = pool + ids + body
+    return struct.pack("<HHI", 3, 8, 8 + len(whole)) + whole
+
+
+def library(section):
+    names = b"\0.text\0" + section + b"\0"
+    head = bytearray(64)
+    head[:5] = b"\x7fELF\x02"
+    struct.pack_into("<Q", head, 0x28, 64)
+    struct.pack_into("<3H", head, 0x3A, 64, 1, 0)
+    row = bytearray(64)
+    struct.pack_into("<2Q", row, 0x18, 128, len(names))
+    return bytes(head + row) + names
+
+
+def app(tmp_path, elements=GOOD, code=b"dex ~~R8{x}", **more):
+    path = tmp_path / "app.apk"
+    with zipfile.ZipFile(path, "w") as z:
+        z.writestr("AndroidManifest.xml", elements if isinstance(elements, bytes) else manifest(elements))
+        z.writestr("classes.dex", code)
+        z.writestr("lib/arm64-v8a/libapp.so", library(b".data"))
+        for name, data in more.items():
+            z.writestr(name.replace("__", "/").replace("_DOT_", "."), data)
+    return path
+
+
+def found(path, budget=BUDGET):
+    return check.problems(path, budget, REGISTER)
+
+
+def test_a_good_app_passes(tmp_path):
+    assert found(app(tmp_path)) == []
+    assert found(app(tmp_path, manifest(GOOD, wide=True))) == []
+
+
+def test_an_app_that_is_too_large(tmp_path):
+    assert "more than the 100" in found(app(tmp_path), {"limit_bytes": 100})[0]
+
+
+@pytest.mark.parametrize(
+    "elements, said",
+    [
+        ([*GOOD, ("uses-permission", "camera")], "permission camera is in the app, but not in"),
+        ([*GOOD, ("uses-permission-sdk-23", "camera")], "permission camera is in the app, but not in"),
+        ([("activity", "Main")], "permission net is in docs/stack/stack-register.json, but not in the app"),
+        ([*GOOD, ("service", "Spy")], "part service Spy is in the app, but not in"),
+        ([*GOOD, ("receiver", "Boot")], "part receiver Boot is in the app, but not in"),
+    ],
+)
+def test_a_new_permission_or_part(tmp_path, elements, said):
+    assert any(said in one for one in found(app(tmp_path, elements)))
+
+
+def test_debug_symbols_and_lists_of_names(tmp_path):
+    assert "holds debug symbols" in found(app(tmp_path, lib__x86_64__libx_DOT_so=library(b".debug_info")))[0]
+    assert "gives the names" in found(app(tmp_path, assets__mapping_DOT_txt=b"a -> b"))[0]
+    assert "gives the names" in found(app(tmp_path, assets__app_DOT_symbols=b"a"))[0]
+
+
+def test_code_that_was_not_shrunk(tmp_path):
+    assert found(app(tmp_path, code=b"dex ~~D8{x}")) == ["the Java code did not go through R8"]
+
+
+def test_a_manifest_that_cannot_be_read_is_an_error(tmp_path):
+    with pytest.raises(ValueError, match="no binary XML"):
+        found(app(tmp_path, b"<manifest/>"))
+
+
+def test_the_release_uses_the_check_and_the_real_records_fit():
+    script = (check.ROOT / "config/scripts/security.sh").read_text(encoding="utf-8")
+    assert "check_built_app.py" in script.split("\napk() {")[1].split("\n}\n")[0]
+    assert "security.sh apk" in (check.ROOT / ".github/workflows/app-release.yml").read_text(encoding="utf-8")
+    register = check.json.loads((check.ROOT / "docs/stack/stack-register.json").read_text(encoding="utf-8"))
+    assert all(one["reason"] for one in register["app_permissions"] + register["app_components"])
+    budget = check.json.loads((check.ROOT / "design/nfr/nfr-design.json").read_text(encoding="utf-8"))["app_size_budget"]
+    assert budget["limit_bytes"] == 60_000_000

@@ -2,7 +2,7 @@
  "id": "deployment-lock-record",
  "kind": "lock_record",
  "title": "Deployment design — lock record",
- "version": "1.0.6-dev.1+daily-search",
+ "version": "1.0.6-dev.2+app-size-budget",
  "date": "2026-12-20",
  "standard": "IEEE 828-2012 · IEEE 1028-2008 · NIST SP 800-53 CM-2 / CA-5",
  "status": "LOCKED WITH CONDITIONS — PROVISIONAL",
@@ -82,8 +82,8 @@
   {
    "id": "HO-DEP-04",
    "owner": "Developer",
-   "plan": "attach R8 mapping + native symbols to each GitHub Release",
-   "due": "before the first app release"
+   "plan": "closed 2026-12-30: symbols are never published (check_built_app.py)",
+   "due": "done"
   },
   {
    "id": "HO-DEP-05",
@@ -213,7 +213,7 @@
   },
   {
    "path": "design/deployment/deployment-design.json",
-   "sha256": "186cd304edbfc688de41011f7cd023093999dd6236fc67d189807210cefa4c9a"
+   "sha256": "b8b4532f1b5e867647f2054cbfa9213cb3285e7a8b1baa55c3a1ff46f8f8c6f3"
   }
  ],
  "files_scope": "every file under design/deployment/ except this record itself",
@@ -241,6 +241,13 @@
    "class": "wording and one repair time; no requirement removed",
    "item": "kit audit, line 1: known weaknesses are searched every day, Dependabot is monthly, 3 days for a weakness that is already attacked and reachable from the internet, a direct package without a release for 12 months needs an open issue",
    "approval": "the Developer, 2026-12-30 (\"Q5 okay proceed fix\"); the renewed record PROVISIONAL"
+  },
+  {
+   "date": "2026-12-30",
+   "id": "CR-AUDIT-02",
+   "class": "one limit decided, two permissions and four parts of the app named; no requirement removed",
+   "item": "kit audit, line 2: an app file may have at most 60 MB; the finished app is compared with the written permissions and parts; debug symbols are never published (HO-DEP-04 closed)",
+   "approval": "the Developer, 2026-12-30 (line 2 approved with the 60 MB limit); the renewed record PROVISIONAL"
   }
  ]
 }

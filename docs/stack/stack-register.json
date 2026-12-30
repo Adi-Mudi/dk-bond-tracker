@@ -1,6 +1,6 @@
 {
  "id": "stack-register",
- "version": "0.1.10-dev.1+daily-search",
+ "version": "0.1.10-dev.2+daily-search",
  "date": "2026-12-21",
  "status": "locked, PROVISIONAL (docs/stack/lock-record.json)",
  "checker": "tools/stack/check_stack.py",
@@ -1461,6 +1461,36 @@
   {
    "name": "android.permission.ACCESS_NETWORK_STATE",
    "reason": "the app tells \"no internet\" from \"the websites did not answer\" (FEAT-009 XC-23)"
+  },
+  {
+   "name": "android.permission.USE_FINGERPRINT",
+   "reason": "added by androidx.biometric (local_auth): the same app lock on Android 9, where USE_BIOMETRIC is not enough; granted without a question"
+  },
+  {
+   "name": "com.dkbondtracker.app.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION",
+   "reason": "added by androidx.core: the app's own permission, so that no other app can send to a receiver of this app; it gives no access to the phone"
+  }
+ ],
+ "app_components": [
+  {
+   "kind": "activity",
+   "name": "com.dkbondtracker.app.MainActivity",
+   "reason": "the one window of the app"
+  },
+  {
+   "kind": "provider",
+   "name": "com.dkbondtracker.app.ShareFiles",
+   "reason": "hands the shared facts of a watched bond to the app that the owner picks (FEAT-245); not open to other apps"
+  },
+  {
+   "kind": "provider",
+   "name": "androidx.startup.InitializationProvider",
+   "reason": "added by androidx.startup: starts the Android libraries together; not open to other apps"
+  },
+  {
+   "kind": "receiver",
+   "name": "androidx.profileinstaller.ProfileInstallReceiver",
+   "reason": "added by androidx.profileinstaller: a faster start; only the system may call it"
   }
  ]
 }

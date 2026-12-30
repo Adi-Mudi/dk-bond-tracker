@@ -2,7 +2,7 @@
 # Security checks, the same here and on GitHub: known weak or harmful packages, forgotten keys, safe workflow files.
 # Usage: config/scripts/security.sh [packages|secrets|workflows ...]   no word: all three. A tool that cannot run is a failure.
 #        config/scripts/security.sh staged             keys in the changes ready for a commit (the pre-commit hook)
-#        config/scripts/security.sh apk APP.apk ...    keys inside built app files (the release, before publishing)
+#        config/scripts/security.sh apk APP.apk ...    keys, size, permissions and debug symbols of built app files (the release, before publishing)
 #        config/scripts/security.sh sbom PARTS.cdx.json  known weaknesses in the parts list of a released app
 set -euo pipefail
 cd "$(dirname "$0")/../.."
@@ -50,6 +50,7 @@ staged() {   # the changes ready for a commit
 apk() {   # every file inside each app, unpacked
   local f dir found z b
   gitleaks
+  python3 -B config/scripts/check_built_app.py "$@"   # size, permissions, parts and debug symbols
   for f in "$@"; do
     dir="$(mktemp -d "$RUN/apk.XXXX")"; unzip -q "$f" -d "$dir"
     for _ in 1 2 3 4 5 6; do   # the sixth pass only proves nothing is left   # packed files inside packed files, up to 5 levels: each is unpacked in place of itself

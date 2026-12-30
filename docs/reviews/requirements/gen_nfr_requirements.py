@@ -18,7 +18,7 @@ ROOT = pathlib.Path(__file__).resolve().parents[3]
 SRC = ROOT / "design/nfr/nfr-design.json"
 LOCK = ROOT / "design/nfr/lock-record.json"
 OUT = ROOT / "docs/planning/non-functional-requirements.md"
-VERSION = "0.3.1-dev.6+daily-search"
+VERSION = "0.3.1-dev.7+app-size-budget"
 DATE = "2026-12-27"
 OWNER_ROLE = {
     "PM": "the Developer (product role; drafted by Claude)",
