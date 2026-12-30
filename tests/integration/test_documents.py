@@ -296,3 +296,15 @@ def test_the_daily_job_opens_the_addresses_and_no_pull_request_does():
     assert weekly.count("security.sh outside") == 1
     assert WORKFLOWS.count("security.sh outside") == 1
     assert re.search(r"  outside-links:.*\n    if: github.event_name != 'pull_request'\n", weekly)
+
+
+@pytest.mark.parametrize(("old", "new", "code"), [
+    ("LAST TERM OF ORDER BY", "RIGHT PART OF ORDER BY", 0), ('"sqlite": "', '"sqlite": "0', 0),
+    ("USING INDEX ix_issuer_company_normalised_name", "USING INDEX ix_other", 1), ("USE TEMP B-TREE FOR ORDER BY", "", 1), ("heavy 10-year load", "small load", 1),
+])
+def test_only_the_words_of_another_sqlite_are_no_difference(tmp_path, old, new, code):
+    words = (ROOT / "design/backend/data-access/query-index-map.json").read_text(encoding="utf-8")
+    assert old in words
+    (tmp_path / "map.json").write_text(words.replace(old, new), encoding="utf-8")
+    done = subprocess.run([sys.executable, "-B", "tools/be-design/gen_query_index_map.py", "--check", str(tmp_path / "map.json")], cwd=ROOT, capture_output=True, text=True, check=False)
+    assert done.returncode == code, done.stdout

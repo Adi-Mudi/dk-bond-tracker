@@ -158,10 +158,20 @@ doc = {"id": "backend-query-index-map", "kind": "query_index_map", "checkpoint":
        "rule": "every repository query is listed here with its plan; a full scan needs a written reason; a new or changed query adds its row in the same change (S5-L3-5.12)",
        "queries": rows, "unexplained_full_scans": bad}
 text = json.dumps(doc, ensure_ascii=False, indent=2) + "\n"
-if "--check" in argv:
-    old = open(OUT, encoding="utf-8").read() if os.path.exists(OUT) else ""
-    same = bool(old) and json.loads(old) | {"sqlite": ""} == doc | {"sqlite": ""}
-    print("fresh" if same else "stale", "| unexplained full scans:", len(bad))
+def alike(row):
+    """The same row for each SQLite: 3.45 and older say RIGHT PART where newer ones say LAST TERM or LAST 2 TERMS."""
+    return row | {"plan": re.sub(r"(?:LAST (?:\d+ )?TERMS?|RIGHT PART) OF ORDER BY", "PART OF ORDER BY", row["plan"])}
+
+if "--check" in argv:   # --check FILE compares another copy, for the test
+    file = argv[argv.index("--check") + 1] if argv[-1] != "--check" else OUT
+    old = json.load(open(file, encoding="utf-8")) if os.path.exists(file) else {"queries": []}
+    before = {r["id"]: alike(r) for r in old["queries"]}
+    other = [r["id"] for r in rows if before.get(r["id"]) != alike(r)]
+    same = not other and old | {"sqlite": "", "queries": len(before)} == doc | {"sqlite": "", "queries": len(rows)}
+    print("fresh" if same else f"stale (SQLite {sqlite3.sqlite_version}, rows: {', '.join(other) or 'the head'})", "| unexplained full scans:", len(bad))
+    for r in rows:
+        if r["id"] in other[:3]:
+            print(f"  {r['id']} now: {r['plan']}")
     sys.exit(0 if same and not bad else 1)
 open(OUT, "w", encoding="utf-8").write(text)
 print(len(rows), "queries | unexplained full scans:", bad)
