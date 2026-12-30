@@ -47,8 +47,6 @@ def test_an_accepted_decision_that_was_rewritten_is_found(field):
     new = copy.deepcopy(DATA[BOT])
     new[field] += " and something else"
     assert "rewritten" in adrs.rewritten(BOT, DATA[BOT], new)[0]
-    new["status"] = "superseded by docs/adr/0099-new.json"
-    assert adrs.rewritten(BOT, DATA[BOT], new) == []
 
 
 def test_a_new_option_and_changed_words_of_a_text_record_are_found():
@@ -76,8 +74,50 @@ def test_a_double_number_and_a_record_that_the_list_does_not_name_are_found():
 
 def test_the_robot_decision_of_december_22_stands_as_it_was_decided():
     old = DATA["docs/adr/0033-update-bot.json"]
-    assert "grouped by kind" in old["reason"]
+    assert "weekly, grouped by kind" in old["reason"]
     assert BOT in old["status"]
+    assert "once a month" in DATA[BOT]["reason"]
+    assert "each big step alone" in DATA[BOT]["reason"]
+
+
+@pytest.mark.parametrize("name", [one for one in NAMES if one.startswith("design/db/adr/")])
+def test_a_changed_sentence_of_every_database_decision_is_found(name):
+    text = json.dumps(DATA[name], ensure_ascii=False)
+    word = max(adrs.core(DATA[name]).split(), key=lambda one: len(one) if one.isalpha() else 0)
+    assert adrs.rewritten(name, DATA[name], json.loads(text.replace(word, "otherwise")))
+
+
+def test_a_replaced_decision_keeps_its_words_and_an_option_its_reason():
+    new = copy.deepcopy(DATA[BOT])
+    new["status"] = "superseded by docs/adr/0099-new.json"
+    assert adrs.rewritten(BOT, DATA[BOT], new) == []
+    new["reason"] = "another one"
+    assert adrs.rewritten(BOT, DATA[BOT], new)
+    http = "docs/adr/0045-http-inside-the-phone.json"
+    new = copy.deepcopy(DATA[http])
+    new["considered_options"][1]["result"] = "rejected: too much work"
+    assert adrs.rewritten(http, DATA[http], new)
+
+
+def test_a_record_that_is_gone_and_an_unknown_base_are_found():
+    less = [name for name in NAMES if "/0020-" not in name]
+    assert any("0020-" in one for one in adrs.taken_away(ROOT, "HEAD", less))
+    assert adrs.taken_away(ROOT, "HEAD", NAMES) == []
+    assert "is gone" not in str(adrs.list_gaps(NAMES, (ROOT / "docs/adr/README.md").read_text(encoding="utf-8")))
+    assert any("0020-" in one for one in adrs.list_gaps(less, (ROOT / "docs/adr/README.md").read_text(encoding="utf-8")))
+    assert adrs.main(["--base", "origin/none"]) == 1
+
+
+def test_an_accepted_record_without_a_decision_is_found(monkeypatch):
+    monkeypatch.setattr(adrs.rt, "load", lambda path: {"status": "accepted", "considered_options": []})
+    assert adrs.main([]) == 1
+    assert adrs.core({"status": "accepted"}) == ""
+
+
+@pytest.mark.parametrize(("line", "count"), [("- Rejected: a file for each year.", 1), ("- Alternatives: none was better (refused)", 1), ("- Options: (1) a; (2) b", 1), ("- Decision: x", 0)])
+def test_the_options_of_a_text_record_may_be_a_point(line, count):
+    record = adrs.rt.new("design/db/adr/0099-x.json", f"# ADR\n\n- Status: accepted\n{line}\n", "x", "2026-12-31")
+    assert adrs.rejected(record) == count
 
 
 def test_the_check_runs_with_all_others():

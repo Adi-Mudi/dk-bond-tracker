@@ -1,6 +1,6 @@
 {
  "id": "ADR-0042",
- "title": "Stack: package update bot, big updates alone",
+ "title": "Stack: package update bot, monthly, big updates alone",
  "version": "0.1.9+records-kept-as-json",
  "format": "MADR 4.0 fields in JSON",
  "status": "accepted (PROVISIONAL; the Developer signs at the end)",
@@ -12,7 +12,7 @@
   "SEC-07"
  ],
  "decision_outcome": "Dependabot",
- "reason": "a big step needs its own reading and its own record (docs/stack/library-changes.json), so each one comes alone and the small ones together; before, all of a kind came together (ADR-0033). Built into GitHub, needs no app with write access; one file .github/dependabot.yml for pip, pub, gradle and github-actions; monthly, the small updates of a kind together, each big one alone, 7 days of waiting so a harmful new version is usually found first; it only opens pull requests, which pass the same 9 checks and need the Developer's yes",
+ "reason": "two changes of ADR-0033, both on 2026-12-30: once a month in place of once a week, because dangerous packages are searched every day on their own (weekly.yml); and each big step alone in place of all of a kind together, because it needs its own reading and its own record (docs/stack/library-changes.json). Built into GitHub, needs no app with write access; one file .github/dependabot.yml for pip, pub, gradle and github-actions; monthly, the small updates of a kind together, each big one alone, 7 days of waiting so a harmful new version is usually found first; it only opens pull requests, which pass the same 9 checks and need the Developer's yes",
  "considered_options": [
   {
    "option": "Dependabot",

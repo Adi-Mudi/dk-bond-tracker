@@ -1,0 +1,56 @@
+{
+ "id": "ADR-0057",
+ "title": "The other options of two decisions about the database",
+ "version": "0.1.0-dev.1+decision-has-its-page",
+ "format": "MADR 4.0 fields in JSON",
+ "status": "accepted (PROVISIONAL; the Developer signs at the end)",
+ "date": "2026-12-31",
+ "decision_makers": "the Developer, with Claude (tech lead)",
+ "context": "The decisions 0010 and 0011 of design/db/adr say what was chosen and why, but have no list of what was rejected. They are accepted and are not rewritten. The options below were put together on 2026-12-31 from the words of the two pages.",
+ "decisions": [
+  {
+   "id": "0010",
+   "record": "design/db/adr/0010-watchlist-expiry-job-and-data-sources.json",
+   "chosen": "the requirements DS-01 to DS-06 are taken unchanged; the database allows a job that ends old Watchlist entries, and the engine decides whether it deletes or asks",
+   "reason": "the database serves both rules of the engine, so no later choice needs a change of the tables",
+   "rejected": [
+    {
+     "option": "take the other lanes' new words of WL-X6 too",
+     "why": "they differ from the text of the requirements (PRD)"
+    },
+    {
+     "option": "leave the job out, as DBC-11 replaces WL-X7 and ST-X5",
+     "why": "the database could not run the job if the Developer chooses it"
+    }
+   ]
+  },
+  {
+   "id": "0011",
+   "record": "design/db/adr/0011-final-audit-fixes.json",
+   "chosen": "all 11 findings of the last audit are repaired; the ranks of the sources follow DS-03, and two triggers refuse a payment after a final exit",
+   "reason": "each finding was looked at again in the files and in SQL, and each was real",
+   "rejected": [
+    {
+     "option": "rank the sources in the order of the older rule AF-06",
+     "why": "AF-06 tells which source is asked when one is down, not which one is right"
+    },
+    {
+     "option": "the wider words of AGY for the rule after a final exit",
+     "why": "they would refuse the late recording of an earlier month too"
+    }
+   ]
+  }
+ ],
+ "decision_outcome": "the two decisions stay as they are; this page names what they rejected",
+ "considered_options": [
+  {
+   "option": "one page that names the options of both",
+   "result": "chosen"
+  },
+  {
+   "option": "write the options into the old pages",
+   "result": "rejected: an accepted decision is not rewritten"
+  }
+ ],
+ "revisit_when": "one of the two decisions is replaced"
+}
