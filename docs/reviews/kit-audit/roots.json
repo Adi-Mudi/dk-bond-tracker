@@ -1,6 +1,6 @@
 {
  "id": "kit-audit-roots",
- "version": "0.1.0-dev.58+answers-of-the-kit-audit",
+ "version": "0.1.0-dev.59+answers-of-the-kit-audit",
  "tabs": {
   "01": {
    "note": "",
@@ -15,14 +15,14 @@
      "explain": "The checks are needed before a change goes in. This is a second lock."
     }
    ],
-   "stays": "They need a second person, an own server or a later page.",
+   "stays": "They need a real reviewer, an own server or a later page.",
    "corrected": {
     "01-01-06 3.1": "The first check said: good. A repair needs a test. But nobody checks that the test was red before. Now: open.",
     "01-01-06 3.2": "The first check said: good. A new function needs its written rules. A repair that changes a page does not. Now: open.",
     "01-01-06 4.6": "The first check said: good. But the point is about a setting that we do not use. Now: does not fit our app.",
     "01-01-07 4.4": "The first check said: good. One drawing tool is closed by its makers. The daily search does not look at such tools. Now: open.",
-    "01-01-07 9.2": "The first check wanted a second person who approves new parts. You are one person, so this does not fit. Now: does not fit our app.",
-    "01-01-07 13.6": "This is the same question again, for every later change of a part. Now: does not fit our app.",
+    "01-01-07 9.2": "I had said: this does not fit our app. That was wrong. Two other people must approve a new part. Now: open.",
+    "01-01-07 13.6": "I had said: this does not fit our app. That was wrong. It asks the same for every later change. Now: open.",
     "01-02-01 6.4": "The first check said: good. Every website has a time limit. But a missing limit is not refused. Now: open.",
     "01-01-06 5.5": "The first check said: good. Programs write many of our documents. Eighteen of these programs are never compared with their documents. Now: open.",
     "01-01-07 1.5": "The first check said: good. Two later parts came without a comparison and without a trial. Now: open.",
@@ -49,66 +49,230 @@
     "01-02-01 5.2": "The first check said: good. Four old decisions do not say what else was possible. Now: open.",
     "01-02-01 5.3": "The first check said: good. One old decision was changed in place. No check stops that. Now: open.",
     "01-02-01 5.7": "The first check said: good. The list of later functions holds more than number and name. Now: open.",
-    "01-02-01 6.3": "The first check said: good. Some tables are written by two or three parts of the engine. Now: open."
+    "01-02-01 6.3": "The first check said: good. Some tables are written by two or three parts of the engine. Now: open.",
+    "01-02-01 2.4": "It still does not fit our app, but the first reason was wrong. The app has no accounts, so nothing belongs to another user."
    },
    "last": {
-    "title": "Overview: the last repairs, what I need from you",
-    "repair": [
+    "title": "Overview: from, to, and what we change",
+    "groups": [
      [
-      "Checks of a change",
-      "The new checks have holes. Work before your yes can pass",
-      "The holes are closed. Work on the app cannot start before your yes"
+      "Changes to the app",
+      [
+       [
+        "Check of a change",
+        13,
+        "The check compares days, not hours. One changed document of several is enough. The update robot passes without a task",
+        "Every change has a task, an approval before the work, a test and all its documents",
+        "Close each hole in the two check programs, with a test for each"
+       ],
+       [
+        "Labels",
+        4,
+        "\"Emergency\" and \"no documents needed\" are only words in a form",
+        "Real labels that the check reads",
+        "Make two labels on GitHub, and one more review question"
+       ],
+       [
+        "Required check",
+        1,
+        "A change can go in without the new check. dev and main require no check",
+        "Required on every protected branch",
+        "Switch it on for feat, dev and main, after the merge"
+       ],
+       [
+        "Release robot",
+        1,
+        "Its key writes the version into feat without the checks",
+        "Nobody passes the checks",
+        "The robot makes a merge request, and the version goes in only after all checks"
+       ],
+       [
+        "Version compared with the app",
+        3,
+        "A release looks at the checks, not at the app itself",
+        "A part of the changes is compared with the running app",
+        "Compare 5 changes or 10 % before each version for the phone, and keep the result"
+       ],
+       [
+        "Old tasks",
+        2,
+        "10 of 15 closed faults do not name their repair",
+        "Fault, repair and test are linked",
+        "Find the repair and the test, and write them into the task. Without a repair, open it again"
+       ]
+      ]
      ],
      [
-      "Safety of parts",
-      "The search does not see all parts. One tool is closed",
-      "It sees all parts. The closed drawing program is replaced"
+      "Documents",
+      [
+       [
+        "Owner and review date",
+        3,
+        "No document has an owner and a review date. At least 136 have no version",
+        "Owner, date and version for each. Read again every 90 days",
+        "One list of all documents, a check, and a task when 90 days are over"
+       ],
+       [
+        "Test of documents",
+        2,
+        "18 programs write documents, and nobody compares the result. Broken links are not found",
+        "Every document is tested",
+        "Compare all 18, and check links, forms and examples"
+       ],
+       [
+        "Decisions",
+        5,
+        "Some decisions have no page. One was changed afterwards",
+        "Each decision has a page with its options, and is never changed afterwards",
+        "Write about 5 pages, and run the check with every change"
+       ],
+       [
+        "Tool named in a requirement",
+        1,
+        "One requirement names the test tool",
+        "A requirement says what is needed, not which tool",
+        "Write it again without the name"
+       ],
+       [
+        "List before the build",
+        1,
+        "It names old versions of two documents",
+        "It names the present versions",
+        "Correct it, and a check compares it"
+       ]
+      ]
      ],
      [
-      "Unused tool in the app",
-      "It is in the app, and nobody uses it",
-      "It is out of the app"
+      "Parts from other makers",
+      [
+       [
+        "openapi-core",
+        0,
+        "It is packed in the app, and nothing uses it",
+        "Only parts that are used",
+        "Remove it with the 8 packages that only it needs"
+       ],
+       [
+        "Comparison of parts",
+        12,
+        "Only the parts we use have marks. 37 other options have none",
+        "The same facts for all options, then the choice",
+        "Collect the facts for the 37, and add needs, maker and risk"
+       ],
+       [
+        "Trial of parts",
+        5,
+        "Only the engine was tried and measured",
+        "Each part is tried: size, start time and smoothness",
+        "About 20 small trials on GitHub, and one on your phone"
+       ],
+       [
+        "Rules for a new part",
+        12,
+        "The check does not see Android build parts and tools",
+        "Every new or raised part has comparison, score, trial and a signed page",
+        "One check for all kinds of parts, and a page for each part we use"
+       ],
+       [
+        "Daily safety search",
+        8,
+        "It does not see our tools. The drawing program is closed. Nobody checks who made a package",
+        "All parts are searched every day, and their origin is checked",
+        "Search every part, check the makers' signatures, replace the drawing program"
+       ],
+       [
+        "Server program \"waitress\"",
+        1,
+        "Last version 25 months ago",
+        "A new version within 12 months",
+        "Find a maintained one, try it on the phone, then replace it"
+       ],
+       [
+        "Own code around parts",
+        4,
+        "Our file passes the whole part on. The pages still use its names",
+        "A part can be replaced without changing a page",
+        "Own names for all that the pages use. The pages look the same"
+       ],
+       [
+        "Copy of the sources",
+        1,
+        "We have no copy of Flutter and the core parts",
+        "A copy of each version we use",
+        "A private store on GitHub with the sources"
+       ]
+      ]
      ],
      [
-      "Engine in the app",
-      "Sync starts before the save is finished. App and engine both repeat a failed request",
-      "First the save, then Sync. Only one of them repeats"
-     ],
-     [
-      "Documents and decisions",
-      "Broken links and old pages are not found",
-      "A check finds them"
+      "App and engine",
+      [
+       [
+        "Sync and NSE reading",
+        6,
+        "Sync can start before the save is finished. A job that hangs is not noticed. Only 500 saves are remembered",
+        "First the save, then the job. A time limit for each job. Saves are remembered for 24 hours",
+        "One rule for both jobs, and the full 24 hours"
+       ],
+       [
+        "Waiting times",
+        4,
+        "A page may take 2 seconds, but waits up to 5. App and engine both repeat",
+        "All times fit together, and only one side repeats",
+        "Measure first. Then one time plan, and one side repeats"
+       ],
+       [
+        "Real tests",
+        3,
+        "The real fingerprint part is never tested. 2 of 48 addresses are tested without the key",
+        "Each address and each kind of error has a test",
+        "A test with a false finger, and tests for all built addresses"
+       ],
+       [
+        "Order inside the engine",
+        2,
+        "25 files belong to no layer. Several functions write the same table",
+        "Each file has its layer, each table one owner",
+        "Sort the files, and give each table one owner"
+       ]
+      ]
      ]
     ],
-    "leave": [
+    "needs": [
+     "Cannot be finished only with a repair",
      [
-      "Release robot asks for each version",
-      "About 15 minutes more for every version, and one more secret key"
-     ],
-     [
-      "Read every document again every 90 days",
-      "More than 1,000 documents, and you are alone"
-     ],
-     [
-      "Try out all parts again",
-      "They already work in your app"
-     ],
-     [
-      "New server program inside the app",
-      "It works. A change can break Save and Sync"
-     ],
-     [
-      "Own names for all parts",
-      "Many finished pages change, and you see no gain"
-     ],
-     [
-      "Own copy of all sources",
-      "Much space, little use"
+      [
+       "Second reviewer",
+       6,
+       "Merge requests go in with 0 reviews",
+       "Another person approves. For parts from other makers two people",
+       "GitHub accounts of real reviewers: one for all changes, a second for parts from other makers. Then I switch the rule on"
+      ],
+      [
+       "Own package store",
+       2,
+       "We load packages directly from the internet",
+       "An own store that checks and keeps every package",
+       "A service or server that always runs. It costs money each month"
+      ],
+      [
+       "Alert for old data",
+       1,
+       "The Sync button shows the age. There is no alert",
+       "An alert when data is too old",
+       "The Alerts page. It is built in its turn"
+      ],
+      [
+       "Order at the start",
+       3,
+       "The first function was built before the base was locked",
+       "Lock the base first",
+       "Lock it now. The point stays open, because the day is over"
+      ]
      ]
     ],
-    "end": [
-     "76 points are repaired. 28 stay open: these 15, and 10 that cannot be closed. The last 3 wait for a trial or a measurement.",
-     "Your pages look the same."
+    "advice": [
+     "Repair all of lines 1 to 23.",
+     "They close 93 points. One more, the signed page for each part in line 15, waits for lines 24 and 25. Lines 24 to 27 (12 points) need what stands in their line."
     ]
    }
   }
@@ -1101,14 +1265,14 @@
   },
   "review-of-every-record-by-an-owner": {
    "repairs": [],
-   "existed": "Made for a team. Hundreds of records would get a date that nobody reads, and one person cannot review their own change. Locks, generators and checks do the work; I counted 0 broken links in 485 Markdown files. 132 of 689 JSON records have no version.",
+   "existed": "Missing: an owner and a review date on each record, and a second reviewer. Locks, generators and checks do the work; I counted 0 broken links in 485 Markdown files. 132 of 689 JSON records have no version.",
    "words": {
     "title": "A second person who reads every document",
     "leave": true,
     "now": "Automatic checks watch over many of our documents.",
     "missing": "No document shows when somebody last read it. No second person approves the changes.",
     "change": "Nothing.",
-    "advice": "Leave it. This is made for a team. One person cannot be their own second person.",
+    "advice": "Repair the dates now. The second person needs the account of a real reviewer.",
     "example": "Hundreds of documents would need a new date every 90 days. Nobody would really read them all."
    }
   },

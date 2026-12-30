@@ -3,36 +3,61 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Overview: the last repairs, what I need from you</title>
-<style>:root{color-scheme:light dark;--ink:#1b2a3a;--soft:#566475;--line:#d5dce4;--back:#fff;--red:#fbe3df;--green:#dcf1e4}
-@media (prefers-color-scheme:dark){:root{--ink:#e7ecf1;--soft:#a3afbc;--line:#33404d;--back:#11171d;--red:#4a2622;--green:#1d4030}}
-body{font:21px/1.5 system-ui,sans-serif;color:var(--ink);background:var(--back);max-width:70rem;margin:0 auto;padding:2.5rem 1.5rem}
-h1{font-size:2.1rem;line-height:1.2;margin:0 0 2rem}h2{font-size:1.5rem;margin:0 0 1rem}p{margin:1.8rem 0 0}
-table{border-collapse:collapse;width:100%}th,td{padding:.9rem 1rem;border:1px solid var(--line);text-align:left;vertical-align:top}
-thead th{color:var(--soft);font-weight:600}td.old{background:var(--red)}td.new{background:var(--green)}td:last-child{font-weight:700}
-@media (max-width:44rem){body{font-size:17px;padding:1.2rem .7rem}th,td{padding:.5rem}}
-td:last-child{font-weight:400}table+h2{margin-top:2.5rem}</style>
+<title>Overview: from, to, and what we change</title>
+<style>:root{--ink:#1b2a3a;--soft:#566475;--line:#d5dce4;--red:#fbe3df;--green:#dcf1e4;--blue:#e7edfb}
+body{font:17px/1.45 system-ui,sans-serif;color:var(--ink);background:#fff;max-width:84rem;margin:0 auto;padding:2rem 1.5rem}
+h1{font-size:1.9rem;margin:0 0 .4rem}h2{font-size:1.35rem;margin:2.4rem 0 .7rem}p{margin:.3rem 0}
+table{border-collapse:collapse;width:100%;table-layout:fixed}th,td{padding:.65rem .75rem;border:1px solid var(--line);text-align:left;vertical-align:top;overflow-wrap:break-word}
+thead th{color:var(--soft);font-weight:600}.n{width:2.6rem;text-align:center}.t{width:12.5rem}.p{width:4.4rem;text-align:center}
+.old{background:var(--red)}.new{background:var(--green)}.do{background:var(--blue)}.s{width:auto;max-width:34rem}</style>
 </head>
 <body>
-<h1>Overview: the last repairs, what I need from you</h1>
-<h2>Repair now: my advice is yes</h2>
-<table><thead><tr><th></th><th>Today</th><th>After</th></tr></thead><tbody>
-<tr><th>Checks of a change</th><td class="old">The new checks have holes. Work before your yes can pass</td><td class="new">The holes are closed. Work on the app cannot start before your yes</td></tr>
-<tr><th>Safety of parts</th><td class="old">The search does not see all parts. One tool is closed</td><td class="new">It sees all parts. The closed drawing program is replaced</td></tr>
-<tr><th>Unused tool in the app</th><td class="old">It is in the app, and nobody uses it</td><td class="new">It is out of the app</td></tr>
-<tr><th>Engine in the app</th><td class="old">Sync starts before the save is finished. App and engine both repeat a failed request</td><td class="new">First the save, then Sync. Only one of them repeats</td></tr>
-<tr><th>Documents and decisions</th><td class="old">Broken links and old pages are not found</td><td class="new">A check finds them</td></tr>
+<h1>Overview: from, to, and what we change</h1>
+<p>193 checkpoints: 73 good, 14 do not fit our app, <b>106 open</b>. Measured only against the industrial standard in your checklist. Nothing of this list is changed yet.</p>
+<p>"Part" means software from other makers that we use.</p>
+<h2>Changes to the app</h2>
+<table><thead><tr><th class="n"></th><th class="t">Topic</th><th>From: today</th><th>To: the checklist wants</th><th>What we change</th><th class="p">Points</th></tr></thead><tbody>
+<tr><td class="n">1</td><th>Check of a change</th><td class="old">The check compares days, not hours. One changed document of several is enough. The update robot passes without a task</td><td class="new">Every change has a task, an approval before the work, a test and all its documents</td><td class="do">Close each hole in the two check programs, with a test for each</td><td class="p">13</td></tr>
+<tr><td class="n">2</td><th>Labels</th><td class="old">&quot;Emergency&quot; and &quot;no documents needed&quot; are only words in a form</td><td class="new">Real labels that the check reads</td><td class="do">Make two labels on GitHub, and one more review question</td><td class="p">4</td></tr>
+<tr><td class="n">3</td><th>Required check</th><td class="old">A change can go in without the new check. dev and main require no check</td><td class="new">Required on every protected branch</td><td class="do">Switch it on for feat, dev and main, after the merge</td><td class="p">1</td></tr>
+<tr><td class="n">4</td><th>Release robot</th><td class="old">Its key writes the version into feat without the checks</td><td class="new">Nobody passes the checks</td><td class="do">The robot makes a merge request, and the version goes in only after all checks</td><td class="p">1</td></tr>
+<tr><td class="n">5</td><th>Version compared with the app</th><td class="old">A release looks at the checks, not at the app itself</td><td class="new">A part of the changes is compared with the running app</td><td class="do">Compare 5 changes or 10 % before each version for the phone, and keep the result</td><td class="p">3</td></tr>
+<tr><td class="n">6</td><th>Old tasks</th><td class="old">10 of 15 closed faults do not name their repair</td><td class="new">Fault, repair and test are linked</td><td class="do">Find the repair and the test, and write them into the task. Without a repair, open it again</td><td class="p">2</td></tr>
 </tbody></table>
-<h2>Leave: my advice is no</h2>
-<table><thead><tr><th></th><th>Why</th></tr></thead><tbody>
-<tr><th>Release robot asks for each version</th><td>About 15 minutes more for every version, and one more secret key</td></tr>
-<tr><th>Read every document again every 90 days</th><td>More than 1,000 documents, and you are alone</td></tr>
-<tr><th>Try out all parts again</th><td>They already work in your app</td></tr>
-<tr><th>New server program inside the app</th><td>It works. A change can break Save and Sync</td></tr>
-<tr><th>Own names for all parts</th><td>Many finished pages change, and you see no gain</td></tr>
-<tr><th>Own copy of all sources</th><td>Much space, little use</td></tr>
+<h2>Documents</h2>
+<table><thead><tr><th class="n"></th><th class="t">Topic</th><th>From: today</th><th>To: the checklist wants</th><th>What we change</th><th class="p">Points</th></tr></thead><tbody>
+<tr><td class="n">7</td><th>Owner and review date</th><td class="old">No document has an owner and a review date. At least 136 have no version</td><td class="new">Owner, date and version for each. Read again every 90 days</td><td class="do">One list of all documents, a check, and a task when 90 days are over</td><td class="p">3</td></tr>
+<tr><td class="n">8</td><th>Test of documents</th><td class="old">18 programs write documents, and nobody compares the result. Broken links are not found</td><td class="new">Every document is tested</td><td class="do">Compare all 18, and check links, forms and examples</td><td class="p">2</td></tr>
+<tr><td class="n">9</td><th>Decisions</th><td class="old">Some decisions have no page. One was changed afterwards</td><td class="new">Each decision has a page with its options, and is never changed afterwards</td><td class="do">Write about 5 pages, and run the check with every change</td><td class="p">5</td></tr>
+<tr><td class="n">10</td><th>Tool named in a requirement</th><td class="old">One requirement names the test tool</td><td class="new">A requirement says what is needed, not which tool</td><td class="do">Write it again without the name</td><td class="p">1</td></tr>
+<tr><td class="n">11</td><th>List before the build</th><td class="old">It names old versions of two documents</td><td class="new">It names the present versions</td><td class="do">Correct it, and a check compares it</td><td class="p">1</td></tr>
 </tbody></table>
-<p>76 points are repaired. 28 stay open: these 15, and 10 that cannot be closed. The last 3 wait for a trial or a measurement.</p>
-<p>Your pages look the same.</p>
+<h2>Parts from other makers</h2>
+<table><thead><tr><th class="n"></th><th class="t">Topic</th><th>From: today</th><th>To: the checklist wants</th><th>What we change</th><th class="p">Points</th></tr></thead><tbody>
+<tr><td class="n">12</td><th>openapi-core</th><td class="old">It is packed in the app, and nothing uses it</td><td class="new">Only parts that are used</td><td class="do">Remove it with the 8 packages that only it needs</td><td class="p">extra</td></tr>
+<tr><td class="n">13</td><th>Comparison of parts</th><td class="old">Only the parts we use have marks. 37 other options have none</td><td class="new">The same facts for all options, then the choice</td><td class="do">Collect the facts for the 37, and add needs, maker and risk</td><td class="p">12</td></tr>
+<tr><td class="n">14</td><th>Trial of parts</th><td class="old">Only the engine was tried and measured</td><td class="new">Each part is tried: size, start time and smoothness</td><td class="do">About 20 small trials on GitHub, and one on your phone</td><td class="p">5</td></tr>
+<tr><td class="n">15</td><th>Rules for a new part</th><td class="old">The check does not see Android build parts and tools</td><td class="new">Every new or raised part has comparison, score, trial and a signed page</td><td class="do">One check for all kinds of parts, and a page for each part we use</td><td class="p">12</td></tr>
+<tr><td class="n">16</td><th>Daily safety search</th><td class="old">It does not see our tools. The drawing program is closed. Nobody checks who made a package</td><td class="new">All parts are searched every day, and their origin is checked</td><td class="do">Search every part, check the makers&#x27; signatures, replace the drawing program</td><td class="p">8</td></tr>
+<tr><td class="n">17</td><th>Server program &quot;waitress&quot;</th><td class="old">Last version 25 months ago</td><td class="new">A new version within 12 months</td><td class="do">Find a maintained one, try it on the phone, then replace it</td><td class="p">1</td></tr>
+<tr><td class="n">18</td><th>Own code around parts</th><td class="old">Our file passes the whole part on. The pages still use its names</td><td class="new">A part can be replaced without changing a page</td><td class="do">Own names for all that the pages use. The pages look the same</td><td class="p">4</td></tr>
+<tr><td class="n">19</td><th>Copy of the sources</th><td class="old">We have no copy of Flutter and the core parts</td><td class="new">A copy of each version we use</td><td class="do">A private store on GitHub with the sources</td><td class="p">1</td></tr>
+</tbody></table>
+<h2>App and engine</h2>
+<table><thead><tr><th class="n"></th><th class="t">Topic</th><th>From: today</th><th>To: the checklist wants</th><th>What we change</th><th class="p">Points</th></tr></thead><tbody>
+<tr><td class="n">20</td><th>Sync and NSE reading</th><td class="old">Sync can start before the save is finished. A job that hangs is not noticed. Only 500 saves are remembered</td><td class="new">First the save, then the job. A time limit for each job. Saves are remembered for 24 hours</td><td class="do">One rule for both jobs, and the full 24 hours</td><td class="p">6</td></tr>
+<tr><td class="n">21</td><th>Waiting times</th><td class="old">A page may take 2 seconds, but waits up to 5. App and engine both repeat</td><td class="new">All times fit together, and only one side repeats</td><td class="do">Measure first. Then one time plan, and one side repeats</td><td class="p">4</td></tr>
+<tr><td class="n">22</td><th>Real tests</th><td class="old">The real fingerprint part is never tested. 2 of 48 addresses are tested without the key</td><td class="new">Each address and each kind of error has a test</td><td class="do">A test with a false finger, and tests for all built addresses</td><td class="p">3</td></tr>
+<tr><td class="n">23</td><th>Order inside the engine</th><td class="old">25 files belong to no layer. Several functions write the same table</td><td class="new">Each file has its layer, each table one owner</td><td class="do">Sort the files, and give each table one owner</td><td class="p">2</td></tr>
+</tbody></table>
+<h2>Cannot be finished only with a repair</h2>
+<table><thead><tr><th class="n"></th><th class="t">Topic</th><th>From: today</th><th>To: the checklist wants</th><th>What it needs</th><th class="p">Points</th></tr></thead><tbody>
+<tr><td class="n">24</td><th>Second reviewer</th><td class="old">Merge requests go in with 0 reviews</td><td class="new">Another person approves. For parts from other makers two people</td><td class="do">GitHub accounts of real reviewers: one for all changes, a second for parts from other makers. Then I switch the rule on</td><td class="p">6</td></tr>
+<tr><td class="n">25</td><th>Own package store</th><td class="old">We load packages directly from the internet</td><td class="new">An own store that checks and keeps every package</td><td class="do">A service or server that always runs. It costs money each month</td><td class="p">2</td></tr>
+<tr><td class="n">26</td><th>Alert for old data</th><td class="old">The Sync button shows the age. There is no alert</td><td class="new">An alert when data is too old</td><td class="do">The Alerts page. It is built in its turn</td><td class="p">1</td></tr>
+<tr><td class="n">27</td><th>Order at the start</th><td class="old">The first function was built before the base was locked</td><td class="new">Lock the base first</td><td class="do">Lock it now. The point stays open, because the day is over</td><td class="p">3</td></tr>
+</tbody></table>
+<h2>My recommendation</h2>
+<p><b>Repair all of lines 1 to 23.</b> They close 93 points. One more, the signed page for each part in line 15, waits for lines 24 and 25. Lines 24 to 27 (12 points) need what stands in their line.</p>
 </body>
 </html>

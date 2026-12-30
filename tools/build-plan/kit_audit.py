@@ -25,6 +25,7 @@ kit_audit.py check                      checks everything; runs in make check
 
 import datetime
 import html
+import itertools
 import json
 import re
 import subprocess
@@ -49,7 +50,6 @@ STATUSES = ("open", "pass", "fail", "n/a")
 REASONS = {
     "no-web-app": "There is no web app",
     "no-server-or-account": "There is no server and no account",
-    "one-person": "One person does the work",
     "no-app-shop": "The app is in no shop",
     "own-decision": "Our own written decision replaces it",
     "case-not-present": "The case that the point begins with is not there",
@@ -70,7 +70,7 @@ WORDS = ("title", "now", "missing", "change", "advice", "example")
 REPAIR_ROW = {"topic": "Topic", "today": "Today", "after": "After the repair", "advice": "My advice"}
 IN_WORK, DONE = "Approved, in work", "Done"
 TAB_WORDS = {"note", "extra", "stays", "corrected"}
-LAST_WORDS = {"title", "repair", "leave", "end"}  # the question after round 2; while it stands in the words, the page shows only this
+LAST_WORDS = {"title", "groups", "needs", "advice"}  # the question after round 2; while it stands in the words, the page shows only this
 HARD = re.compile(
     r"\b(?:roots?|n/a|ADR|SBOM|commit\w*|workflows?|pull requests?|repositor\w+|branch\w*|merg\w+|script\w*|JSON|API|CI|lint\w*|schemas?|"
     r"checksums?|metadata|config\w*|backend|frontend|librar\w+|FEAT-\d+)\b|\b\d+\.\d+|\b[\w-]+\.(?:json|md|py|yml|yaml|sh|dart|html|csv)\b|\w/\w",
@@ -686,17 +686,22 @@ def root(name, text, points):
     return page()
 
 
+def is_last(last):
+    if last.keys() != LAST_WORDS or len(last["advice"]) != 2:
+        return False
+    lines = [line for _, some in [*last["groups"], last["needs"]] for line in some]
+    return all(len(line) == 5 and isinstance(line[1], int) and all(str(cell).strip() for cell in line) for line in lines)
+
+
 def tab_problems(said):
     """The words that belong to a whole main tab."""
     if not isinstance(said, dict) or said.keys() - {"last"} != TAB_WORDS or not said["stays"]:
         return [f"the words of the tab are {', '.join(sorted(TAB_WORDS))}"]
     if out := [problem for one in said["extra"] for problem in row_problems_of_table(one)]:
         return out
-    last = said.get("last")
-    if last is not None and (last.keys() != LAST_WORDS or any(len(row) != 3 for row in last["repair"]) or any(len(row) != 2 for row in last["leave"])):
-        return [f"the last repairs are {', '.join(sorted(LAST_WORDS))}; a repair has three cells, a line to leave has two"]
+    if (last := said.get("last")) is not None and not is_last(last):
+        return [f"the last repairs are {', '.join(sorted(LAST_WORDS))}; a line has a topic, its points, from, to and the change"]
     texts = [said["note"], said["stays"], *said["corrected"].values()]
-    texts += [last["title"], *last["end"], *(cell for row in last["repair"] + last["leave"] for cell in row)] if last else []
     return [one for text in texts for one in hard_words(text)]
 
 
@@ -917,21 +922,42 @@ thead th{color:var(--soft);font-weight:600}td.old{background:var(--red)}td.new{b
 """.strip()
 
 
-LAST_STYLE = "td:last-child{font-weight:400}table+h2{margin-top:2.5rem}"
+LAST_STYLE = """
+:root{--ink:#1b2a3a;--soft:#566475;--line:#d5dce4;--red:#fbe3df;--green:#dcf1e4;--blue:#e7edfb}
+body{font:17px/1.45 system-ui,sans-serif;color:var(--ink);background:#fff;max-width:84rem;margin:0 auto;padding:2rem 1.5rem}
+h1{font-size:1.9rem;margin:0 0 .4rem}h2{font-size:1.35rem;margin:2.4rem 0 .7rem}p{margin:.3rem 0}
+table{border-collapse:collapse;width:100%;table-layout:fixed}th,td{padding:.65rem .75rem;border:1px solid var(--line);text-align:left;vertical-align:top;overflow-wrap:break-word}
+thead th{color:var(--soft);font-weight:600}.n{width:2.6rem;text-align:center}.t{width:12.5rem}.p{width:4.4rem;text-align:center}
+.old{background:var(--red)}.new{background:var(--green)}.do{background:var(--blue)}.s{width:auto;max-width:34rem}
+""".strip()
 
 
-def last_page(last):
-    """The page of a main tab after round 2: what I advise to repair, what I advise to leave."""
-    cell = html.escape
+def last_page(last, answers):
+    """The page of a main tab after round 2: from, to and the change of every open line. The numbers come from the answers."""
+    cell, number = html.escape, itertools.count(1)
+    good, fits_not, left = (sum(row["status"] == one for rows in answers for row in rows) for one in ("pass", "n/a", "fail"))
     out = [
         "<!DOCTYPE html>", '<html lang="en">', "<head>", '<meta charset="utf-8">', '<meta name="viewport" content="width=device-width, initial-scale=1">',
-        f"<title>{cell(last['title'])}</title>", f"<style>{REPORT_STYLE}\n{LAST_STYLE}</style>", "</head>", "<body>", f"<h1>{cell(last['title'])}</h1>",
-        "<h2>Repair now: my advice is yes</h2>", "<table><thead><tr><th></th><th>Today</th><th>After</th></tr></thead><tbody>",
+        f"<title>{cell(last['title'])}</title>", f"<style>{LAST_STYLE}</style>", "</head>", "<body>", f"<h1>{cell(last['title'])}</h1>",
+        f"<p>{sum(map(len, answers))} checkpoints: {good} good, {fits_not} do not fit our app, <b>{left} open</b>. "
+        "Measured only against the industrial standard in your checklist. Nothing of this list is changed yet.</p>",
+        '<p>"Part" means software from other makers that we use.</p>',
     ]
-    out += [f'<tr><th>{cell(topic)}</th><td class="old">{cell(now)}</td><td class="new">{cell(after)}</td></tr>' for topic, now, after in last["repair"]]
-    out += ["</tbody></table>", "<h2>Leave: my advice is no</h2>", "<table><thead><tr><th></th><th>Why</th></tr></thead><tbody>"]
-    out += [f"<tr><th>{cell(topic)}</th><td>{cell(why)}</td></tr>" for topic, why in last["leave"]]
-    return "\n".join([*out, "</tbody></table>", *(f"<p>{cell(one)}</p>" for one in last["end"]), "</body>", "</html>", ""])
+    for name, lines in [*last["groups"], last["needs"]]:
+        change = "What it needs" if name == last["needs"][0] else "What we change"
+        out += [
+            f"<h2>{cell(name)}</h2>",
+            '<table><thead><tr><th class="n"></th><th class="t">Topic</th><th>From: today</th><th>To: the checklist wants</th>'
+            f'<th>{change}</th><th class="p">Points</th></tr></thead><tbody>',
+        ]
+        for topic, points, now, wanted, repair in lines:
+            out.append(
+                f'<tr><td class="n">{next(number)}</td><th>{cell(topic)}</th><td class="old">{cell(now)}</td>'
+                f'<td class="new">{cell(wanted)}</td><td class="do">{cell(repair)}</td><td class="p">{points or "extra"}</td></tr>'
+            )
+        out.append("</tbody></table>")
+    first, rest = map(cell, last["advice"])
+    return "\n".join([*out, "<h2>My recommendation</h2>", f"<p><b>{first}</b> {rest}</p>", "</body>", "</html>", ""])
 
 
 def is_corrected(row):
@@ -940,9 +966,9 @@ def is_corrected(row):
 
 def report_text(tab, found, wanted):
     """The page of one main tab for the Developer: what needs a yes, what is approved, what stays. All else is in the answer files."""
-    if last := known_tabs().get(tab, {}).get("last"):
-        return last_page(last)
     answers = [found[key]["answers"] for key, (_, sub) in wanted.items() if sub["tab"] == tab]
+    if last := known_tabs().get(tab, {}).get("last"):
+        return last_page(last, answers)
     states = [state_of(one, tab_rounds(found)[tab]) for one in answers]
     points = [last_root(row) for one in answers for row in one if last_root(row)]
     roots, said = known_roots(), known_tabs().get(tab, {})

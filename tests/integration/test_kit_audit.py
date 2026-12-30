@@ -140,8 +140,8 @@ class KitAudit(unittest.TestCase):
             "not a day of this audit": {"date": "2025-01-01"},
             "no full commit number": {"commit": "abc"},
             "is not in Git": {"commit": "0" * 40},
-            "only n/a has a reason": {"reason": "one-person"},
-            "the reason of n/a is one of": {"status": "n/a", "reason": "does not fit"},
+            "only n/a has a reason": {"reason": "no-web-app"},
+            "the reason of n/a is one of": {"status": "n/a", "reason": "one-person"},
             "own-decision needs a proof": {"status": "n/a", "reason": "own-decision"},
             "is no feature of": {"status": "n/a", "reason": "later: FEAT-999"},
             f"{self.done} is done": {"status": "n/a", "reason": f"later: {self.done}"},
@@ -305,14 +305,17 @@ class KitAudit(unittest.TestCase):
         self.fails("report-01.html is old")
 
     def test_the_question_after_round_2_stands_alone_on_the_page(self):
-        last = {"title": "The last repairs", "repair": [["Checks", "They have holes", "They are closed"]], "leave": [["Robot", "It costs too much"]], "end": ["The app looks the same."]}
+        line = ["Checks", 2, "They have holes", "No holes", "Close them"]
+        last = {"title": "The last repairs", "groups": [["The app", [line]]], "needs": ["Needs more", [["A store", 0, "None", "One", "A server"]]], "advice": ["Repair it.", "The rest waits."]}
         self.must("words", "01", self.words_file(tab_words={"last": last}))
         self.must("check")
-        for text in ("<h1>The last repairs</h1>", '<td class="new">They are closed</td>', "<tr><th>Robot</th><td>It costs too much</td></tr>", "<p>The app looks the same.</p>"):
+        for text in ("<h1>The last repairs</h1>", '<td class="n">1</td><th>Checks</th><td class="old">They have holes</td>', '<td class="n">2</td><th>A store</th>', '<td class="p">extra</td>', "<b>0 open</b>", "<p><b>Repair it.</b> The rest waits.</p>"):
             self.assertIn(text, self.report())
         self.assertNotIn("Approved by you", self.report())
-        self.fails("a repair has three cells", "words", "01", self.words_file(tab_words={"last": last | {"repair": [["Checks", "They have holes"]]}}))
-        self.fails("no word for this page: script", "words", "01", self.words_file(tab_words={"last": last | {"end": ["A script does it."]}}))
+        self.change(lambda rows: rows[0].update({"status": "fail", "proof": [], "why": "nothing measures it"}))
+        self.must("page")
+        self.assertIn("<b>1 open</b>", self.report())
+        self.fails("a line has a topic", "words", "01", self.words_file(tab_words={"last": last | {"groups": [["The app", [line[:4]]]]}}))
 
     def round_2(self, *named, wrong=()):
         folder = Path(tempfile.mkdtemp(dir=self.tmp))
