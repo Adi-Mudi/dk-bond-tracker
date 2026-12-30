@@ -3,7 +3,9 @@
 Stack records, in JSON, checked by `tools/build-plan/check_build_records.py` and `tools/stack/check_stack.py`.
 
 - `stack-register.json`: every tool and package with its exact version, licence, decision and the files that pin it
-- `decision-matrix.json`: options, scores and reasons; `tools/stack/gen_decisions.py` writes `docs/adr/0006` to `0022` from it
+- `decision-matrix.json`: options, scores and reasons; `tools/stack/gen_decisions.py` writes the decision records of the parts from it; the numbers of the requirements stand in the register
+- `library-judgements.json`: by hand for each part: our use, unsafe settings, days to replace it, and why a part with a bad mark stays
+- `library-marks.json`: the public facts and the marks from 1 to 5 of each part, written by `tools/stack/gen_library_marks.py`; run it when a part is added or raised
 - `licences.json`: allowed licences and the exceptions
 - `compatibility.json`: the version set that was built and tested together
 - `lock-record.json`: the stack lock with a checksum of every locked file, written by `tools/stack/update_lock.py`
