@@ -2,7 +2,7 @@
  "$schema": "tools/records/document.schema.json",
  "id": "release-RELEASING",
  "title": "Releasing DK Bond Tracker",
- "version": "1.0.0-dev.5+a-mismatch-cannot-vanish",
+ "version": "1.0.0-dev.6+a-mismatch-cannot-vanish",
  "status": "in use",
  "owner": "Claude (tech lead); signed by the Developer",
  "updatedOn": "2026-12-31",
@@ -113,7 +113,14 @@
    "`legacy/android/SIGNING.md` for the full key-leak response."
   ]},
   {"heading": "Before a version for the phone: compare it with the app", "level": 2},
-  {"steps": ["Install the newest build of `feat` in the TEST app. The tester did not build the changes.", "`git fetch origin feat`, then `python3 config/scripts/check_product_audit.py --begin` writes the next record in `docs/release/product-audits/`. It chooses 5 changes or 10 % of all since the last record, the larger number; nobody picks them by hand.", "For each of them write what the screen, the answer of the engine and the setting show, beside the words of a document of that change.", "Something does not fit: write `\"same\": false` and merge the record as it is. Repair the app or the document, and correct a rule in `docs/build/change-rules.json`. Then `--begin` writes the next record; it brings the mismatch along. Compare the same thing once more and name the repair and the commit of the rule under `mismatches`. Never remove a record: Git remembers each mismatch.", "The release manager (`MAINTAINERS.md`) reads every reason for no document and answers if it is true. A false one opens the change again; write the number of its issue.", "Merge the record. After the reading nothing of the product may change (`production` in the change rules). `app-release.yml` runs `check_product_audit.py --gate` first and builds no app without a whole record."]},
+  {"steps": [
+   "Install the newest build of `feat` in the TEST app. The tester did not build the changes.",
+   "`git fetch origin feat`, then `python3 config/scripts/check_product_audit.py --begin` writes the next record in `docs/release/product-audits/`. It chooses 5 changes or 10 % of all since the last record, the larger number; nobody picks them by hand.",
+   "For each of them write what the screen, the answer of the engine and the setting show, beside the words of a document of that change.",
+   "Something does not fit: write `\"same\": false` and merge the record as it is. Repair the app or the document, and correct a rule in `docs/build/change-rules.json`. Then `--begin` writes the next record; it brings the mismatch along. Compare the same thing once more and name the repair and the commit of the rule under `mismatches`. Never remove a record: Git remembers each mismatch.",
+   "The release manager (`MAINTAINERS.md`) reads every reason for no document and answers if it is true. A false one opens the change again; write the number of its issue.",
+   "Merge the record. After the reading nothing of the product may change (`production` in the change rules). `app-release.yml` runs `check_product_audit.py --gate` first and builds no app without a whole record."
+  ]},
   {"heading": "Contract checks (AGY F-CHK-10)", "level": 2},
   {"text": [
    "Before release: the job contract-lint must be green. It runs Spectral on `contracts/openapi.yaml`, in the version fixed in `config/settings/api-tools/package-lock.json`,",
