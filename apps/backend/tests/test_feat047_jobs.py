@@ -371,6 +371,17 @@ def test_FEAT248_XC9_TC77_a_silent_nse_gets_at_most_two_repeats_however_often_th
     assert len(nse.asked) == starts + 25 + 2
 
 
+@pytest.mark.parametrize(("good", "repeats"), [(8, 0), (9, 1)])
+def test_FEAT248_XC9_TC77_after_a_silence_only_ten_calls_earn_a_repeat(phone, good, repeats):
+    nse, days = Nse(), weekdays(FRIDAY, 40)
+    nse.special = {on: web_double.ReadTimeout("slow") for on in days}
+    read(nse.market(phone.database))
+    nse.asked.clear()
+    nse.special = {on: web_double.ReadTimeout("slow") for on in days[good:]}
+    read(nse.market(phone.database))
+    assert nse.asked == [*days[:good], *[days[good]] * (1 + repeats)], "the silent call is the last of the ten"
+
+
 def test_FEAT248_XC9_TC77_a_file_that_comes_only_with_the_repeat_uses_the_reserve_over_new_starts(phone):
     nse = Nse()
     read(nse.market(phone.database))
