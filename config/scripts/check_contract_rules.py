@@ -72,7 +72,7 @@ def good():
         {
             "openapi": "3.1.0",
             "info": {"title": "Small", "version": "1.0.0", "description": "Small", "contact": {"name": "Us"}},
-            "servers": [{"url": "http://127.0.0.1:{port}", "variables": {"port": {"default": "5000"}}}],
+            "servers": [{"url": "https://127.0.0.1:{port}", "variables": {"port": {"default": "5000"}}}],
             "tags": [{"name": "bonds"}],
             "paths": {
                 "/saved-bonds": {

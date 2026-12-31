@@ -2,6 +2,10 @@
 
 Contract changes are recorded here per contract-lock.
 
+## 0.9.0 — 2026-12-31 (CR-API-35, breaking: another address; not signed yet)
+
+CR-API-35 (2026-12-31, issue 564; FEAT-118): the address of the engine is https://127.0.0.1:{port}, TLS 1.3 only. The phone makes a new certificate at each start and the app trusts only this one (ADR-0065). No operation, field or error changed; the key X-DKBT-Nonce stays. NOT SIGNED: waits for the Developer. Marked breaking: a caller with the old address gets no answer. App and engine ship in one file, so no older reader exists.
+
 ## 0.8.0 — 2026-12-31 (CR-API-34, breaking: rules became tighter)
 
 CR-API-34 (2026-12-31; FEAT-018, FEAT-021, FEAT-242): stricter messages. updateBond needs If-Match with the exact ETag: 400 without it, 412 with any other value, also with "*"; the app sent it always. An ISIN is an Indian one (IN at the start). The amount and the own face value of one bond have the new shared type BondAmount: at most 1,00,00,00,000 rupees; an amount that was saved before stays readable, because answers use Money. The text names the 4 decimals of a percentage. Marked breaking: rules became tighter. App and engine ship in one file, so no older reader exists.

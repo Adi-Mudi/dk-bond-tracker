@@ -247,6 +247,13 @@
    "author": "FEAT-242 (CR-API-34; highest amount by the Developer 2026-12-31 07:56)",
    "change": "CR-API-34 (2026-12-31; FEAT-018, FEAT-021, FEAT-242): stricter messages. updateBond needs If-Match with the exact ETag: 400 without it, 412 with any other value, also with \"*\"; the app sent it always. An ISIN is an Indian one (IN at the start). The amount and the own face value of one bond have the new shared type BondAmount: at most 1,00,00,00,000 rupees; an amount that was saved before stays readable, because answers use Money. The text names the 4 decimals of a percentage. Marked breaking: rules became tighter. App and engine ship in one file, so no older reader exists.",
    "breaking": true
+  },
+  {
+   "version": "0.9.0",
+   "date": "2026-12-31",
+   "author": "FEAT-118 (CR-API-35; the way approved by the Developer 2026-12-31 18:16)",
+   "change": "CR-API-35 (2026-12-31, issue 564; FEAT-118): the address of the engine is https://127.0.0.1:{port}, TLS 1.3 only. The phone makes a new certificate at each start and the app trusts only this one (ADR-0065). No operation, field or error changed; the key X-DKBT-Nonce stays. NOT SIGNED: waits for the Developer. Marked breaking: a caller with the old address gets no answer. App and engine ship in one file, so no older reader exists.",
+   "breaking": true
   }
  ],
  "rules": "Contract semver: additive = MINOR; breaking (remove/rename field, tighten type, change error shape) = MAJOR + deprecation window (IR.7 / NFR.9). Every entry re-opens its proving tests before release (NFR.9). Deprecation window = minimum 12 months before removal (AGY F-CHK-11). Pre-1.0 exception (SemVer §4, approved by the Developer 2026-12-17, HO-CT-12): while the contract is 0.y.z a breaking change may ship in a MINOR bump when its entry is marked breaking: true; CI (contract-lint oasdiff step) accepts it only on that condition."

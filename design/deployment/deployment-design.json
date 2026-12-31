@@ -3,8 +3,8 @@
  "kind": "deployment_design",
  "title": "Deployment design — DK Bond Tracker",
  "version": "0.7.5",
- "versionStage": "dev.7",
- "versionNote": "owner-without-a-false-signature",
+ "versionStage": "dev.8",
+ "versionNote": "https-inside-the-phone",
  "owner": "Claude (tech lead)",
  "updatedOn": "2026-12-31",
  "date": "2026-12-17",
@@ -176,7 +176,7 @@
   "baseline": {
    "per_env": "baseline = the release tag: pubspec.lock (Flutter / serious_python), requirements.lock with hashes (Python, design/backend/runtime-config/runtime-detail.json S10-L2-4.1), CPython 3.13, schema version (PRAGMA user_version), config.py constants, minSdk / targetSdk; debug and staging use the same locks with DKBT_BUILD different.",
    "benchmark": "secure settings from a named benchmark: OWASP MASVS v2.1 L2 (design/security/masvs-l2.json) for the app and the security design's Android settings (allowBackup=false, network security config, recent-apps preview hidden (setRecentsScreenshotEnabled(false), Android 13+)); deviations recorded there (W-01 resilience waived). CIS benchmarks do not apply (no servers).",
-   "least_functionality": "release build: DEBUG_TOOLS off, ENGINE_LOG_LEVEL ignored, no debug endpoints (the contract has none), engine bound to 127.0.0.1, no exported components beyond the launcher (HO-SEC-04 manifest review), cleartext only to loopback.",
+   "least_functionality": "release build: DEBUG_TOOLS off, ENGINE_LOG_LEVEL ignored, no debug endpoints (the contract has none), engine bound to 127.0.0.1, no exported components beyond the launcher (HO-SEC-04 manifest review), no cleartext.",
    "previous": "the last known-good release stays available as a GitHub Release asset with its tag and locks; it can be rebuilt from the tag. It cannot be installed over a newer version (Android downgrade rule) — it is kept for rebuilds and comparison.",
    "config_items": "configuration items with name, owner (the Developer) and location: config.py, pubspec.yaml / .lock, requirements.lock, build.gradle.kts, AndroidManifest.xml, network_security_config.xml, the db changelog, .github/workflows/*, Actions secret names (RELEASE_KEYSTORE, …), OAuth client ids.",
    "authorized_software": "only packages in the hash-locked requirements.lock and pubspec.lock are packaged (pip --require-hashes, design/backend/runtime-config/runtime-detail.json S10-L2-4.1); nothing else is installed into the app."

@@ -2,8 +2,8 @@
   "id": "backend-auth-detail",
   "kind": "pass2_detail_record",
   "title": "Stage 5 · Auth & security — pass 2 detail (subtab 7 groups 4–7)",
-  "version": "1.4.3",
-  "versionNote": "owner-without-a-false-signature",
+  "version": "1.4.4",
+  "versionNote": "https-inside-the-phone",
   "owner": "Claude (tech lead)",
   "updatedOn": "2026-12-31",
   "stage": 5,
@@ -363,7 +363,7 @@
     "S7-L4-6.9": {
       "title": "Security headers",
       "status": "done",
-      "design": "Every response: Cache-Control: no-store (all responses, not only GETs — no response is worth caching), X-Content-Type-Options: nosniff, X-Frame-Options: DENY; set once in shared/http after the handler. HSTS is not sent: it is ignored over plain HTTP and the transport is loopback (1.5). CSP: no HTML is served (oauthCallback answers a 302 back into the app).",
+      "design": "Every response: Cache-Control: no-store (all responses, not only GETs — no response is worth caching), X-Content-Type-Options: nosniff, X-Frame-Options: DENY; set once in shared/http after the handler. HSTS is not sent: the engine has no plain HTTP address and no browser calls it (1.5, ADR-0065). CSP: no HTML is served (oauthCallback answers a 302 back into the app).",
       "evidence": [
         "contracts/api_style_selection.json (no-store)",
         "api-detail › caching"
