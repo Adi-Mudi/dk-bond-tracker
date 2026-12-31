@@ -1,6 +1,9 @@
 @Tags(['feat009'])
 library;
 
+import 'dart:async';
+
+import 'package:app/core/network/web_client.dart' as http;
 import 'package:app/core/theme/app_theme.dart';
 import 'package:app/features/watchlist/presentation/widgets/fetch_button.dart';
 import 'package:flutter/material.dart';
@@ -219,6 +222,149 @@ void main() {
     await tester.pump(const Duration(seconds: 1));
     expect(live(over), isTrue);
     handle.dispose();
+  });
+
+  group('FEAT009 XC46 while Fetch works', () {
+    late Completer<http.Response> gate;
+
+    Future<void> ask(
+      WidgetTester tester, {
+      DateTime Function()? now,
+      TextScaler? letters,
+      bool? still,
+    }) async {
+      engine.reply = (_) => (gate = Completer()).future;
+      await openAddForm(
+        tester,
+        engine,
+        now: now,
+        letters: letters,
+        still: still,
+      );
+      await fetchIsin(tester, found);
+      await tester.pump();
+    }
+
+    double part(WidgetTester tester) =>
+        tester.widget<CircularProgressIndicator>(ring).value!;
+
+    testWidgets('TC198 the seconds count up until the answer', (tester) async {
+      await ask(tester);
+      expect(find.text('Checking'), findsOne);
+      expect(ring, findsNothing); // before the first full second
+      var shown = 0;
+      for (final passed in [1, 2, 3, 12, 29]) {
+        await tester.pump(Duration(seconds: passed - shown));
+        shown = passed;
+        expect(number(passed), findsOne);
+        expect(part(tester), closeTo(passed / 30, 0.0001));
+        expect(find.text('Checking'), findsOne);
+        expect(canFetch(tester), isFalse);
+      }
+      gate.complete(ok(answer(found)));
+      await tester.pumpAndSettle();
+      expect(find.text('Found'), findsOne);
+      expect(ring, findsNothing);
+      expect(canFetch(tester), isTrue);
+      await tester.pump(const Duration(seconds: 5));
+      expect(ring, findsNothing); // the clock has stopped
+      expect(engine.lookups, 1);
+    });
+
+    testWidgets('TC199 after no answer the pause counts down as before', (
+      tester,
+    ) async {
+      await ask(tester);
+      await tester.pump(const Duration(seconds: 7));
+      expect(number(7), findsOne);
+      gate.complete(problem(502, 'fetchFailed'));
+      await tester.pumpAndSettle();
+      expect(number(60), findsOne);
+      expect(part(tester), 1);
+      await tester.pump(const Duration(seconds: 1));
+      expect(number(59), findsOne);
+      expect(find.text(waits(59)), findsOne);
+      await tester.pump(const Duration(seconds: 59));
+      await tester.tap(fetch);
+      await tester.pump();
+      expect(ring, findsNothing); // a new Fetch begins again
+      await tester.pump(const Duration(seconds: 1));
+      expect(number(1), findsOne);
+      gate.complete(ok(answer(found)));
+      await tester.pumpAndSettle();
+    });
+
+    testWidgets('TC200 typing never changes the seconds', (tester) async {
+      await ask(tester);
+      await tester.pump(const Duration(seconds: 4));
+      await tester.enterText(isinField, 'INE0I5X07125');
+      await tester.pump();
+      expect(number(4), findsOne);
+      await tester.pump(const Duration(seconds: 1));
+      expect(number(5), findsOne);
+      gate.complete(ok(answer(found)));
+      await tester.pumpAndSettle();
+      expect(ring, findsNothing);
+      expect(company, findsNothing);
+    });
+
+    testWidgets('TC201 right after the background and with a moved clock', (
+      tester,
+    ) async {
+      var moved = Duration.zero;
+      await ask(tester, now: () => tester.binding.clock.now().add(moved));
+      await tester.pump(const Duration(seconds: 2));
+      moved = const Duration(seconds: 10);
+      await tester.pump(const Duration(seconds: 1));
+      expect(number(13), findsOne);
+      moved = const Duration(hours: -1);
+      await tester.pump(const Duration(seconds: 1));
+      expect(number(14), findsOne); // it goes on, and never falls
+      moved = Duration.zero;
+      await tester.pump(const Duration(seconds: 1));
+      expect(part(tester), 1); // never more than the whole ring
+      expect(tester.takeException(), isNull);
+      gate.complete(ok(answer(found)));
+      await tester.pumpAndSettle();
+    });
+
+    testWidgets('TC202 reduced motion shows the number only', (tester) async {
+      await ask(tester, still: true);
+      await tester.pump(const Duration(seconds: 3));
+      expect(number(3), findsOne);
+      expect(ring, findsNothing);
+      gate.complete(ok(answer(found)));
+      await tester.pumpAndSettle();
+    });
+
+    for (final (width, scale) in [(412.0, 1.0), (412.0, 2.0), (320.0, 2.0)]) {
+      testWidgets('TC203 nothing moves at $width dp, letters x$scale', (
+        tester,
+      ) async {
+        tester.view.physicalSize = Size(width, 900);
+        tester.view.devicePixelRatio = 1;
+        addTearDown(tester.view.reset);
+        await ask(tester, letters: TextScaler.linear(scale));
+        final button = tester.getRect(fetch);
+        final field = tester.getRect(find.byType(TextField).first);
+        final word = tester.getRect(find.text('Checking'));
+        await tester.pump(const Duration(seconds: 12));
+        expect(tester.takeException(), isNull);
+        expect(tester.getRect(fetch), button);
+        expect(tester.getRect(find.byType(TextField).first), field);
+        expect(tester.getRect(find.text('Checking')), word);
+        final circle = tester.getRect(ring);
+        expect(circle.size, const Size.square(AppSize.ring));
+        expect(button.contains(circle.topLeft), isTrue);
+        expect(button.contains(circle.bottomRight), isTrue);
+        expect(
+          tester.getRect(number(12)).width,
+          lessThanOrEqualTo(AppSize.ring),
+        );
+        gate.complete(ok(answer(found)));
+        await tester.pumpAndSettle();
+      });
+    }
   });
 
   for (final (width, scale) in [(412.0, 1.0), (412.0, 2.0), (320.0, 2.0)]) {

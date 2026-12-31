@@ -31,6 +31,7 @@ class LookupView {
     this.facts,
     this.wait = 0,
     this.left = 0,
+    this.passed = 0,
     this.hints = const [],
     this.foundAt,
   });
@@ -42,6 +43,9 @@ class LookupView {
   final BondFacts? facts;
   final int wait;
   final int left;
+
+  /// The full seconds that this Fetch already works.
+  final int passed;
   final List<IsinFix> hints;
 
   /// When the facts came; null for those of a saved bond.
@@ -66,7 +70,7 @@ class IsinLookupController extends Store<LookupView> {
   static const noAnswerWait = 60;
 
   final LookupView _start;
-  Timer? _countdown;
+  Timer? _clock;
   var _asked = '';
   var _inField = '';
 
@@ -74,14 +78,14 @@ class IsinLookupController extends Store<LookupView> {
 
   @override
   LookupView build() {
-    ref.onDispose(() => _countdown?.cancel());
+    ref.onDispose(() => _clock?.cancel());
     return _start;
   }
 
   void edited(String typed) {
     if (state.stage == LookupStage.checking) {
       _inField = cleanIsin(typed);
-      state = const LookupView(stage: LookupStage.checking);
+      state = LookupView(stage: LookupStage.checking, passed: state.passed);
     } else {
       cleared();
     }
@@ -102,8 +106,10 @@ class IsinLookupController extends Store<LookupView> {
     }
     _asked = _inField = isin;
     _show(LookupStage.checking);
+    _countUp();
     final outcome = await ref.read(isinLookupRepositoryProvider).lookUp(isin);
     if (!ref.mounted) return;
+    _clock?.cancel();
     switch (outcome) {
       case BondFound(:final facts, :final own):
         state = _changed
@@ -142,15 +148,34 @@ class IsinLookupController extends Store<LookupView> {
   BondCompanies get _companies =>
       ref.read(bondCompaniesProvider).value ?? BondCompanies.none;
 
-  void _show(LookupStage stage, {List<IsinFix> hints = const []}) =>
-      state = LookupView(
-        stage: stage,
-        facts: state.facts,
-        hints: hints,
-        foundAt: state.foundAt,
-      );
+  void _show(
+    LookupStage stage, {
+    List<IsinFix> hints = const [],
+    int passed = 0,
+  }) => state = LookupView(
+    stage: stage,
+    facts: state.facts,
+    hints: hints,
+    foundAt: state.foundAt,
+    passed: passed,
+  );
 
   void _failed(LookupStage stage) => _show(_changed ? LookupStage.idle : stage);
+
+  /// Counts from the tap, so the number is right after a stay in the background;
+  /// a phone clock that is set back never stops it or lets the number fall.
+  void _countUp() {
+    final now = ref.read(nowProvider);
+    var start = now();
+    _clock?.cancel();
+    _clock = Timer.periodic(const Duration(seconds: 1), (_) {
+      if (now().difference(start) < Duration(seconds: state.passed)) {
+        start = now().subtract(Duration(seconds: state.passed + 1));
+      }
+      final passed = now().difference(start).inMilliseconds / 1000;
+      _show(LookupStage.checking, passed: passed.round());
+    });
+  }
 
   /// Counts to an end time, so the number is right after a stay in the
   /// background; a phone clock that is set back does not make the wait longer.
@@ -166,10 +191,10 @@ class IsinLookupController extends Store<LookupView> {
       wait: seconds,
       left: left,
     );
-    _countdown?.cancel();
+    _clock?.cancel();
     show(math.max(0, seconds));
     if (seconds <= 0) return;
-    _countdown = Timer.periodic(const Duration(seconds: 1), (timer) {
+    _clock = Timer.periodic(const Duration(seconds: 1), (timer) {
       final rest = end.difference(now());
       if (rest > Duration(seconds: state.left)) {
         end = now().add(Duration(seconds: state.left - 1));

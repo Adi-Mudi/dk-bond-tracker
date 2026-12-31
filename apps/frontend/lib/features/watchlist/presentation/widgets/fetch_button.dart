@@ -1,10 +1,14 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 
+import 'package:app/core/constants/app_settings.dart';
 import 'package:app/core/theme/app_theme.dart';
 import 'package:app/features/watchlist/presentation/state/isin_lookup.dart';
 import 'package:app/l10n/app_localizations.dart';
 
-/// Fetch, or the seconds left while the bond websites need a pause.
+/// Fetch, or a ring with seconds: those that Fetch already works, or those left
+/// while the bond websites need a pause.
 class FetchButton extends StatelessWidget {
   const FetchButton({required this.view, required this.onFetch, super.key});
 
@@ -14,7 +18,10 @@ class FetchButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final label = Text(AppLocalizations.of(context).fetch);
-    if (view.left == 0) {
+    final (seconds, part) = view.left > 0
+        ? (view.left, view.left / view.wait)
+        : (view.passed, view.passed / AppSettings.waitFetch.inSeconds);
+    if (seconds == 0) {
       return FilledButton(
         onPressed: view.canFetch ? onFetch : null,
         child: label,
@@ -37,7 +44,7 @@ class FetchButton extends StatelessWidget {
                 maxWidth: AppSize.ring,
                 minHeight: AppSize.ring,
                 maxHeight: AppSize.ring,
-                child: _Ring(view),
+                child: _Ring(seconds, math.min(1, part)),
               ),
             ),
           ),
@@ -48,9 +55,10 @@ class FetchButton extends StatelessWidget {
 }
 
 class _Ring extends StatelessWidget {
-  const _Ring(this.view);
+  const _Ring(this.seconds, this.part);
 
-  final LookupView view;
+  final int seconds;
+  final double part;
 
   @override
   Widget build(BuildContext context) => Stack(
@@ -58,7 +66,7 @@ class _Ring extends StatelessWidget {
     children: [
       if (!MediaQuery.disableAnimationsOf(context))
         CircularProgressIndicator(
-          value: view.left / view.wait,
+          value: part,
           strokeWidth: 3,
           color: AppColor.accent,
           backgroundColor: AppColor.surface,
@@ -68,7 +76,7 @@ class _Ring extends StatelessWidget {
         child: FittedBox(
           fit: BoxFit.scaleDown,
           child: Text(
-            '${view.left}',
+            '$seconds',
             style: AppText.button.copyWith(
               fontFeatures: const [FontFeature.tabularFigures()],
             ),
