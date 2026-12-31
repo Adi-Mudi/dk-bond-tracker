@@ -191,7 +191,7 @@ class Running:
     """The engine as its own process, asked over the port like the app asks it."""
 
     def __init__(self, folder, fault, port):
-        self.folder, self.port = folder, port
+        self.folder, self.port, self.versions = folder, port, {}
         env = {**os.environ, "DKBT_DATA_DIR": str(folder), "DKBT_PORT": str(port)}
         began = time.monotonic()
         self.process = subprocess.Popen(  # noqa: S603 - this file
@@ -211,6 +211,8 @@ class Running:
 
     def ask(self, method, path, body=None):
         headers = {"X-DKBT-Nonce": self.nonce}
+        if method == "PATCH":
+            headers["If-Match"] = self.version(path)
         if method != "GET":
             headers |= {"Idempotency-Key": str(uuid.uuid4()), "Content-Type": "application/json"}
         line = http.client.HTTPConnection("127.0.0.1", self.port, timeout=30)
@@ -218,9 +220,17 @@ class Running:
             line.request(method, path, None if body is None else json.dumps(body), headers)
             answer = line.getresponse()
             text = answer.read()
+            if tag := answer.headers.get("ETag"):
+                self.versions[path.removeprefix("/watch")] = tag
             return answer.status, json.loads(text) if text else None
         finally:
             line.close()
+
+    def version(self, path):
+        """What the app has from the Details, or from the last change."""
+        if path not in self.versions:
+            self.ask("GET", f"/watch{path}")
+        return self.versions[path]
 
     def memory_mb(self, name):
         text = Path(f"/proc/{self.process.pid}/status").read_text(encoding="utf-8")

@@ -132,7 +132,13 @@ class Engine:
         return answer.json
 
     def change(self, bond, *, key=None, headers=None, **fields):
-        return self.ask("updateBond", "PATCH", f"/bonds/{bond}", fields, key=key, headers=headers)
+        """Like the app: with the version that the Details have shown, when the test names no other."""
+        sent = {"If-Match": self.version(bond)} if headers is None else headers
+        return self.ask("updateBond", "PATCH", f"/bonds/{bond}", fields, key=key, headers=sent)
+
+    def version(self, bond):
+        found = self.rows("SELECT row_version FROM bond_position WHERE id = ?", bond)
+        return f'"{found[0][0]}"' if found else '"1"'
 
     def remove(self, bond):
         return self.ask("deleteWatchBond", "DELETE", f"/bonds/{bond}")

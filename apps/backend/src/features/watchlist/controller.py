@@ -4,7 +4,7 @@ from backend.src.features.watchlist.bond_schemas import before_body, bond_body, 
 from backend.src.features.watchlist.ledger import page_of
 from backend.src.features.watchlist.service import WatchlistService, etag
 from backend.src.features.watchlist.watched import Watched
-from backend.src.shared.http.writes import Replays, json_body
+from backend.src.shared.http.writes import Replays, json_body, wanted_version
 from backend.src.shared.web import Flask, Response, g, jsonify, request
 
 OPERATIONS = {
@@ -40,7 +40,7 @@ def add_watchlist(app: Flask, service: WatchlistService, replays: Replays) -> No
     @app.patch("/bonds/<bondId>", endpoint="updateBond")
     @replays.once
     def update_bond(bondId: str) -> Response:
-        return changed(service.update_bond(bondId, json_body("updateBond"), request.headers.get("If-Match")))
+        return changed(service.update_bond(bondId, json_body("updateBond"), wanted_version()))
 
     @app.delete("/bonds/<bondId>", endpoint="deleteWatchBond")
     def delete_watch_bond(bondId: str) -> Response:

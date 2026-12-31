@@ -10,7 +10,7 @@ from backend.src.features.sync.service import SyncService
 from backend.src.features.watchlist.own_values import UNRATED, written
 from sources import ROOT
 from stored import ISIN, d, rated, whole_bond, without_clock
-from watchlist_help import NO_OWN, money, tap
+from watchlist_help import NO_OWN, TYPED, money, tap
 
 GOOD = rated("AA", "care", d(1))
 GRADES = [
@@ -19,7 +19,7 @@ GRADES = [
     "D",
 ]
 LONGEST = {
-    "company": "😀" * 120,
+    "company": "A" + "😀" * 119,
     "rating": "CCC-(CE)",
     "agency": "indiaRatings",
     "unrated": False,
@@ -105,6 +105,9 @@ def test_FEAT242_AC8_TC24_remove_takes_only_the_entry_of_its_broker(engine):
         ({"rating": "D-", "agency": "care"}, "/ownValues/rating"),
         ({"rating": "AAAA", "agency": "care"}, "/ownValues/rating"),
         ({"rating": "AA(XX)", "agency": "care"}, "/ownValues/rating"),
+        ({"rating": "AA\n", "agency": "care"}, "/ownValues/rating"),
+        ({"rating": "D\n", "agency": "care"}, "/ownValues/rating"),
+        ({"maturityDate": "2030-01-31\n"}, "/ownValues/maturityDate"),
     ],
 )
 def test_FEAT242_XC3_TC27_a_wrong_own_value_names_its_field_and_stores_nothing(engine, own, field):
@@ -115,6 +118,24 @@ def test_FEAT242_XC3_TC27_a_wrong_own_value_names_its_field_and_stores_nothing(e
         assert answer.status_code == 400
         assert field in [one["field"] for one in answer.json["errors"]]
     assert engine.everything() == before
+
+
+UNSEEN = ("\u200d", "\u200c \u200d", "\u3164", "\u2800\u115f\u1160\uffa0", "\u200b\u2060", "---", " . ")
+
+
+@pytest.mark.parametrize("name", UNSEEN)
+def test_FEAT242_XC3_TC27_a_name_without_a_letter_or_a_number_is_an_empty_box(engine, name):
+    typed = NO_OWN | {one: value for own in TYPED.values() for one, value in own.items()}
+    refused = engine.save(ownValues=typed | {"company": name})
+    assert (refused.status_code, refused.json["refusal"]["missing"]) == (409, ["company"])
+    assert engine.saved(ownValues=typed | {"company": "Example Limited"}, broker=name)["broker"] is None
+
+
+@pytest.mark.parametrize("name", ["த", "7", "S&P", "क\u094d\u200dष Limited", "A\u200d"])
+def test_FEAT242_XC3_TC27_a_name_with_one_letter_or_number_stays(engine, name):
+    typed = NO_OWN | {one: value for own in TYPED.values() for one, value in own.items()}
+    body = engine.saved(ownValues=typed | {"company": name}, broker=name)
+    assert (body["company"], body["broker"]) == (name, name)
 
 
 def test_FEAT242_AC5_TC14_the_values_on_the_limits_are_stored(engine):

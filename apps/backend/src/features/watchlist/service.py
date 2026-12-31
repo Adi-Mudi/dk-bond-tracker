@@ -20,6 +20,7 @@ from backend.src.features.watchlist.own_values import (
     NO_END,
     Own,
     for_payouts,
+    name_of,
     of_website,
     one_line,
     rating_of,
@@ -172,11 +173,11 @@ class WatchlistService:
             saved.warn(conn, bond, facts)
             return self._watched(conn, self._entry(conn, row))
 
-    def update_bond(self, row: str, body: Mapping[str, Any], version: str | None) -> Watched:
+    def update_bond(self, row: str, body: Mapping[str, Any], version: str) -> Watched:
         plan, now_ms = read_plan(body), storing.in_ms(storing.now())
         with self._database.write() as conn:
             old = self._changeable(conn, row)
-            if version not in (None, "*", etag(old)):
+            if version != etag(old):
                 raise PreconditionFailed
             if "broker_name" in plan:
                 new = Active(row, old.isin, old.company_key, "", None, None, "", watching=True)
@@ -350,7 +351,7 @@ def read_plan(body: Mapping[str, Any]) -> dict[str, Any]:
     if "qty" in body:
         plan["planned_quantity"] = None if body["qty"] is None else int(body["qty"])
     if "broker" in body:
-        plan["broker_name"] = clean_broker(one_line(body["broker"]))
+        plan["broker_name"] = clean_broker(name_of(body["broker"]))
     if "sourceNote" in body:
         plan["source_note"] = note(body["sourceNote"])
     return plan

@@ -4,6 +4,7 @@ import json
 import random
 import subprocess
 import sys
+from decimal import Decimal
 from pathlib import Path
 
 import pytest
@@ -40,7 +41,21 @@ PARTS = {(name, part): rules for name, parts in contract.operations().items() fo
 KINDS = sorted({*contract.BREAKS, "properties", "required"})
 
 
+def exact(rules):
+    """The same rules, but the end of a pattern is the end of the text: for the library a line break may follow."""
+    if isinstance(rules, dict):
+        found = {name: exact(one) for name, one in rules.items()}
+        if isinstance(found.get("pattern"), str) and contract.whole_text(found["pattern"]):
+            found["pattern"] = found["pattern"][:-1] + r"\Z"
+        return found
+    return [exact(one) for one in rules] if isinstance(rules, list) else rules
+
+
 def by_library(rules, value):
+    return by_the_plain_library(exact(rules), value)
+
+
+def by_the_plain_library(rules, value):
     return [
         ("".join(f"/{step}" for step in error.absolute_path), error.validator)
         for error in OAS31Validator(rules).iter_errors(value)
@@ -99,6 +114,28 @@ def test_FEAT242_XC30_TC136_every_request_is_refused_like_by_the_library():
     assert (let_through > 1000, refused > 10_000, most > 10) == (True, True, True), (let_through, refused, most)
 
 
+def test_FEAT242_XC30_TC136_nothing_passes_that_the_plain_library_refuses():
+    stricter = set()
+    for name, rules in PARTS.items():
+        for value in cases(rules):
+            library, ours = by_the_plain_library(rules, value), by_us(rules, value)
+            if library != ours:
+                assert ours and len(ours) >= len(library), (name, value)
+                stricter.add(name[0])
+                assert "\\n" in json.dumps(value), (name, value)
+    assert "createBond" in stricter
+
+
+@pytest.mark.parametrize(
+    ("value", "whole"),
+    [("0.99999999999999999999", False), ("5.0", True), ("5.5", False), ("1E+999999", True), ("1E-999999", False)],
+)
+def test_FEAT242_XC30_TC145_an_exact_number_is_whole_or_not(value, whole):
+    assert contract.is_type(Decimal(value), "integer") is whole
+    assert contract.is_type(Decimal(value), "number")
+    assert not contract.is_type(Decimal(value), "string")
+
+
 def without(rules, kind):
     """The rules with one kind less, at every depth."""
     kept = {name: wanted for name, wanted in rules.items() if name != kind}
@@ -132,6 +169,7 @@ UNKNOWN = {
     "a rule for other names": ({"additionalProperties": TEXT}, {"a": 1}),
     "names by a pattern": ({"patternProperties": {"^a": TEXT}}, {"a": 1}),
     "another name of a rule": ({"properties": {"a": {"exclusiveMinimum": 0}}}, {"a": 0}),
+    "a pattern for a part of the text": ({"properties": {"a": {"pattern": "^a"}}}, {"a": "ba"}),
     "nothing is right": ({"properties": {"a": False}}, {"a": 0}),
 }
 
@@ -159,9 +197,10 @@ from backend.src.shared.errors import ValidationFailed
 from backend.src.shared.http import contract
 app = build(Settings.from_env({"DKBT_DATA_DIR": str(folder)}), Path(given["changelog"]))
 nonce, number = {"X-DKBT-Nonce": (folder / "run/nonce").read_text()}, iter(range(1000, 10000))
-def ask(method, path, body=None):
+def ask(method, path, body=None, version=None):
     key = {"Idempotency-Key": f"00000000-0000-4000-8000-00000000{next(number)}"} if method in ("POST", "PATCH") else {}
-    return app.test_client().open(path, method=method, json=body, headers=nonce | key)
+    seen = {"If-Match": version} if version else {}
+    return app.test_client().open(path, method=method, json=body, headers=nonce | key | seen)
 wrong = {}
 for rule in app.url_map.iter_rules():
     path = rule.rule.replace("<", "").replace(">", "")
@@ -179,7 +218,7 @@ bond = ask("POST", "/bonds", given["bond"])
 used = [bond.status_code] + [
     ask(*one).status_code
     for one in (
-        ("PATCH", f"/bonds/{bond.json.get('id')}", {"qty": 3}),
+        ("PATCH", f"/bonds/{bond.json.get('id')}", {"qty": 3}, bond.headers["ETag"]),
         ("POST", "/watch/sort", {"sort": "company"}),
         *(("GET", path) for path in given["asked"]),
     )

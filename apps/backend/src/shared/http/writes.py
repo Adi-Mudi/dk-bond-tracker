@@ -4,7 +4,8 @@ import functools
 import hashlib
 import json
 import re
-from collections.abc import Callable
+from collections.abc import Callable, Iterable
+from decimal import Decimal, InvalidOperation
 from typing import Any, NoReturn
 
 from backend.src.shared.db import Database, answers
@@ -20,13 +21,36 @@ def no_number(word: str) -> NoReturn:
     raise ValueError(word)
 
 
+def once_each(pairs: Iterable[tuple[str, Any]]) -> dict[str, Any]:
+    """A name that stands twice has two values: nobody knows which one the owner wanted."""
+    found: dict[str, Any] = {}
+    for name, value in pairs:
+        if name in found:
+            raise ValueError(name)
+        found[name] = value
+    return found
+
+
+def read_json(sent: bytes) -> object:
+    """Numbers are read exactly: 0.99999999999999999999 is not 1."""
+    return json.loads(sent.decode("utf-8"), parse_constant=no_number, parse_float=Decimal, object_pairs_hook=once_each)
+
+
+def wanted_version() -> str:
+    """The version that the owner saw. Without it an old page could write over a newer value."""
+    sent = request.headers.get("If-Match", "")
+    if not sent:
+        raise ValidationFailed(errors=[("header:If-Match", "is missing")])
+    return sent
+
+
 def json_body(operation: str) -> dict[str, Any]:
     if request.mimetype != "application/json":
         raise UnsupportedMediaType
     try:
-        found = json.loads(request.get_data().decode("utf-8"), parse_constant=no_number)
-        json.dumps(found, ensure_ascii=False).encode("utf-8")  # half of a sign cannot be stored
-    except (ValueError, RecursionError):
+        found = read_json(request.get_data())
+        json.dumps(found, ensure_ascii=False, default=str).encode("utf-8")  # half of a sign cannot be stored
+    except (ValueError, InvalidOperation, RecursionError):
         raise ValidationFailed(errors=[("/", "is no readable JSON")]) from None
     if not isinstance(found, dict):
         raise ValidationFailed(errors=[("/", "is no object")])

@@ -5,6 +5,7 @@ judge in the tests, and the way out: a request with a kind of rule that is not k
 
 import re
 from collections.abc import Callable, Iterable, Iterator, Mapping, Sequence
+from decimal import Decimal
 from functools import cache, lru_cache
 from types import NoneType
 from typing import TYPE_CHECKING, Any
@@ -22,7 +23,7 @@ Broken = tuple[str, str]  # the place in the request, and the name of the rule
 TYPES: Mapping[object, type | tuple[type, ...]] = {
     "string": str,
     "integer": int,
-    "number": (int, float),
+    "number": (int, float, Decimal),
     "object": dict,
     "null": NoneType,
 }
@@ -31,8 +32,8 @@ TYPES: Mapping[object, type | tuple[type, ...]] = {
 def is_type(value: object, kind: object) -> bool:
     if isinstance(value, bool) or kind == "boolean":
         return isinstance(value, bool) and kind == "boolean"
-    if kind == "integer" and isinstance(value, float):  # 5.0 is a whole number too
-        return value.is_integer()
+    if kind == "integer" and isinstance(value, float | Decimal):  # 5.0 is a whole number too
+        return Decimal(value) == Decimal(value).to_integral_value()
     return isinstance(value, TYPES[kind])
 
 
@@ -54,7 +55,7 @@ BREAKS: Mapping[str, Callable[[Rules, Any], bool]] = {
     "minProperties": lambda rules, value: isinstance(value, dict) and len(value) < rules["minProperties"],
     "minimum": lambda rules, value: is_type(value, "number") and value < rules["minimum"],
     "oneOf": lambda rules, value: sum(not any(broken_here(one, value)) for one in rules["oneOf"]) != 1,
-    "pattern": lambda rules, value: isinstance(value, str) and not re.search(rules["pattern"], value),
+    "pattern": lambda rules, value: isinstance(value, str) and not re.fullmatch(rules["pattern"], value),
     "type": lambda rules, value: not any(is_type(value, kind) for kind in kinds_of(rules)),
 }
 NO_RULE = {"default", "format", "writeOnly"}  # the library does not refuse for these either
@@ -82,8 +83,16 @@ def check(operation: str, part: str, value: object) -> None:
     errors = [
         (f"{lead}{place or '/'}", f"does not meet the rule: {rule}") for place, rule in broken(operation, part, value)
     ]
+    if not errors and not_indian(value):
+        errors = [(f"{lead}/isin", "is no Indian ISIN")]
     if errors:
         raise ValidationFailed(errors=sorted(errors)[:MAX_ERRORS])
+
+
+def not_indian(value: object) -> bool:
+    """Every bond of the app has an Indian ISIN; the contract itself still takes other countries."""
+    isin = value.get("isin") if isinstance(value, dict) else None
+    return isinstance(isin, str) and not isin.startswith("IN")
 
 
 def broken(operation: str, part: str, value: object) -> Iterable[Broken]:
@@ -108,9 +117,15 @@ def is_known(rules: object) -> bool:
         and rules.keys() <= KNOWN
         and rules.get("additionalProperties", False) is False
         and all(kind == "boolean" or kind in TYPES for kind in kinds_of(rules))
+        and whole_text(rules.get("pattern", "^$"))
         and all(isinstance(word, str | None) for word in (rules.get("const"), *rules.get("enum", ())))
         and all(is_known(one) for one in (*rules.get("properties", {}).values(), *rules.get("oneOf", ())))
     )
+
+
+def whole_text(pattern: str) -> bool:
+    """A pattern for the whole text: "$" alone would let a line break at the end through."""
+    return pattern.startswith("^") and pattern.endswith("$")
 
 
 def broken_here(rules: Rules, value: object, place: str = "") -> Iterator[Broken]:
@@ -135,7 +150,7 @@ def typed(name: str, value: str, kind: object) -> object:
     if kind == "integer" and re.fullmatch(r"-?[0-9]{1,18}", value):
         return int(value)
     if kind == "number" and re.fullmatch(r"[0-9]{1,9}([.][0-9]{1,9})?", value):
-        return float(value)
+        return Decimal(value)
     if kind == "boolean" and value in ("true", "false"):
         return value == "true"
     return value.upper() if name == "isin" else value
