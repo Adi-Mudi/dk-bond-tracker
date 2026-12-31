@@ -7,6 +7,7 @@ import 'package:app/features/watchlist/domain/entities/payout_plan.dart';
 import 'package:app/features/watchlist/domain/repositories/watchlist_repository.dart';
 import 'package:app/features/watchlist/presentation/state/india_day.dart';
 import 'package:app/features/watchlist/presentation/state/ledger.dart';
+import 'package:app/features/watchlist/presentation/state/nse_days.dart';
 
 /// Months left and payments for the values that stand in the form.
 final payoutPlanProvider = loadedFor<PayoutPlan, PlanQuestion>((ref, question) {
@@ -41,7 +42,8 @@ class LiquidityController extends LoadingStore<Liquidity> {
       if (now.reading) {
         _again = Timer(pause, _look);
       } else {
-        // The cards show the grade too.
+        // The cards show the grade too, and NSE may have answered.
+        ref.read(nseDaysProvider.notifier).look().ignore();
         await ref.read(ledgerProvider.notifier).read();
       }
     } on WatchlistFault {

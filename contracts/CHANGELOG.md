@@ -2,6 +2,10 @@
 
 Contract changes are recorded here per contract-lock.
 
+## 0.8.0 — 2026-12-31 (CR-API-33, breaking for a strict reader)
+
+CR-API-33 (2026-12-31, the Developer: decision FE-D-53; FEAT-047): a Sync without NSE says so. The Sync answer has nseReading, true while the trading days are being read; nseSilent, true when the last reading was given up at a day that is still missing, also after a new start of the app; and latestTradingDay, the newest stored day of NSE or null. Nothing was taken away. Marked breaking: required fields were added. App and engine ship in one file, so no older reader exists.
+
 ## 0.7.0 — 2026-12-28 (CR-API-31, breaking for a strict reader)
 
 CR-API-31 (2026-12-28, the Developer: decision FE-D-51, design 2.7; FEAT-047, FEAT-026): Sync shows what changed. Bond has hasNewDetails and the counts of getBonds have newDetails: a website changed a fact of a watched bond and the owner has not opened its Details since. getWatchDetail has before: the old value of each changed fact, null for the others. New markChangesSeen stores that the Details were opened. Marked breaking: required fields were added. App and engine ship in one file, so no older reader exists.

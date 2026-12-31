@@ -5,6 +5,7 @@ import 'package:app/core/utils/state.dart';
 import 'package:app/core/widgets/app_card.dart';
 import 'package:app/features/watchlist/domain/entities/watched_bond.dart';
 import 'package:app/features/watchlist/presentation/state/ledger.dart';
+import 'package:app/features/watchlist/presentation/state/nse_days.dart';
 import 'package:app/features/watchlist/presentation/state/sync.dart';
 import 'package:app/features/watchlist/presentation/state/watchlist_view.dart';
 import 'package:app/features/watchlist/presentation/widgets/coming_soon.dart';
@@ -12,6 +13,7 @@ import 'package:app/features/watchlist/presentation/widgets/ledger_cards.dart';
 import 'package:app/features/watchlist/presentation/widgets/ledger_empty.dart';
 import 'package:app/features/watchlist/presentation/widgets/ledger_order.dart';
 import 'package:app/features/watchlist/presentation/widgets/message_box.dart';
+import 'package:app/features/watchlist/presentation/widgets/nse_silent_box.dart';
 import 'package:app/features/watchlist/presentation/widgets/problem_strip.dart';
 import 'package:app/features/watchlist/presentation/widgets/share_sheet.dart';
 import 'package:app/l10n/app_localizations.dart';
@@ -229,11 +231,17 @@ class _SyncNote extends ReadingWidget {
         wait: view.left,
       );
     }
-    return view.left > 0
-        ? MessageBox.rows(
+    final nse = ref.watch(nseDaysProvider);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (view.left > 0)
+          MessageBox.rows(
             tone: MessageTone.caution,
             title: words.syncWait(view.left),
-          )
-        : const SizedBox.shrink();
+          ),
+        if (nse.silent) NseSilentBox(nse.latest),
+      ],
+    );
   }
 }

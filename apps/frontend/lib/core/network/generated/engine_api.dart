@@ -2,7 +2,7 @@
 // dart format off
 import 'package:app/core/network/api_client.dart';
 
-const contractVersion = '0.7.0+watchlist-page';
+const contractVersion = '0.8.0-dev.1+nse-does-not-answer';
 
 /// All operations of the engine.
 class EngineApi {
@@ -3727,7 +3727,7 @@ enum SourceCode {
 }
 
 class SyncResult {
-  const SyncResult({required this.state, required this.success, required this.lastFetched, required this.stale, required this.error, required this.done, required this.total, required this.failed, required this.failure, required this.waitSeconds});
+  const SyncResult({required this.state, required this.success, required this.lastFetched, required this.stale, required this.error, required this.done, required this.total, required this.failed, required this.failure, required this.waitSeconds, required this.nseReading, required this.nseSilent, required this.latestTradingDay});
 
   factory SyncResult.fromJson(Map<String, dynamic> json) => SyncResult(
         state: SyncState.parse(json['state']),
@@ -3740,6 +3740,9 @@ class SyncResult {
         failed: json['failed'] as int,
         failure: json['failure'] == null ? null : SyncResultFailure.parse(json['failure']),
         waitSeconds: json['waitSeconds'] as int,
+        nseReading: json['nseReading'] as bool,
+        nseSilent: json['nseSilent'] as bool,
+        latestTradingDay: json['latestTradingDay'] == null ? null : json['latestTradingDay'] as String,
       );
 
   final SyncState state;
@@ -3752,6 +3755,9 @@ class SyncResult {
   final int failed;
   final SyncResultFailure? failure;
   final int waitSeconds;
+  final bool nseReading;
+  final bool nseSilent;
+  final String? latestTradingDay;
 
   Map<String, dynamic> toJson() => {
         'state': state.wire,
@@ -3764,6 +3770,9 @@ class SyncResult {
         'failed': failed,
         'failure': failure == null ? null : failure!.wire,
         'waitSeconds': waitSeconds,
+        'nseReading': nseReading,
+        'nseSilent': nseSilent,
+        'latestTradingDay': latestTradingDay,
       };
 }
 

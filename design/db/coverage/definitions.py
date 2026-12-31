@@ -355,6 +355,9 @@ FORMULA = {
  "sync-result.failed": ("bonds of that Sync for which no website answered; 0 after a start", "Bond Instrument"),
  "sync-result.failure": ("noInternet when no website could be reached, websites when none answered usefully, internal for a fault of the app; NULL when the last Sync did not fail", "Bond Instrument"),
  "sync-result.waitSeconds": ("60 minus the seconds since the end of the last Sync, at least 0", "Bond Instrument"),
+ "sync-result.nseReading": ("true while the trading days of NSE are being read after a tap", "Bond Instrument"),
+ "sync-result.nseSilent": ("true when the last reading of NSE was given up at a day that is still missing (failed_job)", "Bond Instrument"),
+ "sync-result.latestTradingDay": ("the newest day of market_day with a file; NULL when there is none", "Bond Instrument"),
 }
 
 # ---------------------------------------------------------------------------

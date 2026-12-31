@@ -403,7 +403,8 @@ FIELDS = {
    ("entityType", "id", "title", "subtitle", "isin", "ratingChip", "status", "dangerReason", "watchState", "yieldPercent", "broker", "amount", "payoutDate", "endDate", "linkedBondCount", "progressPercent", "mappedYield")},
  "sync-result": {"state": ("derived", "latest fetch_run.run_outcome", ""), "success": ("derived", "fetch_run.run_outcome", ""), "lastFetched": ("derived", "latest successful fetch_run.finished_at", "DBC-14 keeps fetch_run"),
    "stale": ("derived", "failed latest fetch_run + earlier success", ""), "error": ("derived", "source_snapshot.error_message of the failed run (same day) / engine problem", ""),
-   **{k: ("derived", "engine: the running or last Sync", "") for k in ("done", "total", "failed", "failure", "waitSeconds")}},
+   **{k: ("derived", "engine: the running or last Sync", "") for k in ("done", "total", "failed", "failure", "waitSeconds")},
+   "nseReading": ("derived", "engine: the reading of the trading days runs", "FEAT-047 AC-9"), "nseSilent": ("derived", "engine: failed_job of readMarketDays beside market_day", "FEAT-047 AC-10"), "latestTradingDay": ("derived", "market_day.trade_on, the newest that was read", "FEAT-047 AC-9")},
 }
 
 def field_register():

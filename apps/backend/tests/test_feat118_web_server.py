@@ -11,7 +11,7 @@ from types import SimpleNamespace
 import pytest
 from backend.src.shared import web_server
 from backend.src.shared.config import Serving
-from backend.src.shared.web import Flask, Response, request
+from backend.src.shared.web import Flask, Response, jsonify, request
 from backend.src.shared.web_server import create_server
 
 APPS = Path(__file__).resolve().parents[2]
@@ -28,13 +28,13 @@ def the_app():
             raise SystemExit
         if path == "together":
             met.wait(10)
-        return {
-            "path": path,
-            "query": request.args.to_dict(flat=False),
-            "body": request.get_data(as_text=True),
-            "length": request.content_length,
-            "key": request.headers.get("X-DKBT-Nonce"),
-        }
+        return jsonify(
+            path=path,
+            query=request.args.to_dict(flat=False),
+            body=request.get_data(as_text=True),
+            length=request.content_length,
+            key=request.headers.get("X-DKBT-Nonce"),
+        )
 
     met = threading.Barrier(4)
     return app

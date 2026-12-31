@@ -348,6 +348,16 @@ class WatchlistStore implements WatchlistRepository {
     );
   });
 
+  @override
+  Future<NseDays> nseDays() => _read(() async {
+    final now = (await _api.getSyncState()).value;
+    return (
+      reading: now.nseReading,
+      silent: now.nseSilent,
+      latest: dayOf(now.latestTradingDay),
+    );
+  });
+
   static SyncFailed _failure(SyncResult now) => SyncFailed(
     offline: now.failure == SyncResultFailure.noInternet,
     wait: now.waitSeconds,

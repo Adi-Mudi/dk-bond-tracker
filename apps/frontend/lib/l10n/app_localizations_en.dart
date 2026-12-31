@@ -1257,6 +1257,17 @@ class AppLocalizationsEn extends AppLocalizations {
       'Bond websites down. You see the bonds saved on this phone.';
 
   @override
+  String nseSilent(String day) {
+    return 'NSE did not answer. Liquidity is from $day. Tap Sync again later.';
+  }
+
+  @override
+  String get nseSilentNoData => 'NSE did not answer. Tap Sync again later.';
+
+  @override
+  String get report => 'Report';
+
+  @override
   String isinCopied(String isin) {
     return 'ISIN copied: $isin';
   }

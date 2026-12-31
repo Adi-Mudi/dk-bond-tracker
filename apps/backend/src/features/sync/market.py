@@ -7,10 +7,12 @@ import datetime as dt
 import threading
 import time
 from collections.abc import Callable, Collection, Mapping
+from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
 from backend.src.features.sync import market_store, storing
 from backend.src.features.sync.liquidity import Liquidity, Outcome, Trade, days_that_count
+from backend.src.shared.db import failed_jobs
 from backend.src.shared.jobs import Fault, Job, Turn
 
 if TYPE_CHECKING:
@@ -21,6 +23,18 @@ if TYPE_CHECKING:
 MOST_KEPT = 5_000  # bonds
 JOB = "readMarketDays"
 LEASE_S = 240.0  # one file needs at most its longest wait, 72 s, and its own time, 60 s
+
+
+SILENT = {"timeout", "blocked", "changed"}  # NSE gave no file that can be read; a fault of the phone is not its fault
+
+
+@dataclass(frozen=True)
+class TradingDays:
+    """What the page says about NSE after a Sync (FEAT-047 AC-9): `latest` is the newest day that is stored."""
+
+    reading: bool = False
+    silent: bool = False
+    latest: dt.date | None = None
 
 
 class Market:
@@ -45,6 +59,17 @@ class Market:
     @property
     def reading(self) -> bool:
         return self._job.running()
+
+    def trading_days(self) -> TradingDays:
+        """Silent as long as the day at which NSE was given up is missing, also after a new start of the app.
+
+        `reading` is read first: a reading that ends meanwhile is looked at once more, and never missed."""
+        reading = self.reading
+        with self._database.read() as conn:
+            code, day = failed_jobs.last(conn, JOB) or ("", "")
+            days = market_store.known_days(conn)
+        latest = max((on for on, (outcome, _) in days.items() if outcome == "read"), default=None)
+        return TradingDays(reading, code in SILENT and (latest is None or latest.isoformat() < day), latest)
 
     def reader(self) -> "MarketReading":
         """One for the life of the app, so the pause after a file also counts for the next tap."""

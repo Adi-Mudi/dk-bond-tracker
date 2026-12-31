@@ -124,7 +124,7 @@ class MarketReading:
     def _leave_alone_what_was_silent(self) -> None:
         """After a reading that got no answer each tap asks once, also after a new start of the app."""
         with self._database.read() as conn:
-            if failed_jobs.last_code(conn, JOB) == "timeout":
+            if (failed_jobs.last(conn, JOB) or ("",))[0] == "timeout":
                 self._repeats.use_up()
 
     def _read_all(self, files: DayFiles, one: OneRun) -> int:

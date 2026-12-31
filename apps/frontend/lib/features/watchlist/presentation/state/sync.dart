@@ -10,6 +10,7 @@ import 'package:app/features/watchlist/domain/repositories/watchlist_repository.
 import 'package:app/features/watchlist/presentation/state/bond_numbers.dart';
 import 'package:app/features/watchlist/presentation/state/isin_lookup.dart';
 import 'package:app/features/watchlist/presentation/state/ledger.dart';
+import 'package:app/features/watchlist/presentation/state/nse_days.dart';
 import 'package:app/features/watchlist/presentation/state/watchlist_view.dart';
 
 @immutable
@@ -116,6 +117,7 @@ class SyncController extends Store<SyncView> {
     ref
       ..invalidate(savedBondProvider)
       ..invalidate(liquidityProvider);
+    ref.read(nseDaysProvider.notifier).look().ignore();
     await ref.read(ledgerProvider.notifier).read();
   }
 

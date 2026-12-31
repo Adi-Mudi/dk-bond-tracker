@@ -4,15 +4,17 @@ import datetime as dt
 import threading
 import time
 from collections.abc import Callable
-from dataclasses import dataclass, replace
+from dataclasses import dataclass, field, replace
 from typing import TYPE_CHECKING, Literal
 
 from backend.src.features.sync import repository, storing
+from backend.src.features.sync.market import TradingDays
 from backend.src.shared import logging as log
 from backend.src.shared.errors import AppError, NoInternet, RateLimited
 from backend.src.shared.jobs import Fault, Job, LeaseLost, Turn
 
 if TYPE_CHECKING:
+    from backend.src.features.sync.market import Market
     from backend.src.features.sync.rules import BondFacts
     from backend.src.shared.db import Database
 
@@ -33,6 +35,7 @@ class SyncState:
     failed: int = 0
     failure: Failure | None = None
     wait_seconds: int = 0
+    trading: TradingDays = field(default_factory=TradingDays)
 
 
 class SyncRound:
@@ -40,11 +43,11 @@ class SyncRound:
         self,
         database: "Database",
         look_up: "Callable[[str, str, Callable[[], None]], BondFacts | None]",
-        then: Callable[[], None],
+        market: "Market",
     ) -> None:
         self._database = database
         self._look_up = look_up
-        self._then = then
+        self._market = market
         self._guard = threading.Lock()
         self._state: SyncState | None = None
         self._ended = 0.0
@@ -52,7 +55,10 @@ class SyncRound:
 
     def state(self) -> SyncState:
         with self._guard:
-            return self._now()
+            return self._told(self._now())
+
+    def _told(self, state: SyncState) -> SyncState:
+        return replace(state, trading=self._market.trading_days())
 
     def start(self, key: str) -> SyncState:
         """Starts a Sync, or answers with the one that runs. Too early after the last one it says how long to wait.
@@ -62,7 +68,7 @@ class SyncRound:
         with self._guard:
             now = self._now()
             if now.state == "syncing":
-                return now
+                return self._told(now)
             if now.wait_seconds:
                 raise RateLimited(now.wait_seconds)
             with self._database.read() as conn:
@@ -71,7 +77,7 @@ class SyncRound:
             began = SyncState("syncing", now.last_fetched, total=len(bonds))
             if self._job.start(key, lambda turn: self._run(turn, bonds), lambda: self._go_back(before)):
                 self._state = began
-            return self._state or began
+            return self._told(self._state or began)
 
     def _go_back(self, before: SyncState | None) -> None:
         with self._guard:
@@ -105,9 +111,9 @@ class SyncRound:
             if found == "noInternet":
                 break
         bad = fault == "noInternet" or (bool(bonds) and faults >= len(bonds))
-        self._end(bonds, faults, fault if bad else None, began)
         if fault != "noInternet":
-            self._then()
+            self._market.start()  # before the Sync ends, so who sees its end also sees this reading
+        self._end(bonds, faults, fault if bad else None, began)
         return Fault(CODES[fault]) if bad and fault else None
 
     def _end(self, bonds: list[str], faults: int, fault: Failure | None, began: float) -> None:

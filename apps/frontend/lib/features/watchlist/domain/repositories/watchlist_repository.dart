@@ -95,6 +95,10 @@ class SyncFailed extends SyncOutcome {
 /// What the engine still knows of the last Sync, also after a new start.
 typedef LastSync = ({DateTime? at, SyncFailed? failure});
 
+/// What the engine knows of NSE: [silent] stays until NSE answers, [latest] is
+/// the newest day with trading data on the phone.
+typedef NseDays = ({bool reading, bool silent, DateTime? latest});
+
 /// Thrown by the reading calls when the engine gave no proper answer.
 class WatchlistFault implements Exception {
   const WatchlistFault();
@@ -147,4 +151,5 @@ abstract interface class WatchlistRepository {
   Future<bool> dismiss(String alertId);
   Future<SyncOutcome> sync();
   Future<LastSync> lastSync();
+  Future<NseDays> nseDays();
 }

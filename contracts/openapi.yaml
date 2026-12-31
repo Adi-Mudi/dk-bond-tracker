@@ -2,7 +2,7 @@ openapi: 3.1.1
 jsonSchemaDialect: https://spec.openapis.org/oas/3.1/dialect/base
 info:
   title: DK Bond Tracker — JSON API
-  version: 0.7.0+watchlist-page
+  version: 0.8.0-dev.1+nse-does-not-answer
   description: 'Layer-1 contract: the future JSON API that the Flutter app (consumer) calls over loopback HTTP.
     Contract-first — written before the JSON API wave implements it.
 
@@ -1541,6 +1541,9 @@ paths:
                 failed: 0
                 failure: null
                 waitSeconds: 42
+                nseReading: false
+                nseSilent: false
+                latestTradingDay: '2026-12-07'
         '404':
           description: No bond exists with this bondId
           content:
@@ -3366,6 +3369,9 @@ paths:
                 failed: 0
                 failure: null
                 waitSeconds: 42
+                nseReading: false
+                nseSilent: false
+                latestTradingDay: '2026-12-07'
         '429':
           description: Rate-group cooldown active (SEC-18 one-source) — retry after wait
           content:
@@ -5944,6 +5950,9 @@ paths:
                 failed: 0
                 failure: null
                 waitSeconds: 42
+                nseReading: false
+                nseSilent: false
+                latestTradingDay: '2026-12-07'
         '429':
           description: Rate-group cooldown active (SEC-18 one-source) — retry after wait
           content:
@@ -6386,6 +6395,9 @@ paths:
                 failed: 0
                 failure: null
                 waitSeconds: 42
+                nseReading: false
+                nseSilent: false
+                latestTradingDay: '2026-12-07'
           headers:
             Cache-Control:
               description: Loopback reads fresh-by-construction (SQLite); HTTP caching disabled per api_style_selection 1.9
@@ -6463,6 +6475,9 @@ paths:
                 failed: 0
                 failure: null
                 waitSeconds: 42
+                nseReading: false
+                nseSilent: false
+                latestTradingDay: '2026-12-07'
         '429':
           $ref: '#/components/responses/RateLimited'
         '502':

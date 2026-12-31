@@ -82,7 +82,7 @@ def build(settings: Settings, changelog: Path, transport: "web_client.BaseTransp
     add_health(app, database.failed_check)
     websites, replays = Websites(database, transport), Replays(database)
     market = Market(database, transport)
-    rounds = SyncRound(database, websites.look_up, market.start)
+    rounds = SyncRound(database, websites.look_up, market)
     add_sync(app, rounds)
     add_watchlist(app, WatchlistService(database, websites.look_up, rounds, market), replays)
     add_alerts(app, AlertsService(database), replays)

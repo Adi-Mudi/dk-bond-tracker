@@ -400,6 +400,9 @@ void main() {
       'total': 2,
       'failed': 0,
       'waitSeconds': 0,
+      'nseReading': false,
+      'nseSilent': false,
+      'latestTradingDay': null,
     };
     var asked = 0;
     final list = store((request) async {
@@ -421,5 +424,24 @@ void main() {
       headers: {'retry-after': '42'},
     );
     expect((await list.sync() as SyncTooEarly).seconds, 42);
+  });
+
+  test('FEAT047 AC9 TC78 the silence of NSE and its day are read', () async {
+    final list = store(
+      (_) async => reply({
+        'state': 'synced',
+        'success': true,
+        'stale': false,
+        'done': 0,
+        'total': 0,
+        'failed': 0,
+        'waitSeconds': 0,
+        'nseReading': true,
+        'nseSilent': true,
+        'latestTradingDay': '2026-12-29',
+      }),
+    );
+    final now = await list.nseDays();
+    expect((now.reading, now.silent, now.latest?.day), (true, true, 29));
   });
 }
