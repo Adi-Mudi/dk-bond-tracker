@@ -1,7 +1,8 @@
 """Before a version for the phone: are the documents true? A part of the changes is compared with the running app.
 
 Usage: check_product_audit.py --begin    writes the next empty record: which changes to compare, which reasons to read
-       check_product_audit.py --gate     the newest record fits this version and is complete, or there is no app (app-release.yml)
+       check_product_audit.py --gate     the newest record fits this version and is complete, and the app is the one that the
+                                         Developer tried (check_same_app.py), or there is no app (app-release.yml)
        check_product_audit.py --records  the written records alone, without GitHub (make check)
 
 The record stands in docs/release/product-audits/. A tester who did not build the changes fills it in with the real app:
@@ -28,6 +29,7 @@ from collections import Counter
 from pathlib import Path
 
 import check_records as records
+import check_same_app as same_app
 
 ROOT = Path(__file__).resolve().parents[2]
 PLACE = "docs/release/product-audits"
@@ -372,7 +374,7 @@ def later_gaps(name, one):
     return [f"{name}: the product changed after the reading ({', '.join(later[:3])}); read it again"] if later else []
 
 
-def gate():
+def compared():
     known = written()
     if not known:
         return [f"{PLACE} has no record: nobody compared this version with the app"]
@@ -398,6 +400,14 @@ def gate():
         out += fact_gaps(name, one, new) + document_gaps(name, one, rows) + issue_gaps(name, one, new)
         out += mismatch_gaps(name, one, known)
     return out + later_gaps(*known[-1])
+
+
+def gate():
+    return compared() + same_app.problems(same_app.Clone(ROOT), "HEAD")
+
+
+def tried():
+    return same_app.record_gaps(records.rt.load(ROOT / same_app.RECORD))
 
 
 def empty_row(pull, title, kinds):
@@ -462,7 +472,7 @@ def main(argv):
     what.add_argument("--gate", action="store_true")
     what.add_argument("--records", action="store_true")
     args = parser.parse_args(argv)
-    found = begin() if args.begin else gate() if args.gate else offline(written())
+    found = begin() if args.begin else gate() if args.gate else offline(written()) + tried()
     for one in found:
         print(f"ERROR {one}")
     print(f"app and documents: {len(found)} problem(s)")
