@@ -178,7 +178,8 @@ def added_lines(diff: str) -> list[tuple[str, str]]:
     out, path = [], ""
     for line in diff.splitlines():
         if line.startswith("+++ "):
-            path = line[6:] if line.startswith("+++ b/") else ""
+            name = plain(line[4:].removesuffix("\t"))   # git ends a name with a space in it by a tab
+            path = name[2:] if name.startswith("b/") else ""
         elif line.startswith("+") and not line.startswith("+++") and path:
             out.append((path, line[1:]))
     return out

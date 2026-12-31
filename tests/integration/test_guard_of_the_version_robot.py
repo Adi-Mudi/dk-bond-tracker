@@ -39,7 +39,7 @@ def pull(tmp_path):
         text = content if isinstance(content, str) else json.dumps(content, indent=1) + "\n"
         (tmp_path / name).write_text(text, encoding="utf-8")
 
-    def made(*commits, in_the_merge=None, mode=None):
+    def made(*commits, in_the_merge=None, mode=None, says="G-008"):
         write(FILE, BEFORE)
         write("AGENTS.md", "rules\n")
         git("init", "-q", "-b", "feat")
@@ -67,7 +67,7 @@ def pull(tmp_path):
         command = [sys.executable, "-B", str(RUNNER), "--root", str(tmp_path), "diff", "base"]
         done = subprocess.run(command, capture_output=True, text=True, check=False)
         assert "Traceback" not in done.stderr
-        assert done.returncode == 0 or "G-008" in done.stdout + done.stderr
+        assert done.returncode == 0 or says in done.stdout + done.stderr
         return done.returncode
 
     return made
@@ -127,6 +127,12 @@ def test_a_guarded_file_that_becomes_a_link_needs_the_yes(pull, who, name):
 @pytest.mark.parametrize("name", ["prüfung.yml", 'a"b.yml', "two words.yml"])
 def test_a_special_letter_hides_no_workflow(pull, name):
     assert pull((PERSON, f".github/workflows/{name}", "on: push\n")) == 1
+
+
+@pytest.mark.parametrize("name", ["plain.md", "prüfung.md", "two words.md"])
+def test_every_line_of_a_file_is_read(pull, name):
+    hidden = "a word\u200bwith a hidden letter\n"
+    assert pull((PERSON, f"docs/{name}", hidden), says="G-009") == 1
 
 
 def test_a_plain_file_with_a_special_letter_passes(pull):
