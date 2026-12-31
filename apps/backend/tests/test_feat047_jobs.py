@@ -359,15 +359,16 @@ def test_FEAT248_XC9_TC76_a_reading_that_was_given_up_never_goes_on_beside_the_n
     assert phone.rows(FAILED) == []
 
 
-def test_FEAT248_XC9_TC77_a_silent_nse_gets_at_most_two_repeats_however_often_the_owner_taps(phone):
+@pytest.mark.parametrize("starts", [0, 5])
+def test_FEAT248_XC9_TC77_a_silent_nse_gets_at_most_two_repeats_however_often_the_owner_taps(phone, starts):
     nse = Nse()
     nse.special = {on: web_double.ReadTimeout("slow") for on in weekdays(FRIDAY, 40)}
-    for _ in range(5):  # after a new start of the app
+    for _ in range(starts):  # after a new start of the app
         read(nse.market(phone.database))
     market = nse.market(phone.database)
-    for _ in range(5):  # in the running app
+    for _ in range(25):  # in the running app: more taps than the twenty calls that earn the whole reserve
         read(market)
-    assert len(nse.asked) == 10 + 2
+    assert len(nse.asked) == starts + 25 + 2
 
 
 def test_FEAT248_XC9_TC77_a_file_that_comes_only_with_the_repeat_uses_the_reserve_over_new_starts(phone):
