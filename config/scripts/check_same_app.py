@@ -122,7 +122,7 @@ def record_gaps(book):
         out += [f"{RECORD}: row {number}: {name} is empty or has a wrong form" for name in bad]
         if "at" not in bad:
             try:
-                datetime.datetime.strptime(row["at"], "%Y-%m-%d %H:%M")  # noqa: DTZ007
+                datetime.datetime.strptime(row["at"], "%Y-%m-%d %H:%M")  # noqa: DTZ007 - a day and a minute, compared with nothing
             except ValueError:
                 out.append(f"{RECORD}: row {number}: {row['at']} is no day and minute")
     days = [str(row.get("at")) for row in rows]
