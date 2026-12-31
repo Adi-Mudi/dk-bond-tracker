@@ -29,7 +29,7 @@ PLAIN_WORDS = {"http", "crypto", "intl", "uv", "Inter"}   # names that are words
 
 
 SHORT = {"flutter_riverpod": "Riverpod", "@stoplight/spectral-cli": "Spectral", "@stoplight/prism-cli": "Prism", "OWASP ZAP": "ZAP", "go_router": "GoRouter", "CPython": "Python"}   # how people write the name
-WRITTEN = ("design/nfr/nfr-design.json", "docs/planning/design-constraints.json", "docs/planning/dk_bond_tracker_global_prd_20261130.json",
+WRITTEN = ("design/nfr/nfr-design.json", "docs/planning/design-constraints.json", "docs/planning/dk_bond_tracker_global_prd_20261130.json", "docs/planning/db_claude_core_rules_psrs_20261209.json",
            "docs/planning/interface-requirements.json", "docs/planning/security-requirements.json", "docs/planning/watchlist-*.json", "docs/specs/FEAT-*.json")
 NUMBERED = re.compile(r"[*` ]*((?:FEAT-\d{3}\.)?(?:FR|AC|XC|SEC|IR|IF|NFR|DC)-[A-Z0-9-]*\d+)")
 

@@ -36,7 +36,7 @@ class StackChecks(unittest.TestCase):
         files |= {"docs/stack/" + f for f in os.listdir(os.path.join(ROOT, "docs/stack"))} | {"docs/adr/" + f for f in os.listdir(os.path.join(ROOT, "docs/adr"))}
         files |= {B + f for f in ("requirements.txt", "requirements-dev.txt", "requirements.lock", "requirements-dev.lock", "requirements-android.lock", "constraints-android.txt")}
         files |= {*("tools/stack/" + f for f in os.listdir(os.path.join(ROOT, "tools/stack")) if f.endswith(".py")), "tools/records/record_text.py", "docs/planning/traceability-matrix.json", "design/nfr/nfr-design.json", CONSTRAINTS}
-        lists = ("dk_bond_tracker_global_prd_20261130.json", "interface-requirements.json", "security-requirements.json")
+        lists = ("dk_bond_tracker_global_prd_20261130.json", "db_claude_core_rules_psrs_20261209.json", "interface-requirements.json", "security-requirements.json")
         files |= {"docs/planning/" + f for f in os.listdir(os.path.join(ROOT, "docs/planning")) if f in lists or f.startswith("watchlist-") and f.endswith(".json")}
         files |= {"docs/specs/" + f for f in os.listdir(os.path.join(ROOT, "docs/specs")) if f.startswith("FEAT-")}
         for f in files:
@@ -110,6 +110,7 @@ class StackChecks(unittest.TestCase):
             (CONSTRAINTS, lambda t: t.replace("the public standard of each language", "the rules of Ruff", 1), "DC-026: the requirement names Ruff"),
             (PRD, lambda t: t.replace('"given": "a locked page is edited"', '"given": "a locked page is edited via httpx"', 1), "ES-5: the requirement names httpx"),
             (CONSTRAINTS, lambda t: t.replace("The app is one shell with", "The app is one shell with Riverpod and", 1), "DC-023: the requirement names Riverpod"),
+            ("docs/planning/db_claude_core_rules_psrs_20261209.json", lambda t: t.replace("Only ONE bond per issuer company SHALL", "Only ONE bond in SQLite per issuer company SHALL", 1), "DBC-01: the requirement names SQLite"),
             ("docs/planning/security-requirements.json", lambda t: t.replace("never the database directly", "never SQLite directly", 1), "SEC-01: the requirement names SQLite"),
             ("docs/planning/interface-requirements.json", lambda t: t.replace('["IR-001", "Owner', '["IR-001", "Flutter, Owner', 1), "IR-001: the requirement names Flutter"),
             ("docs/specs/FEAT-242.json", lambda t: t.replace("when a security scanner attacks", "when ZAP attacks", 1), "FEAT-242.XC-26: the requirement names ZAP"),
