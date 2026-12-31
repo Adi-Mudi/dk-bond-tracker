@@ -1,8 +1,10 @@
 """The lists of error codes and page calls, and the rule that certificates are always checked: each with a planted mistake."""
 
 import importlib.util
+import re
 import subprocess
 from pathlib import Path
+from xml.etree import ElementTree
 
 import pytest
 
@@ -71,3 +73,54 @@ def test_code_that_trusts_a_wrong_certificate(tmp_path, path, text):
     )
     assert done.returncode == 1
     assert "certificates are always checked" in done.stdout
+
+
+PROCESS_NAMES = {
+    "ANDROID_NATIVE_LIBRARY_DIR",
+    "ANDROID_APK_NATIVE_PREFIX",
+    "MAIN_ACTIVITY_HOST_CLASS_NAME",
+    "MAIN_ACTIVITY_CLASS_NAME",
+    "PYTHONDONTWRITEBYTECODE",
+    "PYTHONNOUSERSITE",
+    "PYTHONUNBUFFERED",
+    "LC_CTYPE",
+    "PYTHONHOME",
+    "PYTHONPATH",
+    "DKBT_DATA_DIR",
+    "DKBT_PORT",
+    "DKBT_BUILD",
+    "DKBT_SECRETS_PORT",
+}
+
+
+def names_too_many(kotlin):
+    """The names in capitals that the start of the app gives to its process and that design/security/roles.json does not allow."""
+    start = kotlin.partition("private fun nameThisProcess() {")[2].partition("\n    }")[0]
+    return sorted(set(re.findall(r'"([A-Z][A-Z_]+)"', start)) - PROCESS_NAMES)
+
+
+def test_the_app_gives_its_process_no_key_and_no_name_too_many():
+    kotlin = (ROOT / "apps/frontend/android/app/src/main/kotlin/com/dkbondtracker/app/MainActivity.kt").read_text(encoding="utf-8")
+    assert kotlin.count("Os.setenv(") == 1
+    assert names_too_many(kotlin) == []
+    planted = kotlin.replace('"DKBT_PORT",', '"DKBT_PORT", "DKBT_NONCE",')
+    assert planted != kotlin and names_too_many(planted) == ["DKBT_NONCE"]
+
+
+def open_parts(manifest):
+    """The parts that another app may call (android:exported) and the permissions the app asks for (uses-permission)."""
+    tree = ElementTree.fromstring(manifest)  # noqa: S314 - reads only the files of this project
+    name, opened = ("{http://schemas.android.com/apk/res/android}" + one for one in ("name", "exported"))
+    parts = [one for one in tree.iter() if one.get(opened) not in (None, "false") or one.find("intent-filter") is not None]
+    return sorted(one.get(name) for one in parts), sorted(one.get(name) for one in tree.iter() if one.tag.startswith("uses-permission"))
+
+
+def test_the_app_opens_only_its_first_page_and_asks_for_three_permissions():
+    """The look into the finished app compares the names of all parts, but not which of them are open to other apps."""
+    manifest = (ROOT / "apps/frontend/android/app/src/main/AndroidManifest.xml").read_text(encoding="utf-8")
+    asked = [f"android.permission.{one}" for one in ("ACCESS_NETWORK_STATE", "INTERNET", "USE_BIOMETRIC")]
+    assert open_parts(manifest) == ([".MainActivity"], asked)
+    planted = manifest.replace('android:exported="false"', 'android:exported="true"')
+    assert open_parts(planted) == ([".MainActivity", ".ShareFiles"], asked)
+    camera = '<uses-permission android:name="android.permission.CAMERA"/><application'
+    assert "android.permission.CAMERA" in open_parts(manifest.replace("<application", camera, 1))[1]
