@@ -35,7 +35,7 @@ def test_FEAT242_XC26_TC111_the_scan_reaches_every_operation(engine, tmp_path):
 def test_FEAT242_XC26_TC111_only_empty_answers_stand_at_the_addresses_left_out(engine):
     """ZAP leaves two rules out by address (attack_scan.sh); an answer with a body may not stand there."""
     script = (ROOT / "config/scripts/attack_scan.sh").read_text(encoding="utf-8")
-    left_out = re.compile(re.search(r"^EMPTY='http://127\.0\.0\.1:5000(.+)'$", script, re.MULTILINE)[1])
+    left_out = re.compile(re.search(r"^EMPTY='https://127\.0\.0\.1:5000(.+)'$", script, re.MULTILINE)[1])
     empty, others = set(), set()
     for path, item in contract(engine)["paths"].items():
         for op in item.values():

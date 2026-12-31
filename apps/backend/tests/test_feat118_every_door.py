@@ -4,16 +4,17 @@ import ast
 import http.client
 import json
 import re
-import socket
 import sqlite3
 import threading
 
+import identity_help
 import pytest
 import yaml
 from backend.src.app import build
 from backend.src.shared import logging as log
 from backend.src.shared.config import Serving, Settings
 from backend.src.shared.errors import AppError, RateLimited, Refused, ValidationFailed
+from backend.src.shared.http.identity import read_identity
 from backend.src.shared.http.unread import refused_by_the_server
 from backend.src.shared.web_server import create_server
 from request_double import HTTPException, default_exceptions
@@ -212,17 +213,18 @@ BROKEN = {
 
 
 @pytest.fixture
-def port(app):
-    server = create_server(app, refused_by_the_server, 0, Serving(threads=1))
+def door(app, tmp_path):
+    trust = identity_help.give(tmp_path)
+    server = create_server(app, refused_by_the_server, 0, Serving(threads=1), read_identity(tmp_path))
     threading.Thread(target=server.run, daemon=True).start()
-    yield server.effective_port
+    yield lambda: identity_help.line(trust, server.effective_port)
     server.close()
 
 
 @pytest.mark.parametrize("name", BROKEN)
-def test_FEAT118_XC3_TC24_a_request_that_the_app_never_sees_gets_the_same_form(port, tmp_path, name):
+def test_FEAT118_XC3_TC24_a_request_that_the_app_never_sees_gets_the_same_form(door, tmp_path, name):
     status, sent = BROKEN[name]
-    with socket.create_connection(("127.0.0.1", port), timeout=20) as line:
+    with door() as line:
         line.sendall(sent)
         answer = http.client.HTTPResponse(line)
         answer.begin()

@@ -3,6 +3,7 @@
 import asyncio
 import io
 import logging
+import ssl
 import sys
 from collections.abc import Callable, Iterable
 from concurrent.futures import ThreadPoolExecutor
@@ -42,16 +43,17 @@ class Said(NamedTuple):
 Refusal = Callable[[Any, int], tuple[int, list[tuple[str, str]], bytes]]
 
 
-def create_server(app: Any, refusal: Refusal, port: int, how: Serving) -> "Server":
-    """`refusal` writes the answer to a request that is so broken that the app never sees it."""
-    return Server(app, refusal, port, how)
+def create_server(app: Any, refusal: Refusal, port: int, how: Serving, lock: ssl.SSLContext) -> "Server":
+    """`refusal` writes the answer to a request that is so broken that the app never sees it. `lock` is the certificate of
+    this start: there is no way to open the port without one."""
+    return Server(app, refusal, port, how, lock)
 
 
 class Server(HTTPServerConnectionDelegate):
     """The port is open from the start, so a port in use is an OSError here; requests are answered while it runs."""
 
-    def __init__(self, app: Any, refusal: Refusal, port: int, how: Serving) -> None:
-        self.app, self.how = app, how
+    def __init__(self, app: Any, refusal: Refusal, port: int, how: Serving, lock: ssl.SSLContext) -> None:
+        self.app, self.how, self.lock = app, how, lock
         self.refusal = refusal
         self._sockets = bind_sockets(port, address=how.host)
         self.effective_port: int = self._sockets[0].getsockname()[1]
@@ -78,6 +80,7 @@ class Server(HTTPServerConnectionDelegate):
     async def _serve(self) -> None:
         door = Door(
             self,
+            ssl_options=self.lock,
             max_header_size=4 * self.how.most_head,  # a head between the two limits still gets its answer
             max_body_size=sys.maxsize,  # Asked counts the body itself, so that too much gets its answer too
             idle_connection_timeout=self.how.idle_s,
@@ -182,7 +185,7 @@ class Asked(HTTPMessageDelegate):
             "SERVER_PROTOCOL": self.start.version,
             "REMOTE_ADDR": self.server.how.host,
             "wsgi.version": (1, 0),
-            "wsgi.url_scheme": "http",
+            "wsgi.url_scheme": "https",
             "wsgi.input": io.BytesIO(self.body),
             "wsgi.errors": sys.stderr,
             "wsgi.multithread": True,

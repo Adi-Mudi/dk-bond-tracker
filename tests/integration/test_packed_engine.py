@@ -6,6 +6,7 @@ import os
 import re
 import shutil
 import socket
+import ssl
 import subprocess
 import sys
 import time
@@ -67,7 +68,10 @@ def free_port():
 
 def health(folder, data):
     """The answer of the engine that runs from this folder alone, or what it said when it ended."""
-    data.mkdir()
+    (data / "run").mkdir(parents=True)
+    made = subprocess.run(["bash", str(SCRIPTS / "make_identity.sh")], capture_output=True, check=True, text=True).stdout
+    (data / "run/identity").write_text(made, encoding="ascii")
+    trust = ssl.create_default_context(cadata=re.search("-----BEGIN CERT.+?-----END CERTIFICATE-----", made, re.DOTALL)[0])
     port = free_port()
     env = {"PATH": os.environ["PATH"], "DKBT_DATA_DIR": str(data), "DKBT_PORT": str(port)}
     with subprocess.Popen(
@@ -78,8 +82,8 @@ def health(folder, data):
             while time.monotonic() < until and engine.poll() is None:
                 try:
                     nonce = (data / "run/nonce").read_text(encoding="ascii")
-                    asked = urllib.request.Request(f"http://127.0.0.1:{port}/health", headers={"X-DKBT-Nonce": nonce})
-                    with urllib.request.urlopen(asked, timeout=5) as answer:
+                    asked = urllib.request.Request(f"https://127.0.0.1:{port}/health", headers={"X-DKBT-Nonce": nonce})
+                    with urllib.request.urlopen(asked, timeout=5, context=trust) as answer:
                         return json.load(answer)["status"]
                 except OSError:
                     time.sleep(0.1)

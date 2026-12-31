@@ -22,6 +22,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:app/core/storage/app_folder.dart';
 import 'package:app/core/network/python_engine.dart';
+import 'package:app/core/network/web_client.dart';
 
 const fine = 'INE000X07011';
 const sameCompany = 'INE000X07029';
@@ -149,7 +150,14 @@ Future<void> type(WidgetTester tester, Finder field, String text) async {
   await rest(tester);
 }
 
-final ownEngine = Engine(dataDir: data, port: ownPort, run: runPython);
+final line = EngineLine();
+final ownEngine = Engine(
+  dataDir: data,
+  port: ownPort,
+  run: runPython,
+  newLock: (folder) async => line.trust(await newIdentity(folder)),
+  client: line,
+);
 
 /// The app of main.dart, only with [ownEngine] and without a look at the network.
 void startApart() {
@@ -160,6 +168,7 @@ void startApart() {
         apiProvider.overrideWithValue(
           EngineApi(
             ApiClient(
+              client: line,
               nonce: () => ownEngine.nonce,
               port: ownPort,
               ready: () async => started,
@@ -227,6 +236,12 @@ void mainJourneys() {
     await see(tester, 'Saved to Watchlist');
     await see(tester, 'EXAMPLE FINANCE LIMITED');
     await see(tester, '9.65%');
+    // The bond came and was saved through the certificate that Android made.
+    expect(
+      File('${data.path}/run/identity').existsSync(),
+      isFalse,
+      reason: 'FEAT118 XC6 TC29 the engine deletes the key after its start',
+    );
   });
 
   testWidgets('FEAT242 XC22 TC90 a second broker, and the refused bonds', (
