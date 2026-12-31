@@ -1,0 +1,53 @@
+{
+ "id": "ADR-0070",
+ "title": "The engine packs its long answers",
+ "version": "0.1.0",
+ "versionStage": "dev.1",
+ "versionNote": "long-answers-are-packed",
+ "owner": "Claude (tech lead)",
+ "updatedOn": "2027-01-01",
+ "format": "MADR 4.0 fields in JSON",
+ "status": "accepted (PROVISIONAL: decided by main Claude on 2027-01-01, not signed by the Developer yet; the Developer reads it before the merge into feat)",
+ "date": "2027-01-01",
+ "decision_makers": "main Claude (tech lead); the Developer signs at the end",
+ "context": "Point S4-L3-5.19 of the API design said \"No response compression\": bytes never cross a network, so packing would only cost work. With HTTP that was right. Since ADR-0068 every answer is encrypted, and that changed the numbers. Measured on 2027-01-01 on an Android 9 emulator with 2 processors and 100 invented bonds (the answer of getBonds has 134 KB): the engine works as long as before and sends the answer in 3 to 8 ms, but Dart reads an encrypted answer in 25 pieces with about 4 ms between them, 104 ms in all. A plain Dart server shows the same without our engine: 200 KB need 11 ms by HTTP and 200 ms by HTTPS. The limit for a question is 20 ms more than before HTTPS.",
+ "decision_outcome": "An answer above 8 KB, also an error answer, is packed with gzip (level 1) when the question says Accept-Encoding: gzip. Dart says this in every question and unpacks by itself. A shorter answer and an answer to anybody else stay as they are. Content-Length tells the packed length, so a cut answer is still seen; a damaged one is refused as a whole.",
+ "reason": "134 KB become 4.7 KB, which is one piece for Dart: reading and unpacking take 0.3 ms in place of 104 ms, and packing takes the engine 0.5 ms. It needs no new part: zlib belongs to Python and to Dart",
+ "considered_options": [
+  {
+   "option": "the engine packs answers above 8 KB",
+   "result": "chosen"
+  },
+  {
+   "option": "compress_response of Tornado",
+   "result": "rejected: it belongs to the web part of Tornado, which our server does not load; it packs from 1 KB on and at level 6, which costs more work for nothing"
+  },
+  {
+   "option": "questions that only read share one open line",
+   "result": "not a part of this step: it saves the time of a new encrypted line but not the 104 ms, and it must never meet a dead line after a new start of the engine (commit 8f5e8fbdf)"
+  },
+  {
+   "option": "bigger pieces in Dart",
+   "result": "not possible: the size is fixed inside Dart"
+  },
+  {
+   "option": "back to HTTP",
+   "result": "rejected: ADR-0068"
+  }
+ ],
+ "consequences": {
+  "good": [
+   "the list of 100 bonds reaches the app in 152 ms in place of 275 ms with HTTPS alone (107 ms with HTTP; middle of 40 questions each, on the emulator)",
+   "no word of the contract changes: Accept-Encoding belongs to HTTP (RFC 9110)"
+  ],
+  "bad": [
+   "it does not help the short questions: each opens a new encrypted line and stays 22 to 38 ms slower than with HTTP, above the limit of 20 ms",
+   "for a moment the engine holds the answer twice and about 0.3 MB for the packing",
+   "packed answers and secrets do not go together, see security"
+  ]
+ },
+ "security": "BREACH (CVE-2013-3587) guesses a secret by the size of packed answers. It needs three things at once: a secret in the answer, text of the attacker in the same answer, and somebody who sees the sizes of many answers. (1) The key of this start is only in questions, never in an answer; the test with 500 bonds looks for it in every answer. Tokens of Google and the app lock are in no answer either. (2) Text from outside does reach our answers: names and ratings from the websites, and the notes of the owner. (3) The answers stay inside the phone: another app sees neither them nor their sizes, and it cannot ask, because it has no key; its refusal is far below 8 KB and is never packed. So two of the three things are missing. The app trusts only the engine of this start, so a packed answer that grows without end cannot come from outside. The app has no limit for the size of an answer, before and after this change; the page sizes of the contract limit it.",
+ "confirmation": "FEAT-118 XC-7, TC-30 to TC-35: sizes, error answers, cut and damaged answers, and every value of 500 bonds the same packed and unpacked; the speed test asks through the code of the app",
+ "revisit_when": "an answer shall hold a secret, a browser or another device shall ask the engine, or Dart reads encrypted answers in bigger pieces",
+ "supersedes": "the point S4-L3-5.19 of design/backend/api/api-detail.json as it stood until 1.4.7"
+}

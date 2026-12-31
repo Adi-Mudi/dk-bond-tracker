@@ -1,5 +1,8 @@
+import 'dart:convert';
 import 'dart:io';
 
+import 'package:app/core/network/api_client.dart';
+import 'package:app/core/network/generated/engine_api.dart';
 import 'package:app/core/network/web_client.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -150,6 +153,71 @@ void main() {
     // Without our setting TLS 1.2 is offered too, so the test sees the difference.
     expect(await versions(ours: false), contains(0x0303));
   });
+
+  group('FEAT118 XC7 a packed answer of the engine', () {
+    final packed = gzip.encode(utf8.encode(jsonEncode(_state)));
+    late List<HttpRequest> asked;
+    late List<int> sent;
+    late EngineApi api;
+
+    setUp(() async {
+      asked = [];
+      final own = await newIdentity();
+      final server = await HttpServer.bindSecure(
+        '127.0.0.1',
+        0,
+        SecurityContext(withTrustedRoots: false)
+          ..useCertificateChainBytes(own.both.codeUnits)
+          ..usePrivateKeyBytes(own.both.codeUnits),
+      );
+      addTearDown(() => server.close(force: true));
+      server.listen((request) async {
+        asked.add(request);
+        final line = await request.response.detachSocket(writeHeaders: false);
+        line
+          ..write(
+            'HTTP/1.1 200 OK\r\nContent-Encoding: gzip\r\n'
+            'Content-Length: ${packed.length}\r\n\r\n',
+          )
+          ..add(sent);
+        await line.flush();
+        await line.close();
+      }, onError: (_) {});
+      api = EngineApi(
+        ApiClient(
+          client: trusting(own),
+          nonce: () => 'key',
+          port: server.port,
+          pause: (_) async {},
+        ),
+      );
+    });
+
+    test('TC32 the app asks for it and reads it', () async {
+      sent = packed;
+      expect((await api.getSyncState()).value.state, SyncState.synced);
+      expect(asked.single.headers.value('Accept-Encoding'), 'gzip');
+    });
+
+    for (final kept in [0, 9, packed.length ~/ 2, packed.length - 1]) {
+      test('TC33 cut after $kept bytes it is refused', () async {
+        sent = packed.sublist(0, kept);
+        await expectLater(api.getSyncState(), throwsA(isA<ApiFailure>()));
+        expect(asked.length, 3, reason: 'asked again, like no answer');
+      });
+    }
+
+    for (final (part, at) in [
+      ('head', 0),
+      ('body', packed.length ~/ 2),
+      ('sum', packed.length - 6),
+    ]) {
+      test('TC34 damaged in its $part it is refused', () async {
+        sent = [...packed]..[at] ^= 0xff;
+        await expectLater(api.getSyncState(), throwsA(isA<ApiFailure>()));
+      });
+    }
+  });
 }
 
 /// The versions in the first message of a client (RFC 8446, 4.2.1: extension 43).
@@ -170,3 +238,19 @@ List<int> offered(List<int> hello) {
   }
   return const [];
 }
+
+const _state = {
+  'state': 'synced',
+  'success': true,
+  'lastFetched': null,
+  'stale': false,
+  'error': null,
+  'done': 0,
+  'total': 0,
+  'failed': 0,
+  'failure': null,
+  'waitSeconds': 0,
+  'nseReading': false,
+  'nseSilent': false,
+  'latestTradingDay': null,
+};
