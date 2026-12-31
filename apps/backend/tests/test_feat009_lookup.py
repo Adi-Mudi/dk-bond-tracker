@@ -467,7 +467,7 @@ def test_FEAT009_XC5_more_than_three_redirects_are_not_followed(engine):
 
     def answer(request):
         n = len(sources.calls)
-        return web_double.Response(302, headers={"Location": f"{request.url.copy_with(query=None)}?hop={n}"})
+        return web_double.Response(302, headers={"Location": f"{request.url.without_query()}?hop={n}"})
 
     sources.answer = answer
     assert lookup(client, headers, FOUND).status_code == 502

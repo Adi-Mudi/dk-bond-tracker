@@ -45,7 +45,7 @@ def test_FEAT009_every_engine_is_complete(name):
 def test_FEAT009_no_engine_holds_a_link_or_uses_another_engine(name):
     for file in (FOLDER / name).glob("*.py"):
         code = file.read_text(encoding="utf-8")
-        assert "http" not in code.replace("httpx", "")
+        assert "http" not in code
         assert not [other for other in NAMES if other != name and f"gateways.{other}" in code]
 
 

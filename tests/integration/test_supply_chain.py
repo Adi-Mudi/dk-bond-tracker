@@ -89,12 +89,12 @@ def test_other_pub_source_and_gradle_repository_are_found(monkeypatch):
 def test_undeclared_and_unused_packages_are_found(monkeypatch):
     real = check.py_imports
     monkeypatch.setattr(
-        check, "py_imports", lambda folder: real(folder) | ({"requests"} if folder.endswith("src") else set())
+        check, "py_imports", lambda folder: real(folder) | ({"leftpad"} if folder.endswith("src") else set())
     )
     rec = copy.deepcopy(REC)
     rec["imports"]["tools"].remove("ruff")
     found = check.check_imports(rec)
-    assert any("src imports requests" in p for p in found)
+    assert any("src imports leftpad" in p for p in found)
     assert any("ruff is declared but never imported" in p for p in found)
 
 
@@ -357,12 +357,12 @@ def test_a_second_person_with_a_deed_counts_as_a_second_maker(monkeypatch):
 
 
 def test_the_upkeep_reads_every_package_in_the_app(monkeypatch):
-    monkeypatch.setattr(check, "each", lambda task, items: [(one, ("2099-01-01", one != "h11")) for one in items])
+    monkeypatch.setattr(check, "each", lambda task, items: [(one, ("2099-01-01", one != "idna")) for one in items])
     days, reasons = check.upkeep()
     inside = check.re.findall(r"(?m)^([A-Za-z0-9_.-]+)==", check.text("apps/backend/requirements-android.lock"))
     assert set(inside) | check.hosted() <= days.keys()
-    assert len(inside) >= 15
-    assert reasons["h11"] == "one maker alone"
+    assert len(inside) >= 13
+    assert reasons["idna"] == "one maker alone"
 
 
 def test_the_working_place_in_the_cloud_installs_only_locked_files(tmp_path, monkeypatch):
