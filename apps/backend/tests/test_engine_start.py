@@ -55,6 +55,7 @@ def test_health_answers_as_the_contract_says(engine):
     r = client.get("/health", headers=headers)
     contract = yaml.safe_load((ROOT / "contracts/openapi.yaml").read_text(encoding="utf-8"))
     released = re.sub(r"-dev\.\d+", "", contract["info"]["version"])
+    assert "-dev" not in r.json["version"], "a release changes the contract, never this line of the engine"
     assert (r.status_code, r.json) == (200, {"status": "ok", "version": released})
     assert r.headers["Cache-Control"] == "no-store"
 
