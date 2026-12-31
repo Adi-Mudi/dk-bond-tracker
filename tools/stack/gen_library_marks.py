@@ -9,6 +9,7 @@ Usage: gen_library_marks.py           read the public pages, write docs/stack/li
        gen_library_marks.py --check   reads only our files: every part of the register has marks for the version we use,
                                       or a reason why it has none; every bad mark has its risk line; the marks fit the limits;
                                       every part of the app says what it offers on a page (kit 6.6)
+A fact that no page has stays null, and the field "empty" says why. A null without that line is a mistake.
 """
 import json
 import re
@@ -20,12 +21,19 @@ import urllib.parse
 import urllib.request
 from concurrent.futures import ThreadPoolExecutor
 from datetime import UTC, datetime, timedelta
+from email.utils import parsedate_to_datetime
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 CHANGES, REGISTER, HAND, OUT = "docs/stack/library-changes.json", "docs/stack/stack-register.json", "docs/stack/library-judgements.json", "docs/stack/library-marks.json"
 LOCK, NPM_LOCK, APP = "apps/backend/requirements-dev.lock", "config/settings/api-tools/package-lock.json", "apps/frontend"
 BAD = 2
+NO_SCORE = "no safety score"
+SOURCE_FACTS = ("page", "archived", "run_by", "half_of_the_changes_by", "changes_of_12_months", "answer_days", "questions_read", "scorecard", "best_practices_badge",
+                "security_page", "automatic_checks", "change_list", "example", "tests", "owner", "help")
+PACKAGE_FACTS = {"PyPI": ("publisher", "names_our_source", "weaknesses"), "npm": ("publisher", "names_our_source", "weaknesses"),
+                 "pub.dev": ("publisher", "names_our_source", "weaknesses", "points", "likes", "downloads_30_days", "null_safe", "android")}
+ROW_FACTS = ("version", "newest_release", "newest_version", "releases_in_24_months", "brings", "majors")
 ON_A_PAGE = ("right_to_left", "large_letters", "screen_reader")
 LIMITS = {
     "docs": "5: help pages and an example · 3: one of them · 1: none (pub.dev points below 80 % take one off)",
@@ -123,6 +131,99 @@ def of_github(repo, now):
         **tree, "owner": r["owner"]["login"], "help": r["homepageUrl"] or None, "dated": {n: d[:10] for n, d in tags if d},
         "releases": sorted({d[:10] for d in [*(d for _, d in tags), *(x["publishedAt"] for x in r["releases"]["nodes"] if not x["isPrerelease"])] if d}, reverse=True),
     }
+
+
+def of_sourceforge(name, now):
+    """The same facts for a project at SourceForge; what it does not tell stays null."""
+    page = f"https://sourceforge.net/rest/p/{name}/"
+    told, listed = fetch(page), fetch(f"{page}tickets/?limit=60")["tickets"]
+    files = re.findall(r'href="([^"/:#?]+)"', text_of(f"https://sourceforge.net/p/{name}/code/ci/default/tree/"))
+    asked = []
+    for number in (one["ticket_num"] for one in listed):  # the newest first, one after the other
+        one = fetch(f"{page}tickets/{number}")["ticket"]
+        made = when(one["created_date"].replace(" ", "T") + "Z")
+        if made < now - timedelta(days=365):
+            break
+        if made < now - timedelta(days=30):
+            posts = [{"createdAt": p["timestamp"].replace(" ", "T") + "Z", "author": {"login": p["author"]}} for p in one["discussion_thread"]["posts"]]
+            asked.append(first_answer({"createdAt": one["created_date"].replace(" ", "T") + "Z", "author": {"login": one["reported_by"]}, "comments": {"nodes": posts}}, now))
+        if len(asked) == 40:
+            break
+    middle = statistics.median(asked) if asked else None
+    return {
+        "archived": told["status"] != "active", "stars": None, "run_by": "one person" if len(told["developers"]) == 1 else "organisation",
+        "half_of_the_changes_by": 1 if len(told["developers"]) == 1 else None, "changes_of_12_months": None,
+        "answer_days": None if middle is None else "no answer yet" if middle >= 1000 else round(middle, 1), "questions_read": len(asked),
+        "scorecard": None, "best_practices_badge": None, "security_page": any(f.lower().startswith("security") for f in files),
+        "automatic_checks": None, "change_list": any(re.match("change|history|news", f, re.I) for f in files),
+        "example": any(re.match("_?(doc|example)", f, re.I) for f in files), "tests": any(re.match("_?tests?$", f, re.I) for f in files),
+        "owner": ", ".join(d["username"] for d in told["developers"]), "help": told["external_homepage"] or None, "dated": {}, "releases": [],
+    }
+
+
+def of_google_maven(place, now):
+    """The release days of a part that Google gives out without a public project: the days of its files."""
+    group, name = place.split(":")
+    folder = f"https://dl.google.com/android/maven2/{group.replace('.', '/')}/{name}"
+    versions = re.findall(r"<version>([\d.]+)</version>", text_of(f"{folder}/maven-metadata.xml"))
+    firsts = {v.split(".")[0]: v for v in reversed(versions)}
+    recent = {v for v in versions if int(v.split(".")[0]) >= int(versions[-1].split(".")[0]) - 2}
+
+    def day(version):
+        with urllib.request.urlopen(urllib.request.Request(f"{folder}/{version}/{name}-{version}.pom", method="HEAD", headers={"User-Agent": "library-marks"}), timeout=30) as answer:
+            return parsedate_to_datetime(answer.headers["Last-Modified"]).date().isoformat()
+
+    wanted = sorted(recent | set(list(firsts.values())[:3]))
+    with ThreadPoolExecutor(3) as pool:
+        days = dict(zip(wanted, pool.map(day, wanted), strict=True))
+    return {"page": folder, "newest_version": versions[-1], "newest_release": days[versions[-1]], "majors": majors(days),
+            "releases_in_24_months": sum((now - when(d + "T00:00:00Z")).days <= 730 for d in days.values())}
+
+
+def text_of(address):
+    for _ in range(3):
+        try:
+            with urllib.request.urlopen(urllib.request.Request(address, headers={"User-Agent": "library-marks"}), timeout=30) as answer:
+                return answer.read().decode("utf-8", "replace")
+        except OSError:
+            continue
+    raise SystemExit(f"no answer from {address}")
+
+
+def numbers(version):
+    """The numbers of a version, without the zeros at its end: 'lychee-v0.25.0' is (0, 25)."""
+    found = [int(n) for n in re.findall(r"\d+", str(version))]
+    while found and not found[-1]:
+        found.pop()
+    return tuple(found)
+
+
+def why_empty(row):
+    """Each fact that no page has, with the reason that follows from the other facts; None: there is no reason, somebody forgot it."""
+    s, out = row["source"], {}
+    away = "sourceforge.net" in str(s.get("page"))
+    reasons = {
+        "scorecard": "the OpenSSF has no result for this project", "best_practices_badge": "the OpenSSF has no result for this project",
+        "answer_days": "nobody asked a question 1 to 12 months ago" if s.get("questions_read") == 0 else None,
+        "help": "the project names no page of its own; its help stands in the source",
+        "changes_of_12_months": "SourceForge does not count them" if away else None, "automatic_checks": "SourceForge does not show them" if away else None,
+        "half_of_the_changes_by": "SourceForge does not count them" if away else None,
+        "brings": "a program of one file or an image: its parts are inside" if not PACKAGE_FACTS.get(row.get("registry")) else None,
+        "majors": "its numbers show no big step",
+    }
+    places = [(s, SOURCE_FACTS), (row, ROW_FACTS), (row.get("package") or {}, PACKAGE_FACTS.get(row.get("registry"), ()))]
+    for where, names in places:
+        for name in names:
+            if where.get(name) is None or (name == "majors" and not where[name]):
+                out[name] = reasons.get(name)
+    return out
+
+
+def fact_gaps(where, row):
+    """Every empty fact has its reason in the file; so a fact that got lost later is found."""
+    true, told = why_empty(row), row.get("empty") or {}
+    out = [f"{where}: {row['name']} has no {name}, and nothing says why" for name in sorted(true) if not true[name] or told.get(name) != true[name]]
+    return out + [f"{where}: {row['name']} says why {name} is empty, and it is not" for name in sorted(told.keys() - true.keys())]
 
 
 def three_numbers(versions):
@@ -225,7 +326,7 @@ def marks(facts, hand, day):
     points = [int(x) for x in facts["package"]["points"].split("/")] if facts.get("package", {}).get("points") else None
     page = hand.get("help") or g.get("help")
     docs = 5 if g["example"] and page else 3 if g["example"] or page else 1
-    quality = {3: 5, 2: 4, 1: 2, 0: 1}[g["tests"] + g["automatic_checks"] + g["change_list"]]
+    quality = {3: 5, 2: 4, 1: 2, 0: 1}[sum(bool(g[k]) for k in ("tests", "automatic_checks", "change_list"))]
     people = {0: 1, 1: 2 if g["run_by"] == "one person" else 3, 2: 4}.get(g["half_of_the_changes_by"], 5)
     card, answer = g["scorecard"], g["answer_days"]
     return {
@@ -238,17 +339,18 @@ def marks(facts, hand, day):
 
 
 def one(part, hand, small, now):
-    source = {"page": f"https://github.com/{hand['source']}", **of_github(hand["source"], now)}
+    away = hand["source"].removeprefix("sourceforge:")
+    source = {"page": f"https://github.com/{away}", **of_github(away, now)} if away == hand["source"] else {"page": f"https://sourceforge.net/p/{away}/", **of_sourceforge(away, now)}
     source["run_by"] = hand.get("run_by") or source["run_by"]
     out = {"name": part["name"], "version": part["version"], "scope": part["scope"], "source": source}
     kind = {"PyPI": "pypi", "pub.dev": "pub", "npm": "npm"}.get(part["registry"])
     out["registry"] = part["registry"]
     dates, named = source.pop("releases"), source.pop("dated")
     if kind:
-        out["package"] = of_registry(kind, part["name"], hand["source"])
+        out["package"] = of_registry(kind, part["name"], away)
         dated = out["package"].pop("releases")
         dates = sorted((d for v, d in dated.items() if re.fullmatch(r"[\d.]+", v)), reverse=True)
-        named = {v: d for v, d in sorted(dated.items(), key=lambda x: x[1], reverse=True) if re.fullmatch(r"[\d.]+", v)}
+        named = {v: d for v, d in sorted(dated.items(), key=lambda x: (x[1], numbers(x[0])), reverse=True) if re.fullmatch(r"[\d.]+", v)}
         out["package"]["weaknesses"] = fixes(kind, part["name"], dated)
     out["newest_release"] = dates[0] if dates else None
     out["newest_version"], out["three_numbers"], out["majors"] = next(iter(named), None), three_numbers(list(named)), majors(named) if kind else big_tags(hand["source"], next(iter(named), ""))
@@ -258,8 +360,17 @@ def one(part, hand, small, now):
         lines = fetch(f"https://endoflife.date/api/{hand['support_page']}.json")
         out["support"] = until(hand["support_page"], part["version"], lines)
         out["majors"] = [{"version": str(x["cycle"]), "date": x["releaseDate"]} for x in lines[:3]]
+        out["newest_version"] = out["newest_version"] or lines[0].get("latest")
     out["marks"] = marks(out, hand, now.date().isoformat())
+    out["empty"] = why_empty(out)
     return out
+
+
+def step_work(big, ours, own):
+    """What a big version cost us: a version newer than ours is work that waits, never "none"."""
+    if big in own:
+        return own[big]
+    return f"not done yet: we use {ours}" if numbers(big) > numbers(ours) else "none: it was there before we began"
 
 
 def upkeep(row, own):
@@ -267,7 +378,7 @@ def upkeep(row, own):
     days = round(730 / row["releases_in_24_months"]) if row["releases_in_24_months"] else None
     return {"rhythm": f"{row['releases_in_24_months']} releases in 24 months" + (f", about one in {days} days" if days else ""),
             "support": row.get("support") or "the makers name no end day; repairs come with the newest version",
-            "last_big_versions": [{**one, "our_work": own.get(one["version"], "none: it was there before we began")} for one in row["majors"]] or "its numbers show no big step"}
+            "last_big_versions": [{**one, "our_work": step_work(one["version"], row["version"], own)} for one in row["majors"]] or "its numbers show no big step"}
 
 
 def our_work(changes, name):
@@ -316,6 +427,10 @@ def problems(register, hand, given, changes=None):
             out.append(f"{i} {c['name']}: the marks are for {given['parts'][i]['version']}, we use {c['version']}")
     out += [f"{i}: is not in the register" for i in {*hand["parts"], *hand["without_marks"], *given["parts"]} - parts.keys()]
     out += page_gaps(parts, hand)
+    for i in hand["only_upkeep"]:
+        row = given["only_upkeep"].get(i)
+        if not row or i not in parts or row["version"] != parts[i]["version"] or parts[i].get("upkeep") != upkeep(row, our_work(changes, row["name"])):
+            out.append(f"{i}: the register has no or old lines on its new versions; run tools/stack/gen_library_marks.py")
     for i, row in given["parts"].items():
         mine = hand["parts"].get(i)
         if not mine or i not in parts:
@@ -327,6 +442,9 @@ def problems(register, hand, given, changes=None):
         if bad(row) and len(str(mine.get("risk") or "")) < 20:
             out.append(f"{i} {row['name']}: bad marks for {', '.join(bad(row))}, and no line \"risk\"")
         out += [f"{i} {row['name']}: {k} is empty" for k in ("job", "unsafe", "tools") if not str(mine.get(k) or "").strip()]
+        out += fact_gaps(i, row)
+        if row["source"].get("scorecard") is None and NO_SCORE not in str(mine.get("risk") or ""):
+            out.append(f"{i} {row['name']}: the OpenSSF has no result for it, and the line \"risk\" does not say \"{NO_SCORE}\"")
     return out
 
 
@@ -338,10 +456,12 @@ def main(argv):
         with ThreadPoolExecutor(10) as pool:
             rows = list(pool.map(lambda c: one(c, hand["parts"][c["id"]], small, now), parts))
         text = {"id": "library-marks", "generated_by": "tools/stack/gen_library_marks.py", "read_on": now.date().isoformat(), "limits": LIMITS,
-                "parts": {c["id"]: row for c, row in zip(parts, rows, strict=True)}}
+                "parts": {c["id"]: row for c, row in zip(parts, rows, strict=True)},
+                "only_upkeep": {c["id"]: {"name": c["name"], "version": c["version"], **of_google_maven(hand["only_upkeep"][c["id"]], now)} for c in register["components"] if c["id"] in hand["only_upkeep"]}}
         (ROOT / OUT).write_text(json.dumps(text, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
-        for c in parts:
-            c["upkeep"] = upkeep(text["parts"][c["id"]], our_work(load(CHANGES), c["name"]))
+        for c in register["components"]:
+            if row := text["parts"].get(c["id"]) or text["only_upkeep"].get(c["id"]):
+                c["upkeep"] = upkeep(row, our_work(load(CHANGES), c["name"]))
         (ROOT / REGISTER).write_text(json.dumps(register, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
     given = load(OUT)
     found = problems(register, hand, given)

@@ -52,6 +52,23 @@ def closed(register, hand, given):
     given["parts"]["ST-07"]["source"]["archived"] = True
 
 
+def empty_fact(register, hand, given):
+    given["parts"]["ST-07"]["source"]["questions_read"] = None
+
+
+def no_score_unsaid(register, hand, given):
+    hand["parts"]["ST-48"]["risk"] = "none for security: it only groups faults"
+
+
+def build_tool_without_upkeep(register, hand, given):
+    del next(c for c in register["components"] if c["id"] == "ST-21")["upkeep"]
+
+
+def newer_one_called_none(register, hand, given):
+    part = next(c for c in register["components"] if c["id"] == "ST-06")
+    part["upkeep"]["last_big_versions"][0]["our_work"] = "none: it was there before we began"
+
+
 def app_part(register, hand, given):
     register["components"].append({**register["components"][0], "id": "ST-98", "name": "chart", "scope": "app"})
 
@@ -85,6 +102,10 @@ def no_reason(register, hand, given):
         (no_day, "ST-46: no day of the reading"),
         (older, "ST-01 Flutter SDK: on_the_page was read for 3.0.0"),
         (no_reason, "ST-12: no reason why it draws nothing"),
+        (empty_fact, "ST-07: flask has no questions_read, and nothing says why"),
+        (no_score_unsaid, "ST-48 crypto: the OpenSSF has no result for it"),
+        (build_tool_without_upkeep, "ST-21: the register has no or old lines"),
+        (newer_one_called_none, "ST-06 CPython: the register has no or old lines"),
         (new_part, "ST-99 leftpad: no marks"),
         (raised, "the marks are for 3.1.3, we use 9.9.9"),
         (no_risk, "ST-08 waitress: bad marks for security, rhythm, and no line"),

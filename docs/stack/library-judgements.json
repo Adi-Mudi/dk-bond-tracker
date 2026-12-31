@@ -1,9 +1,9 @@
 {
  "id": "library-judgements",
- "version": "0.1.0-dev.9+facts-of-all-options",
+ "version": "0.1.0-dev.10+records-kept-as-json",
  "date": "2026-12-31",
  "owner": "Claude (tech lead); the risk lines are read by the Developer",
- "rule": "What no public page can tell about the parts of docs/stack/stack-register.json. tools/stack/gen_library_marks.py adds the public facts and writes library-marks.json. fit and known: 1 (poor) to 5 (best); exit_days: days of work to replace the part, estimated. A bad mark (1 or 2) or a part closed by its makers needs the line risk. elsewhere: questions are answered at another place, so the days on GitHub say nothing. on_the_page: what each part that reaches a page offers for writing from right to left, for large letters and for screen readers, with its source and the day of the reading; every other part of the app stands in draws_nothing.",
+ "rule": "What no public page can tell about the parts of docs/stack/stack-register.json. tools/stack/gen_library_marks.py adds the public facts and writes library-marks.json. fit and known: 1 (poor) to 5 (best); exit_days: days of work to replace the part, estimated. A bad mark (1 or 2) or a part closed by its makers needs the line risk. A part without a result of the OpenSSF says \"no safety score\" there and why we keep it. only_upkeep: a part without marks whose release days are read at Google Maven. elsewhere: questions are answered at another place, so the days on GitHub say nothing. on_the_page: what each part that reaches a page offers for writing from right to left, for large letters and for screen readers, with its source and the day of the reading; every other part of the app stands in draws_nothing.",
  "measured_in_the_app": {
   "start": "docs/stack/engine-spike.json S05.05: 1.61 to 1.65 s from the tap to the first page in seven starts on the reference phone, release build",
   "list": "config/scripts/speed_test.sh measures start, scrolling and memory of the finished app with the full data set (docs/specs/FEAT-242.json, XC-27)",
@@ -53,7 +53,7 @@
    "job": "runs the engine on the phone; version 3.13 gets repairs until 2029-10-31",
    "unsafe": "pickle and eval run foreign text; the code scan and the lint rules refuse them",
    "tools": "pytest, the debugger and profiler of Python",
-   "risk": "to leave it means a new engine; many people keep it, and DC-023 fixes it",
+   "risk": "to leave it means a new engine; many people keep it, and DC-023 fixes it; no safety score exists for it. The Python foundation has a team and a page for weaknesses, and its repairs are dated",
    "exact": {
     "file": "apps/backend/python-android.sha256",
     "pattern": "python-build/v([\\d.]+)/"
@@ -119,7 +119,7 @@
    "job": "carries Python inside the app; the build needs our own script around it",
    "unsafe": "none in use; the start file is fixed inside the app",
    "tools": "Flutter DevTools for the app side, the log of the engine for the Python side",
-   "risk": "large and hard to replace: 47 packages and about 20 days. No other way to run Python 3.13 in a Flutter app passed our trial (design/architecture ADR of the engine)",
+   "risk": "large and hard to replace: 47 packages and about 20 days. No other way to run Python 3.13 in a Flutter app passed our trial (design/architecture ADR of the engine); no safety score exists for it, and it has no page for weaknesses. It is exact in version and checksum, and the parts it packs are searched every day",
    "api": "async, starts the engine once"
   },
   "ST-13": {
@@ -131,7 +131,7 @@
    "job": "holds the state of all pages; the locked design names it",
    "unsafe": "none in use",
    "tools": "Flutter DevTools (debugger, profiler), widget tests, pictures of pages",
-   "risk": "one person keeps it, it brings 31 packages, and 20 days replace it. It stands behind one own file; other choices are provider and flutter_bloc (ADR-0010)",
+   "risk": "one person keeps it, it brings 31 packages, and 20 days replace it. It stands behind one own file; other choices are provider and flutter_bloc (ADR-0010); no safety score exists for it, and it has no page for weaknesses. It holds what the page shows and never touches a file, a key or the internet",
    "api": "async and null safe; a fault becomes a state that the page shows"
   },
   "ST-14": {
@@ -166,7 +166,7 @@
    "job": "keeps the secret keys in the safe store of Android",
    "unsafe": "resetOnError deletes all secrets after a fault; we switch it off",
    "tools": "Flutter DevTools (debugger, profiler), widget tests, pictures of pages",
-   "risk": "one person keeps it and it brings 39 packages, also for other systems than Android. It stands behind one own file and uses only Android's own safe store (ADR-0013)",
+   "risk": "one person keeps it and it brings 39 packages, also for other systems than Android. It stands behind one own file and uses only Android's own safe store (ADR-0013); no safety score exists for it. It has a page for weaknesses, and the secret itself lies in the store of Android, not in this package",
    "api": "async, null safe"
   },
   "ST-17": {
@@ -178,7 +178,8 @@
    "job": "rupees with Indian commas, and dates",
    "unsafe": "none is needed: it never opens anything to the network",
    "tools": "Flutter DevTools (debugger, profiler), widget tests, pictures of pages",
-   "api": "null safe; wrong text gives an error or null, as asked"
+   "api": "null safe; wrong text gives an error or null, as asked",
+   "risk": "no safety score exists for it. The Dart team keeps it, with a page for weaknesses; it only writes numbers and dates"
   },
   "ST-18": {
    "source": "flutter/packages",
@@ -281,7 +282,7 @@
    "job": "all tests of the engine and the scripts",
    "unsafe": "none is needed: it never opens anything to the network",
    "tools": "it is the test tool itself",
-   "risk": "only the 20 days are a bad mark: more than 3,900 tests are written for it, and nothing speaks for another tool"
+   "risk": "only the 20 days are a bad mark: more than 3,900 tests are written for it, and nothing speaks for another tool; no safety score exists for it. It has a page for weaknesses, runs only where we test and is never in the app"
   },
   "ST-28": {
    "source": "pytest-dev/pytest-cov",
@@ -313,7 +314,8 @@
    "exit_days": 3,
    "job": "holds the layers of the engine apart",
    "unsafe": "none is needed: it never opens anything to the network",
-   "tools": "it is a program for GitHub or the computer: its exit code and log show a fault"
+   "tools": "it is a program for GitHub or the computer: its exit code and log show a fault",
+   "risk": "no safety score exists for it, and it has no page for weaknesses. It only reads our own code in the tests and is never in the app"
   },
   "ST-31": {
    "source": "yaml/pyyaml",
@@ -335,7 +337,8 @@
    "exit_days": 1,
    "job": "form and rules of all Python code",
    "unsafe": "none is needed: it never opens anything to the network",
-   "tools": "it is a program for GitHub or the computer: its exit code and log show a fault"
+   "tools": "it is a program for GitHub or the computer: its exit code and log show a fault",
+   "risk": "no safety score exists for it. It has a page for weaknesses, only reads our own code and is never in the app"
   },
   "ST-33": {
    "source": "schemathesis/schemathesis",
@@ -367,7 +370,8 @@
    "exit_days": 1,
    "job": "finds changes of the contract that break something",
    "unsafe": "none is needed: it never opens anything to the network",
-   "tools": "it is a program for GitHub or the computer: its exit code and log show a fault"
+   "tools": "it is a program for GitHub or the computer: its exit code and log show a fault",
+   "risk": "no safety score exists for it. It has a page for weaknesses, only reads our contract on GitHub, is held by checksum and is never in the app"
   },
   "ST-36": {
    "source": "stoplightio/prism",
@@ -388,7 +392,8 @@
    "exit_days": 1,
    "job": "writes the lock files of Python with checksums",
    "unsafe": "a second index may win over the first; one file needs it, and each package is fixed by its checksum",
-   "tools": "it is a program for GitHub or the computer: its exit code and log show a fault"
+   "tools": "it is a program for GitHub or the computer: its exit code and log show a fault",
+   "risk": "no safety score exists for it. It has a page for weaknesses; what it brings is held by checksum in our lock files, so a wrong package stops the build"
   },
   "ST-38": {
    "source": "google/osv-scanner",
@@ -409,7 +414,7 @@
    "job": "looks for passwords and keys in every change",
    "unsafe": "an ignore list hides a find; each of ours names its file and its exact text",
    "tools": "it is a program for GitHub or the computer: its exit code and log show a fault",
-   "risk": "questions get no answer; it runs only on GitHub, and one day replaces it"
+   "risk": "questions get no answer; it runs only on GitHub, and one day replaces it; no safety score exists for it. It has a page for weaknesses, is held by checksum, reads our files on GitHub and sends nothing"
   },
   "ST-40": {
    "source": "anchore/syft",
@@ -475,7 +480,8 @@
    "job": "the short mark of a fault in the log",
    "unsafe": "MD5 and SHA-1 are weak; we use only SHA-256",
    "tools": "Flutter DevTools (debugger, profiler), widget tests, pictures of pages",
-   "api": "one call, null safe"
+   "api": "one call, null safe",
+   "risk": "no safety score exists for it. The Dart team keeps it, with a page for weaknesses; its mark only groups faults and protects nothing"
   },
   "ST-49": {
    "source": "python/mypy",
@@ -506,7 +512,8 @@
    "exit_days": 1,
    "job": "looks for unsafe GitHub files",
    "unsafe": "none is needed: it never opens anything to the network",
-   "tools": "it is a program for GitHub or the computer: its exit code and log show a fault"
+   "tools": "it is a program for GitHub or the computer: its exit code and log show a fault",
+   "risk": "no safety score exists for it. It has a page for weaknesses, is held by checksum, only reads our workflows and is never in the app"
   },
   "ST-52": {
    "source": "rhysd/actionlint",
@@ -561,7 +568,7 @@
    "job": "stands in for the safe store in tests",
    "unsafe": "none is needed: it never opens anything to the network",
    "tools": "Flutter DevTools (debugger, profiler), widget tests, pictures of pages",
-   "risk": "one person keeps it, the same as ST-16; only tests use it directly",
+   "risk": "one person keeps it, the same as ST-16; only tests use it directly; no safety score exists for it, the same as ST-16",
    "api": "async, null safe"
   },
   "ST-60": {
@@ -584,7 +591,7 @@
    "job": "checks every request of the app against the contract",
    "unsafe": "it could load a form from the internet; all forms stand in the app",
    "tools": "pytest, the debugger and profiler of Python",
-   "risk": "it brings 14 packages; all have a checksum and are searched for weaknesses every day, and it stands behind one own file",
+   "risk": "it brings 14 packages; all have a checksum and are searched for weaknesses every day, and it stands behind one own file; no safety score exists for it. It has a page for weaknesses, is held by checksum and only looks at the form of a question to our own engine",
    "api": "one call; each fault names its place"
   },
   "ST-62": {
@@ -629,7 +636,7 @@
    "job": "checks the model of the architecture and exports its views",
    "unsafe": "none is needed: it never opens anything to the network",
    "tools": "it is a program for GitHub or the computer: its exit code and log show a fault",
-   "risk": "questions wait long for an answer. It only draws pictures, and its files are plain text that other programs can read"
+   "risk": "questions wait long for an answer. It only draws pictures, and its files are plain text that other programs can read; no safety score exists for it. It has a page for weaknesses, only draws our pictures on the computer and is never in the app"
   },
   "ST-66": {
    "source": "plantuml/plantuml",
@@ -677,6 +684,9 @@
   "ST-54": "it comes from Google with the Android tools and has no page of its own",
   "ST-55": "a service of GitHub, no package",
   "ST-56": "a service of GitHub, no package"
+ },
+ "only_upkeep": {
+  "ST-21": "com.android.application:com.android.application.gradle.plugin"
  },
  "on_the_page": {
   "ST-01": {

@@ -104,6 +104,72 @@ def old_reason(files):
     files["hand"]["areas"]["0006"]["kept"] = {"Bottle 0.13.5": "it was better at some time in the past"}
 
 
+def dio(files):
+    return row(files, "0012", next(n for n in files["hand"]["areas"]["0012"]["options"] if n.startswith("dio")))
+
+
+def facts_replaced_by_a_word(files):
+    name = next(n for n in files["hand"]["areas"]["0012"]["options"] if n.startswith("dio"))
+    del files["facts"]["areas"]["0012"][name]
+    one = files["hand"]["areas"]["0012"]["options"][name]
+    del one["parts"]
+    one |= {"own": "our own code: no maker", "link": "https://example.org"}
+
+
+def a_word_that_says_nothing(files):
+    files["hand"]["areas"]["0012"]["options"]["HttpClient (built into Dart)"]["own"] = "x"
+
+
+def no_answer_time(files):
+    dio(files)["source"]["answer_days"] = None
+
+
+def no_points(files):
+    dio(files)["package"]["points"] = None
+
+
+def no_tests(files):
+    dio(files)["source"] |= {"tests": None, "change_list": None}
+
+
+def no_keeper(files):
+    dio(files)["source"]["run_by"] = None
+
+
+def no_score_and_no_reason(files):
+    dio(files)["empty"].pop("scorecard")
+
+
+def no_security_page(files):
+    del dio(files)["source"]["security_page"]
+
+
+def facts_of_an_older_version(files):
+    dio(files)["version"] = "1.0.0"
+
+
+def two_years_old(files):
+    files["facts"]["read_on"] = "2024-01-01"
+
+
+def nobody_knows_it(files):
+    del files["hand"]["areas"]["0009"]["options"]["Requests 2.34.2"]["known"]
+
+
+def no_days(files):
+    del files["hand"]["areas"]["0009"]["options"]["Requests 2.34.2"]["exit_days"]
+
+
+def six_options(files):
+    listed = files["hand"]["areas"]["0012"]["options"]
+    for n in range(3):
+        listed[f"own way {n}"] = {**listed["HttpClient (built into Dart)"], "scores": [1, 1, 1, 1, 1], "fit": 1}
+
+
+def score_got_lost(files):
+    files["used"]["parts"]["ST-15"]["source"]["scorecard"] = None
+
+
 def never_compared(files):
     files["register"]["components"].append({**files["register"]["components"][0], "id": "ST-99", "name": "leftpad"})
 
@@ -128,6 +194,20 @@ def never_compared(files):
         (no_limit, "no limit for the safety score"),
         (better_one, "ADR-0009: the facts speak for Requests 2.34.2, and nothing says why we keep ours"),
         (old_reason, "ADR-0006: the line kept for Bottle 0.13.5 is not needed any more"),
+        (facts_replaced_by_a_word, "own does not do"),
+        (a_word_that_says_nothing, "own does not begin with"),
+        (no_answer_time, "dio has no answer_days, and nothing says why"),
+        (no_points, "dio has no points"),
+        (no_tests, "dio has no tests"),
+        (no_keeper, "dio has no run_by"),
+        (no_score_and_no_reason, "dio has no scorecard, and nothing says why"),
+        (no_security_page, "dio has no security_page"),
+        (facts_of_an_older_version, "the facts of dio are of 1.0.0, before the version of the option"),
+        (two_years_old, "was read on 2024-01-01"),
+        (nobody_knows_it, "ADR-0009 Requests 2.34.2: known is no mark from 1 to 5"),
+        (no_days, "nobody said how many days replace it"),
+        (six_options, "ADR-0012: more than 5 options"),
+        (score_got_lost, "http has no safety score, and its risk line"),
         (never_compared, "ST-99 leftpad: needs either an area in the matrix or a line"),
     ],
 )
@@ -179,11 +259,16 @@ def test_a_big_step_brings_its_hours():
         ]
     }
     found = {
+        "version": "3.1.0",
         "releases_in_24_months": 10,
-        "majors": [{"version": "3.0.0", "date": "2026-12-01"}, {"version": "2.0.0", "date": "2025-12-01"}],
+        "majors": [{"version": v, "date": "2026-12-01"} for v in ("v4.0.0", "3.0.0", "2.0.0")],
     }
     told = marks.upkeep(found, marks.our_work(changes, "x"))
-    assert [one["our_work"] for one in told["last_big_versions"]] == ["5 hours", "none: it was there before we began"]
+    assert [one["our_work"] for one in told["last_big_versions"]] == [
+        "not done yet: we use 3.1.0",
+        "5 hours",
+        "none: it was there before we began",
+    ]
     assert told["rhythm"] == "10 releases in 24 months, about one in 73 days"
 
 
@@ -196,3 +281,48 @@ def test_the_first_release_of_each_big_version():
         "0.4.0": "2024-01-01",
     }
     assert [one["version"] for one in marks.majors(dated)] == ["3.0.0", "2.9.0", "0.4.0"]
+
+
+@pytest.mark.parametrize(
+    ("big", "ours", "newer"),
+    [
+        ("3.14", "3.13", True),
+        ("r29", "28.2.13676358", True),
+        ("lychee-v0.25.0", "0.24.2", True),
+        ("27", "21", True),
+        ("3.0.0", "3", False),
+        ("0.8.0", "0.8.1", False),
+    ],
+)
+def test_a_big_version_newer_than_ours_is_work_that_waits(big, ours, newer):
+    assert marks.step_work(big, ours, {}).startswith("not done yet" if newer else "none:")
+
+
+def test_the_facts_of_a_project_at_sourceforge(monkeypatch):
+    now = marks.datetime(2026, 12, 31, tzinfo=marks.UTC)
+    day = "2026-10-01 10:00:00"
+    answers = {
+        "https://sourceforge.net/rest/p/x/": {
+            "status": "active",
+            "developers": [{"username": "a"}],
+            "external_homepage": "",
+        },
+        "https://sourceforge.net/rest/p/x/tickets/?limit=60": {"tickets": [{"ticket_num": n} for n in (3, 2, 1)]},
+    }
+    for number, made, posts in (
+        (3, "2026-12-30 10:00:00", []),
+        (2, day, [{"author": "a", "timestamp": "2026-10-05 10:00:00"}]),
+        (1, "2024-01-01 10:00:00", []),
+    ):
+        ticket = {"created_date": made, "reported_by": "b", "discussion_thread": {"posts": posts}}
+        answers[f"https://sourceforge.net/rest/p/x/tickets/{number}"] = {"ticket": ticket}
+    monkeypatch.setattr(marks, "fetch", answers.get)
+    monkeypatch.setattr(marks, "text_of", lambda _: '<a href="CHANGES"> <a href="_test"> <a href="/about">')
+    found = marks.of_sourceforge("x", now)
+    assert (found["answer_days"], found["questions_read"], found["run_by"]) == (4.0, 1, "one person")
+    assert (found["change_list"], found["tests"], found["example"], found["security_page"]) == (
+        True,
+        True,
+        False,
+        False,
+    )

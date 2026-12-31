@@ -1,6 +1,6 @@
 {
  "id": "library-options",
- "version": "0.1.0-dev.1+facts-of-all-options",
+ "version": "0.1.0-dev.2+records-kept-as-json",
  "date": "2026-12-31",
  "owner": "Claude (tech lead)",
  "rule": "What no public page can tell about the options of docs/stack/decision-matrix.json: the needs, what we already have, the way of calling (mark 1 to 5 and a line), how well we know it, the days to replace it. tools/stack/gen_library_options.py adds the public facts. scores: an option that was looked at only on 2026-12-31, after the decision; it stands here and not in the matrix, because a decision is never rewritten. kept: why we keep ours although the facts speak for another one.",
@@ -960,12 +960,17 @@
      ],
      "known": 3,
      "exit_days": 3,
-     "own": "the same makers with newer numbers: their facts stand at the parts in use",
-     "link": "https://docs.flutter.dev/release/breaking-changes",
+     "used": [
+      "ST-22",
+      "ST-23"
+     ],
      "fit": 3
     }
    },
-   "fewer": "each Flutter version names one tested set; beside it there is only the newest of each, and no other build tool can build a Flutter app for Android"
+   "fewer": "each Flutter version names one tested set; beside it there is only the newest of each, and no other build tool can build a Flutter app for Android",
+   "kept": {
+    "newest of each (Kotlin 2.5.0, Gradle 9.9.4, SDK 37)": "their makers are the same; the marks differ only because the row of ours also counts the JDK and the NDK. Flutter 3.47.9 has not tested the newest set, and we follow the set it names"
+   }
   },
   "0023": {
    "needs": {
@@ -1818,8 +1823,13 @@
      ],
      "known": 4,
      "exit_days": 1,
-     "own": "kept at SourceForge, so no page gives its facts in the same way",
-     "link": "https://pypi.org/project/ruamel.yaml/",
+     "parts": [
+      {
+       "registry": "PyPI",
+       "name": "ruamel.yaml",
+       "source": "sourceforge:ruamel-yaml"
+      }
+     ],
      "fit": 4
     },
     "strictyaml 1.7.3": {
