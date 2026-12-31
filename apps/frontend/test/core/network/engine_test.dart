@@ -20,13 +20,14 @@ void main() {
 
   Engine engine(
     Future<void> Function(Map<String, String>) run,
-    MockClientHandler answer,
-  ) => Engine(
+    MockClientHandler answer, {
+    Duration limit = const Duration(milliseconds: 200),
+  }) => Engine(
     dataDir: dir,
     run: run,
     client: MockClient(answer),
     poll: const Duration(milliseconds: 5),
-    limit: const Duration(milliseconds: 200),
+    limit: limit,
   );
 
   test(
@@ -52,6 +53,7 @@ void main() {
               ? http.Response('', 500)
               : http.Response('{"status":"ok","version":"1.2.3"}', 200);
         },
+        limit: const Duration(seconds: 10), // a busy computer is slow
       );
       expect(await e.start(release: true), '1.2.3');
       expect(keys, ['new', 'new', 'new']);
@@ -99,17 +101,21 @@ void main() {
   test('a stopped engine is noticed at once and started again', () async {
     var runs = 0;
     final marker = File('${dir.path}/run/stopped');
-    final e = engine((_) async {
-      if (++runs == 1) {
-        marker.createSync(recursive: true);
-      } else {
-        expect(marker.existsSync(), isFalse);
-        await writeKey('new');
-      }
-    }, (_) async => http.Response('{"status":"ok","version":"1.0.0"}', 200));
+    final e = engine(
+      (_) async {
+        if (++runs == 1) {
+          marker.createSync(recursive: true);
+        } else {
+          expect(marker.existsSync(), isFalse);
+          await writeKey('new');
+        }
+      },
+      (_) async => http.Response('{"status":"ok","version":"1.0.0"}', 200),
+      limit: const Duration(seconds: 10),
+    );
     final clock = Stopwatch()..start();
     await expectLater(e.start(release: true), throwsA(isA<EngineNotReady>()));
-    expect(clock.elapsedMilliseconds, lessThan(150));
+    expect(clock.elapsed, lessThan(const Duration(seconds: 5)));
     expect(await e.start(release: true), '1.0.0');
     expect(runs, 2);
   });

@@ -10,7 +10,8 @@ Sources, nothing typed twice:
       Requirement links                — the contract operations of the feature (interface requirements)
   * docs/planning/feature-inventory.html — a view: its table and header line are generated from the CSV.
   * docs/planning/component-inventory.json — THE Component Inventory (derived: Design link, Used by features,
-    Drafted by); docs/planning/component-inventory.html is a view generated from it.
+    Drafted by); docs/planning/component-inventory.html is a view generated from it. Its key "libraries" lists the parts
+    of other people: name, version, owner and decision page, copied from docs/stack/stack-register.json (ADR-0065).
   * docs/planning/asset-inventory.json — icons, fonts and images with source and licence (checked for blanks).
   * design/backend/inputs/coverage.json (locked back-end coverage) -> the "API Endpoint" and "DB Table(s)"
     columns of docs/planning/feature-component-map.json (every other column of the map is kept as it is).
@@ -20,7 +21,7 @@ Sources, nothing typed twice:
     python3 -B docs/reviews/requirements/gen_handoff_files.py          # write
     python3 -B docs/reviews/requirements/gen_handoff_files.py --check  # fail when stale or invalid
 """
-import csv, html, io, re, sys
+import csv, html, io, json, re, sys
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "tools/records"))
 import record_text as rt
@@ -246,6 +247,26 @@ def component_inventory():
     return rows, to_csv(CCOLS, [[r[c] for c in CCOLS] for r in rows])
 
 
+REGISTER, INVENTORY = "docs/stack/stack-register.json", "docs/planning/component-inventory.json"
+LIBRARY = ("name", "version", "owner", "decision")
+
+
+def libraries():
+    """The parts of other people, as the register names them (Adding a Library, 9.7); a part without one of the four facts is an error."""
+    parts = [{k: str(one.get(k) or "") for k in LIBRARY} for one in rt.load(P(REGISTER))["components"]]
+    return parts, [f"{REGISTER}: {one['name'] or 'a part'} has no {k}" for one in parts for k in LIBRARY if not one[k].strip()]
+
+
+def save_libraries(parts):
+    """The pieces of the pages stay as they are; only the second list is written."""
+    record = rt.load(P(INVENTORY))
+    word = rt.raised(record, INVENTORY, "libraries-of-the-register")
+    new = {k: v for k, v in rt.rv.with_version(record, word).items() if k not in ("libraries", "columns", "rows", "line_end", "end")}
+    new |= {"updatedOn": rt.datetime.datetime.now(rt.datetime.UTC).date().isoformat(), "libraries": parts}
+    new |= {k: record[k] for k in ("columns", "rows", "line_end", "end") if k in record}
+    P(INVENTORY).write_text(rt.dump(new), encoding="utf-8")
+
+
 def validate_components(rows):
     errs, ids, widgets = [], [r["Component ID"] for r in rows], [r["Flutter widget"] for r in rows]
     if len(ids) != len(set(ids)): errs.append("duplicate Component ID")
@@ -394,7 +415,8 @@ def main():
     rows, fi_csv = feature_inventory()
     crows, ci_csv = component_inventory()
     mrows, map_csv = feature_map(rows)
-    errs = validate(rows) + validate_components(crows) + validate_assets() + validate_map(mrows, rows, crows)
+    parts, part_errs = libraries()
+    errs = part_errs + validate(rows) + validate_components(crows) + validate_assets() + validate_map(mrows, rows, crows)
     targets = {
         "docs/planning/feature-inventory.json": fi_csv,
         "docs/planning/feature-inventory.html": feature_view(rows),
@@ -409,6 +431,10 @@ def main():
             stale.append(path)
             if not check:
                 rt.save(P(path), new)
+    if rt.load(P(INVENTORY)).get("libraries") != parts:
+        stale.append(f"{INVENTORY} (libraries)")
+        if not check:
+            save_libraries(parts)
     for e in errs:
         print("ERROR", e)
     if check:
