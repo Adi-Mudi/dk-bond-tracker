@@ -140,7 +140,7 @@ def loaded(line):
         for word in words:
             if re.match(r"[A-Za-z@][\w@./=<>~\[\]-]*$", word) and "$" not in word:
                 name, _, version = word.replace("==", "@").rpartition("@") if "@" in word[1:] or "==" in word else (word, "", "")
-                yield (name_and_version(name)[0] if name.startswith("github.com/") else name), version.lstrip("v")
+                yield (name_and_version(name)[0] if name.partition("/")[0] == "github.com" else name), version.lstrip("v")
                 if re.search(r"\b(?:npx|uvx)\b", line):
                     break   # what follows are words for that program
 

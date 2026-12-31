@@ -201,7 +201,7 @@ def numbers(version):
 def why_empty(row):
     """Each fact that no page has, with the reason that follows from the other facts; None: there is no reason, somebody forgot it."""
     s, out = row["source"], {}
-    away = "sourceforge.net" in str(s.get("page"))
+    away = str(s.get("page")).startswith("https://sourceforge.net/")
     reasons = {
         "scorecard": "the OpenSSF has no result for this project", "best_practices_badge": "the OpenSSF has no result for this project",
         "answer_days": "nobody asked a question 1 to 12 months ago" if s.get("questions_read") == 0 else None,
