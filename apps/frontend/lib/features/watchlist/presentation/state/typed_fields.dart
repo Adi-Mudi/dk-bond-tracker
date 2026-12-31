@@ -7,6 +7,7 @@ import 'package:app/features/watchlist/domain/usecases/broker_names.dart';
 import 'package:app/features/watchlist/domain/usecases/money_slip.dart';
 import 'package:app/features/watchlist/domain/usecases/percent_slip.dart';
 import 'package:app/features/watchlist/domain/usecases/quantity_slip.dart';
+import 'package:app/features/watchlist/domain/usecases/typed_words.dart';
 
 class TypedField {
   final text = TextEditingController();
@@ -71,14 +72,9 @@ class TypedFields {
     expectedYield: double.tryParse(expectedYield.text.text.trim()),
     targetMinor: typedPaise(targetInvested.text.text),
     quantity: typedUnits(plannedQuantity.text.text),
-    broker: _words(broker),
-    note: _words(note),
+    broker: nameOf(broker.text.text),
+    note: wordsOf(note.text.text),
   );
-
-  static String? _words(TypedField field) {
-    final text = field.text.text.trim();
-    return text.isEmpty ? null : text;
-  }
 
   void fill(OwnerInput saved) {
     final OwnerInput(:expectedYield, :targetMinor, :quantity) = saved;

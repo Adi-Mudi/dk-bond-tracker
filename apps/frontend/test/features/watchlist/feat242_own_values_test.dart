@@ -195,6 +195,17 @@ void main() {
     }
   });
 
+  test('FEAT242 AC5 TC14 a company without a letter is an empty box', () {
+    for (final text in [
+      '\u200d', '\u200b\u2060', '\u3164', '\u2800', '---', ' . ', //
+    ]) {
+      expect(readOwn(Fact.company, text), (ok: true, value: null));
+    }
+    for (final text in ['த', '7', 'S&P', 'A\u200d']) {
+      expect(readOwn(Fact.company, text), (ok: true, value: text));
+    }
+  });
+
   test('FEAT242 AC3 TC8 the value of the website is no own value', () {
     const site = BondFacts(isin: found, couponPercent: 9.5);
     for (final (typed, stays) in [
