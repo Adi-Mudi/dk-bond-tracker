@@ -1,0 +1,109 @@
+{
+ "id": "ADR-0061",
+ "title": "Stack: drawing of the screens",
+ "version": "0.1.9+fixed-tools-have-scores",
+ "format": "MADR 4.0 fields in JSON",
+ "status": "accepted (PROVISIONAL; the Developer signs at the end)",
+ "date": "2026-12-31",
+ "decision_makers": "Claude (tech lead), delegated 2026-12-17",
+ "consulted": "nobody before the decision",
+ "register_component": "ST-03",
+ "requirements": [
+  "DC-014",
+  "DC-022"
+ ],
+ "needs": {
+  "platforms": "a web page; never in the app",
+  "offline": "not needed: the confirmed screens lie in the repository",
+  "size": "0 MB of the app",
+  "speed": "no limit: a person draws with it"
+ },
+ "what_we_already_have": "nothing in Flutter draws a screen from words before the code exists",
+ "decision_outcome": "Stitch",
+ "reason": "the Developer's fixed tool (docs/adr/0005-fixed-tools.json); it draws a screen from words, and all confirmed screens are made with it",
+ "considered_options": [
+  {
+   "option": "Stitch",
+   "scores": {
+    "fit": 5,
+    "security": 2,
+    "upkeep": 2,
+    "simple": 5,
+    "exit": 4
+   },
+   "total": 3.55,
+   "result": "chosen",
+   "way_of_calling": {
+    "mark": 4,
+    "line": "commands for our helpers; exports HTML and pictures"
+   },
+   "no_public_facts": "a service of Google: no public code and no package, so only its page can be proved"
+  },
+  {
+   "option": "Penpot",
+   "scores": {
+    "fit": 2,
+    "security": 4,
+    "upkeep": 5,
+    "simple": 2,
+    "exit": 4
+   },
+   "total": 3.3,
+   "result": "rejected: lower total",
+   "way_of_calling": {
+    "mark": 3,
+    "line": "open and can run on the computer; every screen would be drawn anew"
+   },
+   "marks": {
+    "docs": 5,
+    "quality": 5,
+    "answers": 4,
+    "security": 4,
+    "people": 4,
+    "rhythm": 5,
+    "exit": 3,
+    "fit": 2,
+    "known": 2
+   },
+   "packages": [
+    {
+     "name": "penpot",
+     "version": "2.20.2",
+     "page": "https://github.com/penpot/penpot",
+     "maker": "penpot",
+     "safety_score": 6.1,
+     "brings": null
+    }
+   ]
+  },
+  {
+   "option": "Figma",
+   "scores": {
+    "fit": 3,
+    "security": 3,
+    "upkeep": 3,
+    "simple": 3,
+    "exit": 3
+   },
+   "total": 3.0,
+   "result": "rejected: lower total",
+   "way_of_calling": {
+    "mark": 4,
+    "line": "the best known one; made for drawing by hand"
+   },
+   "no_public_facts": "a paid service of Figma: no public code and no package"
+  }
+ ],
+ "sensitivity": [
+  "fit -10: Penpot",
+  "security +10: Penpot",
+  "upkeep +10: Penpot",
+  "simple -10: Penpot"
+ ],
+ "measured": "not measured in the trial; its tests and the checks of every pull request prove that it works",
+ "accepted_risk": "a closed service: nobody outside can read its code, its safety score or its plans, so security and upkeep have a low mark. Accepted, because each confirmed screen lies in the repository as HTML and picture, and nothing of the owner goes there",
+ "exit_plan": "cost of a change: 4 of 5 (5 = cheap); then the next option of this list",
+ "revisit_when": "Google ends the service or asks for money",
+ "matrix": "docs/stack/decision-matrix.json",
+ "generated_by": "tools/stack/gen_decisions.py"
+}

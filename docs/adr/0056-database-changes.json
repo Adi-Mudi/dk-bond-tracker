@@ -1,12 +1,12 @@
 {
  "id": "ADR-0056",
  "title": "Stack: tool for changes of the database",
- "version": "0.1.9+facts-of-all-options",
+ "version": "0.1.9+fixed-tools-have-scores",
  "format": "MADR 4.0 fields in JSON",
  "status": "accepted (PROVISIONAL; the Developer signs at the end)",
  "date": "2026-12-31",
  "decision_makers": "Claude (tech lead), delegated 2026-12-17",
- "consulted": "AGY (security), OpenCode (developer)",
+ "consulted": "nobody before the decision",
  "register_component": "ST-05, ST-41",
  "requirements": [
   "DC-022",
@@ -21,6 +21,10 @@
  "what_we_already_have": "Python can run SQL files; the order, the checksums and the way back are what the tool adds",
  "decision_outcome": "Liquibase 5.0.5 with sqlite-jdbc 3.47.1.0",
  "reason": "the Developer's fixed tool (docs/adr/0005-fixed-tools.json); plain SQL files that also run in our own runner on the phone",
+ "kept_although_the_facts_speak_for": {
+  "Flyway": "the Developer's fixed tool (ADR-0005). Flyway answers questions faster, but its way back is only in the paid one and its safety score is lower",
+  "Alembic 1.20.1": "the Developer's fixed tool (ADR-0005). Alembic answers questions faster, but it is made for SQLAlchemy, which we do not use, and its steps are Python and not SQL"
+ },
  "considered_options": [
   {
    "option": "Liquibase 5.0.5 with sqlite-jdbc 3.47.1.0",
@@ -40,7 +44,7 @@
    "marks": {
     "docs": 3,
     "quality": 5,
-    "answers": 4,
+    "answers": 1,
     "security": 2,
     "people": 4,
     "rhythm": 5,

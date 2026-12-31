@@ -1,6 +1,6 @@
 {
  "id": "library-options",
- "version": "0.1.0-dev.2+records-kept-as-json",
+ "version": "0.1.0-dev.3+fixed-tools-have-scores",
  "date": "2026-12-31",
  "owner": "Claude (tech lead)",
  "rule": "What no public page can tell about the options of docs/stack/decision-matrix.json: the needs, what we already have, the way of calling (mark 1 to 5 and a line), how well we know it, the days to replace it. tools/stack/gen_library_options.py adds the public facts. scores: an option that was looked at only on 2026-12-31, after the decision; it stands here and not in the matrix, because a decision is never rewritten. kept: why we keep ours although the facts speak for another one.",
@@ -2210,14 +2210,186 @@
      ],
      "fit": 3
     }
+   },
+   "kept": {
+    "Flyway": "the Developer's fixed tool (ADR-0005). Flyway answers questions faster, but its way back is only in the paid one and its safety score is lower",
+    "Alembic 1.20.1": "the Developer's fixed tool (ADR-0005). Alembic answers questions faster, but it is made for SQLAlchemy, which we do not use, and its steps are Python and not SQL"
+   }
+  },
+  "0059": {
+   "needs": {
+    "platforms": "Android 9 to 16",
+    "offline": "every page works without the internet",
+    "size": "the app stays below the limit of config/scripts/security.sh apk",
+    "speed": "first page in about 1.6 s on the reference phone (docs/stack/engine-spike.json S05.05)"
+   },
+   "built_in": "Android itself has Kotlin and Jetpack Compose; they would draw the same pages, but the Python engine needs an own way in",
+   "options": {
+    "Flutter 3.47.9 with Dart 3.13.7": {
+     "api": [
+      5,
+      "one language for page and logic; types never empty by mistake"
+     ],
+     "known": 5,
+     "exit_days": 120,
+     "fit": 5
+    },
+    "React Native": {
+     "api": [
+      4,
+      "TypeScript; parts of Android through a bridge"
+     ],
+     "known": 4,
+     "exit_days": 120,
+     "parts": [
+      {
+       "registry": "npm",
+       "name": "react-native",
+       "source": "react/react-native"
+      }
+     ],
+     "fit": 3
+    },
+    "Kotlin with Jetpack Compose": {
+     "api": [
+      5,
+      "the way of Android itself; only for Android"
+     ],
+     "known": 4,
+     "exit_days": 120,
+     "parts": [
+      {
+       "registry": "Google Maven",
+       "name": "androidx.compose.ui:ui",
+       "source": "androidx/androidx"
+      }
+     ],
+     "fit": 4
+    },
+    "Compose Multiplatform": {
+     "api": [
+      4,
+      "Kotlin; the same calls as Jetpack Compose"
+     ],
+     "known": 3,
+     "exit_days": 120,
+     "parts": [
+      {
+       "registry": "GitHub",
+       "name": "compose-multiplatform",
+       "source": "JetBrains/compose-multiplatform"
+      }
+     ],
+     "fit": 3
+    }
+   }
+  },
+  "0060": {
+   "needs": {
+    "platforms": "Linux on the computer; never in the app",
+    "offline": "runs on the computer without the internet",
+    "size": "0 MB of the app",
+    "speed": "no limit: a person or a helper draws with it"
+   },
+   "built_in": "nothing in Flutter or Python draws tables and their connections",
+   "options": {
+    "DrawDB v2.0.0-beta.3 (drawdb-mcp build)": {
+     "api": [
+      5,
+      "commands for our helpers; the picture is plain JSON"
+     ],
+     "known": 5,
+     "exit_days": 3,
+     "fit": 5
+    },
+    "ChartDB": {
+     "api": [
+      3,
+      "made for drawing by hand; reads SQL"
+     ],
+     "known": 2,
+     "exit_days": 3,
+     "parts": [
+      {
+       "registry": "GitHub",
+       "name": "chartdb",
+       "source": "chartdb/chartdb"
+      }
+     ],
+     "fit": 3
+    },
+    "DBML with dbdiagram.io": {
+     "api": [
+      4,
+      "the tables are plain text; the picture is made by a web service"
+     ],
+     "known": 3,
+     "exit_days": 3,
+     "parts": [
+      {
+       "registry": "npm",
+       "name": "@dbml/cli",
+       "source": "holistics/dbml"
+      }
+     ],
+     "fit": 3
+    }
+   },
+   "kept": {
+    "DBML with dbdiagram.io": "the Developer's fixed tool (ADR-0005). The facts of DBML are better, but its picture needs a web service, and our helpers draw in DrawDB by its own commands"
+   }
+  },
+  "0061": {
+   "needs": {
+    "platforms": "a web page; never in the app",
+    "offline": "not needed: the confirmed screens lie in the repository",
+    "size": "0 MB of the app",
+    "speed": "no limit: a person draws with it"
+   },
+   "built_in": "nothing in Flutter draws a screen from words before the code exists",
+   "options": {
+    "Stitch": {
+     "api": [
+      4,
+      "commands for our helpers; exports HTML and pictures"
+     ],
+     "known": 5,
+     "exit_days": 4,
+     "own": "a service of Google: no public code and no package, so only its page can be proved",
+     "link": "https://stitch.google.com/",
+     "fit": 5
+    },
+    "Penpot": {
+     "api": [
+      3,
+      "open and can run on the computer; every screen would be drawn anew"
+     ],
+     "known": 2,
+     "exit_days": 4,
+     "parts": [
+      {
+       "registry": "GitHub",
+       "name": "penpot",
+       "source": "penpot/penpot"
+      }
+     ],
+     "fit": 2
+    },
+    "Figma": {
+     "api": [
+      4,
+      "the best known one; made for drawing by hand"
+     ],
+     "known": 4,
+     "exit_days": 4,
+     "own": "a paid service of Figma: no public code and no package",
+     "link": "https://www.figma.com/",
+     "fit": 3
+    }
    }
   }
  },
  "not_compared": {
-  "ST-01": "the frame of the app, a fixed tool of the Developer (ADR-0005)",
-  "ST-02": "comes with Flutter and cannot be chosen alone",
-  "ST-03": "a fixed tool of the Developer for drawing screens (ADR-0005)",
-  "ST-04": "a fixed tool of the Developer for drawing the database (ADR-0005)",
   "ST-24": "a setting, not a part of other people"
  }
 }

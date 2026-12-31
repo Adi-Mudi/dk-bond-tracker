@@ -1,6 +1,6 @@
 {
  "id": "stack-decision-matrix",
- "version": "0.1.9-dev.10+facts-of-all-options",
+ "version": "0.1.9-dev.11+fixed-tools-have-scores",
  "date": "2026-12-21",
  "scored_by": "Claude (tech lead); reviewers: AGY (security), OpenCode (developer)",
  "method": "pass / fail first (licence, Android support, not discontinued), then 1 (poor) to 5 (best) per criterion; total = sum of weight x score / 100; sensitivity = each weight moved by 10 points up and down, the others scaled",
@@ -1298,6 +1298,115 @@
    "why": "the Developer's fixed tool (docs/adr/0005-fixed-tools.json); plain SQL files that also run in our own runner on the phone",
    "risk": "one person keeps the driver sqlite-jdbc, and its safety score is 4.7 of 10: accepted, because it only opens a trial database on GitHub, never the data of the owner",
    "revisit": "the Developer's word, or a new licence",
+   "date": "2026-12-31"
+  },
+  {
+   "adr": "0059",
+   "slug": "app-frame",
+   "area": "frame and language of the app",
+   "component": "ST-01, ST-02",
+   "chosen": "Flutter 3.47.9 with Dart 3.13.7",
+   "options": {
+    "Flutter 3.47.9 with Dart 3.13.7": [
+     5,
+     5,
+     5,
+     4,
+     1
+    ],
+    "React Native": [
+     3,
+     4,
+     5,
+     3,
+     1
+    ],
+    "Kotlin with Jetpack Compose": [
+     4,
+     5,
+     5,
+     3,
+     1
+    ],
+    "Compose Multiplatform": [
+     3,
+     3,
+     4,
+     3,
+     1
+    ]
+   },
+   "why": "the Developer's fixed tool (docs/adr/0005-fixed-tools.json); it passed the trial on Android 9, 10 and 16, and serious_python, which carries the engine, is made for it",
+   "risk": "to leave it means a new app, about 120 days: accepted, because a large company and many people keep it",
+   "revisit": "closed by its makers, or the end of support for Android 9 (the oldest Android of the app)",
+   "date": "2026-12-31"
+  },
+  {
+   "adr": "0060",
+   "slug": "database-drawing",
+   "area": "drawing of the database",
+   "component": "ST-04",
+   "chosen": "DrawDB v2.0.0-beta.3 (drawdb-mcp build)",
+   "options": {
+    "DrawDB v2.0.0-beta.3 (drawdb-mcp build)": [
+     5,
+     3,
+     4,
+     4,
+     4
+    ],
+    "ChartDB": [
+     3,
+     3,
+     4,
+     4,
+     4
+    ],
+    "DBML with dbdiagram.io": [
+     3,
+     3,
+     4,
+     3,
+     4
+    ]
+   },
+   "why": "the Developer's fixed tool (docs/adr/0005-fixed-tools.json); our helpers draw in it by its own commands, and the picture is plain JSON that a check in the pipeline reads",
+   "risk": "we use a beta: accepted, because it only draws on this computer and never sees the data of the owner",
+   "revisit": "a stable version 2, a licence change, or the picture can no longer be read",
+   "date": "2026-12-31"
+  },
+  {
+   "adr": "0061",
+   "slug": "screen-drawing",
+   "area": "drawing of the screens",
+   "component": "ST-03",
+   "chosen": "Stitch",
+   "options": {
+    "Stitch": [
+     5,
+     2,
+     2,
+     5,
+     4
+    ],
+    "Penpot": [
+     2,
+     4,
+     5,
+     2,
+     4
+    ],
+    "Figma": [
+     3,
+     3,
+     3,
+     3,
+     3
+    ]
+   },
+   "why": "the Developer's fixed tool (docs/adr/0005-fixed-tools.json); it draws a screen from words, and all confirmed screens are made with it",
+   "risk": "a closed service: nobody outside can read its code, its safety score or its plans, so security and upkeep have a low mark. Accepted, because each confirmed screen lies in the repository as HTML and picture, and nothing of the owner goes there",
+   "revisit": "Google ends the service or asks for money",
    "date": "2026-12-31"
   }
  ],

@@ -326,3 +326,39 @@ def test_the_facts_of_a_project_at_sourceforge(monkeypatch):
         False,
         False,
     )
+
+
+def test_no_decision_names_a_helper_who_was_not_asked(files):
+    """OpenCode was last asked on 2026-12-22; a later decision may not say that it was consulted."""
+    for a in files["matrix"]["areas"]:
+        page = json.loads((ROOT / f"docs/adr/{a['adr']}-{a['slug']}.json").read_text(encoding="utf-8"))
+        asked = a.get("date", files["matrix"]["date"]) <= "2026-12-22"
+        assert ("OpenCode" in page["consulted"]) == asked, a["adr"]
+
+
+def test_the_fixed_tools_have_a_score_and_a_closed_service_says_what_cannot_be_proved(files):
+    compared = {i for a in files["matrix"]["areas"] for i in a["component"].split(", ")}
+    assert compared >= {"ST-01", "ST-02", "ST-03", "ST-04"}
+    assert set(files["hand"]["not_compared"]) == {"ST-24"}
+    stitch = files["hand"]["areas"]["0061"]["options"]["Stitch"]
+    assert "no public code" in stitch["own"]
+    assert "ST-03" not in files["used"]["parts"]
+
+
+def test_the_facts_of_an_option_that_google_gives_out(monkeypatch):
+    now = marks.datetime(2026, 12, 31, tzinfo=marks.UTC)
+    given = {
+        "page": "x",
+        "newest_version": "1.9.0",
+        "newest_release": "2026-12-01",
+        "majors": [],
+        "releases_in_24_months": 9,
+    }
+    seen = {"name": "a:b", "source": {}, "newest_version": None, "newest_release": None, "marks": {"rhythm": 1}}
+    monkeypatch.setattr(marks, "one", lambda *_: seen)
+    monkeypatch.setattr(marks, "of_google_maven", lambda *_: given)
+    monkeypatch.setattr(marks, "marks", lambda row, *_: {"rhythm": row["releases_in_24_months"]})
+    monkeypatch.setattr(marks, "why_empty", lambda _: {})
+    part = {"registry": "Google Maven", "name": "a:b", "source": "x/y"}
+    found = tool.facts_of(part, {"fit": 4, "known": 4, "exit_days": 1}, now)
+    assert (found["version"], found["newest_release"], found["marks"]) == ("1.9.0", "2026-12-01", {"rhythm": 9})

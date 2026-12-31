@@ -55,6 +55,10 @@ def facts_of(part, option, now):
     """The facts and marks of one package that we do not use."""
     hand = {**part, "fit": option["fit"], "known": option["known"], "exit_days": option["exit_days"]}
     row = marks.one({"name": part["name"], "version": part.get("version"), "scope": "not used", "registry": part["registry"]}, hand, {part["name"]: brings(part["registry"], part["name"])}, now)
+    if part["registry"] == "Google Maven":  # Google gives it out there and not on GitHub
+        given = marks.of_google_maven(part["name"], now)
+        row.update({k: given[k] for k in ("newest_version", "newest_release", "majors", "releases_in_24_months")}, three_numbers=True)
+        row["marks"] = marks.marks(row, hand, now.date().isoformat())
     row["version"] = part.get("version") or row["newest_version"]
     row["empty"] = marks.why_empty(row)
     if "package" in row:  # one package may stand in two options, so its warnings are no own records here

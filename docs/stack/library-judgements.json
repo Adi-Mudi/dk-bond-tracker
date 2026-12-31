@@ -1,6 +1,6 @@
 {
  "id": "library-judgements",
- "version": "0.1.0-dev.10+records-kept-as-json",
+ "version": "0.1.0-dev.11+fixed-tools-have-scores",
  "date": "2026-12-31",
  "owner": "Claude (tech lead); the risk lines are read by the Developer",
  "rule": "What no public page can tell about the parts of docs/stack/stack-register.json. tools/stack/gen_library_marks.py adds the public facts and writes library-marks.json. fit and known: 1 (poor) to 5 (best); exit_days: days of work to replace the part, estimated. A bad mark (1 or 2) or a part closed by its makers needs the line risk. A part without a result of the OpenSSF says \"no safety score\" there and why we keep it. only_upkeep: a part without marks whose release days are read at Google Maven. elsewhere: questions are answered at another place, so the days on GitHub say nothing. on_the_page: what each part that reaches a page offers for writing from right to left, for large letters and for screen readers, with its source and the day of the reading; every other part of the app stands in draws_nothing.",
@@ -33,6 +33,17 @@
    "tools": "Flutter DevTools (debugger, profiler), widget tests, pictures of pages",
    "risk": "it comes with Flutter and cannot be replaced alone (ADR-0005)"
   },
+  "ST-04": {
+   "source": "drawdb-io/drawdb",
+   "help": "https://www.drawdb.app/",
+   "fit": 5,
+   "known": 5,
+   "exit_days": 3,
+   "job": "draws the picture of the database",
+   "unsafe": "none is needed: it runs only on this computer",
+   "tools": "it is a program for the computer: its check in the pipeline shows a fault of the picture",
+   "risk": "no safety score exists for it, and we use a beta, built on the computer from its public code. It only draws and never sees the data of the owner; the picture is plain JSON that other programs can read"
+  },
   "ST-05": {
    "source": "liquibase/liquibase",
    "help": "https://docs.liquibase.com/",
@@ -42,7 +53,8 @@
    "job": "checks the database changes on GitHub; the phone runs the same files with our own small runner",
    "unsafe": "dropAll deletes a database; we never call it, and it only sees a trial database",
    "tools": "it is a program for GitHub or the computer: its exit code and log show a fault",
-   "support_page": "liquibase"
+   "support_page": "liquibase",
+   "risk": "questions wait long for an answer. It runs only on GitHub and only sees a trial database; its files are plain SQL, and the phone runs them with our own small runner"
   },
   "ST-06": {
    "source": "python/cpython",
@@ -675,7 +687,6 @@
  },
  "without_marks": {
   "ST-03": "a hosted service of Google for drawing screens; no source and no package. A fixed tool of the Developer (ADR-0005)",
-  "ST-04": "a local copy that only draws the database picture; a fixed tool of the Developer (ADR-0005)",
   "ST-21": "it comes from Google together with Flutter and has no public page for questions; its version follows Flutter (ADR-0022)",
   "ST-24": "a setting, not a part of other people",
   "ST-25": "a setting, not a part of other people",
