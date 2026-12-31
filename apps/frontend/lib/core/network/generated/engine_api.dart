@@ -2,7 +2,7 @@
 // dart format off
 import 'package:app/core/network/api_client.dart';
 
-const contractVersion = '0.8.0-dev.2+a-change-names-its-version';
+const contractVersion = '0.8.0+a-change-names-its-version';
 
 /// All operations of the engine.
 class EngineApi {
