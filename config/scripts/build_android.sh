@@ -34,9 +34,10 @@ LOCK="$ROOT/apps/backend/requirements-android.lock"   # every package with its S
 flutter pub get --offline --enforce-lockfile || flutter pub get --enforce-lockfile   # saved packages first
 # "-r -r -r FILE" is the form of the serious_python manual: its own option -r is given twice, with the values "-r" and FILE
 # (both go to pip, which already runs with --only-binary :all: and the index pypi.flet.dev)
-MARK="$PWD/build/site-packages.done"; SUM="$(cat "$LOCK" pubspec.lock | sha256sum | cut -d' ' -f1)"
+MARK="$PWD/build/site-packages.done"; NO_TESTS=(--cleanup-package-files "**/test" --cleanup-package-files "**/tests")   # the test folders of the libraries stay out of the app
+SUM="$(cat "$LOCK" pubspec.lock <(echo "${NO_TESTS[@]}") | sha256sum | cut -d' ' -f1)"
 SKIP=(); if [ "$(cat "$MARK" 2>/dev/null)" = "$SUM" ]; then SKIP=(--skip-site-packages); else rm -f "$MARK"; fi   # same package list: keep the packages of the last build
-dart run serious_python:main package "$ENGINE" -p Android --compile-packages --cleanup-packages "${SKIP[@]}" -r -r -r "$LOCK"
+dart run serious_python:main package "$ENGINE" -p Android --compile-packages --cleanup-packages "${NO_TESTS[@]}" "${SKIP[@]}" -r -r -r "$LOCK"
 echo "$SUM" > "$MARK"
 # our own code, all but the start file main.py, goes into the app compiled, by the Python that compiled the packages; the line above made the folder new
 PYTHON="$(find build -path 'build/build_python_3.13.*/python/bin/python3' | sort -V | tail -1)"

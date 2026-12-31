@@ -5,10 +5,12 @@
   components   exactly the activities, services, receivers and providers of app_components
   shrunk       the Java code went through R8
   symbols      no debug symbols and no list that turns the code back into its names
+  tests        no test folder of a library: nothing runs it, and Tornado's holds texts that look like keys
 
 Usage: python3 -B config/scripts/check_built_app.py APP.apk ...     exit 1: the app must not be published
 """
 
+import io
 import json
 import re
 import struct
@@ -21,6 +23,7 @@ KINDS = ("activity", "activity-alias", "service", "receiver", "provider")
 NAME = 0x01010003  # the Android number of the attribute android:name
 STRINGS, IDS, START = 0x0001, 0x0180, 0x0102
 UTF8 = 0x100
+TEST_FOLDER = re.compile(r"(^|/)tests?/")
 SECRET_FILES = re.compile(r"(^|/)(mapping\.txt|[^/]*\.(map|symbols|sym|dbg|debug)|[^/]*\.dSYM(/.*)?)$")
 
 
@@ -93,6 +96,13 @@ def compare(what, found, listed):
     ]
 
 
+def tests_in(files):
+    """The test folders in the libraries of the engine (assets/sitepackages.zip and extract.zip)."""
+    packed = [one for one in files.namelist() if one.endswith(("/sitepackages.zip", "/extract.zip"))]
+    inside = [name for one in packed for name in zipfile.ZipFile(io.BytesIO(files.read(one))).namelist()]
+    return sorted({name[: found.end()] for name in inside if (found := TEST_FOLDER.search(name))})
+
+
 def problems(app, budget, register):
     out, size = [], app.stat().st_size
     if size > budget["limit_bytes"]:
@@ -106,6 +116,7 @@ def problems(app, budget, register):
             for one in files.namelist()
             if one.startswith("lib/") and one.endswith(".so") and has_debug_part(files.read(one))
         ]
+        out += [f"{one} is in the app: a test folder of a library" for one in tests_in(files)]
     if not any(b"~~R8{" in one for one in code):
         out.append("the Java code did not go through R8")
     asked = {name for element, name in manifest if element.startswith("uses-permission")}

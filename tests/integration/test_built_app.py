@@ -1,6 +1,7 @@
 """The look into the finished app: size, permissions, parts, shrunk code and debug symbols, each with a planted mistake."""
 
 import importlib.util
+import io
 import struct
 import zipfile
 from pathlib import Path
@@ -97,6 +98,28 @@ def test_debug_symbols_and_lists_of_names(tmp_path):
     assert "holds debug symbols" in found(app(tmp_path, lib__x86_64__libx_DOT_so=library(b".debug_info")))[0]
     assert "gives the names" in found(app(tmp_path, assets__mapping_DOT_txt=b"a -> b"))[0]
     assert "gives the names" in found(app(tmp_path, assets__app_DOT_symbols=b"a"))[0]
+
+
+def test_the_tests_of_a_library_stay_out(tmp_path):
+    def packed(*names):
+        libraries = io.BytesIO()
+        with zipfile.ZipFile(libraries, "w") as z:
+            for name in names:
+                z.writestr(name, b"")
+        return app(tmp_path, assets__sitepackages_DOT_zip=libraries.getvalue())
+
+    assert found(packed("tornado/web.pyc", "tornado/testing.pyc", "jinja2/tests.pyc", "werkzeug/test.pyc")) == []
+    assert found(packed("tornado/test/websocket_test.pyc", "tornado/test/a.pyc", "jsonschema/tests/b.pyc")) == [
+        "jsonschema/tests/ is in the app: a test folder of a library",
+        "tornado/test/ is in the app: a test folder of a library",
+    ]
+
+
+def test_the_build_leaves_the_test_folders_out():
+    script = (check.ROOT / "config/scripts/build_android.sh").read_text(encoding="utf-8")
+    line = next(one for one in script.splitlines() if one.startswith("dart run serious_python:main package"))
+    assert '"${NO_TESTS[@]}"' in line
+    assert '--cleanup-package-files "**/test" --cleanup-package-files "**/tests"' in script
 
 
 def test_code_that_was_not_shrunk(tmp_path):
