@@ -73,11 +73,11 @@ WORDS = ("title", "now", "missing", "change", "advice", "example")
 REPAIR_ROW = {"topic": "Topic", "today": "Today", "after": "After the repair", "advice": "My advice"}
 IN_WORK, DONE = "Approved, in work", "Done"
 TAB_WORDS = {"note", "extra", "stays", "corrected"}
-FINAL_WORDS = {"title", "lines", "repairs", "apart", "work", "decide", "people", "stays", "parts_at", "parts_note", "not_shown"}  # the last page of a main tab; its numbers are counted from the answers
+FINAL_WORDS = {"title", "lines", "repairs", "apart", "work", "decide", "people", "answers", "stays", "parts_at", "parts_note", "not_shown"}  # the last page of a main tab; its numbers are counted from the answers
 WORK_WORDS = {"line", "why", "points"}  # a row of the work that still runs; it goes away with its last open point
 LINE_WORDS = {"topic", "before", "wants", "changed", "points"}
 APPROVALS = ROOT / "docs/stack/part-approvals.json"
-PLACES = {"ci": "Only on GitHub", "build": "Only to build the app", "app": "In the app or its engine", "design": "Only for the design", "dev": "Only for our tests and checks"}
+PLACES = {"app": "In the app", "build": "Only to build the app", "dev": "Only for tests", "ci": "Only on GitHub", "design": "Only for the design"}
 LAST_WORDS = {"title", "groups", "needs", "advice"}  # the question after round 2; while it stands in the words, the page shows only this
 HARD = re.compile(
     r"\b(?:roots?|n/a|ADR|SBOM|commit\w*|workflows?|pull requests?|repositor\w+|branch\w*|merg\w+|script\w*|JSON|API|CI|lint\w*|schemas?|"
@@ -950,7 +950,7 @@ thead th{color:var(--soft);font-weight:600}.n{width:2.6rem;text-align:center}.t{
 
 FINAL_STYLE = """
 .four{display:flex;gap:1rem;flex-wrap:wrap}.four p{border:1px solid var(--line);padding:.5rem 1rem;margin:.6rem 0}.four b{display:block;font-size:1.9rem}
-.r{width:8rem}li{margin:.15rem 0}summary{cursor:pointer;font-weight:600}details{margin-top:2rem}
+.r{width:8rem}
 """.strip()
 
 
@@ -1003,15 +1003,18 @@ def final_problems(final, rows):
     out += [f"the work of line {one['line']}: {text}" for one in final["work"] for text in hard_words(one["why"])]
     if not 0 < final["repairs"] <= len(lines):
         out.append(f"repairs is the number of the last line that is a repair, 1 to {len(lines)}")
+    asked = len(final["decide"]) + len(final["people"])
+    out += [f"the answer {n} belongs to no question" for n in final["answers"] if not n.isdigit() or not 0 < int(n) <= asked]
+    out += [f"answer {n}: {text}" for n, said in final["answers"].items() for text in hard_words(said)]
     out += [f"a row of {name} has {size} cells" for name, size in (("decide", 4), ("people", 4), ("stays", 2)) if not all(len(row) == size and all(row) for row in final[name])]
     return out
 
 
 def waiting_parts():
-    """The parts of other people that still wait for the yes of the Developer, by the place where they are used."""
+    """The parts of other people that still wait for the yes of the Developer: name, what it does, and where it is used."""
     parts = load(APPROVALS)["parts"] if APPROVALS.exists() else {}
     waiting = {name: one for name, one in parts.items() if isinstance(one["approval"], str)}
-    return {title: [f"{name}: {one['job']}" for name, one in waiting.items() if one["where"] == place] for place, title in PLACES.items()}
+    return [(name, one["job"], title) for place, title in PLACES.items() for name, one in waiting.items() if one["where"] == place]
 
 
 def points_of(tab, found, wanted):
@@ -1026,15 +1029,19 @@ def final_page(final, rows):
     numbers = ((len(status), "points in all"), (good, "good"), (fits_not, "do not fit our app"), (len(status) - good - fits_not, "open"))
 
     def table(heads, lines):
-        head = "".join(f'<th class="{"n" if not one else "t" if one == "Topic" else "r" if one == "Result" else "c"}">{one}</th>' for one in heads)
+        head = "".join(f'<th class="{"n" if not one else "t" if one in ("Topic", "Part") else "r" if one == "Result" else "c"}">{one}</th>' for one in heads)
         return [f"<table><thead><tr>{head}</tr></thead><tbody>", *lines, "</tbody></table>"]
 
-    def questions(some, first):
-        return table(
+    def questions(title, some, first):
+        """The questions without an answer; every question keeps its number, because the Developer answers by number."""
+        waiting = [(n, one) for n, one in enumerate(some, first) if str(n) not in final["answers"]]
+        if not waiting:
+            return []
+        return [f"<h2>{title}</h2>"] + table(
             ("", "Topic", "Present", "The checklist wants", "My recommendation"),
             [
                 f'<tr><td class="n">{n}</td><th>{cell(a)}</th><td class="old">{cell(b)}</td><td class="new">{cell(c)}</td><td class="do">{cell(d)}</td></tr>'
-                for n, (a, b, c, d) in enumerate(some, first)
+                for n, (a, b, c, d) in waiting
             ],
         )
 
@@ -1049,7 +1056,8 @@ def final_page(final, rows):
     heads = ("", "Topic", "Before", "The checklist wants", "What we changed", "Result")
     work = [one for one in final["work"] if any(rows[point]["status"] in ("fail", "open") for point in one["points"])]
     parts = waiting_parts()
-    amount = sum(map(len, parts.values()))
+    asked = [*final["decide"], *final["people"]]
+    answered = [f'<tr><td class="n">{n}</td><th>{cell(one[0])}</th><td>{cell(final["answers"][str(n)])}</td></tr>' for n, one in enumerate(asked, 1) if str(n) in final["answers"]]
     out = [
         "<!DOCTYPE html>", '<html lang="en">', "<head>", '<meta charset="utf-8">', '<meta name="viewport" content="width=device-width, initial-scale=1">',
         f"<title>{cell(final['title'])}</title>", f"<style>{LAST_STYLE}\n{FINAL_STYLE}</style>", "</head>", "<body>", f"<h1>{cell(final['title'])}</h1>",
@@ -1057,18 +1065,18 @@ def final_page(final, rows):
         "<h2>What we changed</h2>", f"<p>{left[:repairs].count(0)} of {repairs} repairs are finished.</p>",
         *table(heads, made[:repairs]),
         *([f"<h2>{cell(final['apart'])}</h2>", *table(heads, made[repairs:])] if made[repairs:] else []),
-        "<h2>What you decide</h2>", *questions(final["decide"], 1),
-        "<h2>What needs other people or money</h2>", *questions(final["people"], len(final["decide"]) + 1),
+        *questions("What you decide", final["decide"], 1),
+        *questions("What needs other people or money", final["people"], len(final["decide"]) + 1),
+        *(["<h2>What you decided</h2>", *table(("", "Topic", "Your answer"), answered)] if answered else []),
         "<h2>What stays open, no question for you</h2>", *table(("Topic", "Why"), [f"<tr><th>{cell(a)}</th><td>{cell(b)}</td></tr>" for a, b in final["stays"]]),
     ]
     if work:
         out.append("<h2>Still in work, no question for you</h2>")
         out += table(("", "Topic", "Why"), [f'<tr><td class="n">{one["line"]}</td><th>{cell(final["lines"][one["line"] - 1]["topic"])}</th><td>{cell(one["why"])}</td></tr>' for one in work])
-    if amount:
-        out.append(f"<details><summary>The list of the {amount} parts (number {final['parts_at']})</summary>")
-        for title, names in parts.items():
-            out += [f"<h3>{cell(title)} ({len(names)})</h3>", "<ul>", *(f"<li>{cell(name)}</li>" for name in names), "</ul>"] if names else []
-        out.append(f"<p>{cell(final['parts_note'])}</p></details>")
+    if parts:
+        out.append(f"<h2>The list of the {len(parts)} parts (number {final['parts_at']})</h2>")
+        out += table(("", "Part", "What it does for us", "Where"), [f'<tr><td class="n">{n}</td><th>{cell(name)}</th><td>{cell(job)}</td><td>{where}</td></tr>' for n, (name, job, where) in enumerate(parts, 1)])
+        out.append(f"<p>{cell(final['parts_note'])}</p>")
     return "\n".join([*out, "</body>", "</html>", ""])
 
 
