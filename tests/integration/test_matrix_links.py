@@ -111,3 +111,13 @@ def test_a_planted_number_proves_no_requirement():
     assert {number: files & planted for number, files in found.items() if files & planted} == {}
     assert matrix.PLANTED <= set(matrix.TEST_EXEMPT)
     assert all((ROOT / name).is_file() for name in matrix.PLANTED)
+
+
+def test_the_outline_of_every_feature_can_be_made():
+    outline = load("docs/reviews/requirements/gen_feature_spec.py")
+    source = outline.load()
+    assert outline.check_all(source) == []
+    retired = next(number for number, row in source["inv"].items() if row["Status"] == "Retired")
+    said = outline.render(retired, source)
+    assert "| Status | Retired |" in said
+    assert outline.TODO not in said

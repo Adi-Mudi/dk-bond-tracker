@@ -16,7 +16,7 @@ import record_text as rt
 
 ROOT = Path(__file__).resolve().parents[3]
 P = lambda p: ROOT / p
-VERSION = "1.0.1+operations-from-the-list"
+VERSION = "1.0.2+retired-features-derive"
 TEMPLATE = "1.0.0"
 
 HEADER = ["Feature", "Spec version", "Status", "Template", "User story", "Page and design", "Contract", "Tables",
@@ -274,8 +274,9 @@ def render(fid, src, authored=None):
     a = authored or {}
     f = src["inv"][fid]
     d, r = derived(fid, src), ruled(fid, src)
-    head = {"Feature": f"{fid} {f['Feature Name']}", "Spec version": "0.1.0", "Status": "Draft-outline", "Template": TEMPLATE,
-            "User story": a.get("story", TODO), **d, "Glossary terms": a.get("terms", TODO),
+    retired = f["Status"] == "Retired"
+    head = {"Feature": f"{fid} {f['Feature Name']}", "Spec version": "0.1.0", "Status": "Retired" if retired else "Draft-outline", "Template": TEMPLATE,
+            "User story": a.get("story", TODO), **d, "Glossary terms": a.get("terms", "" if retired else TODO),
             "NFR": ", ".join(r["NFR"]) or "none", "Security": ", ".join(r["Security"]), "Interface": ", ".join(r["Interface"]) or "none",
             "Constraints": ", ".join(r["Constraints"]), "Owner": f["Owner"], "Drafted by": a.get("drafted", "AI (Claude) scaffold; the author checks every section"),
             "Outline approval": "pending", "Reviewer": a.get("reviewer", "pending"), "Content hash": ""}
@@ -291,6 +292,9 @@ def render(fid, src, authored=None):
         else:
             B.append(a.get(f"s{i}", PASS2_TEXT) + "\n")
     body = "\n".join(B)
+    if retired:   # nobody writes the open places of a retired feature
+        body = body.replace(TODO, "— (retired)")
+        head = {k: v.replace(TODO, "— (retired)") for k, v in head.items()}
     head["Content hash"] = hashlib.sha256(body.encode("utf-8")).hexdigest()
     lines = [f"# {fid} {f['Feature Name']}", "", "| | |", "|---|---|"] + [f"| {k} | {head[k]} |" for k in HEADER]
     return "\n".join(lines) + "\n\n" + body
