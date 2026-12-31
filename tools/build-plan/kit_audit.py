@@ -73,7 +73,8 @@ WORDS = ("title", "now", "missing", "change", "advice", "example")
 REPAIR_ROW = {"topic": "Topic", "today": "Today", "after": "After the repair", "advice": "My advice"}
 IN_WORK, DONE = "Approved, in work", "Done"
 TAB_WORDS = {"note", "extra", "stays", "corrected"}
-FINAL_WORDS = {"title", "lines", "decide", "people", "stays", "parts_at", "parts_note"}  # the last page of a main tab; its numbers are counted from the answers
+FINAL_WORDS = {"title", "lines", "repairs", "apart", "work", "decide", "people", "stays", "parts_at", "parts_note", "not_shown"}  # the last page of a main tab; its numbers are counted from the answers
+WORK_WORDS = {"line", "why", "points"}  # a row of the work that still runs; it goes away with its last open point
 LINE_WORDS = {"topic", "before", "wants", "changed", "points"}
 APPROVALS = ROOT / "docs/stack/part-approvals.json"
 PLACES = {"ci": "Only on GitHub", "build": "Only to build the app", "app": "In the app or its engine", "design": "Only for the design", "dev": "Only for our tests and checks"}
@@ -982,7 +983,9 @@ def last_page(last, answers):
 
 
 def is_final(final):
-    return isinstance(final, dict) and final.keys() == FINAL_WORDS and all(isinstance(one, dict) and one.keys() == LINE_WORDS for one in final["lines"])
+    if not isinstance(final, dict) or final.keys() != FINAL_WORDS:
+        return False
+    return all(isinstance(one, dict) and one.keys() == keys for name, keys in (("lines", LINE_WORDS), ("work", WORK_WORDS)) for one in final[name])
 
 
 def final_problems(final, rows):
@@ -995,6 +998,11 @@ def final_problems(final, rows):
     out += [f"{point} stands in more than one line" for point in sorted({p for p in named if named.count(p) > 1})]
     out += [f"{point} is no point of this main tab" for point in named if point not in rows]
     out += [f"{point} is open and stands in no line of the last page" for point, row in rows.items() if row["status"] in ("fail", "open") and point not in named]
+    lines = dict(enumerate(final["lines"], 1))
+    out += [f"the work of line {one['line']} names {point}, which is not in that line" for one in final["work"] for point in one["points"] if point not in lines.get(one["line"], {"points": []})["points"]]
+    out += [f"the work of line {one['line']}: {text}" for one in final["work"] for text in hard_words(one["why"])]
+    if not 0 < final["repairs"] <= len(lines):
+        out.append(f"repairs is the number of the last line that is a repair, 1 to {len(lines)}")
     out += [f"a row of {name} has {size} cells" for name, size in (("decide", 4), ("people", 4), ("stays", 2)) if not all(len(row) == size and all(row) for row in final[name])]
     return out
 
@@ -1037,18 +1045,25 @@ def final_page(final, rows):
             f'<tr><td class="n">{n}</td><th>{cell(line["topic"])}</th><td class="old">{cell(line["before"])}</td><td>{cell(line["wants"])}</td>'
             f'<td class="do">{cell(line["changed"])}</td><td class="{"old" if still else "new"}"><b>{result}</b></td></tr>'
         )
+    repairs = final["repairs"]
+    heads = ("", "Topic", "Before", "The checklist wants", "What we changed", "Result")
+    work = [one for one in final["work"] if any(rows[point]["status"] in ("fail", "open") for point in one["points"])]
     parts = waiting_parts()
     amount = sum(map(len, parts.values()))
     out = [
         "<!DOCTYPE html>", '<html lang="en">', "<head>", '<meta charset="utf-8">', '<meta name="viewport" content="width=device-width, initial-scale=1">',
         f"<title>{cell(final['title'])}</title>", f"<style>{LAST_STYLE}\n{FINAL_STYLE}</style>", "</head>", "<body>", f"<h1>{cell(final['title'])}</h1>",
         '<div class="four">' + "".join(f"<p><b>{number}</b> {cell(name)}</p>" for number, name in numbers) + "</div>",
-        "<h2>What we changed</h2>", f"<p>{left.count(0)} of {len(left)} lines are finished.</p>",
-        *table(("", "Topic", "Before", "The checklist wants", "What we changed", "Result"), made),
+        "<h2>What we changed</h2>", f"<p>{left[:repairs].count(0)} of {repairs} repairs are finished.</p>",
+        *table(heads, made[:repairs]),
+        *([f"<h2>{cell(final['apart'])}</h2>", *table(heads, made[repairs:])] if made[repairs:] else []),
         "<h2>What you decide</h2>", *questions(final["decide"], 1),
         "<h2>What needs other people or money</h2>", *questions(final["people"], len(final["decide"]) + 1),
         "<h2>What stays open, no question for you</h2>", *table(("Topic", "Why"), [f"<tr><th>{cell(a)}</th><td>{cell(b)}</td></tr>" for a, b in final["stays"]]),
     ]
+    if work:
+        out.append("<h2>Still in work, no question for you</h2>")
+        out += table(("", "Topic", "Why"), [f'<tr><td class="n">{one["line"]}</td><th>{cell(final["lines"][one["line"] - 1]["topic"])}</th><td>{cell(one["why"])}</td></tr>' for one in work])
     if amount:
         out.append(f"<details><summary>The list of the {amount} parts (number {final['parts_at']})</summary>")
         for title, names in parts.items():

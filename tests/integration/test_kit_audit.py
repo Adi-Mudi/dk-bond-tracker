@@ -331,17 +331,21 @@ class KitAudit(unittest.TestCase):
     def test_the_last_page_counts_every_line_from_the_answers(self):
         line = {"topic": "Checks", "before": "They have holes", "wants": "No holes", "changed": "Closed", "points": ["01-02-01 1.1"]}
         final = {"title": "The result", "lines": [line, line | {"topic": "Extra", "points": []}], "decide": [["A part", "Old", "New", "Take it"]], "people": [["A store", "None", "One", "A server"]], "stays": [["The past", "It is over"]], "parts_at": 1, "parts_note": "One goes."}
+        final |= {"repairs": 1, "apart": "Not a repair", "work": [{"line": 1, "why": "It is tried now", "points": ["01-02-01 1.1"]}], "not_shown": "a word for the record"}
         parts = {"x": {"job": "draws", "where": "app", "approval": "waits for the Developer"}, "y": {"job": "reads", "where": "app", "approval": {"by": "the Developer"}}}
         (self.tmp / "docs/stack").mkdir(parents=True, exist_ok=True)
         (self.tmp / "docs/stack/part-approvals.json").write_text(json.dumps({"parts": parts}), encoding="utf-8")
         self.must("words", "01", self.words_file(tab_words={"final": final}))
+        self.assertIn("1 of 1 repairs are finished", self.report())
+        self.assertNotIn("Still in work", self.report())
         self.change(lambda rows: rows[0].update({"status": "fail", "proof": [], "why": "nothing measures it"}))
         self.must("page")
         self.must("check")
         page = self.report()
-        for text in ("<b>1</b> open", "1 of 2 lines are finished", "<b>Open: 1 point</b>", "<b>Finished</b>", '<td class="n">2</td><th>A store</th>', "The list of the 1 parts (number 1)", "<li>x: draws</li>"):
+        for text in ("<b>1</b> open", "0 of 1 repairs are finished", "<h2>Not a repair</h2>", "<h2>Still in work, no question for you</h2>", "<th>Checks</th><td>It is tried now</td>", "<b>Open: 1 point</b>", "<b>Finished</b>", '<td class="n">2</td><th>A store</th>', "The list of the 1 parts (number 1)", "<li>x: draws</li>"):
             self.assertIn(text, page)
         self.assertNotIn("<li>y", page)
+        self.assertNotIn("a word for the record", page)
         for wrong, says in (
             ([line | {"points": []}], "01-02-01 1.1 is open and stands in no line"),
             ([line, line], "01-02-01 1.1 stands in more than one line"),
@@ -352,6 +356,10 @@ class KitAudit(unittest.TestCase):
             roots = self.tmp / HOME / "roots.json"
             data = json.loads(roots.read_text("utf-8"))
             data["tabs"]["01"]["final"] = final | {"lines": wrong}
+            roots.write_text(json.dumps(data), encoding="utf-8")
+            self.fails(says)
+        for change, says in (({"work": [{"line": 2, "why": "It runs", "points": ["01-02-01 1.1"]}]}, "which is not in that line"), ({"repairs": 9}, "repairs is the number of the last line")):
+            data["tabs"]["01"]["final"] = final | change
             roots.write_text(json.dumps(data), encoding="utf-8")
             self.fails(says)
         self.fails("the last page has", "words", "01", self.words_file(tab_words={"final": {"title": "x"}}))
