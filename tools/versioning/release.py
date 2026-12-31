@@ -236,16 +236,17 @@ def version_at(commit):
 
 
 def last_release(ref="HEAD"):
-    """The newest release on this branch and its version: the commit that brought a new version into CHANGELOG.md.
+    """The version on top of CHANGELOG.md and the commit that brought it; a line that was taken back again is no release.
     The title of a merge does not count, because a person may merge under any title."""
+    tag = version_at(ref)[0]
     changed = set(git("log", "--first-parent", "-m", "--format=%H", ref, "--", CHANGELOG).splitlines())
     for line in git("log", "--first-parent", "--format=%H %s", ref).splitlines():
         commit, _, subject = line.partition(" ")
         if subject.startswith(f"{RELEASE_PREFIX} finalize"):
             return commit, None
-        if commit in changed:
-            tag = version_at(commit)[0]
-            if tag and tag != version_at(f"{commit}^1")[0]:
+        if tag and commit in changed and version_at(commit)[0] == tag:
+            before = git("show", f"{commit}^1:{CHANGELOG}", check=False).splitlines()
+            if not any(line.startswith("## [") and line.endswith(f" — {tag}") for line in before):
                 return commit, tag
     return None, None
 

@@ -467,6 +467,13 @@ def self_test():
     return 1 if bad else 0
 
 
+def version_lines(before, now):
+    """Each version line of CHANGELOG.md becomes a tag that can never be deleted: only the version program writes one."""
+    old, new = (re.findall(r"(?m)^## \[\d.*$", text or "") for text in (before, now))
+    changed = sorted(set(old) ^ set(new))
+    return [f"CHANGELOG.md: only the version program writes a version line, not a change by hand: {one}" for one in changed]
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--base", default="origin/feat")
@@ -502,6 +509,8 @@ def main():
         versions, start = branch_versions(a.base, f), start_text(a.base, f)
         problems += check_history(f, versions) + check_start(f, read_version(start, f) if start else None, versions)
         problems += form_problem(f, git("show", f"{a.base}:{f}"), open(f, encoding="utf-8").read(), f in base_lined)
+    if not a.promotion:
+        problems += version_lines(git("show", f"{git('merge-base', a.base, 'HEAD').strip()}:CHANGELOG.md"), open("CHANGELOG.md", encoding="utf-8").read())
     for p in problems:
         print("::error::" + p if "GITHUB_ACTIONS" in __import__("os").environ else "ERROR " + p)
     print(f"version-check: {len(files)} versioned-file candidate(s) changed vs {a.base} · {len(problems)} problem(s)")

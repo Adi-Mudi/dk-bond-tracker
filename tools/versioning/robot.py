@@ -6,6 +6,8 @@ and tracking-check make the same release again from feat (release.py --is-releas
 
 Every run first finishes what an earlier one left: a version that stands in feat without its tag or its draft release gets
 them, and an old pull request of the robot is closed. So a stop at any place loses no version and gives no number twice.
+Only a version that this program made gets a tag, because a tag can never be deleted: the robot is its author, the program
+of the state before it makes the same number and the same files, and its asked checks are green. In doubt: red, no tag.
 Then the new release: the first commit is empty, because a pull request opened with the token of a job starts no checks;
 the second one is pushed with the key of the robot, and that push starts them. It goes in only when every asked check is
 green. When feat moved on, the next run makes the release anew, and this one ends without a fault.
@@ -24,11 +26,14 @@ import time
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-sys.path.insert(0, str(HERE))
+sys.path[:0] = [str(HERE), str(HERE.parents[1] / "config/scripts")]
+import check_green  # noqa: E402
 import release  # noqa: E402
 
 FEAT = "origin/feat"
 NAME = "version-robot-"
+ROBOT = "41898282+github-actions[bot]@users.noreply.github.com"   # release.yml signs its commits with it
+POLICY = HERE.parents[1] / "docs/source-policy.json"
 RECORDS = HERE.parents[1] / "config/scripts/check_records.py"
 TEXT = """The next version, written by the version program (tools/versioning/release.py). No person and no AI wrote these files:
 the checks make the same release again and compare every file.
@@ -53,6 +58,27 @@ def ask(*command):
         return None
 
 
+def doubts(commit):
+    """Why this version commit of feat was not surely made by the version program; empty: it was."""
+    parents = run("git", "log", "-1", "--format=%P", commit).split()
+    made = parents[1] if len(parents) == 2 else commit
+    if len(parents) not in (1, 2):
+        return ["it is no commit of a release"]
+    out = []
+    if run("git", "log", "-1", "--format=%ae", made) != ROBOT:
+        out.append("its author is not the robot")
+    if not release.is_release(parents[0], commit):
+        out.append("the version program makes another number or other files from the state before it")
+    if made != commit:   # the direct way pushes its commit itself: there the change before it was looked at (check_green.py)
+        names = check_green.needed(json.loads(POLICY.read_text(encoding="utf-8")))
+        pages = ask("api", "--paginate", "--slurp", f"repos/{{owner}}/{{repo}}/commits/{made}/check-runs?per_page=100") or []
+        runs = [one for page in pages for one in page["check_runs"] if one["name"] in names]
+        runs = [{**one, "conclusion": "neutral"} if one["conclusion"] == "skipped" else one for one in runs]   # as GitHub counts it
+        bad, waiting = check_green.problems([(made[:9], runs)], names)
+        out += bad + [f"{one}: not finished" for one in waiting]
+    return out
+
+
 def finish(folder, records=None):
     """The newest version of feat has its tag and its draft release, whoever merged it and wherever the robot stopped."""
     run("git", "fetch", "--tags", "origin", "+refs/heads/feat:refs/remotes/origin/feat")
@@ -60,7 +86,11 @@ def finish(folder, records=None):
     if not tag:
         return
     text = release.version_at(commit)[1]
-    if not run("git", "for-each-ref", f"refs/tags/{tag}"):
+    tagged = bool(run("git", "for-each-ref", f"refs/tags/{tag}"))
+    if not tagged and (why := doubts(commit)):
+        raise SystemExit(f"NO TAG: {commit[:9]} brought the version {tag} into {release.CHANGELOG}, but {'; '.join(why)}. "
+                         "A person looks: take the line back by a pull request, or repair the check and run this again")
+    if not tagged:
         run("git", "tag", "-a", tag, commit, "-m", f"{tag}\n\n{text}")
         run("git", "push", "origin", f"refs/tags/{tag}")
         print(f"tag {tag} made on {commit[:9]}")

@@ -154,7 +154,7 @@ class GitHub:
         self.store, self.folder, self.pulls, self.drafts = folder / "store.git", folder, {}, []
         self.runs = self.steps = 0
         self.stop_after = None
-        self.merge = "good"
+        self.merge, self.checks, self.said = "good", "success", ""
         subprocess.run(["git", "clone", "-q", "--bare", project, self.store], check=True)
 
     def git(self, *command):
@@ -203,6 +203,13 @@ class GitHub:
             self.drafts.append(command[2])
             return ""
         assert command[0] == "api"
+        if "check-runs" in command[-1]:
+            names = robot.check_green.needed(json.loads(robot.POLICY.read_text(encoding="utf-8")))
+            rows = [
+                {"id": n, "name": name, "status": "completed", "conclusion": self.checks}
+                for n, name in enumerate(names)
+            ]
+            return json.dumps([{"check_runs": rows}])
         return "\n".join(self.drafts)
 
     def one_run(self, monkeypatch, commit="feat"):
@@ -211,7 +218,7 @@ class GitHub:
         self.steps = 0
         place = self.folder / f"run-{self.runs}"
         subprocess.run(["git", "clone", "-q", self.store, place], check=True)
-        for key, value in (("user.name", "x"), ("user.email", "t@example.invalid"), ("advice.detachedHead", "false")):
+        for key, value in (("user.name", "x"), ("user.email", robot.ROBOT), ("advice.detachedHead", "false")):
             subprocess.run(["git", "config", key, value], cwd=place, check=True)
         subprocess.run(["git", "checkout", "-q", commit], cwd=place, check=True)
         monkeypatch.chdir(place)
@@ -239,6 +246,24 @@ class GitHub:
             return robot.main(["--records", str(records), "--minutes", "1"]) == 0
         except Stop:
             return False
+        except SystemExit as word:
+            self.said = str(word)
+            return False
+
+    def brought(self, edit, author, merge=True):
+        """A commit that brings a version into feat: edit writes the files in a fresh copy."""
+        self.runs += 1
+        place = self.folder / f"brought-{self.runs}"
+        subprocess.run(["git", "clone", "-q", self.store, place], check=True)
+        who = ("-c", "user.name=x", "-c", f"user.email={author}")
+        edit(place)
+        steps = [["switch", "-qc", "work"], ["add", "-A"], [*who, "commit", "-qm", "chore(release): x"]]
+        steps += [
+            ["switch", "-q", "feat"],
+            [*who, "merge", "-q", "--no-ff" if merge else "--ff-only", "-m", "chore(release): x", "work"],
+        ]
+        for command in [*steps, ["push", "-q", "origin", "HEAD:feat"]]:
+            subprocess.run(["git", *command], cwd=place, check=True)
 
     def change(self, number):
         """A person merges the next change."""
@@ -268,7 +293,8 @@ class GitHub:
         tags = self.git("for-each-ref", "--format=%(refname:short)", "refs/tags").splitlines()
         assert sorted(tags) == sorted(names) == sorted(self.drafts)
         for tag in tags:
-            assert self.git("show", f"{tag}:CHANGELOG.md").count(f"— {tag}\n") == 1
+            lines = self.git("show", f"{tag}:CHANGELOG.md").splitlines()
+            assert sum(line.endswith(f"— {tag}") for line in lines) == 1
         assert [n for n, p in self.pulls.items() if p["state"] == "OPEN"] == []
         return numbers
 
@@ -317,6 +343,95 @@ def test_a_merge_without_an_answer_and_a_merge_by_a_person_get_their_tag(github,
     github.merge = how
     assert github.one_run(monkeypatch)
     assert github.proof() == ["1.1.0", "1.0.0"]
+
+
+def program(place, *words):
+    """What the version program writes, without a commit."""
+    assert release(place, "--apply", "--since-release", "--stage-only", *words).returncode == 0
+
+
+def heading(old, new):
+    def edit(place):
+        file = place / "CHANGELOG.md"
+        text = file.read_text(encoding="utf-8")
+        assert old in text
+        file.write_text(text.replace(old, new, 1), encoding="utf-8")
+
+    return edit
+
+
+def by_hand(place):
+    heading("## [1.0.0]", "## [9.9.9] - 2027-02-02 — 9.9.9+written-by-hand\n\n## [1.0.0]")(place)
+
+
+def wrong_number(place):
+    program(place)
+    heading("## [1.1.0]", "## [1.2.0]")(place)
+    heading("— 1.1.0+", "— 1.2.0+")(place)
+
+
+def one_file_more(place):
+    program(place)
+    (place / "more.py").write_text("x = 1\n", encoding="utf-8")
+
+
+@pytest.mark.parametrize("merge", [True, False])
+@pytest.mark.parametrize(
+    ("edit", "author", "word"),
+    [
+        (by_hand, "t@example.invalid", "author is not the robot"),
+        (by_hand, robot.ROBOT, "another number or other files"),
+        (heading("1.0.0+first-form", "1.0.0+a-nicer-name"), robot.ROBOT, "another number or other files"),
+        (wrong_number, robot.ROBOT, "another number or other files"),
+        (one_file_more, robot.ROBOT, "another number or other files"),
+        (program, "t@example.invalid", "author is not the robot"),
+    ],
+)
+def test_only_a_version_of_the_program_gets_a_tag(github, monkeypatch, edit, author, word, merge):
+    """A tag can never be deleted, so in doubt the robot stops red."""
+    github.brought(edit, author, merge)
+    assert not github.one_run(monkeypatch)
+    assert "NO TAG" in github.said
+    assert word in github.said
+    assert github.git("for-each-ref", "--format=%(refname:short)", "refs/tags") == "1.0.0+first-form"
+    assert github.drafts == ["1.0.0+first-form"]
+
+
+@pytest.mark.parametrize("merge", [True, False])
+def test_a_version_of_the_program_without_its_tag_is_finished(github, monkeypatch, merge):
+    github.brought(program, robot.ROBOT, merge)
+    assert github.one_run(monkeypatch), github.said
+    assert github.proof() == ["1.1.0", "1.0.0"]
+
+
+def test_a_red_check_of_the_version_stops_its_tag(github, monkeypatch):
+    github.brought(program, robot.ROBOT)
+    github.checks = "failure"
+    assert not github.one_run(monkeypatch)
+    assert "failure in" in github.said
+    assert github.drafts == ["1.0.0+first-form"]
+
+
+def test_a_version_line_taken_back_opens_the_way_again(github, monkeypatch):
+    github.brought(by_hand, "t@example.invalid")
+    github.brought(heading("## [9.9.9] - 2027-02-02 — 9.9.9+written-by-hand\n\n", ""), "t@example.invalid")
+    assert github.one_run(monkeypatch), github.said
+    assert github.proof() == ["1.1.0", "1.0.0"]
+
+
+@pytest.mark.parametrize(
+    ("edit", "ends"),
+    [(by_hand, 1), (heading("+first-form\n", "+a-nicer-name\n"), 1), (heading("# Changelog", "# Changes"), 0)],
+)
+def test_a_normal_change_may_not_touch_a_version_line(copy, edit, ends):
+    """It is refused in its pull request already, so feat never gets such a line."""
+    folder, git, _ = copy
+    edit(folder)
+    git("commit", "-qam", "docs: change the list of versions")
+    words = [sys.executable, "-B", "tools/versioning/check_versions.py", "--base", "base"]
+    out = subprocess.run(words, cwd=folder, capture_output=True, text=True, check=False)
+    assert ("only the version program writes" in out.stdout) == bool(ends), out.stdout
+    assert out.returncode == ends
 
 
 def test_when_feat_moves_on_the_run_ends_without_a_fault_and_an_old_run_makes_nothing(github, monkeypatch):
