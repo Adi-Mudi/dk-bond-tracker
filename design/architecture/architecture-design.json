@@ -3,9 +3,9 @@
  "kind": "architecture_description",
  "title": "DK Bond Tracker — system architecture description",
  "version": "0.7.0",
- "versionStage": "dev.6",
- "versionNote": "records-kept-as-json",
- "updatedOn": "2026-12-31",
+ "versionStage": "dev.8",
+ "versionNote": "https-in-the-contract",
+ "updatedOn": "2027-01-01",
  "date": "2026-12-17",
  "author": "PM (Claude)",
  "owner": "the Developer (Adi-Mudi) — architecture owner",
@@ -15,7 +15,7 @@
   "frame": {
    "entity_of_interest": "DK Bond Tracker — the Android app (Flutter shell + embedded Python engine + SQLite) on the owner's phone, with the outside systems it reaches.",
    "purpose": "Describe the whole system around the four core designs (front end, contract, database, back end): which parts exist, where they run, how they talk, why, and which quality goals shape them — the map an implementer reads first.",
-   "summary": "DK Bond Tracker lets one individual investor in India track bond holdings, monthly payouts, goals and alerts on their own phone. Everything runs on the device: a Flutter app shell talks over loopback HTTP to a Python engine that owns a SQLite database and fetches public bond facts. There is no server, no account and no data leaving the phone except optional Gmail mail and public-source reads."
+   "summary": "DK Bond Tracker lets one individual investor in India track bond holdings, monthly payouts, goals and alerts on their own phone. Everything runs on the device: a Flutter app shell talks over loopback HTTPS to a Python engine that owns a SQLite database and fetches public bond facts. There is no server, no account and no data leaving the phone except optional Gmail mail and public-source reads."
   },
   "scope_in": [
    "the app on the phone: Flutter shell, Python engine, SQLite database, log folder, secure storage",
@@ -316,7 +316,7 @@
    "adr": "ADR-AR-0001 (batch 4) · ADR-BE-0008"
   },
   {
-   "choice": "Loopback HTTP API between shell and engine, secured by a per-start nonce; Google sign-in with PKCE",
+   "choice": "Loopback HTTPS API between shell and engine, secured by a per-start nonce; Google sign-in with PKCE",
    "adr": "ADR-BE-0006 · contracts/api_style_selection.json"
   },
   {
@@ -722,7 +722,7 @@
      "name": "Engine",
      "technology": "Python 3.13 in serious_python (ADR-BE-0008)",
      "responsibility": "local API (contract 0.5.0): business rules, single DB writer, gateways to sources / Google / GitHub, job door, logging",
-     "address": "http://127.0.0.1:5000 (loopback only)",
+     "address": "https://127.0.0.1:5000 (loopback only)",
      "deployable": "partly: ships in the same APK"
     },
     {
@@ -754,7 +754,7 @@
      "deployable": "platform-managed"
     }
    ],
-   "deploy_unit": "the shell and the engine are separate runtimes (Dart VM and CPython) with a network edge (loopback HTTP) and separate technology, so they are drawn as two containers; they are not independently deployable — both ship in one signed APK and are installed together (ADR-BE-0008). bonds.db, the log folder and the Keystore entries are data stores created on the device. The job door is a thread inside the engine, so it is listed as an engine component, not a container.",
+   "deploy_unit": "the shell and the engine are separate runtimes (Dart VM and CPython) with a network edge (loopback HTTPS) and separate technology, so they are drawn as two containers; they are not independently deployable — both ship in one signed APK and are installed together (ADR-BE-0008). bonds.db, the log folder and the Keystore entries are data stores created on the device. The job door is a thread inside the engine, so it is listed as an engine component, not a container.",
    "worker": "background jobs run on the engine's job door: one job thread, separate from the request threads, never in the request path; resource limits: one job at a time, per-job timeouts (async-catalog: 30 s … 5 min); not a separate container — one process per app (ADR-BE-0005, 0008).",
    "data_owners": [
     {

@@ -2,9 +2,13 @@ openapi: 3.1.1
 jsonSchemaDialect: https://spec.openapis.org/oas/3.1/dialect/base
 info:
   title: DK Bond Tracker — JSON API
-  version: 0.8.0-dev.2+a-change-names-its-version
-  description: 'Layer-1 contract: the future JSON API that the Flutter app (consumer) calls over loopback HTTP.
+  version: 0.9.0-dev.2+https-words-approved
+  description: 'Layer-1 contract: the future JSON API that the Flutter app (consumer) calls over loopback HTTPS.
     Contract-first — written before the JSON API wave implements it.
+
+
+    - v0.9.0 (2026-12-31, CR-API-35, breaking, PROVISIONAL): the address is https://127.0.0.1:{port}. No operation and no
+    field changed.
 
 
     - v0.8.0 (2026-12-31, CR-API-34, breaking): updateBond needs If-Match (400 without it; the app always sends it). An
@@ -45,7 +49,7 @@ info:
 
     - Error shape = shared-conventions Problem (single shape, no internals).
 
-    - Transport: loopback HTTP (SEC-18). The IF-P1 / IF-SW-003 bridge decision is closed (HTTP loopback, decided
+    - Transport: loopback HTTPS (SEC-18, ADR-0068). The IF-P1 / IF-SW-003 bridge decision is closed (loopback, decided
     2026-12-05, AGENTS.md IF-P1); Layer 1 transport + security scheme re-open only if a non-HTTP bridge is ever
     chosen (IR.7).
 
@@ -100,9 +104,11 @@ info:
     application/problem+json.
 
     - Transport and response headers (api-detail 6.11, auth-detail 6.5 / 6.9, batch 4 of the contract checklist):
-    HTTPS is not used: the engine binds to 127.0.0.1 only, traffic never leaves the phone (catalog EX-7). Every
+    HTTPS with TLS 1.3 only; the engine binds to 127.0.0.1 only. The phone makes a new certificate for 127.0.0.1
+    before each start, and the app trusts only this one (ADR-0068). Every
     response carries Cache-Control: no-store, X-Content-Type-Options: nosniff and X-Frame-Options: DENY; HSTS
-    is not sent (ignored over plain HTTP). No CORS: no Access-Control-* header is ever sent and OPTIONS preflight
+    is not sent (the engine has no plain HTTP address, and no browser calls it). No CORS: no Access-Control-* header is
+    ever sent and OPTIONS preflight
     is not answered, so a browser page can neither read a response nor send X-DKBT-Nonce (api_style_selection
     1.8). Every 401 carries WWW-Authenticate: DKBT-Nonce (RFC 9110 11.6.1).
 
@@ -124,7 +130,7 @@ info:
   x-consumers:
   - Flutter Android app (bundled in the same APK; catalog.json CT-1)
 servers:
-- url: http://127.0.0.1:{port}
+- url: https://127.0.0.1:{port}
   variables:
     port:
       default: '5000'

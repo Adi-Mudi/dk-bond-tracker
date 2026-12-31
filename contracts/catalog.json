@@ -2,7 +2,7 @@
  "id": "dk-bond-tracker-contract-catalog",
  "kind": "contract_catalog",
  "title": "DK Bond Tracker — contract catalog, inventory and exceptions register",
- "version": "0.1.9-dev.7+highest-amount-and-version-of-a-change",
+ "version": "0.1.9-dev.9+https-in-the-contract",
  "status": "draft — contract checklist audit batch 1 (Overview); approval PROVISIONAL (Developer's delegation), final sign-off pending",
  "date": "2026-12-16",
  "owner": "Developer (contract owner; approves every contract change) — CODEOWNERS /contracts/ @Adi-Mudi",
@@ -154,7 +154,7 @@
    "from": "Flutter app",
    "to": "engine HTTP API",
    "contract": "CT-1",
-   "transport": "HTTP loopback 127.0.0.1:{port} + X-DKBT-Nonce",
+   "transport": "HTTPS loopback 127.0.0.1:{port} (TLS 1.3, a new certificate at each start) + X-DKBT-Nonce",
    "initiator": "app (request / response)",
    "sync": "synchronous — one user waits on one screen; long work is a user-started fetch with a spinner (ADR-BE-0004)",
    "data": "Bond, BondDetail, Payment, Goal, Alert, Prefs, DashboardSummary, PortfolioMatrix, Lookup, SearchPage, SyncResult, About, Problem",
@@ -440,7 +440,7 @@
   {
    "id": "EX-7",
    "rule": "Overview 3.3 — servers per environment, with variables",
-   "waiver": "one environment only: the engine runs on the phone; servers[0] is http://127.0.0.1:{port} with the port variable (default 5000, DKBT_PORT); no staging or production server exists",
+   "waiver": "one environment only: the engine runs on the phone; servers[0] is https://127.0.0.1:{port} with the port variable (default 5000, DKBT_PORT); no staging or production server exists",
    "owner": "Developer",
    "expiry": "re-open if a second environment (staging or a server) is added; reviewed each release"
   },

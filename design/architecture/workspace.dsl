@@ -35,7 +35,7 @@ workspace "DK Bond Tracker" "A personal, local-first Android app that tracks one
         developer = person "Developer" "PER-02: Builds, signs and releases the APK; reads logs over USB; the same person as the owner." "Person"
 
         owner -> dkbt.shell "Unlocks, reads, records" "Touch"
-        dkbt.shell -> dkbt.engine "Calls the API (nonce header, request id, ETag / If-Match)" "JSON over HTTP, loopback"
+        dkbt.shell -> dkbt.engine "Calls the API (nonce header, request id, ETag / If-Match)" "JSON over HTTPS, loopback"
         dkbt.engine -> dkbt.db "Reads and writes (one writer, transactions)" "sqlite3"
         dkbt.engine -> dkbt.logs "Writes log lines and the daily metrics summary" "File append" "Async"
         dkbt.shell -> dkbt.logs "Writes shell log lines" "File append" "Async"

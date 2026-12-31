@@ -128,7 +128,7 @@ void main() {
     tester,
   ) async {
     await open(tester);
-    expect(version, startsWith('0.8.0'));
+    expect(version, startsWith('0.9.0'));
     await ask(tester, known, find.text('Found'));
     expect(
       find.textContaining('WELSPUN AUNTA-SIMARIA PROJECT PRIVATE LIMITED'),
