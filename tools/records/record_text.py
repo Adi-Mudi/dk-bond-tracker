@@ -367,7 +367,7 @@ def dump(record):
     for name, value in record.items():
         if name == "blocks":
             out.append(' "blocks": [\n' + ",\n".join(map(block, value)) + "\n ]")
-        elif name == "rows":
+        elif name in ("rows", "libraries"):
             out.append(" " + many(name, value, " "))
         else:
             out.append(f" {flat(name)}: {flat(value)}")

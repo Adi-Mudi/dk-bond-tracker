@@ -13,7 +13,7 @@ import java.security.Signature
 import java.security.spec.ECGenParameterSpec
 
 /**
- * A new key and a certificate for 127.0.0.1, for one start of the engine (ADR-0065). Android makes the key and the
+ * A new key and a certificate for 127.0.0.1, for one start of the engine (ADR-0068). Android makes the key and the
  * signature; only the form around them (X.509, RFC 5280) is written here. The engine reads the file once and deletes it.
  */
 object EngineIdentity {
