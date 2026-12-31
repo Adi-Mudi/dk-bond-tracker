@@ -29,8 +29,10 @@ jobs:
       - name: Checker self-test
         run: python3 tools/versioning/check_versions.py --self-test
       - name: Is it exactly the release of the version program?
-        id: robot   # the program of the base makes the release again and compares every file; a changed letter makes it a normal change
-        run: if python3 -B tools/versioning/release.py --is-release "$BASE"; then echo release=true >> "$GITHUB_OUTPUT"; fi
+        id: robot   # the program of the base compares every file, never the one of this change; a changed letter makes it a normal change
+        run: |
+          git worktree add -q --detach "$RUNNER_TEMP/base" "$BASE"
+          if python3 -B "$RUNNER_TEMP/base/tools/versioning/release.py" --is-release "$BASE"; then echo release=true >> "$GITHUB_OUTPUT"; fi
       - name: Versioned documents changed in this pull request
         env:
           RELEASE: ${{ steps.robot.outputs.release }}   # a release takes "-dev.N" away: only the end state is checked

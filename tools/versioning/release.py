@@ -229,17 +229,30 @@ def finalize(before):
     return done
 
 
-def last_release():
-    """The newest release on this branch; its document versions are the released ones."""
-    for line in git("log", "--first-parent", "--format=%H %s").splitlines():
+def version_at(commit):
+    """The newest version in CHANGELOG.md of that commit, with its text."""
+    found = re.search(r"^## \[\d[^\n]* — (\S+)$.*?(?=^## \[|\Z)", git("show", f"{commit}:{CHANGELOG}", check=False), re.M | re.S)
+    return (found[1], found[0].strip()) if found else (None, "")
+
+
+def last_release(ref="HEAD"):
+    """The newest release on this branch and its version: the commit that brought a new version into CHANGELOG.md.
+    The title of a merge does not count, because a person may merge under any title."""
+    changed = set(git("log", "--first-parent", "-m", "--format=%H", ref, "--", CHANGELOG).splitlines())
+    for line in git("log", "--first-parent", "--format=%H %s", ref).splitlines():
         commit, _, subject = line.partition(" ")
-        if re.match(re.escape(RELEASE_PREFIX) + r" (\d|finalize)", subject):
-            return commit
-    return None
+        if subject.startswith(f"{RELEASE_PREFIX} finalize"):
+            return commit, None
+        if commit in changed:
+            tag = version_at(commit)[0]
+            if tag and tag != version_at(f"{commit}^1")[0]:
+                return commit, tag
+    return None, None
 
 
 def is_release(base, head):
-    """Does head hold exactly what this program makes from base? The program of base is asked, so nobody can bend it."""
+    """Does head hold exactly what this program makes from base? The program of base makes it. The checks also
+    start this comparison from the base (version-check.yml, tracking-check.yml), so a change of this file cannot judge itself."""
     written = re.search(r"^## \[\d+\.\d+\.\d+\] - (\d{4}-\d{2}-\d{2})", git("show", f"{head}:{CHANGELOG}", check=False), re.M)
     if not written:
         return False
@@ -339,7 +352,7 @@ def main():
         return 0 if found else 1
     finalized = []
     if a.apply:
-        before = last_release() if a.since_release else a.before if a.before and set(a.before) != {"0"} else (git("rev-parse", "HEAD^1", check=False) or None)
+        before = last_release()[0] if a.since_release else a.before if a.before and set(a.before) != {"0"} else (git("rev-parse", "HEAD^1", check=False) or None)
         finalized = finalize(before)
         for path, old, new in finalized:
             print(f"finalized {path}: {old} -> {new}")

@@ -68,7 +68,7 @@ def release(folder, *words):
 
 
 def made(folder):
-    out = release(folder, "--apply", "--since-release", "--no-tag", "--notes-file", str(folder.parent / "notes.md"))
+    out = release(folder, "--apply", "--since-release", "--no-tag")
     assert out.returncode == 0, out.stderr
 
 
@@ -103,6 +103,29 @@ def test_a_change_with_the_title_of_a_release_is_none(copy):
     assert release(folder, "--is-release", "HEAD").returncode == 1
 
 
+def test_a_change_of_the_program_cannot_judge_itself(copy):
+    """The checks start the comparison from the base, so a program that always says yes is not asked."""
+    folder, git, write = copy
+    file = folder / "tools/versioning/release.py"
+    text = file.read_text(encoding="utf-8").replace(
+        "def is_release(base, head):", "def is_release(base, head):\n    return True\n", 1
+    )
+    write("tools/versioning/release.py", text, "chore(release): 1.1.0+x")
+    assert release(folder, "--is-release", "base").returncode == 0  # its own word
+    git("worktree", "add", "-q", "--detach", str(folder.parent / "base"), "base")
+    program = folder.parent / "base/tools/versioning/release.py"
+    asked = subprocess.run(
+        [sys.executable, "-B", program, "--is-release", "base"], cwd=folder, capture_output=True, check=False
+    )
+    assert asked.returncode == 1
+    for name in ("version-check", "tracking-check"):
+        steps = next(
+            iter(yaml.safe_load((ROOT / f".github/workflows/{name}.yml").read_text(encoding="utf-8"))["jobs"].values())
+        )["steps"]
+        code = next(step["run"] for step in steps if step.get("id") == "robot")
+        assert 'python3 -B "$RUNNER_TEMP/base/tools/versioning/release.py" --is-release' in code
+
+
 def say(state="BLOCKED", waited=0, opened="OPEN", **checks):
     return robot.decide(
         {"state": opened, "mergeStateStatus": state}, [{"name": n, "bucket": b} for n, b in checks.items()], waited
@@ -114,9 +137,199 @@ def test_the_robot_merges_only_when_github_lets_it():
     assert say(test="pending") == say() == say("UNKNOWN") == say(test="pass") == "wait"
     assert "red: test" in say(test="fail", code="pass")
     assert "red: test" in say("CLEAN", test="cancel")
-    assert "moved on" in say("BEHIND", test="pass")
+    assert say("BEHIND", test="pass") == say("DIRTY", test="fail") == "moved"
+    assert say(opened="MERGED", test="pending") == "merged"
     assert "closed" in say(opened="CLOSED")
     assert "rules of the branch" in say(test="pass", waited=11)
+
+
+class Stop(BaseException):
+    """The computer of the robot goes away: nothing after it runs, not even the cleaning up."""
+
+
+class GitHub:
+    """A false GitHub over a real Git store: pull requests, their merge, releases."""
+
+    def __init__(self, folder, project):
+        self.store, self.folder, self.pulls, self.drafts = folder / "store.git", folder, {}, []
+        self.runs = self.steps = 0
+        self.stop_after = None
+        self.merge = "good"
+        subprocess.run(["git", "clone", "-q", "--bare", project, self.store], check=True)
+
+    def git(self, *command):
+        return subprocess.run(
+            ["git", *command], cwd=self.store, capture_output=True, text=True, check=True
+        ).stdout.strip()
+
+    def take_in(self, number, title):
+        pull = self.pulls[number]
+        head, feat = self.git("rev-parse", pull["head"]), self.git("rev-parse", "feat")
+        who = ("-c", "user.name=x", "-c", "user.email=t@example.invalid")
+        merge = self.git(*who, "commit-tree", f"{head}^{{tree}}", "-p", feat, "-p", head, "-m", title)
+        self.git("update-ref", "refs/heads/feat", merge)
+        pull["state"] = "MERGED"
+
+    def gh(self, *command):
+        what = command[:2]
+        if what == ("pr", "list"):
+            rows = [
+                {"number": n, "headRefName": p["head"], "isCrossRepository": False}
+                for n, p in self.pulls.items()
+                if p["state"] == "OPEN"
+            ]
+            return json.dumps(rows)
+        if what == ("pr", "create"):
+            self.pulls[len(self.pulls) + 1] = {"head": command[command.index("--head") + 1], "state": "OPEN"}
+            return f"https://github.invalid/pull/{len(self.pulls)}"
+        if what == ("pr", "view"):
+            pull = self.pulls[int(command[2])]
+            if self.merge == "person" and pull["state"] == "OPEN":
+                self.take_in(int(command[2]), "Merge pull request #1 from x/y")
+            return json.dumps(
+                {"state": pull["state"], "mergeStateStatus": "BEHIND" if self.merge == "moved" else "CLEAN"}
+            )
+        if what == ("pr", "checks"):
+            return json.dumps([{"name": "test", "bucket": "pass"}])
+        if what == ("pr", "merge"):
+            self.take_in(int(command[2]), command[command.index("--subject") + 1])
+            return "" if self.merge == "good" else "502"
+        if what == ("pr", "close"):
+            self.pulls[int(command[2])]["state"] = "CLOSED"
+            return ""
+        if what == ("release", "create"):
+            assert self.git("for-each-ref", f"refs/tags/{command[2]}"), "a draft without its tag"
+            assert Path(command[command.index("--notes-file") + 1]).read_text(encoding="utf-8").startswith("## [")
+            self.drafts.append(command[2])
+            return ""
+        assert command[0] == "api"
+        return "\n".join(self.drafts)
+
+    def one_run(self, monkeypatch, commit="feat"):
+        """The robot in a fresh copy, as each run on GitHub has it. True when it came to its end."""
+        self.runs += 1
+        self.steps = 0
+        place = self.folder / f"run-{self.runs}"
+        subprocess.run(["git", "clone", "-q", self.store, place], check=True)
+        for key, value in (("user.name", "x"), ("user.email", "t@example.invalid"), ("advice.detachedHead", "false")):
+            subprocess.run(["git", "config", key, value], cwd=place, check=True)
+        subprocess.run(["git", "checkout", "-q", commit], cwd=place, check=True)
+        monkeypatch.chdir(place)
+        monkeypatch.setenv("GITHUB_RUN_ID", str(self.runs))
+        monkeypatch.setenv("GITHUB_RUN_ATTEMPT", "1")
+        monkeypatch.delenv("GITHUB_OUTPUT", raising=False)
+        real = RUN
+
+        def run(*command, check=True):
+            if str(robot.RECORDS) in command:
+                Path(command[-1]).write_text("the list", encoding="utf-8")
+                answer = ""
+            else:
+                answer = self.gh(*command[1:]) if command[0] == "gh" else real(*command, check=check)
+            self.steps += 1
+            if self.steps == self.stop_after:
+                raise Stop
+            return answer
+
+        monkeypatch.setattr(robot, "run", run)
+        monkeypatch.setattr(robot.time, "sleep", lambda _: None)
+        records = self.folder / "records.md"
+        records.write_text("the list", encoding="utf-8")
+        try:
+            return robot.main(["--records", str(records), "--minutes", "1"]) == 0
+        except Stop:
+            return False
+
+    def change(self, number):
+        """A person merges the next change."""
+        place = self.folder / f"change-{number}"
+        subprocess.run(["git", "clone", "-q", self.store, place], check=True)
+        (place / f"{number}.txt").write_text("x", encoding="utf-8")
+        for command in (
+            ["add", "-A"],
+            [
+                "-c",
+                "user.name=x",
+                "-c",
+                "user.email=t@example.invalid",
+                "commit",
+                "-qm",
+                f"fix: repair number {number} of the list",
+            ],
+            ["push", "-q", "origin", "HEAD:feat"],
+        ):
+            subprocess.run(["git", *command], cwd=place, check=True)
+
+    def proof(self):
+        """Every version stands once in CHANGELOG.md, has one tag on the commit that brought it, and one draft."""
+        versions = re.findall(r"(?m)^## \[(\S+)\] .* — (\S+)$", self.git("show", "feat:CHANGELOG.md"))
+        numbers, names = [v[0] for v in versions], [v[1] for v in versions]
+        assert len(set(numbers)) == len(numbers), names
+        tags = self.git("for-each-ref", "--format=%(refname:short)", "refs/tags").splitlines()
+        assert sorted(tags) == sorted(names) == sorted(self.drafts)
+        for tag in tags:
+            assert self.git("show", f"{tag}:CHANGELOG.md").count(f"— {tag}\n") == 1
+        assert [n for n, p in self.pulls.items() if p["state"] == "OPEN"] == []
+        return numbers
+
+
+RUN = robot.run
+
+
+@pytest.fixture
+def github(copy, tmp_path_factory):
+    folder, git, _ = copy
+    git("tag", "-a", "1.0.0+first-form", "base~1", "-m", "first")
+    out = GitHub(tmp_path_factory.mktemp("github"), folder)
+    out.drafts.append("1.0.0+first-form")
+    return out
+
+
+def test_a_whole_run_makes_one_release(github, monkeypatch):
+    assert github.one_run(monkeypatch)
+    assert github.proof() == ["1.1.0", "1.0.0"]
+    assert github.one_run(monkeypatch)  # nothing new: nothing happens
+    assert github.proof() == ["1.1.0", "1.0.0"]
+
+
+@pytest.mark.parametrize("part", range(4))
+def test_a_stop_after_any_step_loses_no_version_and_gives_no_number_twice(copy, tmp_path_factory, monkeypatch, part):
+    """The robot dies after its first, second, third ... step; then a person merges the next change and it runs again."""
+    folder, git, _ = copy
+    git("tag", "-a", "1.0.0+first-form", "base~1", "-m", "first")
+    step, ended = part + 1, False
+    while not ended:
+        github = GitHub(tmp_path_factory.mktemp("github"), folder)
+        github.drafts.append("1.0.0+first-form")
+        github.stop_after = step
+        ended = github.one_run(monkeypatch)
+        github.stop_after = None
+        github.change(1)
+        assert github.one_run(monkeypatch), step
+        assert github.proof()[-1] == "1.0.0", step
+        assert github.git("show", "feat:1.txt") == "x"
+        step += 4
+    assert step > 20
+
+
+@pytest.mark.parametrize("how", ["502", "person"])
+def test_a_merge_without_an_answer_and_a_merge_by_a_person_get_their_tag(github, monkeypatch, how):
+    github.merge = how
+    assert github.one_run(monkeypatch)
+    assert github.proof() == ["1.1.0", "1.0.0"]
+
+
+def test_when_feat_moves_on_the_run_ends_without_a_fault_and_an_old_run_makes_nothing(github, monkeypatch):
+    old = github.git("rev-parse", "feat")
+    github.merge = "moved"
+    assert github.one_run(monkeypatch)
+    assert github.proof() == ["1.0.0"]
+    github.merge = "good"
+    github.change(1)
+    assert github.one_run(monkeypatch, old)
+    assert github.proof() == ["1.0.0"]
+    assert github.one_run(monkeypatch)
+    assert github.proof() == ["1.1.0", "1.0.0"]
 
 
 def test_exactly_one_way_releases_and_the_old_one_is_the_default():
@@ -128,6 +341,14 @@ def test_exactly_one_way_releases_and_the_old_one_is_the_default():
         for name in ("release", "release-by-pull-request")
     )
     assert "release-by-pull-request" in jobs["reminder"]["needs"]
+    steps = [step.get("run", "") for step in jobs["release"]["steps"]]
+    first, then = (
+        next(n for n, run in enumerate(steps) if word in run) for word in ("robot.py --finish", "release.py --apply")
+    )
+    assert first < then
+    assert jobs["release"]["steps"][then]["if"] == "steps.first.outputs.newest == 'true'"
+    policy = (ROOT / "docs/source-policy.json").read_text(encoding="utf-8")
+    assert "run all jobs of that release again (gh run rerun NUMBER, without --failed" in policy
 
 
 def test_the_check_of_the_records_is_ready_to_be_asked_for():

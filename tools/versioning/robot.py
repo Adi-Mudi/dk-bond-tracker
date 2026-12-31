@@ -4,21 +4,32 @@
 Used by release.yml when the repository variable RELEASE_BY_PULL_REQUEST is true. Nobody has to trust the robot: version-check
 and tracking-check make the same release again from feat (release.py --is-release) and compare every file.
 
-The first commit is empty, because a pull request opened with the token of a job starts no checks; the second one is pushed
-with the key of the robot, and that push starts them. The merge goes through only when every asked check is green.
-If it cannot be merged, the pull request is closed, nothing is tagged, and the next run of release.yml tries it anew.
+Every run first finishes what an earlier one left: a version that stands in feat without its tag or its draft release gets
+them, and an old pull request of the robot is closed. So a stop at any place loses no version and gives no number twice.
+Then the new release: the first commit is empty, because a pull request opened with the token of a job starts no checks;
+the second one is pushed with the key of the robot, and that push starts them. It goes in only when every asked check is
+green. When feat moved on, the next run makes the release anew, and this one ends without a fault.
 
-Usage: robot.py --notes FILE [--branch feat] [--minutes 90]     exit 1: no release
+Usage: robot.py --records FILE [--minutes 90]     finish, then the new release by pull request
+       robot.py --finish                          only finish (the direct way does this first too)
+exit 1: something needs a person. In GITHUB_OUTPUT: newest=true when this run stands on the newest commit of feat
 """
 import argparse
 import json
 import os
 import subprocess
 import sys
+import tempfile
 import time
 from pathlib import Path
 
-RELEASE = Path(__file__).with_name("release.py")
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
+import release  # noqa: E402
+
+FEAT = "origin/feat"
+NAME = "version-robot-"
+RECORDS = HERE.parents[1] / "config/scripts/check_records.py"
 TEXT = """The next version, written by the version program (tools/versioning/release.py). No person and no AI wrote these files:
 the checks make the same release again and compare every file.
 
@@ -34,15 +45,50 @@ def run(*command, check=True):
     return out.stdout.strip()
 
 
+def ask(*command):
+    """The answer of GitHub, or None when it gave none; then the robot asks again later."""
+    try:
+        return json.loads(run("gh", *command, check=False) or "null")
+    except json.JSONDecodeError:
+        return None
+
+
+def finish(folder, records=None):
+    """The newest version of feat has its tag and its draft release, whoever merged it and wherever the robot stopped."""
+    run("git", "fetch", "--tags", "origin", "+refs/heads/feat:refs/remotes/origin/feat")
+    commit, tag = release.last_release(FEAT)
+    if not tag:
+        return
+    text = release.version_at(commit)[1]
+    if not run("git", "for-each-ref", f"refs/tags/{tag}"):
+        run("git", "tag", "-a", tag, commit, "-m", f"{tag}\n\n{text}")
+        run("git", "push", "origin", f"refs/tags/{tag}")
+        print(f"tag {tag} made on {commit[:9]}")
+    if tag in run("gh", "api", "--paginate", "repos/{owner}/{repo}/releases?per_page=100", "--jq", ".[].tag_name").splitlines():
+        return
+    if not records:   # an earlier run made this version, so its list is written again
+        records = Path(folder) / "records-of-the-version.md"
+        run(sys.executable, "-B", str(RECORDS), "--release", "--until", f"{commit}^1", "--write", str(records), check=False)
+    notes = Path(folder) / "release-text.md"
+    listed = Path(records).read_text(encoding="utf-8") if Path(records).is_file() else ""
+    notes.write_text(f"{text}\n\n{listed}", encoding="utf-8")
+    # a draft: releases are immutable once published (GitHub setting), so app-release.yml adds the app and publishes it.
+    # A version that ships no app stays a draft on purpose: its tag and CHANGELOG entry are the record.
+    run("gh", "release", "create", tag, "--draft", "--verify-tag", "--title", tag, "--notes-file", str(notes))
+    print(f"draft release {tag} made")
+
+
 def decide(view, checks, waited_after_green):
-    """merge, wait, or why it stops. view: the pull request; checks: only the asked ones; the last one in minutes."""
+    """merged, merge, moved, wait, or why it stops. view: the pull request; checks: the asked ones; the last one in minutes."""
     red = sorted(one["name"] for one in checks if one["bucket"] in ("fail", "cancel"))
+    if view["state"] == "MERGED":   # by a person, or our own merge whose answer got lost
+        return "merged"
+    if view["state"] != "OPEN":
+        return "a person closed the pull request"
+    if view["mergeStateStatus"] in ("BEHIND", "DIRTY"):
+        return "moved"
     if red:
         return f"these checks are red: {', '.join(red)}"
-    if view["state"] != "OPEN":
-        return f"the pull request is {view['state'].lower()}"
-    if view["mergeStateStatus"] in ("BEHIND", "DIRTY"):
-        return "feat moved on; the next run makes the release anew"
     if view["mergeStateStatus"] in ("CLEAN", "UNSTABLE", "HAS_HOOKS"):
         return "merge"
     if checks and all(one["bucket"] in ("pass", "skipping") for one in checks) and waited_after_green >= 10:
@@ -50,61 +96,80 @@ def decide(view, checks, waited_after_green):
     return "wait"
 
 
-def wait_and_merge(number, head, title, minutes):
+def wait_and_merge(number, head, title, minutes, pause=30):
+    """merged or moved; anything else stops the robot. An error of the merge command is no answer: the next look tells."""
     end, green_since = time.monotonic() + minutes * 60, None
     while time.monotonic() < end:
-        view = json.loads(run("gh", "pr", "view", number, "--json", "state,mergeStateStatus"))
-        checks = json.loads(run("gh", "pr", "checks", number, "--required", "--json", "name,bucket", check=False) or "[]")
+        view = ask("pr", "view", number, "--json", "state,mergeStateStatus")
+        checks = ask("pr", "checks", number, "--required", "--json", "name,bucket") or []
         green = checks and all(one["bucket"] in ("pass", "skipping") for one in checks)
         green_since = (green_since or time.monotonic()) if green else None
-        what = decide(view, checks, (time.monotonic() - green_since) / 60 if green_since else 0)
+        what = decide(view, checks, (time.monotonic() - green_since) / 60 if green_since else 0) if view else "wait"
+        if what in ("merged", "moved"):
+            return what
         if what == "merge":
-            run("gh", "pr", "merge", number, "--merge", "--match-head-commit", head, "--subject", title, "--body", "")
-            return
-        if what != "wait":
+            run("gh", "pr", "merge", number, "--merge", "--match-head-commit", head, "--subject", title, "--body", "", check=False)
+        elif what != "wait":
             raise SystemExit(what)
-        time.sleep(30)
+        time.sleep(2 if what == "merge" and pause else pause)
     raise SystemExit(f"the checks did not finish in {minutes} minutes")
 
 
-def main():
-    args = argparse.ArgumentParser()
-    args.add_argument("--notes", required=True)
-    args.add_argument("--branch", default="feat")
-    args.add_argument("--minutes", type=int, default=90)
-    given = args.parse_args()
-    ours = f"version-robot-{os.environ['GITHUB_RUN_ID']}-{os.environ['GITHUB_RUN_ATTEMPT']}"
+def close_old():
+    for one in json.loads(run("gh", "pr", "list", "--state", "open", "--base", "feat", "--json", "number,headRefName,isCrossRepository")):
+        if one["headRefName"].startswith(NAME) and not one["isCrossRepository"]:
+            run("gh", "pr", "close", str(one["number"]), "--delete-branch", check=False)
+
+
+def newest():
+    same = run("git", "rev-parse", "HEAD") == run("git", "rev-parse", FEAT)
+    if os.environ.get("GITHUB_OUTPUT"):
+        with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as out:
+            out.write(f"newest={str(same).lower()}\n")
+    if not same:
+        print("feat is newer than this run; the run of its newest change makes the release")
+    return same
+
+
+def new_release(folder, minutes, pause=30):
+    """True when a release was merged."""
+    close_old()
+    ours = f"{NAME}{os.environ['GITHUB_RUN_ID']}-{os.environ['GITHUB_RUN_ATTEMPT']}"
     run("git", "switch", "-c", ours)
     run("git", "commit", "--allow-empty", "-m", "chore(release): begin")
     begin = run("git", "rev-parse", "HEAD")
-    print(run(sys.executable, "-B", str(RELEASE), "--apply", "--since-release", "--no-tag", "--notes-file", given.notes))
+    print(run(sys.executable, "-B", str(HERE / "release.py"), "--apply", "--since-release", "--no-tag"))
     head = run("git", "rev-parse", "HEAD")
-    if head == begin:
-        print("no release this time")
-        return 0
     title = run("git", "log", "-1", "--format=%s")
-    tag = title.removeprefix("chore(release): ")
-    notes = Path(given.notes)
-    if not notes.is_file():
-        raise SystemExit("the version program wrote no notes, so there is no version")
-    text = notes.with_name("pull.md")
-    text.write_text(TEXT.format(notes=notes.read_text(encoding="utf-8")), encoding="utf-8")
+    if head == begin or " finalize " in title:
+        print("no new version this time")
+        return False
+    text = Path(folder) / "pull.md"
+    text.write_text(TEXT.format(notes=release.version_at(head)[1]), encoding="utf-8")
     run("git", "push", "origin", f"{begin}:refs/heads/{ours}")
-    number = run("gh", "pr", "create", "--base", given.branch, "--head", ours, "--title", title, "--body-file", str(text)).rpartition("/")[2]
+    number = run("gh", "pr", "create", "--base", "feat", "--head", ours, "--title", title, "--body-file", str(text)).rpartition("/")[2]
     try:
         run("git", "push", "origin", f"{head}:refs/heads/{ours}")   # with the key: this push starts the checks
-        wait_and_merge(number, head, title, given.minutes)
+        what = wait_and_merge(number, head, title, minutes, pause)
     except SystemExit:
         run("gh", "pr", "close", number, "--delete-branch", check=False)
         raise
-    merged = json.loads(run("gh", "pr", "view", number, "--json", "mergeCommit"))["mergeCommit"]["oid"]
-    run("git", "fetch", "origin", given.branch)
-    if run("git", "rev-parse", f"{merged}^{{tree}}") != run("git", "rev-parse", f"{head}^{{tree}}"):
-        raise SystemExit(f"{merged} does not hold exactly the release; nothing was tagged")
-    run("git", "tag", "-a", tag, merged, "-m", f"{tag}\n\n{notes.read_text(encoding='utf-8')}")
-    run("git", "push", "origin", f"refs/tags/{tag}")
-    notes.with_name("tag.txt").write_text(tag, encoding="utf-8")
-    print(f"pull request {number} merged, tag {tag} made")
+    if what == "moved":
+        run("gh", "pr", "close", number, "--delete-branch", check=False)
+        print("feat moved on; its next run makes the release anew")
+    return what == "merged"
+
+
+def main(argv=None):
+    args = argparse.ArgumentParser()
+    args.add_argument("--records")
+    args.add_argument("--finish", action="store_true")
+    args.add_argument("--minutes", type=int, default=90)
+    given = args.parse_args(argv)
+    with tempfile.TemporaryDirectory() as folder:
+        finish(folder)
+        if newest() and not given.finish and new_release(folder, given.minutes):
+            finish(folder, given.records)
     return 0
 
 

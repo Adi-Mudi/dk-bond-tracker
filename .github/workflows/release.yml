@@ -112,7 +112,16 @@ jobs:
           python-version: '3.13'
       - name: Release script self-test
         run: python3 tools/versioning/release.py --self-test
+      - name: First finish a version that stands in feat without its tag or draft
+        id: first
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          python3 -B tools/versioning/robot.py --finish
       - name: Next version, CHANGELOG, tag
+        if: steps.first.outputs.newest == 'true'   # an older run releases nothing: the run of the newest change does
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
@@ -122,6 +131,7 @@ jobs:
           name: records
           path: ${{ runner.temp }}/records
       - name: Push and publish the release
+        if: steps.first.outputs.newest == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -155,25 +165,14 @@ jobs:
           python-version: '3.13'
       - name: Release script self-test
         run: python3 tools/versioning/release.py --self-test
-      - name: The version goes into feat by a pull request with green checks
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: records
+          path: ${{ runner.temp }}/records
+      - name: The version goes into feat by a pull request with green checks, then its tag and draft
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          python3 -B tools/versioning/robot.py --notes "$RUNNER_TEMP/notes.md"
-      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-        with:
-          name: records
-          path: ${{ runner.temp }}/records
-      - name: Publish the release
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          if [ ! -f "$RUNNER_TEMP/tag.txt" ]; then echo "no release this time"; exit 0; fi
-          TAG="$(cat "$RUNNER_TEMP/tag.txt")"
-          { echo; cat "$RUNNER_TEMP/records/records.md"; } >> "$RUNNER_TEMP/notes.md"   # issue, records and reasons of every change
-          # a draft: releases are immutable once published (GitHub setting), so the app release adds its files and publishes it.
-          # A version that ships no app stays a draft on purpose: its tag and CHANGELOG entry are the record, and only a
-          # version with a signed APK (app-release.yml, the Developer's approval) is published for people to install.
-          gh release create "$TAG" --draft --verify-tag --title "$TAG" --notes-file "$RUNNER_TEMP/notes.md"
+          python3 -B tools/versioning/robot.py --records "$RUNNER_TEMP/records/records.md"
