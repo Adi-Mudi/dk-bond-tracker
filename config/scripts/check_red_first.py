@@ -15,6 +15,7 @@ import re
 import subprocess
 import sys
 import tempfile
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -28,6 +29,7 @@ RED = {
     "app": {1},
 }  # pytest: 1 a test failed, 2 it could not start, because what it asks for is missing
 LONGEST = 420
+AT_ONCE = {"python": 2, "app": 1}  # each repair has its own clean copy; flutter needs the whole computer
 
 
 def git(root, *args):
@@ -170,23 +172,34 @@ def result(root, commit, kind, tests):
         return "red before" if mended(copy, commit) else "red after"
 
 
+def judged(root, commit, kind):
+    """What is wrong with one repair, or nothing; the tests of the other kind are the work of the other run."""
+    own = tests_in(root, commit, kind)
+    if not any(tests_in(root, commit, one) for one in TESTS):
+        return "a repair brings the test that shows the mistake"
+    if not own:
+        return None
+    said = result(root, commit, kind, own)
+    if said == "green before":
+        return f"green on the old code too, so they do not show the mistake: {', '.join(own)}"
+    if said == "red after":
+        return f"red on the repaired code too, so red proves nothing: {', '.join(own)}"
+    return ""
+
+
 def problems(root, base, kind):
     out, excused = [], named_repairs(root)
-    for commit, _ in fixes(root, base):
-        where = f"{commit[:9]} {git(root, 'log', '-1', '--format=%s', commit).strip()}"
-        if kind in excused.get(commit, []):
-            print(f"named by the Developer in {EXCUSED}: {where}")
-            continue
-        own = tests_in(root, commit, kind)
-        if not any(tests_in(root, commit, one) for one in TESTS):
-            out.append(f"{where}: a repair brings the test that shows the mistake")
-        elif own:
-            said = result(root, commit, kind, own)
-            if said == "green before":
-                out.append(f"{where}: green on the old code too, so they do not show the mistake: {', '.join(own)}")
-            elif said == "red after":
-                out.append(f"{where}: red on the repaired code too, so red proves nothing: {', '.join(own)}")
-            else:
+    commits = [commit for commit, _ in fixes(root, base)]
+    named = {commit for commit in commits if kind in excused.get(commit, [])}
+    with ThreadPoolExecutor(AT_ONCE[kind]) as pool:
+        said = pool.map(lambda commit: None if commit in named else judged(root, commit, kind), commits)
+        for commit, wrong in zip(commits, said, strict=True):
+            where = f"{commit[:9]} {git(root, 'log', '-1', '--format=%s', commit).strip()}"
+            if commit in named:
+                print(f"named by the Developer in {EXCUSED}: {where}", flush=True)
+            elif wrong:
+                out.append(f"{where}: {wrong}")
+            elif wrong == "":
                 print(f"red before and green after, as it must be: {where}", flush=True)
     return out
 

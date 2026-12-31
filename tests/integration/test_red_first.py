@@ -187,6 +187,22 @@ def test_a_commit_older_than_the_check_is_not_judged(project):
     assert list(red.fixes(root, f"{base}")) == []
 
 
+def test_repairs_side_by_side_are_told_in_their_order_and_each_is_judged(project, capsys):
+    root, base, commit = project
+    commit("fix: one", code=GOOD, test=RIGHT)
+    commit("fix: two", code=f"{GOOD}\n\nX = 1\n", test=f"{RIGHT}\n\ndef test_more():\n    assert add(1, 0) == 1\n")
+    commit(
+        "fix: three",
+        code=f"{GOOD}\n\nX = 2\n",
+        test=f"{RIGHT}\n\ndef test_x():\n    assert 'X = 2' in (pathlib.Path(__file__).parents[1] / {CODE!r}).read_text()\n",
+    )
+    found = red.problems(root, base, "python")
+    assert red.AT_ONCE["python"] > 1
+    assert len(found) == 1 and "fix: two: green on the old code too" in found[0]
+    said = capsys.readouterr().out
+    assert said.index("fix: one") < said.index("fix: three")
+
+
 def test_the_project_folder_is_not_touched(project):
     root, base, commit = project
     commit("fix: add adds", code=GOOD, test=f"{LOOK}def test_add():\n    assert add(1, 2) == 3\n")
