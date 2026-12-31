@@ -124,7 +124,7 @@ Future<void> askEngine(WidgetTester tester) async {
     'getWatchDetail': '/watch/bonds/${bond.id}',
     'getWatchMonths': '/watch/months?isin=${bond.isin}',
     'getLiquidity': '/watch/liquidity?isin=${bond.isin}',
-    'getAlerts': '/alerts?severity=danger',
+    'getAlerts': '/alerts?severity=Danger',
     'getSyncState': '/sync',
   };
   final client = HttpClient();
