@@ -61,8 +61,8 @@ class SyncRound:
         """What cannot be read about NSE never makes a Sync fail."""
         try:
             return replace(state, trading=self._market.trading_days())
-        except Exception as fault:  # noqa: BLE001 - see above
-            storing.failed(fault)
+        except Exception as error:  # noqa: BLE001 - see above
+            storing.failed(error)
             return state
 
     def start(self, key: str) -> SyncState:

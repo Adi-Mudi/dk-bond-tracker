@@ -77,6 +77,7 @@ FIRST = frozenset((
 ADVISORY = re.compile(r"GHSA(-[23456789cfghjmpqrvwx]{4}){3}|CVE-\d{4}-\d{4,}|(PYSEC|OSV|GO|RUSTSEC)-\d{4}-\d+")
 PULL_FIELD = "What we already have:"
 SIGNERS = {"tech lead", "supply-chain owner"}
+COMES_ALONG = ("apps/frontend/pubspec.lock", "docs/security/supply-chain.json")
 MAVEN = (
     "https://repo1.maven.org/maven2",
     "https://dl.google.com/dl/android/maven2",
@@ -246,7 +247,18 @@ def records_of(record, name, kind, old, new):
     return [r for r in record["changes"] if (r["package"], r["kind"], r.get("from"), r.get("to")) == (name, kind, old, new)]
 
 
-def change_gaps(record, before, now, leftovers, extra=lambda key: []):
+def still_there(name, with_others, places, lock):
+    """A part that we name no more may come along with another library: then only the lock file and the list of issues name it."""
+    if not with_others:
+        return [f"{name} was removed, but {place} still names it" for place in places]
+    out = [f"{name} was removed, but {place} still names it" for place in places if place not in COMES_ALONG]
+    kinds = dict(re.findall(r'(?m)^  (\w+):\n    dependency: "?([\w ]+?)"?$', lock))
+    if kinds.get(name) != "transitive" or not all(str(kinds.get(other)).startswith("direct") for other in with_others):
+        out.append(f"{name} does not come with {', '.join(with_others)}, as {RECORD} says: {COMES_ALONG[0]} knows better")
+    return out
+
+
+def change_gaps(record, before, now, leftovers, extra=lambda key: [], lock=""):
     """One record for each package that is new, raised or gone. extra: score, page and platform of a new one."""
     out = []
     for key in sorted(before.keys() | now.keys()):
@@ -265,7 +277,7 @@ def change_gaps(record, before, now, leftovers, extra=lambda key: []):
         if kind == "added":
             out += [f"{name} added: {gap}" for gap in extra(key)]
         if kind == "removed":
-            out += [f"{name} was removed, but {place} still names it" for place in leftovers(name)]
+            out += still_there(name, [one["still_comes_with"] for one in found if one.get("still_comes_with")], leftovers(name), lock)
     return out
 
 
@@ -494,7 +506,7 @@ def compare(record, base, pull, today, here):
         gaps += page_gaps(key[1], now[key], signed, kit_points())
         return gaps + android_gaps(key[0], key[1], book[REGISTER], book[MARKS])
 
-    out = change_gaps(record, before, now, leftovers, extra)
+    out = change_gaps(record, before, now, leftovers, extra, here("apps/frontend/pubspec.lock") or "")
     out += approval_gaps(now, json.loads(here(APPROVALS))) + alone_gaps(before, now)
     known = {one for file in LOCKS for one in locked(file, there(file)).items()}
     own, came = {name.lower() for _, name in now}, set()

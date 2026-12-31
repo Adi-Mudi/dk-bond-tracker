@@ -59,6 +59,27 @@ def test_a_removed_library_leaves_nothing_behind():
     assert gaps("1.7.0", None, gone, ["a.dart"]) == ["http was removed, but a.dart still names it"]
 
 
+LOCK = """packages:
+  local_auth:
+    dependency: "direct main"
+  http:
+    dependency: transitive
+"""
+
+
+def test_a_removed_library_may_still_come_with_another_one():
+    before, along = {KEY: "1.7.0"}, entry("removed", "1.7.0", None, "removed") | {"still_comes_with": "local_auth"}
+
+    def said(left, lock=LOCK, one=along):
+        return lib.change_gaps(record([one]), before, {}, lambda _: left, lock=lock)
+
+    assert said(list(lib.COMES_ALONG)) == []
+    assert said(["a.dart", lib.COMES_ALONG[0]]) == ["http was removed, but a.dart still names it"]
+    assert len(said([lib.COMES_ALONG[0]], one=along | {"still_comes_with": ""})) == 1
+    for wrong in ("", LOCK.replace("transitive", '"direct main"'), LOCK.replace('"direct main"', "transitive")):
+        assert "knows better" in said([], lock=wrong)[0]
+
+
 def young(seen, early=()):
     return lib.young_gaps(record(early=early), {}, {KEY: "2.0.0"}, lambda *_: seen, TODAY)
 
@@ -308,10 +329,10 @@ def test_no_part_waits_any_more():
 
 
 def test_no_new_name_uses_the_yes_for_the_first_list():
-    """Waitress left the list, and its place stays empty: a copy of the common yes counts for no other name."""
+    """Five parts left the list, and their places stay empty: a copy of the common yes counts for no other name."""
     given = json.loads((ROOT / lib.APPROVALS).read_text(encoding="utf-8"))["parts"]
     common = {name: one["approval"] for name, one in given.items() if one["approval"]["date"] == lib.FIRST_YES}
-    assert len(lib.FIRST) == 82
+    assert len(lib.FIRST) == 78
     assert common.keys() <= lib.FIRST
     copied = common["httpx"]
     assert "needs its own yes" in approved(copied)[0]
