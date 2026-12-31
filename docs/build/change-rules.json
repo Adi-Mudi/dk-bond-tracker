@@ -1,7 +1,7 @@
 {
  "id": "change-rules",
  "title": "This code changes, so this record changes in the same pull request",
- "version": "0.1.0-dev.8+the-list-of-packed-files",
+ "version": "0.1.0-dev.9+each-door-has-its-own-refusal",
  "date": "2026-12-30",
  "owner": "Claude (tech lead); signed by the Developer",
  "rule": "config/scripts/check_records.py reads this file. In a path, * stands for any text, also for folders. \"records\" is a list of groups: each group needs one changed file. In a group with \"holds\", a changed line of the file must fit these words. In a group with \"numbers\", a changed line of that file must hold such a number, so a criterion or a test case really changed; it must be one of the feature that the commits name. New code folders get their row here in the same pull request.",
@@ -377,33 +377,150 @@
    "why": "the list of outside systems and the catalogue of the contracts"
   },
   {
-   "id": "access",
-   "what": "the lock, the nonce, a secret or a permission",
+   "id": "access-nonce",
+   "what": "the secret key between the app and its engine",
    "when": [
-    "apps/backend/src/shared/http/nonce.py",
-    "apps/backend/src/shared/secrets/*",
-    "apps/frontend/lib/core/storage/*",
-    "apps/frontend/lib/core/widgets/app_lock.dart",
-    "apps/frontend/android/app/src/*"
+    "apps/backend/src/shared/http/nonce.py"
    ],
    "records": [
     {
      "one_of": [
-      "design/security/*",
+      "design/security/roles.json",
+      "design/security/security-design.json",
       "docs/planning/security-requirements.json"
      ]
     },
     {
      "one_of": [
-      "apps/backend/tests/*",
-      "apps/frontend/test/*",
-      "apps/frontend/integration_test/*",
-      "tests/*"
+      "apps/backend/tests/test_engine_start.py",
+      "apps/backend/tests/test_feat118_every_door.py",
+      "apps/backend/tests/test_feat118_replays.py"
      ],
-     "holds": "(?i)nonce|refus|reject|denied|forbidden|locked|permission|\\b40[13]\\b|raises\\(|throws"
+     "holds": "\\bauthRequired\\b|\\b401\\b"
     }
    ],
-   "why": "the security design, and a test whose changed lines show the refusal"
+   "why": "the access record, and a test that a call without the right key gets 401"
+  },
+  {
+   "id": "access-secrets",
+   "what": "the way of the engine to a secret",
+   "when": [
+    "apps/backend/src/shared/secrets/*"
+   ],
+   "records": [
+    {
+     "one_of": [
+      "design/security/roles.json",
+      "design/security/security-design.json",
+      "docs/planning/security-requirements.json"
+     ]
+    },
+    {
+     "one_of": [
+      "apps/backend/tests/test_secret_store.py"
+     ],
+     "holds": "(?i)refus|raises\\((SecretStoreUnavailable|ValueError)\\b"
+    }
+   ],
+   "why": "the access record, and a test of the secret store that a wrong question gets no secret"
+  },
+  {
+   "id": "access-store",
+   "what": "the store for secrets on the phone",
+   "when": [
+    "apps/frontend/lib/core/storage/secret_store.dart"
+   ],
+   "records": [
+    {
+     "one_of": [
+      "design/security/roles.json",
+      "design/security/security-design.json",
+      "docs/planning/security-requirements.json"
+     ]
+    },
+    {
+     "one_of": [
+      "apps/frontend/test/core/storage/secret_store_test.dart"
+     ],
+     "holds": "(?i)refus|cannot|left alone|'ok': false"
+    }
+   ],
+   "why": "the access record, and a test of the store that a wrong question gets no secret"
+  },
+  {
+   "id": "access-lock",
+   "what": "the lock of the app",
+   "when": [
+    "apps/frontend/lib/core/storage/phone_lock.dart",
+    "apps/frontend/lib/core/widgets/app_lock.dart"
+   ],
+   "records": [
+    {
+     "one_of": [
+      "design/security/roles.json",
+      "design/security/security-design.json",
+      "docs/planning/security-requirements.json"
+     ]
+    },
+    {
+     "one_of": [
+      "apps/frontend/test/core/widgets/app_lock_test.dart",
+      "apps/frontend/test/widget_test.dart",
+      "apps/frontend/integration_test/journeys_test.dart"
+     ],
+     "holds": "LockPage\\), findsOne|lock, findsOneWidget|page, findsNothing|private pages'\\), findsNothing|(lock|page)\\.evaluate|unlock\\(.*isFalse|stay hidden|never opens"
+    }
+   ],
+   "why": "the access record, and a test of the lock that the pages stay closed"
+  },
+  {
+   "id": "access-files",
+   "what": "the private folder and the error log of the app",
+   "when": [
+    "apps/frontend/lib/core/storage/app_folder.dart",
+    "apps/frontend/lib/core/storage/shell_log.dart"
+   ],
+   "records": [
+    {
+     "one_of": [
+      "design/security/roles.json",
+      "design/security/security-design.json",
+      "docs/planning/security-requirements.json"
+     ]
+    },
+    {
+     "one_of": [
+      "apps/frontend/test/core/storage/*"
+     ],
+     "holds": "(?i)refus|denied|private|secret"
+    }
+   ],
+   "why": "the access record, and a test that nothing private comes out"
+  },
+  {
+   "id": "access-android",
+   "what": "the permissions and open parts of the Android app",
+   "when": [
+    "apps/frontend/android/app/src/*"
+   ],
+   "records": [
+    {
+     "one_of": [
+      "design/security/roles.json",
+      "design/security/security-design.json",
+      "docs/planning/security-requirements.json"
+     ]
+    },
+    {
+     "one_of": [
+      "tests/integration/test_built_app.py",
+      "apps/frontend/test/*",
+      "apps/frontend/integration_test/*"
+     ],
+     "holds": "(?i)permission|exported|cleartext|refus|denied"
+    }
+   ],
+   "why": "the access record, and a test that a permission or part too many is refused"
   },
   {
    "id": "android-build",

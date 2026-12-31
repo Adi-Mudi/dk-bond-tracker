@@ -44,7 +44,8 @@ def patch_of(path, line="+x"):
 def record_of(group, tracked):
     """A changed record of this group, with a changed line that counts."""
     one = next(f for f in tracked if records.fits(f, group["one_of"]))
-    return one, patch_of(one, "+| FEAT-242.TC-1 | x | refused with 403 |")
+    line = "+| FEAT-242.TC-1 | x | refused with 401 |"
+    return one, patch_of(one, "+    expect(page, findsNothing);" if "journeys_test" in one or "app_lock_test" in one else line)
 
 
 def test_the_rule_file_fits_the_project(tracked):
@@ -81,8 +82,48 @@ def test_only_other_imports_change_nothing():
 def test_the_kit_rows_each_need_every_record():
     names = {name: len(rule["records"]) for name, rule in RULES.items()}
     assert names["screen"] == names["database"] == 3
-    assert names["guide"] == names["contract"] == names["websites"] == names["access"] == names["error-codes"] == names["start-settings"] == 2
+    assert (
+        names["guide"] == names["contract"] == names["websites"] == names["error-codes"] == names["start-settings"] == 2
+    )
+    assert {names[one] for one in names if one.startswith("access-")} == {2}
     assert RULES["architecture"]["records"][0]["one_of"][0] == "docs/adr/*"
+
+
+NONCE = "apps/backend/src/shared/http/nonce.py"
+ROLES = "design/security/roles.json"
+DOORS = "apps/backend/tests/test_feat118_every_door.py"
+
+
+def access_gaps(code, record, test, line):
+    found = gaps([code, record, test], patch=patch_of(code) + patch_of(record) + patch_of(test, line))
+    return [gap for gap in found if "access-" in gap]
+
+
+@pytest.mark.parametrize(
+    ("record", "test", "line"),
+    [
+        (ROLES, "apps/backend/tests/test_yield.py", "+    with pytest.raises(ValueError):"),
+        (ROLES, "apps/backend/tests/test_feat009_caller.py", "+    assert answer.status_code == 401"),
+        (ROLES, DOORS, "+    with pytest.raises(ValueError):"),
+        (ROLES, "apps/backend/tests/test_secret_store.py", "+    with pytest.raises(SecretStoreUnavailable):"),
+        ("design/security/README.md", DOORS, '+    assert answer.json["code"] == "authRequired"'),
+    ],
+)
+def test_only_the_refusal_of_that_very_door_counts(record, test, line):
+    """Any raises( and the refusal of another door say nothing about the key between app and engine."""
+    assert access_gaps(NONCE, record, test, line)
+    assert access_gaps(NONCE, ROLES, DOORS, '+    assert answer.json["code"] == "authRequired"') == []
+
+
+def test_a_release_merged_by_a_person_ends_the_list_too(monkeypatch):
+    line = "abc1234 Merge pull request #600 from x/version-robot-1-1"
+    monkeypatch.setattr(records, "run", lambda *_: "def5678 chore(release): 3.3.0+x")
+    for right in (True, False):
+        monkeypatch.setattr(records.version, "is_release", lambda *_, right=right: right)
+        assert records.ends_here(line) is right
+    monkeypatch.setattr(records, "run", lambda *_: "def5678 fix(app): x")
+    assert not records.ends_here(line)
+    assert records.ends_here("abc1234 chore(release): 3.3.0+x")
 
 
 def test_a_criterion_of_another_feature_does_not_count():
@@ -103,7 +144,9 @@ def test_every_record_of_a_rule_is_known_as_a_record():
     assert records.late_gaps(pull_of("Closes #570"), ["apps/backend/.env.example"], {"570": "abc"})
 
 
-@pytest.mark.parametrize("name", ["apps/frontend/.flutter-version", "apps/backend/python-android.sha256", "apps/frontend/l10n.yaml"])
+@pytest.mark.parametrize(
+    "name", ["apps/frontend/.flutter-version", "apps/backend/python-android.sha256", "apps/frontend/l10n.yaml"]
+)
 def test_what_decides_the_built_app_belongs_to_the_app(name):
     for reason in ("tests only", "build or pipeline only"):
         assert "belongs to the app" in gaps([name], f"Records: none, {reason}, read at {HEAD[:7]}")[0]
@@ -116,11 +159,27 @@ def test_a_changed_contract_is_visible():
 
 
 def test_the_nonce_needs_a_test_that_shows_the_refusal():
-    code, design, test = "apps/backend/src/shared/http/nonce.py", "design/security/risks.json", "apps/backend/tests/test_x.py"
+    code, design, test = (
+        "apps/backend/src/shared/http/nonce.py",
+        "design/security/risks.json",
+        "apps/backend/tests/test_x.py",
+    )
     patch = patch_of(code)
-    assert any("shows the refusal" in one or "show the refusal" in one for one in gaps([code, design, test], patch=patch + patch_of(test, "+    x = 1")))
-    assert gaps([code, design, "docs/adr/x.json", test], patch=patch + patch_of(test, "+    assert answer.status_code == 403")) == []
-    assert gaps([code, "docs/adr/x.json", "docs/security/supply-chain.json", test], patch=patch + patch_of(test, "+    assert code == 403"))
+    assert any(
+        "shows the refusal" in one or "show the refusal" in one
+        for one in gaps([code, design, test], patch=patch + patch_of(test, "+    x = 1"))
+    )
+    assert (
+        gaps(
+            [code, design, "docs/adr/x.json", test],
+            patch=patch + patch_of(test, "+    assert answer.status_code == 403"),
+        )
+        == []
+    )
+    assert gaps(
+        [code, "docs/adr/x.json", "docs/security/supply-chain.json", test],
+        patch=patch + patch_of(test, "+    assert code == 403"),
+    )
 
 
 def test_a_cut_call_and_a_new_job_count_as_an_event():

@@ -17,7 +17,9 @@ from fnmatch import fnmatchcase
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tools/records"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tools/versioning"))
 import record_text as rt
+import release as version
 
 ROOT = Path(__file__).resolve().parents[2]
 REPO = "Adi-Mudi/dk-bond-tracker"
@@ -279,9 +281,18 @@ def summary(rows, gaps):
     )
 
 
-def check_release(book, write):
-    log = run("git", "log", "--first-parent", "--format=%H %s").splitlines()
-    log = list(itertools.takewhile(lambda line: not RELEASE.match(line), log))[::-1]
+def ends_here(line):
+    """The last release. A person may merge the pull request of the robot under another title: then its files decide."""
+    commit, _, subject = line.partition(" ")
+    if RELEASE.match(line) or not MERGE.match(subject):
+        return bool(RELEASE.match(line))
+    inside = run("git", "log", "-1", "--format=%H %s", f"{commit}^2")
+    return bool(RELEASE.match(inside)) and version.is_release(f"{commit}^1", f"{commit}^2")
+
+
+def check_release(book, write, until="HEAD"):
+    log = run("git", "log", "--first-parent", "--format=%H %s", until).splitlines()
+    log = list(itertools.takewhile(lambda line: not ends_here(line), log))[::-1]
     rows, out = [], []
     for commit, _, subject in (line.partition(" ") for line in log):
         found = MERGE.match(subject)
@@ -307,13 +318,14 @@ def main(argv):
     what.add_argument("--release", action="store_true")
     parser.add_argument("--base", default="origin/feat")
     parser.add_argument("--write")
+    parser.add_argument("--until", default="HEAD", help="with --release: the changes up to this commit")
     args = parser.parse_args(argv)
     book = rt.load(RULES)
     found = rule_gaps(book, run("git", "ls-files").splitlines())
     if args.pull:
         found += check_pull(book, args.pull, args.base)
     elif args.release:
-        found += check_release(book, args.write)
+        found += check_release(book, args.write, args.until)
     for one in found:
         print(f"ERROR {one}")
     print(f"record check: {len(found)} problem(s)")
