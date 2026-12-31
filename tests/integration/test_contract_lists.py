@@ -1,6 +1,7 @@
 """The lists of error codes and page calls, and the rule that certificates are always checked: each with a planted mistake."""
 
 import importlib.util
+import re
 import subprocess
 from pathlib import Path
 
@@ -71,3 +72,35 @@ def test_code_that_trusts_a_wrong_certificate(tmp_path, path, text):
     )
     assert done.returncode == 1
     assert "certificates are always checked" in done.stdout
+
+
+PROCESS_NAMES = {
+    "ANDROID_NATIVE_LIBRARY_DIR",
+    "ANDROID_APK_NATIVE_PREFIX",
+    "MAIN_ACTIVITY_HOST_CLASS_NAME",
+    "MAIN_ACTIVITY_CLASS_NAME",
+    "PYTHONDONTWRITEBYTECODE",
+    "PYTHONNOUSERSITE",
+    "PYTHONUNBUFFERED",
+    "LC_CTYPE",
+    "PYTHONHOME",
+    "PYTHONPATH",
+    "DKBT_DATA_DIR",
+    "DKBT_PORT",
+    "DKBT_BUILD",
+    "DKBT_SECRETS_PORT",
+}
+
+
+def names_too_many(kotlin):
+    """The names in capitals that the start of the app gives to its process and that design/security/roles.json does not allow."""
+    start = kotlin.partition("private fun nameThisProcess() {")[2].partition("\n    }")[0]
+    return sorted(set(re.findall(r'"([A-Z][A-Z_]+)"', start)) - PROCESS_NAMES)
+
+
+def test_the_app_gives_its_process_no_key_and_no_name_too_many():
+    kotlin = (ROOT / "apps/frontend/android/app/src/main/kotlin/com/dkbondtracker/app/MainActivity.kt").read_text(encoding="utf-8")
+    assert kotlin.count("Os.setenv(") == 1
+    assert names_too_many(kotlin) == []
+    planted = kotlin.replace('"DKBT_PORT",', '"DKBT_PORT", "DKBT_NONCE",')
+    assert planted != kotlin and names_too_many(planted) == ["DKBT_NONCE"]

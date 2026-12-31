@@ -42,16 +42,25 @@ class MainActivity : FlutterFragmentActivity() {
     }
 
     /**
-     * serious_python writes these four names later, while Flutter already draws. A new name moves the list of the
-     * process, and a thread that reads it then crashes the app. With the same value there, nothing moves.
+     * serious_python and the start of Python write these names while Flutter already draws. A new name moves the list
+     * of the process, and a thread that reads it then crashes the app. A name that is there moves nothing. The names
+     * without a value get theirs when Python starts.
      */
     private fun nameThisProcess() {
-        mapOf(
+        val later = listOf(
+            "PYTHONHOME", "PYTHONPATH", "DKBT_DATA_DIR", "DKBT_PORT", "DKBT_BUILD", "DKBT_SECRETS_PORT",
+        ).associateWith { "" }
+        val now = mapOf(
             "ANDROID_NATIVE_LIBRARY_DIR" to applicationInfo.nativeLibraryDir,
             "ANDROID_APK_NATIVE_PREFIX" to nativePrefix(),
             "MAIN_ACTIVITY_HOST_CLASS_NAME" to PythonActivity::class.java.canonicalName,
             "MAIN_ACTIVITY_CLASS_NAME" to javaClass.canonicalName,
-        ).forEach { (name, value) -> value?.let { Os.setenv(name, it, true) } }
+            "PYTHONDONTWRITEBYTECODE" to "1",
+            "PYTHONNOUSERSITE" to "1",
+            "PYTHONUNBUFFERED" to "1",
+            "LC_CTYPE" to "UTF-8",
+        )
+        (now + later).forEach { (name, value) -> value?.let { Os.setenv(name, it, true) } }
     }
 
     /** Where Android finds the engine's own code: inside the installed file that holds it. */
