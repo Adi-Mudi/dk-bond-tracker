@@ -3,6 +3,7 @@
 import copy
 import json
 import re
+import subprocess
 import sys
 from pathlib import Path
 
@@ -69,3 +70,23 @@ def test_contract_lint_runs_the_plants_with_the_same_rules_and_the_same_limit():
     assert f"python3 -B config/scripts/check_contract_rules.py --spectral {program}" in steps
     assert f"{program} lint contracts/openapi.yaml --ruleset contracts/.spectral.yaml" in steps
     assert not re.search("fail-severity|continue-on-error", text)
+
+
+def test_every_example_of_the_contract_is_compared_with_its_form(tmp_path):
+    """The step of contract-lint reads the one example and the named ones; a wrong value in each kind stops it."""
+    book = yaml.safe_load((ROOT / ".github/workflows/contract-lint.yml").read_text(encoding="utf-8"))
+    step = next(s["run"] for s in book["jobs"]["lint"]["steps"] if s.get("name", "").startswith("Validate examples"))
+    code = step.split("<<'PY'\n")[1].rsplit("PY", 1)[0]
+    form = {"type": "object", "properties": {"code": {"type": "string"}}}
+    (tmp_path / "contracts").mkdir()
+
+    def ends(**shown):
+        answer = {"content": {"application/json": {"schema": form, **shown}}}
+        book = {"paths": {"/a": {"get": {"responses": {"200": answer}}}}, "components": {"responses": {"R": answer}}}
+        (tmp_path / "contracts/openapi.yaml").write_text(yaml.safe_dump(book), encoding="utf-8")
+        return subprocess.run([sys.executable, "-c", code], cwd=tmp_path, capture_output=True, text=True, check=False)
+
+    assert "4 ok, 0 failed" in ends(example={"code": "a"}, examples={"b": {"value": {"code": "b"}}}).stdout
+    assert "0 ok, 2 failed" in ends(example={"code": 1}).stdout
+    assert "2 ok, 2 failed" in ends(examples={"a": {"value": {"code": "a"}}, "b": {"value": {"code": 1}}}).stdout
+    assert ends(examples={"b": {"value": {"code": 1}}}).returncode == 1

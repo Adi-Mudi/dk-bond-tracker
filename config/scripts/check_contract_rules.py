@@ -93,7 +93,7 @@ def good():
             "components": {
                 "schemas": {
                     "Bond": closed(
-                        isin=TEXT, couponPercent={"type": "number", "examples": [9.5]}, faceValue=closed(currency=TEXT)
+                        isin=TEXT, couponPercent={"type": "number", "example": 9.5}, faceValue=closed(currency=TEXT)
                     )
                 }
             },
