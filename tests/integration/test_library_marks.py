@@ -136,6 +136,25 @@ def test_an_answer_comes_from_another_person_and_not_from_a_program():
     assert tool.first_answer(item, now) > 1000
 
 
+def test_the_page_of_an_android_part_is_a_file_that_google_gives_out(monkeypatch):
+    opened = []
+
+    class Answer:
+        def __init__(self):
+            self.headers = {"Last-Modified": "Wed, 25 Nov 2026 10:00:00 GMT"}
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *_):
+            return False
+
+    monkeypatch.setattr(tool, "text_of", lambda address: opened.append(address) or "<version>9.5.3</version>")
+    monkeypatch.setattr(tool.urllib.request, "urlopen", lambda *_, **__: Answer())
+    told = tool.of_google_maven("com.example:part", datetime(2026, 12, 31, tzinfo=UTC))
+    assert opened == [told["page"]] == ["https://dl.google.com/android/maven2/com/example/part/maven-metadata.xml"]
+
+
 def test_the_package_tree_comes_from_the_lock_file():
     marks = json.loads((ROOT / tool.OUT).read_text(encoding="utf-8"))["parts"]
     assert marks["ST-07"]["brings"] == 6
