@@ -184,7 +184,7 @@ PLANTS = [  # rule, what is wrong, the change
     (
         "oas3-valid-schema-example",
         "a word as the example of a number",
-        put(*BOND, "couponPercent", "examples", ["nine"]),
+        put(*BOND, "couponPercent", "example", "nine"),
     ),
     ("openapi-tags-uniqueness", "one tag twice", put("tags", [{"name": "bonds"}, {"name": "bonds"}])),
     ("operation-operationId-unique", "one name for two calls", put(*PATCH, "operationId", "addBond")),
