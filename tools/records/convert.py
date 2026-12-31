@@ -32,7 +32,7 @@ UNTOUCHED = re.compile(
 )
 TOKEN = re.compile(r"[\w.][\w./-]*\.(?:md|csv|txt)\b|(?:[\w.-]+/)*(?:app-navigation|checkpoints)\.yaml\b")
 QUOTED = re.compile(r"\bgit (?:log|show|blame) [^|`\"\n]*\Z")   # a command somebody ran on the old file: its answer belongs to that name
-WORDS = "follows-its-sources"
+WORDS = "owner-without-a-false-signature"
 GENERATED = {
     "tools/db-design/gen_docs.py": ("design/db/dictionary.md", "design/db/physical/index-list.md", "design/db/coverage/field_register.csv", "design/db/coverage/coverage_tracker.csv"),
     "tools/db-design/config_audit.py": ("design/db/verification/config-audit.md",),

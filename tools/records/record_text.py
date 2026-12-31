@@ -32,7 +32,7 @@ import record_version as rv  # noqa: E402
 
 SCHEMA = "tools/records/document.schema.json"
 PAGES = ("docs/user/**/*.json",)
-OWNER = "Claude (tech lead); signed by the Developer"
+OWNER = "Claude (tech lead)"
 DEVELOPER = "the Developer"
 OWNER_LINE = re.compile(
     r"^(?:(?:[-*] )?(?:\*\*)?Owner(?: and decider)?(?:\*\*)?|Version [^\n]*· owner):(?:\*\*)? *(\S.*)|^\| *(?:\*\*)?Owner(?:\*\*)? *\| *(\S.*)", re.M

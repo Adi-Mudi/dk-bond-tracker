@@ -99,12 +99,19 @@ def put_day(text, day):
     return text
 
 
+def signed(record):
+    """The Developer signed this record: approvals names them with a day."""
+    return any(isinstance(one, dict) and one.get("name") == "Adi-Mudi" and one.get("date") for one in record.get("approvals") or [])
+
+
 def problems(name, record):
     """The fields of the version hold what they are for, and nothing else."""
     if name.startswith(ONE_WORD) or not isinstance(record, dict) or not isinstance(record.get("version"), str):
         return []
     number, stage, note = (record.get(field) for field in FIELDS)
     out = []
+    if "signed" in str(record.get("owner")).lower() and not signed(record):
+        out.append(f"{name}: owner says signed; a signature stands in approvals, with its name and its day")
     if not NUMBER.fullmatch(number):
         out.append(f'{name}: version is {number!r}; it holds the number only, like "1.5.0"; the words go into versionNote')
     if stage is not None and not (isinstance(stage, str) and STAGE.fullmatch(stage)):

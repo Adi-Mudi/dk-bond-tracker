@@ -113,3 +113,11 @@ def test_the_day_of_the_change_is_put_at_the_record_itself():
 ])
 def test_the_number_of_a_closed_form_goes_up_on_a_branch(versions, good):
     assert (check_versions.check_history("docs/a.json", versions) == []) == good
+
+
+def test_an_owner_says_signed_only_with_a_signature():
+    false = {**GOOD, "owner": "Claude (tech lead); signed by the Developer"}
+    assert "a signature stands in approvals" in rv.problems("docs/a.json", false)[0]
+    assert rv.problems("docs/a.json", {**false, "approvals": [{"role": "Developer", "name": "Claude", "date": "2026-12-31"}]})
+    assert rv.problems("docs/a.json", {**false, "approvals": [{"role": "Developer", "name": "Adi-Mudi", "date": "2026-12-31"}]}) == []
+    assert rv.problems("docs/a.json", {**GOOD, "owner": "Claude (tech lead)"}) == []
