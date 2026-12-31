@@ -207,6 +207,9 @@ def test_a_new_library_goes_through_the_catalog():
         'classpath("g.c:gson:2.13.1")',
         'id("g.c:gson") version "2.13.1"',
         'id("g.c:gson") version gson apply false',
+        'implementation("g.c:gson:" + gson)',
+        'implementation("g.c:gson") { version { strictly("2.1") } }',
+        'implementation("g.c:gson") {\n    version {\n        strictly("2.1")\n    }\n}',
     ],
 )
 def test_a_library_with_its_own_version_is_refused(line):
@@ -230,6 +233,20 @@ def test_a_library_with_its_own_version_is_refused(line):
 )
 def test_a_version_of_the_catalog_is_no_own_version(line):
     assert parts.beside_the_catalog(line) == []
+
+
+@pytest.mark.parametrize(
+    ("line", "version"),
+    [
+        ('implementation(kotlin("stdlib", "2.4.0"))', "2.4.0"),
+        ('implementation(kotlin("stdlib", version = "2.4.0"))', "2.4.0"),
+        ('implementation(kotlin("stdlib", kotlinVersion))', "kotlinVersion"),
+        ('kotlin("stdlib") version "2.4.0"', "2.4.0"),
+    ],
+)
+def test_a_part_of_kotlin_with_its_own_version_is_seen(line, version):
+    assert parts.gradle(line)["gradle", "org.jetbrains.kotlin.stdlib"] == version
+    assert parts.beside_the_catalog(line) == ["org.jetbrains.kotlin.stdlib"]
 
 
 def test_a_version_in_a_build_file_is_seen():

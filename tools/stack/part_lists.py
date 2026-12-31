@@ -89,6 +89,8 @@ def gradle(text):
     text = re.sub(r"(?s)/\*.*?\*/", "", bare(text, "//"))
     found = {("gradle", f"{group}:{name}"): version or "" for group, name, version in
              (m.groups() for m in map(COORDINATE.match, re.findall(QUOTED, text)) if m)}
+    for group, name, rest in re.findall(rf"""["']({NAME}):({NAME})(?::["']\s*\+\s*([\w.]+)|["']\s*\)?\s*\{{[^{{}}]*\bversion\s*\{{[^{{}}]*\}})""", text):
+        found["gradle", f"{group}:{name}"] = rest or "a version block"   # "g:n:" + v, or version { strictly("1.0") }
     for inside in re.findall(r"\(([^()]*\bgroup\s*[=:][^()]*)\)|(\bgroup\s*:[^\n]*)", text):
         given = dict(re.findall(r"\b(version)\s*[=:]\s*([\w.]+)", " ".join(inside)))   # a variable; a text wins
         given |= dict(re.findall(rf"\b(group|name|version)\s*[=:]\s*{QUOTED}", " ".join(inside)))
@@ -97,8 +99,8 @@ def gradle(text):
     said = rf"(?:\s*version\s*\(?\s*(?:{QUOTED}|(?!version\()([\w.]+)))?"   # version(...) of our settings file reads the catalog
     for name, version, word in re.findall(rf"\bid\s*\(?\s*{QUOTED}\s*\)?{said}", text):
         found["gradle", name] = version or word
-    for name, version, word in re.findall(rf"\bkotlin\(\s*{QUOTED}\s*\){said}", text):
-        found["gradle", f"org.jetbrains.kotlin.{name}"] = version or word
+    for name, second, version, word in re.findall(rf"\bkotlin\(\s*{QUOTED}\s*(?:,\s*([^()]*(?:\(\))?)\s*)?\){said}", text):
+        found["gradle", f"org.jetbrains.kotlin.{name}"] = second.removeprefix("version").strip(" =\"'") or version or word
     for file in re.findall(r"""["']([^"'\n]+\.(?:jar|aar))["']""", text):
         found["gradle", file] = "a file"
     for name in re.findall(rf"\bplugin\s*[=:]\s*{QUOTED}", text):
