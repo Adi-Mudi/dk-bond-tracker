@@ -3,8 +3,8 @@
  "kind": "global_prd",
  "title": "DK Bond Tracker — Global PRD & Requirements (single consolidated document)",
  "version": "1.7.1",
- "versionStage": "dev.8",
- "versionNote": "four-holes-and-the-guard-of-the-tests",
+ "versionStage": "dev.9",
+ "versionNote": "alert-for-old-facts",
  "owner": "Claude (tech lead); signed by the Developer",
  "updatedOn": "2026-12-31",
  "status": "draft",
@@ -305,6 +305,7 @@
     "AL-L4",
     "AL-L5",
     "AL-L6",
+    "AL-L7",
     "AL-D1",
     "AL-D2",
     "AL-D3",
@@ -312,7 +313,7 @@
     "AL-X2",
     "AL-X3"
    ],
-   "count": 16
+   "count": 17
   },
   {
    "area": "Search",
@@ -5847,6 +5848,28 @@
    ]
   },
   {
+   "id": "AL-L7",
+   "text": "When the facts of a watched or held bond are older than the age limit, the app SHALL raise one alert that names the bond and the age of its facts. The limit is one value in the settings file of the engine; the alert asks no website.",
+   "category": "list",
+   "check_method": "test",
+   "status": "accepted",
+   "phase": "MVP",
+   "priority": "Must",
+   "owner": "Developer",
+   "source": "docs/reviews/kit-audit/report-01.html, line 26 (the Developer, 2026-12-31: \"okay, add in doc\") · design/backend/errors-logs/errors-detail.json source_stale",
+   "rationale": "the owner sees that the facts are old without opening the bond (kit point 01-02-01 4.4)",
+   "rationale_status": "derived from the source",
+   "verification_method": "test",
+   "changed": "2026-12-31",
+   "acceptance_criteria": [
+    {
+     "given": "a watched or held bond whose newest facts are older than the age limit, and one whose facts are just under it",
+     "when": "the alerts are worked out at the start of the engine or in the daily run",
+     "then": "one alert names the bond and says how old its facts are; it is raised once until a Fetch or Sync brings new facts and then it is no longer active; no website is asked; at an age just under the limit there is no alert"
+    }
+   ]
+  },
+  {
    "id": "AL-D1",
    "text": "The advisory detail SHALL show a Back to Alerts sub-bar below the standard top bar.",
    "category": "detail",
@@ -10091,6 +10114,15 @@
    "status": "planned"
   },
   {
+   "id": "TC-AL-L7",
+   "title": "AL-L7 check",
+   "type": "uat",
+   "steps": "1. Prepare the state described by AL-L7. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
+   "expected": "one alert names the bond and says how old its facts are; it is raised once until a Fetch or Sync brings new facts and then it is no longer active; no website is asked; at an age just under the limit there is no alert",
+   "level": "LOCAL",
+   "status": "planned"
+  },
+  {
    "id": "TC-AL-D1",
    "title": "AL-D1 check",
    "type": "uat",
@@ -12066,6 +12098,11 @@
   {
    "requirement_id": "AL-L6",
    "test_case_id": "TC-AL-L6",
+   "covers": "full"
+  },
+  {
+   "requirement_id": "AL-L7",
+   "test_case_id": "TC-AL-L7",
    "covers": "full"
   },
   {

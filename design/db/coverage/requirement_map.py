@@ -58,7 +58,7 @@ PRD = {
  "ST-P4": "AS:R", "ST-N1": "AS:U", "ST-N2": "AS:U", "ST-N3": "AS:R AL:D", "ST-D1": "AS:U", "ST-D2": "AS:R", "ST-D3": "AS:R",
  "ST-X1": "-UI", "ST-X2": "-NOEXP", "ST-X3": "-NOEXP", "ST-X4": "AS:R", "ST-X6": "-UI", "ST-X5": "AS:RU", "ST-X7": "-V11", "ST-X8": "-V11",
  "AL-A1": TOPBAR, "AL-A2": "-UI", "AL-F1": "AL:R", "AL-E1": "AL:R", "AL-L1": "AL:R", "AL-L2": "AL:R", "AL-L3": "AL:R", "AL-L4": "AL:R",
- "AL-L5": "AL:R", "AL-L6": "AL:R", "AL-D1": "-UI", "AL-D2": "AL:R", "AL-D3": "AL:U HO:R", "AL-X1": "-UI", "AL-X2": "AL:R", "AL-X3": "-NOEXP",
+ "AL-L5": "AL:R", "AL-L6": "AL:R", "AL-L7": "AL:CU BI:R HO:R WE:R", "AL-D1": "-UI", "AL-D2": "AL:R", "AL-D3": "AL:U HO:R", "AL-X1": "-UI", "AL-X2": "AL:R", "AL-X3": "-NOEXP",
  "SE-A1": TOPBAR, "SE-A2": "-UI", "SE-F1": "-UI", "SE-F2": "BP:R HO:R GO:R", "SE-E1": "-NOREC", "SE-E2": "-UI",
  "SE-R1": "BP:R HO:R GO:R", "SE-R2": "BP:R HO:R GO:R", "SE-R3": "HO:R BI:R IC:R MP:R", "SE-R4": "BP:R BI:R", "SE-R5": "GO:R BP:R",
  "SE-R6": "AS:R", "SE-N1": "BI:R", "SE-N2": "BI:R IC:R", "SE-N3": FETCH + " BP:C WE:C CL:C", "SE-N4": "-UI", "SE-N5": "-UI",
