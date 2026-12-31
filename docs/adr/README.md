@@ -71,6 +71,7 @@ The three-digit files are older folder decisions; their numbers stay because oth
 - [`0064-no-own-copy-of-the-sources.json`](0064-no-own-copy-of-the-sources.json): No own copy of the sources until the end of 2028
 - [`0065-libraries-in-two-lists.json`](0065-libraries-in-two-lists.json): The libraries stand in two lists, and a check compares them
 - [`0066-the-tried-app.json`](0066-the-tried-app.json): The real app is made only from the app that the Developer tried
+- [`0068-https-inside-the-phone.json`](0068-https-inside-the-phone.json): App and engine speak HTTPS inside the phone
 - [`003-planning-stage-tree.json`](003-planning-stage-tree.json): Docs planning-stage tree — README entry point, four living planning docs, per-feature specs, contracts
 - [`004-design-docs-folder.json`](004-design-docs-folder.json): Design documentation folder — community-researched structure for docs/design/
 - [`005-top-level-folders.json`](005-top-level-folders.json): Top-level contracts/, design/, db/ folders — developer target tree

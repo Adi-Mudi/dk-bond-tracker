@@ -9,7 +9,7 @@
 - `journeys.sh <apk> <installed apk>` with `DKBT_SPEED=<folder>`: the speed of the Watchlist in the TEST app on the Developer's phone with 100 and 400 invented bonds, about 5 minutes. `DKBT_JOURNEYS_FOR=speed build_android.sh journeys` makes the app, `apps/backend/tests/phone_data.py <folder>` the bonds, on the day of the run. The Developer signs the app; the installed TEST app and its bonds come back.
 - `strength_test.py [fault | pattern]`: mutmut plants small changes in the rules of the engine, and the tests must notice 70 %; takes about 10 minutes. Not for this computer: a Codespace.
 - `gen_layer_rules.py [--check]`: writes the layer rules for the features that exist. Run it after adding a feature.
-- `check_flutter_imports.sh`: checks the import rules of the app, and that nothing trusts a wrong certificate.
+- `check_flutter_imports.sh`: checks the import rules of the app, and that nothing trusts a wrong certificate. Only `lib/core/network/web_client.dart` may trust one certificate of our own, the one of the engine (ADR-0068).
 - `check_contract_lists.py`: `contracts/errors.json` is current (`--write`), each page opens with at most 3 calls one after the other, the engine sends no CORS header.
 - `check_sql.py`: every statement the engine runs is a fixed text; values are bound.
 - `check_table_owners.py`: every table has its writers in one folder (`table_writers` in `design/backend/layers/layers.json`), and only data access files run statements.

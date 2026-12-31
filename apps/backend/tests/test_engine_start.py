@@ -11,6 +11,7 @@ import sys
 import time
 from pathlib import Path
 
+import identity_help
 import jsonschema
 import pytest
 import yaml
@@ -349,6 +350,7 @@ def test_a_taken_port_stops_the_start_and_names_the_reason(tmp_path, monkeypatch
         other.listen()
         monkeypatch.setenv("DKBT_DATA_DIR", str(tmp_path))
         monkeypatch.setenv("DKBT_PORT", str(other.getsockname()[1]))
+        identity_help.give(tmp_path)
         assert main(CHANGELOG) == 4
     last = json.loads(log_text(tmp_path).splitlines()[-1])
     assert (last["event"], last["level"], last["key"]) == ("startup_failed", "CRITICAL", "DKBT_PORT")

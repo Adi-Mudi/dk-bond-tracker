@@ -3,7 +3,6 @@
 // with invented bonds. config/scripts/journeys.sh puts the bonds into a folder
 // of its own and starts the app once for each part. Every number is a line
 // "SPEED <name> <value>"; the times are milliseconds.
-import 'dart:convert';
 import 'dart:io';
 
 import 'package:app/core/network/api_client.dart';
@@ -25,6 +24,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:app/core/storage/app_folder.dart';
 import 'package:app/core/network/python_engine.dart';
+import 'package:app/core/network/web_client.dart';
 
 const folder = String.fromEnvironment('DKBT_JOURNEYS_FOLDER');
 const port = 5001;
@@ -32,7 +32,14 @@ const turns = 5;
 
 late final Directory data;
 
-final engine = Engine(dataDir: data, port: port, run: runPython);
+final line = EngineLine();
+final engine = Engine(
+  dataDir: data,
+  port: port,
+  run: runPython,
+  newLock: (folder) async => line.trust(await newIdentity(folder)),
+  client: line,
+);
 
 void tell(String name, Object value) => debugPrint('SPEED $name $value');
 
@@ -45,6 +52,7 @@ void startApp() {
         apiProvider.overrideWithValue(
           EngineApi(
             ApiClient(
+              client: line,
               nonce: () => engine.nonce,
               port: port,
               ready: () async => started,
@@ -127,16 +135,13 @@ Future<void> askEngine(WidgetTester tester) async {
     'getAlerts': '/alerts?severity=Danger',
     'getSyncState': '/sync',
   };
-  final client = HttpClient();
   Future<int> ask(String path) async {
     final clock = Stopwatch()..start();
-    final question = await client.getUrl(
-      Uri.parse('http://127.0.0.1:$port$path'),
+    final answer = await line.get(
+      engineAddress(port, path),
+      headers: {'X-DKBT-Nonce': engine.nonce},
     );
-    question.headers.set('X-DKBT-Nonce', engine.nonce);
-    final answer = await question.close();
-    final text = await utf8.decodeStream(answer);
-    expect(answer.statusCode, 200, reason: '$path: $text');
+    expect(answer.statusCode, 200, reason: '$path: ${answer.body}');
     return clock.elapsedMilliseconds;
   }
 
@@ -151,7 +156,6 @@ Future<void> askEngine(WidgetTester tester) async {
   for (var turn = 0; turn < turns; turn++) {
     together.addAll(await Future.wait(questions.values.map(ask)));
   }
-  client.close();
   tell('engine all at once', brief(together));
 }
 

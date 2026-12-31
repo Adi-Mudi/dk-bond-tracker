@@ -6,6 +6,7 @@ import re
 import shutil
 import signal
 import socket
+import ssl
 import sqlite3
 import subprocess
 import sys
@@ -236,7 +237,8 @@ def test_the_readme_example_make_run(tmp_path):
         for _ in range(100):
             time.sleep(0.2)
             try:
-                urllib.request.urlopen(f"http://127.0.0.1:{port}/health", timeout=2)
+                trust = ssl.create_default_context(cafile=tmp_path / "run/certificate")   # as the README tells it
+                urllib.request.urlopen(f"https://127.0.0.1:{port}/health", timeout=2, context=trust)
             except urllib.error.HTTPError as answer:
                 assert answer.code == 401   # the engine runs, and answers nobody without the key of this start
                 return

@@ -18,6 +18,7 @@ import conftest
 import pytest
 from backend.src.features.sync.market import Market
 from backend.src.shared.config import Serving
+from backend.src.shared.http.identity import read_identity
 from backend.src.shared.http.unread import refused_by_the_server
 from backend.src.shared.web_server import create_server
 from contract_help import CONTRACTS, page, whole
@@ -90,7 +91,7 @@ def contract(engine):
     return {
         "openapi": "3.0.3",
         "info": {"title": "engine", "version": "1"},
-        "servers": [{"url": "http://127.0.0.1:5000"}],
+        "servers": [{"url": "https://127.0.0.1:5000"}],
         "paths": paths,
     }
 
@@ -157,7 +158,9 @@ def main():
             (folder / "contract.json").write_text(json.dumps(contract(engine)))
             (folder / "nonce.txt").write_text(engine.nonce["X-DKBT-Nonce"])
             asked = Ready(engine, folder, sys.argv[2:] == ["fault"])
-            create_server(asked, lambda _, found: refused_by_the_server(engine.app, found), 5000, Serving()).run()
+            create_server(
+                asked, lambda _, found: refused_by_the_server(engine.app, found), 5000, Serving(), read_identity(folder)
+            ).run()
 
 
 def reached(folder):

@@ -17,6 +17,7 @@ import io.flutter.embedding.engine.FlutterEngineCache
 import io.flutter.embedding.engine.dart.DartExecutor
 import io.flutter.plugin.common.MethodChannel
 import java.io.File
+import kotlin.concurrent.thread
 
 /** A fragment activity, because Android's unlock window needs one. */
 class MainActivity : FlutterFragmentActivity() {
@@ -44,6 +45,12 @@ class MainActivity : FlutterFragmentActivity() {
                 "setScreenLock" -> {
                     startActivity(Intent(DevicePolicyManager.ACTION_SET_NEW_PASSWORD))
                     result.success(null)
+                }
+                "identity" -> thread {
+                    val made = runCatching { EngineIdentity.write(File(call.argument<String>("folder")!!)) }
+                    runOnUiThread {
+                        made.onSuccess { result.success(it) }.onFailure { result.error("identity", null, null) }
+                    }
                 }
                 "connected" -> result.success(connected())
                 "start" -> result.success(startFacts())

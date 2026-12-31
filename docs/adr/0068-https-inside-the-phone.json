@@ -1,0 +1,52 @@
+{
+ "id": "ADR-0068",
+ "title": "App and engine speak HTTPS inside the phone",
+ "version": "0.1.0",
+ "versionStage": "dev.2",
+ "versionNote": "https-decision-is-0068",
+ "owner": "Claude (tech lead)",
+ "updatedOn": "2027-01-01",
+ "format": "MADR 4.0 fields in JSON",
+ "status": "proposed (the Developer said okay to the way on 2026-12-31 18:16; the contract that names it is not signed yet)",
+ "date": "2026-12-31",
+ "decision_makers": "the Developer, with Claude (tech lead)",
+ "context": "ADR-0045 kept HTTP between app and engine, because the calls never leave the phone. The kit asks for TLS on every call between parts (01-02-01, point 2.1), and one gap stood open: another app that takes port 5000 first could pretend to be the engine and receive the key of this start. The Developer ordered HTTPS as an own step (issue 564).",
+ "decision_outcome": "HTTPS with TLS 1.3 only. Before each start of the engine Android makes a new key (EC P-256) and a certificate for exactly 127.0.0.1. The engine gets both in one file of the private folder, reads it once and deletes it. The app trusts this one certificate and nothing else. The key of ADR-BE-0006 (X-DKBT-Nonce) stays.",
+ "reason": "it closes the gap, needs no new part, and nothing that is packed in the app can be taken out and used",
+ "considered_options": [
+  {
+   "option": "a new certificate at each start, made by Android's own tools, about 90 lines of our own for its form",
+   "result": "chosen"
+  },
+  {
+   "option": "HTTP with a new key at every start (ADR-0045)",
+   "result": "rejected: an app that takes the port first gets the key of this start"
+  },
+  {
+   "option": "a certificate inside the app",
+   "result": "rejected: everybody who opens the app file has its private key"
+  },
+  {
+   "option": "the package cryptography for Python, or a certificate package for Dart",
+   "result": "rejected: a new part of some megabytes for one certificate"
+  },
+  {
+   "option": "the Android Keystore",
+   "result": "rejected: it never hands a key out, so the engine could not use it"
+  }
+ ],
+ "consequences": {
+  "good": [
+   "a foreign engine is refused before the app says anything",
+   "plain HTTP is no longer allowed anywhere in the app"
+  ],
+  "bad": [
+   "each question makes a new TLS line, because the app keeps none open; the time on the phone is not measured yet (limits: 0.1 s for the start, 0.02 s for a question)",
+   "the way back from the Google sign-in needs its own decision, because a browser does not trust our certificate; it is not built yet",
+   "a computer needs openssl for `make run` and the tests"
+  ]
+ },
+ "confirmation": "FEAT-118 XC-6, TC-25 to TC-29: engine and app tests with false, old and foreign certificates, and the main journeys on Android 9 and 16",
+ "revisit_when": "the measurement on the phone passes a limit, or the Google sign-in is planned",
+ "supersedes": "ADR-0045"
+}

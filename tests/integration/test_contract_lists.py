@@ -55,6 +55,9 @@ def test_the_engine_opens_to_no_website():
     [
         ("lib/core/network/x.dart", "client.badCertificateCallback = (a, b, c) => true;"),
         ("lib/core/network/x.dart", "HttpOverrides.global = Mine();"),
+        ("lib/core/network/x.dart", "SecurityContext(withTrustedRoots: false).setTrustedCertificatesBytes(own);"),
+        ("lib/core/network/web_client.dart", "client.badCertificateCallback = (a, b, c) => true;"),
+        ("lib/core/network/web_client.dart", "context.setTrustedCertificates(path);"),
         ("android/app/src/main/kotlin/X.kt", "object : X509TrustManager {}"),
         ("android/app/src/main/res/xml/n.xml", '<certificates src="user"/>'),
         ("android/app/src/main/AndroidManifest.xml", '<application android:usesCleartextTraffic="true"/>'),

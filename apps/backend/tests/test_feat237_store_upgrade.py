@@ -15,6 +15,7 @@ import pytest
 ROOT = Path(__file__).resolve().parents[3]
 sys.path[:0] = [str(ROOT / "apps"), str(ROOT / "tools/db-changelog")]
 
+import identity_help
 import migrate
 from backend.src.app import main
 from backend.src.features.maintenance.service import first_start
@@ -403,6 +404,7 @@ def test_FEAT237_AC8_TC42_the_engine_tells_the_app_why_it_stopped(version_2, mon
     monkeypatch.setattr(
         "backend.src.shared.web_server.create_server", lambda *_, **__: SimpleNamespace(run=lambda: None)
     )
+    identity_help.give(version_2)
     size = (version_2 / "bonds.db").stat().st_size
     if times:
         monkeypatch.setattr("backend.src.shared.db.shutil.disk_usage", lambda _: Space(0, 0, int(size * times)))
