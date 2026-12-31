@@ -7,10 +7,11 @@
 3. An accepted decision is never rewritten and never taken away: compared with --base (origin/feat), its choice, its reason and
    its options are the same, also when its status says which record replaced it.
 4. A number stands once in a folder, and the README of docs/adr names every record.
+5. A decision that is on hold until a day (revisit_when begins with it) is looked at again on that day.
 
 Usage: python3 -B design/architecture/adr/check_adrs.py [--base origin/feat]   (exit 1 when a record is incomplete or rewritten)
 """
-import json, re, subprocess, sys
+import datetime, json, re, subprocess, sys
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "tools/records"))
 import record_text as rt
@@ -76,6 +77,12 @@ def option_gaps(all_data):
             if status_of(d) == 'accepted' and rejected(d) < 1 and name not in later and not d.get('tools')]
 
 
+def over(all_data, today):
+    """The decisions on hold whose day has come: the Developer looks at them again, and a new record says what holds from then on."""
+    days = {name: re.match(r'\d{4}-\d\d-\d\d', str(d.get('revisit_when') or '')) for name, d in all_data.items() if isinstance(d, dict) and status_of(d) == 'accepted'}
+    return [f'{name}: on hold until {day.group(0)}; ask the Developer again and write a new record' for name, day in days.items() if day and day.group(0) <= today]
+
+
 def core(data):
     """What nobody may rewrite, without paths and blanks: a page of text whole but for its status, a page of fields its choice and its options."""
     if rt.is_record(data):
@@ -126,6 +133,7 @@ def main(argv):
     names = records(ROOT)
     data = {name: rt.load(ROOT / name) for name in names}
     bad = [f'{name}: ' + '; '.join(gaps) for name in names if name.startswith(SYSTEM + '/') and (gaps := system_gaps(rt.text(ROOT / name)))]
+    bad += over(data, datetime.date.today().isoformat())
     bad += option_gaps(data) + list_gaps(names, (ROOT / PROJECT / 'README.md').read_text(encoding='utf-8'))
     bad += [f'{name}: nothing of its decision can be compared' for name in names if status_of(data[name]) == 'accepted' and not core(data[name])]
     bad += taken_away(ROOT, base, names) if base else []

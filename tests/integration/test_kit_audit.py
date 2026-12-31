@@ -339,13 +339,15 @@ class KitAudit(unittest.TestCase):
     def test_the_last_page_counts_every_line_from_the_answers(self):
         line = {"topic": "Checks", "before": "They have holes", "wants": "No holes", "changed": "Closed", "points": ["01-02-01 1.1"]}
         final = {"title": "The result", "lines": [line, line | {"topic": "Extra", "points": []}], "decide": [["A part", "Old", "New", "Take it"]], "people": [["A store", "None", "One", "A server"]], "stays": [["The past", "It is over"]], "parts_at": 1, "parts_note": "One goes."}
-        final |= {"repairs": 1, "apart": "Not a repair", "work": [{"line": 1, "why": "It is tried now", "points": ["01-02-01 1.1"]}], "not_shown": "a word for the record", "answers": {}}
+        final |= {"differs": [["A box", "Once", "Twice", "We did not ask"]], "repairs": 1, "apart": "Not a repair", "work": [{"line": 1, "why": "It is tried now", "points": ["01-02-01 1.1"]}], "not_shown": "a word for the record", "answers": {}}
         parts = {"x": {"job": "draws", "where": "app", "approval": "waits for the Developer"}, "y": {"job": "reads", "where": "app", "approval": {"by": "the Developer"}}}
         (self.tmp / "docs/stack").mkdir(parents=True, exist_ok=True)
         (self.tmp / "docs/stack/part-approvals.json").write_text(json.dumps({"parts": parts}), encoding="utf-8")
         self.must("words", "01", self.words_file(tab_words={"final": final}))
         self.assertIn("1 of 1 repairs are finished", self.report())
         self.assertNotIn("Still in work", self.report())
+        self.assertIn('<td class="n">1</td><th>A box</th><td class="new">Once</td><td class="old">Twice</td><td>We did not ask</td>', self.report())
+        self.assertLess(self.report().index("Different from what you approved"), self.report().index("What we changed"))
         self.change(lambda rows: rows[0].update({"status": "fail", "proof": [], "why": "nothing measures it"}))
         self.must("page")
         self.must("check")
@@ -371,7 +373,7 @@ class KitAudit(unittest.TestCase):
             data["tabs"]["01"]["final"] = final | {"lines": wrong}
             roots.write_text(json.dumps(data), encoding="utf-8")
             self.fails(says)
-        for change, says in (({"work": [{"line": 2, "why": "It runs", "points": ["01-02-01 1.1"]}]}, "which is not in that line"), ({"repairs": 9}, "repairs is the number of the last line"), ({"answers": {"7": "Yes"}}, "the answer 7 belongs to no question")):
+        for change, says in (({"work": [{"line": 2, "why": "It runs", "points": ["01-02-01 1.1"]}]}, "which is not in that line"), ({"repairs": 9}, "repairs is the number of the last line"), ({"differs": [["A box", "Once", "Twice"]]}, "a row of differs has 4 cells"), ({"differs": [["A box", "Once", "See the ADR", "x"]]}, "row 1 of differs: no word for this page: ADR"), ({"answers": {"7": "Yes"}}, "the answer 7 belongs to no question")):
             data["tabs"]["01"]["final"] = final | change
             roots.write_text(json.dumps(data), encoding="utf-8")
             self.fails(says)

@@ -122,3 +122,10 @@ def test_the_options_of_a_text_record_may_be_a_point(line, count):
 
 def test_the_check_runs_with_all_others():
     assert "check_adrs.py --base origin/feat" in (ROOT / "Makefile").read_text(encoding="utf-8")
+
+
+@pytest.mark.parametrize(("today", "found"), [("2028-12-30", []), ("2028-12-31", ["0064"]), ("2029-12-31", ["0063", "0064"])])
+def test_a_decision_on_hold_is_looked_at_again_on_its_day(today, found):
+    data = {name: adrs.rt.load(ROOT / name) for name in NAMES}
+    assert [one.split("/")[-1][:4] for one in adrs.over(data, today)] == found
+    assert adrs.over({"a": {"status": "superseded by b", "revisit_when": "2028-12-31"}}, today) == []

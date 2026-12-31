@@ -74,7 +74,7 @@ WORDS = ("title", "now", "missing", "change", "advice", "example")
 REPAIR_ROW = {"topic": "Topic", "today": "Today", "after": "After the repair", "advice": "My advice"}
 IN_WORK, DONE = "Approved, in work", "Done"
 TAB_WORDS = {"note", "extra", "stays", "corrected"}
-FINAL_WORDS = {"title", "lines", "repairs", "apart", "work", "decide", "people", "answers", "stays", "parts_at", "parts_note", "not_shown"}  # the last page of a main tab; its numbers are counted from the answers
+FINAL_WORDS = {"title", "differs", "lines", "repairs", "apart", "work", "decide", "people", "answers", "stays", "parts_at", "parts_note", "not_shown"}  # the last page of a main tab; its numbers are counted from the answers
 WORK_WORDS = {"line", "why", "points"}  # a row of the work that still runs; it goes away with its last open point
 LINE_WORDS = {"topic", "before", "wants", "changed", "points"}
 APPROVALS = ROOT / "docs/stack/part-approvals.json"
@@ -1006,10 +1006,11 @@ def final_problems(final, rows):
     out += [f"the work of line {one['line']}: {text}" for one in final["work"] for text in hard_words(one["why"])]
     if not 0 < final["repairs"] <= len(lines):
         out.append(f"repairs is the number of the last line that is a repair, 1 to {len(lines)}")
+    out += [f"row {n} of differs: {text}" for n, row in enumerate(final["differs"], 1) for one in row for text in hard_words(one)]
     asked = len(final["decide"]) + len(final["people"])
     out += [f"the answer {n} belongs to no question" for n in final["answers"] if not n.isdigit() or not 0 < int(n) <= asked]
     out += [f"answer {n}: {text}" for n, said in final["answers"].items() for text in hard_words(said)]
-    out += [f"a row of {name} has {size} cells" for name, size in (("decide", 4), ("people", 4), ("stays", 2)) if not all(len(row) == size and all(row) for row in final[name])]
+    out += [f"a row of {name} has {size} cells" for name, size in (("differs", 4), ("decide", 4), ("people", 4), ("stays", 2)) if not all(len(row) == size and all(row) for row in final[name])]
     return out
 
 
@@ -1055,6 +1056,10 @@ def final_page(final, rows):
             f'<tr><td class="n">{n}</td><th>{cell(line["topic"])}</th><td class="old">{cell(line["before"])}</td><td>{cell(line["wants"])}</td>'
             f'<td class="do">{cell(line["changed"])}</td><td class="{"old" if still else "new"}"><b>{result}</b></td></tr>'
         )
+    differs = [
+        f'<tr><td class="n">{n}</td><th>{cell(a)}</th><td class="new">{cell(b)}</td><td class="old">{cell(c)}</td><td>{cell(d)}</td></tr>'
+        for n, (a, b, c, d) in enumerate(final["differs"], 1)
+    ]
     repairs = final["repairs"]
     heads = ("", "Topic", "Before", "The checklist wants", "What we changed", "Result")
     work = [one for one in final["work"] if any(rows[point]["status"] in ("fail", "open") for point in one["points"])]
@@ -1065,6 +1070,7 @@ def final_page(final, rows):
         "<!DOCTYPE html>", '<html lang="en">', "<head>", '<meta charset="utf-8">', '<meta name="viewport" content="width=device-width, initial-scale=1">',
         f"<title>{cell(final['title'])}</title>", f"<style>{LAST_STYLE}\n{FINAL_STYLE}</style>", "</head>", "<body>", f"<h1>{cell(final['title'])}</h1>",
         '<div class="four">' + "".join(f"<p><b>{number}</b> {cell(name)}</p>" for number, name in numbers) + "</div>",
+        *(["<h2>Different from what you approved</h2>", *table(("", "Topic", "You approved", "What we did", "Why"), differs)] if differs else []),
         "<h2>What we changed</h2>", f"<p>{left[:repairs].count(0)} of {repairs} repairs are finished.</p>",
         *table(heads, made[:repairs]),
         *([f"<h2>{cell(final['apart'])}</h2>", *table(heads, made[repairs:])] if made[repairs:] else []),
