@@ -168,9 +168,7 @@ class Caller:
 
     def _try(self, config: SourceConfig, page: Page, request: web_client.Request, deadline: Deadline) -> Answer:
         waits = 0
-        with self._guard:
-            repeats = self._repeats.setdefault(config.code, Repeats())
-        repeats.earn()
+        repeats = self._repeats_of(config)
         for attempt in range(1, ATTEMPTS + 1):
             try:
                 answer = self._follow(config, page, request, deadline, attempt)
@@ -193,6 +191,10 @@ class Caller:
             else:
                 return self._judge(config, page, answer)
         raise SourceFailed("rate_limited", retry_after=config.waits.unknown)
+
+    def _repeats_of(self, config: SourceConfig) -> Repeats:
+        with self._guard:
+            return self._repeats.setdefault(config.code, Repeats())
 
     def _check_pause(self, config: SourceConfig) -> None:
         with self._guard:
@@ -301,6 +303,8 @@ class Caller:
         except SourceFailed:
             turn.release()
             raise
+        if attempt == 1:
+            self._repeats_of(config).earn()
         started, status = time.monotonic(), None
         try:
             answer = self._in_time(lambda: self._send_and_note(config, request, page, deadline), deadline, turn)

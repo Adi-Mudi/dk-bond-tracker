@@ -10,6 +10,7 @@ from types import SimpleNamespace
 
 import pytest
 import web_double
+from backend.src.features.sync import market_store, storing
 from backend.src.features.sync import round as rounds
 from backend.src.features.sync.gateways.client import SourceFailed
 from backend.src.features.sync.gateways.nse import day_files
@@ -367,6 +368,41 @@ def test_FEAT248_XC9_TC77_a_silent_nse_gets_at_most_two_repeats_however_often_th
     for _ in range(5):  # in the running app
         read(market)
     assert len(nse.asked) == 10 + 2
+
+
+def test_FEAT248_XC9_TC77_a_file_that_comes_only_with_the_repeat_uses_the_reserve_over_new_starts(phone):
+    nse = Nse()
+    read(nse.market(phone.database))
+    newest = nse.asked[0]
+    nse.asked.clear()
+    for _ in range(20):  # each time a new start, and the first try gets no answer
+        with phone.database.write() as conn:
+            conn.execute("DELETE FROM market_day WHERE trade_on = ?", (newest.isoformat(),))
+        nse.special = {newest: [web_double.ReadTimeout("slow")]}
+        read(nse.market(phone.database))
+        read(nse.market(phone.database))  # the owner taps once more
+    files = 20 * 2 - 1  # the first start had its repeat, so nothing was missing for the second tap
+    assert len(nse.asked) <= files + files // 10 + 2
+
+
+def test_FEAT248_XC9_TC77_a_refusal_stays_a_refusal(phone):
+    now_ms = storing.in_ms(storing.now())
+    with phone.database.write() as conn:
+        market_store.pause(conn, now_ms, now_ms + 9000, refused=True)
+        market_store.note_repeats(conn, "nse", now_ms + 5, used=True)
+    with phone.database.read() as conn:
+        assert market_store.pause_of(conn) == market_store.Pause(now_ms, now_ms + 9000, refused=True)
+        assert market_store.asked_again(conn)["nse"]
+
+
+def test_FEAT248_XC9_TC77_a_noted_repeat_is_no_refusal(phone):
+    now_ms = storing.in_ms(storing.now())
+    with phone.database.write() as conn:
+        market_store.note_repeats(conn, "nse", now_ms, used=True)
+        market_store.pause(conn, now_ms, now_ms + 9000, refused=False)
+    with phone.database.read() as conn:
+        assert market_store.pause_of(conn).refused is False
+        assert market_store.asked_again(conn)["nse"]
 
 
 def test_FEAT248_XC9_TC77_repeats_between_good_files_are_few_too(phone):

@@ -110,6 +110,31 @@ def test_FEAT009_XC15_TC192_a_website_that_answers_only_the_repeat_stays_inside_
     assert len(site.calls) <= 40 + 4 + 2
 
 
+def test_FEAT009_XC15_TC192_only_a_real_call_earns_a_repeat(quick_waits, stored):
+    """The limit of a minute, a day of rest and a kept list ask nobody, so they earn nothing."""
+    slow = dataclasses.replace(CONFIG, requests_per_minute=6)
+    site = Website(lambda request: web_double.Response(503))
+    for _ in range(4):
+        caller = Caller(web_double.MockTransport(site), storing.repeats_left(stored))
+        for number in range(10):
+            with contextlib.suppress(SourceFailed):
+                caller.get(slow, PAGE, {"isin": str(number)}, Deadline(5.0))
+    first_calls = 4 * 6 - 2
+    assert len(site.calls) <= first_calls + first_calls // 10 + 2
+
+
+def test_FEAT009_XC15_TC192_twenty_real_calls_bring_the_whole_reserve_back(quick_waits, stored):
+    down, up = Website(lambda request: web_double.Response(503)), Website(lambda request: reply({}))
+    one_tap(stored, down)
+    caller = Caller(web_double.MockTransport(up), storing.repeats_left(stored))
+    for number in range(19):
+        caller.get(CONFIG, PAGE, {"isin": str(number)}, Deadline(30.0))
+    assert storing.repeats_left(stored)[CONFIG.code].take() is False
+    caller.get(CONFIG, PAGE, {"isin": "20"}, Deadline(30.0))
+    again = storing.repeats_left(stored)[CONFIG.code]
+    assert [again.take() for _ in range(3)] == [True, True, False]
+
+
 def test_FEAT009_XC15_TC192_the_app_itself_loads_what_the_last_start_left(quick_waits, stored):
     asked = []
     for _ in range(3):
@@ -131,7 +156,7 @@ def test_FEAT009_XC15_TC192_a_repeat_that_cannot_be_noted_is_not_made(quick_wait
     def full_phone(*_):
         raise sqlite3.OperationalError("database or disk is full")
 
-    monkeypatch.setattr(storing.repository, "note_repeat", full_phone)
+    monkeypatch.setattr(market_store, "note_repeats", full_phone)
     site = Website(lambda request: web_double.Response(503))
     with pytest.raises(SourceFailed):
         Caller(web_double.MockTransport(site), storing.repeats_left(stored)).get(

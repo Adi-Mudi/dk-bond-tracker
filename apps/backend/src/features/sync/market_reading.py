@@ -12,7 +12,6 @@ from backend.src.features.sync import market_store, storing
 from backend.src.features.sync.evidence import INDIA
 from backend.src.features.sync.gateways.nse import day_files
 from backend.src.features.sync.gateways.nse.day_files import Changed, DayFiles, Refused, TryAgain
-from backend.src.features.sync.gateways.repeats import Repeats
 from backend.src.features.sync.liquidity import DAYS_NEEDED, Outcome, Trade, before, rows_of
 from backend.src.features.sync.market import JOB
 from backend.src.shared import logging as log
@@ -51,7 +50,7 @@ class MarketReading:
         self._rules = day_files.load()
         self._asked = 0
         self._last_ask: float | None = None
-        self._repeats = Repeats()
+        self._repeats = storing.repeats_left(database)[storing.DAY_FILES]
 
     def has_work(self, conn: "Connection") -> bool:
         """A refusal ends the tap; the rest after the last file does not: the reading starts and waits."""

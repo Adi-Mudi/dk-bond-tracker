@@ -23,6 +23,7 @@ if TYPE_CHECKING:
 
 JOB = "storeFetch"
 SYNC = "refreshIcon"
+DAY_FILES = "day files of nse"
 DAY_MS = 24 * 60 * 60 * 1000
 Outcome = SourceFacts | SourceFailed | None
 
@@ -225,23 +226,23 @@ def run_of(fetched: Fetched, moment: dt.datetime) -> Run:
 
 
 def repeats_left(database: "Database") -> "dict[str, Repeats]":
-    """The repeats of each website outlive a new start of the app: Android closes it often.
+    """The reserve of each website outlives a new start of the app: Android closes it often. After a repeat a new start
+    has nothing left, until the calls of one running app have earned the whole reserve.
 
-    The row of NSE holds the pause of its day files, so nothing is noted there: after a new start its pages have no
-    reserve until ten calls earn a repeat."""
+    NSE has one note for two callers. It belongs to the day files, so the pages of NSE always start with nothing left."""
     from backend.src.features.sync.gateways.repeats import Repeats  # brings the web client, too slow for the start
 
     with database.read() as conn:
-        since = repository.fetches_since_repeat(conn)
-    left = {code: Repeats(count, partial(note_repeat, database, code)) for code, count in since.items()}
-    return left | {market_store.SOURCE: Repeats(0)}
+        noted = market_store.asked_again(conn)
+    left = {code: Repeats(used, partial(note_repeats, database, code)) for code, used in noted.items()}
+    return left | {market_store.SOURCE: Repeats(used=True), DAY_FILES: left[market_store.SOURCE]}
 
 
-def note_repeat(database: "Database", code: str) -> bool:
+def note_repeats(database: "Database", code: str, used: bool) -> bool:
     """False: the phone could not keep it, so the website is not asked again."""
     try:
         with database.write("fetch") as conn:
-            repository.note_repeat(conn, code, in_ms(now()))
+            market_store.note_repeats(conn, code, in_ms(now()), used=used)
     except Exception as fault:  # noqa: BLE001 - a full phone or a busy file costs a repeat and never the Fetch
         failed(fault)
         return False

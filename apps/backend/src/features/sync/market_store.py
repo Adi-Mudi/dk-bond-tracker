@@ -75,9 +75,9 @@ class Pause:
 def pause(conn: sqlite3.Connection, now_ms: int, until_ms: int, *, refused: bool) -> None:
     """The row counts its version here, so that its trigger keeps the time of this pause."""
     conn.execute(
-        "UPDATE data_source SET next_retry_at = ?, last_error_code = ?, updated_at = ?, row_version = row_version + 1"
-        " WHERE source_code = ?",
-        (until_ms, "error" if refused else None, now_ms, SOURCE),
+        "UPDATE data_source SET next_retry_at = ?, updated_at = ?, row_version = row_version + 1, last_error_code ="
+        " CASE WHEN ? THEN 'error' WHEN last_error_code IS NOT NULL THEN 'timeout' END WHERE source_code = ?",
+        (until_ms, now_ms, refused, SOURCE),
     )
 
 
@@ -85,4 +85,19 @@ def pause_of(conn: sqlite3.Connection) -> Pause:
     row = conn.execute(
         "SELECT updated_at, next_retry_at, last_error_code FROM data_source WHERE source_code = ?", (SOURCE,)
     ).fetchone()
-    return Pause(row[0], row[1], row[2] is not None) if row and row[1] else Pause(0, 0, refused=False)
+    return Pause(row[0], row[1], row[2] == "error") if row and row[1] else Pause(0, 0, refused=False)
+
+
+def asked_again(conn: sqlite3.Connection) -> dict[str, bool]:
+    """By website code: a repeat was made, and the whole reserve was not earned again since then."""
+    rows = conn.execute("SELECT source_code, last_error_code IS NOT NULL FROM data_source")
+    return {code: bool(noted) for code, noted in rows}
+
+
+def note_repeats(conn: sqlite3.Connection, code: str, now_ms: int, *, used: bool) -> None:
+    """A refusal of NSE stands in the same column and stays there."""
+    conn.execute(
+        "UPDATE data_source SET last_error_code = ?, updated_at = ?, row_version = row_version + 1"
+        " WHERE source_code = ? AND (last_error_code IS NOT 'error' OR next_retry_at IS NULL)",
+        ("timeout" if used else None, now_ms, code),
+    )
