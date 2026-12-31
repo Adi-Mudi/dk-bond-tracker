@@ -1,0 +1,47 @@
+{
+ "$schema": "tools/records/document.schema.json",
+ "id": "planning-reading-plan",
+ "title": "Reading plan of the documents, January to March 2027",
+ "version": "1.0.0",
+ "versionStage": "dev.1",
+ "versionNote": "reading-plan-of-the-documents",
+ "status": "in use",
+ "owner": "Claude (tech lead)",
+ "updatedOn": "2026-12-31",
+ "blocks": [
+  {"heading": "Reading plan of the documents, January to March 2027", "level": 1},
+  {"text": "Every document is read again after 90 days (docs/records.json). Nearly all of them have a day from the end of December 2026, so nearly all tasks would come on 1 April 2027. This plan reads about 140 documents each week from January, so the tasks do not come all at once. The rule of 90 days stays as it is."},
+  {"columns": ["", ""], "rows": [
+   ["Approved", "okay of the Developer, 2026-12-31 18:16 (told by the project lead), to line 22 of the approval list; its text: \"Keep the rule. We read about 140 documents each week from January, so the tasks do not come all at once\""],
+   ["Who reads", "Claude (tech lead). 52 documents belong to the Developer: Claude reads them too, and what is not right there goes to the Developer as one batch"],
+   ["Documents", "1820 on 2026-12-31, this plan among them"]
+  ]},
+  {"heading": "Each week", "level": 2},
+  {"points": [
+   "Write the list of the oldest documents: `python3 tools/records/document_list.py --due FILE 2027-04-01`. The oldest stands first. A document that was read or changed since then is not in it.",
+   "Read the first 140 of the list. Is every sentence still right?",
+   "Right: `python3 tools/records/document_list.py --read FILE...` writes the new day. Only docs/records.json changes, so a locked document stays as it is.",
+   "Not right: correct it by the usual way of a change. A locked document or a rule file needs the yes of the Developer first. Its new day is written only when it is right.",
+   "All of one week goes into feat with one pull request. A week that was missed is added to the next one."
+  ]},
+  {"heading": "The weeks", "level": 2},
+  {"text": "The folders are counted from the list of 2026-12-31. They shift a little when documents change; the list of the week counts."},
+  {"columns": ["Week", "Days", "Documents", "Where most of them lie", "Read in all"], "rows": [
+   ["1", "2027-01-04 to 2027-01-10", "140", "contracts/schemas 32, design/backend 12, contracts/locks 10, docs/operations 8, others 78", "140"],
+   ["2", "2027-01-11 to 2027-01-17", "140", "design/frontend 135, design/backend 4, design/db 1", "280"],
+   ["3", "2027-01-18 to 2027-01-24", "140", "design/frontend 31, docs/reviews 28, apps/backend 13, docs/planning 10, others 58", "420"],
+   ["4", "2027-01-25 to 2027-01-31", "140", "design/backend 57, design/architecture 31, design/db 14, docs/planning 6, others 32", "560"],
+   ["5", "2027-02-01 to 2027-02-07", "140", "design/db 82, docs/adr 20, design/backend 13, design/security 9, others 16", "700"],
+   ["6", "2027-02-08 to 2027-02-14", "140", "docs/build 53, docs/adr 43, docs/planning 37, docs/ai 4, others 3", "840"],
+   ["7", "2027-02-15 to 2027-02-21", "140", "docs/planning 140", "980"],
+   ["8", "2027-02-22 to 2027-02-28", "140", "docs/reviews 119, docs/planning 20, docs/release 1", "1120"],
+   ["9", "2027-03-01 to 2027-03-07", "140", "docs/reviews 140", "1260"],
+   ["10", "2027-03-08 to 2027-03-14", "140", "docs/reviews 140", "1400"],
+   ["11", "2027-03-15 to 2027-03-21", "140", "docs/reviews 140", "1540"],
+   ["12", "2027-03-22 to 2027-03-28", "140", "docs/reviews 140", "1680"],
+   ["13", "2027-03-29 to 2027-03-31", "140", "docs/reviews 98, docs/stack 17, docs/verification 6, docs/user 5, others 14", "1820"]
+  ]},
+  {"heading": "After March", "level": 2},
+  {"text": "The days are then spread over 13 weeks, so about 140 documents a week come again by themselves. The job on GitHub opens a task only for a document that nobody read in time."}
+ ]
+}

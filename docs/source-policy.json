@@ -2,8 +2,8 @@
  "id": "source-policy",
  "title": "Source policy: how the source is protected",
  "version": "0.2.0",
- "versionStage": "dev.4",
- "versionNote": "all-jobs-again",
+ "versionStage": "dev.5",
+ "versionNote": "the-new-settings-of-github",
  "owner": "the Developer",
  "status": "signed (PROVISIONAL); the Developer signs at the end",
  "access": [
@@ -18,7 +18,7 @@
   "The team's work branch moves to the new feat after each merge by fast-forward only (make sync), before any new work; no merge commit is made for it. New commits wait until then, so the graph stays a clean line."
  ],
  "merge": [
-  "The checks test, layer-guard, structure-check, version-check, code, android-build, security, codeql (python), codeql (actions), agent-guards and agent-guard-tests are green, and CodeQL has no open finding of medium weight or higher. The checks of the contract and the database run only when their files change, so they are looked at by hand and are not required by GitHub.",
+  "The checks test, layer-guard, structure-check, version-check, code, android-build, security, codeql (python), codeql (actions), agent-guards, agent-guard-tests and tracking-check are green, and CodeQL has no open finding of medium weight or higher. The checks of the contract and the database run only when their files change, so they are looked at by hand and are not required by GitHub.",
   "Method: merge commit.",
   "No second approval is asked by GitHub, because there is one maintainer and nobody can approve an own pull request; two AI auditors check every batch instead. This is an accepted difference from the checklist.",
   "AI agents merge code only when the Developer says so for that pull request.",
@@ -39,7 +39,7 @@
   "renew": "every 365 days, or at once after a doubt: delete the deploy key, make a new one",
   "owner": "the Developer",
   "limit": "GitHub gives a deploy key write access to the whole repository; so main and dev need the pull request rule too, without a bypass for the key",
-  "two_ways": "release.yml knows two ways, and the repository variable RELEASE_BY_PULL_REQUEST chooses one. Not true (now): the job pushes the version commit straight to feat, so its key stands on the bypass list. true: the robot opens a pull request, waits for every asked check and merges it (tools/versioning/robot.py); then no key needs the bypass list. version-check and tracking-check make the release again from feat and compare every file, so no other change can pass as a release.",
+  "two_ways": "release.yml knows two ways, and the repository variable RELEASE_BY_PULL_REQUEST chooses one. Not true (until 2026-12-31): the job pushes the version commit straight to feat, so its key stands on the bypass list. true (now): the robot opens a pull request, waits for every asked check and merges it (tools/versioning/robot.py); then no key needs the bypass list. version-check and tracking-check make the release again from feat and compare every file, so no other change can pass as a release.",
   "steps_to_the_new_way": [
    "merge this change: the variable is not set, so the release still goes the old way",
    "allow the jobs to open pull requests (Settings, Actions, General)",
@@ -60,7 +60,7 @@
   "Weak packages: Dependabot alerts."
  ],
  "settings_on_github": {
-  "read_on": "2026-12-22",
+  "read_on": "2026-12-31",
   "visibility": "public",
   "default_branch": "feat",
   "merge_commit": true,
@@ -128,6 +128,10 @@
         },
         {
          "context": "agent-guard-tests",
+         "integration_id": 15368
+        },
+        {
+         "context": "tracking-check",
          "integration_id": 15368
         },
         {
@@ -202,6 +206,19 @@
         "merge"
        ]
       }
+     },
+     {
+      "type": "required_status_checks",
+      "parameters": {
+       "strict_required_status_checks_policy": false,
+       "do_not_enforce_on_create": false,
+       "required_status_checks": [
+        {
+         "context": "tracking-check",
+         "integration_id": 15368
+        }
+       ]
+      }
      }
     ],
     "bypass_actors": []
@@ -259,7 +276,7 @@
   "auto_merge": false,
   "delete_branch_on_merge": true,
   "web_commit_signoff": false,
-  "bots_approve_reviews": false,
+  "bots_approve_reviews": true,
   "actions": {
    "enabled": true,
    "allowed_actions": "all",
@@ -325,7 +342,7 @@
   "Subject at most 72 characters, as an order (Example: add, repair); the body says why, unless it is only a new name or a typing mistake.",
   "A commit that takes another one back has the type revert and names the commit id."
  ],
- "updatedOn": "2026-12-21",
+ "updatedOn": "2026-12-31",
  "tests": [
   {
    "date": "2026-12-21",

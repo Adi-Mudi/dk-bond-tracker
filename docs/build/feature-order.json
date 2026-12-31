@@ -1,8 +1,8 @@
 {
  "id": "feature-order",
  "version": "0.1.11",
- "versionStage": "dev.4",
- "versionNote": "owner-without-a-false-signature",
+ "versionStage": "dev.5",
+ "versionNote": "two-audit-points-to-remember",
  "title": "Feature order",
  "status": "in use",
  "owner": "Claude (tech lead)",
@@ -523,7 +523,7 @@
    "depends_on": "FEAT-236",
    "release_slice": "v1",
    "status": "not started",
-   "note": "FEAT-237 §11: the midnight job calls the same clean-up (DBC-14, DBC-32) and the check of the safety copy (DBC-49); no second one is written"
+   "note": "FEAT-237 §11: the midnight job calls the same clean-up (DBC-14, DBC-32) and the check of the safety copy (DBC-49); no second one is written. Audit point 01-02-01 3.4 (the Developer, 2026-12-31: \"okay, add in docs\"): a run does not start while the run before of the same job still runs, and every schedule is written in UTC. Both stand in the spec of this feature and have a test; the point is open until then. To settle in the spec: the point wants UTC, and this job is planned for 00:00 on the phone"
   },
   {
    "seq": 47,
@@ -1014,7 +1014,8 @@
    "group": "Engine (no screen)",
    "depends_on": "FEAT-210, FEAT-160",
    "release_slice": "v1",
-   "status": "not started"
+   "status": "not started",
+   "note": "Audit point 01-02-01 3.5 (the Developer, 2026-12-31: \"okay, add in docs\"): an alert comes when the oldest message that waits is older than the limit in the settings, and sent messages older than the time in the settings are deleted by a job. Both stand in the spec of this feature and have a test; the point is open until then"
   },
   {
    "seq": 96,

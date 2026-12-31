@@ -2,16 +2,24 @@
 """Compares the live settings of the repository on GitHub with the written ones in docs/source-policy.json.
 
 Needs `gh` with a login that may read the settings (GH_TOKEN or `gh auth login`). A setting that cannot be read
-is a failure, never a pass. Usage: check_settings.py [--repo OWNER/NAME]
+is a failure, never a pass. The key of the weekly job has an end date: GitHub names it in every answer, it must be the
+one in docs/security/secrets.json, and 14 days before it the check turns red. Usage: check_settings.py [--repo OWNER/NAME]
 """
 
+import datetime
 import json
+import os
+import re
 import subprocess
 import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 POLICY = ROOT / "docs/source-policy.json"
+KEYS = ROOT / "docs/security/secrets.json"
+KEY = "SETTINGS_READ_TOKEN"
+END = re.compile(r"^github-authentication-token-expiration:\s*(\d{4}-\d\d-\d\d)", re.IGNORECASE | re.MULTILINE)
+SOON = 14  # days: the settings are compared once a week, so at least one run says it in time
 
 
 def api(path: str) -> object:
@@ -87,6 +95,26 @@ def live(repo: str, rulesets: list[dict]) -> dict:
     return found
 
 
+def end_of_key(repo: str) -> str | None:
+    """The day on which the login of this run ends, as GitHub says it; None when it has no end."""
+    result = subprocess.run(["gh", "api", "--include", f"repos/{repo}"], capture_output=True, text=True, check=False)
+    if result.returncode:
+        raise LookupError(f"end of the key: {result.stderr.strip()}")
+    found = END.search(result.stdout.replace("\r\n", "\n").split("\n\n", 1)[0])
+    return found[1] if found else None
+
+
+def key_gaps(end: str | None, written: str, today: datetime.date, in_the_job: bool) -> list[str]:
+    """The end date of the key is the written one and not near. The login of a person has no end and is not compared."""
+    if end is None:
+        return [f"{KEY}: GitHub names no end date, written {written}"] if in_the_job else []
+    out = [] if end == written else [f"{KEY}: ends {end} on GitHub, written {written}"]
+    left = (datetime.date.fromisoformat(end) - today).days
+    if left <= SOON:
+        out.append(f"{KEY}: ends {end}, in {left} days: the Developer makes a new read-only key")
+    return out
+
+
 def norm(value: object) -> object:
     """Order does not count in lists of rules and checks."""
     if isinstance(value, dict):
@@ -115,6 +143,9 @@ def main() -> int:
     written = json.loads(POLICY.read_text(encoding="utf-8"))["settings_on_github"]
     try:
         bad = differences(written, live(repo, written["rulesets"]))
+        until = next(k["expires"] for k in json.loads(KEYS.read_text(encoding="utf-8"))["secrets"] if k["name"] == KEY)
+        today = datetime.datetime.now(datetime.UTC).date()
+        bad += key_gaps(end_of_key(repo), until, today, os.environ.get("GITHUB_ACTIONS") == "true")
     except LookupError as error:
         print(f"settings: cannot be read, so not checked: {error}")
         return 1
