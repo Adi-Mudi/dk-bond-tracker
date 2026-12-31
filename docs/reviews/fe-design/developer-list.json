@@ -3,8 +3,8 @@
  "kind": "developer_decision_list",
  "title": "Front-end audit — points for the Developer",
  "version": "0.3.1",
- "versionStage": "dev.8",
- "versionNote": "okay-of-the-first-batch",
+ "versionStage": "dev.9",
+ "versionNote": "fetch-timer",
  "status": "finished",
  "owner": "Claude (tech lead)",
  "updatedOn": "2026-12-31",
@@ -1143,6 +1143,17 @@
    "status": "decided",
    "decision": "\"Sync: NSE does not answer - lock the design\" and, for the words, \"this one is good, and also a button called report\" (1) An amber line stands at the top of the Watchlist, above Watching and Alerts: \"NSE did not answer. Liquidity is from {date}. Tap Sync again later.\"; {date} is the day of the last trading data on the phone, for example 29 Dec; without trading data on the phone the line says \"NSE did not answer. Tap Sync again later.\" (2) Under the words stands the button \"Report\" with \"COMING SOON\" beside it; it has no function yet (FEAT-241, now for Fetch and Sync). (3) Everything else keeps its place and look and stands lower by the height of the line. (4) Okay of the Developer, 2026-12-31 18:05 (approval list, line 2): the line also shows after a Fetch, when NSE refuses us or sends a broken file, after 5 trading days without a file and after a new start of the app; it hides while the red box shows. Picture: watchlist_sync_nse_no_answer.html, the right phone.",
    "decision_by": "Developer, 2026-12-31"
+  },
+  {
+   "id": "FE-D-54",
+   "type": "design",
+   "title": "A timer while Fetch works",
+   "point": "While Fetch works, the page says Checking and does not show how long it already takes.",
+   "why": "The owner must see that Fetch still works.",
+   "suggestion": "the seconds inside the Fetch button, in the ring of the pause",
+   "status": "decided",
+   "decision": "Yes of the Developer to the drawing. (1) While the word Checking shows, the seconds count up inside the Fetch button: 1, 2, 3 and so on, in the ring locked with FE-D-24. (2) It ends when the answer comes. (3) No new word, and nothing moves. (4) The pause of 60 seconds after no answer counts down as before (FE-D-24, FE-D-25). Not built yet: an own step after the merge. Picture: watchlist_fetch_timer.html, the middle card.",
+   "decision_by": "Developer, 2026-12-31 18:16"
   },
   {
    "id": "FE-B-01",
