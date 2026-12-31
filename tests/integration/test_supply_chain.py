@@ -333,12 +333,35 @@ def test_a_package_with_one_maker_alone_is_watched(monkeypatch):
     assert check.without_release({"alone": today}, watched, {"alone": "one maker alone"}) == []
 
 
+MUTMUT = {
+    "package": "mutmut",
+    "maker": "boxed",
+    "maker_at_github": "boxed",
+    "same_human": "both pages name the same human",
+    "project": "boxed/mutmut",
+    "person": "nicklafleur",
+    "deeds": [{"what": "merged", "on": check.TODAY.isoformat(), "page": "https://github.com/boxed/mutmut/pull/569"}],
+}
+
+
+def test_a_second_person_with_a_deed_counts_as_a_second_maker(monkeypatch):
+    today = check.TODAY.isoformat()
+    monkeypatch.setattr(check, "upkeep", lambda: ({"mutmut": today}, {"mutmut": "one maker alone"}))
+    monkeypatch.setattr(check, "tools", list)
+    none = {"replacement_issues": [], "waivers": {"list": []}, "advisories_read": []}
+    assert "one maker alone" in check.upkeep_gaps(none)[0]
+    assert check.upkeep_gaps(none | {"second_people": [MUTMUT]}) == []
+    old = MUTMUT | {"deeds": [MUTMUT["deeds"][0] | {"on": "2020-01-01"}]}
+    assert "one maker alone" in check.upkeep_gaps(none | {"second_people": [old]})[0]
+    assert "more than 12 months ago" in check.CHECKS["second people"]({"second_people": [old]})[0]
+
+
 def test_the_upkeep_reads_every_package_in_the_app(monkeypatch):
     monkeypatch.setattr(check, "each", lambda task, items: [(one, ("2099-01-01", one != "h11")) for one in items])
     days, reasons = check.upkeep()
     inside = check.re.findall(r"(?m)^([A-Za-z0-9_.-]+)==", check.text("apps/backend/requirements-android.lock"))
     assert set(inside) | check.hosted() <= days.keys()
-    assert len(inside) > 20
+    assert len(inside) >= 15
     assert reasons["h11"] == "one maker alone"
 
 
@@ -405,4 +428,4 @@ def test_one_search_without_an_answer_does_not_stop_the_others(monkeypatch):
     monkeypatch.setattr(check, "left_by_makers", lambda rec, page: ["one part"])
     monkeypatch.setattr(check, "upkeep_gaps", refused)
     monkeypatch.setattr(check, "withdrawn", lambda: ["one version"])
-    assert check.check_online(REC) == ["one part", "old parts and weak tools: pypi.org answers 429, so not checked to the end", "one version"]
+    assert check.check_online(REC | {"second_people": []}) == ["one part", "old parts and weak tools: pypi.org answers 429, so not checked to the end", "one version"]

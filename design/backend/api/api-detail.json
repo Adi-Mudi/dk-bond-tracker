@@ -2,7 +2,7 @@
   "id": "backend-api-detail",
   "kind": "pass2_detail_record",
   "title": "Stage 2 · Backend API — pass 2 detail (subtab 4 groups 4–8)",
-  "version": "1.4.3+highest-amount-and-version-of-a-change",
+  "version": "1.4.4+own-code-in-place-of-four-parts",
   "stage": 2,
   "pass": 2,
   "status": "complete — 88 checkpoints (groups 4–8) audited clean by both auditors (rounds 1–5); gate PROVISIONAL (api/pass2-review.json); the points added on 2026-12-21 are in review",
@@ -446,7 +446,7 @@
     "S4-L4-6.16": {
       "title": "Runtime schema validation",
       "status": "done",
-      "design": "The schema-check middleware (pipeline step 5) validates every request (path, query, headers, body) against contracts/openapi.yaml at runtime with a validator built from the file itself — library chosen here in Stage 2, as layers-detail 3.2 says: our own check of the rules written from the contract (shared/http/contract.py, operations.json), with openapi-schema-validator (OpenAPI 3.1, built on jsonschema Draft 2020-12) as its judge in the tests and as the way out for an unknown rule (docs/adr/0039-own-request-check.json; openapi-core was the first choice and was never called); hand-written checks exist only for business rules and for the OI-API-01 bounds until the next MAJOR. Contract tests (Schemathesis, contract check step 4) also validate every response against the schemas.",
+      "design": "The schema-check middleware (pipeline step 5) validates every request (path, query, headers, body) against contracts/openapi.yaml at runtime with a validator built from the file itself — library chosen here in Stage 2, as layers-detail 3.2 says: our own check of the rules written from the contract (shared/http/contract.py, operations.json), with jsonschema (Draft 2020-12) as its judge in the tests; a kind of rule that our check does not know stops the start of the engine (docs/adr/0062-own-code-in-place-of-four-parts.json; openapi-core was the first choice and was never called); hand-written checks exist only for business rules and for the OI-API-01 bounds until the next MAJOR. Contract tests (Schemathesis, contract check step 4) also validate every response against the schemas.",
       "evidence": [
         "layers-detail › controller pipeline step 5 (3.2)",
         "contracts/openapi.yaml 0.3.0 info.description contract check order"
@@ -969,7 +969,7 @@
       "6.1: oauthCallback bad state/PKCE is 400 (not 401); 405 row added to layer_contract 6_exception_map",
       "6.14: path ids malformed/overlong → 404 (aligned with 6.17); string count basis stated (25 inline + 29 via shared $ref); If-Match and oauthCallback query bounds written",
       "6.6: moveBond in the fetch group; 'stricter on writes' recorded as a justified deviation",
-      "6.16: validator library chosen now (openapi-core; since 2026-12-31 openapi-schema-validator, ADR-0039), pinned in Stage 8"
+      "6.16: validator library chosen now (openapi-core; since 2026-12-31 our own check, ADR-0062), pinned in Stage 8"
     ]
   },
   "round_3": {

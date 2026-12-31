@@ -57,7 +57,7 @@ ANSWERS, IN_USE = "docs/stack/part-answers.json", "docs/stack/part-pages-in-use.
 KIT = "tools/workshop-kit/checklists/01_overview/01_overall-flow.json"
 APPROVALS = "docs/stack/part-approvals.json"
 SIX = ("request", "today", "different", "why", "agreed", "date")
-# the 83 parts that the Developer approved with one yes, without Waitress, which left the same day; no other name can use it
+# the 83 parts that the Developer approved with one yes, without Waitress and four others that left the same day; no other name can use it
 FIRST_YES = "2026-12-31 06:56"
 FIRST_PULL = 560
 FIRST = frozenset((
@@ -67,11 +67,11 @@ FIRST = frozenset((
     "actions/attest-build-provenance|actions/attest-sbom|actions/cache|actions/checkout|actions/dependency-review-action|"
     "actions/download-artifact|actions/setup-go|actions/setup-java|actions/setup-python|actions/upload-artifact|"
     "apksigner (Android build-tools)|certifi|com.android.application|cosign|crypto|dev.flutter.flutter-gradle-plugin|"
-    "dev.flutter.flutter-plugin-loader|flask|flutter_lints|flutter_riverpod|flutter_secure_storage|"
+    "dev.flutter.flutter-plugin-loader|flask|flutter_riverpod|flutter_secure_storage|"
     "flutter_secure_storage_platform_interface|github/codeql-action|gitleaks|go_router|http|httpx|hypothesis|import-linter|"
-    "intl|jsonschema|local_auth|local_auth_platform_interface|lychee|minSdk (Android 9)|mutmut|mypy|oasdiff|"
-    "openapi-schema-validator|org.jetbrains.kotlin.android|ossf/scorecard-action|osv-scanner|path_provider|pip-audit|pytest|"
-    "pytest-cov|pytest-socket|pyyaml|ruff|schemathesis|serious_python|sqlite-jdbc|syft|targetSdk and compileSdk (Android 16)|"
+    "intl|jsonschema|local_auth|lychee|minSdk (Android 9)|mutmut|mypy|oasdiff|"
+    "org.jetbrains.kotlin.android|ossf/scorecard-action|osv-scanner|path_provider|pip-audit|pytest|"
+    "pytest-cov|pyyaml|ruff|schemathesis|serious_python|sqlite-jdbc|syft|targetSdk and compileSdk (Android 16)|"
     "uv|werkzeug|zizmor"
 ).split("|"))
 ADVISORY = re.compile(r"GHSA(-[23456789cfghjmpqrvwx]{4}){3}|CVE-\d{4}-\d{4,}|(PYSEC|OSV|GO|RUSTSEC)-\d{4}-\d+")

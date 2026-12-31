@@ -1,6 +1,6 @@
 {
  "id": "library-options",
- "version": "0.1.0-dev.5+tornado-in-place-of-waitress",
+ "version": "0.1.0-dev.6+own-code-in-place-of-four-parts",
  "date": "2026-12-31",
  "owner": "Claude (tech lead)",
  "rule": "What no public page can tell about the options of docs/stack/decision-matrix.json: the needs, what we already have, the way of calling (mark 1 to 5 and a line), how well we know it, the days to replace it. tools/stack/gen_library_options.py adds the public facts. scores: an option that was looked at only on 2026-12-31, after the decision; it stands here and not in the matrix, because a decision is never rewritten. kept: why we keep ours although the facts speak for another one.",
@@ -1456,57 +1456,6 @@
     }
    }
   },
-  "0039": {
-   "needs": {
-    "platforms": "Python 3.13 inside the app on Android 9 to 16 (arm64-v8a and x86_64); native parts only with a build for Android",
-    "offline": "must work without internet (NFR-PERF-002)",
-    "size": "the whole download stays at 60 MB or less (app_size_budget)",
-    "speed": "the engine answers within 2.0 s of a cold start (NFR-PERF-004)"
-   },
-   "built_in": "our own check is there; Python has no judge for JSON Schema",
-   "options": {
-    "openapi-schema-validator 0.8.1 behind our own check": {
-     "api": [
-      4,
-      "one call; each fault names its place"
-     ],
-     "known": 5,
-     "exit_days": 2,
-     "fit": 5
-    },
-    "openapi-core 0.23.1 (the decision until now)": {
-     "api": [
-      3,
-      "three objects for one request; more than a second to load on a phone"
-     ],
-     "known": 4,
-     "exit_days": 3,
-     "parts": [
-      {
-       "registry": "PyPI",
-       "name": "openapi-core",
-       "source": "python-openapi/openapi-core"
-      }
-     ],
-     "fit": 3
-    },
-    "jsonschema alone": {
-     "api": [
-      4,
-      "one call; does not know the extra words of OpenAPI"
-     ],
-     "known": 5,
-     "exit_days": 3,
-     "used": [
-      "ST-58"
-     ],
-     "fit": 3
-    }
-   },
-   "kept": {
-    "jsonschema alone": "it does not know the extra words of OpenAPI, so some rules of our contract would never be checked"
-   }
-  },
   "0040": {
    "needs": {
     "platforms": "Linux on GitHub and on the computer; never in the app",
@@ -1904,105 +1853,6 @@
    },
    "kept": {
     "coverage alone": "pytest-cov only starts coverage from the test run; without it three commands would do the same"
-   }
-  },
-  "0052": {
-   "needs": {
-    "platforms": "Linux on GitHub and on the computer; never in the app",
-    "offline": "not needed: it runs before a release, not on the phone",
-    "size": "0 MB of the app",
-    "speed": "its job ends within the time limit of its workflow; one pull request within 15 minutes (NFR-MNT-004)"
-   },
-   "built_in": "pytest can replace a function; a forgotten one would still go out",
-   "options": {
-    "pytest-socket 0.8.1": {
-     "api": [
-      5,
-      "one option closes all"
-     ],
-     "known": 5,
-     "exit_days": 1,
-     "fit": 5
-    },
-    "own preparation in conftest.py": {
-     "api": [
-      3,
-      "our own code around the sockets"
-     ],
-     "known": 5,
-     "exit_days": 1,
-     "own": "our own code: no maker, no package",
-     "link": "https://docs.python.org/3/library/socket.html",
-     "fit": 3
-    },
-    "pytest-recording 0.15.0": {
-     "api": [
-      3,
-      "keeps answers of real websites as files"
-     ],
-     "known": 3,
-     "exit_days": 2,
-     "parts": [
-      {
-       "registry": "PyPI",
-       "name": "pytest-recording",
-       "source": "kiwicom/pytest-recording"
-      }
-     ],
-     "fit": 2
-    }
-   }
-  },
-  "0053": {
-   "needs": {
-    "platforms": "Linux on GitHub and on the computer; never in the app",
-    "offline": "not needed: it runs before a release, not on the phone",
-    "size": "0 MB of the app",
-    "speed": "its job ends within the time limit of its workflow; one pull request within 15 minutes (NFR-MNT-004)"
-   },
-   "built_in": "Dart checks types by itself; advice on style and usual mistakes must be switched on by a list",
-   "options": {
-    "flutter_lints 6.0.0": {
-     "api": [
-      5,
-      "one line"
-     ],
-     "known": 5,
-     "exit_days": 1,
-     "fit": 5
-    },
-    "very_good_analysis 11.1.0": {
-     "api": [
-      4,
-      "one line; many more rules of style"
-     ],
-     "known": 4,
-     "exit_days": 3,
-     "parts": [
-      {
-       "registry": "pub.dev",
-       "name": "very_good_analysis",
-       "source": "VeryGoodOpenSource/very_good_analysis"
-      }
-     ],
-     "fit": 4
-    },
-    "lint 2.14.0": {
-     "api": [
-      4,
-      "one line; the rules of one person"
-     ],
-     "known": 3,
-     "exit_days": 2,
-     "parts": [
-      {
-       "registry": "pub.dev",
-       "name": "lint",
-       "source": "passsy/dart-lint"
-      }
-     ],
-     "fit": 3
-    }
    }
   },
   "0054": {
@@ -2419,7 +2269,8 @@
     }
    },
    "kept": {
-    "Werkzeug development server": "its makers write that it must not be used for real work; the marks cannot show that"
+    "Werkzeug development server": "its makers write that it must not be used for real work; the marks cannot show that",
+    "Cheroot 11.1.2": "its last release is of 2025-11-07, more than 12 months ago: the same fault for which Waitress left (kit, Adding a Library 4.1). The marks count it only as one of ten"
    }
   }
  },

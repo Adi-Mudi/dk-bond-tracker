@@ -1,7 +1,7 @@
 {
  "id": "ADR-0058",
  "title": "Stack: back-end server",
- "version": "0.1.9+tornado-in-place-of-waitress",
+ "version": "0.1.9+own-code-in-place-of-four-parts",
  "format": "MADR 4.0 fields in JSON",
  "status": "accepted (PROVISIONAL; the Developer signs at the end)",
  "date": "2026-12-31",
@@ -23,7 +23,8 @@
  "decision_outcome": "Tornado 6.6.1",
  "reason": "Waitress had no release for 25 months. Tornado is the only server found that works inside an Android app, had a release in the last 12 months and has two makers on PyPI. It brings no other package, and its small native part exists for Android. Cheroot: last release 2025-11-07, 14 months ago. Uvicorn: one maker, and it speaks another language than Flask, so a second package of one maker must translate. Gunicorn needs process forking, which an app may not use. The makers of Werkzeug say that its server is only for development",
  "kept_although_the_facts_speak_for": {
-  "Werkzeug development server": "its makers write that it must not be used for real work; the marks cannot show that"
+  "Werkzeug development server": "its makers write that it must not be used for real work; the marks cannot show that",
+  "Cheroot 11.1.2": "its last release is of 2025-11-07, more than 12 months ago: the same fault for which Waitress left (kit, Adding a Library 4.1). The marks count it only as one of ten"
  },
  "considered_options": [
   {
@@ -121,6 +122,7 @@
     "docs": 5,
     "quality": 5,
     "answers": 5,
+    "security": 5,
     "people": 3,
     "rhythm": 3,
     "size": 5,
@@ -134,7 +136,7 @@
      "version": "11.1.2",
      "page": "https://github.com/cherrypy/cheroot",
      "maker": "PyPI: CherryPy",
-     "safety_score": null,
+     "safety_score": 7,
      "brings": 2
     }
    ]

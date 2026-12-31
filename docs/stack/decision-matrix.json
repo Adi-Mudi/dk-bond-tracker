@@ -1,6 +1,6 @@
 {
  "id": "stack-decision-matrix",
- "version": "0.1.9-dev.13+tornado-in-place-of-waitress",
+ "version": "0.1.9-dev.14+own-code-in-place-of-four-parts",
  "date": "2026-12-21",
  "scored_by": "Claude (tech lead); reviewers: AGY (security), OpenCode (developer)",
  "method": "pass / fail first (licence, Android support, not discontinued), then 1 (poor) to 5 (best) per criterion; total = sum of weight x score / 100; sensitivity = each weight moved by 10 points up and down, the others scaled",
@@ -258,7 +258,7 @@
    "adr": "0015",
    "slug": "app-lock",
    "area": "app lock",
-   "component": "ST-18, ST-60",
+   "component": "ST-18",
    "chosen": "local_auth 3.0.4",
    "options": {
     "local_auth 3.0.4": [
@@ -779,45 +779,6 @@
    "revisit": "its makers close it, or a picture can no longer be drawn"
   },
   {
-   "adr": "0039",
-   "slug": "own-request-check",
-   "area": "request check against the contract",
-   "component": "ST-61",
-   "chosen": "openapi-schema-validator 0.8.1 behind our own check",
-   "date": "2026-12-31",
-   "options": {
-    "openapi-schema-validator 0.8.1 behind our own check": [
-     5,
-     4,
-     4,
-     4,
-     4
-    ],
-    "openapi-core 0.23.1 (the decision until now)": [
-     3,
-     4,
-     4,
-     3,
-     3
-    ],
-    "jsonschema alone": [
-     3,
-     4,
-     5,
-     3,
-     4
-    ]
-   },
-   "why": "the engine never called openapi-core: it needs more than a second to load on a phone. Our own check reads the rules written from the contract, and this validator is its judge in the tests and the way out for a rule that is not known. openapi-core and 8 packages it brought leave the app",
-   "risk": "one maker; it brings pydantic with native parts, held to the versions that exist for Android",
-   "revisit": "no Android build of a native part for a needed fix",
-   "measured": [
-    "S02.02",
-    "S03.04",
-    "S05.02"
-   ]
-  },
-  {
    "adr": "0040",
    "slug": "signatures-of-tools",
    "area": "signature check of syft",
@@ -1087,74 +1048,6 @@
    "why": "one option of the test run gives the limits for each layer; it uses coverage inside",
    "risk": "a safety score of 5.3 of 10: accepted, because it only starts coverage and is never in the app",
    "revisit": "closed by its makers, a weakness without repair, or coverage that can do the same alone",
-   "date": "2026-12-31"
-  },
-  {
-   "adr": "0052",
-   "slug": "no-internet-in-tests",
-   "area": "no internet in the tests",
-   "component": "ST-29",
-   "chosen": "pytest-socket 0.8.1",
-   "options": {
-    "pytest-socket 0.8.1": [
-     5,
-     4,
-     3,
-     5,
-     5
-    ],
-    "own preparation in conftest.py": [
-     3,
-     3,
-     3,
-     3,
-     5
-    ],
-    "pytest-recording 0.15.0": [
-     2,
-     3,
-     3,
-     3,
-     4
-    ]
-   },
-   "why": "one option closes every way out, so no test can call a real bond website",
-   "risk": "one person keeps it: accepted, because it is small, never in the app, and one day replaces it",
-   "revisit": "closed by its makers, a weakness without repair, or a way out that it does not close",
-   "date": "2026-12-31"
-  },
-  {
-   "adr": "0053",
-   "slug": "app-lint-rules",
-   "area": "rules for the code of the app",
-   "component": "ST-19",
-   "chosen": "flutter_lints 6.0.0",
-   "options": {
-    "flutter_lints 6.0.0": [
-     5,
-     5,
-     3,
-     5,
-     5
-    ],
-    "very_good_analysis 11.1.0": [
-     4,
-     4,
-     5,
-     3,
-     5
-    ],
-    "lint 2.14.0": [
-     3,
-     3,
-     4,
-     3,
-     5
-    ]
-   },
-   "why": "the list of the Flutter team; our own stricter rules stand in analysis_options.yaml beside it",
-   "risk": "no new version since May 2025: it is a list of rules, and the Flutter team keeps it",
-   "revisit": "closed by its makers, a weakness without repair, or a list of the Flutter team that follows it",
    "date": "2026-12-31"
   },
   {

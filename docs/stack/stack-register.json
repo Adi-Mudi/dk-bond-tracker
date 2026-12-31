@@ -1,6 +1,6 @@
 {
  "id": "stack-register",
- "version": "0.1.10-dev.20+tornado-in-place-of-waitress",
+ "version": "0.1.10-dev.21+own-code-in-place-of-four-parts",
  "date": "2026-12-21",
  "status": "locked, PROVISIONAL (docs/stack/lock-record.json)",
  "checker": "tools/stack/check_stack.py",
@@ -735,52 +735,6 @@
    }
   },
   {
-   "id": "ST-19",
-   "area": "app lint rules",
-   "name": "flutter_lints",
-   "version": "6.0.0",
-   "licence": "BSD-3-Clause",
-   "scope": "dev",
-   "status": "selected",
-   "owner": "Claude (tech lead)",
-   "decision": "docs/adr/0003-test-tools.json",
-   "support_end": null,
-   "found_in": [
-    {
-     "file": "apps/frontend/pubspec.yaml",
-     "pattern": "flutter_lints: (\\S+)"
-    }
-   ],
-   "note": "",
-   "released": "2025-05-27",
-   "registry": "pub.dev",
-   "type": "tool",
-   "requirements": [
-    "DC-026"
-   ],
-   "upkeep": {
-    "rhythm": "1 releases in 24 months, about one in 730 days",
-    "support": "the makers name no end day; repairs come with the newest version",
-    "last_big_versions": [
-     {
-      "version": "6.0.0",
-      "date": "2025-05-27",
-      "our_work": "none: it was there before we began"
-     },
-     {
-      "version": "5.0.0",
-      "date": "2024-09-25",
-      "our_work": "none: it was there before we began"
-     },
-     {
-      "version": "4.0.0",
-      "date": "2024-05-09",
-      "our_work": "none: it was there before we began"
-     }
-    ]
-   }
-  },
-  {
    "id": "ST-20",
    "area": "Android build",
    "name": "JDK",
@@ -1167,53 +1121,6 @@
    }
   },
   {
-   "id": "ST-29",
-   "area": "tests without network",
-   "name": "pytest-socket",
-   "version": "0.8.1",
-   "licence": "MIT",
-   "scope": "dev",
-   "status": "selected",
-   "owner": "Claude (tech lead)",
-   "decision": "docs/adr/0003-test-tools.json",
-   "support_end": null,
-   "found_in": [
-    {
-     "file": "apps/backend/requirements-dev.txt",
-     "pattern": "(?m)^pytest-socket==(\\S+)"
-    }
-   ],
-   "note": "",
-   "released": "2026-08-19",
-   "registry": "PyPI",
-   "type": "tool",
-   "requirements": [
-    "NFR-MNT-001",
-    "DC-010"
-   ],
-   "upkeep": {
-    "rhythm": "2 releases in 24 months, about one in 365 days",
-    "support": "the makers name no end day; repairs come with the newest version",
-    "last_big_versions": [
-     {
-      "version": "0.8.0",
-      "date": "2026-05-21",
-      "our_work": "none: it was there before we began"
-     },
-     {
-      "version": "0.7.0",
-      "date": "2024-01-28",
-      "our_work": "none: it was there before we began"
-     },
-     {
-      "version": "0.6.0",
-      "date": "2023-02-03",
-      "our_work": "none: it was there before we began"
-     }
-    ]
-   }
-  },
-  {
    "id": "ST-30",
    "area": "layer check",
    "name": "import-linter",
@@ -1259,7 +1166,7 @@
    "id": "ST-31",
    "area": "YAML reader for tests",
    "name": "pyyaml",
-   "version": "6.0.3",
+   "version": "6.0.5",
    "licence": "MIT",
    "scope": "dev",
    "status": "selected",
@@ -1273,7 +1180,7 @@
     }
    ],
    "note": "",
-   "released": "2025-09-25",
+   "released": "2026-12-15",
    "registry": "PyPI",
    "type": "library",
    "requirements": [
@@ -2326,90 +2233,6 @@
      {
       "version": "1.0.0",
       "date": "2021-07-30",
-      "our_work": "none: it was there before we began"
-     }
-    ]
-   }
-  },
-  {
-   "id": "ST-60",
-   "area": "app lock (test double)",
-   "name": "local_auth_platform_interface",
-   "version": "1.1.0",
-   "licence": "BSD-3-Clause",
-   "scope": "dev",
-   "status": "selected",
-   "owner": "Claude (tech lead)",
-   "decision": "docs/adr/0015-app-lock.json",
-   "support_end": null,
-   "found_in": [
-    {
-     "file": "apps/frontend/pubspec.yaml",
-     "pattern": "(?m)^  local_auth_platform_interface: (\\S+)"
-    }
-   ],
-   "note": "part of local_auth; declared because the tests import it",
-   "released": "2025-09-30",
-   "registry": "pub.dev",
-   "type": "plugin",
-   "requirements": [
-    "SEC-02",
-    "NFR-MNT-001"
-   ],
-   "upkeep": {
-    "rhythm": "1 releases in 24 months, about one in 730 days",
-    "support": "the makers name no end day; repairs come with the newest version",
-    "last_big_versions": [
-     {
-      "version": "1.0.0",
-      "date": "2022-02-14",
-      "our_work": "none: it was there before we began"
-     }
-    ]
-   }
-  },
-  {
-   "id": "ST-61",
-   "area": "contract validation (schema check of a request)",
-   "name": "openapi-schema-validator",
-   "version": "0.8.1",
-   "licence": "BSD-3-Clause",
-   "scope": "app",
-   "status": "selected",
-   "owner": "Claude (tech lead)",
-   "decision": "docs/adr/0039-own-request-check.json",
-   "support_end": null,
-   "found_in": [
-    {
-     "file": "apps/backend/requirements.txt",
-     "pattern": "(?m)^openapi-schema-validator==(\\S+)"
-    }
-   ],
-   "note": "checks a request against the contract; used by shared/http/contract.py",
-   "released": "2026-03-02",
-   "registry": "PyPI",
-   "type": "library",
-   "requirements": [
-    "IR-002",
-    "SEC-18"
-   ],
-   "upkeep": {
-    "rhythm": "8 releases in 24 months, about one in 91 days",
-    "support": "the makers name no end day; repairs come with the newest version",
-    "last_big_versions": [
-     {
-      "version": "0.9.0",
-      "date": "2026-04-27",
-      "our_work": "not done yet: we use 0.8.1"
-     },
-     {
-      "version": "0.8.0",
-      "date": "2026-02-26",
-      "our_work": "none: it was there before we began"
-     },
-     {
-      "version": "0.7.0",
-      "date": "2026-02-23",
       "our_work": "none: it was there before we began"
      }
     ]

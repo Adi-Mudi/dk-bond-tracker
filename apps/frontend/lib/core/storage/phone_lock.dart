@@ -2,11 +2,19 @@ import 'package:app/core/constants/app_settings.dart';
 import 'package:flutter/services.dart';
 import 'package:local_auth/local_auth.dart';
 
+export 'package:local_auth/local_auth.dart'
+    show LocalAuthException, LocalAuthExceptionCode, LocalAuthentication;
+
 /// Asks for the fingerprint, face or screen lock of the phone (SEC-02).
 /// A phone without a screen lock never opens the app: a tap leads to Android's page to set one.
-Future<bool> unlock(String reason, {required bool tapped}) async {
+/// [window] is Android's own unlock window; only a test gives another one.
+Future<bool> unlock(
+  String reason, {
+  required bool tapped,
+  LocalAuthentication? window,
+}) async {
   try {
-    return await LocalAuthentication().authenticate(
+    return await (window ?? LocalAuthentication()).authenticate(
       localizedReason: reason,
       sensitiveTransaction: AppSettings.askTwiceAfterAFace,
     );

@@ -1,6 +1,6 @@
 {
  "id": "library-judgements",
- "version": "0.1.0-dev.14+tornado-in-place-of-waitress",
+ "version": "0.1.0-dev.15+own-code-in-place-of-four-parts",
  "date": "2026-12-31",
  "owner": "Claude (tech lead); the risk lines are read by the Developer",
  "rule": "What no public page can tell about the parts of docs/stack/stack-register.json. tools/stack/gen_library_marks.py adds the public facts and writes library-marks.json. fit and known: 1 (poor) to 5 (best); exit_days: days of work to replace the part, estimated. A bad mark (1 or 2) or a part closed by its makers needs the line risk. A part without a result of the OpenSSF says \"no safety score\" there and why we keep it. only_upkeep: a part without marks whose release days are read at Google Maven. elsewhere: questions are answered at another place, so the days on GitHub say nothing. on_the_page: what each part that reaches a page offers for writing from right to left, for large letters and for screen readers, with its source and the day of the reading; every other part of the app stands in draws_nothing.",
@@ -195,17 +195,6 @@
    "tools": "Flutter DevTools (debugger, profiler), widget tests, pictures of pages",
    "api": "async, null safe; each fault has its own code"
   },
-  "ST-19": {
-   "source": "flutter/packages",
-   "help": "https://pub.dev/packages/flutter_lints",
-   "fit": 5,
-   "known": 5,
-   "exit_days": 1,
-   "job": "the lint rules of the Flutter team for our app code",
-   "unsafe": "none is needed: it never opens anything to the network",
-   "tools": "it is a program for GitHub or the computer: its exit code and log show a fault",
-   "risk": "no new version since May 2025: it is only a list of rules, and the Flutter team keeps it (issue 561)"
-  },
   "ST-20": {
    "source": "openjdk/jdk21u",
    "help": "https://docs.oracle.com/en/java/javase/21/",
@@ -297,17 +286,6 @@
    "unsafe": "none is needed: it never opens anything to the network",
    "tools": "it is a program for GitHub or the computer: its exit code and log show a fault",
    "risk": "questions wait very long; it is a small test tool, never in the app, and one day replaces it"
-  },
-  "ST-29": {
-   "source": "miketheman/pytest-socket",
-   "help": "https://pypi.org/project/pytest-socket/",
-   "fit": 5,
-   "known": 4,
-   "exit_days": 1,
-   "job": "stops tests that call the internet",
-   "unsafe": "allowing all addresses would switch it off; only the own computer is allowed",
-   "tools": "it is a program for GitHub or the computer: its exit code and log show a fault",
-   "risk": "one person keeps it; it is a small test tool, never in the app, and one day replaces it"
   },
   "ST-30": {
    "source": "import-linter/import-linter",
@@ -574,29 +552,6 @@
    "risk": "one person keeps it, the same as ST-16; only tests use it directly; no safety score exists for it, the same as ST-16",
    "api": "async, null safe"
   },
-  "ST-60": {
-   "source": "flutter/packages",
-   "help": "https://pub.dev/documentation/local_auth/latest/",
-   "fit": 5,
-   "known": 5,
-   "exit_days": 1,
-   "job": "stands in for the lock of the phone in tests",
-   "unsafe": "none is needed: it never opens anything to the network",
-   "tools": "Flutter DevTools (debugger, profiler), widget tests, pictures of pages",
-   "api": "async, null safe"
-  },
-  "ST-61": {
-   "source": "python-openapi/openapi-schema-validator",
-   "help": "https://openapi-schema-validator.readthedocs.io/en/latest/",
-   "fit": 5,
-   "known": 4,
-   "exit_days": 3,
-   "job": "checks every request of the app against the contract",
-   "unsafe": "it could load a form from the internet; all forms stand in the app",
-   "tools": "pytest, the debugger and profiler of Python",
-   "risk": "it brings 14 packages; all have a checksum and are searched for weaknesses every day, and it stands behind one own file; no safety score exists for it. It has a page for weaknesses, is held by checksum and only looks at the form of a question to our own engine",
-   "api": "one call; each fault names its place"
-  },
   "ST-62": {
    "source": "certifi/python-certifi",
    "help": "https://github.com/certifi/python-certifi#readme",
@@ -779,7 +734,6 @@
   "ST-10": "it runs in the engine, which has no page",
   "ST-11": "it runs in the engine, which has no page",
   "ST-57": "it runs in the engine, which has no page",
-  "ST-61": "it runs in the engine, which has no page",
   "ST-62": "it runs in the engine, which has no page",
   "ST-12": "it starts the engine; its package has no widget",
   "ST-13": "it keeps the state; its widgets only pass a page on",

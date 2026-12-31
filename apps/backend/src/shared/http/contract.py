@@ -1,20 +1,17 @@
 """Every request against the rules of the contract (operations.json, made from it by gen_request_checks.py).
 
-The rules are checked here, because the library takes more than a second to load on a phone (NFR-PERF-004). It is the
-judge in the tests, and the way out: a request with a kind of rule that is not known here goes to it by itself."""
+The rules are checked here: a library takes more than a second to load on a phone (NFR-PERF-004), and it would stand in the
+app for nothing. In the tests a library is the judge. A kind of rule that is not known here stops the start of the engine."""
 
 import re
-from collections.abc import Callable, Iterable, Iterator, Mapping, Sequence
+from collections.abc import Callable, Iterator, Mapping, Sequence
 from decimal import Decimal
-from functools import cache, lru_cache
+from functools import lru_cache
 from types import NoneType
-from typing import TYPE_CHECKING, Any
+from typing import Any
 
 from backend.src.shared import packed
 from backend.src.shared.errors import ValidationFailed
-
-if TYPE_CHECKING:
-    from openapi_schema_validator import OAS31Validator
 
 FILE = packed.SOURCE / "shared/http/operations.json"
 MAX_ERRORS = 50
@@ -58,7 +55,7 @@ BREAKS: Mapping[str, Callable[[Rules, Any], bool]] = {
     "pattern": lambda rules, value: isinstance(value, str) and not re.fullmatch(rules["pattern"], value),
     "type": lambda rules, value: not any(is_type(value, kind) for kind in kinds_of(rules)),
 }
-NO_RULE = {"default", "format", "writeOnly"}  # the library does not refuse for these either
+NO_RULE = {"default", "format", "writeOnly"}  # the library of the tests does not refuse for these either
 KNOWN = BREAKS.keys() | NO_RULE | {"properties", "required"}
 
 
@@ -68,38 +65,19 @@ def operations() -> dict[str, Any]:
     return found
 
 
-@cache
-def checker(operation: str, part: str) -> "OAS31Validator | None":
-    schema = operations().get(operation, {}).get(part)
-    if not schema:
-        return None
-    from openapi_schema_validator import OAS31Validator
-
-    return OAS31Validator(schema)
+def know_every_rule() -> None:
+    """Before the first request: a rule that nobody checks would let everything through."""
+    unknown = [f"{name} {part}" for name, parts in operations().items() for part in parts if not is_known(parts[part])]
+    if unknown:
+        raise RuntimeError(f"operations.json has a kind of rule that contract.py does not know: {', '.join(unknown)}")
 
 
 def check(operation: str, part: str, value: object) -> None:
+    rules = operations().get(operation, {}).get(part, {})
     lead = "" if part == "body" else f"{part}:"
-    errors = [
-        (f"{lead}{place or '/'}", f"does not meet the rule: {rule}") for place, rule in broken(operation, part, value)
-    ]
+    errors = [(f"{lead}{place or '/'}", f"does not meet the rule: {rule}") for place, rule in broken_here(rules, value)]
     if errors:
         raise ValidationFailed(errors=sorted(errors)[:MAX_ERRORS])
-
-
-def broken(operation: str, part: str, value: object) -> Iterable[Broken]:
-    rules = operations().get(operation, {}).get(part, {})
-    return broken_here(rules, value) if is_known(rules) else broken_by_library(operation, part, value)
-
-
-def broken_by_library(operation: str, part: str, value: object) -> list[Broken]:
-    validator = checker(operation, part)
-    if validator is None:
-        return []
-    return [
-        ("".join(f"/{step}" for step in error.absolute_path), str(error.validator))
-        for error in validator.iter_errors(value)
-    ]
 
 
 def is_known(rules: object) -> bool:

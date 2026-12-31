@@ -13,7 +13,8 @@ Offline, on every pull request (make check):
   duplicates no package in two major versions unless listed with a reason
 Online, daily (--online [--given-up FILE]): each part that its makers gave up has its own open issue (given_up.py;
 FILE is the list for the job that opens and closes them). No version of a Python package in use is yanked. A package in
-the app or named by us without a release for 12 months or with one maker alone has its open issue (replacement_issues).
+the app or named by us without a release for 12 months or with one maker alone has its open issue (replacement_issues);
+a second person who does the maker's work counts as a second maker (second_people, second_person.py).
 The tools of the stack register (docs/stack/stack-register.json) are asked the same, and for a known weakness of the
 version we use, in the makers' own list and in OSV by the commit of that version.
 """
@@ -31,6 +32,7 @@ from pathlib import Path
 
 import ask_web
 import given_up
+import second_person
 
 ROOT = Path(__file__).resolve().parents[2]
 TODAY = datetime.date.fromisoformat(
@@ -166,7 +168,6 @@ FLET_LINE = "#   --extra-index-url https://pypi.flet.dev --index-strategy unsafe
 PY_NAMES = {
     "yaml": "pyyaml",
     "pytest_cov": "pytest-cov",
-    "pytest_socket": "pytest-socket",
 }
 
 
@@ -280,6 +281,15 @@ def check_waivers(rec):
         if (end - start).days > 90:
             out.append(f"waiver {w['finding']} runs {(end - start).days} days; at most 90")
     return out
+
+
+def named_parts():
+    """The Python packages that we name ourselves."""
+    return pins("apps/backend/requirements.txt") | pins("apps/backend/requirements-dev.txt")
+
+
+def check_second_people(rec):
+    return second_person.gaps(rec.get("second_people", []), named_parts(), TODAY)
 
 
 def check_support(_rec):
@@ -591,6 +601,8 @@ def withdrawn():
 
 def upkeep_gaps(rec):
     days, reasons = upkeep()
+    for name in second_person.counted(rec.get("second_people", []), named_parts(), TODAY):
+        reasons.pop(name, None)
     states = [state for _, state in each(tool_state, tools())]
     known = days.keys() | {state[0] for state in states}
     gone = [
@@ -608,6 +620,17 @@ def check_online(rec, page=None):
         ("parts given up by their makers", lambda: left_by_makers(rec, page)),
         ("old parts and weak tools", lambda: upkeep_gaps(rec)),
         ("withdrawn Python packages", withdrawn),
+        (
+            "second people",
+            lambda: (
+                check_second_people(rec)
+                or second_person.untrue(
+                    rec.get("second_people", []),
+                    ask_github,
+                    lambda name: get_json(f"https://pypi.org/pypi/{name}/json"),
+                )
+            ),
+        ),
     ):
         try:
             out += search()
@@ -624,6 +647,7 @@ CHECKS = {
     "installs": check_installs,
     "waivers": check_waivers,
     "support": check_support,
+    "second people": check_second_people,
     "duplicates": check_duplicates,
 }
 

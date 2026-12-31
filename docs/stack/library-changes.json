@@ -1,6 +1,6 @@
 {
  "id": "library-changes",
- "version": "0.1.0-dev.11+two-parts-are-approved",
+ "version": "0.1.0-dev.12+own-code-in-place-of-four-parts",
  "date": "2026-12-30",
  "owner": "Claude (tech lead); approvals: the Developer",
  "rule": "A pull request that adds, raises or removes a part writes its record here; tools/stack/check_library_changes.py compares with feat and names the needed fields. Parts are: packages we name, plugins and packages of the Android build, tools, services and fonts of the register, and packages with native code that come along with others (came_along). A small step of a package without native code needs no record. A new part also needs its score table (decision-matrix.json) and its signed page (part-pages.json). A version younger than 7 days passes only with an entry in early_fixes for that one version, at most 14 days long. Parts proposed by an AI go the same way.",
@@ -57,10 +57,6 @@
    "saved_data_or_sign_in": false
   },
   "flask": {
-   "native_code": false,
-   "saved_data_or_sign_in": false
-  },
-  "flutter_lints": {
    "native_code": false,
    "saved_data_or_sign_in": false
   },
@@ -122,10 +118,6 @@
     "result": "has none: it holds only Dart; the native part is local_auth_android, read in came_along"
    }
   },
-  "local_auth_platform_interface": {
-   "native_code": false,
-   "saved_data_or_sign_in": false
-  },
   "mutmut": {
    "native_code": false,
    "saved_data_or_sign_in": false
@@ -141,10 +133,6 @@
     "result": "not read: compiled Python",
     "instead": "never in the app: it runs on GitHub and on this computer, from a file with a fixed checksum; every day its version is searched for known weaknesses, and who signed it is compared (config/scripts/check_origin.py)"
    }
-  },
-  "openapi-schema-validator": {
-   "native_code": false,
-   "saved_data_or_sign_in": false
   },
   "path_provider": {
    "native_code": true,
@@ -165,19 +153,15 @@
    "native_code": false,
    "saved_data_or_sign_in": false
   },
-  "pytest-socket": {
-   "native_code": false,
-   "saved_data_or_sign_in": false
-  },
   "pyyaml": {
    "native_code": true,
    "saved_data_or_sign_in": false,
    "read": {
-    "version": "6.0.3",
+    "version": "6.0.5",
     "by": "Claude (tech lead)",
     "day": "2026-12-31",
-    "what": "nothing",
-    "result": "not read: C, the reader libyaml",
+    "what": "the source packages of 6.0.3 and 6.0.5, compared file by file",
+    "result": "not read: the C reader libyaml. Between the two packages only the merging of keys, a limit for very long numbers and two calls for the greatest depth changed; no network, no file, no program start",
     "instead": "never in the app: it runs on GitHub and on this computer, from a file with a fixed checksum; every day its version is searched for known weaknesses, and who signed it is compared (config/scripts/check_origin.py)"
    }
   },
@@ -453,6 +437,79 @@
    "gradle_entries": "none: it was no Android package",
    "permissions": "none",
    "licence_notice": "config/scripts/make_notice.py writes the notice from the finished app, so it leaves with the package"
+  },
+  {
+   "package": "openapi-schema-validator",
+   "kind": "removed",
+   "from": "0.8.1",
+   "to": null,
+   "date": "2026-12-31",
+   "pull_request": 560,
+   "why": "our own check knows every rule of the contract; 13 packages it brought leave the app too: annotated-types, attrs, jsonschema, jsonschema-specifications, pydantic, pydantic-core, pydantic-settings, python-dotenv, referencing, rfc3339-validator, rpds-py, six and typing-inspection",
+   "decision_closed": "docs/adr/0039-own-request-check.json, superseded by docs/adr/0062-own-code-in-place-of-four-parts.json",
+   "settings_and_secrets": "it had none",
+   "shrinker_rules": "none",
+   "gradle_entries": "none",
+   "permissions": "it asked for none",
+   "licence_notice": "the notice of the app is written from the packages at each build"
+  },
+  {
+   "package": "pytest-socket",
+   "kind": "removed",
+   "from": "0.8.1",
+   "to": null,
+   "date": "2026-12-31",
+   "pull_request": 560,
+   "why": "one person alone keeps it; our own guard in conftest.py closes the same ways out",
+   "decision_closed": "docs/adr/0052-no-internet-in-tests.json, superseded by docs/adr/0062-own-code-in-place-of-four-parts.json",
+   "settings_and_secrets": "it had none",
+   "shrinker_rules": "none",
+   "gradle_entries": "none",
+   "permissions": "it asked for none",
+   "licence_notice": "none, never in the app"
+  },
+  {
+   "package": "flutter_lints",
+   "kind": "removed",
+   "from": "6.0.0",
+   "to": null,
+   "date": "2026-12-31",
+   "pull_request": 560,
+   "why": "no release for 19 months; its rules stand in our own list, all still switched on",
+   "decision_closed": "docs/adr/0053-app-lint-rules.json, superseded by docs/adr/0062-own-code-in-place-of-four-parts.json",
+   "settings_and_secrets": "it had none",
+   "shrinker_rules": "none",
+   "gradle_entries": "none",
+   "permissions": "it asked for none",
+   "licence_notice": "none, never in the app"
+  },
+  {
+   "package": "local_auth_platform_interface",
+   "kind": "removed",
+   "from": "1.1.0",
+   "to": null,
+   "date": "2026-12-31",
+   "pull_request": 560,
+   "why": "only one test named it; the test now hands its own phone to the app lock. local_auth still brings it",
+   "decision_closed": "docs/adr/0015-app-lock.json stays; docs/adr/0062-own-code-in-place-of-four-parts.json",
+   "settings_and_secrets": "it had none",
+   "shrinker_rules": "none",
+   "gradle_entries": "none",
+   "permissions": "it asked for none",
+   "licence_notice": "unchanged: local_auth still brings it"
+  },
+  {
+   "package": "pyyaml",
+   "kind": "raised",
+   "from": "6.0.3",
+   "to": "6.0.5",
+   "date": "2026-12-31",
+   "pull_request": 560,
+   "released": "2026-12-15",
+   "why": "the newest repair of the reader: long numbers and merged keys can no longer slow it down",
+   "code_read": "2026-12-31: both source packages were compared; only the merging of keys, a limit for long numbers and two calls for the greatest depth changed",
+   "static_scan": "2026-12-31: check_supply_chain.py --online asks OSV every day; the file has a fixed checksum",
+   "tests": "every checker and test that reads a YAML file, on GitHub in pull request 560"
   }
  ],
  "early_fixes": [],
@@ -539,10 +596,6 @@
   "path_provider_android": {
    "what": "Dart and Android, in the app; comes with path_provider",
    "read": "read 2026-12-30: Dart code that asks Android through jni; it has no Android folder of its own"
-  },
-  "pydantic-core": {
-   "what": "Rust, in the app: checks the settings of the engine",
-   "read": "read 2026-12-30: the list of functions it asks the system for; none opens the network, starts a program or loads another file"
   },
   "pyyaml-ft": {
    "what": "test or check tool, never in the app; C, comes with mutmut",
