@@ -177,6 +177,8 @@ def row_of(record, number):
         ),
         (lambda r: row_of(r, 1)["setting"].update(document="the guide"), "has the form"),
         (lambda r: row_of(r, 1)["setting"].update(document="README.md | xxxxxxxx"), "is no document of this change"),
+        (lambda r: row_of(r, 1)["setting"].update(document="none: only import lines changed"), "#1: it has a document"),
+        (lambda r: row_of(r, 1)["setting"].update(document="none: x"), "has the form"),
         (lambda r: row_of(r, 1)["setting"].update(seen="ok"), "write what the running app shows"),
         (lambda r: row_of(r, 1)["setting"].update(same="yes"), "same is true or false"),
         (lambda r: row_of(r, 1)["setting"].update(same=False), "the setting of #1 did not fit"),
@@ -346,6 +348,19 @@ def test_the_next_record_begins_where_the_last_one_ended(project):
     audit.main(["--begin"])
     project.change(fill)
     assert [row["pull"] for row in project.record["compare"]] == [13]
+    assert audit.gate() == []
+
+
+def test_a_change_without_any_document_says_why(project):
+    """Only import lines: no rule asks for a document, so an honest record must be able to open the gate."""
+    project.merge(13, {"apps/frontend/lib/b.dart": "import 'a.dart';\n"})
+    audit.main(["--begin"])
+    project.change(fill)
+    assert "is no document of this change" in audit.gate()[0]
+    itself = f"{audit.PLACE}/001.json | compared_by"
+    project.change(lambda r: row_of(r, 13)["screen"].update(document=itself))
+    assert "is no document of this change" in audit.gate()[0]
+    project.change(lambda r: row_of(r, 13)["screen"].update(document="none: only import lines changed"))
     assert audit.gate() == []
 
 

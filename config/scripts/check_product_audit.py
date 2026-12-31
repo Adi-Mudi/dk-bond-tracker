@@ -7,6 +7,7 @@ Usage: check_product_audit.py --begin    writes the next empty record: which cha
 The record stands in docs/release/product-audits/. A tester who did not build the changes fills it in with the real app:
   compare   5 changes or 10 % of all since the last record, the larger number; the program chooses them, nobody else.
             For each: what the screen, the answer of the engine and the setting show, beside the words of a document of that change.
+            A change that has no document at all, for example only import lines, says why: "none: only import lines changed".
   reasons   every change without a document: is its reason true? The release manager of MAINTAINERS.md reads them. A false one
             opens the change again, and GitHub must know that issue.
 Something did not fit ("same": false): the record stays as it is and shuts the gate. After the repair --begin writes the next
@@ -48,6 +49,7 @@ DOCUMENTS = (*records.RECORDS, "contracts/*")
 PROOF = re.compile(r"^([^\s:|][^:|]*) \| (\S.{7,})$")
 HEAD = {"id", "title", "version", "owner", "updatedOn", "from", "read_at", "app", "compared_by", "reasons_read_by"}
 MISMATCH = {"pull", "kind", "found_in", "what", "repaired", "rule"}
+NONE = re.compile(r"none: \S+(?: \S+){2,}$")
 EMPTY = ""
 
 
@@ -159,7 +161,9 @@ def look_gaps(where, kind, look):
         return [f"{where}: {kind} has the fields document, seen and same"]
     out = []
     proof = PROOF.match(str(look["document"]))
-    if not proof:
+    if NONE.match(str(look["document"])):
+        pass  # document_gaps asks if the change really has none
+    elif not proof:
         out.append(f"{where}: {kind}: document has the form 'file | words of that file'")
     elif look["same"] is True and (
         not (ROOT / proof[1]).is_file() or proof[2] not in (ROOT / proof[1]).read_text(encoding="utf-8")
@@ -248,12 +252,16 @@ def document_gaps(name, one, rows):
     out = []
     for given in one["compare"]:
         row = rows.get(given["pull"])
+        own = [f for f in (row or {"files": []})["files"] if records.fits(f, DOCUMENTS) and not f.startswith(PLACE)]
         for kind in LOOK:
-            proof = PROOF.match(str((given.get(kind) or {}).get("document")))
+            words = str((given.get(kind) or {}).get("document"))
+            proof = PROOF.match(words)
+            if row and NONE.match(words):
+                has = [*row["documents"], *own]
+                out += [f"{name}: #{given['pull']}: it has a document: {has[0]}"] if has else []
             if not row or not proof:
                 continue
-            own = proof[1] in row["files"] and records.fits(proof[1], DOCUMENTS)
-            if not own and not records.fits(proof[1], row["documents"]):
+            if proof[1] not in own and not records.fits(proof[1], row["documents"]):
                 out.append(f"{name}: #{given['pull']}: {proof[1]} is no document of this change")
     return out
 
