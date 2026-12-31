@@ -2,14 +2,14 @@
  "$schema": "tools/records/document.schema.json",
  "id": "planning-design-constraints",
  "title": "Design constraints — DK Bond Tracker",
- "version": "1.0.0-dev.4+records-kept-as-json",
+ "version": "1.0.0-dev.5+constraints-without-tool-names",
  "status": "in use",
  "owner": "the Developer",
  "updatedOn": "2026-12-31",
  "blocks": [
   {"heading": "Design constraints — DK Bond Tracker", "level": 1},
   {"columns": ["", ""], "rows": [
-   ["Version", "0.3.1-dev.1+company-name-colour · 2026-12-29 · PROVISIONAL (final signature at step 6.2)"],
+   ["Version", "0.4.0 · 2026-12-31 · PROVISIONAL (final signature at step 6.2)"],
    ["Owner", "the Developer (owns and accepts every constraint); written by Claude"],
    ["Sources", "`docs/planning/problem.json` (law screen, budget, team) · `design/architecture/architecture-design.json` (inputs.constraints, constraints) · `design/backend/inputs/inputs.json` (milestones, decisions) · `design/nfr/nfr-design.json` · `design/security/security-design.json` · `contracts/third_party_contract.json` · `design/deployment/deployment-design.json` · the Developer's rulings"],
    ["Check", "`python3 -B docs/reviews/requirements/check_design_constraints.py` (runs before every merge)"],
@@ -48,11 +48,11 @@
    ["DC-019", "A bond is identified by its ISIN in the ISO 6166 form (12 characters with a check digit), as the depositories publish it.", "convention", "ISO 6166; the depositories (NSDL, CDSL)", "IR-003 lookups, the database key, input validation", "the Developer", "input validation tests on the Isin pattern", "no", "2027-03-19", "active", "low — one validation pattern", "contract Isin schema; DBC-01"],
    ["DC-020", "One developer builds and runs everything; there is no operations or support team.", "organisational", "`docs/planning/problem.json` (team)", "one repository, one deployable, no on-call; support through the in-app Feedback", "the Developer", "— (a fact of the project)", "no", "2027-03-19", "active", "high — every role on one person; automation and auditors carry the load", "stakeholders.json; AGENTS.md audit rule"],
    ["DC-021", "Versions and tags follow VERSION+suffix, and tags are made only by release.yml when a change lands on feat.", "convention", "AGENTS.md versioning rule; `.github/workflows/release.yml`", "every versioned document, release notes, the APK version", "the Developer", "`tools/versioning/check_versions.py` in CI", "no", "2027-03-19", "active", "low — tooling already in CI", "AGENTS.md versioning rule; check_versions.py"],
-   ["DC-022", "The project's fixed tools are used and not swapped: Flutter (front end), Stitch (screen design), DrawDB (database diagram), Liquibase-format SQL (migrations).", "organisational", "AGENTS.md (Stitch design cycle, DrawDB MCP-only rule); `design/db/conventions.json` (migrations)", "front-end build, design changes, database changes", "the Developer", "review; a tool change needs the Developer's approval", "no", "2027-03-19", "active", "low — the tools are in place", "ADR-BE-0008; DB ADRs; front-end lock"],
-   ["DC-023", "The stack is a Flutter shell with an embedded Python 3.13 engine over loopback HTTP and SQLite on the phone; no second back-end language or runtime is added.", "technical", "AGENTS.md (Flutter ↔ Python bridge); architecture ADR-0002 (technology stack); ADR-BE-0006 (loopback), ADR-BE-0008 (engine embedding); architecture inputs.constraints", "every feature's code; the contract; the database access", "the Developer", "layer guard and design review", "no", "2027-03-19", "active", "medium — start-up time to prove (HO-NFR-03)", "architecture ADR-0002; ADR-BE-0006, ADR-BE-0008; contracts/api_style_selection.json"],
+   ["DC-022", "Four jobs have one fixed tool each, and it is not swapped: the front end, the design of the screens, the diagram of the database and the migrations. The decision pages name the tools.", "organisational", "AGENTS.md (the rules for the design of the screens and for the diagram of the database); `design/db/conventions.json` (migrations)", "front-end build, design changes, database changes", "the Developer", "review; a tool change needs the Developer's approval", "no", "2027-03-19", "active", "low — the tools are in place", "`docs/adr/0005-fixed-tools.json`, `docs/adr/0056-database-changes.json`, `docs/adr/0059-app-frame.json`, `docs/adr/0060-database-drawing.json`, `docs/adr/0061-screen-drawing.json`; ADR-BE-0008; DB ADRs; front-end lock"],
+   ["DC-023", "The app is one shell with its own engine inside; both talk only over the loopback address of the phone, and the data lies in one database on the phone. The engine has one language; no second back-end language or runtime is added. The decision pages name the parts and their versions.", "technical", "AGENTS.md (the bridge between the app and its engine); architecture ADR-0002 (technology stack); ADR-BE-0006 (loopback), ADR-BE-0008 (engine embedding); architecture inputs.constraints", "every feature's code; the contract; the database access", "the Developer", "layer guard and design review", "no", "2027-03-19", "active", "medium — start-up time to prove (HO-NFR-03)", "`docs/adr/0054-python-in-the-app.json`, `docs/adr/0055-database-in-the-app.json`, `docs/adr/0059-app-frame.json`; architecture ADR-0002; ADR-BE-0006, ADR-BE-0008; contracts/api_style_selection.json"],
    ["DC-024", "Security is verified at OWASP ASVS 5.0 Level 2 and MASVS 2.1 Level 2 (without RESILIENCE, waiver W-01).", "organisational", "`design/security/security-design.json` (baseline level); `design/security/risks.json` W-01", "every feature with data, auth or network; security tests", "the Developer", "security tests and review (Test Plan §9)", "no", "2027-03-19", "active", "medium — the L2 controls and their tests", "SEC-01…SEC-20; NFR-SEC-001; W-01"],
    ["DC-025", "Only packages under an allowed licence ship: MIT, BSD-2/3-Clause, Apache-2.0, ISC, PSF-2.0, Python-2.0, Zlib and MPL-2.0 (unmodified); GPL, AGPL, LGPL, SSPL or unknown fail until the Developer decides.", "organisational", "`design/backend/runtime-config/runtime-detail.json` S10-L4-8.3; security design dependency rule", "every dependency of the app and the engine", "the Developer", "the SBOM licence step in CI (designed, not wired — TP3-P10)", "no", "2027-03-19", "open — the CI step is not wired yet (TP3-P10)", "low — a licence check per new package", "security adoption rule; TP3-P10"],
-   ["DC-026", "Mandated conventions: documents in plain English; kebab-case folder names; file names and code follow each language's standard (PEP 8 for Python, the lint rules of the Flutter team for Dart); Conventional Commits; no comments in shipped code (explanations live in the documents).", "convention", "AGENTS.md; NFR-MNT-002; `tools/structure/structure.json` (folderNameCase); NFR design code_quality.standard", "every document, folder, file, commit and code change", "the Developer", "structure check (folder names), CI commit check (`.github/workflows/version-check.yml`, release.py --check-commit), the style checks of both languages, code review", "no", "2027-03-19", "active", "low — habits and checks in place", "AGENTS.md; NFR-MNT-002"],
+   ["DC-026", "Mandated conventions: documents in plain English; kebab-case folder names; file names and code follow the public standard of each language, which the coding standards and the decision pages name; Conventional Commits; no comments in shipped code (explanations live in the documents).", "convention", "AGENTS.md; NFR-MNT-002; `tools/structure/structure.json` (folderNameCase); NFR design code_quality.standard", "every document, folder, file, commit and code change", "the Developer", "structure check (folder names), CI commit check (`.github/workflows/version-check.yml`, release.py --check-commit), the style checks of both languages, code review", "no", "2027-03-19", "active", "low — habits and checks in place", "AGENTS.md; NFR-MNT-002; `docs/coding-standards.json`, `docs/adr/0016-python-lint-format.json`, `docs/adr/0053-app-lint-rules.json`"],
    ["DC-027", "Every change is checked before merge by two independent auditors, AGY first and Kimi last, in a new session each time, and the builder never approves its own work.", "organisational", "AGENTS.md (audit rule); Developer rulings on the audit loop", "every batch, design change and release", "the Developer", "the batch records with both auditors' tags", "no", "2027-03-19", "active", "medium — audit rounds on every change", "AGENTS.md; NFR-MNT-003 (two-auditor reword, HO-NFR-09)"]
   ]},
   {"heading": "4. Source checklist (external forces)", "level": 2},
@@ -79,10 +79,10 @@
   ]},
   {"heading": "4b. Source checklist (internal forces)", "level": 2},
   {"columns": ["#", "Category", "Result"], "rows": [
-   ["5.1", "Team skills and stack", "DC-023 (Flutter + embedded Python 3.13 + SQLite; no second back-end language), DC-020 (one developer)"],
+   ["5.1", "Team skills and stack", "DC-023 (one shell, one engine inside, one database; no second back-end language), DC-020 (one developer)"],
    ["5.2", "Budget and timeline", "DC-016 (0 money), DC-017 (back-end code by 2027-01-31); going beyond either is a scope decision (a new feature request), never a silent overrun"],
    ["5.3", "Legacy systems that cannot change", "DC-015 (legacy code is reference only), DC-018 (the in-place update keeps the owner's data)"],
-   ["5.4", "Mandated tools", "DC-022 (Flutter, Stitch, DrawDB, Liquibase-format SQL)"],
+   ["5.4", "Mandated tools", "DC-022 (the front end, the design of the screens, the diagram of the database, the migrations)"],
    ["5.5", "Organisation policies", "DC-027 (two auditors before every merge), DC-014 (front end locked), DC-011 (nothing shared but a watched bond)"],
    ["5.6", "Conventions", "DC-021 (versions and tags), DC-026 (plain English, kebab-case, Conventional Commits, no comments in code)"],
    ["5.7", "Open-source licence policy", "DC-025 (licence allow-list)"],
@@ -138,7 +138,7 @@
   ]},
   {"points": [
    "**Open before the baseline:** DC-002 (Android floor, NFR-P1 / NFR-P2), DC-003 (16 KB pages, HO-NFR-08), DC-007 (release manifest, HO-SEC-04), DC-010 (terms of 15 sources, HO-INT-03), DC-025 (licence step in CI, TP3-P10); the conflicts of §7 waiting for the Developer (the Android floor; OQ-10).",
-   "**Lock:** `docs/planning/locks/design-constraints-v0.2.0.json` (the whole registry, PROVISIONAL).",
+   "**Lock:** `docs/planning/locks/design-constraints-v0.4.0.json` (the whole registry, PROVISIONAL).",
    "**Baseline:** with the requirements at step 4.3; the baseline tag is the release tag of the landing that carries it. Design works within these limits."
   ]},
   {"heading": "9. Difference from the checklist", "level": 2},

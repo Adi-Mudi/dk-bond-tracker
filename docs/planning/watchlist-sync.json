@@ -2,7 +2,7 @@
  "$schema": "tools/records/document.schema.json",
  "id": "planning-watchlist-sync",
  "title": "Watchlist: Sync, errors and saving once",
- "version": "1.0.0-dev.3+sync-nse-no-answer",
+ "version": "1.0.0-dev.4+sync-without-nse-and-without-a-day",
  "status": "in use",
  "owner": "Claude (tech lead); signed by the Developer",
  "updatedOn": "2026-12-31",
@@ -10,7 +10,7 @@
   {"heading": "Watchlist: Sync, errors and saving once", "level": 1},
   {"columns": ["", ""], "rows": [
    ["Features", "FEAT-042 Error/offline + Retry (save/move/load) · FEAT-047 Manual Sync · FEAT-118 has its own page since 0.5.0: `docs/specs/FEAT-118.json`"],
-   ["Spec version", "0.7.0 · 2026-12-31 · Draft, PROVISIONAL (final signature at step 6.2)"],
+   ["Spec version", "0.7.1 · 2026-12-31 · Draft, PROVISIONAL (final signature at step 6.2)"],
    ["Order", "the Developer, 2026-12-27: \"All the design is good . lock And complete the watch list.\" (FE-D-34). One short spec for each feature group. Sync shows what changed: FE-D-51 (the Developer, 2026-12-28). NSE does not answer: FE-D-53 (the Developer, 2026-12-31)"],
    ["Design", "`design/frontend/stitch/confirmed/watchlist/watchlist_final_design_v2.7.html` (FE-D-35) counts first; for the line of a Sync without NSE `watchlist_sync_nse_no_answer.html` (FE-D-53); then `watchlist_page_full.html`, `watchlist_add_form_full.html`"],
    ["Contract", "`refreshWatchlist`, `getSyncState`, `getBonds`, `getWatchDetail`, `markChangesSeen`, `createBond`, `updateBond`, `deleteWatchBond` — `contracts/openapi.yaml`"],
@@ -40,7 +40,7 @@
    ["FEAT-047.AC-6", "Given a website changed a fact of a watched bond, when the Sync is done, then a blue line above the filters says \"1 bond has new details\" or \"2 bonds have new details\", each changed card carries \"New\", and in Details the value before and the value of now stand in blue under the changed box: \"9.00% → 9.10%\". No change, no line."],
    ["FEAT-047.AC-7", "Given a bond with new details, when its Details open, then \"New\" goes away at every broker of this bond, and the blue line goes with the last one; the value before stays in Details until the next Fetch or Sync of this bond. When the engine did not hear that the Details were opened, the bond stays new."],
    ["FEAT-047.AC-8", "Only a real change counts: a fact that was empty before, a value that came back, and everything from before the first Save are no change. Several changes the owner has not seen add up: the first value before and the value of now show. A value the owner typed stays, and the orange line tells both: \"You typed this. Website: 9.00% → 9.10%\". A lowered rating keeps its red alert."],
-   ["FEAT-047.AC-9", "Given NSE answers no try of a Sync and trading data of an earlier day is on the phone, when the Sync is done, then an amber line at the top of the Watchlist, above Watching and Alerts, says \"NSE did not answer. Liquidity is from {date}. Tap Sync again later.\"; the date is the last day with trading data on the phone, written as 29 Dec. The other facts are new and Sync is not red."],
+   ["FEAT-047.AC-9", "Given NSE answers no try of a Sync and trading data of an earlier day is on the phone, when the Sync is done, then an amber line at the top of the Watchlist, above Watching and Alerts, says \"NSE did not answer. Liquidity is from {date}. Tap Sync again later.\"; the date is the last day with trading data on the phone, written as 29 Dec. When no trading data is on the phone, it says \"NSE did not answer. Tap Sync again later.\" The other facts are new and Sync is not red."],
    ["FEAT-047.AC-10", "Given the line of AC-9 shows, when the app starts again, then it still shows; when a Sync ends in which NSE answers, then it goes away."],
    ["FEAT-047.AC-11", "Given the line of AC-9 shows, then the button \"Report\" stands under its words with \"COMING SOON\" beside it; a tap on it changes nothing and sends nothing (FEAT-241)."],
    ["FEAT-047.XC-1", "Given a bond is removed while it is asked for, then nothing of it comes back."],
@@ -130,7 +130,8 @@
    ["FEAT-047.TC-78", "AC-9", "the line stands at the top with the approved words and the day", "app"],
    ["FEAT-047.TC-79", "AC-10", "without silence of NSE there is no line", "app"],
    ["FEAT-047.TC-80", "AC-11", "Report is COMING SOON and does nothing", "app"],
-   ["FEAT-047.TC-81", "XC-11", "the line on a small phone, letters at 200 percent", "app"]
+   ["FEAT-047.TC-81", "XC-11", "the line on a small phone, letters at 200 percent", "app"],
+   ["FEAT-047.TC-82", "AC-9", "without trading data on the phone the line names no day", "app"]
   ]}
  ]
 }

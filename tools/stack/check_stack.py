@@ -3,7 +3,7 @@
 A difference is: a file that names another version, a range, or no version; a decision record that does not exist; a
 version without a number; a licence that docs/stack/licences.json does not allow; a package in a manifest that the
 register does not list; lock files that do not agree with each other; a part that no requirement needs; a requirement that
-names a part instead of what is needed (only the constraints that fix the stack themselves, DC-022, DC-023 and DC-026, may name one). Exit 1 on any difference.
+names a part instead of what is needed (the decision pages name the parts). Exit 1 on any difference.
 --lock also fails while a component is still pending (used when the stack is locked)."""
 import csv, json, os, re, sys
 from pathlib import Path
@@ -26,9 +26,6 @@ def text(path):
 REQUIREMENTS = {r["ID"]: r for r in csv.DictReader(text("docs/planning/traceability-matrix.json").splitlines())}
 KNOWN = set(REQUIREMENTS)
 PLAIN_WORDS = {"http", "crypto", "intl", "uv", "Inter"}   # names that are words or protocols too: only their exact letters count
-
-
-FIX_THE_STACK = {"DC-022", "DC-023", "DC-026"}   # their content is the choice of these tools; no other requirement may name one
 
 
 def words_of(one):
@@ -60,7 +57,7 @@ def names_in_requirements():
     texts = [(i, r[k]) for i, r in REQUIREMENTS.items() if r["Kind"] != "feature" for k in ("Description", "Source", "Design element", "Verification method")]
     for file in ("design/nfr/nfr-design.json", "docs/planning/design-constraints.json"):
         texts += records_in(json.load(open(os.path.join(ROOT, file), encoding="utf-8")))
-    return sorted({f"{i}: the requirement names {m[0]}; say what is needed, not which part does it" for i, words in texts if i not in FIX_THE_STACK for m in found.finditer(words)})
+    return sorted({f"{i}: the requirement names {m[0]}; say what is needed, not which part does it" for i, words in texts for m in found.finditer(words)})
 
 
 diff += names_in_requirements()
