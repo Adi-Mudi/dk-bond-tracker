@@ -1,0 +1,39 @@
+{
+ "id": "ADR-0069",
+ "title": "The engine checks the bond file while it loads its libraries",
+ "version": "0.1.0",
+ "versionStage": "dev.1",
+ "versionNote": "check-beside-the-loading",
+ "owner": "Claude (tech lead)",
+ "updatedOn": "2027-01-01",
+ "format": "MADR 4.0 fields in JSON",
+ "status": "accepted (PROVISIONAL; the Developer signs at the end)",
+ "date": "2027-01-01",
+ "decision_makers": "Claude (tech lead), delegated 2026-12-17; the repair of the start: the Developer, 2027-01-01 00:26 (\"D. Clean up and new app - okay\")",
+ "context": "Each start of the engine reads the whole bond file and looks for damage. With 500 invented bonds this takes about 150 milliseconds, and the libraries are loaded only after it. The start took 434 milliseconds before the audit and 464 after it (middle of 8 starts on a computer).",
+ "options": [
+  {
+   "option": "one after the other, as before",
+   "pro": "simple",
+   "con": "the slowest start"
+  },
+  {
+   "option": "check the file only after the port is open",
+   "pro": "the fastest start",
+   "con": "a page could read a damaged file; it breaks the order of the start in design/backend/runtime-config/runtime-outline.json (D8-3)"
+  },
+  {
+   "option": "check the file in one thread while the libraries load",
+   "pro": "388 milliseconds in the same measurement; the order of the start stays",
+   "con": "one short thread at each start"
+  }
+ ],
+ "chosen": "check the file in one thread while the libraries load",
+ "reason": "SQLite leaves Python free while it reads, so both really run at the same time. The start goes on only when the check is done.",
+ "stays": [
+  "the key is written and the port opens only after the bond file is good",
+  "a file that is not good ends the start with the same error as before"
+ ],
+ "proof": "tests/integration/test_feat236_start_is_light.py: the check waits until the libraries are there, and a planted error of the file ends the start without a key",
+ "not_proved": "the time on a phone; it is measured with the TEST app"
+}

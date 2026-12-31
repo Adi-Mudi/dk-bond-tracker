@@ -6,35 +6,28 @@ import os
 import sys
 import threading
 from collections.abc import Callable
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from typing import TYPE_CHECKING
 
 import migrate
 
-from backend.src.features.alerts.controller import add_alerts
 from backend.src.features.alerts.service import AlertsService
 from backend.src.features.maintenance import service as maintenance
 from backend.src.features.sync import storing
-from backend.src.features.sync.controller import add_sync
 from backend.src.features.sync.market import Market
 from backend.src.features.sync.round import SyncRound
-from backend.src.features.watchlist.controller import add_watchlist
 from backend.src.features.watchlist.service import WatchlistService
 from backend.src.shared import jobs
 from backend.src.shared import logging as log
 from backend.src.shared.config import ConfigError, Serving, Settings
 from backend.src.shared.db import Database, StorageFull
-from backend.src.shared.health import add_health
-from backend.src.shared.http import create_app
-from backend.src.shared.http.identity import read_identity
-from backend.src.shared.http.nonce import write_nonce
-from backend.src.shared.http.writes import Replays
-from backend.src.shared.web import Flask
 
 if TYPE_CHECKING:
     from backend.src.features.sync.rules import BondFacts
     from backend.src.features.sync.service import SyncService
     from backend.src.shared import web_client
+    from backend.src.shared.web import Flask
 
 
 class Websites:
@@ -67,12 +60,30 @@ def build_facts(folder: Path) -> dict[str, str]:
     return json.loads(file.read_text(encoding="utf-8")) if file.is_file() else {}
 
 
-def build(settings: Settings, changelog: Path, transport: "web_client.BaseTransport | None" = None) -> Flask:
-    """The one place where the parts are put together."""
-    database = Database(settings.data_dir / "bonds.db", changelog)
+def make_ready(database: Database) -> None:
     maintenance.first_start(database)  # the old-app import, the migrations, the starting rows (FEAT-236)
     storing.clean_up(database, storing.now())  # the bonds only looked up (FEAT-237 XC-14)
     jobs.clean_up(database)
+
+
+def build(settings: Settings, changelog: Path, transport: "web_client.BaseTransport | None" = None) -> "Flask":
+    """The one place where the parts are put together.
+
+    The check of a large bond file takes as long as loading the libraries, and SQLite leaves Python free meanwhile: so both
+    run side by side (NFR-PERF-004). The key is made and the port opens only after the file is good, as D8-3 says."""
+    database = Database(settings.data_dir / "bonds.db", changelog)
+    with ThreadPoolExecutor(1, "bond-file") as beside:
+        checked = beside.submit(make_ready, database)
+        from backend.src.features.alerts.controller import add_alerts
+        from backend.src.features.sync.controller import add_sync
+        from backend.src.features.watchlist.controller import add_watchlist
+        from backend.src.shared import web_server  # noqa: F401 - loaded here, used by run
+        from backend.src.shared.health import add_health
+        from backend.src.shared.http import create_app
+        from backend.src.shared.http.nonce import write_nonce
+        from backend.src.shared.http.writes import Replays
+
+        checked.result()  # a bond file that is not good ends the start here, with its own error
     log.event(
         "engine_started",
         buildType=settings.build,
@@ -109,9 +120,6 @@ def main(changelog: Path) -> int:
 
 
 def run(changelog: Path) -> int:
-    from backend.src.shared.http.unread import refused_by_the_server
-    from backend.src.shared.web_server import create_server
-
     try:
         settings = Settings.from_env()
     except ConfigError as e:
@@ -126,6 +134,10 @@ def run(changelog: Path) -> int:
     except (migrate.MigrationError, OSError, *maintenance.START_ERRORS) as e:
         log.event("db_open_failed", excType=type(e).__name__)
         return 3
+    from backend.src.shared.http.identity import read_identity
+    from backend.src.shared.http.unread import refused_by_the_server
+    from backend.src.shared.web_server import create_server
+
     try:
         lock = read_identity(settings.data_dir)
     except OSError as e:  # also a file that holds no certificate
