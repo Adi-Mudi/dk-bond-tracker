@@ -212,12 +212,12 @@ FAR = ("192.0.2.1", 443)  # an address for examples, no computer has it
         "send in parts",
     ],
 )
-def test_FEAT009_no_test_can_reach_a_real_website(way_out):
+def test_FEAT009_XC45_TC197_no_test_can_reach_a_real_website(way_out):
     with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as line, pytest.raises(RuntimeError, match="real website"):
         way_out(line)
 
 
-def test_FEAT009_a_test_still_reaches_its_own_computer():
+def test_FEAT009_XC45_TC197_a_test_still_reaches_its_own_computer():
     with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as line:
         line.bind(("127.0.0.1", 0))
         line.sendto(b"x", line.getsockname())

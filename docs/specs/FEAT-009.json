@@ -3,8 +3,8 @@
  "id": "specs-FEAT-009",
  "title": "FEAT-009 ISIN lookup + Fetch",
  "version": "1.0.0",
- "versionStage": "dev.5",
- "versionNote": "criteria-without-a-tool-name",
+ "versionStage": "dev.6",
+ "versionNote": "four-holes-and-the-guard-of-the-tests",
  "status": "in use",
  "owner": "the Developer",
  "updatedOn": "2026-12-31",
@@ -30,7 +30,7 @@
    ["Drafted by", "AI (Claude), checked section by section by the PM before review; AGY and OpenCode review; Kimi and AGY from 2026-12-22"],
    ["Outline approval", "PROVISIONAL — Adi-Mudi (Developer), 2026-12-19; final signature at step 6.2"],
    ["Reviewer", "AGY and OpenCode (independent auditors, not the author) — feature-spec audits 2026-12-19; Kimi and AGY from version 0.11.0; the Developer signs at step 6.2"],
-   ["Content hash", "14e2ed0c5aca6936ad9ceda1c1190ae2cb64eabb79ab4b0c55c7aba558222d2b"]
+   ["Content hash", "3a291296fb0dc4d3aba3ab5069106bbb76bfe68b7d6cd51c9ff251934e4ef0ec"]
   ]},
   {"heading": "1. Goal and non-goals", "level": 2},
   {"points": [
@@ -528,7 +528,8 @@
    ["FEAT-009.TC-193", "XC-45", "negative", "a call without a time limit, or without one of its four; a page without a reading time", "1. Send it. 2. Load the page.", "(1) refused, nothing is sent; Fetch and the trading files use the same client. (2) the website is refused with the name of the missing setting", "unit", "feature, regression · automated", "critical"],
    ["FEAT-009.TC-194", "XC-45", "negative", "the time plan with six planted mistakes", "1. Run `check_time_plan.py`.", "the plan of the project has no problem; each mistake is named; a read waits 2 s for the database, a save 5 s", "unit", "feature, regression · automated", "critical"],
    ["FEAT-009.TC-195", "XC-45", "positive", "the seventeen configuration files", "1. Compare them with `approved-hosts.json` and with the code.", "the approved websites are exactly those that are used; no code names a website or an element of a page", "unit", "feature, regression · automated", "critical"],
-   ["FEAT-009.TC-196", "XC-45", "boundary", "the engine is not reached", "1. Fetch. 2. Read. 3. Read, and the second try gets no answer.", "(1) one call, no repeat. (2) three tries inside 5 s. (3) the second try ends when the 5 s are over", "unit", "feature, regression · automated", "critical"]
+   ["FEAT-009.TC-196", "XC-45", "boundary", "the engine is not reached", "1. Fetch. 2. Read. 3. Read, and the second try gets no answer.", "(1) one call, no repeat. (2) three tries inside 5 s. (3) the second try ends when the 5 s are over", "unit", "feature, regression · automated", "critical"],
+   ["FEAT-009.TC-197", "XC-45", "negative", "a test and the internet", "1. Try nine ways from a test to another computer: ask an address or a name, call it, send to it. 2. Send to the own computer.", "(1) each is refused before it leaves; (2) it arrives", "unit", "feature, regression · automated", "critical"]
   ]},
   {"heading": "Coverage per criterion", "level": 3},
   {"columns": ["Criterion", "Positive", "Negative", "Boundary"], "rows": [

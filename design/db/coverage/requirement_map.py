@@ -50,7 +50,7 @@ PRD = {
  "PF-X1": FETCH, "PF-X2": "MP:CU", "PF-X3": "-PERF", "PF-X4": "MP:R HO:R", "PF-X5": "MP:U", "PF-X6": "-ASSUME",
  "DB-A1": TOPBAR, "DB-A2": "-UI", "DB-A3": "-UI", "DB-A4": "FR:CR",
  "DB-O1": "HO:R MP:R", "DB-O2": "HO:R MP:R", "DB-O3": "HO:R MP:R", "DB-O4": "HO:R BI:R IC:R", "DB-O5": "HO:R MP:R", "DB-O6": "HO:R MP:R", "DB-O7": "-UI",
- "DB-R1": "-UI", "DB-R2": "MP:R", "DB-R3": "-NOEXP", "DB-R4": "MP:R", "DB-R5": "MP:R", "DB-R6": "MP:R",
+ "DB-R1": "-UI", "DB-R2": "MP:R", "DB-R3": "MP:R", "DB-R4": "MP:R", "DB-R5": "MP:R", "DB-R6": "MP:R",
  "DB-C1": "MP:R", "DB-C2": "MP:R", "DB-C3": "MP:R", "DB-C4": "MP:R HO:R IC:R", "DB-C5": "-UI",
  "DB-D1": "-UI", "DB-D2": "BI:R IC:R HO:R MP:R", "DB-D3": "HO:R MP:R", "DB-D4": "MP:R", "DB-D5": "-UI", "DB-D6": "-UI",
  "DB-X1": "-UI", "DB-X2": "-UI", "DB-X3": "-UI",

@@ -3,8 +3,8 @@
  "kind": "global_prd",
  "title": "DK Bond Tracker — Global PRD & Requirements (single consolidated document)",
  "version": "1.7.1",
- "versionStage": "dev.7",
- "versionNote": "strict-messages-of-the-coming-features",
+ "versionStage": "dev.8",
+ "versionNote": "four-holes-and-the-guard-of-the-tests",
  "owner": "Claude (tech lead); signed by the Developer",
  "updatedOn": "2026-12-31",
  "status": "draft",
@@ -4228,6 +4228,11 @@
      "given": "the question is showing",
      "when": "Save payment is tapped",
      "then": "button locks, payment saved once, sheet closes, matrix cell updates; Go back returns to the sheet and Cancel closes it, both writing nothing"
+    },
+    {
+     "given": "a payment that was changed or saved after the sheet opened",
+     "when": "the older sheet is saved",
+     "then": "it is refused and the newer values stay"
     }
    ],
    "rationale": "the owner decided this in the front-end answers (FE-S-15, docs/reviews/fe-design/developer-list.json)"
@@ -9468,8 +9473,8 @@
    "id": "TC-PF-E8",
    "title": "payment check (PF-E8)",
    "type": "ui",
-   "steps": "1. Prepare the state described by PF-E8. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
-   "expected": "the question \"Save ₹ <amount> for <month>? It cannot be changed later.\" shows with Save payment and Go back; button locks, payment saved once, sheet closes, matrix cell updates; Go back returns to the sheet and Cancel closes it, both writing nothing",
+   "steps": "(1) Given valid payment sheet; when Save payment is tapped. (2) Given the question is showing; when Save payment is tapped. (3) Given a payment that was changed or saved after the sheet opened; when the older sheet is saved.",
+   "expected": "(1) the question \"Save ₹ <amount> for <month>? It cannot be changed later.\" shows with Save payment and Go back. (2) button locks, payment saved once, sheet closes, matrix cell updates; Go back returns to the sheet and Cancel closes it, both writing nothing. (3) it is refused and the newer values stay.",
    "level": "LOCAL",
    "status": "planned"
   },
