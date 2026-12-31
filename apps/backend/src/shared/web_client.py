@@ -217,7 +217,7 @@ class WholeHead(http.client.HTTPResponse):
         try:
             super().begin()
             while self.status in EARLY:
-                self.headers = self.msg = None  # type: ignore[assignment]
+                self.headers = self.msg = None  # type: ignore[assignment]  # - without them begin() reads the next head
                 super().begin()
         finally:
             if self.fp is head:
