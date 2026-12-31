@@ -96,6 +96,14 @@ def test_another_test_in_the_same_file_does_not_save_a_useless_one(project):
     assert "red on the repaired code too" in red.problems(root, base, "python")[0]
 
 
+def test_a_right_test_beside_the_wrong_one_is_the_proof(project):
+    """The repair brought two tests; the later commit mends the wrong one, and the right one showed the mistake already."""
+    root, base, commit = project
+    commit("fix: add adds", code=GOOD, test=f"{RIGHT}\n\ndef test_zero():\n    assert add(0, 0) == 1\n")
+    commit("test: zero", test=f"{RIGHT}\n\ndef test_zero():\n    assert add(0, 0) == 0\n")
+    assert red.problems(root, base, "python") == []
+
+
 def test_a_later_test_of_a_new_function_does_not_count_against_the_mended_one(project):
     root, base, commit = project
     commit("fix: add adds", code=GOOD, test=WRONG)

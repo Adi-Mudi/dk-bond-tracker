@@ -116,18 +116,38 @@ class Copy:
         self.lay(code, tests_of)
         return told(self.run("--maxfail=0", "--tb=no", "-rfEp")[1])
 
-    def texts(self, commit):
-        there = git(self.root, "ls-tree", "-r", "--name-only", commit, "--", *self.tests).split()
-        return [git(self.root, "show", f"{commit}:{one}") for one in there]
+    def names(self, commit, one):
+        there = git(self.root, "ls-tree", "--name-only", commit, "--", one)
+        return names_in([git(self.root, "show", f"{commit}:{one}")]) if there else set()
 
 
-def mended(copy, commit, later):
-    """The tests of the repair as a later commit wrote them: one is red before the repair, and all are green on the repair
-    itself. Tests that the later commit added do not count, neither for nor against it."""
-    names = names_in(copy.texts(commit)) & names_in(copy.texts(later))
-    before, after = copy.each(f"{commit}^", later), copy.each(commit, later)
-    shown = {name for name in names if before.get(name, "red" if not before else "") == "red"}
-    return bool(shown) and all(after.get(name) == "green" for name in shown) and "red" not in map(after.get, names)
+def shown(names, before, after):
+    """The tests that show the mistake: red before the repair and green on it. No result at all: nothing could start."""
+    return {one for one in names if before.get(one, "" if before else "red") == "red" and after.get(one) == "green"}
+
+
+def mended(copy, commit):
+    """A test that was wrong in its own commit, as a later commit wrote it: it must be green on the repair itself, and one
+    test of the repair is red before it. Tests that the later commit added do not count, neither for nor against it.
+    Only the files with a wrong test run again."""
+    own = {one: copy.names(commit, one) for one in copy.tests}
+    every = set().union(*own.values())
+    before, after = copy.each(f"{commit}^", commit), copy.each(commit, commit)
+    right = {name for name in every if after.get(name, "" if after else "red") != "red"}
+    proof = shown(right, before, after)
+    copy.tests = [one for one in own if own[one] - right]
+    if not copy.tests:
+        return False
+    for later in git(copy.root, "rev-list", "--reverse", "--no-merges", f"{commit}..HEAD", "--", *copy.tests).split():
+        names = set().union(*(own[one] & copy.names(later, one) for one in copy.tests))
+        if not names:  # taken out is not mended
+            continue
+        after = copy.each(commit, later)
+        if any(after.get(name, "" if after else "red") == "red" for name in names):
+            continue
+        if proof or shown(names, copy.each(f"{commit}^", later), after):
+            return True
+    return False
 
 
 def result(root, commit, kind, tests):
@@ -147,8 +167,7 @@ def result(root, commit, kind, tests):
             return "green before"
         if copy.is_red(head, head):
             return "red after"
-        later = git(root, "rev-list", "--reverse", "--no-merges", f"{commit}..HEAD", "--", *tests).split()
-        return "red before" if any(mended(copy, commit, one) for one in later) else "red after"
+        return "red before" if mended(copy, commit) else "red after"
 
 
 def problems(root, base, kind):
@@ -168,7 +187,7 @@ def problems(root, base, kind):
             elif said == "red after":
                 out.append(f"{where}: red on the repaired code too, so red proves nothing: {', '.join(own)}")
             else:
-                print(f"red before and green after, as it must be: {where}")
+                print(f"red before and green after, as it must be: {where}", flush=True)
     return out
 
 
