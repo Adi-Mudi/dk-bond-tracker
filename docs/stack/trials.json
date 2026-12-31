@@ -1,38 +1,36 @@
 {
  "id": "library-trials",
  "title": "Trials: each part of the app beside its best other option",
- "version": "0.1.0-dev.1+trials-of-every-part",
+ "version": "0.1.0-dev.2+all-trials-done",
  "date": "2026-12-31",
  "owner": "Claude (tech lead)",
  "how": "One small app, made new for each option: without the part, with our part, with its best other option of docs/stack/decision-matrix.json. Release build with R8; Android 16 on the emulator of GitHub; one start to warm up, then five. start_ms: am start -W from a stopped app. use_ms: the real job once. frame_ms: the middle of all frames while a list of 1000 rows scrolls for 6 seconds, frame_90_ms: nine of ten frames are faster. Python parts: python_load_ms and python_use_ms are taken inside Python. Size: the app file for arm64; the packer of Python needs at least one package, so the app without the part carries the small package idna (about 0.07 MB).",
- "limits": "The emulator draws without a graphics chip, so its times only compare the options of one job with each other. The empty app alone started in 1268 to 1687 ms on the different machines, and options of one job differ by up to 211 ms without a reason in the part: a smaller difference says nothing. The limits of design/nfr/nfr-design.json are measured on the phone (docs/stack/engine-spike.json).",
- "where": "branch library-trials at 06a7a802261169f7160c73984dd468e5f7dfa042, never merged, deleted when all trials are finished; run 52867951266",
- "open": {
-  "routing, framework and lock": "their trial runs again; the numbers follow with line 14"
- },
+ "limits": "The emulator draws without a graphics chip, so its times only compare the options of one job with each other. The empty app alone started in 1193 to 1687 ms on the different machines, and options of one job differ by up to 211 ms without a reason in the part: a smaller difference says nothing. Falcon did not start: it imports wsgiref, which the Python inside the app does not have; its times are those of the fault. auto_route did not come to its end once, at the start that warms up; its five measured starts are good. The limits of design/nfr/nfr-design.json are measured on the phone (docs/stack/engine-spike.json).",
+ "where": "branch library-trials at 06a7a802261169f7160c73984dd468e5f7dfa042 and cb353fe47c3fb00b5eeef65b82329488f7637dfe (routing, framework, lock), never merged, deleted afterwards; runs 52867951266 and 52880365888",
+ "open": {},
  "tried_elsewhere": {
   "ST-01": {
    "6.1": "every trial of docs/stack/trials.json and the whole app run on it",
    "6.2": "the empty trial app has 16.16 MB for arm64; there is no app without it (docs/stack/trials.json)",
-   "6.3": "start of the empty trial app: 1430 ms, a frame 53.6 ms on the emulator of GitHub (docs/stack/trials.json); there is no app without it",
+   "6.3": "start of the empty trial app: 1366 ms, a frame 47.4 ms on the emulator of GitHub (docs/stack/trials.json); there is no app without it",
    "12.3": "DevTools stopped at a line and read the running app, widget and device tests ran for every part (docs/stack/trials.json)"
   },
   "ST-02": {
    "6.1": "every trial of docs/stack/trials.json and the whole app run on it",
    "6.2": "the empty trial app has 16.16 MB for arm64; there is no app without it (docs/stack/trials.json)",
-   "6.3": "start of the empty trial app: 1430 ms, a frame 53.6 ms on the emulator of GitHub (docs/stack/trials.json); there is no app without it",
+   "6.3": "start of the empty trial app: 1366 ms, a frame 47.4 ms on the emulator of GitHub (docs/stack/trials.json); there is no app without it",
    "12.3": "DevTools stopped at a line and read the running app, widget and device tests ran for every part (docs/stack/trials.json)"
   },
   "ST-06": {
    "6.1": "the real engine on Android 9, 10 and 16: docs/stack/engine-spike.json",
    "6.2": "the trial app has 37.57 MB with Python and 16.16 without, for arm64 (docs/stack/trials.json)",
-   "6.3": "start 1534 ms with Python, 1430 without; a frame 53.8 and 53.6 ms (docs/stack/trials.json); the engine on the phone: 1.26 to 1.29 s (docs/stack/engine-spike.json)",
+   "6.3": "start 1488 ms with Python, 1366 without; a frame 53.6 and 47.4 ms (docs/stack/trials.json); the engine on the phone: 1.26 to 1.29 s (docs/stack/engine-spike.json)",
    "12.3": "the debugger of Python stopped at a line and its profiler counted the calls, inside the app (docs/stack/trials.json)"
   },
   "ST-12": {
    "6.1": "the real engine on Android 9, 10 and 16: docs/stack/engine-spike.json",
    "6.2": "the trial app has 37.57 MB with Python and 16.16 without, for arm64 (docs/stack/trials.json)",
-   "6.3": "start 1534 ms with Python, 1430 without; a frame 53.8 and 53.6 ms (docs/stack/trials.json); the engine on the phone: 1.26 to 1.29 s (docs/stack/engine-spike.json)",
+   "6.3": "start 1488 ms with Python, 1366 without; a frame 53.6 and 47.4 ms (docs/stack/trials.json); the engine on the phone: 1.26 to 1.29 s (docs/stack/engine-spike.json)",
    "12.3": "the debugger of Python stopped at a line and its profiler counted the calls, inside the app (docs/stack/trials.json)"
   },
   "ST-11": {
@@ -44,43 +42,43 @@
   "ST-20": {
    "6.1": "it built every app of docs/stack/trials.json, each one new, and it builds our app on every pull request",
    "6.2": "it builds the app and does not stand in it by itself; there is no app without it to compare with; the empty app has 16.16 MB for arm64 (docs/stack/trials.json)",
-   "6.3": "it works on GitHub and not on the phone; the empty app that it built starts in 1430 ms on the emulator of GitHub (docs/stack/trials.json)",
+   "6.3": "it works on GitHub and not on the phone; the empty app that it built starts in 1366 ms on the emulator of GitHub (docs/stack/trials.json)",
    "12.3": "debugger, profiler and tests ran in the apps that it built (docs/stack/trials.json)"
   },
   "ST-21": {
    "6.1": "it built every app of docs/stack/trials.json, each one new, and it builds our app on every pull request",
    "6.2": "it builds the app and does not stand in it by itself; there is no app without it to compare with; the empty app has 16.16 MB for arm64 (docs/stack/trials.json)",
-   "6.3": "it works on GitHub and not on the phone; the empty app that it built starts in 1430 ms on the emulator of GitHub (docs/stack/trials.json)",
+   "6.3": "it works on GitHub and not on the phone; the empty app that it built starts in 1366 ms on the emulator of GitHub (docs/stack/trials.json)",
    "12.3": "debugger, profiler and tests ran in the apps that it built (docs/stack/trials.json)"
   },
   "ST-22": {
    "6.1": "it built every app of docs/stack/trials.json, each one new, and it builds our app on every pull request",
    "6.2": "it builds the app and does not stand in it by itself; there is no app without it to compare with; the empty app has 16.16 MB for arm64 (docs/stack/trials.json)",
-   "6.3": "it works on GitHub and not on the phone; the empty app that it built starts in 1430 ms on the emulator of GitHub (docs/stack/trials.json)",
+   "6.3": "it works on GitHub and not on the phone; the empty app that it built starts in 1366 ms on the emulator of GitHub (docs/stack/trials.json)",
    "12.3": "debugger, profiler and tests ran in the apps that it built (docs/stack/trials.json)"
   },
   "ST-23": {
    "6.1": "it built every app of docs/stack/trials.json, each one new, and it builds our app on every pull request",
    "6.2": "it builds the app and does not stand in it by itself; there is no app without it to compare with; the empty app has 16.16 MB for arm64 (docs/stack/trials.json)",
-   "6.3": "it works on GitHub and not on the phone; the empty app that it built starts in 1430 ms on the emulator of GitHub (docs/stack/trials.json)",
+   "6.3": "it works on GitHub and not on the phone; the empty app that it built starts in 1366 ms on the emulator of GitHub (docs/stack/trials.json)",
    "12.3": "debugger, profiler and tests ran in the apps that it built (docs/stack/trials.json)"
   },
   "ST-24": {
    "6.1": "it built every app of docs/stack/trials.json, each one new, and it builds our app on every pull request",
    "6.2": "it builds the app and does not stand in it by itself; there is no app without it to compare with; the empty app has 16.16 MB for arm64 (docs/stack/trials.json)",
-   "6.3": "it works on GitHub and not on the phone; the empty app that it built starts in 1430 ms on the emulator of GitHub (docs/stack/trials.json)",
+   "6.3": "it works on GitHub and not on the phone; the empty app that it built starts in 1366 ms on the emulator of GitHub (docs/stack/trials.json)",
    "12.3": "debugger, profiler and tests ran in the apps that it built (docs/stack/trials.json)"
   },
   "ST-25": {
    "6.1": "it built every app of docs/stack/trials.json, each one new, and it builds our app on every pull request",
    "6.2": "it builds the app and does not stand in it by itself; there is no app without it to compare with; the empty app has 16.16 MB for arm64 (docs/stack/trials.json)",
-   "6.3": "it works on GitHub and not on the phone; the empty app that it built starts in 1430 ms on the emulator of GitHub (docs/stack/trials.json)",
+   "6.3": "it works on GitHub and not on the phone; the empty app that it built starts in 1366 ms on the emulator of GitHub (docs/stack/trials.json)",
    "12.3": "debugger, profiler and tests ran in the apps that it built (docs/stack/trials.json)"
   },
   "ST-26": {
    "6.1": "it built every app of docs/stack/trials.json, each one new, and it builds our app on every pull request",
    "6.2": "it builds the app and does not stand in it by itself; there is no app without it to compare with; the empty app has 16.16 MB for arm64 (docs/stack/trials.json)",
-   "6.3": "it works on GitHub and not on the phone; the empty app that it built starts in 1430 ms on the emulator of GitHub (docs/stack/trials.json)",
+   "6.3": "it works on GitHub and not on the phone; the empty app that it built starts in 1366 ms on the emulator of GitHub (docs/stack/trials.json)",
    "12.3": "debugger, profiler and tests ran in the apps that it built (docs/stack/trials.json)"
   }
  },
@@ -283,6 +281,210 @@
      "debugger": "stopped in use, 5 steps",
      "profiler": "1890 samples",
      "debug_said": "Changed 99",
+     "picture": true
+    }
+   ]
+  },
+  {
+   "group": "routing",
+   "parts": [
+    "ST-14"
+   ],
+   "without": "base",
+   "chosen": "routing_go_router",
+   "real_job": "10 pages opened and closed",
+   "options": [
+    {
+     "option": "base",
+     "packages": [],
+     "apk_arm64_bytes": 16162706,
+     "apk_x64_bytes": 17605020,
+     "start_ms": {
+      "five": [
+       1330.0,
+       1463.0,
+       1340.0,
+       1327.0,
+       1314.0
+      ],
+      "middle": 1330.0
+     },
+     "use_ms": {
+      "five": [
+       0.087,
+       0.01,
+       0.054,
+       0.129,
+       0.032
+      ],
+      "middle": 0.05
+     },
+     "frame_ms": {
+      "five": [
+       47.15,
+       48.199,
+       47.386,
+       47.717,
+       45.556
+      ],
+      "middle": 47.39
+     },
+     "frame_90_ms": {
+      "five": [
+       63.012,
+       66.437,
+       59.57,
+       60.75,
+       63.583
+      ],
+      "middle": 63.01
+     },
+     "memory_mb": {
+      "five": [
+       191.0,
+       191.0,
+       190.0,
+       192.0,
+       191.0
+      ],
+      "middle": 191.0
+     },
+     "said": "nothing",
+     "faults": [],
+     "picture": true
+    },
+    {
+     "option": "routing_go_router",
+     "packages": [
+      "go_router 18.2.1"
+     ],
+     "apk_arm64_bytes": 17101203,
+     "apk_x64_bytes": 18477981,
+     "start_ms": {
+      "five": [
+       1482.0,
+       1339.0,
+       1208.0,
+       1316.0,
+       1306.0
+      ],
+      "middle": 1316.0
+     },
+     "use_ms": {
+      "five": [
+       4013.265,
+       4011.889,
+       4012.645,
+       4015.384,
+       4013.031
+      ],
+      "middle": 4013.03
+     },
+     "frame_ms": {
+      "five": [
+       45.826,
+       45.971,
+       44.895,
+       45.298,
+       44.861
+      ],
+      "middle": 45.3
+     },
+     "frame_90_ms": {
+      "five": [
+       57.867,
+       59.653,
+       59.661,
+       57.006,
+       60.6
+      ],
+      "middle": 59.65
+     },
+     "memory_mb": {
+      "five": [
+       194.0,
+       193.0,
+       195.0,
+       193.0,
+       193.0
+      ],
+      "middle": 193.0
+     },
+     "said": "/",
+     "faults": [],
+     "widget_test": "passed",
+     "device_test": "passed",
+     "debugger": "stopped in use, 5 steps",
+     "profiler": "1232 samples",
+     "debug_said": "/",
+     "picture": true
+    },
+    {
+     "option": "routing_auto_route",
+     "packages": [
+      "auto_route 11.2.0"
+     ],
+     "apk_arm64_bytes": 16496091,
+     "apk_x64_bytes": 17938409,
+     "start_ms": {
+      "five": [
+       1250.0,
+       1335.0,
+       1259.0,
+       1242.0,
+       1343.0
+      ],
+      "middle": 1259.0
+     },
+     "use_ms": {
+      "five": [
+       4010.833,
+       4226.772,
+       4017.296,
+       4012.567,
+       4010.567
+      ],
+      "middle": 4012.57
+     },
+     "frame_ms": {
+      "five": [
+       46.045,
+       45.31,
+       45.611,
+       44.623,
+       44.519
+      ],
+      "middle": 45.31
+     },
+     "frame_90_ms": {
+      "five": [
+       53.575,
+       58.219,
+       55.047,
+       56.645,
+       56.395
+      ],
+      "middle": 56.4
+     },
+     "memory_mb": {
+      "five": [
+       192.0,
+       192.0,
+       192.0,
+       193.0,
+       192.0
+      ],
+      "middle": 192.0
+     },
+     "said": "/",
+     "faults": [
+      "no end after 120 looks"
+     ],
+     "widget_test": "passed",
+     "device_test": "passed",
+     "debugger": "stopped in use, 5 steps",
+     "profiler": "1464 samples",
+     "debug_said": "/",
      "picture": true
     }
    ]
@@ -886,6 +1088,206 @@
      "debugger": "stopped in use, 5 steps",
      "profiler": "1434 samples",
      "debug_said": "1999 bonds ₹19,74,31,235 23 Jun 2031",
+     "picture": true
+    }
+   ]
+  },
+  {
+   "group": "lock",
+   "parts": [
+    "ST-18"
+   ],
+   "without": "base",
+   "chosen": "lock_local_auth",
+   "real_job": "the unlock window of Android, opened with a PIN",
+   "options": [
+    {
+     "option": "base",
+     "packages": [],
+     "apk_arm64_bytes": 16162706,
+     "apk_x64_bytes": 17605020,
+     "start_ms": {
+      "five": [
+       1355.0,
+       1186.0,
+       1205.0,
+       1172.0,
+       1193.0
+      ],
+      "middle": 1193.0
+     },
+     "use_ms": {
+      "five": [
+       0.01,
+       0.026,
+       0.021,
+       0.038,
+       0.01
+      ],
+      "middle": 0.02
+     },
+     "frame_ms": {
+      "five": [
+       45.064,
+       43.652,
+       44.699,
+       44.143,
+       45.064
+      ],
+      "middle": 44.7
+     },
+     "frame_90_ms": {
+      "five": [
+       58.816,
+       56.916,
+       68.007,
+       52.879,
+       57.926
+      ],
+      "middle": 57.93
+     },
+     "memory_mb": {
+      "five": [
+       190.0,
+       190.0,
+       190.0,
+       192.0,
+       191.0
+      ],
+      "middle": 190.0
+     },
+     "said": "nothing",
+     "faults": [],
+     "picture": true
+    },
+    {
+     "option": "lock_local_auth",
+     "packages": [
+      "local_auth 3.0.4"
+     ],
+     "apk_arm64_bytes": 16926935,
+     "apk_x64_bytes": 18369249,
+     "start_ms": {
+      "five": [
+       1362.0,
+       1396.0,
+       1156.0,
+       1235.0,
+       1268.0
+      ],
+      "middle": 1268.0
+     },
+     "use_ms": {
+      "five": [
+       3906.487,
+       3769.566,
+       3980.54,
+       3740.266,
+       4225.674
+      ],
+      "middle": 3906.49
+     },
+     "frame_ms": {
+      "five": [
+       48.431,
+       47.27,
+       47.227,
+       49.407,
+       46.819
+      ],
+      "middle": 47.27
+     },
+     "frame_90_ms": {
+      "five": [
+       61.142,
+       61.02,
+       63.768,
+       65.838,
+       63.567
+      ],
+      "middle": 63.57
+     },
+     "memory_mb": {
+      "five": [
+       193.0,
+       192.0,
+       195.0,
+       193.0,
+       192.0
+      ],
+      "middle": 193.0
+     },
+     "said": "open: true",
+     "faults": [],
+     "widget_test": "passed",
+     "device_test": "passed",
+     "debugger": "stopped in use, 5 steps",
+     "profiler": "1339 samples",
+     "debug_said": "open: true",
+     "picture": true
+    },
+    {
+     "option": "lock_own_bridge",
+     "packages": [],
+     "apk_arm64_bytes": 16162706,
+     "apk_x64_bytes": 17605020,
+     "start_ms": {
+      "five": [
+       1338.0,
+       1258.0,
+       1266.0,
+       1216.0,
+       1235.0
+      ],
+      "middle": 1258.0
+     },
+     "use_ms": {
+      "five": [
+       4100.222,
+       3886.197,
+       4171.243,
+       3854.563,
+       4182.1
+      ],
+      "middle": 4100.22
+     },
+     "frame_ms": {
+      "five": [
+       47.766,
+       47.032,
+       47.542,
+       46.778,
+       46.62
+      ],
+      "middle": 47.03
+     },
+     "frame_90_ms": {
+      "five": [
+       60.269,
+       62.0,
+       66.877,
+       67.487,
+       61.111
+      ],
+      "middle": 62.0
+     },
+     "memory_mb": {
+      "five": [
+       192.0,
+       197.0,
+       192.0,
+       197.0,
+       191.0
+      ],
+      "middle": 192.0
+     },
+     "said": "open: true",
+     "faults": [],
+     "widget_test": "passed",
+     "device_test": "passed",
+     "debugger": "stopped in use, 5 steps",
+     "profiler": "1327 samples",
+     "debug_said": "open: true",
      "picture": true
     }
    ]
@@ -2032,6 +2434,281 @@
      "debugger": "stopped in use, 5 steps",
      "profiler": "2000 samples",
      "debug_said": "{\"load_ms\": 159.2, \"use_ms\": 55.6, \"said\": \"200 1700\", \"debugger_stopped_at\": \"trial.py:5\", \"profiler_calls\": 82512}",
+     "picture": true
+    }
+   ]
+  },
+  {
+   "group": "framework",
+   "parts": [
+    "ST-07",
+    "ST-57"
+   ],
+   "without": "python_base",
+   "chosen": "framework_flask",
+   "real_job": "200 calls to one address with a changing part",
+   "options": [
+    {
+     "option": "python_base",
+     "packages": [
+      "serious_python 6.1.4",
+      "path_provider 2.1.7",
+      "idna==3.22",
+      "tornado==6.6.1"
+     ],
+     "apk_arm64_bytes": 38539653,
+     "apk_x64_bytes": 39997327,
+     "start_ms": {
+      "five": [
+       1422.0,
+       1470.0,
+       1442.0,
+       1439.0,
+       1767.0
+      ],
+      "middle": 1442.0
+     },
+     "use_ms": {
+      "five": [
+       388.285,
+       318.585,
+       401.515,
+       283.986,
+       341.263
+      ],
+      "middle": 341.26
+     },
+     "frame_ms": {
+      "five": [
+       51.757,
+       53.176,
+       52.124,
+       53.615,
+       54.134
+      ],
+      "middle": 53.18
+     },
+     "frame_90_ms": {
+      "five": [
+       64.92,
+       68.075,
+       69.6,
+       64.02,
+       66.889
+      ],
+      "middle": 66.89
+     },
+     "memory_mb": {
+      "five": [
+       200.0,
+       200.0,
+       201.0,
+       200.0,
+       202.0
+      ],
+      "middle": 200.0
+     },
+     "python_load_ms": {
+      "five": [
+       0.5,
+       3.4,
+       0.4,
+       0.4,
+       0.4
+      ],
+      "middle": 0.4
+     },
+     "python_use_ms": {
+      "five": [
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0
+      ],
+      "middle": 0.0
+     },
+     "said": "nothing",
+     "faults": [],
+     "picture": true
+    },
+    {
+     "option": "framework_flask",
+     "packages": [
+      "serious_python 6.1.4",
+      "path_provider 2.1.7",
+      "flask==3.1.3",
+      "werkzeug==3.1.9",
+      "tornado==6.6.1"
+     ],
+     "apk_arm64_bytes": 39536803,
+     "apk_x64_bytes": 40994470,
+     "start_ms": {
+      "five": [
+       1703.0,
+       1346.0,
+       1242.0,
+       1196.0,
+       1345.0
+      ],
+      "middle": 1345.0
+     },
+     "use_ms": {
+      "five": [
+       679.263,
+       760.555,
+       769.163,
+       783.908,
+       679.729
+      ],
+      "middle": 760.55
+     },
+     "frame_ms": {
+      "five": [
+       52.831,
+       52.536,
+       51.986,
+       51.598,
+       52.202
+      ],
+      "middle": 52.2
+     },
+     "frame_90_ms": {
+      "five": [
+       68.98,
+       69.374,
+       68.306,
+       64.473,
+       65.669
+      ],
+      "middle": 68.31
+     },
+     "memory_mb": {
+      "five": [
+       225.0,
+       226.0,
+       226.0,
+       226.0,
+       227.0
+      ],
+      "middle": 226.0
+     },
+     "python_load_ms": {
+      "five": [
+       246.4,
+       195.2,
+       286.6,
+       213.6,
+       189.9
+      ],
+      "middle": 213.6
+     },
+     "python_use_ms": {
+      "five": [
+       223.1,
+       217.9,
+       221.5,
+       243.3,
+       221.0
+      ],
+      "middle": 221.5
+     },
+     "said": "{\"isin\":\"INE000X07011\",\"key\":\"k\",\"size\":2000}\n",
+     "faults": [],
+     "widget_test": "passed",
+     "device_test": "passed",
+     "debugger": "stopped in use, 5 steps",
+     "profiler": "1663 samples",
+     "debug_said": "{\"load_ms\": 209.6, \"use_ms\": 298.1, \"said\": \"{\\\"isin\\\":\\\"INE000X07011\\\",\\\"key\\\":\\\"k\\\",\\\"size\\\":2000}\\n\", \"debugger_stopped_at\": \"trial.py:12\", \"profiler_calls\": 412904}",
+     "picture": true
+    },
+    {
+     "option": "framework_falcon",
+     "packages": [
+      "serious_python 6.1.4",
+      "path_provider 2.1.7",
+      "falcon==4.4.0",
+      "tornado==6.6.1"
+     ],
+     "apk_arm64_bytes": 38880877,
+     "apk_x64_bytes": 40338551,
+     "start_ms": {
+      "five": [
+       1451.0,
+       1151.0,
+       1285.0,
+       1388.0,
+       1266.0
+      ],
+      "middle": 1285.0
+     },
+     "use_ms": {
+      "five": [
+       488.603,
+       522.444,
+       415.288,
+       549.676,
+       464.616
+      ],
+      "middle": 488.6
+     },
+     "frame_ms": {
+      "five": [
+       51.783,
+       54.531,
+       51.101,
+       52.856,
+       52.399
+      ],
+      "middle": 52.4
+     },
+     "frame_90_ms": {
+      "five": [
+       62.788,
+       69.328,
+       63.868,
+       65.199,
+       66.363
+      ],
+      "middle": 65.2
+     },
+     "memory_mb": {
+      "five": [
+       216.0,
+       216.0,
+       216.0,
+       216.0,
+       216.0
+      ],
+      "middle": 216.0
+     },
+     "python_load_ms": {
+      "five": [
+       154.0,
+       244.7,
+       142.6,
+       283.8,
+       148.1
+      ],
+      "middle": 154.0
+     },
+     "python_use_ms": {
+      "five": [
+       0.1,
+       0.1,
+       0.3,
+       0.1,
+       0.1
+      ],
+      "middle": 0.1
+     },
+     "said": "fault ModuleNotFoundError: No module named 'wsgiref'",
+     "faults": [],
+     "widget_test": "passed",
+     "device_test": "passed",
+     "debugger": "stopped in use, 5 steps",
+     "profiler": "4633 samples",
+     "debug_said": "no answer",
      "picture": true
     }
    ]

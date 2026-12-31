@@ -227,7 +227,12 @@
  "sensitivity": [
   "upkeep -10: Waitress 3.0.2 (the decision until now)"
  ],
- "measured": "not measured in the trial; its tests and the checks of every pull request prove that it works",
+ "measured": [
+  {
+   "record": "docs/stack/trials.json ST-69",
+   "result": "200 calls inside the phone with a body of 2000 letters: done on Android 16, beside waitress==3.0.2; +0.90 MB in the app file for arm64, +0.00 with waitress==3.0.2; start: 1308 ms with it, 1388 without, 1404 with waitress==3.0.2; a frame: 52 ms with it, 53 without, 54 with waitress==3.0.2; the middle of 5"
+  }
+ ],
  "accepted_risk": "it works with one loop, so our door (apps/backend/src/shared/web_server.py, about 200 lines) hands each request to a thread and gives the refusals of the engine. Version 6.6.2 repairs weaknesses in parts that the engine never loads (sign-in with OAuth, the web caller of Tornado, its page templates); it has no build for Android yet",
  "exit_plan": "cost of a change: 4 of 5 (5 = cheap); then the next option of this list",
  "revisit_when": "any weakness in the server part, or no build for Android 60 days after a repair that we need; exit plan: another server behind the same door, 1 to 3 days, and no other file changes",

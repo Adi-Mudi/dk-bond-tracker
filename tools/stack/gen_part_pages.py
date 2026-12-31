@@ -1,7 +1,7 @@
 """The page of every part in use (kit: Adding a Library 14.1), written from our records into docs/stack/part-pages-in-use.json.
 
 Each page answers the points that a part answers for itself (need, what we had, options, maker, upkeep, weaknesses, trial,
-decision) from the register, the matrix, the options and the marks; the points that are the same for a kind stand in
+decision) from the register, the matrix, the options, the marks and the trials (docs/stack/trials.json); the points that are the same for a kind stand in
 docs/stack/part-answers.json. A page by hand in docs/stack/part-pages.json counts too. A signature is never made here by itself: it belongs
 to one version, so a raised part is unsigned until somebody signs it again.
 
@@ -19,6 +19,7 @@ import gen_library_marks as marks
 import gen_library_options as others
 
 ME, OUT = "tools/stack/gen_part_pages.py", changes.IN_USE
+TRIALS = "docs/stack/trials.json"
 OLD = 365
 
 
@@ -34,7 +35,33 @@ def upkeep_line(row, read_on):
     return said + f" (docs/stack/library-marks.json, {read_on})"
 
 
-def points(part, area, option, row, kind, read_on, without):
+def tried(number, trials):
+    """What the trial of docs/stack/trials.json measured for this part, beside the app without it."""
+    group = next((g for g in trials["groups"] if number in g["parts"]), None)
+    if group is None:
+        return {key: done(said) for key, said in trials["tried_elsewhere"].get(number, {}).items()}
+    one = {o["option"]: o for o in group["options"]}
+    ours, empty = one[group["chosen"]], one[group["without"]]
+    other = next(o for name, o in one.items() if name not in (group["chosen"], group["without"]))
+
+    rival = ", ".join(p for p in other["packages"] if p not in ours["packages"]) or "our own lines instead"
+    fault = str(other["said"]).removeprefix("fault ") if str(other["said"]).startswith("fault ") else ""
+    against = f"beside {rival}" + (f", which does not run in our app: {fault}" if fault else "")
+
+    def beside(name, unit):
+        return f"{ours[name]['middle']:.0f} {unit} with it, {empty[name]['middle']:.0f} without" + ("" if fault else f", {other[name]['middle']:.0f} with {rival}")
+
+    ide = "mypy, which VS Code runs too, reads its types on every pull request" if "python_load_ms" in ours else "the Dart analyzer, which Android Studio and VS Code use, reads it on every pull request"
+    size = (ours["apk_arm64_bytes"] - empty["apk_arm64_bytes"]) / 1e6
+    return {
+        "6.1": done(f"{group['real_job']}: done on Android 16, {against} ({TRIALS})"),
+        "6.2": done(f"{size:+.2f} MB in the app file for arm64, {(other['apk_arm64_bytes'] - empty['apk_arm64_bytes']) / 1e6:+.2f} with {rival} ({TRIALS})"),
+        "6.3": done(f"start: {beside('start_ms', 'ms')}; a frame: {beside('frame_ms', 'ms')}; the middle of 5 ({TRIALS})"),
+        "12.3": done(f"widget test {ours['widget_test']}, test on the device {ours['device_test']}, debugger {ours['debugger']}, profiler {ours['profiler']}, a picture of the running page taken ({TRIALS}); IDE: {ide}"),
+    }
+
+
+def points(part, area, option, row, kind, read_on, without, trials):
     """What this part answers for itself."""
     decision = f"docs/adr/{area['adr']}-{area['slug']}.json" if area else part["decision"].split(" (")[0]
     count = len(area["options"]) + len(others.later(option)) if area else 0
@@ -52,10 +79,11 @@ def points(part, area, option, row, kind, read_on, without):
     }
     if kind.get("trial"):
         out["6.1"] = done(kind["trial"])
+    out |= {k: v for k, v in tried(part["id"], trials).items() if kind.get(k, {}).get("status") != "n/a"}
     return {k: v for k, v in out.items() if k not in kind.get("waiting", {})}
 
 
-def pages(register, matrix, hand, given, answers, by_hand, old):
+def pages(register, matrix, hand, given, answers, by_hand, old, trials):
     """name -> page of every part in use that has no page by hand."""
     areas = {i: a for a in reversed(matrix["areas"]) for i in a["component"].split(", ")}  # the first choice brought the part in
     out = {}
@@ -67,7 +95,7 @@ def pages(register, matrix, hand, given, answers, by_hand, old):
         area = areas.get(part["id"])
         option = hand["areas"].get(area["adr"], {}) if area else {}
         without = hand["not_compared"].get(part["id"]) or marks_reason(part["id"])
-        own = points(part, area, option, given["parts"].get(part["id"]), answers["kinds"][kind], given["read_on"], without)
+        own = points(part, area, option, given["parts"].get(part["id"]), answers["kinds"][kind], given["read_on"], without, trials)
         out[name] = {"kind": kind, "points": own, "signed": old["parts"].get(name, {}).get("signed", [])}
     return out
 
@@ -89,7 +117,7 @@ def problems(register, wanted, stored, answers, by_hand):
 
 def main(argv):
     register, matrix, hand, given, answers, by_hand, stored = (marks.load(n) for n in (marks.REGISTER, others.MATRIX, others.HAND, marks.OUT, changes.ANSWERS, changes.PAGES, OUT))
-    wanted = pages(register, matrix, hand, given, answers, by_hand, stored)
+    wanted = pages(register, matrix, hand, given, answers, by_hand, stored, marks.load(TRIALS))
     if argv[:1] == ["--sign"]:
         name, day, by = argv[1:4]
         for part in register["components"]:

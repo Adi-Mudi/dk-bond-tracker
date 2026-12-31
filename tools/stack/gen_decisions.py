@@ -7,6 +7,7 @@ import record_text as rt
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import gen_library_marks as marks
 import gen_library_options as others
+import gen_part_pages as pages
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 m = json.load(open(os.path.join(ROOT, "docs/stack/decision-matrix.json"), encoding="utf-8"))
@@ -16,6 +17,7 @@ REG = {c["id"]: c for c in json.load(open(os.path.join(ROOT, "docs/stack/stack-r
 SPIKE = {i["id"]: i for s in json.load(open(os.path.join(ROOT, "docs/stack/engine-spike.json"), encoding="utf-8"))["sections"] for i in s["items"]}
 OPTIONS = marks.load(others.HAND)["areas"]
 ROWS = others.options(m, {"areas": OPTIONS}, marks.load(others.OUT), marks.load(marks.OUT))
+TRIALS = marks.load(pages.TRIALS)
 KNOWN = {r["ID"] for r in rt.rows(os.path.join(ROOT, "docs/planning/traceability-matrix.json"))}
 
 
@@ -25,12 +27,18 @@ def requirements(area):
 
 
 def measured(area):
-    """What the trial on the phone measured, with the place where it stands."""
+    """What the trial on the phone and the trials beside the other options measured, with the place where it stands."""
     out = []
     for i in area.get("measured", []):
         one = SPIKE[i]
         out.append({"record": f"docs/stack/engine-spike.json {i}", "result": one.get("result") or one.get("text") or f"Android 9: {one['android_9']}; Android 16: {one['android_16']}"})
-    return out or "not measured in the trial; its tests and the checks of every pull request prove that it works"
+    for part in area["component"].split(", "):
+        said = pages.tried(part, TRIALS)
+        if said and not any(one["record"].startswith(pages.TRIALS) for one in out):
+            out.append({"record": f"{pages.TRIALS} {part}", "result": "; ".join(said[k]["why"].replace(f" ({pages.TRIALS})", "") for k in ("6.1", "6.2", "6.3"))})
+    if any(REG.get(part, {}).get("scope") == "app" for part in area["component"].split(", ")):
+        return out or "not measured in the trial; its tests and the checks of every pull request prove that it works"
+    return out or "not in the app, so it has no size and no start time there; its real use runs in our work on GitHub or in the design"
 
 
 def facts(area, option):

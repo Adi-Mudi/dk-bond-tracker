@@ -17,12 +17,12 @@ marks, changes = tool.marks, tool.changes
 
 @pytest.fixture
 def files():
-    names = (marks.REGISTER, tool.others.MATRIX, tool.others.HAND, marks.OUT, changes.ANSWERS, changes.PAGES, tool.OUT)
+    names = (marks.REGISTER, tool.others.MATRIX, tool.others.HAND, marks.OUT, changes.ANSWERS, changes.PAGES, tool.OUT, tool.TRIALS)
     return [copy.deepcopy(marks.load(name)) for name in names]
 
 
 def told(files):
-    register, answers, by_hand, stored = files[0], *files[4:]
+    register, answers, by_hand, stored = files[0], *files[4:7]
     return tool.problems(register, tool.pages(*files), stored, answers, by_hand)
 
 
@@ -55,6 +55,11 @@ def no_general_answer(files):
     del files[4]["kinds"]["tool"]["8.8"]
 
 
+def nicer_trial(files):
+    group = next(g for g in files[7]["groups"] if "ST-10" in g["parts"])
+    next(o for o in group["options"] if o["option"] == group["chosen"])["start_ms"]["middle"] = 1
+
+
 def inherited(files):
     del files[4]["kinds"]["app package"]["4.7"]["why"]
 
@@ -67,6 +72,7 @@ def inherited(files):
         (no_page, "httpx: no page"),
         (old_page, "httpx: its page does not fit the records"),
         (no_general_answer, "httpx: point 8.8 has no answer"),
+        (nicer_trial, "httpx: its page does not fit the records"),
         (inherited, "httpx: point 4.7 is open or has no reason"),
     ],
 )
@@ -77,6 +83,8 @@ def test_a_planted_gap_is_found(files, plant, words):
 
 
 def test_what_waits_for_old_parts_does_not_wait_for_a_new_one(files):
+    files[4]["kinds"]["app package"]["waiting"] = {"6.2": "line 99: a trial of this part"}
+    del files[4]["kinds"]["app package"]["6.2"], files[6]["parts"]["httpx"]["points"]["6.2"]
     book, points = files[4] | files[6], changes.kit_points()
     assert changes.page_gaps("httpx", "0.29.0", book, points, in_use=True) == []
     assert any("point 6.2" in one for one in changes.page_gaps("httpx", "0.29.0", book, points))
