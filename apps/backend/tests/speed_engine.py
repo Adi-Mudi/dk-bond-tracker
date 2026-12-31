@@ -8,6 +8,7 @@ config/scripts/speed_test.sh closes every way to a website first."""
 
 import datetime as dt
 import functools
+import gzip
 import http.client
 import itertools
 import json
@@ -229,6 +230,14 @@ class Running:
         finally:
             line.close()
 
+    def bytes_of(self, path, wish):
+        line = http.client.HTTPSConnection("127.0.0.1", self.port, timeout=30, context=self.trust)
+        with closing(line):
+            line.request("GET", path, headers={"X-DKBT-Nonce": self.nonce, "Accept-Encoding": wish})
+            answer = line.getresponse()
+            assert answer.status == 200, f"{path}: {answer.status}"
+            return answer.headers.get("Content-Encoding"), answer.read()
+
     def version(self, path):
         """What the app has from the Details, or from the last change."""
         if path not in self.versions:
@@ -293,6 +302,22 @@ class Owner:
         if status >= 400:
             self.bad[f"{name} {status} {json.dumps(answer)[:300]}"] += 1
         return answer
+
+
+def same_when_packed(owner):
+    """Every read with all 500 bonds: packed for the app or not, the answer is the same, sign for sign (FEAT-118 TC-35)."""
+    paths = {**owner.reads(), "all bonds": "/bonds?view=watching&limit=1000", "all alerts": "/alerts?limit=200"}
+    paths |= {f"Details {one}": f"/watch/bonds/{one}" for one in owner.bonds}
+    seen = Counter()
+    for name, path in paths.items():
+        (_, plain), (how, sent) = (owner.engine.bytes_of(path, wish) for wish in ("identity", "gzip"))
+        assert (how == "gzip") == (len(plain) > 8 * 1024), name
+        assert (gzip.decompress(sent) if how else sent) == plain, name
+        assert owner.engine.nonce.encode() not in plain, name  # the size of a packed answer could tell a secret
+        seen[how or "as it is"] += 1
+    bonds = len(json.loads(owner.engine.bytes_of(paths["all bonds"], "identity")[1])["items"])
+    assert bonds == SAVED and seen["gzip"], f"{bonds} bonds, {dict(seen)}"
+    say(f"the same packed and unpacked: {dict(seen)} answers, {bonds} bonds in one of them")
 
 
 SYNC = "refreshWatchlist"
@@ -365,6 +390,7 @@ def main(folder, fault):
         idle = engine.memory_mb("VmRSS")
         unsaved = iter(range(SAVED + 100, CACHED - 2))
         alone = Owner(engine, unsaved)
+        same_when_packed(alone)
         one_by_one(alone)
         busy = Owner(engine, unsaved)
         together(busy, SECONDS // 6 if fault else SECONDS)

@@ -123,38 +123,38 @@ String brief(List<int> times) {
 }
 
 /// Every question that a page asks the engine, 20 times each, and then all of
-/// them at once, as they come when a page opens during a sort. The wait for an
-/// answer (wait_ms.read in app-settings.json) must be longer than the slowest.
+/// them at once, as they come when a page opens during a sort. They go the way
+/// of the app itself, from the question to the finished objects: a line that
+/// only this test keeps open would hide what the owner waits for. The wait for
+/// an answer (wait_ms.read in app-settings.json) must be longer than the slowest.
 Future<void> askEngine(WidgetTester tester) async {
   final bond = view(tester).rows!.first;
-  final questions = {
-    'getBonds': '/bonds?view=watching&limit=100',
-    'getWatchDetail': '/watch/bonds/${bond.id}',
-    'getWatchMonths': '/watch/months?isin=${bond.isin}',
-    'getLiquidity': '/watch/liquidity?isin=${bond.isin}',
-    'getAlerts': '/alerts?severity=Danger',
-    'getSyncState': '/sync',
+  final api = StateScope.containerOf(tester.element(find.byType(Ledger)))
+      .read(apiProvider);
+  final questions = <String, Future<Object> Function()>{
+    'getBonds': () => api.getBonds(view: WatchState.watching, limit: 100),
+    'getWatchDetail': () => api.getWatchDetail(bondId: bond.id),
+    'getWatchMonths': () => api.getWatchMonths(isin: bond.isin),
+    'getLiquidity': () => api.getLiquidity(isin: bond.isin),
+    'getAlerts': () => api.getAlerts(severity: AlertSeverity.danger),
+    'getSyncState': api.getSyncState,
   };
-  Future<int> ask(String path) async {
+  Future<int> timed(Future<Object> Function() ask) async {
     final clock = Stopwatch()..start();
-    final answer = await line.get(
-      engineAddress(port, path),
-      headers: {'X-DKBT-Nonce': engine.nonce},
-    );
-    expect(answer.statusCode, 200, reason: '$path: ${answer.body}');
+    await ask();
     return clock.elapsedMilliseconds;
   }
 
-  for (final MapEntry(key: name, value: path) in questions.entries) {
+  for (final MapEntry(key: name, value: ask) in questions.entries) {
     final times = <int>[];
     for (var turn = 0; turn < 20; turn++) {
-      times.add(await ask(path));
+      times.add(await timed(ask));
     }
     tell('engine $name', brief(times));
   }
   final together = <int>[];
   for (var turn = 0; turn < turns; turn++) {
-    together.addAll(await Future.wait(questions.values.map(ask)));
+    together.addAll(await Future.wait(questions.values.map(timed)));
   }
   tell('engine all at once', brief(together));
 }

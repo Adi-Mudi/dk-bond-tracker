@@ -5,6 +5,7 @@ import io
 import logging
 import ssl
 import sys
+import zlib
 from collections.abc import Callable, Iterable
 from concurrent.futures import ThreadPoolExecutor
 from http import HTTPStatus
@@ -30,6 +31,9 @@ __all__ = ["create_server"]
 
 BROKEN = b"HTTP/1.1 400 Bad Request\r\n\r\n"  # all that the library itself answers to a request it cannot read
 WITHOUT_BODY = (204, 304)
+# Dart reads an encrypted answer in pieces of 8 KB, each a way to another thread and back: a list of 134 KB took 0.1 s.
+# Packed it is one piece. A shorter answer is one piece already.
+LONG = 8 * 1024
 SETTLED = ("CONTENT_LENGTH", "TRANSFER_ENCODING")  # the body is whole when the app gets it
 logging.getLogger("tornado").addHandler(logging.NullHandler())  # our own log tells of every request
 
@@ -160,6 +164,11 @@ class Asked(HTTPMessageDelegate):
         headers = HTTPHeaders()
         for name, value in said.headers:
             headers.add(name, value)
+        if len(said.body) > LONG and self.start.method != "HEAD":
+            headers["Vary"] = "Accept-Encoding"
+            if "gzip" in self.headers.get("Accept-Encoding", ""):
+                headers["Content-Encoding"] = "gzip"
+                said = said._replace(body=packed(said.body))
         if said.status not in WITHOUT_BODY and self.start.method != "HEAD":  # HEAD keeps the length of the real answer
             headers["Content-Length"] = str(len(said.body))
         if self.server.how.name:
@@ -201,6 +210,12 @@ class Asked(HTTPMessageDelegate):
             elif "_" not in name and key not in SETTLED:  # X_DKBT_Nonce is not X-DKBT-Nonce
                 said[f"HTTP_{key}"] = value
         return said
+
+
+def packed(body: bytes) -> bytes:
+    """gzip (RFC 1952) at its quickest step: half a millisecond for 134 KB."""
+    pack = zlib.compressobj(level=1, wbits=16 + zlib.MAX_WBITS)
+    return pack.compress(body) + pack.flush()
 
 
 def is_more(told: str, most: int) -> bool:

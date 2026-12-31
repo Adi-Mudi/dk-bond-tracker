@@ -3,7 +3,7 @@
   "kind": "pass2_detail_record",
   "title": "Stage 2 · Backend API — pass 2 detail (subtab 4 groups 4–8)",
   "version": "1.4.7",
-  "versionNote": "https-in-the-contract",
+  "versionNote": "long-answers-are-packed",
   "owner": "Claude (tech lead)",
   "updatedOn": "2027-01-01",
   "stage": 2,
@@ -295,10 +295,11 @@
     },
     "S4-L3-5.19": {
       "title": "Compression + charset",
-      "status": "done (compression: justified deviation)",
-      "design": "JSON is UTF-8 only (RFC 8259; media types application/json and application/problem+json without other charsets). No response compression: the API runs on loopback inside the phone, so bytes never cross a network; compressing would only spend CPU from the 200 ms read budget. Re-open if the engine ever serves another device.",
+      "status": "done",
+      "design": "JSON is UTF-8 only (RFC 8259; media types application/json and application/problem+json without other charsets). Compression (ADR-0070, 2027-01-01, decided by main Claude, not signed by the Developer yet): an answer above 8 KB, also an error answer, is packed with gzip when the request says Accept-Encoding: gzip, with Content-Encoding, Vary and the packed Content-Length; everything else stays as it is. Until ADR-0068 no answer was packed, because with HTTP it only cost work; with HTTPS the app reads an encrypted answer in small pieces, and 134 KB took 104 ms. No answer may hold a secret (BREACH). Re-open if the engine ever serves another device.",
       "evidence": [
-        "contracts/api_style_selection.json (loopback transport)"
+        "docs/adr/0070-the-engine-packs-long-answers.json",
+          "contracts/api_style_selection.json (loopback transport)"
       ]
     },
     "S4-L3-5.20": {

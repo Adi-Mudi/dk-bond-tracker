@@ -1,5 +1,6 @@
 """The door to the web server: what the app gets of a request, and how the server lives (FEAT-118 XC-3, TC-24)."""
 
+import gzip
 import json
 import subprocess
 import sys
@@ -15,6 +16,8 @@ from backend.src.shared.http.identity import read_identity
 from backend.src.shared.web import Flask, Response, jsonify, request
 from backend.src.shared.web_server import create_server
 
+LONG = json.dumps([{"isin": f"INE{n:09}", "name": "Example Finance Limited"} for n in range(2000)]).encode()
+LIMIT = 8 * 1024
 APPS = Path(__file__).resolve().parents[2]
 
 
@@ -27,6 +30,10 @@ def the_app():
             return Response(status=204)
         if path == "stop":
             raise SystemExit
+        if path in ("long", "wrong"):
+            return Response(LONG, 200 if path == "long" else 422, headers={"ETag": '"7"'})
+        if path.startswith("size/"):
+            return Response(b"x" * int(path[5:]))
         if path == "together":
             met.wait(10)
         return jsonify(
@@ -118,6 +125,32 @@ def test_FEAT118_XC3_TC24_a_body_that_is_too_long_is_never_read_as_a_new_request
         except OSError:
             pass  # the server closed while the rest was still on its way
     assert got.startswith(b"HTTP/1.1 413 ") and got.count(b"HTTP/1.1 ") == 1 and b"evil" not in got
+
+
+@pytest.mark.parametrize(("path", "status"), [("long", 200), ("wrong", 422)])
+def test_FEAT118_XC7_TC30_a_long_answer_is_small_on_the_line(server, path, status):
+    """Dart reads an encrypted answer in pieces of 8 KB, about 4 ms each on a slow phone: a list of bonds took 0.1 s."""
+    found, head, said = ask(server, f"GET /{path} HTTP/1.1\nHost: x\nAccept-Encoding: gzip\n")
+    assert found == status and "Content-Encoding: gzip" in head and "Vary: Accept-Encoding" in head
+    assert f"Content-Length: {len(said)}" in head.splitlines()  # so that a cut answer is still seen
+    assert len(said) < len(LONG) / 5 and gzip.decompress(said) == LONG
+    assert 'etag: "7"' in head.lower()
+
+
+@pytest.mark.parametrize(("size", "is_packed"), [(LIMIT, False), (LIMIT + 1, True)])
+def test_FEAT118_XC7_TC31_only_an_answer_above_the_limit_is_packed(server, size, is_packed):
+    status, head, said = ask(server, f"GET /size/{size} HTTP/1.1\nHost: x\nAccept-Encoding: gzip\n")
+    assert status == 200 and ("Content-Encoding" in head) == is_packed
+    assert (gzip.decompress(said) if is_packed else said) == b"x" * size
+
+
+@pytest.mark.parametrize(
+    ("line", "wish"),
+    [("GET /long", ""), ("GET /long", "Accept-Encoding: br\n"), ("GET /a", "Accept-Encoding: gzip\n")],
+)
+def test_FEAT118_XC7_TC31_nobody_gets_a_packed_answer_unasked_and_a_short_one_stays(server, line, wish):
+    status, head, said = ask(server, f"{line} HTTP/1.1\nHost: x\n{wish}")
+    assert status == 200 and "Content-Encoding" not in head and said[:1] in (b"[", b"{")
 
 
 def test_FEAT118_XC3_TC24_one_request_never_ends_the_server(server):
