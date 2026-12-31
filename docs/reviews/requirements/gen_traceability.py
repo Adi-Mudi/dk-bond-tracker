@@ -65,7 +65,6 @@ TEST_EXEMPT.update({f"tests/integration/{n}.py": "database design proof test (CR
 TEST_EXEMPT["tests/integration/test_build_records.py"] = "tests the record checker tools/build-plan/check_build_records.py, not an app feature"
 TEST_EXEMPT["tests/integration/test_security_script.py"] = "tests who made the check programs, config/scripts/security.sh, not an app feature"
 TEST_EXEMPT["tests/integration/test_planted_mistakes.py"] = "the mistakes that the auditors planted in the checks of a change, not an app feature"
-TEST_EXEMPT["tests/integration/test_copy_sources.py"] = "tests the list of the source files, config/scripts/copy_sources.py, not an app feature"
 TEST_EXEMPT["tests/integration/test_origin.py"] = "tests the check of the makers' signatures, config/scripts/check_origin.py, not an app feature"
 TEST_EXEMPT["tests/integration/test_settings_list.py"] = "tests the list of settings, tools/be-design/gen_settings.py, not an app feature"
 TEST_EXEMPT["tests/integration/test_red_first.py"] = "tests the check of repairs, config/scripts/check_red_first.py, not an app feature"
