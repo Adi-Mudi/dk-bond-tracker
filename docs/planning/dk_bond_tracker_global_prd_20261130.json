@@ -2,7 +2,7 @@
  "id": "dk_bond_tracker_global_prd_20261130",
  "kind": "global_prd",
  "title": "DK Bond Tracker — Global PRD & Requirements (single consolidated document)",
- "version": "1.7.1-dev.6+highest-amount-and-version-of-a-change",
+ "version": "1.7.1-dev.7+strict-messages-of-the-coming-features",
  "status": "draft",
  "project": "dk-bond-tracker",
  "consolidated_from": [
@@ -2917,6 +2917,16 @@
      "given": "the invested amount of Move",
      "when": "₹1,00,00,00,000 and then ₹1,00,00,00,000.01 are typed",
      "then": "the first is accepted, because it is the highest amount for one bond (Developer, 2026-12-31); the second is refused and nothing is saved"
+    },
+    {
+     "given": "the invested amount of Move",
+     "when": "₹0 and then ₹0.01 are sent",
+     "then": "₹0 is refused, ₹0.01 is accepted"
+    },
+    {
+     "given": "the execution date of Move",
+     "when": "30 Feb 2027 is sent",
+     "then": "it is refused with the name of the field and nothing is saved"
     }
    ]
   },
@@ -2948,6 +2958,11 @@
      "given": "a bond with a goal",
      "when": "its detail is opened",
      "then": "the goal is shown and cannot be changed or removed"
+    },
+    {
+     "given": "a Move with a goal number that is not one of the 26 signs of the app's own numbers",
+     "when": "it is sent",
+     "then": "it is refused with the name of the field and nothing is saved"
     }
    ]
   },
@@ -3803,6 +3818,11 @@
      "given": "payout pane",
      "when": "opened",
      "then": "matrix shows Issuer/ISIN header, month columns, and the CY selector"
+    },
+    {
+     "given": "the payout matrix",
+     "when": "a year before 1990 or after 2199 is asked",
+     "then": "the engine refuses the question"
     }
    ]
   },
@@ -4022,6 +4042,11 @@
      "given": "matrix cell tapped",
      "when": "sheet opens",
      "then": "header shows cycle number, scheduled gross and expected net"
+    },
+    {
+     "given": "a payment for the month 2026-13 or 2026-00",
+     "when": "it is sent",
+     "then": "it is refused with the name of the field and nothing is saved"
     }
    ]
   },
@@ -4071,6 +4096,11 @@
      "given": "payment sheet with TDS enabled on an interest payment",
      "when": "TDS is calculated",
      "then": "TDS = 10% of interest; principal is never reduced by TDS (rule line visible)"
+    },
+    {
+     "given": "a payment whose TDS is higher than its interest",
+     "when": "it is sent",
+     "then": "it is refused with the name of the field and nothing is saved"
     }
    ]
   },
@@ -4120,6 +4150,11 @@
      "given": "Gross interest type selected",
      "when": "the equation renders",
      "then": "INTEREST 45,750 + TDS 0 = TOTAL 45,750"
+    },
+    {
+     "given": "a payment that names its total and all its parts",
+     "when": "the parts do not give the total",
+     "then": "it is refused with the name of the field and nothing is saved"
     }
    ]
   },
@@ -4681,6 +4716,11 @@
      "given": "the Ledger view",
      "when": "it is rendered",
      "then": "header row shows FY 2026–27 Ledger on the left and a Filter button on the right; NO CSV or export button exists in the header or anywhere on the board"
+    },
+    {
+     "given": "the Ledger view",
+     "when": "a financial year is asked whose second year does not follow the first, for example 2026-28",
+     "then": "the engine refuses the question"
     }
    ]
   },
@@ -4795,6 +4835,11 @@
      "given": "the Cashflow view",
      "when": "it is rendered",
      "then": "month chips render horizontally; December 2026 is active (filled); tapping January 2027 re-renders the breakdown below for that month"
+    },
+    {
+     "given": "the Cashflow view",
+     "when": "the month 13 or 00 of a year is asked",
+     "then": "the engine refuses the question"
     }
    ]
   },
@@ -5307,6 +5352,11 @@
      "given": "Google access has ended",
      "when": "the page renders",
      "then": "an error strip with Connect again shows and the state is Paused"
+    },
+    {
+     "given": "a text that is no e-mail address, for example without the @ sign",
+     "when": "it is sent as the address",
+     "then": "it is refused with the name of the field and nothing is saved"
     }
    ]
   },
@@ -5328,6 +5378,11 @@
      "given": "Notifications subscreen",
      "when": "it is rendered",
      "then": "Alert Preferences (Local) · 2 Active shows two switch rows, both ON: Danger and Rating Mismatch Alerts (CRISIL/ICRA negative outlook & downgrade advisories) and Payout & Coupon Reminders (3-day advance notice for scheduled payouts); caption Defaults: all alerts enabled"
+    },
+    {
+     "given": "a setting that was changed after the page opened",
+     "when": "the older page changes it",
+     "then": "it is refused and the newer value stays"
     }
    ]
   },
@@ -5401,6 +5456,11 @@
      "given": "a backup made with the extra lock",
      "when": "it is restored with a wrong password",
      "then": "nothing is restored and the app stays empty"
+    },
+    {
+     "given": "a backup file that is damaged or was changed",
+     "when": "it is restored",
+     "then": "nothing is restored, the app stays empty and says \"This backup is damaged. Choose another one.\""
     }
    ]
   },
@@ -6449,6 +6509,11 @@
      "given": "About content view",
      "when": "rows render",
      "then": "four thin hairline rows with label + value + chevron/external icon in order: Release notes, Source code, Feedback & Desk SLA, License; each row ≥48px tappable"
+    },
+    {
+     "given": "a feedback message without a letter or number",
+     "when": "it is sent",
+     "then": "it is refused and nothing leaves the phone"
     }
    ]
   },
@@ -6540,6 +6605,11 @@
      "given": "the modal is triggered",
      "when": "actions render",
      "then": "stacked full-width: Update now (accent fill), Later (outline), Remind me tomorrow (text link); all ≥48px; Later/Remind dismiss the modal without updating"
+    },
+    {
+     "given": "a tap that does not say Later or Remind me tomorrow",
+     "when": "the engine gets it",
+     "then": "it is refused and the reminder stays as it was"
     }
    ]
   },
@@ -6950,6 +7020,16 @@
      "given": "create form",
      "when": "opened",
      "then": "exactly four inputs; no others"
+    },
+    {
+     "given": "a name that is empty or holds only blanks and signs",
+     "when": "the goal is saved",
+     "then": "it is refused with the name of the field and nothing is saved"
+    },
+    {
+     "given": "an end date that is not after the start date, or a day that does not exist",
+     "when": "the goal is saved",
+     "then": "it is refused with the name of the field and nothing is saved"
     }
    ]
   },
@@ -7036,6 +7116,11 @@
      "given": "existing goal",
      "when": "Edit then save",
      "then": "fields prefilled; save updates in place"
+    },
+    {
+     "given": "a goal that was changed after the form opened",
+     "when": "the older form is saved",
+     "then": "it is refused and the newer values stay"
     }
    ]
   },
@@ -8893,8 +8978,8 @@
    "id": "TC-WL-E1",
    "title": "Move form inputs (WL-E1)",
    "type": "ui",
-   "steps": "1. Open Move from a watch row.",
-   "expected": "four inputs appear empty and editable",
+   "steps": "(1) Given a selected watch row; when Move opens. (2) Given the invested amount of Move; when ₹1,00,00,00,000 and then ₹1,00,00,00,000.01 are typed. (3) Given the invested amount of Move; when ₹0 and then ₹0.01 are sent. (4) Given the execution date of Move; when 30 Feb 2027 is sent.",
+   "expected": "(1) four inputs appear empty and editable. (2) the first is accepted, because it is the highest amount for one bond (Developer, 2026-12-31); the second is refused and nothing is saved. (3) ₹0 is refused, ₹0.01 is accepted. (4) it is refused with the name of the field and nothing is saved.",
    "level": "LOCAL",
    "status": "planned"
   },
@@ -8902,8 +8987,8 @@
    "id": "TC-WL-E2",
    "title": "Goal attach (WL-E2)",
    "type": "ui",
-   "steps": "(1) Given existing goals; when one is selected in Link to Goal. (2) Given a bond in the Portfolio without a goal; when the user links a goal. (3) Given a bond with a goal; when its detail is opened.",
-   "expected": "(1) the new position is attached to that goal. (2) the bond is attached to that goal. (3) the goal is shown and cannot be changed or removed.",
+   "steps": "(1) Given existing goals; when one is selected in Link to Goal. (2) Given a bond in the Portfolio without a goal; when the user links a goal. (3) Given a bond with a goal; when its detail is opened. (4) Given a Move with a goal number that is not one of the 26 signs of the app's own numbers; when it is sent.",
+   "expected": "(1) the new position is attached to that goal. (2) the bond is attached to that goal. (3) the goal is shown and cannot be changed or removed. (4) it is refused with the name of the field and nothing is saved.",
    "level": "LOCAL",
    "status": "planned"
   },
@@ -9226,8 +9311,8 @@
    "id": "TC-PF-P1",
    "title": "payout check (PF-P1)",
    "type": "ui",
-   "steps": "1. Prepare the state described by PF-P1. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
-   "expected": "matrix shows Issuer/ISIN header, month columns, and the CY selector",
+   "steps": "(1) Given payout pane; when opened. (2) Given the payout matrix; when a year before 1990 or after 2199 is asked.",
+   "expected": "(1) matrix shows Issuer/ISIN header, month columns, and the CY selector. (2) the engine refuses the question.",
    "level": "LOCAL",
    "status": "planned"
   },
@@ -9316,8 +9401,8 @@
    "id": "TC-PF-E1",
    "title": "payment check (PF-E1)",
    "type": "ui",
-   "steps": "1. Prepare the state described by PF-E1. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
-   "expected": "header shows cycle number, scheduled gross and expected net",
+   "steps": "(1) Given matrix cell tapped; when sheet opens. (2) Given a payment for the month 2026-13 or 2026-00; when it is sent.",
+   "expected": "(1) header shows cycle number, scheduled gross and expected net. (2) it is refused with the name of the field and nothing is saved.",
    "level": "LOCAL",
    "status": "planned"
   },
@@ -9334,8 +9419,8 @@
    "id": "TC-PF-E3",
    "title": "logic check (PF-E3)",
    "type": "logic",
-   "steps": "1. Prepare the state described by PF-E3. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
-   "expected": "TDS = 10% of interest; principal is never reduced by TDS (rule line visible)",
+   "steps": "(1) Given payment sheet with TDS enabled on an interest payment; when TDS is calculated. (2) Given a payment whose TDS is higher than its interest; when it is sent.",
+   "expected": "(1) TDS = 10% of interest; principal is never reduced by TDS (rule line visible). (2) it is refused with the name of the field and nothing is saved.",
    "level": "LOCAL",
    "status": "planned"
   },
@@ -9352,8 +9437,8 @@
    "id": "TC-PF-E5",
    "title": "logic check (PF-E5)",
    "type": "logic",
-   "steps": "1. Prepare the state described by PF-E5. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
-   "expected": "INTEREST 41,175 + TDS 4,575 = TOTAL 45,750 and the badge shows reconciled",
+   "steps": "(1) Given interest payment of ₹ 41,175 with TDS on; when the equation renders. (2) Given Gross interest type selected; when the equation renders. (3) Given a payment that names its total and all its parts; when the parts do not give the total.",
+   "expected": "(1) INTEREST 41,175 + TDS 4,575 = TOTAL 45,750 and the badge shows reconciled. (2) INTEREST 45,750 + TDS 0 = TOTAL 45,750. (3) it is refused with the name of the field and nothing is saved.",
    "level": "LOCAL",
    "status": "planned"
   },
@@ -9577,8 +9662,8 @@
    "id": "TC-DB-R3",
    "title": "DB-R3 check",
    "type": "uat",
-   "steps": "1. Prepare the state described by DB-R3. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
-   "expected": "header row shows FY 2026–27 Ledger on the left and a Filter button on the right; NO CSV or export button exists in the header or anywhere on the board",
+   "steps": "(1) Given the Ledger view; when it is rendered. (2) Given the Ledger view; when a financial year is asked whose second year does not follow the first, for example 2026-28.",
+   "expected": "(1) header row shows FY 2026–27 Ledger on the left and a Filter button on the right; NO CSV or export button exists in the header or anywhere on the board. (2) the engine refuses the question.",
    "level": "LOCAL",
    "status": "planned"
   },
@@ -9622,8 +9707,8 @@
    "id": "TC-DB-C2",
    "title": "DB-C2 check",
    "type": "uat",
-   "steps": "1. Prepare the state described by DB-C2. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
-   "expected": "month chips render horizontally; December 2026 is active (filled); tapping January 2027 re-renders the breakdown below for that month",
+   "steps": "(1) Given the Cashflow view; when it is rendered. (2) Given the Cashflow view; when the month 13 or 00 of a year is asked.",
+   "expected": "(1) month chips render horizontally; December 2026 is active (filled); tapping January 2027 re-renders the breakdown below for that month. (2) the engine refuses the question.",
    "level": "LOCAL",
    "status": "planned"
   },
@@ -9820,8 +9905,8 @@
    "id": "TC-ST-N1",
    "title": "ST-N1 check",
    "type": "uat",
-   "steps": "(1) Given Notifications subscreen; when it is rendered. (2) Given the switch is turned ON and Google is not connected; when the page renders. (3) Given Google access has ended; when the page renders.",
-   "expected": "(1) section EMAIL ALERT shows switch row Email alert with NEW pill, value Off, helper: Local notifications only — turn on to also get alerts by email; no greyed email input or greyed test button is drawn. (2) Connect Google shows; after connecting, the address and Send test email show. (3) an error strip with Connect again shows and the state is Paused.",
+   "steps": "(1) Given Notifications subscreen; when it is rendered. (2) Given the switch is turned ON and Google is not connected; when the page renders. (3) Given Google access has ended; when the page renders. (4) Given a text that is no e-mail address, for example without the @ sign; when it is sent as the address.",
+   "expected": "(1) section EMAIL ALERT shows switch row Email alert with NEW pill, value Off, helper: Local notifications only — turn on to also get alerts by email; no greyed email input or greyed test button is drawn. (2) Connect Google shows; after connecting, the address and Send test email show. (3) an error strip with Connect again shows and the state is Paused. (4) it is refused with the name of the field and nothing is saved.",
    "level": "LOCAL",
    "status": "planned"
   },
@@ -9829,8 +9914,8 @@
    "id": "TC-ST-N2",
    "title": "ST-N2 check",
    "type": "uat",
-   "steps": "(1) Given Notifications subscreen; when it is rendered.",
-   "expected": "(1) Alert Preferences (Local) · 2 Active shows two switch rows, both ON: Danger and Rating Mismatch Alerts (CRISIL/ICRA negative outlook & downgrade advisories) and Payout & Coupon Reminders (3-day advance notice for scheduled payouts); caption Defaults: all alerts enabled.",
+   "steps": "(1) Given Notifications subscreen; when it is rendered. (2) Given a setting that was changed after the page opened; when the older page changes it.",
+   "expected": "(1) Alert Preferences (Local) · 2 Active shows two switch rows, both ON: Danger and Rating Mismatch Alerts (CRISIL/ICRA negative outlook & downgrade advisories) and Payout & Coupon Reminders (3-day advance notice for scheduled payouts); caption Defaults: all alerts enabled. (2) it is refused and the newer value stays.",
    "level": "LOCAL",
    "status": "planned"
   },
@@ -9847,8 +9932,8 @@
    "id": "TC-ST-D1",
    "title": "ST-D1 check",
    "type": "uat",
-   "steps": "(1) Given Data and Backup subscreen; when it is rendered. (2) Given the design is scanned; when local backup controls are searched. (3) Given Drive is connected and data changed since the last backup; when the app is opened online for the first time that day. (4) Given three backups exist; when a new one is uploaded and checked. (5) Given the first start after an installation; when the app opens. (6) Given an app in use; when every page and menu is searched. (7) Given a backup made with the extra lock; when it is restored with a wrong password.",
-   "expected": "(1) section Google Drive Backup shows: Backup to Google Drive row (Not connected, chevron), helper: Backup syncs only through your Google account — no local file backup, Connect Google Drive button, status: No backup yet — Google Drive not connected. (2) no Export backup CSV, no Import backup file, no local backup formats exist on the board. (3) one encrypted backup is made without asking. (4) the oldest is removed; a failed upload removes nothing. (5) Do you have a backup? is asked, with Connect Google Drive and Start without a backup. (6) no restore action exists. (7) nothing is restored and the app stays empty.",
+   "steps": "(1) Given Data and Backup subscreen; when it is rendered. (2) Given the design is scanned; when local backup controls are searched. (3) Given Drive is connected and data changed since the last backup; when the app is opened online for the first time that day. (4) Given three backups exist; when a new one is uploaded and checked. (5) Given the first start after an installation; when the app opens. (6) Given an app in use; when every page and menu is searched. (7) Given a backup made with the extra lock; when it is restored with a wrong password. (8) Given a backup file that is damaged or was changed; when it is restored.",
+   "expected": "(1) section Google Drive Backup shows: Backup to Google Drive row (Not connected, chevron), helper: Backup syncs only through your Google account — no local file backup, Connect Google Drive button, status: No backup yet — Google Drive not connected. (2) no Export backup CSV, no Import backup file, no local backup formats exist on the board. (3) one encrypted backup is made without asking. (4) the oldest is removed; a failed upload removes nothing. (5) Do you have a backup? is asked, with Connect Google Drive and Start without a backup. (6) no restore action exists. (7) nothing is restored and the app stays empty. (8) nothing is restored, the app stays empty and says \"This backup is damaged. Choose another one.\"",
    "level": "LOCAL",
    "status": "planned"
   },
@@ -10270,8 +10355,8 @@
    "id": "TC-AB-P2",
    "title": "AB-P2 check",
    "type": "uat",
-   "steps": "1. Prepare the state described by AB-P2. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
-   "expected": "four thin hairline rows with label + value + chevron/external icon in order: Release notes, Source code, Feedback & Desk SLA, License; each row ≥48px tappable",
+   "steps": "(1) Given About content view; when rows render. (2) Given a feedback message without a letter or number; when it is sent.",
+   "expected": "(1) four thin hairline rows with label + value + chevron/external icon in order: Release notes, Source code, Feedback & Desk SLA, License; each row ≥48px tappable. (2) it is refused and nothing leaves the phone.",
    "level": "LOCAL",
    "status": "planned"
   },
@@ -10306,8 +10391,8 @@
    "id": "TC-AB-U3",
    "title": "AB-U3 check",
    "type": "uat",
-   "steps": "1. Prepare the state described by AB-U3. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
-   "expected": "stacked full-width: Update now (accent fill), Later (outline), Remind me tomorrow (text link); all ≥48px; Later/Remind dismiss the modal without updating",
+   "steps": "(1) Given the modal is triggered; when actions render. (2) Given a tap that does not say Later or Remind me tomorrow; when the engine gets it.",
+   "expected": "(1) stacked full-width: Update now (accent fill), Later (outline), Remind me tomorrow (text link); all ≥48px; Later/Remind dismiss the modal without updating. (2) it is refused and the reminder stays as it was.",
    "level": "LOCAL",
    "status": "planned"
   },
@@ -10477,8 +10562,8 @@
    "id": "TC-GL-13",
    "title": "form check (GL-13)",
    "type": "ui",
-   "steps": "1. Prepare the state described by GL-13. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
-   "expected": "exactly four inputs; no others",
+   "steps": "(1) Given create form; when opened. (2) Given a name that is empty or holds only blanks and signs; when the goal is saved. (3) Given an end date that is not after the start date, or a day that does not exist; when the goal is saved.",
+   "expected": "(1) exactly four inputs; no others. (2) it is refused with the name of the field and nothing is saved. (3) it is refused with the name of the field and nothing is saved.",
    "level": "LOCAL",
    "status": "planned"
   },
@@ -10513,8 +10598,8 @@
    "id": "TC-GL-27",
    "title": "lifecycle check (GL-27)",
    "type": "ui",
-   "steps": "1. Prepare the state described by GL-27. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
-   "expected": "fields prefilled; save updates in place",
+   "steps": "(1) Given existing goal; when Edit then save. (2) Given a goal that was changed after the form opened; when the older form is saved.",
+   "expected": "(1) fields prefilled; save updates in place. (2) it is refused and the newer values stay.",
    "level": "LOCAL",
    "status": "planned"
   },
