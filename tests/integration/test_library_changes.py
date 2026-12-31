@@ -62,12 +62,25 @@ def test_a_removed_library_leaves_nothing_behind():
 LOCK = """packages:
   local_auth:
     dependency: "direct main"
+    description:
+      name: local_auth
+    source: hosted
+    version: "3.0.4"
+  local_auth_android:
+    dependency: transitive
+    version: "2.4.0"
+  intl:
+    dependency: "direct main"
+    version: "0.20.3"
   http:
     dependency: transitive
+    version: "1.7.0"
 """
+NEEDS = {("local_auth", "3.0.4"): ("local_auth_android", "flutter"), ("local_auth_android", "2.4.0"): ("http", "local_auth")}
 
 
-def test_a_removed_library_may_still_come_with_another_one():
+def test_a_removed_library_may_still_come_with_another_one(monkeypatch):
+    monkeypatch.setattr(lib, "pub_needs", lambda name, version: NEEDS.get((name, version), ()), raising=False)
     before, along = {KEY: "1.7.0"}, entry("removed", "1.7.0", None, "removed") | {"still_comes_with": "local_auth"}
 
     def said(left, lock=LOCK, one=along):
@@ -77,7 +90,10 @@ def test_a_removed_library_may_still_come_with_another_one():
     assert said(["a.dart", lib.COMES_ALONG[0]]) == ["http was removed, but a.dart still names it"]
     assert len(said([lib.COMES_ALONG[0]], one=along | {"still_comes_with": ""})) == 1
     for wrong in ("", LOCK.replace("transitive", '"direct main"'), LOCK.replace('"direct main"', "transitive")):
-        assert "knows better" in said([], lock=wrong)[0]
+        assert "do not show it" in said([], lock=wrong)[0]
+    assert "do not show it" in said([], one=along | {"still_comes_with": "intl"})[0], "a direct library, but not the one that brings it"
+    monkeypatch.setattr(lib, "pub_needs", lambda *_: ())
+    assert "do not show it" in said([])[0], "no answer of pub.dev proves nothing"
 
 
 def young(seen, early=()):

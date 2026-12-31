@@ -247,14 +247,31 @@ def records_of(record, name, kind, old, new):
     return [r for r in record["changes"] if (r["package"], r["kind"], r.get("from"), r.get("to")) == (name, kind, old, new)]
 
 
+def brings(other, name, versions):
+    """Does this library need the part, itself or through what it needs? In the versions of our lock file."""
+    seen, ask_next = set(), [other]
+    while ask_next:
+        one = ask_next.pop()
+        if one in seen or one not in versions:
+            continue
+        seen.add(one)
+        needs = pub_needs(one, versions[one])
+        if name in needs:
+            return True
+        ask_next += needs
+    return False
+
+
 def still_there(name, with_others, places, lock):
     """A part that we name no more may come along with another library: then only the lock file and the list of issues name it."""
     if not with_others:
         return [f"{name} was removed, but {place} still names it" for place in places]
     out = [f"{name} was removed, but {place} still names it" for place in places if place not in COMES_ALONG]
     kinds = dict(re.findall(r'(?m)^  (\w+):\n    dependency: "?([\w ]+?)"?$', lock))
-    if kinds.get(name) != "transitive" or not all(str(kinds.get(other)).startswith("direct") for other in with_others):
-        out.append(f"{name} does not come with {', '.join(with_others)}, as {RECORD} says: {COMES_ALONG[0]} knows better")
+    versions = dict(re.findall(r'(?m)^  (\w+):\n(?:    .*\n)*?    version: "([^"]+)"$', lock))
+    named = all(str(kinds.get(other)).startswith("direct") and brings(other, name, versions) for other in with_others)
+    if kinds.get(name) != "transitive" or not named:
+        out.append(f"{name} does not come with {', '.join(with_others)}, as {RECORD} says: {COMES_ALONG[0]} and pub.dev do not show it")
     return out
 
 
@@ -425,6 +442,12 @@ def released(registry, name, version):
     else:
         told = min((u["upload_time"] for u in ask(f"https://pypi.org/pypi/{name}/{version}/json").get("urls", [])), default=None)
     return day(told[:10]) if told else None
+
+
+@cache
+def pub_needs(name, version):
+    """What this version of a Dart package needs; nothing when pub.dev gives no answer, so nothing is proved."""
+    return tuple(ask(f"https://pub.dev/api/packages/{name}/versions/{version}").get("pubspec", {}).get("dependencies") or ())
 
 
 @cache
