@@ -497,11 +497,14 @@ def compare(record, base, pull, today, here):
     return list(dict.fromkeys(out))
 
 
+BUILD_CODE = re.compile(r"apps/.*\.gradle(\.kts)?$|apps/frontend/android/(?!app/src/).*\.(kt|java|groovy)$")   # also buildSrc
+
+
 def catalog_gaps(here, files):
     """Adding a Library 8.3: every version of the Android build stands in gradle/libs.versions.toml, and nowhere else."""
     return [
-        f"{path}: {name} has its own version; write it into gradle/libs.versions.toml and name it by libs"
-        for path in files if path.startswith("apps/") and path.endswith((".gradle", ".gradle.kts"))
+        f"{path}: {name} does not come through the catalog; write it into gradle/libs.versions.toml and name it by libs"
+        for path in files if BUILD_CODE.match(path)
         for name in part_lists.beside_the_catalog(here(path))
     ]
 

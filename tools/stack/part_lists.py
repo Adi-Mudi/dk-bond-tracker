@@ -20,6 +20,7 @@ import tomllib
 NOT_OURS = re.compile(r"^(legacy/|tools/workshop-kit/|apps/backend/tests/fixtures/)")
 NAME = r"[A-Za-z0-9][\w.-]*"
 QUOTED = r"""["']([^"'\n]+)["']"""
+TAKES = r"(?:[iI]mplementation|[aA]pi|[oO]nly|classpath|ksp|kapt|[pP]rocessor|[dD]esugaring|create)[\"']?"   # what takes a package in Gradle
 COORDINATE = re.compile(rf"^({NAME}):({NAME})(?::([\w.+\[\](),${{}}-]*))?(?::[\w-]+)?(?:@\w+)?$")   # $: a version in a variable
 NODE_LISTS = ("dependencies", "devDependencies", "optionalDependencies", "peerDependencies")
 
@@ -91,12 +92,16 @@ def gradle(text):
              (m.groups() for m in map(COORDINATE.match, re.findall(QUOTED, text)) if m)}
     for group, name, rest in re.findall(rf"""["']({NAME}):({NAME})(?::["']\s*\+\s*([\w.]+)|["']\s*\)?\s*\{{[^{{}}]*\bversion\s*\{{[^{{}}]*\}})""", text):
         found["gradle", f"{group}:{name}"] = rest or "a version block"   # "g:n:" + v, or version { strictly("1.0") }
+    for group, name, version, word in re.findall(rf"{TAKES}\s*\(\s*{QUOTED}\s*,\s*{QUOTED}\s*(?:,\s*(?:{QUOTED}|([\w.]+))\s*)?[,)]", text):
+        found["gradle", f"{group}:{name}"] = version or word   # ("g", "n", "1.0")
+    for folder in re.findall(rf"\bfileTree\([^\n]*?{QUOTED}", text):
+        found["gradle", folder] = "a file"
     for inside in re.findall(r"\(([^()]*\bgroup\s*[=:][^()]*)\)|(\bgroup\s*:[^\n]*)", text):
         given = dict(re.findall(r"\b(version)\s*[=:]\s*([\w.]+)", " ".join(inside)))   # a variable; a text wins
         given |= dict(re.findall(rf"\b(group|name|version)\s*[=:]\s*{QUOTED}", " ".join(inside)))
         if {"group", "name"} <= given.keys():
             found["gradle", f"{given['group']}:{given['name']}"] = given.get("version", "")
-    said = rf"(?:\s*version\s*\(?\s*(?:{QUOTED}|(?!version\()([\w.]+)))?"   # version(...) of our settings file reads the catalog
+    said = rf"(?:\s*\.?\s*version\s*\(?\s*(?:{QUOTED}|(?!version\()([\w.]+)))?"   # version(...) of our settings file reads the catalog
     for name, version, word in re.findall(rf"\bid\s*\(?\s*{QUOTED}\s*\)?{said}", text):
         found["gradle", name] = version or word
     for name, second, version, word in re.findall(rf"\bkotlin\(\s*{QUOTED}\s*(?:,\s*([^()]*(?:\(\))?)\s*)?\){said}", text):
@@ -114,10 +119,10 @@ FLUTTERS_OWN = "dev.flutter.flutter-plugin-loader"   # a part of Flutter, in Flu
 
 
 def beside_the_catalog(text):
-    """The libraries and plugins of a build file that bring their own version, in every spelling; the catalog holds them all."""
+    """The libraries and plugins of a build file that do not come through the catalog: an own version, or a file that has none."""
     return sorted(
         name for (_, name), version in gradle(text).items()
-        if version not in ("", "a file", "a script file") and "libs.versions." not in version and name != FLUTTERS_OWN
+        if version not in ("", "a script file") and "libs.versions." not in version and name != FLUTTERS_OWN
     )
 
 

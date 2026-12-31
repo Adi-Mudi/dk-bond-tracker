@@ -208,6 +208,11 @@ def test_a_new_library_goes_through_the_catalog():
         'id("g.c:gson") version "2.13.1"',
         'id("g.c:gson") version gson apply false',
         'implementation("g.c:gson:" + gson)',
+        'implementation("g.c", "gson", "2.13.1")',
+        'debugImplementation("g.c", "gson", gson)',
+        'id("g.c:gson").version("2.13.1")',
+        'id("g.c:gson").version(gson)',
+        'implementation("g.c:gson") { version { require("2.1") } }',
         'implementation("g.c:gson") { version { strictly("2.1") } }',
         'implementation("g.c:gson") {\n    version {\n        strictly("2.1")\n    }\n}',
     ],
@@ -216,7 +221,7 @@ def test_a_library_with_its_own_version_is_refused(line):
     path = "apps/frontend/android/app/build.gradle.kts"
     found = changes.catalog_gaps(lambda _: line, [path, "legacy/build.gradle"])
     assert found == [
-        f"{path}: g.c:gson has its own version; write it into gradle/libs.versions.toml and name it by libs"
+        f"{path}: g.c:gson does not come through the catalog; write it into gradle/libs.versions.toml and name it by libs"
     ]
 
 
@@ -228,11 +233,29 @@ def test_a_library_with_its_own_version_is_refused(line):
         'id("g.c") version version("agp")',
         'id("g.c") version libs.versions.agp.get()',
         'id("g.c") apply false',
+        'id("g.c").version(libs.versions.agp.get())',
+        'implementation("g.c", "gson")',
+        'buildConfigField("String", "NAME", "1")',
         'implementation("g.c:gson:${libs.versions.gson.get()}")',
     ],
 )
 def test_a_version_of_the_catalog_is_no_own_version(line):
     assert parts.beside_the_catalog(line) == []
+
+
+@pytest.mark.parametrize(
+    ("path", "line", "refused"),
+    [
+        ("app/build.gradle.kts", 'implementation(files("libs/x.jar"))', "libs/x.jar"),
+        ("app/build.gradle.kts", 'implementation(fileTree("libs"))', "libs"),
+        ("app/build.gradle", "implementation fileTree(dir: 'libs', include: ['*.aar'])", "libs"),
+        ("buildSrc/src/main/kotlin/Parts.kt", 'const val GSON = "g.c:gson:2.13.1"', "g.c:gson"),
+        ("app/src/main/kotlin/MainActivity.kt", 'val time = "10:20:30"', None),
+    ],
+)
+def test_a_library_beside_the_build_file_is_refused(path, line, refused):
+    found = changes.catalog_gaps(lambda _: line, [f"apps/frontend/android/{path}"])
+    assert any(f": {refused} does not come" in one for one in found) if refused else found == []
 
 
 @pytest.mark.parametrize(
