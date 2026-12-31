@@ -1,0 +1,38 @@
+{
+ "id": "ADR-0063",
+ "title": "No own package store until the end of 2029",
+ "version": "0.1.0",
+ "versionStage": "dev.1",
+ "versionNote": "own-package-store-on-hold",
+ "owner": "Claude (tech lead); signed by the Developer",
+ "updatedOn": "2026-12-31",
+ "format": "MADR 4.0 fields in JSON",
+ "status": "accepted (PROVISIONAL; the Developer signs at the end)",
+ "date": "2026-12-31",
+ "decision_makers": "the Developer",
+ "context": "The kit asks that every package comes through an own store that checks and keeps it (01-01-07, points 9.4 and 9.8). Today the packages come straight from the public registries. The audit of the kit asked the Developer, question 12.",
+ "decision_outcome": "On hold for three years. The packages come from the allowed public registries. We look again on 2029-12-31.",
+ "reason": "the Developer, 2026-12-31: \"Put on this hold. We don't want this one currently for next 3 years\"",
+ "considered_options": [
+  {
+   "option": "no own store for now",
+   "result": "chosen"
+  },
+  {
+   "option": "an own store that checks and keeps every package",
+   "result": "rejected for now: on hold until 2029-12-31"
+  }
+ ],
+ "consequences": {
+  "good": [
+   "no further server or service to run and to keep safe"
+  ],
+  "bad": [
+   "points 9.4 and 9.8 of 01-01-07 stay open, and the report shows them so",
+   "nothing stands between a registry and our build that stops a bad version before its first check with us",
+   "a version that a registry removes is missing for a new build"
+  ]
+ },
+ "confirmation": "docs/reviews/kit-audit/01-01-07-adding-a-library.json keeps both points as fail; config/scripts/check_supply_chain.py lets packages come only from the allowed registries",
+ "revisit_when": "2029-12-31, or earlier when a registry removes a version that we use, or when a package that we use is found to be harmful"
+}
