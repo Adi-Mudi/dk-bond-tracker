@@ -2,7 +2,7 @@
  "id": "dk_bond_tracker_global_rtm_20261130",
  "kind": "global_rtm",
  "title": "DK Bond Tracker — Global RTM (single traceability matrix)",
- "version": "1.8.0-dev.5+records-kept-as-json",
+ "version": "1.8.0-dev.6+sync-nse-no-answer",
  "status": "draft",
  "project": "dk-bond-tracker",
  "source": "docs/planning/dk_bond_tracker_global_prd_20261130.json (computed trace from test_bindings)",
@@ -674,10 +674,10 @@
   {
    "requirement_id": "WL-C34",
    "area": "Watchlist",
-   "requirement_text": "COMING SOON: when Fetch has failed three times in a row, a later version SHALL offer the owner a Report button; the content is shown first, and nothing leaves the phone without a tap. Not in version 1; what counts as a failure, the content, the way to send it and the words are decided when the feature is planned (issue 534).",
+   "requirement_text": "COMING SOON: when Fetch has failed three times in a row, or NSE did not answer in a Sync, a later version SHALL offer the owner a Report button that sends a report; the content is shown first, and nothing leaves the phone without a tap. In version 1 the line of a Sync without NSE SHALL show the button Report with the words COMING SOON; it has no function. What counts as a failure of Fetch, the content, the way to send it and the words are decided when the feature is planned (issue 534).",
    "test_case_id": "TC-WL-C34",
    "covers": "full",
-   "acceptance_count": 1,
+   "acceptance_count": 2,
    "phase": "v1.1",
    "status": "accepted",
    "contract_items": "none in version 1 — the way to send the report is decided when FEAT-241 is planned (issue 534)"
@@ -1212,10 +1212,10 @@
   {
    "requirement_id": "WL-H7",
    "area": "Watchlist",
-   "requirement_text": "Manual Sync SHALL spin until the Sync completes or errors and respect the Sync cooldown (429). After a Sync the app SHALL show which watched bonds have new details and, in Details, the value of the website before and now, until the owner has opened them; it SHALL NOT write over a value the owner typed.",
+   "requirement_text": "Manual Sync SHALL spin until the Sync completes or errors and respect the Sync cooldown (429). After a Sync the app SHALL show which watched bonds have new details and, in Details, the value of the website before and now, until the owner has opened them; it SHALL NOT write over a value the owner typed. When NSE did not answer in a Sync, the app SHALL say so in one line at the top of the Watchlist, with the day of the liquidity it shows.",
    "test_case_id": "TC-WL-H7",
    "covers": "full",
-   "acceptance_count": 2,
+   "acceptance_count": 3,
    "phase": "MVP",
    "status": "accepted",
    "contract_items": [
@@ -4784,6 +4784,10 @@
   {
    "date": "2026-12-30",
    "note": "Line 20 of the audit report of tab 1, CR-049. New: DBC-55."
+  },
+  {
+   "date": "2026-12-31",
+   "note": "FE-D-53, a Sync in which NSE does not answer. Changed: WL-H7, WL-C34 (Report for Fetch and Sync, shown as COMING SOON)."
   }
  ],
  "traceability_note": "contract_items (2026-12-17, contract checklist S11-L2-4.1): each requirement links to its contract operations — from design/backend/inputs/coverage.json for screen requirements and design/db/coverage/business-rules.json for core data rules (DBC-*)."

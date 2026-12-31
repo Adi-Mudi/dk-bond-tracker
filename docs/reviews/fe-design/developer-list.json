@@ -2,7 +2,7 @@
  "id": "fe-developer-list",
  "kind": "developer_decision_list",
  "title": "Front-end audit — points for the Developer",
- "version": "0.3.1-dev.4+report-is-compared",
+ "version": "0.3.1-dev.5+sync-nse-no-answer",
  "date": "2026-12-29",
  "rule": "Nothing here is changed without the Developer. screen = would change how a screen looks or behaves; document = a text beside the screens is missing or out of date; build = no design change, a rule for whoever builds it.",
  "items": [
@@ -1127,6 +1127,17 @@
    "status": "decided",
    "decision": "\"We need different color. ... Better we have the unique color for ISN right. Shall we keep same thing for companies? All full application.\" · \"We should also have the background.\" · \"only the colour change, nothing was Function was changed\" · \"I want same coloring as ISIN for the company name.\" · \"OK, we will go for blue itself.\" (1) Every company name of the app stands in #2A4A9C (AppColor.isin), weight 600, on #E7EDFB (AppColor.isinSoft); the sizes stay. (2) Alone it has a soft tag like the ISIN; inside a sentence and in the box Company Name the soft colour lies behind the letters. (3) In a message only the name changes; the rest keeps its colour. (4) Orange where the owner changed the name, blue after a Sync, \"Company name missing\", an ISIN in place of a name, the field while typing and the text of a share stay. (5) No word and no function changes. (6) Later pages use the same shared part (AF-A15). (7) Olive (#5C5A12 on #F0EFCF) was looked at and locked first (\"locked this 3. Olive\"), then not taken; no new colour enters the app. Picture: company_name_colour_blue.html.",
    "decision_by": "Developer, 2026-12-29"
+  },
+  {
+   "id": "FE-D-53",
+   "type": "design",
+   "title": "Sync: NSE does not answer",
+   "point": "When NSE did not answer in a Sync, all other facts were new and Liquidity was old, and the app did not say it.",
+   "why": "The owner must know from which day a fact is.",
+   "suggestion": "one line at the top of the Watchlist, nothing red",
+   "status": "decided",
+   "decision": "\"Sync: NSE does not answer - lock the design\" and, for the words, \"this one is good, and also a button called report\" (1) An amber line stands at the top of the Watchlist, above Watching and Alerts: \"NSE did not answer. Liquidity is from {date}. Tap Sync again later.\"; {date} is the day of the last trading data on the phone, for example 29 Dec. (2) Under the words stands the button \"Report\" with \"COMING SOON\" beside it; it has no function yet (FEAT-241, now for Fetch and Sync). (3) Everything else keeps its place and look and stands lower by the height of the line. Picture: watchlist_sync_nse_no_answer.html, the right phone.",
+   "decision_by": "Developer, 2026-12-31"
   },
   {
    "id": "FE-B-01",

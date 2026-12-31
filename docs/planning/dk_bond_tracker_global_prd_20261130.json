@@ -2,7 +2,7 @@
  "id": "dk_bond_tracker_global_prd_20261130",
  "kind": "global_prd",
  "title": "DK Bond Tracker — Global PRD & Requirements (single consolidated document)",
- "version": "1.7.1-dev.3+records-kept-as-json",
+ "version": "1.7.1-dev.4+sync-nse-no-answer",
  "status": "draft",
  "project": "dk-bond-tracker",
  "consolidated_from": [
@@ -40,7 +40,7 @@
  "totals": {
   "areas": 11,
   "requirements": 308,
-  "acceptance_criteria": 464,
+  "acceptance_criteria": 466,
   "test_cases": 308,
   "bindings": 308,
   "prd_items": 19
@@ -2095,23 +2095,28 @@
   },
   {
    "id": "WL-C34",
-   "text": "COMING SOON: when Fetch has failed three times in a row, a later version SHALL offer the owner a Report button; the content is shown first, and nothing leaves the phone without a tap. Not in version 1; what counts as a failure, the content, the way to send it and the words are decided when the feature is planned (issue 534).",
+   "text": "COMING SOON: when Fetch has failed three times in a row, or NSE did not answer in a Sync, a later version SHALL offer the owner a Report button that sends a report; the content is shown first, and nothing leaves the phone without a tap. In version 1 the line of a Sync without NSE SHALL show the button Report with the words COMING SOON; it has no function. What counts as a failure of Fetch, the content, the way to send it and the words are decided when the feature is planned (issue 534).",
    "category": "coming_soon",
    "check_method": "ui_review",
    "status": "accepted",
    "phase": "v1.1",
    "priority": "Could",
    "owner": "Developer",
-   "source": "the Developer, 2026-12-26 (issue 534) · FEAT-241",
+   "source": "the Developer, 2026-12-26 (issue 534) · FEAT-241 · FE-D-53 (the Developer, 2026-12-31)",
    "rationale": "the report helps to find out which bond website failed and why",
    "rationale_status": "confirmed by the owner (the Developer, 2026-12-26)",
    "verification_method": "inspection",
-   "changed": "2026-12-26",
+   "changed": "2026-12-31",
    "acceptance_criteria": [
     {
      "given": "a later version with the report built, and Fetch has failed three times in a row",
      "when": "the owner taps Report",
      "then": "the content shows first, without amounts and holdings, and it is sent only when the owner submits it"
+    },
+    {
+     "given": "version 1, and the line of a Sync without NSE shows",
+     "when": "the owner taps Report",
+     "then": "nothing happens and nothing is sent; COMING SOON stands beside the button"
     }
    ],
    "drafted_by": "Claude",
@@ -3359,17 +3364,17 @@
   },
   {
    "id": "WL-H7",
-   "text": "Manual Sync SHALL spin until the Sync completes or errors and respect the Sync cooldown (429). After a Sync the app SHALL show which watched bonds have new details and, in Details, the value of the website before and now, until the owner has opened them; it SHALL NOT write over a value the owner typed.",
+   "text": "Manual Sync SHALL spin until the Sync completes or errors and respect the Sync cooldown (429). After a Sync the app SHALL show which watched bonds have new details and, in Details, the value of the website before and now, until the owner has opened them; it SHALL NOT write over a value the owner typed. When NSE did not answer in a Sync, the app SHALL say so in one line at the top of the Watchlist, with the day of the liquidity it shows.",
    "category": "shell",
    "check_method": "ui_review",
    "status": "accepted",
    "phase": "MVP",
    "priority": "Must",
    "owner": "Developer",
-   "source": "docs/planning/watchlist_psrs_20261126.json · board design/frontend/stitch/confirmed/watchlist/watchlist_all_sections.html · FE-D-51 (the Developer, 2026-12-28)",
+   "source": "docs/planning/watchlist_psrs_20261126.json · board design/frontend/stitch/confirmed/watchlist/watchlist_all_sections.html · FE-D-51 (the Developer, 2026-12-28) · FE-D-53 (the Developer, 2026-12-31), board design/frontend/stitch/confirmed/watchlist/watchlist_sync_nse_no_answer.html",
    "rationale_status": "open: to be written and confirmed by the owner (step 4.2)",
    "verification_method": "inspection",
-   "changed": "2026-12-28",
+   "changed": "2026-12-31",
    "acceptance_criteria": [
     {
      "given": "any watchlist screen",
@@ -3380,6 +3385,11 @@
      "given": "a website changed a fact of a watched bond",
      "when": "the Sync is done, and later the Details of the bond open",
      "then": "a blue line counts the bonds with new details and the card carries \"New\"; Details shows the value before and now under the changed box; then \"New\" goes away at every broker, and without a change nothing shows"
+    },
+    {
+     "given": "NSE answers no try of a Sync, and trading data of an earlier day is on the phone",
+     "when": "the Sync is done",
+     "then": "an amber line at the top of the Watchlist says \"NSE did not answer. Liquidity is from {date}. Tap Sync again later.\" with that day, for example 29 Dec; the other facts are new, Sync is not red, and the line goes with the next Sync in which NSE answers"
     }
    ]
   },
@@ -8655,10 +8665,10 @@
   },
   {
    "id": "TC-WL-C34",
-   "title": "Report a Fetch problem (WL-C34, later version)",
+   "title": "Report a Fetch or Sync problem (WL-C34, later version)",
    "type": "uat",
-   "steps": "1. Let Fetch fail three times in a row. 2. Tap Report. 3. Read the content. 4. Go back; then do it again and submit it.",
-   "expected": "the content shows before anything is sent and holds no amount and no holding; nothing is sent after going back; one report is sent after submitting",
+   "steps": "1. Let Fetch fail three times in a row. 2. Tap Report. 3. Read the content. 4. Go back; then do it again and submit it. 5. In version 1: let a Sync end without NSE and tap Report.",
+   "expected": "the content shows before anything is sent and holds no amount and no holding; nothing is sent after going back; one report is sent after submitting; in version 1 nothing happens after the tap on Report",
    "level": "LOCAL",
    "status": "planned"
   },
@@ -9044,8 +9054,8 @@
    "id": "TC-WL-H7",
    "title": "shell check (WL-H7)",
    "type": "ui",
-   "steps": "(1) Given any watchlist screen; when sync tapped. (2) Given a website changed a fact of a watched bond; when the Sync is done, and later the Details of the bond open.",
-   "expected": "(1) icon spins until done/error; within cooldown a wait message shows. (2) a blue line counts the bonds with new details and the card carries \"New\"; Details shows the value before and now under the changed box; then \"New\" goes away at every broker, and without a change nothing shows.",
+   "steps": "(1) Given any watchlist screen; when sync tapped. (2) Given a website changed a fact of a watched bond; when the Sync is done, and later the Details of the bond open. (3) Given NSE answers no try of a Sync, and trading data of an earlier day is on the phone; when the Sync is done.",
+   "expected": "(1) icon spins until done/error; within cooldown a wait message shows. (2) a blue line counts the bonds with new details and the card carries \"New\"; Details shows the value before and now under the changed box; then \"New\" goes away at every broker, and without a change nothing shows. (3) an amber line at the top names the day of the liquidity; the other facts are new, Sync is not red, and the line goes with the next Sync in which NSE answers.",
    "level": "LOCAL",
    "status": "planned"
   },
@@ -12684,6 +12694,10 @@
   {
    "date": "2026-12-29",
    "note": "FE-D-52, every company name in the blue of the ISIN. New: AF-A15."
+  },
+  {
+   "date": "2026-12-31",
+   "note": "FE-D-53, a Sync in which NSE does not answer. Changed: WL-H7, WL-C34 (Report for Fetch and Sync, shown as COMING SOON)."
   }
  ],
  "attribute_rules": {
