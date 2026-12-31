@@ -130,6 +130,7 @@ TEST_EXEMPT["tests/integration/test_release_files.py"] = "tests the parts list a
 TEST_EXEMPT["tests/integration/test_second_person.py"] = "tests the check of the second person, config/scripts/second_person.py, not one feature"
 TEST_EXEMPT["tests/integration/test_feature_checklists.py"] = "tests the checker of the feature records with two features as examples, not an app feature"
 TEST_EXEMPT["tests/integration/test_trials.py"] = "tests the numbers of the library trials, docs/stack/trials.json, not an app feature"
+TEST_EXEMPT["tests/integration/test_journeys_script.py"] = "tests how config/scripts/journeys.sh answers the System UI of the emulator, not an app feature"
 # Tests of our own checkers: the numbers in them are planted examples, so they prove no requirement.
 PLANTED = {f"tests/integration/test_{name}.py" for name in (
     "build_records", "change", "closed_faults", "documents", "feature_checklists", "matrix_links", "planted_mistakes",
