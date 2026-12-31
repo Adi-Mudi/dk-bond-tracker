@@ -6,6 +6,7 @@ import 'dart:convert';
 import 'dart:math' as math;
 import 'dart:ui' as ui;
 
+import 'package:app/core/network/web_client.dart' as http;
 import 'package:app/core/theme/app_theme.dart';
 import 'package:app/features/watchlist/domain/entities/bond_facts.dart';
 import 'package:app/features/watchlist/domain/entities/fact_source.dart';
@@ -575,6 +576,27 @@ void main() {
         await askToSave(tester, risky: bbPlus, rating: 'BB+', still: false);
         await wait(tester, 4);
         expect(counting(26), findsOne);
+        // Without animations the app shows the number without its ring.
+        expect(find.byType(CircularProgressIndicator), findsWidgets);
+      },
+      whole: false,
+      still: false,
+    );
+  });
+
+  testWidgets('FEAT242 XC21 TC87 the picture fetch_timer', (tester) async {
+    await expectPicture(
+      tester,
+      'fetch_timer',
+      () async {
+        final gate = Completer<http.Response>();
+        final engine = FakeEngine((_) => gate.future);
+        await openAddForm(tester, engine, still: false);
+        await fetchIsin(tester, found);
+        await tester.pump();
+        await tester.pump(const Duration(seconds: 12)); // as on the drawing
+        await tester.pump(kThemeChangeDuration); // the letters are dark
+        expect(find.text('12'), findsOne);
         // Without animations the app shows the number without its ring.
         expect(find.byType(CircularProgressIndicator), findsWidgets);
       },
