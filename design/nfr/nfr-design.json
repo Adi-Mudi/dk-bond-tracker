@@ -3,8 +3,8 @@
  "kind": "nfr_design",
  "title": "Non-functional design — DK Bond Tracker",
  "version": "0.8.11",
- "versionStage": "dev.12",
- "versionNote": "records-kept-as-json",
+ "versionStage": "dev.13",
+ "versionNote": "reference-phone-named",
  "owner": "Claude (tech lead); signed by the Developer",
  "updatedOn": "2026-12-31",
  "date": "2026-12-17",
@@ -1019,7 +1019,8 @@
    "id": "HO-NFR-04",
    "to": "PM + Developer (before the first L3 pass)",
    "item": "Name the reference device (a mid-range Android phone: RAM, Android version, 412 dp width) and a throttled 4G network profile for fetch timings; record them in the Test Plan.",
-   "status": "open",
+   "status": "closed",
+   "closed": "2026-12-31: the Developer's own phone, OPPO / Realme RMX1801, Android 10, arm64, 6 GB (5.8 usable); it is the phone the app is really used on (reference_phone). Fetch timings: slow 4G as in Lighthouse, 150 ms and 1.6 Mbit/s down, 0.75 Mbit/s up",
    "raised": "2026-12-17"
   },
   {
@@ -1059,6 +1060,22 @@
    "raised": "2026-12-17"
   }
  ],
+ "reference_phone": {
+  "model": "RMX1801 (OPPO / Realme)",
+  "android": "10",
+  "processor": "arm64-v8a",
+  "memory": "6 GB, 5.8 GB usable",
+  "why": "the Developer's own phone; the app is really used on it, and every number of docs/stack/engine-spike.json section 5 comes from it",
+  "network_for_fetch_timings": "slow 4G as in Lighthouse: 150 ms round trip, 1.6 Mbit/s down, 0.75 Mbit/s up; every other target is offline",
+  "used_by": [
+   "NFR-PERF-001",
+   "NFR-PERF-004",
+   "NFR-CAP-001",
+   "NFR-CAP-003",
+   "time_plan"
+  ],
+  "decided": "2026-12-31, technical choice of the project lead (Claude) for the Developer; closes HO-NFR-04"
+ },
  "app_size_budget": {
   "limit_bytes": 60000000,
   "covers": "each APK file (arm64-v8a, x86_64), which is also the download size",
@@ -1070,7 +1087,7 @@
   "note": "Performance & Capacity (checklist 09 subtab 2), 2026-12-17 — PROVISIONAL. Targets come from baseline_nfr_register (NFR-PERF, NFR-CAP); per-call budgets were approved in the back-end design (design/backend/inputs/inputs.json latency_budget, D-BE0-1, D-BE0-6). Web-only rows are not applicable (Android app, no web pages).",
   "inputs": {
    "users_traffic": "one user (the owner) — DAU = MAU = 1; peak ≈ 10 requests / s for under 1 s when a screen opens (dashboard + sync state + alerts + list), average < 1 request / min, no sustained load; payloads 2–20 KB typical, ≈ 150 KB largest (500-bond list or 12-month matrix), writes < 2 KB (design/backend/inputs/inputs.json capacity; design/db/inputs/inputs_baseline.json §7 access-pattern matrix). Source: estimate from the access patterns, measured at build.",
-   "device_network": "\"the reference device\" is named in the register (NFR-PERF-001, PERF-004) and the back-end budgets but no model or class is fixed, and no network profile is set (most screens are offline reads; fetch is network-bound) — HO-NFR-04: fix a mid-range Android phone (RAM, Android version, 412 dp width as in NFR-CAP-001) and a throttled 4G profile for fetch timings.",
+   "device_network": "\"the reference device\" of the register (NFR-PERF-001, PERF-004) and of the back-end budgets is the Developer's own phone, OPPO / Realme RMX1801, Android 10, arm64, 6 GB (5.8 usable) (reference_phone); fetch timings use the network named there; most screens are offline reads (HO-NFR-04, closed 2026-12-31).",
    "geography": "one user in India; all reads are local (no network); outbound sources are Indian sites + Google + GitHub; no CDN or edge (no server).",
    "third_party": "design/integration/integration-design.json foundations_2026_12 + per_integration_2026_12.contract.limits: source token bucket 30 / min, Gmail per-user quota, GitHub 60 / hour; fetch p95 ≤ 15 s sits inside them."
   },
@@ -1447,7 +1464,7 @@
   "platform": {
    "android": "48 dp targets (NFR-UX-001), contrast (NFR-UX-002), text at 200 % font scale without clipping (NFR-UX-003).",
    "keyboard": "not a primary input on a phone; Flutter focus traversal gives a logical order for a hardware keyboard; focus ring visible on all interactives (DESIGN.md §5).",
-   "at_matrix": "Android font scale 100 % and 200 % on the reference Android device (HO-NFR-04); TalkBack is retired (the Developer, 2026-12-28); no browsers (no web).",
+   "at_matrix": "Android font scale 100 % and 200 % on the reference phone RMX1801; TalkBack is retired (the Developer, 2026-12-28); no browsers (no web).",
    "motion_time": "no time limits on any task; no flashing content; reduced motion: animations follow the Android \"remove animations\" setting (Flutter MediaQuery.disableAnimations) — HO-NFR-07 (2)."
   },
   "content": {
@@ -1476,7 +1493,7 @@
    "error_protection": "inputs validated with clear messages; destructive actions confirmed — remove needs the ISIN typed (app_essentials \"type-ISIN guard\"), long-press destructive → confirm first (component_audit); on the Watchlist every entry can be corrected, from the Move on entered data is fill-once (DBC-24); history is append-only, so mistakes are visible, not silent.",
    "assistance": "labels, hints, empty states and loading / error states on every component (component_audit ③ states: idle / loading / empty / error) and the guide overlay.",
    "consistency": "Material on Android; one chrome for every page (NFR-UX-005); the same action looks the same everywhere (component catalogue, one dialog pattern).",
-   "inclusivity": "plain language, offline / low-bandwidth use (NFR-PERF-002), large text — covered by the owner persona and the device passes; low-end device performance by the reference device (HO-NFR-04).",
+   "inclusivity": "plain language, offline / low-bandwidth use (NFR-PERF-002), large text — covered by the owner persona and the device passes; low-end device performance by the reference phone RMX1801.",
    "suitability": "each core journey has only the needed steps (component_audit; locked page boards); no extra fields — official bond facts come from fetch, not typing (DBC-28).",
    "control": "back, cancel and scrim always close without change — \"never trapped (M8)\" (app_essentials); no time limits; the owner sets the pace.",
    "engagement": "no dark patterns: no ads, no upsell, no nagging; consent is an action and is reversible (email alerts, Gmail connect); no streaks or pressure."
@@ -1521,7 +1538,7 @@
    "ownership": "the Developer maintains everything (app, engine, database) with the PM (Claude) drafting changes and AGY (first) and Kimi (last) reviewing; skills match the stack (Flutter / Dart, Python, SQLite); upkeep budget: zero money, time only."
   },
   "support_matrix": {
-   "devices": "Android phones, Android 9+ (minSdk 28, NFR-CMP-001, decided 2026-12-20): the build pins it (HO-NFR-01); floor device = the mid-range reference phone (HO-NFR-04); low-end floor (RAM) not set yet.",
+   "devices": "Android phones, Android 9+ (minSdk 28, NFR-CMP-001, decided 2026-12-20): the build pins it (HO-NFR-01); floor device = the reference phone RMX1801 (reference_phone); low-end floor (RAM) not set yet.",
    "browsers": "not applicable: no web build.",
    "api_levels": "minSdk 28 (NFR-CMP-001) and targetSdk kept at the current Android level (Play's yearly rule followed as good practice; the app is not on Play, ADR-0007) — not pinned in the scaffold yet (flutter.minSdkVersion / targetSdkVersion) — HO-NFR-01.",
    "screens": "phones portrait and landscape; the locked layout is fluid to tablet widths (DESIGN.md §5 breakpoints) — tablets and foldables are not in the v1 test matrix (usability_accessibility_2026_12.presentation.layout).",
@@ -1590,7 +1607,7 @@
   "measurement": {
    "tools": "performance — Flutter DevTools timeline / Android Macrobenchmark for start-up and frames (tool choice NFR-P3), engine request timings in the local metrics; reliability — pytest kill / restore tests; accessibility — Flutter accessibility guideline tests + a contrast checker; maintainability — pytest, ruff, flutter analyze, import-linter; no APM or uptime pings (no server).",
    "percentiles": "p95 and p99 recorded per operation (latency budget), p95 for screens (PERF-001), worst-of-n for cold start and restart — never a mean.",
-   "environment": "every result names the build, device, Android version, data set and network (reference device and profile from HO-NFR-04).",
+   "environment": "every result names the build, device, Android version, data set and network (reference_phone).",
    "field": "not applicable as real-user monitoring: no telemetry by design (privacy); no Play console in version 1 (GitHub Releases, ADR-0007), so there is no field crash / ANR / start-up data; lab passes on the reference device and the local logs are the release evidence (Play vitals only if the app is ever published there).",
    "repeatable": "warm-up 1 run discarded, then 5 opens (PERF-001), 3 cold starts (PERF-004), 5 kill restarts (REL-005), 20 runs per API operation (latency budget); allowed variance between releases ±10 % before a result is called a regression.",
    "as_defined": "each result is computed exactly as its register metric says (unit, percentile, window, measuring point) — the evaluation report quotes the metric text next to the number."
@@ -1651,7 +1668,7 @@
   "downstream": "System Architecture (checklist 02), Database (design/db — inputs §7, §14, topology), Back end (design/backend — inputs quality_goals, latency_budget, runtime, async), Security (design/security), Integration (design/integration), Deployment (checklist 10), Observability (checklist 11), Test Plan (pre-implementation stage 4), the RTM.",
   "targets": {
    "numbers": "performance (PERF-001…004, latency budgets), reliability (REL-001…007), capacity (CAP-001…003) each carry a written number — performance_capacity_2026_12, reliability_2026_12.",
-   "tools": "per target: verification_2026_12.measurement.tools + percentiles + environment; open: the start-up / frame tool (NFR-P3) and the reference device (HO-NFR-04).",
+   "tools": "per target: verification_2026_12.measurement.tools + percentiles + environment; the reference device is named (reference_phone); open: the start-up / frame tool (NFR-P3).",
    "nine": "all nine ISO/IEC 25010 characteristics dispositioned (overview_2026_12.quality_model; safety NA with reason).",
    "traced": "need → NFR → design traced (record rationale, back-end inputs, DB inputs); NFR → test by prefix routing (5_verification_matrix); the RTM has no NFR rows yet — HO-NFR-02.",
    "feasible": "proven: DB query times (P8), WAL single writer; not proven: cold start ≤ 3.5 s with the embedded engine — HO-NFR-03.",

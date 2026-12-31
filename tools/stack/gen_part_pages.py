@@ -17,6 +17,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import check_library_changes as changes
 import gen_library_marks as marks
 import gen_library_options as others
+import part_trials
 
 ME, OUT = "tools/stack/gen_part_pages.py", changes.IN_USE
 TRIALS = "docs/stack/trials.json"
@@ -104,8 +105,9 @@ def marks_reason(number):
     return marks.load(marks.HAND)["without_marks"].get(number, "")
 
 
-def problems(register, wanted, stored, answers, by_hand):
-    out = [f"{name}: its page does not fit the records; run {ME}" for name in wanted if stored["parts"].get(name) != wanted[name]]
+def problems(register, wanted, stored, answers, by_hand, trials):
+    out = part_trials.gaps(register, trials)
+    out += [f"{name}: its page does not fit the records; run {ME}" for name in wanted if stored["parts"].get(name) != wanted[name]]
     out += [f"{name}: has a page, but the register does not name it" for name in stored["parts"].keys() - wanted.keys()]
     out += [f"{name}: stands in both files of pages" for name in stored["parts"].keys() & by_hand["parts"].keys()]
     book, asked = answers | {"parts": stored["parts"] | by_hand["parts"]}, changes.kit_points()
@@ -117,7 +119,8 @@ def problems(register, wanted, stored, answers, by_hand):
 
 def main(argv):
     register, matrix, hand, given, answers, by_hand, stored = (marks.load(n) for n in (marks.REGISTER, others.MATRIX, others.HAND, marks.OUT, changes.ANSWERS, changes.PAGES, OUT))
-    wanted = pages(register, matrix, hand, given, answers, by_hand, stored, marks.load(TRIALS))
+    trials = marks.load(TRIALS)
+    wanted = pages(register, matrix, hand, given, answers, by_hand, stored, trials)
     if argv[:1] == ["--sign"]:
         name, day, by = argv[1:4]
         for part in register["components"]:
@@ -127,7 +130,7 @@ def main(argv):
     if argv != ["--check"]:
         (marks.ROOT / OUT).write_text(json.dumps(stored | {"parts": wanted}, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
         stored = marks.load(OUT)
-    found = problems(register, wanted, stored, answers, by_hand)
+    found = problems(register, wanted, stored, answers, by_hand, trials)
     print(*found, sep="\n", end="\n" if found else "")
     waiting = sorted({p for k in answers["kinds"].values() for p in k.get("waiting", {})} | answers["waiting"].keys())
     print(f"part pages: {len(stored['parts'])} written and {len(by_hand['parts'])} by hand, {len(found)} problem(s); waiting for other lines: {', '.join(waiting)}")

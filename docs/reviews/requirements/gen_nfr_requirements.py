@@ -19,7 +19,7 @@ ROOT = pathlib.Path(__file__).resolve().parents[3]
 SRC = ROOT / "design/nfr/nfr-design.json"
 LOCK = ROOT / "design/nfr/lock-record.json"
 OUT = ROOT / "docs/planning/non-functional-requirements.json"
-VERSION = "0.3.1-dev.7+app-size-budget"
+VERSION = "0.3.1-dev.8+reference-phone-named"
 DATE = "2026-12-27"
 OWNER_ROLE = {
     "PM": "the Developer (product role; drafted by Claude)",
@@ -233,7 +233,8 @@ def build():
     a(f"- **Device, network and data:** {ov['context_of_use']}")
     a(f"- **Per call (loopback):** {perf['response_time']['api']}")
     a(f"- **Screens and start:** {perf['response_time']['screen']} {perf['response_time']['cold_start']}")
-    a("- **Reference phone model:** not yet named — the Developer's phone model is asked (design handoff HO-NFR-04); every device target names \"reference device\" until then.")
+    phone = rt.load(SRC)["reference_phone"]
+    a(f"- **Reference phone:** {phone['model']}, Android {phone['android']}, {phone['processor']}, {phone['memory']}; {phone['why']}. Every device target that says \"reference device\" means this phone. Network for fetch timings: {phone['network_for_fetch_timings']}.")
     a("")
     a("## 6. Trade-offs decided")
     a("")

@@ -23,7 +23,7 @@ def files():
 
 def told(files):
     register, answers, by_hand, stored = files[0], *files[4:7]
-    return tool.problems(register, tool.pages(*files), stored, answers, by_hand)
+    return tool.problems(register, tool.pages(*files), stored, answers, by_hand, files[7])
 
 
 def part(files, number):

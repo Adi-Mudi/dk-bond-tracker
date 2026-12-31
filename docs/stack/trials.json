@@ -2,15 +2,15 @@
  "id": "library-trials",
  "title": "Trials: each part of the app beside its best other option",
  "version": "0.1.0",
- "versionStage": "dev.2",
- "versionNote": "all-trials-done",
+ "versionStage": "dev.3",
+ "versionNote": "slowest-frames-and-strict-check",
  "status": "in use",
  "updatedOn": "2026-12-31",
  "date": "2026-12-31",
  "owner": "Claude (tech lead)",
- "how": "One small app, made new for each option: without the part, with our part, with its best other option of docs/stack/decision-matrix.json. Release build with R8; Android 16 on the emulator of GitHub; one start to warm up, then five. start_ms: am start -W from a stopped app. use_ms: the real job once. frame_ms: the middle of all frames while a list of 1000 rows scrolls for 6 seconds, frame_90_ms: nine of ten frames are faster. Python parts: python_load_ms and python_use_ms are taken inside Python. Size: the app file for arm64; the packer of Python needs at least one package, so the app without the part carries the small package idna (about 0.07 MB).",
- "limits": "The emulator draws without a graphics chip, so its times only compare the options of one job with each other. The empty app alone started in 1193 to 1687 ms on the different machines, and options of one job differ by up to 211 ms without a reason in the part: a smaller difference says nothing. Falcon did not start: it imports wsgiref, which the Python inside the app does not have; its times are those of the fault. auto_route did not come to its end once, at the start that warms up; its five measured starts are good. The limits of design/nfr/nfr-design.json are measured on the phone (docs/stack/engine-spike.json).",
- "where": "branch library-trials at 06a7a802261169f7160c73984dd468e5f7dfa042 and cb353fe47c3fb00b5eeef65b82329488f7637dfe (routing, framework, lock), never merged, deleted afterwards; runs 52867951266 and 52880365888",
+ "how": "One small app, made new for each option: without the part, with our part, with its best other option of docs/stack/decision-matrix.json. Release build with R8; Android 16 on the emulator of GitHub; one start to warm up, then five. start_ms: am start -W from a stopped app. use_ms: the real job once. frame_ms: the middle of all frames while a list of 1000 rows scrolls for 6 seconds, frame_90_ms: nine of ten frames are faster, frame_99_ms: 99 of 100. Python parts: python_load_ms and python_use_ms are taken inside Python. Size: the app file for arm64; the packer of Python needs at least one package, so the app without the part carries the small package idna (about 0.07 MB).",
+ "limits": "The emulator draws without a graphics chip, so its times only compare the options of one job with each other. The empty app alone started in 1193 to 1687 ms on the different machines, and options of one job differ by up to 211 ms without a reason in the part: a smaller difference says nothing. Falcon did not start: it imports wsgiref, which the Python inside the app does not have; its times are those of the fault. auto_route did not come to its end once, at the start that warms up; its five measured starts are good. The limits of design/nfr/nfr-design.json are measured on the phone (docs/stack/engine-spike.json). The slowest frames (frame_99_ms: 99 of 100 frames are faster) took 76 to 130 ms there, in 12 of 39 apps longer than the 100 ms of NFR-CAP-003, also in apps without the part; without a graphics chip this says nothing about the phone.",
+ "where": "branch library-trials at 06a7a802261169f7160c73984dd468e5f7dfa042 and cb353fe47c3fb00b5eeef65b82329488f7637dfe (routing, framework, lock), never merged, deleted when line 14 is closed; runs 52867951266 and 52880365888",
  "open": {},
  "tried_elsewhere": {
   "ST-01": {
@@ -141,6 +141,16 @@
       ],
       "middle": 73.67
      },
+     "frame_99_ms": {
+      "five": [
+       96.198,
+       150.166,
+       95.342,
+       99.015,
+       89.544
+      ],
+      "middle": 96.2
+     },
      "memory_mb": {
       "five": [
        191.0,
@@ -201,6 +211,16 @@
        67.416
       ],
       "middle": 70.84
+     },
+     "frame_99_ms": {
+      "five": [
+       109.778,
+       93.004,
+       116.36,
+       93.627,
+       90.337
+      ],
+      "middle": 93.63
      },
      "memory_mb": {
       "five": [
@@ -267,6 +287,16 @@
        66.696
       ],
       "middle": 66.81
+     },
+     "frame_99_ms": {
+      "five": [
+       100.721,
+       96.324,
+       101.793,
+       89.276,
+       89.073
+      ],
+      "middle": 96.32
      },
      "memory_mb": {
       "five": [
@@ -343,6 +373,16 @@
       ],
       "middle": 63.01
      },
+     "frame_99_ms": {
+      "five": [
+       86.979,
+       103.79,
+       85.73,
+       92.875,
+       90.293
+      ],
+      "middle": 90.29
+     },
      "memory_mb": {
       "five": [
        191.0,
@@ -403,6 +443,16 @@
        60.6
       ],
       "middle": 59.65
+     },
+     "frame_99_ms": {
+      "five": [
+       83.182,
+       76.969,
+       83.228,
+       69.708,
+       82.589
+      ],
+      "middle": 82.59
      },
      "memory_mb": {
       "five": [
@@ -469,6 +519,16 @@
        56.395
       ],
       "middle": 56.4
+     },
+     "frame_99_ms": {
+      "five": [
+       84.05,
+       88.807,
+       77.987,
+       69.539,
+       79.525
+      ],
+      "middle": 79.53
      },
      "memory_mb": {
       "five": [
@@ -547,6 +607,16 @@
       ],
       "middle": 84.86
      },
+     "frame_99_ms": {
+      "five": [
+       138.993,
+       107.707,
+       112.686,
+       124.388,
+       136.062
+      ],
+      "middle": 124.39
+     },
      "memory_mb": {
       "five": [
        196.0,
@@ -607,6 +677,16 @@
        81.846
       ],
       "middle": 79.3
+     },
+     "frame_99_ms": {
+      "five": [
+       113.38,
+       108.243,
+       92.483,
+       111.236,
+       114.468
+      ],
+      "middle": 111.24
      },
      "memory_mb": {
       "five": [
@@ -673,6 +753,16 @@
        85.212
       ],
       "middle": 80.47
+     },
+     "frame_99_ms": {
+      "five": [
+       128.143,
+       115.846,
+       100.13,
+       103.391,
+       102.063
+      ],
+      "middle": 103.39
      },
      "memory_mb": {
       "five": [
@@ -749,6 +839,16 @@
       ],
       "middle": 58.1
      },
+     "frame_99_ms": {
+      "five": [
+       81.762,
+       81.157,
+       84.106,
+       84.361,
+       79.15
+      ],
+      "middle": 81.76
+     },
      "memory_mb": {
       "five": [
        191.0,
@@ -809,6 +909,16 @@
        60.606
       ],
       "middle": 57.63
+     },
+     "frame_99_ms": {
+      "five": [
+       91.251,
+       86.46,
+       81.759,
+       79.673,
+       78.779
+      ],
+      "middle": 81.76
      },
      "memory_mb": {
       "five": [
@@ -873,6 +983,16 @@
        60.403
       ],
       "middle": 58.75
+     },
+     "frame_99_ms": {
+      "five": [
+       77.018,
+       81.279,
+       84.562,
+       84.216,
+       77.821
+      ],
+      "middle": 81.28
      },
      "memory_mb": {
       "five": [
@@ -949,6 +1069,16 @@
       ],
       "middle": 59.86
      },
+     "frame_99_ms": {
+      "five": [
+       90.479,
+       84.796,
+       115.682,
+       83.266,
+       90.726
+      ],
+      "middle": 90.48
+     },
      "memory_mb": {
       "five": [
        192.0,
@@ -1010,6 +1140,16 @@
        60.634
       ],
       "middle": 61.03
+     },
+     "frame_99_ms": {
+      "five": [
+       97.82,
+       111.503,
+       87.909,
+       91.302,
+       85.239
+      ],
+      "middle": 91.3
      },
      "memory_mb": {
       "five": [
@@ -1074,6 +1214,16 @@
        60.517
       ],
       "middle": 60.52
+     },
+     "frame_99_ms": {
+      "five": [
+       79.119,
+       93.723,
+       90.928,
+       83.768,
+       97.843
+      ],
+      "middle": 90.93
      },
      "memory_mb": {
       "five": [
@@ -1150,6 +1300,16 @@
       ],
       "middle": 57.93
      },
+     "frame_99_ms": {
+      "five": [
+       95.728,
+       79.122,
+       103.403,
+       70.379,
+       80.344
+      ],
+      "middle": 80.34
+     },
      "memory_mb": {
       "five": [
        190.0,
@@ -1210,6 +1370,16 @@
        63.567
       ],
       "middle": 63.57
+     },
+     "frame_99_ms": {
+      "five": [
+       178.82,
+       129.498,
+       86.139,
+       100.649,
+       158.792
+      ],
+      "middle": 129.5
      },
      "memory_mb": {
       "five": [
@@ -1274,6 +1444,16 @@
        61.111
       ],
       "middle": 62.0
+     },
+     "frame_99_ms": {
+      "five": [
+       139.151,
+       108.341,
+       103.037,
+       191.767,
+       96.251
+      ],
+      "middle": 108.34
      },
      "memory_mb": {
       "five": [
@@ -1350,6 +1530,16 @@
       ],
       "middle": 56.04
      },
+     "frame_99_ms": {
+      "five": [
+       104.92,
+       76.848,
+       74.207,
+       90.83,
+       97.209
+      ],
+      "middle": 90.83
+     },
      "memory_mb": {
       "five": [
        190.0,
@@ -1410,6 +1600,16 @@
        53.708
       ],
       "middle": 54.75
+     },
+     "frame_99_ms": {
+      "five": [
+       77.389,
+       74.044,
+       75.256,
+       75.766,
+       82.227
+      ],
+      "middle": 75.77
      },
      "memory_mb": {
       "five": [
@@ -1474,6 +1674,16 @@
        55.553
       ],
       "middle": 56.77
+     },
+     "frame_99_ms": {
+      "five": [
+       84.222,
+       80.483,
+       89.879,
+       85.566,
+       72.117
+      ],
+      "middle": 84.22
      },
      "memory_mb": {
       "five": [
@@ -1550,6 +1760,16 @@
       ],
       "middle": 72.28
      },
+     "frame_99_ms": {
+      "five": [
+       116.287,
+       127.44,
+       106.384,
+       83.442,
+       134.679
+      ],
+      "middle": 116.29
+     },
      "memory_mb": {
       "five": [
        191.0,
@@ -1610,6 +1830,16 @@
        77.137
       ],
       "middle": 77.14
+     },
+     "frame_99_ms": {
+      "five": [
+       103.826,
+       106.008,
+       103.118,
+       106.543,
+       103.589
+      ],
+      "middle": 103.83
      },
      "memory_mb": {
       "five": [
@@ -1676,6 +1906,16 @@
        73.948
       ],
       "middle": 75.28
+     },
+     "frame_99_ms": {
+      "five": [
+       112.827,
+       88.528,
+       99.708,
+       121.728,
+       101.233
+      ],
+      "middle": 101.23
      },
      "memory_mb": {
       "five": [
@@ -1753,6 +1993,16 @@
       ],
       "middle": 69.31
      },
+     "frame_99_ms": {
+      "five": [
+       105.326,
+       123.222,
+       124.938,
+       92.629,
+       95.978
+      ],
+      "middle": 105.33
+     },
      "memory_mb": {
       "five": [
        191.0,
@@ -1769,7 +2019,10 @@
     },
     {
      "option": "fonts_files",
-     "packages": [],
+     "packages": [
+      "Inter 4.001",
+      "JetBrains Mono 2.211"
+     ],
      "apk_arm64_bytes": 16712876,
      "apk_x64_bytes": 18155190,
      "start_ms": {
@@ -1811,6 +2064,16 @@
        75.58
       ],
       "middle": 68.39
+     },
+     "frame_99_ms": {
+      "five": [
+       94.763,
+       98.349,
+       96.664,
+       86.756,
+       104.943
+      ],
+      "middle": 96.66
      },
      "memory_mb": {
       "five": [
@@ -1877,6 +2140,16 @@
        71.471
       ],
       "middle": 71.15
+     },
+     "frame_99_ms": {
+      "five": [
+       99.913,
+       117.64,
+       104.076,
+       94.462,
+       99.447
+      ],
+      "middle": 99.91
      },
      "memory_mb": {
       "five": [
@@ -1956,6 +2229,16 @@
        69.418
       ],
       "middle": 67.5
+     },
+     "frame_99_ms": {
+      "five": [
+       97.762,
+       132.557,
+       98.201,
+       92.766,
+       86.156
+      ],
+      "middle": 97.76
      },
      "memory_mb": {
       "five": [
@@ -2039,6 +2322,16 @@
        67.66
       ],
       "middle": 65.21
+     },
+     "frame_99_ms": {
+      "five": [
+       81.475,
+       105.588,
+       95.686,
+       105.596,
+       84.609
+      ],
+      "middle": 95.69
      },
      "memory_mb": {
       "five": [
@@ -2127,6 +2420,16 @@
        70.709
       ],
       "middle": 70.71
+     },
+     "frame_99_ms": {
+      "five": [
+       84.602,
+       97.909,
+       96.521,
+       92.442,
+       102.858
+      ],
+      "middle": 96.52
      },
      "memory_mb": {
       "five": [
@@ -2228,6 +2531,16 @@
       ],
       "middle": 73.16
      },
+     "frame_99_ms": {
+      "five": [
+       93.051,
+       115.527,
+       120.418,
+       112.595,
+       91.46
+      ],
+      "middle": 112.59
+     },
      "memory_mb": {
       "five": [
        200.0,
@@ -2311,6 +2624,16 @@
        72.377
       ],
       "middle": 72.48
+     },
+     "frame_99_ms": {
+      "five": [
+       88.631,
+       109.865,
+       106.093,
+       111.479,
+       88.481
+      ],
+      "middle": 106.09
      },
      "memory_mb": {
       "five": [
@@ -2400,6 +2723,16 @@
        72.628
       ],
       "middle": 72.63
+     },
+     "frame_99_ms": {
+      "five": [
+       84.874,
+       110.42,
+       105.498,
+       114.034,
+       95.039
+      ],
+      "middle": 105.5
      },
      "memory_mb": {
       "five": [
@@ -2502,6 +2835,16 @@
       ],
       "middle": 66.89
      },
+     "frame_99_ms": {
+      "five": [
+       103.736,
+       92.848,
+       87.889,
+       83.13,
+       95.855
+      ],
+      "middle": 92.85
+     },
      "memory_mb": {
       "five": [
        200.0,
@@ -2586,6 +2929,16 @@
        65.669
       ],
       "middle": 68.31
+     },
+     "frame_99_ms": {
+      "five": [
+       86.505,
+       91.675,
+       98.414,
+       102.826,
+       78.007
+      ],
+      "middle": 91.67
      },
      "memory_mb": {
       "five": [
@@ -2675,6 +3028,16 @@
        66.363
       ],
       "middle": 65.2
+     },
+     "frame_99_ms": {
+      "five": [
+       87.256,
+       97.972,
+       72.944,
+       86.182,
+       93.665
+      ],
+      "middle": 87.26
      },
      "memory_mb": {
       "five": [
@@ -2775,6 +3138,16 @@
       ],
       "middle": 75.03
      },
+     "frame_99_ms": {
+      "five": [
+       103.629,
+       90.631,
+       99.682,
+       130.054,
+       91.312
+      ],
+      "middle": 99.68
+     },
      "memory_mb": {
       "five": [
        201.0,
@@ -2857,6 +3230,16 @@
        75.096
       ],
       "middle": 67.89
+     },
+     "frame_99_ms": {
+      "five": [
+       86.424,
+       85.496,
+       104.88,
+       88.101,
+       89.026
+      ],
+      "middle": 88.1
      },
      "memory_mb": {
       "five": [
@@ -2946,6 +3329,16 @@
       ],
       "middle": 68.58
      },
+     "frame_99_ms": {
+      "five": [
+       89.18,
+       88.587,
+       90.548,
+       80.823,
+       103.935
+      ],
+      "middle": 89.18
+     },
      "memory_mb": {
       "five": [
        210.0,
@@ -2985,7 +3378,8 @@
      "debug_said": "{\"load_ms\": 110.2, \"use_ms\": 11.1, \"said\": \"350 mistakes found\", \"debugger_stopped_at\": \"trial.py:15\", \"profiler_calls\": 65277}",
      "picture": true
     }
-   ]
+   ],
+   "left": "openapi-schema-validator left the app on 2026-12-31, docs/adr/0062-own-code-in-place-of-four-parts.json"
   }
  ]
 }
