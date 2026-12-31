@@ -603,6 +603,8 @@ void main() {
       whole: false,
       still: false,
     );
+    // No answer ever comes: the clocks of the four questions run out.
+    await tester.pump(const Duration(seconds: 31));
   });
 
   testWidgets('FEAT242 XC21 TC88 the picture months_box', (tester) async {
