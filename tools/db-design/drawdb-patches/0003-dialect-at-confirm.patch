@@ -1,0 +1,103 @@
+From 674789f0763a0fd3a68005256d33762232437030 Mon Sep 17 00:00:00 2001
+From: Adi-Mudi <288925325+Adi-Mudi@users.noreply.github.com>
+Date: Wed, 9 Dec 2026 08:39:20 +0530
+Subject: [PATCH 3/3] fix: dialect check at confirm time for import round-trip
+
+---
+ .../EditorHeader/Modal/ImportDiagram.jsx      | 17 +++-----------
+ .../components/EditorHeader/Modal/Modal.jsx   | 22 +++++++++++++------
+ 2 files changed, 18 insertions(+), 21 deletions(-)
+
+diff --git a/apps/gui/src/components/EditorHeader/Modal/ImportDiagram.jsx b/apps/gui/src/components/EditorHeader/Modal/ImportDiagram.jsx
+index 12074ae..c931085 100644
+--- a/apps/gui/src/components/EditorHeader/Modal/ImportDiagram.jsx
++++ b/apps/gui/src/components/EditorHeader/Modal/ImportDiagram.jsx
+@@ -8,7 +8,7 @@ import { fromDBML } from "@drawdb-mcp/diagram-core";
+ export default function ImportDiagram({ setImportData, error, setError, importFrom }) {
+   const { areas } = useAreas();
+   const { notes } = useNotes();
+-  const { tables, relationships, database } = useDiagram();
++  const { tables, relationships } = useDiagram();
+   const { types } = useTypes();
+   const { enums } = useEnums();
+   const { t } = useTranslation();
+@@ -58,14 +58,6 @@ export default function ImportDiagram({ setImportData, error, setError, importFr
+       jsonObject.database = DB.GENERIC;
+     }
+ 
+-    if (jsonObject.database !== database) {
+-      setError({
+-        type: STATUS.ERROR,
+-        message: "The imported diagram and the open diagram don't use matching databases.",
+-      });
+-      return;
+-    }
+-
+     let ok = true;
+     jsonObject.relationships.forEach((rel) => {
+       const startTable = jsonObject.tables.find((t) => t.id === rel.startTableId);
+@@ -111,11 +103,8 @@ export default function ImportDiagram({ setImportData, error, setError, importFr
+   };
+ 
+   /**
+-   * DBML NAMES NO DIALECT — `fromDBML` returns no `database` key at all — so the
+-   * import lands under the CURRENT diagram's dialect: `Modal.jsx`'s
+-   * `overwriteDiagram` keys `resolveEnumsTypes` and its DOC op off `database`
+-   * and never calls `setDatabase`. Hence no `jsonObject.database !== database`
+-   * check on this path: there is nothing to compare.
++   * DBML NAMES NO DIALECT — `fromDBML` returns no `database` key at all — so
++   * `overwriteDiagram` in ./Modal.jsx lands it under the CURRENT diagram's dialect.
+    *
+    * SAME SEMANTICS AS THE MCP TOOL, deliberately: `import_dbml`
+    * (apps/backend/src/mcp/primitives/essential/tools/import-dbml.tool.ts) fills
+diff --git a/apps/gui/src/components/EditorHeader/Modal/Modal.jsx b/apps/gui/src/components/EditorHeader/Modal/Modal.jsx
+index b47530a..7d7651b 100644
+--- a/apps/gui/src/components/EditorHeader/Modal/Modal.jsx
++++ b/apps/gui/src/components/EditorHeader/Modal/Modal.jsx
+@@ -79,7 +79,14 @@ export default function Modal({
+   const { t, i18n } = useTranslation();
+   // The collection VALUES are read as well as written: the DOC ops below ship
+   // all seven keys, including the ones a given import path does not touch.
+-  const { tables, relationships, setTables, setRelationships, database } = useDiagram();
++  const {
++    tables,
++    relationships,
++    setTables,
++    setRelationships,
++    database,
++    setDatabase,
++  } = useDiagram();
+   const { notes, setNotes } = useNotes();
+   const { areas, setAreas } = useAreas();
+   const { types, setTypes } = useTypes();
+@@ -173,20 +180,21 @@ export default function Modal({
+     // modal's own banner warns as much) and the collections above already
+     // replace-or-empty the same way.
+     //
+-    // Keyed off the CURRENT `database`, which is the only dialect this path can
+-    // target: `ImportDiagram.jsx` refuses a JSON/DDB file whose database does not
+-    // match the open diagram's.
+-    const { enums: nextEnums, types: nextTypes } = resolveEnumsTypes(database, importData);
++    // A JSON/DDB file carries its own dialect, and the open diagram takes it on
++    // here at confirm time. A DBML file names none, so it keeps the open diagram's.
++    const target = importData.database ?? database;
++    if (target !== database) setDatabase(target);
++    const { enums: nextEnums, types: nextTypes } = resolveEnumsTypes(target, importData);
+     // AND THE DBML ASYMMETRY IS CLOSED. A DBML file names no dialect, so it lands
+     // under the OPEN diagram's — and a dialect without enum support drops the
+     // file's `enum` blocks on the way in. The MCP tool doing the same import
+     // (`import_dbml`) has always reported that as a warning; this path was the one
+     // place it happened in silence. One toast per import, never one per enum.
+-    warnDroppedEnums(importData.enums, nextEnums, databases[database].name);
++    warnDroppedEnums(importData.enums, nextEnums, databases[target].name);
+     setEnums(nextEnums);
+     setTypes(nextTypes);
+     submitDocument({
+-      database,
++      database: target,
+       tables: nextTables,
+       relationships: nextRelationships,
+       areas: nextAreas,
+-- 
+2.53.0
+
