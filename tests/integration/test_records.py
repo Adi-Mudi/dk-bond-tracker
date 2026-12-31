@@ -44,8 +44,10 @@ def patch_of(path, line="+x"):
 def record_of(group, tracked):
     """A changed record of this group, with a changed line that counts."""
     one = next(f for f in tracked if records.fits(f, group["one_of"]))
-    line = "+| FEAT-242.TC-1 | x | refused with 401 |"
-    return one, patch_of(one, "+    expect(page, findsNothing);" if "journeys_test" in one or "app_lock_test" in one else line)
+    line = "+| FEAT-242.TC-1 | x | refused with 401, exported |"
+    return one, patch_of(
+        one, "+    expect(page, findsNothing);" if "journeys_test" in one or "app_lock_test" in one else line
+    )
 
 
 def test_the_rule_file_fits_the_project(tracked):
@@ -96,7 +98,7 @@ DOORS = "apps/backend/tests/test_feat118_every_door.py"
 
 def access_gaps(code, record, test, line):
     found = gaps([code, record, test], patch=patch_of(code) + patch_of(record) + patch_of(test, line))
-    return [gap for gap in found if "access-" in gap]
+    return [gap for gap in found if "the access record" in gap]
 
 
 @pytest.mark.parametrize(
@@ -113,6 +115,20 @@ def test_only_the_refusal_of_that_very_door_counts(record, test, line):
     """Any raises( and the refusal of another door say nothing about the key between app and engine."""
     assert access_gaps(NONCE, record, test, line)
     assert access_gaps(NONCE, ROLES, DOORS, '+    assert answer.json["code"] == "authRequired"') == []
+
+
+@pytest.mark.parametrize(
+    ("test", "line", "good"),
+    [
+        ("apps/frontend/test/features/goals/goals_test.dart", "+// no permission here", False),
+        ("tests/integration/test_built_app.py", "+    x = 1  # permission", False),
+        ("tests/integration/test_built_app.py", '+        ([*GOOD, ("uses-permission", "camera")], "x"),', True),
+        ("tests/integration/test_contract_lists.py", '+    <application android:usesCleartextTraffic="true"/>', True),
+    ],
+)
+def test_the_permissions_of_android_ask_for_the_look_into_the_app(test, line, good):
+    manifest = "apps/frontend/android/app/src/main/AndroidManifest.xml"
+    assert (access_gaps(manifest, ROLES, test, line) == []) is good
 
 
 def test_a_release_merged_by_a_person_ends_the_list_too(monkeypatch):
@@ -161,24 +177,21 @@ def test_a_changed_contract_is_visible():
 def test_the_nonce_needs_a_test_that_shows_the_refusal():
     code, design, test = (
         "apps/backend/src/shared/http/nonce.py",
-        "design/security/risks.json",
-        "apps/backend/tests/test_x.py",
+        "design/security/roles.json",
+        "apps/backend/tests/test_engine_start.py",
     )
     patch = patch_of(code)
-    assert any(
-        "shows the refusal" in one or "show the refusal" in one
-        for one in gaps([code, design, test], patch=patch + patch_of(test, "+    x = 1"))
-    )
+    assert any("gets 401" in one for one in gaps([code, design, test], patch=patch + patch_of(test, "+    x = 1")))
     assert (
         gaps(
             [code, design, "docs/adr/x.json", test],
-            patch=patch + patch_of(test, "+    assert answer.status_code == 403"),
+            patch=patch + patch_of(test, "+    assert answer.status_code == 401"),
         )
         == []
     )
     assert gaps(
         [code, "docs/adr/x.json", "docs/security/supply-chain.json", test],
-        patch=patch + patch_of(test, "+    assert code == 403"),
+        patch=patch + patch_of(test, "+    assert code == 401"),
     )
 
 
