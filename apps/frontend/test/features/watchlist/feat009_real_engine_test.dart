@@ -166,6 +166,7 @@ void main() {
     await ask(tester, unknown, find.text('Not Found'));
     await tester.runAsync(() async {
       await real.stop();
+      await real.engine.newLock(real.folder); // as at each start
       await real.launch({
         'DKBT_DATA_DIR': real.folder.path,
         'DKBT_PORT': '${real.port}',
