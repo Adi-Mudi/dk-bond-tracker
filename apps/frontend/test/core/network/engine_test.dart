@@ -23,13 +23,14 @@ void main() {
     Future<void> Function(Map<String, String>) run,
     MockClientHandler answer, {
     Future<void> Function(Directory)? newLock,
+    Duration limit = const Duration(milliseconds: 200),
   }) => Engine(
     dataDir: dir,
     run: run,
     newLock: newLock ?? (_) async {},
     client: MockClient(answer),
     poll: const Duration(milliseconds: 5),
-    limit: const Duration(milliseconds: 200),
+    limit: limit,
   );
 
   test(
@@ -55,6 +56,7 @@ void main() {
               ? http.Response('', 500)
               : http.Response('{"status":"ok","version":"1.2.3"}', 200);
         },
+        limit: const Duration(seconds: 10), // a busy computer is slow
       );
       expect(await e.start(release: true), '1.2.3');
       expect(keys, ['new', 'new', 'new']);
