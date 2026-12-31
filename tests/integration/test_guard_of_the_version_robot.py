@@ -21,6 +21,7 @@ BEFORE = {
 }
 AFTER = {"version": "1.0.2", "versionNote": "y", "updatedOn": "2026-12-31", "allow": ["read"], "ask": True}
 MORE = {**AFTER, "allow": ["read", "write"]}
+LINK = object()  # the file is replaced by a link to another one
 TWICE = json.dumps(AFTER, indent=1).replace('"ask": true', '"ask": true,\n "allow": ["all"]')
 
 
@@ -46,7 +47,11 @@ def pull(tmp_path):
         git("commit", "-m", "chore: begin")
         git("switch", "-qc", "pull")
         for who, name, content in commits:
-            write(name, content)
+            if content is LINK:
+                (tmp_path / name).unlink()
+                (tmp_path / name).symlink_to("README.md")
+            else:
+                write(name, content)
             if mode:
                 (tmp_path / name).chmod(mode)
             git("add", "-A")
@@ -111,3 +116,18 @@ def test_a_line_of_its_own_in_the_merge_needs_the_yes(pull):
 
 def test_another_file_mode_needs_the_yes(pull):
     assert pull((ROBOT, FILE, AFTER), mode=0o755) == 1
+
+
+@pytest.mark.parametrize("who", [PERSON, ROBOT], ids=["a person", "the robot"])
+@pytest.mark.parametrize("name", ["AGENTS.md", FILE])
+def test_a_guarded_file_that_becomes_a_link_needs_the_yes(pull, who, name):
+    assert pull((who, name, LINK)) == 1
+
+
+@pytest.mark.parametrize("name", ["prüfung.yml", 'a"b.yml', "two words.yml"])
+def test_a_special_letter_hides_no_workflow(pull, name):
+    assert pull((PERSON, f".github/workflows/{name}", "on: push\n")) == 1
+
+
+def test_a_plain_file_with_a_special_letter_passes(pull):
+    assert pull((PERSON, "docs/prüfung.md", "a word\n")) == 0

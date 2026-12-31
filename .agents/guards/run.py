@@ -169,6 +169,11 @@ def git(root: Path, *args: str, check: bool = True) -> str:
     return r.stdout
 
 
+def plain(name: str) -> str:
+    """git writes a name with special letters in quotes and numbers; here it is the real name."""
+    return name[1:-1].encode().decode("unicode_escape").encode("latin-1").decode("utf-8", "replace") if name.startswith('"') else name
+
+
 def added_lines(diff: str) -> list[tuple[str, str]]:
     out, path = [], ""
     for line in diff.splitlines():
@@ -186,8 +191,8 @@ def list_texts(root: Path, paths: list[str], before: str, after: str) -> dict:
 
 
 def change_event(root: Path, status: list[str], diff: str, message: str = "", before: str = "HEAD", after: str = "") -> dict:
-    pick = lambda codes: [s.split("\t", 1)[1] for s in status if s[:1] in codes]  # noqa: E731
-    return {"kind": "change", "paths": pick("AM"), "new_files": pick("A"), "deleted": pick("D"), "added": added_lines(diff), "message": message,
+    pick = lambda codes: [plain(s.split("\t", 1)[1]) for s in status if s[:1] in codes]  # noqa: E731
+    return {"kind": "change", "paths": pick("AMT"), "new_files": pick("A"), "deleted": pick("D"), "added": added_lines(diff), "message": message,
             "lists": list_texts(root, pick("M"), before, after)}
 
 
