@@ -3,12 +3,14 @@ import os
 import time
 
 started = time.perf_counter()
-import trial
 
-read = time.perf_counter()
 try:
+    import trial
+
+    read = time.perf_counter()
     said = trial.use()
 except Exception as fault:
+    read = time.perf_counter()
     said = f"fault {type(fault).__name__}: {fault}"
 used = time.perf_counter()
 

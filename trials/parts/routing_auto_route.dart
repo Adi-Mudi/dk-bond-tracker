@@ -25,7 +25,7 @@ Future<String> use(BuildContext context) async {
   for (var i = 0; i < 10; i++) {
     final back = router.push(NamedRoute('detail', params: {'id': '$i'}));
     await Future<void>.delayed(const Duration(milliseconds: 400));
-    await router.maybePop();
+    router.pop();
     await back;
   }
   return router.currentPath;
