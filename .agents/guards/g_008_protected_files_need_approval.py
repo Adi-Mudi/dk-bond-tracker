@@ -16,4 +16,4 @@ def check(ev: dict, root: Path) -> list[str]:
     msg = ev.get("message", "")
     if ev["kind"] != "change" or not msg or re.search(r"^Approved-change: \S", msg, re.M) or ev.get("author", "") in BOTS:
         return []
-    return [f"{p} needs the Developer's approval" for p in ev["paths"] + ev["deleted"] if p.startswith(PROTECTED)]
+    return [f"{p} needs the Developer's approval" for p in ev["paths"] + ev["deleted"] if p.startswith(PROTECTED) and p not in ev.get("version_only", [])]

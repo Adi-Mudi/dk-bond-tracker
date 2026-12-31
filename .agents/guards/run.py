@@ -33,6 +33,8 @@ HERE = Path(__file__).resolve().parent
 VERSION = "1.0.0"
 AI_TRAILER = re.compile(r"^(Co-Authored-By: .*(Claude|Kimi|Gemini|AGY|OpenCode|noreply@anthropic\.com)|Generated with \[Claude Code\])", re.I | re.M)
 WRAPPERS = {"sudo", "env", "nice", "nohup", "command", "exec", "time", "xargs", "stdbuf"}
+ROBOT = "github-actions[bot] <41898282+github-actions[bot]@users.noreply.github.com>"   # release.yml signs the version commit with it
+VERSION_LINES = {"version", "versionStage", "versionNote", "updatedOn"}
 
 
 def strip_heredocs(text: str) -> str:
@@ -161,18 +163,26 @@ def read_targets(text: str) -> list[str]:
 
 
 def git(root: Path, *args: str, check: bool = True) -> str:
-    r = subprocess.run(["git", "-C", str(root), *args], capture_output=True, text=True, check=False)
+    r = subprocess.run(["git", "-C", str(root), *args], capture_output=True, check=False)   # bytes: text=True would make a line end of every return sign
     if check and r.returncode:
-        raise RuntimeError(f"git {' '.join(args)}: {r.stderr.strip()}")
-    return r.stdout
+        raise RuntimeError(f"git {' '.join(args)}: {r.stderr.decode('utf-8', 'replace').strip()}")
+    return r.stdout.decode("utf-8")
+
+
+def plain(name: str) -> str:
+    """git writes a name with special letters in quotes and numbers; here it is the real name."""
+    return name[1:-1].encode().decode("unicode_escape").encode("latin-1").decode("utf-8", "replace") if name.startswith('"') else name
 
 
 def added_lines(diff: str) -> list[tuple[str, str]]:
-    out, path = [], ""
-    for line in diff.splitlines():
-        if line.startswith("+++ "):
-            path = line[6:] if line.startswith("+++ b/") else ""
-        elif line.startswith("+") and not line.startswith("+++") and path:
+    out, path, head = [], "", False
+    for line in diff.split("\n"):   # only git's own line end; other signs belong to the text
+        if line.startswith(("diff --git ", "@@")):   # a line of a file begins with + or -, so these two are always git's own
+            head = line[0] == "d"
+        elif head and line.startswith("+++ "):
+            name = plain(line[4:].removesuffix("\t"))   # git ends a name with a space in it by a tab
+            path = name[2:] if name.startswith("b/") else ""
+        elif not head and line.startswith("+") and path:
             out.append((path, line[1:]))
     return out
 
@@ -184,14 +194,43 @@ def list_texts(root: Path, paths: list[str], before: str, after: str) -> dict:
 
 
 def change_event(root: Path, status: list[str], diff: str, message: str = "", before: str = "HEAD", after: str = "") -> dict:
-    pick = lambda codes: [s.split("\t", 1)[1] for s in status if s[:1] in codes]  # noqa: E731
-    return {"kind": "change", "paths": pick("AM"), "new_files": pick("A"), "deleted": pick("D"), "added": added_lines(diff), "message": message,
+    pick = lambda codes: [plain(s.split("\t", 1)[1]) for s in status if s[:1] in codes]  # noqa: E731
+    return {"kind": "change", "paths": pick("AMT"), "new_files": pick("A"), "deleted": pick("D"), "added": added_lines(diff), "message": message,
             "lists": list_texts(root, pick("M"), before, after)}
 
 
 def staged(root: Path, message: str = "") -> dict:
     status = git(root, "diff", "--cached", "--name-status", "--no-renames").splitlines()
     return change_event(root, status, git(root, "diff", "--cached", "--no-color", "--no-ext-diff", "-U0"), message)
+
+
+def without_version(text: str) -> str | None:
+    """A JSON record without its own version lines; None: not such a record. repr keeps true and 1 apart, tuples keep double keys."""
+    try:
+        record = json.loads(text, object_pairs_hook=tuple)
+    except ValueError:
+        return None
+    if not isinstance(record, tuple):
+        return None
+    return repr([(k, v) for k, v in record if not (k in VERSION_LINES and isinstance(v, str) and re.fullmatch(r"[\w.+-]{1,80}", v))])
+
+
+def only_version_lines(root: Path, base: str, merges: list[str], paths: list[str]) -> list[str]:
+    """The files in which the version robot changed nothing but the version lines. A name can be written by anybody, so the
+    name is not enough: every commit is the robot's, the only merge is GitHub's plain one, and all other lines are the same."""
+    authors = set(git(root, "log", "--no-merges", "--format=%an <%ae>", f"{base}..HEAD").splitlines())
+    if authors != {ROBOT} or merges != [git(root, "rev-parse", "HEAD").strip()]:
+        return []
+    if git(root, "merge-tree", "--write-tree", "HEAD^1", "HEAD^2", check=False).strip() != git(root, "rev-parse", "HEAD^{tree}").strip():
+        return []   # the merge has a line of its own
+    start, out = git(root, "merge-base", base, "HEAD").strip(), []
+    for path in paths:
+        if git(root, "diff", "--summary", start, "HEAD", "--", path).strip():
+            continue   # new, or another file mode
+        before, after = (without_version(git(root, "show", f"{at}:{path}", check=False)) for at in (start, "HEAD"))
+        if before is not None and before == after:
+            out.append(path)
+    return out
 
 
 def history(root: Path, base: str) -> list[dict]:
@@ -210,6 +249,7 @@ def history(root: Path, base: str) -> list[dict]:
         msgs = "\n".join(git(root, "show", "-s", "--format=%B", s) for s in git(root, "rev-list", f"{base}..HEAD").split())
         ev = change_event(root, status, git(root, "diff", "--no-color", "--no-ext-diff", "-U0", f"{base}...HEAD"), msgs,
                           git(root, "merge-base", base, "HEAD").strip(), "HEAD")
+        ev["version_only"] = only_version_lines(root, base, merges, ev["paths"])
         ev["commit"] = "whole change (" + ", ".join(m[:10] for m in merges) + " merged)"
         events.append(ev)
     return events
