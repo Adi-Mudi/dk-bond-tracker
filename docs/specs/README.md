@@ -29,6 +29,7 @@ This folder holds one feature spec per feature, `docs/specs/FEAT-NNN.json`, read
 11. **Content hash.** The header carries the SHA-256 of the body (everything after the header table). The lint recomputes it, so an edit without a new version is caught.
 12. **System features** (no screen: jobs, the engine) name the system actor and the trigger in the user story instead of a user role.
 13. **Two reading tests in every review (§10).** Stranger test: a person who was in no planning talk reads the goal and can say when the feature is finished. Completeness test: a developer or agent who has never seen this codebase can build the feature from the spec and pass every criterion without asking a question. A spec that fails either test is not approved.
+14. **Base first, then code.** The first code of a feature comes in a later commit than the approval of its spec (Status Approved), and only while all ten areas of `docs/reviews/design-gate/design-gate.json`, the requirements and `docs/build/foundation.json` say Frozen. `config/scripts/check_tracking.py` refuses anything else and names what is missing. Features that had begun on 2026-12-31 stand in `docs/build/tracking-baseline.json` (Developer 2026-12-31).
 
 ## 2. Metadata header
 
