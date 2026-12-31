@@ -2,10 +2,10 @@
   "id": "backend-auth-outline",
   "kind": "pass1_outline",
   "title": "Stage 5 · Auth & security — pass 1 outline (subtab 7 groups 1–2)",
-  "version": "1.0.5",
-  "versionNote": "owner-without-a-false-signature",
+  "version": "1.0.6",
+  "versionNote": "https-words-approved",
   "owner": "Claude (tech lead)",
-  "updatedOn": "2026-12-31",
+  "updatedOn": "2027-01-01",
   "status": "pass 1 outline — locked by design/backend/locks/s7-auth-pass1-v0.2.0.json (PROVISIONAL)",
   "stage": 5,
   "pass": 1,
@@ -52,7 +52,7 @@
     },
     "S7-L1-1.5": {
       "title": "Transport first",
-      "outline": "Engine traffic is loopback only (http://127.0.0.1:5000, SEC-18): it never leaves the device, so TLS would add nothing on that hop; the engine binds 127.0.0.1 only and refuses other interfaces. The nonce travels in a header, never in a URL or query. All traffic that leaves the phone (Google, providers, update channel) is TLS 1.2+ with cleartext forbidden by the Android networkSecurityConfig (SEC-14). Named exception: OAuth's redirect carries code and state in the callback query by the OAuth standard; the code is single-use, PKCE-bound and exchanged at once.",
+      "outline": "Engine traffic is loopback only (https://127.0.0.1:5000, SEC-18), TLS 1.3 only, with a new certificate at each start that is the only one the app trusts (ADR-0068); the engine binds 127.0.0.1 only and refuses other interfaces. The nonce travels in a header, never in a URL or query. All traffic that leaves the phone (Google, providers, update channel) is TLS 1.2+ with cleartext forbidden by the Android networkSecurityConfig (SEC-14). Named exception: OAuth's redirect carries code and state in the callback query by the OAuth standard; the code is single-use, PKCE-bound and exchanged at once.",
       "evidence": [
         "contracts/openapi.yaml servers",
         "Security Plan SEC-14, SEC-18"

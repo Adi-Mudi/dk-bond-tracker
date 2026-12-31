@@ -2,10 +2,10 @@
   "id": "backend-api-detail",
   "kind": "pass2_detail_record",
   "title": "Stage 2 · Backend API — pass 2 detail (subtab 4 groups 4–8)",
-  "version": "1.4.6",
-  "versionNote": "owner-without-a-false-signature",
+  "version": "1.4.7",
+  "versionNote": "https-words-approved",
   "owner": "Claude (tech lead)",
-  "updatedOn": "2026-12-31",
+  "updatedOn": "2027-01-01",
   "stage": 2,
   "pass": 2,
   "status": "complete — 88 checkpoints (groups 4–8) audited clean by both auditors (rounds 1–5); gate PROVISIONAL (api/pass2-review.json); the points added on 2026-12-21 are in review",
@@ -404,7 +404,7 @@
     "S4-L4-6.11": {
       "title": "Transport + token safety",
       "status": "done (HTTPS: justified deviation)",
-      "design": "HTTPS: not used — the engine binds only to 127.0.0.1 inside the phone, so traffic never leaves the device; a certificate for loopback would add no protection against anything that can already read the app's memory. Recorded in the contract (servers: http://127.0.0.1:5000, 'Loopback only (SEC-18)') and re-opened if the API is ever exposed beyond loopback. Token: the nonce is only in the X-DKBT-Nonce header, never in a URL or query; logs never print it. The OAuth callback's code and state are in the query because Google's redirect puts them there (RFC 6749); they are single-use and never logged. CORS: none — no Access-Control-* headers, so a web page cannot call the engine from a browser (api_style_selection 1.8).",
+      "design": "HTTPS: TLS 1.3 only, with a new certificate for 127.0.0.1 at each start, which is the only one the app trusts (ADR-0068); an app that takes the port first can no longer pretend to be the engine. The engine binds only to 127.0.0.1. Recorded in the contract (servers: https://127.0.0.1:5000, 'Loopback only (SEC-18)'). Token: the nonce is only in the X-DKBT-Nonce header, never in a URL or query; logs never print it. The OAuth callback's code and state are in the query because Google's redirect puts them there (RFC 6749); they are single-use and never logged. CORS: none — no Access-Control-* headers, so a web page cannot call the engine from a browser (api_style_selection 1.8).",
       "evidence": [
         "contracts/openapi.yaml 0.3.0 servers",
         "contracts/api_style_selection.json 1.8_cors_policy, 1.4_auth_scheme"
@@ -684,7 +684,7 @@
     "S4-L6-8.6": {
       "title": "Spec vs implementation",
       "status": "done (job starts with the first backend code)",
-      "design": "Conformance in CI = contract check step 4 (info.description): the engine is started in the CI job and Schemathesis runs `schemathesis run contracts/openapi.yaml --base-url http://127.0.0.1:5000` with all checks (status codes listed, response schemas, content types, headers), plus the hand-written cases of 7.3. It is added with the walking skeleton (goals) and blocks merge from then on; until backend code exists there is nothing to run against.",
+      "design": "Conformance in CI = contract check step 4 (info.description): the engine is started in the CI job and Schemathesis runs `schemathesis run contracts/openapi.yaml --base-url https://127.0.0.1:5000 --tls-verify <certificate of this start>` with all checks (status codes listed, response schemas, content types, headers), plus the hand-written cases of 7.3. It is added with the walking skeleton (goals) and blocks merge from then on; until backend code exists there is nothing to run against.",
       "evidence": [
         "contracts/openapi.yaml 0.3.0 info.description contract check order",
         "layers-detail › enforcement walking skeleton"
