@@ -595,6 +595,7 @@ void main() {
         await fetchIsin(tester, found);
         await tester.pump();
         await tester.pump(const Duration(seconds: 12)); // as on the drawing
+        await tester.pump(kThemeChangeDuration); // the letters are dark
         expect(find.text('12'), findsOne);
         // Without animations the app shows the number without its ring.
         expect(find.byType(CircularProgressIndicator), findsWidgets);
