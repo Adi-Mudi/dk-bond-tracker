@@ -584,7 +584,7 @@ void main() {
     );
   });
 
-  testWidgets('FEAT009 XC46 TC203 the picture fetch_timer', (tester) async {
+  testWidgets('FEAT242 XC21 TC87 the picture fetch_timer', (tester) async {
     await expectPicture(
       tester,
       'fetch_timer',
