@@ -123,9 +123,9 @@ class ApiClient {
     var left = wait.limit;
     final most = wait == Wait.fetch ? 0 : repeats.length;
     for (var turn = 0; ; turn++) {
-      // No line is kept: after a new start of the engine an old one is dead, and a Fetch is not repeated.
+      // Only a question that reads may use a kept line: if that is dead, it is asked again. A Fetch is not repeated.
       final request = http.Request(method, address)
-        ..persistentConnection = false
+        ..persistentConnection = wait == Wait.read
         ..headers.addAll({
           'X-DKBT-Nonce': nonce(),
           'Accept': 'application/json, application/problem+json',

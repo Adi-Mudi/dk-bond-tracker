@@ -218,6 +218,118 @@ void main() {
       });
     }
   });
+
+  group('FEAT118 XC8 the line of the app itself', () {
+    late Identity own;
+    late HttpServer server;
+    late EngineLine line;
+    late Set<int> doors; // one for every line that was opened
+    late List<HttpRequest> asked;
+    Future<void> Function(HttpRequest)? cut;
+
+    Future<HttpServer> engine(Identity own, [int port = 0]) async {
+      final opened = await HttpServer.bindSecure(
+        '127.0.0.1',
+        port,
+        SecurityContext(withTrustedRoots: false)
+          ..useCertificateChainBytes(own.both.codeUnits)
+          ..usePrivateKeyBytes(own.both.codeUnits),
+      );
+      opened.listen((request) async {
+        doors.add(request.connectionInfo!.remotePort);
+        asked.add(request);
+        if (cut != null) return cut!(request);
+        await request.drain<void>();
+        request.response.write(
+          request.uri.path == '/health' ? '{}' : jsonEncode(_state),
+        );
+        await request.response.close();
+      }, onError: (_) {});
+      return opened;
+    }
+
+    EngineApi api() => EngineApi(
+      ApiClient(
+        client: line,
+        nonce: () => 'key',
+        port: server.port,
+        pause: (_) async {},
+      ),
+    );
+
+    setUp(() async {
+      doors = {};
+      asked = [];
+      cut = null;
+      own = await newIdentity();
+      server = await engine(own);
+      line = trusting(own);
+    });
+    tearDown(() => server.close(force: true));
+
+    test('TC36 questions that only read share one line', () async {
+      for (var turn = 0; turn < 5; turn++) {
+        await api().getSyncState();
+      }
+      expect((asked.length, doors.length), (5, 1));
+    });
+
+    test('TC37 a Fetch and a Save never use a line that was kept', () async {
+      await api().getSyncState();
+      await api().triggerSync();
+      await api().triggerSync();
+      expect((asked.length, doors.length), (3, 3));
+      await api().getSyncState();
+      expect(doors.length, 3, reason: 'the kept line is still good');
+    });
+
+    test('TC38 a new start of the engine: Fetch and page at once', () async {
+      await api().getSyncState();
+      final port = server.port;
+      await server.close(force: true);
+      own = await newIdentity();
+      server = await engine(own, port);
+      line.trust(own.certificate.codeUnits);
+      await api().triggerSync();
+      await api().getSyncState();
+      expect(asked.length, 3, reason: 'nothing was asked twice');
+    });
+
+    test('TC39 a kept line that died is asked again by itself', () async {
+      await api().getSyncState();
+      cut = (request) async {
+        cut = null;
+        (await request.response.detachSocket(writeHeaders: false)).destroy();
+      };
+      await api().getSyncState();
+      expect(asked.length, 3);
+    });
+
+    test(
+      'TC40 a Save cut in the middle has one key, a Fetch no repeat',
+      () async {
+        await api().getSyncState();
+        Future<void> once(HttpRequest request) async {
+          cut = null;
+          await request.drain<void>();
+          (await request.response.detachSocket(writeHeaders: false)).destroy();
+        }
+
+        cut = once;
+        await api().dismissAlert(alertId: 'a');
+        final saves = asked.skip(1).toList();
+        expect(saves.length, 2);
+        expect(
+          saves.map((r) => r.headers.value('Idempotency-Key')).toSet().length,
+          1,
+          reason: 'the engine then does the work only once',
+        );
+        cut = once;
+        await expectLater(api().triggerSync(), throwsA(isA<ApiFailure>()));
+        expect(asked.length, 4);
+      },
+    );
+  });
 }
 
 /// The versions in the first message of a client (RFC 8446, 4.2.1: extension 43).
