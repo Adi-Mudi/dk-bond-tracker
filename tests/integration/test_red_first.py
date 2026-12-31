@@ -3,6 +3,7 @@
 import importlib.util
 import json
 import subprocess
+import sys
 from pathlib import Path
 
 import pytest
@@ -136,6 +137,82 @@ def test_the_clean_copy_has_the_python_of_the_check(project):
     )
     commit("fix: add adds", code=GOOD, test=test)
     assert red.problems(root, base, "python") == []
+
+
+@pytest.fixture
+def shelf(monkeypatch):
+    """Stands in for the installation: each line "name value" of a lock file becomes a small package with that VALUE."""
+    PLACES["lock"], made = red.LOCK, []
+
+    def install(lock, folder):
+        made.append(lock.read_text(encoding="utf-8"))
+        place = red.modules(folder)
+        place.mkdir(parents=True)
+        for line in made[-1].splitlines():
+            name, value = line.split()
+            (place / f"{name}.py").write_text(f"VALUE = {value}\n", encoding="utf-8")
+        python = folder / "bin/python"
+        python.parent.mkdir()
+        python.write_text(
+            f'#!/bin/bash\nPYTHONPATH="$PYTHONPATH:{place}" exec {sys.executable} "$@"\n', encoding="utf-8"
+        )
+        python.chmod(0o755)
+
+    monkeypatch.setattr(red, "install", install)
+    return made
+
+
+@pytest.mark.parametrize("part, good", [("old_part", True), ("never_there", False)])
+def test_old_code_runs_with_the_packages_of_its_own_day(project, shelf, part, good):
+    root, base, commit = project
+    commit("chore: the list", lock="old_part 1\n")
+    commit("fix: add adds", code=GOOD, test=f"import {part}\n{RIGHT}")
+    commit("chore: the part leaves", lock="later 1\n")
+    found = red.problems(root, base, "python")
+    assert shelf == ["old_part 1\n"], "one time for one list, and never for the list of today"
+    assert (found == []) is good, found
+
+
+USES = "import {0}\n\n\ndef add(a, b):\n    return a {1} b\n"
+ONLY_IMPORT = "import new_part\n\n\ndef test_add():\n    assert new_part\n"
+IMPORT_INSIDE = "def test_add():\n    import new_part\n\n    assert new_part\n"
+ASKS_ONLY = "import importlib.util\n\n\ndef test_add():\n    assert importlib.util.find_spec('new_part')\n"
+IMPORT_TRIED = (
+    "try:\n    import new_part\nexcept ImportError:\n    new_part = None\n\n\ndef test_add():\n    assert new_part\n"
+)
+START_ONLY = f"import new_part\n{LOOK}def test_add():\n    assert new_part and add(1, 0) == 1\n"
+NEW_VALUE = "import old_part\n\n\ndef test_add():\n    assert old_part.VALUE == 2\n"
+
+
+@pytest.mark.parametrize(
+    "repair, good",
+    [
+        ({"lock": "old_part 1\nnew_part 1\n", "code": USES.format("old_part", "+"), "test": ONLY_IMPORT}, False),
+        ({"lock": "old_part 1\nnew_part 1\n", "code": USES.format("old_part", "+"), "test": IMPORT_INSIDE}, False),
+        ({"lock": "old_part 1\nnew_part 1\n", "code": USES.format("old_part", "+"), "test": ASKS_ONLY}, False),
+        ({"lock": "old_part 1\nnew_part 1\n", "code": USES.format("old_part", "+"), "test": IMPORT_TRIED}, False),
+        ({"lock": "new_part 1\n", "code": USES.format("new_part", "+"), "test": START_ONLY}, False),
+        ({"lock": "new_part 1\n", "code": USES.format("new_part", "+"), "test": f"import new_part\n{RIGHT}"}, True),
+        ({"lock": "old_part 2\n", "code": USES.format("old_part", "+"), "test": NEW_VALUE}, True),
+    ],
+    ids=[
+        "only an import",
+        "an import inside",
+        "only asks for it",
+        "an import that may fail",
+        "one part for another",
+        "a real mistake",
+        "the raised part heals it",
+    ],
+)
+def test_a_new_or_a_gone_package_alone_proves_nothing(project, shelf, repair, good):
+    root, base, commit = project
+    commit("chore: the list", lock="old_part 1\n", code=USES.format("old_part", "-"))
+    commit("fix: add adds", **repair)
+    commit("chore: later", lock="later 1\n")
+    found = red.problems(root, base, "python")
+    assert (found == []) is good, found
+    assert good or "green on the old code too" in found[0]
 
 
 NAMED = {
