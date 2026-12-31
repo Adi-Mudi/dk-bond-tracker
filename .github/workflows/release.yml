@@ -103,7 +103,7 @@ jobs:
     steps:
       # feat takes changes only by pull request. This job writes the version commit with its own key (a deploy key of this
       # repository, on the bypass list of the rule). The actions are pinned, because they run where the key is.
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0   # zizmor: ignore[artipacked] this job pushes the version, so it needs the key; it stores no files
           ssh-key: ${{ secrets.VERSION_ROBOT_KEY }}
@@ -156,7 +156,7 @@ jobs:
       checks: read
     environment: version-robot       # the key only pushes the branch of the robot, and that push starts the checks
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0   # zizmor: ignore[artipacked] this job pushes the version, so it needs the key; it stores no files
           ssh-key: ${{ secrets.VERSION_ROBOT_KEY }}
