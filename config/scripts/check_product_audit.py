@@ -1,15 +1,18 @@
 """Before a version for the phone: are the documents true? A part of the changes is compared with the running app.
 
-Usage: check_product_audit.py --begin    writes the empty record: which changes to compare, which reasons to read
+Usage: check_product_audit.py --begin    writes the next empty record: which changes to compare, which reasons to read
        check_product_audit.py --gate     the newest record fits this version and is complete, or there is no app (app-release.yml)
        check_product_audit.py --records  the written records alone, without GitHub (make check)
 
 The record stands in docs/release/product-audits/. A tester who did not build the changes fills it in with the real app:
   compare   5 changes or 10 % of all since the last record, the larger number; the program chooses them, nobody else.
-            For each: what the screen, the answer of the engine and the setting show, beside the words of their document.
-  reasons   every change without a document: is its reason true? A false one opens the change again.
-  mismatches  what did not fit, the commit that repaired it, and the commit that corrected docs/build/change-rules.json.
-The counts are worked out by the program. After the reading nothing of the product may change; else it is read again.
+            For each: what the screen, the answer of the engine and the setting show, beside the words of a document of that change.
+  reasons   every change without a document: is its reason true? The release manager of MAINTAINERS.md reads them. A false one
+            opens the change again, and GitHub must know that issue.
+Something did not fit ("same": false): the record stays as it is and shuts the gate. After the repair --begin writes the next
+record; it brings the mismatch along, and the same thing is compared once more. There the repair and the commit that
+corrected a rule of docs/build/change-rules.json are named. Git remembers each mismatch, also of a record that somebody removed.
+Only the line of feat counts, and after the reading nothing of the product may change. The program works out the counts.
 """
 
 import argparse
@@ -18,6 +21,7 @@ import hashlib
 import json
 import math
 import re
+import subprocess
 import sys
 from collections import Counter
 from pathlib import Path
@@ -27,6 +31,7 @@ import check_records as records
 ROOT = Path(__file__).resolve().parents[2]
 PLACE = "docs/release/product-audits"
 RULES = "docs/build/change-rules.json"
+LINE = "origin/feat"
 LEAST, SHARE = 5, 0.10
 LOOK = {  # what a change can touch -> its files; what it touches must be compared
     "screen": ("apps/frontend/lib/*", "apps/frontend/assets/*", "apps/frontend/android/*"),
@@ -39,14 +44,10 @@ LOOK = {  # what a change can touch -> its files; what it touches must be compar
     ),
     "setting": ("config/settings/app/*", "apps/backend/src/shared/config/*"),
 }
-PRODUCT = (
-    *{one for files in LOOK.values() for one in files},
-    "db/*",
-    "apps/frontend/pubspec.lock",
-    "apps/backend/requirements-android.lock",
-)
+DOCUMENTS = (*records.RECORDS, "contracts/*")
 PROOF = re.compile(r"^([^\s:|][^:|]*) \| (\S.{7,})$")
 HEAD = {"id", "title", "version", "owner", "updatedOn", "from", "read_at", "app", "compared_by", "reasons_read_by"}
+MISMATCH = {"pull", "kind", "found_in", "what", "repaired", "rule"}
 EMPTY = ""
 
 
@@ -54,9 +55,27 @@ def git(*args):
     return records.run("git", *args).strip()
 
 
+def ask(path):
+    return json.loads(records.run("gh", "api", f"repos/{records.REPO}/{path}"))
+
+
+def before(old, new):
+    """Is the commit old a part of the history of new?"""
+    done = subprocess.run(["git", "merge-base", "--is-ancestor", old, new], cwd=ROOT, capture_output=True, check=False)
+    return done.returncode == 0
+
+
 def first_start():
     """The first record begins before the first change that had to bring its documents."""
-    return git("log", "--diff-filter=A", "--format=%H", "--", RULES).splitlines()[-1] + "^"
+    made = git("log", "--diff-filter=A", "--format=%H", LINE, "--", RULES).splitlines()
+    if not made:
+        raise SystemExit(f"{RULES} is not on {LINE} yet")
+    return git("rev-parse", made[-1] + "^")
+
+
+def release_manager():
+    found = re.search(r"@([\w-]+)[^\n]*release manager", (ROOT / "MAINTAINERS.md").read_text(encoding="utf-8"))
+    return found[1] if found else ""
 
 
 def written():
@@ -64,22 +83,39 @@ def written():
     return [(path.name, records.rt.load(path)) for path in sorted((ROOT / PLACE).glob("[0-9]*.json"))]
 
 
-def changes(start, end):
-    """Every merged change between two commits: number, title, files, the reason when it changed no document, and its gaps."""
-    book, out = records.rt.load(ROOT / RULES), []
+def merges(start, end):
+    """number of the pull request -> its merge commit, the oldest first."""
+    out, book = {}, records.rt.load(ROOT / RULES)
     for line in git("log", "--first-parent", "--reverse", "--format=%H %s", f"{start}..{end}").splitlines():
         commit, _, subject = line.partition(" ")
         found = records.MERGE.match(subject)
-        if not found or int(found[1]) < book["first_pull_request"]:
-            continue
-        pull = records.pull_of(found[1])
-        files, patch, changed, subjects = records.work(f"{commit}^1", f"{commit}^2")
-        gaps = records.change_gaps(book, pull, files, patch, changed, subjects)
-        row = records.told(book, pull, files, patch, gaps)
-        out.append(
-            {"pull": int(found[1]), "title": pull["title"], "files": files, "reason": row["reason"], "gaps": len(gaps)}
-        )
+        if found and int(found[1]) >= book["first_pull_request"]:
+            out[int(found[1])] = commit
     return out
+
+
+def change(number, commit):
+    """One merged change: title, files, its documents, the reason when it has none, and its gaps."""
+    book, pull = records.rt.load(ROOT / RULES), records.pull_of(str(number))
+    files, patch, changed, subjects = records.work(f"{commit}^1", f"{commit}^2")
+    gaps = records.change_gaps(book, pull, files, patch, changed, subjects)
+    row = records.told(book, pull, files, patch, gaps)
+    asked = {rule["id"]: records.named(rule) for rule in book["rules"]}
+    return {
+        "pull": number,
+        "title": pull["title"],
+        "commit": commit,
+        "merged_at": pull.get("merged_at") or EMPTY,
+        "issues": row["issues"],
+        "files": files,
+        "documents": [one for rule in records.met(book, files, patch) for one in asked[rule]],
+        "reason": row["reason"],
+        "gaps": len(gaps),
+    }
+
+
+def changes(start, end):
+    return [change(number, commit) for number, commit in merges(start, end).items()]
 
 
 def touched(files):
@@ -105,6 +141,18 @@ def counts(rows, mismatches):
     }
 
 
+def misfits(name, one):
+    """What did not fit in this record: (record, pull request, what was looked at)."""
+    looks = [(row, kind) for row in one.get("compare", []) for kind in LOOK if isinstance(row.get(kind), dict)]
+    return [(name, row["pull"], kind) for row, kind in looks if row[kind].get("same") is False]
+
+
+def carried(known):
+    return {
+        (row.get("found_in"), row.get("pull"), row.get("kind")) for _, one in known for row in one.get("mismatches", [])
+    }
+
+
 def look_gaps(where, kind, look):
     """One thing that was compared: the words of the document and what the running app shows."""
     if not isinstance(look, dict) or look.keys() != {"document", "seen", "same"}:
@@ -113,12 +161,14 @@ def look_gaps(where, kind, look):
     proof = PROOF.match(str(look["document"]))
     if not proof:
         out.append(f"{where}: {kind}: document has the form 'file | words of that file'")
-    elif not (ROOT / proof[1]).is_file() or proof[2] not in (ROOT / proof[1]).read_text(encoding="utf-8"):
+    elif look["same"] is True and (
+        not (ROOT / proof[1]).is_file() or proof[2] not in (ROOT / proof[1]).read_text(encoding="utf-8")
+    ):
         out.append(f"{where}: {kind}: {proof[1]} does not hold these words")
     if len(str(look["seen"]).split()) < 3:
         out.append(f"{where}: {kind}: write what the running app shows")
-    if look["same"] is not True:
-        out.append(f"{where}: {kind}: the document and the app are not the same; repair it, then read again")
+    if look["same"] not in (True, False):
+        out.append(f"{where}: {kind}: same is true or false")
     return out
 
 
@@ -127,6 +177,8 @@ def record_gaps(name, one):
     if missing := (HEAD | {"compare", "reasons", "mismatches", "counts"}) - one.keys():
         return [f"{name}: {', '.join(sorted(missing))} is missing"]
     out = [f"{name}: {key} is empty" for key in sorted(HEAD) if not str(one[key]).strip()]
+    if one["reasons"] and str(one["reasons_read_by"]).lstrip("@") != release_manager():
+        out.append(f"{name}: the reasons are read by the release manager of MAINTAINERS.md, {release_manager()}")
     for row in one["compare"]:
         where, looks = f"{name}: #{row['pull']}", {kind: row[kind] for kind in LOOK if kind in row}
         out += [gap for kind, look in looks.items() for gap in look_gaps(where, kind, look)]
@@ -136,39 +188,89 @@ def record_gaps(name, one):
         where = f"{name}: #{row['pull']}"
         if row.get("true") not in (True, False) or len(str(row.get("why", EMPTY)).split()) < 3:
             out.append(f"{where}: is the reason true? Answer true or false, and why")
-        elif row["true"] is False and not isinstance(row.get("opened_again"), int):
+        elif row["true"] is False and type(row.get("opened_again")) is not int:
             out.append(f"{where}: a false reason opens the change again; opened_again names its issue")
     for row in one["mismatches"]:
         where = f"{name}: mismatch of #{row.get('pull')}"
-        if len(str(row.get("what", EMPTY)).split()) < 3:
+        if row.keys() != MISMATCH:
+            out.append(f"{where}: it has the fields {', '.join(sorted(MISMATCH))}")
+            continue
+        if len(str(row["what"]).split()) < 3:
             out.append(f"{where}: what did not fit?")
         out += [
             f"{where}: {key} is no commit"
             for key in ("repaired", "rule")
-            if not re.fullmatch(r"[0-9a-f]{40}", str(row.get(key)))
+            if not re.fullmatch(r"[0-9a-f]{40}", str(row[key]))
         ]
     return out
 
 
-def chain_gaps(all_records):
-    """Each record begins where the one before it ended, so no change falls between two versions."""
-    return [
-        f"{name}: begins at {one.get('from')}, the record before it ended at {before.get('read_at')}"
-        for (_, before), (name, one) in zip(all_records, all_records[1:], strict=False)
-        if one.get("from") != before.get("read_at")
+def remembered():
+    """Every mismatch that a commit of the history holds, and every record that is gone."""
+    found, names = set(), set()
+    for commit in git("log", "--format=%H", "HEAD", "--", PLACE).splitlines():
+        for path in git("ls-tree", "--name-only", commit, f"{PLACE}/").splitlines():
+            if re.fullmatch(r"[0-9]+\.json", name := Path(path).name):
+                names.add(name)
+                found |= set(misfits(name, json.loads(git("show", f"{commit}:{path}"))))
+    return found, sorted(name for name in names if not (ROOT / PLACE / name).is_file())
+
+
+def offline(known, last=False):
+    """All records without GitHub. A mismatch of the newest record may wait for its repair, but not when an app is built (last)."""
+    out = [gap for name, one in known for gap in record_gaps(name, one)]
+    out += [
+        f"{name}: begins at {one.get('from')}, the record before it ended at {old.get('read_at')}"
+        for (_, old), (name, one) in zip(known, known[1:], strict=False)
+        if one.get("from") != old.get("read_at")
     ]
+    past, gone = remembered()
+    out += [f"{name}: this record was removed; bring it back from Git" for name in gone]
+    now = {found for name, one in known for found in misfits(name, one)}
+    waits = set() if last or not known else set(misfits(*known[-1]))
+    out += [
+        f"{name}: the {kind} of #{pull} did not fit; repair it and write the next record with --begin"
+        for name, pull, kind in sorted((past | now) - carried(known) - waits)
+    ]
+    return out
+
+
+def newest_run(known):
+    """The newest record and those before it that shut the gate: together they speak for this version."""
+    first = len(known) - 1
+    while first and misfits(*known[first - 1]):
+        first -= 1
+    return known[first:]
+
+
+def document_gaps(name, one, rows):
+    """The words come from a document of that change: one that it changed, or one that its rule asks for."""
+    out = []
+    for given in one["compare"]:
+        row = rows.get(given["pull"])
+        for kind in LOOK:
+            proof = PROOF.match(str((given.get(kind) or {}).get("document")))
+            if not row or not proof:
+                continue
+            own = proof[1] in row["files"] and records.fits(proof[1], DOCUMENTS)
+            if not own and not records.fits(proof[1], row["documents"]):
+                out.append(f"{name}: #{given['pull']}: {proof[1]} is no document of this change")
+    return out
 
 
 def fact_gaps(name, one, rows):
     """Does the record speak of the real changes: the right ones to compare, every reason, the true counts?"""
     out = []
-    wanted = {row["pull"]: row for row in chosen(rows, one["read_at"])}
+    wanted = {row["pull"]: touched(row["files"]) for row in chosen(rows, one["read_at"])}
+    for row in one["mismatches"]:
+        wanted.setdefault(row["pull"], [])
+        wanted[row["pull"]] = sorted({*wanted[row["pull"]], row["kind"]})
     given = {row["pull"]: row for row in one["compare"]}
     out += [f"{name}: #{n} must be compared" for n in sorted(wanted.keys() - given.keys())]
     out += [
         f"{name}: #{n} touches the {kind}, and it is not compared"
         for n in sorted(wanted.keys() & given.keys())
-        for kind in touched(wanted[n]["files"])
+        for kind in wanted[n]
         if kind not in given[n]
     ]
     reasons = {row["pull"]: row["reason"] for row in rows if row["reason"]}
@@ -179,80 +281,152 @@ def fact_gaps(name, one, rows):
     return out
 
 
-def commit_gaps(name, one):
-    """The commits of the record are real, and after the reading the product stayed as it is."""
-    out = []
-    for row in one["mismatches"]:
-        inside = git("rev-list", f"{one['from']}..{one['read_at']}").splitlines()
-        out += [
-            f"{name}: {row[key][:9]} is not between the two versions"
-            for key in ("repaired", "rule")
-            if row[key] not in inside
+def issue_gaps(name, one, rows):
+    """The issue of a false reason is real, speaks of this change, and is open or was opened after it."""
+    out, known = [], {row["pull"]: row for row in rows}
+    for given in one["reasons"]:
+        row, number = known.get(given["pull"]), given.get("opened_again")
+        if given.get("true") is not False or not row:
+            continue
+        where = f"{name}: #{given['pull']}: issue #{number}"
+        try:
+            issue = ask(f"issues/{number}")
+        except SystemExit:
+            out.append(f"{where} does not exist")
+            continue
+        if "pull_request" in issue:
+            out.append(f"{where} is a pull request")
+            continue
+        days = [
+            issue["created_at"],
+            *(e["created_at"] for e in ask(f"issues/{number}/events?per_page=100") if e["event"] == "reopened"),
         ]
-        if row["rule"] in inside and RULES not in git("show", "--name-only", "--format=", row["rule"]).splitlines():
-            out.append(f"{name}: {row['rule'][:9]} does not change {RULES}")
-    later = [
-        one for one in git("diff", "--name-only", one["read_at"], "HEAD").splitlines() if records.fits(one, PRODUCT)
-    ]
-    if later:
-        out.append(f"{name}: the product changed after the reading ({', '.join(later[:3])}); read it again")
+        if max(days) < row["merged_at"]:
+            out.append(f"{where} was not opened after the change")
+        words = f"{issue['title']} {issue.get('body') or ''}"
+        if str(number) not in row["issues"] and not re.search(rf"#{given['pull']}\b", words):
+            out.append(f"{where} does not name the change #{given['pull']}")
     return out
+
+
+def new_rule(commit):
+    """Does this commit add a rule or change one? An empty line or a removed rule is no correction."""
+
+    def rules(at):
+        try:
+            return json.loads(git("show", f"{at}:{RULES}"))["rules"]
+        except SystemExit:
+            return None
+
+    old, new = rules(f"{commit}^"), rules(commit)
+    return old is not None and new is not None and any(row not in old for row in new)
+
+
+def mismatch_gaps(name, one, known):
+    """Each mismatch was really found, its repair and its rule came after the change, and before this reading."""
+    out = []
+    real = {found for old, record in known for found in misfits(old, record)} | remembered()[0]
+    inside = set(git("rev-list", f"{one['from']}..{one['read_at']}").splitlines())
+    commits = merges(known[0][1]["from"], one["read_at"])
+    for row in one["mismatches"]:
+        where = f"{name}: mismatch of #{row['pull']}"
+        if (row["found_in"], row["pull"], row["kind"]) not in real or row["pull"] not in commits:
+            out.append(f"{where}: no record found it")
+            continue
+        for key in ("repaired", "rule"):
+            if row[key] not in inside:
+                out.append(f"{where}: {key} {row[key][:9]} is not between the two records")
+            elif not before(commits[row["pull"]], row[key]):
+                out.append(f"{where}: {key} {row[key][:9]} is older than the change")
+            elif key == "rule" and not new_rule(row[key]):
+                out.append(f"{where}: {row[key][:9]} corrects no rule of {RULES}")
+    return out
+
+
+def later_gaps(name, one):
+    """After the reading the product stayed as it is; what belongs to it stands in the change rules."""
+    book = records.rt.load(ROOT / RULES)
+    files = git("diff", "--name-only", one["read_at"], "HEAD").splitlines()
+    later = [f for f in files if records.fits(f, book["production"]) and not records.fits(f, book["not_in_the_app"])]
+    return [f"{name}: the product changed after the reading ({', '.join(later[:3])}); read it again"] if later else []
 
 
 def gate():
     known = written()
     if not known:
         return [f"{PLACE} has no record: nobody compared this version with the app"]
-    name, one = known[-1]
-    out = offline(known)
+    if out := offline(known, last=True):
+        return out
+    line = set(git("rev-list", "--first-parent", LINE).splitlines())
+    out = [
+        f"{name}: read_at {one['read_at'][:9]} is no state of {LINE}"
+        for name, one in known
+        if one["read_at"] not in line
+    ]
+    if known[0][1]["from"] != (start := first_start()):
+        out.append(f"{known[0][0]}: the first record begins at {start}")
     if out:
         return out
-    if len(known) == 1 and one["from"] != git("rev-parse", first_start()):
-        out.append(f"{name}: the first record begins at {git('rev-parse', first_start())}")
-    return out + commit_gaps(name, one) + fact_gaps(name, one, changes(one["from"], one["read_at"]))
+    rows = {}
+    for name, one in newest_run(known):
+        new = changes(one["from"], one["read_at"])
+        rows |= {row["pull"]: row for row in new}
+        commits = merges(known[0][1]["from"], one["read_at"])
+        old = {row["pull"] for row in one["mismatches"]} - rows.keys()
+        rows |= {n: change(n, commits[n]) for n in old if n in commits}
+        out += fact_gaps(name, one, new) + document_gaps(name, one, rows) + issue_gaps(name, one, new)
+        out += mismatch_gaps(name, one, known)
+    return out + later_gaps(*known[-1])
 
 
-def offline(known):
-    return [gap for name, one in known for gap in record_gaps(name, one)] + chain_gaps(known)
+def empty_row(pull, title, kinds):
+    looks = {kind: {"document": EMPTY, "seen": EMPTY, "same": None} for kind in kinds}
+    return {"pull": pull, "title": title, **(looks or {"nothing_to_see": EMPTY})}
 
 
 def begin():
     known = written()
-    start = known[-1][1]["read_at"] if known else git("rev-parse", first_start())
-    read_at, today = git("rev-parse", "HEAD"), datetime.datetime.now(datetime.UTC).date().isoformat()
+    if known and (open_points := [gap for name, one in known for gap in record_gaps(name, one)]):
+        return [*open_points, f"{known[-1][0]} is not finished; fill it in first"]
+    start, read_at = known[-1][1]["read_at"] if known else first_start(), git("rev-parse", LINE)
+    if known and start == read_at:
+        return [f"nothing came to {LINE} since {known[-1][0]}"]
     rows = changes(start, read_at)
-    look = {"document": EMPTY, "seen": EMPTY, "same": None}
+    past = remembered()[0] | {found for name, one in known for found in misfits(name, one)}
+    waiting = sorted(past - carried(known))
+    compare = {row["pull"]: (row["title"], touched(row["files"])) for row in chosen(rows, read_at)}
+    titles = {row["pull"]: row["title"] for _, one in known for row in one["compare"]}
+    for _, pull, kind in waiting:
+        title, kinds = compare.get(pull, (titles.get(pull, EMPTY), []))
+        compare[pull] = (title, [*kinds, *([] if kind in kinds else [kind])])
     number = f"{len(known) + 1:03}"
+    mismatches = [
+        {"pull": pull, "kind": kind, "found_in": name, "what": EMPTY, "repaired": EMPTY, "rule": EMPTY}
+        for name, pull, kind in waiting
+    ]
     record = {
         "id": f"product-audit-{number}",
         "title": f"The app compared with its documents, {number}",
         "version": "1.0.0-dev.1+compared-with-the-app",
         "owner": "tech-lead",
-        "updatedOn": today,
+        "updatedOn": datetime.datetime.now(datetime.UTC).date().isoformat(),
         "from": start,
         "read_at": read_at,
         "app": EMPTY,
         "compared_by": EMPTY,
         "reasons_read_by": EMPTY,
-        "compare": [
-            {
-                "pull": row["pull"],
-                "title": row["title"],
-                **({kind: look for kind in touched(row["files"])} or {"nothing_to_see": EMPTY}),
-            }
-            for row in chosen(rows, read_at)
-        ],
+        "compare": [empty_row(pull, title, kinds) for pull, (title, kinds) in compare.items()],
         "reasons": [
             {"pull": row["pull"], "reason": row["reason"], "true": None, "why": EMPTY} for row in rows if row["reason"]
         ],
-        "mismatches": [],
-        "counts": counts(rows, []),
+        "mismatches": mismatches,
+        "counts": counts(rows, mismatches),
     }
     path = ROOT / PLACE / f"{number}.json"
     path.parent.mkdir(parents=True, exist_ok=True)
     records.rt.save(path, json.dumps(record, ensure_ascii=False, indent=1) + "\n")
     print(
-        f"{PLACE}/{number}.json: {len(record['compare'])} of {len(rows)} changes to compare, {len(record['reasons'])} reasons to read"
+        f"{PLACE}/{number}.json: {len(compare)} of {len(rows)} changes to compare, {len(record['reasons'])} reasons to read"
     )
     return []
 
