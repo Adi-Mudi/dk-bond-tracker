@@ -8,7 +8,7 @@ export SERIOUS_PYTHON_VERSION=3.13 SERIOUS_PYTHON_SITE_PACKAGES="$APP/build/site
 ask() { python3 -c 'import json,sys; g=json.load(open(sys.argv[1]))[sys.argv[2]]; v=g.get(sys.argv[3],[]) if len(sys.argv)<5 else g["parts"][sys.argv[4]].get(sys.argv[3],[]); print("\n".join(v if isinstance(v,list) else [str(v)]))' "$HERE/groups.json" "$GROUP" "$@"; }
 app_for() {   # a new empty app with this part
   local part="$1" add=()
-  rm -rf "$APP"; flutter create -q --platforms android --org com.example --project-name trial "$APP" >/dev/null
+  rm -rf "$APP"; flutter create --platforms android --org com.example --project-name trial "$APP" >/dev/null
   cd "$APP"
   cp "$HERE/main.dart" lib/main.dart; rm -f test/widget_test.dart; mkdir -p integration_test tool
   cp "$HERE/part_test.dart" test/part_test.dart; cp "$HERE/part_test.dart" integration_test/part_test.dart; cp "$HERE/tools.dart" tool/
@@ -18,7 +18,7 @@ app_for() {   # a new empty app with this part
   sed -i 's/minSdk = .*/minSdk = 30/' android/app/build.gradle.kts
   sed -i 's#^\( *\)<application#\1<uses-permission android:name="android.permission.INTERNET"/>\n\1<uses-permission android:name="android.permission.USE_BIOMETRIC"/>\n&#' android/app/src/main/AndroidManifest.xml
   mapfile -t add < <(ask pub "$part")
-  flutter pub add -q 'dev:integration_test:{"sdk":"flutter"}' dev:vm_service $(printf '%s\n' "${add[@]}") >/dev/null
+  flutter pub add 'dev:integration_test:{"sdk":"flutter"}' dev:vm_service $(printf '%s\n' "${add[@]}") >/dev/null
   if [ "$part" = fonts_files ]; then
     mkdir -p fonts; cp "$HERE"/fonts/*.ttf fonts/
     printf '  fonts:\n    - family: Inter\n      fonts: [{asset: fonts/Inter.ttf}]\n    - family: JetBrains Mono\n      fonts: [{asset: fonts/JetBrainsMono.ttf}]\n' > more
@@ -74,7 +74,9 @@ tools() {   # what a developer needs with this part: widget test, test on the de
   adb uninstall "$ID" >/dev/null || true
 }
 if [ -n "${2:-}" ]; then   # one part, in a process of its own, so that every mistake stops it
-  app_for "$2"; measure "$2"
+  app_for "$2"
+  if [ -n "${DRY:-}" ]; then flutter analyze --no-pub lib tool test integration_test; flutter test --no-pub test/part_test.dart; exit 0; fi
+  measure "$2"
   if [ "$2" != base ] && [ "$2" != python_base ]; then tools "$2"; fi
   exit 0
 fi
@@ -85,3 +87,4 @@ for part in $(python3 -c 'import json,sys; print(*json.load(open(sys.argv[1]))[s
 bash "$HERE/run.sh" "$GROUP" "$part" || echo "TRIAL fault the build or the start failed" >> "$OUT/$part.txt"
   echo "::endgroup::"; cat "$OUT/$part.txt"
 done
+if grep -l "TRIAL fault" "$OUT"/*.txt; then echo "a trial has no numbers"; exit 1; fi
