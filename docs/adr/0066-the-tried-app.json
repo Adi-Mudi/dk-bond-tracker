@@ -1,0 +1,44 @@
+{
+ "id": "ADR-0066",
+ "title": "The real app is made only from the app that the Developer tried",
+ "version": "0.1.0",
+ "versionStage": "dev.1",
+ "versionNote": "the-tried-app",
+ "owner": "Claude (tech lead)",
+ "updatedOn": "2026-12-31",
+ "format": "MADR 4.0 fields in JSON",
+ "status": "accepted (PROVISIONAL; the Developer signs at the end)",
+ "date": "2026-12-31",
+ "decision_makers": "the Developer",
+ "context": "The kit asks that after a release candidate no library changes but for a safety repair (01-01-07, point 10.1). We have no release candidates: ADR-0037, answer 2. But the Developer tries a TEST app, and nothing compared the real app with it. A library, a line of code or the Python inside the app could change in between.",
+ "decision_outcome": "The TEST app that the Developer tried is our release candidate. Between its commit and the commit of the real app only records may change: docs/, design/, observability/ and CHANGELOG.md. Any other file stops the real app, also a test, a workflow or a setting. config/scripts/check_same_app.py compares the whole lists of files. check_product_audit.py --gate asks it before the build, verify_release.sh before anything is published, sign_app.sh before a stamp on the computer of the Developer. This takes the place of answer 2 in ADR-0037; its other answers stay.",
+ "reason": "the decision of the Developer, 2026-12-31 19:59: \"Okay, proceed on your recommendation\", and 20:08 to the wider form: \"based on your recommendation\"",
+ "considered_options": [
+  {
+   "option": "the whole app is compared: code, part lists, build, tests and settings",
+   "result": "chosen: what goes on the phone is what was tried"
+  },
+  {
+   "option": "only the part lists are compared",
+   "result": "rejected: a line of code could change unseen"
+  },
+  {
+   "option": "a safety repair may pass, as the kit allows",
+   "result": "rejected: a repair gets a new TEST app and a new okay; so there is no exception that somebody could use"
+  }
+ ],
+ "consequences": {
+  "good": [
+   "the seven part lists, the Python inside the app and the code are frozen from the trial to the real app",
+   "a record that is put into the app is found, because then it is no longer only a record"
+  ],
+  "bad": [
+   "the robot raises version lines in files of the app when it makes a version; so the Developer tries the TEST app of a version, built from the commit of its tag, and not the one of a work branch",
+   "from the okay to the real app only records go into feat; the offers of the update robot wait",
+   "the TEST app is a debug or profile build and the real app a release build: the same files, not the same finished file; the checks of the release build answer for that difference",
+   "nobody can stop a person who calls the signing tool by hand; so verify_release.sh is run before the app goes on the phone"
+  ]
+ },
+ "confirmation": "tests/integration/test_same_app.py and tests/integration/test_verify_release.py; the row stands in docs/release/tested-app.json",
+ "revisit_when": "other people try the app before its release, or the real app is built in another way"
+}
