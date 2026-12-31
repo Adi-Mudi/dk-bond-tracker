@@ -27,6 +27,7 @@ class MessageBox extends StatelessWidget {
     required this.tone,
     required this.title,
     required this.said,
+    this.titleStyle = AppText.pill,
     this.child,
     this.below,
     super.key,
@@ -40,6 +41,7 @@ class MessageBox extends StatelessWidget {
     String? company,
     super.key,
   }) : said = [title, ...rows].join('. '),
+       titleStyle = AppText.pill,
        below = null,
        child = rows.isEmpty
            ? null
@@ -47,6 +49,7 @@ class MessageBox extends StatelessWidget {
 
   final MessageTone tone;
   final String title;
+  final TextStyle titleStyle;
 
   /// The whole box as one text for TalkBack.
   final String said;
@@ -98,7 +101,7 @@ class MessageBox extends StatelessWidget {
                   children: [
                     IsinText(
                       title,
-                      style: AppText.pill.copyWith(
+                      style: titleStyle.copyWith(
                         color: tone.color,
                         fontWeight: FontWeight.w600,
                       ),

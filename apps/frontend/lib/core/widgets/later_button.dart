@@ -22,7 +22,7 @@ class LaterButton extends StatelessWidget {
           disabledBackgroundColor: AppColor.surface,
           disabledForegroundColor: AppColor.slate,
           side: const BorderSide(color: AppColor.cardLine, width: 1.5),
-          textStyle: AppText.button,
+          textStyle: AppText.message.copyWith(fontWeight: FontWeight.w700),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(AppRadius.button),
           ),
@@ -32,7 +32,11 @@ class LaterButton extends StatelessWidget {
       ),
       Text(
         AppLocalizations.of(context).comingSoon,
-        style: AppText.navCodeStrong.copyWith(color: AppColor.slate),
+        style: AppText.caption.copyWith(
+          color: AppColor.slate,
+          fontWeight: FontWeight.w700,
+          letterSpacing: 0.48,
+        ),
       ),
     ],
   );

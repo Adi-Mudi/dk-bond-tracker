@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'package:app/core/theme/app_theme.dart';
 import 'package:app/core/utils/formats.dart';
 import 'package:app/core/widgets/later_button.dart';
 import 'package:app/features/watchlist/presentation/widgets/message_box.dart';
@@ -22,6 +23,7 @@ class NseSilentBox extends StatelessWidget {
     return MessageBox(
       tone: MessageTone.caution,
       title: title,
+      titleStyle: AppText.message,
       said: '$title ${words.report}, ${words.comingSoon}',
       below: LaterButton(words.report),
     );

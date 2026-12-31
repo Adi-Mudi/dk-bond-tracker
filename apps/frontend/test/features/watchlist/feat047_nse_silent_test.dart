@@ -1,6 +1,7 @@
 import 'package:app/features/watchlist/domain/repositories/watchlist_repository.dart';
 import 'package:app/features/watchlist/presentation/widgets/ledger_cards.dart';
 import 'package:app/features/watchlist/presentation/widgets/ledger_view.dart';
+import 'package:app/features/watchlist/presentation/widgets/nse_silent_box.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -39,6 +40,28 @@ void main() {
       expect(find.text(withoutDay), findsOne);
     },
   );
+
+  testWidgets('FEAT047 AC9 TC78 the letters are the ones of the drawing', (
+    tester,
+  ) async {
+    await openLedger(tester, silent(latest: day));
+    final box = find.byType(NseSilentBox);
+    for (final (text, size, weight) in [
+      (words, 15.0, FontWeight.w600),
+      ('Report', 15.0, FontWeight.w700),
+      ('COMING SOON', 12.0, FontWeight.w700),
+    ]) {
+      final shown = find.descendant(of: box, matching: find.text(text));
+      final style = tester
+          .widget<RichText>(
+            find.descendant(of: shown, matching: find.byType(RichText)),
+          )
+          .text
+          .style!;
+      expect(style.fontFamily, 'Inter', reason: text);
+      expect((style.fontSize, style.fontWeight), (size, weight), reason: text);
+    }
+  });
 
   testWidgets('FEAT047 AC9 TC78 the red box stands alone', (tester) async {
     final list = silent(latest: day)
