@@ -20,7 +20,7 @@ import tomllib
 NOT_OURS = re.compile(r"^(legacy/|tools/workshop-kit/|apps/backend/tests/fixtures/)")
 NAME = r"[A-Za-z0-9][\w.-]*"
 QUOTED = r"""["']([^"'\n]+)["']"""
-COORDINATE = re.compile(rf"^({NAME}):({NAME})(?::([\w.+\[\](),-]*))?(?::[\w-]+)?(?:@\w+)?$")
+COORDINATE = re.compile(rf"^({NAME}):({NAME})(?::([\w.+\[\](),${{}}-]*))?(?::[\w-]+)?(?:@\w+)?$")   # $: a version in a variable
 NODE_LISTS = ("dependencies", "devDependencies", "optionalDependencies", "peerDependencies")
 
 
@@ -90,13 +90,15 @@ def gradle(text):
     found = {("gradle", f"{group}:{name}"): version or "" for group, name, version in
              (m.groups() for m in map(COORDINATE.match, re.findall(QUOTED, text)) if m)}
     for inside in re.findall(r"\(([^()]*\bgroup\s*[=:][^()]*)\)|(\bgroup\s*:[^\n]*)", text):
-        given = dict(re.findall(rf"\b(group|name|version)\s*[=:]\s*{QUOTED}", " ".join(inside)))
+        given = dict(re.findall(r"\b(version)\s*[=:]\s*([\w.]+)", " ".join(inside)))   # a variable; a text wins
+        given |= dict(re.findall(rf"\b(group|name|version)\s*[=:]\s*{QUOTED}", " ".join(inside)))
         if {"group", "name"} <= given.keys():
             found["gradle", f"{given['group']}:{given['name']}"] = given.get("version", "")
-    for name, version in re.findall(rf"\bid\s*\(?\s*{QUOTED}\s*\)?(?:\s*version\s*\(?\s*{QUOTED})?", text):
-        found["gradle", name] = version
-    for name, version in re.findall(rf"\bkotlin\(\s*{QUOTED}\s*\)(?:\s*version\s*\(?\s*{QUOTED})?", text):
-        found["gradle", f"org.jetbrains.kotlin.{name}"] = version
+    said = rf"(?:\s*version\s*\(?\s*(?:{QUOTED}|(?!version\()([\w.]+)))?"   # version(...) of our settings file reads the catalog
+    for name, version, word in re.findall(rf"\bid\s*\(?\s*{QUOTED}\s*\)?{said}", text):
+        found["gradle", name] = version or word
+    for name, version, word in re.findall(rf"\bkotlin\(\s*{QUOTED}\s*\){said}", text):
+        found["gradle", f"org.jetbrains.kotlin.{name}"] = version or word
     for file in re.findall(r"""["']([^"'\n]+\.(?:jar|aar))["']""", text):
         found["gradle", file] = "a file"
     for name in re.findall(rf"\bplugin\s*[=:]\s*{QUOTED}", text):
@@ -104,6 +106,17 @@ def gradle(text):
     for address in re.findall(rf"\bfrom\s*[=:]\s*(?:uri\(\s*)?{QUOTED}", text):
         found["gradle", address] = "a script file"
     return found
+
+
+FLUTTERS_OWN = "dev.flutter.flutter-plugin-loader"   # a part of Flutter, in Flutter's own folder
+
+
+def beside_the_catalog(text):
+    """The libraries and plugins of a build file that bring their own version, in every spelling; the catalog holds them all."""
+    return sorted(
+        name for (_, name), version in gradle(text).items()
+        if version not in ("", "a file", "a script file") and "libs.versions." not in version and name != FLUTTERS_OWN
+    )
 
 
 def workflow(text):

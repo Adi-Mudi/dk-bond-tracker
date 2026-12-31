@@ -4,12 +4,16 @@ import ast
 import importlib.util
 import json
 import re
+import sys
 import tomllib
 from pathlib import Path
 
 import pytest
 
 ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / "tools/stack"))
+import check_library_changes as changes
+import part_lists as parts
 
 
 def load(name):
@@ -113,6 +117,21 @@ def test_no_address_and_no_version_stands_in_the_code():
 NUMBER = re.compile(r'\bversion "|(?:Sdk|ndkVersion|jvmTarget|Compatibility) = .*\d')
 
 
+BUILD_FILES = ("settings.gradle.kts", "build.gradle.kts", "app/build.gradle.kts")
+
+
+def of_libraries(book):
+    """The versions that a library of the catalog names by version.ref; Gradle itself stops when one is missing."""
+    refs = (one.get("version") for one in book.get("libraries", {}).values() if isinstance(one, dict))
+    return {ref["ref"] for ref in refs if isinstance(ref, dict) and "ref" in ref}
+
+
+def unread(book, texts):
+    """The versions of the catalog that nothing reads, and the read ones that it does not hold."""
+    used = {a or b for a, b in re.findall(r'libs\.versions\.(\w+)\.get|version\("(\w+)"\)', "".join(texts))}
+    return (used | of_libraries(book)) ^ set(book["versions"])
+
+
 def test_every_version_of_the_android_build_stands_in_the_catalog():
     android = ROOT / "apps/frontend/android"
     book = tomllib.loads((android / "gradle/libs.versions.toml").read_text(encoding="utf-8"))
@@ -122,20 +141,16 @@ def test_every_version_of_the_android_build_stands_in_the_catalog():
     }
     named = [
         line.strip()
-        for file in ("settings.gradle.kts", "build.gradle.kts", "app/build.gradle.kts")
+        for file in BUILD_FILES
         for line in (android / file).read_text(encoding="utf-8").splitlines()
         if NUMBER.search(line)
     ]
     assert named == [
         'id("dev.flutter.flutter-plugin-loader") version "1.0.0"'
     ]  # a part of Flutter, in Flutter's own folder
-    used = set(
-        re.findall(
-            r'libs\.versions\.(\w+)\.get|version\("(\w+)"\)',
-            "".join((android / f).read_text() for f in ("settings.gradle.kts", "app/build.gradle.kts")),
-        )
-    )
-    assert {a or b for a, b in used} == set(book["versions"])
+    texts = [(android / file).read_text(encoding="utf-8") for file in BUILD_FILES]
+    assert unread(book, texts) == set()
+    assert [name for text in texts for name in parts.beside_the_catalog(text)] == []
 
 
 def test_a_missing_or_wrong_version_stops_the_build():
@@ -150,13 +165,71 @@ def test_a_missing_or_wrong_version_stops_the_build():
     asked = set(re.findall(r'version version\("(\w+)"\)', text)) | set(
         re.findall(r'"(\w+)"', re.search(r"listOf\((.+?)\)\.forEach", text)[1])
     )
-    assert asked == set(tomllib.loads(catalog)["versions"])
+    book = tomllib.loads(catalog)
+    assert asked == set(book["versions"]) - of_libraries(book)
     assert "has no true version for $name" in text
     for name in asked:
         line = rule.replace("$name", name)
         assert re.search(line, catalog), name
         for wrong in ("", f'{name} = ""', f'{name} = "new"', f"{name} = 9"):
             assert not re.search(line, re.sub(rf"(?m)^{name} = .*$", wrong, catalog)), wrong
+
+
+def test_a_new_library_goes_through_the_catalog():
+    """The right way passes: the version in the catalog, the library beside it, and libs.gson in the build file."""
+    android = ROOT / "apps/frontend/android"
+    catalog = (android / "gradle/libs.versions.toml").read_text(encoding="utf-8")
+    texts = [(android / file).read_text(encoding="utf-8") for file in BUILD_FILES]
+    added = catalog.replace(
+        "[plugins]", '[libraries]\ngson = { module = "g.c:gson", version.ref = "gson" }\n\n[plugins]'
+    )
+    added = added.replace("[versions]\n", '[versions]\ngson = "2.13.1"\n')
+    book = tomllib.loads(added)
+    texts[-1] += "\ndependencies {\n    implementation(libs.gson)\n}\n"
+    assert unread(book, texts) == set()
+    assert of_libraries(book) == {"gson"}
+    assert parts.beside_the_catalog(texts[-1]) == []
+    del book["libraries"]
+    assert unread(book, texts) == {"gson"}  # a version that nothing uses
+
+
+@pytest.mark.parametrize(
+    "line",
+    [
+        'implementation("g.c:gson:2.13.1")',
+        "api 'g.c:gson:2.13.1'",
+        'implementation(platform("g.c:gson:2.13.1"))',
+        'implementation("g.c:gson:$gson")',
+        'implementation("g.c:gson:${gson}")',
+        'implementation(group = "g.c", name = "gson", version = "2.13.1")',
+        'implementation(group = "g.c", name = "gson", version = gson)',
+        "compile group: 'g.c', name: 'gson', version: '2.13.1'",
+        'classpath("g.c:gson:2.13.1")',
+        'id("g.c:gson") version "2.13.1"',
+        'id("g.c:gson") version gson apply false',
+    ],
+)
+def test_a_library_with_its_own_version_is_refused(line):
+    path = "apps/frontend/android/app/build.gradle.kts"
+    found = changes.catalog_gaps(lambda _: line, [path, "legacy/build.gradle"])
+    assert found == [
+        f"{path}: g.c:gson has its own version; write it into gradle/libs.versions.toml and name it by libs"
+    ]
+
+
+@pytest.mark.parametrize(
+    "line",
+    [
+        "implementation(libs.gson)",
+        'implementation("g.c:gson")',
+        'id("g.c") version version("agp")',
+        'id("g.c") version libs.versions.agp.get()',
+        'id("g.c") apply false',
+        'implementation("g.c:gson:${libs.versions.gson.get()}")',
+    ],
+)
+def test_a_version_of_the_catalog_is_no_own_version(line):
+    assert parts.beside_the_catalog(line) == []
 
 
 def test_a_version_in_a_build_file_is_seen():

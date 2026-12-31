@@ -497,6 +497,15 @@ def compare(record, base, pull, today, here):
     return list(dict.fromkeys(out))
 
 
+def catalog_gaps(here, files):
+    """Adding a Library 8.3: every version of the Android build stands in gradle/libs.versions.toml, and nowhere else."""
+    return [
+        f"{path}: {name} has its own version; write it into gradle/libs.versions.toml and name it by libs"
+        for path in files if path.startswith("apps/") and path.endswith((".gradle", ".gradle.kts"))
+        for name in part_lists.beside_the_catalog(here(path))
+    ]
+
+
 def main(argv):
     parser = argparse.ArgumentParser()
     parser.add_argument("--base")
@@ -511,7 +520,7 @@ def main(argv):
     named = direct(here, our_files())
     packages = {key: version for key, version in named.items() if key[0] in PACKAGES}
     book = json.loads(here(APPROVALS))
-    out = file_gaps(record, packages, today)
+    out = file_gaps(record, packages, today) + catalog_gaps(here, our_files())
     out += [] if args.base else approval_gaps(named | others(here, named), book, None)
     if args.base:
         out += compare(record, args.base, args.pull, today, here)
