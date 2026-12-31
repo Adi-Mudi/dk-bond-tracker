@@ -3,8 +3,8 @@
  "id": "release-RELEASING",
  "title": "Releasing DK Bond Tracker",
  "version": "1.0.0",
- "versionStage": "dev.7",
- "versionNote": "owner-without-a-false-signature",
+ "versionStage": "dev.8",
+ "versionNote": "the-tried-app",
  "status": "in use",
  "owner": "Claude (tech lead)",
  "updatedOn": "2026-12-31",
@@ -122,6 +122,19 @@
    "Something does not fit: write `\"same\": false` and merge the record as it is. Repair the app or the document, and correct a rule in `docs/build/change-rules.json`. Then `--begin` writes the next record; it brings the mismatch along. Compare the same thing once more and name the repair and the commit of the rule under `mismatches`. Never remove a record: Git remembers each mismatch.",
    "The release manager (`MAINTAINERS.md`) reads every reason for no document and answers if it is true. A false one opens the change again; write the number of its issue.",
    "Merge the record. After the reading nothing of the product may change (`production` in the change rules). `app-release.yml` runs `check_product_audit.py --gate` first and builds no app without a whole record."
+   ]
+  },
+  {
+   "heading": "The real app is the app that was tried (ADR-0066)",
+   "level": 2
+  },
+  {
+   "steps": [
+    "First merge the record of the comparison above; the first one also needs its form in `tools/records/`, and that is no free place. Then take the newest version of `feat` and build the TEST app from the commit of its tag. A TEST app of a work branch does not count: the robot raises version lines in files of the app when it makes the version.",
+    "The Developer tries it. After the okay write one row at the end of `docs/release/tested-app.json`: commit, version, checksum of the file, day and minute, the words of the Developer.",
+    "Merge the row. From now on only `docs/`, `design/`, `observability/` and `CHANGELOG.md` may change until the real app is out. Anything else, also a safety repair, needs a new TEST app and a new okay.",
+    "`python3 config/scripts/check_same_app.py` says what is different. The release asks it before the build and again before anything is published.",
+    "Only when GitHub cannot stamp the app: the Developer starts `config/scripts/sign_app.sh IN.apk OUT.apk KEYSTORE ALIAS` in their own terminal. An AI never starts it."
   ]},
   {"heading": "Contract checks (AGY F-CHK-10)", "level": 2},
   {"text": [
