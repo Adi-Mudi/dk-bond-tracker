@@ -32,6 +32,10 @@ InvalidURL = requests.exceptions.InvalidURL
 type Headers = CaseInsensitiveDict[str]
 PIECE: int = WEBSITES["most_piece_bytes"]
 NUMBER = re.compile(r"[0-9]+")
+EMPTY = (b"\r\n", b"\n")
+FIRST_LINE = re.compile(rb"HTTP/[^\0\n\v\f\r]*\r?\n")
+HEAD_LINE = re.compile(rb"(?:(?:[!#$%&'*+.^_`|~0-9A-Za-z-]+:|[ \t])[^\0\n\v\f\r]*)?\r?\n")
+EARLY = frozenset(range(100, 200)) - {101}  # heads that come before the true one
 ONWARD = frozenset({301, 302, 303, 307, 308})
 USUAL = {"Accept": "*/*", "Accept-Encoding": "gzip, deflate", "Connection": "keep-alive"}
 
@@ -178,15 +182,23 @@ def merged(usual: Mapping[str, str], own: Mapping[str, str] | None) -> Headers:
 
 
 class Head:
-    """The head of an answer while it is read; it remembers the last line."""
+    """The head of an answer while it is read. Python drops a broken line and all lines behind it, also the length, so
+    every line must be a whole and right one (RFC 9112)."""
 
     def __init__(self, line: Any) -> None:
         self._line = line
-        self.last = b""
+        self._before = b"\n"
 
     def readline(self, most: int = -1) -> bytes:
         found: bytes = self._line.readline(most)
-        self.last = found
+        if not found:
+            raise http.client.RemoteDisconnected("the line was cut in the head of the answer")
+        first = self._before in EMPTY
+        right = FIRST_LINE if first else HEAD_LINE
+        folded_too_soon = self._before.startswith(b"HTTP/") and found.startswith((b" ", b"\t"))
+        if folded_too_soon or not right.fullmatch(found):
+            raise http.client.HTTPException("a broken line in the head of the answer")
+        self._before = found
         return found
 
     def close(self) -> None:
@@ -194,8 +206,8 @@ class Head:
 
 
 class WholeHead(http.client.HTTPResponse):
-    """Python takes a head that breaks off for a whole one, and a length that is no number (PSF-2026-47) for no length: a
-    cut line would look like a good answer."""
+    """Python takes a length that is no number (PSF-2026-47) for no length: a cut body would look like a good answer. And
+    it takes an early head (102, 103) for the answer: the next question would get the answer of this one."""
 
     def begin(self) -> None:
         line = self.fp
@@ -203,14 +215,18 @@ class WholeHead(http.client.HTTPResponse):
         self.fp = head
         try:
             super().begin()
+            while self.status in EARLY:
+                self.headers = self.msg = None  # type: ignore[assignment]
+                super().begin()
         finally:
             if self.fp is head:
                 self.fp = line
-        if not head.last:
-            raise http.client.RemoteDisconnected("the line was cut in the head of the answer")
+        if self.status == http.HTTPStatus.SWITCHING_PROTOCOLS:
+            raise http.client.HTTPException("the website speaks another language from here on")
         sizes = {one.strip() for one in ",".join(self.headers.get_all("Content-Length", [])).split(",")}
         pieces = self.headers.get("Transfer-Encoding", "chunked").strip().lower()
-        if pieces != "chunked" or ("Content-Length" in self.headers and not all(map(NUMBER.fullmatch, sizes))):
+        one_size = len(sizes) == 1 and all(map(NUMBER.fullmatch, sizes))
+        if pieces != "chunked" or ("Content-Length" in self.headers and not one_size):
             raise http.client.HTTPException("the answer does not say how long it is")
 
 

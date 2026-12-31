@@ -235,3 +235,132 @@ def test_FEAT009_XC47_TC204_the_order_of_the_lines_stays_as_it_was():
     question = client.build_request("https://nsdl.com/a", {"isin": "A B"}, {"User-Agent": "x", "accept": "text/html"})
     assert str(question.url) == "https://nsdl.com/a?isin=A+B"
     assert list(question.headers) == ["Accept-Encoding", "Connection", "User-Agent", "accept"]
+
+
+def own(path, code="200 OK", more=b""):
+    """The answer that names its own question."""
+    return b"HTTP/1.1 %s\r\nContent-Length: %d\r\n%s\r\n%s" % (code.encode(), len(path), more, path.encode())
+
+
+@contextmanager
+def talking(answer):
+    """A website that keeps the line: `answer` gives the pieces for each path. Gives its port and the paths of each line."""
+    lines = []
+
+    def talk(line):
+        lines.append(asked := [])
+        with line, suppress(OSError):
+            while given := line.recv(65_536).decode():
+                asked.append(given.split()[1])
+                for piece in answer(asked[-1]):
+                    line.sendall(piece)
+                    time.sleep(0.1)  # the next piece comes later, on its own
+
+    def serve():
+        with suppress(OSError):
+            while True:
+                threading.Thread(target=talk, args=(server.accept()[0],), daemon=True).start()
+
+    with socket.create_server(("127.0.0.1", 0)) as server:
+        threading.Thread(target=serve, daemon=True).start()
+        yield server.getsockname()[1], lines
+
+
+def told(client, port, path):
+    """What the website says to this question; None: no answer."""
+    try:
+        with client.send(client.build_request(f"http://127.0.0.1:{port}{path}"), SOON) as answer:
+            return b"".join(answer.iter_bytes()).decode()
+    except web_client.ReadError:
+        return None
+
+
+EARLY = {
+    code: b"HTTP/1.1 %d Early\r\nLink: </a.css>; rel=preload\r\nContent-Length: 5\r\n\r\n" % code
+    for code in (100, 102, 103, 150)
+}
+
+
+@pytest.mark.parametrize("codes", [(100,), (102,), (103,), (150,), (103, 103), (100, 103, 102), (103, 100)])
+def test_FEAT009_XC47_TC206_an_early_head_never_moves_an_answer_to_the_next_question(codes):
+    with talking(lambda path: [*(EARLY[code] for code in codes), own(path)]) as (port, lines):
+        client = web_client.open_client()
+        assert [told(client, port, path) for path in ("/A", "/B", "/C")] == ["/A", "/B", "/C"]
+        client.close()
+    assert lines == [["/A", "/B", "/C"]], "the line was not used again, so this test proves nothing"
+
+
+def test_FEAT009_XC47_TC206_an_early_head_before_a_redirect_moves_no_answer():
+    def answer(path):
+        sent_on = own(path, "302 Found", b"Location: /B\r\n") if path == "/A" else own(path)
+        return [EARLY[103], sent_on]
+
+    with talking(answer) as (port, _):
+        client = web_client.open_client()
+        with client.send(client.build_request(f"http://127.0.0.1:{port}/A"), SOON) as first:
+            assert (first.status_code, first.next_request.url.path) == (302, "/B")
+            assert b"".join(first.iter_bytes()) == b"/A"
+        with client.send(first.next_request, SOON) as second:
+            assert b"".join(second.iter_bytes()) == b"/B"
+        with client.send(client.build_request(f"http://127.0.0.1:{port}/A"), SOON) as third:
+            assert third.status_code == 302  # closed with its body unread
+        assert told(client, port, "/C") == "/C"
+        client.close()
+
+
+def test_FEAT009_XC47_TC206_a_website_that_changes_the_language_gives_no_answer():
+    def answer(path):
+        return [b"HTTP/1.1 101 Switching\r\nUpgrade: x\r\n\r\n", own(path)] if path == "/A" else [own(path)]
+
+    with talking(answer) as (port, _):
+        client = web_client.open_client()
+        assert [told(client, port, path) for path in ("/A", "/B")] == [None, "/B"]
+        client.close()
+
+
+@pytest.mark.parametrize(
+    "line",
+    [
+        b"garbage line",
+        b"X-A : 1",
+        b"X-A: a\rb",
+        b"X-A: a\rX-B: b",
+        b"X-\0A: 1",
+        b"X-A: \0",
+        b": 1",
+        b"X A: 1",
+        b"HTTP/1.1 200 OK",
+        b"From here",
+        b" Content-Length: 4",
+        b"Content-Length: 4",
+    ],
+)
+def test_FEAT009_XC47_TC206_a_broken_line_in_the_head_never_makes_a_cut_answer_whole(line):
+    head = b"HTTP/1.1 200 OK\r\n" + line + b"\r\nContent-Type: text/html\r\nContent-Length: 100\r\n\r\nhalf"
+    with website(head) as (port, _), pytest.raises(web_client.ReadError):
+        ask(port)
+
+
+def test_FEAT009_XC47_TC206_after_a_broken_head_the_next_question_gets_its_own_answer():
+    with talking(lambda path: [own(path, more=b"garbage line\r\n" if path == "/A" else b"")]) as (port, lines):
+        client = web_client.open_client()
+        assert [told(client, port, path) for path in ("/A", "/B")] == [None, "/B"]
+        client.close()
+    assert lines == [["/A"], ["/B"]], "the line of the broken answer was used again"
+
+
+@pytest.mark.parametrize(
+    "line",
+    [
+        b"X-A:",
+        b"X-A: a\r\n b",
+        b"X-A:\ta\r\n\tb\r\nX-B: 1",
+        b"X-A: 1\nX-B: 2",
+        b"X-A: \xe9: \xff",
+        b"Content-Type: multipart/mixed",
+        b"Content-Length: 2",
+    ],
+)
+def test_FEAT009_XC47_TC206_a_rare_but_right_head_is_read(line):
+    with website(GOOD.replace(b"Connection", line + b"\r\nConnection")) as (port, _):
+        assert ask(port)[:2] == (200, b"ok")
