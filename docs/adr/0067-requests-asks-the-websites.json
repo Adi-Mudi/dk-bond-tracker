@@ -1,0 +1,198 @@
+{
+ "id": "ADR-0067",
+ "title": "Stack: back-end HTTP client",
+ "version": "0.1.10",
+ "versionNote": "requests-asks-the-websites",
+ "owner": "Claude (tech lead)",
+ "updatedOn": "2026-12-31",
+ "format": "MADR 4.0 fields in JSON",
+ "status": "accepted (PROVISIONAL; the Developer signs at the end)",
+ "date": "2026-12-31",
+ "decision_makers": "Claude (tech lead), delegated 2026-12-17",
+ "consulted": "nobody before the decision",
+ "register_component": "ST-70, ST-71, ST-62",
+ "requirements": [
+  "IR-003",
+  "NFR-PERF-003",
+  "SEC-14",
+  "SEC-20"
+ ],
+ "needs": {
+  "platforms": "Python 3.13 inside the app on Android 9 to 16 (arm64-v8a and x86_64); native parts only with a build for Android",
+  "offline": "says \"no internet\" at once, never hangs",
+  "size": "the whole download stays at 60 MB or less (app_size_budget)",
+  "speed": "each call ends within its limit (NFR-PERF-003)"
+ },
+ "what_we_already_have": "Python has urllib: no time limit by default, no shared connections, no size limit while reading",
+ "decision_outcome": "Requests 2.34.2",
+ "reason": "the Developer chose it on 2026-12-31 (18:16, issue 563). Requests has a safety score of 7.7 of 10, 7 versions in 24 months and active makers; HTTPX has 4.4 of 10, one version in 24 months and 7 changes in 12 months against 69. Both gave the same answer for every saved page and asked every address in the same words (issue 563)",
+ "kept_although_the_facts_speak_for": {
+  "HTTPX 0.29.0 (the decision until now)": "it is easier to call and gives good limits by itself; that is counted. For an app with real money the Developer gave more weight to the safety score (7.7 of 10 against 4.4) and to the people who work on it (69 changes in 12 months against 7); our own door gives the limits"
+ },
+ "considered_options": [
+  {
+   "option": "Requests 2.34.2",
+   "scores": {
+    "fit": 4,
+    "security": 4,
+    "upkeep": 4,
+    "simple": 3,
+    "exit": 4
+   },
+   "total": 3.85,
+   "result": "chosen",
+   "way_of_calling": {
+    "mark": 4,
+    "line": "one call; no time limit unless each call names one"
+   },
+   "marks": {
+    "docs": 3,
+    "quality": 4,
+    "answers": 3,
+    "security": 4,
+    "people": 3,
+    "rhythm": 4,
+    "size": 4,
+    "exit": 4,
+    "fit": 4,
+    "known": 5
+   },
+   "packages": [
+    {
+     "name": "requests",
+     "version": "2.34.2",
+     "page": "https://github.com/psf/requests",
+     "maker": "PyPI: Lukasa, graffatcolmingov, nateprewitt",
+     "safety_score": 7.7,
+     "brings": 4
+    },
+    {
+     "name": "urllib3",
+     "version": "2.8.1",
+     "page": "https://github.com/urllib3/urllib3",
+     "maker": "PyPI: SethMichaelLarson, illia-v, shazow",
+     "safety_score": 8.9,
+     "brings": 0
+    },
+    {
+     "name": "certifi",
+     "version": "2026.11.20",
+     "page": "https://github.com/certifi/python-certifi",
+     "maker": "PyPI: certifi",
+     "safety_score": 6.7,
+     "brings": 0
+    }
+   ]
+  },
+  {
+   "option": "HTTPX 0.29.0 (the decision until now)",
+   "scores": {
+    "fit": 5,
+    "security": 3,
+    "upkeep": 2,
+    "simple": 4,
+    "exit": 4
+   },
+   "total": 3.65,
+   "result": "rejected: lower total",
+   "way_of_calling": {
+    "mark": 5,
+    "line": "time limits on by default, clear error types"
+   },
+   "marks": {
+    "docs": 5,
+    "quality": 5,
+    "security": 2,
+    "people": 3,
+    "rhythm": 5,
+    "size": 3,
+    "exit": 4,
+    "fit": 5,
+    "known": 5
+   },
+   "packages": [
+    {
+     "name": "httpx",
+     "version": "0.29.0",
+     "page": "https://github.com/encode/httpx",
+     "maker": "PyPI: cagil, lovelydinosaur",
+     "safety_score": 4.4,
+     "brings": 6
+    }
+   ]
+  },
+  {
+   "option": "aiohttp 3.14.5",
+   "scores": {
+    "fit": 2,
+    "security": 4,
+    "upkeep": 5,
+    "simple": 3,
+    "exit": 3
+   },
+   "total": 3.35,
+   "result": "rejected: lower total",
+   "way_of_calling": {
+    "mark": 2,
+    "line": "async only, our engine is not"
+   },
+   "marks": {
+    "docs": 5,
+    "quality": 5,
+    "answers": 4,
+    "security": 4,
+    "people": 3,
+    "rhythm": 5,
+    "size": 3,
+    "exit": 3,
+    "fit": 2,
+    "known": 4
+   },
+   "packages": [
+    {
+     "name": "aiohttp",
+     "version": "3.14.5",
+     "page": "https://github.com/aio-libs/aiohttp",
+     "maker": "PyPI: aio-libs",
+     "safety_score": 6.8,
+     "brings": 8
+    }
+   ]
+  },
+  {
+   "option": "urllib (built into Python)",
+   "scores": {
+    "fit": 3,
+    "security": 4,
+    "upkeep": 5,
+    "simple": 2,
+    "exit": 5
+   },
+   "total": 3.7,
+   "result": "rejected: lower total",
+   "way_of_calling": {
+    "mark": 2,
+    "line": "old calls, faults of three kinds, no limits by default"
+   },
+   "no_public_facts": "comes with Python: no page of its own facts"
+  }
+ ],
+ "sensitivity": [
+  "upkeep -10: HTTPX 0.29.0 (the decision until now)"
+ ],
+ "measured": [
+  {
+   "record": "docs/stack/engine-spike.json S03.05",
+   "result": "openapi-core and httpx are imported after the health answer (0.6 to 0.9 s)."
+  },
+  {
+   "record": "docs/stack/trials.json ST-70",
+   "result": "50 calls to a website inside the phone: done on Android 16, beside httpx==0.29.0; +0.95 MB in the app file for arm64, +0.80 with httpx==0.29.0; start: 1583 ms with it, 1607 without, 1577 with httpx==0.29.0; a frame: 57 ms with it, 58 without, 58 with httpx==0.29.0; the middle of 5"
+  }
+ ],
+ "accepted_risk": "Requests alone is less strict than HTTPX, so our door (apps/backend/src/shared/web_client.py, about 300 lines) uses only its adapter and closes six gaps, each with a test: the body of a redirect, proxies, passwords and certificates from outside, a slow body, a head or a length that is cut, and a website that deletes the cookie of another one. It reads with http.client of Python, where two weaknesses wait for Python 3.13.19 (docs/security/supply-chain.json); our door covers both. One person makes half of its changes",
+ "exit_plan": "cost of a change: 4 of 5 (5 = cheap); then the next option of this list",
+ "revisit_when": "a critical flaw unfixed for 30 days; exit plan: another web caller behind the same door, 3 days, and no other file changes",
+ "matrix": "docs/stack/decision-matrix.json",
+ "generated_by": "tools/stack/gen_decisions.py"
+}

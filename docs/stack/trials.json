@@ -2,8 +2,8 @@
  "id": "library-trials",
  "title": "Trials: each part of the app beside its best other option",
  "version": "0.1.0",
- "versionStage": "dev.3",
- "versionNote": "slowest-frames-and-strict-check",
+ "versionStage": "dev.4",
+ "versionNote": "requests-asks-the-websites",
  "status": "in use",
  "updatedOn": "2026-12-31",
  "date": "2026-12-31",
@@ -84,6 +84,18 @@
    "6.2": "it builds the app and does not stand in it by itself; there is no app without it to compare with; the empty app has 16.16 MB for arm64 (docs/stack/trials.json)",
    "6.3": "it works on GitHub and not on the phone; the empty app that it built starts in 1366 ms on the emulator of GitHub (docs/stack/trials.json)",
    "12.3": "debugger, profiler and tests ran in the apps that it built (docs/stack/trials.json)"
+  },
+  "ST-71": {
+   "6.1": "it came with requests==2.34.2 in the trial webcaller of docs/stack/trials.json: 50 calls to a website inside the phone",
+   "6.2": "+0.95 MB in the app file for arm64 with Requests and all it brings; it came with requests==2.34.2 in the trial webcaller of docs/stack/trials.json",
+   "6.3": "start 1583 ms with Requests, 1607 without; a frame 57 and 58 ms; it came with requests==2.34.2 in the trial webcaller of docs/stack/trials.json",
+   "12.3": "widget and device test passed, the debugger stopped in use and the profiler counted; it came with requests==2.34.2 in the trial webcaller of docs/stack/trials.json"
+  },
+  "ST-10": {
+   "6.1": "the trial webcaller of docs/stack/trials.json, webcaller_httpx: it worked; it leaves the app in the same pull request",
+   "6.2": "the trial webcaller of docs/stack/trials.json, webcaller_httpx: it worked; it leaves the app in the same pull request",
+   "6.3": "the trial webcaller of docs/stack/trials.json, webcaller_httpx: it worked; it leaves the app in the same pull request",
+   "12.3": "the trial webcaller of docs/stack/trials.json, webcaller_httpx: it worked; it leaves the app in the same pull request"
   }
  },
  "groups": [
@@ -2475,11 +2487,11 @@
   {
    "group": "webcaller",
    "parts": [
-    "ST-10",
+    "ST-70",
     "ST-62"
    ],
    "without": "python_base",
-   "chosen": "webcaller_httpx",
+   "chosen": "webcaller_requests",
    "real_job": "50 calls to a website inside the phone",
    "options": [
     {

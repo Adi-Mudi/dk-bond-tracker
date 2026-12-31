@@ -163,7 +163,7 @@ def test_FEAT009_the_log_never_holds_the_bond_number(log_lines):
 def test_FEAT009_the_links_come_from_the_configuration_file_only():
     config = engine(NAME).config
     _, site = ask(NAME, Subject("INE053F09EO6"), website("half_yearly"))
-    assert [str(call.url.copy_with(query=None)) for call in site.calls] == [
+    assert [call.url.without_query() for call in site.calls] == [
         page.base_url + page.path for page in config.pages.values()
     ]
 

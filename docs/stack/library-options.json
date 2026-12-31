@@ -1,8 +1,8 @@
 {
  "id": "library-options",
  "version": "0.1.0",
- "versionStage": "dev.7",
- "versionNote": "what-the-developer-decided",
+ "versionStage": "dev.8",
+ "versionNote": "requests-asks-the-websites",
  "title": "Library options",
  "status": "in use",
  "updatedOn": "2026-12-31",
@@ -2276,6 +2276,72 @@
    "kept": {
     "Werkzeug development server": "its makers write that it must not be used for real work; the marks cannot show that",
     "Cheroot 11.1.2": "its last release is of 2025-11-07, more than 12 months ago: the same fault for which Waitress left (kit, Adding a Library 4.1). The marks count it only as one of ten"
+   }
+  },
+  "0067": {
+   "needs": {
+    "platforms": "Python 3.13 inside the app on Android 9 to 16 (arm64-v8a and x86_64); native parts only with a build for Android",
+    "offline": "says \"no internet\" at once, never hangs",
+    "size": "the whole download stays at 60 MB or less (app_size_budget)",
+    "speed": "each call ends within its limit (NFR-PERF-003)"
+   },
+   "built_in": "Python has urllib: no time limit by default, no shared connections, no size limit while reading",
+   "options": {
+    "Requests 2.34.2": {
+     "api": [
+      4,
+      "one call; no time limit unless each call names one"
+     ],
+     "known": 5,
+     "exit_days": 3,
+     "fit": 4
+    },
+    "HTTPX 0.29.0 (the decision until now)": {
+     "api": [
+      5,
+      "time limits on by default, clear error types"
+     ],
+     "known": 5,
+     "exit_days": 3,
+     "fit": 5,
+     "parts": [
+      {
+       "registry": "PyPI",
+       "name": "httpx",
+       "source": "encode/httpx"
+      }
+     ]
+    },
+    "aiohttp 3.14.5": {
+     "api": [
+      2,
+      "async only, our engine is not"
+     ],
+     "known": 4,
+     "exit_days": 8,
+     "parts": [
+      {
+       "registry": "PyPI",
+       "name": "aiohttp",
+       "source": "aio-libs/aiohttp"
+      }
+     ],
+     "fit": 2
+    },
+    "urllib (built into Python)": {
+     "api": [
+      2,
+      "old calls, faults of three kinds, no limits by default"
+     ],
+     "known": 5,
+     "exit_days": 3,
+     "own": "comes with Python: no page of its own facts",
+     "link": "https://docs.python.org/3/library/urllib.request.html",
+     "fit": 3
+    }
+   },
+   "kept": {
+    "HTTPX 0.29.0 (the decision until now)": "it is easier to call and gives good limits by itself; that is counted. For an app with real money the Developer gave more weight to the safety score (7.7 of 10 against 4.4) and to the people who work on it (69 changes in 12 months against 7); our own door gives the limits"
    }
   }
  },

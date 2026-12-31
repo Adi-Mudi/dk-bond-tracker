@@ -1,8 +1,8 @@
 {
  "id": "library-judgements",
  "version": "0.1.0",
- "versionStage": "dev.15",
- "versionNote": "own-code-in-place-of-four-parts",
+ "versionStage": "dev.16",
+ "versionNote": "requests-asks-the-websites",
  "title": "Library judgements",
  "status": "in use",
  "updatedOn": "2026-12-31",
@@ -645,6 +645,28 @@
    "unsafe": "listening on all addresses is the default, and a body may have 100 MB; we give 127.0.0.1 and our own limits for the head, the body and the waiting time",
    "tools": "pytest, the debugger and profiler of Python",
    "api": "one server object takes a listening socket; errors of one request never end it"
+  },
+  "ST-70": {
+   "source": "psf/requests",
+   "help": "https://requests.readthedocs.io/en/latest/",
+   "fit": 4,
+   "known": 5,
+   "exit_days": 3,
+   "job": "every call to the bond websites, one file",
+   "unsafe": "its session follows redirects, reads the whole body of a redirect and takes proxies, passwords and certificates from outside; we use only its adapter, and tests stop each of these",
+   "tools": "pytest, the debugger and profiler of Python",
+   "api": "one call; no time limit unless each call names one"
+  },
+  "ST-71": {
+   "source": "urllib3/urllib3",
+   "help": "https://urllib3.readthedocs.io/en/stable/",
+   "fit": 5,
+   "known": 4,
+   "exit_days": 3,
+   "job": "holds the lines to the websites for Requests; our door only reads its failures",
+   "unsafe": "a certificate can be left unchecked; our door sets the check for every line, by test",
+   "tools": "pytest, the debugger and profiler of Python",
+   "api": "clear error types; it gives each piece of a body as it comes"
   }
  },
  "without_marks": {
@@ -746,6 +768,8 @@
   "ST-16": "it stores the keys",
   "ST-45": "it names the folder of the app",
   "ST-48": "it computes checksums",
-  "ST-69": "it runs in the engine, which has no page"
+  "ST-69": "it runs in the engine, which has no page",
+  "ST-70": "it runs in the engine, which has no page",
+  "ST-71": "it runs in the engine, which has no page"
  }
 }

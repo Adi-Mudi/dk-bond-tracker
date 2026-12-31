@@ -1,8 +1,8 @@
 {
  "id": "stack-decision-matrix",
- "version": "0.1.9",
- "versionStage": "dev.16",
- "versionNote": "three-old-sentences",
+ "version": "0.1.10",
+ "versionStage": "dev.1",
+ "versionNote": "requests-asks-the-websites",
  "title": "Stack decision matrix",
  "status": "in use",
  "owner": "Claude (tech lead)",
@@ -118,6 +118,50 @@
     "S02.02",
     "S03.05",
     "S05.02"
+   ]
+  },
+  {
+   "adr": "0067",
+   "slug": "requests-asks-the-websites",
+   "area": "back-end HTTP client",
+   "component": "ST-70, ST-71, ST-62",
+   "chosen": "Requests 2.34.2",
+   "date": "2026-12-31",
+   "options": {
+    "Requests 2.34.2": [
+     4,
+     4,
+     4,
+     3,
+     4
+    ],
+    "HTTPX 0.29.0 (the decision until now)": [
+     5,
+     3,
+     2,
+     4,
+     4
+    ],
+    "aiohttp 3.14.5": [
+     2,
+     4,
+     5,
+     3,
+     3
+    ],
+    "urllib (built into Python)": [
+     3,
+     4,
+     5,
+     2,
+     5
+    ]
+   },
+   "why": "the Developer chose it on 2026-12-31 (18:16, issue 563). Requests has a safety score of 7.7 of 10, 7 versions in 24 months and active makers; HTTPX has 4.4 of 10, one version in 24 months and 7 changes in 12 months against 69. Both gave the same answer for every saved page and asked every address in the same words (issue 563)",
+   "risk": "Requests alone is less strict than HTTPX, so our door (apps/backend/src/shared/web_client.py, about 300 lines) uses only its adapter and closes six gaps, each with a test: the body of a redirect, proxies, passwords and certificates from outside, a slow body, a head or a length that is cut, and a website that deletes the cookie of another one. It reads with http.client of Python, where two weaknesses wait for Python 3.13.19 (docs/security/supply-chain.json); our door covers both. One person makes half of its changes",
+   "revisit": "a critical flaw unfixed for 30 days; exit plan: another web caller behind the same door, 3 days, and no other file changes",
+   "measured": [
+    "S03.05"
    ]
   },
   {

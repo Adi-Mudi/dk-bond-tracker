@@ -1,8 +1,8 @@
 {
  "id": "part-pages",
  "version": "0.1.0",
- "versionStage": "dev.5",
- "versionNote": "the-web-server-is-tornado",
+ "versionStage": "dev.6",
+ "versionNote": "requests-asks-the-websites",
  "title": "Part pages",
  "status": "in use",
  "updatedOn": "2026-12-31",
@@ -538,6 +538,632 @@
      "by": "Claude (tech lead), PROVISIONAL; the Developer signs at the end",
      "date": "2026-12-31",
      "version": "6.6.1"
+    }
+   ]
+  },
+  "requests": {
+   "kind": "library",
+   "points": {
+    "1.1": {
+     "status": "done",
+     "why": "IR-003, NFR-PERF-003, SEC-14 and SEC-20: the engine asks the bond websites, within its limits"
+    },
+    "1.2": {
+     "status": "done",
+     "why": "docs/adr/0067-requests-asks-the-websites.json: an own reader of the web is no option, reading HTTP safely is work of its own"
+    },
+    "1.3": {
+     "status": "done",
+     "why": "the shared layer of the engine: apps/backend/src/shared/web_client.py, named in config/settings/app/library-doors.json"
+    },
+    "1.4": {
+     "status": "done",
+     "why": "docs/stack/lock-record.json: chosen once and locked"
+    },
+    "1.5": {
+     "status": "done",
+     "why": "its change record in docs/stack/library-changes.json, compared on every pull request"
+    },
+    "2.1": {
+     "status": "done",
+     "why": "urllib of Python: no time limit by default, no shared lines, no size limit while reading"
+    },
+    "2.2": {
+     "status": "done",
+     "why": "Android 9 to 16 on arm64 and x86_64, says \"no internet\" at once, each call ends within its limit, inside the size limit of design/nfr/nfr-design.json"
+    },
+    "3.1": {
+     "status": "done",
+     "why": "PyPI, the package index of Python"
+    },
+    "3.2": {
+     "status": "done",
+     "why": "4 options scored in docs/adr/0067-requests-asks-the-websites.json"
+    },
+    "3.3": {
+     "status": "done",
+     "why": "pypi.org/project/requests, signed there by the GitHub project psf/requests; docs/security/origins.json holds that name"
+    },
+    "4.1": {
+     "status": "done",
+     "why": "only Python; charset-normalizer, which it brings, has files for Android on arm64 and x86_64 with 16 KB pages"
+    },
+    "4.2": {
+     "status": "done",
+     "why": "Python 3.13 of the register; the locks of requirements.txt were made with all other packages"
+    },
+    "4.3": {
+     "status": "done",
+     "why": "2.34.2 of 2026-05-14, 7 versions in 24 months, kept by the Python Software Foundation; 3 makers on PyPI"
+    },
+    "4.4": {
+     "status": "done",
+     "why": "not closed by its makers on 2026-12-31; asked again every day"
+    },
+    "4.5": {
+     "status": "done",
+     "why": "none for 2.34.2 on 2026-12-31 (OSV); two weaknesses of Python itself below it are read in docs/security/supply-chain.json"
+    },
+    "4.6": {
+     "status": "done",
+     "why": "config/scripts/security.sh searches the packages in the OSV list, which holds the harmful ones too; a single file has the checksum its makers publish"
+    },
+    "4.7": {
+     "status": "done",
+     "why": "+0.95 MB in the app file for arm64 with Requests and all it brings, +0.80 with httpx==0.29.0 (docs/stack/trials.json)"
+    },
+    "5.1": {
+     "status": "done",
+     "why": "docs/stack/decision-matrix.json: weights of 100 with their requirements, checked by gen_decisions.py"
+    },
+    "5.2": {
+     "status": "done",
+     "why": "docs/stack/library-marks.json holds the facts and the mark, written by tools/stack/gen_library_marks.py; a bad mark has its risk line"
+    },
+    "5.3": {
+     "status": "done",
+     "why": "docs/stack/library-marks.json holds the facts and the mark, written by tools/stack/gen_library_marks.py; a bad mark has its risk line"
+    },
+    "5.4": {
+     "status": "done",
+     "why": "docs/stack/library-marks.json holds the facts and the mark, written by tools/stack/gen_library_marks.py; a bad mark has its risk line"
+    },
+    "5.5": {
+     "status": "done",
+     "why": "docs/stack/library-marks.json holds the facts and the mark, written by tools/stack/gen_library_marks.py; a bad mark has its risk line"
+    },
+    "5.6": {
+     "status": "done",
+     "why": "docs/stack/library-marks.json holds the facts and the mark, written by tools/stack/gen_library_marks.py; a bad mark has its risk line"
+    },
+    "5.7": {
+     "status": "done",
+     "why": "docs/stack/library-marks.json holds the facts and the mark, written by tools/stack/gen_library_marks.py; a bad mark has its risk line"
+    },
+    "5.8": {
+     "status": "done",
+     "why": "docs/stack/library-marks.json holds the facts and the mark, written by tools/stack/gen_library_marks.py; a bad mark has its risk line"
+    },
+    "5.9": {
+     "status": "done",
+     "why": "docs/stack/library-marks.json holds the facts and the mark, written by tools/stack/gen_library_marks.py; a bad mark has its risk line"
+    },
+    "5.10": {
+     "status": "done",
+     "why": "docs/stack/library-marks.json holds the facts and the mark, written by tools/stack/gen_library_marks.py; a bad mark has its risk line"
+    },
+    "6.1": {
+     "status": "done",
+     "why": "50 calls to a website inside the phone beside httpx==0.29.0 (docs/stack/trials.json); every saved answer and every address through both ways with the same result (issue 563); about ten bonds and one Sync on the phone wait for the merge"
+    },
+    "6.2": {
+     "status": "done",
+     "why": "+0.95 MB in the app file for arm64 with Requests and all it brings, +0.80 with httpx==0.29.0 (docs/stack/trials.json)"
+    },
+    "6.3": {
+     "status": "done",
+     "why": "start: 1583 ms with Requests, 1607 without, 1577 with httpx==0.29.0; a frame: 57 ms with it, 58 without, 58 with httpx==0.29.0; the middle of 5; inside the engine 226 ms to load and 50 ms for 50 calls, HTTPX 168 and 152 ms (docs/stack/trials.json)"
+    },
+    "6.4": {
+     "status": "done",
+     "why": "it asks for no permission of Android and has no native file; those of charset-normalizer are read (came_along in docs/stack/library-changes.json); nothing runs at the installation"
+    },
+    "6.5": {
+     "status": "n/a",
+     "why": "the app is not on Google Play, so its list of parts does not apply"
+    },
+    "6.6": {
+     "status": "n/a",
+     "why": "it shows nothing to the owner of the app"
+    },
+    "6.7": {
+     "status": "done",
+     "why": "the trials stood only on the branch library-trials, which is never merged"
+    },
+    "6.8": {
+     "status": "done",
+     "why": "release build; the native files of charset-normalizer have 16 KB pages on both chips; no new part in the Android manifest"
+    },
+    "7.1": {
+     "status": "done",
+     "why": "docs/adr/0067-requests-asks-the-websites.json: options, scores, measurements, the choice, why others not, the way out"
+    },
+    "7.2": {
+     "status": "done",
+     "why": "docs/stack/stack-register.json with version and owner"
+    },
+    "7.3": {
+     "status": "done",
+     "why": "docs/stack/stack-register.json: kind, source, owner, decision"
+    },
+    "8.1": {
+     "status": "done",
+     "why": "requests==2.34.2 in apps/backend/requirements.txt, compared by tools/stack/check_stack.py"
+    },
+    "8.2": {
+     "status": "done",
+     "why": "the three lock files of apps/backend hold it with its checksums in the same commit"
+    },
+    "8.3": {
+     "status": "n/a",
+     "why": "it is a Python package: its native file has its checksum in apps/backend/requirements-android.lock"
+    },
+    "8.4": {
+     "status": "done",
+     "why": "apps/backend/src/shared/web_client.py is the one door; tests/integration/test_library_doors.py stops any other"
+    },
+    "8.5": {
+     "status": "done",
+     "why": "open_client in apps/backend/src/shared/web_client.py makes every client"
+    },
+    "8.6": {
+     "status": "done",
+     "why": "apps/backend/tests/web_double.py answers in place of the websites; apps/backend/tests/test_feat009_web_client.py asks a small server of the computer"
+    },
+    "8.7": {
+     "status": "done",
+     "why": "the limits of time and size stand in apps/backend/src/shared/config/engine-settings.json; it has no secret"
+    },
+    "8.8": {
+     "status": "done",
+     "why": "config/scripts/check_supply_chain.py: no installation may run scripts of a package"
+    },
+    "9.1": {
+     "status": "done",
+     "why": "GitHub dependency review and tools/stack/check_library_changes.py on every pull request"
+    },
+    "9.3": {
+     "status": "done",
+     "why": "config/scripts/security.sh on every pull request; the list of parts is written from the finished app"
+    },
+    "9.5": {
+     "status": "done",
+     "why": "its checksum is in the lock files; its signature on PyPI is asked by config/scripts/check_origin.py"
+    },
+    "9.6": {
+     "status": "done",
+     "why": "proposed by an AI, written so in its change record; the Developer approves the pull request"
+    },
+    "9.7": {
+     "status": "done",
+     "why": "docs/stack/stack-register.json, part ST-70"
+    },
+    "10.1": {
+     "status": "done",
+     "why": "docs/release/RELEASING.json: a release has only what passed on feat"
+    },
+    "11.1": {
+     "status": "done",
+     "why": ".github/dependabot.yml or the daily search names a newer version; younger than 7 days waits"
+    },
+    "11.2": {
+     "status": "done",
+     "why": ".github/workflows/weekly.yml runs every day; limits in docs/security/supply-chain.json"
+    },
+    "11.3": {
+     "status": "done",
+     "why": "config/scripts/check_supply_chain.py --online asks every day; issue rule in docs/security/supply-chain.json"
+    },
+    "11.4": {
+     "status": "done",
+     "why": "reviews in docs/stack/library-changes.json, at most 180 days old"
+    },
+    "11.5": {
+     "status": "done",
+     "why": "tools/stack/check_library_changes.py asks for change list and guide at a big step"
+    },
+    "11.6": {
+     "status": "done",
+     "why": "it has no native code; that of charset-normalizer is read in docs/stack/library-changes.json, and a raise needs the reading again"
+    },
+    "11.7": {
+     "status": "done",
+     "why": "docs/security/supply-chain.json: plan for a harmful or weak part"
+    },
+    "11.9": {
+     "status": "done",
+     "why": "it took the place of HTTPX behind the same door; two callers in the engine changed a few lines"
+    },
+    "11.10": {
+     "status": "done",
+     "why": "tools/stack/check_library_changes.py searches for leftovers of a removed part"
+    },
+    "11.11": {
+     "status": "done",
+     "why": "early_fixes in docs/stack/library-changes.json, at most 14 days"
+    },
+    "11.12": {
+     "status": "n/a",
+     "why": "it stores no data of the owner"
+    },
+    "11.13": {
+     "status": "done",
+     "why": ".github/dependabot.yml only opens pull requests; none is taken in by itself"
+    },
+    "12.1": {
+     "status": "n/a",
+     "why": "it is no framework; Flask is, and it did not change"
+    },
+    "12.2": {
+     "status": "n/a",
+     "why": "it is no framework; Flask is, and it did not change"
+    },
+    "12.3": {
+     "status": "done",
+     "why": "widget test passed, test on the device passed, debugger stopped in use, 5 steps, profiler 2000 samples (docs/stack/trials.json)"
+    },
+    "12.4": {
+     "status": "n/a",
+     "why": "it is no framework; the engine writes its own log of each request"
+    },
+    "12.5": {
+     "status": "n/a",
+     "why": "it is no framework; Flask is, and it did not change"
+    },
+    "13.1": {
+     "status": "done",
+     "why": "the field \"What we already have\" is checked by tools/stack/check_library_changes.py --pull"
+    },
+    "13.2": {
+     "status": "done",
+     "why": "its score table in docs/stack/decision-matrix.json"
+    },
+    "13.3": {
+     "status": "n/a",
+     "why": "it is no Flutter package"
+    },
+    "13.4": {
+     "status": "done",
+     "why": "tools/stack/check_stack.py stops a version that is not exact"
+    },
+    "13.5": {
+     "status": "done",
+     "why": "no feature uses it; only the shared layer does"
+    },
+    "13.7": {
+     "status": "done",
+     "why": "config/scripts/check_supply_chain.py --online asks every day"
+    }
+   },
+   "signed": [
+    {
+     "role": "tech lead",
+     "by": "Claude (tech lead), PROVISIONAL; the Developer signs at the end",
+     "date": "2026-12-31",
+     "version": "2.34.2"
+    }
+   ]
+  },
+  "urllib3": {
+   "kind": "library",
+   "points": {
+    "1.1": {
+     "status": "done",
+     "why": "IR-003, NFR-PERF-003, SEC-14 and SEC-20: it holds the lines to the websites; our door reads its failures"
+    },
+    "1.2": {
+     "status": "done",
+     "why": "docs/adr/0067-requests-asks-the-websites.json: an own reader of the web is no option, reading HTTP safely is work of its own"
+    },
+    "1.3": {
+     "status": "done",
+     "why": "the shared layer of the engine: apps/backend/src/shared/web_client.py, named in config/settings/app/library-doors.json"
+    },
+    "1.4": {
+     "status": "done",
+     "why": "docs/stack/lock-record.json: chosen once and locked"
+    },
+    "1.5": {
+     "status": "done",
+     "why": "its change record in docs/stack/library-changes.json, compared on every pull request"
+    },
+    "2.1": {
+     "status": "done",
+     "why": "urllib of Python: no time limit by default, no shared lines, no size limit while reading"
+    },
+    "2.2": {
+     "status": "done",
+     "why": "Android 9 to 16 on arm64 and x86_64, says \"no internet\" at once, each call ends within its limit, inside the size limit of design/nfr/nfr-design.json"
+    },
+    "3.1": {
+     "status": "done",
+     "why": "PyPI, the package index of Python"
+    },
+    "3.2": {
+     "status": "done",
+     "why": "no choice of its own: Requests needs it (docs/adr/0067-requests-asks-the-websites.json)"
+    },
+    "3.3": {
+     "status": "done",
+     "why": "pypi.org/project/urllib3, signed there by the GitHub project urllib3/urllib3; docs/security/origins.json holds that name"
+    },
+    "4.1": {
+     "status": "done",
+     "why": "only Python"
+    },
+    "4.2": {
+     "status": "done",
+     "why": "Python 3.13 of the register; the locks of requirements.txt were made with all other packages"
+    },
+    "4.3": {
+     "status": "done",
+     "why": "2.8.1 of 2026-12-15, 9 versions in 24 months, 3 makers on PyPI; four people make half of the changes"
+    },
+    "4.4": {
+     "status": "done",
+     "why": "not closed by its makers on 2026-12-31; asked again every day"
+    },
+    "4.5": {
+     "status": "done",
+     "why": "none for 2.8.1 on 2026-12-31 (OSV); two weaknesses of Python itself below it are read in docs/security/supply-chain.json"
+    },
+    "4.6": {
+     "status": "done",
+     "why": "config/scripts/security.sh searches the packages in the OSV list, which holds the harmful ones too; a single file has the checksum its makers publish"
+    },
+    "4.7": {
+     "status": "done",
+     "why": "+0.95 MB in the app file for arm64 with Requests and all it brings, +0.80 with httpx==0.29.0 (docs/stack/trials.json)"
+    },
+    "5.1": {
+     "status": "done",
+     "why": "docs/stack/decision-matrix.json: weights of 100 with their requirements, checked by gen_decisions.py"
+    },
+    "5.2": {
+     "status": "done",
+     "why": "docs/stack/library-marks.json holds the facts and the mark, written by tools/stack/gen_library_marks.py; a bad mark has its risk line"
+    },
+    "5.3": {
+     "status": "done",
+     "why": "docs/stack/library-marks.json holds the facts and the mark, written by tools/stack/gen_library_marks.py; a bad mark has its risk line"
+    },
+    "5.4": {
+     "status": "done",
+     "why": "docs/stack/library-marks.json holds the facts and the mark, written by tools/stack/gen_library_marks.py; a bad mark has its risk line"
+    },
+    "5.5": {
+     "status": "done",
+     "why": "docs/stack/library-marks.json holds the facts and the mark, written by tools/stack/gen_library_marks.py; a bad mark has its risk line"
+    },
+    "5.6": {
+     "status": "done",
+     "why": "docs/stack/library-marks.json holds the facts and the mark, written by tools/stack/gen_library_marks.py; a bad mark has its risk line"
+    },
+    "5.7": {
+     "status": "done",
+     "why": "docs/stack/library-marks.json holds the facts and the mark, written by tools/stack/gen_library_marks.py; a bad mark has its risk line"
+    },
+    "5.8": {
+     "status": "done",
+     "why": "docs/stack/library-marks.json holds the facts and the mark, written by tools/stack/gen_library_marks.py; a bad mark has its risk line"
+    },
+    "5.9": {
+     "status": "done",
+     "why": "docs/stack/library-marks.json holds the facts and the mark, written by tools/stack/gen_library_marks.py; a bad mark has its risk line"
+    },
+    "5.10": {
+     "status": "done",
+     "why": "docs/stack/library-marks.json holds the facts and the mark, written by tools/stack/gen_library_marks.py; a bad mark has its risk line"
+    },
+    "6.1": {
+     "status": "done",
+     "why": "50 calls to a website inside the phone beside httpx==0.29.0 (docs/stack/trials.json); every saved answer and every address through both ways with the same result (issue 563); about ten bonds and one Sync on the phone wait for the merge"
+    },
+    "6.2": {
+     "status": "done",
+     "why": "+0.95 MB in the app file for arm64 with Requests and all it brings, +0.80 with httpx==0.29.0 (docs/stack/trials.json)"
+    },
+    "6.3": {
+     "status": "done",
+     "why": "start: 1583 ms with Requests, 1607 without, 1577 with httpx==0.29.0; a frame: 57 ms with it, 58 without, 58 with httpx==0.29.0; the middle of 5; inside the engine 226 ms to load and 50 ms for 50 calls, HTTPX 168 and 152 ms (docs/stack/trials.json)"
+    },
+    "6.4": {
+     "status": "done",
+     "why": "it asks for no permission of Android and has no native file; nothing runs at the installation"
+    },
+    "6.5": {
+     "status": "n/a",
+     "why": "the app is not on Google Play, so its list of parts does not apply"
+    },
+    "6.6": {
+     "status": "n/a",
+     "why": "it shows nothing to the owner of the app"
+    },
+    "6.7": {
+     "status": "done",
+     "why": "the trials stood only on the branch library-trials, which is never merged"
+    },
+    "6.8": {
+     "status": "done",
+     "why": "release build; no native file; no new part in the Android manifest"
+    },
+    "7.1": {
+     "status": "done",
+     "why": "docs/adr/0067-requests-asks-the-websites.json: options, scores, measurements, the choice, why others not, the way out"
+    },
+    "7.2": {
+     "status": "done",
+     "why": "docs/stack/stack-register.json with version and owner"
+    },
+    "7.3": {
+     "status": "done",
+     "why": "docs/stack/stack-register.json: kind, source, owner, decision"
+    },
+    "8.1": {
+     "status": "done",
+     "why": "urllib3==2.8.1 in apps/backend/requirements.txt, compared by tools/stack/check_stack.py"
+    },
+    "8.2": {
+     "status": "done",
+     "why": "the three lock files of apps/backend hold it with its checksums in the same commit"
+    },
+    "8.3": {
+     "status": "n/a",
+     "why": "it is a Python package: its native file has its checksum in apps/backend/requirements-android.lock"
+    },
+    "8.4": {
+     "status": "done",
+     "why": "apps/backend/src/shared/web_client.py is the one door; tests/integration/test_library_doors.py stops any other"
+    },
+    "8.5": {
+     "status": "done",
+     "why": "open_client in apps/backend/src/shared/web_client.py makes every client"
+    },
+    "8.6": {
+     "status": "done",
+     "why": "apps/backend/tests/web_double.py answers in place of the websites; apps/backend/tests/test_feat009_web_client.py asks a small server of the computer"
+    },
+    "8.7": {
+     "status": "done",
+     "why": "the limits of time and size stand in apps/backend/src/shared/config/engine-settings.json; it has no secret"
+    },
+    "8.8": {
+     "status": "done",
+     "why": "config/scripts/check_supply_chain.py: no installation may run scripts of a package"
+    },
+    "9.1": {
+     "status": "done",
+     "why": "GitHub dependency review and tools/stack/check_library_changes.py on every pull request"
+    },
+    "9.3": {
+     "status": "done",
+     "why": "config/scripts/security.sh on every pull request; the list of parts is written from the finished app"
+    },
+    "9.5": {
+     "status": "done",
+     "why": "its checksum is in the lock files; its signature on PyPI is asked by config/scripts/check_origin.py"
+    },
+    "9.6": {
+     "status": "done",
+     "why": "proposed by an AI, written so in its change record; the Developer approves the pull request"
+    },
+    "9.7": {
+     "status": "done",
+     "why": "docs/stack/stack-register.json, part ST-71"
+    },
+    "10.1": {
+     "status": "done",
+     "why": "docs/release/RELEASING.json: a release has only what passed on feat"
+    },
+    "11.1": {
+     "status": "done",
+     "why": ".github/dependabot.yml or the daily search names a newer version; younger than 7 days waits"
+    },
+    "11.2": {
+     "status": "done",
+     "why": ".github/workflows/weekly.yml runs every day; limits in docs/security/supply-chain.json"
+    },
+    "11.3": {
+     "status": "done",
+     "why": "config/scripts/check_supply_chain.py --online asks every day; issue rule in docs/security/supply-chain.json"
+    },
+    "11.4": {
+     "status": "done",
+     "why": "reviews in docs/stack/library-changes.json, at most 180 days old"
+    },
+    "11.5": {
+     "status": "done",
+     "why": "tools/stack/check_library_changes.py asks for change list and guide at a big step"
+    },
+    "11.6": {
+     "status": "done",
+     "why": "it has no native code"
+    },
+    "11.7": {
+     "status": "done",
+     "why": "docs/security/supply-chain.json: plan for a harmful or weak part"
+    },
+    "11.9": {
+     "status": "done",
+     "why": "it took the place of HTTPX behind the same door; two callers in the engine changed a few lines"
+    },
+    "11.10": {
+     "status": "done",
+     "why": "tools/stack/check_library_changes.py searches for leftovers of a removed part"
+    },
+    "11.11": {
+     "status": "done",
+     "why": "early_fixes in docs/stack/library-changes.json, at most 14 days"
+    },
+    "11.12": {
+     "status": "n/a",
+     "why": "it stores no data of the owner"
+    },
+    "11.13": {
+     "status": "done",
+     "why": ".github/dependabot.yml only opens pull requests; none is taken in by itself"
+    },
+    "12.1": {
+     "status": "n/a",
+     "why": "it is no framework; Flask is, and it did not change"
+    },
+    "12.2": {
+     "status": "n/a",
+     "why": "it is no framework; Flask is, and it did not change"
+    },
+    "12.3": {
+     "status": "done",
+     "why": "widget test passed, test on the device passed, debugger stopped in use, 5 steps, profiler 2000 samples (docs/stack/trials.json)"
+    },
+    "12.4": {
+     "status": "n/a",
+     "why": "it is no framework; the engine writes its own log of each request"
+    },
+    "12.5": {
+     "status": "n/a",
+     "why": "it is no framework; Flask is, and it did not change"
+    },
+    "13.1": {
+     "status": "done",
+     "why": "the field \"What we already have\" is checked by tools/stack/check_library_changes.py --pull"
+    },
+    "13.2": {
+     "status": "done",
+     "why": "its score table in docs/stack/decision-matrix.json"
+    },
+    "13.3": {
+     "status": "n/a",
+     "why": "it is no Flutter package"
+    },
+    "13.4": {
+     "status": "done",
+     "why": "tools/stack/check_stack.py stops a version that is not exact"
+    },
+    "13.5": {
+     "status": "done",
+     "why": "no feature uses it; only the shared layer does"
+    },
+    "13.7": {
+     "status": "done",
+     "why": "config/scripts/check_supply_chain.py --online asks every day"
+    }
+   },
+   "signed": [
+    {
+     "role": "tech lead",
+     "by": "Claude (tech lead), PROVISIONAL; the Developer signs at the end",
+     "date": "2026-12-31",
+     "version": "2.8.1"
     }
    ]
   }
