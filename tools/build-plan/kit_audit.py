@@ -73,6 +73,10 @@ WORDS = ("title", "now", "missing", "change", "advice", "example")
 REPAIR_ROW = {"topic": "Topic", "today": "Today", "after": "After the repair", "advice": "My advice"}
 IN_WORK, DONE = "Approved, in work", "Done"
 TAB_WORDS = {"note", "extra", "stays", "corrected"}
+FINAL_WORDS = {"title", "lines", "decide", "people", "stays", "parts_at", "parts_note"}  # the last page of a main tab; its numbers are counted from the answers
+LINE_WORDS = {"topic", "before", "wants", "changed", "points"}
+APPROVALS = ROOT / "docs/stack/part-approvals.json"
+PLACES = {"ci": "Only on GitHub", "build": "Only to build the app", "app": "In the app or its engine", "design": "Only for the design", "dev": "Only for our tests and checks"}
 LAST_WORDS = {"title", "groups", "needs", "advice"}  # the question after round 2; while it stands in the words, the page shows only this
 HARD = re.compile(
     r"\b(?:roots?|n/a|ADR|SBOM|commit\w*|workflows?|pull requests?|repositor\w+|branch\w*|merg\w+|script\w*|JSON|API|CI|lint\w*|schemas?|"
@@ -459,6 +463,11 @@ def check():
         problems += check_record(wanted[key][0].name, record, key, wanted[key][1], present, commits, features, rounds[key[:2]])
     problems += [f"roots.json {name}: {one}" for name, root_ in known_roots().items() for one in words_problems(root_.get("words"))]
     problems += [f"roots.json main tab {tab}: {one}" for tab, said in known_tabs().items() for one in tab_problems(said)]
+    last_pages = {tab: said["final"] for tab, said in known_tabs().items() if said.get("final")}
+    wrong = [f"roots.json main tab {tab}: {one}" for tab, final in last_pages.items() for one in final_problems(final, points_of(tab, found, wanted))]
+    if wrong:  # the page cannot be built from it
+        print("\n".join([*problems, *wrong]))
+        return 1
     corrections = [f"{key} {r['id']}" for key, record in found.items() for r in record["answers"] if is_corrected(r)]
     problems += [f"{one}: the corrected answer has no words for the Developer" for one in corrections if one not in known_tabs().get(one[:2], {}).get("corrected", {})]
     if not problems:
@@ -699,10 +708,12 @@ def is_last(last):
 
 def tab_problems(said):
     """The words that belong to a whole main tab."""
-    if not isinstance(said, dict) or said.keys() - {"last"} != TAB_WORDS or not said["stays"]:
+    if not isinstance(said, dict) or said.keys() - {"last", "final"} != TAB_WORDS or not said["stays"]:
         return [f"the words of the tab are {', '.join(sorted(TAB_WORDS))}"]
     if out := [problem for one in said["extra"] for problem in row_problems_of_table(one)]:
         return out
+    if (final := said.get("final")) is not None and not is_final(final):
+        return [f"the last page has {', '.join(sorted(FINAL_WORDS))}; a line has {', '.join(sorted(LINE_WORDS))}"]
     if (last := said.get("last")) is not None and not is_last(last):
         return [f"the last repairs are {', '.join(sorted(LAST_WORDS))}; a line has a topic, its points, from, to and the change"]
     texts = [said["note"], said["stays"], *said["corrected"].values()]
@@ -936,6 +947,12 @@ thead th{color:var(--soft);font-weight:600}.n{width:2.6rem;text-align:center}.t{
 """.strip()
 
 
+FINAL_STYLE = """
+.four{display:flex;gap:1rem;flex-wrap:wrap}.four p{border:1px solid var(--line);padding:.5rem 1rem;margin:.6rem 0}.four b{display:block;font-size:1.9rem}
+.r{width:8rem}li{margin:.15rem 0}summary{cursor:pointer;font-weight:600}details{margin-top:2rem}
+""".strip()
+
+
 def last_page(last, answers):
     """The page of a main tab after round 2: from, to and the change of every open line. The numbers come from the answers."""
     cell, number = html.escape, itertools.count(1)
@@ -964,6 +981,82 @@ def last_page(last, answers):
     return "\n".join([*out, "<h2>My recommendation</h2>", f"<p><b>{first}</b> {rest}</p>", "</body>", "</html>", ""])
 
 
+def is_final(final):
+    return isinstance(final, dict) and final.keys() == FINAL_WORDS and all(isinstance(one, dict) and one.keys() == LINE_WORDS for one in final["lines"])
+
+
+def final_problems(final, rows):
+    """rows: subtab and number of a point -> its answer. Every point that is not good stands in exactly one line."""
+    if not is_final(final):
+        return [f"the last page has {', '.join(sorted(FINAL_WORDS))}; a line has {', '.join(sorted(LINE_WORDS))}"]
+    out = [f"line {n}: {k} is empty" for n, one in enumerate(final["lines"], 1) for k in ("topic", "before", "wants", "changed") if not one[k].strip()]
+    out += [f"line {n}: {text}" for n, one in enumerate(final["lines"], 1) for k in ("topic", "before", "wants", "changed") for text in hard_words(one[k])]
+    named = [point for one in final["lines"] for point in one["points"]]
+    out += [f"{point} stands in more than one line" for point in sorted({p for p in named if named.count(p) > 1})]
+    out += [f"{point} is no point of this main tab" for point in named if point not in rows]
+    out += [f"{point} is open and stands in no line of the last page" for point, row in rows.items() if row["status"] in ("fail", "open") and point not in named]
+    out += [f"a row of {name} has {size} cells" for name, size in (("decide", 4), ("people", 4), ("stays", 2)) if not all(len(row) == size and all(row) for row in final[name])]
+    return out
+
+
+def waiting_parts():
+    """The parts of other people that still wait for the yes of the Developer, by the place where they are used."""
+    parts = load(APPROVALS)["parts"] if APPROVALS.exists() else {}
+    waiting = {name: one for name, one in parts.items() if isinstance(one["approval"], str)}
+    return {title: [f"{name}: {one['job']}" for name, one in waiting.items() if one["where"] == place] for place, title in PLACES.items()}
+
+
+def points_of(tab, found, wanted):
+    return {f"{key} {row['id']}": row for key, (_, sub) in wanted.items() if sub["tab"] == tab for row in found[key]["answers"]}
+
+
+def final_page(final, rows):
+    """The last page of a main tab: what every line became, what the Developer decides, and what stays open."""
+    cell, status = html.escape, [row["status"] for row in rows.values()]
+    good, fits_not = status.count("pass"), status.count("n/a")
+    left = [sum(rows[point]["status"] in ("fail", "open") for point in line["points"]) for line in final["lines"]]
+    numbers = ((len(status), "points in all"), (good, "good"), (fits_not, "do not fit our app"), (len(status) - good - fits_not, "open"))
+
+    def table(heads, lines):
+        head = "".join(f'<th class="{"n" if not one else "t" if one == "Topic" else "r" if one == "Result" else "c"}">{one}</th>' for one in heads)
+        return [f"<table><thead><tr>{head}</tr></thead><tbody>", *lines, "</tbody></table>"]
+
+    def questions(some, first):
+        return table(
+            ("", "Topic", "Present", "The checklist wants", "My recommendation"),
+            [
+                f'<tr><td class="n">{n}</td><th>{cell(a)}</th><td class="old">{cell(b)}</td><td class="new">{cell(c)}</td><td class="do">{cell(d)}</td></tr>'
+                for n, (a, b, c, d) in enumerate(some, first)
+            ],
+        )
+
+    made = []
+    for n, (line, still) in enumerate(zip(final["lines"], left, strict=True), 1):
+        result = "Finished" if not still else f"Open: {still} {'point' if still == 1 else 'points'}"
+        made.append(
+            f'<tr><td class="n">{n}</td><th>{cell(line["topic"])}</th><td class="old">{cell(line["before"])}</td><td>{cell(line["wants"])}</td>'
+            f'<td class="do">{cell(line["changed"])}</td><td class="{"old" if still else "new"}"><b>{result}</b></td></tr>'
+        )
+    parts = waiting_parts()
+    amount = sum(map(len, parts.values()))
+    out = [
+        "<!DOCTYPE html>", '<html lang="en">', "<head>", '<meta charset="utf-8">', '<meta name="viewport" content="width=device-width, initial-scale=1">',
+        f"<title>{cell(final['title'])}</title>", f"<style>{LAST_STYLE}\n{FINAL_STYLE}</style>", "</head>", "<body>", f"<h1>{cell(final['title'])}</h1>",
+        '<div class="four">' + "".join(f"<p><b>{number}</b> {cell(name)}</p>" for number, name in numbers) + "</div>",
+        "<h2>What we changed</h2>", f"<p>{left.count(0)} of {len(left)} lines are finished.</p>",
+        *table(("", "Topic", "Before", "The checklist wants", "What we changed", "Result"), made),
+        "<h2>What you decide</h2>", *questions(final["decide"], 1),
+        "<h2>What needs other people or money</h2>", *questions(final["people"], len(final["decide"]) + 1),
+        "<h2>What stays open, no question for you</h2>", *table(("Topic", "Why"), [f"<tr><th>{cell(a)}</th><td>{cell(b)}</td></tr>" for a, b in final["stays"]]),
+    ]
+    if amount:
+        out.append(f"<details><summary>The list of the {amount} parts (number {final['parts_at']})</summary>")
+        for title, names in parts.items():
+            out += [f"<h3>{cell(title)} ({len(names)})</h3>", "<ul>", *(f"<li>{cell(name)}</li>" for name in names), "</ul>"] if names else []
+        out.append(f"<p>{cell(final['parts_note'])}</p></details>")
+    return "\n".join([*out, "</body>", "</html>", ""])
+
+
 def is_corrected(row):
     return row.get("by") == BUILDER and row["status"] != "open"
 
@@ -971,6 +1064,8 @@ def is_corrected(row):
 def report_text(tab, found, wanted):
     """The page of one main tab for the Developer: what needs a yes, what is approved, what stays. All else is in the answer files."""
     answers = [found[key]["answers"] for key, (_, sub) in wanted.items() if sub["tab"] == tab]
+    if final := known_tabs().get(tab, {}).get("final"):
+        return final_page(final, points_of(tab, found, wanted))
     if last := known_tabs().get(tab, {}).get("last"):
         return last_page(last, answers)
     states = [state_of(one, tab_rounds(found)[tab]) for one in answers]

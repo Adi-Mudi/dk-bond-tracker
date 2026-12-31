@@ -328,6 +328,34 @@ class KitAudit(unittest.TestCase):
         self.assertIn("<b>1 open</b>", self.report())
         self.fails("a line has a topic", "words", "01", self.words_file(tab_words={"last": last | {"groups": [["The app", [line[:4]]]]}}))
 
+    def test_the_last_page_counts_every_line_from_the_answers(self):
+        line = {"topic": "Checks", "before": "They have holes", "wants": "No holes", "changed": "Closed", "points": ["01-02-01 1.1"]}
+        final = {"title": "The result", "lines": [line, line | {"topic": "Extra", "points": []}], "decide": [["A part", "Old", "New", "Take it"]], "people": [["A store", "None", "One", "A server"]], "stays": [["The past", "It is over"]], "parts_at": 1, "parts_note": "One goes."}
+        parts = {"x": {"job": "draws", "where": "app", "approval": "waits for the Developer"}, "y": {"job": "reads", "where": "app", "approval": {"by": "the Developer"}}}
+        (self.tmp / "docs/stack").mkdir(parents=True, exist_ok=True)
+        (self.tmp / "docs/stack/part-approvals.json").write_text(json.dumps({"parts": parts}), encoding="utf-8")
+        self.must("words", "01", self.words_file(tab_words={"final": final}))
+        self.change(lambda rows: rows[0].update({"status": "fail", "proof": [], "why": "nothing measures it"}))
+        self.must("page")
+        self.must("check")
+        page = self.report()
+        for text in ("<b>1</b> open", "1 of 2 lines are finished", "<b>Open: 1 point</b>", "<b>Finished</b>", '<td class="n">2</td><th>A store</th>', "The list of the 1 parts (number 1)", "<li>x: draws</li>"):
+            self.assertIn(text, page)
+        self.assertNotIn("<li>y", page)
+        for wrong, says in (
+            ([line | {"points": []}], "01-02-01 1.1 is open and stands in no line"),
+            ([line, line], "01-02-01 1.1 stands in more than one line"),
+            ([line, line | {"points": ["01-02-01 99.9"]}], "01-02-01 99.9 is no point"),
+            ([line | {"changed": " "}], "line 1: changed is empty"),
+            ([line | {"changed": "See the ADR"}], "no word for this page: ADR"),
+        ):
+            roots = self.tmp / HOME / "roots.json"
+            data = json.loads(roots.read_text("utf-8"))
+            data["tabs"]["01"]["final"] = final | {"lines": wrong}
+            roots.write_text(json.dumps(data), encoding="utf-8")
+            self.fails(says)
+        self.fails("the last page has", "words", "01", self.words_file(tab_words={"final": {"title": "x"}}))
+
     def round_2(self, *named, wrong=()):
         folder = Path(tempfile.mkdtemp(dir=self.tmp))
         self.must("round2", "01", "2", str(folder), *named)
