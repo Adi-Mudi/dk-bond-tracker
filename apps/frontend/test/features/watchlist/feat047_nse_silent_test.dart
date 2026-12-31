@@ -1,4 +1,6 @@
 import 'package:app/features/watchlist/domain/repositories/watchlist_repository.dart';
+import 'package:app/features/watchlist/presentation/widgets/ledger_cards.dart';
+import 'package:app/features/watchlist/presentation/widgets/ledger_view.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -122,6 +124,47 @@ void main() {
       expect(text.localToGlobal(Offset(text.size.width, 0)).dx, lessThan(360));
       expect(tester.getSize(report).height, greaterThanOrEqualTo(48));
       expect(tester.getTopRight(report).dx, lessThan(360));
+    },
+  );
+
+  testWidgets(
+    'FEAT047 AC9 TC78 the line only moves the cards down: all bonds stay',
+    (tester) async {
+      // A phone of 412 x 915 with the cards of the journey: the list builds
+      // only what is near the screen, so a card below it is not there yet.
+      tester.view
+        ..physicalSize = const Size(412, 915)
+        ..devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final last = find.text('Example Finance Limited');
+      final cards = find.byType(CompanyCard);
+
+      await openLedger(tester, fourBonds());
+      final built = cards.evaluate().length;
+      final before = tester.getTopLeft(cards.first).dy;
+      await tester.pumpWidget(const SizedBox());
+
+      await openLedger(tester, silent(latest: day));
+      expect(
+        cards.evaluate().length,
+        lessThan(built),
+        reason: 'a later card is out of the built part, not lost',
+      );
+      expect(tester.getTopLeft(cards.first).dy, greaterThan(before));
+      expect(find.text('All 4'), findsOne);
+      await tester.scrollUntilVisible(
+        last,
+        200,
+        scrollable: find
+            .descendant(
+              of: find.byType(Ledger),
+              matching: find.byType(Scrollable),
+            )
+            .first,
+      );
+      expect(last, findsOne);
+      expect(find.text('Zerodha-Kite'), findsOne);
+      expect(find.text('Grip'), findsOne);
     },
   );
 }

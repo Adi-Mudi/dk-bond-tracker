@@ -98,6 +98,20 @@ Future<void> tapOn(WidgetTester tester, Finder what) async {
 Future<void> tapText(WidgetTester tester, String text) =>
     tapOn(tester, find.text(text));
 
+/// Moves the list like a finger until [what] is there: the list builds only the
+/// cards near the screen, and messages above it push the later ones down.
+Future<void> reach(WidgetTester tester, Finder what) =>
+    tester.scrollUntilVisible(
+      what,
+      200,
+      scrollable: find
+          .descendant(
+            of: find.byType(Ledger),
+            matching: find.byType(Scrollable),
+          )
+          .first,
+    );
+
 Future<void> back(WidgetTester tester) async {
   await tester.binding.handlePopRoute();
   await rest(tester);
@@ -323,6 +337,7 @@ void mainJourneys() {
     await tapText(tester, 'Company name');
     await see(tester, 'Company name ▾');
 
+    await reach(tester, find.text('11.75%'));
     await tapText(tester, '11.75%');
     await until(tester, details);
     await tapOn(tester, details);
@@ -352,7 +367,13 @@ void mainJourneys() {
     tester,
   ) async {
     await openWatchlist(tester);
-    await tapOn(tester, find.byTooltip('Share the bond $risky'));
+    await see(tester, 'All 3');
+    await see(tester, '9.65%');
+    await see(tester, '9.75%');
+    final share = find.byTooltip('Share the bond $risky');
+    await reach(tester, share);
+    expect(find.text('11.75%'), findsOne, reason: 'all 3 bonds are there');
+    await tapOn(tester, share);
     await see(tester, 'Share this bond');
     await see(tester, '11.75%');
     Finder shown(String text) => find.descendant(
@@ -369,6 +390,7 @@ void mainJourneys() {
     tester,
   ) async {
     await openWatchlist(tester);
+    await reach(tester, find.text('11.75%'));
     await tapText(tester, '11.75%');
     await tapOn(tester, details);
     await tapText(tester, 'Remove from Watchlist');
@@ -453,16 +475,7 @@ void afterRestart() {
 
     await saveBond(tester, third, rate: '8.85', at: 'Grip');
     await see(tester, 'All 3');
-    await tester.scrollUntilVisible(
-      find.text('EXAMPLE BANK LIMITED'),
-      200,
-      scrollable: find
-          .descendant(
-            of: find.byType(Ledger),
-            matching: find.byType(Scrollable),
-          )
-          .first,
-    );
+    await reach(tester, find.text('EXAMPLE BANK LIMITED'));
   });
 }
 
@@ -493,6 +506,7 @@ void savedAfterUpdate() {
   ) async {
     websites();
     await openWatchlist(tester);
+    await reach(tester, find.text('8.90%'));
     await tapText(tester, '8.90%');
     await until(tester, details);
     await see(tester, '10.50');
