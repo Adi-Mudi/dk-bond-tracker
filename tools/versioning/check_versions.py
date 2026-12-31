@@ -141,23 +141,7 @@ def read_version(text, path):
     return None
 
 
-HEADER = ("id", "title", "status", "owner", "updatedOn", "approvals")
-
-
-def same_words(old_text, new_text):
-    """The record says the same as before: only the version went into its three fields, or a missing field of the header came."""
-    try:
-        old, new = json.loads(old_text), json.loads(new_text)
-    except (TypeError, ValueError):
-        return False
-    if not (isinstance(old, dict) and isinstance(new, dict)):
-        return False
-    before, now = rv.joined(old), rv.joined(new)
-    bare = before and now and "+" not in now and (rv.closed(new) or "+" not in before)   # an old "v1.0" is 1.0.0
-    if before != now and not (bare and number(before) == number(now)):
-        return False
-    body = [{k: v for k, v in one.items() if k not in rv.FIELDS and not (k in HEADER and k not in old)} for one in (old, new)]
-    return body[0] == body[1]
+FORM_COMMIT = "8a99cfb44a9e27229dada8359e1e979a3b9aa827"   # it wrote every version into three fields and raised none; what it wrote is compared with feat like all else
 
 
 def number(v):
@@ -202,8 +186,6 @@ def check_one(path, old_text, new_text, start_text=None, exempt=False):
     wrong = rv.problems(path, json.loads(new_text)) if path.endswith(".json") else []
     if wrong:
         return wrong
-    if path.endswith(".json") and same_words(old_text, new_text):
-        return []
     if path.endswith(".json") and rv.closed(json.loads(new_text)):
         higher = old_v is None or number(new_v) > (number(old_v) or (0, 0, 0))
         return [] if higher else [f"{path}: version {new_v} is not higher than '{old_v}'"]
@@ -342,20 +324,18 @@ def check_history(path, versions):
 
 def raises(base, path):
     """The branch's own commits that changed what the file says, with its version after each, oldest first."""
-    out, last = [], None
+    out = []
     for sha in branch_shas(base, path):
         text = git("show", f"{sha}:{path}")
         version = read_version(text, path)
-        if path.endswith(".json") and last in (None, version) and same_words(git("show", f"{sha}^1:{path}"), text):
-            continue
-        last = version
         out.append((sha, version))
     return out
 
 
 def branch_shas(base, path):
     """The branch's own commits (not in base) that changed the file, oldest first."""
-    return (git("log", "--reverse", "--no-merges", "--format=%H", f"{base}..HEAD", "--", path) or "").split()
+    shas = (git("log", "--reverse", "--no-merges", "--format=%H", f"{base}..HEAD", "--", path) or "").split()
+    return [sha for sha in shas if sha != FORM_COMMIT]
 
 
 def branch_versions(base, path):
@@ -408,8 +388,6 @@ def staged_problems(base):
         old, new = git("show", f"{base}:{f}"), git("show", f":{f}")
         start = start_text(base, f) if branch_shas(base, f) else git("show", f"{fork}:{f}")
         problems += check_one(f, old, new, start, f in base_lined)
-        if same_words(git("show", f"HEAD:{f}"), new):
-            continue
         if read_version(git("show", f"HEAD:{f}"), f) != read_version(new, f):
             problems += old_day(f, new, today)
         versions = [*branch_versions(base, f), read_version(new, f)]
@@ -435,7 +413,7 @@ def self_test():
         (None, j("1.0.0+first-data-source-register"), True),  # new file
         (None, j("1.0.0+x"), False),  # one word
         (j("1.0.0"), j("1.0.0"), True),  # unchanged
-        (old("1.0.0+a-form-of-old"), j("1.0.0+a-form-of-old"), True),  # only its three fields are new
+        (old("1.0.0+a-form-of-old"), j("1.0.0+a-form-of-old"), False),  # new fields of the header are a change too
         (old("1.0.0+a-form-of-old"), j("1.0.0+a-form-of-old", "b"), False),  # more than the form is new
         (old("1.0.0+a-form-of-old"), old("1.1.0+one-word-again", "b"), False),  # the number and the words in one field
         ('{"no": "version"}', '{"no": "versions"}', True),  # not versioned

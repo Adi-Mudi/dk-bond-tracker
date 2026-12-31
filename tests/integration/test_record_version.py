@@ -82,13 +82,17 @@ def test_the_release_takes_only_the_stage_away():
     assert json.loads(new) == {k: v for k, v in GOOD.items() if k != "versionStage"}
 
 
-def test_a_new_form_alone_is_no_change_and_a_word_more_is_one():
-    old = json.dumps({"id": "a", "version": "1.5.0-dev.1+gate-decisions-recorded", "x": 1})
-    new = {"id": "a", "title": "A", "version": "1.5.0", "versionStage": "dev.1", "versionNote": "gate-decisions-recorded", "status": "in use", "owner": "us", "updatedOn": "2026-12-31", "x": 1}
-    assert check_versions.same_words(old, json.dumps(new))
-    assert not check_versions.same_words(old, json.dumps({**new, "x": 2}))
-    assert not check_versions.same_words(old, json.dumps({**new, "versionStage": "dev.2"}))
-    assert not check_versions.same_words(json.dumps(new), json.dumps({**new, "owner": "somebody"}))
+@pytest.mark.parametrize("more", [
+    {"approvals": [{"role": "Developer", "name": "Adi-Mudi", "date": "2026-12-31"}]}, {"status": "approved"}, {"owner": "the Developer"},
+])
+def test_a_false_approval_without_a_new_version_is_refused(more):
+    """Planted: nothing of the header may come without a new version, neither an approval nor a status nor an owner."""
+    old = {k: v for k, v in GOOD.items() if k not in more}
+    problems = check_versions.check_one("docs/a.json", json.dumps(old), json.dumps({**old, **more}))
+    assert problems and "docs/a.json" in problems[0]
+    raised = {**old, **more, "versionStage": "dev.2"}
+    assert check_versions.check_history("docs/a.json", [rv.joined(old), rv.joined(old)])
+    assert check_versions.check_history("docs/a.json", [rv.joined(old), rv.joined(raised)]) == []
 
 
 def test_a_changed_record_without_its_words_is_refused():

@@ -18,7 +18,6 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import record_text as rt
 import record_version as rv  # noqa: E402 - record_text put its folder into the path
-from check_versions import same_words  # noqa: E402
 
 ROOT = rt.ROOT
 MOVES = Path(__file__).with_name("moves.json")
@@ -120,7 +119,7 @@ def raise_version(name, text):
     if not isinstance(data, dict):
         return text
     told = rv.joined(data)
-    if told is None or not isinstance(old, dict) or told != rv.joined(old) or same_words(before, text):
+    if told is None or not isinstance(old, dict) or told != rv.joined(old):
         return text
     if "generated_by" in data:
         print(f"RAISE IN ITS GENERATOR {name}: {told}")
