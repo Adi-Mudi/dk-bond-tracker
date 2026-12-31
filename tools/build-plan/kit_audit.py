@@ -406,9 +406,9 @@ def check_record(name, record, key, sub, present, commits, features, tab_round):
                 found.append("the commit is no full commit number")
             else:
                 if commit not in commits:
-                    commits[commit] = Tree(commit) if git("cat-file", "-e", f"{commit}^{{commit}}") is not None else None
+                    commits[commit] = Tree(commit) if git("merge-base", "--is-ancestor", commit, "HEAD") is not None else None
                 if commits[commit] is None:
-                    found.append(f"the commit {commit[:9]} is not in Git")
+                    found.append(f"the commit {commit[:9]} is not in this branch")
                 else:
                     found += [p for p in (proof_problem(one, commits[commit], True) for one in row.get("proof", []) if isinstance(one, str) and PROOF.match(one)) if p]
             found += name_problems(row)

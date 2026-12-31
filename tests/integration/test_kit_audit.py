@@ -139,7 +139,7 @@ class KitAudit(unittest.TestCase):
             "not a real day": {"date": "2026-13-01"},
             "not a day of this audit": {"date": "2025-01-01"},
             "no full commit number": {"commit": "abc"},
-            "is not in Git": {"commit": "0" * 40},
+            "is not in this branch": {"commit": "0" * 40},
             "only n/a has a reason": {"reason": "no-web-app"},
             "the reason of n/a is one of": {"status": "n/a", "reason": "one-person"},
             "own-decision needs a proof": {"status": "n/a", "reason": "own-decision"},
@@ -156,6 +156,14 @@ class KitAudit(unittest.TestCase):
                 self.restore()
                 self.change(lambda rows, new=new: rows[0].update(new))
                 self.fails(words)
+
+    def test_a_commit_from_before_a_rebase_fails_although_it_still_lies_in_the_store(self):
+        who = ("-c", "user.name=test", "-c", "user.email=test@example.org")
+        made = ["git", "-C", str(self.tmp), *who, "commit-tree", "HEAD^{tree}", "-p", "HEAD", "-m", "test: the state before a rebase"]
+        old = subprocess.run(made, check=True, capture_output=True, text=True).stdout.strip()
+        self.git("cat-file", "-e", old)
+        self.change(lambda rows: rows[0].update({"commit": old}))
+        self.fails(f"the commit {old[:9]} is not in this branch")
 
     def test_planted_mistakes_in_a_file_fail(self):
         home = self.tmp / HOME
