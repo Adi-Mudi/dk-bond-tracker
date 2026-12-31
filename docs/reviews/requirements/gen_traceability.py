@@ -126,9 +126,11 @@ TEST_EXEMPT["tests/integration/test_settings.py"] = "tests the settings check of
 TEST_EXEMPT["tests/integration/test_verify_release.py"] = "tests the release check of the app files, not one feature"
 TEST_EXEMPT["tests/integration/test_supply_chain.py"] = "tests the supply chain check of the repository, not one feature"
 TEST_EXEMPT["tests/integration/test_release_files.py"] = "tests the parts list and the notice of the release, not one feature"
+TEST_EXEMPT["tests/integration/test_second_person.py"] = "tests the check of the second person, config/scripts/second_person.py, not one feature"
+TEST_EXEMPT["tests/integration/test_feature_checklists.py"] = "tests the checker of the feature records with two features as examples, not an app feature"
 # Tests of our own checkers: the numbers in them are planted examples, so they prove no requirement.
 PLANTED = {f"tests/integration/test_{name}.py" for name in (
-    "build_records", "change", "closed_faults", "documents", "matrix_links", "planted_mistakes",
+    "build_records", "change", "closed_faults", "documents", "feature_checklists", "matrix_links", "planted_mistakes",
     "record_forms", "records", "settings_list", "stack_checks", "tracking",
 )}
 STATUS = {"Draft", "Implemented", "Partial", "Verified", "Deferred", "Retired"}

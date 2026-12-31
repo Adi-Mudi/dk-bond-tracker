@@ -107,7 +107,7 @@ def test_the_links_file_is_written_by_the_program():
 def test_a_planted_number_proves_no_requirement():
     rows = json.loads((ROOT / "docs/planning/traceability-matrix.json").read_text(encoding="utf-8"))["rows"]
     found = matrix.tests_by_number({row[0] for row in rows}, matrix.specs())
-    planted = {f"tests/integration/test_{name}.py" for name in ("stack_checks", "matrix_links", "tracking", "planted_mistakes", "change")}
+    planted = {f"tests/integration/test_{name}.py" for name in ("feature_checklists", "stack_checks", "matrix_links", "tracking", "planted_mistakes", "change")}
     assert {number: files & planted for number, files in found.items() if files & planted} == {}
     assert matrix.PLANTED <= set(matrix.TEST_EXEMPT)
     assert all((ROOT / name).is_file() for name in matrix.PLANTED)
