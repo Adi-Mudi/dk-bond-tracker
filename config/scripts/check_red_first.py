@@ -3,7 +3,7 @@
 Usage: check_red_first.py --base origin/feat --kind python    the tests of the engine, the tools and the records
        check_red_first.py --base origin/feat --kind app       the tests of the app (flutter)
 exit 1: a fix whose changed tests are all green on the old code, or a fix without a test. The same tests must be green on
-the fix itself in the same clean copy: a test that stays red shows no mistake. A later commit may mend a wrong test; the
+the fix itself in the same clean copy: a test that stays red shows no mistake. A later commit may mend a wrong Python test; the
 mended test must be red before the fix and green on the fix itself, never only on the newest code. Not judged: commits
 that are older than this program, and the pushed ones that the Developer named in docs/build/pushed-repairs.json. The old code is read
 in a clone of its own; the project folder is not touched.
@@ -124,8 +124,6 @@ class Copy:
 def mended(copy, commit, later):
     """The tests of the repair as a later commit wrote them: one is red before the repair, and all are green on the repair
     itself. Tests that the later commit added do not count, neither for nor against it."""
-    if copy.kind != "python":
-        return copy.is_red(f"{commit}^", later) and not copy.is_red(commit, later)
     names = names_in(copy.texts(commit)) & names_in(copy.texts(later))
     before, after = copy.each(f"{commit}^", later), copy.each(commit, later)
     shown = {name for name in names if before.get(name, "red" if not before else "") == "red"}
@@ -143,7 +141,7 @@ def result(root, commit, kind, tests):
             return "green before"
         if not copy.is_red(commit, commit):
             return "red before"
-        if commit == head:
+        if commit == head or kind != "python":  # a wrong test of the app is not mended later: write it right at once
             return "red after"
         if not copy.is_red(f"{commit}^", head):
             return "green before"

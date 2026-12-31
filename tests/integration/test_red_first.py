@@ -105,6 +105,19 @@ def test_a_later_test_of_a_new_function_does_not_count_against_the_mended_one(pr
     assert red.problems(root, base, "python") == []
 
 
+@pytest.mark.parametrize("nothing", ["test('nothing', () {});\n", ""])
+def test_a_wrong_test_of_the_app_is_not_saved_later(project, monkeypatch, nothing):
+    """Emptied or taken out, with a right test beside it: both ways stay red. A small stand-in runs the tests."""
+    root, base, commit = project
+    PLACES["app"], PLACES["dart"] = "apps/frontend/lib/a.dart", "apps/frontend/test/a_test.dart"
+    call = ["bash", "-c", "! grep -q ALWAYS_RED test/a_test.dart && grep -q RIGHT lib/a.dart"]
+    monkeypatch.setattr(red, "command", lambda *_: (call, "apps/frontend"))
+    commit("chore: the app", app="old\n")
+    commit("fix: add adds", app="RIGHT\n", dart="test('nothing', () { ALWAYS_RED });\n")
+    commit("test: more", dart=f"{nothing}test('add', () {{ expect(add(1, 2), 3); }});\n")
+    assert "red on the repaired code too" in red.problems(root, base, "app")[0]
+
+
 def test_the_clean_copy_has_the_python_of_the_check(project):
     root, base, commit = project
     test = (
