@@ -419,6 +419,16 @@ def test_a_version_line_taken_back_opens_the_way_again(github, monkeypatch):
     assert github.proof() == ["1.1.0", "1.0.0"]
 
 
+def test_a_deleted_list_of_versions_is_named(copy):
+    folder, git, _ = copy
+    git("rm", "-q", "CHANGELOG.md")
+    git("commit", "-qm", "docs: no list of versions")
+    words = [sys.executable, "-B", "tools/versioning/check_versions.py", "--base", "base"]
+    out = subprocess.run(words, cwd=folder, capture_output=True, text=True, check=False)
+    assert out.returncode == 1
+    assert "only the version program writes" in out.stdout, out.stderr
+
+
 @pytest.mark.parametrize(
     ("edit", "ends"),
     [(by_hand, 1), (heading("+first-form\n", "+a-nicer-name\n"), 1), (heading("# Changelog", "# Changes"), 0)],

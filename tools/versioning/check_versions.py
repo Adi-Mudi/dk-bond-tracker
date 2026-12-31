@@ -510,7 +510,8 @@ def main():
         problems += check_history(f, versions) + check_start(f, read_version(start, f) if start else None, versions)
         problems += form_problem(f, git("show", f"{a.base}:{f}"), open(f, encoding="utf-8").read(), f in base_lined)
     if not a.promotion:
-        problems += version_lines(git("show", f"{git('merge-base', a.base, 'HEAD').strip()}:CHANGELOG.md"), open("CHANGELOG.md", encoding="utf-8").read())
+        start = git("merge-base", a.base, "HEAD").strip()
+        problems += version_lines(git("show", f"{start}:CHANGELOG.md"), git("show", "HEAD:CHANGELOG.md"))   # a deleted file loses its lines
     for p in problems:
         print("::error::" + p if "GITHUB_ACTIONS" in __import__("os").environ else "ERROR " + p)
     print(f"version-check: {len(files)} versioned-file candidate(s) changed vs {a.base} · {len(problems)} problem(s)")
