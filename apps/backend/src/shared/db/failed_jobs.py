@@ -2,7 +2,9 @@
 
 A row says nothing about a bond: its key is the number of a tap or a trading day (DBC-32)."""
 
+import json
 import sqlite3
+from collections.abc import Collection
 from dataclasses import dataclass
 
 KEPT_MS = 30 * 24 * 60 * 60 * 1000
@@ -27,11 +29,16 @@ def keep(conn: sqlite3.Connection, one: FailedJob) -> None:
     )
 
 
-def last(conn: sqlite3.Connection, job: str) -> tuple[str, str] | None:
-    """Why the job was given up the last time, and its key; None after a good run."""
-    asked = "SELECT error_code, job_key FROM failed_job WHERE job_type = ? ORDER BY failed_at DESC, rowid DESC LIMIT 1"
-    row = conn.execute(asked, (job,)).fetchone()
-    return (row[0], row[1]) if row else None
+def last(conn: sqlite3.Connection, job: str, codes: Collection[str]) -> str | None:
+    """The last time that the job was given up for one of these reasons: its key; None after a good run.
+
+    What went wrong for another reason since then does not hide it."""
+    asked = (
+        "SELECT job_key FROM failed_job WHERE job_type = ?"
+        " AND error_code IN (SELECT value FROM json_each(?)) ORDER BY failed_at DESC, rowid DESC LIMIT 1"
+    )
+    row = conn.execute(asked, (job, json.dumps(sorted(codes)))).fetchone()
+    return row[0] if row else None
 
 
 def forget(conn: sqlite3.Connection, job: str) -> int:

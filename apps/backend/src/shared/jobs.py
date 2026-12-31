@@ -6,7 +6,7 @@ right is gone with it. A run that was missed is skipped: nothing is made up for,
 
 import threading
 import time
-from collections.abc import Callable
+from collections.abc import Callable, Collection
 from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
@@ -14,7 +14,7 @@ from backend.src.shared import logging as log
 from backend.src.shared.db import answers, failed_jobs
 
 if TYPE_CHECKING:
-    from backend.src.shared.db import Database, Wait
+    from backend.src.shared.db import Connection, Database, Wait
 
 
 class LeaseLost(Exception):
@@ -71,6 +71,10 @@ class Job:
         log.event("job_timeout", jobType=self._name)
         self._note(Fault("tookTooLong"), turn.key, "none")  # an owner waits: the log line above is enough
         return False
+
+    def given_up(self, conn: "Connection", codes: Collection[str]) -> str | None:
+        """The key of the last run that was given up for one of these reasons; None after a good run."""
+        return failed_jobs.last(conn, self._name, codes)
 
     def start(self, key: str, work: Callable[[Turn], Fault | None], undo: Callable[[], None] = nothing) -> bool:
         """Takes the turn now and begins after the commit. False when the job runs already.

@@ -6,13 +6,13 @@ stays here: it never changes another fact and never makes a Sync fail."""
 import datetime as dt
 import threading
 import time
+import uuid
 from collections.abc import Callable, Collection, Mapping
 from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
 from backend.src.features.sync import market_store, storing
 from backend.src.features.sync.liquidity import Liquidity, Outcome, Trade, days_that_count
-from backend.src.shared.db import failed_jobs
 from backend.src.shared.jobs import Fault, Job, Turn
 
 if TYPE_CHECKING:
@@ -25,7 +25,11 @@ JOB = "readMarketDays"
 LEASE_S = 240.0  # one file needs at most its longest wait, 72 s, and its own time, 60 s
 
 
-SILENT = {"timeout", "blocked", "changed"}  # NSE gave no file that can be read; a fault of the phone is not its fault
+SILENT = {
+    "timeout",
+    "blocked",
+    "changed",
+}  # NSE gave no file that can be read; a fault of the phone tells nothing of it
 
 
 @dataclass(frozen=True)
@@ -66,10 +70,10 @@ class Market:
         `reading` is read first: a reading that ends meanwhile is looked at once more, and never missed."""
         reading = self.reading
         with self._database.read() as conn:
-            code, day = failed_jobs.last(conn, JOB) or ("", "")
+            day = self._job.given_up(conn, SILENT) or ""
             days = market_store.known_days(conn)
         latest = max((on for on, (outcome, _) in days.items() if outcome == "read"), default=None)
-        return TradingDays(reading, code in SILENT and (latest is None or latest.isoformat() < day), latest)
+        return TradingDays(reading, bool(day) and (latest is None or latest.isoformat() < day), latest)
 
     def reader(self) -> "MarketReading":
         """One for the life of the app, so the pause after a file also counts for the next tap."""
@@ -86,7 +90,7 @@ class Market:
         with self._guard:
             if self._job.running() or storing.attempt(lambda: self._has_work(conn)) == 0:
                 return
-            storing.attempt(lambda: int(self._job.start(storing.now().date().isoformat(), self._run)))
+            storing.attempt(lambda: int(self._job.start(str(uuid.uuid4()), self._run)))
 
     def _has_work(self, conn: "Connection | None") -> int:
         if conn is not None:

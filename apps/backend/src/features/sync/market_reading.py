@@ -5,7 +5,7 @@ import contextlib
 import datetime as dt
 import secrets
 from collections.abc import Callable, Mapping
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import TYPE_CHECKING
 
 from backend.src.features.sync import market_store, storing
@@ -33,6 +33,7 @@ class OneRun:
     step: Callable[[], None]
     day: dt.date | None = None
     calls: int = 0
+    empty: list[dt.date] = field(default_factory=list)
 
 
 class MarketReading:
@@ -104,6 +105,7 @@ class MarketReading:
             with contextlib.closing(DayFiles(self._rules, self._transport)) as files:
                 self._leave_alone_what_was_silent()
                 read = self._read_all(files, one)
+                self._must_have_come(one)
         except Refused as refusal:
             self._pause(refusal.seconds)
             code = "blocked"
@@ -119,16 +121,18 @@ class MarketReading:
             log.event("job_failed", jobType=JOB, code="internalError", **log.error_fields(error))
             code = "internalError"
         log.event("job_finished", jobType=JOB, durationMs=int((self._clock() - began) * 1000), counts={"days": read})
-        return Fault(code, max(1, one.calls), one.day.isoformat() if one.day else None) if code else None
+        # a fault of the phone keeps the key of its run: it never writes over the day at which NSE was silent
+        day = one.day.isoformat() if one.day and code != "internalError" else None
+        return Fault(code, max(1, one.calls), day) if code else None
 
     def _leave_alone_what_was_silent(self) -> None:
         """After a reading that got no answer each tap asks once, also after a new start of the app."""
         with self._database.read() as conn:
-            if (failed_jobs.last(conn, JOB) or ("",))[0] == "timeout":
+            if failed_jobs.last(conn, JOB, {"timeout"}):
                 self._repeats.use_up()
 
     def _read_all(self, files: DayFiles, one: OneRun) -> int:
-        read, asked, empty = 0, set[dt.date](), list[dt.date]()
+        read, asked, empty = 0, set[dt.date](), one.empty
         while (on := self._next_day(self._known(), frozenset(asked))) and len(empty) < self._rules.most_without_file:
             trades = self._ask(files, on, one)
             asked.add(on)
@@ -148,6 +152,16 @@ class MarketReading:
             empty.clear()
             read += 1
         return read
+
+    def _must_have_come(self, one: OneRun) -> None:
+        """So many trading days in a row without a file are no holidays: NSE has moved its files."""
+        known = self._known()
+        newest = max((on for on, (outcome, _) in known.items() if outcome == "read"), default=dt.date.min)
+        empty = {on for on, (outcome, _) in known.items() if outcome == "noFile" and on > newest}
+        empty |= {on for on in one.empty if on > newest}
+        if len(empty) >= self._rules.most_without_file:
+            one.day = max(empty)
+            raise Changed(f"no file for {len(empty)} trading days")
 
     def _drop_old(self, conn: "Connection") -> None:
         known = {on: outcome for on, (outcome, _) in market_store.known_days(conn).items()}

@@ -2,7 +2,7 @@
  "id": "backend_layers",
  "kind": "backend_design_layers",
  "title": "Backend Stage 1 — Layers: pass 1 outline record",
- "version": "2.6.3+owners-and-callers-named",
+ "version": "2.6.3+the-last-silence",
  "status": "draft — pass 1 outline, audited; waiting for the Developer's pass 1 lock signature",
  "stage": 1,
  "pass": 1,
@@ -308,7 +308,7 @@
  },
  "shared_writers": {
   "shared/db/answers.py": {"owner": "the shared write door (shared/http/writes.py)", "callers": {"features/watchlist/service.py": ["forget"], "shared/http/writes.py": ["SavedAnswer", "clean", "find", "keep", "time_ms"], "shared/jobs.py": ["time_ms"]}},
-  "shared/db/failed_jobs.py": {"owner": "the shared rule of the jobs (shared/jobs.py)", "callers": {"features/sync/market_reading.py": ["last_code"], "shared/jobs.py": ["FailedJob", "clean", "forget", "keep"]}},
+  "shared/db/failed_jobs.py": {"owner": "the shared rule of the jobs (shared/jobs.py)", "callers": {"features/sync/market_reading.py": ["last"], "shared/jobs.py": ["FailedJob", "clean", "forget", "keep", "last"]}},
   "shared/db/alert_rows.py": {"owner": "alerts", "callers": {"features/alerts/service.py": ["dismiss"], "features/maintenance/legacy_import.py": ["remind"], "features/sync/lowerings.py": ["change"], "features/sync/repository.py": ["add", "drop_of_bond", "drop_reminders"]}},
   "shared/db/settings_row.py": {"owner": "settings", "callers": {"features/maintenance/legacy_import.py": ["add_missing"], "features/maintenance/service.py": ["add_missing"], "features/watchlist/service.py": ["keep_sort"]}}
  },

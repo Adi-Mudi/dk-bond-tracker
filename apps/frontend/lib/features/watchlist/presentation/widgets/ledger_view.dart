@@ -221,8 +221,7 @@ class _SyncNote extends ReadingWidget {
     final words = AppLocalizations.of(context);
     final view = ref.watch(syncProvider);
     final store = ref.read(syncProvider.notifier);
-    if (view.failure case final failure?) {
-      if (view.dismissed) return const SizedBox.shrink();
+    if (view.failure case final failure? when !view.dismissed) {
       return ProblemStrip(
         title: words.syncProblem,
         text: failure.offline ? words.syncOffline : words.syncNoAnswer,
@@ -235,7 +234,7 @@ class _SyncNote extends ReadingWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        if (view.left > 0)
+        if (view.left > 0 && view.failure == null)
           MessageBox.rows(
             tone: MessageTone.caution,
             title: words.syncWait(view.left),

@@ -1,12 +1,15 @@
 """A Sync without NSE says so (FEAT-047 AC-9, AC-10): the engine names the silence and the day of the liquidity."""
 
 import datetime as dt
+import sqlite3
 import threading
 
 import pytest
 import web_double
+from backend.src.features.sync import market_store
 from backend.src.features.sync.gateways.client import SourceFailed
 from backend.src.features.sync.market import Market
+from backend.src.features.sync.market_reading import MarketReading
 from market_help import START, Nse, weekdays
 from stored import whole_bond
 from test_feat047_sync import GOOD, finished, state, sync
@@ -107,3 +110,50 @@ def test_FEAT047_AC9_TC76_a_sync_without_internet_does_not_ask_NSE(engine, clock
     engine.websites(everyone=SourceFailed("unreachable"))
     done, told = one_sync(engine, clock)
     assert (done["failure"], told["nseSilent"], nse.asked) == ("noInternet", False, [])
+
+
+@pytest.mark.parametrize("days", [0, 1])
+def test_FEAT047_AC10_TC77_a_fault_of_the_phone_does_not_end_the_silence(engine, clock, nse, monkeypatch, days):
+    nse.special[FRIDAY] = SILENCE
+    one_sync(engine, clock)
+    nse.special.clear()
+    engine.phone.now += dt.timedelta(days=days)
+
+    def full(*_):
+        raise sqlite3.OperationalError("database or disk is full")
+
+    with monkeypatch.context() as phone:
+        phone.setattr(market_store, "keep_day", full)
+        assert nse_of(one_sync(engine, clock)[1]) == (True, None)
+    with monkeypatch.context() as phone:
+        phone.setattr(MarketReading, "_read_all", full)
+        assert nse_of(one_sync(engine, clock)[1]) == (True, None)
+    assert nse_of(one_sync(engine, clock)[1])[0] is False, "a file ends it"
+
+
+def test_FEAT047_AC9_TC76_no_file_for_five_trading_days_is_no_answer(engine, clock, nse):
+    """So it looks when NSE moves its files, with one long pause and with a Sync each day."""
+    one_sync(engine, clock)
+    found = []
+    for _ in range(8):  # Monday the 21st to Monday the 28th
+        engine.phone.now += dt.timedelta(days=1)
+        nse.special = dict.fromkeys(weekdays(engine.phone.now.date(), 6), 404) | {FRIDAY: None}
+        found.append(one_sync(engine, clock)[1]["nseSilent"])
+    assert found == [False] * 5 + [True] * 3, "from Saturday the 26th on"
+    assert state(engine)["latestTradingDay"] == FRIDAY.isoformat()
+    nse.special.clear()
+    engine.phone.now += dt.timedelta(days=1)
+    assert one_sync(engine, clock)[1]["nseSilent"] is False
+
+
+def test_FEAT047_AC9_TC76_after_a_long_pause_five_days_without_a_file_are_enough(engine, clock, nse):
+    one_sync(engine, clock)
+    engine.phone.now += dt.timedelta(days=14)
+    nse.special = dict.fromkeys(weekdays(engine.phone.now.date(), 11), 404)
+    assert nse_of(one_sync(engine, clock)[1]) == (True, FRIDAY.isoformat())
+
+
+def test_FEAT047_AC9_TC76_a_database_that_cannot_be_read_never_makes_a_sync_fail(engine, clock, nse, monkeypatch):
+    monkeypatch.setattr(market_store, "known_days", lambda conn: 1 / 0)
+    done, told = one_sync(engine, clock)
+    assert (done["state"], nse_of(told)) == ("success", (False, None))

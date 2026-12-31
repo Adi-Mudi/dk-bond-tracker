@@ -58,7 +58,12 @@ class SyncRound:
             return self._told(self._now())
 
     def _told(self, state: SyncState) -> SyncState:
-        return replace(state, trading=self._market.trading_days())
+        """What cannot be read about NSE never makes a Sync fail."""
+        try:
+            return replace(state, trading=self._market.trading_days())
+        except Exception as fault:  # noqa: BLE001 - see above
+            storing.failed(fault)
+            return state
 
     def start(self, key: str) -> SyncState:
         """Starts a Sync, or answers with the one that runs. Too early after the last one it says how long to wait.

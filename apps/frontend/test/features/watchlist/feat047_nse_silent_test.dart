@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'feat022_ledger_test.dart' show fourBonds, openLedger;
 import 'feat022_card_line_test.dart' show tall;
+import 'feat242_own_values_test.dart' show tapOn;
 import 'watchlist_fake.dart';
 
 const words =
@@ -43,6 +44,25 @@ void main() {
     await openLedger(tester, list);
     expect(find.text('Could not sync your watchlist'), findsOne);
     expect(line, findsNothing);
+    await tapOn(tester, find.text('Dismiss').first);
+    expect(
+      line,
+      findsOne,
+      reason: 'the red box is closed, NSE is still silent',
+    );
+  });
+
+  testWidgets('FEAT047 AC10 TC79 a look that fails is made again', (
+    tester,
+  ) async {
+    final list = fourBonds()..nse = (reading: true, silent: false, latest: day);
+    await openLedger(tester, list);
+    list.nse = null;
+    await tester.pump(const Duration(seconds: 10));
+    list.nse = (reading: false, silent: true, latest: day);
+    await tester.pump(const Duration(seconds: 10));
+    await tester.pump();
+    expect(line, findsOne);
   });
 
   testWidgets('FEAT047 AC10 TC79 without silence of NSE there is no line', (

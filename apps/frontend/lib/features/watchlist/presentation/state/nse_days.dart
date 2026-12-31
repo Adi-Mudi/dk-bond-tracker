@@ -29,7 +29,8 @@ class NseDaysController extends Store<NseDays> {
       _again?.cancel();
       if (now.reading) _again = Timer(pause, () => look().ignore());
     } on WatchlistFault {
-      return;
+      if (!ref.mounted || !state.reading) return;
+      _again = Timer(pause, () => look().ignore());
     }
   }
 }
