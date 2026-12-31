@@ -163,7 +163,11 @@ def test_FEAT009_XC47_TC206_a_head_that_breaks_off_is_no_good_answer(head):
 @pytest.mark.parametrize(
     "line",
     [b"Content-Length: " + size for size in (b"", b"-5", b"+5", b"0_5", b"x", b"5, 6")]
-    + [b"Content-Length: 5\r\nContent-Length: 3", b"Transfer-Encoding: gzip, chunked"],
+    + [
+        b"Content-Length: 5\r\nContent-Length: 3",
+        b"Transfer-Encoding: gzip, chunked",
+        b"Transfer-Encoding: chunked\r\nTransfer-Encoding: gzip",
+    ],
 )
 def test_FEAT009_XC47_TC206_an_answer_that_does_not_say_how_long_it_is_is_no_good_answer(line):
     """PSF-2026-47: Python would read on until the line ends, so a cut body would look whole."""
@@ -364,3 +368,32 @@ def test_FEAT009_XC47_TC206_after_a_broken_head_the_next_question_gets_its_own_a
 def test_FEAT009_XC47_TC206_a_rare_but_right_head_is_read(line):
     with website(GOOD.replace(b"Connection", line + b"\r\nConnection")) as (port, _):
         assert ask(port)[:2] == (200, b"ok")
+
+
+IN_PIECES = b"HTTP/1.1 200 OK\r\nTransfer-Encoding: chunked%s\r\n\r\n"
+RATE = b"8\r\nRate: 9.\r\n8\r\n65%% p.a.\r\n0\r\n\r\n".replace(b"%%", b"%")
+
+
+@pytest.mark.parametrize("behind", [b"", b" ", b"\t", b" \t "], ids=["nothing", "space", "tab", "both"])
+def test_FEAT009_XC47_TC206_a_space_behind_a_word_of_the_head_changes_no_answer(behind):
+    """Python would take 'chunked ' for no pieces and leave the sizes in the text, in the middle of a number."""
+    with website(IN_PIECES % behind + RATE) as (port, _):
+        assert ask(port)[1] == b"Rate: 9.65% p.a."
+    with talking(lambda _: [IN_PIECES % behind + RATE]) as (port, lines):
+        client = web_client.open_client()
+        assert [told(client, port, path) for path in ("/A", "/B")] == ["Rate: 9.65% p.a."] * 2
+        client.close()
+    assert lines == [["/A", "/B"]]
+    with website(IN_PIECES % behind + RATE[:16]) as (port, _), pytest.raises(web_client.ReadError):
+        ask(port)
+
+
+@pytest.mark.parametrize("behind", [b"\x1c", b"\x85", b"\xa0"])
+@pytest.mark.parametrize("body", [RATE, RATE[:16]], ids=["whole", "cut"])
+def test_FEAT009_XC47_TC206_a_strange_sign_behind_a_word_of_the_head_is_refused(behind, body):
+    with website(IN_PIECES % behind + body) as (port, _), pytest.raises(web_client.ReadError):
+        ask(port)
+    with talking(lambda _: [IN_PIECES % behind + body]) as (port, _):
+        client = web_client.open_client()
+        assert told(client, port, "/A") is None
+        client.close()

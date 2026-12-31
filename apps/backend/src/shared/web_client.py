@@ -199,7 +199,8 @@ class Head:
         if folded_too_soon or not right.fullmatch(found):
             raise http.client.HTTPException("a broken line in the head of the answer")
         self._before = found
-        return found
+        # Spaces behind a value do not belong to it (RFC 9112, 5.1); Python reads "chunked " as another word.
+        return found if found[:1] in b" \t" else found.rstrip(b" \t\r\n") + b"\r\n"
 
     def close(self) -> None:
         self._line.close()
@@ -224,9 +225,9 @@ class WholeHead(http.client.HTTPResponse):
         if self.status == http.HTTPStatus.SWITCHING_PROTOCOLS:
             raise http.client.HTTPException("the website speaks another language from here on")
         sizes = {one.strip() for one in ",".join(self.headers.get_all("Content-Length", [])).split(",")}
-        pieces = self.headers.get("Transfer-Encoding", "chunked").strip().lower()
         one_size = len(sizes) == 1 and all(map(NUMBER.fullmatch, sizes))
-        if pieces != "chunked" or ("Content-Length" in self.headers and not one_size):
+        coded = self.headers.get_all("Transfer-Encoding", [])
+        if len(coded) != int(self.chunked) or ("Content-Length" in self.headers and not one_size):
             raise http.client.HTTPException("the answer does not say how long it is")
 
 
