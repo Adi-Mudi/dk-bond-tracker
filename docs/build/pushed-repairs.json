@@ -1,12 +1,12 @@
 {
  "id": "pushed-repairs",
  "title": "Pushed repairs whose test does not show the mistake",
- "version": "0.1.0-dev.2+true-reason-of-the-fourth",
+ "version": "0.1.0-dev.3+the-fifth-and-last-name",
  "status": "approved",
  "owner": "Claude (tech lead); approved by the Developer",
  "updatedOn": "2026-12-31",
- "rule": "A repair brings a test that fails before it and passes on it. These four commits were pushed before that was seen, and a pushed commit cannot be changed. The list never grows: a fifth line fails tests/integration/test_red_first.py.",
- "approved": "Developer, 2026-12-31, number 4 of docs/reviews/kit-audit/report-01.html",
+ "rule": "A repair brings a test that fails before it and passes on it. These five commits were pushed before that was seen, and a pushed commit cannot be changed. The list never grows: a sixth line fails tests/integration/test_red_first.py.",
+ "approved": "Developer, 2026-12-31: the first four by number 4 of docs/reviews/kit-audit/report-01.html, the fifth by their yes at 07:56",
  "commits": [
   {
    "commit": "9c088239683f1770a14d7a768b77bafbc7341760",
@@ -41,6 +41,14 @@
    ],
    "day": "2026-12-31",
    "reason": "The search for given-up parts now reads the version catalog, and no test showed that mistake. The commit only corrected three test files that were wrong themselves."
+  },
+  {
+   "commit": "cbc06212343243ce77a5766052a57f14913ae9ae",
+   "checks": [
+    "app"
+   ],
+   "day": "2026-12-31",
+   "reason": "One of its three new app tests compared a list in a way that is always false, so it was red on the repair too. The next commit, 8f5e8fbdf, mended it, but asks in the same test for something that only 8f5e8fbdf brought. All three tests are green today."
   }
  ]
 }
