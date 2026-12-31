@@ -110,7 +110,8 @@ class DayFiles:
         cut.daemon = True
         cut.start()
         try:
-            with self._line.stream("GET", address, timeout=self._rules.timeout_s) as answer:
+            limits = web_client.Timeout(read=self._rules.timeout_s, connect=self._rules.timeout_s)
+            with self._line.send(self._line.build_request(address), limits) as answer:
                 body = bytearray()
                 for chunk in answer.iter_bytes():
                     if time.monotonic() > end:

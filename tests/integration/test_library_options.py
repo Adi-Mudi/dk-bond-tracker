@@ -40,11 +40,11 @@ def new_choice(files):
 
 
 def no_need(files):
-    files["hand"]["areas"]["0009"]["needs"]["offline"] = " "
+    files["hand"]["areas"]["0067"]["needs"]["offline"] = " "
 
 
 def no_built_in(files):
-    files["hand"]["areas"]["0009"]["built_in"] = ""
+    files["hand"]["areas"]["0067"]["built_in"] = ""
 
 
 def two_options(files):
@@ -58,35 +58,35 @@ def later_one_gone(files):
 
 
 def unknown_option(files):
-    area(files, "0009")["options"]["pycurl 7"] = [5, 5, 5, 5, 5]
+    area(files, "0067")["options"]["pycurl 7"] = [5, 5, 5, 5, 5]
 
 
 def no_facts(files):
-    del files["facts"]["areas"]["0009"]["Requests 2.34.2"]
+    del files["facts"]["areas"]["0067"]["HTTPX 0.29.0 (the decision until now)"]
 
 
 def no_maker(files):
-    row(files, "0009", "Requests 2.34.2")["package"]["publisher"] = None
+    row(files, "0067", "HTTPX 0.29.0 (the decision until now)")["package"]["publisher"] = None
 
 
 def other_package(files):
-    row(files, "0009", "Requests 2.34.2")["package"]["names_our_source"] = False
+    row(files, "0067", "HTTPX 0.29.0 (the decision until now)")["package"]["names_our_source"] = False
 
 
 def not_counted(files):
-    row(files, "0009", "Requests 2.34.2")["brings"] = None
+    row(files, "0067", "HTTPX 0.29.0 (the decision until now)")["brings"] = None
 
 
 def no_way_of_calling(files):
-    del files["hand"]["areas"]["0009"]["options"]["Requests 2.34.2"]["api"]
+    del files["hand"]["areas"]["0067"]["options"]["HTTPX 0.29.0 (the decision until now)"]["api"]
 
 
 def other_fit(files):
-    files["hand"]["areas"]["0009"]["options"]["Requests 2.34.2"]["fit"] = 1
+    files["hand"]["areas"]["0067"]["options"]["HTTPX 0.29.0 (the decision until now)"]["fit"] = 1
 
 
 def low_score(files):
-    area(files, "0009")["risk"] = "none new"
+    area(files, "0055")["risk"] = "none new"
 
 
 def one_person(files):
@@ -98,7 +98,7 @@ def no_limit(files):
 
 
 def better_one(files):
-    del files["hand"]["areas"]["0009"]["kept"]
+    del files["hand"]["areas"]["0067"]["kept"]
 
 
 def old_reason(files):
@@ -154,11 +154,11 @@ def two_years_old(files):
 
 
 def nobody_knows_it(files):
-    del files["hand"]["areas"]["0009"]["options"]["Requests 2.34.2"]["known"]
+    del files["hand"]["areas"]["0067"]["options"]["HTTPX 0.29.0 (the decision until now)"]["known"]
 
 
 def no_days(files):
-    del files["hand"]["areas"]["0009"]["options"]["Requests 2.34.2"]["exit_days"]
+    del files["hand"]["areas"]["0067"]["options"]["HTTPX 0.29.0 (the decision until now)"]["exit_days"]
 
 
 def six_options(files):
@@ -179,21 +179,21 @@ def never_compared(files):
     ("plant", "words"),
     [
         (new_choice, "ADR-0099: no needs and options"),
-        (no_need, "ADR-0009: the need offline is empty"),
-        (no_built_in, "ADR-0009: nothing says what we already have"),
+        (no_need, "ADR-0067: the need offline is empty"),
+        (no_built_in, "ADR-0067: nothing says what we already have"),
         (two_options, "ADR-0058: fewer than 3 options"),
         (later_one_gone, "ADR-0011: fewer than 3 options"),
-        (unknown_option, "ADR-0009: pycurl 7 stands in one of the two lists only"),
-        (no_facts, "ADR-0009 Requests 2.34.2: no facts of requests (PyPI)"),
-        (no_maker, "ADR-0009 Requests 2.34.2: requests has no publisher"),
+        (unknown_option, "ADR-0067: pycurl 7 stands in one of the two lists only"),
+        (no_facts, "ADR-0067 HTTPX 0.29.0 (the decision until now): no facts of httpx (PyPI)"),
+        (no_maker, "ADR-0067 HTTPX 0.29.0 (the decision until now): httpx has no publisher"),
         (other_package, "is it the right package?"),
-        (not_counted, "nobody counted what requests brings"),
-        (no_way_of_calling, "ADR-0009 Requests 2.34.2: no mark and line for its way of calling"),
-        (other_fit, "ADR-0009 Requests 2.34.2: fit is not the one of the matrix"),
-        (low_score, "the risk does not name the safety score of httpx (4.4 of 10)"),
+        (not_counted, "nobody counted what httpx brings"),
+        (no_way_of_calling, "ADR-0067 HTTPX 0.29.0 (the decision until now): no mark and line for its way of calling"),
+        (other_fit, "ADR-0067 HTTPX 0.29.0 (the decision until now): fit is not the one of the matrix"),
+        (low_score, "the risk does not name the safety score of SQLite (4.5 of 10)"),
         (one_person, "the risk does not say that one person keeps flutter_secure_storage"),
         (no_limit, "no limit for the safety score"),
-        (better_one, "ADR-0009: the facts speak for Requests 2.34.2, and nothing says why we keep ours"),
+        (better_one, "ADR-0067: the facts speak for HTTPX 0.29.0 (the decision until now), and nothing says why we keep ours"),
         (old_reason, "ADR-0006: the line kept for Bottle 0.13.5 is not needed any more"),
         (facts_replaced_by_a_word, "own does not do"),
         (a_word_that_says_nothing, "own does not begin with"),
@@ -205,7 +205,7 @@ def never_compared(files):
         (no_security_page, "dio has no security_page"),
         (facts_of_an_older_version, "the facts of dio are of 1.0.0, before the version of the option"),
         (two_years_old, "was read on 2024-01-01"),
-        (nobody_knows_it, "ADR-0009 Requests 2.34.2: known is no mark from 1 to 5"),
+        (nobody_knows_it, "ADR-0067 HTTPX 0.29.0 (the decision until now): known is no mark from 1 to 5"),
         (no_days, "nobody said how many days replace it"),
         (six_options, "ADR-0012: more than 5 options"),
         (score_got_lost, "http has no safety score, and its risk line"),
@@ -227,7 +227,7 @@ def test_a_part_that_we_use_elsewhere_is_judged_for_this_job(files):
 
 
 def test_the_decision_shows_the_facts():
-    page = json.loads((ROOT / "docs/adr/0009-back-end-http-client.json").read_text(encoding="utf-8"))
+    page = json.loads((ROOT / "docs/adr/0011-routing.json").read_text(encoding="utf-8"))
     assert page["needs"].keys() == set(tool.NEEDS)
     assert page["what_we_already_have"]
     later = page["looked_at_later"]["options"]

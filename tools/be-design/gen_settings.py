@@ -29,7 +29,7 @@ def example(rows):
             unit = f", {r['unit']}" if r["unit"] else ""
             out += ["", f"# {r['meaning']} ({r['type']}{unit}; {r['range']})", f"{r['name']}={r['sample'] if r['default'] is None else r['default']}"]
     kept = [r["name"] for r in rows if "shared/config/engine-settings.json" in r["meaning"]]
-    out += ["", "# Not set here, they stand in src/shared/config/engine-settings.json: " + ", ".join(kept)]
+    out += ["", "# Not set here, they stand in src/shared/config/engine-settings.json: " + ", ".join(kept) + "; and the fixed limits of the calls to websites"]
     return "\n".join(out) + "\n"
 
 

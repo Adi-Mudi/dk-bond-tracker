@@ -120,7 +120,7 @@ class Caller:
         self._check_pause(config)
         path = page.path.format_map({k: quote(v, safe="/" if k.endswith("_path") else "") for k, v in values.items()})
         query = {k: v.format_map(values) for k, v in page.query.items()}
-        request = self._http.build_request("GET", page.base_url + path, params=query or None, headers=config.headers)
+        request = self._http.build_request(page.base_url + path, query or None, config.headers)
         if not page.keep_minutes:
             return self._try(config, page, request, deadline)
         address = str(request.url)
@@ -378,9 +378,8 @@ class Caller:
 
     def _send(self, config: SourceConfig, request: web_client.Request, page: Page, deadline: Deadline) -> Answer:
         left = max(0.1, deadline.left())
-        limits = web_client.Timeout(min(page.read_timeout_s, left), connect=min(config.waits.connect, left))
-        request.extensions = {**request.extensions, "timeout": limits.as_dict()}
-        response = self._http.send(request, stream=True)
+        limits = web_client.Timeout(read=min(page.read_timeout_s, left), connect=min(config.waits.connect, left))
+        response = self._http.send(request, limits)
         try:
             body = bytearray()
             for chunk in response.iter_bytes():

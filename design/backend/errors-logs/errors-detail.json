@@ -3,9 +3,9 @@
   "kind": "pass2_detail",
   "title": "Stage 7 · Errors & logs — pass 2 detail (subtab 9 groups 4–8)",
   "version": "1.3.11",
-  "versionNote": "https-inside-the-phone",
+  "versionNote": "requests-asks-the-websites",
   "owner": "Claude (tech lead)",
-  "updatedOn": "2026-12-31",
+  "updatedOn": "2027-01-01",
   "status": "complete — all 92 checkpoints of subtab 9 audited by both auditors; gate PROVISIONAL (pass2-review.json)",
   "stage": 7,
   "pass": 2,
@@ -134,7 +134,7 @@
     "S9-L3-5.2": {
       "title": "Layer translation",
       "status": "done",
-      "design": "As layers-detail S3-L3-6.16: at the repository edge, sqlite3.IntegrityError (UNIQUE / FK / CHECK) and a trigger RAISE(ABORT) → Conflict (the trigger's rule id kept for the log), 0 rows on a row_version update → StaleRow; the unit of work turns a busy database past its timeout into DatabaseBusy (data-access-detail). At the gateway edge, httpx / urllib errors, timeouts and bad pages → UpstreamFailed with the 7.6 class in the log; the SecretStore bridge turns Keystore failures into an AppError. No sqlite3 or HTTP-client exception crosses into a service; one that reaches the handler anyway is a bug and shows as internalError with an ERROR log naming its type.",
+      "design": "As layers-detail S3-L3-6.16: at the repository edge, sqlite3.IntegrityError (UNIQUE / FK / CHECK) and a trigger RAISE(ABORT) → Conflict (the trigger's rule id kept for the log), 0 rows on a row_version update → StaleRow; the unit of work turns a busy database past its timeout into DatabaseBusy (data-access-detail). At the gateway edge, Requests / urllib errors, timeouts and bad pages → UpstreamFailed with the 7.6 class in the log; the SecretStore bridge turns Keystore failures into an AppError. No sqlite3 or HTTP-client exception crosses into a service; one that reaches the handler anyway is a bug and shows as internalError with an ERROR log naming its type.",
       "evidence": [
         "layers-detail › S3-L3-6.16",
         "data-access-detail (DatabaseBusy)",

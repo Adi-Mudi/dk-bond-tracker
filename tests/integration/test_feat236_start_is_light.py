@@ -14,7 +14,7 @@ from backend.src.shared.config import Settings
 app = build(Settings.from_env({{"DKBT_DATA_DIR": {folder!r}}}), Path({changelog!r}))
 nonce = Path({folder!r}, "run/nonce").read_text()
 assert app.test_client().get("/health", headers={{"X-DKBT-Nonce": nonce}}).status_code == 200
-heavy = ("httpx", "jsonschema", "backend.src.features.sync.gateways")
+heavy = ("requests", "urllib3", "jsonschema", "backend.src.features.sync.gateways")
 print([name for name in heavy if name in sys.modules])
 """
 
