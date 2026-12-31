@@ -165,7 +165,8 @@ def test_the_specs_are_read_with_the_same_list():
 # ---- code examples: a new one without a test fails test_every_example_has_a_test
 
 TREES = ("docs/design/\n", "design/backend/\n", "[start] --Save", "Flutter UI ──HTTP", "design sources (DrawDB", "| | |\n|---|---|\n| Type |")
-RUN = {("README.md", "bash"), ("docs/specs/FEAT-237.json", "sql"), ("docs/specs/FEAT-240.json", "sql"), ("observability/dashboards/daily-summary.json", "sh")}
+RUN = {("README.md", "bash"), ("docs/specs/FEAT-237.json", "sql"), ("docs/specs/FEAT-240.json", "sql"), ("observability/dashboards/daily-summary.json", "sh"),
+       ("tools/db-design/drawdb-patches/README.md", "bash")}
 
 
 def example(name, language):
@@ -191,6 +192,18 @@ def test_the_commands_of_the_readme_are_the_ones_that_the_pipeline_runs():
     assert "flutter test" in app
     assert "make coverage-engine" in WORKFLOWS
     assert "make coverage-app" in WORKFLOWS
+
+
+def test_the_three_patches_give_our_drawdb(tmp_path):
+    """The commands of the README run on the makers' project from GitHub and give the written tree; only its build is left out."""
+    block, = example("tools/db-design/drawdb-patches/README.md", "bash")
+    (tmp_path / "bin").mkdir()
+    (tmp_path / "bin/pnpm").write_text('#!/bin/bash\necho "pnpm $*"\n', encoding="utf-8")
+    (tmp_path / "bin/pnpm").chmod(0o755)
+    env = {**os.environ, "PATH": f"{tmp_path / 'bin'}:{os.environ['PATH']}", "PATCHES": str(ROOT / "tools/db-design/drawdb-patches")}
+    said = subprocess.run(["bash", "-ec", block], cwd=tmp_path, env=env, capture_output=True, text=True, timeout=100, check=False)
+    assert said.returncode == 0, said.stderr
+    assert said.stdout.split("\n")[:3] == [re.search(r"must say (\w{40})", block)[1], "pnpm install", "pnpm build"]
 
 
 def test_the_readme_example_make_setup(tmp_path):
