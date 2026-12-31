@@ -1,7 +1,7 @@
 {
  "id": "FEAT-242-be-build",
  "title": "FEAT-242 — be build checklist",
- "version": "0.2.1-dev.8+sync-fields-of-nse",
+ "version": "0.2.1-dev.9+a-change-names-its-version",
  "status": "answered by Claude (Builder 2); audits by AGY and Kimi pending",
  "owner": "Claude (tech lead); signed by the Developer",
  "date": "2026-12-29",
@@ -1010,7 +1010,7 @@
    "evidence": [
     "apps/backend/tests/test_feat021_save.py#test_FEAT021_AC3_TC16_a_stale_version_and_an_unknown_entry_change_nothing"
    ],
-   "note": "ETag on an entry, 412 on an old one; If-Match may be left out, the app sends it"
+   "note": "ETag on an entry; a change must name it in If-Match, as the app does: 400 without it, 412 on another version"
   },
   {
    "subtab": "API & validation",
@@ -1661,7 +1661,7 @@
    "title": "SILENT OVERWRITE",
    "status": "pass",
    "evidence": [
-    "apps/backend/src/features/watchlist/service.py#version not in"
+    "apps/backend/src/features/watchlist/service.py#if version != etag(old)"
    ],
    "note": "avoided: the version is compared; the app always sends If-Match"
   },
