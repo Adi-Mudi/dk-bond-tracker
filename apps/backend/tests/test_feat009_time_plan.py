@@ -1,12 +1,20 @@
 """Who waits how long and who repeats: one plan, one side (kit audit, line 21)."""
 
+import collections
+import contextlib
 import dataclasses
+import itertools
 import json
 import runpy
 import shutil
+import sqlite3
+import subprocess
+import sys
 
 import pytest
 import web_double
+from backend.src.app import Websites
+from backend.src.features.sync import market_store, storing
 from backend.src.features.sync.gateways import FOLDER
 from backend.src.features.sync.gateways.client import APPROVED_HOSTS, Caller, Deadline
 from backend.src.features.sync.gateways.config import load, page
@@ -14,6 +22,7 @@ from backend.src.features.sync.gateways.nse import day_files
 from backend.src.features.sync.rules import SourceFailed
 from backend.src.shared import web_client
 from backend.src.shared.db import HEALTH_WAIT, Database
+from backend.src.shared.errors import UpstreamFailed
 from sources import ROOT, Website, engine, reply
 from stored import CHANGELOG, copy_ready
 
@@ -68,6 +77,82 @@ def test_FEAT009_XC15_TC192_without_a_repeat_left_a_short_wait_goes_to_the_app(q
     with pytest.raises(SourceFailed) as failed:
         caller.get(CONFIG, PAGE, {"isin": "B"}, Deadline(30.0))
     assert (failed.value.kind, failed.value.retry_after, len(site.calls)) == ("rate_limited", 2, 4)
+
+
+@pytest.fixture
+def stored(tmp_path):
+    copy_ready(tmp_path / "bonds.db")
+    return Database(tmp_path / "bonds.db", CHANGELOG)
+
+
+def one_tap(database, site):
+    """The app was closed: a new start with one Fetch, which is stored like every Fetch."""
+    caller = Caller(web_double.MockTransport(site), storing.repeats_left(database))
+    began = storing.now()
+    with contextlib.suppress(SourceFailed):
+        caller.get(CONFIG, PAGE, {"isin": "A"}, Deadline(30.0))
+    storing.FetchStore(database).keep_run(storing.Fetched("INE000X07011", began, {}, "isinEntry"), "fetchFailed")
+
+
+@pytest.mark.parametrize("taps", [1, 6, 25])
+def test_FEAT009_XC15_TC192_a_new_start_before_each_tap_adds_a_tenth_too(quick_waits, stored, taps):
+    site = Website(lambda request: web_double.Response(503))
+    for _ in range(taps):
+        one_tap(stored, site)
+    assert taps < len(site.calls) <= taps + taps // 10 + 2
+
+
+def test_FEAT009_XC15_TC192_a_website_that_answers_only_the_repeat_stays_inside_the_tenth(quick_waits, stored):
+    turns = itertools.count()
+    site = Website(lambda request: reply({}) if next(turns) % 2 else web_double.Response(503))
+    for _ in range(40):
+        one_tap(stored, site)
+    assert len(site.calls) <= 40 + 4 + 2
+
+
+def test_FEAT009_XC15_TC192_the_app_itself_loads_what_the_last_start_left(quick_waits, stored):
+    asked = []
+    for _ in range(3):
+        site = Website(lambda request: web_double.Response(503))
+        with pytest.raises(UpstreamFailed):
+            Websites(stored, web_double.MockTransport(site)).look_up("INE000X07011")
+        asked.append(collections.Counter(str(call.url) for call in site.calls))
+    assert set(asked[0].values()) >= {3}
+    assert set(asked[1].values()) == set(asked[2].values()) == {1}
+
+
+def test_FEAT009_XC15_TC192_good_answers_need_no_note(quick_waits, stored):
+    one_tap(stored, Website(lambda request: reply({})))
+    with stored.read() as conn:
+        assert conn.execute("SELECT count(*) FROM data_source WHERE last_error_code IS NOT NULL").fetchone()[0] == 0
+
+
+def test_FEAT009_XC15_TC192_a_repeat_that_cannot_be_noted_is_not_made(quick_waits, stored, monkeypatch):
+    def full_phone(*_):
+        raise sqlite3.OperationalError("database or disk is full")
+
+    monkeypatch.setattr(storing.repository, "note_repeat", full_phone)
+    site = Website(lambda request: web_double.Response(503))
+    with pytest.raises(SourceFailed):
+        Caller(web_double.MockTransport(site), storing.repeats_left(stored)).get(
+            CONFIG, PAGE, {"isin": "A"}, Deadline(30.0)
+        )
+    assert len(site.calls) == 1
+
+
+def test_FEAT009_XC15_TC192_every_website_has_a_row_for_its_reserve(stored):
+    assert {engine(name).config.code for name in NAMES} <= storing.repeats_left(stored).keys()
+
+
+def test_FEAT009_XC15_TC192_the_pages_of_nse_leave_the_pause_of_its_files_alone(quick_waits, stored):
+    site = Website(lambda request: web_double.Response(503))
+    caller = Caller(web_double.MockTransport(site), storing.repeats_left(stored))
+    for number in range(11):
+        with pytest.raises(SourceFailed):
+            caller.get(dataclasses.replace(CONFIG, code="nse"), PAGE, {"isin": str(number)}, Deadline(30.0))
+    with stored.read() as conn:
+        assert market_store.pause_of(conn) == market_store.Pause(0, 0, refused=False)
+    assert len(site.calls) == 11 + 1
 
 
 @pytest.mark.parametrize("limits", [None, web_double.Timeout(5, read=None), web_double.Timeout(5, connect=None)])
@@ -169,3 +254,11 @@ def test_FEAT009_XC45_TC195_no_code_names_a_website_or_an_element_of_a_page():
         for file in (FOLDER / name).glob("*.py"):
             code = file.read_text(encoding="utf-8")
             assert not [one for one in ("div", "span", "select", "h1") if f'"{one}"' in code], file
+
+
+def test_FEAT009_XC15_TC192_the_start_of_the_engine_does_not_load_the_web_client():
+    """It costs a tenth of a second here and more on a phone; the first Fetch loads it."""
+    paths = [str(ROOT / "apps"), str(ROOT / "tools/db-changelog")]
+    asked = f"import sys; sys.path[:0] = {paths}; import backend.src.app; print('httpx' in sys.modules)"
+    told = subprocess.run([sys.executable, "-c", asked], capture_output=True, text=True, check=True)  # noqa: S603 - our own words
+    assert told.stdout == "False\n"

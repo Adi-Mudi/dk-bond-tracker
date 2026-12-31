@@ -7,7 +7,7 @@ from dataclasses import dataclass, replace
 from functools import partial
 from typing import TYPE_CHECKING
 
-from backend.src.features.sync import change_store, limits, lowerings, repository
+from backend.src.features.sync import change_store, limits, lowerings, market_store, repository
 from backend.src.features.sync.evidence import INDIA
 from backend.src.features.sync.joining import FactChange, Joined, Stored, join
 from backend.src.features.sync.names import company_key
@@ -18,6 +18,7 @@ from backend.src.shared.ids import new_id
 from backend.src.shared.jobs import LeaseLost, nothing
 
 if TYPE_CHECKING:
+    from backend.src.features.sync.gateways.repeats import Repeats
     from backend.src.shared.db import Connection, Database
 
 JOB = "storeFetch"
@@ -221,6 +222,30 @@ def run_of(fetched: Fetched, moment: dt.datetime) -> Run:
         len(failures),
         error_detail=detail or None,
     )
+
+
+def repeats_left(database: "Database") -> "dict[str, Repeats]":
+    """The repeats of each website outlive a new start of the app: Android closes it often.
+
+    The row of NSE holds the pause of its day files, so nothing is noted there: after a new start its pages have no
+    reserve until ten calls earn a repeat."""
+    from backend.src.features.sync.gateways.repeats import Repeats  # brings the web client, too slow for the start
+
+    with database.read() as conn:
+        since = repository.fetches_since_repeat(conn)
+    left = {code: Repeats(count, partial(note_repeat, database, code)) for code, count in since.items()}
+    return left | {market_store.SOURCE: Repeats(0)}
+
+
+def note_repeat(database: "Database", code: str) -> bool:
+    """False: the phone could not keep it, so the website is not asked again."""
+    try:
+        with database.write("fetch") as conn:
+            repository.note_repeat(conn, code, in_ms(now()))
+    except Exception as fault:  # noqa: BLE001 - a full phone or a busy file costs a repeat and never the Fetch
+        failed(fault)
+        return False
+    return True
 
 
 def clean_up(database: "Database", moment: dt.datetime, keep: str | None = None) -> None:

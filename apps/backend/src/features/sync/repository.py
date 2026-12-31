@@ -171,6 +171,25 @@ def source_ids(conn: sqlite3.Connection) -> dict[str, str]:
     return {code: row for code, row in conn.execute("SELECT source_code, id FROM data_source")}
 
 
+def fetches_since_repeat(conn: sqlite3.Connection) -> dict[str, int | None]:
+    """By website code: how many Fetches began after its last repeat; None when it was never asked again."""
+    return dict(
+        conn.execute(
+            "SELECT source_code, CASE WHEN last_error_code IS NOT NULL THEN"
+            " (SELECT count(*) FROM fetch_run WHERE started_at > data_source.updated_at) END FROM data_source"
+        ).fetchall()
+    )
+
+
+def note_repeat(conn: sqlite3.Connection, code: str, now_ms: int) -> None:
+    """The row counts its version here, so that its trigger keeps the time of this repeat."""
+    conn.execute(
+        "UPDATE data_source SET last_error_code = 'error', updated_at = ?, row_version = row_version + 1"
+        " WHERE source_code = ?",
+        (now_ms, code),
+    )
+
+
 def update_bond(conn: sqlite3.Connection, bond: str, joined: Joined, now_ms: int) -> None:
     values: dict[str, object] = {COLUMNS[name]: as_column(getattr(joined.facts, name)) for name in OF_BOND}
     sources = {COLUMNS[name]: code for name, code in joined.sources.items() if code}

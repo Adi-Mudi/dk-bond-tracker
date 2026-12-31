@@ -104,13 +104,15 @@ def is_wall(body: bytes) -> bool:
 
 
 class Caller:
-    def __init__(self, transport: web_client.BaseTransport | None = None) -> None:
+    def __init__(
+        self, transport: web_client.BaseTransport | None = None, repeats: dict[str, Repeats] | None = None
+    ) -> None:
         self._http = web_client.open_client(transport)
         self._guard = threading.Lock()
         self._hosts: dict[str, threading.Semaphore] = {}
         self._calls: dict[str, collections.deque[float]] = {}
         self._pauses: dict[str, tuple[float, bool]] = {}
-        self._repeats: dict[str, Repeats] = {}
+        self._repeats = {} if repeats is None else repeats
         self._kept: dict[str, tuple[float, Answer]] = {}
         self._downloads: dict[str, tuple[threading.Lock, int]] = {}
 

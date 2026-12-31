@@ -55,9 +55,9 @@ class Websites:
         from backend.src.features.sync.gateways import load_engines
         from backend.src.features.sync.gateways.client import Caller
         from backend.src.features.sync.service import SyncService
-        from backend.src.features.sync.storing import FetchStore
 
-        return SyncService(load_engines().ready, Caller(self._transport), FetchStore(self._database))
+        caller = Caller(self._transport, storing.repeats_left(self._database))
+        return SyncService(load_engines().ready, caller, storing.FetchStore(self._database))
 
 
 def build_facts(folder: Path) -> dict[str, str]:
