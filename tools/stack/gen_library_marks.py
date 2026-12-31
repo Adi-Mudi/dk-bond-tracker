@@ -165,7 +165,8 @@ def of_google_maven(place, now):
     """The release days of a part that Google gives out without a public project: the days of its files."""
     group, name = place.split(":")
     folder = f"https://dl.google.com/android/maven2/{group.replace('.', '/')}/{name}"
-    versions = re.findall(r"<version>([\d.]+)</version>", text_of(f"{folder}/maven-metadata.xml"))
+    page = f"{folder}/maven-metadata.xml"   # the folder itself gives no page (404)
+    versions = re.findall(r"<version>([\d.]+)</version>", text_of(page))
     firsts = {v.split(".")[0]: v for v in reversed(versions)}
     recent = {v for v in versions if int(v.split(".")[0]) >= int(versions[-1].split(".")[0]) - 2}
 
@@ -176,7 +177,7 @@ def of_google_maven(place, now):
     wanted = sorted(recent | set(list(firsts.values())[:3]))
     with ThreadPoolExecutor(3) as pool:
         days = dict(zip(wanted, pool.map(day, wanted), strict=True))
-    return {"page": folder, "newest_version": versions[-1], "newest_release": days[versions[-1]], "majors": majors(days),
+    return {"page": page, "newest_version": versions[-1], "newest_release": days[versions[-1]], "majors": majors(days),
             "releases_in_24_months": sum((now - when(d + "T00:00:00Z")).days <= 730 for d in days.values())}
 
 

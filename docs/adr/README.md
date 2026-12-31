@@ -69,6 +69,8 @@ The three-digit files are older folder decisions; their numbers stay because oth
 - [`0062-own-code-in-place-of-four-parts.json`](0062-own-code-in-place-of-four-parts.json): Own code in place of four parts of other people
 - [`0063-no-own-package-store.json`](0063-no-own-package-store.json): No own package store until the end of 2029
 - [`0064-no-own-copy-of-the-sources.json`](0064-no-own-copy-of-the-sources.json): No own copy of the sources until the end of 2028
+- [`0065-libraries-in-two-lists.json`](0065-libraries-in-two-lists.json): The libraries stand in two lists, and a check compares them
+- [`0066-the-tried-app.json`](0066-the-tried-app.json): The real app is made only from the app that the Developer tried
 - [`0067-requests-asks-the-websites.json`](0067-requests-asks-the-websites.json): Stack: back-end HTTP client
 - [`003-planning-stage-tree.json`](003-planning-stage-tree.json): Docs planning-stage tree — README entry point, four living planning docs, per-feature specs, contracts
 - [`004-design-docs-folder.json`](004-design-docs-folder.json): Design documentation folder — community-researched structure for docs/design/
