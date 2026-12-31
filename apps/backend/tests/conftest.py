@@ -16,15 +16,25 @@ from backend.src.shared import logging as log
 
 MEASURED = pytest.StashKey[list[str]]()
 LOCAL = ("127.0.0.1", "localhost", "::1", "", None)
+WAYS_OUT = {  # each signal of Python, and where it holds the other computer
+    "socket.getaddrinfo": 0,
+    "socket.gethostbyname": 0,
+    "socket.gethostbyaddr": 0,
+    "socket.getnameinfo": 0,
+    "socket.connect": 1,
+    "socket.sendto": 1,
+    "socket.sendmsg": 1,
+}
 
 
 def no_real_website(event, args):
-    if event == "socket.getaddrinfo":
-        host = args[0]
-    elif event == "socket.connect" and isinstance(args[1], tuple):
-        host = args[1][0]
-    else:
+    if event not in WAYS_OUT:
         return
+    host = args[WAYS_OUT[event]]
+    if isinstance(host, tuple):
+        host = host[0]
+    elif event in ("socket.connect", "socket.sendto", "socket.sendmsg"):
+        return  # a socket file of this computer, or no address at all
     if (host.decode() if isinstance(host, bytes) else host) not in LOCAL:
         raise RuntimeError("a test may not call a real website")
 
