@@ -3,8 +3,8 @@
  "id": "planning-test-plan",
  "title": "Test Plan — DK Bond Tracker",
  "version": "1.0.0",
- "versionStage": "dev.1",
- "versionNote": "records-kept-as-json",
+ "versionStage": "dev.2",
+ "versionNote": "reference-phone-is-named",
  "status": "in use",
  "owner": "Claude (tech lead); signed by the Developer",
  "updatedOn": "2026-12-31",
@@ -54,7 +54,7 @@
   {"heading": "2.3 Assumptions and constraints", "level": 3},
   {"points": [
    "One developer. Builder, tester and approver are the same person; the auditors AGY (first) and Kimi (last) (AGY and OpenCode until 2026-12-22) check the high-risk results independently.",
-   "One reference phone. Since 2026-12-24 the spare phone 1dffcaf1 of the Developer is used for every test on a device.",
+   "One reference phone, named by the Developer on 2026-12-31: the Developer's own phone, OPPO / Realme RMX1801, Android 10, arm64, 6 GB (5.8 usable), id 1dffcaf1. It is used for every test on a device since 2026-12-24.",
    "No automatic test calls a live website. Saved sample pages stand in for the sources; Gmail uses a test mailbox. The one exception is `make live-test`, started by hand (§9.1).",
    "The owner's real data is never copied into a test.",
    "The release version cannot be read over USB. Which build is measured is open (OD-OBS-1).",
@@ -121,7 +121,7 @@
   {"heading": "4.3 Project risks (what may stop testing)", "level": 3},
   {"columns": ["ID", "Risk", "L", "I", "Score", "What is done"], "rows": [
    ["TP-01", "One person builds, tests and approves (ARCH-R-08)", "2", "4", "8 medium, **treated as high**", "AGY and then Kimi check high-risk results; the Developer signs"],
-   ["TP-02", "The reference phone is not chosen", "3", "3", "9 medium", "choose it before the first engine test on a phone (HO-NFR-04)"],
+   ["TP-02", "The reference phone is not chosen", "3", "3", "9 medium", "**closed 2026-12-31:** the Realme RMX1801 of the Developer (HO-NFR-04)"],
    ["TP-03", "Screens are missing or not decided when their tests are written", "3", "3", "9 medium", "close the front-end gaps report before the build"],
    ["TP-04", "The measured build cannot be read", "3", "2", "6 low", "decide OD-OBS-1 at the final signature"],
    ["TP-05", "Saved sample pages get old and tests pass against yesterday's website", "4", "2", "8 medium", "a manual check of the live sources before each release"],
@@ -235,7 +235,7 @@
    ["9.4", "Compatibility", "the oldest supported Android (API 28, Android 9) on an emulator with at most 4 GB of memory, the newest Android on the emulator and the Developer's phone; 360 and 412 dp wide (NFR-CMP-001). No browsers: there is no web app", "every journey works", "L5"],
    ["9.5", "Language", "English only, so no right-to-left layout; a pseudo-locale (every text 40 % longer, with accents) in the widget tests; 200 % text on every page (NFR-UX-003)", "nothing cut off or overlapping", "L2, L5"],
    ["9.6", "Install, update, migration", "fresh install; update from every released version still in use (at first: none) with data, until then from the first app that can save bonds, database version 3 (`config/scripts/update_test.sh`, FEAT-242 XC-23, on every pull request that changes the app); migration of the database from every older version", "no data lost, signature checked", "L3, L5"],
-   ["9.7", "Network and interruptions", "offline, slow network (the throttled 4G profile of HO-NFR-04), a call during a save, turning the phone, the app in the background, Android closing the app, a permission refused (the Google sign-in cancelled, notifications refused once they exist)", "typed text kept (HO-NFR-06), no double save, a message with Retry", "L5"],
+   ["9.7", "Network and interruptions", "offline, slow network (the slow 4G profile in `design/nfr/nfr-design.json`, reference_phone), a call during a save, turning the phone, the app in the background, Android closing the app, a permission refused (the Google sign-in cancelled, notifications refused once they exist)", "typed text kept (HO-NFR-06), no double save, a message with Retry", "L5"],
    ["9.8", "Recovery", "the app killed during a save, repeated; restart; a source down", "no saved data lost, the database starts cleanly every time (NFR-REL-006), usable again in ≤ 10 s (NFR-REL-005). Backup and restore, with their recovery point and time: the proofs of SEC-P7. No failover: one phone, no server", "L3, L5"],
    ["9.9", "Usability", "the owner does the five main journeys without help (NFR-UX-007). Five or more users are not possible: one owner", "5 of 5 journeys; the owner says yes", "L6"],
    ["9.10", "Exploratory", "a 30-minute session with a written goal for every high-risk feature when it is finished, and again before each release; notes kept", "findings recorded", "L5"],
@@ -336,7 +336,7 @@
    ["Emulators", "the oldest supported Android (HO-NFR-01)", "the Developer"]
   ]},
   {"points": [
-   "The reference phone must be chosen before the first L5 run (HO-NFR-04). There is no queue: one person.",
+   "The reference phone is the Realme RMX1801 of the Developer (HO-NFR-04, closed 2026-12-31). There is no queue: one person.",
    "The Google test account and the test mailbox are used only by the debug and staging builds: debug and release have separate Google sign-in clients, and staging uses its own test account (deployment design, isolation). The sign-in is done by hand on the phone; its key then stays in that build's Keystore, never in git or CI. GitHub Actions secrets hold only the release signing key (not created yet, HO-DEP-03). **Open:** the test account and test mailbox are not set up yet; they are confirmed at the first Google sign-in build, with a recorded test date before version 1 (`contracts/third_party_contract.json` 1_7 sandbox policy; TP3-P8, HO-CT-08). How the desktop sign-in client keeps its secret is still open (R-03).",
    "What is not available for testing is replaced: the sources by their saved pages, Gmail by a fake in CI and the test mailbox on the phone, GitHub by saved answers, the engine (for app tests) by the Dart fake built from the contract examples. The separate mock server is still open (HO-CT-16).",
    "The speed environment is the real reference phone, so no scaling of results is needed."
@@ -410,7 +410,7 @@
   {"points": [
    "The plan is approved by the QA lead, product owner and tech lead; here one person, the Developer (PROVISIONAL until step 6.2).",
    "The approved plan becomes part of the requirements baseline at the handoff (step 4.3).",
-   "The plan is reviewed before every release, and when scope, risks or quality targets change. Expected changes: FE-S-18, the reference phone (HO-NFR-04), OD-OBS-1 and SEC-P7 (backup tests)."
+   "The plan is reviewed before every release, and when scope, risks or quality targets change. Expected changes: FE-S-18, OD-OBS-1 and SEC-P7 (backup tests)."
   ]}
  ]
 }
