@@ -305,9 +305,20 @@ def test_no_part_waits_any_more():
     """The 83 parts of 2026-12-31 have the yes of the Developer, so a part that only waits is refused."""
     assert "has no approval" in approved("waits for the Developer")[0]
     assert "no part any more" in lib.approval_gaps({}, {"parts": {"dio": {"approval": YES}}})[0]
+
+
+def test_no_new_name_uses_the_yes_for_the_first_list():
+    """Waitress left the list, and its place stays empty: a copy of the common yes counts for no other name."""
     given = json.loads((ROOT / lib.APPROVALS).read_text(encoding="utf-8"))["parts"]
-    first = [name for name, one in given.items() if one["approval"]["date"] == "2026-12-31 06:56"]
-    assert len(first) <= 83  # that yes was for the shown list; no name joins it later
+    common = {name: one["approval"] for name, one in given.items() if one["approval"]["date"] == lib.FIRST_YES}
+    assert len(lib.FIRST) == 82
+    assert common.keys() <= lib.FIRST
+    copied = common["httpx"]
+    assert "needs its own yes" in approved(copied)[0]
+    assert "needs its own yes" in approved(copied | {"date": "2027-01-10 14:05"})[0]
+    assert "needs its own yes" in approved(copied | {"issue": 600})[0]
+    assert "needs its own yes" in lib.approval_gaps({("pypi", "waitress"): "3"}, {"parts": {"waitress": {"approval": copied}}})[0]
+    assert lib.approval_gaps({("pypi", "httpx"): "1"}, {"parts": {"httpx": {"approval": copied}}}) == []
 
 
 def test_every_big_step_comes_alone():
