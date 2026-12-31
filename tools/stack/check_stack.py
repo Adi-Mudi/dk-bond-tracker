@@ -5,7 +5,7 @@ version without a number; a licence that docs/stack/licences.json does not allow
 register does not list; lock files that do not agree with each other; a part that no requirement needs; a requirement that
 names a part instead of what is needed (the decision pages name the parts). Exit 1 on any difference.
 --lock also fails while a component is still pending (used when the stack is locked)."""
-import csv, json, os, re, sys
+import csv, glob, json, os, re, sys
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tools/records"))
 import record_text as rt
@@ -28,6 +28,12 @@ KNOWN = set(REQUIREMENTS)
 PLAIN_WORDS = {"http", "crypto", "intl", "uv", "Inter"}   # names that are words or protocols too: only their exact letters count
 
 
+SHORT = {"flutter_riverpod": "Riverpod", "@stoplight/spectral-cli": "Spectral", "@stoplight/prism-cli": "Prism", "OWASP ZAP": "ZAP", "go_router": "GoRouter", "CPython": "Python"}   # how people write the name
+WRITTEN = ("design/nfr/nfr-design.json", "docs/planning/design-constraints.json", "docs/planning/dk_bond_tracker_global_prd_20261130.json",
+           "docs/planning/interface-requirements.json", "docs/planning/security-requirements.json", "docs/planning/watchlist-*.json", "docs/specs/FEAT-*.json")
+NUMBERED = re.compile(r"[*` ]*((?:FEAT-\d{3}\.)?(?:FR|AC|XC|SEC|IR|IF|NFR|DC)-[A-Z0-9-]*\d+)")
+
+
 def words_of(one):
     """Every text in a field, however deep."""
     if isinstance(one, str):
@@ -37,30 +43,42 @@ def words_of(one):
 
 
 def records_in(data):
-    """number -> each field of the records of the non-functional requirements and of the constraints."""
+    """number -> each field of a requirement, a constraint or a criterion, in a record, a table or a list."""
     if isinstance(data, dict):
+        if "text" in data and "acceptance_criteria" in data:
+            yield from ((data["id"], one) for one in words_of(data))
+            return
         if "statement" in data and "conditions" in data:
             yield from ((data["id"], one) for one in words_of(data))
             return
         if "Constraint" in (data.get("columns") or []):
             yield from ((row[0], one) for row in data["rows"] for one in words_of(row))
             return
-        data = list(data.values())
+        if "columns" in data and "rows" in data:
+            yield from ((number[1], one) for row in data["rows"] if isinstance(row, list) and (number := NUMBERED.match(str(row[0]))) for one in words_of(row))
+            return
+        for one in data.values():
+            yield from records_in(one)
     for one in data if isinstance(data, list) else []:
+        words = one.get("point") if isinstance(one, dict) else one   # a line of a list
+        if isinstance(words, str) and (number := NUMBERED.match(words)):
+            yield number[1], words
         yield from records_in(one)
 
 
 def names_in_requirements():
-    names = {re.sub(r"^@.*/|\s*\(.*\)$| SDK$", "", c["name"]) for c in reg["components"] if not re.search(r"Sdk\b", c["name"])} | {"Python"}   # a level of Android is no part
+    names = {re.sub(r"^@.*/|\s*\(.*\)$| SDK$", "", c["name"]) for c in reg["components"] if not re.search(r"Sdk\b", c["name"])} | set(SHORT.values())   # a level of Android is no part
     names |= {n.replace("-", " ") for n in names} | {n.replace("_", " ") for n in names}
-    found = re.compile("|".join(rf"(?<![\w/.-]){'' if n in PLAIN_WORDS else '(?i:'}{re.escape(n)}{'' if n in PLAIN_WORDS else ')'}(?![\w/-]|\.\w)" for n in sorted(names, key=len, reverse=True)))
+    found = re.compile("|".join(rf"(?<![\w/.-]){'' if n in PLAIN_WORDS else '(?i:'}{re.escape(n)}{'' if n in PLAIN_WORDS else ')'}(?![\w/-]|\.\w|://)" for n in sorted(names, key=len, reverse=True)))
     texts = [(i, r[k]) for i, r in REQUIREMENTS.items() if r["Kind"] != "feature" for k in ("Description", "Source", "Design element", "Verification method")]
-    for file in ("design/nfr/nfr-design.json", "docs/planning/design-constraints.json"):
-        texts += records_in(json.load(open(os.path.join(ROOT, file), encoding="utf-8")))
+    for file in sorted(one for path in WRITTEN for one in glob.glob(os.path.join(ROOT, path))):
+        texts += records_in(json.load(open(file, encoding="utf-8")))
     return sorted({f"{i}: the requirement names {m[0]}; say what is needed, not which part does it" for i, words in texts for m in found.finditer(words)})
 
 
 diff += names_in_requirements()
+diff += [f"SHORT in tools/stack/check_stack.py: {n} is no part of the register" for n in SHORT if n not in {c["name"] for c in reg["components"]}]
+diff += [f"{path}: no such file to look for names" for path in WRITTEN if not glob.glob(os.path.join(ROOT, path))]
 
 
 def pins(path):
