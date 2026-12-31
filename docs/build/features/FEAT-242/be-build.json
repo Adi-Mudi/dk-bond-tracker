@@ -1,7 +1,7 @@
 {
  "id": "FEAT-242-be-build",
  "title": "FEAT-242 — be build checklist",
- "version": "0.2.1-dev.6+entry-stands-in-the-rules",
+ "version": "0.2.1-dev.7+the-web-server-is-tornado",
  "status": "answered by Claude (Builder 2); audits by AGY and Kimi pending",
  "owner": "Claude (tech lead); signed by the Developer",
  "date": "2026-12-29",
@@ -23,10 +23,10 @@
  "work_order_step": "10 (Engine)",
  "rule": "one row per point of the named subtabs, each with a reason; pass, partial (the issue that closes it, or adapted: the project decision it follows), pending (the later step, feature or issue that closes it) or n/a (why it does not apply); a point set once for the project points to the project's answer (AGENTS.md Feature sequence)",
  "counts": {
-  "pass": 195,
+  "pass": 196,
   "partial": 88,
   "pending": 7,
-  "n/a": 117
+  "n/a": 116
  },
  "items": [
   {
@@ -610,11 +610,11 @@
    "subtab": "Project & layers",
    "id": "6.6",
    "title": "NO BLOCKING CALLS ON ASYNC RUNTIMES",
-   "status": "n/a",
+   "status": "pass",
    "evidence": [
-    "apps/backend/src/app.py"
+    "apps/backend/src/shared/web_server.py"
    ],
-   "note": "waitress uses threads, not an event loop"
+   "note": "the loop of tornado only takes and sends bytes; every request is answered in one of 4 threads (web_server.py)"
   },
   {
    "subtab": "Project & layers",

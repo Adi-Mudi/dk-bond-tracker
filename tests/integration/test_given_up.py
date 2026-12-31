@@ -163,7 +163,7 @@ def test_the_registry_is_asked_and_not_the_lock_file():
 
 def test_every_kind_of_part_we_use_is_asked():
     parts = given_up.ours(supply.text, supply.hosted(), ["actions/checkout"], [("Gradle", "gradle/gradle")])
-    assert {"npm:glob", "npm:@stoplight/spectral-cli", "PyPI:waitress", "action:actions/checkout", "tool:Gradle"} <= parts.keys()
+    assert {"npm:glob", "npm:@stoplight/spectral-cli", "PyPI:tornado", "action:actions/checkout", "tool:Gradle"} <= parts.keys()
     assert {"Gradle:androidx.biometric:biometric", "Gradle:org.jetbrains.kotlin.android:org.jetbrains.kotlin.android.gradle.plugin"} <= parts.keys()
     assert {f"pub:{one}" for one in supply.hosted()} <= parts.keys()
     assert not [one for one in parts if "flutter-plugin" in one or ":io.flutter" in one]

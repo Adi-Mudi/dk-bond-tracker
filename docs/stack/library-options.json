@@ -1,6 +1,6 @@
 {
  "id": "library-options",
- "version": "0.1.0-dev.4+the-right-drawdb",
+ "version": "0.1.0-dev.5+tornado-in-place-of-waitress",
  "date": "2026-12-31",
  "owner": "Claude (tech lead)",
  "rule": "What no public page can tell about the options of docs/stack/decision-matrix.json: the needs, what we already have, the way of calling (mark 1 to 5 and a line), how well we know it, the days to replace it. tools/stack/gen_library_options.py adds the public facts. scores: an option that was looked at only on 2026-12-31, after the decision; it stands here and not in the matrix, because a decision is never rewritten. kept: why we keep ours although the facts speak for another one.",
@@ -71,57 +71,6 @@
      ],
      "fit": 2
     }
-   }
-  },
-  "0007": {
-   "needs": {
-    "platforms": "Python 3.13 inside the app on Android 9 to 16 (arm64-v8a and x86_64); native parts only with a build for Android",
-    "offline": "must work without internet (NFR-PERF-002)",
-    "size": "the whole download stays at 60 MB or less (app_size_budget)",
-    "speed": "the engine answers within 2.0 s of a cold start (NFR-PERF-004)"
-   },
-   "built_in": "Python has wsgiref: one request at a time, so a long job would stop every page",
-   "options": {
-    "Waitress 3.0.2": {
-     "api": [
-      5,
-      "one call starts it, one stops it"
-     ],
-     "known": 5,
-     "exit_days": 1,
-     "fit": 5
-    },
-    "Gunicorn 27.0.1": {
-     "api": [
-      2,
-      "a program that starts copies of itself; an app may not do that"
-     ],
-     "known": 4,
-     "exit_days": 1,
-     "parts": [
-      {
-       "registry": "PyPI",
-       "name": "gunicorn",
-       "source": "benoitc/gunicorn"
-      }
-     ],
-     "fit": 1
-    },
-    "Werkzeug development server": {
-     "api": [
-      3,
-      "one call; its makers say not to use it for real work"
-     ],
-     "known": 5,
-     "exit_days": 1,
-     "used": [
-      "ST-57"
-     ],
-     "fit": 3
-    }
-   },
-   "kept": {
-    "Werkzeug development server": "its makers write that it must not be used for real work; the marks cannot show that"
    }
   },
   "0009": {
@@ -2383,6 +2332,94 @@
      "link": "https://www.figma.com/",
      "fit": 3
     }
+   }
+  },
+  "0058": {
+   "needs": {
+    "platforms": "Python 3.13 inside the app on Android 9 to 16 (arm64-v8a and x86_64); native parts only with a build for Android",
+    "offline": "must work without internet (NFR-PERF-002)",
+    "size": "the whole download stays at 60 MB or less (app_size_budget)",
+    "speed": "the engine answers within 2.0 s of a cold start (NFR-PERF-004)"
+   },
+   "built_in": "Python has wsgiref: one request at a time, so a long job would stop every page",
+   "options": {
+    "Tornado 6.6.1": {
+     "api": [
+      4,
+      "one server object takes the port; its loop hands each request to a thread"
+     ],
+     "known": 4,
+     "exit_days": 2,
+     "fit": 5
+    },
+    "Waitress 3.0.2 (the decision until now)": {
+     "api": [
+      5,
+      "one call starts it, one stops it"
+     ],
+     "known": 5,
+     "exit_days": 1,
+     "fit": 5,
+     "parts": [
+      {
+       "registry": "PyPI",
+       "name": "waitress",
+       "source": "Pylons/waitress"
+      }
+     ]
+    },
+    "Cheroot 11.1.2": {
+     "api": [
+      5,
+      "one call starts it, one stops it"
+     ],
+     "known": 4,
+     "exit_days": 1,
+     "fit": 5,
+     "parts": [
+      {
+       "registry": "PyPI",
+       "name": "cheroot",
+       "source": "cherrypy/cheroot"
+      }
+     ]
+    },
+    "Uvicorn 0.58.0 with a2wsgi 1.10.10": {
+     "api": [
+      3,
+      "it speaks another language than Flask, so a second package translates"
+     ],
+     "known": 5,
+     "exit_days": 3,
+     "fit": 4,
+     "parts": [
+      {
+       "registry": "PyPI",
+       "name": "uvicorn",
+       "source": "Kludex/uvicorn"
+      },
+      {
+       "registry": "PyPI",
+       "name": "a2wsgi",
+       "source": "abersheeran/a2wsgi"
+      }
+     ]
+    },
+    "Werkzeug development server": {
+     "api": [
+      3,
+      "one call; its makers say not to use it for real work"
+     ],
+     "known": 5,
+     "exit_days": 1,
+     "used": [
+      "ST-57"
+     ],
+     "fit": 3
+    }
+   },
+   "kept": {
+    "Werkzeug development server": "its makers write that it must not be used for real work; the marks cannot show that"
    }
   }
  },

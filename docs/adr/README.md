@@ -62,6 +62,7 @@ The three-digit files are older folder decisions; their numbers stay because oth
 - [`0055-database-in-the-app.json`](0055-database-in-the-app.json): Stack: database inside the app
 - [`0056-database-changes.json`](0056-database-changes.json): Stack: tool for changes of the database
 - [`0057-other-options-of-two-database-decisions.json`](0057-other-options-of-two-database-decisions.json): The other options of two decisions about the database
+- [`0058-maintained-back-end-server.json`](0058-maintained-back-end-server.json): Stack: back-end server
 - [`0059-app-frame.json`](0059-app-frame.json): Stack: frame and language of the app
 - [`0060-database-drawing.json`](0060-database-drawing.json): Stack: drawing of the database
 - [`0061-screen-drawing.json`](0061-screen-drawing.json): Stack: drawing of the screens

@@ -1,6 +1,6 @@
 {
  "id": "stack-decision-matrix",
- "version": "0.1.9-dev.12+our-three-commits-named",
+ "version": "0.1.9-dev.13+tornado-in-place-of-waitress",
  "date": "2026-12-21",
  "scored_by": "Claude (tech lead); reviewers: AGY (security), OpenCode (developer)",
  "method": "pass / fail first (licence, Android support, not discontinued), then 1 (poor) to 5 (best) per criterion; total = sum of weight x score / 100; sensitivity = each weight moved by 10 points up and down, the others scaled",
@@ -77,44 +77,6 @@
    "why": "the locked back-end design is written for Flask, and it passed the trial on the phone; FastAPI needs an async server and more native parts",
    "risk": "none new",
    "revisit": "a critical flaw unfixed for 30 days, or the read budget of 200 ms is missed",
-   "measured": [
-    "S02.02",
-    "S05.02",
-    "S05.04"
-   ]
-  },
-  {
-   "adr": "0007",
-   "slug": "back-end-server",
-   "area": "back-end server",
-   "component": "ST-08",
-   "chosen": "Waitress 3.0.2",
-   "options": {
-    "Waitress 3.0.2": [
-     5,
-     4,
-     2,
-     5,
-     5
-    ],
-    "Gunicorn 27.0.1": [
-     1,
-     4,
-     5,
-     3,
-     5
-    ],
-    "Werkzeug development server": [
-     3,
-     1,
-     5,
-     5,
-     5
-    ]
-   },
-   "why": "pure Python, threads in one process, works inside an Android app; Gunicorn needs process forking, which an app may not use",
-   "risk": "last release 2024-11-16, a safety score of 4.4 of 10: accepted, because it listens only on 127.0.0.1 and swapping it is one line; read again by 2027-06-30 (issue 561)",
-   "revisit": "any unfixed flaw, or no release by 2027-06-30",
    "measured": [
     "S02.02",
     "S05.02",
@@ -1408,6 +1370,55 @@
    "risk": "a closed service: nobody outside can read its code, its safety score or its plans, so security and upkeep have a low mark. Accepted, because each confirmed screen lies in the repository as HTML and picture, and nothing of the owner goes there",
    "revisit": "Google ends the service or asks for money",
    "date": "2026-12-31"
+  },
+  {
+   "adr": "0058",
+   "slug": "maintained-back-end-server",
+   "area": "back-end server",
+   "component": "ST-69",
+   "chosen": "Tornado 6.6.1",
+   "date": "2026-12-31",
+   "options": {
+    "Tornado 6.6.1": [
+     5,
+     4,
+     5,
+     3,
+     4
+    ],
+    "Waitress 3.0.2 (the decision until now)": [
+     5,
+     4,
+     1,
+     5,
+     5
+    ],
+    "Cheroot 11.1.2": [
+     5,
+     3,
+     2,
+     4,
+     5
+    ],
+    "Uvicorn 0.58.0 with a2wsgi 1.10.10": [
+     4,
+     4,
+     3,
+     2,
+     3
+    ],
+    "Werkzeug development server": [
+     3,
+     1,
+     5,
+     5,
+     5
+    ]
+   },
+   "why": "Waitress had no release for 25 months. Tornado is the only server found that works inside an Android app, had a release in the last 12 months and has two makers on PyPI. It brings no other package, and its small native part exists for Android. Cheroot: last release 2025-11-07, 14 months ago. Uvicorn: one maker, and it speaks another language than Flask, so a second package of one maker must translate. Gunicorn needs process forking, which an app may not use. The makers of Werkzeug say that its server is only for development",
+   "risk": "it works with one loop, so our door (apps/backend/src/shared/web_server.py, about 200 lines) hands each request to a thread and gives the refusals of the engine. Version 6.6.2 repairs weaknesses in parts that the engine never loads (sign-in with OAuth, the web caller of Tornado, its page templates); it has no build for Android yet",
+   "revisit": "any weakness in the server part, or no build for Android 60 days after a repair that we need; exit plan: another server behind the same door, 1 to 3 days, and no other file changes",
+   "measured": []
   }
  ],
  "note_on_scores": "fit weighs most and compares with designs that are already locked, so a tool the design names starts ahead; that is intended: replacing it would reopen a lock",

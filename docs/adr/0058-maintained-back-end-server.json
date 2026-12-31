@@ -1,0 +1,236 @@
+{
+ "id": "ADR-0058",
+ "title": "Stack: back-end server",
+ "version": "0.1.9+tornado-in-place-of-waitress",
+ "format": "MADR 4.0 fields in JSON",
+ "status": "accepted (PROVISIONAL; the Developer signs at the end)",
+ "date": "2026-12-31",
+ "decision_makers": "Claude (tech lead), delegated 2026-12-17",
+ "consulted": "nobody before the decision",
+ "register_component": "ST-69",
+ "requirements": [
+  "DC-023",
+  "IR-002",
+  "NFR-CAP-002"
+ ],
+ "needs": {
+  "platforms": "Python 3.13 inside the app on Android 9 to 16 (arm64-v8a and x86_64); native parts only with a build for Android",
+  "offline": "must work without internet (NFR-PERF-002)",
+  "size": "the whole download stays at 60 MB or less (app_size_budget)",
+  "speed": "the engine answers within 2.0 s of a cold start (NFR-PERF-004)"
+ },
+ "what_we_already_have": "Python has wsgiref: one request at a time, so a long job would stop every page",
+ "decision_outcome": "Tornado 6.6.1",
+ "reason": "Waitress had no release for 25 months. Tornado is the only server found that works inside an Android app, had a release in the last 12 months and has two makers on PyPI. It brings no other package, and its small native part exists for Android. Cheroot: last release 2025-11-07, 14 months ago. Uvicorn: one maker, and it speaks another language than Flask, so a second package of one maker must translate. Gunicorn needs process forking, which an app may not use. The makers of Werkzeug say that its server is only for development",
+ "kept_although_the_facts_speak_for": {
+  "Werkzeug development server": "its makers write that it must not be used for real work; the marks cannot show that"
+ },
+ "considered_options": [
+  {
+   "option": "Tornado 6.6.1",
+   "scores": {
+    "fit": 5,
+    "security": 4,
+    "upkeep": 5,
+    "simple": 3,
+    "exit": 4
+   },
+   "total": 4.35,
+   "result": "chosen",
+   "way_of_calling": {
+    "mark": 4,
+    "line": "one server object takes the port; its loop hands each request to a thread"
+   },
+   "marks": {
+    "docs": 5,
+    "quality": 4,
+    "answers": 5,
+    "security": 4,
+    "people": 3,
+    "rhythm": 5,
+    "size": 5,
+    "exit": 4,
+    "fit": 5,
+    "known": 4
+   },
+   "packages": [
+    {
+     "name": "tornado",
+     "version": "6.6.1",
+     "page": "https://github.com/tornadoweb/tornado",
+     "maker": "PyPI: Ben.Darnell, emptysquare",
+     "safety_score": 6.7,
+     "brings": 0
+    }
+   ]
+  },
+  {
+   "option": "Waitress 3.0.2 (the decision until now)",
+   "scores": {
+    "fit": 5,
+    "security": 4,
+    "upkeep": 1,
+    "simple": 5,
+    "exit": 5
+   },
+   "total": 3.95,
+   "result": "rejected: lower total",
+   "way_of_calling": {
+    "mark": 5,
+    "line": "one call starts it, one stops it"
+   },
+   "marks": {
+    "docs": 5,
+    "quality": 5,
+    "answers": 5,
+    "security": 2,
+    "people": 4,
+    "rhythm": 1,
+    "size": 5,
+    "exit": 5,
+    "fit": 5,
+    "known": 5
+   },
+   "packages": [
+    {
+     "name": "waitress",
+     "version": "3.0.2",
+     "page": "https://github.com/Pylons/waitress",
+     "maker": "PyPI: chrism, mmerickel, pylonsbot, xistence",
+     "safety_score": 4.4,
+     "brings": 0
+    }
+   ]
+  },
+  {
+   "option": "Cheroot 11.1.2",
+   "scores": {
+    "fit": 5,
+    "security": 3,
+    "upkeep": 2,
+    "simple": 4,
+    "exit": 5
+   },
+   "total": 3.75,
+   "result": "rejected: lower total",
+   "way_of_calling": {
+    "mark": 5,
+    "line": "one call starts it, one stops it"
+   },
+   "marks": {
+    "docs": 5,
+    "quality": 5,
+    "answers": 5,
+    "people": 3,
+    "rhythm": 3,
+    "size": 5,
+    "exit": 5,
+    "fit": 5,
+    "known": 4
+   },
+   "packages": [
+    {
+     "name": "cheroot",
+     "version": "11.1.2",
+     "page": "https://github.com/cherrypy/cheroot",
+     "maker": "PyPI: CherryPy",
+     "safety_score": null,
+     "brings": 2
+    }
+   ]
+  },
+  {
+   "option": "Uvicorn 0.58.0 with a2wsgi 1.10.10",
+   "scores": {
+    "fit": 4,
+    "security": 4,
+    "upkeep": 3,
+    "simple": 2,
+    "exit": 3
+   },
+   "total": 3.4,
+   "result": "rejected: lower total",
+   "way_of_calling": {
+    "mark": 3,
+    "line": "it speaks another language than Flask, so a second package translates"
+   },
+   "marks": {
+    "docs": 1,
+    "quality": 4,
+    "answers": 1,
+    "security": 1,
+    "people": 2,
+    "rhythm": 5,
+    "size": 5,
+    "exit": 4,
+    "fit": 4,
+    "known": 5
+   },
+   "packages": [
+    {
+     "name": "uvicorn",
+     "version": "0.58.0",
+     "page": "https://github.com/Kludex/uvicorn",
+     "maker": "PyPI: Kludex",
+     "safety_score": null,
+     "brings": 2
+    },
+    {
+     "name": "a2wsgi",
+     "version": "1.10.11",
+     "page": "https://github.com/abersheeran/a2wsgi",
+     "maker": "PyPI: AberSheeran",
+     "safety_score": 2.9,
+     "brings": 0
+    }
+   ]
+  },
+  {
+   "option": "Werkzeug development server",
+   "scores": {
+    "fit": 3,
+    "security": 1,
+    "upkeep": 5,
+    "simple": 5,
+    "exit": 5
+   },
+   "total": 3.4,
+   "result": "rejected: lower total",
+   "way_of_calling": {
+    "mark": 3,
+    "line": "one call; its makers say not to use it for real work"
+   },
+   "marks": {
+    "docs": 5,
+    "quality": 5,
+    "answers": 5,
+    "security": 4,
+    "people": 3,
+    "rhythm": 5,
+    "size": 5,
+    "exit": 5,
+    "fit": 3,
+    "known": 5
+   },
+   "packages": [
+    {
+     "name": "werkzeug",
+     "version": "3.1.9",
+     "page": "https://github.com/pallets/werkzeug",
+     "maker": "PyPI: pallets",
+     "safety_score": 6,
+     "brings": 1
+    }
+   ]
+  }
+ ],
+ "sensitivity": [
+  "upkeep -10: Waitress 3.0.2 (the decision until now)"
+ ],
+ "measured": "not measured in the trial; its tests and the checks of every pull request prove that it works",
+ "accepted_risk": "it works with one loop, so our door (apps/backend/src/shared/web_server.py, about 200 lines) hands each request to a thread and gives the refusals of the engine. Version 6.6.2 repairs weaknesses in parts that the engine never loads (sign-in with OAuth, the web caller of Tornado, its page templates); it has no build for Android yet",
+ "exit_plan": "cost of a change: 4 of 5 (5 = cheap); then the next option of this list",
+ "revisit_when": "any weakness in the server part, or no build for Android 60 days after a repair that we need; exit plan: another server behind the same door, 1 to 3 days, and no other file changes",
+ "matrix": "docs/stack/decision-matrix.json",
+ "generated_by": "tools/stack/gen_decisions.py"
+}

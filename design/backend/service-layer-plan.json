@@ -475,7 +475,7 @@
         "step 3: a disk or SQLite error while copying — the write raises; the old file is unchanged",
         "step 4: the count or paise check fails — rolled back; the old file is unchanged",
         "step 7: a migration fails — migrate.MigrationError; our file is unchanged (migrate rolls back)",
-        "step 8: the port is taken — Waitress cannot bind",
+        "step 8: the port is taken — the web server cannot bind",
         "no error: a row that does not fit stays in legacy-bonds.db and one Alert names it (FR-006, FR-007); a start killed between the two renames or before the old Google keys are removed is finished by the next start (steps 5, 6)"
       ],
       "transaction": "the import: one write transaction over bonds.new.db with the count and paise check before COMMIT; the starting rows: data_source seed by INSERT … ON CONFLICT (source_code) DO NOTHING, app_settings and update_check by INSERT … WHERE NOT EXISTS inside BEGIN IMMEDIATE; no outside call",

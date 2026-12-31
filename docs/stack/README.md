@@ -15,3 +15,4 @@ Stack records, in JSON, checked by `tools/build-plan/check_build_records.py` and
 - `compatibility.json`: the version set that was built and tested together
 - `lock-record.json`: the stack lock with a checksum of every locked file, written by `tools/stack/update_lock.py`
 - `engine-spike.json`: the trial of the Python engine inside the Flutter app
+- `trials.json`: each part of the app beside its best other option: size, start time, frame time

@@ -1,6 +1,6 @@
 {
  "id": "library-changes",
- "version": "0.1.0-dev.9+what-was-read-of-native-code",
+ "version": "0.1.0-dev.10+tornado-in-place-of-waitress",
  "date": "2026-12-30",
  "owner": "Claude (tech lead); approvals: the Developer",
  "rule": "A pull request that adds, raises or removes a part writes its record here; tools/stack/check_library_changes.py compares with feat and names the needed fields. Parts are: packages we name, plugins and packages of the Android build, tools, services and fonts of the register, and packages with native code that come along with others (came_along). A small step of a package without native code needs no record. A new part also needs its score table (decision-matrix.json) and its signed page (part-pages.json). A version younger than 7 days passes only with an entry in early_fixes for that one version, at most 14 days long. Parts proposed by an AI go the same way.",
@@ -216,9 +216,16 @@
     "result": "has none: it holds only Dart; the native part is serious_python_android, read in came_along"
    }
   },
-  "waitress": {
-   "native_code": false,
-   "saved_data_or_sign_in": false
+  "tornado": {
+   "native_code": true,
+   "saved_data_or_sign_in": false,
+   "read": {
+    "version": "6.6.1",
+    "by": "Claude (tech lead)",
+    "day": "2026-12-31",
+    "what": "tornado/speedups.c, its one native file; the pages of the built files for both chips",
+    "result": "read: one function that masks the bytes of a web socket. No network, no file, no program start. The engine has no web socket, so nothing calls it"
+   }
   },
   "werkzeug": {
    "native_code": false,
@@ -414,6 +421,38 @@
    "why": "the kit asks for 0 broken links on every pull request",
    "compared": "markdown-link-check and our own program, docs/adr/0041-link-check.json",
    "trial": "2026-12-31: all pages of the project read in 1 second, a missing file and a missing place inside a page found (tests/integration/test_documents.py)"
+  },
+  {
+   "package": "tornado",
+   "kind": "added",
+   "from": null,
+   "to": "6.6.1",
+   "date": "2026-12-31",
+   "pull_request": 560,
+   "released": "2026-11-09",
+   "existing_options": "the server inside Python (http.server) and the one of Werkzeug: both are only for development, by the words of their makers",
+   "page": "https://pypi.org/project/tornado/",
+   "proposed_by": "Claude (AI)",
+   "approved": "the Developer, 2026-12-30, line 17 of report-01.html (\"Okay, update all\"); records PROVISIONAL",
+   "why": "waitress had no release for 25 months; the kit asks for one in the last 12 months",
+   "compared": "Waitress, Cheroot, Uvicorn, Gunicorn and Werkzeug in docs/adr/0058-maintained-back-end-server.json; Hypercorn, Granian and Rocket3 have one maker each, Gevent, Eventlet and Bjoern need native parts that Android has no build of, Twisted brings many packages",
+   "trial": "2026-12-31, the real app on the branch library-trials: all journeys, the app lock and the update of an older app with its bonds passed on Android 9 and 16 (run 52862513171); all tests of engine and app passed (run 52862518797); docs/stack/trials.json compares it with Waitress",
+   "code_read": "2026-12-31: tornado/speedups.c of 6.6.1, one function that masks the bytes of a web socket; it opens no file and no address, and the engine has no web socket. No script runs at the installation",
+   "static_scan": "2026-12-31: OSV lists nothing for 6.6.1; the three weaknesses that 6.6.2 names are read in docs/security/supply-chain.json. The native file has 16 KB pages on both chips"
+  },
+  {
+   "package": "waitress",
+   "kind": "removed",
+   "from": "3.0.2",
+   "to": null,
+   "date": "2026-12-31",
+   "pull_request": 560,
+   "decision_closed": "docs/adr/0007-back-end-server.json, superseded by docs/adr/0058-maintained-back-end-server.json",
+   "settings_and_secrets": "it had no secret; its number of threads and its limits stand in engine-settings.json and are used by the new server",
+   "shrinker_rules": "none: it was only Python",
+   "gradle_entries": "none: it was no Android package",
+   "permissions": "none",
+   "licence_notice": "config/scripts/make_notice.py writes the notice from the finished app, so it leaves with the package"
   }
  ],
  "early_fixes": [],

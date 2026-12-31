@@ -1,6 +1,6 @@
 {
  "id": "part-approvals",
- "version": "0.1.0-dev.1+who-approved-each-part",
+ "version": "0.1.0-dev.2+tornado-approved",
  "date": "2026-12-31",
  "owner": "the Developer",
  "rule": "Only the Developer approves a part of other people; the word of an AI never counts. The parts that were in use on 2026-12-31 wait here for that yes; this list of waiting parts only gets shorter. A new part comes in only with its approval: request (the words of the Developer), today, different, why, agreed, date (day and time), by (the Developer) and issue (the number of the approved issue). tools/stack/check_library_changes.py stops everything else.",
@@ -400,14 +400,23 @@
    "where": "build",
    "approval": "waits for the Developer"
   },
+  "tornado": {
+   "job": "serves the pages and the engine to one phone, one file of our own around it",
+   "where": "app",
+   "approval": {
+    "request": "Question 1 of docs/reviews/kit-audit/report-01.html, server program; the Developer: \"Server program - okay\"",
+    "today": "Waitress 3.0.2 carries the messages between the pages and the engine; it had no new version for 25 months",
+    "different": "Tornado 6.6.1 does the same work; the owner sees no difference; about 200 more lines of our own code stand around it",
+    "why": "the checklist wants parts with active makers and a new version within 12 months",
+    "agreed": "Tornado 6.6.1 takes the place of Waitress, as the report of the question advised",
+    "date": "2026-12-31 06:31",
+    "by": "the Developer",
+    "issue": 562
+   }
+  },
   "uv": {
    "job": "writes the lock files of Python with checksums",
    "where": "ci",
-   "approval": "waits for the Developer"
-  },
-  "waitress": {
-   "job": "serves the pages of one phone with 4 threads; no workaround",
-   "where": "app",
    "approval": "waits for the Developer"
   },
   "werkzeug": {

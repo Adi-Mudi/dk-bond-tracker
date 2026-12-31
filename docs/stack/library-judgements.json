@@ -1,6 +1,6 @@
 {
  "id": "library-judgements",
- "version": "0.1.0-dev.13+our-three-commits-named",
+ "version": "0.1.0-dev.14+tornado-in-place-of-waitress",
  "date": "2026-12-31",
  "owner": "Claude (tech lead); the risk lines are read by the Developer",
  "rule": "What no public page can tell about the parts of docs/stack/stack-register.json. tools/stack/gen_library_marks.py adds the public facts and writes library-marks.json. fit and known: 1 (poor) to 5 (best); exit_days: days of work to replace the part, estimated. A bad mark (1 or 2) or a part closed by its makers needs the line risk. A part without a result of the OpenSSF says \"no safety score\" there and why we keep it. only_upkeep: a part without marks whose release days are read at Google Maven. elsewhere: questions are answered at another place, so the days on GitHub say nothing. on_the_page: what each part that reaches a page offers for writing from right to left, for large letters and for screen readers, with its source and the day of the reading; every other part of the app stands in draws_nothing.",
@@ -85,18 +85,6 @@
    "unsafe": "the debug mode shows internals; it is never switched on",
    "tools": "pytest, the debugger and profiler of Python",
    "api": "plain functions, no async needed; faults become our own error answers"
-  },
-  "ST-08": {
-   "source": "Pylons/waitress",
-   "help": "https://docs.pylonsproject.org/projects/waitress/en/latest/",
-   "fit": 5,
-   "known": 4,
-   "exit_days": 1,
-   "job": "serves the pages of one phone with 4 threads; no workaround",
-   "unsafe": "listening on all addresses is the default; we give 127.0.0.1",
-   "tools": "pytest, the debugger and profiler of Python",
-   "risk": "no release for two years and a low safety score. It listens only inside the phone, its known weaknesses are repaired in our version, and one day replaces it; issue 561 looks at it again by 2027-06-30 (ADR-0007)",
-   "api": "one call starts it, one stops it"
   },
   "ST-10": {
    "source": "encode/httpx",
@@ -686,6 +674,17 @@
    "tools": "it is a program for GitHub or the computer: its exit code and list show a fault",
    "risk": "its makers sign nothing, so only the checksum holds it; it reads our documents and is never in the app",
    "tag": "lychee-v{}"
+  },
+  "ST-69": {
+   "source": "tornadoweb/tornado",
+   "help": "https://www.tornadoweb.org/en/stable/",
+   "fit": 5,
+   "known": 4,
+   "exit_days": 2,
+   "job": "serves the pages of one phone; one loop takes the requests and 4 threads answer them",
+   "unsafe": "listening on all addresses is the default, and a body may have 100 MB; we give 127.0.0.1 and our own limits for the head, the body and the waiting time",
+   "tools": "pytest, the debugger and profiler of Python",
+   "api": "one server object takes a listening socket; errors of one request never end it"
   }
  },
  "without_marks": {
@@ -777,7 +776,6 @@
   "ST-02": "a language; the drawing is done by Flutter",
   "ST-06": "it runs in the engine, which has no page",
   "ST-07": "it runs in the engine, which has no page",
-  "ST-08": "it runs in the engine, which has no page",
   "ST-10": "it runs in the engine, which has no page",
   "ST-11": "it runs in the engine, which has no page",
   "ST-57": "it runs in the engine, which has no page",
@@ -788,6 +786,7 @@
   "ST-15": "it calls the engine",
   "ST-16": "it stores the keys",
   "ST-45": "it names the folder of the app",
-  "ST-48": "it computes checksums"
+  "ST-48": "it computes checksums",
+  "ST-69": "it runs in the engine, which has no page"
  }
 }

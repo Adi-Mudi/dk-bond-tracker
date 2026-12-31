@@ -48,8 +48,9 @@ def no_built_in(files):
 
 
 def two_options(files):
-    for options in (area(files, "0007")["options"], files["hand"]["areas"]["0007"]["options"]):
-        del options["Gunicorn 27.0.1"]
+    for options in (area(files, "0058")["options"], files["hand"]["areas"]["0058"]["options"]):
+        for name in list(options)[2:]:
+            del options[name]
 
 
 def later_one_gone(files):
@@ -180,7 +181,7 @@ def never_compared(files):
         (new_choice, "ADR-0099: no needs and options"),
         (no_need, "ADR-0009: the need offline is empty"),
         (no_built_in, "ADR-0009: nothing says what we already have"),
-        (two_options, "ADR-0007: fewer than 3 options"),
+        (two_options, "ADR-0058: fewer than 3 options"),
         (later_one_gone, "ADR-0011: fewer than 3 options"),
         (unknown_option, "ADR-0009: pycurl 7 stands in one of the two lists only"),
         (no_facts, "ADR-0009 Requests 2.34.2: no facts of requests (PyPI)"),
@@ -219,7 +220,7 @@ def test_a_planted_gap_is_found(files, plant, words):
 
 def test_a_part_that_we_use_elsewhere_is_judged_for_this_job(files):
     """Werkzeug fits its own job fully, but as a server for real work its makers forbid it."""
-    listed = files["hand"]["areas"]["0007"]["options"]["Werkzeug development server"]
+    listed = files["hand"]["areas"]["0058"]["options"]["Werkzeug development server"]
     own = [files["used"]["parts"]["ST-57"]]
     assert own[0]["marks"]["fit"] == 5
     assert tool.as_option(own, listed)["fit"] == 3
