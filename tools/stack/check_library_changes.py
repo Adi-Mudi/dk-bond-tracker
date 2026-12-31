@@ -56,7 +56,6 @@ MATRIX, MARKS, PAGES = "docs/stack/decision-matrix.json", "docs/stack/library-ma
 ANSWERS, IN_USE = "docs/stack/part-answers.json", "docs/stack/part-pages-in-use.json"
 KIT = "tools/workshop-kit/checklists/01_overview/01_overall-flow.json"
 APPROVALS = "docs/stack/part-approvals.json"
-WAITS = "waits for the Developer"
 SIX = ("request", "today", "different", "why", "agreed", "date")
 ADVISORY = re.compile(r"GHSA(-[23456789cfghjmpqrvwx]{4}){3}|CVE-\d{4}-\d{4,}|(PYSEC|OSV|GO|RUSTSEC)-\d{4}-\d+")
 PULL_FIELD = "What we already have:"
@@ -186,16 +185,13 @@ def read_gaps(name, read, versions):
     return out
 
 
-def approval_gaps(parts, book, before):
-    """Only the Developer approves a part. The list of the parts that still wait was made once and only gets shorter."""
+def approval_gaps(parts, book):
+    """Only the Developer approves a part, and no part waits any more."""
     given, out = book["parts"], []
     for name in sorted({name for _, name in parts}):
         said = given.get(name, {}).get("approval")
-        if said == WAITS:
-            if before is not None and before["parts"].get(name, {}).get("approval") != WAITS:
-                out.append(f"{name} waits for the Developer in {APPROVALS}: a new part comes in only after the yes")
-        elif not isinstance(said, dict):
-            out.append(f"{name} is not in {APPROVALS}: a new part needs the yes of the Developer, in the six parts {', '.join(SIX)}")
+        if not isinstance(said, dict):
+            out.append(f"{name} has no approval in {APPROVALS}: a new part needs the yes of the Developer, in the six parts {', '.join(SIX)}")
         else:
             short = [key for key in SIX[:-1] if len(str(said.get(key) or "").split()) < 5]
             short += [] if re.fullmatch(r"\d{4}-\d{2}-\d{2} \d{2}:\d{2}", str(said.get("date"))) else ["date (a day and a time)"]
@@ -480,8 +476,7 @@ def compare(record, base, pull, today, here):
         return gaps + android_gaps(key[0], key[1], book[REGISTER], book[MARKS])
 
     out = change_gaps(record, before, now, leftovers, extra)
-    was = json.loads(there(APPROVALS) or "null")
-    out += approval_gaps(now, json.loads(here(APPROVALS)), was) + alone_gaps(before, now)
+    out += approval_gaps(now, json.loads(here(APPROVALS))) + alone_gaps(before, now)
     known = {one for file in LOCKS for one in locked(file, there(file)).items()}
     own, came = {name.lower() for _, name in now}, set()
     for file in LOCKS:   # each lock file by itself: a version in one of them never hides another one in the next
@@ -524,7 +519,7 @@ def main(argv):
     packages = {key: version for key, version in named.items() if key[0] in PACKAGES}
     book = json.loads(here(APPROVALS))
     out = file_gaps(record, packages, today) + catalog_gaps(here, our_files())
-    out += [] if args.base else approval_gaps(named | others(here, named), book, None)
+    out += [] if args.base else approval_gaps(named | others(here, named), book)
     if args.base:
         out += compare(record, args.base, args.pull, today, here)
     for one in out:

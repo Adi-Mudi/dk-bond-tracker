@@ -287,26 +287,27 @@ YES = {
 }
 
 
-def approved(said, before=None):
-    return lib.approval_gaps(NAMED, {"parts": {"dio": {"approval": said}} if said else {}}, before)
+def approved(said):
+    return lib.approval_gaps(NAMED, {"parts": {"dio": {"approval": said}} if said else {}})
 
 
 def test_only_the_developer_approves_a_part():
-    assert approved(YES) == approved(YES, {"parts": {}}) == []
-    assert "is not in" in approved(None)[0]
-    assert "not in" in approved("Claude")[0]
+    assert approved(YES) == []
+    assert "has no approval" in approved(None)[0]
+    assert "has no approval" in approved("Claude")[0]
     assert "an AI never approves" in approved(YES | {"by": "Claude"})[0]
     assert "why" in approved(YES | {"why": "yes"})[0]
     assert "date" in approved(YES | {"date": "2027-01-10"})[0]
     assert "issue" in approved({k: v for k, v in YES.items() if k != "issue"})[0]
 
 
-def test_the_list_of_waiting_parts_only_gets_shorter():
-    assert approved(lib.WAITS) == []  # the first list, made on 2026-12-31
-    assert approved(lib.WAITS, {"parts": {"dio": {"approval": lib.WAITS}}}) == []
-    assert "only after the yes" in approved(lib.WAITS, {"parts": {}})[0]
-    assert "only after the yes" in approved(lib.WAITS, {"parts": {"dio": {"approval": YES}}})[0]
-    assert "no part any more" in lib.approval_gaps({}, {"parts": {"dio": {"approval": YES}}}, None)[0]
+def test_no_part_waits_any_more():
+    """The 83 parts of 2026-12-31 have the yes of the Developer, so a part that only waits is refused."""
+    assert "has no approval" in approved("waits for the Developer")[0]
+    assert "no part any more" in lib.approval_gaps({}, {"parts": {"dio": {"approval": YES}}})[0]
+    given = json.loads((ROOT / lib.APPROVALS).read_text(encoding="utf-8"))["parts"]
+    first = [name for name, one in given.items() if one["approval"]["date"] == "2026-12-31 06:56"]
+    assert len(first) <= 83  # that yes was for the shown list; no name joins it later
 
 
 def test_every_big_step_comes_alone():
@@ -357,7 +358,7 @@ def test_a_download_of_the_register_is_that_part_and_any_other_is_new():
     now = lib.direct(lambda path: files.get(path, ""), files)
     assert now == {("download", "newtool"): "1.2.3"}
     assert "no record" in lib.change_gaps(record(), {}, now, lambda _: [])[0]
-    assert "newtool is not in" in lib.approval_gaps(now, {"parts": {}}, None)[0]
+    assert "newtool has no approval" in lib.approval_gaps(now, {"parts": {}})[0]
 
 
 GIVEN = {"version": "1.7.0", "by": "a person", "day": "2027-01-09", "what": "all files", "result": "read: no network"}
