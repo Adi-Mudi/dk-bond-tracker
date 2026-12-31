@@ -32,7 +32,10 @@ for f in files:
             bad.append(f"{f}:{text.count(chr(10), 0, m.start()) + 1} use the values of core/theme/app_theme.dart: {m.group()}")
     for m in re.finditer(r"\b(?:legacy-)?bonds(?:\.new)?\.db\b", text):   # SEC-01: only the engine opens the database files
         bad.append(f"{f}:{text.count(chr(10), 0, m.start()) + 1} only the engine opens a database file (SEC-01): {m.group()}")
-    for m in re.finditer(r"\b(?:badCertificateCallback|onBadCertificate|HttpOverrides|setTrustedCertificates\w*|withTrustedRoots:\s*false|allowLegacyUnsafeRenegotiation)", text):
+    trust = "badCertificateCallback|onBadCertificate|HttpOverrides|setTrustedCertificates(?!Bytes)\\w*|allowLegacyUnsafeRenegotiation"
+    if parts != ("core", "network", "web_client.dart"):   # only the line to the engine trusts one certificate of its own (ADR-0068)
+        trust += r"|setTrustedCertificatesBytes|withTrustedRoots:\s*false"
+    for m in re.finditer(rf"\b(?:{trust})", text):
         bad.append(f"{f}:{text.count(chr(10), 0, m.start()) + 1} certificates are always checked: {m.group()}")
     may_store = layer == "data" if feature else parts[0] == "main.dart" or parts[:2] in {("core", "network"), ("core", "storage")}
     if not may_store:

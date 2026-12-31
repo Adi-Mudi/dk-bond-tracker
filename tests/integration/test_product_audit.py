@@ -128,6 +128,7 @@ def project(template, tmp_path, monkeypatch):
     monkeypatch.setattr(audit, "ROOT", place)
     monkeypatch.setattr(audit, "ask", ask)
     monkeypatch.setattr(audit.records, "ROOT", place)
+    monkeypatch.setattr(audit.same_app, "problems", lambda *_: [])  # test_same_app.py tests the tried app
     monkeypatch.setattr(audit.records, "pull_of", pull)
     monkeypatch.setattr(audit.records, "change_gaps", lambda *_: [])
     assert audit.main(["--begin"]) == 0

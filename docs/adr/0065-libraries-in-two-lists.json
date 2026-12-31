@@ -1,0 +1,41 @@
+{
+ "id": "ADR-0065",
+ "title": "The libraries stand in two lists, and a check compares them",
+ "version": "0.1.0",
+ "versionStage": "dev.1",
+ "versionNote": "libraries-in-two-lists",
+ "owner": "Claude (tech lead)",
+ "updatedOn": "2026-12-31",
+ "format": "MADR 4.0 fields in JSON",
+ "status": "accepted (PROVISIONAL; the Developer signs at the end)",
+ "date": "2026-12-31",
+ "decision_makers": "the Developer",
+ "context": "The kit asks that docs/stack/stack-register.json and docs/planning/component-inventory.json both list each library with version, owner and decision page (01-01-07, point 9.7). Until now they stood only in the register: ADR-0037, answer 3. The audit of the kit asked the Developer.",
+ "decision_outcome": "Both files list them. The register is the source; docs/reviews/requirements/gen_handoff_files.py copies name, version, owner and decision page of each part into the key libraries of the component inventory. This takes the place of answer 3 in ADR-0037; its other four answers stay.",
+ "reason": "the decision of the Developer, 2026-12-31 20:08: \"Okay, update\"",
+ "considered_options": [
+  {
+   "option": "a second list that a program copies from the register",
+   "result": "chosen: it cannot grow old unseen, because the check is red when the two differ"
+  },
+  {
+   "option": "only the register, as before",
+   "result": "rejected: the kit asks for both lists"
+  },
+  {
+   "option": "a second list written by hand",
+   "result": "rejected: it would grow old"
+  }
+ ],
+ "consequences": {
+  "good": [
+   "whoever reads the component inventory sees the pieces of the pages and the parts of other people"
+  ],
+  "bad": [
+   "after each change of the register the program has to run once more",
+   "GitHub actions and the build plugins of Flutter stand in no register; their yes is in docs/stack/part-approvals.json"
+  ]
+ },
+ "confirmation": "gen_handoff_files.py --check, and tests/integration/test_two_lists_of_libraries.py",
+ "revisit_when": "the register no longer covers a kind of part"
+}

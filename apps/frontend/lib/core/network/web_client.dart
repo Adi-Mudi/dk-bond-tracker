@@ -15,7 +15,7 @@ Uri engineAddress(int port, String path) =>
     Uri.parse('https://${AppSettings.engineHost}:$port$path');
 
 /// The way to the engine: HTTPS, and only the certificate of its last start is
-/// trusted, not the list of the phone (ADR-0065). Before the first start it
+/// trusted, not the list of the phone (ADR-0068). Before the first start it
 /// reaches nobody.
 class EngineLine extends BaseClient {
   Client? _line;

@@ -1,4 +1,4 @@
-"""The certificate of this start: DKBT_DATA_DIR/run/identity, made by the app, read once and deleted (ADR-0065)."""
+"""The certificate of this start: DKBT_DATA_DIR/run/identity, made by the app, read once and deleted (ADR-0068)."""
 
 import ssl
 from pathlib import Path

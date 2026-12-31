@@ -2,9 +2,9 @@
 
 Contract changes are recorded here per contract-lock.
 
-## 0.9.0 — 2026-12-31 (CR-API-35, breaking: another address; not signed yet)
+## 0.9.0 — 2026-12-31 (CR-API-35, breaking: another address; approved 2027-01-01, PROVISIONAL)
 
-CR-API-35 (2026-12-31, issue 564; FEAT-118): the address of the engine is https://127.0.0.1:{port}, TLS 1.3 only. The phone makes a new certificate at each start and the app trusts only this one (ADR-0065). No operation, field or error changed; the key X-DKBT-Nonce stays. NOT SIGNED: waits for the Developer. Marked breaking: a caller with the old address gets no answer. App and engine ship in one file, so no older reader exists.
+CR-API-35 (2026-12-31, issue 564; FEAT-118): the address of the engine is https://127.0.0.1:{port}, TLS 1.3 only. The phone makes a new certificate at each start and the app trusts only this one (ADR-0068). No operation, field or error changed; the key X-DKBT-Nonce stays. PROVISIONAL: approved by the Developer on 2027-01-01 00:39 ('all okay i think'), final signature at the end of all main tabs. Marked breaking: a caller with the old address gets no answer. App and engine ship in one file, so no older reader exists.
 
 ## 0.8.0 — 2026-12-31 (CR-API-34, breaking: rules became tighter)
 
