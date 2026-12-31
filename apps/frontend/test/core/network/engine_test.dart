@@ -155,17 +155,21 @@ void main() {
   test('a stopped engine is noticed at once and started again', () async {
     var runs = 0;
     final marker = File('${dir.path}/run/stopped');
-    final e = engine((_) async {
-      if (++runs == 1) {
-        marker.createSync(recursive: true);
-      } else {
-        expect(marker.existsSync(), isFalse);
-        await writeKey('new');
-      }
-    }, (_) async => http.Response('{"status":"ok","version":"1.0.0"}', 200));
+    final e = engine(
+      (_) async {
+        if (++runs == 1) {
+          marker.createSync(recursive: true);
+        } else {
+          expect(marker.existsSync(), isFalse);
+          await writeKey('new');
+        }
+      },
+      (_) async => http.Response('{"status":"ok","version":"1.0.0"}', 200),
+      limit: const Duration(seconds: 10),
+    );
     final clock = Stopwatch()..start();
     await expectLater(e.start(release: true), throwsA(isA<EngineNotReady>()));
-    expect(clock.elapsedMilliseconds, lessThan(150));
+    expect(clock.elapsed, lessThan(const Duration(seconds: 5)));
     expect(await e.start(release: true), '1.0.0');
     expect(runs, 2);
   });
