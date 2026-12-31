@@ -17,7 +17,9 @@ from datetime import UTC, datetime, timedelta, timezone
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tools/records"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tools/versioning"))
 import record_text as rt
+import release as version
 
 ROOT = Path(__file__).resolve().parents[2]
 REPO = "Adi-Mudi/dk-bond-tracker"
@@ -453,6 +455,8 @@ def check_after(today):
             issues[one["number"]] = {"body": one["body"], "finished": finished}
         elif one["number"] >= FIRST and one["pull_request"].get("merged_at"):
             merge = github(f"repos/{REPO}/pulls/{one['number']}")["merge_commit_sha"]
+            if one["title"].startswith("chore(release):") and version.is_release(f"{merge}^1", f"{merge}^2"):
+                continue  # made by the version program, compared file by file
             commits, files, patch = work(f"{merge}^1", merge)
             day = datetime.fromisoformat(one["pull_request"]["merged_at"]).astimezone(INDIA).date()
             days = {c["day"] for c in commits}

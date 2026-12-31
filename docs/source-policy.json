@@ -1,7 +1,7 @@
 {
  "id": "source-policy",
  "title": "Source policy: how the source is protected",
- "version": "0.2.0-dev.2+second-look-before-a-release",
+ "version": "0.2.0-dev.3+release-by-pull-request",
  "owner": "the Developer",
  "status": "signed (PROVISIONAL); the Developer signs at the end",
  "access": [
@@ -36,7 +36,17 @@
   "kept_in": "GitHub environment version-robot, open to the branch feat only, secret VERSION_ROBOT_KEY; no copy anywhere else",
   "renew": "every 365 days, or at once after a doubt: delete the deploy key, make a new one",
   "owner": "the Developer",
-  "limit": "GitHub gives a deploy key write access to the whole repository; so main and dev need the pull request rule too, without a bypass for the key"
+  "limit": "GitHub gives a deploy key write access to the whole repository; so main and dev need the pull request rule too, without a bypass for the key",
+  "two_ways": "release.yml knows two ways, and the repository variable RELEASE_BY_PULL_REQUEST chooses one. Not true (now): the job pushes the version commit straight to feat, so its key stands on the bypass list. true: the robot opens a pull request, waits for every asked check and merges it (tools/versioning/robot.py); then no key needs the bypass list. version-check and tracking-check make the release again from feat and compare every file, so no other change can pass as a release.",
+  "steps_to_the_new_way": [
+   "merge this change: the variable is not set, so the release still goes the old way",
+   "allow the jobs to open pull requests (Settings, Actions, General)",
+   "set the variable RELEASE_BY_PULL_REQUEST to true; the bypass stays for now",
+   "after the next merge look: the robot's pull request is merged, tag and draft release are there",
+   "only then take the key off the bypass list of feat, and ask for tracking-check on feat, main and dev",
+   "write the new settings into settings_on_github"
+  ],
+  "way_back": "set the variable to false and put the deploy key back on the bypass list of feat; then run the failed release again"
  },
  "secrets": [
   "GitHub refuses a push with a known key or password (push protection).",

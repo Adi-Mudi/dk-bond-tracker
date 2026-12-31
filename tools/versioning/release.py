@@ -25,6 +25,7 @@ Usage:
   python3 tools/versioning/release.py --apply        # write CHANGELOG.md, commit, create the tag
   python3 tools/versioning/release.py --check-tag 1.2.0+payment-exit-rule
   python3 tools/versioning/release.py --check-commit "feat(db): add payment exit rule"
+  python3 tools/versioning/release.py --is-release origin/feat     # is HEAD exactly the release that this program makes?
   python3 tools/versioning/release.py --self-test
 """
 import argparse
@@ -33,6 +34,7 @@ import os
 import re
 import subprocess
 import sys
+import tempfile
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from check_versions import NEW, DEV, EXCLUDE_FILES, EXCLUDE_PREFIX, number, read_version, suffix_problem  # noqa: E402
@@ -94,7 +96,7 @@ def last_version():
 
 def commits_since(tag):
     rng = f"{tag}..HEAD" if tag else "HEAD"
-    raw = git("log", "--no-merges", "--format=%h%x1f%s%x1f%b%x1e", rng)
+    raw = git("log", "--no-merges", "--abbrev=9", "--format=%h%x1f%s%x1f%b%x1e", rng)   # a fixed length: every copy writes the same
     out = []
     for rec in filter(None, (r.strip() for r in raw.split("\x1e"))):
         h, s, b = (rec.split("\x1f") + ["", ""])[:3]
@@ -227,6 +229,32 @@ def finalize(before):
     return done
 
 
+def last_release():
+    """The newest release on this branch; its document versions are the released ones."""
+    for line in git("log", "--first-parent", "--format=%H %s").splitlines():
+        commit, _, subject = line.partition(" ")
+        if re.match(re.escape(RELEASE_PREFIX) + r" (\d|finalize)", subject):
+            return commit
+    return None
+
+
+def is_release(base, head):
+    """Does head hold exactly what this program makes from base? The program of base is asked, so nobody can bend it."""
+    written = re.search(r"^## \[\d+\.\d+\.\d+\] - (\d{4}-\d{2}-\d{2})", git("show", f"{head}:{CHANGELOG}", check=False), re.M)
+    if not written:
+        return False
+    with tempfile.TemporaryDirectory() as folder:
+        copy = os.path.join(folder, "copy")
+        git("worktree", "add", "--detach", copy, base)
+        try:
+            made = subprocess.run([sys.executable, "-B", "tools/versioning/release.py", "--apply", "--since-release", "--stage-only",
+                                   "--date", written[1]], cwd=copy, capture_output=True, text=True)
+            tree = subprocess.run(["git", "write-tree"], cwd=copy, capture_output=True, text=True).stdout.strip()
+        finally:
+            git("worktree", "remove", "--force", copy)
+    return made.returncode == 0 and tree == git("rev-parse", f"{head}^{{tree}}") != git("rev-parse", f"{base}^{{tree}}")
+
+
 def refresh_client(old, new):
     text = open(API_CLIENT, encoding="utf-8").read()
     line = "const contractVersion = '{}';"
@@ -292,6 +320,11 @@ def main():
     ap.add_argument("--check-commit")
     ap.add_argument("--notes-file", help="with --apply: also write the release notes here (for the GitHub Release)")
     ap.add_argument("--before", help="with --apply: the feat commit before this push (finalize compares with it)")
+    ap.add_argument("--since-release", action="store_true", help="with --apply: finalize compares with the last release")
+    ap.add_argument("--no-tag", action="store_true", help="with --apply: the tag comes after the merge (robot.py)")
+    ap.add_argument("--stage-only", action="store_true", help="with --apply: no commit and no tag, the files are only prepared")
+    ap.add_argument("--date", help="the day in CHANGELOG.md; without it today")
+    ap.add_argument("--is-release", metavar="BASE", help="exit 0 when HEAD holds exactly the release made from BASE")
     ap.add_argument("--self-test", action="store_true")
     a = ap.parse_args()
     if a.self_test:
@@ -300,9 +333,13 @@ def main():
         p = check_tag(a.check_tag); print(p or f"tag OK: {a.check_tag}"); return 1 if p else 0
     if a.check_commit:
         p = check_commit(a.check_commit); print(p or "commit OK"); return 1 if p else 0
+    if a.is_release:
+        found = is_release(git("merge-base", a.is_release, "HEAD"), "HEAD")
+        print("exactly the release of the version program" if found else "not a release of the version program")
+        return 0 if found else 1
     finalized = []
     if a.apply:
-        before = a.before if a.before and set(a.before) != {"0"} else (git("rev-parse", "HEAD^1", check=False) or None)
+        before = last_release() if a.since_release else a.before if a.before and set(a.before) != {"0"} else (git("rev-parse", "HEAD^1", check=False) or None)
         finalized = finalize(before)
         for path, old, new in finalized:
             print(f"finalized {path}: {old} -> {new}")
@@ -316,22 +353,24 @@ def main():
     pl = plan(commits, current)
     if not pl:
         print(f"no release: {len(commits)} conventional commit(s) since {tag or 'CHANGELOG ' + '.'.join(map(str, current))}, none is feat/fix/breaking")
-        if finalized:
+        if finalized and not a.stage_only:
             git("commit", "-m", f"{RELEASE_PREFIX} finalize {len(finalized)} document version(s)")
             print(f"created commit: {len(finalized)} document version(s) finalized")
         return 0
     new_tag, groups = pl
-    entry = notes_text(new_tag, groups, datetime.date.today().isoformat())
+    entry = notes_text(new_tag, groups, a.date or datetime.date.today().isoformat())
     print(f"next release: {new_tag} (after {tag or '.'.join(map(str, current))})\n\n{entry}")
     if a.apply:
         assert not check_tag(new_tag), check_tag(new_tag)
         write_changelog(entry)
         git("add", CHANGELOG)
-        git("commit", "-m", f"{RELEASE_PREFIX} {new_tag}")
-        git("tag", "-a", new_tag, "-m", f"{new_tag}\n\n{entry}")
+        if not a.stage_only:
+            git("commit", "-m", f"{RELEASE_PREFIX} {new_tag}")
+        if not (a.stage_only or a.no_tag):
+            git("tag", "-a", new_tag, "-m", f"{new_tag}\n\n{entry}")
         if a.notes_file:
             open(a.notes_file, "w").write(entry)
-        print(f"created commit + tag {new_tag}")
+        print(f"release {new_tag} written")
     return 0
 
 
