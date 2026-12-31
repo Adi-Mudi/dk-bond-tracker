@@ -13,9 +13,12 @@
     "Referer": "https://www.nseindia.in/all-reports-debt"
   },
   "requests_per_minute": 30,
+  "parallel": 1,
+  "waits_s": {"connect": 5, "retry": 2, "unknown": 60, "blocked": 86400},
   "pages": {
     "reports": {
       "kind": "json",
+      "read_timeout_s": 10,
       "path": "/api/daily-reports",
       "query": {
         "key": "WDM"
@@ -24,6 +27,7 @@
     },
     "bonds": {
       "kind": "file",
+      "read_timeout_s": 12,
       "base_url": "https://nsearchives.nseindia.in",
       "path": "/{file_path}",
       "keep_minutes": 720
@@ -99,7 +103,8 @@
     "ask_again_after_s": 3600,
     "out_from_hour": 18,
     "most_without_file": 5,
-    "timeout_s": 12
+    "timeout_s": 12,
+    "whole_s": 60
   },
   "check": {
     "isin": "INE589A07045",

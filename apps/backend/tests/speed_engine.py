@@ -52,7 +52,7 @@ def templates(folder):
     assert conftest.LOCAL
     good = [rated("AA", "care", d(1, 1)), rated("AA+", "crisil", d(2, 2)), rated("AA", "icra", d(3, 3))]
     with pytest.MonkeyPatch.context() as patch:
-        patch.setattr(Market, "start", lambda market: None)
+        patch.setattr(Market, "start", lambda *_: None)
         with running(folder, patch) as engine:
             engine.phone.now = dt.datetime.now(INDIA)
             for number, later in ((9_998, rated("AA-", "care", d(1, 11))), (9_999, None)):
@@ -159,7 +159,7 @@ def keep_trades(conn, now):
 
 def serve(folder, fault):
     """The engine as the phone starts it; the register answers with a saved page, every other website with 404."""
-    import httpx
+    import web_double
     from backend.src import app
 
     text = PAGE.read_text(encoding="utf-8")
@@ -168,15 +168,15 @@ def serve(folder, fault):
     def answer(request):
         time.sleep(WEBSITE_S)
         if "nsdl" not in request.url.host:
-            return httpx.Response(404)
+            return web_double.Response(404)
         asked = request.url.params.get("isin") or request.url.params.get("search", "")
-        return httpx.Response(200, text=text.replace("INE002Z08143", asked), headers=kind)
+        return web_double.Response(200, text=text.replace("INE002Z08143", asked), headers=kind)
 
     build = app.build
     kept = []
 
     def built(settings, changelog):
-        made = build(settings, changelog, transport=httpx.MockTransport(answer))
+        made = build(settings, changelog, transport=web_double.MockTransport(answer))
         if fault:
             view = made.view_functions[SLOW]
             kept.append(b"x" * MEMORY_MB * 1024 * 1024)
@@ -191,7 +191,7 @@ class Running:
     """The engine as its own process, asked over the port like the app asks it."""
 
     def __init__(self, folder, fault, port):
-        self.folder, self.port = folder, port
+        self.folder, self.port, self.versions = folder, port, {}
         env = {**os.environ, "DKBT_DATA_DIR": str(folder), "DKBT_PORT": str(port)}
         began = time.monotonic()
         self.process = subprocess.Popen(  # noqa: S603 - this file
@@ -211,6 +211,8 @@ class Running:
 
     def ask(self, method, path, body=None):
         headers = {"X-DKBT-Nonce": self.nonce}
+        if method == "PATCH":
+            headers["If-Match"] = self.version(path)
         if method != "GET":
             headers |= {"Idempotency-Key": str(uuid.uuid4()), "Content-Type": "application/json"}
         line = http.client.HTTPConnection("127.0.0.1", self.port, timeout=30)
@@ -218,9 +220,17 @@ class Running:
             line.request(method, path, None if body is None else json.dumps(body), headers)
             answer = line.getresponse()
             text = answer.read()
+            if tag := answer.headers.get("ETag"):
+                self.versions[path.removeprefix("/watch")] = tag
             return answer.status, json.loads(text) if text else None
         finally:
             line.close()
+
+    def version(self, path):
+        """What the app has from the Details, or from the last change."""
+        if path not in self.versions:
+            self.ask("GET", f"/watch{path}")
+        return self.versions[path]
 
     def memory_mb(self, name):
         text = Path(f"/proc/{self.process.pid}/status").read_text(encoding="utf-8")

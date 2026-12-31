@@ -32,7 +32,7 @@ Android is the ONLY deliverable (web dropped 2026-11-24). The old WebView wrappe
 | Use When | Do NOT Use When |
 |---|---|
 | Building or reviewing Stitch design work (generate/edit/download, lock imports) | Editing design HTML/CSS files directly — D17 forbids it; the Stitch MCP is the only design surface |
-| Configuring release signing, CI secrets, `keystore.properties` | Building release APKs by hand — RELEASING.md states "you never build or sign a release APK by hand" |
+| Configuring release signing, CI secrets, `keystore.properties` | Building release APKs by hand — RELEASING.json states "you never build or sign a release APK by hand" |
 | Implementing touch interactions or back-button handling in Flutter widgets | Depending on hover — banned (core platform is touch) |
 | Writing device test plans or Flutter Android headless runs | Uninstalling/reinstalling between test runs — Q8 rule: `pm clear` only |
 | Auditing update contract or data safety | Using `allowBackup="true"` without import — `allowBackup="false"` + CSV restore is the model |
@@ -67,9 +67,9 @@ Android is the ONLY deliverable (web dropped 2026-11-24). The old WebView wrappe
 
 | # | Standard | Value / Rule | Evidence |
 |---|---|---|---|
-| 1 | Stable release signing | Owner-generated `release.jks` (never committed, offline backup); `signingConfig` via gitignored `keystore.properties` + `DKBT_RELEASE_*` GitHub secrets in protected `android-release` env with owner approval | PR #260; v1.0.8 notes; RELEASING.md |
-| 2 | Fingerprint guard | `config/scripts/check-release-signature.sh` fails job if APK fingerprint ≠ pinned certificate | v1.0.8 notes; RELEASING.md |
-| 3 | CI release triggers | Only on `v*` tags; protected environment | RELEASING.md |
+| 1 | Stable release signing | Owner-generated `release.jks` (never committed, offline backup); `signingConfig` via gitignored `keystore.properties` + `DKBT_RELEASE_*` GitHub secrets in protected `android-release` env with owner approval | PR #260; v1.0.8 notes; RELEASING.json |
+| 2 | Fingerprint guard | `config/scripts/check-release-signature.sh` fails job if APK fingerprint ≠ pinned certificate | v1.0.8 notes; RELEASING.json |
+| 3 | CI release triggers | Only on `v*` tags; protected environment | RELEASING.json |
 | 4 | Data safety | Machine-format CSV backup (`/export.csv?scope=backup`) + one-tap atomic restore in Settings (bad file aborts with row number, duplicate re-import refused) | v1.0.8 notes; PR #260 |
 | 5 | Honest release UX | Every release note from v1.0.8 leads with in-place-update message; names exactly who needs one-time migration; About page carries update/migration guide | v1.0.8–v1.0.11 notes; PR #260 D-D |
 | 6 | Touch contract | 48px tap targets, 48px inputs, 16px text on BOTH platforms; hover banned; Android back closes overlays first (`onBackPressed` + `closeTopOverlay` + popstate) | Instructions §5; #261 D1/D2; commits `0761c80`, `2c9815c` |
@@ -114,7 +114,7 @@ Android is the ONLY deliverable (web dropped 2026-11-24). The old WebView wrappe
 
 ## Common Mistakes
 
-1. **Building release APKs by hand** — RELEASING.md: "you never build or sign a release APK by hand"; CI pipeline is the only path.
+1. **Building release APKs by hand** — RELEASING.json: "you never build or sign a release APK by hand"; CI pipeline is the only path.
 2. **Committing `keystore.properties` or `release.jks`** — Both gitignored; `release.jks` offline backup only.
 3. **Editing design files locally (sed/python/direct write)** — D17 absolute: design changes go through Stitch MCP only; exports replace files same-filename after a feature-check.
 4. **Depending on hover** — Core platform is touch; hover dependencies are banned.

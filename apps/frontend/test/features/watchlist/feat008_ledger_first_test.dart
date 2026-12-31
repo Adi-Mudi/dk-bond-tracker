@@ -1,6 +1,6 @@
 import 'package:app/features/watchlist/presentation/state/watchlist_view.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:app/core/utils/state.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'feat009_fetch_test.dart'
@@ -53,7 +53,7 @@ void main() {
   test(
     'FEAT-008 TC-1 a: after a fresh start Watchlist shows the ledger first',
     () {
-      final app = ProviderContainer();
+      final app = StateBox();
       addTearDown(app.dispose);
       expect(app.read(watchlistPlaceProvider).view, WatchlistView.first);
     },

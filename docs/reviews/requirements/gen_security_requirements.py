@@ -1,30 +1,31 @@
 #!/usr/bin/env python3
 """Security requirements document (requirements checklist 06, security).
 
-GENERATED: docs/planning/security-requirements.md from the ONE source, the locked security design:
+GENERATED: docs/planning/security-requirements.json from the ONE source, the locked security design:
 design/security/security-design.json (baseline plan SEC-01…SEC-20, overview, current alignment, data and transport,
-devsecops), design/security/asvs-l2.csv and masvs-l2.csv (tailoring), design/security/threat-model.json and risks.json,
-and design/db/governance/classification.csv (data inventory). Change the sources, never this file.
+devsecops), design/security/asvs-l2.json and masvs-l2.json (tailoring), design/security/threat-model.json and risks.json,
+and design/db/governance/classification.json (data inventory). Change the sources, never this file.
 
 Usage: python3 -B docs/reviews/requirements/gen_security_requirements.py [--check]
 """
-import csv
 import json
 import pathlib
 import re
 import sys
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[3] / "tools/records"))
+import record_text as rt
 
 ROOT = pathlib.Path(__file__).resolve().parents[3]
 SEC = ROOT / "design/security"
-OUT = ROOT / "docs/planning/security-requirements.md"
-VERSION = "0.5.0-dev.4+threat-of-the-share-window"
+OUT = ROOT / "docs/planning/security-requirements.json"
+VERSION = "0.5.1-dev.1+daily-search"
 DATE = "2026-12-27"
 AREAS = [  # checklist area -> SEC ids whose statement covers it, and the design part that details it
     ("4.1 Authentication", ["SEC-02", "SEC-11", "SEC-15"], "identity_access_2026_12; design/backend/auth-security/"),
     ("4.2 Session management", ["SEC-02", "SEC-15"], "identity_access_2026_12 (app lock timeout; loopback nonce per engine start)"),
     ("4.3 Authorization", ["SEC-01", "SEC-16"], "identity_access_2026_12; roles.json"),
     ("4.4 Data protection", ["SEC-01", "SEC-03", "SEC-04", "SEC-06", "SEC-12", "SEC-13", "SEC-14", "SEC-17"], "data_transport_2026_12; crypto-policy.json"),
-    ("4.5 Data classification scheme", [], "data_transport_2026_12.classification; design/db/governance/classification.csv (§1)"),
+    ("4.5 Data classification scheme", [], "data_transport_2026_12.classification; design/db/governance/classification.json (§1)"),
     ("4.6 API protection", ["SEC-05", "SEC-09", "SEC-18"], "application_api_2026_12"),
     ("4.7 Secrets", ["SEC-11", "SEC-19"], "devsecops_2026_12; identity_access_2026_12"),
     ("4.8 External calls and data collection", ["SEC-05", "SEC-14", "SEC-20"], "data_transport_2026_12; design/integration/"),
@@ -42,7 +43,7 @@ AUTH = [  # checklist groups 6 (authentication) and 7 (sessions) -> design field
     ("6.4 Breached-password check", ["NOTE:not applicable — no password is ever set"]),
     ("6.5 Login throttling", [f"{IA}.lockout"]),
     ("6.6 Phishing-resistant option", [f"{IA}.login_and_mfa", "NOTE:no account and no administrator exist; the app lock is bound to the phone, and Google sign-in happens on Google's own page in the system browser"]),
-    ("6.7 Account recovery", ["NOTE:not applicable — no account exists; a lost phone is covered by the backup and restore (design/security/backup-encryption.md)"]),
+    ("6.7 Account recovery", ["NOTE:not applicable — no account exists; a lost phone is covered by the backup and restore (design/security/backup-encryption.json)"]),
     ("6.8 Re-authentication for sensitive actions", [f"{IA}.privileged_actions"]),
     ("6.9 App sign-in standard", [f"{IA}.oauth"]),
     ("6.10 No account enumeration", ["NOTE:not applicable — no sign-in, sign-up or recovery endpoint exists"]),
@@ -143,16 +144,16 @@ VERIFY = {  # checklist 18.1: one method per SEC requirement (automated test, sc
     "SEC-02": ("automated test + outside test", "device tests of the app lock (success, failure, timeout, background); own ASVS / MASVS check before the first public app release", "§9.2 (TR-13)"),
     "SEC-03": ("automated test", "widget tests: every amount of the owner's money masked while hide amounts is on, public bond facts still shown; stored values unchanged", "§9.15"),
     "SEC-04": ("automated test + code review", "route-vs-spec parity test (no export or share route exists); review of every outbound path", "§8.4, §9.15"),
-    "SEC-05": ("automated test + scan", "provider contract tests with saved answers; bandit-class scan for string-built SQL", "§9.2, §9.20"),
-    "SEC-06": ("scan", "static scan of the release APK (MobSF-class) and the SDK adoption review (CR-SEC-03)", "§9.2"),
-    "SEC-07": ("scan", "pip-audit and osv-scanner on every pull request, blocking high and critical", "§9.2"),
+    "SEC-05": ("automated test + scan", "provider contract tests with saved answers; scan for string-built SQL", "§9.2, §9.20"),
+    "SEC-06": ("scan", "static scan of the release APK and the SDK adoption review (CR-SEC-03)", "§9.2"),
+    "SEC-07": ("scan", "every package compared with the public lists of known weaknesses on every pull request, blocking high and critical", "§9.2"),
     "SEC-08": ("automated test + code review", "config/scripts/check-release-signature.sh on every release APK; review of the release workflow", "§9.6, §9.2"),
-    "SEC-09": ("automated test", "error-body tests and generated requests (Schemathesis, ZAP API scan): no stack trace, SQL, path, ISIN or amount", "§8.6, §9.2"),
+    "SEC-09": ("automated test", "error-body tests and generated requests, and a scan of the running engine: no stack trace, SQL, path, ISIN or amount", "§8.6, §9.2"),
     "SEC-10": ("code review", "the release gate record lists every security defect with its severity and its fix or waiver", "§12.3"),
     "SEC-11": ("automated test + scan + outside test", "Google connection tests (keys only in the Keystore, never in the log); APK storage hand checks; own ASVS / MASVS check", "§9.2 (TR-14), §9.14"),
     "SEC-12": ("automated test", "device test: a screenshot works; on Android 13 and newer the recent-apps preview shows no app content", "§9.15"),
     "SEC-13": ("scan", "manifest and network-config check of the release APK (allowBackup false, cleartext only to loopback)", "§9.2"),
-    "SEC-14": ("scan + automated test", "APK network hand check and ZAP; device test: no plain-text traffic leaves the phone", "§9.2"),
+    "SEC-14": ("scan + automated test", "APK network hand check and a scan of the running engine; device test: no plain-text traffic leaves the phone", "§9.2"),
     "SEC-15": ("automated test + outside test", "nonce tests on every operation (missing or wrong → 401); Google grant tests (expired, revoked, disconnect revokes)", "§9.2, §9.20"),
     "SEC-16": ("automated test", "one test per core data rule in the engine (held-bond and goal delete refused, the websites' facts read-only, an own value outside its field refused)", "§9.2"),
     "SEC-17": ("code review + scan", "review that bonds.db stays in app-private storage; MASTG storage hand check of the release APK", "§9.2"),
@@ -186,7 +187,7 @@ OBLIG = [  # checklist groups 16 (product obligations), 17 (abuse cases), 18 (ve
     ("18.3 Security acceptance criteria per feature", ["NOTE:rule 1 below; the feature specs are written next (requirements checklist 08)"]),
     ("18.4 Security tests in the test plan", ["NOTE:the test plan §9.2 holds static analysis, dependency and secret scans, the dynamic scan, the nonce test on every operation (the one role), one test per core data rule and the misuse cases T-01 to T-03"]),
     ("18.5 Independent test before first release", [f"{DO}.dynamic.external_check", "NOTE:who does it and at what cost is still open (OQ-10)"]),
-    ("18.6 Traceability rows", ["NOTE:every SEC requirement has a row in docs/planning/traceability-matrix.csv (20 security rows)"]),
+    ("18.6 Traceability rows", ["NOTE:every SEC requirement has a row in docs/planning/traceability-matrix.json (20 security rows)"]),
     ("18.7 Security review for high-risk features", ["NOTE:rule 2 below"]),
     ("18.8 Re-test cadence", [f"{DO}.dynamic.external_check", "NOTE:the outside check is repeated after a major architecture change, but no 12-month repeat is set"]),
     ("18.9 Security requirement coverage measured", ["NOTE:rule 3 below"]),
@@ -222,7 +223,7 @@ def cell(v):
 
 
 def build():
-    s = json.loads((SEC / "security-design.json").read_text(encoding="utf-8"))
+    s = rt.load(SEC / "security-design.json")
     ov = s["overview_2026_12"]
     reqs = s["baseline_security_plan"]["sections"]["4_security_requirements"]["requirements"]
     ca = s["current_alignment_2026_12"]
@@ -239,11 +240,11 @@ def build():
             if any(re.search(r"(?<![\w-])" + re.escape(i) + r"(?![\w-])", body) for i in ids):
                 out.append(key.split("_", 1)[0])
         return out
-    asvs = list(csv.DictReader(open(SEC / "asvs-l2.csv", encoding="utf-8")))
-    masvs = list(csv.DictReader(open(SEC / "masvs-l2.csv", encoding="utf-8")))
-    tm = json.loads((SEC / "threat-model.json").read_text(encoding="utf-8"))
-    rk = json.loads((SEC / "risks.json").read_text(encoding="utf-8"))
-    cls = list(csv.DictReader(open(ROOT / "design/db/governance/classification.csv", encoding="utf-8")))
+    asvs = list(rt.rows(SEC / "asvs-l2.json"))
+    masvs = list(rt.rows(SEC / "masvs-l2.json"))
+    tm = rt.load(SEC / "threat-model.json")
+    rk = rt.load(SEC / "risks.json")
+    cls = list(rt.rows(ROOT / "design/db/governance/classification.json"))
     L = []
     a = L.append
     a("# Security requirements — DK Bond Tracker")
@@ -260,7 +261,7 @@ def build():
     a("")
     a("## 1. Entry: inputs in hand")
     a("")
-    a("- **Problem and stakeholders:** `docs/planning/problem.md`, `docs/planning/stakeholders.md`.")
+    a("- **Problem and stakeholders:** `docs/planning/problem.json`, `docs/planning/stakeholders.json`.")
     a("- **Regulation screen:**")
     for law, verdict in ov["regulation_check"].items():
         a(f"  - {law}: {cell(verdict)}")
@@ -443,10 +444,10 @@ def build():
 def main():
     text = build()
     if "--check" in sys.argv:
-        ok = OUT.exists() and OUT.read_text(encoding="utf-8") == text
+        ok = OUT.exists() and rt.text(OUT) == text
         print("security requirements: " + ("current" if ok else "stale — run without --check"))
         return 0 if ok else 1
-    OUT.write_text(text, encoding="utf-8")
+    rt.save(OUT, text)
     print(f"security requirements written: {OUT.relative_to(ROOT)}")
     return 0
 

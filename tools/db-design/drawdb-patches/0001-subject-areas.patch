@@ -1,0 +1,90 @@
+From e14dd0bb32bcad3ba279d5c534e17ea465b57941 Mon Sep 17 00:00:00 2001
+From: Adi-Mudi <Adi-Mudi@users.noreply.github.com>
+Date: Sat, 5 Dec 2026 13:32:02 +0530
+Subject: [PATCH 1/3] fix(mcp): round-trip subjectAreas between export_diagram
+ and the GUI
+
+export_diagram dumped the internal state verbatim, whose area array is
+keyed areas, while the GUI file format names the same array subjectAreas
+(exportSavedData.js renames on export; the import schema requires it). An
+MCP export therefore failed GUI JSON import with 'missing necessary
+properties', and a GUI export imported through import_diagram silently
+dropped every area because the op only reads areas.
+
+export_diagram now emits subjectAreas alongside areas (additive, so the
+internal state and the export->import->export byte-stability stay
+unchanged). import_diagram maps subjectAreas onto areas when areas is
+absent and deletes the alias before apply, so both file shapes land on
+the canonical seven-key state.
+
+Fixes #1
+---
+ .../essential/tools/export-diagram.tool.ts    | 23 +++++++++++++------
+ .../essential/tools/import-diagram.tool.ts    | 12 ++++++++++
+ 2 files changed, 28 insertions(+), 7 deletions(-)
+
+diff --git a/apps/backend/src/mcp/primitives/essential/tools/export-diagram.tool.ts b/apps/backend/src/mcp/primitives/essential/tools/export-diagram.tool.ts
+index 37814e4..6723e7f 100644
+--- a/apps/backend/src/mcp/primitives/essential/tools/export-diagram.tool.ts
++++ b/apps/backend/src/mcp/primitives/essential/tools/export-diagram.tool.ts
+@@ -26,18 +26,27 @@ export class ExportDiagramTool {
+     try {
+       await context.reportProgress({ progress: 25, total: 100 });
+ 
+-      // `JSON.stringify` of the state OBJECT, which is why the export ->
+-      // import -> export round trip is byte-stable: every state the core
+-      // produces starts life as `createEmptyState()`'s seven keys and is only
+-      // ever rebuilt with `{ ...state, ... }`, so the key ORDER never moves;
+-      // `importDiagram` stores the parsed entities verbatim, so their own key
+-      // order is whatever the JSON carried. The e2e diagram spec asserts this.
++      // `JSON.stringify` of the state plus a trailing `subjectAreas` alias,
++      // which is why the export -> import -> export round trip is byte-stable:
++      // every state the core produces starts life as `createEmptyState()`'s
++      // seven keys and is only ever rebuilt with `{ ...state, ... }`, so the
++      // key ORDER never moves; `importDiagram` normalizes `subjectAreas` away
++      // before storing, so the alias is re-appended identically on every
++      // export. The e2e diagram spec asserts this.
++      //
++      // `subjectAreas` is the GUI FILE-format name for the same array
++      // (`apps/gui/src/utils/exportSavedData.js` renames on export; the GUI
++      // import schema REQUIRES it). Emitting both keys keeps MCP exports
++      // importable in the GUI while the internal state stays `areas`.
+       const diagram = this.diagramState.getState();
++      const exportPayload = { ...diagram, subjectAreas: diagram.areas };
+ 
+       await context.reportProgress({ progress: 75, total: 100 });
+ 
+       // Format JSON based on user preference
+-      const json = input.formatted ? JSON.stringify(diagram, null, 2) : JSON.stringify(diagram);
++      const json = input.formatted
++        ? JSON.stringify(exportPayload, null, 2)
++        : JSON.stringify(exportPayload);
+ 
+       await context.reportProgress({ progress: 100, total: 100 });
+ 
+diff --git a/apps/backend/src/mcp/primitives/essential/tools/import-diagram.tool.ts b/apps/backend/src/mcp/primitives/essential/tools/import-diagram.tool.ts
+index 6ff60f8..25177f6 100644
+--- a/apps/backend/src/mcp/primitives/essential/tools/import-diagram.tool.ts
++++ b/apps/backend/src/mcp/primitives/essential/tools/import-diagram.tool.ts
+@@ -46,6 +46,18 @@ export class ImportDiagramTool {
+         throw new Error("Diagram must be a valid JSON object");
+       }
+ 
++      // GUI file format names the area array `subjectAreas`
++      // (apps/gui/src/utils/exportSavedData.js renames on export; the GUI
++      // import schema requires that key). The internal state uses `areas`.
++      // Without this map, a GUI-exported diagram imported here silently
++      // dropped every area - the op only reads `areas`. Prefer the internal
++      // key when both are present so a mixed payload cannot resurrect a
++      // stale alias over the canonical array.
++      if (diagram.areas == null && diagram.subjectAreas != null) {
++        diagram.areas = diagram.subjectAreas;
++      }
++      delete diagram.subjectAreas;
++
+       await context.reportProgress({ progress: 30, total: 100 });
+ 
+       const clearCurrent = input.clearCurrent ?? true;
+-- 
+2.53.0
+

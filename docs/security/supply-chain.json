@@ -1,7 +1,11 @@
 {
  "id": "supply-chain-record",
  "title": "Supply chain record of DK Bond Tracker",
- "version": "0.2.3+requests-from-the-contract",
+ "version": "0.2.4",
+ "versionStage": "dev.8",
+ "versionNote": "own-code-in-place-of-four-parts",
+ "status": "in use",
+ "updatedOn": "2026-12-31",
  "date": "2026-12-22",
  "owner": "Claude (tech lead), PROVISIONAL; the Developer signs at the end",
  "slsa": {
@@ -112,8 +116,8 @@
    "contact": "https://github.com/pallets/flask/security/policy"
   },
   {
-   "name": "Waitress",
-   "contact": "https://github.com/Pylons/waitress/security/policy"
+   "name": "Tornado",
+   "contact": "https://github.com/tornadoweb/tornado/security/policy"
   },
   {
    "name": "SQLite",
@@ -241,6 +245,275 @@
   "rule": "a finding judged not affected gets a VEX statement here (CSAF 2.0 status not_affected with its justification); SBOM and VEX are given on request within 5 working days",
   "list": []
  },
+ "replacement_issues": [
+  {
+   "package": "args",
+   "issue": 561
+  },
+  {
+   "package": "blinker",
+   "issue": 561
+  },
+  {
+   "package": "boolean_selector",
+   "issue": 561
+  },
+  {
+   "package": "characters",
+   "issue": 561
+  },
+  {
+   "package": "collection",
+   "issue": 561
+  },
+  {
+   "package": "fake_async",
+   "issue": 561
+  },
+  {
+   "package": "file",
+   "issue": 561
+  },
+  {
+   "package": "fixnum",
+   "issue": 561
+  },
+  {
+   "package": "h11",
+   "issue": 561
+  },
+  {
+   "package": "httpcore",
+   "issue": 561
+  },
+  {
+   "package": "idna",
+   "issue": 561
+  },
+  {
+   "package": "itsdangerous",
+   "issue": 561
+  },
+  {
+   "package": "jinja2",
+   "issue": 561
+  },
+  {
+   "package": "leak_tracker",
+   "issue": 561
+  },
+  {
+   "package": "leak_tracker_flutter_testing",
+   "issue": 561
+  },
+  {
+   "package": "leak_tracker_testing",
+   "issue": 561
+  },
+  {
+   "package": "local_auth_platform_interface",
+   "issue": 561
+  },
+  {
+   "package": "logging",
+   "issue": 561
+  },
+  {
+   "package": "path",
+   "issue": 561
+  },
+  {
+   "package": "plugin_platform_interface",
+   "issue": 561
+  },
+  {
+   "package": "schemathesis",
+   "issue": 561
+  },
+  {
+   "package": "state_notifier",
+   "issue": 561
+  },
+  {
+   "package": "stream_channel",
+   "issue": 561
+  },
+  {
+   "package": "string_scanner",
+   "issue": 561
+  },
+  {
+   "package": "term_glyph",
+   "issue": 561
+  },
+  {
+   "package": "typed_data",
+   "issue": 561
+  },
+  {
+   "package": "xdg_directories",
+   "issue": 561
+  }
+ ],
+ "second_people": [
+  {
+   "package": "mutmut",
+   "maker": "boxed",
+   "maker_at_github": "boxed",
+   "same_human": "PyPI names the author Anders Hovmöller, and so does the page of boxed on GitHub (2026-12-31)",
+   "project": "boxed/mutmut",
+   "person": "nicklafleur",
+   "deeds": [
+    {
+     "what": "merged",
+     "on": "2026-09-12",
+     "page": "https://github.com/boxed/mutmut/pull/569"
+    },
+    {
+     "what": "published",
+     "on": "2026-09-12",
+     "page": "https://github.com/boxed/mutmut/releases/tag/3.8.0"
+    }
+   ]
+  },
+  {
+   "package": "import-linter",
+   "maker": "seddonym",
+   "maker_at_github": "seddonym",
+   "same_human": "PyPI names the author David Seddon with the domain seddonym.me, and so does the page of seddonym on GitHub (2026-12-31)",
+   "project": "import-linter/import-linter",
+   "person": "Peter554",
+   "deeds": [
+    {
+     "what": "merged",
+     "on": "2026-12-16",
+     "page": "https://github.com/import-linter/import-linter/pull/441"
+    }
+   ]
+  },
+  {
+   "package": "pytest-cov",
+   "maker": "ionel",
+   "maker_at_github": "ionelmc",
+   "same_human": "ionel is the one owner of tblib on PyPI, whose author has the domain ionelmc.ro and whose source is github.com/ionelmc (2026-12-31)",
+   "project": "pytest-dev/pytest-cov",
+   "person": "Pierre-Sassoulas",
+   "deeds": [
+    {
+     "what": "merged",
+     "on": "2026-09-21",
+     "page": "https://github.com/pytest-dev/pytest-cov/pull/760"
+    }
+   ]
+  }
+ ],
+ "advisories_read": [
+  {
+   "finding": "PSF-2026-47",
+   "read": "2026-12-31",
+   "by": "Claude (tech lead)",
+   "why": "http.client of Python; the engine reads the internet only with HTTPX (shared/web_client.py), which has its own reader",
+   "repaired_in": "3.13.19, not out yet on 2026-12-31"
+  },
+  {
+   "finding": "PSF-2026-48",
+   "read": "2026-12-31",
+   "by": "Claude (tech lead)",
+   "why": "a zero byte in the name of a server; ours are fixed names in the gateways, never typed by a person",
+   "repaired_in": "3.13.19, not out yet on 2026-12-31"
+  },
+  {
+   "finding": "PSF-2026-49",
+   "read": "2026-12-31",
+   "by": "Claude (tech lead)",
+   "why": "only on Windows; the app runs on Android",
+   "repaired_in": "3.13.19, not out yet on 2026-12-31"
+  },
+  {
+   "finding": "PSF-2026-50",
+   "read": "2026-12-31",
+   "by": "Claude (tech lead)",
+   "why": "imaplib reads e-mail; the engine never imports it",
+   "repaired_in": "3.13.19, not out yet on 2026-12-31"
+  },
+  {
+   "finding": "PSF-2026-51",
+   "read": "2026-12-31",
+   "by": "Claude (tech lead)",
+   "why": "only the command line of tarfile and zipfile; the engine reads one zip file in its memory",
+   "repaired_in": "3.13.19, not out yet on 2026-12-31"
+  },
+  {
+   "finding": "PSF-2026-53",
+   "read": "2026-12-31",
+   "by": "Claude (tech lead)",
+   "why": "http.cookiejar with urllib; HTTPX is used with one client for each website, so no cookie of another website is there",
+   "repaired_in": "3.13.19, not out yet on 2026-12-31"
+  },
+  {
+   "finding": "PSF-2026-55",
+   "read": "2026-12-31",
+   "by": "Claude (tech lead)",
+   "why": "http.cookies writes a cookie with foreign values; the engine sets no cookie",
+   "repaired_in": "3.13.19, not out yet on 2026-12-31"
+  },
+  {
+   "finding": "GHSA-r937-wjx7-w2jp",
+   "read": "2026-12-31",
+   "by": "Claude (tech lead)",
+   "why": "a build cache that others can write to; we use no build cache, and each release is built on a fresh computer of GitHub",
+   "repaired_in": "Kotlin 2.4.20; comes with the next Flutter upgrade (ADR-0022)"
+  },
+  {
+   "finding": "CVE-2026-124039",
+   "read": "2026-12-31",
+   "by": "Claude (tech lead)",
+   "why": "a report file that others on the same computer can read; we never let gitleaks write a report file",
+   "repaired_in": "no version yet on 2026-12-31"
+  },
+  {
+   "finding": "CVE-2026-137955",
+   "read": "2026-12-31",
+   "by": "Claude (tech lead)",
+   "why": "a harmful drawing can read a picture of the computer; we draw only our own model, on a fresh computer of GitHub",
+   "repaired_in": "the version after 1.2026.10"
+  },
+  {
+   "finding": "21.0.13.1+2",
+   "read": "2026-12-31",
+   "by": "Claude (tech lead)",
+   "why": "JDK 21.0.13.1 renews the list of certificate makers and closes no weakness; it is raised with the next Android tools upgrade",
+   "repaired_in": "21.0.13.1"
+  },
+  {
+   "finding": "GHSA-vqf5-2xx6-9wfm",
+   "read": "2026-12-31",
+   "by": "Claude (tech lead)",
+   "why": "repaired in 3.28.3 and we use 4.39.7; its second line names versions without an end, a slip of its makers",
+   "repaired_in": "3.28.3"
+  },
+  {
+   "finding": "GHSA-qg25-9j46-q7p4",
+   "read": "2026-12-31",
+   "by": "Claude (tech lead)",
+   "why": "sign-in with OAuth 1.0a (tornado.auth); the engine never loads it, by test",
+   "repaired_in": "6.6.2, no build for Android yet on 2026-12-31"
+  },
+  {
+   "finding": "GHSA-f7gj-7hhr-3588",
+   "read": "2026-12-31",
+   "by": "Claude (tech lead)",
+   "why": "linkify makes links out of text (tornado.escape); no code of ours calls it",
+   "repaired_in": "6.6.2, no build for Android yet on 2026-12-31"
+  },
+  {
+   "finding": "GHSA-hgp3-38vh-pv72",
+   "read": "2026-12-31",
+   "by": "Claude (tech lead)",
+   "why": "the web caller of Tornado (tornado.simple_httpclient); the engine never loads it, by test, and calls websites only with HTTPX",
+   "repaired_in": "6.6.2, no build for Android yet on 2026-12-31"
+  }
+ ],
  "duplicate_versions": {
   "checked_on": "2026-12-22",
   "result": "0: no package in two versions in requirements*.lock, pubspec.lock or gradle.lockfile",
@@ -266,6 +539,7 @@
     "db-migrate.yml",
     "journey-tests.yml",
     "release-watch.yml",
+    "release.yml",
     "security.yml",
     "structure-check.yml",
     "tag-check.yml",
@@ -303,6 +577,7 @@
    "in": [
     "app-release.yml",
     "journey-tests.yml",
+    "release.yml",
     "weekly.yml"
    ]
   },
@@ -310,7 +585,9 @@
    "uses": "actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333",
    "version": "v8.0.2",
    "in": [
-    "app-release.yml"
+    "app-release.yml",
+    "release.yml",
+    "weekly.yml"
    ]
   },
   {
@@ -410,18 +687,10 @@
    "ruff",
    "mypy",
    "pytest-cov",
-   "pytest-socket",
    "import-linter",
-   "mutmut",
-   "flutter_lints"
+   "mutmut"
   ],
-  "not_imported_yet": [
-   {
-    "package": "openapi-core",
-    "step": "step 8, the first API route checked against the contract (ADR-0008)",
-    "by": "2027-01-31"
-   }
-  ]
+  "not_imported_yet": []
  },
  "registry_risks": [
   {
@@ -431,7 +700,7 @@
    "revisit": "when Flet's Android wheels move to PyPI, or at step 19"
   }
  ],
- "discontinued_rule": "the weekly job (weekly.yml, check_supply_chain.py --online) fails when a package in use is discontinued, yanked or inactive, or the GitHub project of an action or direct package is archived; its replacement-issue job then opens the issue (or adds to the open one); within 7 days the owner names the replacement and its date there",
+ "discontinued_rule": "the daily job (weekly.yml, check_supply_chain.py --online) asks the makers' own registries which part they gave up: discontinued, archived, deprecated, moved or gone (config/scripts/given_up.py). Its replacement-issue job opens one issue for each such part, \"Replace: PART\", never twice, and closes it when the part is used no more; the check fails while a given up part has no open issue. Within 7 days the owner names the replacement and its date there. A withdrawn version, a part without a release for 12 months or with one maker alone fails the check until it is replaced or watched (replacement_issues)",
  "findings_rule": "each finding is ranked by CVSS, EPSS (api.first.org) and whether it is in the CISA KEV list, and by whether our code reaches the weak part; not-affected findings get a VEX statement in vex.list",
  "reproducible": {
   "checked": "2026-12-22, commit 98729de2, runs 51022519103 and 51026422701",
@@ -455,6 +724,6 @@
   ],
   "note": "serious_python also downloads the armeabi-v7a Python, which the split build does not ship (time only, not in the app)"
  },
- "online_scope": "weekly (check_supply_chain.py --online): every pub.dev package of pubspec.lock (discontinued), every PyPI package of the three Python locks (yanked, inactive; Android wheels only on Flet's index are skipped), and whether the GitHub projects of the actions and of the direct pub and Python packages are archived; Maven has no discontinued flag, so Gradle packages are watched by Dependabot",
+ "online_scope": "daily (check_supply_chain.py --online): every pub.dev package of pubspec.lock, every PyPI package of the three Python locks (also withdrawn versions; Android wheels only on Flet's index are skipped there), every npm package of the two npm tools, every Android library of gradle.lockfile and every Gradle plugin of the build, each asked at its registry and for its GitHub project. Google's and Maven's registries have no mark for given up: a library there is found when it moved, when its newest description says deprecated, or when its GitHub project is archived or gone. Flutter's own parts are asked as Flutter. Since 2026-12-30 also every tool of the stack register with a GitHub project: archived, no release for 12 months, or a published weakness of high or critical weight for our version; a warning without comparable versions is read by a person and noted in advisories_read. The packages of the two npm tools stand in config/settings/api-tools/package-lock.json and are searched by config/scripts/security.sh",
  "secrets_scope": "check_supply_chain.py compares the secret names of the workflows, .env.example and design/backend/settings.json (the code reads secrets only through that settings list) with docs/security/secrets.json, which needs an owner and a rotation rule for each"
 }

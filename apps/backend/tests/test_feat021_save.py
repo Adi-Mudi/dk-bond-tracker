@@ -1,4 +1,5 @@
 import datetime as dt
+import json
 import threading
 from decimal import Decimal
 
@@ -87,6 +88,8 @@ def test_FEAT021_AC1_TC3_empty_texts_and_control_signs_never_reach_the_database(
         ("watchState", "holding"),
         ("confirmedRisk", "yes"),
         ("isin", "INE000"),
+        ("isin", "US0378331005"),
+        ("isin", f"{ISIN}\n"),
     ],
 )
 def test_FEAT021_AC2_TC4_a_value_outside_the_limits_stores_nothing(engine, field, value):
@@ -98,10 +101,91 @@ def test_FEAT021_AC2_TC4_a_value_outside_the_limits_stores_nothing(engine, field
     assert engine.everything() == before
 
 
+MOST = 100_000_000_000  # paise: 1,00,00,00,000 rupees
+
+
+def test_FEAT021_AC2_TC28_one_bond_takes_at_most_100_crore_rupees(engine):
+    first = engine.saved(amount={"amountMinor": MOST, "currency": "INR"})
+    assert first["amount"]["amountMinor"] == MOST
+    before = engine.everything()
+    above = {"amountMinor": MOST + 1, "currency": "INR"}
+    for answer in (engine.save(isin=isin_of("3C3C"), amount=above), engine.change(first["id"], amount=above)):
+        assert (answer.status_code, answer.json["code"]) == (400, "validationError")
+        assert "/amount" in answer.get_data(as_text=True)
+    assert engine.everything() == before
+
+
+def test_FEAT021_AC3_TC29_an_amount_saved_before_the_limit_stays_readable(engine):
+    bond = engine.saved(amount=money(5))["id"]
+    engine.phone.run("UPDATE bond_position SET planned_amount_minor = ?", 2**53 - 1)
+    assert [row["amount"]["amountMinor"] for row in engine.bonds().json["items"]] == [2**53 - 1]
+    assert engine.detail(bond).json["bond"]["amount"]["amountMinor"] == 2**53 - 1
+    changed = engine.change(bond, qty=4)
+    assert (changed.status_code, changed.json["amount"]["amountMinor"]) == (200, 2**53 - 1)
+
+
 @pytest.mark.parametrize("raw", ["", "{", "[]", '"a"', '{"isin": NaN}', '{"isin": "\\ud800"}', "[" * 9000])
 def test_FEAT021_AC2_TC5_a_body_that_is_no_object_is_refused(engine, raw):
     answer = engine.ask("createBond", "POST", "/bonds", raw=raw)
     assert (answer.status_code, answer.json["code"]) == (400, "validationError")
+
+
+MONEY = '{"amountMinor": 100000, "currency": "INR"}'
+ONCE = {
+    "qty": '"qty": 1',
+    "amount": f'"amount": {MONEY}',
+    "yield": '"expectedYieldPercent": 9.5',
+    "own values": f'"ownValues": {json.dumps(NO_OWN)}',
+}
+INEXACT = {
+    "a name twice": ("qty", '"qty": 1, "qty": 500'),
+    "a name twice, the same value": ("qty", '"qty": 1, "qty": 1'),
+    "a name twice, one with an escape": ("qty", '"qty": 1, "\\u0071ty": 500'),
+    "a name twice inside": ("amount", '"amount": {"amountMinor": 1, "amountMinor": 2, "currency": "INR"}'),
+    "a quantity just below 1": ("qty", '"qty": 0.99999999999999999999'),
+    "a quantity just above 1": ("qty", '"qty": 1.0000000000000000001'),
+    "a part of a paisa": ("amount", '"amount": {"amountMinor": 99999999999.4, "currency": "INR"}'),
+    "a yield with 20 decimals": ("yield", '"expectedYieldPercent": 9.50000000000000000001'),
+    "a yield just above 100": ("yield", '"expectedYieldPercent": 100.00000000000000000001'),
+    "a yield near 0": ("yield", '"expectedYieldPercent": 1e-9999999'),
+    "a yield without end": ("yield", '"expectedYieldPercent": 1e99999999999999999999'),
+    "a quantity without end": ("qty", '"qty": 1e999999'),
+    "a coupon with 20 decimals": (
+        "own values",
+        f'"ownValues": {json.dumps(NO_OWN)}'.replace(
+            '"couponPercent": null', '"couponPercent": 9.50000000000000000001'
+        ),
+    ),
+    "a credit day with a part": (
+        "own values",
+        f'"ownValues": {json.dumps(NO_OWN)}'.replace('"creditDay": null', '"creditDay": 4.99999999999999999999'),
+    ),
+}
+
+
+def in_full(**changed):
+    fields = [f'"isin": "{ISIN}"', '"watchState": "watching"', '"confirmedRisk": "high"', *(ONCE | changed).values()]
+    return "{" + ", ".join(fields) + "}"
+
+
+@pytest.mark.parametrize("case", INEXACT)
+def test_FEAT021_AC2_TC5_a_value_that_is_not_exact_is_refused_not_rounded(engine, case):
+    engine.fetch(whole_bond("nsdl", GOOD))
+    before = engine.everything()
+    field, wrong = INEXACT[case]
+    assert wrong != ONCE[field]
+    answer = engine.ask("createBond", "POST", "/bonds", raw=in_full(**{field: wrong}))
+    assert (answer.status_code, answer.json["code"]) == (400, "validationError"), case
+    assert engine.everything() == before
+    good = engine.ask("createBond", "POST", "/bonds", raw=in_full())
+    assert (good.status_code, good.json["qty"], good.json["expectedYieldPercent"]) == (201, 1, 9.5)
+
+
+def test_FEAT021_AC2_TC5_a_whole_number_may_have_a_point_and_an_exponent(engine):
+    engine.fetch(whole_bond("nsdl", GOOD))
+    raw = in_full(qty='"qty": 5.0', **{"yield": '"expectedYieldPercent": 95e-1'})
+    body = engine.ask("createBond", "POST", "/bonds", raw=raw).json
+    assert (body["qty"], body["expectedYieldPercent"]) == (5, 9.5)
 
 
 def test_FEAT021_AC2_TC6_another_kind_of_body_is_415_and_no_nonce_is_401(engine):
@@ -515,6 +599,9 @@ def test_FEAT021_AC3_TC16_a_stale_version_and_an_unknown_entry_change_nothing(en
     before = engine.everything()
     stale = engine.change(body["id"], qty=5, headers={"If-Match": '"1"'})
     assert (stale.status_code, stale.json["code"]) == (412, "conflict")
+    for sent in ({}, {"If-Match": ""}, {"If-Match": "*"}, {"If-Match": '"99"'}):
+        answer = engine.change(body["id"], qty=5, headers=sent)
+        assert answer.status_code == (412 if sent.get("If-Match") else 400), sent
     assert engine.change("0" * 26, qty=5).status_code == 404
     assert engine.change(body["id"]).status_code == 400
     assert engine.everything() == before

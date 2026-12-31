@@ -1,15 +1,13 @@
 """The only place with the statements of the Watchlist. Each function runs inside the caller's transaction."""
 
-import datetime as dt
 import sqlite3
 from collections.abc import Mapping
-from dataclasses import dataclass
 from typing import Any
 
 from backend.src.features.sync import saved
 from backend.src.features.sync.names import name_key
 from backend.src.features.watchlist.own_values import Own, loaded, written
-from backend.src.features.watchlist.rules import Active
+from backend.src.features.watchlist.rules import Active, Entry
 from backend.src.shared.ids import new_id
 
 PLAN = ("planned_amount_minor", "offered_yield_percent", "planned_quantity", "broker_name", "source_note")
@@ -24,29 +22,40 @@ ENTRY = (
 )
 
 
-@dataclass(frozen=True)
-class Entry:
-    """One entry of a bond at one broker; `facts` are the values that count, `own` those the owner typed."""
+ORDER = " ORDER BY p.saved_at, p.id"
+ONE = ENTRY + " WHERE p.id = ?" + ORDER
+WATCHED = ENTRY + " WHERE v.watch_state = 'watching' AND v.is_active" + ORDER
+WATCHED_OF = ENTRY + " WHERE b.isin = ? AND v.watch_state = 'watching' AND v.is_active" + ORDER
+ADD = (
+    "INSERT INTO bond_position ("
+    "id, bond_instrument_id, saved_at, created_at, updated_at, planned_amount_minor, offered_yield_percent, "
+    "planned_quantity, broker_name, source_note"
+    ") VALUES ("
+    ":id, :bond_instrument_id, :saved_at, :created_at, :updated_at, :planned_amount_minor, "
+    ":offered_yield_percent, :planned_quantity, :broker_name, :source_note"
+    ")"
+)
+ADD_OLD = (
+    "INSERT INTO bond_position ("
+    "id, bond_instrument_id, goal_id, broker_name, planned_amount_minor, offered_yield_percent, "
+    "source_note, limit_override_minor, limit_override_acknowledged_at, saved_at, planned_quantity"
+    ") VALUES ("
+    ":id, :bond_instrument_id, :goal_id, :broker_name, :planned_amount_minor, :offered_yield_percent, "
+    ":source_note, :limit_override_minor, :limit_override_acknowledged_at, :saved_at, :planned_quantity"
+    ")"
+)
+CHANGE_PLAN = (
+    "UPDATE bond_position SET"
+    " planned_amount_minor = iif(:has_planned_amount_minor, :planned_amount_minor, planned_amount_minor),"
+    " offered_yield_percent = iif(:has_offered_yield_percent, :offered_yield_percent, offered_yield_percent),"
+    " planned_quantity = iif(:has_planned_quantity, :planned_quantity, planned_quantity),"
+    " broker_name = iif(:has_broker_name, :broker_name, broker_name),"
+    " source_note = iif(:has_source_note, :source_note, source_note),"
+    " updated_at = :now WHERE id = :row"
+)
 
-    row: str
-    bond: str
-    isin: str
-    company_key: str
-    watching: bool
-    version: int
-    saved_at: int
-    updated_at: int
-    values: Mapping[str, Any]
-    own: Own
 
-    @property
-    def maturity_on(self) -> dt.date | None:
-        found = self.values["maturity_on"]
-        return dt.date.fromisoformat(found) if found else None
-
-
-def read_entries(conn: sqlite3.Connection, where: str, *values: object) -> list[Entry]:
-    cursor = conn.execute(f"{ENTRY} WHERE {where} ORDER BY p.saved_at, p.id", values)
+def entries_of(cursor: sqlite3.Cursor) -> list[Entry]:
     names = [column[0] for column in cursor.description]
     return [as_entry(dict(zip(names, tuple(row), strict=True))) for row in cursor]
 
@@ -67,16 +76,16 @@ def as_entry(row: Mapping[str, Any]) -> Entry:
 
 
 def entry(conn: sqlite3.Connection, row: str) -> Entry | None:
-    found = read_entries(conn, "p.id = ?", row)
+    found = entries_of(conn.execute(ONE, (row,)))
     return found[0] if found else None
 
 
 def watched(conn: sqlite3.Connection) -> list[Entry]:
-    return read_entries(conn, "v.watch_state = 'watching' AND v.is_active")
+    return entries_of(conn.execute(WATCHED))
 
 
 def watched_of(conn: sqlite3.Connection, isin: str) -> list[Entry]:
-    return read_entries(conn, "b.isin = ? AND v.watch_state = 'watching' AND v.is_active", isin)
+    return entries_of(conn.execute(WATCHED_OF, (isin,)))
 
 
 def holdings(conn: sqlite3.Connection) -> int:
@@ -85,10 +94,6 @@ def holdings(conn: sqlite3.Connection) -> int:
 
 def kept_sort(conn: sqlite3.Connection) -> str:
     return str(conn.execute("SELECT watchlist_sort FROM app_settings").fetchone()[0])
-
-
-def keep_sort(conn: sqlite3.Connection, sort: str) -> None:
-    conn.execute("UPDATE app_settings SET watchlist_sort = ?1 WHERE watchlist_sort <> ?1", (sort,))
 
 
 def active(conn: sqlite3.Connection) -> list[Active]:
@@ -118,10 +123,15 @@ def company_of(conn: sqlite3.Connection, isin: str) -> tuple[str, str]:
 
 def add_entry(conn: sqlite3.Connection, bond: str, plan: Mapping[str, object], now_ms: int) -> str:
     row = new_id(now_ms)
-    values = {"id": row, "bond_instrument_id": bond, "saved_at": now_ms, "created_at": now_ms, "updated_at": now_ms}
+    values: dict[str, object] = {
+        "id": row,
+        "bond_instrument_id": bond,
+        "saved_at": now_ms,
+        "created_at": now_ms,
+        "updated_at": now_ms,
+    }
     values |= {name: plan.get(name) for name in PLAN}
-    marks = ", ".join("?" * len(values))
-    conn.execute(f"INSERT INTO bond_position ({', '.join(values)}) VALUES ({marks})", tuple(values.values()))  # noqa: S608 - names from this file
+    conn.execute(ADD, values)
     conn.execute(
         "INSERT INTO watchlist_entry (bond_position_id, created_at, updated_at) VALUES (?, ?, ?)", (row, now_ms, now_ms)
     )
@@ -129,15 +139,29 @@ def add_entry(conn: sqlite3.Connection, bond: str, plan: Mapping[str, object], n
     return row
 
 
+def add_old_entry(conn: sqlite3.Connection, values: Mapping[str, object]) -> None:
+    """An entry of the old app: its log begins with the first change here."""
+    conn.execute(ADD_OLD, values)
+    conn.execute("INSERT INTO watchlist_entry (bond_position_id) VALUES (?)", (values["id"],))
+
+
+def brokers_of(conn: sqlite3.Connection, isin: str) -> list[str]:
+    """The brokers of the watched entries of one bond, as they were typed."""
+    rows = conn.execute(
+        "SELECT p.broker_name FROM bond_position p JOIN bond_instrument b ON b.id = p.bond_instrument_id"
+        " JOIN watchlist_entry w ON w.bond_position_id = p.id WHERE b.isin = ?",
+        (isin,),
+    )
+    return [name or "" for (name,) in rows]
+
+
 def change_plan(conn: sqlite3.Connection, old: Entry, plan: Mapping[str, object], now_ms: int) -> None:
     changed = {name: plan[name] for name in PLAN if name in plan and plan[name] != old.values[name]}
     if not changed:
         return
-    sets = ", ".join(f"{name} = ?" for name in changed)
-    conn.execute(
-        f"UPDATE bond_position SET {sets}, updated_at = ? WHERE id = ?",  # noqa: S608 - names from this file
-        (*changed.values(), now_ms, old.row),
-    )
+    told: dict[str, object] = {f"has_{name}": name in changed for name in PLAN}
+    told |= {name: changed.get(name) for name in PLAN}
+    conn.execute(CHANGE_PLAN, {**told, "now": now_ms, "row": old.row})
     for name, value in changed.items():
         log(conn, old.row, ("fieldFilled", name, old.values[name], value), now_ms)
 

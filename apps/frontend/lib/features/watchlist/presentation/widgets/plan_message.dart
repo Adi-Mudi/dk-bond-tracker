@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:app/core/utils/state.dart';
 import 'package:app/features/watchlist/domain/entities/bond_facts.dart';
 import 'package:app/features/watchlist/domain/entities/liquidity.dart';
 import 'package:app/features/watchlist/presentation/widgets/liquidity_box.dart';
@@ -40,13 +40,13 @@ class PlanMessage extends StatelessWidget {
 }
 
 /// The same message under Planned Quantity in Details (FE-D-50).
-class SavedPlanMessage extends ConsumerWidget {
+class SavedPlanMessage extends ReadingWidget {
   const SavedPlanMessage(this.facts, {required this.quantity, super.key});
 
   final BondFacts facts;
   final int? quantity;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) =>
+  Widget build(BuildContext context, StateReader ref) =>
       PlanMessage(knownLiquidity(ref, facts), quantity: quantity);
 }

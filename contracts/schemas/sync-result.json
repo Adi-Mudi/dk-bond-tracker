@@ -15,7 +15,10 @@
   "total",
   "failed",
   "failure",
-  "waitSeconds"
+  "waitSeconds",
+  "nseReading",
+  "nseSilent",
+  "latestTradingDay"
  ],
  "properties": {
   "state": {
@@ -85,6 +88,25 @@
    "minimum": 0,
    "maximum": 60,
    "description": "Seconds until the next Sync is allowed; 0 = now."
+  },
+  "nseReading": {
+   "type": "boolean",
+   "description": "True while the trading days of NSE are being read after a tap on Fetch or Sync; ask again until it is false."
+  },
+  "nseSilent": {
+   "type": "boolean",
+   "description": "True when the last reading of NSE was given up at a day that is still missing: the liquidity is from latestTradingDay. It stays true after a new start of the app, until NSE answers (FEAT-047 AC-9, AC-10)."
+  },
+  "latestTradingDay": {
+   "oneOf": [
+    {
+     "$ref": "../shared-conventions.json#/$defs/DateUtc"
+    },
+    {
+     "type": "null"
+    }
+   ],
+   "description": "The newest day of NSE that is stored on the phone; null when there is none."
   }
  }
 }

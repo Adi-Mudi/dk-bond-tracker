@@ -2,8 +2,8 @@ import datetime as dt
 import json
 from decimal import Decimal
 
-import httpx
 import pytest
+import web_double
 from backend.src.features.sync.gateways.client import Caller
 from backend.src.features.sync.rules import SourceFailed, Subject
 from sources import SAMPLES, Website, ask, engine, reply
@@ -32,7 +32,7 @@ def website(file=FILE, reports=REPORTS):
             return reply([])
         if request.url.host == "www.nseindia.in":
             return reply(reports)
-        return httpx.Response(200, content=file.encode(), headers={"Content-Type": "text/csv"})
+        return web_double.Response(200, content=file.encode(), headers={"Content-Type": "text/csv"})
 
     return answer
 
@@ -56,7 +56,7 @@ def test_FEAT237_the_newest_file_is_asked():
 
 def test_FEAT237_two_lookups_download_the_file_once():
     site = Website(website())
-    caller = Caller(httpx.MockTransport(site))
+    caller = Caller(web_double.MockTransport(site))
     for isin in ("INE053F09EO6", "INE091D11147"):
         assert engine(NAME).look_up(Subject(isin), caller)
     assert len([call for call in site.calls if "isin" not in call.url.params]) == 2

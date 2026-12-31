@@ -7,7 +7,7 @@ from dataclasses import dataclass, replace
 from functools import partial
 from typing import TYPE_CHECKING
 
-from backend.src.features.sync import change_store, limits, lowerings, repository
+from backend.src.features.sync import change_store, limits, lowerings, market_store, repository
 from backend.src.features.sync.evidence import INDIA
 from backend.src.features.sync.joining import FactChange, Joined, Stored, join
 from backend.src.features.sync.names import company_key
@@ -15,14 +15,15 @@ from backend.src.features.sync.repository import Run, Snapshot
 from backend.src.features.sync.rules import BondFacts, SourceFacts, SourceFailed, merge
 from backend.src.shared import logging as log
 from backend.src.shared.ids import new_id
+from backend.src.shared.jobs import LeaseLost, nothing
 
 if TYPE_CHECKING:
-    from sqlite3 import Connection
-
-    from backend.src.shared.db import Database
+    from backend.src.features.sync.gateways.repeats import Repeats
+    from backend.src.shared.db import Connection, Database
 
 JOB = "storeFetch"
 SYNC = "refreshIcon"
+DAY_FILES = "day files of nse"
 DAY_MS = 24 * 60 * 60 * 1000
 Outcome = SourceFacts | SourceFailed | None
 
@@ -37,12 +38,15 @@ def in_ms(moment: dt.datetime) -> int:
 
 @dataclass(frozen=True)
 class Fetched:
-    """What the asked websites said about one ISIN, by website code; a late website is a timeout."""
+    """What the asked websites said about one ISIN, by website code; a late website is a timeout.
+
+    `turn` is asked inside the transaction that stores: a Sync that was given up writes nothing any more."""
 
     isin: str
     started_at: dt.datetime
     outcomes: Mapping[str, Outcome]
     trigger: str = "isinEntry"
+    turn: Callable[[], None] = nothing
 
     def failures(self) -> dict[str, SourceFailed]:
         return {code: one for code, one in self.outcomes.items() if isinstance(one, SourceFailed)}
@@ -70,9 +74,9 @@ class FetchStore:
         moment = now()
         try:
             answers, snapshots = check(fetched)
-            with self._database.write() as conn:
+            with self._database.write("fetch") as conn:
                 joined, rows = self._store(conn, fetched, answers, snapshots, moment)
-        except NoLongerWatched:
+        except (NoLongerWatched, LeaseLost):
             raise
         except Exception:
             self._try_failed_run(fetched)
@@ -89,7 +93,8 @@ class FetchStore:
         run = run_of(fetched, moment)
         if error_code:
             run = replace(run, outcome="failed", error_code=error_code)
-        with self._database.write() as conn:
+        with self._database.write("fetch") as conn:
+            fetched.turn()
             row = repository.add_run(conn, run)
             bond = repository.bond_id(conn, fetched.isin) if error_code else None
             if bond:
@@ -106,8 +111,12 @@ class FetchStore:
         moment: dt.datetime,
     ) -> tuple[Joined, int]:
         now_ms, today = in_ms(moment), moment.astimezone(INDIA).date()
+        fetched.turn()
         if fetched.trigger == SYNC and not repository.is_watched(conn, fetched.isin):
             raise NoLongerWatched
+        if late := self._too_late(conn, fetched, now_ms):
+            repository.add_run(conn, run_of(fetched, moment))
+            return join(late, (), today, now_ms), 0
         company, name = repository.company_of(conn, fetched.isin, now_ms)
         left_out = []
         while told := merge(fetched.isin, answers).facts.company:
@@ -131,10 +140,17 @@ class FetchStore:
             rows += keep_left_out(conn, company, bond, left_out, now_ms)
         return joined, rows
 
+    def _too_late(self, conn: "Connection", fetched: Fetched, now_ms: int) -> Stored | None:
+        """The stored bond when a Fetch that began after this one is stored: older facts never go over newer ones."""
+        bond = repository.bond_id(conn, fetched.isin)
+        if bond and repository.has_newer_fetch(conn, bond, in_ms(fetched.started_at), now_ms):
+            return repository.read_bond(conn, fetched.isin)
+        return None
+
     def _try_failed_run(self, fetched: Fetched) -> None:
         run = replace(run_of(fetched, now()), outcome="failed", error_code="internalError", error_detail=None)
         try:
-            with self._database.write() as conn:
+            with self._database.write("none") as conn:
                 repository.add_run(conn, run)
         except Exception as fault:  # noqa: BLE001 - the first fault goes on to the owner, this one only to the log
             failed(fault)
@@ -209,6 +225,30 @@ def run_of(fetched: Fetched, moment: dt.datetime) -> Run:
     )
 
 
+def repeats_left(database: "Database") -> "dict[str, Repeats]":
+    """The reserve of each website outlives a new start of the app: Android closes it often. After a repeat a new start
+    has nothing left, until the calls of one running app have earned the whole reserve.
+
+    NSE has one note for two callers. It belongs to the day files, so the pages of NSE always start with nothing left."""
+    from backend.src.features.sync.gateways.repeats import Repeats  # brings the web client, too slow for the start
+
+    with database.read() as conn:
+        noted = market_store.asked_again(conn)
+    left = {code: Repeats(used, partial(note_repeats, database, code)) for code, used in noted.items()}
+    return left | {market_store.SOURCE: Repeats(used=True), DAY_FILES: left[market_store.SOURCE]}
+
+
+def note_repeats(database: "Database", code: str, used: bool) -> bool:
+    """False: the phone could not keep it, so the website is not asked again."""
+    try:
+        with database.write("fetch") as conn:
+            market_store.note_repeats(conn, code, in_ms(now()), used=used)
+    except Exception as fault:  # noqa: BLE001 - a full phone or a busy file costs a repeat and never the Fetch
+        failed(fault)
+        return False
+    return True
+
+
 def clean_up(database: "Database", moment: dt.datetime, keep: str | None = None) -> None:
     """Deletes the raw answers of earlier days and each bond only looked up more than 24 hours ago, not `keep`.
 
@@ -230,7 +270,7 @@ def attempt(step: Callable[[], int]) -> int:
 
 
 def clear_snapshots(database: "Database", before_ms: int) -> int:
-    with database.write() as conn:
+    with database.write("none") as conn:
         return repository.clear_snapshots(conn, before_ms)
 
 
@@ -238,7 +278,7 @@ def drop_unused_bonds(database: "Database", before_ms: int, keep: str | None) ->
     """All in one transaction, which is four times faster than one for each. After a fault they go one by one."""
     bonds: list[str] = []
     try:
-        with database.write() as conn:
+        with database.write("none") as conn:
             bonds = repository.unused_bonds(conn, before_ms, keep)
             return sum(repository.drop_bond(conn, bond) for bond in bonds)
     except Exception:
@@ -251,7 +291,7 @@ def drop_alone(database: "Database", bond: str, before_ms: int, keep: str | None
     """One bond in its own transaction: with a fault it stays whole, and the others go on.
 
     A Fetch can have renewed it since the list was read, so the list is asked again inside."""
-    with database.write() as conn:
+    with database.write("none") as conn:
         return int(bond in repository.unused_bonds(conn, before_ms, keep) and repository.drop_bond(conn, bond))
 
 

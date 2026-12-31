@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:app/core/theme/app_theme.dart';
 import 'package:app/core/utils/formats.dart';
+import 'package:app/core/utils/state.dart';
 import 'package:app/core/widgets/app_card.dart';
 import 'package:app/core/widgets/company_name.dart';
 import 'package:app/features/watchlist/domain/entities/bond_facts.dart';
@@ -70,7 +70,7 @@ String? siteText(AppLocalizations words, Fact fact, BondFacts site) {
 }
 
 /// The boxes with the facts of the websites; each can hold an own value.
-class BondFactsView extends ConsumerWidget {
+class BondFactsView extends ReadingWidget {
   const BondFactsView({
     required this.facts,
     required this.isin,
@@ -94,7 +94,7 @@ class BondFactsView extends ConsumerWidget {
   final Set<NeededBox> needed;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) => _Boxes(
+  Widget build(BuildContext context, StateReader ref) => _Boxes(
     words: AppLocalizations.of(context),
     known: facts != null,
     site: facts ?? BondFacts(isin: isin),

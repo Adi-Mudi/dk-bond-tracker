@@ -15,12 +15,26 @@ pluginManagement {
         mavenCentral()
         gradlePluginPortal()
     }
+
+    // Gradle opens the catalog only after this file, so the two versions are read from it here.
+    val catalog = file("gradle/libs.versions.toml").readText()
+
+    fun version(name: String) =
+        requireNotNull(Regex("(?m)^$name = \"(\\d[\\w.-]*)\"$").find(catalog)) {
+            "gradle/libs.versions.toml has no true version for $name; it needs a line like $name = \"1.2.3\""
+        }.groupValues[1]
+    listOf("java", "compileSdk", "targetSdk", "minSdk", "ndk").forEach { version(it) }
+
+    plugins {
+        id("com.android.application") version version("agp")
+        id("org.jetbrains.kotlin.android") version version("kotlin")
+    }
 }
 
 plugins {
     id("dev.flutter.flutter-plugin-loader") version "1.0.0"
-    id("com.android.application") version "9.1.0" apply false
-    id("org.jetbrains.kotlin.android") version "2.4.0" apply false
+    id("com.android.application") apply false
+    id("org.jetbrains.kotlin.android") apply false
 }
 
 // config/scripts/build_android.sh sets this for its first try, so a normal build needs no internet

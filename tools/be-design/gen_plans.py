@@ -1,16 +1,18 @@
 #!/usr/bin/env python3
 """GENERATES design/backend/api-route-plan.json, service-layer-plan.json, feature-folder-map.json
-from contracts/openapi.yaml, design/db/coverage/crud-matrix.csv, docs/planning/feature-inventory.html
+from contracts/openapi.yaml, design/db/coverage/crud-matrix.json, docs/planning/feature-inventory.html
 and the Stage 1 layer decisions in design/backend/layers/layers.json (table owners, allowed service calls, gateways).
 Re-run after any contract, CRUD or layer change: python3 -B tools/be-design/gen_plans.py  (--check: fail if stale).
 Fails (exit 2) when a write cannot reach the owner of its table through the allowed service calls."""
-import csv, json, re, sys, collections, html as H
+import json, re, sys, collections, html as H
 from pathlib import Path
 import yaml
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tools/records"))
+import record_text as rt
 ROOT = Path(__file__).resolve().parents[2]; D = ROOT / 'design/backend'
-VER = '2.5.0+sync-shows-what-changed'
+VER = '2.8.0+records-kept-as-json'
 o = yaml.safe_load(open(ROOT / 'contracts/openapi.yaml'))
-L = json.loads((D / 'layers/layers.json').read_text())
+L = rt.load(D / 'layers/layers.json')
 FEATURES = {f['feature']: f for f in L['features']}
 PAGE = {'dashboard':'Dashboard','watchlist':'Watchlist','portfolio':'Portfolio','goals':'Goals','alerts':'Alerts','search':'Search','settings':'Settings','about':'About'}
 EXEMPT = {'/gmail/connect', '/drive/connect', '/auth/google/callback'}
@@ -33,6 +35,8 @@ for f in L['features']:
         else:
             owner[name] = f['feature']
 owner['change_log'] = 'shared/audit'
+owner['saved_answer'] = 'shared/audit'
+owner['failed_job'] = 'shared/audit'
 calls = {f: [c.split(' ')[0] for c in v['calls_services']] for f, v in FEATURES.items()}
 def reach(f, seen=None):
     seen = set() if seen is None else seen
@@ -48,7 +52,7 @@ for p, v in o['paths'].items():
     for m, op in v.items():
         if m in ('get','post','put','patch','delete'):
             ops.setdefault(op.get('tags',['?'])[0], []).append((m.upper(), p, op))
-cm = list(csv.DictReader(open(ROOT / 'design/db/coverage/crud-matrix.csv')))
+cm = list(rt.rows(ROOT / 'design/db/coverage/crud-matrix.json'))
 TABLES = [c for c in cm[0] if c not in ('feature_id','feature','build_order','page','note')]
 BYID = {r['feature_id']: r for r in cm}
 
@@ -64,7 +68,7 @@ def owned_schema_text(spec):
     out = collections.defaultdict(str)
     for f_, users in refs.items():
         if len(users) == 1:
-            out[next(iter(users))] += ' ' + (ROOT / 'contracts/schemas' / f_).read_text()
+            out[next(iter(users))] += ' ' + rt.text(ROOT / 'contracts/schemas' / f_)
     return out
 
 OWN = owned_schema_text(o)
@@ -118,8 +122,8 @@ def gateway(tag, p, op):
 
 def hdr(i, kind, title, stage):
     return {"id": i, "kind": kind, "title": title, "version": VER, "status": "draft", "stage": stage, "generated_by": "tools/be-design/gen_plans.py",
-            "sources": ["contracts/openapi.yaml v" + re.match(r'\d+\.\d+\.\d+', str(o['info']['version'])).group(), "design/db/coverage/crud-matrix.csv", "docs/planning/feature-inventory.html",
-                        "design/backend/layers/layers.json " + L['version']]}
+            "sources": ["contracts/openapi.yaml v" + re.match(r'\d+\.\d+\.\d+', str(o['info']['version'])).group(), "design/db/coverage/crud-matrix.json", "docs/planning/feature-inventory.html",
+                        "design/backend/layers/layers.json " + re.sub(r"-dev\.\d+", "", rt.rv.joined(L))]}
 
 route = hdr('backend_api_route_plan','backend_design_route_plan','API route plan — every operation, one section per feature', 2)
 route['rules'] = [
@@ -147,7 +151,7 @@ JOBS = [
  {"job": "Sync on the auto-fetch setting", "door": "maintenance/jobs.py", "calls": ["SyncService"], "writes_own": "— (no job_run row: the DB allows job_run only for rawDataClear and watchlistExpiry; this job writes job log lines — errors-and-logs job_logs)", "does": "never on app start (DS-05)"},
  {"job": "Update Check", "door": "maintenance/jobs.py", "calls": ["AboutService"], "writes_own": "— (no job_run row: the DB allows job_run only for rawDataClear and watchlistExpiry; this job writes job log lines — errors-and-logs job_logs)", "does": "once a day"},
  {"job": "Feedback Outbox retry", "door": "maintenance/jobs.py", "calls": ["FeedbackService"], "writes_own": "— (no job_run row: the DB allows job_run only for rawDataClear and watchlistExpiry; this job writes job log lines — errors-and-logs job_logs)", "does": "retry with backoff"},
- {"job": "First start", "door": "app.py start-up (composition root) → MaintenanceService", "calls": ["legacy import (features/maintenance/legacy_import.py: the old app's file, one transaction, before the migrations; FEAT-236 FR-003…FR-012)", "SyncService (seed the 17 Data Sources)", "SettingsService (default settings)", "AboutService (update_check row)"], "writes_own": "— (no job_run row: the DB allows job_run only for rawDataClear and watchlistExpiry; this job writes job log lines — errors-and-logs job_logs)", "does": "one-shot at first start, before the engine opens its port (FEAT-236)", "contract_door": "start-up door apps/backend/src/app.py (composition root) → MaintenanceService.first_start; not a scheduled job", "inputs": ["the engine settings (Settings.from_env: the data folder DKBT_DATA_DIR and the database path)", "files/bonds.db when it is there (the old app's file, opened read-only), a left-over bonds.new.db, legacy-bonds.db", "run date (injected clock)"], "output": "our database file with every old row that fits and the starting rows; one job_finished log event (jobType firstStart, a count per table and notBroughtOver; no ISIN, name or amount — FR-010, XC-4); then the nonce is made and the port opens", "errors": ["server error (the engine stops; no client is connected yet), each shown as the fault screen copy (spec §5 error path):", "step 1: the start environment lacks a value — Settings.from_env raises; startup_failed", "step 1: the files folder cannot be written — the settings check refuses it before the log or the database opens; startup_failed with the key DKBT_DATA_DIR, exit code 2", "step 2: a foreign file — files/bonds.db holds neither our id nor the old tables; no file is changed", "step 3: a disk or SQLite error while copying — the write raises; the old file is unchanged", "step 4: the count or paise check fails — rolled back; the old file is unchanged", "step 7: a migration fails — migrate.MigrationError; our file is unchanged (migrate rolls back)", "step 8: the port is taken — Waitress cannot bind", "no error: a row that does not fit stays in legacy-bonds.db and one Alert names it (FR-006, FR-007); a start killed between the two renames or before the old Google keys are removed is finished by the next start (steps 5, 6)"], "transaction": "the import: one write transaction over bonds.new.db with the count and paise check before COMMIT; the starting rows: data_source seed by INSERT … ON CONFLICT (source_code) DO NOTHING, app_settings and update_check by INSERT … WHERE NOT EXISTS inside BEGIN IMMEDIATE; no outside call", "side_effects": ["calls the legacy import, SyncService (seed the 17 Data Sources), SettingsService (default settings), AboutService (update_check row)", "files: deletes a left-over bonds.new.db, renames bonds.db to legacy-bonds.db and bonds.new.db to bonds.db (a second start finishes a half-done rename)", "removes every old Google key (gmail_*) from legacy-bonds.db with secure_delete and VACUUM", "writes one Alert per old row that does not fit (FR-006) and one per bought bond brought over as a Watchlist Entry for a missing detail (FR-007)", "one-shot at first start, before the engine opens its port (FEAT-236)"]}]  # FEAT-236 step 8: its own door, inputs, output, errors, transaction and side effects (spec §5)
+ {"job": "First start", "door": "app.py start-up (composition root) → MaintenanceService", "calls": ["legacy import (features/maintenance/legacy_import.py: the old app's file, one transaction, before the migrations; FEAT-236 FR-003…FR-012)", "SyncService (seed the 17 Data Sources)", "SettingsService (default settings)", "AboutService (update_check row)"], "writes_own": "— (no job_run row: the DB allows job_run only for rawDataClear and watchlistExpiry; this job writes job log lines — errors-and-logs job_logs)", "does": "one-shot at first start, before the engine opens its port (FEAT-236)", "contract_door": "start-up door apps/backend/src/app.py (composition root) → MaintenanceService.first_start; not a scheduled job", "inputs": ["the engine settings (Settings.from_env: the data folder DKBT_DATA_DIR and the database path)", "files/bonds.db when it is there (the old app's file, opened read-only), a left-over bonds.new.db, legacy-bonds.db", "run date (injected clock)"], "output": "our database file with every old row that fits and the starting rows; one job_finished log event (jobType firstStart, a count per table and notBroughtOver; no ISIN, name or amount — FR-010, XC-4); then the nonce is made and the port opens", "errors": ["server error (the engine stops; no client is connected yet), each shown as the fault screen copy (spec §5 error path):", "step 1: the start environment lacks a value — Settings.from_env raises; startup_failed", "step 1: the files folder cannot be written — the settings check refuses it before the log or the database opens; startup_failed with the key DKBT_DATA_DIR, exit code 2", "step 2: a foreign file — files/bonds.db holds neither our id nor the old tables; no file is changed", "step 3: a disk or SQLite error while copying — the write raises; the old file is unchanged", "step 4: the count or paise check fails — rolled back; the old file is unchanged", "step 7: a migration fails — migrate.MigrationError; our file is unchanged (migrate rolls back)", "step 8: the port is taken — the web server cannot bind", "no error: a row that does not fit stays in legacy-bonds.db and one Alert names it (FR-006, FR-007); a start killed between the two renames or before the old Google keys are removed is finished by the next start (steps 5, 6)"], "transaction": "the import: one write transaction over bonds.new.db with the count and paise check before COMMIT; the starting rows: data_source seed by INSERT … ON CONFLICT (source_code) DO NOTHING, app_settings and update_check by INSERT … WHERE NOT EXISTS inside BEGIN IMMEDIATE; no outside call", "side_effects": ["calls the legacy import, SyncService (seed the 17 Data Sources), SettingsService (default settings), AboutService (update_check row)", "files: deletes a left-over bonds.new.db, renames bonds.db to legacy-bonds.db and bonds.new.db to bonds.db (a second start finishes a half-done rename)", "removes every old Google key (gmail_*) from legacy-bonds.db with secure_delete and VACUUM", "writes one Alert per old row that does not fit (FR-006) and one per bought bond brought over as a Watchlist Entry for a missing detail (FR-007)", "one-shot at first start, before the engine opens its port (FEAT-236)"]}]  # FEAT-236 step 8: its own door, inputs, output, errors, transaction and side effects (spec §5)
 
 svc = hdr('backend_service_layer_plan','backend_design_service_plan','Service layer plan — functions, own tables, projections, called services and gateways per service', 1)
 svc['rules'] = [
@@ -171,7 +175,7 @@ svc['services'].append({"service": "MaintenanceService", "file": "apps/backend/s
     "calls_services": sorted({f"{cls(c)}Service" for c in calls['maintenance']} | {w for j in JOBS for c in j['calls'] for w in re.findall(r'[A-Z][a-z]+Service', c)}), "gateway": None})
 svc['engine_jobs'] = JOBS
 
-h = (ROOT / 'docs/planning/feature-inventory.html').read_text()
+h = rt.text(ROOT / 'docs/planning/feature-inventory.html')
 pages = collections.Counter()
 for r in re.findall(r'<tr>(.*?)</tr>', h, re.S)[1:]:
     c = [re.sub(r'\s+', ' ', H.unescape(re.sub('<[^>]+>', '', x))).strip() for x in re.findall(r'<td[^>]*>(.*?)</td>', r, re.S)]
@@ -199,9 +203,9 @@ if problems:
 out = {'api-route-plan.json': route, 'service-layer-plan.json': svc, 'feature-folder-map.json': fm}
 stale = []
 for name, doc in out.items():
-    text = json.dumps(doc, indent=2, ensure_ascii=False) + '\n'
+    text = json.dumps(rt.headed(D / name, doc), indent=2, ensure_ascii=False) + '\n'
     if '--check' in sys.argv:
-        if not (D / name).exists() or (D / name).read_text() != text: stale.append(name)
-    else: (D / name).write_text(text)
+        if not (D / name).exists() or rt.text(D / name) != text: stale.append(name)
+    else: rt.save(D / name, text)
 if '--check' in sys.argv: print('stale: ' + (', '.join(stale) or 'none')); sys.exit(1 if stale else 0)
 print('written:', ', '.join(out), '| operations', route['totals']['operations'], '| ownership problems 0')

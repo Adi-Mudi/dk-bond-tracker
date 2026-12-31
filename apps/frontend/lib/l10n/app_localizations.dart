@@ -1978,6 +1978,24 @@ abstract class AppLocalizations {
   /// **'Bond websites down. You see the bonds saved on this phone.'**
   String get syncNoAnswer;
 
+  /// Ledger: a Sync without NSE
+  ///
+  /// In en, this message translates to:
+  /// **'NSE did not answer. Liquidity is from {day}. Tap Sync again later.'**
+  String nseSilent(String day);
+
+  /// Ledger: a Sync without NSE, and no trading data on the phone
+  ///
+  /// In en, this message translates to:
+  /// **'NSE did not answer. Tap Sync again later.'**
+  String get nseSilentNoData;
+
+  /// Ledger: a button that comes later, under a Sync without NSE
+  ///
+  /// In en, this message translates to:
+  /// **'Report'**
+  String get report;
+
   /// Dark line after a tap on the copy sign
   ///
   /// In en, this message translates to:

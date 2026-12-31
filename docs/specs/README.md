@@ -4,24 +4,24 @@
 |---|---|
 | Template version | 1.0.0 · 2026-12-19 · PROVISIONAL (approved with the requirements baseline at step 4.3; final signature at step 6.2) |
 | Owner | the PM (Claude) keeps the template; the Developer approves every change to it |
-| Checklist | `tools/checklists/04_requirements/08_feature-spec.json` (once per project; this file is its output) |
+| Checklist | `tools/workshop-kit/checklists/04_requirements/08_feature-spec.json` (once per project; this file is its output) |
 | Scaffold | `python3 -B docs/reviews/requirements/gen_feature_spec.py FEAT-NNN` writes a new spec with the header and §11 filled from the locked sources |
 | Lint | `python3 -B docs/reviews/requirements/check_feature_specs.py` — 0 errors before any review |
 
-A feature of size S (column Size in `docs/planning/feature-inventory.csv`; limits in `tools/sequence/implementation-flow-checklist.json`, `sizeTiers`) has no spec: its criterion and its test stand in its issue and in its row of the traceability matrix (Developer 2026-12-26).
+A feature of size S (column Size in `docs/planning/feature-inventory.json`; limits in `tools/workshop-kit/sequence/implementation-flow-checklist.json`, `sizeTiers`) has no spec: its criterion and its test stand in its issue and in its row of the traceability matrix (Developer 2026-12-26).
 
 The small features of the Watchlist page share four short specs in `docs/planning/watchlist-*.md`, one for each group: criteria and test cases in tables, no 13 sections (order of 2026-12-27, FE-D-34). Each of their test cases has a test with its number, and each test its row; no check reads these four files yet.
 
-This folder holds one feature spec per feature, `docs/specs/FEAT-NNN.md`, read by people and by AI agents. A spec is written in the feature loop: after the Design Gate, before the feature's handoff checklist (requirements checklist 09) and before any code. A template change follows the same rule as any baseline change: a change request, a new template version, approval by the Developer.
+This folder holds one feature spec per feature, `docs/specs/FEAT-NNN.json`, read by people and by AI agents. A spec is written in the feature loop: after the Design Gate, before the feature's handoff checklist (requirements checklist 09) and before any code. A template change follows the same rule as any baseline change: a change request, a new template version, approval by the Developer.
 
 ## 1. Rules
 
-1. **One file per feature.** The file name is the feature code, `FEAT-NNN.md`, exactly as in `docs/planning/feature-inventory.csv` (the one registry of codes) and the traceability matrix. The name never changes.
+1. **One file per feature.** The file name is the feature code, `FEAT-NNN.md`, exactly as in `docs/planning/feature-inventory.json` (the one registry of codes) and the traceability matrix. The name never changes.
 2. **Codes are permanent.** A code is taken from the registry, never typed from memory. It never changes and is never reused. A dropped feature keeps its row and its spec with status Retired; its spec moves to `docs/archive/specs/`.
 3. **Code and title together.** Every place that names a feature writes the code and its plain title side by side (`FEAT-009 ISIN lookup + Fetch`). Other documents point to the spec by code; they never copy its goal or criteria.
 4. **The code travels.** The contract names the feature in `x-feature-ids` on each operation; test files carry the code in their name or first line; every commit that changes the feature names the code in its message.
 5. **Fixed structure.** The metadata header and the 13 body sections below, in this order, with these headings. A section that does not apply says "none" with the reason; no section is left out or empty.
-6. **Glossary words only.** Domain words are terms of `docs/planning/glossary.csv`. A new term is added to the glossary in the same change.
+6. **Glossary words only.** Domain words are terms of `docs/planning/glossary.json`. A new term is added to the glossary in the same change.
 7. **Linked, not copied.** Contract operations, tables, NFR, security, interface and constraint rows are named by their ID and linked; their text is not pasted into the spec.
 8. **No vague words.** The lint refuses the words in its `BANNED` list (for example fast, easy, user-friendly, appropriate, etc., TBD). Numbers carry units.
 9. **AI drafts are marked.** The header field "Drafted by" says when AI tools drafted the spec; the author checks every section before review.
@@ -29,6 +29,7 @@ This folder holds one feature spec per feature, `docs/specs/FEAT-NNN.md`, read b
 11. **Content hash.** The header carries the SHA-256 of the body (everything after the header table). The lint recomputes it, so an edit without a new version is caught.
 12. **System features** (no screen: jobs, the engine) name the system actor and the trigger in the user story instead of a user role.
 13. **Two reading tests in every review (§10).** Stranger test: a person who was in no planning talk reads the goal and can say when the feature is finished. Completeness test: a developer or agent who has never seen this codebase can build the feature from the spec and pass every criterion without asking a question. A spec that fails either test is not approved.
+14. **Base first, then code.** The first code of a feature comes in a later commit than the approval of its spec (Status Approved), and only while all ten areas of `docs/reviews/design-gate/design-gate.json`, the requirements and `docs/build/foundation.json` say Frozen. `config/scripts/check_tracking.py` refuses anything else and names what is missing. Features that had begun on 2026-12-31 stand in `docs/build/tracking-baseline.json` (Developer 2026-12-31).
 
 ## 2. Metadata header
 
@@ -76,12 +77,12 @@ A table with these rows, in this order:
 
 The scaffold reads only locked or living sources and never invents a value:
 
-- **Front end:** the page and board of the feature inventory; components and their states from `docs/planning/feature-component-map.csv` and `docs/planning/component-inventory.csv`.
-- **Contract:** the operations of the locked back-end coverage (`design/backend/inputs/coverage.csv`), with method, path and response codes read from `contracts/openapi.yaml`.
+- **Front end:** the page and board of the feature inventory; components and their states from `docs/planning/feature-component-map.json` and `docs/planning/component-inventory.json`.
+- **Contract:** the operations of the locked back-end coverage (`design/backend/inputs/coverage.json`), with method, path and response codes read from `contracts/openapi.yaml`.
 - **Database:** the tables and CRUD letters of the coverage, all in the locked schema `design/db/schema.sql`; a migration is "no" unless the feature adds a table or column.
 - **Back end:** the services of the coverage; every write is one transaction (NFR-CAP-002); every call passes the nonce guard (SEC-15) and the service rules.
-- **Privacy:** the personal-data columns of `design/db/governance/classification.csv` among the feature's tables.
-- **Domain entities:** the glossary term of each table in `design/db/coverage/entities.csv`.
+- **Privacy:** the personal-data columns of `design/db/governance/classification.json` among the feature's tables.
+- **Domain entities:** the glossary term of each table in `design/db/coverage/entities.json`.
 - **Observability:** `request_summary` for each operation, plus the gateway events when the feature calls outside (`design/backend/errors-logs/errors-detail.json` event catalog).
 - **Security, NFR, interface and constraint IDs:** by the rules `SEC_RULES`, `NFR_RULES`, `IR_RULES` and `DC_RULES` in the scaffold (for example: a feature that calls the public sources gets SEC-05, SEC-14, SEC-20, IR-003, DC-010, DC-019). The author checks every derived ID in pass 1 and may add one with a reason; the lint reports a derived ID that is missing.
 
@@ -94,10 +95,10 @@ The scaffold reads only locked or living sources and never invents a value:
 5. **Criteria that do not apply.** Copy and localisation, defaults, lists (sort, filters, page size, empty and end of list), notifications (trigger, recipient, content, opt-out), destructive actions (confirmation or undo) and system behaviour — each answered, or "none" with the reason.
 6. Criteria are written in pass 2, before any code of the feature exists (README rule 10).
 7. **Shape of one criterion** (functional and cross-cutting alike). One sentence with a named starting state, the actor in active voice and the action; each outcome after "then" is numbered (1), (2), … and is separately pass or fail; each outcome is something the owner sees or a tester measures. Numbers carry their unit and population (for example "within 30 seconds, for every Fetch"). No slash between words — write "and" or "or" (a slash inside quoted screen copy is kept as the screen shows it). No outcome is only a negative: a "no …" outcome sits beside a positive one.
-8. **Data line.** Every acceptance criterion (AC) ends with "Data:" and the data elements it reads or writes — the element ID of `design/db/coverage/data-requirements-inventory.csv`, the action (C, R, U or D) and the rule ID — or "none" with the reason; the §7 "Data per criterion" row of the criterion repeats that text exactly.
+8. **Data line.** Every acceptance criterion (AC) ends with "Data:" and the data elements it reads or writes — the element ID of `design/db/coverage/data-requirements-inventory.json`, the action (C, R, U or D) and the rule ID — or "none" with the reason; the §7 "Data per criterion" row of the criterion repeats that text exactly.
 
 9. **Classify before writing.** Can a test pass or fail on it? → functional (a requirement here). Does it carry a number or a quality word? → non-functional (the NFR document). Does it talk to something the app does not own? → interface (the contract and the interface inventory). Is it a forced limit? → constraint (the design-constraints registry). Still unsure → write it as functional and mark it "flagged for review" in §9.
-10. **Business rules** are not hidden in one screen: they live once in the global catalog (`design/db/coverage/business-rules.csv`, core data rules DBC-nn) and §4 lists the ones the feature obeys.
+10. **Business rules** are not hidden in one screen: they live once in the global catalog (`design/db/coverage/business-rules.json`, core data rules DBC-nn) and §4 lists the ones the feature obeys.
 
 ## 6. How to write §3 Edge cases
 
@@ -166,6 +167,6 @@ This section is the **review checklist** (template 1.0.0); every review record n
 11. **Boundaries:** §9 names what the builder must not touch, change or add.
 12. **Living document:** one owner keeps the spec current; it changes in the same pull request as the code; a divergence is fixed where it arose; a known-stale section carries `STALE since YYYY-MM-DD, owner NAME` until updated; a release, contract change, deprecation or screen rewrite triggers a review; before sign-off the spec is compared with the finished code.
 13. **Definition of Ready:** lint 0 errors; approved and locked; readiness Ready, or Conditionally ready with no condition that changes a criterion; open questions empty or deferred; the handoff checklist (requirements checklist 09) run for the feature with every item ticked or not applicable with a reason. The feature issue is then created from the approved version and names its lock record; AI agents build only from that locked version.
-14. **Measures:** defects traced to a spec gap are counted per release in the release record and fed back into this template; a defect that escaped because a handoff-checklist line was missing adds that line to `tools/checklists/04_requirements/09_handoff-checklist.json` with a new checklist version; time in review comes from the §10 dates, and the share of specs that pass review the first time is reported per release.
+14. **Measures:** defects traced to a spec gap are counted per release in the release record and fed back into this template; a defect that escaped because a handoff-checklist line was missing adds that line to `tools/workshop-kit/checklists/04_requirements/09_handoff-checklist.json` with a new checklist version; time in review comes from the §10 dates, and the share of specs that pass review the first time is reported per release.
 
 The lint checks the status words, the §10 parts, the readiness line, no NEEDS CLARIFICATION marker in an In review, Approved or Verified spec, and every STALE marker's date and owner.

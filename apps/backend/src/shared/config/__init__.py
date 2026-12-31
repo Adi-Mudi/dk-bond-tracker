@@ -4,8 +4,17 @@ import os
 from collections.abc import Mapping
 from dataclasses import dataclass
 from pathlib import Path
+from typing import Any
 
-BIND_HOST = "127.0.0.1"
+from backend.src.shared import packed
+
+_GIVEN = packed.read_json(packed.SOURCE / "shared/config/engine-settings.json")
+_SERVER = _GIVEN["server"]
+BIND_HOST: str = _SERVER["host"]
+SERVER_THREADS: int = _SERVER["threads"]
+SERVER_NAME: str | None = _SERVER["name"]
+MAX_BODY: int = _SERVER["most_body_bytes"]
+WEBSITES: Mapping[str, Any] = _GIVEN["websites"]
 LEVELS = ("DEBUG", "INFO", "WARNING", "ERROR", "CRITICAL")
 
 
@@ -15,6 +24,18 @@ class ConfigError(Exception):
     def __init__(self, key: str) -> None:
         super().__init__(f"setting {key} is missing or not allowed")
         self.key = key
+
+
+@dataclass(frozen=True)
+class Serving:
+    """How the port is served; `name` is what the answers tell about the server, None tells nothing."""
+
+    host: str = BIND_HOST
+    threads: int = SERVER_THREADS
+    name: str | None = SERVER_NAME
+    most_head: int = _SERVER["most_head_bytes"]
+    most_body: int = _SERVER["most_read_bytes"]
+    idle_s: int = _SERVER["idle_s"]
 
 
 @dataclass(frozen=True)
@@ -32,7 +53,7 @@ class Settings:
         folder = env.get("DKBT_DATA_DIR", "")
         if not folder or not os.path.isdir(folder) or not os.access(folder, os.W_OK):
             raise ConfigError("DKBT_DATA_DIR")
-        port = env.get("DKBT_PORT", "5000")
+        port = env.get("DKBT_PORT", str(_SERVER["port"]))
         if not (port.isascii() and port.isdigit() and 1024 <= int(port) <= 65535):
             raise ConfigError("DKBT_PORT")
         build = env.get("DKBT_BUILD", "release")

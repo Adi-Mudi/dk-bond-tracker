@@ -9,21 +9,32 @@ import pytest
 APPS = Path(__file__).resolve().parents[2]
 sys.path[:0] = [str(APPS), str(APPS.parent / "tools/db-changelog")]
 
+from backend.src.features.sync import round as rounds
 from backend.src.features.sync.gateways import client
 from backend.src.features.sync.market import Market
 from backend.src.shared import logging as log
 
 MEASURED = pytest.StashKey[list[str]]()
 LOCAL = ("127.0.0.1", "localhost", "::1", "", None)
+WAYS_OUT = {  # each signal of Python, and where it holds the other computer
+    "socket.getaddrinfo": 0,
+    "socket.gethostbyname": 0,
+    "socket.gethostbyaddr": 0,
+    "socket.getnameinfo": 0,
+    "socket.connect": 1,
+    "socket.sendto": 1,
+    "socket.sendmsg": 1,
+}
 
 
 def no_real_website(event, args):
-    if event == "socket.getaddrinfo":
-        host = args[0]
-    elif event == "socket.connect" and isinstance(args[1], tuple):
-        host = args[1][0]
-    else:
+    if event not in WAYS_OUT:
         return
+    host = args[WAYS_OUT[event]]
+    if isinstance(host, tuple):
+        host = host[0]
+    elif event in ("socket.connect", "socket.sendto", "socket.sendmsg"):
+        return  # a socket file of this computer, or no address at all
     if (host.decode() if isinstance(host, bytes) else host) not in LOCAL:
         raise RuntimeError("a test may not call a real website")
 
@@ -50,7 +61,7 @@ def quick_waits(monkeypatch):
 @pytest.fixture(autouse=True)
 def no_market_days(monkeypatch):
     """Only the tests of the trading days read them; they start the reading by market_help.START."""
-    monkeypatch.setattr(Market, "start", lambda market: None)
+    monkeypatch.setattr(Market, "start", lambda *_: None)
 
 
 @pytest.fixture
@@ -78,3 +89,18 @@ def engine(tmp_path, monkeypatch):
 
     with running(tmp_path, monkeypatch) as one:
         yield one
+
+
+@pytest.fixture
+def clock(monkeypatch):
+    """The waiting time of the Sync without waiting."""
+
+    class Clock:
+        at = 1000.0
+
+        def monotonic(self):
+            return self.at
+
+    one = Clock()
+    monkeypatch.setattr(rounds, "time", one)
+    return one

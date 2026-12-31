@@ -1,0 +1,23 @@
+{
+ "$schema": "tools/records/document.schema.json",
+ "id": "operations-vulnerabilities-trace-a-weak-library",
+ "title": "Trace a weak library",
+ "version": "1.0.0",
+ "versionStage": "dev.2",
+ "versionNote": "owner-without-a-false-signature",
+ "status": "in use",
+ "owner": "Claude (tech lead)",
+ "updatedOn": "2026-12-31",
+ "blocks": [
+  {"heading": "Trace a weak library", "level": 1},
+  {"text": "Use this page when a new critical weakness of a library is announced. The answer must be there **within 4 hours**."},
+  {"steps": [
+   {"point": ["**Which versions of the app hold it?** Run", "`python3 -B config/scripts/find_library.py NAME` or, for one version of the library, `… NAME VERSION`.", "It searches the parts list (SBOM) beside every published version and names each one that holds the library. A line", "`NOT SEARCHED` means the answer is not complete: look at that version by hand."]},
+   {"point": ["**Is our code hit?** Read the advisory: is the weak function used, and can it be reached from the internet?", "The engine listens only inside the phone. Write the answer down, also when it is \"no\"."]},
+   "**Not hit:** add a `not_affected` statement to `vex` in `docs/security/supply-chain.json` with the reason.",
+   {"point": ["**Hit:** open a private advisory on GitHub, repair within the times of `SECURITY.md`, publish a new version, and", "name the affected versions in the advisory."]},
+   "**Afterwards:** keep a note in `docs/operations/incidents/` (form: `incident-note.json`) with the times of steps 1 to 4."
+  ]},
+  {"text": "The daily check `release-watch` looks at the last three published versions by itself. This page is for all of them."}
+ ]
+}

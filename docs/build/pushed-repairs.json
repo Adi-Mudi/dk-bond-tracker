@@ -1,0 +1,57 @@
+{
+ "id": "pushed-repairs",
+ "title": "Pushed repairs whose test does not show the mistake",
+ "version": "0.1.0",
+ "versionStage": "dev.3",
+ "versionNote": "the-fifth-and-last-name",
+ "status": "approved",
+ "approvals": [{"role": "Developer", "name": "Adi-Mudi", "date": "2026-12-31"}],
+ "owner": "Claude (tech lead); approved by the Developer",
+ "updatedOn": "2026-12-31",
+ "rule": "A repair brings a test that fails before it and passes on it. These five commits were pushed before that was seen, and a pushed commit cannot be changed. The list never grows: a sixth line fails tests/integration/test_red_first.py.",
+ "approved": "Developer, 2026-12-31: the first four by number 4 of docs/reviews/kit-audit/report-01.html, the fifth by their yes at 07:56",
+ "commits": [
+  {
+   "commit": "9c088239683f1770a14d7a768b77bafbc7341760",
+   "checks": [
+    "app"
+   ],
+   "day": "2026-12-31",
+   "reason": "Its own tests are in Python and were red before. In the app it only gave two tests clearer names."
+  },
+  {
+   "commit": "e4afbc27bda09eb1b1c8d2760dbb062b8058b374",
+   "checks": [
+    "app"
+   ],
+   "day": "2026-12-31",
+   "reason": "Its app test starts the engine, and the clean copy of the check had no Python for it. The test shows no mistake of the old code."
+  },
+  {
+   "commit": "c663299ace237103dc85951d782bce08a050d0a9",
+   "checks": [
+    "python",
+    "app",
+    "tracking"
+   ],
+   "day": "2026-12-31",
+   "reason": "It added the checksums for Gradle 9.9.4 and changed no test. The test came in a later commit."
+  },
+  {
+   "commit": "061579fc49ce06d5f7f1af8a24abc54f1ecb953f",
+   "checks": [
+    "python"
+   ],
+   "day": "2026-12-31",
+   "reason": "The search for given-up parts now reads the version catalog, and no test showed that mistake. The commit only corrected three test files that were wrong themselves."
+  },
+  {
+   "commit": "cbc06212343243ce77a5766052a57f14913ae9ae",
+   "checks": [
+    "app"
+   ],
+   "day": "2026-12-31",
+   "reason": "One of its three new app tests compared a list in a way that is always false, so it was red on the repair too. The next commit, 8f5e8fbdf, mended it, but asks in the same test for something that only 8f5e8fbdf brought. All three tests are green today."
+  }
+ ]
+}

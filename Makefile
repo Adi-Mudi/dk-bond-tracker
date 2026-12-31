@@ -12,14 +12,14 @@ C := --config apps/backend/pyproject.toml
 setup:   ## check the tools and install the locked packages
 	bash config/scripts/setup.sh
 run:     ## run the engine on this computer
-	bash config/scripts/run.sh
+	VENV=$(VENV) bash config/scripts/run.sh
 test:    ## all tests: engine, repository, app; the full log stays in tmp/test-logs/
 	@bash config/scripts/with_log.sh engine $(PY) -m pytest -v tests apps/backend/tests
 	@bash config/scripts/with_log.sh app bash -c '$(APP_TEST) --reporter expanded'
 coverage: coverage-engine coverage-app coverage-check   ## at least 80% of the lines changed since feat are tested
-coverage-engine:   ## part 1: every engine test, with the list of tested lines
+coverage-engine:   ## part 1: every engine test, with the list of tested lines; a test that waits 2 minutes shows where
 	mkdir -p tmp
-	COVERAGE_FILE=tmp/.coverage $(PY) -m pytest -q --durations=25 apps/backend/tests --cov=apps/backend/src --cov-report=json:tmp/engine-coverage.json --cov-report=
+	COVERAGE_FILE=tmp/.coverage $(PY) -m pytest -q --durations=25 -o faulthandler_timeout=120 apps/backend/tests --cov=apps/backend/src --cov-report=json:tmp/engine-coverage.json --cov-report=
 coverage-app:   ## part 2: every app test, with the list of tested lines
 	mkdir -p tmp
 	$(APP_TEST) --concurrency=$$(nproc) --coverage --coverage-path=../../tmp/app-coverage.info
@@ -42,6 +42,13 @@ lint:    ## code rules, layer rules and import rules
 	$(PY) config/scripts/gen_layer_rules.py --check
 	cd apps && PYTHONPATH=. $(VENV)/bin/lint-imports --config backend/.importlinter.ini --no-logo --no-cache
 	bash config/scripts/check_flutter_imports.sh
+	$(PY) config/scripts/check_contract_lists.py
+	$(PY) config/scripts/check_sql.py
+	$(PY) config/scripts/check_table_owners.py
+	$(PY) config/scripts/check_nodes.py
+	$(PY) config/scripts/check_wrappers.py
+	$(PY) config/scripts/check_time_plan.py
+	$(PY) config/scripts/gen_app_settings.py --check
 	$(PY) config/scripts/gen_theme.py --check
 	$(PY) config/scripts/gen_api_client.py --check
 	$(PY) config/scripts/gen_request_checks.py --check
@@ -51,14 +58,33 @@ format:  ## write the standard code format
 	$(VENV)/bin/ruff format $(C) apps/backend config/scripts
 	cd apps/frontend && dart format lib test
 	$(PY) config/scripts/gen_theme.py
+	$(PY) config/scripts/gen_app_settings.py
 	$(PY) config/scripts/gen_api_client.py
 	$(PY) config/scripts/gen_request_checks.py
 check:   ## records, locks, versions and folders
 	$(PY) tools/versioning/check_versions.py --base origin/feat
 	$(PY) tools/versioning/check_locks.py
 	$(PY) tools/stack/check_stack.py --lock
+	$(PY) tools/stack/check_library_changes.py
+	$(PY) design/architecture/adr/check_adrs.py --base origin/feat
+	$(PY) tools/stack/gen_library_marks.py --check
+	$(PY) tools/stack/gen_library_options.py --check
+	$(PY) tools/stack/gen_part_pages.py --check
 	$(PY) config/scripts/check_supply_chain.py
+	$(PY) config/scripts/check_origin.py
+	$(PY) config/scripts/check_records.py --rules
+	$(PY) config/scripts/check_product_audit.py --records
+	$(PY) config/scripts/check_closed_faults.py
+	$(PY) docs/reviews/requirements/gen_glossary.py --check
+	$(PY) tools/records/record_text.py pages --check
+	$(PY) tools/records/check_formats.py
+	$(PY) tools/records/check_forms.py
+	$(PY) tools/records/check_documents.py programs
+	$(PY) tools/records/check_documents.py words
+	bash config/scripts/security.sh links
+	$(PY) tools/records/document_list.py --check
 	$(PY) tools/build-plan/check_kit.py
+	$(PY) tools/build-plan/kit_audit.py check
 	$(PY) tools/build-plan/check_build_records.py
 	$(PY) tools/build-plan/check_feature_checklists.py
 	$(PY) docs/reviews/watchlist-order/check_order.py
@@ -80,4 +106,5 @@ sync:    ## after a merge: move the work branch straight to the new feat, withou
 	git push --quiet origin HEAD
 	git log -1 --oneline
 mock:    ## a stand-in engine that answers from the contract, on port 4010 (needs Node.js 24)
-	npx --yes @stoplight/prism-cli@5.16.0 mock contracts/openapi.yaml --host 127.0.0.1 --port 4010
+	npm_config_ignore_scripts=true npm ci --prefix config/settings/api-tools --no-audit --no-fund --silent
+	NODE_OPTIONS="--require $(CURDIR)/config/settings/api-tools/no-postman-names.cjs" config/settings/api-tools/node_modules/.bin/prism mock contracts/openapi.yaml --host 127.0.0.1 --port 4010

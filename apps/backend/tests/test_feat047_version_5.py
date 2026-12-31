@@ -30,12 +30,12 @@ def test_FEAT047_XC4_TC26_an_upgrade_keeps_every_row(before):
     file = folder / "bonds.db"
     Database(file, CHANGELOG).prepare()
     after = content(file)
-    assert (old, version(file)) in ((4, 5), (3, 5), (2, 5))
+    assert (old, version(file)) in ((4, 7), (3, 7), (2, 7))
     for table, kept in rows.items():
         now = [{name: row[name] for name in kept[0]} for row in after[table]] if kept else after[table]
         assert now == kept, table
     assert {row["changes_seen_at"] for row in after["bond_instrument"]} == {None}
-    copy = folder / "bonds.before-v5.db"
+    copy = folder / "bonds.before-v7.db"
     assert (version(copy), content(copy)) == (old, rows)
 
 
@@ -85,13 +85,13 @@ def test_FEAT047_XC4_TC53_500_bonds_and_10000_payments_upgrade_in_time(tmp_path,
     took = time.perf_counter() - began
     after = content(file)
     measured(f"upgrade 2 to {version(file)}, 500 bonds, 10,000 payments: {took:.2f} s with the safety copy")
-    assert version(file) == 5
+    assert version(file) == 7
     for table, kept in rows.items():
         now = [{name: row[name] for name in kept[0]} for row in after[table]] if kept else after[table]
         assert now == kept, table
     with closing(sqlite3.connect(file)) as conn:
         assert conn.execute("PRAGMA quick_check").fetchone()[0] == "ok"
         assert conn.execute("PRAGMA foreign_key_check").fetchall() == []
-    copy = tmp_path / "bonds.before-v5.db"
+    copy = tmp_path / "bonds.before-v7.db"
     assert (version(copy), content(copy) == rows) == (2, True)
     assert took < LONGEST_UPGRADE_S

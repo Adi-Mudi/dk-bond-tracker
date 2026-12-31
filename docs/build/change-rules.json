@@ -1,0 +1,685 @@
+{
+ "id": "change-rules",
+ "title": "This code changes, so this record changes in the same pull request",
+ "version": "0.1.0",
+ "versionStage": "dev.11",
+ "versionNote": "owner-without-a-false-signature",
+ "status": "in use",
+ "date": "2026-12-30",
+ "owner": "Claude (tech lead)",
+ "rule": "config/scripts/check_records.py reads this file. In a path, * stands for any text, also for folders. \"records\" is a list of groups: each group needs one changed file. In a group with \"holds\", a changed line of the file must fit these words. In a group with \"numbers\", a changed line of that file must hold such a number, so a criterion or a test case really changed; it must be one of the feature that the commits name. New code folders get their row here in the same pull request.",
+ "first_pull_request": 560,
+ "reasons": {
+  "no visible change": "the code is written better and the app does the same; its old tests are not changed, and no commit is a feat",
+  "tests only": "0 files of the app, the engine, the contract, the database or the settings changed",
+  "build or pipeline only": "the same, and the app that is built stays the same",
+  "record typo only": "only words of records changed"
+ },
+ "reason_form": "In the text of the pull request: \"Records: none, tests only, read at 1a2b3c4\", and the label no-docs on it. The last part is the newest commit; after a new push it is written again.",
+ "production": [
+  "apps/*",
+  "config/scripts/build_android.sh",
+  "contracts/openapi.yaml",
+  "contracts/paths/*",
+  "contracts/schemas/*",
+  "contracts/shared/*",
+  "db/on-device/*",
+  "config/settings/*"
+ ],
+ "not_in_the_app": [
+  "apps/backend/tests/*",
+  "apps/frontend/test/*",
+  "apps/frontend/integration_test/*",
+  "apps/frontend/android/app/src/androidTest/*",
+  "apps/*README.md",
+  "apps/backend/.env.example",
+  "apps/backend/.importlinter*.ini",
+  "apps/backend/run_dev.py",
+  "apps/backend/requirements-dev.*",
+  "apps/frontend/.gitignore",
+  "apps/frontend/.metadata",
+  "apps/frontend/analysis_options.yaml",
+  "apps/frontend/dart_test.yaml",
+  "config/settings/api-tools/*",
+  "config/settings/security/*"
+ ],
+ "code": [
+  "apps/backend/src/*",
+  "apps/frontend/lib/*",
+  "apps/frontend/android/*",
+  "apps/frontend/assets/*",
+  "db/on-device/*",
+  "config/scripts/*",
+  "config/settings/*",
+  ".github/workflows/*",
+  "contracts/openapi.yaml",
+  "contracts/paths/*",
+  "contracts/schemas/*",
+  "contracts/shared/*"
+ ],
+ "rules": [
+  {
+   "id": "guide",
+   "what": "what the owner sees or reads",
+   "when": [
+    "apps/frontend/lib/features/*/presentation/*",
+    "apps/frontend/lib/core/widgets/*",
+    "apps/frontend/lib/l10n/*"
+   ],
+   "records": [
+    {
+     "one_of": [
+      "docs/user/*"
+     ]
+    },
+    {
+     "one_of": [
+      "docs/specs/FEAT-*.json",
+      "docs/planning/feature-inventory.json"
+     ],
+     "numbers": "\\b(?:FR|AC|XC|TC)-\\d+|^[+-]\\s*\\[\"FEAT-\\d{3}\""
+    }
+   ],
+   "why": "the user guide describes this app (when its words are still right, its line \"Last checked\" gets the day), and the criterion or the test case says what the owner sees; the release note is made from the feat, fix or perf commit"
+  },
+  {
+   "id": "screen",
+   "what": "a page or a part of a page",
+   "when": [
+    "apps/frontend/lib/features/*/presentation/pages/*",
+    "apps/frontend/lib/features/*/presentation/widgets/*",
+    "apps/frontend/lib/core/widgets/*",
+    "apps/frontend/lib/core/theme/*",
+    "apps/frontend/assets/*"
+   ],
+   "records": [
+    {
+     "one_of": [
+      "design/frontend/*",
+      "docs/planning/watchlist-*.json"
+     ]
+    },
+    {
+     "one_of": [
+      "docs/planning/component-inventory.json"
+     ]
+    },
+    {
+     "one_of": [
+      "docs/specs/FEAT-*.json",
+      "docs/planning/feature-inventory.json"
+     ],
+     "numbers": "\\b(?:FR|AC|XC|TC)-\\d+|^[+-]\\s*\\[\"FEAT-\\d{3}\""
+    }
+   ],
+   "why": "the design page, the list of components, and the criterion or the test case of the feature"
+  },
+  {
+   "id": "app-rule",
+   "what": "a rule or a state inside the app",
+   "when": [
+    "apps/frontend/lib/features/*/domain/*",
+    "apps/frontend/lib/features/*/data/*",
+    "apps/frontend/lib/features/*/presentation/state/*",
+    "apps/frontend/lib/core/utils/*",
+    "apps/frontend/lib/core/router/*",
+    "apps/frontend/lib/main.dart",
+    "apps/frontend/lib/core/network/*.dart"
+   ],
+   "records": [
+    {
+     "one_of": [
+      "docs/specs/FEAT-*.json",
+      "docs/planning/feature-inventory.json"
+     ],
+     "numbers": "\\b(?:FR|AC|XC|TC)-\\d+|^[+-]\\s*\\[\"FEAT-\\d{3}\""
+    }
+   ],
+   "why": "the criterion or the test case of the feature: a changed line with its number (FR, AC, XC, TC), or the row of a small feature"
+  },
+  {
+   "id": "engine-rule",
+   "what": "a rule of the engine",
+   "when": [
+    "apps/backend/src/features/*",
+    "apps/backend/src/shared/brokers.py",
+    "apps/backend/src/shared/ids.py",
+    "apps/backend/src/shared/texts.py"
+   ],
+   "records": [
+    {
+     "one_of": [
+      "docs/specs/FEAT-*.json",
+      "docs/planning/feature-inventory.json"
+     ],
+     "numbers": "\\b(?:FR|AC|XC|TC)-\\d+|^[+-]\\s*\\[\"FEAT-\\d{3}\""
+    }
+   ],
+   "why": "the criterion or the test case of the feature: a changed line with its number (FR, AC, XC, TC), or the row of a small feature"
+  },
+  {
+   "id": "engine-shared",
+   "what": "a shared part of the engine",
+   "when": [
+    "apps/backend/src/app.py",
+    "apps/backend/src/main.py",
+    "apps/backend/src/__init__.py",
+    "apps/backend/src/shared/__init__.py",
+    "apps/backend/src/README.md",
+    "apps/backend/src/shared/README.md",
+    "apps/backend/src/shared/db/*",
+    "apps/backend/src/shared/jobs.py",
+    "apps/backend/src/shared/packed.py",
+    "apps/backend/src/shared/health/*",
+    "apps/backend/src/shared/logging/*",
+    "apps/backend/src/shared/metrics/*",
+    "apps/backend/src/shared/http/*",
+    "apps/backend/src/shared/web*.py"
+   ],
+   "records": [
+    {
+     "one_of": [
+      "design/backend/*",
+      "observability/*",
+      "docs/adr/*",
+      "docs/specs/FEAT-*.json"
+     ]
+    }
+   ],
+   "why": "the back-end design, a decision or the criterion of the feature"
+  },
+  {
+   "id": "contract",
+   "what": "an operation or a field of the contract",
+   "when": [
+    "contracts/openapi.yaml",
+    "contracts/paths/*",
+    "contracts/schemas/*",
+    "contracts/shared/*"
+   ],
+   "records": [
+    {
+     "one_of": [
+      "contracts/changelog.json"
+     ]
+    },
+    {
+     "one_of": [
+      "contracts/CHANGELOG.md"
+     ]
+    }
+   ],
+   "why": "both change lists of the contract; a field that goes away is first marked deprecated with its last day"
+  },
+  {
+   "id": "contract-client",
+   "what": "the parts written from the contract",
+   "when": [
+    "apps/frontend/lib/core/network/generated/*",
+    "apps/backend/src/shared/http/contract.py"
+   ],
+   "records": [
+    {
+     "one_of": [
+      "contracts/openapi.yaml",
+      "contracts/paths/*",
+      "contracts/schemas/*",
+      "design/backend/*",
+      "config/scripts/gen_api_client.py",
+      "config/scripts/gen_request_checks.py"
+     ]
+    }
+   ],
+   "why": "the contract, or the program that writes them"
+  },
+  {
+   "id": "database",
+   "what": "a table or a column",
+   "when": [
+    "db/on-device/v*",
+    "db/on-device/db.changelog-master.yaml"
+   ],
+   "records": [
+    {
+     "one_of": [
+      "design/db/erd/logical_erd.json"
+     ]
+    },
+    {
+     "one_of": [
+      "design/db/erd/physical_erd.json"
+     ]
+    },
+    {
+     "one_of": [
+      "design/db/schema.sql"
+     ]
+    }
+   ],
+   "why": "the logical and the physical DrawDB picture and the schema"
+  },
+  {
+   "id": "database-settings",
+   "what": "a setting of the database connection",
+   "when": [
+    "db/on-device/connection_pragmas.sql"
+   ],
+   "records": [
+    {
+     "one_of": [
+      "design/db/*"
+     ]
+    }
+   ],
+   "why": "the physical design explains each setting"
+  },
+  {
+   "id": "error-codes",
+   "what": "an error code or its sentence",
+   "when": [
+    "apps/backend/src/shared/errors/*",
+    "apps/backend/src/shared/http/errors.py",
+    "apps/frontend/lib/features/*/data/repositories/engine_words.dart"
+   ],
+   "records": [
+    {
+     "one_of": [
+      "contracts/errors.json"
+     ]
+    },
+    {
+     "one_of": [
+      "apps/frontend/lib/l10n/*",
+      "apps/frontend/lib/features/*/data/repositories/engine_words.dart"
+     ]
+    }
+   ],
+   "why": "the list of error codes and the sentence the owner reads"
+  },
+  {
+   "id": "events",
+   "what": "an event of the log, or a job that starts",
+   "when": [
+    "apps/backend/src/*.py"
+   ],
+   "lines": "log\\.event\\(\\s*\\\"\\w+\\\"|threading\\.Thread\\(|(?<!class )\\bJob\\(",
+   "records": [
+    {
+     "one_of": [
+      "design/backend/errors-logs/errors-detail.json",
+      "design/backend/async-jobs/*"
+     ]
+    }
+   ],
+   "why": "the list of events and jobs; read only when a changed line writes a new or another event, or starts a job"
+  },
+  {
+   "id": "settings",
+   "what": "a setting",
+   "when": [
+    "config/settings/*",
+    "apps/frontend/lib/core/constants/*"
+   ],
+   "records": [
+    {
+     "one_of": [
+      "config/README.md",
+      "config/env/README.md",
+      "docs/planning/interface-requirements.json",
+      "docs/planning/security-requirements.json",
+      "docs/security/supply-chain.json",
+      "design/backend/settings.json",
+      "design/backend/runtime-config/*",
+      "design/frontend/tokens.json",
+      "docs/stack/lock-record.json"
+     ]
+    }
+   ],
+   "why": "the page that explains the setting; a removed setting leaves both"
+  },
+  {
+   "id": "start-settings",
+   "what": "a setting of the start environment",
+   "when": [
+    "apps/backend/src/shared/config/*"
+   ],
+   "records": [
+    {
+     "one_of": [
+      "design/backend/settings.json"
+     ]
+    },
+    {
+     "one_of": [
+      "apps/backend/.env.example"
+     ]
+    }
+   ],
+   "why": "the list of settings and the example file; a removed setting leaves both"
+  },
+  {
+   "id": "websites",
+   "what": "a bond website: its address, rate, limits or fields",
+   "when": [
+    "apps/backend/src/features/sync/gateways/*.json"
+   ],
+   "records": [
+    {
+     "one_of": [
+      "docs/planning/interface-requirements.json",
+      "design/integration/*"
+     ]
+    },
+    {
+     "one_of": [
+      "contracts/third_party_contract.json",
+      "contracts/catalog.json"
+     ]
+    }
+   ],
+   "why": "the list of outside systems and the catalogue of the contracts"
+  },
+  {
+   "id": "access-nonce",
+   "what": "the secret key between the app and its engine",
+   "when": [
+    "apps/backend/src/shared/http/nonce.py"
+   ],
+   "records": [
+    {
+     "one_of": [
+      "design/security/roles.json",
+      "design/security/security-design.json",
+      "docs/planning/security-requirements.json"
+     ]
+    },
+    {
+     "one_of": [
+      "apps/backend/tests/test_engine_start.py",
+      "apps/backend/tests/test_feat118_every_door.py",
+      "apps/backend/tests/test_feat118_replays.py"
+     ],
+     "holds": "\\bauthRequired\\b|\\b401\\b"
+    }
+   ],
+   "why": "the access record, and a test that a call without the right key gets 401"
+  },
+  {
+   "id": "access-secrets",
+   "what": "the way of the engine to a secret",
+   "when": [
+    "apps/backend/src/shared/secrets/*"
+   ],
+   "records": [
+    {
+     "one_of": [
+      "design/security/roles.json",
+      "design/security/security-design.json",
+      "docs/planning/security-requirements.json"
+     ]
+    },
+    {
+     "one_of": [
+      "apps/backend/tests/test_secret_store.py"
+     ],
+     "holds": "(?i)refus|raises\\((SecretStoreUnavailable|ValueError)\\b"
+    }
+   ],
+   "why": "the access record, and a test of the secret store that a wrong question gets no secret"
+  },
+  {
+   "id": "access-store",
+   "what": "the store for secrets on the phone",
+   "when": [
+    "apps/frontend/lib/core/storage/secret_store.dart"
+   ],
+   "records": [
+    {
+     "one_of": [
+      "design/security/roles.json",
+      "design/security/security-design.json",
+      "docs/planning/security-requirements.json"
+     ]
+    },
+    {
+     "one_of": [
+      "apps/frontend/test/core/storage/secret_store_test.dart"
+     ],
+     "holds": "(?i)refus|cannot|left alone|'ok': false"
+    }
+   ],
+   "why": "the access record, and a test of the store that a wrong question gets no secret"
+  },
+  {
+   "id": "access-lock",
+   "what": "the lock of the app",
+   "when": [
+    "apps/frontend/lib/core/storage/phone_lock.dart",
+    "apps/frontend/lib/core/widgets/app_lock.dart"
+   ],
+   "records": [
+    {
+     "one_of": [
+      "design/security/roles.json",
+      "design/security/security-design.json",
+      "docs/planning/security-requirements.json"
+     ]
+    },
+    {
+     "one_of": [
+      "apps/frontend/test/core/widgets/app_lock_test.dart",
+      "apps/frontend/test/widget_test.dart",
+      "apps/frontend/integration_test/journeys_test.dart"
+     ],
+     "holds": "LockPage\\), findsOne|lock, findsOneWidget|page, findsNothing|private pages'\\), findsNothing|(lock|page)\\.evaluate|unlock\\(.*isFalse|stay hidden|never opens"
+    }
+   ],
+   "why": "the access record, and a test of the lock that the pages stay closed"
+  },
+  {
+   "id": "access-files",
+   "what": "the private folder and the error log of the app",
+   "when": [
+    "apps/frontend/lib/core/storage/app_folder.dart",
+    "apps/frontend/lib/core/storage/shell_log.dart"
+   ],
+   "records": [
+    {
+     "one_of": [
+      "design/security/roles.json",
+      "design/security/security-design.json",
+      "docs/planning/security-requirements.json"
+     ]
+    },
+    {
+     "one_of": [
+      "apps/frontend/test/core/storage/*"
+     ],
+     "holds": "(?i)refus|denied|private|secret"
+    }
+   ],
+   "why": "the access record, and a test that nothing private comes out"
+  },
+  {
+   "id": "access-android",
+   "what": "the permissions and open parts of the Android app",
+   "when": [
+    "apps/frontend/android/app/src/*"
+   ],
+   "records": [
+    {
+     "one_of": [
+      "design/security/roles.json",
+      "design/security/security-design.json",
+      "docs/planning/security-requirements.json"
+     ]
+    },
+    {
+     "one_of": [
+      "tests/integration/test_built_app.py",
+      "tests/integration/test_contract_lists.py"
+     ],
+     "holds": "permission .* is in the app|uses-permission|exported|[cC]leartext"
+    }
+   ],
+   "why": "the access record, and a test that a permission or part too many is refused"
+  },
+  {
+   "id": "android-build",
+   "what": "the Android build",
+   "when": [
+    "apps/frontend/android/*",
+    "apps/frontend/pubspec.yaml",
+    "apps/frontend/pubspec.lock",
+    "apps/backend/requirements*",
+    "apps/backend/pyproject.toml",
+    "apps/backend/constraints-android.txt",
+    "apps/backend/python-android.sha256",
+    "apps/frontend/.flutter-version",
+    "apps/frontend/l10n.yaml"
+   ],
+   "records": [
+    {
+     "one_of": [
+      "docs/stack/*",
+      "design/deployment/*",
+      "docs/adr/*"
+     ]
+    }
+   ],
+   "why": "the list of outside parts and their versions"
+  },
+  {
+   "id": "pipeline",
+   "what": "a job on GitHub",
+   "when": [
+    ".github/workflows/*",
+    ".github/dependabot.yml"
+   ],
+   "records": [
+    {
+     "one_of": [
+      "docs/source-policy.json",
+      "docs/release/*",
+      "design/deployment/*",
+      "config/scripts/README.md",
+      "docs/build/*"
+     ]
+    }
+   ],
+   "why": "the rules of the source, the release steps or the list of scripts"
+  },
+  {
+   "id": "scripts",
+   "what": "a check, a tool or a command",
+   "when": [
+    "config/scripts/*",
+    "Makefile",
+    "tools/records/*",
+    "tools/versioning/*",
+    "tools/stack/*",
+    "tools/build-plan/*"
+   ],
+   "records": [
+    {
+     "one_of": [
+      "config/scripts/README.md",
+      "docs/build/*",
+      "docs/stack/*",
+      "docs/source-policy.json",
+      "docs/onboarding/*",
+      "docs/release/*",
+      "AGENTS.md"
+     ]
+    }
+   ],
+   "why": "the list of scripts or the page that names the command"
+  },
+  {
+   "id": "architecture",
+   "what": "a choice of the architecture: layers, parts, outside systems",
+   "when": [
+    "apps/backend/.importlinter.all.ini",
+    "config/scripts/check_flutter_imports.sh",
+    "design/architecture/architecture-design.json",
+    "design/architecture/container-edges.json",
+    "design/architecture/context-partners.json"
+   ],
+   "records": [
+    {
+     "one_of": [
+      "docs/adr/*",
+      "design/architecture/adr/*",
+      "design/backend/adr/*",
+      "design/db/adr/*",
+      "observability/adr/*"
+     ]
+    }
+   ],
+   "why": "a decision record with its options"
+  },
+  {
+   "id": "alarm",
+   "what": "an alarm or a limit",
+   "when": [
+    "observability/alerts/*",
+    "observability/slo/*"
+   ],
+   "records": [
+    {
+     "one_of": [
+      "observability/runbooks/*"
+     ]
+    },
+    {
+     "one_of": [
+      "observability/observability-design.json",
+      "observability/telemetry-plan.json",
+      "observability/dashboards/*"
+     ]
+    }
+   ],
+   "why": "the steps to follow when it rings, and the page that shows its value"
+  },
+  {
+   "id": "words",
+   "what": "a word of the project",
+   "when": [
+    "docs/planning/glossary.json"
+   ],
+   "records": [
+    {
+     "one_of": [
+      "docs/planning/glossary.html"
+     ]
+    }
+   ],
+   "why": "both lists are written together; gen_glossary.py --check in make check stops a stale or wrong list"
+  }
+ ],
+ "without_a_rule": {
+  ".agents": "the guards of the AI helpers; changed only with the Developer's yes",
+  ".claude": "settings of the AI helpers; as above",
+  ".devcontainer": "the practice computer on GitHub",
+  "design": "records",
+  "docs": "records",
+  "contracts": "the contract files have the rule \"contract\"; the rest are records",
+  "db": "db/on-device has the rule \"database\"; the rest are records",
+  "generated": "nothing is stored there",
+  "legacy": "the old app, read only",
+  "observability": "alarms and limits have the rule \"alarm\"; the rest are records",
+  "tests": "tests of the repository",
+  "tools": "our own programs have the rule \"scripts\"; the kit is replaced as a whole"
+ },
+ "not_here": {
+  "feature flag": "the two switches DRIVE_BACKUP and DEBUG_TOOLS stand in design/backend/settings.json, rule \"start-settings\"",
+  "message queue": "none; the jobs of the engine write events, rule \"events\"",
+  "docs/security/access.json": "one owner, one role: the access rules stand in design/security/roles.json, rule \"access\""
+ },
+ "labels": {
+  "no-docs": "the pull request changes no record and gives one of the reasons",
+  "emergency": "the app is broken for the owner; the records come within 2 working days, the test within 5",
+  "standard-change": "approved before as a kind: only documents, tests and new versions of libraries"
+ },
+ "updatedOn": "2026-12-31"
+}

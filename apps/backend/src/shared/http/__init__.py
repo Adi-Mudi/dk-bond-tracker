@@ -4,17 +4,15 @@ import secrets
 import time
 from typing import Any
 
-from flask import Flask, Response, g, request
-from werkzeug.exceptions import MethodNotAllowed, NotAcceptable
-
 from backend.src.shared import logging as log
+from backend.src.shared.config import MAX_BODY
 from backend.src.shared.errors import AuthRequired
-from backend.src.shared.http.contract import check_query
+from backend.src.shared.http.contract import check_query, know_every_rule
 from backend.src.shared.http.errors import add_error_handler
 from backend.src.shared.http.nonce import matches
+from backend.src.shared.web import Flask, MethodNotAllowed, NotAcceptable, Response, g, request
 
 ALPHABET = "0123456789ABCDEFGHJKMNPQRSTVWXYZ"
-MAX_BODY = 64 * 1024
 ANSWERS = ("application/json", "application/problem+json")
 
 
@@ -34,6 +32,7 @@ def check_request() -> dict[str, Any]:
 
 
 def create_app(nonce: str) -> Flask:
+    know_every_rule()
     app = Flask("engine", static_folder=None)
     app.config["MAX_CONTENT_LENGTH"] = MAX_BODY
     app.config["PROVIDE_AUTOMATIC_OPTIONS"] = False

@@ -1,12 +1,12 @@
 # adr
 
-Project-level decisions. `0005` lists the tools the Developer fixed; `0006` to `0026` are written by `tools/stack/gen_decisions.py` from `docs/stack/decision-matrix.json`, so change the matrix and not the record.
+Project-level decisions. `0005` lists the tools the Developer fixed; the records with `generated_by` are written by `tools/stack/gen_decisions.py` from `docs/stack/decision-matrix.json`. An accepted decision is never rewritten: a change gets a new record, and the old one says which record replaced it. `design/architecture/adr/check_adrs.py --base origin/feat` compares this on every pull request.
 The three-digit files are older folder decisions; their numbers stay because other records cite them.
 
-- [`0001-folder-structure.md`](0001-folder-structure.md): ADR-0001: Folder structure tailoring (structure.json 1.0.0)
-- [`0002-stage-locks.md`](0002-stage-locks.md): ADR-0002: Stage lock states after the 2026-12-08 developer recheck
-- [`0003-test-tools.md`](0003-test-tools.md): ADR-0003: One test tool per level
-- [`0004-requirements-tool.md`](0004-requirements-tool.md): ADR-0004: Requirements live as JSON documents in the repository
+- [`0001-folder-structure.json`](0001-folder-structure.json): ADR-0001: Folder structure tailoring (structure.json 1.0.0)
+- [`0002-stage-locks.json`](0002-stage-locks.json): ADR-0002: Stage lock states after the 2026-12-08 developer recheck
+- [`0003-test-tools.json`](0003-test-tools.json): ADR-0003: One test tool per level
+- [`0004-requirements-tool.json`](0004-requirements-tool.json): ADR-0004: Requirements live as JSON documents in the repository
 - [`0005-fixed-tools.json`](0005-fixed-tools.json): Fixed tools: Flutter, Stitch, DrawDB, Liquibase
 - [`0006-back-end-framework.json`](0006-back-end-framework.json): Stack: back-end framework
 - [`0007-back-end-server.json`](0007-back-end-server.json): Stack: back-end server
@@ -41,6 +41,34 @@ The three-digit files are older folder decisions; their numbers stay because oth
 - [`0034-secret-store.json`](0034-secret-store.json): Stack: secret store
 - [`0035-ai-tools.json`](0035-ai-tools.json): AI tools: one builder and two auditors
 - [`0036-one-start-screen.json`](0036-one-start-screen.json): One start screen: the app opens at once and its pages load inside it
+- [`0037-five-old-decisions.json`](0037-five-old-decisions.json): Five decisions that we follow since the beginning
+- [`0038-architecture-drawings.json`](0038-architecture-drawings.json): Stack: architecture drawings
+- [`0039-own-request-check.json`](0039-own-request-check.json): Stack: request check against the contract
+- [`0040-signatures-of-tools.json`](0040-signatures-of-tools.json): Stack: signature check of syft
+- [`0041-link-check.json`](0041-link-check.json): Stack: link check of the documents
+- [`0042-update-bot-big-updates-alone.json`](0042-update-bot-big-updates-alone.json): Stack: package update bot, monthly, big updates alone
+- [`0043-android-version-catalog.json`](0043-android-version-catalog.json): The versions of the Android build stand in a version catalog
+- [`0044-no-right-to-left.json`](0044-no-right-to-left.json): The app is written from left to right only
+- [`0045-http-inside-the-phone.json`](0045-http-inside-the-phone.json): App and engine speak HTTP inside the phone
+- [`0046-other-options-of-seven-old-decisions.json`](0046-other-options-of-seven-old-decisions.json): The other options of seven old decisions
+- [`0047-python-test-runner.json`](0047-python-test-runner.json): Stack: Python test runner
+- [`0048-mutation-test.json`](0048-mutation-test.json): Stack: test of the tests (small planted changes)
+- [`0049-yaml-reader.json`](0049-yaml-reader.json): Stack: reader of YAML files
+- [`0050-import-rules.json`](0050-import-rules.json): Stack: rules who may import whom in the engine
+- [`0051-test-coverage.json`](0051-test-coverage.json): Stack: which lines the tests run
+- [`0052-no-internet-in-tests.json`](0052-no-internet-in-tests.json): Stack: no internet in the tests
+- [`0053-app-lint-rules.json`](0053-app-lint-rules.json): Stack: rules for the code of the app
+- [`0054-python-in-the-app.json`](0054-python-in-the-app.json): Stack: Python inside the app
+- [`0055-database-in-the-app.json`](0055-database-in-the-app.json): Stack: database inside the app
+- [`0056-database-changes.json`](0056-database-changes.json): Stack: tool for changes of the database
+- [`0057-other-options-of-two-database-decisions.json`](0057-other-options-of-two-database-decisions.json): The other options of two decisions about the database
+- [`0058-maintained-back-end-server.json`](0058-maintained-back-end-server.json): Stack: back-end server
+- [`0059-app-frame.json`](0059-app-frame.json): Stack: frame and language of the app
+- [`0060-database-drawing.json`](0060-database-drawing.json): Stack: drawing of the database
+- [`0061-screen-drawing.json`](0061-screen-drawing.json): Stack: drawing of the screens
+- [`0062-own-code-in-place-of-four-parts.json`](0062-own-code-in-place-of-four-parts.json): Own code in place of four parts of other people
+- [`0063-no-own-package-store.json`](0063-no-own-package-store.json): No own package store until the end of 2029
+- [`0064-no-own-copy-of-the-sources.json`](0064-no-own-copy-of-the-sources.json): No own copy of the sources until the end of 2028
 - [`003-planning-stage-tree.json`](003-planning-stage-tree.json): Docs planning-stage tree — README entry point, four living planning docs, per-feature specs, contracts
 - [`004-design-docs-folder.json`](004-design-docs-folder.json): Design documentation folder — community-researched structure for docs/design/
 - [`005-top-level-folders.json`](005-top-level-folders.json): Top-level contracts/, design/, db/ folders — developer target tree

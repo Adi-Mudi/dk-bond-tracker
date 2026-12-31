@@ -4,8 +4,9 @@ import 'dart:convert';
 import 'package:app/core/network/api_client.dart';
 import 'package:app/core/network/generated/engine_api.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:http/http.dart' as http;
-import 'package:http/testing.dart';
+import 'package:app/core/network/web_client.dart' as http;
+
+import 'web_double.dart';
 
 void main() {
   late List<http.Request> seen;
@@ -39,7 +40,8 @@ void main() {
 
   final synced = http.Response(
     '{"state":"synced","success":true,"lastFetched":null,"stale":false,"error":null,'
-    '"done":0,"total":0,"failed":0,"failure":null,"waitSeconds":0}',
+    '"done":0,"total":0,"failed":0,"failure":null,"waitSeconds":0,'
+    '"nseReading":false,"nseSilent":false,"latestTradingDay":null}',
     200,
     headers: {'etag': '"7"'},
   );
@@ -54,8 +56,8 @@ void main() {
   }
 
   test('a repeat uses the same key and waits longer each time', () async {
-    final answer = await api([null, null, synced]).triggerSync();
-    expect(answer.etag, '"7"');
+    final done = http.Response('', 204);
+    await api([null, null, done]).dismissAlert(alertId: 'a');
     final keys = seen.map((r) => r.headers['Idempotency-Key']).toSet();
     expect((seen.length, keys.length), (3, 1));
     expect(
@@ -75,9 +77,62 @@ void main() {
   });
 
   test('after three repeats the failure is given on', () async {
-    final e = await failure(api([null, null, null, null]).getSyncState());
+    final e = await failure(
+      api([null, null, null, null]).dismissAlert(alertId: 'a'),
+    );
     expect((e.problem, e.timedOut, seen.length), (null, false, 4));
   });
+
+  test(
+    'FEAT-009 TC-196: a call that asks a website is not repeated by the app',
+    () async {
+      for (final call in <Future<Object?> Function(EngineApi)>[
+        (e) => e.triggerSync(),
+        (e) => e.lookupIsin(isin: 'INE062A08413'),
+        (e) => e.refreshWatchlist(),
+      ]) {
+        final e = await failure(call(api([null])));
+        expect((e.problem, seen.length, pauses.length), (null, 1, 0));
+        expect(seen.single.persistentConnection, isFalse);
+      }
+    },
+  );
+
+  test(
+    'FEAT-009 TC-196: all tries together stay inside the time of the call',
+    () async {
+      await failure(api([null, null, null]).getSyncState());
+      expect(seen.length, 3);
+      final waited = pauses.fold(Duration.zero, (sum, one) => sum + one);
+      expect(waited, lessThan(Wait.read.limit));
+    },
+  );
+
+  testWidgets(
+    'FEAT-009 TC-196: a repeat waits only for the time that is left',
+    (tester) async {
+      var calls = 0;
+      final e = EngineApi(
+        ApiClient(
+          nonce: () => 'key',
+          pause: (_) async {},
+          client: MockClient((_) {
+            calls++;
+            return calls == 1
+                ? Future.error(http.ClientException('no'))
+                : Completer<http.Response>().future;
+          }),
+        ),
+      );
+      ApiFailure? got;
+      unawaited(failure(e.getSyncState()).then((f) => got = f));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 3500));
+      expect(got, isNull);
+      await tester.pump(const Duration(milliseconds: 600));
+      expect((got?.timedOut, calls), (true, 2));
+    },
+  );
 
   test('an error of the request is never repeated', () async {
     for (final (status, code) in [

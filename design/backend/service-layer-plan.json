@@ -2,15 +2,18 @@
   "id": "backend_service_layer_plan",
   "kind": "backend_design_service_plan",
   "title": "Service layer plan — functions, own tables, projections, called services and gateways per service",
-  "version": "2.5.0+sync-shows-what-changed",
+  "version": "2.8.0",
+  "versionNote": "records-kept-as-json",
+  "owner": "Claude (tech lead)",
+  "updatedOn": "2026-12-31",
   "status": "draft",
   "stage": 1,
   "generated_by": "tools/be-design/gen_plans.py",
   "sources": [
-    "contracts/openapi.yaml v0.7.0",
-    "design/db/coverage/crud-matrix.csv",
+    "contracts/openapi.yaml v0.8.0",
+    "design/db/coverage/crud-matrix.json",
     "docs/planning/feature-inventory.html",
-    "design/backend/layers/layers.json 2.4.0+last-look-at-a-bond"
+    "design/backend/layers/layers.json 2.6.4+owner-without-a-false-signature"
   ],
   "rules": [
     "A service is the only place for business rules; it never builds SQL and never opens a network connection itself.",
@@ -102,7 +105,8 @@
         "change_log": "shared audit recorder",
         "instrument_change": "SyncService (CD)",
         "market_day": "SyncService (CUD)",
-        "market_trade": "SyncService (CD)"
+        "market_trade": "SyncService (CD)",
+        "failed_job": "shared audit recorder"
       },
       "calls_services": [
         "SyncService",
@@ -142,7 +146,8 @@
         "fetch_run": "SyncService (C)",
         "source_snapshot": "SyncService (C)",
         "change_log": "shared audit recorder",
-        "instrument_change": "SyncService (C)"
+        "instrument_change": "SyncService (C)",
+        "saved_answer": "shared audit recorder"
       },
       "calls_services": [
         "SyncService",
@@ -295,7 +300,9 @@
         "market_trade": "via other features or jobs"
       },
       "reads_by_projection": [],
-      "writes_via_service": {},
+      "writes_via_service": {
+        "failed_job": "shared audit recorder"
+      },
       "calls_services": [],
       "gateway": "apps/backend/src/features/sync/gateways/ (one per Data Source)"
     },
@@ -471,7 +478,7 @@
         "step 3: a disk or SQLite error while copying — the write raises; the old file is unchanged",
         "step 4: the count or paise check fails — rolled back; the old file is unchanged",
         "step 7: a migration fails — migrate.MigrationError; our file is unchanged (migrate rolls back)",
-        "step 8: the port is taken — Waitress cannot bind",
+        "step 8: the port is taken — the web server cannot bind",
         "no error: a row that does not fit stays in legacy-bonds.db and one Alert names it (FR-006, FR-007); a start killed between the two renames or before the old Google keys are removed is finished by the next start (steps 5, 6)"
       ],
       "transaction": "the import: one write transaction over bonds.new.db with the count and paise check before COMMIT; the starting rows: data_source seed by INSERT … ON CONFLICT (source_code) DO NOTHING, app_settings and update_check by INSERT … WHERE NOT EXISTS inside BEGIN IMMEDIATE; no outside call",

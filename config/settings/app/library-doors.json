@@ -1,0 +1,67 @@
+{
+  "id": "library-doors",
+  "kind": "library_doors",
+  "title": "The one file that may import each outside library",
+  "version": "0.1.0",
+  "versionStage": "dev.5",
+  "versionNote": "own-code-in-place-of-four-parts",
+  "status": "in use",
+  "updatedOn": "2026-12-31",
+  "date": "2026-12-30",
+  "owner": "the Developer",
+  "rule": "config/scripts/check_wrappers.py stops a change that imports a library in another file; a new library gets its door here; a test uses the same doors, and test_doors names the one test file that puts something invented in the place of a library; tools are the libraries that only test; loads_by_name names the files of the engine that load code by a name, each with its reason, and no other file may",
+  "app": {
+    "own": [
+      "app",
+      "flutter"
+    ],
+    "doors": {
+      "crypto": "apps/frontend/lib/core/storage/shell_log.dart",
+      "flutter_riverpod": "apps/frontend/lib/core/utils/state.dart",
+      "flutter_secure_storage": "apps/frontend/lib/core/storage/secret_store.dart",
+      "go_router": "apps/frontend/lib/core/router/app_router.dart",
+      "http": "apps/frontend/lib/core/network/web_client.dart",
+      "intl": "apps/frontend/lib/core/utils/formats.dart",
+      "local_auth": "apps/frontend/lib/core/storage/phone_lock.dart",
+      "path_provider": "apps/frontend/lib/core/storage/app_folder.dart",
+      "serious_python": "apps/frontend/lib/core/network/python_engine.dart"
+    },
+    "tools": [
+      "flutter_test",
+      "integration_test"
+    ],
+    "test_doors": {
+      "flutter_secure_storage": "apps/frontend/test/core/storage/secret_store_test.dart",
+      "flutter_secure_storage_platform_interface": "apps/frontend/test/core/storage/secret_store_test.dart",
+      "http": "apps/frontend/test/core/network/web_double.dart"
+    }
+  },
+  "engine": {
+    "own": [
+      "backend",
+      "migrate"
+    ],
+    "doors": {
+      "certifi": "apps/backend/src/shared/web_client.py",
+      "flask": "apps/backend/src/shared/web.py",
+      "httpx": "apps/backend/src/shared/web_client.py",
+      "tornado": "apps/backend/src/shared/web_server.py",
+      "werkzeug": "apps/backend/src/shared/web.py"
+    },
+    "tools": [
+      "hypothesis",
+      "jsonschema",
+      "old_app",
+      "pytest",
+      "schemathesis",
+      "yaml"
+    ],
+    "test_doors": {
+      "httpx": "apps/backend/tests/web_double.py",
+      "werkzeug": "apps/backend/tests/request_double.py"
+    },
+    "loads_by_name": {
+      "apps/backend/src/features/sync/gateways/__init__.py": "loads our own two files of each website folder"
+    }
+  }
+}

@@ -1,12 +1,18 @@
 {
   "id": "backend-lock-s3-pass1-v0.10.0",
   "kind": "pass1_lock_record",
+  "lock_state": "Frozen",
   "standard": "IEEE 828-2012 baselines · EIA-649C",
   "checkpoint": "S3-L1-2.2, S3-L1-2.4",
   "subtab": "3 Backend Layers",
   "stage": 1,
   "pass": 1,
-  "version": "0.10.5+last-look-at-a-bond",
+  "version": "0.10.19",
+  "versionNote": "owner-without-a-false-signature",
+  "title": "Backend lock s3 pass1 v0.10.0",
+  "status": "in use",
+  "owner": "Claude (tech lead)",
+  "updatedOn": "2026-12-31",
   "supersedes": "design/backend/locks/s3-layers-pass1-v0.9.0.json (PROVISIONAL)",
   "change_request": {
     "id": "CR-BE-L-09",
@@ -17,7 +23,7 @@
   "records": [
     {
       "path": "design/backend/layers/layers.json",
-      "sha256": "4584a0db76049edb7cf67a3b56004deaacbaf81557451afafa6b1dc073d1b670"
+      "sha256": "ed384ea35d238157ba9ce25d65af993842a7db865c3db22647cf0f3839a090a8"
     },
     {
       "path": "design/backend/adr/0001-three-layers.json",
@@ -29,19 +35,19 @@
     },
     {
       "path": "design/backend/adr/0003-closed-layers-no-open-read-path.json",
-      "sha256": "a3a9b3749e843c853f9ba1e9884a1abe676c04b156cd019600b9b4d1a0c0e16b"
+      "sha256": "fcfba3dd88177ff5e47e32f40c4f8bbc496238316526fef135e46ac4564ba3df"
     },
     {
       "path": "design/backend/layers/pass1-walkthrough.json",
-      "sha256": "0381c26caebdb2b4fda09ef5c4e6429a1a24b5fbd8841d36c0c3b55132ccdb92"
+      "sha256": "abaeb6859f2b4e82fd0457eb91e242333e7b9131e18a447d0b8b57b3cbaf3dba"
     },
     {
       "path": "design/backend/feature-folder-map.json",
-      "sha256": "bf682d1897259ddbca0dd918c8364e14ee85224228303af9e7f6c09b1cfea6d2"
+      "sha256": "ab8acd9bc024096265daebbd4263c13c786d7dfc8d17d18c45976497b2dab44d"
     },
     {
       "path": "design/backend/service-layer-plan.json",
-      "sha256": "3db2509db3b8825ef6558cb51391beb8363d5a53180efa94a9a84a3867cdf0aa"
+      "sha256": "94b609d55ca710d5fa17929791b68bbbd8b00f6526b2787e00fc46b6a9d4efdf"
     }
   ],
   "approver": {
@@ -55,5 +61,56 @@
     "The SHA-256 values must match the files; check_locks.py --check verifies it on every commit of this lane."
   ],
   "hashed_on": "2026-12-23",
-  "refreshed": "2026-12-23: the hashes of feature-folder-map.json and service-layer-plan.json were refreshed inside CR-BE-L-09 after the audit rounds of FEAT-236 steps 8 and 9, before this record reached feat; no new record, because nothing was signed or merged in between; CR-024 and CR-API-19, 2026-12-23: twelve data websites instead of eleven (NSDL India Bond Info added first), the payment cycles quarterly and half-yearly, and the website named for each fact of a lookup (FEAT-009). Hashes refreshed in place; PROVISIONAL, recorded by Claude under the Developer's delegation and the Developer's \"Proceed.\"; final Developer signature at the end; CR-045 and CR-API-29, 2026-12-28: the watchlist feature owns the column watchlist_sort of app_settings, and sync is named as the owner of market_day and market_trade (in the code since CR-044). Hashes refreshed in place; PROVISIONAL, recorded by Claude under the Developer's delegation; CR-046 and CR-API-31, 2026-12-28: sync tells the watchlist feature what the websites changed and owns changes_seen_at of bond_instrument. Hashes refreshed in place; PROVISIONAL, recorded by Claude under the Developer's delegation"
+  "refreshed": "2026-12-23: the hashes of feature-folder-map.json and service-layer-plan.json were refreshed inside CR-BE-L-09 after the audit rounds of FEAT-236 steps 8 and 9, before this record reached feat; no new record, because nothing was signed or merged in between; CR-024 and CR-API-19, 2026-12-23: twelve data websites instead of eleven (NSDL India Bond Info added first), the payment cycles quarterly and half-yearly, and the website named for each fact of a lookup (FEAT-009). Hashes refreshed in place; PROVISIONAL, recorded by Claude under the Developer's delegation and the Developer's \"Proceed.\"; final Developer signature at the end; CR-045 and CR-API-29, 2026-12-28: the watchlist feature owns the column watchlist_sort of app_settings, and sync is named as the owner of market_day and market_trade (in the code since CR-044). Hashes refreshed in place; PROVISIONAL, recorded by Claude under the Developer's delegation; CR-046 and CR-API-31, 2026-12-28: sync tells the watchlist feature what the websites changed and owns changes_seen_at of bond_instrument. Hashes refreshed in place; PROVISIONAL, recorded by Claude under the Developer's delegation",
+  "changes": [
+    {
+      "date": "2026-12-30",
+      "id": "CR-AUDIT-13",
+      "class": "database version 6: one table is added, nothing is rebuilt",
+      "item": "kit audit, line 13 (CR-047): a save is stored together with its answer, so that a repeat after a stop saves nothing twice; DBC-53 and DBC-54 are new",
+      "approval": "the Developer, 2026-12-30 (line 13 approved); the renewed record PROVISIONAL"
+    },
+    {
+      "date": "2026-12-30",
+      "id": "CR-AUDIT-20",
+      "class": "database version 7: one table is added, nothing is rebuilt; no operation changed",
+      "item": "kit audit, line 20 (CR-049): Sync and the reading of the trading days start after the save, end by a lease and are kept when they fail; a kept answer stays the full 24 hours; DBC-55 is new",
+      "approval": "the Developer, 2026-12-30 (line 20 approved); the renewed record PROVISIONAL"
+    },
+    {
+      "date": "2026-12-31",
+      "id": "FEAT-118",
+      "class": "one writer for each table; no page changes",
+      "item": "Line 23 of the audit report: every file of the engine has its layer and every table its one place that writes it; repairs of line 21 and 22",
+      "approval": "PROVISIONAL: the Developer, 2026-12-30, \"Okay, update all\"; recorded by Claude under delegation"
+    },
+    {
+      "date": "2026-12-31",
+      "id": "KIT-AUDIT-23B",
+      "class": "correction (no behaviour change)",
+      "item": "Kit audit, line 23 after the look of the auditor: a shared table has an owner and named callers; controllers, schemas and rules cannot reach the database",
+      "approval": "PROVISIONAL: the Developer, 2026-12-30, \"Okay, update all\"; recorded by Claude under delegation"
+    },
+    {
+      "date": "2026-12-31",
+      "id": "issue-562",
+      "class": "PATCH",
+      "item": "issue 562: Tornado takes the place of Waitress; the contract names no product at this place",
+      "approval": "PROVISIONAL: the Developer, 2026-12-31 06:31, \"Server program - okay\"; recorded by Claude under delegation"
+    },
+    {
+      "date": "2026-12-31",
+      "id": "CR-API-33",
+      "class": "MINOR: three fields were added to the Sync answer, nothing was taken away",
+      "item": "CR-API-33 (FE-D-53, FEAT-047): a Sync without NSE says so: nseReading, nseSilent, latestTradingDay",
+      "approval": "PROVISIONAL: the Developer, 2026-12-31 06:38, the locked design of the yellow box; recorded by Claude under delegation"
+    },
+    {
+      "date": "2026-12-31",
+      "id": "FE-D-53-repair",
+      "class": "PATCH: repair after the look of the auditor",
+      "item": "FE-D-53, FEAT-047: a fault of the phone never ends the silence of NSE, and five trading days without a file are one",
+      "approval": "PROVISIONAL: the Developer, 2026-12-31 06:38, the locked design of the yellow box; recorded by Claude under delegation"
+    }
+  ]
 }

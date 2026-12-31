@@ -1,5 +1,6 @@
 import 'package:flutter/services.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import 'package:app/core/utils/state.dart';
 
 /// Opens the share window of Android; false when the phone could not.
 typedef PhoneShare = Future<bool> Function(Uint8List picture, String text);
@@ -16,4 +17,4 @@ Future<bool> shareByPhone(Uint8List picture, String text) async {
   }
 }
 
-final phoneShareProvider = Provider<PhoneShare>((ref) => shareByPhone);
+final phoneShareProvider = SharedProvider<PhoneShare>((ref) => shareByPhone);

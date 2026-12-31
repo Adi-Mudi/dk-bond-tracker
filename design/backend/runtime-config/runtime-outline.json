@@ -2,11 +2,14 @@
   "id": "backend-runtime-outline",
   "kind": "pass1_outline",
   "title": "Stage 8 · Runtime & config — pass 1 outline (subtab 10 group 1)",
-  "version": "1.0.4+files-moved-to-the-new-folder-plan",
+  "version": "1.0.9",
+  "versionNote": "owner-without-a-false-signature",
+  "owner": "Claude (tech lead)",
+  "updatedOn": "2026-12-31",
   "status": "pass 1 outline — locked by design/backend/locks/s10-runtime-pass1-v0.2.0.json (PROVISIONAL)",
   "stage": 8,
   "pass": 1,
-  "checklist": "tools/checklists/design/06_back-end.json v1.0.0 (md5 8b8b46ee9058a1fcb190de13b593d598) subtab 10 (65 checkpoints)",
+  "checklist": "tools/workshop-kit/checklists/05_design/06_back-end.json v1.0.0 (md5 8b8b46ee9058a1fcb190de13b593d598) subtab 10 (65 checkpoints)",
   "decisions": [
     {
       "id": "D8-1",
@@ -18,7 +21,7 @@
     },
     {
       "id": "D8-3",
-      "decision": "start sequence: the shell starts the engine with the start environment → the engine reads config, imports the old app's data if its file is found (first start after the update, design/db/operations/legacy-import.md), opens bonds.db, runs migrations, calls OauthService.retry_pending_revokes once (HO-S6-01, D6-5), makes the per-run nonce and writes it to the start channel, starts the threads, then binds 127.0.0.1:5000; the shell reads the start channel and polls getHealth. Start channel = DKBT_DATA_DIR/run/nonce: removed at every engine start before a new one is written; written to a temp name with mode 0600 and renamed into place; the shell reads it once, keeps the value in memory and deletes the file; app-private storage (no other app can read it) and outside every backup (allowBackup = false, SEC-13). After an engine restart a 401 tells the shell to read the new file (errors-and-logs authRequired next_action)."
+      "decision": "start sequence: the shell starts the engine with the start environment → the engine reads config, imports the old app's data if its file is found (first start after the update, design/db/operations/legacy-import.json), opens bonds.db, runs migrations, calls OauthService.retry_pending_revokes once (HO-S6-01, D6-5), makes the per-run nonce and writes it to the start channel, starts the threads, then binds 127.0.0.1:5000; the shell reads the start channel and polls getHealth. Start channel = DKBT_DATA_DIR/run/nonce: removed at every engine start before a new one is written; written to a temp name with mode 0600 and renamed into place; the shell reads it once, keeps the value in memory and deletes the file; app-private storage (no other app can read it) and outside every backup (allowBackup = false, SEC-13). After an engine restart a 401 tells the shell to read the new file (errors-and-logs authRequired next_action)."
     },
     {
       "id": "D8-4",
@@ -29,7 +32,7 @@
     "S10-L1-1.1": {
       "title": "Config in the environment",
       "status": "done (adapted)",
-      "outline": "Adapted: one APK for every device; nothing differs per deployment except buildType (release / debug). Config has three sources, read once at start into a frozen Settings object (apps/backend/src/shared/config.py): (1) the start environment the Flutter shell passes to SeriousPython.run — DKBT_DATA_DIR (app files dir), DKBT_PORT (5000), DKBT_BUILD (release | debug), and ENGINE_LOG_LEVEL (read only when DKBT_BUILD = debug, errors-detail S9-L4-6.17; ignored in release); (2) constants in config.py (timeouts, limits, allow-list — reviewed code, 1.4); (3) the owner's settings in app_settings (prefs, via the API). No .env file ships. The nonce is not config: the engine makes it (1.2).",
+      "outline": "Adapted: one APK for every device; nothing differs per deployment except buildType (release / debug). Config has three sources, read once at start into a frozen Settings object (apps/backend/src/shared/config/__init__.py): (1) the start environment the Flutter shell passes to SeriousPython.run — DKBT_DATA_DIR (app files dir), DKBT_PORT (5000), DKBT_BUILD (release | debug), and ENGINE_LOG_LEVEL (read only when DKBT_BUILD = debug, errors-detail S9-L4-6.17; ignored in release); (2) constants in config.py (timeouts, limits, allow-list — reviewed code, 1.4); (3) the owner's settings in app_settings (prefs, via the API). No .env file ships. The nonce is not config: the engine makes it (1.2).",
       "evidence": [
         "AGENTS.md (port 5000, loopback)",
         "ADR-BE-0008"
@@ -63,7 +66,7 @@
     "S10-L1-1.5": {
       "title": "Stateless processes",
       "status": "done (adapted)",
-      "outline": "Adapted: one engine process per phone, so 'between requests' state is allowed only where losing it is safe, and each case is listed: idempotency-key store (backstop: duplicate check + database, api-detail), in-memory Google / GitHub breaker (re-learns), rate-group counters, the nonce, metrics counters (written daily). Everything that must survive is in SQLite or the Keystore.",
+      "outline": "Adapted: one engine process per phone, so 'between requests' state is allowed only where losing it is safe, and each case is listed: in-memory Google / GitHub breaker (re-learns), rate-group counters, the nonce, metrics counters (written daily). Everything that must survive is in SQLite or the Keystore, the Idempotency-Key store too (saved_answer, CR-047).",
       "evidence": [
         "api-detail (idempotency store)",
         "integration-detail (breaker)"
@@ -72,11 +75,11 @@
     "S10-L1-1.6": {
       "title": "Backing services attached",
       "status": "done",
-      "outline": "The database is a file path from config (DKBT_DATA_DIR/bonds.db (the DB lane's file name, design/db/adr/0001-engine-sqlite.md)); outside providers are base URLs from the 16-host allow-list in config.py; the token store is the SecretStore port. Swapping any of them is a config or adapter change, not a code change in features.",
+      "outline": "The database is a file path from config (DKBT_DATA_DIR/bonds.db (the DB lane's file name, design/db/adr/0001-engine-sqlite.json)); outside providers are base URLs from the 16-host allow-list in config.py; the token store is the SecretStore port. Swapping any of them is a config or adapter change, not a code change in features.",
       "evidence": [
         "integration-detail (allow-list)",
         "data-access-outline",
-        "design/db/adr/0001-engine-sqlite.md (bonds.db)"
+        "design/db/adr/0001-engine-sqlite.json (bonds.db)"
       ]
     },
     "S10-L1-1.7": {

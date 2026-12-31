@@ -2,7 +2,12 @@
  "id": "deployment-lock-record",
  "kind": "lock_record",
  "title": "Deployment design — lock record",
- "version": "1.0.5+only-what-the-owner-keeps",
+ "lock_state": "Frozen",
+ "version": "1.0.6",
+ "versionStage": "dev.9",
+ "versionNote": "owner-without-a-false-signature",
+ "owner": "Claude (tech lead)",
+ "updatedOn": "2026-12-31",
  "date": "2026-12-20",
  "standard": "IEEE 828-2012 · IEEE 1028-2008 · NIST SP 800-53 CM-2 / CA-5",
  "status": "LOCKED WITH CONDITIONS — PROVISIONAL",
@@ -41,7 +46,7 @@
   },
   {
    "item": "migration rules and runbooks",
-   "path": "design/db/migration-plan.md, design/db/operations/"
+   "path": "design/db/migration-plan.json, design/db/operations/"
   },
   {
    "item": "recovery analysis",
@@ -82,8 +87,8 @@
   {
    "id": "HO-DEP-04",
    "owner": "Developer",
-   "plan": "attach R8 mapping + native symbols to each GitHub Release",
-   "due": "before the first app release"
+   "plan": "closed 2026-12-30: symbols are never published (check_built_app.py)",
+   "due": "done"
   },
   {
    "id": "HO-DEP-05",
@@ -201,7 +206,7 @@
  "files": [
   {
    "path": "design/deployment/README.md",
-   "sha256": "1a3351ea712d78796ebb7924720eaaf6c33e943b6534bfeb4255da7b849a8a27"
+   "sha256": "c8bf8c77c05f13c34b9a6a5688e6e0f6ce19e23081f0a9260ace7a361c62c322"
   },
   {
    "path": "design/deployment/adr/README.md",
@@ -213,7 +218,7 @@
   },
   {
    "path": "design/deployment/deployment-design.json",
-   "sha256": "2c26b18809d1f9e8bad7976c01888740cf669edd8a16992b3ca5a69624738937"
+   "sha256": "aeed68dc4d1e914207049354b972277bfe491ecb88d60547d7345b308d107ed9"
   }
  ],
  "files_scope": "every file under design/deployment/ except this record itself",
@@ -234,6 +239,20 @@
    "class": "content follows approved answers; no measured target changed",
    "item": "the Developer's answers of 2026-12-20: Google Drive backup operations (CR-API-13), four bond states with the reason of Danger (CR-API-12), screenshots allowed (SEC-12), smallest text 11 (AF-A13)",
    "approval": "the Developer, 2026-12-20; final signature at step 6.2"
+  },
+  {
+   "date": "2026-12-30",
+   "id": "CR-AUDIT-01",
+   "class": "wording and one repair time; no requirement removed",
+   "item": "kit audit, line 1: known weaknesses are searched every day, Dependabot is monthly, 3 days for a weakness that is already attacked and reachable from the internet, a direct package without a release for 12 months needs an open issue",
+   "approval": "the Developer, 2026-12-30 (\"Q5 okay proceed fix\"); the renewed record PROVISIONAL"
+  },
+  {
+   "date": "2026-12-30",
+   "id": "CR-AUDIT-02",
+   "class": "one limit decided, two permissions and four parts of the app named; no requirement removed",
+   "item": "kit audit, line 2: an app file may have at most 60 MB; the finished app is compared with the written permissions and parts; debug symbols are never published (HO-DEP-04 closed)",
+   "approval": "the Developer, 2026-12-30 (line 2 approved with the 60 MB limit); the renewed record PROVISIONAL"
   }
  ]
 }

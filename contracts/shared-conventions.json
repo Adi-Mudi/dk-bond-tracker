@@ -20,6 +20,35 @@
   "extensible_enums": "Response enums that may grow carry x-extensible-enum (same values as enum): clients must accept an unknown value with a neutral fallback; adding a value is MINOR with a changelog line (api-detail 5.13). In a request the same enum is closed: the engine accepts only the listed values (400 otherwise); the marker governs only what a client must tolerate in responses. Marked: ErrorCode, BondStatus, AlertSeverity, WatchState, SyncState, GoalHealth, GoalStatus, PayoutType, PayoutCycle, IssuerType, ListingStatus, RatingAgency, RemarksChip, ExitReasonChip."
  },
  "$defs": {
+  "BondAmount": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "amountMinor",
+    "currency"
+   ],
+   "properties": {
+    "amountMinor": {
+     "type": "integer",
+     "description": "Whole number in paise. At most 1,00,00,00,000 rupees (100 crore), the highest amount for one bond (Developer, 2026-12-31).",
+     "minimum": 0,
+     "maximum": 100000000000
+    },
+    "currency": {
+     "type": "string",
+     "const": "INR",
+     "description": "ISO 4217 currency code. Single-currency app today."
+    }
+   },
+   "examples": [
+    {
+     "amountMinor": 10000000,
+     "currency": "INR"
+    }
+   ],
+   "x-data-class": "personal-financial",
+   "description": "An amount that the owner sends for one bond. An answer uses Money, so an amount that was saved before the limit stays readable."
+  },
   "Money": {
    "type": "object",
    "additionalProperties": false,
@@ -62,10 +91,10 @@
   },
   "Isin": {
    "type": "string",
-   "pattern": "^[A-Z]{2}[A-Z0-9]{9}\\d$",
+   "pattern": "^IN[A-Z0-9]{9}[0-9]$",
    "minLength": 12,
    "maxLength": 12,
-   "description": "12-character ISIN, uppercase (ISO 6166). Clients MUST normalize input to uppercase (trim, strip spaces, upper) on blur/submit before validate; never require Caps Lock. Server MUST also uppercase before check. Pattern applies to stored/wire value."
+   "description": "12-character ISIN of an Indian security, uppercase (ISO 6166, country code IN): every bond of the app is an Indian one. Clients MUST normalize input to uppercase (trim, strip spaces, upper) on blur/submit before validate; never require Caps Lock. Server MUST also uppercase before check. Pattern applies to stored/wire value."
   },
   "FeatId": {
    "type": "string",

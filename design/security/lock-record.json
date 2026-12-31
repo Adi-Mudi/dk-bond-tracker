@@ -2,7 +2,12 @@
  "id": "security-lock-record",
  "kind": "lock_record",
  "title": "Security design — checksums of the locked files",
- "version": "1.1.0+share-window",
+ "lock_state": "Frozen",
+ "version": "1.1.1",
+ "versionStage": "dev.8",
+ "versionNote": "owner-without-a-false-signature",
+ "owner": "Claude (tech lead)",
+ "updatedOn": "2026-12-31",
  "date": "2026-12-20",
  "standard": "IEEE 828-2012",
  "status": "LOCKED — PROVISIONAL",
@@ -13,39 +18,39 @@
  "files": [
   {
    "path": "design/security/README.md",
-   "sha256": "c3f88c956a900676c17b103ed6c99585070844b22f681d5d2ad862c91c0bb215"
+   "sha256": "ab9dd195b2880c829bc81aac0a6c035279c502a66bebc9472b1cbe6573f39e76"
   },
   {
-   "path": "design/security/asvs-l2.csv",
-   "sha256": "cb53f82bd588a234b7578e9b5374c9dbb1f944a2e6c3ab80df28f40f825a3599"
+   "path": "design/security/asvs-l2.json",
+   "sha256": "fe891033ce4b6674112352fff8cbaa50d8308fb718d04b3a3e9fc34c8ca37912"
   },
   {
-   "path": "design/security/backup-encryption.md",
+   "path": "design/security/backup-encryption.json",
    "sha256": "fbf68fb199e8a1186dabfbf18b35435a6e5fee0c4943beff84a1e4e31734cc75"
   },
   {
    "path": "design/security/crypto-policy.json",
-   "sha256": "735e1f046f30d830dcf1ca333d3f961ee837e1b098269c24c1b57ffea965d71e"
+   "sha256": "cf323df2c235ac8b6de4cedf901b92eaf1decd57f5dead2802bc859ca3a52f7b"
   },
   {
-   "path": "design/security/masvs-l2.csv",
+   "path": "design/security/masvs-l2.json",
    "sha256": "0d9a5b7ad04e79f3edf73978f97542c8b717e291f53d8e34a1b498a5c413c5a2"
   },
   {
    "path": "design/security/risks.json",
-   "sha256": "f8dc06f7e23f284e71f0c49253fa572be2e572b9716f6591e1a3ccb1722cd2e6"
+   "sha256": "79ad80958af00630a22e769bf8304cda7707a7fe6e9b6ccea6d05a9c658cf9c4"
   },
   {
    "path": "design/security/roles.json",
-   "sha256": "10ea9e3f0dc185df19f5d7323afbd991c02be2f97d4824f95cb31d6d4f3cd7fc"
+   "sha256": "da740b27ea2645bd5c023f4257e2e089e2694c50b3c36d211b6d79450c6d1758"
   },
   {
    "path": "design/security/security-design.json",
-   "sha256": "30802fd2f1b29eb65c16d8ee8651f4d84b37a6e52bc216f22e3025831712c261"
+   "sha256": "11a0ef5189bc9c858513313f8d7c17a0ad127e0d10f792bbdc442ce250daa4db"
   },
   {
    "path": "design/security/threat-model.json",
-   "sha256": "60f646b7a6beefaf9ec204036b301eb21d4e0e84127271fd4c823bcfa7e6cfc8"
+   "sha256": "6f91ba320d919c401b0f7350cc15d749391ae1dfa3ec35b21f1cc4622823a446"
   }
  ],
  "changes": [
@@ -111,6 +116,13 @@
    "class": "one trust boundary, one threat and one privacy point added; no requirement changed",
    "item": "threat-model.json 1.1.0: the share window of a watched bond (TB9, T-15, P-06; FEAT-245, DC-011)",
    "approval": "the share itself: the Developer, 2026-12-27; this text PROVISIONAL"
+  },
+  {
+   "date": "2026-12-30",
+   "id": "CR-AUDIT-01",
+   "class": "wording and one repair time; no requirement removed",
+   "item": "kit audit, line 1: known weaknesses are searched every day, Dependabot is monthly, 3 days for a weakness that is already attacked and reachable from the internet, a direct package without a release for 12 months needs an open issue",
+   "approval": "the Developer, 2026-12-30 (\"Q5 okay proceed fix\"); the renewed record PROVISIONAL"
   }
  ],
  "reopen_triggers": "new trust boundary, new data class, new regulation (e.g. CRA market placement), a serious incident (SEV1 / SEV2) or a new ASVS / MASVS version reopens this design.",

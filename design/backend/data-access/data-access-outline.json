@@ -2,17 +2,20 @@
   "id": "backend-data-access-outline",
   "kind": "pass1_outline",
   "title": "Stage 3 · Data access & transactions — pass 1 outline (subtab 5 group 1)",
-  "version": "1.1.1+files-moved-to-the-new-folder-plan",
+  "version": "1.1.4",
+  "versionNote": "owner-without-a-false-signature",
+  "owner": "Claude (tech lead)",
+  "updatedOn": "2026-12-31",
   "status": "pass 1 outline — locked by design/backend/locks/s5-data-access-pass1-v0.2.0.json (PROVISIONAL; CR-S3-01)",
   "stage": 3,
   "pass": 1,
-  "checklist": "tools/checklists/design/06_back-end.json v1.0.0 (md5 8b8b46ee9058a1fcb190de13b593d598) subtab 5 (80 checkpoints)",
+  "checklist": "tools/workshop-kit/checklists/05_design/06_back-end.json v1.0.0 (md5 8b8b46ee9058a1fcb190de13b593d598) subtab 5 (80 checkpoints)",
   "inputs": [
     "design/db/schema.sql (STRICT tables, 14 with row_version, triggers B1–B17)",
     "design/db/physical/P5_pragmas.sql (WAL, busy_timeout 5000, foreign_keys ON)",
-    "design/db/adr/0001-engine-sqlite.md, 0008-row-version-concurrency.md, 0009-fetch-limits-error-detail-backup-check.md",
-    "design/db/inputs/inputs_baseline.md §7 (Q1–Q12 reads, W1–W7 writes)",
-    "design/db/physical/P8_measured_baseline.md",
+    "design/db/adr/0001-engine-sqlite.json, 0008-row-version-concurrency.json, 0009-fetch-limits-error-detail-backup-check.json",
+    "design/db/inputs/inputs_baseline.json §7 (Q1–Q12 reads, W1–W7 writes)",
+    "design/db/physical/P8_measured_baseline.json",
     "design/backend/layers/layers-detail.json (service 4.3 unit of work, 4.4 concurrency, 4.12 events after commit, 4.13 outbox; cross_cutting 6.2 caching)",
     "design/backend/api/api-detail.json (7.1 commit units, 6.5 ETag/If-Match)",
     "contracts/openapi.yaml 0.3.0"
@@ -32,7 +35,7 @@
       "title": "Isolation level named",
       "outline": "Engine default, as SQLite actually behaves: every transaction is SERIALIZABLE — writers are serialised by the single database write lock (BEGIN IMMEDIATE takes it at the start), and a WAL read transaction sees one consistent snapshot from its first read to its end. SQLite has no READ COMMITTED / REPEATABLE READ settings (PRAGMA read_uncommitted only affects shared-cache mode, which is not used). So no use case needs a stronger level; the use cases that rely on it are named in pass 2 (write skew 3.5: one active position per ISIN + broker, one payment per bond + month, goal links).",
       "evidence": [
-        "design/db/adr/0001-engine-sqlite.md",
+        "design/db/adr/0001-engine-sqlite.json",
         "design/db/physical/P5_pragmas.sql journal_mode = WAL"
       ]
     },
@@ -48,7 +51,7 @@
       "title": "Lost-update guard",
       "outline": "Optimistic locking on every user-editable row: the 14 tables with row_version (DB ADR-0008) are updated with `UPDATE <table> SET <changed columns> WHERE <primary key> = :key AND row_version = :expected` — the engine never writes row_version or updated_at itself: the table's trigger tr_<table>_au_row_version raises row_version by 1 and refreshes updated_at in the same step (DB ADR-0008). The primary key is id on 12 tables and bond_position_id on holding and watchlist_entry. 0 rows changed → Conflict (409), or 412 when the client sent If-Match (ETag = row_version, contract 0.3.0). The 3 append-only tables (change_log, instrument_change, source_snapshot) are never updated, so they carry no version.",
       "evidence": [
-        "design/db/adr/0008-row-version-concurrency.md",
+        "design/db/adr/0008-row-version-concurrency.json",
         "api-detail › S4-L4-6.5",
         "design/db/schema.sql tr_<table>_au_row_version, pk_holding, pk_watchlist_entry"
       ]
@@ -72,7 +75,7 @@
       "title": "Cache only on evidence",
       "outline": "No application cache today: every hot read is measured well inside budget at the maximum data set (P8 measured plans: the slowest is Q4 returns ledger at 12.6 ms, then Q2 cashflow at 4.1 ms, against a 200 ms read p95). Rule: a cache is added only when a measured read p95 at the NFR-CAP-001 data set exceeds 200 ms, with the reason and a hit-rate target (≥ 80 %) written in the change. Provider data is not an application cache: it is stored data in bond_instrument / source_snapshot with per-source cache_hours (DB ADR-0009).",
       "evidence": [
-        "design/db/physical/P8_measured_baseline.md",
+        "design/db/physical/P8_measured_baseline.json",
         "layers-detail › S3-L3-6.2"
       ]
     },

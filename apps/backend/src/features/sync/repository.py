@@ -3,16 +3,18 @@
 import datetime as dt
 import json
 import sqlite3
-from collections.abc import Iterable, Mapping
+from collections.abc import Iterable
 from dataclasses import dataclass
 from typing import Any
 
+from backend.src.features.sync import statements
 from backend.src.features.sync.columns import as_column, as_day, as_days, as_percent, as_yes_or_no
 from backend.src.features.sync.evidence import Heard, Sentence
 from backend.src.features.sync.joining import FACTS, Joined, Moments, Stored
 from backend.src.features.sync.names import name_key
 from backend.src.features.sync.rating_facts import Lowered, Signal
 from backend.src.features.sync.rules import Rating, SourceFacts, grade
+from backend.src.shared.db import alert_rows
 from backend.src.shared.ids import new_id
 from backend.src.shared.texts import CAME_IN, COMPLETE
 
@@ -65,19 +67,13 @@ class Snapshot:
     error: str | None = None
 
 
-def insert(conn: sqlite3.Connection, table: str, values: Mapping[str, object]) -> int:
-    marks = ", ".join("?" * len(values))
-    sql = f"INSERT INTO {table} ({', '.join(values)}) VALUES ({marks})"  # noqa: S608 - names from this file
-    return conn.execute(sql, tuple(values.values())).rowcount
-
-
 def company_of(conn: sqlite3.Connection, isin: str, now_ms: int) -> tuple[str, str | None]:
     """The Issuer Company of the ISIN (characters 4 to 7), made when it is not there yet."""
     row = conn.execute("SELECT id, company_name FROM issuer_company WHERE issuer_code = ?", (isin[3:7],)).fetchone()
     if row:
         return row[0], row[1]
     company = new_id(now_ms)
-    insert(conn, "issuer_company", {"id": company, "issuer_code": isin[3:7]})
+    conn.execute(statements.ADD_COMPANY, {"id": company, "issuer_code": isin[3:7]})
     return company, None
 
 
@@ -106,9 +102,8 @@ def bond_id(conn: sqlite3.Connection, isin: str) -> str | None:
 def add_bond(conn: sqlite3.Connection, isin: str, company: str, now_ms: int) -> str:
     """A bond with only its ISIN: never fetched, so its time is empty."""
     bond = new_id(now_ms)
-    insert(
-        conn,
-        "bond_instrument",
+    conn.execute(
+        statements.ADD_BOND,
         {"id": bond, "isin": isin, "issuer_company_id": company, "created_at": now_ms, "updated_at": now_ms},
     )
     return bond
@@ -121,13 +116,8 @@ def read_bond(conn: sqlite3.Connection, isin: str) -> Stored | None:
 
 def read_bonds(conn: sqlite3.Connection, isins: Iterable[str]) -> dict[str, tuple[Stored, Moments]]:
     """The stored facts of these bonds and their moments, by ISIN: two questions, however many bonds."""
-    names = ", ".join(f"b.{COLUMNS[name]}" for name in OF_BOND)
     rows = conn.execute(
-        "SELECT b.isin, b.id, b.last_fetched_at, coalesce(b.changes_seen_at, 0),"  # noqa: S608 - names from this file
-        " coalesce((SELECT min(p.saved_at) FROM bond_position p WHERE p.bond_instrument_id = b.id), 0),"
-        f" c.company_name, b.field_sources, b.is_unrated, b.has_no_end_date, b.field_days, {names}"
-        " FROM bond_instrument b JOIN issuer_company c ON c.id = b.issuer_company_id"
-        " WHERE b.isin IN (SELECT value FROM json_each(?))",
+        statements.READ_BONDS,
         (json.dumps(list(isins)),),
     ).fetchall()
     ratings = ratings_of(conn, [row[1] for row in rows])
@@ -163,11 +153,8 @@ def ratings_of(conn: sqlite3.Connection, bonds: Iterable[str]) -> dict[str, tupl
     """Every sentence of these bonds in the order in which it was written; the ids of one moment have no order.
 
     An old app's text without a grade is read here, never by the upgrade; a website's was read when it came."""
-    names = ", ".join(f"r.{column}" for column in OF_RATING.values())
     found = conn.execute(
-        f"SELECT r.bond_instrument_id, r.id, s.source_code, r.statement_kind, r.first_seen_at, r.last_seen_at, {names}"  # noqa: S608 - names from this file
-        " FROM instrument_rating r LEFT JOIN data_source s ON s.id = r.data_source_id"
-        " WHERE r.bond_instrument_id IN (SELECT value FROM json_each(?)) ORDER BY r.bond_instrument_id, r.rowid",
+        statements.READ_RATINGS,
         (json.dumps(list(bonds)),),
     )
     rows: dict[str, list[Sentence]] = {}
@@ -185,7 +172,7 @@ def source_ids(conn: sqlite3.Connection) -> dict[str, str]:
 
 
 def update_bond(conn: sqlite3.Connection, bond: str, joined: Joined, now_ms: int) -> None:
-    values = {COLUMNS[name]: as_column(getattr(joined.facts, name)) for name in OF_BOND}
+    values: dict[str, object] = {COLUMNS[name]: as_column(getattr(joined.facts, name)) for name in OF_BOND}
     sources = {COLUMNS[name]: code for name, code in joined.sources.items() if code}
     values |= {
         "has_no_end_date": int(bool(joined.facts.no_end_date)),
@@ -194,8 +181,7 @@ def update_bond(conn: sqlite3.Connection, bond: str, joined: Joined, now_ms: int
         "field_days": json.dumps({COLUMNS[name]: on.isoformat() for name, on in joined.said_on.items()}),
         "last_fetched_at": now_ms,
     }
-    changes = ", ".join(f"{column} = ?" for column in values)
-    conn.execute(f"UPDATE bond_instrument SET {changes} WHERE id = ?", (*values.values(), bond))  # noqa: S608 - names from this file
+    conn.execute(statements.UPDATE_BOND, {**values, "id": bond})
 
 
 def store_ratings(conn: sqlite3.Connection, bond: str, heard: Heard) -> None:
@@ -213,7 +199,7 @@ def store_ratings(conn: sqlite3.Connection, bond: str, heard: Heard) -> None:
             "first_seen_at": one.first_seen,
             "last_seen_at": one.last_seen,
         }
-        insert(conn, "instrument_rating", row)
+        conn.execute(statements.ADD_RATING, row)
 
 
 def add_run(conn: sqlite3.Connection, run: Run) -> str:
@@ -221,9 +207,8 @@ def add_run(conn: sqlite3.Connection, run: Run) -> str:
     while conn.execute("SELECT 1 FROM fetch_run WHERE started_at = ?", (started,)).fetchone():
         started += 1
     row = new_id(started)
-    insert(
-        conn,
-        "fetch_run",
+    conn.execute(
+        statements.ADD_RUN,
         {
             "id": row,
             "started_at": started,
@@ -239,14 +224,26 @@ def add_run(conn: sqlite3.Connection, run: Run) -> str:
     return row
 
 
+def has_newer_fetch(conn: sqlite3.Connection, bond: str, started_ms: int, now_ms: int) -> bool:
+    """A Fetch that began later is stored already. A time after now comes from a clock that was set back: it is no proof."""
+    asked = (
+        "SELECT max(r.started_at) FROM source_snapshot s JOIN fetch_run r ON r.id = s.fetch_run_id"
+        " WHERE s.bond_instrument_id = ? AND s.fetch_outcome = 'ok' AND r.started_at <= ?"
+    )
+    last = conn.execute(asked, (bond, now_ms)).fetchone()[0]
+    if last is None:  # the raw answers of yesterday are gone, the time of the facts is still there
+        row = conn.execute("SELECT last_fetched_at FROM bond_instrument WHERE id = ?", (bond,)).fetchone()
+        last = row[0] if row and row[0] is not None and row[0] <= now_ms else 0
+    return bool(last > started_ms)
+
+
 def add_snapshots(conn: sqlite3.Connection, run: str, bond: str, snapshots: Iterable[Snapshot], now_ms: int) -> None:
     ids = source_ids(conn)
     for one in snapshots:
         facts = one.facts or SourceFacts(one.source)
         first = next((one for one in facts.ratings if one.grade), None)
-        insert(
-            conn,
-            "source_snapshot",
+        conn.execute(
+            statements.ADD_SNAPSHOT,
             {
                 "fetch_run_id": run,
                 "bond_instrument_id": bond,
@@ -324,11 +321,7 @@ def add_lowering(conn: sqlite3.Connection, bond: str, one: Signal, now_ms: int) 
         "new_grade": one.to,
         "changed_on": as_column(one.on),
     }
-    insert(conn, "alert", row)
-
-
-def change_lowering(conn: sqlite3.Connection, row: str, column: str, value: int | dt.date) -> None:
-    conn.execute(f"UPDATE alert SET {column} = ? WHERE id = ?", (as_column(value), row))  # noqa: S608 - a name from lowerings
+    alert_rows.add(conn, row)
 
 
 def last_sync(conn: sqlite3.Connection) -> tuple[int | None, int]:
@@ -348,9 +341,6 @@ def watched_isins(conn: sqlite3.Connection) -> list[str]:
         " WHERE v.watch_state = 'watching' AND v.is_active ORDER BY coalesce(b.last_fetched_at, 0), b.isin"
     )
     return [row[0] for row in rows]
-
-
-TABLES_OF_A_BOND = ("alert", "source_snapshot", "instrument_change", "instrument_rating")
 
 
 def unused_bonds(conn: sqlite3.Connection, before_ms: int, keep: str | None = None) -> list[str]:
@@ -376,13 +366,11 @@ def drop_bond(conn: sqlite3.Connection, bond: str) -> bool:
     if found is None:
         return False
     isin, company = found
-    for table in TABLES_OF_A_BOND:
-        conn.execute(f"DELETE FROM {table} WHERE bond_instrument_id = ?", (bond,))  # noqa: S608 - fixed names
+    alert_rows.drop_of_bond(conn, bond)
+    for table in statements.TABLES_OF_A_BOND:
+        conn.execute(statements.TABLES_OF_A_BOND[table], (bond,))
     begins = f"{isin}{CAME_IN}"
-    conn.execute(
-        "DELETE FROM alert WHERE bond_instrument_id IS NULL AND title = ? AND substr(message, 1, ?) = ?",
-        (COMPLETE, len(begins), begins),
-    )
+    alert_rows.drop_reminders(conn, COMPLETE, begins)
     conn.execute("DELETE FROM bond_instrument WHERE id = ?", (bond,))
     conn.execute(
         "DELETE FROM issuer_company WHERE id = ?1"

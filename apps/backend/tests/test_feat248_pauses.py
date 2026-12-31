@@ -4,15 +4,16 @@ import datetime as dt
 import sqlite3
 from email.utils import format_datetime
 
-import httpx
 import pytest
+import web_double
 from backend.src.features.sync import market_store
 from backend.src.features.sync.gateways import client
 from market_help import RULES, Nse, read, weekdays
-from stored import Phone, d
+from stored import READY, Phone, d
 
 FRIDAY = d(18)
 DAY_S = 86_400
+WAITS = READY["nse"].config.waits
 
 
 @pytest.fixture
@@ -72,7 +73,7 @@ def test_FEAT248_AC2_TC63_a_restart_keeps_the_rest(phone, count, seconds, while_
 
 
 @pytest.mark.parametrize(
-    "fault", [503, httpx.ReadTimeout("slow"), 404, b"no zip"], ids=["5xx", "time-out", "404", "cut"]
+    "fault", [503, web_double.ReadTimeout("slow"), 404, b"no zip"], ids=["5xx", "time-out", "404", "cut"]
 )
 def test_FEAT248_AC2_TC63_every_ask_counts_also_one_without_a_file(phone, fault):
     nse = Nse()
@@ -152,7 +153,7 @@ def in_time(seconds):
 def test_FEAT248_AC6_TC65_the_full_time_of_nse_counts(phone, told, wait):
     nse = Nse()
     told = told() if callable(told) else told
-    nse.special[FRIDAY] = [httpx.Response(429, headers={"Retry-After": told} if told else {})]
+    nse.special[FRIDAY] = [web_double.Response(429, headers={"Retry-After": told} if told else {})]
     read(nse.market(phone.database))
     with phone.database.read() as conn:
         pause = market_store.pause_of(conn)
@@ -168,7 +169,7 @@ def test_FEAT248_AC6_TC65_the_full_time_of_nse_counts(phone, told, wait):
 @pytest.mark.parametrize("days", [1, 2, 30])
 def test_FEAT248_XC1_TC66_a_clock_set_back_keeps_the_length_of_the_pause(phone, days):
     nse = Nse()
-    nse.special[FRIDAY] = [httpx.Response(429, headers={"Retry-After": str(days * DAY_S)})]
+    nse.special[FRIDAY] = [web_double.Response(429, headers={"Retry-After": str(days * DAY_S)})]
     read(nse.market(phone.database))
     phone.now -= dt.timedelta(days=300)
     read(nse.market(phone.database))
@@ -181,6 +182,6 @@ def test_FEAT248_XC1_TC66_a_clock_set_back_keeps_the_length_of_the_pause(phone, 
 
 
 def test_FEAT248_AC6_TC65_the_other_websites_keep_their_day():
-    assert client.retry_seconds("172800") == client.BLOCK_S == DAY_S
+    assert client.retry_seconds("172800", WAITS.blocked, WAITS.unknown) == WAITS.blocked == DAY_S
     assert RULES.most_pause_s == 30 * DAY_S
     assert weekdays(FRIDAY, 1) == [FRIDAY]

@@ -1,6 +1,6 @@
 /*
  * DK Bond Tracker — architecture model (Structurizr DSL), the one model every C4 view is drawn from.
- * version: 0.3.0-dev.1+drive-backup-connections · 2026-12-20 · owner: the Developer · PROVISIONAL
+ * version: 0.4.0-dev.1+every-part-has-an-id · 2026-12-30 · owner: the Developer · PROVISIONAL
  * Sources: design/backend (Stage 1–10, ADR-BE-0001…0010), contracts/ (0.5.0), design/db (db-baseline-1.1.0),
  *          design/security, design/integration, design/deployment, observability/ (all locked PROVISIONAL).
  * Rendered images are generated from this file and never edited by hand.
@@ -15,24 +15,24 @@ workspace "DK Bond Tracker" "A personal, local-first Android app that tracks one
     }
 
     model {
-        owner = person "Owner" "The only user: an individual investor in India who records bonds, payouts and goals. Also the Developer." "Person"
+        owner = person "Owner" "PER-01: The only user: an individual investor in India who records bonds, payouts and goals. Also the Developer." "Person"
 
-        dkbt = softwareSystem "DK Bond Tracker" "Android app: Flutter shell + embedded Python engine + SQLite, all on the owner's phone; no server." {
+        dkbt = softwareSystem "DK Bond Tracker" "SYS-01: Android app: Flutter shell + embedded Python engine + SQLite, all on the owner's phone; no server." {
             !docs README.md
             !decisions adr madr
 
-            shell = container "App shell" "Screens, app lock, engine starter, API client, SecretStore bridge, shell log." "Flutter / Dart" "Mobile"
-            engine = container "Engine" "Local HTTP API on 127.0.0.1:5000 (contract 0.5.0): business rules, single DB writer, fetchers, jobs, logs." "Python 3.13 (serious_python)" "Engine"
-            db = container "bonds.db" "Holdings, payouts, goals, alerts, bond facts cache, audit tables; forward-only migrations." "SQLite (WAL)" "Database"
-            logs = container "Log folder" "files/logs/: engine.jsonl (4 × 1 MB) + shell.jsonl (1 MB), 7 days; read only over USB from a debuggable build." "JSON lines" "Files"
-            secrets = container "Secure storage" "Google tokens and the backup locking key; Android Keystore-backed; never in the DB or logs." "Android Keystore" "Store"
+            shell = container "App shell" "CNT-01: Screens, app lock, engine starter, API client, SecretStore bridge, shell log." "Flutter / Dart" "Mobile"
+            engine = container "Engine" "CNT-02: Local HTTP API on 127.0.0.1:5000 (contract 0.5.0): business rules, single DB writer, fetchers, jobs, logs." "Python 3.13 (serious_python)" "Engine"
+            db = container "bonds.db" "CNT-03: Holdings, payouts, goals, alerts, bond facts cache, audit tables; forward-only migrations." "SQLite (WAL)" "Database"
+            logs = container "Log folder" "CNT-04: files/logs/: engine.jsonl (4 × 1 MB) + shell.jsonl (1 MB), 7 days; read only over USB from a debuggable build." "JSON lines" "Files"
+            secrets = container "Secure storage" "CNT-05: Google tokens and the backup locking key; Android Keystore-backed; never in the DB or logs." "Android Keystore" "Store"
         }
 
-        android = softwareSystem "Android OS" "Keystore, biometric / PIN prompt, Custom Tabs browser, app sandbox, ApplicationExitInfo." "External"
-        sources = softwareSystem "Public bond data sources" "17 public sources (NSDL India Bond Info, Bond Central, India Bonds, NSDL, CDSL, exchanges, rating agencies, issuers): bond facts read by HTTPS GET; no SLA, no account." "External"
-        google = softwareSystem "Google (OAuth, Gmail, Drive)" "Optional: sign-in with PKCE; sends alert copies and feedback mail from the owner's Gmail; keeps the encrypted backups in the hidden app folder of the owner's Drive (off until its proofs pass)." "External"
-        github = softwareSystem "GitHub" "Source, CI, Releases (signed APK); the app's daily update check reads the latest release." "External"
-        developer = person "Developer" "Builds, signs and releases the APK; reads logs over USB; the same person as the owner." "Person"
+        android = softwareSystem "Android OS" "EXT-01: Keystore, biometric / PIN prompt, Custom Tabs browser, app sandbox, ApplicationExitInfo." "External"
+        sources = softwareSystem "Public bond data sources" "EXT-02: 17 public sources (NSDL India Bond Info, Bond Central, India Bonds, NSDL, CDSL, exchanges, rating agencies, issuers): bond facts read by HTTPS GET; no SLA, no account." "External"
+        google = softwareSystem "Google (OAuth, Gmail, Drive)" "EXT-03: Optional: sign-in with PKCE; sends alert copies and feedback mail from the owner's Gmail; keeps the encrypted backups in the hidden app folder of the owner's Drive (off until its proofs pass)." "External"
+        github = softwareSystem "GitHub" "EXT-04: Source, CI, Releases (signed APK); the app's daily update check reads the latest release." "External"
+        developer = person "Developer" "PER-02: Builds, signs and releases the APK; reads logs over USB; the same person as the owner." "Person"
 
         owner -> dkbt.shell "Unlocks, reads, records" "Touch"
         dkbt.shell -> dkbt.engine "Calls the API (nonce header, request id, ETag / If-Match)" "JSON over HTTP, loopback"

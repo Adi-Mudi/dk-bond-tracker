@@ -1,7 +1,7 @@
 """Schema linter (checklist S5-7.4) — the Select naming and type rules, checked on the database the migration builds.
 
 Run:  python3 -m unittest tests/integration/test_p9_lint.py   (from the worktree root)
-Rules: design/db/conventions.md §2–§4.
+Rules: design/db/conventions.json §2–§4.
 """
 import os, re, sqlite3, sys, unittest
 sys.path.insert(0, os.path.dirname(__file__))
@@ -9,7 +9,7 @@ from test_p2_rules import build  # noqa: E402
 
 ABBREV = {"id", "isin", "tds", "url", "app", "ref", "ok", "minor"}
 WORDS_NOT_ALLOWED = {"int", "integer", "text", "str", "string", "flag", "num", "amt", "qty", "dt", "ts", "cnt", "desc", "addr", "msg"}
-SHORT_WORDS = {"on", "at", "is", "has", "no", "own", "all", "to", "by", "day", "end", "job", "key", "new", "old", "run", "row"}   # full English words, not abbreviations
+SHORT_WORDS = {"on", "at", "is", "has", "no", "own", "all", "to", "by", "day", "end", "job", "key", "new", "old", "run", "row", "tag"}   # full English words, not abbreviations
 # SQLite keyword list (sqlite.org/lang_keywords.html) + SQL:2016 reserved words that often clash (conventions §2)
 RESERVED = set("""abort action add after all alter always analyze and as asc attach autoincrement before begin between by cascade case cast
 check collate column commit conflict constraint create cross current current_date current_time current_timestamp database default

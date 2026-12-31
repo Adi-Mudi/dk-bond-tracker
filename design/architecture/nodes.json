@@ -1,0 +1,100 @@
+{
+  "id": "architecture-nodes",
+  "kind": "node_register",
+  "title": "The parts of the architecture and their IDs",
+  "version": "0.1.0",
+  "versionStage": "dev.1",
+  "versionNote": "every-part-has-an-id",
+  "status": "in use",
+  "updatedOn": "2026-12-30",
+  "date": "2026-12-30",
+  "owner": "the Developer",
+  "source": "design/architecture/workspace.dsl",
+  "rule": "one record per part of the model; the ID stands first in the description of the part, so every picture shows it; an ID is never used again for another part; config/scripts/check_nodes.py compares the model, this list and the pictures",
+  "prefixes": {
+    "PER": "person",
+    "SYS": "system",
+    "CNT": "container",
+    "EXT": "external system"
+  },
+  "nodes": [
+    {
+      "id": "PER-01",
+      "name": "Owner",
+      "kind": "person",
+      "parent": null
+    },
+    {
+      "id": "PER-02",
+      "name": "Developer",
+      "kind": "person",
+      "parent": null
+    },
+    {
+      "id": "SYS-01",
+      "name": "DK Bond Tracker",
+      "kind": "system",
+      "parent": null
+    },
+    {
+      "id": "CNT-01",
+      "name": "App shell",
+      "kind": "container",
+      "parent": "SYS-01",
+      "part": "front end",
+      "folder": "apps/frontend"
+    },
+    {
+      "id": "CNT-02",
+      "name": "Engine",
+      "kind": "container",
+      "parent": "SYS-01",
+      "part": "back end",
+      "folder": "apps/backend"
+    },
+    {
+      "id": "CNT-03",
+      "name": "bonds.db",
+      "kind": "container",
+      "parent": "SYS-01",
+      "part": "database",
+      "folder": "db/on-device"
+    },
+    {
+      "id": "CNT-04",
+      "name": "Log folder",
+      "kind": "container",
+      "parent": "SYS-01"
+    },
+    {
+      "id": "CNT-05",
+      "name": "Secure storage",
+      "kind": "container",
+      "parent": "SYS-01"
+    },
+    {
+      "id": "EXT-01",
+      "name": "Android OS",
+      "kind": "external system",
+      "parent": null
+    },
+    {
+      "id": "EXT-02",
+      "name": "Public bond data sources",
+      "kind": "external system",
+      "parent": null
+    },
+    {
+      "id": "EXT-03",
+      "name": "Google (OAuth, Gmail, Drive)",
+      "kind": "external system",
+      "parent": null
+    },
+    {
+      "id": "EXT-04",
+      "name": "GitHub",
+      "kind": "external system",
+      "parent": null
+    }
+  ]
+}

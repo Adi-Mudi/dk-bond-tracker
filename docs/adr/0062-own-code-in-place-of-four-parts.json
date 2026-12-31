@@ -1,0 +1,67 @@
+{
+ "id": "ADR-0062",
+ "title": "Own code in place of four parts of other people",
+ "version": "0.1.0",
+ "versionStage": "dev.3",
+ "versionNote": "owner-without-a-false-signature",
+ "owner": "Claude (tech lead)",
+ "updatedOn": "2026-12-31",
+ "format": "MADR 4.0 fields in JSON",
+ "status": "accepted (PROVISIONAL; the Developer signs at the end)",
+ "date": "2026-12-31",
+ "decision_makers": "Claude (tech lead), delegated 2026-12-17; the order to look at each part again: the Developer, 2026-12-30",
+ "context": "The checklist Adding a Library asks for a release within 12 months (4.1) and for two makers (4.3). Four parts missed one of the two, and each did a small work that our own code can do.",
+ "supersedes": [
+  "docs/adr/0039-own-request-check.json",
+  "docs/adr/0052-no-internet-in-tests.json",
+  "docs/adr/0053-app-lint-rules.json"
+ ],
+ "also_read": "docs/adr/0003-test-tools.json names pytest-socket for the Python tests (level L1); pytest itself stays, and the guard named below takes the place of pytest-socket",
+ "decisions": [
+  {
+   "part": "openapi-schema-validator 0.8.1", "licence_and_release": "BSD-3-Clause, released 2026-03-02",
+   "chosen": "our own check of every request (apps/backend/src/shared/http/contract.py), with jsonschema as its judge in the tests only",
+   "reason": "our check knows every kind of rule that the contract uses; a kind that it does not know stops the start of the engine, so nothing passes unchecked. 13 other packages leave the app with it",
+   "proof": "apps/backend/tests/test_feat242_question_checks.py compares both on every operation"
+  },
+  {
+   "part": "pytest-socket 0.8.1",
+   "chosen": "our own guard in apps/backend/tests/conftest.py, which stops each call to another computer",
+   "reason": "it was there already and is a few lines; one person alone keeps pytest-socket",
+   "proof": "apps/backend/tests/test_feat009_gate.py tries to call out and must fail"
+  },
+  {
+   "part": "flutter_lints 6.0.0",
+   "chosen": "our own list of all 113 rules in apps/frontend/analysis_options.yaml",
+   "reason": "the list had no release for 19 months; the same rules are switched on before and after, compared on 2026-12-31",
+   "proof": "apps/frontend/analysis_options.yaml"
+  },
+  {
+   "part": "local_auth_platform_interface 1.1.0",
+   "chosen": "the tests give the app lock their own phone (apps/frontend/lib/core/storage/phone_lock.dart takes it as a value)",
+   "reason": "it was named by us only for one test, and had no release for 12 months; local_auth brings it by itself",
+   "proof": "apps/frontend/test/widget_test.dart"
+  }
+ ],
+ "decision_outcome": "the four parts leave our lists; our own code does their work",
+ "reason": "less code of other people in the app and in the tests, and no weaker check: each was compared before it left",
+ "considered_options": [
+  {
+   "option": "our own code",
+   "result": "chosen"
+  },
+  {
+   "option": "keep the four parts and watch them in issue 561",
+   "result": "rejected: the two points of the checklist stay open for work that is a few lines"
+  },
+  {
+   "option": "another library for each (openapi-core, pytest-recording, very_good_analysis)",
+   "result": "rejected: the marks in the three replaced records are lower, and each brings more than it takes away"
+  }
+ ],
+ "consequences": [
+  "a new kind of rule in the contract needs a line in contract.py first; the start of the engine and a test say so",
+  "a new lint rule of the Flutter team is no longer switched on by an update; the yearly look at the parts reads their list"
+ ],
+ "revisit_when": "the contract needs a kind of rule that is hard to check by ourselves, or the Flutter team changes its list"
+}

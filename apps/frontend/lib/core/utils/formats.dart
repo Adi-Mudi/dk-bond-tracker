@@ -20,3 +20,22 @@ final _count = NumberFormat('#,##,##0', 'en_IN');
 
 /// A number with Indian commas: 8,200.
 String counted(int value) => _count.format(value);
+
+/// 29 Dec, for a day of the last weeks.
+String shortDayWords(DateTime day) => DateFormat('d MMM', 'en_US').format(day);
+
+/// Apr 2026
+String monthWords(DateTime day) => DateFormat('MMM yyyy', 'en_US').format(day);
+
+/// "Apr 2026" as "April 2026"; null when it is no month.
+String? fullMonth(String short) =>
+    switch (DateFormat('MMM yyyy', 'en_US').tryParse(short)) {
+      final day? => DateFormat('MMMM yyyy', 'en_US').format(day),
+      null => null,
+    };
+
+/// Rounded down, so that the number never says more than the website did.
+String coverPercent(double percent) => NumberFormat(
+  '0.##',
+  'en_IN',
+).format((percent * 10000).round() ~/ 100 / 100);

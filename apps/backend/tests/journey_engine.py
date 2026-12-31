@@ -15,7 +15,7 @@ from contextlib import contextmanager
 from functools import partial
 from pathlib import Path
 
-import httpx
+import web_double
 
 ORDERS = "journey.json"
 TEMPLATE = "saved_bond.json"  # tests/fixtures/bondcentral/half_yearly__security.json
@@ -41,18 +41,18 @@ class SavedWebsites:
     def __call__(self, request):
         line = self.orders().get("line", "up")
         if line == "offline":
-            raise httpx.ConnectError("no internet", request=request)
+            raise web_double.ConnectError("no internet", request=request)
         if line == "down":
-            return httpx.Response(503)
+            return web_double.Response(503)
         if request.url.host == "api.bondcentral.in":
             return self.bond(request.url.params["isin"])
         if request.url.host == "nsdl.com":
-            return httpx.Response(200, json={"data": [], "count": "0", "status_code": 200})
-        return httpx.Response(404)
+            return web_double.Response(200, json={"data": [], "count": "0", "status_code": 200})
+        return web_double.Response(404)
 
     def bond(self, isin):
         if isin not in BONDS:
-            return httpx.Response(404, json={"detail": "No securities found"})
+            return web_double.Response(404, json={"detail": "No securities found"})
         company, grade = BONDS[isin]
         body = copy.deepcopy(self.template)
         facts = body["data"][0]["data"]
@@ -66,7 +66,7 @@ class SavedWebsites:
             facts["ratings"][0] |= {"cra_rating": LOWERED, "date_of_credit_rating": f"{self.today()} 00:00:00"}
         else:
             facts["ratings"][0]["cra_rating"] = grade
-        return httpx.Response(200, json=body)
+        return web_double.Response(200, json=body)
 
 
 def orders_of(folder):
@@ -84,8 +84,8 @@ def closing(write, orders, close):
         return conn.execute("SELECT count(*) FROM watchlist_entry").fetchone()[0]
 
     @contextmanager
-    def one_write(database):
-        with write(database) as conn:
+    def one_write(*given):
+        with write(*given) as conn:
             before = saved(conn)
             yield conn
             if orders().get("closeInSave") and saved(conn) > before:
@@ -107,6 +107,6 @@ def start():
     orders = orders_of(Path(os.environ["DKBT_DATA_DIR"]))
     template = json.loads((home / TEMPLATE).read_text(encoding="utf-8"))
     Database.write = closing(Database.write, orders, close_app)
-    app.build = partial(app.build, transport=httpx.MockTransport(SavedWebsites(template, orders)))
+    app.build = partial(app.build, transport=web_double.MockTransport(SavedWebsites(template, orders)))
     if (code := app.main(home / "on-device")) != 0:
         raise RuntimeError(f"engine did not start, code {code}")

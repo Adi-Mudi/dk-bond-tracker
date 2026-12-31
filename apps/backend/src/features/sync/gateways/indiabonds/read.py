@@ -1,6 +1,6 @@
 import itertools
 import re
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field
 from html.parser import HTMLParser
 
@@ -20,7 +20,7 @@ from backend.src.features.sync.rules import (
 )
 from backend.src.shared.texts import text
 
-BLOCKS = {"p", "h1", "option", "div", "select"}
+CHOICE, BOX = "choice", "box"  # the kinds of page elements, named in tables.elements of source.json
 
 
 @dataclass
@@ -37,22 +37,23 @@ class Fact:
 
 
 class BlockReader(HTMLParser):
-    def __init__(self) -> None:
+    def __init__(self, elements: Mapping[str, str]) -> None:
         super().__init__(convert_charrefs=True)
+        self._elements = elements
         self.blocks = [Block("", ())]
         self._silent = False
 
     def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
         self._silent = tag in SILENT
-        if tag in BLOCKS:
+        if tag in self._elements:
             given = dict(attrs)
-            name = given.get("id") or ("option" if tag == "option" else "")
+            name = given.get("id") or (CHOICE if self._elements[tag] == CHOICE else "")
             self.blocks.append(Block(name, (given.get("class") or "").split()))
 
     def handle_endtag(self, tag: str) -> None:
         if tag in SILENT:
             self._silent = False
-        elif tag in ("select", "div"):
+        elif self._elements.get(tag) == BOX:
             self.blocks.append(Block("", ()))
 
     def handle_data(self, data: str) -> None:
@@ -60,8 +61,8 @@ class BlockReader(HTMLParser):
             self.blocks[-1].words += data
 
 
-def read_blocks(page: str) -> list[Block]:
-    reader = BlockReader()
+def read_blocks(page: str, elements: Mapping[str, str]) -> list[Block]:
+    reader = BlockReader(elements)
     reader.feed(page)
     reader.close()
     for block in reader.blocks:
@@ -96,7 +97,7 @@ def read_agencies(blocks: Sequence[Block], config: SourceConfig) -> list[str]:
         raise SourceFailed("layout_changed", config.field("agencies"))
     names = []
     for block in blocks[starts[0] + 1 :]:
-        if block.name != "option":
+        if block.name != CHOICE:
             break
         names.append(block.words)
     return names
@@ -133,7 +134,7 @@ def read_secured(words: str) -> bool | None:
 
 
 def read(pages: Pages, subject: Subject, config: SourceConfig) -> SourceFacts | None:
-    blocks = read_blocks(pages["bond"])
+    blocks = read_blocks(pages["bond"], config.table("elements"))
     shown = next((block.words for block in blocks if block.name == config.field("isin")), None)
     if shown != subject.isin:
         raise SourceFailed("layout_changed", config.field("isin"))

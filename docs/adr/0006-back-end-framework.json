@@ -1,13 +1,29 @@
 {
  "id": "ADR-0006",
  "title": "Stack: back-end framework",
- "version": "0.1.8+local-auth-3-0-4",
+ "version": "0.1.9",
+ "versionNote": "three-old-sentences",
+ "owner": "Claude (tech lead)",
+ "updatedOn": "2026-12-31",
  "format": "MADR 4.0 fields in JSON",
  "status": "accepted (PROVISIONAL; the Developer signs at the end)",
  "date": "2026-12-21",
  "decision_makers": "Claude (tech lead), delegated 2026-12-17",
  "consulted": "AGY (security), OpenCode (developer)",
  "register_component": "ST-07, ST-57",
+ "requirements": [
+  "DC-023",
+  "IR-002",
+  "SEC-09",
+  "SEC-18"
+ ],
+ "needs": {
+  "platforms": "Python 3.13 inside the app on Android 9 to 16 (arm64-v8a and x86_64); native parts only with a build for Android",
+  "offline": "must work without internet (NFR-PERF-002)",
+  "size": "the whole download stays at 60 MB or less (app_size_budget)",
+  "speed": "the engine answers within 2.0 s of a cold start (NFR-PERF-004)"
+ },
+ "what_we_already_have": "Python has http.server: no routes, no error pages, not meant for real use",
  "decision_outcome": "Flask 3.1.3",
  "reason": "the locked back-end design is written for Flask, and it passed the trial on the phone; FastAPI needs an async server and more native parts",
  "considered_options": [
@@ -21,7 +37,41 @@
     "exit": 4
    },
    "total": 4.65,
-   "result": "chosen"
+   "result": "chosen",
+   "way_of_calling": {
+    "mark": 5,
+    "line": "plain functions, no async needed; faults become our own error answers"
+   },
+   "marks": {
+    "docs": 5,
+    "quality": 5,
+    "answers": 5,
+    "security": 4,
+    "people": 3,
+    "rhythm": 4,
+    "size": 3,
+    "exit": 3,
+    "fit": 5,
+    "known": 5
+   },
+   "packages": [
+    {
+     "name": "flask",
+     "version": "3.1.3",
+     "page": "https://github.com/pallets/flask",
+     "maker": "PyPI: pallets",
+     "safety_score": 7.1,
+     "brings": 6
+    },
+    {
+     "name": "werkzeug",
+     "version": "3.1.9",
+     "page": "https://github.com/pallets/werkzeug",
+     "maker": "PyPI: pallets",
+     "safety_score": 6,
+     "brings": 1
+    }
+   ]
   },
   {
    "option": "Falcon 4.4.0",
@@ -33,7 +83,33 @@
     "exit": 4
    },
    "total": 3.7,
-   "result": "rejected: lower total"
+   "result": "rejected: lower total",
+   "way_of_calling": {
+    "mark": 4,
+    "line": "classes for each path, sync or async, own error types"
+   },
+   "marks": {
+    "docs": 5,
+    "quality": 5,
+    "answers": 5,
+    "security": 4,
+    "people": 3,
+    "rhythm": 5,
+    "size": 5,
+    "exit": 3,
+    "fit": 3,
+    "known": 3
+   },
+   "packages": [
+    {
+     "name": "falcon",
+     "version": "4.4.0",
+     "page": "https://github.com/falconry/falcon",
+     "maker": "PyPI: CaselIT, john.vrbanac, kgriffs, vytas",
+     "safety_score": 6.3,
+     "brings": 0
+    }
+   ]
   },
   {
    "option": "Bottle 0.13.5",
@@ -45,7 +121,33 @@
     "exit": 4
    },
    "total": 3.4,
-   "result": "rejected: lower total"
+   "result": "rejected: lower total",
+   "way_of_calling": {
+    "mark": 3,
+    "line": "plain functions, one file, few error types"
+   },
+   "marks": {
+    "docs": 5,
+    "quality": 5,
+    "answers": 5,
+    "security": 2,
+    "people": 3,
+    "rhythm": 5,
+    "size": 5,
+    "exit": 3,
+    "fit": 3,
+    "known": 3
+   },
+   "packages": [
+    {
+     "name": "bottle",
+     "version": "0.13.5",
+     "page": "https://github.com/bottlepy/bottle",
+     "maker": "PyPI: defnull",
+     "safety_score": 4,
+     "brings": 0
+    }
+   ]
   },
   {
    "option": "FastAPI 0.168.3",
@@ -57,11 +159,55 @@
     "exit": 3
    },
    "total": 3.35,
-   "result": "rejected: lower total"
+   "result": "rejected: lower total",
+   "way_of_calling": {
+    "mark": 3,
+    "line": "made for async; checks every answer with pydantic"
+   },
+   "marks": {
+    "docs": 5,
+    "quality": 4,
+    "answers": 5,
+    "people": 3,
+    "rhythm": 5,
+    "size": 3,
+    "exit": 2,
+    "fit": 2,
+    "known": 4
+   },
+   "packages": [
+    {
+     "name": "fastapi",
+     "version": "0.170.8",
+     "page": "https://github.com/fastapi/fastapi",
+     "maker": "PyPI: tiangolo",
+     "safety_score": null,
+     "brings": 10
+    }
+   ]
   }
  ],
  "sensitivity": "the choice stays the same when any weight moves by 10 points",
+ "measured": [
+  {
+   "record": "docs/stack/engine-spike.json S02.02",
+   "result": "Android 9: all import; a secure web request answers 200; Android 16: same"
+  },
+  {
+   "record": "docs/stack/engine-spike.json S05.02",
+   "result": "all import on arm64-v8a; the secure web request (https, certificate checked) answered 200 in 697 ms in a second run the same day, once the phone had internet (approved by the Developer: \"phone has internet now\"); the trial app was removed again afterwards"
+  },
+  {
+   "record": "docs/stack/engine-spike.json S05.04",
+   "result": "engine start to the first health answer: 1.26 to 1.29 s in starts 2 to 8"
+  },
+  {
+   "record": "docs/stack/trials.json ST-07",
+   "result": "200 calls to one address with a changing part: done on Android 16, beside falcon==4.4.0, which does not run in our app: ModuleNotFoundError: No module named 'wsgiref'; +1.00 MB in the app file for arm64, +0.34 with falcon==4.4.0; start: 1345 ms with it, 1442 without; a frame: 52 ms with it, 53 without; the middle of 5"
+  }
+ ],
  "accepted_risk": "none new",
+ "exit_plan": "cost of a change: 4 of 5 (5 = cheap); then the next option of this list",
  "revisit_when": "a critical flaw unfixed for 30 days, or the read budget of 200 ms is missed",
  "matrix": "docs/stack/decision-matrix.json",
  "generated_by": "tools/stack/gen_decisions.py"

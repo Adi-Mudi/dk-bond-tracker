@@ -12,7 +12,7 @@ Gives by ISIN: company, bond name, face value, listing.
 
 1. Run `make source-check SOURCE=bse`. It names the page or the field that fails.
 2. Correct the name under `fields` or the link under `pages` in `source.json`.
-3. A new web address must also be added to `APPROVED_HOSTS` in `gateways/client.py`.
+3. A new web address must also be added to `gateways/approved-hosts.json`.
 4. Save a new sample in `apps/backend/tests/fixtures/bse/`, run
    `pytest apps/backend/tests -k bse`, and set `last_checked`.
 

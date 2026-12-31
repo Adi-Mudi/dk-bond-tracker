@@ -6,15 +6,23 @@ db/on-device next to main.py; on a computer apps/backend/run_dev.py puts it on t
 import os
 import shutil
 import sqlite3
-from collections.abc import Iterator
+import threading
+from collections.abc import Callable, Iterator
 from contextlib import closing, contextmanager
 from pathlib import Path
+from typing import Literal
 
 import migrate
 
 UPGRADE_SPACE = 3  # times the size of the file with its write-ahead log: the copy, the write-ahead log of the rebuild and the growth
 STORAGE_FULL = "phone storage is full — free some space and try again"
-HEALTH_BUSY_MS = 1000  # the health answer must not wait 5 s for a busy file
+# How long a busy file is waited for; a save waits as connection_pragmas.sql says (time_plan in design/nfr/nfr-design.json).
+READ_WAIT = "PRAGMA busy_timeout = 2000"
+HEALTH_WAIT = "PRAGMA busy_timeout = 1000"
+FETCH_WAIT = "PRAGMA busy_timeout = 3000"
+NO_WAIT = "PRAGMA busy_timeout = 0"
+WAITS = {"fetch": FETCH_WAIT, "none": NO_WAIT}
+Wait = Literal["fetch", "none"]
 
 
 class StorageFull(Exception):
@@ -25,6 +33,8 @@ class StorageFull(Exception):
 
 
 Connection = sqlite3.Connection
+RowRefused = sqlite3.IntegrityError  # a rule of the database says no to one row
+DatabaseFault = sqlite3.Error
 
 
 class Database:
@@ -32,6 +42,7 @@ class Database:
         self.file = file
         self.changelog = changelog
         self.schema_version = migrate.versions(str(changelog))[-1]
+        self._joined = threading.local()  # the open transaction of `together`, seen only by its own thread
 
     def prepare(self) -> None:
         """Creates or upgrades the file. Raises migrate.MigrationError and changes nothing when it cannot."""
@@ -85,15 +96,24 @@ class Database:
             migrate.connection_pragmas(conn, str(self.changelog))
             if read_only:
                 conn.execute("PRAGMA query_only = ON")
+                conn.execute(READ_WAIT)
         except BaseException:
             conn.close()
             raise
         return conn
 
     @contextmanager
-    def write(self) -> Iterator[sqlite3.Connection]:
-        """One write transaction: everything in it is stored, or nothing. A second writer waits, at most 5 s."""
+    def write(self, wait: Wait | None = None) -> Iterator[sqlite3.Connection]:
+        """One write transaction: everything in it is stored, or nothing. A second writer waits, at most 5 s.
+
+        `wait` is "fetch" for the storing of a Fetch, whose owner is still waiting, and "none" for the housekeeping
+        after it: a busy file is left alone, the next call does it."""
+        if (joined := self._in_together()) is not None:
+            yield joined
+            return
         with closing(self.connect()) as conn:
+            if wait:
+                conn.execute(WAITS[wait])
             conn.execute("BEGIN IMMEDIATE")
             try:
                 yield conn
@@ -103,9 +123,40 @@ class Database:
                     conn.execute("ROLLBACK")
                 raise
 
+    def _in_together(self) -> sqlite3.Connection | None:
+        return getattr(self._joined, "conn", None)
+
+    @contextmanager
+    def together(self) -> Iterator[sqlite3.Connection]:
+        """Every write and read of this thread inside it joins one transaction: all of them are stored, or none."""
+        waiting: list[tuple[Callable[[], None], Callable[[], None]]] = []
+        try:
+            with self.write() as conn:
+                self._joined.conn, self._joined.waiting = conn, waiting
+                try:
+                    yield conn
+                finally:
+                    self._joined.conn = None
+        except BaseException:
+            for _, undo in waiting:
+                undo()
+            raise
+        for work, _ in waiting:
+            work()
+
+    def after_commit(self, work: Callable[[], None], undo: Callable[[], None]) -> None:
+        """Does the work once the transaction of `together` is stored, or `undo` when it is not; without one, now."""
+        if self._in_together() is None:
+            work()
+        else:
+            self._joined.waiting.append((work, undo))
+
     @contextmanager
     def read(self) -> Iterator[sqlite3.Connection]:
         """One view of the file: every statement in it sees the same moment."""
+        if (joined := self._in_together()) is not None:
+            yield joined
+            return
         with closing(self.connect(read_only=True)) as conn:
             conn.execute("BEGIN")
             yield conn
@@ -116,7 +167,7 @@ class Database:
 
         It does not wait for a reader; the next delete does it then."""
         with closing(self.connect()) as conn:
-            conn.execute("PRAGMA busy_timeout = 0")
+            conn.execute(NO_WAIT)
             return int(conn.execute("PRAGMA wal_checkpoint(TRUNCATE)").fetchone()[0])
 
     def failed_check(self) -> str | None:
@@ -124,7 +175,7 @@ class Database:
         step = "open"
         try:
             with closing(self.connect()) as conn:
-                conn.execute(f"PRAGMA busy_timeout = {HEALTH_BUSY_MS}")
+                conn.execute(HEALTH_WAIT)
                 step = "schema_version"
                 if conn.execute("PRAGMA user_version").fetchone()[0] != self.schema_version:
                     return step

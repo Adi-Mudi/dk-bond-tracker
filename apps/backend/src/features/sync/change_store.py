@@ -6,7 +6,8 @@ from collections.abc import Iterable, Mapping
 
 from backend.src.features.sync.columns import as_text
 from backend.src.features.sync.joining import FactChange
-from backend.src.features.sync.repository import COLUMNS, insert, source_ids
+from backend.src.features.sync.repository import COLUMNS, source_ids
+from backend.src.features.sync.statements import ADD_CHANGE
 from backend.src.shared.ids import new_id
 
 Change = tuple[str, str | None, str | None, int]  # the column, the old and the new value, the moment
@@ -25,7 +26,7 @@ def add_changes(conn: sqlite3.Connection, bond: str, facts: Iterable[FactChange]
             "new_value": as_text(one.new),
             "changed_at": at,
         }
-        written += insert(conn, "instrument_change", row)
+        written += conn.execute(ADD_CHANGE, row).rowcount
     return written
 
 

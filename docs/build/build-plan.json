@@ -1,7 +1,11 @@
 {
  "id": "build-plan",
  "title": "Build plan — DK Bond Tracker (implementation step 1, Plan the build)",
- "version": "0.2.9+tools-kit-2-5-838",
+ "version": "0.2.10",
+ "versionStage": "dev.5",
+ "versionNote": "owner-without-a-false-signature",
+ "owner": "Claude (tech lead)",
+ "updatedOn": "2026-12-31",
  "date": "2026-12-21",
  "author": "Claude (PM, tech lead)",
  "status": "PROVISIONAL until the Developer signs",
@@ -116,7 +120,7 @@
    "impact": 4,
    "score": 16,
    "owner": "security champion (AGY)",
-   "treatment": "Android's own AES-256-GCM through the shell; change request against `design/security/backup-encryption.md`",
+   "treatment": "Android's own AES-256-GCM through the shell; change request against `design/security/backup-encryption.json`",
    "due": "2026-12-31",
    "status": "open"
   },
@@ -408,8 +412,8 @@
    ],
    "material": [
     "AGENTS.md",
-    "docs/planning/security-requirements.md",
-    "design/frontend/guidelines.md"
+    "docs/planning/security-requirements.json",
+    "design/frontend/guidelines.json"
    ],
    "when": "before step 7, then per release",
    "status": "open"
@@ -544,31 +548,31 @@
     {
      "id": "S01.11",
      "input": "Non-functional budgets",
-     "where": "`docs/planning/non-functional-requirements.md`, HO-NFR-05 (APK and memory sizes at the first release build)",
+     "where": "`docs/planning/non-functional-requirements.json`, HO-NFR-05 (APK and memory sizes at the first release build)",
      "state": "in hand"
     },
     {
      "id": "S01.12",
      "input": "Security level",
-     "where": "`docs/planning/security-requirements.md` (OWASP ASVS 5.0 Level 2 and MASVS 2.1 Level 2 without RESILIENCE, plus the money rules: no delete outside the Watchlist, no share, backup only to Google Drive)",
+     "where": "`docs/planning/security-requirements.json` (OWASP ASVS 5.0 Level 2 and MASVS 2.1 Level 2 without RESILIENCE, plus the money rules: no delete outside the Watchlist, no share, backup only to Google Drive)",
      "state": "chosen"
     },
     {
      "id": "S01.13",
      "input": "Feature inventory and map",
-     "where": "`docs/planning/feature-inventory.csv` (239 features), `docs/planning/feature-component-map.csv`",
+     "where": "`docs/planning/feature-inventory.json` (239 features), `docs/planning/feature-component-map.json`",
      "state": "baselined"
     },
     {
      "id": "S01.14",
      "input": "Feature specs",
-     "where": "template `docs/specs/README.md`; pilot `docs/specs/FEAT-009.md` approved (0.9.2)",
+     "where": "template `docs/specs/README.md`; pilot `docs/specs/FEAT-009.json` approved (0.9.2)",
      "state": "one approved; each next feature gets its spec at step 7.2"
     },
     {
      "id": "S01.15",
      "input": "Requirement traceability",
-     "where": "`docs/planning/traceability-matrix.csv` (668 rows)",
+     "where": "`docs/planning/traceability-matrix.json` (668 rows)",
      "state": "ready"
     },
     {
@@ -580,7 +584,7 @@
     {
      "id": "S01.17",
      "input": "Glossary",
-     "where": "`docs/planning/glossary.md` (219 terms)",
+     "where": "`docs/planning/glossary.html` (219 terms)",
      "state": "baselined"
     },
     {
@@ -596,7 +600,7 @@
     {
      "id": "S01.90",
      "title": "Acceptance criteria",
-     "text": "Every acceptance criterion is written as a testable statement: the approved pilot spec docs/specs/FEAT-009.md shows the form, docs/planning/traceability-matrix.csv links each requirement to its test, and tools check it (docs/reviews/requirements/). Each next spec is checked the same way at step 7.2, before its build."
+     "text": "Every acceptance criterion is written as a testable statement: the approved pilot spec docs/specs/FEAT-009.json shows the form, docs/planning/traceability-matrix.json links each requirement to its test, and tools check it (docs/reviews/requirements/). Each next spec is checked the same way at step 7.2, before its build."
     }
    ]
   },
@@ -704,7 +708,7 @@
       },
       {
        "id": "S03.03.02",
-       "text": "The tables (`design/db/coverage/crud-matrix.csv`)."
+       "text": "The tables (`design/db/coverage/crud-matrix.json`)."
       },
       {
        "id": "S03.03.03",
@@ -743,7 +747,7 @@
      "items": [
       {
        "id": "S04.02.01",
-       "text": "Every versioned file carries `MAJOR.MINOR.PATCH-dev.N+suffix`, and the release bot finalises it on `feat`."
+       "text": "Every record carries `version`, on a work branch `versionStage`, and `versionNote`; the release robot takes the stage away on `feat`."
       },
       {
        "id": "S04.02.02",
@@ -769,7 +773,7 @@
     {
      "id": "S05.01",
      "title": "Product goal",
-     "text": "the owner keeps a correct record of their bonds and payouts on their own phone, and is warned in time (`docs/planning/problem.md`)."
+     "text": "the owner keeps a correct record of their bonds and payouts on their own phone, and is warned in time (`docs/planning/problem.json`)."
     },
     {
      "id": "S05.02",
@@ -920,7 +924,7 @@
     {
      "id": "S06.02",
      "title": "First feature iteration (iteration 1), 2027-01-11 to 2027-01-15",
-     "text": "Goal: MVP part 1 accepted (install the new app over the old one; the saved bonds are inside). Items: FEAT-236 with the legacy import (`design/db/operations/legacy-import.md`), then MVP part 2 (FEAT-009 first, its spec is approved). Agreed by Claude under the delegation; the Developer sees it at the demo."
+     "text": "Goal: MVP part 1 accepted (install the new app over the old one; the saved bonds are inside). Items: FEAT-236 with the legacy import (`design/db/operations/legacy-import.json`), then MVP part 2 (FEAT-009 first, its spec is approved). Agreed by Claude under the delegation; the Developer sees it at the demo."
     },
     {
      "id": "S06.03",
@@ -1061,7 +1065,7 @@
     },
     {
      "id": "S09.02",
-     "text": "Its issue links the approved spec (`docs/specs/FEAT-NNN.md`)."
+     "text": "Its issue links the approved spec (`docs/specs/FEAT-NNN.json`)."
     },
     {
      "id": "S09.03",
@@ -1363,7 +1367,7 @@
     },
     {
      "id": "S11.19",
-     "text": "Manufacturer duties under the EU Cyber Resilience Act: not applicable (`docs/planning/problem.md`); re-checked only if the APK is ever distributed commercially."
+     "text": "Manufacturer duties under the EU Cyber Resilience Act: not applicable (`docs/planning/problem.json`); re-checked only if the APK is ever distributed commercially."
     },
     {
      "id": "S11.20",
@@ -1417,7 +1421,7 @@
     {
      "id": "S12.06",
      "title": "Legal obligations",
-     "text": "none binding, as ruled in `docs/planning/problem.md` (Regulations): the DPDP Act 2023 exempts personal or domestic use (Sec. 3(c)(i)); the EU Cyber Resilience Act and the European Accessibility Act do not apply (not a commercial product on the EU market); GDPR principles and WCAG 2.2 AA are followed by choice. Re-check trigger: the APK is distributed commercially or to the public."
+     "text": "none binding, as ruled in `docs/planning/problem.json` (Regulations): the DPDP Act 2023 exempts personal or domestic use (Sec. 3(c)(i)); the EU Cyber Resilience Act and the European Accessibility Act do not apply (not a commercial product on the EU market); GDPR principles and WCAG 2.2 AA are followed by choice. Re-check trigger: the APK is distributed commercially or to the public."
     }
    ]
   },
@@ -1637,7 +1641,7 @@
     {
      "id": "S14.04",
      "title": "Phase-exit criteria",
-     "text": "(the feature works end-to-end, all features verified, final SBOM, roll-forward and backup restore rehearsed, and so on) are checked at step 19. At step 1 they are planned, not met."
+     "text": "(the feature works end-to-end, all features verified, final SBOM, roll-forward and backup restore rehearsed, for example) are checked at step 19. At step 1 they are planned, not met."
     },
     {
      "id": "S14.06",

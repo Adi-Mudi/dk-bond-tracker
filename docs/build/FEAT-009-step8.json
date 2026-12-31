@@ -1,14 +1,16 @@
 {
  "id": "FEAT-009-step8",
  "title": "FEAT-009 ISIN lookup + Fetch — step 8, Build the contract",
- "version": "0.1.1+tools-kit-2-5-788",
+ "version": "0.1.2",
+ "versionStage": "dev.3",
+ "versionNote": "owner-without-a-false-signature",
  "status": "8.1 to 8.6 pass, partial or n/a; audited by Kimi and AGY (S79, S80), every real finding repaired",
- "owner": "Claude (tech lead); signed by the Developer",
+ "owner": "Claude (tech lead)",
  "date": "2026-12-23",
- "updatedOn": "2026-12-23",
- "flow": "tools/sequence/implementation-flow-checklist.json step 8 (one copy per feature)",
+ "updatedOn": "2026-12-31",
+ "flow": "tools/workshop-kit/sequence/implementation-flow-checklist.json step 8 (one copy per feature)",
  "feature": "FEAT-009",
- "spec": "docs/specs/FEAT-009.md",
+ "spec": "docs/specs/FEAT-009.json",
  "rtm_row": "FEAT-009",
  "scope": "FEAT-009 uses two operations that exist in contract 0.5.1, unchanged since 0.4.3: lookupIsin (GET /watch/lookup), which this feature builds, and createBond (POST /bonds), whose request check it uses for TC-28 (the route is FEAT-021's). No operation, field, code or error shape changes (spec §12).",
  "checkpoints": [
@@ -28,7 +30,7 @@
    "evidence": [
     "contracts/openapi.yaml",
     "contracts/layer_contract.json",
-    "docs/specs/FEAT-009.md"
+    "docs/specs/FEAT-009.json"
    ],
    "note": "lookupIsin answers 200 (found or notFound), 400 validationError (the ISIN breaks the pattern), 401 authRequired (no or wrong nonce), 429 rateLimited (a source's wait time; Retry-After), 500 internalError and 502 fetchFailed (no source answered in 30 s); spec §5 names the step of each. The layer contract: WatchlistService.lookup_isin raises only UpstreamFailed → 502; 400, 401 and 429 are the edge's, before or around the service (MIDDLEWARE line) — the 429 of a source's wait is the rate-group check around the service. The engine turns the isin to capitals first and then checks the contract pattern (the Isin description: 'Server MUST also uppercase before check'); spaces are not removed by the engine, so 'INE002Z08 43' is 400; the app's own check also takes the check digit (spec §9)"
   },

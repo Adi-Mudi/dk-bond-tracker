@@ -1,8 +1,7 @@
 import 'package:flutter/material.dart';
 
-import 'package:intl/intl.dart';
-
 import 'package:app/core/theme/app_theme.dart';
+import 'package:app/core/utils/formats.dart';
 import 'package:app/features/watchlist/domain/entities/bond_facts.dart';
 import 'package:app/features/watchlist/domain/usecases/bond_risk.dart';
 import 'package:app/features/watchlist/presentation/widgets/fact_box.dart';
@@ -10,12 +9,6 @@ import 'package:app/features/watchlist/presentation/widgets/info_window.dart';
 import 'package:app/features/watchlist/presentation/widgets/part_heading.dart';
 import 'package:app/features/watchlist/presentation/widgets/risk_marks.dart';
 import 'package:app/l10n/app_localizations.dart';
-
-/// Rounded down, so that the number never says more than the website did.
-String coverPercent(double percent) => NumberFormat(
-  '0.##',
-  'en_IN',
-).format((percent * 10000).round() ~/ 100 / 100);
 
 class SecurityBox extends StatelessWidget {
   const SecurityBox(

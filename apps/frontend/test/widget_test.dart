@@ -2,16 +2,16 @@ import 'package:app/core/network/engine.dart';
 
 import 'dart:async';
 
+import 'package:app/core/constants/app_settings.dart';
+import 'package:app/core/storage/phone_lock.dart';
 import 'package:app/core/widgets/app_frame.dart';
 import 'package:app/core/widgets/app_lock.dart';
 import 'package:app/core/widgets/start_page.dart';
 import 'package:app/main.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:app/core/utils/state.dart';
 import 'package:flutter_test/flutter_test.dart';
-// ignore: depend_on_referenced_packages, the plugin's own part for tests
-import 'package:local_auth_platform_interface/local_auth_platform_interface.dart';
 
 void main() {
   testWidgets('the app opens at once, while the engine is still starting', (
@@ -19,7 +19,7 @@ void main() {
   ) async {
     final engine = Completer<String>();
     await tester.pumpWidget(
-      ProviderScope(
+      StateScope(
         child: DkBondAlertApp(
           startEngine: () => engine.future,
           unlock: (_, {required tapped}) async => true,
@@ -40,7 +40,7 @@ void main() {
     final owner = Completer<bool>();
     var asked = 0;
     await tester.pumpWidget(
-      ProviderScope(
+      StateScope(
         child: DkBondAlertApp(
           startEngine: () => engine.future,
           unlock: (_, {required tapped}) {
@@ -69,7 +69,7 @@ void main() {
     tester,
   ) async {
     await tester.pumpWidget(
-      ProviderScope(
+      StateScope(
         child: DkBondAlertApp(
           startEngine: () async => throw Exception('no'),
           unlock: (_, {required tapped}) async => false,
@@ -85,7 +85,7 @@ void main() {
   ) async {
     var calls = 0;
     await tester.pumpWidget(
-      ProviderScope(
+      StateScope(
         child: DkBondAlertApp(
           startEngine: () async => ++calls == 1
               ? throw const EngineNotReady('storage_full')
@@ -109,7 +109,7 @@ void main() {
   testWidgets('a failed start can be tried again', (tester) async {
     var calls = 0;
     await tester.pumpWidget(
-      ProviderScope(
+      StateScope(
         child: DkBondAlertApp(
           startEngine: () async =>
               ++calls == 1 ? throw Exception('no') : '1.0.0',
@@ -134,7 +134,7 @@ void main() {
     var calls = 0;
     var asked = 0;
     await tester.pumpWidget(
-      ProviderScope(
+      StateScope(
         child: DkBondAlertApp(
           startEngine: () => ++calls == 1 ? first.future : Future.value('1'),
           unlock: (_, {required tapped}) async {
@@ -158,7 +158,7 @@ void main() {
   ) async {
     var calls = 0;
     await tester.pumpWidget(
-      ProviderScope(
+      StateScope(
         child: DkBondAlertApp(
           startEngine: () async => ++calls == 1 ? throw Exception('no') : '1',
           unlock: (_, {required tapped}) async => false,
@@ -176,7 +176,7 @@ void main() {
     tester,
   ) async {
     final calls = <String>[];
-    _Phone.says(
+    final phone = _Phone(
       () => throw const LocalAuthException(
         code: LocalAuthExceptionCode.noCredentialsSet,
       ),
@@ -188,22 +188,23 @@ void main() {
         return null;
       },
     );
-    expect(await unlock('why', tapped: false), isFalse);
+    expect(await unlock('why', tapped: false, window: phone), isFalse);
     expect(calls, isEmpty);
-    expect(await unlock('why', tapped: true), isFalse);
+    expect(await unlock('why', tapped: true, window: phone), isFalse);
     expect(calls, ['setScreenLock']);
   });
 
   testWidgets('fingerprint or PIN opens the app, and Android may offer both', (
     tester,
   ) async {
-    final phone = _Phone.says(() => true);
-    await tester.pumpWidget(_locked());
+    final phone = _Phone(() => true);
+    await tester.pumpWidget(_locked(phone));
     await tester.pumpAndSettle();
     expect(find.byType(LockPage), findsNothing);
     expect(find.byType(AppFrame), findsOneWidget);
     expect(phone.reasons, ['Unlock to view your bonds']);
-    expect(phone.options.single.biometricOnly, isFalse);
+    expect(phone.onlyFinger, [false]);
+    expect(phone.twiceAfterAFace, [AppSettings.askTwiceAfterAFace]);
   });
 
   // Android itself counts the wrong fingers; the app hears only how it ended.
@@ -227,10 +228,10 @@ void main() {
         },
       );
       var asked = 0;
-      _Phone.says(
+      final phone = _Phone(
         () => ++asked < 3 ? throw LocalAuthException(code: end) : true,
       );
-      await tester.pumpWidget(_locked());
+      await tester.pumpWidget(_locked(phone));
       await tester.pumpAndSettle();
       expect((asked, find.byType(AppFrame).evaluate().length), (1, 0));
       await tester.tap(find.text('Unlock'));
@@ -246,37 +247,42 @@ void main() {
   }
 
   testWidgets('a plain no of the phone keeps the app locked', (tester) async {
-    _Phone.says(() => false);
-    await tester.pumpWidget(_locked());
+    await tester.pumpWidget(_locked(_Phone(() => false)));
     await tester.pumpAndSettle();
     expect(find.byType(LockPage), findsOneWidget);
     expect(find.byType(AppFrame), findsNothing);
   });
 }
 
-/// The app with its real way to the lock of the phone.
-Widget _locked() => ProviderScope(
-  child: DkBondAlertApp(startEngine: () async => '1.0.0', unlock: unlock),
+/// The app with its real way to the lock of the phone; only Android's window is a stand-in.
+Widget _locked(_Phone phone) => StateScope(
+  child: DkBondAlertApp(
+    startEngine: () async => '1.0.0',
+    unlock: (reason, {required tapped}) =>
+        unlock(reason, tapped: tapped, window: phone),
+  ),
 );
 
 /// Stands in for Android's unlock window and notes what the app asked for.
-class _Phone extends LocalAuthPlatform {
-  _Phone.says(this._answer) {
-    LocalAuthPlatform.instance = this;
-  }
+class _Phone extends Fake implements LocalAuthentication {
+  _Phone(this._answer);
 
   final bool Function() _answer;
   final List<String> reasons = [];
-  final List<AuthenticationOptions> options = [];
+  final List<bool> onlyFinger = [];
+  final List<bool> twiceAfterAFace = [];
 
   @override
   Future<bool> authenticate({
     required String localizedReason,
-    required Iterable<AuthMessages> authMessages,
-    AuthenticationOptions options = const AuthenticationOptions(),
+    Iterable<Object> authMessages = const [],
+    bool biometricOnly = false,
+    bool sensitiveTransaction = true,
+    bool persistAcrossBackgrounding = false,
   }) async {
     reasons.add(localizedReason);
-    this.options.add(options);
+    onlyFinger.add(biometricOnly);
+    twiceAfterAFace.add(sensitiveTransaction);
     return _answer();
   }
 }

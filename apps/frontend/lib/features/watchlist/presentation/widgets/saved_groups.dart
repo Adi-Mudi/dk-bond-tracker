@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:app/core/router/app_router.dart';
 import 'package:app/core/theme/app_theme.dart';
 import 'package:app/core/utils/formats.dart';
+import 'package:app/core/utils/state.dart';
 import 'package:app/core/widgets/app_card.dart';
 import 'package:app/core/widgets/company_name.dart';
 import 'package:app/features/watchlist/domain/entities/bond_facts.dart';
@@ -35,13 +35,13 @@ const _gap = SizedBox(height: AppSpace.s);
 
 /// The groups A, B, C and D of the Add form with a saved bond, only for
 /// reading (FE-D-49).
-class SavedGroups extends ConsumerWidget {
+class SavedGroups extends ReadingWidget {
   const SavedGroups(this.bond, {super.key});
 
   final SavedBond bond;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context, StateReader ref) {
     final groups = _Groups(
       AppLocalizations.of(context),
       bond,

@@ -444,6 +444,19 @@ void main() {
     ),
     (
       'ledger',
+      'ledger_nse_silent',
+      (t) async {
+        final list = manyBonds()
+          ..nse = (
+            reading: false,
+            silent: true,
+            latest: DateTime.utc(2026, 12, 29),
+          );
+        await openLedger(t, list);
+      },
+    ),
+    (
+      'ledger',
       'ledger_after_sync',
       (t) => openLedger(t, manyBonds(news: true), now: noon),
     ),

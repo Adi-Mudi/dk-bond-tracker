@@ -1,0 +1,26 @@
+{
+ "$schema": "tools/records/document.schema.json",
+ "id": "db-governance-access-roles",
+ "title": "Access roles — bonds.db",
+ "version": "1.0.0",
+ "versionStage": "dev.2",
+ "versionNote": "owner-without-a-false-signature",
+ "status": "in use",
+ "owner": "Claude (tech lead)",
+ "updatedOn": "2026-12-31",
+ "blocks": [
+  {"heading": "Access roles — bonds.db", "level": 1},
+  {"columns": ["Role", "Who", "Access", "How enforced"], "rows": [
+   ["Engine (repository layer)", "the app's local Python engine", "read/write", "the only code that opens the file (`contracts/layer_contract.json` 3.1)"],
+   ["Flutter UI", "app front end", "**none directly**; only through the engine API on `127.0.0.1`", "IF-P1 transport, LoopbackNonce"],
+   ["Owner (user)", "device owner", "through app screens only", "app lock (biometric / timeout)"],
+   ["Other apps", "—", "**none**", "Android app sandbox, private internal storage (DBC-42)"],
+   ["Developer", "—", "**none to user data**; schema changes ship as new versions", "no server, no telemetry of user data"],
+   ["Data roles", "owner / steward / modeller / DBA", "see `design/db/inputs/inputs_baseline.json` §2", ""]
+  ]},
+  {"text": "There are no database user accounts: SQLite has no logins. Least privilege is achieved through the sandbox plus a single process."},
+  {"heading": "Role × entity access (from Requirements Coverage)", "level": 2},
+  {"text": "`design/db/coverage/role-access.json` lists C/R/U/D per role (owner via the app · engine jobs · install) for every table. It is generated FROM `crud-matrix.json`, so the two always agree (checklist S4-4.7)."},
+  {"text": "**Hand-over:** Security Design and Back End authorisation take this matrix as their input (`design/db/coverage/handover.json` H6). In this app the matrix is enforced by the engine, the only code that opens the file; the database has no logins to enforce it."}
+ ]
+}

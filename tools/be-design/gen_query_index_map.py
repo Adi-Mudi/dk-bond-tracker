@@ -7,11 +7,14 @@ one SQLite version; --check compares everything except the SQLite version of thi
     python3 -B tools/be-design/gen_query_index_map.py --check  # fresh | stale
 """
 import contextlib, io, json, os, re, runpy, sqlite3, sys
+from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tools/records"))
+import record_text as rt  # noqa: E402
 
 W = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 P = lambda *a: os.path.join(W, *a)
 OUT = P("design/backend/data-access/query-index-map.json")
-VER = "1.4.0+list-in-one-read"
+VER = "1.6.0+failed-jobs-are-kept"
 
 argv = sys.argv[:]
 sys.argv = ["p3_workload.py", P("design/db/erd/physical_erd.json")]
@@ -125,6 +128,18 @@ Q = [
   "SELECT max(coalesce((SELECT max(h.changed_at) FROM instrument_change h WHERE h.bond_instrument_id = b.id), 0), coalesce((SELECT min(p.saved_at) FROM bond_position p WHERE p.bond_instrument_id = b.id), 0), coalesce(b.changes_seen_at, 0)) FROM bond_instrument b WHERE b.id = :b", {"b": "0" * 26}, "only the rows of one bond"),
  ("R42", "instrument_rating.ratings_of", "getBonds, getWatchDetail and the merges: every rating of all asked bonds, as written (FEAT-022, FEAT-237)",
   "SELECT r.bond_instrument_id, r.id, s.source_code, r.statement_kind, r.first_seen_at, r.last_seen_at, r.grade FROM instrument_rating r LEFT JOIN data_source s ON s.id = r.data_source_id WHERE r.bond_instrument_id IN (SELECT value FROM json_each(:b)) ORDER BY r.bond_instrument_id, r.rowid", {"b": '["00000000000000000000000000"]'}, "the scans are the list of the asked bonds and the 17 websites; the ratings are found by an index"),
+ ("R43", "saved_answer.find", "every operation with an Idempotency-Key: the answer of the first request (FEAT-118)",
+  "SELECT request_digest, answer_status, answer_body, version_tag, location FROM saved_answer WHERE idempotency_key = :k", {"k": "00000000-0000-4000-8000-000000000000"}, ""),
+ ("R44", "saved_answer.clean", "every operation with an Idempotency-Key: answers older than a day",
+  "DELETE FROM saved_answer WHERE abs(:now - answered_at) > 86400000", {"now": 1}, "the writes of one day: scan"),
+ ("R46", "saved_answer.forget", "deleteWatchBond: the answers that name the entry (DBC-32)",
+  "DELETE FROM saved_answer WHERE instr(answer_body, :b) > 0", {"b": U("B", 7)}, "the writes of one day: scan"),
+ ("R47", "failed_job.keep", "Sync and the reading of the trading days: a run that was given up",
+  "INSERT INTO failed_job (job_key, job_type, attempt_number, error_code, failed_at) VALUES (:k, 'sync', 1, 'websites', :now) ON CONFLICT (job_key) DO UPDATE SET attempt_number = attempt_number + excluded.attempt_number, error_code = excluded.error_code, failed_at = excluded.failed_at", {"k": "00000000-0000-4000-8000-000000000000", "now": 1}, ""),
+ ("R48", "failed_job.forget", "Sync and the reading of the trading days: a good run",
+  "DELETE FROM failed_job WHERE job_type = 'sync'", {}, "a few rows: scan"),
+ ("R49", "failed_job.clean", "start of the engine: rows older than 30 days",
+  "DELETE FROM failed_job WHERE abs(:now - failed_at) > 2592000000", {"now": 1}, "a few rows: scan"),
 ]
 
 def plan(sql, p):
@@ -139,17 +154,28 @@ for qid, method, used, sql, p, note in Q:
     rows.append({"id": qid, "repository_method": method, "used_by": used, "sql": sql, "plan": pl,
                  "indexes": idx or ["none"], "full_scan": bool(scans), "why_ok": note or ("index lookup" if idx else "")})
 bad = [r["id"] for r in rows if r["full_scan"] and not r["why_ok"]]
-doc = {"id": "backend-query-index-map", "kind": "query_index_map", "checkpoint": "S5-L5-9.2", "version": VER,
+doc = {"id": "backend-query-index-map", "kind": "query_index_map", "title": "Every query of the engine with its plan and its index", "checkpoint": "S5-L5-9.2", "version": VER,
        "generated_by": "tools/be-design/gen_query_index_map.py",
        "data": "DB lane P3 heavy 10-year load (random.seed(1)): 400 companies / instruments / positions, 250 holdings × 120 months = 30,000 payments, ~5,400 alerts, 20,000 change-log rows",
        "sqlite": sqlite3.sqlite_version,
        "rule": "every repository query is listed here with its plan; a full scan needs a written reason; a new or changed query adds its row in the same change (S5-L3-5.12)",
        "queries": rows, "unexplained_full_scans": bad}
+doc = rt.headed(OUT, doc)
 text = json.dumps(doc, ensure_ascii=False, indent=2) + "\n"
-if "--check" in argv:
-    old = open(OUT, encoding="utf-8").read() if os.path.exists(OUT) else ""
-    same = bool(old) and json.loads(old) | {"sqlite": ""} == doc | {"sqlite": ""}
-    print("fresh" if same else "stale", "| unexplained full scans:", len(bad))
+def alike(row):
+    """The same row for each SQLite: 3.45 and older say RIGHT PART where newer ones say LAST TERM or LAST 2 TERMS."""
+    return row | {"plan": re.sub(r"(?:LAST (?:\d+ )?TERMS?|RIGHT PART) OF ORDER BY", "PART OF ORDER BY", row["plan"])}
+
+if "--check" in argv:   # --check FILE compares another copy, for the test
+    file = argv[argv.index("--check") + 1] if argv[-1] != "--check" else OUT
+    old = json.load(open(file, encoding="utf-8")) if os.path.exists(file) else {"queries": []}
+    before = {r["id"]: alike(r) for r in old["queries"]}
+    other = [r["id"] for r in rows if before.get(r["id"]) != alike(r)]
+    same = not other and old | {"sqlite": "", "queries": len(before)} == doc | {"sqlite": "", "queries": len(rows)}
+    print("fresh" if same else f"stale (SQLite {sqlite3.sqlite_version}, rows: {', '.join(other) or 'the head'})", "| unexplained full scans:", len(bad))
+    for r in rows:
+        if r["id"] in other[:3]:
+            print(f"  {r['id']} now: {r['plan']}")
     sys.exit(0 if same and not bad else 1)
 open(OUT, "w", encoding="utf-8").write(text)
 print(len(rows), "queries | unexplained full scans:", bad)

@@ -86,7 +86,7 @@ def name_of(stmt):
     m = re.match(r"CREATE (?:UNIQUE )?(?:TABLE|INDEX|VIEW|TRIGGER) (\w+)", stmt)
     return m.group(1) if m else "stmt"
 
-LABELS = {"000": "schema,pragma", "010": "schema", "020": "schema,view", "030": "schema,rule", "040": "seed", "090": "version"}   # migration-plan.md §contexts/labels
+LABELS = {"000": "schema,pragma", "010": "schema", "020": "schema,view", "030": "schema,rule", "040": "seed", "090": "version"}   # migration-plan.json §contexts/labels
 
 def changesets(version, prefix, stmts, extra=""):
     parts = [HEADER]

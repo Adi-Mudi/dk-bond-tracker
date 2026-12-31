@@ -2,7 +2,11 @@
   "id": "dk-bond-tracker-domain-model-v1",
   "kind": "domain_model",
   "title": "DK Bond Tracker — Domain Model (UML + DDD, checkpoint-complete)",
-  "version": "1.1.3+files-moved-to-the-new-folder-plan",
+  "version": "1.1.4",
+  "versionStage": "dev.4",
+  "versionNote": "owner-without-a-false-signature",
+  "owner": "Claude (tech lead)",
+  "updatedOn": "2026-12-31",
   "status": "draft",
   "project": "DK Bond Tracker",
   "date": "2026-12-02",
@@ -11,8 +15,8 @@
     "checkpoint": "DM.1-DM.23 (entities, attributes, relationships, invariants, boundaries, events)",
     "notation": "UML class diagram (OMG UML 2.5) + DDD tactical tags",
     "diagram_as_code": "PlantUML",
-    "diagram_file": "docs/domain_model/dk_bond_tracker_domain_model_v1.puml",
-    "erd_file": "docs/domain_model/dk_bond_tracker_erd_v1.puml",
+    "diagram_file": "design/architecture/dk_bond_tracker_domain_model_v1.puml",
+    "erd_file": "design/architecture/dk_bond_tracker_erd_v1.puml",
     "scope": "whole app domain",
     "sources": [
       "src/db.py (SQLite schema + _ensure_columns migrations + validators)",
@@ -23,7 +27,7 @@
     ]
   },
   "type_list": {
-    "_note": "Shared Conventions type list (DM.7). docs/contracts/shared-conventions.md is reserved until contract stage — this section is the interim authority and moves there verbatim.",
+    "_note": "Shared Conventions type list (DM.7). contracts/shared-conventions.json holds the types since the contract stage; this section was the interim authority before it.",
     "date": "Date = UTC calendar date, ISO-8601 text (YYYY-MM-DD). Timestamp = UTC instant, ISO-8601 text (YYYY-MM-DDTHH:MM:SS).",
     "money": "Money = whole INR units (no paise in UI) with implied currency INR; domain rule: never float display. Drift: DB columns are REAL today — target integer minor units before contract stage (open question Q-MONEY).",
     "id": "Id = integer surrogate primary key, auto-generated per table. Natural keys: ISIN = exactly 12 chars, uppercase A-Z0-9, unique. Prefs key = lowercase snake token, unique per table.",
@@ -717,7 +721,7 @@
     },
     "RecentSearch": {
       "boundary": "owned",
-      "identifier": "Generated: hash of normalized query text (not stored: recent searches are never kept, for privacy — design/backend/inputs/coverage.csv SE-E1, design/db field mapping FM-page-15).",
+      "identifier": "Generated: hash of normalized query text (not stored: recent searches are never kept, for privacy — design/backend/inputs/coverage.json SE-E1, design/db field mapping FM-page-15).",
       "real_world": "A query the user ran before, offered again when search opens.",
       "attributes": [
         {
@@ -1078,7 +1082,7 @@
         "value"
       ],
       "consumer": [
-        "UI re-apply (hide amounts etc.)",
+        "UI re-apply (for example hide amounts)",
         "alert gating on next raise"
       ]
     }
@@ -1208,7 +1212,7 @@
     }
   ],
   "checkpoints_coverage": {
-    "DM.1-DM.23": "covered in entities/relationships/invariants/boundaries/domain_events sections; DM.7 interim type_list here until contracts/shared-conventions.md exists; DM.23 via erd_file + puml; DM.19/DM.20 process = new feature specs must cite entities from this document (enforced by checkpoint audits)."
+    "DM.1-DM.23": "covered in entities/relationships/invariants/boundaries/domain_events sections; DM.7 interim type_list here; contracts/shared-conventions.json holds the types since the contract stage; DM.23 via erd_file + puml; DM.19/DM.20 process = new feature specs must cite entities from this document (enforced by checkpoint audits)."
   },
   "open_questions": [
     {
@@ -1240,13 +1244,13 @@
     },
     {
       "id": "Q-SHARED-CONVENTIONS",
-      "question": "docs/contracts/shared-conventions.md reserved (contract stage). Move type_list there when contracts open.",
+      "question": "contracts/shared-conventions.json reserved (contract stage). Move type_list there when contracts open.",
       "owner": "PM",
       "severity": "process"
     },
     {
       "id": "Q-ER",
-      "question": "ER diagram v1 created at docs/domain_model/dk_bond_tracker_erd_v1.puml — needs lock as master ER per Database Schema Lock.",
+      "question": "ER diagram v1 created at design/architecture/dk_bond_tracker_erd_v1.puml — needs lock as master ER per Database Schema Lock.",
       "owner": "developer",
       "severity": "process"
     }

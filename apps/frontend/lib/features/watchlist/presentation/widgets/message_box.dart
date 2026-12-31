@@ -27,7 +27,9 @@ class MessageBox extends StatelessWidget {
     required this.tone,
     required this.title,
     required this.said,
+    this.titleStyle = AppText.pill,
     this.child,
+    this.below,
     super.key,
   });
 
@@ -39,16 +41,22 @@ class MessageBox extends StatelessWidget {
     String? company,
     super.key,
   }) : said = [title, ...rows].join('. '),
+       titleStyle = AppText.pill,
+       below = null,
        child = rows.isEmpty
            ? null
            : _Rows(rows, color: tone.color, company: company);
 
   final MessageTone tone;
   final String title;
+  final TextStyle titleStyle;
 
   /// The whole box as one text for TalkBack.
   final String said;
   final Widget? child;
+
+  /// Under the sign and the words, from the left edge of the box.
+  final Widget? below;
 
   @override
   Widget build(BuildContext context) => Semantics(
@@ -67,33 +75,44 @@ class MessageBox extends StatelessWidget {
             : Border.all(color: tone.color.withValues(alpha: 0.3)),
         borderRadius: BorderRadius.circular(AppSpace.s),
       ),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        spacing: AppSpace.xs,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: 10,
         children: [
-          if (tone != MessageTone.news)
-            SizedBox(
-              width: AppSize.iconSmall,
-              child: tone.sign == null
-                  ? null
-                  : Icon(tone.sign, size: AppSize.iconSmall, color: tone.color),
-            ),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              spacing: AppSpace.xxs,
-              children: [
-                IsinText(
-                  title,
-                  style: AppText.pill.copyWith(
-                    color: tone.color,
-                    fontWeight: FontWeight.w600,
-                  ),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            spacing: AppSpace.xs,
+            children: [
+              if (tone != MessageTone.news)
+                SizedBox(
+                  width: AppSize.iconSmall,
+                  child: tone.sign == null
+                      ? null
+                      : Icon(
+                          tone.sign,
+                          size: AppSize.iconSmall,
+                          color: tone.color,
+                        ),
                 ),
-                ?child,
-              ],
-            ),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  spacing: AppSpace.xxs,
+                  children: [
+                    IsinText(
+                      title,
+                      style: titleStyle.copyWith(
+                        color: tone.color,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    ?child,
+                  ],
+                ),
+              ),
+            ],
           ),
+          ?below,
         ],
       ),
     ),

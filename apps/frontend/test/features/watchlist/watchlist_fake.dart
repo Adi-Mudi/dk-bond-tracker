@@ -160,6 +160,16 @@ class FakeWatchlist implements WatchlistRepository {
 
   LastSync last = (at: null, failure: null);
 
+  /// Null: the engine gives no proper answer.
+  NseDays? nse = (reading: false, silent: false, latest: null);
+  int nseAsked = 0;
+
+  @override
+  Future<NseDays> nseDays() async {
+    nseAsked++;
+    return nse ?? (throw const WatchlistFault());
+  }
+
   @override
   Future<LastSync> lastSync() async => last;
 

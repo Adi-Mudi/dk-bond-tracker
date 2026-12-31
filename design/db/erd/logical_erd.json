@@ -1,7 +1,13 @@
 {
-  "title": "DK Bond Tracker · logical · v0.10.0 · 2026-12-26",
-  "version": "0.10.0+instrument-change-lower",
-  "date": "2026-12-28",
+  "title": "DK Bond Tracker · logical · v0.11.0 · 2026-12-30",
+  "version": "0.11.0",
+  "versionStage": "dev.4",
+  "versionNote": "owner-without-a-false-signature",
+  "id": "db-erd-logical_erd",
+  "status": "in use",
+  "owner": "Claude (tech lead)",
+  "updatedOn": "2026-12-31",
+  "date": "2026-12-30",
   "database": "generic",
   "tables": [
     {
@@ -3890,6 +3896,197 @@
           ]
         }
       ]
+    },
+    {
+      "id": "T0060cr48l",
+      "name": "saved_answer",
+      "x": 1580,
+      "y": 1800,
+      "locked": false,
+      "fields": [
+        {
+          "id": "F0061cr48l",
+          "name": "idempotency_key",
+          "type": "CHAR",
+          "primary": true,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": "domain: identifier — the UUID the app gives to one tap and repeats with it (contract Idempotency-Key)",
+          "size": 36
+        },
+        {
+          "id": "F0062cr48l",
+          "name": "request_digest",
+          "type": "CHAR",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": "domain: identifier — SHA-256 of the request: the same key with another request is refused",
+          "size": 64
+        },
+        {
+          "id": "F0063cr48l",
+          "name": "answer_status",
+          "type": "INT",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": "domain: count — the HTTP status of the answer; only a write that was stored has one"
+        },
+        {
+          "id": "F0064cr48l",
+          "name": "answer_body",
+          "type": "JSON",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": "domain: document — the answer as it was sent, read whole and never searched; empty = the answer had no body"
+        },
+        {
+          "id": "F0065cr48l",
+          "name": "version_tag",
+          "type": "VARCHAR",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": "domain: text — the ETag of the answer; empty = it had none",
+          "size": 80
+        },
+        {
+          "id": "F0066cr48l",
+          "name": "location",
+          "type": "VARCHAR",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": "domain: text — the Location of the answer; empty = it had none",
+          "size": 80
+        },
+        {
+          "id": "F0067cr48l",
+          "name": "answered_at",
+          "type": "TIMESTAMP",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": "domain: instant — when the write was stored; the row goes 24 hours later"
+        }
+      ],
+      "comment": "system: the answers of the writes of the last 24 hours, so that a repeat saves nothing twice (FEAT-118); writer: every operation with an Idempotency-Key",
+      "indices": [],
+      "color": "#5b5b7a",
+      "uniqueConstraints": [
+        {
+          "name": "uq_saved_answer_1",
+          "fields": [
+            "idempotency_key"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lSgP4WdRpvsL7zzvDsBAY",
+      "name": "failed_job",
+      "x": 1200,
+      "y": 1870,
+      "locked": false,
+      "fields": [
+        {
+          "id": "CW4rP8bqmub9k_0rObTiK",
+          "name": "job_key",
+          "type": "VARCHAR",
+          "primary": true,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": "domain: identifier — the number of the tap that started the job (contract Idempotency-Key), or the trading day that was read; never an ISIN",
+          "size": 40
+        },
+        {
+          "id": "vzqO1Vx6hH1QpDFdJcxU6",
+          "name": "job_type",
+          "type": "VARCHAR",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "",
+          "check": "job_type IN ('sync', 'readMarketDays')",
+          "comment": "domain: code — which job failed: sync or readMarketDays",
+          "size": 20
+        },
+        {
+          "id": "HHs4FDE8WBLR7-IFaWFf5",
+          "name": "attempt_number",
+          "type": "INT",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "",
+          "check": "attempt_number >= 1",
+          "comment": "domain: count — which try was the last one, before the job was given up"
+        },
+        {
+          "id": "I8Uo80vlMOIWW0o5_t9NF",
+          "name": "error_code",
+          "type": "VARCHAR",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "",
+          "check": "error_code IN ('noInternet', 'websites', 'blocked', 'changed', 'timeout', 'tookTooLong', 'internalError')",
+          "comment": "domain: code — why it failed: noInternet, websites, blocked, changed, timeout, tookTooLong or internalError",
+          "size": 20
+        },
+        {
+          "id": "e0KmV6N17WD28Jr_oV2hM",
+          "name": "failed_at",
+          "type": "TIMESTAMP",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": "domain: instant — when it was given up; the row goes with the next good run of the job, at the latest after 30 days"
+        }
+      ],
+      "comment": "system: the jobs that were given up, until the next good run of the same job (FEAT-047, FEAT-248); writer: the Sync and the reading of the trading days",
+      "indices": [],
+      "color": "#5b5b7a",
+      "uniqueConstraints": [
+        {
+          "name": "uq_failed_job_1",
+          "fields": [
+            "job_key"
+          ]
+        }
+      ]
     }
   ],
   "relationships": [
@@ -4168,7 +4365,7 @@
       "height": 260,
       "color": "#fcf7ac",
       "title": "Legend · Logical ERD v0.9.0 (CR-010: watchlist expiry job type; CR-009: fetch limits, error detail, backup check, retry counters)",
-      "content": "L3: normalised to 3NF/BCNF (record: design/db/logical/L3_normalisation.md). L5: validated against all 50 contract operations + CRUD matrix (design/db/logical/L5_validation.md). L6: dual-audit fixes (design/db/logical/L6_audit/). Technical columns created_at / updated_at (contract updatedAt) are added to every mutable table in Physical. Every column traces to the signed contract (comment names the field) or a DBC requirement. NOT stored — computed by the backend engine at read time: goal target / total months / saved / health / pace, bond tenure, value per unit (target / planned quantity), payment gross (= received + tds) and interest (= gross - principal), TDS-applied flag (tds > 0), suggested payout per cycle (face value x quantity x coupon / cycles, from official scraped facts), holding status (paid months vs today + credit day, as legacy src/status.py; credit day = holding.credit_day if entered, else bond_instrument.credit_day). Generic types; comments start with the domain. Keys: id = ULID CHAR(26); business key UNIQUE beside it. Subtypes share bond_position_id. Naming: snake_case, singular tables, <table>_id foreign keys.\n\nKey (checklist S5-6.5): area colours A Bond reference #175e7a (teal) · B Investor positions #2f7d4f (green) · C Notifications #7a5a17 (amber) · D System #5b5b7a (slate). Lines: crow's foot = many, bar = one, circle = optional; delete rule on every link (Restrict, except source_snapshot → fetch_run Cascade). Colour is never the only cue: every area is also named."
+      "content": "L3: normalised to 3NF/BCNF (record: design/db/logical/L3_normalisation.json). L5: validated against all 50 contract operations + CRUD matrix (design/db/logical/L5_validation.json). L6: dual-audit fixes (design/db/logical/L6_audit/). Technical columns created_at / updated_at (contract updatedAt) are added to every mutable table in Physical. Every column traces to the signed contract (comment names the field) or a DBC requirement. NOT stored — computed by the backend engine at read time: goal target / total months / saved / health / pace, bond tenure, value per unit (target / planned quantity), payment gross (= received + tds) and interest (= gross - principal), TDS-applied flag (tds > 0), suggested payout per cycle (face value x quantity x coupon / cycles, from official scraped facts), holding status (paid months vs today + credit day, as legacy src/status.py; credit day = holding.credit_day if entered, else bond_instrument.credit_day). Generic types; comments start with the domain. Keys: id = ULID CHAR(26); business key UNIQUE beside it. Subtypes share bond_position_id. Naming: snake_case, singular tables, <table>_id foreign keys.\n\nKey (checklist S5-6.5): area colours A Bond reference #175e7a (teal) · B Investor positions #2f7d4f (green) · C Notifications #7a5a17 (amber) · D System #5b5b7a (slate). Lines: crow's foot = many, bar = one, circle = optional; delete rule on every link (Restrict, except source_snapshot → fetch_run Cascade). Colour is never the only cue: every area is also named."
     },
     {
       "id": 1,
@@ -4185,7 +4382,7 @@
       "y": 2930,
       "height": 260,
       "color": "#fcf7ac",
-      "title": "Integrity rules (L4 — design/db/logical/L4_integrity_rules.md)",
+      "title": "Integrity rules (L4 — design/db/logical/L4_integrity_rules.json)",
       "content": "B1 one active ISIN per company (issuer code OR normalised name; existing AF-04 error). B2 company limit at Move: invested <= limit (or acknowledged per-position override) + Rs 5,000. B3 one purchase per position. B4 Move one-way, moved_at write-once. B5 holding never deleted. B6 human-only Remove: change_log -> watchlist_entry -> bond_position, only without a holding, no trace. B7 fill-once (goal, target, planned quantity, broker, offered yield, source note, holding, recorded payment fields); instrument link and saved_at never change. B8 payment recorded as one of two sets: regular (received, tds, principal, remarks_chip; exit fields empty) or Early exit (exit_on, liquidation_proceeds, exit_reason_chip, exit_remark; regular amounts empty); TDS only on interest. B9 one payment per holding per month. B10 official facts read-only, changes logged. B11 history append-only; it goes only with a bond that nobody holds or watches. B12 raw data (source_snapshot) one day; fetch_run kept. B13 override pair. B14 alert targets by type; one reminder per holding per month per type. B15 final exit = a RECORDED Maturity redemption or Early exit row (recorded_at set) — frees the company (DBC-02). B16 Early exit deletes later unrecorded schedule rows. Domain CHECKs use contract enums. Every rule enforced twice: ENGINE (friendly error) + DB (constraint/trigger in Physical)."
     }
   ],

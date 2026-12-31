@@ -3,9 +3,9 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:app/core/theme/app_theme.dart';
+import 'package:app/core/utils/state.dart';
 import 'package:app/core/widgets/sheet_header.dart';
 import 'package:app/features/watchlist/data/repositories/phone_share.dart';
 import 'package:app/features/watchlist/presentation/state/india_day.dart';
@@ -33,16 +33,16 @@ Future<void> showShareSheet(BuildContext context, String bondId) =>
       builder: (_) => _ShareSheet(bondId),
     );
 
-class _ShareSheet extends ConsumerStatefulWidget {
+class _ShareSheet extends ReadingStatefulWidget {
   const _ShareSheet(this.bondId);
 
   final String bondId;
 
   @override
-  ConsumerState<_ShareSheet> createState() => _ShareSheetState();
+  ReadingState<_ShareSheet> createState() => _ShareSheetState();
 }
 
-class _ShareSheetState extends ConsumerState<_ShareSheet> {
+class _ShareSheetState extends ReadingState<_ShareSheet> {
   static const double _sharpness = 3;
 
   final _picture = GlobalKey();

@@ -1,0 +1,72 @@
+{
+ "id": "ADR-0037",
+ "title": "Five decisions that we follow since the beginning",
+ "version": "0.1.0",
+ "versionStage": "dev.4",
+ "versionNote": "owner-without-a-false-signature",
+ "owner": "Claude (tech lead)",
+ "updatedOn": "2026-12-31",
+ "format": "MADR 4.0 fields in JSON",
+ "status": "accepted (PROVISIONAL; the Developer signs at the end)",
+ "date": "2026-12-30",
+ "decision_makers": "the Developer, with Claude",
+ "context": "The audit of the tools kit found five decisions that stand only where they were made. This page collects them; nothing changes.",
+ "decisions": [
+  {
+   "id": "1",
+   "question": "Does the app have an own layer between the engine and the pages (back-end for front end)?",
+   "answer": "No. One API.",
+   "reason": "there is one client, the Android app, and it ships together with the engine",
+   "where": "contracts/stage_selection.json, 1.12 and 2.9 (signed 2026-12-03)",
+   "revisit_when": "a second kind of client, or the app and the engine are shipped separately"
+  },
+  {
+   "id": "2",
+   "question": "Are there release candidates, and a freeze of the libraries after them?",
+   "answer": "No. Every merge into feat is a release.",
+   "reason": "one person uses the app; every change passes the same checks, and a library changes only in its own pull request with its record",
+   "where": "AGENTS.md, Versioning (only the label -dev.N); docs/stack/library-changes.json",
+   "revisit_when": "other people install the app"
+  },
+  {
+   "id": "3",
+   "question": "Where are the libraries listed?",
+   "answer": "Only in docs/stack/stack-register.json, with version, owner and decision.",
+   "reason": "docs/planning/component-inventory.json lists the parts of the pages; a second list of libraries would grow old",
+   "where": "tools/stack/check_stack.py compares the register with the real files",
+   "revisit_when": "the register no longer covers a kind of part"
+  },
+  {
+   "id": "4",
+   "question": "Where does the state of the design locks stand?",
+   "answer": "In docs/reviews/design-gate/design-gate.json; the requirements in docs/planning/locks/requirements-baseline-v0.2.0.json.",
+   "reason": "other signed records name these paths; moving them breaks their checksums and gives nothing",
+   "where": "tools/versioning/check_locks.py proves every lock record",
+   "revisit_when": "the design is signed again as a whole"
+  },
+  {
+   "id": "5",
+   "question": "Which versions of the app are supported?",
+   "answer": "Only the newest release.",
+   "reason": "Android installs no older version over a newer one (DC-004), so a fault is repaired in the next version; the user guide of each version is in its tag",
+   "where": "SECURITY.md, Supported versions; docs/user/index.json",
+   "revisit_when": "other people install the app"
+  }
+ ],
+ "decision_outcome": "the five answers above",
+ "considered_options": [
+  {
+   "option": "move the files to the places the kit names",
+   "result": "rejected: many signed records name the present places"
+  },
+  {
+   "option": "leave the decisions where they are",
+   "result": "rejected: nobody finds them in the list of decisions"
+  },
+  {
+   "option": "one page that names each decision and its place",
+   "result": "chosen"
+  }
+ ],
+ "revisit_when": "one of the five cases above happens"
+}

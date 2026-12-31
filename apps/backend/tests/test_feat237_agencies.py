@@ -2,8 +2,8 @@ import datetime as dt
 import json
 from decimal import Decimal
 
-import httpx
 import pytest
+import web_double
 from backend.src.features.sync.rules import Rating, SourceFailed, Subject
 from sources import SAMPLES, ask, engine
 
@@ -42,7 +42,7 @@ def website(name, change=None):
         kind = "application/json" if file.endswith("json") else "text/html"
         if change:
             content = change(file, content)
-        return httpx.Response(200, content=content, headers={"Content-Type": kind})
+        return web_double.Response(200, content=content, headers={"Content-Type": kind})
 
     return answer
 
@@ -92,7 +92,7 @@ def test_FEAT237_a_rating_of_the_company_is_not_shown_as_a_fact_of_the_bond(name
 @pytest.mark.parametrize("name", PAGES)
 def test_FEAT237_an_unknown_company_is_not_found(name):
     kind = {"Content-Type": "application/json"}
-    facts, _ = ask(name, SUBJECTS[name], lambda request: httpx.Response(200, content=NOBODY[name], headers=kind))
+    facts, _ = ask(name, SUBJECTS[name], lambda request: web_double.Response(200, content=NOBODY[name], headers=kind))
     assert facts is None
 
 
@@ -118,7 +118,7 @@ def test_FEAT237_without_a_company_name_the_engine_says_what_is_missing(name):
 @pytest.mark.parametrize("name", PAGES)
 @pytest.mark.parametrize(("status", "kind"), [(403, "blocked"), (404, "layout_changed"), (500, "server_error")])
 def test_FEAT237_a_refused_or_broken_agency_is_named(name, status, kind):
-    assert failure(name, lambda request: httpx.Response(status)).kind == kind
+    assert failure(name, lambda request: web_double.Response(status)).kind == kind
 
 
 @pytest.mark.parametrize("name", PAGES)
@@ -155,7 +155,7 @@ def test_FEAT237_crisil_takes_the_document_of_the_company_not_of_a_trust():
 def test_FEAT237_a_name_with_and_is_asked_in_both_spellings():
     empty = {"Content-Type": "application/json"}
     subject = Subject("INE774D07AB1", "MAHINDRA & MAHINDRA FINANCIAL SERVICES LTD")
-    _, site = ask("crisil", subject, lambda request: httpx.Response(200, headers=empty))
+    _, site = ask("crisil", subject, lambda request: web_double.Response(200, headers=empty))
     asked = [json.loads(call.url.params["filters"])["company_name"] for call in site.calls]
     assert asked == [
         "MAHINDRA & MAHINDRA FINANCIAL SERVICES Limited",
@@ -262,9 +262,9 @@ def crisil_with_many_documents(holding):
 
     def answer(request):
         if "RatingDocs" not in str(request.url):
-            return httpx.Response(200, json={"docs": rows})
+            return web_double.Response(200, json={"docs": rows})
         page = body("crisil", "document.html") if holding in str(request.url) else other
-        return httpx.Response(200, content=page, headers={"Content-Type": "text/html"})
+        return web_double.Response(200, content=page, headers={"Content-Type": "text/html"})
 
     return answer
 
@@ -290,7 +290,7 @@ def test_FEAT237_crisil_passes_a_document_without_a_table_when_an_older_one_has_
             return crisil_with_many_documents("Aug")(request)
         documents.append(1)
         prose = b"<html><p>INE721A07NU1 is rated.</p></html>"
-        return httpx.Response(
+        return web_double.Response(
             200,
             content=prose if len(documents) == 1 else body("crisil", "document.html"),
             headers={"Content-Type": "text/html"},

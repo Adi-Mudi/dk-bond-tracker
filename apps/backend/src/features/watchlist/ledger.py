@@ -8,8 +8,7 @@ from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass
 from typing import Any
 
-from backend.src.features.watchlist.repository import Entry
-from backend.src.features.watchlist.rules import STATUSES, Status
+from backend.src.features.watchlist.rules import STATUSES, Entry, Status
 from backend.src.features.watchlist.watched import Listed, best_yield
 from backend.src.shared.errors import ValidationFailed
 

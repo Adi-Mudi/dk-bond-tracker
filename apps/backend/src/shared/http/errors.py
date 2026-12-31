@@ -4,11 +4,9 @@ import json
 import re
 from urllib.parse import quote
 
-from flask import Flask, Response, g, request
-from werkzeug.exceptions import HTTPException, MethodNotAllowed
-
 from backend.src.shared import logging as log
 from backend.src.shared.errors import AppError, RateLimited, Refused
+from backend.src.shared.web import Flask, HTTPException, MethodNotAllowed, Response, g, request
 
 TYPE = "https://dk-bond-tracker.local/problems/"
 INTERNAL = (

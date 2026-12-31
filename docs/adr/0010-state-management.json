@@ -1,15 +1,32 @@
 {
  "id": "ADR-0010",
  "title": "Stack: state management",
- "version": "0.1.8+local-auth-3-0-4",
+ "version": "0.1.9",
+ "versionNote": "three-old-sentences",
+ "owner": "Claude (tech lead)",
+ "updatedOn": "2026-12-31",
  "format": "MADR 4.0 fields in JSON",
  "status": "accepted (PROVISIONAL; the Developer signs at the end)",
  "date": "2026-12-21",
  "decision_makers": "Claude (tech lead), delegated 2026-12-17",
  "consulted": "AGY (security), OpenCode (developer)",
  "register_component": "ST-13",
+ "requirements": [
+  "DC-014",
+  "NFR-PERF-001"
+ ],
+ "needs": {
+  "platforms": "Android 9 to 16 on arm64-v8a and x86_64; the web is dropped (AGENTS.md, Platform Scope)",
+  "offline": "must work without internet (NFR-PERF-002)",
+  "size": "the whole download stays at 60 MB or less (app_size_budget)",
+  "speed": "cold start 3.5 s or less, a warm page 2.0 s or less (NFR-PERF-004, NFR-PERF-001)"
+ },
+ "what_we_already_have": "Flutter has setState and InheritedWidget: state shared by many pages needs much own code",
  "decision_outcome": "flutter_riverpod 3.5.0",
  "reason": "the locked front-end design names Riverpod for the theme state",
+ "kept_although_the_facts_speak_for": {
+  "provider 6.1.6": "the locked front-end design names Riverpod; provider has a safety score of 3 of 10, the same maker, and states that wait for the engine must be written by hand"
+ },
  "considered_options": [
   {
    "option": "flutter_riverpod 3.5.0",
@@ -21,7 +38,32 @@
     "exit": 3
    },
    "total": 3.95,
-   "result": "chosen"
+   "result": "chosen",
+   "way_of_calling": {
+    "mark": 5,
+    "line": "async and null safe; a fault becomes a state that the page shows"
+   },
+   "marks": {
+    "docs": 5,
+    "quality": 5,
+    "answers": 5,
+    "people": 2,
+    "rhythm": 5,
+    "size": 1,
+    "exit": 2,
+    "fit": 5,
+    "known": 5
+   },
+   "packages": [
+    {
+     "name": "flutter_riverpod",
+     "version": "3.5.0",
+     "page": "https://github.com/rrousselGit/riverpod",
+     "maker": "dash-overflow.net",
+     "safety_score": null,
+     "brings": 31
+    }
+   ]
   },
   {
    "option": "provider 6.1.6",
@@ -33,7 +75,33 @@
     "exit": 4
    },
    "total": 3.4,
-   "result": "rejected: lower total"
+   "result": "rejected: lower total",
+   "way_of_calling": {
+    "mark": 4,
+    "line": "null safe; async state by hand"
+   },
+   "marks": {
+    "docs": 5,
+    "quality": 5,
+    "answers": 4,
+    "security": 1,
+    "people": 2,
+    "rhythm": 5,
+    "size": 5,
+    "exit": 2,
+    "fit": 3,
+    "known": 5
+   },
+   "packages": [
+    {
+     "name": "provider",
+     "version": "6.1.6",
+     "page": "https://github.com/rrousselGit/provider",
+     "maker": "dash-overflow.net",
+     "safety_score": 3,
+     "brings": 2
+    }
+   ]
   },
   {
    "option": "flutter_bloc 9.1.4",
@@ -45,11 +113,44 @@
     "exit": 3
    },
    "total": 3.25,
-   "result": "rejected: lower total"
+   "result": "rejected: lower total",
+   "way_of_calling": {
+    "mark": 4,
+    "line": "null safe streams; three classes for each state"
+   },
+   "marks": {
+    "docs": 5,
+    "quality": 5,
+    "answers": 5,
+    "security": 2,
+    "people": 2,
+    "rhythm": 5,
+    "size": 4,
+    "exit": 1,
+    "fit": 3,
+    "known": 4
+   },
+   "packages": [
+    {
+     "name": "flutter_bloc",
+     "version": "9.1.4",
+     "page": "https://github.com/felangel/bloc",
+     "maker": "bloclibrary.dev",
+     "safety_score": 4.7,
+     "brings": 5
+    }
+   ]
   }
  ],
  "sensitivity": "the choice stays the same when any weight moves by 10 points",
+ "measured": [
+  {
+   "record": "docs/stack/trials.json ST-13",
+   "result": "1000 rows on a list, 100 changes of one row: done on Android 16, beside provider 6.1.6; +0.20 MB in the app file for arm64, +0.00 with provider 6.1.6; start: 1405 ms with it, 1616 without, 1452 with provider 6.1.6; a frame: 54 ms with it, 54 without, 54 with provider 6.1.6; the middle of 5"
+  }
+ ],
  "accepted_risk": "run mainly by one person",
+ "exit_plan": "cost of a change: 3 of 5 (5 = cheap); then the next option of this list",
  "revisit_when": "no release for 12 months",
  "matrix": "docs/stack/decision-matrix.json",
  "generated_by": "tools/stack/gen_decisions.py"

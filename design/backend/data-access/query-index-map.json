@@ -1,8 +1,13 @@
 {
   "id": "backend-query-index-map",
   "kind": "query_index_map",
+  "title": "Every query of the engine with its plan and its index",
   "checkpoint": "S5-L5-9.2",
-  "version": "1.4.0+list-in-one-read",
+  "version": "1.6.0",
+  "versionNote": "failed-jobs-are-kept",
+  "status": "in use",
+  "owner": "Claude (tech lead)",
+  "updatedOn": "2026-12-31",
   "generated_by": "tools/be-design/gen_query_index_map.py",
   "data": "DB lane P3 heavy 10-year load (random.seed(1)): 400 companies / instruments / positions, 250 holdings × 120 months = 30,000 payments, ~5,400 alerts, 20,000 change-log rows",
   "sqlite": "3.46.1",
@@ -535,6 +540,78 @@
       ],
       "full_scan": true,
       "why_ok": "the scans are the list of the asked bonds and the 17 websites; the ratings are found by an index"
+    },
+    {
+      "id": "R43",
+      "repository_method": "saved_answer.find",
+      "used_by": "every operation with an Idempotency-Key: the answer of the first request (FEAT-118)",
+      "sql": "SELECT request_digest, answer_status, answer_body, version_tag, location FROM saved_answer WHERE idempotency_key = :k",
+      "plan": "SEARCH saved_answer USING INDEX sqlite_autoindex_saved_answer_1 (idempotency_key=?)",
+      "indexes": [
+        "sqlite_autoindex_saved_answer_1"
+      ],
+      "full_scan": false,
+      "why_ok": "index lookup"
+    },
+    {
+      "id": "R44",
+      "repository_method": "saved_answer.clean",
+      "used_by": "every operation with an Idempotency-Key: answers older than a day",
+      "sql": "DELETE FROM saved_answer WHERE abs(:now - answered_at) > 86400000",
+      "plan": "SCAN saved_answer",
+      "indexes": [
+        "none"
+      ],
+      "full_scan": true,
+      "why_ok": "the writes of one day: scan"
+    },
+    {
+      "id": "R46",
+      "repository_method": "saved_answer.forget",
+      "used_by": "deleteWatchBond: the answers that name the entry (DBC-32)",
+      "sql": "DELETE FROM saved_answer WHERE instr(answer_body, :b) > 0",
+      "plan": "SCAN saved_answer",
+      "indexes": [
+        "none"
+      ],
+      "full_scan": true,
+      "why_ok": "the writes of one day: scan"
+    },
+    {
+      "id": "R47",
+      "repository_method": "failed_job.keep",
+      "used_by": "Sync and the reading of the trading days: a run that was given up",
+      "sql": "INSERT INTO failed_job (job_key, job_type, attempt_number, error_code, failed_at) VALUES (:k, 'sync', 1, 'websites', :now) ON CONFLICT (job_key) DO UPDATE SET attempt_number = attempt_number + excluded.attempt_number, error_code = excluded.error_code, failed_at = excluded.failed_at",
+      "plan": "",
+      "indexes": [
+        "none"
+      ],
+      "full_scan": false,
+      "why_ok": ""
+    },
+    {
+      "id": "R48",
+      "repository_method": "failed_job.forget",
+      "used_by": "Sync and the reading of the trading days: a good run",
+      "sql": "DELETE FROM failed_job WHERE job_type = 'sync'",
+      "plan": "SCAN failed_job",
+      "indexes": [
+        "none"
+      ],
+      "full_scan": true,
+      "why_ok": "a few rows: scan"
+    },
+    {
+      "id": "R49",
+      "repository_method": "failed_job.clean",
+      "used_by": "start of the engine: rows older than 30 days",
+      "sql": "DELETE FROM failed_job WHERE abs(:now - failed_at) > 2592000000",
+      "plan": "SCAN failed_job",
+      "indexes": [
+        "none"
+      ],
+      "full_scan": true,
+      "why_ok": "a few rows: scan"
     }
   ],
   "unexplained_full_scans": []

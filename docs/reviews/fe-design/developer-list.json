@@ -2,7 +2,12 @@
  "id": "fe-developer-list",
  "kind": "developer_decision_list",
  "title": "Front-end audit — points for the Developer",
- "version": "0.3.0+company-name-colour",
+ "version": "0.3.1",
+ "versionStage": "dev.10",
+ "versionNote": "the-timer-in-exact-words",
+ "status": "finished",
+ "owner": "Claude (tech lead)",
+ "updatedOn": "2026-12-31",
  "date": "2026-12-29",
  "rule": "Nothing here is changed without the Developer. screen = would change how a screen looks or behaves; document = a text beside the screens is missing or out of date; build = no design change, a rule for whoever builds it.",
  "items": [
@@ -188,7 +193,7 @@
    "status": "decided",
    "picture": "fe-s-13-untrue-texts.png",
    "caption": "Two examples, from Settings and About.",
-   "decision": "The app stays clean: ten of the 18 texts are removed, not reworded (list: screen-texts.proposed.json, \"remove this text\"). The others use the corrected words; the Watchlist text about brokers follows change 1 in docs/planning/v1-change-batch.md.",
+   "decision": "The app stays clean: ten of the 18 texts are removed, not reworded (list: screen-texts.proposed.json, \"remove this text\"). The others use the corrected words; the Watchlist text about brokers follows change 1 in docs/planning/v1-change-batch.json.",
    "decision_by": "Developer, 2026-12-20"
   },
   {
@@ -201,7 +206,7 @@
    "suggestion": "use the plain words in the same file, part \"unclear\", and its word list",
    "severity": "low",
    "status": "decided",
-   "decision": "Fix it: the requirements use the glossary words (docs/planning/glossary.md) — for example Sync for your bonds and Fetch for one ISIN; where a board uses another word, the requirement follows the glossary and the board stays as the reference. (Developer, 2026-12-18)"
+   "decision": "Fix it: the requirements use the glossary words (docs/planning/glossary.html) — for example Sync for your bonds and Fetch for one ISIN; where a board uses another word, the requirement follows the glossary and the board stays as the reference. (Developer, 2026-12-18)"
   },
   {
    "id": "FE-S-15",
@@ -242,7 +247,7 @@
    "file": "design/frontend/stitch/confirmed/watchlist/watchlist_all_sections.html, windows 01 and 02",
    "picture": "fe-s-17-later-version-cards.png",
    "caption": "The two cards that belong to a later version.",
-   "decision": "Version 1: the rating alert card (WL-B1, WL-B2) and the suggested broker names (WL-C13). The compare-brokers card (WL-D6, WL-D7) comes in a later version. The company rule is written out in docs/planning/v1-change-batch.md, change 1.",
+   "decision": "Version 1: the rating alert card (WL-B1, WL-B2) and the suggested broker names (WL-C13). The compare-brokers card (WL-D6, WL-D7) comes in a later version. The company rule is written out in docs/planning/v1-change-batch.json, change 1.",
    "decision_by": "Developer, 2026-12-20"
   },
   {
@@ -273,7 +278,7 @@
    "status": "decided",
    "picture": "fe-s-19-no-page-behind.png",
    "caption": "Rows and buttons without a drawn page behind them.",
-   "decision": "Edit goal is already designed (GL-27). Google Drive backup and email alerts are in version 1; their 16 pages are confirmed (design/frontend/stitch/confirmed/backup/, design/frontend/stitch/confirmed/email-alerts/) and the backup encryption is designed (design/security/backup-encryption.md). Everything else in this point is shown as COMING SOON.",
+   "decision": "Edit goal is already designed (GL-27). Google Drive backup and email alerts are in version 1; their 16 pages are confirmed (design/frontend/stitch/confirmed/backup/, design/frontend/stitch/confirmed/email-alerts/) and the backup encryption is designed (design/security/backup-encryption.json). Everything else in this point is shown as COMING SOON.",
    "decision_by": "Developer, 2026-12-20"
   },
   {
@@ -579,7 +584,7 @@
   {
    "id": "FE-D-03",
    "type": "document",
-   "point": "Themes are described in two ways: DESIGN.md says one theme only, other themes retired; app_essentials and design/frontend/themes.md say four locked themes, three parked.",
+   "point": "Themes are described in two ways: DESIGN.md says one theme only, other themes retired; app_essentials and design/frontend/themes.json say four locked themes, three parked.",
    "suggestion": "one sentence decides it: version 1 ships Nordic Mist only; the others are kept for later or dropped",
    "status": "decided",
    "title": "One theme or four themes?",
@@ -608,7 +613,7 @@
    "status": "decided",
    "title": "No complete diagram of the screen flow",
    "why": "A complete, current picture is easier to check than tables.",
-   "decision": "One YAML file is the source and the HTML view is made from it: docs/planning/app-navigation.yaml and app-navigation.html.",
+   "decision": "One JSON file (YAML until 2026-12-30) is the source and the HTML view is made from it: docs/planning/app-navigation.json and app-navigation.html.",
    "decision_by": "Developer, 2026-12-17"
   },
   {
@@ -681,7 +686,7 @@
    "why": "The builder would not know which list is right and could build the same part twice.",
    "suggestion": "say yes to the one prepared list: 35 shared parts, 10 of them built first (docs/reviews/fe-design/shared-components.proposed.json). Every old number has its place in it; no screen changes",
    "status": "decided",
-   "decision": "Approved: the one list of 35 shared parts, documented in docs/planning/shared-parts.md.",
+   "decision": "Approved: the one list of 35 shared parts, documented in docs/planning/shared-parts.json.",
    "decision_by": "Developer, 2026-12-20"
   },
   {
@@ -1127,6 +1132,28 @@
    "status": "decided",
    "decision": "\"We need different color. ... Better we have the unique color for ISN right. Shall we keep same thing for companies? All full application.\" · \"We should also have the background.\" · \"only the colour change, nothing was Function was changed\" · \"I want same coloring as ISIN for the company name.\" · \"OK, we will go for blue itself.\" (1) Every company name of the app stands in #2A4A9C (AppColor.isin), weight 600, on #E7EDFB (AppColor.isinSoft); the sizes stay. (2) Alone it has a soft tag like the ISIN; inside a sentence and in the box Company Name the soft colour lies behind the letters. (3) In a message only the name changes; the rest keeps its colour. (4) Orange where the owner changed the name, blue after a Sync, \"Company name missing\", an ISIN in place of a name, the field while typing and the text of a share stay. (5) No word and no function changes. (6) Later pages use the same shared part (AF-A15). (7) Olive (#5C5A12 on #F0EFCF) was looked at and locked first (\"locked this 3. Olive\"), then not taken; no new colour enters the app. Picture: company_name_colour_blue.html.",
    "decision_by": "Developer, 2026-12-29"
+  },
+  {
+   "id": "FE-D-53",
+   "type": "design",
+   "title": "Sync: NSE does not answer",
+   "point": "When NSE did not answer in a Sync, all other facts were new and Liquidity was old, and the app did not say it.",
+   "why": "The owner must know from which day a fact is.",
+   "suggestion": "one line at the top of the Watchlist, nothing red",
+   "status": "decided",
+   "decision": "\"Sync: NSE does not answer - lock the design\" and, for the words, \"this one is good, and also a button called report\" (1) An amber line stands at the top of the Watchlist, above Watching and Alerts: \"NSE did not answer. Liquidity is from {date}. Tap Sync again later.\"; {date} is the day of the last trading data on the phone, for example 29 Dec; without trading data on the phone the line says \"NSE did not answer. Tap Sync again later.\" (2) Under the words stands the button \"Report\" with \"COMING SOON\" beside it; it has no function yet (FEAT-241, now for Fetch and Sync). (3) Everything else keeps its place and look and stands lower by the height of the line. (4) Okay of the Developer, 2026-12-31 18:05 (approval list, line 2): the line also shows after a Fetch, when NSE refuses us or sends a broken file, after 5 trading days without a file and after a new start of the app; it hides while the red box shows. Picture: watchlist_sync_nse_no_answer.html, the right phone.",
+   "decision_by": "Developer, 2026-12-31"
+  },
+  {
+   "id": "FE-D-54",
+   "type": "design",
+   "title": "A timer while Fetch works",
+   "point": "While Fetch works, the page says Checking and does not show how long it already takes.",
+   "why": "The owner must see that Fetch still works.",
+   "suggestion": "the seconds inside the Fetch button, in the ring of the pause",
+   "status": "decided",
+   "decision": "Yes of the Developer to the drawing. (1) While the word Checking shows, the seconds count up inside the Fetch button: 1, 2, 3, one more each second, in the ring locked with FE-D-24. (2) It ends when the answer comes. (3) No new word, and nothing moves. (4) The pause of 60 seconds after no answer counts down as before (FE-D-24, FE-D-25). Not built yet: an own step after the merge. Picture: watchlist_fetch_timer.html, the middle card.",
+   "decision_by": "Developer, 2026-12-31 18:16"
   },
   {
    "id": "FE-B-01",

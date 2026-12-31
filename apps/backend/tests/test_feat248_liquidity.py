@@ -1,8 +1,8 @@
 import datetime as dt
 import threading
 
-import httpx
 import pytest
+import web_double
 from backend.src.features.sync import market as market_module
 from backend.src.features.sync.gateways.client import SourceFailed
 from backend.src.features.sync.liquidity import Trade, average, days_that_count, grade_of
@@ -52,7 +52,7 @@ def nse(engine, monkeypatch):
     real = market_module.Market.__init__
 
     def init(market, database, transport=None):
-        real(market, database, httpx.MockTransport(one), one.sleep, one.clock)
+        real(market, database, web_double.MockTransport(one), one.sleep, one.clock)
         one.of_app = market
 
     monkeypatch.setattr(market_module.Market, "__init__", init)

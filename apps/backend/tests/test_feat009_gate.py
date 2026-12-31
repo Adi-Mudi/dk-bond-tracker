@@ -12,8 +12,8 @@ from contextlib import closing
 from pathlib import Path
 from types import SimpleNamespace
 
-import httpx
 import pytest
+import web_double
 import yaml
 
 ROOT = Path(__file__).resolve().parents[3]
@@ -61,7 +61,9 @@ class Websites:
 def engine(tmp_path):
     websites = Websites()
     log.start(tmp_path, "INFO")
-    app = build(Settings.from_env({"DKBT_DATA_DIR": str(tmp_path)}), CHANGELOG, transport=httpx.MockTransport(websites))
+    app = build(
+        Settings.from_env({"DKBT_DATA_DIR": str(tmp_path)}), CHANGELOG, transport=web_double.MockTransport(websites)
+    )
     yield app, {"X-DKBT-Nonce": (tmp_path / "run/nonce").read_text()}, websites, tmp_path
     log.stop()
 
@@ -182,11 +184,45 @@ def test_FEAT009_the_engine_itself_adds_little_time(engine):
     assert statistics.median(spent) < 1
 
 
-def test_FEAT009_no_test_can_reach_a_real_website():
-    with pytest.raises(RuntimeError, match="real website"):
-        socket.getaddrinfo("nsdl.com", 443)
-    with socket.socket() as line, pytest.raises(RuntimeError, match="real website"):
-        line.connect(("192.0.2.1", 443))
+FAR = ("192.0.2.1", 443)  # an address for examples, no computer has it
+
+
+@pytest.mark.parametrize(
+    "way_out",
+    [
+        lambda line: socket.getaddrinfo("nsdl.com", 443),
+        lambda line: socket.gethostbyname("nsdl.com"),
+        lambda line: socket.gethostbyname_ex("nsdl.com"),
+        lambda line: socket.gethostbyaddr("192.0.2.1"),
+        lambda line: socket.getnameinfo(FAR, 0),
+        lambda line: line.connect(FAR),
+        lambda line: line.connect_ex(FAR),
+        lambda line: line.sendto(b"x", FAR),
+        lambda line: line.sendmsg([b"x"], [], 0, FAR),
+    ],
+    ids=[
+        "ask the address",
+        "ask the name",
+        "ask all names",
+        "ask who it is",
+        "ask its name",
+        "call",
+        "call quietly",
+        "send",
+        "send in parts",
+    ],
+)
+def test_FEAT009_XC45_TC197_no_test_can_reach_a_real_website(way_out):
+    with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as line, pytest.raises(RuntimeError, match="real website"):
+        way_out(line)
+
+
+def test_FEAT009_XC45_TC197_a_test_still_reaches_its_own_computer():
+    with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as line:
+        line.bind(("127.0.0.1", 0))
+        line.sendto(b"x", line.getsockname())
+        assert line.recv(1) == b"x"
+        assert socket.gethostbyname("127.0.0.1") == "127.0.0.1"
 
 
 def test_FEAT009_two_first_lookups_load_the_websites_once(monkeypatch):
@@ -195,7 +231,7 @@ def test_FEAT009_two_first_lookups_load_the_websites_once(monkeypatch):
     def load(self):
         loads.append(1)
         time.sleep(0.1)
-        return SimpleNamespace(look_up=lambda isin, trigger: isin)
+        return SimpleNamespace(look_up=lambda isin, trigger, turn: isin)
 
     monkeypatch.setattr(engine_app.Websites, "_load", load)
     websites, found = engine_app.Websites(None, None), []

@@ -5,72 +5,54 @@ import email.utils
 import queue
 import re
 import secrets
-import ssl
 import threading
 import time
 from collections.abc import Callable, Iterator, Mapping
 from dataclasses import dataclass
 from urllib.parse import quote
 
-import certifi
-import httpx
-
-from backend.src.features.sync.gateways.config import MAX_BYTES, Page, SourceConfig
+from backend.src.features.sync.gateways.config import APPROVED_HOSTS, MAX_BYTES, Page, SourceConfig
+from backend.src.features.sync.gateways.repeats import Repeats
 from backend.src.features.sync.rules import SourceFailed
 from backend.src.shared import logging as log
+from backend.src.shared import web_client
+from backend.src.shared.config import WEBSITES
 
 __all__ = ["DEADLINE_S", "MAX_BYTES", "Answer", "Caller", "Deadline"]
 
-APPROVED_HOSTS = frozenset(
-    {
-        "www.indiabondinfo.nsdl.com",
-        "www.indiabonds.com",
-        "www.gripinvest.in",
-        "ezbond.in",
-        "goldenpi.com",
-        "api.bondcentral.in",
-        "nsdl.com",
-        "www.nseindia.in",
-        "nsearchives.nseindia.in",
-        "nsearchives.nseindia.com",
-        "api.bseindia.com",
-        "www.crisilratings.com",
-        "www.indiaratings.co.in",
-        "connect.acuite.in",
-        "www.careratings.com",
-        "www.icra.in",
-        "www.cdslindia.com",
-        "rbi.org.in",
-        "www.sebi.gov.in",
-    }
-)
-DEADLINE_S = 30.0
-CONNECT_S = 5.0
-ATTEMPTS = 3
-RETRY_S = 2.0
-REDIRECTS = 3
-COOLDOWN_S = 60
-BLOCK_S = 86_400
-KEPT_ANSWERS = 32
-KEPT_BYTES = 60_000_000
+DEADLINE_S: float = WEBSITES[
+    "deadline_s"
+]  # with the storing and the read after it, it fits into the 30 s of the app (time_plan in design/nfr/nfr-design.json)
+ATTEMPTS: int = WEBSITES["attempts"]
+REDIRECTS: int = WEBSITES["redirects"]
+KEPT_ANSWERS: int = WEBSITES["kept_answers"]
+KEPT_BYTES: int = WEBSITES["kept_bytes"]
 RETRIED = frozenset({502, 503, 504})
-CUTS = frozenset({"ReadError", "WriteError", "RemoteProtocolError"})
+CUT = "line cut"
 REFUSED = frozenset({401, 403, 418})
 WALL_MARKS = (b"access denied", b"just a moment", b"cf-chl", b"request rejected", b"unauthorised access")
 HEADINGS = re.compile(rb"<(?:title|h1|h2)[^>]*>(.*?)</(?:title|h1|h2)", re.DOTALL)
 CONTENT = {"json": ("json",), "html": ("html",), "xml": ("xml",), "file": ("",)}
 
 
-def is_approved(url: httpx.URL) -> bool:
+def is_approved(url: web_client.URL) -> bool:
     return url.scheme == "https" and url.host in APPROVED_HOSTS and url.port in (None, 443)
+
+
+def failure_of(error: web_client.HTTPError) -> SourceFailed:
+    if isinstance(error, web_client.TimeoutException) and not isinstance(error, web_client.ConnectTimeout):
+        return SourceFailed("timeout", "read")
+    if isinstance(error, web_client.DecodingError):
+        return SourceFailed("layout_changed", "encoding")
+    return SourceFailed("unreachable", CUT if isinstance(error, web_client.LINE_CUT) else type(error).__name__)
 
 
 @dataclass(frozen=True)
 class Answer:
     status: int
-    headers: httpx.Headers
+    headers: web_client.Headers
     body: bytes
-    onward: httpx.Request | None = None
+    onward: web_client.Request | None = None
 
 
 class Deadline:
@@ -101,7 +83,7 @@ class Deadline:
         return left
 
 
-def retry_seconds(value: str | None, most: int = BLOCK_S, unknown: int = COOLDOWN_S) -> int:
+def retry_seconds(value: str | None, most: int, unknown: int) -> int:
     if value is None:
         return unknown
     if value.strip().isdigit():
@@ -122,13 +104,15 @@ def is_wall(body: bytes) -> bool:
 
 
 class Caller:
-    def __init__(self, transport: httpx.BaseTransport | None = None) -> None:
-        trusted = ssl.create_default_context(cadata=certifi.contents())
-        self._http = httpx.Client(transport=transport, verify=trusted, follow_redirects=False, trust_env=False)
+    def __init__(
+        self, transport: web_client.BaseTransport | None = None, repeats: dict[str, Repeats] | None = None
+    ) -> None:
+        self._http = web_client.open_client(transport)
         self._guard = threading.Lock()
-        self._hosts: dict[str, threading.Lock] = {}
+        self._hosts: dict[str, threading.Semaphore] = {}
         self._calls: dict[str, collections.deque[float]] = {}
         self._pauses: dict[str, tuple[float, bool]] = {}
+        self._repeats = {} if repeats is None else repeats
         self._kept: dict[str, tuple[float, Answer]] = {}
         self._downloads: dict[str, tuple[threading.Lock, int]] = {}
 
@@ -182,28 +166,35 @@ class Caller:
             row = self._kept.get(address)
         return row[1] if row else None
 
-    def _try(self, config: SourceConfig, page: Page, request: httpx.Request, deadline: Deadline) -> Answer:
+    def _try(self, config: SourceConfig, page: Page, request: web_client.Request, deadline: Deadline) -> Answer:
         waits = 0
+        repeats = self._repeats_of(config)
         for attempt in range(1, ATTEMPTS + 1):
             try:
                 answer = self._follow(config, page, request, deadline, attempt)
             except SourceFailed as failure:
-                if config.cut_pause_minutes and failure.field in CUTS:
+                if config.cut_pause_minutes and failure.field == CUT:
                     self._pause(config, config.cut_pause_minutes * 60, refused=False)
-                    log.event("source_blocked", source=config.code, reason="line cut")
+                    log.event("source_blocked", source=config.code, reason=CUT)
                     raise
                 if failure.kind not in ("timeout", "unreachable") or attempt == ATTEMPTS or deadline.left() <= 0:
                     raise
-                self._pause_before_retry(attempt, deadline)
+                if not repeats.take():
+                    raise
+                self._pause_before_retry(config, attempt, deadline)
                 continue
             if answer.status == 429:
                 waits += 1
-                self._wait_as_told(config, answer, waits, deadline)
-            elif answer.status in RETRIED and attempt < ATTEMPTS:
-                self._pause_before_retry(attempt, deadline)
+                self._wait_as_told(config, answer, waits, repeats, deadline)
+            elif answer.status in RETRIED and attempt < ATTEMPTS and repeats.take():
+                self._pause_before_retry(config, attempt, deadline)
             else:
                 return self._judge(config, page, answer)
-        raise SourceFailed("rate_limited", retry_after=COOLDOWN_S)
+        raise SourceFailed("rate_limited", retry_after=config.waits.unknown)
+
+    def _repeats_of(self, config: SourceConfig) -> Repeats:
+        with self._guard:
+            return self._repeats.setdefault(config.code, Repeats())
 
     def _check_pause(self, config: SourceConfig) -> None:
         with self._guard:
@@ -217,24 +208,26 @@ class Caller:
         with self._guard:
             self._pauses[config.code] = (time.monotonic() + seconds, refused)
 
-    def _pause_before_retry(self, attempt: int, deadline: Deadline) -> None:
+    def _pause_before_retry(self, config: SourceConfig, attempt: int, deadline: Deadline) -> None:
         if deadline.closed:
             raise SourceFailed("timeout", "answer already given")
-        longest = min(4.0, RETRY_S * 2 ** (attempt - 1))
+        longest = config.waits.retry * min(2, 2 ** (attempt - 1))
         wait = secrets.SystemRandom().uniform(longest / 2, longest)
         time.sleep(min(wait, deadline.need()))
 
-    def _wait_as_told(self, config: SourceConfig, answer: Answer, waits: int, deadline: Deadline) -> None:
+    def _wait_as_told(
+        self, config: SourceConfig, answer: Answer, waits: int, repeats: Repeats, deadline: Deadline
+    ) -> None:
         if waits == ATTEMPTS:
             self.block(config, "third 429")
-        wait = retry_seconds(answer.headers.get("Retry-After"))
-        if wait >= deadline.left():
+        wait = retry_seconds(answer.headers.get("Retry-After"), config.waits.blocked, config.waits.unknown)
+        if wait >= deadline.left() or not repeats.take():
             self._pause(config, wait, refused=False)
             raise SourceFailed("rate_limited", retry_after=wait)
         time.sleep(wait)
 
     def block(self, config: SourceConfig, reason: str) -> None:
-        self._pause(config, BLOCK_S, refused=True)
+        self._pause(config, config.waits.blocked, refused=True)
         log.event("source_blocked", source=config.code, reason=reason)
         raise SourceFailed("blocked", reason)
 
@@ -262,12 +255,12 @@ class Caller:
         return answer
 
     def _follow(
-        self, config: SourceConfig, page: Page, request: httpx.Request, deadline: Deadline, attempt: int
+        self, config: SourceConfig, page: Page, request: web_client.Request, deadline: Deadline, attempt: int
     ) -> Answer:
-        for _ in range(REDIRECTS + 1):
+        for hop in range(REDIRECTS + 1):
             self._check_address(config, request.url)
             self._take_turn(config, deadline)
-            answer = self._call(config, page, request, deadline, attempt)
+            answer = self._call(config, page, request, deadline, (attempt, hop))
             if answer.onward is None:
                 return answer
             if answer.onward.url.host != request.url.host:
@@ -275,7 +268,7 @@ class Caller:
             request = answer.onward
         raise SourceFailed("layout_changed", "redirects")
 
-    def _check_address(self, config: SourceConfig, url: httpx.URL) -> None:
+    def _check_address(self, config: SourceConfig, url: web_client.URL) -> None:
         if not is_approved(url):
             log.event("source_blocked", source=config.code, reason="address not approved")
             raise SourceFailed("config_error", "address not approved")
@@ -298,11 +291,12 @@ class Caller:
         time.sleep(wait)
 
     def _call(
-        self, config: SourceConfig, page: Page, request: httpx.Request, deadline: Deadline, attempt: int
+        self, config: SourceConfig, page: Page, request: web_client.Request, deadline: Deadline, step: tuple[int, int]
     ) -> Answer:
+        attempt, hop = step  # which try, and which address of it
         host = request.url.host
         with self._guard:
-            turn = self._hosts.setdefault(host, threading.Lock())
+            turn = self._hosts.setdefault(host, threading.Semaphore(config.parallel))
         if not turn.acquire(timeout=deadline.need()):
             raise SourceFailed("timeout", "deadline")
         try:
@@ -310,6 +304,10 @@ class Caller:
         except SourceFailed:
             turn.release()
             raise
+        if attempt == 1 and hop == 0:
+            self._repeats_of(config).earn()
+        elif attempt > 1 and hop > 0:
+            self._repeats_of(config).pay()
         started, status = time.monotonic(), None
         try:
             answer = self._in_time(lambda: self._send_and_note(config, request, page, deadline), deadline, turn)
@@ -329,14 +327,14 @@ class Caller:
                 breaker="closed",
             )
 
-    def _in_time(self, work: Callable[[], Answer], deadline: Deadline, turn: threading.Lock) -> Answer:
-        box: queue.Queue[Answer | httpx.HTTPError | SourceFailed] = queue.Queue(1)
+    def _in_time(self, work: Callable[[], Answer], deadline: Deadline, turn: threading.Semaphore) -> Answer:
+        box: queue.Queue[Answer | web_client.HTTPError | SourceFailed] = queue.Queue(1)
 
         def run() -> None:
-            result: Answer | httpx.HTTPError | SourceFailed = SourceFailed("unreachable", "call")
+            result: Answer | web_client.HTTPError | SourceFailed = SourceFailed("unreachable", "call")
             try:
                 result = work()
-            except (httpx.HTTPError, SourceFailed) as error:
+            except (web_client.HTTPError, SourceFailed) as error:
                 result = error
             except (
                 OSError,
@@ -345,7 +343,7 @@ class Caller:
                 LookupError,
                 TypeError,
                 AttributeError,
-                httpx.InvalidURL,
+                web_client.InvalidURL,
             ) as error:
                 result = SourceFailed("unreachable", type(error).__name__)
             finally:
@@ -361,12 +359,8 @@ class Caller:
             result = box.get(timeout=deadline.need())
         except queue.Empty:
             raise SourceFailed("timeout", "deadline") from None
-        if isinstance(result, httpx.TimeoutException) and not isinstance(result, httpx.ConnectTimeout):
-            raise SourceFailed("timeout", "read")
-        if isinstance(result, httpx.DecodingError):
-            raise SourceFailed("layout_changed", "encoding")
-        if isinstance(result, httpx.HTTPError):
-            raise SourceFailed("unreachable", type(result).__name__)
+        if isinstance(result, web_client.HTTPError):
+            raise failure_of(result)
         if isinstance(result, SourceFailed):
             raise result
         return result
@@ -374,15 +368,17 @@ class Caller:
     def _is_not_found(self, config: SourceConfig, answer: Answer) -> bool:
         return answer.status == config.not_found_status and config.not_found_text.encode() in answer.body
 
-    def _send_and_note(self, config: SourceConfig, request: httpx.Request, page: Page, deadline: Deadline) -> Answer:
-        answer = self._send(request, page, deadline)
+    def _send_and_note(
+        self, config: SourceConfig, request: web_client.Request, page: Page, deadline: Deadline
+    ) -> Answer:
+        answer = self._send(config, request, page, deadline)
         if answer.status in REFUSED and not self._is_not_found(config, answer):
-            self._pause(config, BLOCK_S, refused=True)
+            self._pause(config, config.waits.blocked, refused=True)
         return answer
 
-    def _send(self, request: httpx.Request, page: Page, deadline: Deadline) -> Answer:
+    def _send(self, config: SourceConfig, request: web_client.Request, page: Page, deadline: Deadline) -> Answer:
         left = max(0.1, deadline.left())
-        limits = httpx.Timeout(min(page.read_timeout_s, left), connect=min(CONNECT_S, left))
+        limits = web_client.Timeout(min(page.read_timeout_s, left), connect=min(config.waits.connect, left))
         request.extensions = {**request.extensions, "timeout": limits.as_dict()}
         response = self._http.send(request, stream=True)
         try:

@@ -11,9 +11,12 @@
     "Accept": "application/json, text/html"
   },
   "requests_per_minute": 30,
+  "parallel": 1,
+  "waits_s": {"connect": 5, "retry": 2, "unknown": 60, "blocked": 86400},
   "pages": {
     "search": {
       "kind": "json",
+      "read_timeout_s": 10,
       "path": "/matching-securities/",
       "query": {
         "search": "{isin}",
@@ -22,6 +25,7 @@
     },
     "bond": {
       "kind": "html",
+      "read_timeout_s": 10,
       "path": "/bond-directory/{name}/"
     }
   },
@@ -52,7 +56,15 @@
     "outlook_label": "Credit Outlook",
     "watch_label": "Rating Watch"
   },
-  "tables": {},
+  "tables": {
+    "elements": {
+      "p": "text",
+      "h1": "text",
+      "option": "choice",
+      "select": "box",
+      "div": "box"
+    }
+  },
   "check": {
     "isin": "INE05F407EC8",
     "gives": ["ratings", "company"], "expect": {

@@ -1,0 +1,1784 @@
+{
+ "id": "kit-audit-roots",
+ "version": "0.1.0",
+ "versionStage": "dev.96",
+ "versionNote": "yes-to-the-letters",
+ "title": "Kit audit roots",
+ "status": "finished",
+ "owner": "Claude (tech lead)",
+ "updatedOn": "2026-12-31",
+ "tabs": {
+  "01": {
+   "note": "",
+   "extra": [
+    {
+     "row": {
+      "topic": "Check before a release",
+      "today": "The release robot does not look again at the checks",
+      "after": "One check red or missing: no release, and a reminder",
+      "advice": "Done"
+     },
+     "explain": "The checks are needed before a change goes in. This is a second lock."
+    }
+   ],
+   "stays": "They need a real reviewer, an own server or a later page.",
+   "corrected": {
+    "01-01-06 3.2": "The first check said: good. But a repair could change a page without its written rule. Now the rule must change too. Now: good.",
+    "01-01-06 4.6": "The first check said: good. But the point is about a setting that we do not use. Now: does not fit our app.",
+    "01-01-07 9.2": "I had said: this does not fit our app. That was wrong. Two other people must approve a new part. Now: open.",
+    "01-01-07 13.6": "I had said: this does not fit our app. That was wrong. It asks the same for every later change. Now: open.",
+    "01-02-01 6.4": "The first answer was wrong: a page without a waiting time was not refused. Now it is refused, and so is every call without one. Tests show it. Now: good.",
+    "01-01-07 1.5": "The second check said: open. A downloaded program could come in unseen. Now it is seen. Two old parts, certifi and mutmut, came in without these steps. That cannot be undone. Now: open.",
+    "01-01-07 6.3": "The check said: open. Only the start was measured. Now start and smoothness are measured five times for each part. Now: repaired, a second look is open.",
+    "01-01-07 4.3": "The first check said: open. The small web server inside the app had no new version for 25 months. Another one took its place. It has two makers and new versions. Now: repaired, a second look is open.",
+    "01-01-07 4.5": "The first check said: good. Some tools were never searched for weak places. Now each tool is searched every day. Twelve warnings were read; none touches the app. Now: good.",
+    "01-01-07 4.6": "The first check said: good. The search for harmful parts missed two tools. Now they are in it. Now: good.",
+    "01-01-07 8.1": "The first check said: good. Two tools were loaded without a fixed list. Now everything they bring is fixed. Now: good.",
+    "01-01-07 9.5": "The second check said: open. Few parts were proved to come from their makers. Now every part with a signature is checked every day. Now: good.",
+    "01-02-01 1.10": "The first check said: this does not fit our app. The database has a version number. The safe place for keys has none. Now: open.",
+    "01-02-01 2.1": "The first check said: this does not fit our app. App and engine talk without encryption inside the phone. No page says why this is safe. Now: open.",
+    "01-02-01 2.2": "The first check said: good. The secret key is checked first, but only two addresses were tested. Now a test asks every built address. Now: good.",
+    "01-02-01 3.2": "The first check said: this does not fit our app. The app already has two jobs. No test runs one twice. Now: open.",
+    "01-02-01 3.3": "The first check said: this does not fit our app. The Sync starts a moment before its own save is finished. Now: open.",
+    "01-02-01 3.6": "The first check said: this does not fit our app. A job that hangs was never ended by a time limit. Now it is given up, and a late one stores nothing. Tests show it. Now: good.",
+    "01-02-01 5.1": "The first check said: good. The plan has full details of functions that we have not started. Now: open.",
+    "01-02-01 5.7": "The first check said: good. The list of later functions holds more than number and name. Now: open.",
+    "01-02-01 2.4": "It still does not fit our app, but the first reason was wrong. The app has no accounts, so nothing belongs to another user.",
+    "01-02-01 2.13": "The first check said: open. After 500 saves in one day the oldest answers went away too early. Now every answer stays 24 hours. A test shows it. Now: good.",
+    "01-02-01 2.9": "The first check said: good, the second said: open. The waiting times did not fit into each other. Now one plan holds them all, and a check adds them up. But a page may still wait 5 seconds, and its goal is 2 seconds. A shorter wait needs the word of the Developer. Now: open.",
+    "01-02-01 4.3": "The check said: open. Some names of websites and page parts stood in the code. Now they stand in setting files. A test shows it. Now: good.",
+    "01-01-06 1.1": "The second check said: open. Offers of the update robot passed without a task. Now each change needs its task. Tests show it. Now: good.",
+    "01-01-06 1.6": "The second check said: open. There was no mark for an emergency on GitHub. Now there is one, and it is compared with the form. Now: good.",
+    "01-01-06 1.7": "The second check said: open. Nobody asked what a quick repair did besides. Now the task asks for it after five days. Now: good.",
+    "01-01-06 1.15": "The second check said: open. A small change could bring a new setting. Now the size is compared with the change itself. Tests show it. Now: good.",
+    "01-01-06 1.17": "The second check said: open. Work on a postponed wish could start without a yes. Now it stops, for every postponed wish. Tests show it. Now: good.",
+    "01-01-06 1.19": "The second check said: open. The wish could be changed after the yes. Now the yes counts only for the words it was given to. Now: good.",
+    "01-01-06 2.4": "The second check said: open. The mark for a change without a page was missing. Now it is there and needs a true reason. Now: good.",
+    "01-01-06 2.6": "The second check said: open. Pages that came later were only counted. Now they are refused. A test shows it. Now: good.",
+    "01-01-06 2.11": "The second check said: open. Nobody asked if the reason was true. Now the check and the reader both ask. Now: good.",
+    "01-01-06 3.5": "The second check said: open. The mark for a change without a page was missing. Now it is there. Old tests must stay as they are. Now: good.",
+    "01-01-06 3.6": "The second check said: open. The search for unused settings never ran. Now it runs and stops at each one. A test shows it. Now: good.",
+    "01-01-06 4.1": "The second check said: open. The update robot could close no task. Now every change closes exactly one. Now: good.",
+    "01-01-06 4.2": "The second check said: open. The robot's changes did not name their task. Now each single change names its number. Now: good.",
+    "01-01-06 6.2": "The second check said: open. The list of a new version skipped the robot. Now every change is in it, with its pages. Now: good.",
+    "01-01-07 11.4": "The second check said: open. The review missed one unused part and one closed tool. Both are gone now. Now: good.",
+    "01-01-07 13.7": "The second check said: open. Only the parts named by us were watched. Now every part inside the app is watched. Now: good.",
+    "01-01-07 6.4": "The second check said: open. Nobody said which code was read. Now the list says it for each part. The code of the store for secrets is read. Four large programs are not read, and the list says so. Now: open.",
+    "01-01-07 9.6": "The second check said: open. Only the Developer may allow a new part, and this is checked now. The 83 parts in use still wait for that yes. Now: open.",
+    "01-01-07 11.5": "The second check said: open. Two big updates could come together. Now each one comes alone, with its plan and tests. Now: good.",
+    "01-01-07 11.6": "The second check said: open. Ready-made code inside Android parts was not seen. Now the files are opened and looked at. Now: good.",
+    "01-01-07 11.10": "The second check said: open. Some places were not searched after a part was removed. Now every place and every way to write it is searched. Now: good.",
+    "01-01-07 11.11": "The second check said: open. A very new version could hide behind an older one. Now each list is checked by itself. Now: good.",
+    "01-01-07 13.1": "The second check said: open. The question about what we already have was asked only for some parts. Now it is asked for every new part. Now: good.",
+    "01-01-06 2.3": "The check of the records is ready. It must be switched on in GitHub when this work is finished. The steps are written down. Now: open.",
+    "01-01-06 2.7": "The release robot may still go around the checks. Its new way through the checks is ready and tried here. It is switched on when this work is finished. Now: open."
+   },
+   "final": {
+    "title": "Overview: the result",
+    "lines": [
+     {
+      "topic": "Check of a change",
+      "before": "The check compares days, not hours. One changed document of several is enough. The update robot passes without a task",
+      "wants": "Every change has a task, an approval, a test and all its documents",
+      "changed": "The check compares day and time. It asks for each document of a change. It treats the robot like everybody",
+      "points": [
+       "01-01-06 1.1",
+       "01-01-06 1.7",
+       "01-01-06 1.15",
+       "01-01-06 1.17",
+       "01-01-06 1.19",
+       "01-01-06 2.2",
+       "01-01-06 2.6",
+       "01-01-06 3.1",
+       "01-01-06 3.2",
+       "01-01-06 3.6",
+       "01-01-06 4.1",
+       "01-01-06 4.2",
+       "01-01-06 6.2"
+      ]
+     },
+     {
+      "topic": "Labels",
+      "before": "\"Emergency\" and \"no documents needed\" are only words in a form",
+      "wants": "Real labels that the check reads",
+      "changed": "Two real labels. The check reads them. The reviewer answers one more question",
+      "points": [
+       "01-01-06 1.6",
+       "01-01-06 2.4",
+       "01-01-06 2.11",
+       "01-01-06 3.5"
+      ]
+     },
+     {
+      "topic": "Required check",
+      "before": "A change can go in without the new check. dev and main require no check",
+      "wants": "The check is required everywhere",
+      "changed": "It is prepared. We switch it on when the whole work is in",
+      "points": [
+       "01-01-06 2.3"
+      ]
+     },
+     {
+      "topic": "Release robot",
+      "before": "Its key writes the version into feat without the checks",
+      "wants": "Nobody passes the checks",
+      "changed": "The robot can go the normal way now. We try it once, then its special right goes away",
+      "points": [
+       "01-01-06 2.7"
+      ]
+     },
+     {
+      "topic": "Version compared with the app",
+      "before": "A release looks at the checks, not at the app itself",
+      "wants": "A part of the changes is compared with the running app",
+      "changed": "A program chooses 5 changes or 10 %. A tester compares them with the app. Without this record no app is built",
+      "points": [
+       "01-01-06 6.3",
+       "01-01-06 6.4",
+       "01-01-06 6.7"
+      ]
+     },
+     {
+      "topic": "Old tasks",
+      "before": "10 of 15 closed faults do not name their repair",
+      "wants": "Fault, repair and test are linked",
+      "changed": "Each fault that has a repair names it, with its test. A new fault cannot be closed without them",
+      "points": [
+       "01-01-06 4.5",
+       "01-01-06 6.5"
+      ]
+     },
+     {
+      "topic": "Owner and review date",
+      "before": "No document has an owner and a review date. At least 136 have no version",
+      "wants": "Owner, date and version for each. Read again every 90 days",
+      "changed": "One list has owner, day and version of every document. After 90 days a task reminds us",
+      "points": [
+       "01-01-06 5.2",
+       "01-01-06 5.3",
+       "01-01-06 5.6"
+      ]
+     },
+     {
+      "topic": "Test of documents",
+      "before": "18 programs write documents, and nobody compares the result. Broken links are not found",
+      "wants": "Every document is tested",
+      "changed": "Every document that a program writes is compared. Links, forms and examples are checked with every change",
+      "points": [
+       "01-01-06 5.5",
+       "01-01-06 5.8"
+      ]
+     },
+     {
+      "topic": "Decisions",
+      "before": "Some decisions have no page. One was changed afterwards",
+      "wants": "Each decision has a page with its options, and is never changed afterwards",
+      "changed": "The missing pages are written. A check stops a change of an old decision",
+      "points": [
+       "01-01-07 8.3",
+       "01-01-07 6.6",
+       "01-02-01 2.1",
+       "01-02-01 5.2",
+       "01-02-01 5.3"
+      ]
+     },
+     {
+      "topic": "Tool named in a requirement",
+      "before": "One requirement names the test tool",
+      "wants": "A requirement says what is needed, not which tool",
+      "changed": "No requirement names a tool any more. The decision pages name the tools",
+      "points": [
+       "01-01-07 1.1"
+      ]
+     },
+     {
+      "topic": "List before the build",
+      "before": "It names old versions of two documents",
+      "wants": "It names the present versions",
+      "changed": "It names the present versions. A check compares them",
+      "points": [
+       "01-02-01 5.4"
+      ]
+     },
+     {
+      "topic": "openapi-core",
+      "before": "It is packed in the app, and nothing uses it",
+      "wants": "Only parts that are used",
+      "changed": "It is out of the app, with everything that only it needed",
+      "points": []
+     },
+     {
+      "topic": "Comparison of parts",
+      "before": "Only the parts we use have marks. 37 other options have none",
+      "wants": "The same facts for all options, then the choice",
+      "changed": "All options have the same facts. A missing fact says why. The page says why we keep our part",
+      "points": [
+       "01-01-07 2.1",
+       "01-01-07 2.2",
+       "01-01-07 3.2",
+       "01-01-07 3.3",
+       "01-01-07 5.2",
+       "01-01-07 5.3",
+       "01-01-07 5.4",
+       "01-01-07 5.5",
+       "01-01-07 5.7",
+       "01-01-07 5.8",
+       "01-01-07 5.9",
+       "01-01-07 12.2"
+      ]
+     },
+     {
+      "topic": "Trial of parts",
+      "before": "Only the engine was tried and measured",
+      "wants": "Each part is tried: size, start time and smoothness",
+      "changed": "Done: 13 small trials on GitHub, each beside the best other part",
+      "points": [
+       "01-01-07 6.1",
+       "01-01-07 6.2",
+       "01-01-07 6.3",
+       "01-01-07 7.1",
+       "01-01-07 12.3"
+      ]
+     },
+     {
+      "topic": "Rules for a new part",
+      "before": "The check does not see Android build parts and tools",
+      "wants": "Every new or raised part has comparison, score, trial and a signed page",
+      "changed": "One check for all kinds of parts. Each part has its page. Only you can approve a part",
+      "points": [
+       "01-01-07 1.5",
+       "01-01-07 6.4",
+       "01-01-07 9.1",
+       "01-01-07 9.6",
+       "01-01-07 11.5",
+       "01-01-07 11.6",
+       "01-01-07 11.10",
+       "01-01-07 11.11",
+       "01-01-07 13.1",
+       "01-01-07 13.2",
+       "01-01-07 13.3",
+       "01-01-07 14.1"
+      ]
+     },
+     {
+      "topic": "Daily safety search",
+      "before": "It does not see our tools. The drawing program is closed. Nobody checks who made a package",
+      "wants": "All parts are searched every day, and their origin is checked",
+      "changed": "All parts and tools are searched every day. Signatures are checked. The drawing program is replaced",
+      "points": [
+       "01-01-07 4.4",
+       "01-01-07 4.5",
+       "01-01-07 4.6",
+       "01-01-07 8.1",
+       "01-01-07 9.5",
+       "01-01-07 11.3",
+       "01-01-07 11.4",
+       "01-01-07 13.7"
+      ]
+     },
+     {
+      "topic": "Server program \"waitress\"",
+      "before": "Last version 25 months ago",
+      "wants": "A new version within 12 months",
+      "changed": "tornado took its place, by your yes at 06:31. You see no difference",
+      "points": [
+       "01-01-07 4.3"
+      ]
+     },
+     {
+      "topic": "Own code around parts",
+      "before": "Our file passes the whole part on. The pages still use its names",
+      "wants": "A part can be replaced without changing a page",
+      "changed": "The pages use only our own names. The pages look the same",
+      "points": [
+       "01-01-07 8.4",
+       "01-01-07 8.7",
+       "01-01-07 11.9",
+       "01-01-07 13.5"
+      ]
+     },
+     {
+      "topic": "Copy of the sources",
+      "before": "We have no copy of Flutter and the core parts",
+      "wants": "A copy of each version we use",
+      "changed": "Nothing. On hold by your word until 31 December 2028",
+      "points": [
+       "01-01-07 11.8"
+      ]
+     },
+     {
+      "topic": "Sync and NSE reading",
+      "before": "Sync can start before the save is finished. A job that hangs is not noticed. Only 500 saves are remembered",
+      "wants": "First the save, then the job. A time limit for each job. Saves are remembered for 24 hours",
+      "changed": "First the save, then the job. Each job has a time limit. Saves are remembered for 24 hours",
+      "points": [
+       "01-02-01 1.10",
+       "01-02-01 2.13",
+       "01-02-01 3.2",
+       "01-02-01 3.3",
+       "01-02-01 3.6",
+       "01-02-01 3.7"
+      ]
+     },
+     {
+      "topic": "Waiting times",
+      "before": "A page may take 2 seconds, but waits up to 5. App and engine both repeat",
+      "wants": "All times fit together, and only one side repeats",
+      "changed": "One time plan for all waits. The app itself does not repeat any more",
+      "points": [
+       "01-02-01 2.9",
+       "01-02-01 2.16",
+       "01-02-01 4.3",
+       "01-02-01 6.4"
+      ]
+     },
+     {
+      "topic": "Real tests",
+      "before": "The real fingerprint part is never tested. 2 of 48 addresses are tested without the key",
+      "wants": "Each address and each kind of error has a test",
+      "changed": "A test with a false finger. Each built address and each kind of error has its test",
+      "points": [
+       "01-01-07 8.6",
+       "01-02-01 2.2",
+       "01-02-01 2.14"
+      ]
+     },
+     {
+      "topic": "Order inside the engine",
+      "before": "25 files belong to no layer. Several functions write the same table",
+      "wants": "Each file has its layer, each table one owner",
+      "changed": "Each file has its layer. Each table has one owner. A check stops everything else",
+      "points": [
+       "01-02-01 1.4",
+       "01-02-01 6.3"
+      ]
+     },
+     {
+      "topic": "Second reviewer",
+      "before": "No other person checks a change",
+      "wants": "Another person approves. For parts from other makers two people",
+      "changed": "Nothing. It needs real people",
+      "points": [
+       "01-01-06 5.1",
+       "01-01-06 5.4",
+       "01-01-07 9.2",
+       "01-01-07 13.6",
+       "01-01-06 7.1",
+       "01-02-01 7.2"
+      ]
+     },
+     {
+      "topic": "Own package store",
+      "before": "We load packages directly from the internet",
+      "wants": "An own store that checks and keeps every package",
+      "changed": "Nothing. On hold by your word until 31 December 2029",
+      "points": [
+       "01-01-07 9.4",
+       "01-01-07 9.8"
+      ]
+     },
+     {
+      "topic": "Alert for old data",
+      "before": "The Sync button shows the age. There is no alert",
+      "wants": "An alert when data is too old",
+      "changed": "It is written in the documents. It comes with the Alerts page",
+      "points": [
+       "01-02-01 4.4"
+      ]
+     },
+     {
+      "topic": "Order at the start",
+      "before": "The first function was built before the base was locked",
+      "wants": "Lock the base first",
+      "changed": "Nothing. The day is over",
+      "points": [
+       "01-02-01 5.1",
+       "01-02-01 5.5",
+       "01-02-01 5.7"
+      ]
+     }
+    ],
+    "decide": [
+     [
+      "Server program",
+      "waitress carries the messages between the pages and the engine. It had no new version for 25 months",
+      "The checklist wants parts with active makers",
+      "Take tornado 6.6.1. All tests are green, you will see no difference. Against it: about 200 more lines of our own code"
+     ],
+     [
+      "Copy of the sources",
+      "We have no copy of Flutter, Python and our parts. If a website removes a version, we cannot build the app",
+      "An own copy of each version we use",
+      "Keep a private copy in the package store of our one repository. No cost at present"
+     ],
+     [
+      "Parts from other makers",
+      "83 parts are in use, for example Flutter, Python, SQLite and the fingerprint lock. Only Claude approved them",
+      "You approve each part",
+      "Approve the whole list. It stands below the tables"
+     ],
+     [
+      "Test of a repair",
+      "A useless test can pass, because later work can make it green",
+      "Each repair has a test that fails before it and passes after it",
+      "Make the check strict again. Four changes of this audit do not pass it. Name them openly as the only exceptions"
+     ],
+     [
+      "Program that reads the bond websites",
+      "HTTPX, safety score 4.4 of 10",
+      "The better part by the facts",
+      "Change to Requests, score 7.7 of 10. As an own step after the merge, with a test of all 12 websites and of your phone"
+     ],
+     [
+      "Talk inside the phone",
+      "Pages and engine talk without a lock (HTTP). It never leaves the phone, and a secret key protects it",
+      "No talk without a lock (HTTPS everywhere)",
+      "Build it, as an own step with an own test on the phone. To be honest: it brings only a little more safety"
+     ],
+     [
+      "Sync gives up",
+      "The app tries again later, but it does not tell you",
+      "You are told",
+      "Show one line on the page. I show you a drawing first, nothing moves"
+     ],
+     [
+      "A page that loads slowly",
+      "A page may wait 5 seconds",
+      "Our own plan says 2 seconds",
+      "Measure it on your phone first. If every page loads within 2 seconds, set 2 seconds"
+     ],
+     [
+      "Tool names in requirements",
+      "Three requirements name fixed tools, for example Flutter and SQLite",
+      "A requirement says what is needed, not which tool",
+      "Move the names to the decision pages. The tools stay the same"
+     ],
+     [
+      "Version of our records",
+      "Number and text together, for example 3.2.11+text",
+      "Only the number",
+      "Keep both, but in two separate fields"
+     ]
+    ],
+    "people": [
+     [
+      "Second reviewer",
+      "No other person checks a change",
+      "One other person for each change, two for new parts",
+      "You name real people with a GitHub account. Without them, 7 points stay open"
+     ],
+     [
+      "Own package store",
+      "We load parts directly from the internet",
+      "An own store that checks each part",
+      "It costs money each month. I bring you the price first, then you decide"
+     ]
+    ],
+    "stays": [
+     [
+      "Copy of the sources",
+      "On hold by your word until 31 December 2028"
+     ],
+     [
+      "Own package store",
+      "On hold by your word until 31 December 2029"
+     ],
+     [
+      "Alert for old data",
+      "It comes with the Alerts page, in its turn"
+     ],
+     [
+      "First function built before the base was locked",
+      "This is the past. We cannot change it"
+     ],
+     [
+      "Nine old faults without a test, two changes without a merge request",
+      "This is the past. We do not invent anything"
+     ],
+     [
+      "Two parts that came in without all steps",
+      "This is the past. New parts are checked now"
+     ],
+     [
+      "Inside code of four big parts, for example the Flutter engine",
+      "Too big to read. It is written down openly"
+     ],
+     [
+      "Two tools that check our contract",
+      "They carry ten old parts inside. We compared other tools, and they have the same problem. They are not in your app"
+     ],
+     [
+      "Your locked design folder and the locked contract",
+      "They belong to the main tab Design"
+     ]
+    ],
+    "parts_at": 3,
+    "parts_note": "waitress is in this list. If you take tornado, tornado stands in its place.",
+    "repairs": 23,
+    "apart": "Not a repair: needs people, money or its turn",
+    "work": [
+     {
+      "line": 1,
+      "why": "A last hole is closed. The second reader looks at it again",
+      "points": [
+       "01-01-06 2.2"
+      ]
+     },
+     {
+      "line": 3,
+      "why": "We switch it on when the whole work is in",
+      "points": [
+       "01-01-06 2.3"
+      ]
+     },
+     {
+      "line": 4,
+      "why": "We try it once when the whole work is in",
+      "points": [
+       "01-01-06 2.7"
+      ]
+     },
+     {
+      "line": 9,
+      "why": "A last hole in the list of Android parts is being closed",
+      "points": [
+       "01-01-07 8.3"
+      ]
+     },
+     {
+      "line": 14,
+      "why": "The trials on GitHub are done. The measurement on your phone is missing",
+      "points": [
+       "01-01-07 6.3"
+      ]
+     }
+    ],
+    "not_shown": "Number 11 says 7 points stay open without real people: six of them stand in line 24, one in line 15.",
+    "answers": {
+     "1": "tornado takes the place of waitress",
+     "2": "On hold for two years. We look again on 31 December 2028",
+     "4": "The check is strict. Four named exceptions, and a fifth by your later yes",
+     "5": "Yes. It is an own step when the whole work is in",
+     "6": "HTTPS inside the phone. It is an own step when the whole work is in",
+     "7": "You locked the drawing. It is built, with the differences in the first table",
+     "8": "Two seconds, after a measurement on your phone",
+     "9": "Yes. The decision pages name the tools now",
+     "10": "Yes, as the checklist asks. It is built, with three fields",
+     "12": "On hold for three years. We look again on 31 December 2029",
+     "3": "Yes, all parts of the list"
+    },
+    "differs": [
+     [
+      "Waiting time of a page",
+      "Two seconds, after a measurement on your phone",
+      "Nothing yet. A page still waits up to 5 seconds",
+      "The measurement on your phone is not done. You agreed to this rule: two seconds, if the slowest page needs less than 1500 milliseconds. It is measured with 500 bonds. If not, 5 seconds stay and the point stays open"
+     ],
+     [
+      "Yellow box: when it shows",
+      "When NSE did not answer in a Sync",
+      "It shows in more cases. After a Fetch without NSE. When NSE refuses us or sends an unreadable file. When NSE has no file for 5 trading days. It also stays after a new start",
+      "Liquidity is old in all these cases. We did not ask you before. You said okay on 31 December"
+     ],
+     [
+      "Yellow box: its place",
+      "At the top of the page. Everything else keeps its place",
+      "It hides while the red box of Sync shows. It stands under the line \"Synced just now\"",
+      "We chose this ourselves. That it hides has your okay of 31 December. The place under the line was not in the list you saw"
+     ],
+     [
+      "Yellow box: its letters",
+      "The locked drawing: words 15, Report 15, COMING SOON 12",
+      "At first: words 13, Report 14, COMING SOON 11, partly thinner and in another letter form",
+      "We took the usual letters of the app. You said yes to the repair on 31 December"
+     ],
+     [
+      "Your yes for the 83 parts",
+      "The list as it was. Your yes takes nothing out",
+      "Four more parts left on the same day, and 13 small ones with them. PyYAML got one newer version. Today the list has 79 parts",
+      "We used your general yes of 30 December. Own code does the work of the four parts. You said okay to the 79 parts on 31 December"
+     ],
+     [
+      "Check of each message in the engine",
+      "You were shown that jsonschema takes this work",
+      "Our own code does it in the app. jsonschema is only in the tests, where it checks our code",
+      "It keeps 13 small parts out of the app. We told you later. You said okay on 31 December"
+     ],
+     [
+      "Strict check of a repair",
+      "Four named exceptions",
+      "Five. You said yes to the fifth later, at 07:56",
+      "The fifth was found after your first yes"
+     ],
+     [
+      "One old repair without a proof",
+      "Every repair has a test that proves it",
+      "One repair has no such test, and it stands in no list",
+      "The list of exceptions takes no more names. So it stands here openly"
+     ],
+     [
+      "Version of our records",
+      "Number and text in two fields",
+      "Three fields: number, stage and text. The rules file of the helpers was changed for it",
+      "Later you said: as per the checklist. The checklist wants only the number in its field"
+     ],
+     [
+      "Records without the new version fields",
+      "All our records",
+      "22 files of the contract and the locked design keep number and text together",
+      "They are locked. They belong to the main tab Design"
+     ],
+     [
+      "Check of versions",
+      "Every change is compared with the one before",
+      "The check had a hole. A record could get a new head line without a new version. The hole is closed",
+      "We opened it to write the three fields into 1,385 records. You said okay on 31 December to the repair"
+     ],
+     [
+      "Your signature",
+      "You did not sign these records",
+      "More than 1,300 records said \"signed by the Developer\". The words are out now, also in the two locked files",
+      "A wrong sentence in our own list was copied. An auditor found it. You said okay to the two locked files on 31 December"
+     ],
+     [
+      "Permissions of the helpers",
+      "Every change of this file needs your own yes",
+      "We wrote four lines about version, state and day into it. Now it has a new version too. No permission changed",
+      "We counted it to \"our records\". That was wrong. You said okay on 31 December"
+     ],
+     [
+      "Copy of the sources",
+      "On hold until 31 December 2028",
+      "It is on hold. The prepared program, its list and its test were taken out too",
+      "Nothing used them. The history keeps them, so they can come back"
+     ],
+     [
+      "The two things on hold",
+      "We look again in 2028 and 2029",
+      "At first nothing reminded us. Now a check turns red on the day",
+      "An auditor found that the reminder was missing"
+     ],
+     [
+      "Requests in place of HTTPX",
+      "An own step when the whole work is in",
+      "Not started, as agreed. But no task reminds of it yet",
+      "The task is written after your yes to the list of open needs"
+     ],
+     [
+      "HTTPS inside the phone",
+      "An own step when the whole work is in",
+      "Not started, as agreed. But no task reminds of it yet",
+      "The task is written after your yes to the list of open needs"
+     ],
+     [
+      "Tool names in requirements",
+      "Three requirements",
+      "Four requirements, and four checks in the descriptions of features",
+      "The same fault stood there too. The tools stay the same"
+     ],
+     [
+      "Strict messages",
+      "At 07:15 you wrote: \"It should be very because this is an kind of financial application. Real money is involved. We don't want to lose anything. So make it very stricter.\"",
+      "Seven kinds of wrong values are refused now. For example a rounded number, or an ISIN of another country",
+      "We chose the seven kinds and did not show them to you then. You said okay on 31 December to all seven"
+     ],
+     [
+      "Highest amount of 100 crore",
+      "The highest amount for one bond",
+      "It works for Target Invested and your own face value. Move and Payment only have it in their plans. An older, larger amount can still be read",
+      "The pages for Move and Payment are not built yet"
+     ],
+     [
+      "Phone and network for the measurements",
+      "You were not asked",
+      "We chose your phone, the RMX1801, and a slow mobile network. Two records said that you named the phone. That was wrong and is repaired",
+      "The measurements need one fixed phone and one fixed network. You said okay on 31 December to both"
+     ],
+     [
+      "Trials of the parts",
+      "Size, start time and smoothness of each part",
+      "It was measured on GitHub, not on your phone. The slowest pictures needed more than 100 milliseconds in 12 of 39 small apps",
+      "It happened without the part too. That computer has no graphics chip. The run on your phone is not done yet"
+     ],
+     [
+      "Repeats of a request",
+      "Only one side repeats",
+      "More than that: a silent website is asked less often. A Fetch without an answer ends about 6 seconds earlier",
+      "NSE can block us when we ask too often. We told you later. You said okay on 31 December"
+     ],
+     [
+      "Alert for old data",
+      "Write it into the documents",
+      "It is written. We chose the details: one alert for each bond, once, until new data comes",
+      "You were not asked about the details at first. You said okay on 31 December. You choose the number of days with the Alerts page"
+     ]
+    ]
+   }
+  }
+ },
+ "roots": {
+  "daily-scan-and-safe-installs": {
+   "repairs": [
+    {
+     "changed": "A program looks for dangers every day. It warns us when a part gets no new version for a year.",
+     "commit": "95509f351557efd30e7c1a8e97071f00e533197c",
+     "files": [
+      ".github/workflows/contract-lint.yml",
+      ".github/workflows/weekly.yml",
+      "Makefile",
+      "SECURITY.md",
+      "config/scripts/check_supply_chain.py",
+      "config/scripts/release-checklist.sh",
+      "design/deployment/deployment-design.json",
+      "design/deployment/lock-record.json",
+      "design/nfr/lock-record.json",
+      "design/nfr/nfr-design.json",
+      "design/security/lock-record.json",
+      "design/security/security-design.json",
+      "docs/adr/0006-back-end-framework.json",
+      "docs/adr/0007-back-end-server.json",
+      "docs/adr/0008-contract-validation.json",
+      "docs/adr/0009-back-end-http-client.json",
+      "docs/adr/0010-state-management.json",
+      "docs/adr/0011-routing.json",
+      "docs/adr/0012-app-http-client.json",
+      "docs/adr/0013-secure-storage.json",
+      "docs/adr/0014-localisation.json",
+      "docs/adr/0015-app-lock.json",
+      "docs/adr/0016-python-lint-format.json",
+      "docs/adr/0017-contract-tests.json",
+      "docs/adr/0018-contract-lint-diff-mock.json",
+      "docs/adr/0019-python-lock-files.json",
+      "docs/adr/0020-security-scans.json",
+      "docs/adr/0021-sbom.json",
+      "docs/adr/0022-android-toolchain.json",
+      "docs/adr/0023-app-folder-path.json",
+      "docs/adr/0024-app-fonts.json",
+      "docs/adr/0025-api-client-generator.json",
+      "docs/adr/0026-app-checksum.json",
+      "docs/adr/0029-python-type-check.json",
+      "docs/adr/0030-code-security-scan.json",
+      "docs/adr/0031-workflow-check.json",
+      "docs/adr/0032-app-signing.json",
+      "docs/adr/0033-update-bot.json",
+      "docs/adr/0034-secret-store.json",
+      "docs/planning/locks/requirements-baseline-v0.2.0.json",
+      "docs/planning/locks/security-requirements-pass1-v0.2.0.json",
+      "docs/planning/locks/security-requirements-v0.4.0.json",
+      "docs/planning/non-functional-requirements.json",
+      "docs/planning/security-requirements.json",
+      "docs/reviews/requirements/gen_nfr_requirements.py",
+      "docs/reviews/requirements/gen_security_requirements.py",
+      "docs/reviews/requirements/gen_traceability.py",
+      "docs/security/supply-chain.json",
+      "docs/source-policy.json",
+      "docs/stack/decision-matrix.json",
+      "docs/stack/lock-record.json",
+      "docs/stack/stack-register.json",
+      "tests/integration/test_supply_chain.py"
+     ]
+    }
+   ],
+   "existed": "A weekly scan for weak, withdrawn and archived packages opens an issue by itself. Repair times stand in SECURITY.md. Missing: The scan runs on Mondays only; no 3 days for a weakness that is already attacked; a library without a release for 12 months is not reported; one contract tool (npm) installs with its scripts on.",
+   "words": {
+    "title": "Look for dangers every day",
+    "leave": false,
+    "now": "A program looks for dangerous parts in the project once a week, on Monday. The published apps are checked every day.",
+    "missing": "A danger in a new part stays unseen for up to six days. Nobody warns us when a part gets no new versions.",
+    "change": "The program looks every day. It warns us when a part had no new version for a year. One tool no longer runs foreign code while it is installed.",
+    "advice": "Repair this first. It is small work and makes the app safer.",
+    "example": "A fault in a part becomes known on Tuesday. Today we see it next Monday. After the change we see it within a day.",
+    "yes": "Your yes is needed, because the automatic checks and a signed list change.",
+    "row": {
+     "topic": "Safety search",
+     "today": "The project once a week, published apps every day",
+     "after": "Both every day",
+     "advice": "Approved, in work"
+    },
+    "explain": "A program looks for known dangers in the parts that we use. A danger can become known on any day."
+   }
+  },
+  "built-app-is-not-checked": {
+   "repairs": [
+    {
+     "changed": "The finished app is checked for its size and its permissions. The check also looks at what it opens to others.",
+     "commit": "47f5e3861ded4bd6d22633fd881c9b8c82f78308",
+     "files": [
+      "config/scripts/README.md",
+      "config/scripts/check_built_app.py",
+      "config/scripts/find_library.py",
+      "config/scripts/security.sh",
+      "design/deployment/deployment-design.json",
+      "design/deployment/lock-record.json",
+      "design/nfr/lock-record.json",
+      "design/nfr/nfr-design.json",
+      "docs/planning/locks/non-functional-requirements-v0.3.0.json",
+      "docs/planning/locks/requirements-baseline-v0.2.0.json",
+      "docs/planning/non-functional-requirements.json",
+      "docs/reviews/requirements/gen_nfr_requirements.py",
+      "docs/reviews/requirements/gen_traceability.py",
+      "docs/stack/lock-record.json",
+      "docs/stack/stack-register.json",
+      "tests/integration/test_built_app.py",
+      "tests/integration/test_find_library.py"
+     ]
+    }
+   ],
+   "existed": "The release job checks the app for weak packages, keys and its stamp. The three permissions are written down with reasons. Missing: No size limit; nobody compares the finished app with the written permissions; nothing stops debug symbols in a release (none is there today; the plan even wants to attach them).",
+   "words": {
+    "title": "Check the finished app before it goes out",
+    "leave": false,
+    "now": "The finished app is checked for dangerous parts and for our own signature.",
+    "missing": "No check looks at its size. No check looks at what it may do on your phone.",
+    "change": "A new check looks at every finished app. It stops an app that is too big. It stops an app that wants more rights than we wrote down.",
+    "advice": "Repair this. The last published app has 51 MB. I advise a limit of 60 MB.",
+    "example": "A new part asks for the right to read your contacts. Today no check stops it. After the change, that app is not published.",
+    "yes": "Your yes is needed for the 60 MB and for two signed documents.",
+    "row": {
+     "topic": "App size and permissions",
+     "today": "Not checked",
+     "after": "Above 60 MB or with a new permission: not published",
+     "advice": "Approved, in work"
+    },
+    "explain": "The app may do only what is written down. A new right on your phone would be seen before it goes out."
+   }
+  },
+  "no-search-through-the-parts-lists": {
+   "repairs": [
+    {
+     "changed": "One command shows every version of the app that holds a dangerous part.",
+     "commit": "47f5e3861ded4bd6d22633fd881c9b8c82f78308",
+     "files": [
+      "config/scripts/README.md",
+      "config/scripts/check_built_app.py",
+      "config/scripts/find_library.py",
+      "config/scripts/security.sh",
+      "design/deployment/deployment-design.json",
+      "design/deployment/lock-record.json",
+      "design/nfr/lock-record.json",
+      "design/nfr/nfr-design.json",
+      "docs/planning/locks/non-functional-requirements-v0.3.0.json",
+      "docs/planning/locks/requirements-baseline-v0.2.0.json",
+      "docs/planning/non-functional-requirements.json",
+      "docs/reviews/requirements/gen_nfr_requirements.py",
+      "docs/reviews/requirements/gen_traceability.py",
+      "docs/stack/lock-record.json",
+      "docs/stack/stack-register.json",
+      "tests/integration/test_built_app.py",
+      "tests/integration/test_find_library.py"
+     ]
+    }
+   ],
+   "existed": "Every published app has a parts list (SBOM) beside it. Missing: Nothing searches these lists.",
+   "words": {
+    "title": "Find a dangerous part with one search",
+    "leave": false,
+    "now": "Every published app has a list of its ready-made parts.",
+    "missing": "We cannot search all these lists at once.",
+    "change": "We make a small search tool. We type a name and see every version that contains it.",
+    "advice": "Repair this. It is small work and saves time when there is a danger.",
+    "example": "The news says that a part is dangerous. We type its name. We see which versions of your app have it.",
+    "row": {
+     "topic": "Find a dangerous part",
+     "today": "Search each version by hand",
+     "after": "One search shows all versions with it",
+     "advice": "Approved, in work"
+    },
+    "explain": "When a part turns out to be dangerous, we must know at once which versions of the app hold it."
+   }
+  },
+  "no-form-for-a-change": {
+   "repairs": [
+    {
+     "changed": "Every change begins with one fixed form. It asks what, why, how big and what can go wrong.",
+     "commit": "537fb2c28cd143e1ad19ab40a00df9d6e16a830c",
+     "files": [
+      ".github/ISSUE_TEMPLATE/bug_report.md",
+      ".github/ISSUE_TEMPLATE/change.yml",
+      ".github/ISSUE_TEMPLATE/config.yml",
+      ".github/ISSUE_TEMPLATE/feature_request.md",
+      ".github/pull_request_template.md",
+      ".github/workflows/tracking-check.yml",
+      ".github/workflows/weekly.yml",
+      "CONTRIBUTING.md",
+      "config/scripts/README.md",
+      "config/scripts/check_change.py",
+      "docs/build/step4-checklist-status.json",
+      "docs/planning/handoff-record.json",
+      "docs/reviews/requirements/gen_traceability.py",
+      "tests/integration/test_change.py"
+     ]
+    }
+   ],
+   "existed": "Free text templates for issues; labels for the type; the 5-day limit in CONTRIBUTING.md; size S at 11 features of the inventory; 7 deferred rows in the matrix. Missing: No required fields, no list of what the change touches, no size on the issue, no written limits of S, M and L.",
+   "words": {
+    "title": "One form for every change",
+    "leave": false,
+    "now": "For a change, the helpers write a free text.",
+    "missing": "Nothing asks how big the change is, or what else it touches.",
+    "change": "We make one form with fixed questions. How big is it? What does it touch? What can go wrong? There are three sizes: one day, five days, or more.",
+    "advice": "Repair this together with the next two. The helpers fill in the form, not you.",
+    "example": "We want a new button on the Watchlist. The form asks which page, test and text must change too.",
+    "yes": "Your yes is needed, because the form on GitHub changes.",
+    "row": {
+     "topic": "Plan of a change",
+     "today": "Free text, details are forgotten",
+     "after": "Fixed form: size, pages, tests, risks",
+     "advice": "Approved, in work"
+    },
+    "explain": "Before the work starts, the form asks what a change touches. So nothing is forgotten."
+   }
+  },
+  "no-check-of-the-issue-behind-a-change": {
+   "repairs": [
+    {
+     "changed": "A check stops a change without your yes. The yes says what changes and why.",
+     "commit": "537fb2c28cd143e1ad19ab40a00df9d6e16a830c",
+     "files": [
+      ".github/ISSUE_TEMPLATE/bug_report.md",
+      ".github/ISSUE_TEMPLATE/change.yml",
+      ".github/ISSUE_TEMPLATE/config.yml",
+      ".github/ISSUE_TEMPLATE/feature_request.md",
+      ".github/pull_request_template.md",
+      ".github/workflows/tracking-check.yml",
+      ".github/workflows/weekly.yml",
+      "CONTRIBUTING.md",
+      "config/scripts/README.md",
+      "config/scripts/check_change.py",
+      "docs/build/step4-checklist-status.json",
+      "docs/planning/handoff-record.json",
+      "docs/reviews/requirements/gen_traceability.py",
+      "tests/integration/test_change.py"
+     ]
+    }
+   ],
+   "existed": "tracking-check ties features to spec and test. Locked files have checksums. Most pull requests name no issue. Missing: No check of the issue number, of the approval before the first commit, of a lock change without a change request, of emergencies, of closed bugs without their repair.",
+   "words": {
+    "title": "Every change shows why it was made",
+    "leave": false,
+    "now": "Most changes do not say which task they belong to.",
+    "missing": "Later, the reason for a change is hard to find.",
+    "change": "A check stops a change without its task number. It also stops work that began before the task was approved.",
+    "advice": "Repair this. It costs the helpers one more step for each change.",
+    "example": "In a year you ask why a colour was changed. The number leads to the task and to your words.",
+    "yes": "Your yes is needed, because an automatic check changes.",
+    "row": {
+     "topic": "Your yes for a change",
+     "today": "Only in our chat",
+     "after": "Written in the task with six clear parts. One is empty: the change is stopped",
+     "advice": "Approved, in work"
+    },
+    "explain": "Not only \"yes\". The task holds six things: what you asked, in your own words; what is there today; what will be different; why; what you agreed to and what not; the date. One of them empty: the change is stopped."
+   }
+  },
+  "no-rules-from-code-to-records": {
+   "repairs": [
+    {
+     "changed": "A check stops a change until the guide and the papers are changed too.",
+     "commit": "3ddb9949271717fd78a2d7ed26554f08c8061ec6",
+     "files": [
+      ".github/pull_request_template.md",
+      ".github/workflows/release.yml",
+      ".github/workflows/tracking-check.yml",
+      "CONTRIBUTING.md",
+      "Makefile",
+      "config/scripts/README.md",
+      "config/scripts/check_records.py",
+      "docs/build/change-rules.json",
+      "docs/planning/locks/requirements-baseline-v0.2.0.json",
+      "docs/planning/traceability-matrix.json",
+      "docs/reviews/requirements/gen_traceability.py",
+      "tests/integration/test_records.py"
+     ]
+    },
+    {
+     "changed": "The guides were compared with the app. Old pages were repaired.",
+     "commit": "b844e77a71c2cf9a0698cf2dc66a12ea5ae581c8",
+     "files": [
+      "README.md",
+      "apps/backend/README.md",
+      "apps/frontend/README.md",
+      "docs/README.md",
+      "docs/onboarding/README.md",
+      "docs/user/how-to/fetch-the-facts-of-one-isin.json",
+      "docs/user/how-to/open-the-app-and-hide-amounts.json",
+      "docs/user/how-to/save-a-bond-to-the-watchlist.json",
+      "docs/user/index.json"
+     ]
+    }
+   ],
+   "existed": "Single checks do a part: settings, contract client, stack, spec, matrix. The release text lists the commits. Missing: No one list for all kinds of code, no \"no record needed\" with a fixed reason, no count at a release.",
+   "words": {
+    "title": "Documents stay true when the app changes",
+    "leave": false,
+    "now": "Several single checks compare the app with its documents.",
+    "missing": "No check knows all the pairs. A document can become old and nobody sees it.",
+    "change": "We make one list. It says which document belongs to which part of the app. When only the app changes, the check stops.",
+    "advice": "Repair this. It is the largest work here, but it keeps the documents true.",
+    "example": "A helper changes a message in the app. The user guide still shows the old one. The check stops and names the guide.",
+    "yes": "Your yes is needed. After this repair, a change goes into the project only when this check is green.",
+    "row": {
+     "topic": "Documents",
+     "today": "We change the app. The user guide can stay old",
+     "after": "The check stops the change until the guide is changed too",
+     "advice": "Approved, in work"
+    },
+    "explain": "Example: the waiting time before Save changes from 15 to 20 seconds. Today the user guide can still say 15, and nobody sees it. After the repair the check stops the change and says: \"The user guide belongs to this. Change it too.\" If no document is touched, the helper picks a reason from a fixed list."
+   }
+  },
+  "library-changes-have-no-record": {
+   "repairs": [
+    {
+     "changed": "Every new version of a part has a line that says why we took it.",
+     "commit": "ee4ca792a102a1e4479d336429f5b7e299c01fe4",
+     "files": [
+      ".github/pull_request_template.md",
+      ".github/workflows/tracking-check.yml",
+      "Makefile",
+      "docs/reviews/requirements/gen_traceability.py",
+      "tests/integration/test_library_changes.py",
+      "tests/integration/test_stack_checks.py",
+      "tools/stack/check_library_changes.py",
+      "tools/stack/check_stack.py"
+     ]
+    }
+   ],
+   "existed": "The stack check refuses a library that is not in the register, has no decision or a licence we do not allow. Python versions are exact by check. Missing: No record of a big upgrade or a removal; no review date; no check for exact versions in the app's own list; no entry for one early security fix.",
+   "words": {
+    "title": "Write down every change of a ready-made part",
+    "leave": false,
+    "now": "A new part needs a written reason and a licence that we allow.",
+    "missing": "Nothing is written when a part gets a big new version or is taken out.",
+    "change": "Every such change gets a short note with fixed questions. We also look at all parts every 180 days.",
+    "advice": "Repair this. A big new version can break the app.",
+    "example": "The part that keeps your secret key gets a big new version. We first test that it still reads the old key.",
+    "yes": "Your yes is needed for one new question in a form on GitHub.",
+    "row": {
+     "topic": "Update of a part",
+     "today": "No note",
+     "after": "A short note and a test each time",
+     "advice": "Approved, in work"
+    },
+    "explain": "A big new version of a part can break the app. The note says what we looked at."
+   }
+  },
+  "small-gaps-of-the-architecture": {
+   "repairs": [
+    {
+     "changed": "One list holds every error code. One list holds what each page asks the engine.",
+     "commit": "a1ea7dd71e142e9a4e18887c35b3ce4aef2c62d4",
+     "files": [
+      "Makefile",
+      "config/scripts/README.md",
+      "config/scripts/check_contract_lists.py",
+      "config/scripts/check_flutter_imports.sh",
+      "contracts/errors.json",
+      "design/frontend/screen-operations.json",
+      "docs/review-checklist.json",
+      "docs/reviews/requirements/gen_traceability.py",
+      "tests/integration/test_contract_lists.py"
+     ]
+    }
+   ],
+   "existed": "One error form with 13 fixed codes in shared-conventions.json; Python code that trusts every certificate fails in the lint; pages and controllers are held apart by a check; the feature map names page and operation. Missing: No contracts/errors.json; the same certificate check for Dart; a line in the review checklist; a count of calls for each page.",
+   "words": {
+    "title": "Four small gaps in the plan of the app",
+    "leave": false,
+    "now": "The app is clearly divided, and checks watch over that. The engine is the part that calculates and saves.",
+    "missing": "Four small things are not written down or not checked.",
+    "change": "We write one list of all error kinds. We count how often each page asks the engine. We check that the app never accepts an unsafe connection. The auditors get one more question.",
+    "advice": "Repair this. It is middle-sized work, and all later pages gain from it.",
+    "example": "A new page asks the engine ten times and opens slowly. The count shows it before you notice it.",
+    "row": {
+     "topic": "Error codes and page plans",
+     "today": "In different places",
+     "after": "One list for each, checked",
+     "advice": "Approved, in work"
+    },
+    "explain": "Error codes are the short names of faults. The page plan says what each page may ask for."
+   }
+  },
+  "decisions-stand-in-no-decision-record": {
+   "repairs": [
+    {
+     "changed": "One page holds the five old decisions.",
+     "commit": "44ea417d77f9f1fe7446ef485eae6f710850d7fd",
+     "files": [
+      "SECURITY.md",
+      "docs/adr/0006-back-end-framework.json",
+      "docs/adr/0007-back-end-server.json",
+      "docs/adr/0008-contract-validation.json",
+      "docs/adr/0009-back-end-http-client.json",
+      "docs/adr/0010-state-management.json",
+      "docs/adr/0011-routing.json",
+      "docs/adr/0012-app-http-client.json",
+      "docs/adr/0013-secure-storage.json",
+      "docs/adr/0014-localisation.json",
+      "docs/adr/0015-app-lock.json",
+      "docs/adr/0016-python-lint-format.json",
+      "docs/adr/0017-contract-tests.json",
+      "docs/adr/0018-contract-lint-diff-mock.json",
+      "docs/adr/0019-python-lock-files.json",
+      "docs/adr/0020-security-scans.json",
+      "docs/adr/0021-sbom.json",
+      "docs/adr/0022-android-toolchain.json",
+      "docs/adr/0023-app-folder-path.json",
+      "docs/adr/0024-app-fonts.json",
+      "docs/adr/0025-api-client-generator.json",
+      "docs/adr/0026-app-checksum.json",
+      "docs/adr/0029-python-type-check.json",
+      "docs/adr/0030-code-security-scan.json",
+      "docs/adr/0031-workflow-check.json",
+      "docs/adr/0032-app-signing.json",
+      "docs/adr/0033-update-bot.json",
+      "docs/adr/0034-secret-store.json",
+      "docs/adr/0037-five-old-decisions.json",
+      "docs/adr/README.md",
+      "docs/stack/decision-matrix.json",
+      "docs/stack/lock-record.json",
+      "docs/stack/stack-register.json",
+      "docs/user/index.json",
+      "tests/integration/test_stack_checks.py",
+      "tools/stack/check_stack.py",
+      "tools/stack/gen_decisions.py"
+     ]
+    }
+   ],
+   "existed": "The decisions are made: one API without a layer for each front end (contracts/stage_selection.json), no release candidates, libraries only in the stack register, gate file in docs/reviews/design-gate/, only the newest version supported. Missing: A decision record (ADR) that says so.",
+   "words": {
+    "title": "Put five decisions in the right place",
+    "leave": false,
+    "now": "Five decisions are made, and we follow them.",
+    "missing": "They are not in the folder where we keep all decisions.",
+    "change": "We write one page with these five decisions.",
+    "advice": "Repair this. It is only one page.",
+    "example": "We repair only the newest version of the app. This is true today, but it is written somewhere else.",
+    "yes": "Your yes is needed, because these are decisions of your project.",
+    "row": {
+     "topic": "Old decisions",
+     "today": "We follow five decisions, but they are not in our decision list",
+     "after": "They are in the list",
+     "advice": "Approved, in work"
+    },
+    "explain": "We follow them, but they are not in our decision list. (1) The app has one engine, without an extra layer between it and the pages. (2) We make no trial versions before a release. (3) All parts we use stand in one register. (4) The record of the design check stays in its present folder. (5) Only the newest version of the app is supported. We write them down; nothing else changes."
+   }
+  },
+  "library-decisions-name-no-requirement": {
+   "repairs": [
+    {
+     "changed": "Each part names the wish that needs it. Its page shows what we measured.",
+     "commit": "44ea417d77f9f1fe7446ef485eae6f710850d7fd",
+     "files": [
+      "SECURITY.md",
+      "docs/adr/0006-back-end-framework.json",
+      "docs/adr/0007-back-end-server.json",
+      "docs/adr/0008-contract-validation.json",
+      "docs/adr/0009-back-end-http-client.json",
+      "docs/adr/0010-state-management.json",
+      "docs/adr/0011-routing.json",
+      "docs/adr/0012-app-http-client.json",
+      "docs/adr/0013-secure-storage.json",
+      "docs/adr/0014-localisation.json",
+      "docs/adr/0015-app-lock.json",
+      "docs/adr/0016-python-lint-format.json",
+      "docs/adr/0017-contract-tests.json",
+      "docs/adr/0018-contract-lint-diff-mock.json",
+      "docs/adr/0019-python-lock-files.json",
+      "docs/adr/0020-security-scans.json",
+      "docs/adr/0021-sbom.json",
+      "docs/adr/0022-android-toolchain.json",
+      "docs/adr/0023-app-folder-path.json",
+      "docs/adr/0024-app-fonts.json",
+      "docs/adr/0025-api-client-generator.json",
+      "docs/adr/0026-app-checksum.json",
+      "docs/adr/0029-python-type-check.json",
+      "docs/adr/0030-code-security-scan.json",
+      "docs/adr/0031-workflow-check.json",
+      "docs/adr/0032-app-signing.json",
+      "docs/adr/0033-update-bot.json",
+      "docs/adr/0034-secret-store.json",
+      "docs/adr/0037-five-old-decisions.json",
+      "docs/adr/README.md",
+      "docs/stack/decision-matrix.json",
+      "docs/stack/lock-record.json",
+      "docs/stack/stack-register.json",
+      "docs/user/index.json",
+      "tests/integration/test_stack_checks.py",
+      "tools/stack/check_stack.py",
+      "tools/stack/gen_decisions.py"
+     ]
+    }
+   ],
+   "existed": "Weights, scores, reasons, rejected options and the measurements of the trial exist. Missing: The weights point to topics, not to numbers; the decision records do not name the measurements.",
+   "words": {
+    "title": "Connect our choices with your wishes",
+    "leave": false,
+    "now": "We wrote down why we chose each ready-made part.",
+    "missing": "The pages do not name the exact wish behind each choice.",
+    "change": "We add the number of the wish and a link to our measurements.",
+    "advice": "Do this last. It is the least useful repair.",
+    "example": "We chose a part because it is safe. The page will then name your safety rule.",
+    "yes": "Your yes is needed, because signed pages change.",
+    "row": {
+     "topic": "Reasons",
+     "today": "We wrote why we chose each part of other people",
+     "after": "The number of your requirement stands beside it",
+     "advice": "Approved, in work"
+    },
+    "explain": "Example: we chose the part that keeps the secret key because \"it is safe\". After the repair the requirement stands beside it, with its number. Later we see at once which wish needs this part. Only documents change."
+   }
+  },
+  "libraries-without-a-wrapper": {
+   "repairs": [
+    {
+     "changed": "Each part of other people is used in one own file only. A check watches it.",
+     "commit": "84f0dbb01ef5e6a4b3b68abc6288cd144d8de187",
+     "files": [
+      "Makefile",
+      "apps/backend/.importlinter.all.ini",
+      "apps/backend/.importlinter.ini",
+      "apps/backend/src/app.py",
+      "apps/backend/src/features/alerts/controller.py",
+      "apps/backend/src/features/sync/controller.py",
+      "apps/backend/src/features/sync/gateways/client.py",
+      "apps/backend/src/features/sync/gateways/nse/day_files.py",
+      "apps/backend/src/features/sync/market.py",
+      "apps/backend/src/features/sync/market_reading.py",
+      "apps/backend/src/features/watchlist/controller.py",
+      "apps/backend/src/shared/health/__init__.py",
+      "apps/backend/src/shared/http/__init__.py",
+      "apps/backend/src/shared/http/errors.py",
+      "apps/backend/src/shared/http/writes.py",
+      "apps/backend/src/shared/web.py",
+      "apps/backend/src/shared/web_client.py",
+      "apps/backend/src/shared/web_server.py",
+      "apps/frontend/android/build.gradle.kts",
+      "apps/frontend/android/gradle/libs.versions.toml",
+      "apps/frontend/android/settings.gradle.kts",
+      "apps/frontend/integration_test/journeys_test.dart",
+      "apps/frontend/lib/core/constants/app_settings.dart",
+      "apps/frontend/lib/core/network/api_client.dart",
+      "apps/frontend/lib/core/network/connection.dart",
+      "apps/frontend/lib/core/network/engine.dart",
+      "apps/frontend/lib/core/network/python_engine.dart",
+      "apps/frontend/lib/core/network/web_client.dart",
+      "apps/frontend/lib/core/router/app_router.dart",
+      "apps/frontend/lib/core/storage/app_folder.dart",
+      "apps/frontend/lib/core/storage/phone_lock.dart",
+      "apps/frontend/lib/core/utils/formats.dart",
+      "apps/frontend/lib/core/utils/state.dart",
+      "apps/frontend/lib/core/widgets/isin_tag.dart",
+      "apps/frontend/lib/core/widgets/toast.dart",
+      "apps/frontend/lib/features/watchlist/data/repositories/bond_companies_repository.dart",
+      "apps/frontend/lib/features/watchlist/data/repositories/isin_lookup_repository.dart",
+      "apps/frontend/lib/features/watchlist/data/repositories/phone_share.dart",
+      "apps/frontend/lib/features/watchlist/data/repositories/watchlist_store.dart",
+      "apps/frontend/lib/features/watchlist/presentation/pages/watchlist_page.dart",
+      "apps/frontend/lib/features/watchlist/presentation/state/bond_numbers.dart",
+      "apps/frontend/lib/features/watchlist/presentation/state/edit_drafts.dart",
+      "apps/frontend/lib/features/watchlist/presentation/state/india_day.dart",
+      "apps/frontend/lib/features/watchlist/presentation/state/isin_lookup.dart",
+      "apps/frontend/lib/features/watchlist/presentation/state/ledger.dart",
+      "apps/frontend/lib/features/watchlist/presentation/state/own_values.dart",
+      "apps/frontend/lib/features/watchlist/presentation/state/save_bond.dart",
+      "apps/frontend/lib/features/watchlist/presentation/state/sync.dart",
+      "apps/frontend/lib/features/watchlist/presentation/state/watchlist_view.dart",
+      "apps/frontend/lib/features/watchlist/presentation/widgets/add_bond_form.dart",
+      "apps/frontend/lib/features/watchlist/presentation/widgets/bond_details.dart",
+      "apps/frontend/lib/features/watchlist/presentation/widgets/bond_facts.dart",
+      "apps/frontend/lib/features/watchlist/presentation/widgets/details_parts.dart",
+      "apps/frontend/lib/features/watchlist/presentation/widgets/edit_bond.dart",
+      "apps/frontend/lib/features/watchlist/presentation/widgets/ledger_view.dart",
+      "apps/frontend/lib/features/watchlist/presentation/widgets/liquidity_box.dart",
+      "apps/frontend/lib/features/watchlist/presentation/widgets/payout_box.dart",
+      "apps/frontend/lib/features/watchlist/presentation/widgets/plan_message.dart",
+      "apps/frontend/lib/features/watchlist/presentation/widgets/rating_words.dart",
+      "apps/frontend/lib/features/watchlist/presentation/widgets/remove_window.dart",
+      "apps/frontend/lib/features/watchlist/presentation/widgets/risk_window.dart",
+      "apps/frontend/lib/features/watchlist/presentation/widgets/save_bar.dart",
+      "apps/frontend/lib/features/watchlist/presentation/widgets/saved_groups.dart",
+      "apps/frontend/lib/features/watchlist/presentation/widgets/security_box.dart",
+      "apps/frontend/lib/features/watchlist/presentation/widgets/share_content.dart",
+      "apps/frontend/lib/features/watchlist/presentation/widgets/share_sheet.dart",
+      "apps/frontend/lib/features/watchlist/presentation/widgets/target_fields.dart",
+      "apps/frontend/lib/main.dart",
+      "apps/frontend/test/features/watchlist/feat240_security_test.dart",
+      "apps/frontend/test/widget_test.dart",
+      "config/scripts/README.md",
+      "config/scripts/check_wrappers.py",
+      "config/scripts/gen_app_settings.py",
+      "config/settings/app/app-settings.json",
+      "config/settings/app/library-doors.json",
+      "contracts/catalog.json",
+      "contracts/locks/contract-baseline.json",
+      "contracts/locks/s2-internal-layers-pass1-v0.4.0.json",
+      "docs/reviews/requirements/gen_traceability.py",
+      "docs/stack/lock-record.json",
+      "docs/stack/stack-register.json",
+      "tests/integration/test_layer_rules.py",
+      "tests/integration/test_library_doors.py",
+      "tools/stack/update_lock.py"
+     ]
+    }
+   ],
+   "existed": "The Developer decided on 2026-12-30: this is repaired now. Riverpod is the way the pages are built; a wrapper around it only adds code. The engine's address is fixed inside the phone, and a setting for it would make it less safe. Flutter keeps plugin versions in settings.gradle.kts.",
+   "words": {
+    "title": "Our own cover around shared parts",
+    "now": "Our pages use some ready-made parts directly. One of them is called in 34 of our files.",
+    "missing": "The rule book wants our own code around every shared part.",
+    "change": "One file of ours calls each shared part. All other files use our file.",
+    "advice": "Do it now. The pages look the same.",
+    "example": "A part gets a new form one day. We change one file, not 34.",
+    "row": {
+     "topic": "Code around parts",
+     "today": "One part is called directly in 34 of our files",
+     "after": "Only one file of ours calls each shared part",
+     "advice": "Approved, in work"
+    },
+    "explain": "If we replace a part one day, we change one place. This is not about duplicate code."
+   }
+  },
+  "costs-more-than-it-gives": {
+   "repairs": [
+    {
+     "changed": "Every question to the database is a fixed text. A check watches it.",
+     "commit": "d5832a786ade7db77e8f683513ecd0f305cfe3e6",
+     "files": [
+      "Makefile",
+      "apps/backend/src/features/alerts/repository.py",
+      "apps/backend/src/features/maintenance/legacy_check.py",
+      "apps/backend/src/features/maintenance/legacy_import.py",
+      "apps/backend/src/features/maintenance/repository.py",
+      "apps/backend/src/features/sync/change_store.py",
+      "apps/backend/src/features/sync/repository.py",
+      "apps/backend/src/features/sync/statements.py",
+      "apps/backend/src/features/watchlist/repository.py",
+      "apps/backend/src/shared/db/__init__.py",
+      "apps/backend/tests/test_feat237_clean_up.py",
+      "apps/backend/tests/test_feat237_store_engine.py",
+      "config/scripts/README.md",
+      "config/scripts/check_sql.py",
+      "docs/reviews/requirements/gen_traceability.py",
+      "tests/integration/test_sql_texts.py",
+      "tools/db-changelog/migrate.py"
+     ]
+    },
+    {
+     "changed": "Every part of the app has a number, and the drawing shows it.",
+     "commit": "388b13a14457d2b5881a3312ec8e96164adba3a0",
+     "files": [
+      "Makefile",
+      "config/scripts/README.md",
+      "config/scripts/check_nodes.py",
+      "design/architecture/README.md",
+      "design/architecture/app-start.svg",
+      "design/architecture/architecture-design.json",
+      "design/architecture/containers.svg",
+      "design/architecture/context.svg",
+      "design/architecture/deployment-release.svg",
+      "design/architecture/deployment-staging.svg",
+      "design/architecture/lock-record.json",
+      "design/architecture/locks/containers-pass1-v0.4.0.json",
+      "design/architecture/locks/context-pass1-v0.6.0.json",
+      "design/architecture/look-up-a-bond.svg",
+      "design/architecture/nodes.json",
+      "design/architecture/open-portfolio.svg",
+      "design/architecture/save-one-payment.svg",
+      "design/architecture/workspace.dsl",
+      "docs/reviews/requirements/gen_traceability.py",
+      "tests/integration/test_nodes.py"
+     ]
+    },
+    {
+     "changed": "The waiting times of each website stand in its own settings.",
+     "commit": "e15f797c9fbb7266b645be1bc958d468e5635e81",
+     "files": [
+      "apps/backend/src/features/sync/gateways/acuite/source.json",
+      "apps/backend/src/features/sync/gateways/bondcentral/source.json",
+      "apps/backend/src/features/sync/gateways/bse/source.json",
+      "apps/backend/src/features/sync/gateways/care/source.json",
+      "apps/backend/src/features/sync/gateways/cdsl/source.json",
+      "apps/backend/src/features/sync/gateways/client.py",
+      "apps/backend/src/features/sync/gateways/config.py",
+      "apps/backend/src/features/sync/gateways/crisil/source.json",
+      "apps/backend/src/features/sync/gateways/ezbond/source.json",
+      "apps/backend/src/features/sync/gateways/goldenpi/source.json",
+      "apps/backend/src/features/sync/gateways/grip/source.json",
+      "apps/backend/src/features/sync/gateways/icra/source.json",
+      "apps/backend/src/features/sync/gateways/indiabondinfo/read.py",
+      "apps/backend/src/features/sync/gateways/indiabondinfo/source.json",
+      "apps/backend/src/features/sync/gateways/indiabonds/source.json",
+      "apps/backend/src/features/sync/gateways/indiaratings/source.json",
+      "apps/backend/src/features/sync/gateways/nsdl/source.json",
+      "apps/backend/src/features/sync/gateways/nse/source.json",
+      "apps/backend/src/features/sync/gateways/rbi/source.json",
+      "apps/backend/src/features/sync/gateways/sebi/source.json",
+      "apps/backend/tests/test_feat009_caller.py",
+      "apps/backend/tests/test_feat009_engines.py",
+      "apps/backend/tests/test_feat248_pauses.py"
+     ]
+    }
+   ],
+   "existed": "The Developer decided on 2026-12-30: this is repaired now. 1.8: numbers for three parts that everybody knows, in a locked picture. 2.6: every value is bound; only fixed names from the code stand in the text of the query. 4.3: address, rate and time limits do stand in a source.json for each website (the auditor missed it); only the reading rules are code, with tests for each website.",
+   "words": {
+    "title": "Three small records",
+    "now": "The app has three areas with clear names. Every website has its own settings file.",
+    "missing": "The areas have no number. Some query text is joined. The reading rules stand in the code.",
+    "change": "We give each area a number. We write the queries as fixed text. We move the reading rules.",
+    "advice": "Do all three now. Your values are already safe today.",
+    "example": "A website moves its price to another place. We change its settings file, not the code.",
+    "row": {
+     "topic": "Three small records",
+     "today": "Areas without a number; some query text joined; reading rules of websites in the code",
+     "after": "Each area has a number; fixed query text; reading rules in each website's settings file",
+     "advice": "Approved, in work"
+    },
+    "explain": "Pages, engine and database are the three areas. Your values are already safe today."
+   }
+  },
+  "no-lasting-memory-of-a-save": {
+   "repairs": [
+    {
+     "changed": "A save is written once, also after a stop of the app.",
+     "commit": "da4057b75f606faf40803a7f6158673e42089e30",
+     "files": [
+      "apps/backend/src/app.py",
+      "apps/backend/src/features/watchlist/service.py",
+      "apps/backend/src/shared/db/__init__.py",
+      "apps/backend/src/shared/db/answers.py",
+      "apps/backend/src/shared/http/writes.py",
+      "apps/backend/tests/test_database_upgrade.py",
+      "apps/backend/tests/test_feat045_version_4.py",
+      "apps/backend/tests/test_feat047_sync.py",
+      "apps/backend/tests/test_feat047_version_5.py",
+      "apps/backend/tests/test_feat118_replays.py",
+      "apps/backend/tests/test_feat118_version_6.py",
+      "apps/backend/tests/test_feat237_safety_copy.py",
+      "apps/backend/tests/test_feat237_store_upgrade.py",
+      "contracts/locks/contract-baseline.json",
+      "db/README.md",
+      "db/on-device/db.changelog-master.yaml",
+      "db/on-device/v006/010_saved_answers.sql",
+      "db/on-device/v006/090_version.sql",
+      "design/backend/api-route-plan.json",
+      "design/backend/async-jobs/async-detail.json",
+      "design/backend/be-lock.json",
+      "design/backend/data-access/query-index-map.json",
+      "design/backend/data-access/service-notes.json",
+      "design/backend/feature-folder-map.json",
+      "design/backend/inputs/coverage-report.json",
+      "design/backend/inputs/coverage.json",
+      "design/backend/layers/layers-detail.json",
+      "design/backend/layers/layers.json",
+      "design/backend/locks/s10-runtime-pass1-v0.2.0.json",
+      "design/backend/locks/s3-layers-pass1-v0.10.0.json",
+      "design/backend/output-gate/evidence-manifest.json",
+      "design/backend/output-gate/verification-trace.json",
+      "design/backend/runtime-config/runtime-outline.json",
+      "design/backend/service-layer-plan.json",
+      "design/db/adr/0019-a-save-is-remembered.json",
+      "design/db/adr/README.md",
+      "design/db/conventions.json",
+      "design/db/coverage/README.md",
+      "design/db/coverage/backward-trace.json",
+      "design/db/coverage/coverage-report.json",
+      "design/db/coverage/coverage_tracker.json",
+      "design/db/coverage/crud-matrix.json",
+      "design/db/coverage/data-requirements-inventory.json",
+      "design/db/coverage/definitions.py",
+      "design/db/coverage/entities.json",
+      "design/db/coverage/requirement-extraction.json",
+      "design/db/coverage/requirement_map.py",
+      "design/db/coverage/role-access.json",
+      "design/db/dictionary.json",
+      "design/db/erd/README.md",
+      "design/db/erd/logical_erd.json",
+      "design/db/erd/logical_erd.svg",
+      "design/db/erd/physical_erd.json",
+      "design/db/erd/physical_erd.svg",
+      "design/db/governance/classification.json",
+      "design/db/locks/02_requirements-coverage_pass1_lock.json",
+      "design/db/locks/03_select_pass1_lock.json",
+      "design/db/locks/05_logical_pass1_lock.json",
+      "design/db/locks/06_physical_pass1_lock.json",
+      "design/db/locks/07_governance-security_pass1_lock.json",
+      "design/db/physical/index-list.json",
+      "design/db/schema.sql",
+      "design/db/verification/config-audit.json",
+      "docs/build/features/FEAT-242/be-build.json",
+      "docs/build/features/FEAT-242/contract-build.json",
+      "docs/planning/db_claude_core_rules_psrs_20261209.json",
+      "docs/planning/dk_bond_tracker_global_rtm_20261130.json",
+      "docs/planning/glossary.json",
+      "docs/planning/glossary.html",
+      "docs/planning/locks/requirements-baseline-v0.2.0.json",
+      "docs/planning/traceability-matrix.json",
+      "docs/planning/watchlist-sync.json",
+      "docs/reviews/db-changes/2026-12-30-cr-047-a-save-is-remembered.json",
+      "tests/integration/test_p15_cr024.py",
+      "tests/integration/test_p5_storage.py",
+      "tests/integration/test_p6_migrations.py",
+      "tests/integration/test_p7_audit_fixes.py",
+      "tests/integration/test_p8_examples.py",
+      "tools/be-design/gen_data_access_notes.py",
+      "tools/be-design/gen_plans.py",
+      "tools/be-design/gen_query_index_map.py",
+      "tools/db-design/gen_coverage.py",
+      "tools/db-design/gen_docs.py"
+     ]
+    }
+   ],
+   "existed": "After a crash of the engine a repeated save is no longer recognised. For the Watchlist the ISIN protects; for payments it could write twice. Needs a database table.",
+   "words": {
+    "title": "No double save after a crash",
+    "now": "When the same save arrives twice, the app saves it once.",
+    "missing": "When the engine inside the app stops, it forgets what it saved last.",
+    "change": "The app writes down each save in a new table of the database.",
+    "advice": "Do it now. It must be ready before the first page that saves payments.",
+    "example": "You save a payment, and the engine stops at that moment. The app sends the same save again. The payment stands there only once.",
+    "row": {
+     "topic": "No double save",
+     "today": "After a crash, the app forgets that it already saved",
+     "after": "A repeated save is recognised",
+     "advice": "Approved, in work"
+    },
+    "explain": "The Watchlist is safe already. All later pages need it. One new database table."
+   }
+  },
+  "matrix-columns-by-hand": {
+   "repairs": [
+    {
+     "changed": "A program fills the requirement table from the real tests and changes.",
+     "commit": "62d20ee86576c8a5e87c37e120e0ee4c02635281",
+     "files": [
+      ".github/workflows/weekly.yml",
+      "config/scripts/README.md",
+      "config/scripts/gen_change_links.py",
+      "docs/build/change-links.json",
+      "docs/planning/locks/requirements-baseline-v0.2.0.json",
+      "docs/planning/traceability-matrix.json",
+      "docs/planning/watchlist-add-form.json",
+      "docs/planning/watchlist-final-page.json",
+      "docs/planning/watchlist-ledger.json",
+      "docs/reviews/requirements/gen_traceability.py",
+      "docs/specs/FEAT-001.json",
+      "docs/specs/FEAT-240.json",
+      "tests/integration/test_change.py",
+      "tests/integration/test_matrix_links.py"
+     ]
+    },
+    {
+     "changed": "All built functions show their test and their version.",
+     "commit": "5f802c27dd73c07bd661db3fa3b91e2e6d174bec",
+     "files": [
+      "config/scripts/gen_change_links.py",
+      "docs/build/change-links.json",
+      "docs/build/feature-order.json",
+      "docs/planning/locks/requirements-baseline-v0.2.0.json",
+      "docs/planning/traceability-matrix.json",
+      "docs/reviews/requirements/gen_traceability.py",
+      "tests/integration/test_matrix_links.py"
+     ]
+    }
+   ],
+   "existed": "The Developer decided on 2026-12-30: this is repaired now. The text is made by a script and a check compares it. Reading issues and results from GitHub for 702 rows is a large work for little.",
+   "words": {
+    "title": "The long list is filled by a program",
+    "now": "One long list connects every wish with its test. A program writes most of it.",
+    "missing": "Six columns are still filled in by hand.",
+    "change": "A program reads these six columns from GitHub and from the tests.",
+    "advice": "Do it now. A person can forget a line, a program cannot.",
+    "example": "A test is finished today. The list shows it without any typing.",
+    "row": {
+     "topic": "Requirement table",
+     "today": "Helpers type six columns by hand",
+     "after": "A program fills them",
+     "advice": "Approved, in work"
+    },
+    "explain": "One long list: each wish of yours, its test and its result."
+   }
+  },
+  "old-libraries-not-scored-again": {
+   "repairs": [
+    {
+     "changed": "Each part has ten marks. A bad mark has a line that says why the part stays.",
+     "commit": "fbefc8c21784bc65c8eeca57cfa01912960aed95",
+     "files": [
+      "Makefile",
+      "docs/reviews/requirements/gen_traceability.py",
+      "docs/stack/README.md",
+      "docs/stack/library-judgements.json",
+      "docs/stack/library-marks.json",
+      "tests/integration/test_library_marks.py",
+      "tools/stack/gen_library_marks.py"
+     ]
+    }
+   ],
+   "existed": "The Developer decided on 2026-12-30: this is repaired now. They work in the app and are checked for weaknesses. Scoring rejected options again changes no choice. The new record asks these questions for the next library.",
+   "words": {
+    "title": "Full marks for the parts we already use",
+    "now": "The ready-made parts work, and we check them for dangers. We chose them with five marks.",
+    "missing": "The rule book has a longer list of marks and trials.",
+    "change": "We score each part with the full list.",
+    "advice": "Do it now. This is work for the helpers. The app does not change.",
+    "example": "Who looks after a part? How many people are they? Today this is not written down.",
+    "row": {
+     "topic": "Marks",
+     "today": "Each part has marks for five things",
+     "after": "Marks for more things. A bad part is shown to you",
+     "advice": "Approved, in work"
+    },
+    "explain": "When we chose the parts, we gave marks for five things, for example safety and cost of change. The rule book wants more: good documents, tests, how fast faults are repaired, how many people make it, how big it is. We give these marks too. A part with bad marks is shown to you; nothing is replaced without your yes."
+   }
+  },
+  "update-robot-is-paused": {
+   "repairs": [
+    {
+     "changed": "The robot offers new versions again. It offers each big one alone.",
+     "commit": "298f718466d6dd171de4ac204771cd2b8d0f2601",
+     "files": [
+      ".github/dependabot.yml",
+      "docs/adr/0006-back-end-framework.json",
+      "docs/adr/0007-back-end-server.json",
+      "docs/adr/0008-contract-validation.json",
+      "docs/adr/0009-back-end-http-client.json",
+      "docs/adr/0010-state-management.json",
+      "docs/adr/0011-routing.json",
+      "docs/adr/0012-app-http-client.json",
+      "docs/adr/0013-secure-storage.json",
+      "docs/adr/0014-localisation.json",
+      "docs/adr/0015-app-lock.json",
+      "docs/adr/0016-python-lint-format.json",
+      "docs/adr/0017-contract-tests.json",
+      "docs/adr/0018-contract-lint-diff-mock.json",
+      "docs/adr/0019-python-lock-files.json",
+      "docs/adr/0020-security-scans.json",
+      "docs/adr/0021-sbom.json",
+      "docs/adr/0022-android-toolchain.json",
+      "docs/adr/0023-app-folder-path.json",
+      "docs/adr/0024-app-fonts.json",
+      "docs/adr/0025-api-client-generator.json",
+      "docs/adr/0026-app-checksum.json",
+      "docs/adr/0029-python-type-check.json",
+      "docs/adr/0030-code-security-scan.json",
+      "docs/adr/0031-workflow-check.json",
+      "docs/adr/0032-app-signing.json",
+      "docs/adr/0033-update-bot.json",
+      "docs/adr/0034-secret-store.json",
+      "docs/stack/decision-matrix.json",
+      "docs/stack/lock-record.json",
+      "tests/integration/test_supply_chain.py"
+     ]
+    }
+   ],
+   "existed": "The Developer decided on 2026-12-30: this is repaired now. The Developer paused it until the audit is over. It passes when the robot is on again; that needs a yes then.",
+   "words": {
+    "title": "The robot for new versions works again",
+    "now": "You paused the robot that offers new versions of the parts.",
+    "missing": "Its offers were always red, because it cannot update our own lists.",
+    "change": "We change its rules as in Table 3. Then we switch it on again.",
+    "advice": "Repair it first, then switch it on.",
+    "example": "A part gets a small new version. Once a month we take all small ones together.",
+    "row": {
+     "topic": "Update robot",
+     "today": "Paused, its offers were always red",
+     "after": "On again, repaired",
+     "advice": "Approved, in work"
+    },
+    "explain": "See Table 3."
+   }
+  },
+  "release-robot-may-bypass": {
+   "repairs": [],
+   "existed": "Only its deploy key may, to write the version commit and tag. Without it no release is made. The Developer decides; nothing changes on GitHub.",
+   "words": {
+    "title": "The robot that numbers the versions",
+    "leave": true,
+    "now": "A robot gives every new version its number. Its key lets it write without the usual checks.",
+    "missing": "The rule book wants no exception at all.",
+    "change": "Nothing.",
+    "advice": "Leave it. Without this key, no new version gets its number.",
+    "example": "You say yes to a change. The robot then writes the new version number by itself.",
+    "yes": "You decide: may the robot keep its key?"
+   }
+  },
+  "review-of-every-record-by-an-owner": {
+   "repairs": [],
+   "existed": "Missing: an owner and a review date on each record, and a second reviewer. Locks, generators and checks do the work; I counted 0 broken links in 485 Markdown files. 132 of 689 JSON records have no version.",
+   "words": {
+    "title": "A second person who reads every document",
+    "leave": true,
+    "now": "Automatic checks watch over many of our documents.",
+    "missing": "No document shows when somebody last read it. No second person approves the changes.",
+    "change": "Nothing.",
+    "advice": "Repair the dates now. The second person needs the account of a real reviewer.",
+    "example": "Hundreds of documents would need a new date every 90 days. Nobody would really read them all."
+   }
+  },
+  "release-checks-by-hand": {
+   "repairs": [],
+   "existed": "Every merge is a release here, sometimes four a day. The phone tester checks each feature instead.",
+   "words": {
+    "title": "More checks by hand for every version",
+    "leave": true,
+    "now": "A tester checks every new function on a phone.",
+    "missing": "The rule book also wants checks by hand for every single version.",
+    "change": "Nothing.",
+    "advice": "Leave it. We make too many small versions for this.",
+    "example": "This morning we made four versions. Each one would need at least five checks by hand."
+   }
+  },
+  "waitress-has-no-new-release": {
+   "repairs": [],
+   "existed": "Accepted in ADR-0007: it listens only inside the phone and costs little to change (5 of 5). The issue stays open until a release comes or we replace it (ADR: by 2027-06-30).",
+   "words": {
+    "title": "One part is two years old",
+    "leave": true,
+    "now": "A small part connects the pages of the app with its engine. It works.",
+    "missing": "Its last new version came in November 2024.",
+    "change": "Nothing now. A reminder stays open. We decide again by June 2027.",
+    "advice": "Leave it. This part works only inside your phone. It costs little to replace.",
+    "example": "It is like an old door between two rooms of your house. It does not lead to the street."
+   }
+  },
+  "no-own-package-store": {
+   "repairs": [],
+   "existed": "Made for a company; needs a server that runs always. Every package is held by its checksum; if one disappears, the build stops but nothing wrong gets in.",
+   "words": {
+    "title": "Our own store of ready-made parts",
+    "leave": true,
+    "now": "We load every part from its official place. We compare each one with its known fingerprint.",
+    "missing": "We keep no copies of our own.",
+    "change": "Nothing.",
+    "advice": "Leave it. This is made for companies. It needs a computer that runs day and night.",
+    "example": "An official place deletes a part. Then we cannot build a new version at once. The app on your phone still works."
+   }
+  },
+  "only-the-end-or-the-past": {
+   "repairs": [],
+   "existed": "5.5: the foundation should have been locked before the first feature; that day is over. I can lock it now if the Developer wants, the point stays a fail. 7.2: the Developer signs everything once, at the end.",
+   "words": {
+    "title": "Two signatures",
+    "leave": true,
+    "now": "The base of the app is built. The papers about it are not signed as finished.",
+    "missing": "The rule book wants one signature before the first function was built. It also wants your signature under the plan.",
+    "change": "Nothing now. You sign everything once, at the very end.",
+    "advice": "Leave it. The first signature is too late, and the second one comes at the end.",
+    "example": "The Watchlist is already on your phone. We can no longer sign something before it."
+   }
+  },
+  "old-data-is-not-marked-by-age": {
+   "repairs": [],
+   "existed": "The Sync button shows the age: green, yellow after 1 hour, red after 12 hours (frame_state.dart). Missing: no alert fires at the limit; source_stale stands only in the plan. It belongs to the alerts page.",
+   "words": {
+    "title": "An alert for old data",
+    "now": "The sign on the Sync button shows the age. It is yellow after one hour and red after twelve hours.",
+    "missing": "No alert tells you that the data is old.",
+    "change": "Nothing now. The alert belongs to the page of alerts.",
+    "advice": "Build it together with the page of alerts.",
+    "example": "You did not sync for nine days. The red sign says 9d. An alert would tell you too.",
+    "leave": true
+   }
+  }
+ }
+}

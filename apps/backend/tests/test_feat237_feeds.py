@@ -1,7 +1,7 @@
 import datetime as dt
 
-import httpx
 import pytest
+import web_double
 from backend.src.features.sync.gateways.feeds import news
 from backend.src.features.sync.rules import SourceFailed, Subject, moment
 from sources import SAMPLES, ask, engine
@@ -15,7 +15,7 @@ NAMES = ["rbi", "sebi"]
 def website(name):
     def answer(request):
         file = next(file for part, file in FILES.items() if part in str(request.url))
-        return httpx.Response(200, content=(SAMPLES / name / file).read_bytes(), headers=XML)
+        return web_double.Response(200, content=(SAMPLES / name / file).read_bytes(), headers=XML)
 
     return answer
 
@@ -24,7 +24,7 @@ def feed(name, title="News", date="23 Dec 2026 10:00:00 +0530", link=None, befor
     link = link or engine(name).config.field("link_start") + "a"
     item = f"<item><title>{title}</title><link>{link}</link><pubDate>{date}</pubDate></item>" if title else ""
     page = f"{before}<rss><channel><title>Feed</title>{item}</channel></rss>"
-    return lambda request: httpx.Response(200, text=page, headers=XML)
+    return lambda request: web_double.Response(200, text=page, headers=XML)
 
 
 @pytest.mark.parametrize(("name", "count"), [("rbi", 20), ("sebi", 30)])
@@ -69,7 +69,7 @@ def test_FEAT237_the_hidden_mark_at_the_start_of_a_feed_is_skipped(name):
 @pytest.mark.parametrize("name", NAMES)
 def test_FEAT237_a_broken_feed_is_layout_changed(name):
     with pytest.raises(SourceFailed) as failed:
-        ask(name, SUBJECT, lambda request: httpx.Response(200, text="<rss><item>", headers=XML))
+        ask(name, SUBJECT, lambda request: web_double.Response(200, text="<rss><item>", headers=XML))
     assert failed.value.kind == "layout_changed"
 
 

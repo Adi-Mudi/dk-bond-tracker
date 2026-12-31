@@ -10,9 +10,19 @@ AI tools: <!-- which AI tools took part and their roles, for example: Claude Cod
 
 Reused: <!-- the existing functions, classes or components this change reuses — or: none fits, with the reason (kit 2.5.682, implementation flow 20.9) -->
 
+## Libraries
+
+New, raised or removed: <!-- none — or the package and its record in docs/stack/library-changes.json: what we already have was looked at first, the page, who proposed it (also an AI), the approval; tracking-check reads the record -->
+
+What we already have: <!-- only for a new part: what we looked at in our own code and parts, and why it is not enough. tracking-check stops a new part when this line is empty -->
+
+## Records
+
+Records: <!-- write here "changed", or one reason of docs/build/change-rules.json: none, tests only, read at 1a2b3c4 (the newest commit). A reason needs the label no-docs on this pull request. Reasons: no visible change · tests only · build or pipeline only · record typo only. The reviewer reads the change and says if the reason is true -->
+
 ## Issue
 
-Closes #  <!-- the feature issue; the title of this pull request and every commit carry the issue number and the FEAT-NNN -->
+Closes #  <!-- exactly one issue with the filled change form and the approval; every commit names its number (#570) -->
 Feature ID: FEAT-
 
 ## Feature done (only for a feature pull request — every box ticked before merge)
@@ -29,7 +39,7 @@ Feature ID: FEAT-
 - [ ] Documentation: feature spec status Verified; traceability row complete (issue, test file, status Verified, build); changed contract or schema documents updated
 - [ ] Accessibility: automated checks show 0 WCAG 2.2 A / AA failures; text at 200 % stays readable on the changed screens
 - [ ] Performance: the changed operations and screens stay within their NFR budgets
-- [ ] Constraints: no row of `docs/planning/design-constraints.md` is broken (a broken constraint blocks review like a failing test); the feature spec's constraints line names the rows it obeys
+- [ ] Constraints: no row of `docs/planning/design-constraints.json` is broken (a broken constraint blocks review like a failing test); the feature spec's constraints line names the rows it obeys
 - [ ] Product owner: the Developer saw the feature on the staging build and recorded acceptance
 - [ ] Feature flag (flagged features only): flag name, default and removal issue recorded
 
@@ -45,7 +55,7 @@ Feature ID: FEAT-
 - [ ] DrawDB MCP changed first; JSON/SVG/SQL exported; `gen_docs.py`, `gen_coverage.py`, `gen_locks.py`, `build_changelog.py --check` clean
 - [ ] `tools/workshop-kit/drawdb/check_levels.py` 0 errors on all three levels
 - [ ] new `db/on-device/vNNN/` only (released versions never edited); labels set; requirement / gap ids in changeset comments
-- [ ] risk tier: Low / High (High = rehearsal on heavy load + restore test; `design/db/migration-plan.md`)
+- [ ] risk tier: Low / High (High = rehearsal on heavy load + restore test; `design/db/migration-plan.json`)
 - [ ] change request recorded if a signed lock changed (`gen_locks.py --change-request`)
 
 ## Screenshots

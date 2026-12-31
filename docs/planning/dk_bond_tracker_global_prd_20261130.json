@@ -2,7 +2,11 @@
  "id": "dk_bond_tracker_global_prd_20261130",
  "kind": "global_prd",
  "title": "DK Bond Tracker — Global PRD & Requirements (single consolidated document)",
- "version": "1.7.0+company-name-colour",
+ "version": "1.7.1",
+ "versionStage": "dev.10",
+ "versionNote": "owner-without-a-false-signature",
+ "owner": "Claude (tech lead)",
+ "updatedOn": "2026-12-31",
  "status": "draft",
  "project": "dk-bond-tracker",
  "consolidated_from": [
@@ -40,7 +44,7 @@
  "totals": {
   "areas": 11,
   "requirements": 308,
-  "acceptance_criteria": 464,
+  "acceptance_criteria": 466,
   "test_cases": 308,
   "bindings": 308,
   "prd_items": 19
@@ -301,6 +305,7 @@
     "AL-L4",
     "AL-L5",
     "AL-L6",
+    "AL-L7",
     "AL-D1",
     "AL-D2",
     "AL-D3",
@@ -308,7 +313,7 @@
     "AL-X2",
     "AL-X3"
    ],
-   "count": 16
+   "count": 17
   },
   {
    "area": "Search",
@@ -424,7 +429,7 @@
   },
   {
    "area": "Data Sources",
-   "source_file": "design/backend/research/agy_scraping_research_20261125.json",
+   "source_file": "e6a4108c83:design/backend/research/agy_scraping_research_20261125.json",
    "source_id": "agy_scraping_research",
    "requirements": [
     "DS-01",
@@ -966,7 +971,7 @@
    "phase": "MVP",
    "priority": "Must",
    "owner": "Developer",
-   "source": "docs/planning/watchlist_psrs_20261126.json · board design/frontend/stitch/confirmed/watchlist/watchlist_all_sections.html · FE-D-34 · docs/planning/watchlist-ledger.md",
+   "source": "docs/planning/watchlist_psrs_20261126.json · board design/frontend/stitch/confirmed/watchlist/watchlist_all_sections.html · FE-D-34 · docs/planning/watchlist-ledger.json",
    "rationale_status": "confirmed by the owner (front-end answer FE-S-17, 2026-12-20)",
    "verification_method": "inspection",
    "changed": "2026-12-27",
@@ -1011,7 +1016,7 @@
    "phase": "MVP",
    "priority": "Must",
    "owner": "Developer",
-   "source": "FE-D-35 (the Developer, 2026-12-27) · FEAT-007 · docs/planning/watchlist-ledger.md",
+   "source": "FE-D-35 (the Developer, 2026-12-27) · FEAT-007 · docs/planning/watchlist-ledger.json",
    "rationale": "a wrong tap must not hide a lowered rating",
    "rationale_status": "confirmed by the owner (FE-D-35)",
    "verification_method": "test",
@@ -1091,7 +1096,7 @@
    "phase": "MVP",
    "priority": "Must",
    "owner": "Developer",
-   "source": "docs/planning/watchlist_psrs_20261126.json · board design/frontend/stitch/confirmed/watchlist/watchlist_all_sections.html · docs/specs/FEAT-009.md (the Developer, 2026-12-25) · the Developer, 2026-12-26 (docs-sync decision 17: \"Yeah, design is good\")",
+   "source": "docs/planning/watchlist_psrs_20261126.json · board design/frontend/stitch/confirmed/watchlist/watchlist_all_sections.html · docs/specs/FEAT-009.json (the Developer, 2026-12-25) · the Developer, 2026-12-26 (docs-sync decision 17: \"Yeah, design is good\")",
    "rationale": "the owner approved this on the locked board design/frontend/stitch/confirmed/watchlist/watchlist_all_sections.html",
    "rationale_status": "derived from the source",
    "verification_method": "inspection",
@@ -1137,7 +1142,7 @@
    "phase": "MVP",
    "priority": "Must",
    "owner": "Developer",
-   "source": "docs/planning/watchlist_psrs_20261126.json · board design/frontend/stitch/confirmed/watchlist/watchlist_all_sections.html · docs/specs/FEAT-009.md (the Developer, 2026-12-25) · FE-D-17 (the Developer, 2026-12-26)",
+   "source": "docs/planning/watchlist_psrs_20261126.json · board design/frontend/stitch/confirmed/watchlist/watchlist_all_sections.html · docs/specs/FEAT-009.json (the Developer, 2026-12-25) · FE-D-17 (the Developer, 2026-12-26)",
    "rationale": "the owner approved this on the locked board design/frontend/stitch/confirmed/watchlist/watchlist_all_sections.html",
    "rationale_status": "derived from the source",
    "verification_method": "inspection",
@@ -1161,7 +1166,7 @@
    "phase": "MVP",
    "priority": "Must",
    "owner": "Developer",
-   "source": "docs/planning/watchlist_psrs_20261126.json · board design/frontend/stitch/confirmed/watchlist/watchlist_all_sections.html · docs/specs/FEAT-009.md (the Developer, 2026-12-25) · FE-D-17, FEAT-013 (the Developer, 2026-12-26) · FE-D-45 (the Developer, 2026-12-28) · FE-D-48 (the Developer, 2026-12-28)",
+   "source": "docs/planning/watchlist_psrs_20261126.json · board design/frontend/stitch/confirmed/watchlist/watchlist_all_sections.html · docs/specs/FEAT-009.json (the Developer, 2026-12-25) · FE-D-17, FEAT-013 (the Developer, 2026-12-26) · FE-D-45 (the Developer, 2026-12-28) · FE-D-48 (the Developer, 2026-12-28)",
    "rationale": "the owner approved this on the locked board design/frontend/stitch/confirmed/watchlist/watchlist_all_sections.html",
    "rationale_status": "derived from the source",
    "verification_method": "inspection",
@@ -1326,7 +1331,7 @@
   },
   {
    "id": "WL-C11",
-   "text": "Target Invested and Planned Quantity SHALL start empty and accept an amount above 0 with at most 2 decimals and a whole quantity from 1 to 1,00,00,000; Hide amounts SHALL hide Target Invested.",
+   "text": "Target Invested and Planned Quantity SHALL start empty and accept an amount above 0, at most ₹1,00,00,00,000, with at most 2 decimals and a whole quantity from 1 to 1,00,00,000; Hide amounts SHALL hide Target Invested.",
    "category": "form",
    "check_method": "ui_review",
    "status": "accepted",
@@ -1351,8 +1356,8 @@
     },
     {
      "given": "Target Invested",
-     "when": "9,00,71,99,25,47,409.91 and then 9,00,71,99,25,47,409.92 are typed",
-     "then": "the first is accepted, because it is the largest amount the app can store; the second gets \"Amount: too large. Check it.\""
+     "when": "1,00,00,00,000 and then 1,00,00,00,000.01 are typed",
+     "then": "the first is accepted, because it is the highest amount for one bond (Developer, 2026-12-31); the second gets \"Amount: too large. Check it.\""
     },
     {
      "given": "Planned Quantity",
@@ -1445,7 +1450,7 @@
    "phase": "split",
    "priority": "Must (version-1 part); Could (later part)",
    "owner": "Developer",
-   "source": "docs/planning/watchlist_psrs_20261126.json · board design/frontend/stitch/confirmed/watchlist/watchlist_all_sections.html · docs/specs/FEAT-009.md (the Developer, 2026-12-25) · FE-D-20; decision of the main terminal for the Developer, 2026-12-26 · FE-D-34 (the Developer, 2026-12-27): the refusals come first, then the wait of WL-C38",
+   "source": "docs/planning/watchlist_psrs_20261126.json · board design/frontend/stitch/confirmed/watchlist/watchlist_all_sections.html · docs/specs/FEAT-009.json (the Developer, 2026-12-25) · FE-D-20; decision of the main terminal for the Developer, 2026-12-26 · FE-D-34 (the Developer, 2026-12-27): the refusals come first, then the wait of WL-C38",
    "rationale": "the owner approved this on the locked board design/frontend/stitch/confirmed/watchlist/watchlist_all_sections.html",
    "rationale_status": "derived from the source",
    "verification_method": "inspection",
@@ -1474,7 +1479,7 @@
    "phase": "MVP",
    "priority": "Should",
    "owner": "Developer",
-   "source": "docs/specs/FEAT-009.md FR-011 · XC-16 · FE-S-25 · FE-D-17, FEAT-242 (the Developer, 2026-12-26)",
+   "source": "docs/specs/FEAT-009.json FR-011 · XC-16 · FE-S-25 · FE-D-17, FEAT-242 (the Developer, 2026-12-26)",
    "rationale": "the owner can start again",
    "rationale_status": "confirmed by the owner (FE-S-25)",
    "verification_method": "test",
@@ -1498,7 +1503,7 @@
    "phase": "MVP",
    "priority": "Must",
    "owner": "Developer",
-   "source": "docs/specs/FEAT-009.md FR-012 · XC-17 · FE-S-26",
+   "source": "docs/specs/FEAT-009.json FR-012 · XC-17 · FE-S-26",
    "rationale": "an ISIN has only capitals and digits",
    "rationale_status": "confirmed by the owner (FE-S-26)",
    "verification_method": "test",
@@ -1520,7 +1525,7 @@
    "phase": "MVP",
    "priority": "Must",
    "owner": "Developer",
-   "source": "docs/specs/FEAT-009.md FR-014 · XC-19 · FE-S-29",
+   "source": "docs/specs/FEAT-009.json FR-014 · XC-19 · FE-S-29",
    "rationale": "the owner finds a mistake at once",
    "rationale_status": "confirmed by the owner (FE-S-29)",
    "verification_method": "test",
@@ -1542,7 +1547,7 @@
    "phase": "MVP",
    "priority": "Must",
    "owner": "Developer",
-   "source": "docs/specs/FEAT-009.md FR-013, FR-018 · XC-18 · FE-S-28, FE-S-30",
+   "source": "docs/specs/FEAT-009.json FR-013, FR-018 · XC-18 · FE-S-28, FE-S-30",
    "rationale": "I and 1, O and 0 look the same",
    "rationale_status": "confirmed by the owner (FE-S-28, FE-S-30)",
    "verification_method": "test",
@@ -1564,7 +1569,7 @@
    "phase": "MVP",
    "priority": "Must",
    "owner": "Developer",
-   "source": "docs/specs/FEAT-009.md FR-016, FR-017 · XC-21 · FE-S-30",
+   "source": "docs/specs/FEAT-009.json FR-016, FR-017 · XC-21 · FE-S-30",
    "rationale": "a wrong company is seen before Fetch",
    "rationale_status": "confirmed by the owner (FE-S-30)",
    "verification_method": "test",
@@ -1586,7 +1591,7 @@
    "phase": "MVP",
    "priority": "Should",
    "owner": "Developer",
-   "source": "docs/specs/FEAT-009.md FR-019 · XC-22 · FE-S-31",
+   "source": "docs/specs/FEAT-009.json FR-019 · XC-22 · FE-S-31",
    "rationale": "the owner picks and does not type 12 characters",
    "rationale_status": "confirmed by the owner (FE-S-31)",
    "verification_method": "test",
@@ -1608,7 +1613,7 @@
    "phase": "MVP",
    "priority": "Must",
    "owner": "Developer",
-   "source": "docs/specs/FEAT-009.md FR-015 · XC-20 · FE-S-38 · FEAT-013, FEAT-018; decision of Claude for the Developer, 2026-12-26 (PROVISIONAL)",
+   "source": "docs/specs/FEAT-009.json FR-015 · XC-20 · FE-S-38 · FEAT-013, FEAT-018; decision of Claude for the Developer, 2026-12-26 (PROVISIONAL)",
    "rationale": "facts of one bond beside another ISIN mislead",
    "rationale_status": "confirmed by the owner (FE-S-38)",
    "verification_method": "test",
@@ -1642,7 +1647,7 @@
    "phase": "MVP",
    "priority": "Must",
    "owner": "Developer",
-   "source": "docs/specs/FEAT-009.md FR-024 · XC-34 · FE-S-35",
+   "source": "docs/specs/FEAT-009.json FR-024 · XC-34 · FE-S-35",
    "rationale": "only the bond websites know whether it exists",
    "rationale_status": "confirmed by the owner (FE-S-35)",
    "verification_method": "test",
@@ -1664,7 +1669,7 @@
    "phase": "MVP",
    "priority": "Could",
    "owner": "Developer",
-   "source": "docs/specs/FEAT-009.md FR-020 · XC-26 · FE-S-32 · FEAT-242 (the Developer, 2026-12-26) · FE-D-35 (the Developer, 2026-12-27)",
+   "source": "docs/specs/FEAT-009.json FR-020 · XC-26 · FE-S-32 · FEAT-242 (the Developer, 2026-12-26) · FE-D-35 (the Developer, 2026-12-27)",
    "rationale": "the owner needs the name or the ISIN in another app",
    "rationale_status": "confirmed by the owner (FE-D-35)",
    "verification_method": "test",
@@ -1688,7 +1693,7 @@
    "phase": "MVP",
    "priority": "Must",
    "owner": "Developer",
-   "source": "docs/specs/FEAT-009.md FR-021 · XC-31 · FE-S-33, FE-S-34 · FE-D-17, FE-D-20, FE-D-27 (the Developer, 2026-12-26) · FE-D-32 (the Developer, 2026-12-27) · one rule for every bond (the Developer, 2026-12-27) · FE-D-44 (the Developer, 2026-12-28)",
+   "source": "docs/specs/FEAT-009.json FR-021 · XC-31 · FE-S-33, FE-S-34 · FE-D-17, FE-D-20, FE-D-27 (the Developer, 2026-12-26) · FE-D-32 (the Developer, 2026-12-27) · one rule for every bond (the Developer, 2026-12-27) · FE-D-44 (the Developer, 2026-12-28)",
    "rationale": "the owner sees a dangerous bond before buying it",
    "rationale_status": "confirmed by the owner (FE-S-33, FE-S-34)",
    "verification_method": "test",
@@ -1752,7 +1757,7 @@
    "phase": "MVP",
    "priority": "Must",
    "owner": "Developer",
-   "source": "docs/specs/FEAT-009.md FR-025 · XC-36 · FE-S-37 · one rule for every bond (the Developer, 2026-12-27)",
+   "source": "docs/specs/FEAT-009.json FR-025 · XC-36 · FE-S-37 · one rule for every bond (the Developer, 2026-12-27)",
    "rationale": "a missing rating must not look safe",
    "rationale_status": "confirmed by the owner (FE-S-37)",
    "verification_method": "test",
@@ -1774,7 +1779,7 @@
    "phase": "MVP",
    "priority": "Must",
    "owner": "Developer",
-   "source": "docs/specs/FEAT-009.md FR-026 · XC-41 · FE-S-39 · FE-D-18, issue 525 (the Developer, 2026-12-26) · FE-D-28 (the Developer, 2026-12-26) · FEAT-240 · FE-D-29 (the Developer, 2026-12-26) · FE-D-30 (the Developer, 2026-12-26) · FE-D-47 (the Developer, 2026-12-28)",
+   "source": "docs/specs/FEAT-009.json FR-026 · XC-41 · FE-S-39 · FE-D-18, issue 525 (the Developer, 2026-12-26) · FE-D-28 (the Developer, 2026-12-26) · FEAT-240 · FE-D-29 (the Developer, 2026-12-26) · FE-D-30 (the Developer, 2026-12-26) · FE-D-47 (the Developer, 2026-12-28)",
    "rationale": "the owner sees the weaker rating too",
    "rationale_status": "confirmed by the owner (FE-S-39, FE-D-28, FE-D-29)",
    "verification_method": "test",
@@ -1833,7 +1838,7 @@
    "phase": "MVP",
    "priority": "Should",
    "owner": "Developer",
-   "source": "docs/specs/FEAT-009.md FR-022 · XC-32 · FE-S-33",
+   "source": "docs/specs/FEAT-009.json FR-022 · XC-32 · FE-S-33",
    "rationale": "the owner plans with the date",
    "rationale_status": "confirmed by the owner (FE-S-33)",
    "verification_method": "test",
@@ -1855,7 +1860,7 @@
    "phase": "MVP",
    "priority": "Must",
    "owner": "Developer",
-   "source": "docs/specs/FEAT-009.md FR-004, FR-023 · XC-23, XC-33 · FE-S-34, FE-S-36 · FE-D-20 (the Developer, 2026-12-26) · the Developer, 2026-12-26 (docs-sync decision 17: \"Yeah, design is good\")",
+   "source": "docs/specs/FEAT-009.json FR-004, FR-023 · XC-23, XC-33 · FE-S-34, FE-S-36 · FE-D-20 (the Developer, 2026-12-26) · the Developer, 2026-12-26 (docs-sync decision 17: \"Yeah, design is good\")",
    "rationale": "the owner reads the same clear words every time",
    "rationale_status": "confirmed by the owner (FE-S-34, FE-S-36)",
    "verification_method": "test",
@@ -1889,7 +1894,7 @@
    "phase": "MVP",
    "priority": "Must",
    "owner": "Developer",
-   "source": "docs/specs/FEAT-009.md FR-025 · XC-42 · audit E26, 2026-12-25 (PROVISIONAL) · FE-D-30 (the Developer, 2026-12-26)",
+   "source": "docs/specs/FEAT-009.json FR-025 · XC-42 · audit E26, 2026-12-25 (PROVISIONAL) · FE-D-30 (the Developer, 2026-12-26)",
    "rationale": "a rating that has ended must not look valid",
    "rationale_status": "PROVISIONAL, recorded by Claude for the Developer",
    "verification_method": "test",
@@ -2095,23 +2100,28 @@
   },
   {
    "id": "WL-C34",
-   "text": "COMING SOON: when Fetch has failed three times in a row, a later version SHALL offer the owner a Report button; the content is shown first, and nothing leaves the phone without a tap. Not in version 1; what counts as a failure, the content, the way to send it and the words are decided when the feature is planned (issue 534).",
+   "text": "COMING SOON: when Fetch has failed three times in a row, or NSE did not answer in a Sync, a later version SHALL offer the owner a Report button that sends a report; the content is shown first, and nothing leaves the phone without a tap. In version 1 the line of a Sync without NSE SHALL show the button Report with the words COMING SOON; it has no function. What counts as a failure of Fetch, the content, the way to send it and the words are decided when the feature is planned (issue 534).",
    "category": "coming_soon",
    "check_method": "ui_review",
    "status": "accepted",
    "phase": "v1.1",
    "priority": "Could",
    "owner": "Developer",
-   "source": "the Developer, 2026-12-26 (issue 534) · FEAT-241",
+   "source": "the Developer, 2026-12-26 (issue 534) · FEAT-241 · FE-D-53 (the Developer, 2026-12-31)",
    "rationale": "the report helps to find out which bond website failed and why",
    "rationale_status": "confirmed by the owner (the Developer, 2026-12-26)",
    "verification_method": "inspection",
-   "changed": "2026-12-26",
+   "changed": "2026-12-31",
    "acceptance_criteria": [
     {
      "given": "a later version with the report built, and Fetch has failed three times in a row",
      "when": "the owner taps Report",
      "then": "the content shows first, without amounts and holdings, and it is sent only when the owner submits it"
+    },
+    {
+     "given": "version 1, and the line of a Sync without NSE shows",
+     "when": "the owner taps Report",
+     "then": "nothing happens and nothing is sent; COMING SOON stands beside the button"
     }
    ],
    "drafted_by": "Claude",
@@ -2268,7 +2278,7 @@
    "phase": "MVP",
    "priority": "Must",
    "owner": "Developer",
-   "source": "FE-D-34 (the Developer, 2026-12-27) · FEAT-243 · docs/planning/watchlist-add-form.md · FE-D-44 (the Developer, 2026-12-28)",
+   "source": "FE-D-34 (the Developer, 2026-12-27) · FEAT-243 · docs/planning/watchlist-add-form.json · FE-D-44 (the Developer, 2026-12-28)",
    "rationale": "the owner gets time to think before saving a risky bond",
    "rationale_status": "confirmed by the owner (FE-D-34)",
    "verification_method": "test",
@@ -2312,7 +2322,7 @@
    "phase": "MVP",
    "priority": "Must",
    "owner": "Developer",
-   "source": "FE-D-35 (the Developer, 2026-12-27) · FEAT-244 · docs/planning/watchlist-final-page.md",
+   "source": "FE-D-35 (the Developer, 2026-12-27) · FEAT-244 · docs/planning/watchlist-final-page.json",
    "rationale": "the owner finds and copies the ISIN everywhere, and removes a bond only on purpose",
    "rationale_status": "confirmed by the owner (FE-D-35)",
    "verification_method": "test",
@@ -2341,7 +2351,7 @@
    "phase": "MVP",
    "priority": "Must",
    "owner": "Developer",
-   "source": "FE-D-35 (the Developer, 2026-12-27) · FEAT-246 · docs/planning/watchlist-final-page.md · FE-D-45 (the Developer, 2026-12-28) · FE-D-48 (the Developer, 2026-12-28)",
+   "source": "FE-D-35 (the Developer, 2026-12-27) · FEAT-246 · docs/planning/watchlist-final-page.json · FE-D-45 (the Developer, 2026-12-28) · FE-D-48 (the Developer, 2026-12-28)",
    "rationale": "an incomplete bond cannot be judged",
    "rationale_status": "confirmed by the owner (FE-D-35)",
    "verification_method": "test",
@@ -2390,7 +2400,7 @@
    "phase": "MVP",
    "priority": "Must",
    "owner": "Developer",
-   "source": "FE-D-35 (the Developer, 2026-12-27) · ILF-10 · FEAT-247 · docs/planning/watchlist-final-page.md · FE-D-46 (the Developer, 2026-12-28)",
+   "source": "FE-D-35 (the Developer, 2026-12-27) · ILF-10 · FEAT-247 · docs/planning/watchlist-final-page.json · FE-D-46 (the Developer, 2026-12-28)",
    "rationale": "the owner sees how long the money is bound (ILF-10)",
    "rationale_status": "confirmed by the owner (FE-D-35)",
    "verification_method": "test",
@@ -2429,7 +2439,7 @@
    "phase": "MVP",
    "priority": "Must",
    "owner": "Developer",
-   "source": "FE-D-35, FE-D-36 (the Developer, 2026-12-27) · LIQ-01 to LIQ-04 · FEAT-248 · docs/planning/watchlist-final-page.md · FE-D-44 (the Developer, 2026-12-28) · FE-D-50 (the Developer, 2026-12-28)",
+   "source": "FE-D-35, FE-D-36 (the Developer, 2026-12-27) · LIQ-01 to LIQ-04 · FEAT-248 · docs/planning/watchlist-final-page.json · FE-D-44 (the Developer, 2026-12-28) · FE-D-50 (the Developer, 2026-12-28)",
    "rationale": "the owner should know before buying whether the bond can be sold early (LIQ-01 to LIQ-04)",
    "rationale_status": "confirmed by the owner (FE-D-35,)",
    "verification_method": "test",
@@ -2468,7 +2478,7 @@
    "phase": "MVP",
    "priority": "Must",
    "owner": "Developer",
-   "source": "FE-D-35 (the Developer, 2026-12-27) · FEAT-249 · docs/planning/watchlist-final-page.md · FE-D-44 (the Developer, 2026-12-28)",
+   "source": "FE-D-35 (the Developer, 2026-12-27) · FEAT-249 · docs/planning/watchlist-final-page.json · FE-D-44 (the Developer, 2026-12-28)",
    "rationale": "the owner must know when interest can stop and who is paid last",
    "rationale_status": "confirmed by the owner (FE-D-35)",
    "verification_method": "test",
@@ -2907,6 +2917,21 @@
      "given": "a selected watch row",
      "when": "Move opens",
      "then": "four inputs appear empty and editable"
+    },
+    {
+     "given": "the invested amount of Move",
+     "when": "₹1,00,00,00,000 and then ₹1,00,00,00,000.01 are typed",
+     "then": "the first is accepted, because it is the highest amount for one bond (Developer, 2026-12-31); the second is refused and nothing is saved"
+    },
+    {
+     "given": "the invested amount of Move",
+     "when": "₹0 and then ₹0.01 are sent",
+     "then": "₹0 is refused, ₹0.01 is accepted"
+    },
+    {
+     "given": "the execution date of Move",
+     "when": "30 Feb 2027 is sent",
+     "then": "it is refused with the name of the field and nothing is saved"
     }
    ]
   },
@@ -2938,6 +2963,11 @@
      "given": "a bond with a goal",
      "when": "its detail is opened",
      "then": "the goal is shown and cannot be changed or removed"
+    },
+    {
+     "given": "a Move with a goal number that is not one of the 26 signs of the app's own numbers",
+     "when": "it is sent",
+     "then": "it is refused with the name of the field and nothing is saved"
     }
    ]
   },
@@ -3054,7 +3084,7 @@
    "phase": "MVP",
    "priority": "Must",
    "owner": "Developer",
-   "source": "docs/planning/watchlist_psrs_20261126.json · board design/frontend/stitch/confirmed/watchlist/watchlist_all_sections.html · FE-D-34 · docs/planning/watchlist-details.md · DBC-32",
+   "source": "docs/planning/watchlist_psrs_20261126.json · board design/frontend/stitch/confirmed/watchlist/watchlist_all_sections.html · FE-D-34 · docs/planning/watchlist-details.json · DBC-32",
    "rationale": "the owner approved this on the locked board design/frontend/stitch/confirmed/watchlist/watchlist_all_sections.html",
    "rationale_status": "derived from the source",
    "verification_method": "inspection",
@@ -3098,7 +3128,7 @@
    "phase": "MVP",
    "priority": "Must",
    "owner": "Developer",
-   "source": "FE-D-35, FE-D-36 (the Developer, 2026-12-27) · FEAT-245 · docs/planning/watchlist-final-page.md",
+   "source": "FE-D-35, FE-D-36 (the Developer, 2026-12-27) · FEAT-245 · docs/planning/watchlist-final-page.json",
    "rationale": "the owner tells a friend about a bond without telling the own money",
    "rationale_status": "confirmed by the owner (FE-D-35,)",
    "verification_method": "test",
@@ -3137,7 +3167,7 @@
    "phase": "MVP",
    "priority": "Must",
    "owner": "Developer",
-   "source": "FE-D-35 (the Developer, 2026-12-27) · DS-06 · FEAT-250 · docs/planning/watchlist-final-page.md",
+   "source": "FE-D-35 (the Developer, 2026-12-27) · DS-06 · FEAT-250 · docs/planning/watchlist-final-page.json",
    "rationale": "the owner can check a fact at its source (DS-06)",
    "rationale_status": "confirmed by the owner (FE-D-35)",
    "verification_method": "test",
@@ -3359,17 +3389,17 @@
   },
   {
    "id": "WL-H7",
-   "text": "Manual Sync SHALL spin until the Sync completes or errors and respect the Sync cooldown (429). After a Sync the app SHALL show which watched bonds have new details and, in Details, the value of the website before and now, until the owner has opened them; it SHALL NOT write over a value the owner typed.",
+   "text": "Manual Sync SHALL spin until the Sync completes or errors and respect the Sync cooldown (429). After a Sync the app SHALL show which watched bonds have new details and, in Details, the value of the website before and now, until the owner has opened them; it SHALL NOT write over a value the owner typed. When NSE did not answer in a Sync, the app SHALL say so in one line at the top of the Watchlist, with the day of the liquidity it shows.",
    "category": "shell",
    "check_method": "ui_review",
    "status": "accepted",
    "phase": "MVP",
    "priority": "Must",
    "owner": "Developer",
-   "source": "docs/planning/watchlist_psrs_20261126.json · board design/frontend/stitch/confirmed/watchlist/watchlist_all_sections.html · FE-D-51 (the Developer, 2026-12-28)",
+   "source": "docs/planning/watchlist_psrs_20261126.json · board design/frontend/stitch/confirmed/watchlist/watchlist_all_sections.html · FE-D-51 (the Developer, 2026-12-28) · FE-D-53 (the Developer, 2026-12-31), board design/frontend/stitch/confirmed/watchlist/watchlist_sync_nse_no_answer.html",
    "rationale_status": "open: to be written and confirmed by the owner (step 4.2)",
    "verification_method": "inspection",
-   "changed": "2026-12-28",
+   "changed": "2026-12-31",
    "acceptance_criteria": [
     {
      "given": "any watchlist screen",
@@ -3380,6 +3410,11 @@
      "given": "a website changed a fact of a watched bond",
      "when": "the Sync is done, and later the Details of the bond open",
      "then": "a blue line counts the bonds with new details and the card carries \"New\"; Details shows the value before and now under the changed box; then \"New\" goes away at every broker, and without a change nothing shows"
+    },
+    {
+     "given": "NSE answers no try of a Sync, and trading data of an earlier day is on the phone",
+     "when": "the Sync is done",
+     "then": "an amber line at the top of the Watchlist says \"NSE did not answer. Liquidity is from {date}. Tap Sync again later.\" with that day, for example 29 Dec; the other facts are new, Sync is not red, and the line goes with the next Sync in which NSE answers"
     }
    ]
   },
@@ -3392,7 +3427,7 @@
    "phase": "MVP",
    "priority": "Must",
    "owner": "Developer",
-   "source": "docs/planning/watchlist_psrs_20261126.json · board design/frontend/stitch/confirmed/watchlist/watchlist_all_sections.html · docs/specs/FEAT-009.md (the Developer, 2026-12-25)",
+   "source": "docs/planning/watchlist_psrs_20261126.json · board design/frontend/stitch/confirmed/watchlist/watchlist_all_sections.html · docs/specs/FEAT-009.json (the Developer, 2026-12-25)",
    "rationale_status": "open: to be written and confirmed by the owner (step 4.2)",
    "verification_method": "inspection",
    "changed": "2026-12-25",
@@ -3788,6 +3823,11 @@
      "given": "payout pane",
      "when": "opened",
      "then": "matrix shows Issuer/ISIN header, month columns, and the CY selector"
+    },
+    {
+     "given": "the payout matrix",
+     "when": "a year before 1990 or after 2199 is asked",
+     "then": "the engine refuses the question"
     }
    ]
   },
@@ -4007,6 +4047,11 @@
      "given": "matrix cell tapped",
      "when": "sheet opens",
      "then": "header shows cycle number, scheduled gross and expected net"
+    },
+    {
+     "given": "a payment for the month 2026-13 or 2026-00",
+     "when": "it is sent",
+     "then": "it is refused with the name of the field and nothing is saved"
     }
    ]
   },
@@ -4029,6 +4074,11 @@
      "given": "payment sheet open",
      "when": "amount typed",
      "then": "field accepts ₹ values; auto-match hint visible"
+    },
+    {
+     "given": "an amount of a payment",
+     "when": "₹1,00,00,00,000 and then ₹1,00,00,00,000.01 are typed",
+     "then": "the first is accepted, because it is the highest amount for one bond (Developer, 2026-12-31); the second is refused and nothing is saved"
     }
    ]
   },
@@ -4051,6 +4101,11 @@
      "given": "payment sheet with TDS enabled on an interest payment",
      "when": "TDS is calculated",
      "then": "TDS = 10% of interest; principal is never reduced by TDS (rule line visible)"
+    },
+    {
+     "given": "a payment whose TDS is higher than its interest",
+     "when": "it is sent",
+     "then": "it is refused with the name of the field and nothing is saved"
     }
    ]
   },
@@ -4100,6 +4155,11 @@
      "given": "Gross interest type selected",
      "when": "the equation renders",
      "then": "INTEREST 45,750 + TDS 0 = TOTAL 45,750"
+    },
+    {
+     "given": "a payment that names its total and all its parts",
+     "when": "the parts do not give the total",
+     "then": "it is refused with the name of the field and nothing is saved"
     }
    ]
   },
@@ -4169,6 +4229,11 @@
      "given": "the question is showing",
      "when": "Save payment is tapped",
      "then": "button locks, payment saved once, sheet closes, matrix cell updates; Go back returns to the sheet and Cancel closes it, both writing nothing"
+    },
+    {
+     "given": "a payment that was changed or saved after the sheet opened",
+     "when": "the older sheet is saved",
+     "then": "it is refused and the newer values stay"
     }
    ],
    "rationale": "the owner decided this in the front-end answers (FE-S-15, docs/reviews/fe-design/developer-list.json)"
@@ -4661,6 +4726,11 @@
      "given": "the Ledger view",
      "when": "it is rendered",
      "then": "header row shows FY 2026–27 Ledger on the left and a Filter button on the right; NO CSV or export button exists in the header or anywhere on the board"
+    },
+    {
+     "given": "the Ledger view",
+     "when": "a financial year is asked whose second year does not follow the first, for example 2026-28",
+     "then": "the engine refuses the question"
     }
    ]
   },
@@ -4775,6 +4845,11 @@
      "given": "the Cashflow view",
      "when": "it is rendered",
      "then": "month chips render horizontally; December 2026 is active (filled); tapping January 2027 re-renders the breakdown below for that month"
+    },
+    {
+     "given": "the Cashflow view",
+     "when": "the month 13 or 00 of a year is asked",
+     "then": "the engine refuses the question"
     }
    ]
   },
@@ -5287,6 +5362,11 @@
      "given": "Google access has ended",
      "when": "the page renders",
      "then": "an error strip with Connect again shows and the state is Paused"
+    },
+    {
+     "given": "a text that is no e-mail address, for example without the @ sign",
+     "when": "it is sent as the address",
+     "then": "it is refused with the name of the field and nothing is saved"
     }
    ]
   },
@@ -5308,6 +5388,11 @@
      "given": "Notifications subscreen",
      "when": "it is rendered",
      "then": "Alert Preferences (Local) · 2 Active shows two switch rows, both ON: Danger and Rating Mismatch Alerts (CRISIL/ICRA negative outlook & downgrade advisories) and Payout & Coupon Reminders (3-day advance notice for scheduled payouts); caption Defaults: all alerts enabled"
+    },
+    {
+     "given": "a setting that was changed after the page opened",
+     "when": "the older page changes it",
+     "then": "it is refused and the newer value stays"
     }
    ]
   },
@@ -5334,7 +5419,7 @@
   },
   {
    "id": "ST-D1",
-   "text": "Data & Backup SHALL provide Google Drive-only backup, with no local file export or import anywhere. Every backup is encrypted on the phone before it is sent; the same Google account opens it; a password is an optional extra lock, off at the start. The app backs up at most once a day when something changed, and on Back up now; the last three backups are kept. Restore exists only at the first start after an installation (design/security/backup-encryption.md).",
+   "text": "Data & Backup SHALL provide Google Drive-only backup, with no local file export or import anywhere. Every backup is encrypted on the phone before it is sent; the same Google account opens it; a password is an optional extra lock, off at the start. The app backs up at most once a day when something changed, and on Back up now; the last three backups are kept. Restore exists only at the first start after an installation (design/security/backup-encryption.json).",
    "category": "data",
    "check_method": "ui_review",
    "status": "accepted",
@@ -5381,6 +5466,11 @@
      "given": "a backup made with the extra lock",
      "when": "it is restored with a wrong password",
      "then": "nothing is restored and the app stays empty"
+    },
+    {
+     "given": "a backup file that is damaged or was changed",
+     "when": "it is restored",
+     "then": "nothing is restored, the app stays empty and says \"This backup is damaged. Choose another one.\""
     }
    ]
   },
@@ -5754,6 +5844,28 @@
      "given": "the active list renders",
      "when": "payout cards appear",
      "then": "titles like HDFC payout in 3 days carry green/muted accents, shadow-sm card with no colored outline, Open action — never red"
+    }
+   ]
+  },
+  {
+   "id": "AL-L7",
+   "text": "When the facts of a watched or held bond are older than the age limit, the app SHALL raise one alert that names the bond and the age of its facts. The limit is one value in the settings file of the engine; the alert asks no website.",
+   "category": "list",
+   "check_method": "test",
+   "status": "accepted",
+   "phase": "MVP",
+   "priority": "Must",
+   "owner": "Developer",
+   "source": "docs/reviews/kit-audit/report-01.html, line 26 (the Developer, 2026-12-31: \"okay, add in doc\") · design/backend/errors-logs/errors-detail.json source_stale",
+   "rationale": "the owner sees that the facts are old without opening the bond (kit point 01-02-01 4.4)",
+   "rationale_status": "derived from the source",
+   "verification_method": "test",
+   "changed": "2026-12-31",
+   "acceptance_criteria": [
+    {
+     "given": "a watched or held bond whose newest facts are older than the age limit, and one whose facts are just under it",
+     "when": "the alerts are worked out at the start of the engine or in the daily run",
+     "then": "one alert names the bond and says how old its facts are; it is raised once until a Fetch or Sync brings new facts and then it is no longer active; no website is asked; at an age just under the limit there is no alert"
     }
    ]
   },
@@ -6429,6 +6541,11 @@
      "given": "About content view",
      "when": "rows render",
      "then": "four thin hairline rows with label + value + chevron/external icon in order: Release notes, Source code, Feedback & Desk SLA, License; each row ≥48px tappable"
+    },
+    {
+     "given": "a feedback message without a letter or number",
+     "when": "it is sent",
+     "then": "it is refused and nothing leaves the phone"
     }
    ]
   },
@@ -6520,6 +6637,11 @@
      "given": "the modal is triggered",
      "when": "actions render",
      "then": "stacked full-width: Update now (accent fill), Later (outline), Remind me tomorrow (text link); all ≥48px; Later/Remind dismiss the modal without updating"
+    },
+    {
+     "given": "a tap that does not say Later or Remind me tomorrow",
+     "when": "the engine gets it",
+     "then": "it is refused and the reminder stays as it was"
     }
    ]
   },
@@ -6930,6 +7052,16 @@
      "given": "create form",
      "when": "opened",
      "then": "exactly four inputs; no others"
+    },
+    {
+     "given": "a name that is empty or holds only blanks and signs",
+     "when": "the goal is saved",
+     "then": "it is refused with the name of the field and nothing is saved"
+    },
+    {
+     "given": "an end date that is not after the start date, or a day that does not exist",
+     "when": "the goal is saved",
+     "then": "it is refused with the name of the field and nothing is saved"
     }
    ]
   },
@@ -7016,6 +7148,11 @@
      "given": "existing goal",
      "when": "Edit then save",
      "then": "fields prefilled; save updates in place"
+    },
+    {
+     "given": "a goal that was changed after the form opened",
+     "when": "the older form is saved",
+     "then": "it is refused and the newer values stay"
     }
    ]
   },
@@ -7589,7 +7726,7 @@
    "changed": "2026-11-30",
    "acceptance_criteria": [
     {
-     "given": "a locked page is edited via Stitch",
+     "given": "a locked page is edited",
      "when": "the edit runs",
      "then": "the screen carries the design-system binding; DS-level changes propagate to bound screens"
     }
@@ -7760,7 +7897,7 @@
    "phase": "MVP",
    "priority": "Must",
    "owner": "Developer",
-   "source": "design/backend/research/agy_scraping_research_20261125.json · board design/frontend/stitch/confirmed/—",
+   "source": "e6a4108c83:design/backend/research/agy_scraping_research_20261125.json · board design/frontend/stitch/confirmed/—",
    "rationale_status": "open: to be written and confirmed by the owner (step 4.2)",
    "verification_method": "inspection",
    "changed": "2026-12-13",
@@ -7781,7 +7918,7 @@
    "phase": "MVP",
    "priority": "Must",
    "owner": "Developer",
-   "source": "design/backend/research/agy_scraping_research_20261125.json · board design/frontend/stitch/confirmed/—",
+   "source": "e6a4108c83:design/backend/research/agy_scraping_research_20261125.json · board design/frontend/stitch/confirmed/—",
    "rationale_status": "open: to be written and confirmed by the owner (step 4.2)",
    "verification_method": "inspection",
    "changed": "2026-12-13",
@@ -7802,7 +7939,7 @@
    "phase": "MVP",
    "priority": "Must",
    "owner": "Developer",
-   "source": "design/backend/research/agy_scraping_research_20261125.json · board design/frontend/stitch/confirmed/— · the rating follows FE-D-18 (the Developer; t2cx, 2026-12-26)",
+   "source": "e6a4108c83:design/backend/research/agy_scraping_research_20261125.json · board design/frontend/stitch/confirmed/— · the rating follows FE-D-18 (the Developer; t2cx, 2026-12-26)",
    "rationale_status": "open: to be written and confirmed by the owner (step 4.2)",
    "verification_method": "test",
    "changed": "2026-12-26",
@@ -7823,7 +7960,7 @@
    "phase": "MVP",
    "priority": "Must",
    "owner": "Developer",
-   "source": "design/backend/research/agy_scraping_research_20261125.json · board design/frontend/stitch/confirmed/— · FE-D-36 (the Developer, 2026-12-27)",
+   "source": "e6a4108c83:design/backend/research/agy_scraping_research_20261125.json · board design/frontend/stitch/confirmed/— · FE-D-36 (the Developer, 2026-12-27)",
    "rationale_status": "confirmed by the owner (FE-D-36)",
    "verification_method": "test",
    "changed": "2026-12-27",
@@ -7847,7 +7984,7 @@
    "phase": "MVP",
    "priority": "Must",
    "owner": "Developer",
-   "source": "design/backend/research/agy_scraping_research_20261125.json · board design/frontend/stitch/confirmed/— · FE-D-36 (the Developer, 2026-12-27)",
+   "source": "e6a4108c83:design/backend/research/agy_scraping_research_20261125.json · board design/frontend/stitch/confirmed/— · FE-D-36 (the Developer, 2026-12-27)",
    "rationale_status": "confirmed by the owner (FE-D-36)",
    "verification_method": "inspection",
    "changed": "2026-12-27",
@@ -7876,7 +8013,7 @@
    "phase": "MVP",
    "priority": "Must",
    "owner": "Developer",
-   "source": "design/backend/research/agy_scraping_research_20261125.json · board design/frontend/stitch/confirmed/—",
+   "source": "e6a4108c83:design/backend/research/agy_scraping_research_20261125.json · board design/frontend/stitch/confirmed/—",
    "rationale_status": "confirmed by the owner (front-end answer FE-S-21, 2026-12-20)",
    "verification_method": "inspection",
    "changed": "2026-12-25",
@@ -7902,7 +8039,7 @@
    "phase": "MVP",
    "priority": "Must",
    "owner": "Developer",
-   "source": "docs/specs/FEAT-009.md XC-15, XC-38, XC-39, XC-40 · the Developer, 2026-12-23 and 2026-12-25",
+   "source": "docs/specs/FEAT-009.json XC-15, XC-38, XC-39, XC-40 · the Developer, 2026-12-23 and 2026-12-25",
    "rationale": "fetching is the core of the app",
    "rationale_status": "confirmed by the owner (the Developer, 2026-12-23 and 2026-12-25)",
    "verification_method": "test",
@@ -7948,7 +8085,7 @@
    "phase": "MVP",
    "priority": "Must",
    "owner": "Developer",
-   "source": "docs/specs/FEAT-237.md FR-011 · AC-1 · the Developer, 2026-12-26, issue 523",
+   "source": "docs/specs/FEAT-237.json FR-011 · AC-1 · the Developer, 2026-12-26, issue 523",
    "rationale": "no end date and not known are two different things",
    "rationale_status": "confirmed by the owner (the Developer, 2026-12-26)",
    "verification_method": "test",
@@ -7972,7 +8109,7 @@
    "phase": "MVP",
    "priority": "Must",
    "owner": "Developer",
-   "source": "docs/specs/FEAT-237.md FR-013 · AC-2, XC-3 · the Developer, 2026-12-26",
+   "source": "docs/specs/FEAT-237.json FR-013 · AC-2, XC-3 · the Developer, 2026-12-26",
    "rationale": "only the owner changes what the owner typed",
    "rationale_status": "confirmed by the owner (the Developer, 2026-12-26)",
    "verification_method": "test",
@@ -8020,7 +8157,7 @@
    "phase": "MVP",
    "priority": "Must",
    "owner": "Developer",
-   "source": "docs/specs/FEAT-237.md XC-8 · the write budget of design/backend/inputs/inputs.json latency_budget",
+   "source": "docs/specs/FEAT-237.json XC-8 · the write budget of design/backend/inputs/inputs.json latency_budget",
    "rationale": "the owner does not wait for the database",
    "rationale_status": "derived from the source",
    "verification_method": "test",
@@ -8450,8 +8587,8 @@
    "id": "TC-WL-C11",
    "title": "Targets empty default (WL-C11)",
    "type": "ui",
-   "steps": "(1) Given a fresh form; when section D renders. (2) Given Target Invested; when 0.01, 100.12, 0, -1 and 100.123 are typed one after the other. (3) Given Target Invested; when 9,00,71,99,25,47,409.91 and then 9,00,71,99,25,47,409.92 are typed. (4) Given Planned Quantity; when 1, 1,00,00,000, 0, 1,00,00,001 and 2.5 are typed one after the other. (5) Given Hide amounts is on and Target Invested holds an amount; when the cursor is not in the field.",
-   "expected": "(1) both fields are empty and accept typed values. (2) the first two are accepted; 0 and -1 get \"Amount: enter more than 0.\"; 100.123 gets \"Amount: use at most 2 decimals, for example 1,500.50.\" (3) the first is accepted, because it is the largest amount the app can store; the second gets \"Amount: too large. Check it.\" (4) the first two are accepted; 0 and 1,00,00,001 get \"Quantity: enter 1 to 1,00,00,000 units.\"; 2.5 gets \"Quantity: enter a whole number, for example 200.\" (5) the amount is hidden and Planned Quantity stays readable.",
+   "steps": "(1) Given a fresh form; when section D renders. (2) Given Target Invested; when 0.01, 100.12, 0, -1 and 100.123 are typed one after the other. (3) Given Target Invested; when 1,00,00,00,000 and then 1,00,00,00,000.01 are typed. (4) Given Planned Quantity; when 1, 1,00,00,000, 0, 1,00,00,001 and 2.5 are typed one after the other. (5) Given Hide amounts is on and Target Invested holds an amount; when the cursor is not in the field.",
+   "expected": "(1) both fields are empty and accept typed values. (2) the first two are accepted; 0 and -1 get \"Amount: enter more than 0.\"; 100.123 gets \"Amount: use at most 2 decimals, for example 1,500.50.\" (3) the first is accepted, because it is the highest amount for one bond; the second gets \"Amount: too large. Check it.\" (4) the first two are accepted; 0 and 1,00,00,001 get \"Quantity: enter 1 to 1,00,00,000 units.\"; 2.5 gets \"Quantity: enter a whole number, for example 200.\" (5) the amount is hidden and Planned Quantity stays readable.",
    "level": "LOCAL",
    "status": "planned"
   },
@@ -8655,10 +8792,10 @@
   },
   {
    "id": "TC-WL-C34",
-   "title": "Report a Fetch problem (WL-C34, later version)",
+   "title": "Report a Fetch or Sync problem (WL-C34, later version)",
    "type": "uat",
-   "steps": "1. Let Fetch fail three times in a row. 2. Tap Report. 3. Read the content. 4. Go back; then do it again and submit it.",
-   "expected": "the content shows before anything is sent and holds no amount and no holding; nothing is sent after going back; one report is sent after submitting",
+   "steps": "1. Let Fetch fail three times in a row. 2. Tap Report. 3. Read the content. 4. Go back; then do it again and submit it. 5. In version 1: let a Sync end without NSE and tap Report.",
+   "expected": "the content shows before anything is sent and holds no amount and no holding; nothing is sent after going back; one report is sent after submitting; in version 1 nothing happens after the tap on Report",
    "level": "LOCAL",
    "status": "planned"
   },
@@ -8873,8 +9010,8 @@
    "id": "TC-WL-E1",
    "title": "Move form inputs (WL-E1)",
    "type": "ui",
-   "steps": "1. Open Move from a watch row.",
-   "expected": "four inputs appear empty and editable",
+   "steps": "(1) Given a selected watch row; when Move opens. (2) Given the invested amount of Move; when ₹1,00,00,00,000 and then ₹1,00,00,00,000.01 are typed. (3) Given the invested amount of Move; when ₹0 and then ₹0.01 are sent. (4) Given the execution date of Move; when 30 Feb 2027 is sent.",
+   "expected": "(1) four inputs appear empty and editable. (2) the first is accepted, because it is the highest amount for one bond (Developer, 2026-12-31); the second is refused and nothing is saved. (3) ₹0 is refused, ₹0.01 is accepted. (4) it is refused with the name of the field and nothing is saved.",
    "level": "LOCAL",
    "status": "planned"
   },
@@ -8882,8 +9019,8 @@
    "id": "TC-WL-E2",
    "title": "Goal attach (WL-E2)",
    "type": "ui",
-   "steps": "(1) Given existing goals; when one is selected in Link to Goal. (2) Given a bond in the Portfolio without a goal; when the user links a goal. (3) Given a bond with a goal; when its detail is opened.",
-   "expected": "(1) the new position is attached to that goal. (2) the bond is attached to that goal. (3) the goal is shown and cannot be changed or removed.",
+   "steps": "(1) Given existing goals; when one is selected in Link to Goal. (2) Given a bond in the Portfolio without a goal; when the user links a goal. (3) Given a bond with a goal; when its detail is opened. (4) Given a Move with a goal number that is not one of the 26 signs of the app's own numbers; when it is sent.",
+   "expected": "(1) the new position is attached to that goal. (2) the bond is attached to that goal. (3) the goal is shown and cannot be changed or removed. (4) it is refused with the name of the field and nothing is saved.",
    "level": "LOCAL",
    "status": "planned"
   },
@@ -9044,8 +9181,8 @@
    "id": "TC-WL-H7",
    "title": "shell check (WL-H7)",
    "type": "ui",
-   "steps": "(1) Given any watchlist screen; when sync tapped. (2) Given a website changed a fact of a watched bond; when the Sync is done, and later the Details of the bond open.",
-   "expected": "(1) icon spins until done/error; within cooldown a wait message shows. (2) a blue line counts the bonds with new details and the card carries \"New\"; Details shows the value before and now under the changed box; then \"New\" goes away at every broker, and without a change nothing shows.",
+   "steps": "(1) Given any watchlist screen; when sync tapped. (2) Given a website changed a fact of a watched bond; when the Sync is done, and later the Details of the bond open. (3) Given NSE answers no try of a Sync, and trading data of an earlier day is on the phone; when the Sync is done.",
+   "expected": "(1) icon spins until done/error; within cooldown a wait message shows. (2) a blue line counts the bonds with new details and the card carries \"New\"; Details shows the value before and now under the changed box; then \"New\" goes away at every broker, and without a change nothing shows. (3) an amber line at the top names the day of the liquidity; the other facts are new, Sync is not red, and the line goes with the next Sync in which NSE answers.",
    "level": "LOCAL",
    "status": "planned"
   },
@@ -9206,8 +9343,8 @@
    "id": "TC-PF-P1",
    "title": "payout check (PF-P1)",
    "type": "ui",
-   "steps": "1. Prepare the state described by PF-P1. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
-   "expected": "matrix shows Issuer/ISIN header, month columns, and the CY selector",
+   "steps": "(1) Given payout pane; when opened. (2) Given the payout matrix; when a year before 1990 or after 2199 is asked.",
+   "expected": "(1) matrix shows Issuer/ISIN header, month columns, and the CY selector. (2) the engine refuses the question.",
    "level": "LOCAL",
    "status": "planned"
   },
@@ -9296,8 +9433,8 @@
    "id": "TC-PF-E1",
    "title": "payment check (PF-E1)",
    "type": "ui",
-   "steps": "1. Prepare the state described by PF-E1. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
-   "expected": "header shows cycle number, scheduled gross and expected net",
+   "steps": "(1) Given matrix cell tapped; when sheet opens. (2) Given a payment for the month 2026-13 or 2026-00; when it is sent.",
+   "expected": "(1) header shows cycle number, scheduled gross and expected net. (2) it is refused with the name of the field and nothing is saved.",
    "level": "LOCAL",
    "status": "planned"
   },
@@ -9314,8 +9451,8 @@
    "id": "TC-PF-E3",
    "title": "logic check (PF-E3)",
    "type": "logic",
-   "steps": "1. Prepare the state described by PF-E3. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
-   "expected": "TDS = 10% of interest; principal is never reduced by TDS (rule line visible)",
+   "steps": "(1) Given payment sheet with TDS enabled on an interest payment; when TDS is calculated. (2) Given a payment whose TDS is higher than its interest; when it is sent.",
+   "expected": "(1) TDS = 10% of interest; principal is never reduced by TDS (rule line visible). (2) it is refused with the name of the field and nothing is saved.",
    "level": "LOCAL",
    "status": "planned"
   },
@@ -9332,8 +9469,8 @@
    "id": "TC-PF-E5",
    "title": "logic check (PF-E5)",
    "type": "logic",
-   "steps": "1. Prepare the state described by PF-E5. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
-   "expected": "INTEREST 41,175 + TDS 4,575 = TOTAL 45,750 and the badge shows reconciled",
+   "steps": "(1) Given interest payment of ₹ 41,175 with TDS on; when the equation renders. (2) Given Gross interest type selected; when the equation renders. (3) Given a payment that names its total and all its parts; when the parts do not give the total.",
+   "expected": "(1) INTEREST 41,175 + TDS 4,575 = TOTAL 45,750 and the badge shows reconciled. (2) INTEREST 45,750 + TDS 0 = TOTAL 45,750. (3) it is refused with the name of the field and nothing is saved.",
    "level": "LOCAL",
    "status": "planned"
   },
@@ -9359,8 +9496,8 @@
    "id": "TC-PF-E8",
    "title": "payment check (PF-E8)",
    "type": "ui",
-   "steps": "1. Prepare the state described by PF-E8. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
-   "expected": "the question \"Save ₹ <amount> for <month>? It cannot be changed later.\" shows with Save payment and Go back; button locks, payment saved once, sheet closes, matrix cell updates; Go back returns to the sheet and Cancel closes it, both writing nothing",
+   "steps": "(1) Given valid payment sheet; when Save payment is tapped. (2) Given the question is showing; when Save payment is tapped. (3) Given a payment that was changed or saved after the sheet opened; when the older sheet is saved.",
+   "expected": "(1) the question \"Save ₹ <amount> for <month>? It cannot be changed later.\" shows with Save payment and Go back. (2) button locks, payment saved once, sheet closes, matrix cell updates; Go back returns to the sheet and Cancel closes it, both writing nothing. (3) it is refused and the newer values stay.",
    "level": "LOCAL",
    "status": "planned"
   },
@@ -9557,8 +9694,8 @@
    "id": "TC-DB-R3",
    "title": "DB-R3 check",
    "type": "uat",
-   "steps": "1. Prepare the state described by DB-R3. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
-   "expected": "header row shows FY 2026–27 Ledger on the left and a Filter button on the right; NO CSV or export button exists in the header or anywhere on the board",
+   "steps": "(1) Given the Ledger view; when it is rendered. (2) Given the Ledger view; when a financial year is asked whose second year does not follow the first, for example 2026-28.",
+   "expected": "(1) header row shows FY 2026–27 Ledger on the left and a Filter button on the right; NO CSV or export button exists in the header or anywhere on the board. (2) the engine refuses the question.",
    "level": "LOCAL",
    "status": "planned"
   },
@@ -9602,8 +9739,8 @@
    "id": "TC-DB-C2",
    "title": "DB-C2 check",
    "type": "uat",
-   "steps": "1. Prepare the state described by DB-C2. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
-   "expected": "month chips render horizontally; December 2026 is active (filled); tapping January 2027 re-renders the breakdown below for that month",
+   "steps": "(1) Given the Cashflow view; when it is rendered. (2) Given the Cashflow view; when the month 13 or 00 of a year is asked.",
+   "expected": "(1) month chips render horizontally; December 2026 is active (filled); tapping January 2027 re-renders the breakdown below for that month. (2) the engine refuses the question.",
    "level": "LOCAL",
    "status": "planned"
   },
@@ -9800,8 +9937,8 @@
    "id": "TC-ST-N1",
    "title": "ST-N1 check",
    "type": "uat",
-   "steps": "(1) Given Notifications subscreen; when it is rendered. (2) Given the switch is turned ON and Google is not connected; when the page renders. (3) Given Google access has ended; when the page renders.",
-   "expected": "(1) section EMAIL ALERT shows switch row Email alert with NEW pill, value Off, helper: Local notifications only — turn on to also get alerts by email; no greyed email input or greyed test button is drawn. (2) Connect Google shows; after connecting, the address and Send test email show. (3) an error strip with Connect again shows and the state is Paused.",
+   "steps": "(1) Given Notifications subscreen; when it is rendered. (2) Given the switch is turned ON and Google is not connected; when the page renders. (3) Given Google access has ended; when the page renders. (4) Given a text that is no e-mail address, for example without the @ sign; when it is sent as the address.",
+   "expected": "(1) section EMAIL ALERT shows switch row Email alert with NEW pill, value Off, helper: Local notifications only — turn on to also get alerts by email; no greyed email input or greyed test button is drawn. (2) Connect Google shows; after connecting, the address and Send test email show. (3) an error strip with Connect again shows and the state is Paused. (4) it is refused with the name of the field and nothing is saved.",
    "level": "LOCAL",
    "status": "planned"
   },
@@ -9809,8 +9946,8 @@
    "id": "TC-ST-N2",
    "title": "ST-N2 check",
    "type": "uat",
-   "steps": "(1) Given Notifications subscreen; when it is rendered.",
-   "expected": "(1) Alert Preferences (Local) · 2 Active shows two switch rows, both ON: Danger and Rating Mismatch Alerts (CRISIL/ICRA negative outlook & downgrade advisories) and Payout & Coupon Reminders (3-day advance notice for scheduled payouts); caption Defaults: all alerts enabled.",
+   "steps": "(1) Given Notifications subscreen; when it is rendered. (2) Given a setting that was changed after the page opened; when the older page changes it.",
+   "expected": "(1) Alert Preferences (Local) · 2 Active shows two switch rows, both ON: Danger and Rating Mismatch Alerts (CRISIL/ICRA negative outlook & downgrade advisories) and Payout & Coupon Reminders (3-day advance notice for scheduled payouts); caption Defaults: all alerts enabled. (2) it is refused and the newer value stays.",
    "level": "LOCAL",
    "status": "planned"
   },
@@ -9827,8 +9964,8 @@
    "id": "TC-ST-D1",
    "title": "ST-D1 check",
    "type": "uat",
-   "steps": "(1) Given Data and Backup subscreen; when it is rendered. (2) Given the design is scanned; when local backup controls are searched. (3) Given Drive is connected and data changed since the last backup; when the app is opened online for the first time that day. (4) Given three backups exist; when a new one is uploaded and checked. (5) Given the first start after an installation; when the app opens. (6) Given an app in use; when every page and menu is searched. (7) Given a backup made with the extra lock; when it is restored with a wrong password.",
-   "expected": "(1) section Google Drive Backup shows: Backup to Google Drive row (Not connected, chevron), helper: Backup syncs only through your Google account — no local file backup, Connect Google Drive button, status: No backup yet — Google Drive not connected. (2) no Export backup CSV, no Import backup file, no local backup formats exist on the board. (3) one encrypted backup is made without asking. (4) the oldest is removed; a failed upload removes nothing. (5) Do you have a backup? is asked, with Connect Google Drive and Start without a backup. (6) no restore action exists. (7) nothing is restored and the app stays empty.",
+   "steps": "(1) Given Data and Backup subscreen; when it is rendered. (2) Given the design is scanned; when local backup controls are searched. (3) Given Drive is connected and data changed since the last backup; when the app is opened online for the first time that day. (4) Given three backups exist; when a new one is uploaded and checked. (5) Given the first start after an installation; when the app opens. (6) Given an app in use; when every page and menu is searched. (7) Given a backup made with the extra lock; when it is restored with a wrong password. (8) Given a backup file that is damaged or was changed; when it is restored.",
+   "expected": "(1) section Google Drive Backup shows: Backup to Google Drive row (Not connected, chevron), helper: Backup syncs only through your Google account — no local file backup, Connect Google Drive button, status: No backup yet — Google Drive not connected. (2) no Export backup CSV, no Import backup file, no local backup formats exist on the board. (3) one encrypted backup is made without asking. (4) the oldest is removed; a failed upload removes nothing. (5) Do you have a backup? is asked, with Connect Google Drive and Start without a backup. (6) no restore action exists. (7) nothing is restored and the app stays empty. (8) nothing is restored, the app stays empty and says \"This backup is damaged. Choose another one.\"",
    "level": "LOCAL",
    "status": "planned"
   },
@@ -9973,6 +10110,15 @@
    "type": "uat",
    "steps": "1. Prepare the state described by AL-L6. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
    "expected": "titles like HDFC payout in 3 days carry green/muted accents, shadow-sm card with no colored outline, Open action — never red",
+   "level": "LOCAL",
+   "status": "planned"
+  },
+  {
+   "id": "TC-AL-L7",
+   "title": "AL-L7 check",
+   "type": "uat",
+   "steps": "1. Prepare the state described by AL-L7. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
+   "expected": "one alert names the bond and says how old its facts are; it is raised once until a Fetch or Sync brings new facts and then it is no longer active; no website is asked; at an age just under the limit there is no alert",
    "level": "LOCAL",
    "status": "planned"
   },
@@ -10250,8 +10396,8 @@
    "id": "TC-AB-P2",
    "title": "AB-P2 check",
    "type": "uat",
-   "steps": "1. Prepare the state described by AB-P2. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
-   "expected": "four thin hairline rows with label + value + chevron/external icon in order: Release notes, Source code, Feedback & Desk SLA, License; each row ≥48px tappable",
+   "steps": "(1) Given About content view; when rows render. (2) Given a feedback message without a letter or number; when it is sent.",
+   "expected": "(1) four thin hairline rows with label + value + chevron/external icon in order: Release notes, Source code, Feedback & Desk SLA, License; each row ≥48px tappable. (2) it is refused and nothing leaves the phone.",
    "level": "LOCAL",
    "status": "planned"
   },
@@ -10286,8 +10432,8 @@
    "id": "TC-AB-U3",
    "title": "AB-U3 check",
    "type": "uat",
-   "steps": "1. Prepare the state described by AB-U3. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
-   "expected": "stacked full-width: Update now (accent fill), Later (outline), Remind me tomorrow (text link); all ≥48px; Later/Remind dismiss the modal without updating",
+   "steps": "(1) Given the modal is triggered; when actions render. (2) Given a tap that does not say Later or Remind me tomorrow; when the engine gets it.",
+   "expected": "(1) stacked full-width: Update now (accent fill), Later (outline), Remind me tomorrow (text link); all ≥48px; Later/Remind dismiss the modal without updating. (2) it is refused and the reminder stays as it was.",
    "level": "LOCAL",
    "status": "planned"
   },
@@ -10457,8 +10603,8 @@
    "id": "TC-GL-13",
    "title": "form check (GL-13)",
    "type": "ui",
-   "steps": "1. Prepare the state described by GL-13. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
-   "expected": "exactly four inputs; no others",
+   "steps": "(1) Given create form; when opened. (2) Given a name that is empty or holds only blanks and signs; when the goal is saved. (3) Given an end date that is not after the start date, or a day that does not exist; when the goal is saved.",
+   "expected": "(1) exactly four inputs; no others. (2) it is refused with the name of the field and nothing is saved. (3) it is refused with the name of the field and nothing is saved.",
    "level": "LOCAL",
    "status": "planned"
   },
@@ -10493,8 +10639,8 @@
    "id": "TC-GL-27",
    "title": "lifecycle check (GL-27)",
    "type": "ui",
-   "steps": "1. Prepare the state described by GL-27. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
-   "expected": "fields prefilled; save updates in place",
+   "steps": "(1) Given existing goal; when Edit then save. (2) Given a goal that was changed after the form opened; when the older form is saved.",
+   "expected": "(1) fields prefilled; save updates in place. (2) it is refused and the newer values stay.",
    "level": "LOCAL",
    "status": "planned"
   },
@@ -11955,6 +12101,11 @@
    "covers": "full"
   },
   {
+   "requirement_id": "AL-L7",
+   "test_case_id": "TC-AL-L7",
+   "covers": "full"
+  },
+  {
    "requirement_id": "AL-D1",
    "test_case_id": "TC-AL-D1",
    "covers": "full"
@@ -12563,7 +12714,7 @@
   },
   {
    "date": "2026-12-20",
-   "note": "version 1 change batch (docs/planning/v1-change-batch.md, changes 2 to 8 and 11 to 13), the Developer's answers of 2026-12-20: app name DK Bond Alert; rating alert card, suggested brokers and goal link in version 1; compare card later; COMING SOON menu items; four state names; ten texts removed; Google Drive backup and email alerts; source shown on auto; upcoming payouts only."
+   "note": "version 1 change batch (docs/planning/v1-change-batch.json, changes 2 to 8 and 11 to 13), the Developer's answers of 2026-12-20: app name DK Bond Alert; rating alert card, suggested brokers and goal link in version 1; compare card later; COMING SOON menu items; four state names; ten texts removed; Google Drive backup and email alerts; source shown on auto; upcoming payouts only."
   },
   {
    "date": "2026-12-20",
@@ -12684,6 +12835,10 @@
   {
    "date": "2026-12-29",
    "note": "FE-D-52, every company name in the blue of the ISIN. New: AF-A15."
+  },
+  {
+   "date": "2026-12-31",
+   "note": "FE-D-53, a Sync in which NSE does not answer. Changed: WL-H7, WL-C34 (Report for Fetch and Sync, shown as COMING SOON)."
   }
  ],
  "attribute_rules": {
@@ -12692,7 +12847,7 @@
   "owner": "the Developer for every requirement",
   "source": "the area document (area_index) and the locked board where one exists (docs/reviews/fe-design/requirement-screen-check.json)",
   "rationale": "only where it follows from the source (the board shows it as drawn); every other one is open until the owner confirms a written reason",
-  "verification_method": "one method, mapped from check_method: ui_review and code_review = inspection, logic_review = analysis, test = test, db_review = inspection (docs/planning/requirements-plan.md §8). Every requirement also has its test case (TC-…).",
+  "verification_method": "one method, mapped from check_method: ui_review and code_review = inspection, logic_review = analysis, test = test, db_review = inspection (docs/planning/requirements-plan.json §8). Every requirement also has its test case (TC-…).",
   "changed": "date of the last changelog entry that names the requirement (2026-11-30 = the consolidation)"
  },
  "core_rule_kept_data": {

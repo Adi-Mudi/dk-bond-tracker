@@ -1,10 +1,10 @@
 # DK Bond Alert
 
-An Android app that tracks your bonds and their payments, and warns you when a payment is late. Your data stays on your phone.
+An Android app that tracks your bonds and their payments, and later warns you when a payment is late. Your data stays on your phone.
 
 **Open source:** anyone can read, download, use and change this code ([MIT licence](LICENSE)) and send a pull request ([how](CONTRIBUTING.md)). The code is open; your data never is: it stays on your phone.
 
-**State:** in development. The foundation is ready: the app, its engine and its database start together. The pages come next.
+**State:** in development. The Watchlist works: Fetch the facts of a bond, save it, change it, share it, Sync. Dashboard, Portfolio, Goals, Alerts, Search, Settings and About are still empty. How to use the app: [`docs/user/index.html`](docs/user/index.html).
 
 ## How it works
 
@@ -14,7 +14,7 @@ One Android app with three parts inside it:
 - a Python engine that runs on the phone (`apps/backend/`) and answers only the app
 - one SQLite database file in the app's private folder
 
-There is no server and no usage reporting. The app reads public bond information from the internet. Nothing can be exported or shared from it; the only backup is encrypted and goes to your own Google Drive.
+There is no server and no usage reporting. The app reads public bond information from the internet. You can share a watched bond as a picture and text, never your amounts, your quantity or your note; nothing else can be shared or exported. The backup is planned: encrypted, to your own Google Drive.
 
 ## Why this exists
 
@@ -68,11 +68,11 @@ Overview of the design: [`design/architecture/README.md`](design/architecture/RE
 The project deliberately works on **one thing at a time**: one page, one task, or one team — never several tracks in parallel. Each track runs the full loop before anything new starts:
 
 1. **Work it** to completion
-2. **Audit it** — an independent auditor (AGY / reviewer) verifies against the checklist
+2. **Audit it** — an independent auditor (AGY or Kimi) verifies against the checklist
 3. **Fix every finding** the audit returns
 4. **Re-audit** until the verdict is **PASS**
 
-Only then does the next track begins. "Done" means the audit says PASS — not "looks finished". Findings never carry over: they are fixed (or explicitly deferred by the developer) before moving on. This keeps reviews cheap, context focused, and every finished piece verified rather than assumed.
+Only then the next track begins. "Done" means the audit says PASS — not "looks finished". Findings never carry over: they are fixed (or explicitly deferred by the developer) before moving on. This keeps reviews cheap, context focused, and every finished piece verified rather than assumed.
 
 **Efficiency rule (added same day):** one audit round only — REAL findings get fixed, MINOR findings are accepted. Exception (developer 2026-12-16): checklist audits follow the batch loop in `AGENTS.md`: fix every finding, re-audit, then the next batch. Each design phase designates **one primary design** (the base for implementation) and then moves to implementation instead of more audit rounds.
 

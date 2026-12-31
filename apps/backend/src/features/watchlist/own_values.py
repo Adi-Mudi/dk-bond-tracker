@@ -20,6 +20,8 @@ PLAIN = {
     "listingStatus": "listing_status",
     "creditDay": "credit_day",
 }
+JOINERS = "\u200c\u200d"  # they join letters of Indian scripts, alone they show nothing
+UNSEEN = "\u115f\u1160\u2800\u3164\uffa0"  # Python calls them printable, but they show nothing
 Own = dict[str, Any]
 
 
@@ -35,18 +37,27 @@ class OwnRating:
 
 def one_line(value: str | None) -> str | None:
     """Outer and double blanks go, a line break or another control sign counts as a blank."""
-    shown = "".join(sign if sign.isprintable() or sign in "\u200c\u200d" else " " for sign in value or "")
-    return " ".join(shown.split()) or None
+    shown = "".join(
+        sign if (sign.isprintable() or sign in JOINERS) and sign not in UNSEEN else " " for sign in value or ""
+    )
+    line = " ".join(shown.split())
+    return line if line.strip(f" {JOINERS}") else None
+
+
+def name_of(value: str | None) -> str | None:
+    """A name has a letter or a number; without one it is as empty as blanks."""
+    line = one_line(value)
+    return line if line and any(sign.isalnum() for sign in line) else None
 
 
 def scaled(value: object, field: str) -> int | None:
     """A percentage as the database keeps it: ten-thousandths."""
     if value is None:
         return None
-    number = Decimal(str(value)) * 10_000
-    if number != int(number):
+    number = Decimal(str(value))
+    if number != (kept := number.quantize(Decimal("0.0001"))):
         raise ValidationFailed(errors=[(field, "has more than 4 decimals")])
-    return int(number)
+    return int(kept * 10_000)
 
 
 def percent(value: int | None) -> float | None:
@@ -71,7 +82,7 @@ def read_own(sent: Mapping[str, Any], start_on: dt.date | None) -> Own:
     if wrong:
         raise ValidationFailed(errors=sorted(wrong))
     own: Own = {
-        "company_name": one_line(sent["company"]),
+        "company_name": name_of(sent["company"]),
         "coupon_percent": scaled(sent["couponPercent"], "/ownValues/couponPercent"),
         "face_value_minor": None if face is None else int(face),
         "is_secured": None if sent["secured"] is None else int(sent["secured"]),

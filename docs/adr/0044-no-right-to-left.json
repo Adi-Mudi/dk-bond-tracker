@@ -1,0 +1,41 @@
+{
+ "id": "ADR-0044",
+ "title": "The app is written from left to right only",
+ "version": "0.1.0",
+ "versionStage": "dev.2",
+ "versionNote": "owner-without-a-false-signature",
+ "owner": "Claude (tech lead)",
+ "updatedOn": "2026-12-31",
+ "format": "MADR 4.0 fields in JSON",
+ "status": "accepted (PROVISIONAL; the Developer signs at the end)",
+ "date": "2026-12-31",
+ "decision_makers": "the Developer, with Claude (tech lead)",
+ "context": "The kit asks whether the parts of the pages support right-to-left writing and letters at 200 %. The app has English words only (apps/frontend/lib/l10n/app_en.arb). Letters at 200 % are supported and tested. This is how we do it since the beginning; the page was written on 2026-12-31, and nothing changes.",
+ "decision_outcome": "No page is designed, built or tested for right-to-left writing.",
+ "reason": "no language of the app is written from right to left; every locked design has one direction, and a second one would need its own designs and pictures of every page",
+ "considered_options": [
+  {
+   "option": "left to right only",
+   "result": "chosen"
+  },
+  {
+   "option": "both directions now",
+   "result": "rejected: double designs and picture tests for a language that nobody asked for"
+  },
+  {
+   "option": "only directional distances (start and end) in the code, without tests",
+   "result": "rejected: an untested promise; Flutter offers it (EdgeInsetsDirectional, Directionality) and it can come with the language"
+  }
+ ],
+ "what_flutter_offers": "Flutter mirrors its own parts when the language asks for it, gives its own parts a spoken name and role (Semantics), and takes the letter size of the phone; our own parts set their name where they draw something without words",
+ "consequences": {
+  "good": [
+   "each page has one design and one set of pictures"
+  ],
+  "bad": [
+   "the first language written from right to left is a larger piece of work"
+  ]
+ },
+ "confirmation": "app_en.arb is the only file of words; the app tests check letters at 200 %",
+ "revisit_when": "a language written from right to left is asked for"
+}

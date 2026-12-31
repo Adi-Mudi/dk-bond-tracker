@@ -28,9 +28,16 @@ jobs:
           python-version: '3.13'
       - name: Checker self-test
         run: python3 tools/versioning/check_versions.py --self-test
-      - name: Versioned documents changed in this pull request
+      - name: Is it exactly the release of the version program?
+        id: robot   # the program of the base compares every file, never the one of this change; a changed letter makes it a normal change
         run: |
-          if [ "$PROMOTION" = true ]; then python3 tools/versioning/check_versions.py --base "$BASE" --promotion
+          git worktree add -q --detach "$RUNNER_TEMP/base" "$BASE"
+          if python3 -B "$RUNNER_TEMP/base/tools/versioning/release.py" --is-release "$BASE"; then echo release=true >> "$GITHUB_OUTPUT"; fi
+      - name: Versioned documents changed in this pull request
+        env:
+          RELEASE: ${{ steps.robot.outputs.release }}   # a release takes "-dev.N" away: only the end state is checked
+        run: |
+          if [ "$PROMOTION" = true ] || [ "$RELEASE" = true ]; then python3 tools/versioning/check_versions.py --base "$BASE" --promotion
           else python3 tools/versioning/check_versions.py --base "$BASE"; fi
       - name: Commit messages follow Conventional Commits (feeds the automatic version)
         if: env.PROMOTION != 'true'

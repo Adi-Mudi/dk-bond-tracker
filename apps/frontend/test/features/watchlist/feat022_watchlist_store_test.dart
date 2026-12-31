@@ -7,9 +7,9 @@ import 'package:app/features/watchlist/domain/entities/watched_bond.dart';
 import 'package:app/features/watchlist/domain/repositories/watchlist_repository.dart';
 import 'package:app/features/watchlist/domain/usecases/risk_wait.dart';
 import 'package:app/features/watchlist/presentation/state/own_values.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:app/core/utils/state.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:http/http.dart' as http;
+import 'package:app/core/network/web_client.dart' as http;
 
 import 'feat009_fetch_test.dart' show FakeEngine, answer, found, noPlan;
 
@@ -137,7 +137,7 @@ void main() {
     final own = sent()['ownValues'] as Map;
     expect(own['couponPercent'], isNull);
     expect(own['company'], isNull);
-    final typed = ProviderContainer();
+    final typed = StateBox();
     addTearDown(typed.dispose);
     final edits = typed.read(ownValuesProvider.notifier);
     expect(typed.read(ownValuesProvider).emptied, isFalse);
@@ -400,6 +400,9 @@ void main() {
       'total': 2,
       'failed': 0,
       'waitSeconds': 0,
+      'nseReading': false,
+      'nseSilent': false,
+      'latestTradingDay': null,
     };
     var asked = 0;
     final list = store((request) async {
@@ -421,5 +424,24 @@ void main() {
       headers: {'retry-after': '42'},
     );
     expect((await list.sync() as SyncTooEarly).seconds, 42);
+  });
+
+  test('FEAT047 AC9 TC78 the silence of NSE and its day are read', () async {
+    final list = store(
+      (_) async => reply({
+        'state': 'synced',
+        'success': true,
+        'stale': false,
+        'done': 0,
+        'total': 0,
+        'failed': 0,
+        'waitSeconds': 0,
+        'nseReading': true,
+        'nseSilent': true,
+        'latestTradingDay': '2026-12-29',
+      }),
+    );
+    final now = await list.nseDays();
+    expect((now.reading, now.silent, now.latest?.day), (true, true, 29));
   });
 }

@@ -20,11 +20,11 @@ import 'package:app/features/watchlist/presentation/widgets/ledger_view.dart';
 import 'package:app/main.dart' as app;
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:app/core/utils/state.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
-import 'package:path_provider/path_provider.dart';
-import 'package:serious_python/serious_python.dart';
+import 'package:app/core/storage/app_folder.dart';
+import 'package:app/core/network/python_engine.dart';
 
 const folder = String.fromEnvironment('DKBT_JOURNEYS_FOLDER');
 const port = 5001;
@@ -32,14 +32,7 @@ const turns = 5;
 
 late final Directory data;
 
-final engine = Engine(
-  dataDir: data,
-  port: port,
-  run: (environment) async {
-    final problem = await SeriousPython.run(environmentVariables: environment);
-    if (problem != null) throw StateError(problem);
-  },
-);
+final engine = Engine(dataDir: data, port: port, run: runPython);
 
 void tell(String name, Object value) => debugPrint('SPEED $name $value');
 
@@ -47,7 +40,7 @@ void tell(String name, Object value) => debugPrint('SPEED $name $value');
 void startApp() {
   late Future<String> started;
   runApp(
-    ProviderScope(
+    StateScope(
       overrides: [
         apiProvider.overrideWithValue(
           EngineApi(
@@ -101,7 +94,7 @@ Future<void> openWatchlist(WidgetTester tester, {bool told = false}) async {
 Future<void> rest() => Future<void>.delayed(const Duration(seconds: 1));
 
 LedgerView view(WidgetTester tester) =>
-    ProviderScope.containerOf(tester.element(find.byType(Ledger)))
+    StateScope.containerOf(tester.element(find.byType(Ledger)))
         .read(ledgerProvider);
 
 /// The milliseconds from a tap until [reached].
@@ -121,22 +114,45 @@ String brief(List<int> times) {
   return 'middle ${sorted[sorted.length ~/ 2]} slowest ${sorted.last} all $times';
 }
 
-Future<void> askEngine() async {
+/// Every question that a page asks the engine, 20 times each, and then all of
+/// them at once, as they come when a page opens during a sort. The wait for an
+/// answer (wait_ms.read in app-settings.json) must be longer than the slowest.
+Future<void> askEngine(WidgetTester tester) async {
+  final bond = view(tester).rows!.first;
+  final questions = {
+    'getBonds': '/bonds?view=watching&limit=100',
+    'getWatchDetail': '/watch/bonds/${bond.id}',
+    'getWatchMonths': '/watch/months?isin=${bond.isin}',
+    'getLiquidity': '/watch/liquidity?isin=${bond.isin}',
+    'getAlerts': '/alerts?severity=Danger',
+    'getSyncState': '/sync',
+  };
   final client = HttpClient();
-  final times = <int>[];
-  for (var turn = 0; turn < 20; turn++) {
+  Future<int> ask(String path) async {
     final clock = Stopwatch()..start();
     final question = await client.getUrl(
-      Uri.parse('http://127.0.0.1:$port/bonds?view=watching&limit=100'),
+      Uri.parse('http://127.0.0.1:$port$path'),
     );
     question.headers.set('X-DKBT-Nonce', engine.nonce);
     final answer = await question.close();
     final text = await utf8.decodeStream(answer);
-    times.add(clock.elapsedMilliseconds);
-    expect(answer.statusCode, 200, reason: text);
+    expect(answer.statusCode, 200, reason: '$path: $text');
+    return clock.elapsedMilliseconds;
+  }
+
+  for (final MapEntry(key: name, value: path) in questions.entries) {
+    final times = <int>[];
+    for (var turn = 0; turn < 20; turn++) {
+      times.add(await ask(path));
+    }
+    tell('engine $name', brief(times));
+  }
+  final together = <int>[];
+  for (var turn = 0; turn < turns; turn++) {
+    together.addAll(await Future.wait(questions.values.map(ask)));
   }
   client.close();
-  tell('engine', brief(times));
+  tell('engine all at once', brief(together));
 }
 
 Future<void> sortAndFilter(WidgetTester tester) async {
@@ -249,7 +265,7 @@ Future<void> main() async {
   final binding = IntegrationTestWidgetsFlutterBinding.ensureInitialized()
     ..framePolicy = LiveTestWidgetsFlutterBindingFramePolicy.fullyLive;
   WidgetController.hitTestWarningShouldBeFatal = true;
-  final support = await getApplicationSupportDirectory();
+  final support = await appFolder();
   data = Directory('${support.path}/$folder');
   final part = File('${data.path}/journey-part').readAsStringSync().trim();
   if (part == 'start') {
@@ -264,7 +280,7 @@ Future<void> main() async {
     await rest();
     expect(view(tester).watching, size);
     tellMemory('after the start');
-    await askEngine();
+    await askEngine(tester);
     await sortAndFilter(tester);
     await openDetails(tester);
     await scroll(tester, size);

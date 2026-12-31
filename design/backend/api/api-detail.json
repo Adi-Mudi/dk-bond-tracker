@@ -2,11 +2,14 @@
   "id": "backend-api-detail",
   "kind": "pass2_detail_record",
   "title": "Stage 2 · Backend API — pass 2 detail (subtab 4 groups 4–8)",
-  "version": "1.4.0+new-checklist-points",
+  "version": "1.4.6",
+  "versionNote": "owner-without-a-false-signature",
+  "owner": "Claude (tech lead)",
+  "updatedOn": "2026-12-31",
   "stage": 2,
   "pass": 2,
   "status": "complete — 88 checkpoints (groups 4–8) audited clean by both auditors (rounds 1–5); gate PROVISIONAL (api/pass2-review.json); the points added on 2026-12-21 are in review",
-  "checklist": "tools/checklists/design/06_back-end.json v1.0.0 (md5 8b8b46ee9058a1fcb190de13b593d598) subtab 4",
+  "checklist": "tools/workshop-kit/checklists/05_design/06_back-end.json v1.0.0 (md5 8b8b46ee9058a1fcb190de13b593d598) subtab 4",
   "lock_basis": "design/backend/locks/s4-api-pass1-v0.1.0.json (PROVISIONAL) — pass 2 started after it (S4-L1-3.3)",
   "inputs": [
     "contracts/openapi.yaml 0.3.0 (CR-API-01)",
@@ -17,7 +20,7 @@
     "design/backend/api/api-outline.json 1.0.1",
     "design/backend/layers/layers-detail.json 1.3.2",
     "design/backend/inputs/inputs.json 3.2.0",
-    "design/db/conventions.md (ULID keys, DB ADR-0002)"
+    "design/db/conventions.json (ULID keys, DB ADR-0002)"
   ],
   "batches": [
     {
@@ -51,7 +54,7 @@
     "changes": [
       "jsonSchemaDialect stated (OAS 3.1 base dialect)",
       "Location + ETag on the three 201s (createBond, createPayment, createGoal); ETag on getBond, getGoalDetail, getPrefs and the PATCH 200s",
-      "optional If-Match on updateBond, updatePayment, updateGoal, updatePrefs → 412 PreconditionFailed",
+      "If-Match on updateBond (required since CR-API-34), updatePayment, updateGoal, updatePrefs → 412 PreconditionFailed",
       "413 PayloadTooLarge, 415 UnsupportedMediaType, 422 Unprocessable on the 17 POST/PATCH operations with a body; 406 NotAcceptable defined",
       "Retry-After + X-RateLimit-Limit/Remaining/Reset on components.responses.RateLimited; Reset is seconds until reset on all 12 rate-limited responses (was Unix seconds)",
       "Allow header on MethodNotAllowed (405)",
@@ -109,7 +112,7 @@
       "design": "57 of 58 operations carry x-feature-ids (feature inventory ids); CR-API-01 closed the 2 gaps of 0.2.9 (updateBond, getBondHistory). The 58th, getHealth, is marked x-infra: true — it serves the health door (layers-detail entry_points) and NFR-REL-006 clean start, not a product feature. Generated reverse trace: design/backend/inputs/ (gen_coverage.py: gaps 0; unused operations: getHealth only, as expected). Audit round 1 fix: gen_coverage.py and gen_plans.py now read a contracts/schemas file that only one operation uses as that operation's own text, so ids written in the 5 moved schemas still trace (requirements linked 55 → 73, features linked 63 → 66, gaps 0); inputs/requirement-screen.json regenerated (fresh).",
       "evidence": [
         "contracts/openapi.yaml 0.3.0 x-feature-ids / x-infra",
-        "design/backend/inputs/coverage-report.md",
+        "design/backend/inputs/coverage-report.json",
         "design/backend/api-route-plan.json"
       ]
     },
@@ -223,7 +226,7 @@
     "S4-L3-5.11": {
       "title": "PATCH vs PUT",
       "status": "done (CR-API-01)",
-      "design": "The API has PATCH only, no PUT. Each of the 4 PATCH operations now says in its description: partial update — send only the keys to change; a key not sent keeps its value; null clears a nullable field; server-derived fields are not in the body; optional If-Match → 412.",
+      "design": "The API has PATCH only, no PUT. Each of the 4 PATCH operations now says in its description: partial update — send only the keys to change; a key not sent keeps its value; null clears a nullable field; server-derived fields are not in the body; another If-Match → 412.",
       "evidence": [
         "contracts/openapi.yaml 0.3.0 updateBond, updatePayment, updateGoal, updatePrefs descriptions"
       ]
@@ -252,7 +255,7 @@
       "design": "API ids are opaque strings: a type prefix + '_' + the row's ULID text key (DB ADR-0002, 26 chars): bnd_ (bond position), pay_ (monthly payment), gol_ (goal), alr_ (alert). The repository mapper adds the prefix on the way out and checks + strips it on the way in; a wrong prefix or shape is 404 (never reveals another type). ULIDs are random after the time part, never sequential row numbers, and SQLite rowid is never exposed. This follows the contract's own rule (shared-conventions x-conventions.ids 'opaque prefixed strings') and the pass 1 style guide. The contract examples still use placeholder ids ('sample'); the shared Id $def with the pattern ^(bnd|pay|gol|alr)_[0-9A-HJKMNP-TV-Z]{26}$ is part of OI-API-01 (batch B, 6.14).",
       "evidence": [
         "contracts/shared-conventions.json x-conventions.ids",
-        "design/db/conventions.md (ULID TEXT keys)",
+        "design/db/conventions.json (ULID TEXT keys)",
         "layers-detail › repository mapper rule"
       ]
     },
@@ -310,7 +313,7 @@
     "S4-L4-6.1": {
       "title": "Error cases",
       "status": "done",
-      "design": "Every status in the contract has one cause and one raising layer (no orphan errors). 400 validationError — malformed JSON, schema failure, bad query value, missing or non-UUID Idempotency-Key → schema-check / idempotency middleware; on oauthCallback a missing or wrong state, a failed PKCE check or a provider error → OauthService (its contract lists 302/400/500 only). 401 authRequired — nonce missing or wrong → nonce guard (never on the three public OAuth operations). 404 notFound — unknown route (central handler), or an id path parameter that is unknown, malformed, too long or of the wrong prefix → mapper / repository returns none, service raises NotFound. 405 — method not listed → central handler (werkzeug MethodNotAllowed) with Allow. 406 — Accept excludes JSON → content-type middleware. 409 conflict — same ISIN + broker (B1 trigger / uq index), held-bond delete refused, row changed between read and write without If-Match (row_version) → service / repository. 412 conflict — If-Match not equal to the current ETag → service before the write. 413 / 415 validationError → content-type and size middleware. 422 validationError — business rule broken (rules.py) → service; Idempotency-Key reused with another body → idempotency middleware. 429 rateLimited → rate-group middleware. 500 internalError → central handler catch-all. 502 fetchFailed → gateway raises UpstreamFailed, service passes it up. 302 (OAuth redirects) → OauthService. Each status is a row of contracts/layer_contract.json 6_exception_map (11 rows after CR-API-01, 405 included), the one table the central handler maps with; 302 is a normal OauthService answer, not an error row.",
+      "design": "Every status in the contract has one cause and one raising layer (no orphan errors). A request that is so broken that the web server refuses it before the application sees it gets the same Problem with 400 or 413 (a number that errors.json does not know goes out as 400), with its own correlationId from shared/http/unread.py refused_by_the_server. 400 validationError — malformed JSON, schema failure, bad query value, missing or non-UUID Idempotency-Key → schema-check / idempotency middleware; on oauthCallback a missing or wrong state, a failed PKCE check or a provider error → OauthService (its contract lists 302/400/500 only). 401 authRequired — nonce missing or wrong → nonce guard (never on the three public OAuth operations). 404 notFound — unknown route (central handler), or an id path parameter that is unknown, malformed, too long or of the wrong prefix → mapper / repository returns none, service raises NotFound. 405 — method not listed → central handler (werkzeug MethodNotAllowed) with Allow. 406 — Accept excludes JSON → content-type middleware. 409 conflict — same ISIN + broker (B1 trigger / uq index), held-bond delete refused, row changed between read and write without If-Match (row_version) → service / repository. 412 conflict — If-Match not equal to the current ETag → service before the write. 413 / 415 validationError → content-type and size middleware. 422 validationError — business rule broken (rules.py) → service; Idempotency-Key reused with another body → idempotency middleware. 429 rateLimited → rate-group middleware. 500 internalError → central handler catch-all. 502 fetchFailed → gateway raises UpstreamFailed, service passes it up. 302 (OAuth redirects) → OauthService. Each status is a row of contracts/layer_contract.json 6_exception_map (11 rows after CR-API-01, 405 included), the one table the central handler maps with; 302 is a normal OauthService answer, not an error row.",
       "evidence": [
         "contracts/layer_contract.json 6_exception_map (11 rows after CR-API-01)",
         "design/backend/layers/layers-detail.json › controller › status_map",
@@ -348,7 +351,7 @@
     "S4-L4-6.5": {
       "title": "Concurrency",
       "status": "done (CR-API-01)",
-      "design": "ETag = a quoted string of the row's row_version (weak validators not used). It is returned on getBond, getGoalDetail, getPrefs, the three 201s and the four PATCH 200s. The four PATCH operations accept If-Match; a different value → 412 PreconditionFailed and nothing changes. If-Match is optional, not required (no 428): the app sends it from the screen that read the item; a call without it still cannot lose an update, because the service reads and writes the row inside one BEGIN IMMEDIATE transaction (no other writer in between). 409 Conflict is only for database-rule refusals and is declared on every write a rule can refuse (corrected in Stage 3, CX-S3-3; contract 0.3.1 CR-API-02 added 409 to updateBond, createGoal, updateGoal). All documented in the contract (headers + components.responses.PreconditionFailed).",
+      "design": "ETag = a quoted string of the row's row_version (weak validators not used). It is returned on getBond, getGoalDetail, getPrefs, the three 201s and the four PATCH 200s. The four PATCH operations accept If-Match; a different value → 412 PreconditionFailed and nothing changes. Since CR-API-34 updateBond needs If-Match: without it 400 (no 428), with any other value, also \"*\", 412; so an old page never writes over a newer value. On updatePayment, updateGoal and updatePrefs, which are not built yet, it is optional and becomes required when each is built. The service reads and writes the row inside one BEGIN IMMEDIATE transaction (no other writer in between). 409 Conflict is only for database-rule refusals and is declared on every write a rule can refuse (corrected in Stage 3, CX-S3-3; contract 0.3.1 CR-API-02 added 409 to updateBond, createGoal, updateGoal). All documented in the contract (headers + components.responses.PreconditionFailed).",
       "evidence": [
         "contracts/openapi.yaml 0.3.0 updateBond / updatePayment / updateGoal / updatePrefs",
         "layers-detail › repository optimistic locking"
@@ -393,7 +396,7 @@
     "S4-L4-6.10": {
       "title": "Retry guidance in contract",
       "status": "done (CR-API-01)",
-      "design": "Written in the contract (info.description, 'Retry guidance'): retryable: 429 (wait Retry-After, then retry), 502 (fetch retries are user-started only — the user taps Retry; the app never re-fetches in a loop) and a write that timed out or lost its answer (the app retries it with the SAME Idempotency-Key, up to 3 times with backoff 1 s, 2 s, 4 s plus jitter, inside the 10 s save budget's Retry flow) (inputs.json client_behaviour). 409 → read the item again, then the user decides. 412 → read again. Never retry 400, 401, 404, 405, 406, 413, 415, 422. 500 → no automatic retry; the user may try again. 503 is not used (the engine runs inside the app; if it is down there is no HTTP answer at all, handled by the app's start-up check of /health).",
+      "design": "Written in the contract (info.description, 'Retry guidance'): retryable: 429 (wait Retry-After, then retry), 502 (fetch retries are user-started only — the user taps Retry; the app never re-fetches in a loop) and a write that timed out or lost its answer (the app retries it with the SAME Idempotency-Key, up to 3 times with backoff 1 s, 2 s, 4 s plus jitter, all tries together inside the time of the call; a call that asks a website is never repeated by the app) (inputs.json client_behaviour). 409 → read the item again, then the user decides. 412 → read again. Never retry 400, 401, 404, 405, 406, 413, 415, 422. 500 → no automatic retry; the user may try again. 503 is not used (the engine runs inside the app; if it is down there is no HTTP answer at all, handled by the app's start-up check of /health).",
       "evidence": [
         "contracts/openapi.yaml 0.3.0 info.description"
       ]
@@ -446,7 +449,7 @@
     "S4-L4-6.16": {
       "title": "Runtime schema validation",
       "status": "done",
-      "design": "The schema-check middleware (pipeline step 5) validates every request (path, query, headers, body) against contracts/openapi.yaml at runtime with a validator built from the file itself — library chosen here in Stage 2, as layers-detail 3.2 says: openapi-core (OpenAPI 3.1 request and response validation for Flask/werkzeug, built on jsonschema Draft 2020-12); its version is pinned with the other dependencies in Stage 8 Runtime; hand-written checks exist only for business rules and for the OI-API-01 bounds until the next MAJOR. Contract tests (Schemathesis, contract check step 4) also validate every response against the schemas.",
+      "design": "The schema-check middleware (pipeline step 5) validates every request (path, query, headers, body) against contracts/openapi.yaml at runtime with a validator built from the file itself — library chosen here in Stage 2, as layers-detail 3.2 says: our own check of the rules written from the contract (shared/http/contract.py, operations.json), with jsonschema (Draft 2020-12) as its judge in the tests; a kind of rule that our check does not know stops the start of the engine (docs/adr/0062-own-code-in-place-of-four-parts.json; openapi-core was the first choice and was never called); hand-written checks exist only for business rules and for the OI-API-01 bounds until the next MAJOR. Contract tests (Schemathesis, contract check step 4) also validate every response against the schemas.",
       "evidence": [
         "layers-detail › controller pipeline step 5 (3.2)",
         "contracts/openapi.yaml 0.3.0 info.description contract check order"
@@ -484,7 +487,7 @@
       "evidence": [
         "design/backend/layers/layers-detail.json › service 4.3 unit of work, repository S3-L2-5.10",
         "design/backend/adr/0004-user-fetch-is-request-reply.json",
-        "design/db/inputs/inputs_baseline.md §7 W1–W7",
+        "design/db/inputs/inputs_baseline.json §7 W1–W7",
         "design/db/schema.sql change_log constraints",
         "design/backend/service-layer-plan.json WatchlistService"
       ]
@@ -510,12 +513,12 @@
     "S4-L5-7.4": {
       "title": "Performance",
       "status": "done",
-      "design": "Hot paths (inputs.json hot_paths) and their index support (DB query list Q1–Q12, design/db/inputs/inputs_baseline.md §7, physical indexes design/db/physical/P3_indexes.md): getDashboard — Q3 next payouts ix_monthly_payment_open, Q4 returns ledger: a full scan of paid rows on purpose (GROUP BY month, ≤ 120 groups; an index made it slower and was rejected in P3 §3; measured 12.6 ms); getBonds — Q12 watchlist: scan of watchlist_entry (moved_at IS NULL, ≤ 500 rows), then bond_position by its primary key (sqlite_autoindex_bond_position_1, id = ?); getAlerts — Q6 ix_alert_raised_at; getSyncState — Q10 uq_fetch_run_started_at; getCashflowMatrix — Q2 payout_month range on uq_monthly_payment_1; getPayments — Q5 holding_id on uq_monthly_payment_1; getBondHistory — Q8 uq_change_log_1 / uq_instrument_change_1; lookupIsin — Q9 uq_bond_instrument_isin; createBond duplicate check — Q1 ix_issuer_company_normalised_name; getGoalDetail — Q11 ix_bond_position_goal_id. Budget: reads p95 ≤ 200 ms, writes ≤ 300 ms (4.3), measured at the NFR-CAP-001 maximum data set (7.11).",
+      "design": "Hot paths (inputs.json hot_paths) and their index support (DB query list Q1–Q12, design/db/inputs/inputs_baseline.json §7, physical indexes design/db/physical/P3_indexes.json): getDashboard — Q3 next payouts ix_monthly_payment_open, Q4 returns ledger: a full scan of paid rows on purpose (GROUP BY month, ≤ 120 groups; an index made it slower and was rejected in P3 §3; measured 12.6 ms); getBonds — Q12 watchlist: scan of watchlist_entry (moved_at IS NULL, ≤ 500 rows), then bond_position by its primary key (sqlite_autoindex_bond_position_1, id = ?); getAlerts — Q6 ix_alert_raised_at; getSyncState — Q10 uq_fetch_run_started_at; getCashflowMatrix — Q2 payout_month range on uq_monthly_payment_1; getPayments — Q5 holding_id on uq_monthly_payment_1; getBondHistory — Q8 uq_change_log_1 / uq_instrument_change_1; lookupIsin — Q9 uq_bond_instrument_isin; createBond duplicate check — Q1 ix_issuer_company_normalised_name; getGoalDetail — Q11 ix_bond_position_goal_id. Budget: reads p95 ≤ 200 ms, writes ≤ 300 ms (4.3), measured at the NFR-CAP-001 maximum data set (7.11).",
       "evidence": [
         "design/backend/inputs/inputs.json › hot_paths, latency_budget",
-        "design/db/inputs/inputs_baseline.md §7 (Q1–Q12)",
+        "design/db/inputs/inputs_baseline.json §7 (Q1–Q12)",
         "design/db/schema.sql indexes",
-        "design/db/physical/P8_measured_baseline.md (measured plans Q1–Q12)"
+        "design/db/physical/P8_measured_baseline.json (measured plans Q1–Q12)"
       ]
     },
     "S4-L5-7.5": {
@@ -701,8 +704,8 @@
       "status": "done (adapted)",
       "design": "Release unit = one APK = engine + contract version + schema version (tag pair: app release tag + db-vNNN). Rollback for the engine and contract = install the previous APK; for data = forward-only schema with the automatic backup the engine takes before an upgrade, restored from the last verified Drive backup (DB migration plan). Because an older APK cannot open a newer schema (user_version check, 8.7 → 500), the rehearsal before each release is: install release N-1, upgrade to N, restore the pre-upgrade backup, reinstall N-1 and open the app — recorded in the release record. First rehearsal with the first release that changes the schema.",
       "evidence": [
-        "design/db/migration-plan.md rollback strategy",
-        "design/db/operations/backup-and-restore.md"
+        "design/db/migration-plan.json rollback strategy",
+        "design/db/operations/backup-and-restore.json"
       ]
     },
     "S4-L6-8.9": {
@@ -862,20 +865,21 @@
   "approvals": [
     {
       "role": "consumer (front-end lead)",
-      "who": "Developer",
-      "status": "PROVISIONAL (delegation 2026-12-14)"
+      "name": "Developer",
+      "date": "2026-12-14"
     },
     {
       "role": "security",
-      "who": "Developer (Security Plan owner)",
-      "status": "PROVISIONAL (delegation 2026-12-14)"
+      "name": "Developer (Security Plan owner)",
+      "date": "2026-12-14"
     },
     {
       "role": "tech lead",
-      "who": "Developer",
-      "status": "PROVISIONAL (delegation 2026-12-14)"
+      "name": "Developer",
+      "date": "2026-12-14"
     }
   ],
+  "approvalState": "PROVISIONAL (delegation 2026-12-14)",
   "open_items": [
     {
       "id": "OI-API-01",
@@ -969,7 +973,7 @@
       "6.1: oauthCallback bad state/PKCE is 400 (not 401); 405 row added to layer_contract 6_exception_map",
       "6.14: path ids malformed/overlong → 404 (aligned with 6.17); string count basis stated (25 inline + 29 via shared $ref); If-Match and oauthCallback query bounds written",
       "6.6: moveBond in the fetch group; 'stricter on writes' recorded as a justified deviation",
-      "6.16: validator library chosen now (openapi-core), pinned in Stage 8"
+      "6.16: validator library chosen now (openapi-core; since 2026-12-31 our own check, ADR-0062), pinned in Stage 8"
     ]
   },
   "round_3": {

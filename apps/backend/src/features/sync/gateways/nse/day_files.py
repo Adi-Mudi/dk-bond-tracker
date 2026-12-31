@@ -5,26 +5,24 @@ NSE gets no more than a person with a browser asks for: the pauses are in market
 import csv
 import datetime as dt
 import io
-import json
 import re
-import ssl
+import threading
+import time
 import zipfile
 from collections.abc import Mapping
 from dataclasses import dataclass
 from decimal import Decimal, InvalidOperation
-from pathlib import Path
 from typing import Any
-
-import certifi
-import httpx
 
 from backend.src.features.sync.gateways.client import is_approved, is_wall, retry_seconds
 from backend.src.features.sync.liquidity import Trade
 from backend.src.shared import logging as log
+from backend.src.shared import packed, web_client
+from backend.src.shared.config import WEBSITES
 
 SOURCE = "nse"
-MOST_BYTES = 10_000_000
-MOST_PLAIN = 100_000_000
+MOST_BYTES: int = WEBSITES["most_day_file_bytes"]
+MOST_PLAIN: int = WEBSITES["most_day_file_plain_bytes"]
 REFUSED = frozenset({401, 403, 418, 429})
 ISIN = re.compile(r"[A-Z]{2}[A-Z0-9]{9}[0-9]")
 
@@ -65,11 +63,12 @@ class Rules:
     ask_again_after_s: int
     out_from_hour: int
     most_without_file: int
-    timeout_s: int
+    timeout_s: int  # of silence
+    whole_s: int  # of one file, however it comes
 
 
 def load() -> Rules:
-    found = json.loads((Path(__file__).parent / "source.json").read_text(encoding="utf-8"))
+    found = packed.read_json(packed.SOURCE / "features/sync/gateways/nse/source.json")
     rules: dict[str, Any] = found["day_files"]
     return Rules(**{**rules, "other_securities": re.compile(rules["other_securities"])}, headers=found["headers"])
 
@@ -77,19 +76,16 @@ def load() -> Rules:
 class DayFiles:
     """One connection that stays open while the days are read."""
 
-    def __init__(self, rules: Rules, transport: httpx.BaseTransport | None = None) -> None:
-        self._rules = rules
-        trusted = ssl.create_default_context(cadata=certifi.contents())
-        self._line = httpx.Client(
-            transport=transport, verify=trusted, follow_redirects=False, trust_env=False, headers=dict(rules.headers)
-        )
+    def __init__(self, rules: Rules, transport: web_client.BaseTransport | None = None) -> None:
+        self._rules, self._transport = rules, transport
+        self._line = web_client.open_client(transport, rules.headers)
 
     def close(self) -> None:
         self._line.close()
 
     def read(self, on: dt.date) -> dict[str, Trade] | None:
         """The trades of the day by ISIN, or None when NSE has no file for it."""
-        address = httpx.URL(self._rules.address.format(day=f"{on:%Y%m%d}"))
+        address = web_client.URL(self._rules.address.format(day=f"{on:%Y%m%d}"))
         if not is_approved(address):
             raise Changed("address not approved")
         status, headers, body = self._ask(address)
@@ -106,26 +102,37 @@ class DayFiles:
             raise Refused(self._rules.pause_s)
         return trades_in(body, on, self._rules)
 
-    def _ask(self, address: httpx.URL) -> tuple[int, httpx.Headers, bytes]:
+    def _ask(self, address: web_client.URL) -> tuple[int, web_client.Headers, bytes]:
         status: int | None = None
+        end = time.monotonic() + self._rules.whole_s
+        # a head that comes drop by drop never reaches the look at the time below: then the line is cut
+        cut = threading.Timer(self._rules.whole_s, self._line.close)
+        cut.daemon = True
+        cut.start()
         try:
             with self._line.stream("GET", address, timeout=self._rules.timeout_s) as answer:
                 body = bytearray()
                 for chunk in answer.iter_bytes():
+                    if time.monotonic() > end:
+                        raise TryAgain("too slow")
                     body += chunk
                     if len(body) > MOST_BYTES:
                         raise Changed("size")
                 status = answer.status_code
                 return status, answer.headers, bytes(body)
-        except httpx.HTTPError as error:
+        except web_client.HTTPError as error:
             raise TryAgain(type(error).__name__) from error
         finally:
+            cut.cancel()
+            cut.join()
+            if self._line.is_closed:
+                self._line = web_client.open_client(self._transport, self._rules.headers)
             log.event(
                 "outbound_call",
                 failed=status is None or (status >= 400 and status != 404),
                 source=SOURCE,
                 host=address.host,
-                pathTemplate="/content/cm/{day}",
+                pathTemplate=web_client.URL(self._rules.address).path,
                 status=status,
             )
 

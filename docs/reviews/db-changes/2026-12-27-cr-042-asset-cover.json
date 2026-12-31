@@ -4,17 +4,17 @@
  "date": "2026-12-27",
  "by": "Claude, for the Developer (PROVISIONAL)",
  "feature": "FEAT-240",
- "decision": "design/db/adr/0016-the-rating-of-every-agency.md (addition 2026-12-27); the Developer, decisions FE-D-26 and FE-D-27",
+ "decision": "design/db/adr/0016-the-rating-of-every-agency.json (addition 2026-12-27); the Developer, decisions FE-D-26 and FE-D-27",
  "contract_change": "CR-API-25 (contract 0.7.0)",
  "risk": "low: six new empty columns, no table is rebuilt for them and no row changes",
  "changes": [
   {
    "what": "cover_percent, cover_kind and cover_description in bond_instrument and source_snapshot, with their CHECK rules: 10 to 1,000 percent, a kind only beside a percentage, a text of at most 1,000 characters, and all three only when the bond is secured",
-   "where": "db/on-device/v003/010_all_ratings.sql, design/db/erd/, design/db/schema.sql, design/db/dictionary.md"
+   "where": "db/on-device/v003/010_all_ratings.sql, design/db/erd/, design/db/schema.sql, design/db/dictionary.json"
   },
   {
    "what": "six columns more in v_bond_fact; an own value of Security hides the cover of the website",
-   "where": "db/on-device/v003/020_views.sql, design/db/physical/P4_views.sql, design/db/physical/P4_derived_data_views.md"
+   "where": "db/on-device/v003/020_views.sql, design/db/physical/P4_views.sql, design/db/physical/P4_derived_data_views.json"
   },
   {
    "what": "a changed percentage or kind writes a row in instrument_change; the text writes none, because a value there has at most 200 characters",

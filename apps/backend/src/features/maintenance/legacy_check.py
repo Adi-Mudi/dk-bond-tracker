@@ -16,8 +16,8 @@ class CheckFailed(Exception):
 def check(old: sqlite3.Connection, new: sqlite3.Connection, left: list[Left]) -> None:
     """legacy import §2 step 4: every old row is in the new file or on the list, and the paise totals agree."""
 
-    def n(sql: str, c: sqlite3.Connection = old) -> int:
-        return int(c.execute(sql).fetchone()[0] or 0)
+    def n(found: sqlite3.Cursor) -> int:
+        return int(found.fetchone()[0] or 0)
 
     def gone(kind: str) -> int:
         return sum(1 for x in left if x[0] == kind)
@@ -26,20 +26,24 @@ def check(old: sqlite3.Connection, new: sqlite3.Connection, left: list[Left]) ->
         (r[0], r[1], rules.payment_state(r[1], r[2]))
         for r in old.execute("SELECT id, amount, month FROM payment_ledger WHERE paid = 1")
     ]
-    if n("SELECT count(*) FROM bonds") != n("SELECT count(*) FROM bond_position", new) + gone("bond"):
+    if n(old.execute("SELECT count(*) FROM bonds")) != n(new.execute("SELECT count(*) FROM bond_position")) + gone(
+        "bond"
+    ):
         raise CheckFailed("bond count")
     if sum(1 for _, _, state in ledger if state) != n(
-        "SELECT count(*) FROM monthly_payment WHERE recorded_at IS NOT NULL", new
+        new.execute("SELECT count(*) FROM monthly_payment WHERE recorded_at IS NOT NULL")
     ) + gone("payment"):
         raise CheckFailed("payment count")
-    if n("SELECT count(*) FROM financial_goals") != n("SELECT count(*) FROM goal", new) + gone("goal"):
+    if n(old.execute("SELECT count(*) FROM financial_goals")) != n(new.execute("SELECT count(*) FROM goal")) + gone(
+        "goal"
+    ):
         raise CheckFailed("goal count")
     stays = {x[1] for x in left if x[0] == "payment"}
     money = sum(rules.paise(amount) for i, amount, state in ledger if state == "paid" and i not in stays)
-    if money != n("SELECT sum(received_minor) FROM monthly_payment", new):
+    if money != n(new.execute("SELECT sum(received_minor) FROM monthly_payment")):
         raise CheckFailed("payment total")
     invested = [rules.paise(r[1]) for r in old.execute("SELECT id, amount FROM bonds") if r[0] in HELD]
-    if len(invested) != n("SELECT count(*) FROM holding", new) or sum(invested) != n(
-        "SELECT sum(invested_minor) FROM holding", new
+    if len(invested) != n(new.execute("SELECT count(*) FROM holding")) or sum(invested) != n(
+        new.execute("SELECT sum(invested_minor) FROM holding")
     ):
         raise CheckFailed("invested total")

@@ -4,9 +4,10 @@ import 'dart:convert';
 
 import 'package:app/core/network/api_client.dart';
 import 'package:app/core/network/generated/engine_api.dart';
+import 'package:app/core/network/web_client.dart' as http;
 import 'package:flutter_test/flutter_test.dart';
-import 'package:http/http.dart' as http;
-import 'package:http/testing.dart';
+
+import '../web_double.dart';
 
 Map<String, dynamic> json(String text) => jsonDecode(text) as Map<String, dynamic>;
 
@@ -67,7 +68,7 @@ void main() {
     (api) async => (await api.getBondHistory(bondId: 'a b/c', cursor: 'a b/c', limit: 5)).value.toJson(),
   ));
   testWidgets('refreshBondFacts', (_) => check(
-    'POST', '/bonds/a%20b%2Fc/refresh', '{}', null, 200, '{"state": "success", "success": true, "lastFetched": "2026-12-08T06:12:00Z", "stale": false, "error": null, "done": 12, "total": 12, "failed": 0, "failure": null, "waitSeconds": 42}',
+    'POST', '/bonds/a%20b%2Fc/refresh', '{}', null, 200, '{"state": "success", "success": true, "lastFetched": "2026-12-08T06:12:00Z", "stale": false, "error": null, "done": 12, "total": 12, "failed": 0, "failure": null, "waitSeconds": 42, "nseReading": false, "nseSilent": false, "latestTradingDay": "2026-12-07"}',
     (api) async => (await api.refreshBondFacts(bondId: 'a b/c')).value.toJson(),
   ));
   testWidgets('setListingStatus', (_) => check(
@@ -119,7 +120,7 @@ void main() {
     (api) async => api.setWatchSort(body: SetWatchSortRequest.fromJson(json('{"sort": "expectedYield"}'))).then((_) => null),
   ));
   testWidgets('refreshWatchlist', (_) => check(
-    'POST', '/watch/refresh', '{}', null, 200, '{"state": "success", "success": true, "lastFetched": "2026-12-08T06:12:00Z", "stale": false, "error": null, "done": 12, "total": 12, "failed": 0, "failure": null, "waitSeconds": 42}',
+    'POST', '/watch/refresh', '{}', null, 200, '{"state": "success", "success": true, "lastFetched": "2026-12-08T06:12:00Z", "stale": false, "error": null, "done": 12, "total": 12, "failed": 0, "failure": null, "waitSeconds": 42, "nseReading": false, "nseSilent": false, "latestTradingDay": "2026-12-07"}',
     (api) async => (await api.refreshWatchlist()).value.toJson(),
   ));
   testWidgets('getPayments', (_) => check(
@@ -199,7 +200,7 @@ void main() {
     (api) async => (await api.autoFetchConsent(body: AutoFetchConsentRequest.fromJson(json('{"consent": true}')))).value.toJson(),
   ));
   testWidgets('autoFetchSync', (_) => check(
-    'POST', '/prefs/auto-fetch/sync', '{}', null, 200, '{"state": "success", "success": true, "lastFetched": "2026-12-08T06:12:00Z", "stale": false, "error": null, "done": 12, "total": 12, "failed": 0, "failure": null, "waitSeconds": 42}',
+    'POST', '/prefs/auto-fetch/sync', '{}', null, 200, '{"state": "success", "success": true, "lastFetched": "2026-12-08T06:12:00Z", "stale": false, "error": null, "done": 12, "total": 12, "failed": 0, "failure": null, "waitSeconds": 42, "nseReading": false, "nseSilent": false, "latestTradingDay": "2026-12-07"}',
     (api) async => (await api.autoFetchSync()).value.toJson(),
   ));
   testWidgets('testEmailAlert', (_) => check(
@@ -219,11 +220,11 @@ void main() {
     (api) async => (await api.checkUpdates()).value.toJson(),
   ));
   testWidgets('getSyncState', (_) => check(
-    'GET', '/sync', '{}', null, 200, '{"state": "synced", "success": true, "lastFetched": "2026-12-08T06:12:00Z", "stale": false, "error": null, "done": 12, "total": 12, "failed": 0, "failure": null, "waitSeconds": 42}',
+    'GET', '/sync', '{}', null, 200, '{"state": "synced", "success": true, "lastFetched": "2026-12-08T06:12:00Z", "stale": false, "error": null, "done": 12, "total": 12, "failed": 0, "failure": null, "waitSeconds": 42, "nseReading": false, "nseSilent": false, "latestTradingDay": "2026-12-07"}',
     (api) async => (await api.getSyncState()).value.toJson(),
   ));
   testWidgets('triggerSync', (_) => check(
-    'POST', '/sync', '{}', null, 200, '{"state": "success", "success": true, "lastFetched": "2026-12-08T06:12:00Z", "stale": false, "error": null, "done": 12, "total": 12, "failed": 0, "failure": null, "waitSeconds": 42}',
+    'POST', '/sync', '{}', null, 200, '{"state": "success", "success": true, "lastFetched": "2026-12-08T06:12:00Z", "stale": false, "error": null, "done": 12, "total": 12, "failed": 0, "failure": null, "waitSeconds": 42, "nseReading": false, "nseSilent": false, "latestTradingDay": "2026-12-07"}',
     (api) async => (await api.triggerSync()).value.toJson(),
   ));
   testWidgets('disconnectGmail', (_) => check(

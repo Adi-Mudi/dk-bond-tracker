@@ -1,4 +1,7 @@
 import csv, glob, hashlib, json, os, re, sys
+from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tools/records"))
+import record_text as rt
 
 ROOT = os.path.abspath(sys.argv[sys.argv.index("--root") + 1] if "--root" in sys.argv else os.path.join(os.path.dirname(__file__), "..", ".."))
 STATUSES = {"pass", "partial", "pending", "n/a"}
@@ -17,8 +20,8 @@ NAMES = {
 # rows with answer, note and evidence, so nothing changes without a new number here. A new feature never joins this list.
 FINISHED_KIT = "2.5.682"
 FINISHED = {
-    "FEAT-009": "c81fed0abbca9207969829a3fc51adea2400e4349975cb3e0199c9e3c778de20",
-    "FEAT-236": "eb3b07e512827545aa8381775aa7e9b491aec473ebe33b8e4cad5e8756e2e743",
+    "FEAT-009": "750de305a17d2f35866778f59300ef0ff7827aaa065ad43f63e20e338c9f3c9e",
+    "FEAT-236": "b760959143a1e8b09e13811eba4601565c97cf3f9b4e119d16e69fdc6e4c50ea",
 }
 
 # Done before one record for each checklist was asked for (2026-12-23), or part of the frame of all pages.
@@ -66,10 +69,10 @@ def evidence_ok(ref):
     if frag:
         if os.path.isdir(full):
             return "is a folder, it has no sections"
-        if path.endswith(".json"):
+        if path.endswith(".json") and not rt.is_record(json.load(open(full, encoding="utf-8"))):
             if frag not in keys(json.load(open(full, encoding="utf-8")), set()):
                 return f"has no '{frag}'"
-        elif frag not in open(full, encoding="utf-8").read():
+        elif frag not in rt.text(full):
             return f"has no '{frag}'"
     return ""
 
@@ -126,13 +129,13 @@ def finished(problems):
 
 
 def read_json(path):
-    with open(os.path.join(ROOT, path), encoding="utf-8") as f:
+    with rt.opened(os.path.join(ROOT, path)) as f:
         return json.load(f)
 
 
 def complete(problems):
     """A feature that is done has all seven records, each with at least the parts that FEAT-009 answered. Size S has none."""
-    with open(os.path.join(ROOT, "docs/planning/feature-inventory.csv"), encoding="utf-8") as f:
+    with rt.opened(os.path.join(ROOT, "docs/planning/feature-inventory.json")) as f:
         small = {r["Feature ID"] for r in csv.DictReader(f) if r["Size"] == "S"}
     done = {x["feature"] for x in read_json("docs/build/feature-order.json")["features"] if x["status"] == "done"}
     for feature in sorted(done - small - DONE_WITHOUT_ALL_RECORDS):

@@ -104,7 +104,7 @@ class LabelReader(HTMLParser):
             self.values[self._name] += data
 
 
-def read_labels(page: str, tag: str = "span") -> dict[str, str]:
+def read_labels(page: str, tag: str) -> dict[str, str]:
     reader = LabelReader(tag)
     reader.feed(page)
     reader.close()

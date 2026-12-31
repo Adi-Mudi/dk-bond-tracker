@@ -3,8 +3,9 @@ import 'dart:io';
 
 import 'package:app/core/network/engine.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:http/http.dart' as http;
-import 'package:http/testing.dart';
+import 'package:app/core/network/web_client.dart' as http;
+
+import 'web_double.dart';
 
 void main() {
   late Directory dir;

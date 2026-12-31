@@ -222,7 +222,7 @@ def operation(path, shared, method, o):
             p = resolve(p["$ref"], CONTRACT)[0]
         if p["in"] == "header":
             if p["name"] == "If-Match":
-                args.append("String? ifMatch")
+                args.append(f"{'required ' * bool(p.get('required'))}String? ifMatch")
                 extra.append("ifMatch: ifMatch")
             elif p["name"] == "Idempotency-Key":
                 args.append("String? idempotencyKey")
@@ -295,9 +295,10 @@ import 'dart:convert';
 
 import 'package:app/core/network/api_client.dart';
 import 'package:app/core/network/generated/engine_api.dart';
+import 'package:app/core/network/web_client.dart' as http;
 import 'package:flutter_test/flutter_test.dart';
-import 'package:http/http.dart' as http;
-import 'package:http/testing.dart';
+
+import '../web_double.dart';
 
 Map<String, dynamic> json(String text) => jsonDecode(text) as Map<String, dynamic>;
 

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Check the design-constraint registry (requirements checklist 05; docs/planning/design-constraints.md).
+"""Check the design-constraint registry (requirements checklist 05; docs/planning/design-constraints.json).
 
   * the registry table has the checklist's columns; ids DC-NNN, unique, never DC-000;
   * category is one of the taxonomy; negotiable is "no"; review date is a date, or a named event with a date cap,
@@ -7,17 +7,18 @@
     status starts with active, open or lifted; source, impact, owner and verification are filled;
   * the source checklists (§4, §4b) visit every external-force (4.1–4.18) and internal-force (5.1–5.12) category, each with DC ids or
     "none — reason", and every DC id it names exists;
-  * docs/planning/assumptions.md exists (assumptions are kept apart).
+  * docs/planning/assumptions.json exists (assumptions are kept apart).
 
 Usage: python3 -B docs/reviews/requirements/check_design_constraints.py
 """
-import json
 import pathlib
 import re
 import sys
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[3] / "tools/records"))
+import record_text as rt
 
 ROOT = pathlib.Path(__file__).resolve().parents[3]
-DOC = ROOT / "docs/planning/design-constraints.md"
+DOC = ROOT / "docs/planning/design-constraints.json"
 COLS = ["ID", "Constraint", "Category", "Source", "Impact", "Owner", "Verification", "Negotiable", "Review date", "Status",
         "Cost of compliance", "Linked decisions and requirements"]
 CATS = {"legal", "platform", "contractual", "technical", "organisational", "convention", "budget", "schedule", "legacy"}
@@ -34,7 +35,7 @@ def table(text, heading):
 
 def main():
     errs = []
-    t = DOC.read_text(encoding="utf-8")
+    t = rt.text(DOC)
     vdate = re.search(r"\| Version \| \S+ · (\d{4})-(\d{2}-\d{2})", t)
     global CAP
     CAP = f"{int(vdate.group(1)) + 1}-{vdate.group(2)}" if vdate else "9999-12-31"
@@ -66,7 +67,7 @@ def main():
                 errs.append(f"{r['ID']}: {k} is empty")
     if len(ids) != len(set(ids)):
         errs.append("duplicate DC ids")
-    cl = json.loads((ROOT / "tools/workshop-kit/checklists/04_requirements/05_design-constraints.json").read_text(encoding="utf-8"))
+    cl = rt.load(ROOT / "tools/workshop-kit/checklists/04_requirements/05_design-constraints.json")
     want = [c["id"] for L in cl["subtabs"][0]["levels"] for g in L["groups"] if g["group"] in (4, 5) for c in g["checkpoints"]]
     _, src = table(t, "## 4. Source checklist")
     _, src2 = table(t, "## 4b. Source checklist")
@@ -79,8 +80,8 @@ def main():
     for ref in set(re.findall(r"DC-\d{3}", " ".join(seen.values()))):
         if ref not in ids:
             errs.append(f"source checklist names {ref}, which is not in the registry")
-    if not (ROOT / "docs/planning/assumptions.md").exists():
-        errs.append("docs/planning/assumptions.md is missing")
+    if not (ROOT / "docs/planning/assumptions.json").exists():
+        errs.append("docs/planning/assumptions.json is missing")
     for e in errs:
         print("ERROR", e)
     print(f"design constraints: {len(ids)} constraints · {len(want)} external and internal categories visited · {len(errs)} error(s)")

@@ -3,9 +3,9 @@ import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:app/core/theme/app_theme.dart';
+import 'package:app/core/utils/state.dart';
 import 'package:app/core/widgets/app_text_field.dart';
 import 'package:app/core/widgets/company_name.dart';
 import 'package:app/core/widgets/isin_tag.dart';
@@ -26,16 +26,16 @@ Future<bool> showRemoveWindow(BuildContext context, SavedBond bond) async =>
     ) ??
     false;
 
-class _RemoveWindow extends ConsumerStatefulWidget {
+class _RemoveWindow extends ReadingStatefulWidget {
   const _RemoveWindow(this.bond);
 
   final SavedBond bond;
 
   @override
-  ConsumerState<_RemoveWindow> createState() => _RemoveWindowState();
+  ReadingState<_RemoveWindow> createState() => _RemoveWindowState();
 }
 
-class _RemoveWindowState extends ConsumerState<_RemoveWindow> {
+class _RemoveWindowState extends ReadingState<_RemoveWindow> {
   static const _length = 12;
 
   final _isin = TextEditingController();

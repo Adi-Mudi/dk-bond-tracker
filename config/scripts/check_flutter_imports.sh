@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Import rules of the app (Essentials 0.5, 0.6, 0.12, 0.17; folders: tools/structure/structure.json),
-# no raw colour or text size outside core/theme/ (Essential 3), and no database file name in the app (SEC-01, FEAT-236 XC-1).
+# no raw colour or text size outside core/theme/ (Essential 3), no database file name in the app (SEC-01, FEAT-236 XC-1),
+# and nothing that trusts a wrong certificate, also in the Android part beside the lib folder.
 # Usage: config/scripts/check_flutter_imports.sh [lib folder]
 set -euo pipefail
 python3 -B - "${1:-$(dirname "$0")/../../apps/frontend/lib}" <<'PY'
@@ -31,6 +32,8 @@ for f in files:
             bad.append(f"{f}:{text.count(chr(10), 0, m.start()) + 1} use the values of core/theme/app_theme.dart: {m.group()}")
     for m in re.finditer(r"\b(?:legacy-)?bonds(?:\.new)?\.db\b", text):   # SEC-01: only the engine opens the database files
         bad.append(f"{f}:{text.count(chr(10), 0, m.start()) + 1} only the engine opens a database file (SEC-01): {m.group()}")
+    for m in re.finditer(r"\b(?:badCertificateCallback|onBadCertificate|HttpOverrides|setTrustedCertificates\w*|withTrustedRoots:\s*false|allowLegacyUnsafeRenegotiation)", text):
+        bad.append(f"{f}:{text.count(chr(10), 0, m.start()) + 1} certificates are always checked: {m.group()}")
     may_store = layer == "data" if feature else parts[0] == "main.dart" or parts[:2] in {("core", "network"), ("core", "storage")}
     if not may_store:
         for m in re.finditer(r"\b\w*(?:MethodChannel|EventChannel|MessageChannel)\b", text):
@@ -66,6 +69,12 @@ for f in files:
                 no("only data/, core/network/, core/storage/ and main.dart have network, file or storage access")
             elif not feature and parts[1:2] and parts[1] in HELPERS and target == "package:flutter/services.dart":
                 no("a helper does not call the phone")
+android = LIB.parent / "android/app/src/main"
+TRUST_ALL = r"X509TrustManager|HostnameVerifier|ALLOW_ALL_HOSTNAME|onReceivedSslError|<certificates\b[^>]*src=\"user\"|usesCleartextTraffic=\"true\"|<base-config[^>]*cleartextTrafficPermitted=\"true\""
+for f in sorted(p for p in android.rglob("*") if p.suffix in {".kt", ".java", ".xml"}):
+    text = f.read_text(encoding="utf-8")
+    for m in re.finditer(TRUST_ALL, text):
+        bad.append(f"{f}:{text.count(chr(10), 0, m.start()) + 1} certificates are always checked: {m.group()}")
 if bad:
     print(f"app import rules: {len(bad)} broken", *bad, sep="\n  ")
     sys.exit(1)

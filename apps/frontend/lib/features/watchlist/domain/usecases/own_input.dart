@@ -3,9 +3,9 @@ import 'package:app/features/watchlist/domain/entities/bond_facts.dart';
 import 'package:app/features/watchlist/domain/entities/own_values.dart';
 import 'package:app/features/watchlist/domain/usecases/money_slip.dart';
 import 'package:app/features/watchlist/domain/usecases/typed_number.dart';
+import 'package:app/features/watchlist/domain/usecases/typed_words.dart';
 
 const _longestName = 120;
-const _mostPaise = 100000000000;
 const _lastDay = 31;
 final _spaces = RegExp(r'\s+');
 final _digits = RegExp(r'^\d+$');
@@ -20,7 +20,9 @@ OwnTyped readOwn(Fact fact, String typed) {
   if (text.isEmpty) return (ok: true, value: null);
   return switch (fact) {
     Fact.company =>
-      text.runes.length > _longestName ? _slip : (ok: true, value: text),
+      text.runes.length > _longestName
+          ? _slip
+          : (ok: true, value: nameOf(text)),
     Fact.coupon => _coupon(text),
     Fact.faceValue => _faceValue(text.replaceAll('₹', '').trim()),
     Fact.creditDay => _creditDay(text),
@@ -39,7 +41,7 @@ OwnTyped _coupon(String text) {
 
 OwnTyped _faceValue(String text) {
   final paise = typedPaise(withoutCommas(text));
-  return paise == null || paise > _mostPaise ? _slip : (ok: true, value: paise);
+  return paise == null ? _slip : (ok: true, value: paise);
 }
 
 OwnTyped _creditDay(String text) {

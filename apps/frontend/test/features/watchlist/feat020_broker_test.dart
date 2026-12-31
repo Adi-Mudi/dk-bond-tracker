@@ -1,4 +1,5 @@
 import 'package:app/features/watchlist/domain/usecases/broker_names.dart';
+import 'package:app/features/watchlist/domain/usecases/typed_words.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/semantics.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -75,6 +76,15 @@ void main() {
     expect(brokerTooLong('த' * 60), isFalse);
     expect(brokerTooLong('😀' * 60), isFalse);
     expect(brokerTooLong('a' * 61), isTrue);
+  });
+
+  test('FEAT-020 TC-3: a name that nobody can read is no name', () {
+    for (final text in ['', '\u200d', '\u3164', '\u200b\u2060', '--']) {
+      expect(nameOf(text), isNull, reason: text);
+    }
+    expect(nameOf(' Grip '), 'Grip');
+    expect(wordsOf('\u200d\u2800'), isNull);
+    expect(wordsOf(' - '), '-');
   });
 
   testWidgets('FEAT-020 TC-4: one tap takes a name, it can be changed', (

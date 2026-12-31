@@ -34,7 +34,7 @@ class Rows(Base):
 
     def minimal(self, table, k):
         """The required columns only — every optional value empty."""
-        b = None if table in ("issuer_company", "data_source", "goal", "fetch_run", "job_run", "feedback_outbox", "update_check", "app_settings", "market_day", "market_trade") else self.parents(k)
+        b = None if table in ("issuer_company", "data_source", "goal", "fetch_run", "job_run", "feedback_outbox", "update_check", "app_settings", "market_day", "market_trade", "saved_answer", "failed_job") else self.parents(k)
         if table == "issuer_company":
             return {"id": uid("XIC", k), "issuer_code": f"{k:03d}Y"}
         if table == "data_source":
@@ -81,6 +81,10 @@ class Rows(Base):
                 return day
             self.ins("market_day", day)
             return {"trade_on": day["trade_on"], "isin": f"INE{k:03d}Z07{k:03d}", "bonds_traded": 0, "value_minor": 0, "trades": 1}
+        if table == "saved_answer":
+            return {"idempotency_key": UUID.format(k), "request_digest": f"{k:064d}", "answer_status": 204, "answered_at": 1}
+        if table == "failed_job":
+            return {"job_key": UUID.format(k), "job_type": "sync", "attempt_number": 1, "error_code": "websites", "failed_at": 1}
         raise KeyError(table)
 
 ENTITIES = [t["name"] for t in ERD["tables"]]
@@ -94,7 +98,7 @@ class EdgeRows(Rows):
         return r
 
     def test_every_entity_has_edge_rows(self):
-        self.assertEqual(len(ENTITIES), 20)
+        self.assertEqual(len(ENTITIES), 22)
 
     def test_edge1_all_optional_empty(self):
         for k, t in enumerate(ENTITIES, 1):
@@ -209,7 +213,7 @@ class GeneratedRecords(unittest.TestCase):
     def test_docs_and_coverage_current_and_targets_met(self):   # S4-13.3: the numbers come from a script, and they are current
         import subprocess
         needed = ["docs/planning/dk_bond_tracker_global_prd_20261130.json", "docs/planning/db_claude_core_rules_psrs_20261209.json",
-                  "contracts/openapi.yaml", "docs/planning/feature-component-map.csv"]
+                  "contracts/openapi.yaml", "docs/planning/feature-component-map.json"]
         missing = [n for n in needed if not os.path.exists(os.path.join(ROOT, n))]
         if missing:   # a bare copy of design/db without the repo: say so instead of failing with a stack trace
             self.skipTest("needs the repository sources the generators read: " + ", ".join(missing))

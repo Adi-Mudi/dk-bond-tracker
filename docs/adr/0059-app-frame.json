@@ -1,0 +1,197 @@
+{
+ "id": "ADR-0059",
+ "title": "Stack: frame and language of the app",
+ "version": "0.1.9",
+ "versionNote": "three-old-sentences",
+ "owner": "Claude (tech lead)",
+ "updatedOn": "2026-12-31",
+ "format": "MADR 4.0 fields in JSON",
+ "status": "accepted (PROVISIONAL; the Developer signs at the end)",
+ "date": "2026-12-31",
+ "decision_makers": "Claude (tech lead), delegated 2026-12-17",
+ "consulted": "nobody before the decision",
+ "register_component": "ST-01, ST-02",
+ "requirements": [
+  "DC-001",
+  "DC-022",
+  "DC-023"
+ ],
+ "needs": {
+  "platforms": "Android 9 to 16",
+  "offline": "every page works without the internet",
+  "size": "the app stays below the limit of config/scripts/security.sh apk",
+  "speed": "first page in about 1.6 s on the reference phone (docs/stack/engine-spike.json S05.05)"
+ },
+ "what_we_already_have": "Android itself has Kotlin and Jetpack Compose; they would draw the same pages, but the Python engine needs an own way in",
+ "decision_outcome": "Flutter 3.47.9 with Dart 3.13.7",
+ "reason": "the Developer's fixed tool (docs/adr/0005-fixed-tools.json); it passed the trial on Android 9, 10 and 16, and serious_python, which carries the engine, is made for it",
+ "considered_options": [
+  {
+   "option": "Flutter 3.47.9 with Dart 3.13.7",
+   "scores": {
+    "fit": 5,
+    "security": 5,
+    "upkeep": 5,
+    "simple": 4,
+    "exit": 1
+   },
+   "total": 4.45,
+   "result": "chosen",
+   "way_of_calling": {
+    "mark": 5,
+    "line": "one language for page and logic; types never empty by mistake"
+   },
+   "marks": {
+    "docs": 5,
+    "quality": 5,
+    "answers": 5,
+    "security": 5,
+    "people": 3,
+    "rhythm": 5,
+    "exit": 1,
+    "fit": 5,
+    "known": 5
+   },
+   "packages": [
+    {
+     "name": "Flutter SDK",
+     "version": "3.47.9",
+     "page": "https://github.com/flutter/flutter",
+     "maker": "flutter",
+     "safety_score": 7,
+     "brings": null
+    },
+    {
+     "name": "Dart SDK",
+     "version": "3.13.7",
+     "page": "https://github.com/dart-lang/sdk",
+     "maker": "dart-lang",
+     "safety_score": 8.6,
+     "brings": null
+    }
+   ]
+  },
+  {
+   "option": "React Native",
+   "scores": {
+    "fit": 3,
+    "security": 4,
+    "upkeep": 5,
+    "simple": 3,
+    "exit": 1
+   },
+   "total": 3.45,
+   "result": "rejected: lower total",
+   "way_of_calling": {
+    "mark": 4,
+    "line": "TypeScript; parts of Android through a bridge"
+   },
+   "marks": {
+    "docs": 5,
+    "quality": 5,
+    "answers": 5,
+    "people": 5,
+    "rhythm": 5,
+    "size": 1,
+    "exit": 1,
+    "fit": 3,
+    "known": 4
+   },
+   "packages": [
+    {
+     "name": "react-native",
+     "version": "0.89.1",
+     "page": "https://github.com/react/react-native",
+     "maker": "npm: cortinico, eliwhite, fb, fkgozali, lunaleaps",
+     "safety_score": null,
+     "brings": 215
+    }
+   ]
+  },
+  {
+   "option": "Kotlin with Jetpack Compose",
+   "scores": {
+    "fit": 4,
+    "security": 5,
+    "upkeep": 5,
+    "simple": 3,
+    "exit": 1
+   },
+   "total": 4.0,
+   "result": "rejected: lower total",
+   "way_of_calling": {
+    "mark": 5,
+    "line": "the way of Android itself; only for Android"
+   },
+   "marks": {
+    "docs": 5,
+    "quality": 5,
+    "answers": 1,
+    "security": 1,
+    "people": 5,
+    "rhythm": 5,
+    "exit": 1,
+    "fit": 4,
+    "known": 4
+   },
+   "packages": [
+    {
+     "name": "androidx.compose.ui:ui",
+     "version": "1.13.1",
+     "page": "https://github.com/androidx/androidx",
+     "maker": "androidx",
+     "safety_score": 3.8,
+     "brings": null
+    }
+   ]
+  },
+  {
+   "option": "Compose Multiplatform",
+   "scores": {
+    "fit": 3,
+    "security": 3,
+    "upkeep": 4,
+    "simple": 3,
+    "exit": 1
+   },
+   "total": 3.0,
+   "result": "rejected: lower total",
+   "way_of_calling": {
+    "mark": 4,
+    "line": "Kotlin; the same calls as Jetpack Compose"
+   },
+   "marks": {
+    "docs": 5,
+    "quality": 5,
+    "answers": 5,
+    "people": 5,
+    "rhythm": 5,
+    "exit": 1,
+    "fit": 3,
+    "known": 3
+   },
+   "packages": [
+    {
+     "name": "compose-multiplatform",
+     "version": "buildHelpers_v0.1.4",
+     "page": "https://github.com/JetBrains/compose-multiplatform",
+     "maker": "JetBrains",
+     "safety_score": null,
+     "brings": null
+    }
+   ]
+  }
+ ],
+ "sensitivity": "the choice stays the same when any weight moves by 10 points",
+ "measured": [
+  {
+   "record": "docs/stack/trials.json ST-01",
+   "result": "every trial of docs/stack/trials.json and the whole app run on it; the empty trial app has 16.16 MB for arm64; there is no app without it; start of the empty trial app: 1366 ms, a frame 47.4 ms on the emulator of GitHub; there is no app without it"
+  }
+ ],
+ "accepted_risk": "to leave it means a new app, about 120 days: accepted, because a large company and many people keep it",
+ "exit_plan": "cost of a change: 1 of 5 (5 = cheap); then the next option of this list",
+ "revisit_when": "closed by its makers, or the end of support for Android 9 (the oldest Android of the app)",
+ "matrix": "docs/stack/decision-matrix.json",
+ "generated_by": "tools/stack/gen_decisions.py"
+}

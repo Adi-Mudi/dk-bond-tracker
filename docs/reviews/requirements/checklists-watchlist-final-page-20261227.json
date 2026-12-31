@@ -1,7 +1,12 @@
 {
  "id": "requirements-checklists-watchlist-final-page",
  "title": "The final Watchlist page (FE-D-35, FE-D-36): edge cases and the requirement checkpoints this change touches",
- "version": "0.1.0+share-names-no-website",
+ "version": "0.1.1",
+ "versionStage": "dev.3",
+ "versionNote": "owner-without-a-false-signature",
+ "status": "finished",
+ "owner": "Claude (tech lead)",
+ "updatedOn": "2026-12-31",
  "date": "2026-12-27",
  "by": "Claude (helper Builder 2), self-audit, PROVISIONAL; the audit by AGY and Kimi is open",
  "approach": "Answered on the joined tree e532ff56b7781644a5e73a04e95727920a1b5d9e. Follows checklists-watchlist-page-20261227.json and looks only at the points the final page touches. The test names were compared with the files; the suites were not run for this record.",
@@ -245,10 +250,10 @@
    ]
   },
   {
-   "case": "two alerts dismissed quickly; the app closed inside the 5 seconds",
+   "case": "two alerts dismissed inside the same 5 seconds; the app closed inside the 5 seconds",
    "expected": "Undo is told for each case",
    "tests": [
-    "apps/frontend/test/features/watchlist/feat007_undo_test.dart :: FEAT007 XC1 TC34 two alerts dismissed quickly",
+    "apps/frontend/test/features/watchlist/feat007_undo_test.dart :: FEAT007 XC1 TC34 two alerts dismissed inside the same 5 seconds",
     "apps/frontend/test/features/watchlist/feat007_undo_test.dart :: FEAT007 XC2 TC35 the app is closed inside the 5 seconds"
    ]
   },
@@ -274,27 +279,27 @@
  ],
  "sets": [
   {
-   "checklist": "tools/checklists/04_requirements/01_overview.json",
+   "checklist": "tools/workshop-kit/checklists/04_requirements/01_overview.json",
    "rows": [
     {
      "id": "6.3",
      "check": "CONFLICT RULE",
      "verdict": "pass",
-     "where": "docs/planning/watchlist-final-page.md, Rules",
+     "where": "docs/planning/watchlist-final-page.json, Rules",
      "note": "the two differences to the locked board (no liquidity in the share, no sign for money in parts) are orders of the Developer and stand in the change record"
     },
     {
      "id": "7.3",
      "check": "UNAMBIGUOUS",
      "verdict": "pass",
-     "where": "docs/planning/watchlist-final-page.md",
+     "where": "docs/planning/watchlist-final-page.json",
      "note": "waits, days, months, grades, pauses and sizes are numbers"
     },
     {
      "id": "8.1",
      "check": "ACCEPTANCE CRITERIA WRITTEN",
      "verdict": "pass",
-     "where": "docs/planning/watchlist-final-page.md",
+     "where": "docs/planning/watchlist-final-page.json",
      "note": "64 criteria with a stable number in Given / When / Then; 156 on the five Watchlist pages"
     },
     {
@@ -308,33 +313,33 @@
      "id": "8.4",
      "check": "CONSISTENT",
      "verdict": "partial",
-     "where": "docs/planning/watchlist_psrs_20261126.json, docs/planning/interface-requirements.md",
+     "where": "docs/planning/watchlist_psrs_20261126.json, docs/planning/interface-requirements.json",
      "note": "WL-B2 still says \"Read Advisory\"; the page says \"See details\". Decided 2026-12-27 (FE-D-37): every fact of a bond is shared, no website is named, liquidity and volume stay out; the texts say so now. The terms of NSE forbid passing its data on; the Developer knows this"
     },
     {
      "id": "10.6",
      "check": "TWO-WAY TRACEABILITY",
      "verdict": "pass",
-     "where": "docs/planning/traceability-matrix.csv",
+     "where": "docs/planning/traceability-matrix.json",
      "note": "FEAT-244 to 250, WL-C39 to C43, WL-F5 and WL-F6 have their rows"
     }
    ]
   },
   {
-   "checklist": "tools/checklists/04_requirements/02_documentation.json",
+   "checklist": "tools/workshop-kit/checklists/04_requirements/02_documentation.json",
    "rows": [
     {
      "id": "2.5",
      "check": "Feature-Comp Map: OPERATION IDS",
      "verdict": "pass",
-     "where": "docs/planning/feature-inventory.csv",
+     "where": "docs/planning/feature-inventory.json",
      "note": "seven new numbers, none used before"
     },
     {
      "id": "2.7",
      "check": "Traceability: ACCEPTANCE-CRITERION ROWS",
      "verdict": "pass",
-     "where": "docs/planning/watchlist-final-page.md, Test cases",
+     "where": "docs/planning/watchlist-final-page.json, Test cases",
      "note": "each of the 64 criteria has a test case, 124 in all"
     },
     {
@@ -348,7 +353,7 @@
      "id": "4.6",
      "check": "Glossary: USER-FACING WORDS MATCH THE UI",
      "verdict": "pass",
-     "where": "docs/planning/glossary.csv",
+     "where": "docs/planning/glossary.json",
      "note": "the new words are in; glossary check on this tree: 258 terms, 0 errors"
     },
     {
@@ -368,7 +373,7 @@
    ]
   },
   {
-   "checklist": "tools/checklists/04_requirements/03_non-functional.json",
+   "checklist": "tools/workshop-kit/checklists/04_requirements/03_non-functional.json",
    "rows": [
     {
      "id": "5.2",
@@ -401,13 +406,13 @@
    ]
   },
   {
-   "checklist": "tools/checklists/04_requirements/04_interface.json",
+   "checklist": "tools/workshop-kit/checklists/04_requirements/04_interface.json",
    "rows": [
     {
      "id": "8.9",
      "check": "TERMS OF USE",
      "verdict": "partial",
-     "where": "docs/planning/interface-requirements.md, Terms of use; DC-010",
+     "where": "docs/planning/interface-requirements.json, Terms of use; DC-010",
      "note": "the terms of NSE forbid automatic reading; used by order of the Developer (FE-D-36). Decided 2026-12-27 (FE-D-37): every fact of a bond is shared, no website is named, liquidity and volume stay out; the texts say so now. The terms of NSE forbid passing its data on; the Developer knows this"
     },
     {
@@ -449,13 +454,13 @@
      "id": "18.2",
      "check": "EVERY EXTERNAL INTERFACE HAS A REGISTRY ROW",
      "verdict": "partial",
-     "where": "docs/planning/interface-requirements.md, IR-008",
+     "where": "docs/planning/interface-requirements.json, IR-008",
      "note": "the table of platform services names the share window; the row IR-008 itself does not name it yet"
     }
    ]
   },
   {
-   "checklist": "tools/checklists/04_requirements/05_design-constraints.json",
+   "checklist": "tools/workshop-kit/checklists/04_requirements/05_design-constraints.json",
    "rows": [
     {
      "id": "4.3",
@@ -474,7 +479,7 @@
    ]
   },
   {
-   "checklist": "tools/checklists/04_requirements/06_security.json",
+   "checklist": "tools/workshop-kit/checklists/04_requirements/06_security.json",
    "rows": [
     {
      "id": "4.8",
@@ -542,7 +547,7 @@
    ]
   },
   {
-   "checklist": "tools/checklists/04_requirements/07_test-plan.json",
+   "checklist": "tools/workshop-kit/checklists/04_requirements/07_test-plan.json",
    "rows": [
     {
      "id": "9.3",
@@ -589,13 +594,13 @@
    ]
   },
   {
-   "checklist": "tools/checklists/04_requirements/08_feature-spec.json",
+   "checklist": "tools/workshop-kit/checklists/04_requirements/08_feature-spec.json",
    "rows": [
     {
      "id": "2.9",
      "check": "Overview: SHORT SPEC FOR TIER M",
      "verdict": "partial",
-     "where": "docs/planning/watchlist-final-page.md",
+     "where": "docs/planning/watchlist-final-page.json",
      "note": "adapted: one short spec for seven features, as the order asks; the impact list stands in change-watchlist-final-page-20261227.json"
     },
     {
@@ -616,7 +621,7 @@
      "id": "11.4",
      "check": "Functional: A SET COUNT, 3 TO 8 CRITERIA",
      "verdict": "partial",
-     "where": "docs/planning/watchlist-final-page.md",
+     "where": "docs/planning/watchlist-final-page.json",
      "note": "FEAT-248 has 16 AC and stays whole: one reading, one box. FEAT-249 and 250 have 3 and 2, they share the spec"
     },
     {
@@ -630,7 +635,7 @@
      "id": "9.3",
      "check": "Requirement Rules: NO BLOCKING OPEN QUESTIONS",
      "verdict": "partial",
-     "where": "DBC-01; docs/planning/interface-requirements.md",
+     "where": "DBC-01; docs/planning/interface-requirements.json",
      "note": "open: two bonds of one company that are both bought already"
     },
     {
@@ -643,7 +648,7 @@
    ]
   },
   {
-   "checklist": "tools/checklists/04_requirements/09_handoff-checklist.json",
+   "checklist": "tools/workshop-kit/checklists/04_requirements/09_handoff-checklist.json",
    "rows": [
     {
      "id": "4.4",
@@ -663,7 +668,7 @@
      "id": "4.7",
      "check": "EVERY FR HAS A TEST CASE",
      "verdict": "pass",
-     "where": "docs/planning/watchlist-final-page.md",
+     "where": "docs/planning/watchlist-final-page.json",
      "note": "see 07 9.3"
     },
     {

@@ -2,7 +2,10 @@
  "id": "system-architecture-design",
  "kind": "architecture_description",
  "title": "DK Bond Tracker — system architecture description",
- "version": "0.6.5+only-what-the-owner-keeps",
+ "version": "0.7.0",
+ "versionStage": "dev.6",
+ "versionNote": "records-kept-as-json",
+ "updatedOn": "2026-12-31",
  "date": "2026-12-17",
  "author": "PM (Claude)",
  "owner": "the Developer (Adi-Mudi) — architecture owner",
@@ -24,7 +27,7 @@
    "a server, web client, multi-user or tenants (inputs scope out)",
    "data export / CSV and log export (ST-D1, owner ruling)",
    "tax computation, analytics, automatic fetch on app start (DS-05) and auto-fetch (coming soon, DBC-H3)",
-   "Drive backup / restore until the proofs of the backup design pass (SEC-P7, design/security/backup-encryption.md)",
+   "Drive backup / restore until the proofs of the backup design pass (SEC-P7, design/security/backup-encryption.json)",
    "Google Play distribution in v1",
    "the inside design of each container — that lives in the sibling designs (C4 level 3 is linked, not drawn here)",
    "phone pop-up notifications — coming soon, a later release (OD-AR-1, Developer 2026-12-17)"
@@ -32,7 +35,7 @@
   "stakeholders": [
    {
     "who": "Owner (only user)",
-    "expects": "correct money data, privacy, works offline, fast screens",
+    "expects": "correct money data, privacy, works offline, screens open in 2.0 s",
     "reads": "Overview, Quality & risks"
    },
    {
@@ -74,7 +77,7 @@
    "§9 architecture decisions": "decisions (batch 4) + design/architecture/adr/",
    "§10 quality requirements": "quality (batch 5) + quality-scenarios.json",
    "§11 risks and technical debt": "quality (batch 5) + risk-register.json",
-   "§12 glossary": "docs/planning/glossary.csv + key_terms"
+   "§12 glossary": "docs/planning/glossary.json + key_terms"
   },
   "viewpoints": [
    {
@@ -113,7 +116,7 @@
   "requirements": "Global PRD v1.1 (docs/planning/dk_bond_tracker_global_prd_20261130.json; last changed by CR-010 / CR-011) and Global RTM 1.2.0+all-ops-traced (docs/planning/dk_bond_tracker_global_rtm_20261130.json) with the page PSRS consolidated into the PRD; feature inventory docs/planning/feature-inventory.html.",
   "nfr": "design/nfr/nfr-design.json (lock 1.0.1, LOCKED WITH CONDITIONS — PROVISIONAL): performance (PERF-001 warm ≤ 2.0 s p95, PERF-004 cold ≤ 3.5 s), capacity (CAP-001 ≤ 3.0 s p95 at 500 bonds / 10k ledger rows), reliability (REL-001 0 rows lost, REL-005 restart ≤ 10 s, REL-007 restore ≤ 5 min), offline (PERF-002 100 %), privacy (OBS-003 0 sensitive values in logs); cost 0 (no paid service).",
   "constraints": "legal: India, DPDP Act personal-use exemption (security regulation_check); platform: Android only, Flutter + embedded Python (serious_python, ADR-BE-0008), SQLite on the device; budget: 0 money per month; timeline: back-end working code by 2027-01-31 (D-BE0-3); skills: one developer (Flutter, Python, SQL); mandated: no server, no data export, sideload from GitHub Releases.",
-  "security": "design/security/security-design.json 1.2.0 (draft — PROVISIONAL), threat-model.json, risks.json, asvs-l2.csv, masvs-l2.csv; data classes tagged in the contract (0.5.0, data-class tags).",
+  "security": "design/security/security-design.json 1.2.0 (draft — PROVISIONAL), threat-model.json, risks.json, asvs-l2.json, masvs-l2.json; data classes tagged in the contract (0.5.0, data-class tags).",
   "siblings": [
    {
     "design": "Front end",
@@ -298,7 +301,7 @@
   },
   {
    "rank": 3,
-   "goal": "Performance — screens open fast on a mid-range phone",
+   "goal": "Performance — screens open in 2.0 s on a mid-range phone",
    "measure": "warm ≤ 2.0 s p95, ≤ 3.0 s p95 at max volume, cold ≤ 3.5 s (PERF-001, CAP-001, PERF-004)"
   },
   {
@@ -412,7 +415,7 @@
   }
  ],
  "formats": {
-  "diagrams_as_code": "design/architecture/workspace.dsl (Structurizr DSL) is the one model, dynamic-views.dsl extends it; both pass validate and inspect of the Structurizr CLI v2025.11.09 with no finding. system-architecture-overview.html is the animated companion, checked against the model and contract 0.4.0 at the lock; design/backend/backend_design_overview.drawio and .html are the back end's own pictures under the back-end lock.",
+  "diagrams_as_code": "design/architecture/workspace.dsl (Structurizr DSL) is the one model, dynamic-views.dsl extends it; both pass validate and inspect of Structurizr (config/scripts/check_drawings.sh) with no finding. system-architecture-overview.html is the animated companion, checked against the model and contract 0.4.0 at the lock; design/backend/backend_design_overview.drawio and .html are the back end's own pictures under the back-end lock.",
   "notation": "every element and deployment node in workspace.dsl has name, description and technology (type from the C4 keyword); every view has a title and scope; the key is the Structurizr styles block, with a style for every tag used.",
   "one_model": "each element is defined once in workspace.dsl and reused in the context, container and deployment views.",
   "adr_format": "MADR 4.0 in design/architecture/adr/ (system-level decisions, batch 4); the back-end ADRs stay in design/backend/adr/ and are linked.",
@@ -483,7 +486,7 @@
      "purpose": "optional: send alert copies and feedback mail from the owner's own Gmail (IF-EXT-004); Drive backup off until its proofs pass (SEC-P7, IF-EXT-002)",
      "criticality": "soft: mail waits in the outbox; nothing else depends on Google",
      "sla": "Google's public service terms; no contract",
-     "owner_terms": "Google LLC; Google APIs Terms of Service; OAuth app verification as needed; support = Google public status / docs",
+     "owner_terms": "Google LLC; Google APIs Terms of Service; OAuth app verification when Google asks for it; support = Google public status / docs",
      "interface": "HTTPS; OAuth 2.0 authorization code with PKCE in Custom Tabs, redirect to the loopback callback; Gmail API JSON; Google quotas (Gmail per-user send limits)",
      "failure": "grant lost → Settings shows not connected; send failures retried by the outbox (5 attempts) then outbox_failed"
     },
@@ -516,7 +519,7 @@
      "flow": "owner → app",
      "direction": "in",
      "data": "holdings, payments, goals, settings typed by the owner",
-     "class": "internal — the owner's own records (classification.csv: holding, monthly_payment, goal, app_settings); contract x-data-class personal-financial / user-text; confidential for the optional e-mail address",
+     "class": "internal — the owner's own records (classification.json: holding, monthly_payment, goal, app_settings); contract x-data-class personal-financial / user-text; confidential for the optional e-mail address",
      "business": "record and read my bonds",
      "technical": "touch on the phone screen"
     },
@@ -634,7 +637,7 @@
     "entry": "overview gate passed (batch 1 closed by both auditors, release 2.0.30); inputs available.",
     "exit": "groups 1–7 answered; signed PROVISIONAL."
    },
-   "classes": "security design scheme (data_transport_2026_12.classification): public · internal · confidential · restricted; row-level source design/db/governance/classification.csv; field-level x-data-class tags in the contract (0.4.0)."
+   "classes": "security design scheme (data_transport_2026_12.classification): public · internal · confidential · restricted; row-level source design/db/governance/classification.json; field-level x-data-class tags in the contract (0.4.0)."
   }
  },
  "change_requests": [
@@ -684,6 +687,24 @@
    "reason": "condition C7; contract CR-API-13",
    "impact_on_pass2": "none: the security, integration and back-end designs already describe the backup",
    "status": "done 2026-12-20 (PROVISIONAL)"
+  },
+  {
+   "id": "CR-ARCH-06",
+   "date": "2026-12-30",
+   "subtab": "diagrams",
+   "change": "every part of the model has an ID, listed in design/architecture/nodes.json and shown in every picture",
+   "reason": "kit audit, line 12 (01-02-01 point 1.8), approved by the Developer 2026-12-30",
+   "impact_on_pass2": "none: no part and no connection changed",
+   "status": "done 2026-12-30 (PROVISIONAL)"
+  },
+  {
+   "id": "CR-ARCH-07",
+   "date": "2026-12-30",
+   "subtab": "diagrams",
+   "change": "the model is checked and drawn by Structurizr 2026.10.26 and PlantUML 1.2026.10 (config/scripts/check_drawings.sh); the makers closed the old Structurizr CLI. GitHub runs the check on every pull request that changes this folder",
+   "reason": "kit audit, line 16 (01-01-07 points 4.4 and 11.3), approved by the Developer 2026-12-30",
+   "impact_on_pass2": "none: all 8 pictures came out byte for byte the same",
+   "status": "done 2026-12-30 (PROVISIONAL)"
   }
  ],
  "containers": {
@@ -866,8 +887,8 @@
     "consistency": "strong: one engine writes one SQLite file in short transactions (WAL, NFR-CAP-002); no cross-container updates exist; the only outward write (feedback mail) uses an outbox table (feedback_outbox) written in the same transaction as the request — no distributed transactions.",
     "caching": "no application cache (ADR-BE-0009); bond facts are stored in bonds.db with cache_hours per source and shown with their age (stale tolerance = cache_hours; refreshed on user action or sync); HTTP caching: ETag on reads for concurrency, not for caching.",
     "tenancy": "single tenant: one owner, one device, one database; no other tenants exist.",
-    "recovery": "bonds.db: RPO zero loss of committed writes on crash (REL-001); off-device RPO = the last Drive backup (off until the proofs of SEC-P7 pass, so none today); RTO restart ≤ 10 s (REL-005), full restore ≤ 5 min (REL-007, when backup exists); log folder: no recovery (7-day diagnostic data); Keystore: lost with the app — the owner reconnects Google (design/db/inputs/inputs_baseline.md §14).",
-    "lifecycle": "bonds.db: watchlist entries until the owner removes them (DBC-11 / DBC-22; automatic expiry is off in version 1) — their change_log rows go with them (DB ADR-0003); holdings, payments and their change_log permanent (DBC-23), erased only with the database file (uninstall), except an invalid bond removed through removeInvalidBond; alerts per the owner's notification_retention_days (1–365 days, or never when unset — app_settings, db/on-device/v001/010_tables.sql); source snapshots 1 day; feedback_outbox rows until sent (deleted on success) or failed and retried / removed by the owner; instrument_change permanent (design/db/governance/retention-and-erasure.md). Logs 7 days / 5 MB; Keystore token until disconnect or uninstall."
+    "recovery": "bonds.db: RPO zero loss of committed writes on crash (REL-001); off-device RPO = the last Drive backup (off until the proofs of SEC-P7 pass, so none today); RTO restart ≤ 10 s (REL-005), full restore ≤ 5 min (REL-007, when backup exists); log folder: no recovery (7-day diagnostic data); Keystore: lost with the app — the owner reconnects Google (design/db/inputs/inputs_baseline.json §14).",
+    "lifecycle": "bonds.db: watchlist entries until the owner removes them (DBC-11 / DBC-22; automatic expiry is off in version 1) — their change_log rows go with them (DB ADR-0003); holdings, payments and their change_log permanent (DBC-23), erased only with the database file (uninstall), except an invalid bond removed through removeInvalidBond; alerts per the owner's notification_retention_days (1–365 days, or never when unset — app_settings, db/on-device/v001/010_tables.sql); source snapshots 1 day; feedback_outbox rows until sent (deleted on success) or failed and retried / removed by the owner; instrument_change permanent (design/db/governance/retention-and-erasure.json). Logs 7 days / 5 MB; Keystore token until disconnect or uninstall."
    },
    "runtime": {
     "third_party": [
@@ -968,7 +989,7 @@
  "handoffs": [
   {
    "id": "HO-AR-01",
-   "to": "glossary owner (docs/planning/glossary.csv)",
+   "to": "glossary owner (docs/planning/glossary.json)",
    "item": "The term \"Alert\" says \"90-day local retention\"; the schema keeps alerts per the owner's notification_retention_days (1–365 or never). Correct the glossary meaning.",
    "status": "closed 2026-12-17 — glossary meaning corrected",
    "raised": "2026-12-17"
@@ -977,13 +998,13 @@
    "id": "HO-AR-02",
    "to": "implementation (CI)",
    "item": "Run design/architecture/adr/check_adrs.py and the Structurizr CLI (validate and inspect on both .dsl files) in a CI job, so a broken record or model fails the PR.",
-   "status": "open",
+   "status": "done 2026-12-30: the job \"drawings\" of .github/workflows/structure-check.yml checks the model; make check runs check_adrs.py",
    "raised": "2026-12-17"
   },
   {
    "id": "HO-AR-03",
    "to": "non-functional and database design owners (change requests)",
-   "item": "(a) design/nfr/nfr-design.json reliability_2026_12.slo and design/db/operations/topology.md say no error budget exists; observability/error-budget-policy.md now defines one — align the wording. (b) nfr-design storage_logs says \"logs ≤ 5 MB × 5 files\"; the design is 5 MB in total (engine 4 MB + shell 1 MB, HO-OBS-04 c) — align.",
+   "item": "(a) design/nfr/nfr-design.json reliability_2026_12.slo and design/db/operations/topology.json say no error budget exists; observability/error-budget-policy.json now defines one — align the wording. (b) nfr-design storage_logs says \"logs ≤ 5 MB × 5 files\"; the design is 5 MB in total (engine 4 MB + shell 1 MB, HO-OBS-04 c) — align.",
    "status": "open",
    "raised": "2026-12-17"
   },
@@ -1026,56 +1047,56 @@
    "index": [
     {
      "id": "ADR-AR-0001",
-     "file": "design/architecture/adr/0001-local-first-modular-monolith.md",
+     "file": "design/architecture/adr/0001-local-first-modular-monolith.json",
      "decides": "architecture style",
      "topic": "style",
      "reversibility": "one-way"
     },
     {
      "id": "ADR-AR-0002",
-     "file": "design/architecture/adr/0002-technology-stack.md",
+     "file": "design/architecture/adr/0002-technology-stack.json",
      "decides": "client framework, engine runtime, data store, contract and diagram toolchain",
      "topic": "stack",
      "reversibility": "one-way"
     },
     {
      "id": "ADR-AR-0003",
-     "file": "design/architecture/adr/0003-sync-and-async-split.md",
+     "file": "design/architecture/adr/0003-sync-and-async-split.json",
      "decides": "which flows answer at once and which run on the job door",
      "topic": "sync / async",
      "reversibility": "two-way"
     },
     {
      "id": "ADR-AR-0004",
-     "file": "design/architecture/adr/0004-bounded-contexts-and-context-map.md",
+     "file": "design/architecture/adr/0004-bounded-contexts-and-context-map.json",
      "decides": "feature contexts and how they relate",
      "topic": "boundaries",
      "reversibility": "two-way"
     },
     {
      "id": "ADR-AR-0005",
-     "file": "design/architecture/adr/0005-single-owner-for-every-container.md",
+     "file": "design/architecture/adr/0005-single-owner-for-every-container.json",
      "decides": "who owns each container and context",
      "topic": "ownership",
      "reversibility": "two-way"
     },
     {
      "id": "ADR-AR-0006",
-     "file": "design/architecture/adr/0006-build-vs-buy-per-capability.md",
+     "file": "design/architecture/adr/0006-build-vs-buy-per-capability.json",
      "decides": "build, buy, SaaS or open source per capability",
      "topic": "build vs buy",
      "reversibility": "two-way"
     },
     {
      "id": "ADR-AR-0007",
-     "file": "design/architecture/adr/0007-hosting-on-the-owners-phone.md",
+     "file": "design/architecture/adr/0007-hosting-on-the-owners-phone.json",
      "decides": "where the system runs and how it is distributed",
      "topic": "hosting",
      "reversibility": "one-way"
     },
     {
      "id": "ADR-AR-0008",
-     "file": "design/architecture/adr/0008-integration-style-pull-over-https.md",
+     "file": "design/architecture/adr/0008-integration-style-pull-over-https.json",
      "decides": "sync APIs or events per integration",
      "topic": "integration style",
      "reversibility": "two-way"
@@ -1505,7 +1526,7 @@
    "targets": {
     "performance": "warm screen ≤ 2.0 s p95 (PERF-001); cold open ≤ 3.5 s worst run (PERF-004); screen at maximum volume ≤ 3.0 s p95 (CAP-001); engine reads p95 ≤ 200 ms, p99 ≤ 500 ms; writes p95 ≤ 300 ms, p99 ≤ 800 ms; fetch p95 ≤ 15 s, p99 ≤ 30 s (design/backend/inputs/inputs.json latency_budget, D-BE0-1 and D-BE0-6). Method: 20 runs per operation and timed device passes on the reference phone; evidence: Test Summary Report.",
     "availability": "adapted: no server, so no uptime percentage. Available = the app starts and getHealth answers 200. Targets: 100 % clean start in the release test (REL-006); in use, 99 % of app starts reach engine ready over a rolling 28 days (observability/slo/app-startup.yaml, adapted field target). No external SLA, so no margin to state.",
-    "sli_budget": "8 SLOs in observability/slo/*.yaml, e.g. 99.9 % of critical-path requests without internalError over 28 days; budget = 1 − target (observability/error-budget-policy.md). The earlier non-functional and database designs say no error budget exists; this description follows the later observability lock — HO-AR-03.",
+    "sli_budget": "8 SLOs in observability/slo/*.yaml, e.g. 99.9 % of critical-path requests without internalError over 28 days; budget = 1 − target (observability/error-budget-policy.json). The earlier non-functional and database designs say no error budget exists; this description follows the later observability lock — HO-AR-03.",
     "scaling": "adapted: one user on one phone, nothing scales out. Trigger: a screen above 2.0 s p95, a hot query above 50 ms, or a database file above 50 MB. Order of moves: index → narrower query → smaller pages → cache only with evidence (design/nfr/nfr-design.json growth_trigger).",
     "capacity": "target limit (the release test data set, not run yet): 500 bonds, 10,000 ledger rows, 1,000 alerts, 5,000 cache rows (CAP-001); forecast ≈ 48.6 MB after 10 heavy years; GitHub 60 requests per hour per IP (the app calls once a day); sources: own limit, 30 per minute by default and one call in flight per host. Re-architect signal: the moves above no longer meet CAP-001, or a second user or device is required (ADR-AR-0001 revisit).",
     "recovery": "bonds.db: zero committed writes lost on a crash (REL-001); restart ≤ 10 s (REL-005); restore ≤ 5 min (REL-007). Strategy: backup and restore — designed, the flag DRIVE_BACKUP is off until its proofs pass, so today the off-device recovery point is unbounded: a lost phone loses everything (ARCH-R-01).",
@@ -1670,7 +1691,7 @@
    "batches 1–5 closed by both auditors (releases 2.0.30 … 2.0.34)",
    "all ADR-AR records accepted",
    "four pass 1 lock records signed PROVISIONAL and matching their content (tools/versioning/check_locks.py)",
-   "both model files pass the Structurizr CLI",
+   "both model files pass Structurizr",
    "evidence pack complete (below)"
   ],
   "evidence_pack": {
@@ -1681,7 +1702,7 @@
    "data_flows": "context.pass2.data_flows, context-partners.json"
   },
   "model_validation": {
-   "tool": "Structurizr CLI v2025.11.09 (official release file, sha256 f5365a463fc44d539ed19bec00c48ba1e1ecda0ccfd1ba40d2e7472d264eb79a), installed by the Developer",
+   "tool": "Structurizr CLI v2025.11.09 (official release file, sha256 f5365a463fc44d539ed19bec00c48ba1e1ecda0ccfd1ba40d2e7472d264eb79a), installed by the Developer. Since 2026-12-30: Structurizr 2026.10.26 (sha256 495443517dc2186087c32c2eb6d762a9a265c8deabe509b072d49bea8d3049a4), same result",
    "date": "2026-12-17",
    "results": {
     "workspace.dsl": "validate exit 0, inspect exit 0 with no finding",
@@ -1705,7 +1726,7 @@
    {
     "lock": "Database db-baseline-1.1.0",
     "agrees": "bonds.db container, one writer, retention rules",
-    "condition": "topology.md error-budget wording (HO-AR-03)"
+    "condition": "topology.json error-budget wording (HO-AR-03)"
    },
    {
     "lock": "Back end",

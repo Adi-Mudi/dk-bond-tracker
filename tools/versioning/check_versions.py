@@ -1,13 +1,15 @@
 #!/usr/bin/env python3
 """Version check for versioned documents (developer rules 2026-12-13, 2026-12-15).
 
-A versioned document is a tracked JSON file with a top-level "version" or "manifestVersion"
-string, or a YAML file with an OpenAPI "info.version". For every such file that a pull request
+A versioned document is a tracked JSON file with a top-level "version" string, or a YAML file with an
+OpenAPI "info.version". A JSON record holds it in three fields, version (the number), versionStage (dev.N, only on a
+branch) and versionNote (what changed); record_version.py joins them to the one word that is compared here. For every such file that a pull request
 ADDS or CHANGES (compared with the base branch):
 
   1. the version must change when the content changes;
   2. the new version must be one of (SemVer 2.0.0):
        MAJOR.MINOR.PATCH-dev.N+suffix   on a working branch   e.g. 1.5.0-dev.2+gate-decisions-recorded
+         in a record: "version": "1.5.0", "versionStage": "dev.2", "versionNote": "gate-decisions-recorded"
        MAJOR.MINOR.PATCH+suffix         a released version   e.g. 1.5.0+gate-decisions-recorded
      The branch writes the -dev.N form; the release workflow on feat removes "-dev.N" when the
      pull request lands and moves to the next free number if another branch took it first.
@@ -26,10 +28,16 @@ Usage:  python3 tools/versioning/check_versions.py --base origin/feat      (CI, 
 """
 
 import argparse
+import datetime
+import itertools
 import json
 import re
 import subprocess
 import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import record_version as rv
 
 EXCLUDE_PREFIX = (
     "legacy/",
@@ -114,11 +122,7 @@ def read_version(text, path):
             d = json.loads(text)
         except ValueError:
             return None
-        if isinstance(d, dict):
-            for k in ("version", "manifestVersion"):
-                if isinstance(d.get(k), str):
-                    return d[k]
-        return None
+        return rv.joined(d) if isinstance(d, dict) else None
     inside, child = False, None  # line by line, the version: key directly under the top-level info: (no backtracking pattern)
     for line in text.splitlines():
         if not inside:
@@ -135,6 +139,9 @@ def read_version(text, path):
             value = value.split(" #")[0].strip().strip("\"'").strip()
             return value or None
     return None
+
+
+FORM_COMMIT = "8a99cfb44a9e27229dada8359e1e979a3b9aa827"   # it wrote every version into three fields and raised none; what it wrote is compared with feat like all else
 
 
 def number(v):
@@ -176,6 +183,12 @@ def check_one(path, old_text, new_text, start_text=None, exempt=False):
     old_v = read_version(old_text, path)
     if old_text is not None and old_text == new_text:
         return []
+    wrong = rv.problems(path, json.loads(new_text)) if path.endswith(".json") else []
+    if wrong:
+        return wrong
+    if path.endswith(".json") and rv.closed(json.loads(new_text)):
+        higher = old_v is None or number(new_v) > (number(old_v) or (0, 0, 0))
+        return [] if higher else [f"{path}: version {new_v} is not higher than '{old_v}'"]
     if old_v is not None and new_v == old_v:
         form = (
             "MAJOR.MINOR.PATCH+suffix (generated or baselined document)"
@@ -241,6 +254,8 @@ def form_problem(path, old_text, new_text, exempt):
     new_v = read_version(new_text, path)
     if new_v is None or (old_text is not None and old_text == new_text) or new_v == read_version(old_text, path):
         return []
+    if path.endswith(".json") and rv.closed(json.loads(new_text)):
+        return []
     if exempt or is_generated(new_text, path):
         if counter(new_v) is not None:
             return [
@@ -278,6 +293,9 @@ def check_history(path, versions):
     commit that changed it, oldest first. Once the -dev.N form appears, the number stays the same
     and every later change raises the counter by at least 1; the branch never writes the released
     form after it (the release workflow does that)."""
+    if versions and versions[-1] and "+" not in versions[-1]:   # a closed form of the kit: the number alone, one higher each time
+        alone = [number(v) for v in versions if v and "+" not in v]
+        return [] if all(a < b for a, b in itertools.pairwise(alone)) else [f"{path}: the number did not go up on this branch: {versions[-1]}"]
     out, first, last = [], None, None
     for v in versions:
         if v is None:
@@ -304,20 +322,37 @@ def check_history(path, versions):
     return out
 
 
+def raises(base, path):
+    """The branch's own commits that changed what the file says, with its version after each, oldest first."""
+    out = []
+    for sha in branch_shas(base, path):
+        text = git("show", f"{sha}:{path}")
+        version = read_version(text, path)
+        out.append((sha, version))
+    return out
+
+
 def branch_shas(base, path):
     """The branch's own commits (not in base) that changed the file, oldest first."""
-    return (git("log", "--reverse", "--no-merges", "--format=%H", f"{base}..HEAD", "--", path) or "").split()
+    shas = (git("log", "--reverse", "--no-merges", "--format=%H", f"{base}..HEAD", "--", path) or "").split()
+    return [sha for sha in shas if sha != FORM_COMMIT]
 
 
 def branch_versions(base, path):
     """The file's version after each of the branch's own commits that changed it, oldest first."""
-    return [read_version(git("show", f"{sha}:{path}"), path) for sha in branch_shas(base, path)]
+    return [version for _, version in raises(base, path)]
 
 
 def start_text(base, path):
     """The file just before the branch's first own commit that changed it (None for a new file)."""
     shas = branch_shas(base, path)
     return git("show", f"{shas[0]}^1:{path}") if shas else None
+
+
+def old_day(path, new_text, today):
+    """A record that says another version says the day of this change too."""
+    day = json.loads(new_text).get("updatedOn") if path.endswith(".json") and read_version(new_text, path) else None
+    return [f"{path}: updatedOn is {day}; its words changed today, {today}"] if isinstance(day, str) and day < today else []
 
 
 def changed_files(base):
@@ -347,11 +382,14 @@ def staged_problems(base):
     if names is None or git("rev-parse", "-q", "--verify", base) is None:
         sys.exit(f"cannot compare the prepared commit with '{base}' — run: git fetch origin")
     files, problems, base_lined = wanted(names), [], baselined_paths()
+    today = (datetime.datetime.now(datetime.UTC) - datetime.timedelta(days=1)).date().isoformat()   # a day of grace around midnight
     fork = (git("merge-base", base, "HEAD") or base).strip()
     for f in files:
         old, new = git("show", f"{base}:{f}"), git("show", f":{f}")
         start = start_text(base, f) if branch_shas(base, f) else git("show", f"{fork}:{f}")
         problems += check_one(f, old, new, start, f in base_lined)
+        if read_version(git("show", f"HEAD:{f}"), f) != read_version(new, f):
+            problems += old_day(f, new, today)
         versions = [*branch_versions(base, f), read_version(new, f)]
         problems += check_history(f, versions) + check_start(
             f, read_version(start, f) if start else None, versions[:-1]
@@ -361,7 +399,8 @@ def staged_problems(base):
 
 
 def self_test():
-    j = lambda v, body="a": json.dumps({"version": v, "body": body})
+    old = lambda v, body="a": json.dumps({"version": v, "body": body})
+    j = lambda v, body="a": json.dumps({**(rv.split(v) if rv.WORD.fullmatch(v) else {"version": v}), "body": body})
     cases = [
         (j("v1.1"), j("1.2.0+glossary-terms-added", "b"), True),
         (j("v1.1"), j("v1.1", "b"), False),  # content changed, version same
@@ -374,6 +413,9 @@ def self_test():
         (None, j("1.0.0+first-data-source-register"), True),  # new file
         (None, j("1.0.0+x"), False),  # one word
         (j("1.0.0"), j("1.0.0"), True),  # unchanged
+        (old("1.0.0+a-form-of-old"), j("1.0.0+a-form-of-old"), False),  # new fields of the header are a change too
+        (old("1.0.0+a-form-of-old"), j("1.0.0+a-form-of-old", "b"), False),  # more than the form is new
+        (old("1.0.0+a-form-of-old"), old("1.1.0+one-word-again", "b"), False),  # the number and the words in one field
         ('{"no": "version"}', '{"no": "versions"}', True),  # not versioned
         (
             "openapi: 3.1.0\ninfo:\n  title: t\n  version: 0.2.9\n",
@@ -415,7 +457,7 @@ def self_test():
         (j("1.4.3+a-b-c"), j("1.5.0-dev.1+gate-decisions-recorded", "b"), False, True),
         (j("1.4.3+a-b-c"), j("1.5.0+gate-decisions-recorded", "b"), True, True),  # baselined: released form
         (j("1.4.3+a-b-c"), j("1.5.0-dev.1+gate-decisions-recorded", "b"), True, False),
-        (None, json.dumps({"version": "1.0.0+service-notes-generated", "generated_by": "g.py"}), False, True),
+        (None, json.dumps({**rv.split("1.0.0+service-notes-generated"), "generated_by": "g.py"}), False, True),
     ]
     for i, (o, n, ex, ok) in enumerate(forms, 1):
         got = not form_problem("x.json", o, n, ex)
@@ -452,7 +494,6 @@ def self_test():
         if got != ok:
             bad += 1
             print(f"self-test history {i}: expected {'pass' if ok else 'fail'}: {check_history('x.json', vs)}")
-    j = lambda v: json.dumps({"version": v})
     promo = [  # feat into dev or main
         (j("1.0.0+a-b"), j("1.2.0+c-d"), True),
         (j("1.0.0+a-b"), j("1.2.0-dev.1+c-d"), False),  # not released on feat yet
@@ -465,6 +506,13 @@ def self_test():
             print(f"self-test promotion {i}: expected {'pass' if ok else 'fail'}")
     print(f"self-test · {cases_n + len(hist) + len(promo)} cases · failures {bad}")
     return 1 if bad else 0
+
+
+def version_lines(before, now):
+    """Each version line of CHANGELOG.md becomes a tag that can never be deleted: only the version program writes one."""
+    old, new = (re.findall(r"(?m)^## \[\d.*$", text or "") for text in (before, now))
+    changed = sorted(set(old) ^ set(new))
+    return [f"CHANGELOG.md: only the version program writes a version line, not a change by hand: {one}" for one in changed]
 
 
 def main():
@@ -502,6 +550,9 @@ def main():
         versions, start = branch_versions(a.base, f), start_text(a.base, f)
         problems += check_history(f, versions) + check_start(f, read_version(start, f) if start else None, versions)
         problems += form_problem(f, git("show", f"{a.base}:{f}"), open(f, encoding="utf-8").read(), f in base_lined)
+    if not a.promotion:
+        start = git("merge-base", a.base, "HEAD").strip()
+        problems += version_lines(git("show", f"{start}:CHANGELOG.md"), git("show", "HEAD:CHANGELOG.md"))   # a deleted file loses its lines
     for p in problems:
         print("::error::" + p if "GITHUB_ACTIONS" in __import__("os").environ else "ERROR " + p)
     print(f"version-check: {len(files)} versioned-file candidate(s) changed vs {a.base} · {len(problems)} problem(s)")

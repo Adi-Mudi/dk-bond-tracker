@@ -5,7 +5,7 @@ from pathlib import Path
 
 GUARD = "G-006"
 COVERS = ["staging rule: exact files only (Developer)"]
-ALTERNATIVE = "name each file: git add -f docs/specs/FEAT-NNN.md docs/build/x.json"
+ALTERNATIVE = "name each file: git add -f docs/specs/FEAT-NNN.json docs/build/x.json"
 
 
 def check(ev: dict, root: Path) -> list[str]:

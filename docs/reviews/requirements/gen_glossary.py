@@ -1,25 +1,28 @@
 #!/usr/bin/env python3
 """Glossary (requirements checklist 02 documentation, Glossary).
 
-docs/planning/glossary.csv is the source (edited by hand, one row per term). On every run this tool:
+docs/planning/glossary.json is the source (edited by hand, one row per term). On every run this tool:
   * derives two columns: Abbreviation (from "ABBR (full form)" in the term, the database glossary's
-    abbreviations or the ABBR table below) and Code name (the table or column of design/db/dictionary.md
+    abbreviations or the ABBR table below) and Code name (the table or column of design/db/dictionary.json
     whose snake_case name equals the term);
   * sorts the rows alphabetically and checks them (one row per term, status draft / approved / deprecated,
     a deprecated term names its replacement, no definition uses its own term, no blank cell);
-  * writes docs/planning/glossary.md, the one alphabetical table people read.
+  * writes docs/planning/glossary.html, the one alphabetical table people read.
 
     python3 -B docs/reviews/requirements/gen_glossary.py          # write
     python3 -B docs/reviews/requirements/gen_glossary.py --check  # fail when stale or invalid
 """
-import csv, io, json, re, sys
+import csv, io, re, sys
 from pathlib import Path
 from html.parser import HTMLParser
+sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "tools/records"))
+import record_text as rt
 
 ROOT = Path(__file__).resolve().parents[3]
 P = lambda p: ROOT / p
-SRC, OUT = "docs/planning/glossary.csv", "docs/planning/glossary.md"
+SRC, OUT = "docs/planning/glossary.json", "docs/planning/glossary.html"
 VERSION = "1.5.0+own-values-and-end-dates"
+DAY = "2026-12-20"
 COLS = ["Term", "Definition", "Aliases", "Abbreviation", "Example", "Source", "Status", "Audience", "Code name", "Replaced by"]
 STATUS = {"draft", "approved", "deprecated"}
 AUDIENCE = {"user-facing", "internal"}
@@ -65,7 +68,7 @@ def board_text():
 
 
 def dictionary_names():
-    s = P("design/db/dictionary.md").read_text(encoding="utf-8")
+    s = rt.text(P("design/db/dictionary.json"))
     tables, cols, cur = set(), {}, None
     for line in s.splitlines():
         m = re.match(r"^## (\w+)", line)
@@ -83,7 +86,7 @@ def snake(term):
 
 def derive(rows):
     tables, cols = dictionary_names()
-    abbr = json.loads(P("design/db/conceptual/glossary.json").read_text(encoding="utf-8")).get("abbreviations", {})
+    abbr = rt.load(P("design/db/conceptual/glossary.json")).get("abbreviations", {})
     for r in rows:
         t = r["Term"]
         m = re.match(r"^([A-Z][A-Za-z0-9]{1,9}) \((.+)\)$", t)
@@ -124,7 +127,7 @@ def validate(rows):
     banned = [r["Term"] for r in rows if r["Status"] == "deprecated" and re.fullmatch(r"[A-Z][a-z]+(?:[A-Z][a-z]+)+", r["Term"])]
     for f in sorted(P("docs/planning").glob("*")):
         # the traceability matrix only copies requirement texts from their sources; those are fixed at the source
-        if f.suffix not in (".md", ".csv", ".html", ".yaml") or f.name.startswith("glossary") or f.name == "traceability-matrix.csv":
+        if not (f.suffix == ".html" or f.suffix == ".json" and (f.name == "app-navigation.json" or rt.is_record(rt.load(f)))) or f.name.startswith("glossary") or f.name == "traceability-matrix.json":
             continue
         txt = f.read_text(encoding="utf-8", errors="ignore")
         for b in banned:
@@ -136,9 +139,9 @@ def validate(rows):
 def markdown(rows):
     out = ["# Glossary — DK Bond Tracker", "",
            "| | |", "|---|---|",
-           f"| Version | {VERSION} · 2026-12-20 |",
+           f"| Version | {VERSION} · {DAY} |",
            "| Owner | the Developer (domain expert and approver); Claude keeps it current |",
-           "| Source | `docs/planning/glossary.csv` — edit the CSV, then run `python3 -B docs/reviews/requirements/gen_glossary.py`; this file is generated |",
+           "| Source | `docs/planning/glossary.json` — edit the rows, then run `python3 -B docs/reviews/requirements/gen_glossary.py`; this file is generated |",
            f"| Terms | {len(rows)} · approved {sum(r['Status'] == 'approved' for r in rows)} · draft {sum(r['Status'] == 'draft' for r in rows)} · deprecated {sum(r['Status'] == 'deprecated' for r in rows)} |",
            "",
            "Rules: a term is added when it first appears; a pull request that renames a term in code, specs or contracts changes this glossary in the same change (the old name stays as deprecated with Replaced by); every 90 days the owner sweeps code names, issues and documents for missing or unused terms; the check refuses a deprecated code-style name (for example BondMaster) in the living planning documents.", "",
@@ -160,19 +163,19 @@ def to_csv(rows):
 
 
 def main():
-    rows = list(csv.DictReader(P(SRC).open(encoding="utf-8")))
+    rows = list(rt.rows(P(SRC)))
     assert list(rows[0].keys()) == COLS, list(rows[0].keys())
     rows = sorted(derive(rows), key=lambda r: r["Term"].lower())
     errs = validate(rows)
-    targets = {SRC: to_csv(rows), OUT: markdown(rows)}
-    stale = [p for p, t in targets.items() if (P(p).read_text(encoding="utf-8") if P(p).exists() else None) != t]
+    targets = {SRC: to_csv(rows), OUT: rt.page({"title": "Glossary", "updatedOn": DAY, "owner": "the Developer", **rt.body_of(markdown(rows), "document")})}
+    stale = [p for p, t in targets.items() if (rt.text(P(p)) if P(p).exists() else None) != t]
     for e in errs:
         print("ERROR", e)
     if "--check" in sys.argv:
         print("glossary:", ("stale: " + ", ".join(stale)) if stale else "current", f"· {len(rows)} terms · {len(errs)} error(s)")
         sys.exit(1 if stale or errs else 0)
     for p in stale:
-        P(p).write_text(targets[p], encoding="utf-8")
+        rt.save(P(p), targets[p])
     print("glossary written:", ", ".join(stale) or "none changed", f"· {len(rows)} terms · {len(errs)} error(s)")
     sys.exit(1 if errs else 0)
 

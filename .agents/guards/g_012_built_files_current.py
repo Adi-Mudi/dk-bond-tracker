@@ -1,5 +1,5 @@
 """G-012: a change to the database design or the requirements leaves no built record stale: the generators'
-own --check runs (AM-002: design/db/verification/config-audit.md was pushed stale)."""
+own --check runs (AM-002: design/db/verification/config-audit.json was pushed stale)."""
 
 import subprocess
 import sys

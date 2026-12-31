@@ -6,9 +6,9 @@
   "standard": "ISO/IEC/IEEE 29148:2018 §5.2.5 (individual) and §5.2.6 (set)",
   "inputs": {
     "prd": "docs/planning/dk_bond_tracker_global_prd_20261130.json",
-    "prd_version": "1.7.0+company-name-colour",
-    "coverage": "design/backend/inputs/coverage.csv",
-    "prd_md5": "23ee4aa440f315348791d39a5396ff37"
+    "prd_version": "1.7.1+owner-without-a-false-signature",
+    "coverage": "design/backend/inputs/coverage.json",
+    "prd_md5": "7873e097a7036f01302b5ee1a879d961"
   },
   "scope": "requirements with coverage status linked or inferred (used by the backend); no-backend and deferred rows are front-end or held",
   "method": {
@@ -17,18 +17,18 @@
     "verifiable": "Given/When/Then acceptance criteria and a check method",
     "traceable": "bound to a test case in the PRD test_bindings (RTM)",
     "conforming": "uses SHALL",
-    "feasible": "maps to at least one contract operation (coverage.csv)",
+    "feasible": "maps to at least one contract operation (coverage.json)",
     "accepted": "requirement status accepted"
   },
   "set_checks": {
-    "complete": "58 of 59 contract operations used by a feature or requirement; getHealth is an engine probe (coverage-report.md)",
-    "consistent": "one conflict found and settled: display date format WL-X4 prevails over design/db/inputs/inputs_baseline.md §10 (inputs.json S2-L3-4.9)",
+    "complete": "58 of 59 contract operations used by a feature or requirement; getHealth is an engine probe (coverage-report.json)",
+    "consistent": "one conflict found and settled: display date format WL-X4 prevails over design/db/inputs/inputs_baseline.json §10 (inputs.json S2-L3-4.9)",
     "bounded": "scope and out-of-scope recorded (inputs.json scope)",
     "affordable": "no running cost; single device (inputs.json S2-L3-4.6)"
   },
   "totals": {
-    "screened": 196,
-    "pass": 149,
+    "screened": 198,
+    "pass": 151,
     "pass-with-note": 47,
     "fail": 0
   },
@@ -1017,7 +1017,7 @@
         "accepted": true
       },
       "result": "pass-with-note",
-      "note": "compound: 3 SHALL clauses in one item (not singular); each clause is clear and testable on its own, so the backend tests each clause separately (id.a, id.b, ...); split proposed to the requirements owner at the next PRD revision"
+      "note": "compound: 4 SHALL clauses in one item (not singular); each clause is clear and testable on its own, so the backend tests each clause separately (id.a, id.b, ...); split proposed to the requirements owner at the next PRD revision"
     },
     {
       "id": "WL-X1",
@@ -1717,6 +1717,23 @@
       "note": ""
     },
     {
+      "id": "DB-R3",
+      "area": "Dashboard",
+      "coverage": "inferred",
+      "operations": "getDashboard",
+      "checks": {
+        "singular": true,
+        "unambiguous": true,
+        "verifiable": true,
+        "traceable": true,
+        "conforming": true,
+        "feasible": true,
+        "accepted": true
+      },
+      "result": "pass",
+      "note": ""
+    },
+    {
       "id": "DB-R4",
       "area": "Dashboard",
       "coverage": "linked",
@@ -2279,6 +2296,23 @@
     },
     {
       "id": "AL-L6",
+      "area": "Alerts",
+      "coverage": "inferred",
+      "operations": "getAlert",
+      "checks": {
+        "singular": true,
+        "unambiguous": true,
+        "verifiable": true,
+        "traceable": true,
+        "conforming": true,
+        "feasible": true,
+        "accepted": true
+      },
+      "result": "pass",
+      "note": ""
+    },
+    {
+      "id": "AL-L7",
       "area": "Alerts",
       "coverage": "inferred",
       "operations": "getAlert",

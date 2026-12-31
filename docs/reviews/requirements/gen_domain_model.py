@@ -1,27 +1,29 @@
 #!/usr/bin/env python3
 """Domain model (requirements checklist 02 documentation, Domain Model).
 
-Writes docs/planning/domain-model.md from the locked database design, so the model and the database cannot drift:
+Writes docs/planning/domain-model.json from the locked database design, so the model and the database cannot drift:
   design/db/erd/logical_erd.json        tables and their subject area (bounded context)
   design/db/schema.sql                  foreign keys and their delete behaviour
-  design/db/dictionary.md               candidate keys (identifiers)
+  design/db/dictionary.json               candidate keys (identifiers)
   design/db/conceptual/glossary.json    one-line definition of every entity
-  design/db/conceptual/conceptual_design.md §12.3 / §12.6   relationship readings, cardinality, aggregates
+  design/db/conceptual/conceptual_design.json §12.3 / §12.6   relationship readings, cardinality, aggregates
 
     python3 -B docs/reviews/requirements/gen_domain_model.py          # write
     python3 -B docs/reviews/requirements/gen_domain_model.py --check  # fail when stale or the diagram is malformed
 """
-import json, re, sys
+import re, sys
 from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "tools/records"))
+import record_text as rt
 
 ROOT = Path(__file__).resolve().parents[3]
 P = lambda p: ROOT / p
-OUT = "docs/planning/domain-model.md"
-VERSION = "0.3.3-dev.3+true-counts"
+OUT = "docs/planning/domain-model.json"
+VERSION = "0.3.3-dev.4+two-more-tables"
 
 AREA_OF_COLOUR = {"#175e7a": "A · Bond reference", "#2f7d4f": "B · Investor positions", "#7a5a17": "C · Notifications",
                   "#5b5b7a": "D · System (app operation)"}
-# Conceptual relationships (conceptual_design.md §12.3), keyed by (child table, parent table).
+# Conceptual relationships (conceptual_design.json §12.3), keyed by (child table, parent table).
 REL = {
     ("instrument_change", "bond_instrument"): ("R1", "Each Instrument Change changes exactly one Bond Instrument; a Bond Instrument may be changed by many.", "0..N : 1..1"),
     ("instrument_change", "data_source"): ("R2", "Each Instrument Change is reported by exactly one Data Source; a Data Source may report many.", "0..N : 1..1"),
@@ -41,28 +43,28 @@ REL = {
     ("source_snapshot", "fetch_run"): ("—", "A Source Snapshot belongs to the Fetch Run that produced it; cleared with it.", "0..N : 1..1"),
     ("market_trade", "market_day"): ("R14", "Each Market Trade is read with exactly one Market Day; a day may have many, one for each bond traded; cleared with its day.", "0..N : 1..1"),
 }
-# Aggregates (conceptual_design.md §12.6): the root owns the lifecycle of its members.
+# Aggregates (conceptual_design.json §12.6): the root owns the lifecycle of its members.
 AGGREGATE = {"watchlist_entry": "bond_position", "holding": "bond_position", "monthly_payment": "bond_position",
              "change_log": "bond_position", "instrument_change": "bond_instrument", "instrument_rating": "bond_instrument", "source_snapshot": "fetch_run",
              "market_trade": "market_day"}
 FACTS_FROM_OUTSIDE = {"issuer_company", "bond_instrument", "instrument_change", "instrument_rating", "source_snapshot", "market_day", "market_trade"}
-VENDORS = [v["vendor"] for v in json.loads(P("contracts/third_party_contract.json").read_text(encoding="utf-8"))["sections"]["1_level_1"]["1_2_vendor_table"]]
+VENDORS = [v["vendor"] for v in rt.load(P("contracts/third_party_contract.json"))["sections"]["1_level_1"]["1_2_vendor_table"]]
 WEBSITES = [v for v in VENDORS if not v.startswith(("Google", "GitHub"))]
 EXTERNAL = [
     ("Bond facts on the data websites", f"the {len(WEBSITES)} data websites in `data_source` ({', '.join(WEBSITES)})", "explicit fetch by the owner (triggerSync); scheduled auto-fetch is coming soon (DBC-H3)", "the app keeps its own merged copy as Bond Instrument; raw replies are kept 1 day as Source Snapshot"),
     ("App releases", "GitHub Releases", "API call by the daily update check (checkUpdates)", "the app keeps only the last check result (Update Check)"),
     ("Google account and Gmail", "Google, under the owner's own account", "OAuth sign-in and Gmail API calls (alert e-mail copy, feedback)", "the app keeps the e-mail address and grant state in App Settings; the mails live in Gmail"),
-    ("Google Drive backup file", "Google Drive (appDataFolder)", "designed (design/security/backup-encryption.md)", "in version 1, switched off until its proofs pass"),
+    ("Google Drive backup file", "Google Drive (appDataFolder)", "designed (design/security/backup-encryption.json)", "in version 1, switched off until its proofs pass"),
 ]
 
 
 def tables():
-    d = json.loads(P("design/db/erd/logical_erd.json").read_text(encoding="utf-8"))
+    d = rt.load(P("design/db/erd/logical_erd.json"))
     return [(t["name"], AREA_OF_COLOUR[t["color"]], (t.get("comment") or "").split(":")[0]) for t in d["tables"]]
 
 
 def foreign_keys():
-    s = P("design/db/schema.sql").read_text(encoding="utf-8")
+    s = rt.text(P("design/db/schema.sql"))
     out = []
     for m in re.finditer(r"CREATE TABLE (\w+) \((.*?)\n\)[^;]*;", s, re.S):
         for fk in re.finditer(r"FOREIGN KEY \((\w+)\) REFERENCES (\w+) \((\w+)\) ON DELETE (\w+)", m.group(2)):
@@ -71,16 +73,16 @@ def foreign_keys():
 
 
 def keys():
-    s = P("design/db/dictionary.md").read_text(encoding="utf-8")
+    s = rt.text(P("design/db/dictionary.json"))
     return {m.group(1): m.group(2) for m in re.finditer(r"^## (\w+)\n.*?\*\*Candidate keys:\*\* (.*?)$", s, re.S | re.M)}
 
 
 def definitions():
-    return json.loads(P("design/db/conceptual/glossary.json").read_text(encoding="utf-8"))["definitions"]
+    return rt.load(P("design/db/conceptual/glossary.json"))["definitions"]
 
 
 def dictionary_rows():
-    s = P("design/db/dictionary.md").read_text(encoding="utf-8")
+    s = rt.text(P("design/db/dictionary.json"))
     cur, rows = None, []
     for line in s.splitlines():
         m = re.match(r"^## (\w+)", line)
@@ -93,20 +95,19 @@ def dictionary_rows():
 
 
 def entity_rows():
-    import csv
-    return {r["entity"]: r for r in csv.DictReader(P("design/db/coverage/entities.csv").open(encoding="utf-8"))}
+    return {r["entity"]: r for r in rt.rows(P("design/db/coverage/entities.json"))}
 
 
 def lifecycles():
-    """Lifecycle states: conceptual §12.2 for the conceptual entities, state-models.md for the system tables."""
+    """Lifecycle states: conceptual §12.2 for the conceptual entities, state-models.json for the system tables."""
     out = {}
-    c = P("design/db/conceptual/conceptual_design.md").read_text(encoding="utf-8")
+    c = rt.text(P("design/db/conceptual/conceptual_design.json"))
     sec = c[c.index("### 12.2"):c.index("### 12.3")]
     for line in sec.splitlines():
         cells = [x.strip() for x in line.strip().strip("|").split("|")]
         if len(cells) == 6 and cells[0] not in ("Entity", "---") and not cells[0].startswith("("):
             out[cells[0].lower().replace(" ", "_")] = cells[4]
-    sm = P("design/db/coverage/state-models.md").read_text(encoding="utf-8")
+    sm = rt.text(P("design/db/coverage/state-models.json"))
     for m in re.finditer(r"^## \d+\. [^(]+\(`(\w+)\.(\w+)`[^:]*: ([^)]+)\)", sm, re.M):
         out.setdefault(m.group(1), m.group(3).strip() + f" (`{m.group(2)}`)")
     return out
@@ -127,9 +128,9 @@ def build():
              "| Reviewers | the Developer as product owner, database designer and back-end lead (one person), with AGY (first) and Kimi (last); AGY and OpenCode until 2026-12-22 |",
              "| Generated | by `docs/reviews/requirements/gen_domain_model.py` from the locked database design — do not edit by hand |",
              "", "## 1. Sources and precedence", "",
-             "The model is generated from the locked database design: the logical diagram `design/db/erd/logical_erd.json`, `design/db/schema.sql`, the data dictionary `design/db/dictionary.md`, the database glossary `design/db/conceptual/glossary.json` and the conceptual design `design/db/conceptual/conceptual_design.md`. "
+             "The model is generated from the locked database design: the logical diagram `design/db/erd/logical_erd.json`, `design/db/schema.sql`, the data dictionary `design/db/dictionary.json`, the database glossary `design/db/conceptual/glossary.json` and the conceptual design `design/db/conceptual/conceptual_design.json`. "
              "The early architecture domain model (`design/architecture/dk_bond_tracker_domain_model_v1.json`, 2026-12-02) is kept only as the recorded input of the database design; where the two differ, this model and the database design win. "
-             "The meaning of every domain term is in `docs/planning/glossary.csv` and in the database glossary.", "",
+             "The meaning of every domain term is in `docs/planning/glossary.json` and in the database glossary.", "",
              "## 2. Bounded contexts and context map", "",
              "One app, one owner, one database on the phone: the four contexts are the subject areas of the locked database design. They share one database and talk only through the engine's services, never by reaching into another context's tables from the screens.", "",
              "| Context | Entities | Who writes |", "|---|---|---|"]
@@ -152,7 +153,7 @@ def build():
               "| Entity | Table | Context | Kind | Definition (what it is) | Identifier · other unique keys |", "|---|---|---|---|---|---|"]
     for t, area, kind in T:
         lines.append(f"| {title(t)} | `{t}` | {area[0]} | {kind} | {D.get(title(t), '—')} | {K.get(t, '—')} |")
-    lines += ["", "**Names across the layers** (from `conceptual_design.md` §10). The database and this model use the entity names above; the contract groups some of them into one resource. The mapping is fixed, but the names are not yet the same in every layer:", "",
+    lines += ["", "**Names across the layers** (from `conceptual_design.json` §10). The database and this model use the entity names above; the contract groups some of them into one resource. The mapping is fixed, but the names are not yet the same in every layer:", "",
               "| Entity | Contract schema | Screens |", "|---|---|---|",
               "| Bond Position + Watchlist Entry (+ Bond Instrument facts) | `bond` with watchState = watching | Watchlist |",
               "| Bond Position + Holding (+ Bond Instrument facts) | `bond` with watchState = holding | Portfolio, holding |",
@@ -189,7 +190,7 @@ def build():
     for e in EXTERNAL:
         lines.append("| " + " | ".join(e) + " |")
     lines += ["", "## 6. Class diagram", "",
-              "Entities with their identifier and foreign keys; the attributes are in the data dictionary (`design/db/dictionary.md`). The full picture of the tables is the DrawDB diagram `design/db/erd/logical_erd.json`.", "",
+              "Entities with their identifier and foreign keys; the attributes are in the data dictionary (`design/db/dictionary.json`). The full picture of the tables is the DrawDB diagram `design/db/erd/logical_erd.json`.", "",
               "```mermaid", "classDiagram"]
     fkcols = {}
     for child, col, parent, _, _ in FK:
@@ -218,7 +219,7 @@ def pass2(T, K):
     L.setdefault("app_settings", "— (one row, changed in place)")
     L.setdefault("source_snapshot", "— (written by a fetch, cleared after 1 day)")
     out = ["## 7. Entity details (pass 2)", "",
-           "Lifecycle states and their allowed transitions are in `design/db/coverage/state-models.md`; no feature may put an entity into a state that is not listed there. Volumes, history and deletion come from `design/db/coverage/entities.csv`.", "",
+           "Lifecycle states and their allowed transitions are in `design/db/coverage/state-models.json`; no feature may put an entity into a state that is not listed there. Volumes, history and deletion come from `design/db/coverage/entities.json`.", "",
            "| Entity | Lifecycle states | Rows at launch → after 12 months (growth driver) | History rule | Optimistic locking | Reference data owner |", "|---|---|---|---|---|---|"]
     for t, _, kind in T:
         e = E[t]
@@ -227,12 +228,12 @@ def pass2(T, K):
         out.append(f"| {title(t)} | {L.get(t, '—')} | {e['rows_at_launch']} → {e['rows_12_months']} ({e['growth_driver']}) | {e['history_level']}: {e['history_reason']} | {lock} | {ref} |")
     out += ["",
             "- **Every entity in a feature spec exists here first.** A feature spec that needs an entity not in this model stops until the model (and the database design) is changed by a change request and approved again.",
-            "- **Identifiers are not guessable.** Every exposed id is a ULID: 26 characters with 80 random bits after the time part, not sequential (`design/db/conventions.md`, ADR-0002; `design/security/security-design.json`). With one owner on one phone there is no other user whose ids could be guessed.",
+            "- **Identifiers are not guessable.** Every exposed id is a ULID: 26 characters with 80 random bits after the time part, not sequential (`design/db/conventions.json`, ADR-0002; `design/security/security-design.json`). With one owner on one phone there is no other user whose ids could be guessed.",
             "- **One editor.** There is one owner; the row version still stops a lost update between two screens or a screen and a background job.",
             "",
             "## 8. Attributes (pass 2)", "",
-            f"All {len(R)} attributes of the {len(T)} entities are listed in the data dictionary `design/db/dictionary.md` (generated from the locked diagrams): name, meaning, domain, SQLite type, required or optional (with what NULL means), key role, foreign key with delete behaviour, default, validity rule (CHECK), privacy class and source element. This model does not copy them; it fixes the shared rules.", "",
-            "**The one shared type list** (`design/db/conventions.md`):", "",
+            f"All {len(R)} attributes of the {len(T)} entities are listed in the data dictionary `design/db/dictionary.json` (generated from the locked diagrams): name, meaning, domain, SQLite type, required or optional (with what NULL means), key role, foreign key with delete behaviour, default, validity rule (CHECK), privacy class and source element. This model does not copy them; it fixes the shared rules.", "",
+            "**The one shared type list** (`design/db/conventions.json`):", "",
             "| Domain | Stored as | Meaning of time / rounding |", "|---|---|---|",
             "| identifier | TEXT, ULID (26 characters) | — |",
             "| code | TEXT, a value of the signed contract's enum | — |",
@@ -251,9 +252,9 @@ def pass2(T, K):
     lim = [x for x in txt if "length(" in x[2][8] and "<=" in x[2][8]]
     out += [f"- **Required or optional:** {req} required, {len(R) - req} optional; every optional attribute says what NULL means.",
             f"- **Size limits:** {len(lim)} of the {len(txt)} text attributes carry a maximum length in their CHECK; the other one, `issuer_company.normalised_name`, is derived from the company name (which has its limit) by the engine. Lists are not stored as columns; each list in the contract has a maximum page size.",
-            "- **Personal data:** every attribute has a privacy class (public, internal, confidential · personal); the classification and its basis are in `design/db/governance/classification.csv`. Personal data: only `app_settings.email_address` (needed by the e-mail alert copy, FEAT-160 / FEAT-233) and the feedback message in `feedback_outbox` (needed by feedback, FEAT-210 / FEAT-235); OAuth tokens and lock secrets live in the Android Keystore, never in the database.",
-            "- **Enumerations:** every code attribute takes the values of the signed contract's enum; all values with their meaning are in `design/db/coverage/code-lists.csv`. A new value needs a contract change request and a database change request.",
-            "- **Derived attributes:** values calculated from others (goal target, months, saved, health, pace; bond tenure; value per unit; totals) are never stored; they are computed at read time (DBC-31), and each has its formula in `design/db/coverage/data-requirements-inventory.csv` (category derived).",
+            "- **Personal data:** every attribute has a privacy class (public, internal, confidential · personal); the classification and its basis are in `design/db/governance/classification.json`. Personal data: only `app_settings.email_address` (needed by the e-mail alert copy, FEAT-160 / FEAT-233) and the feedback message in `feedback_outbox` (needed by feedback, FEAT-210 / FEAT-235); OAuth tokens and lock secrets live in the Android Keystore, never in the database.",
+            "- **Enumerations:** every code attribute takes the values of the signed contract's enum; all values with their meaning are in `design/db/coverage/code-lists.json`. A new value needs a contract change request and a database change request.",
+            "- **Derived attributes:** values calculated from others (goal target, months, saved, health, pace; bond tenure; value per unit; totals) are never stored; they are computed at read time (DBC-31), and each has its formula in `design/db/coverage/data-requirements-inventory.json` (category derived).",
             "- **Audit attributes:** every table that is changed carries `created_at` and `updated_at`; there is one owner, so who changed a row is always the owner and no created-by column is kept (ADR-0007). Change Log, Instrument Change and Source Snapshot are append-only or written once and carry their own time column.",
             "- **Multi-language:** not applicable: English only (HO-FE-04).",
             "- **Validity rules:** every attribute has its rule in the dictionary's CHECK column (format, range, allowed values).",
@@ -264,7 +265,7 @@ def pass2(T, K):
 
 def rule_entities(obj, names):
     found = []
-    objects = re.findall(r"CREATE (?:TRIGGER|UNIQUE INDEX|INDEX|VIEW) (?:IF NOT EXISTS )?(\w+)", P("design/db/schema.sql").read_text(encoding="utf-8"))
+    objects = re.findall(r"CREATE (?:TRIGGER|UNIQUE INDEX|INDEX|VIEW) (?:IF NOT EXISTS )?(\w+)", rt.text(P("design/db/schema.sql")))
     toks = []
     for tok in re.split(r"[ ,]+", obj):
         if "*" in tok:  # a wildcard names several objects: expand it against the schema
@@ -295,12 +296,11 @@ RULE_OWNER = {
 
 
 def pass2_rules(T, E):
-    import csv
     names = [t for t, _, _ in T]
-    rules = list(csv.DictReader(P("design/db/coverage/business-rules.csv").open(encoding="utf-8")))
-    cat = json.loads(P("design/backend/async-jobs/async-catalog.json").read_text(encoding="utf-8"))
+    rules = list(rt.rows(P("design/db/coverage/business-rules.json")))
+    cat = rt.load(P("design/backend/async-jobs/async-catalog.json"))
     out = ["## 9. Invariants (pass 2)", "",
-           f"The {len(rules)} business rules of the locked database design (`design/db/coverage/business-rules.csv`) are the invariants. Each is a plain, testable statement with its own tests; it belongs to the entity whose database object enforces it (two or more entities = the relationship between them).", "",
+           f"The {len(rules)} business rules of the locked database design (`design/db/coverage/business-rules.json`) are the invariants. Each is a plain, testable statement with its own tests; it belongs to the entity whose database object enforces it (two or more entities = the relationship between them).", "",
            "| Rule | Invariant | Belongs to | Enforced in | Database object | Tests | Source |", "|---|---|---|---|---|---|---|"]
     for r in rules:
         ents = rule_entities(r["database_object"], names)
@@ -309,7 +309,7 @@ def pass2_rules(T, E):
         out.append(f"| {r['rule_id']} | {r['statement']} | {owner} | {r['enforcement_point']} | `{r['database_object']}` | {r['test_ids'] or '—'} | {r['source_requirements']} |")
     both = sum(1 for r in rules if "both" in r["enforcement_point"] or "+" in r["enforcement_point"])
     import yaml
-    spec = yaml.safe_load(P("contracts/openapi.yaml").read_text(encoding="utf-8"))
+    spec = yaml.safe_load(rt.text(P("contracts/openapi.yaml")))
     opers = [o for v in spec["paths"].values() for o in v.values() if isinstance(o, dict) and "operationId" in o]
     cited = sum(1 for o in opers if re.search(r"\bB\d{1,2}\b|DBC-\d+", str(o)))
     out += ["",
@@ -335,7 +335,7 @@ def pass2_rules(T, E):
         e = E[t]
         out.append(f"| {title(t)} | {e['deletion_type']} | {e['retention']} | {e['end_of_retention_action']} | {e['children_on_delete']} |")
     out += ["",
-            "Personal data (`design/db/governance/retention-and-erasure.md`): the e-mail address is kept until the owner clears it or uninstalls the app; switching e-mail alerts off only stops the sending (consent withdrawn), it does not delete the address. A feedback message is deleted from the database after a successful send. The owner erases everything else by removing records or uninstalling the app (inputs §9).",
+            "Personal data (`design/db/governance/retention-and-erasure.json`): the e-mail address is kept until the owner clears it or uninstalls the app; switching e-mail alerts off only stops the sending (consent withdrawn), it does not delete the address. A feedback message is deleted from the database after a successful send. The owner erases everything else by removing records or uninstalling the app (inputs §9).",
             "",
             "## 13. Change log", "",
             "| Version | Date | Change | Change request |", "|---|---|---|---|",
@@ -366,13 +366,13 @@ def check_diagram(text, names):
 def main():
     text, names, FK = build()
     errs = check_diagram(text, names)
-    old = P(OUT).read_text(encoding="utf-8") if P(OUT).exists() else None
+    old = rt.text(P(OUT)) if P(OUT).exists() else None
     for e in errs:
         print("ERROR", e)
     if "--check" in sys.argv:
         print("domain model:", "stale" if text != old else "current", f"· {len(names)} entities · {len(FK)} relationships · {len(errs)} error(s)")
         sys.exit(1 if text != old or errs else 0)
-    P(OUT).write_text(text, encoding="utf-8")
+    rt.save(P(OUT), text)
     print("domain model written", f"· {len(names)} entities · {len(FK)} relationships · {len(errs)} error(s)")
     sys.exit(1 if errs else 0)
 

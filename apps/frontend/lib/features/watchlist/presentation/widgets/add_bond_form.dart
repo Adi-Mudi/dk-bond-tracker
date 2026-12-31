@@ -1,9 +1,9 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:app/core/theme/app_theme.dart';
+import 'package:app/core/utils/state.dart';
 import 'package:app/core/widgets/app_card.dart';
 import 'package:app/core/widgets/app_text_field.dart';
 import 'package:app/core/widgets/jump_to.dart';
@@ -39,7 +39,7 @@ import 'package:app/features/watchlist/presentation/widgets/save_bar.dart';
 import 'package:app/features/watchlist/presentation/widgets/target_fields.dart';
 import 'package:app/l10n/app_localizations.dart';
 
-class AddBondForm extends ConsumerWidget {
+class AddBondForm extends ReadingWidget {
   const AddBondForm({
     required this.isin,
     required this.isinFocus,
@@ -81,7 +81,7 @@ class AddBondForm extends ConsumerWidget {
   bool _isKnown(LookupView view, OwnEdits edits) =>
       _answered.contains(view.stage) && edits.isin == cleanIsin(isin.text);
 
-  BondForm? _bondForm(WidgetRef ref) {
+  BondForm? _bondForm(StateReader ref) {
     final view = ref.read(isinLookupProvider);
     final edits = ref.read(ownValuesProvider);
     if (!_isKnown(view, edits) || view.isTooOld(ref.read(nowProvider)())) {
@@ -95,7 +95,7 @@ class AddBondForm extends ConsumerWidget {
     );
   }
 
-  void _fetch(WidgetRef ref) {
+  void _fetch(StateReader ref) {
     if (!ref.read(isinLookupProvider).canFetch) return;
     final wanted = cleanIsin(isin.text);
     if (hasIsinForm(wanted)) {
@@ -109,7 +109,7 @@ class AddBondForm extends ConsumerWidget {
     ref.read(isinLookupProvider.notifier).fetch(wanted).ignore();
   }
 
-  void _use(WidgetRef ref, String chosen) {
+  void _use(StateReader ref, String chosen) {
     if (chosen != cleanIsin(isin.text)) {
       isin.text = chosen;
       ref.read(isinLookupProvider.notifier).edited(chosen);
@@ -137,7 +137,7 @@ class AddBondForm extends ConsumerWidget {
       };
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context, StateReader ref) {
     final companies =
         ref.watch(bondCompaniesProvider).value ?? BondCompanies.none;
     final bonds = ref.watch(companyBondsProvider).value ?? CompanyBonds.none;
@@ -150,7 +150,7 @@ class AddBondForm extends ConsumerWidget {
 
   Widget _form(
     BuildContext context,
-    WidgetRef ref,
+    StateReader ref,
     BondCompanies companies,
     LiveIsin live,
   ) {

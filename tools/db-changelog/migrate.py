@@ -22,7 +22,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 CHANGELOG = os.path.join(HERE, "..", "..", "db", "on-device")
 APP_ID = 1145848404          # 0x444B4254 'DKBT'
 MIN_SQLITE = (3, 37, 0)
-BUSY_MS = 5000
+BUSY = "PRAGMA busy_timeout = 5000"
 DAMAGED = "database file is damaged; restore from the Google Drive backup"
 
 class MigrationError(RuntimeError):
@@ -45,12 +45,15 @@ def _header(conn):
         raise MigrationError(f"{DAMAGED} ({e})") from e
     return app_id, current, empty
 
+def _released(files):
+    return "\n".join(_read(f) for f in files)
+
 def migrate(conn, changelog=CHANGELOG):
     """Bring an open connection up to the latest schema version. Returns (from_version, to_version)."""
     if sqlite3.sqlite_version_info < MIN_SQLITE:
         raise MigrationError(f"SQLite {sqlite3.sqlite_version} is too old; 3.37.0 or newer is required")
     conn.isolation_level = None                       # we control transactions ourselves
-    conn.execute(f"PRAGMA busy_timeout = {BUSY_MS}")
+    conn.execute(BUSY)
     app_id, current, empty = _header(conn)
     is_new = app_id == 0 and current == 0 and empty
     if not is_new and app_id != APP_ID:
@@ -70,7 +73,7 @@ def migrate(conn, changelog=CHANGELOG):
         if is_new:
             for f in notx:
                 conn.executescript(_read(f))
-        body = "\n".join(_read(f) for f in files if not f.endswith("_notx.sql"))
+        body = _released(f for f in files if not f.endswith("_notx.sql"))
         try:
             conn.executescript("BEGIN IMMEDIATE;\n" + body)
             if conn.execute("PRAGMA user_version").fetchone()[0] != v:

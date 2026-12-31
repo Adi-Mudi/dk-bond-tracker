@@ -4,7 +4,7 @@
  "date": "2026-12-26",
  "by": "Claude, for the Developer (PROVISIONAL)",
  "feature": "FEAT-237, FEAT-240",
- "decision": "design/db/adr/0016-the-rating-of-every-agency.md; the Developer, 2026-12-26: the facts are stored at Fetch, and any step down of one agency is Danger",
+ "decision": "design/db/adr/0016-the-rating-of-every-agency.json; the Developer, 2026-12-26: the facts are stored at Fetch, and any step down of one agency is Danger",
  "contract_change": "CR-API-24 (contract 0.7.0)",
  "risk": "high: bond_instrument is rebuilt; a checked copy of the file and free space of 3 times its size, with its write-ahead log, are needed first",
  "changes": [
@@ -14,7 +14,7 @@
   },
   {
    "what": "instrument_change stays as in version 1: the columns rating_agency and rated_on and the key uq_instrument_change_2 of the first form go again, because a rating has no history row; its sentences are its history (audits E44 to E47, decision of t2cx)",
-   "where": "db/on-device/v003/010_all_ratings.sql, db/on-device/v003/030_triggers.sql, design/db/erd/, design/db/schema.sql, design/db/physical/index-list.md"
+   "where": "db/on-device/v003/010_all_ratings.sql, db/on-device/v003/030_triggers.sql, design/db/erd/, design/db/schema.sql, design/db/physical/index-list.json"
   },
   {
    "what": "DBC-41: every rating sentence of every website is stored; DBC-29 (3): each agency is compared with itself (built with FEAT-240)",
@@ -26,7 +26,7 @@
   },
   {
    "what": "how long the copies of an upgrade stay, and the free space it needs",
-   "where": "design/db/migration-plan.md, design/db/governance/retention-and-erasure.md, design/db/operations/runbooks.md"
+   "where": "design/db/migration-plan.json, design/db/governance/retention-and-erasure.json, design/db/operations/runbooks.json"
   },
   {
    "what": "sync owns the table instrument_rating (18 tables); lock record s3-layers and the evidence manifest refreshed in place, PROVISIONAL",
@@ -38,7 +38,7 @@
   },
   {
    "what": "the file after 10 years: 48.6 MB instead of 12.2 MB (estimate, 404 bytes × 90,000 rows)",
-   "where": "design/db/inputs/inputs_baseline.md, design/db/physical/P5_storage_security.md, design/db/physical/P8_measured_baseline.md, design/db/operations/topology.md, design/db/schema-lock.md"
+   "where": "design/db/inputs/inputs_baseline.json, design/db/physical/P5_storage_security.json, design/db/physical/P8_measured_baseline.json, design/db/operations/topology.json, design/db/schema-lock.json"
   }
  ],
  "why_no_new_version": "not applicable: this is version 3; versions 1 and 2 are not changed",

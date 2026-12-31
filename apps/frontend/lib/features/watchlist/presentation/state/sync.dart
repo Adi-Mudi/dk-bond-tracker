@@ -1,15 +1,16 @@
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:app/core/router/app_router.dart';
+import 'package:app/core/utils/state.dart';
 import 'package:app/core/widgets/frame_state.dart';
 import 'package:app/features/watchlist/data/repositories/watchlist_store.dart';
 import 'package:app/features/watchlist/domain/repositories/watchlist_repository.dart';
 import 'package:app/features/watchlist/presentation/state/bond_numbers.dart';
 import 'package:app/features/watchlist/presentation/state/isin_lookup.dart';
 import 'package:app/features/watchlist/presentation/state/ledger.dart';
+import 'package:app/features/watchlist/presentation/state/nse_days.dart';
 import 'package:app/features/watchlist/presentation/state/watchlist_view.dart';
 
 @immutable
@@ -33,7 +34,7 @@ class SyncView {
   final int left;
 }
 
-class SyncController extends Notifier<SyncView> {
+class SyncController extends Store<SyncView> {
   Timer? _minute;
   Timer? _second;
   DateTime? _last;
@@ -116,6 +117,7 @@ class SyncController extends Notifier<SyncView> {
     ref
       ..invalidate(savedBondProvider)
       ..invalidate(liquidityProvider);
+    ref.read(nseDaysProvider.notifier).look().ignore();
     await ref.read(ledgerProvider.notifier).read();
   }
 
@@ -141,7 +143,7 @@ class SyncController extends Notifier<SyncView> {
   );
 }
 
-final syncProvider = NotifierProvider<SyncController, SyncView>(
+final syncProvider = StoreProvider<SyncController, SyncView>(
   SyncController.new,
 );
 
@@ -149,10 +151,11 @@ class WatchlistSync implements SyncAction {
   const WatchlistSync();
 
   @override
-  void start(WidgetRef ref) => ref.read(syncProvider.notifier).start().ignore();
+  void start(StateReader ref) =>
+      ref.read(syncProvider.notifier).start().ignore();
 
   @override
-  void follow(WidgetRef ref) => ref
+  void follow(StateReader ref) => ref
     ..listen(syncProvider, (_, _) {})
     ..listen(ledgerProvider, (_, _) {});
 }

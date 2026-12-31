@@ -1,10 +1,9 @@
 import 'dart:math';
 
-import 'package:flutter_riverpod/flutter_riverpod.dart';
-
 import 'package:app/core/network/api_client.dart';
 import 'package:app/core/network/generated/engine_api.dart'
     hide Liquidity, OwnValues, PayoutPlan;
+import 'package:app/core/utils/state.dart';
 import 'package:app/features/watchlist/data/repositories/engine_words.dart';
 import 'package:app/features/watchlist/domain/entities/liquidity.dart'
     show Liquidity;
@@ -349,18 +348,28 @@ class WatchlistStore implements WatchlistRepository {
     );
   });
 
+  @override
+  Future<NseDays> nseDays() => _read(() async {
+    final now = (await _api.getSyncState()).value;
+    return (
+      reading: now.nseReading,
+      silent: now.nseSilent,
+      latest: dayOf(now.latestTradingDay),
+    );
+  });
+
   static SyncFailed _failure(SyncResult now) => SyncFailed(
     offline: now.failure == SyncResultFailure.noInternet,
     wait: now.waitSeconds,
   );
 }
 
-final watchlistRepositoryProvider = Provider<WatchlistRepository>(
+final watchlistRepositoryProvider = SharedProvider<WatchlistRepository>(
   (ref) => WatchlistStore(ref.watch(apiProvider)),
 );
 
 /// The key of one write; a repeat with the same key stores nothing twice.
-final newKeyProvider = Provider<String Function()>(
+final newKeyProvider = SharedProvider<String Function()>(
   (ref) =>
       () => randomKey(Random.secure()),
 );

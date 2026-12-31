@@ -1,0 +1,350 @@
+{
+ "id": "documents-check",
+ "title": "What check_documents.py compares: programs that write documents, links and vague words",
+ "version": "0.1.0",
+ "versionStage": "dev.12",
+ "versionNote": "owner-without-a-false-signature",
+ "status": "in use",
+ "owner": "Claude (tech lead)",
+ "updatedOn": "2026-12-31",
+ "rule": "Every program that writes a file of the project stands here, or tools/records/check_documents.py fails. 'compared': it has its own compare mode, the words behind it are its arguments. 'built_again': it is run, its files are compared with the ones of the project, and the old files are put back. 'not_compared': the reason why a second run says nothing.",
+ "programs": {
+  "compared": {
+   ".agents/settings/gen_tool_settings.py": "--check",
+   "config/scripts/check_contract_lists.py": "",
+   "config/scripts/gen_api_client.py": "--check",
+   "config/scripts/gen_app_settings.py": "--check",
+   "config/scripts/gen_layer_rules.py": "--check",
+   "config/scripts/gen_request_checks.py": "--check",
+   "config/scripts/gen_theme.py": "--check",
+   "docs/reviews/contract-design/gen_method_contracts.py": "--check",
+   "docs/reviews/fe-design/make_navigation.py": "--check",
+   "docs/reviews/requirements/check_feature_specs.py": "",
+   "docs/reviews/requirements/gen_domain_model.py": "--check",
+   "docs/reviews/requirements/gen_glossary.py": "--check",
+   "docs/reviews/requirements/gen_handoff_files.py": "--check",
+   "docs/reviews/requirements/gen_interface_sections.py": "--check",
+   "docs/reviews/requirements/gen_nfr_requirements.py": "--check",
+   "docs/reviews/requirements/gen_security_requirements.py": "--check",
+   "docs/reviews/requirements/gen_traceability.py": "--check",
+   "tools/be-design/gen_coverage.py": "--check",
+   "tools/be-design/gen_data_access_notes.py": "--check",
+   "tools/be-design/gen_evidence_manifest.py": "--check",
+   "tools/be-design/gen_plans.py": "--check",
+   "tools/be-design/gen_query_index_map.py": "--check",
+   "tools/be-design/gen_settings.py": "--check",
+   "tools/be-design/gen_stage_tracker.py": "--check",
+   "tools/be-design/gen_verification_trace.py": "--check",
+   "tools/be-design/screen_requirements.py": "--check",
+   "tools/build-plan/kit_audit.py": "check",
+   "tools/db-changelog/build_changelog.py": "--check",
+   "tools/db-design/config_audit.py": "--check",
+   "tools/db-design/gen_coverage.py": "--check",
+   "tools/db-design/gen_docs.py": "--check",
+   "tools/db-design/gen_locks.py": "--check",
+   "tools/records/document_list.py": "--check",
+   "tools/records/page_record.py": "build --check",
+   "tools/records/record_text.py": "pages --check",
+   "tools/stack/gen_decisions.py": "--check",
+   "tools/stack/gen_library_marks.py": "--check",
+   "tools/stack/gen_library_options.py": "--check",
+   "tools/stack/gen_part_pages.py": "--check",
+   "tools/standards-register/gen_register.py": "--check",
+   "tools/versioning/check_locks.py": ""
+  },
+  "built_again": {
+   "docs/reviews/fe-design/make_report.py": {
+    "arguments": "",
+    "writes": [
+     "docs/planning/front-end-gaps-report.html",
+     "docs/reviews/post-v1/checkpoints.json"
+    ]
+   },
+   "tools/db-physical/gen_ddl.py": {
+    "arguments": "design/db/erd/physical_erd.json tmp/built-again.sql",
+    "writes": [],
+    "stands_in": "design/db/schema.sql",
+    "but": "PRAGMA foreign_keys = ON"
+   },
+   "tools/db-physical/gen_triggers.py": {
+    "arguments": "design/db/erd/physical_erd.json design/db/physical/P2_triggers.sql",
+    "writes": [
+     "design/db/physical/P2_triggers.sql"
+    ]
+   },
+   "tools/stack/update_lock.py": {
+    "arguments": "",
+    "writes": [
+     "docs/stack/lock-record.json"
+    ]
+   }
+  },
+  "not_compared": {
+   "config/scripts/complete_sbom.py": "writes the parts list of a release, not of the project",
+   "config/scripts/gen_bond_companies.py": "reads the list of NSDL, which changes every day; the date stands in the file",
+   "config/scripts/gen_change_links.py": "reads GitHub; the weekly job runs it with --late",
+   "config/scripts/make_notice.py": "writes the licence file of a release from the built app",
+   "config/scripts/pack_engine.py": "writes the engine for the app into the build folder, which is in no commit; its check reads the finished app",
+   "config/scripts/source_check.py": "writes what the real websites answer on that day",
+   "config/scripts/strength_test.py": "changes code for a moment to see whether a test fails, and puts it back",
+   "docs/reviews/requirements/gen_feature_spec.py": "writes the first outline of a new spec; check_feature_specs.py compares every written spec with its sources",
+   "docs/reviews/fe-design/scan_screens.py": "prints what a browser measures; its files are gone when it ends",
+   "tools/db-physical/p8_measure.py": "measures times on one computer; the record has its date",
+   "tools/records/convert.py": "moved the old records into JSON; nothing is left to move",
+   "tools/structure/check_structure.py": "writes only to the screen",
+   "tools/versioning/robot.py": "brings the files that release.py wrote into feat by a pull request; it makes no text of its own",
+   "tools/versioning/release.py": "writes the version of a release; its --self-test runs in version-check",
+   "config/scripts/check_red_first.py": "writes only one line into the clean copy that is gone after the run",
+   "config/scripts/check_supply_chain.py": "only reads; its daily job writes what is given up into the page of the run on GitHub",
+   "config/scripts/given_up.py": "only reads the registries and GitHub; check_supply_chain.py writes the list where its caller names a file",
+   "config/scripts/check_contract_rules.py": "writes its planted mistakes into a folder that is gone after the run",
+   "config/scripts/check_product_audit.py": "--begin writes an empty record that a tester fills in; --gate and --records only read",
+   "config/scripts/check_origin.py": "reads who signs each package on the internet; without --write it compares its lists, in the job supply-chain",
+   "config/scripts/check_coverage.py": "writes the result of a test run, not a file of the project",
+   "config/scripts/check_records.py": "writes a page only where --write names one; without it, it compares",
+   "design/architecture/adr/check_adrs.py": "only reads; it makes an old text into a record in memory to compare it",
+   "tools/records/check_documents.py": "puts the files back that it had another program write",
+   "config/scripts/pack_engine.py": "packs the engine for the app; its mode check looks into the finished app"
+  }
+ },
+ "paths_that_may_be_gone": [
+  {
+   "document": "^docs/restructure/",
+   "path": ".",
+   "why": "tells where each folder stood before 2026-12-21"
+  },
+  {
+   "document": "^CHANGELOG\\.md$",
+   "path": ".",
+   "why": "tells what was there at each release"
+  },
+  {
+   "document": "^docs/adr/0001-|^docs/specs/README\\.md$|^docs/build/build-plan\\.json$",
+   "path": "^(apps/frontend/(web|store)|tests/characterization|docs/migration|docs/archive/specs|docs/build/iterations|docs/build/iteration-log\\.json|config/settings/flags)",
+   "why": "a folder or file that the text says is not used, or comes with its first content"
+  },
+  {
+   "document": "^AGENTS\\.md$|^\\.agents/skills/",
+   "path": "^docs/waydroid_headless_runbook\\.json$",
+   "why": "the text says that it is gone and must not come back"
+  },
+  {
+   "document": "^README\\.md$",
+   "path": "^apps/frontend/build/",
+   "why": "the build makes it"
+  },
+  {
+   "document": ".",
+   "path": "NN|\\.\\.",
+   "why": "a form for many files, not one file"
+  },
+  {
+   "document": "^(contracts|design)/|^docs/planning/traceability-matrix\\.json$",
+   "path": "^apps/backend/src/(features/(about|backup|dashboard|feedback|goals|oauth|portfolio|search|settings)/(controller|service|gateway)\\.py|shared/integrations/google\\.py)$",
+   "why": "planned: the file comes with the first feature of that page (docs/build/feature-order.json)"
+  },
+  {
+   "document": "^(contracts|design)/",
+   "path": "^apps/backend/src/(features/maintenance/jobs|shared/build_info)\\.py$|^apps/backend/tests/shared/test_logging\\.py$|^design/backend/caches\\.json$",
+   "why": "designed and not built: the engine of today has shared/jobs.py for the work after a tap and keeps no cache list; main tab 5 compares the design with the code"
+  },
+  {
+   "document": "^docs/release_note_template\\.json$",
+   "path": "^docs/user/reference/known-issues\\.md$",
+   "why": "planned in docs/planning/user-docs-plan.json, question Q8"
+  },
+  {
+   "document": "^(CONTRIBUTING\\.md|config/scripts/README\\.md|docs/release/RELEASING\\.json)$",
+   "path": "^docs/release/product-audits$",
+   "why": "planned: the first record comes before the next version for the phone (config/scripts/check_product_audit.py --begin)"
+  },
+  {
+   "document": "^docs/build/(features/FEAT-(009|236|242)/|change-rules\\.json$|step2-checklist-status\\.json$)",
+   "path": "^docs/build/(definition-of-(ready|done)|story-map)\\.json$|^docs/contracts/review-checklist\\.json$|^design/(backend/caches|tools)\\.json$|^docs/security/access\\.json$",
+   "why": "the record says that this file of the kit does not exist here, and what stands in its place"
+  },
+  {
+   "document": "^docs/reviews/db-design/batch01_(r2_)?agy\\.json$",
+   "path": "^design/db/(overview_gate|inputs|schema_lock)\\.md$|^design/db/coverage/input_register\\.csv$",
+   "why": "an auditor proposed the file; it was never made"
+  },
+  {
+   "document": "^docs/reviews/requirements/documentation-batch18\\.json$",
+   "path": "^docs/user/README\\.md$",
+   "why": "the finding says that this path was wrong"
+  },
+  {
+   "document": "^docs/reviews/kit-audit/",
+   "path": ".",
+   "why": "each answer names the commit it was given at; tools/build-plan/kit_audit.py check compares its proof there"
+  },
+  {
+   "document": "^contracts/(openapi\\.yaml|schemas/backup\\.json)$",
+   "path": "^design/security/backup-encryption\\.md$",
+   "why": "the contract is not touched before main tab 5 (PM, 2026-12-30); the file is design/security/backup-encryption.json today"
+  }
+ ],
+ "addresses_left_out": [
+  {
+   "address": "^https?://(127\\.0\\.0\\.1|localhost|api$|dk-bond-tracker\\.local)",
+   "why": "the phone itself, this computer, or a name that is no website"
+  },
+  {
+   "address": "^https?://([a-z0-9-]+\\.)*googleapis\\.com",
+   "why": "a place for programs with a login, not a page"
+  },
+  {
+   "address": "^https?://(api\\.github\\.com|github\\.com/dk-bond-tracker)/",
+   "why": "a place for programs, or an example"
+  },
+  {
+   "address": "^https?://github\\.com/Adi-Mudi/",
+   "why": "our own issues and pull requests; the project is not open to everybody"
+  },
+  {
+   "address": "^https?://([a-z0-9-]+\\.)*(nsdl\\.com|indiaratings\\.co\\.in|indiabonds\\.com|ezbond\\.in|cdslindia\\.com|nseindia\\.(in|com)|crisilratings\\.com|icra\\.in|acuite\\.in|rbi\\.org\\.in|gripinvest\\.in|goldenpi\\.com|bseindia\\.com|careratings\\.com|sebi\\.gov\\.in|bondcentral\\.in|zerodha\\.com)",
+   "why": "the websites that the app reads; the job for the sources asks them, seldom and politely"
+  }
+ ],
+ "vague_words": [
+  "fast",
+  "easy",
+  "easily",
+  "user-friendly",
+  "user friendly",
+  "appropriate",
+  "appropriately",
+  "adequate",
+  "adequately",
+  "reasonable",
+  "reasonably",
+  "as needed",
+  "if possible",
+  "etc",
+  "and/or",
+  "tbd",
+  "tbc",
+  "robust",
+  "seamless",
+  "seamlessly",
+  "intuitive",
+  "intuitively",
+  "quickly",
+  "simply",
+  "flexible",
+  "efficient",
+  "efficiently",
+  "where possible",
+  "as appropriate",
+  "to be decided",
+  "to be determined",
+  "and so on",
+  "sufficient",
+  "sufficiently",
+  "as soon as possible",
+  "various"
+ ],
+ "not_vague_here": [
+  {
+   "document": ".",
+   "words": "fail(s|ed|ing)?[- ]fast|fast-forward|fast[- ](tier|gate|part|follow|burn)|FAST->SLOW|[Hh]ow (fast|easily)|no TBD|[\"'\\\\]+(fast|etc\\.)[\"'\\\\]+",
+   "why": "a term with one meaning, a question that the next words answer, or the vague word itself is meant"
+  },
+  {
+   "document": "^docs/build/step\\d-checklist-status\\.json$",
+   "words": "CONFIG FAILS FAST|SHARED CODE EASY TO FIND|FAST CHECKS FIRST",
+   "why": "names of checklist points, written by the kit"
+  },
+  {
+   "document": "^(CHANGELOG\\.md|contracts/CHANGELOG\\.md|contracts/changelog\\.json|docs/reviews/fe-design/developer-list\\.json)$",
+   "words": "(?i)\\b(easy|easily|TBD|etc)\\b",
+   "why": "tells what was said and done on a day"
+  },
+  {
+   "document": "^docs/specs/README\\.md$",
+   "words": "for example fast, easy, user-friendly, appropriate, etc\\., TBD",
+   "why": "the list of the forbidden words"
+  },
+  {
+   "document": "^AGENTS\\.md$",
+   "words": "\\(fast\\) and \\*\\*Kimi",
+   "why": "compares two auditors; the next word says slow"
+  },
+  {
+   "document": "^design/backend/layers/three-layer-rules\\.json$",
+   "words": "scan of every record for fast",
+   "why": "names the words that the scan looks for"
+  },
+  {
+   "document": ".",
+   "words": "(?i)(no (open )?|0 |real |explicit |grep |REAL \\()TBD( or TBC|/TBC)?|TBD or TBC|numbers left TBD|missing criteria, TBD|TBD in the domain model|missing_acceptance_criteria\\nTBD|VAGUE list",
+   "why": "the word itself is meant: the check that none is left"
+  },
+  {
+   "document": "^docs/reviews/",
+   "words": "HOW FAST( IS FAST ENOUGH)?|WEBHOOK FAST ACK|no slash and no 'and/or'|vague words \\(fast, easy, user-friendly, appropriate\\)|Checked absent: [^\\n]*",
+   "why": "names of checklist points, or the list of the words that were looked for"
+  },
+  {
+   "document": "^docs/reviews/",
+   "words": "\\(status, payout type, payout cycle, etc\\.\\)",
+   "why": "the old words of a repair that took them out"
+  },
+  {
+   "document": "^design/backend/layers/three-layer-rules\\.json$",
+   "words": "highly available / quickly",
+   "why": "the list of the words that the scan looks for"
+  },
+  {
+   "document": "^docs/adr/001-",
+   "words": "layout to be decided and recorded",
+   "why": "says that a decision comes first; it is the decision"
+  },
+  {
+   "document": "^design/db/governance/retention-and-erasure\\.json$",
+   "words": "to be decided with FEAT-241",
+   "why": "names the feature and its task (issue 534) that decide it"
+  },
+  {
+   "document": "^design/deployment/deployment-design\\.json$|^docs/reviews/deploy-design/batch05-rollout\\.json$",
+   "words": "flexible only|\\(flexible; no",
+   "why": "the name of Google Play for an update that the owner may put off"
+  },
+  {
+   "document": "^design/architecture/system-architecture-overview\\.html$",
+   "words": ">(very )?fast</option>",
+   "why": "a speed of the drawing, to choose on the page"
+  },
+  {
+   "document": "^docs/planning/front-end-gaps-report\\.html$",
+   "words": "(?i)\\b(easy|easily)\\b",
+   "why": "built from developer-list.json, which tells what was said on a day"
+  },
+  {
+   "document": "\\.yml$",
+   "words": "/etc/",
+   "why": "a folder of Linux"
+  }
+ ],
+ "forbidden_in_a_spec_too": {
+  "words": [
+   "slow",
+   "simple",
+   "some",
+   "several",
+   "many",
+   "normally",
+   "usually",
+   "should",
+   "may"
+  ],
+  "why": "in the rule of a feature they leave open what is asked; in a report they are plain words. docs/reviews/requirements/check_feature_specs.py reads both lists"
+ },
+ "vague_and_open": [
+  {
+   "document": "^docs/planning/frontend_component_upgrade_psrs_20261115\\.json$",
+   "words": "instead of disabled where possible",
+   "why": "nothing in Git says at which buttons it was not possible"
+  }
+ ]
+}

@@ -1,32 +1,67 @@
-# The update bot. A new version waits 7 days before it is offered, so a harmful release is noticed first; security fixes do not wait.
-# Paused until the full audit is finished; the limit goes then.
+# The update robot. Once a month it offers new versions: the small ones of a kind together, each big one alone.
+# A new version waits 7 days before it is offered, so a harmful release is noticed first. Our own lists (stack register, lock files,
+# checksums, the reason in docs/stack/library-changes.json) are changed by a helper in the same pull request: until then its checks are red.
+# Security fixes come only when "Dependabot security updates" is on in the settings of GitHub; the daily search looks for weak parts too.
 version: 2
 updates:
   - package-ecosystem: pip
     directory: /apps/backend
     schedule: {interval: monthly}
-    open-pull-requests-limit: 0
+    open-pull-requests-limit: 5
     cooldown: {default-days: 7}
     commit-message: {prefix: build}
-    groups: {python: {patterns: ['*']}}
+    groups:
+      python:
+        patterns: ['*']
+        update-types: [minor, patch]
+    # these come with another part (httpx, flask) and follow its version; alone they cannot be used. The three words keep repairs of weak parts open
+    ignore:
+      - {dependency-name: anyio, update-types: ['version-update:semver-major', 'version-update:semver-minor', 'version-update:semver-patch']}
+      - {dependency-name: blinker, update-types: ['version-update:semver-major', 'version-update:semver-minor', 'version-update:semver-patch']}
+      - {dependency-name: click, update-types: ['version-update:semver-major', 'version-update:semver-minor', 'version-update:semver-patch']}
+      - {dependency-name: h11, update-types: ['version-update:semver-major', 'version-update:semver-minor', 'version-update:semver-patch']}
+      - {dependency-name: httpcore, update-types: ['version-update:semver-major', 'version-update:semver-minor', 'version-update:semver-patch']}
+      - {dependency-name: idna, update-types: ['version-update:semver-major', 'version-update:semver-minor', 'version-update:semver-patch']}
+      - {dependency-name: itsdangerous, update-types: ['version-update:semver-major', 'version-update:semver-minor', 'version-update:semver-patch']}
+      - {dependency-name: jinja2, update-types: ['version-update:semver-major', 'version-update:semver-minor', 'version-update:semver-patch']}
+      - {dependency-name: markupsafe, update-types: ['version-update:semver-major', 'version-update:semver-minor', 'version-update:semver-patch']}
+      - {dependency-name: typing-extensions, update-types: ['version-update:semver-major', 'version-update:semver-minor', 'version-update:semver-patch']}
   - package-ecosystem: pub
     directory: /apps/frontend
     schedule: {interval: monthly}
-    open-pull-requests-limit: 0
+    open-pull-requests-limit: 5
     cooldown: {default-days: 7}
     commit-message: {prefix: build}
-    groups: {flutter: {patterns: ['*']}}
+    groups:
+      flutter:
+        patterns: ['*']
+        exclude-patterns:
+          - serious_python
+        update-types: [minor, patch]
+    # Flutter itself sets the version of intl; the three words keep repairs of weak parts open
+    ignore:
+      - {dependency-name: intl, update-types: ['version-update:semver-major', 'version-update:semver-minor', 'version-update:semver-patch']}
   - package-ecosystem: gradle
     directory: /apps/frontend/android
     schedule: {interval: monthly}
-    open-pull-requests-limit: 0
+    open-pull-requests-limit: 5
     cooldown: {default-days: 7}
     commit-message: {prefix: build}
-    groups: {android: {patterns: ['*']}}
+    groups:
+      android:
+        patterns: ['*']
+        exclude-patterns:
+          - com.android.application
+          - org.jetbrains.kotlin.android
+          - gradle-wrapper
+        update-types: [minor, patch]
   - package-ecosystem: github-actions
     directory: /
     schedule: {interval: monthly}
-    open-pull-requests-limit: 0
+    open-pull-requests-limit: 5
     cooldown: {default-days: 7}
     commit-message: {prefix: ci}
-    groups: {actions: {patterns: ['*']}}
+    groups:
+      actions:
+        patterns: ['*']
+        update-types: [minor, patch]

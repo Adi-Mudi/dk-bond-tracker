@@ -13,14 +13,16 @@
     "Referer": "https://www.indiabondinfo.nsdl.com/"
   },
   "requests_per_minute": 60,
+  "parallel": 1,
+  "waits_s": {"connect": 5, "retry": 2, "unknown": 60, "blocked": 86400},
   "cut_pause_minutes": 3,
   "not_found": { "status": 400, "text": "No Record Found" },
   "pages": {
-    "issuer": { "kind": "json", "path": "/bds-service/v1/public/isins", "query": { "isin": "{isin}" } },
-    "instrument": { "kind": "json", "path": "/bds-service/v1/public/bdsinfo/instruments", "query": { "isin": "{isin}" } },
-    "coupon": { "kind": "json", "path": "/bds-service/v1/public/bdsinfo/coupondetail", "query": { "isin": "{isin}" } },
-    "ratings": { "kind": "json", "path": "/bds-service/v1/public/bdsinfo/credit-ratings", "query": { "isin": "{isin}" } },
-    "listing": { "kind": "json", "path": "/bds-service/v1/public/bdsinfo/listings", "query": { "isin": "{isin}" } }
+    "issuer": { "kind": "json", "read_timeout_s": 10, "path": "/bds-service/v1/public/isins", "query": { "isin": "{isin}" } },
+    "instrument": { "kind": "json", "read_timeout_s": 10, "path": "/bds-service/v1/public/bdsinfo/instruments", "query": { "isin": "{isin}" } },
+    "coupon": { "kind": "json", "read_timeout_s": 10, "path": "/bds-service/v1/public/bdsinfo/coupondetail", "query": { "isin": "{isin}" } },
+    "ratings": { "kind": "json", "read_timeout_s": 10, "path": "/bds-service/v1/public/bdsinfo/credit-ratings", "query": { "isin": "{isin}" } },
+    "listing": { "kind": "json", "read_timeout_s": 10, "path": "/bds-service/v1/public/bdsinfo/listings", "query": { "isin": "{isin}" } }
   },
   "fields": {
     "isin": "issuer.isin",
@@ -33,6 +35,9 @@
     "series": "instrument.instrumentsVo.instruments.series",
     "secured": "instrument.instrumentsVo.instruments.secured",
     "cover_page": "instrument.instrumentsVo",
+    "cover_box": "assetCover",
+    "terms_box": "instruments",
+    "asset_rows": "assetList",
     "cover_percent": "assetCvrPercent",
     "cover_kind": "assetCvge",
     "charge_text": "securedDetails",

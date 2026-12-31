@@ -13,9 +13,12 @@
     "Referer": "https://www.cdslindia.com/"
   },
   "requests_per_minute": 20,
+  "parallel": 1,
+  "waits_s": {"connect": 5, "retry": 2, "unknown": 60, "blocked": 86400},
   "pages": {
     "summary": {
       "kind": "html",
+      "read_timeout_s": 10,
       "path": "/investors/popup-isin.aspx",
       "query": {
         "isin_code": "{isin}"
@@ -23,6 +26,7 @@
     },
     "details": {
       "kind": "html",
+      "read_timeout_s": 10,
       "path": "/CorporateBond/CorpBondDatabase.aspx",
       "query": {
         "ISIN": "{isin}"
@@ -30,6 +34,7 @@
     }
   },
   "fields": {
+    "label_element": "span",
     "summary_isin": "lblISIN",
     "summary_name": "lblISIN_Desc",
     "summary_address": "lblAddress",

@@ -24,4 +24,7 @@ def sync_body(one: SyncState) -> dict[str, Any]:
         "failed": one.failed,
         "failure": one.failure,
         "waitSeconds": one.wait_seconds,
+        "nseReading": one.trading.reading,
+        "nseSilent": one.trading.silent,
+        "latestTradingDay": one.trading.latest and one.trading.latest.isoformat(),
     }

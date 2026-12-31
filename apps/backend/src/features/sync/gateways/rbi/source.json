@@ -13,14 +13,18 @@
     "Referer": "https://www.rbi.org.in/"
   },
   "requests_per_minute": 10,
+  "parallel": 1,
+  "waits_s": {"connect": 5, "retry": 2, "unknown": 60, "blocked": 86400},
   "pages": {
     "press": {
       "kind": "xml",
+      "read_timeout_s": 10,
       "path": "/pressreleases_rss.xml",
       "keep_minutes": 60
     },
     "notifications": {
       "kind": "xml",
+      "read_timeout_s": 10,
       "path": "/notifications_rss.xml",
       "keep_minutes": 60
     }

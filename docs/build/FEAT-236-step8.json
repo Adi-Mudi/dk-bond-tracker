@@ -1,14 +1,16 @@
 {
   "id": "FEAT-236-step8",
   "title": "FEAT-236 First start — step 8, Build the contract",
-  "version": "0.1.1+tools-kit-2-5-788",
+  "version": "0.1.2",
+  "versionStage": "dev.4",
+  "versionNote": "owner-without-a-false-signature",
   "status": "8.1 to 8.6 pass or n/a; audit by Kimi and AGY pending",
-  "owner": "Claude (tech lead); signed by the Developer",
+  "owner": "Claude (tech lead)",
   "date": "2026-12-23",
-  "updatedOn": "2026-12-23",
-  "flow": "tools/sequence/implementation-flow-checklist.json step 8 (one copy per feature)",
+  "updatedOn": "2026-12-31",
+  "flow": "tools/workshop-kit/sequence/implementation-flow-checklist.json step 8 (one copy per feature)",
   "feature": "FEAT-236",
-  "spec": "docs/specs/FEAT-236.md",
+  "spec": "docs/specs/FEAT-236.json",
   "rtm_row": "FEAT-236",
   "scope": "FEAT-236 has no HTTP route, no operation, no schema and no event of its own (spec §11, §12: 'Alters status codes, error shapes or event behaviour: no'). Its only contract is the start-up door to MaintenanceService.first_start and the repositories below it.",
   "checkpoints": [
@@ -27,7 +29,7 @@
       "status": "pass",
       "evidence": [
         "contracts/layer_contract.json › sections.2_service_rules.2_method_contracts.methods[63] (first_start)",
-        "docs/specs/FEAT-236.md §5"
+        "docs/specs/FEAT-236.json §5"
       ],
       "note": "first_start names its category, server error, and each step that raises it (spec §5: steps 1, 2, 3, 4, 7, 8: settings, foreign file, disk or SQLite error, count or paise check, migration, port); a row that does not fit and a start killed at step 5 or 6 are stated as no error"
     },
@@ -67,9 +69,9 @@
         "contracts/locks/contract-baseline.json",
         "design/backend/locks/s3-layers-pass1-v0.10.0.json",
         "design/backend/be-lock.json",
-        "design/db/operations/legacy-import.md"
+        "design/db/operations/legacy-import.json"
       ],
-      "note": "front end–controller: n/a (no route); controller–service: n/a (no controller; the start-up door in app.py, CR-BE-L-09); service–repository: method first_start in the layer contract, re-locked by CR-API-18 and lock s3 v0.10.0 (BE-GO-29); repository–database: the existing tables, unchanged, and the import rules of design/db/operations/legacy-import.md (CR-023). Signatures PROVISIONAL under the Developer's delegation; final signature at the end"
+      "note": "front end–controller: n/a (no route); controller–service: n/a (no controller; the start-up door in app.py, CR-BE-L-09); service–repository: method first_start in the layer contract, re-locked by CR-API-18 and lock s3 v0.10.0 (BE-GO-29); repository–database: the existing tables, unchanged, and the import rules of design/db/operations/legacy-import.json (CR-023). Signatures PROVISIONAL under the Developer's delegation; final signature at the end"
     }
   ],
   "changes_with_this_step": [

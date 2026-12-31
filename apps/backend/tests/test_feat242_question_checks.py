@@ -2,14 +2,15 @@
 
 import json
 import random
+import re
 import subprocess
 import sys
+from decimal import Decimal
 from pathlib import Path
 
 import pytest
-from backend.src.shared.errors import ValidationFailed
-from backend.src.shared.http import contract
-from openapi_schema_validator import OAS31Validator
+from backend.src.shared.http import contract, create_app
+from jsonschema import Draft202012Validator
 from watchlist_help import NO_OWN, TYPED, running
 
 ROOT = Path(__file__).resolve().parents[3]
@@ -40,10 +41,24 @@ PARTS = {(name, part): rules for name, parts in contract.operations().items() fo
 KINDS = sorted({*contract.BREAKS, "properties", "required"})
 
 
+def exact(rules):
+    """The same rules, but the end of a pattern is the end of the text: for the library a line break may follow."""
+    if isinstance(rules, dict):
+        found = {name: exact(one) for name, one in rules.items()}
+        if isinstance(found.get("pattern"), str) and contract.whole_text(found["pattern"]):
+            found["pattern"] = found["pattern"][:-1] + r"\Z"
+        return found
+    return [exact(one) for one in rules] if isinstance(rules, list) else rules
+
+
 def by_library(rules, value):
+    return by_the_plain_library(exact(rules), value)
+
+
+def by_the_plain_library(rules, value):
     return [
         ("".join(f"/{step}" for step in error.absolute_path), error.validator)
-        for error in OAS31Validator(rules).iter_errors(value)
+        for error in Draft202012Validator(rules).iter_errors(value)
     ]
 
 
@@ -99,6 +114,28 @@ def test_FEAT242_XC30_TC136_every_request_is_refused_like_by_the_library():
     assert (let_through > 1000, refused > 10_000, most > 10) == (True, True, True), (let_through, refused, most)
 
 
+def test_FEAT242_XC30_TC136_nothing_passes_that_the_plain_library_refuses():
+    stricter = set()
+    for name, rules in PARTS.items():
+        for value in cases(rules):
+            library, ours = by_the_plain_library(rules, value), by_us(rules, value)
+            if library != ours:
+                assert ours and len(ours) >= len(library), (name, value)
+                stricter.add(name[0])
+                assert "\\n" in json.dumps(value), (name, value)
+    assert "createBond" in stricter
+
+
+@pytest.mark.parametrize(
+    ("value", "whole"),
+    [("0.99999999999999999999", False), ("5.0", True), ("5.5", False), ("1E+999999", True), ("1E-999999", False)],
+)
+def test_FEAT242_XC30_TC145_an_exact_number_is_whole_or_not(value, whole):
+    assert contract.is_type(Decimal(value), "integer") is whole
+    assert contract.is_type(Decimal(value), "number")
+    assert not contract.is_type(Decimal(value), "string")
+
+
 def without(rules, kind):
     """The rules with one kind less, at every depth."""
     kept = {name: wanted for name, wanted in rules.items() if name != kind}
@@ -132,19 +169,18 @@ UNKNOWN = {
     "a rule for other names": ({"additionalProperties": TEXT}, {"a": 1}),
     "names by a pattern": ({"patternProperties": {"^a": TEXT}}, {"a": 1}),
     "another name of a rule": ({"properties": {"a": {"exclusiveMinimum": 0}}}, {"a": 0}),
+    "a pattern for a part of the text": ({"properties": {"a": {"pattern": "^a"}}}, {"a": "ba"}),
     "nothing is right": ({"properties": {"a": False}}, {"a": 0}),
 }
 
 
 @pytest.mark.parametrize("case", UNKNOWN)
-def test_FEAT242_XC30_TC138_a_rule_that_is_not_known_goes_to_the_library(case, monkeypatch):
+def test_FEAT242_XC30_TC138_a_rule_that_is_not_known_stops_the_start(case, monkeypatch):
     rules, wrong = UNKNOWN[case]
-    assert not contract.is_known(rules)
-    monkeypatch.setattr(contract, "operations", lambda: {case: {"body": rules}})
-    contract.check(case, "body", {})
-    with pytest.raises(ValidationFailed) as refused:
-        contract.check(case, "body", wrong)
-    assert [one["field"] for one in refused.value.errors] == [place or "/" for place, _ in by_library(rules, wrong)]
+    assert by_library(rules, wrong) and not contract.is_known(rules)
+    monkeypatch.setattr(contract, "operations", lambda: {"old": {"query": {}}, "newOne": {"body": rules}})
+    with pytest.raises(RuntimeError, match="does not know: newOne body$"):
+        create_app("key")
 
 
 ENGINE = """
@@ -156,12 +192,13 @@ sys.path[:0] = given["paths"]
 from backend.src.app import build
 from backend.src.shared.config import Settings
 from backend.src.shared.errors import ValidationFailed
-from backend.src.shared.http import contract
+from backend.src.shared.http import contract, create_app
 app = build(Settings.from_env({"DKBT_DATA_DIR": str(folder)}), Path(given["changelog"]))
 nonce, number = {"X-DKBT-Nonce": (folder / "run/nonce").read_text()}, iter(range(1000, 10000))
-def ask(method, path, body=None):
+def ask(method, path, body=None, version=None):
     key = {"Idempotency-Key": f"00000000-0000-4000-8000-00000000{next(number)}"} if method in ("POST", "PATCH") else {}
-    return app.test_client().open(path, method=method, json=body, headers=nonce | key)
+    seen = {"If-Match": version} if version else {}
+    return app.test_client().open(path, method=method, json=body, headers=nonce | key | seen)
 wrong = {}
 for rule in app.url_map.iter_rules():
     path = rule.rule.replace("<", "").replace(">", "")
@@ -179,7 +216,7 @@ bond = ask("POST", "/bonds", given["bond"])
 used = [bond.status_code] + [
     ask(*one).status_code
     for one in (
-        ("PATCH", f"/bonds/{bond.json.get('id')}", {"qty": 3}),
+        ("PATCH", f"/bonds/{bond.json.get('id')}", {"qty": 3}, bond.headers["ETag"]),
         ("POST", "/watch/sort", {"sort": "company"}),
         *(("GET", path) for path in given["asked"]),
     )
@@ -215,21 +252,14 @@ def test_FEAT242_XC30_TC139_no_request_of_the_contract_loads_the_library(tmp_pat
 
 
 def test_FEAT242_XC30_TC140_every_rule_of_the_contract_is_known():
-    """When this fails, the contract has a new kind of rule: the phone loads the library for that request."""
+    """When this fails, the contract has a new kind of rule: the engine would not start."""
     assert [name for name, rules in PARTS.items() if not contract.is_known(rules)] == []
 
 
-def test_FEAT242_XC30_TC141_without_the_library_a_wrong_save_is_still_refused(tmp_path, monkeypatch):
-    def broken(name, part):
-        raise ImportError("a file is damaged")
-
-    monkeypatch.setattr(contract, "checker", broken)
+def test_FEAT242_XC30_TC141_a_wrong_save_is_refused_and_a_right_one_kept(tmp_path, monkeypatch):
     with running(tmp_path, monkeypatch) as engine:
         assert engine.save(isin="wrong").status_code == 400
         assert engine.saved()["watchState"] == "watching"
-    monkeypatch.setattr(contract, "operations", lambda: {"newOne": {"body": UNKNOWN["in a value"][0]}})
-    with pytest.raises(ImportError):
-        contract.check("newOne", "body", {"a": 20})
 
 
 MONEY = {
@@ -314,18 +344,8 @@ def test_FEAT242_XC30_TC146_a_planted_fault_in_the_check_is_found(fault, monkeyp
     assert any(by_us(rules, value) != expected for rules, value, expected in SIX_KINDS.values())
 
 
-PACKED = """
-import sys
-import openapi_schema_validator
-from importlib import metadata
-known, loaded = metadata.packages_distributions(), {name.partition(".")[0] for name in sys.modules}
-print(*sorted({f"{one.lower()}=={metadata.version(one)}" for name in loaded for one in known.get(name, ())}))
-"""
-
-
-def test_FEAT242_XC30_TC147_the_app_still_has_the_library_as_the_way_out():
-    found = subprocess.run([sys.executable, "-I", "-c", PACKED], capture_output=True, text=True, check=True)  # noqa: S603 - the text above
-    needed = [one.replace("_", "-") for one in found.stdout.split()]
+def test_FEAT242_XC30_TC147_no_library_for_rules_is_in_the_app():
     lock = (ROOT / "apps/backend/requirements-android.lock").read_text(encoding="utf-8").replace("_", "-").lower()
-    assert "openapi-schema-validator==0.8.1" in needed
-    assert [one for one in needed if f"\n{one} " not in f"\n{lock}"] == []
+    names = set(re.findall(r"(?m)^([a-z0-9.-]+)==", lock))
+    assert "flask" in names
+    assert names & {"openapi-schema-validator", "jsonschema", "pydantic", "pydantic-core", "rpds-py"} == set()

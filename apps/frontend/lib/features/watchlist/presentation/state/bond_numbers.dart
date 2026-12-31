@@ -1,27 +1,24 @@
 import 'dart:async';
 
-import 'package:flutter_riverpod/flutter_riverpod.dart';
-
+import 'package:app/core/utils/state.dart';
 import 'package:app/features/watchlist/data/repositories/watchlist_store.dart';
 import 'package:app/features/watchlist/domain/entities/liquidity.dart';
 import 'package:app/features/watchlist/domain/entities/payout_plan.dart';
 import 'package:app/features/watchlist/domain/repositories/watchlist_repository.dart';
 import 'package:app/features/watchlist/presentation/state/india_day.dart';
 import 'package:app/features/watchlist/presentation/state/ledger.dart';
+import 'package:app/features/watchlist/presentation/state/nse_days.dart';
 
 /// Months left and payments for the values that stand in the form.
-// The type of a family has no public name.
-// ignore: specify_nonobvious_property_types
-final payoutPlanProvider = FutureProvider.autoDispose
-    .family<PayoutPlan, PlanQuestion>((ref, question) {
-      // A new day changes the days that are left.
-      ref.watch(indiaDayProvider);
-      return ref.watch(watchlistRepositoryProvider).plan(question);
-    }, retry: (_, _) => null);
+final payoutPlanProvider = loadedFor<PayoutPlan, PlanQuestion>((ref, question) {
+  // A new day changes the days that are left.
+  ref.watch(indiaDayProvider);
+  return ref.watch(watchlistRepositoryProvider).plan(question);
+});
 
 /// The stored NSE days of one bond. While a reading that the owner started
 /// runs, the box looks again; this never asks a website.
-class LiquidityController extends AsyncNotifier<Liquidity> {
+class LiquidityController extends LoadingStore<Liquidity> {
   LiquidityController(this.isin);
 
   static const pause = Duration(seconds: 10);
@@ -41,11 +38,12 @@ class LiquidityController extends AsyncNotifier<Liquidity> {
     try {
       final now = await ref.read(watchlistRepositoryProvider).liquidity(isin);
       if (!ref.mounted) return;
-      state = AsyncData(now);
+      state = LoadedValue(now);
       if (now.reading) {
         _again = Timer(pause, _look);
       } else {
-        // The cards show the grade too.
+        // The cards show the grade too, and NSE may have answered.
+        ref.read(nseDaysProvider.notifier).look().ignore();
         await ref.read(ledgerProvider.notifier).read();
       }
     } on WatchlistFault {
@@ -54,10 +52,6 @@ class LiquidityController extends AsyncNotifier<Liquidity> {
   }
 }
 
-// The type of a family has no public name.
-// ignore: specify_nonobvious_property_types
-final liquidityProvider = AsyncNotifierProvider.autoDispose
-    .family<LiquidityController, Liquidity, String>(
-      LiquidityController.new,
-      retry: (_, _) => null,
-    );
+final liquidityProvider = storeFor<LiquidityController, Liquidity, String>(
+  LiquidityController.new,
+);

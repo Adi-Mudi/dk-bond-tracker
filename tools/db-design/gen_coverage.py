@@ -5,7 +5,7 @@
 
 Sources (never edited by this tool): requirements (global PRD v1.2, DB requirements v1.6), contract (openapi.yaml +
 schemas), physical ERD (DrawDB snapshot), coverage/requirement_map.py (hand-kept requirement → entity CRUD map),
-feature map (docs/planning/feature-component-map.csv), governance/classification.csv, tests (rule → test ids).
+feature map (docs/planning/feature-component-map.json), governance/classification.json, tests (rule → test ids).
 Fill order (S4-2.3): inventory → CRUD matrix → state models → field mapping → business rules → history and audit →
 walk-throughs → gap log → coverage report.
 """
@@ -15,6 +15,9 @@ P = lambda *a: os.path.join(ROOT, *a)
 sys.path.insert(0, P("design", "db", "coverage"))
 import requirement_map as RM  # noqa: E402
 import definitions as DEFS  # noqa: E402
+from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tools/records"))
+import record_text as rt
 
 DATE = "2026-12-13"
 OWNER = "Developer (data owner)"
@@ -22,18 +25,18 @@ MODEL = "physical v0.10.0 (CR-031, after baseline tag db-baseline-1.1.0) — sna
 CODES = {"IC": "issuer_company", "DS": "data_source", "BI": "bond_instrument", "ICH": "instrument_change", "IR": "instrument_rating", "GO": "goal",
          "BP": "bond_position", "WE": "watchlist_entry", "HO": "holding", "MP": "monthly_payment", "CL": "change_log", "AL": "alert",
          "SS": "source_snapshot", "FR": "fetch_run", "JR": "job_run", "AS": "app_settings", "FO": "feedback_outbox", "UC": "update_check",
-         "MD": "market_day", "MT": "market_trade"}
+         "MD": "market_day", "MT": "market_trade", "SA": "saved_answer", "FJ": "failed_job"}
 ENTITY_ORDER = ["data_source", "app_settings", "update_check", "issuer_company", "bond_instrument", "instrument_rating", "goal", "bond_position", "watchlist_entry",
                 "holding", "monthly_payment", "alert", "fetch_run", "feedback_outbox", "source_snapshot", "job_run", "change_log", "instrument_change",
-                "market_day", "market_trade"]
+                "market_day", "market_trade", "saved_answer", "failed_job"]
 CATEGORY = {"data_source": "reference", "app_settings": "foundation", "update_check": "foundation", "issuer_company": "master",
             "bond_instrument": "master", "instrument_rating": "master", "goal": "master", "bond_position": "transaction", "watchlist_entry": "transaction", "holding": "transaction",
             "monthly_payment": "transaction", "alert": "transaction", "fetch_run": "transaction", "source_snapshot": "link",
             "job_run": "history", "feedback_outbox": "transaction", "change_log": "history", "instrument_change": "history",
-            "market_day": "history", "market_trade": "history"}
+            "market_day": "history", "market_trade": "history", "saved_answer": "transaction", "failed_job": "transaction"}
 
 def load(p):
-    with open(P(p), encoding="utf-8") as f:
+    with rt.opened(P(p)) as f:
         return json.load(f)
 
 def parse(spec):
@@ -60,12 +63,12 @@ PRD = load("docs/planning/dk_bond_tracker_global_prd_20261130.json")
 DBC = load("docs/planning/db_claude_core_rules_psrs_20261209.json")
 TESTCASE = {b["requirement_id"]: b["test_case_id"] for b in PRD["test_bindings"] + DBC["test_bindings"]}
 CLASS = {}
-with open(P("design/db/governance/classification.csv"), encoding="utf-8") as f:
+with rt.opened(P("design/db/governance/classification.json")) as f:
     for r in csv.DictReader(f):
         CLASS[(r["table"], r["column"])] = r["classification"] + (" · personal data" if r["personal_data"].startswith("yes") else "")
 RANK = ["public", "internal", "confidential", "restricted"]
 FIELD_REG = []
-with open(P("design/db/coverage/field_register.csv"), encoding="utf-8") as f:
+with rt.opened(P("design/db/coverage/field_register.json")) as f:
     FIELD_REG = list(csv.DictReader(f))
 
 def requirements():
@@ -103,7 +106,7 @@ TABLE_REQ = {
  "watchlist_entry": "WL-E4 DBC-11 DBC-22", "holding": "WL-E1 DBC-10 DBC-23", "monthly_payment": "DBC-16 DBC-25 DBC-40 PF-E1",
  "change_log": "DBC-24 WL-F2", "alert": "WL-B1 AL-L1 DBC-30 DBC-36", "source_snapshot": "DBC-13 DBC-14", "fetch_run": "DBC-12 DBC-14 AF-A3",
  "job_run": "DBC-14", "app_settings": "ST-O1 DBC-04 DBC-36", "feedback_outbox": "AB-P2", "update_check": "AB-F2 AB-U1",
- "market_day": "DS-04 DBC-14", "market_trade": "DS-04 DBC-32"}
+ "market_day": "DS-04 DBC-14", "market_trade": "DS-04 DBC-32", "saved_answer": "DBC-53", "failed_job": "DBC-55"}
 COL_REQ = {
  ("app_settings", "company_limit_minor"): "DBC-04", ("app_settings", "company_limit_buffer_minor"): "DBC-05",
  ("bond_position", "limit_override_minor"): "DBC-07", ("bond_position", "limit_override_acknowledged_at"): "DBC-07",
@@ -150,7 +153,7 @@ COL_REQ = {
 TECH = {"id", "created_at", "updated_at", "row_version"}
 RETENTION = {"bond_instrument": "while on the Watchlist or in the Portfolio; only looked up: 24 hours", "issuer_company": "with its last bond",
              "instrument_change": "with its bond", "instrument_rating": "with its bond",
-             "market_day": "the latest 30 trading days", "market_trade": "with its trading day",
+             "market_day": "the latest 30 trading days", "market_trade": "with its trading day", "saved_answer": "24 hours", "failed_job": "until the next good run, at most 30 days",
              "source_snapshot": "1 day (midnight clear)", "alert": "notification_retention_days or never", "feedback_outbox": "until sent",
              "bond_position": "until Remove (watching) / permanent once held", "watchlist_entry": "until Remove / permanent once moved",
              "change_log": "with its position", "monthly_payment": "permanent (later unrecorded rows deleted after early exit)"}
@@ -278,7 +281,7 @@ def derived_allowed(cf):
     return ", ".join(str(e) for e in prop.get("enum", []) if e is not None)
 
 def derived_privacy(cf):
-    """Highest classification of the tables the formula reads (governance/classification.csv)."""
+    """Highest classification of the tables the formula reads (governance/classification.json)."""
     text = DEFS.FORMULA[cf][0]; best = None; personal = False
     for t in TABLES:
         if re.search(rf"\b{t}\b", text):
@@ -325,7 +328,7 @@ def inventory():
 # ------------------------------------------------------------------ 3. CRUD matrix (S4-5.x)
 def crud_rows():
     feats = []
-    with open(P("docs/planning/feature-component-map.csv"), encoding="utf-8") as f:
+    with rt.opened(P("docs/planning/feature-component-map.json")) as f:
         for r in csv.DictReader(f):
             n = int(r["Feature ID"][5:])
             ents, _ = parse(RM.FEAT.get(n, "-UI"))
@@ -346,7 +349,7 @@ NO_U_D = {  # recorded reasons when an entity has no U or no D (S4-4.4)
  "data_source": ("no U in MVP: reference list (is_enabled reserved for the steward)", "never deleted (trigger)"),
  "issuer_company": ("", ""), "bond_instrument": ("", ""),
  "instrument_change": ("append-only history (B11)", ""), "goal": ("", "never deleted: archive only (GL-17)"),
- "instrument_rating": ("", ""), "market_day": ("", ""), "market_trade": ("never edited: a day is read whole or not at all", ""),
+ "instrument_rating": ("", ""), "market_day": ("", ""), "market_trade": ("never edited: a day is read whole or not at all", ""), "saved_answer": ("never edited: a repeat gets the answer of the first request", ""), "failed_job": ("", ""),
  "holding": ("fill-once only (B7, DBC-24)", "never deleted (B5, DBC-23)"), "change_log": ("append-only (B11)", ""),
  "source_snapshot": ("raw data never edited (B12)", ""), "fetch_run": ("", "kept (DBC-14, small)"), "job_run": ("", "kept (one per date)"),
  "app_settings": ("", "single row, never deleted"), "update_check": ("", "single row, never deleted"), "alert": ("", ""),
@@ -376,24 +379,24 @@ def entity_rows(crud):
            "source_snapshot": ("0", "≤ 17 × fetches of one day", "fetches (cleared daily)"), "fetch_run": ("0", "~500", "manual fetches"),
            "job_run": ("0", "~365", "nights"), "app_settings": ("1", "1", "single row"), "feedback_outbox": ("0", "few", "feedback sent"),
            "update_check": ("1", "1", "single row"), "market_day": ("0", "~35", "trading days of NSE, holidays among them"),
-           "market_trade": ("0", "~10,000", "bonds traded on a day × 30 days")}
+           "market_trade": ("0", "~10,000", "bonds traded on a day × 30 days"), "saved_answer": ("0", "~100", "writes of the last 24 hours"), "failed_job": ("0", "~5", "runs given up since the last good one")}
     hist = {"instrument_change": ("event log", "append-only change events of official facts (B11)"), "change_log": ("event log", "user actions + old/new values (DBC-24)"),
             "bond_instrument": ("full row history (via instrument_change)", "every fact change kept with source and time (DBC-28, B11)"),
             "instrument_rating": ("event log", "every sentence kept with its first and last time; only last_seen_at moves (B11, DBC-41)"),
             "bond_position": ("full row history (via change_log)", "fill-once values; every fill logged (DBC-24)"),
             "holding": ("audit columns + change_log", "fill-once; moved / filled actions logged"), "monthly_payment": ("audit columns", "recorded rows never change (B7); recorded_at = the event time"),
             "source_snapshot": ("none", "raw, 1 day, never edited"), "job_run": ("event log", "one row per job per date"),
-            "market_day": ("none", "the latest 30 trading days, never edited"), "market_trade": ("none", "with its trading day"), "fetch_run": ("event log", "one row per fetch")}
+            "market_day": ("none", "the latest 30 trading days, never edited"), "market_trade": ("none", "with its trading day"), "saved_answer": ("none", "a copy of an answer, 24 hours"), "failed_job": ("none", "only the last fault of a run"), "fetch_run": ("event log", "one row per fetch")}
     dele = {"issuer_company": "hard delete with its last bond (DBC-32); refused while a bond names it (trigger)", "data_source": "never (trigger)", "bond_instrument": "hard delete when nobody holds or watches it (DBC-32); refused while in use (trigger)", "instrument_change": "hard delete only with its bond (DBC-32); refused while the bond is in use (trigger B11)",
             "instrument_rating": "hard delete only with its bond (DBC-32); refused while the bond is in use (trigger B11)",
             "goal": "never (trigger; archive)", "bond_position": "hard delete by Remove only while not held (B6); no trace (DBC-22/43)",
             "watchlist_entry": "hard delete by Remove (B6)", "holding": "never (B5)", "monthly_payment": "hard delete of later unrecorded rows after a recorded early exit (B16); recorded rows never",
             "change_log": "hard delete only with its watching position (B6)", "alert": "hard delete by the retention purge, or with its bond (DBC-32)", "source_snapshot": "hard delete by the midnight clear, or with its bond (DBC-32)",
-            "market_day": "hard delete when 30 newer trading days are stored", "market_trade": "hard delete with its trading day (cascade)",
+            "market_day": "hard delete when 30 newer trading days are stored", "market_trade": "hard delete with its trading day (cascade)", "saved_answer": "hard delete by the next write when older than 24 hours; at once when Remove takes the bond it names (DBC-32)", "failed_job": "hard delete by the next good run of the job; by the start of the engine when older than 30 days",
             "fetch_run": "never in MVP (kept)", "job_run": "never", "app_settings": "never (trigger)", "update_check": "never (trigger)", "feedback_outbox": "hard delete after a successful send"}
     action = {"bond_instrument": "delete — with the last entry, or 24 hours after the last Fetch when only looked up", "issuer_company": "delete — with its last bond",
               "instrument_change": "delete — with its bond", "instrument_rating": "delete — with its bond",
-              "market_day": "delete — by the next reading of the trading days", "market_trade": "delete — with its trading day",
+              "market_day": "delete — by the next reading of the trading days", "market_trade": "delete — with its trading day", "saved_answer": "delete — by the next write", "failed_job": "delete — by the next good run or the start of the engine",
               "source_snapshot": "delete — midnight job (rawDataClear, job_run)", "alert": "delete — midnight job retention purge (notification_retention_days)",
               "feedback_outbox": "delete — engine after a successful send", "bond_position": "delete — human Remove (watching only)",
               "watchlist_entry": "delete — human Remove", "change_log": "delete — with its position (Remove)", "monthly_payment": "delete — early-exit clean-up (B16)"}
@@ -435,7 +438,7 @@ def role_rows(crud):
 
 # ------------------------------------------------------------------ 4. field mapping both directions (S4-7.x)
 def openapi_ops():
-    y = open(P("contracts/openapi.yaml"), encoding="utf-8").read()
+    y = rt.text(P("contracts/openapi.yaml"))
     out = {}
     for blk in re.split(r"\n\s{6}operationId:\s*", y)[1:]:
         oid = blk.split("\n", 1)[0].strip()
@@ -612,7 +615,7 @@ def backward(inv, fmap):
 # ------------------------------------------------------------------ 5. business rules (S4-8.x)
 TESTS = {}
 for p in glob.glob(P("tests/integration/test_*.py")):
-    src = open(p, encoding="utf-8").read(); mod = os.path.basename(p)[:-3]
+    src = rt.text(p); mod = os.path.basename(p)[:-3]
     for cls in re.finditer(r"^class (\w+)\(", src, re.M):
         TESTS.setdefault(cls.group(1), mod)
 RULES = [  # (id, statement, source, enforcement, db object, tests)
@@ -756,7 +759,7 @@ GAPS = [  # gap log (S4-12.x): every gap found so far, typed, owned, decided, cl
  ("GAP-P7-05", "2026-12-10", "missing rule or constraint", "P7 audit", "monthly_payment early exit set", "remarks_chip NULL, remark non-blank", "0a6469ab"),
  ("GAP-P7-06", "2026-12-10", "missing rule or constraint", "P7 audit", "required text columns", "non-blank CHECKs", "0a6469ab"),
  ("GAP-P7-07", "2026-12-10", "contradiction between layers", "P7 audit", "changelog builder vs v002", "frozen v001 + migrated = design check", "0a6469ab"),
- ("GAP-CK1-01", "2026-12-10", "missing history or audit", "checklist batch 1", "inputs baseline / sign-off", "inputs_baseline.md v1.0 signed", "9e23dc76"),
+ ("GAP-CK1-01", "2026-12-10", "missing history or audit", "checklist batch 1", "inputs baseline / sign-off", "inputs_baseline.json v1.0 signed", "9e23dc76"),
  ("GAP-CK1-02", "2026-12-10", "contradiction between layers", "checklist batch 1", "conceptual flow 4 (midnight)", "text fixed (fetch_run kept)", "0a6469ab"),
  ("GAP-CK1-03", "2026-12-10", "contradiction between layers", "inputs §9", "IN-08 'pii: none' vs app_settings.email_address", "classified confidential personal data", "9e23dc76"),
  ("GAP-CK2-01", "2026-12-10", "orphan table or column", "backward trace (S4-9.3)", "all 205 columns", "every column traced or tagged technical", "1c2b169c"),
@@ -788,26 +791,25 @@ def outputs():
     rep, ok = report(extr, inv, crud, ents, fmap + page_extra() + OPROWS, back, rules, gaps)
     C = "design/db/coverage/"
     out = {
-        C + "requirement-extraction.csv": csv_text(list(extr[0]), extr),
-        C + "data-requirements-inventory.csv": csv_text(list(inv[0]), inv),
-        C + "entities.csv": csv_text(list(ents[0]), ents),
-        C + "code-lists.csv": csv_text(["code_list", "value", "meaning"], code_lists()),
-        C + "crud-matrix.csv": csv_text(["feature_id", "feature", "build_order", "page"] + ENTITY_ORDER + ["note"], crud),
-        C + "role-access.csv": csv_text(["role"] + ENTITY_ORDER, role_rows(crud)),
-        C + "field-mapping.csv": csv_text(list(fmap[0]) + ["note"], fmap + page_extra() + OPROWS),
-        C + "backward-trace.csv": csv_text(["column", "element_id", "traced_by"], back),
-        C + "business-rules.csv": csv_text(list(rules[0]), rules),
-        C + "gap-log.csv": csv_text(list(gaps[0]), gaps),
-        C + "coverage-report.md": rep,
+        C + "requirement-extraction.json": csv_text(list(extr[0]), extr),
+        C + "data-requirements-inventory.json": csv_text(list(inv[0]), inv),
+        C + "entities.json": csv_text(list(ents[0]), ents),
+        C + "code-lists.json": csv_text(["code_list", "value", "meaning"], code_lists()),
+        C + "crud-matrix.json": csv_text(["feature_id", "feature", "build_order", "page"] + ENTITY_ORDER + ["note"], crud),
+        C + "role-access.json": csv_text(["role"] + ENTITY_ORDER, role_rows(crud)),
+        C + "field-mapping.json": csv_text(list(fmap[0]) + ["note"], fmap + page_extra() + OPROWS),
+        C + "backward-trace.json": csv_text(["column", "element_id", "traced_by"], back),
+        C + "business-rules.json": csv_text(list(rules[0]), rules),
+        C + "gap-log.json": csv_text(list(gaps[0]), gaps),
+        C + "coverage-report.json": rep,
     }
     return out, ok
 
 if __name__ == "__main__":
     out, ok = outputs()
     if "--check" in sys.argv:
-        stale = [p for p, b in out.items() if not os.path.exists(P(p)) or open(P(p), encoding="utf-8").read() != b]
+        stale = [p for p, b in out.items() if not os.path.exists(P(p)) or rt.text(P(p)) != b]
         print("stale:", stale or "none", "· targets met:", ok); sys.exit(1 if stale or not ok else 0)
     for p, b in out.items():
-        with open(P(p), "w", encoding="utf-8") as f:
-            f.write(b)
+        rt.save(P(p), b)
     print({os.path.basename(p): b.count("\n") for p, b in out.items()}, "targets met:", ok)

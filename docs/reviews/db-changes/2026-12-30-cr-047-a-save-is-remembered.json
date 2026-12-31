@@ -1,0 +1,29 @@
+{
+ "id": "CR-047",
+ "title": "A save is remembered with its answer, database version 6",
+ "date": "2026-12-30",
+ "by": "Claude, for the Developer (PROVISIONAL)",
+ "feature": "FEAT-118",
+ "decision": "line 13 of the audit report of tab 1 (the Developer, 2026-12-30); design/db/adr/0019-a-save-is-remembered.json",
+ "contract_change": "none: the contract already asks for one effect per Idempotency-Key",
+ "risk": "low: one table is added; no row, table, view, index or trigger changes",
+ "changes": [
+  {
+   "what": "saved_answer: the key of a write, the mark of its request and its answer, for 24 hours",
+   "where": "db/on-device/v006/010_saved_answers.sql, design/db/erd/ (through the DrawDB MCP)"
+  },
+  {
+   "what": "every write with a key stores its answer in its own transaction",
+   "where": "apps/backend/src/shared/db/__init__.py, apps/backend/src/shared/db/answers.py, apps/backend/src/shared/http/writes.py"
+  }
+ ],
+ "why_a_new_version": "version 5 is on the Developer's phone and is never changed again",
+ "proof": [
+  "apps/backend/tests/test_feat118_version_6.py",
+  "apps/backend/tests/test_feat118_replays.py",
+  "tests/integration/test_p6_migrations.py",
+  "tools/db-changelog/build_changelog.py --check",
+  "tools/db-design/gen_coverage.py --check",
+  "tools/db-design/gen_locks.py --check"
+ ]
+}

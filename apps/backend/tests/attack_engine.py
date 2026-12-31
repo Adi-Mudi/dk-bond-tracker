@@ -17,12 +17,15 @@ sys.path[:0] = [str(Path(__file__).resolve().parent)]
 import conftest
 import pytest
 from backend.src.features.sync.market import Market
+from backend.src.shared.config import Serving
+from backend.src.shared.http.unread import refused_by_the_server
+from backend.src.shared.web_server import create_server
 from contract_help import CONTRACTS, page, whole
 from stored import ISIN, d, rated, whole_bond
-from waitress import serve
 from watchlist_help import running, tap
 
 BOND, REMOVED, ALERT = "BONDTHATISTHERE", "BONDTOREMOVE", "ALERTTHATISTHERE"
+VERSION = '"0"'
 BEFORE = whole_bond("nse", rated("AA", "care", d(1, 1)))
 LOWERED = whole_bond("nse", rated("AA-", "care", d(1, 11)))
 SAVE = {
@@ -33,7 +36,7 @@ SAVE = {
     "broker": "Grip",
     "sourceNote": "from a friend",
 }
-VALUES = {"bondId": BOND, "alertId": ALERT, "isin": ISIN, "Idempotency-Key": tap(1)}
+VALUES = {"bondId": BOND, "alertId": ALERT, "isin": ISIN, "Idempotency-Key": tap(1), "If-Match": VERSION}
 GOOD = {
     "view": "watching",
     "status": "Danger",
@@ -59,7 +62,7 @@ def contract(engine):
                 asked = []
                 for one in [*item.get("parameters", []), *op.get("parameters", [])]:
                     one = whole(file, one)
-                    if one["name"] in ("cursor", "If-Match", "noEndDate"):
+                    if one["name"] in ("cursor", "noEndDate"):
                         continue
                     if one["name"] in VALUES:
                         removal = one["name"] == "bondId" and verb == "delete"
@@ -120,8 +123,7 @@ class Ready:
                     found = self.engine.rows(f"SELECT id FROM {table} LIMIT 1")  # noqa: S608 - fixed names
                     path = path.replace(word, found[0][0] if found else "none")
             environ["PATH_INFO"] = path
-            if environ.get("HTTP_IDEMPOTENCY_KEY") == VALUES["Idempotency-Key"]:
-                environ["HTTP_IDEMPOTENCY_KEY"] = str(uuid.uuid4())
+            self.fresh_headers(environ, path)
 
             def count(status, headers, *more):
                 key = (environ["REQUEST_METHOD"], re.sub("/[0-9A-Z]{26}", "/ID", path)[:30], status[:3])
@@ -139,15 +141,23 @@ class Ready:
             (self.folder / "seen.json").write_text(json.dumps({" ".join(k): n for k, n in self.seen.items()}))
             return answer
 
+    def fresh_headers(self, environ, path):
+        """A new key for each tap, and the version that the bond has now."""
+        if environ.get("HTTP_IDEMPOTENCY_KEY") == VALUES["Idempotency-Key"]:
+            environ["HTTP_IDEMPOTENCY_KEY"] = str(uuid.uuid4())
+        if environ.get("HTTP_IF_MATCH") == VERSION:
+            environ["HTTP_IF_MATCH"] = self.engine.version(path.rsplit("/", 1)[-1])
+
 
 def main():
     folder = Path(sys.argv[1])
     with pytest.MonkeyPatch.context() as patch:
-        patch.setattr(Market, "start", lambda market: None)
+        patch.setattr(Market, "start", lambda *_: None)
         with running(folder, patch) as engine:
             (folder / "contract.json").write_text(json.dumps(contract(engine)))
             (folder / "nonce.txt").write_text(engine.nonce["X-DKBT-Nonce"])
-            serve(Ready(engine, folder, sys.argv[2:] == ["fault"]), host="127.0.0.1", port=5000, threads=4)
+            asked = Ready(engine, folder, sys.argv[2:] == ["fault"])
+            create_server(asked, lambda _, found: refused_by_the_server(engine.app, found), 5000, Serving()).run()
 
 
 def reached(folder):

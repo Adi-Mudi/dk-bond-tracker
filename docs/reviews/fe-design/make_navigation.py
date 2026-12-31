@@ -1,11 +1,10 @@
 #!/usr/bin/env python3
-"""Check docs/planning/app-navigation.yaml and write docs/planning/app-navigation.html from it (--check: fail if stale)."""
+"""Check docs/planning/app-navigation.json and write docs/planning/app-navigation.html from it (--check: fail if stale)."""
 import html, json, sys
 from pathlib import Path
-import yaml
 ROOT = Path(__file__).resolve().parents[3]
 OUT = ROOT / "docs/planning/app-navigation.html"
-d = yaml.safe_load((ROOT / "docs/planning/app-navigation.yaml").read_text(encoding="utf-8"))
+d = json.loads((ROOT / "docs/planning/app-navigation.json").read_text(encoding="utf-8"))
 reqs = {r["id"] for r in json.loads((ROOT / "docs/planning/dk_bond_tracker_global_prd_20261130.json").read_text(encoding="utf-8"))["requirements"]}
 S = {s["id"]: (l, s) for l in d["lanes"] for s in l["screens"]}
 bad = []
@@ -30,7 +29,7 @@ for f in d["flows"]:
     for k in ("end", "fail", "slow", "cancel", "offline"):
         for q in __import__("re").findall(r"\b[A-Z]{2}-[A-Z]?\d+", f[k]):
             if q not in reqs: bad.append(f"flow '{f['task']}': unknown requirement {q}")
-if bad: sys.exit("app-navigation.yaml:\n - " + "\n - ".join(bad))
+if bad: sys.exit("app-navigation.json:\n - " + "\n - ".join(bad))
 e = html.escape
 W, GAP, BX, HEAD = 268, 22, 30, 34            # lane width, gap, left gutter for the arrows, top
 pos, boxes, arrows, height = {}, [], [], 0
@@ -70,7 +69,7 @@ h1{{font-size:25px;margin:0 0 4px}}p{{color:var(--mute);margin:0 0 14px}}.wrap{{
 .name{{font-weight:650;font-size:13.5px;fill:var(--ink)}}.meta{{font-size:11px;fill:var(--mute)}}.warn{{fill:var(--amber)}}.go{{font-size:11.5px;fill:var(--ink)}}.go.far{{fill:var(--teal);font-weight:600}}
 .flow{{fill:none;stroke:var(--teal);stroke-width:1.5;stroke-dasharray:5 5;animation:m 1.1s linear infinite}}@keyframes m{{to{{stroke-dashoffset:-20}}}}@media (prefers-reduced-motion:reduce){{.flow{{animation:none}}}}
 h2{{font-size:19px;margin:26px 0 8px}}.tw{{overflow-x:auto}}table{{border-collapse:collapse;width:100%;min-width:900px;background:var(--card);font-size:13.5px}}th,td{{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}}th{{background:#e6ebf0}}ul{{background:var(--card);border:1px solid var(--line);border-radius:12px;margin:16px 0 0;padding:12px 18px 12px 34px}}</style></head><body><main>
-<h1>App navigation</h1><p>{len(S)} screens, sheets and dialogs under the five items of the bottom bar. Made from app-navigation.yaml; change that file, never this page.
+<h1>App navigation</h1><p>{len(S)} screens, sheets and dialogs under the five items of the bottom bar. Made from app-navigation.json; change that file, never this page.
 An arrow leads to the screen it opens; text in green opens a screen under another item.</p>
 <div class="wrap"><svg viewBox="0 0 {total} {height}" role="img" aria-label="Map of all screens and how they connect"><defs><marker id="a" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L8 4L0 8z" fill="#28595b"/></marker></defs>
 {"".join(boxes)}{"".join(arrows)}</svg></div>

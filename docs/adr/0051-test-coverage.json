@@ -1,0 +1,153 @@
+{
+ "id": "ADR-0051",
+ "title": "Stack: which lines the tests run",
+ "version": "0.1.9",
+ "versionNote": "three-old-sentences",
+ "owner": "Claude (tech lead)",
+ "updatedOn": "2026-12-31",
+ "format": "MADR 4.0 fields in JSON",
+ "status": "accepted (PROVISIONAL; the Developer signs at the end)",
+ "date": "2026-12-31",
+ "decision_makers": "Claude (tech lead), delegated 2026-12-17",
+ "consulted": "nobody before the decision",
+ "register_component": "ST-28",
+ "requirements": [
+  "NFR-MNT-001"
+ ],
+ "needs": {
+  "platforms": "Linux on GitHub and on the computer; never in the app",
+  "offline": "not needed: it runs before a release, not on the phone",
+  "size": "0 MB of the app",
+  "speed": "its job ends within the time limit of its workflow; one pull request within 15 minutes (NFR-MNT-004)"
+ },
+ "what_we_already_have": "Python has trace: slow, and no limit that turns a run red",
+ "decision_outcome": "pytest-cov 7.1.0",
+ "reason": "one option of the test run gives the limits for each layer; it uses coverage inside",
+ "kept_although_the_facts_speak_for": {
+  "coverage alone": "pytest-cov only starts coverage from the test run; without it three commands would do the same"
+ },
+ "considered_options": [
+  {
+   "option": "pytest-cov 7.1.0",
+   "scores": {
+    "fit": 5,
+    "security": 4,
+    "upkeep": 3,
+    "simple": 5,
+    "exit": 5
+   },
+   "total": 4.35,
+   "result": "chosen",
+   "way_of_calling": {
+    "mark": 5,
+    "line": "one option of the test run"
+   },
+   "marks": {
+    "docs": 5,
+    "quality": 5,
+    "answers": 1,
+    "security": 3,
+    "people": 3,
+    "rhythm": 4,
+    "size": 3,
+    "exit": 5,
+    "fit": 5,
+    "known": 5
+   },
+   "packages": [
+    {
+     "name": "pytest-cov",
+     "version": "7.1.0",
+     "page": "https://github.com/pytest-dev/pytest-cov",
+     "maker": "PyPI: ionel",
+     "safety_score": 5.3,
+     "brings": 7
+    }
+   ]
+  },
+  {
+   "option": "coverage alone",
+   "scores": {
+    "fit": 4,
+    "security": 4,
+    "upkeep": 5,
+    "simple": 3,
+    "exit": 5
+   },
+   "total": 4.15,
+   "result": "rejected: lower total",
+   "way_of_calling": {
+    "mark": 4,
+    "line": "three commands around the test run"
+   },
+   "marks": {
+    "docs": 5,
+    "quality": 5,
+    "answers": 5,
+    "people": 3,
+    "rhythm": 5,
+    "size": 5,
+    "exit": 5,
+    "fit": 4,
+    "known": 5
+   },
+   "packages": [
+    {
+     "name": "coverage",
+     "version": "7.18.1",
+     "page": "https://github.com/coveragepy/coveragepy",
+     "maker": "PyPI: nedbatchelder",
+     "safety_score": null,
+     "brings": 0
+    }
+   ]
+  },
+  {
+   "option": "SlipCover 1.1.0",
+   "scores": {
+    "fit": 2,
+    "security": 3,
+    "upkeep": 3,
+    "simple": 3,
+    "exit": 5
+   },
+   "total": 2.9,
+   "result": "rejected: lower total",
+   "way_of_calling": {
+    "mark": 3,
+    "line": "one command; fewer kinds of limits"
+   },
+   "marks": {
+    "docs": 3,
+    "quality": 4,
+    "answers": 1,
+    "people": 3,
+    "rhythm": 5,
+    "size": 5,
+    "exit": 5,
+    "fit": 2,
+    "known": 2
+   },
+   "packages": [
+    {
+     "name": "slipcover",
+     "version": "1.1.0",
+     "page": "https://github.com/plasma-umass/slipcover",
+     "maker": "PyPI: juan.pizzorno",
+     "safety_score": null,
+     "brings": 1
+    }
+   ]
+  }
+ ],
+ "sensitivity": [
+  "upkeep +10: coverage alone",
+  "simple -10: coverage alone"
+ ],
+ "measured": "not in the app, so it has no size and no start time there; its real use runs in our work on GitHub or in the design",
+ "accepted_risk": "a safety score of 5.3 of 10: accepted, because it only starts coverage and is never in the app",
+ "exit_plan": "cost of a change: 5 of 5 (5 = cheap); then the next option of this list",
+ "revisit_when": "closed by its makers, a weakness without repair, or coverage that can do the same alone",
+ "matrix": "docs/stack/decision-matrix.json",
+ "generated_by": "tools/stack/gen_decisions.py"
+}

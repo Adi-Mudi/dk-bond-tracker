@@ -1,5 +1,4 @@
-import 'package:flutter_riverpod/flutter_riverpod.dart';
-
+import 'package:app/core/utils/state.dart';
 import 'package:app/features/watchlist/domain/entities/own_values.dart';
 import 'package:app/features/watchlist/domain/entities/watched_bond.dart';
 import 'package:app/features/watchlist/presentation/state/typed_fields.dart';
@@ -33,7 +32,7 @@ class EditDrafts {
   void dispose() => [..._all.keys].forEach(forget);
 }
 
-final editDraftsProvider = Provider<EditDrafts>((ref) {
+final editDraftsProvider = SharedProvider<EditDrafts>((ref) {
   final drafts = EditDrafts();
   ref.onDispose(drafts.dispose);
   return drafts;

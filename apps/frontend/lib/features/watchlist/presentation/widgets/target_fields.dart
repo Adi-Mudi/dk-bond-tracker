@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:app/core/router/app_router.dart';
 import 'package:app/core/theme/app_theme.dart';
+import 'package:app/core/utils/state.dart';
 import 'package:app/features/watchlist/domain/usecases/money_slip.dart';
 import 'package:app/features/watchlist/domain/usecases/quantity_slip.dart';
 import 'package:app/features/watchlist/domain/usecases/value_per_unit.dart';
@@ -15,7 +15,7 @@ import 'package:app/features/watchlist/presentation/widgets/owner_field.dart';
 import 'package:app/features/watchlist/presentation/widgets/value_per_unit_row.dart';
 import 'package:app/l10n/app_localizations.dart';
 
-class TargetFields extends ConsumerWidget {
+class TargetFields extends ReadingWidget {
   const TargetFields(this.typed, {super.key});
 
   final TypedFields typed;
@@ -40,7 +40,7 @@ class TargetFields extends ConsumerWidget {
       };
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context, StateReader ref) {
     final words = AppLocalizations.of(context);
     final hidden = ref.watch(
       frameProvider.select((frame) => frame.amountsHidden),

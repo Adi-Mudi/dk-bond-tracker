@@ -2,7 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:http/http.dart' as http;
+import 'package:app/core/network/web_client.dart' as http;
 
 import 'feat008_ledger_first_test.dart' show addTab, ledgerTab, tap;
 import 'feat009_fetch_test.dart'

@@ -2,7 +2,7 @@
 # Runs the journeys of apps/frontend/integration_test/journeys_test.dart on a device, one start of the app for each part.
 # Usage: config/scripts/journeys.sh <apk of the journeys>                    an emulator, with an empty test app
 #        config/scripts/journeys.sh <apk of the journeys> <installed apk>    a phone: the bonds of the test app stay
-#        config/scripts/journeys.sh <apk of the journeys> older <older apk>  an emulator: update of an older app with data
+#        config/scripts/journeys.sh <apk of the journeys> older <older apk>  an emulator: update of an older app with data, then the finger
 # With DKBT_SPEED=<folder of phone_data.py> the second way measures the speed of the Watchlist (speed_test.dart) instead
 # and keeps the logs of the app and of the engine in <that folder>/logs.
 # DKBT_DEVICE names the device. On a phone the journeys have a data folder of their own, the network stays on, and the
@@ -21,8 +21,41 @@ installed() { "${PHONE[@]}" shell "sha256sum \$(pm path $APP | sed s/package://)
 private() { inside 'sha256sum files/*.db* shared_prefs/* 2>/dev/null; true'; }   # the bonds and the secrets of the test app
 network() { "${PHONE[@]}" shell "svc wifi $1; svc data $1"; }
 
+shown_page() { "${PHONE[@]}" shell 'rm -f /data/local/tmp/page.xml; uiautomator dump /data/local/tmp/page.xml >/dev/null 2>&1; cat /data/local/tmp/page.xml' 2>/dev/null || true; }
+place_of() {   # place_of <page> <words>: the middle of the first button with exactly one of these words
+  python3 -c '
+import re, sys
+for node in re.findall(r"<node [^>]*>", sys.argv[1]):
+    text = re.search(r" text=\"([^\"]*)\"", node)[1].strip().lower()
+    box = re.search(r"bounds=\"\[(\d+),(\d+)\]\[(\d+),(\d+)\]\"", node)
+    if text in sys.argv[2].split("|") and box:
+        left, top, right, bottom = map(int, box.groups())
+        print((left + right) // 2, (top + bottom) // 2)
+        break' "$1" "$2"
+}
+# The emulator starts while the app is built on the same machine, so its System UI can be late. Android then lays a
+# message over every page until somebody answers it. Only this one message is answered, and only with "Wait".
+answered() {   # answered <page>: true when that message was there; the same message about our own app is a fault
+  local said place
+  said="$(grep -oE ' text="[^"]*(t responding|keeps stopping|has stopped)"' <<< "$1" | head -1 || true)"
+  [[ "$said" != *"Bond Alert"* ]] || stop "Android says:$said"
+  [ "$said" = " text=\"System UI isn't responding\"" ] || return 1
+  place="$(place_of "$1" wait)"
+  [ -n "$place" ] || stop "the message of the System UI has no button to wait"
+  echo "the System UI of the emulator was late: Wait"
+  "${PHONE[@]}" shell "input tap $place"
+}
+calm() {   # before each step on an emulator
+  for _ in $(seq 1 30); do
+    if ! answered "$(shown_page)"; then return; fi
+    sleep 2
+  done
+  stop "the System UI of the emulator does not answer"
+}
+
 start() {   # start <part>: the app says in its log how the part ended
   "${PHONE[@]}" shell am force-stop "$APP"
+  calm
   inside "mkdir -p $FOLDER && echo $1 > $FOLDER/journey-part"
   "${PHONE[@]}" logcat -c
   TAPPED="$("${PHONE[@]}" shell "date +%s%3N; am start -W -n $APP/com.dkbondtracker.app.MainActivity >/dev/null" | tr -d '\r')"
@@ -52,6 +85,7 @@ only_an_emulator() {
 on_emulator() {
   only_an_emulator
   trap 'network enable' EXIT
+  timeout 120 "${PHONE[@]}" shell am wait-for-broadcast-idle >/dev/null 2>&1 || true   # the work after the start of Android
   "${PHONE[@]}" install -r "$APK"
   inside 'rm -rf files databases shared_prefs'
 }
@@ -67,6 +101,7 @@ older_app() {   # the older app with bonds, a second broker, an own value and an
   "${PHONE[@]}" shell am force-stop "$APP"
   "${PHONE[@]}" install -r "$OLDER"
   inside 'rm -rf files databases shared_prefs'
+  calm
   "${PHONE[@]}" shell am start -W -n "$APP/com.dkbondtracker.app.MainActivity" >/dev/null
   for _ in $(seq 1 60); do if inside 'test -s files/journey-nonce'; then break; fi; sleep 2; done
   DKBT_NONCE="$(inside 'cat files/journey-nonce')" || stop "the older app did not start its engine"
@@ -96,6 +131,64 @@ update() {
   data compare "$WORK/before.db" "$WORK/after.db" "$WORK/copy.db"
   start 6; finish 6 passed
   echo "the update kept everything"
+  rm -rf "$WORK"
+  finger_test   # last, so that no journey and no update waits for the pages of Android
+}
+
+# The app lock with the real unlock window of Android. The emulator gets a PIN and one finger; a finger that it does not
+# know must not open the app, and the known one must. A phone of a person keeps its own fingers.
+PIN=1111; KNOWN=1; STRANGER=9
+touch_with() { "${PHONE[@]}" emu finger touch "$1" >/dev/null; sleep 1; "${PHONE[@]}" emu finger remove >/dev/null; }
+fingers() {   # fingers count|accept|reject: the number that Android itself keeps
+  "${PHONE[@]}" shell dumpsys fingerprint | tr -d ' \r' | grep -oE "\"$1\":[0-9]+" | head -1 | cut -d: -f2 || true
+}
+enroll() {   # the pages of Android differ between its versions, so each page is read and answered
+  local seen place
+  "${PHONE[@]}" shell locksettings set-pin "$PIN"
+  "${PHONE[@]}" shell am start -W -a android.settings.FINGERPRINT_ENROLL >/dev/null
+  for _ in $(seq 1 60); do
+    if [ "$(fingers count)" = 1 ]; then "${PHONE[@]}" shell input keyevent HOME; echo "the emulator knows one finger"; return; fi
+    seen="$(shown_page)"
+    if answered "$seen"; then :
+    elif [[ "$seen" == *'password="true"'* ]]; then
+      "${PHONE[@]}" shell "input text $PIN; input keyevent ENTER"
+    else
+      place="$(place_of "$seen" 'next|more|i agree|agree|continue|start|ok|use fingerprint|got it')"
+      if [ -n "$place" ]; then "${PHONE[@]}" shell "input tap $place"; else touch_with "$KNOWN"; fi
+    fi
+    sleep 1
+  done
+  echo "the last page:"; shown_page | grep -oE ' text="[^"]+"' | head -30
+  stop "the finger could not be set up"
+}
+says() { [[ "$(log)" == *"JOURNEYS: $1"* ]]; }
+waits_for() { for _ in $(seq 1 60); do if says "$1"; then return; fi; sleep 1; done; log; stop "the app never said: $1"; }
+
+finger_test() {
+  local before seen=""
+  trap 'network enable; "${PHONE[@]}" shell locksettings clear --old "$PIN" || true' EXIT
+  enroll
+  start 7
+  waits_for "Android asks for the finger"
+  before="$(fingers reject)"
+  [[ "$before" =~ ^[0-9]+$ ]] || { "${PHONE[@]}" shell dumpsys fingerprint | head -40; stop "Android does not tell how many fingers it refused"; }
+  for _ in 1 2 3; do   # the window can open a moment later; Android itself has to say that it refused the finger
+    touch_with "$STRANGER"
+    for _ in $(seq 1 10); do
+      if [ "$(fingers reject)" -gt "$before" ]; then seen=1; break; fi
+      sleep 1
+    done
+    [ -z "$seen" ] || break
+    answered "$(shown_page)" || true
+  done
+  [ -n "$seen" ] || stop "Android never saw the strange finger"
+  if says "Android said true"; then stop "a finger that the phone does not know opened the app"; fi
+  echo "Android refused the strange finger, and the app stayed locked"
+  touch_with "$KNOWN"
+  finish 7 passed
+  says "Android said true" || stop "the app opened without a word of Android"
+  "${PHONE[@]}" shell locksettings clear --old "$PIN"
+  trap 'network enable' EXIT
 }
 
 put_back() {
@@ -130,6 +223,7 @@ on_phone() {
   echo "files of the test app that must stay: $(grep -c . <<< "$BEFORE" || true)"
   inside "rm -rf $FOLDER"
   network() { :; }   # the journeys say "no internet" by themselves
+  calm() { :; }   # nothing is tapped on the phone of a person
 }
 
 ended() { (finish "$1" passed) > "$WORK/said" || { cat "$WORK/said"; exit 1; }; cp "$WORK/said" "$DKBT_SPEED/logs/$2.txt"; }   # what the app said is kept, and shown after a failure

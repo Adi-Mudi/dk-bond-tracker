@@ -1,13 +1,18 @@
 {
  "id": "requirements-documentation-batch13",
  "title": "Requirements audit (step 4.2) — documentation checklist batch 13, Traceability groups 4 to 7",
- "version": "0.1.1+files-moved-to-the-new-folder-plan",
+ "version": "0.1.2",
+ "versionStage": "dev.4",
+ "versionNote": "owner-without-a-false-signature",
+ "status": "finished",
+ "owner": "Claude (tech lead)",
+ "updatedOn": "2026-12-31",
  "date": "2026-12-18",
- "checklist": "tools/checklists/requirements/02_documentation.json",
+ "checklist": "tools/workshop-kit/checklists/04_requirements/02_documentation.json",
  "changed_files": [
   "docs/reviews/requirements/gen_traceability.py 1.2.0: per-row version fingerprint, Verified against version column, suspect-link check, Partial / Verified need a test file, orphan test check, evidence status kept across runs",
-  "docs/planning/traceability-matrix.csv: regenerated (new column; version fingerprints)",
-  "docs/planning/handoff-record.md 0.9.0 §11: suspect links, orphan tests, where the checks run"
+  "docs/planning/traceability-matrix.json: regenerated (new column; version fingerprints)",
+  "docs/planning/handoff-record.json 0.9.0 §11: suspect links, orphan tests, where the checks run"
  ],
  "findings": [
   {
@@ -24,14 +29,14 @@
    "id": "4.1",
    "check": "A RED ROW IS A GAP — FIX IT BEFORE SHIPPING",
    "verdict": "pass",
-   "where": "docs/reviews/requirements/gen_traceability.py validate(); docs/planning/handoff-record.md §11",
+   "where": "docs/reviews/requirements/gen_traceability.py validate(); docs/planning/handoff-record.json §11",
    "note": "the check refuses Partial or Verified without a test file and Verified without a build; a row without test or issue stays Draft and is not shipped (release review, §11)"
   },
   {
    "id": "4.2",
    "check": "PARTIAL COVERAGE IS MARKED HONESTLY — NOT LEFT BLANK, NOT MARKED VERIFIED",
    "verdict": "pass",
-   "where": "docs/planning/handoff-record.md §11; docs/reviews/requirements/gen_traceability.py",
+   "where": "docs/planning/handoff-record.json §11; docs/reviews/requirements/gen_traceability.py",
    "note": "the rule says Partial with a note; Status is never blank (check) and Partial needs its test file"
   },
   {
@@ -45,7 +50,7 @@
    "id": "4.4",
    "check": "SUSPECT LINKS",
    "verdict": "pass",
-   "where": "docs/planning/traceability-matrix.csv Requirement version, Verified against version; docs/reviews/requirements/gen_traceability.py",
+   "where": "docs/planning/traceability-matrix.json Requirement version, Verified against version; docs/reviews/requirements/gen_traceability.py",
    "note": "NEW: each row's version is a fingerprint of its own text; a Verified row whose text changed since it was verified is reported as suspect (tested on a planted case)"
   },
   {
@@ -59,14 +64,14 @@
    "id": "5.1",
    "check": "THE MATRIX IS REVIEWED BEFORE EVERY RELEASE — NOT ONLY AT THE END",
    "verdict": "partial",
-   "where": "docs/planning/handoff-record.md §11",
+   "where": "docs/planning/handoff-record.json §11",
    "note": "the rule is written; no app release exists yet to show it in use"
   },
   {
    "id": "5.2",
    "check": "COVERAGE STATED PER RELEASE",
    "verdict": "partial",
-   "where": "docs/planning/handoff-record.md §11",
+   "where": "docs/planning/handoff-record.json §11",
    "note": "the rule is written; no app release record exists yet"
   },
   {
@@ -80,21 +85,21 @@
    "id": "5.4",
    "check": "USED FOR IMPACT ANALYSIS",
    "verdict": "partial",
-   "where": "docs/planning/handoff-record.md §11; docs/reviews/db-changes/2026-12-18-build-order.md",
+   "where": "docs/planning/handoff-record.json §11; docs/reviews/db-changes/2026-12-18-build-order.json",
    "note": "the rule says change requests list the matrix rows they affect, but the change requests so far (for example CR-014) do not"
   },
   {
    "id": "5.5",
    "check": "AUDIT-READY",
    "verdict": "pass",
-   "where": "docs/planning/traceability-matrix.csv; docs/reviews/requirements/gen_traceability.py",
+   "where": "docs/planning/traceability-matrix.json; docs/reviews/requirements/gen_traceability.py",
    "note": "the matrix is generated from the sources in about a second; its source and design links point to repository files, except references to planned paths (future apps/backend/src wrappers, docs/features/) and a few archived research paths carried over from the PRD's DS-01..DS-06 sources"
   },
   {
    "id": "6.1",
    "check": "FEATURES ONLY",
    "verdict": "pass",
-   "where": "docs/planning/traceability-matrix.csv Kind",
+   "where": "docs/planning/traceability-matrix.json Kind",
    "note": "NFR (34), security (20) and interface (4) requirements have rows, as well as the 308 product and data rules"
   },
   {
@@ -108,14 +113,14 @@
    "id": "6.3",
    "check": "MATRIX FILLED AT THE END",
    "verdict": "pass",
-   "where": "docs/planning/traceability-matrix.csv",
+   "where": "docs/planning/traceability-matrix.json",
    "note": "every row exists before any build, so each feature fills its own row as it is built"
   },
   {
    "id": "6.4",
    "check": "HAND-COPIED RESULTS",
    "verdict": "pass",
-   "where": "docs/planning/handoff-record.md §11",
+   "where": "docs/planning/handoff-record.json §11",
    "note": "no results exist yet; the descriptive columns are generated, and results are to come from CI (2.6 is partial until then)"
   },
   {
@@ -129,14 +134,14 @@
    "id": "7.2",
    "check": "TRACEABILITY MATRIX IS ONE LIVING CSV FILE FOR THE WHOLE APP (RTM)",
    "verdict": "pass",
-   "where": "docs/planning/traceability-matrix.csv",
+   "where": "docs/planning/traceability-matrix.json",
    "note": "one file, updated in place by its generator, covering every requirement kind that has IDs"
   },
   {
    "id": "7.3",
    "check": "EXIT TICKS",
    "verdict": "partial",
-   "where": "docs/planning/traceability-matrix.csv",
+   "where": "docs/planning/traceability-matrix.json",
    "note": "ready as a structure; per-feature issues wait for the formal handoff after the Design Gate"
   }
  ],

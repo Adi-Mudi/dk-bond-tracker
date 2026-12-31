@@ -1,13 +1,26 @@
 {
  "id": "ADR-0011",
  "title": "Stack: routing",
- "version": "0.1.8+local-auth-3-0-4",
+ "version": "0.1.9",
+ "versionNote": "three-old-sentences",
+ "owner": "Claude (tech lead)",
+ "updatedOn": "2026-12-31",
  "format": "MADR 4.0 fields in JSON",
  "status": "accepted (PROVISIONAL; the Developer signs at the end)",
  "date": "2026-12-21",
  "decision_makers": "Claude (tech lead), delegated 2026-12-17",
  "consulted": "AGY (security), OpenCode (developer)",
  "register_component": "ST-14",
+ "requirements": [
+  "NFR-UX-005"
+ ],
+ "needs": {
+  "platforms": "Android 9 to 16 on arm64-v8a and x86_64; the web is dropped (AGENTS.md, Platform Scope)",
+  "offline": "must work without internet (NFR-PERF-002)",
+  "size": "the whole download stays at 60 MB or less (app_size_budget)",
+  "speed": "cold start 3.5 s or less, a warm page 2.0 s or less (NFR-PERF-004, NFR-PERF-001)"
+ },
+ "what_we_already_have": "Flutter has Navigator: tabs that keep their page and links into a page need own code",
  "decision_outcome": "go_router 18.2.1",
  "reason": "published by the Flutter team; no code generation",
  "considered_options": [
@@ -21,7 +34,33 @@
     "exit": 4
    },
    "total": 4.45,
-   "result": "chosen"
+   "result": "chosen",
+   "way_of_calling": {
+    "mark": 4,
+    "line": "null safe, typed by our own file"
+   },
+   "marks": {
+    "docs": 5,
+    "quality": 5,
+    "answers": 5,
+    "security": 5,
+    "people": 5,
+    "rhythm": 5,
+    "size": 2,
+    "exit": 3,
+    "fit": 4,
+    "known": 5
+   },
+   "packages": [
+    {
+     "name": "go_router",
+     "version": "18.2.1",
+     "page": "https://github.com/flutter/packages",
+     "maker": "flutter.dev",
+     "safety_score": 8.4,
+     "brings": 12
+    }
+   ]
   },
   {
    "option": "auto_route 11.2.0",
@@ -33,11 +72,65 @@
     "exit": 3
    },
    "total": 3.3,
-   "result": "rejected: lower total"
+   "result": "rejected: lower total",
+   "way_of_calling": {
+    "mark": 4,
+    "line": "null safe and typed, by generated code"
+   },
+   "marks": {
+    "docs": 3,
+    "quality": 5,
+    "answers": 1,
+    "security": 1,
+    "people": 2,
+    "rhythm": 5,
+    "size": 3,
+    "exit": 3,
+    "fit": 4,
+    "known": 3
+   },
+   "packages": [
+    {
+     "name": "auto_route",
+     "version": "11.2.0",
+     "page": "https://github.com/Milad-Akarie/auto_route_library",
+     "maker": "codeness.ly",
+     "safety_score": 2.7,
+     "brings": 10
+    }
+   ]
   }
  ],
+ "looked_at_later": {
+  "read_on": "2026-12-31",
+  "options": [
+   {
+    "option": "Navigator (built into Flutter)",
+    "scores": {
+     "fit": 3,
+     "security": 5,
+     "upkeep": 5,
+     "simple": 2,
+     "exit": 4
+    },
+    "total": 3.85,
+    "way_of_calling": {
+     "mark": 3,
+     "line": "null safe; page names are plain text"
+    },
+    "no_public_facts": "comes with Flutter: no page of its own facts"
+   }
+  ]
+ },
  "sensitivity": "the choice stays the same when any weight moves by 10 points",
+ "measured": [
+  {
+   "record": "docs/stack/trials.json ST-14",
+   "result": "10 pages opened and closed: done on Android 16, beside auto_route 11.2.0; +0.94 MB in the app file for arm64, +0.33 with auto_route 11.2.0; start: 1316 ms with it, 1330 without, 1259 with auto_route 11.2.0; a frame: 45 ms with it, 47 without, 45 with auto_route 11.2.0; the middle of 5"
+  }
+ ],
  "accepted_risk": "many major versions: upgrades need a test run",
+ "exit_plan": "cost of a change: 4 of 5 (5 = cheap); then the next option of this list",
  "revisit_when": "marked discontinued",
  "matrix": "docs/stack/decision-matrix.json",
  "generated_by": "tools/stack/gen_decisions.py"

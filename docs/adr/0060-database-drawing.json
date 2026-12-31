@@ -1,0 +1,144 @@
+{
+ "id": "ADR-0060",
+ "title": "Stack: drawing of the database",
+ "version": "0.1.9",
+ "versionNote": "three-old-sentences",
+ "owner": "Claude (tech lead)",
+ "updatedOn": "2026-12-31",
+ "format": "MADR 4.0 fields in JSON",
+ "status": "accepted (PROVISIONAL; the Developer signs at the end)",
+ "date": "2026-12-31",
+ "decision_makers": "Claude (tech lead), delegated 2026-12-17",
+ "consulted": "nobody before the decision",
+ "register_component": "ST-04",
+ "requirements": [
+  "DC-022"
+ ],
+ "needs": {
+  "platforms": "Linux on the computer; never in the app",
+  "offline": "runs on the computer without the internet",
+  "size": "0 MB of the app",
+  "speed": "no limit: a person or a helper draws with it"
+ },
+ "what_we_already_have": "nothing in Flutter or Python draws tables and their connections",
+ "decision_outcome": "DrawDB v2.0.0-beta.3 (drawdb-mcp build)",
+ "reason": "the Developer's fixed tool (docs/adr/0005-fixed-tools.json); our helpers draw in it by its own commands, and the picture is plain JSON that a check in the pipeline reads",
+ "considered_options": [
+  {
+   "option": "DrawDB v2.0.0-beta.3 (drawdb-mcp build)",
+   "scores": {
+    "fit": 5,
+    "security": 3,
+    "upkeep": 4,
+    "simple": 4,
+    "exit": 4
+   },
+   "total": 4.05,
+   "result": "chosen",
+   "way_of_calling": {
+    "mark": 5,
+    "line": "commands for our helpers; the picture is plain JSON"
+   },
+   "marks": {
+    "docs": 5,
+    "quality": 4,
+    "people": 3,
+    "rhythm": 4,
+    "exit": 4,
+    "fit": 5,
+    "known": 5
+   },
+   "packages": [
+    {
+     "name": "DrawDB (drawdb-mcp build)",
+     "version": "v2.0.0-beta.3-3-g674789f",
+     "page": "https://github.com/anatoly-lab/drawdb-mcp",
+     "maker": "anatoly-lab",
+     "safety_score": null,
+     "brings": null
+    }
+   ]
+  },
+  {
+   "option": "ChartDB",
+   "scores": {
+    "fit": 3,
+    "security": 3,
+    "upkeep": 4,
+    "simple": 4,
+    "exit": 4
+   },
+   "total": 3.45,
+   "result": "rejected: lower total",
+   "way_of_calling": {
+    "mark": 3,
+    "line": "made for drawing by hand; reads SQL"
+   },
+   "marks": {
+    "docs": 5,
+    "quality": 5,
+    "answers": 1,
+    "people": 3,
+    "rhythm": 5,
+    "exit": 4,
+    "fit": 3,
+    "known": 2
+   },
+   "packages": [
+    {
+     "name": "chartdb",
+     "version": "v1.21.0",
+     "page": "https://github.com/chartdb/chartdb",
+     "maker": "chartdb",
+     "safety_score": null,
+     "brings": null
+    }
+   ]
+  },
+  {
+   "option": "DBML with dbdiagram.io",
+   "scores": {
+    "fit": 3,
+    "security": 3,
+    "upkeep": 4,
+    "simple": 3,
+    "exit": 4
+   },
+   "total": 3.3,
+   "result": "rejected: lower total",
+   "way_of_calling": {
+    "mark": 4,
+    "line": "the tables are plain text; the picture is made by a web service"
+   },
+   "marks": {
+    "docs": 5,
+    "quality": 5,
+    "answers": 5,
+    "security": 5,
+    "people": 3,
+    "rhythm": 5,
+    "size": 1,
+    "exit": 4,
+    "fit": 3,
+    "known": 3
+   },
+   "packages": [
+    {
+     "name": "@dbml/cli",
+     "version": "13.1.1",
+     "page": "https://github.com/holistics/dbml",
+     "maker": "npm: huy-dna, huyleminh01, nguyen.hoang, phucnguyen101, phuongduyphan",
+     "safety_score": 8.1,
+     "brings": 343
+    }
+   ]
+  }
+ ],
+ "sensitivity": "the choice stays the same when any weight moves by 10 points",
+ "measured": "not in the app, so it has no size and no start time there; its real use runs in our work on GitHub or in the design",
+ "accepted_risk": "we use a beta with three own commits (tools/db-design/drawdb-patches), and the daily search does not see them: accepted, because it only draws and never sees the data of the owner",
+ "exit_plan": "cost of a change: 4 of 5 (5 = cheap); then the next option of this list",
+ "revisit_when": "a stable version 2, a licence change, or the picture can no longer be read",
+ "matrix": "docs/stack/decision-matrix.json",
+ "generated_by": "tools/stack/gen_decisions.py"
+}

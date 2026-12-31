@@ -7,8 +7,7 @@ from backend.src.features.sync.joining import NO_END
 from backend.src.features.sync.news import RATING, News
 from backend.src.features.watchlist.ledger import Page, shown_company
 from backend.src.features.watchlist.own_values import own_body, percent, rating_of
-from backend.src.features.watchlist.repository import Entry
-from backend.src.features.watchlist.rules import Status
+from backend.src.features.watchlist.rules import Entry, Status
 from backend.src.features.watchlist.schemas import money, plan_body
 from backend.src.features.watchlist.watched import Watched
 

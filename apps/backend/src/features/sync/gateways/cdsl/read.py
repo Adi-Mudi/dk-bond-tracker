@@ -36,7 +36,8 @@ def maturity_in(name: str) -> dt.date | None:
 
 
 def read(pages: Pages, subject: Subject, config: SourceConfig) -> SourceFacts | None:
-    summary, details = read_labels(pages["summary"]), read_labels(pages["details"])
+    element = config.field("label_element")
+    summary, details = read_labels(pages["summary"], element), read_labels(pages["details"], element)
     if config.field("summary_isin") not in summary and config.field("details_isin") not in details:
         raise SourceFailed("layout_changed", config.field("summary_isin"))
     in_summary = summary.get(config.field("summary_isin")) == subject.isin

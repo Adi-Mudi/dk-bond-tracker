@@ -13,9 +13,12 @@
     "Referer": "https://nsdl.com/"
   },
   "requests_per_minute": 30,
+  "parallel": 1,
+  "waits_s": {"connect": 5, "retry": 2, "unknown": 60, "blocked": 86400},
   "pages": {
     "search": {
       "kind": "json",
+      "read_timeout_s": 10,
       "path": "/web/api/v1/participant/search",
       "query": { "search_type": "DetailedSearch", "name": "", "isin": "{isin}", "page": "1", "per_page": "100" }
     }

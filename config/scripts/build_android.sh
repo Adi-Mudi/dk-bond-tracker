@@ -8,26 +8,17 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 MODE="${1:?usage: build_android.sh debug|release|journeys [engine folder]}"
 [[ "$MODE" =~ ^(debug|release|journeys)$ ]] || { echo "first word must be debug, release or journeys, not $MODE"; exit 1; }
-ENGINE="${2:-}"
+ENGINE="${2:-}"; OURS=""; if [ -z "$ENGINE" ]; then OURS=1; fi
 # one fixed time for the whole build, the time of the commit: compiled Python files and the build record do not
 # depend on the clock, so two builds of one commit match (Reproducible Builds; docs/build/step6-checklist-status.json)
 export SOURCE_DATE_EPOCH="${SOURCE_DATE_EPOCH:-$(git -C "$ROOT" log -1 --format=%ct)}"
 if [ -z "$ENGINE" ]; then   # the engine as it ships: main.py, the package backend.src, the database runner and its SQL files
   ENGINE="$ROOT/apps/frontend/build/engine"
   if [ "$MODE" = journeys ]; then ENGINE="$ENGINE-journeys"; fi   # its own folder: a release never holds the saved answers
-  mkdir -p "$ENGINE/backend/src" "$ENGINE/on-device"
-  rsync -a --delete --prune-empty-dirs --exclude '__pycache__' --include '*/' --include '*.py' --include 'source.json' --include 'operations.json' --exclude '*' "$ROOT/apps/backend/src/" "$ENGINE/backend/src/"
-  mv "$ENGINE/backend/src/main.py" "$ENGINE/main.py"
-  cp "$ROOT/apps/backend/__init__.py" "$ENGINE/backend/__init__.py"
-  cp "$ROOT/tools/db-changelog/migrate.py" "$ENGINE/migrate.py"
-  rsync -a --delete "$ROOT/db/on-device/" "$ENGINE/on-device/"
+  WAY=(); if [ "$MODE" = journeys ]; then WAY=(journeys); fi   # the same engine with saved answers in place of the websites
+  python3 -B "$ROOT/config/scripts/pack_engine.py" pack "$ENGINE" "${WAY[@]}"
   printf '{"appVersion": "%s", "buildCommit": "%s", "buildTime": "%s"}\n' "${DKBT_BUILD_NAME:-$(sed -n 's/^version: \([^+]*\).*/\1/p' "$ROOT/apps/frontend/pubspec.yaml")}" \
     "$(git -C "$ROOT" rev-parse --short HEAD)" "$(date -u -d "@$SOURCE_DATE_EPOCH" +%Y-%m-%dT%H:%M:%SZ)" > "$ENGINE/build_info.json"
-  if [ "$MODE" = journeys ]; then   # the same engine with saved answers in place of the websites
-    cp "$ROOT/apps/backend/tests/journey_engine.py" "$ENGINE/journey_engine.py"
-    cp "$ROOT/apps/backend/tests/fixtures/bondcentral/half_yearly__security.json" "$ENGINE/saved_bond.json"
-    printf 'import journey_engine\n\njourney_engine.start()\n' > "$ENGINE/main.py"
-  fi
 fi
 ENGINE="$(cd "$ENGINE" && pwd)"
 [ -f "$ENGINE/main.py" ] || { echo "no main.py in $ENGINE"; exit 1; }
@@ -43,9 +34,10 @@ LOCK="$ROOT/apps/backend/requirements-android.lock"   # every package with its S
 flutter pub get --offline --enforce-lockfile || flutter pub get --enforce-lockfile   # saved packages first
 # "-r -r -r FILE" is the form of the serious_python manual: its own option -r is given twice, with the values "-r" and FILE
 # (both go to pip, which already runs with --only-binary :all: and the index pypi.flet.dev)
-MARK="$PWD/build/site-packages.done"; SUM="$(cat "$LOCK" pubspec.lock | sha256sum | cut -d' ' -f1)"
+MARK="$PWD/build/site-packages.done"; NO_TESTS=(--cleanup-package-files "**/test" --cleanup-package-files "**/tests")   # the test folders of the libraries stay out of the app
+SUM="$(cat "$LOCK" pubspec.lock <(echo "${NO_TESTS[@]}") | sha256sum | cut -d' ' -f1)"
 SKIP=(); if [ "$(cat "$MARK" 2>/dev/null)" = "$SUM" ]; then SKIP=(--skip-site-packages); else rm -f "$MARK"; fi   # same package list: keep the packages of the last build
-dart run serious_python:main package "$ENGINE" -p Android --compile-packages --cleanup-packages "${SKIP[@]}" -r -r -r "$LOCK"
+dart run serious_python:main package "$ENGINE" -p Android --compile-packages --cleanup-packages "${NO_TESTS[@]}" "${SKIP[@]}" -r -r -r "$LOCK"
 echo "$SUM" > "$MARK"
 # our own code, all but the start file main.py, goes into the app compiled, by the Python that compiled the packages; the line above made the folder new
 PYTHON="$(find build -path 'build/build_python_3.13.*/python/bin/python3' | sort -V | tail -1)"
@@ -71,6 +63,9 @@ apk() {
     echo "a test package is in the release: do not use this build"; rm -rf build/app/outputs/flutter-apk; exit 1
   fi
 }
+engine_inside() {   # every file that the engine reads is in the finished app, or it is no build
+  [ -z "$OURS" ] || python3 -B "$ROOT/config/scripts/pack_engine.py" check "$@" || { rm -rf build/app/outputs/flutter-apk; exit 1; }
+}
 if [ "$MODE" = journeys ]; then   # never the original app: only a release build has its app id
   FOR="${DKBT_JOURNEYS_FOR:-emulator}"; OWN=(); PROCESSOR=android-x64; KIND=debug; TESTS=journeys_test
   [[ "$FOR" =~ ^(emulator|phone|speed)$ ]] || { echo "DKBT_JOURNEYS_FOR must be emulator, phone or speed, not $FOR"; exit 1; }
@@ -78,6 +73,7 @@ if [ "$MODE" = journeys ]; then   # never the original app: only a release build
   if [ "$FOR" = speed ]; then KIND="${DKBT_SPEED_BUILD:-profile}"; TESTS=speed_test; fi
   [[ "$KIND" =~ ^(debug|profile)$ ]] || { echo "DKBT_SPEED_BUILD must be profile or debug, not $KIND"; exit 1; }
   flutter build apk "--$KIND" --no-pub --target-platform "$PROCESSOR" --target "integration_test/$TESTS.dart" "${NUMBER[@]}" "${OWN[@]}" --dart-define=DKBT_TEST_WITHOUT_LOCK=true
+  engine_inside journeys build/app/outputs/flutter-apk/app-"$KIND".apk
   if [ "$FOR" != emulator ]; then echo "built, not started: config/scripts/journeys.sh <this apk> <installed apk>"
   else bash "$ROOT/config/scripts/journeys.sh" build/app/outputs/flutter-apk/app-debug.apk; fi
 elif (cd "$CACHE" 2>/dev/null && sha256sum --quiet -c "$SUMS" 2>/dev/null); then
@@ -86,3 +82,4 @@ else
   apk
 fi
 (cd "$CACHE" && sha256sum --quiet -c "$SUMS") || { echo "a Python file for Android is not the recorded one: do not use this build"; rm -rf build/app/outputs/flutter-apk; exit 1; }
+if [ "$MODE" != journeys ]; then engine_inside build/app/outputs/flutter-apk/app-*-"$MODE".apk; fi

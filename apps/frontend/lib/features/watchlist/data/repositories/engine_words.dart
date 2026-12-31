@@ -283,8 +283,8 @@ engine.OwnValues ownToSend(OwnValues own) => engine.OwnValues(
 T? _word<T>(String? word, T Function(Object?) parse) =>
     word == null ? null : parse(word);
 
-Money? moneyOf(int? minor) =>
-    minor == null ? null : Money(amountMinor: minor, currency: 'INR');
+BondAmount? moneyOf(int? minor) =>
+    minor == null ? null : BondAmount(amountMinor: minor, currency: 'INR');
 
 String? dayToSend(DateTime? day) => day == null
     ? null

@@ -2,10 +2,12 @@
 """Write apps/backend/.env.example from design/backend/settings.json, the one settings list (checklist S10 3.8).
 
 --check fails when the example file is stale, a row is incomplete, runtime-detail.json config_keys names another set,
-the engine code reads a name that is not listed, or (once shared/config.py exists) a listed name is never read.
+the engine code reads a name that is not listed, or a listed name is never read (a declaration, a message or a
+value that is only set is no reading). A name that waits for its feature says so in waits_for.
 
 Usage: python3 -B tools/be-design/gen_settings.py [--check]
 """
+import ast
 import json
 import pathlib
 import re
@@ -26,7 +28,22 @@ def example(rows):
         if r["source"] == "start environment" and "engine" in r["read_by"]:
             unit = f", {r['unit']}" if r["unit"] else ""
             out += ["", f"# {r['meaning']} ({r['type']}{unit}; {r['range']})", f"{r['name']}={r['sample'] if r['default'] is None else r['default']}"]
+    kept = [r["name"] for r in rows if "shared/config/engine-settings.json" in r["meaning"]]
+    out += ["", "# Not set here, they stand in src/shared/config/engine-settings.json: " + ", ".join(kept)]
     return "\n".join(out) + "\n"
+
+
+def used(tree):
+    """Names whose value the code takes: from the environment, as a constant or as a field of the settings."""
+    out = set()
+    for node in ast.walk(tree):
+        if isinstance(node, (ast.Name, ast.Attribute)) and isinstance(node.ctx, ast.Load):
+            out.add(node.id if isinstance(node, ast.Name) else node.attr)
+        if isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute) and node.func.attr in ("get", "pop", "setdefault", "getenv"):
+            out |= {a.value for a in node.args[:1] if isinstance(a, ast.Constant)}
+        if isinstance(node, ast.Subscript) and isinstance(node.slice, ast.Constant):
+            out.add(node.slice.value)
+    return out
 
 
 def main():
@@ -50,8 +67,10 @@ def main():
     bad += [f"{r['name']}: default {r['default']} differs from config_keys" for r in rows if r["name"] in keys and r["default"] != keys[r["name"]]]
     code = {p: p.read_text(encoding="utf-8") for p in sorted(SRC.rglob("*.py"))}
     bad += [f"{p.relative_to(ROOT)} reads {n}, which is not listed" for p, t in code.items() for n in READS.findall(t) if n not in names]
-    if any(p.as_posix().endswith("shared/config.py") and t.strip() for p, t in code.items()):
-        bad += [f"{n} is listed and never read" for n in sorted(engine) if not any(re.search(rf"\b{n}\b", t) for t in code.values())]
+    read = {name for text in code.values() for name in used(ast.parse(text))}
+    waits = {r["name"] for r in rows if len(str(r.get("waits_for") or "")) > 10}
+    bad += [f"{n} is listed and never read; name in waits_for what will read it, or remove it" for n in sorted(engine - read - waits)]
+    bad += [f"{n} is read now: take waits_for away" for n in sorted(waits & read)]
     text = example(rows)
     if "--check" in sys.argv:
         if not EXAMPLE.exists() or EXAMPLE.read_text(encoding="utf-8") != text:

@@ -2,12 +2,11 @@
 
 from collections.abc import Callable
 
-from flask import Flask, Response, g, jsonify
-
 from backend.src.shared import logging as log
 from backend.src.shared.http.errors import INTERNAL, problem
+from backend.src.shared.web import Flask, Response, g, jsonify
 
-API_VERSION = "0.7.0+watchlist-page"  # info.version of contracts/openapi.yaml, compared by a test
+API_VERSION = "0.8.0+a-change-names-its-version"  # info.version of contracts/openapi.yaml in its released form, compared by a test
 
 
 def add_health(app: Flask, failed_check: Callable[[], str | None]) -> None:

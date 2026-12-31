@@ -1,0 +1,490 @@
+{
+ "$schema": "tools/records/page.schema.json",
+ "id": "planning-design-status",
+ "title": "Design status",
+ "version": "1.0.0",
+ "versionStage": "dev.2",
+ "versionNote": "owner-without-a-false-signature",
+ "status": "in use",
+ "owner": "Claude (tech lead)",
+ "updatedOn": "2026-12-31",
+ "style": [
+  "<style>",
+  ":root{--bg:#f7f7f5;--card:#fff;--ink:#1d1d1b;--mute:#6b6b66;--line:#e3e2dd;--done:#2f7d4f;--prog:#c98a12;--todo:#c9c8c2;--lock:#4a6fa5;--warn:#b4442f}",
+  "@media (prefers-color-scheme:dark){:root:not([data-theme=\"light\"]){--bg:#161615;--card:#1f1f1d;--ink:#ecebe6;--mute:#9c9b95;--line:#33322f;--done:#4fae74;--prog:#e0a63a;--todo:#45443f;--lock:#7c9fd4;--warn:#e07a62}}",
+  ":root[data-theme=\"dark\"]{--bg:#161615;--card:#1f1f1d;--ink:#ecebe6;--mute:#9c9b95;--line:#33322f;--done:#4fae74;--prog:#e0a63a;--todo:#45443f;--lock:#7c9fd4;--warn:#e07a62}",
+  "*{box-sizing:border-box}",
+  "body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,\"Segoe UI\",sans-serif}",
+  "main{max-width:980px;margin:0 auto;padding:24px 16px 48px}",
+  "h1{font-size:22px;margin:0 0 4px}h2{font-size:16px;margin:28px 0 10px}",
+  ".sub{color:var(--mute);font-size:13px}",
+  ".tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:18px}",
+  ".tile{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px}",
+  ".tile b{display:block;font-size:24px;font-variant-numeric:tabular-nums}",
+  ".tile span{color:var(--mute);font-size:12px}",
+  ".bar{display:flex;height:12px;border-radius:6px;overflow:hidden;background:var(--todo);margin:14px 0 6px}",
+  ".bar i{display:block}",
+  ".legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--mute)}",
+  ".dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px;vertical-align:middle}",
+  ".card{background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden}",
+  ".row{display:grid;grid-template-columns:1.6fr .6fr 1.3fr 2fr;gap:10px;align-items:center;padding:10px 14px;border-top:1px solid var(--line);font-size:14px}",
+  ".row:first-child{border-top:0}",
+  ".row.head{font-size:12px;color:var(--mute);background:transparent}",
+  ".num{font-variant-numeric:tabular-nums;text-align:right}",
+  ".mini{height:8px;border-radius:4px;background:var(--todo);overflow:hidden;display:flex}",
+  ".pill{font-size:11px;padding:2px 8px;border-radius:99px;border:1px solid currentColor;white-space:nowrap}",
+  ".p-done{color:var(--done)}.p-prog{color:var(--prog)}.p-todo{color:var(--mute)}.p-lock{color:var(--lock)}",
+  "ul{margin:0;padding:12px 14px 12px 32px}li{margin:4px 0}",
+  ".note{font-size:13px;color:var(--mute)}",
+  "@media (max-width:640px){.row{grid-template-columns:1fr auto}.row .mini,.row .what{grid-column:1/-1}.row.head{display:none}}",
+  "</style>"
+ ],
+ "blocks": [
+  {
+   "is": "main",
+   "parts": [
+    {
+     "is": "h1",
+     "words": "Design status: DK Bond Tracker"
+    },
+    {
+     "is": "div",
+     "class": "sub",
+     "words": "As of 2026-12-20 · branch <code>contract-upgrade</code> · release 2.1.3 · every batch is audited by two reviewers (AGY + OpenCode); approved by the Developer on 2026-12-20"
+    },
+    {
+     "is": "div",
+     "class": "tiles",
+     "parts": [
+      {
+       "is": "div",
+       "class": "tile",
+       "words": "<b>100%</b><span>design checks audited (5,894 of 5,894)</span>"
+      },
+      {
+       "is": "div",
+       "class": "tile",
+       "words": "<b>12 of 12</b><span>design checklists closed</span>"
+      },
+      {
+       "is": "div",
+       "class": "tile",
+       "words": "<b>8</b><span>conditions of the Design Gate; 4 closed (C1, C2, C3, C7), 4 open</span>"
+      }
+     ]
+    },
+    {
+     "is": "div",
+     "class": "bar",
+     "aria-label": "100 percent audited and closed",
+     "words": "<i style=\"width:100%;background:var(--done)\"></i>"
+    },
+    {
+     "is": "div",
+     "class": "legend",
+     "words": "<span><i class=\"dot\" style=\"background:var(--done)\"></i>Audited and closed (5,894)</span>"
+    },
+    {
+     "is": "h2",
+     "words": "Design checklists"
+    },
+    {
+     "is": "div",
+     "class": "card",
+     "parts": [
+      {
+       "is": "div",
+       "class": "row head",
+       "parts": [
+        {
+         "is": "div",
+         "words": "Checklist"
+        },
+        {
+         "is": "div",
+         "class": "num",
+         "words": "Checks"
+        },
+        {
+         "is": "div",
+         "words": "Progress"
+        },
+        {
+         "is": "div",
+         "words": "Status"
+        }
+       ]
+      },
+      {
+       "is": "div",
+       "class": "row",
+       "parts": [
+        {
+         "is": "div",
+         "words": "05 Database"
+        },
+        {
+         "is": "div",
+         "class": "num",
+         "words": "1,222"
+        },
+        {
+         "is": "div",
+         "class": "mini",
+         "words": "<i style=\"width:100%;background:var(--done)\"></i>"
+        },
+        {
+         "is": "div",
+         "class": "what",
+         "words": "<span class=\"pill p-done\">Closed</span> Locked 2026-12-11 (db-baseline 1.1.0)"
+        }
+       ]
+      },
+      {
+       "is": "div",
+       "class": "row",
+       "parts": [
+        {
+         "is": "div",
+         "words": "06 Back end"
+        },
+        {
+         "is": "div",
+         "class": "num",
+         "words": "999"
+        },
+        {
+         "is": "div",
+         "class": "mini",
+         "words": "<i style=\"width:100%;background:var(--done)\"></i>"
+        },
+        {
+         "is": "div",
+         "class": "what",
+         "words": "<span class=\"pill p-done\">Closed</span> Stages 1–9 merged to feat (PR #359)"
+        }
+       ]
+      },
+      {
+       "is": "div",
+       "class": "row",
+       "parts": [
+        {
+         "is": "div",
+         "words": "04 Contract"
+        },
+        {
+         "is": "div",
+         "class": "num",
+         "words": "981"
+        },
+        {
+         "is": "div",
+         "class": "mini",
+         "words": "<i style=\"width:100%;background:var(--done)\"></i>"
+        },
+        {
+         "is": "div",
+         "class": "what",
+         "words": "<span class=\"pill p-done\">Closed</span> 11 batches · pass 592 · partial 123 · pending 46 · n/a 198 · deferred 3 · exception 19"
+        }
+       ]
+      },
+      {
+       "is": "div",
+       "class": "row",
+       "parts": [
+        {
+         "is": "div",
+         "words": "07 Security"
+        },
+        {
+         "is": "div",
+         "class": "num",
+         "words": "242"
+        },
+        {
+         "is": "div",
+         "class": "mini",
+         "words": "<i style=\"width:100%;background:var(--done)\"></i>"
+        },
+        {
+         "is": "div",
+         "class": "what",
+         "words": "<span class=\"pill p-done\">Closed</span> 6 batches · pass 152 · partial 43 · n/a 28 · pending 19 · lock record ready"
+        }
+       ]
+      },
+      {
+       "is": "div",
+       "class": "row",
+       "parts": [
+        {
+         "is": "div",
+         "words": "03 Front end"
+        },
+        {
+         "is": "div",
+         "class": "num",
+         "words": "557"
+        },
+        {
+         "is": "div",
+         "class": "mini",
+         "words": "<i style=\"width:100%;background:var(--done)\"></i>"
+        },
+        {
+         "is": "div",
+         "class": "what",
+         "words": "<span class=\"pill p-done\">Closed</span> 13 batches · locked with waivers, provisional"
+        }
+       ]
+      },
+      {
+       "is": "div",
+       "class": "row",
+       "parts": [
+        {
+         "is": "div",
+         "words": "08 Integration"
+        },
+        {
+         "is": "div",
+         "class": "num",
+         "words": "195"
+        },
+        {
+         "is": "div",
+         "class": "mini",
+         "words": "<i style=\"width:100%;background:var(--done)\"></i>"
+        },
+        {
+         "is": "div",
+         "class": "what",
+         "words": "<span class=\"pill p-done\">Closed</span> 5 batches · locked, provisional"
+        }
+       ]
+      },
+      {
+       "is": "div",
+       "class": "row",
+       "parts": [
+        {
+         "is": "div",
+         "words": "09 Non-functional"
+        },
+        {
+         "is": "div",
+         "class": "num",
+         "words": "329"
+        },
+        {
+         "is": "div",
+         "class": "mini",
+         "words": "<i style=\"width:100%;background:var(--done)\"></i>"
+        },
+        {
+         "is": "div",
+         "class": "what",
+         "words": "<span class=\"pill p-done\">Closed</span> 7 batches · locked with conditions, provisional"
+        }
+       ]
+      },
+      {
+       "is": "div",
+       "class": "row",
+       "parts": [
+        {
+         "is": "div",
+         "words": "10 Deployment"
+        },
+        {
+         "is": "div",
+         "class": "num",
+         "words": "299"
+        },
+        {
+         "is": "div",
+         "class": "mini",
+         "words": "<i style=\"width:100%;background:var(--done)\"></i>"
+        },
+        {
+         "is": "div",
+         "class": "what",
+         "words": "<span class=\"pill p-done\">Closed</span> 7 batches · locked with conditions, provisional"
+        }
+       ]
+      },
+      {
+       "is": "div",
+       "class": "row",
+       "parts": [
+        {
+         "is": "div",
+         "words": "11 Observability"
+        },
+        {
+         "is": "div",
+         "class": "num",
+         "words": "698"
+        },
+        {
+         "is": "div",
+         "class": "mini",
+         "words": "<i style=\"width:100%;background:var(--done)\"></i>"
+        },
+        {
+         "is": "div",
+         "class": "what",
+         "words": "<span class=\"pill p-done\">Closed</span> 10 batches · locked with conditions, provisional (2.0.29)"
+        }
+       ]
+      },
+      {
+       "is": "div",
+       "class": "row",
+       "parts": [
+        {
+         "is": "div",
+         "words": "02 System architecture"
+        },
+        {
+         "is": "div",
+         "class": "num",
+         "words": "272"
+        },
+        {
+         "is": "div",
+         "class": "mini",
+         "words": "<i style=\"width:100%;background:var(--done)\"></i>"
+        },
+        {
+         "is": "div",
+         "class": "what",
+         "words": "<span class=\"pill p-done\">Closed</span> 6 batches · locked with conditions, provisional (2.0.35)"
+        }
+       ]
+      },
+      {
+       "is": "div",
+       "class": "row",
+       "parts": [
+        {
+         "is": "div",
+         "words": "01 Overview"
+        },
+        {
+         "is": "div",
+         "class": "num",
+         "words": "30"
+        },
+        {
+         "is": "div",
+         "class": "mini",
+         "words": "<i style=\"width:100%;background:var(--done)\"></i>"
+        },
+        {
+         "is": "div",
+         "class": "what",
+         "words": "<span class=\"pill p-done\">Closed</span> 1 batch · 19 pass, 11 partial"
+        }
+       ]
+      },
+      {
+       "is": "div",
+       "class": "row",
+       "parts": [
+        {
+         "is": "div",
+         "words": "12 Design gate"
+        },
+        {
+         "is": "div",
+         "class": "num",
+         "words": "70"
+        },
+        {
+         "is": "div",
+         "class": "mini",
+         "words": "<i style=\"width:100%;background:var(--done)\"></i>"
+        },
+        {
+         "is": "div",
+         "class": "what",
+         "words": "<span class=\"pill p-done\">Closed</span> 1 batch · Conditional Go proposed"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "is": "p",
+     "class": "note",
+     "words": "All design audits are closed. What is left before the build stands in the <a href=\"implementation-readiness.html\">readiness document</a>, section 2b. The lock record of every area: <code>docs/reviews/design-gate/design-gate.json</code>."
+    },
+    {
+     "is": "h2",
+     "words": "Waiting on the Developer"
+    },
+    {
+     "is": "div",
+     "class": "card",
+     "parts": [
+      {
+       "is": "ul",
+       "parts": [
+        {
+         "is": "li",
+         "words": "<b>Done 2026-12-20: the final approval</b> (step 6.2, Conditional Go). Next: the project set-up (C5)."
+        },
+        {
+         "is": "li",
+         "words": "The PROVISIONAL defaults in section 3 of the <a href=\"implementation-readiness.html\">final document</a> are confirmed by the approval. The Drive backup is designed (SEC-P7); it is switched on when its proofs pass."
+        },
+        {
+         "is": "li",
+         "words": "<b>Security re-approval</b> of the 2026-12 additions to Security Plan v1.1.0, plus the glossary terms added under delegation."
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "is": "h2",
+     "words": "Open handoffs (for implementation start)"
+    },
+    {
+     "is": "div",
+     "class": "card",
+     "parts": [
+      {
+       "is": "ul",
+       "parts": [
+        {
+         "is": "li",
+         "words": "<b>HO-SEC-01 to 06</b>: Host-header check; Gmail-only grant clearing; cleartext CI check; release manifest permissions; release build hardening (debug-key signing, no shrinking); CI action pinning, build provenance, SECURITY.md patch deadlines, Android release job."
+        },
+        {
+         "is": "li",
+         "words": "<b>HO-CT-13/15/16</b>: contract tooling (catalog items, pinned tools, mock server, signed tags)."
+        },
+        {
+         "is": "li",
+         "words": "<b>HO-FE-01 to 07</b>: front-end scaffold alignment (locked design is not edited)."
+        },
+        {
+         "is": "li",
+         "words": "<b>HO-INT-01 to 03</b>, <b>HO-NFR-01 to 09</b>, <b>HO-DEP-01 to 08</b>, <b>HO-OBS-01 to 07</b>, <b>HO-AR-02 to 06</b>: follow-ups from the integration, non-functional, deployment, observability and architecture locks. Each is described in its design file; all go into the readiness document."
+        },
+        {
+         "is": "li",
+         "words": "<b>R-01</b> (score 12): CI security gates (code scan, dependency scan, secret scan, SBOM) designed but not wired. They are wired at implementation step 1."
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

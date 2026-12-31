@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:app/core/theme/app_theme.dart';
+import 'package:app/core/utils/state.dart';
 import 'package:app/core/widgets/app_card.dart';
 import 'package:app/core/widgets/company_name.dart';
 import 'package:app/core/widgets/isin_tag.dart';
@@ -21,14 +21,14 @@ import 'package:app/features/watchlist/presentation/widgets/share_sheet.dart';
 import 'package:app/l10n/app_localizations.dart';
 
 /// Everything about one saved bond.
-class BondDetails extends ConsumerWidget {
+class BondDetails extends ReadingWidget {
   const BondDetails(this.id, {super.key});
 
   final String id;
 
   Future<void> _menu(
     BuildContext context,
-    WidgetRef ref,
+    StateReader ref,
     SavedBond bond,
   ) async {
     final chosen = await showBondMenu(context, bond.isin);
@@ -47,7 +47,7 @@ class BondDetails extends ConsumerWidget {
   }
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context, StateReader ref) {
     final words = AppLocalizations.of(context);
     final loaded = ref.watch(savedBondProvider(id));
     ref.watch(changesSeenProvider(id));

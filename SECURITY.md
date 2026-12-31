@@ -11,6 +11,7 @@ Only the maintainer sees the report. You get a first answer within 7 days. We re
 
 How fast we repair a confirmed weakness, counted from the first answer:
 
+- already used by attackers, and the weak part can be reached from the internet: within 3 days
 - critical, or already used by attackers: within 7 days
 - high: within 30 days
 - medium: within 90 days
@@ -22,4 +23,4 @@ Never send real bond data, account data, passwords or keys.
 
 ## Supported versions
 
-The latest release tag is supported. Older tags receive fixes at the maintainer's discretion.
+Only the newest release is supported ([decision](docs/adr/0037-five-old-decisions.json)). A weakness is repaired in the next release; older ones get no repair.

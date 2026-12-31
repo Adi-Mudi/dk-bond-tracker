@@ -12,7 +12,7 @@ from backend.src.features.sync.payouts import PayoutPlan, plan_of
 from backend.src.features.sync.rules import BondFacts, NextInterest, SourceFacts, next_interest
 
 if TYPE_CHECKING:
-    from sqlite3 import Connection
+    from backend.src.shared.db import Connection
 
 
 @dataclass(frozen=True)

@@ -10,8 +10,8 @@ import sys
 import time
 from decimal import Decimal
 
-import httpx
 import pytest
+import web_double
 from backend.src.app import build
 from backend.src.features.sync import repository, storing
 from backend.src.features.sync.gateways import Engines
@@ -23,7 +23,13 @@ from test_feat236_first_start import Old, count, isin, rows, start
 
 TABLES = "instrument_rating|instrument_change|fetch_run|source_snapshot"
 STATEMENT = re.compile(rf"\b(?:INSERT INTO|UPDATE|DELETE FROM|FROM|JOIN)\s+(?:{TABLES})\b")
-IMPORT = "features/maintenance/legacy_import.py"
+FIRST_START = "features/sync/first_rows.py"
+STATEMENT_FILES = (
+    "features/sync/repository.py",
+    "features/sync/statements.py",
+    "features/sync/change_store.py",
+    FIRST_START,
+)
 STORE_FOREVER = """
 import sys
 sys.path[:0] = {paths!r}
@@ -47,7 +53,9 @@ def engine(tmp_path, monkeypatch):
     monkeypatch.setattr("backend.src.features.sync.gateways.load_engines", lambda: Engines(fakes, {}))
     log.start(tmp_path, "INFO")
     app = build(
-        Settings.from_env({"DKBT_DATA_DIR": str(tmp_path)}), CHANGELOG, transport=httpx.MockTransport(lambda _: None)
+        Settings.from_env({"DKBT_DATA_DIR": str(tmp_path)}),
+        CHANGELOG,
+        transport=web_double.MockTransport(lambda _: None),
     )
     nonce = {"X-DKBT-Nonce": (tmp_path / "run/nonce").read_text()}
 
@@ -206,9 +214,7 @@ def statements_outside(folder):
             for node in ast.walk(ast.parse(file.read_text(encoding="utf-8")))
             if isinstance(node, ast.Constant)
         ]
-        if name not in ("features/sync/repository.py", "features/sync/change_store.py", IMPORT) and any(
-            isinstance(t, str) and STATEMENT.search(t) for t in texts
-        ):
+        if name not in STATEMENT_FILES and any(isinstance(t, str) and STATEMENT.search(t) for t in texts):
             found.append(name)
     return found
 

@@ -2,8 +2,8 @@ import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:app/core/utils/state.dart';
 import 'package:app/features/watchlist/data/repositories/bond_companies_repository.dart';
 import 'package:app/features/watchlist/data/repositories/isin_lookup_repository.dart';
 import 'package:app/features/watchlist/domain/entities/bond_companies.dart';
@@ -58,9 +58,9 @@ class LookupView {
 }
 
 /// The time of the phone; a test gives its own.
-final nowProvider = Provider<DateTime Function()>((ref) => DateTime.now);
+final nowProvider = SharedProvider<DateTime Function()>((ref) => DateTime.now);
 
-class IsinLookupController extends Notifier<LookupView> {
+class IsinLookupController extends Store<LookupView> {
   IsinLookupController([this._start = const LookupView()]);
 
   static const noAnswerWait = 60;
@@ -181,7 +181,7 @@ class IsinLookupController extends Notifier<LookupView> {
   }
 }
 
-final isinLookupProvider = NotifierProvider<IsinLookupController, LookupView>(
+final isinLookupProvider = StoreProvider<IsinLookupController, LookupView>(
   IsinLookupController.new,
   dependencies: [ownValuesProvider],
 );

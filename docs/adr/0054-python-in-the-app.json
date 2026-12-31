@@ -1,0 +1,164 @@
+{
+ "id": "ADR-0054",
+ "title": "Stack: Python inside the app",
+ "version": "0.1.9",
+ "versionNote": "three-old-sentences",
+ "owner": "Claude (tech lead)",
+ "updatedOn": "2026-12-31",
+ "format": "MADR 4.0 fields in JSON",
+ "status": "accepted (PROVISIONAL; the Developer signs at the end)",
+ "date": "2026-12-31",
+ "decision_makers": "Claude (tech lead), delegated 2026-12-17",
+ "consulted": "nobody before the decision",
+ "register_component": "ST-06, ST-12",
+ "requirements": [
+  "DC-003",
+  "DC-023",
+  "NFR-PERF-004"
+ ],
+ "needs": {
+  "platforms": "Python 3.13 inside the app on Android 9 to 16 (arm64-v8a and x86_64); native parts only with a build for Android",
+  "offline": "must work without internet (NFR-PERF-002)",
+  "size": "the whole download stays at 60 MB or less (app_size_budget)",
+  "speed": "the engine answers within 2.0 s of a cold start (NFR-PERF-004)"
+ },
+ "what_we_already_have": "neither Flutter nor Android can run Python",
+ "decision_outcome": "serious_python 6.1.4 with CPython 3.13",
+ "reason": "made for Flutter, takes the engine as it is and passed the trial on Android 9, 10 and 16 (design/backend/adr/0008-engine-embedding-serious-python.json)",
+ "considered_options": [
+  {
+   "option": "serious_python 6.1.4 with CPython 3.13",
+   "scores": {
+    "fit": 5,
+    "security": 3,
+    "upkeep": 4,
+    "simple": 4,
+    "exit": 1
+   },
+   "total": 3.75,
+   "result": "chosen",
+   "way_of_calling": {
+    "mark": 4,
+    "line": "async, starts the engine once"
+   },
+   "marks": {
+    "docs": 5,
+    "quality": 5,
+    "answers": 5,
+    "people": 3,
+    "rhythm": 5,
+    "size": 1,
+    "exit": 2,
+    "fit": 5,
+    "known": 4
+   },
+   "packages": [
+    {
+     "name": "CPython",
+     "version": "3.13",
+     "page": "https://github.com/python/cpython",
+     "maker": "python",
+     "safety_score": null,
+     "brings": null
+    },
+    {
+     "name": "serious_python",
+     "version": "6.1.4",
+     "page": "https://github.com/flet-dev/serious-python",
+     "maker": "flet.dev",
+     "safety_score": null,
+     "brings": 57
+    }
+   ]
+  },
+  {
+   "option": "Chaquopy",
+   "scores": {
+    "fit": 3,
+    "security": 4,
+    "upkeep": 4,
+    "simple": 3,
+    "exit": 2
+   },
+   "total": 3.35,
+   "result": "rejected: lower total",
+   "way_of_calling": {
+    "mark": 3,
+    "line": "started from Kotlin, so one more bridge to Flutter"
+   },
+   "marks": {
+    "docs": 5,
+    "quality": 4,
+    "answers": 5,
+    "people": 3,
+    "rhythm": 5,
+    "exit": 2,
+    "fit": 3,
+    "known": 4
+   },
+   "packages": [
+    {
+     "name": "chaquopy",
+     "version": "17.2.0",
+     "page": "https://github.com/chaquo/chaquopy",
+     "maker": "chaquo",
+     "safety_score": null,
+     "brings": null
+    }
+   ]
+  },
+  {
+   "option": "python-for-android",
+   "scores": {
+    "fit": 2,
+    "security": 3,
+    "upkeep": 4,
+    "simple": 1,
+    "exit": 2
+   },
+   "total": 2.5,
+   "result": "rejected: lower total",
+   "way_of_calling": {
+    "mark": 2,
+    "line": "builds a whole app of its own; no plugin for Flutter"
+   },
+   "marks": {
+    "docs": 5,
+    "quality": 5,
+    "answers": 5,
+    "security": 3,
+    "people": 3,
+    "rhythm": 4,
+    "exit": 1,
+    "fit": 2,
+    "known": 2
+   },
+   "packages": [
+    {
+     "name": "python-for-android",
+     "version": "v2026.05.09",
+     "page": "https://github.com/kivy/python-for-android",
+     "maker": "kivy",
+     "safety_score": 5.3,
+     "brings": null
+    }
+   ]
+  }
+ ],
+ "sensitivity": "the choice stays the same when any weight moves by 10 points",
+ "measured": [
+  {
+   "record": "docs/stack/engine-spike.json S02.02",
+   "result": "Android 9: all import; a secure web request answers 200; Android 16: same"
+  },
+  {
+   "record": "docs/stack/trials.json ST-06",
+   "result": "the real engine on Android 9, 10 and 16: docs/stack/engine-spike.json; the trial app has 37.57 MB with Python and 16.16 without, for arm64; start 1488 ms with Python, 1366 without; a frame 53.6 and 47.4 ms; the engine on the phone: 1.26 to 1.29 s (docs/stack/engine-spike.json)"
+  }
+ ],
+ "accepted_risk": "it brings 47 packages and 20 days replace it: accepted, because the engine itself stays plain Python",
+ "exit_plan": "cost of a change: 1 of 5 (5 = cheap); then the next option of this list",
+ "revisit_when": "closed by its makers, a weakness without repair, or the end of repairs for Python 3.13 on 2029-10-31",
+ "matrix": "docs/stack/decision-matrix.json",
+ "generated_by": "tools/stack/gen_decisions.py"
+}

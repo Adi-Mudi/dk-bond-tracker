@@ -1,0 +1,198 @@
+{
+ "id": "screen-operations",
+ "version": "0.1.0",
+ "versionStage": "dev.1",
+ "versionNote": "calls-of-each-page",
+ "title": "Screen operations",
+ "status": "in use",
+ "updatedOn": "2026-12-30",
+ "date": "2026-12-30",
+ "owner": "Claude (tech lead)",
+ "rule": "on_open holds the steps of the first load; calls inside one step run at the same time, the steps run one after the other. At most 3 steps. A page that needs more gets one combined read operation in the contract. config/scripts/check_contract_lists.py checks the limit, that every page of the feature map stands here, that each operation exists, and that a built page calls nothing that is missing here.",
+ "source": "design/backend/api/api-detail.json S4-L5-7.17 (planned pages); the code in apps/frontend/lib/features (built pages)",
+ "screens": [
+  {
+   "screen": "Watchlist",
+   "pages": [
+    "Watchlist"
+   ],
+   "state": "built",
+   "code": [
+    "watchlist"
+   ],
+   "on_open": [
+    [
+     "getBonds",
+     "getSyncState"
+    ],
+    [
+     "getAlerts"
+    ]
+   ],
+   "on_tap": [
+    "lookupIsin"
+   ]
+  },
+  {
+   "screen": "Watchlist, details of a bond",
+   "pages": [
+    "Watchlist"
+   ],
+   "state": "built",
+   "code": [
+    "watchlist"
+   ],
+   "on_open": [
+    [
+     "getWatchDetail",
+     "getWatchMonths"
+    ],
+    [
+     "getLiquidity"
+    ]
+   ],
+   "on_tap": []
+  },
+  {
+   "screen": "Dashboard",
+   "pages": [
+    "Dashboard"
+   ],
+   "state": "planned",
+   "code": [],
+   "on_open": [
+    [
+     "getDashboard",
+     "getSyncState"
+    ]
+   ],
+   "on_tap": [
+    "getPayoutSchedule"
+   ]
+  },
+  {
+   "screen": "Portfolio",
+   "pages": [
+    "Portfolio"
+   ],
+   "state": "planned",
+   "code": [],
+   "on_open": [
+    [
+     "getBonds",
+     "getCashflowMatrix",
+     "getSyncState"
+    ]
+   ],
+   "on_tap": []
+  },
+  {
+   "screen": "Portfolio, details of a bond",
+   "pages": [
+    "Portfolio"
+   ],
+   "state": "planned",
+   "code": [],
+   "on_open": [
+    [
+     "getBondDetail",
+     "getSyncState"
+    ]
+   ],
+   "on_tap": [
+    "getPayments"
+   ]
+  },
+  {
+   "screen": "Goals",
+   "pages": [
+    "Goals"
+   ],
+   "state": "planned",
+   "code": [],
+   "on_open": [
+    [
+     "getGoals",
+     "getSyncState"
+    ]
+   ],
+   "on_tap": []
+  },
+  {
+   "screen": "Goals, details of a goal",
+   "pages": [
+    "Goals"
+   ],
+   "state": "planned",
+   "code": [],
+   "on_open": [
+    [
+     "getGoalDetail",
+     "getSyncState"
+    ]
+   ],
+   "on_tap": []
+  },
+  {
+   "screen": "Alerts",
+   "pages": [
+    "Alerts"
+   ],
+   "state": "planned",
+   "code": [],
+   "on_open": [
+    [
+     "getAlerts",
+     "getSyncState"
+    ]
+   ],
+   "on_tap": [
+    "getAlert"
+   ]
+  },
+  {
+   "screen": "Search",
+   "pages": [
+    "Search"
+   ],
+   "state": "planned",
+   "code": [],
+   "on_open": [],
+   "on_tap": [
+    "searchEntities"
+   ]
+  },
+  {
+   "screen": "Settings",
+   "pages": [
+    "Settings"
+   ],
+   "state": "planned",
+   "code": [],
+   "on_open": [
+    [
+     "getPrefs",
+     "getSyncState"
+    ]
+   ],
+   "on_tap": [
+    "listBackups",
+    "checkUpdates"
+   ]
+  },
+  {
+   "screen": "About",
+   "pages": [
+    "About"
+   ],
+   "state": "planned",
+   "code": [],
+   "on_open": [
+    [
+     "getAbout"
+    ]
+   ],
+   "on_tap": []
+  }
+ ]
+}

@@ -1,13 +1,28 @@
 {
  "id": "ADR-0017",
  "title": "Stack: contract tests",
- "version": "0.1.8+local-auth-3-0-4",
+ "version": "0.1.9",
+ "versionNote": "three-old-sentences",
+ "owner": "Claude (tech lead)",
+ "updatedOn": "2026-12-31",
  "format": "MADR 4.0 fields in JSON",
  "status": "accepted (PROVISIONAL; the Developer signs at the end)",
  "date": "2026-12-21",
  "decision_makers": "Claude (tech lead), delegated 2026-12-17",
  "consulted": "AGY (security), OpenCode (developer)",
  "register_component": "ST-33, ST-58, ST-63",
+ "requirements": [
+  "IR-002",
+  "NFR-MNT-001",
+  "SEC-18"
+ ],
+ "needs": {
+  "platforms": "Linux on GitHub and on the computer; never in the app",
+  "offline": "not needed: it runs before a release, not on the phone",
+  "size": "0 MB of the app",
+  "speed": "its job ends within the time limit of its workflow; one pull request within 15 minutes (NFR-MNT-004)"
+ },
+ "what_we_already_have": "pytest is there; it asks only what we write by hand",
  "decision_outcome": "Schemathesis 4.36.1",
  "reason": "makes test requests from the contract itself; named by the locked API design",
  "considered_options": [
@@ -21,7 +36,49 @@
     "exit": 4
    },
    "total": 4.5,
-   "result": "chosen"
+   "result": "chosen",
+   "way_of_calling": {
+    "mark": 5,
+    "line": "reads the contract itself and calls the engine without a network"
+   },
+   "marks": {
+    "docs": 5,
+    "quality": 5,
+    "answers": 4,
+    "security": 2,
+    "people": 3,
+    "rhythm": 4,
+    "size": 1,
+    "exit": 4,
+    "fit": 5,
+    "known": 4
+   },
+   "packages": [
+    {
+     "name": "schemathesis",
+     "version": "4.36.1",
+     "page": "https://github.com/schemathesis/schemathesis",
+     "maker": "PyPI: Stranger6667",
+     "safety_score": 6.2,
+     "brings": 29
+    },
+    {
+     "name": "jsonschema",
+     "version": "4.26.0",
+     "page": "https://github.com/python-jsonschema/jsonschema",
+     "maker": "PyPI: jsonschema",
+     "safety_score": 7.7,
+     "brings": 4
+    },
+    {
+     "name": "hypothesis",
+     "version": "6.177.1",
+     "page": "https://github.com/HypothesisWorks/hypothesis",
+     "maker": "PyPI: DRMacIver, Zac-HD, tybug",
+     "safety_score": 4.3,
+     "brings": 1
+    }
+   ]
   },
   {
    "option": "hand-written contract tests",
@@ -33,11 +90,60 @@
     "exit": 5
    },
    "total": 3.3,
-   "result": "rejected: lower total"
+   "result": "rejected: lower total",
+   "way_of_calling": {
+    "mark": 3,
+    "line": "plain pytest"
+   },
+   "no_public_facts": "our own code: no maker, no package"
   }
  ],
+ "looked_at_later": {
+  "read_on": "2026-12-31",
+  "options": [
+   {
+    "option": "Tavern 4.1.0",
+    "scores": {
+     "fit": 3,
+     "security": 4,
+     "upkeep": 4,
+     "simple": 3,
+     "exit": 4
+    },
+    "total": 3.55,
+    "way_of_calling": {
+     "mark": 3,
+     "line": "tests written as YAML files, one for each case"
+    },
+    "marks": {
+     "docs": 5,
+     "quality": 5,
+     "answers": 5,
+     "security": 4,
+     "people": 3,
+     "rhythm": 5,
+     "size": 1,
+     "exit": 3,
+     "fit": 3,
+     "known": 2
+    },
+    "packages": [
+     {
+      "name": "tavern",
+      "version": "4.1.0",
+      "page": "https://github.com/taverntesting/tavern",
+      "maker": "PyPI: benhowes, michaelboulton, tavern-uploader",
+      "safety_score": 6.4,
+      "brings": 31
+     }
+    ]
+   }
+  ]
+ },
  "sensitivity": "the choice stays the same when any weight moves by 10 points",
- "accepted_risk": "none new",
+ "measured": "not in the app, so it has no size and no start time there; its real use runs in our work on GitHub or in the design",
+ "accepted_risk": "Hypothesis, which it uses, has a safety score of 4.3 of 10: accepted, because both are test tools and never in the app",
+ "exit_plan": "cost of a change: 4 of 5 (5 = cheap); then the next option of this list",
  "revisit_when": "it stops supporting OpenAPI 3.1",
  "matrix": "docs/stack/decision-matrix.json",
  "generated_by": "tools/stack/gen_decisions.py"

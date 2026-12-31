@@ -1,0 +1,545 @@
+{
+ "id": "part-pages",
+ "version": "0.1.0",
+ "versionStage": "dev.5",
+ "versionNote": "the-web-server-is-tornado",
+ "title": "Part pages",
+ "status": "in use",
+ "updatedOn": "2026-12-31",
+ "date": "2026-12-30",
+ "owner": "Claude (tech lead)",
+ "rule": "One signed page for each part (kit, Adding a Library 14.1): every point of tools/workshop-kit/checklists/01_overview/01_overall-flow.json, subtab 07, is done or n/a with its reason. Points that are the same for every part of a kind are answered once in docs/stack/part-answers.json; the points in own there are always answered for the part itself; the points in waiting there wait for a decision of the Developer and are answered for all parts when it falls, and the tech lead and the supply-chain owner sign for one version. tools/stack/check_library_changes.py stops a new part without its page.",
+ "form": {
+  "points": {
+   "1.1": {
+    "status": "done or n/a",
+    "why": "where the proof stands, or why it does not fit"
+   }
+  },
+  "signed": [
+   {
+    "role": "tech lead",
+    "by": "name",
+    "date": "day",
+    "version": "the version we use"
+   },
+   {
+    "role": "supply-chain owner",
+    "by": "name",
+    "date": "day",
+    "version": "the version we use"
+   }
+  ]
+ },
+ "parts": {
+  "Structurizr": {
+   "kind": "tool",
+   "points": {
+    "1.1": {
+     "status": "done",
+     "why": "NFR-MNT-003: checks the architecture model"
+    },
+    "2.1": {
+     "status": "done",
+     "why": "the old Structurizr CLI, closed by its makers; nothing else we have reads the model"
+    },
+    "3.2": {
+     "status": "done",
+     "why": "4 ways compared in docs/adr/0038-architecture-drawings.json"
+    },
+    "3.3": {
+     "status": "done",
+     "why": "github.com/structurizr/structurizr, the makers of the old program; file from their page download.structurizr.com, its checksum stands in the script"
+    },
+    "4.3": {
+     "status": "done",
+     "why": "released 2026-10-26 by the makers of the C4 model"
+    },
+    "4.4": {
+     "status": "done",
+     "why": "not closed by its makers on 2026-12-30; asked again every day"
+    },
+    "4.5": {
+     "status": "done",
+     "why": "no published weakness for this version on 2026-12-30; asked again every day"
+    },
+    "6.1": {
+     "status": "done",
+     "why": "2026-12-30: all 8 pictures of our model came out the same, byte for byte; config/scripts/check_drawings.sh repeats it"
+    },
+    "7.1": {
+     "status": "done",
+     "why": "docs/adr/0038-architecture-drawings.json"
+    }
+   },
+   "signed": [
+    {
+     "role": "tech lead",
+     "by": "Claude (tech lead), PROVISIONAL; the Developer signs at the end",
+     "date": "2026-12-30",
+     "version": "2026.10.26"
+    }
+   ]
+  },
+  "PlantUML": {
+   "kind": "tool",
+   "points": {
+    "1.1": {
+     "status": "done",
+     "why": "NFR-MNT-003: draws the pictures of the architecture"
+    },
+    "2.1": {
+     "status": "done",
+     "why": "Structurizr draws only in a browser; nothing else we have draws a picture file"
+    },
+    "3.2": {
+     "status": "done",
+     "why": "4 ways compared in docs/adr/0038-architecture-drawings.json"
+    },
+    "3.3": {
+     "status": "done",
+     "why": "github.com/plantuml/plantuml, file of its release page with the checksum that GitHub shows"
+    },
+    "4.3": {
+     "status": "done",
+     "why": "released 2026-11-11, a new version nearly every month"
+    },
+    "4.4": {
+     "status": "done",
+     "why": "not closed by its makers on 2026-12-30; asked again every day"
+    },
+    "4.5": {
+     "status": "done",
+     "why": "no published weakness for this version on 2026-12-30; asked again every day"
+    },
+    "6.1": {
+     "status": "done",
+     "why": "2026-12-30: all 8 pictures of our model came out the same, byte for byte; config/scripts/check_drawings.sh repeats it"
+    },
+    "7.1": {
+     "status": "done",
+     "why": "docs/adr/0038-architecture-drawings.json"
+    }
+   },
+   "signed": [
+    {
+     "role": "tech lead",
+     "by": "Claude (tech lead), PROVISIONAL; the Developer signs at the end",
+     "date": "2026-12-30",
+     "version": "1.2026.10"
+    }
+   ]
+  },
+  "cosign": {
+   "kind": "tool",
+   "points": {
+    "1.1": {
+     "status": "done",
+     "why": "SEC-07: shows who made the tool that writes our parts list"
+    },
+    "2.1": {
+     "status": "done",
+     "why": "gh attestation verify cannot read the kind of signature that syft has"
+    },
+    "3.2": {
+     "status": "done",
+     "why": "3 ways compared in docs/adr/0040-signatures-of-tools.json"
+    },
+    "3.3": {
+     "status": "done",
+     "why": "github.com/sigstore/cosign, file of its release page with the checksum that GitHub shows"
+    },
+    "4.3": {
+     "status": "done",
+     "why": "released 2026-12-17"
+    },
+    "4.4": {
+     "status": "done",
+     "why": "not closed by its makers on 2026-12-31; asked again every day"
+    },
+    "4.5": {
+     "status": "done",
+     "why": "no published weakness for this version on 2026-12-31; asked again every day"
+    },
+    "6.1": {
+     "status": "done",
+     "why": "2026-12-31: the true list of syft is accepted, a changed list and another maker are refused; config/scripts/security.sh makers repeats it"
+    },
+    "7.1": {
+     "status": "done",
+     "why": "docs/adr/0040-signatures-of-tools.json"
+    }
+   },
+   "signed": [
+    {
+     "role": "tech lead",
+     "by": "Claude (tech lead), PROVISIONAL; the Developer signs at the end",
+     "date": "2026-12-31",
+     "version": "3.1.7"
+    }
+   ]
+  },
+  "lychee": {
+   "kind": "tool",
+   "points": {
+    "1.1": {
+     "status": "done",
+     "why": "0 broken links on every pull request (kit, Adding a Feature Later, 5.8)"
+    },
+    "2.1": {
+     "status": "done",
+     "why": "our own check reads JSON only"
+    },
+    "3.2": {
+     "status": "done",
+     "why": "3 ways compared in docs/adr/0041-link-check.json"
+    },
+    "3.3": {
+     "status": "done",
+     "why": "github.com/lycheeverse/lychee, file of its release page with the checksum that GitHub shows"
+    },
+    "4.3": {
+     "status": "done",
+     "why": "released 2026-05-01"
+    },
+    "4.4": {
+     "status": "done",
+     "why": "not closed by its makers on 2026-12-31; asked again every day"
+    },
+    "4.5": {
+     "status": "done",
+     "why": "no published weakness for this version on 2026-12-31; asked again every day"
+    },
+    "6.1": {
+     "status": "done",
+     "why": "2026-12-31: a missing file and a missing place inside a page are found; tests/integration/test_documents.py repeats it"
+    },
+    "7.1": {
+     "status": "done",
+     "why": "docs/adr/0041-link-check.json"
+    }
+   },
+   "signed": [
+    {
+     "role": "tech lead",
+     "by": "Claude (tech lead), PROVISIONAL; the Developer signs at the end",
+     "date": "2026-12-31",
+     "version": "0.24.2"
+    }
+   ]
+  },
+  "tornado": {
+   "kind": "library",
+   "points": {
+    "1.1": {
+     "status": "done",
+     "why": "IR-002, DC-023 and NFR-CAP-002: the engine answers the app inside the phone, up to its limits"
+    },
+    "1.2": {
+     "status": "done",
+     "why": "docs/adr/0058-maintained-back-end-server.json: an own server is no option, reading HTTP safely is work of its own"
+    },
+    "1.3": {
+     "status": "done",
+     "why": "the shared layer of the engine: apps/backend/src/shared/web_server.py, named in config/settings/app/library-doors.json"
+    },
+    "1.4": {
+     "status": "done",
+     "why": "docs/stack/lock-record.json: chosen once and locked"
+    },
+    "1.5": {
+     "status": "done",
+     "why": "its change record in docs/stack/library-changes.json, compared on every pull request"
+    },
+    "2.1": {
+     "status": "done",
+     "why": "http.server of Python and the server of Werkzeug are only for development, by the words of their makers"
+    },
+    "2.2": {
+     "status": "done",
+     "why": "Android 9 to 16 on arm64 and x86_64, no internet needed, no more than 4 threads, inside the size and start limits of design/nfr/nfr-design.json"
+    },
+    "3.1": {
+     "status": "done",
+     "why": "PyPI and the package index of the Python for Android, pypi.flet.dev"
+    },
+    "3.2": {
+     "status": "done",
+     "why": "6 options scored and 6 more read in docs/adr/0058-maintained-back-end-server.json and its change record"
+    },
+    "3.3": {
+     "status": "done",
+     "why": "pypi.org/project/tornado, signed there by the GitHub project tornadoweb/tornado; docs/security/origins.json holds that name"
+    },
+    "4.1": {
+     "status": "done",
+     "why": "pypi.flet.dev has builds for Android on arm64, x86_64 and 32-bit arm; there is no web app any more (AGENTS.md)"
+    },
+    "4.2": {
+     "status": "done",
+     "why": "Python 3.13 of the register; the locks of requirements.txt were made with all other packages"
+    },
+    "4.3": {
+     "status": "done",
+     "why": "6.6.1 of 2026-11-09 and 6.6.2 of 2026-12-02; two makers on PyPI, Ben Darnell and emptysquare"
+    },
+    "4.4": {
+     "status": "done",
+     "why": "not closed by its makers on 2026-12-31, last change 2026-12-23; asked again every day"
+    },
+    "4.5": {
+     "status": "done",
+     "why": "none critical or high on 2026-12-31: two medium and one low in parts we never load, read in docs/security/supply-chain.json"
+    },
+    "4.6": {
+     "status": "done",
+     "why": "config/scripts/security.sh searches the packages in the OSV list, which holds the harmful ones too; a single file has the checksum its makers publish"
+    },
+    "4.7": {
+     "status": "done",
+     "why": "+0.90 MB in the app file for arm64, +0.00 with waitress==3.0.2 (docs/stack/trials.json)"
+    },
+    "5.1": {
+     "status": "done",
+     "why": "docs/stack/decision-matrix.json: weights of 100 with their requirements, checked by gen_decisions.py"
+    },
+    "5.2": {
+     "status": "done",
+     "why": "docs/stack/library-marks.json holds the facts and the mark, written by tools/stack/gen_library_marks.py; a bad mark has its risk line"
+    },
+    "5.3": {
+     "status": "done",
+     "why": "docs/stack/library-marks.json holds the facts and the mark, written by tools/stack/gen_library_marks.py; a bad mark has its risk line"
+    },
+    "5.4": {
+     "status": "done",
+     "why": "docs/stack/library-marks.json holds the facts and the mark, written by tools/stack/gen_library_marks.py; a bad mark has its risk line"
+    },
+    "5.5": {
+     "status": "done",
+     "why": "docs/stack/library-marks.json holds the facts and the mark, written by tools/stack/gen_library_marks.py; a bad mark has its risk line"
+    },
+    "5.6": {
+     "status": "done",
+     "why": "docs/stack/library-marks.json holds the facts and the mark, written by tools/stack/gen_library_marks.py; a bad mark has its risk line"
+    },
+    "5.7": {
+     "status": "done",
+     "why": "docs/stack/library-marks.json holds the facts and the mark, written by tools/stack/gen_library_marks.py; a bad mark has its risk line"
+    },
+    "5.8": {
+     "status": "done",
+     "why": "docs/stack/library-marks.json holds the facts and the mark, written by tools/stack/gen_library_marks.py; a bad mark has its risk line"
+    },
+    "5.9": {
+     "status": "done",
+     "why": "docs/stack/library-marks.json holds the facts and the mark, written by tools/stack/gen_library_marks.py; a bad mark has its risk line"
+    },
+    "5.10": {
+     "status": "done",
+     "why": "docs/stack/library-marks.json holds the facts and the mark, written by tools/stack/gen_library_marks.py; a bad mark has its risk line"
+    },
+    "6.1": {
+     "status": "done",
+     "why": "2026-12-31, the real app on the branch library-trials: all journeys, the app lock and the update of an older app with its bonds passed on Android 9 and 16 (run 52862513171); all tests of engine and app passed (run 52862518797); docs/stack/trials.json compares it with Waitress"
+    },
+    "6.2": {
+     "status": "done",
+     "why": "+0.90 MB in the app file for arm64, +0.00 with waitress==3.0.2 (docs/stack/trials.json)"
+    },
+    "6.3": {
+     "status": "done",
+     "why": "start: 1308 ms with it, 1388 without, 1404 with waitress==3.0.2; a frame: 52 ms with it, 53 without, 54 with waitress==3.0.2; the middle of 5; inside the engine 161 ms to load and 152 ms for 200 calls, Waitress 112 ms to load and 139 ms for 200 calls (docs/stack/trials.json)"
+    },
+    "6.4": {
+     "status": "done",
+     "why": "it asks for no permission of Android; its one native file is read (docs/stack/library-changes.json), and nothing runs at the installation"
+    },
+    "6.5": {
+     "status": "n/a",
+     "why": "the app is not on Google Play, so its list of parts does not apply"
+    },
+    "6.6": {
+     "status": "n/a",
+     "why": "it shows nothing to the owner of the app"
+    },
+    "6.7": {
+     "status": "done",
+     "why": "the trials stand only on the branch library-trials, which is never merged and is deleted"
+    },
+    "6.8": {
+     "status": "done",
+     "why": "release build; its native file has 16 KB pages on both chips; no new part in the Android manifest"
+    },
+    "7.1": {
+     "status": "done",
+     "why": "docs/adr/0058-maintained-back-end-server.json: options, scores, measurements, the choice, why others not, the way out"
+    },
+    "7.2": {
+     "status": "done",
+     "why": "docs/stack/stack-register.json with version and owner"
+    },
+    "7.3": {
+     "status": "done",
+     "why": "docs/stack/stack-register.json: kind, source, owner, decision"
+    },
+    "8.1": {
+     "status": "done",
+     "why": "tornado==6.6.1 in apps/backend/requirements.txt, compared by tools/stack/check_stack.py"
+    },
+    "8.2": {
+     "status": "done",
+     "why": "the three lock files of apps/backend hold it with its checksums in the same commit"
+    },
+    "8.3": {
+     "status": "n/a",
+     "why": "it is a Python package: its native file has its checksum in apps/backend/requirements-android.lock"
+    },
+    "8.4": {
+     "status": "done",
+     "why": "apps/backend/src/shared/web_server.py is the one door; tests/integration/test_library_doors.py stops any other"
+    },
+    "8.5": {
+     "status": "done",
+     "why": "apps/backend/src/app.py makes the one server at the start of the engine"
+    },
+    "8.6": {
+     "status": "done",
+     "why": "apps/backend/tests/test_feat118_web_server.py and test_feat118_every_door.py ask the real server; all other tests ask the app without it"
+    },
+    "8.7": {
+     "status": "done",
+     "why": "threads, connections, limits and waiting times stand in apps/backend/src/shared/config/engine-settings.json; it has no secret"
+    },
+    "8.8": {
+     "status": "done",
+     "why": "config/scripts/check_supply_chain.py: no installation may run scripts of a package"
+    },
+    "9.1": {
+     "status": "done",
+     "why": "GitHub dependency review and tools/stack/check_library_changes.py on every pull request"
+    },
+    "9.3": {
+     "status": "done",
+     "why": "config/scripts/security.sh on every pull request; the list of parts is written from the finished app"
+    },
+    "9.5": {
+     "status": "done",
+     "why": "its checksum is in the lock files; its signature on PyPI is asked by config/scripts/check_origin.py"
+    },
+    "9.6": {
+     "status": "done",
+     "why": "proposed by an AI, written so in its change record; the Developer approves the pull request"
+    },
+    "9.7": {
+     "status": "done",
+     "why": "docs/stack/stack-register.json, part ST-69"
+    },
+    "10.1": {
+     "status": "done",
+     "why": "docs/release/RELEASING.json: a release has only what passed on feat"
+    },
+    "11.1": {
+     "status": "done",
+     "why": ".github/dependabot.yml or the daily search names a newer version; younger than 7 days waits"
+    },
+    "11.2": {
+     "status": "done",
+     "why": ".github/workflows/weekly.yml runs every day; limits in docs/security/supply-chain.json"
+    },
+    "11.3": {
+     "status": "done",
+     "why": "config/scripts/check_supply_chain.py --online asks every day; issue rule in docs/security/supply-chain.json"
+    },
+    "11.4": {
+     "status": "done",
+     "why": "reviews in docs/stack/library-changes.json, at most 180 days old"
+    },
+    "11.5": {
+     "status": "done",
+     "why": "tools/stack/check_library_changes.py asks for change list and guide at a big step"
+    },
+    "11.6": {
+     "status": "done",
+     "why": "one native function, read in docs/stack/library-changes.json; a raise needs the reading again (tools/stack/check_library_changes.py)"
+    },
+    "11.7": {
+     "status": "done",
+     "why": "docs/security/supply-chain.json: plan for a harmful or weak part"
+    },
+    "11.9": {
+     "status": "done",
+     "why": "it took the place of Waitress behind the same door: 0 lines changed in any caller"
+    },
+    "11.10": {
+     "status": "done",
+     "why": "tools/stack/check_library_changes.py searches for leftovers of a removed part"
+    },
+    "11.11": {
+     "status": "done",
+     "why": "early_fixes in docs/stack/library-changes.json, at most 14 days"
+    },
+    "11.12": {
+     "status": "n/a",
+     "why": "it stores no data of the owner"
+    },
+    "11.13": {
+     "status": "done",
+     "why": ".github/dependabot.yml only opens pull requests; none is taken in by itself"
+    },
+    "12.1": {
+     "status": "n/a",
+     "why": "it is no framework; Flask is, and it did not change"
+    },
+    "12.2": {
+     "status": "n/a",
+     "why": "it is no framework; Flask is, and it did not change"
+    },
+    "12.3": {
+     "status": "done",
+     "why": "widget test passed, test on the device passed, debugger stopped in use, 5 steps, profiler 1833 samples; inside Python the debugger stopped at a line and the profiler counted 334055 calls (docs/stack/trials.json)"
+    },
+    "12.4": {
+     "status": "n/a",
+     "why": "it is no framework; the engine writes its own log of each request"
+    },
+    "12.5": {
+     "status": "n/a",
+     "why": "it is no framework; Flask is, and it did not change"
+    },
+    "13.1": {
+     "status": "done",
+     "why": "the field \"What we already have\" is checked by tools/stack/check_library_changes.py --pull"
+    },
+    "13.2": {
+     "status": "done",
+     "why": "its score table in docs/stack/decision-matrix.json"
+    },
+    "13.3": {
+     "status": "n/a",
+     "why": "it is no Flutter package"
+    },
+    "13.4": {
+     "status": "done",
+     "why": "tools/stack/check_stack.py stops a version that is not exact"
+    },
+    "13.5": {
+     "status": "done",
+     "why": "no feature uses it; only the shared layer does"
+    },
+    "13.7": {
+     "status": "done",
+     "why": "config/scripts/check_supply_chain.py --online asks every day"
+    }
+   },
+   "signed": [
+    {
+     "role": "tech lead",
+     "by": "Claude (tech lead), PROVISIONAL; the Developer signs at the end",
+     "date": "2026-12-31",
+     "version": "6.6.1"
+    }
+   ]
+  }
+ }
+}

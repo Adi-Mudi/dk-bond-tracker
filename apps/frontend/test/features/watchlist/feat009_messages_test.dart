@@ -11,9 +11,9 @@ import 'package:app/core/widgets/copy_text.dart';
 import 'package:app/core/widgets/focus_ring.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:app/core/utils/state.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:http/http.dart' as http;
+import 'package:app/core/network/web_client.dart' as http;
 
 import 'feat009_fetch_test.dart'
     show
@@ -112,7 +112,7 @@ void main() {
       channel,
       (_) => throw PlatformException(code: 'none'),
     );
-    final container = ProviderContainer.test();
+    final container = StateBox.test();
     expect(await container.read(connectedProvider)(), isTrue);
   });
 

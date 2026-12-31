@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:app/core/theme/app_theme.dart';
+import 'package:app/core/utils/state.dart';
 import 'package:app/core/widgets/app_text_field.dart';
 import 'package:app/core/widgets/toast.dart';
 import 'package:app/l10n/app_localizations.dart';
@@ -31,7 +31,7 @@ class IsinTag extends StatelessWidget {
 }
 
 /// An ISIN with the sign that copies it, and the one that shares its bond.
-class IsinRow extends ConsumerWidget {
+class IsinRow extends ReadingWidget {
   const IsinRow(this.isin, {this.onShare, this.shareName, super.key});
 
   final String isin;
@@ -40,14 +40,14 @@ class IsinRow extends ConsumerWidget {
   /// Read aloud: the share sign.
   final String? shareName;
 
-  Future<void> _copy(WidgetRef ref, AppLocalizations words) async {
+  Future<void> _copy(StateReader ref, AppLocalizations words) async {
     final toast = ref.read(toastProvider.notifier);
     await Clipboard.setData(ClipboardData(text: isin));
     toast.show(words.isinCopied(isin), about: isin);
   }
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context, StateReader ref) {
     final words = AppLocalizations.of(context);
     final copied = ref.watch(
       toastProvider.select((toast) => toast?.about == isin),

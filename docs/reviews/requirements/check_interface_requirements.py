@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Check the interface requirements (requirements checklist 04; docs/planning/interface-requirements.md).
+"""Check the interface requirements (requirements checklist 04; docs/planning/interface-requirements.json).
 
   * every inventory id appears in the N² matrix (§5);
   * every arrow of the context diagram carries an IR-NNN id and every id is one inventory row (0 arrows without a row,
@@ -13,15 +13,16 @@
 
 Usage: python3 -B docs/reviews/requirements/check_interface_requirements.py
 """
-import json
 import pathlib
 import re
 import sys
 
 import yaml
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[3] / "tools/records"))
+import record_text as rt
 
 ROOT = pathlib.Path(__file__).resolve().parents[3]
-DOC = ROOT / "docs/planning/interface-requirements.md"
+DOC = ROOT / "docs/planning/interface-requirements.json"
 COLS = ["ID", "Name", "Type", "Direction", "Counterpart and contact", "Our owner", "Criticality (journey that stops)",
         "Highest data class (fields)", "Status", "Detail designed in", "Design ID"]
 FLOW_MAP = {
@@ -36,7 +37,7 @@ FLOW_MAP = {
 
 def main():
     errs = []
-    t = DOC.read_text(encoding="utf-8")
+    t = rt.text(DOC)
     arrows = re.findall(r"--\s*(IR-\d{3})\b", t.split("```mermaid", 1)[1].split("```", 1)[0]) if "```mermaid" in t else []
     if not arrows:
         errs.append("context diagram: no mermaid block or no labelled arrows")
@@ -77,25 +78,25 @@ def main():
     for i in ids:
         if i not in n2:
             errs.append(f"{i} does not appear in the N² matrix (§5)")
-    seams = {s["interface_id"] for s in json.loads((ROOT / "design/integration/catalog.json").read_text(encoding="utf-8"))["seams"]}
+    seams = {s["interface_id"] for s in rt.load(ROOT / "design/integration/catalog.json")["seams"]}
     design_ids = set(re.findall(r"IF-EXT-\d{3}", " ".join(r["Design ID"] for r in rows)))
     for s in sorted(seams - design_ids):
         errs.append(f"catalog seam {s} has no inventory row")
-    flows = json.loads((ROOT / "design/architecture/architecture-design.json").read_text(encoding="utf-8"))["context"]["pass2"]["data_flows"]
+    flows = rt.load(ROOT / "design/architecture/architecture-design.json")["context"]["pass2"]["data_flows"]
     for f in flows:
         ir = FLOW_MAP.get(f["flow"])
         if not ir:
             errs.append(f"architecture data flow '{f['flow']}' is not mapped to an IR row (FLOW_MAP)")
         elif ir not in ids:
             errs.append(f"architecture data flow '{f['flow']}' maps to missing {ir}")
-    o = yaml.safe_load((ROOT / "contracts/openapi.yaml").read_text(encoding="utf-8"))
+    o = yaml.safe_load(rt.text(ROOT / "contracts/openapi.yaml"))
     n_ops = sum(1 for p in o["paths"].values() for m in p if m in ("get", "post", "put", "patch", "delete"))
     ir2 = next((r for r in rows if r["ID"] == "IR-002"), None)
     if ir2 and f"{n_ops} operations" not in ir2["Status"]:
         errs.append(f"IR-002 status must name the {n_ops} operations of contracts/openapi.yaml")
     lock = ROOT / "docs/planning/locks/interface-requirements-v0.3.0.json"
     if lock.exists():
-        listed = " ".join(json.loads(lock.read_text(encoding="utf-8")).get("open_items", []))
+        listed = " ".join(rt.load(lock).get("open_items", []))
         for oid in sorted(set(re.findall(r"\b(HO-[A-Z]+-\d+|TP3-P\d+|DB-HO-\d+|SEC-P\d+|OD-[A-Z]+-\d+)\b", t))):
             if oid not in listed:
                 errs.append(f"{oid} is cited in the document but missing from the lock's open_items")

@@ -12,7 +12,7 @@ Gives by company and ISIN: rating with outlook and date, listing, kind of bond.
 
 1. Run `make source-check SOURCE=acuite`. It names the page or the field that fails.
 2. Correct the name under `fields` or the link under `pages` in `source.json`.
-3. A new web address must also be added to `APPROVED_HOSTS` in `gateways/client.py`.
+3. A new web address must also be added to `gateways/approved-hosts.json`.
 4. Save a new sample in `apps/backend/tests/fixtures/acuite/`, run
    `pytest apps/backend/tests -k acuite`, and set `last_checked`.
 

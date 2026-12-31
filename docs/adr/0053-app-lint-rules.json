@@ -1,0 +1,148 @@
+{
+ "id": "ADR-0053",
+ "title": "Stack: rules for the code of the app",
+ "version": "0.2.0",
+ "versionStage": "dev.2",
+ "versionNote": "owner-without-a-false-signature",
+ "owner": "Claude (tech lead)",
+ "updatedOn": "2026-12-31",
+ "format": "MADR 4.0 fields in JSON",
+ "status": "superseded by docs/adr/0062-own-code-in-place-of-four-parts.json (2026-12-31)",
+ "superseded_because": "flutter_lints had no release for 19 months; its 10 rules and the 103 others stand in our own list",
+ "date": "2026-12-31",
+ "decision_makers": "Claude (tech lead), delegated 2026-12-17",
+ "consulted": "nobody before the decision",
+ "register_component": "ST-19",
+ "requirements": [
+  "DC-026"
+ ],
+ "needs": {
+  "platforms": "Linux on GitHub and on the computer; never in the app",
+  "offline": "not needed: it runs before a release, not on the phone",
+  "size": "0 MB of the app",
+  "speed": "its job ends within the time limit of its workflow; one pull request within 15 minutes (NFR-MNT-004)"
+ },
+ "what_we_already_have": "Dart checks types by itself; advice on style and usual mistakes must be switched on by a list",
+ "decision_outcome": "flutter_lints 6.0.0",
+ "reason": "the list of the Flutter team; our own stricter rules stand in analysis_options.yaml beside it",
+ "considered_options": [
+  {
+   "option": "flutter_lints 6.0.0",
+   "scores": {
+    "fit": 5,
+    "security": 5,
+    "upkeep": 3,
+    "simple": 5,
+    "exit": 5
+   },
+   "total": 4.6,
+   "result": "chosen",
+   "way_of_calling": {
+    "mark": 5,
+    "line": "one line"
+   },
+   "marks": {
+    "docs": 5,
+    "quality": 5,
+    "answers": 5,
+    "security": 5,
+    "people": 5,
+    "rhythm": 2,
+    "size": 5,
+    "exit": 5,
+    "fit": 5,
+    "known": 5
+   },
+   "packages": [
+    {
+     "name": "flutter_lints",
+     "version": "6.0.0",
+     "page": "https://github.com/flutter/packages",
+     "maker": "flutter.dev",
+     "safety_score": 8.4,
+     "brings": 1
+    }
+   ]
+  },
+  {
+   "option": "very_good_analysis 11.1.0",
+   "scores": {
+    "fit": 4,
+    "security": 4,
+    "upkeep": 5,
+    "simple": 3,
+    "exit": 5
+   },
+   "total": 4.15,
+   "result": "rejected: lower total",
+   "way_of_calling": {
+    "mark": 4,
+    "line": "one line; many more rules of style"
+   },
+   "marks": {
+    "docs": 5,
+    "quality": 5,
+    "answers": 1,
+    "people": 4,
+    "rhythm": 5,
+    "size": 5,
+    "exit": 4,
+    "fit": 4,
+    "known": 4
+   },
+   "packages": [
+    {
+     "name": "very_good_analysis",
+     "version": "11.1.0",
+     "page": "https://github.com/VeryGoodOpenSource/very_good_analysis",
+     "maker": "verygood.ventures",
+     "safety_score": null,
+     "brings": 0
+    }
+   ]
+  },
+  {
+   "option": "lint 2.14.0",
+   "scores": {
+    "fit": 3,
+    "security": 3,
+    "upkeep": 4,
+    "simple": 3,
+    "exit": 5
+   },
+   "total": 3.4,
+   "result": "rejected: lower total",
+   "way_of_calling": {
+    "mark": 4,
+    "line": "one line; the rules of one person"
+   },
+   "marks": {
+    "docs": 3,
+    "quality": 2,
+    "answers": 5,
+    "people": 2,
+    "rhythm": 5,
+    "size": 5,
+    "exit": 4,
+    "fit": 3,
+    "known": 3
+   },
+   "packages": [
+    {
+     "name": "lint",
+     "version": "2.14.0",
+     "page": "https://github.com/passsy/dart-lint",
+     "maker": "pascalwelsch.com",
+     "safety_score": null,
+     "brings": 0
+    }
+   ]
+  }
+ ],
+ "sensitivity": "the choice stays the same when any weight moves by 10 points",
+ "measured": "not in the app, so it has no size and no start time there; its real use runs in our work on GitHub or in the design",
+ "accepted_risk": "no new version since May 2025: it is a list of rules, and the Flutter team keeps it",
+ "exit_plan": "cost of a change: 5 of 5 (5 = cheap); then the next option of this list",
+ "revisit_when": "closed by its makers, a weakness without repair, or a list of the Flutter team that follows it",
+ "matrix": "docs/stack/decision-matrix.json"
+}

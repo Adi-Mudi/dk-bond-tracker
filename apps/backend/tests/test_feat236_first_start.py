@@ -1,6 +1,6 @@
 """FEAT-236 First start: acceptance tests written before the code (implementation step 7, checkpoint 7.4).
 
-Spec: docs/specs/FEAT-236.md (criteria AC-1 … AC-8, XC-1 … XC-6, cases TC-1 … TC-28).
+Spec: docs/specs/FEAT-236.json (criteria AC-1 … AC-8, XC-1 … XC-6, cases TC-1 … TC-28).
 They were written first and marked xfail(strict=True), so each failed until the code was built; the marks went in
 the change that made them pass (step 10, commit 26f7317e).
 

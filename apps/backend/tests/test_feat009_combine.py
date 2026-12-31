@@ -6,8 +6,8 @@ import time
 from dataclasses import replace
 from decimal import Decimal, InvalidOperation
 
-import httpx
 import pytest
+import web_double
 from backend.src.features.sync import service as sync
 from backend.src.features.sync.gateways import load_engines
 from backend.src.features.sync.gateways.client import Caller
@@ -209,7 +209,7 @@ def test_FEAT009_the_real_engines_answer_together_when_only_one_website_is_up():
         saved = json.loads((SAMPLES / f"indiabondinfo/monthly__{page}.json").read_text(encoding="utf-8"))
         return reply(saved["body"], saved["status"])
 
-    found = SyncService(READY, Caller(httpx.MockTransport(websites)), NoStore()).look_up("INE721A07NU1")
+    found = SyncService(READY, Caller(web_double.MockTransport(websites)), NoStore()).look_up("INE721A07NU1")
     assert found.facts.payout_cycle == "monthly"
     assert set(found.given_by.values()) == {"indiabondinfo"}
     assert len(hosts) >= len(FACTS + RATERS)

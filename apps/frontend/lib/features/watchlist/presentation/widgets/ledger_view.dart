@@ -1,10 +1,11 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:app/core/theme/app_theme.dart';
+import 'package:app/core/utils/state.dart';
 import 'package:app/core/widgets/app_card.dart';
 import 'package:app/features/watchlist/domain/entities/watched_bond.dart';
 import 'package:app/features/watchlist/presentation/state/ledger.dart';
+import 'package:app/features/watchlist/presentation/state/nse_days.dart';
 import 'package:app/features/watchlist/presentation/state/sync.dart';
 import 'package:app/features/watchlist/presentation/state/watchlist_view.dart';
 import 'package:app/features/watchlist/presentation/widgets/coming_soon.dart';
@@ -12,12 +13,13 @@ import 'package:app/features/watchlist/presentation/widgets/ledger_cards.dart';
 import 'package:app/features/watchlist/presentation/widgets/ledger_empty.dart';
 import 'package:app/features/watchlist/presentation/widgets/ledger_order.dart';
 import 'package:app/features/watchlist/presentation/widgets/message_box.dart';
+import 'package:app/features/watchlist/presentation/widgets/nse_silent_box.dart';
 import 'package:app/features/watchlist/presentation/widgets/problem_strip.dart';
 import 'package:app/features/watchlist/presentation/widgets/share_sheet.dart';
 import 'package:app/l10n/app_localizations.dart';
 
 /// The list of the watched bonds, one card for each company.
-class Ledger extends ConsumerStatefulWidget {
+class Ledger extends ReadingStatefulWidget {
   const Ledger({this.start = 0, this.onMoved, super.key});
 
   /// Where the list stands when it opens.
@@ -25,10 +27,10 @@ class Ledger extends ConsumerStatefulWidget {
   final ValueChanged<double>? onMoved;
 
   @override
-  ConsumerState<Ledger> createState() => _LedgerState();
+  ReadingState<Ledger> createState() => _LedgerState();
 }
 
-class _LedgerState extends ConsumerState<Ledger> {
+class _LedgerState extends ReadingState<Ledger> {
   late final _scroll = ScrollController(initialScrollOffset: widget.start);
   var _far = false;
 
@@ -211,16 +213,15 @@ class _EndButton extends StatelessWidget {
   );
 }
 
-class _SyncNote extends ConsumerWidget {
+class _SyncNote extends ReadingWidget {
   const _SyncNote();
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context, StateReader ref) {
     final words = AppLocalizations.of(context);
     final view = ref.watch(syncProvider);
     final store = ref.read(syncProvider.notifier);
-    if (view.failure case final failure?) {
-      if (view.dismissed) return const SizedBox.shrink();
+    if (view.failure case final failure? when !view.dismissed) {
       return ProblemStrip(
         title: words.syncProblem,
         text: failure.offline ? words.syncOffline : words.syncNoAnswer,
@@ -229,11 +230,17 @@ class _SyncNote extends ConsumerWidget {
         wait: view.left,
       );
     }
-    return view.left > 0
-        ? MessageBox.rows(
+    final nse = ref.watch(nseDaysProvider);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (view.left > 0 && view.failure == null)
+          MessageBox.rows(
             tone: MessageTone.caution,
             title: words.syncWait(view.left),
-          )
-        : const SizedBox.shrink();
+          ),
+        if (nse.silent) NseSilentBox(nse.latest),
+      ],
+    );
   }
 }

@@ -13,7 +13,7 @@ Gives by ISIN: company, face value, coupon, payment cycle, start, maturity, rati
 
 1. Run `make source-check SOURCE=grip`. It names the page or the field that fails.
 2. `layout_changed: <name>`: open the website, find the new name, and correct it under `fields` in `source.json`.
-3. A new web address must also be added to `APPROVED_HOSTS` in `gateways/client.py`.
+3. A new web address must also be added to `gateways/approved-hosts.json`.
 4. Save a new sample in `apps/backend/tests/fixtures/grip/` without names of people, and run
    `pytest apps/backend/tests/test_feat009_sellers.py`.
 5. Set `last_checked` to the day of the check.

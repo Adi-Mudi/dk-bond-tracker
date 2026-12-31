@@ -3,21 +3,22 @@ import 'dart:convert';
 import 'dart:math';
 
 import 'package:flutter/foundation.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:http/http.dart' as http;
 
+import 'package:app/core/constants/app_settings.dart';
 import 'package:app/core/network/generated/engine_api.dart';
+import 'package:app/core/network/web_client.dart' as http;
+import 'package:app/core/utils/state.dart';
 
-/// How long the app waits for the engine (design/backend/inputs/inputs.json client_behaviour).
+/// How long the app waits for the engine (config/settings/app/app-settings.json).
 enum Wait {
-  read(Duration(seconds: 5)),
-  save(Duration(seconds: 10)),
+  read(AppSettings.waitRead),
+  save(AppSettings.waitSave),
 
   /// The engine asks an outside source.
-  fetch(Duration(seconds: 30)),
+  fetch(AppSettings.waitFetch),
 
   /// Backup and restore (ADR-BE-0010).
-  backup(Duration(minutes: 5));
+  backup(AppSettings.waitBackup);
 
   const Wait(this.limit);
   final Duration limit;
@@ -61,7 +62,7 @@ class ApiClient {
   ApiClient({
     required this.nonce,
     http.Client? client,
-    this.port = 5000,
+    this.port = AppSettings.enginePort,
     this.pause = Future<void>.delayed,
     this.onFailure,
     this.ready,
@@ -81,13 +82,10 @@ class ApiClient {
   final http.Client _client;
   final Random _random;
 
-  /// Waits before the repeats of a call that got no answer at all. An answer, also a 500, is never
-  /// asked again by the app itself (contract, retry guidance).
-  static const repeats = [
-    Duration(seconds: 1),
-    Duration(seconds: 2),
-    Duration(seconds: 4),
-  ];
+  /// Waits before the repeats of a call that did not reach the engine. An answer, also a 500, is never
+  /// asked again by the app itself (contract, retry guidance), and neither is a call that asks a
+  /// website: there the engine alone repeats. All tries together stay inside the time of the call.
+  static const repeats = AppSettings.repeats;
 
   Future<T> send<T>(
     String method,
@@ -104,7 +102,8 @@ class ApiClient {
       for (final MapEntry(:key, :value) in query.entries)
         if (value != null) key: '$value',
     };
-    final address = Uri.parse('http://127.0.0.1:$port$path')
+    final address = http
+        .engineAddress(port, path)
         .replace(queryParameters: given.isEmpty ? null : given);
     final clock = Stopwatch()..start();
     Never fail(ApiFailure failure, [int? status]) {
@@ -121,8 +120,12 @@ class ApiClient {
     // One key for all repeats: the engine then does the work only once.
     final key = idempotencyKey ?? newKey();
     var keyReadAgain = false;
+    var left = wait.limit;
+    final most = wait == Wait.fetch ? 0 : repeats.length;
     for (var turn = 0; ; turn++) {
+      // No line is kept: after a new start of the engine an old one is dead, and a Fetch is not repeated.
       final request = http.Request(method, address)
+        ..persistentConnection = false
         ..headers.addAll({
           'X-DKBT-Nonce': nonce(),
           'Accept': 'application/json, application/problem+json',
@@ -135,11 +138,12 @@ class ApiClient {
           ..body = jsonEncode(body);
       }
       http.Response? response;
+      final round = Stopwatch()..start();
       try {
         response = await _client
             .send(request)
             .then(http.Response.fromStream)
-            .timeout(wait.limit);
+            .timeout(left);
       } on TimeoutException {
         // The owner decides: the page shows Retry.
         fail(const ApiFailure(timedOut: true));
@@ -162,10 +166,13 @@ class ApiClient {
       final failure = response == null
           ? const ApiFailure()
           : _failure(response);
-      if (response != null || turn == repeats.length) {
+      if (response != null || turn >= most) {
         fail(failure, response?.statusCode);
       }
-      await pause(repeats[turn] + Duration(milliseconds: _random.nextInt(250)));
+      final rest = repeats[turn] + Duration(milliseconds: _random.nextInt(250));
+      left -= round.elapsed + rest;
+      if (left <= Duration.zero) fail(failure);
+      await pause(rest);
     }
   }
 
@@ -221,6 +228,6 @@ String randomKey(Random random) {
 }
 
 /// The engine for all features; main.dart fills it in.
-final apiProvider = Provider<EngineApi>(
+final apiProvider = SharedProvider<EngineApi>(
   (ref) => throw StateError('main.dart gives the engine'),
 );

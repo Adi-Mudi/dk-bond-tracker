@@ -1,0 +1,35 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "tools/records/records.schema.json",
+ "title": "The list of all documents (docs/records.json)",
+ "type": "object",
+ "additionalProperties": false,
+ "required": ["$schema", "id", "title", "version", "versionNote", "status", "owner", "updatedOn", "rule", "read", "read_again_after_days", "owners", "columns", "rows"],
+ "properties": {
+  "$schema": {"const": "tools/records/records.schema.json"},
+  "id": {"const": "records"},
+  "title": {"type": "string", "minLength": 1},
+  "version": {"type": "string", "pattern": "^\\d+\\.\\d+\\.\\d+$"},
+  "versionStage": {"type": "string", "pattern": "^dev\\.[1-9]\\d*$", "description": "Only on a work branch; the release takes it away"},
+  "versionNote": {"type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)+$", "description": "What changed"},
+  "status": {"const": "in use"},
+  "owner": {"type": "string", "minLength": 1},
+  "updatedOn": {"type": "string", "format": "date"},
+  "rule": {"type": "string"},
+  "first_days": {"type": "string"},
+  "read": {"type": "array", "uniqueItems": true, "items": {"type": "string"}},
+  "read_again_after_days": {"const": 90},
+  "owners": {"type": "object", "minProperties": 1, "additionalProperties": {
+   "type": "object", "additionalProperties": false, "required": ["name", "github"],
+   "properties": {"name": {"type": "string", "minLength": 1}, "github": {"type": "string", "pattern": "^[A-Za-z0-9-]+$"}}
+  }},
+  "columns": {"const": ["path", "owner", "lastReviewed", "version", "checksum"]},
+  "rows": {"type": "array", "minItems": 1, "items": {
+   "type": "array", "minItems": 5, "maxItems": 5,
+   "prefixItems": [
+    {"type": "string", "pattern": "^\\S+$"}, {"type": "string"}, {"type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$"},
+    {"type": "string", "pattern": "^(in the file|\\d+\\.\\d+\\.\\d+)$"}, {"type": "string", "pattern": "^([0-9a-f]{16})?$"}
+   ]
+  }}
+ }
+}

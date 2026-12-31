@@ -4,18 +4,23 @@ name: tracking-check
 
 on:
   pull_request:
+    types: [opened, synchronize, reopened, edited, labeled, unlabeled]   # the text names the issue; a label says emergency or no-docs
   push:
     branches: [feat]
 
 permissions:
   contents: read
+  issues: read
+  pull-requests: read
 
 jobs:
   tracking-check:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 20
     env:
       BASE: ${{ github.event_name == 'pull_request' && format('origin/{0}', github.base_ref) || github.event.before }}
+      # feat (this repository's, not a fork's branch of that name) into dev or main: each change was checked when it entered feat
+      PROMOTION: ${{ github.event_name == 'pull_request' && github.head_ref == 'feat' && github.event.pull_request.head.repo.full_name == github.repository && (github.base_ref == 'dev' || github.base_ref == 'main') }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -32,5 +37,34 @@ jobs:
         run: python3 -B docs/reviews/requirements/check_feature_specs.py
       - name: Traceability matrix is current
         run: python3 -B docs/reviews/requirements/gen_traceability.py --check
+      - name: Is it exactly the release of the version program?
+        id: robot   # the program of the base compares every file, never the one of this change; a changed letter makes it a normal change
+        if: github.event_name == 'pull_request'
+        run: |
+          git worktree add -q --detach "$RUNNER_TEMP/base" "$BASE"
+          if python3 -B "$RUNNER_TEMP/base/tools/versioning/release.py" --is-release "$BASE"; then echo release=true >> "$GITHUB_OUTPUT"; fi
       - name: Every function has its requirement, test case and test numbers
+        if: env.PROMOTION != 'true'
         run: python3 -B config/scripts/check_tracking.py --base "$BASE"
+      - name: A new, raised or removed library has its record
+        if: ${{ !cancelled() && env.PROMOTION != 'true' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NUMBER: ${{ github.event.pull_request.number }}
+        run: python3 -B tools/stack/check_library_changes.py --base "$BASE" --pull "$NUMBER" | tee -a "$GITHUB_STEP_SUMMARY"
+        shell: bash
+      - name: The test of a repair was red before it
+        if: ${{ !cancelled() && github.event_name == 'pull_request' && env.PROMOTION != 'true' && steps.robot.outputs.release != 'true' }}
+        run: python3 -B config/scripts/check_red_first.py --kind python --base "$BASE"
+      - name: The change has its issue, its filled form and its approval
+        if: ${{ !cancelled() && github.event_name == 'pull_request' && env.PROMOTION != 'true' && steps.robot.outputs.release != 'true' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NUMBER: ${{ github.event.pull_request.number }}
+        run: python3 -B config/scripts/check_change.py --pull "$NUMBER" --base "$BASE"
+      - name: The records of the changed code changed too
+        if: ${{ !cancelled() && github.event_name == 'pull_request' && env.PROMOTION != 'true' && steps.robot.outputs.release != 'true' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NUMBER: ${{ github.event.pull_request.number }}
+        run: python3 -B config/scripts/check_records.py --pull "$NUMBER" --base "$BASE"

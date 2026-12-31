@@ -16,9 +16,48 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          fetch-depth: 0   # a document names a file that is gone with its commit; only the whole history can say if that is true
           persist-credentials: false
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: '3.13'
+      - name: Install the pinned packages (jsonschema reads the forms)
+        run: 'pip install --quiet --only-binary=:all: --require-hashes -r apps/backend/requirements-dev.lock'
       - name: Folder structure check
         run: python3 tools/structure/check_structure.py --stages "$STAGES" --exclude legacy
+      - name: Every record is a JSON file, and each page is the one of its record
+        if: ${{ !cancelled() }}
+        run: |
+          python3 -B tools/records/check_formats.py
+          python3 -B tools/records/check_forms.py
+          python3 -B tools/records/record_text.py pages --check
+          python3 -B tools/records/page_record.py build --check
+      - name: Three documents say what the database and the registers say today
+        if: ${{ !cancelled() }}
+        run: |
+          python3 -B docs/reviews/requirements/gen_domain_model.py --check
+          python3 -B docs/reviews/requirements/gen_nfr_requirements.py --check
+          python3 -B docs/reviews/requirements/gen_security_requirements.py --check
+      - name: No link in our documents leads to nothing, and no word is vague
+        if: ${{ !cancelled() }}
+        run: |
+          TEST_LINKS=1 bash config/scripts/security.sh links
+          python3 -B tools/records/check_documents.py words
+      - name: Every document has its owner, the day of its last reading and its version
+        if: ${{ !cancelled() }}
+        run: python3 -B tools/records/document_list.py --check
+
+  drawings:   # the model of the architecture is sound, and its pictures are the ones it draws today
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Model and pictures
+        env:
+          BASE: ${{ github.base_ref || 'feat' }}
+        run: |
+          if git diff --quiet "origin/$BASE...HEAD" -- design/architecture config/scripts/check_drawings.sh; then echo "not changed"; exit 0; fi
+          PATH="$JAVA_HOME_21_X64/bin:$PATH" bash config/scripts/check_drawings.sh

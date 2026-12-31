@@ -1,0 +1,627 @@
+{
+ "id": "library-changes",
+ "version": "0.1.0",
+ "versionStage": "dev.13",
+ "versionNote": "four-holes-and-the-guard-of-the-tests",
+ "title": "Library changes",
+ "status": "in use",
+ "updatedOn": "2026-12-31",
+ "date": "2026-12-30",
+ "owner": "Claude (tech lead); approvals: the Developer",
+ "rule": "A pull request that adds, raises or removes a part writes its record here; tools/stack/check_library_changes.py compares with feat and names the needed fields. Parts are: packages we name, plugins and packages of the Android build, tools, services and fonts of the register, and packages with native code that come along with others (came_along). A small step of a package without native code needs no record. A new part also needs its score table (decision-matrix.json) and its signed page (part-pages.json). A version younger than 7 days passes only with an entry in early_fixes for that one version, at most 14 days long. Parts proposed by an AI go the same way.",
+ "fields": {
+  "added": [
+   "existing_options",
+   "page",
+   "proposed_by",
+   "why",
+   "compared",
+   "trial"
+  ],
+  "big step": [
+   "changelog",
+   "migration_guide",
+   "what_breaks",
+   "tests"
+  ],
+  "native code": [
+   "code_read",
+   "static_scan"
+  ],
+  "saved data or sign-in": [
+   "old_data_test",
+   "way_back"
+  ],
+  "removed": [
+   "decision_closed",
+   "settings_and_secrets",
+   "shrinker_rules",
+   "gradle_entries",
+   "permissions",
+   "licence_notice"
+  ],
+  "tool or service": [
+   "released"
+  ]
+ },
+ "early_fix_fields": [
+  "package",
+  "version",
+  "advisory",
+  "approved_by",
+  "from",
+  "until"
+ ],
+ "libraries": {
+  "certifi": {
+   "native_code": false,
+   "saved_data_or_sign_in": false
+  },
+  "crypto": {
+   "native_code": false,
+   "saved_data_or_sign_in": false
+  },
+  "flask": {
+   "native_code": false,
+   "saved_data_or_sign_in": false
+  },
+  "flutter_riverpod": {
+   "native_code": false,
+   "saved_data_or_sign_in": false
+  },
+  "flutter_secure_storage": {
+   "native_code": true,
+   "saved_data_or_sign_in": true,
+   "read": {
+    "version": "11.2.0",
+    "by": "Claude (tech lead)",
+    "day": "2026-12-31",
+    "what": "all 21 Java files of its Android part, its manifest and its build file",
+    "result": "read: the key pair lies in the key store of Android, the values are locked with AES-GCM and lie in the private folder of the app. No network, no program start, no code loaded later, no permission. The log names entries and errors, never a value. With resetOnError it deletes entries that cannot be read; our app sets it to false (AppSettings.emptySecretsOnAFault). While it makes the first key pair, it sets the language of the app to English for a moment."
+   }
+  },
+  "flutter_secure_storage_platform_interface": {
+   "native_code": false,
+   "saved_data_or_sign_in": false
+  },
+  "go_router": {
+   "native_code": false,
+   "saved_data_or_sign_in": false
+  },
+  "http": {
+   "native_code": false,
+   "saved_data_or_sign_in": false
+  },
+  "httpx": {
+   "native_code": false,
+   "saved_data_or_sign_in": false
+  },
+  "hypothesis": {
+   "native_code": false,
+   "saved_data_or_sign_in": false
+  },
+  "import-linter": {
+   "native_code": false,
+   "saved_data_or_sign_in": false
+  },
+  "intl": {
+   "native_code": false,
+   "saved_data_or_sign_in": false
+  },
+  "jsonschema": {
+   "native_code": false,
+   "saved_data_or_sign_in": false
+  },
+  "local_auth": {
+   "native_code": true,
+   "saved_data_or_sign_in": true,
+   "read": {
+    "version": "3.0.4",
+    "by": "Claude (tech lead)",
+    "day": "2026-12-31",
+    "what": "all files of the package",
+    "result": "has none: it holds only Dart; the native part is local_auth_android, read in came_along"
+   }
+  },
+  "mutmut": {
+   "native_code": false,
+   "saved_data_or_sign_in": false
+  },
+  "mypy": {
+   "native_code": true,
+   "saved_data_or_sign_in": false,
+   "read": {
+    "version": "2.5.0",
+    "by": "Claude (tech lead)",
+    "day": "2026-12-31",
+    "what": "nothing",
+    "result": "not read: compiled Python",
+    "instead": "never in the app: it runs on GitHub and on this computer, from a file with a fixed checksum; every day its version is searched for known weaknesses, and who signed it is compared (config/scripts/check_origin.py)"
+   }
+  },
+  "path_provider": {
+   "native_code": true,
+   "saved_data_or_sign_in": false,
+   "read": {
+    "version": "2.1.7",
+    "by": "Claude (tech lead)",
+    "day": "2026-12-31",
+    "what": "all files of the package",
+    "result": "has none: it holds only Dart; the native part is jni and path_provider_android, read in came_along"
+   }
+  },
+  "pytest": {
+   "native_code": false,
+   "saved_data_or_sign_in": false
+  },
+  "pytest-cov": {
+   "native_code": false,
+   "saved_data_or_sign_in": false
+  },
+  "pyyaml": {
+   "native_code": true,
+   "saved_data_or_sign_in": false,
+   "read": {
+    "version": "6.0.5",
+    "by": "Claude (tech lead)",
+    "day": "2026-12-31",
+    "what": "the source packages of 6.0.3 and 6.0.5, compared file by file",
+    "result": "not read: the C reader libyaml. Between the two packages only the merging of keys, a limit for very long numbers and two calls for the greatest depth changed; no network, no file, no program start",
+    "instead": "never in the app: it runs on GitHub and on this computer, from a file with a fixed checksum; every day its version is searched for known weaknesses, and who signed it is compared (config/scripts/check_origin.py)"
+   }
+  },
+  "ruff": {
+   "native_code": true,
+   "saved_data_or_sign_in": false,
+   "read": {
+    "version": "0.17.7",
+    "by": "Claude (tech lead)",
+    "day": "2026-12-31",
+    "what": "nothing",
+    "result": "not read: a large Rust program",
+    "instead": "never in the app: it runs on GitHub and on this computer, from a file with a fixed checksum; every day its version is searched for known weaknesses, and who signed it is compared (config/scripts/check_origin.py)"
+   }
+  },
+  "schemathesis": {
+   "native_code": true,
+   "saved_data_or_sign_in": false,
+   "read": {
+    "version": "4.36.1",
+    "by": "Claude (tech lead)",
+    "day": "2026-12-31",
+    "what": "nothing",
+    "result": "not read: its Rust part is the package jsonschema-rs, in came_along",
+    "instead": "never in the app: it runs on GitHub and on this computer, from a file with a fixed checksum; every day its version is searched for known weaknesses, and who signed it is compared (config/scripts/check_origin.py)"
+   }
+  },
+  "serious_python": {
+   "native_code": true,
+   "saved_data_or_sign_in": false,
+   "read": {
+    "version": "6.1.4",
+    "by": "Claude (tech lead)",
+    "day": "2026-12-31",
+    "what": "all files of the package",
+    "result": "has none: it holds only Dart; the native part is serious_python_android, read in came_along"
+   }
+  },
+  "tornado": {
+   "native_code": true,
+   "saved_data_or_sign_in": false,
+   "read": {
+    "version": "6.6.1",
+    "by": "Claude (tech lead)",
+    "day": "2026-12-31",
+    "what": "tornado/speedups.c, its one native file; the pages of the built files for both chips",
+    "result": "read: one function that masks the bytes of a web socket. No network, no file, no program start. The engine has no web socket, so nothing calls it"
+   }
+  },
+  "werkzeug": {
+   "native_code": false,
+   "saved_data_or_sign_in": false
+  }
+ },
+ "reviews": [
+  {
+   "date": "2026-12-30",
+   "by": "Claude (tech lead)",
+   "next": "2027-06-28",
+   "result": "All direct packages but openapi-core were used (it stood in the waiting list of check_supply_chain.py). None is discontinued, withdrawn or inactive (check_supply_chain.py --online). Three had no release for 12 months: waitress, flutter_lints, local_auth_platform_interface; watched in issue 561. Nothing was removed."
+  },
+  {
+   "date": "2026-12-30",
+   "by": "Claude (tech lead)",
+   "next": "2027-06-28",
+   "result": "Second look, now with every tool of the register (check_supply_chain.py --online). One unhealthy part was found and removed: the Structurizr CLI, closed by its makers. Gradle 9.3.1 had 12 known weaknesses and was raised to 9.9.4. The two npm tools brought 5 known weaknesses with them; their lock file now names repaired versions. openapi-core was declared but never used; it left on 2026-12-31 with 8 packages it brought."
+  }
+ ],
+ "changes": [
+  {
+   "package": "certifi",
+   "kind": "added",
+   "from": null,
+   "to": "2026.11.20",
+   "date": "2026-12-25",
+   "pull_request": null,
+   "note": "written 2026-12-30, afterwards: it had come with httpx before and was named by us on 2026-12-25 without a record",
+   "existing_options": "the list of certificates of Android: Python on Android cannot read it",
+   "page": "https://pypi.org/project/certifi/",
+   "proposed_by": "Claude (AI)",
+   "approved": "by the Developer, 2026-12-31 06:56 (docs/stack/part-approvals.json)",
+   "why": "the engine reads the list of trusted web certificates itself",
+   "compared": "with the list of Android; no other package was compared at that time",
+   "trial": "docs/stack/engine-spike.json: a secure web request on the phone answered 200"
+  },
+  {
+   "package": "mutmut",
+   "kind": "added",
+   "from": null,
+   "to": "3.10.0",
+   "date": "2026-12-29",
+   "pull_request": null,
+   "note": "written 2026-12-30, afterwards: it came in with a line in the lock record, but without this record",
+   "existing_options": "pytest-cov counts tested lines, but does not tell if a test would notice a mistake",
+   "page": "https://pypi.org/project/mutmut/",
+   "proposed_by": "Claude (AI)",
+   "approved": "by the Developer, 2026-12-31 06:56 (docs/stack/part-approvals.json)",
+   "why": "shows how strong the engine tests are (test plan 8.5)",
+   "compared": "afterwards, 2026-12-30: cosmic-ray 8.10.0 (safety score 4.2 against 5.1, needs an own settings file and session file); mutatest 3.1.0 (no release since 2022)",
+   "trial": "config/scripts/strength_test.py: 914 planted changes, 95.1 % noticed"
+  },
+  {
+   "package": "local_auth",
+   "kind": "raised",
+   "from": "3.0.3",
+   "to": "3.0.4",
+   "date": "2026-12-29",
+   "pull_request": 555,
+   "code_read": "both packages were downloaded and compared: only README, change list and version number differ",
+   "static_scan": "not needed: no line of code changed; the checksums match the lock file",
+   "tests": "new tests of the app lock in apps/frontend/test/widget_test.dart"
+  },
+  {
+   "package": "Gradle",
+   "kind": "raised",
+   "from": "9.3.1",
+   "to": "9.9.4",
+   "date": "2026-12-30",
+   "pull_request": 560,
+   "released": "2026-12-10",
+   "why": "12 published weaknesses of high or critical weight touch 9.3.1; 9.9.4 closes all of them",
+   "changelog": "https://docs.gradle.org/9.9.4/release-notes.html",
+   "migration_guide": "https://docs.gradle.org/current/userguide/upgrading_version_9.html, read from 9.3.1 on",
+   "what_breaks": "nothing in our build: the changes touch plugins that use inner parts of Gradle. The guide names Android build plugin 9.x as fit",
+   "tests": "the Android build, its tests and the emulators on GitHub in pull request 560",
+   "approved": "the Developer, 2026-12-30 (line 16 of report-01.html); records PROVISIONAL"
+  },
+  {
+   "package": "Structurizr CLI",
+   "kind": "removed",
+   "from": "v2025.11.09",
+   "to": null,
+   "date": "2026-12-30",
+   "pull_request": 560,
+   "why": "its makers closed it in 2026-02",
+   "decision_closed": "docs/adr/0038-architecture-drawings.json",
+   "settings_and_secrets": "it had none",
+   "shrinker_rules": "none, never in the app",
+   "gradle_entries": "none, never in the app",
+   "permissions": "none, never in the app",
+   "licence_notice": "none, never in the app"
+  },
+  {
+   "package": "Structurizr",
+   "kind": "added",
+   "from": null,
+   "to": "2026.10.26",
+   "date": "2026-12-30",
+   "pull_request": 560,
+   "released": "2026-10-26",
+   "existing_options": "the old Structurizr CLI, closed by its makers; nothing else we have reads the model",
+   "page": "https://github.com/structurizr/structurizr",
+   "proposed_by": "Claude (AI)",
+   "approved": "the Developer, 2026-12-30 (line 16 of report-01.html); records PROVISIONAL",
+   "why": "checks and exports the architecture model",
+   "compared": "with the old program, LikeC4 and Mermaid: docs/adr/0038-architecture-drawings.json",
+   "trial": "2026-12-30: validate and inspect without a finding; 8 exports and 8 pictures the same, byte for byte, as with the old program"
+  },
+  {
+   "package": "PlantUML",
+   "kind": "added",
+   "from": null,
+   "to": "1.2026.10",
+   "date": "2026-12-30",
+   "pull_request": 560,
+   "released": "2026-11-11",
+   "note": "used since the first pictures, but it stood in no list until now",
+   "existing_options": "Structurizr draws only in a browser; no other part draws a picture file",
+   "page": "https://github.com/plantuml/plantuml",
+   "proposed_by": "Claude (AI)",
+   "approved": "the Developer, 2026-12-30 (line 16 of report-01.html); records PROVISIONAL",
+   "why": "draws the picture files from the export",
+   "compared": "its editions: LGPL and Apache draw the same 8 pictures; the one with the Apache licence is taken",
+   "trial": "2026-12-30: 8 pictures, the same as the ones in the repository"
+  },
+  {
+   "package": "@scarf/scarf",
+   "kind": "came along",
+   "from": null,
+   "to": "1.4.0",
+   "date": "2026-12-30",
+   "pull_request": 560,
+   "why": "comes with the two npm tools",
+   "code_read": "read: its install script sends the name of the project to a counting service; it never runs here, installations may not start scripts of packages",
+   "static_scan": "OSV search 2026-12-30: no known weakness; check_supply_chain.py stops an installation that may run scripts"
+  },
+  {
+   "package": "fsevents",
+   "kind": "came along",
+   "from": null,
+   "to": "2.3.3",
+   "date": "2026-12-30",
+   "pull_request": 560,
+   "why": "comes with the two npm tools",
+   "code_read": "read: a ready file for macOS only; Linux never loads it",
+   "static_scan": "OSV search 2026-12-30: no known weakness; check_supply_chain.py stops an installation that may run scripts"
+  },
+  {
+   "package": "openapi-core",
+   "kind": "removed",
+   "from": "0.23.1",
+   "to": null,
+   "date": "2026-12-31",
+   "pull_request": 560,
+   "why": "the engine never called it; 8 packages it brought leave the app too: openapi-spec-validator, jsonschema-path, pathable, isodate, lazy-object-proxy, more-itertools, flet-libyaml and, in the app only, pyyaml (the tools keep it)",
+   "decision_closed": "docs/adr/0008-contract-validation.json, superseded by docs/adr/0039-own-request-check.json",
+   "settings_and_secrets": "it had none; its line in not_imported_yet of docs/security/supply-chain.json is gone",
+   "shrinker_rules": "none, a Python package",
+   "gradle_entries": "none, a Python package",
+   "permissions": "it asked for none",
+   "licence_notice": "its override and the notice of LibYAML are gone; the notice of the app is written from the packages at each build"
+  },
+  {
+   "package": "cosign",
+   "kind": "added",
+   "from": null,
+   "to": "3.1.7",
+   "date": "2026-12-31",
+   "pull_request": 560,
+   "released": "2026-12-17",
+   "existing_options": "gh attestation verify, which we use for the other tools, cannot read the signature of syft",
+   "page": "https://github.com/sigstore/cosign",
+   "proposed_by": "Claude (AI)",
+   "approved": "the Developer, 2026-12-30 (line 16 of report-01.html); records PROVISIONAL",
+   "why": "shows that syft was made by its makers",
+   "compared": "gh (cannot read it) and a checksum alone (does not show the maker), docs/adr/0040-signatures-of-tools.json",
+   "trial": "2026-12-31: true list accepted, changed list and wrong maker refused"
+  },
+  {
+   "package": "lychee",
+   "kind": "added",
+   "from": null,
+   "to": "0.24.2",
+   "date": "2026-12-31",
+   "pull_request": 560,
+   "released": "2026-05-01",
+   "existing_options": "tools/records/check_documents.py reads the paths in JSON records; it cannot read HTML pages and the places inside them",
+   "page": "https://github.com/lycheeverse/lychee",
+   "proposed_by": "Claude (AI)",
+   "approved": "the Developer, 2026-12-30 (line 8 of report-01.html, the Developer installed it on this computer); records PROVISIONAL",
+   "why": "the kit asks for 0 broken links on every pull request",
+   "compared": "markdown-link-check and our own program, docs/adr/0041-link-check.json",
+   "trial": "2026-12-31: all pages of the project read in 1 second, a missing file and a missing place inside a page found (tests/integration/test_documents.py)"
+  },
+  {
+   "package": "tornado",
+   "kind": "added",
+   "from": null,
+   "to": "6.6.1",
+   "date": "2026-12-31",
+   "pull_request": 560,
+   "released": "2026-11-09",
+   "existing_options": "the server inside Python (http.server) and the one of Werkzeug: both are only for development, by the words of their makers",
+   "page": "https://pypi.org/project/tornado/",
+   "proposed_by": "Claude (AI)",
+   "approved": "the Developer, 2026-12-30, line 17 of report-01.html (\"Okay, update all\"); records PROVISIONAL",
+   "why": "waitress had no release for 25 months; the kit asks for one in the last 12 months",
+   "compared": "Waitress, Cheroot, Uvicorn, Gunicorn and Werkzeug in docs/adr/0058-maintained-back-end-server.json; Hypercorn, Granian and Rocket3 have one maker each, Gevent, Eventlet and Bjoern need native parts that Android has no build of, Twisted brings many packages",
+   "trial": "2026-12-31, the real app on the branch library-trials: all journeys, the app lock and the update of an older app with its bonds passed on Android 9 and 16 (run 52862513171); all tests of engine and app passed (run 52862518797); docs/stack/trials.json compares it with Waitress",
+   "code_read": "2026-12-31: tornado/speedups.c of 6.6.1, one function that masks the bytes of a web socket; it opens no file and no address, and the engine has no web socket. No script runs at the installation",
+   "static_scan": "2026-12-31: OSV lists nothing for 6.6.1; the three weaknesses that 6.6.2 names are read in docs/security/supply-chain.json. The native file has 16 KB pages on both chips"
+  },
+  {
+   "package": "waitress",
+   "kind": "removed",
+   "from": "3.0.2",
+   "to": null,
+   "date": "2026-12-31",
+   "pull_request": 560,
+   "decision_closed": "docs/adr/0007-back-end-server.json, superseded by docs/adr/0058-maintained-back-end-server.json",
+   "settings_and_secrets": "it had no secret; its number of threads and its limits stand in engine-settings.json and are used by the new server",
+   "shrinker_rules": "none: it was only Python",
+   "gradle_entries": "none: it was no Android package",
+   "permissions": "none",
+   "licence_notice": "config/scripts/make_notice.py writes the notice from the finished app, so it leaves with the package"
+  },
+  {
+   "package": "openapi-schema-validator",
+   "kind": "removed",
+   "from": "0.8.1",
+   "to": null,
+   "date": "2026-12-31",
+   "pull_request": 560,
+   "why": "our own check knows every rule of the contract; 13 packages it brought leave the app too: annotated-types, attrs, jsonschema, jsonschema-specifications, pydantic, pydantic-core, pydantic-settings, python-dotenv, referencing, rfc3339-validator, rpds-py, six and typing-inspection",
+   "decision_closed": "docs/adr/0039-own-request-check.json, superseded by docs/adr/0062-own-code-in-place-of-four-parts.json",
+   "settings_and_secrets": "it had none",
+   "shrinker_rules": "none",
+   "gradle_entries": "none",
+   "permissions": "it asked for none",
+   "licence_notice": "the notice of the app is written from the packages at each build"
+  },
+  {
+   "package": "pytest-socket",
+   "kind": "removed",
+   "from": "0.8.1",
+   "to": null,
+   "date": "2026-12-31",
+   "pull_request": 560,
+   "why": "one person alone keeps it; our own guard in conftest.py closes the same ways out",
+   "decision_closed": "docs/adr/0052-no-internet-in-tests.json, superseded by docs/adr/0062-own-code-in-place-of-four-parts.json",
+   "settings_and_secrets": "it had none",
+   "shrinker_rules": "none",
+   "gradle_entries": "none",
+   "permissions": "it asked for none",
+   "licence_notice": "none, never in the app"
+  },
+  {
+   "package": "flutter_lints",
+   "kind": "removed",
+   "from": "6.0.0",
+   "to": null,
+   "date": "2026-12-31",
+   "pull_request": 560,
+   "why": "no release for 19 months; its rules stand in our own list, all still switched on",
+   "decision_closed": "docs/adr/0053-app-lint-rules.json, superseded by docs/adr/0062-own-code-in-place-of-four-parts.json",
+   "settings_and_secrets": "it had none",
+   "shrinker_rules": "none",
+   "gradle_entries": "none",
+   "permissions": "it asked for none",
+   "licence_notice": "none, never in the app"
+  },
+  {
+   "package": "local_auth_platform_interface",
+   "still_comes_with": "local_auth",
+   "kind": "removed",
+   "from": "1.1.0",
+   "to": null,
+   "date": "2026-12-31",
+   "pull_request": 560,
+   "why": "only one test named it; the test now hands its own phone to the app lock. local_auth still brings it",
+   "decision_closed": "docs/adr/0015-app-lock.json stays; docs/adr/0062-own-code-in-place-of-four-parts.json",
+   "settings_and_secrets": "it had none",
+   "shrinker_rules": "none",
+   "gradle_entries": "none",
+   "permissions": "it asked for none",
+   "licence_notice": "unchanged: local_auth still brings it"
+  },
+  {
+   "package": "pyyaml",
+   "kind": "raised",
+   "from": "6.0.3",
+   "to": "6.0.5",
+   "date": "2026-12-31",
+   "pull_request": 560,
+   "released": "2026-12-15",
+   "why": "the newest repair of the reader: long numbers and merged keys can no longer slow it down",
+   "code_read": "2026-12-31: both source packages were compared; only the merging of keys, a limit for long numbers and two calls for the greatest depth changed",
+   "static_scan": "2026-12-31: check_supply_chain.py --online asks OSV every day; the file has a fixed checksum",
+   "tests": "every checker and test that reads a YAML file, on GitHub in pull request 560"
+  }
+ ],
+ "early_fixes": [],
+ "came_along": {
+  "@scarf/scarf": {
+   "what": "comes with the two npm tools, never in the app",
+   "read": "read 2026-12-30: its install script sends the name of the project to a counting service; it never runs here, installations may not start scripts of packages"
+  },
+  "ast-serialize": {
+   "what": "test or check tool, never in the app; Rust, comes with mypy",
+   "read": "read 2026-12-30: the list of functions it asks the system for; none opens the network, starts a program or loads another file"
+  },
+  "charset-normalizer": {
+   "what": "test or check tool, never in the app; C, comes with schemathesis",
+   "read": "read 2026-12-30: the list of functions it asks the system for; none opens the network, starts a program or loads another file"
+  },
+  "com.getkeepsafe.relinker:relinker": {
+   "what": "Java, in the app: opens the native files of the app; comes with jni",
+   "read": "read 2026-12-30: only its name, version and checksum were compared; it is a Java package without own native files"
+  },
+  "coverage": {
+   "what": "test or check tool, never in the app; C, comes with pytest-cov",
+   "read": "read 2026-12-30: the list of functions it asks the system for; none opens the network, starts a program or loads another file"
+  },
+  "flutter_plugin_android_lifecycle": {
+   "what": "Java, in the app; comes with local_auth",
+   "read": "read 2026-12-30: two Java files, no network, no program start; plain Android build file"
+  },
+  "fsevents": {
+   "what": "comes with the two npm tools, never in the app",
+   "read": "read 2026-12-30: a ready file for macOS only; Linux never loads it"
+  },
+  "grimp": {
+   "what": "test or check tool, never in the app; Rust, comes with import-linter",
+   "read": "read 2026-12-30: the list of functions it asks the system for; none opens the network, starts a program or loads another file"
+  },
+  "io.flutter:arm64_v8a_release": {
+   "what": "the Flutter engine, in the app",
+   "read": "not read: millions of lines, too large for us",
+   "instead": "it comes only from the server of its makers, fixed by the Flutter commit and its checksum; known weaknesses are searched every day; Android gives the app only the rights in its manifest, and those are compared with the finished app"
+  },
+  "io.flutter:flutter_embedding_release": {
+   "what": "the Flutter engine, in the app",
+   "read": "not read: millions of lines, too large for us",
+   "instead": "it comes only from the server of its makers, fixed by the Flutter commit and its checksum; known weaknesses are searched every day; Android gives the app only the rights in its manifest, and those are compared with the finished app"
+  },
+  "io.flutter:x86_64_release": {
+   "what": "the Flutter engine, in the app",
+   "read": "not read: millions of lines, too large for us",
+   "instead": "it comes only from the server of its makers, fixed by the Flutter commit and its checksum; known weaknesses are searched every day; Android gives the app only the rights in its manifest, and those are compared with the finished app"
+  },
+  "jni": {
+   "what": "C, in the app: lets Dart call Android; comes with path_provider",
+   "read": "read 2026-12-30: its own C files (src/dartjni.c) open no network, start no program; the build compiles them on the machine"
+  },
+  "jni_flutter": {
+   "what": "Java, in the app; comes with path_provider",
+   "read": "read 2026-12-30: one small Java class, no network, no program start; plain Android build file"
+  },
+  "jsonschema-rs": {
+   "what": "test or check tool, never in the app; Rust, comes with schemathesis",
+   "read": "read 2026-12-30: the list of functions it asks the system for; it can open a connection, to load a schema from an address; our schemas are files of this project"
+  },
+  "libcst": {
+   "what": "test or check tool, never in the app; Rust, comes with mutmut",
+   "read": "read 2026-12-30: the list of functions it asks the system for; none opens the network, starts a program or loads another file"
+  },
+  "librt": {
+   "what": "test or check tool, never in the app; C, comes with mypy",
+   "read": "read 2026-12-30: the list of functions it asks the system for; none opens the network, starts a program or loads another file"
+  },
+  "local_auth_android": {
+   "what": "Kotlin, in the app; comes with local_auth",
+   "read": "read 2026-12-30: three Kotlin files, no network, no program start; plain Android build file"
+  },
+  "markupsafe": {
+   "what": "C, in the app: makes text safe for web pages",
+   "read": "read 2026-12-30: the list of functions it asks the system for; none opens the network, starts a program or loads another file"
+  },
+  "objective_c": {
+   "what": "C for iPhone and Mac; comes with path_provider",
+   "read": "read 2026-12-30: its build step (hook/build.dart) loads nothing from the internet and makes nothing for Android"
+  },
+  "path_provider_android": {
+   "what": "Dart and Android, in the app; comes with path_provider",
+   "read": "read 2026-12-30: Dart code that asks Android through jni; it has no Android folder of its own"
+  },
+  "pyyaml-ft": {
+   "what": "test or check tool, never in the app; C, comes with mutmut",
+   "read": "read 2026-12-30: the list of functions it asks the system for; none opens the network, starts a program or loads another file"
+  },
+  "rpds-py": {
+   "what": "Rust, in the app: lists and maps of the schema check",
+   "read": "read 2026-12-30: the list of functions it asks the system for; none opens the network, starts a program or loads another file"
+  },
+  "serious_python_android": {
+   "what": "Java and ready-made files, in the app: Python on Android; comes with serious_python",
+   "read": "read 2026-12-30: one Java file; the build loads Python and its bridge from GitHub. build_android.sh compares both with apps/backend/python-android.sha256 and stops at a difference"
+  },
+  "setproctitle": {
+   "what": "test or check tool, never in the app; C, comes with mutmut",
+   "read": "read 2026-12-30: the list of functions it asks the system for; none opens the network, starts a program or loads another file"
+  },
+  "tomli": {
+   "what": "test or check tool, never in the app; C, comes with other test tools",
+   "read": "read 2026-12-30: the list of functions it asks the system for; none opens the network, starts a program or loads another file"
+  }
+ }
+}

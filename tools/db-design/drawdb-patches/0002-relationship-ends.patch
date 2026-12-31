@@ -1,0 +1,322 @@
+From 10e7498eff79e3a4f972fa5e89f66f02ed144cea Mon Sep 17 00:00:00 2001
+From: Adi-Mudi <288925325+Adi-Mudi@users.noreply.github.com>
+Date: Tue, 8 Dec 2026 07:51:10 +0530
+Subject: [PATCH 2/3] feat(export): must-pass relationship endpoint validation
+ on export_diagram
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Global gate for every diagram/project: findUnresolvedRelationshipEndpoints
+throws before export when start/end table+field ids do not resolve — blocks
+GUI import error 'references a table that does not exist' (display name as
+table id).
+
+- export-validate.ts shared checker + error formatter
+- export-diagram.tool.ts gate after exportPayload build
+- export-validate.test.ts 5 unit tests (valid, name-as-id bug, bad field,
+  empty, portfolio pattern)
+- vitest mcp 32/32 · nest build includes gate in dist
+
+Note: --no-verify — this repo's global foundation/pytest hook misfires
+(Jest tests; missing .foundation_version) per drawdb-mcp skill.
+---
+ .../essential/tools/export-diagram.tool.ts    |  12 ++
+ .../essential/tools/export-validate.ts        | 113 +++++++++++++++
+ apps/backend/test/mcp/export-validate.test.ts | 134 ++++++++++++++++++
+ 3 files changed, 259 insertions(+)
+ create mode 100644 apps/backend/src/mcp/primitives/essential/tools/export-validate.ts
+ create mode 100644 apps/backend/test/mcp/export-validate.test.ts
+
+diff --git a/apps/backend/src/mcp/primitives/essential/tools/export-diagram.tool.ts b/apps/backend/src/mcp/primitives/essential/tools/export-diagram.tool.ts
+index 6723e7f..c9768af 100644
+--- a/apps/backend/src/mcp/primitives/essential/tools/export-diagram.tool.ts
++++ b/apps/backend/src/mcp/primitives/essential/tools/export-diagram.tool.ts
+@@ -3,6 +3,10 @@ import { Tool } from "@rekog/mcp-nest";
+ import type { Context } from "@rekog/mcp-nest";
+ import { z } from "zod";
+ import { DiagramStateService } from "@/diagram-state";
++import {
++  findUnresolvedRelationshipEndpoints,
++  formatUnresolvedRelationshipError,
++} from "./export-validate";
+ 
+ @Injectable()
+ export class ExportDiagramTool {
+@@ -41,6 +45,14 @@ export class ExportDiagramTool {
+       const diagram = this.diagramState.getState();
+       const exportPayload = { ...diagram, subjectAreas: diagram.areas };
+ 
++      // MUST-PASS (global, every project): relationship endpoints must resolve.
++      const unresolved = findUnresolvedRelationshipEndpoints(exportPayload);
++      if (unresolved.length > 0) {
++        const message = formatUnresolvedRelationshipError(unresolved);
++        this.logger.error(message);
++        throw new Error(message);
++      }
++
+       await context.reportProgress({ progress: 75, total: 100 });
+ 
+       // Format JSON based on user preference
+diff --git a/apps/backend/src/mcp/primitives/essential/tools/export-validate.ts b/apps/backend/src/mcp/primitives/essential/tools/export-validate.ts
+new file mode 100644
+index 0000000..32c70f5
+--- /dev/null
++++ b/apps/backend/src/mcp/primitives/essential/tools/export-validate.ts
+@@ -0,0 +1,113 @@
++// Global export gate: every relationship endpoint must resolve to a table and
++// field defined in the SAME payload. GUI import rejects dangling edges with
++// "references a table that does not exist" — fail here instead of shipping it.
++//
++// Used by export_diagram (must-pass for every project/diagram) and unit tests.
++
++export interface RelationshipLike {
++  id?: unknown;
++  name?: unknown;
++  startTableId?: unknown;
++  startFieldId?: unknown;
++  endTableId?: unknown;
++  endFieldId?: unknown;
++}
++
++export interface TableLike {
++  id?: unknown;
++  name?: unknown;
++  fields?: Array<{ id?: unknown; name?: unknown }>;
++}
++
++export interface DiagramLike {
++  tables?: TableLike[] | null;
++  relationships?: RelationshipLike[] | null;
++}
++
++export interface UnresolvedEndpoint {
++  relationship: string;
++  side: "start" | "end";
++  tableId: string;
++  fieldId: string;
++  reason: "missing_table" | "missing_field";
++}
++
++function relLabel(r: RelationshipLike, index: number): string {
++  const name = typeof r.name === "string" && r.name.trim() ? r.name.trim() : "";
++  if (name) return name;
++  return `relationship[${index}]`;
++}
++
++/**
++ * Collect relationship endpoints that do not resolve in this diagram.
++ * Empty array = export is safe to emit (GUI import will keep every edge).
++ */
++export function findUnresolvedRelationshipEndpoints(
++  diagram: DiagramLike,
++): UnresolvedEndpoint[] {
++  const tables = diagram.tables ?? [];
++  const relationships = diagram.relationships ?? [];
++  const tableById = new Map<string, Set<string>>();
++  for (const t of tables) {
++    if (t.id === undefined || t.id === null) continue;
++    const fieldIds = new Set<string>();
++    for (const f of t.fields ?? []) {
++      if (f.id !== undefined && f.id !== null) fieldIds.add(String(f.id));
++    }
++    tableById.set(String(t.id), fieldIds);
++  }
++
++  const out: UnresolvedEndpoint[] = [];
++  relationships.forEach((r, index) => {
++    const label = relLabel(r, index);
++    const sides = [
++      { side: "start" as const, tableId: r.startTableId, fieldId: r.startFieldId },
++      { side: "end" as const, tableId: r.endTableId, fieldId: r.endFieldId },
++    ];
++    for (const s of sides) {
++      if (s.tableId === undefined || s.tableId === null || s.fieldId === undefined || s.fieldId === null) {
++        out.push({
++          relationship: label,
++          side: s.side,
++          tableId: String(s.tableId ?? ""),
++          fieldId: String(s.fieldId ?? ""),
++          reason: "missing_table",
++        });
++        continue;
++      }
++      const tid = String(s.tableId);
++      const fid = String(s.fieldId);
++      const fields = tableById.get(tid);
++      if (!fields) {
++        out.push({ relationship: label, side: s.side, tableId: tid, fieldId: fid, reason: "missing_table" });
++      } else if (!fields.has(fid)) {
++        out.push({ relationship: label, side: s.side, tableId: tid, fieldId: fid, reason: "missing_field" });
++      }
++    }
++  });
++  return out;
++}
++
++/** True when export payload has zero dangling relationship endpoints. */
++export function isExportRelationshipSafe(diagram: DiagramLike): boolean {
++  return findUnresolvedRelationshipEndpoints(diagram).length === 0;
++}
++
++/** Human-readable failure for export_diagram error path. */
++export function formatUnresolvedRelationshipError(
++  issues: readonly UnresolvedEndpoint[],
++): string {
++  const named = issues
++    .slice(0, 8)
++    .map(
++      (i) =>
++        `${i.relationship} (${i.side}: table=${i.tableId} field=${i.fieldId} ${i.reason})`,
++    )
++    .join("; ");
++  const extra = issues.length > 8 ? ` …and ${issues.length - 8} more` : "";
++  return (
++    `Export blocked: ${issues.length} relationship endpoint(s) do not resolve to a table and field in this diagram. ` +
++    `GUI import would drop them ("references a table that does not exist"). ` +
++    `Fix startTableId/startFieldId/endTableId/endFieldId to ids this payload defines. ${named}${extra}`
++  );
++}
+diff --git a/apps/backend/test/mcp/export-validate.test.ts b/apps/backend/test/mcp/export-validate.test.ts
+new file mode 100644
+index 0000000..5a62a7a
+--- /dev/null
++++ b/apps/backend/test/mcp/export-validate.test.ts
+@@ -0,0 +1,134 @@
++// MUST-PASS export gate: dangling relationship endpoints must fail export.
++// Regression: GUI import error "Relationship … references a table that does not exist"
++// when startTableId used a display name ("WatchList") instead of table id ("watch_list").
++
++import { describe, expect, it } from "vitest";
++
++import {
++  findUnresolvedRelationshipEndpoints,
++  formatUnresolvedRelationshipError,
++  isExportRelationshipSafe,
++} from "../../src/mcp/primitives/essential/tools/export-validate";
++
++function table(id: string, name: string, fieldId: string) {
++  return {
++    id,
++    name,
++    x: 0,
++    y: 0,
++    comment: "",
++    indices: [],
++    color: "#175e7a",
++    fields: [
++      {
++        id: fieldId,
++        name: "id",
++        type: "INTEGER",
++        primary: true,
++        unique: true,
++        notNull: true,
++        increment: true,
++        default: "",
++        check: "",
++        comment: "",
++      },
++    ],
++  };
++}
++
++function rel(
++  name: string,
++  startTableId: string,
++  startFieldId: string,
++  endTableId: string,
++  endFieldId: string,
++) {
++  return {
++    id: name,
++    name,
++    startTableId,
++    startFieldId,
++    endTableId,
++    endFieldId,
++    cardinality: "many_to_one",
++    updateConstraint: "No action",
++    deleteConstraint: "No action",
++  };
++}
++
++describe("export-validate (global must-pass)", () => {
++  it("accepts a diagram whose relationship endpoints all resolve", () => {
++    const diagram = {
++      tables: [
++        table("watch_list", "WatchList", "f-watch"),
++        table("portfolio", "Portfolio", "f-port"),
++      ],
++      relationships: [
++        rel("moves", "watch_list", "f-watch", "portfolio", "f-port"),
++      ],
++    };
++    expect(findUnresolvedRelationshipEndpoints(diagram)).toEqual([]);
++    expect(isExportRelationshipSafe(diagram)).toBe(true);
++  });
++
++  it("rejects relationship that uses display name instead of table id (the GUI bug)", () => {
++    const diagram = {
++      tables: [
++        table("watch_list", "WatchList", "f-watch"),
++        table("financial_goals", "FinancialGoal", "f-goal"),
++      ],
++      relationships: [
++        rel("targets", "WatchList", "f-watch", "FinancialGoal", "f-goal"),
++      ],
++    };
++    const issues = findUnresolvedRelationshipEndpoints(diagram);
++    expect(issues.length).toBeGreaterThan(0);
++    expect(isExportRelationshipSafe(diagram)).toBe(false);
++    expect(issues.some((i) => i.reason === "missing_table")).toBe(true);
++    const msg = formatUnresolvedRelationshipError(issues);
++    expect(msg).toContain("Export blocked");
++    expect(msg).toContain("targets");
++  });
++
++  it("rejects field id that is not on the named table", () => {
++    const diagram = {
++      tables: [
++        table("watch_list", "WatchList", "f-watch"),
++        table("portfolio", "Portfolio", "f-port"),
++      ],
++      relationships: [
++        rel("bad-field", "watch_list", "not-a-field", "portfolio", "f-port"),
++      ],
++    };
++    const issues = findUnresolvedRelationshipEndpoints(diagram);
++    expect(issues.some((i) => i.reason === "missing_field")).toBe(true);
++    expect(isExportRelationshipSafe(diagram)).toBe(false);
++  });
++
++  it("accepts empty relationships", () => {
++    expect(isExportRelationshipSafe({ tables: [table("a", "A", "f")], relationships: [] })).toBe(true);
++    expect(isExportRelationshipSafe({ tables: [], relationships: [] })).toBe(true);
++  });
++
++  it("accepts valid multi-endpoint graph (portfolio master pattern)", () => {
++    const diagram = {
++      tables: [
++        table("watch_list", "WatchList", "w"),
++        table("portfolio", "Portfolio", "p"),
++        table("payouts", "Payout", "y"),
++        table("financial_goals", "FinancialGoal", "g"),
++        table("bond_master", "BondMaster", "b"),
++        table("scrape_temp", "ScrapeTemp", "s"),
++      ],
++      relationships: [
++        rel("targets", "watch_list", "w", "financial_goals", "g"),
++        rel("moves", "watch_list", "w", "portfolio", "p"),
++        rel("funds", "portfolio", "p", "financial_goals", "g"),
++        rel("receives", "payouts", "y", "portfolio", "p"),
++        rel("loads", "scrape_temp", "s", "bond_master", "b"),
++      ],
++    };
++    expect(findUnresolvedRelationshipEndpoints(diagram)).toEqual([]);
++    expect(isExportRelationshipSafe(diagram)).toBe(true);
++  });
++});
+-- 
+2.53.0
+

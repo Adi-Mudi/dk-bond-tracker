@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:app/core/theme/app_theme.dart';
 import 'package:app/core/utils/formats.dart';
+import 'package:app/core/utils/state.dart';
 import 'package:app/core/widgets/jump_to.dart';
 import 'package:app/features/watchlist/domain/entities/watched_bond.dart';
 import 'package:app/features/watchlist/domain/repositories/watchlist_repository.dart';
@@ -18,7 +18,7 @@ import 'package:app/features/watchlist/presentation/widgets/risk_window.dart';
 import 'package:app/l10n/app_localizations.dart';
 
 /// The end of the form: why a Save failed, Save, and Cancel.
-class SaveBar extends ConsumerStatefulWidget {
+class SaveBar extends ReadingStatefulWidget {
   const SaveBar({
     required this.isin,
     required this.form,
@@ -60,10 +60,10 @@ class SaveBar extends ConsumerStatefulWidget {
   final bool isFound;
 
   @override
-  ConsumerState<SaveBar> createState() => _SaveBarState();
+  ReadingState<SaveBar> createState() => _SaveBarState();
 }
 
-class _SaveBarState extends ConsumerState<SaveBar> {
+class _SaveBarState extends ReadingState<SaveBar> {
   late final AppLifecycleListener _life;
   var _askFetch = false;
 

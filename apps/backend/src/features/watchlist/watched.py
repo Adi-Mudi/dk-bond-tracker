@@ -11,7 +11,7 @@ from backend.src.features.sync.saved import SavedFacts
 from backend.src.features.watchlist import rules
 from backend.src.features.watchlist.needed import missing
 from backend.src.features.watchlist.own_values import for_payouts
-from backend.src.features.watchlist.repository import Entry
+from backend.src.features.watchlist.rules import Entry
 
 
 @dataclass(frozen=True)

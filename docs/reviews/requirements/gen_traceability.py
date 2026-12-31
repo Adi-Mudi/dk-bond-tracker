@@ -1,49 +1,59 @@
 #!/usr/bin/env python3
 """Traceability matrix (requirements checklist 02 documentation, Traceability).
 
-docs/planning/traceability-matrix.csv is ONE living file with a row for every feature and every requirement of
-every kind. The tool rebuilds the descriptive columns from their sources on every run and keeps the hand-owned
-evidence columns (GitHub Issue, Test file, Defect, Build/Commit, Test result date) of each row by its ID:
+docs/planning/traceability-matrix.json is ONE living file with a row for every feature and every requirement of
+every kind. The tool rebuilds every column from its source on every run; nothing is typed into the matrix by hand:
 
-  feature      docs/planning/feature-inventory.csv  (+ components, operations, tables from feature-component-map.csv)
+  feature      docs/planning/feature-inventory.json  (+ components, operations, tables from feature-component-map.json)
   requirement  docs/planning/dk_bond_tracker_global_rtm_20261130.json  (attributes from the PRD and the core data rules)
   nfr          design/nfr/nfr-design.json  baseline NFR register
   security     design/security/security-design.json  security requirements SEC-nn
   interface    design/integration/catalog.json  outside interfaces IF-EXT-nnn (design seams)
-               docs/planning/interface-requirements.md  interface requirements IR-NNN (§4 inventory, §10 proof)
-  constraint   docs/planning/design-constraints.md  design constraints DC-NNN (§3 registry)
+               docs/planning/interface-requirements.json  interface requirements IR-NNN (§4 inventory, §10 proof)
+  constraint   docs/planning/design-constraints.json  design constraints DC-NNN (§3 registry)
+
+  Test file            the tests that name the number, or a test case (TC-n) whose row in a spec names it, or the tests of a
+                       feature that a spec links to it (row "Linked requirements")
+  GitHub Issue, Defect, Build/Commit, Test result date   docs/build/change-links.json (config/scripts/gen_change_links.py)
+                       no release of its own: the newest release that changed one of its tests; every merge needs green tests
+  Status Verified, Verified against version              "accepted" in docs/build/features/FEAT-NNN/build-gate.json
+  Status Implemented, Partial   a feature with released tests: Implemented when docs/build/feature-order.json says done, Partial
+                       while it is in build or has an open defect. A requirement stays Draft: a test that names it proves a part of it
 
     python3 -B docs/reviews/requirements/gen_traceability.py          # write
     python3 -B docs/reviews/requirements/gen_traceability.py --check  # fail when stale or a gap rule breaks
 """
-import csv, io, json, re, sys
+import csv, io, re, sys
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from gen_security_requirements import VERIFY  # one source for the SEC verification methods
+sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "config/scripts"))
+from check_tracking import CASE, TEST_NAME, expand, product_links  # one reading of specs and test names
+sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "tools/records"))
+import record_text as rt
 
 
 def spec_cases(fid):
-    """The test cases of the feature's spec (docs/specs/FEAT-NNN.md §8), or the note that the spec comes in the feature loop."""
-    p = Path(__file__).resolve().parents[3] / "docs/specs" / f"{fid}.md"
+    """The test cases of the feature's spec (docs/specs/FEAT-NNN.json §8), or the note that the spec comes in the feature loop."""
+    p = Path(__file__).resolve().parents[3] / "docs/specs" / f"{fid}.json"
     if not p.exists():
-        for group in sorted(P("docs/planning").glob("watchlist-*.md")):  # a short spec that holds several features
-            ids = [int(n) for n in re.findall(r"^\| " + re.escape(fid) + r"\.TC-(\d+) \|", group.read_text(encoding="utf-8"), re.M)]
+        for group in sorted(P("docs/planning").glob("watchlist-*.json")):  # a short spec that holds several features
+            ids = [int(n) for n in re.findall(r"^\| " + re.escape(fid) + r"\.TC-(\d+) \|", rt.text(group), re.M)]
             if ids: return f"{fid}.TC-{min(ids)} … TC-{max(ids)} (docs/planning/{group.name})"
-        own = "".join(t.read_text(encoding="utf-8") for t in (P("apps/frontend/test")).rglob(f"{fid.replace('-', '').lower()}_*.dart"))
+        own = "".join(rt.text(t) for t in (P("apps/frontend/test")).rglob(f"{fid.replace('-', '').lower()}_*.dart"))
         ids = [int(n) for n in re.findall(r"\bTC-(\d+)", own)]
         return f"{fid}.TC-{min(ids)} … TC-{max(ids)} (size S: in the tests)" if ids else "— (written with the feature spec)"
-    ids = [int(n) for n in re.findall(r"^\| " + re.escape(fid) + r"\.TC-(\d+) \|", p.read_text(encoding="utf-8"), re.M)]
-    return f"{fid}.TC-{min(ids)} … TC-{max(ids)} (docs/specs/{fid}.md §8)" if ids else "— (written with the feature spec)"
+    ids = [int(n) for n in re.findall(r"^\| " + re.escape(fid) + r"\.TC-(\d+) \|", rt.text(p), re.M)]
+    return f"{fid}.TC-{min(ids)} … TC-{max(ids)} (docs/specs/{fid}.json §8)" if ids else "— (written with the feature spec)"
 
 ROOT = Path(__file__).resolve().parents[3]
 P = lambda p: ROOT / p
-OUT = "docs/planning/traceability-matrix.csv"
+OUT = "docs/planning/traceability-matrix.json"
 VERSION = "1.5.0+feature-spec-test-cases"
 
 COLS = ["ID", "Kind", "Requirement version", "Description", "Source", "Design element", "Verification method",
         "Test case", "Test file", "GitHub Issue", "Status", "Defect", "Owner", "Build/Commit", "Test result date",
         "Verified against version", "Note"]
-HAND = ["Test file", "GitHub Issue", "Defect", "Build/Commit", "Test result date", "Verified against version"]
 # App test folders (design-stage tests under design/ trace to the design's own rules, not to matrix rows).
 TEST_DIRS = ["tests", "apps/frontend/test", "apps/frontend/integration_test", "apps/backend/tests"]
 TEST_EXEMPT = {"apps/frontend/test/widget_test.dart": "tests the first thin slice (app, engine and database start together), not a feature; replaced with the app shell in step 3"}
@@ -53,12 +63,48 @@ TEST_EXEMPT.update({f"tests/integration/{n}.py": "database design proof test (CR
     "test_p2_rules", "test_p3_indexes", "test_p4_views", "test_p5_storage", "test_p6_migrations", "test_p8_examples",
     "test_p9_concurrency", "test_p9_layout", "test_p9_lint", "test_p10_restore_volume", "test_p11_cr009")})
 TEST_EXEMPT["tests/integration/test_build_records.py"] = "tests the record checker tools/build-plan/check_build_records.py, not an app feature"
+TEST_EXEMPT["tests/integration/test_security_script.py"] = "tests who made the check programs, config/scripts/security.sh, not an app feature"
+TEST_EXEMPT["tests/integration/test_planted_mistakes.py"] = "the mistakes that the auditors planted in the checks of a change, not an app feature"
+TEST_EXEMPT["tests/integration/test_origin.py"] = "tests the check of the makers' signatures, config/scripts/check_origin.py, not an app feature"
+TEST_EXEMPT["tests/integration/test_settings_list.py"] = "tests the list of settings, tools/be-design/gen_settings.py, not an app feature"
+TEST_EXEMPT["tests/integration/test_red_first.py"] = "tests the check of repairs, config/scripts/check_red_first.py, not an app feature"
 TEST_EXEMPT["tests/integration/test_workshop_kit.py"] = "tests the check of the tools kit, tools/build-plan/check_kit.py, not an app feature"
+TEST_EXEMPT["tests/integration/test_kit_audit.py"] = "tests the program of the kit audit, tools/build-plan/kit_audit.py, not an app feature"
+TEST_EXEMPT["tests/integration/test_release_look.py"] = "tests the look at all checks before a release, config/scripts/check_green.py, not an app feature"
+TEST_EXEMPT["tests/integration/test_version_robot.py"] = "tests the version robot, tools/versioning/robot.py, not an app feature"
+TEST_EXEMPT["tests/integration/test_part_lists.py"] = "tests the reader of every list of parts, tools/stack/part_lists.py, not an app feature"
+TEST_EXEMPT["tests/integration/test_library_changes.py"] = "tests the records of new, raised and removed libraries, tools/stack/check_library_changes.py, not an app feature"
+TEST_EXEMPT["tests/integration/test_contract_lists.py"] = "tests the lists of error codes and page calls, config/scripts/check_contract_lists.py, not an app feature"
+TEST_EXEMPT["tests/integration/test_sql_texts.py"] = "tests the check of fixed SQL texts, config/scripts/check_sql.py, not an app feature"
+TEST_EXEMPT["tests/integration/test_table_owners.py"] = "tests the check of the writers of each table, config/scripts/check_table_owners.py, not an app feature"
+TEST_EXEMPT["tests/integration/test_nodes.py"] = "tests the check of the architecture IDs, config/scripts/check_nodes.py, not an app feature"
+TEST_EXEMPT["tests/integration/test_library_doors.py"] = "tests the doors of the outside libraries and the settings file, not an app feature"
+TEST_EXEMPT["tests/integration/test_matrix_links.py"] = "tests how the matrix is filled from links, not an app feature"
+TEST_EXEMPT["tests/integration/test_part_pages.py"] = "tests the pages of the parts in use, tools/stack/gen_part_pages.py, not an app feature"
+TEST_EXEMPT["tests/integration/test_library_options.py"] = "tests the facts of the options we did not choose, tools/stack/gen_library_options.py, not an app feature"
+TEST_EXEMPT["tests/integration/test_library_marks.py"] = "tests the marks of the parts of other people, tools/stack/gen_library_marks.py, not an app feature"
+TEST_EXEMPT["tests/integration/test_records.py"] = "tests the list of code and its records, config/scripts/check_records.py, not an app feature"
+TEST_EXEMPT["tests/integration/test_change.py"] = "tests the check of issue, form and approval, config/scripts/check_change.py, not an app feature"
+TEST_EXEMPT["tests/integration/test_closed_faults.py"] = "tests the check of the old closed faults, config/scripts/check_closed_faults.py, not an app feature"
+TEST_EXEMPT["tests/integration/test_given_up.py"] = "tests the search for parts given up by their makers, config/scripts/given_up.py and the job of weekly.yml, not an app feature"
+TEST_EXEMPT["tests/integration/test_product_audit.py"] = "tests the comparison of a version with the running app, config/scripts/check_product_audit.py, not an app feature"
+TEST_EXEMPT["tests/integration/test_contract_rules.py"] = "tests the planted mistakes of the contract check, config/scripts/check_contract_rules.py, not an app feature"
+TEST_EXEMPT["tests/integration/test_ask_web.py"] = "tests how the check programs ask the registries, config/scripts/ask_web.py, not an app feature"
+TEST_EXEMPT["tests/integration/test_packed_engine.py"] = "tests the packing of the engine and the look into the finished app, config/scripts/pack_engine.py, not an app feature"
+TEST_EXEMPT["tests/integration/test_built_app.py"] = "tests the look into the finished app, config/scripts/check_built_app.py, not an app feature"
+TEST_EXEMPT["tests/integration/test_find_library.py"] = "tests the search through the parts lists, config/scripts/find_library.py, not an app feature"
 TEST_EXEMPT["tests/integration/test_stack_checks.py"] = "tests the stack checkers in tools/stack/, not an app feature"
 TEST_EXEMPT["tests/integration/test_layer_rules.py"] = "tests the layer rules and config/scripts/gen_layer_rules.py, not an app feature"
 TEST_EXEMPT["tests/integration/test_app_import_rules.py"] = "tests the import rules of the app, not an app feature"
 TEST_EXEMPT["tests/integration/test_release_lists.py"] = "tests the release tool tools/versioning/release.py, not an app feature"
 TEST_EXEMPT["tests/integration/test_tracking.py"] = "tests the check of the numbers, config/scripts/check_tracking.py, not an app feature"
+TEST_EXEMPT["tests/integration/test_record_text.py"] = "tests the form of every written record, tools/records/record_text.py, not an app feature"
+TEST_EXEMPT["tests/integration/test_record_forms.py"] = "tests the form of every record and the pages built from records, tools/records/, not an app feature"
+TEST_EXEMPT["tests/integration/test_adrs.py"] = "tests the check of the decision records, design/architecture/adr/check_adrs.py, not an app feature"
+TEST_EXEMPT["tests/integration/test_documents.py"] = "tests links, vague words, programs and code examples of the documents, tools/records/check_documents.py, not an app feature"
+TEST_EXEMPT["tests/integration/test_formats.py"] = "tests which file may have which format, tools/records/check_formats.py, not an app feature"
+TEST_EXEMPT["tests/integration/test_document_list.py"] = "tests the list of all documents, tools/records/document_list.py, not an app feature"
+TEST_EXEMPT["tests/integration/test_record_version.py"] = "tests the three fields of a version, tools/versioning/record_version.py, not an app feature"
 TEST_EXEMPT["tests/integration/test_structure_in_worktree.py"] = "tests the folder check, config/scripts/check_structure.sh, not an app feature"
 TEST_EXEMPT["tests/integration/test_lock_record_chain.py"] = "tests the check of the lock records, not an app feature"
 TEST_EXEMPT["apps/frontend/test/core/widgets/start_page_test.dart"] = "tests the start and fault pages of the app shell, not one feature"
@@ -81,8 +127,16 @@ TEST_EXEMPT["tests/integration/test_settings.py"] = "tests the settings check of
 TEST_EXEMPT["tests/integration/test_verify_release.py"] = "tests the release check of the app files, not one feature"
 TEST_EXEMPT["tests/integration/test_supply_chain.py"] = "tests the supply chain check of the repository, not one feature"
 TEST_EXEMPT["tests/integration/test_release_files.py"] = "tests the parts list and the notice of the release, not one feature"
+TEST_EXEMPT["tests/integration/test_second_person.py"] = "tests the check of the second person, config/scripts/second_person.py, not one feature"
+TEST_EXEMPT["tests/integration/test_feature_checklists.py"] = "tests the checker of the feature records with two features as examples, not an app feature"
+TEST_EXEMPT["tests/integration/test_trials.py"] = "tests the numbers of the library trials, docs/stack/trials.json, not an app feature"
+TEST_EXEMPT["tests/integration/test_journeys_script.py"] = "tests how config/scripts/journeys.sh answers the System UI of the emulator, not an app feature"
+# Tests of our own checkers: the numbers in them are planted examples, so they prove no requirement.
+PLANTED = {f"tests/integration/test_{name}.py" for name in (
+    "build_records", "change", "closed_faults", "documents", "feature_checklists", "matrix_links", "planted_mistakes",
+    "record_forms", "records", "settings_list", "stack_checks", "tracking",
+)}
 STATUS = {"Draft", "Implemented", "Partial", "Verified", "Deferred", "Retired"}
-EVIDENCE_STATUS = {"Implemented", "Partial", "Verified"}  # the source documents give Draft / Deferred / Retired
 RTM_STATUS = {"accepted": "Draft", "on_hold": "Deferred", "superseded": "Retired"}
 # Engine features: their job (design/backend/async-jobs/async-catalog.json) and the database CRUD row that realises it.
 ENGINE_JOB = {"FEAT-231": ("midnightJobRun", "SYS-MIDNIGHT"), "FEAT-232": ("alertRules", "SYS-ALERT-RULES"),
@@ -95,7 +149,7 @@ ENGINE_JOB = {"FEAT-231": ("midnightJobRun", "SYS-MIDNIGHT"), "FEAT-232": ("aler
 def crud_tables(row_ids):
     """The tables of one or more database CRUD rows (space-separated ids), letters joined in CRUD order."""
     found, ids = {}, row_ids.split()
-    for r in csv.DictReader(P("design/db/coverage/crud-matrix.csv").open(encoding="utf-8")):
+    for r in rt.rows(P("design/db/coverage/crud-matrix.json")):
         if r["feature_id"] in ids:
             for k, v in r.items():
                 if k not in ("feature_id", "feature", "build_order", "page", "note") and v:
@@ -110,7 +164,7 @@ def fp(*parts):
 
 
 def load(p):
-    return json.loads(P(p).read_text(encoding="utf-8"))
+    return rt.load(P(p))
 
 
 def walk(x, pred):
@@ -124,25 +178,105 @@ def walk(x, pred):
             yield from walk(v, pred)
 
 
-def old_rows():
-    if not P(OUT).exists():
-        return {}
-    rows = list(csv.DictReader(P(OUT).open(encoding="utf-8")))
-    key = "ID" if rows and "ID" in rows[0] else "Feature ID"
+def fids(text):
+    """FEAT-NNN in every way a test writes it: FEAT240, feat240_, FEAT-240."""
+    return re.sub(r"(?i)(?<![a-z0-9])feat[-_]?(\d{3})(?!\d)", r" FEAT-\1 ", text)
+
+
+def specs():
+    return [rt.text(p) for p in [*sorted(P("docs/specs").glob("FEAT-*.json")), *sorted(P("docs/planning").glob("watchlist-*.json"))]]
+
+
+def linked_requirements(texts):
+    """feature -> the numbers that a spec links to all its tests."""
     out = {}
-    for r in rows:
-        out[r[key]] = {h: r.get(h, "—") or "—" for h in HAND}
-        if r.get("Status") in EVIDENCE_STATUS:  # set by hand from test evidence: kept across runs
-            out[r[key]]["Status"] = r["Status"]
+    for text in texts:
+        for line in re.findall(r"(?m)^(?:\| |\*\*)Linked requirements(?: \| |\*\*: )(.*?)(?: \|)?$", text):
+            for part in line.split(" · "):
+                fid, _, rest = part.partition(": ")
+                out.setdefault(fid, set()).update(expand(rest))
     return out
 
 
+def tests_by_number(known, texts):
+    """number of the matrix -> its test files."""
+    out, cases = {}, {}
+    for folder in TEST_DIRS:
+        for f in sorted(P(folder).rglob("*")) if P(folder).exists() else []:
+            if not f.is_file() or not re.search(r"(^(test|live)_.*\.py|_test\.dart)$", f.name):
+                continue
+            name, text = f.relative_to(ROOT).as_posix(), rt.text(f)
+            if name in PLANTED:
+                continue
+            own = set(re.findall(r"FEAT-\d{3}", fids(f.name)))
+            for number in set(re.findall(r"(?<![A-Z0-9-])[A-Z]+(?:-[A-Z]+)*-[A-Z]?\d+(?!\d)", fids(f.name + " " + text))) & known:
+                out.setdefault(number, set()).add(name)
+            for match in TEST_NAME.finditer(text):
+                title = fids(match[1] or match[2] or match[3])
+                for fid in set(re.findall(r"FEAT-\d{3}", title)) or own:
+                    for number in CASE.findall(title):
+                        cases.setdefault((fid, int(number)), set()).add(name)
+            if own & set(re.findall(r"FEAT-\d{3}", fids(text))):
+                for fid in own:
+                    for number in CASE.findall(text):
+                        cases.setdefault((fid, int(number)), set()).add(name)
+    for text in texts:
+        links = product_links(text)
+        points = {(f, k): expand(row) | links.get(k, set()) for f, k, row in re.findall(r"(?m)^\| (FEAT-\d{3})\.((?:FR|XC|AC)-\d+) \| (.*) \|$", text)}
+        for fid, number, row in re.findall(r"(?m)^\| (FEAT-\d{3})\.TC-(\d+) \| (.*) \|$", text):
+            named = expand(row)
+            for one in {*named, *(x for k in named for x in links.get(k, set()) | points.get((fid, k), set()))} & known:
+                if not one.startswith("FEAT-"):
+                    out.setdefault(one, set()).update(cases.get((fid, int(number)), ()))
+    for fid, wanted in linked_requirements(texts).items():
+        for one in wanted & known:
+            out.setdefault(one, set()).update(out.get(fid, ()))
+    return out
+
+
+def accepted():
+    """feature -> the Developer's acceptance: day, build and the requirement version that was accepted."""
+    out = {}
+    for f in sorted(P("docs/build/features").glob("FEAT-*/build-gate.json")):
+        if one := rt.load(f).get("accepted"):
+            out[f.parent.name] = one
+    return out
+
+
+def evidence(rows):
+    """Fills the columns of proof from the tests, the change links and the acceptances."""
+    known, texts, history = {r["ID"] for r in rows}, specs(), load("docs/build/change-links.json")
+    tests, links, yes = tests_by_number(known, texts), history["links"], accepted()
+    built = {f["feature"]: {"done": "Implemented", "in build": "Partial"}.get(f["status"]) for f in load("docs/build/feature-order.json")["features"]}
+    feature_of = {}
+    for fid, wanted in linked_requirements(texts).items():
+        for one in wanted:
+            feature_of.setdefault(one, fid)
+    for r in rows:
+        files = sorted(tests.get(r["ID"], ()))
+        link = links.get(r["ID"]) or links.get(feature_of.get(r["ID"]), {})
+        if files and not link.get("release"):
+            newest = max((history["tests"][f] for f in files if f in history["tests"]), key=lambda one: one["pull_request"], default={})
+            link = {**link, **newest}
+        r["Test file"] = "; ".join(files) or "—"
+        r["GitHub Issue"] = ", ".join(f"#{n}" for n in link.get("issues", [])) or "—"
+        r["Defect"] = ", ".join(f"#{n}" for n in link.get("defects", [])) or "—"
+        r["Build/Commit"] = (link.get("release") if files else None) or "—"
+        r["Test result date"] = link["day"] if files and link.get("release") else "—"
+        r["Verified against version"] = "—"
+        if r["Status"] == "Draft" and r["Build/Commit"] != "—" and built.get(r["ID"]):
+            r["Status"] = built[r["ID"]]
+        if one := yes.get(r["ID"]):
+            r.update({"Status": "Verified", "Build/Commit": one["build"], "Test result date": one["day"], "Verified against version": one["requirement_version"]})
+        if files and r["Defect"] != "—" and r["Status"] in ("Draft", "Implemented", "Verified"):
+            r["Status"] = "Partial"
+
+
 def build():
-    old = old_rows()
     rows = []
     # features
-    fmap = {r["Feature ID"]: r for r in csv.DictReader(P("docs/planning/feature-component-map.csv").open(encoding="utf-8"))}
-    for f in csv.DictReader(P("docs/planning/feature-inventory.csv").open(encoding="utf-8")):
+    fmap = {r["Feature ID"]: r for r in rt.rows(P("docs/planning/feature-component-map.json"))}
+    for f in rt.rows(P("docs/planning/feature-inventory.json")):
         m = fmap.get(f["Feature ID"])
         if m:
             design = f"components {m['Components Used']}; {m['API Endpoint']}; tables {m['DB Table(s)']}"
@@ -161,7 +295,7 @@ def build():
     for p in ("docs/planning/dk_bond_tracker_global_prd_20261130.json", "docs/planning/db_claude_core_rules_psrs_20261209.json"):
         d = load(p)
         for r in d["requirements"]:
-            attrs[r["id"]] = (r, p.split("/")[-1], d["version"])
+            attrs[r["id"]] = (r, p.split("/")[-1], rt.rv.joined(d))
     for r in load("docs/planning/dk_bond_tracker_global_rtm_20261130.json")["rows"]:
         a, f, v = attrs[r["requirement_id"]]
         rows.append({"ID": r["requirement_id"], "Kind": "requirement", "Requirement version": f"{fp(r['requirement_text'], a.get('acceptance_criteria', ''))} · changed {a.get('changed', '—')}",
@@ -187,7 +321,7 @@ def build():
         rows.append({"ID": s["id"], "Kind": "security", "Requirement version": fp(s["text"]),
                      "Description": s["text"], "Source": s.get("maps_to", "—"), "Design element": "design/security/security-design.json controls",
                      "Verification method": VERIFY[s["id"]][0] + " — " + VERIFY[s["id"]][1] + " (Test Plan " + VERIFY[s["id"]][2] + ")",
-                     "Test case": "— (Test Plan " + VERIFY[s["id"]][2] + ")", "Status": "Draft", "Owner": "Developer", "Note": "method from docs/planning/security-requirements.md §13"})
+                     "Test case": "— (Test Plan " + VERIFY[s["id"]][2] + ")", "Status": "Draft", "Owner": "Developer", "Note": "method from docs/planning/security-requirements.json §13"})
     # interfaces
     cat = load("design/integration/catalog.json")
     need = {}
@@ -207,8 +341,8 @@ def build():
                      "Design element": "; ".join(sorted({x.get('wrapper', '—') for x in ss})),
                      "Verification method": "test (contract tests against recorded fixtures, design/integration/fixtures)" + (" and review (privacy and security review, tier 1)" if any(x.get("tier") == "1" for x in ss) else ""),
                      "Test case": "— (Test Plan, interface level)", "Status": "Draft", "Owner": "Developer", "Note": f"{len(ss)} seam(s)"})
-    # interface requirements IR-NNN (docs/planning/interface-requirements.md §4 inventory, §10 proof)
-    ir_doc = (ROOT / "docs/planning/interface-requirements.md").read_text(encoding="utf-8")
+    # interface requirements IR-NNN (docs/planning/interface-requirements.json §4 inventory, §10 proof)
+    ir_doc = rt.text(ROOT / "docs/planning/interface-requirements.json")
 
     def table(section):
         part = ir_doc.split(section, 1)[1].split("\n## ", 1)[0]
@@ -220,12 +354,12 @@ def build():
         s = stm.get(iid, {})
         rows.append({"ID": iid, "Kind": "interface", "Requirement version": fp(*[r.get(k) for k in ("Name", "Type", "Direction", "Highest data class (fields)")], s.get("Protocol, data and direction"), s.get("Failure expectation")),
                      "Description": f"{r['Name']} ({r['Type']}, {r['Direction']})",
-                     "Source": f"docs/planning/interface-requirements.md §4, §10; criticality {r['Criticality (journey that stops)']}",
+                     "Source": f"docs/planning/interface-requirements.json §4, §10; criticality {r['Criticality (journey that stops)']}",
                      "Design element": r["Detail designed in"] + ("" if r["Design ID"] in ("—", "") else f"; seam {r['Design ID']}"),
                      "Verification method": s.get("Proof", "—"),
                      "Test case": "— (Test Plan, interface level)", "Status": "Retired" if r["Status"].startswith("retired") else "Draft", "Owner": "Developer", "Note": f"status: {r['Status']}"})
-    # design constraints DC-NNN (docs/planning/design-constraints.md §3 registry)
-    dc_doc = (ROOT / "docs/planning/design-constraints.md").read_text(encoding="utf-8")
+    # design constraints DC-NNN (docs/planning/design-constraints.json §3 registry)
+    dc_doc = rt.text(ROOT / "docs/planning/design-constraints.json")
     part = dc_doc.split("## 3. Registry", 1)[1].split("\n## ", 1)[0]
     lines = [l for l in part.splitlines() if l.startswith("| ")]
     head = [c.strip() for c in lines[0].strip().strip("|").split("|")]
@@ -234,12 +368,11 @@ def build():
         if not d.get("ID", "").startswith("DC-"):
             continue
         rows.append({"ID": d["ID"], "Kind": "constraint", "Requirement version": fp(d["Constraint"], d["Category"], d["Source"], d["Status"]),
-                     "Description": d["Constraint"], "Source": f"{d['Source']} (category {d['Category']}; docs/planning/design-constraints.md)",
+                     "Description": d["Constraint"], "Source": f"{d['Source']} (category {d['Category']}; docs/planning/design-constraints.json)",
                      "Design element": d["Impact"], "Verification method": d["Verification"],
                      "Test case": "— (review or check named in the registry)", "Status": "Draft", "Owner": "Developer",
                      "Note": f"status: {d['Status']}; review {d['Review date']}"})
-    for r in rows:
-        r.update(old.get(r["ID"], {h: "—" for h in HAND}))
+    evidence(rows)
     return rows
 
 
@@ -248,7 +381,7 @@ def validate(rows):
     ids = [r["ID"] for r in rows]
     if len(ids) != len(set(ids)):
         errs.append("duplicate ID")
-    feats = {r["Feature ID"] for r in csv.DictReader(P("docs/planning/feature-inventory.csv").open(encoding="utf-8"))}
+    feats = {r["Feature ID"] for r in rt.rows(P("docs/planning/feature-inventory.json"))}
     for r in rows:
         if r["Status"] not in STATUS: errs.append(f"{r['ID']}: status {r['Status']!r}")
         for k in COLS:
@@ -259,8 +392,8 @@ def validate(rows):
             errs.append(f"{r['ID']}: suspect — verified against {r['Verified against version']!r}, requirement is now {r['Requirement version']!r}")  # 4.4
         if r["Status"] in ("Partial", "Verified") and r["Test file"] in ("", "—"):
             errs.append(f"{r['ID']}: {r['Status']} without a test file")  # 4.1, 4.2
-        if r["Defect"] not in ("", "—") and (r["Status"] not in ("Partial", "Verified") or r["Test file"] in ("", "—")):
-            errs.append(f"{r['ID']}: a defect without its failing test and a Partial or Verified status")  # Traceability 3.5
+        if r["Defect"] != "—" and r["Status"] == "Verified":
+            errs.append(f"{r['ID']}: Verified with an open defect")  # Traceability 3.5
         if r["Kind"] == "feature" and r["ID"] not in feats:
             errs.append(f"{r['ID']}: not in the Feature Inventory")
     # 4.5 / 3.4: every app test file names the matrix row it verifies (its file name or a "traces:" line)
@@ -288,7 +421,7 @@ def main():
     rows = build()
     errs = validate(rows)
     text = to_csv(rows)
-    old = P(OUT).read_text(encoding="utf-8") if P(OUT).exists() else None
+    old = rt.text(P(OUT)) if P(OUT).exists() else None
     for e in errs:
         print("ERROR", e)
     kinds = {}
@@ -298,7 +431,7 @@ def main():
     if "--check" in sys.argv:
         print("traceability:", "stale" if text != old else "current", f"· {len(rows)} rows ({summary}) · {len(errs)} error(s)")
         sys.exit(1 if text != old or errs else 0)
-    P(OUT).write_text(text, encoding="utf-8")
+    rt.save(P(OUT), text)
     print("traceability written", f"· {len(rows)} rows ({summary}) · {len(errs)} error(s)")
     sys.exit(1 if errs else 0)
 

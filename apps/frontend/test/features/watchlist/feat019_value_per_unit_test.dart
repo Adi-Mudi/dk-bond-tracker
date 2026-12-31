@@ -35,9 +35,9 @@ void main() {
       ('1.15', '1', 115),
       ('.5', '1', 50),
       ('5.', '1', 500),
-      ('90071992547409.91', '1', 9007199254740991),
-      ('90071992547409.91', '7', 1286742750677284),
-      ('90071992547409.91', '10000000', 900719925),
+      ('1000000000', '1', 100000000000),
+      ('1000000000', '7', 14285714286),
+      ('1000000000', '10000000', 10000),
     ]) {
       expect(valuePerUnit(money, units), paise, reason: '$money ÷ $units');
     }
@@ -48,7 +48,7 @@ void main() {
       ('', ''), ('200000', ''), ('', '200'), (' ', '200'), //
       ('0', '200'), ('-5', '200'), ('abc', '200'), ('1.505', '200'), //
       ('2,0,00', '200'), ('200000', '0'), ('200000', '1.5'), //
-      ('200000', '10000001'), ('90071992547409.92', '1'),
+      ('200000', '10000001'), ('1000000000.01', '1'),
     ]) {
       expect(valuePerUnit(money, units), isNull, reason: '"$money" ÷ "$units"');
     }
@@ -137,7 +137,7 @@ void main() {
           addTearDown(tester.view.reset);
           await openAddForm(tester, engine, letters: letters);
           await tester.tap(eye);
-          await type(tester, amount, '90071992547409.91');
+          await type(tester, amount, '999999999.99');
           await type(tester, quantity, '1');
           expect(tester.takeException(), isNull);
           final value = find.descendant(

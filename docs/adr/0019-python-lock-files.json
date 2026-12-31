@@ -1,13 +1,26 @@
 {
  "id": "ADR-0019",
  "title": "Stack: Python lock files",
- "version": "0.1.8+local-auth-3-0-4",
+ "version": "0.1.9",
+ "versionNote": "three-old-sentences",
+ "owner": "Claude (tech lead)",
+ "updatedOn": "2026-12-31",
  "format": "MADR 4.0 fields in JSON",
  "status": "accepted (PROVISIONAL; the Developer signs at the end)",
  "date": "2026-12-21",
  "decision_makers": "Claude (tech lead), delegated 2026-12-17",
  "consulted": "AGY (security), OpenCode (developer)",
  "register_component": "ST-37",
+ "requirements": [
+  "SEC-07"
+ ],
+ "needs": {
+  "platforms": "Linux on GitHub and on the computer; never in the app",
+  "offline": "not needed: it runs before a release, not on the phone",
+  "size": "0 MB of the app",
+  "speed": "its job ends within the time limit of its workflow; one pull request within 15 minutes (NFR-MNT-004)"
+ },
+ "what_we_already_have": "pip can install a lock file with checksums but cannot write one for other systems",
  "decision_outcome": "uv 0.11.19",
  "reason": "makes lock files with hashes for every system in seconds; the output is plain pip format, so pip can install it",
  "considered_options": [
@@ -21,7 +34,32 @@
     "exit": 5
    },
    "total": 4.75,
-   "result": "chosen"
+   "result": "chosen",
+   "way_of_calling": {
+    "mark": 5,
+    "line": "one command writes the plain form of pip"
+   },
+   "marks": {
+    "docs": 5,
+    "quality": 5,
+    "answers": 5,
+    "people": 3,
+    "rhythm": 5,
+    "size": 5,
+    "exit": 5,
+    "fit": 5,
+    "known": 5
+   },
+   "packages": [
+    {
+     "name": "uv",
+     "version": "0.11.19",
+     "page": "https://github.com/astral-sh/uv",
+     "maker": "PyPI: astral-bot, crmarsh, sarasklenka, zanie",
+     "safety_score": null,
+     "brings": 0
+    }
+   ]
   },
   {
    "option": "pip-tools",
@@ -33,11 +71,80 @@
     "exit": 5
    },
    "total": 4.4,
-   "result": "rejected: lower total"
+   "result": "rejected: lower total",
+   "way_of_calling": {
+    "mark": 4,
+    "line": "one command, one lock for each system"
+   },
+   "marks": {
+    "docs": 5,
+    "quality": 5,
+    "answers": 5,
+    "people": 3,
+    "rhythm": 5,
+    "size": 3,
+    "exit": 5,
+    "fit": 5,
+    "known": 5
+   },
+   "packages": [
+    {
+     "name": "pip-tools",
+     "version": "7.7.0",
+     "page": "https://github.com/pypa/pip-tools",
+     "maker": "PyPI: sirosen, webknjaz",
+     "safety_score": null,
+     "brings": 7
+    }
+   ]
   }
  ],
+ "looked_at_later": {
+  "read_on": "2026-12-31",
+  "options": [
+   {
+    "option": "Poetry 2.5.4",
+    "scores": {
+     "fit": 3,
+     "security": 4,
+     "upkeep": 5,
+     "simple": 3,
+     "exit": 3
+    },
+    "total": 3.65,
+    "way_of_calling": {
+     "mark": 3,
+     "line": "own form of lock; pip needs an extra export"
+    },
+    "marks": {
+     "docs": 5,
+     "quality": 5,
+     "answers": 1,
+     "security": 1,
+     "people": 4,
+     "rhythm": 5,
+     "size": 1,
+     "exit": 4,
+     "fit": 3,
+     "known": 4
+    },
+    "packages": [
+     {
+      "name": "poetry",
+      "version": "2.5.4",
+      "page": "https://github.com/python-poetry/poetry",
+      "maker": "PyPI: poetry",
+      "safety_score": 3.1,
+      "brings": 46
+     }
+    ]
+   }
+  ]
+ },
  "sensitivity": "the choice stays the same when any weight moves by 10 points",
+ "measured": "not in the app, so it has no size and no start time there; its real use runs in our work on GitHub or in the design",
  "accepted_risk": "a young tool: pip-tools reads the same files",
+ "exit_plan": "cost of a change: 5 of 5 (5 = cheap); then the next option of this list",
  "revisit_when": "version 1.0",
  "matrix": "docs/stack/decision-matrix.json",
  "generated_by": "tools/stack/gen_decisions.py"

@@ -1,0 +1,42 @@
+{
+ "$schema": "tools/records/document.schema.json",
+ "id": "observability-runbooks-source-layout-changed",
+ "title": "Runbook: A source page may have changed",
+ "version": "1.0.0",
+ "versionStage": "dev.2",
+ "versionNote": "records-kept-as-json",
+ "status": "in use",
+ "owner": "the Developer",
+ "updatedOn": "2026-12-21",
+ "blocks": [
+  {"heading": "Runbook: A source page may have changed", "level": 1},
+  {"text": [
+   "Owner: the Developer · Version: 0.1.0-dev.1+first-runbook · Last tested: not yet (dry run before the first release — drill plan, observability-design response_2026_12.learning.drills)",
+   "Alert: `SourceDrift` (alerts/sources.yaml) · Class: page (notifications feed, in the midnight alert) · Severity: Sev3"
+  ]},
+  {"heading": "Meaning", "level": 2},
+  {"text": "A source's fills or items fell below its 7-day baseline, or 404 / layout_changed > 3 in a day on a stable path.", "gap": 0},
+  {"heading": "User impact", "level": 2},
+  {"text": "Some facts may be missing or wrong.", "gap": 0},
+  {"heading": "Mitigate first", "level": 2},
+  {"steps": [
+   "Facts from that source keep their last good value; no action needed on the phone."
+  ], "gap": 0},
+  {"heading": "Confirm (checks)", "level": 2},
+  {"steps": [
+   "pull the logs from the debug-capable build over USB (`adb exec-out run-as <applicationId> tar c files/logs`, errors-detail S9-L5-7.13) and record the file list with sha256 in the incident note — include the failed source pages folder (debug, ≤ 10 files, ≤ 512 KB each).",
+   "`jq 'select(.event==\"source_drift\" or (.event==\"fetch_summary\" and .itemsRejected > 0))' engine*.jsonl`."
+  ], "gap": 0},
+  {"heading": "Fix", "level": 2},
+  {"text": "Follow `design/backend/integrations/integration-runbook.json` case 2 (layout changed): update the parser with a fixture test, ship the fix (roll forward).", "gap": 0},
+  {"heading": "Escalate / declare", "level": 2},
+  {"text": "The Developer is the only responder and decides (errors-detail S9-L6-8.7). Declare an incident when the severity is Sev0–Sev2 (observability-design response_2026_12.decisions.severity); write the incident note (docs/operations/incidents/incident-note.json).", "gap": 0},
+  {"heading": "Links", "level": 2},
+  {"points": [
+   "Health view: `observability/dashboards/daily-summary.json`",
+   "Log query: see Confirm 2",
+   "Way back from a bad release: roll forward — a fixed release with a higher version (`design/deployment/deployment-design.json`, roll-forward rule; Android blocks a downgrade)",
+   "design/backend/integrations/integration-runbook.json"
+  ], "gap": 0}
+ ]
+}

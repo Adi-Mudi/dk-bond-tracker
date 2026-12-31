@@ -37,7 +37,7 @@ def test_FEAT240_XC17_TC60_the_upgrade_keeps_every_bond_and_leaves_the_cover_emp
     assert version(file) < 3
     Database(file, CHANGELOG).prepare()
     after = content(file)
-    assert version(file) == 5
+    assert version(file) == 7
     for table, rows in before.items():
         if table == "data_source":  # the list of websites is ours: version 2 adds websites and their limits
             assert {row["id"] for row in rows} <= {row["id"] for row in after[table]}

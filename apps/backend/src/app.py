@@ -5,11 +5,11 @@ import json
 import os
 import sys
 import threading
+from collections.abc import Callable
 from pathlib import Path
 from typing import TYPE_CHECKING
 
 import migrate
-from flask import Flask
 
 from backend.src.features.alerts.controller import add_alerts
 from backend.src.features.alerts.service import AlertsService
@@ -20,41 +20,44 @@ from backend.src.features.sync.market import Market
 from backend.src.features.sync.round import SyncRound
 from backend.src.features.watchlist.controller import add_watchlist
 from backend.src.features.watchlist.service import WatchlistService
+from backend.src.shared import jobs
 from backend.src.shared import logging as log
-from backend.src.shared.config import BIND_HOST, ConfigError, Settings
+from backend.src.shared.config import ConfigError, Serving, Settings
 from backend.src.shared.db import Database, StorageFull
 from backend.src.shared.health import add_health
 from backend.src.shared.http import create_app
 from backend.src.shared.http.nonce import write_nonce
 from backend.src.shared.http.writes import Replays
+from backend.src.shared.web import Flask
 
 if TYPE_CHECKING:
-    import httpx
-
     from backend.src.features.sync.rules import BondFacts
     from backend.src.features.sync.service import SyncService
+    from backend.src.shared import web_client
 
 
 class Websites:
-    def __init__(self, database: Database, transport: "httpx.BaseTransport | None") -> None:
+    def __init__(self, database: Database, transport: "web_client.BaseTransport | None") -> None:
         self._database = database
         self._transport = transport
         self._guard = threading.Lock()
         self._sync: SyncService | None = None
 
-    def look_up(self, isin: str, trigger: str = "isinEntry") -> "BondFacts | None":
+    def look_up(
+        self, isin: str, trigger: str = "isinEntry", turn: Callable[[], None] = jobs.nothing
+    ) -> "BondFacts | None":
         with self._guard:
             if self._sync is None:
                 self._sync = self._load()
-        return self._sync.look_up(isin, trigger)
+        return self._sync.look_up(isin, trigger, turn)
 
     def _load(self) -> "SyncService":
         from backend.src.features.sync.gateways import load_engines
         from backend.src.features.sync.gateways.client import Caller
         from backend.src.features.sync.service import SyncService
-        from backend.src.features.sync.storing import FetchStore
 
-        return SyncService(load_engines().ready, Caller(self._transport), FetchStore(self._database))
+        caller = Caller(self._transport, storing.repeats_left(self._database))
+        return SyncService(load_engines().ready, caller, storing.FetchStore(self._database))
 
 
 def build_facts(folder: Path) -> dict[str, str]:
@@ -63,11 +66,12 @@ def build_facts(folder: Path) -> dict[str, str]:
     return json.loads(file.read_text(encoding="utf-8")) if file.is_file() else {}
 
 
-def build(settings: Settings, changelog: Path, transport: "httpx.BaseTransport | None" = None) -> Flask:
+def build(settings: Settings, changelog: Path, transport: "web_client.BaseTransport | None" = None) -> Flask:
     """The one place where the parts are put together."""
     database = Database(settings.data_dir / "bonds.db", changelog)
     maintenance.first_start(database)  # the old-app import, the migrations, the starting rows (FEAT-236)
     storing.clean_up(database, storing.now())  # the bonds only looked up (FEAT-237 XC-14)
+    jobs.clean_up(database)
     log.event(
         "engine_started",
         buildType=settings.build,
@@ -76,9 +80,9 @@ def build(settings: Settings, changelog: Path, transport: "httpx.BaseTransport |
     )
     app = create_app(write_nonce(settings.data_dir))
     add_health(app, database.failed_check)
-    websites, replays = Websites(database, transport), Replays()
+    websites, replays = Websites(database, transport), Replays(database)
     market = Market(database, transport)
-    rounds = SyncRound(database, websites.look_up, market.start)
+    rounds = SyncRound(database, websites.look_up, market)
     add_sync(app, rounds)
     add_watchlist(app, WatchlistService(database, websites.look_up, rounds, market), replays)
     add_alerts(app, AlertsService(database), replays)
@@ -104,7 +108,8 @@ def main(changelog: Path) -> int:
 
 
 def run(changelog: Path) -> int:
-    from waitress import create_server
+    from backend.src.shared.http.unread import refused_by_the_server
+    from backend.src.shared.web_server import create_server
 
     try:
         settings = Settings.from_env()
@@ -121,7 +126,7 @@ def run(changelog: Path) -> int:
         log.event("db_open_failed", excType=type(e).__name__)
         return 3
     try:
-        server = create_server(app, host=BIND_HOST, port=settings.port, threads=4, ident=None)
+        server = create_server(app, refused_by_the_server, settings.port, Serving())
     except OSError:
         log.event("startup_failed", key="DKBT_PORT")
         return 4

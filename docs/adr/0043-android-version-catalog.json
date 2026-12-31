@@ -1,0 +1,41 @@
+{
+ "id": "ADR-0043",
+ "title": "The versions of the Android build stand in a version catalog",
+ "version": "0.1.0",
+ "versionStage": "dev.3",
+ "versionNote": "owner-without-a-false-signature",
+ "owner": "Claude (tech lead)",
+ "updatedOn": "2026-12-31",
+ "format": "MADR 4.0 fields in JSON",
+ "status": "accepted (PROVISIONAL; the Developer signs at the end)",
+ "date": "2026-12-31",
+ "decision_makers": "the Developer, with Claude (tech lead)",
+ "context": "The kit asks for a Gradle version catalog, gradle/libs.versions.toml. Until 2026-12-31 the versions of the Android build stood in two build files. Flutter wants its Android and Kotlin plugins in the plugins block of settings.gradle.kts, and Gradle opens a catalog only after that file. A first try on 2026-12-30 moved the two plugins into the main build file; the build stopped there, because the Flutter tools had already loaded the Kotlin plugin.",
+ "decision_outcome": "Every version of the Android build stands in apps/frontend/android/gradle/libs.versions.toml. The app's build file takes them through the catalog of Gradle; settings.gradle.kts reads the two plugin versions out of the same file and leaves the plugins where Flutter wants them.",
+ "reason": "one place for every version, the one that the kit, Gradle and Dependabot know, and the plugins are still loaded in Flutter's order",
+ "considered_options": [
+  {
+   "option": "a version catalog, read by the settings file and the app's build file",
+   "result": "chosen"
+  },
+  {
+   "option": "versions in settings.gradle.kts and app/build.gradle.kts, as Flutter creates them",
+   "result": "rejected: two places, and the kit asks for the catalog"
+  },
+  {
+   "option": "a catalog with the plugins in the main build file",
+   "result": "rejected: tried in commit 84f0dbb01, the Android build stopped at the version of the Kotlin plugin"
+  }
+ ],
+ "consequences": {
+  "good": [
+   "one place for every version; a first library of our own has its place already"
+  ],
+  "bad": [
+   "settings.gradle.kts reads the two plugin versions as text, because Gradle offers it no catalog there",
+   "flutter doctor cannot name the version of the Android plugin any more; the build does not need it"
+  ]
+ },
+ "confirmation": "tests/integration/test_library_doors.py stops a version in a build file; tools/stack/check_stack.py compares the catalog with the register; the Android builds of code-checks.yml and journey-tests.yml use it; apps/frontend/android/gradle/verification-metadata.xml holds the checksum of every file",
+ "revisit_when": "Gradle lets a settings file read the catalog in its plugins block"
+}

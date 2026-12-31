@@ -1,0 +1,73 @@
+{
+ "$schema": "tools/records/document.schema.json",
+ "id": "architecture-adr-0006-build-vs-buy-per-capability",
+ "title": "Build vs buy per capability: build the domain, use open source and free platform services",
+ "version": "1.0.0",
+ "versionStage": "dev.2",
+ "versionNote": "owner-without-a-false-signature",
+ "status": "in use",
+ "owner": "Claude (tech lead)",
+ "updatedOn": "2026-12-31",
+ "blocks": [
+  {"fields": {"status": "accepted", "date": "2026-12-17", "decision-makers": "Adi-Mudi (Developer) — PROVISIONAL, recorded by PM (Claude) under the Developer's delegation", "consulted": "AGY and OpenCode (advice through the architecture batch 4 audit — both PASS 2026-12-17)", "informed": "front-end and back-end implementation", "id": "ADR-AR-0006", "reversibility": "two-way"}},
+  {"heading": "Build vs buy per capability: build the domain, use open source and free platform services", "level": 1},
+  {"heading": "Context and Problem Statement", "level": 2},
+  {"text": "Each capability can be built, bought, rented as SaaS, or taken from open source. The run budget is zero."},
+  {"heading": "Decision Drivers", "level": 2},
+  {"points": [
+   {"point": "run cost 0", "mark": "*"},
+   {"point": "privacy (no third party sees owner data)", "mark": "*"},
+   {"point": "exit cost", "mark": "*"},
+   {"point": "effort", "mark": "*"}
+  ]},
+  {"heading": "Considered Options", "level": 2},
+  {"points": [
+   {"point": "build domain logic; open source for frameworks and libraries; free platform services only where unavoidable (Google OAuth / Gmail, GitHub)", "mark": "*"},
+   {"point": "buy a bond-data API subscription", "mark": "*"},
+   {"point": "SaaS backend (Firebase, Supabase)", "mark": "*"}
+  ]},
+  {"heading": "Decision Outcome", "level": 2},
+  {"text": "Chosen option: \"build domain logic; open source libraries; free platform services only where unavoidable\", because paid data APIs and SaaS backends cost money and move owner data off the phone; public sources and open-source tools meet the need."},
+  {"text": "**Y-statement.** In the context of a zero-budget private app, facing the build-or-buy question per capability, we decided to build the domain, use open source and only free platform services, to achieve cost 0 and privacy, accepting parser upkeep for public sources."},
+  {"heading": "Consequences", "level": 3},
+  {"points": [
+   {"point": "Good, because no subscriptions; nothing to cancel", "mark": "*"},
+   {"point": "Good, because owner data stays local", "mark": "*"},
+   {"point": "Bad, because public sources change without notice — parser upkeep (drift alerts, integration runbook)", "mark": "*"},
+   {"point": "Bad, because Google and GitHub terms can change — both are optional or replaceable", "mark": "*"}
+  ]},
+  {"heading": "Confirmation", "level": 3},
+  {"text": "design/integration/catalog.json lists every external with its status, and contracts/third_party_contract.json (vendor table, quota) records cost 0; the dependency scan and SBOM for open-source libraries are designed but not wired yet (security design, TP3-P10)."},
+  {"heading": "Pros and Cons of the Options", "level": 2},
+  {"heading": "Build + open source + free services", "level": 3},
+  {"points": [
+   {"point": "Good: cost 0, private", "mark": "*"},
+   {"point": "Bad: parser upkeep", "mark": "*"}
+  ]},
+  {"heading": "Paid bond-data API", "level": 3},
+  {"points": [
+   {"point": "Good: stable data", "mark": "*"},
+   {"point": "Bad: cost, licence, a third party sees which bonds the owner holds", "mark": "*"}
+  ]},
+  {"heading": "SaaS backend", "level": 3},
+  {"points": [
+   {"point": "Good: managed sync", "mark": "*"},
+   {"point": "Bad: cost, owner data off the phone", "mark": "*"}
+  ]},
+  {"heading": "Scoring (1 = poor … 5 = best, weights from the decision criteria in architecture-design.json › decisions.pass1.criteria)", "level": 3},
+  {"columns": ["Option", "Privacy 30 %", "Reliability 25 %", "Effort 20 %", "Run cost 15 %", "Reversibility 10 %", "Total"], "rows": [
+   ["Build + OSS", "5", "4", "3", "5", "4", "4.25"],
+   ["Paid data API", "3", "5", "4", "1", "2", "3.3"],
+   ["SaaS backend", "1", "4", "4", "2", "2", "2.6"]
+  ]},
+  {"heading": "Cost and effort", "level": 3},
+  {"text": "capabilities: UI — Flutter (OSS); engine — Python (OSS) + own code; storage — SQLite (OSS); bond facts — public sources (free); mail — Gmail API (free quota); distribution — GitHub Releases (free); exit cost for each: low (open formats, no data held by vendors)."},
+  {"heading": "More Information", "level": 2},
+  {"points": [
+   {"point": "Reversibility: **two-way**.", "mark": "*"},
+   {"point": "Revisit when: a free source closes or blocks the app permanently, or a paid source becomes the only way to get a needed fact.", "mark": "*"},
+   {"point": "Related: ADR-AR-0008, ADR-BE-0007, design/integration/catalog.json", "mark": "*"},
+   {"point": "Cost: inputs.budget (0 / month)", "mark": "*"}
+  ]}
+ ]
+}

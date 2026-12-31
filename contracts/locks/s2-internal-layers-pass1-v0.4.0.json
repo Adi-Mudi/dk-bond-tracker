@@ -1,0 +1,56 @@
+{
+ "id": "contract-lock-s2-internal-layers",
+ "kind": "pass1_lock_record",
+ "standard": "IEEE 828-2012 baselines · EIA-649C",
+ "checkpoint": "contract checklist S11-L1-1.9 (pass 1 lock per stage)",
+ "stage": 2,
+ "title": "Stage 2 Internal Layers — pass 1 (in-process calls, DTOs, layer rules)",
+ "lock_state": "Frozen",
+ "pass": 1,
+ "version": "0.4.0-dev.5+records-kept-as-json",
+ "records": [
+  {
+   "path": "contracts/internal_api_selection.json",
+   "sha256": "00cd46efe783bb77dae9be1af85e000f115b74e9ee0f03bff3bad8dc64ebe347"
+  },
+  {
+   "path": "apps/backend/.importlinter.all.ini",
+   "sha256": "ceaa3e2f3d12e5074234a17183d89f7d50be2a54a540b193603ef20c5362e4e9"
+  }
+ ],
+ "pass1_basis": "Pass 1 decision signed by the Developer 2026-12-03 (internal_api_selection, FROZEN); back-end pass 1 locks design/backend/locks/s3-layers-pass1-v0.4.0.json and s5-data-access-pass1-v0.2.0.json (EX-16).",
+ "approver": {
+  "name": "Adi-Mudi",
+  "role": "Developer / product owner",
+  "date": "2026-12-30",
+  "status": "PROVISIONAL — recorded by Claude under the Developer's delegation; final Developer signature at step 6.2"
+ },
+ "rules": [
+  "After the lock, a change to a locked record needs a change request naming items, reason, class and impact (catalog governance.change_classes) and a new lock record v0.N+1.0 (S4-L1-3.4 pattern).",
+  "The checksums are verified by contracts/locks/check_contract_lock.py --check."
+ ],
+ "hashed_on": "2026-12-30",
+ "supersedes": "contracts/locks/s2-internal-layers-pass1-v0.3.0.json (PROVISIONAL)",
+ "change": {
+  "id": "CR-AUDIT-11",
+  "date": "2026-12-30",
+  "class": "names and places only; no version, rule or behaviour changed",
+  "item": "kit audit, line 11: each outside library is imported in one own file; the rule against web code below the controllers also names that file; Android versions stand in gradle/libs.versions.toml"
+ },
+ "changes": [
+  {
+   "date": "2026-12-31",
+   "id": "FEAT-118",
+   "class": "one writer for each table; no page changes",
+   "item": "Line 23 of the audit report: every file of the engine has its layer and every table its one place that writes it; repairs of line 21 and 22",
+   "approval": "PROVISIONAL: the Developer, 2026-12-30, \"Okay, update all\"; recorded by Claude under delegation"
+  },
+  {
+   "date": "2026-12-31",
+   "id": "KIT-AUDIT-23B",
+   "class": "correction (no behaviour change)",
+   "item": "Kit audit, line 23 after the look of the auditor: a shared table has an owner and named callers; controllers, schemas and rules cannot reach the database",
+   "approval": "PROVISIONAL: the Developer, 2026-12-30, \"Okay, update all\"; recorded by Claude under delegation"
+  }
+ ]
+}

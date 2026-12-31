@@ -1,22 +1,23 @@
 #!/usr/bin/env python3
-"""Check the user docs (requirements checklist 02 documentation, User Docs part; plan: docs/planning/user-docs-plan.md).
+"""Check the user docs (requirements checklist 02 documentation, User Docs part; plan: docs/planning/user-docs-plan.json).
 
-Every article in docs/user/{tutorials,how-to,reference,explanation}/*.md:
+Every article in docs/user/{tutorials,how-to,reference,explanation}/*.json:
   * starts with the header table: Type (= its folder's type), App version (X.Y.Z), Owner, Last checked (YYYY-MM-DD);
     tutorials and how-to also carry "Steps tested on" (X.Y.Z);
   * a how-to title starts with "How to" (task pages, never feature pages);
   * every image has alt text, and a screenshot file name carries the app version (-vX.Y.Z.png);
-  * uses no deprecated glossary term (docs/planning/glossary.csv: code-style names such as BondMaster, and plain words such as
+  * uses no deprecated glossary term (docs/planning/glossary.json: code-style names such as BondMaster, and plain words such as
     Refresh and Feed in any case; Bond, Payment and Hold stay allowed as everyday words) and no share/export action wording.
-The plan itself (docs/planning/user-docs-plan.md) must name the owner and the four folders. No article yet is valid: articles are
+The plan itself (docs/planning/user-docs-plan.json) must name the owner and the four folders. No article yet is valid: articles are
 written per release, as features ship.
 
 Usage: python3 -B docs/reviews/requirements/check_user_docs.py
 """
-import csv
 import pathlib
 import re
 import sys
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[3] / "tools/records"))
+import record_text as rt
 
 ROOT = pathlib.Path(__file__).resolve().parents[3]
 DOCS = ROOT / "docs/user"
@@ -31,7 +32,7 @@ EVERYDAY = {"Bond", "Payment", "Hold"}  # retired only as old data-model names o
 def deprecated_terms():
     """Deprecated glossary terms an article must not use: code-style names, and plain words except EVERYDAY."""
     out = []
-    for r in csv.DictReader(open(ROOT / "docs/planning/glossary.csv", encoding="utf-8")):
+    for r in rt.rows(ROOT / "docs/planning/glossary.json"):
         if r["Status"] == "deprecated" and r["Term"] not in EVERYDAY and " " not in r["Term"]:
             out.append(r["Term"])
     return out
@@ -44,11 +45,11 @@ def header(text):
 
 def main():
     errs = []
-    plan = ROOT / "docs/planning/user-docs-plan.md"
+    plan = ROOT / "docs/planning/user-docs-plan.json"
     if not plan.exists():
-        errs.append("docs/planning/user-docs-plan.md (the docs plan) is missing")
+        errs.append("docs/planning/user-docs-plan.json (the docs plan) is missing")
     else:
-        p = plan.read_text(encoding="utf-8")
+        p = rt.text(plan)
         if "| Owner |" not in p:
             errs.append("docs plan: no named owner")
         for folder in TYPES:
@@ -57,10 +58,10 @@ def main():
     banned = deprecated_terms()
     n = 0
     for folder, kind in TYPES.items():
-        for f in sorted((DOCS / folder).glob("*.md")):
+        for f in sorted((DOCS / folder).glob("*.json")):
             n += 1
             rel = f.relative_to(ROOT)
-            t = f.read_text(encoding="utf-8")
+            t = rt.text(f)
             h = header(t)
             if h.get("Type") != kind:
                 errs.append(f"{rel}: Type must be '{kind}' (its folder), found {h.get('Type')!r}")

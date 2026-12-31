@@ -1,0 +1,29 @@
+{
+ "$schema": "tools/records/document.schema.json",
+ "id": "db-adr-0006-erd-svg-generated",
+ "title": "ADR-0006 — ERD pictures: SVG generated from the DrawDB snapshots",
+ "version": "1.0.0",
+ "versionStage": "dev.2",
+ "versionNote": "owner-without-a-false-signature",
+ "status": "in use",
+ "owner": "Claude (tech lead)",
+ "updatedOn": "2026-12-31",
+ "blocks": [
+  {"heading": "ADR-0006 — ERD pictures: SVG generated from the DrawDB snapshots", "level": 1},
+  {"points": [
+   "Status: **accepted** · Date: 2026-12-10 (developer ruling, checklist batch 1) · Decider: Developer (data owner) · Proposed by: db-claude lane"
+  ]},
+  {"heading": "Context", "level": 2},
+  {"text": "The checklist wants one SVG per level, but the DrawDB MCP has no SVG export.", "gap": 0},
+  {"heading": "Options", "level": 2},
+  {"points": [
+   "generate SVG from the exported DrawDB JSON (chosen)",
+   "manual export from the canvas",
+   "no SVG"
+  ], "gap": 0},
+  {"heading": "Decision", "level": 2},
+  {"text": "`tools/db-design/gen_docs.py` draws `design/db/erd/<level>_erd.svg` from `<level>_erd.json` (same positions, areas, tables, links). `--check` fails when a picture is out of date.", "gap": 0},
+  {"heading": "Consequences", "level": 2},
+  {"text": "The pictures can never drift from the diagram; the DrawDB JSON stays the source.", "gap": 0}
+ ]
+}

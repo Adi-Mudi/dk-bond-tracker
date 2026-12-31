@@ -1,5 +1,6 @@
 import 'package:flutter/services.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import 'package:app/core/utils/state.dart';
 
 Future<bool> phoneIsConnected() async {
   try {
@@ -11,6 +12,6 @@ Future<bool> phoneIsConnected() async {
   }
 }
 
-final connectedProvider = Provider<Future<bool> Function()>(
+final connectedProvider = SharedProvider<Future<bool> Function()>(
   (ref) => phoneIsConnected,
 );

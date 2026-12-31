@@ -15,10 +15,10 @@ import yaml
 from backend.src.features.sync.market import Market
 from contract_help import CONTRACTS
 from hypothesis import HealthCheck, given, settings
+from request_double import Response
 from schemathesis.core.failures import FailureGroup
 from stored import ISIN, d, rated, whole_bond
 from watchlist_help import running
-from werkzeug.wrappers import Response
 
 BUILT = (
     "createBond",
@@ -61,7 +61,7 @@ CONTRACT.config.checks.positive_data_acceptance.enabled = False
 def saved(tmp_path_factory):
     """One engine for all requests, so that each finds what the earlier ones left."""
     with pytest.MonkeyPatch.context() as patch:
-        patch.setattr(Market, "start", lambda market: None)
+        patch.setattr(Market, "start", lambda *_: None)
         with running(tmp_path_factory.mktemp("generated"), patch) as engine:
             RUNNING[:] = [engine]
             yield engine
@@ -101,6 +101,10 @@ def as_the_app_sends_it(case, engine):
             case.path_parameters[name] = there(engine, table)
     if "Idempotency-Key" in case.headers:
         case.headers["Idempotency-Key"] = str(uuid.uuid4())
+    if case.operation.label == "PATCH /bonds/{bondId}":
+        case.headers["If-Match"] = engine.version(case.path_parameters["bondId"])
+    if "isin" in case.query and half(case.query["isin"]):
+        case.query["isin"] = f"IN{case.query['isin'][2:]}"
     if "cursor" in case.query and half(case.query["cursor"]):
         del case.query["cursor"]
     if isinstance(case.query.get("couponPercent"), float):

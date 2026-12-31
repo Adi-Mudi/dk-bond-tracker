@@ -1,8 +1,8 @@
 import datetime as dt
 from decimal import Decimal
 
-import httpx
 import pytest
+import web_double
 from backend.src.features.sync.gateways.cdsl.read import coupon_in, maturity_in
 from backend.src.features.sync.gateways.tables import read_labels
 from backend.src.features.sync.rules import SourceFailed, Subject
@@ -17,7 +17,7 @@ def website(change=lambda file, page: page):
     def answer(request):
         file = next(file for part, file in FILES.items() if part in str(request.url))
         page = change(file, (SAMPLES / NAME / file).read_text(encoding="utf-8", errors="replace"))
-        return httpx.Response(200, text=page, headers={"Content-Type": "text/html"})
+        return web_double.Response(200, text=page, headers={"Content-Type": "text/html"})
 
     return answer
 
@@ -68,7 +68,7 @@ def test_FEAT237_a_renamed_label_is_named(field):
 
 def test_FEAT237_a_refusal_is_blocked():
     with pytest.raises(SourceFailed) as failed:
-        ask(NAME, BOND, lambda request: httpx.Response(403))
+        ask(NAME, BOND, lambda request: web_double.Response(403))
     assert failed.value.kind == "blocked"
 
 
@@ -86,13 +86,15 @@ def test_FEAT237_small_letters_in_a_value_change_nothing():
 
 
 def test_FEAT237_a_label_that_is_not_closed_does_not_swallow_the_next():
-    assert read_labels('<span id="a">1<span id="b">2</span>') == {"a": "1", "b": "2"}
+    assert read_labels('<span id="a">1<span id="b">2</span>', "span") == {"a": "1", "b": "2"}
 
 
 def test_FEAT237_the_answer_of_december_2026_gives_the_main_facts():
     def answer(request):
         file = "short.html" if "popup-isin" in str(request.url) else "search.html"
-        return httpx.Response(200, content=(SAMPLES / NAME / file).read_bytes(), headers={"Content-Type": "text/html"})
+        return web_double.Response(
+            200, content=(SAMPLES / NAME / file).read_bytes(), headers={"Content-Type": "text/html"}
+        )
 
     facts, _ = ask(NAME, Subject("INE053F09EO6"), answer)
     assert facts.company == "INDIAN RAILWAY FINANCE CORPORATION LIMITED"

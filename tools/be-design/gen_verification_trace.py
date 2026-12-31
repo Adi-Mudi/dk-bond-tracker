@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Write design/backend/output-gate/verification-trace.csv (checklist S11 2.2, 2.9, 2.10).
+"""Write design/backend/output-gate/verification-trace.json (checklist S11 2.2, 2.9, 2.10).
 
 Forward: every requirement of coverage/coverage.csv with the design items that serve it
 (operations, services, gateways) and how it will be verified (test stages of api-detail S4-L5-7.10).
@@ -13,11 +13,13 @@ import io
 import pathlib
 import re
 import sys
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[2] / "tools/records"))
+import record_text as rt
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
-COVERAGE = ROOT / "design/backend/inputs/coverage.csv"
+COVERAGE = ROOT / "design/backend/inputs/coverage.json"
 OPENAPI = ROOT / "contracts/openapi.yaml"
-OUT = ROOT / "design/backend/output-gate/verification-trace.csv"
+OUT = ROOT / "design/backend/output-gate/verification-trace.json"
 
 # Operations with no requirement behind them, and why they exist anyway.
 INTENTIONAL = {
@@ -45,11 +47,11 @@ def verification(row):
 
 
 def operations():
-    return re.findall(r"^\s+operationId:\s*(\S+)", OPENAPI.read_text(), re.M)
+    return re.findall(r"^\s+operationId:\s*(\S+)", rt.text(OPENAPI), re.M)
 
 
 def build():
-    rows = list(csv.DictReader(COVERAGE.open()))
+    rows = list(rt.rows(COVERAGE))
     buf = io.StringIO()
     w = csv.writer(buf, lineterminator="\n")
     w.writerow(["direction", "id", "status", "design_items", "verified_by"])
@@ -79,10 +81,10 @@ def build():
 def main():
     text, orphans = build()
     if "--check" in sys.argv:
-        fresh = OUT.exists() and OUT.read_text() == text
+        fresh = OUT.exists() and rt.text(OUT) == text
         print(f"verification trace: {'fresh' if fresh else 'STALE'} | orphan operations: {len(orphans)}")
         return 0 if fresh and not orphans else 1
-    OUT.write_text(text)
+    rt.save(OUT, text)
     n = text.count("\nforward,")
     print(f"verification trace written: {n} requirements forward, orphan operations: {len(orphans)} {orphans}")
     return 1 if orphans else 0

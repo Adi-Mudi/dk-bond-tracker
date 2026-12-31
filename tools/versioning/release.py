@@ -25,6 +25,7 @@ Usage:
   python3 tools/versioning/release.py --apply        # write CHANGELOG.md, commit, create the tag
   python3 tools/versioning/release.py --check-tag 1.2.0+payment-exit-rule
   python3 tools/versioning/release.py --check-commit "feat(db): add payment exit rule"
+  python3 tools/versioning/release.py --is-release origin/feat     # is HEAD exactly the release that this program makes?
   python3 tools/versioning/release.py --self-test
 """
 import argparse
@@ -33,8 +34,10 @@ import os
 import re
 import subprocess
 import sys
+import tempfile
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import record_version as rv  # noqa: E402
 from check_versions import NEW, DEV, EXCLUDE_FILES, EXCLUDE_PREFIX, number, read_version, suffix_problem  # noqa: E402
 
 TAG_RX = re.compile(r"^(\d+)\.(\d+)\.(\d+)\+[a-z0-9]+(?:-[a-z0-9]+)*$")
@@ -94,7 +97,7 @@ def last_version():
 
 def commits_since(tag):
     rng = f"{tag}..HEAD" if tag else "HEAD"
-    raw = git("log", "--no-merges", "--format=%h%x1f%s%x1f%b%x1e", rng)
+    raw = git("log", "--no-merges", "--abbrev=9", "--format=%h%x1f%s%x1f%b%x1e", rng)   # a fixed length: every copy writes the same
     out = []
     for rec in filter(None, (r.strip() for r in raw.split("\x1e"))):
         h, s, b = (rec.split("\x1f") + ["", ""])[:3]
@@ -171,36 +174,14 @@ def next_free(dev_num, prev_num):
     return (ma + 1, 0, 0)
 
 
-def json_depth(text, end):
-    """Object/array depth at position `end` of a JSON text (strings skipped)."""
-    depth, in_str, esc = 0, False, False
-    for ch in text[:end]:
-        if in_str:
-            if esc:
-                esc = False
-            elif ch == "\\":
-                esc = True
-            elif ch == '"':
-                in_str = False
-        elif ch == '"':
-            in_str = True
-        elif ch in "{[":
-            depth += 1
-        elif ch in "}]":
-            depth -= 1
-    return depth
-
-
 def set_version(text, path, old, new):
-    """The document text with its version string `old` replaced by `new` (only the TOP-LEVEL version field)."""
+    """The document text with its own version `old` replaced by `new`; one deeper inside stays."""
     if path.endswith(".json"):
-        rx = re.compile(r'("(?:version|manifestVersion)"\s*:\s*")' + re.escape(old) + '"')
-        top = [m for m in rx.finditer(text) if json_depth(text, m.start()) == 1]
-        n = len(top)                                             # exactly one top-level match, else stop
-        out = text[:top[0].start()] + top[0].group(1) + new + '"' + text[top[0].end():] if n == 1 else text
-    else:
-        rx = re.compile(r"(^info:\s*\n(?:[ \t]+.*\n)*?[ \t]+version:[ \t]*[\"']?)" + re.escape(old), re.M)
-        out, n = rx.subn(lambda m: m.group(1) + new, text, count=1)
+        if read_version(text, path) != old:
+            sys.exit(f"finalize: cannot find version '{old}' in {path}")
+        return rv.put(text, new, three=not path.startswith(rv.ONE_WORD))
+    rx = re.compile(r"(^info:\s*\n(?:[ \t]+.*\n)*?[ \t]+version:[ \t]*[\"']?)" + re.escape(old), re.M)
+    out, n = rx.subn(lambda m: m.group(1) + new, text, count=1)
     if n != 1:
         sys.exit(f"finalize: cannot find version '{old}' in {path}")
     return out
@@ -225,6 +206,46 @@ def finalize(before):
         open(path, "w", encoding="utf-8").write(set_version(text, path, v, new))
         done.append((path, v, new))
     return done
+
+
+def version_at(commit):
+    """The newest version in CHANGELOG.md of that commit, with its text."""
+    found = re.search(r"^## \[\d[^\n]* — (\S+)$.*?(?=^## \[|\Z)", git("show", f"{commit}:{CHANGELOG}", check=False), re.M | re.S)
+    return (found[1], found[0].strip()) if found else (None, "")
+
+
+def last_release(ref="HEAD"):
+    """The version on top of CHANGELOG.md and the commit that brought it; a line that was taken back again is no release.
+    The title of a merge does not count, because a person may merge under any title."""
+    tag = version_at(ref)[0]
+    changed = set(git("log", "--first-parent", "-m", "--format=%H", ref, "--", CHANGELOG).splitlines())
+    for line in git("log", "--first-parent", "--format=%H %s", ref).splitlines():
+        commit, _, subject = line.partition(" ")
+        if subject.startswith(f"{RELEASE_PREFIX} finalize"):
+            return commit, None
+        if tag and commit in changed and version_at(commit)[0] == tag:
+            before = git("show", f"{commit}^1:{CHANGELOG}", check=False).splitlines()
+            if not any(line.startswith("## [") and line.endswith(f" — {tag}") for line in before):
+                return commit, tag
+    return None, None
+
+
+def is_release(base, head):
+    """Does head hold exactly what this program makes from base? The program of base makes it. The checks also
+    start this comparison from the base (version-check.yml, tracking-check.yml), so a change of this file cannot judge itself."""
+    written = re.search(r"^## \[\d+\.\d+\.\d+\] - (\d{4}-\d{2}-\d{2})", git("show", f"{head}:{CHANGELOG}", check=False), re.M)
+    if not written:
+        return False
+    with tempfile.TemporaryDirectory() as folder:
+        copy = os.path.join(folder, "copy")
+        git("worktree", "add", "--detach", copy, base)
+        try:
+            made = subprocess.run([sys.executable, "-B", "tools/versioning/release.py", "--apply", "--since-release", "--stage-only",
+                                   "--date", written[1]], cwd=copy, capture_output=True, text=True)
+            tree = subprocess.run(["git", "write-tree"], cwd=copy, capture_output=True, text=True).stdout.strip()
+        finally:
+            git("worktree", "remove", "--force", copy)
+    return made.returncode == 0 and tree == git("rev-parse", f"{head}^{{tree}}") != git("rev-parse", f"{base}^{{tree}}")
 
 
 def refresh_client(old, new):
@@ -271,17 +292,18 @@ def self_test():
     eq(next_free((1, 4, 4), (1, 4, 4)), (1, 4, 5), "finalize: patch taken -> next patch")
     eq(next_free((2, 0, 0), (2, 1, 0)), (3, 0, 0), "finalize: major taken -> next major")
     eq(next_free((1, 0, 0), None), (1, 0, 0), "finalize: new document")
-    eq(set_version('{\n  "id": "x",\n  "version": "1.5.0-dev.2+a-b"\n}', "x.json", "1.5.0-dev.2+a-b", "1.5.0+a-b"),
-       '{\n  "id": "x",\n  "version": "1.5.0+a-b"\n}', "finalize JSON")
+    eq(set_version('{\n  "id": "x",\n  "version": "1.5.0",\n  "versionStage": "dev.2",\n  "versionNote": "a-b"\n}', "x.json", "1.5.0-dev.2+a-b", "1.6.0+a-b"),
+       '{\n  "id": "x",\n  "version": "1.6.0",\n  "versionNote": "a-b"\n}', "finalize JSON")
+    eq(set_version('{"version": "1.5.0-dev.2+a-b"}', "contracts/x.json", "1.5.0-dev.2+a-b", "1.5.0+a-b"), '{"version": "1.5.0+a-b"}', "finalize a locked folder")
     eq(set_version("openapi: 3.1.0\ninfo:\n  title: t\n  version: 0.3.2-dev.1+a-b\n", "x.yaml", "0.3.2-dev.1+a-b", "0.3.2+a-b"),
        "openapi: 3.1.0\ninfo:\n  title: t\n  version: 0.3.2+a-b\n", "finalize OpenAPI")
     eq(slug("data-access split into repositories and services"), "data-access-split-into-repositories", "name drops a trailing joiner")
     eq(set_version('{"items": [{"version": "1.0.0-dev.1+a-b"}], "version": "1.0.0-dev.1+a-b"}', "x.json", "1.0.0-dev.1+a-b", "1.0.0+a-b"),
-       '{"items": [{"version": "1.0.0-dev.1+a-b"}], "version": "1.0.0+a-b"}', "finalize JSON top-level only")
+       '{"items": [{"version": "1.0.0-dev.1+a-b"}], "version": "1.0.0", "versionNote": "a-b"}', "finalize JSON top-level only")
     eq(set_version('{"note": "a \\"q b", "sub": {"version": "1.0.0-dev.1+x-y"}, "version": "1.0.0-dev.1+x-y"}', "x.json", "1.0.0-dev.1+x-y", "1.0.0+x-y"),
-       '{"note": "a \\"q b", "sub": {"version": "1.0.0-dev.1+x-y"}, "version": "1.0.0+x-y"}', "finalize JSON after an escaped quote")
-    eq(json_depth('{"a": "x\\\\", "b": {', 30), 2, "escaped backslash closes nothing")
-    print(f"self-test · 25 checks · failures {bad}")
+       '{"note": "a \\"q b", "sub": {"version": "1.0.0-dev.1+x-y"}, "version": "1.0.0", "versionNote": "x-y"}', "finalize JSON after an escaped quote")
+    eq(rv.depth('{"a": "x\\\\", "b": {', 30), 2, "escaped backslash closes nothing")
+    print(f"self-test · 26 checks · failures {bad}")
     return 1 if bad else 0
 
 
@@ -292,6 +314,11 @@ def main():
     ap.add_argument("--check-commit")
     ap.add_argument("--notes-file", help="with --apply: also write the release notes here (for the GitHub Release)")
     ap.add_argument("--before", help="with --apply: the feat commit before this push (finalize compares with it)")
+    ap.add_argument("--since-release", action="store_true", help="with --apply: finalize compares with the last release")
+    ap.add_argument("--no-tag", action="store_true", help="with --apply: the tag comes after the merge (robot.py)")
+    ap.add_argument("--stage-only", action="store_true", help="with --apply: no commit and no tag, the files are only prepared")
+    ap.add_argument("--date", help="the day in CHANGELOG.md; without it today")
+    ap.add_argument("--is-release", metavar="BASE", help="exit 0 when HEAD holds exactly the release made from BASE")
     ap.add_argument("--self-test", action="store_true")
     a = ap.parse_args()
     if a.self_test:
@@ -300,9 +327,13 @@ def main():
         p = check_tag(a.check_tag); print(p or f"tag OK: {a.check_tag}"); return 1 if p else 0
     if a.check_commit:
         p = check_commit(a.check_commit); print(p or "commit OK"); return 1 if p else 0
+    if a.is_release:
+        found = is_release(git("merge-base", a.is_release, "HEAD"), "HEAD")
+        print("exactly the release of the version program" if found else "not a release of the version program")
+        return 0 if found else 1
     finalized = []
     if a.apply:
-        before = a.before if a.before and set(a.before) != {"0"} else (git("rev-parse", "HEAD^1", check=False) or None)
+        before = last_release()[0] if a.since_release else a.before if a.before and set(a.before) != {"0"} else (git("rev-parse", "HEAD^1", check=False) or None)
         finalized = finalize(before)
         for path, old, new in finalized:
             print(f"finalized {path}: {old} -> {new}")
@@ -316,22 +347,24 @@ def main():
     pl = plan(commits, current)
     if not pl:
         print(f"no release: {len(commits)} conventional commit(s) since {tag or 'CHANGELOG ' + '.'.join(map(str, current))}, none is feat/fix/breaking")
-        if finalized:
+        if finalized and not a.stage_only:
             git("commit", "-m", f"{RELEASE_PREFIX} finalize {len(finalized)} document version(s)")
             print(f"created commit: {len(finalized)} document version(s) finalized")
         return 0
     new_tag, groups = pl
-    entry = notes_text(new_tag, groups, datetime.date.today().isoformat())
+    entry = notes_text(new_tag, groups, a.date or datetime.date.today().isoformat())
     print(f"next release: {new_tag} (after {tag or '.'.join(map(str, current))})\n\n{entry}")
     if a.apply:
         assert not check_tag(new_tag), check_tag(new_tag)
         write_changelog(entry)
         git("add", CHANGELOG)
-        git("commit", "-m", f"{RELEASE_PREFIX} {new_tag}")
-        git("tag", "-a", new_tag, "-m", f"{new_tag}\n\n{entry}")
+        if not a.stage_only:
+            git("commit", "-m", f"{RELEASE_PREFIX} {new_tag}")
+        if not (a.stage_only or a.no_tag):
+            git("tag", "-a", new_tag, "-m", f"{new_tag}\n\n{entry}")
         if a.notes_file:
             open(a.notes_file, "w").write(entry)
-        print(f"created commit + tag {new_tag}")
+        print(f"release {new_tag} written")
     return 0
 
 

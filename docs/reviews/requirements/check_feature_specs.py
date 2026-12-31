@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Feature spec lint (requirements checklist 08: 2.4, 2.5, 3.x, 4.x, 6.4, 7.6, 8.x, 9.2; template docs/specs/README.md).
 
-Every docs/specs/FEAT-NNN.md is checked: file name = header code = a registry row; the fixed header fields and the
+Every docs/specs/FEAT-NNN.json is checked: file name = header code = a registry row; the fixed header fields and the
 13 headings in order; the content hash; banned vague words in the authored text (the user story and every section
 except the derived §11, whose words come from the locked sources); glossary terms; the derived header fields and §11 lines
 still match the locked sources (gen_feature_spec.py); no pass 2 content before the outline approval; no scaffold
@@ -9,13 +9,16 @@ mark left after pass 1; a retired feature has a Retired spec.
 
     python3 -B docs/reviews/requirements/check_feature_specs.py
 """
-import hashlib, re, sys
+import json, re, sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import gen_feature_spec as g  # noqa: E402
+sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "tools/records"))
+import record_text as rt
 
-VERSION = "1.6.1+review-record-where"
+ROOT = Path(__file__).resolve().parents[3]
+VERSION = "1.6.2+one-list-of-vague-words"
 S12_PARTS = ["### Breaking-change test", "### Parallel window", "### Data migration", "### Downstream impact",
              "### Additive changes", "### Launch records"]
 S8_PARTS = ["### Test cases", "### Coverage per criterion", "### Results", "### Exploratory charter"]
@@ -32,10 +35,8 @@ EDGE_KINDS = ["Empty", "Duplicate", "Permission", "Outside-call failure", "Concu
               "Role change mid-session", "Partial success", "Combined conditions", "Error copy", "Offline and sync conflict",
               "App lifecycle", "Rate limit reached", "Edit conflict", "Other user's data", "Deep link into the feature",
               "Old app version"]
-BANNED = ["fast", "quickly", "slow", "user-friendly", "user friendly", "easy", "easily", "simple", "simply", "intuitive",
-          "robust", "seamless", "appropriate", "appropriately", "adequate", "flexible", "efficient", "as needed",
-          "if possible", "where possible", "as appropriate", "etc.", "and so on", "tbd", "tbc", "to be decided",
-          "some", "several", "many", "various", "normally", "usually", "should", "may"]
+WORDS = json.loads((ROOT / "tools/records/documents.json").read_text(encoding="utf-8"))
+BANNED = [*WORDS["vague_words"], *WORDS["forbidden_in_a_spec_too"]["words"]]
 
 
 def header(text):
@@ -53,15 +54,15 @@ def section_text(text, n):
 
 
 def lint(path, src):
-    return lint_text(path.stem, path.read_text(encoding="utf-8"), src, path.name)
+    return lint_text(path.stem, rt.text(path), src, path.name)
 
 
 def lint_text(fid, text, src, name=None):
     errs = []
-    path = Path(name or f"{fid}.md")
+    path = Path(name or f"{fid}.json")
     inv = src["inv"].get(fid)
     if not re.fullmatch(r"FEAT-\d{3}", fid) or inv is None:
-        return [f"{path.name}: the file name is not a feature code of docs/planning/feature-inventory.csv"]
+        return [f"{path.name}: the file name is not a feature code of docs/planning/feature-inventory.json"]
     h = header(text)
     keys = [k for k, _ in h]
     if keys != g.HEADER:
@@ -88,7 +89,7 @@ def lint_text(fid, text, src, name=None):
             errs.append(f"{fid}: banned word {w!r} in the body")
     for t in [x.strip() for x in hv.get("Glossary terms", "").split(",") if x.strip()]:
         if t != g.TODO and t not in src["terms"]:
-            errs.append(f"{fid}: glossary term {t!r} not in docs/planning/glossary.csv")
+            errs.append(f"{fid}: glossary term {t!r} not in docs/planning/glossary.json")
     d, r = g.derived(fid, src), g.ruled(fid, src)
     for k in g.DERIVED:
         if hv.get(k) != d[k]:
@@ -255,8 +256,7 @@ def lint_text(fid, text, src, name=None):
 
 def main():
     src = g.load()
-    specs = sorted(g.P("docs/specs").glob("*.md"))
-    specs = [p for p in specs if p.name != "README.md"]
+    specs = sorted(g.P("docs/specs").glob("*.json"))
     errs = [e for p in specs for e in lint(p, src)]
     for e in errs:
         print("ERROR", e)

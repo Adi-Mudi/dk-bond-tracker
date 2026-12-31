@@ -20,6 +20,7 @@ from backend.src.features.watchlist.own_values import (
     NO_END,
     Own,
     for_payouts,
+    name_of,
     of_website,
     one_line,
     rating_of,
@@ -28,11 +29,10 @@ from backend.src.features.watchlist.own_values import (
     typed_payouts,
     without_the_same,
 )
-from backend.src.features.watchlist.repository import Entry
-from backend.src.features.watchlist.rules import Active, Risk
+from backend.src.features.watchlist.rules import Active, Entry, Risk
 from backend.src.features.watchlist.watched import Listed, Watched, best_yield, listed_of, worked_out
 from backend.src.shared.brokers import broker_key, clean_broker
-from backend.src.shared.db import Connection, Database
+from backend.src.shared.db import Connection, Database, answers, settings_row
 from backend.src.shared.errors import AppError, NoInternet, NotFound, PreconditionFailed, Refused, ValidationFailed
 
 Rows = tuple[Stored, Moments]
@@ -98,9 +98,11 @@ class WatchlistService:
         self._facts = Kept(saved.answer_for_list)
 
     def lookup_isin(self, isin: str) -> Lookup:
+        """The websites first; a Fetch also starts the reading of the trading days, or joins the one that runs."""
         found = self._ask(isin)
         fetched_at = dt.datetime.now(dt.UTC)
         with self._database.read() as conn:
+            self._market.start(conn)
             traded = self._market.of_bond(conn, isin)
             if found is None:
                 return Lookup(isin, liquidity=traded)
@@ -109,16 +111,13 @@ class WatchlistService:
         return Lookup(isin, found, duplicate, broker, fetched_at, others[0].own if others else {}, liquidity=traded)
 
     def _ask(self, isin: str) -> BondFacts | None:
-        """The websites first; a Fetch also starts the reading of the trading days, or joins the one that runs."""
         try:
-            found = self._look_up(isin)
+            return self._look_up(isin)
         except NoInternet:
             raise
         except AppError:
             self._market.start()
             raise
-        self._market.start()
-        return found
 
     def liquidity(self, isin: str) -> Liquidity:
         with self._database.read() as conn:
@@ -131,8 +130,8 @@ class WatchlistService:
             facts = saved.read(conn, query["isin"])
         return saved.payouts(facts.answer if facts else None, typed)
 
-    def refresh_watchlist(self) -> SyncState:
-        return self._rounds.start()
+    def refresh_watchlist(self, key: str) -> SyncState:
+        return self._rounds.start(key)
 
     def watch_detail(self, row: str) -> tuple[Watched, Lookup, list[Entry]]:
         with self._database.read() as conn:
@@ -174,11 +173,11 @@ class WatchlistService:
             saved.warn(conn, bond, facts)
             return self._watched(conn, self._entry(conn, row))
 
-    def update_bond(self, row: str, body: Mapping[str, Any], version: str | None) -> Watched:
+    def update_bond(self, row: str, body: Mapping[str, Any], version: str) -> Watched:
         plan, now_ms = read_plan(body), storing.in_ms(storing.now())
         with self._database.write() as conn:
             old = self._changeable(conn, row)
-            if version not in (None, "*", etag(old)):
+            if version != etag(old):
                 raise PreconditionFailed
             if "broker_name" in plan:
                 new = Active(row, old.isin, old.company_key, "", None, None, "", watching=True)
@@ -199,6 +198,7 @@ class WatchlistService:
         """Remove leaves no trace of the entry; with the last entry the bond goes with everything about it (DBC-32)."""
         with self._database.write() as conn:
             one = self._changeable(conn, row)
+            answers.forget(conn, row)
             if repository.remove_entry(conn, one):
                 saved.forget(conn, one.bond)
         storing.attempt(self._database.empty_log)  # the entry is gone: a busy file is no failed Remove
@@ -211,7 +211,7 @@ class WatchlistService:
     def set_watch_sort(self, sort: str) -> None:
         """The order the owner chose stays after a restart (FE-D-42)."""
         with self._database.write() as conn:
-            repository.keep_sort(conn, sort)
+            settings_row.keep_sort(conn, sort)
 
     def page[Page: Chosen](self, choose: Callable[[Sequence[Listed], int, str], Page]) -> tuple[Page, list[Watched]]:
         """`choose` gets every watched entry, the number of holdings and the order the owner chose.
@@ -351,7 +351,7 @@ def read_plan(body: Mapping[str, Any]) -> dict[str, Any]:
     if "qty" in body:
         plan["planned_quantity"] = None if body["qty"] is None else int(body["qty"])
     if "broker" in body:
-        plan["broker_name"] = clean_broker(one_line(body["broker"]))
+        plan["broker_name"] = clean_broker(name_of(body["broker"]))
     if "sourceNote" in body:
         plan["source_note"] = note(body["sourceNote"])
     return plan

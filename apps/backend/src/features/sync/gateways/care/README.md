@@ -12,7 +12,7 @@ Gives by company only: rating with outlook and date.
 
 1. Run `make source-check SOURCE=care`. It names the page or the field that fails.
 2. Correct the name under `fields` or the link under `pages` in `source.json`.
-3. A new web address must also be added to `APPROVED_HOSTS` in `gateways/client.py`.
+3. A new web address must also be added to `gateways/approved-hosts.json`.
 4. Save a new sample in `apps/backend/tests/fixtures/care/`, run
    `pytest apps/backend/tests -k care`, and set `last_checked`.
 

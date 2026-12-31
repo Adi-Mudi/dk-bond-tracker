@@ -2,9 +2,9 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 
 from backend.src.features.alerts import repository
-from backend.src.features.alerts.repository import Alert
+from backend.src.features.alerts.rules import Alert
 from backend.src.features.sync import storing
-from backend.src.shared.db import Database
+from backend.src.shared.db import Database, alert_rows
 from backend.src.shared.errors import NotFound, ValidationFailed
 
 LIMIT = 100
@@ -39,5 +39,5 @@ class AlertsService:
 
     def dismiss_alert(self, row: str) -> None:
         with self._database.write() as conn:
-            if not repository.dismiss(conn, row, storing.in_ms(storing.now())):
+            if not alert_rows.dismiss(conn, row, storing.in_ms(storing.now())):
                 raise NotFound("No alert with this id exists.")

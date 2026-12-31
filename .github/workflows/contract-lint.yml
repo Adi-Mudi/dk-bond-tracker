@@ -7,6 +7,9 @@ on:
       - 'design/backend/service-layer-plan.json'
       - 'design/backend/data-access/service-notes.json'
       - 'docs/reviews/contract-design/gen_method_contracts.py'
+      - 'config/settings/api-tools/**'
+      - 'config/scripts/check_contract_rules.py'
+      - 'tools/spectral-rules/**'
       - '.github/workflows/contract-lint.yml'
   pull_request:
     branches: [dev, feat]
@@ -15,6 +18,9 @@ on:
       - 'design/backend/service-layer-plan.json'
       - 'design/backend/data-access/service-notes.json'
       - 'docs/reviews/contract-design/gen_method_contracts.py'
+      - 'config/settings/api-tools/**'
+      - 'config/scripts/check_contract_rules.py'
+      - 'tools/spectral-rules/**'
       - '.github/workflows/contract-lint.yml'
 permissions:
   contents: read
@@ -59,8 +65,24 @@ jobs:
               assert os.path.exists(full), f'missing ref target: {r}'
           print(f'ref check OK: {len(refs)} refs')
           PY
+      - name: The two npm tools, every package fixed in the lock file and signed by the npm registry
+        working-directory: config/settings/api-tools
+        run: |
+          npm_config_ignore_scripts=true npm ci --no-audit --no-fund
+          npm audit signatures
       - name: Spectral lint (OAS ruleset)
-        run: npx --yes @stoplight/spectral-cli@6.17.1 lint contracts/openapi.yaml --ruleset contracts/.spectral.yaml
+        run: config/settings/api-tools/node_modules/.bin/spectral lint contracts/openapi.yaml --ruleset contracts/.spectral.yaml
+      - name: The lint still stops one planted mistake for each of its rules
+        run: python3 -B config/scripts/check_contract_rules.py --spectral config/settings/api-tools/node_modules/.bin/spectral
+      - name: The stand-in engine starts and answers (make mock)
+        run: |
+          NODE_OPTIONS="--require $PWD/config/settings/api-tools/no-postman-names.cjs" \
+          config/settings/api-tools/node_modules/.bin/prism mock contracts/openapi.yaml --host 127.0.0.1 --port 4010 > "$RUNNER_TEMP/mock.txt" 2>&1 &
+          for _ in $(seq 30); do
+            code="$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:4010/bonds || true)"
+            [ "$code" = 000 ] || break; sleep 1
+          done
+          echo "the stand-in answers with $code"; [[ "$code" =~ ^(200|400|401|403)$ ]] || { cat "$RUNNER_TEMP/mock.txt"; exit 1; }
 
       - name: Method contracts are current (layer_contract 2_method_contracts, contract checklist S5-L2-6.8)
         run: python3 -B docs/reviews/contract-design/gen_method_contracts.py --check
@@ -103,6 +125,9 @@ jobs:
                   else:
                       out[k] = v
               return out
+          def shown(mt):   # the one example, and the named ones ("examples"), which Spectral does not look at here
+              if not isinstance(mt, dict) or not isinstance(mt.get('schema'), dict): return []
+              return ([mt['example']] if 'example' in mt else []) + [one['value'] for one in (mt.get('examples') or {}).values()]
           ok = fail = 0
           root_file = os.path.join(CONTRACTS, 'openapi.yaml')
           for pt, item in spec['paths'].items():
@@ -112,17 +137,17 @@ jobs:
                   mts = list((op.get('requestBody') or {}).get('content', {}).values())
                   for r in op['responses'].values(): mts += list(r.get('content', {}).values())
                   for mt in mts:
-                      if isinstance(mt, dict) and 'example' in mt and isinstance(mt.get('schema'), dict):
+                      for given in shown(mt):
                           try:
-                              Draft202012Validator(inline(mt['schema'], CONTRACTS, root_file)).validate(mt['example']); ok += 1
+                              Draft202012Validator(inline(mt['schema'], CONTRACTS, root_file)).validate(given); ok += 1
                           except Exception as e:
                               fail += 1; print(f'FAIL {pt} {m}: {e}')
           # shared response examples (components.responses), referenced by $ref from the operations (batch 4 audit)
           for rn, r in (spec.get('components', {}).get('responses') or {}).items():
               for mt in (r.get('content') or {}).values():
-                  if isinstance(mt, dict) and 'example' in mt and isinstance(mt.get('schema'), dict):
+                  for given in shown(mt):
                       try:
-                          Draft202012Validator(inline(mt['schema'], CONTRACTS, root_file)).validate(mt['example']); ok += 1
+                          Draft202012Validator(inline(mt['schema'], CONTRACTS, root_file)).validate(given); ok += 1
                       except Exception as e:
                           fail += 1; print(f'FAIL components.responses.{rn}: {e}')
           print(f'examples: {ok} ok, {fail} failed')

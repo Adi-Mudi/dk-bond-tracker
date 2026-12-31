@@ -2,11 +2,14 @@
   "id": "backend-async-detail",
   "kind": "pass2_detail_record",
   "title": "Stage 4 · Async & jobs — pass 2 detail (subtab 6 groups 3–11)",
-  "version": "1.4.0+new-checklist-points",
+  "version": "1.5.3",
+  "versionNote": "owner-without-a-false-signature",
+  "owner": "Claude (tech lead)",
+  "updatedOn": "2026-12-31",
   "stage": 4,
   "pass": 2,
   "status": "complete — all batches audited clean; gate PROVISIONAL (pass2-review.json); the points added on 2026-12-21 are in review",
-  "checklist": "tools/checklists/design/06_back-end.json v1.0.0 (md5 8b8b46ee9058a1fcb190de13b593d598) subtab 6",
+  "checklist": "tools/workshop-kit/checklists/05_design/06_back-end.json v1.0.0 (md5 8b8b46ee9058a1fcb190de13b593d598) subtab 6",
   "lock_basis": "design/backend/locks/s6-async-pass1-v0.1.0.json (PROVISIONAL, commit 4e193e9f) — pass 2 starts after it; re-locked as s6-async-pass1-v0.2.0.json with CR-BE-A-01 (2026-12-18, watchlist expiry off in version 1)",
   "engine": "One engine process; job door = scheduler tick every 60 s + in-process priority queue + one job thread (ADR-BE-0005); durable state in SQLite (job_run, feedback_outbox, data_source.next_retry_at, update_check).",
   "batches": [
@@ -61,7 +64,7 @@
     "S6-L2-3.4": {
       "title": "Enqueue after commit",
       "status": "done",
-      "design": "Jobs are put on the queue only from tx.on_commit callbacks, which the unit of work runs after COMMIT succeeds and drops on ROLLBACK (Stage 1 4.12) — e.g. the alert e-mail copy after the alert rules commit, alert rules after a sync merge commits. Durable work does not even need the queue: sendFeedback's outbox row commits in the request (outbox, 5.1), and the outbox job finds it from the table.",
+      "design": "Jobs are put on the queue only from tx.on_commit callbacks, which the unit of work runs after COMMIT succeeds and drops on ROLLBACK (Stage 1 4.12) — e.g. the alert e-mail copy after the alert rules commit, alert rules after a sync merge commits. Durable work does not even need the queue: sendFeedback's outbox row commits in the request (outbox, 5.1), and the outbox job finds it from the table. Built (CR-049): a Sync and a reading of the trading days take their turn in the request and start by Database.after_commit, once the write and its kept answer are stored; when they cannot be stored, the turn is given back and nothing starts.",
       "evidence": [
         "layers-detail › S3-L2-4.12"
       ]
@@ -69,7 +72,7 @@
     "S6-L2-3.5": {
       "title": "Job timeout set",
       "status": "done",
-      "design": "Each job type runs with a deadline in its RequestContext (origin 'job'): midnight job run 5 min, watchlist expiry 1 min, alert rules 1 min, alert e-mail copy 30 s, auto-fetch sync 30 s per source / 5 min per run, update check 30 s, feedback send 30 s per message, first start 1 min. Past the deadline the job stops calling gateways, the progress handler interrupts a running statement (Stage 3 6.2), the open batch rolls back, the job logs error event job_timeout (job type, attempt) and ends; the work is due again at its next trigger (retry policy per job in 6.2). Committed batches stay committed — each batch is idempotent (8.3).",
+      "design": "Each job type runs with a deadline in its RequestContext (origin 'job'): midnight job run 5 min, watchlist expiry 1 min, alert rules 1 min, alert e-mail copy 30 s, auto-fetch sync 30 s per source / 5 min per run, update check 30 s, feedback send 30 s per message, first start 1 min. Past the deadline the job stops calling gateways, the progress handler interrupts a running statement (Stage 3 6.2), the open batch rolls back, the job logs error event job_timeout (job type, attempt) and ends; the work is due again at its next trigger (retry policy per job in 6.2). Committed batches stay committed — each batch is idempotent (8.3). Built for the two jobs that start by a tap (shared/jobs.py, CR-049): the limit is a lease that each step renews, 120 s for one bond of a Sync and 240 s for one file of a trading day. A run without a step in that time is given up: job_timeout is logged, failed_job gets the code tookTooLong, and the next tap starts a new run.",
       "evidence": [
         "async-outline › S6-L1-1.7",
         "data-access-detail › S5-L3-6.2"
@@ -91,7 +94,7 @@
       "design": "Jobs are in-process calls, so the envelope is the job's RequestContext plus its input dataclass: id = job id (ULID, new per run), type = job type name, version = schema_version of the input (1), occurred_at = when the job was queued (UTC milliseconds), correlation id = RequestContext.request_id, which for follow-up jobs is copied from the request or job that queued it. Tenant: none — one user per install (DB ADR-0004).",
       "evidence": [
         "layers-detail › RequestContext",
-        "design/db/adr/0004-no-tenancy.md"
+        "design/db/adr/0004-no-tenancy.json"
       ]
     },
     "S6-L2-4.2": {
@@ -115,7 +118,7 @@
       "status": "done",
       "design": "Job input dataclasses are built from the database at run time and never stored, so there is no old message to read after an upgrade except the feedback_outbox rows, which change only through forward-only migrations with the database schema. Rule: a new optional input field gets a default; removing or renaming a field or changing its meaning is a new job type (or schema_version 2) handled side by side for one release.",
       "evidence": [
-        "design/db/physical/P6_migrations_tests.md"
+        "design/db/physical/P6_migrations_tests.json"
       ]
     },
     "S6-L2-4.5": {
@@ -151,16 +154,16 @@
       "status": "done",
       "design": "Polling relay = the feedback outbox job: every 15 min while rows are pending (and once at engine start), it reads pending rows oldest first (query R19), and for each, under the sender lock (3.6) — but only while a Gmail grant exists: with no grant the job reads no rows, sends nothing and counts no attempt, and the rows wait pending (corrected CX-S6-1) — send_attempts = send_attempts + 1 and last_attempt_at = now are committed before the send; then the send through the feedback gateway and the Google wrapper (Gmail API for both routes — corrected CX-S6-1); on success the row is deleted (retention: 'Feedback — until sent — DELETE after send'); on a transient failure last_error (≤ 200 chars, no message text) is set and the row stays pending; after the last attempt it becomes failed (6.4).",
       "evidence": [
-        "design/db/governance/retention-and-erasure.md (Feedback: DELETE after send)",
+        "design/db/governance/retention-and-erasure.json (Feedback: DELETE after send)",
         "data-access/query-index-map.json R19"
       ]
     },
     "S6-L3-5.3": {
       "title": "Outbox cleanup",
       "status": "done (adapted)",
-      "design": "Sent rows never stay: the relay deletes each row in the same step that records its success, so no 24 h purge is needed. Failed rows stay until they are sent (retention: 'Feedback — until sent'): only the user's Retry (retryFeedback, 6.5) sends them again; there is no automatic discard, because the DB lane's retention record has none — if one is wanted it is a change to design/db/governance/retention-and-erasure.md by the DB lane, not a backend rule. The outbox stays tiny (one person's feedback). Watched: outbox size (pending + failed) and age of the oldest pending row are in the daily metrics_summary line of the local log (CX-S7-1; an in-app view is open item OI-S7-01); a pending row older than 24 h writes a warning event outbox_stale once a day.",
+      "design": "Sent rows never stay: the relay deletes each row in the same step that records its success, so no 24 h purge is needed. Failed rows stay until they are sent (retention: 'Feedback — until sent'): only the user's Retry (retryFeedback, 6.5) sends them again; there is no automatic discard, because the DB lane's retention record has none — if one is wanted it is a change to design/db/governance/retention-and-erasure.json by the DB lane, not a backend rule. The outbox stays tiny (one person's feedback). Watched: outbox size (pending + failed) and age of the oldest pending row are in the daily metrics_summary line of the local log (CX-S7-1; an in-app view is open item OI-S7-01); a pending row older than 24 h writes a warning event outbox_stale once a day.",
       "evidence": [
-        "design/db/governance/retention-and-erasure.md",
+        "design/db/governance/retention-and-erasure.json",
         "api-detail › S4-L5-7.8 local metrics"
       ]
     },
@@ -175,16 +178,16 @@
     "S6-L3-6.1": {
       "title": "Idempotent consumer",
       "status": "done",
-      "design": "Every job handler is idempotent by a database key or state check (async-outline 1.3): midnight run and watchlist expiry — job_run claim (uq_job_run_1); alert rules — ON CONFLICT (uq_alert_1) DO NOTHING; sync merge — writes a change only when a value changed, ratingChange inserted with its instrument_change row; update check — overwrites the single update_check row; feedback relay — re-reads the row under the sender lock and skips a missing (already sent and deleted) row. Correction CX-S4-4: because a sent feedback row is deleted (retention rule), its Idempotency-Key is gone too; a sendFeedback replay after an engine restart (in-memory replay store empty) that arrives after the first copy was sent creates and sends a second copy. Accepted as at-least-once (1.3): the window is the app's own retry within its 30 s timeout across an engine restart, and the effect is a duplicate feedback message. Stage 3 data-access-detail 4.8 and layers-detail 3.14 ('202 from the existing row') are corrected to say this holds while the row is pending or failed.",
+      "design": "Every job handler is idempotent by a database key or state check (async-outline 1.3): midnight run and watchlist expiry — job_run claim (uq_job_run_1); alert rules — ON CONFLICT (uq_alert_1) DO NOTHING; sync merge — writes a change only when a value changed, ratingChange inserted with its instrument_change row; update check — overwrites the single update_check row; feedback relay — re-reads the row under the sender lock and skips a missing (already sent and deleted) row. Correction CX-S4-4: because a sent feedback row is deleted (retention rule), its Idempotency-Key is gone too; a sendFeedback replay after an engine restart (its kept answer older than 24 h, CR-047) that arrives after the first copy was sent creates and sends a second copy. Accepted as at-least-once (1.3): the window is the app's own retry within its 30 s timeout across an engine restart, and the effect is a duplicate feedback message. Stage 3 data-access-detail 4.8 and layers-detail 3.14 ('202 from the existing row') are corrected to say this holds while the row is pending or failed.",
       "evidence": [
         "async-outline › S6-L1-1.3",
-        "design/db/governance/retention-and-erasure.md"
+        "design/db/governance/retention-and-erasure.json"
       ]
     },
     "S6-L3-6.2": {
       "title": "Bounded retries + backoff",
       "status": "done",
-      "design": "Per job type: feedback send — 5 attempts per row (send_attempts), next try at the 15-min tick after a backoff of 15 min × 2^(attempts−1) ± 20 % jitter, then failed; each attempt is exactly one Gmail send call — never retried inside the attempt, because a send is not idempotent (corrected CX-S6-3; integration-detail 3.2); auto-fetch sync — per source data_source.next_retry_at = now + min(24 h, 30 min × 2^(n−1)) ± 20 %, where n = consecutive failures of that source, kept as an in-memory counter in the sync service (no schema column): +1 on each failure, reset to 0 on a successful fetch and at engine start (a restart therefore starts again at 30 min — still bounded by 24 h and by SEC-20); a block (403, CAPTCHA, login page) sets 24 h at once — the same next_retry_at is the circuit breaker of integration-detail 3.3); midnight run — retried at the next engine start or next midnight, attempt_number counts, no limit because each run is a fresh day; update check — next day; alert rules — next trigger; alert e-mail copy — none (at-most-once).",
+      "design": "Per job type: feedback send — 5 attempts per row (send_attempts), next try at the 15-min tick after a backoff of 15 min × 2^(attempts−1) ± 20 % jitter, then failed; each attempt is exactly one Gmail send call — never retried inside the attempt, because a send is not idempotent (corrected CX-S6-3; integration-detail 3.2); auto-fetch sync — per source data_source.next_retry_at = now + min(24 h, 30 min × 2^(n−1)) ± 20 %, where n = consecutive failures of that source, kept as an in-memory counter in the sync service (no schema column): +1 on each failure, reset to 0 on a successful fetch and at engine start (a restart therefore starts again at 30 min — still bounded by 24 h and by SEC-20); a block (403, CAPTCHA, login page) sets 24 h at once — the same next_retry_at is the circuit breaker of integration-detail 3.3); midnight run — retried at the next engine start or next midnight, attempt_number counts, no limit because each run is a fresh day; update check — next day; alert rules — next trigger; alert e-mail copy — none (at-most-once). Reading of the trading days (CR-049): 3 tries for each file, the second after 30 s and the third after 60 s, each ± 20 %; then the reading ends and the next tap begins at that day. A Sync has no try of its own: the shared caller of the websites repeats, and nothing above it.",
       "evidence": [
         "contracts/third_party_contract.json SEC-20",
         "design/db/schema.sql data_source.next_retry_at, feedback_outbox.send_attempts, job_run.attempt_number"
@@ -201,7 +204,7 @@
     "S6-L3-6.4": {
       "title": "Dead-letter queue",
       "status": "done (adapted)",
-      "design": "The dead-letter state is the row itself: feedback_outbox send_status = 'failed', with last_error (≤ 200 chars) and send_attempts. Jobs without rows (alert rules, update check, sync) have no message to park: a failed run writes an error event (job_failed with job type and attempt) and the next trigger starts fresh; a source that keeps failing shows as failed on the sync chip (data_source.last_error_code). Alerting: the failed count is in the daily metrics_summary line of the local log (CX-S7-1; an in-app view is open item OI-S7-01) and a new failed row writes warning event outbox_failed — there is no pager for a phone app; the user can push failed rows with Retry (retryFeedback).",
+      "design": "The dead-letter state is the row itself: feedback_outbox send_status = 'failed', with last_error (≤ 200 chars) and send_attempts. Jobs without rows (alert rules, update check, sync) have no message to park: a failed run writes an error event (job_failed with job type and attempt) and the next trigger starts fresh; a source that keeps failing shows as failed on the sync chip (data_source.last_error_code). Alerting: the failed count is in the daily metrics_summary line of the local log (CX-S7-1; an in-app view is open item OI-S7-01) and a new failed row writes warning event outbox_failed — there is no pager for a phone app; the user can push failed rows with Retry (retryFeedback). Since CR-049 a Sync and a reading that were given up have a row in failed_job (key of the run, tries, fixed code, time; no ISIN). The same key counts its tries on, a good run deletes the rows of its job, and the start of the engine deletes what is older than 30 days. A row never starts a job.",
       "evidence": [
         "design/db/schema.sql feedback_outbox, data_source.last_error_code"
       ]
@@ -217,7 +220,7 @@
     "S6-L3-6.6": {
       "title": "Lease longer than run",
       "status": "not applicable",
-      "design": "No lease or visibility timeout: one consumer (the job thread) takes each job from an in-memory queue, so nothing else can pick it up while it runs. The two database 'claims' are bounded by their key, not a lease: job_run by the day (one row per type + day), the sender lock by the process (released in finally; gone with a crash).",
+      "design": "No lease or visibility timeout: one consumer (the job thread) takes each job from an in-memory queue, so nothing else can pick it up while it runs. The two database 'claims' are bounded by their key, not a lease: job_run by the day (one row per type + day), the sender lock by the process (released in finally; gone with a crash). Correction (CR-049): the jobs that start by a tap run on their own threads and do have a lease in memory (3.5). Its token is the turn of the run: a late step of a run that was given up is refused (LeaseLost), so two runs never go on beside each other. After a stop of the app the turn is gone with the process and the next tap starts at once.",
       "evidence": [
         "design/backend/adr/0005-job-door-database-durability.json"
       ]
@@ -460,7 +463,7 @@
     "S6-L5-11.1": {
       "title": "Async catalog",
       "status": "done",
-      "design": "design/backend/async-jobs/async-catalog.json — the 8 job types with producer, consumer, owner, class, schedule, timeout, retry, idempotency key and a JSON Schema 2020-12 input (schemaVersion 1); the one durable queue (feedback_outbox) with producer and consumer; the state machines of feedback_outbox, job_run and fetch_run (7.2). A table, not AsyncAPI: there are no brokered channels (ADR-BE-0005).",
+      "design": "design/backend/async-jobs/async-catalog.json — the 10 job types with producer, consumer, owner, class, schedule, timeout, retry, idempotency key and a JSON Schema 2020-12 input (schemaVersion 1); the one durable queue (feedback_outbox) with producer and consumer; the state machines of feedback_outbox, job_run and fetch_run (7.2). A table, not AsyncAPI: there are no brokered channels (ADR-BE-0005).",
       "evidence": [
         "design/backend/async-jobs/async-catalog.json"
       ]
@@ -477,7 +480,7 @@
     "S6-L5-11.3": {
       "title": "Review signed",
       "status": "done (PROVISIONAL)",
-      "design": "design/backend/async-jobs/pass2-review.json — reviewers AGY and OpenCode with identical read-only briefs (docs/reviews/be-design/batch07_brief.md), every round with commit, verdicts and findings with their fixes and re-checks; Developer approval PROVISIONAL under the delegation of 2026-12-14.",
+      "design": "design/backend/async-jobs/pass2-review.json — reviewers AGY and OpenCode with identical read-only briefs (docs/reviews/be-design/batch07_brief.json), every round with commit, verdicts and findings with their fixes and re-checks; Developer approval PROVISIONAL under the delegation of 2026-12-14.",
       "evidence": [
         "design/backend/async-jobs/pass2-review.json"
       ]

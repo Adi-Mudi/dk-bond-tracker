@@ -1,7 +1,12 @@
 {
  "id": "context-partners",
  "kind": "context_partner_register",
- "version": "0.2.3+seventeen-websites",
+ "version": "0.2.4",
+ "versionStage": "dev.2",
+ "versionNote": "records-kept-as-json",
+ "title": "Context partners",
+ "status": "in use",
+ "updatedOn": "2026-12-31",
  "date": "2026-12-20",
  "owner": "the Developer",
  "source": "design/architecture/architecture-design.json › context; design/integration/catalog.json (IF-EXT-001…004)",
@@ -20,7 +25,7 @@
    "purpose": "optional: send alert copies and feedback mail from the owner's own Gmail (IF-EXT-004); keep the encrypted backups in the hidden app folder of the owner's Drive (IF-EXT-002, off until its proofs pass, SEC-P7)",
    "criticality": "soft: mail waits in the outbox, a failed backup is tried again; nothing else depends on Google",
    "sla": "Google's public service terms; no contract",
-   "owner_terms": "Google LLC; Google APIs Terms of Service; OAuth app verification as needed; support = Google public status / docs",
+   "owner_terms": "Google LLC; Google APIs Terms of Service; OAuth app verification when Google asks for it; support = Google public status / docs",
    "interface": "HTTPS; OAuth 2.0 authorization code with PKCE in Custom Tabs, redirect to the loopback callback; Gmail API JSON; Drive API v3 (scope drive.appdata); Google quotas (Gmail per-user send limits)",
    "failure": "grant lost → Settings shows not connected; send failures retried by the outbox (5 attempts) then outbox_failed; a failed backup leaves the phone's data untouched and shows on the backup page"
   },
@@ -68,7 +73,7 @@
    "flow": "owner → app",
    "direction": "in",
    "data": "holdings, payments, goals, settings typed by the owner",
-   "class": "internal — the owner's own records (classification.csv: holding, monthly_payment, goal, app_settings); contract x-data-class personal-financial / user-text; confidential for the optional e-mail address",
+   "class": "internal — the owner's own records (classification.json: holding, monthly_payment, goal, app_settings); contract x-data-class personal-financial / user-text; confidential for the optional e-mail address",
    "business": "record and read my bonds",
    "technical": "touch on the phone screen"
   },
@@ -116,7 +121,7 @@
    "flow": "app ↔ Google Drive (backup)",
    "direction": "both",
    "data": "the encrypted backup file (out at a backup, in at a restore), its private properties and checksum",
-   "class": "restricted content, encrypted on the phone before it leaves (design/security/backup-encryption.md)",
+   "class": "restricted content, encrypted on the phone before it leaves (design/security/backup-encryption.json)",
    "business": "do not lose my records with the phone",
    "technical": "HTTPS, Drive API v3, scope drive.appdata; off until the proofs pass"
   },
@@ -161,5 +166,5 @@
    "technical": "adb over USB"
   }
  ],
- "classes": "security design scheme (data_transport_2026_12.classification): public · internal · confidential · restricted; row-level source design/db/governance/classification.csv; field-level x-data-class tags in the contract (0.4.0)."
+ "classes": "security design scheme (data_transport_2026_12.classification): public · internal · confidential · restricted; row-level source design/db/governance/classification.json; field-level x-data-class tags in the contract (0.4.0)."
 }

@@ -3,8 +3,8 @@ import datetime as dt
 import json
 from decimal import Decimal
 
-import httpx
 import pytest
+import web_double
 from backend.src.features.sync.rules import SourceFailed, Subject
 from sources import SAMPLES, ask, engine, reply
 
@@ -146,7 +146,7 @@ def test_FEAT009_facts_of_another_bond_are_refused():
 def test_FEAT009_a_failed_detail_page_fails_the_whole_answer():
     def answer(request):
         if request.url.path.endswith("coupondetail"):
-            return httpx.Response(500)
+            return web_double.Response(500)
         return website("half_yearly")(request)
 
     with pytest.raises(SourceFailed) as failed:

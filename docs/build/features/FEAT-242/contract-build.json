@@ -1,11 +1,13 @@
 {
  "id": "FEAT-242-contract-build",
  "title": "FEAT-242 — contract build checklist",
- "version": "0.2.0+tools-kit-2-5-838",
+ "version": "0.2.1",
+ "versionStage": "dev.6",
+ "versionNote": "owner-without-a-false-signature",
  "status": "answered by Claude (Builder 2) for contract 0.7.0; audits by AGY and Kimi pending",
- "owner": "Claude (tech lead); signed by the Developer",
+ "owner": "Claude (tech lead)",
  "date": "2026-12-29",
- "updatedOn": "2026-12-30",
+ "updatedOn": "2026-12-31",
  "feature": "FEAT-242",
  "scope": "the whole Watchlist work of this branch against feat: FEAT-242 with its parts, FEAT-047 and the database versions 3 to 5",
  "checklist": "tools/workshop-kit/checklists/06_implementation/07_contract-build.json",
@@ -20,8 +22,8 @@
  "work_order_step": "8 (Plan)",
  "rule": "one row per point of the named subtabs, each with a reason; pass, partial (the issue that closes it, or adapted: the project decision it follows), pending (the later step, feature or issue that closes it) or n/a (why it does not apply); a point set once for the project points to the project's answer (AGENTS.md Feature sequence)",
  "counts": {
-  "pass": 219,
-  "partial": 84,
+  "pass": 220,
+  "partial": 83,
   "n/a": 30,
   "pending": 4
  },
@@ -73,9 +75,9 @@
    "title": "FEATURE REACHED STEP 3",
    "status": "partial",
    "evidence": [
-    "docs/specs/FEAT-242.md#in review since",
-    "docs/specs/FEAT-240.md#in review since",
-    "docs/specs/FEAT-237.md#in review since"
+    "docs/specs/FEAT-242.json#in review since",
+    "docs/specs/FEAT-240.json#in review since",
+    "docs/specs/FEAT-237.json#in review since"
    ],
    "note": "the three specs are In review with their results, PROVISIONAL; contract and code were built before a verdict, which waits for the audit — Full testing step"
   },
@@ -106,9 +108,9 @@
    "title": "FOUR LEVELS IN ORDER",
    "status": "pass",
    "evidence": [
-    "docs/specs/FEAT-242.md#Four-layer outline",
-    "docs/specs/FEAT-240.md#Four-layer outline",
-    "docs/specs/FEAT-237.md#Four-layer outline"
+    "docs/specs/FEAT-242.json#Four-layer outline",
+    "docs/specs/FEAT-240.json#Four-layer outline",
+    "docs/specs/FEAT-237.json#Four-layer outline"
    ],
    "note": "§11 of each spec goes from the screen and the call down to the table"
   },
@@ -118,7 +120,7 @@
    "title": "LEVEL 1 FIRST",
    "status": "pass",
    "evidence": [
-    "docs/specs/FEAT-242.md#Changes of the contract",
+    "docs/specs/FEAT-242.json#Changes of the contract",
     "contracts/changelog.json"
    ],
    "note": "the change of the contract is written before the layers below it"
@@ -390,7 +392,7 @@
    "title": "CODE BEFORE CONTRACT",
    "status": "partial",
    "evidence": [
-    "docs/specs/FEAT-242.md",
+    "docs/specs/FEAT-242.json",
     "contracts/changelog.json"
    ],
    "note": "contract and code came together on this branch; nothing is merged into feat before the audits — Full testing step"
@@ -443,7 +445,7 @@
    "title": "CODE-FIRST SPEC",
    "status": "pass",
    "evidence": [
-    "docs/specs/FEAT-242.md#Changes of the contract"
+    "docs/specs/FEAT-242.json#Changes of the contract"
    ],
    "note": "avoided: the answers were written in the specs first; the engine is checked against the contract, not the other way round"
   },
@@ -493,8 +495,8 @@
    "title": "FEATURE SPEC APPROVED",
    "status": "partial",
    "evidence": [
-    "docs/specs/FEAT-242.md#Acceptance criteria",
-    "docs/planning/watchlist-final-page.md"
+    "docs/specs/FEAT-242.json#Acceptance criteria",
+    "docs/planning/watchlist-final-page.json"
    ],
    "note": "criteria in Given / When / Then are there for every part; the approval is open, see Overview 1.5 — Full testing step"
   },
@@ -515,8 +517,8 @@
    "title": "FEATURE AND USER STATED",
    "status": "pass",
    "evidence": [
-    "docs/planning/feature-inventory.csv#FEAT-242",
-    "docs/planning/feature-inventory.csv#FEAT-047"
+    "docs/planning/feature-inventory.json#FEAT-242",
+    "docs/planning/feature-inventory.json#FEAT-047"
    ],
    "note": "each part has its sentence in the inventory"
   },
@@ -546,7 +548,7 @@
    "title": "THE CHOSEN STYLE AND REASON ARE RECORDED IN THE FEATURE INVENTORY BEFORE ANY CONTRACT FILE IS CREATED",
    "status": "partial",
    "evidence": [
-    "docs/planning/feature-inventory.csv",
+    "docs/planning/feature-inventory.json",
     "contracts/api_style_selection.json"
    ],
    "note": "adapted: style chosen once for the whole app (REST); not repeated per row of the inventory"
@@ -570,7 +572,7 @@
    "title": "ENTITIES AND RULES MATCH THE DOMAIN MODEL",
    "status": "pass",
    "evidence": [
-    "docs/planning/glossary.csv#Liquidity",
+    "docs/planning/glossary.json#Liquidity",
     "design/db/conceptual/glossary.json"
    ],
    "note": "the new words (liquidity, trading day, months left, own value) stand in the glossary"
@@ -612,8 +614,8 @@
    "title": "READABLE CONTRACT IS WRITTEN BEFORE THE SPEC FILE IS GENERATED",
    "status": "pass",
    "evidence": [
-    "docs/specs/FEAT-242.md#Changes of the contract",
-    "docs/specs/FEAT-240.md#Changes of the contract"
+    "docs/specs/FEAT-242.json#Changes of the contract",
+    "docs/specs/FEAT-240.json#Changes of the contract"
    ],
    "note": "the readable form stands in §11 of the specs"
   },
@@ -633,7 +635,7 @@
    "title": "READABLE CONTRACT AND SPEC FILE SAY THE SAME THING",
    "status": "partial",
    "evidence": [
-    "docs/specs/FEAT-242.md#Changes of the contract",
+    "docs/specs/FEAT-242.json#Changes of the contract",
     "contracts/openapi.yaml"
    ],
    "note": "getWatchMonths, getLiquidity, setWatchSort and markChangesSeen are described in the Watchlist plans, not in a Level 1 table; nobody compared field by field — Full testing step"
@@ -742,7 +744,7 @@
    "status": "pass",
    "evidence": [
     "contracts/schemas/bond.json",
-    "docs/planning/glossary.csv"
+    "docs/planning/glossary.json"
    ],
    "note": "names compared for the new fields: ownValues, monthsLeft, liquidity, changed values"
   },
@@ -1166,7 +1168,7 @@
    "title": "OFFLINE SYNC RULE",
    "status": "pass",
    "evidence": [
-    "docs/specs/FEAT-242.md",
+    "docs/specs/FEAT-242.json",
     "apps/backend/tests/test_feat021_save.py#test_FEAT021_XC6_TC13_no_website_answers_and_the_bond_can_still_be_saved"
    ],
    "note": "the engine is on the phone: save, edit and remove work without internet; Fetch and Sync say No internet"
@@ -1177,8 +1179,8 @@
    "title": "MULTI-STEP FLOWS DESCRIBED",
    "status": "partial",
    "evidence": [
-    "docs/planning/watchlist-details.md",
-    "docs/specs/FEAT-242.md#Flow diagram"
+    "docs/planning/watchlist-details.json",
+    "docs/specs/FEAT-242.json#Flow diagram"
    ],
    "note": "fetch, wait, save and Sync are described in words and diagrams, not as an Arazzo file — issue 504"
   },
@@ -1720,11 +1722,11 @@
    "subtab": "Level 2 · Controller ↔ Service",
    "id": "5.12",
    "title": "IDEMPOTENCY STORE STATED",
-   "status": "partial",
+   "status": "pass",
    "evidence": [
     "apps/backend/src/shared/http/writes.py#Replays"
    ],
-   "note": "adapted: 500 answers for 24 hours in memory; after a restart the database rules still stop a double entry (FEAT-118)"
+   "note": "every answer for 24 hours in the table saved_answer, stored in the transaction of the write (CR-047, FEAT-118)"
   },
   {
    "subtab": "Level 2 · Controller ↔ Service",
@@ -1764,7 +1766,7 @@
    "status": "pass",
    "evidence": [
     "apps/backend/src/features/watchlist/service.py",
-    "docs/planning/watchlist-details.md"
+    "docs/planning/watchlist-details.json"
    ],
    "note": "an old version is given back as 412, nothing tries again by itself"
   },
@@ -2173,7 +2175,7 @@
    "title": "SCOPE FILTERS IN ONE PLACE",
    "status": "pass",
    "evidence": [
-    "apps/backend/src/features/watchlist/repository.py#owner"
+    "apps/backend/src/features/watchlist/repository.py#WATCHED"
    ],
    "note": "the entries are read for the one owner; Remove deletes the row, there is no hidden deleted row"
   },
@@ -2226,7 +2228,7 @@
    "status": "partial",
    "evidence": [
     "apps/backend/src/features/sync/repository.py",
-    "docs/specs/FEAT-237.md#200 old look-ups"
+    "docs/specs/FEAT-237.json#200 old look-ups"
    ],
    "note": "the clean-up goes bond by bond without a batch size; 200 bonds were measured in 3.1 s and accepted — issue 504"
   },
@@ -2429,7 +2431,7 @@
    "title": "SCHEMA LOCK BASELINE CURRENT",
    "status": "pass",
    "evidence": [
-    "design/db/locks/06_physical_pass1_lock.md",
+    "design/db/locks/06_physical_pass1_lock.json",
     "design/db/erd/physical_erd.json"
    ],
    "note": "the lock stands at version 5, the drawing equals the changelog (GitHub run 52365740540)"
@@ -2440,8 +2442,8 @@
    "title": "TABLES READ OR WRITTEN LISTED",
    "status": "pass",
    "evidence": [
-    "design/db/coverage/crud-matrix.csv#FEAT-242",
-    "design/db/coverage/crud-matrix.csv#FEAT-047"
+    "design/db/coverage/crud-matrix.json#FEAT-242",
+    "design/db/coverage/crud-matrix.json#FEAT-047"
    ],
    "note": "the matrix names the tables each part reads and writes"
   },
@@ -2493,7 +2495,7 @@
    "title": "CONTRACT COVERS EXACTLY ONE FEATURE",
    "status": "partial",
    "evidence": [
-    "design/db/coverage/crud-matrix.csv"
+    "design/db/coverage/crud-matrix.json"
    ],
    "note": "adapted: the tables serve many features"
   },
@@ -2534,7 +2536,7 @@
    "title": "THE MIGRATION FILE STATES WHETHER IT CAN BE REVERSED, AND HOW",
    "status": "partial",
    "evidence": [
-    "design/db/migration-plan.md"
+    "design/db/migration-plan.json"
    ],
    "note": "adapted: versions only go forward; the plan says it once for all changesets"
   },
@@ -2555,7 +2557,7 @@
    "title": "THE FINISHED CONTRACT COVERS EXACTLY ONE FEATURE",
    "status": "partial",
    "evidence": [
-    "design/db/coverage/crud-matrix.csv"
+    "design/db/coverage/crud-matrix.json"
    ],
    "note": "adapted: as 2.6"
   },
@@ -2689,7 +2691,7 @@
    "title": "EXPAND-CONTRACT FOR BREAKING CHANGES",
    "status": "pass",
    "evidence": [
-    "docs/specs/FEAT-237.md#Expand and contract"
+    "docs/specs/FEAT-237.json#Expand and contract"
    ],
    "note": "the old rating columns stay until a later version"
   },
@@ -2699,7 +2701,7 @@
    "title": "LOCK-SAFE DDL",
    "status": "n/a",
    "evidence": [
-    "design/db/migration-plan.md"
+    "design/db/migration-plan.json"
    ],
    "note": "nobody reads the file during the upgrade"
   },
@@ -2729,8 +2731,8 @@
    "title": "DATA CLASS PER NEW COLUMN",
    "status": "pass",
    "evidence": [
-    "design/db/governance/classification.csv",
-    "design/db/dictionary.md"
+    "design/db/governance/classification.json",
+    "design/db/dictionary.json"
    ],
    "note": "the new tables and columns have their class"
   },
@@ -2741,7 +2743,7 @@
    "status": "pass",
    "evidence": [
     "design/db/erd/physical_erd.json",
-    "design/db/dictionary.md#market_day"
+    "design/db/dictionary.json#market_day"
    ],
    "note": "changed in the same commits; the last word was added in 8947890c"
   },
@@ -2792,7 +2794,7 @@
    "title": "RETENTION FOR NEW DATA",
    "status": "pass",
    "evidence": [
-    "design/db/dictionary.md#30 trading days",
+    "design/db/dictionary.json#30 trading days",
     "apps/backend/tests/test_feat248_market_days.py#test_FEAT248_AC1_TC1_a_first_reading_takes_30_days_the_newest_first"
    ],
    "note": "only the latest 30 trading days are kept; ratings go with their bond"
@@ -2833,7 +2835,7 @@
    "title": "RUNTIME USER LEAST PRIVILEGE",
    "status": "n/a",
    "evidence": [
-    "design/db/migration-plan.md"
+    "design/db/migration-plan.json"
    ],
    "note": "SQLite has no database users"
   },
@@ -2855,7 +2857,7 @@
    "title": "NEW CONSTRAINTS VALIDATED SEPARATELY",
    "status": "n/a",
    "evidence": [
-    "docs/specs/FEAT-237.md#Stored-data volume"
+    "docs/specs/FEAT-237.json#Stored-data volume"
    ],
    "note": "no table comes near 1,000,000 rows"
   },
@@ -3311,7 +3313,7 @@
    "title": "LATENCY BUDGET PER OPERATION",
    "status": "partial",
    "evidence": [
-    "docs/specs/FEAT-237.md#p95 252.6 ms"
+    "docs/specs/FEAT-237.json#p95 252.6 ms"
    ],
    "note": "storing a Fetch was measured on the phone (252.6 ms, limit 300); getBonds, Save and Details have no measured time — Full testing step"
   },
@@ -3391,7 +3393,7 @@
    "title": "RTM UPDATED",
    "status": "pending",
    "evidence": [
-    "docs/planning/traceability-matrix.csv"
+    "docs/planning/traceability-matrix.json"
    ],
    "note": "the rows get the contract version and test ids at the Complete step"
   },

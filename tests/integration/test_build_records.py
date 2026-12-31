@@ -1,5 +1,4 @@
 """The build record checker must catch planted mistakes (first set: review round 3 of implementation step 1)."""
-import csv
 import json
 import os
 import shutil
@@ -9,6 +8,9 @@ import tempfile
 import unittest
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
+sys.path.insert(0, os.path.join(ROOT, "tools", "records"))
+import record_text as rt  # noqa: E402 - the folder stands in the path only now
+
 CHECK = os.path.join(ROOT, "tools", "build-plan", "check_build_records.py")
 PLAN, GATE = "docs/build/build-plan.json", "docs/build/step1-gate.json"
 STATUS, ORDER, SPIKE = "docs/build/step1-checklist-status.json", "docs/build/feature-order.json", "docs/stack/engine-spike.json"
@@ -178,15 +180,14 @@ class BuildRecords(unittest.TestCase):
         os.unlink(planning)
         os.mkdir(planning)
         for n in os.listdir(source):
-            if n != "feature-inventory.csv":
+            if n != "feature-inventory.json":
                 os.symlink(os.path.join(source, n), os.path.join(planning, n))
-        with open(os.path.join(source, "feature-inventory.csv"), encoding="utf-8", newline="") as f:
-            rows = list(csv.DictReader(f))
-        rows[0]["Depends On"], rows[1]["Depends On"] = rows[1]["Feature ID"], rows[0]["Feature ID"]
-        with open(os.path.join(planning, "feature-inventory.csv"), "w", encoding="utf-8", newline="") as f:
-            w = csv.DictWriter(f, rows[0].keys())
-            w.writeheader()
-            w.writerows(rows)
+        book = rt.load(os.path.join(source, "feature-inventory.json"))
+        number, needs = book["columns"].index("Feature ID"), book["columns"].index("Depends On")
+        first, second = book["rows"][:2]
+        first[needs], second[needs] = second[number], first[number]
+        with open(os.path.join(planning, "feature-inventory.json"), "w", encoding="utf-8") as f:
+            f.write(rt.dump(book))
         self.assertIn("dependency circle", self.check()[1])
 
     def test_new_markdown_record_is_caught(self):

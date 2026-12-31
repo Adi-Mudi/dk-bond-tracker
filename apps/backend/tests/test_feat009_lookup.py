@@ -1,9 +1,9 @@
-"""FEAT-009 ISIN lookup + Fetch — the engine half of the acceptance tests (docs/specs/FEAT-009.md §8).
+"""FEAT-009 ISIN lookup + Fetch — the engine half of the acceptance tests (docs/specs/FEAT-009.json §8).
 
 Written first (kit step 7.4), before the engine had the lookupIsin route. These cases follow ONE website, NSDL, from the
 request to the answer: the other sixteen are switched off here. test_feat009_combine.py tests the seventeen together.
 
-The fake sources are an httpx.MockTransport handed to build(); nothing leaves the computer. The screen half of the
+The fake sources are an web_double.MockTransport handed to build(); nothing leaves the computer. The screen half of the
 cases (the app's states, chips, field message, wait message, one lookup at a time, the 401 resend) is in
 apps/frontend/test/features/watchlist/feat009_fetch_test.dart.
 """
@@ -18,8 +18,8 @@ from contextlib import contextmanager
 from dataclasses import replace
 from pathlib import Path
 
-import httpx
 import pytest
+import web_double
 import yaml
 
 ROOT = Path(__file__).resolve().parents[3]
@@ -70,15 +70,15 @@ class Sources:
     """A fake of the public sources: answers by ISIN and counts every call."""
 
     def __init__(self, answer=None):
-        self.calls: list[httpx.Request] = []
+        self.calls: list[web_double.Request] = []
         self.answer = answer or self.saved
 
-    def saved(self, request: httpx.Request) -> httpx.Response:
+    def saved(self, request: web_double.Request) -> web_double.Response:
         if request.url.params.get("isin", request.url.params.get("search", "")).upper().find(FOUND) >= 0:
-            return httpx.Response(200, content=FIXTURE.read_bytes(), headers={"Content-Type": "application/json"})
-        return httpx.Response(200, json={"data": [], "count": "0", "status_code": 200})
+            return web_double.Response(200, content=FIXTURE.read_bytes(), headers={"Content-Type": "application/json"})
+        return web_double.Response(200, json={"data": [], "count": "0", "status_code": 200})
 
-    def __call__(self, request: httpx.Request) -> httpx.Response:
+    def __call__(self, request: web_double.Request) -> web_double.Response:
         self.calls.append(request)
         return self.answer(request)
 
@@ -90,7 +90,7 @@ def started(folder):
     app = build(
         Settings.from_env({"DKBT_DATA_DIR": str(folder)}),
         CHANGELOG,
-        transport=httpx.MockTransport(sources),
+        transport=web_double.MockTransport(sources),
     )
     nonce = (folder / "run/nonce").read_text()
     try:
@@ -166,7 +166,7 @@ def test_FEAT009_AC2_TC4_not_found(engine):
 
 def test_FEAT009_AC3_TC6_no_network_is_502(engine):
     client, headers, sources, folder = engine
-    sources.answer = lambda request: (_ for _ in ()).throw(httpx.ConnectError("no network", request=request))
+    sources.answer = lambda request: (_ for _ in ()).throw(web_double.ConnectError("no network", request=request))
     answer = lookup(client, headers, FOUND)
     assert answer.status_code == 502
     assert answer.get_json()["code"] == "fetchFailed"
@@ -175,14 +175,14 @@ def test_FEAT009_AC3_TC6_no_network_is_502(engine):
 
 def test_FEAT009_AC3_edge4_502_three_times_is_502(engine):
     client, headers, sources, _ = engine
-    sources.answer = lambda request: httpx.Response(502)
+    sources.answer = lambda request: web_double.Response(502)
     assert lookup(client, headers, FOUND).status_code == 502
     assert len(sources.calls) == 3
 
 
 def test_FEAT009_AC3_TC8_a_source_500_is_not_retried(engine):
     client, headers, sources, _ = engine
-    sources.answer = lambda request: httpx.Response(500)
+    sources.answer = lambda request: web_double.Response(500)
     assert lookup(client, headers, FOUND).status_code == 502
     assert len(sources.calls) == 1  # 500 is not retried (integration-detail 3.11)
 
@@ -192,7 +192,7 @@ def test_FEAT009_AC3_TC7_the_deadline_ends_a_late_source(engine, monkeypatch):
 
     monkeypatch.setattr(gateway, "DEADLINE_S", 1.0)
     client, headers, sources, _ = engine
-    sources.answer = lambda request: (time.sleep(2.5), httpx.Response(200, content=FIXTURE.read_bytes()))[1]
+    sources.answer = lambda request: (time.sleep(2.5), web_double.Response(200, content=FIXTURE.read_bytes()))[1]
     started = time.monotonic()
     answer = lookup(client, headers, FOUND)
     assert answer.status_code == 502
@@ -201,7 +201,7 @@ def test_FEAT009_AC3_TC7_the_deadline_ends_a_late_source(engine, monkeypatch):
 
 def test_FEAT009_AC4_TC9_retry_after_offline_finds_the_bond(engine):
     client, headers, sources, folder = engine
-    sources.answer = lambda request: httpx.Response(503)
+    sources.answer = lambda request: web_double.Response(503)
     assert lookup(client, headers, FOUND).status_code == 502
     sources.answer = sources.saved
     assert lookup(client, headers, FOUND).get_json()["state"] == "found"
@@ -213,7 +213,7 @@ def test_FEAT009_XC3_TC24_a_page_over_the_size_cap_shows_nothing(engine):
 
     client, headers, sources, _ = engine
     big = b'{"data":[],"count":"0","pad":"' + b"x" * gateway.MAX_BYTES + b'"}'
-    sources.answer = lambda request: httpx.Response(200, content=big, headers={"Content-Type": "application/json"})
+    sources.answer = lambda request: web_double.Response(200, content=big, headers={"Content-Type": "application/json"})
     answer = lookup(client, headers, FOUND)
     assert answer.status_code == 502
     assert "WELSPUN" not in answer.get_data(as_text=True)
@@ -221,14 +221,14 @@ def test_FEAT009_XC3_TC24_a_page_over_the_size_cap_shows_nothing(engine):
 
 def test_FEAT009_XC3_edge7_a_page_of_another_shape_is_502(engine):
     client, headers, sources, _ = engine
-    sources.answer = lambda request: httpx.Response(200, json={"rows": "changed"})
+    sources.answer = lambda request: web_double.Response(200, json={"rows": "changed"})
     assert lookup(client, headers, FOUND).status_code == 502
     assert len(sources.calls) == 1  # a parse failure is not retried (integration-detail 3.11)
 
 
 def test_FEAT009_XC4_TC25_the_problem_never_names_the_isin_or_the_host(engine):
     client, headers, sources, _ = engine
-    sources.answer = lambda request: httpx.Response(504)
+    sources.answer = lambda request: web_double.Response(504)
     text = lookup(client, headers, FOUND).get_data(as_text=True)
     assert FOUND not in text and "nsdl" not in text.lower()
 
@@ -344,7 +344,7 @@ def test_FEAT009_XC14_TC34_the_answer_never_waits_past_the_deadline(engine, monk
     note_time(monkeypatch, service.Round, "run", spent)
     note_time(monkeypatch, storing.FetchStore, "keep_run", spent)
     client, headers, sources, _ = engine
-    sources.answer = lambda request: (time.sleep(1.0), httpx.Response(502))[1]
+    sources.answer = lambda request: (time.sleep(1.0), web_double.Response(502))[1]
     with ticking() as gap:
         for number in range(20):
             gap[0], started, worked = 0.0, time.monotonic(), time.process_time()
@@ -367,7 +367,7 @@ def test_FEAT009_AC7_edge16_the_31st_lookup_in_a_minute_waits(engine):
 
 def test_FEAT009_AC7_a_source_429_passes_its_wait_to_the_app(engine):
     client, headers, sources, _ = engine
-    sources.answer = lambda request: httpx.Response(429, headers={"Retry-After": "45"})
+    sources.answer = lambda request: web_double.Response(429, headers={"Retry-After": "45"})
     answer = lookup(client, headers, FOUND)
     assert answer.status_code == 429
     assert int(answer.headers["Retry-After"]) == 45  # 45 s does not fit the 30 s deadline, so it fails fast (3.4)
@@ -438,7 +438,7 @@ def test_FEAT009_XC3_a_gzip_page_over_the_cap_after_decoding_is_502(engine):
     client, headers, sources, _ = engine
     bomb = gzip.compress(b'{"data":[],"count":"0","pad":"' + b"0" * (gateway.MAX_BYTES + 1) + b'"}')
     assert len(bomb) < gateway.MAX_BYTES
-    sources.answer = lambda request: httpx.Response(
+    sources.answer = lambda request: web_double.Response(
         200, content=bomb, headers={"Content-Type": "application/json", "Content-Encoding": "gzip"}
     )
     assert lookup(client, headers, FOUND).status_code == 502
@@ -446,7 +446,7 @@ def test_FEAT009_XC3_a_gzip_page_over_the_cap_after_decoding_is_502(engine):
 
 def test_FEAT009_XC3_a_block_page_of_another_type_is_502(engine):
     client, headers, sources, folder = engine
-    sources.answer = lambda request: httpx.Response(
+    sources.answer = lambda request: web_double.Response(
         200, content=b"<html>Access denied</html>", headers={"Content-Type": "text/html"}
     )
     assert lookup(client, headers, FOUND).status_code == 502
@@ -456,7 +456,7 @@ def test_FEAT009_XC3_a_block_page_of_another_type_is_502(engine):
 @pytest.mark.parametrize("target", ["http://www.nsdl.com/web/api/v1/participant/search", "https://example.org/steal"])
 def test_FEAT009_XC5_a_redirect_outside_the_allow_list_is_not_followed(engine, target):
     client, headers, sources, folder = engine
-    sources.answer = lambda request: httpx.Response(302, headers={"Location": target})
+    sources.answer = lambda request: web_double.Response(302, headers={"Location": target})
     assert lookup(client, headers, FOUND).status_code == 502
     assert len(sources.calls) == 1  # the redirect target is never called
     assert events(folder, "source_blocked")
@@ -467,7 +467,7 @@ def test_FEAT009_XC5_more_than_three_redirects_are_not_followed(engine):
 
     def answer(request):
         n = len(sources.calls)
-        return httpx.Response(302, headers={"Location": f"{request.url.copy_with(query=None)}?hop={n}"})
+        return web_double.Response(302, headers={"Location": f"{request.url.copy_with(query=None)}?hop={n}"})
 
     sources.answer = answer
     assert lookup(client, headers, FOUND).status_code == 502
@@ -486,14 +486,14 @@ def test_FEAT009_XC6_a_wrong_nonce_is_401_with_the_scheme(engine):
 @pytest.mark.parametrize("status", [400, 401, 403, 404, 410, 418])
 def test_FEAT009_AC3_a_source_answer_that_is_never_retried(engine, status):
     client, headers, sources, _ = engine
-    sources.answer = lambda request: httpx.Response(status)
+    sources.answer = lambda request: web_double.Response(status)
     assert lookup(client, headers, FOUND).status_code == 502
     assert len(sources.calls) == 1  # integration-detail 3.11
 
 
 def test_FEAT009_AC7_a_source_429_without_retry_after_waits_60_seconds(engine):
     client, headers, sources, _ = engine
-    sources.answer = lambda request: httpx.Response(429)
+    sources.answer = lambda request: web_double.Response(429)
     answer = lookup(client, headers, FOUND)
     assert answer.status_code == 429
     assert int(answer.headers["Retry-After"]) == 60  # DS-05 cooldown
@@ -501,7 +501,7 @@ def test_FEAT009_AC7_a_source_429_without_retry_after_waits_60_seconds(engine):
 
 def test_FEAT009_AC7_a_wait_over_24_hours_is_a_24_hour_block(engine):
     client, headers, sources, _ = engine
-    sources.answer = lambda request: httpx.Response(429, headers={"Retry-After": str(3 * 86400)})
+    sources.answer = lambda request: web_double.Response(429, headers={"Retry-After": str(3 * 86400)})
     answer = lookup(client, headers, FOUND)
     assert answer.status_code == 429
     assert int(answer.headers["Retry-After"]) == 86400  # capped at 24 h, longer is a block (3.4, 7.6)
@@ -510,7 +510,7 @@ def test_FEAT009_AC7_a_wait_over_24_hours_is_a_24_hour_block(engine):
 def test_FEAT009_contract_headers(engine):
     client, headers, sources, _ = engine
     assert lookup(client, headers, FOUND).headers["Cache-Control"] == "no-store"
-    sources.answer = lambda request: httpx.Response(429, headers={"Retry-After": "45"})
+    sources.answer = lambda request: web_double.Response(429, headers={"Retry-After": "45"})
     answer = lookup(client, headers, FOUND)
     assert {"Retry-After", "RateLimit-Policy", "RateLimit"} <= set(answer.headers.keys())
 
@@ -520,7 +520,7 @@ def test_FEAT009_edge10_empty_and_absent_source_values_are_null(engine):
     client, headers, sources, _ = engine
     record = json.loads(FIXTURE.read_text(encoding="utf-8"))
     record["data"][0].update({"credit_rating": None, "coupon_rate": "", "face_value": "100"})
-    sources.answer = lambda request: httpx.Response(200, json=record)
+    sources.answer = lambda request: web_double.Response(200, json=record)
     body = lookup(client, headers, FOUND).get_json()
     assert (body["rating"], body["agency"], body["couponPercent"]) == (None, None, None)
     assert body["faceValue"] == {"amountMinor": 10000, "currency": "INR"}
@@ -530,7 +530,7 @@ def test_FEAT009_edge11_a_29_february_maturity(engine):
     client, headers, sources, _ = engine
     record = json.loads(FIXTURE.read_text(encoding="utf-8"))
     record["data"][0]["isin_description__value"] = '"WELSPUN AUNTA-SIMARIA PROJECT PRIVATE LIMITED OCD 29FB28 FVRS100"'
-    sources.answer = lambda request: httpx.Response(200, json=record)
+    sources.answer = lambda request: web_double.Response(200, json=record)
     assert lookup(client, headers, FOUND).get_json()["maturityDate"] == "2028-02-29"
 
 
@@ -538,7 +538,7 @@ def test_FEAT009_AC8_TC20_a_restarted_engine_refuses_the_old_nonce_then_answers(
     """The engine half of TC-20: a new start writes a new nonce; the old one gets 401, the new one 200."""
     client, old, sources, folder = engine
     restarted = build(
-        Settings.from_env({"DKBT_DATA_DIR": str(folder)}), CHANGELOG, transport=httpx.MockTransport(sources)
+        Settings.from_env({"DKBT_DATA_DIR": str(folder)}), CHANGELOG, transport=web_double.MockTransport(sources)
     ).test_client()
     new = {"X-DKBT-Nonce": (folder / "run/nonce").read_text()}
     assert new != old
@@ -552,9 +552,9 @@ def test_FEAT009_AC7_a_short_source_wait_is_waited_out(engine, quick_waits):
     """A source 429 whose Retry-After fits the deadline is waited out and asked once more (3.4)."""
     client, headers, sources, _ = engine
     sources.answer = lambda request: (
-        httpx.Response(429, headers={"Retry-After": "2"})
+        web_double.Response(429, headers={"Retry-After": "2"})
         if len(sources.calls) == 1
-        else httpx.Response(200, content=FIXTURE.read_bytes(), headers={"Content-Type": "application/json"})
+        else web_double.Response(200, content=FIXTURE.read_bytes(), headers={"Content-Type": "application/json"})
     )
     assert lookup(client, headers, FOUND).get_json()["state"] == "found"
     assert 2 in quick_waits

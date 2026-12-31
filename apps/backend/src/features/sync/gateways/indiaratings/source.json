@@ -13,9 +13,12 @@
     "Referer": "https://www.indiaratings.co.in/"
   },
   "requests_per_minute": 30,
+  "parallel": 1,
+  "waits_s": {"connect": 5, "retry": 2, "unknown": 60, "blocked": 86400},
   "pages": {
     "search": {
       "kind": "json",
+      "read_timeout_s": 10,
       "path": "/home/GetSearch",
       "query": {
         "searchKey": "{company}"
@@ -23,6 +26,7 @@
     },
     "releases": {
       "kind": "json",
+      "read_timeout_s": 10,
       "path": "/home/GetIssuerPressReleases",
       "query": {
         "issuerId": "{issuer}"

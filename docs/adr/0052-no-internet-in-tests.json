@@ -1,0 +1,130 @@
+{
+ "id": "ADR-0052",
+ "title": "Stack: no internet in the tests",
+ "version": "0.2.0",
+ "versionStage": "dev.2",
+ "versionNote": "owner-without-a-false-signature",
+ "owner": "Claude (tech lead)",
+ "updatedOn": "2026-12-31",
+ "format": "MADR 4.0 fields in JSON",
+ "status": "superseded by docs/adr/0062-own-code-in-place-of-four-parts.json (2026-12-31)",
+ "superseded_because": "one person keeps pytest-socket, and our own guard in conftest.py closes the same ways out",
+ "date": "2026-12-31",
+ "decision_makers": "Claude (tech lead), delegated 2026-12-17",
+ "consulted": "nobody before the decision",
+ "register_component": "ST-29",
+ "requirements": [
+  "DC-010",
+  "NFR-MNT-001"
+ ],
+ "needs": {
+  "platforms": "Linux on GitHub and on the computer; never in the app",
+  "offline": "not needed: it runs before a release, not on the phone",
+  "size": "0 MB of the app",
+  "speed": "its job ends within the time limit of its workflow; one pull request within 15 minutes (NFR-MNT-004)"
+ },
+ "what_we_already_have": "pytest can replace a function; a forgotten one would still go out",
+ "decision_outcome": "pytest-socket 0.8.1",
+ "reason": "one option closes every way out, so no test can call a real bond website",
+ "considered_options": [
+  {
+   "option": "pytest-socket 0.8.1",
+   "scores": {
+    "fit": 5,
+    "security": 4,
+    "upkeep": 3,
+    "simple": 5,
+    "exit": 5
+   },
+   "total": 4.35,
+   "result": "chosen",
+   "way_of_calling": {
+    "mark": 5,
+    "line": "one option closes all"
+   },
+   "marks": {
+    "docs": 3,
+    "quality": 5,
+    "answers": 5,
+    "security": 5,
+    "people": 2,
+    "rhythm": 5,
+    "size": 3,
+    "exit": 5,
+    "fit": 5,
+    "known": 5
+   },
+   "packages": [
+    {
+     "name": "pytest-socket",
+     "version": "0.8.1",
+     "page": "https://github.com/miketheman/pytest-socket",
+     "maker": "PyPI: miketheman",
+     "safety_score": 7.9,
+     "brings": 6
+    }
+   ]
+  },
+  {
+   "option": "own preparation in conftest.py",
+   "scores": {
+    "fit": 3,
+    "security": 3,
+    "upkeep": 3,
+    "simple": 3,
+    "exit": 5
+   },
+   "total": 3.2,
+   "result": "rejected: lower total",
+   "way_of_calling": {
+    "mark": 3,
+    "line": "our own code around the sockets"
+   },
+   "no_public_facts": "our own code: no maker, no package"
+  },
+  {
+   "option": "pytest-recording 0.15.0",
+   "scores": {
+    "fit": 2,
+    "security": 3,
+    "upkeep": 3,
+    "simple": 3,
+    "exit": 4
+   },
+   "total": 2.8,
+   "result": "rejected: lower total",
+   "way_of_calling": {
+    "mark": 3,
+    "line": "keeps answers of real websites as files"
+   },
+   "marks": {
+    "docs": 1,
+    "quality": 5,
+    "answers": 5,
+    "security": 4,
+    "people": 3,
+    "rhythm": 5,
+    "size": 3,
+    "exit": 4,
+    "fit": 2,
+    "known": 3
+   },
+   "packages": [
+    {
+     "name": "pytest-recording",
+     "version": "0.15.0",
+     "page": "https://github.com/kiwicom/pytest-recording",
+     "maker": "PyPI: Stranger6667",
+     "safety_score": 6.4,
+     "brings": 8
+    }
+   ]
+  }
+ ],
+ "sensitivity": "the choice stays the same when any weight moves by 10 points",
+ "measured": "not in the app, so it has no size and no start time there; its real use runs in our work on GitHub or in the design",
+ "accepted_risk": "one person keeps it: accepted, because it is small, never in the app, and one day replaces it",
+ "exit_plan": "cost of a change: 5 of 5 (5 = cheap); then the next option of this list",
+ "revisit_when": "closed by its makers, a weakness without repair, or a way out that it does not close",
+ "matrix": "docs/stack/decision-matrix.json"
+}

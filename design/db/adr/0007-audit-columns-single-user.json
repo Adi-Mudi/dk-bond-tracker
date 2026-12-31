@@ -1,0 +1,32 @@
+{
+ "$schema": "tools/records/document.schema.json",
+ "id": "db-adr-0007-audit-columns-single-user",
+ "title": "ADR-0007 — Audit columns for a single-user store",
+ "version": "1.0.0",
+ "versionStage": "dev.2",
+ "versionNote": "owner-without-a-false-signature",
+ "status": "in use",
+ "owner": "Claude (tech lead)",
+ "updatedOn": "2026-12-31",
+ "blocks": [
+  {"heading": "ADR-0007 — Audit columns for a single-user store", "level": 1},
+  {"points": [
+   "Status: **accepted** · Date: 2026-12-10 (checklist batch 2) · Decider: Developer (data owner) · Proposed by: db-claude lane"
+  ]},
+  {"heading": "Context", "level": 2},
+  {"text": "The checklist's audit-column standard is `created_at`, `created_by`, `updated_at`, `updated_by` and a version number (S4-9.2).", "gap": 0},
+  {"heading": "Options", "level": 2},
+  {"points": [
+   "the full standard set (rejected: `*_by` would always hold the same single owner);",
+   "timestamps only, actor in the event log, `updated_at` as the concurrency token (chosen)."
+  ], "gap": 0},
+  {"heading": "Decision", "level": 2},
+  {"points": [
+   "Every changeable table has `created_at` and `updated_at` (UTC epoch ms; `updated_at` is set by trigger).",
+   "\"Who\" is recorded only where it varies, in `change_log.actor` (user / job).",
+   "Optimistic concurrency uses `updated_at`, matching the contract's `updatedAt`."
+  ], "gap": 0},
+  {"heading": "Consequences", "level": 2},
+  {"text": "There are fewer columns and no redundant constant values. If multi-user is ever added, it is a new major schema version (ADR-0004).", "gap": 0}
+ ]
+}

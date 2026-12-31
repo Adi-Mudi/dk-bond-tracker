@@ -1,8 +1,8 @@
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:app/core/utils/state.dart';
 import 'package:app/features/watchlist/data/repositories/watchlist_store.dart';
 import 'package:app/features/watchlist/domain/entities/bond_facts.dart';
 import 'package:app/features/watchlist/domain/entities/own_values.dart';
@@ -84,7 +84,7 @@ class SaveView {
   bool get canSave => !busy && !counting;
 }
 
-class SaveController extends Notifier<SaveView> {
+class SaveController extends Store<SaveView> {
   Timer? _second;
 
   /// One key for one content: a repeat after a lost answer stores nothing twice.
@@ -262,7 +262,7 @@ class SaveController extends Notifier<SaveView> {
   }
 }
 
-final saveProvider = NotifierProvider<SaveController, SaveView>(
+final saveProvider = StoreProvider<SaveController, SaveView>(
   SaveController.new,
   dependencies: const [],
 );

@@ -1,7 +1,13 @@
 {
-  "title": "DK Bond Tracker · physical · v0.10.0 · 2026-12-26",
-  "version": "0.10.0+instrument-change-lower",
-  "date": "2026-12-28",
+  "title": "DK Bond Tracker · physical · v0.11.0 · 2026-12-30",
+  "version": "0.11.0",
+  "versionStage": "dev.3",
+  "versionNote": "owner-without-a-false-signature",
+  "id": "db-erd-physical_erd",
+  "status": "in use",
+  "owner": "Claude (tech lead)",
+  "updatedOn": "2026-12-31",
+  "date": "2026-12-30",
   "database": "sqlite",
   "tables": [
     {
@@ -3845,6 +3851,174 @@
         }
       ],
       "comment": "entity: Market Trade",
+      "indices": [],
+      "color": "#5b5b7a"
+    },
+    {
+      "id": "T0060cr48p",
+      "name": "saved_answer",
+      "x": 1580,
+      "y": 1800,
+      "locked": false,
+      "fields": [
+        {
+          "id": "F0061cr48p",
+          "name": "idempotency_key",
+          "type": "TEXT",
+          "primary": true,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "",
+          "check": "length(idempotency_key) = 36",
+          "comment": "domain: identifier — the UUID the app gives to one tap and repeats with it (contract Idempotency-Key)"
+        },
+        {
+          "id": "F0062cr48p",
+          "name": "request_digest",
+          "type": "TEXT",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "",
+          "check": "length(request_digest) = 64",
+          "comment": "domain: identifier — SHA-256 of the request: the same key with another request is refused"
+        },
+        {
+          "id": "F0063cr48p",
+          "name": "answer_status",
+          "type": "INTEGER",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "",
+          "check": "answer_status BETWEEN 200 AND 299",
+          "comment": "domain: count — the HTTP status of the answer; only a write that was stored has one"
+        },
+        {
+          "id": "F0064cr48p",
+          "name": "answer_body",
+          "type": "TEXT",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "default": "",
+          "check": "json_valid(answer_body)",
+          "comment": "domain: document — the answer as it was sent, read whole and never searched; empty = the answer had no body · SQLite TEXT JSON"
+        },
+        {
+          "id": "F0065cr48p",
+          "name": "version_tag",
+          "type": "TEXT",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "default": "",
+          "check": "length(version_tag) <= 80",
+          "comment": "domain: text — the ETag of the answer; empty = it had none"
+        },
+        {
+          "id": "F0066cr48p",
+          "name": "location",
+          "type": "TEXT",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "default": "",
+          "check": "length(location) <= 80",
+          "comment": "domain: text — the Location of the answer; empty = it had none"
+        },
+        {
+          "id": "F0067cr48p",
+          "name": "answered_at",
+          "type": "INTEGER",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "",
+          "check": "answered_at > 0",
+          "comment": "domain: instant — when the write was stored; the row goes 24 hours later · SQLite INTEGER epoch ms UTC"
+        }
+      ],
+      "comment": "reference: Saved Answer — the answers of the writes of the last 24 hours (system)",
+      "indices": [],
+      "color": "#5b5b7a"
+    },
+    {
+      "id": "rSG0xnCmyGdaQczgy-S3b",
+      "name": "failed_job",
+      "x": 1200,
+      "y": 1870,
+      "locked": false,
+      "fields": [
+        {
+          "id": "yXJbkYLfHW54dts10wOEH",
+          "name": "job_key",
+          "type": "TEXT",
+          "primary": true,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "",
+          "check": "length(job_key) BETWEEN 10 AND 40",
+          "comment": "domain: identifier — the number of the tap that started the job (contract Idempotency-Key), or the trading day that was read; never an ISIN"
+        },
+        {
+          "id": "6qfZnvSQhSqBqgQFRt4Zo",
+          "name": "job_type",
+          "type": "TEXT",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "",
+          "check": "job_type IN ('sync', 'readMarketDays')",
+          "comment": "domain: code — which job failed: sync or readMarketDays"
+        },
+        {
+          "id": "ZufiTbQMfxvBx26-XcTnL",
+          "name": "attempt_number",
+          "type": "INTEGER",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "",
+          "check": "attempt_number >= 1",
+          "comment": "domain: count — which try was the last one, before the job was given up"
+        },
+        {
+          "id": "zni3AZMVo6YApidifdHn8",
+          "name": "error_code",
+          "type": "TEXT",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "",
+          "check": "error_code IN ('noInternet', 'websites', 'blocked', 'changed', 'timeout', 'tookTooLong', 'internalError')",
+          "comment": "domain: code — why it failed: noInternet, websites, blocked, changed, timeout, tookTooLong or internalError"
+        },
+        {
+          "id": "uljHyyFuFotcbDB4VbMu2",
+          "name": "failed_at",
+          "type": "INTEGER",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "",
+          "check": "failed_at > 0",
+          "comment": "domain: instant — when it was given up; the row goes with the next good run of the job, at the latest after 30 days · SQLite INTEGER epoch ms UTC"
+        }
+      ],
+      "comment": "reference: Failed Job — the jobs that were given up, until the next good run of the same job (system)",
       "indices": [],
       "color": "#5b5b7a"
     }

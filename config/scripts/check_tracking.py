@@ -8,17 +8,37 @@ import subprocess
 import sys
 from collections import Counter
 from pathlib import Path
+from typing import Any
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tools/records"))
+import record_text as rt
 
 BASELINE = "docs/build/tracking-baseline.json"
 PRD = "docs/planning/dk_bond_tracker_global_prd_20261130.json"
 RTM = "docs/planning/dk_bond_tracker_global_rtm_20261130.json"
-MATRIX = "docs/planning/traceability-matrix.csv"
-INVENTORY = "docs/planning/feature-inventory.csv"
+MATRIX = "docs/planning/traceability-matrix.json"
+INVENTORY = "docs/planning/feature-inventory.json"
+GATE = "docs/reviews/design-gate/design-gate.json"
+FOUNDATION = "docs/build/foundation.json"
+ORDER = "docs/build/feature-order.json"
+AREAS = (
+    "Front end",
+    "Contract",
+    "Database",
+    "Back end",
+    "System architecture",
+    "Security",
+    "Integration",
+    "Deployment",
+    "Non-functional",
+    "Observability",
+)
 ALIKE = 0.9
 TEST_DIRS = ("apps/backend/tests", "apps/frontend/test", "apps/frontend/integration_test", "tests")
 CONTRACT = ("contracts/openapi", "contracts/schemas/", "contracts/paths/", "contracts/shared")
 NOT_SMALL = (*CONTRACT, "db/on-device/")
 APP_CODE = ("apps/backend/src/", "apps/frontend/lib/", *NOT_SMALL)
+TOOLS = ("apps/frontend/android/", "config/scripts/")  # a repair here needs its test too, but no feature number
 TEST_NAME = re.compile(
     r"^\s*(?:async\s+)?def (test_\w+)|\btest(?:Widgets)?\(\s*(?:'((?:[^'\\]|\\.)*)'|\"((?:[^\"\\]|\\.)*)\")", re.M
 )
@@ -27,7 +47,7 @@ CASE = re.compile(r"TC[-_ ]?(\d+)(?!\d)")
 
 
 def read(root: Path, path: str) -> str:
-    return (root / path).read_text(encoding="utf-8")
+    return rt.text(root / path)
 
 
 def git(root: Path, *args: str) -> str:
@@ -175,8 +195,8 @@ def double_numbers(root: Path) -> list[str]:
     )
     out += twice("the feature inventory", [r["Feature ID"] for r in features(root)])
     out += twice("the traceability matrix", [r["ID"] for r in csv.DictReader(read(root, MATRIX).splitlines())])
-    for path in sorted((root / "docs/specs").glob("FEAT-*.md")):
-        text = path.read_text(encoding="utf-8")
+    for path in sorted((root / "docs/specs").glob("FEAT-*.json")):
+        text = rt.text(path)
         out += twice(path.name, re.findall(rf"^(?:\| |\d+\. \**)({path.stem}\.(?:FR|AC|XC|TC)-\d+)\b", text, re.M))
     return out
 
@@ -200,8 +220,8 @@ def double_words(root: Path) -> dict[str, str]:
 def due_now(root: Path, accepted: set[str]) -> list[str]:
     pairs = [key for key in sorted(accepted) if re.fullmatch(r"[A-Z0-9-]+=[A-Z0-9-]+", key)]
     out = []
-    for path in sorted((root / "docs/specs").glob("FEAT-*.md")):
-        numbers = expand(path.read_text(encoding="utf-8")) | {path.stem}
+    for path in sorted((root / "docs/specs").glob("FEAT-*.json")):
+        numbers = expand(rt.text(path)) | {path.stem}
         out += [
             f"{key}: {path.stem} is being built, so this double is solved now: build it once, and close the copy as the same thing"
             for key in pairs
@@ -228,9 +248,12 @@ def record_gap(fid: str, paths: list[str], small: set[str], new: bool) -> str:
     if not new:
         return ""
     if fid not in small:
-        spec = f"docs/specs/{fid}.md"
+        spec = f"docs/specs/{fid}.json"
         return "" if spec in paths else f"adds to the app and does not change {spec}"
     return "" if MATRIX in paths else f"{fid} has size S: its criterion belongs in its row of {MATRIX}"
+
+
+EXCUSED = "docs/build/pushed-repairs.json"  # pushed repairs without a test that the Developer named; it never grows
 
 
 def commit_gaps(root: Path, base: str, since: str) -> dict[str, str]:
@@ -238,6 +261,9 @@ def commit_gaps(root: Path, base: str, since: str) -> dict[str, str]:
     shown = subprocess.run(["git", "rev-list", since], cwd=root, capture_output=True, text=True, check=False)
     old = set(shown.stdout.split())
     small = {r["Feature ID"] for r in features(root) if r.get("Size") == "S"}
+    book = root / EXCUSED
+    rows = json.loads(book.read_text(encoding="utf-8"))["commits"] if book.is_file() else []
+    excused = {row["commit"] for row in rows if "tracking" in row["checks"]}
     for commit in git(root, "rev-list", "--no-merges", f"{base}..HEAD").split():
         if commit in old:
             continue
@@ -245,9 +271,14 @@ def commit_gaps(root: Path, base: str, since: str) -> dict[str, str]:
         paths = git(root, "show", "--name-only", "--format=", commit).split()
         kind = re.match(r"(feat|fix)\b", subject)
         added = git(root, "show", "--name-only", "--diff-filter=A", "--format=", commit).split()
-        if not any(p.startswith(APP_CODE) for p in (paths if kind else added)):
-            continue
         where = f"{commit[:8]} {subject}"
+        if not any(p.startswith(APP_CODE) for p in (paths if kind else added)):
+            repaired = subject.startswith("fix") and any(p.startswith(TOOLS) for p in paths)
+            if commit in excused:
+                print(f"named by the Developer in {EXCUSED}: {where}")
+            elif repaired and not any(p.startswith(TEST_DIRS) for p in paths):
+                out[f"{where}>test"] = "repairs a tool or the Android part and changes no test"
+            continue
         if not any(p.startswith(TEST_DIRS) for p in paths):
             out[f"{where}>test"] = "changes the app and no test"
         named = re.findall(r"FEAT-\d{3}", subject)
@@ -259,10 +290,84 @@ def commit_gaps(root: Path, base: str, since: str) -> dict[str, str]:
     return out
 
 
+def record_at(root: Path, commit: str, path: str) -> dict[str, Any]:
+    shown = subprocess.run(["git", "show", f"{commit}:{path}"], cwd=root, capture_output=True, text=True, check=False)
+    data = json.loads(shown.stdout) if shown.returncode == 0 else {}
+    return data if isinstance(data, dict) else {}
+
+
+def spec_approved(root: Path, commit: str, fid: str) -> bool:
+    path = f"docs/specs/{fid}.json"
+    shown = subprocess.run(["git", "show", f"{commit}:{path}"], cwd=root, capture_output=True, text=True, check=False)
+    if shown.returncode:
+        return False
+    try:
+        data = json.loads(shown.stdout)
+    except json.JSONDecodeError:
+        data = None
+    text = rt.text_of(data) if rt.is_record(data) else shown.stdout
+    return re.search(r"^\| Status \| (Approved|Verified) \|", text, re.M) is not None
+
+
+def open_base(root: Path, commit: str) -> list[str]:
+    gate = record_at(root, commit, GATE)
+    states = {one["area"]: one.get("lock_state") for one in gate.get("areas", [])}
+    out = [f"the design area {area} is not locked" for area in AREAS if states.get(area) != "Frozen"]
+    out += [
+        f"the design area {area} is not locked" for area in states if area not in AREAS and states[area] != "Frozen"
+    ]
+    if gate.get("requirements_lock_state") != "Frozen":
+        out.append("the requirements are not locked")
+    if record_at(root, commit, FOUNDATION).get("lock_state") != "Frozen":
+        out.append(f"the foundation is not locked ({FOUNDATION})")
+    return out
+
+
+def early_starts(root: Path, base: str, since: str, begun: set[str]) -> dict[str, str]:
+    """The first code of a feature comes after the lock of the base and after the approval of its spec."""
+    small = {r["Feature ID"] for r in features(root) if r.get("Size") == "S"}
+    started = begun | set(re.findall(r"FEAT-\d{3}", git(root, "log", "--format=%s", base, "--", *APP_CODE)))
+    old = set(git(root, "rev-list", since).split())
+    out = {}
+    for line in git(
+        root, "log", "--reverse", "--topo-order", "--no-merges", "--format=%H %s", f"{base}..HEAD", "--", *APP_CODE
+    ).splitlines():
+        commit, subject = line.split(" ", 1)
+        if commit in old:
+            continue
+        for fid in sorted(set(re.findall(r"FEAT-\d{3}", subject)) - started):
+            started.add(fid)
+            missing = open_base(root, f"{commit}^")
+            if fid not in small and not spec_approved(root, f"{commit}^", fid):
+                missing.append(f"docs/specs/{fid}.json is not approved")
+            if missing:
+                out[f"{commit[:8]} {subject}>start"] = (
+                    f"{fid} starts too early. Before its first code: {'; '.join(missing)}"
+                )
+    return out
+
+
+def begun_gaps(root: Path, base: str | None, begun: set[str]) -> list[str]:
+    order = root / ORDER
+    rows = json.loads(order.read_text(encoding="utf-8"))["features"] if order.is_file() else []
+    waiting = {row["feature"] for row in rows if row["status"] == "not started"}
+    out = [
+        f"{fid}: stands in the list of begun features, but {ORDER} says it is not started"
+        for fid in sorted(begun & waiting)
+    ]
+    before = record_at(root, base, BASELINE).get("begun") if base else None
+    if before is not None:
+        out += [
+            f"{fid}: the list of begun features may only get shorter ({BASELINE})"
+            for fid in sorted(begun - set(before))
+        ]
+    return out
+
+
 def standing_gaps(root: Path) -> dict[str, str]:
     rows, files = matrix_rows(root), test_files(root)
     out = product_gaps(root, set(rows)) | double_words(root)
-    texts = {p.stem: p.read_text(encoding="utf-8") for p in (root / "docs/specs").glob("FEAT-*.md")}
+    texts = {p.stem: rt.text(p) for p in (root / "docs/specs").glob("FEAT-*.json")}
     for fid in sorted(
         {f"FEAT-{n}" for name in files for n in re.findall(r"feat(\d{3})", Path(name).name)} | set(texts)
     ):
@@ -285,8 +390,11 @@ def problems(root: Path, base: str | None) -> list[str]:
     out = double_numbers(root) + due_now(root, accepted)
     out += [f"{key}: {why}" for key, why in gaps.items() if key not in accepted]
     out += [f"{key}: the gap is closed, take it out of {BASELINE}" for key in sorted(accepted - set(gaps))]
+    begun = set(baseline["begun"])
+    out += begun_gaps(root, base, begun)
     if base:
         out += lost_numbers(root, base)
+        out += [f"{key}: {why}" for key, why in early_starts(root, base, baseline["since"], begun).items()]
         out += [f"{key}: {why}" for key, why in commit_gaps(root, base, baseline["since"]).items()]
         out += [f"{key}: {BASELINE} may only get shorter" for key in sorted(grown(root, base, accepted))]
     return out

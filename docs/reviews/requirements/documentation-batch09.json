@@ -1,11 +1,16 @@
 {
  "id": "requirements-documentation-batch09",
  "title": "Requirements audit (step 4.2) — documentation checklist batch 9, Domain Model groups 1 to 5 (pass 1 outline)",
- "version": "0.1.0+both-auditors-passed",
+ "version": "0.1.1",
+ "versionStage": "dev.4",
+ "versionNote": "owner-without-a-false-signature",
+ "status": "finished",
+ "owner": "Claude (tech lead)",
+ "updatedOn": "2026-12-31",
  "date": "2026-12-18",
- "checklist": "tools/checklists/requirements/02_documentation.json",
+ "checklist": "tools/workshop-kit/checklists/04_requirements/02_documentation.json",
  "new_files": [
-  "docs/planning/domain-model.md 0.1.0 (pass 1: sources, contexts, entities, names across layers, relationships, ownership, class diagram) — generated",
+  "docs/planning/domain-model.json 0.1.0 (pass 1: sources, contexts, entities, names across layers, relationships, ownership, class diagram) — generated",
   "docs/reviews/requirements/gen_domain_model.py"
  ],
  "plan": "group 6 (pass 1 walkthrough and lock) is done when this batch closes: the lock record docs/planning/locks/domain-model-pass1-v0.1.0.json is written after both auditors pass, and audited in the next batch with pass 2 (groups 7–9)",
@@ -19,28 +24,28 @@
    "id": "1.1",
    "check": "INITIAL REQUIREMENTS BASELINED",
    "verdict": "pass",
-   "where": "docs/planning/problem.md; stakeholders.md; feature-inventory.csv",
+   "where": "docs/planning/problem.json; stakeholders.json; feature-inventory.json",
    "note": "the problem statement, the stakeholder register and the feature list exist (the formal requirements baseline tag comes at step 4.3)"
   },
   {
    "id": "1.2",
    "check": "GLOSSARY STARTED",
    "verdict": "partial",
-   "where": "docs/planning/glossary.csv; design/db/conceptual/glossary.json",
-   "note": "the glossary exists (198 terms, plus the database glossary with 144 definitions), but docs/planning/glossary.csv does not name its owner; the Glossary part of this checklist fixes it"
+   "where": "docs/planning/glossary.json; design/db/conceptual/glossary.json",
+   "note": "the glossary exists (198 terms, plus the database glossary with 144 definitions), but docs/planning/glossary.json does not name its owner; the Glossary part of this checklist fixes it"
   },
   {
    "id": "2.1",
    "check": "DISCOVERY WORKSHOP HELD",
    "verdict": "n/a",
-   "where": "docs/planning/requirements-plan.md §3; design/db/conceptual/conceptual_design.md §1",
+   "where": "docs/planning/requirements-plan.json §3; design/db/conceptual/conceptual_design.json §1",
    "note": "no workshop is possible with one person; the entities were found by document analysis of the owner's spreadsheet and the retired app, the locked boards and the owner's written rulings"
   },
   {
    "id": "2.2",
    "check": "BOUNDED CONTEXTS NAMED",
    "verdict": "pass",
-   "where": "docs/planning/domain-model.md §2",
+   "where": "docs/planning/domain-model.json §2",
    "note": "four contexts (the subject areas A–D of the locked database design) with their entities, who writes them, and a context map"
   },
   {
@@ -54,56 +59,56 @@
    "id": "2.4",
    "check": "REVIEWERS NAMED",
    "verdict": "pass",
-   "where": "docs/planning/domain-model.md header",
+   "where": "docs/planning/domain-model.json header",
    "note": "the Developer as product owner, database designer and back-end lead (one person), with AGY and OpenCode"
   },
   {
    "id": "3.1",
    "check": "EVERY ENTITY HAS A UNIQUE, STABLE IDENTIFIER",
    "verdict": "pass",
-   "where": "docs/planning/domain-model.md §3; design/db/dictionary.md candidate keys",
+   "where": "docs/planning/domain-model.json §3; design/db/dictionary.json candidate keys",
    "note": "the strategy is written: a ULID id for every entity, the subtypes take their Bond Position's id, Source Snapshot is identified by its three parents; natural keys (ISIN, issuer code) are unique keys; never changed"
   },
   {
    "id": "3.2",
    "check": "EVERY ENTITY HAS A ONE-LINE REAL-WORLD DEFINITION",
    "verdict": "pass",
-   "where": "docs/planning/domain-model.md §3; design/db/conceptual/glossary.json",
+   "where": "docs/planning/domain-model.json §3; design/db/conceptual/glossary.json",
    "note": "each of the 17 entities has the one-line definition of the locked database glossary"
   },
   {
    "id": "3.3",
    "check": "NO ENTITY NAME DUPLICATES OR CONFLICTS",
    "verdict": "partial",
-   "where": "docs/planning/domain-model.md §3 names across the layers; docs/planning/glossary.csv",
-   "note": "no two entities share a name, and the mapping across layers is written, but the contract groups entities under other names (bond, bond-master, prefs, about, sync-result), and docs/planning/glossary.csv still defines Holding with the retired app's meaning (\"a Bond with watch_state='holding'\") — to be fixed in the Glossary part"
+   "where": "docs/planning/domain-model.json §3 names across the layers; docs/planning/glossary.json",
+   "note": "no two entities share a name, and the mapping across layers is written, but the contract groups entities under other names (bond, bond-master, prefs, about, sync-result), and docs/planning/glossary.json still defines Holding with the retired app's meaning (\"a Bond with watch_state='holding'\") — to be fixed in the Glossary part"
   },
   {
    "id": "4.1",
    "check": "EVERY RELATIONSHIP NAMES BOTH ENTITIES AND THE DIRECTION OF OWNERSHIP",
    "verdict": "pass",
-   "where": "docs/planning/domain-model.md §4",
+   "where": "docs/planning/domain-model.json §4",
    "note": "each of the 14 links names child and parent; the Ownership column says whether both are in one aggregate (the root owns the member, from conceptual §12.6) or the link is a reference between two aggregates (naming the member and its aggregate where one end is a member), with the delete blocked"
   },
   {
    "id": "4.2",
    "check": "EVERY RELATIONSHIP STATES ITS CARDINALITY",
    "verdict": "pass",
-   "where": "docs/planning/domain-model.md §4, §6",
+   "where": "docs/planning/domain-model.json §4, §6",
    "note": "child end : parent end on every row (from conceptual §12.3); the many-to-many names its join entity Source Snapshot"
   },
   {
    "id": "5.1",
    "check": "EVERY ENTITY IS MARKED AS OWNED, EXTERNAL, OR OUT OF SCOPE",
    "verdict": "pass",
-   "where": "docs/planning/domain-model.md §5",
+   "where": "docs/planning/domain-model.json §5",
    "note": "all 17 are owned (the app is their system of record); four hold facts from outside; the outside things are listed, and the Drive backup file is out of scope for version 1"
   },
   {
    "id": "5.2",
    "check": "EVERY EXTERNAL ENTITY NAMES THE SERVICE THAT OWNS IT",
    "verdict": "pass",
-   "where": "docs/planning/domain-model.md §5",
+   "where": "docs/planning/domain-model.json §5",
    "note": "each outside thing names its owner (the 11 data websites: NSDL, CDSL, RBI, SEBI, NSE, BSE and the rating agencies; GitHub Releases; Google) and how the app gets it (explicit fetch, API call, OAuth and Gmail API; Drive held)"
   }
  ],

@@ -22,9 +22,13 @@ Usage: python3 -B tools/versioning/check_locks.py              check (exit 1 whe
 import hashlib, json, re, subprocess, sys
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "records"))
+import record_text
 from check_versions import read_version
 from release import set_version
 ROOT = Path(__file__).resolve().parents[2]
+LOCK_STATES = ("Draft", "Frozen")
+GATE, INDEX = "docs/reviews/design-gate/design-gate.json", "docs/INDEX.json"
 HEX = re.compile(r"^[0-9a-f]{64}$")
 DEV = re.compile(r"-dev\.\d+\+")
 
@@ -34,10 +38,16 @@ def released_form(text, path):
     return set_version(text, path, v, DEV.sub("+", v)) if v and DEV.search(v) else text
 
 
+def now_at(path):
+    """A record signed as Markdown, CSV or plain text is a JSON file now, with the same name and the same text."""
+    return record_text.now(path, ROOT)
+
+
 def file_hash(path):
     raw = (ROOT / path).read_bytes()
     try:
-        raw = released_form(raw.decode("utf-8").replace("\r\n", "\n"), path).encode("utf-8")
+        raw = record_text.text_in(raw.decode("utf-8"), path).replace("\r\n", "\n")
+        raw = released_form(raw, path).encode("utf-8")
     except UnicodeDecodeError:
         pass
     return hashlib.sha256(raw).hexdigest()
@@ -52,7 +62,7 @@ def section_hash(path, section):
 
 def text_hash(path, first, last):
     """sha256 of the chapters first … last of a Markdown file; each heading must exist exactly once."""
-    lines = (ROOT / path).read_text(encoding="utf-8").replace("\r\n", "\n").split("\n")
+    lines = record_text.text(ROOT / path).replace("\r\n", "\n").split("\n")
     if lines.count(first) != 1 or lines.count(last) != 1:
         raise KeyError("heading")
     a, b = lines.index(first), lines.index(last)
@@ -62,7 +72,24 @@ def text_hash(path, first, last):
     return hashlib.sha256("\n".join(lines[a:end]).rstrip().encode("utf-8")).hexdigest()
 
 
+def checksum(path, section):
+    """The checksum of a file, a part of a JSON file, or the chapters of a text."""
+    if section and section.startswith("## "):
+        return text_hash(path, *section.split(" … "))
+    return section_hash(path, section) if section else file_hash(path)
+
+
 def entries(node):
+    """Every checksum of a record, each with the place of its file today. A written record has them in a table."""
+    if record_text.is_record(node):
+        found = re.findall(r"^\| `([^`]+)` \| `([0-9a-fA-F]+)` \|$", record_text.text_of(node), re.M)
+        yield from ((now_at(path), None, want) for path, want in found)
+        return
+    for path, section, want in signed(node):
+        yield now_at(path), section, want
+
+
+def signed(node):
     """(path, section or None, sha256) for every checksum in a record, in the shapes the lock records use.
 
     A damaged checksum is yielded too: it can never match, so it is reported instead of skipped."""
@@ -79,10 +106,10 @@ def entries(node):
             if isinstance(v, str) and "/" in k and re.fullmatch(r"[0-9a-fA-F]{32,}", v):
                 yield k, None, v
             else:
-                yield from entries(v)
+                yield from signed(v)
     elif isinstance(node, list):
         for v in node:
-            yield from entries(v)
+            yield from signed(v)
 
 
 def current_records():
@@ -118,6 +145,19 @@ def unlisted(rec, record):
     return [f for f in inside if f != rec and f not in listed and (ROOT / f).exists()]
 
 
+def header_gaps(path):
+    """The checksum of a written record is taken on its text, so its header is compared with what it must say."""
+    if not path.endswith(".json") or not (ROOT / path).is_file():
+        return []
+    data = json.loads((ROOT / path).read_text(encoding="utf-8"))
+    if not record_text.is_record(data):
+        return []
+    heading = next((b["heading"] for b in data.get("blocks", []) if "heading" in b), None)
+    must = {"id": record_text.id_of(path), "owner": record_text.owner_in(record_text.text_of(data)), "status": record_text.status_of(path)}
+    must |= {"title": heading[:300]} if heading else {}
+    return [f"HEADER {path}: {k} is {data.get(k)!r}, it must be {v!r}" for k, v in must.items() if data.get(k) != v]
+
+
 def version_rows(node):
     """Every entry that names a file, its version and its checksum."""
     if isinstance(node, dict):
@@ -141,6 +181,39 @@ def stale_versions(record):
             yield f"OLD VERSION {path}: the record says {told}, the file {now}"
 
 
+def gate_gaps(gate, index, records, record_of):
+    """The design gate and the map of the documents name the newest lock records, and the gate says what each record says."""
+    newest = {old: rec for rec, earlier in records for old in earlier}
+    named = [(one["area"], one["lock"], one["state"], one.get("lock_state"), one.get("records")) for one in gate["areas"]]
+    named.append(("Requirements", gate["requirements_baseline"], gate["requirements_state"], gate.get("requirements_lock_state"), None))
+    out = [f"{INDEX} names {old}, the newest is {newest[old]}" for old in sorted(newest) if old in index]
+    for area, lock, state, frozen, count in named:
+        found = [rec for rec, _ in records if rec == lock or (lock.endswith("/") and rec.startswith(lock))]
+        if lock in newest:
+            out.append(f"{area}: the gate names {lock}, the newest is {newest[lock]}")
+        elif not found:
+            out.append(f"{area}: the gate names {lock}, which is no lock record")
+        elif lock.endswith("/") and len(found) != count:
+            out.append(f"{area}: the gate counts {count} records in {lock}, there are {len(found)}")
+        for rec in found:
+            told = record_of(rec)
+            if told.get("lock_state") != frozen:
+                out.append(f"{area}: the gate says {frozen}, {rec} says {told.get('lock_state')}")
+            if rec == lock and told.get("status") != state:
+                out.append(f"{area}: the gate says {state!r}, {rec} says {told.get('status')!r}")
+    return out
+
+
+def state_gap(record):
+    """Each lock record says Draft or Frozen; its own words may stand beside it."""
+    state, words = record.get("lock_state"), str(record.get("status") or "")
+    if state not in LOCK_STATES:
+        return [f"NO STATE lock_state must be Draft or Frozen, it is {state!r}"]
+    if state == "Frozen" and re.match(r"(?i)not locked|draft", words):
+        return [f"OTHER STATE lock_state is Frozen and the status says {words[:40]!r}"]
+    return []
+
+
 def main():
     bad = total = 0
     records = current_records()
@@ -149,6 +222,8 @@ def main():
         have = {(p, s) for p, s, _ in entries(record)}
         notes = [f"NOT LISTED {f}" for f in unlisted(rec, record)]
         notes += stale_versions(record)
+        notes += state_gap(record)
+        notes += [gap for path in sorted({p for p, _ in have}) for gap in header_gaps(path)]
         if not have:
             notes.append("NO CHECKSUM")
         if earlier:
@@ -159,8 +234,8 @@ def main():
                 step = load(old)
                 listed = {(p, s): h for p, s, h in entries(step)}
                 for m in step.get("moved", []):
-                    for p, s in [k for k in before if k[0] == m["from"] and k not in listed]:
-                        if listed.get((m["to"], s)) == before[p, s][0]:  # moved unchanged: from here on the new path counts
+                    for p, s in [k for k in before if k[0] == now_at(m["from"]) and k not in listed]:
+                        if listed.get((now_at(m["to"]), s)) == before[p, s][0]:  # moved unchanged: from here on the new path counts
                             del before[p, s]
                 if old != rec:
                     before.update({k: (h, old) for k, h in listed.items()})
@@ -172,13 +247,16 @@ def main():
         for path, section, want in entries(record):
             total += 1
             try:
-                now = (text_hash(path, *section.split(" … ")) if section and section.startswith("## ")
-                       else section_hash(path, section) if section else file_hash(path))
+                now = checksum(path, section)
             except (OSError, KeyError, ValueError) as e:
                 now = f"missing ({type(e).__name__})"
             if now != want:
                 bad += 1
                 print(f"{'CHANGED' if HEX.match(want) else 'BAD CHECKSUM'} {path}{' › ' + section if section else ''}  (signed in {rec})")
+    if (ROOT / GATE).is_file():
+        gaps = gate_gaps(json.loads((ROOT / GATE).read_text(encoding="utf-8")), (ROOT / INDEX).read_text(encoding="utf-8"), records, load)
+        bad += len(gaps)
+        print(*(f"GATE {one}" for one in gaps), sep="\n", end="\n" if gaps else "")
     print(f"lock-check: {len(records)} current lock record(s) · {total} checksum(s) · {bad} problem(s)")
     return 1 if bad or not total else 0
 

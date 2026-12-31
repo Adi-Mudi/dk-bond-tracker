@@ -2,10 +2,14 @@ openapi: 3.1.1
 jsonSchemaDialect: https://spec.openapis.org/oas/3.1/dialect/base
 info:
   title: DK Bond Tracker — JSON API
-  version: 0.7.0+watchlist-page
+  version: 0.8.0-dev.2+a-change-names-its-version
   description: 'Layer-1 contract: the future JSON API that the Flutter app (consumer) calls over loopback HTTP.
     Contract-first — written before the JSON API wave implements it.
 
+
+    - v0.8.0 (2026-12-31, CR-API-34, breaking): updateBond needs If-Match (400 without it; the app always sends it). An
+    ISIN is an Indian one. Target Invested is at most 1,00,00,00,000 rupees. updatePayment, updateGoal and updatePrefs are
+    not built yet; their If-Match stays optional here and becomes required when each is built.
 
     - CR-API-05 (2026-12-17, OD-1…OD-4 decided PROVISIONAL under the Developer''s delegation — contracts/catalog.json open_decisions;
     breaking changes allowed while the version is 0.y.z, SemVer 2.0.0 §4; no code consumes the contract yet): integer qty
@@ -62,8 +66,7 @@ info:
 
     - v0.3.1 (2026-12-15, CR-API-02, backend design Stage 3 — additive): 409 Conflict added to updateBond (a
     fill-once rule refuses the change, DB triggers B7), createGoal and updateGoal (a goal with the same name and dates
-    exists, uq_goal_1). A stale If-Match is 412; without If-Match the row version is read inside the same serialised
-    write, so a stale write cannot happen. A replayed sendFeedback returns 202 with the stored outbox row.
+    exists, uq_goal_1). A stale If-Match is 412. A replayed sendFeedback returns 202 with the stored outbox row.
 
     - v0.3.0 (2026-12-14, CR-API-01, backend design Stage 2 — additive, oasdiff: no breaking changes): explicit
     jsonSchemaDialect; Location + ETag headers on the three 201s; ETag on item reads/writes and optional If-Match
@@ -103,8 +106,8 @@ info:
     is not answered, so a browser page can neither read a response nor send X-DKBT-Nonce (api_style_selection
     1.8). Every 401 carries WWW-Authenticate: DKBT-Nonce (RFC 9110 11.6.1).
 
-    - Status codes not used, on purpose: 403 (one owner, no roles), 428 (If-Match is optional; without it the
-    row version is read inside the serialised write), 503 (one in-process engine: it answers or it is not
+    - Status codes not used, on purpose: 403 (one owner, no roles), 428 (a change without a required If-Match
+    is 400, like every missing required header), 503 (one in-process engine: it answers or it is not
     running), 426 / minimum-app-version error (app and engine ship in one APK, catalog EX-8). A request line or
     header the server cannot read answers 414 / 431 with the Problem shape (code validationError); no operation
     needs a long URL (the longest query value is the search text).
@@ -662,10 +665,10 @@ paths:
                   description: 'ISIN of the bond (12 characters, ISO 6166); one bought bond per company; while nothing is bought, the same ISIN once per broker (DBC-01).'
                   $ref: ./shared-conventions.json#/$defs/Isin
                 amount:
-                  description: 'Target Invested, above 0; null or left out = empty.'
+                  description: 'Target Invested, above 0 and at most 1,00,00,00,000 rupees; null or left out = empty.'
                   x-data-class: personal-financial
                   oneOf:
-                  - $ref: ./shared-conventions.json#/$defs/Money
+                  - $ref: ./shared-conventions.json#/$defs/BondAmount
                   - type: 'null'
                 watchState:
                   description: 'Always watching; a bond comes into the Portfolio only by moveBond.'
@@ -676,7 +679,7 @@ paths:
                   - 'null'
                   minimum: 0
                   maximum: 100
-                  description: Expected yield percent (WL-C4 economics).
+                  description: 'Expected yield percent, at most 4 decimals (WL-C4 economics).'
                 qty:
                   x-data-class: personal-financial
                   type:
@@ -985,13 +988,13 @@ paths:
                 fields (status, watchState via Move, creditDay AUTO) are not client-writable.
               properties:
                 amount:
-                  description: 'Target Invested, above 0; null empties it.'
+                  description: 'Target Invested, above 0 and at most 1,00,00,00,000 rupees; null empties it.'
                   x-data-class: personal-financial
                   oneOf:
-                  - $ref: ./shared-conventions.json#/$defs/Money
+                  - $ref: ./shared-conventions.json#/$defs/BondAmount
                   - type: 'null'
                 expectedYieldPercent:
-                  description: 'Owner''s expected yield in percent; null empties it.'
+                  description: 'Owner''s expected yield in percent, at most 4 decimals; null empties it.'
                   type:
                   - number
                   - 'null'
@@ -1157,8 +1160,8 @@ paths:
       parameters:
       - name: If-Match
         in: header
-        required: false
-        description: Optional optimistic-concurrency check (RFC 9110 13.1.1). Send the ETag from the last read or write of this item; if the item changed since, the engine answers 412 and changes nothing. Without the header the engine still refuses a lost update with 409 (row_version, DB ADR-0008).
+        required: true
+        description: The version this change is based on (RFC 9110 13.1.1), exactly the ETag of the last read or write of this item. Without the header the engine answers 400; with any other value, also "*", it answers 412. Both change nothing.
         schema:
           type: string
       - name: Idempotency-Key
@@ -1541,6 +1544,9 @@ paths:
                 failed: 0
                 failure: null
                 waitSeconds: 42
+                nseReading: false
+                nseSilent: false
+                latestTradingDay: '2026-12-07'
         '404':
           description: No bond exists with this bondId
           content:
@@ -3366,6 +3372,9 @@ paths:
                 failed: 0
                 failure: null
                 waitSeconds: 42
+                nseReading: false
+                nseSilent: false
+                latestTradingDay: '2026-12-07'
         '429':
           description: Rate-group cooldown active (SEC-18 one-source) — retry after wait
           content:
@@ -5944,6 +5953,9 @@ paths:
                 failed: 0
                 failure: null
                 waitSeconds: 42
+                nseReading: false
+                nseSilent: false
+                latestTradingDay: '2026-12-07'
         '429':
           description: Rate-group cooldown active (SEC-18 one-source) — retry after wait
           content:
@@ -6386,6 +6398,9 @@ paths:
                 failed: 0
                 failure: null
                 waitSeconds: 42
+                nseReading: false
+                nseSilent: false
+                latestTradingDay: '2026-12-07'
           headers:
             Cache-Control:
               description: Loopback reads fresh-by-construction (SQLite); HTTP caching disabled per api_style_selection 1.9
@@ -6463,6 +6478,9 @@ paths:
                 failed: 0
                 failure: null
                 waitSeconds: 42
+                nseReading: false
+                nseSilent: false
+                latestTradingDay: '2026-12-07'
         '429':
           $ref: '#/components/responses/RateLimited'
         '502':

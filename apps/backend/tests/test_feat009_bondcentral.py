@@ -3,8 +3,8 @@ import datetime as dt
 import json
 from decimal import Decimal
 
-import httpx
 import pytest
+import web_double
 from backend.src.features.sync.gateways.client import APPROVED_HOSTS
 from backend.src.features.sync.rules import Rating, SourceFacts, SourceFailed, Subject
 from sources import SAMPLES, ask, engine, reply
@@ -77,7 +77,7 @@ def test_FEAT009_XC38_TC153_an_unknown_bond_is_not_found():
 
 def test_FEAT009_XC38_TC153_a_fault_of_the_website_is_a_failure_and_not_an_empty_answer():
     with pytest.raises(SourceFailed) as failed:
-        ask(NAME, Subject("INE721A07NU1"), lambda request: httpx.Response(500, text="Internal Server Error"))
+        ask(NAME, Subject("INE721A07NU1"), lambda request: web_double.Response(500, text="Internal Server Error"))
     assert failed.value.kind == "server_error"
 
 

@@ -2,15 +2,18 @@
   "id": "backend_feature_folder_map",
   "kind": "backend_design_feature_folders",
   "title": "Feature-folder map — one folder per feature, three layers inside",
-  "version": "2.5.0+sync-shows-what-changed",
+  "version": "2.8.0",
+  "versionNote": "records-kept-as-json",
+  "owner": "Claude (tech lead)",
+  "updatedOn": "2026-12-31",
   "status": "draft",
   "stage": 1,
   "generated_by": "tools/be-design/gen_plans.py",
   "sources": [
-    "contracts/openapi.yaml v0.7.0",
-    "design/db/coverage/crud-matrix.csv",
+    "contracts/openapi.yaml v0.8.0",
+    "design/db/coverage/crud-matrix.json",
     "docs/planning/feature-inventory.html",
-    "design/backend/layers/layers.json 2.4.0+last-look-at-a-bond"
+    "design/backend/layers/layers.json 2.6.4+owner-without-a-false-signature"
   ],
   "layout": {
     "feature_folder": "apps/backend/src/features/<feature>/",
@@ -22,7 +25,7 @@
       "rules.py": "pure business rules called by the service (optional)",
       "schemas.py": "request/response models at the edge"
     },
-    "rule": "one feature = one folder = the three roles; grow files, never the layer count",
+    "rule": "one feature = one folder = the three roles; grow files, never the layer count. Every file has its layer in contract 1 of apps/backend/.importlinter.all.ini; a file without a layer stops the check",
     "tests": "apps/backend/tests/features/<feature>/",
     "gateways": "inside the feature that owns the outside system (sync, oauth, about, feedback, backup)",
     "job_door": "apps/backend/src/features/maintenance/jobs.py"
@@ -264,7 +267,7 @@
   "totals": {
     "features_on_list": 237,
     "api_calls": 62,
-    "tables": 20,
+    "tables": 22,
     "feature_folders": 13
   }
 }

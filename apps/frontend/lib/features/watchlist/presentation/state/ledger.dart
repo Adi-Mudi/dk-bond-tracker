@@ -1,9 +1,9 @@
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:app/core/router/app_router.dart';
+import 'package:app/core/utils/state.dart';
 import 'package:app/features/watchlist/data/repositories/watchlist_store.dart';
 import 'package:app/features/watchlist/domain/entities/watched_bond.dart';
 import 'package:app/features/watchlist/domain/repositories/watchlist_repository.dart';
@@ -85,7 +85,7 @@ class LedgerView {
   );
 }
 
-class LedgerController extends Notifier<LedgerView> {
+class LedgerController extends Store<LedgerView> {
   static const undoTime = Duration(seconds: 5);
 
   var _reading = 0;
@@ -243,25 +243,17 @@ class LedgerController extends Notifier<LedgerView> {
   }
 }
 
-final ledgerProvider = NotifierProvider<LedgerController, LedgerView>(
+final ledgerProvider = StoreProvider<LedgerController, LedgerView>(
   LedgerController.new,
 );
 
 /// One saved bond with everything the websites and the owner said about it.
-// The type of a family has no public name.
-// ignore: specify_nonobvious_property_types
-final savedBondProvider = FutureProvider.autoDispose.family<SavedBond, String>(
+final savedBondProvider = loadedFor<SavedBond, String>(
   (ref, id) => ref.watch(watchlistRepositoryProvider).bond(id),
-  retry: (_, _) => null,
 );
 
 /// Details are open: the owner sees the changes, so the list loses its "New".
-// The type of a family has no public name.
-// ignore: specify_nonobvious_property_types
-final changesSeenProvider = FutureProvider.autoDispose.family<void, String>((
-  ref,
-  id,
-) async {
+final changesSeenProvider = loadedFor<void, String>((ref, id) async {
   final ledger = ref.watch(ledgerProvider.notifier);
   final store = ref.watch(watchlistRepositoryProvider);
   try {
@@ -272,4 +264,4 @@ final changesSeenProvider = FutureProvider.autoDispose.family<void, String>((
   } on WatchlistFault {
     // It stays new until the Details are opened again.
   }
-}, retry: (_, _) => null);
+});

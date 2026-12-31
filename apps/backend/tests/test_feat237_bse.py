@@ -1,7 +1,7 @@
 import json
 
-import httpx
 import pytest
+import web_double
 from backend.src.features.sync.gateways.client import Caller
 from backend.src.features.sync.rules import SourceFailed, Subject
 from sources import SAMPLES, Website, ask, engine, reply
@@ -27,7 +27,7 @@ def test_FEAT237_a_listed_bond_is_read(isin, company, face):
 
 def test_FEAT237_every_row_of_the_list_can_be_read():
     site = Website(lambda request: reply(ROWS))
-    caller = Caller(httpx.MockTransport(site))
+    caller = Caller(web_double.MockTransport(site))
     bse = engine(NAME)
     for row in ROWS:
         facts = bse.look_up(Subject(row["ISIN_NUMBER"]), caller)
@@ -62,5 +62,5 @@ def test_FEAT237_a_renamed_field_is_named(key):
 
 def test_FEAT237_a_refusal_is_blocked():
     with pytest.raises(SourceFailed) as failed:
-        ask(NAME, Subject("INE891K08166"), lambda request: httpx.Response(403))
+        ask(NAME, Subject("INE891K08166"), lambda request: web_double.Response(403))
     assert failed.value.kind == "blocked"

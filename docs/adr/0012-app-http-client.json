@@ -1,13 +1,27 @@
 {
  "id": "ADR-0012",
  "title": "Stack: app HTTP client",
- "version": "0.1.8+local-auth-3-0-4",
+ "version": "0.1.9",
+ "versionNote": "three-old-sentences",
+ "owner": "Claude (tech lead)",
+ "updatedOn": "2026-12-31",
  "format": "MADR 4.0 fields in JSON",
  "status": "accepted (PROVISIONAL; the Developer signs at the end)",
  "date": "2026-12-21",
  "decision_makers": "Claude (tech lead), delegated 2026-12-17",
  "consulted": "AGY (security), OpenCode (developer)",
  "register_component": "ST-15",
+ "requirements": [
+  "IR-002",
+  "SEC-15"
+ ],
+ "needs": {
+  "platforms": "Android 9 to 16 on arm64-v8a and x86_64; the web is dropped (AGENTS.md, Platform Scope)",
+  "offline": "talks only with our own engine inside the phone",
+  "size": "the whole download stays at 60 MB or less (app_size_budget)",
+  "speed": "cold start 3.5 s or less, a warm page 2.0 s or less (NFR-PERF-004, NFR-PERF-001)"
+ },
+ "what_we_already_have": "Dart has HttpClient: works, but text, bytes and closing are handled by hand and tests need a real server",
  "decision_outcome": "http 1.7.0",
  "reason": "published by the Dart team; the app only calls its own engine on 127.0.0.1, so extra features are not needed",
  "considered_options": [
@@ -21,7 +35,33 @@
     "exit": 5
    },
    "total": 4.7,
-   "result": "chosen"
+   "result": "chosen",
+   "way_of_calling": {
+    "mark": 4,
+    "line": "async, null safe; no time limit of its own, we set one"
+   },
+   "marks": {
+    "docs": 5,
+    "quality": 5,
+    "answers": 5,
+    "security": 5,
+    "people": 3,
+    "rhythm": 5,
+    "size": 3,
+    "exit": 4,
+    "fit": 4,
+    "known": 5
+   },
+   "packages": [
+    {
+     "name": "http",
+     "version": "1.7.0",
+     "page": "https://github.com/dart-lang/http",
+     "maker": "dart.dev",
+     "safety_score": 7.4,
+     "brings": 10
+    }
+   ]
   },
   {
    "option": "dio 5.11.1",
@@ -33,11 +73,64 @@
     "exit": 4
    },
    "total": 3.75,
-   "result": "rejected: lower total"
+   "result": "rejected: lower total",
+   "way_of_calling": {
+    "mark": 4,
+    "line": "async, null safe; many extras that we do not use"
+   },
+   "marks": {
+    "docs": 5,
+    "quality": 5,
+    "answers": 3,
+    "people": 3,
+    "rhythm": 5,
+    "size": 2,
+    "exit": 4,
+    "fit": 4,
+    "known": 4
+   },
+   "packages": [
+    {
+     "name": "dio",
+     "version": "5.12.0",
+     "page": "https://github.com/cfug/dio",
+     "maker": "flutter.cn",
+     "safety_score": null,
+     "brings": 12
+    }
+   ]
   }
  ],
+ "looked_at_later": {
+  "read_on": "2026-12-31",
+  "options": [
+   {
+    "option": "HttpClient (built into Dart)",
+    "scores": {
+     "fit": 3,
+     "security": 5,
+     "upkeep": 5,
+     "simple": 2,
+     "exit": 4
+    },
+    "total": 3.85,
+    "way_of_calling": {
+     "mark": 3,
+     "line": "async, null safe; five steps for one question"
+    },
+    "no_public_facts": "comes with Dart: no page of its own facts"
+   }
+  ]
+ },
  "sensitivity": "the choice stays the same when any weight moves by 10 points",
+ "measured": [
+  {
+   "record": "docs/stack/trials.json ST-15",
+   "result": "50 calls with a key and 2000 letters to a server inside the phone: done on Android 16, beside dio 5.11.1; +0.52 MB in the app file for arm64, +0.59 with dio 5.11.1; start: 1686 ms with it, 1687 without, 1631 with dio 5.11.1; a frame: 62 ms with it, 64 without, 63 with dio 5.11.1; the middle of 5"
+  }
+ ],
  "accepted_risk": "none new",
+ "exit_plan": "cost of a change: 5 of 5 (5 = cheap); then the next option of this list",
  "revisit_when": "the app needs upload progress or request interceptors",
  "matrix": "docs/stack/decision-matrix.json",
  "generated_by": "tools/stack/gen_decisions.py"

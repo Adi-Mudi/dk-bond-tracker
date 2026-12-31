@@ -1,9 +1,9 @@
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:app/core/router/app_router.dart';
+import 'package:app/core/utils/state.dart';
 import 'package:app/features/watchlist/presentation/state/own_values.dart';
 
 /// What Watchlist shows: its first page, one of the two tabs that come with
@@ -34,7 +34,7 @@ class WatchlistPlace {
       view == WatchlistView.first || view == WatchlistView.ledger;
 }
 
-class WatchlistPlaceController extends Notifier<WatchlistPlace> {
+class WatchlistPlaceController extends Store<WatchlistPlace> {
   static const savedTime = Duration(seconds: 5);
 
   Timer? _savedEnd;
@@ -96,24 +96,24 @@ class WatchlistPlaceController extends Notifier<WatchlistPlace> {
 }
 
 final watchlistPlaceProvider =
-    NotifierProvider<WatchlistPlaceController, WatchlistPlace>(
+    StoreProvider<WatchlistPlaceController, WatchlistPlace>(
       WatchlistPlaceController.new,
     );
 
 class WatchlistAddBond implements AddBond {
   const WatchlistAddBond();
 
-  WatchlistPlaceController _place(WidgetRef ref) =>
+  WatchlistPlaceController _place(StateReader ref) =>
       ref.read(watchlistPlaceProvider.notifier);
 
   @override
-  void open(WidgetRef ref) => _place(ref).show(WatchlistView.form);
+  void open(StateReader ref) => _place(ref).show(WatchlistView.form);
 
   @override
-  void close(WidgetRef ref) => _place(ref).show(WatchlistView.first);
+  void close(StateReader ref) => _place(ref).show(WatchlistView.first);
 
   @override
-  bool back(WidgetRef ref) {
+  bool back(StateReader ref) {
     if (ref.read(watchlistPlaceProvider).view == WatchlistView.form &&
         ref.read(ownValuesProvider).open != null) {
       ref.read(ownValuesProvider.notifier).leave();
@@ -123,5 +123,5 @@ class WatchlistAddBond implements AddBond {
   }
 
   @override
-  bool isOpen(WidgetRef ref) => !ref.watch(watchlistPlaceProvider).isLedger;
+  bool isOpen(StateReader ref) => !ref.watch(watchlistPlaceProvider).isLedger;
 }

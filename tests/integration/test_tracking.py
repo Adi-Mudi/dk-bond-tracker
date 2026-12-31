@@ -8,7 +8,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "config" / "scripts"))
 import check_tracking as tracking
 
-SPEC = "docs/specs/FEAT-901.md"
+SPEC = "docs/specs/FEAT-901.json"
 TESTS = "apps/backend/tests/test_feat901_lookup.py"
 FILES = {
     SPEC: "| FEAT-901.FR-001 | The app looks up. | Must | WL-C1 | AC-1 |\n"
@@ -36,7 +36,7 @@ class Tracking(unittest.TestCase):
         self.git("init", "-q", "-b", "feat")
         for name, text in FILES.items():
             self.write(name, text)
-        self.write(tracking.BASELINE, json.dumps({"since": "HEAD", "accepted": []}))
+        self.write(tracking.BASELINE, json.dumps({"since": "HEAD", "accepted": [], "begun": ["FEAT-901"]}))
         self.first = self.commit("chore: start")
         self.accept([])
         self.commit("chore: baseline")
@@ -55,8 +55,25 @@ class Tracking(unittest.TestCase):
         self.assertIn(old, text)
         self.write(name, text.replace(old, new))
 
-    def accept(self, keys):
-        self.write(tracking.BASELINE, json.dumps({"since": self.first, "accepted": keys}))
+    def accept(self, keys, begun=("FEAT-901", "FEAT-902")):
+        self.write(tracking.BASELINE, json.dumps({"since": self.first, "accepted": keys, "begun": list(begun)}))
+
+    def lock_base(self, areas=tracking.AREAS, state="Frozen", requirements="Frozen", foundation="Frozen"):
+        named = [{"area": one, "lock_state": state if one == "Contract" else "Frozen"} for one in areas]
+        self.write(tracking.GATE, json.dumps({"areas": named, "requirements_lock_state": requirements}))
+        self.write(tracking.FOUNDATION, json.dumps({"lock_state": foundation}))
+
+    def new_feature(self, status="Approved"):
+        """FEAT-903 is planned on its branch; its first code is still to come."""
+        self.accept([])
+        if status:
+            self.write("docs/specs/FEAT-903.json", f"| Status | {status} |\n")
+        self.commit("docs: FEAT-903 its plan")
+        return self.git("rev-parse", "HEAD")
+
+    def code_of(self, fid, kind="feat", name="b"):
+        self.write(f"apps/backend/src/{name}.py", f"{kind}\n")
+        self.commit(f"{kind}(watchlist): {fid} code")
 
     def commit(self, subject):
         self.git("add", "-A")
@@ -94,7 +111,7 @@ class Tracking(unittest.TestCase):
             (tracking.MATRIX, "WL-C1,—\n", "WL-C1,—\nWL-C1,x\n", "WL-C1: stands 2 times in the traceability matrix"),
             (tracking.PRD, '{"id": "WL-C1", "text": "one"}', '{"id": "WL-C1", "text": "one"}, {"id": "WL-C1", "text": "far"}', "WL-C1: stands 2 times in the PRD"),
             (tracking.RTM, '"rows": [', '"rows": [{"requirement_id": "WL-C1", "requirement_text": "one", "test_case_id": "T"}, ', "WL-C1: stands 2 times in the RTM"),
-            (SPEC, "| FEAT-901.TC-2 |", "| FEAT-901.TC-1 |", "FEAT-901.TC-1: stands 2 times in FEAT-901.md"),
+            (SPEC, "| FEAT-901.TC-2 |", "| FEAT-901.TC-1 |", "FEAT-901.TC-1: stands 2 times in FEAT-901.json"),
         ):
             with self.subTest(wanted):
                 before = (self.root / name).read_text(encoding="utf-8")
@@ -163,7 +180,7 @@ class Tracking(unittest.TestCase):
         self.write("apps/backend/src/a.py", "A = 1\n")
         self.commit("feat(watchlist): FEAT-901 one more thing")
         found = self.found(start)
-        self.assertIn("does not change docs/specs/FEAT-901.md", found)
+        self.assertIn("does not change docs/specs/FEAT-901.json", found)
         self.assertIn("changes the app and no test", found)
 
     def small_feature(self, *files):
@@ -211,6 +228,31 @@ class Tracking(unittest.TestCase):
         self.commit("fix(tools): a lock record")
         self.assertEqual(self.found(before), "")
 
+    def test_a_repair_of_a_tool_or_the_android_part_brings_its_test(self):
+        for name in ("config/scripts/a.py", "apps/frontend/android/app/build.gradle.kts"):
+            before = self.git("rev-parse", "HEAD")
+            self.write(name, "x\n")
+            self.commit("fix(tools): a hole")
+            self.assertIn("changes no test", self.found(before))
+            before = self.git("rev-parse", "HEAD")
+            self.write(name, "y\n")
+            self.write("tests/integration/test_a.py", f"# {name}\n")
+            self.commit("fix(tools): another hole")
+            self.assertEqual(self.found(before), "")
+
+    def test_only_a_repair_that_the_developer_named_needs_no_test(self):
+        before = self.git("rev-parse", "HEAD")
+        self.write("config/scripts/a.py", "x\n")
+        self.commit("fix(tools): a hole")
+        named = self.git("rev-parse", "HEAD").strip()
+        for checks, wanted in ((["app"], True), (["tracking"], False)):
+            self.write(tracking.EXCUSED, json.dumps({"commits": [{"commit": named, "checks": checks}]}))
+            self.commit("docs: name it")
+            self.assertEqual("changes no test" in self.found(before), wanted)
+        self.write("config/scripts/a.py", "y\n")
+        self.commit("fix(tools): the next hole")
+        self.assertIn("changes no test", self.found(before))
+
     def test_a_commit_that_changes_the_app_names_its_feature(self):
         start = self.git("rev-parse", "HEAD")
         for kind in ("feat", "fix", "refactor"):
@@ -226,6 +268,70 @@ class Tracking(unittest.TestCase):
         self.change(TESTS, "pass", "assert True")
         self.commit("feat(watchlist): FEAT-901 one more thing")
         self.assertEqual(self.found(start), "")
+
+    def test_the_first_code_waits_for_a_locked_base(self):
+        for planted, wanted in (
+            ({"state": "Draft"}, "the design area Contract is not locked"),
+            ({"areas": tracking.AREAS[1:]}, f"the design area {tracking.AREAS[0]} is not locked"),
+            ({"requirements": "Draft"}, "the requirements are not locked"),
+            ({"foundation": "Draft"}, "the foundation is not locked"),
+            ({"foundation": None}, "the foundation is not locked"),
+        ):
+            with self.subTest(wanted):
+                self.lock_base(**planted)
+                start = self.new_feature()
+                self.code_of("FEAT-903")
+                found = self.found(start)
+                self.assertIn("FEAT-903 starts too early", found)
+                self.assertIn(wanted, found)
+                self.git("reset", "-q", "--hard", start)
+
+    def test_the_first_code_waits_for_an_approved_spec(self):
+        self.lock_base()
+        for status in ("", "Draft", "In review", "Approved later"):
+            with self.subTest(status):
+                start = self.new_feature(status)
+                self.write("docs/specs/FEAT-903.json", "| Status | Approved |\n")
+                self.code_of("FEAT-903")
+                found = self.found(start)
+                self.assertIn("docs/specs/FEAT-903.json is not approved", found)
+                self.assertNotIn("not locked", found)
+                self.git("reset", "-q", "--hard", self.first)
+                self.lock_base()
+
+    def test_a_locked_base_and_an_approved_spec_open_the_way(self):
+        self.lock_base()
+        start = self.new_feature()
+        self.code_of("FEAT-903")
+        self.assertNotIn("too early", self.found(start))
+
+    def test_a_feature_that_has_begun_goes_on(self):
+        self.lock_base(state="Draft")
+        start = self.new_feature("")
+        self.code_of("FEAT-901", "fix")
+        self.assertNotIn("too early", self.found(start))
+        self.code_of("FEAT-903")
+        self.assertIn("FEAT-903 starts too early", self.found(start))
+        landed = self.git("rev-parse", "HEAD")
+        self.code_of("FEAT-903", "fix", "c")
+        self.assertNotIn("too early", self.found(landed))
+
+    def test_the_code_may_not_hide_behind_another_kind_of_commit(self):
+        self.lock_base(state="Draft")
+        start = self.new_feature()
+        self.code_of("FEAT-903", "refactor")
+        self.assertIn("FEAT-903 starts too early", self.found(start))
+
+    def test_the_list_of_begun_features_only_gets_shorter(self):
+        start = self.git("rev-parse", "HEAD")
+        self.accept([], ("FEAT-901",))
+        self.assertEqual(self.found(start), "")
+        self.accept([], ("FEAT-901", "FEAT-902", "FEAT-903"))
+        self.assertIn("FEAT-903: the list of begun features may only get shorter", self.found(start))
+
+    def test_a_feature_that_is_not_started_is_no_begun_one(self):
+        self.write(tracking.ORDER, json.dumps({"features": [{"feature": "FEAT-902", "status": "not started"}]}))
+        self.assertIn("FEAT-902: stands in the list of begun features, but docs/build/feature-order.json says it is not started", self.found())
 
     def test_the_list_of_known_gaps_only_gets_shorter(self):
         start = self.git("rev-parse", "HEAD")

@@ -1,0 +1,43 @@
+{
+ "$schema": "tools/records/document.schema.json",
+ "id": "observability-runbooks-google-grant-lost",
+ "title": "Runbook: Google access was lost",
+ "version": "1.0.0",
+ "versionStage": "dev.2",
+ "versionNote": "records-kept-as-json",
+ "status": "in use",
+ "owner": "the Developer",
+ "updatedOn": "2026-12-21",
+ "blocks": [
+  {"heading": "Runbook: Google access was lost", "level": 1},
+  {"text": [
+   "Owner: the Developer · Version: 0.1.0-dev.1+first-runbook · Last tested: not yet (dry run before the first release — drill plan, observability-design response_2026_12.learning.drills)",
+   "Alert: `GoogleGrantLost` (alerts/sources.yaml) · Class: state (Settings shows not connected) · Severity: Sev3"
+  ]},
+  {"heading": "Meaning", "level": 2},
+  {"text": "Google answered invalid_grant; the grant is lost and app_settings.is_drive_connected = 0 (auth-detail S7-L2-4.2).", "gap": 0},
+  {"heading": "User impact", "level": 2},
+  {"text": "Feedback mail (and backup, when enabled) waits until the owner reconnects.", "gap": 0},
+  {"heading": "Mitigate first", "level": 2},
+  {"steps": [
+   "Settings → connect Google again."
+  ], "gap": 0},
+  {"heading": "Confirm (checks)", "level": 2},
+  {"steps": [
+   "Pull the logs from the debug-capable build over USB (`adb exec-out run-as <applicationId> tar c files/logs`, errors-detail S9-L5-7.13) and record the file list with sha256 in the incident note.",
+   "`jq 'select(.event==\"oauth_grant_lost\" or .event==\"outbox_stale\")' engine*.jsonl` — when; how much feedback is waiting.",
+   "myaccount.google.com → Security → third-party access: was the app revoked on purpose?"
+  ], "gap": 0},
+  {"heading": "Fix", "level": 2},
+  {"text": "Nothing to fix if the owner revoked it; if not, follow `design/backend/integrations/integration-runbook.json` case 3 (Google outage or lost grant), and the incident runbook if theft is suspected.", "gap": 0},
+  {"heading": "Escalate / declare", "level": 2},
+  {"text": "The Developer is the only responder and decides (errors-detail S9-L6-8.7). Declare an incident when the severity is Sev0–Sev2 (observability-design response_2026_12.decisions.severity); write the incident note (docs/operations/incidents/incident-note.json).", "gap": 0},
+  {"heading": "Links", "level": 2},
+  {"points": [
+   "Health view: `observability/dashboards/daily-summary.json`",
+   "Log query: see Confirm 1",
+   "Way back from a bad release: roll forward — a fixed release with a higher version (`design/deployment/deployment-design.json`, roll-forward rule; Android blocks a downgrade)",
+   "design/backend/auth-security/incident-runbook.json; integration-runbook case 3"
+  ], "gap": 0}
+ ]
+}

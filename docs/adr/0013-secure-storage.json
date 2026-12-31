@@ -1,13 +1,27 @@
 {
  "id": "ADR-0013",
  "title": "Stack: secure storage",
- "version": "0.1.8+local-auth-3-0-4",
+ "version": "0.1.9",
+ "versionNote": "three-old-sentences",
+ "owner": "Claude (tech lead)",
+ "updatedOn": "2026-12-31",
  "format": "MADR 4.0 fields in JSON",
  "status": "accepted (PROVISIONAL; the Developer signs at the end)",
  "date": "2026-12-21",
  "decision_makers": "Claude (tech lead), delegated 2026-12-17",
  "consulted": "AGY (security), OpenCode (developer)",
  "register_component": "ST-16, ST-59",
+ "requirements": [
+  "NFR-MNT-001",
+  "SEC-11"
+ ],
+ "needs": {
+  "platforms": "Android 9 to 16 on arm64-v8a and x86_64; the web is dropped (AGENTS.md, Platform Scope)",
+  "offline": "must work without internet (NFR-PERF-002)",
+  "size": "the whole download stays at 60 MB or less (app_size_budget)",
+  "speed": "cold start 3.5 s or less, a warm page 2.0 s or less (NFR-PERF-004, NFR-PERF-001)"
+ },
+ "what_we_already_have": "Flutter has nothing for it; Android has the Keystore, which needs a bridge in Kotlin",
  "decision_outcome": "flutter_secure_storage 11.2.0",
  "reason": "uses the Android Keystore; writing our own security code is riskier",
  "considered_options": [
@@ -21,7 +35,40 @@
     "exit": 4
    },
    "total": 4.15,
-   "result": "chosen"
+   "result": "chosen",
+   "way_of_calling": {
+    "mark": 4,
+    "line": "async, null safe"
+   },
+   "marks": {
+    "docs": 5,
+    "quality": 5,
+    "answers": 5,
+    "people": 2,
+    "rhythm": 5,
+    "size": 1,
+    "exit": 4,
+    "fit": 4,
+    "known": 5
+   },
+   "packages": [
+    {
+     "name": "flutter_secure_storage",
+     "version": "11.2.0",
+     "page": "https://github.com/juliansteenbakker/flutter_secure_storage",
+     "maker": "steenbakker.dev",
+     "safety_score": null,
+     "brings": 39
+    },
+    {
+     "name": "flutter_secure_storage_platform_interface",
+     "version": "2.1.1",
+     "page": "https://github.com/juliansteenbakker/flutter_secure_storage",
+     "maker": "steenbakker.dev",
+     "safety_score": null,
+     "brings": 2
+    }
+   ]
   },
   {
    "option": "own bridge to the Android Keystore",
@@ -33,11 +80,104 @@
     "exit": 3
    },
    "total": 3.1,
-   "result": "rejected: lower total"
+   "result": "rejected: lower total",
+   "way_of_calling": {
+    "mark": 3,
+    "line": "async; every fault text is ours to write"
+   },
+   "no_public_facts": "our own code: no maker, no package"
   }
  ],
+ "looked_at_later": {
+  "read_on": "2026-12-31",
+  "options": [
+   {
+    "option": "biometric_storage 5.0.1",
+    "scores": {
+     "fit": 3,
+     "security": 3,
+     "upkeep": 1,
+     "simple": 3,
+     "exit": 3
+    },
+    "total": 2.6,
+    "way_of_calling": {
+     "mark": 3,
+     "line": "async, null safe; made for secrets behind a fingerprint"
+    },
+    "marks": {
+     "docs": 5,
+     "quality": 5,
+     "answers": 5,
+     "people": 3,
+     "rhythm": 1,
+     "size": 3,
+     "exit": 3,
+     "fit": 3,
+     "known": 2
+    },
+    "packages": [
+     {
+      "name": "biometric_storage",
+      "version": "5.0.1",
+      "page": "https://github.com/authpass/biometric_storage",
+      "maker": "codeux.design",
+      "safety_score": null,
+      "brings": 6
+     }
+    ]
+   },
+   {
+    "option": "flutter_keychain 3.0.1",
+    "scores": {
+     "fit": 3,
+     "security": 3,
+     "upkeep": 3,
+     "simple": 4,
+     "exit": 3
+    },
+    "total": 3.15,
+    "way_of_calling": {
+     "mark": 3,
+     "line": "async, null safe; three calls, no settings"
+    },
+    "marks": {
+     "docs": 3,
+     "quality": 4,
+     "answers": 1,
+     "people": 2,
+     "rhythm": 4,
+     "size": 5,
+     "exit": 4,
+     "fit": 3,
+     "known": 2
+    },
+    "packages": [
+     {
+      "name": "flutter_keychain",
+      "version": "3.0.1",
+      "page": "https://github.com/jeroentrappers/flutter_keychain",
+      "maker": "appmire.be",
+      "safety_score": null,
+      "brings": 0
+     }
+    ]
+   }
+  ]
+ },
  "sensitivity": "the choice stays the same when any weight moves by 10 points",
- "accepted_risk": "must be proved with the engine's secret bridge (HO-S6-01) in step 3",
+ "measured": [
+  {
+   "record": "docs/stack/engine-spike.json S06.01",
+   "result": "The secret-store bridge (HO-S6-01) is proved on 2026-12-21 on the Android 16 emulator, release build, with a temporary test line in the engine: a secret of 4,000 characters was saved, read again after a stop and a new start of the app, and deleted; no file of the app and no log line held it as plain text; first use up to 181 ms, then 9 to 17 ms. Not yet done: a real phone and Android 9."
+  },
+  {
+   "record": "docs/stack/trials.json ST-16",
+   "result": "10 secrets written, read and deleted: done on Android 16, beside our own lines instead; +0.21 MB in the app file for arm64, +0.00 with our own lines instead; start: 1298 ms with it, 1325 without, 1303 with our own lines instead; a frame: 47 ms with it, 46 without, 45 with our own lines instead; the middle of 5"
+  }
+ ],
+ "accepted_risk": "one person keeps it: accepted, because it only hands the secret to the Android Keystore, stands behind one own file and 3 days replace it; its bridge to the engine is proved by tests (HO-S6-01)",
+ "exit_plan": "cost of a change: 4 of 5 (5 = cheap); then the next option of this list",
  "revisit_when": "the proof in step 3 fails",
  "matrix": "docs/stack/decision-matrix.json",
  "generated_by": "tools/stack/gen_decisions.py"
