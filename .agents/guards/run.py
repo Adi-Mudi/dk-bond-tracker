@@ -163,10 +163,10 @@ def read_targets(text: str) -> list[str]:
 
 
 def git(root: Path, *args: str, check: bool = True) -> str:
-    r = subprocess.run(["git", "-C", str(root), *args], capture_output=True, text=True, check=False)
+    r = subprocess.run(["git", "-C", str(root), *args], capture_output=True, check=False)   # bytes: text=True would make a line end of every return sign
     if check and r.returncode:
-        raise RuntimeError(f"git {' '.join(args)}: {r.stderr.strip()}")
-    return r.stdout
+        raise RuntimeError(f"git {' '.join(args)}: {r.stderr.decode('utf-8', 'replace').strip()}")
+    return r.stdout.decode("utf-8")
 
 
 def plain(name: str) -> str:
@@ -175,12 +175,14 @@ def plain(name: str) -> str:
 
 
 def added_lines(diff: str) -> list[tuple[str, str]]:
-    out, path = [], ""
-    for line in diff.splitlines():
-        if line.startswith("+++ "):
+    out, path, head = [], "", False
+    for line in diff.split("\n"):   # only git's own line end; other signs belong to the text
+        if line.startswith(("diff --git ", "@@")):   # a line of a file begins with + or -, so these two are always git's own
+            head = line[0] == "d"
+        elif head and line.startswith("+++ "):
             name = plain(line[4:].removesuffix("\t"))   # git ends a name with a space in it by a tab
             path = name[2:] if name.startswith("b/") else ""
-        elif line.startswith("+") and not line.startswith("+++") and path:
+        elif not head and line.startswith("+") and path:
             out.append((path, line[1:]))
     return out
 

@@ -37,7 +37,7 @@ def pull(tmp_path):
     def write(name, content):
         (tmp_path / name).parent.mkdir(parents=True, exist_ok=True)
         text = content if isinstance(content, str) else json.dumps(content, indent=1) + "\n"
-        (tmp_path / name).write_text(text, encoding="utf-8")
+        (tmp_path / name).write_text(text, encoding="utf-8", newline="")
 
     def made(*commits, in_the_merge=None, mode=None, says="G-008"):
         write(FILE, BEFORE)
@@ -133,6 +133,32 @@ def test_a_special_letter_hides_no_workflow(pull, name):
 def test_every_line_of_a_file_is_read(pull, name):
     hidden = "a word\u200bwith a hidden letter\n"
     assert pull((PERSON, f"docs/{name}", hidden), says="G-009") == 1
+
+
+HIDDEN = "a word\u200bwith a hidden letter\n"
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "++ /dev/null\n" + HIDDEN,
+        "++ b/legacy/x\n" + HIDDEN,
+        "diff --git a/x b/x\n@@ -1 +1 @@\n" + HIDDEN,
+        "-- a/x\n++ /dev/null\n" + HIDDEN,
+        "one\u2028" + HIDDEN,
+        "one\x0c" + HIDDEN,
+        "one\r" + HIDDEN,
+        "one\r\n" + HIDDEN.replace("\n", "\r\n"),
+    ],
+    ids=["an end", "another file", "a head", "two heads", "line sign", "page sign", "return", "Windows"],
+)
+def test_every_line_is_read_whatever_stands_before_it(pull, text):
+    assert pull((PERSON, "docs/a.md", text), says="G-009") == 1
+
+
+@pytest.mark.parametrize("text", ["++ counter\nplain\n", "one\r\ntwo\r\n"], ids=["plus signs", "Windows"])
+def test_harmless_lines_pass(pull, text):
+    assert pull((PERSON, "docs/a.md", text)) == 0
 
 
 def test_a_plain_file_with_a_special_letter_passes(pull):
