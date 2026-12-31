@@ -2,7 +2,7 @@
 // dart format off
 import 'package:app/core/network/api_client.dart';
 
-const contractVersion = '0.8.0-dev.1+nse-does-not-answer';
+const contractVersion = '0.8.0-dev.2+a-change-names-its-version';
 
 /// All operations of the engine.
 class EngineApi {
@@ -23,7 +23,7 @@ class EngineApi {
   Future<Answer<Bond>> getBond({required String bondId}) => _client.send('GET', '/bonds/${Uri.encodeComponent(bondId)}', Wait.read, operation: 'getBond', read: (json, etag) => Answer(Bond.fromJson(json as Map<String, dynamic>), etag: etag));
 
   /// Edit target parameters on a bond position (WL-F2 Edit target; partial — send only changed fields)
-  Future<Answer<Bond>> updateBond({required String bondId, required UpdateBondRequest body, String? ifMatch, String? idempotencyKey}) => _client.send('PATCH', '/bonds/${Uri.encodeComponent(bondId)}', Wait.save, ifMatch: ifMatch, idempotencyKey: idempotencyKey, body: body.toJson(), operation: 'updateBond', read: (json, etag) => Answer(Bond.fromJson(json as Map<String, dynamic>), etag: etag));
+  Future<Answer<Bond>> updateBond({required String bondId, required String? ifMatch, required UpdateBondRequest body, String? idempotencyKey}) => _client.send('PATCH', '/bonds/${Uri.encodeComponent(bondId)}', Wait.save, ifMatch: ifMatch, idempotencyKey: idempotencyKey, body: body.toJson(), operation: 'updateBond', read: (json, etag) => Answer(Bond.fromJson(json as Map<String, dynamic>), etag: etag));
 
   /// Remove a WATCHING bond via guarded 4-step flow (type-ISIN + hold-2s, FEAT-034..037); held bonds never deleted -> 409 (FEAT-037, SEC-16/Q-DELETE)
   Future<void> deleteWatchBond({required String bondId}) => _client.send('DELETE', '/bonds/${Uri.encodeComponent(bondId)}', Wait.save, operation: 'deleteWatchBond', read: (_, _) {});
@@ -628,6 +628,23 @@ class Bond {
       };
 }
 
+class BondAmount {
+  const BondAmount({required this.amountMinor, required this.currency});
+
+  factory BondAmount.fromJson(Map<String, dynamic> json) => BondAmount(
+        amountMinor: json['amountMinor'] as int,
+        currency: json['currency'] as String,
+      );
+
+  final int amountMinor;
+  final String currency;
+
+  Map<String, dynamic> toJson() => {
+        'amountMinor': amountMinor,
+        'currency': currency,
+      };
+}
+
 class BondDetail {
   const BondDetail({required this.bond, required this.facts, required this.returnsOverview, required this.ratingAudit, required this.nextPayout, required this.recentReceipts, required this.paymentsMiniLedger});
 
@@ -1116,7 +1133,7 @@ class CreateBondRequest {
 
   factory CreateBondRequest.fromJson(Map<String, dynamic> json) => CreateBondRequest(
         isin: json['isin'] as String,
-        amount: !json.containsKey('amount') ? null : Sent(json['amount'] == null ? null : Money.fromJson(json['amount'] as Map<String, dynamic>)),
+        amount: !json.containsKey('amount') ? null : Sent(json['amount'] == null ? null : BondAmount.fromJson(json['amount'] as Map<String, dynamic>)),
         watchState: WatchState.parse(json['watchState']),
         expectedYieldPercent: !json.containsKey('expectedYieldPercent') ? null : Sent(json['expectedYieldPercent'] == null ? null : (json['expectedYieldPercent'] as num).toDouble()),
         qty: !json.containsKey('qty') ? null : Sent(json['qty'] == null ? null : json['qty'] as int),
@@ -1127,7 +1144,7 @@ class CreateBondRequest {
       );
 
   final String isin;
-  final Sent<Money>? amount;
+  final Sent<BondAmount>? amount;
   final WatchState watchState;
   final Sent<double>? expectedYieldPercent;
   final Sent<int>? qty;
@@ -2750,7 +2767,7 @@ class OwnValues {
         agency: json['agency'] == null ? null : RatingAgency.parse(json['agency']),
         unrated: json['unrated'] as bool,
         couponPercent: json['couponPercent'] == null ? null : (json['couponPercent'] as num).toDouble(),
-        faceValue: json['faceValue'] == null ? null : Money.fromJson(json['faceValue'] as Map<String, dynamic>),
+        faceValue: json['faceValue'] == null ? null : BondAmount.fromJson(json['faceValue'] as Map<String, dynamic>),
         payoutCycle: json['payoutCycle'] == null ? null : PayoutCycle.parse(json['payoutCycle']),
         issuerType: json['issuerType'] == null ? null : IssuerType.parse(json['issuerType']),
         listingStatus: json['listingStatus'] == null ? null : OwnValuesListingStatus.parse(json['listingStatus']),
@@ -2765,7 +2782,7 @@ class OwnValues {
   final RatingAgency? agency;
   final bool unrated;
   final double? couponPercent;
-  final Money? faceValue;
+  final BondAmount? faceValue;
   final PayoutCycle? payoutCycle;
   final IssuerType? issuerType;
   final OwnValuesListingStatus? listingStatus;
@@ -3805,7 +3822,7 @@ class UpdateBondRequest {
   const UpdateBondRequest({this.amount, this.expectedYieldPercent, this.qty, this.broker, this.sourceNote, this.ownValues});
 
   factory UpdateBondRequest.fromJson(Map<String, dynamic> json) => UpdateBondRequest(
-        amount: !json.containsKey('amount') ? null : Sent(json['amount'] == null ? null : Money.fromJson(json['amount'] as Map<String, dynamic>)),
+        amount: !json.containsKey('amount') ? null : Sent(json['amount'] == null ? null : BondAmount.fromJson(json['amount'] as Map<String, dynamic>)),
         expectedYieldPercent: !json.containsKey('expectedYieldPercent') ? null : Sent(json['expectedYieldPercent'] == null ? null : (json['expectedYieldPercent'] as num).toDouble()),
         qty: !json.containsKey('qty') ? null : Sent(json['qty'] == null ? null : json['qty'] as int),
         broker: !json.containsKey('broker') ? null : Sent(json['broker'] == null ? null : json['broker'] as String),
@@ -3813,7 +3830,7 @@ class UpdateBondRequest {
         ownValues: json['ownValues'] == null ? null : OwnValues.fromJson(json['ownValues'] as Map<String, dynamic>),
       );
 
-  final Sent<Money>? amount;
+  final Sent<BondAmount>? amount;
   final Sent<double>? expectedYieldPercent;
   final Sent<int>? qty;
   final Sent<String>? broker;

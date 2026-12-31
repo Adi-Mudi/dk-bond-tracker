@@ -2,10 +2,10 @@
  "$schema": "tools/records/document.schema.json",
  "id": "planning-interface-requirements",
  "title": "Interface requirements — DK Bond Tracker",
- "version": "1.0.0-dev.3+records-kept-as-json",
+ "version": "1.0.0-dev.4+highest-amount-and-version-of-a-change",
  "status": "in use",
  "owner": "the Developer",
- "updatedOn": "2026-12-30",
+ "updatedOn": "2026-12-31",
  "blocks": [
   {"heading": "Interface requirements — DK Bond Tracker", "level": 1},
   {"columns": ["", ""], "rows": [
@@ -227,7 +227,7 @@
    "**unknown_fields:** Requests are closed (additionalProperties: false): an unknown field answers 400 validationError. Clients ignore unknown response fields and unknown enum values (tolerant reader, api-detail 5.13).",
    "**extensible_enums:** Response enums that may grow carry x-extensible-enum (same values as enum): clients must accept an unknown value with a neutral fallback; adding a value is MINOR with a changelog line (api-detail 5.13). In a request the same enum is closed: the engine accepts only the listed values (400 otherwise); the marker governs only what a client must tolerate in responses. Marked: ErrorCode, BondStatus, AlertSeverity, WatchState, SyncState, GoalHealth, GoalStatus, PayoutType, PayoutCycle, IssuerType, ListingStatus, RatingAgency, RemarksChip, ExitReasonChip.",
    "**versioning:** contract semver in openapi info.version — additive changes bump MINOR, breaking changes bump MAJOR + deprecation window (IR.7 / NFR.9). Exception before 1.0.0 (SemVer 2.0.0 §4, major version zero): while info.version is 0.y.z a breaking change is allowed with a changelog line and a catalog record, because no released code consumes the contract yet (CR-API-05); 1.0.0 is cut with the first release that ships implemented code, and from then on the MAJOR rule applies.",
-   "**Largest integer:** Money.amountMinor maximum = 9007199254740991 (2^53 − 1, contracts/shared-conventions.json $defs.Money), so every integer stays exact in JSON; no field carries a larger integer."
+   "**Largest integer:** Money.amountMinor maximum = 9007199254740991 (2^53 − 1, contracts/shared-conventions.json $defs.Money), so every integer stays exact in JSON; no field carries a larger integer. The amount and the own face value that the owner sends for one bond are at most 1,00,00,00,000 rupees ($defs.BondAmount, Developer 2026-12-31); the amounts of Move and Payment get the same limit when they are built."
   ]},
   {"lines": [
    "<!-- generated:data:end -->"

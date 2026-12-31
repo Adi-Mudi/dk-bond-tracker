@@ -101,6 +101,29 @@ def test_FEAT021_AC2_TC4_a_value_outside_the_limits_stores_nothing(engine, field
     assert engine.everything() == before
 
 
+MOST = 100_000_000_000  # paise: 1,00,00,00,000 rupees
+
+
+def test_FEAT021_AC2_TC28_one_bond_takes_at_most_100_crore_rupees(engine):
+    first = engine.saved(amount={"amountMinor": MOST, "currency": "INR"})
+    assert first["amount"]["amountMinor"] == MOST
+    before = engine.everything()
+    above = {"amountMinor": MOST + 1, "currency": "INR"}
+    for answer in (engine.save(isin=isin_of("3C3C"), amount=above), engine.change(first["id"], amount=above)):
+        assert (answer.status_code, answer.json["code"]) == (400, "validationError")
+        assert "/amount" in answer.get_data(as_text=True)
+    assert engine.everything() == before
+
+
+def test_FEAT021_AC3_TC29_an_amount_saved_before_the_limit_stays_readable(engine):
+    bond = engine.saved(amount=money(5))["id"]
+    engine.phone.run("UPDATE bond_position SET planned_amount_minor = ?", 2**53 - 1)
+    assert [row["amount"]["amountMinor"] for row in engine.bonds().json["items"]] == [2**53 - 1]
+    assert engine.detail(bond).json["bond"]["amount"]["amountMinor"] == 2**53 - 1
+    changed = engine.change(bond, qty=4)
+    assert (changed.status_code, changed.json["amount"]["amountMinor"]) == (200, 2**53 - 1)
+
+
 @pytest.mark.parametrize("raw", ["", "{", "[]", '"a"', '{"isin": NaN}', '{"isin": "\\ud800"}', "[" * 9000])
 def test_FEAT021_AC2_TC5_a_body_that_is_no_object_is_refused(engine, raw):
     answer = engine.ask("createBond", "POST", "/bonds", raw=raw)
@@ -121,7 +144,7 @@ INEXACT = {
     "a name twice inside": ("amount", '"amount": {"amountMinor": 1, "amountMinor": 2, "currency": "INR"}'),
     "a quantity just below 1": ("qty", '"qty": 0.99999999999999999999'),
     "a quantity just above 1": ("qty", '"qty": 1.0000000000000000001'),
-    "a part of a paisa": ("amount", '"amount": {"amountMinor": 9007199254740990.4, "currency": "INR"}'),
+    "a part of a paisa": ("amount", '"amount": {"amountMinor": 99999999999.4, "currency": "INR"}'),
     "a yield with 20 decimals": ("yield", '"expectedYieldPercent": 9.50000000000000000001'),
     "a yield just above 100": ("yield", '"expectedYieldPercent": 100.00000000000000000001'),
     "a yield near 0": ("yield", '"expectedYieldPercent": 1e-9999999'),

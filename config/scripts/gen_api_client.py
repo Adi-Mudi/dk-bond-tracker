@@ -222,7 +222,7 @@ def operation(path, shared, method, o):
             p = resolve(p["$ref"], CONTRACT)[0]
         if p["in"] == "header":
             if p["name"] == "If-Match":
-                args.append("String? ifMatch")
+                args.append(f"{'required ' * bool(p.get('required'))}String? ifMatch")
                 extra.append("ifMatch: ifMatch")
             elif p["name"] == "Idempotency-Key":
                 args.append("String? idempotencyKey")

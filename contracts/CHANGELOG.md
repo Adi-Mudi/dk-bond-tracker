@@ -2,6 +2,10 @@
 
 Contract changes are recorded here per contract-lock.
 
+## 0.8.0 — 2026-12-31 (CR-API-34, breaking: rules became tighter)
+
+CR-API-34 (2026-12-31; FEAT-018, FEAT-021, FEAT-242): stricter messages. updateBond needs If-Match with the exact ETag: 400 without it, 412 with any other value, also with "*"; the app sent it always. An ISIN is an Indian one (IN at the start). The amount and the own face value of one bond have the new shared type BondAmount: at most 1,00,00,00,000 rupees; an amount that was saved before stays readable, because answers use Money. The text names the 4 decimals of a percentage. Marked breaking: rules became tighter. App and engine ship in one file, so no older reader exists.
+
 ## 0.8.0 — 2026-12-31 (CR-API-33, breaking for a strict reader)
 
 CR-API-33 (2026-12-31, the Developer: decision FE-D-53; FEAT-047): a Sync without NSE says so. The Sync answer has nseReading, true while the trading days are being read; nseSilent, true when the last reading was given up at a day that is still missing, also after a new start of the app; and latestTradingDay, the newest stored day of NSE or null. Nothing was taken away. Marked breaking: required fields were added. App and engine ship in one file, so no older reader exists.

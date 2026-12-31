@@ -83,16 +83,8 @@ def check(operation: str, part: str, value: object) -> None:
     errors = [
         (f"{lead}{place or '/'}", f"does not meet the rule: {rule}") for place, rule in broken(operation, part, value)
     ]
-    if not errors and not_indian(value):
-        errors = [(f"{lead}/isin", "is no Indian ISIN")]
     if errors:
         raise ValidationFailed(errors=sorted(errors)[:MAX_ERRORS])
-
-
-def not_indian(value: object) -> bool:
-    """Every bond of the app has an Indian ISIN; the contract itself still takes other countries."""
-    isin = value.get("isin") if isinstance(value, dict) else None
-    return isinstance(isin, str) and not isin.startswith("IN")
 
 
 def broken(operation: str, part: str, value: object) -> Iterable[Broken]:

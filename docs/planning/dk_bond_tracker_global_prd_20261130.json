@@ -2,7 +2,7 @@
  "id": "dk_bond_tracker_global_prd_20261130",
  "kind": "global_prd",
  "title": "DK Bond Tracker — Global PRD & Requirements (single consolidated document)",
- "version": "1.7.1-dev.5+locked-page-without-a-tool-name",
+ "version": "1.7.1-dev.6+highest-amount-and-version-of-a-change",
  "status": "draft",
  "project": "dk-bond-tracker",
  "consolidated_from": [
@@ -1326,7 +1326,7 @@
   },
   {
    "id": "WL-C11",
-   "text": "Target Invested and Planned Quantity SHALL start empty and accept an amount above 0 with at most 2 decimals and a whole quantity from 1 to 1,00,00,000; Hide amounts SHALL hide Target Invested.",
+   "text": "Target Invested and Planned Quantity SHALL start empty and accept an amount above 0, at most ₹1,00,00,00,000, with at most 2 decimals and a whole quantity from 1 to 1,00,00,000; Hide amounts SHALL hide Target Invested.",
    "category": "form",
    "check_method": "ui_review",
    "status": "accepted",
@@ -1351,8 +1351,8 @@
     },
     {
      "given": "Target Invested",
-     "when": "9,00,71,99,25,47,409.91 and then 9,00,71,99,25,47,409.92 are typed",
-     "then": "the first is accepted, because it is the largest amount the app can store; the second gets \"Amount: too large. Check it.\""
+     "when": "1,00,00,00,000 and then 1,00,00,00,000.01 are typed",
+     "then": "the first is accepted, because it is the highest amount for one bond (Developer, 2026-12-31); the second gets \"Amount: too large. Check it.\""
     },
     {
      "given": "Planned Quantity",
@@ -2912,6 +2912,11 @@
      "given": "a selected watch row",
      "when": "Move opens",
      "then": "four inputs appear empty and editable"
+    },
+    {
+     "given": "the invested amount of Move",
+     "when": "₹1,00,00,00,000 and then ₹1,00,00,00,000.01 are typed",
+     "then": "the first is accepted, because it is the highest amount for one bond (Developer, 2026-12-31); the second is refused and nothing is saved"
     }
    ]
   },
@@ -4039,6 +4044,11 @@
      "given": "payment sheet open",
      "when": "amount typed",
      "then": "field accepts ₹ values; auto-match hint visible"
+    },
+    {
+     "given": "an amount of a payment",
+     "when": "₹1,00,00,00,000 and then ₹1,00,00,00,000.01 are typed",
+     "then": "the first is accepted, because it is the highest amount for one bond (Developer, 2026-12-31); the second is refused and nothing is saved"
     }
    ]
   },
@@ -8460,8 +8470,8 @@
    "id": "TC-WL-C11",
    "title": "Targets empty default (WL-C11)",
    "type": "ui",
-   "steps": "(1) Given a fresh form; when section D renders. (2) Given Target Invested; when 0.01, 100.12, 0, -1 and 100.123 are typed one after the other. (3) Given Target Invested; when 9,00,71,99,25,47,409.91 and then 9,00,71,99,25,47,409.92 are typed. (4) Given Planned Quantity; when 1, 1,00,00,000, 0, 1,00,00,001 and 2.5 are typed one after the other. (5) Given Hide amounts is on and Target Invested holds an amount; when the cursor is not in the field.",
-   "expected": "(1) both fields are empty and accept typed values. (2) the first two are accepted; 0 and -1 get \"Amount: enter more than 0.\"; 100.123 gets \"Amount: use at most 2 decimals, for example 1,500.50.\" (3) the first is accepted, because it is the largest amount the app can store; the second gets \"Amount: too large. Check it.\" (4) the first two are accepted; 0 and 1,00,00,001 get \"Quantity: enter 1 to 1,00,00,000 units.\"; 2.5 gets \"Quantity: enter a whole number, for example 200.\" (5) the amount is hidden and Planned Quantity stays readable.",
+   "steps": "(1) Given a fresh form; when section D renders. (2) Given Target Invested; when 0.01, 100.12, 0, -1 and 100.123 are typed one after the other. (3) Given Target Invested; when 1,00,00,00,000 and then 1,00,00,00,000.01 are typed. (4) Given Planned Quantity; when 1, 1,00,00,000, 0, 1,00,00,001 and 2.5 are typed one after the other. (5) Given Hide amounts is on and Target Invested holds an amount; when the cursor is not in the field.",
+   "expected": "(1) both fields are empty and accept typed values. (2) the first two are accepted; 0 and -1 get \"Amount: enter more than 0.\"; 100.123 gets \"Amount: use at most 2 decimals, for example 1,500.50.\" (3) the first is accepted, because it is the highest amount for one bond; the second gets \"Amount: too large. Check it.\" (4) the first two are accepted; 0 and 1,00,00,001 get \"Quantity: enter 1 to 1,00,00,000 units.\"; 2.5 gets \"Quantity: enter a whole number, for example 200.\" (5) the amount is hidden and Planned Quantity stays readable.",
    "level": "LOCAL",
    "status": "planned"
   },

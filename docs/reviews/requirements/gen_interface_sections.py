@@ -72,7 +72,7 @@ def data():
     for k in ("jsonProperties", "timestamps", "money", "ids", "error_shape", "pagination", "idempotency_key", "data_classes", "null_vs_absent", "unknown_fields", "extensible_enums", "versioning"):
         if k in x:
             L.append(f"- **{k}:** {cell(x[k])}")
-    L.append(f"- **Largest integer:** Money.amountMinor maximum = {amax} (2^53 − 1, contracts/shared-conventions.json $defs.Money), so every integer stays exact in JSON; no field carries a larger integer.")
+    L.append(f"- **Largest integer:** Money.amountMinor maximum = {amax} (2^53 − 1, contracts/shared-conventions.json $defs.Money), so every integer stays exact in JSON; no field carries a larger integer. The amount and the own face value that the owner sends for one bond are at most 1,00,00,00,000 rupees ($defs.BondAmount, Developer 2026-12-31); the amounts of Move and Payment get the same limit when they are built.")
     L.append("")
     return "\n".join(L)
 

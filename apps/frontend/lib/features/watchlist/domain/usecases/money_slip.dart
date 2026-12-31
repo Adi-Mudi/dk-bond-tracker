@@ -3,8 +3,8 @@ import 'package:app/features/watchlist/domain/usecases/typed_number.dart';
 
 enum MoneySlip { notNumber, notAboveZero, tooManyDecimals, tooLarge }
 
-/// The most paise the contract takes (Money.amountMinor).
-final _mostPaise = BigInt.from(9007199254740991);
+/// The highest amount for one bond: 1,00,00,00,000 rupees, as in the contract (BondAmount).
+final _mostPaise = BigInt.from(100000000000);
 
 MoneySlip? moneySlip(String typed) {
   if (typed.trim().isEmpty) return null;

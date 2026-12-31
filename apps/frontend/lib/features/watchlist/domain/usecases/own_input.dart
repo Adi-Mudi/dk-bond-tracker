@@ -6,7 +6,6 @@ import 'package:app/features/watchlist/domain/usecases/typed_number.dart';
 import 'package:app/features/watchlist/domain/usecases/typed_words.dart';
 
 const _longestName = 120;
-const _mostPaise = 100000000000;
 const _lastDay = 31;
 final _spaces = RegExp(r'\s+');
 final _digits = RegExp(r'^\d+$');
@@ -42,7 +41,7 @@ OwnTyped _coupon(String text) {
 
 OwnTyped _faceValue(String text) {
   final paise = typedPaise(withoutCommas(text));
-  return paise == null || paise > _mostPaise ? _slip : (ok: true, value: paise);
+  return paise == null ? _slip : (ok: true, value: paise);
 }
 
 OwnTyped _creditDay(String text) {

@@ -15,7 +15,7 @@ const amountMessages = {
   'abc': 'Amount: use only numbers and a point, for example 2,00,000.',
   '-5': 'Amount: enter more than 0.',
   '1,500.505': 'Amount: use at most 2 decimals, for example 1,500.50.',
-  '9,00,71,99,25,47,409.92': 'Amount: too large. Check it.',
+  '1,00,00,00,000.01': 'Amount: too large. Check it.',
 };
 const quantityMessages = {
   '1.5': 'Quantity: enter a whole number, for example 200.',
@@ -75,14 +75,18 @@ void main() {
     const cases = {
       null: [
         '', ' ', '200000', ' 200000 ', '0.01', '.5', '5.', '1500.50', //
-        '000200', '90071992547409.91',
+        '000200', '1000000000', '1000000000.00',
       ],
       MoneySlip.notNumber: [
         '.', '-', 'abc', '₹200', '1e5', '1.2.3', '+5', '२००', //
       ],
       MoneySlip.notAboveZero: ['0', '0.00', '0.000', '-1', '-0.001', '-0'],
       MoneySlip.tooManyDecimals: ['0.001', '1.000', '1500.505'],
-      MoneySlip.tooLarge: ['90071992547409.92', '99999999999999999999999999'],
+      MoneySlip.tooLarge: [
+        '1000000000.01',
+        '90071992547409.91',
+        '99999999999999999999999999',
+      ],
     };
     for (final MapEntry(key: slip, value: texts) in cases.entries) {
       for (final text in texts) {

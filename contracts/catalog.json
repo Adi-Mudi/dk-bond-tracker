@@ -2,7 +2,7 @@
  "id": "dk-bond-tracker-contract-catalog",
  "kind": "contract_catalog",
  "title": "DK Bond Tracker — contract catalog, inventory and exceptions register",
- "version": "0.1.9-dev.6+records-kept-as-json",
+ "version": "0.1.9-dev.7+highest-amount-and-version-of-a-change",
  "status": "draft — contract checklist audit batch 1 (Overview); approval PROVISIONAL (Developer's delegation), final sign-off pending",
  "date": "2026-12-16",
  "owner": "Developer (contract owner; approves every contract change) — CODEOWNERS /contracts/ @Adi-Mudi",
@@ -490,7 +490,7 @@
   {
    "id": "EX-14",
    "rule": "Stage 1 8.13 — conditional requests (If-None-Match on reads, If-Match on every write)",
-   "waiver": "If-None-Match is not used: every response is Cache-Control: no-store over loopback, nothing to save (api_style_selection 1.9, confirmed by the Developer 2026-12-03). If-Match only on the 4 PATCH operations; DELETE and action POSTs are serialised by the single writer and checked in the service.",
+   "waiver": "If-None-Match is not used: every response is Cache-Control: no-store over loopback, nothing to save (api_style_selection 1.9, confirmed by the Developer 2026-12-03). If-Match only on the 4 PATCH operations (required on updateBond since CR-API-34, on the other three when they are built); DELETE and action POSTs are serialised by the single writer and checked in the service.",
    "owner": "Developer",
    "expiry": "re-open if the API leaves loopback"
   },
