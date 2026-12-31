@@ -17,9 +17,11 @@ def give(folder: Path, address: str = "IP:127.0.0.1") -> ssl.SSLContext:
     ).stdout  # fmt: skip
     (folder / "run").mkdir(mode=0o700, exist_ok=True)
     (folder / "run/identity").write_text(made, encoding="ascii")
-    return ssl.create_default_context(
+    trust = ssl.create_default_context(
         cadata=re.search("-----BEGIN CERT.+?-----END CERTIFICATE-----", made, re.DOTALL)[0]
     )
+    trust.minimum_version = ssl.TLSVersion.TLSv1_2  # one test offers no newer one, and the engine refuses it
+    return trust
 
 
 def line(trust: ssl.SSLContext, port: int) -> ssl.SSLSocket:

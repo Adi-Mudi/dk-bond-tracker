@@ -94,9 +94,10 @@ def test_a_replaced_decision_keeps_its_words_and_an_option_its_reason():
     new["reason"] = "another one"
     assert adrs.rewritten(BOT, DATA[BOT], new)
     http = "docs/adr/0045-http-inside-the-phone.json"
-    new = copy.deepcopy(DATA[http])
+    old = {**DATA[http], "status": "accepted"}   # it was replaced on 2026-12-31
+    new = copy.deepcopy(old)
     new["considered_options"][1]["result"] = "rejected: too much work"
-    assert adrs.rewritten(http, DATA[http], new)
+    assert adrs.rewritten(http, old, new)
 
 
 def test_a_record_that_is_gone_and_an_unknown_base_are_found():
