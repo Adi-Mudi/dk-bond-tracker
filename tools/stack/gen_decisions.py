@@ -105,7 +105,7 @@ for a in m["areas"]:
             win = max(a["options"], key=lambda o: total(a["options"][o], w))
             if win != a["chosen"]:
                 flips.append(f"{c['id']} {d:+d}: {win}")
-    rec = {"id": f"ADR-{a['adr']}", "title": f"Stack: {a['area']}", "version": re.sub(r"-dev\.\d+", "", m["version"]), "format": "MADR 4.0 fields in JSON",
+    rec = {"id": f"ADR-{a['adr']}", "title": f"Stack: {a['area']}", "version": re.sub(r"-dev\.\d+", "", rt.rv.joined(m)), "format": "MADR 4.0 fields in JSON",
            "status": "accepted (PROVISIONAL; the Developer signs at the end)", "date": a.get("date", m["date"]), "decision_makers": "Claude (tech lead), delegated 2026-12-17",
            "consulted": "AGY (security), OpenCode (developer)" if a.get("date", m["date"]) <= "2026-12-22" else "nobody before the decision", "register_component": a["component"], "requirements": requirements(a), "needs": OPTIONS.get(a["adr"], {}).get("needs"), "what_we_already_have": OPTIONS.get(a["adr"], {}).get("built_in"),
            "decision_outcome": a["chosen"], "reason": a["why"], **({"kept_although_the_facts_speak_for": OPTIONS[a["adr"]]["kept"]} if OPTIONS.get(a["adr"], {}).get("kept") else {}),
@@ -115,7 +115,7 @@ for a in m["areas"]:
            "sensitivity": flips or "the choice stays the same when any weight moves by 10 points", "measured": measured(a), "accepted_risk": a["risk"], "exit_plan": f"cost of a change: {a['options'][a['chosen']][-1]} of 5 (5 = cheap); then the next option of this list", "revisit_when": a["revisit"],
            "matrix": "docs/stack/decision-matrix.json", "generated_by": "tools/stack/gen_decisions.py"}
     p = os.path.join(ROOT, "docs/adr", f"{a['adr']}-{a['slug']}.json")
-    text = json.dumps(rec, indent=1, ensure_ascii=False) + "\n"
+    text = json.dumps(rt.headed(p, rec), indent=1, ensure_ascii=False) + "\n"
     if "--check" in sys.argv:
         if not os.path.exists(p) or rt.text(p) != text:
             bad.append(f"{os.path.relpath(p, ROOT)} is stale")

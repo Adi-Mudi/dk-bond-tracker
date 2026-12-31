@@ -104,6 +104,7 @@ TEST_EXEMPT["tests/integration/test_adrs.py"] = "tests the check of the decision
 TEST_EXEMPT["tests/integration/test_documents.py"] = "tests links, vague words, programs and code examples of the documents, tools/records/check_documents.py, not an app feature"
 TEST_EXEMPT["tests/integration/test_formats.py"] = "tests which file may have which format, tools/records/check_formats.py, not an app feature"
 TEST_EXEMPT["tests/integration/test_document_list.py"] = "tests the list of all documents, tools/records/document_list.py, not an app feature"
+TEST_EXEMPT["tests/integration/test_record_version.py"] = "tests the three fields of a version, tools/versioning/record_version.py, not an app feature"
 TEST_EXEMPT["tests/integration/test_structure_in_worktree.py"] = "tests the folder check, config/scripts/check_structure.sh, not an app feature"
 TEST_EXEMPT["tests/integration/test_lock_record_chain.py"] = "tests the check of the lock records, not an app feature"
 TEST_EXEMPT["apps/frontend/test/core/widgets/start_page_test.dart"] = "tests the start and fault pages of the app shell, not one feature"
@@ -293,7 +294,7 @@ def build():
     for p in ("docs/planning/dk_bond_tracker_global_prd_20261130.json", "docs/planning/db_claude_core_rules_psrs_20261209.json"):
         d = load(p)
         for r in d["requirements"]:
-            attrs[r["id"]] = (r, p.split("/")[-1], d["version"])
+            attrs[r["id"]] = (r, p.split("/")[-1], rt.rv.joined(d))
     for r in load("docs/planning/dk_bond_tracker_global_rtm_20261130.json")["rows"]:
         a, f, v = attrs[r["requirement_id"]]
         rows.append({"ID": r["requirement_id"], "Kind": "requirement", "Requirement version": f"{fp(r['requirement_text'], a.get('acceptance_criteria', ''))} · changed {a.get('changed', '—')}",

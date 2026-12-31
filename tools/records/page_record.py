@@ -227,7 +227,7 @@ def take(name):
         raise SystemExit(f"{name}: the head holds more than title and style, or the body has marks")
     new = name.removesuffix(".html") + ".json"
     record = {
-        "$schema": SCHEMA, "id": rt.id_of(name), "title": "".join(inside["title"][2]).strip(), "version": "1.0.0-dev.1+page-built-from-its-record",
+        "$schema": SCHEMA, "id": rt.id_of(name), "title": "".join(inside["title"][2]).strip(), **rt.rv.split("1.0.0-dev.1+page-built-from-its-record"),
         "status": rt.status_of(name), "owner": rt.OWNER, "updatedOn": datetime.datetime.now(datetime.UTC).date().isoformat(),
         "style": raw_lines(inside["style"]), "blocks": blocks(body[2]),
     }

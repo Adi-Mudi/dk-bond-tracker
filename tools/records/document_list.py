@@ -73,7 +73,15 @@ def told(name):
     return (IN_FILE, "", named_owner(name, text)) if own_version(name, text) else (None, checksum(text), named_owner(name, text))
 
 
-def problems(book, names, today, now=told):
+def changed_on(name):
+    """The day in the record itself; the list takes it over. None for a file without one."""
+    path = ROOT / name
+    data = rt.load(path) if name.endswith(".json") and path.is_file() else None
+    day = data.get("updatedOn") if isinstance(data, dict) and isinstance(data.get("version"), str) else None
+    return day if isinstance(day, str) else None
+
+
+def problems(book, names, today, now=told, changed=changed_on):
     out, seen = [], {}
     for path, owner, day, version, check in book["rows"]:
         if path in seen:
@@ -90,6 +98,8 @@ def problems(book, names, today, now=told):
             true_day = False
         if not true_day:
             out.append(f"{path}: {day!r} is no day up to today")
+        elif path not in book["read"] and (says_day := changed(path)) not in (None, day):
+            out.append(f"{path}: the document changed on {says_day}, the list says {day}")
         own, words, says = now(path)
         if says and says != owner:
             out.append(f"{path}: the document names the owner {says}, the list {owner}")
@@ -128,6 +138,7 @@ def written(book, names, today):
         _, owner, day, version, check = old.get(name) or (name, "tech-lead", today.isoformat(), None, None)
         own, words, says = told(name)
         owner = says or owner
+        day = day if name in book["read"] else changed_on(name) or day
         if own:
             version = own
         elif words != check or version == IN_FILE:
@@ -147,7 +158,7 @@ def save(book, rows, today, read=()):
     if rows == book["rows"] and read == book["read"]:
         return
     new = {**book, "read": read, "rows": rows, "updatedOn": today.isoformat()}
-    new["version"] = rt.raised(book, LIST, None)
+    new = rt.rv.with_version(new, rt.raised(book, LIST, None))
     (ROOT / LIST).write_text(dump(new), encoding="utf-8")
 
 

@@ -34,6 +34,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "records"))
 import record_text as rt
+import record_version as rv  # noqa: E402 - record_text put its folder into the path
 
 ARGS = sys.argv[1:]
 ROOT = Path(__file__).resolve().parents[2]
@@ -161,7 +162,7 @@ def git(*args):
 def next_version(path):
     """One raise of the number for each branch, then only the counter (AGENTS.md, Versioning)."""
     number = re.compile(r"^(\d+)\.(\d+)\.(\d+)(?:-dev\.(\d+))?\+")
-    now = number.match(load(path)["version"]) if path.exists() else None
+    now = number.match(rv.joined(load(path)) or "") if path.exists() else None
     if now is None:
         return f"0.1.0-dev.1+{SUFFIX}"
     major, minor, patch, counter = now.groups()
@@ -178,13 +179,13 @@ def dump(record):
 
 
 def save(path, record):
-    record["version"] = next_version(path)
+    record = {**rv.with_version(record, next_version(path)), "updatedOn": today()}
     path.write_text(dump(record), encoding="utf-8")
 
 
 def new_record(key, sub):
     return {
-        "id": f"kit-audit-{key}", "title": sub["title"], "version": "", "kit": kit_version(),
+        "id": f"kit-audit-{key}", "title": sub["title"], "version": "", "status": "finished", "owner": rt.OWNER, "updatedOn": "", "kit": kit_version(),
         "checklist": sub["checklist"], "subtab": sub["subtab"], "answers": [{"id": i, "status": "open"} for i in ids_of(sub)],
     }
 
@@ -355,7 +356,8 @@ def known_tabs():
 
 
 def save_roots(roots, tabs=None):
-    kept = {"id": "kit-audit-roots", "version": next_version(ROOTS), "tabs": known_tabs() if tabs is None else tabs, "roots": roots}
+    head = {"id": "kit-audit-roots", "title": "Kit audit: the roots of the open points, and the words of the final pages", **rv.split(next_version(ROOTS))}
+    kept = {**head, "status": "finished", "owner": rt.OWNER, "updatedOn": today(), "tabs": known_tabs() if tabs is None else tabs, "roots": roots}
     ROOTS.write_text(json.dumps(kept, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
 
 
@@ -390,7 +392,7 @@ def words_problems(root_words):
 
 def check_record(name, record, key, sub, present, commits, features, tab_round):
     problems, roots, texts = [], known_roots(), texts_of(sub)
-    want = {k: v for k, v in new_record(key, sub).items() if k not in ("version", "answers")}
+    want = {k: v for k, v in new_record(key, sub).items() if k not in ("version", "updatedOn", "answers")}
     problems += [f"{name}: {k} is {record.get(k)!r}, not {v!r}" for k, v in want.items() if record.get(k) != v]
     answers = record.get("answers", [])
     if [r.get("id") for r in answers] != ids_of(sub):
@@ -807,9 +809,10 @@ def facts():
 
 
 def write_facts(path, command, suffix, note, sections):
-    known = re.match(r"^0\.(\d+)\.0", load(path)["version"]) if path.exists() else None
+    known = re.match(r"^0\.(\d+)\.0", rv.joined(load(path)) or "") if path.exists() else None
     head = {
-        "id": f"kit-audit-{path.stem}", "version": f"0.{int(known.group(1)) + 1 if known else 1}.0+{suffix}",
+        "id": f"kit-audit-{path.stem}", "title": f"Kit audit: {path.stem}", **rv.split(f"0.{int(known.group(1)) + 1 if known else 1}.0+{suffix}"),
+        "status": "finished", "owner": rt.OWNER, "updatedOn": today(),
         "generated_by": f"tools/build-plan/kit_audit.py {command}", "read_on": today(), "note": note,
     }
     body = [f' "{name}": [\n  ' + ",\n  ".join(json.dumps(r, ensure_ascii=False) for r in rows) + "\n ]" for name, rows in sections.items()]

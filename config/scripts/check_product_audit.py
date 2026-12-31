@@ -47,7 +47,20 @@ LOOK = {  # what a change can touch -> its files; what it touches must be compar
 }
 DOCUMENTS = (*records.RECORDS, "contracts/*")
 PROOF = re.compile(r"^([^\s:|][^:|]*) \| (\S.{7,})$")
-HEAD = {"id", "title", "version", "owner", "updatedOn", "from", "read_at", "app", "compared_by", "reasons_read_by"}
+HEAD = {
+    "id",
+    "title",
+    "version",
+    "versionNote",
+    "status",
+    "owner",
+    "updatedOn",
+    "from",
+    "read_at",
+    "app",
+    "compared_by",
+    "reasons_read_by",
+}
 MISMATCH = {"pull", "kind", "found_in", "what", "repaired", "rule"}
 NONE = re.compile(r"none: \S+(?: \S+){2,}$")
 EMPTY = ""
@@ -415,7 +428,10 @@ def begin():
     record = {
         "id": f"product-audit-{number}",
         "title": f"The app compared with its documents, {number}",
-        "version": "1.0.0-dev.1+compared-with-the-app",
+        "version": "1.0.0",
+        "versionStage": "dev.1",
+        "versionNote": "compared-with-the-app",
+        "status": "in use",
         "owner": "tech-lead",
         "updatedOn": datetime.datetime.now(datetime.UTC).date().isoformat(),
         "from": start,

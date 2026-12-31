@@ -7,6 +7,9 @@ Writes design/backend/data-access/service-notes.json.
 """
 import json, os, re, sys
 import yaml
+from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tools/records"))
+import record_text as rt  # noqa: E402
 
 W = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 P = lambda *a: os.path.join(W, *a)
@@ -52,10 +55,11 @@ for s in plan["services"]:
                      "operations": [dict(function=f, **tx_rule(f)) for f in fns],
                      "queries": queries or ["none mapped yet — add rows to query-index-map.json with the first repository code"],
                      **COMMON})
-doc = {"id": "backend-data-access-service-notes", "kind": "data_access_notes", "checkpoint": "S5-L5-9.1", "version": VER,
+doc = {"id": "backend-data-access-service-notes", "kind": "data_access_notes", "title": "Data access: the tables, the reads and the queries of each service", "checkpoint": "S5-L5-9.1", "version": VER,
        "generated_by": "tools/be-design/gen_data_access_notes.py",
        "sources": ["design/backend/service-layer-plan.json", "design/backend/data-access/query-index-map.json", "contracts/openapi.yaml v" + re.match(r'\d+\.\d+\.\d+', str(spec['info']['version'])).group()],
        "services": services}
+doc = rt.headed(OUT, doc)
 text = json.dumps(doc, ensure_ascii=False, indent=2) + "\n"
 if "--check" in sys.argv:
     old = open(OUT, encoding="utf-8").read() if os.path.exists(OUT) else ""

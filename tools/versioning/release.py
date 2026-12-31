@@ -37,6 +37,7 @@ import sys
 import tempfile
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import record_version as rv  # noqa: E402
 from check_versions import NEW, DEV, EXCLUDE_FILES, EXCLUDE_PREFIX, number, read_version, suffix_problem  # noqa: E402
 
 TAG_RX = re.compile(r"^(\d+)\.(\d+)\.(\d+)\+[a-z0-9]+(?:-[a-z0-9]+)*$")
@@ -173,36 +174,14 @@ def next_free(dev_num, prev_num):
     return (ma + 1, 0, 0)
 
 
-def json_depth(text, end):
-    """Object/array depth at position `end` of a JSON text (strings skipped)."""
-    depth, in_str, esc = 0, False, False
-    for ch in text[:end]:
-        if in_str:
-            if esc:
-                esc = False
-            elif ch == "\\":
-                esc = True
-            elif ch == '"':
-                in_str = False
-        elif ch == '"':
-            in_str = True
-        elif ch in "{[":
-            depth += 1
-        elif ch in "}]":
-            depth -= 1
-    return depth
-
-
 def set_version(text, path, old, new):
-    """The document text with its version string `old` replaced by `new` (only the TOP-LEVEL version field)."""
+    """The document text with its own version `old` replaced by `new`; one deeper inside stays."""
     if path.endswith(".json"):
-        rx = re.compile(r'("(?:version|manifestVersion)"\s*:\s*")' + re.escape(old) + '"')
-        top = [m for m in rx.finditer(text) if json_depth(text, m.start()) == 1]
-        n = len(top)                                             # exactly one top-level match, else stop
-        out = text[:top[0].start()] + top[0].group(1) + new + '"' + text[top[0].end():] if n == 1 else text
-    else:
-        rx = re.compile(r"(^info:\s*\n(?:[ \t]+.*\n)*?[ \t]+version:[ \t]*[\"']?)" + re.escape(old), re.M)
-        out, n = rx.subn(lambda m: m.group(1) + new, text, count=1)
+        if read_version(text, path) != old:
+            sys.exit(f"finalize: cannot find version '{old}' in {path}")
+        return rv.put(text, new, three=not path.startswith(rv.ONE_WORD))
+    rx = re.compile(r"(^info:\s*\n(?:[ \t]+.*\n)*?[ \t]+version:[ \t]*[\"']?)" + re.escape(old), re.M)
+    out, n = rx.subn(lambda m: m.group(1) + new, text, count=1)
     if n != 1:
         sys.exit(f"finalize: cannot find version '{old}' in {path}")
     return out
@@ -313,17 +292,18 @@ def self_test():
     eq(next_free((1, 4, 4), (1, 4, 4)), (1, 4, 5), "finalize: patch taken -> next patch")
     eq(next_free((2, 0, 0), (2, 1, 0)), (3, 0, 0), "finalize: major taken -> next major")
     eq(next_free((1, 0, 0), None), (1, 0, 0), "finalize: new document")
-    eq(set_version('{\n  "id": "x",\n  "version": "1.5.0-dev.2+a-b"\n}', "x.json", "1.5.0-dev.2+a-b", "1.5.0+a-b"),
-       '{\n  "id": "x",\n  "version": "1.5.0+a-b"\n}', "finalize JSON")
+    eq(set_version('{\n  "id": "x",\n  "version": "1.5.0",\n  "versionStage": "dev.2",\n  "versionNote": "a-b"\n}', "x.json", "1.5.0-dev.2+a-b", "1.6.0+a-b"),
+       '{\n  "id": "x",\n  "version": "1.6.0",\n  "versionNote": "a-b"\n}', "finalize JSON")
+    eq(set_version('{"version": "1.5.0-dev.2+a-b"}', "contracts/x.json", "1.5.0-dev.2+a-b", "1.5.0+a-b"), '{"version": "1.5.0+a-b"}', "finalize a locked folder")
     eq(set_version("openapi: 3.1.0\ninfo:\n  title: t\n  version: 0.3.2-dev.1+a-b\n", "x.yaml", "0.3.2-dev.1+a-b", "0.3.2+a-b"),
        "openapi: 3.1.0\ninfo:\n  title: t\n  version: 0.3.2+a-b\n", "finalize OpenAPI")
     eq(slug("data-access split into repositories and services"), "data-access-split-into-repositories", "name drops a trailing joiner")
     eq(set_version('{"items": [{"version": "1.0.0-dev.1+a-b"}], "version": "1.0.0-dev.1+a-b"}', "x.json", "1.0.0-dev.1+a-b", "1.0.0+a-b"),
-       '{"items": [{"version": "1.0.0-dev.1+a-b"}], "version": "1.0.0+a-b"}', "finalize JSON top-level only")
+       '{"items": [{"version": "1.0.0-dev.1+a-b"}], "version": "1.0.0", "versionNote": "a-b"}', "finalize JSON top-level only")
     eq(set_version('{"note": "a \\"q b", "sub": {"version": "1.0.0-dev.1+x-y"}, "version": "1.0.0-dev.1+x-y"}', "x.json", "1.0.0-dev.1+x-y", "1.0.0+x-y"),
-       '{"note": "a \\"q b", "sub": {"version": "1.0.0-dev.1+x-y"}, "version": "1.0.0+x-y"}', "finalize JSON after an escaped quote")
-    eq(json_depth('{"a": "x\\\\", "b": {', 30), 2, "escaped backslash closes nothing")
-    print(f"self-test · 25 checks · failures {bad}")
+       '{"note": "a \\"q b", "sub": {"version": "1.0.0-dev.1+x-y"}, "version": "1.0.0", "versionNote": "x-y"}', "finalize JSON after an escaped quote")
+    eq(rv.depth('{"a": "x\\\\", "b": {', 30), 2, "escaped backslash closes nothing")
+    print(f"self-test · 26 checks · failures {bad}")
     return 1 if bad else 0
 
 

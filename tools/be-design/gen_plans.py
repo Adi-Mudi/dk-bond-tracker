@@ -123,7 +123,7 @@ def gateway(tag, p, op):
 def hdr(i, kind, title, stage):
     return {"id": i, "kind": kind, "title": title, "version": VER, "status": "draft", "stage": stage, "generated_by": "tools/be-design/gen_plans.py",
             "sources": ["contracts/openapi.yaml v" + re.match(r'\d+\.\d+\.\d+', str(o['info']['version'])).group(), "design/db/coverage/crud-matrix.json", "docs/planning/feature-inventory.html",
-                        "design/backend/layers/layers.json " + L['version']]}
+                        "design/backend/layers/layers.json " + re.sub(r"-dev\.\d+", "", rt.rv.joined(L))]}
 
 route = hdr('backend_api_route_plan','backend_design_route_plan','API route plan — every operation, one section per feature', 2)
 route['rules'] = [
@@ -203,7 +203,7 @@ if problems:
 out = {'api-route-plan.json': route, 'service-layer-plan.json': svc, 'feature-folder-map.json': fm}
 stale = []
 for name, doc in out.items():
-    text = json.dumps(doc, indent=2, ensure_ascii=False) + '\n'
+    text = json.dumps(rt.headed(D / name, doc), indent=2, ensure_ascii=False) + '\n'
     if '--check' in sys.argv:
         if not (D / name).exists() or rt.text(D / name) != text: stale.append(name)
     else: rt.save(D / name, text)

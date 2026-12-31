@@ -12,6 +12,9 @@ import pytest
 import yaml
 
 ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / "tools/versioning"))
+import record_version as rv  # noqa: E402 - the folder stands in the path only now
+
 SPEC = importlib.util.spec_from_file_location("robot", ROOT / "tools/versioning/robot.py")
 robot = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(robot)
@@ -43,7 +46,7 @@ def copy(tmp_path):
     for name in ("gen_docs", "config_audit"):
         write(f"tools/db-design/{name}.py", "", f"chore: add {name}")
     write("design/db/a.txt", "a", "chore: add a list")
-    write("docs/a.json", json.dumps({"id": "a", "version": "1.0.0+first-form"}, indent=1), "docs: add a record")
+    write("docs/a.json", json.dumps({"id": "a", **rv.split("1.0.0+first-form")}, indent=1), "docs: add a record")
     write(
         "CHANGELOG.md",
         "# Changelog\n\n## [1.0.0] - 2027-01-01 — 1.0.0+first-form\n",
@@ -51,7 +54,7 @@ def copy(tmp_path):
     )
     write(
         "docs/a.json",
-        json.dumps({"id": "a", "version": "1.1.0-dev.2+second-form"}, indent=1),
+        json.dumps({"id": "a", **rv.split("1.1.0-dev.2+second-form")}, indent=1),
         "feat: add the second form of the record",
     )
     git("branch", "base")
@@ -78,7 +81,7 @@ def test_the_release_of_the_program_is_known_as_one(copy):
     git("commit", "--allow-empty", "-m", "chore(release): begin")
     made(folder)
     assert git("log", "-1", "--format=%s") == "chore(release): 1.1.0+add-the-second-form"
-    assert json.loads((folder / "docs/a.json").read_text(encoding="utf-8"))["version"] == "1.1.0+second-form"
+    assert json.loads((folder / "docs/a.json").read_text(encoding="utf-8")) == {"id": "a", **rv.split("1.1.0+second-form")}
     assert git("tag") == ""  # the tag comes after the merge
     assert release(folder, "--is-release", "base").returncode == 0
     assert git("status", "--porcelain") == ""

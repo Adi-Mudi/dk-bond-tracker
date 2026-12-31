@@ -44,7 +44,7 @@ def row(path, pins):
         except ValueError:
             data = {}
         if isinstance(data, dict):
-            version = data.get("version")
+            version = rt.rv.joined(data)
             version = re.sub(r"-dev\.\d+", "", version) if isinstance(version, str) else version   # the released form, as the hash
             log = data.get("changelog")
             if isinstance(log, list) and log and isinstance(log[-1], dict):

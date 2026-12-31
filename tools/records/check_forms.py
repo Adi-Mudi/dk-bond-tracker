@@ -17,6 +17,7 @@ import record_text as rt
 
 ROOT = Path(__file__).resolve().parents[2]
 FORMS = "tools/records/forms.json"
+HEADER = "tools/workshop-kit/master-files/record.schema.json"
 DRAFT = "https://json-schema.org/draft/2020-12/schema"
 FOLDERS = ("docs", "design", "contracts", "observability", "tests/fixtures", "tools/records")
 
@@ -50,6 +51,7 @@ class Forms:
         self.kinds = [(re.compile(one["paths"]), jsonschema.Draft202012Validator(one["form"])) for one in book["forms"]]
         self.kept = [re.compile(one["paths"]) for one in book["no_record"]]
         self.schemas = {}
+        self.header = jsonschema.Draft202012Validator(json.loads((ROOT / HEADER).read_text(encoding="utf-8")))
 
     def problems(self, name, data):
         if any(one.search(name) for one in self.kept):
@@ -72,10 +74,10 @@ class Forms:
             checks = [form for paths, form in self.kinds if paths.search(name)]
         if not checks:
             return [f'{name}: has no form; give it a "$schema" (tools/records/document.schema.json for a text), or its kind a line in {FORMS}']
-        if told and "master-files/" in told and "version" in data:   # the kit knows 1.2.3 only; ours has +words (AGENTS.md, Versioning)
-            data = {**data, "version": data["version"].split("+")[0].split("-dev.")[0]}
+        if isinstance(data, dict) and isinstance(data.get("version"), str) and not name.startswith(rt.rv.ONE_WORD):
+            checks = [self.header, *checks]   # the schema of the kit itself, not a copy
         wrong = [f"{name}: {'/'.join(map(str, e.absolute_path)) or 'top'}: {e.message[:160]}" for check in checks for e in check.iter_errors(data)]
-        return wrong[:5] + [f"{name}: {one}" for one in raw_table(data)]
+        return wrong[:5] + rt.rv.problems(name, data) + [f"{name}: {one}" for one in raw_table(data)]
 
 
 def main(args):

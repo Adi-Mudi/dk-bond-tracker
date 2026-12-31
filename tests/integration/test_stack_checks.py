@@ -35,7 +35,7 @@ class StackChecks(unittest.TestCase):
         files = {w["file"] for c in reg["components"] for w in c["found_in"]} | {c["decision"].split(" (")[0] for c in reg["components"]}
         files |= {"docs/stack/" + f for f in os.listdir(os.path.join(ROOT, "docs/stack"))} | {"docs/adr/" + f for f in os.listdir(os.path.join(ROOT, "docs/adr"))}
         files |= {B + f for f in ("requirements.txt", "requirements-dev.txt", "requirements.lock", "requirements-dev.lock", "requirements-android.lock", "constraints-android.txt")}
-        files |= {*("tools/stack/" + f for f in os.listdir(os.path.join(ROOT, "tools/stack")) if f.endswith(".py")), "tools/records/record_text.py", "docs/planning/traceability-matrix.json", "design/nfr/nfr-design.json", CONSTRAINTS}
+        files |= {*("tools/stack/" + f for f in os.listdir(os.path.join(ROOT, "tools/stack")) if f.endswith(".py")), "tools/records/record_text.py", "tools/versioning/record_version.py", "docs/planning/traceability-matrix.json", "design/nfr/nfr-design.json", CONSTRAINTS}
         lists = ("dk_bond_tracker_global_prd_20261130.json", "db_claude_core_rules_psrs_20261209.json", "interface-requirements.json", "security-requirements.json")
         files |= {"docs/planning/" + f for f in os.listdir(os.path.join(ROOT, "docs/planning")) if f in lists or f.startswith("watchlist-") and f.endswith(".json")}
         files |= {"docs/specs/" + f for f in os.listdir(os.path.join(ROOT, "docs/specs")) if f.startswith("FEAT-")}

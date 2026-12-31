@@ -14,7 +14,7 @@ import record_text as rt  # noqa: E402
 
 SCHEMA = json.loads((ROOT / rt.SCHEMA).read_text(encoding="utf-8"))
 HEAD = {
-    "$schema": rt.SCHEMA, "id": "a", "title": "A", "version": "1.0.0-dev.1+first-words-written", "status": "in use",
+    "$schema": rt.SCHEMA, "id": "a", "title": "A", "version": "1.0.0", "versionStage": "dev.1", "versionNote": "first-words-written", "status": "in use",
     "owner": "Developer", "updatedOn": "2026-12-30",
 }
 TEXTS = {
@@ -93,9 +93,9 @@ def test_saving_the_same_text_changes_nothing_and_new_text_raises_the_version(tm
     assert not rt.save(path, "# A\n")
     assert rt.save(path, "# B\n", "second-words-written")
     assert rt.text(path) == "# B\n"
-    assert rt.load(path)["version"] == "1.0.0-dev.2+second-words-written"
+    assert rt.rv.joined(rt.load(path)) == "1.0.0-dev.2+second-words-written"
     assert rt.save(path, "# C\n")
-    assert rt.load(path)["version"] == "1.0.0-dev.2+second-words-written", "once for each commit"
+    assert rt.rv.joined(rt.load(path)) == "1.0.0-dev.2+second-words-written", "once for each commit"
 
 
 def test_a_checksum_signed_for_the_markdown_file_still_counts(tmp_path, monkeypatch):

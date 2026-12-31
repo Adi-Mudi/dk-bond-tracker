@@ -27,6 +27,9 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / "tools/versioning"))
+import record_version as rv  # noqa: E402
+
 SCHEMA = "tools/records/document.schema.json"
 PAGES = ("docs/user/**/*.json",)
 OWNER = "Claude (tech lead); signed by the Developer"
@@ -312,7 +315,7 @@ def new(name, text, words, day, written=None):
         "$schema": SCHEMA,
         "id": id_of(name),
         "title": (first or Path(name).stem.replace("-", " ").replace("_", " ").capitalize())[:300],
-        "version": f"1.0.0+{words}" if written else f"1.0.0-dev.1+{words}",
+        **rv.split(f"1.0.0+{words}" if written else f"1.0.0-dev.1+{words}"),
         "status": status_of(name),
         "owner": owner_in(text),
         "updatedOn": day,
@@ -378,20 +381,37 @@ def git(*args):
 
 def raised(record, name, words):
     """The next version: one raise for each branch, then only the counter; a generated record has no counter."""
-    major, minor, patch, counter, old_words = VERSION.match(record["version"]).groups()
+    major, minor, patch, counter, old_words = VERSION.match(rv.joined(record)).groups()
     words = f"+{words}" if words else old_words
     before = git("show", f"HEAD:{name}")
-    if before is None or json.loads(before).get("version") != record["version"]:
-        return record["version"]   # raised already since the last commit
+    if before is None or rv.joined(json.loads(before)) != rv.joined(record):
+        return rv.joined(record)   # raised already since the last commit
     if counter:
         return f"{major}.{minor}.{patch}-dev.{int(counter) + 1}{words}"
     if "generated_by" in record:
         base = git("show", f"origin/feat:{name}")
-        landed = json.loads(base).get("version") if base else None
-        if landed != record["version"]:
+        landed = rv.joined(json.loads(base)) if base else None
+        if landed != rv.joined(record):
             return f"{major}.{minor}.{patch}{words}"
         return f"{major}.{int(minor) + 1}.0{words}"
     return f"{major}.{int(minor) + 1}.0-dev.1{words}"
+
+
+def headed(path, record):
+    """What a program writes, with the header of every record. The day is the one of the last change, not of the last run."""
+    path = Path(path)
+    name = path.resolve().relative_to(ROOT).as_posix()
+    whole = rv.with_version(record, record["version"])
+    out = {}
+    for key, value in whole.items():
+        out[key] = value
+        if key == [one for one in whole if one in rv.FIELDS][-1]:
+            out |= {k: v for k, v in (("status", status_of(name)), ("owner", OWNER)) if k not in whole}
+            out["updatedOn"] = ""
+    old = load(path) if path.exists() else {}
+    same = {**old, "updatedOn": ""} == out
+    out["updatedOn"] = old["updatedOn"] if same and old.get("updatedOn") else datetime.datetime.now(datetime.UTC).date().isoformat()
+    return out
 
 
 def kind_of_record(record):
@@ -412,7 +432,7 @@ def save(path, new_text, words=None):
     kind = kind_of_record(record)
     head = {k: v for k, v in record.items() if k not in ("columns", "rows", "line_end", "end", "blocks")}
     name = path.resolve().relative_to(ROOT).as_posix()
-    head["version"] = raised(record, name, words)
+    head = rv.with_version(head, raised(record, name, words))
     head["owner"] = owner_in(new_text)
     head["updatedOn"] = datetime.datetime.now(datetime.UTC).date().isoformat()
     made = {**head, **body_of(new_text, kind)}

@@ -4,11 +4,14 @@ import json
 import os
 import shutil
 import subprocess
+import sys
 import tempfile
 import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / "tools/versioning"))
+import record_version as rv  # noqa: E402 - the folder stands in the path only now
 
 
 class Hooks(unittest.TestCase):
@@ -39,7 +42,7 @@ class Hooks(unittest.TestCase):
         return r.returncode, r.stdout + r.stderr
 
     def write(self, version, body):
-        (self.top / "record.json").write_text(json.dumps({"version": version, "body": body}), encoding="utf-8")
+        (self.top / "record.json").write_text(json.dumps({**rv.split(version), "body": body}), encoding="utf-8")
 
     def commit(self, version, body, subject="docs: change the record", *more):
         self.write(version, body)
@@ -110,7 +113,7 @@ class Hooks(unittest.TestCase):
         self.git("commit", "-qm", "docs: other record", "--no-verify")
         self.git("update-ref", "refs/remotes/origin/feat", "HEAD")
         for version, body in (("2.0.0+other-record-written", 1), ("2.0.1-dev.1+other-record-changed", 2)):
-            (self.top / "other.json").write_text(json.dumps({"version": version, "body": body}), encoding="utf-8")
+            (self.top / "other.json").write_text(json.dumps({**rv.split(version), "body": body}), encoding="utf-8")
             self.git("add", ".")
             self.git("commit", "-qm", "docs: change it", "--no-verify")
         code, out = self.git("push", "-q", ".", "HEAD:refs/heads/there", ok=False)

@@ -57,8 +57,8 @@ def screen():
         "title": "Backend Stage 0 — ISO/IEC/IEEE 29148 screen of the PRD requirements the backend uses",
         "generated_by": "tools/be-design/screen_requirements.py (do not edit by hand)",
         "standard": "ISO/IEC/IEEE 29148:2018 §5.2.5 (individual) and §5.2.6 (set)",
-        "inputs": {"prd": str(PRD.relative_to(ROOT)), "prd_version": re.sub(r"-dev\.\d+", "", prd.get("version")), "coverage": str(COV.relative_to(ROOT)),
-                   "prd_md5": hashlib.md5(re.sub(rb"-dev\.\d+\+", b"+", PRD.read_bytes(), count=1)).hexdigest()},
+        "inputs": {"prd": str(PRD.relative_to(ROOT)), "prd_version": re.sub(r"-dev\.\d+", "", rt.rv.joined(prd)), "coverage": str(COV.relative_to(ROOT)),
+                   "prd_md5": hashlib.md5(rt.rv.put(prd_text := PRD.read_text(encoding="utf-8"), re.sub(r"-dev\.\d+", "", rt.rv.read(prd_text))).encode("utf-8")).hexdigest()},
         "scope": "requirements with coverage status linked or inferred (used by the backend); no-backend and deferred rows are front-end or held",
         "method": {
             "singular": "exactly one SHALL",

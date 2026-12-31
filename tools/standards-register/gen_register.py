@@ -5,6 +5,9 @@ one entry per cited standard family, its citation strings, the edition named in 
 and the checklist files that cite it. --check exits 1 when the file is stale (so the register always covers
 every tab, and every entry is cited by at least one checkpoint)."""
 import glob, json, os, re, sys
+from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tools/records"))
+import record_text as rt  # noqa: E402
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 OUT = os.path.join(ROOT, "docs", "build", "standards-register.json")
@@ -68,7 +71,7 @@ def build():
         eds = sorted({m.group(0).lstrip(":") for c in cits for m in EDITION.finditer(c)})
         entries.append({"standard": name, "edition": ", ".join(eds) if eds else "as cited (no edition in the citation)",
                         "draft": bool(any(DRAFT.search(c) for c in cits)), "citations": cits, "cited_by": sorted(e["cited_by"])})
-    return {"id": "standards-register", "version": VERSION, "generated_by": "tools/standards-register/gen_register.py",
+    return {"id": "standards-register", "title": "Every standard that the kit and our documents cite", "version": VERSION, "generated_by": "tools/standards-register/gen_register.py",
             "owner": "Claude (PM, tech lead); reviewed at each release for new editions; drafts re-checked when final",
             "conflict_rule": "a law or the Developer's money rules first, then the locked design, then the checklist",
             "tailoring": "clauses not applied are recorded per checkpoint as n/a with the reason in the step status files (docs/build/step*-checklist-status.json)",
@@ -76,7 +79,7 @@ def build():
 
 
 if __name__ == "__main__":
-    text = json.dumps(build(), indent=1, ensure_ascii=False) + "\n"
+    text = json.dumps(rt.headed(OUT, build()), indent=1, ensure_ascii=False) + "\n"
     if "--check" in sys.argv:
         cur = open(OUT, encoding="utf-8").read() if os.path.exists(OUT) else ""
         print("standards register: " + ("current" if cur == text else "STALE — run without --check")); sys.exit(0 if cur == text else 1)

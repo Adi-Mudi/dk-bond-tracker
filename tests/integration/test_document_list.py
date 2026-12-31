@@ -26,11 +26,14 @@ NOW = {"docs/a.json": (documents.IN_FILE, "", "developer"), "docs/b.md": (None, 
 DAY = datetime.date(2026, 12, 31)
 
 
-def found(change=None, names=("docs/a.json", "docs/b.md"), now=NOW):
+DAYS = {"docs/a.json": "2026-12-01"}
+
+
+def found(change=None, names=("docs/a.json", "docs/b.md"), now=NOW, days=DAYS):
     book = {**BOOK, "rows": copy.deepcopy(ROWS)}
     if change:
         change(book["rows"])
-    return documents.problems(book, list(names), DAY, now.get)
+    return documents.problems(book, list(names), DAY, now.get, days.get)
 
 
 def test_the_list_of_the_project_is_complete_and_true():
@@ -57,6 +60,10 @@ def test_a_missing_a_gone_and_a_double_row_are_found():
     assert "is not in the list" in found(names=("docs/a.json", "docs/b.md", "docs/new.json"))[0]
     assert "does not exist" in found(names=("docs/a.json",))[0]
     assert "stands twice" in found(lambda rows: rows.append(rows[0]))[0]
+
+
+def test_the_list_and_the_document_name_the_same_day():
+    assert "changed on 2026-12-05, the list says 2026-12-01" in found(days={"docs/a.json": "2026-12-05"})[0]
 
 
 def test_the_list_and_the_document_name_the_same_owner():

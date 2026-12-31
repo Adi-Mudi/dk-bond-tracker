@@ -7,6 +7,9 @@ one SQLite version; --check compares everything except the SQLite version of thi
     python3 -B tools/be-design/gen_query_index_map.py --check  # fresh | stale
 """
 import contextlib, io, json, os, re, runpy, sqlite3, sys
+from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tools/records"))
+import record_text as rt  # noqa: E402
 
 W = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 P = lambda *a: os.path.join(W, *a)
@@ -151,12 +154,13 @@ for qid, method, used, sql, p, note in Q:
     rows.append({"id": qid, "repository_method": method, "used_by": used, "sql": sql, "plan": pl,
                  "indexes": idx or ["none"], "full_scan": bool(scans), "why_ok": note or ("index lookup" if idx else "")})
 bad = [r["id"] for r in rows if r["full_scan"] and not r["why_ok"]]
-doc = {"id": "backend-query-index-map", "kind": "query_index_map", "checkpoint": "S5-L5-9.2", "version": VER,
+doc = {"id": "backend-query-index-map", "kind": "query_index_map", "title": "Every query of the engine with its plan and its index", "checkpoint": "S5-L5-9.2", "version": VER,
        "generated_by": "tools/be-design/gen_query_index_map.py",
        "data": "DB lane P3 heavy 10-year load (random.seed(1)): 400 companies / instruments / positions, 250 holdings × 120 months = 30,000 payments, ~5,400 alerts, 20,000 change-log rows",
        "sqlite": sqlite3.sqlite_version,
        "rule": "every repository query is listed here with its plan; a full scan needs a written reason; a new or changed query adds its row in the same change (S5-L3-5.12)",
        "queries": rows, "unexplained_full_scans": bad}
+doc = rt.headed(OUT, doc)
 text = json.dumps(doc, ensure_ascii=False, indent=2) + "\n"
 def alike(row):
     """The same row for each SQLite: 3.45 and older say RIGHT PART where newer ones say LAST TERM or LAST 2 TERMS."""

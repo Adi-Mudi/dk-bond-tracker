@@ -8,6 +8,7 @@ Usage: convert.py FOLDER_OR_FILE...   convert, correct the paths, raise the vers
 Every converted text is compared with the old file, character by character, before the old file goes.
 """
 
+import datetime
 import json
 import re
 import subprocess
@@ -16,6 +17,8 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import record_text as rt
+import record_version as rv  # noqa: E402 - record_text put its folder into the path
+from check_versions import same_words  # noqa: E402
 
 ROOT = rt.ROOT
 MOVES = Path(__file__).with_name("moves.json")
@@ -29,7 +32,7 @@ UNTOUCHED = re.compile(
 )
 TOKEN = re.compile(r"[\w.][\w./-]*\.(?:md|csv|txt)\b|(?:[\w.-]+/)*(?:app-navigation|checkpoints)\.yaml\b")
 QUOTED = re.compile(r"\bgit (?:log|show|blame) [^|`\"\n]*\Z")   # a command somebody ran on the old file: its answer belongs to that name
-WORDS = "records-kept-as-json"
+WORDS = "version-in-three-fields"
 GENERATED = {
     "tools/db-design/gen_docs.py": ("design/db/dictionary.md", "design/db/physical/index-list.md", "design/db/coverage/field_register.csv", "design/db/coverage/coverage_tracker.csv"),
     "tools/db-design/config_audit.py": ("design/db/verification/config-audit.md",),
@@ -116,21 +119,24 @@ def raise_version(name, text):
         return text
     if not isinstance(data, dict):
         return text
-    field = next((k for k in ("version", "manifestVersion") if isinstance(data.get(k), str)), None)
-    if field is None or data[field] != old.get(field):
+    told = rv.joined(data)
+    if told is None or not isinstance(old, dict) or told != rv.joined(old) or same_words(before, text):
         return text
-    found = rt.VERSION.match(data[field])
     if "generated_by" in data:
-        print(f"RAISE IN ITS GENERATOR {name}: {data[field]}")
+        print(f"RAISE IN ITS GENERATOR {name}: {told}")
         return text
-    if name in BASELINED:
-        new = f"{found[1]}.{found[2]}.{int(found[3]) + 1}+{WORDS}"
-    elif found and found[4]:
-        new = f"{found[1]}.{found[2]}.{found[3]}-dev.{int(found[4]) + 1}+{WORDS}"
+    a, b, c = (re.findall(r"\d+", told.split("+")[0].split("-")[0]) + ["0", "0"])[:3]
+    counter = re.search(r"-dev\.(\d+)\+", told)
+    if rv.closed(data):
+        new = f"{a}.{b}.{int(c) + 1}"
+    elif name in BASELINED:
+        new = f"{a}.{b}.{int(c) + 1}+{WORDS}"
+    elif counter:
+        new = f"{a}.{b}.{c}-dev.{int(counter[1]) + 1}+{WORDS}"
     else:
-        a, b, c = (re.findall(r"\d+", data[field].split("+")[0].split("-")[0]) + ["0", "0"])[:3]
         new = f"{a}.{b}.{int(c) + 1}-dev.1+{WORDS}"
-    return re.sub(rf'("{field}"\s*:\s*){re.escape(json.dumps(data[field], ensure_ascii=False))}', rf'\g<1>"{new}"', text, count=1)
+    day = datetime.datetime.now(datetime.UTC).date().isoformat()
+    return rv.put_day(rv.put(text, new, three=not name.startswith(rv.ONE_WORD)), day)
 
 
 def git_show(name):
