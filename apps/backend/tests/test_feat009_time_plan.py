@@ -123,6 +123,29 @@ def test_FEAT009_XC15_TC192_only_a_real_call_earns_a_repeat(quick_waits, stored)
     assert len(site.calls) <= first_calls + first_calls // 10 + 2
 
 
+@pytest.mark.parametrize("plain", [0, 9])
+def test_FEAT009_XC15_TC192_each_address_of_a_repeat_counts(quick_waits, plain):
+    """A page that sends on to a second address costs two calls, so its repeat costs two as well."""
+
+    def answer(request):
+        if "/end" in str(request.url):
+            return web_double.Response(503)
+        if "plain" in str(request.url):
+            return reply({})
+        return web_double.Response(302, headers={"Location": f"{PAGE.base_url}/end"})
+
+    site, taps = Website(answer), 100
+    open_end = dataclasses.replace(CONFIG, requests_per_minute=5000)
+    caller = Caller(web_double.MockTransport(site))
+    for _ in range(taps):
+        for _ in range(plain):
+            caller.get(open_end, PAGE, {"isin": "plain"}, Deadline(30.0))
+        with contextlib.suppress(SourceFailed):
+            caller.get(open_end, PAGE, {"isin": "INE000X07011"}, Deadline(30.0))
+    first_calls = taps * (plain + 2)
+    assert first_calls < len(site.calls) <= first_calls + first_calls // 10 + 2 * 2
+
+
 def test_FEAT009_XC15_TC192_twenty_real_calls_bring_the_whole_reserve_back(quick_waits, stored):
     down, up = Website(lambda request: web_double.Response(503)), Website(lambda request: reply({}))
     one_tap(stored, down)

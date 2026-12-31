@@ -257,10 +257,10 @@ class Caller:
     def _follow(
         self, config: SourceConfig, page: Page, request: web_client.Request, deadline: Deadline, attempt: int
     ) -> Answer:
-        for _ in range(REDIRECTS + 1):
+        for hop in range(REDIRECTS + 1):
             self._check_address(config, request.url)
             self._take_turn(config, deadline)
-            answer = self._call(config, page, request, deadline, attempt)
+            answer = self._call(config, page, request, deadline, (attempt, hop))
             if answer.onward is None:
                 return answer
             if answer.onward.url.host != request.url.host:
@@ -291,8 +291,9 @@ class Caller:
         time.sleep(wait)
 
     def _call(
-        self, config: SourceConfig, page: Page, request: web_client.Request, deadline: Deadline, attempt: int
+        self, config: SourceConfig, page: Page, request: web_client.Request, deadline: Deadline, step: tuple[int, int]
     ) -> Answer:
+        attempt, hop = step  # which try, and which address of it
         host = request.url.host
         with self._guard:
             turn = self._hosts.setdefault(host, threading.Semaphore(config.parallel))
@@ -303,8 +304,10 @@ class Caller:
         except SourceFailed:
             turn.release()
             raise
-        if attempt == 1:
+        if attempt == 1 and hop == 0:
             self._repeats_of(config).earn()
+        elif attempt > 1 and hop > 0:
+            self._repeats_of(config).pay()
         started, status = time.monotonic(), None
         try:
             answer = self._in_time(lambda: self._send_and_note(config, request, page, deadline), deadline, turn)

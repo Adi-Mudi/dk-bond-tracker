@@ -23,7 +23,7 @@ class Repeats:
         self._note = note
 
     def earn(self) -> None:
-        """For each call that is no repeat, and only when the website is really asked."""
+        """For the first address of a call that is no repeat, and only when the website is really asked."""
         with self._guard:
             self._earned = min(self._most, self._earned + 1)
             if self._noted and self._earned == self._most:
@@ -37,6 +37,11 @@ class Repeats:
             self._noted = self._noted or self._note(True)
             self._earned -= CALLS_FOR_A_REPEAT * self._noted
             return self._noted
+
+    def pay(self) -> None:
+        """A repeat that is sent on to one more address asks once more. What is owed is earned first."""
+        with self._guard:
+            self._earned -= CALLS_FOR_A_REPEAT
 
     def use_up(self) -> None:
         """Nothing is left: only ten calls earn the next repeat."""
