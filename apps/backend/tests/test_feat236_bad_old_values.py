@@ -8,6 +8,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[3]
 sys.path[:0] = [str(Path(__file__).parent), str(ROOT / "apps"), str(ROOT / "tools/db-changelog")]
 
+import identity_help
 from backend.src.app import main
 from backend.src.shared import logging as log
 from test_feat236_first_start import CHANGELOG, Old, count, digest, events, isin, rows, start
@@ -161,6 +162,7 @@ def test_a_taken_port_stops_the_engine_after_a_safe_start(tmp_path, monkeypatch)
         taken.listen()
         monkeypatch.setenv("DKBT_DATA_DIR", str(tmp_path))
         monkeypatch.setenv("DKBT_PORT", str(taken.getsockname()[1]))
+        identity_help.give(tmp_path)
         try:
             assert main(CHANGELOG) == 4
         finally:

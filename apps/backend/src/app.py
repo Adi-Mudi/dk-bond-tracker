@@ -1,5 +1,5 @@
 """Start of the engine in the order of design D8-3: settings, log, database (with the first start of FEAT-236), nonce,
-then the port."""
+certificate, then the port."""
 
 import json
 import os
@@ -26,6 +26,7 @@ from backend.src.shared.config import ConfigError, Serving, Settings
 from backend.src.shared.db import Database, StorageFull
 from backend.src.shared.health import add_health
 from backend.src.shared.http import create_app
+from backend.src.shared.http.identity import read_identity
 from backend.src.shared.http.nonce import write_nonce
 from backend.src.shared.http.writes import Replays
 from backend.src.shared.web import Flask
@@ -126,7 +127,12 @@ def run(changelog: Path) -> int:
         log.event("db_open_failed", excType=type(e).__name__)
         return 3
     try:
-        server = create_server(app, refused_by_the_server, settings.port, Serving())
+        lock = read_identity(settings.data_dir)
+    except OSError as e:  # also a file that holds no certificate
+        log.event("startup_failed", key="run/identity", excType=type(e).__name__)
+        return 4
+    try:
+        server = create_server(app, refused_by_the_server, settings.port, Serving(), lock)
     except OSError:
         log.event("startup_failed", key="DKBT_PORT")
         return 4

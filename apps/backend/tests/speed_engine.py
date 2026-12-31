@@ -25,6 +25,8 @@ from pathlib import Path
 HERE = Path(__file__).resolve()
 CHANGELOG = HERE.parents[3] / "db/on-device"
 sys.path[:0] = [str(HERE.parent), str(HERE.parents[2]), str(HERE.parents[3] / "tools/db-changelog")]
+import identity_help
+
 PAGE = HERE.parents[3] / "design/integration/fixtures/nsdl/nsdl_web_api_ine002z08143.json"
 SAVED, HELD, CACHED, ALERTS = 500, 100, 5_000, 1_000
 READ_MS, WRITE_MS, MEMORY_MB, START_S = (200, 500), (300, 800), 150, 3.5
@@ -193,6 +195,7 @@ class Running:
     def __init__(self, folder, fault, port):
         self.folder, self.port, self.versions = folder, port, {}
         env = {**os.environ, "DKBT_DATA_DIR": str(folder), "DKBT_PORT": str(port)}
+        self.trust = identity_help.give(Path(folder))
         began = time.monotonic()
         self.process = subprocess.Popen(  # noqa: S603 - this file
             [sys.executable, "-B", str(HERE), "serve", str(folder), *(["fault"] if fault else [])], env=env
@@ -215,7 +218,7 @@ class Running:
             headers["If-Match"] = self.version(path)
         if method != "GET":
             headers |= {"Idempotency-Key": str(uuid.uuid4()), "Content-Type": "application/json"}
-        line = http.client.HTTPConnection("127.0.0.1", self.port, timeout=30)
+        line = http.client.HTTPSConnection("127.0.0.1", self.port, timeout=30, context=self.trust)
         try:
             line.request(method, path, None if body is None else json.dumps(body), headers)
             answer = line.getresponse()

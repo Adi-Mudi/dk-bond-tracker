@@ -50,24 +50,37 @@ def test_the_engine_opens_to_no_website():
     assert lists.cors_gaps({"a.py": 'r.headers["Access-Control-Allow-Origin"] = "*"'}) == ["a.py sends an Access-Control header"]
 
 
+def import_check(folder, path, text):
+    (folder / "lib").mkdir()
+    (folder / "lib/main.dart").write_text("void main() {}\n", encoding="utf-8")
+    file = folder / path
+    file.parent.mkdir(parents=True, exist_ok=True)
+    file.write_text(text, encoding="utf-8")
+    script = str(ROOT / "config/scripts/check_flutter_imports.sh")
+    return subprocess.run(["/bin/bash", script, str(folder / "lib")], capture_output=True, text=True, check=False)
+
+
 @pytest.mark.parametrize(
     "path, text",
     [
         ("lib/core/network/x.dart", "client.badCertificateCallback = (a, b, c) => true;"),
         ("lib/core/network/x.dart", "HttpOverrides.global = Mine();"),
+        ("lib/core/network/x.dart", "SecurityContext(withTrustedRoots: false).setTrustedCertificatesBytes(own);"),
+        ("lib/core/network/web_client.dart", "client.badCertificateCallback = (a, b, c) => true;"),
+        ("lib/core/network/web_client.dart", "context.setTrustedCertificates(path);"),
         ("android/app/src/main/kotlin/X.kt", "object : X509TrustManager {}"),
         ("android/app/src/main/res/xml/n.xml", '<certificates src="user"/>'),
         ("android/app/src/main/AndroidManifest.xml", '<application android:usesCleartextTraffic="true"/>'),
     ],
 )
 def test_code_that_trusts_a_wrong_certificate(tmp_path, path, text):
-    (tmp_path / "lib").mkdir()
-    (tmp_path / "lib/main.dart").write_text("void main() {}\n", encoding="utf-8")
-    file = tmp_path / path
-    file.parent.mkdir(parents=True, exist_ok=True)
-    file.write_text(text, encoding="utf-8")
-    done = subprocess.run(
-        ["/bin/bash", str(ROOT / "config/scripts/check_flutter_imports.sh"), str(tmp_path / "lib")], capture_output=True, text=True, check=False
-    )
+    done = import_check(tmp_path, path, text)
     assert done.returncode == 1
     assert "certificates are always checked" in done.stdout
+
+
+def test_only_the_certificate_of_the_engine_may_be_trusted(tmp_path):
+    """ADR-0068: one file of the app trusts one certificate, the one that the phone made for the engine at this start."""
+    ours = "SecurityContext(withTrustedRoots: false)..setTrustedCertificatesBytes(certificate);"
+    done = import_check(tmp_path, "lib/core/network/web_client.dart", ours)
+    assert done.returncode == 0, done.stdout
