@@ -15,6 +15,7 @@ ROOT = Path(__file__).resolve().parents[2]
 SPEC = importlib.util.spec_from_file_location("robot", ROOT / "tools/versioning/robot.py")
 robot = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(robot)
+ROBOT = "41898282+github-actions[bot]@users.noreply.github.com"  # the author of a job on GitHub
 
 
 @pytest.fixture
@@ -218,7 +219,7 @@ class GitHub:
         self.steps = 0
         place = self.folder / f"run-{self.runs}"
         subprocess.run(["git", "clone", "-q", self.store, place], check=True)
-        for key, value in (("user.name", "x"), ("user.email", robot.ROBOT), ("advice.detachedHead", "false")):
+        for key, value in (("user.name", "x"), ("user.email", ROBOT), ("advice.detachedHead", "false")):
             subprocess.run(["git", "config", key, value], cwd=place, check=True)
         subprocess.run(["git", "checkout", "-q", commit], cwd=place, check=True)
         monkeypatch.chdir(place)
@@ -380,10 +381,10 @@ def one_file_more(place):
     ("edit", "author", "word"),
     [
         (by_hand, "t@example.invalid", "author is not the robot"),
-        (by_hand, robot.ROBOT, "another number or other files"),
-        (heading("1.0.0+first-form", "1.0.0+a-nicer-name"), robot.ROBOT, "another number or other files"),
-        (wrong_number, robot.ROBOT, "another number or other files"),
-        (one_file_more, robot.ROBOT, "another number or other files"),
+        (by_hand, ROBOT, "another number or other files"),
+        (heading("1.0.0+first-form", "1.0.0+a-nicer-name"), ROBOT, "another number or other files"),
+        (wrong_number, ROBOT, "another number or other files"),
+        (one_file_more, ROBOT, "another number or other files"),
         (program, "t@example.invalid", "author is not the robot"),
     ],
 )
@@ -399,13 +400,13 @@ def test_only_a_version_of_the_program_gets_a_tag(github, monkeypatch, edit, aut
 
 @pytest.mark.parametrize("merge", [True, False])
 def test_a_version_of_the_program_without_its_tag_is_finished(github, monkeypatch, merge):
-    github.brought(program, robot.ROBOT, merge)
+    github.brought(program, ROBOT, merge)
     assert github.one_run(monkeypatch), github.said
     assert github.proof() == ["1.1.0", "1.0.0"]
 
 
 def test_a_red_check_of_the_version_stops_its_tag(github, monkeypatch):
-    github.brought(program, robot.ROBOT)
+    github.brought(program, ROBOT)
     github.checks = "failure"
     assert not github.one_run(monkeypatch)
     assert "failure in" in github.said

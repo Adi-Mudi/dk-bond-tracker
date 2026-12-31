@@ -1,0 +1,46 @@
+{
+ "id": "pushed-repairs",
+ "title": "Pushed repairs whose test does not show the mistake",
+ "version": "0.1.0-dev.1+four-named-repairs",
+ "status": "approved",
+ "owner": "Claude (tech lead); approved by the Developer",
+ "updatedOn": "2026-12-31",
+ "rule": "A repair brings a test that fails before it and passes on it. These four commits were pushed before that was seen, and a pushed commit cannot be changed. The list never grows: a fifth line fails tests/integration/test_red_first.py.",
+ "approved": "Developer, 2026-12-31, number 4 of docs/reviews/kit-audit/report-01.html",
+ "commits": [
+  {
+   "commit": "9c088239683f1770a14d7a768b77bafbc7341760",
+   "checks": [
+    "app"
+   ],
+   "day": "2026-12-31",
+   "reason": "Its own tests are in Python and were red before. In the app it only gave two tests clearer names."
+  },
+  {
+   "commit": "e4afbc27bda09eb1b1c8d2760dbb062b8058b374",
+   "checks": [
+    "app"
+   ],
+   "day": "2026-12-31",
+   "reason": "Its app test starts the engine, and the clean copy of the check had no Python for it. The test shows no mistake of the old code."
+  },
+  {
+   "commit": "c663299ace237103dc85951d782bce08a050d0a9",
+   "checks": [
+    "python",
+    "app",
+    "tracking"
+   ],
+   "day": "2026-12-31",
+   "reason": "It added the checksums for Gradle 9.9.4 and changed no test. The test came in a later commit."
+  },
+  {
+   "commit": "061579fc49ce06d5f7f1af8a24abc54f1ecb953f",
+   "checks": [
+    "python"
+   ],
+   "day": "2026-12-31",
+   "reason": "It also corrected three test files that were wrong themselves, so they pass on the old code too."
+  }
+ ]
+}

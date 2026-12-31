@@ -237,11 +237,17 @@ def record_gap(fid: str, paths: list[str], small: set[str], new: bool) -> str:
     return "" if MATRIX in paths else f"{fid} has size S: its criterion belongs in its row of {MATRIX}"
 
 
+EXCUSED = "docs/build/pushed-repairs.json"  # pushed repairs without a test that the Developer named; it never grows
+
+
 def commit_gaps(root: Path, base: str, since: str) -> dict[str, str]:
     out = {}
     shown = subprocess.run(["git", "rev-list", since], cwd=root, capture_output=True, text=True, check=False)
     old = set(shown.stdout.split())
     small = {r["Feature ID"] for r in features(root) if r.get("Size") == "S"}
+    book = root / EXCUSED
+    rows = json.loads(book.read_text(encoding="utf-8"))["commits"] if book.is_file() else []
+    excused = {row["commit"] for row in rows if "tracking" in row["checks"]}
     for commit in git(root, "rev-list", "--no-merges", f"{base}..HEAD").split():
         if commit in old:
             continue
@@ -252,7 +258,9 @@ def commit_gaps(root: Path, base: str, since: str) -> dict[str, str]:
         where = f"{commit[:8]} {subject}"
         if not any(p.startswith(APP_CODE) for p in (paths if kind else added)):
             repaired = subject.startswith("fix") and any(p.startswith(TOOLS) for p in paths)
-            if repaired and not any(p.startswith(TEST_DIRS) for p in paths):
+            if commit in excused:
+                print(f"named by the Developer in {EXCUSED}: {where}")
+            elif repaired and not any(p.startswith(TEST_DIRS) for p in paths):
                 out[f"{where}>test"] = "repairs a tool or the Android part and changes no test"
             continue
         if not any(p.startswith(TEST_DIRS) for p in paths):

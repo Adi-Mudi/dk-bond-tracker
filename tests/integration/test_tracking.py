@@ -223,6 +223,19 @@ class Tracking(unittest.TestCase):
             self.commit("fix(tools): another hole")
             self.assertEqual(self.found(before), "")
 
+    def test_only_a_repair_that_the_developer_named_needs_no_test(self):
+        before = self.git("rev-parse", "HEAD")
+        self.write("config/scripts/a.py", "x\n")
+        self.commit("fix(tools): a hole")
+        named = self.git("rev-parse", "HEAD").strip()
+        for checks, wanted in ((["app"], True), (["tracking"], False)):
+            self.write(tracking.EXCUSED, json.dumps({"commits": [{"commit": named, "checks": checks}]}))
+            self.commit("docs: name it")
+            self.assertEqual("changes no test" in self.found(before), wanted)
+        self.write("config/scripts/a.py", "y\n")
+        self.commit("fix(tools): the next hole")
+        self.assertIn("changes no test", self.found(before))
+
     def test_a_commit_that_changes_the_app_names_its_feature(self):
         start = self.git("rev-parse", "HEAD")
         for kind in ("feat", "fix", "refactor"):

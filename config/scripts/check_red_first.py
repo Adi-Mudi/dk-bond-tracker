@@ -3,12 +3,14 @@
 Usage: check_red_first.py --base origin/feat --kind python    the tests of the engine, the tools and the records
        check_red_first.py --base origin/feat --kind app       the tests of the app (flutter)
 exit 1: a fix whose changed tests are all green on the old code, or a fix without a test. The same tests must be green on
-the fix itself, or on the newest commit, in the same clean copy: a test that stays red shows no mistake. Commits
-that are older than this program are not judged. The old code is read in a clone of its own; the project folder is not
-touched.
+the fix itself in the same clean copy: a test that stays red shows no mistake. A later commit may mend a wrong test; the
+mended test must be red before the fix and green on the fix itself, never only on the newest code. Not judged: commits
+that are older than this program, and the pushed ones that the Developer named in docs/build/pushed-repairs.json. The old code is read
+in a clone of its own; the project folder is not touched.
 """
 
 import argparse
+import json
 import re
 import subprocess
 import sys
@@ -17,6 +19,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 ME = "config/scripts/check_red_first.py"
+EXCUSED = "docs/build/pushed-repairs.json"
 CODE = ("apps/", "db/on-device/", "config/", "contracts/", "tools/", ".github/workflows/")
 TESTS = {"python": ("apps/backend/tests/", "tests/"), "app": ("apps/frontend/test/",)}
 NAMES = {"python": re.compile(r"(^|/)test_[^/]*\.py$"), "app": re.compile(r"_test\.dart$")}
@@ -59,38 +62,104 @@ def command(kind, tests):
     return ["flutter", "test", "--exclude-tags", "pictures", *names], "apps/frontend"
 
 
+def named_repairs(root):
+    """The pushed repairs that the Developer excused by name: commit -> the checks that let it pass."""
+    book = root / EXCUSED
+    rows = json.loads(book.read_text(encoding="utf-8"))["commits"] if book.is_file() else []
+    return {row["commit"]: row["checks"] for row in rows}
+
+
+def names_in(texts):
+    return set(re.findall(r"^\s*(?:async )?def (test_\w+)", "\n".join(texts), re.M))
+
+
+def told(output):
+    """Each test function in the summary of pytest: "red" when one of its cases failed, "green" when all passed."""
+    out = {}
+    for word, name in re.findall(r"^(PASSED|FAILED|ERROR) \S+?::(?:\w+::)*(\w+)", output, re.M):
+        out[name] = "green" if word == "PASSED" and out.get(name) != "red" else "red"
+    return out
+
+
+class Copy:
+    """A clean copy of the project: the code of one commit with the tests of another one."""
+
+    def __init__(self, root, place, kind, tests):
+        self.root, self.folder, self.kind, self.tests = root, Path(place) / "old", kind, tests
+        git(root, "clone", "--quiet", "--no-checkout", str(root), str(self.folder))
+        (self.folder / ".venv").symlink_to(sys.prefix)  # a test that starts the engine finds the Python of this check
+        with (self.folder / ".git/info/exclude").open("a", encoding="utf-8") as out:
+            out.write("\n.venv\n")
+
+    def lay(self, code, tests_of):
+        git(self.folder, "checkout", "--quiet", "--force", "--detach", code)
+        if code != tests_of:
+            folders = [f for f in TESTS[self.kind] if git(self.folder, "ls-tree", "--name-only", tests_of, f)]
+            git(self.folder, "checkout", "--quiet", tests_of, "--", *folders)
+
+    def run(self, *more):
+        call, folder = command(self.kind, [t for t in self.tests if (self.folder / t).exists()] or self.tests)
+        done = subprocess.run(
+            [*call, *more], cwd=self.folder / folder, capture_output=True, text=True, timeout=LONGEST, check=False
+        )
+        if done.returncode not in RED[self.kind] | {0}:
+            raise SystemExit(
+                f"{' '.join(call[:4])} ended with {done.returncode}:\n{done.stdout[-1500:]}{done.stderr[-1500:]}"
+            )
+        return done.returncode != 0, done.stdout
+
+    def is_red(self, code, tests_of):
+        self.lay(code, tests_of)
+        return self.run()[0]
+
+    def each(self, code, tests_of):
+        self.lay(code, tests_of)
+        return told(self.run("--maxfail=0", "--tb=no", "-rfEp")[1])
+
+    def texts(self, commit):
+        there = git(self.root, "ls-tree", "-r", "--name-only", commit, "--", *self.tests).split()
+        return [git(self.root, "show", f"{commit}:{one}") for one in there]
+
+
+def mended(copy, commit, later):
+    """The tests of the repair as a later commit wrote them: one is red before the repair, and all are green on the repair
+    itself. Tests that the later commit added do not count, neither for nor against it."""
+    if copy.kind != "python":
+        return copy.is_red(f"{commit}^", later) and not copy.is_red(commit, later)
+    names = names_in(copy.texts(commit)) & names_in(copy.texts(later))
+    before, after = copy.each(f"{commit}^", later), copy.each(commit, later)
+    shown = {name for name in names if before.get(name, "red" if not before else "") == "red"}
+    return bool(shown) and all(after.get(name) == "green" for name in shown) and "red" not in map(after.get, names)
+
+
 def result(root, commit, kind, tests):
     """The tests of the fix, on the code before it and on its own: "red before", "green before" or "red after".
-    A test that was wrong itself is judged as a later commit mended it: red on the old code, green on the newest."""
+    A test that was wrong itself may be mended by a later commit: it must be red before the repair and green on the repair
+    itself, and the newest tests must be red on the old code and green on the newest."""
+    head = git(root, "rev-parse", "HEAD").strip()
     with tempfile.TemporaryDirectory(prefix="red-") as place:
-        old = Path(place) / "old"
-        git(root, "clone", "--quiet", "--no-checkout", str(root), str(old))
-
-        def is_red():
-            call, folder = command(kind, [t for t in tests if (old / t).exists()] or tests)
-            done = subprocess.run(call, cwd=old / folder, capture_output=True, text=True, timeout=LONGEST, check=False)
-            if done.returncode not in RED[kind] | {0}:
-                raise SystemExit(
-                    f"{' '.join(call[:4])} ended with {done.returncode}:\n{done.stdout[-1500:]}{done.stderr[-1500:]}"
-                )
-            return done.returncode != 0
-
-        for fixed in dict.fromkeys((commit, git(root, "rev-parse", "HEAD").strip())):
-            git(old, "checkout", "--quiet", "--force", "--detach", f"{commit}^")
-            folders = [f for f in TESTS[kind] if git(old, "ls-tree", "--name-only", fixed, f)]
-            git(old, "checkout", "--quiet", fixed, "--", *folders)
-            if not is_red():
-                return "green before"
-            git(old, "checkout", "--quiet", "--force", "--detach", fixed)
-            if not is_red():
-                return "red before"
-        return "red after"
+        copy = Copy(root, place, kind, tests)
+        if not copy.is_red(f"{commit}^", commit):
+            return "green before"
+        if not copy.is_red(commit, commit):
+            return "red before"
+        if commit == head:
+            return "red after"
+        if not copy.is_red(f"{commit}^", head):
+            return "green before"
+        if copy.is_red(head, head):
+            return "red after"
+        later = git(root, "rev-list", "--reverse", "--no-merges", f"{commit}..HEAD", "--", *tests).split()
+        return "red before" if any(mended(copy, commit, one) for one in later) else "red after"
 
 
 def problems(root, base, kind):
-    out = []
+    out, excused = [], named_repairs(root)
     for commit, _ in fixes(root, base):
         where = f"{commit[:9]} {git(root, 'log', '-1', '--format=%s', commit).strip()}"
+        if kind in excused.get(commit, []):
+            print(f"named by the Developer in {EXCUSED}: {where}")
+            continue
         own = tests_in(root, commit, kind)
         if not any(tests_in(root, commit, one) for one in TESTS):
             out.append(f"{where}: a repair brings the test that shows the mistake")
