@@ -33,15 +33,15 @@ def raised(register, hand, given):
 
 
 def no_risk(register, hand, given):
-    del hand["parts"]["ST-10"]["risk"]
+    del hand["parts"]["ST-11"]["risk"]
 
 
 def prettier(register, hand, given):
-    given["parts"]["ST-10"]["marks"]["security"] = 5
+    given["parts"]["ST-11"]["marks"]["security"] = 5
 
 
 def no_unsafe(register, hand, given):
-    hand["parts"]["ST-10"]["unsafe"] = " "
+    hand["parts"]["ST-11"]["unsafe"] = " "
 
 
 def gone(register, hand, given):
@@ -108,9 +108,9 @@ def no_reason(register, hand, given):
         (newer_one_called_none, "ST-06 CPython: the register has no or old lines"),
         (new_part, "ST-99 leftpad: no marks"),
         (raised, "the marks are for 3.1.3, we use 9.9.9"),
-        (no_risk, "ST-10 httpx: bad marks for security, and no line"),
-        (prettier, "ST-10 httpx: the marks do not fit"),
-        (no_unsafe, "ST-10 httpx: unsafe is empty"),
+        (no_risk, "ST-11 SQLite: bad marks for security, exit, and no line"),
+        (prettier, "ST-11 SQLite: the marks do not fit"),
+        (no_unsafe, "ST-11 SQLite: unsafe is empty"),
         (gone, "ST-64: is not in the register"),
         (closed, "ST-07 flask: bad marks for closed by its makers"),
     ],

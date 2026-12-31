@@ -36,19 +36,19 @@ def test_the_real_pages_have_no_problem(files):
 
 
 def new_part(files):
-    files[0]["components"].append({**part(files, "ST-10"), "id": "ST-99", "name": "leftpad"})
+    files[0]["components"].append({**part(files, "ST-62"), "id": "ST-99", "name": "leftpad"})
 
 
 def raised(files):
-    part(files, "ST-10")["version"] = "0.30.0"
+    part(files, "ST-62")["version"] = "2027.1.1"
 
 
 def no_page(files):
-    del files[6]["parts"]["httpx"]
+    del files[6]["parts"]["certifi"]
 
 
 def old_page(files):
-    files[3]["parts"]["ST-10"]["newest_release"] = "2020-01-01"
+    files[3]["parts"]["ST-62"]["newest_release"] = "2020-01-01"
 
 
 def no_general_answer(files):
@@ -56,7 +56,7 @@ def no_general_answer(files):
 
 
 def nicer_trial(files):
-    group = next(g for g in files[7]["groups"] if "ST-10" in g["parts"])
+    group = next(g for g in files[7]["groups"] if "ST-62" in g["parts"])
     next(o for o in group["options"] if o["option"] == group["chosen"])["start_ms"]["middle"] = 1
 
 
@@ -68,12 +68,12 @@ def inherited(files):
     ("plant", "words"),
     [
         (new_part, "leftpad: no page"),
-        (raised, "httpx: the tech lead has not signed for 0.30.0"),
-        (no_page, "httpx: no page"),
-        (old_page, "httpx: its page does not fit the records"),
-        (no_general_answer, "httpx: point 8.8 has no answer"),
-        (nicer_trial, "httpx: its page does not fit the records"),
-        (inherited, "httpx: point 4.7 is open or has no reason"),
+        (raised, "certifi: the tech lead has not signed for 2027.1.1"),
+        (no_page, "certifi: no page"),
+        (old_page, "certifi: its page does not fit the records"),
+        (no_general_answer, "certifi: point 8.8 has no answer"),
+        (nicer_trial, "certifi: its page does not fit the records"),
+        (inherited, "certifi: point 4.7 is open or has no reason"),
     ],
 )
 def test_a_planted_gap_is_found(files, plant, words):
@@ -84,10 +84,10 @@ def test_a_planted_gap_is_found(files, plant, words):
 
 def test_what_waits_for_old_parts_does_not_wait_for_a_new_one(files):
     files[4]["kinds"]["app package"]["waiting"] = {"6.2": "line 99: a trial of this part"}
-    del files[4]["kinds"]["app package"]["6.2"], files[6]["parts"]["httpx"]["points"]["6.2"]
+    del files[4]["kinds"]["app package"]["6.2"], files[6]["parts"]["certifi"]["points"]["6.2"]
     book, points = files[4] | files[6], changes.kit_points()
-    assert changes.page_gaps("httpx", "0.29.0", book, points, in_use=True) == []
-    assert any("point 6.2" in one for one in changes.page_gaps("httpx", "0.29.0", book, points))
+    assert changes.page_gaps("certifi", "2026.11.20", book, points, in_use=True) == []
+    assert any("point 6.2" in one for one in changes.page_gaps("certifi", "2026.11.20", book, points))
 
 
 def test_a_part_of_two_choices_shows_the_one_that_brought_it_in(files):

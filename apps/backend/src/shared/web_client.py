@@ -25,10 +25,12 @@ from requests.structures import CaseInsensitiveDict
 from urllib3.exceptions import DecodeError, ProtocolError, ReadTimeoutError, SSLError
 from urllib3.exceptions import HTTPError as LowerError
 
+from backend.src.shared.config import WEBSITES
+
 BaseTransport = BaseAdapter
 InvalidURL = requests.exceptions.InvalidURL
 type Headers = CaseInsensitiveDict[str]
-CHUNK = 65_536
+PIECE: int = WEBSITES["most_piece_bytes"]
 NUMBER = re.compile(r"[0-9]+")
 ONWARD = frozenset({301, 302, 303, 307, 308})
 USUAL = {"Accept": "*/*", "Accept-Encoding": "gzip, deflate", "Connection": "keep-alive"}
@@ -127,7 +129,7 @@ class Response:
     def iter_bytes(self) -> Iterator[bytes]:
         """Each piece as it comes. To wait for a full one would let a body that drips go around our time limit."""
         with own_failures():
-            while piece := self._raw.raw.read1(CHUNK, decode_content=True):
+            while piece := self._raw.raw.read1(PIECE, decode_content=True):
                 yield piece
 
     def close(self) -> None:

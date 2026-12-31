@@ -1,8 +1,8 @@
 {
  "id": "stack-lock",
  "version": "0.1.16",
- "versionStage": "dev.44",
- "versionNote": "requests-asks-the-websites",
+ "versionStage": "dev.45",
+ "versionNote": "httpx-is-gone",
  "title": "Stack lock",
  "owner": "Claude (tech lead)",
  "updatedOn": "2026-12-31",
@@ -67,14 +67,6 @@
    "version": "3.1.3",
    "licence": "BSD-3-Clause",
    "decision": "docs/adr/0006-back-end-framework.json",
-   "support_end": null
-  },
-  {
-   "id": "ST-10",
-   "name": "httpx",
-   "version": "0.29.0",
-   "licence": "BSD-3-Clause",
-   "decision": "docs/adr/0009-back-end-http-client.json",
    "support_end": null
   },
   {
@@ -454,7 +446,7 @@
    "name": "certifi",
    "version": "2026.11.20",
    "licence": "MPL-2.0",
-   "decision": "docs/adr/0009-back-end-http-client.json",
+   "decision": "docs/adr/0067-requests-asks-the-websites.json",
    "support_end": null
   },
   {
@@ -618,11 +610,11 @@
  "records": [
   {
    "path": "docs/stack/stack-register.json",
-   "sha256": "1a40cfeb065a9e5d5e877015e8c2724b3624bdb88583bc499f3b958ee35fae9f"
+   "sha256": "1cd7bb9810f136d1ca36d6b82697133cf673d150ab0415efa96fe70e0924d0af"
   },
   {
    "path": "docs/stack/decision-matrix.json",
-   "sha256": "f0aa10f25b517d47118cf45f0bc238d6b00902f1b8fba8e419e4121022d4a373"
+   "sha256": "7fa5b1faa0bf3449b3592d61f7a3186b0f1a5dac1a029dce7c832a9a493e1245"
   },
   {
    "path": "docs/stack/licences.json",
@@ -630,7 +622,7 @@
   },
   {
    "path": "docs/stack/compatibility.json",
-   "sha256": "82d34728851ce098567ad1d161d0ee66fcf55d346bb0e83a9e5d8f3203ef122f"
+   "sha256": "30c6760ea25f6b104e28225ddaecb09bb8071afe19ba085c89f29865dcf7eb35"
   },
   {
    "path": "docs/stack/engine-spike.json",
@@ -654,7 +646,7 @@
   },
   {
    "path": "docs/adr/0009-back-end-http-client.json",
-   "sha256": "d0aa2d056a54c8f887ea014ca71d2435f010918c3cfda5ffd962a1e7c0b37c3b"
+   "sha256": "f029b0b82fe5693a71f639b3bfe9af194c15ddf47bdd62eb39362cb6a38b7fbf"
   },
   {
    "path": "docs/adr/0010-state-management.json",
@@ -882,11 +874,11 @@
   },
   {
    "path": "apps/backend/requirements.txt",
-   "sha256": "ea554fe6b927c8b452b5f2ae4cec039211e0416d09b0b96d1564e2ecb9ae8dfa"
+   "sha256": "2a8b911bf3bfe3756813e7616780bf9fbf0c057490334fbb1f7250d9329e4be9"
   },
   {
    "path": "apps/backend/requirements.lock",
-   "sha256": "58da77b63727558bfb58b909507cf8face04f43a4001d07fed9519c81399e918"
+   "sha256": "5226fff4a283c82d9a0b18656f6dcf82f4403479b22f5c45486b7f28b216cf2d"
   },
   {
    "path": "apps/backend/requirements-dev.txt",
@@ -894,19 +886,19 @@
   },
   {
    "path": "apps/backend/requirements-dev.lock",
-   "sha256": "78c5263ea61a90a6281689b15d2b552a1a192fe56c192290468b1ac2c05a7e43"
+   "sha256": "fa49bf84f7d548992777926d16d4ebfb3a0d164ff72b40ae89d7e54a808f3846"
   },
   {
    "path": "apps/backend/requirements-android.lock",
-   "sha256": "f06d395b81a0ba85a7d2570d391c9169611c572344e24b98f1df8c48c26b0e55"
+   "sha256": "ece66dc49423a8bfd1e9a2dfa2070a50e74672552763c751eb9a264a3456e35f"
   },
   {
    "path": "apps/backend/constraints-android.txt",
-   "sha256": "c1bd50983ced11e85475bf614c32e07cbf3f8cb7f3107e93e7c1dceb44d4f290"
+   "sha256": "985ba885df7e9c4defce7d7752d113a46bbd324ef8e8af5e6368a3bf99af2b68"
   },
   {
    "path": "apps/backend/pyproject.toml",
-   "sha256": "137d487da5fc888523a57bf6b26091b0978ba82bf48b42b07b898ca486b464b9"
+   "sha256": "aece50e7b1c6164742629a47d91b0d929aae913dddfebea7a589bff7f8f6d61a"
   },
   {
    "path": "apps/frontend/pubspec.yaml",
@@ -1274,6 +1266,12 @@
    "what": "kit audit, points 4.1 and 4.3 of Adding a Library: openapi-schema-validator (ST-61), pytest-socket (ST-29), flutter_lints (ST-19) and local_auth_platform_interface (ST-60) leave, our own code does their work; 13 packages leave the app with them; pyyaml 6.0.5; a second person with a true deed counts as a second maker",
    "decision": "docs/adr/0062-own-code-in-place-of-four-parts.json",
    "approved": "the Developer, 2026-12-30 (\"Okay, update all, complete the overview\"); the choice of the tech lead and the renewed record PROVISIONAL"
+  },
+  {
+   "date": "2026-12-31",
+   "what": "issue 563: Requests (ST-70) and urllib3 (ST-71) ask the bond websites, HTTPX (ST-10) leaves; charset-normalizer comes along, httpcore, h11, anyio and typing-extensions leave the app",
+   "decision": "docs/adr/0067-requests-asks-the-websites.json",
+   "approved": "the Developer, 2026-12-31 18:16 (\"okay\" to the lines 26, 27 and 28); the renewed record PROVISIONAL"
   }
  ],
  "refreshed": "CR-024 and CR-API-19, 2026-12-23: twelve data websites instead of eleven (NSDL India Bond Info added first), the payment cycles quarterly and half-yearly, and the website named for each fact of a lookup (FEAT-009). Hashes refreshed in place; PROVISIONAL, recorded by Claude under the Developer's delegation and the Developer's \"Proceed.\"; final Developer signature at the end"

@@ -1,8 +1,8 @@
 {
  "id": "library-changes",
  "version": "0.1.0",
- "versionStage": "dev.14",
- "versionNote": "requests-asks-the-websites",
+ "versionStage": "dev.15",
+ "versionNote": "httpx-is-gone",
  "title": "Library changes",
  "status": "in use",
  "updatedOn": "2026-12-31",
@@ -89,10 +89,6 @@
    "saved_data_or_sign_in": false
   },
   "http": {
-   "native_code": false,
-   "saved_data_or_sign_in": false
-  },
-  "httpx": {
    "native_code": false,
    "saved_data_or_sign_in": false
   },
@@ -531,7 +527,7 @@
    "from": null,
    "to": "2.34.2",
    "date": "2026-12-31",
-   "pull_request": 592,
+   "pull_request": 593,
    "released": "2026-05-14",
    "existing_options": "urllib of Python: no time limit by default, no shared lines, faults of three kinds",
    "page": "https://pypi.org/project/requests/",
@@ -547,7 +543,7 @@
    "from": null,
    "to": "2.8.1",
    "date": "2026-12-31",
-   "pull_request": 592,
+   "pull_request": 593,
    "released": "2026-12-15",
    "existing_options": "it comes with Requests; Python has only http.client, without shared lines",
    "page": "https://pypi.org/project/urllib3/",
@@ -556,6 +552,21 @@
    "why": "our door reads its failures by name, so the project names it itself",
    "compared": "it is no choice of its own: Requests needs it (docs/adr/0067-requests-asks-the-websites.json)",
    "trial": "docs/stack/trials.json, group webcaller: 50 calls inside the phone beside HTTPX. All saved answers and the addresses of all 17 sources through both ways, the same result (issue 563). About ten bonds and one Sync on the phone wait for the merge"
+  },
+  {
+   "package": "httpx",
+   "kind": "removed",
+   "from": "0.29.0",
+   "to": null,
+   "date": "2026-12-31",
+   "pull_request": 593,
+   "why": "Requests takes its place (issue 563)",
+   "decision_closed": "docs/adr/0009-back-end-http-client.json, superseded by docs/adr/0067-requests-asks-the-websites.json",
+   "settings_and_secrets": "it had no secret; follow_redirects and use_the_proxy_of_the_phone left engine-settings.json, because the new door can do neither",
+   "shrinker_rules": "none: it was only Python",
+   "gradle_entries": "none: it was no Android package",
+   "permissions": "none",
+   "licence_notice": "config/scripts/make_notice.py writes the notice from the finished app, so it leaves with the package"
   }
  ],
  "early_fixes": [],

@@ -1,8 +1,8 @@
 {
  "id": "library-options",
  "version": "0.1.0",
- "versionStage": "dev.8",
- "versionNote": "requests-asks-the-websites",
+ "versionStage": "dev.9",
+ "versionNote": "httpx-is-gone",
  "title": "Library options",
  "status": "in use",
  "updatedOn": "2026-12-31",
@@ -76,86 +76,6 @@
      ],
      "fit": 2
     }
-   }
-  },
-  "0009": {
-   "needs": {
-    "platforms": "Python 3.13 inside the app on Android 9 to 16 (arm64-v8a and x86_64); native parts only with a build for Android",
-    "offline": "says \"no internet\" at once, never hangs",
-    "size": "the whole download stays at 60 MB or less (app_size_budget)",
-    "speed": "each call ends within its limit (NFR-PERF-003)"
-   },
-   "built_in": "Python has urllib: no time limit by default, no shared connections, no size limit while reading",
-   "options": {
-    "HTTPX 0.29.0": {
-     "api": [
-      5,
-      "time limits on by default, clear error types"
-     ],
-     "known": 5,
-     "exit_days": 3,
-     "fit": 5
-    },
-    "Requests 2.34.2": {
-     "api": [
-      4,
-      "one call; no time limit unless each call names one"
-     ],
-     "known": 5,
-     "exit_days": 3,
-     "parts": [
-      {
-       "registry": "PyPI",
-       "name": "requests",
-       "source": "psf/requests"
-      }
-     ],
-     "fit": 4
-    },
-    "aiohttp 3.14.5": {
-     "api": [
-      2,
-      "async only, our engine is not"
-     ],
-     "known": 4,
-     "exit_days": 8,
-     "parts": [
-      {
-       "registry": "PyPI",
-       "name": "aiohttp",
-       "source": "aio-libs/aiohttp"
-      }
-     ],
-     "scores": [
-      2,
-      4,
-      5,
-      3,
-      3
-     ],
-     "fit": 2
-    },
-    "urllib (built into Python)": {
-     "api": [
-      2,
-      "old calls, faults of three kinds, no limits by default"
-     ],
-     "known": 5,
-     "exit_days": 3,
-     "own": "comes with Python: no page of its own facts",
-     "link": "https://docs.python.org/3/library/urllib.request.html",
-     "scores": [
-      3,
-      4,
-      5,
-      2,
-      5
-     ],
-     "fit": 3
-    }
-   },
-   "kept": {
-    "Requests 2.34.2": "decided by the Developer on 2026-12-31 (number 5 of docs/reviews/kit-audit/report-01.html): change to Requests, which has the better safety score (7.7 of 10), as an own step after the merge, with a test of all websites and of the phone. HTTPX stays until that step; a new record then replaces this one"
    }
   },
   "0010": {

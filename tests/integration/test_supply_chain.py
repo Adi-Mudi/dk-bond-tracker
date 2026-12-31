@@ -89,12 +89,12 @@ def test_other_pub_source_and_gradle_repository_are_found(monkeypatch):
 def test_undeclared_and_unused_packages_are_found(monkeypatch):
     real = check.py_imports
     monkeypatch.setattr(
-        check, "py_imports", lambda folder: real(folder) | ({"requests"} if folder.endswith("src") else set())
+        check, "py_imports", lambda folder: real(folder) | ({"leftpad"} if folder.endswith("src") else set())
     )
     rec = copy.deepcopy(REC)
     rec["imports"]["tools"].remove("ruff")
     found = check.check_imports(rec)
-    assert any("src imports requests" in p for p in found)
+    assert any("src imports leftpad" in p for p in found)
     assert any("ruff is declared but never imported" in p for p in found)
 
 
