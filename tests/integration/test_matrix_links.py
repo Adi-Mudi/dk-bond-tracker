@@ -102,3 +102,12 @@ def test_a_built_function_has_test_and_release_and_no_invented_status():
 def test_the_links_file_is_written_by_the_program():
     assert json.loads((ROOT / links.FILE).read_text(encoding="utf-8"))["generated_by"] == "config/scripts/gen_change_links.py"
     assert "gen_change_links.py --late" in (ROOT / ".github/workflows/weekly.yml").read_text(encoding="utf-8")
+
+
+def test_a_planted_number_proves_no_requirement():
+    rows = json.loads((ROOT / "docs/planning/traceability-matrix.json").read_text(encoding="utf-8"))["rows"]
+    found = matrix.tests_by_number({row[0] for row in rows}, matrix.specs())
+    planted = {f"tests/integration/test_{name}.py" for name in ("stack_checks", "matrix_links", "tracking", "planted_mistakes", "change")}
+    assert {number: files & planted for number, files in found.items() if files & planted} == {}
+    assert matrix.PLANTED <= set(matrix.TEST_EXEMPT)
+    assert all((ROOT / name).is_file() for name in matrix.PLANTED)

@@ -126,6 +126,11 @@ TEST_EXEMPT["tests/integration/test_settings.py"] = "tests the settings check of
 TEST_EXEMPT["tests/integration/test_verify_release.py"] = "tests the release check of the app files, not one feature"
 TEST_EXEMPT["tests/integration/test_supply_chain.py"] = "tests the supply chain check of the repository, not one feature"
 TEST_EXEMPT["tests/integration/test_release_files.py"] = "tests the parts list and the notice of the release, not one feature"
+# Tests of our own checkers: the numbers in them are planted examples, so they prove no requirement.
+PLANTED = {f"tests/integration/test_{name}.py" for name in (
+    "build_records", "change", "closed_faults", "documents", "matrix_links", "planted_mistakes",
+    "record_forms", "records", "settings_list", "stack_checks", "tracking",
+)}
 STATUS = {"Draft", "Implemented", "Partial", "Verified", "Deferred", "Retired"}
 RTM_STATUS = {"accepted": "Draft", "on_hold": "Deferred", "superseded": "Retired"}
 # Engine features: their job (design/backend/async-jobs/async-catalog.json) and the database CRUD row that realises it.
@@ -196,6 +201,8 @@ def tests_by_number(known, texts):
             if not f.is_file() or not re.search(r"(^(test|live)_.*\.py|_test\.dart)$", f.name):
                 continue
             name, text = f.relative_to(ROOT).as_posix(), rt.text(f)
+            if name in PLANTED:
+                continue
             own = set(re.findall(r"FEAT-\d{3}", fids(f.name)))
             for number in set(re.findall(r"(?<![A-Z0-9-])[A-Z]+(?:-[A-Z]+)*-[A-Z]?\d+(?!\d)", fids(f.name + " " + text))) & known:
                 out.setdefault(number, set()).add(name)
