@@ -52,6 +52,7 @@ class GoalsHost extends ReadingWidget {
     onSearch: () {},
     onSync: () => asked.sync++,
     onAdd: _add.isOpen(ref) ? null : () => _add.open(ref),
+    addName: AppLocalizations.of(context).goalNew,
     child: TickerMode(
       enabled: seen,
       child: GoalsPage(

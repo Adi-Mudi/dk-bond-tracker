@@ -288,7 +288,7 @@ class GoalButton extends StatelessWidget {
           foregroundColor: white ? AppColor.accent : null,
           side: white ? const BorderSide(color: AppColor.accent) : null,
           disabledBackgroundColor: AppColor.hairline,
-          disabledForegroundColor: AppColor.slate,
+          disabledForegroundColor: AppColor.ink,
           padding: const EdgeInsets.symmetric(horizontal: 14),
           textStyle: _strong,
         ),

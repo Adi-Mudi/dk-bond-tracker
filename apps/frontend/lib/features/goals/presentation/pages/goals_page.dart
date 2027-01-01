@@ -193,6 +193,19 @@ class _GoalsPageState extends ReadingState<GoalsPage> {
             key: ValueKey(visit),
             start: _listAt,
             onMoved: (at) => _listAt = at,
+            cards: [
+              if (goals != null)
+                for (final goal in goals)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: AppCard.gap),
+                    child: GoalCard(
+                      goal,
+                      now: now,
+                      hidden: hidden,
+                      onOpen: () => places.goal(goal.id),
+                    ),
+                  ),
+            ],
             children: [
               ..._first(words),
               if (list.failed)
@@ -205,18 +218,7 @@ class _GoalsPageState extends ReadingState<GoalsPage> {
               else if (goals == null)
                 const LoadingGoals()
               else if (goals.isEmpty)
-                NoGoals(onCreate: places.newGoal)
-              else
-                for (final goal in goals)
-                  Padding(
-                    padding: const EdgeInsets.only(bottom: AppCard.gap),
-                    child: GoalCard(
-                      goal,
-                      now: now,
-                      hidden: hidden,
-                      onOpen: () => places.goal(goal.id),
-                    ),
-                  ),
+                NoGoals(onCreate: places.newGoal),
             ],
           ),
         ),

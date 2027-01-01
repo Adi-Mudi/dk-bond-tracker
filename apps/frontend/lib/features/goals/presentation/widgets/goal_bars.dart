@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 
 import 'package:app/core/theme/app_theme.dart';
@@ -127,6 +129,7 @@ class GoalBackBar extends StatelessWidget {
 class GoalScroll extends StatefulWidget {
   const GoalScroll({
     required this.children,
+    this.cards = const [],
     this.start = 0,
     this.onMoved,
     this.topButton = true,
@@ -135,7 +138,11 @@ class GoalScroll extends StatefulWidget {
     super.key,
   });
 
+  /// All of them are always there, so a form can jump to each of its boxes.
   final List<Widget> children;
+
+  /// A long list under the [children]: only what is in sight is built.
+  final List<Widget> cards;
 
   /// Where the page stands when it opens.
   final double start;
@@ -152,6 +159,8 @@ class _GoalScrollState extends State<GoalScroll> {
   late final ScrollController _own = ScrollController(
     initialScrollOffset: widget.start,
   );
+  static const _widest = 600.0;
+
   bool _far = false;
 
   ScrollController get _scroll => widget.controller ?? _own;
@@ -188,27 +197,36 @@ class _GoalScrollState extends State<GoalScroll> {
   @override
   Widget build(BuildContext context) {
     final words = AppLocalizations.of(context);
+    return LayoutBuilder(
+      builder: (context, room) => _page(
+        words,
+        side: math.max(AppSpace.m, (room.maxWidth - _widest) / 2),
+      ),
+    );
+  }
+
+  Widget _page(AppLocalizations words, {required double side}) {
     return Stack(
       alignment: Alignment.bottomCenter,
       children: [
         SizedBox.expand(
-          child: SingleChildScrollView(
+          child: CustomScrollView(
             controller: _scroll,
-            padding: EdgeInsets.fromLTRB(
-              AppSpace.m,
-              AppSpace.m,
-              AppSpace.m,
-              widget.below,
-            ),
-            child: Center(
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 600),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: widget.children,
+            slivers: [
+              SliverPadding(
+                padding: EdgeInsets.fromLTRB(side, AppSpace.m, side, 0),
+                sliver: SliverToBoxAdapter(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: widget.children,
+                  ),
                 ),
               ),
-            ),
+              SliverPadding(
+                padding: EdgeInsets.fromLTRB(side, 0, side, widget.below),
+                sliver: SliverList.list(children: widget.cards),
+              ),
+            ],
           ),
         ),
         if (widget.topButton && _far)

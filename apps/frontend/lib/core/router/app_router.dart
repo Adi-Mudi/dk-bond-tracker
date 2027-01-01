@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 
 import 'package:app/core/utils/state.dart';
 import 'package:app/core/widgets/app_frame.dart';
+import 'package:app/l10n/app_localizations.dart';
 
 /// Addresses of the pages. The first four are the bottom menu, the others are behind "More".
 abstract final class AppRoute {
@@ -195,6 +196,9 @@ class _Frame extends ReadingWidget {
       onSearch: () => context.go(AppRoute.search),
       onSync: sync == null ? null : () => sync!.start(ref),
       onAdd: _hasAdd(ref) ? () => _add(ref) : null,
+      addName: _open == AppRoute.goals
+          ? AppLocalizations.of(context).goalNew
+          : null,
       child: shell,
     ),
   );

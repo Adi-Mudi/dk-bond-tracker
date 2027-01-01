@@ -3,8 +3,8 @@
  "id": "specs-FEAT-060",
  "title": "FEAT-060 Four inputs only",
  "version": "1.0.0",
- "versionStage": "dev.5",
- "versionNote": "the-signs-of-a-goal-name",
+ "versionStage": "dev.6",
+ "versionNote": "contrast-names-and-long-lists",
  "status": "in use",
  "owner": "the Developer",
  "updatedOn": "2027-01-01",
@@ -30,7 +30,7 @@
    ["Drafted by", "AI (Claude, documents agent); an independent check is open"],
    ["Outline approval", "the Developer, 2027-01-01 (\"You approve everything\", for this branch; told by the project lead); the page itself PROVISIONAL"],
    ["Reviewer", "pending"],
-   ["Content hash", "a755d16894e0bb71b76f2c297ef708637541206c4dab2e89e4ca2127c602ef91"]
+   ["Content hash", "662935901d6e164f39f714ea07fa7e76abb5f9816c45393c1b21908f68047ce7"]
   ]},
   {"heading": "1. Goal and non-goals", "level": 2},
   {"points": [
@@ -288,7 +288,11 @@
    ["FEAT-060.TC-49", "AC-6", "positive", "a goal with a held bond and one payment; an archived goal", "1. Ask for the short form that the page of a bond shows", "name, Saved so far ₹ 2,720 and Behind Schedule; the archived one has no state beside Archived", "integration", "feature · automated", "critical"],
    ["FEAT-060.TC-50", "AC-5", "negative", "two stored goals; one of them was changed after it was read", "1. Change it. 2. Change it again with the older version", "the first change is stored with the next version; the second one stores nothing", "integration", "feature · automated", "critical"],
    ["FEAT-060.TC-51", "AC-2", "positive", "three goals: one with a held and a watched bond, one with an open payout, one without a bond", "1. Read the money of all three", "only held bonds and saved payments count; an early exit has its proceeds and no interest", "integration", "feature · automated", "critical"],
-   ["FEAT-060.TC-52", "AC-5", "boundary", "the running engine; each of the 65 control signs at the ends of a goal name and inside it", "1. Save a goal with each", "each sign counts as a blank: \"New car\"", "integration", "feature · automated", "critical"]
+   ["FEAT-060.TC-52", "AC-5", "boundary", "the running engine; each of the 65 control signs at the ends of a goal name and inside it", "1. Save a goal with each", "each sign counts as a blank: \"New car\"", "integration", "feature · automated", "critical"],
+   ["FEAT-060.TC-53", "XC-3", "negative", "every page, window and state of the list and the form, with the letters of the app", "1. Measure the colour of each painted text and sign against what lies around it", "4.5 to 1 for a text, 3 to 1 for a sign; also \"Saving…\" on the grey button", "widget", "feature · automated", "critical"],
+   ["FEAT-060.TC-54", "XC-3", "positive", "the same pages, windows and states", "1. Look at each control", "each has a name for the screen reader and at least 48 dp", "widget", "feature · automated", "critical"],
+   ["FEAT-060.TC-55", "XC-3", "positive", "the round button with the plus", "1. Open Goals. 2. Open another page of the bottom menu", "its name is what it opens: \"New Goal\" on Goals, \"Add bond\" elsewhere", "widget", "feature · automated", "critical"],
+   ["FEAT-060.TC-56", "XC-4", "boundary", "1,000 goals", "1. Open the list. 2. Move far down. 3. Open a goal and go back. 4. Let a note come above the list", "at most 12 cards are built at the first look; the list stands at the same place; a note moves it by its own height; \"↑ TOP\" leads to the start", "widget", "feature · automated", "critical"]
   ]},
   {"heading": "Coverage per criterion", "level": 3},
   {"columns": ["Criterion", "Positive", "Negative", "Boundary"], "rows": [
@@ -302,8 +306,8 @@
    ["AC-8", "TC-31, TC-32", "TC-34, TC-46", "TC-33"],
    ["XC-1", "not applicable — covered by the other kinds", "TC-35", "not applicable — covered by the other kinds"],
    ["XC-2", "not applicable — covered by the other kinds", "TC-36", "not applicable — covered by the other kinds"],
-   ["XC-3", "not applicable — covered by the other kinds", "TC-37", "not applicable — covered by the other kinds"],
-   ["XC-4", "not applicable — covered by the other kinds", "not applicable — covered by the other kinds", "TC-38"],
+   ["XC-3", "TC-54, TC-55", "TC-37, TC-53", "not applicable — covered by the other kinds"],
+   ["XC-4", "not applicable — covered by the other kinds", "not applicable — covered by the other kinds", "TC-38, TC-56"],
    ["XC-5", "none — nothing to test", "—", "—"],
    ["XC-6", "not applicable — covered by the other kinds", "TC-39, TC-41, TC-44", "not applicable — covered by the other kinds"],
    ["XC-7", "not applicable — covered by the other kinds", "TC-40", "not applicable — covered by the other kinds"]
@@ -369,7 +373,14 @@
    ["`test_feat033_services.py`", "`FEAT033_an_archived_goal_has_no_state`", "`FEAT060 TC49`"],
    ["`test_feat033_services.py`", "`FEAT033_the_months_before_the_goal_was_made_in_india_are_not_missed`", "`FEAT060 TC7`"],
    ["`test_feat033_stores.py`", "`FEAT033_a_goal_is_stored_read_and_changed_once`", "`FEAT060 TC50`"],
-   ["`test_feat033_stores.py`", "`FEAT033_the_money_of_the_goals_comes_from_their_held_bonds`", "`FEAT060 TC51`"]
+   ["`test_feat033_stores.py`", "`FEAT033_the_money_of_the_goals_comes_from_their_held_bonds`", "`FEAT060 TC51`"],
+   ["`feat060_goal_names_test.dart`", "`$name: contrast and names`", "`FEAT060 TC53`"],
+   ["`feat060_goal_names_test.dart`", "`$name: contrast and names`", "`FEAT060 TC54`"],
+   ["`feat060_contrast_test.dart`", "`a pale text, a pale part and a pale sign`", "`FEAT060 TC53`"],
+   ["`app_router_test.dart`", "`the round button says what it opens`", "`FEAT060 TC55`"],
+   ["`feat060_long_list_test.dart`", "`of 1,000 goals only those in sight are built`", "`FEAT060 TC56`"],
+   ["`feat060_long_list_test.dart`", "`Back finds goal 120 of a long list again`", "`FEAT060 TC56`"],
+   ["`feat060_long_list_test.dart`", "`a note above the list moves it by its own height`", "`FEAT060 TC56`"]
   ]},
   {"heading": "Results", "level": 3},
   {"columns": ["Case", "Status", "Environment", "Date", "Tester", "Defect or note"], "rows": [
@@ -424,7 +435,11 @@
    ["TC-49", "unexecuted", "—", "—", "—", "no full run is recorded yet"],
    ["TC-50", "unexecuted", "—", "—", "—", "no full run is recorded yet"],
    ["TC-51", "unexecuted", "—", "—", "—", "no full run is recorded yet"],
-   ["TC-52", "unexecuted", "—", "—", "—", "no full run is recorded yet"]
+   ["TC-52", "unexecuted", "—", "—", "—", "no full run is recorded yet"],
+   ["TC-53", "unexecuted", "—", "—", "—", "no full run is recorded yet"],
+   ["TC-54", "unexecuted", "—", "—", "—", "no full run is recorded yet"],
+   ["TC-55", "unexecuted", "—", "—", "—", "no full run is recorded yet"],
+   ["TC-56", "unexecuted", "—", "—", "—", "no full run is recorded yet"]
   ]},
   {"heading": "Exploratory charter", "level": 3},
   {"text": "Charter: 30 minutes on the Developer's phone. Make five goals with equal and nearly equal names, months around the turn of the year and very small and large amounts; link bonds; go back at every step. Look for a number or a state that surprises. Owner: the Developer, at Stop 1."},
@@ -438,7 +453,8 @@
    ["2027-01-01", "the Developer", "The locked page counts; money and dates follow the engine plan (FE-D-55)", "one source for the look, one for the numbers"],
    ["2027-01-01", "the project lead", "A new operation `linkGoal` (D-04)", "the page links a bond without changing another value of it"],
    ["2027-01-01", "the project lead", "An old-app maturity without principal counts the invested amount as principal, for goals only (D-07)", "else the principal would count as a return"],
-   ["2027-01-01", "the project lead", "A name needs a letter or a number (FE-D-57)", "a name like \"---\" cannot be told from another one"]
+   ["2027-01-01", "the project lead", "A name needs a letter or a number (FE-D-57)", "a name like \"---\" cannot be told from another one"],
+   ["2027-01-01", "Claude", "Only the goal cards in sight are built (XC-4); the round button on Goals is named \"New Goal\" and \"Saving…\" is dark on its grey button (XC-3)", "a long list opens at once; each name and text can be read"]
   ]},
   {"heading": "Assumptions", "level": 3},
   {"steps": [

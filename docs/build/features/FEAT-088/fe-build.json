@@ -2,8 +2,8 @@
  "id": "FEAT-088-fe-build",
  "title": "FEAT-088 — fe build checklist",
  "version": "0.1.0",
- "versionStage": "dev.2",
- "versionNote": "memory-of-the-engine-from-the-code",
+ "versionStage": "dev.3",
+ "versionNote": "contrast-labels-and-long-lists",
  "status": "answered by Claude (records builder); no audit, no signature and no approval yet",
  "owner": "Claude (tech lead)",
  "date": "2027-01-01",
@@ -29,8 +29,8 @@
  "work_order_step": "14 (Front end)",
  "rule": "one row per point of the named subtabs, each with a reason; pass, partial (the issue that closes it, or adapted: the project decision it follows), pending (the later step, feature or issue that closes it) or n/a (why it does not apply); a point set once for the project points to the project's answer (AGENTS.md Feature sequence)",
  "counts": {
-  "partial": 106,
-  "pass": 176,
+  "partial": 105,
+  "pass": 177,
   "n/a": 192,
   "pending": 13
  },
@@ -1170,12 +1170,12 @@
    "subtab": "Screens, navigation & state",
    "id": "3.6",
    "title": "LONG LISTS LAZY",
-   "status": "partial",
+   "status": "pass",
    "evidence": [
-    "apps/frontend/lib/features/portfolio/presentation/widgets/holdings_view.dart",
-    "apps/frontend/test/features/portfolio/feat088_portfolio_store_test.dart"
+    "apps/frontend/lib/features/portfolio/presentation/widgets/scroll_page.dart#ListView",
+    "apps/frontend/test/features/portfolio/feat088_long_lists_test.dart"
    ],
-   "note": "GAP: the store reads every page of the list, and the page makes all cards in one go (holdings_view.dart); not measured with many bonds on a phone — Full testing step"
+   "note": "measured: of 1,000 bonds 5 cards are built at the first look, because the ListView builds only what is near the screen; the store reads the list page by page"
   },
   {
    "subtab": "Screens, navigation & state",

@@ -2,8 +2,8 @@
  "id": "FEAT-060-fe-build",
  "title": "FEAT-060 — fe build checklist",
  "version": "0.1.0",
- "versionStage": "dev.2",
- "versionNote": "memory-of-the-engine-from-the-code",
+ "versionStage": "dev.3",
+ "versionNote": "contrast-labels-and-long-lists",
  "status": "answered by Claude (records builder); no audit, no signature and no approval yet",
  "owner": "Claude (tech lead)",
  "date": "2027-01-01",
@@ -29,8 +29,8 @@
  "work_order_step": "14 (Front end)",
  "rule": "one row per point of the named subtabs, each with a reason; pass, partial (the issue that closes it, or adapted: the project decision it follows), pending (the later step, feature or issue that closes it) or n/a (why it does not apply); a point set once for the project points to the project's answer (AGENTS.md Feature sequence)",
  "counts": {
-  "partial": 114,
-  "pass": 174,
+  "partial": 108,
+  "pass": 180,
   "n/a": 186,
   "pending": 13
  },
@@ -745,11 +745,11 @@
    "subtab": "Design system & components",
    "id": "3.5",
    "title": "CONTRAST PAIRS PASS",
-   "status": "partial",
+   "status": "pass",
    "evidence": [
-    "apps/frontend/test/features/goals/feat060_goal_pages_test.dart"
+    "apps/frontend/test/features/goals/feat060_goal_names_test.dart#FEAT060 TC53 TC54"
    ],
-   "note": "GAP: no contrast test opens the pages of the goals — Full testing step"
+   "note": "every page, window and state of Goals is measured: 4.5 to 1 for a text, 3 to 1 for a sign; \"Saving…\" was 4.48 and is repaired"
   },
   {
    "subtab": "Design system & components",
@@ -1162,11 +1162,12 @@
    "subtab": "Screens, navigation & state",
    "id": "3.6",
    "title": "LONG LISTS LAZY",
-   "status": "partial",
+   "status": "pass",
    "evidence": [
-    "apps/frontend/lib/features/goals/presentation/pages/goals_page.dart"
+    "apps/frontend/lib/features/goals/presentation/widgets/goal_bars.dart#SliverList.list",
+    "apps/frontend/test/features/goals/feat060_long_list_test.dart"
    ],
-   "note": "GAP: all cards of the goals are made in one go (goals_page.dart); not measured with many goals on a phone — Full testing step"
+   "note": "of 1,000 goals at most 12 cards are built at the first look; before the repair it was all 1,000"
   },
   {
    "subtab": "Screens, navigation & state",
@@ -2508,11 +2509,11 @@
    "subtab": "Accessibility & localisation",
    "id": "3.1",
    "title": "EVERY CONTROL LABELLED",
-   "status": "partial",
+   "status": "pass",
    "evidence": [
-    "apps/frontend/test/features/goals/feat060_goal_pages_test.dart"
+    "apps/frontend/test/features/goals/feat060_goal_names_test.dart#FEAT060 TC53 TC54"
    ],
-   "note": "GAP: the tests of the goal pages measure the touch size, not the labels — Full testing step"
+   "note": "every control of every page, window and state has a name and 48 dp; the round button said \"Add bond\" on Goals and is repaired"
   },
   {
    "subtab": "Accessibility & localisation",
@@ -2658,11 +2659,12 @@
    "subtab": "Accessibility & localisation",
    "id": "4.1",
    "title": "AUTOMATED CHECKS IN TESTS",
-   "status": "partial",
+   "status": "pass",
    "evidence": [
-    "apps/frontend/test/features/goals/feat060_goal_pages_test.dart"
+    "apps/frontend/test/features/goals/feat060_goal_pages_test.dart",
+    "apps/frontend/test/features/goals/feat060_goal_names_test.dart"
    ],
-   "note": "touch size is measured; labels and contrast are not — Full testing step"
+   "note": "touch size, labels and contrast are measured on every page, window and state"
   },
   {
    "subtab": "Accessibility & localisation",
@@ -2860,11 +2862,12 @@
    "subtab": "Accessibility & localisation",
    "id": "7.2",
    "title": "EXIT TICKS",
-   "status": "partial",
+   "status": "pass",
    "evidence": [
-    "apps/frontend/test/features/goals/feat060_goal_pages_test.dart#FEAT060 TC37"
+    "apps/frontend/test/features/goals/feat060_goal_pages_test.dart#FEAT060 TC37",
+    "apps/frontend/test/features/goals/feat060_goal_names_test.dart"
    ],
-   "note": "large letters and touch size are in place; contrast and labels are not tested — Full testing step"
+   "note": "large letters, touch size, labels and contrast are in place"
   },
   {
    "subtab": "Security & privacy",
@@ -3950,11 +3953,12 @@
    "subtab": "Testing",
    "id": "3.6",
    "title": "ACCESSIBILITY GUIDELINES IN WIDGET TESTS",
-   "status": "partial",
+   "status": "pass",
    "evidence": [
-    "apps/frontend/test/features/goals/feat060_goal_pages_test.dart"
+    "apps/frontend/test/features/goals/feat060_goal_pages_test.dart",
+    "apps/frontend/test/features/goals/feat060_goal_names_test.dart"
    ],
-   "note": "touch size only; labels and contrast are missing — Full testing step"
+   "note": "touch size, labels and contrast are measured on every page, window and state"
   },
   {
    "subtab": "Testing",

@@ -3,8 +3,8 @@
  "id": "specs-FEAT-088",
  "title": "FEAT-088 Filter chips + Showing caption",
  "version": "1.0.0",
- "versionStage": "dev.5",
- "versionNote": "the-key-of-a-sync",
+ "versionStage": "dev.6",
+ "versionNote": "contrast-names-and-long-lists",
  "status": "in use",
  "owner": "the Developer",
  "updatedOn": "2027-01-01",
@@ -30,7 +30,7 @@
    ["Drafted by", "AI (Claude, documents agent); an independent check is open"],
    ["Outline approval", "the Developer, 2027-01-01 (\"You approve everything\", for this branch; told by the project lead); the page itself PROVISIONAL"],
    ["Reviewer", "pending"],
-   ["Content hash", "7df625247f1ee3f9591893afcfc51e1918e9014187c64f5dc6ade256caa0edea"]
+   ["Content hash", "eabd3d9944af9422036e43bef474cc5e4631d38927f266dda063d6edf98ec4fc"]
   ]},
   {"heading": "1. Goal and non-goals", "level": 2},
   {"points": [
@@ -328,7 +328,8 @@
    ["FEAT-088.TC-89", "XC-4", "positive", "the running engine; a watched bond", "1. Ask for the payouts since the purchase", "no row changes and no website is asked", "integration", "feature · automated", "critical"],
    ["FEAT-088.TC-90", "XC-6", "positive", "the running engine; Sync this bond with a key, then with another one after 31 seconds", "1. Send the first key again 40 seconds after it. 2. Again after a new start of the engine", "its first answer both times; no website is asked", "integration", "feature · automated", "critical"],
    ["FEAT-088.TC-91", "XC-6", "negative", "the running engine; the key of a Sync sent for another bond, also at the same moment, and the key of a saved payment", "1. Send each", "422; no website is asked and nothing is stored", "integration", "feature · automated", "critical"],
-   ["FEAT-088.TC-92", "XC-4", "boundary", "1,000 bonds synced one after the other, one each second", "1. Count the bonds the engine remembers", "only those that still wait, at most 31", "integration", "feature · automated", "critical"]
+   ["FEAT-088.TC-92", "XC-4", "boundary", "1,000 bonds synced one after the other, one each second", "1. Count the bonds the engine remembers", "only those that still wait, at most 31", "integration", "feature · automated", "critical"],
+   ["FEAT-088.TC-93", "XC-4", "boundary", "1,000 bought bonds; one bond with 348 payouts", "1. Open the list and move far down. 2. Open the bond", "at most 10 cards are built at the first look; the bond first shows at most four payouts", "widget", "feature · automated", "critical"]
   ]},
   {"heading": "Coverage per criterion", "level": 3},
   {"columns": ["Criterion", "Positive", "Negative", "Boundary"], "rows": [
@@ -343,7 +344,7 @@
    ["XC-1", "not applicable — covered by the other kinds", "TC-53, TC-84, TC-88", "not applicable — covered by the other kinds"],
    ["XC-2", "not applicable — covered by the other kinds", "TC-54", "not applicable — covered by the other kinds"],
    ["XC-3", "not applicable — covered by the other kinds", "TC-55, TC-56", "not applicable — covered by the other kinds"],
-   ["XC-4", "TC-89", "TC-83", "TC-57, TC-73, TC-92"],
+   ["XC-4", "TC-89", "TC-83", "TC-57, TC-73, TC-92, TC-93"],
    ["XC-5", "none — nothing to test", "—", "—"],
    ["XC-6", "TC-59, TC-90", "TC-60, TC-79, TC-91", "not applicable — covered by the other kinds"]
   ]},
@@ -471,7 +472,9 @@
    ["`test_feat030_engine.py`", "`FEAT030_a_wrong_box_is_named`", "`FEAT088 TC86`"],
    ["`test_feat030_engine.py`", "`FEAT030_the_day_of_the_end_is_no_day_to_buy`", "`FEAT088 TC87`"],
    ["`test_feat030_engine.py`", "`FEAT030_only_a_bond_of_the_watchlist`", "`FEAT088 TC88`"],
-   ["`test_feat030_engine.py`", "`FEAT030_nothing_is_stored_and_no_website_is_asked`", "`FEAT088 TC89`"]
+   ["`test_feat030_engine.py`", "`FEAT030_nothing_is_stored_and_no_website_is_asked`", "`FEAT088 TC89`"],
+   ["`feat088_long_lists_test.dart`", "`of 1,000 bonds only those in sight are built`", "`FEAT088 TC93`"],
+   ["`feat088_long_lists_test.dart`", "`of 348 payments a bond first shows four`", "`FEAT088 TC93`"]
   ]},
   {"heading": "Results", "level": 3},
   {"columns": ["Case", "Status", "Environment", "Date", "Tester", "Defect or note"], "rows": [
@@ -566,7 +569,8 @@
    ["TC-89", "unexecuted", "—", "—", "—", "no full run is recorded yet"],
    ["TC-90", "unexecuted", "—", "—", "—", "no full run is recorded yet"],
    ["TC-91", "unexecuted", "—", "—", "—", "no full run is recorded yet"],
-   ["TC-92", "unexecuted", "—", "—", "—", "no full run is recorded yet"]
+   ["TC-92", "unexecuted", "—", "—", "—", "no full run is recorded yet"],
+   ["TC-93", "unexecuted", "—", "—", "—", "no full run is recorded yet"]
   ]},
   {"heading": "Exploratory charter", "level": 3},
   {"text": "Not required — risk class Low. The Developer looks at the slice on the phone at Stop 1."},
