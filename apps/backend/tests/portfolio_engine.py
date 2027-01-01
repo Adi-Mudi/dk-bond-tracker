@@ -99,7 +99,7 @@ def portfolio(folder, monkeypatch, today=TODAY):
     (folder / "bonds.db").write_bytes(content)
     with running(folder, monkeypatch) as engine:
         engine.phone.now = at(today)
-        engine.bond = rows
+        engine.bond = dict(rows)  # its own: a name that one test adds is not seen by the next one
         yield engine
 
 

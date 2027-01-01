@@ -514,7 +514,9 @@ def test_FEAT088_XC1_TC53_the_log_of_every_operation_has_no_name_and_no_amount(e
     assert {one["operationId"] for one in summaries} >= {*READS, *WRITES, *WITHOUT_A_BODY}
     usual = {"ts", "level", "severityNumber", "event", "service", "logSchema", "requestId"}
     assert {name for one in summaries for name in one} <= usual | {"operationId", "status", "code", "durationMs"}
-    private = ["Secret", "Example", "72000", GOAL, *engine.bond.values(), *map(isin_of, engine.bond)]
+    stored = [isin for (isin,) in engine.rows("SELECT isin FROM bond_instrument")]
+    assert sorted(stored) == sorted(map(isin_of, engine.bond))  # no bond is left out
+    private = ["Secret", "Example", "72000", GOAL, *engine.bond.values(), *stored]
     assert [word for word in private if word in engine.log_text()] == []
 
 
