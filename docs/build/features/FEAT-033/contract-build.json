@@ -2,14 +2,14 @@
  "id": "FEAT-033-contract-build",
  "title": "FEAT-033 — contract build checklist",
  "version": "0.1.0",
- "versionStage": "dev.2",
- "versionNote": "repaired-records-and-limits",
+ "versionStage": "dev.3",
+ "versionNote": "the-move-is-connected-and-proved",
  "status": "answered by Claude (records builder); no audit, no signature and no approval yet",
  "owner": "Claude (tech lead)",
  "date": "2027-01-01",
  "updatedOn": "2027-01-01",
  "feature": "FEAT-033",
- "scope": "slice 6 of Portfolio and Goals: Move to Portfolio with its form, its question and the old payouts, the link of a bought bond to a goal, and the view holding of getBonds; the wiring in app.py is open",
+ "scope": "slice 6 of Portfolio and Goals: Move to Portfolio with its form, its question and the old payouts, the link of a bought bond to a goal, and the view holding of getBonds; the wiring is built on the branch feat-033-wire-4",
  "checklist": "tools/workshop-kit/checklists/06_implementation/07_contract-build.json",
  "subtabs": [
   "Overview",
@@ -22,8 +22,8 @@
  "work_order_step": "8 (Plan)",
  "rule": "one row per point of the named subtabs, each with a reason; pass, partial (the issue that closes it, or adapted: the project decision it follows), pending (the later step, feature or issue that closes it) or n/a (why it does not apply); a point set once for the project points to the project's answer (AGENTS.md Feature sequence)",
  "counts": {
-  "pass": 193,
-  "partial": 72,
+  "pass": 194,
+  "partial": 71,
   "n/a": 69,
   "pending": 3
  },
@@ -3067,12 +3067,12 @@
    "subtab": "Execution",
    "id": "3.5",
    "title": "CONTRACT TESTS RUN ON EVERY PULL REQUEST AND BLOCK MERGE ON FAILURE",
-   "status": "partial",
+   "status": "pass",
    "evidence": [
-    "apps/backend/tests/test_feat033_move_bond.py#test_FEAT033_TC36_one_tap",
-    "docs/specs/FEAT-033.json#Open step of slice 6"
+    "apps/backend/tests/test_feat242_generated_requests.py#TC109_every_operation_of_the_engine_is_asked",
+    ".github/workflows/code-checks.yml"
    ],
-   "note": "the tests hold every answer of the Move against the contract; the requests made from the contract reach only what the running engine serves — FEAT-033, slice 6"
+   "note": "the real engine gets requests made from the contract, also for moveBond and linkGoal; a red test stops the pull request"
   },
   {
    "subtab": "Execution",
@@ -3225,9 +3225,10 @@
    "title": "OPERATION AND ERROR COVERAGE",
    "status": "partial",
    "evidence": [
-    "docs/reviews/portfolio-goals/verification-elements.json#3. Answers that no test gives"
+    "docs/reviews/portfolio-goals/verification-elements.json#3. Answers that no test gives",
+    "apps/backend/tests/test_feat033_bodies.py"
    ],
-   "note": "moveBond and linkGoal have tests for 12 of their 19 declared answers; 400 of linkGoal and 413, 415, 429 and 500 in part have none — Full testing step"
+   "note": "moveBond and linkGoal have tests for 15 of their 19 declared answers; 415 of both, 429 of moveBond and 500 of linkGoal have none — Full testing step"
   },
   {
    "subtab": "Execution",

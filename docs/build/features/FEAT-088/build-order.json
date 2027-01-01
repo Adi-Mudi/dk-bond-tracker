@@ -2,8 +2,8 @@
  "id": "FEAT-088-build-order",
  "title": "FEAT-088 — build order checklist",
  "version": "0.1.0",
- "versionStage": "dev.7",
- "versionNote": "repaired-records-and-limits",
+ "versionStage": "dev.8",
+ "versionNote": "the-move-is-connected-and-proved",
  "status": "answered by Claude (records builder); no audit, no signature and no approval yet",
  "owner": "Claude (tech lead)",
  "date": "2027-01-01",
@@ -19,8 +19,8 @@
  "work_order_step": "7 (Plan)",
  "rule": "one row per point of the named subtabs, each with a reason; pass, partial (the issue that closes it, or adapted: the project decision it follows), pending (the later step, feature or issue that closes it) or n/a (why it does not apply); a point set once for the project points to the project's answer (AGENTS.md Feature sequence)",
  "counts": {
-  "pass": 106,
-  "partial": 78,
+  "pass": 109,
+  "partial": 75,
   "n/a": 44,
   "pending": 10
  },
@@ -113,14 +113,14 @@
    "subtab": "Vertical Slice",
    "id": "2.1",
    "title": "SLICE CUTS ALL THREE PARTS",
-   "status": "partial",
+   "status": "pass",
    "evidence": [
     "docs/specs/FEAT-088.json",
     "apps/backend/src/features/portfolio/service.py",
     "design/frontend/stitch/confirmed/portfolio/portfolio_goals_final_page.html",
-    "apps/backend/src/features/watchlist/ledger.py#until the Portfolio is built"
+    "apps/backend/tests/test_feat022_ledger.py#test_FEAT033_AC7_TC64_the_view_holding_is_the_portfolio"
    ],
-   "note": "page, engine and tables are there; the list itself is not connected to the engine — FEAT-033, slice 6"
+   "note": "page, engine and tables work together; the list gets its bonds from getBonds"
   },
   {
    "subtab": "Vertical Slice",
@@ -498,12 +498,13 @@
    "subtab": "Vertical Slice",
    "id": "3.27",
    "title": "ALL CHILDREN TESTED TOGETHER",
-   "status": "partial",
+   "status": "pass",
    "evidence": [
-    "apps/frontend/test/real_stores_test.dart#FEAT088 TC58",
-    "apps/backend/src/features/watchlist/ledger.py#until the Portfolio is built"
+    "apps/frontend/integration_test/portfolio_goals_journeys.dart#FEAT088 TC58",
+    "apps/frontend/integration_test/portfolio_goals_journeys.dart#FEAT033 TC63",
+    "apps/frontend/integration_test/portfolio_goals_journeys.dart#FEAT098 TC17"
    ],
-   "note": "the stores are tested with the real engine; the list of bought bonds cannot be, the engine refuses view=holding — FEAT-033, slice 6"
+   "note": "one journey goes through all slices on the emulators with Android 9 and 16 (run 53193733701 of 33b6c74a1): a goal is made, a bond is moved by its button, linked and paid, and all of it is there after a new start"
   },
   {
    "subtab": "Vertical Slice",
@@ -943,11 +944,11 @@
    "title": "COMBINED APP SIZE WITHIN BUDGET",
    "status": "partial",
    "evidence": [
-    "docs/reviews/portfolio-goals/verification-report.json#47.5 MB",
+    "docs/reviews/portfolio-goals/verification-report.json#47.6 MB",
     "docs/planning/non-functional-requirements.json",
     "config/scripts/build_android.sh"
    ],
-   "note": "adapted: measured before the wiring of the Move, which adds no package: the release file for phones has 47.5 MB and the one for the emulator 49.0 MB (run 53178174274), the limit is 60 MB, and no package was added"
+   "note": "adapted: measured on the branch with all slices and the Move inside, before the merge: the release file for phones has 47.6 MB and the one for the emulator 49.1 MB (run 53206401382 of f95546624), the limit is 60 MB, and no package was added"
   },
   {
    "subtab": "Vertical Slice",
@@ -1356,10 +1357,9 @@
    "title": "SLICE WITH NO DEMO",
    "status": "partial",
    "evidence": [
-    "apps/backend/src/features/watchlist/ledger.py#until the Portfolio is built",
-    "design/frontend/stitch/confirmed/portfolio/portfolio_goals_final_page.html"
+    "apps/frontend/integration_test/portfolio_goals_journeys.dart#FEAT088 TC58"
    ],
-   "note": "the page can be shown with made-up answers only: with the real engine the list does not load — FEAT-033, slice 6"
+   "note": "the page works in the app with the real engine, but no one has shown it on a phone yet — Stop 1"
   },
   {
    "subtab": "Vertical Slice",
@@ -1585,12 +1585,13 @@
    "subtab": "Seven Steps",
    "id": "3.5",
    "title": "STEP 5 · BACK END",
-   "status": "partial",
+   "status": "pass",
    "evidence": [
     "docs/build/features/FEAT-088/be-build.json",
-    "apps/backend/src/features/watchlist/ledger.py#until the Portfolio is built"
+    "apps/backend/src/features/watchlist/service.py#held_page",
+    "apps/backend/tests/test_feat022_ledger.py#test_FEAT033_AC7_TC64_the_view_holding_is_the_portfolio"
    ],
-   "note": "built, but getBonds does not hand over to held_page — FEAT-033, slice 6"
+   "note": "built, each layer with its tests, and getBonds hands view=holding over to held_page"
   },
   {
    "subtab": "Seven Steps",

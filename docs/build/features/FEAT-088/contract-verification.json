@@ -2,8 +2,8 @@
  "id": "FEAT-088-contract-verification",
  "title": "FEAT-088 — contract verification checklist",
  "version": "0.1.0",
- "versionStage": "dev.9",
- "versionNote": "two-open-faults",
+ "versionStage": "dev.10",
+ "versionNote": "the-move-is-connected-and-proved",
  "status": "answered by Claude (records builder); no audit, no signature and no approval yet",
  "owner": "Claude (tech lead)",
  "date": "2027-01-01",
@@ -20,9 +20,9 @@
  "work_order_step": "17 (Full testing)",
  "rule": "one row per point of the named subtabs, each with a reason; pass, partial (the issue that closes it, or adapted: the project decision it follows), pending (the later step, feature or issue that closes it) or n/a (why it does not apply); a point set once for the project points to the project's answer (AGENTS.md Feature sequence)",
  "counts": {
-  "partial": 66,
+  "partial": 64,
   "pending": 37,
-  "pass": 184,
+  "pass": 186,
   "n/a": 115
  },
  "items": [
@@ -864,25 +864,25 @@
    "subtab": "Conformance per Stage",
    "id": "2.1",
    "title": "CONTRACT TESTS PASS BOTH SIDES",
-   "status": "partial",
+   "status": "pass",
    "evidence": [
     "apps/backend/tests/test_feat033_contract_answers.py",
-    "apps/backend/tests/test_feat088_engine.py",
     "apps/frontend/test/real_stores_test.dart#FEAT088 TC58",
-    "apps/backend/src/features/watchlist/ledger.py#until the Portfolio is built"
+    "apps/frontend/integration_test/portfolio_goals_journeys.dart#FEAT088 TC58"
    ],
-   "note": "GAP: the store asks getBonds for the held bonds and the real engine refuses it; bond page, payments and eye pass together — FEAT-033, slice 6"
+   "note": "each side is tested against the contract; list, bond page, payments and eye work with the real engine in the app on Android 9 and 16 (run 53193733701 of 33b6c74a1)"
   },
   {
    "subtab": "Conformance per Stage",
    "id": "2.2",
    "title": "EVERY OPERATION IMPLEMENTED",
-   "status": "partial",
+   "status": "pass",
    "evidence": [
-    "apps/backend/src/features/watchlist/ledger.py#until the Portfolio is built",
-    "apps/backend/tests/test_feat009_gate.py"
+    "apps/backend/tests/test_feat242_generated_requests.py#TC109_every_operation_of_the_engine_is_asked",
+    "apps/backend/tests/test_feat009_gate.py#test_FEAT009_every_route_is_an_operation_of_the_contract",
+    "apps/backend/tests/test_feat022_ledger.py#test_FEAT033_AC7_TC64_the_view_holding_is_the_portfolio"
    ],
-   "note": "GAP: getBonds is there but refuses view=holding, which the contract promises — FEAT-033, slice 6"
+   "note": "all operations of FEAT-088 are served, getBonds with view=holding too; no route is missing and none is too many"
   },
   {
    "subtab": "Conformance per Stage",

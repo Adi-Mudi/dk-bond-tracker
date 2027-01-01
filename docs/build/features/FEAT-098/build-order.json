@@ -2,8 +2,8 @@
  "id": "FEAT-098-build-order",
  "title": "FEAT-098 — build order checklist",
  "version": "0.1.0",
- "versionStage": "dev.7",
- "versionNote": "repaired-records-and-limits",
+ "versionStage": "dev.8",
+ "versionNote": "the-move-is-connected-and-proved",
  "status": "answered by Claude (records builder); no audit, no signature and no approval yet",
  "owner": "Claude (tech lead)",
  "date": "2027-01-01",
@@ -19,8 +19,8 @@
  "work_order_step": "7 (Plan)",
  "rule": "one row per point of the named subtabs, each with a reason; pass, partial (the issue that closes it, or adapted: the project decision it follows), pending (the later step, feature or issue that closes it) or n/a (why it does not apply); a point set once for the project points to the project's answer (AGENTS.md Feature sequence)",
  "counts": {
-  "pass": 111,
-  "partial": 76,
+  "pass": 112,
+  "partial": 75,
   "n/a": 41,
   "pending": 10
  },
@@ -498,11 +498,12 @@
    "subtab": "Vertical Slice",
    "id": "3.27",
    "title": "ALL CHILDREN TESTED TOGETHER",
-   "status": "partial",
+   "status": "pass",
    "evidence": [
+    "apps/frontend/integration_test/portfolio_goals_journeys.dart#FEAT033 TC63",
     "apps/frontend/integration_test/portfolio_goals_journeys.dart#FEAT098 TC17"
    ],
-   "note": "a journey goes through all slices on the emulators with Android 9 and 16 (run 53162254511 of e4b14cfc), but the bond is bought through the store, because the Move button is not connected yet — Front end step, slice 6"
+   "note": "one journey goes through all slices on the emulators with Android 9 and 16 (run 53193733701 of 33b6c74a1): a goal is made, a bond is moved by its button, linked and paid, and all of it is there after a new start"
   },
   {
    "subtab": "Vertical Slice",
@@ -941,11 +942,11 @@
    "title": "COMBINED APP SIZE WITHIN BUDGET",
    "status": "partial",
    "evidence": [
-    "docs/reviews/portfolio-goals/verification-report.json#47.5 MB",
+    "docs/reviews/portfolio-goals/verification-report.json#47.6 MB",
     "docs/planning/non-functional-requirements.json",
     "config/scripts/build_android.sh"
    ],
-   "note": "adapted: measured before the wiring of the Move, which adds no package: the release file for phones has 47.5 MB and the one for the emulator 49.0 MB (run 53178174274), the limit is 60 MB, and no package was added"
+   "note": "adapted: measured on the branch with all slices and the Move inside, before the merge: the release file for phones has 47.6 MB and the one for the emulator 49.1 MB (run 53206401382 of f95546624), the limit is 60 MB, and no package was added"
   },
   {
    "subtab": "Vertical Slice",

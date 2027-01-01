@@ -2,8 +2,8 @@
  "id": "FEAT-088-contract-build",
  "title": "FEAT-088 — contract build checklist",
  "version": "0.1.0",
- "versionStage": "dev.8",
- "versionNote": "repaired-records-and-limits",
+ "versionStage": "dev.9",
+ "versionNote": "the-move-is-connected-and-proved",
  "status": "answered by Claude (records builder); no audit, no signature and no approval yet",
  "owner": "Claude (tech lead)",
  "date": "2027-01-01",
@@ -22,8 +22,8 @@
  "work_order_step": "8 (Plan)",
  "rule": "one row per point of the named subtabs, each with a reason; pass, partial (the issue that closes it, or adapted: the project decision it follows), pending (the later step, feature or issue that closes it) or n/a (why it does not apply); a point set once for the project points to the project's answer (AGENTS.md Feature sequence)",
  "counts": {
-  "pass": 193,
-  "partial": 76,
+  "pass": 194,
+  "partial": 75,
   "n/a": 65,
   "pending": 3
  },
@@ -3236,14 +3236,14 @@
    "subtab": "Execution",
    "id": "4.7",
    "title": "OPERATION AND ERROR COVERAGE",
-   "status": "partial",
+   "status": "pass",
    "evidence": [
     "apps/backend/tests/test_feat033_contract_answers.py",
     "apps/backend/tests/test_feat088_engine.py",
     "apps/backend/tests/test_feat114_engine.py",
-    "apps/backend/src/features/watchlist/ledger.py#until the Portfolio is built"
+    "apps/backend/tests/test_feat022_ledger.py#test_FEAT033_AC7_TC64_the_view_holding_is_the_portfolio"
    ],
-   "note": "the operations have tests; the list is tested as held_page, because getBonds still refuses view=holding — FEAT-033, slice 6"
+   "note": "the operations and their refusals have tests, also getBonds with view=holding; 500 is tested on the shared handler"
   },
   {
    "subtab": "Execution",

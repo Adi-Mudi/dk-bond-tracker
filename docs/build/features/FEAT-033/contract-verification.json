@@ -2,14 +2,14 @@
  "id": "FEAT-033-contract-verification",
  "title": "FEAT-033 — contract verification checklist",
  "version": "0.1.0",
- "versionStage": "dev.4",
- "versionNote": "two-open-faults",
+ "versionStage": "dev.5",
+ "versionNote": "the-move-is-connected-and-proved",
  "status": "answered by Claude (records builder); no audit, no signature and no approval yet",
  "owner": "Claude (tech lead)",
  "date": "2027-01-01",
  "updatedOn": "2027-01-01",
  "feature": "FEAT-033",
- "scope": "slice 6 of Portfolio and Goals: Move to Portfolio with its form, its question and the old payouts, the link of a bought bond to a goal, and the view holding of getBonds; the wiring in app.py is open",
+ "scope": "slice 6 of Portfolio and Goals: Move to Portfolio with its form, its question and the old payouts, the link of a bought bond to a goal, and the view holding of getBonds; the wiring is built on the branch feat-033-wire-4",
  "checklist": "tools/workshop-kit/checklists/06_implementation/12_contract-verification.json",
  "subtabs": [
   "Scope & Entry",
@@ -20,10 +20,10 @@
  "work_order_step": "17 (Full testing)",
  "rule": "one row per point of the named subtabs, each with a reason; pass, partial (the issue that closes it, or adapted: the project decision it follows), pending (the later step, feature or issue that closes it) or n/a (why it does not apply); a point set once for the project points to the project's answer (AGENTS.md Feature sequence)",
  "counts": {
-  "pass": 161,
-  "partial": 59,
+  "pass": 173,
+  "partial": 62,
   "n/a": 130,
-  "pending": 52
+  "pending": 37
  },
  "items": [
   {
@@ -703,13 +703,13 @@
    "subtab": "Scope & Entry",
    "id": "6.10",
    "title": "ADVERSARIAL TEST DATA READY",
-   "status": "partial",
+   "status": "pass",
    "evidence": [
+    "apps/backend/tests/test_feat033_bodies.py",
     "apps/backend/tests/test_feat033_move_bond.py#test_FEAT033_TC51_a_wrong_value_is_named",
-    "apps/backend/tests/test_feat033_move_bond.py#test_FEAT033_TC55",
-    "docs/specs/FEAT-033.json#Open step of slice 6"
+    "apps/backend/tests/attack_engine.py"
    ],
-   "note": "wrong values, wrong lines, old facts and unknown ids are tried; bodies that are cut off, too long or not JSON are tried at the operations that the running engine serves — FEAT-033, slice 6"
+   "note": "bodies that are not UTF-8, cut off, packed, too deep or too long, wrong keys, wrong values, old facts and unknown ids go to moveBond and linkGoal; the one owner has no role and the key has no end, see design/security/roles.json"
   },
   {
    "subtab": "Scope & Entry",
@@ -786,11 +786,12 @@
    "subtab": "Scope & Entry",
    "id": "7.8",
    "title": "PLATFORM MATRIX IGNORED",
-   "status": "pending",
+   "status": "pass",
    "evidence": [
-    "docs/specs/FEAT-033.json#Open step of slice 6"
+    "apps/frontend/integration_test/portfolio_goals_journeys.dart#FEAT033 TC63",
+    ".github/workflows/journey-tests.yml"
    ],
-   "note": "waits for the wiring: app.py does not hand the Portfolio to the Watchlist yet and no page opens the form — FEAT-033, slice 6"
+   "note": "two emulators, the lowest and the newest Android of the matrix, and on each a bond is moved (run 53193733701 of 33b6c74a1)"
   },
   {
    "subtab": "Scope & Entry",
@@ -867,21 +868,25 @@
    "subtab": "Conformance per Stage",
    "id": "2.1",
    "title": "CONTRACT TESTS PASS BOTH SIDES",
-   "status": "pending",
+   "status": "pass",
    "evidence": [
-    "docs/specs/FEAT-033.json#Open step of slice 6"
+    "apps/backend/tests/test_feat242_generated_requests.py#TC109_every_operation_of_the_engine_is_asked",
+    "apps/frontend/test/real_move_test.dart#FEAT033 TC28",
+    "apps/frontend/integration_test/portfolio_goals_journeys.dart#FEAT033 TC63"
    ],
-   "note": "waits for the wiring: app.py does not hand the Portfolio to the Watchlist yet and no page opens the form — FEAT-033, slice 6"
+   "note": "each side is tested against the contract; the store of the Move works with the real engine of app.py, and both work together in the app on Android 9 and 16 (run 53193733701 of 33b6c74a1)"
   },
   {
    "subtab": "Conformance per Stage",
    "id": "2.2",
    "title": "EVERY OPERATION IMPLEMENTED",
-   "status": "pending",
+   "status": "pass",
    "evidence": [
-    "docs/specs/FEAT-033.json#Open step of slice 6"
+    "apps/backend/tests/test_feat242_generated_requests.py#TC109_every_operation_of_the_engine_is_asked",
+    "apps/backend/tests/test_feat009_gate.py#test_FEAT009_every_route_is_an_operation_of_the_contract",
+    "apps/backend/tests/test_feat022_ledger.py#test_FEAT033_AC7_TC64_the_view_holding_is_the_portfolio"
    ],
-   "note": "waits for the wiring: app.py does not hand the Portfolio to the Watchlist yet and no page opens the form — FEAT-033, slice 6"
+   "note": "moveBond, linkGoal and getBonds with view=holding are served by app.py; no route is missing and none is too many"
   },
   {
    "subtab": "Conformance per Stage",
@@ -986,9 +991,10 @@
    "title": "EVERY DECLARED RESPONSE EXERCISED",
    "status": "partial",
    "evidence": [
-    "docs/reviews/portfolio-goals/verification-elements.json#3. Answers that no test gives"
+    "docs/reviews/portfolio-goals/verification-elements.json#3. Answers that no test gives",
+    "apps/backend/tests/test_feat033_bodies.py"
    ],
-   "note": "19 answers are declared for moveBond and linkGoal and 12 are given; no test gives moveBond 413, 415 and 429, linkGoal 400, 413, 415 and 500 — Full testing step"
+   "note": "moveBond and linkGoal have tests for 15 of their 19 declared answers; 415 of both, 429 of moveBond and 500 of linkGoal have none — Full testing step"
   },
   {
    "subtab": "Conformance per Stage",
@@ -1015,12 +1021,12 @@
    "subtab": "Conformance per Stage",
    "id": "2.15",
    "title": "UNKNOWN REQUEST FIELDS",
-   "status": "pending",
+   "status": "pass",
    "evidence": [
     "contracts/openapi.yaml#additionalProperties",
-    "docs/specs/FEAT-033.json#Open step of slice 6"
+    "apps/backend/tests/test_feat033_bodies.py#a_field_that_the_contract_does_not_know_is_refused"
    ],
-   "note": "the contract closes both bodies; a test with an unknown field comes with the made requests after the wiring — FEAT-033, slice 6"
+   "note": "a field of the engine in the body, like a version or a state, and an unknown question in the address get 400 at moveBond and linkGoal, and nothing is stored"
   },
   {
    "subtab": "Conformance per Stage",
@@ -1151,12 +1157,12 @@
    "subtab": "Conformance per Stage",
    "id": "2.28",
    "title": "MALFORMED BODIES GIVE A 4XX",
-   "status": "pending",
+   "status": "pass",
    "evidence": [
-    "apps/backend/src/shared/http/writes.py",
-    "docs/specs/FEAT-033.json#Open step of slice 6"
+    "apps/backend/tests/test_feat033_bodies.py#a_body_that_cannot_be_read",
+    "apps/backend/tests/test_feat088_engine.py#a_wrong_length_stores_nothing"
    ],
-   "note": "the shared reader refuses such bodies at the operations that the running engine serves; moveBond and linkGoal follow with the wiring — FEAT-033, slice 6"
+   "note": "cut off JSON and a packed body get 400 at moveBond and linkGoal; a wrong length is refused by the shared reader before any operation"
   },
   {
    "subtab": "Conformance per Stage",
@@ -1182,12 +1188,12 @@
    "subtab": "Conformance per Stage",
    "id": "3.3",
    "title": "MASS ASSIGNMENT BLOCKED",
-   "status": "pending",
+   "status": "pass",
    "evidence": [
-    "contracts/openapi.yaml#additionalProperties",
-    "docs/specs/FEAT-033.json#Open step of slice 6"
+    "apps/backend/tests/test_feat033_bodies.py#a_field_that_the_contract_does_not_know_is_refused",
+    "contracts/openapi.yaml#additionalProperties"
    ],
-   "note": "the contract closes both bodies; a test with an unknown field comes with the made requests after the wiring — FEAT-033, slice 6"
+   "note": "a field of the engine in the body, like a version or a state, and an unknown question in the address get 400 at moveBond and linkGoal, and nothing is stored"
   },
   {
    "subtab": "Conformance per Stage",
@@ -1355,32 +1361,34 @@
    "subtab": "Conformance per Stage",
    "id": "4.1",
    "title": "LIVE SMOKE ON STAGING",
-   "status": "pending",
+   "status": "partial",
    "evidence": [
-    "docs/specs/FEAT-033.json#Open step of slice 6"
+    "apps/frontend/integration_test/portfolio_goals_journeys.dart#FEAT033 TC63",
+    ".github/workflows/journey-tests.yml"
    ],
-   "note": "waits for the wiring: app.py does not hand the Portfolio to the Watchlist yet and no page opens the form — FEAT-033, slice 6"
+   "note": "adapted: there is no staging server; the real app with the real engine moves a bond on the emulators with Android 9 and 16 (run 53193733701 of 33b6c74a1)"
   },
   {
    "subtab": "Conformance per Stage",
    "id": "4.2",
    "title": "SCHEMA-BASED FUZZ",
-   "status": "pending",
+   "status": "pass",
    "evidence": [
-    "docs/specs/FEAT-033.json#Open step of slice 6"
+    "apps/backend/tests/test_feat242_generated_requests.py#TC109_the_answer_is_one_of_the_contract",
+    "apps/backend/tests/test_feat242_generated_requests.py#TC110_a_changed_field_is_found"
    ],
-   "note": "waits for the wiring: app.py does not hand the Portfolio to the Watchlist yet and no page opens the form — FEAT-033, slice 6"
+   "note": "generated requests for moveBond and linkGoal: no 5xx and no answer outside the contract; a changed field is found by a planted fault"
   },
   {
    "subtab": "Conformance per Stage",
    "id": "4.3",
    "title": "LIMITS ENFORCED",
-   "status": "pending",
+   "status": "pass",
    "evidence": [
-    "apps/backend/src/shared/http/writes.py",
-    "docs/specs/FEAT-033.json#Open step of slice 6"
+    "apps/backend/tests/test_feat033_bodies.py#a_body_of_64_KiB_is_read",
+    "apps/backend/tests/test_feat033_move_bond.py#test_FEAT033_TC51_a_wrong_value_is_named"
    ],
-   "note": "the shared reader refuses such bodies at the operations that the running engine serves; moveBond and linkGoal follow with the wiring — FEAT-033, slice 6"
+   "note": "a body of more than 64 KiB gets 413 at both operations, and a wrong number or a long text is named"
   },
   {
    "subtab": "Conformance per Stage",
@@ -1397,11 +1405,13 @@
    "subtab": "Conformance per Stage",
    "id": "4.5",
    "title": "WORKFLOWS PASS",
-   "status": "pending",
+   "status": "pass",
    "evidence": [
-    "docs/specs/FEAT-033.json#Open step of slice 6"
+    "apps/frontend/integration_test/portfolio_goals_journeys.dart#FEAT033 TC63",
+    "apps/frontend/integration_test/portfolio_goals_journeys.dart#FEAT088 TC58",
+    "apps/frontend/integration_test/portfolio_goals_journeys.dart#FEAT098 TC17"
    ],
-   "note": "waits for the wiring: app.py does not hand the Portfolio to the Watchlist yet and no page opens the form — FEAT-033, slice 6"
+   "note": "a bond is moved by the button of the Details, with its form and its old payouts, and stands in the Portfolio; then it is linked and paid, on the emulators with Android 9 and 16 (run 53193733701 of 33b6c74a1)"
   },
   {
    "subtab": "Conformance per Stage",
@@ -1447,12 +1457,12 @@
    "subtab": "Conformance per Stage",
    "id": "4.10",
    "title": "STATEFUL SEQUENCES",
-   "status": "pending",
+   "status": "partial",
    "evidence": [
     "apps/backend/tests/test_feat088_engine.py#made_sequences_of_create_read_change_and_archive",
-    "docs/specs/FEAT-033.json#Open step of slice 6"
+    "apps/frontend/integration_test/portfolio_goals_journeys.dart#FEAT033 TC63"
    ],
-   "note": "made sequences of steps run over the operations that the running engine serves; the Move joins them with the wiring — FEAT-033, slice 6"
+   "note": "the made sequences of 25 steps do not hold the Move; only the fixed journey goes from the goal to the Move, the link, a payment and a new start — Full testing step"
   },
   {
    "subtab": "Conformance per Stage",
@@ -1488,12 +1498,11 @@
    "subtab": "Conformance per Stage",
    "id": "4.14",
    "title": "MAXIMUM PAYLOAD BOUNDARY",
-   "status": "pending",
+   "status": "pass",
    "evidence": [
-    "apps/backend/src/shared/http/writes.py",
-    "docs/specs/FEAT-033.json#Open step of slice 6"
+    "apps/backend/tests/test_feat033_bodies.py#a_body_of_64_KiB_is_read"
    ],
-   "note": "the shared reader refuses such bodies at the operations that the running engine serves; moveBond and linkGoal follow with the wiring — FEAT-033, slice 6"
+   "note": "a body of exactly 64 KiB is taken by moveBond and by linkGoal, one byte more gets 413 and changes nothing"
   },
   {
    "subtab": "Conformance per Stage",
@@ -1620,11 +1629,13 @@
    "subtab": "Conformance per Stage",
    "id": "5.11",
    "title": "PLATFORM MATRIX RUN",
-   "status": "pending",
+   "status": "partial",
    "evidence": [
-    "docs/specs/FEAT-033.json#Open step of slice 6"
+    "apps/frontend/integration_test/portfolio_goals_journeys.dart#FEAT033 TC63",
+    ".github/workflows/journey-tests.yml",
+    "docs/planning/test-plan.json"
    ],
-   "note": "waits for the wiring: app.py does not hand the Portfolio to the Watchlist yet and no page opens the form — FEAT-033, slice 6"
+   "note": "green on the emulators with Android 9 and 16, where a bond is moved (run 53193733701 of 33b6c74a1); the Developer's phone is the third row of the matrix and did not run it — Full testing step"
   },
   {
    "subtab": "Conformance per Stage",
@@ -3149,11 +3160,12 @@
    "subtab": "Runtime, Defects & Evidence",
    "id": "3.11",
    "title": "APP HEALTH ON DEVICES",
-   "status": "pending",
+   "status": "partial",
    "evidence": [
-    "docs/specs/FEAT-033.json#Open step of slice 6"
+    "apps/frontend/integration_test/portfolio_goals_journeys.dart#FEAT033 TC63",
+    ".github/workflows/journey-tests.yml"
    ],
-   "note": "waits for the wiring: app.py does not hand the Portfolio to the Watchlist yet and no page opens the form — FEAT-033, slice 6"
+   "note": "on the emulators with Android 9 and 16 a bond is moved and every step passes (run 53193733701 of 33b6c74a1); the time of a cold start was not measured — Full testing step"
   },
   {
    "subtab": "Runtime, Defects & Evidence",
@@ -3689,11 +3701,12 @@
    "subtab": "Errors & Go / No-go",
    "id": "2.1",
    "title": "MOCKS ONLY",
-   "status": "pending",
+   "status": "pass",
    "evidence": [
-    "docs/specs/FEAT-033.json#Open step of slice 6"
+    "apps/frontend/integration_test/portfolio_goals_journeys.dart#FEAT033 TC63",
+    "apps/frontend/test/real_move_test.dart"
    ],
-   "note": "waits for the wiring: app.py does not hand the Portfolio to the Watchlist yet and no page opens the form — FEAT-033, slice 6"
+   "note": "not only stand-ins: a bond is moved with the engine inside the app, on the emulators with Android 9 and 16 (run 53193733701 of 33b6c74a1)"
   },
   {
    "subtab": "Errors & Go / No-go",

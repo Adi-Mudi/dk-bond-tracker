@@ -2,14 +2,14 @@
  "id": "FEAT-033-build-gate",
  "title": "FEAT-033 — build gate checklist, Definition of Done",
  "version": "0.1.0",
- "versionStage": "dev.1",
- "versionNote": "first-record-of-the-move",
+ "versionStage": "dev.2",
+ "versionNote": "the-move-is-connected-and-proved",
  "status": "answered by Claude (records builder); no audit, no signature and no approval yet",
  "owner": "Claude (tech lead)",
  "date": "2027-01-01",
  "updatedOn": "2027-01-01",
  "feature": "FEAT-033",
- "scope": "slice 6 of Portfolio and Goals: Move to Portfolio with its form, its question and the old payouts, the link of a bought bond to a goal, and the view holding of getBonds; the wiring in app.py is open",
+ "scope": "slice 6 of Portfolio and Goals: Move to Portfolio with its form, its question and the old payouts, the link of a bought bond to a goal, and the view holding of getBonds; the wiring is built on the branch feat-033-wire-4",
  "checklist": "tools/workshop-kit/checklists/06_implementation/13_build-gate.json",
  "subtabs": [
   "Definition of Done"
@@ -17,10 +17,10 @@
  "work_order_step": "18 (Feature complete)",
  "rule": "one row per point of the named subtabs, each with a reason; pass, partial (the issue that closes it, or adapted: the project decision it follows), pending (the later step, feature or issue that closes it) or n/a (why it does not apply); a point set once for the project points to the project's answer (AGENTS.md Feature sequence)",
  "counts": {
-  "pass": 32,
-  "partial": 26,
+  "pass": 37,
+  "partial": 28,
   "n/a": 15,
-  "pending": 18
+  "pending": 11
  },
  "items": [
   {
@@ -72,11 +72,12 @@
    "subtab": "Definition of Done",
    "id": "1.5",
    "title": "NO OPEN BLOCKER",
-   "status": "pending",
+   "status": "partial",
    "evidence": [
-    "docs/specs/FEAT-033.json#Open step of slice 6"
+    "apps/frontend/test/features/watchlist/feat242_layout_lock_test.dart",
+    "apps/frontend/test/features/watchlist/feat242_pictures_test.dart"
    ],
-   "note": "waits for the wiring: app.py does not hand the Portfolio to the Watchlist yet and no page opens the form — FEAT-033, slice 6"
+   "note": "GAP: the wiring is there, but the layout file and 7 pictures of the Watchlist with the new signs and the button wait for the yes of the Developer, and until then app-tests and the pictures are red — Stop 1"
   },
   {
    "subtab": "Definition of Done",
@@ -202,11 +203,12 @@
    "subtab": "Definition of Done",
    "id": "3.1",
    "title": "FEATURE WORKS END-TO-END",
-   "status": "pending",
+   "status": "pass",
    "evidence": [
-    "docs/specs/FEAT-033.json#Open step of slice 6"
+    "apps/frontend/integration_test/portfolio_goals_journeys.dart#FEAT033 TC63",
+    "apps/frontend/test/feat033_wiring_test.dart"
    ],
-   "note": "waits for the wiring: app.py does not hand the Portfolio to the Watchlist yet and no page opens the form — FEAT-033, slice 6"
+   "note": "a bond is moved by the button of the Details, with its form and its old payouts, and stands in the Portfolio: page, engine and database together, on the emulators with Android 9 and 16 (run 53193733701 of 33b6c74a1)"
   },
   {
    "subtab": "Definition of Done",
@@ -424,11 +426,12 @@
    "subtab": "Definition of Done",
    "id": "3.22",
    "title": "END-TO-END JOURNEY TEST",
-   "status": "pending",
+   "status": "pass",
    "evidence": [
-    "docs/specs/FEAT-033.json#Open step of slice 6"
+    "apps/frontend/integration_test/portfolio_goals_journeys.dart#FEAT033 TC63",
+    ".github/workflows/journey-tests.yml"
    ],
-   "note": "waits for the wiring: app.py does not hand the Portfolio to the Watchlist yet and no page opens the form — FEAT-033, slice 6"
+   "note": "a bond is moved by the button of the Details, with its form and its old payouts, and stands in the Portfolio; it runs on the emulators with Android 9 and 16 with each pull request (run 53193733701 of 33b6c74a1)"
   },
   {
    "subtab": "Definition of Done",
@@ -470,7 +473,7 @@
     "docs/reviews/portfolio-goals/verification-report.json#4. How much is covered",
     "docs/specs/FEAT-033.json"
    ],
-   "note": "89 of 93 cases of the spec have a test with their number, all green in run 53178174274; TC-68, 71, 73 and 74 wait for the wiring — FEAT-033, slice 6"
+   "note": "94 of 95 cases of the spec have a test with their number; TC-68 has none, the three places of FE-D-59 in TC-6, TC-15 and TC-68 are open, and the criteria were not tried on the phone — Stop 1 and Stop 2"
   },
   {
    "subtab": "Definition of Done",
@@ -486,12 +489,13 @@
    "subtab": "Definition of Done",
    "id": "4.6",
    "title": "DOCS UPDATED",
-   "status": "pending",
+   "status": "pass",
    "evidence": [
     "docs/specs/FEAT-033.json",
-    "docs/user/how-to/save-a-bond-to-the-watchlist.json"
+    "docs/user/how-to/save-a-bond-to-the-watchlist.json",
+    "contracts/openapi.yaml"
    ],
-   "note": "spec and contract are updated, but no guide tells about the Move; it is written when the Move can be tried in the app — FEAT-033, slice 6"
+   "note": "spec, contract record and guide tell about the Move in the same branch; the release writes CHANGELOG.md from the commits"
   },
   {
    "subtab": "Definition of Done",
@@ -568,11 +572,13 @@
    "subtab": "Definition of Done",
    "id": "4.14",
    "title": "DEVICE AND BROWSER MATRIX",
-   "status": "pending",
+   "status": "partial",
    "evidence": [
-    "docs/specs/FEAT-033.json#Open step of slice 6"
+    "apps/frontend/integration_test/portfolio_goals_journeys.dart#FEAT033 TC63",
+    ".github/workflows/journey-tests.yml",
+    "docs/planning/test-plan.json"
    ],
-   "note": "waits for the wiring: app.py does not hand the Portfolio to the Watchlist yet and no page opens the form — FEAT-033, slice 6"
+   "note": "green on the emulators with Android 9 and 16, where a bond is moved (run 53193733701 of 33b6c74a1); the Developer's phone is the third row of the matrix and did not run it — Full testing step"
   },
   {
    "subtab": "Definition of Done",
@@ -760,12 +766,12 @@
    "subtab": "Definition of Done",
    "id": "6.4",
    "title": "USER DOCUMENTATION",
-   "status": "pending",
+   "status": "pass",
    "evidence": [
-    "docs/specs/FEAT-033.json",
-    "docs/user/how-to/save-a-bond-to-the-watchlist.json"
+    "docs/user/how-to/save-a-bond-to-the-watchlist.json#Move a bond that you bought to the Portfolio",
+    "docs/reviews/requirements/check_user_docs.py"
    ],
-   "note": "spec and contract are updated, but no guide tells about the Move; it is written when the Move can be tried in the app — FEAT-033, slice 6"
+   "note": "the guide has the steps of the Move and what the question about the old payouts means, in the words of the app; the check of the guide is green"
   },
   {
    "subtab": "Definition of Done",
@@ -801,12 +807,11 @@
    "subtab": "Definition of Done",
    "id": "6.8",
    "title": "SUPPORT NOTES",
-   "status": "pending",
+   "status": "pass",
    "evidence": [
-    "docs/specs/FEAT-033.json",
-    "docs/user/how-to/save-a-bond-to-the-watchlist.json"
+    "docs/user/how-to/save-a-bond-to-the-watchlist.json#Could not move the bond"
    ],
-   "note": "spec and contract are updated, but no guide tells about the Move; it is written when the Move can be tried in the app — FEAT-033, slice 6"
+   "note": "the Developer is the only support; the guide has the message of a Move that failed with what to do, and the limits: a saved payment cannot be changed"
   },
   {
    "subtab": "Definition of Done",

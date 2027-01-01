@@ -2,14 +2,14 @@
  "id": "FEAT-033-build-order",
  "title": "FEAT-033 — build order checklist",
  "version": "0.1.0",
- "versionStage": "dev.5",
- "versionNote": "the-move-is-connected",
+ "versionStage": "dev.6",
+ "versionNote": "the-move-is-connected-and-proved",
  "status": "answered by Claude (records builder); no audit, no signature and no approval yet",
  "owner": "Claude (tech lead)",
  "date": "2027-01-01",
  "updatedOn": "2027-01-01",
  "feature": "FEAT-033",
- "scope": "slice 6 of Portfolio and Goals: Move to Portfolio with its form, its question and the old payouts, the link of a bought bond to a goal, and the view holding of getBonds; the wiring in app.py is open",
+ "scope": "slice 6 of Portfolio and Goals: Move to Portfolio with its form, its question and the old payouts, the link of a bought bond to a goal, and the view holding of getBonds; the wiring is built on the branch feat-033-wire-4",
  "checklist": "tools/workshop-kit/checklists/06_implementation/06_build-order.json",
  "subtabs": [
   "Vertical Slice",
@@ -19,10 +19,10 @@
  "work_order_step": "7 (Plan)",
  "rule": "one row per point of the named subtabs, each with a reason; pass, partial (the issue that closes it, or adapted: the project decision it follows), pending (the later step, feature or issue that closes it) or n/a (why it does not apply); a point set once for the project points to the project's answer (AGENTS.md Feature sequence)",
  "counts": {
-  "pass": 101,
+  "pass": 107,
   "partial": 76,
   "n/a": 45,
-  "pending": 16
+  "pending": 10
  },
  "items": [
   {
@@ -113,11 +113,13 @@
    "subtab": "Vertical Slice",
    "id": "2.1",
    "title": "SLICE CUTS ALL THREE PARTS",
-   "status": "pending",
+   "status": "pass",
    "evidence": [
-    "docs/specs/FEAT-033.json#Open step of slice 6"
+    "docs/specs/FEAT-033.json",
+    "apps/backend/src/app.py",
+    "apps/frontend/integration_test/portfolio_goals_journeys.dart#FEAT033 TC63"
    ],
-   "note": "waits for the wiring: app.py does not hand the Portfolio to the Watchlist yet and no page opens the form — FEAT-033, slice 6"
+   "note": "button and form, engine and the tables of version 8 work together in the app"
   },
   {
    "subtab": "Vertical Slice",
@@ -125,9 +127,9 @@
    "title": "SLICE MEETS INVEST",
    "status": "partial",
    "evidence": [
-    "docs/specs/FEAT-033.json#Open step of slice 6"
+    "docs/reviews/portfolio-goals/build-slices.json"
    ],
-   "note": "GAP: engine (pull request 657) and form (659) came apart, and the wiring that joins them is open — FEAT-033, slice 6"
+   "note": "GAP: engine (pull request 657), form (659) and wiring (685) came one after the other, so the first two had no use alone; that cannot be undone — Complete step"
   },
   {
    "subtab": "Vertical Slice",
@@ -490,11 +492,13 @@
    "subtab": "Vertical Slice",
    "id": "3.27",
    "title": "ALL CHILDREN TESTED TOGETHER",
-   "status": "pending",
+   "status": "pass",
    "evidence": [
-    "docs/specs/FEAT-033.json#Open step of slice 6"
+    "apps/frontend/integration_test/portfolio_goals_journeys.dart#FEAT033 TC63",
+    "apps/frontend/integration_test/portfolio_goals_journeys.dart#FEAT060 TC19",
+    "apps/frontend/integration_test/portfolio_goals_journeys.dart#FEAT088 TC64"
    ],
-   "note": "waits for the wiring: app.py does not hand the Portfolio to the Watchlist yet and no page opens the form — FEAT-033, slice 6"
+   "note": "one journey goes through all slices on the emulators with Android 9 and 16 (run 53193733701 of 33b6c74a1): a goal is made, a bond is moved by its button, linked and paid, and all of it is there after a new start"
   },
   {
    "subtab": "Vertical Slice",
@@ -556,9 +560,10 @@
    "status": "pass",
    "evidence": [
     "apps/backend/tests/test_feat033_move_bond.py#test_FEAT033_TC36_one_tap",
-    "apps/backend/tests/test_feat033_link_goal.py#test_FEAT033_TC22"
+    "apps/backend/tests/test_feat033_link_goal.py#test_FEAT033_TC22",
+    "apps/backend/tests/test_feat242_generated_requests.py#TC109_every_operation_of_the_engine_is_asked"
    ],
-   "note": "every answer of moveBond and linkGoal in the tests is compared with its schema; the made requests come with the wiring, see Contract Verification 4.2"
+   "note": "every answer of moveBond and linkGoal in the tests is compared with its schema, and both get generated requests"
   },
   {
    "subtab": "Vertical Slice",
@@ -920,11 +925,12 @@
    "subtab": "Vertical Slice",
    "id": "3.69",
    "title": "COMBINED RESPONSE TIME WITHIN TARGET",
-   "status": "pending",
+   "status": "pass",
    "evidence": [
-    "docs/specs/FEAT-033.json#Open step of slice 6"
+    "apps/backend/tests/test_feat033_move_speed.py#test_FEAT033_TC80_100_moves",
+    "apps/backend/tests/test_feat088_speed.py#test_FEAT088_TC57_the_list_of_1000_bonds"
    ],
-   "note": "waits for the wiring: app.py does not hand the Portfolio to the Watchlist yet and no page opens the form — FEAT-033, slice 6"
+   "note": "100 moves with 360 old payouts each beside 1,000 held bonds stay within one second; the phone is open, see 7.7"
   },
   {
    "subtab": "Vertical Slice",
@@ -932,11 +938,11 @@
    "title": "COMBINED APP SIZE WITHIN BUDGET",
    "status": "partial",
    "evidence": [
-    "docs/reviews/portfolio-goals/verification-report.json#47.5 MB",
+    "docs/reviews/portfolio-goals/verification-report.json#47.6 MB",
     "docs/planning/non-functional-requirements.json",
     "config/scripts/build_android.sh"
    ],
-   "note": "adapted: measured before the wiring of the Move, which adds no package: the release file for phones has 47.5 MB and the one for the emulator 49.0 MB (run 53178174274), the limit is 60 MB, and no package was added"
+   "note": "adapted: measured on the branch with all slices and the Move inside, before the merge: the release file for phones has 47.6 MB and the one for the emulator 49.1 MB (run 53206401382 of f95546624), the limit is 60 MB, and no package was added"
   },
   {
    "subtab": "Vertical Slice",
@@ -1344,11 +1350,11 @@
    "subtab": "Vertical Slice",
    "id": "7.6",
    "title": "SLICE WITH NO DEMO",
-   "status": "pending",
+   "status": "partial",
    "evidence": [
-    "docs/specs/FEAT-033.json#Open step of slice 6"
+    "apps/frontend/integration_test/portfolio_goals_journeys.dart#FEAT033 TC63"
    ],
-   "note": "waits for the wiring: app.py does not hand the Portfolio to the Watchlist yet and no page opens the form — FEAT-033, slice 6"
+   "note": "the page works in the app with the real engine, but no one has shown it on a phone yet — Stop 1"
   },
   {
    "subtab": "Vertical Slice",
@@ -1573,13 +1579,13 @@
    "subtab": "Seven Steps",
    "id": "3.5",
    "title": "STEP 5 · BACK END",
-   "status": "partial",
+   "status": "pass",
    "evidence": [
     "apps/backend/src/features/watchlist/service.py#def move_bond",
     "apps/backend/src/features/watchlist/controller.py#def add_move",
-    "docs/specs/FEAT-033.json#Open step of slice 6"
+    "apps/backend/src/app.py#PortfolioService"
    ],
-   "note": "repository, service and controller are built, each with its tests; app.py does not open the door yet — FEAT-033, slice 6"
+   "note": "repository, service and controller are built, each with its tests, and app.py opens the doors"
   },
   {
    "subtab": "Seven Steps",
@@ -1672,9 +1678,9 @@
    "status": "partial",
    "evidence": [
     "apps/frontend/test/features/watchlist/feat033_move_pictures_test.dart",
-    "docs/specs/FEAT-033.json#Open step of slice 6"
+    "apps/frontend/integration_test/portfolio_goals_journeys.dart#FEAT033 TC63"
    ],
-   "note": "pictures of the form, the question, the old payouts, moving and not stored stand (run 53178174333 of d85a3d581); the page does not run in the app before the wiring — FEAT-033, slice 6"
+   "note": "pictures of the form, the question, the old payouts, moving and not stored stand, and the page runs on Android 9 (run 53193733701 of 33b6c74a1); the layout file and 7 pictures of the Watchlist with the new signs and the button wait for the yes of the Developer — Stop 1"
   },
   {
    "subtab": "Seven Steps",
@@ -1751,11 +1757,12 @@
    "subtab": "Seven Steps",
    "id": "5.4",
    "title": "DOCS IN THE SAME PULL REQUEST",
-   "status": "pending",
+   "status": "pass",
    "evidence": [
-    "docs/user/how-to/save-a-bond-to-the-watchlist.json"
+    "docs/user/how-to/save-a-bond-to-the-watchlist.json#Move a bond that you bought to the Portfolio",
+    "docs/user/index.json"
    ],
-   "note": "the guide of the Watchlist has no part about the Move; it is written when the Move can be tried in the app — FEAT-033, slice 6"
+   "note": "the guide tells about the Move in the same branch as its code"
   },
   {
    "subtab": "Seven Steps",
@@ -1783,9 +1790,9 @@
    "title": "DEPLOYED TO STAGING",
    "status": "pending",
    "evidence": [
-    "docs/specs/FEAT-033.json#Open step of slice 6"
+    ".github/workflows/code-checks.yml"
    ],
-   "note": "waits for the wiring: app.py does not hand the Portfolio to the Watchlist yet and no page opens the form — FEAT-033, slice 6"
+   "note": "android-build is green, but no build with the Move was put on the phone, Stop 1"
   },
   {
    "subtab": "Seven Steps",
@@ -1844,11 +1851,12 @@
    "subtab": "Seven Steps",
    "id": "6.6",
    "title": "DEVICE AND BROWSER MATRIX RUN",
-   "status": "pending",
+   "status": "pass",
    "evidence": [
-    "docs/specs/FEAT-033.json#Open step of slice 6"
+    "apps/frontend/integration_test/portfolio_goals_journeys.dart#FEAT033 TC63",
+    ".github/workflows/journey-tests.yml"
    ],
-   "note": "waits for the wiring: app.py does not hand the Portfolio to the Watchlist yet and no page opens the form — FEAT-033, slice 6"
+   "note": "on the emulators with Android 9 and 16 with 4 GB memory a bond is moved (run 53193733701 of 33b6c74a1); no web app, so no browser"
   },
   {
    "subtab": "Seven Steps",

@@ -3,8 +3,8 @@
  "id": "portfolio-goals-verification-report",
  "title": "Portfolio and Goals: the report of the contract verification",
  "version": "0.1.0",
- "versionStage": "dev.5",
- "versionNote": "the-log-of-the-engine-is-open",
+ "versionStage": "dev.6",
+ "versionNote": "the-move-is-connected-and-proved",
  "status": "in use",
  "owner": "Claude (records builder)",
  "updatedOn": "2027-01-01",
@@ -15,7 +15,7 @@
    ["Commit", "d85a3d581 (pull request 678), if a line names no other"],
    ["Contract", "0.10.0-dev.6+portfolio-and-goals, not frozen"],
    ["Database", "version 8"],
-   ["Build", "app-arm64-v8a-release.apk 47.5 MB and app-x86_64-release.apk 49.0 MB, with a throwaway key; the digest comes with the release"],
+   ["Build", "app-arm64-v8a-release.apk 47.5 MB and app-x86_64-release.apk 49.0 MB, with a throwaway key; with the Move connected (f95546624) 47.6 MB and 49.1 MB; the digest comes with the release"],
    ["Features", "FEAT-033, FEAT-060, FEAT-070, FEAT-088, FEAT-095, FEAT-098"]
   ]},
   {"heading": "2. Runs on GitHub", "level": 2},
@@ -26,6 +26,8 @@
    ["676, 81f98470e", "53172510600, journeys", "75 pictures equal, Android 9 and Android 16 green"],
    ["678, d85a3d581", "53178174274, code checks", "5,222 engine tests and 1,463 app tests passed, Android build green; the code job red because of five tracking errors"],
    ["678, d85a3d581", "53178174333, journeys", "76 pictures equal, Android 9 and Android 16 green"],
+   ["681, 33b6c74a1", "53193733701, journeys", "Android 9 and Android 16 green, a bond is moved by its button; 7 pictures of the Watchlist differ and wait for the Developer"],
+   ["685, f95546624", "53206401382, code checks", "5,258 engine tests passed, Android build green; 8 of 1,482 app tests red, all in the layout file that waits for the Developer"],
    ["678, d85a3d581", "53178174298, database", "green: versions 1 to 8 made, checked and compared with the drawing"],
    ["678, d85a3d581", "53178174424 security, 53178174312 CodeQL", "green"]
   ]},
@@ -47,13 +49,13 @@
   {"text": "The last four lines and their conditions stand in docs/reviews/portfolio-goals/test-results.json."},
   {"heading": "4. How much is covered", "level": 2},
   {"columns": ["What", "Share"], "rows": [
-   ["Operations", "17 of 17, 100 %; two of them and the view holding only inside the tests"],
+   ["Operations", "17 of 17, 100 %, all served by app.py"],
    ["Messages", "none exist"],
    ["Shared parts of the contract used by these operations", "51 of 51, 100 %"],
-   ["Declared answers", "90 of 112, 80 %; the 22 missing ones stand in verification-elements.json, part 3"]
+   ["Declared answers", "93 of 112, 83 %; the 19 missing ones stand in verification-elements.json, part 3"]
   ]},
   {"columns": ["Feature", "Cases of its spec", "Cases with a test", "Without a test"], "rows": [
-   ["FEAT-033", "93", "89", "TC-68, TC-71, TC-73, TC-74: they wait for the wiring"],
+   ["FEAT-033", "95", "94", "TC-68: one of the three open places of FE-D-59"],
    ["FEAT-060", "56", "55", "TC-34"],
    ["FEAT-070", "39", "31", "TC-2, TC-6, TC-11, TC-12, TC-19, TC-29, TC-31, TC-33"],
    ["FEAT-088", "93", "93", "none"],
@@ -64,15 +66,15 @@
   {"heading": "5. Other than planned", "level": 2},
   {"points": [
    "The plan was written after the first runs; its exit values are older and name their source.",
-   "22 declared answers are given by no test; the plan asks for all.",
-   "moveBond, linkGoal and the view holding were tested with an engine that the tests put together, not in the running app.",
+   "19 declared answers are given by no test; the plan asks for all.",
+   "On d85a3d581 moveBond, linkGoal and the view holding were tested with an engine that the tests put together; since the branch feat-033-wire-4 they are tested with app.py and in the running app.",
    "Nothing ran on the phone of the Developer: no time, no memory, no look at the pages.",
    "contract-lint and the comparison with the released contract ran by hand; GitHub starts them only for a pull request into feat."
   ]},
   {"heading": "6. Open faults and the risk that stays", "level": 2},
   {"points": [
    "19 of 21 faults are closed with a test. Open: PG-20, an old goal of more than 732 months (apps/backend/src/features/maintenance/rules.py line 174), weight Minor, and PG-21, the front of a name of more than 64 letters in the log of the engine (apps/backend/src/shared/logging/__init__.py line 32), weight Minor. So the exit value about open faults is not met.",
-   "The Move can still show faults when it is wired.",
+   "The layout file and 7 pictures of the Watchlist with the new signs and the button wait for the yes of the Developer; until then app-tests and the pictures are red.",
    "Time and memory on a phone are not known."
   ]},
   {"heading": "7. Run it again", "level": 2},

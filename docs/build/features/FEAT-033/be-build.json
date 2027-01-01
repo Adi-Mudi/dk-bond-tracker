@@ -2,14 +2,14 @@
  "id": "FEAT-033-be-build",
  "title": "FEAT-033 — be build checklist",
  "version": "0.1.0",
- "versionStage": "dev.2",
- "versionNote": "repaired-records-and-limits",
+ "versionStage": "dev.3",
+ "versionNote": "the-move-is-connected-and-proved",
  "status": "answered by Claude (records builder); no audit, no signature and no approval yet",
  "owner": "Claude (tech lead)",
  "date": "2027-01-01",
  "updatedOn": "2027-01-01",
  "feature": "FEAT-033",
- "scope": "slice 6 of Portfolio and Goals: Move to Portfolio with its form, its question and the old payouts, the link of a bought bond to a goal, and the view holding of getBonds; the wiring in app.py is open",
+ "scope": "slice 6 of Portfolio and Goals: Move to Portfolio with its form, its question and the old payouts, the link of a bought bond to a goal, and the view holding of getBonds; the wiring is built on the branch feat-033-wire-4",
  "checklist": "tools/workshop-kit/checklists/06_implementation/09_be-build.json",
  "subtabs": [
   "Overview",
@@ -25,10 +25,10 @@
  "work_order_step": "10 (Engine)",
  "rule": "one row per point of the named subtabs, each with a reason; pass, partial (the issue that closes it, or adapted: the project decision it follows), pending (the later step, feature or issue that closes it) or n/a (why it does not apply); a point set once for the project points to the project's answer (AGENTS.md Feature sequence)",
  "counts": {
-  "pass": 175,
-  "partial": 69,
+  "pass": 182,
+  "partial": 67,
   "n/a": 151,
-  "pending": 12
+  "pending": 7
  },
  "items": [
   {
@@ -410,12 +410,12 @@
    "subtab": "Project & layers",
    "id": "3.7",
    "title": "MODULES EXTRACTABLE",
-   "status": "partial",
+   "status": "pass",
    "evidence": [
-    "apps/backend/src/features/watchlist/service.py#def _with_portfolio",
-    "docs/specs/FEAT-033.json#Open step of slice 6"
+    "apps/backend/src/app.py#PortfolioService",
+    "apps/backend/src/features/watchlist/service.py#portfolio: PortfolioService"
    ],
-   "note": "the Watchlist gets the Portfolio from outside; app.py does not hand it over yet — FEAT-033, slice 6"
+   "note": "app.py makes the Portfolio and hands it to the Watchlist; no service makes its own partner"
   },
   {
    "subtab": "Project & layers",
@@ -762,23 +762,25 @@
    "subtab": "API & validation",
    "id": "3.1",
    "title": "ROUTES MATCH THE SPEC",
-   "status": "pending",
+   "status": "pass",
    "evidence": [
-    "apps/backend/tests/test_feat009_gate.py",
-    "apps/backend/src/features/watchlist/controller.py#def add_move"
+    "apps/backend/tests/test_feat009_gate.py#test_FEAT009_every_route_is_an_operation_of_the_contract",
+    "apps/backend/src/features/watchlist/controller.py",
+    "apps/backend/tests/test_feat242_generated_requests.py#TC109_every_operation_of_the_engine_is_asked"
    ],
-   "note": "the test compares the served routes with the contract; the two routes of the Move are served only after the wiring — FEAT-033, slice 6"
+   "note": "a test compares every route of app.py with the contract; the routes of the Move and of the link are among them"
   },
   {
    "subtab": "API & validation",
    "id": "3.2",
    "title": "GENERATED STUBS OR INTERFACES USED",
-   "status": "pending",
+   "status": "pass",
    "evidence": [
-    "apps/backend/tests/test_feat009_gate.py",
-    "apps/backend/src/features/watchlist/controller.py#def add_move"
+    "apps/backend/tests/test_feat009_gate.py#test_FEAT009_every_route_is_an_operation_of_the_contract",
+    "apps/backend/src/features/watchlist/controller.py",
+    "apps/backend/tests/test_feat242_generated_requests.py#TC109_every_operation_of_the_engine_is_asked"
    ],
-   "note": "the test compares the served routes with the contract; the two routes of the Move are served only after the wiring — FEAT-033, slice 6"
+   "note": "a test compares every route of app.py with the contract; the routes of the Move and of the link are among them"
   },
   {
    "subtab": "API & validation",
@@ -815,12 +817,11 @@
    "subtab": "API & validation",
    "id": "4.2",
    "title": "UNKNOWN FIELDS REJECTED",
-   "status": "pending",
+   "status": "pass",
    "evidence": [
-    "contracts/openapi.yaml#additionalProperties",
-    "docs/specs/FEAT-033.json#Open step of slice 6"
+    "apps/backend/tests/test_feat033_bodies.py#a_field_that_the_contract_does_not_know_is_refused"
    ],
-   "note": "the contract closes both bodies; a test with an unknown field comes with the made requests after the wiring — FEAT-033, slice 6"
+   "note": "a field of the engine in the body, like a version or a state, and an unknown question in the address get 400 at moveBond and linkGoal, and nothing is stored"
   },
   {
    "subtab": "API & validation",
@@ -3538,12 +3539,12 @@
    "subtab": "Testing & performance",
    "id": "4.1",
    "title": "CONTRACT TESTS PASS",
-   "status": "pending",
+   "status": "pass",
    "evidence": [
-    "apps/backend/tests/test_feat033_move_bond.py#test_FEAT033_TC36_one_tap",
-    "docs/specs/FEAT-033.json#Open step of slice 6"
+    "apps/backend/tests/test_feat242_generated_requests.py#TC109_every_operation_of_the_engine_is_asked",
+    "apps/backend/tests/test_feat033_move_bond.py#test_FEAT033_TC36_one_tap"
    ],
-   "note": "the tests hold every answer against the contract, but the requests made from the contract reach only what the running engine serves — FEAT-033, slice 6"
+   "note": "each answer in the tests is held against the contract, and generated requests go to moveBond and linkGoal of the running engine"
   },
   {
    "subtab": "Testing & performance",
@@ -3559,12 +3560,12 @@
    "subtab": "Testing & performance",
    "id": "4.3",
    "title": "FUZZ RUN",
-   "status": "pending",
+   "status": "pass",
    "evidence": [
-    "apps/backend/tests/test_feat033_move_bond.py#test_FEAT033_TC36_one_tap",
-    "docs/specs/FEAT-033.json#Open step of slice 6"
+    "apps/backend/tests/test_feat242_generated_requests.py#DKBT_REQUESTS",
+    "apps/backend/tests/test_feat242_generated_requests.py#TC109_every_operation_of_the_engine_is_asked"
    ],
-   "note": "the tests hold every answer against the contract, but the requests made from the contract reach only what the running engine serves — FEAT-033, slice 6"
+   "note": "100 generated calls for moveBond and 100 for linkGoal; a 5xx is red, and the success must be among the answers"
   },
   {
    "subtab": "Testing & performance",
@@ -3915,12 +3916,12 @@
    "subtab": "BE Build Gate",
    "id": "2.9",
    "title": "INJECTION PAYLOADS REFUSED",
-   "status": "partial",
+   "status": "pass",
    "evidence": [
-    "apps/backend/tests/test_feat033_move_bond.py#test_FEAT033_TC44_the_broker",
-    "docs/specs/FEAT-033.json#Open step of slice 6"
+    "apps/backend/tests/test_feat033_bodies.py#an_attack_text_is_only_a_text",
+    "apps/backend/tests/attack_engine.py#moveBond"
    ],
-   "note": "a broker with quotes and signs of other scripts is stored as typed; the ten attack texts are sent at the operations that the running engine serves — FEAT-033, slice 6"
+   "note": "ten attack texts as broker are stored as typed, as goal they are refused, and no table changes; the attack scan asks both operations too"
   },
   {
    "subtab": "BE Build Gate",
