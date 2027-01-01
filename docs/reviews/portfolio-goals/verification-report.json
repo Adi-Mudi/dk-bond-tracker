@@ -1,0 +1,103 @@
+{
+ "$schema": "tools/records/document.schema.json",
+ "id": "portfolio-goals-verification-report",
+ "title": "Portfolio and Goals: the report of the contract verification",
+ "version": "0.1.0",
+ "versionStage": "dev.2",
+ "versionNote": "first-report",
+ "status": "in use",
+ "owner": "Claude (records builder)",
+ "updatedOn": "2027-01-01",
+ "blocks": [
+  {"text": "What ran, what came out, and what did not run. It is no Go: the yes or no is the Developer's, at Stop 2, and no independent reader has checked these results."},
+  {"heading": "1. What was checked", "level": 2},
+  {"columns": ["What", "Value"], "rows": [
+   ["Commit", "d85a3d581 (pull request 678), if a line names no other"],
+   ["Contract", "0.10.0-dev.6+portfolio-and-goals, not frozen"],
+   ["Database", "version 8"],
+   ["Build", "app-arm64-v8a-release.apk 47.5 MB and app-x86_64-release.apk 49.0 MB, with a throwaway key; the digest comes with the release"],
+   ["Features", "FEAT-033, FEAT-060, FEAT-070, FEAT-088, FEAT-095, FEAT-098"]
+  ]},
+  {"heading": "2. Runs on GitHub", "level": 2},
+  {"columns": ["Pull request and commit", "Run", "Result"], "rows": [
+   ["674, 86ea3f534", "53166293839, code checks", "5,040 engine tests and 1,427 app tests passed, Android build green; the code job red because of the list of decisions"],
+   ["674, 86ea3f534", "53166293784, journeys", "green"],
+   ["676, 81f98470e", "53172510670, code checks", "5,132 engine tests and 1,431 app tests passed, Android build green; the code job red because of the list of decisions"],
+   ["676, 81f98470e", "53172510600, journeys", "75 pictures equal, Android 9 and Android 16 green"],
+   ["678, d85a3d581", "53178174274, code checks", "5,222 engine tests and 1,463 app tests passed, Android build green; the code job red because of five tracking errors"],
+   ["678, d85a3d581", "53178174333, journeys", "76 pictures equal, Android 9 and Android 16 green"],
+   ["678, d85a3d581", "53178174298, database", "green: versions 1 to 8 made, checked and compared with the drawing"],
+   ["678, d85a3d581", "53178174424 security, 53178174312 CodeQL", "green"]
+  ]},
+  {"heading": "3. Runs in a Linux container", "level": 2},
+  {"columns": ["What", "Result"], "rows": [
+   ["Engine tests, d85a3d581", "5,222 passed, 0 failed"],
+   ["App tests without the pictures, d85a3d581", "1,463 passed, 0 failed"],
+   ["Changed lines against feat 3.5.0", "7,678 of 7,801 tested, 98 %; 80 % are needed"],
+   ["Changed lines on b461decc, before the last repairs", "6,156 of 6,291 tested, 98 %"],
+   ["Rules of the contract file", "Spectral: 0 errors, 2 warnings (two shared answers that no operation uses); own rules: 16 rules, 0 problems, 27 of 27 planted mistakes found"],
+   ["Examples of the contract", "293 right, 0 wrong"],
+   ["Comparison with the released contract 3.5.0", "64 changes, 58 of them break the old form; wanted, named in contracts/changelog.json 0.10.0 (D-03, D-04)"],
+   ["Layer rules of the engine", "17 kept, 0 broken"],
+   ["Planted mistakes", "94.2 % noticed in the rules of the Portfolio, 95.8 % in those of Goals; 70 % are needed"],
+   ["Long run of 30 minutes", "no wrong, late or lost answer; at most 81.1 MB"],
+   ["Attack scan", "29 operations, 114 rules, 0 findings"],
+   ["Upgrade with 500 bonds and 10,000 payments", "0.14 s"]
+  ]},
+  {"text": "The last four lines and their conditions stand in docs/reviews/portfolio-goals/test-results.json."},
+  {"heading": "4. How much is covered", "level": 2},
+  {"columns": ["What", "Share"], "rows": [
+   ["Operations", "17 of 17, 100 %; two of them and the view holding only inside the tests"],
+   ["Messages", "none exist"],
+   ["Shared parts of the contract used by these operations", "51 of 51, 100 %"],
+   ["Declared answers", "90 of 112, 80 %; the 22 missing ones stand in verification-elements.json, part 3"]
+  ]},
+  {"columns": ["Feature", "Cases of its spec", "Cases with a test", "Without a test"], "rows": [
+   ["FEAT-033", "93", "89", "TC-68, TC-71, TC-73, TC-74: they wait for the wiring"],
+   ["FEAT-060", "56", "55", "TC-34"],
+   ["FEAT-070", "39", "31", "TC-2, TC-6, TC-11, TC-12, TC-19, TC-29, TC-31, TC-33"],
+   ["FEAT-088", "93", "93", "none"],
+   ["FEAT-095", "25", "24", "TC-23"],
+   ["FEAT-098", "70", "70", "none"]
+  ]},
+  {"text": "Counted by the number of the case in the name of a test. A case without such a test can be tested under another name: the scene of FEAT-070 TC-29 is checked by test_FEAT070_TC27_one_tap_archives_once_and_its_key_is_for_this_goal_alone."},
+  {"heading": "5. Other than planned", "level": 2},
+  {"points": [
+   "The plan was written after the first runs; its exit values are older and name their source.",
+   "22 declared answers are given by no test; the plan asks for all.",
+   "moveBond, linkGoal and the view holding were tested with an engine that the tests put together, not in the running app.",
+   "Nothing ran on the phone of the Developer: no time, no memory, no look at the pages.",
+   "contract-lint and the comparison with the released contract ran by hand; GitHub starts them only for a pull request into feat."
+  ]},
+  {"heading": "6. Open faults and the risk that stays", "level": 2},
+  {"points": [
+   "18 of 19 faults are closed with a test. Open: PG-19, the slow mask in the log of the app (apps/frontend/lib/core/storage/shell_log.dart line 24), weight Major. So the exit value about open faults is not met.",
+   "The Move can still show faults when it is wired.",
+   "Time and memory on a phone are not known."
+  ]},
+  {"heading": "7. Run it again", "level": 2},
+  {"columns": ["Run", "Command", "Seed"], "rows": [
+   ["All tests", "make test", "see the next line"],
+   ["Generated requests", "pytest apps/backend/tests/test_feat242_generated_requests.py", "no fixed seed: each run makes 100 new requests for each operation, and a failing one is printed with its values"],
+   ["Changed lines", "make coverage", "none"],
+   ["Contract file", "spectral lint contracts/openapi.yaml --ruleset contracts/.spectral.yaml; python3 -B config/scripts/check_contract_rules.py", "none"],
+   ["Comparison with the released contract", "the step Run oasdiff of .github/workflows/contract-lint.yml", "none"],
+   ["Attack scan", "config/scripts/attack_scan.sh", "none"],
+   ["Planted mistakes", "python3 config/scripts/strength_test.py", "none"],
+   ["Long run", "python apps/backend/tests/long_run.py <new folder> 30, and the same with silent", "none"],
+   ["Journeys and pictures", ".github/workflows/journey-tests.yml, started by each pull request", "none"]
+  ]},
+  {"text": "The versions of the tools stand in verification-plan.json, part 3."},
+  {"heading": "8. Where everything lies", "level": 2},
+  {"columns": ["Proof", "Place"], "rows": [
+   ["Plan", "docs/reviews/portfolio-goals/verification-plan.json"],
+   ["Parts and their tests", "docs/reviews/portfolio-goals/verification-elements.json"],
+   ["Faults", "docs/reviews/portfolio-goals/verification-defects.json"],
+   ["Execution record", "docs/reviews/portfolio-goals/execution.json"],
+   ["Long run, scan, planted mistakes, upgrade", "docs/reviews/portfolio-goals/test-results.json"],
+   ["Open points", "docs/reviews/portfolio-goals/open-points.json"],
+   ["Logs of GitHub", "the runs of part 2, by their number"],
+   ["Signed proof of the release", "none yet; the release makes it"]
+  ]}
+ ]
+}
