@@ -1,0 +1,4342 @@
+{
+ "$schema": "tools/records/document.schema.json",
+ "id": "portfolio-goals-design-answers",
+ "title": "Portfolio and Goals: the answers to the design points that apply",
+ "version": "0.1.0",
+ "versionStage": "dev.1",
+ "versionNote": "answers-with-proof",
+ "status": "in use",
+ "owner": "Claude (records builder)",
+ "updatedOn": "2027-01-01",
+ "blocks": [
+  {
+   "text": "The list of the points is design-points.json in this folder. Each point that applies to Portfolio and Goals has one answer here. The builder of the records gave them; no independent reader has checked them yet."
+  },
+  {
+   "heading": "1. How to read it",
+   "level": 2
+  },
+  {
+   "points": [
+    "pass: a test, a check or an exact place in a file shows it. A number behind a path is the line on the day of the answer.",
+    "partial: one part is true, the reason says what is missing. A reason that starts with adapted follows a written decision of the project.",
+    "open: nothing shows it, or a file shows the opposite.",
+    "n/a: the point cannot be asked for these features, with its own reason.",
+    "The tests were run on commit d85a3d581: 5,222 of the engine and 1,463 of the app, none failed."
+   ]
+  },
+  {
+   "heading": "2. The numbers",
+   "level": 2
+  },
+  {
+   "columns": [
+    "Checklist",
+    "Points",
+    "pass",
+    "partial",
+    "open",
+    "n/a"
+   ],
+   "rows": [
+    [
+     "Contract",
+     "284",
+     "175",
+     "80",
+     "20",
+     "9"
+    ],
+    [
+     "Database",
+     "215",
+     "168",
+     "31",
+     "1",
+     "15"
+    ],
+    [
+     "Security",
+     "59",
+     "37",
+     "11",
+     "4",
+     "7"
+    ],
+    [
+     "Integration",
+     "39",
+     "34",
+     "1",
+     "0",
+     "4"
+    ],
+    [
+     "All",
+     "597",
+     "414",
+     "123",
+     "25",
+     "35"
+    ]
+   ]
+  },
+  {
+   "heading": "3. What needs a repair, for the lead",
+   "level": 2
+  },
+  {
+   "points": [
+    "Limits in the contract: five arrays have no maxItems, 44 numbers no minimum and maximum, 28 ids no maxLength, and no lint rule asks for them (Contract, groups 5 and 10).",
+    "refreshBondFacts, archiveGoal and restoreGoal can answer 400 and do not list it. No operation names its rate group.",
+    "apps/frontend/lib/core/widgets/copy_tag.dart reads toastProvider itself. design/frontend/components_contract.json forbids that for a shared part. The same file has no props table for any part, and AppFrame (11) and AppTextField (22) have more than the 8 props it allows.",
+    "design/db/coverage/crud-matrix.json: FEAT-098 has only R for monthly_payment, but it saves payments and a line of the change log.",
+    "design/db/coverage/state-models.json: archived is an end, but restoreGoal leads out of it; the payment still has the state SCHEDULED, which D-01 took away.",
+    "design/db/coverage/business-rules.json has no row for the rule of the first payout of the seller, and B7 and B17 do not name the tests of version 8.",
+    "design/db/erd/logical_erd.json: the place for the check of is_not_for_me is empty; the physical drawing has it.",
+    "design/db/physical/index-list.json: ix_monthly_payment_open serves open rows, which are no longer made. Keep it or take it out is not decided.",
+    "design/security/threat-model.json does not name Move, payment and goals: no doors, no six questions, no misuse.",
+    "contracts/layer_contract.json: the text of move_bond is from before D-01."
+   ]
+  },
+  {
+   "heading": "4. Contract",
+   "level": 2
+  },
+  {
+   "columns": [
+    "Point",
+    "Title",
+    "Answer",
+    "Reason",
+    "Proof"
+   ],
+   "rows": [
+    [
+     "1 · Overview 1.1",
+     "EVERY BOUNDARY LISTED",
+     "pass",
+     "The new operations belong to CT-1 with one provider and one consumer, and the boundary A1 names payments and goals.",
+     "contracts/catalog.json:13 ; contracts/catalog.json:153"
+    ],
+    [
+     "1 · Overview 1.4",
+     "DESIGN-FIRST",
+     "partial",
+     "The contract 0.10.0 was written in one change together with the code, not before it; since then the tests hold the code to the contract. The order cannot be repaired afterwards.",
+     "contracts/changelog.json:259 ; apps/backend/tests/watchlist_help.py"
+    ],
+    [
+     "1 · Overview 1.13",
+     "ONE PROVIDER PER CONTRACT",
+     "pass",
+     "CT-1 has the engine as its only provider and the app as its only consumer; the new operations brought no second one.",
+     "contracts/catalog.json:19"
+    ],
+    [
+     "1 · Overview 1.15",
+     "CONTRACT IDS NEVER REUSED",
+     "pass",
+     "No contract was added or retired for these features: the catalogue still has the six ids CT-1 to CT-6, each once.",
+     "contracts/catalog.json:107"
+    ],
+    [
+     "1 · Overview 1.16",
+     "NO TWO CONTRACTS DO THE SAME JOB",
+     "partial",
+     "Read by hand: getPlannedPayouts, linkGoal and restoreGoal do what no other operation does. The script that compares all pairs is not there.",
+     "contracts/openapi.yaml:2310 ; contracts/openapi.yaml:2453"
+    ],
+    [
+     "1 · Overview 2.4",
+     "VERSION INSIDE THE FILE",
+     "pass",
+     "The contract file carries its own version 0.10.0 and the version check holds each change to it.",
+     "contracts/openapi.yaml:5 ; tools/versioning/check_versions.py"
+    ],
+    [
+     "1 · Overview 2.5",
+     "CHANGELOG",
+     "pass",
+     "The log has the entry of 0.10.0 with its date and its breaking changes; the only consumer is the app in the same package.",
+     "contracts/changelog.json:259 ; contracts/CHANGELOG.md:5"
+    ],
+    [
+     "1 · Overview 2.6",
+     "GENERATED FILES NOT HAND-EDITED",
+     "pass",
+     "The app client, the request checks and the method contracts were made again by their programs; their --check runs were green on d85a3d581.",
+     "apps/frontend/lib/core/network/generated/engine_api.dart ; docs/reviews/contract-design/gen_method_contracts.py"
+    ],
+    [
+     "1 · Overview 2.12",
+     "ONE FRAGMENT FILE PER FEATURE",
+     "n/a",
+     "The project keeps one file openapi.yaml and links each operation to its feature with x-feature-ids; the folder paths holds only the note that says so.",
+     "contracts/paths/README.md ; contracts/openapi.yaml:84"
+    ],
+    [
+     "1 · Overview 2.13",
+     "CONTRACT CATALOG LISTS EVERY CONTRACT FILE",
+     "partial",
+     "The new files payout-plan.json and planned-payouts.json lie in the folder that CT-1 names, but the catalogue still counts 19 schema files and the folder has more.",
+     "contracts/catalog.json:28 ; contracts/schemas/planned-payouts.json"
+    ],
+    [
+     "1 · Overview 2.14",
+     "FOUR CONTRACT LEVELS PER FEATURE HAVE FIXED HOMES",
+     "partial",
+     "adapted: level 1 is in openapi.yaml, levels 2 and 3 in layer_contract.json, level 4 in the database design. The text of moveBond in level 2 still speaks of a stored payout schedule and of limitOverride.",
+     "contracts/layer_contract.json:384 ; contracts/openapi.yaml:2028"
+    ],
+    [
+     "1 · Overview 3.5",
+     "EVERY OPERATION DESCRIBED",
+     "pass",
+     "Counted over the 17 operations of our features: each has summary, description and tag, and none of their 411 fields is without a description.",
+     "contracts/openapi.yaml:5874"
+    ],
+    [
+     "1 · Overview 3.6",
+     "TAGS FOLLOW DOMAINS",
+     "pass",
+     "The tags are the areas bonds, payments, portfolio, goals and settings; the new operations use tags that were there.",
+     "contracts/openapi.yaml:4585"
+    ],
+    [
+     "1 · Overview 3.7",
+     "REALISTIC SAFE EXAMPLES",
+     "pass",
+     "The examples use the made-up companies of the test data (Example Finance and others); the secret scan of the pull request found nothing.",
+     "contracts/openapi.yaml:8912 ; docs/reviews/portfolio-goals/verification-report.json"
+    ],
+    [
+     "1 · Overview 4.3",
+     "NAMING CASE",
+     "pass",
+     "adapted: all 411 fields are camelCase and the paths kebab-case; the enum values are camelCase too, exception EX-1 of the catalogue.",
+     "contracts/catalog.json:398 ; contracts/.spectral.yaml:5"
+    ],
+    [
+     "1 · Overview 4.4",
+     "DATE & TIME",
+     "pass",
+     "Moments are RFC 3339 in UTC, the credit and purchase days are full dates, and the payout month is a text YYYY-MM with its pattern.",
+     "contracts/shared-conventions.json:9 ; contracts/schemas/payment.json"
+    ],
+    [
+     "1 · Overview 4.5",
+     "MONEY",
+     "pass",
+     "Every amount of payments, goals and the cashflow table is a whole number of paise with its currency; the seven float numbers are percentages.",
+     "contracts/.spectral.yaml:10 ; contracts/shared-conventions.json:10"
+    ],
+    [
+     "1 · Overview 4.6",
+     "LARGE NUMBERS & IDS",
+     "partial",
+     "Ids are opaque texts. Amounts travel as JSON integers, and the contract does not state the largest one at every field.",
+     "contracts/shared-conventions.json:11"
+    ],
+    [
+     "1 · Overview 4.7",
+     "ENUMS EVOLVE SAFELY",
+     "partial",
+     "The states of bond and goal and the kinds of payment are marked as lists that may grow. The kinds of a cell of the cashflow table and the label of the next payout are closed, and nothing says why.",
+     "contracts/shared-conventions.json:20 ; contracts/schemas/portfolio-matrix.json:63"
+    ],
+    [
+     "1 · Overview 4.8",
+     "NULL VS ABSENT",
+     "pass",
+     "In each answer of our operations every field is present and an unknown value is null; in a PATCH a missing field means no change.",
+     "contracts/shared-conventions.json:17 ; apps/backend/tests/watchlist_help.py"
+    ],
+    [
+     "1 · Overview 4.9",
+     "UNKNOWN FIELDS",
+     "pass",
+     "The bodies of createPayment, createGoal, updateGoal, linkGoal and moveBond are closed; an unknown field answers 400.",
+     "contracts/shared-conventions.json:18 ; contracts/.spectral.yaml:11"
+    ],
+    [
+     "1 · Overview 4.10",
+     "ONE ERROR FORMAT",
+     "pass",
+     "Each refusal of our operations uses the one Problem form with code and correlation id; each answer is compared with the contract in the tests.",
+     "contracts/schemas/problem.json ; apps/backend/tests/test_feat033_contract_answers.py"
+    ],
+    [
+     "1 · Overview 4.13",
+     "IDEMPOTENCY & LIMIT HEADERS",
+     "partial",
+     "Idempotency-Key is named and needed at every write. The limit headers keep the old X-RateLimit names, decision OD-1.",
+     "contracts/.spectral.yaml:8 ; contracts/catalog.json:519"
+    ],
+    [
+     "1 · Overview 5.1",
+     "SECURITY ON EVERY OPERATION",
+     "pass",
+     "Each of the 17 operations names the scheme LoopbackNonce; none is public.",
+     "contracts/openapi.yaml:50"
+    ],
+    [
+     "1 · Overview 5.2",
+     "BOUNDED INPUTS",
+     "open",
+     "In our schemas five arrays have no maxItems, 44 numbers no minimum and maximum, and 28 ids no maxLength.",
+     "contracts/schemas/bond-detail.json:178 ; contracts/schemas/goal-detail.json:5"
+    ],
+    [
+     "1 · Overview 5.3",
+     "READ-ONLY / WRITE-ONLY MARKED",
+     "partial",
+     "Only two fields are marked readOnly. The writes are safe all the same, because their closed bodies leave out id, state and version.",
+     "contracts/schemas/goal.json ; contracts/.spectral.yaml:11"
+    ],
+    [
+     "1 · Overview 5.4",
+     "NO SENSITIVE DATA IN URL",
+     "pass",
+     "The paths hold ids only. The queries of our operations are view, order, search, page, year, day, quantity and credit day; the quantity is a typed trial value inside the phone.",
+     "contracts/openapi.yaml:2310"
+    ],
+    [
+     "1 · Overview 5.5",
+     "OBJECT-LEVEL ACCESS STATED",
+     "pass",
+     "The phone has one owner; each operation with an id names the nonce and answers 404 for an id that is not there.",
+     "contracts/openapi.yaml:50 ; apps/backend/tests/test_feat033_link_goal.py:47"
+    ],
+    [
+     "1 · Overview 5.6",
+     "DATA CLASS PER FIELD",
+     "pass",
+     "106 of the 411 fields carry a data class; the rule says that a field without a mark is app data.",
+     "contracts/shared-conventions.json:16 ; contracts/schemas/payment.json:49"
+    ],
+    [
+     "1 · Overview 6.1",
+     "ERROR CATALOG",
+     "pass",
+     "The new refusals use codes of the catalogue, which has kind, title, status, when, retry and what the client does.",
+     "contracts/errors.json:21"
+    ],
+    [
+     "1 · Overview 6.3",
+     "MACHINE REASON CODE",
+     "pass",
+     "adapted: every refusal carries a fixed code; the codes are camelCase, exception EX-1.",
+     "contracts/errors.json:8 ; contracts/catalog.json:398"
+    ],
+    [
+     "1 · Overview 6.4",
+     "ALL VALIDATION ERRORS AT ONCE",
+     "pass",
+     "An exit with several wrong boxes and an old payout list with several wrong lines name every one with its pointer.",
+     "apps/backend/tests/test_feat098_engine.py:254 ; apps/backend/tests/test_feat033_add_bought.py:286"
+    ],
+    [
+     "1 · Overview 6.5",
+     "STATUS CODE MATRIX",
+     "partial",
+     "Each operation lists its codes, but refreshBondFacts, archiveGoal and restoreGoal can answer 400 and do not list it; only default covers it.",
+     "contracts/openapi.yaml:5874"
+    ],
+    [
+     "1 · Overview 6.6",
+     "DEFAULT ERROR RESPONSE",
+     "pass",
+     "All 17 operations declare a default Problem answer.",
+     "contracts/openapi.yaml:141"
+    ],
+    [
+     "1 · Overview 6.9",
+     "NO INTERNALS IN ERRORS",
+     "pass",
+     "The body is made from the code and fixed words. A fault in the middle of a payment gives the general 500 and nothing of the database.",
+     "apps/backend/tests/test_feat098_engine.py:483 ; contracts/shared-conventions.json:13"
+    ],
+    [
+     "1 · Overview 6.10",
+     "BUSINESS RULE → ERROR TYPE",
+     "pass",
+     "The refusals of Move, payment and goals are tested with their named code: limit, rule, not found and conflict.",
+     "apps/backend/tests/test_feat033_move_bond.py:202 ; contracts/errors.json"
+    ],
+    [
+     "1 · Overview 7.1",
+     "LIST PATTERN",
+     "partial",
+     "getBonds, getPayments and getGoals page by cursor and limit with a maximum. The filter and order words are not one syntax for all three, and the life of a cursor is not written.",
+     "contracts/.spectral.yaml:9 ; apps/backend/tests/test_feat033_services.py:35"
+    ],
+    [
+     "1 · Overview 7.2",
+     "PARTIAL UPDATE",
+     "pass",
+     "updateGoal changes only the fields that were sent; what null means stands in the conventions.",
+     "contracts/shared-conventions.json:17 ; apps/backend/tests/test_feat060_goal_list_and_form.py:218"
+    ],
+    [
+     "1 · Overview 7.3",
+     "OPTIMISTIC CONCURRENCY",
+     "partial",
+     "updateGoal answers 412 on an older version, tested. If-Match is not required, so a call without it changes the newest state; the app always sends it.",
+     "apps/backend/tests/test_feat060_goal_list_and_form.py:275 ; contracts/openapi.yaml:19"
+    ],
+    [
+     "1 · Overview 8.3",
+     "BREAKING NEEDS NEW MAJOR",
+     "partial",
+     "adapted: 0.10.0 has 58 breaking changes without a new major number, allowed before 1.0.0. The Developer's approval of D-03 and D-04 is not signed in the lock record.",
+     "contracts/shared-conventions.json:12 ; docs/reviews/portfolio-goals/open-points.json"
+    ],
+    [
+     "1 · Overview 8.7",
+     "MOBILE APPS STAY OLD",
+     "n/a",
+     "The app and the engine lie in one package, so an old app never calls a new contract.",
+     "contracts/catalog.json:1064"
+    ],
+    [
+     "1 · Overview 10.1",
+     "CONTRACT FILE MATCHES WHAT RUNS",
+     "pass",
+     "Each answer that the engine tests get is compared with the contract file, and made-up requests are sent to the operations.",
+     "apps/backend/tests/watchlist_help.py ; apps/backend/tests/test_feat242_generated_requests.py"
+    ],
+    [
+     "1 · Overview 10.2",
+     "EVERY AGREED OPERATION IS IN THE CONTRACT FILE",
+     "pass",
+     "The three operations of D-03 stand in the contract, and the page list refuses a page that calls an operation that is not there.",
+     "config/scripts/check_contract_lists.py ; contracts/openapi.yaml:2453"
+    ],
+    [
+     "1 · Overview 10.3",
+     "EVERY BREAKING CHANGE CARRIES A NEW MAJOR VERSION",
+     "partial",
+     "adapted: the diff names the 58 breaking changes, and before 1.0.0 they raise the middle number. The diff step runs only for pull requests into dev and feat, not for ours.",
+     ".github/workflows/contract-lint.yml:15 ; contracts/shared-conventions.json:12"
+    ],
+    [
+     "1 · Overview 10.4",
+     "A CHANGED MEANING GETS A NEW FIELD",
+     "partial",
+     "CR-API-36 replaced the meaning of payout fields in one step without a time of both, allowed before 1.0.0. The tick of a named second reader is missing.",
+     "contracts/changelog.json:261"
+    ],
+    [
+     "1 · Overview 10.5",
+     "EVERY ERROR BODY USES THE SHARED PROBLEM FORMAT",
+     "pass",
+     "The lint rule for problem+json passes for all our operations, and its planted mistake is caught.",
+     "contracts/.spectral.yaml:7 ; tests/integration/test_contract_rules.py:24"
+    ],
+    [
+     "1 · Overview 10.6",
+     "EVERY PAYLOAD HAS A MAXIMUM",
+     "open",
+     "The same gaps as 1:5.2, and no lint rule asks for maxLength or maxItems. The body limit of 64 KiB holds the writes.",
+     "contracts/.spectral.yaml ; contracts/schemas/goal-detail.json:5"
+    ],
+    [
+     "1 · Overview 10.7",
+     "BODIES CARRY CONTRACT FIELDS ONLY",
+     "partial",
+     "The answers have contract fields only, compared in the tests. No check looks at the data class of a field.",
+     "apps/backend/tests/watchlist_help.py ; contracts/shared-conventions.json:16"
+    ],
+    [
+     "1 · Overview 10.8",
+     "MONEY IS EXACT AND TIME CARRIES AN OFFSET",
+     "pass",
+     "Every amount is in paise with its currency and every moment is in UTC; the lint refuses a float amount.",
+     "contracts/.spectral.yaml:10 ; contracts/shared-conventions.json:9"
+    ],
+    [
+     "1 · Overview 10.9",
+     "FIRST SCREEN LOAD TAKES AT MOST 3 ROUND TRIPS",
+     "pass",
+     "The list of pages has Portfolio, Goals, the two detail pages and the Move with their first calls, and the check refuses more than three steps.",
+     "design/frontend/screen-operations.json:106 ; config/scripts/check_contract_lists.py"
+    ],
+    [
+     "1 · Overview 10.11",
+     "FAILURES RETURN A 4XX OR 5XX STATUS",
+     "pass",
+     "A refusal of our operations always has a 4xx or 5xx status; the tests read the status of every refusal.",
+     "apps/backend/tests/test_feat033_contract_answers.py:21"
+    ],
+    [
+     "1 · Overview 10.13",
+     "VALIDATION RETURNS EVERY FAILING FIELD",
+     "pass",
+     "The exit with every box wrong gives one error for each box, each with its pointer.",
+     "apps/backend/tests/test_feat098_engine.py:254"
+    ],
+    [
+     "1 · Overview 10.14",
+     "EVERY OPERATION DOCUMENTS ITS ERROR RESPONSES",
+     "pass",
+     "Every one of the 17 operations lists 4xx and 5xx answers and a default.",
+     "contracts/openapi.yaml:5752"
+    ],
+    [
+     "1 · Overview 10.15",
+     "EVERY EXAMPLE VALIDATES AGAINST ITS SCHEMA",
+     "pass",
+     "293 examples were compared with their form on d85a3d581, 0 differ.",
+     "tests/integration/test_contract_rules.py:75"
+    ],
+    [
+     "1 · Overview 10.18",
+     "EVERY FIELD STATES REQUIRED OR OPTIONAL AND ITS NULL RULE",
+     "partial",
+     "All answers have a required list. The bodies of updateGoal and updatePrefs have none, on purpose, because each field may be left out; no lint rule asks for it.",
+     "contracts/openapi.yaml:5594"
+    ],
+    [
+     "1 · Overview 10.19",
+     "EVERY FIELD STATES ITS MEANING AND UNIT",
+     "partial",
+     "No field is without a description. The unit of a number is in the words, not checked by a rule.",
+     "contracts/schemas/payout-plan.json ; contracts/.spectral.yaml"
+    ],
+    [
+     "1 · Overview 10.20",
+     "EVERY VALUE LIST STATES ITS UNKNOWN-VALUE RULE",
+     "partial",
+     "As 1:4.7: marked at the shared types and at the state of a goal month, not marked at the kind of a cashflow cell, the label of a payout and the answer of the rating check.",
+     "contracts/schemas/goal-detail.json:70 ; contracts/schemas/portfolio-matrix.json:63"
+    ],
+    [
+     "1 · Overview 10.21",
+     "SERVER-OWNED FIELDS ARE READ-ONLY",
+     "partial",
+     "A server field in a body is refused, because the body is closed; only two fields are marked readOnly.",
+     "contracts/.spectral.yaml:11"
+    ],
+    [
+     "1 · Overview 10.22",
+     "PERSONAL DATA AND SECRETS TRAVEL IN HEADERS OR BODIES",
+     "partial",
+     "The nonce travels in a header. getPlannedPayouts takes the quantity in the query, a value of the owner that stays inside the phone; no lint rule checks the class of a query value.",
+     "contracts/openapi.yaml:2310"
+    ],
+    [
+     "1 · Overview 10.23",
+     "EVERY OPERATION STATES ITS ACCESS RULE",
+     "pass",
+     "Every operation names the nonce; there is one owner and no role, and the missing nonce is tested for Move, link, payment and goals.",
+     "apps/backend/tests/test_feat098_engine.py:389 ; apps/backend/tests/test_feat033_link_goal.py:47"
+    ],
+    [
+     "2 · Inputs 2.9",
+     "FEATURE COVERAGE",
+     "pass",
+     "All six features stand on arrow A1 through their operations; no operation is without a feature id.",
+     "contracts/openapi.yaml:84 ; contracts/catalog.json:153"
+    ],
+    [
+     "2 · Inputs 2.16",
+     "LIMITS TAKEN FROM REAL DATA",
+     "partial",
+     "The maximum amounts and the 200 signs of a note come from the spec and are tested. Limits of arrays were not taken from real data, see 1:5.2.",
+     "apps/backend/tests/test_feat098_engine.py:505"
+    ],
+    [
+     "2 · Inputs 4.1",
+     "EVERY OPERATION TRACES TO AN INPUT",
+     "pass",
+     "Every operation has x-feature-ids; getPlannedPayouts names its requirements too.",
+     "contracts/openapi.yaml:1179"
+    ],
+    [
+     "2 · Inputs 4.5",
+     "CONTRACTS FOLLOW DOMAIN ENTITIES AND SCREEN NEEDS",
+     "pass",
+     "Every field of our schemas stands in the field map of the database design with a column or a worked-out value, 516 of 516.",
+     "design/db/coverage/coverage-report.json:20"
+    ],
+    [
+     "2 · Inputs 4.9",
+     "EVERY MOBILE ARROW STATES ITS OFFLINE RULE",
+     "pass",
+     "Arrow A1 stays inside the phone and needs no internet; only refreshBondFacts asks websites, and when they fail the saved facts stay.",
+     "contracts/catalog.json:164 ; apps/backend/src/features/portfolio/service.py:110"
+    ],
+    [
+     "4 · Stage 1 · External API 2.1",
+     "HTTP METHOD",
+     "pass",
+     "Each of the 17 operations has one method: 8 GET, 7 POST and 2 PATCH.",
+     "contracts/openapi.yaml:5594"
+    ],
+    [
+     "4 · Stage 1 · External API 2.2",
+     "PATH",
+     "pass",
+     "Each operation stands under its own path, for example /bonds/{bondId}/goal.",
+     "contracts/openapi.yaml:2443"
+    ],
+    [
+     "4 · Stage 1 · External API 2.3",
+     "ONE-LINE PURPOSE",
+     "pass",
+     "Every operation has a summary of one line.",
+     "contracts/openapi.yaml:178"
+    ],
+    [
+     "4 · Stage 1 · External API 2.4",
+     "FEATURE ID",
+     "pass",
+     "x-feature-ids names the features at each operation.",
+     "contracts/openapi.yaml:84"
+    ],
+    [
+     "4 · Stage 1 · External API 2.5",
+     "PATH STYLE",
+     "partial",
+     "Plural and lowercase. moveBond, refreshBondFacts, archiveGoal and restoreGoal end in an action word, the recorded form for actions; prefs and cashflow are no plurals.",
+     "contracts/openapi.yaml:5864 ; contracts/.spectral.yaml:6"
+    ],
+    [
+     "4 · Stage 1 · External API 2.7",
+     "DOMAIN NAMES",
+     "pass",
+     "bond, payment and goal are the names of the model; a held bond is addressed as a bond in every path.",
+     "docs/planning/glossary.json ; contracts/openapi.yaml:40"
+    ],
+    [
+     "4 · Stage 1 · External API 2.12",
+     "UNIQUE OPERATIONID",
+     "pass",
+     "Spectral refuses a second operationId; 0 errors on d85a3d581.",
+     "contracts/.spectral.yaml ; .github/workflows/contract-lint.yml:73"
+    ],
+    [
+     "4 · Stage 1 · External API 2.13",
+     "TAGGED",
+     "pass",
+     "Counted: none of the 17 operations is without a tag.",
+     "contracts/openapi.yaml:146"
+    ],
+    [
+     "4 · Stage 1 · External API 2.14",
+     "METHOD SEMANTICS RIGHT",
+     "pass",
+     "The reads store nothing; the actions are POST with a key, and archiving twice answers the same.",
+     "apps/backend/tests/test_feat070_goal_page.py:126"
+    ],
+    [
+     "4 · Stage 1 · External API 2.15",
+     "SUCCESS CODES RIGHT",
+     "partial",
+     "createGoal and createPayment answer 201 with Location, tested. moveBond makes a holding and answers 200, because the address of the bond stays the same.",
+     "apps/backend/src/features/portfolio/controller.py:50 ; contracts/openapi.yaml:2028"
+    ],
+    [
+     "4 · Stage 1 · External API 2.16",
+     "ACTIONS BEYOND CRUD",
+     "pass",
+     "Move, refresh, archive and restore are named actions under their resource.",
+     "contracts/openapi.yaml:5742"
+    ],
+    [
+     "4 · Stage 1 · External API 2.17",
+     "SHALLOW NESTING",
+     "pass",
+     "The deepest path has two levels: /bonds/{bondId}/payments.",
+     "contracts/openapi.yaml:3945"
+    ],
+    [
+     "4 · Stage 1 · External API 2.19",
+     "LISTS CONSISTENT",
+     "partial",
+     "The three lists share cursor and limit; only getBonds and getGoals have sort, and getPayments has one fixed order.",
+     "contracts/openapi.yaml:3955"
+    ],
+    [
+     "4 · Stage 1 · External API 5.1",
+     "REQUEST FIELDS COMPLETE",
+     "pass",
+     "All request fields have name, type and description, and the lists of required fields stand where a field is needed.",
+     "contracts/openapi.yaml:4076"
+    ],
+    [
+     "4 · Stage 1 · External API 5.2",
+     "RESPONSE FIELDS COMPLETE",
+     "pass",
+     "All answer fields have name, type and description and stand in the required list.",
+     "contracts/schemas/bond-detail.json:27 ; contracts/schemas/portfolio-matrix.json:8"
+    ],
+    [
+     "4 · Stage 1 · External API 5.3",
+     "NO TBD",
+     "partial",
+     "No field is TBD or empty. archiveGoal still carries an open question at the operation.",
+     "contracts/openapi.yaml:5758"
+    ],
+    [
+     "4 · Stage 1 · External API 5.4",
+     "FULL WORDS",
+     "partial",
+     "Full words, with two short names of the field: tds and cy.",
+     "contracts/openapi.yaml:4585 ; contracts/schemas/payment.json:5"
+    ],
+    [
+     "4 · Stage 1 · External API 5.5",
+     "SHARED SCHEMAS REUSED",
+     "pass",
+     "Money, the payout plan, the goal in short and the Problem are written once and used by reference.",
+     "contracts/schemas/payout-plan.json ; contracts/schemas/bond-detail.json:11"
+    ],
+    [
+     "4 · Stage 1 · External API 5.6",
+     "PAGINATION SHAPE",
+     "pass",
+     "items and nextCursor; null means the end, tested for payments and goals.",
+     "contracts/shared-conventions.json:14 ; apps/backend/tests/test_feat060_goal_list_and_form.py:75"
+    ],
+    [
+     "4 · Stage 1 · External API 5.7",
+     "NO EXCESS DATA",
+     "partial",
+     "The new answers were cut to what the locked page shows. A table that lists for each field the place on the screen does not exist.",
+     "design/frontend/screen-operations.json"
+    ],
+    [
+     "4 · Stage 1 · External API 5.8",
+     "EXAMPLES MATCH SCHEMA",
+     "pass",
+     "All examples fit their schema, 293 of 293.",
+     "tests/integration/test_contract_rules.py:75"
+    ],
+    [
+     "4 · Stage 1 · External API 5.9",
+     "NAMING CONVENTION",
+     "pass",
+     "adapted: the convention stands in shared-conventions.json.",
+     "contracts/shared-conventions.json:7"
+    ],
+    [
+     "4 · Stage 1 · External API 5.10",
+     "CONTENT TYPE DECLARED",
+     "pass",
+     "Every success answer is application/json and every refusal application/problem+json.",
+     "contracts/.spectral.yaml:7"
+    ],
+    [
+     "4 · Stage 1 · External API 5.12",
+     "CONSTRAINTS ON EVERY FIELD",
+     "open",
+     "The gaps of 1:5.2 are fields of these operations. Seventeen texts are held by a pattern only.",
+     "contracts/schemas/portfolio-matrix.json"
+    ],
+    [
+     "4 · Stage 1 · External API 5.13",
+     "READ-ONLY / WRITE-ONLY",
+     "partial",
+     "As 1:5.3: the closed bodies hold it, the mark is missing.",
+     "contracts/schemas/goal.json ; contracts/openapi.yaml:5294"
+    ],
+    [
+     "4 · Stage 1 · External API 5.14",
+     "FORMATS DECLARED",
+     "pass",
+     "Days, moments and the key declare date, date-time and uuid; the month has a pattern because no format exists for it.",
+     "contracts/shared-conventions.json:89 ; contracts/shared-conventions.json:804"
+    ],
+    [
+     "4 · Stage 1 · External API 5.15",
+     "MONEY & BIG NUMBERS",
+     "pass",
+     "Amounts are whole paise with INR. The largest allowed amount lies far below 2^53 and is tested.",
+     "apps/backend/tests/test_feat098_engine.py:365 ; contracts/shared-conventions.json:10"
+    ],
+    [
+     "4 · Stage 1 · External API 5.16",
+     "EXTENSIBLE ENUMS",
+     "partial",
+     "The kinds notForMe of a cell and of the payout label could grow and have no mark; the other lists of our answers have it.",
+     "contracts/schemas/portfolio-matrix.json:87 ; contracts/shared-conventions.json:20"
+    ],
+    [
+     "4 · Stage 1 · External API 5.17",
+     "REQUEST STRICTNESS",
+     "pass",
+     "An unknown field or query value answers 400 validationError with the name of the field.",
+     "contracts/shared-conventions.json:18 ; apps/backend/tests/test_feat242_generated_requests.py"
+    ],
+    [
+     "4 · Stage 1 · External API 5.18",
+     "POLYMORPHISM EXPLICIT",
+     "partial",
+     "The body of a payment has variants by its type. The rule lies in the text and the engine, not in a discriminator.",
+     "contracts/openapi.yaml:691 ; apps/backend/src/features/portfolio/limits.py"
+    ],
+    [
+     "4 · Stage 1 · External API 5.19",
+     "NULLABLE EXPLICIT",
+     "pass",
+     "A field that may be empty names null in its type; the comparison in the tests would stop an unnamed null.",
+     "contracts/schemas/bond-detail.json:19 ; apps/backend/tests/watchlist_help.py"
+    ],
+    [
+     "4 · Stage 1 · External API 5.20",
+     "ENUM OVER BOOLEAN",
+     "pass",
+     "The states of bond, month, cell and goal are lists of values; the truth value notForMe is a real yes or no.",
+     "contracts/schemas/portfolio-matrix.json:87 ; contracts/schemas/goal-detail.json:70"
+    ],
+    [
+     "4 · Stage 1 · External API 5.21",
+     "FIELD WITHOUT LIMIT OR EXAMPLE FAILS THE PULL REQUEST",
+     "open",
+     "Lint asks for the spelling, not for a limit, a description or an example at each field.",
+     "contracts/.spectral.yaml"
+    ],
+    [
+     "4 · Stage 1 · External API 6.1",
+     "ONE ERROR SHAPE",
+     "pass",
+     "One Problem form for all 17 operations.",
+     "contracts/schemas/problem.json"
+    ],
+    [
+     "4 · Stage 1 · External API 6.2",
+     "400 CONDITION",
+     "partial",
+     "Fourteen of the 17 need it listed or cannot give it; refreshBondFacts, archiveGoal and restoreGoal can give it and do not list it.",
+     "contracts/openapi.yaml:1641"
+    ],
+    [
+     "4 · Stage 1 · External API 6.3",
+     "401 CONDITION",
+     "pass",
+     "Each operation lists 401, given for a missing or wrong nonce.",
+     "apps/backend/tests/test_feat060_goal_list_and_form.py:291 ; contracts/openapi.yaml:340"
+    ],
+    [
+     "4 · Stage 1 · External API 6.5",
+     "404 CONDITION",
+     "pass",
+     "Each operation with an id lists 404 with its condition, tested for bond and goal.",
+     "apps/backend/tests/test_feat098_engine.py:406"
+    ],
+    [
+     "4 · Stage 1 · External API 6.6",
+     "409 CONDITION",
+     "partial",
+     "The 409 of Move, link, payment and goal names is tested. The 409 that refreshBondFacts, archiveGoal and restoreGoal declare was never given by a test.",
+     "apps/backend/tests/test_feat060_goal_list_and_form.py:165 ; docs/reviews/portfolio-goals/verification-report.json"
+    ],
+    [
+     "4 · Stage 1 · External API 6.8",
+     "ERROR EXAMPLE",
+     "pass",
+     "Every listed refusal of our operations has an example.",
+     "contracts/openapi.yaml:7868"
+    ],
+    [
+     "4 · Stage 1 · External API 6.9",
+     "NO INTERNALS",
+     "pass",
+     "Read in the examples: codes, short sentences and pointers only.",
+     "contracts/openapi.yaml:109"
+    ],
+    [
+     "4 · Stage 1 · External API 6.10",
+     "MACHINE-READABLE CODES",
+     "pass",
+     "The code comes from the list ErrorCode of the catalogue.",
+     "contracts/errors.json:8"
+    ],
+    [
+     "4 · Stage 1 · External API 6.12",
+     "NO SUCCESS-ONLY OPERATION",
+     "pass",
+     "Every one of the 17 lists refusals.",
+     "contracts/openapi.yaml:141"
+    ],
+    [
+     "4 · Stage 1 · External API 6.13",
+     "PROBLEM CONTENT TYPE",
+     "pass",
+     "The lint rule asks for it at every refusal, 0 errors.",
+     "contracts/.spectral.yaml:7"
+    ],
+    [
+     "4 · Stage 1 · External API 6.15",
+     "VALIDATION ERROR LIST",
+     "pass",
+     "adapted: 400 for a wrong form and 422 for a rule, both with errors[] and pointers.",
+     "contracts/errors.json:21 ; apps/backend/tests/test_feat098_engine.py:188"
+    ],
+    [
+     "4 · Stage 1 · External API 6.16",
+     "CONCURRENCY ERRORS",
+     "partial",
+     "412 is listed and tested at updateGoal. 428 does not exist, because If-Match may be left out.",
+     "contracts/openapi.yaml:1064 ; apps/backend/tests/test_feat060_goal_list_and_form.py:275"
+    ],
+    [
+     "4 · Stage 1 · External API 6.17",
+     "SIZE & MEDIA ERRORS",
+     "partial",
+     "413 and 415 stand at each operation with a body, and 406 is general by exception EX-12. 413 and 415 are not given by a test for all of them.",
+     "contracts/openapi.yaml:8857 ; contracts/catalog.json:477 ; docs/reviews/portfolio-goals/verification-report.json"
+    ],
+    [
+     "4 · Stage 1 · External API 6.18",
+     "SERVER ERRORS",
+     "pass",
+     "500 is listed at every operation and 429 carries Retry-After.",
+     "contracts/openapi.yaml:83"
+    ],
+    [
+     "4 · Stage 1 · External API 6.20",
+     "IDEMPOTENCY ERRORS",
+     "pass",
+     "The same key with another body gives 422; two taps at the same moment wait and give one answer, so no 409 is needed.",
+     "apps/backend/tests/test_feat060_goal_list_and_form.py:191 ; apps/backend/tests/test_feat098_engine.py:421"
+    ],
+    [
+     "4 · Stage 1 · External API 7.1",
+     "AUTH SCHEME NAMED",
+     "pass",
+     "LoopbackNonce, an API key in the header X-DKBT-Nonce.",
+     "contracts/openapi.yaml:117"
+    ],
+    [
+     "4 · Stage 1 · External API 7.4",
+     "OBJECT-LEVEL RULE",
+     "n/a",
+     "One phone has one owner; there is no user A and user B.",
+     "contracts/catalog.json:23"
+    ],
+    [
+     "4 · Stage 1 · External API 7.6",
+     "NO SECRETS IN URL",
+     "pass",
+     "The nonce is taken from the header only.",
+     "contracts/openapi.yaml:879"
+    ],
+    [
+     "4 · Stage 1 · External API 7.7",
+     "AUTH VS PUBLIC LIST",
+     "pass",
+     "No operation of ours is public; each has its security entry.",
+     "contracts/openapi.yaml:50"
+    ],
+    [
+     "4 · Stage 1 · External API 7.10",
+     "FUNCTION-LEVEL RULE",
+     "n/a",
+     "There are no admin or staff operations; the owner is the only role.",
+     "design/security/roles.json"
+    ],
+    [
+     "4 · Stage 1 · External API 7.11",
+     "PROPERTY-LEVEL RULE",
+     "pass",
+     "Nothing is hidden by role, and the writes cannot name state, id or version because their bodies are closed.",
+     "contracts/.spectral.yaml:11 ; design/security/roles.json"
+    ],
+    [
+     "4 · Stage 1 · External API 7.12",
+     "SENSITIVE BUSINESS FLOWS",
+     "n/a",
+     "Move, payment and goal are written by the owner on the own phone; there is no sign-up, code or checkout to abuse.",
+     "contracts/catalog.json:23"
+    ],
+    [
+     "4 · Stage 1 · External API 7.15",
+     "NO GUESSABLE IDS",
+     "pass",
+     "The ids are ULIDs, no running numbers.",
+     "design/db/adr/0002-ulid-keys.json"
+    ],
+    [
+     "4 · Stage 1 · External API 8.4",
+     "PAGINATION CHOSEN",
+     "pass",
+     "Cursor, 100 rows when nothing is asked.",
+     "contracts/shared-conventions.json:14"
+    ],
+    [
+     "4 · Stage 1 · External API 8.5",
+     "IDEMPOTENCY KEY",
+     "pass",
+     "All writes need the key; the lint rule and tests for payment, goal, link and move hold it.",
+     "contracts/.spectral.yaml:8 ; apps/backend/tests/test_feat033_link_goal.py:62"
+    ],
+    [
+     "4 · Stage 1 · External API 8.9",
+     "PAYLOAD SIZE LIMIT",
+     "partial",
+     "64 KiB holds for every body and stands in the general text, not at each operation.",
+     "contracts/openapi.yaml:101"
+    ],
+    [
+     "4 · Stage 1 · External API 8.10",
+     "PAGE SIZE MAX",
+     "pass",
+     "The parameter limit has a default and a maximum; a larger value is refused.",
+     "contracts/openapi.yaml:411"
+    ],
+    [
+     "4 · Stage 1 · External API 8.11",
+     "IDEMPOTENCY KEY WINDOW",
+     "pass",
+     "A kept answer lives 24 hours and is given again word for word.",
+     "contracts/openapi.yaml:7923 ; apps/backend/tests/test_feat098_engine.py:413"
+    ],
+    [
+     "4 · Stage 1 · External API 8.13",
+     "CONDITIONAL REQUESTS",
+     "partial",
+     "If-Match works at updateGoal and updatePrefs. If-None-Match is not in the contract; inside the phone a read costs milliseconds.",
+     "contracts/openapi.yaml:19"
+    ],
+    [
+     "4 · Stage 1 · External API 9.5",
+     "SPEC DIFF STEP",
+     "pass",
+     "The diff against the last release is a step of contract-lint; oasdiff on d85a3d581 gave 64 changes, 58 breaking, all wanted.",
+     ".github/workflows/contract-lint.yml:157"
+    ],
+    [
+     "4 · Stage 1 · External API 9.6",
+     "CHANGELOG",
+     "pass",
+     "The log tells each version from 0.1.0 to 0.10.0.",
+     "contracts/CHANGELOG.md:5"
+    ],
+    [
+     "4 · Stage 1 · External API 9.9",
+     "INFO.VERSION IS SEMVER",
+     "pass",
+     "0.9 went to 0.10.0 with this change.",
+     "contracts/openapi.yaml:5"
+    ],
+    [
+     "4 · Stage 1 · External API 10.1",
+     "REQUEST EXAMPLES",
+     "pass",
+     "All six operations with a body have an example body; the others have none to show.",
+     "contracts/openapi.yaml:2453"
+    ],
+    [
+     "4 · Stage 1 · External API 10.2",
+     "SUCCESS EXAMPLES",
+     "pass",
+     "Each success answer of the 17 has an example.",
+     "contracts/openapi.yaml:5446"
+    ],
+    [
+     "4 · Stage 1 · External API 10.3",
+     "ERROR EXAMPLES",
+     "partial",
+     "Each listed refusal has an example except default. Named examples for an empty list, a null and the longest text are not there for the new operations.",
+     "contracts/openapi.yaml:3955"
+    ],
+    [
+     "4 · Stage 1 · External API 10.4",
+     "EXAMPLES VALIDATE",
+     "pass",
+     "293 examples, 0 differ.",
+     "tests/integration/test_contract_rules.py:75"
+    ],
+    [
+     "4 · Stage 1 · External API 10.6",
+     "CONTRACT TEST PLANNED",
+     "pass",
+     "The engine tests compare each answer with the contract, and they run at every pull request.",
+     "apps/backend/tests/watchlist_help.py ; .github/workflows/ci.yml"
+    ],
+    [
+     "4 · Stage 1 · External API 10.11",
+     "LINT 0 ERRORS",
+     "pass",
+     "Run again now: 0 errors and 2 warnings, the shared answers NotAcceptable and MethodNotAllowed, which exception EX-12 keeps with its reason.",
+     "contracts/.spectral.yaml ; contracts/catalog.json:477"
+    ],
+    [
+     "4 · Stage 1 · External API 10.14",
+     "FUZZ TEST PLANNED",
+     "pass",
+     "Made-up requests run in the engine tests and the attack scan ran over 29 operations with 114 rules and 0 findings.",
+     "apps/backend/tests/test_feat242_generated_requests.py ; docs/reviews/portfolio-goals/test-results.json"
+    ],
+    [
+     "4 · Stage 1 · External API 11.1",
+     "PATHS NAME RESOURCES",
+     "partial",
+     "Four action words at the end of a path are the recorded form for actions; the lint rule checks the spelling, not verbs.",
+     "contracts/.spectral.yaml:6"
+    ],
+    [
+     "4 · Stage 1 · External API 11.2",
+     "PARTIAL UPDATES USE PATCH",
+     "pass",
+     "The two partial changes are PATCH; no operation of ours is a PUT.",
+     "contracts/openapi.yaml:6669"
+    ],
+    [
+     "4 · Stage 1 · External API 11.3",
+     "GET ONLY READS",
+     "partial",
+     "The reads open the database only for reading. A test that repeats every GET and compares the stored state is not there.",
+     "apps/backend/src/features/portfolio/service.py:97"
+    ],
+    [
+     "4 · Stage 1 · External API 11.4",
+     "STATUS CODES MATCH THE OUTCOME",
+     "pass",
+     "Both creates give 201; nothing of ours is a background job or a delete.",
+     "apps/backend/src/features/portfolio/controller.py:48"
+    ],
+    [
+     "4 · Stage 1 · External API 11.5",
+     "CHANGING DATA PAGES BY PAGE TOKEN",
+     "pass",
+     "getBonds, getPayments and getGoals use a cursor, none an offset.",
+     "contracts/.spectral.yaml:9"
+    ],
+    [
+     "4 · Stage 1 · External API 11.6",
+     "RESOURCE IDS CANNOT BE GUESSED",
+     "partial",
+     "adapted: a ULID has 80 random bits, decision ADR-0002 of the database; the nonce guards the engine.",
+     "design/db/adr/0002-ulid-keys.json"
+    ],
+    [
+     "4 · Stage 1 · External API 11.8",
+     "INTEGERS ABOVE 2^53 TRAVEL AS STRINGS",
+     "n/a",
+     "No number of ours can pass 2^53: the highest amount is refused long before.",
+     "apps/backend/tests/test_feat098_engine.py:365"
+    ],
+    [
+     "4 · Stage 1 · External API 11.10",
+     "MOBILE SCREENS RECEIVE THE FIELDS THEY USE",
+     "open",
+     "No table says for each field of the new answers where the screen uses it.",
+     "design/frontend/screen-operations.json"
+    ],
+    [
+     "4 · Stage 1 · External API 11.14",
+     "EVERY OPERATION HAS A RATE LIMIT TIER",
+     "open",
+     "No operation names a rate tier, and no lint rule asks for it; getBondDetail, getPayments, linkGoal and others do not even list 429.",
+     "contracts/openapi.yaml:2453"
+    ],
+    [
+     "4 · Stage 1 · External API 11.15",
+     "EVERY RETRYABLE CREATE TAKES AN IDEMPOTENCY KEY",
+     "pass",
+     "Lint rule and planted mistake hold the key at every POST and PATCH.",
+     "contracts/.spectral.yaml:8 ; tests/integration/test_contract_rules.py:24"
+    ],
+    [
+     "4 · Stage 1 · External API 11.16",
+     "ONE NAMING STYLE ACROSS PATHS, FIELDS AND PARAMETERS",
+     "pass",
+     "Fields camelCase, paths kebab-case, 0 errors.",
+     "contracts/.spectral.yaml:6"
+    ],
+    [
+     "4 · Stage 2 · Internal Layers 2.1",
+     "DOWNWARD ONLY",
+     "pass",
+     "import-linter holds the order for portfolio and goals: 17 rules kept, 0 broken.",
+     "apps/backend/.importlinter.ini:9"
+    ],
+    [
+     "4 · Stage 2 · Internal Layers 2.2",
+     "NO SKIP-LAYER",
+     "pass",
+     "A rule of its own forbids a controller to import a repository.",
+     "apps/backend/.importlinter.ini:68"
+    ],
+    [
+     "4 · Stage 2 · Internal Layers 2.3",
+     "NO UPWARD IMPORTS",
+     "partial",
+     "No upward import. The services use the repository module itself, not an interface of it.",
+     "apps/backend/src/features/portfolio/service.py:124"
+    ],
+    [
+     "4 · Stage 2 · Internal Layers 2.6",
+     "NO CIRCULAR IMPORTS",
+     "pass",
+     "The rule on the order of the features forbids a circle too.",
+     "apps/backend/.importlinter.ini:59"
+    ],
+    [
+     "4 · Stage 2 · Internal Layers 2.8",
+     "ALL DOORS THROUGH SERVICES",
+     "pass",
+     "The job door stands in the same rule as the controllers and may not reach a repository.",
+     "apps/backend/.importlinter.ini:68"
+    ],
+    [
+     "4 · Stage 2 · Internal Layers 5.1",
+     "CONTROLLER JOB ONLY",
+     "partial",
+     "Five of the six doors of portfolio take, call and answer. refresh_bond_facts also holds a lock and looks for a kept answer.",
+     "apps/backend/src/features/portfolio/controller.py:29"
+    ],
+    [
+     "4 · Stage 2 · Internal Layers 5.2",
+     "NO BUSINESS RULES",
+     "pass",
+     "Read: no rule about a bond or a goal stands in the controllers of portfolio and goals.",
+     "apps/backend/src/features/goals/controller.py ; apps/backend/src/features/portfolio/controller.py"
+    ],
+    [
+     "4 · Stage 2 · Internal Layers 5.3",
+     "NO DATABASE ACCESS",
+     "pass",
+     "sqlite3 is allowed only in the shared database part and the repositories.",
+     "apps/backend/.importlinter.ini:186"
+    ],
+    [
+     "4 · Stage 2 · Internal Layers 5.4",
+     "NO SIDE EFFECTS",
+     "pass",
+     "Read: the controllers write no file and send nothing.",
+     "apps/backend/src/features/goals/controller.py"
+    ],
+    [
+     "4 · Stage 2 · Internal Layers 5.5",
+     "VALIDATED AT THE DOOR",
+     "pass",
+     "Body and query are checked against the contract before the door is called; the door reads them from there.",
+     "apps/backend/src/features/portfolio/controller.py:46 ; contracts/openapi.yaml"
+    ],
+    [
+     "4 · Stage 2 · Internal Layers 5.6",
+     "NO HTTP OBJECTS DOWNWARD",
+     "pass",
+     "A rule forbids flask and werkzeug below the controller.",
+     "apps/backend/.importlinter.ini:133"
+    ],
+    [
+     "4 · Stage 2 · Internal Layers 5.7",
+     "ONE SERVICE CALL",
+     "partial",
+     "All but refreshBondFacts, which calls two: the websites first, the answer after them, so that no write waits for a website.",
+     "apps/backend/src/features/portfolio/controller.py:28"
+    ],
+    [
+     "4 · Stage 2 · Internal Layers 5.8",
+     "ERROR MAPPING DOCUMENTED",
+     "pass",
+     "The table of exceptions and codes stands in the layer contract.",
+     "contracts/layer_contract.json:27"
+    ],
+    [
+     "4 · Stage 2 · Internal Layers 5.10",
+     "DTO MAPPING AT THE EDGE",
+     "pass",
+     "The bodies are built in schemas.py and called from the controller; a missing field of updateGoal stays as it is, tested.",
+     "apps/backend/src/features/portfolio/schemas.py ; apps/backend/tests/test_feat060_goal_list_and_form.py:218"
+    ],
+    [
+     "4 · Stage 2 · Internal Layers 5.11",
+     "CALLER PASSED AS VALUE",
+     "n/a",
+     "There is one caller, the app of the owner; the service needs no caller.",
+     "design/security/roles.json"
+    ],
+    [
+     "4 · Stage 2 · Internal Layers 6.1",
+     "RULES LIVE HERE",
+     "pass",
+     "adapted: the rules lie in rules.py, limits.py, money.py and plan.py, which only the service uses; the last guard of some rules is the database.",
+     "apps/backend/src/features/portfolio/limits.py ; apps/backend/src/features/goals/rules.py"
+    ],
+    [
+     "4 · Stage 2 · Internal Layers 6.2",
+     "NO HTTP IMPORTS",
+     "pass",
+     "Held by the same rule as 6:5.6.",
+     "apps/backend/.importlinter.ini:133"
+    ],
+    [
+     "4 · Stage 2 · Internal Layers 6.3",
+     "NO SQL",
+     "pass",
+     "Searched: no statement stands in the two services; they call the repository.",
+     "apps/backend/src/features/portfolio/service.py ; apps/backend/.importlinter.ini:186"
+    ],
+    [
+     "4 · Stage 2 · Internal Layers 6.4",
+     "UNIT-TESTABLE",
+     "pass",
+     "The rules are tested without server and database; the services are tested without a server on a small real database.",
+     "apps/backend/tests/test_feat033_plan.py ; apps/backend/tests/test_feat033_services.py"
+    ],
+    [
+     "4 · Stage 2 · Internal Layers 6.5",
+     "ONE RESPONSIBILITY",
+     "pass",
+     "PortfolioService holds bought bonds and payments, the goals service the goals.",
+     "apps/backend/src/features/goals/service.py ; apps/backend/src/features/portfolio/service.py:64"
+    ],
+    [
+     "4 · Stage 2 · Internal Layers 6.6",
+     "NO HTTP FORMATTING",
+     "pass",
+     "The services raise named exceptions; the status 201 is set in the controller.",
+     "apps/backend/src/features/portfolio/controller.py:48"
+    ],
+    [
+     "4 · Stage 2 · Internal Layers 6.7",
+     "TRANSACTIONS COORDINATED",
+     "pass",
+     "The Move joins holding, goal, payments and log in one transaction that the service opens.",
+     "apps/backend/src/shared/db/__init__.py:107 ; apps/backend/tests/test_feat033_move_bond.py:393"
+    ],
+    [
+     "4 · Stage 2 · Internal Layers 6.8",
+     "METHOD CONTRACT WRITTEN",
+     "partial",
+     "The methods have their records in the layer contract. The text of move_bond is old: stored payout schedule, limitOverride, no credit day and no payouts.",
+     "contracts/layer_contract.json:384"
+    ],
+    [
+     "4 · Stage 2 · Internal Layers 6.9",
+     "DOMAIN EXCEPTIONS CATALOG",
+     "pass",
+     "NotFound, ValidationFailed and the others have one code each.",
+     "contracts/layer_contract.json:339"
+    ],
+    [
+     "4 · Stage 2 · Internal Layers 6.10",
+     "NOT-FOUND RULE",
+     "pass",
+     "A get of a service raises NotFound; the repository gives None and the service decides.",
+     "apps/backend/src/features/portfolio/service.py:126"
+    ],
+    [
+     "4 · Stage 2 · Internal Layers 6.11",
+     "NO CROSS-DOMAIN REPOSITORY",
+     "pass",
+     "A rule for each feature forbids the repository of another one.",
+     "apps/backend/.importlinter.ini:264"
+    ],
+    [
+     "4 · Stage 2 · Internal Layers 6.12",
+     "SIDE EFFECTS AFTER COMMIT",
+     "pass",
+     "The cleaning of the log of the database runs after the commit; no message leaves the phone.",
+     "apps/backend/src/shared/db/__init__.py:147"
+    ],
+    [
+     "4 · Stage 2 · Internal Layers 6.13",
+     "CLOCK AND IDS INJECTED",
+     "partial",
+     "The rules get today as a value. The services read the clock from one shared place that the tests replace; it is not handed in.",
+     "apps/backend/src/features/portfolio/service.py:80"
+    ],
+    [
+     "4 · Stage 2 · Internal Layers 6.14",
+     "IDEMPOTENT COMMANDS",
+     "pass",
+     "The same key moves, links and pays once.",
+     "apps/backend/tests/test_feat033_move_bond.py:375"
+    ],
+    [
+     "4 · Stage 2 · Internal Layers 7.1",
+     "ONLY DATABASE DOOR",
+     "pass",
+     "As 6:5.3, kept by import-linter.",
+     "apps/backend/.importlinter.ini:186"
+    ],
+    [
+     "4 · Stage 2 · Internal Layers 7.2",
+     "NO HTTP KNOWLEDGE",
+     "pass",
+     "As 6:5.6, which names repositories too.",
+     "apps/backend/.importlinter.ini:133"
+    ],
+    [
+     "4 · Stage 2 · Internal Layers 7.3",
+     "RETURNS DOMAIN OBJECTS",
+     "pass",
+     "The repositories give Holding, payment and goal objects of the feature.",
+     "apps/backend/src/features/portfolio/repository.py ; apps/backend/tests/test_feat033_stores.py:79"
+    ],
+    [
+     "4 · Stage 2 · Internal Layers 7.4",
+     "NO BUSINESS RULES",
+     "pass",
+     "Read: the repository of portfolio leaves limit, one bond per company and the brokers to the database and decides nothing.",
+     "apps/backend/src/features/portfolio/repository.py:153"
+    ],
+    [
+     "4 · Stage 2 · Internal Layers 7.5",
+     "TABLES LISTED",
+     "partial",
+     "The old list of tables in the layer contract is marked retired; the living list is the database design with its migrations.",
+     "contracts/layer_contract.json:1759 ; design/db/dictionary.json"
+    ],
+    [
+     "4 · Stage 2 · Internal Layers 7.6",
+     "NAMED BY INTENT",
+     "pass",
+     "Names as watched_bond and payments say what comes back.",
+     "apps/backend/src/features/portfolio/repository.py"
+    ],
+    [
+     "4 · Stage 2 · Internal Layers 7.7",
+     "NO SECOND DATA PATH",
+     "pass",
+     "Only the repositories and the shared database part may open sqlite3.",
+     "apps/backend/.importlinter.ini:186"
+    ],
+    [
+     "4 · Stage 2 · Internal Layers 7.8",
+     "INTERFACE PER REPOSITORY",
+     "open",
+     "There is no interface; the service imports the repository module. Nothing in the project gives this as a written exception that I found.",
+     "apps/backend/src/features/portfolio/service.py:124"
+    ],
+    [
+     "4 · Stage 2 · Internal Layers 7.9",
+     "DRIVER ERRORS TRANSLATED",
+     "pass",
+     "A refusal of the database becomes a named answer and not a 500.",
+     "apps/backend/tests/test_feat098_engine.py:355"
+    ],
+    [
+     "4 · Stage 2 · Internal Layers 7.10",
+     "NO COMMIT INSIDE",
+     "pass",
+     "Each function runs inside the transaction of the caller.",
+     "apps/backend/src/features/goals/repository.py:1"
+    ],
+    [
+     "4 · Stage 2 · Internal Layers 7.11",
+     "BOUNDED QUERIES",
+     "partial",
+     "The answer pages, but the repository reads all bought bonds, because the totals need them. 1,000 bonds answer within a second.",
+     "apps/backend/tests/test_feat088_speed.py ; apps/backend/src/features/portfolio/service.py:78"
+    ],
+    [
+     "4 · Stage 2 · Internal Layers 7.12",
+     "FULLY LOADED RESULTS",
+     "pass",
+     "The objects are plain values made while the read is open.",
+     "apps/backend/src/features/portfolio/repository.py"
+    ],
+    [
+     "4 · Stage 2 · Internal Layers 8.5",
+     "LOGGED ONCE",
+     "pass",
+     "The services of our features write no log line of an error; the edge does.",
+     "apps/backend/src/features/portfolio/service.py ; contracts/layer_contract.json:27"
+    ],
+    [
+     "4 · Stage 2 · Internal Layers 9.1",
+     "SERVICE UNIT TESTS PLANNED",
+     "partial",
+     "The rules have such tests. The tests of the services use a real small database in place of a stand-in.",
+     "apps/backend/tests/test_feat033_states.py ; apps/backend/tests/test_feat033_services.py"
+    ],
+    [
+     "4 · Stage 2 · Internal Layers 9.2",
+     "CONTROLLER TESTS PLANNED",
+     "pass",
+     "Good input, wrong form, wrong rule and the refusals go through the real doors.",
+     "apps/backend/tests/test_feat098_engine.py:188 ; apps/backend/tests/test_feat060_goal_list_and_form.py:152"
+    ],
+    [
+     "4 · Stage 2 · Internal Layers 9.3",
+     "REPOSITORY TESTS PLANNED",
+     "pass",
+     "The stores have their own file with a new database for each test.",
+     "apps/backend/tests/test_feat033_stores.py"
+    ],
+    [
+     "4 · Stage 2 · Internal Layers 9.5",
+     "NO SHORTCUT TESTS",
+     "partial",
+     "Tests of a door look into the database to prove what was stored; they never write there in place of the engine for the thing under test.",
+     "apps/backend/tests/test_feat033_move_bond.py ; apps/backend/tests/move_help.py"
+    ],
+    [
+     "4 · Stage 2 · Internal Layers 9.8",
+     "ERROR MAPPING TESTS PLANNED",
+     "pass",
+     "One test walks over the refusals of our operations and compares code and status with the contract.",
+     "apps/backend/tests/test_feat033_contract_answers.py"
+    ],
+    [
+     "4 · Stage 2 · Internal Layers 9.9",
+     "ROLLBACK TEST PLANNED",
+     "pass",
+     "A stop after each statement of Move, link and payment leaves all or nothing.",
+     "apps/backend/tests/test_feat033_link_goal.py:72 ; apps/backend/tests/test_feat098_engine.py:469"
+    ],
+    [
+     "4 · Stage 2 · Internal Layers 9.10",
+     "DTO MAPPING TESTS PLANNED",
+     "pass",
+     "Requests and answers are compared with the contract at every call of the tests.",
+     "apps/backend/tests/watchlist_help.py"
+    ],
+    [
+     "4 · Stage 2 · Internal Layers 10.1",
+     "BUSINESS RULES AND QUERIES LIVE BELOW THE CONTROLLER",
+     "pass",
+     "The import rule stops the build; it runs in ci.yml.",
+     "apps/backend/.importlinter.ini:68 ; .github/workflows/ci.yml"
+    ],
+    [
+     "4 · Stage 2 · Internal Layers 10.2",
+     "EVERY SERVICE METHOD ADDS A RULE OR IS A LISTED CRUD EXCEPTION",
+     "partial",
+     "Each method works something out. A line by a reviewer for each method is not there.",
+     "apps/backend/src/features/portfolio/service.py"
+    ],
+    [
+     "4 · Stage 2 · Internal Layers 10.3",
+     "EVERY SERVICE OWNS ONE DOMAIN AREA",
+     "pass",
+     "The order of the features lets portfolio use only the public doors of those below.",
+     "apps/backend/.importlinter.ini:59"
+    ],
+    [
+     "4 · Stage 2 · Internal Layers 10.4",
+     "REPOSITORIES RETURN DOMAIN OBJECTS",
+     "partial",
+     "True when read. No rule stops a repository that gives back an open session or cursor.",
+     "apps/backend/src/features/goals/repository.py"
+    ],
+    [
+     "4 · Stage 2 · Internal Layers 10.5",
+     "EVERY CAUGHT ERROR IS HANDLED OR RAISED AGAIN",
+     "pass",
+     "The rules of the linter refuse an empty except; the lint is green.",
+     "tests/integration/test_code_rules.py:40"
+    ],
+    [
+     "4 · Stage 2 · Internal Layers 10.6",
+     "CLIENTS RECEIVE CATALOG ERRORS ONLY",
+     "pass",
+     "A forced refusal of the database gives the answer of the catalogue.",
+     "apps/backend/tests/test_feat098_engine.py:355"
+    ],
+    [
+     "4 · Stage 2 · Internal Layers 10.7",
+     "TRANSACTIONS OPEN IN THE SERVICE",
+     "partial",
+     "The service opens the transaction, except that the keeper of repeated taps joins it around the door. No architecture test for it was found.",
+     "apps/backend/src/features/portfolio/controller.py:22"
+    ],
+    [
+     "4 · Stage 2 · Internal Layers 10.8",
+     "EACH SERVICE READS ITS OWN DOMAIN'S REPOSITORIES",
+     "pass",
+     "Seven rules, one for each feature.",
+     "apps/backend/.importlinter.ini:285"
+    ],
+    [
+     "4 · Stage 2 · Internal Layers 10.9",
+     "LIST QUERIES LOAD RELATIONS IN A FIXED NUMBER OF QUERIES",
+     "pass",
+     "The payments of many bonds come in one read, and a test counts the statements.",
+     "apps/backend/tests/test_feat033_stores.py:108"
+    ],
+    [
+     "4 · Stage 2 · Internal Layers 10.10",
+     "EACH ERROR IS LOGGED ONCE",
+     "partial",
+     "Tests read the log for private values. None raises one error and counts exactly one line.",
+     "apps/backend/tests/test_feat098_engine.py:497"
+    ],
+    [
+     "4 · Stage 6 · Component 2.2",
+     "COMPONENT LIST",
+     "pass",
+     "The inventory has the new parts with purpose, pages and file, for example the copy sign E23 and the old payouts F22.",
+     "docs/planning/component-inventory.json:100 ; docs/planning/component-inventory.json:182"
+    ],
+    [
+     "4 · Stage 6 · Component 2.4",
+     "DOCS ROW",
+     "open",
+     "No part has a props table: the home of the tables still says pending-build, and building has begun.",
+     "design/frontend/components_contract.json:20"
+    ],
+    [
+     "4 · Stage 6 · Component 2.5",
+     "PAGE-LOCAL MARKED",
+     "pass",
+     "The parts of one page are marked page-specific, for example F22.",
+     "docs/planning/component-inventory.json:161"
+    ],
+    [
+     "4 · Stage 6 · Component 2.7",
+     "TIER AND OWNER",
+     "pass",
+     "Each row has size and owner.",
+     "docs/planning/component-inventory.json:76"
+    ],
+    [
+     "4 · Stage 6 · Component 2.8",
+     "STATUS",
+     "pass",
+     "Each row has one state; E23 is stable and the old avatar names its replacement.",
+     "docs/planning/component-inventory.json:76"
+    ],
+    [
+     "4 · Stage 6 · Component 2.9",
+     "DESIGN LINK",
+     "pass",
+     "Each row links to the locked design; F22 to the folder of the portfolio page.",
+     "docs/planning/component-inventory.json:161"
+    ],
+    [
+     "4 · Stage 6 · Component 2.10",
+     "NO DUPLICATES",
+     "partial",
+     "CopyTag replaced the separate copy signs. company_name.dart, isin_tag.dart and copy_text.dart still stand beside it for the Watchlist.",
+     "apps/frontend/lib/core/widgets/copy_tag.dart ; apps/frontend/lib/core/widgets/isin_tag.dart"
+    ],
+    [
+     "4 · Stage 6 · Component 5.1",
+     "PROP TABLE COMPLETE",
+     "open",
+     "No table of props exists for CopyTag or any other part, see 10:2.4.",
+     "design/frontend/components_contract.json:37"
+    ],
+    [
+     "4 · Stage 6 · Component 5.2",
+     "PROP COUNT CAP",
+     "open",
+     "The cap is 8. AppFrame has 11 props and AppTextField 22; both were over it before, and nothing checks the number.",
+     "design/frontend/components_contract.json:26 ; apps/frontend/lib/core/widgets/app_text_field.dart"
+    ],
+    [
+     "4 · Stage 6 · Component 5.3",
+     "REQUIRED ENFORCED",
+     "pass",
+     "CopyTag takes company and ISIN as needed values; the analyzer stops a call without them.",
+     "apps/frontend/lib/core/widgets/copy_tag.dart:17 ; apps/frontend/analysis_options.yaml"
+    ],
+    [
+     "4 · Stage 6 · Component 5.4",
+     "NO HIDDEN STATE",
+     "open",
+     "CopyTag reads toastProvider itself, which the component contract forbids for a shared part.",
+     "apps/frontend/lib/core/widgets/copy_tag.dart:47 ; design/frontend/components_contract.json:25"
+    ],
+    [
+     "4 · Stage 6 · Component 5.5",
+     "EVENTS LISTED",
+     "open",
+     "No list of the events of each part exists.",
+     "design/frontend/components_contract.json:44"
+    ],
+    [
+     "4 · Stage 6 · Component 5.6",
+     "ONE NAMING STYLE",
+     "pass",
+     "The names follow Dart, checked by the linter; isDim and isName as the other parts.",
+     "apps/frontend/lib/core/widgets/copy_tag.dart:37"
+    ],
+    [
+     "4 · Stage 6 · Component 5.7",
+     "VARIANT ENUM",
+     "partial",
+     "The size is one list, NameSize. isName and isDim are two truth values, but they can stand together.",
+     "apps/frontend/lib/core/widgets/copy_tag.dart:12"
+    ],
+    [
+     "4 · Stage 6 · Component 5.8",
+     "CONTROLLED PAIR",
+     "pass",
+     "The amount, day and choice fields of payment and goal take a value and give the change back; the draft holds the value once.",
+     "apps/frontend/lib/features/portfolio/presentation/state/payment_draft.dart ; apps/frontend/lib/features/goals/presentation/widgets/goal_fields.dart"
+    ],
+    [
+     "4 · Stage 6 · Component 5.9",
+     "NULLABILITY EXPLICIT",
+     "partial",
+     "Dart says at each value whether it may be null; what a null shows is not written in a table.",
+     "apps/frontend/lib/core/widgets/copy_tag.dart"
+    ],
+    [
+     "4 · Stage 6 · Component 5.10",
+     "VIEW MODEL, NOT DOMAIN OBJECT",
+     "partial",
+     "Shared parts take texts. The parts of the portfolio page take the bond object of the app, not the answer of the engine.",
+     "apps/frontend/lib/features/portfolio/presentation/widgets/bond_view.dart ; apps/frontend/lib/features/portfolio/domain/entities/held_bond.dart"
+    ],
+    [
+     "4 · Stage 6 · Component 5.11",
+     "SLOTS TYPED",
+     "open",
+     "The slots of AppFrame and the sheets are widgets, but no table says what they take.",
+     "apps/frontend/lib/core/widgets/app_frame.dart"
+    ],
+    [
+     "4 · Stage 6 · Component 5.12",
+     "NO RAW HTML OR SCRIPT PROPS",
+     "pass",
+     "All words are shown by Text; no part shows HTML.",
+     "apps/frontend/lib/core/widgets/copy_tag.dart:78"
+    ],
+    [
+     "4 · Stage 6 · Component 5.13",
+     "IDENTITY KEY",
+     "pass",
+     "Every part takes a key through super.key.",
+     "apps/frontend/lib/core/widgets/copy_tag.dart:22"
+    ],
+    [
+     "4 · Stage 6 · Component 5.14",
+     "UNITS AND FORMATS",
+     "pass",
+     "Sizes come from AppSpace and AppSize; amounts are written with Indian commas before they reach the part.",
+     "apps/frontend/lib/core/widgets/indian_commas.dart ; apps/frontend/lib/core/widgets/copy_tag.dart:71"
+    ],
+    [
+     "4 · Stage 6 · Component 6.1",
+     "A11Y RULE MET",
+     "partial",
+     "The copy sign has a name that is tested. Its keyboard path is not written and not tested.",
+     "apps/frontend/test/core/widgets/feat033_copy_tag_test.dart:151"
+    ],
+    [
+     "4 · Stage 6 · Component 6.2",
+     "TOKENS ONLY",
+     "partial",
+     "Colours and spaces come from the theme; the copy tag still has 3, 6 and 19 as plain numbers.",
+     "apps/frontend/lib/core/widgets/copy_tag.dart:72 ; apps/frontend/lib/core/widgets/copy_tag.dart:93"
+    ],
+    [
+     "4 · Stage 6 · Component 6.3",
+     "EMPTY, LOADING, ERROR",
+     "pass",
+     "The inventory has a column of states for each part, with loading, empty and error where they occur.",
+     "docs/planning/component-inventory.json:76"
+    ],
+    [
+     "4 · Stage 6 · Component 6.4",
+     "NO DATA FETCHING",
+     "pass",
+     "The import rules of the app keep the client of the engine out of the shared parts; their tests are green.",
+     "tests/integration/test_app_import_rules.py:35"
+    ],
+    [
+     "4 · Stage 6 · Component 6.7",
+     "STATE MATRIX",
+     "partial",
+     "default, pressed, focused and dim stand in the inventory for the copy sign. hover and selected do not, a phone has no hover.",
+     "docs/planning/component-inventory.json:100"
+    ],
+    [
+     "4 · Stage 6 · Component 6.8",
+     "ERROR SHOWN, NOT SWALLOWED",
+     "pass",
+     "The refusal of the engine stands at the field it belongs to, in payment and goal form.",
+     "apps/frontend/test/features/portfolio/feat098_refusals_test.dart"
+    ],
+    [
+     "4 · Stage 6 · Component 6.9",
+     "ERROR FALLBACK",
+     "partial",
+     "A fault in drawing is written to the log of the app. There is no own fallback picture (ErrorWidget.builder).",
+     "apps/frontend/lib/core/storage/shell_log.dart:173"
+    ],
+    [
+     "4 · Stage 6 · Component 6.10",
+     "OVERFLOW AND LONG TEXT",
+     "pass",
+     "Long names wrap; tested in the goals and in the questions.",
+     "apps/frontend/test/features/goals/feat060_goal_names_test.dart ; apps/frontend/test/features/portfolio/feat033_name_in_question_test.dart"
+    ],
+    [
+     "4 · Stage 6 · Component 6.11",
+     "RESPONSIVE RULE",
+     "n/a",
+     "The app is for phones in one column; there is no second layout. Small phones are tested under 10:7.5.",
+     "apps/frontend/test/features/portfolio/feat092_phones_test.dart"
+    ],
+    [
+     "4 · Stage 6 · Component 6.12",
+     "PERFORMANCE RULE",
+     "pass",
+     "Const is asked for by the linter and the lists build their rows when they are seen.",
+     "apps/frontend/analysis_options.yaml ; apps/frontend/lib/features/portfolio/presentation/widgets/bond_view.dart"
+    ],
+    [
+     "4 · Stage 6 · Component 7.1",
+     "TOUCH TARGET SIZE",
+     "pass",
+     "The sign is AppSize.touch wide and high; the guideline of 48 is tested on the phones of portfolio and goals.",
+     "apps/frontend/test/features/portfolio/feat092_phones_test.dart:17 ; apps/frontend/lib/core/widgets/copy_tag.dart:100"
+    ],
+    [
+     "4 · Stage 6 · Component 7.2",
+     "CONTRAST",
+     "pass",
+     "The contrast of both page groups has its own tests in the one theme the app has.",
+     "apps/frontend/test/features/portfolio/feat092_contrast_test.dart ; apps/frontend/test/features/goals/feat060_contrast_test.dart"
+    ],
+    [
+     "4 · Stage 6 · Component 7.3",
+     "FOCUS VISIBLE AND ORDERED",
+     "partial",
+     "The app has a focus ring. The order of the focus on the new pages is not proven by a test I found.",
+     "apps/frontend/lib/core/widgets/focus_ring.dart"
+    ],
+    [
+     "4 · Stage 6 · Component 7.4",
+     "SCREEN READER ROLE AND STATE",
+     "pass",
+     "The name and the role of each button are tested with the label guideline. Listening with TalkBack was taken out of the plan by the Developer.",
+     "apps/frontend/test/core/widgets/feat033_copy_tag_test.dart:151 ; docs/reviews/requirements/change-talkback-retired-20261228.json"
+    ],
+    [
+     "4 · Stage 6 · Component 7.5",
+     "TEXT SCALING",
+     "pass",
+     "The holdings, the names in a question and the goal pages are drawn with letters of 200 %.",
+     "apps/frontend/test/features/portfolio/feat089_holdings_test.dart:91 ; apps/frontend/test/features/portfolio/feat033_name_in_question_test.dart:34"
+    ],
+    [
+     "4 · Stage 6 · Component 7.6",
+     "REDUCED MOTION",
+     "pass",
+     "The bars and the form of the goals ask for the setting before they move.",
+     "apps/frontend/lib/features/goals/presentation/widgets/goal_bars.dart:191"
+    ],
+    [
+     "4 · Stage 6 · Component 7.7",
+     "NOT COLOUR ALONE",
+     "pass",
+     "Each state of a bond and a goal is written as a word beside its colour.",
+     "docs/reviews/portfolio-goals/verification-elements.json ; apps/frontend/test/features/portfolio/feat089_holdings_test.dart"
+    ],
+    [
+     "4 · Stage 6 · Component 7.9",
+     "DARK THEME",
+     "n/a",
+     "The app has one light theme, Nordic Mist; the others are parked by the Developer.",
+     "AGENTS.md:196 ; design/frontend/themes.json"
+    ],
+    [
+     "4 · Stage 6 · Component 8.1",
+     "WIDGET TESTS PLANNED",
+     "partial",
+     "Copy sign, frame, lock and start page have their tests. The copy sign needs the toast state around it, see 10:5.4.",
+     "apps/frontend/test/core/widgets/feat033_copy_tag_test.dart"
+    ],
+    [
+     "4 · Stage 6 · Component 8.2",
+     "GOLDEN TESTS PLANNED",
+     "partial",
+     "Pictures exist for the pages of Portfolio, Goals and the Move, not for each shared part alone.",
+     "apps/frontend/test/features/portfolio/feat088_portfolio_pictures_test.dart ; apps/frontend/test/features/goals/feat060_goal_pictures_test.dart"
+    ],
+    [
+     "4 · Stage 6 · Component 8.3",
+     "PROPS TABLE IN DOCS HOME",
+     "open",
+     "No props table exists, see 10:2.4.",
+     "design/frontend/components_contract.json:20"
+    ],
+    [
+     "4 · Stage 6 · Component 8.4",
+     "USAGE EXAMPLE",
+     "open",
+     "No written example of use for a part.",
+     "design/frontend/components_contract.json:57"
+    ],
+    [
+     "4 · Stage 6 · Component 8.6",
+     "A11Y CHECKS PLANNED",
+     "pass",
+     "meetsGuideline runs for the pages of Portfolio and Goals and for the copy sign.",
+     "apps/frontend/test/features/goals/feat060_goal_pages_test.dart:693"
+    ],
+    [
+     "4 · Stage 6 · Component 8.7",
+     "INTERACTION TESTS PLANNED",
+     "pass",
+     "Taps, typing and refusals of payment and goal are played in tests.",
+     "apps/frontend/test/features/portfolio/feat106_payment_parts_test.dart ; apps/frontend/test/features/goals/feat070_goal_cases_test.dart"
+    ],
+    [
+     "4 · Stage 6 · Component 8.8",
+     "STATE AND THEME GOLDENS PLANNED",
+     "partial",
+     "adapted: the key states have pictures; no dark theme and no right-to-left, decision ADR-0044. A picture with letters of 200 % was not found.",
+     "docs/adr/0044-no-right-to-left.json ; apps/frontend/test/features/portfolio/feat088_portfolio_pictures_test.dart"
+    ],
+    [
+     "4 · Stage 6 · Component 9.1",
+     "VARIANTS ARE ONE ENUM PROP",
+     "partial",
+     "As 10:5.7; the props tables that the review would tick are missing.",
+     "apps/frontend/lib/core/widgets/copy_tag.dart:12"
+    ],
+    [
+     "4 · Stage 6 · Component 9.2",
+     "EVERY COMPONENT HAS AT MOST 9 PROPS AND 1 JOB",
+     "open",
+     "AppFrame has 11 and AppTextField 22 props.",
+     "apps/frontend/lib/core/widgets/app_frame.dart ; apps/frontend/lib/core/widgets/app_text_field.dart"
+    ],
+    [
+     "4 · Stage 6 · Component 9.3",
+     "SHARED COMPONENTS RECEIVE DATA THROUGH PROPS",
+     "open",
+     "CopyTag reads the toast state, and no test forbids it. The client of the engine is forbidden.",
+     "apps/frontend/lib/core/widgets/copy_tag.dart:47 ; tests/integration/test_app_import_rules.py"
+    ],
+    [
+     "4 · Stage 6 · Component 9.4",
+     "PROPS PASS THROUGH AT MOST 2 LAYERS",
+     "open",
+     "Nobody has counted the layers a value passes through.",
+     "design/frontend/components_contract.json"
+    ],
+    [
+     "4 · Stage 6 · Component 9.5",
+     "COMPONENTS USE TOKENS AND TEXT KEYS",
+     "partial",
+     "All words come from the text file. Single numbers stand in copy_tag.dart and no lint rule stops them.",
+     "apps/frontend/lib/core/widgets/copy_tag.dart:53"
+    ],
+    [
+     "4 · Stage 6 · Component 9.6",
+     "EVERY COMPONENT HAS LOADING, EMPTY AND ERROR STATES",
+     "pass",
+     "Portfolio, goal list and goal page have loading, empty and error, each with a test.",
+     "apps/frontend/test/features/goals/feat060_goal_pages_test.dart ; docs/reviews/portfolio-goals/verification-elements.json"
+    ],
+    [
+     "4 · Stage 6 · Component 9.7",
+     "EVERY ICON BUTTON HAS AN ACCESSIBLE NAME",
+     "pass",
+     "The guideline for labelled tap targets is tested for the copy sign and the pages.",
+     "apps/frontend/lib/core/widgets/copy_tag.dart:91 ; apps/frontend/test/core/widgets/feat033_copy_tag_test.dart:151"
+    ],
+    [
+     "4 · Stage 6 · Component 9.8",
+     "EVERY TAP TARGET MEETS THE MINIMUM SIZE",
+     "pass",
+     "48 by 48, tested with the Android guideline.",
+     "apps/frontend/test/features/portfolio/feat092_phones_test.dart:17"
+    ],
+    [
+     "4 · Stage 6 · Component 9.9",
+     "LAYOUTS HOLD AT 200 % TEXT SIZE",
+     "partial",
+     "The layouts hold in tests at 200 %; there is no picture at that size.",
+     "apps/frontend/test/features/portfolio/feat089_holdings_test.dart:91"
+    ],
+    [
+     "4 · Stage 6 · Component 9.11",
+     "PROPS TABLES MATCH THE CODE",
+     "open",
+     "There are no tables to compare with the code.",
+     "design/frontend/components_contract.json:20"
+    ],
+    [
+     "4 · Stage 6 · Component 9.12",
+     "EVERY CHANGED REFERENCE IMAGE HAS A NAMED REVIEWER",
+     "open",
+     "The pictures of these pages changed. A named reader of each picture is still to come, at Stop 1 and in the audit.",
+     "docs/reviews/portfolio-goals/open-points.json"
+    ],
+    [
+     "4 · Stage 6 · Component 9.15",
+     "COMPONENT DATA IS IMMUTABLE AND FLOWS ONE WAY",
+     "pass",
+     "All fields of the objects and parts are final; changes go back through the state of the page.",
+     "apps/frontend/lib/features/portfolio/domain/entities/held_bond.dart:36 ; apps/frontend/lib/core/widgets/copy_tag.dart:33"
+    ],
+    [
+     "5 · Governance & Evolution 2.8",
+     "CONSUMER IMPACT CHECK",
+     "pass",
+     "The one consumer is the app; its client was made again in the same change.",
+     "contracts/catalog.json:21 ; apps/frontend/lib/core/network/generated/engine_api.dart"
+    ],
+    [
+     "5 · Governance & Evolution 4.1",
+     "CHANGELOG",
+     "pass",
+     "0.10.0 has its entry.",
+     "contracts/CHANGELOG.md:5"
+    ],
+    [
+     "5 · Governance & Evolution 6.4",
+     "EVERY LIVE OPERATION IS IN THE CATALOG",
+     "partial",
+     "The routes of the engine are compared with the contract. The monthly comparison with the catalogue is a job after the release.",
+     "apps/backend/src/features/portfolio/controller.py:7 ; contracts/catalog.json"
+    ],
+    [
+     "5 · Governance & Evolution 6.5",
+     "EVERY BREAKING CHANGE HAS A NEW MAJOR VERSION AND A CONSUMER NOTICE",
+     "partial",
+     "adapted: before 1.0.0 the middle number rises, and the only consumer comes in the same package.",
+     "contracts/shared-conventions.json:12"
+    ],
+    [
+     "6 · Contract Lock 3.3",
+     "LINT AND DIFF PASS",
+     "partial",
+     "0 lint errors. 58 breaking changes are wanted by D-03 and D-04; the signature is missing.",
+     "contracts/CHANGELOG.md:5 ; docs/reviews/portfolio-goals/open-points.json"
+    ],
+    [
+     "6 · Contract Lock 3.4",
+     "EXAMPLES AND MOCKS WORK",
+     "partial",
+     "The examples fit. I did not start the stand-in engine with 0.10.0; the step exists in contract-lint and runs for a pull request into feat.",
+     ".github/workflows/contract-lint.yml:77"
+    ],
+    [
+     "6 · Contract Lock 3.6",
+     "NO OPEN TBD",
+     "partial",
+     "No TBD. One open question stands at archiveGoal.",
+     "contracts/openapi.yaml:5758"
+    ],
+    [
+     "6 · Contract Lock 3.7",
+     "GENERATED CODE REPRODUCIBLE",
+     "partial",
+     "A fresh making of the client gives the same file on the branch. A tag for 0.10.0 does not exist before the release.",
+     "apps/frontend/lib/core/network/generated/engine_api.dart"
+    ],
+    [
+     "6 · Contract Lock 3.9",
+     "TERMS MATCH THE GLOSSARY",
+     "partial",
+     "Payment, goal, holding and the kinds of payment are in the glossary. Planned Payout, the word of a new operation, is not.",
+     "docs/planning/glossary.json ; contracts/openapi.yaml:2310"
+    ],
+    [
+     "6 · Contract Lock 3.10",
+     "ARROWS AND CONTRACTS RECONCILED",
+     "partial",
+     "arrows.json does not exist; the lines stand in container-edges.json and the catalogue. No arrow is new. A script that compares both was not found.",
+     "design/architecture/container-edges.json ; contracts/catalog.json:153"
+    ],
+    [
+     "6 · Contract Lock 4.1",
+     "RTM UPDATED",
+     "partial",
+     "The matrix names the new operations. Its rows do not name the verification report yet.",
+     "docs/planning/traceability-matrix.json:46"
+    ],
+    [
+     "6 · Contract Lock 4.2",
+     "DESIGN CONSISTENCY",
+     "partial",
+     "Contract, field map and page list agree. The CRUD table and the state model of the goals do not know the payment of FEAT-098 and restoreGoal, see the database rows 5:4.1 and 5:5.1.",
+     "design/db/coverage/field-mapping.json:148 ; design/db/coverage/state-models.json:34"
+    ],
+    [
+     "6 · Contract Lock 6.4",
+     "GENERATED CODE NOT HAND-EDITED",
+     "pass",
+     "The check makes the client again and compares it; green on d85a3d581.",
+     ".github/workflows/ci.yml ; apps/frontend/lib/core/network/generated/engine_api.dart"
+    ],
+    [
+     "6 · Contract Lock 7.1",
+     "CHANGE REQUEST REQUIRED",
+     "pass",
+     "The change request CR-API-36 stands in the log with its items, reason and class.",
+     "contracts/changelog.json:261"
+    ],
+    [
+     "6 · Contract Lock 7.2",
+     "IMPACT ANALYSIS",
+     "partial",
+     "CR-API-36 names the operations, schemas and the work of the database; the tests that are hit are not listed in it.",
+     "contracts/changelog.json:261"
+    ],
+    [
+     "6 · Contract Lock 7.9",
+     "CHANGE LINKED TO ISSUE",
+     "pass",
+     "The commits of the change name issue 622 and FEAT-033.",
+     "contracts/CHANGELOG.md:7"
+    ],
+    [
+     "6 · Contract Lock 7.14",
+     "LOCK RECORD RE-VERSIONED, NEVER OVERWRITTEN",
+     "partial",
+     "The sum in the baseline is right, but its label still says 0.10.0-dev.1, and the signature is provisional.",
+     "contracts/locks/contract-baseline.json"
+    ],
+    [
+     "6 · Contract Lock 8.4",
+     "EVERY OPERATION AND MESSAGE TRACES TO A REQUIREMENT",
+     "pass",
+     "As 2:4.1; 734 rows of the matrix were checked and green.",
+     "docs/planning/traceability-matrix.json:47"
+    ],
+    [
+     "6 · Contract Lock 8.9",
+     "GENERATED CODE MATCHES A FRESH GENERATION",
+     "pass",
+     "As 12:6.4, for the app client and the request checks of the engine.",
+     "apps/frontend/lib/core/network/generated/engine_api.dart"
+    ]
+   ]
+  },
+  {
+   "heading": "5. Database",
+   "level": 2
+  },
+  {
+   "columns": [
+    "Point",
+    "Title",
+    "Answer",
+    "Reason",
+    "Proof"
+   ],
+   "rows": [
+    [
+     "Requirements Coverage 3.1",
+     "EVERY FR EXTRACTED",
+     "pass",
+     "Requirements with data or a written reason: 392 of 392, and the rows of Move, payment and goals are among them.",
+     "design/db/coverage/coverage-report.json:18"
+    ],
+    [
+     "Requirements Coverage 3.3",
+     "PAGE FIELDS EXTRACTED",
+     "pass",
+     "The fields of the pages come with the operations that the pages call, 516 of 516 mapped; the payment sheet has its rows.",
+     "design/db/coverage/field-mapping.json:227"
+    ],
+    [
+     "Requirements Coverage 3.4",
+     "CONTRACT FIELDS EXTRACTED",
+     "pass",
+     "Request and answer fields of the three new operations and of 0.10.0 are in the register.",
+     "design/db/coverage/field_register.json:260 ; design/db/coverage/field-mapping.json:148"
+    ],
+    [
+     "Requirements Coverage 3.6",
+     "RULES EXTRACTED",
+     "partial",
+     "The changed rules B7 and B17 have ids. The rule \"a first payout that belongs to the seller has the amounts 0\" has no row of its own; it stands in ADR-0021 and in the check.",
+     "design/db/coverage/business-rules.json:22 ; design/db/adr/0021-the-first-payout-of-the-seller.json"
+    ],
+    [
+     "Requirements Coverage 3.7",
+     "NON-FUNCTIONAL DATA NEEDS EXTRACTED",
+     "pass",
+     "The expected rows, growth and life of holding, payment and goal stand in the list of entities.",
+     "design/db/coverage/entities.json:23"
+    ],
+    [
+     "Requirements Coverage 4.1",
+     "MATRIX BUILT",
+     "partial",
+     "The six features have rows, but the row of FEAT-098 says only R for monthly_payment. It saves a payment and a line of the change log, so C and U are missing.",
+     "design/db/coverage/crud-matrix.json:110 ; apps/backend/tests/test_feat098_engine.py:57"
+    ],
+    [
+     "Requirements Coverage 4.2",
+     "EVERY ENTITY CREATED SOMEWHERE",
+     "pass",
+     "holding, monthly_payment and goal each have a creator.",
+     "design/db/coverage/entities.json:22"
+    ],
+    [
+     "Requirements Coverage 4.3",
+     "EVERY ENTITY READ SOMEWHERE",
+     "pass",
+     "Portfolio and Goals read all three.",
+     "design/db/coverage/crud-matrix.json:100 ; design/db/coverage/crud-matrix.json:107"
+    ],
+    [
+     "Requirements Coverage 4.4",
+     "UPDATE AND DELETE DECIDED",
+     "pass",
+     "For holding and goal the list says why there is no update or delete; payments are refused a delete by B16.",
+     "design/db/coverage/entities.json:19"
+    ],
+    [
+     "Requirements Coverage 4.5",
+     "SINGLE CREATOR OR REASON",
+     "partial",
+     "The reason for holding and goal is written. monthly_payment names only FEAT-033 and the old app as creators; FEAT-098 creates rows too.",
+     "design/db/coverage/entities.json:23"
+    ],
+    [
+     "Requirements Coverage 4.6",
+     "EVERY WRITING FEATURE HAS A HOME",
+     "pass",
+     "Move writes holding, payment and log, FEAT-060 and FEAT-070 write goal, FEAT-098 writes payment and log; all tables exist.",
+     "design/db/schema.sql:565"
+    ],
+    [
+     "Requirements Coverage 5.1",
+     "STATE MODEL PER STATUS ENTITY",
+     "partial",
+     "The models of a position, a payment and a goal exist. Two are old: the payment still has SCHEDULED rows, and a goal has no way back from archived, which restoreGoal now is.",
+     "design/db/coverage/state-models.json:34 ; design/db/coverage/state-models.json:29"
+    ],
+    [
+     "Requirements Coverage 5.2",
+     "STATUS STORED AS A CONTROLLED VALUE",
+     "pass",
+     "goal_status is held by a check. The states of a held bond are worked out and not stored, as the model says.",
+     "design/db/schema.sql:190 ; design/db/coverage/state-models.json:66"
+    ],
+    [
+     "Requirements Coverage 5.3",
+     "ILLEGAL TRANSITIONS NAMED",
+     "partial",
+     "The list still calls archived to active illegal and says the service refuses it. The engine allows it for Undo, tested.",
+     "design/db/coverage/state-models.json:36 ; apps/backend/tests/test_feat070_goal_page.py:105"
+    ],
+    [
+     "Requirements Coverage 5.4",
+     "DELETION TYPE PER ENTITY",
+     "pass",
+     "Never for holding, goal and a saved payment; the file goes with the app.",
+     "design/db/coverage/entities.json:22"
+    ],
+    [
+     "Requirements Coverage 5.5",
+     "CHILD BEHAVIOUR ON DELETE",
+     "pass",
+     "Restrict at goal, holding and payment.",
+     "design/db/coverage/entities.json:19"
+    ],
+    [
+     "Requirements Coverage 5.6",
+     "ARCHIVE AND RETENTION ACTION",
+     "pass",
+     "They are kept for good, so there is no end and no job.",
+     "design/db/coverage/entities.json:13"
+    ],
+    [
+     "Requirements Coverage 6.1",
+     "HISTORY LEVEL DECIDED",
+     "pass",
+     "Audit columns for holding, payment and goal, with the change log for the holding.",
+     "design/db/coverage/entities.json:22"
+    ],
+    [
+     "Requirements Coverage 6.3",
+     "FULL HISTORY WHERE REQUIRED",
+     "pass",
+     "A saved payment never changes, and the log keeps Move and payment lines.",
+     "design/db/coverage/history-and-audit.json:14 ; apps/backend/tests/test_feat098_engine.py:57"
+    ],
+    [
+     "Requirements Coverage 6.6",
+     "HISTORY RETENTION SET",
+     "pass",
+     "The log is kept with its position.",
+     "design/db/coverage/history-and-audit.json:37"
+    ],
+    [
+     "Requirements Coverage 8.1",
+     "ELEMENT IDENTITY",
+     "pass",
+     "The new column has the id E-monthly_payment.is_not_for_me and its requirements.",
+     "design/db/coverage/data-requirements-inventory.json:182"
+    ],
+    [
+     "Requirements Coverage 8.2",
+     "DEFINITION WRITTEN",
+     "pass",
+     "One sentence: whether the seller of the bond got this first payout after the purchase.",
+     "design/db/dictionary.json:319"
+    ],
+    [
+     "Requirements Coverage 8.3",
+     "TYPE, SIZE AND FORMAT",
+     "pass",
+     "INTEGER, 0 or 1; the amounts beside it are in paise.",
+     "design/db/coverage/data-requirements-inventory.json:182"
+    ],
+    [
+     "Requirements Coverage 8.4",
+     "ALLOWED VALUES",
+     "pass",
+     "0 and 1; the kinds of payment stand in the code list.",
+     "design/db/coverage/code-lists.json:55"
+    ],
+    [
+     "Requirements Coverage 8.5",
+     "REQUIRED, DEFAULT AND UNIQUENESS",
+     "pass",
+     "Required, default 0, not unique.",
+     "db/on-device/v008/010_not_for_me.sql:6"
+    ],
+    [
+     "Requirements Coverage 8.6",
+     "OWNER, PRIVACY AND RETENTION",
+     "pass",
+     "Owner the Developer, internal, kept for good.",
+     "design/db/coverage/data-requirements-inventory.json:182"
+    ],
+    [
+     "Requirements Coverage 8.7",
+     "DERIVED ELEMENTS FLAGGED",
+     "pass",
+     "Planned payouts, states and totals are marked as worked out, with their formula, for example payoutsDue.",
+     "design/db/coverage/field-mapping.json:125"
+    ],
+    [
+     "Requirements Coverage 8.8",
+     "TIME, MONEY AND LANGUAGE SEMANTICS",
+     "pass",
+     "Payment amounts say INR in paise; the credit and exit days are days without a time zone.",
+     "design/db/coverage/data-requirements-inventory.json:28"
+    ],
+    [
+     "Requirements Coverage 8.9",
+     "EXAMPLE VALUE",
+     "pass",
+     "The row of the new column has the example 1, the received amount 41175.",
+     "design/db/coverage/data-requirements-inventory.json:170"
+    ],
+    [
+     "Requirements Coverage 8.10",
+     "GLOSSARY MATCH",
+     "pass",
+     "Not for me stands in the word list of the database; the check of the names was green.",
+     "design/db/conceptual/glossary.json:191"
+    ],
+    [
+     "Requirements Coverage 9.1",
+     "MAPPING TABLE BUILT",
+     "pass",
+     "notForMe is mapped from the payment sheet over createPayment to the column.",
+     "design/db/coverage/field-mapping.json:248"
+    ],
+    [
+     "Requirements Coverage 9.2",
+     "FORWARD COVERAGE 100 %",
+     "pass",
+     "516 of 516.",
+     "design/db/coverage/coverage-report.json:20"
+    ],
+    [
+     "Requirements Coverage 9.3",
+     "BACKWARD COVERAGE 100 %",
+     "pass",
+     "297 of 297 columns.",
+     "design/db/coverage/coverage-report.json:21"
+    ],
+    [
+     "Requirements Coverage 9.4",
+     "TYPES AND SIZES AGREE ACROSS LAYERS",
+     "pass",
+     "The row of each stored field says that type and size agree, and the highest amount goes through all three layers.",
+     "design/db/coverage/field-mapping.json:15 ; apps/backend/tests/test_feat098_engine.py:365"
+    ],
+    [
+     "Requirements Coverage 9.5",
+     "REQUIRED-NESS AGREES ACROSS LAYERS",
+     "pass",
+     "The rows say agree, or that the engine fills the value.",
+     "design/db/coverage/field-mapping.json:15"
+    ],
+    [
+     "Requirements Coverage 9.6",
+     "ENUMERATIONS AGREE ACROSS LAYERS",
+     "pass",
+     "The kinds of payment and the reasons of an exit are compared; notForMe is true and false to 1 and 0.",
+     "design/db/coverage/field-mapping.json:15"
+    ],
+    [
+     "Requirements Coverage 10.1",
+     "RULE CATALOGUE",
+     "partial",
+     "43 rules with their place and test. B7 and B17 still name only the older tests, and the new rule of 5:3.6 is missing.",
+     "design/db/coverage/business-rules.json:22 ; apps/backend/tests/test_feat033_version_8.py"
+    ],
+    [
+     "Requirements Coverage 10.2",
+     "UNIQUENESS RULES ENFORCED IN THE DATABASE",
+     "pass",
+     "One payment for each bond and month, and one goal for a name with its months, are unique keys.",
+     "design/db/physical/index-list.json:55 ; design/db/physical/index-list.json:38"
+    ],
+    [
+     "Requirements Coverage 10.3",
+     "INTEGRITY RULES ENFORCED IN THE DATABASE",
+     "pass",
+     "The rule on one row is a check in version 8; the links are foreign keys.",
+     "db/on-device/v008/010_not_for_me.sql:7"
+    ],
+    [
+     "Requirements Coverage 10.4",
+     "CROSS-ENTITY RULES OWNED",
+     "pass",
+     "Limit and Move name the transaction of moveBond, the exit the one that saves a payment.",
+     "design/db/coverage/business-rules.json:14"
+    ],
+    [
+     "Requirements Coverage 10.5",
+     "EVERY RULE TESTED",
+     "pass",
+     "43 of 43 have a test; the new check and the two triggers are broken on purpose in the tests of version 8.",
+     "apps/backend/tests/test_feat033_version_8.py:163"
+    ],
+    [
+     "Requirements Coverage 11.1",
+     "EVERY REPORT AND LIST WALKED",
+     "partial",
+     "The walks over the operations exist, but the walk of Goals does not name linkGoal and restoreGoal.",
+     "design/db/logical/L5_validation.json:42"
+    ],
+    [
+     "Requirements Coverage 11.2",
+     "SPEC EXAMPLES LOADED",
+     "pass",
+     "The example bonds and goals of the specs are stored by the tests of the features in a real database.",
+     "apps/backend/tests/test_feat060_goal_list_and_form.py:34 ; apps/backend/tests/test_feat033_move_bond.py:63"
+    ],
+    [
+     "Requirements Coverage 11.3",
+     "EDGE EXAMPLES LOADED",
+     "partial",
+     "The edge rows cover every table. The written walks have no row for not for me; the tests of version 8 have it.",
+     "design/db/coverage/walkthroughs.json ; apps/backend/tests/test_feat033_version_8.py:139"
+    ],
+    [
+     "Requirements Coverage 13.5",
+     "CONTRADICTIONS GO BACK TO REQUIREMENTS",
+     "pass",
+     "The conflict over stored or worked-out payouts went to the decisions as D-01 and the new column as D-02.",
+     "docs/reviews/portfolio-goals/gaps.json:78"
+    ],
+    [
+     "Requirements Coverage 14.1",
+     "COVERAGE REPORT PER MODEL VERSION",
+     "partial",
+     "The report is made by its program and up to date in its numbers, but its words still name physical v0.10.0 and the run of 2026-12-13.",
+     "design/db/coverage/coverage-report.json:14"
+    ],
+    [
+     "Requirements Coverage 14.2",
+     "TARGETS MET",
+     "pass",
+     "All measures 100 %, 0 open gaps.",
+     "design/db/coverage/coverage-report.json:31"
+    ],
+    [
+     "Requirements Coverage 14.3",
+     "COVERAGE CHECKED BY A SCRIPT",
+     "pass",
+     "gen_coverage.py makes it; its --check was green on d85a3d581 and runs in db-migrate.",
+     "tools/db-design/gen_coverage.py ; .github/workflows/db-migrate.yml:45"
+    ],
+    [
+     "Requirements Coverage 15.1",
+     "EVERY MODEL VERSION LINKED",
+     "partial",
+     "The change files of version 8 name CR-080 and FEAT-033. The table of model versions in the report ends with physical v0.5.1.",
+     "db/on-device/v008/010_not_for_me.sql:5 ; design/db/coverage/coverage-report.json:38"
+    ],
+    [
+     "Requirements Coverage 15.2",
+     "CHANGE IMPACT RECORDED",
+     "pass",
+     "CR-080 lists what changes, where, the risk and who needs to act.",
+     "docs/reviews/db-changes/2027-01-01-cr-080-the-first-payout-of-the-seller.json:14"
+    ],
+    [
+     "Requirements Coverage 15.3",
+     "DATA-LEVEL ACCEPTANCE TESTS",
+     "pass",
+     "Move, payment, goal and archive are each read back from the database in a test.",
+     "apps/backend/tests/test_feat033_move_bond.py:63 ; apps/backend/tests/test_feat033_stores.py:168"
+    ],
+    [
+     "Requirements Coverage 16.2",
+     "EXISTING DATA CHECKED",
+     "pass",
+     "Old rows get the default 0, which the check allows; an upgrade keeps every row and every sum.",
+     "apps/backend/tests/test_feat033_version_8.py:57"
+    ],
+    [
+     "Conceptual 4.12",
+     "LIFECYCLE STATES NAMED",
+     "partial",
+     "The names exist. archived is marked as an end, but Undo leads out of it.",
+     "design/db/coverage/state-models.json:34"
+    ],
+    [
+     "Conceptual 6.8",
+     "BUSINESS RULES CATALOGUED",
+     "partial",
+     "As 5:10.1: one sentence, id and source for 43 rules; the rule of the first payout is not among them.",
+     "design/db/coverage/business-rules.json"
+    ],
+    [
+     "Conceptual 6.11",
+     "CRUD MATRIX AND STATE MODELS CURRENT",
+     "partial",
+     "As 5:4.1 and 5:5.1: FEAT-098, payment and goal are not up to date.",
+     "design/db/coverage/crud-matrix.json:110 ; design/db/coverage/state-models.json:29"
+    ],
+    [
+     "Conceptual 11.9",
+     "QUERY WALK-THROUGH",
+     "pass",
+     "The plans of the new lists were read from the running engine: every one goes over a key or an index.",
+     "apps/backend/tests/test_feat088_speed.py"
+    ],
+    [
+     "Conceptual 11.10",
+     "CRUD COVERAGE",
+     "pass",
+     "holding, payment and goal are made and read by these features.",
+     "design/db/coverage/crud-matrix.json:45"
+    ],
+    [
+     "Conceptual 11.13",
+     "NAMES MATCH GLOSSARY",
+     "pass",
+     "The boxes are older and unchanged; the check of the three drawings was green.",
+     "design/db/erd/conceptual_erd.json ; tools/workshop-kit/drawdb/check_levels.py"
+    ],
+    [
+     "Logical 6.1",
+     "EVERY INVENTORY ELEMENT IS A COLUMN",
+     "pass",
+     "The new element is a column of the logical model.",
+     "design/db/erd/logical_erd.json:1675"
+    ],
+    [
+     "Logical 6.2",
+     "NULLABILITY DECIDED",
+     "pass",
+     "Required, written in the dictionary.",
+     "design/db/dictionary.json:319"
+    ],
+    [
+     "Logical 6.3",
+     "MEANINGFUL DEFAULTS ONLY",
+     "pass",
+     "The default 0 means: the payout belongs to the owner, which is true for every older row.",
+     "design/db/adr/0021-the-first-payout-of-the-seller.json ; db/on-device/v008/010_not_for_me.sql:6"
+    ],
+    [
+     "Logical 6.4",
+     "ABSTRACT TYPES",
+     "pass",
+     "boolean.",
+     "design/db/dictionary.json:319"
+    ],
+    [
+     "Logical 6.5",
+     "NO STORED DERIVATIONS",
+     "pass",
+     "D-01 took the planned payouts out of the store; totals and states are worked out.",
+     "design/db/logical/L5_validation.json:63"
+    ],
+    [
+     "Logical 6.7",
+     "COLUMN MEANING IN DICTIONARY",
+     "pass",
+     "The sentence stands in the dictionary.",
+     "design/db/dictionary.json:319"
+    ],
+    [
+     "Logical 6.12",
+     "NULL MEANING WRITTEN",
+     "n/a",
+     "The new column cannot be null, and no other nullable column changed its meaning.",
+     "db/on-device/v008/010_not_for_me.sql:6"
+    ],
+    [
+     "Logical 6.13",
+     "EVERY COLUMN TRACES TO A FIELD",
+     "pass",
+     "Traced to DBC-25, PF-E1 and the contract field.",
+     "design/db/coverage/backward-trace.json:182"
+    ],
+    [
+     "Logical 6.17",
+     "COLUMN NAMES BUILT FROM GLOSSARY TERMS",
+     "pass",
+     "The name is built from the property term Not for me with the sign is_ for yes and no; the linter was green.",
+     "design/db/conceptual/glossary.json:191"
+    ],
+    [
+     "Logical 6.20",
+     "CHECK RULES LISTED",
+     "partial",
+     "The logical drawing says it in words in the comment of the field; its own place for the check is empty, other fields have it there. The physical drawing and the schema carry the check.",
+     "design/db/erd/logical_erd.json:1683 ; db/on-device/v008/010_not_for_me.sql:7"
+    ],
+    [
+     "Logical 6.21",
+     "MULTI-ROW RULES NAMED",
+     "pass",
+     "One final payment and nothing after it is B17, kept by two triggers and tested.",
+     "design/db/logical/L4_integrity_rules.json:64 ; apps/backend/tests/test_feat033_version_8.py:78"
+    ],
+    [
+     "Logical 6.22",
+     "CONCURRENT EDIT CASES MAPPED",
+     "pass",
+     "goal and payment have row_version; two changes at the same moment are tested.",
+     "design/db/adr/0008-row-version-concurrency.json ; apps/backend/tests/test_feat060_goal_list_and_form.py:284"
+    ],
+    [
+     "Logical 8.1",
+     "SIX CONSTRAINT KINDS CHECKED",
+     "pass",
+     "The record of the rules was raised for B7 and B17 with this change.",
+     "design/db/logical/L4_integrity_rules.json:65"
+    ],
+    [
+     "Logical 8.2",
+     "MULTIPLICITY MATCHES CONCEPTUAL",
+     "n/a",
+     "No link between tables is new or changed in version 8.",
+     "db/on-device/v008/030_triggers.sql"
+    ],
+    [
+     "Logical 8.3",
+     "GENERAL CONSTRAINTS PLACED",
+     "partial",
+     "All rules of the list have their place. The check of the new column is not in the list, see 5:3.6.",
+     "design/db/coverage/business-rules.json:22"
+    ],
+    [
+     "Logical 8.4",
+     "RULES ENFORCED TWICE NAME BOTH SIDES",
+     "pass",
+     "The limit B2 has the code companyLimitExceeded and its trigger; a refusal of B17 becomes a conflict.",
+     "contracts/errors.json:58 ; design/db/coverage/business-rules.json:14"
+    ],
+    [
+     "Logical 8.5",
+     "CROSS-ROW RULES MARKED FOR PHYSICAL",
+     "pass",
+     "B2, B7 and B17 name their triggers.",
+     "design/db/coverage/business-rules.json:22"
+    ],
+    [
+     "Logical 8.6",
+     "ALL-OR-NOTHING TRANSACTIONS LISTED",
+     "partial",
+     "Move and payment are listed as one transaction. linkGoal writes the position in one too, tested, but is not in the list.",
+     "design/db/coverage/business-rules.json:55 ; apps/backend/tests/test_feat033_link_goal.py:72"
+    ],
+    [
+     "Logical 8.7",
+     "IDENTIFIERS UNIQUE WITHOUT CASE",
+     "pass",
+     "A goal name with other capital letters and the same months is refused by the engine; two such goals of the old app are kept and can be changed.",
+     "apps/backend/tests/test_feat060_goal_list_and_form.py:259"
+    ],
+    [
+     "Logical 9.1",
+     "SAMPLE DATA TEST",
+     "pass",
+     "The edge rows and spec rows load through the real update path up to version 8.",
+     "tests/integration/test_p8_examples.py:100"
+    ],
+    [
+     "Logical 9.2",
+     "QUERY COVERAGE",
+     "pass",
+     "Every read of the features is answered with the joins that exist; no read of whole tables in the plans.",
+     "apps/backend/tests/test_feat088_speed.py"
+    ],
+    [
+     "Logical 9.3",
+     "EVERY TRANSACTION WALKED",
+     "partial",
+     "Move and payments were walked again with D-01. linkGoal and restoreGoal have no walk.",
+     "design/db/logical/L5_validation.json:36"
+    ],
+    [
+     "Logical 9.4",
+     "DELETE PATHS WALKED",
+     "pass",
+     "The only delete of a payment is gone with D-01, and B16 refuses the rest.",
+     "design/db/logical/L5_validation.json:151"
+    ],
+    [
+     "Logical 9.5",
+     "INSERT ORDER POSSIBLE",
+     "pass",
+     "Holding first, then its payments; a stop after any statement leaves nothing half.",
+     "apps/backend/tests/test_feat033_move_bond.py:393"
+    ],
+    [
+     "Logical 9.6",
+     "VALIDATION RECORD KEPT",
+     "pass",
+     "The walk is kept as version 2.0.0 of the record.",
+     "design/db/logical/L5_validation.json:7"
+    ],
+    [
+     "Logical 11.7",
+     "DOMAIN IN EVERY FIELD COMMENT",
+     "pass",
+     "The comment of the field begins with domain: boolean; the check of the levels was green.",
+     "design/db/erd/logical_erd.json:195"
+    ],
+    [
+     "Logical 11.8",
+     "REQUIRED DECIDED PER FIELD",
+     "pass",
+     "Required yes in the dictionary and notNull in the drawing.",
+     "design/db/erd/logical_erd.json:1675"
+    ],
+    [
+     "Logical 11.9",
+     "CHECK RULE ON EVERY STATE AND RANGE FIELD",
+     "open",
+     "The place for the check of is_not_for_me is empty in the logical drawing. 104 fields have theirs, goal_status for example.",
+     "design/db/erd/logical_erd.json:1683"
+    ],
+    [
+     "Logical 12.11",
+     "DERIVED VALUES WITHOUT ADR ABSENT (B11)",
+     "pass",
+     "No total and no state is stored; planned payouts went out.",
+     "design/db/logical/L5_validation.json:63"
+    ],
+    [
+     "Logical 12.13",
+     "NAMES OUTSIDE THE GLOSSARY ABSENT (B13)",
+     "pass",
+     "The linter of the names found 0.",
+     "tests/integration/test_p9_lint.py"
+    ],
+    [
+     "Logical 12.14",
+     "FIELDS WITHOUT A DOMAIN ABSENT (B14)",
+     "pass",
+     "As 8:11.7.",
+     "design/db/erd/logical_erd.json:195"
+    ],
+    [
+     "Logical 13.4",
+     "FIX MADE IN CODE BUT NOT IN THE MODEL",
+     "pass",
+     "The fault in B17 was repaired in the rule record, the generator and the change file together.",
+     "design/db/logical/L4_integrity_rules.json:64 ; tools/db-physical/gen_triggers.py"
+    ],
+    [
+     "Logical 14.2",
+     "DATA DICTIONARY COMPLETE",
+     "pass",
+     "The dictionary is made from the schema, with the new column.",
+     "design/db/dictionary.json:319"
+    ],
+    [
+     "Logical 14.3",
+     "TRACEABILITY",
+     "pass",
+     "The trace from column to requirement is whole, 297 rows.",
+     "design/db/coverage/backward-trace.json"
+    ],
+    [
+     "Logical 14.17",
+     "FIELD MAPPING 100 % BOTH WAYS",
+     "pass",
+     "0 unmapped and 0 untraced.",
+     "design/db/coverage/coverage-report.json:21"
+    ],
+    [
+     "Logical 14.18",
+     "RULES PLACED IN THE MODEL",
+     "partial",
+     "True for the 43 rules of the list; the check of the first payout is in the model and not in the list.",
+     "design/db/coverage/business-rules.json"
+    ],
+    [
+     "Physical 2.4",
+     "MONEY TYPE EXACT",
+     "pass",
+     "All amounts of payment and goal are INTEGER paise.",
+     "design/db/schema.sql:580"
+    ],
+    [
+     "Physical 2.16",
+     "INTEGERS NOT NUMERIC",
+     "pass",
+     "The new column is INTEGER; cycle number and row version too.",
+     "db/on-device/v008/010_not_for_me.sql:6"
+    ],
+    [
+     "Physical 2.19",
+     "COLUMNS RECONCILED WITH LOGICAL",
+     "pass",
+     "The same column stands in both drawings.",
+     "design/db/erd/physical_erd.json:1671 ; design/db/erd/logical_erd.json:1675"
+    ],
+    [
+     "Physical 2.20",
+     "PHYSICAL NAMES FROM GLOSSARY AND ABBREVIATION LIST",
+     "pass",
+     "The lint of the names was green.",
+     "tests/integration/test_p9_lint.py"
+    ],
+    [
+     "Physical 3.4",
+     "CHECK IN DDL",
+     "pass",
+     "The check is written in the change file and a null cannot pass, because the column is NOT NULL.",
+     "db/on-device/v008/010_not_for_me.sql:7"
+    ],
+    [
+     "Physical 3.5",
+     "NULLABILITY MATCHES LOGICAL",
+     "pass",
+     "NOT NULL on both sides.",
+     "db/on-device/v008/010_not_for_me.sql:6 ; design/db/dictionary.json:319"
+    ],
+    [
+     "Physical 3.6",
+     "EXPLICIT CONSTRAINT NAMES",
+     "pass",
+     "ck_monthly_payment_is_not_for_me follows the rule of the project.",
+     "db/on-device/v008/010_not_for_me.sql:7"
+    ],
+    [
+     "Physical 3.7",
+     "DEFAULTS MATCH LOGICAL",
+     "pass",
+     "0 in the change file and in the dictionary.",
+     "db/on-device/v008/010_not_for_me.sql:6"
+    ],
+    [
+     "Physical 3.8",
+     "COMMENTS IN DDL",
+     "pass",
+     "adapted: SQLite keeps no comments; the meaning stands at the head of the change file and in the dictionary.",
+     "db/on-device/v008/010_not_for_me.sql:2 ; design/db/dictionary.json:319"
+    ],
+    [
+     "Physical 3.14",
+     "DATABASE CODE LIMITED",
+     "pass",
+     "Version 8 makes three known triggers new and adds none; each serves a rule that a check cannot hold.",
+     "design/db/physical/P2_triggers.sql:396"
+    ],
+    [
+     "Physical 3.15",
+     "INTEGRITY RULE MAP COMPLETE",
+     "pass",
+     "B7 and B17 name their triggers.",
+     "design/db/coverage/business-rules.json:22"
+    ],
+    [
+     "Physical 3.17",
+     "AMOUNT SIGN CHECKED",
+     "pass",
+     "Received amount, TDS and principal are 0 or more.",
+     "design/db/schema.sql:581"
+    ],
+    [
+     "Physical 3.18",
+     "STATUS AND ITS TIMES AGREE",
+     "pass",
+     "not for me needs the time of the saving, and B7 keeps both as they were.",
+     "db/on-device/v008/010_not_for_me.sql:7 ; apps/backend/tests/test_feat033_version_8.py:171"
+    ],
+    [
+     "Physical 5.1",
+     "FK COLUMNS INDEXED",
+     "pass",
+     "goal_id of the position has its index and holding_id leads the unique key of the payments.",
+     "design/db/physical/index-list.json:25"
+    ],
+    [
+     "Physical 5.2",
+     "INDEX PER NAMED QUERY",
+     "pass",
+     "No index is new; the plans of the new reads use those that are there.",
+     "apps/backend/tests/test_feat088_speed.py ; design/db/physical/index-list.json:55"
+    ],
+    [
+     "Physical 5.4",
+     "NO REDUNDANT INDEXES",
+     "pass",
+     "Version 8 adds none, and the linter finds no double one.",
+     "tests/integration/test_p9_lint.py"
+    ],
+    [
+     "Physical 5.8",
+     "INDEX DOCUMENTED",
+     "partial",
+     "All 48 have their line. The line of ix_monthly_payment_open speaks of open rows, which are no longer made since D-01.",
+     "design/db/physical/index-list.json:53"
+    ],
+    [
+     "Physical 5.16",
+     "INDEX DECISION LOG",
+     "partial",
+     "The list of decisions ends before these features; the reads of Portfolio and Goals needed no candidate. Whether ix_monthly_payment_open may go is not decided.",
+     "design/db/physical/P3_indexes.json:43"
+    ],
+    [
+     "Physical 5.18",
+     "LARGE LISTS PAGE BY KEY",
+     "pass",
+     "Payments page by a cursor with a fixed order; no table of these features reaches 10,000 rows in a year.",
+     "apps/backend/tests/test_feat033_services.py:35 ; design/db/coverage/entities.json:23"
+    ],
+    [
+     "Physical 6.4",
+     "OPTIMISTIC LOCKING DEFAULT",
+     "pass",
+     "row_version of goal and payment.",
+     "design/db/adr/0008-row-version-concurrency.json"
+    ],
+    [
+     "Physical 6.5",
+     "PESSIMISTIC LOCK LIMITED",
+     "pass",
+     "Every write takes the one write lock of SQLite; two Moves and two payments at the same moment are tested.",
+     "apps/backend/tests/test_feat033_move_bond.py:442 ; apps/backend/tests/test_feat098_engine.py:339"
+    ],
+    [
+     "Physical 6.11",
+     "MOBILE SCHEMA MIRRORED",
+     "n/a",
+     "There is only the store on the phone, no second one to mirror.",
+     "design/db/adr/0001-engine-sqlite.json"
+    ],
+    [
+     "Physical 7.1",
+     "TRANSACTIONS ANALYSED",
+     "partial",
+     "The load of the lists, the Move and the goals is measured. The written table of transactions is from before these features.",
+     "apps/backend/tests/test_feat088_speed.py ; design/db/physical/P3_indexes.json:19"
+    ],
+    [
+     "Physical 7.2",
+     "EXPLAIN CHECKED",
+     "pass",
+     "The plans of the statements that the engine really sends are read in a test.",
+     "apps/backend/tests/test_feat088_speed.py:145"
+    ],
+    [
+     "Physical 7.3",
+     "LOADED AT PLANNED VOLUME",
+     "pass",
+     "1,000 bonds, 360 payouts of one bond, 100 goals and 732 months each answer within a second.",
+     "apps/backend/tests/test_feat033_move_speed.py ; apps/backend/tests/test_feat070_goal_page.py:210"
+    ],
+    [
+     "Physical 7.4",
+     "CONTENDED FLOWS TESTED",
+     "pass",
+     "Two Moves, payments, goals and links at the same moment: one wins, none is lost.",
+     "apps/backend/tests/test_feat033_link_goal.py:88"
+    ],
+    [
+     "Physical 7.5",
+     "PERFORMANCE BASELINE SAVED",
+     "partial",
+     "The saved baseline is of 2026-12-10, before the real reads of Portfolio existed. The new times stand in the results of the features.",
+     "design/db/physical/P8_measured_baseline.json ; docs/reviews/portfolio-goals/test-results.json"
+    ],
+    [
+     "Physical 7.6",
+     "VALIDATION RECORD KEPT",
+     "partial",
+     "As 9:7.5: the numbers are kept, but not in the folder of the physical design.",
+     "docs/reviews/portfolio-goals/test-results.json"
+    ],
+    [
+     "Physical 8.2",
+     "ENGINE TYPE ON EVERY COLUMN",
+     "pass",
+     "INTEGER at the new field.",
+     "design/db/erd/physical_erd.json:1671"
+    ],
+    [
+     "Physical 8.3",
+     "NOT NULL EQUALS LOGICAL REQUIRED",
+     "pass",
+     "True in both.",
+     "design/db/erd/physical_erd.json:1671 ; design/db/dictionary.json:319"
+    ],
+    [
+     "Physical 8.4",
+     "EVERY CONSTRAINT AND INDEX NAMED BY RULE",
+     "pass",
+     "As 9:3.6.",
+     "db/on-device/v008/010_not_for_me.sql:7"
+    ],
+    [
+     "Physical 8.6",
+     "EVERY INDEX IN THE INDEX LIST",
+     "pass",
+     "The list is read from SQLite itself.",
+     "design/db/physical/index-list.json:13"
+    ],
+    [
+     "Physical 8.7",
+     "DEFAULTS AND CHECKS IN ENGINE FORM",
+     "pass",
+     "The check of the drawing and the built schema are compared in the tests.",
+     "tests/integration/test_p6_migrations.py:50"
+    ],
+    [
+     "Physical 8.8",
+     "COLUMNS RECONCILED WITH LOGICAL",
+     "pass",
+     "As 9:2.19.",
+     "design/db/erd/physical_erd.json:1671"
+    ],
+    [
+     "Physical 9.7",
+     "INDEXES WITHOUT A NAMED QUERY ABSENT (B7)",
+     "partial",
+     "None is without a query in the list; ix_monthly_payment_open lost most of its work with D-01.",
+     "design/db/physical/index-list.json:53"
+    ],
+    [
+     "Physical 9.8",
+     "UNNAMED OR AUTO-NAMED CONSTRAINTS ABSENT (B8)",
+     "pass",
+     "The new check has its name.",
+     "db/on-device/v008/010_not_for_me.sql:7"
+    ],
+    [
+     "Physical 9.9",
+     "REQUIRED COLUMNS LEFT NULLABLE ABSENT (B9)",
+     "pass",
+     "None.",
+     "db/on-device/v008/010_not_for_me.sql:6"
+    ],
+    [
+     "Physical 9.11",
+     "COLUMNS NOT IN LOGICAL ABSENT (B11)",
+     "pass",
+     "None; the coverage finds every column.",
+     "design/db/coverage/backward-trace.json:182"
+    ],
+    [
+     "Physical 10.2",
+     "CONSTRAINT DROPPED FOR SPEED",
+     "pass",
+     "None was dropped; version 8 makes B7 and B17 stronger or more exact.",
+     "db/on-device/v008/030_triggers.sql:23"
+    ],
+    [
+     "Physical 11.4",
+     "TRACEABILITY",
+     "pass",
+     "The column stands in the trace, in both drawings and in the schema.",
+     "design/db/coverage/backward-trace.json:182"
+    ],
+    [
+     "Physical 11.8",
+     "DDL MATCHES MODEL",
+     "pass",
+     "The built schema equals the design, tested for a new file and for an upgraded one.",
+     "tests/integration/test_p6_migrations.py:50 ; apps/backend/tests/test_feat033_version_8.py:57"
+    ],
+    [
+     "Physical 11.10",
+     "DATA DICTIONARY UPDATED",
+     "pass",
+     "Type, rule and default of the new column are in it.",
+     "design/db/dictionary.json:319"
+    ],
+    [
+     "Physical 11.11",
+     "DIAGRAM = DICTIONARY = DDL",
+     "pass",
+     "The drawing, the dictionary and the schema carry the same column.",
+     "design/db/schema.sql:604 ; design/db/erd/physical_erd.json:1671"
+    ],
+    [
+     "Physical 11.12",
+     "SQL EXPORT RUNS WITH 0 ERRORS",
+     "pass",
+     "A fresh install creates everything without an error.",
+     "tests/integration/test_p6_migrations.py:15"
+    ],
+    [
+     "Physical 11.20",
+     "TYPES MATCH THE INVENTORY",
+     "pass",
+     "The row of the inventory has the same type, rule and default.",
+     "design/db/coverage/data-requirements-inventory.json:182"
+    ],
+    [
+     "Governance & Security 4.1",
+     "MINIMUM DATA PER PURPOSE",
+     "pass",
+     "The column has a purpose: without it the first payout of the seller would count as a missed one.",
+     "design/db/adr/0021-the-first-payout-of-the-seller.json"
+    ],
+    [
+     "Governance & Security 4.3",
+     "RETENTION PER TABLE",
+     "pass",
+     "What is in the Portfolio stays for good by the core rule; nothing has to be deleted.",
+     "design/db/governance/retention-and-erasure.json:16"
+    ],
+    [
+     "Governance & Security 6.1",
+     "DATA CLASSIFICATION PER COLUMN",
+     "pass",
+     "The rule for the whole table covers the new column: internal.",
+     "design/db/governance/classification.json:24"
+    ],
+    [
+     "Governance & Security 6.2",
+     "DATA ELEMENT DEFINITIONS",
+     "pass",
+     "As 5:8.2.",
+     "design/db/dictionary.json:319"
+    ],
+    [
+     "Governance & Security 6.3",
+     "DATA LINEAGE RECORDED",
+     "pass",
+     "The way from the field of the sheet over the operation to the column is one row.",
+     "design/db/coverage/field-mapping.json:248"
+    ],
+    [
+     "Governance & Security 7.1",
+     "ERASURE MAP",
+     "pass",
+     "All rows lie in the one file of the app and go with it.",
+     "design/db/governance/retention-and-erasure.json:14"
+    ],
+    [
+     "Governance & Security 11.1",
+     "HISTORY MODEL PER TABLE",
+     "pass",
+     "Audit columns and the log; a saved payment keeps its one version for ever.",
+     "design/db/coverage/entities.json:23"
+    ],
+    [
+     "Operations & Resilience 8.1",
+     "ON-DEVICE SCHEMA EXPORTED",
+     "pass",
+     "The schema stands in git, with one folder for each version.",
+     "design/db/schema.sql ; db/on-device/v008/090_version.sql:6"
+    ],
+    [
+     "Operations & Resilience 8.2",
+     "ON-DEVICE MIGRATIONS DEFINED",
+     "pass",
+     "Version 7 to 8 has its step; nothing deletes the file when a step fails.",
+     "db/on-device/db.changelog-master.yaml:79"
+    ],
+    [
+     "Operations & Resilience 8.3",
+     "ON-DEVICE MIGRATIONS TESTED",
+     "pass",
+     "Each version goes up to 8 with its rows, and a planted fault is found.",
+     "apps/backend/tests/test_feat033_bought_data.py:78 ; apps/backend/tests/test_feat033_version_8.py:57"
+    ],
+    [
+     "Operations & Resilience 8.4",
+     "LOCAL DATA PROTECTION",
+     "pass",
+     "The file lies in the private folder of the app under the encryption of the phone, and the app is left out of the backup of Android.",
+     "apps/frontend/android/app/src/main/AndroidManifest.xml:12 ; design/db/physical/P5_storage_security.json"
+    ],
+    [
+     "Operations & Resilience 8.5",
+     "SYNC + CONFLICT RULE",
+     "n/a",
+     "There is no server and no second copy.",
+     "design/db/adr/0001-engine-sqlite.json"
+    ],
+    [
+     "Operations & Resilience 8.6",
+     "LOCAL DATA BOUNDED",
+     "n/a",
+     "Payments and goals are the owner's records, not a cache; they may not be thrown out.",
+     "design/db/coverage/entities.json:13"
+    ],
+    [
+     "Operations & Resilience 8.7",
+     "OFF-MAIN-THREAD ACCESS",
+     "pass",
+     "The engine reads the database in its own process; the app asks over HTTPS and does not wait in the drawing thread.",
+     "apps/frontend/lib/core/network/api_client.dart"
+    ],
+    [
+     "Operations & Resilience 9.4",
+     "ON-DEVICE STORE LEFT OUT OF RECOVERY",
+     "partial",
+     "A failed step keeps version 7, tested with a full phone. A backup file for a new phone is a later feature.",
+     "apps/backend/tests/test_feat033_version_8.py:90"
+    ],
+    [
+     "Migrations 2.1",
+     "CHANGESETS IN GIT",
+     "pass",
+     "Version 8 lies in its own folder in git and in the master list.",
+     "db/on-device/db.changelog-master.yaml:79"
+    ],
+    [
+     "Migrations 2.2",
+     "ONE CONCERN PER FILE",
+     "pass",
+     "Column, rules and version number are three files.",
+     "db/on-device/v008/030_triggers.sql"
+    ],
+    [
+     "Migrations 2.3",
+     "APPLIED FILES IMMUTABLE",
+     "pass",
+     "The released versions 1 to 7 were not touched; 8 is not released yet.",
+     "docs/reviews/db-changes/2027-01-01-cr-080-the-first-payout-of-the-seller.json:12"
+    ],
+    [
+     "Migrations 2.5",
+     "FILE NAMING CONVENTION",
+     "pass",
+     "adapted: number and name as decided for the phone.",
+     "design/db/adr/0005-changelog-naming-on-device.json"
+    ],
+    [
+     "Migrations 2.7",
+     "ONE CHANGE PER CHANGESET",
+     "pass",
+     "Each change has its own id, for example v008-030-004.",
+     "db/on-device/v008/030_triggers.sql:21"
+    ],
+    [
+     "Migrations 2.8",
+     "REPEATABLE OBJECTS HANDLED",
+     "n/a",
+     "The phone runs each version once; a trigger is dropped and made new in the next version.",
+     "db/on-device/v008/030_triggers.sql:7"
+    ],
+    [
+     "Migrations 2.9",
+     "SCHEMA + DATA CHANGES SEPARATED",
+     "n/a",
+     "Version 8 loads and repairs no data.",
+     "db/on-device/v008/010_not_for_me.sql"
+    ],
+    [
+     "Migrations 2.10",
+     "CHANGESETS IN DEPENDENCY ORDER",
+     "pass",
+     "The column comes before the triggers that name it, and the version number comes last.",
+     "db/on-device/v008/010_not_for_me.sql ; db/on-device/v008/090_version.sql"
+    ],
+    [
+     "Migrations 3.3",
+     "CHECKSUMS ENFORCED",
+     "pass",
+     "A changed released file stops the build; its test is green.",
+     "tools/db-changelog/build_changelog.py ; tests/integration/test_p6_migrations.py:50"
+    ],
+    [
+     "Migrations 3.4",
+     "APPLY ORDER ENFORCED",
+     "pass",
+     "The engine goes up one version after the other and refuses a file that is newer.",
+     "tests/integration/test_p6_migrations.py:32"
+    ],
+    [
+     "Migrations 3.7",
+     "PRECONDITIONS GUARD RISKY CHANGES",
+     "partial",
+     "adapted: the version number is looked at before each step. There is no check of the rows before this step; none is needed, because the default fits every old row.",
+     "apps/backend/tests/test_feat033_version_8.py:57"
+    ],
+    [
+     "Migrations 5.1",
+     "CI VALIDATES BEFORE MERGE",
+     "pass",
+     "db-migrate ran on d85a3d581 and was green, also with filled databases in the engine tests.",
+     ".github/workflows/db-migrate.yml:64"
+    ],
+    [
+     "Migrations 5.5",
+     "CONSTRAINT TESTS IN CI",
+     "pass",
+     "The engine tests of each pull request try bad rows after the steps.",
+     "apps/backend/tests/test_feat033_version_8.py:163 ; .github/workflows/ci.yml"
+    ],
+    [
+     "Migrations 5.6",
+     "POST-APPLY VERIFY",
+     "partial",
+     "The upgrade keeps the bought bond of an older database in a test, and the journeys have a run that updates an older app. On the phone of the Developer it is still to be seen.",
+     "apps/backend/tests/test_feat033_bought_data.py:59 ; config/scripts/journeys.sh:5"
+    ],
+    [
+     "Migrations 5.9",
+     "DIAGRAM MATCHES MIGRATIONS",
+     "pass",
+     "All three drawings were changed in the same commit where they needed it.",
+     "design/db/erd/physical_erd.json:1671"
+    ],
+    [
+     "Migrations 5.10",
+     "RISK TIER RECORDED",
+     "pass",
+     "low, with its reason.",
+     "docs/reviews/db-changes/2027-01-01-cr-080-the-first-payout-of-the-seller.json:10"
+    ],
+    [
+     "Migrations 5.15",
+     "SCHEMA TESTS IN CI",
+     "pass",
+     "The tests of the schema run after the steps.",
+     ".github/workflows/db-migrate.yml:45"
+    ],
+    [
+     "Migrations 5.17",
+     "ON-DEVICE MIGRATION IN PIPELINE",
+     "pass",
+     "The step from the released version 7 and from older ones is tested at each pull request.",
+     "apps/backend/tests/test_feat033_bought_data.py ; .github/workflows/ci.yml"
+    ],
+    [
+     "Migrations 6.1",
+     "RESTORE POINT FIRST",
+     "n/a",
+     "Version 8 deletes nothing; it adds a column and three rules.",
+     "docs/reviews/db-changes/2027-01-01-cr-080-the-first-payout-of-the-seller.json:10"
+    ],
+    [
+     "Migrations 6.2",
+     "REHEARSED AT VOLUME",
+     "pass",
+     "500 bonds and 10,000 payments of version 2 reach version 8 in 0.14 seconds, safety copy included.",
+     "docs/reviews/portfolio-goals/test-results.json:50"
+    ],
+    [
+     "Migrations 6.3",
+     "EXPAND → MIGRATE → CONTRACT",
+     "pass",
+     "Nothing breaks: one column with a default; app and engine come together.",
+     "contracts/catalog.json:1064"
+    ],
+    [
+     "Migrations 6.5",
+     "BATCHED BACKFILL",
+     "n/a",
+     "No row has to be filled, the default is right for each.",
+     "db/on-device/v008/010_not_for_me.sql:6"
+    ],
+    [
+     "Migrations 6.19",
+     "TABLE-REWRITE CHECK",
+     "pass",
+     "ADD COLUMN with a fixed default does not write the table again.",
+     "db/on-device/v008/010_not_for_me.sql:6"
+    ],
+    [
+     "Migrations 6.21",
+     "REMOVED VALUE CHECKED FIRST",
+     "n/a",
+     "No value of a list was taken out.",
+     "db/on-device/v008/030_triggers.sql"
+    ],
+    [
+     "Migrations 7.2",
+     "SCHEMA CHANGED OUTSIDE THE PIPELINE",
+     "pass",
+     "Only the engine changes the file, with the steps of its folder.",
+     "db/on-device/db.changelog-master.yaml"
+    ],
+    [
+     "Migrations 7.3",
+     "MIGRATION ASSUMES AN EMPTY TABLE",
+     "pass",
+     "The column has a default, and the upgrade is tested with rows.",
+     "apps/backend/tests/test_feat033_version_8.py:57"
+    ],
+    [
+     "Migrations 7.4",
+     "APP AND SCHEMA MUST DEPLOY TOGETHER",
+     "n/a",
+     "One package holds both, so they always come together.",
+     "contracts/catalog.json:1064"
+    ],
+    [
+     "Migrations 8.3",
+     "TRACEABILITY",
+     "pass",
+     "Each step names CR-080 and ADR-0021, which name the drawing.",
+     "db/on-device/v008/010_not_for_me.sql:5"
+    ],
+    [
+     "Migrations 8.7",
+     "CHANGE RECORD LINKED",
+     "n/a",
+     "There is no run on a server; the step runs on the phone of the owner with the update of the app.",
+     "design/db/adr/0001-engine-sqlite.json"
+    ],
+    [
+     "Migrations 8.9",
+     "DIAGRAM UPDATED IN THE SAME CHANGE",
+     "pass",
+     "The logical and physical drawings came with the change; the conceptual one has no columns.",
+     "design/db/erd/logical_erd.json:1675"
+    ],
+    [
+     "Migrations 8.10",
+     "CHANGESETS CITE REQUIREMENTS OR GAPS",
+     "pass",
+     "The comment of each step names them, and the coverage files carry the column.",
+     "db/on-device/v008/030_triggers.sql:6 ; design/db/coverage/backward-trace.json:182"
+    ],
+    [
+     "Verification 2.1",
+     "CATALOG DIFF",
+     "pass",
+     "The built schema and the design are equal.",
+     "tests/integration/test_p6_migrations.py:50"
+    ],
+    [
+     "Verification 2.2",
+     "CONSTRAINTS REJECT BAD DATA",
+     "pass",
+     "Wrong not-for-me rows, a second payment of a month and one after the end are refused.",
+     "apps/backend/tests/test_feat033_stores.py:132"
+    ],
+    [
+     "Verification 2.4",
+     "INDEXES USED",
+     "pass",
+     "The plans show keys and indexes.",
+     "apps/backend/tests/test_feat088_speed.py ; tests/integration/test_p3_indexes.py:22"
+    ],
+    [
+     "Verification 2.5",
+     "ERD MATCHES TEST DATABASE SCHEMA",
+     "pass",
+     "check_levels compared the drawings with the schema.",
+     "tools/workshop-kit/drawdb/check_levels.py"
+    ],
+    [
+     "Verification 2.6",
+     "NO ORPHAN CHILDREN",
+     "pass",
+     "The links are switched on for each opening of the file, and every parent of these tables is kept by Restrict.",
+     "db/on-device/connection_pragmas.sql:3 ; design/db/coverage/entities.json:22"
+    ],
+    [
+     "Verification 2.7",
+     "AUTOMATED SCHEMA TESTS PASS",
+     "pass",
+     "adapted: the target is the same SQLite; the tests also ran inside the built engine.",
+     "apps/backend/tests/test_feat242_compiled_engine.py"
+    ],
+    [
+     "Verification 2.8",
+     "TRIGGERS + FUNCTIONS TESTED",
+     "pass",
+     "B7 and B17 have a good and a bad case for insert and update.",
+     "apps/backend/tests/test_feat033_version_8.py:196 ; apps/backend/tests/test_feat033_version_8.py:208"
+    ],
+    [
+     "Verification 2.10",
+     "NAMING + TYPE LINT WITH 0 VIOLATIONS",
+     "pass",
+     "0 findings.",
+     "tests/integration/test_p9_lint.py"
+    ],
+    [
+     "Verification 2.11",
+     "DIAGRAM = TEST DATABASE SCHEMA",
+     "pass",
+     "As 13:2.5.",
+     "design/db/erd/physical_erd.json:1671"
+    ],
+    [
+     "Verification 3.1",
+     "HISTORY WITHOUT FAILURES",
+     "pass",
+     "The steps 1 to 8 run without a fault; a fault rolls the step back.",
+     "tests/integration/test_p6_migrations.py:39"
+    ],
+    [
+     "Verification 3.2",
+     "EXPECTED TIP VERSION",
+     "pass",
+     "8.",
+     "db/on-device/v008/090_version.sql:6"
+    ],
+    [
+     "Verification 3.3",
+     "ROW COUNTS RECONCILE",
+     "pass",
+     "Every row and every sum is the same before and after.",
+     "apps/backend/tests/test_feat033_version_8.py:57"
+    ],
+    [
+     "Verification 3.4",
+     "HASH COMPARE",
+     "n/a",
+     "No data is changed by this step; rows and sums are compared all the same under 13:3.3.",
+     "db/on-device/v008/010_not_for_me.sql"
+    ],
+    [
+     "Verification 3.7",
+     "SEED DATA VERIFIED",
+     "n/a",
+     "Version 8 brings no start data.",
+     "db/on-device/v008/090_version.sql"
+    ],
+    [
+     "Verification 3.8",
+     "FIELD + BUSINESS-RULE RECONCILIATION",
+     "pass",
+     "The day of an older exit and its sums are asked after the upgrade.",
+     "apps/backend/tests/test_feat033_version_8.py:78"
+    ],
+    [
+     "Verification 3.9",
+     "DATA QUALITY RULES PASS",
+     "partial",
+     "The rules for exact money and facts hold in the tests. The record of the quality rules was not run as a list on the upgraded data.",
+     "design/db/governance/quality-rules.json:14"
+    ],
+    [
+     "Verification 3.10",
+     "DEVICE UPGRADE PATH PROVEN ON TEST",
+     "partial",
+     "The step is proven on a file of an older app and there is a run for the emulator. The phone of the Developer is still missing.",
+     "config/scripts/journeys.sh:5 ; apps/backend/tests/test_feat033_version_8.py:57"
+    ],
+    [
+     "Verification 4.1",
+     "BACKUP BEFORE CHANGE",
+     "n/a",
+     "Nothing is destroyed by version 8.",
+     "docs/reviews/db-changes/2027-01-01-cr-080-the-first-payout-of-the-seller.json:10"
+    ],
+    [
+     "Verification 5.1",
+     "PARAMETERISED QUERIES",
+     "pass",
+     "The linter refuses a statement built from text; the repositories send values beside it.",
+     "tests/integration/test_code_rules.py:95"
+    ],
+    [
+     "Verification 5.8",
+     "AUDIT TRAIL ON",
+     "partial",
+     "Move and payment write a line of the change log with the time. It lies in the same file; there is no second machine. Archive of a goal writes none.",
+     "apps/backend/tests/test_feat098_engine.py:57 ; design/db/coverage/history-and-audit.json"
+    ],
+    [
+     "Verification 5.11",
+     "DATA LIFETIME ENFORCED",
+     "pass",
+     "The Move removes the entries of the other brokers at once and cleans the log file of the database.",
+     "apps/backend/tests/test_feat033_move_bond.py:172"
+    ],
+    [
+     "Verification 5.15",
+     "INJECTION TESTS ON DATA PATHS",
+     "pass",
+     "The attack scan and the made-up requests found nothing.",
+     "docs/reviews/portfolio-goals/test-results.json ; apps/backend/tests/test_feat242_attack_engine.py"
+    ],
+    [
+     "Verification 6.1",
+     "PROVED ON AN EMPTY DATABASE",
+     "pass",
+     "Speed, rules and upgrade are proven with filled files.",
+     "apps/backend/tests/test_feat033_move_speed.py"
+    ],
+    [
+     "Verification 7.13",
+     "LOAD TEST AT PEAK",
+     "pass",
+     "30 minutes of work with 1,000 bonds and no answer above its limit.",
+     "docs/reviews/portfolio-goals/test-results.json ; apps/backend/tests/test_feat088_speed.py"
+    ],
+    [
+     "Verification 7.14",
+     "TRACEABILITY CLOSED",
+     "partial",
+     "The matrix links requirement and test. The rows of these features do not name the report yet.",
+     "docs/planning/traceability-matrix.json:78"
+    ],
+    [
+     "Verification 7.17",
+     "FIELD COVERAGE 100 % OR WAIVED",
+     "pass",
+     "516 of 516.",
+     "design/db/coverage/coverage-report.json:20"
+    ],
+    [
+     "Verification 7.19",
+     "DATA-LEVEL ACCEPTANCE TESTS PASS",
+     "pass",
+     "As 5:15.3, all green on d85a3d581.",
+     "apps/backend/tests/test_feat033_stores.py:151"
+    ],
+    [
+     "Verification 7.20",
+     "COVERAGE RE-RUN AT 100 %",
+     "pass",
+     "Run again: all targets met.",
+     "design/db/coverage/coverage-report.json:31"
+    ],
+    [
+     "Schema Lock 2.2",
+     "MIGRATIONS APPLIED TO AN EMPTY DATABASE",
+     "pass",
+     "A new file gets all eight versions.",
+     "tests/integration/test_p6_migrations.py:15"
+    ],
+    [
+     "Schema Lock 2.4",
+     "GROWTH DECISION RECORDED",
+     "pass",
+     "About 300 payments a year: no parts and no archive needed.",
+     "design/db/coverage/entities.json:23"
+    ]
+   ]
+  },
+  {
+   "heading": "6. Security",
+   "level": 2
+  },
+  {
+   "columns": [
+    "Point",
+    "Title",
+    "Answer",
+    "Reason",
+    "Proof"
+   ],
+   "rows": [
+    [
+     "Overview 6.2",
+     "ERROR — UI-ONLY ACCESS CONTROL",
+     "pass",
+     "The engine refuses a held bond, a second Move, a closed goal and a too high amount itself, whatever the page shows.",
+     "apps/backend/tests/test_feat033_move_bond.py:466 ; apps/backend/tests/test_feat033_link_goal.py:36"
+    ],
+    [
+     "Overview 6.5",
+     "ERROR — NO THREAT MODEL",
+     "partial",
+     "The threat model has threats and borders, and nothing of these features opens a new border. It does not name holdings, payments or goals.",
+     "design/security/threat-model.json:107"
+    ],
+    [
+     "Overview 6.6",
+     "ERROR — FAIL OPEN",
+     "pass",
+     "Without the nonce every one of the new operations answers 401, and a fault in the middle stores nothing.",
+     "apps/backend/tests/test_feat098_engine.py:389 ; apps/backend/tests/test_feat098_engine.py:483"
+    ],
+    [
+     "Identity & access 3.1",
+     "OPEN OR PROTECTED — EVERY OPERATION IS MARKED",
+     "pass",
+     "All 17 operations carry the nonce mark; the one role is the app of the owner.",
+     "contracts/openapi.yaml:50 ; design/security/roles.json"
+    ],
+    [
+     "Identity & access 3.3",
+     "ENFORCEMENT IN THE SERVICE LAYER",
+     "pass",
+     "The rules stand in the service and below it, in limits.py for Move and payment.",
+     "apps/backend/src/features/portfolio/limits.py ; design/security/security-design.json:1300"
+    ],
+    [
+     "Identity & access 3.5",
+     "DEFAULT DENY",
+     "pass",
+     "The guard of the nonce answers before the door is looked for.",
+     "design/security/security-design.json:1303 ; apps/backend/tests/test_engine_start.py:66"
+    ],
+    [
+     "Data & transport 1.2",
+     "DATA CLASSIFICATION — WHAT IS SENSITIVE, AT REST ENCRYPTION",
+     "pass",
+     "Holding, payment and goal are internal and lie in the encrypted private folder.",
+     "design/db/governance/classification.json:24 ; design/security/security-design.json:1226"
+    ],
+    [
+     "Data & transport 1.3",
+     "DATA INVENTORY / WHERE-PII-LIVES MAP",
+     "pass",
+     "The list has the three tables; they hold no name and no address of a person.",
+     "design/db/governance/classification.json:23"
+    ],
+    [
+     "Data & transport 1.6",
+     "RE-CLASSIFICATION ON CHANGE",
+     "partial",
+     "The line of the whole table covers the new column. CR-080 does not say that the class was looked at again.",
+     "design/db/governance/classification.json:24 ; docs/reviews/db-changes/2027-01-01-cr-080-the-first-payout-of-the-seller.json"
+    ],
+    [
+     "Data & transport 2.2",
+     "ENCRYPTION MAP BY CLASS",
+     "pass",
+     "Internal: AES-256 of the phone. Nothing of ours needs the stronger class.",
+     "design/security/security-design.json:1226"
+    ],
+    [
+     "Data & transport 5.1",
+     "UNTRUSTED INPUT — VALIDATE EVERYTHING, PARAMETERIZE EVERYTHING",
+     "pass",
+     "Each body and query is checked against the contract, and a statement built from text is refused by the linter.",
+     "apps/backend/tests/test_feat242_generated_requests.py ; tests/integration/test_code_rules.py:95"
+    ],
+    [
+     "Data & transport 5.2",
+     "THIRD-PARTY & COLLECTED DATA — TREAT AS HOSTILE",
+     "pass",
+     "Sync this bond uses the same reading of the websites as the lookup; without a good answer the saved facts stay.",
+     "apps/backend/tests/test_feat114_engine.py:153"
+    ],
+    [
+     "Data & transport 5.4",
+     "SSRF CONTROLS",
+     "pass",
+     "No operation of ours takes an address; the websites are those of the configuration files only.",
+     "apps/backend/tests/test_feat009_time_plan.py:293 ; design/security/security-design.json:1310"
+    ],
+    [
+     "Data & transport 5.5",
+     "INGEST CAPS",
+     "pass",
+     "64 KiB for a body: 128 of 128 longer ones got 413 in the long run.",
+     "docs/reviews/portfolio-goals/test-results.json:28"
+    ],
+    [
+     "Data & transport 6.1",
+     "PII MINIMIZATION + PURPOSE",
+     "pass",
+     "Payment and goal ask only for what the pages show; no data of a person is among it.",
+     "design/db/coverage/field-mapping.json:227 ; design/db/governance/classification.json:20"
+    ],
+    [
+     "Data & transport 6.2",
+     "RETENTION PERIODS + AUTOMATED DELETE",
+     "pass",
+     "A bought bond is kept for good by the core rule, so no job has to delete it.",
+     "design/db/governance/retention-and-erasure.json:16"
+    ],
+    [
+     "Data & transport 6.3",
+     "RIGHT-TO-ERASURE WORKFLOW",
+     "pass",
+     "One owner, one file: removing the app removes all. Nothing of ours lies elsewhere.",
+     "design/db/governance/retention-and-erasure.json:14"
+    ],
+    [
+     "Data & transport 7.1",
+     "NO SENSITIVE DATA IN LOGS / EXPORTS",
+     "pass",
+     "The tests read the log after Move, link, payment and goal and find no amount, goal name or company.",
+     "apps/backend/tests/test_feat098_engine.py:497 ; apps/backend/tests/test_feat060_goal_list_and_form.py:310"
+    ],
+    [
+     "Data & transport 7.5",
+     "CLIENT-SIDE LEAKAGE",
+     "partial",
+     "adapted: the picture in the list of open apps is hidden, not every screenshot. The clipboard gets a company and its ISIN only. The app log PG-19 is slow on a long text, a fault to repair before the release.",
+     "apps/frontend/android/app/src/main/kotlin/com/dkbondtracker/app/MainActivity.kt ; docs/reviews/portfolio-goals/verification-defects.json:212 ; apps/frontend/lib/core/widgets/copy_tag.dart:50"
+    ],
+    [
+     "Data & transport 8.3",
+     "ERROR — RETENTION NOT ENFORCED",
+     "pass",
+     "Nothing of ours has an end; the removed entries of other brokers are deleted with the Move.",
+     "apps/backend/tests/test_feat033_move_bond.py:153"
+    ],
+    [
+     "Application & API 1.2",
+     "ENDPOINT CLASSIFICATION — PUBLIC OR PROTECTED, WHICH ROLE",
+     "pass",
+     "The three new operations have mark and feature id in the contract.",
+     "contracts/openapi.yaml:2310"
+    ],
+    [
+     "Application & API 1.3",
+     "ENDPOINT INVENTORY COMPLETE",
+     "pass",
+     "The routes of the engine are named by the operation ids of the contract; a route beside it does not exist in the two controllers.",
+     "apps/backend/src/features/portfolio/controller.py:7 ; apps/backend/src/features/goals/controller.py"
+    ],
+    [
+     "Application & API 1.4",
+     "CONTENT-TYPE + SCHEMA STRICTNESS",
+     "partial",
+     "An unknown field gives 400, tested. The 415 is declared for the six bodies, but no test gives it for link, payment, goals or Move.",
+     "apps/backend/tests/test_feat242_generated_requests.py ; docs/reviews/portfolio-goals/verification-report.json"
+    ],
+    [
+     "Application & API 2.1",
+     "VALIDATION RULES — FIELD BY FIELD",
+     "pass",
+     "The form is checked by the contract, the rule in limits.py and rules.py, with a test for each border.",
+     "apps/backend/tests/test_feat033_money.py:72 ; apps/backend/src/features/portfolio/limits.py"
+    ],
+    [
+     "Application & API 2.2",
+     "INJECTION FLOOR",
+     "pass",
+     "Values go beside the statement; the attack scan had 0 findings.",
+     "tests/integration/test_code_rules.py:95 ; docs/reviews/portfolio-goals/test-results.json:33"
+    ],
+    [
+     "Application & API 2.4",
+     "OUTPUT ENCODING BY CONTEXT",
+     "n/a",
+     "The answers are JSON and the pages are Flutter; a goal name is drawn as plain text.",
+     "design/security/security-design.json:1292"
+    ],
+    [
+     "Application & API 2.6",
+     "FILE DOWNLOAD + PATH TRAVERSAL",
+     "n/a",
+     "None of these operations gives or takes a file.",
+     "design/security/security-design.json:1294"
+    ],
+    [
+     "Application & API 2.7",
+     "SAFE DESERIALIZATION",
+     "pass",
+     "The bodies are JSON and become typed values.",
+     "apps/backend/src/features/portfolio/controller.py:46"
+    ],
+    [
+     "Application & API 3.1",
+     "BOLA / IDOR — OBJECT AUTHZ",
+     "pass",
+     "adapted: one owner. An id of a bond that is not held, or of a goal that is not there, gives 404.",
+     "apps/backend/tests/test_feat098_engine.py:406 ; apps/backend/tests/test_feat070_goal_page.py:158"
+    ],
+    [
+     "Application & API 3.2",
+     "BFLA — FUNCTION AUTHZ",
+     "n/a",
+     "There is no admin and no second role.",
+     "design/security/roles.json"
+    ],
+    [
+     "Application & API 3.3",
+     "MASS-ASSIGNMENT BLOCKED",
+     "pass",
+     "State, version and id cannot be sent, because the bodies are closed.",
+     "contracts/.spectral.yaml:11"
+    ],
+    [
+     "Application & API 3.5",
+     "FAIL-CLOSED AUTHZ",
+     "pass",
+     "As 1:6.6.",
+     "design/security/security-design.json:1303"
+    ],
+    [
+     "Application & API 3.6",
+     "FIELD-LEVEL AUTHORIZATION",
+     "n/a",
+     "The one caller may see every field; Hide amounts is a choice of the page.",
+     "design/security/security-design.json:1304"
+    ],
+    [
+     "Application & API 4.1",
+     "RATE LIMITS — PER OPERATION GROUP",
+     "partial",
+     "Sync this bond has its 30 seconds and its 429. getPayments, getBondDetail and linkGoal have no limit and the contract names no group; the written reason is that they stay inside the phone.",
+     "apps/backend/src/features/portfolio/round.py:12 ; design/security/security-design.json:1307"
+    ],
+    [
+     "Application & API 4.2",
+     "BODY / PAGE / UPLOAD CAPS",
+     "pass",
+     "Body 64 KiB, pages with a maximum, no upload.",
+     "design/security/security-design.json:1308 ; contracts/openapi.yaml:101"
+    ],
+    [
+     "Application & API 4.3",
+     "BUSINESS-LOGIC LIMITS",
+     "pass",
+     "One bought bond for each company, the maximum of one company and one final payment.",
+     "apps/backend/tests/test_feat033_move_bond.py:202 ; apps/backend/tests/test_feat098_engine.py:305"
+    ],
+    [
+     "Application & API 4.4",
+     "SSRF + INGEST CAPS APPLIED",
+     "pass",
+     "Only refreshBondFacts reaches websites, and it uses the one client with its limits.",
+     "apps/backend/src/features/portfolio/round.py:1 ; apps/backend/tests/test_feat009_time_plan.py:220"
+    ],
+    [
+     "Application & API 4.5",
+     "CSRF PROTECTION",
+     "n/a",
+     "No cookie is used; a browser page cannot send the header of the nonce.",
+     "design/security/security-design.json:1311"
+    ],
+    [
+     "Application & API 4.6",
+     "ABUSE CASES + STEP-ORDER",
+     "partial",
+     "The order is held: no link before the Move, no payment after the end, no second Move. The threat model has no written misuse of a payment or a Move.",
+     "apps/backend/tests/test_feat098_engine.py:339 ; design/security/threat-model.json"
+    ],
+    [
+     "Application & API 4.7",
+     "REPLAY PROTECTION ON SENSITIVE OPS",
+     "pass",
+     "A key for each write; the same one never stores twice, and with another body it is refused.",
+     "apps/backend/tests/test_feat098_engine.py:413 ; apps/backend/tests/test_feat033_move_bond.py:375"
+    ],
+    [
+     "Application & API 4.9",
+     "FLEXIBLE QUERY COST LIMITED",
+     "n/a",
+     "There is no query language, only fixed operations.",
+     "contracts/openapi.yaml"
+    ],
+    [
+     "Application & API 5.3",
+     "ERROR HYGIENE — RESPONSES NEVER LEAK INTERNALS",
+     "pass",
+     "A refusal of the database comes out as a fixed code and sentence.",
+     "apps/backend/tests/test_feat033_add_bought.py:319"
+    ],
+    [
+     "Application & API 6.2",
+     "IDEMPOTENCY ON WRITES OR N/A",
+     "pass",
+     "All nine writes need it.",
+     "contracts/.spectral.yaml:8"
+    ],
+    [
+     "Application & API 6.3",
+     "PAGINATION MAX + STABLE IDS",
+     "pass",
+     "Default 100 with a maximum; the ids are ULIDs.",
+     "contracts/shared-conventions.json:14 ; design/db/adr/0002-ulid-keys.json"
+    ],
+    [
+     "Application & API 7.1",
+     "SECURITY EVENTS LOGGED",
+     "partial",
+     "A refused nonce is written with its request id. Move and payment stand in the change log. Archiving a goal leaves only its new time in the row.",
+     "design/db/coverage/history-and-audit.json ; apps/backend/tests/test_feat098_engine.py:57"
+    ],
+    [
+     "Application & API 7.2",
+     "LOG HYGIENE — NO SECRETS, NO PII DUMPS",
+     "pass",
+     "Seven days, 4 MB, and the fields of each event are a closed list.",
+     "apps/backend/src/shared/logging/__init__.py:17 ; apps/backend/tests/test_feat033_move_bond.py:367"
+    ],
+    [
+     "Application & API 7.4",
+     "PER-ENDPOINT AUTHZ TEST PLANNED",
+     "pass",
+     "The tests of the nonce for Move, link, payment and goals run at every pull request.",
+     "apps/backend/tests/test_feat033_link_goal.py:47 ; .github/workflows/ci.yml"
+    ],
+    [
+     "Application & API 7.8",
+     "LOG INJECTION AND FIELD SIZE GUARDED",
+     "pass",
+     "Our features give the log no typed text, and a line is JSON with a limit for its longest part.",
+     "apps/backend/src/shared/logging/__init__.py:17"
+    ],
+    [
+     "Application & API 8.2",
+     "ERROR — VERBOSE ERRORS",
+     "pass",
+     "The made-up requests and the scan got no 5xx and no inner text.",
+     "docs/reviews/portfolio-goals/test-results.json:33"
+    ],
+    [
+     "DevSecOps & threat model 3.1",
+     "ASSETS & ENTRY POINTS LISTED PER FEATURE",
+     "open",
+     "No list of assets and doors for Portfolio, payment and goals; the general list does not name them.",
+     "design/security/threat-model.json:25"
+    ],
+    [
+     "DevSecOps & threat model 3.2",
+     "STRIDE-LITE PER FEATURE",
+     "open",
+     "The six questions were asked for the borders in general, not for Move, payment and goal.",
+     "design/security/threat-model.json:107"
+    ],
+    [
+     "DevSecOps & threat model 3.3",
+     "PRIVACY THREATS",
+     "partial",
+     "No data of a person is in these flows. The sentence that says so for these features is missing in the LINDDUN part.",
+     "design/security/threat-model.json:147 ; design/db/governance/classification.json:20"
+    ],
+    [
+     "DevSecOps & threat model 3.5",
+     "ABUSE CASES",
+     "open",
+     "No written misuse beside the use cases of a payment or a Move. Tests for some exist, as two final payments at the same moment.",
+     "design/security/threat-model.json:222 ; apps/backend/tests/test_feat098_engine.py:339"
+    ],
+    [
+     "DevSecOps & threat model 4.1",
+     "THREAT MODEL IN DEFINITION OF DONE",
+     "open",
+     "The threat model was last raised for HTTPS, not for these features.",
+     "design/security/threat-model.json:5"
+    ],
+    [
+     "DevSecOps & threat model 4.2",
+     "RE-MODEL ON ARCHITECTURE CHANGE",
+     "n/a",
+     "No new border, no new flow of data of a person and no new provider came with these features.",
+     "design/security/threat-model.json:23 ; design/integration/catalog.json"
+    ],
+    [
+     "DevSecOps & threat model 7.4",
+     "ERROR — THREAT MODEL ONCE",
+     "partial",
+     "The model is kept up to date for the whole app, last on 2027-01-01, but not for these features.",
+     "design/security/threat-model.json:7"
+    ],
+    [
+     "Security Lock 6.2",
+     "AUDIT EVENTS ON SENSITIVE WRITES",
+     "partial",
+     "Move and payment write who, what and when into the change log in the same step. Making, changing and archiving a goal write no line.",
+     "apps/backend/tests/test_feat098_engine.py:57 ; apps/backend/src/features/goals/service.py"
+    ],
+    [
+     "Security Lock 6.4",
+     "AUDIT TRAIL QUERYABLE",
+     "partial",
+     "The change log keeps position and time and stays with the bond. No operation reads it yet, so only a look into the file answers.",
+     "design/db/coverage/history-and-audit.json:37"
+    ],
+    [
+     "Security Lock 6.8",
+     "TERMS MATCH THE GLOSSARY",
+     "pass",
+     "These features bring no role, right, class or threat with a new name; the glossary check was green.",
+     "docs/planning/glossary.json ; design/security/roles.json"
+    ]
+   ]
+  },
+  {
+   "heading": "7. Integration",
+   "level": 2
+  },
+  {
+   "columns": [
+    "Point",
+    "Title",
+    "Answer",
+    "Reason",
+    "Proof"
+   ],
+   "rows": [
+    [
+     "Overview 6.1",
+     "ERROR — CALL WITHOUT TIMEOUT",
+     "pass",
+     "Sync this bond goes through the one client, which refuses a call without a time limit.",
+     "apps/backend/tests/test_feat009_time_plan.py:209"
+    ],
+    [
+     "Overview 6.2",
+     "ERROR — RETRY STORM",
+     "pass",
+     "The repeats add a tenth at most, counted for each website also over a new start.",
+     "apps/backend/tests/test_feat009_time_plan.py:47"
+    ],
+    [
+     "Overview 6.4",
+     "ERROR — VENDOR DATA TRUSTED",
+     "pass",
+     "The answer takes the same checks as a lookup before a fact is stored.",
+     "apps/backend/src/features/portfolio/round.py:1 ; apps/backend/tests/test_feat114_engine.py:34"
+    ],
+    [
+     "Overview 6.6",
+     "ERROR — UNLISTED SEAM",
+     "pass",
+     "No new line to the internet: portfolio gets the lookup handed in and holds no address.",
+     "apps/backend/src/features/portfolio/round.py:20 ; apps/backend/tests/test_feat009_time_plan.py:299"
+    ],
+    [
+     "Foundations 2.1",
+     "TIMEOUTS EVERYWHERE — NO CALL WITHOUT A DEADLINE",
+     "pass",
+     "As 1:6.1; connecting and reading have their own limit.",
+     "apps/backend/src/shared/web_client.py:294"
+    ],
+    [
+     "Foundations 2.2",
+     "RETRIES WITH BACKOFF — BOUNDED, JITTERED, ONLY WHERE SAFE",
+     "pass",
+     "Only reads of websites are repeated, with the written waits and the cap.",
+     "design/integration/integration-design.json:202"
+    ],
+    [
+     "Foundations 2.3",
+     "IDEMPOTENCY ON WRITES — RUNNING TWICE MUST NOT CORRUPT",
+     "pass",
+     "The questions to the websites only read. The tap itself has a key, and the same key asks once.",
+     "apps/backend/tests/test_feat114_engine.py:50"
+    ],
+    [
+     "Foundations 2.4",
+     "CIRCUIT BREAKER / DEGRADED MODE — WHAT HAPPENS WHEN IT KEEPS FAILING",
+     "pass",
+     "The breaker of each website stands in front of this use too; without an answer the old facts stay.",
+     "design/integration/integration-design.json:205 ; apps/backend/tests/test_feat114_engine.py:153"
+    ],
+    [
+     "Foundations 2.5",
+     "RETRY POLISH + ISOLATION",
+     "pass",
+     "Each website has its own reserve of repeats and its own pause.",
+     "apps/backend/tests/test_feat009_time_plan.py:62"
+    ],
+    [
+     "Foundations 2.6",
+     "TIMEOUT BUDGET",
+     "pass",
+     "With silent websites 16 Syncs each ended with 502 after 16.0 to 24.1 seconds; the limit is 24, and 2 more are for storing.",
+     "docs/reviews/portfolio-goals/test-results.json:43"
+    ],
+    [
+     "Foundations 2.7",
+     "RETRIES AT ONE LAYER",
+     "pass",
+     "Portfolio repeats nothing; only the web client below does.",
+     "apps/backend/src/features/portfolio/round.py:31"
+    ],
+    [
+     "Foundations 3.2",
+     "BOUNDED PAYLOAD SIZE & BACKPRESSURE",
+     "pass",
+     "2 MB for a page; a second tap waits 30 seconds; one thread at a time asks.",
+     "design/integration/integration-design.json:280 ; apps/backend/src/features/portfolio/round.py:17"
+    ],
+    [
+     "Foundations 3.4",
+     "FALLBACK ORDER",
+     "pass",
+     "The order of the websites is that of the lookup, and the last answer is the facts that are saved.",
+     "apps/backend/tests/test_feat114_engine.py:153 ; design/integration/integration-design.json:22"
+    ],
+    [
+     "Foundations 4.1",
+     "PROVIDER RESPONSES VALIDATED — SCHEMA CHECK BEFORE USE",
+     "pass",
+     "Each website has a saved form of its answer, and a changed one gives no facts.",
+     "design/integration/integration-design.json:273 ; apps/backend/tests/test_feat009_engines.py:35"
+    ],
+    [
+     "Foundations 4.2",
+     "THIRD-PARTY DATA IS UNTRUSTED",
+     "pass",
+     "As 1:6.4; a text of a website is drawn as plain text.",
+     "design/security/security-design.json:1290"
+    ],
+    [
+     "Foundations 4.3",
+     "QUOTAS — THEIR LIMITS AND YOURS",
+     "pass",
+     "30 questions a minute for each website, and 30 seconds between two taps.",
+     "design/integration/integration-design.json:280 ; apps/backend/tests/test_feat114_engine.py:59"
+    ],
+    [
+     "Foundations 4.5",
+     "DATA MINIMIZATION & PII/SECRET REDACTION",
+     "pass",
+     "Only the ISIN goes out. No amount, goal or broker leaves the phone with this tap.",
+     "apps/backend/src/features/portfolio/service.py:113"
+    ],
+    [
+     "Foundations 5.5",
+     "ERROR — RETRIES ON NON-IDEMPOTENT CALLS",
+     "pass",
+     "Payment and Move talk to no website, so no repeat can store them twice.",
+     "apps/backend/tests/test_feat033_move_bond.py:189"
+    ],
+    [
+     "Per integration 1.3",
+     "FIXTURES SAVED — REAL REQUEST/RESPONSE SAMPLES STORED",
+     "pass",
+     "The saved pages of the lookup serve here too; no website is new.",
+     "design/integration/fixtures ; design/integration/integration-design.json:42"
+    ],
+    [
+     "Per integration 1.5",
+     "ERROR CONTRACT",
+     "pass",
+     "502 fetchFailed, 429 with the seconds to wait and the answer for no internet.",
+     "apps/backend/src/features/portfolio/round.py:34 ; contracts/errors.json:80"
+    ],
+    [
+     "Per integration 1.6",
+     "CONTRACT TESTS PLANNED FOR CI — BLOCK MERGE",
+     "pass",
+     "The tests with the saved pages run at each pull request and stop it.",
+     ".github/workflows/ci.yml ; apps/backend/tests/test_feat009_engines.py"
+    ],
+    [
+     "Per integration 1.10",
+     "DATA MAPPING TABLE",
+     "partial",
+     "The fields are the same as in the lookup. The one table from field of a website to our field is still the open hand-off HO-INT-02.",
+     "design/integration/integration-design.json:254"
+    ],
+    [
+     "Per integration 2.1",
+     "DOWNTIME MODE DECIDED",
+     "pass",
+     "The page keeps the facts with their date and says that the websites gave no answer.",
+     "apps/backend/tests/test_feat114_engine.py:153 ; apps/frontend/test/features/portfolio/feat100_bond_page_test.dart"
+    ],
+    [
+     "Per integration 2.3",
+     "429 + RETRY-AFTER PER PROVIDER",
+     "pass",
+     "The pause that a website asks for is kept for each one; the app hears the seconds.",
+     "apps/backend/tests/test_feat009_time_plan.py:71"
+    ],
+    [
+     "Per integration 2.4",
+     "UNCERTAIN WRITE RECONCILE",
+     "n/a",
+     "Nothing is written at a provider, so no write can be in doubt.",
+     "apps/backend/src/features/portfolio/round.py:1"
+    ],
+    [
+     "Per integration 2.5",
+     "MULTI-STEP RUNTIME SEQUENCE & DRAIN",
+     "pass",
+     "First the websites, then the write with the kept answer. A stop between them leaves the old facts.",
+     "apps/backend/src/features/portfolio/controller.py:28 ; apps/backend/tests/test_feat114_engine.py:183"
+    ],
+    [
+     "Per integration 2.6",
+     "ERROR CLASSES MAPPED",
+     "pass",
+     "The classes are those of the lookup: found, not found, time over, blocked, changed page.",
+     "design/integration/integration-design.json:271"
+    ],
+    [
+     "Per integration 2.7",
+     "TIMEOUT VALUES PER SEAM",
+     "pass",
+     "5 seconds to connect, 10 to read, 24 for the whole tap, tested that the steps fit.",
+     "design/integration/integration-design.json:201 ; apps/backend/tests/test_feat009_time_plan.py:235"
+    ],
+    [
+     "Per integration 2.8",
+     "COMPENSATION FOR MULTI-STEP WORK",
+     "n/a",
+     "The tap asks and then stores in one step; there is nothing to take back outside.",
+     "apps/backend/src/features/portfolio/controller.py:28"
+    ],
+    [
+     "Per integration 3.2",
+     "CORRELATION ID ACROSS THE CALL",
+     "n/a",
+     "Public websites take no id of ours, and an id of the phone must not go out.",
+     "design/integration/integration-design.json:197"
+    ],
+    [
+     "Per integration 4.1",
+     "ERROR — DEFAULT TIMEOUTS",
+     "pass",
+     "As 1:6.1.",
+     "apps/backend/tests/test_feat009_time_plan.py:229"
+    ],
+    [
+     "Per integration 4.2",
+     "ERROR — RAW PROVIDER ERRORS LEAKED",
+     "pass",
+     "The app gets our code and our words.",
+     "design/integration/integration-design.json:274"
+    ],
+    [
+     "Per integration 4.3",
+     "ERROR — NO FIXTURES",
+     "pass",
+     "No test asks a website; a lock in the tests stops it.",
+     "docs/adr/0052-no-internet-in-tests.json"
+    ],
+    [
+     "Integration Lock 1.3",
+     "FAILURE MODES DECIDED",
+     "pass",
+     "The limits of this tap stand in round.py and are tested: wait, no internet, no answer, same key.",
+     "apps/backend/tests/test_feat114_engine.py:163"
+    ],
+    [
+     "Integration Lock 1.4",
+     "FIXTURES SAVED + CONTRACT TESTS PLANNED",
+     "pass",
+     "As 4:1.3 and 4:1.6.",
+     "design/integration/fixtures ; .github/workflows/ci.yml"
+    ],
+    [
+     "Integration Lock 2.5",
+     "ROLLBACK / KILL-SWITCH",
+     "pass",
+     "Each website can be switched off in the list of websites; the tap then uses the others.",
+     "design/integration/integration-design.json:348"
+    ],
+    [
+     "Integration Lock 5.2",
+     "LATE / OUT-OF-ORDER / SUPERSEDED EVENTS",
+     "pass",
+     "Only one refresh runs at a time, and the answer of the one before is kept first.",
+     "apps/backend/src/features/portfolio/controller.py:29 ; apps/backend/tests/test_feat114_engine.py:75"
+    ],
+    [
+     "Integration Lock 5.10",
+     "SELF-CONTAINED SEAM CHECK",
+     "pass",
+     "HTTPS, the list of websites and the clean log hold for this tap, because it has no way of its own.",
+     "apps/backend/tests/test_feat009_time_plan.py:220 ; design/security/security-design.json:1235"
+    ],
+    [
+     "Integration Lock 5.13",
+     "APPROVED CHANGE EDITS THE LOCKED FILES IN PLACE",
+     "n/a",
+     "These features changed nothing in design/integration.",
+     "design/integration/lock-record.json"
+    ]
+   ]
+  }
+ ]
+}
