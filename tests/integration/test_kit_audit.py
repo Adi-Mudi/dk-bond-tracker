@@ -4,6 +4,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+import unittest.mock
 from pathlib import Path
 from shutil import copy, copytree
 
@@ -381,8 +382,9 @@ class KitAudit(unittest.TestCase):
         self.fails("the last page has", "words", "01", self.words_file(tab_words={"final": {"title": "x"}}))
 
     @staticmethod
-    def reason(name, *points, why="You decided it. We look again on 31 December 2029"):
-        return {"name": name, "points": [{"topic": "A shop of our own", "point": one, "why": why, "source": "ADR-0063"} for one in points]}
+    def reason(name, *points, why="You decided it. We look again on 31 December 2029", when="2999-12-31", words="We decide again on this day"):
+        closes = {"when": when, "words": words}
+        return {"name": name, "points": [{"topic": "A shop of our own", "point": one, "why": why, "closes": closes, "source": "ADR-0063"} for one in points]}
 
     def with_reasons(self, *reasons):
         """Two points of the first subtab are not good; the last page sorts them by these reasons."""
@@ -429,6 +431,52 @@ class KitAudit(unittest.TestCase):
                 self.with_reasons(*reasons)
                 self.fails(says)
 
+    def test_every_open_point_says_what_closes_it(self):
+        both = ("01-02-01 1.1", "01-02-01 1.4")
+        for when, words, says in (
+            ("", "One day", "01-02-01 1.1 does not say what closes it"),
+            ("some day", "One day", "01-02-01 1.1 does not say what closes it"),
+            ("FEAT-999", "With the alerts", "01-02-01 1.1 waits for FEAT-999, which is no feature of feature-order.json"),
+            ("main tab 99", "With a later part", "01-02-01 1.1 waits for main tab 99, which does not exist"),
+            ("2029-02-31", "In February", "01-02-01 1.1 waits for 2029-02-31, which is no day"),
+            ("event", " ", "01-02-01 1.1 has no words for what closes it"),
+            ("event", "See the ADR", "what closes 01-02-01 1.1: no word for this page: ADR"),
+        ):
+            with self.subTest(says):
+                self.restore()
+                self.with_reasons(self.reason("On hold", *both, when=when, words=words))
+                self.fails(says)
+
+    def test_a_point_without_the_field_is_refused(self):
+        group = self.reason("On hold", "01-02-01 1.1", "01-02-01 1.4")
+        del group["points"][0]["closes"]
+        with self.assertRaises(AssertionError):
+            self.with_reasons(group)
+
+    def test_a_point_is_named_as_due_and_the_check_stays_green(self):
+        for when, says in (
+            ("2026-12-31", "due: 01-02-01 1.1 A shop of our own: 2026-12-31 has come"),
+            (self.done, f"due: 01-02-01 1.1 A shop of our own: {self.done} is done"),
+            ("main tab 01", "due: 01-02-01 1.1 A shop of our own: main tab 01 has begun"),
+            ("not decided", "due: 01-02-01 1.1 A shop of our own: nobody has decided what closes it"),
+            ("2999-12-31", None), (self.waiting, None), ("main tab 03", None), ("event", None), ("never", None),
+        ):
+            with self.subTest(when):
+                self.restore()
+                self.with_reasons(self.reason("On hold", "01-02-01 1.1", "01-02-01 1.4", when=when, words="On that day"))
+                self.assertIn("<td>On that day</td>", self.report())
+                said = self.must("check")
+                self.assertIn(says, said) if says else self.assertNotIn("due:", said)
+
+    def test_github_shows_a_due_point_on_the_page_of_the_run(self):
+        self.with_reasons(self.reason("On hold", "01-02-01 1.1", "01-02-01 1.4", when="2026-12-31"))
+        with unittest.mock.patch.dict(os.environ, {"GITHUB_ACTIONS": "true"}):
+            self.assertIn("::warning title=An open point of the audit is due::due: 01-02-01 1.1", self.must("check"))
+
+    def test_the_questions_of_a_main_tab_name_the_points_that_wait_for_it(self):
+        self.with_reasons(self.reason("Later", "01-02-01 1.1", "01-02-01 1.4", when="main tab 03"))
+        self.assertIn("due: 01-02-01 1.1 A shop of our own: main tab 03 has begun", self.must("questions", "03", "1", "ask3"))
+
     def test_an_answer_stands_only_once_in_its_history(self):
         def twice(rows):
             rows[0]["before"] = [{k: v for k, v in rows[0].items() if k != "id"}]
@@ -439,8 +487,10 @@ class KitAudit(unittest.TestCase):
     def test_the_last_page_can_be_read_on_a_phone(self):
         self.with_reasons(self.reason("In work now", "01-02-01 1.1", "01-02-01 1.4"))
         page = self.report()
-        self.assertIn('<table class="h-topic-point-why">', page)
-        self.assertIn('.h-topic-point-why td:nth-child(3)::before{content:"Why"}', page)
+        name = "h-topic-point-why-what-closes-it-and-when"
+        self.assertIn(f'<table class="{name}">', page)
+        self.assertIn(f'.{name} td:nth-child(3)::before{{content:"Why"}}', page)
+        self.assertIn(f'.{name} td:nth-child(4)::before{{content:"What closes it, and when"}}', page)
 
     def round_2(self, *named, wrong=()):
         folder = Path(tempfile.mkdtemp(dir=self.tmp))
