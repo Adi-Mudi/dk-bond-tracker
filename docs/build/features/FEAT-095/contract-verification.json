@@ -2,8 +2,8 @@
  "id": "FEAT-095-contract-verification",
  "title": "FEAT-095 — contract verification checklist",
  "version": "0.1.0",
- "versionStage": "dev.6",
- "versionNote": "deferred-ideas-are-checked",
+ "versionStage": "dev.7",
+ "versionNote": "long-run-and-planted-mistakes",
  "status": "answered by Claude (records builder); no audit, no signature and no approval yet",
  "owner": "Claude (tech lead)",
  "date": "2027-01-01",
@@ -20,9 +20,9 @@
  "work_order_step": "17 (Full testing)",
  "rule": "one row per point of the named subtabs, each with a reason; pass, partial (the issue that closes it, or adapted: the project decision it follows), pending (the later step, feature or issue that closes it) or n/a (why it does not apply); a point set once for the project points to the project's answer (AGENTS.md Feature sequence)",
  "counts": {
-  "partial": 66,
-  "pending": 52,
-  "pass": 136,
+  "partial": 65,
+  "pending": 51,
+  "pass": 138,
   "n/a": 148
  },
  "items": [
@@ -3092,11 +3092,12 @@
    "subtab": "Runtime, Defects & Evidence",
    "id": "3.6",
    "title": "SOAK RUN",
-   "status": "pending",
+   "status": "pass",
    "evidence": [
-    "docs/planning/test-plan.json"
+    "docs/reviews/portfolio-goals/test-results.json#30 minutes",
+    "apps/backend/tests/long_run.py"
    ],
-   "note": "GAP: no long run with Portfolio and Goals, Full testing step"
+   "note": "30 minutes, the time of the test plan (9.1), at three times the peak: no answer against the contract, memory 80.1 MB and then 80.6 MB"
   },
   {
    "subtab": "Runtime, Defects & Evidence",
@@ -3134,9 +3135,10 @@
    "title": "LIMITS UNDER LOAD",
    "status": "partial",
    "evidence": [
-    "apps/backend/tests/test_feat088_speed.py#test_FEAT095_TC16_the_table_of_1000_bonds"
+    "docs/reviews/portfolio-goals/test-results.json#128 of 128",
+    "apps/backend/tests/long_run.py"
    ],
-   "note": "no limit of FEAT-095 was tried under load — Full testing step"
+   "note": "at three times the peak the limit of Sync (429) and of the size (413) held 128 of 128 times; a time-out of a website was not tried under load — Full testing step"
   },
   {
    "subtab": "Runtime, Defects & Evidence",
@@ -3535,12 +3537,12 @@
    "subtab": "Runtime, Defects & Evidence",
    "id": "5.18",
    "title": "TEST SUITE STRENGTH",
-   "status": "partial",
+   "status": "pass",
    "evidence": [
-    "config/scripts/strength_test.py",
-    "apps/backend/src/features/portfolio/rules.py"
+    "docs/reviews/portfolio-goals/test-results.json#329",
+    "config/scripts/strength_test.py"
    ],
-   "note": "GAP: no run with planted mistakes is recorded for these rules — Full testing step"
+   "note": "planted mistakes noticed: 94.2% of 329 in the rules of the Portfolio, 95.8% of 260 in those of Goals; the example of the kit is 80%"
   },
   {
    "subtab": "Runtime, Defects & Evidence",

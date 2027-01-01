@@ -1,0 +1,41 @@
+{
+ "$schema": "tools/records/document.schema.json",
+ "id": "portfolio-goals-test-results",
+ "title": "Portfolio and Goals: results of the long and heavy tests",
+ "version": "0.1.0",
+ "versionStage": "dev.1",
+ "versionNote": "long-run-and-planted-mistakes",
+ "status": "in use",
+ "owner": "Claude (tech lead)",
+ "updatedOn": "2027-01-01",
+ "blocks": [
+  {"text": "Results of the tests that do not run with each pull request. All ran on 1 January 2027 in a Linux container, not on a phone. The engine code is that of commit d4128cfa."},
+  {"heading": "1. Planted mistakes", "level": 2},
+  {"text": "The program config/scripts/strength_test.py changes one sign of a rule after the other and runs the tests. At least 70% must be noticed."},
+  {"columns": ["Rules", "Changes", "Noticed", "Survived"], "rows": [
+   ["portfolio/rules.py", "329", "94.2%", "19"],
+   ["goals/rules.py", "260", "95.8%", "11"]
+  ]},
+  {"text": "Most survivors stand in last_month, slips, fall_since, is_over and years_of."},
+  {"heading": "2. The long run", "level": 2},
+  {"text": "apps/backend/tests/long_run.py, 30 minutes as the test plan asks (9.1): 9 reads a second and a write every 2 seconds, three times the peak of one owner. The data: 500 saved bonds, 100 of them bought, 10,000 payments, 1,000 alerts, 5,000 bonds with facts."},
+  {"columns": ["What", "Result"], "rows": [
+   ["Answers against the contract", "none wrong"],
+   ["Answers later than their limit", "none"],
+   ["Slowest reads, p95", "getCashflowMatrix 109 ms, getGoals 71 ms, getBonds 69 ms; every other read at most 22 ms"],
+   ["Slowest writes, p95", "createPayment 27 ms, archiveGoal 26 ms, createGoal 23 ms"],
+   ["Memory of the engine", "80.1 MB in the second quarter, 80.6 MB in the last one, at most 81.1 MB"],
+   ["Refusals during the load", "128 of 128 second Syncs got 429; 128 of 128 too long bodies got 413"],
+   ["Damaged rows, locks and faults", "none"]
+  ]},
+  {"text": "Not tried here: a run of 4 hours, a time-out of a website during the load, and a phone."},
+  {"heading": "3. The attack scan", "level": 2},
+  {"text": "The OWASP ZAP scan of config/scripts ran on all 29 operations that the engine serves: 114 rules passed, 0 warnings, 0 failures, no answer with 5xx. The program was the one of the project; the engine ran beside the container and not in it, because of another system library."},
+  {"heading": "4. The memory of worked-out bonds", "level": 2},
+  {"text": "Median of 5 to 8 readings with 1,000 bought bonds."},
+  {"columns": ["Page", "With the memory", "Without"], "rows": [
+   ["Holdings", "115 ms", "427 ms"],
+   ["Payout Details", "188 ms", "472 ms"]
+  ]}
+ ]
+}

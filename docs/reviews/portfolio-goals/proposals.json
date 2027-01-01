@@ -1,0 +1,35 @@
+{
+ "$schema": "tools/records/document.schema.json",
+ "id": "portfolio-goals-proposals",
+ "title": "Portfolio and Goals: proposals for the Developer",
+ "version": "0.1.0",
+ "versionStage": "dev.1",
+ "versionNote": "memory-log-and-signed-records",
+ "status": "in use",
+ "owner": "Claude (tech lead)",
+ "updatedOn": "2027-01-01",
+ "blocks": [
+  {"text": "Each of these needs the Developer's yes. Nothing of it is done. The recommendation stands first in each part."},
+  {"heading": "1. May the engine keep worked-out bonds in memory?", "level": 2},
+  {"text": "**Recommendation: yes, and ADR-BE-0009 gets this one exception.**"},
+  {"points": [
+   "ADR-BE-0009 says: no cache, unless a measurement shows the need. apps/backend/src/features/sync/kept.py keeps the worked-out numbers of at most 1,000 bonds, without that exception being written down.",
+   "The measurement with 1,000 bonds in a container: Holdings 115 ms with it and 427 ms without; Payout Details 188 ms and 472 ms. A phone is slower. The limit is one second.",
+   "It cannot show old numbers: the stored rows are read each time, and the kept result counts only when the rows and the day are the same. Tests prove it with planted faults.",
+   "The other way: take the memory out. The pages stay within the limit in the container; for a phone nobody has measured it."
+  ]},
+  {"heading": "2. Does the Change Log get lines for goals?", "level": 2},
+  {"text": "**Recommendation: no, not in version 1.**"},
+  {"points": [
+   "The Change Log belongs to a bond: each line needs one, and only five actions are allowed. A goal has no bond, so the database would have to change.",
+   "The money is covered: each payment has its line. A goal is only a plan; changing it moves no money.",
+   "The other way: an own table of goal changes, with a new version of the database."
+  ]},
+  {"heading": "3. Changes in signed records", "level": 2},
+  {"columns": ["Record", "Change", "Why"], "rows": [
+   ["docs/planning/feature-inventory.json, and by it the traceability matrix and the specs", "Risk class of FEAT-060, 070, 088, 095 and 098 becomes High", "The lead decided High. The class in a spec is copied from the inventory, so a change only in the spec makes the check red. A rule in gen_handoff_files.py works it out"],
+   ["docs/planning/traceability-matrix.json", "Rows with the status Deferred: undo an archived goal after the ten seconds, correct a saved payment, the later months of a year", "Ideas that wait should stand in the list that GitHub guards"],
+   ["design/security/threat-model.json, and by it docs/planning/security-requirements.json", "Two lines: payments and goals are new personal data behind TB1 (read or changed without the key of the engine; controls: nonce, 401, no name or amount in an answer or the log); a wrong payment cannot be taken back (controls: the question before a Save, the Change Log, one save for each key)", "The threat model has no line about them"]
+  ]}
+ ]
+}
