@@ -1,19 +1,25 @@
-"""Eight faults of the old web app: each was in the files before its repair, and not in them after it.
+"""Nine faults of the old web app: each was there before its repair, and not after it.
 
 The old web app is gone. These tests prove the old repairs only; they protect no page of today's app. Each test reads the
 old files with "git show" in the state before the repair (the first parent of its merge) and after it, and asks both
 the same question. A colour is looked up as a browser does it, through the theme, and its contrast is calculated by
 WCAG 2.x; the limit is 4.5:1, level AA for small text, as the tasks name it.
 
-Task 1 has no test. Its fault was a finished build that was older than the source. That build was never in Git
-(product/ is ignored), and its repair, pull request 13, only added a comparison to the build script. The script before it
-would build the product afresh, so the state before the repair cannot show the fault.
+Task 1 was a finished build that was older than the source. That build was never in Git (product/ is ignored), and its
+repair, pull request 13, changed only the build script. So its test makes such an old build again, from files of Git in a
+temporary folder, and asks the script of both states about it: the old one says nothing, the new one names the file.
+
+Not repaired: the On-going colours that a comment of task 5 names. They stayed below the limit until the old app was taken
+away; a test of its own shows it.
 """
 
 import html
+import io
 import json
 import re
 import subprocess
+import tarfile
+import tempfile
 from pathlib import Path
 
 import pytest
@@ -29,7 +35,10 @@ THEMES = {
 }
 # What the browser takes when a page names no colour: links by the HTML standard (15.3.4), the grey of a placeholder in
 # Chromium, as task 3 measured it.
-BROWSER = {"link": "#0000ee", "visited link": "#551a8b", "placeholder": "#757575"}
+BROWSER = {"link": "#0000ee", "visited link": "#551a8b", "link under the mouse": "#0000ee", "placeholder": "#757575"}
+FIREFOX_PLACEHOLDER = 0.54  # its opacity, when a page names a colour only
+DARK_REPAIRED = "83eb54eb38"  # the source got its dark --white here; the build of task 1 is older
+OLD_APP_GONE = "34df2c60a2"  # pull request 341
 
 
 def state(commit):
@@ -97,6 +106,41 @@ def too_weak(what, theme, text, ground):
     return [f"{what}, {theme}: {ratio:.2f}:1"] if ratio < AA else []
 
 
+def unpack(commit, folder, *paths):
+    """Puts files of an old commit into a folder."""
+    done = subprocess.run(["git", "archive", commit, *paths], cwd=ROOT, capture_output=True, check=True)
+    with tarfile.open(fileobj=io.BytesIO(done.stdout)) as packed:
+        packed.extractall(folder, filter="data")
+
+
+def stale_build(read):
+    """Task 1: the finished build is older than the source, its dark pages cannot be read, and the script says nothing.
+
+    The script before the repair does not know the word --check: it builds again and never says that the build was old.
+    """
+    with tempfile.TemporaryDirectory() as folder:
+        home = Path(folder)
+        script = home / "scripts/build_product.sh"
+
+        def run(*words):
+            return subprocess.run(["bash", script, *words], cwd=home, capture_output=True, text=True, check=False)
+
+        unpack(f"{DARK_REPAIRED}^1", home, "src", "tests", "scripts", "requirements.txt")
+        script.write_text(state(f"{REPAIRS[stale_build]}^1")("scripts/build_product.sh"), encoding="utf-8")
+        built = run()
+        assert built.returncode == 0, built.stderr
+        unpack(DARK_REPAIRED, home, "src")
+        dark = themes(lambda path: (home / "product/dk_bond_tracker_v1.0" / path).read_text(encoding="utf-8"))["dark"]
+        weak = too_weak("build", "dark", dark["--text"], dark["--white"])
+        assert weak, "the build is not the old one"
+        script.write_text(read("scripts/build_product.sh"), encoding="utf-8")
+        answer = run("--check")
+    if answer.returncode == 1 and f"DRIFT {CSS}" in answer.stdout.splitlines():
+        return []
+    assert answer.returncode == 0, answer.stderr
+    return [f"{fault}, and the script says nothing" for fault in weak]
+
+
 def share_button(read):
     """Task 2: the text of the button Generate under the mouse."""
     hover = rules(read(PAGES + "share.html"))[".generate-btn:hover"]
@@ -109,12 +153,16 @@ def share_button(read):
 
 def placeholders(read):
     """Task 3: the grey example in an empty field, and lists and date fields that stay light in a dark theme."""
-    own = rules(read(CSS)).get("::placeholder", {}).get("color", BROWSER["placeholder"])
+    rule = rules(read(CSS)).get("::placeholder")
+    own = rule["color"] if rule else BROWSER["placeholder"]
+    opacity = float(rule.get("opacity", FIREFOX_PLACEHOLDER)) if rule else 1
     found = []
     for name, theme in themes(read).items():
-        found += too_weak("placeholder", name, colour(own, theme), theme["--card"])
-        if "dark" in name and theme.get("color-scheme") != "dark":
-            found.append(f"lists and date fields, {name}: drawn light")
+        text = mixed(colour(own, theme), theme["--card"], opacity)
+        found += too_weak("placeholder", name, text, theme["--card"])
+        wanted, drawn = name.split()[-1], theme.get("color-scheme", "light")
+        if drawn != wanted:
+            found.append(f"lists and date fields, {name}: drawn {drawn}")
     return found
 
 
@@ -133,14 +181,29 @@ def chips(read):
             opacity = float(look.get("opacity", 1))
             text, ground = (mixed(colour(look[part], theme), theme["--card"], opacity) for part in ("color", "background"))
             found += too_weak(f"chip {chip}", name, text, ground)
-    return found
+    return found + ongoing(read)
+
+
+def ongoing(read):
+    """A comment of task 5 asks for these two places too; pull request 20 left them as they were."""
+    css = rules(read(CSS))
+    return [
+        fault
+        for name, theme in themes(read).items()
+        for place in (".chip-ongoing", ".banner-success")
+        for fault in too_weak(
+            place, name, colour(css[place]["color"], theme), colour(css[place]["background"], theme)
+        )
+    ]
 
 
 def drawer_border(read):
     """Task 6: the lines of the facts table are drawn in another colour than the borders of the theme."""
-    border = rules(read(PAGES + "portfolio.html"))[".drawer-facts td"]["border-bottom"]
+    css = rules(read(PAGES + "portfolio.html"))
     return [
-        f"border, {name}: {colour(border, theme)} instead of {theme['--border']}"
+        f"border of {cell}, {name}: {colour(border, theme)} instead of {theme['--border']}"
+        for cell in ("th", "td")
+        for border in [css[f".drawer-facts {cell}"]["border-bottom"]]
         for name, theme in themes(read).items()
         if colour(border, theme) != theme["--border"]
     ]
@@ -186,8 +249,8 @@ def links(read):
     """
     css, found = rules(read(CSS)), []
     for name, theme in themes(read).items():
-        for kind in ("link", "visited link"):
-            own = css.get("a", {}).get("color")
+        for kind, selector in (("link", "a"), ("visited link", "a"), ("link under the mouse", "a:hover")):
+            own = css.get(selector, {}).get("color")
             if not own:
                 own = BROWSER[kind]
                 found.append(f"{kind}, {name}: the browser chooses the colour")
@@ -205,6 +268,7 @@ def about_page(read):
 
 
 REPAIRS = {
+    stale_build: "402be97564",
     share_button: "66e1303e42",
     placeholders: "ff18233ae5",
     chips: "b703a35b31",
@@ -216,16 +280,24 @@ REPAIRS = {
 }
 
 
+STAYED = {chips: [".chip-ongoing, light: 3.15:1", ".banner-success, light: 3.15:1"]}  # not repaired, said openly
+
+
 def proof(look, before, after):
     """The same question to both states; the answer before the repair goes back to the test."""
-    found = look(before)
+    stayed = STAYED.get(look, [])
+    found = [fault for fault in look(before) if fault not in stayed]
     assert found, "the fault is not in the state before the repair"
-    assert look(after) == [], "the fault is still in the state after the repair"
+    assert look(after) == stayed, "the fault is still in the state after the repair"
     return found
 
 
 def both(look):
     return state(REPAIRS[look] + "^1"), state(REPAIRS[look])
+
+
+def test_task_1_a_build_that_is_older_than_the_source_is_named():
+    assert proof(stale_build, *both(stale_build)) == ["build, dark: 1.18:1, and the script says nothing"]
 
 
 def test_task_2_the_button_on_the_share_page_can_be_read():
@@ -250,8 +322,23 @@ def test_task_5_the_words_on_chips_and_labels_can_be_read():
     } <= set(found)
 
 
+def test_task_5_the_on_going_colours_were_never_repaired():
+    """Every version of the stylesheet, from the repair of task 5 to the day the old app was taken away."""
+    span = f"{REPAIRS[chips]}^1..{OLD_APP_GONE}^1"
+    done = subprocess.run(
+        ["git", "log", "--format=%H", span, "--", CSS], cwd=ROOT, capture_output=True, text=True, check=True
+    )
+    versions = [*done.stdout.split(), f"{OLD_APP_GONE}^1"]
+    assert len(versions) > 2
+    assert {tuple(ongoing(state(version))) for version in versions} == {tuple(STAYED[chips])}
+    with pytest.raises(subprocess.CalledProcessError):
+        state(OLD_APP_GONE)(CSS)
+
+
 def test_task_6_the_drawer_table_has_the_border_of_the_theme():
-    assert "border, dark: #dee2e6 instead of #30363d" in proof(drawer_border, *both(drawer_border))
+    found = proof(drawer_border, *both(drawer_border))
+    assert "border of th, dark: #dee2e6 instead of #30363d" in found
+    assert "border of td, dark: #dee2e6 instead of #30363d" in found
 
 
 def test_task_7_a_ticked_box_has_the_accent_of_the_theme():
