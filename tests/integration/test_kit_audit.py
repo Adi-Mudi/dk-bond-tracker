@@ -418,6 +418,8 @@ class KitAudit(unittest.TestCase):
             ([both, self.reason("On hold", "01-02-01 1.5")], "01-02-01 1.5 is not open and has a reason"),
             ([both, self.reason("On hold", "01-02-01 99.9")], "01-02-01 99.9 has a reason and is no point of this main tab"),
             ([both, self.reason("On hold")], "the group On hold has no point"),
+            ([self.reason("Finished", "01-02-01 1.1", "01-02-01 1.4")], "the group Finished sounds good"),
+            ([self.reason("All good", "01-02-01 1.1", "01-02-01 1.4")], "the group All good sounds good"),
             ([self.reason("In work now", "01-02-01 1.1"), self.reason("In work now", "01-02-01 1.4")], "the group In work now stands twice"),
             ([self.reason("In work now", "01-02-01 1.1", "01-02-01 1.4", why="See the ADR")], "the reason of 01-02-01 1.1: no word for this page: ADR"),
             ([self.reason("In work now", "01-02-01 1.1", "01-02-01 1.4", why=" ")], "the reason of 01-02-01 1.1 is empty"),
@@ -426,6 +428,13 @@ class KitAudit(unittest.TestCase):
                 self.restore()
                 self.with_reasons(*reasons)
                 self.fails(says)
+
+    def test_an_answer_stands_only_once_in_its_history(self):
+        def twice(rows):
+            rows[0]["before"] = [{k: v for k, v in rows[0].items() if k != "id"}]
+        self.change(twice)
+        self.must("reopen", FIRST, "1.1")
+        self.assertEqual(len(self.record()["answers"][0]["before"]), 1)
 
     def test_the_last_page_can_be_read_on_a_phone(self):
         self.with_reasons(self.reason("In work now", "01-02-01 1.1", "01-02-01 1.4"))

@@ -76,6 +76,7 @@ REPAIR_ROW = {"topic": "Topic", "today": "Today", "after": "After the repair", "
 IN_WORK, DONE = "Approved, in work", "Done"
 TAB_WORDS = {"note", "extra", "stays", "corrected"}
 FINAL_WORDS = {"title", "differs", "lines", "repairs", "apart", "reasons", "decide", "people", "answers", "stays", "parts_at", "parts_note", "not_shown"}  # the last page of a main tab; its numbers are counted from the answers
+SOUNDS_GOOD = re.compile(r"\b(?:finished|good|done|pass|passed|ready|complete|completed|closed|fixed|repaired|solved)\b", re.IGNORECASE)
 GROUP_WORDS = {"name", "points"}  # why points are not good yet: one group for each kind of reason, in the order of the page
 REASON_WORDS = {"topic", "point", "why", "source"}  # source: the decision, the task or the feature behind it; the page does not show it
 LINE_WORDS = {"topic", "before", "wants", "changed", "points"}
@@ -663,7 +664,8 @@ def reopen_rows(record, ids):
     for row in record["answers"]:
         if row["id"] in ids and row["status"] != "open":
             old = {k: v for k, v in row.items() if k not in ("id", "before")}
-            before = [*row.get("before", []), old]
+            before = row.get("before", [])
+            before = before if before[-1:] == [old] else [*before, old]
             point = row["id"]
             row.clear()
             row.update({"id": point, "status": "open", "before": before})
@@ -1014,6 +1016,7 @@ def reason_problems(groups, rows):
     names, given = [group["name"] for group in groups], [one for group in groups for one in group["points"]]
     points = [one["point"] for one in given]
     out = [f"the group {name} stands twice" for name in sorted({n for n in names if names.count(n) > 1})]
+    out += [f"the group {name} sounds good, and its points are not" for name in names if SOUNDS_GOOD.search(name)]
     out += [f"the group {group['name']} has no point" for group in groups if not group["points"]]
     out += [f"the name of a group: {text}" for name in names for text in ([] if name.strip() else ["is empty"]) + hard_words(name)]
     out += [f"{point} has more than one reason" for point in sorted({p for p in points if points.count(p) > 1})]
