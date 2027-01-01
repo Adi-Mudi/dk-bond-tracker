@@ -238,9 +238,9 @@ void portfolioAndGoals() {
   });
 }
 
-/// Part 9: Android ends the app in the background while two forms are open.
+/// Part 9: Android ends the app in the background while a form is open.
 void killedByAndroid() {
-  testWidgets('FEAT060 TC46 FEAT098 TC48 Android ends the app', (tester) async {
+  testWidgets('FEAT060 TC46 Android ends the app', (tester) async {
     await openWatchlist(tester);
     await openTab(tester, 'Goals');
     await tapText(tester, 'FORM (0)');
@@ -256,7 +256,7 @@ void killedByAndroid() {
 
 /// Part 10: the next start, also after an update.
 void afterKill() {
-  testWidgets('FEAT060 TC46 FEAT088 TC64 everything saved is there', (
+  testWidgets('FEAT060 TC46 the saved goal is there, the form is empty', (
     tester,
   ) async {
     await openWatchlist(tester);
@@ -266,6 +266,12 @@ void afterKill() {
     await tapText(tester, 'FORM (0)');
     await until(tester, typing('Goal name'));
     expect(textIn(tester, typing('Goal name')), isEmpty);
+  });
+
+  testWidgets('FEAT088 TC64 the bought bond and its payments are there', (
+    tester,
+  ) async {
+    await openWatchlist(tester);
     await openBought(tester, boughtBond);
     await see(tester, newGoal);
     await see(tester, '₹\u00a090,000');

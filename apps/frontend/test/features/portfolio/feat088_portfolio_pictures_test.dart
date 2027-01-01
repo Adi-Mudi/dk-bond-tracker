@@ -56,80 +56,88 @@ void main() {
   );
 
   final held = housing().company;
-  final pictures = <String, List<(String, Show)>>{
-    'FEAT088 TC55': [
-      ('holdings', open),
-      ('holdings_hidden', (t) => open(t, null, true)),
-      ('holdings_empty', (t) => open(t, FakePortfolio([]))),
-      (
-        'holdings_loading',
-        (t) => open(t, FakePortfolio()..wait = Completer<void>(), false, false),
-      ),
-      ('holdings_failed', (t) => open(t, FakePortfolio()..broken = true)),
-      (
-        'holdings_filter',
-        (t) async {
-          await open(t);
-          await tapOn(t, find.byTooltip('Filter'));
-        },
-      ),
-      ('bond_danger', (t) => bond(t, 'h1')),
-      ('bond_matured', (t) => bond(t, 'h4')),
-      ('bond_link_question', (t) => askToLink(t, open: () => bond(t, 'h2'))),
-    ],
-    'FEAT095 TC15': [
-      (
-        'payout_details',
-        (t) async {
-          await open(t);
-          await openPayouts(t);
-        },
-      ),
-    ],
-    'FEAT098 TC34': [
-      ('payment_empty', (t) => sheet(t, held, 'Dec 2026')),
-      (
-        'payment_matched',
-        (t) async {
-          await sheet(t, held, 'Dec 2026');
-          await tapOn(t, find.text('After TDS ₹\u00a0720'));
-          await tapOn(t, find.text('On time'));
-        },
-      ),
-      (
-        'payment_question',
-        (t) async {
-          await sheet(t, held, 'Dec 2026');
-          await tapOn(t, find.text('After TDS ₹\u00a0720'));
-          await tapOn(t, find.text('On time'));
-          await tapOn(t, find.text('Save payment'));
-        },
-      ),
-      (
-        'payment_needed',
-        (t) async {
-          await sheet(t, held, 'Dec 2026');
-          await type(t, 'e.g. 720', '100720');
-          await tapOn(t, find.text('Save payment'));
-        },
-      ),
-      ('payment_saved', (t) => sheet(t, held, 'Nov 2026')),
-      (
-        'payment_early_exit',
-        (t) async {
-          await sheet(t, held, 'Dec 2026');
-          await tapOn(t, find.textContaining('Interest after TDS  '));
-          await tapOn(t, find.text('Early exit'));
-        },
-      ),
-    ],
-  };
-  for (final MapEntry(key: number, value: all) in pictures.entries) {
-    for (final (name, show) in all) {
-      testWidgets(
-        '$number the picture $name',
-        (tester) => expectPicture(tester, name, () => show(tester)),
-      );
-    }
+  final pages = <(String, Show)>[
+    ('holdings', open),
+    ('holdings_hidden', (t) => open(t, null, true)),
+    ('holdings_empty', (t) => open(t, FakePortfolio([]))),
+    (
+      'holdings_loading',
+      (t) => open(t, FakePortfolio()..wait = Completer<void>(), false, false),
+    ),
+    ('holdings_failed', (t) => open(t, FakePortfolio()..broken = true)),
+    (
+      'holdings_filter',
+      (t) async {
+        await open(t);
+        await tapOn(t, find.byTooltip('Filter'));
+      },
+    ),
+    ('bond_danger', (t) => bond(t, 'h1')),
+    ('bond_matured', (t) => bond(t, 'h4')),
+    ('bond_link_question', (t) => askToLink(t, open: () => bond(t, 'h2'))),
+  ];
+  final payouts = <(String, Show)>[
+    (
+      'payout_details',
+      (t) async {
+        await open(t);
+        await openPayouts(t);
+      },
+    ),
+  ];
+  final payments = <(String, Show)>[
+    ('payment_empty', (t) => sheet(t, held, 'Dec 2026')),
+    (
+      'payment_matched',
+      (t) async {
+        await sheet(t, held, 'Dec 2026');
+        await tapOn(t, find.text('After TDS ₹\u00a0720'));
+        await tapOn(t, find.text('On time'));
+      },
+    ),
+    (
+      'payment_question',
+      (t) async {
+        await sheet(t, held, 'Dec 2026');
+        await tapOn(t, find.text('After TDS ₹\u00a0720'));
+        await tapOn(t, find.text('On time'));
+        await tapOn(t, find.text('Save payment'));
+      },
+    ),
+    (
+      'payment_needed',
+      (t) async {
+        await sheet(t, held, 'Dec 2026');
+        await type(t, 'e.g. 720', '100720');
+        await tapOn(t, find.text('Save payment'));
+      },
+    ),
+    ('payment_saved', (t) => sheet(t, held, 'Nov 2026')),
+    (
+      'payment_early_exit',
+      (t) async {
+        await sheet(t, held, 'Dec 2026');
+        await tapOn(t, find.textContaining('Interest after TDS  '));
+        await tapOn(t, find.text('Early exit'));
+      },
+    ),
+  ];
+  for (final (name, show) in pages) {
+    testWidgets(
+      'FEAT088 TC55 the picture $name',
+      (tester) => expectPicture(tester, name, () => show(tester)),
+    );
+  }
+  for (final (name, show) in payouts) {
+    testWidgets(
+      'FEAT095 TC15 the picture $name',
+      (tester) => expectPicture(tester, name, () => show(tester)),
+    );
+  }
+  for (final (name, show) in payments) {
+    testWidgets(
+      'FEAT098 TC34 the picture $name',
+      (tester) => expectPicture(tester, name, () => show(tester)),
+    );
   }
 }
