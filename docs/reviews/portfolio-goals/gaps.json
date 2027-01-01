@@ -3,8 +3,8 @@
  "id": "portfolio-goals-gaps",
  "title": "Portfolio and Goals: what is missing, the smallest change, decisions needed",
  "version": "0.1.0",
- "versionStage": "dev.4",
- "versionNote": "decisions-of-the-plan-in-the-rules",
+ "versionStage": "dev.5",
+ "versionNote": "contract-number-0-10-0",
  "status": "in use",
  "owner": "Claude (back end planner)",
  "updatedOn": "2027-01-01",
@@ -31,7 +31,7 @@
   {"points": [
    "No phone breaks: the app and the engine are in one package and are always updated together. There is no other reader of the engine.",
    "The contract is 0.8.0. Below 1.0.0 the check lets a breaking change pass when the newest entry of contracts/changelog.json has breaking true and the same first two numbers.",
-   "So the smallest way is one raise of the contract to 0.9.0 with all changes M-01 to M-13 together, in one commit, before slice 1. Six raises for six slices would be six times the same risk."
+   "So the smallest way is one raise of the contract to 0.10.0 with all changes M-01 to M-13 together, in one commit, before slice 1. Six raises for six slices would be six times the same risk."
   ]},
   {"heading": "3. Steps to widen and to tidy up", "level": 2},
   {"steps": [
@@ -76,7 +76,7 @@
   {"columns": ["Nr", "Question", "Recommendation", "Decision"], "rows": [
    ["D-01", "DBC-16 says that the payment rows are made at the Move. The page works them out. Which one counts?", "Work them out, store only what the owner saved. It is the only way that also serves the bonds of the old app, and a later end date needs no repair. DBC-16, 37 and 38 get new words", "worked out, not stored (DBC-16, DBC-37, DBC-38)"],
    ["D-02", "Database version 8 with the column is_not_for_me", "Yes", "yes: version 8 (DBC-40)"],
-   ["D-03", "Contract 0.9.0, marked as breaking, one raise for all", "Yes", "yes"],
+   ["D-03", "Contract 0.10.0, marked as breaking, one raise for all", "Yes", "yes; 0.10.0, because 0.9.0 belongs to the other team"],
    ["D-04", "Three new operations: planned payouts, link a goal, bring a goal back", "Yes", "yes"],
    ["D-05", "Days of a year for XIRR and for interest paid once at the end: the page uses 365.25. Spreadsheets use 365", "365 for both. XIRR of Example Cement is then 7.56% instead of 7.57%, and the interest of Example Infra, bought on 10 Jan 2026, ₹ 3,84,194.52 instead of ₹ 3,83,931.55", "365 for both (PF-P7, PF-D9)"],
    ["D-06", "The last payout saved as \"Principal only\" or \"Interest + Principal\" never ends the bond. It stays Maturing for ever, and the company stays blocked", "On the last payout day offer only \"Maturity redemption\" for an amount with the full principal; the engine refuses the other two there with the full principal", "decided by the Developer on 2027-01-01 (\"Yeah, that is good idea. Update this one.\"): as recommended, the refusal is 422; with less than the full principal and on all other days everything stays (FE-D-56, PF-E4, PF-E13)"],
@@ -89,7 +89,7 @@
    ["D-13", "A rating that was lowered on the very day of the purchase", "Counts as since the purchase, because the order of the day is not known", "counts (PF-H8, DBC-29)"],
    ["D-14", "Is a held bond in Danger when its rating is only lower than an earlier one, before the purchase (FE-S-40 in docs/reviews/post-v1/checkpoints.json)?", "No. The locked page says \"since the purchase\"; close FE-S-40 with these words", "not in Danger; FE-S-40 is answered (PF-H8)"],
    ["D-15", "The checklist rule asks for 7 records for each feature: 518 for this batch", "One set for each slice that names its features, as FEAT-242 did for the whole Watchlist. The program check_feature_checklists.py must accept it", "one set for each slice"],
-   ["D-16", "The text of moveBond speaks of a check at the depository and of the answer 502. DBC-12 and the page ask no website", "Take the sentence and the 502 out with contract 0.9.0", "no website is asked (WL-E4)"]
+   ["D-16", "The text of moveBond speaks of a check at the depository and of the answer 502. DBC-12 and the page ask no website", "Take the sentence and the 502 out with contract 0.10.0", "no website is asked (WL-E4)"]
   ]},
   {"heading": "7. Operations with little or no part in this batch", "level": 2},
   {"columns": ["Operation", "Why"], "rows": [
