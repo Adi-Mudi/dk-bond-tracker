@@ -20,10 +20,10 @@ abstract final class PortfolioColor {
 
   /// A bond that is over.
   static final dimCard = _over(AppColor.cardBand, 0.5, AppColor.canvas);
-  static final dimTag = _over(AppColor.cardLine, 0.14, AppColor.canvas);
+  static final dimTag = _over(AppColor.slate, 0.11, AppColor.canvas);
 
   /// The months without the bond.
-  static final notOwned = _over(AppColor.cardLine, 0.22, AppColor.canvas);
+  static final notOwned = _over(AppColor.slate, 0.17, AppColor.canvas);
   static final thisMonthHead = _over(AppColor.accent, 0.17, AppColor.cardBand);
   static final thisMonth = _over(AppColor.accent, 0.09, AppColor.surface);
   static final shade = AppColor.ink.withValues(alpha: 0.53);
@@ -144,7 +144,7 @@ class Pill extends StatelessWidget {
     decoration: BoxDecoration(
       color: isDim ? PortfolioColor.dimTag : tone.back,
       border: Border.all(color: tone.front),
-      borderRadius: BorderRadius.circular(14),
+      borderRadius: BorderRadius.circular(11),
     ),
     child: Text(text, style: PortfolioText.pill.copyWith(color: tone.front)),
   );

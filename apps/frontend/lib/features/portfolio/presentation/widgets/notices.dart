@@ -192,7 +192,7 @@ class BrokenLine extends CustomPainter {
     final pen = Paint()
       ..style = PaintingStyle.stroke
       ..strokeWidth = 1.5
-      ..color = AppColor.cardLine;
+      ..color = AppColor.slate;
     for (final line in around.computeMetrics()) {
       for (var at = 0.0; at < line.length; at += 7) {
         canvas.drawPath(line.extractPath(at, at + 4), pen);

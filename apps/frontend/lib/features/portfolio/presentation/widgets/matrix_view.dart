@@ -86,7 +86,7 @@ List<Widget> matrixView(
             height: 12,
             decoration: BoxDecoration(
               color: PortfolioColor.notOwned,
-              border: Border.all(color: AppColor.cardLine),
+              border: Border.all(color: AppColor.slate),
               borderRadius: BorderRadius.circular(3),
             ),
           ),

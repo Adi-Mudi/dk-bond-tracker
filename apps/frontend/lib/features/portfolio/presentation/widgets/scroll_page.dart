@@ -80,7 +80,7 @@ class _ScrollPageState extends State<ScrollPage> {
               style: TextButton.styleFrom(
                 backgroundColor: AppColor.surface,
                 foregroundColor: AppColor.ink,
-                side: const BorderSide(color: AppColor.cardLine),
+                side: const BorderSide(color: AppColor.slate),
                 shape: const StadiumBorder(),
                 elevation: 3,
                 minimumSize: const Size.square(AppSize.touch),

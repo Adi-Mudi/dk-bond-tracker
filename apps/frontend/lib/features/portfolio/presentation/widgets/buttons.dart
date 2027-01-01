@@ -94,7 +94,7 @@ class AnswerChip extends StatelessWidget {
       color: isOn ? AppColor.accent : AppColor.surface,
       shape: RoundedRectangleBorder(
         side: BorderSide(
-          color: isOn ? AppColor.accent : AppColor.cardLine,
+          color: isOn ? AppColor.accent : AppColor.slate,
           width: 1.5,
         ),
         borderRadius: BorderRadius.circular(AppRadius.button),
@@ -173,7 +173,7 @@ class ToolButton extends StatelessWidget {
         child: Material(
           color: isOn ? AppColor.accent : AppColor.surface,
           shape: RoundedRectangleBorder(
-            side: BorderSide(color: isOn ? AppColor.accent : AppColor.cardLine),
+            side: BorderSide(color: isOn ? AppColor.accent : AppColor.slate),
             borderRadius: BorderRadius.circular(AppRadius.button),
           ),
           clipBehavior: Clip.antiAlias,
