@@ -3,8 +3,8 @@
  "id": "portfolio-goals-engine-plan",
  "title": "Portfolio and Goals: plan of the engine",
  "version": "0.1.0",
- "versionStage": "dev.4",
- "versionNote": "contract-number-0-10-0",
+ "versionStage": "dev.5",
+ "versionNote": "findings-of-the-checker",
  "status": "in use",
  "owner": "Claude (back end planner)",
  "updatedOn": "2027-01-01",
@@ -31,13 +31,14 @@
    ["portfolio/service.py", "held_page; get_bond_detail; get_cashflow_matrix; get_payments; create_payment; planned_payouts; add_bought(conn, …); refresh_bond_facts", "One public function for each operation; add_bought works inside the transaction of the Move"],
    ["portfolio/schemas.py, portfolio/controller.py", "one function for each answer", "Shape and checks at the edge"],
    ["portfolio/old_app.py", "add_holding, add_payment", "Door for the first start"],
+   ["settings/service.py, settings/repository.py, settings/schemas.py, settings/controller.py", "get_prefs; update_prefs", "The eye, slice 1. Owner: the engine builder. getPrefs answers the whole form from app_settings; updatePrefs takes hideAmounts and startupHideAmounts now (D-08) and refuses the other fields with 422 until their features are built"],
    ["goals/rules.py", "months_of; health_of; same_name; month_rows", "Months, missed, saved, state"],
    ["goals/repository.py", "goals; goal; money_of_goals (reads holding and v_payment); add; change; set_status", "The only writer of goal"],
    ["goals/service.py", "get_goals; get_goal_detail; create_goal; update_goal; archive_goal; restore_goal; open_goal(conn, id); short(conn, id)", "open_goal is asked by the Move and by linkGoal inside their transaction"],
    ["goals/schemas.py, goals/controller.py, goals/old_app.py", "as above", "as above"],
    ["watchlist/service.py", "get_bonds hands view=holding to portfolio; move_bond; link_goal", "The Move: see section 6"],
    ["watchlist/controller.py, watchlist/repository.py", "routes for the two operations; fill_goal; log", "bond_position.goal_id is filled once"],
-   ["apps/backend/src/app.py", "add_portfolio, add_goals", "Puts the parts together"]
+   ["apps/backend/src/app.py", "add_portfolio, add_goals, add_settings", "Puts the parts together"]
   ]},
   {"points": [
    "sync/rules.py already has the months of a cycle and the day in a short month; portfolio/plan.py uses them and does not write them again.",
@@ -53,7 +54,8 @@
    "Paid once at the end: one payout on the end date; interest for the years from the purchase to the end date, at least one year.",
    "Due = the day is before today. Today itself is Scheduled.",
    "A saved payment takes the place of the planned one of the same month. A saved payment in a month without a plan is still shown.",
-   "After a maturity payment or an early exit nothing later is planned. For an early exit the exit day is the border (D-12)."
+   "After a maturity payment or an early exit nothing later is planned. For an early exit the exit day is the border (D-12); a payout on or before it that is not saved stays Due.",
+   "On the last payout day an amount with the full principal or more can only be a Maturity redemption (D-06, PF-E4, PF-E13). With less, and on all other days, every type is possible."
   ]},
   {"heading": "4. Money, rounding, days", "level": 2},
   {"points": [
@@ -92,16 +94,19 @@
    "Every write: Replays.once with the Idempotency-Key. The same key and the same body give the first answer again; the same key with another body is refused. Kept 24 hours.",
    "moveBond, one transaction: read the entry, its company and facts; check the form; check the goal is open; fill goal_id; insert the holding (the triggers hold the limit, the single bond of a company and the other brokers); insert the payouts of the list; write change_log; forget the saved answers of the removed entries. One error and nothing at all is stored.",
    "The list of payouts is checked against the plan of the same facts inside the transaction. A month that is not a due payout is refused with its place, for example /payouts/2/month.",
-   "createPayment, one transaction: the bond is held, the month is free, the bond is not finished, the parts are right; insert; change_log.",
+   "createPayment, one transaction: the bond is held, the month is free, the parts are right; insert; change_log. On a finished bond an older payout that is still Due can be saved; only a payout after the end is refused (DBC-37, DBC-38).",
+   "An early exit is stored in the month of the tapped cell, as the page does it. When this month has a payment, it is stored in the next free month. Only exit_on says when the bond was sold.",
    "No website is asked inside a write (DBC-12)."
   ]},
   {"columns": ["What is wrong", "Answer", "Page"], "rows": [
    ["A value has the wrong form", "400 validationError with the field", "the field is marked"],
-   ["Day in the future, after the end date, before the purchase; quantity; amount; split", "422 validationError with the field", "the field is marked"],
+   ["Purchase Date in the future, or on or after the end date; quantity; amount", "422 validationError with the field", "the field is marked"],
+   ["Credit Date or Exit Date in the future or before the purchase; the split. The end date does not limit these two days", "422 validationError with the field", "the field is marked"],
+   ["The full principal on the last payout day with another type than Maturity redemption (D-06)", "422 validationError with /paymentType", "cannot be chosen on the page"],
    ["Above ₹ 1,05,000", "409 companyLimitExceeded", "\"Maximum ₹ 1,05,000 for one company\""],
    ["The company has a bought bond", "409 conflict, refusal companyBought", "message with the name of the bond"],
    ["Moved already", "409 conflict, refusal inPortfolio", "\"Could not move\"; the list is read again"],
-   ["Payment for the month exists; bond finished", "409 conflict", "\"Could not save the payment\""],
+   ["Payment for the month exists; payout after the end of a finished bond", "409 conflict", "\"Could not save the payment\""],
    ["Goal with the same name and months", "409 conflict", "\"You already have this goal\""],
    ["Goal archived or completed while choosing", "422 with /goalId", "choose again"],
    ["Bond, goal not there", "404 notFound", "back to the list"],
@@ -112,7 +117,7 @@
   {"steps": [
    "Foundation: contract 0.10.0 (M-01 to M-13), the writer doors, change_log in shared/db. No new behaviour; all tests of today stay green.",
    "plan.py, money.py, rules.py of the Portfolio with their tests. They need no database.",
-   "getBonds view=holding, getBondDetail, refreshBondFacts.",
+   "getBonds view=holding, getBondDetail, refreshBondFacts; getPrefs and updatePrefs for the eye.",
    "getCashflowMatrix.",
    "Database version 8, then createPayment and getPayments.",
    "goals/rules.py, getGoals, createGoal, updateGoal, linkGoal; the goal card of the bond page.",
@@ -142,10 +147,10 @@
   ]},
   {"columns": ["Group", "Kind of test", "Cases that must be in"], "rows": [
    ["plan.py", "table of examples and random bonds", "31 Jan to 28 and 29 Feb; end date on another day than the credit day; purchase on a payout day; end month = purchase month; no end date; each cycle; paid once"],
-   ["money.py", "random amounts", "interest + principal = amount + TDS for every type; the check of the table holds; a typed net equal to the plan; 0, 1 paisa, ₹ 1 and ₹ 5 off"],
-   ["rules.py", "the examples", "today = payout day is Scheduled; 90 and 91 days; a lowering before, on and after the purchase; raised again; two agencies"],
+   ["money.py", "random amounts", "interest + principal = amount + TDS for every type; the check of the table holds; a typed net equal to the plan; 0, 1 paisa, ₹ 1 and ₹ 5 off; the last payout with the full principal, one paisa less and more: Principal only and Interest + Principal refused with 422, Maturity redemption accepted (D-06)"],
+   ["rules.py", "the examples", "two amounts for XIRR: 1,461 days give 9.99%, 1,460 days 10.00%; today = payout day is Scheduled; 90 and 91 days; a lowering before, on and after the purchase; raised again; two agencies"],
    ["Reading", "real SQLite file, real server", "all ten bonds; old-app bond without credit day; facts missing; 1000 bonds within the time limit of the design"],
-   ["Writing", "real SQLite file", "same key twice; two keys at the same moment; break after each statement: nothing stored; full disk"],
+   ["Writing", "real SQLite file", "an older Due payout saved after the end, a later one refused; an exit in a taken month goes to the next free one; same key twice; two keys at the same moment; break after each statement: nothing stored; full disk"],
    ["Contract", "every answer against its schema", "each error of section 6"],
    ["Update", "database of every version 1 to 7 to version 8", "no row changes; the first start from the old app gives the same sums as before"],
    ["Journey", "tests/helpers and the journey engine", "move with 12 payouts, exit, link a goal, archive and undo"]

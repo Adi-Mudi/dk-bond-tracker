@@ -3,8 +3,8 @@
  "id": "portfolio-goals-build-slices",
  "title": "Portfolio and Goals: seven slices for building",
  "version": "0.1.0",
- "versionStage": "dev.3",
- "versionNote": "contract-number-0-10-0",
+ "versionStage": "dev.4",
+ "versionNote": "findings-of-the-checker",
  "status": "in use",
  "owner": "Claude (back end planner)",
  "updatedOn": "2027-01-01",
@@ -36,13 +36,15 @@
   ]},
   {"text": "Look hardest at: 07 Overview, Plan & order 2.1 to 4.7; 07 Execution, Checkpoints 3.1 to 5.7; 09 Project & layers, Structure 3.1 to 6.8; 06 Agent Tasks, Task shape 5.1 to 7.5."},
   {"heading": "Slice 1. Portfolio page and bond page", "level": 3},
-  {"text": "FEAT-085 to 094, 100 to 104, 114, 119. Ready: the five held examples show the numbers of the engine plan."},
+  {"text": "FEAT-085 to 094, 100 to 104, 114, 119, and the eye of the top bar (PF-A6, D-08). Ready: the five held examples show the numbers of the engine plan, and the eye is as it was after a new start."},
   {"columns": ["Part", "Files"], "rows": [
    ["Engine", "new portfolio/plan.py, money.py, rules.py, service.py, schemas.py, controller.py; portfolio/repository.py"],
    ["Engine", "watchlist/service.py and watchlist/controller.py (getBonds view=holding), sync/saved.py (lowered since the purchase), apps/backend/src/app.py"],
+   ["Engine", "new settings/service.py, repository.py, schemas.py, controller.py: getPrefs and updatePrefs for the two amounts settings (owner: the engine builder), and design/backend/layers/layers.json, apps/backend/.importlinter.all.ini for these files"],
    ["Engine", "new engine tests in apps/backend/tests, one file for each feature group"],
    ["Screen", "new folder features/portfolio with data, domain and presentation: list, card, filter, search, bond page"],
    ["Screen", "apps/frontend/lib/core/router/app_router.dart, apps/frontend/lib/main.dart, apps/frontend/lib/l10n/app_en.arb with its two written files"],
+   ["Screen", "the store of the eye (owner: the screen builder): new file amounts_shown.dart below apps/frontend/lib/core/storage, read at the start and written at each tap; apps/frontend/lib/core/widgets/frame_state.dart starts with the amounts shown"],
    ["Screen", "the boxes for rating, facts and security move from the Watchlist folder to apps/frontend/lib/core/widgets, because one feature may not import another"],
    ["Screen", "new app tests in test/features/portfolio"]
   ]},
@@ -79,10 +81,10 @@
   ]},
   {"text": "Look hardest at: 10 Screens, navigation & state, Screens and state 3.1 to 6.8; 10 Performance & observability, Performance 3.1 to 4.8; 09 Testing & performance, Test levels 3.1 to 6.4."},
   {"heading": "Slice 6. Move to Portfolio", "level": 3},
-  {"text": "FEAT-031, 032, 033, 115. Ready: the five watched examples of the engine plan."},
+  {"text": "FEAT-031, 032, 033, 115, and WL-D12: the signs the Watchlist shares with the Portfolio (orange payout cycle, copy sign, lowered rating in red, grey ended bond with its day). Ready: the five watched examples of the engine plan."},
   {"columns": ["Part", "Files"], "rows": [
    ["Engine", "watchlist/service.py, schemas.py, controller.py, repository.py; portfolio/service.py (planned payouts, add_bought), portfolio/schemas.py, portfolio/controller.py; the callers of the saved answers in design/backend/layers/layers.json; tests"],
-   ["Screen", "the move form and the payout list below features/watchlist; apps/frontend/lib/features/watchlist/presentation/widgets/bond_menu.dart; app_router.dart (detour to the goal form); app_en.arb; tests"]
+   ["Screen", "the move form and the payout list below features/watchlist; the signs of WL-D12 on the list and in Details; apps/frontend/lib/features/watchlist/presentation/widgets/bond_menu.dart; app_router.dart (detour to the goal form); app_en.arb; tests"]
   ]},
   {"text": "Look hardest at: 09 Data access & transactions, Repositories and transactions 3.1 to 6.4; 07 Level 2 · Controller ↔ Service, Checkpoints 3.1 to 5.19; 10 Data & API client, Client and repositories 3.1 to 4.9; 13 Implementation Exit Gate, Phase exit 4.1 to 8.6."},
   {"heading": "4. The checklists for every slice", "level": 2},
@@ -143,8 +145,8 @@
    ["0", "yes to D-03, D-04 and D-16"],
    ["1", "slice 0; yes to D-01; answers to D-05, D-13 and D-14 change one number or one rule later, not the build"],
    ["2", "slice 1. The cell \"Not for me\" is drawn here and gets its data in slice 3"],
-   ["3", "yes to D-02; an answer to D-06 and D-12"],
-   ["4", "slice 1; the store for the eye (D-08)"],
+   ["3", "D-02, D-06 and D-12 are answered"],
+   ["4", "slice 1, which also brings the store of the eye (D-08)"],
    ["5", "slice 4; D-07"],
    ["6", "slices 1, 3 and 4"]
   ]}
