@@ -1,12 +1,14 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:go_router/go_router.dart';
 
 import 'package:app/core/network/api_client.dart';
 import 'package:app/core/network/engine.dart';
 import 'package:app/core/network/generated/engine_api.dart';
 import 'package:app/core/network/python_engine.dart';
 import 'package:app/core/router/app_router.dart';
+import 'package:app/core/storage/amounts_shown.dart';
 import 'package:app/core/storage/app_folder.dart';
 import 'package:app/core/storage/phone_lock.dart';
 import 'package:app/core/storage/shell_log.dart';
@@ -15,6 +17,10 @@ import 'package:app/core/utils/state.dart';
 import 'package:app/core/widgets/app_lock.dart';
 import 'package:app/core/widgets/focus_ring.dart';
 import 'package:app/core/widgets/start_page.dart';
+import 'package:app/features/goals/presentation/pages/goals_page.dart';
+import 'package:app/features/goals/presentation/state/goals_place.dart';
+import 'package:app/features/portfolio/presentation/pages/portfolio_page.dart';
+import 'package:app/features/portfolio/presentation/state/portfolio_place.dart';
 import 'package:app/features/watchlist/presentation/pages/watchlist_page.dart';
 import 'package:app/features/watchlist/presentation/state/sync.dart';
 import 'package:app/features/watchlist/presentation/state/watchlist_view.dart';
@@ -45,6 +51,9 @@ void main() {
                   }),
             ),
           ),
+        ),
+        eyeMemoryProvider.overrideWith(
+          (ref) => EyeMemory(ref.watch(apiProvider)),
         ),
       ],
       child: DkBondAlertApp(
@@ -114,7 +123,7 @@ Future<String> startEngine() async {
   }
 }
 
-class DkBondAlertApp extends StatefulWidget {
+class DkBondAlertApp extends ReadingStatefulWidget {
   const DkBondAlertApp({
     required this.startEngine,
     required this.unlock,
@@ -125,22 +134,77 @@ class DkBondAlertApp extends StatefulWidget {
   final Unlock unlock;
 
   @override
-  State<DkBondAlertApp> createState() => _DkBondAlertAppState();
+  ReadingState<DkBondAlertApp> createState() => _DkBondAlertAppState();
 }
 
-class _DkBondAlertAppState extends State<DkBondAlertApp> {
+class _DkBondAlertAppState extends ReadingState<DkBondAlertApp> {
   late Future<String> _start = widget.startEngine();
 
-  late final _router = createRouter(
+  late final GoRouter _router = createRouter(
     {
       // Empty until each feature brings its page (steps 7 to 18).
       for (final path in [...AppRoute.menu, ...AppRoute.more])
         path: (context) => const SizedBox.expand(),
       AppRoute.watchlist: (context) => const WatchlistPage(),
+      AppRoute.portfolio: (context) => PortfolioPage(
+        onAddBond: () {
+          _addBond.open(ref);
+          _router.go(AppRoute.watchlist);
+        },
+        onWatchlist: () {
+          _addBond.close(ref);
+          _router.go(AppRoute.watchlist);
+        },
+        onGoals: () {
+          _addGoal.close(ref);
+          _router.go(AppRoute.goals);
+        },
+        onGoal: _openGoal,
+        onSync: () => _sync.start(ref),
+      ),
+      AppRoute.goals: (context) => GoalsPage(
+        onBond: _openBond,
+        onPortfolio: () {
+          _portfolio.toStart(ref);
+          _router.go(AppRoute.portfolio);
+        },
+        onSync: () => _sync.start(ref),
+      ),
     },
-    addBond: const WatchlistAddBond(),
-    sync: const WatchlistSync(),
+    addBond: _addBond,
+    addGoal: _addGoal,
+    portfolio: _portfolio,
+    sync: _sync,
+    eye: const StoredEye(),
   );
+
+  static const _addBond = WatchlistAddBond();
+  static const _addGoal = GoalsAdd();
+  static const _portfolio = PortfolioDoor();
+  static const _sync = WatchlistSync();
+
+  /// From the page of a bond to its goal; Back leads to the bond again.
+  void _openGoal(String id) {
+    final from = ref.read(portfolioPlaceProvider);
+    ref
+        .read(goalsPlaceProvider.notifier)
+        .goal(id, leave: () => _toBond(from.bondId!, from.toGoal));
+    _router.go(AppRoute.goals);
+  }
+
+  /// From a goal to one of its bonds; Back leads to the goal again.
+  void _openBond(String id) {
+    final GoalsPlace(:goalId, :leave) = ref.read(goalsPlaceProvider);
+    _toBond(id, () {
+      ref.read(goalsPlaceProvider.notifier).goal(goalId!, leave: leave);
+      _router.go(AppRoute.goals);
+    });
+  }
+
+  void _toBond(String id, VoidCallback? toGoal) {
+    ref.read(portfolioPlaceProvider.notifier).openBond(id, toGoal: toGoal);
+    _router.go(AppRoute.portfolio);
+  }
 
   @override
   void initState() {

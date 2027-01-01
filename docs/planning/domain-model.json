@@ -2,11 +2,11 @@
  "$schema": "tools/records/document.schema.json",
  "id": "planning-domain-model",
  "title": "Domain model — DK Bond Tracker",
- "version": "1.0.0",
+ "version": "1.1.0",
  "versionNote": "records-kept-as-json",
  "status": "in use",
  "owner": "the Developer",
- "updatedOn": "2026-12-30",
+ "updatedOn": "2027-01-01",
  "generated_by": "docs/reviews/requirements/gen_domain_model.py",
  "blocks": [
   {"heading": "Domain model — DK Bond Tracker", "level": 1},
@@ -237,7 +237,7 @@
    "**One editor.** There is one owner; the row version still stops a lost update between two screens or a screen and a background job."
   ]},
   {"heading": "8. Attributes (pass 2)", "level": 2},
-  {"text": "All 296 attributes of the 22 entities are listed in the data dictionary `design/db/dictionary.json` (generated from the locked diagrams): name, meaning, domain, SQLite type, required or optional (with what NULL means), key role, foreign key with delete behaviour, default, validity rule (CHECK), privacy class and source element. This model does not copy them; it fixes the shared rules."},
+  {"text": "All 297 attributes of the 22 entities are listed in the data dictionary `design/db/dictionary.json` (generated from the locked diagrams): name, meaning, domain, SQLite type, required or optional (with what NULL means), key role, foreign key with delete behaviour, default, validity rule (CHECK), privacy class and source element. This model does not copy them; it fixes the shared rules."},
   {"text": "**The one shared type list** (`design/db/conventions.json`):"},
   {"columns": ["Domain", "Stored as", "Meaning of time / rounding"], "rows": [
    ["identifier", "TEXT, ULID (26 characters)", "—"],
@@ -253,7 +253,7 @@
    ["document", "TEXT, JSON (one column only: `bond_instrument.field_sources`)", "—"]
   ]},
   {"points": [
-   "**Required or optional:** 161 required, 135 optional; every optional attribute says what NULL means.",
+   "**Required or optional:** 162 required, 135 optional; every optional attribute says what NULL means.",
    "**Size limits:** 39 of the 43 text attributes carry a maximum length in their CHECK; the other one, `issuer_company.normalised_name`, is derived from the company name (which has its limit) by the engine. Lists are not stored as columns; each list in the contract has a maximum page size.",
    "**Personal data:** every attribute has a privacy class (public, internal, confidential · personal); the classification and its basis are in `design/db/governance/classification.json`. Personal data: only `app_settings.email_address` (needed by the e-mail alert copy, FEAT-160 / FEAT-233) and the feedback message in `feedback_outbox` (needed by feedback, FEAT-210 / FEAT-235); OAuth tokens and lock secrets live in the Android Keystore, never in the database.",
    "**Enumerations:** every code attribute takes the values of the signed contract's enum; all values with their meaning are in `design/db/coverage/code-lists.json`. A new value needs a contract change request and a database change request.",
@@ -310,7 +310,7 @@
    ["X-MOVE", "Move = holding + schedule rows + moved_at + log in one transaction", "Bond Position aggregate", "service (engine) + database", "`B2, B4, B9`", "test_p2_rules.B4_B5_B6_Move", "WL-E4 DBC-16"]
   ]},
   {"points": [
-   "**Layers:** 11 rules are enforced in both the engine's service layer and the database; the others in one place (the database for 25, the engine for 7). The contract cites the rule it upholds (a B rule or a DBC requirement) on 13 of its 62 operations. Both are open points of this model, not yet closed."
+   "**Layers:** 11 rules are enforced in both the engine's service layer and the database; the others in one place (the database for 25, the engine for 7). The contract cites the rule it upholds (a B rule or a DBC requirement) on 14 of its 65 operations. Both are open points of this model, not yet closed."
   ]},
   {"heading": "10. Domain events (pass 2)", "level": 2},
   {"text": "There is no message broker. An event is an in-process callback registered with `tx.on_commit`: it runs only after the write is committed and is dropped on a rollback (`design/backend/layers/layers-detail.json` S3-L2-4.12). The one durable outbound queue is `feedback_outbox`, written in the same transaction (S3-L2-4.13). The app sends no analytics."},

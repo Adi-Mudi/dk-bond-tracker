@@ -2,18 +2,18 @@
   "id": "backend_service_layer_plan",
   "kind": "backend_design_service_plan",
   "title": "Service layer plan — functions, own tables, projections, called services and gateways per service",
-  "version": "2.8.0",
-  "versionNote": "records-kept-as-json",
+  "version": "2.9.0",
+  "versionNote": "portfolio-and-goals",
   "owner": "Claude (tech lead)",
-  "updatedOn": "2026-12-31",
+  "updatedOn": "2027-01-01",
   "status": "draft",
   "stage": 1,
   "generated_by": "tools/be-design/gen_plans.py",
   "sources": [
-    "contracts/openapi.yaml v0.8.0",
+    "contracts/openapi.yaml v0.10.0",
     "design/db/coverage/crud-matrix.json",
     "docs/planning/feature-inventory.html",
-    "design/backend/layers/layers.json 2.6.4+owner-without-a-false-signature"
+    "design/backend/layers/layers.json 2.7.0+writers-of-portfolio-and-goals"
   ],
   "rules": [
     "A service is the only place for business rules; it never builds SQL and never opens a network connection itself.",
@@ -64,6 +64,7 @@
         "update_bond",
         "delete_watch_bond",
         "move_bond",
+        "link_goal",
         "get_bond_facts",
         "browse_facts",
         "lookup_isin",
@@ -85,6 +86,7 @@
         "bond_position",
         "data_source",
         "fetch_run",
+        "goal",
         "holding",
         "instrument_change",
         "issuer_company",
@@ -125,6 +127,7 @@
         "refresh_bond_facts",
         "set_listing_status",
         "remove_invalid_bond",
+        "get_planned_payouts",
         "get_payments",
         "create_payment",
         "update_payment",
@@ -133,7 +136,7 @@
       ],
       "owns_tables": {
         "bond_position": "U",
-        "holding": "R",
+        "holding": "CR",
         "monthly_payment": "RU"
       },
       "reads_by_projection": [
@@ -164,7 +167,8 @@
         "create_goal",
         "get_goal_detail",
         "update_goal",
-        "archive_goal"
+        "archive_goal",
+        "restore_goal"
       ],
       "owns_tables": {
         "goal": "RU"

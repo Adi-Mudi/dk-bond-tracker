@@ -2,11 +2,11 @@
 
 | Register | Rows | Done | Pending | N/A | Coverage (done ÷ (total − N/A)) |
 |---|---|---|---|---|---|
-| `coverage_tracker.json` (inputs → tables → C/L/P) | 92 | 88 | 4 | 0 | **95.7 %** |
-| `field_register.json` (contract fields → home) | 306 | 306 | 0 | 0 | **100.0 %** |
+| `coverage_tracker.json` (inputs → tables → C/L/P) | 93 | 89 | 4 | 0 | **95.7 %** |
+| `field_register.json` (contract fields → home) | 322 | 322 | 0 | 0 | **100.0 %** |
 
 - Pending tracker rows are the four on-hold requirements DBC-H1..H4. Each arrives with its own release, and the owner is the developer. They are not part of MVP. Review: at the v1.1 release plan, latest 2027-06-30 (waiver, `design/db/schema-lock.json` §3).
-- Field homes: 139 stored in a column · 130 derived (view or engine, DBC-31) · 6 constant app text · 31 UI state only · 0 unmapped.
+- Field homes: 140 stored in a column · 145 derived (view or engine, DBC-31) · 6 constant app text · 31 UI state only · 0 unmapped.
 - Columns of `coverage_tracker.json`: input_id · input · tables / columns · conceptual · logical · physical · status · owner · date.
 - This coverage % is reported at every stage gate from now on (S3-11.13); the gate records cite this file.
 

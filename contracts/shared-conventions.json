@@ -745,13 +745,15 @@
    "enum": [
     "behind",
     "onTrack",
+    "dueSoon",
     "safe",
     "achieved"
    ],
-   "description": "GL-09 four-tier goal status pill (colour + text): Behind | On track | Safe | Achieved.",
+   "description": "State pill of an open goal (GL-09, colour and text): behind = a month is missed; dueSoon = 3 months or less to the end and no month missed (the page says Due Soon); onTrack = everything else; achieved = the target is reached (the page says Completed). safe stays in the list and is never sent.",
    "x-extensible-enum": [
     "behind",
     "onTrack",
+    "dueSoon",
     "safe",
     "achieved"
    ]
@@ -955,6 +957,22 @@
     "company"
    ],
    "description": "Order of the Watchlist inside a group (FE-D-42). monthsLeft: fewest months first, as the page shows them (days in the last month), then the higher Expected Yield, then the name; without an end date or with an unknown one last. expectedYield: highest first, then fewer months, then the name; without one last. company: A to Z."
+  },
+  "PayoutState": {
+   "type": "string",
+   "enum": [
+    "paid",
+    "notForMe",
+    "due",
+    "scheduled"
+   ],
+   "x-extensible-enum": [
+    "paid",
+    "notForMe",
+    "due",
+    "scheduled"
+   ],
+   "description": "State of one payout of a holding, worked out by the engine when read: paid = the owner saved it; notForMe = the owner said that the seller got it (only the first payout, counts 0); due = its day is before today in India and nothing is saved; scheduled = its day is today or later."
   }
  }
 }
