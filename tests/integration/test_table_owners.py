@@ -61,7 +61,7 @@ def test_a_planted_mistake_is_found(copy, file, line, word):
 @pytest.mark.parametrize(
     ("old", "new", "word"),
     [
-        ('"goal": ["features/maintenance/repository.py"]', '"goals": []', "goal: the design names no writer"),
+        ('"goal": ["features/goals/repository.py"]', '"goals": []', "goal: the design names no writer"),
         ('"job_run": []', '"job_run": ["features/sync/repository.py"]', "does not write it"),
         ('"goal": [', '"goal": ["features/sync/repository.py", ', "in more than one folder"),
         ('"owner": "alerts"', '"owner": ""', "names no owner"),
