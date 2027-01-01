@@ -23,6 +23,8 @@ import 'package:integration_test/integration_test.dart';
 import 'package:app/core/storage/app_folder.dart';
 import 'package:app/core/network/python_engine.dart';
 
+import 'portfolio_goals_journeys.dart';
+
 const fine = 'INE000X07011';
 const sameCompany = 'INE000X07029';
 const risky = 'INE000Y07019';
@@ -176,10 +178,14 @@ void startApart() {
   );
 }
 
+/// Starts the app; the rehearsal on a computer puts its own way here
+/// (test/feat033_journeys_rehearsal_test.dart).
+void Function() startApp = ownFolder.isEmpty ? app.main : startApart;
+
 /// The app from its first page to the Watchlist, as after a tap on its icon.
 Future<void> openWatchlist(WidgetTester tester) async {
   final onError = FlutterError.onError;
-  ownFolder.isEmpty ? app.main() : startApart();
+  startApp();
   FlutterError.onError = onError;
   await until(tester, find.text('Watchlist'));
   await tester.tap(find.text('Watchlist').last);
@@ -572,6 +578,14 @@ Future<void> main() async {
       savedAfterUpdate();
     case '7':
       realLock();
+    case '8':
+      portfolioAndGoals();
+    case '9':
+      killedByAndroid();
+    case '10':
+      afterKill();
+    case '11':
+      boughtInTheOlderApp();
     default:
       test('no journey', () => fail('unknown part $part'));
   }
