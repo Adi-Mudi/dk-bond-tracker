@@ -66,7 +66,7 @@ Future<void> menu(WidgetTester tester, String choice) async {
 void main() {
   setUpAll(loadFonts);
 
-  group('FEAT060 list', () {
+  group('FEAT054 list', () {
     testWidgets('open goals first, closed ones last', (tester) async {
       await openGoals(tester, FakeGoals());
       expect(find.text('GOALS (3)'), findsOne);
@@ -194,7 +194,7 @@ void main() {
     });
   });
 
-  group('FEAT061 form', () {
+  group('FEAT060 form', () {
     testWidgets(
       'an empty Save shows all four, and each name leads to its box',
       (tester) async {
@@ -362,7 +362,7 @@ void main() {
     });
   });
 
-  group('FEAT062 goal page', () {
+  group('FEAT066 goal page', () {
     testWidgets('missed months, the table and its sum', (tester) async {
       final sound = tester.ensureSemantics();
       await openGoals(tester, FakeGoals(), height: 1500);
@@ -525,7 +525,7 @@ void main() {
     });
   });
 
-  testWidgets('FEAT060 Back of the phone goes one step at a time', (
+  testWidgets('FEAT076 Back of the phone goes one step at a time', (
     tester,
   ) async {
     await openGoals(tester, FakeGoals());
@@ -543,7 +543,7 @@ void main() {
 
   // An overflow fails a test by itself.
   for (final (width, letters) in [(360.0, 1.0), (360.0, 2.0), (320.0, 2.0)]) {
-    testWidgets('FEAT060 every page fits $width dp with letters x$letters', (
+    testWidgets('FEAT054 every page fits $width dp with letters x$letters', (
       tester,
     ) async {
       final long = education()

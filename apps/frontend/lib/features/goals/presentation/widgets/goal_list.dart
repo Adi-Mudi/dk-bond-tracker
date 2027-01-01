@@ -105,10 +105,7 @@ class GoalCard extends StatelessWidget {
                       ),
             ],
           ),
-          GoalRail(
-            goal.progress,
-            color: closed ? AppColor.cardLine : AppColor.accent,
-          ),
+          GoalRail(goal.progress, color: closed ? greyLine : AppColor.accent),
           Row(
             children: [
               Expanded(
@@ -260,8 +257,8 @@ class _Dashes extends CustomPainter {
       );
     final pen = Paint()
       ..style = PaintingStyle.stroke
-      ..strokeWidth = 1.5
-      ..color = AppColor.cardLine;
+      ..strokeWidth = 1
+      ..color = greyLine;
     for (final part in line.computeMetrics()) {
       for (var at = 0.0; at < part.length; at += 7) {
         canvas.drawPath(part.extractPath(at, at + 4), pen);

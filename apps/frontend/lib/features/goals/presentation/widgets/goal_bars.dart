@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'package:app/core/theme/app_theme.dart';
+import 'package:app/features/goals/presentation/widgets/goal_parts.dart';
 import 'package:app/l10n/app_localizations.dart';
 
 const _under = Border(bottom: BorderSide(color: AppColor.hairline));
@@ -218,7 +219,7 @@ class _GoalScrollState extends State<GoalScroll> {
                 backgroundColor: AppColor.surface,
                 foregroundColor: AppColor.ink,
                 elevation: 2,
-                side: const BorderSide(color: AppColor.cardLine),
+                side: BorderSide(color: greyLine),
                 textStyle: AppText.caption.copyWith(
                   fontWeight: FontWeight.w600,
                 ),

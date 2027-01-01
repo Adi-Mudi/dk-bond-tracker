@@ -49,6 +49,9 @@ class AmountText extends StatelessWidget {
 /// All digits have the same width, so amounts stand below each other.
 const evenDigits = [FontFeature.tabularFigures()];
 
+/// The grey line around things that are not a card.
+final Color greyLine = AppColor.slate.withValues(alpha: 0.75);
+
 enum PillTone {
   good(AppColor.success, AppColor.successSoft),
   bad(AppColor.error, AppColor.errorSoft),
@@ -93,10 +96,9 @@ class GoalPill extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Container(
     padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 2),
-    decoration: BoxDecoration(
+    decoration: ShapeDecoration(
       color: dim ? AppColor.cardBand : tone.background,
-      border: Border.all(color: tone.color),
-      borderRadius: BorderRadius.circular(14),
+      shape: StadiumBorder(side: BorderSide(color: tone.color)),
     ),
     child: Text(
       text,
