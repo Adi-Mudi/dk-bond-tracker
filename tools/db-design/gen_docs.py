@@ -166,7 +166,7 @@ SERVES = {   # index → the query (Q1–Q12, inputs §7 / P3) or the rule it se
  "ix_issuer_company_normalised_name": "Q1 B1 mechanism 2: same company by normalised name",
  "uq_issuer_company_issuer_code": "Q1 B1 mechanism 1: same company by issuer code · one row per issuer",
  "uq_job_run_1": "B12: one midnight job per type per date",
- "ix_monthly_payment_open": "Q3 next payout / schedule: unpaid rows in month order (partial: only unpaid rows)",
+ "ix_monthly_payment_open": "no query of the app: planned payouts are worked out and never stored (D-01), so it holds no row. It goes with the next database version that changes this table; proof: P3_indexes.json, part 8",
  "uq_monthly_payment_1": "B9: one payment per holding per month · Q5 payments of one holding · FK monthly_payment → holding (leading)",
  "ix_source_snapshot_bond_instrument_id": "FK source_snapshot → bond_instrument (fetch merge reads one bond's answers)",
  "ix_source_snapshot_data_source_id": "FK source_snapshot → data_source",
