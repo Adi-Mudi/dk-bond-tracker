@@ -2,8 +2,8 @@
  "id": "FEAT-088-be-build",
  "title": "FEAT-088 — be build checklist",
  "version": "0.1.0",
- "versionStage": "dev.6",
- "versionNote": "the-base-has-the-new-feat",
+ "versionStage": "dev.7",
+ "versionNote": "repaired-records-and-limits",
  "status": "answered by Claude (records builder); no audit, no signature and no approval yet",
  "owner": "Claude (tech lead)",
  "date": "2027-01-01",
@@ -25,8 +25,8 @@
  "work_order_step": "10 (Engine)",
  "rule": "one row per point of the named subtabs, each with a reason; pass, partial (the issue that closes it, or adapted: the project decision it follows), pending (the later step, feature or issue that closes it) or n/a (why it does not apply); a point set once for the project points to the project's answer (AGENTS.md Feature sequence)",
  "counts": {
-  "pass": 198,
-  "partial": 78,
+  "pass": 199,
+  "partial": 77,
   "pending": 7,
   "n/a": 124
  },
@@ -1026,7 +1026,7 @@
     "apps/backend/tests/test_feat088_eye.py#test_FEAT088_TC60_a_change_on_an_older_state_is_refused",
     "contracts/openapi.yaml#becomes required when each is built"
    ],
-   "note": "GAP: an older state is refused with 412, but updatePrefs is built and still works without If-Match, against the text of the contract — Full testing step"
+   "note": "an older state is refused with 412, but updatePrefs is built and still works without If-Match, against the text of the contract. It stays optional (the lead, 2027-01-01), because a call that is accepted today would be refused; it is on the list of the Developer — Full testing step"
   },
   {
    "subtab": "API & validation",
@@ -1690,7 +1690,7 @@
    "evidence": [
     "apps/backend/tests/test_feat088_eye.py#test_FEAT088_TC60_a_change_on_an_older_state_is_refused"
    ],
-   "note": "the app sends the version it saw and an older one is refused; a caller without If-Match still changes the newest state, see API 6.3 — Full testing step"
+   "note": "the app sends the version it saw and an older one is refused; a caller without If-Match still changes the newest state, see API 6.3. It stays optional (the lead, 2027-01-01), because a call that is accepted today would be refused; it is on the list of the Developer — Full testing step"
   },
   {
    "subtab": "Data access & transactions",
@@ -4051,11 +4051,11 @@
    "subtab": "BE Build Gate",
    "id": "3.7",
    "title": "THREAT MODEL UPDATED",
-   "status": "partial",
+   "status": "pass",
    "evidence": [
-    "design/security/threat-model.json"
+    "design/security/threat-model.json#FN-02"
    ],
-   "note": "GAP: the model has no line that names payments or goals; the same boundary and the same file are covered in general — Full testing step"
+   "note": "FN-02 names what this feature holds, its doors, the six questions and its misuse; T-16 and T-17 are the two new lines"
   },
   {
    "subtab": "BE Build Gate",
