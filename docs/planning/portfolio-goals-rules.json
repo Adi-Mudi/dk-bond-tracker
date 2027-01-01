@@ -1,0 +1,378 @@
+{
+ "$schema": "tools/records/document.schema.json",
+ "id": "planning-portfolio-goals-rules",
+ "title": "Portfolio and Goals: locked rules, texts and examples",
+ "version": "1.0.0",
+ "versionStage": "dev.1",
+ "versionNote": "locked-by-the-developer",
+ "status": "in use",
+ "owner": "Claude (tech lead)",
+ "updatedOn": "2027-01-01",
+ "blocks": [
+  {
+   "heading": "Portfolio and Goals: locked rules, texts and examples",
+   "level": 1
+  },
+  {
+   "text": "Locked by the Developer on 2027-01-01. The design is `design/frontend/stitch/confirmed/portfolio/portfolio_goals_final_page.html`. Where this file and the page differ, the page counts; tell the Developer about the difference."
+  },
+  {
+   "text": "The day on the page is 30 Dec 2026. All names and numbers are examples. The rules are the same for government and private bonds."
+  },
+  {
+   "heading": "1. Move to Portfolio",
+   "level": 2
+  },
+  {
+   "columns": [
+    "Rule",
+    "Detail"
+   ],
+   "rows": [
+    [
+     "Start",
+     "Only at the end of Details of a Watchlist bond"
+    ],
+    [
+     "Purchased Quantity",
+     "Needed. Whole number, 1 to 1,00,00,000"
+    ],
+    [
+     "Invested Amount",
+     "Needed. More than 0, at most 2 decimals, at most ₹ 1,05,000 for one company. More cannot be typed"
+    ],
+    [
+     "Purchase Date",
+     "Needed. Not in the future. Before the end date of the bond. Old years are allowed"
+    ],
+    [
+     "Demat / Broker Ref",
+     "Needed. At most 60 characters. Broker names are offered after the first letter; an empty box offers the broker of the Watchlist"
+    ],
+    [
+     "Interest Credit Day",
+     "Optional. Comes from the websites; the pencil allows 1 to 31"
+    ],
+    [
+     "Link to goal",
+     "Optional. Only open goals. Two goals with the same name also show their dates. \"Update goals\" keeps what was typed and leads back"
+    ],
+    [
+     "Ended bond",
+     "Can be moved when it was bought before its end date (decided 2027-01-01)"
+    ],
+    [
+     "Old payouts",
+     "With an old Purchase Date the app lists every payout since then, ticked, with the expected amount after TDS. The owner changes, unticks, or taps \"Not for me\" (first payout only)"
+    ],
+    [
+     "An unticked payout",
+     "Stays Due, and the bond is Danger"
+    ],
+    [
+     "Question",
+     "Asked once. \"It cannot be changed later.\""
+    ],
+    [
+     "After the move",
+     "The bond is in the Portfolio; the company leaves the Watchlist with all its broker rows"
+    ],
+    [
+     "Failure",
+     "Typed values stay. \"Try again\" and \"Dismiss\""
+    ]
+   ]
+  },
+  {
+   "heading": "2. States of a bond in the Portfolio, in this order",
+   "level": 2
+  },
+  {
+   "columns": [
+    "State",
+    "When"
+   ],
+   "rows": [
+    [
+     "Matured",
+     "A maturity or an early exit is saved. The card is grey"
+    ],
+    [
+     "Danger",
+     "A payout is missed, or an agency lowered the rating since the purchase"
+    ],
+    [
+     "Maturing",
+     "90 days or less to the end date"
+    ],
+    [
+     "On-going",
+     "Everything else"
+    ]
+   ]
+  },
+  {
+   "text": "Order of the list: Danger, Maturing, On-going, Matured."
+  },
+  {
+   "heading": "3. Payouts and money",
+   "level": 2
+  },
+  {
+   "points": [
+    "Payout of one cycle = quantity × face value × coupon ÷ 12 × months of the cycle. \"At maturity\" pays once, for the whole time.",
+    "Payout days are counted back from the end date with the credit day. A short month uses its last day. Without an end date: counted from the start day, five years ahead.",
+    "Only payouts after the purchase day count. Expected amount = interest minus 10% TDS, plus principal at the end.",
+    "Due = the day is over and nothing is saved. Scheduled = the day is still to come. Paid = the owner saved it. Nothing is ever saved by itself.",
+    "Received = all saved amounts. Returned % = Received ÷ Invested, also above 100%. Still to get back is never below 0.",
+    "XIRR = yearly return from all amounts and their days; an open bond counts today with its invested amount.",
+    "Interest next 12 months = interest after TDS of all scheduled payouts until the same day next year."
+   ]
+  },
+  {
+   "heading": "4. Payout Details",
+   "level": 2
+  },
+  {
+   "points": [
+    "Current year: this month and the next three first, then the earlier months of the year. Other years: January to December. The column of this month is tinted.",
+    "Top row: total inflow, TDS, and the due amount in red apart from it.",
+    "Dim and empty: months before the purchase and after the end. \"Bought 26 Mar\" marks the purchase month. \"No payout\" stands in an owned month without a payout; a tap explains it.",
+    "No + on this page. Filter (State, Payment, Payout, Broker, Rating, Goal; several at once) and an own search for company, ISIN, broker or goal."
+   ]
+  },
+  {
+   "heading": "5. Edit Payment",
+   "level": 2
+  },
+  {
+   "points": [
+    "Suggestions: \"After TDS\" and \"Without TDS\". A typed amount is matched to a type: difference at most ₹ 1, or 1% of the amount up to ₹ 5. TDS first.",
+    "Types: Interest after TDS, Gross interest, Interest + Principal, Principal only, Maturity redemption, Early exit. TDS is 10% of the interest or none, never on principal.",
+    "Credit Date: not in the future, not before the purchase. Shows \"2 days late\", \"early\" or \"on the day\".",
+    "Remarks needed: On time, Late — bank holiday, Late — other, TDS adjusted, Other. Note optional, at most 200 characters.",
+    "Early exit: Exit Date, Liquidation Proceeds, reason (Secondary Market Sale, Issuer Call Option, Put Exercised, Other), Exit Remark. After it the bond is finished and later payouts go away.",
+    "\"Not for me\": only the first payout, only when it is Due. Counts ₹ 0, asks first, and the bond leaves Danger.",
+    "More than planned principal, or less than the interest, is refused. Principal in an interest month gives a warning and can be saved.",
+    "A saved payment cannot be changed. \"Correct a payment\" is COMING SOON.",
+    "In the payment list: Scheduled first, then the newest payment with \"Latest\" (before: \"Current\"; decided 2027-01-01), then older ones. No \"Latest\" on a finished bond or under a missed payout."
+   ]
+  },
+  {
+   "heading": "6. Goals",
+   "level": 2
+  },
+  {
+   "points": [
+    "Four inputs: Goal name (at most 120 characters), Start date, End date, Amount monthly. Total months and Target amount are worked out.",
+    "The end month is after the start month. Same name with the same dates is refused.",
+    "Saved so far = invested amounts plus interest of the linked bonds. Principal that comes back is not counted again.",
+    "A month is completed when invested plus returns reach the monthly amount. It is missed when it is over and below it.",
+    "Months before the month in which the goal was made are never missed (decided 2027-01-01). The app must store the day the goal was made.",
+    "States: Archived, Completed (target reached), Behind (a missed month), Due Soon (3 months or less to the end), On Track.",
+    "Order: open goals by end date, then completed, then archived.",
+    "A bond is linked once. The app asks first; the link cannot be changed.",
+    "Archive goal: at once, with \"Undo\" for 10 seconds. A goal is never deleted.",
+    "Invested is violet, returns green, \"less\" red, \"to go\" orange."
+   ]
+  },
+  {
+   "heading": "7. All pages",
+   "level": 2
+  },
+  {
+   "points": [
+    "₹ before every amount, Indian commas. Hide amounts covers every amount, also typed ones until the box is tapped. The real app starts with amounts hidden; the practice page starts with them shown.",
+    "Copy sign beside every company name (name and ISIN) and every ISIN, from one shared part.",
+    "Every page has: empty, loading, error with \"Try again\". No counts while loading or in an error.",
+    "Each tab remembers its page; a second tap on the tab goes to its start.",
+    "Yellow box on top of the Watchlist when NSE does not answer a Sync, as in the app (FE-D-53).",
+    "Touch size at least 48 px, contrast at least 4.5:1, letters up to twice as large, screens from 360 px."
+   ]
+  },
+  {
+   "heading": "8. The ten examples",
+   "level": 2
+  },
+  {
+   "columns": [
+    "ISIN",
+    "Bond",
+    "What it shows"
+   ],
+   "rows": [
+    [
+     "INE000X01234",
+     "Example Finance, Watchlist",
+     "Good bond, two brokers. Moves without a problem"
+    ],
+    [
+     "INE000Z04321",
+     "Example Power, Watchlist",
+     "Ends in 59 days: Maturing"
+    ],
+    [
+     "INE000Y05678",
+     "Example Infra, Watchlist",
+     "Rating lowered. One unit is ₹ 10,00,000, above the maximum of ₹ 1,05,000: cannot be moved"
+    ],
+    [
+     "INE000V04444",
+     "Example Bank, Watchlist",
+     "No end date, warning in Details; payouts five years ahead"
+    ],
+    [
+     "INE000V01238",
+     "Example Old, Watchlist",
+     "Ended 30 Nov 2026. Moves only with an earlier Purchase Date"
+    ],
+    [
+     "INE000S07086",
+     "Example Housing, Portfolio",
+     "One missed payout: Danger. Enter ₹ 720"
+    ],
+    [
+     "INE000T07076",
+     "Example Cement, Portfolio",
+     "Ends 20 Feb 2027: Maturing. No goal yet: link one"
+    ],
+    [
+     "INE000U07066",
+     "Example Roads, Portfolio",
+     "Bought in November, paid in November and December; linked to a goal"
+    ],
+    [
+     "INE000W07047",
+     "Example Steel, Portfolio",
+     "Matured and grey, 106.6% returned"
+    ],
+    [
+     "INE000R07104",
+     "Example Energy, Portfolio",
+     "Rating lowered since the purchase; two agencies differ"
+    ]
+   ]
+  },
+  {
+   "heading": "9. Words",
+   "level": 2
+  },
+  {
+   "columns": [
+    "Where",
+    "Text"
+   ],
+   "rows": [
+    [
+     "Move",
+     "Purchase Date: this day is in the future."
+    ],
+    [
+     "Move",
+     "Purchase Date: the bond ended on 30 Nov 2026."
+    ],
+    [
+     "Move",
+     "Maximum ₹ 1,05,000 for one company. You cannot enter more."
+    ],
+    [
+     "Move",
+     "Quantity: enter a whole number, for example 200. / Quantity: enter 1 to 1,00,00,000 units."
+    ],
+    [
+     "Move",
+     "Demat / Broker Ref: use at most 60 characters. / Enter a day from 1 to 31."
+    ],
+    [
+     "Move",
+     "Did you get these payouts? / As expected / Stays Due / Move with 11 payouts / Move, add payouts later"
+    ],
+    [
+     "Move",
+     "Could not move the bond. Your typed values are still here. Nothing was cleared. / Moved to Portfolio"
+    ],
+    [
+     "Amounts",
+     "Amount: use only numbers and a point, for example 2,00,000. / Amount: enter more than 0. / Amount: use at most 2 decimals, for example 1,500.50."
+    ],
+    [
+     "Payment",
+     "No payout in … / Expected payout / I already got this payment / The bond ended early"
+    ],
+    [
+     "Payment",
+     "Matched from amount / No match, please choose / Your choice / Reconciled / … less than planned / Principal was not planned"
+    ],
+    [
+     "Payment",
+     "Not for me, the seller got it / Nothing in your bank? / Payment saved / Could not save the payment"
+    ],
+    [
+     "Goals",
+     "End date: choose a month after the start date. / You already have this goal, with the same name and dates. / Could not save the goal"
+    ],
+    [
+     "Empty",
+     "No holdings in your portfolio yet / No bond found / No bonds linked to this goal"
+    ],
+    [
+     "Watchlist",
+     "NSE did not answer. Liquidity is from 29 Dec. Tap Sync again later."
+    ]
+   ]
+  },
+  {
+   "text": "All other texts: word for word from the page."
+  },
+  {
+   "heading": "10. For the documents",
+   "level": 2
+  },
+  {
+   "points": [
+    "New words for the glossary: Due, Scheduled, Paid, Purchased Quantity, XIRR, Pending payouts, Invested, Not for me, Latest, Credit day (Interest Credit Day).",
+    "These also change the finished Watchlist: grey ended bond with its end day, orange payout cycle, red lowered rating, shared copy sign.",
+    "Texts of requirements to correct: PF-D5 (\"Current\" is now \"Latest\"), FEAT-086 and PF-A3 (only a TOP button, no BOTTOM)."
+   ]
+  },
+  {
+   "heading": "11. Later",
+   "level": 2
+  },
+  {
+   "text": "Not asked as a must; built as the page shows until the Developer says something else:"
+  },
+  {
+   "columns": [
+    "Point",
+    "The page does"
+   ],
+   "rows": [
+    [
+     "One large purchase covers the next months of a goal",
+     "No, it counts only in its own month"
+    ],
+    [
+     "Archived goal comes back after the 10 seconds",
+     "No"
+    ],
+    [
+     "Wait before moving a risky bond or one without an end date",
+     "No wait at the move; the wait is at Save in the Watchlist"
+    ],
+    [
+     "Dates and amount of a goal change later",
+     "Yes; old months can change their colour"
+    ],
+    [
+     "Highest monthly amount of a goal; goal of one month",
+     "No own limit; at least two months"
+    ],
+    [
+     "Sort in the Portfolio; correct a saved payment",
+     "COMING SOON"
+    ]
+   ]
+  }
+ ]
+}
