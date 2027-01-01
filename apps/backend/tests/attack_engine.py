@@ -4,6 +4,8 @@ It writes the built operations to <folder>/contract.json and the key of the app 
 127.0.0.1:5000 until it is stopped. All bonds are invented, every website is a saved answer. With "fault" the search of
 the bonds puts its text into the SQL, which the scan must find."""
 
+import io
+import itertools
 import json
 import re
 import sqlite3
@@ -16,6 +18,7 @@ from urllib.parse import parse_qs
 sys.path[:0] = [str(Path(__file__).resolve().parent)]
 import conftest
 import pytest
+from backend.src.features.portfolio import round as refreshes
 from backend.src.features.sync.market import Market
 from backend.src.shared.config import Serving
 from backend.src.shared.http.unread import refused_by_the_server
@@ -23,9 +26,19 @@ from backend.src.shared.web_server import create_server
 from contract_help import CONTRACTS, page, whole
 from goals_help import a_goal
 from stored import ISIN, d, rated, whole_bond
-from watchlist_help import running, tap
+from watchlist_help import isin_of, running, tap
 
 BOND, REMOVED, ALERT, GOAL = "BONDTHATISTHERE", "BONDTOREMOVE", "ALERTTHATISTHERE", "GOALTHATISTHERE"
+HELD = "BONDTHATISHELD"
+OF_A_HOLDING = ("/detail", "/payments", "/refresh")
+HELD_ISIN = isin_of("HELD")
+BOUGHT = whole_bond("nse", rated("AA", "care", d(1, 1)), isin=HELD_ISIN, company="Held Example Limited")
+PAYMENT = {
+    "month": "2026-01",
+    "amount": {"amountMinor": 1_000, "currency": "INR"},
+    "paymentType": "interestAfterTds",
+    "remarksChip": "onTime",
+}
 VERSION = '"0"'
 BEFORE = whole_bond("nse", rated("AA", "care", d(1, 1)))
 LOWERED = whole_bond("nse", rated("AA-", "care", d(1, 11)))
@@ -44,6 +57,7 @@ MADE = {
     "endDate": "2030-12-31",
 }
 BODIES = {
+    "createPayment": PAYMENT,
     "createBond": SAVE,
     "updateBond": {"broker": "Grip", "sourceNote": "a note"},
     "setWatchSort": {"sort": "company"},
@@ -71,6 +85,9 @@ GOOD = {
     "maturityDate": "2032-01-19",
     "creditDay": "19",
     "couponPercent": "9.5",
+    "purchaseDate": "2026-01-10",
+    "quantity": "1",
+    "cy": "2026",
 }
 
 
@@ -88,7 +105,8 @@ def contract(engine):
                         continue
                     if one["name"] in VALUES:
                         removal = one["name"] == "bondId" and verb == "delete"
-                        one["example"] = REMOVED if removal else VALUES[one["name"]]
+                        held = one["name"] == "bondId" and path.startswith("/bonds/") and path.endswith(OF_A_HOLDING)
+                        one["example"] = REMOVED if removal else HELD if held else VALUES[one["name"]]
                         one["schema"] = {"type": "string"}
                     else:
                         one["schema"] = {"type": "string"}
@@ -116,34 +134,46 @@ def contract(engine):
 assert conftest.LOCAL  # its import closes the way to every real website
 
 
+WATCHED = "SELECT id FROM bond_position WHERE id NOT IN (SELECT bond_position_id FROM holding)"
+
+
 class Ready:
     """Puts back what an attack has used up, so that each request reaches the code behind it."""
 
     def __init__(self, engine, folder, fault=False):
         self.engine, self.folder, self.fault = engine, folder, fault
         self.guard, self.seen = threading.Lock(), {}
+        if not engine.rows("SELECT 1 FROM holding"):
+            engine.phone.run(
+                "INSERT INTO holding (bond_position_id, invested_minor, quantity, purchase_on)"
+                " VALUES (?, 10000000, 1, '2010-01-20')",
+                engine.saved(BOUGHT, isin=HELD_ISIN)["id"],
+            )
+        self.months = (f"{year}-{month:02}" for year, month in itertools.product(range(2010, 2026), range(1, 13)))
+        next(self.months)  # the month of the purchase
 
     def __call__(self, environ, start):
         with self.guard:
             path = environ["PATH_INFO"]
             if environ["REQUEST_METHOD"] == "POST" and path == "/bonds":
-                for (bond,) in self.engine.rows("SELECT id FROM bond_position"):
+                for (bond,) in self.engine.rows(WATCHED):
                     self.engine.remove(bond)
                 self.engine.fetch(LOWERED)
-            elif not self.engine.rows(
-                "SELECT id FROM bond_position WHERE id IN (SELECT bond_position_id FROM watchlist_entry)"
-            ):
+            elif not self.engine.rows(WATCHED):
                 self.engine.saved(BEFORE)
                 self.engine.phone.now += self.engine.phone.step
                 self.engine.fetch(LOWERED)
-            for word, table in ((BOND, "bond_position"), (REMOVED, "bond_position"), (ALERT, "alert")):
+            places = {BOND: WATCHED, REMOVED: WATCHED, ALERT: "SELECT id FROM alert"}
+            places[HELD] = "SELECT bond_position_id FROM holding"
+            for word, query in places.items():
                 if word in path:
-                    found = self.engine.rows(f"SELECT id FROM {table} LIMIT 1")  # noqa: S608 - fixed names
+                    found = self.engine.rows(f"{query} LIMIT 1")
                     path = path.replace(word, found[0][0] if found else "none")
             if GOAL in path:
                 path = path.replace(GOAL, a_goal(self.engine))
             environ["PATH_INFO"] = path
             self.fresh_headers(environ, path)
+            self.fresh_month(environ, path)
 
             def count(status, headers, *more):
                 key = (environ["REQUEST_METHOD"], re.sub("/[0-9A-Z]{26}", "/ID", path)[:30], status[:3])
@@ -160,6 +190,15 @@ class Ready:
             answer = list(self.engine.app(environ, count))
             (self.folder / "seen.json").write_text(json.dumps({" ".join(k): n for k, n in self.seen.items()}))
             return answer
+
+    def fresh_month(self, environ, path):
+        """For a payment a month that has none yet, of the same length as the one it replaces."""
+        if environ["REQUEST_METHOD"] != "POST" or not path.endswith("/payments"):
+            return
+        sent = environ["wsgi.input"].read(int(environ.get("CONTENT_LENGTH") or 0))
+        if (old := f'"{PAYMENT["month"]}"'.encode()) in sent:
+            sent = sent.replace(old, f'"{next(self.months, PAYMENT["month"])}"'.encode())
+        environ["wsgi.input"] = io.BytesIO(sent)
 
     def fresh_headers(self, environ, path):
         """A new key for each tap, and the version that the bond, the goal or the settings have now."""
@@ -182,6 +221,7 @@ def main():
     folder = Path(sys.argv[1])
     with pytest.MonkeyPatch.context() as patch:
         patch.setattr(Market, "start", lambda *_: None)
+        patch.setattr(refreshes, "clock", itertools.count(step=60).__next__)  # each refresh comes a minute later
         with running(folder, patch) as engine:
             (folder / "contract.json").write_text(json.dumps(contract(engine)))
             (folder / "nonce.txt").write_text(engine.nonce["X-DKBT-Nonce"])

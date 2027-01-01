@@ -16,12 +16,15 @@ from backend.src.features.alerts.service import AlertsService
 from backend.src.features.goals.controller import add_goals
 from backend.src.features.goals.service import GoalsService
 from backend.src.features.maintenance import service as maintenance
+from backend.src.features.portfolio.controller import add_portfolio
+from backend.src.features.portfolio.service import PortfolioService
 from backend.src.features.settings.controller import add_settings
 from backend.src.features.settings.service import SettingsService
 from backend.src.features.sync import storing
 from backend.src.features.sync.controller import add_sync
 from backend.src.features.sync.market import Market
 from backend.src.features.sync.round import SyncRound
+from backend.src.features.watchlist import repository as watchlist_store
 from backend.src.features.watchlist.controller import add_watchlist
 from backend.src.features.watchlist.service import WatchlistService
 from backend.src.shared import jobs
@@ -89,6 +92,7 @@ def build(settings: Settings, changelog: Path, transport: "web_client.BaseTransp
     rounds = SyncRound(database, websites.look_up, market)
     add_sync(app, rounds)
     add_watchlist(app, WatchlistService(database, websites.look_up, rounds, market), replays)
+    add_portfolio(app, PortfolioService(database, websites.look_up, market, watchlist_store.log), replays)
     add_alerts(app, AlertsService(database), replays)
     add_goals(app, GoalsService(database, storing.now), replays)
     add_settings(app, SettingsService(database), replays)
