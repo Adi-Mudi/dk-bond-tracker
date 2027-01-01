@@ -6,6 +6,7 @@ library;
 import 'dart:async';
 
 import 'package:app/features/portfolio/presentation/state/portfolio_place.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../watchlist/feat242_pictures_test.dart'
@@ -40,22 +41,62 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  Future<void> sheet(
+  Future<void> cellOf(
     WidgetTester tester,
+    FakePortfolio store,
     String company,
-    String month, {
-    bool hidden = false,
-  }) => openCell(
+    String month,
+  ) => openCell(
     tester,
-    FakePortfolio(),
+    store,
     company,
     month,
-    hidden: hidden,
     width: tester.view.physicalSize.width,
     letters: tester.platformDispatcher.textScaleFactor,
   );
 
+  Future<void> sheet(WidgetTester tester, String company, String month) =>
+      cellOf(tester, FakePortfolio(), company, month);
+
   final held = housing().company;
+
+  /// Taps and draws twice only: what waits for the store never settles.
+  Future<void> tapAndWait(WidgetTester tester, Finder what) async {
+    await tester.ensureVisible(what);
+    await tester.pumpAndSettle();
+    await tester.tap(what);
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+  }
+
+  /// The sheet of a due payout, whose month is read after [change].
+  Future<void> month(
+    WidgetTester tester,
+    void Function(FakePortfolio store) change,
+  ) async {
+    final store = FakePortfolio();
+    await open(tester, store);
+    await openPayouts(tester);
+    change(store);
+    final handle = tester.ensureSemantics();
+    await tapCell(tester, held, 'Dec 2026');
+    handle.dispose();
+  }
+
+  /// A filled sheet, saved after [change].
+  Future<void> save(
+    WidgetTester tester,
+    void Function(FakePortfolio store) change,
+  ) async {
+    final store = FakePortfolio();
+    await cellOf(tester, store, held, 'Dec 2026');
+    await tapOn(tester, find.text('After TDS ₹\u00a0720'));
+    await tapOn(tester, find.text('On time'));
+    await tapOn(tester, find.text('Save payment'));
+    change(store);
+    await tapAndWait(tester, find.text('Save payment').last);
+  }
+
   final pages = <(String, Show)>[
     ('holdings', open),
     ('holdings_hidden', (t) => open(t, null, true)),
@@ -74,6 +115,26 @@ void main() {
     ),
     ('bond_danger', (t) => bond(t, 'h1')),
     ('bond_matured', (t) => bond(t, 'h4')),
+    (
+      'bond_loading',
+      (t) async {
+        final store = FakePortfolio();
+        await open(t, store);
+        store.wait = Completer<void>();
+        await t.tap(find.text(held));
+        await t.pump();
+        await t.pump();
+      },
+    ),
+    (
+      'bond_failed',
+      (t) async {
+        final store = FakePortfolio();
+        await open(t, store);
+        store.broken = true;
+        await tapOn(t, find.text(held));
+      },
+    ),
     ('bond_link_question', (t) => askToLink(t, open: () => bond(t, 'h2'))),
   ];
   final payouts = <(String, Show)>[
@@ -82,6 +143,43 @@ void main() {
       (t) async {
         await open(t);
         await openPayouts(t);
+      },
+    ),
+    (
+      'payout_details_empty',
+      (t) async {
+        await open(t, FakePortfolio([]));
+        await openPayouts(t);
+      },
+    ),
+    (
+      'payout_details_loading',
+      (t) async {
+        final store = FakePortfolio();
+        await open(t, store);
+        store.wait = Completer<void>();
+        await t.tap(find.text('Payout Details'));
+        await t.pump();
+        await t.pump();
+      },
+    ),
+    (
+      'payout_details_failed',
+      (t) async {
+        final store = FakePortfolio();
+        await open(t, store);
+        store.broken = true;
+        await openPayouts(t);
+      },
+    ),
+    (
+      'payout_details_no_hit',
+      (t) async {
+        await open(t);
+        await openPayouts(t);
+        await tapOn(t, find.byTooltip('Search this page'));
+        await t.enterText(find.byType(TextField), 'zzz');
+        await t.pumpAndSettle();
       },
     ),
   ];
@@ -119,6 +217,18 @@ void main() {
         await sheet(t, held, 'Dec 2026');
         await tapOn(t, find.textContaining('Interest after TDS  '));
         await tapOn(t, find.text('Early exit'));
+      },
+    ),
+    ('payment_loading', (t) => month(t, (s) => s.wait = Completer<void>())),
+    ('payment_failed', (t) => month(t, (s) => s.broken = true)),
+    ('payment_saving', (t) => save(t, (s) => s.wait = Completer<void>())),
+    ('payment_not_saved', (t) => save(t, (s) => s.full = true)),
+    (
+      'payment_no_payout',
+      (t) async {
+        final store = FakePortfolio();
+        store.bonds[1].saved.remove(DateTime.utc(2026, 11));
+        await cellOf(t, store, store.bonds[1].company, 'Dec 2026');
       },
     ),
   ];

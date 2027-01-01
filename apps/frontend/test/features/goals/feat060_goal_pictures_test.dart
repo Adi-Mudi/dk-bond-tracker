@@ -11,7 +11,8 @@ import 'package:flutter_test/flutter_test.dart';
 
 import '../watchlist/feat242_pictures_test.dart'
     show expectPicture, loadAllFonts;
-import 'feat060_goal_pages_test.dart' show child, family, fund, menu, newForm;
+import 'feat060_goal_pages_test.dart'
+    show child, family, fill, fund, menu, newForm;
 import 'goals_fake.dart';
 import 'goals_host.dart';
 
@@ -76,6 +77,25 @@ void main() {
         await tapOn(t, find.text('Save goal'));
       },
     ),
+    (
+      'goal_form_not_saved',
+      (t) async {
+        await open(t, FakeGoals()..failWrites = 1);
+        await newForm(t);
+        await fill(t);
+        await tapOn(t, find.text('Save goal'));
+      },
+    ),
+    (
+      'goal_form_same_goal',
+      (t) async {
+        final store = FakeGoals();
+        await page(t, child, store: store);
+        await menu(t, 'Edit goal');
+        store.stored.add(ExampleGoal('other', store.stored.first.input));
+        await tapOn(t, find.text('Save changes'));
+      },
+    ),
   ]) {
     testWidgets(
       'FEAT060 TC37 the picture $name',
@@ -90,6 +110,26 @@ void main() {
     (
       'goal_without_bonds',
       (t) => page(t, 'New car', store: FakeGoals([withoutBonds])),
+    ),
+    (
+      'goal_failed',
+      (t) async {
+        final store = FakeGoals();
+        await open(t, store);
+        store.failReads = 1;
+        await openGoal(t, child);
+      },
+    ),
+    (
+      'goal_loading',
+      (t) async {
+        final store = FakeGoals();
+        await open(t, store);
+        store.wait = Completer<void>();
+        await t.tap(find.text(child));
+        await t.pump();
+        await t.pump(const Duration(seconds: 1));
+      },
     ),
     (
       'goal_menu',
