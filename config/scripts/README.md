@@ -11,7 +11,7 @@
 - `strength_test.py [fault | pattern]`: mutmut plants small changes in the rules of the engine, and the tests must notice 70 %; takes about 10 minutes. Not for this computer: a Codespace.
 - `gen_layer_rules.py [--check]`: writes the layer rules for the features that exist. Run it after adding a feature.
 - `check_flutter_imports.sh`: checks the import rules of the app, and that nothing trusts a wrong certificate.
-- `check_contract_lists.py`: `contracts/errors.json` is current (`--write`), each page opens with at most 3 calls one after the other, the engine sends no CORS header.
+- `check_contract_lists.py`: `contracts/errors.json` is current (`--write`), each page opens with at most 3 calls one after the other, the engine sends no CORS header; the contract line of each feature spec says the same as `contracts/openapi.yaml`, no record names an operation that is gone, and no file of the contract has a second copy.
 - `check_sql.py`: every statement the engine runs is a fixed text; values are bound.
 - `check_table_owners.py`: every table has its writers in one folder (`table_writers` in `design/backend/layers/layers.json`), and only data access files run statements.
 - `check_nodes.py`: every part of the architecture model has its ID in `design/architecture/nodes.json`, in the model and in the pictures.
