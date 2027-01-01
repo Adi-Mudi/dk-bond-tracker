@@ -97,7 +97,7 @@ def test_FEAT060_TC5_invested_and_returns_together_reach_the_month():
 def test_FEAT060_TC7_a_month_before_the_goal_was_made_is_never_missed():
     late = replace(SMALL, made_on=d("2026-11-29"))
     found = progress_of(late, [], TODAY)
-    assert [one.state for one in found.rows] == ["open", "open", "missed", "open", "later", "later"]
+    assert [one.state for one in found.rows] == ["notCounted", "notCounted", "missed", "open", "later", "later"]
     assert found.missed == ("2026-11",)
     assert progress_of(replace(SMALL, made_on=TODAY), [], TODAY).missed == ()
 

@@ -14,6 +14,7 @@ import schemathesis
 import yaml
 from backend.src.features.sync.market import Market
 from contract_help import CONTRACTS
+from goals_help import GOAL, a_goal
 from hypothesis import HealthCheck, given, settings
 from request_double import Response
 from schemathesis.core.failures import FailureGroup
@@ -21,22 +22,31 @@ from stored import ISIN, d, rated, whole_bond
 from watchlist_help import running
 
 BUILT = (
+    "archiveGoal",
     "createBond",
+    "createGoal",
     "deleteWatchBond",
     "dismissAlert",
     "getAlerts",
     "getBonds",
+    "getGoalDetail",
+    "getGoals",
     "getHealth",
     "getLiquidity",
+    "getPrefs",
     "getSyncState",
     "getWatchDetail",
     "getWatchMonths",
     "lookupIsin",
     "markChangesSeen",
     "refreshWatchlist",
+    "restoreGoal",
     "setWatchSort",
     "updateBond",
+    "updateGoal",
+    "updatePrefs",
 )
+OWN_VERSION = ("PATCH /goals/{goalId}", "PATCH /prefs")
 REQUESTS = int(os.environ.get("DKBT_REQUESTS", "100"))
 BEFORE = whole_bond("nse", rated("AA", "care", d(1, 1)))
 LOWERED = whole_bond("nse", rated("AA-", "care", d(1, 11)))
@@ -94,11 +104,24 @@ def half(value):
     return len(str(value)) % 2 == 0
 
 
+def for_goals_and_settings(case, engine):
+    """A goal that exists, days in their order, and a change without an old version."""
+    if "goalId" in case.path_parameters and half(case.path_parameters["goalId"]):
+        case.path_parameters["goalId"] = a_goal(engine)
+    if case.operation.label in OWN_VERSION and half(case.body):
+        case.headers.pop("If-Match", None)
+        allowed = ("name", "monthlyAmount", "hideAmounts", "startupHideAmounts")
+        case.body = {name: value for name, value in case.body.items() if name in allowed}
+    if case.operation.label == "POST /goals" and half(case.body):
+        case.body |= {"startDate": GOAL["start_on"], "endDate": GOAL["end_on"]}
+
+
 def as_the_app_sends_it(case, engine):
     """What no schema can say: a number that exists, a new key for each tap, a decimal without an exponent."""
     for name, table in (("bondId", "bond_position"), ("alertId", "alert")):
         if name in case.path_parameters and half(case.path_parameters[name]):
             case.path_parameters[name] = there(engine, table)
+    for_goals_and_settings(case, engine)
     if "Idempotency-Key" in case.headers:
         case.headers["Idempotency-Key"] = str(uuid.uuid4())
     if case.operation.label == "PATCH /bonds/{bondId}":

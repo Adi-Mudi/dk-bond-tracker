@@ -127,4 +127,20 @@ void main() {
     expect(inCard(child, 'Archived'), findsOne);
     expect(store.writes.map((one) => one.$1), ['archive']);
   });
+
+  testWidgets('FEAT070 TC37 a month before the goal was made shows no text', (
+    tester,
+  ) async {
+    final late = ExampleGoal(
+      'g1',
+      education().input,
+      made: const GoalMonth.of(2026, 10),
+    );
+    await openGoals(tester, FakeGoals([late]), height: 1500);
+    await openGoal(tester, child);
+    expect(find.textContaining('2 months missed'), findsWidgets);
+    expect(find.textContaining('Oct 2026, Nov 2026'), findsOne);
+    expect(find.textContaining('Jul 2026, '), findsNothing);
+    expect(find.textContaining('\nless'), findsExactly(2));
+  });
 }

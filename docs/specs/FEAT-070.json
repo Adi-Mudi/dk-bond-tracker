@@ -30,7 +30,7 @@
    ["Drafted by", "AI (Claude, documents agent); an independent check is open"],
    ["Outline approval", "the Developer, 2027-01-01 (\"You approve everything\", for this branch; told by the project lead); the page itself PROVISIONAL"],
    ["Reviewer", "pending"],
-   ["Content hash", "31880e8a0c21c530c7589ee61006dc7bd803a14df69c8ca67ea070a472b988b0"]
+   ["Content hash", "cef5f9d47ddfb318b5b7bb573b1bd17499b55ad499fea60b4f7fe4d91d9ee8db"]
   ]},
   {"heading": "1. Goal and non-goals", "level": 2},
   {"points": [
@@ -62,7 +62,7 @@
   {"heading": "Acceptance criteria", "level": 3},
   {"steps": [
    "**FEAT-070.AC-1 The page of a goal** (FR-001) — Given the Child Education Fund, made in Jul 2026, on 30 Dec 2026, when the owner opens it, then (1) the card reads ₹ 1,02,880 saved, the state Behind, the months left and \"1 of 28 months completed\", without a target, (2) each row shows month, target, invested, returns and running total, and no box can be typed in, (3) one totals row at the end gives 28 months, the target ₹ 7,00,000 and Saved so far, and (4) a goal that begins in Mar 2027 reads \"starts in Mar 2027\" in place of the months left. Data: R E-goal.monthly_amount_minor, R E-holding.invested_minor, R E-holding.purchase_on, R E-monthly_payment.received_minor; GL-18, GL-19, GL-30.",
-   "**FEAT-070.AC-2 The marks of a month** (FR-002) — Given a goal of ₹ 25,000 a month, when its table shows, then (1) a month that reached its amount carries ✓, (2) a missed month with ₹ 0 reads \"₹ 25,000 less\" in red, (3) the current month with ₹ 720 reads \"₹ 24,280 to go\" in orange, (4) a month to come has neither and a dash as Running Total, and (5) a completed or an archived goal shows no \"less\" and no \"to go\". Data: R E-goal.created_at, R E-goal.goal_status, R E-holding.invested_minor, R E-monthly_payment.received_minor; GL-19, GL-37.",
+   "**FEAT-070.AC-2 The marks of a month** (FR-002) — Given a goal of ₹ 25,000 a month, when its table shows, then (1) a month that reached its amount carries ✓, (2) a missed month with ₹ 0 reads \"₹ 25,000 less\" in red, (3) the current month with ₹ 720 reads \"₹ 24,280 to go\" in orange, (4) a month to come has neither and a dash as Running Total, (5) a completed or an archived goal shows no \"less\" and no \"to go\", and (6) a month that was over before the month in which the goal was made and is below its amount has the state notCounted: no \"less\", no \"to go\" and no place in the banner. Data: R E-goal.created_at, R E-goal.goal_status, R E-holding.invested_minor, R E-monthly_payment.received_minor; GL-19, GL-37.",
    "**FEAT-070.AC-3 Rows that fold** (FR-003) — Given the Child Education Fund on 30 Dec 2026, when the table shows, then (1) Jul 2026 to Jan 2027 and Oct 2028 stand there with \"20 more months\" between them, (2) a tap shows all 28, and (3) \"Before Jul 2026\" or \"After Oct 2028\" stands only when there is money in it, without a target. Data: R E-holding.purchase_on, R E-monthly_payment.payout_month; GL-39.",
    "**FEAT-070.AC-4 Missed months by name** (FR-004) — Given the Child Education Fund, made in Jul 2026, on 30 Dec 2026, when the owner opens it, then (1) the banner reads \"4 months missed\" and names Jul, Sep, Oct and Nov 2026, (2) a goal with eight missed months reads \"2 earlier months, then\" and the last six, and (3) a completed or archived goal has no banner. Data: R E-goal.created_at, R E-holding.invested_minor; GL-28.",
    "**FEAT-070.AC-5 The linked bonds** (FR-005) — Given a goal with and one without linked bonds, when the owner opens them, then (1) each bond shows company, ISIN, coupon and \"interest received\" after TDS, without principal, (2) a tap opens the bond and Back leads to the goal, and (3) without a bond \"No bonds linked to this goal\" shows with \"Link a bond\", which opens the Portfolio. Data: R E-monthly_payment.received_minor, R E-monthly_payment.principal_minor, R E-holding.bond_position_id; GL-22, GL-32.",
@@ -266,12 +266,13 @@
    ["FEAT-070.TC-33", "AC-2", "boundary", "the page of an open goal; a payment reaches its target", "1. Open the page again", "Completed, without banner, \"less\" and \"to go\"", "widget", "feature · automated", "critical"],
    ["FEAT-070.TC-34", "AC-6", "boundary", "the app is closed 5 seconds after an archive", "1. Open Goals", "the goal is archived and no Undo is offered", "widget", "feature · automated", "critical"],
    ["FEAT-070.TC-35", "AC-6", "boundary", "the running engine; an archived goal gets a new name", "1. Send `restoreGoal`", "the goal has its old state and the new name", "integration", "feature · automated", "critical"],
-   ["FEAT-070.TC-36", "AC-6", "positive", "a stored goal", "1. Archive it. 2. Bring it back. 3. Change its state with an older version", "archived, then active; the third stores nothing", "integration", "feature · automated", "critical"]
+   ["FEAT-070.TC-36", "AC-6", "positive", "a stored goal", "1. Archive it. 2. Bring it back. 3. Change its state with an older version", "archived, then active; the third stores nothing", "integration", "feature · automated", "critical"],
+   ["FEAT-070.TC-37", "AC-2", "boundary", "a goal that starts in Jul 2026 and was made in Oct 2026, on 30 Dec 2026, without a bond", "1. Ask the engine for its months. 2. Open its page", "Jul, Aug and Sep are notCounted and show no text; only Oct and Nov are missed, in the table and in the banner", "integration", "feature · automated", "critical"]
   ]},
   {"heading": "Coverage per criterion", "level": 3},
   {"columns": ["Criterion", "Positive", "Negative", "Boundary"], "rows": [
    ["AC-1", "TC-1, TC-3, TC-30", "TC-2", "not applicable — covered by the other kinds"],
-   ["AC-2", "TC-6", "TC-4", "TC-5, TC-33"],
+   ["AC-2", "TC-6", "TC-4", "TC-5, TC-33, TC-37"],
    ["AC-3", "TC-7, TC-9", "TC-10", "TC-8"],
    ["AC-4", "TC-11", "TC-13", "TC-12"],
    ["AC-5", "TC-14", "TC-15", "not applicable — covered by the other kinds"],
@@ -351,7 +352,8 @@
    ["TC-33", "unexecuted", "—", "—", "—", "no full run is recorded yet"],
    ["TC-34", "unexecuted", "—", "—", "—", "no full run is recorded yet"],
    ["TC-35", "unexecuted", "—", "—", "—", "no full run is recorded yet"],
-   ["TC-36", "unexecuted", "—", "—", "—", "no full run is recorded yet"]
+   ["TC-36", "unexecuted", "—", "—", "—", "no full run is recorded yet"],
+   ["TC-37", "unexecuted", "—", "—", "—", "no full run is recorded yet"]
   ]},
   {"heading": "Exploratory charter", "level": 3},
   {"text": "Charter: 20 minutes on the Developer's phone. Archive and take back goals in every state, turn the phone off in the ten seconds, open bonds from a goal and go back, use large letters in the table of 28 months. Look for a goal that is lost or a month with a wrong mark. Owner: the Developer, at Stop 1."},

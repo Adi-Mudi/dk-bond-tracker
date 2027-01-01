@@ -2,11 +2,11 @@
  "$schema": "tools/records/document.schema.json",
  "id": "db-coverage-business-rules",
  "title": "Business rules",
- "version": "1.0.0",
+ "version": "1.1.0",
  "versionNote": "records-kept-as-json",
  "status": "in use",
  "owner": "Claude (tech lead)",
- "updatedOn": "2026-12-27",
+ "updatedOn": "2027-01-01",
  "generated_by": "tools/db-design/gen_coverage.py",
  "columns": ["rule_id", "statement", "source_requirements", "enforcement_point", "database_object", "test_ids", "cross_entity_owner"],
  "rows": [
@@ -52,6 +52,6 @@
   ["X-RISK", "a risky bond is stored only with the owner's confirmation of that risk; one rule for every issuer", "DBC-50", "service (engine)", "—", "TC-DBC-50 (engine acceptance)", "createBond transaction"],
   ["X-MIDNIGHT", "midnight job once per date: clear raw data, purge expired alerts, checkpoint, vacuum", "DBC-14 DBC-36 DBC-43", "service (engine) + database", "uq_job_run, incremental vacuum", "TC-DBC-14 + test_p7_audit_fixes.Migrations", "midnight job transaction"],
   ["X-REMOVE", "Remove = change log → watchlist entry → position in one transaction + WAL checkpoint", "DBC-22 DBC-43", "service (engine) + database", "B6, secure_delete", "test_p5_storage", "Remove transaction"],
-  ["X-MOVE", "Move = holding + schedule rows + moved_at + log in one transaction", "WL-E4 DBC-16", "service (engine) + database", "B2, B4, B9", "test_p2_rules.B4_B5_B6_Move", "moveBond transaction"]
+  ["X-MOVE", "Move = holding + the payouts saved with it + moved_at + log in one transaction", "WL-E4 DBC-16", "service (engine) + database", "B2, B4, B9", "test_p2_rules.B4_B5_B6_Move", "moveBond transaction"]
  ]
 }
