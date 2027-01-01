@@ -190,7 +190,6 @@ class _PaymentFormState extends ReadingState<PaymentForm> {
 
   @override
   Widget build(BuildContext context) {
-    final first = _month.planned?.number == 1;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -236,7 +235,7 @@ class _PaymentFormState extends ReadingState<PaymentForm> {
           const SizedBox(height: 14),
         ],
         WideButton(_words.portfolioSavePayment, onTap: () => _save().ignore()),
-        if (!_draft.isExit && first && _month.isDue) ...[
+        if (!_draft.isExit && _canBeOfSeller) ...[
           const SizedBox(height: AppSpace.m),
           _nothingInBank(),
         ],
@@ -245,6 +244,13 @@ class _PaymentFormState extends ReadingState<PaymentForm> {
       ],
     );
   }
+
+  /// Only interest can go to the seller: without the payment that brings the
+  /// principal back the bond would never end.
+  bool get _canBeOfSeller => switch (_month.planned) {
+    PlannedPayout(number: 1, principalMinor: 0) => _month.isDue,
+    _ => false,
+  };
 
   Widget _nothingInBank() => Container(
     padding: const EdgeInsets.symmetric(horizontal: 11, vertical: AppSpace.s),

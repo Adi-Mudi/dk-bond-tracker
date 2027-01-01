@@ -11,8 +11,6 @@ import 'package:app/l10n/app_localizations.dart';
 /// Colours of the locked page that core has no name for, made from the ones
 /// it has.
 abstract final class PortfolioColor {
-  static const cycle = AppColor.warning;
-  static const cycleSoft = AppColor.warningSoft;
   static const invested = AppColor.months;
 
   static Color _over(Color front, double part, Color back) =>
@@ -161,13 +159,13 @@ class CycleTag extends StatelessWidget {
   Widget build(BuildContext context) => Container(
     padding: const EdgeInsets.symmetric(horizontal: 6),
     decoration: BoxDecoration(
-      color: isDim ? PortfolioColor.dimTag : PortfolioColor.cycleSoft,
+      color: isDim ? PortfolioColor.dimTag : AppColor.cycleSoft,
       borderRadius: BorderRadius.circular(5),
     ),
     child: Text(
       text,
       style: PortfolioText.tag.copyWith(
-        color: isDim ? AppColor.slate : PortfolioColor.cycle,
+        color: isDim ? AppColor.slate : AppColor.cycle,
       ),
     ),
   );

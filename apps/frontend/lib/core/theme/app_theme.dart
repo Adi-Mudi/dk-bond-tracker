@@ -27,6 +27,8 @@ abstract final class AppColor {
   static const undo = Color(0xFF9FE0D6);
   static const cardLine = Color(0xFF7B8B9C);
   static const cardBand = Color(0xFFE3E9EE);
+  static const cycle = Color(0xFF8A3B00);
+  static const cycleSoft = Color(0xFFFFE1C7);
 }
 
 /// Text styles; pages never set a size themselves.

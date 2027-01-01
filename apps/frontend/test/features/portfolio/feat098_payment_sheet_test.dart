@@ -378,6 +378,19 @@ void main() {
     expect(find.text('Not for me, the seller got it'), findsNothing);
   });
 
+  testWidgets('FEAT098 TC30 "Not for me" not when the payout pays back', (
+    tester,
+  ) async {
+    store = FakePortfolio([metals()]);
+    await openCell(tester, store, metals().company, 'Nov 2026');
+    expect(find.text('Save payment'), findsOneWidget);
+    expect(find.text('Nothing in your bank?'), findsNothing);
+    expect(find.text('Not for me, the seller got it'), findsNothing);
+    await type(tester, 'e.g. 720', '1,080');
+    expect(find.text('Matched from amount'), findsOneWidget);
+    expect(find.textContaining('Maturity redemption  '), findsOneWidget);
+  });
+
   testWidgets('FEAT098 TC29 "Not for me" asks first, then counts ₹ 0', (
     tester,
   ) async {

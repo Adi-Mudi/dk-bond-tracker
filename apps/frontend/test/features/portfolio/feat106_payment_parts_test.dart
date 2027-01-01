@@ -78,6 +78,35 @@ void main() {
       },
     );
 
+    test(
+      'FEAT098 TC13 interest as large as the principal hides no maturity',
+      () async {
+        final only = await FakePortfolio([metals()])
+            .payment('metals', month(2026, 11));
+        expect(
+          (
+            only.planned!.grossMinor,
+            only.planned!.netMinor,
+            only.principalMinor,
+          ),
+          (120000, 108000, 100000),
+        );
+        for (final (minor, tds) in [
+          (108000, true),
+          (120000, true),
+          (100000, true),
+          (208000, true),
+          (220000, false),
+        ]) {
+          expect(matchType(minor, only), (
+            type: PaymentType.maturity,
+            tds: tds,
+            matched: true,
+          ), reason: '$minor');
+        }
+      },
+    );
+
     test('FEAT098 TC7 a small payout may be ₹ 1 away, never more', () {
       expect(near(6850, 6750), isTrue);
       expect(near(6851, 6750), isFalse);
