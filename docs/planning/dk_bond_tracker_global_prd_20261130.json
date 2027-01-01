@@ -3,10 +3,10 @@
  "kind": "global_prd",
  "title": "DK Bond Tracker — Global PRD & Requirements (single consolidated document)",
  "version": "1.7.1",
- "versionStage": "dev.10",
- "versionNote": "owner-without-a-false-signature",
+ "versionStage": "dev.11",
+ "versionNote": "portfolio-and-goals-page",
  "owner": "Claude (tech lead)",
- "updatedOn": "2026-12-31",
+ "updatedOn": "2027-01-01",
  "status": "draft",
  "project": "dk-bond-tracker",
  "consolidated_from": [
@@ -43,10 +43,10 @@
  },
  "totals": {
   "areas": 11,
-  "requirements": 308,
-  "acceptance_criteria": 466,
-  "test_cases": 308,
-  "bindings": 308,
+  "requirements": 309,
+  "acceptance_criteria": 541,
+  "test_cases": 309,
+  "bindings": 309,
   "prd_items": 19
  },
  "area_index": [
@@ -2900,28 +2900,28 @@
   },
   {
    "id": "WL-E1",
-   "text": "Move to Portfolio SHALL capture purchased quantity, invested amount, execution date and broker reference.",
+   "text": "Move to Portfolio SHALL capture Purchased Quantity (a whole number from 1 to 1,00,00,000), Invested Amount (more than 0, at most 2 decimals, at most ₹1,05,000 for one company), Purchase Date (not in the future) and Demat / Broker Ref (at most 60 characters); all four are needed. An amount above the maximum SHALL NOT be typed. Broker names SHALL be offered after the first letter, and an empty box SHALL offer the broker of the Watchlist. Interest Credit Day and the link to a goal stay optional.",
    "category": "conversion",
    "check_method": "ui_review",
    "status": "accepted",
    "phase": "MVP",
    "priority": "Must",
    "owner": "Developer",
-   "source": "docs/planning/watchlist_psrs_20261126.json · board design/frontend/stitch/confirmed/watchlist/watchlist_all_sections.html",
+   "source": "docs/planning/watchlist_psrs_20261126.json · board design/frontend/stitch/confirmed/watchlist/watchlist_all_sections.html · FE-D-55 (the Developer, 2027-01-01), page design/frontend/stitch/confirmed/portfolio/portfolio_goals_final_page.html",
    "rationale": "the owner approved this on the locked board design/frontend/stitch/confirmed/watchlist/watchlist_all_sections.html",
    "rationale_status": "derived from the source",
    "verification_method": "inspection",
-   "changed": "2026-11-30",
+   "changed": "2027-01-01",
    "acceptance_criteria": [
     {
      "given": "a selected watch row",
      "when": "Move opens",
-     "then": "four inputs appear empty and editable"
+     "then": "Purchased Quantity, Invested Amount, Purchase Date and Demat / Broker Ref are empty and can be filled; the card names the company, its ISIN and the broker, and \"Maximum ₹ 1,05,000\" stands beside Invested Amount"
     },
     {
      "given": "the invested amount of Move",
-     "when": "₹1,00,00,00,000 and then ₹1,00,00,00,000.01 are typed",
-     "then": "the first is accepted, because it is the highest amount for one bond (Developer, 2026-12-31); the second is refused and nothing is saved"
+     "when": "₹1,05,000 and then one more digit or paisa are typed",
+     "then": "the first is accepted; the further sign is not taken, the typed amount stays, and \"Maximum ₹ 1,05,000 for one company. You cannot enter more.\" shows in amber"
     },
     {
      "given": "the invested amount of Move",
@@ -2929,25 +2929,35 @@
      "then": "₹0 is refused, ₹0.01 is accepted"
     },
     {
-     "given": "the execution date of Move",
+     "given": "the purchase date of Move",
      "when": "30 Feb 2027 is sent",
      "then": "it is refused with the name of the field and nothing is saved"
+    },
+    {
+     "given": "the empty box Demat / Broker Ref of a bond watched at Grip",
+     "when": "the page shows, and then \"z\" is typed",
+     "then": "first \"From your Watchlist: Grip\" is offered, then Zerodha-Kite; a tap fills the box"
+    },
+    {
+     "given": "the quantity 0, 2.5 or 1,00,00,001",
+     "when": "the box is left",
+     "then": "it is refused with \"Quantity: enter a whole number, for example 200.\" or \"Quantity: enter 1 to 1,00,00,000 units.\""
     }
    ]
   },
   {
    "id": "WL-E2",
-   "text": "Move SHALL optionally attach an existing goal. A bond without a goal MAY get one later in the Portfolio. Once attached, the goal is never changed (DBC-24).",
+   "text": "Move SHALL optionally attach an existing goal; only open goals SHALL be offered (not archived, not completed), and goals with the same name SHALL also show their months. A bond without a goal MAY get one later in the Portfolio. Once attached, the goal is never changed (DBC-24).",
    "category": "conversion",
    "check_method": "ui_review",
    "status": "accepted",
    "phase": "MVP",
    "priority": "Must",
    "owner": "Developer",
-   "source": "docs/planning/watchlist_psrs_20261126.json · board design/frontend/stitch/confirmed/watchlist/watchlist_all_sections.html",
+   "source": "docs/planning/watchlist_psrs_20261126.json · board design/frontend/stitch/confirmed/watchlist/watchlist_all_sections.html · FE-D-55 (the Developer, 2027-01-01), page design/frontend/stitch/confirmed/portfolio/portfolio_goals_final_page.html",
    "rationale_status": "confirmed by the owner (front-end answer FE-S-18, 2026-12-20)",
    "verification_method": "inspection",
-   "changed": "2026-12-20",
+   "changed": "2027-01-01",
    "acceptance_criteria": [
     {
      "given": "existing goals",
@@ -2968,53 +2978,73 @@
      "given": "a Move with a goal number that is not one of the 26 signs of the app's own numbers",
      "when": "it is sent",
      "then": "it is refused with the name of the field and nothing is saved"
+    },
+    {
+     "given": "an open, a completed and an archived goal, and two open goals with the same name",
+     "when": "the list Link to Goal opens",
+     "then": "only the open goals stand in it, and the two with the same name also show \"Jul 2026 to Oct 2028\""
+    },
+    {
+     "given": "a goal chosen in Move that was finished or archived meanwhile",
+     "when": "Move shows again",
+     "then": "the choice is taken away and \"… is finished or archived. Choose another goal, or leave it empty.\" stands under the list"
     }
    ]
   },
   {
    "id": "WL-E3",
-   "text": "The Update goals detour SHALL return to Move with all entered values intact.",
+   "text": "The Update goals detour SHALL return to Move with all entered values intact. During the detour the Goals pages SHALL show \"Your move is waiting\" with a button back to Move, and a new open goal saved there SHALL be chosen in Move.",
    "category": "conversion",
    "check_method": "ui_review",
    "status": "accepted",
    "phase": "MVP",
    "priority": "Must",
    "owner": "Developer",
-   "source": "docs/planning/watchlist_psrs_20261126.json · board design/frontend/stitch/confirmed/watchlist/watchlist_all_sections.html",
+   "source": "docs/planning/watchlist_psrs_20261126.json · board design/frontend/stitch/confirmed/watchlist/watchlist_all_sections.html · FE-D-55 (the Developer, 2027-01-01), page design/frontend/stitch/confirmed/portfolio/portfolio_goals_final_page.html",
    "rationale_status": "confirmed by the owner (front-end answer FE-S-18, 2026-12-20)",
    "verification_method": "inspection",
-   "changed": "2026-12-20",
+   "changed": "2027-01-01",
    "acceptance_criteria": [
     {
      "given": "partially filled move form",
      "when": "user detours to goals and returns",
      "then": "every entered value is preserved"
+    },
+    {
+     "given": "a detour from Move",
+     "when": "a goal page shows",
+     "then": "\"Your move is waiting\" stands on top with \"Back to Move to Portfolio\", which leads to Move at the place the owner left"
+    },
+    {
+     "given": "a detour from Move",
+     "when": "a new goal is saved",
+     "then": "\"Goal saved and chosen for your move\" shows and Link to goal holds the new goal"
     }
    ]
   },
   {
    "id": "WL-E4",
-   "text": "Move to Portfolio SHALL first ask once — \"Move <bond> to Portfolio? It cannot be changed later.\" with Move to Portfolio and Go back — and only on Move to Portfolio create a holding with a broker record note; Go back returns to the form without writing (a confirmed move is never changed, DBC-24).",
+   "text": "Move to Portfolio SHALL first ask once — \"Move <bond> to Portfolio? It cannot be changed later.\" with Move to Portfolio and Go back — and only on Move to Portfolio create a holding with a broker record note; Go back returns to the form without writing (a confirmed move is never changed, DBC-24). When payouts are planned between the purchase and today, the list of WL-E8 SHALL take the place of this question.",
    "category": "conversion",
    "check_method": "ui_review",
    "status": "accepted",
    "phase": "MVP",
    "priority": "Must",
    "owner": "Developer",
-   "source": "docs/planning/watchlist_psrs_20261126.json · board design/frontend/stitch/confirmed/watchlist/watchlist_all_sections.html",
+   "source": "docs/planning/watchlist_psrs_20261126.json · board design/frontend/stitch/confirmed/watchlist/watchlist_all_sections.html · FE-D-55 (the Developer, 2027-01-01), page design/frontend/stitch/confirmed/portfolio/portfolio_goals_final_page.html",
    "rationale_status": "confirmed by the owner (front-end answer FE-S-15, 2026-12-18)",
    "verification_method": "inspection",
-   "changed": "2026-12-19",
+   "changed": "2027-01-01",
    "acceptance_criteria": [
     {
-     "given": "a valid move form",
+     "given": "a valid move form with a purchase after the last payout",
      "when": "Move to Portfolio is tapped",
-     "then": "the question \"Move <bond> to Portfolio? It cannot be changed later.\" shows with Move to Portfolio and Go back"
+     "then": "the question \"Move <bond> to Portfolio? It cannot be changed later.\" shows with the chosen goal, Move to Portfolio and Go back"
     },
     {
      "given": "the question is showing",
      "when": "Move to Portfolio is tapped",
-     "then": "the row becomes HELD/On-going and carries the broker note; Go back returns to the form and writes nothing"
+     "then": "the holding is created in its state (PF-H8) and carries the broker note; Go back returns to the form and writes nothing"
     }
    ],
    "rationale": "the owner decided this in the front-end answers (FE-S-15, docs/reviews/fe-design/developer-list.json)"
@@ -3571,44 +3601,54 @@
   },
   {
    "id": "PF-A2",
-   "text": "The HOLDINGS | PAYOUT DETAILS segmented control SHALL switch panes and show live counts (Holdings 14).",
+   "text": "The HOLDINGS | PAYOUT DETAILS segmented control SHALL switch panes. Holdings SHALL show the live number of all holdings; Payout Details SHALL show no number, and no number SHALL show while the page loads or in an error.",
    "category": "shell",
    "check_method": "ui_review",
    "status": "accepted",
    "phase": "MVP",
    "priority": "Must",
    "owner": "Developer",
-   "source": "docs/planning/portfolio_psrs_20261129.json · board design/frontend/stitch/confirmed/portfolio/portfolio_all_sections.html",
+   "source": "docs/planning/portfolio_psrs_20261129.json · board design/frontend/stitch/confirmed/portfolio/portfolio_all_sections.html · FE-D-55 (the Developer, 2027-01-01), page design/frontend/stitch/confirmed/portfolio/portfolio_goals_final_page.html",
    "rationale": "the owner approved this on the locked board design/frontend/stitch/confirmed/portfolio/portfolio_all_sections.html",
    "rationale_status": "derived from the source",
    "verification_method": "inspection",
-   "changed": "2026-11-30",
+   "changed": "2027-01-01",
    "acceptance_criteria": [
     {
-     "given": "portfolio list screen",
+     "given": "five holdings",
      "when": "a tab is tapped",
-     "then": "the pane switches and the count badge matches the data"
+     "then": "the pane switches; the tabs read \"Holdings 5\" and \"Payout Details\""
+    },
+    {
+     "given": "the page loads, or the data cannot be read",
+     "when": "the tabs show",
+     "then": "they read \"Holdings\" and \"Payout Details\" without a number"
     }
    ]
   },
   {
    "id": "PF-A3",
-   "text": "The shell SHALL provide bottom navigation (Portfolio active), the FAB, and TOP/BOTTOM board scroll buttons.",
+   "text": "The shell SHALL provide bottom navigation (Portfolio active), the FAB + on Holdings and the button TOP. Payout Details SHALL have no FAB, because + adds a bond. There SHALL be no BOTTOM button.",
    "category": "shell",
    "check_method": "ui_review",
    "status": "accepted",
    "phase": "MVP",
    "priority": "Must",
    "owner": "Developer",
-   "source": "docs/planning/portfolio_psrs_20261129.json · board design/frontend/stitch/confirmed/portfolio/portfolio_all_sections.html",
+   "source": "docs/planning/portfolio_psrs_20261129.json · board design/frontend/stitch/confirmed/portfolio/portfolio_all_sections.html · FE-D-55 (the Developer, 2027-01-01), page design/frontend/stitch/confirmed/portfolio/portfolio_goals_final_page.html",
    "rationale_status": "open: to be written and confirmed by the owner (step 4.2)",
    "verification_method": "inspection",
-   "changed": "2026-11-30",
+   "changed": "2027-01-01",
    "acceptance_criteria": [
     {
-     "given": "portfolio board",
-     "when": "scrolled",
-     "then": "bottom nav shows Portfolio active; TOP/BOTTOM appear per scroll rules"
+     "given": "the Holdings list",
+     "when": "it is scrolled down by more than one screen",
+     "then": "the bottom navigation shows Portfolio active and \"↑ TOP\" appears; it leads to the start of the page; no BOTTOM button shows"
+    },
+    {
+     "given": "the pane Payout Details",
+     "when": "it is opened",
+     "then": "no + button shows"
     }
    ]
   },
@@ -3635,76 +3675,91 @@
   },
   {
    "id": "PF-H1",
-   "text": "The Holdings pane SHALL show filter chips (All Holdings 14 · On-going 12 · Maturing / Matured) and a Showing X of 14 caption that reflects the active filter.",
+   "text": "The Holdings pane SHALL show the filter chips All Holdings, Danger, On-going and Maturing / Matured, each with its live number, and a \"Showing X of N\" caption that follows the active chip, the filter and the page search.",
    "category": "holdings",
    "check_method": "ui_review",
    "status": "accepted",
    "phase": "MVP",
    "priority": "Must",
    "owner": "Developer",
-   "source": "docs/planning/portfolio_psrs_20261129.json · board design/frontend/stitch/confirmed/portfolio/portfolio_all_sections.html",
+   "source": "docs/planning/portfolio_psrs_20261129.json · board design/frontend/stitch/confirmed/portfolio/portfolio_all_sections.html · FE-D-55 (the Developer, 2027-01-01), page design/frontend/stitch/confirmed/portfolio/portfolio_goals_final_page.html",
    "rationale": "the owner approved this on the locked board design/frontend/stitch/confirmed/portfolio/portfolio_all_sections.html",
    "rationale_status": "derived from the source",
    "verification_method": "inspection",
-   "changed": "2026-12-19",
+   "changed": "2027-01-01",
    "acceptance_criteria": [
     {
-     "given": "holdings pane with 14 holdings",
-     "when": "a filter chip is tapped",
-     "then": "the card list and the Showing X of 14 caption update to the filtered set"
+     "given": "five holdings, two of them in Danger",
+     "when": "the chip Danger is tapped",
+     "then": "the two cards show, the chip reads \"Danger 2\" and the caption \"Showing 2 of 5\""
+    },
+    {
+     "given": "no holding has the chosen state",
+     "when": "its chip is tapped",
+     "then": "\"No bond found\" and \"No bond has this state now.\" show with the button \"Show all bonds\""
     }
    ]
   },
   {
    "id": "PF-H2",
-   "text": "Each holding card SHALL show name, rating pill, ISIN • series, INVESTED amount, and a payout block (label + status pill + date).",
+   "text": "Each holding card SHALL show company name, rating agency with rating, ISIN, security with the kind of bond, the reason of a Danger, INVESTED amount with the payout cycle, and a payout block (label, status pill, date). A lowered rating SHALL be red and the card of a matured bond grey.",
    "category": "holdings",
    "check_method": "ui_review",
    "status": "accepted",
    "phase": "MVP",
    "priority": "Must",
    "owner": "Developer",
-   "source": "docs/planning/portfolio_psrs_20261129.json · board design/frontend/stitch/confirmed/portfolio/portfolio_all_sections.html",
+   "source": "docs/planning/portfolio_psrs_20261129.json · board design/frontend/stitch/confirmed/portfolio/portfolio_all_sections.html · FE-D-55 (the Developer, 2027-01-01), page design/frontend/stitch/confirmed/portfolio/portfolio_goals_final_page.html",
    "rationale": "the owner approved this on the locked board design/frontend/stitch/confirmed/portfolio/portfolio_all_sections.html",
    "rationale_status": "derived from the source",
    "verification_method": "inspection",
-   "changed": "2026-11-30",
+   "changed": "2027-01-01",
    "acceptance_criteria": [
     {
      "given": "holdings pane",
      "when": "cards render",
-     "then": "every card has all six elements in the locked order"
+     "then": "every card has these parts in the order of the locked page: name and rating, ISIN and reason, security, then INVESTED with the payout cycle on the left and the payout block on the right"
+    },
+    {
+     "given": "a holding whose rating was lowered since the purchase",
+     "when": "its card renders",
+     "then": "its rating pill and the words \"Rating lowered\" are red"
+    },
+    {
+     "given": "a matured holding",
+     "when": "its card renders",
+     "then": "the card is grey"
     }
    ]
   },
   {
    "id": "PF-H3",
-   "text": "The payout-block label SHALL be derived from status: MISSED PAYOUT for Danger because of a missed payout, LAST PAYOUT for Matured, NEXT PAYOUT for all others.",
+   "text": "The payout-block label SHALL follow the payouts: MISSED PAYOUT while a payout is Due, else LAST PAYOUT for Matured, else NEXT PAYOUT.",
    "category": "logic",
    "check_method": "logic_review",
    "status": "accepted",
    "phase": "MVP",
    "priority": "Must",
    "owner": "Developer",
-   "source": "docs/planning/portfolio_psrs_20261129.json · board design/frontend/stitch/confirmed/portfolio/portfolio_all_sections.html",
+   "source": "docs/planning/portfolio_psrs_20261129.json · board design/frontend/stitch/confirmed/portfolio/portfolio_all_sections.html · FE-D-55 (the Developer, 2027-01-01), page design/frontend/stitch/confirmed/portfolio/portfolio_goals_final_page.html",
    "rationale_status": "confirmed by the owner (front-end answer FE-S-20, 2026-12-20)",
    "verification_method": "analysis",
-   "changed": "2026-12-20",
+   "changed": "2027-01-01",
    "acceptance_criteria": [
     {
-     "given": "a holding card with status Danger, reason Missed payout",
+     "given": "a holding card with a Due payout",
      "when": "the card renders",
-     "then": "the label reads MISSED PAYOUT (red) with the missed date"
+     "then": "the label reads MISSED PAYOUT (red) with the day of the first missed payout"
     },
     {
-     "given": "a holding card that is On-going, Maturing, or Danger with reason Rating lowered",
+     "given": "a holding card that is On-going, Maturing, or Danger only because of Rating lowered",
      "when": "the card renders",
-     "then": "the label reads NEXT PAYOUT"
+     "then": "the label reads NEXT PAYOUT with the next Scheduled day"
     },
     {
-     "given": "a matured holding card",
+     "given": "a matured holding card without a Due payout",
      "when": "the card renders",
-     "then": "the label reads LAST PAYOUT"
+     "then": "the label reads LAST PAYOUT with its day"
     }
    ]
   },
@@ -3785,268 +3840,343 @@
   },
   {
    "id": "PF-H7",
-   "text": "The locked roster SHALL show exactly the 8 approved cards with approved amounts (incl. Nuclear ₹ 4,00,000, SBI ₹ 3,00,000, Shree ₹ 2,00,000).",
+   "text": "The checks of the Portfolio SHALL use the ten examples of docs/planning/portfolio-goals-rules.json (chapter 8): five bonds of the Watchlist and five of the Portfolio. The app itself SHALL contain no example bond.",
    "category": "data",
    "check_method": "ui_review",
    "status": "accepted",
    "phase": "MVP",
    "priority": "Must",
    "owner": "Developer",
-   "source": "docs/planning/portfolio_psrs_20261129.json · board design/frontend/stitch/confirmed/portfolio/portfolio_all_sections.html",
+   "source": "docs/planning/portfolio_psrs_20261129.json · board design/frontend/stitch/confirmed/portfolio/portfolio_all_sections.html · FE-D-55 (the Developer, 2027-01-01), page design/frontend/stitch/confirmed/portfolio/portfolio_goals_final_page.html",
    "rationale_status": "open: to be written and confirmed by the owner (step 4.2)",
    "verification_method": "inspection",
-   "changed": "2026-12-19",
+   "changed": "2027-01-01",
    "acceptance_criteria": [
     {
-     "given": "holdings pane",
-     "when": "viewed",
-     "then": "the 8 cards, ISINs and amounts match the locked design exactly"
+     "given": "the five Portfolio examples on 30 Dec 2026",
+     "when": "the Holdings pane is viewed",
+     "then": "Example Housing and Example Energy are Danger, Example Cement is Maturing, Example Roads is On-going and Example Steel is Matured, with the amounts of the locked page"
+    },
+    {
+     "given": "a fresh app",
+     "when": "the Portfolio opens",
+     "then": "it is empty"
     }
    ]
   },
   {
    "id": "PF-P1",
-   "text": "The Cashflow Matrix SHALL render issuer/ISIN rows against month columns with a CY year selector (CY 2026).",
+   "text": "The Cashflow Matrix SHALL render issuer / ISIN rows against month columns with a CY year selector. The years SHALL reach from the earliest purchase (at the latest 2024) to the last planned payout (at least 2030).",
    "category": "payout",
    "check_method": "ui_review",
    "status": "accepted",
    "phase": "MVP",
    "priority": "Must",
    "owner": "Developer",
-   "source": "docs/planning/portfolio_psrs_20261129.json · board design/frontend/stitch/confirmed/portfolio/portfolio_all_sections.html",
+   "source": "docs/planning/portfolio_psrs_20261129.json · board design/frontend/stitch/confirmed/portfolio/portfolio_all_sections.html · FE-D-55 (the Developer, 2027-01-01), page design/frontend/stitch/confirmed/portfolio/portfolio_goals_final_page.html",
    "rationale": "the owner approved this on the locked board design/frontend/stitch/confirmed/portfolio/portfolio_all_sections.html",
    "rationale_status": "derived from the source",
    "verification_method": "inspection",
-   "changed": "2026-11-30",
+   "changed": "2027-01-01",
    "acceptance_criteria": [
     {
      "given": "payout pane",
      "when": "opened",
-     "then": "matrix shows Issuer/ISIN header, month columns, and the CY selector"
+     "then": "the matrix shows the header Issuer / ISIN, the month columns, the number of bonds and the selector at the current year, for example CY 2026; each row also shows the state and the rating of the bond"
     },
     {
      "given": "the payout matrix",
      "when": "a year before 1990 or after 2199 is asked",
      "then": "the engine refuses the question"
+    },
+    {
+     "given": "a bond bought in 2022 and a bond that ends in 2033",
+     "when": "the selector opens",
+     "then": "it offers every year from 2022 to 2033"
     }
    ]
   },
   {
    "id": "PF-P2",
-   "text": "Each matrix cell SHALL show one of: Due (red pill), Scheduled (date pill), Paid (green ✓ amount), Matured (grey), or — for no activity.",
+   "text": "Each matrix cell SHALL show one of: Due (red pill with the day), Scheduled (blue pill with the day), Paid (green ✓ amount), Matured (grey pill with the green ✓ amount), \"Not for me\", \"No payout\" in an owned month without a payout, or nothing in a month in which the owner did not own the bond. Under Due and Scheduled the expected amount after TDS SHALL stand.",
    "category": "payout",
    "check_method": "ui_review",
    "status": "accepted",
    "phase": "MVP",
    "priority": "Must",
    "owner": "Developer",
-   "source": "docs/planning/portfolio_psrs_20261129.json · board design/frontend/stitch/confirmed/portfolio/portfolio_all_sections.html",
+   "source": "docs/planning/portfolio_psrs_20261129.json · board design/frontend/stitch/confirmed/portfolio/portfolio_all_sections.html · FE-D-55 (the Developer, 2027-01-01), page design/frontend/stitch/confirmed/portfolio/portfolio_goals_final_page.html",
    "rationale": "the owner approved this on the locked board design/frontend/stitch/confirmed/portfolio/portfolio_all_sections.html",
    "rationale_status": "confirmed by the owner (front-end answer FE-S-20, 2026-12-20)",
    "verification_method": "inspection",
-   "changed": "2026-12-20",
+   "changed": "2027-01-01",
    "acceptance_criteria": [
     {
-     "given": "payout matrix incl. matured rows",
+     "given": "a payout matrix with every kind of month",
      "when": "cells render",
-     "then": "each cell shows exactly one state — Due/Scheduled/Paid/Matured/— — with the correct colour; Paid shows ✓ + amount"
+     "then": "each cell shows exactly one of these states in its colour and with its words"
+    },
+    {
+     "given": "a monthly payout of ₹ 800 before TDS that is Due on 15 Dec",
+     "when": "its cell renders",
+     "then": "it shows \"Due 15 Dec\" and ₹ 720 in red"
     }
    ]
   },
   {
    "id": "PF-P3",
-   "text": "The TOTAL INFLOW row SHALL equal the column sum of Paid and Scheduled amounts for each month.",
+   "text": "The TOTAL INFLOW row SHALL equal the sum of the Paid and Scheduled amounts of the shown bonds for each month, with the TDS of these payouts under it. The amount of the Due payouts SHALL stand apart in red and SHALL NOT be in the sum.",
    "category": "logic",
    "check_method": "logic_review",
    "status": "accepted",
    "phase": "MVP",
    "priority": "Must",
    "owner": "Developer",
-   "source": "docs/planning/portfolio_psrs_20261129.json · board design/frontend/stitch/confirmed/portfolio/portfolio_all_sections.html",
+   "source": "docs/planning/portfolio_psrs_20261129.json · board design/frontend/stitch/confirmed/portfolio/portfolio_all_sections.html · FE-D-55 (the Developer, 2027-01-01), page design/frontend/stitch/confirmed/portfolio/portfolio_goals_final_page.html",
    "rationale": "the owner approved this on the locked board design/frontend/stitch/confirmed/portfolio/portfolio_all_sections.html",
    "rationale_status": "derived from the source",
    "verification_method": "analysis",
-   "changed": "2026-12-19",
+   "changed": "2027-01-01",
    "acceptance_criteria": [
     {
-     "given": "matrix with known cell values",
-     "when": "the month column is summed",
-     "then": "TOTAL INFLOW equals the arithmetic sum of that column"
+     "given": "a month with ₹ 90 Paid, ₹ 720 Scheduled and ₹ 630 Due",
+     "when": "the column renders",
+     "then": "TOTAL INFLOW shows ₹ 810, \"TDS ₹ 90\" and, in red, \"+ ₹ 630 due\""
+    },
+    {
+     "given": "a filter that hides a bond",
+     "when": "the row renders",
+     "then": "its amounts are not in the sum"
     }
    ]
   },
   {
    "id": "PF-P4",
-   "text": "Tapping a cell SHALL open the Payment Edit sheet with the cell context (Cell selected: issuer · month).",
+   "text": "Tapping a cell of an owned month SHALL open the payment sheet with the cell context (Cell selected: issuer · month): Edit Payment for Due, the expected payout for Scheduled, the saved payment for Paid, Matured and Not for me, and \"No payout in <month>\" for a month without a payout. An empty dim cell SHALL do nothing.",
    "category": "payout",
    "check_method": "ui_review",
    "status": "accepted",
    "phase": "MVP",
    "priority": "Must",
    "owner": "Developer",
-   "source": "docs/planning/portfolio_psrs_20261129.json · board design/frontend/stitch/confirmed/portfolio/portfolio_all_sections.html",
+   "source": "docs/planning/portfolio_psrs_20261129.json · board design/frontend/stitch/confirmed/portfolio/portfolio_all_sections.html · FE-D-55 (the Developer, 2027-01-01), page design/frontend/stitch/confirmed/portfolio/portfolio_goals_final_page.html",
    "rationale": "the owner approved this on the locked board design/frontend/stitch/confirmed/portfolio/portfolio_all_sections.html",
    "rationale_status": "derived from the source",
    "verification_method": "inspection",
-   "changed": "2026-11-30",
+   "changed": "2027-01-01",
    "acceptance_criteria": [
     {
      "given": "payout matrix",
-     "when": "a cell is tapped",
-     "then": "Payment Edit opens and its banner names the selected issuer and month"
+     "when": "a Due cell is tapped",
+     "then": "Edit Payment opens and its banner names the selected issuer and month"
+    },
+    {
+     "given": "payout matrix",
+     "when": "a Scheduled, a Paid and a \"No payout\" cell are tapped",
+     "then": "the expected payout, the saved payment only for reading, and \"No payout in <month>\" open"
+    },
+    {
+     "given": "payout matrix",
+     "when": "a dim cell is tapped",
+     "then": "nothing opens"
     }
    ]
   },
   {
    "id": "PF-P5",
-   "text": "Month columns SHALL be ordered current-month-first with the current month highlighted.",
+   "text": "In the current year the month columns SHALL start with this month and the next three months, followed by the earlier months of the year, the newest first; the column of this month is highlighted. Any other year SHALL show January to December.",
    "category": "payout",
    "check_method": "ui_review",
    "status": "accepted",
    "phase": "MVP",
    "priority": "Must",
    "owner": "Developer",
-   "source": "docs/planning/portfolio_psrs_20261129.json · board design/frontend/stitch/confirmed/portfolio/portfolio_all_sections.html",
+   "source": "docs/planning/portfolio_psrs_20261129.json · board design/frontend/stitch/confirmed/portfolio/portfolio_all_sections.html · FE-D-55 (the Developer, 2027-01-01), page design/frontend/stitch/confirmed/portfolio/portfolio_goals_final_page.html",
    "rationale": "the owner approved this on the locked board design/frontend/stitch/confirmed/portfolio/portfolio_all_sections.html",
    "rationale_status": "derived from the source",
    "verification_method": "inspection",
-   "changed": "2026-11-30",
+   "changed": "2027-01-01",
    "acceptance_criteria": [
     {
-     "given": "payout matrix",
-     "when": "viewed",
-     "then": "current month column is first and highlighted"
+     "given": "30 Dec 2026 and CY 2026",
+     "when": "the matrix is viewed",
+     "then": "the columns are Dec 2026 (highlighted), Jan, Feb and Mar 2027, then Nov 2026 back to Jan 2026"
+    },
+    {
+     "given": "CY 2027 is chosen",
+     "when": "the matrix is viewed",
+     "then": "the columns are Jan 2027 to Dec 2027"
     }
    ]
   },
   {
    "id": "PF-D1",
-   "text": "Bond Detail SHALL be pushed from a holdings row; back SHALL return to portfolio.",
+   "text": "Bond Detail SHALL be pushed from a holdings row, from a row of the matrix or from a linked bond of a goal; back SHALL return to that page at its old place.",
    "category": "detail",
    "check_method": "ui_review",
    "status": "accepted",
    "phase": "MVP",
    "priority": "Must",
    "owner": "Developer",
-   "source": "docs/planning/portfolio_psrs_20261129.json · board design/frontend/stitch/confirmed/portfolio/portfolio_all_sections.html",
+   "source": "docs/planning/portfolio_psrs_20261129.json · board design/frontend/stitch/confirmed/portfolio/portfolio_all_sections.html · FE-D-55 (the Developer, 2027-01-01), page design/frontend/stitch/confirmed/portfolio/portfolio_goals_final_page.html",
    "rationale": "the owner approved this on the locked board design/frontend/stitch/confirmed/portfolio/portfolio_all_sections.html",
    "rationale_status": "derived from the source",
    "verification_method": "inspection",
-   "changed": "2026-11-30",
+   "changed": "2027-01-01",
    "acceptance_criteria": [
     {
      "given": "holdings row tapped",
      "when": "detail opens",
-     "then": "header shows company + status; back returns to holdings"
+     "then": "the header shows company, ISIN, state and the reason of a Danger; back reads \"Portfolio\" and returns to the same place"
+    },
+    {
+     "given": "a linked bond of a goal is tapped",
+     "when": "detail opens",
+     "then": "back reads \"Goal\" and returns to the goal"
     }
    ]
   },
   {
    "id": "PF-D2",
-   "text": "Returns overview SHALL show Invested, Received, percent returned, Remaining ₹, and the XIRR badge.",
+   "text": "Returns overview SHALL show Invested, Received (all saved amounts), percent returned (Received ÷ Invested, also above 100%), \"Still to get back\" (Invested − Received, never below 0) and the XIRR badge (PF-D9).",
    "category": "detail",
    "check_method": "ui_review",
    "status": "accepted",
    "phase": "MVP",
    "priority": "Must",
    "owner": "Developer",
-   "source": "docs/planning/portfolio_psrs_20261129.json · board design/frontend/stitch/confirmed/portfolio/portfolio_all_sections.html",
+   "source": "docs/planning/portfolio_psrs_20261129.json · board design/frontend/stitch/confirmed/portfolio/portfolio_all_sections.html · FE-D-55 (the Developer, 2027-01-01), page design/frontend/stitch/confirmed/portfolio/portfolio_goals_final_page.html",
    "rationale": "the owner approved this on the locked board design/frontend/stitch/confirmed/portfolio/portfolio_all_sections.html",
    "rationale_status": "derived from the source",
    "verification_method": "inspection",
-   "changed": "2026-11-30",
+   "changed": "2027-01-01",
    "acceptance_criteria": [
     {
-     "given": "bond detail opened",
-     "when": "viewed",
-     "then": "all five values present; Remaining = Invested − Received"
+     "given": "₹ 1,00,000 invested and ₹ 2,160 received",
+     "when": "the detail is viewed",
+     "then": "Invested, Received, \"2.2% returned\", \"Still to get back: ₹ 97,840\" and the XIRR badge show"
+    },
+    {
+     "given": "a matured bond with ₹ 30,000 invested and more than that received",
+     "when": "the detail is viewed",
+     "then": "the percent is above 100% and \"Still to get back\" is ₹ 0"
     }
    ]
   },
   {
    "id": "PF-D3",
-   "text": "Rating audit SHALL show mismatch state (e.g. Rating Mismatch: None · Audit Pass) with the agency-match note.",
+   "text": "The RATING card SHALL show whether the rating was lowered since the purchase, the rating now, what changed, and the ratings of other agencies. When agencies differ, it SHALL say that the lowest rating counts.",
    "category": "detail",
    "check_method": "ui_review",
    "status": "accepted",
    "phase": "MVP",
    "priority": "Must",
    "owner": "Developer",
-   "source": "docs/planning/portfolio_psrs_20261129.json · board design/frontend/stitch/confirmed/portfolio/portfolio_all_sections.html",
+   "source": "docs/planning/portfolio_psrs_20261129.json · board design/frontend/stitch/confirmed/portfolio/portfolio_all_sections.html · FE-D-55 (the Developer, 2027-01-01), page design/frontend/stitch/confirmed/portfolio/portfolio_goals_final_page.html",
    "rationale": "the owner approved this on the locked board design/frontend/stitch/confirmed/portfolio/portfolio_all_sections.html",
    "rationale_status": "derived from the source",
    "verification_method": "inspection",
-   "changed": "2026-11-30",
+   "changed": "2027-01-01",
    "acceptance_criteria": [
     {
-     "given": "bond detail for a matched rating",
-     "when": "viewed",
-     "then": "audit state chip and CRISIL/agency note render"
+     "given": "a bond whose rating is not lower than on the purchase day",
+     "when": "the detail is viewed",
+     "then": "the badge \"Not lowered\" shows in green with the rating now and \"No other rating\" or the other ratings"
+    },
+    {
+     "given": "CARE lowered a bond from AA- to A+ after the purchase, and ICRA still says AA-",
+     "when": "the detail is viewed",
+     "then": "the badge \"Rating lowered\" and the change show in red, and \"Agencies differ: the lowest rating counts.\" stands under it"
     }
    ]
   },
   {
    "id": "PF-D4",
-   "text": "Instrument facts SHALL show issuer type, credit day, maturity date and payout frequency, plus a Sync this bond action.",
+   "text": "Instrument facts SHALL show issuer type, payout cycle, Interest Credit Day, where the bond is listed, maturity date, months left, payouts received, payouts due and pending payouts, plus a Sync this bond action. Payouts due SHALL show only when one is Due; months left and pending payouts SHALL NOT show on a finished bond, and pending payouts not on a bond without an end date.",
    "category": "detail",
    "check_method": "ui_review",
    "status": "accepted",
    "phase": "MVP",
    "priority": "Must",
    "owner": "Developer",
-   "source": "docs/planning/portfolio_psrs_20261129.json · board design/frontend/stitch/confirmed/portfolio/portfolio_all_sections.html",
+   "source": "docs/planning/portfolio_psrs_20261129.json · board design/frontend/stitch/confirmed/portfolio/portfolio_all_sections.html · FE-D-55 (the Developer, 2027-01-01), page design/frontend/stitch/confirmed/portfolio/portfolio_goals_final_page.html",
    "rationale_status": "open: to be written and confirmed by the owner (step 4.2)",
    "verification_method": "inspection",
-   "changed": "2026-12-19",
+   "changed": "2027-01-01",
    "acceptance_criteria": [
     {
-     "given": "bond detail",
+     "given": "bond detail of a bond with an end date and one Due payout",
      "when": "viewed",
-     "then": "all four facts visible; Sync this bond button present and tappable"
+     "then": "all nine facts are visible; \"Payouts due\" is red with its number and its day; the button Sync this bond is present and can be tapped"
+    },
+    {
+     "given": "a matured bond",
+     "when": "viewed",
+     "then": "months left, payouts due and pending payouts are not shown"
+    },
+    {
+     "given": "a bond without an end date",
+     "when": "viewed",
+     "then": "maturity date and months left read \"No end date\", and no number of pending payouts shows"
     }
    ]
   },
   {
    "id": "PF-D5",
-   "text": "The payments mini-ledger SHALL order rows scheduled-first, current, old-last (caption on the card); the first two rows carry chips Scheduled and Current, older rows show the Paid amount without a chip.",
+   "text": "The payments mini-ledger SHALL show the next Scheduled payout first, then the newest past payout, then the older ones, each with its day and amount. The newest past payout SHALL carry the chip Latest when it is Paid and a Scheduled payout stands above it; a missed payout SHALL carry the chip Due and \"Enter payment\". At first the next payout and three past ones show, and a button shows the older ones.",
    "category": "detail",
    "check_method": "logic_review",
    "status": "accepted",
    "phase": "MVP",
    "priority": "Must",
    "owner": "Developer",
-   "source": "docs/planning/portfolio_psrs_20261129.json · board design/frontend/stitch/confirmed/portfolio/portfolio_all_sections.html",
+   "source": "docs/planning/portfolio_psrs_20261129.json · board design/frontend/stitch/confirmed/portfolio/portfolio_all_sections.html · FE-D-55 (the Developer, 2027-01-01), page design/frontend/stitch/confirmed/portfolio/portfolio_goals_final_page.html",
    "rationale": "the owner approved this on the locked board design/frontend/stitch/confirmed/portfolio/portfolio_all_sections.html",
    "rationale_status": "derived from the source",
    "verification_method": "analysis",
-   "changed": "2026-11-30",
+   "changed": "2027-01-01",
    "acceptance_criteria": [
     {
-     "given": "detail with mixed payment states",
-     "when": "viewed",
-     "then": "rows appear scheduled → current → old; rows 1-2 show Scheduled/Current chips, older rows show Paid amount only"
+     "given": "a bond with a Scheduled and several Paid payouts",
+     "when": "the detail is viewed",
+     "then": "the rows are Scheduled, then the newest Paid one with the chip Latest, then older Paid amounts without a chip; the word Current shows nowhere"
+    },
+    {
+     "given": "a matured bond, or a bond whose newest past payout is missed",
+     "when": "the detail is viewed",
+     "then": "no row carries Latest; the missed one shows Due and \"Enter payment\""
+    },
+    {
+     "given": "seven past payouts",
+     "when": "the detail is viewed and \"Show 4 older payments\" is tapped",
+     "then": "first three of them show, then all seven"
+    },
+    {
+     "given": "a row",
+     "when": "it is tapped",
+     "then": "the sheet of that payment opens"
     }
    ]
   },
   {
    "id": "PF-E1",
-   "text": "The Payment Edit sheet SHALL open from a matrix cell showing cycle context: Cycle #N · Scheduled Gross (Expected Net).",
+   "text": "The Payment Edit sheet SHALL open from a matrix cell or from a row of the payments list and SHALL show the cycle context: Cycle N · Scheduled Gross · Expected Net.",
    "category": "payment",
    "check_method": "ui_review",
    "status": "accepted",
    "phase": "MVP",
    "priority": "Must",
    "owner": "Developer",
-   "source": "docs/planning/portfolio_psrs_20261129.json · board design/frontend/stitch/confirmed/portfolio/portfolio_all_sections.html",
+   "source": "docs/planning/portfolio_psrs_20261129.json · board design/frontend/stitch/confirmed/portfolio/portfolio_all_sections.html · FE-D-55 (the Developer, 2027-01-01), page design/frontend/stitch/confirmed/portfolio/portfolio_goals_final_page.html",
    "rationale": "the owner approved this on the locked board design/frontend/stitch/confirmed/portfolio/portfolio_all_sections.html",
    "rationale_status": "derived from the source",
    "verification_method": "inspection",
-   "changed": "2026-11-30",
+   "changed": "2027-01-01",
    "acceptance_criteria": [
     {
-     "given": "matrix cell tapped",
-     "when": "sheet opens",
-     "then": "header shows cycle number, scheduled gross and expected net"
+     "given": "the Due cell of Example Housing in Dec 2026",
+     "when": "it is tapped",
+     "then": "the header shows \"Edit Payment · Dec 2026\" and \"Cycle 5 · Scheduled Gross ₹ 800 · Expected Net ₹ 720\""
     },
     {
      "given": "a payment for the month 2026-13 or 2026-00",
@@ -4057,28 +4187,33 @@
   },
   {
    "id": "PF-E2",
-   "text": "Amount input SHALL capture the bank amount with an auto-matching hint.",
+   "text": "Amount input SHALL capture the bank amount and SHALL suggest the expected amount \"After TDS\" and \"Without TDS\"; a tap on a suggestion fills the box. The amount SHALL be more than 0 with at most 2 decimals.",
    "category": "payment",
    "check_method": "ui_review",
    "status": "accepted",
    "phase": "MVP",
    "priority": "Must",
    "owner": "Developer",
-   "source": "docs/planning/portfolio_psrs_20261129.json · board design/frontend/stitch/confirmed/portfolio/portfolio_all_sections.html",
+   "source": "docs/planning/portfolio_psrs_20261129.json · board design/frontend/stitch/confirmed/portfolio/portfolio_all_sections.html · FE-D-55 (the Developer, 2027-01-01), page design/frontend/stitch/confirmed/portfolio/portfolio_goals_final_page.html",
    "rationale": "the owner approved this on the locked board design/frontend/stitch/confirmed/portfolio/portfolio_all_sections.html",
    "rationale_status": "derived from the source",
    "verification_method": "inspection",
-   "changed": "2026-11-30",
+   "changed": "2027-01-01",
    "acceptance_criteria": [
     {
      "given": "payment sheet open",
-     "when": "amount typed",
-     "then": "field accepts ₹ values; auto-match hint visible"
+     "when": "a suggestion is tapped or an amount is typed",
+     "then": "the amount stands in the box with Indian commas and the payment type follows it (PF-E4)"
     },
     {
      "given": "an amount of a payment",
      "when": "₹1,00,00,00,000 and then ₹1,00,00,00,000.01 are typed",
      "then": "the first is accepted, because it is the highest amount for one bond (Developer, 2026-12-31); the second is refused and nothing is saved"
+    },
+    {
+     "given": "the amounts 0, 12.345 and \"abc\"",
+     "when": "each is typed and the box is left",
+     "then": "each is refused with its own sentence: enter more than 0, at most 2 decimals, only numbers and a point"
     }
    ]
   },
@@ -4111,40 +4246,50 @@
   },
   {
    "id": "PF-E4",
-   "text": "Payment type SHALL offer six options — Interest after TDS, Gross interest, Interest + Principal, Principal only, Maturity redemption, Early exit — auto-matched from amount and user-changeable.",
+   "text": "Payment type SHALL offer six options — Interest after TDS, Gross interest, Interest + Principal, Principal only, Maturity redemption, Early exit — auto-matched from amount and user-changeable. An amount SHALL match a type when it differs by at most ₹ 1, or by at most 1% of the expected amount up to ₹ 5; the amount after TDS is compared first.",
    "category": "payment",
    "check_method": "ui_review",
    "status": "accepted",
    "phase": "MVP",
    "priority": "Must",
    "owner": "Developer",
-   "source": "docs/planning/portfolio_psrs_20261129.json · board design/frontend/stitch/confirmed/portfolio/portfolio_all_sections.html",
+   "source": "docs/planning/portfolio_psrs_20261129.json · board design/frontend/stitch/confirmed/portfolio/portfolio_all_sections.html · FE-D-55 (the Developer, 2027-01-01), page design/frontend/stitch/confirmed/portfolio/portfolio_goals_final_page.html",
    "rationale": "the owner approved this on the locked board design/frontend/stitch/confirmed/portfolio/portfolio_all_sections.html",
    "rationale_status": "derived from the source",
    "verification_method": "inspection",
-   "changed": "2026-11-30",
+   "changed": "2027-01-01",
    "acceptance_criteria": [
     {
      "given": "payment sheet with type dropdown opened",
      "when": "the list renders",
      "then": "six options are listed (incl. Gross interest and Early exit); auto-match preselects one and the user can change it"
+    },
+    {
+     "given": "an expected interest of ₹ 800 before and ₹ 720 after TDS",
+     "when": "₹ 723, ₹ 800 and ₹ 500 are typed",
+     "then": "the first two read \"Matched from amount\" as Interest after TDS and Gross interest; the third reads \"No match, please choose\""
+    },
+    {
+     "given": "the owner changes the type",
+     "when": "the sheet shows",
+     "then": "it reads \"Your choice\" and typing no longer changes the type"
     }
    ]
   },
   {
    "id": "PF-E5",
-   "text": "Breakdown equation SHALL reconcile per selected type: Interest-after-TDS → INTEREST + TDS (10%) = TOTAL; Gross interest → INTEREST + TDS ₹ 0 = TOTAL (e.g. 45,750 + 0 = 45,750).",
+   "text": "Breakdown equation SHALL reconcile per selected type: Interest-after-TDS → INTEREST + TDS (10%) = TOTAL; Gross interest → INTEREST + TDS ₹ 0 = TOTAL (e.g. 45,750 + 0 = 45,750); a payment with principal adds PRINCIPAL. The badge SHALL say Reconciled, \"₹ … less than planned\", \"₹ … more than planned\" or \"Principal was not planned\".",
    "category": "logic",
    "check_method": "logic_review",
    "status": "accepted",
    "phase": "MVP",
    "priority": "Must",
    "owner": "Developer",
-   "source": "docs/planning/portfolio_psrs_20261129.json · board design/frontend/stitch/confirmed/portfolio/portfolio_all_sections.html",
+   "source": "docs/planning/portfolio_psrs_20261129.json · board design/frontend/stitch/confirmed/portfolio/portfolio_all_sections.html · FE-D-55 (the Developer, 2027-01-01), page design/frontend/stitch/confirmed/portfolio/portfolio_goals_final_page.html",
    "rationale": "the owner approved this on the locked board design/frontend/stitch/confirmed/portfolio/portfolio_all_sections.html",
    "rationale_status": "derived from the source",
    "verification_method": "analysis",
-   "changed": "2026-12-19",
+   "changed": "2027-01-01",
    "acceptance_criteria": [
     {
      "given": "interest payment of ₹ 41,175 with TDS on",
@@ -4160,49 +4305,64 @@
      "given": "a payment that names its total and all its parts",
      "when": "the parts do not give the total",
      "then": "it is refused with the name of the field and nothing is saved"
+    },
+    {
+     "given": "a planned interest of ₹ 800",
+     "when": "₹ 630 after TDS is typed as Interest after TDS",
+     "then": "the equation reads 630 + 70 = 700 and the badge \"₹ 100 less than planned\"; the payment can be saved"
     }
    ]
   },
   {
    "id": "PF-E6",
-   "text": "Credit date SHALL be settable with a status chip (Scheduled).",
+   "text": "Credit Date SHALL start with the payout day when the payout is Due, SHALL NOT be in the future and SHALL NOT be before the purchase. A chip SHALL show the scheduled day and how many days the money came late, early or on the day.",
    "category": "payment",
    "check_method": "ui_review",
    "status": "accepted",
    "phase": "MVP",
    "priority": "Must",
    "owner": "Developer",
-   "source": "docs/planning/portfolio_psrs_20261129.json · board design/frontend/stitch/confirmed/portfolio/portfolio_all_sections.html",
+   "source": "docs/planning/portfolio_psrs_20261129.json · board design/frontend/stitch/confirmed/portfolio/portfolio_all_sections.html · FE-D-55 (the Developer, 2027-01-01), page design/frontend/stitch/confirmed/portfolio/portfolio_goals_final_page.html",
    "rationale": "the owner approved this on the locked board design/frontend/stitch/confirmed/portfolio/portfolio_all_sections.html",
    "rationale_status": "derived from the source",
    "verification_method": "inspection",
-   "changed": "2026-11-30",
+   "changed": "2027-01-01",
    "acceptance_criteria": [
     {
-     "given": "payment sheet",
-     "when": "date changed",
-     "then": "chip shows Scheduled; date accepted in DD Mon YYYY"
+     "given": "a payout scheduled for 15 Dec 2026",
+     "when": "the credit date is set to 17, 14 and 15 Dec 2026",
+     "then": "the chip reads \"Scheduled 15 Dec 2026\" with \"2 days late\", \"1 day early\" and \"on the day\""
+    },
+    {
+     "given": "a credit date after today or before the purchase",
+     "when": "the box is left",
+     "then": "\"Credit Date: this day is in the future.\" or \"Credit Date: enter <day of the purchase>, the day of your purchase, or a later day.\" shows and nothing can be saved"
     }
    ]
   },
   {
    "id": "PF-E7",
-   "text": "Remarks SHALL be required chips (On time · Late — bank holiday · Late — other · TDS adjusted · Other) plus an optional note.",
+   "text": "Remarks SHALL be required chips (On time · Late — bank holiday · Late — other · TDS adjusted · Other) plus an optional note of at most 200 characters.",
    "category": "payment",
    "check_method": "ui_review",
    "status": "accepted",
    "phase": "MVP",
    "priority": "Must",
    "owner": "Developer",
-   "source": "docs/planning/portfolio_psrs_20261129.json · board design/frontend/stitch/confirmed/portfolio/portfolio_all_sections.html",
+   "source": "docs/planning/portfolio_psrs_20261129.json · board design/frontend/stitch/confirmed/portfolio/portfolio_all_sections.html · FE-D-55 (the Developer, 2027-01-01), page design/frontend/stitch/confirmed/portfolio/portfolio_goals_final_page.html",
    "rationale_status": "open: to be written and confirmed by the owner (step 4.2)",
    "verification_method": "inspection",
-   "changed": "2026-11-30",
+   "changed": "2027-01-01",
    "acceptance_criteria": [
     {
      "given": "payment sheet",
      "when": "confirm attempted without a chip",
      "then": "validation demands a chip; optional note stays optional"
+    },
+    {
+     "given": "a note",
+     "when": "200 characters and one more are typed",
+     "then": "200 stand in the box, the counter reads 200/200, and the further one is not taken"
     }
    ]
   },
@@ -4240,23 +4400,33 @@
   },
   {
    "id": "PF-E9",
-   "text": "Exit handling SHALL require Exit Remarks (e.g. Issuer Call Option) and be mutually exclusive with a regular payment save.",
+   "text": "Early exit SHALL require Exit Date, Liquidation Proceeds, Exit reason (Secondary Market Sale, Issuer Call Option, Put Exercised, Other) and Exit Remark (at most 200 characters), and SHALL be mutually exclusive with a regular payment save.",
    "category": "logic",
    "check_method": "logic_review",
    "status": "accepted",
    "phase": "MVP",
    "priority": "Must",
    "owner": "Developer",
-   "source": "docs/planning/portfolio_psrs_20261129.json · board design/frontend/stitch/confirmed/portfolio/portfolio_all_sections.html",
+   "source": "docs/planning/portfolio_psrs_20261129.json · board design/frontend/stitch/confirmed/portfolio/portfolio_all_sections.html · FE-D-55 (the Developer, 2027-01-01), page design/frontend/stitch/confirmed/portfolio/portfolio_goals_final_page.html",
    "rationale": "the owner approved this on the locked board design/frontend/stitch/confirmed/portfolio/portfolio_all_sections.html",
    "rationale_status": "derived from the source",
    "verification_method": "analysis",
-   "changed": "2026-11-30",
+   "changed": "2027-01-01",
    "acceptance_criteria": [
     {
-     "given": "payment sheet in exit mode",
-     "when": "user fills exit remarks",
-     "then": "exit save requires the remark; a regular payment cannot save while exit mode is active"
+     "given": "a payment sheet with the type Early exit",
+     "when": "Save payment is tapped with an empty box",
+     "then": "nothing is saved, and the list on top names every box that is still needed"
+    },
+    {
+     "given": "a payment sheet with the type Early exit",
+     "when": "it shows",
+     "then": "the boxes of a regular payment are gone, so no regular payment can be saved with it"
+    },
+    {
+     "given": "an exit date after today or before the purchase",
+     "when": "the box is left",
+     "then": "it is refused with the name of the field"
     }
    ]
   },
@@ -6713,44 +6883,59 @@
   },
   {
    "id": "GL-01",
-   "text": "The Goals tab SHALL open the Goals list with its own back stack (per-tab stacks preserved).",
+   "text": "The Goals tab SHALL open the Goals page the owner left, with its own back stack (per-tab stacks preserved); a second tap on the active tab SHALL open the Goals list.",
    "category": "shell",
    "check_method": "ui_review",
    "status": "accepted",
    "phase": "MVP",
    "priority": "Must",
    "owner": "Developer",
-   "source": "docs/planning/goals_psrs_20261129.json · board design/frontend/stitch/confirmed/goals/goals_single_page_base.html",
+   "source": "docs/planning/goals_psrs_20261129.json · board design/frontend/stitch/confirmed/goals/goals_single_page_base.html · FE-D-55 (the Developer, 2027-01-01), page design/frontend/stitch/confirmed/portfolio/portfolio_goals_final_page.html",
    "rationale_status": "open: to be written and confirmed by the owner (step 4.2)",
    "verification_method": "inspection",
-   "changed": "2026-11-30",
+   "changed": "2027-01-01",
    "acceptance_criteria": [
     {
-     "given": "goals tab from another page",
-     "when": "tap Goals",
-     "then": "the Goals list opens with its own navigation stack"
+     "given": "a goal detail is open and the owner goes to another tab",
+     "when": "Goals is tapped",
+     "then": "the same goal detail shows at its old place"
+    },
+    {
+     "given": "a goal detail is open",
+     "when": "the active tab Goals is tapped",
+     "then": "the Goals list shows"
+    },
+    {
+     "given": "no goal page was open",
+     "when": "Goals is tapped",
+     "then": "the Goals list opens"
     }
    ]
   },
   {
    "id": "GL-02",
-   "text": "GOALS/FORM segmented tabs SHALL be sticky on the list frame and switch panes with live counts.",
+   "text": "GOALS/FORM segmented tabs SHALL be sticky on the list frame and switch panes with live counts: GOALS the number of goals, FORM 1 while a started form waits and 0 otherwise. No number SHALL show while the page loads or in an error.",
    "category": "shell",
    "check_method": "ui_review",
    "status": "accepted",
    "phase": "MVP",
    "priority": "Must",
    "owner": "Developer",
-   "source": "docs/planning/goals_psrs_20261129.json · board design/frontend/stitch/confirmed/goals/goals_single_page_base.html",
+   "source": "docs/planning/goals_psrs_20261129.json · board design/frontend/stitch/confirmed/goals/goals_single_page_base.html · FE-D-55 (the Developer, 2027-01-01), page design/frontend/stitch/confirmed/portfolio/portfolio_goals_final_page.html",
    "rationale": "the owner approved this on the locked board design/frontend/stitch/confirmed/goals/goals_single_page_base.html",
    "rationale_status": "derived from the source",
    "verification_method": "inspection",
-   "changed": "2026-11-30",
+   "changed": "2027-01-01",
    "acceptance_criteria": [
     {
-     "given": "goals list",
+     "given": "three goals and a form with a typed name",
+     "when": "the list shows",
+     "then": "the tabs read \"GOALS (3)\" and \"FORM (1)\" and stay in place while scrolling"
+    },
+    {
+     "given": "a goals list",
      "when": "a tab is tapped",
-     "then": "pane switches; tabs stay sticky; counts match data"
+     "then": "the pane switches"
     }
    ]
   },
@@ -6820,88 +7005,108 @@
   },
   {
    "id": "GL-06",
-   "text": "Tapping Details SHALL open goal detail; back SHALL return to the list with position intact.",
+   "text": "Tapping a goal card SHALL open goal detail; back SHALL return to the list with position intact.",
    "category": "detail",
    "check_method": "ui_review",
    "status": "accepted",
    "phase": "MVP",
    "priority": "Must",
    "owner": "Developer",
-   "source": "docs/planning/goals_psrs_20261129.json · board design/frontend/stitch/confirmed/goals/goals_single_page_base.html",
+   "source": "docs/planning/goals_psrs_20261129.json · board design/frontend/stitch/confirmed/goals/goals_single_page_base.html · FE-D-55 (the Developer, 2027-01-01), page design/frontend/stitch/confirmed/portfolio/portfolio_goals_final_page.html",
    "rationale_status": "open: to be written and confirmed by the owner (step 4.2)",
    "verification_method": "inspection",
-   "changed": "2026-11-30",
+   "changed": "2027-01-01",
    "acceptance_criteria": [
     {
      "given": "goal card",
-     "when": "Details tapped",
+     "when": "it is tapped",
      "then": "detail opens; back restores list position"
     }
    ]
   },
   {
    "id": "GL-07",
-   "text": "Each goal card SHALL show name, dates, Saved ₹, status pill, exactly one months signal, pace and Details — NEVER a target amount (FR2).",
+   "text": "Each goal card SHALL show name, months from and to, Saved so far ₹, status pill, progress rail and the monthly amount; an open goal also shows the months left and exactly one months signal — NEVER a target amount (FR2). The whole card opens the detail.",
    "category": "card",
    "check_method": "ui_review",
    "status": "accepted",
    "phase": "MVP",
    "priority": "Must",
    "owner": "Developer",
-   "source": "docs/planning/goals_psrs_20261129.json · board design/frontend/stitch/confirmed/goals/goals_single_page_base.html",
+   "source": "docs/planning/goals_psrs_20261129.json · board design/frontend/stitch/confirmed/goals/goals_single_page_base.html · FE-D-55 (the Developer, 2027-01-01), page design/frontend/stitch/confirmed/portfolio/portfolio_goals_final_page.html",
    "rationale": "the owner approved this on the locked board design/frontend/stitch/confirmed/goals/goals_single_page_base.html",
    "rationale_status": "derived from the source",
    "verification_method": "inspection",
-   "changed": "2026-11-30",
+   "changed": "2027-01-01",
    "acceptance_criteria": [
     {
-     "given": "goal list",
-     "when": "cards render",
-     "then": "all six elements present; no target or %-of-target text anywhere (AC2)"
+     "given": "an open goal",
+     "when": "its card renders",
+     "then": "all eight parts are present; no target or %-of-target text anywhere (AC2)"
+    },
+    {
+     "given": "a completed or an archived goal",
+     "when": "its card renders",
+     "then": "months left and the months signal are not shown"
     }
    ]
   },
   {
    "id": "GL-08",
-   "text": "The months signal SHALL be exactly one: green X/Y ✓ or red N months missed — negative wins until resolved (AC3).",
+   "text": "The months signal of an open goal SHALL be exactly one: green X/Y months ✓ or red N months missed — negative wins until resolved (AC3). A completed or archived goal SHALL have none.",
    "category": "logic",
    "check_method": "logic_review",
    "status": "accepted",
    "phase": "MVP",
    "priority": "Must",
    "owner": "Developer",
-   "source": "docs/planning/goals_psrs_20261129.json · board design/frontend/stitch/confirmed/goals/goals_single_page_base.html",
+   "source": "docs/planning/goals_psrs_20261129.json · board design/frontend/stitch/confirmed/goals/goals_single_page_base.html · FE-D-55 (the Developer, 2027-01-01), page design/frontend/stitch/confirmed/portfolio/portfolio_goals_final_page.html",
    "rationale": "the owner approved this on the locked board design/frontend/stitch/confirmed/goals/goals_single_page_base.html",
    "rationale_status": "derived from the source",
    "verification_method": "analysis",
-   "changed": "2026-11-30",
+   "changed": "2027-01-01",
    "acceptance_criteria": [
     {
      "given": "goal with mixed signals",
      "when": "card renders",
      "then": "only one signal shows; missed variant is red and sticky"
+    },
+    {
+     "given": "a completed or an archived goal with months below the amount",
+     "when": "its card renders",
+     "then": "no months signal shows"
     }
    ]
   },
   {
    "id": "GL-09",
-   "text": "Status pills SHALL use four tiers with colour + text.",
+   "text": "Status pills SHALL use five states with colour + text: Archived (grey), Completed (grey), Behind (red), Due Soon (amber), On Track (green). The first that fits SHALL count, in this order: archived by the owner; Saved so far reaches the target; a missed month (GL-37); 3 months or less to the end month; else On Track.",
    "category": "card",
    "check_method": "ui_review",
    "status": "accepted",
    "phase": "MVP",
    "priority": "Must",
    "owner": "Developer",
-   "source": "docs/planning/goals_psrs_20261129.json · board design/frontend/stitch/confirmed/goals/goals_single_page_base.html",
+   "source": "docs/planning/goals_psrs_20261129.json · board design/frontend/stitch/confirmed/goals/goals_single_page_base.html · FE-D-55 (the Developer, 2027-01-01), page design/frontend/stitch/confirmed/portfolio/portfolio_goals_final_page.html",
    "rationale": "the owner approved this on the locked board design/frontend/stitch/confirmed/goals/goals_single_page_base.html",
    "rationale_status": "derived from the source",
    "verification_method": "inspection",
-   "changed": "2026-11-30",
+   "changed": "2027-01-01",
    "acceptance_criteria": [
     {
      "given": "each status",
      "when": "rendered",
      "then": "colour always paired with text"
+    },
+    {
+     "given": "a goal with a missed month that ends in 2 months",
+     "when": "its state is worked out",
+     "then": "it is Behind, not Due Soon"
+    },
+    {
+     "given": "a goal without a missed month that ends in 3 months, and one that ends in 4",
+     "when": "their states are worked out",
+     "then": "the first is Due Soon, the second On Track"
     }
    ]
   },
@@ -6929,23 +7134,23 @@
   },
   {
    "id": "GL-11",
-   "text": "Pace line SHALL render as inert read-only text owned by the card.",
+   "text": "Pace line SHALL render the monthly amount (\"₹ 25,000 a month\") as inert read-only text owned by the card.",
    "category": "card",
    "check_method": "ui_review",
    "status": "accepted",
    "phase": "MVP",
    "priority": "Must",
    "owner": "Developer",
-   "source": "docs/planning/goals_psrs_20261129.json · board design/frontend/stitch/confirmed/goals/goals_single_page_base.html",
+   "source": "docs/planning/goals_psrs_20261129.json · board design/frontend/stitch/confirmed/goals/goals_single_page_base.html · FE-D-55 (the Developer, 2027-01-01), page design/frontend/stitch/confirmed/portfolio/portfolio_goals_final_page.html",
    "rationale": "the owner approved this on the locked board design/frontend/stitch/confirmed/goals/goals_single_page_base.html",
    "rationale_status": "derived from the source",
    "verification_method": "inspection",
-   "changed": "2026-11-30",
+   "changed": "2027-01-01",
    "acceptance_criteria": [
     {
-     "given": "card with pace data",
-     "when": "viewed",
-     "then": "pace shows as text; not interactive"
+     "given": "a goal of ₹ 25,000 a month",
+     "when": "its card is viewed",
+     "then": "\"₹ 25,000 a month\" shows as text; it cannot be edited there"
     }
    ]
   },
@@ -6972,22 +7177,22 @@
   },
   {
    "id": "GL-34",
-   "text": "List SHALL sort by status order as specified (status sort).",
+   "text": "List SHALL show the open goals first, the nearest end month first, then the completed, then the archived goals, each group by end month.",
    "category": "list",
    "check_method": "ui_review",
    "status": "accepted",
    "phase": "MVP",
    "priority": "Must",
    "owner": "Developer",
-   "source": "docs/planning/goals_psrs_20261129.json · board design/frontend/stitch/confirmed/goals/goals_single_page_base.html",
+   "source": "docs/planning/goals_psrs_20261129.json · board design/frontend/stitch/confirmed/goals/goals_single_page_base.html · FE-D-55 (the Developer, 2027-01-01), page design/frontend/stitch/confirmed/portfolio/portfolio_goals_final_page.html",
    "rationale_status": "open: to be written and confirmed by the owner (step 4.2)",
    "verification_method": "inspection",
-   "changed": "2026-11-30",
+   "changed": "2027-01-01",
    "acceptance_criteria": [
     {
-     "given": "mixed statuses",
+     "given": "two open goals that end in Dec 2027 and Oct 2028, a completed and an archived one",
      "when": "list renders",
-     "then": "order matches the status ranking"
+     "then": "the order is Dec 2027, Oct 2028, completed, archived"
     }
    ]
   },
@@ -7014,44 +7219,44 @@
   },
   {
    "id": "GL-36",
-   "text": "Archived/Completed goals SHALL follow the visibility rules (dimmed, ordered last).",
+   "text": "Archived/Completed goals SHALL stay in the list, dimmed and ordered last: first Completed, then Archived.",
    "category": "lifecycle",
    "check_method": "ui_review",
    "status": "accepted",
    "phase": "MVP",
    "priority": "Must",
    "owner": "Developer",
-   "source": "docs/planning/goals_psrs_20261129.json · board design/frontend/stitch/confirmed/goals/goals_single_page_base.html",
+   "source": "docs/planning/goals_psrs_20261129.json · board design/frontend/stitch/confirmed/goals/goals_single_page_base.html · FE-D-55 (the Developer, 2027-01-01), page design/frontend/stitch/confirmed/portfolio/portfolio_goals_final_page.html",
    "rationale_status": "open: to be written and confirmed by the owner (step 4.2)",
    "verification_method": "inspection",
-   "changed": "2026-11-30",
+   "changed": "2027-01-01",
    "acceptance_criteria": [
     {
      "given": "archived goals exist",
      "when": "list renders",
-     "then": "archived/completed shown per rules, dimmed, last"
+     "then": "completed and archived goals stand below the open ones, dimmed, and can still be opened"
     }
    ]
   },
   {
    "id": "GL-13",
-   "text": "Create form SHALL accept EXACTLY four inputs: name, start date, end date, amount ₹ monthly (FR3).",
+   "text": "Create form SHALL accept EXACTLY four inputs: name (at most 120 characters), start month, end month and amount ₹ monthly (FR3); all are needed. The months SHALL be chosen as month and year from 2000 to 2060.",
    "category": "form",
    "check_method": "ui_review",
    "status": "accepted",
    "phase": "MVP",
    "priority": "Must",
    "owner": "Developer",
-   "source": "docs/planning/goals_psrs_20261129.json · board design/frontend/stitch/confirmed/goals/goals_single_page_base.html",
+   "source": "docs/planning/goals_psrs_20261129.json · board design/frontend/stitch/confirmed/goals/goals_single_page_base.html · FE-D-55 (the Developer, 2027-01-01), page design/frontend/stitch/confirmed/portfolio/portfolio_goals_final_page.html",
    "rationale": "the owner approved this on the locked board design/frontend/stitch/confirmed/goals/goals_single_page_base.html",
    "rationale_status": "derived from the source",
    "verification_method": "inspection",
-   "changed": "2026-11-30",
+   "changed": "2027-01-01",
    "acceptance_criteria": [
     {
      "given": "create form",
      "when": "opened",
-     "then": "exactly four inputs; no others"
+     "then": "exactly four inputs: Goal name, Start date, End date (each month and year) and Amount monthly; no others"
     },
     {
      "given": "a name that is empty or holds only blanks and signs",
@@ -7059,9 +7264,14 @@
      "then": "it is refused with the name of the field and nothing is saved"
     },
     {
-     "given": "an end date that is not after the start date, or a day that does not exist",
+     "given": "an end month that is the start month or earlier",
      "when": "the goal is saved",
-     "then": "it is refused with the name of the field and nothing is saved"
+     "then": "\"End date: choose a month after the start date.\" shows and nothing is saved"
+    },
+    {
+     "given": "empty boxes",
+     "when": "Save goal is tapped",
+     "then": "the list on top counts and names the boxes that are still needed, and a tap on a name leads to its box; nothing is saved"
     }
    ]
   },
@@ -7158,109 +7368,139 @@
   },
   {
    "id": "GL-17",
-   "text": "Overflow menu SHALL offer Edit goal and Archive goal ONLY — no Remove path exists (FR10, AC7).",
+   "text": "Overflow menu SHALL offer Edit goal and Archive goal ONLY, with Close — no Remove path exists (FR10, AC7). An archived goal SHALL offer only Edit goal.",
    "category": "lifecycle",
    "check_method": "ui_review",
    "status": "accepted",
    "phase": "MVP",
    "priority": "Must",
    "owner": "Developer",
-   "source": "docs/planning/goals_psrs_20261129.json · board design/frontend/stitch/confirmed/goals/goals_single_page_base.html",
+   "source": "docs/planning/goals_psrs_20261129.json · board design/frontend/stitch/confirmed/goals/goals_single_page_base.html · FE-D-55 (the Developer, 2027-01-01), page design/frontend/stitch/confirmed/portfolio/portfolio_goals_final_page.html",
    "rationale": "the owner approved this on the locked board design/frontend/stitch/confirmed/goals/goals_single_page_base.html",
    "rationale_status": "derived from the source",
    "verification_method": "inspection",
-   "changed": "2026-12-19",
+   "changed": "2027-01-01",
    "acceptance_criteria": [
     {
-     "given": "any goal state",
+     "given": "an open or a completed goal",
      "when": "menu opened",
-     "then": "exactly Edit + Archive; no Remove or delete action anywhere"
+     "then": "exactly Edit goal, Archive goal and Close; no Remove or delete action anywhere"
+    },
+    {
+     "given": "an archived goal",
+     "when": "menu opened",
+     "then": "Edit goal and Close only"
     }
    ]
   },
   {
    "id": "GL-23",
-   "text": "Lifecycle SHALL end via Achieved (automatic) or Archived (user); portfolio and linked bonds are NEVER affected (FR11).",
+   "text": "Lifecycle SHALL end via Completed (automatic, when Saved so far reaches the target) or Archived (user); portfolio and linked bonds are NEVER affected (FR11).",
    "category": "lifecycle",
    "check_method": "ui_review",
    "status": "accepted",
    "phase": "MVP",
    "priority": "Must",
    "owner": "Developer",
-   "source": "docs/planning/goals_psrs_20261129.json · board design/frontend/stitch/confirmed/goals/goals_single_page_base.html",
+   "source": "docs/planning/goals_psrs_20261129.json · board design/frontend/stitch/confirmed/goals/goals_single_page_base.html · FE-D-55 (the Developer, 2027-01-01), page design/frontend/stitch/confirmed/portfolio/portfolio_goals_final_page.html",
    "rationale_status": "open: to be written and confirmed by the owner (step 4.2)",
    "verification_method": "inspection",
-   "changed": "2026-11-30",
+   "changed": "2027-01-01",
    "acceptance_criteria": [
     {
      "given": "archive tapped",
      "when": "goal archived",
-     "then": "goal leaves active list; portfolio/holdings untouched"
+     "then": "the goal stands among the archived goals at the end of the list; portfolio/holdings untouched"
+    },
+    {
+     "given": "Saved so far reaches the target",
+     "when": "the goal is viewed",
+     "then": "its state is Completed without an action of the owner; the word Achieved shows nowhere"
     }
    ]
   },
   {
    "id": "GL-29",
-   "text": "Back SHALL preserve entered values on form and detail (edge-swipe = system back).",
+   "text": "Back SHALL preserve entered values on form and detail (edge-swipe = system back); only Cancel or a save SHALL empty the form. A started change of a goal SHALL be kept for that goal.",
    "category": "nav",
    "check_method": "ui_review",
    "status": "accepted",
    "phase": "MVP",
    "priority": "Must",
    "owner": "Developer",
-   "source": "docs/planning/goals_psrs_20261129.json · board design/frontend/stitch/confirmed/goals/goals_single_page_base.html",
+   "source": "docs/planning/goals_psrs_20261129.json · board design/frontend/stitch/confirmed/goals/goals_single_page_base.html · FE-D-55 (the Developer, 2027-01-01), page design/frontend/stitch/confirmed/portfolio/portfolio_goals_final_page.html",
    "rationale_status": "open: to be written and confirmed by the owner (step 4.2)",
    "verification_method": "inspection",
-   "changed": "2026-11-30",
+   "changed": "2027-01-01",
    "acceptance_criteria": [
     {
      "given": "values typed",
      "when": "back used",
      "then": "all entries preserved"
+    },
+    {
+     "given": "values typed in the form",
+     "when": "Cancel is used and the form opens again",
+     "then": "the boxes are empty, or hold the saved values of the goal"
     }
    ]
   },
   {
    "id": "GL-18",
-   "text": "Detail SHALL show Saved so far + unlabelled rail — never target or % (AC2).",
+   "text": "The card Saved so far of the detail SHALL show the state, Saved ₹, the months left, the unlabelled rail and \"X of N months completed\" — never target or % (AC2).",
    "category": "detail",
    "check_method": "ui_review",
    "status": "accepted",
    "phase": "MVP",
    "priority": "Must",
    "owner": "Developer",
-   "source": "docs/planning/goals_psrs_20261129.json · board design/frontend/stitch/confirmed/goals/goals_single_page_base.html",
+   "source": "docs/planning/goals_psrs_20261129.json · board design/frontend/stitch/confirmed/goals/goals_single_page_base.html · FE-D-55 (the Developer, 2027-01-01), page design/frontend/stitch/confirmed/portfolio/portfolio_goals_final_page.html",
    "rationale": "the owner approved this on the locked board design/frontend/stitch/confirmed/goals/goals_single_page_base.html",
    "rationale_status": "derived from the source",
    "verification_method": "inspection",
-   "changed": "2026-11-30",
+   "changed": "2027-01-01",
    "acceptance_criteria": [
     {
-     "given": "detail opened",
+     "given": "detail of an open goal opened",
      "when": "viewed",
-     "then": "Saved ₹ + rail only; no target text"
+     "then": "these five parts show in the card; no target text in it"
+    },
+    {
+     "given": "a goal that starts later",
+     "when": "viewed",
+     "then": "\"starts in <month>\" stands in place of the months left"
     }
    ]
   },
   {
    "id": "GL-19",
-   "text": "Detail SHALL show Month by month rows: Month, Target, Invested, Returns, Running Total (dim) (FR5).",
+   "text": "Detail SHALL show Month by month rows: Month, Target, Invested, Returns, Running Total (dim) (FR5). A month that reached its amount SHALL carry ✓; a missed month SHALL show the missing amount with \"less\" in red, and the current month what is \"to go\" in orange. Invested is violet and Returns green.",
    "category": "table",
    "check_method": "ui_review",
    "status": "accepted",
    "phase": "MVP",
    "priority": "Must",
    "owner": "Developer",
-   "source": "docs/planning/goals_psrs_20261129.json · board design/frontend/stitch/confirmed/goals/goals_single_page_base.html",
+   "source": "docs/planning/goals_psrs_20261129.json · board design/frontend/stitch/confirmed/goals/goals_single_page_base.html · FE-D-55 (the Developer, 2027-01-01), page design/frontend/stitch/confirmed/portfolio/portfolio_goals_final_page.html",
    "rationale": "the owner approved this on the locked board design/frontend/stitch/confirmed/goals/goals_single_page_base.html",
    "rationale_status": "derived from the source",
    "verification_method": "inspection",
-   "changed": "2026-12-19",
+   "changed": "2027-01-01",
    "acceptance_criteria": [
     {
      "given": "detail opened",
      "when": "viewed",
      "then": "five columns per row as specified"
+    },
+    {
+     "given": "a goal of ₹ 25,000 a month; a past month with ₹ 0, and this month with ₹ 720",
+     "when": "the table is viewed",
+     "then": "the past month reads ₹ 25,000 less in red, this month ₹ 24,280 to go in orange"
+    },
+    {
+     "given": "a month to come",
+     "when": "the table is viewed",
+     "then": "its Running Total is a dash and it has neither less nor to go"
     }
    ]
   },
@@ -7308,87 +7548,92 @@
   },
   {
    "id": "GL-30",
-   "text": "Table SHALL end with ONE static accent totals row: months, completed, target, invested, returns — the only coloured row (FR8, AC5).",
+   "text": "Table SHALL end with ONE static accent totals row: months, completed, target, invested, returns, saved so far — the only row with its own background (FR8, AC5).",
    "category": "table",
    "check_method": "ui_review",
    "status": "accepted",
    "phase": "MVP",
    "priority": "Must",
    "owner": "Developer",
-   "source": "docs/planning/goals_psrs_20261129.json · board design/frontend/stitch/confirmed/goals/goals_single_page_base.html",
+   "source": "docs/planning/goals_psrs_20261129.json · board design/frontend/stitch/confirmed/goals/goals_single_page_base.html · FE-D-55 (the Developer, 2027-01-01), page design/frontend/stitch/confirmed/portfolio/portfolio_goals_final_page.html",
    "rationale": "the owner approved this on the locked board design/frontend/stitch/confirmed/goals/goals_single_page_base.html",
    "rationale_status": "derived from the source",
    "verification_method": "inspection",
-   "changed": "2026-11-30",
+   "changed": "2027-01-01",
    "acceptance_criteria": [
     {
      "given": "table rendered",
      "when": "viewed",
-     "then": "exactly one accent totals row; it is the only coloured row"
+     "then": "exactly one accent totals row; its Invested and Returns hold also the rows before and after the goal (GL-39), so they give Saved so far"
     }
    ]
   },
   {
    "id": "GL-22",
-   "text": "Each linked-bond row SHALL show total interest received (not monthly) and open the bond detail on tap (FR9, AC6).",
+   "text": "Each linked-bond row SHALL show company, ISIN, coupon and the total interest received (not monthly) and open the bond detail on tap (FR9, AC6).",
    "category": "linked",
    "check_method": "ui_review",
    "status": "accepted",
    "phase": "MVP",
    "priority": "Must",
    "owner": "Developer",
-   "source": "docs/planning/goals_psrs_20261129.json · board design/frontend/stitch/confirmed/goals/goals_single_page_base.html",
+   "source": "docs/planning/goals_psrs_20261129.json · board design/frontend/stitch/confirmed/goals/goals_single_page_base.html · FE-D-55 (the Developer, 2027-01-01), page design/frontend/stitch/confirmed/portfolio/portfolio_goals_final_page.html",
    "rationale_status": "open: to be written and confirmed by the owner (step 4.2)",
    "verification_method": "inspection",
-   "changed": "2026-12-19",
+   "changed": "2027-01-01",
    "acceptance_criteria": [
     {
      "given": "linked bonds exist",
      "when": "row viewed then tapped",
-     "then": "total interest (e.g. ₹ 1,42,500) shown; tap opens detail"
+     "then": "the total with the words \"interest received\" shows, without any principal; tap opens the bond detail"
     }
    ]
   },
   {
    "id": "GL-32",
-   "text": "Empty linked-bonds SHALL show the empty-linked variant, not a blank block.",
+   "text": "Empty linked-bonds SHALL show \"No bonds linked to this goal\" with one sentence and the button \"Link a bond\", which opens the Portfolio — not a blank block.",
    "category": "state",
    "check_method": "ui_review",
    "status": "accepted",
    "phase": "MVP",
    "priority": "Must",
    "owner": "Developer",
-   "source": "docs/planning/goals_psrs_20261129.json · board design/frontend/stitch/confirmed/goals/goals_single_page_base.html",
+   "source": "docs/planning/goals_psrs_20261129.json · board design/frontend/stitch/confirmed/goals/goals_single_page_base.html · FE-D-55 (the Developer, 2027-01-01), page design/frontend/stitch/confirmed/portfolio/portfolio_goals_final_page.html",
    "rationale_status": "open: to be written and confirmed by the owner (step 4.2)",
    "verification_method": "inspection",
-   "changed": "2026-11-30",
+   "changed": "2027-01-01",
    "acceptance_criteria": [
     {
      "given": "no linked bonds",
-     "when": "detail opened",
-     "then": "empty-linked state with guidance shown"
+     "when": "detail opened and the button tapped",
+     "then": "the words, the sentence and the button show; the tap opens the Portfolio"
     }
    ]
   },
   {
    "id": "GL-28",
-   "text": "Detail SHALL show the missed-months signal banner when months were missed.",
+   "text": "Detail SHALL show the missed-months signal banner when months were missed: their number and the names of the last six, with the number of the earlier ones. A completed or archived goal SHALL have no banner.",
    "category": "detail",
    "check_method": "ui_review",
    "status": "accepted",
    "phase": "MVP",
    "priority": "Must",
    "owner": "Developer",
-   "source": "docs/planning/goals_psrs_20261129.json · board design/frontend/stitch/confirmed/goals/goals_single_page_base.html",
+   "source": "docs/planning/goals_psrs_20261129.json · board design/frontend/stitch/confirmed/goals/goals_single_page_base.html · FE-D-55 (the Developer, 2027-01-01), page design/frontend/stitch/confirmed/portfolio/portfolio_goals_final_page.html",
    "rationale": "the owner approved this on the locked board design/frontend/stitch/confirmed/goals/goals_single_page_base.html",
    "rationale_status": "derived from the source",
    "verification_method": "inspection",
-   "changed": "2026-11-30",
+   "changed": "2027-01-01",
    "acceptance_criteria": [
     {
-     "given": "goal with missed months",
+     "given": "goal with two missed months",
      "when": "detail opened",
-     "then": "banner names missed months"
+     "then": "the banner reads \"2 months missed\" and names both"
+    },
+    {
+     "given": "goal with eight missed months",
+     "when": "detail opened",
+     "then": "it reads \"8 months missed\", \"2 earlier months, then\" and the names of the last six"
     }
    ]
   },
@@ -7437,44 +7682,54 @@
   },
   {
    "id": "GL-26",
-   "text": "Psychology rules (rule): no target on reading surfaces; negative months signal takes precedence.",
+   "text": "Psychology rules (rule): no target on the list and on the card Saved so far; the target shows only in the form and in the Month by month table. Negative months signal takes precedence.",
    "category": "logic",
    "check_method": "logic_review",
    "status": "accepted",
    "phase": "MVP",
    "priority": "Must",
    "owner": "Developer",
-   "source": "docs/planning/goals_psrs_20261129.json · board design/frontend/stitch/confirmed/goals/goals_single_page_base.html",
+   "source": "docs/planning/goals_psrs_20261129.json · board design/frontend/stitch/confirmed/goals/goals_single_page_base.html · FE-D-55 (the Developer, 2027-01-01), page design/frontend/stitch/confirmed/portfolio/portfolio_goals_final_page.html",
    "rationale": "the owner approved this on the locked board design/frontend/stitch/confirmed/goals/goals_single_page_base.html",
    "rationale_status": "derived from the source",
    "verification_method": "analysis",
-   "changed": "2026-11-30",
+   "changed": "2027-01-01",
    "acceptance_criteria": [
     {
-     "given": "any reading surface",
+     "given": "the goals list and the card Saved so far",
      "when": "viewed",
      "then": "no target displays; negative signal wins"
+    },
+    {
+     "given": "the Month by month table",
+     "when": "viewed",
+     "then": "its column Target shows the monthly amount, and the totals row the whole target"
     }
    ]
   },
   {
    "id": "GL-31",
-   "text": "Errors/offline/save-failure SHALL show a persistent strip with Retry; entries preserved.",
+   "text": "Errors/offline/save-failure SHALL show a persistent strip with Try again and Dismiss; entries preserved.",
    "category": "error",
    "check_method": "ui_review",
    "status": "accepted",
    "phase": "MVP",
    "priority": "Must",
    "owner": "Developer",
-   "source": "docs/planning/goals_psrs_20261129.json · board design/frontend/stitch/confirmed/goals/goals_single_page_base.html",
+   "source": "docs/planning/goals_psrs_20261129.json · board design/frontend/stitch/confirmed/goals/goals_single_page_base.html · FE-D-55 (the Developer, 2027-01-01), page design/frontend/stitch/confirmed/portfolio/portfolio_goals_final_page.html",
    "rationale_status": "open: to be written and confirmed by the owner (step 4.2)",
    "verification_method": "inspection",
-   "changed": "2026-11-30",
+   "changed": "2027-01-01",
    "acceptance_criteria": [
     {
-     "given": "failure occurs",
+     "given": "a save fails",
      "when": "error raised",
-     "then": "strip + Retry; typed values intact"
+     "then": "\"Could not save the goal\" and \"Your typed values are still here. Nothing was cleared.\" show with Try again and Dismiss; typed values intact"
+    },
+    {
+     "given": "the goals cannot be read",
+     "when": "the page shows",
+     "then": "\"Could not load your goals\" and \"Your goals are safe on this phone.\" show with Try again"
     }
    ]
   },
@@ -7564,17 +7819,17 @@
   },
   {
    "id": "GL-X4",
-   "text": "Money SHALL use ₹ with Indian digit grouping (₹ 20,00,000); dates DD Mon YYYY; exactly one months signal per card.",
+   "text": "Money SHALL use ₹ with Indian digit grouping (₹ 20,00,000); dates DD Mon YYYY and months Mon YYYY; exactly one months signal per card of an open goal.",
    "category": "data",
    "check_method": "ui_review",
    "status": "accepted",
    "phase": "MVP",
    "priority": "Must",
    "owner": "Developer",
-   "source": "docs/planning/goals_psrs_20261129.json · board design/frontend/stitch/confirmed/goals/goals_single_page_base.html",
+   "source": "docs/planning/goals_psrs_20261129.json · board design/frontend/stitch/confirmed/goals/goals_single_page_base.html · FE-D-55 (the Developer, 2027-01-01), page design/frontend/stitch/confirmed/portfolio/portfolio_goals_final_page.html",
    "rationale_status": "open: to be written and confirmed by the owner (step 4.2)",
    "verification_method": "inspection",
-   "changed": "2026-12-19",
+   "changed": "2027-01-01",
    "acceptance_criteria": [
     {
      "given": "any money/date/signal",
@@ -7606,22 +7861,22 @@
   },
   {
    "id": "GL-X6",
-   "text": "Assumption: this requirements document was explicitly ordered on 2026-11-29; remaining Goals pipeline (RTM goals rows, docs migration, theme rollout, feature specs) stays gated by Q14 until further developer order; single-user local MVP.",
+   "text": "Assumption: single-user local app; the Goals pages are in version 1 as the locked page shows them (FE-D-55). A goal counts a large purchase only in its own month, an archived goal does not come back after the ten seconds of Undo, and dates and amount of a goal can change later.",
    "category": "assumption",
    "check_method": "ui_review",
    "status": "accepted",
    "phase": "MVP",
    "priority": "Must",
    "owner": "Developer",
-   "source": "docs/planning/goals_psrs_20261129.json · board design/frontend/stitch/confirmed/goals/goals_single_page_base.html",
+   "source": "docs/planning/goals_psrs_20261129.json · board design/frontend/stitch/confirmed/goals/goals_single_page_base.html · FE-D-55 (the Developer, 2027-01-01), page design/frontend/stitch/confirmed/portfolio/portfolio_goals_final_page.html",
    "rationale_status": "open: to be written and confirmed by the owner (step 4.2)",
    "verification_method": "inspection",
-   "changed": "2026-11-30",
+   "changed": "2027-01-01",
    "acceptance_criteria": [
     {
      "given": "scope review",
      "when": "read",
-     "then": "gated items listed; nothing beyond this document implied"
+     "then": "these three rules are listed in docs/planning/portfolio-goals-rules.json, chapter 11, and nothing beyond this document is implied"
     }
    ]
   },
@@ -9010,8 +9265,8 @@
    "id": "TC-WL-E1",
    "title": "Move form inputs (WL-E1)",
    "type": "ui",
-   "steps": "(1) Given a selected watch row; when Move opens. (2) Given the invested amount of Move; when ₹1,00,00,00,000 and then ₹1,00,00,00,000.01 are typed. (3) Given the invested amount of Move; when ₹0 and then ₹0.01 are sent. (4) Given the execution date of Move; when 30 Feb 2027 is sent.",
-   "expected": "(1) four inputs appear empty and editable. (2) the first is accepted, because it is the highest amount for one bond (Developer, 2026-12-31); the second is refused and nothing is saved. (3) ₹0 is refused, ₹0.01 is accepted. (4) it is refused with the name of the field and nothing is saved.",
+   "steps": "(1) Given a selected watch row; when Move opens. (2) Given the invested amount of Move; when ₹1,05,000 and then one more digit or paisa are typed. (3) Given the invested amount of Move; when ₹0 and then ₹0.01 are sent. (4) Given the purchase date of Move; when 30 Feb 2027 is sent. (5) Given the empty box Demat / Broker Ref of a bond watched at Grip; when the page shows, and then \"z\" is typed. (6) Given the quantity 0, 2.5 or 1,00,00,001; when the box is left.",
+   "expected": "(1) Purchased Quantity, Invested Amount, Purchase Date and Demat / Broker Ref are empty and can be filled; the card names the company, its ISIN and the broker, and \"Maximum ₹ 1,05,000\" stands beside Invested Amount. (2) the first is accepted; the further sign is not taken, the typed amount stays, and \"Maximum ₹ 1,05,000 for one company. You cannot enter more.\" shows in amber. (3) ₹0 is refused, ₹0.01 is accepted. (4) it is refused with the name of the field and nothing is saved. (5) first \"From your Watchlist: Grip\" is offered, then Zerodha-Kite; a tap fills the box. (6) it is refused with \"Quantity: enter a whole number, for example 200.\" or \"Quantity: enter 1 to 1,00,00,000 units.\".",
    "level": "LOCAL",
    "status": "planned"
   },
@@ -9019,8 +9274,8 @@
    "id": "TC-WL-E2",
    "title": "Goal attach (WL-E2)",
    "type": "ui",
-   "steps": "(1) Given existing goals; when one is selected in Link to Goal. (2) Given a bond in the Portfolio without a goal; when the user links a goal. (3) Given a bond with a goal; when its detail is opened. (4) Given a Move with a goal number that is not one of the 26 signs of the app's own numbers; when it is sent.",
-   "expected": "(1) the new position is attached to that goal. (2) the bond is attached to that goal. (3) the goal is shown and cannot be changed or removed. (4) it is refused with the name of the field and nothing is saved.",
+   "steps": "(1) Given existing goals; when one is selected in Link to Goal. (2) Given a bond in the Portfolio without a goal; when the user links a goal. (3) Given a bond with a goal; when its detail is opened. (4) Given a Move with a goal number that is not one of the 26 signs of the app's own numbers; when it is sent. (5) Given an open, a completed and an archived goal, and two open goals with the same name; when the list Link to Goal opens. (6) Given a goal chosen in Move that was finished or archived meanwhile; when Move shows again.",
+   "expected": "(1) the new position is attached to that goal. (2) the bond is attached to that goal. (3) the goal is shown and cannot be changed or removed. (4) it is refused with the name of the field and nothing is saved. (5) only the open goals stand in it, and the two with the same name also show \"Jul 2026 to Oct 2028\". (6) the choice is taken away and \"… is finished or archived. Choose another goal, or leave it empty.\" stands under the list.",
    "level": "LOCAL",
    "status": "planned"
   },
@@ -9028,8 +9283,8 @@
    "id": "TC-WL-E3",
    "title": "Goals detour preserves state (WL-E3)",
    "type": "ui",
-   "steps": "1. Fill move form. 2. Detour to goals. 3. Return.",
-   "expected": "every entered value is preserved",
+   "steps": "(1) Given partially filled move form; when user detours to goals and returns. (2) Given a detour from Move; when a goal page shows. (3) Given a detour from Move; when a new goal is saved.",
+   "expected": "(1) every entered value is preserved. (2) \"Your move is waiting\" stands on top with \"Back to Move to Portfolio\", which leads to Move at the place the owner left. (3) \"Goal saved and chosen for your move\" shows and Link to goal holds the new goal.",
    "level": "LOCAL",
    "status": "planned"
   },
@@ -9037,8 +9292,8 @@
    "id": "TC-WL-E4",
    "title": "Confirm Move (WL-E4)",
    "type": "ui",
-   "steps": "1. Fill valid form. 2. Confirm.",
-   "expected": "the question \"Move <bond> to Portfolio? It cannot be changed later.\" shows with Move to Portfolio and Go back; the row becomes HELD/On-going and carries the broker note; Go back returns to the form and writes nothing",
+   "steps": "(1) Given a valid move form with a purchase after the last payout; when Move to Portfolio is tapped. (2) Given the question is showing; when Move to Portfolio is tapped.",
+   "expected": "(1) the question \"Move <bond> to Portfolio? It cannot be changed later.\" shows with the chosen goal, Move to Portfolio and Go back. (2) the holding is created in its state (PF-H8) and carries the broker note; Go back returns to the form and writes nothing.",
    "level": "LOCAL",
    "status": "planned"
   },
@@ -9253,8 +9508,8 @@
    "id": "TC-PF-A2",
    "title": "shell check (PF-A2)",
    "type": "ui",
-   "steps": "1. Prepare the state described by PF-A2. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
-   "expected": "the pane switches and the count badge matches the data",
+   "steps": "(1) Given five holdings; when a tab is tapped. (2) Given the page loads, or the data cannot be read; when the tabs show.",
+   "expected": "(1) the pane switches; the tabs read \"Holdings 5\" and \"Payout Details\". (2) they read \"Holdings\" and \"Payout Details\" without a number.",
    "level": "LOCAL",
    "status": "planned"
   },
@@ -9262,8 +9517,8 @@
    "id": "TC-PF-A3",
    "title": "shell check (PF-A3)",
    "type": "ui",
-   "steps": "1. Prepare the state described by PF-A3. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
-   "expected": "bottom nav shows Portfolio active; TOP/BOTTOM appear per scroll rules",
+   "steps": "(1) Given the Holdings list; when it is scrolled down by more than one screen. (2) Given the pane Payout Details; when it is opened.",
+   "expected": "(1) the bottom navigation shows Portfolio active and \"↑ TOP\" appears; it leads to the start of the page; no BOTTOM button shows. (2) no + button shows.",
    "level": "LOCAL",
    "status": "planned"
   },
@@ -9280,8 +9535,8 @@
    "id": "TC-PF-H1",
    "title": "holdings check (PF-H1)",
    "type": "ui",
-   "steps": "1. Prepare the state described by PF-H1. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
-   "expected": "the card list and the Showing X of 14 caption update to the filtered set",
+   "steps": "(1) Given five holdings, two of them in Danger; when the chip Danger is tapped. (2) Given no holding has the chosen state; when its chip is tapped.",
+   "expected": "(1) the two cards show, the chip reads \"Danger 2\" and the caption \"Showing 2 of 5\". (2) \"No bond found\" and \"No bond has this state now.\" show with the button \"Show all bonds\".",
    "level": "LOCAL",
    "status": "planned"
   },
@@ -9289,8 +9544,8 @@
    "id": "TC-PF-H2",
    "title": "holdings check (PF-H2)",
    "type": "ui",
-   "steps": "1. Prepare the state described by PF-H2. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
-   "expected": "every card has all six elements in the locked order",
+   "steps": "(1) Given holdings pane; when cards render. (2) Given a holding whose rating was lowered since the purchase; when its card renders. (3) Given a matured holding; when its card renders.",
+   "expected": "(1) every card has these parts in the order of the locked page: name and rating, ISIN and reason, security, then INVESTED with the payout cycle on the left and the payout block on the right. (2) its rating pill and the words \"Rating lowered\" are red. (3) the card is grey.",
    "level": "LOCAL",
    "status": "planned"
   },
@@ -9298,8 +9553,8 @@
    "id": "TC-PF-H3",
    "title": "logic check (PF-H3)",
    "type": "logic",
-   "steps": "(1) Given a holding card with status Danger, reason Missed payout; when the card renders. (2) Given a holding card that is On-going, Maturing, or Danger with reason Rating lowered; when the card renders. (3) Given a matured holding card; when the card renders.",
-   "expected": "(1) the label reads MISSED PAYOUT (red) with the missed date. (2) the label reads NEXT PAYOUT. (3) the label reads LAST PAYOUT.",
+   "steps": "(1) Given a holding card with a Due payout; when the card renders. (2) Given a holding card that is On-going, Maturing, or Danger only because of Rating lowered; when the card renders. (3) Given a matured holding card without a Due payout; when the card renders.",
+   "expected": "(1) the label reads MISSED PAYOUT (red) with the day of the first missed payout. (2) the label reads NEXT PAYOUT with the next Scheduled day. (3) the label reads LAST PAYOUT with its day.",
    "level": "LOCAL",
    "status": "planned"
   },
@@ -9334,8 +9589,8 @@
    "id": "TC-PF-H7",
    "title": "data check (PF-H7)",
    "type": "ui",
-   "steps": "1. Prepare the state described by PF-H7. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
-   "expected": "the 8 cards, ISINs and amounts match the locked design exactly",
+   "steps": "(1) Given the five Portfolio examples on 30 Dec 2026; when the Holdings pane is viewed. (2) Given a fresh app; when the Portfolio opens.",
+   "expected": "(1) Example Housing and Example Energy are Danger, Example Cement is Maturing, Example Roads is On-going and Example Steel is Matured, with the amounts of the locked page. (2) it is empty.",
    "level": "LOCAL",
    "status": "planned"
   },
@@ -9343,8 +9598,8 @@
    "id": "TC-PF-P1",
    "title": "payout check (PF-P1)",
    "type": "ui",
-   "steps": "(1) Given payout pane; when opened. (2) Given the payout matrix; when a year before 1990 or after 2199 is asked.",
-   "expected": "(1) matrix shows Issuer/ISIN header, month columns, and the CY selector. (2) the engine refuses the question.",
+   "steps": "(1) Given payout pane; when opened. (2) Given the payout matrix; when a year before 1990 or after 2199 is asked. (3) Given a bond bought in 2022 and a bond that ends in 2033; when the selector opens.",
+   "expected": "(1) the matrix shows the header Issuer / ISIN, the month columns, the number of bonds and the selector at the current year, for example CY 2026; each row also shows the state and the rating of the bond. (2) the engine refuses the question. (3) it offers every year from 2022 to 2033.",
    "level": "LOCAL",
    "status": "planned"
   },
@@ -9352,8 +9607,8 @@
    "id": "TC-PF-P2",
    "title": "payout check (PF-P2)",
    "type": "ui",
-   "steps": "(1) Given payout matrix incl. matured rows; when cells render.",
-   "expected": "(1) each cell shows exactly one state — Due/Scheduled/Paid/Matured/— — with the correct colour; Paid shows ✓ + amount.",
+   "steps": "(1) Given a payout matrix with every kind of month; when cells render. (2) Given a monthly payout of ₹ 800 before TDS that is Due on 15 Dec; when its cell renders.",
+   "expected": "(1) each cell shows exactly one of these states in its colour and with its words. (2) it shows \"Due 15 Dec\" and ₹ 720 in red.",
    "level": "LOCAL",
    "status": "planned"
   },
@@ -9361,8 +9616,8 @@
    "id": "TC-PF-P3",
    "title": "logic check (PF-P3)",
    "type": "logic",
-   "steps": "1. Prepare the state described by PF-P3. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
-   "expected": "TOTAL INFLOW equals the arithmetic sum of that column",
+   "steps": "(1) Given a month with ₹ 90 Paid, ₹ 720 Scheduled and ₹ 630 Due; when the column renders. (2) Given a filter that hides a bond; when the row renders.",
+   "expected": "(1) TOTAL INFLOW shows ₹ 810, \"TDS ₹ 90\" and, in red, \"+ ₹ 630 due\". (2) its amounts are not in the sum.",
    "level": "LOCAL",
    "status": "planned"
   },
@@ -9370,8 +9625,8 @@
    "id": "TC-PF-P4",
    "title": "payout check (PF-P4)",
    "type": "ui",
-   "steps": "1. Prepare the state described by PF-P4. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
-   "expected": "Payment Edit opens and its banner names the selected issuer and month",
+   "steps": "(1) Given payout matrix; when a Due cell is tapped. (2) Given payout matrix; when a Scheduled, a Paid and a \"No payout\" cell are tapped. (3) Given payout matrix; when a dim cell is tapped.",
+   "expected": "(1) Edit Payment opens and its banner names the selected issuer and month. (2) the expected payout, the saved payment only for reading, and \"No payout in <month>\" open. (3) nothing opens.",
    "level": "LOCAL",
    "status": "planned"
   },
@@ -9379,8 +9634,8 @@
    "id": "TC-PF-P5",
    "title": "payout check (PF-P5)",
    "type": "ui",
-   "steps": "1. Prepare the state described by PF-P5. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
-   "expected": "current month column is first and highlighted",
+   "steps": "(1) Given 30 Dec 2026 and CY 2026; when the matrix is viewed. (2) Given CY 2027 is chosen; when the matrix is viewed.",
+   "expected": "(1) the columns are Dec 2026 (highlighted), Jan, Feb and Mar 2027, then Nov 2026 back to Jan 2026. (2) the columns are Jan 2027 to Dec 2027.",
    "level": "LOCAL",
    "status": "planned"
   },
@@ -9388,8 +9643,8 @@
    "id": "TC-PF-D1",
    "title": "detail check (PF-D1)",
    "type": "ui",
-   "steps": "1. Prepare the state described by PF-D1. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
-   "expected": "header shows company + status; back returns to holdings",
+   "steps": "(1) Given holdings row tapped; when detail opens. (2) Given a linked bond of a goal is tapped; when detail opens.",
+   "expected": "(1) the header shows company, ISIN, state and the reason of a Danger; back reads \"Portfolio\" and returns to the same place. (2) back reads \"Goal\" and returns to the goal.",
    "level": "LOCAL",
    "status": "planned"
   },
@@ -9397,8 +9652,8 @@
    "id": "TC-PF-D2",
    "title": "detail check (PF-D2)",
    "type": "ui",
-   "steps": "1. Prepare the state described by PF-D2. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
-   "expected": "all five values present; Remaining = Invested − Received",
+   "steps": "(1) Given ₹ 1,00,000 invested and ₹ 2,160 received; when the detail is viewed. (2) Given a matured bond with ₹ 30,000 invested and more than that received; when the detail is viewed.",
+   "expected": "(1) Invested, Received, \"2.2% returned\", \"Still to get back: ₹ 97,840\" and the XIRR badge show. (2) the percent is above 100% and \"Still to get back\" is ₹ 0.",
    "level": "LOCAL",
    "status": "planned"
   },
@@ -9406,8 +9661,8 @@
    "id": "TC-PF-D3",
    "title": "detail check (PF-D3)",
    "type": "ui",
-   "steps": "1. Prepare the state described by PF-D3. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
-   "expected": "audit state chip and CRISIL/agency note render",
+   "steps": "(1) Given a bond whose rating is not lower than on the purchase day; when the detail is viewed. (2) Given CARE lowered a bond from AA- to A+ after the purchase, and ICRA still says AA-; when the detail is viewed.",
+   "expected": "(1) the badge \"Not lowered\" shows in green with the rating now and \"No other rating\" or the other ratings. (2) the badge \"Rating lowered\" and the change show in red, and \"Agencies differ: the lowest rating counts.\" stands under it.",
    "level": "LOCAL",
    "status": "planned"
   },
@@ -9415,8 +9670,8 @@
    "id": "TC-PF-D4",
    "title": "detail check (PF-D4)",
    "type": "ui",
-   "steps": "1. Prepare the state described by PF-D4. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
-   "expected": "all four facts visible; Sync this bond button present and tappable",
+   "steps": "(1) Given bond detail of a bond with an end date and one Due payout; when viewed. (2) Given a matured bond; when viewed. (3) Given a bond without an end date; when viewed.",
+   "expected": "(1) all nine facts are visible; \"Payouts due\" is red with its number and its day; the button Sync this bond is present and can be tapped. (2) months left, payouts due and pending payouts are not shown. (3) maturity date and months left read \"No end date\", and no number of pending payouts shows.",
    "level": "LOCAL",
    "status": "planned"
   },
@@ -9424,8 +9679,8 @@
    "id": "TC-PF-D5",
    "title": "detail check (PF-D5)",
    "type": "logic",
-   "steps": "1. Prepare the state described by PF-D5. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
-   "expected": "rows appear scheduled → current → old; rows 1-2 show Scheduled/Current chips, older rows show Paid amount only",
+   "steps": "(1) Given a bond with a Scheduled and several Paid payouts; when the detail is viewed. (2) Given a matured bond, or a bond whose newest past payout is missed; when the detail is viewed. (3) Given seven past payouts; when the detail is viewed and \"Show 4 older payments\" is tapped. (4) Given a row; when it is tapped.",
+   "expected": "(1) the rows are Scheduled, then the newest Paid one with the chip Latest, then older Paid amounts without a chip; the word Current shows nowhere. (2) no row carries Latest; the missed one shows Due and \"Enter payment\". (3) first three of them show, then all seven. (4) the sheet of that payment opens.",
    "level": "LOCAL",
    "status": "planned"
   },
@@ -9433,8 +9688,8 @@
    "id": "TC-PF-E1",
    "title": "payment check (PF-E1)",
    "type": "ui",
-   "steps": "(1) Given matrix cell tapped; when sheet opens. (2) Given a payment for the month 2026-13 or 2026-00; when it is sent.",
-   "expected": "(1) header shows cycle number, scheduled gross and expected net. (2) it is refused with the name of the field and nothing is saved.",
+   "steps": "(1) Given the Due cell of Example Housing in Dec 2026; when it is tapped. (2) Given a payment for the month 2026-13 or 2026-00; when it is sent.",
+   "expected": "(1) the header shows \"Edit Payment · Dec 2026\" and \"Cycle 5 · Scheduled Gross ₹ 800 · Expected Net ₹ 720\". (2) it is refused with the name of the field and nothing is saved.",
    "level": "LOCAL",
    "status": "planned"
   },
@@ -9442,8 +9697,8 @@
    "id": "TC-PF-E2",
    "title": "payment check (PF-E2)",
    "type": "ui",
-   "steps": "1. Prepare the state described by PF-E2. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
-   "expected": "field accepts ₹ values; auto-match hint visible",
+   "steps": "(1) Given payment sheet open; when a suggestion is tapped or an amount is typed. (2) Given an amount of a payment; when ₹1,00,00,00,000 and then ₹1,00,00,00,000.01 are typed. (3) Given the amounts 0, 12.345 and \"abc\"; when each is typed and the box is left.",
+   "expected": "(1) the amount stands in the box with Indian commas and the payment type follows it (PF-E4). (2) the first is accepted, because it is the highest amount for one bond (Developer, 2026-12-31); the second is refused and nothing is saved. (3) each is refused with its own sentence: enter more than 0, at most 2 decimals, only numbers and a point.",
    "level": "LOCAL",
    "status": "planned"
   },
@@ -9460,8 +9715,8 @@
    "id": "TC-PF-E4",
    "title": "payment check (PF-E4)",
    "type": "ui",
-   "steps": "1. Prepare the state described by PF-E4. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
-   "expected": "six options are listed (incl. Gross interest and Early exit); auto-match preselects one and the user can change it",
+   "steps": "(1) Given payment sheet with type dropdown opened; when the list renders. (2) Given an expected interest of ₹ 800 before and ₹ 720 after TDS; when ₹ 723, ₹ 800 and ₹ 500 are typed. (3) Given the owner changes the type; when the sheet shows.",
+   "expected": "(1) six options are listed (incl. Gross interest and Early exit); auto-match preselects one and the user can change it. (2) the first two read \"Matched from amount\" as Interest after TDS and Gross interest; the third reads \"No match, please choose\". (3) it reads \"Your choice\" and typing no longer changes the type.",
    "level": "LOCAL",
    "status": "planned"
   },
@@ -9469,8 +9724,8 @@
    "id": "TC-PF-E5",
    "title": "logic check (PF-E5)",
    "type": "logic",
-   "steps": "(1) Given interest payment of ₹ 41,175 with TDS on; when the equation renders. (2) Given Gross interest type selected; when the equation renders. (3) Given a payment that names its total and all its parts; when the parts do not give the total.",
-   "expected": "(1) INTEREST 41,175 + TDS 4,575 = TOTAL 45,750 and the badge shows reconciled. (2) INTEREST 45,750 + TDS 0 = TOTAL 45,750. (3) it is refused with the name of the field and nothing is saved.",
+   "steps": "(1) Given interest payment of ₹ 41,175 with TDS on; when the equation renders. (2) Given Gross interest type selected; when the equation renders. (3) Given a payment that names its total and all its parts; when the parts do not give the total. (4) Given a planned interest of ₹ 800; when ₹ 630 after TDS is typed as Interest after TDS.",
+   "expected": "(1) INTEREST 41,175 + TDS 4,575 = TOTAL 45,750 and the badge shows reconciled. (2) INTEREST 45,750 + TDS 0 = TOTAL 45,750. (3) it is refused with the name of the field and nothing is saved. (4) the equation reads 630 + 70 = 700 and the badge \"₹ 100 less than planned\"; the payment can be saved.",
    "level": "LOCAL",
    "status": "planned"
   },
@@ -9478,8 +9733,8 @@
    "id": "TC-PF-E6",
    "title": "payment check (PF-E6)",
    "type": "ui",
-   "steps": "1. Prepare the state described by PF-E6. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
-   "expected": "chip shows Scheduled; date accepted in DD Mon YYYY",
+   "steps": "(1) Given a payout scheduled for 15 Dec 2026; when the credit date is set to 17, 14 and 15 Dec 2026. (2) Given a credit date after today or before the purchase; when the box is left.",
+   "expected": "(1) the chip reads \"Scheduled 15 Dec 2026\" with \"2 days late\", \"1 day early\" and \"on the day\". (2) \"Credit Date: this day is in the future.\" or \"Credit Date: enter <day of the purchase>, the day of your purchase, or a later day.\" shows and nothing can be saved.",
    "level": "LOCAL",
    "status": "planned"
   },
@@ -9487,8 +9742,8 @@
    "id": "TC-PF-E7",
    "title": "payment check (PF-E7)",
    "type": "ui",
-   "steps": "1. Prepare the state described by PF-E7. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
-   "expected": "validation demands a chip; optional note stays optional",
+   "steps": "(1) Given payment sheet; when confirm attempted without a chip. (2) Given a note; when 200 characters and one more are typed.",
+   "expected": "(1) validation demands a chip; optional note stays optional. (2) 200 stand in the box, the counter reads 200/200, and the further one is not taken.",
    "level": "LOCAL",
    "status": "planned"
   },
@@ -9505,8 +9760,8 @@
    "id": "TC-PF-E9",
    "title": "logic check (PF-E9)",
    "type": "logic",
-   "steps": "1. Prepare the state described by PF-E9. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
-   "expected": "exit save requires the remark; a regular payment cannot save while exit mode is active",
+   "steps": "(1) Given a payment sheet with the type Early exit; when Save payment is tapped with an empty box. (2) Given a payment sheet with the type Early exit; when it shows. (3) Given an exit date after today or before the purchase; when the box is left.",
+   "expected": "(1) nothing is saved, and the list on top names every box that is still needed. (2) the boxes of a regular payment are gone, so no regular payment can be saved with it. (3) it is refused with the name of the field.",
    "level": "LOCAL",
    "status": "planned"
   },
@@ -10468,8 +10723,8 @@
    "id": "TC-GL-01",
    "title": "shell check (GL-01)",
    "type": "ui",
-   "steps": "1. Prepare the state described by GL-01. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
-   "expected": "the Goals list opens with its own navigation stack",
+   "steps": "(1) Given a goal detail is open and the owner goes to another tab; when Goals is tapped. (2) Given a goal detail is open; when the active tab Goals is tapped. (3) Given no goal page was open; when Goals is tapped.",
+   "expected": "(1) the same goal detail shows at its old place. (2) the Goals list shows. (3) the Goals list opens.",
    "level": "LOCAL",
    "status": "planned"
   },
@@ -10477,8 +10732,8 @@
    "id": "TC-GL-02",
    "title": "shell check (GL-02)",
    "type": "ui",
-   "steps": "1. Prepare the state described by GL-02. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
-   "expected": "pane switches; tabs stay sticky; counts match data",
+   "steps": "(1) Given three goals and a form with a typed name; when the list shows. (2) Given a goals list; when a tab is tapped.",
+   "expected": "(1) the tabs read \"GOALS (3)\" and \"FORM (1)\" and stay in place while scrolling. (2) the pane switches.",
    "level": "LOCAL",
    "status": "planned"
   },
@@ -10513,7 +10768,7 @@
    "id": "TC-GL-06",
    "title": "detail check (GL-06)",
    "type": "ui",
-   "steps": "1. Prepare the state described by GL-06. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
+   "steps": "Given goal card; when it is tapped.",
    "expected": "detail opens; back restores list position",
    "level": "LOCAL",
    "status": "planned"
@@ -10522,8 +10777,8 @@
    "id": "TC-GL-07",
    "title": "card check (GL-07)",
    "type": "ui",
-   "steps": "1. Prepare the state described by GL-07. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
-   "expected": "all six elements present; no target or %-of-target text anywhere (AC2)",
+   "steps": "(1) Given an open goal; when its card renders. (2) Given a completed or an archived goal; when its card renders.",
+   "expected": "(1) all eight parts are present; no target or %-of-target text anywhere (AC2). (2) months left and the months signal are not shown.",
    "level": "LOCAL",
    "status": "planned"
   },
@@ -10531,8 +10786,8 @@
    "id": "TC-GL-08",
    "title": "logic check (GL-08)",
    "type": "logic",
-   "steps": "1. Prepare the state described by GL-08. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
-   "expected": "only one signal shows; missed variant is red and sticky",
+   "steps": "(1) Given goal with mixed signals; when card renders. (2) Given a completed or an archived goal with months below the amount; when its card renders.",
+   "expected": "(1) only one signal shows; missed variant is red and sticky. (2) no months signal shows.",
    "level": "LOCAL",
    "status": "planned"
   },
@@ -10540,8 +10795,8 @@
    "id": "TC-GL-09",
    "title": "card check (GL-09)",
    "type": "ui",
-   "steps": "1. Prepare the state described by GL-09. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
-   "expected": "colour always paired with text",
+   "steps": "(1) Given each status; when rendered. (2) Given a goal with a missed month that ends in 2 months; when its state is worked out. (3) Given a goal without a missed month that ends in 3 months, and one that ends in 4; when their states are worked out.",
+   "expected": "(1) colour always paired with text. (2) it is Behind, not Due Soon. (3) the first is Due Soon, the second On Track.",
    "level": "LOCAL",
    "status": "planned"
   },
@@ -10558,8 +10813,8 @@
    "id": "TC-GL-11",
    "title": "card check (GL-11)",
    "type": "ui",
-   "steps": "1. Prepare the state described by GL-11. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
-   "expected": "pace shows as text; not interactive",
+   "steps": "Given a goal of ₹ 25,000 a month; when its card is viewed.",
+   "expected": "\"₹ 25,000 a month\" shows as text; it cannot be edited there",
    "level": "LOCAL",
    "status": "planned"
   },
@@ -10576,8 +10831,8 @@
    "id": "TC-GL-34",
    "title": "list check (GL-34)",
    "type": "ui",
-   "steps": "1. Prepare the state described by GL-34. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
-   "expected": "order matches the status ranking",
+   "steps": "Given two open goals that end in Dec 2027 and Oct 2028, a completed and an archived one; when list renders.",
+   "expected": "the order is Dec 2027, Oct 2028, completed, archived",
    "level": "LOCAL",
    "status": "planned"
   },
@@ -10594,8 +10849,8 @@
    "id": "TC-GL-36",
    "title": "lifecycle check (GL-36)",
    "type": "ui",
-   "steps": "1. Prepare the state described by GL-36. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
-   "expected": "archived/completed shown per rules, dimmed, last",
+   "steps": "Given archived goals exist; when list renders.",
+   "expected": "completed and archived goals stand below the open ones, dimmed, and can still be opened",
    "level": "LOCAL",
    "status": "planned"
   },
@@ -10603,8 +10858,8 @@
    "id": "TC-GL-13",
    "title": "form check (GL-13)",
    "type": "ui",
-   "steps": "(1) Given create form; when opened. (2) Given a name that is empty or holds only blanks and signs; when the goal is saved. (3) Given an end date that is not after the start date, or a day that does not exist; when the goal is saved.",
-   "expected": "(1) exactly four inputs; no others. (2) it is refused with the name of the field and nothing is saved. (3) it is refused with the name of the field and nothing is saved.",
+   "steps": "(1) Given create form; when opened. (2) Given a name that is empty or holds only blanks and signs; when the goal is saved. (3) Given an end month that is the start month or earlier; when the goal is saved. (4) Given empty boxes; when Save goal is tapped.",
+   "expected": "(1) exactly four inputs: Goal name, Start date, End date (each month and year) and Amount monthly; no others. (2) it is refused with the name of the field and nothing is saved. (3) \"End date: choose a month after the start date.\" shows and nothing is saved. (4) the list on top counts and names the boxes that are still needed, and a tap on a name leads to its box; nothing is saved.",
    "level": "LOCAL",
    "status": "planned"
   },
@@ -10648,8 +10903,8 @@
    "id": "TC-GL-17",
    "title": "lifecycle check (GL-17)",
    "type": "ui",
-   "steps": "1. Prepare the state described by GL-17. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
-   "expected": "exactly Edit + Archive; no Remove or delete action anywhere",
+   "steps": "(1) Given an open or a completed goal; when menu opened. (2) Given an archived goal; when menu opened.",
+   "expected": "(1) exactly Edit goal, Archive goal and Close; no Remove or delete action anywhere. (2) Edit goal and Close only.",
    "level": "LOCAL",
    "status": "planned"
   },
@@ -10657,8 +10912,8 @@
    "id": "TC-GL-23",
    "title": "lifecycle check (GL-23)",
    "type": "ui",
-   "steps": "1. Prepare the state described by GL-23. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
-   "expected": "goal leaves active list; portfolio/holdings untouched",
+   "steps": "(1) Given archive tapped; when goal archived. (2) Given Saved so far reaches the target; when the goal is viewed.",
+   "expected": "(1) the goal stands among the archived goals at the end of the list; portfolio/holdings untouched. (2) its state is Completed without an action of the owner; the word Achieved shows nowhere.",
    "level": "LOCAL",
    "status": "planned"
   },
@@ -10666,8 +10921,8 @@
    "id": "TC-GL-29",
    "title": "nav check (GL-29)",
    "type": "ui",
-   "steps": "1. Prepare the state described by GL-29. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
-   "expected": "all entries preserved",
+   "steps": "(1) Given values typed; when back used. (2) Given values typed in the form; when Cancel is used and the form opens again.",
+   "expected": "(1) all entries preserved. (2) the boxes are empty, or hold the saved values of the goal.",
    "level": "LOCAL",
    "status": "planned"
   },
@@ -10675,8 +10930,8 @@
    "id": "TC-GL-18",
    "title": "detail check (GL-18)",
    "type": "ui",
-   "steps": "1. Prepare the state described by GL-18. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
-   "expected": "Saved ₹ + rail only; no target text",
+   "steps": "(1) Given detail of an open goal opened; when viewed. (2) Given a goal that starts later; when viewed.",
+   "expected": "(1) these five parts show in the card; no target text in it. (2) \"starts in <month>\" stands in place of the months left.",
    "level": "LOCAL",
    "status": "planned"
   },
@@ -10684,8 +10939,8 @@
    "id": "TC-GL-19",
    "title": "table check (GL-19)",
    "type": "ui",
-   "steps": "1. Prepare the state described by GL-19. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
-   "expected": "five columns per row as specified",
+   "steps": "(1) Given detail opened; when viewed. (2) Given a goal of ₹ 25,000 a month; a past month with ₹ 0, and this month with ₹ 720; when the table is viewed. (3) Given a month to come; when the table is viewed.",
+   "expected": "(1) five columns per row as specified. (2) the past month reads ₹ 25,000 less in red, this month ₹ 24,280 to go in orange. (3) its Running Total is a dash and it has neither less nor to go.",
    "level": "LOCAL",
    "status": "planned"
   },
@@ -10711,8 +10966,8 @@
    "id": "TC-GL-30",
    "title": "table check (GL-30)",
    "type": "ui",
-   "steps": "1. Prepare the state described by GL-30. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
-   "expected": "exactly one accent totals row; it is the only coloured row",
+   "steps": "Given table rendered; when viewed.",
+   "expected": "exactly one accent totals row; its Invested and Returns hold also the rows before and after the goal (GL-39), so they give Saved so far",
    "level": "LOCAL",
    "status": "planned"
   },
@@ -10720,8 +10975,8 @@
    "id": "TC-GL-22",
    "title": "linked check (GL-22)",
    "type": "ui",
-   "steps": "1. Prepare the state described by GL-22. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
-   "expected": "total interest (e.g. ₹ 1,42,500) shown; tap opens detail",
+   "steps": "Given linked bonds exist; when row viewed then tapped.",
+   "expected": "the total with the words \"interest received\" shows, without any principal; tap opens the bond detail",
    "level": "LOCAL",
    "status": "planned"
   },
@@ -10729,8 +10984,8 @@
    "id": "TC-GL-32",
    "title": "state check (GL-32)",
    "type": "ui",
-   "steps": "1. Prepare the state described by GL-32. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
-   "expected": "empty-linked state with guidance shown",
+   "steps": "Given no linked bonds; when detail opened and the button tapped.",
+   "expected": "the words, the sentence and the button show; the tap opens the Portfolio",
    "level": "LOCAL",
    "status": "planned"
   },
@@ -10738,8 +10993,8 @@
    "id": "TC-GL-28",
    "title": "detail check (GL-28)",
    "type": "ui",
-   "steps": "1. Prepare the state described by GL-28. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
-   "expected": "banner names missed months",
+   "steps": "(1) Given goal with two missed months; when detail opened. (2) Given goal with eight missed months; when detail opened.",
+   "expected": "(1) the banner reads \"2 months missed\" and names both. (2) it reads \"8 months missed\", \"2 earlier months, then\" and the names of the last six.",
    "level": "LOCAL",
    "status": "planned"
   },
@@ -10765,8 +11020,8 @@
    "id": "TC-GL-26",
    "title": "logic check (GL-26)",
    "type": "logic",
-   "steps": "1. Prepare the state described by GL-26. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
-   "expected": "no target displays; negative signal wins",
+   "steps": "(1) Given the goals list and the card Saved so far; when viewed. (2) Given the Month by month table; when viewed.",
+   "expected": "(1) no target displays; negative signal wins. (2) its column Target shows the monthly amount, and the totals row the whole target.",
    "level": "LOCAL",
    "status": "planned"
   },
@@ -10774,8 +11029,8 @@
    "id": "TC-GL-31",
    "title": "error check (GL-31)",
    "type": "ui",
-   "steps": "1. Prepare the state described by GL-31. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
-   "expected": "strip + Retry; typed values intact",
+   "steps": "(1) Given a save fails; when error raised. (2) Given the goals cannot be read; when the page shows.",
+   "expected": "(1) \"Could not save the goal\" and \"Your typed values are still here. Nothing was cleared.\" show with Try again and Dismiss; typed values intact. (2) \"Could not load your goals\" and \"Your goals are safe on this phone.\" show with Try again.",
    "level": "LOCAL",
    "status": "planned"
   },
@@ -10819,7 +11074,7 @@
    "id": "TC-GL-X4",
    "title": "data check (GL-X4)",
    "type": "ui",
-   "steps": "1. Prepare the state described by GL-X4. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
+   "steps": "Given any money/date/signal; when inspected.",
    "expected": "formats and single-signal rule hold throughout",
    "level": "LOCAL",
    "status": "planned"
@@ -10837,8 +11092,8 @@
    "id": "TC-GL-X6",
    "title": "assumption check (GL-X6)",
    "type": "ui",
-   "steps": "1. Prepare the state described by GL-X6. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
-   "expected": "gated items listed; nothing beyond this document implied",
+   "steps": "Given scope review; when read.",
+   "expected": "these three rules are listed in docs/planning/portfolio-goals-rules.json, chapter 11, and nothing beyond this document is implied",
    "level": "LOCAL",
    "status": "planned"
   },
@@ -12839,6 +13094,10 @@
   {
    "date": "2026-12-31",
    "note": "FE-D-53, a Sync in which NSE does not answer. Changed: WL-H7, WL-C34 (Report for Fetch and Sync, shown as COMING SOON)."
+  },
+  {
+   "date": "2027-01-01",
+   "note": "FE-D-55, the locked page of Move to Portfolio, Portfolio and Goals. Changed: WL-E1, WL-E2, WL-E3, WL-E4, PF-A2, PF-A3, PF-H1, PF-H2, PF-H3, PF-H7, PF-P1, PF-P2, PF-P3, PF-P4, PF-P5, PF-D1, PF-D2, PF-D3, PF-D4, PF-D5, PF-E1, PF-E2, PF-E4, PF-E5, PF-E6, PF-E7, PF-E9, GL-01, GL-02, GL-06, GL-07, GL-08, GL-09, GL-11, GL-34, GL-36, GL-13, GL-17, GL-23, GL-29, GL-18, GL-19, GL-30, GL-22, GL-32, GL-28, GL-26, GL-31, GL-X4, GL-X6."
   }
  ],
  "attribute_rules": {
