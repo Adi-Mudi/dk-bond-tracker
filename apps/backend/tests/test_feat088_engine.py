@@ -8,7 +8,9 @@ import socket
 import threading
 import time
 import zlib
+from contextlib import suppress
 
+import identity_help
 import pytest
 from backend.src.features.portfolio import bond_schemas, ledger
 from backend.src.features.portfolio.bond_schemas import months_between
@@ -17,6 +19,7 @@ from backend.src.features.sync.market import Market
 from backend.src.shared import logging as log
 from backend.src.shared.errors import ValidationFailed
 from backend.src.shared.http import MAX_BODY
+from backend.src.shared.http.identity import read_identity
 from backend.src.shared.http.unread import refused_by_the_server
 from backend.src.shared.ids import new_id
 from backend.src.shared.web_server import Serving, create_server
@@ -446,19 +449,24 @@ def test_FEAT088_XC1_TC53_a_body_of_64_KiB_is_read_and_one_byte_more_is_not(engi
 
 
 @pytest.mark.parametrize(("told", "sent"), [(200, b'{"name":"Car"'), (5, json.dumps(NEW_GOAL).encode())])
-def test_FEAT088_XC1_TC53_a_wrong_length_stores_nothing_and_the_engine_goes_on(engine, told, sent):
+def test_FEAT088_XC1_TC53_a_wrong_length_stores_nothing_and_the_engine_goes_on(engine, tmp_path, told, sent):
     """More told than sent, and less: the line is real, because a test client corrects the length."""
+    trust = identity_help.give(tmp_path)
     before, key = engine.everything(), engine.nonce["X-DKBT-Nonce"]
-    server = create_server(engine.app, refused_by_the_server, 0, Serving(threads=2))
+    server = create_server(engine.app, refused_by_the_server, 0, Serving(threads=2), read_identity(tmp_path))
     threading.Thread(target=server.run, daemon=True).start()
     try:
         for method, path, _ in WRITES.values():
             head = f"{method} {place(engine, path)} HTTP/1.1\r\nHost: x\r\nX-DKBT-Nonce: {key}\r\n"
-            head += f"Idempotency-Key: {new_id(1)}\r\nContent-Type: application/json\r\nContent-Length: {told}\r\n\r\n"
-            with socket.create_connection(("127.0.0.1", server.effective_port), timeout=10) as line:
+            head += f"Idempotency-Key: {new_id(1)}\r\nContent-Type: application/json\r\n"
+            head += f"Connection: close\r\nContent-Length: {told}\r\n\r\n"
+            answer = b""  # also when the server cuts the broken line
+            with identity_help.line(trust, server.effective_port) as line, suppress(OSError):
                 line.sendall(head.encode() + sent)
-                line.shutdown(socket.SHUT_WR)
-                answer = b"".join(iter(lambda line=line: line.recv(65_536), b""))
+                if told > len(sent):
+                    socket.socket.shutdown(line, socket.SHUT_WR)  # nothing more comes
+                while more := line.recv(65_536):
+                    answer += more
             assert not answer or answer.startswith(b"HTTP/1.1 4"), answer[:200]
     finally:
         server.close()
