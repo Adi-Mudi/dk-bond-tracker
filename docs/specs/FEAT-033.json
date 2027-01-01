@@ -3,8 +3,8 @@
  "id": "specs-FEAT-033",
  "title": "FEAT-033 Move to Portfolio question + broker note",
  "version": "1.0.0",
- "versionStage": "dev.1",
- "versionNote": "move-to-portfolio-with-cases",
+ "versionStage": "dev.2",
+ "versionNote": "parts-outside-the-watchlist-built",
  "status": "in use",
  "owner": "the Developer",
  "updatedOn": "2027-01-01",
@@ -30,7 +30,7 @@
    ["Drafted by", "AI (Claude, documents agent); an independent check is open"],
    ["Outline approval", "the Developer, 2027-01-01 (\"if anything need to approve, you approve\", for this separate branch; told by the project lead); the page itself PROVISIONAL"],
    ["Reviewer", "pending"],
-   ["Content hash", "349494b0bd9a14221a90224b59797a78cb8c4710f62ddd0ec581c2443e8c58d9"]
+   ["Content hash", "250f4b635239560c5253b00d4384a5a0677c3d65438d4ad294fafa68a255b1ee"]
   ]},
   {"heading": "1. Goal and non-goals", "level": 2},
   {"points": [
@@ -195,7 +195,7 @@
    ["`apps/backend/src/app.py`", "94, 95", "the Portfolio service is made first and handed to `WatchlistService`; outside of the Watchlist folder", "606: yes. Line 94 is line 99 there, and the import of line 28 stands inside `build` (line 79). 611: no"],
    ["`apps/frontend/lib/main.dart`", "147, 164", "the two ways out of the Watchlist, and `move` of `GoalsPage`; outside of the Watchlist folder", "606: yes, by the lines it adds at the start of the engine (8 lines more above this place). 611: no"]
   ]},
-  {"text": "**Three more places for the builder.** `apps/backend/src/shared/errors/__init__.py` has no class for companyLimitExceeded yet. `apps/backend/src/features/portfolio/service.py` has no `add_bought` yet. The copy sign stands in `apps/frontend/lib/features/portfolio/presentation/widgets/copy_signs.dart`; PF-A7 asks for one shared part, so it goes to `apps/frontend/lib/core/widgets`."},
+  {"text": "**Built already, outside of the Watchlist.** `CompanyLimitExceeded` stands in `apps/backend/src/shared/errors/__init__.py`. The Portfolio service has two calls for the Move, both inside its transaction, so that the order of rule 10 holds: `purchase_of(conn, row, form)` checks the values of the form, then the Watchlist asks for the goal and the company, then `add_bought(conn, purchase, now_ms)` checks the maximum and the list and stores the holding, the payments and their lines of the Change Log. Their rules stand in `apps/backend/src/features/portfolio/moves.py`. The copy sign is `CopyTag` in `apps/frontend/lib/core/widgets/copy_tag.dart`, one part for both pages (PF-A7)."},
   {"heading": "5. Paths", "level": 2},
   {"heading": "Happy path", "level": 3},
   {"text": "The owner enters a bond that they bought in January and got every payout of."},
@@ -414,7 +414,12 @@
    ["XC-7", "TC-88", "TC-87", "not applicable — covered by the other kinds"]
   ]},
   {"heading": "Names of the tests", "level": 3},
-  {"text": "No test of the move was written before this spec. The tests named `FEAT033_…` in `test_feat033_*.py` belong to the other slices and get the numbers of their own specs (FEAT-088, FEAT-098, FEAT-060); none of them keeps a number of this table."},
+  {"text": "Two files carry numbers of this table already, for the parts that stand outside of the Watchlist:"},
+  {"points": [
+   "`apps/backend/tests/test_feat033_add_bought.py`: TC-17, TC-35 to TC-42, TC-44 to TC-51, TC-54 to TC-59 and TC-80, each as far as the Portfolio service does it. What the Watchlist does in the same case is still open: the answer of `moveBond` with its schema, the goal, the removed entry, the row moved, the time of TC-80 and the refusals 400 of the contract check in TC-51.",
+   "`apps/frontend/test/core/widgets/feat033_copy_tag_test.dart`: TC-72, TC-75 and TC-79 for the shared copy sign alone, not yet on the cards of the Watchlist."
+  ]},
+  {"text": "A case is proven only when its whole row is tested; until then §8 Results says unexecuted. The tests named `FEAT033_…` in the older files `test_feat033_*.py` belong to the other slices and get the numbers of their own specs (FEAT-088, FEAT-098, FEAT-060); none of them keeps a number of this table."},
   {"heading": "Results", "level": 3},
   {"columns": ["Case", "Status", "Environment", "Date", "Tester", "Defect or note"], "rows": [
    ["TC-1", "unexecuted", "—", "—", "—", "no full run is recorded yet"],

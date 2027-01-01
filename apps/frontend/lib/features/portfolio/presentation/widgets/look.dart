@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'package:app/core/router/app_router.dart';
 import 'package:app/core/theme/app_theme.dart';
+import 'package:app/core/theme/page_look.dart';
 import 'package:app/core/utils/formats.dart';
 import 'package:app/core/utils/state.dart';
 import 'package:app/core/widgets/large_letters.dart';
@@ -18,7 +19,6 @@ abstract final class PortfolioColor {
 
   /// A bond that is over.
   static final dimCard = _over(AppColor.cardBand, 0.5, AppColor.canvas);
-  static final dimTag = _over(AppColor.slate, 0.11, AppColor.canvas);
 
   /// The months without the bond.
   static final notOwned = _over(AppColor.slate, 0.17, AppColor.canvas);
@@ -27,33 +27,25 @@ abstract final class PortfolioColor {
   static final shade = AppColor.ink.withValues(alpha: 0.53);
 }
 
-const _high = 1.45;
-
 /// The text styles of the locked page, with its line height.
 abstract final class PortfolioText {
-  static final heading = _of(AppText.heading, FontWeight.w700);
-  static final bar = _of(AppText.bar, FontWeight.w700);
-  static final strong = _of(AppText.message, FontWeight.w700);
-  static final body = _of(AppText.body);
-  static final bodyBold = _of(AppText.body, FontWeight.w700);
-  static final button = _of(AppText.body, FontWeight.w600);
-  static final link = _of(AppText.body, FontWeight.w500);
-  static final help = _of(AppText.help);
-  static final helpBold = _of(AppText.help, FontWeight.w700);
-  static final chip = _of(AppText.help, FontWeight.w600);
-  static final hint = _of(AppText.caption).copyWith(color: AppColor.slate);
-  static final pill = _of(AppText.caption, FontWeight.w500);
-  static final tag = _of(AppText.caption, FontWeight.w600);
-  static final micro = _of(AppText.micro);
+  static final heading = pageText(AppText.heading, FontWeight.w700);
+  static final bar = pageText(AppText.bar, FontWeight.w700);
+  static final strong = pageText(AppText.message, FontWeight.w700);
+  static final body = pageText(AppText.body);
+  static final bodyBold = pageText(AppText.body, FontWeight.w700);
+  static final button = pageText(AppText.body, FontWeight.w600);
+  static final link = pageText(AppText.body, FontWeight.w500);
+  static final help = pageText(AppText.help);
+  static final helpBold = pageText(AppText.help, FontWeight.w700);
+  static final chip = pageText(AppText.help, FontWeight.w600);
+  static final hint = pageText(AppText.caption).copyWith(color: AppColor.slate);
+  static final pill = pageText(AppText.caption, FontWeight.w500);
+  static final tag = pageText(AppText.caption, FontWeight.w600);
+  static final micro = pageText(AppText.micro);
   static final label = AppText.navCode.copyWith(
     color: AppColor.slate,
-    height: _high,
-  );
-
-  static TextStyle _of(TextStyle style, [FontWeight? weight]) => style.copyWith(
-    height: _high,
-    fontWeight: weight,
-    leadingDistribution: TextLeadingDistribution.even,
+    height: strong.height,
   );
 }
 
@@ -140,7 +132,7 @@ class Pill extends StatelessWidget {
   Widget build(BuildContext context) => Container(
     padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 2),
     decoration: BoxDecoration(
-      color: isDim ? PortfolioColor.dimTag : tone.back,
+      color: isDim ? dimTag : tone.back,
       border: Border.all(color: tone.front),
       borderRadius: BorderRadius.circular(11),
     ),
@@ -159,7 +151,7 @@ class CycleTag extends StatelessWidget {
   Widget build(BuildContext context) => Container(
     padding: const EdgeInsets.symmetric(horizontal: 6),
     decoration: BoxDecoration(
-      color: isDim ? PortfolioColor.dimTag : AppColor.cycleSoft,
+      color: isDim ? dimTag : AppColor.cycleSoft,
       borderRadius: BorderRadius.circular(5),
     ),
     child: Text(

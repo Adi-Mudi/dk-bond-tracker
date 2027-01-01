@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:app/core/theme/app_theme.dart';
 import 'package:app/core/widgets/app_card.dart';
 import 'package:app/features/portfolio/domain/entities/held_bond.dart';
-import 'package:app/features/portfolio/presentation/widgets/copy_signs.dart';
+import 'package:app/core/widgets/copy_tag.dart';
 import 'package:app/features/portfolio/presentation/widgets/look.dart';
 import 'package:app/l10n/app_localizations.dart';
 

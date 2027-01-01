@@ -6,9 +6,10 @@ from dataclasses import dataclass
 from typing import Any
 
 from backend.src.features.goals import service as goals
-from backend.src.features.portfolio import ledger, limits, repository, rules
+from backend.src.features.portfolio import ledger, limits, moves, repository, rules
 from backend.src.features.portfolio.ledger import Counts, Held, HeldPage, RatingShown, Shown
 from backend.src.features.portfolio.money import Payout
+from backend.src.features.portfolio.moves import Purchase
 from backend.src.features.portfolio.plan import terms_of
 from backend.src.features.portfolio.round import WAIT_S, Refreshes
 from backend.src.features.portfolio.rules import Holding, Payment
@@ -24,6 +25,7 @@ from backend.src.shared.ids import new_id
 
 LIMIT = 100
 FIRST_YEAR, LAST_YEAR = 1990, 2199
+NOT_WATCHED = "This bond is not on the Watchlist."
 NOT_HELD = "No bond with this id is in the Portfolio."
 Log = Callable[[Connection, str, tuple[str, str | None, object, object], int], None]
 OfWebsites = Mapping[str, tuple[Stored, Moments]]
@@ -115,7 +117,7 @@ class PortfolioService:
         with self._database.read() as conn:
             bond = repository.watched_bond(conn, row)
         if bond is None:
-            raise NotFound("This bond is not on the Watchlist.")
+            raise NotFound(NOT_WATCHED)
         facts = ledger.terms_facts(bond.facts, bond.start_on)
         terms = terms_of(facts, bought_on, form["quantity"], form.get("creditDay"))
         return PlannedPayouts(limits.to_ask(terms, today), bond.most)
@@ -155,12 +157,31 @@ class PortfolioService:
         with self._database.write() as conn:
             one = self._one(conn, holding, today)
             values = limits.new_payment(body, one.bought, today)
-            row, month = new_id(now_ms), str(values["payout_month"])
-            repository.add_payment(conn, {**values, "id": row, "holding_id": holding, "recorded_at": now_ms})
-            amount = values.get("received_minor", values.get("liquidation_proceeds_minor"))
-            self._log(conn, holding, ("paymentRecorded", month, None, amount), now_ms)
+            row, month = self._store(conn, holding, values, now_ms), str(values["payout_month"])
             payment = next(each for each in repository.payments_of(conn, [holding])[holding] if each.row == row)
         return payment, planned_by_month(one).get(month)
+
+    def purchase_of(self, conn: Connection, row: str, form: Mapping[str, Any]) -> Purchase:
+        """Step 1 of the Move, inside its transaction: the values of the form. The Watchlist then asks for goal and company."""
+        bond = repository.watched_bond(conn, row)
+        if bond is None:
+            raise NotFound(NOT_WATCHED)
+        return moves.purchase_of(row, bond.most, ledger.terms_facts(bond.facts, bond.start_on), form, saved.today())
+
+    def add_bought(self, conn: Connection, one: Purchase, now_ms: int) -> None:
+        """Step 2 of the Move: the holding and its old payouts, each with its line in the Change Log. One error stores nothing."""
+        holding, payments = moves.holding_of(one), moves.payments_of(one)
+        repository.add_holding(conn, holding)
+        for values in payments:
+            self._store(conn, one.row, values, now_ms)
+
+    def _store(self, conn: Connection, holding: str, values: Mapping[str, object], now_ms: int) -> str:
+        """A payment never stands without its line in the Change Log."""
+        row = new_id(now_ms)
+        repository.add_payment(conn, {**values, "id": row, "holding_id": holding, "recorded_at": now_ms})
+        amount = values.get("received_minor", values.get("liquidation_proceeds_minor"))
+        self._log(conn, holding, ("paymentRecorded", str(values["payout_month"]), None, amount), now_ms)
+        return row
 
     def _one(self, conn: Connection, row: str, today: dt.date) -> Held:
         return self._worked_out(conn, [known(conn, row)], today)[0][0]

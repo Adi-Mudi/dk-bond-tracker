@@ -54,15 +54,15 @@ def purchase_day(text: str) -> dt.date:
     return day_of(text, "purchaseDate", "query:")
 
 
-def to_ask(terms: Terms, today: dt.date) -> tuple[Payout, ...]:
+def to_ask(terms: Terms, today: dt.date, place: str = "query:/purchaseDate") -> tuple[Payout, ...]:
     """The payouts from the purchase until yesterday; a purchase stands between 1990 and today, before the end."""
     on, end = terms.purchase_on, terms.maturity_on
     if on > today:
-        raise RuleViolated(errors=[("query:/purchaseDate", WORDS["inTheFuture"])])
+        raise RuleViolated(errors=[(place, WORDS["inTheFuture"])])
     if end and on >= end:
-        raise RuleViolated(errors=[("query:/purchaseDate", "is before the end of the bond")])
+        raise RuleViolated(errors=[(place, "is before the end of the bond")])
     if on < FIRST_DAY or len(found := first_to_ask(terms, today)) > MOST_PAYOUTS:
-        raise RuleViolated(errors=[("query:/purchaseDate", "is too long ago")])
+        raise RuleViolated(errors=[(place, "is too long ago")])
     return found
 
 
