@@ -51,6 +51,7 @@ ROOTS = HOME / "roots.json"
 FEATURES = ROOT / "docs/build/feature-order.json"
 
 STATUSES = ("open", "pass", "fail", "n/a")
+NOT_GOOD = ("fail", "open")
 REASONS = {
     "no-web-app": "There is no web app",
     "no-server-or-account": "There is no server and no account",
@@ -74,8 +75,9 @@ WORDS = ("title", "now", "missing", "change", "advice", "example")
 REPAIR_ROW = {"topic": "Topic", "today": "Today", "after": "After the repair", "advice": "My advice"}
 IN_WORK, DONE = "Approved, in work", "Done"
 TAB_WORDS = {"note", "extra", "stays", "corrected"}
-FINAL_WORDS = {"title", "differs", "lines", "repairs", "apart", "work", "decide", "people", "answers", "stays", "parts_at", "parts_note", "not_shown"}  # the last page of a main tab; its numbers are counted from the answers
-WORK_WORDS = {"line", "why", "points"}  # a row of the work that still runs; it goes away with its last open point
+FINAL_WORDS = {"title", "differs", "lines", "repairs", "apart", "reasons", "decide", "people", "answers", "stays", "parts_at", "parts_note", "not_shown"}  # the last page of a main tab; its numbers are counted from the answers
+GROUP_WORDS = {"name", "points"}  # why points are not good yet: one group for each kind of reason, in the order of the page
+REASON_WORDS = {"point", "why", "source"}  # source: the decision, the task or the feature behind it; the page does not show it
 LINE_WORDS = {"topic", "before", "wants", "changed", "points"}
 APPROVALS = ROOT / "docs/stack/part-approvals.json"
 PLACES = {"app": "In the app", "build": "Only to build the app", "dev": "Only for tests", "ci": "Only on GitHub", "design": "Only for the design"}
@@ -877,6 +879,7 @@ def table(head, rows):
 
 def page_text(found, wanted):
     tabs, work, repairs, reasons, roots = {}, [], [], {}, {}
+    group_of = {point: name for said in known_tabs().values() for point, name in groups_of(said.get("final") or {}).items()}
     rounds = tab_rounds(found)
     for key, (_, sub) in wanted.items():
         answers = found[key]["answers"]
@@ -892,7 +895,7 @@ def page_text(found, wanted):
         for row in answers:
             if row["status"] == "fail" or row.get("second", {}).get("agrees") is False:
                 issue = f"#{row['issue']}" if row.get("issue") else "no issue yet"
-                repairs.append([html.escape(f"{key} {row['id']}: {row['why']}"), html.escape(row.get("root", "")), issue])
+                repairs.append([html.escape(f"{key} {row['id']}: {row['why']}"), html.escape(group_of.get(f"{key} {row['id']}", "")), html.escape(row.get("root", "")), issue])
                 roots.setdefault(row.get("root", ""), []).append(f"{key} {row['id']}")
             if row["status"] == "n/a":
                 reasons.setdefault(REASONS.get(row["reason"], row["reason"]), []).append(f"{key} {row['id']}")
@@ -914,7 +917,7 @@ def page_text(found, wanted):
         table(("Subtab", "State", "Pass", "N/a", "Later", "Fail", "Open"), work) if work else "<p>None.</p>",
         "<h2>Fails by root</h2>",
         table(("Root", "Number"), [[f"<strong>{html.escape(r or 'own cause or not sorted yet')}</strong> {html.escape(known_roots().get(r, {}).get('existed', ''))}", len(p)] for r, p in sorted(roots.items(), key=lambda one: -len(one[1]))]) if roots else "<p>None.</p>",
-        "<h2>Every fail</h2>", table(("Point", "Root", "Issue"), repairs) if repairs else "<p>None.</p>",
+        "<h2>Every fail</h2>", table(("Point", "Why it is not good yet", "Root", "Issue"), repairs) if repairs else "<p>None.</p>",
         "<h2>Points that do not apply</h2>",
         table(("Reason", "Number", "Points"), [[html.escape(r), len(p), f'<span style="white-space:normal">{html.escape(", ".join(p))}</span>'] for r, p in sorted(reasons.items())]) if reasons else "<p>None.</p>",
         "</body>", "</html>", "",
@@ -953,8 +956,21 @@ thead th{color:var(--soft);font-weight:600}.n{width:2.6rem;text-align:center}.t{
 
 FINAL_STYLE = """
 .four{display:flex;gap:1rem;flex-wrap:wrap}.four p{border:1px solid var(--line);padding:.5rem 1rem;margin:.6rem 0}.four b{display:block;font-size:1.9rem}
-.r{width:8rem}
+.r{width:8rem}h3{font-size:1.1rem;margin:1.6rem 0 .5rem}
 """.strip()
+
+
+PHONE_STYLE = """
+body{padding:1.2rem .7rem}.four{display:grid;grid-template-columns:1fr 1fr;gap:.6rem}.four p{margin:0}
+thead{display:none}table,tbody,tr,th,td{display:block;width:auto}tr{border:1px solid var(--line);margin:0 0 .8rem}
+tbody th,td{border:0;padding:.45rem .7rem}td.n{width:auto;text-align:left;color:var(--soft);padding-bottom:0}
+td::before{display:block;color:var(--soft);font-size:.85rem;font-weight:600}
+""".strip()
+
+
+def groups_of(final):
+    """point -> the name of its group."""
+    return {one["point"]: group["name"] for group in final.get("reasons", []) for one in group["points"]}
 
 
 def last_page(last, answers):
@@ -988,7 +1004,26 @@ def last_page(last, answers):
 def is_final(final):
     if not isinstance(final, dict) or final.keys() != FINAL_WORDS:
         return False
-    return all(isinstance(one, dict) and one.keys() == keys for name, keys in (("lines", LINE_WORDS), ("work", WORK_WORDS)) for one in final[name])
+    reasons = [one for group in final["reasons"] if isinstance(group, dict) for one in group.get("points", [])]
+    parts = ((final["lines"], LINE_WORDS), (final["reasons"], GROUP_WORDS), (reasons, REASON_WORDS))
+    return all(isinstance(one, dict) and one.keys() == keys for rows, keys in parts for one in rows)
+
+
+def reason_problems(groups, rows):
+    """Every point that is not good has exactly one reason, and a good one has none."""
+    names, given = [group["name"] for group in groups], [one for group in groups for one in group["points"]]
+    points = [one["point"] for one in given]
+    out = [f"the group {name} stands twice" for name in sorted({n for n in names if names.count(n) > 1})]
+    out += [f"the group {group['name']} has no point" for group in groups if not group["points"]]
+    out += [f"the name of a group: {text}" for name in names for text in ([] if name.strip() else ["is empty"]) + hard_words(name)]
+    out += [f"{point} has more than one reason" for point in sorted({p for p in points if points.count(p) > 1})]
+    out += [f"{point} has a reason and is no point of this main tab" for point in points if point not in rows]
+    out += [f"{point} is not open and has a reason" for point in points if point in rows and rows[point]["status"] not in NOT_GOOD]
+    out += [f"{point} is not good and has no reason" for point, row in rows.items() if row["status"] in NOT_GOOD and point not in points]
+    for one in given:
+        out += [f"the {part} of {one['point']} is empty" for part, text in (("reason", one["why"]), ("source", one["source"])) if not text.strip()]
+        out += [f"the reason of {one['point']}: {text}" for text in hard_words(one["why"])]
+    return out
 
 
 def final_problems(final, rows):
@@ -1000,12 +1035,10 @@ def final_problems(final, rows):
     named = [point for one in final["lines"] for point in one["points"]]
     out += [f"{point} stands in more than one line" for point in sorted({p for p in named if named.count(p) > 1})]
     out += [f"{point} is no point of this main tab" for point in named if point not in rows]
-    out += [f"{point} is open and stands in no line of the last page" for point, row in rows.items() if row["status"] in ("fail", "open") and point not in named]
-    lines = dict(enumerate(final["lines"], 1))
-    out += [f"the work of line {one['line']} names {point}, which is not in that line" for one in final["work"] for point in one["points"] if point not in lines.get(one["line"], {"points": []})["points"]]
-    out += [f"the work of line {one['line']}: {text}" for one in final["work"] for text in hard_words(one["why"])]
-    if not 0 < final["repairs"] <= len(lines):
-        out.append(f"repairs is the number of the last line that is a repair, 1 to {len(lines)}")
+    out += [f"{point} is open and stands in no line of the last page" for point, row in rows.items() if row["status"] in NOT_GOOD and point not in named]
+    out += reason_problems(final["reasons"], rows)
+    if not 0 < final["repairs"] <= len(final["lines"]):
+        out.append(f"repairs is the number of the last line that is a repair, 1 to {len(final['lines'])}")
     out += [f"row {n} of differs: {text}" for n, row in enumerate(final["differs"], 1) for one in row for text in hard_words(one)]
     asked = len(final["decide"]) + len(final["people"])
     out += [f"the answer {n} belongs to no question" for n in final["answers"] if not n.isdigit() or not 0 < int(n) <= asked]
@@ -1029,12 +1062,24 @@ def final_page(final, rows):
     """The last page of a main tab: what every line became, what the Developer decides, and what stays open."""
     cell, status = html.escape, [row["status"] for row in rows.values()]
     good, fits_not = status.count("pass"), status.count("n/a")
-    left = [sum(rows[point]["status"] in ("fail", "open") for point in line["points"]) for line in final["lines"]]
-    numbers = ((len(status), "points in all"), (good, "good"), (fits_not, "do not fit our app"), (len(status) - good - fits_not, "open"))
+    left = [[point for point in line["points"] if rows[point]["status"] in NOT_GOOD] for line in final["lines"]]
+    numbers = ((len(status), "points in all"), (good, "good"), (fits_not, "do not fit our app"), (len(status) - good - fits_not, "not good"))
+    group_of, topic_of = groups_of(final), {point: line["topic"] for line in final["lines"] for point in line["points"]}
+    labels = {}
 
     def table(heads, lines):
-        head = "".join(f'<th class="{"n" if not one else "t" if one in ("Topic", "Part") else "r" if one == "Result" else "c"}">{one}</th>' for one in heads)
-        return [f"<table><thead><tr>{head}</tr></thead><tbody>", *lines, "</tbody></table>"]
+        """On a phone each cell stands alone under the name of its column; the style takes the names from here."""
+        name = "-".join(["h", *(slug(one) for one in heads if one)])
+        labels.update({f".{name} td:nth-child({n})::before": one for n, one in enumerate(heads, 1) if one})
+        head = "".join(f'<th class="{"n" if not one else "t" if one in ("Topic", "Part") else "r" if one in ("Result", "Point") else "c"}">{one}</th>' for one in heads)
+        return [f'<table class="{name}"><thead><tr>{head}</tr></thead><tbody>', *lines, "</tbody></table>"]
+
+    def many(points):
+        return f"{len(points)} {'point' if len(points) == 1 else 'points'}"
+
+    def result(still):
+        names = dict.fromkeys(group_of.get(point, "No reason yet") for point in still)
+        return "<br>".join(f"{cell(name)}: {many([p for p in still if group_of.get(p, 'No reason yet') == name])}" for name in names) or "Finished"
 
     def questions(title, some, first):
         """The questions without an answer; every question keeps its number, because the Developer answers by number."""
@@ -1051,10 +1096,9 @@ def final_page(final, rows):
 
     made = []
     for n, (line, still) in enumerate(zip(final["lines"], left, strict=True), 1):
-        result = "Finished" if not still else f"Open: {still} {'point' if still == 1 else 'points'}"
         made.append(
             f'<tr><td class="n">{n}</td><th>{cell(line["topic"])}</th><td class="old">{cell(line["before"])}</td><td>{cell(line["wants"])}</td>'
-            f'<td class="do">{cell(line["changed"])}</td><td class="{"old" if still else "new"}"><b>{result}</b></td></tr>'
+            f'<td class="do">{cell(line["changed"])}</td><td class="{"old" if still else "new"}"><b>{result(still)}</b></td></tr>'
         )
     differs = [
         f'<tr><td class="n">{n}</td><th>{cell(a)}</th><td class="new">{cell(b)}</td><td class="old">{cell(c)}</td><td>{cell(d)}</td></tr>'
@@ -1062,31 +1106,36 @@ def final_page(final, rows):
     ]
     repairs = final["repairs"]
     heads = ("", "Topic", "Before", "The checklist wants", "What we changed", "Result")
-    work = [one for one in final["work"] if any(rows[point]["status"] in ("fail", "open") for point in one["points"])]
+    why = []
+    for group in final["reasons"]:
+        lines = [f"<tr><th>{cell(topic_of.get(one['point'], ''))}</th><td>{one['point']}</td><td>{cell(one['why'])}</td></tr>" for one in group["points"]]
+        why += [f"<h3>{cell(group['name'])}: {many(group['points'])}</h3>", *table(("Topic", "Point", "Why"), lines)]
     parts = waiting_parts()
     asked = [*final["decide"], *final["people"]]
     answered = [f'<tr><td class="n">{n}</td><th>{cell(one[0])}</th><td>{cell(final["answers"][str(n)])}</td></tr>' for n, one in enumerate(asked, 1) if str(n) in final["answers"]]
     out = [
-        "<!DOCTYPE html>", '<html lang="en">', "<head>", '<meta charset="utf-8">', '<meta name="viewport" content="width=device-width, initial-scale=1">',
-        f"<title>{cell(final['title'])}</title>", f"<style>{LAST_STYLE}\n{FINAL_STYLE}</style>", "</head>", "<body>", f"<h1>{cell(final['title'])}</h1>",
+        f"<h1>{cell(final['title'])}</h1>",
         '<div class="four">' + "".join(f"<p><b>{number}</b> {cell(name)}</p>" for number, name in numbers) + "</div>",
+        *([f"<h2>{many(group_of)} not good, each with its reason</h2>", "<p>A point on hold is not a good point. No number of good points changes by this list.</p>", *why] if why else []),
         *(["<h2>Different from what you approved</h2>", *table(("", "Topic", "You approved", "What we did", "Why"), differs)] if differs else []),
-        "<h2>What we changed</h2>", f"<p>{left[:repairs].count(0)} of {repairs} repairs are finished.</p>",
+        "<h2>What we changed</h2>", f"<p>{left[:repairs].count([])} of {repairs} repairs are finished.</p>",
         *table(heads, made[:repairs]),
         *([f"<h2>{cell(final['apart'])}</h2>", *table(heads, made[repairs:])] if made[repairs:] else []),
         *questions("What you decide", final["decide"], 1),
         *questions("What needs other people or money", final["people"], len(final["decide"]) + 1),
         *(["<h2>What you decided</h2>", *table(("", "Topic", "Your answer"), answered)] if answered else []),
-        "<h2>What stays open, no question for you</h2>", *table(("Topic", "Why"), [f"<tr><th>{cell(a)}</th><td>{cell(b)}</td></tr>" for a, b in final["stays"]]),
+        "<h2>What else you should know, no question for you</h2>", *table(("Topic", "Why"), [f"<tr><th>{cell(a)}</th><td>{cell(b)}</td></tr>" for a, b in final["stays"]]),
     ]
-    if work:
-        out.append("<h2>Still in work, no question for you</h2>")
-        out += table(("", "Topic", "Why"), [f'<tr><td class="n">{one["line"]}</td><th>{cell(final["lines"][one["line"] - 1]["topic"])}</th><td>{cell(one["why"])}</td></tr>' for one in work])
     if parts:
         out.append(f"<h2>The list of the {len(parts)} parts (number {final['parts_at']})</h2>")
         out += table(("", "Part", "What it does for us", "Where"), [f'<tr><td class="n">{n}</td><th>{cell(name)}</th><td>{cell(job)}</td><td>{where}</td></tr>' for n, (name, job, where) in enumerate(parts, 1)])
         out.append(f"<p>{cell(final['parts_note'])}</p>")
-    return "\n".join([*out, "</body>", "</html>", ""])
+    phone = "\n".join(f'{where}{{content:"{name}"}}' for where, name in labels.items())
+    head = [
+        "<!DOCTYPE html>", '<html lang="en">', "<head>", '<meta charset="utf-8">', '<meta name="viewport" content="width=device-width, initial-scale=1">',
+        f"<title>{cell(final['title'])}</title>", f"<style>{LAST_STYLE}\n{FINAL_STYLE}\n@media (max-width:44rem){{\n{PHONE_STYLE}\n{phone}\n}}</style>", "</head>", "<body>",
+    ]
+    return "\n".join([*head, *out, "</body>", "</html>", ""])
 
 
 def is_corrected(row):
