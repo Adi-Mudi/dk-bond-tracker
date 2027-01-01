@@ -63,6 +63,45 @@ void main() {
     expect(line['fingerprint'], matches(RegExp(r'^[0-9a-f]{12}$')));
   });
 
+  test('PG-19 a text of 200,000 letters is masked at once', () {
+    final long = 'x' * 200000;
+    for (final text in [long, '$long me@home.in', 'me@home.in $long']) {
+      final clock = Stopwatch()..start();
+      final message = ShellLog.maskMessage(text);
+      final trace = ShellLog.maskTrace(text);
+      expect(clock.elapsed, lessThan(const Duration(seconds: 2)));
+      expect(message.length, lessThanOrEqualTo(500));
+      expect(message + trace, isNot(contains('home.in')));
+    }
+  });
+
+  test('PG-19 a name of more than 64 letters leaves nothing in the log', () {
+    for (final length in [1, 63, 64, 65, 66, 128, 129, 400]) {
+      final name = 'first.last+${'n' * length}';
+      for (final (text, stays) in [
+        ('of $name@home.in now', 'of *** now'),
+        ('of me@home.in,$name@home.in now', 'of ***,*** now'),
+        ('of me@home.in-$name@home.in now', 'of ****** now'),
+        // No address: nothing is private, so the text stays.
+        ('of $name now', 'of $name now'),
+        ('of $name@ now', 'of $name@ now'),
+      ]) {
+        expect(ShellLog.maskTrace(text), stays);
+        expect(ShellLog.maskMessage(text), stays);
+      }
+    }
+  });
+
+  test('PG-19 beside a long text the other private values go too', () {
+    final long = 'n' * 100;
+    expect(
+      ShellLog.maskTrace(
+        '$long-INE002A08427-$long ya29.$long 1//$long 1//$long.a@home.in',
+      ),
+      '$long-***-$long *** *** 1//***',
+    );
+  });
+
   test('the mark of a fault does not depend on the line number', () {
     String mark(String place) => ShellLog.fingerprint(
       'StateError',

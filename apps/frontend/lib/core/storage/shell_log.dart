@@ -19,10 +19,15 @@ class ShellLog {
   static const _stackLimit = 8000;
   static const _severity = {'DEBUG': 5, 'INFO': 9, 'WARNING': 13, 'ERROR': 17};
 
-  /// The same masks as the engine (shared/logging).
+  /// The same masks as the engine (shared/logging). The part before the @ has
+  /// at most 64 letters (RFC 5321): without an end a long text takes minutes.
   static final _masks = RegExp(
-    r'\b[A-Z]{2}[A-Z0-9]{9}[0-9]\b|[\w.+-]+@[\w-]+\.[\w.]+|ya29\.[\w-]+|1//[\w-]+',
+    r'\b[A-Z]{2}[A-Z0-9]{9}[0-9]\b|[\w.+-]{1,64}@[\w-]+\.[\w.]+|ya29\.[\w-]+|1//[\w-]+',
   );
+
+  /// A whole word, with the rest of the address if it is one. Each letter is
+  /// read once, so a name longer than 64 letters leaves nothing and costs no time.
+  static final _words = RegExp(r'[\w.+-]+(@[\w-]+\.[\w.]+)?');
   static final _numbers = RegExp(r'\d[\d,.]*\d');
 
   final DateTime Function() _clock;
@@ -35,15 +40,17 @@ class ShellLog {
 
   /// Hides private values first and cuts afterwards, so that no half of a value can stay.
   static String mask(String text, int limit) {
-    final safe = text.replaceAll(_masks, '***');
+    final safe = _hide(text);
     return safe.length > limit ? safe.substring(0, limit) : safe;
   }
 
+  static String _hide(String text) => text
+      .replaceAllMapped(_words, (one) => one[1] == null ? one[0]! : '***')
+      .replaceAll(_masks, '***');
+
   /// A message can repeat what the owner typed, so its numbers go too.
-  static String maskMessage(String text) => mask(
-    text.replaceAll(_masks, '***').replaceAll(_numbers, '#'),
-    _textLimit,
-  );
+  static String maskMessage(String text) =>
+      mask(_hide(text).replaceAll(_numbers, '#'), _textLimit);
 
   static String maskTrace(String text) => mask(text, _stackLimit);
 
