@@ -2,7 +2,7 @@
 (tools/db-physical/p3_workload.py, random.seed(1), so the data is the same on every run), runs
 EXPLAIN QUERY PLAN for every designed repository query and writes design/backend/data-access/query-index-map.json.
 Timings are machine-dependent and are kept in the DB lane's P8 record, not here; plans are deterministic for
-one SQLite version; --check compares everything except the SQLite version of this computer.
+one SQLite version; --check compares everything except the SQLite version of this computer and the day in the head.
     python3 -B tools/be-design/gen_query_index_map.py          # write
     python3 -B tools/be-design/gen_query_index_map.py --check  # fresh | stale
 """
@@ -171,7 +171,9 @@ if "--check" in argv:   # --check FILE compares another copy, for the test
     old = json.load(open(file, encoding="utf-8")) if os.path.exists(file) else {"queries": []}
     before = {r["id"]: alike(r) for r in old["queries"]}
     other = [r["id"] for r in rows if before.get(r["id"]) != alike(r)]
-    same = not other and old | {"sqlite": "", "queries": len(before)} == doc | {"sqlite": "", "queries": len(rows)}
+    # another SQLite always gets the day of today from headed(); the day must stand there, but which one it is says nothing
+    day = {"updatedOn": bool(old.get("updatedOn"))}
+    same = not other and old | day | {"sqlite": "", "queries": len(before)} == doc | {"updatedOn": True, "sqlite": "", "queries": len(rows)}
     print("fresh" if same else f"stale (SQLite {sqlite3.sqlite_version}, rows: {', '.join(other) or 'the head'})", "| unexplained full scans:", len(bad))
     for r in rows:
         if r["id"] in other[:3]:

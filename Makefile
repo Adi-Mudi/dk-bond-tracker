@@ -62,7 +62,7 @@ format:  ## write the standard code format
 	$(PY) config/scripts/gen_api_client.py
 	$(PY) config/scripts/gen_request_checks.py
 check:   ## records, locks, versions and folders
-	$(PY) tools/versioning/check_versions.py --base origin/feat
+	PYTHON=$(VENV)/bin/python bash config/scripts/check_branch_versions.sh origin/feat
 	$(PY) tools/versioning/check_locks.py
 	$(PY) tools/stack/check_stack.py --lock
 	$(PY) tools/stack/check_library_changes.py

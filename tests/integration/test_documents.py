@@ -316,6 +316,7 @@ def test_the_daily_job_opens_the_addresses_and_no_pull_request_does():
 @pytest.mark.parametrize(("old", "new", "code"), [
     ("LAST TERM OF ORDER BY", "RIGHT PART OF ORDER BY", 0), ('"sqlite": "', '"sqlite": "0', 0),
     ("USING INDEX ix_issuer_company_normalised_name", "USING INDEX ix_other", 1), ("USE TEMP B-TREE FOR ORDER BY", "", 1), ("heavy 10-year load", "small load", 1),
+    ('"updatedOn": "20', '"updatedOn": "19', 0), ('"updatedOn": "', '"updated": "', 1), ("WHERE isin = :isin", "WHERE isin <> :isin", 1),
 ])
 def test_only_the_words_of_another_sqlite_are_no_difference(tmp_path, old, new, code):
     words = (ROOT / "design/backend/data-access/query-index-map.json").read_text(encoding="utf-8")
@@ -323,3 +324,13 @@ def test_only_the_words_of_another_sqlite_are_no_difference(tmp_path, old, new, 
     (tmp_path / "map.json").write_text(words.replace(old, new), encoding="utf-8")
     done = subprocess.run([sys.executable, "-B", "tools/be-design/gen_query_index_map.py", "--check", str(tmp_path / "map.json")], cwd=ROOT, capture_output=True, text=True, check=False)
     assert done.returncode == code, done.stdout
+
+
+@pytest.mark.parametrize(("old", "new", "code"), [("", "", 0), ("WHERE isin = :isin", "WHERE isin <> :isin", 1), ("heavy 10-year load", "small load", 1)])
+def test_another_sqlite_on_a_later_day_is_no_difference_but_a_changed_query_is(tmp_path, old, new, code):
+    words = (ROOT / "design/backend/data-access/query-index-map.json").read_text(encoding="utf-8")
+    assert old in words
+    (tmp_path / "map.json").write_text(words.replace(old, new) if old else words, encoding="utf-8")
+    other = "import runpy, sqlite3, sys; sqlite3.sqlite_version = '0.0.0'; sys.argv = sys.argv[1:]; runpy.run_path(sys.argv[0], run_name='__main__')"
+    done = subprocess.run([sys.executable, "-B", "-c", other, "tools/be-design/gen_query_index_map.py", "--check", str(tmp_path / "map.json")], cwd=ROOT, capture_output=True, text=True, check=False)
+    assert (done.returncode, "stale (SQLite 0.0.0" in done.stdout) == (code, bool(code)), done.stdout + done.stderr
