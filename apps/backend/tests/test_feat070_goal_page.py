@@ -1,12 +1,12 @@
 """The page of a goal, Archive and its Undo, in the running engine (FEAT-070, slice 5 of Portfolio and Goals)."""
 
 import sqlite3
-import time
 
 import pytest
 from backend.src.features.goals import repository
 from backend.src.shared.db import answers
 from goals_help import GOALS, Goals, at_once, fill
+from openings import openings
 from watchlist_help import money, tap
 
 BONDS = ("holding", "monthly_payment", "bond_position")
@@ -210,15 +210,13 @@ def test_FEAT070_TC28_archive_and_undo_never_change_a_bond(goals):
 def test_FEAT070_TC26_732_months_with_1000_bonds_within_a_second(goals, measured):
     row = goals.put("Long", "2000-01-01", "2060-12-31", 1)
     fill(goals, [row], 1_000)
-    took = []
-    for _ in range(100):
-        start = time.perf_counter()
-        answer = goals.engine.app.test_client().get(f"/goals/{row}", headers=goals.engine.nonce)
-        took.append(time.perf_counter() - start)
     detail = goals.one(row).json  # this one is compared with the contract, which takes its own time
-    assert answer.json == detail
+
+    def check(answer):
+        assert answer.json == detail
+
+    took = openings(lambda: goals.engine.app.test_client().get(f"/goals/{row}", headers=goals.engine.nonce), check)
     assert (len(detail["months"]), len(detail["linkedBonds"])) == (732, 500)  # the contract shows at most 500 bonds
     assert rupees(detail["goal"], "savedAmount") == (1_000 * (1_000 + 24 * 9),)  # and every bond counts
-    took.sort()
     measured(f"getGoalDetail, 732 months, 1,000 bonds, 24,000 payments: {took[94] * 1000:.0f} ms for 95 of 100")
     assert took[94] < 1

@@ -8,6 +8,7 @@ import pytest
 from backend.src.features.portfolio.bond_schemas import held_page_body
 from backend.src.features.portfolio.service import PortfolioService
 from backend.src.features.sync.market import Market
+from openings import openings
 from portfolio_engine import hold, isin_of, pay, portfolio
 from portfolio_help import BOUGHT, plan, saved_as_planned
 from speed_engine import OF_THE_BOND, copy_rows, rank, rows_of
@@ -64,17 +65,22 @@ def test_FEAT088_TC57_the_list_of_1000_bonds(engine):
     database = engine.phone.database
     service = PortfolioService(database, lambda *_: None, Market(database), lambda *_: None)
 
-    def work(_):
+    def work():
         with database.read() as conn:
             page = service.held_page(conn, {"limit": 1000})
-        assert len(held_page_body(page, "monthsLeft", {})["items"]) == BONDS
+        return held_page_body(page, "monthsLeft", {})["items"]
 
-    assert rank(times(work), 95) < LIMIT_S
+    def check(items):
+        assert len(items) == BONDS
+
+    assert rank(openings(work, check), 95) < LIMIT_S
 
 
 def test_FEAT095_TC16_the_table_of_1000_bonds(engine):
-    assert len(quietly(engine, "/portfolio/cashflow")["rows"]) == BONDS
-    assert rank(times(lambda _: quietly(engine, "/portfolio/cashflow")), 95) < LIMIT_S
+    def check(table):
+        assert len(table["rows"]) == BONDS
+
+    assert rank(openings(lambda: quietly(engine, "/portfolio/cashflow"), check), 95) < LIMIT_S
 
 
 def test_FEAT098_TC35_100_payments_beside_1000_bonds(engine):

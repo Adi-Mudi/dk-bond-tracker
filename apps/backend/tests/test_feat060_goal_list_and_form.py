@@ -2,7 +2,6 @@
 
 import datetime as dt
 import sqlite3
-import time
 
 import pytest
 from backend.src.features.goals import repository
@@ -10,6 +9,7 @@ from backend.src.features.goals.service import open_goal
 from backend.src.shared.db import answers
 from backend.src.shared.errors import RuleViolated
 from goals_help import GOALS, NOON, Goals, at_once, fill, places, wanted
+from openings import openings
 from watchlist_help import money, tap
 
 CAR = wanted("Car", "2027-01-01", "2028-10-31", 50_000)
@@ -329,13 +329,12 @@ def test_FEAT060_TC40_making_and_changing_a_goal_never_changes_a_bond(goals):
 def test_FEAT060_TC38_100_goals_with_1000_bonds_within_a_second(goals, measured):
     rows = [goals.put(f"Goal {n}", "2024-01-01", "2029-12-31", 1_000) for n in range(100)]
     fill(goals, rows, 1_000)
-    took = []
-    for _ in range(100):
-        start = time.perf_counter()
-        answer = goals.all(limit=1_000)
-        took.append(time.perf_counter() - start)
-    assert sum(one["savedAmount"]["amountMinor"] for one in answer.json["items"]) == 1_000 * (100_000 + 24 * 900)
-    took.sort()
+
+    def check(answer):
+        saved = sum(one["savedAmount"]["amountMinor"] for one in answer.json["items"])
+        assert saved == 1_000 * (100_000 + 24 * 900)
+
+    took = openings(lambda: goals.all(limit=1_000), check)
     measured(f"getGoals, 100 goals, 1,000 bonds, 24,000 payments: {took[94] * 1000:.0f} ms for 95 of 100")
     assert took[94] < 1
 
