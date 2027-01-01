@@ -3,7 +3,7 @@
  "kind": "global_rtm",
  "title": "DK Bond Tracker — Global RTM (single traceability matrix)",
  "version": "1.8.0",
- "versionStage": "dev.10",
+ "versionStage": "dev.11",
  "versionNote": "portfolio-and-goals-page",
  "owner": "Claude (tech lead)",
  "updatedOn": "2027-01-01",
@@ -12,14 +12,14 @@
  "source": "docs/planning/dk_bond_tracker_global_prd_20261130.json (computed trace from test_bindings)",
  "derived_from": "Developer Q4: single global RTM after consolidation (2026-11-30); ISO/IEC/IEEE 29148 computed traceability — requirement ↔ test_case with area routing",
  "totals": {
-  "rows": 364,
+  "rows": 392,
   "areas": 12,
-  "requirements": 364,
-  "test_cases": 364,
-  "bindings": 364,
-  "covered_requirements": 364,
+  "requirements": 392,
+  "test_cases": 392,
+  "bindings": 392,
+  "covered_requirements": 392,
   "uncovered_requirements": 0,
-  "covered": 364,
+  "covered": 392,
   "uncovered": 0,
   "superseded": 4,
   "on_hold": 4
@@ -980,6 +980,20 @@
    ]
   },
   {
+   "requirement_id": "WL-D12",
+   "area": "Watchlist",
+   "requirement_text": "The Watchlist SHALL use the same signs as the Portfolio: the payout cycle in orange on each row and in Details, the sign that copies company name and ISIN beside each company name (PF-A7), and a rating that an agency lowered in red in Details. The card of an ended bond SHALL be grey and SHALL tell the day it ended.",
+   "test_case_id": "TC-WL-D12",
+   "covers": "full",
+   "acceptance_count": 3,
+   "phase": "MVP",
+   "status": "accepted",
+   "contract_items": [
+    "getBonds",
+    "getWatchDetail"
+   ]
+  },
+  {
    "requirement_id": "WL-E1",
    "area": "Watchlist",
    "requirement_text": "Move to Portfolio SHALL capture Purchased Quantity (a whole number from 1 to 1,00,00,000), Invested Amount (more than 0, at most 2 decimals, at most ₹1,05,000 for one company), Purchase Date (not in the future) and Demat / Broker Ref (at most 60 characters); all four are needed. An amount above the maximum SHALL NOT be typed. Broker names SHALL be offered after the first letter, and an empty box SHALL offer the broker of the Watchlist. Interest Credit Day and the link to a goal stay optional.",
@@ -1024,6 +1038,72 @@
    "test_case_id": "TC-WL-E4",
    "covers": "full",
    "acceptance_count": 2,
+   "phase": "MVP",
+   "status": "accepted",
+   "contract_items": [
+    "moveBond"
+   ]
+  },
+  {
+   "requirement_id": "WL-E5",
+   "area": "Watchlist",
+   "requirement_text": "The Move form SHALL check every box when the owner leaves it and again at Move to Portfolio. With a wrong or an empty needed box it SHALL ask nothing and write nothing; a list on top SHALL count and name these boxes, and a tap on a name SHALL lead to the box. The typed values SHALL stay until the move succeeds, also after Cancel.",
+   "test_case_id": "TC-WL-E5",
+   "covers": "full",
+   "acceptance_count": 3,
+   "phase": "MVP",
+   "status": "accepted",
+   "contract_items": [
+    "moveBond"
+   ]
+  },
+  {
+   "requirement_id": "WL-E6",
+   "area": "Watchlist",
+   "requirement_text": "Move SHALL show the Interest Credit Day that counts (DBC-34) only for reading, with a pencil to enter another day from 1 to 31; without a change this day SHALL stay. The box is optional.",
+   "test_case_id": "TC-WL-E6",
+   "covers": "full",
+   "acceptance_count": 3,
+   "phase": "MVP",
+   "status": "accepted",
+   "contract_items": [
+    "moveBond"
+   ]
+  },
+  {
+   "requirement_id": "WL-E7",
+   "area": "Watchlist",
+   "requirement_text": "A bond that has ended MAY be moved when it was bought before its end date. A purchase date on or after the end date SHALL be refused.",
+   "test_case_id": "TC-WL-E7",
+   "covers": "full",
+   "acceptance_count": 2,
+   "phase": "MVP",
+   "status": "accepted",
+   "contract_items": [
+    "moveBond"
+   ]
+  },
+  {
+   "requirement_id": "WL-E8",
+   "area": "Watchlist",
+   "requirement_text": "When payouts are planned after the purchase date and before today, Move SHALL list each of them with its day and the expected amount after TDS, all ticked. The owner MAY change an amount, take ticks away, or tap \"Not for me\" on the first payout. The move SHALL save the holding and every ticked payout together, with the payout day as credit date, the remark Other and the note \"Entered at the move\"; an unticked payout stays Due.",
+   "test_case_id": "TC-WL-E8",
+   "covers": "full",
+   "acceptance_count": 5,
+   "phase": "MVP",
+   "status": "accepted",
+   "contract_items": [
+    "moveBond",
+    "createPayment"
+   ]
+  },
+  {
+   "requirement_id": "WL-E9",
+   "area": "Watchlist",
+   "requirement_text": "After a successful move the Portfolio SHALL open with \"Moved to Portfolio\", and the company SHALL leave the Watchlist with all its broker rows. When the move fails, nothing SHALL be written, the typed values SHALL stay, and a strip SHALL offer Try again and Dismiss.",
+   "test_case_id": "TC-WL-E9",
+   "covers": "full",
+   "acceptance_count": 3,
    "phase": "MVP",
    "status": "accepted",
    "contract_items": [
@@ -1363,6 +1443,70 @@
    ]
   },
   {
+   "requirement_id": "PF-A5",
+   "area": "Portfolio",
+   "requirement_text": "The Portfolio SHALL have a filter by State, Payment, Payout, Broker, Rating and Goal, and an own search for company, ISIN, broker or goal. More than one value MAY be chosen at once: values of one group add bonds, different groups narrow them. Both SHALL work on Holdings and on Payout Details. Sort SHALL show as COMING SOON.",
+   "test_case_id": "TC-PF-A5",
+   "covers": "full",
+   "acceptance_count": 4,
+   "phase": "MVP",
+   "status": "accepted",
+   "contract_items": [
+    "getBonds"
+   ]
+  },
+  {
+   "requirement_id": "PF-A6",
+   "area": "Portfolio",
+   "requirement_text": "Hide amounts SHALL cover every amount in rupees on the pages of Move, Portfolio and Goals with ₹ ••••, in sheets too. A typed amount SHALL be covered until its box is tapped. Only the question before Save payment SHALL show the amount it will save.",
+   "test_case_id": "TC-PF-A6",
+   "covers": "full",
+   "acceptance_count": 2,
+   "phase": "MVP",
+   "status": "accepted",
+   "contract_items": [
+    "getPrefs",
+    "updatePrefs"
+   ]
+  },
+  {
+   "requirement_id": "PF-A7",
+   "area": "Portfolio",
+   "requirement_text": "Every company name on the pages of Move, Portfolio and Goals SHALL have a sign that copies name and ISIN together, and every ISIN one that copies only the ISIN, from the one shared part of the app (WL-C39). A tap on a copy sign SHALL NOT open the card under it.",
+   "test_case_id": "TC-PF-A7",
+   "covers": "full",
+   "acceptance_count": 2,
+   "phase": "MVP",
+   "status": "accepted",
+   "contract_items": "none — presentation/layout only (design/backend/inputs/coverage.json: no-backend)"
+  },
+  {
+   "requirement_id": "PF-A8",
+   "area": "Portfolio",
+   "requirement_text": "Holdings, Payout Details and a bond SHALL have their own loading and error state, and Holdings and Payout Details an empty one: grey shapes of the page while loading, \"No holdings in your portfolio yet\" with the way to the Watchlist when empty, and \"Could not load your portfolio\" with Try again in an error. No number SHALL show while loading or in an error.",
+   "test_case_id": "TC-PF-A8",
+   "covers": "full",
+   "acceptance_count": 3,
+   "phase": "MVP",
+   "status": "accepted",
+   "contract_items": [
+    "getBonds",
+    "getCashflowMatrix",
+    "getBondDetail"
+   ]
+  },
+  {
+   "requirement_id": "PF-A9",
+   "area": "Portfolio",
+   "requirement_text": "The Portfolio tab SHALL open the page the owner left, at its old place, with its pane; a second tap on the active tab SHALL open its first page.",
+   "test_case_id": "TC-PF-A9",
+   "covers": "full",
+   "acceptance_count": 2,
+   "phase": "MVP",
+   "status": "accepted",
+   "contract_items": "none — presentation/layout only (design/backend/inputs/coverage.json: no-backend)"
+  },
+  {
    "requirement_id": "PF-H1",
    "area": "Portfolio",
    "requirement_text": "The Holdings pane SHALL show the filter chips All Holdings, Danger, On-going and Maturing / Matured, each with its live number, and a \"Showing X of N\" caption that follows the active chip, the filter and the page search.",
@@ -1450,6 +1594,20 @@
    "contract_items": "none — presentation/layout only (design/backend/inputs/coverage.json: no-backend)"
   },
   {
+   "requirement_id": "PF-H8",
+   "area": "Portfolio",
+   "requirement_text": "The state of a holding SHALL be the first that fits: Matured (a maturity or an early exit is saved), Danger (a payout is Due, or an agency lowered the rating since the purchase), Maturing (90 days or less to the end date), On-going (everything else). A missed payout SHALL be named before a lowered rating. The list SHALL show Danger, Maturing, On-going, Matured in this order.",
+   "test_case_id": "TC-PF-H8",
+   "covers": "full",
+   "acceptance_count": 4,
+   "phase": "MVP",
+   "status": "accepted",
+   "contract_items": [
+    "getBonds",
+    "getBondDetail"
+   ]
+  },
+  {
    "requirement_id": "PF-P1",
    "area": "Portfolio",
    "requirement_text": "The Cashflow Matrix SHALL render issuer / ISIN rows against month columns with a CY year selector. The years SHALL reach from the earliest purchase (at the latest 2024) to the last planned payout (at least 2030).",
@@ -1514,6 +1672,33 @@
    "contract_items": "none — presentation/layout only (design/backend/inputs/coverage.json: no-backend)"
   },
   {
+   "requirement_id": "PF-P6",
+   "area": "Portfolio",
+   "requirement_text": "Months before the purchase and after the end of a bond SHALL be dim and empty. The month of the purchase SHALL read \"Bought\" with its day, and an owned month without a payout \"No payout\".",
+   "test_case_id": "TC-PF-P6",
+   "covers": "full",
+   "acceptance_count": 3,
+   "phase": "MVP",
+   "status": "accepted",
+   "contract_items": [
+    "getCashflowMatrix"
+   ]
+  },
+  {
+   "requirement_id": "PF-P7",
+   "area": "Portfolio",
+   "requirement_text": "The planned payouts SHALL be worked out from the purchase: interest of one cycle = quantity × face value × coupon ÷ 12 × months of the cycle; \"At maturity\" pays once for the whole time, counted as at least one year. The days SHALL be counted back from the end date with the Interest Credit Day, a short month uses its last day, and without a known credit day the first day of the month counts; the last payout is on the end date and brings the principal. Without an end date the days are counted from the start day, five years ahead. Only days after the purchase count, and the expected amount is the interest minus 10% TDS plus the principal. Nothing SHALL ever be saved as Paid by itself.",
+   "test_case_id": "TC-PF-P7",
+   "covers": "full",
+   "acceptance_count": 6,
+   "phase": "MVP",
+   "status": "accepted",
+   "contract_items": [
+    "getCashflowMatrix",
+    "getPayoutSchedule"
+   ]
+  },
+  {
    "requirement_id": "PF-D1",
    "area": "Portfolio",
    "requirement_text": "Bond Detail SHALL be pushed from a holdings row, from a row of the matrix or from a linked bond of a goal; back SHALL return to that page at its old place.",
@@ -1571,6 +1756,60 @@
    "test_case_id": "TC-PF-D5",
    "covers": "full",
    "acceptance_count": 4,
+   "phase": "MVP",
+   "status": "accepted",
+   "contract_items": [
+    "getBondDetail"
+   ]
+  },
+  {
+   "requirement_id": "PF-D6",
+   "area": "Portfolio",
+   "requirement_text": "A bond SHALL show its goal with Saved so far and the state of the goal; a tap opens the goal. A bond without a goal SHALL offer the open goals, and the app SHALL ask once — \"Link <bond> to <goal>? It cannot be changed later.\" — before it links. Without an open goal it SHALL lead to Goals.",
+   "test_case_id": "TC-PF-D6",
+   "covers": "full",
+   "acceptance_count": 3,
+   "phase": "MVP",
+   "status": "accepted",
+   "contract_items": [
+    "updateBond",
+    "getGoals"
+   ]
+  },
+  {
+   "requirement_id": "PF-D7",
+   "area": "Portfolio",
+   "requirement_text": "A bond that is not finished SHALL show the interest the owner will get: one payout before TDS, its TDS and after TDS, and for the next 12 months the number of payouts and the interest after TDS. Principal SHALL NOT be counted; one sentence SHALL say when it comes back.",
+   "test_case_id": "TC-PF-D7",
+   "covers": "full",
+   "acceptance_count": 3,
+   "phase": "MVP",
+   "status": "accepted",
+   "contract_items": [
+    "getBondDetail",
+    "getPayoutSchedule"
+   ]
+  },
+  {
+   "requirement_id": "PF-D8",
+   "area": "Portfolio",
+   "requirement_text": "A bond SHALL show the owner's purchase only for reading: Purchased Quantity, Invested Amount, Purchase Date and Demat / Broker Ref, and the broker of the Watchlist when it is another one.",
+   "test_case_id": "TC-PF-D8",
+   "covers": "full",
+   "acceptance_count": 2,
+   "phase": "MVP",
+   "status": "accepted",
+   "contract_items": [
+    "getBondDetail"
+   ]
+  },
+  {
+   "requirement_id": "PF-D9",
+   "area": "Portfolio",
+   "requirement_text": "XIRR SHALL be the yearly return worked out from the invested amount on the purchase date and every saved amount on its credit date; for a bond that is not finished the invested amount SHALL count as coming back today. Without a saved payment it SHALL show a dash.",
+   "test_case_id": "TC-PF-D9",
+   "covers": "full",
+   "acceptance_count": 3,
    "phase": "MVP",
    "status": "accepted",
    "contract_items": [
@@ -1674,10 +1913,10 @@
   {
    "requirement_id": "PF-E8",
    "area": "Portfolio",
-   "requirement_text": "Save payment SHALL first ask once — \"Save ₹ <amount> for <month>? It cannot be changed later.\" with Save payment and Go back — and only on Save payment persist the payment once (submit lock) and close the sheet; Go back returns to the sheet and Cancel closes it, both without writing (a saved payment is never changed, DBC-24).",
+   "requirement_text": "Save payment SHALL first ask once — \"Save ₹ <amount> for <month>? It cannot be changed later.\" with Save payment and Go back — and only on Save payment persist the payment once (submit lock) and close the sheet; Go back returns to the sheet and Cancel closes it, both without writing, and the typed values stay for this payment (a saved payment is never changed, DBC-24).",
    "test_case_id": "TC-PF-E8",
    "covers": "full",
-   "acceptance_count": 2,
+   "acceptance_count": 5,
    "phase": "MVP",
    "status": "accepted",
    "contract_items": [
@@ -1707,6 +1946,75 @@
    "phase": "v1.1",
    "status": "accepted",
    "contract_items": "none in version 1 — a correction needs a contract and database change when it is built"
+  },
+  {
+   "requirement_id": "PF-E11",
+   "area": "Portfolio",
+   "requirement_text": "The first payout after the purchase SHALL offer \"Not for me, the seller got it\" while it is Due. The app SHALL ask once; then the payout counts ₹ 0, is no longer Due, and cannot be changed later. No other payout SHALL offer it.",
+   "test_case_id": "TC-PF-E11",
+   "covers": "full",
+   "acceptance_count": 3,
+   "phase": "MVP",
+   "status": "accepted",
+   "contract_items": [
+    "createPayment",
+    "updatePayment"
+   ]
+  },
+  {
+   "requirement_id": "PF-E12",
+   "area": "Portfolio",
+   "requirement_text": "A Scheduled payout SHALL open as Expected payout with interest before TDS, TDS, principal and the amount after TDS, and with \"I already got this payment\" and \"The bond ended early\". A month without a payout SHALL open \"No payout in <month>\" with how often the bond pays, the next payout and, when a payout is Due, a button to enter it.",
+   "test_case_id": "TC-PF-E12",
+   "covers": "full",
+   "acceptance_count": 3,
+   "phase": "MVP",
+   "status": "accepted",
+   "contract_items": [
+    "getBondDetail",
+    "getPayoutSchedule"
+   ]
+  },
+  {
+   "requirement_id": "PF-E13",
+   "area": "Portfolio",
+   "requirement_text": "A payment SHALL be refused when its principal is more than the principal of the bond, when the amount is smaller than the interest or the principal of its type, or when Interest + Principal holds no principal. Principal in a month that pays only interest SHALL give a warning and can be saved.",
+   "test_case_id": "TC-PF-E13",
+   "covers": "full",
+   "acceptance_count": 4,
+   "phase": "MVP",
+   "status": "accepted",
+   "contract_items": [
+    "createPayment",
+    "updatePayment"
+   ]
+  },
+  {
+   "requirement_id": "PF-E14",
+   "area": "Portfolio",
+   "requirement_text": "A saved early exit SHALL finish the bond: its state is Matured, its later planned payouts go away (DBC-38), and the company is free for a new bond. An earlier payout that is Due SHALL stay Due until the owner enters it. The proceeds SHALL count as Received, not as interest.",
+   "test_case_id": "TC-PF-E14",
+   "covers": "full",
+   "acceptance_count": 3,
+   "phase": "MVP",
+   "status": "accepted",
+   "contract_items": [
+    "updatePayment",
+    "getBondDetail"
+   ]
+  },
+  {
+   "requirement_id": "PF-E15",
+   "area": "Portfolio",
+   "requirement_text": "A saved payment SHALL open only for reading, with amount, type, interest, TDS, principal, total, credit date, remarks and note, and \"Correct a payment\" SHALL show as COMING SOON (PF-E10).",
+   "test_case_id": "TC-PF-E15",
+   "covers": "full",
+   "acceptance_count": 2,
+   "phase": "MVP",
+   "status": "accepted",
+   "contract_items": [
+    "getPayments"
+   ]
   },
   {
    "requirement_id": "PF-X1",
@@ -3489,12 +3797,80 @@
    ]
   },
   {
+   "requirement_id": "GL-37",
+   "area": "Goals",
+   "requirement_text": "A month SHALL be missed when it is over and invested plus returns are below the monthly amount. Months before the month in which the goal was made SHALL never be missed; the app SHALL keep the day the goal was made.",
+   "test_case_id": "TC-GL-37",
+   "covers": "full",
+   "acceptance_count": 2,
+   "phase": "MVP",
+   "status": "accepted",
+   "contract_items": [
+    "getGoals",
+    "getGoalDetail"
+   ]
+  },
+  {
+   "requirement_id": "GL-38",
+   "area": "Goals",
+   "requirement_text": "Saved so far SHALL be the invested amounts plus the interest received of the linked bonds. Principal that comes back and the proceeds of an early exit SHALL NOT be counted again. A month is completed when its invested plus returns reach the monthly amount.",
+   "test_case_id": "TC-GL-38",
+   "covers": "full",
+   "acceptance_count": 2,
+   "phase": "MVP",
+   "status": "accepted",
+   "contract_items": [
+    "getGoals",
+    "getGoalDetail"
+   ]
+  },
+  {
+   "requirement_id": "GL-39",
+   "area": "Goals",
+   "requirement_text": "The Month by month table SHALL hold what was invested and received before the first and after the last month of the goal in the rows \"Before <month>\" and \"After <month>\", only when there is such money. Long stretches of months SHALL fold into one line \"N more months\", which a tap opens.",
+   "test_case_id": "TC-GL-39",
+   "covers": "full",
+   "acceptance_count": 2,
+   "phase": "MVP",
+   "status": "accepted",
+   "contract_items": [
+    "getGoalDetail"
+   ]
+  },
+  {
+   "requirement_id": "GL-40",
+   "area": "Goals",
+   "requirement_text": "Archive goal SHALL happen at once and SHALL show \"Goal archived\" with Undo for 10 seconds. Undo SHALL bring the goal back unchanged; after that it stays archived. Linked bonds SHALL keep the goal. A goal is never deleted.",
+   "test_case_id": "TC-GL-40",
+   "covers": "full",
+   "acceptance_count": 3,
+   "phase": "MVP",
+   "status": "accepted",
+   "contract_items": [
+    "archiveGoal"
+   ]
+  },
+  {
+   "requirement_id": "GL-41",
+   "area": "Goals",
+   "requirement_text": "A goal with the same name and the same start and end month as another goal SHALL be refused; capital and small letters and blanks at the ends make no difference. The same name with other months is allowed.",
+   "test_case_id": "TC-GL-41",
+   "covers": "full",
+   "acceptance_count": 2,
+   "phase": "MVP",
+   "status": "accepted",
+   "contract_items": [
+    "createGoal",
+    "updateGoal"
+   ]
+  },
+  {
    "requirement_id": "GL-X1",
    "area": "Goals",
-   "requirement_text": "Invested/returns/linked data SHALL come from repository queries over portfolio data; query failure SHALL keep last-known values with an error strip.",
+   "requirement_text": "Invested/returns/linked data SHALL come from repository queries over portfolio data; when they cannot be read, an error strip with Try again SHALL take the place of the goals, and no old or partial amount SHALL show.",
    "test_case_id": "TC-GL-X1",
    "covers": "full",
-   "acceptance_count": 1,
+   "acceptance_count": 2,
    "phase": "MVP",
    "status": "accepted",
    "contract_items": [
@@ -4809,6 +5185,10 @@
   {
    "date": "2027-01-01",
    "note": "FE-D-55, the locked page of Move to Portfolio, Portfolio and Goals. Changed: WL-E1, WL-E2, WL-E3, WL-E4, PF-A2, PF-A3, PF-H1, PF-H2, PF-H3, PF-H7, PF-P1, PF-P2, PF-P3, PF-P4, PF-P5, PF-D1, PF-D2, PF-D3, PF-D4, PF-D5, PF-E1, PF-E2, PF-E4, PF-E5, PF-E6, PF-E7, PF-E9, GL-01, GL-02, GL-06, GL-07, GL-08, GL-09, GL-11, GL-34, GL-36, GL-13, GL-17, GL-23, GL-29, GL-18, GL-19, GL-30, GL-22, GL-32, GL-28, GL-26, GL-31, GL-X4, GL-X6."
+  },
+  {
+   "date": "2027-01-01",
+   "note": "FE-D-55, what the locked page shows and no requirement said. New: WL-D12, WL-E5, WL-E6, WL-E7, WL-E8, WL-E9, PF-A5, PF-A6, PF-A7, PF-A8, PF-A9, PF-H8, PF-P6, PF-P7, PF-D6, PF-D7, PF-D8, PF-D9, PF-E11, PF-E12, PF-E13, PF-E14, PF-E15, GL-37, GL-38, GL-39, GL-40, GL-41. Changed: PF-E8, GL-X1."
   }
  ],
  "traceability_note": "contract_items (2026-12-17, contract checklist S11-L2-4.1): each requirement links to its contract operations — from design/backend/inputs/coverage.json for screen requirements and design/db/coverage/business-rules.json for core data rules (DBC-*)."
