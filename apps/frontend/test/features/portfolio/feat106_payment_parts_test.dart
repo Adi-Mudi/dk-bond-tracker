@@ -1,0 +1,197 @@
+import 'package:app/features/portfolio/domain/entities/payment.dart';
+import 'package:app/features/portfolio/domain/usecases/payment_parts.dart';
+import 'package:app/features/portfolio/domain/usecases/typed_amount.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+import 'portfolio_examples.dart';
+
+void main() {
+  late PaymentMonth december;
+  late PaymentMonth last;
+  setUp(() async {
+    final store = FakePortfolio();
+    december = await store.payment('h1', month(2026, 12));
+    last = await store.payment('h2', month(2027, 2));
+  });
+
+  group('FEAT106 a typed amount', () {
+    for (final (typed, minor) in [
+      ('720', 72000),
+      ('1,00,720.5', 10072050),
+      ('₹ 0.05', 5),
+      ('.5', 50),
+      ('007', 700),
+      ('', null),
+    ]) {
+      test('"$typed" is $minor paise', () {
+        expect(readAmount(typed), (minor: minor, problem: null));
+      });
+    }
+    for (final (typed, problem) in [
+      ('.', AmountProblem.notNumber),
+      ('-', AmountProblem.notNumber),
+      ('7a', AmountProblem.notNumber),
+      ('1.2.3', AmountProblem.notNumber),
+      ('0', AmountProblem.notAboveZero),
+      ('0.000', AmountProblem.notAboveZero),
+      ('-5', AmountProblem.notAboveZero),
+      ('1.505', AmountProblem.tooManyDecimals),
+      ('9999999999999', AmountProblem.tooLarge),
+    ]) {
+      test('"$typed" is refused: ${problem.name}', () {
+        expect(readAmount(typed), (minor: null, problem: problem));
+      });
+    }
+  });
+
+  group('FEAT108 the amount finds its type', () {
+    for (final (minor, type, tds, matched) in [
+      (72000, PaymentType.netInterest, true, true),
+      (72500, PaymentType.netInterest, true, true),
+      (72501, PaymentType.netInterest, true, false),
+      (71500, PaymentType.netInterest, true, true),
+      (80000, PaymentType.grossInterest, false, true),
+      (10000000, PaymentType.principal, false, true),
+      (10072000, PaymentType.interestAndPrincipal, true, true),
+      (10080000, PaymentType.interestAndPrincipal, false, true),
+      (60000, PaymentType.netInterest, true, false),
+    ]) {
+      test('$minor is ${type.name}, matched: $matched', () {
+        expect(matchType(minor, december), (
+          type: type,
+          tds: tds,
+          matched: matched,
+        ));
+      });
+    }
+
+    test('on the last payout principal and interest are the maturity', () {
+      expect(matchType(5094500, last).type, PaymentType.maturity);
+      expect(matchType(5105000, last), (
+        type: PaymentType.maturity,
+        tds: false,
+        matched: true,
+      ));
+      expect(matchType(123, last).type, PaymentType.maturity);
+    });
+
+    test('a small payout may be ₹ 1 away, never more', () {
+      expect(near(6850, 6750), isTrue);
+      expect(near(6851, 6750), isFalse);
+      expect(near(50, 0), isFalse);
+    });
+  });
+
+  group('FEAT109 the parts', () {
+    PaymentSplit parts(
+      int minor,
+      PaymentType type, {
+      bool tds = true,
+      PaymentMonth? of,
+    }) => splitPayment(minor, of ?? december, type: type, tds: tds);
+
+    test('the planned amount has the planned TDS and is reconciled', () {
+      final split = parts(72000, PaymentType.netInterest);
+      expect(split, (
+        interestMinor: 72000,
+        tdsMinor: 8000,
+        principalMinor: 0,
+        totalMinor: 80000,
+        moreMinor: 0,
+        problem: null,
+      ));
+      expect(reconciled(split, december), isTrue);
+    });
+
+    test('₹ 600 is ₹ 133.33 less than planned', () {
+      final split = parts(60000, PaymentType.netInterest);
+      expect(split.tdsMinor, 6667);
+      expect(split.moreMinor, -13333);
+      expect(reconciled(split, december), isFalse);
+    });
+
+    test('gross interest and principal have no TDS', () {
+      expect(parts(80000, PaymentType.grossInterest).tdsMinor, 0);
+      final back = parts(10000000, PaymentType.principal);
+      expect((back.tdsMinor, back.interestMinor), (0, 0));
+      expect(back.principalMinor, 10000000);
+    });
+
+    test('interest and principal stand apart', () {
+      final split = parts(10072000, PaymentType.interestAndPrincipal);
+      expect((split.interestMinor, split.principalMinor), (72000, 10000000));
+      final gross = parts(
+        10080000,
+        PaymentType.interestAndPrincipal,
+        tds: false,
+      );
+      expect((gross.interestMinor, gross.tdsMinor), (80000, 0));
+    });
+
+    test('a maturity gives back the whole principal', () {
+      final split = parts(5094500, PaymentType.maturity, of: last);
+      expect(
+        (split.interestMinor, split.tdsMinor, split.principalMinor),
+        (94500, 10500, 5000000),
+      );
+      expect(split.moreMinor, 0);
+    });
+
+    test('what does not fit is refused', () {
+      SplitProblem? problem(int minor, PaymentType type) =>
+          parts(minor, type).problem;
+      expect(problem(50000, PaymentType.maturity), SplitProblem.tooLow);
+      expect(
+        problem(50000, PaymentType.interestAndPrincipal),
+        SplitProblem.tooLow,
+      );
+      expect(problem(10000001, PaymentType.principal), SplitProblem.tooHigh);
+      expect(
+        problem(72000, PaymentType.interestAndPrincipal),
+        SplitProblem.noPrincipal,
+      );
+    });
+
+    test('the whole principal is not too much', () {
+      expect(parts(10000000, PaymentType.principal).problem, isNull);
+    });
+
+    test('the planned amount takes the planned TDS, also where a ninth of it '
+        'is another number', () {
+      final small = PaymentMonth(
+        bondId: 'x',
+        company: 'x',
+        isin: 'x',
+        month: month(2026, 12),
+        purchasedOn: today,
+        principalMinor: 100,
+        planned: PlannedPayout(
+          number: 1,
+          day: today,
+          grossMinor: 5,
+          tdsMinor: 1,
+        ),
+      );
+      final split = parts(4, PaymentType.netInterest, of: small);
+      expect((split.tdsMinor, split.moreMinor), (1, 0));
+    });
+
+    test('net and TDS are the gross again, for every planned amount', () {
+      for (var gross = 1; gross < 200000; gross += 7) {
+        final net = gross - tdsOf(gross);
+        expect(net + tdsOf(gross), gross);
+        expect((tdsOf(gross) * 10 - gross).abs() <= 5, isTrue);
+      }
+    });
+  });
+
+  test('FEAT110 the day of a payment', () {
+    final bought = DateTime.utc(2026, 8, 10);
+    DayProblem? check(DateTime day) =>
+        checkDay(day, purchasedOn: bought, today: today);
+    expect(check(today), isNull);
+    expect(check(bought), isNull);
+    expect(check(DateTime.utc(2026, 12, 31)), DayProblem.inFuture);
+    expect(check(DateTime.utc(2026, 8, 9)), DayProblem.beforePurchase);
+  });
+}
