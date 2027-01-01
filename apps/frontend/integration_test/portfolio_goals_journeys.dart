@@ -128,9 +128,15 @@ Future<void> chooseDay(WidgetTester tester, DateTime day) async {
   await until(tester, find.byType(DatePickerDialog), gone: true);
 }
 
+/// How many bonds the Watchlist holds: more after the update of an older app.
+Future<int> countWatched(WidgetTester tester) async {
+  final all = find.textContaining(RegExp(r'^All \d+$'));
+  await until(tester, all);
+  return int.parse(tester.widget<Text>(all).data!.split(' ').last);
+}
+
 /// Moves [third], bought 14 months ago, with every old payout but the newest.
 Future<void> moveBond(WidgetTester tester) async {
-  await see(tester, 'All 3');
   await reach(tester, find.text(boughtBond));
   await tapOn(tester, find.text(boughtBond).first);
   await tapOn(tester, moveButton);
@@ -191,11 +197,12 @@ void portfolioAndGoals() {
 
   testWidgets('FEAT033 TC63 a bond is moved to the Portfolio', (tester) async {
     await openWatchlist(tester);
+    final before = await countWatched(tester);
     await moveBond(tester);
     await see(tester, boughtBond);
     await see(tester, 'Payout Details');
     await openTab(tester, 'Watchlist');
-    await see(tester, 'All 2');
+    await see(tester, 'All ${before - 1}');
     await until(tester, find.text(boughtBond), gone: true);
   });
 
