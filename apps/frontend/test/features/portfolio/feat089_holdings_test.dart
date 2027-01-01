@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:app/core/router/app_router.dart';
 import 'package:app/core/widgets/app_card.dart';
 import 'package:app/core/widgets/app_frame.dart';
+import 'package:app/core/widgets/filter_chips.dart';
 import 'package:app/features/portfolio/presentation/state/portfolio_place.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -82,6 +83,19 @@ void main() {
     expect(find.text('Showing 2 of 5'), findsOneWidget);
     expect(find.text('Example Cement Limited'), findsOneWidget);
     expect(find.text('Example Housing Limited'), findsNothing);
+  });
+
+  testWidgets('FEAT088 TC55 8 between the rows of chips, also large', (
+    tester,
+  ) async {
+    for (final letters in [1.0, 2.0]) {
+      await openPortfolio(tester, store, letters: letters);
+      Rect chip(String text) => tester.getRect(
+        find.ancestor(of: find.text(text), matching: find.byType(FilterChoice)),
+      );
+      final below = chip('Maturing / Matured 2');
+      expect(below.top - chip('On-going 1').bottom, 8, reason: '$letters');
+    }
   });
 
   testWidgets('FEAT088 TC8 the search of this page, and nothing found', (

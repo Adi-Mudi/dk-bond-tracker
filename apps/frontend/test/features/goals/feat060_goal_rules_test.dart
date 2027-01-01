@@ -83,6 +83,17 @@ void main() {
     expect(full.slips, isEmpty);
   });
 
+  test('FEAT060 TC17 a name needs a letter or a number', () {
+    for (final empty in ['---', ' - . ', '₹', '🎓']) {
+      final slips = full.copyWith(name: empty).slips;
+      expect(slips, {GoalBox.name: GoalSlip.needed}, reason: empty);
+      expect(full.copyWith(name: empty).input, isNull);
+    }
+    for (final right in ['2027', 'கல்வி', '- A -', '१२', 'É', '½']) {
+      expect(full.copyWith(name: right).slips, isEmpty, reason: right);
+    }
+  });
+
   test('FEAT060 TC15 the end month comes after the start month', () {
     GoalSlip? end(int month, int year) =>
         full.copyWith(endMonth: month, endYear: year).slips[GoalBox.end];

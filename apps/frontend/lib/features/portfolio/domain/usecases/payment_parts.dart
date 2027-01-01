@@ -55,13 +55,16 @@ TypeMatch matchType(int amountMinor, PaymentMonth month) {
       : PaymentType.interestAndPrincipal;
   TypeMatch fits(PaymentType type, {required bool tds}) =>
       (type: type, tds: tds, matched: true);
-  if (near(amountMinor, net)) return fits(PaymentType.netInterest, tds: true);
-  if (near(amountMinor, gross)) {
-    return fits(PaymentType.grossInterest, tds: false);
-  }
+  // The full principal comes first: the interest can be larger than it.
   final ends = _endsBond(amountMinor, month);
-  if (!ends && near(amountMinor, principal)) {
-    return fits(PaymentType.principal, tds: false);
+  if (!ends) {
+    if (near(amountMinor, net)) return fits(PaymentType.netInterest, tds: true);
+    if (near(amountMinor, gross)) {
+      return fits(PaymentType.grossInterest, tds: false);
+    }
+    if (near(amountMinor, principal)) {
+      return fits(PaymentType.principal, tds: false);
+    }
   }
   if (near(amountMinor, principal + net)) return fits(withPrincipal, tds: true);
   if (near(amountMinor, principal + gross)) {

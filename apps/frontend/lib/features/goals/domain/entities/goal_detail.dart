@@ -1,7 +1,9 @@
 import 'package:app/features/goals/domain/entities/goal.dart';
 
 /// met: the target is reached. missed: over and below it. open: this month.
-/// later: nothing is asked of it, for example a month that is still to come.
+/// later: nothing is asked of it and nothing is said about it: a month that is
+/// still to come, or one that was over before the goal was made (notCounted in
+/// the contract), so it is never missed.
 enum GoalMonthState { met, missed, open, later }
 
 class GoalMonthRow {
