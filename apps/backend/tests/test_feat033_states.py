@@ -57,7 +57,7 @@ def exit_on(month, on, proceeds=90_000_00):
         ("energy", State("Danger", "ratingLowered"), ("2027-03-25", 828_00), ("2029-09-25", 20_828_00)),
     ],
 )
-def test_FEAT033_STATE_TC01_the_five_held_bonds(name, state, shown, last):
+def test_FEAT088_TC21_the_five_held_bonds(name, state, shown, last):
     found = held(name)
     fall = fall_since(PURCHASE, FALL) if name == "energy" else None
     assert state_of(found, fall, FACTS[name].maturity_on, TODAY) == state
@@ -76,7 +76,7 @@ def test_FEAT033_STATE_TC01_the_five_held_bonds(name, state, shown, last):
         ("energy", 828_00, 4_1400, 5.68, 1_656_00),
     ],
 )
-def test_FEAT033_STATE_TC02_the_numbers_of_the_five_held_bonds(name, got, percent, xirr, interest):
+def test_FEAT088_TC21_the_numbers_of_the_five_held_bonds(name, got, percent, xirr, interest):
     found, (bought, quantity, _) = held(name), BOUGHT[name]
     invested = quantity * FACTS[name].face_value_minor
     assert (received(found), returned(found, invested)) == (got, percent)
@@ -84,7 +84,7 @@ def test_FEAT033_STATE_TC02_the_numbers_of_the_five_held_bonds(name, got, percen
     assert sum(one.net_minor for one in next_12_months(found, TODAY)) == interest
 
 
-def test_FEAT033_STATE_TC03_paid_due_and_scheduled():
+def test_FEAT088_TC27_paid_due_and_scheduled():
     found = states(held("housing"))
     assert (found.count("paid"), found.count("due"), found.count("scheduled")) == (4, 1, 22)
     assert found[:6] == ["paid"] * 4 + ["due", "scheduled"]
@@ -93,11 +93,11 @@ def test_FEAT033_STATE_TC03_paid_due_and_scheduled():
 @pytest.mark.parametrize(
     ("today", "state"), [("2026-08-14", "scheduled"), ("2026-08-15", "scheduled"), ("2026-08-16", "due")]
 )
-def test_FEAT033_STATE_TC04_today_is_still_scheduled(today, state):
+def test_FEAT088_TC27_today_is_still_scheduled(today, state):
     assert lines(plan("housing"), [], d(today))[0].state == state
 
 
-def test_FEAT033_STATE_TC05_not_for_me_counts_0_and_ends_the_danger():
+def test_FEAT088_TC28_not_for_me_counts_0_and_ends_the_danger():
     planned = plan("roads")[:2]
     skipped = Saved("2026-11", "interestAfterTds", 0, 0, 0, None, not_for_me=True)
     found = lines(planned, [skipped], d("2026-12-01"))
@@ -107,20 +107,20 @@ def test_FEAT033_STATE_TC05_not_for_me_counts_0_and_ends_the_danger():
     assert yearly_return(d("2026-11-05"), 10_000_00, found, d("2026-12-01")) is None
 
 
-def test_FEAT033_STATE_TC06_a_bond_whose_only_payout_was_not_for_me_is_not_finished():
+def test_FEAT088_TC28_a_bond_whose_only_payout_was_not_for_me_is_not_finished():
     skipped = Saved("2026-11", "maturityRedemption", 0, 0, 0, None, not_for_me=True)
     found = lines(plan("old"), [skipped], TODAY)
     assert state_of(found, None, d("2026-11-30"), TODAY).name != "Matured"
 
 
-def test_FEAT033_STATE_TC07_a_payment_stands_in_its_month_with_its_own_amount_and_day():
+def test_FEAT088_TC29_a_payment_stands_in_its_month_with_its_own_amount_and_day():
     late = Saved("2026-08", "interestAfterTds", 700_00, 0, 77_78, d("2026-09-02"))
     one = lines(plan("housing"), [late], TODAY)[0]
     assert (one.month, one.on, one.paid_on, one.amount_minor) == ("2026-08", d("2026-08-15"), d("2026-09-02"), 700_00)
     assert (one.planned, one.saved) == (plan("housing")[0], late)
 
 
-def test_FEAT033_STATE_TC08_a_payment_in_a_month_without_a_plan_is_still_shown():
+def test_FEAT088_TC29_a_payment_in_a_month_without_a_plan_is_still_shown():
     extra = [Saved("2026-10", "interestAfterTds", 5_00, 0, 0, day) for day in (d("2026-10-07"), None)]
     for one, on in zip(extra, ("2026-10-07", "2026-10-01"), strict=True):
         found = lines(plan("energy"), [one], TODAY)
@@ -128,7 +128,7 @@ def test_FEAT033_STATE_TC08_a_payment_in_a_month_without_a_plan_is_still_shown()
         assert (found[1].planned, found[1].state, received(found)) == (None, "paid", 5_00)
 
 
-def test_FEAT033_STATE_TC09_nothing_is_planned_after_a_maturity_payment():
+def test_FEAT088_TC30_nothing_is_planned_after_a_maturity_payment():
     early = Saved("2026-10", "maturityRedemption", 100_720_00, 100_000_00, 80_00, d("2026-10-15"))
     found = lines(plan("housing"), [early], TODAY)
     assert [one.month for one in found] == ["2026-08", "2026-09", "2026-10"]
@@ -143,25 +143,25 @@ def test_FEAT033_STATE_TC09_nothing_is_planned_after_a_maturity_payment():
         ("2026-12-30", ["2026-08", "2026-09", "2026-10", "2026-11", "2026-12", "2027-03"]),
     ],
 )
-def test_FEAT033_STATE_TC10_an_early_exit_cuts_at_its_day_not_at_the_tapped_month(on, months):
+def test_FEAT088_TC30_an_early_exit_cuts_at_its_day_not_at_the_tapped_month(on, months):
     found = lines(plan("housing"), [exit_on("2027-03", on)], TODAY)
     assert [one.month for one in found] == months
     assert (found[-1].state, found[-1].paid_on, found[-1].amount_minor) == ("paid", d(on), 90_000_00)
     assert state_of(found, None, d("2028-10-15"), TODAY) == State("Matured")
 
 
-def test_FEAT033_STATE_TC11_a_payment_saved_before_the_exit_stays():
+def test_FEAT088_TC30_a_payment_saved_before_the_exit_stays():
     found = lines(plan("housing"), [*payments("housing"), exit_on("2026-12", "2026-09-01")], TODAY)
     assert states(found) == ["paid"] * 5
 
 
 @pytest.mark.parametrize(("days", "name"), [(91, "On-going"), (90, "Maturing"), (0, "Maturing"), (None, "On-going")])
-def test_FEAT033_STATE_TC12_maturing_from_90_days(days, name):
+def test_FEAT088_TC22_maturing_from_90_days(days, name):
     end = None if days is None else TODAY + dt.timedelta(days)
     assert state_of((), None, end, TODAY) == State(name)
 
 
-def test_FEAT033_STATE_TC13_the_order_of_the_states():
+def test_FEAT088_TC23_the_order_of_the_states():
     due, paid = held("housing"), held("steel")
     fall = Fallen("care", None, "AA-", "A+", None)
     assert state_of(paid, fall, TODAY, TODAY) == State("Matured")
@@ -169,37 +169,37 @@ def test_FEAT033_STATE_TC13_the_order_of_the_states():
     assert state_of((), fall, TODAY, TODAY) == State("Danger", "ratingLowered")
 
 
-def test_FEAT033_STATE_TC14_a_lowering_counts_from_the_day_of_the_purchase():
+def test_FEAT088_TC24_a_lowering_counts_from_the_day_of_the_purchase():
     found = [fall_since(d(day), FALL) for day in ("2026-11-04", "2026-11-05", "2026-11-06")]
     assert found == [Fallen("care", None, "AA-", "A+", d("2026-11-05"))] * 2 + [None]
 
 
-def test_FEAT033_STATE_TC15_raised_again_by_the_same_agency_ends_it():
+def test_FEAT088_TC25_raised_again_by_the_same_agency_ends_it():
     again = past(("AA-", "2025-11-05"), ("A+", "2026-11-05"), ("AA-", "2026-12-01"))
     assert fall_since(PURCHASE, again) is None
     other = past(("A", "2025-12-01"), ("AA", "2026-12-01"), agency="icra")
     assert fall_since(PURCHASE, [*FALL, *other]).agency == "care"
 
 
-def test_FEAT033_STATE_TC16_of_two_agencies_the_newest_lowering_is_named():
+def test_FEAT088_TC26_of_two_agencies_the_newest_lowering_is_named():
     second = past(("AA", "2025-12-01"), ("AA-", "2026-12-01"), agency="icra")
     for rows in ([*FALL, *second], [*second, *FALL]):
         assert fall_since(PURCHASE, rows) == Fallen("icra", None, "AA", "AA-", d("2026-12-01"))
 
 
-def test_FEAT033_STATE_TC17_another_agency_that_only_rates_lower_is_no_fall():
+def test_FEAT088_TC25_another_agency_that_only_rates_lower_is_no_fall():
     assert fall_since(PURCHASE, [said("AA-", "2026-11-05"), said("A+", "2026-11-05", "icra")]) is None
     assert fall_since(PURCHASE, []) is None
 
 
-def test_FEAT033_STATE_TC18_a_lowering_without_a_day_counts_from_the_day_it_was_first_seen():
+def test_FEAT088_TC24_a_lowering_without_a_day_counts_from_the_day_it_was_first_seen():
     first = said("AA-", None, kind="valid", seen="2026-06-01")
     lower = said("A+", None, seen="2026-07-01")
     assert fall_since(d("2026-06-15"), [first, lower]) == Fallen("care", None, "AA-", "A+", None)
     assert fall_since(d("2026-07-02"), [first, lower]) is None
 
 
-def test_FEAT033_STATE_TC19_the_card_shows_due_then_next_then_last():
+def test_FEAT088_TC32_the_card_shows_due_then_next_then_last():
     found = held("housing")
     assert last_or_next(found).state == "due"
     assert last_or_next(held("roads")).on == d("2027-01-18")
@@ -207,7 +207,7 @@ def test_FEAT033_STATE_TC19_the_card_shows_due_then_next_then_last():
     assert last_or_next(()) is None
 
 
-def test_FEAT033_STATE_TC20_next_12_months_end_on_the_same_day_next_year():
+def test_FEAT088_TC39_next_12_months_end_on_the_same_day_next_year():
     found = lines(plan("roads"), [], d("2027-01-18"))
     months = [one.on.isoformat() for one in next_12_months(found, d("2027-01-18"))]
     assert (len(months), months[0], months[-1]) == (13, "2027-01-18", "2028-01-18")
@@ -215,18 +215,18 @@ def test_FEAT033_STATE_TC20_next_12_months_end_on_the_same_day_next_year():
     assert next_12_months(leap, d("2028-02-29"))[0].on == d("2028-02-29")
 
 
-def test_FEAT033_STATE_TC21_the_percent_is_above_100_and_never_without_an_amount():
+def test_FEAT088_TC35_the_percent_is_above_100_and_never_without_an_amount():
     assert returned(held("steel"), 1) == 31_980_00 * 100 * 10_000
     assert returned(held("steel"), 0) is None
     assert returned((), 100) == 0
 
 
-def test_FEAT033_STATE_TC22_a_finished_bond_does_not_count_today():
+def test_FEAT088_TC39_a_finished_bond_does_not_count_today():
     found = lines(plan("housing"), [exit_on("2026-10", "2026-10-09", 102_000_00)], TODAY)
     assert yearly_return(d("2026-08-10"), 100_000_00, found, TODAY) == pytest.approx((1.02 ** (365 / 60) - 1) * 100)
 
 
-def test_FEAT033_STATE_TC23_a_month_of_the_old_app_without_a_day_never_lies_before_the_purchase():
+def test_FEAT088_TC31_a_month_of_the_old_app_without_a_day_never_lies_before_the_purchase():
     old = Saved("2026-08", "interestAfterTds", 720_00, 0, 80_00)
     with_plan, without = lines(plan("housing"), [old], TODAY), lines((), [old], TODAY)
     assert (with_plan[0].paid_on, without[0].paid_on) == (d("2026-08-15"), d("2026-08-01"))
@@ -241,7 +241,7 @@ def test_FEAT033_STATE_TC23_a_month_of_the_old_app_without_a_day_never_lies_befo
     picked=st.sets(st.integers(0, 30)),
     today=st.dates(d("2025-06-01"), d("2030-01-01")),
 )
-def test_FEAT033_STATE_TC24_every_planned_month_has_one_line(name, picked, today):
+def test_FEAT088_TC27_every_planned_month_has_one_line(name, picked, today):
     planned = plan(name)
     saved = [saved_as_planned(one) for n, one in enumerate(planned) if n in picked and not one.principal_minor]
     found = lines(planned, saved, today)
@@ -252,7 +252,7 @@ def test_FEAT033_STATE_TC24_every_planned_month_has_one_line(name, picked, today
 
 
 @pytest.mark.parametrize("more", [0, 720_00, 800_00])
-def test_FEAT033_STATE_TC25_the_last_payout_with_the_principal_ends_the_bond(more):
+def test_FEAT088_TC30_the_last_payout_with_the_principal_ends_the_bond(more):
     last, full = plan("housing")[-1], 100_000_00
     [kind] = allowed_kinds(full + more, last, full)
     found = lines(plan("housing"), [Saved(last.month, kind, full + more, full, 0, last.on)], last.on)

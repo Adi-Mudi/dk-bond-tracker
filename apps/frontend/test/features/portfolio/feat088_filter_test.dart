@@ -13,18 +13,18 @@ void main() {
       if (test(bond)) bond.id,
   ];
 
-  test('FEAT088 Danger first, then Maturing, On-going, Matured', () {
+  test('FEAT088 TC23 Danger first, then Maturing, On-going, Matured', () {
     expect(ids((_) => true), ['h1', 'h5', 'h2', 'h3', 'h4']);
   });
 
-  test('FEAT088 the chips', () {
+  test('FEAT088 TC6 the chips', () {
     expect(ids((bond) => inGroup(bond, HoldingGroup.all)), hasLength(5));
     expect(ids((bond) => inGroup(bond, HoldingGroup.danger)), ['h1', 'h5']);
     expect(ids((bond) => inGroup(bond, HoldingGroup.onGoing)), ['h3']);
     expect(ids((bond) => inGroup(bond, HoldingGroup.maturing)), ['h2', 'h4']);
   });
 
-  test('FEAT088 the search looks at company, ISIN, broker and goal', () {
+  test('FEAT088 TC7 the search looks at company, ISIN, broker and goal', () {
     for (final (query, wanted) in [
       ('  HOUSING ', ['h1']),
       ('t07076', ['h2']),
@@ -37,7 +37,7 @@ void main() {
     }
   });
 
-  test('FEAT088 one part: any value; several parts: all of them', () {
+  test('FEAT088 TC7 one part: any value; several parts: all of them', () {
     expect(
       ids(
         (bond) => passes(bond, {
@@ -66,7 +66,7 @@ void main() {
     );
   });
 
-  test('FEAT088 each value with its number of bonds', () {
+  test('FEAT088 TC9 each value with its number of bonds', () {
     expect(countsOf(bonds, FilterPart.payment), {true: 1, false: 4});
     expect(countsOf(bonds, FilterPart.broker), {
       'GoldenPi': 2,
@@ -75,7 +75,7 @@ void main() {
     });
   });
 
-  test('FEAT088 the cycles stand from the shortest to the longest', () {
+  test('FEAT088 TC9 the cycles stand from the shortest to the longest', () {
     expect(countsOf(bonds, FilterPart.payout).keys, [
       PayoutCycle.monthly,
       PayoutCycle.quarterly,
@@ -83,7 +83,7 @@ void main() {
     ]);
   });
 
-  test('FEAT088 a demat number is no broker', () {
+  test('FEAT088 TC10 a demat number is no broker', () {
     HeldBond of(String ref) => HeldBond(
       id: 'x',
       company: 'x',
@@ -98,7 +98,7 @@ void main() {
     expect(valueOf(of('IndiaBonds'), FilterPart.broker), 'IndiaBonds');
   });
 
-  test('FEAT096 a month before the purchase or after the end is not owned', () {
+  test('FEAT095 TC8 FEAT096 a month before the purchase or after the end is not owned', () {
     CashflowCell cell(DateTime month, [CellKind kind = CellKind.none]) =>
         (month: month, kind: kind, day: null, amountMinor: 0, tdsMinor: 0);
     final row = CashflowRow(

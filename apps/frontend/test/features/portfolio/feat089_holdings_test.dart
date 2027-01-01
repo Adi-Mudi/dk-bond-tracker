@@ -20,41 +20,45 @@ void main() {
   late FakePortfolio store;
   setUp(() => store = FakePortfolio());
 
-  testWidgets('FEAT085 two tabs, the first with the number of bonds', (
+  testWidgets(
+    'FEAT088 TC1 FEAT085 two tabs, the first with the number of bonds',
+    (tester) async {
+      await openPortfolio(tester, store);
+      expect(find.text('Holdings 5'), findsOneWidget);
+      expect(find.text('Showing 5 of 5'), findsOneWidget);
+      await openPayouts(tester);
+      expect(find.text('Cashflow Matrix'), findsOneWidget);
+    },
+  );
+
+  testWidgets(
+    'FEAT088 TC2 FEAT089 a card: who, rating, kind, invested, payout',
+    (tester) async {
+      await openPortfolio(tester, store);
+      for (final text in [
+        'CRISIL A-',
+        'INE000S07086',
+        'Secured NCD',
+        'Missed payout',
+        'INVESTED',
+        '₹\u00a01,00,000',
+        'Monthly',
+        'MISSED PAYOUT',
+        'Danger',
+        '15 Dec 2026',
+      ]) {
+        expect(
+          inCard('Example Housing Limited', find.text(text)),
+          findsOneWidget,
+          reason: text,
+        );
+      }
+    },
+  );
+
+  testWidgets('FEAT088 TC3 FEAT090 missed, next and last payout', (
     tester,
   ) async {
-    await openPortfolio(tester, store);
-    expect(find.text('Holdings 5'), findsOneWidget);
-    expect(find.text('Showing 5 of 5'), findsOneWidget);
-    await openPayouts(tester);
-    expect(find.text('Cashflow Matrix'), findsOneWidget);
-  });
-
-  testWidgets('FEAT089 a card: who, rating, kind, invested, payout', (
-    tester,
-  ) async {
-    await openPortfolio(tester, store);
-    for (final text in [
-      'CRISIL A-',
-      'INE000S07086',
-      'Secured NCD',
-      'Missed payout',
-      'INVESTED',
-      '₹\u00a01,00,000',
-      'Monthly',
-      'MISSED PAYOUT',
-      'Danger',
-      '15 Dec 2026',
-    ]) {
-      expect(
-        inCard('Example Housing Limited', find.text(text)),
-        findsOneWidget,
-        reason: text,
-      );
-    }
-  });
-
-  testWidgets('FEAT090 missed, next and last payout', (tester) async {
     await openPortfolio(tester, store);
     for (final (company, label, day) in [
       ('Example Energy Limited', 'NEXT PAYOUT', '25 Mar 2027'),
@@ -72,7 +76,7 @@ void main() {
     }
   });
 
-  testWidgets('FEAT088 a chip shows its bonds only', (tester) async {
+  testWidgets('FEAT088 TC6 a chip shows its bonds only', (tester) async {
     await openPortfolio(tester, store);
     await tapOn(tester, find.text('Maturing / Matured 2'));
     expect(find.text('Showing 2 of 5'), findsOneWidget);
@@ -80,7 +84,7 @@ void main() {
     expect(find.text('Example Housing Limited'), findsNothing);
   });
 
-  testWidgets('FEAT088 the search of this page, and nothing found', (
+  testWidgets('FEAT088 TC8 the search of this page, and nothing found', (
     tester,
   ) async {
     await openPortfolio(tester, store);
@@ -100,7 +104,7 @@ void main() {
     expect(find.byType(TextField), findsNothing);
   });
 
-  testWidgets('FEAT088 the filter window', (tester) async {
+  testWidgets('FEAT088 TC9 the filter window', (tester) async {
     await openPortfolio(tester, store);
     await tapOn(tester, find.byTooltip('Filter'));
     expect(find.text('You can choose more than one.'), findsOneWidget);
@@ -115,7 +119,7 @@ void main() {
     expect(find.text('Showing 5 of 5'), findsOneWidget);
   });
 
-  testWidgets('FEAT088 search and filter stay on Payout Details', (
+  testWidgets('FEAT088 TC11 search and filter stay on Payout Details', (
     tester,
   ) async {
     await openPortfolio(tester, store);
@@ -126,14 +130,14 @@ void main() {
     expect(find.text('Example Housing Limited'), findsNothing);
   });
 
-  testWidgets('FEAT088 Sort comes later', (tester) async {
+  testWidgets('FEAT088 TC11 Sort comes later', (tester) async {
     await openPortfolio(tester, store);
     await tapOn(tester, find.byTooltip('Sort'));
     expect(find.text('Sort: coming soon'), findsOneWidget);
     await tester.pump(const Duration(seconds: 4));
   });
 
-  testWidgets('FEAT085 no bond yet', (tester) async {
+  testWidgets('FEAT088 TC45 FEAT085 no bond yet', (tester) async {
     await openPortfolio(tester, FakePortfolio([]));
     expect(find.text('Holdings 0'), findsOneWidget);
     expect(find.text('All Holdings 0'), findsOneWidget);
@@ -146,7 +150,7 @@ void main() {
     expect(find.text('+ Add first bond'), findsNothing);
   });
 
-  testWidgets('FEAT085 loading shows no numbers', (tester) async {
+  testWidgets('FEAT088 TC45 FEAT085 loading shows no numbers', (tester) async {
     final handle = tester.ensureSemantics();
     store.wait = Completer();
     await openPortfolio(tester, store, settle: false);
@@ -159,7 +163,7 @@ void main() {
     handle.dispose();
   });
 
-  testWidgets('FEAT085 an error, and Try again', (tester) async {
+  testWidgets('FEAT088 TC45 FEAT085 an error, and Try again', (tester) async {
     store.broken = true;
     await openPortfolio(tester, store);
     expect(find.text('Could not load your portfolio'), findsOneWidget);
@@ -170,98 +174,103 @@ void main() {
     expect(find.text('Holdings 5'), findsOneWidget);
   });
 
-  testWidgets('FEAT085 Dismiss hides the error, the tab brings it back', (
-    tester,
-  ) async {
-    store.broken = true;
-    await openPortfolio(tester, store);
-    await tapOn(tester, find.text('Dismiss'));
-    expect(find.text('Could not load your portfolio'), findsNothing);
-    await openPayouts(tester);
-    expect(find.text('Could not load your portfolio'), findsOneWidget);
-  });
+  testWidgets(
+    'FEAT088 TC46 FEAT085 Dismiss hides the error, the tab brings it back',
+    (tester) async {
+      store.broken = true;
+      await openPortfolio(tester, store);
+      await tapOn(tester, find.text('Dismiss'));
+      expect(find.text('Could not load your portfolio'), findsNothing);
+      await openPayouts(tester);
+      expect(find.text('Could not load your portfolio'), findsOneWidget);
+    },
+  );
 
-  testWidgets('FEAT087 a failed Sync is told on top, the bonds stay', (
-    tester,
-  ) async {
-    await openPortfolio(tester, store);
-    state(tester)
-        .read(frameProvider.notifier)
-        .synced(SyncStatus.failed, since: const Duration(days: 2));
-    await tester.pumpAndSettle();
-    expect(find.text('Could not sync'), findsOneWidget);
-    expect(
-      find.text(
-        'The source did not answer. You see the last known facts from '
-        '28 Dec 2026.',
-      ),
-      findsOneWidget,
-    );
-    expect(find.text('Example Housing Limited'), findsOneWidget);
-    await tapOn(tester, find.text('Try again'));
-    expect(asked, ['sync']);
-    await tapOn(tester, find.text('Dismiss'));
-    expect(find.text('Could not sync'), findsNothing);
-  });
+  testWidgets(
+    'FEAT088 TC47 FEAT087 a failed Sync is told on top, the bonds stay',
+    (tester) async {
+      await openPortfolio(tester, store);
+      state(tester)
+          .read(frameProvider.notifier)
+          .synced(SyncStatus.failed, since: const Duration(days: 2));
+      await tester.pumpAndSettle();
+      expect(find.text('Could not sync'), findsOneWidget);
+      expect(
+        find.text(
+          'The source did not answer. You see the last known facts from '
+          '28 Dec 2026.',
+        ),
+        findsOneWidget,
+      );
+      expect(find.text('Example Housing Limited'), findsOneWidget);
+      await tapOn(tester, find.text('Try again'));
+      expect(asked, ['sync']);
+      await tapOn(tester, find.text('Dismiss'));
+      expect(find.text('Could not sync'), findsNothing);
+    },
+  );
 
-  testWidgets('FEAT092 the copy signs copy, and do not open the bond', (
-    tester,
-  ) async {
-    final copies = watchCopies(tester);
-    await openPortfolio(tester, store);
-    await tapOn(tester, find.byTooltip('Copy company name and ISIN').first);
-    expect(find.text('Company name and ISIN copied'), findsOneWidget);
-    await tapOn(tester, find.byTooltip('Copy ISIN').first);
-    expect(find.text('ISIN copied'), findsOneWidget);
-    expect(copies, ['Example Housing Limited INE000S07086', 'INE000S07086']);
-    expect(find.text('Holdings 5'), findsOneWidget);
-    await tester.pump(const Duration(seconds: 4));
-  });
+  testWidgets(
+    'FEAT088 TC51 FEAT092 the copy signs copy, and do not open the bond',
+    (tester) async {
+      final copies = watchCopies(tester);
+      await openPortfolio(tester, store);
+      await tapOn(tester, find.byTooltip('Copy company name and ISIN').first);
+      expect(find.text('Company name and ISIN copied'), findsOneWidget);
+      await tapOn(tester, find.byTooltip('Copy ISIN').first);
+      expect(find.text('ISIN copied'), findsOneWidget);
+      expect(copies, ['Example Housing Limited INE000S07086', 'INE000S07086']);
+      expect(find.text('Holdings 5'), findsOneWidget);
+      await tester.pump(const Duration(seconds: 4));
+    },
+  );
 
-  testWidgets('FEAT117 hidden amounts show dots', (tester) async {
+  testWidgets('FEAT088 TC54 FEAT117 hidden amounts show dots', (tester) async {
     await openPortfolio(tester, store, hidden: true);
     expect(find.text('₹\u00a0••••'), findsNWidgets(3));
     expect(find.textContaining('1,00,000'), findsNothing);
   });
 
-  testWidgets('FEAT093 a card opens its bond, Back keeps the place', (
-    tester,
-  ) async {
-    await openPortfolio(tester, store);
-    final list = find.byType(Scrollable).first;
-    await tester.drag(list, const Offset(0, -300));
-    await tester.pumpAndSettle();
-    final was = tester.state<ScrollableState>(list).position.pixels;
-    expect(was, greaterThan(100));
-    await tester.tap(find.text('Example Roads Limited'));
-    await tester.pumpAndSettle();
-    expect(find.text('RETURNS OVERVIEW'), findsOneWidget);
-    await tester.binding.handlePopRoute();
-    await tester.pumpAndSettle();
-    expect(find.text('Holdings 5'), findsOneWidget);
-    expect(
-      tester
-          .state<ScrollableState>(find.byType(Scrollable).first)
-          .position
-          .pixels,
-      was,
-    );
-  });
+  testWidgets(
+    'FEAT088 TC49 FEAT093 a card opens its bond, Back keeps the place',
+    (tester) async {
+      await openPortfolio(tester, store);
+      final list = find.byType(Scrollable).first;
+      await tester.drag(list, const Offset(0, -300));
+      await tester.pumpAndSettle();
+      final was = tester.state<ScrollableState>(list).position.pixels;
+      expect(was, greaterThan(100));
+      await tester.tap(find.text('Example Roads Limited'));
+      await tester.pumpAndSettle();
+      expect(find.text('RETURNS OVERVIEW'), findsOneWidget);
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      expect(find.text('Holdings 5'), findsOneWidget);
+      expect(
+        tester
+            .state<ScrollableState>(find.byType(Scrollable).first)
+            .position
+            .pixels,
+        was,
+      );
+    },
+  );
 
-  testWidgets('FEAT085 the menu and the round button ask the place', (
-    tester,
-  ) async {
-    await openPortfolio(tester, store);
-    final box = state(tester);
-    PortfolioPlace place() => box.read(portfolioPlaceProvider);
-    expect(place().hasAdd, isTrue);
-    await openPayouts(tester);
-    expect(place().hasAdd, isFalse);
-    await openBond(tester, 'Example Housing Limited');
-    expect(place().hasAdd, isFalse);
-    box.read(portfolioPlaceProvider.notifier).toStart();
-    await tester.pumpAndSettle();
-    expect(find.text('Showing 5 of 5'), findsOneWidget);
-    expect(place().hasAdd, isTrue);
-  });
+  testWidgets(
+    'FEAT088 TC5 FEAT085 the menu and the round button ask the place',
+    (tester) async {
+      await openPortfolio(tester, store);
+      final box = state(tester);
+      PortfolioPlace place() => box.read(portfolioPlaceProvider);
+      expect(place().hasAdd, isTrue);
+      await openPayouts(tester);
+      expect(place().hasAdd, isFalse);
+      await openBond(tester, 'Example Housing Limited');
+      expect(place().hasAdd, isFalse);
+      box.read(portfolioPlaceProvider.notifier).toStart();
+      await tester.pumpAndSettle();
+      expect(find.text('Showing 5 of 5'), findsOneWidget);
+      expect(place().hasAdd, isTrue);
+    },
+  );
 }

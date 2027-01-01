@@ -31,7 +31,9 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  testWidgets('FEAT101 returns of Example Housing', (tester) async {
+  testWidgets('FEAT088 TC34 FEAT101 returns of Example Housing', (
+    tester,
+  ) async {
     await open(tester, 'h1');
     for (final text in [
       'Example Housing Limited',
@@ -45,19 +47,22 @@ void main() {
     }
   });
 
-  testWidgets('FEAT101 more than 100% came back; nothing is paid yet', (
+  testWidgets(
+    'FEAT088 TC35 FEAT101 more than 100% came back; nothing is paid yet',
+    (tester) async {
+      await open(tester, 'h4');
+      expect(find.text('106.6% returned'), findsOneWidget);
+      expect(find.text('Still to get back: ₹\u00a00'), findsOneWidget);
+      store.bonds.add(finance());
+      state(tester).read(portfolioPlaceProvider.notifier).openBond('fin');
+      await tester.pumpAndSettle();
+      expect(find.text('XIRR —'), findsOneWidget);
+    },
+  );
+
+  testWidgets('FEAT088 TC40 FEAT102 the rating since the purchase', (
     tester,
   ) async {
-    await open(tester, 'h4');
-    expect(find.text('106.6% returned'), findsOneWidget);
-    expect(find.text('Still to get back: ₹\u00a00'), findsOneWidget);
-    store.bonds.add(finance());
-    state(tester).read(portfolioPlaceProvider.notifier).openBond('fin');
-    await tester.pumpAndSettle();
-    expect(find.text('XIRR —'), findsOneWidget);
-  });
-
-  testWidgets('FEAT102 the rating since the purchase', (tester) async {
     await open(tester, 'h1');
     expectRow('Rating now', 'CRISIL A-');
     expectRow('Since your purchase', 'Not lowered');
@@ -75,7 +80,9 @@ void main() {
     );
   });
 
-  testWidgets('FEAT103 interest, purchase and facts', (tester) async {
+  testWidgets('FEAT088 TC41 FEAT103 interest, purchase and facts', (
+    tester,
+  ) async {
     await open(tester, 'h1');
     for (final (name, value) in [
       ('Interest before TDS', '₹\u00a0800'),
@@ -109,77 +116,86 @@ void main() {
     expect(find.text('Broker in the Watchlist'), findsNothing);
   });
 
-  testWidgets('FEAT103 a finished bond, and one without an end date', (
+  testWidgets(
+    'FEAT088 TC41 FEAT103 a finished bond, and one without an end date',
+    (tester) async {
+      await open(tester, 'h4');
+      expect(find.text('INTEREST YOU WILL GET'), findsNothing);
+      expect(find.text('Months left'), findsNothing);
+      expect(find.text('Pending payouts'), findsNothing);
+      expectRow('Payouts received', '11');
+      store.bonds.add(bank());
+      state(tester).read(portfolioPlaceProvider.notifier).openBond('bank');
+      await tester.pumpAndSettle();
+      expectRow('Maturity Date', 'No end date');
+      expectRow('Months left', 'No end date');
+      expectRow('Purchased Quantity', '1 bond');
+      expect(find.textContaining('has no fixed day.'), findsOneWidget);
+    },
+  );
+
+  testWidgets(
+    'FEAT088 TC33 FEAT104 scheduled, then the newest, then Show older',
+    (tester) async {
+      await open(tester, 'h1');
+      double top(String text) => tester.getTopLeft(find.text(text)).dy;
+      expect(top('15 Jan 2027'), lessThan(top('15 Dec 2026')));
+      expect(top('15 Dec 2026'), lessThan(top('15 Nov 2026')));
+      expect(find.text('Enter payment'), findsOneWidget);
+      expect(
+        find.text('Latest'),
+        findsNothing,
+        reason: 'under a missed payout',
+      );
+      expect(find.text('15 Sep 2026'), findsNothing);
+      await tapOn(tester, find.text('Show 2 older payments'));
+      expect(find.text('15 Aug 2026'), findsOneWidget);
+      state(tester).read(portfolioPlaceProvider.notifier).openBond('h3');
+      await tester.pumpAndSettle();
+      expect(find.text('Latest'), findsOneWidget);
+      state(tester).read(portfolioPlaceProvider.notifier).openBond('h4');
+      await tester.pumpAndSettle();
+      expect(find.text('Latest'), findsNothing, reason: 'a finished bond');
+    },
+  );
+
+  testWidgets('FEAT060 TC24 FEAT100 the goal card opens the goal', (
     tester,
   ) async {
-    await open(tester, 'h4');
-    expect(find.text('INTEREST YOU WILL GET'), findsNothing);
-    expect(find.text('Months left'), findsNothing);
-    expect(find.text('Pending payouts'), findsNothing);
-    expectRow('Payouts received', '11');
-    store.bonds.add(bank());
-    state(tester).read(portfolioPlaceProvider.notifier).openBond('bank');
-    await tester.pumpAndSettle();
-    expectRow('Maturity Date', 'No end date');
-    expectRow('Months left', 'No end date');
-    expectRow('Purchased Quantity', '1 bond');
-    expect(find.textContaining('has no fixed day.'), findsOneWidget);
-  });
-
-  testWidgets('FEAT104 scheduled, then the newest, then Show older', (
-    tester,
-  ) async {
-    await open(tester, 'h1');
-    double top(String text) => tester.getTopLeft(find.text(text)).dy;
-    expect(top('15 Jan 2027'), lessThan(top('15 Dec 2026')));
-    expect(top('15 Dec 2026'), lessThan(top('15 Nov 2026')));
-    expect(find.text('Enter payment'), findsOneWidget);
-    expect(find.text('Latest'), findsNothing, reason: 'under a missed payout');
-    expect(find.text('15 Sep 2026'), findsNothing);
-    await tapOn(tester, find.text('Show 2 older payments'));
-    expect(find.text('15 Aug 2026'), findsOneWidget);
-    state(tester).read(portfolioPlaceProvider.notifier).openBond('h3');
-    await tester.pumpAndSettle();
-    expect(find.text('Latest'), findsOneWidget);
-    state(tester).read(portfolioPlaceProvider.notifier).openBond('h4');
-    await tester.pumpAndSettle();
-    expect(find.text('Latest'), findsNothing, reason: 'a finished bond');
-  });
-
-  testWidgets('FEAT100 the goal card opens the goal', (tester) async {
     await open(tester, 'h1');
     expect(find.text('Saved so far ₹\u00a01,02,880'), findsOneWidget);
     await tapOn(tester, find.text('Child Education Fund'));
     expect(asked, ['goal g1']);
   });
 
-  testWidgets('FEAT100 linking a goal asks first and is done once', (
-    tester,
-  ) async {
-    await open(tester, 'h2');
-    Future<void> choose() async {
-      await tapOn(tester, find.text('Attach to goal…'));
-      expect(find.text('Emergency Fund'), findsNothing, reason: 'completed');
-      await tapOn(tester, find.text('Child Education Fund').last);
-    }
+  testWidgets(
+    'FEAT060 TC24 FEAT100 linking a goal asks first and is done once',
+    (tester) async {
+      await open(tester, 'h2');
+      Future<void> choose() async {
+        await tapOn(tester, find.text('Attach to goal…'));
+        expect(find.text('Emergency Fund'), findsNothing, reason: 'completed');
+        await tapOn(tester, find.text('Child Education Fund').last);
+      }
 
-    await choose();
-    expect(find.text('It cannot be changed later.'), findsOneWidget);
-    await tapOn(tester, find.text('Go back'));
-    expect(store.linked, isEmpty);
-    store.full = true;
-    await choose();
-    await tapOn(tester, find.text('Link to goal'));
-    expect(find.text('Could not link the goal'), findsOneWidget);
-    store.full = false;
-    await tapOn(tester, find.text('Link to goal'));
-    expect(store.linked, [('h2', 'g1', 'key-2'), ('h2', 'g1', 'key-2')]);
-    expect(find.text('Linked to goal'), findsOneWidget);
-    expect(find.textContaining('Saved so far'), findsOneWidget);
-    await tester.pump(const Duration(seconds: 4));
-  });
+      await choose();
+      expect(find.text('It cannot be changed later.'), findsOneWidget);
+      await tapOn(tester, find.text('Go back'));
+      expect(store.linked, isEmpty);
+      store.full = true;
+      await choose();
+      await tapOn(tester, find.text('Link to goal'));
+      expect(find.text('Could not link the goal'), findsOneWidget);
+      store.full = false;
+      await tapOn(tester, find.text('Link to goal'));
+      expect(store.linked, [('h2', 'g1', 'key-2'), ('h2', 'g1', 'key-2')]);
+      expect(find.text('Linked to goal'), findsOneWidget);
+      expect(find.textContaining('Saved so far'), findsOneWidget);
+      await tester.pump(const Duration(seconds: 4));
+    },
+  );
 
-  testWidgets('FEAT100 two goals of one name show their months', (
+  testWidgets('FEAT060 TC24 FEAT100 two goals of one name show their months', (
     tester,
   ) async {
     store.goals['g4'] = (
@@ -197,14 +213,16 @@ void main() {
     expect(find.text('Family Vacation 2027'), findsOneWidget);
   });
 
-  testWidgets('FEAT100 no open goal leads to Goals', (tester) async {
+  testWidgets('FEAT060 TC26 FEAT100 no open goal leads to Goals', (
+    tester,
+  ) async {
     store.goals.clear();
     await open(tester, 'h2');
     await tapOn(tester, find.text('Go to Goals'));
     expect(asked, ['goals']);
   });
 
-  testWidgets('FEAT114 Sync this bond: done, too early, failed', (
+  testWidgets('FEAT088 TC48 FEAT114 Sync this bond: done, too early, failed', (
     tester,
   ) async {
     await open(tester, 'h1');
@@ -226,7 +244,9 @@ void main() {
     expect(find.text('Could not sync'), findsNothing);
   });
 
-  testWidgets('FEAT100 loading and an error of one bond', (tester) async {
+  testWidgets('FEAT088 TC48 FEAT100 loading and an error of one bond', (
+    tester,
+  ) async {
     await openPortfolio(tester, store);
     store.wait = Completer();
     await tester.tap(find.text('Example Housing Limited'));
@@ -242,17 +262,18 @@ void main() {
     expect(find.text('RETURNS OVERVIEW'), findsOneWidget);
   });
 
-  testWidgets('FEAT100 opened from a goal, Back leads to the goal', (
-    tester,
-  ) async {
-    await openPortfolio(tester, store);
-    state(tester)
-        .read(portfolioPlaceProvider.notifier)
-        .openBond('h1', fromGoal: 'g1');
-    await tester.pumpAndSettle();
-    expect(find.text('Goal'), findsOneWidget);
-    await tapOn(tester, find.byTooltip('Back'));
-    expect(asked, ['goal g1']);
-    expect(find.text('Holdings 5'), findsOneWidget);
-  });
+  testWidgets(
+    'FEAT088 TC50 FEAT100 opened from a goal, Back leads to the goal',
+    (tester) async {
+      await openPortfolio(tester, store);
+      state(tester)
+          .read(portfolioPlaceProvider.notifier)
+          .openBond('h1', fromGoal: 'g1');
+      await tester.pumpAndSettle();
+      expect(find.text('Goal'), findsOneWidget);
+      await tapOn(tester, find.byTooltip('Back'));
+      expect(asked, ['goal g1']);
+      expect(find.text('Holdings 5'), findsOneWidget);
+    },
+  );
 }

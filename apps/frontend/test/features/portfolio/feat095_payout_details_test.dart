@@ -17,28 +17,38 @@ void main() {
     await openPayouts(tester);
   }
 
-  testWidgets('FEAT099 this month first, then the next three, then back', (
+  testWidgets(
+    'FEAT095 TC4 FEAT099 this month first, then the next three, then back',
+    (tester) async {
+      await open(tester);
+      double left(String text) => tester.getTopLeft(find.text(text)).dx;
+      final order = [
+        'Dec 2026',
+        'Jan 2027',
+        'Mar 2027',
+        'Nov 2026',
+        'Jan 2026',
+      ];
+      for (var at = 1; at < order.length; at++) {
+        expect(left(order[at]), greaterThan(left(order[at - 1])));
+      }
+    },
+  );
+
+  testWidgets(
+    'FEAT095 TC9 FEAT097 the total, its TDS, and the due amount apart',
+    (tester) async {
+      await open(tester);
+      expect(find.text('₹\u00a067.50'), findsWidgets);
+      expect(find.text('TDS ₹\u00a07.50'), findsOneWidget);
+      expect(find.text('+ ₹\u00a0720 due'), findsOneWidget);
+      expect(find.text('₹\u00a0787.50'), findsOneWidget);
+    },
+  );
+
+  testWidgets('FEAT095 TC10 FEAT097 the total follows the search', (
     tester,
   ) async {
-    await open(tester);
-    double left(String text) => tester.getTopLeft(find.text(text)).dx;
-    final order = ['Dec 2026', 'Jan 2027', 'Mar 2027', 'Nov 2026', 'Jan 2026'];
-    for (var at = 1; at < order.length; at++) {
-      expect(left(order[at]), greaterThan(left(order[at - 1])));
-    }
-  });
-
-  testWidgets('FEAT097 the total, its TDS, and the due amount apart', (
-    tester,
-  ) async {
-    await open(tester);
-    expect(find.text('₹\u00a067.50'), findsWidgets);
-    expect(find.text('TDS ₹\u00a07.50'), findsOneWidget);
-    expect(find.text('+ ₹\u00a0720 due'), findsOneWidget);
-    expect(find.text('₹\u00a0787.50'), findsOneWidget);
-  });
-
-  testWidgets('FEAT097 the total follows the search', (tester) async {
     await open(tester);
     await tapOn(tester, find.byTooltip('Search this page'));
     await tester.enterText(find.byType(TextField), 'housing');
@@ -47,7 +57,7 @@ void main() {
     expect(find.text('1 bond'), findsOneWidget);
   });
 
-  testWidgets('FEAT096 every kind of cell', (tester) async {
+  testWidgets('FEAT095 TC7 FEAT096 every kind of cell', (tester) async {
     final handle = tester.ensureSemantics();
     store.bonds.first.saved[month(2026, 8)] = const NotForMe();
     await open(tester);
@@ -73,7 +83,9 @@ void main() {
     handle.dispose();
   });
 
-  testWidgets('FEAT095 the names stay while the months move', (tester) async {
+  testWidgets('FEAT095 TC1 the names stay while the months move', (
+    tester,
+  ) async {
     await open(tester);
     final name = find.text('Example Housing Limited');
     final first = find.text('Dec 2026');
@@ -88,7 +100,7 @@ void main() {
     expect(find.text('RETURNS OVERVIEW'), findsOneWidget);
   });
 
-  testWidgets('FEAT095 another year begins with January', (tester) async {
+  testWidgets('FEAT095 TC5 another year begins with January', (tester) async {
     await open(tester);
     await tapOn(tester, find.text('CY 2026'));
     await tapOn(tester, find.text('CY 2027').last);
@@ -99,7 +111,7 @@ void main() {
     expect(find.text('Dec 2026'), findsNothing);
   });
 
-  testWidgets('FEAT117 hidden amounts are hidden in every cell', (
+  testWidgets('FEAT095 TC14 FEAT117 hidden amounts are hidden in every cell', (
     tester,
   ) async {
     await open(tester, hidden: true);
@@ -107,7 +119,7 @@ void main() {
     expect(find.text('+ ₹\u00a0•••• due'), findsOneWidget);
   });
 
-  testWidgets('FEAT095 loading and an error', (tester) async {
+  testWidgets('FEAT095 TC11 loading and an error', (tester) async {
     await openPortfolio(tester, store);
     store
       ..wait = Completer()

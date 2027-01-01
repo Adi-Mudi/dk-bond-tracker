@@ -4,7 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'portfolio_examples.dart';
 
 void main() {
-  test('FEAT103 full months and days until the end', () {
+  test('FEAT088 TC41 FEAT103 full months and days until the end', () {
     expect(timeLeft(DateTime.utc(2028, 10, 15), today), (
       months: 21,
       days: 655,

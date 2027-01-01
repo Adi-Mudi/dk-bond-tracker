@@ -67,7 +67,9 @@ void main() {
   setUpAll(loadFonts);
 
   group('FEAT054 list', () {
-    testWidgets('open goals first, closed ones last', (tester) async {
+    testWidgets('FEAT060 TC1 open goals first, closed ones last', (
+      tester,
+    ) async {
       await openGoals(tester, FakeGoals());
       expect(find.text('GOALS (3)'), findsOne);
       expect(find.text('FORM (0)'), findsOne);
@@ -81,7 +83,9 @@ void main() {
       expect(find.text('Jan 2026 to Jun 2026'), findsOne);
     });
 
-    testWidgets('without a goal the page offers the first one', (tester) async {
+    testWidgets('FEAT060 TC27 without a goal the page offers the first one', (
+      tester,
+    ) async {
       await openGoals(tester, FakeGoals([]));
       expect(find.text('GOALS (0)'), findsOne);
       expect(find.text('0/12'), findsOne);
@@ -89,7 +93,9 @@ void main() {
       expect(find.text('New Goal'), findsOne);
     });
 
-    testWidgets('bars stand in until the answer comes', (tester) async {
+    testWidgets('FEAT060 TC28 bars stand in until the answer comes', (
+      tester,
+    ) async {
       final store = FakeGoals()..wait = Completer();
       await openGoals(tester, store, settle: false);
       expect(find.byType(LoadingGoals), findsOne);
@@ -99,35 +105,39 @@ void main() {
       expect(find.text('GOALS (3)'), findsOne);
     });
 
-    testWidgets('a failure has Try again, and no Dismiss without values', (
+    testWidgets(
+      'FEAT060 TC28 a failure has Try again, and no Dismiss without values',
+      (tester) async {
+        await openGoals(tester, FakeGoals()..failReads = 1);
+        expect(find.text('Could not load your goals'), findsNothing);
+        expect(
+          find.textContaining('Could not load your goals', findRichText: true),
+          findsOne,
+        );
+        expect(find.text('Dismiss'), findsNothing);
+        await tapOn(tester, find.text('Try again'));
+        expect(find.byType(GoalCard), findsExactly(3));
+      },
+    );
+
+    testWidgets(
+      'FEAT060 TC29 after a failed second read Dismiss brings the values back',
+      (tester) async {
+        final store = FakeGoals();
+        await openGoals(tester, store);
+        store.failReads = 1;
+        await showHost(tester, store, GoalsHost(Asked(), seen: false));
+        await showHost(tester, store, GoalsHost(Asked()));
+        await tester.pumpAndSettle();
+        expect(find.byType(GoalCard), findsNothing);
+        await tapOn(tester, find.text('Dismiss'));
+        expect(find.byType(GoalCard), findsExactly(3));
+      },
+    );
+
+    testWidgets('FEAT060 TC32 each opening of the tab reads again', (
       tester,
     ) async {
-      await openGoals(tester, FakeGoals()..failReads = 1);
-      expect(find.text('Could not load your goals'), findsNothing);
-      expect(
-        find.textContaining('Could not load your goals', findRichText: true),
-        findsOne,
-      );
-      expect(find.text('Dismiss'), findsNothing);
-      await tapOn(tester, find.text('Try again'));
-      expect(find.byType(GoalCard), findsExactly(3));
-    });
-
-    testWidgets('after a failed second read Dismiss brings the values back', (
-      tester,
-    ) async {
-      final store = FakeGoals();
-      await openGoals(tester, store);
-      store.failReads = 1;
-      await showHost(tester, store, GoalsHost(Asked(), seen: false));
-      await showHost(tester, store, GoalsHost(Asked()));
-      await tester.pumpAndSettle();
-      expect(find.byType(GoalCard), findsNothing);
-      await tapOn(tester, find.text('Dismiss'));
-      expect(find.byType(GoalCard), findsExactly(3));
-    });
-
-    testWidgets('each opening of the tab reads again', (tester) async {
       final store = FakeGoals();
       await openGoals(tester, store);
       expect(store.reads, 1);
@@ -137,22 +147,25 @@ void main() {
       expect(store.reads, 2);
     });
 
-    testWidgets('hidden amounts are dots and are spoken as hidden', (
+    testWidgets(
+      'FEAT060 TC36 hidden amounts are dots and are spoken as hidden',
+      (tester) async {
+        final sound = tester.ensureSemantics();
+        await openGoals(tester, FakeGoals(), hidden: true);
+        expect(find.textContaining('1,02,880'), findsNothing);
+        expect(find.textContaining('••••'), findsWidgets);
+        expect(spoken('hidden a month'), findsWidgets);
+        await openGoal(tester, child);
+        expect(find.textContaining('25,000', findRichText: true), findsNothing);
+        expect(find.textContaining('2,880', findRichText: true), findsNothing);
+        expect(spoken('25,000'), findsNothing);
+        sound.dispose();
+      },
+    );
+
+    testWidgets('FEAT060 TC32 Back from a goal finds the list where it was', (
       tester,
     ) async {
-      final sound = tester.ensureSemantics();
-      await openGoals(tester, FakeGoals(), hidden: true);
-      expect(find.textContaining('1,02,880'), findsNothing);
-      expect(find.textContaining('••••'), findsWidgets);
-      expect(spoken('hidden a month'), findsWidgets);
-      await openGoal(tester, child);
-      expect(find.textContaining('25,000', findRichText: true), findsNothing);
-      expect(find.textContaining('2,880', findRichText: true), findsNothing);
-      expect(spoken('25,000'), findsNothing);
-      sound.dispose();
-    });
-
-    testWidgets('Back from a goal finds the list where it was', (tester) async {
       await openGoals(tester, FakeGoals(), height: 500);
       await tester.drag(find.byType(GoalCard).first, const Offset(0, -250));
       await tester.pumpAndSettle();
@@ -167,7 +180,9 @@ void main() {
       expect(tester.getTopLeft(cardOf(child)), before);
     });
 
-    testWidgets('after one screen ↑ TOP leads back', (tester) async {
+    testWidgets('FEAT060 TC33 after one screen ↑ TOP leads back', (
+      tester,
+    ) async {
       await openGoals(tester, FakeGoals(), height: 400);
       expect(find.text('↑ TOP'), findsNothing);
       await tester.drag(find.byType(GoalCard).first, const Offset(0, -500));
@@ -178,25 +193,26 @@ void main() {
       expect(tester.getTopLeft(cardOf(family)).dy, greaterThan(100));
     });
 
-    testWidgets('a failed Sync says from which day the facts are', (
-      tester,
-    ) async {
-      final asked = await openGoals(tester, FakeGoals());
-      stateOf(tester)
-          .read(frameProvider.notifier)
-          .synced(SyncStatus.failed, since: const Duration(days: 2));
-      await tester.pumpAndSettle();
-      expect(find.textContaining('28 Dec 2026'), findsOne);
-      await tapOn(tester, find.text('Try again'));
-      expect(asked.sync, 1);
-      await tapOn(tester, find.text('Dismiss'));
-      expect(find.textContaining('28 Dec 2026'), findsNothing);
-    });
+    testWidgets(
+      'FEAT060 TC29 a failed Sync says from which day the facts are',
+      (tester) async {
+        final asked = await openGoals(tester, FakeGoals());
+        stateOf(tester)
+            .read(frameProvider.notifier)
+            .synced(SyncStatus.failed, since: const Duration(days: 2));
+        await tester.pumpAndSettle();
+        expect(find.textContaining('28 Dec 2026'), findsOne);
+        await tapOn(tester, find.text('Try again'));
+        expect(asked.sync, 1);
+        await tapOn(tester, find.text('Dismiss'));
+        expect(find.textContaining('28 Dec 2026'), findsNothing);
+      },
+    );
   });
 
   group('FEAT060 form', () {
     testWidgets(
-      'an empty Save shows all four, and each name leads to its box',
+      'FEAT060 TC14 an empty Save shows all four, and each name leads to its box',
       (tester) async {
         final store = FakeGoals();
         await openGoals(tester, store);
@@ -214,25 +230,26 @@ void main() {
       },
     );
 
-    testWidgets('a complete goal is saved and stands in the list', (
-      tester,
-    ) async {
-      final store = FakeGoals();
-      await openGoals(tester, store);
-      await newForm(tester);
-      await fill(tester);
-      expect(find.text('12 (Jan 2027 to Dec 2027)'), findsOne);
-      expect(find.text('₹\u00a060,000 (Amount × months)'), findsOne);
-      await tapOn(tester, find.text('Save goal'));
-      expect(find.text('GOALS (4)'), findsOne);
-      expect(find.text('Goal saved'), findsOne);
-      expect(store.writes, hasLength(1));
-      expect(store.stored.last.input.monthly, 500000);
-      await tester.pumpAndSettle(const Duration(seconds: 4));
-    });
+    testWidgets(
+      'FEAT060 TC19 a complete goal is saved and stands in the list',
+      (tester) async {
+        final store = FakeGoals();
+        await openGoals(tester, store);
+        await newForm(tester);
+        await fill(tester);
+        expect(find.text('12 (Jan 2027 to Dec 2027)'), findsOne);
+        expect(find.text('₹\u00a060,000 (Amount × months)'), findsOne);
+        await tapOn(tester, find.text('Save goal'));
+        expect(find.text('GOALS (4)'), findsOne);
+        expect(find.text('Goal saved'), findsOne);
+        expect(store.writes, hasLength(1));
+        expect(store.stored.last.input.monthly, 500000);
+        await tester.pumpAndSettle(const Duration(seconds: 4));
+      },
+    );
 
     testWidgets(
-      'a repeat after a failure has the same key, a change a new one',
+      'FEAT060 TC20 a repeat after a failure has the same key, a change a new one',
       (tester) async {
         final store = FakeGoals()..failWrites = 2;
         await openGoals(tester, store);
@@ -254,7 +271,7 @@ void main() {
       },
     );
 
-    testWidgets('two taps on Save store one goal', (tester) async {
+    testWidgets('FEAT060 TC20 two taps on Save store one goal', (tester) async {
       final store = FakeGoals();
       await openGoals(tester, store);
       await newForm(tester);
@@ -273,7 +290,7 @@ void main() {
       await tester.pumpAndSettle(const Duration(seconds: 4));
     });
 
-    testWidgets('the same name with the same months is refused', (
+    testWidgets('FEAT060 TC16 the same name with the same months is refused', (
       tester,
     ) async {
       final store = FakeGoals();
@@ -295,21 +312,24 @@ void main() {
       );
     });
 
-    testWidgets('a change leads back to the goal with its new name', (
+    testWidgets(
+      'FEAT060 TC21 a change leads back to the goal with its new name',
+      (tester) async {
+        await openGoals(tester, FakeGoals());
+        await openGoal(tester, child);
+        await menu(tester, 'Edit goal');
+        expect(find.text('Edit goal'), findsOne);
+        await tester.enterText(typing('Goal name'), 'School');
+        await tapOn(tester, find.text('Save changes'));
+        expect(find.text('School'), findsOne);
+        expect(find.text('Month by month'), findsOne);
+        await tester.pumpAndSettle(const Duration(seconds: 4));
+      },
+    );
+
+    testWidgets('FEAT060 TC31 Back keeps what was typed, Cancel clears it', (
       tester,
     ) async {
-      await openGoals(tester, FakeGoals());
-      await openGoal(tester, child);
-      await menu(tester, 'Edit goal');
-      expect(find.text('Edit goal'), findsOne);
-      await tester.enterText(typing('Goal name'), 'School');
-      await tapOn(tester, find.text('Save changes'));
-      expect(find.text('School'), findsOne);
-      expect(find.text('Month by month'), findsOne);
-      await tester.pumpAndSettle(const Duration(seconds: 4));
-    });
-
-    testWidgets('Back keeps what was typed, Cancel clears it', (tester) async {
       await openGoals(tester, FakeGoals());
       await newForm(tester);
       await tester.enterText(typing('Goal name'), 'Boat');
@@ -324,33 +344,37 @@ void main() {
       expect(find.text('Boat'), findsNothing);
     });
 
-    testWidgets('a pasted name is cut at 120 letters, and the form says it', (
+    testWidgets(
+      'FEAT060 TC17 a pasted name is cut at 120 letters, and the form says it',
+      (tester) async {
+        await openGoals(tester, FakeGoals());
+        await newForm(tester);
+        await tester.enterText(typing('Goal name'), 'x' * 130);
+        await tester.pump();
+        expect(find.text('120/120'), findsOne);
+        expect(find.textContaining('Only 120 characters fit'), findsOne);
+        await tester.enterText(typing('Goal name'), 'x' * 119);
+        await tester.pump();
+        expect(find.textContaining('Only 120 characters fit'), findsNothing);
+      },
+    );
+
+    testWidgets(
+      'FEAT060 TC36 a hidden amount is dots until its box is tapped',
+      (tester) async {
+        await openGoals(tester, FakeGoals(), hidden: true);
+        await openGoal(tester, child);
+        await menu(tester, 'Edit goal');
+        expect(find.text('••••'), findsOne);
+        await tester.tap(typing('Amount monthly'));
+        await tester.pumpAndSettle();
+        expect(find.text('••••'), findsNothing);
+      },
+    );
+
+    testWidgets('FEAT060 TC23 a move that waits gets the new goal', (
       tester,
     ) async {
-      await openGoals(tester, FakeGoals());
-      await newForm(tester);
-      await tester.enterText(typing('Goal name'), 'x' * 130);
-      await tester.pump();
-      expect(find.text('120/120'), findsOne);
-      expect(find.textContaining('Only 120 characters fit'), findsOne);
-      await tester.enterText(typing('Goal name'), 'x' * 119);
-      await tester.pump();
-      expect(find.textContaining('Only 120 characters fit'), findsNothing);
-    });
-
-    testWidgets('a hidden amount is dots until its box is tapped', (
-      tester,
-    ) async {
-      await openGoals(tester, FakeGoals(), hidden: true);
-      await openGoal(tester, child);
-      await menu(tester, 'Edit goal');
-      expect(find.text('••••'), findsOne);
-      await tester.tap(typing('Amount monthly'));
-      await tester.pumpAndSettle();
-      expect(find.text('••••'), findsNothing);
-    });
-
-    testWidgets('a move that waits gets the new goal', (tester) async {
       final asked = await openGoals(tester, FakeGoals(), move: true);
       await tapOn(tester, find.text('← Back to Move to Portfolio'));
       expect(asked.backToMove, 1);
@@ -363,7 +387,9 @@ void main() {
   });
 
   group('FEAT066 goal page', () {
-    testWidgets('missed months, the table and its sum', (tester) async {
+    testWidgets('FEAT070 TC1 missed months, the table and its sum', (
+      tester,
+    ) async {
       final sound = tester.ensureSemantics();
       await openGoals(tester, FakeGoals(), height: 1500);
       await openGoal(tester, child);
@@ -384,7 +410,7 @@ void main() {
       sound.dispose();
     });
 
-    testWidgets('a tap opens the hidden months', (tester) async {
+    testWidgets('FEAT070 TC7 a tap opens the hidden months', (tester) async {
       final sound = tester.ensureSemantics();
       await openGoals(tester, FakeGoals(), height: 1500);
       await openGoal(tester, child);
@@ -395,36 +421,43 @@ void main() {
       sound.dispose();
     });
 
-    testWidgets('Before and After rows stand only where money is', (
-      tester,
-    ) async {
-      final sound = tester.ensureSemantics();
-      final late = education()
-        ..input = const GoalInput(
-          name: child,
-          start: GoalMonth.of(2026, 9),
-          end: GoalMonth.of(2026, 10),
-          monthly: 20000000,
+    testWidgets(
+      'FEAT070 TC10 Before and After rows stand only where money is',
+      (tester) async {
+        final sound = tester.ensureSemantics();
+        final late = education()
+          ..input = const GoalInput(
+            name: child,
+            start: GoalMonth.of(2026, 9),
+            end: GoalMonth.of(2026, 10),
+            monthly: 20000000,
+          );
+        await openGoals(tester, FakeGoals([late]), height: 1500);
+        await openGoal(tester, child);
+        expect(spoken('^Before Sep 2026.*1,00,720'), findsOne);
+        expect(spoken('^After Oct 2026.*1,02,880'), findsOne);
+        await tapOn(tester, find.byTooltip('Back'));
+        sound.dispose();
+      },
+    );
+
+    testWidgets(
+      'FEAT070 TC4 a completed goal has no missed months and no time left',
+      (tester) async {
+        await openGoals(tester, FakeGoals(), height: 1500);
+        await openGoal(tester, fund);
+        expect(find.textContaining('missed'), findsNothing);
+        expect(find.textContaining('months left'), findsNothing);
+        expect(
+          find.textContaining('₹.*less', findRichText: true),
+          findsNothing,
         );
-      await openGoals(tester, FakeGoals([late]), height: 1500);
-      await openGoal(tester, child);
-      expect(spoken('^Before Sep 2026.*1,00,720'), findsOne);
-      expect(spoken('^After Oct 2026.*1,02,880'), findsOne);
-      await tapOn(tester, find.byTooltip('Back'));
-      sound.dispose();
-    });
+      },
+    );
 
-    testWidgets('a completed goal has no missed months and no time left', (
+    testWidgets('FEAT070 TC14 a linked bond opens, and its name is copied', (
       tester,
     ) async {
-      await openGoals(tester, FakeGoals(), height: 1500);
-      await openGoal(tester, fund);
-      expect(find.textContaining('missed'), findsNothing);
-      expect(find.textContaining('months left'), findsNothing);
-      expect(find.textContaining('₹.*less', findRichText: true), findsNothing);
-    });
-
-    testWidgets('a linked bond opens, and its name is copied', (tester) async {
       String? copied;
       tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
         SystemChannels.platform,
@@ -445,7 +478,7 @@ void main() {
       await tester.pumpAndSettle(const Duration(seconds: 4));
     });
 
-    testWidgets('without bonds the page leads to the Portfolio', (
+    testWidgets('FEAT070 TC15 without bonds the page leads to the Portfolio', (
       tester,
     ) async {
       final asked = await openGoals(
@@ -458,7 +491,9 @@ void main() {
       expect(asked.portfolio, 1);
     });
 
-    testWidgets('a goal that is gone leads back to the list', (tester) async {
+    testWidgets('FEAT070 TC21 a goal that is gone leads back to the list', (
+      tester,
+    ) async {
       final store = FakeGoals();
       await openGoals(tester, store);
       store.stored.removeAt(0);
@@ -466,7 +501,9 @@ void main() {
       expect(find.text('GOALS (2)'), findsOne);
     });
 
-    testWidgets('a goal that does not load can be tried again', (tester) async {
+    testWidgets('FEAT070 TC21 a goal that does not load can be tried again', (
+      tester,
+    ) async {
       final store = FakeGoals();
       await openGoals(tester, store);
       store.failReads = 1;
@@ -481,8 +518,8 @@ void main() {
     });
   });
 
-  group('FEAT070 archive', () {
-    testWidgets('Undo brings the goal back', (tester) async {
+  group('FEAT070 TC16 archive', () {
+    testWidgets('FEAT070 TC16 Undo brings the goal back', (tester) async {
       final store = FakeGoals();
       await openGoals(tester, store);
       await openGoal(tester, child);
@@ -497,7 +534,9 @@ void main() {
       await tester.pumpAndSettle(const Duration(seconds: 4));
     });
 
-    testWidgets('after 10 seconds the goal stays archived', (tester) async {
+    testWidgets('FEAT070 TC17 after 10 seconds the goal stays archived', (
+      tester,
+    ) async {
       await openGoals(tester, FakeGoals());
       await openGoal(tester, child);
       await menu(tester, 'Archive goal');
@@ -512,7 +551,9 @@ void main() {
       expect(find.text('Archive goal'), findsNothing);
     });
 
-    testWidgets('a failure leaves the goal as it was', (tester) async {
+    testWidgets('FEAT070 TC20 a failure leaves the goal as it was', (
+      tester,
+    ) async {
       final store = FakeGoals();
       await openGoals(tester, store);
       await openGoal(tester, child);
@@ -525,53 +566,55 @@ void main() {
     });
   });
 
-  testWidgets('FEAT076 Back of the phone goes one step at a time', (
-    tester,
-  ) async {
-    await openGoals(tester, FakeGoals());
-    final places = stateOf(tester).read(goalsPlaceProvider.notifier);
-    await openGoal(tester, child);
-    await menu(tester, 'Edit goal');
-    expect(places.back(), isTrue);
-    await tester.pumpAndSettle();
-    expect(find.text('Month by month'), findsOne);
-    expect(places.back(), isTrue);
-    expect(places.back(), isFalse);
-    await tester.pumpAndSettle();
-    expect(find.byType(GoalCard), findsExactly(3));
-  });
+  testWidgets(
+    'FEAT060 TC32 FEAT076 Back of the phone goes one step at a time',
+    (tester) async {
+      await openGoals(tester, FakeGoals());
+      final places = stateOf(tester).read(goalsPlaceProvider.notifier);
+      await openGoal(tester, child);
+      await menu(tester, 'Edit goal');
+      expect(places.back(), isTrue);
+      await tester.pumpAndSettle();
+      expect(find.text('Month by month'), findsOne);
+      expect(places.back(), isTrue);
+      expect(places.back(), isFalse);
+      await tester.pumpAndSettle();
+      expect(find.byType(GoalCard), findsExactly(3));
+    },
+  );
 
   // An overflow fails a test by itself.
   for (final (width, letters) in [(360.0, 1.0), (360.0, 2.0), (320.0, 2.0)]) {
-    testWidgets('FEAT054 every page fits $width dp with letters x$letters', (
-      tester,
-    ) async {
-      final long = education()
-        ..input = const GoalInput(
-          name: longName,
-          start: GoalMonth.of(2026, 7),
-          end: GoalMonth.of(2028, 10),
-          monthly: 2500000,
+    testWidgets(
+      'FEAT060 TC37 FEAT054 every page fits $width dp with letters x$letters',
+      (tester) async {
+        final long = education()
+          ..input = const GoalInput(
+            name: longName,
+            start: GoalMonth.of(2026, 7),
+            end: GoalMonth.of(2028, 10),
+            monthly: 2500000,
+          );
+        await openGoals(
+          tester,
+          FakeGoals([long, vacation()]),
+          width: width,
+          letters: letters,
         );
-      await openGoals(
-        tester,
-        FakeGoals([long, vacation()]),
-        width: width,
-        letters: letters,
-      );
-      await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
-      await openGoal(tester, longName);
-      await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
-      await tapOn(tester, find.textContaining('20 more months'));
-      await menu(tester, 'Edit goal');
-      await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
-      await tapOn(tester, find.text('Cancel'));
-      await tapOn(tester, find.byTooltip('Back'));
-      await newForm(tester);
-      await tapOn(tester, find.text('Save goal'));
-      await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
-      await tapOn(tester, find.byTooltip('Back'));
-      expect(find.byType(GoalsPage), findsOne);
-    });
+        await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+        await openGoal(tester, longName);
+        await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+        await tapOn(tester, find.textContaining('20 more months'));
+        await menu(tester, 'Edit goal');
+        await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+        await tapOn(tester, find.text('Cancel'));
+        await tapOn(tester, find.byTooltip('Back'));
+        await newForm(tester);
+        await tapOn(tester, find.text('Save goal'));
+        await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+        await tapOn(tester, find.byTooltip('Back'));
+        expect(find.byType(GoalsPage), findsOne);
+      },
+    );
   }
 }

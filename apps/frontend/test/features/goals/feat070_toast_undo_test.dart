@@ -33,7 +33,7 @@ void main() {
         .read(toastProvider.notifier);
   }
 
-  testWidgets('FEAT070 a line without Undo still goes after 3 seconds', (
+  testWidgets('FEAT070 TC17 a line without Undo still goes after 3 seconds', (
     tester,
   ) async {
     (await open(tester)).show('ISIN copied');
@@ -44,7 +44,7 @@ void main() {
     expect(find.text('ISIN copied'), findsNothing);
   });
 
-  testWidgets('FEAT070 Undo stays 10 seconds', (tester) async {
+  testWidgets('FEAT070 TC17 Undo stays 10 seconds', (tester) async {
     (await open(tester)).show('Goal archived', undo: () {});
     await tester.pump(const Duration(milliseconds: 9900));
     expect(find.text('Undo'), findsOne);
@@ -52,7 +52,7 @@ void main() {
     expect(find.text('Undo'), findsNothing);
   });
 
-  testWidgets('FEAT070 two taps on Undo count once', (tester) async {
+  testWidgets('FEAT070 TC18 two taps on Undo count once', (tester) async {
     var undone = 0;
     (await open(tester)).show('Goal archived', undo: () => undone++);
     await tester.pump();
@@ -64,22 +64,23 @@ void main() {
     expect(button, findsNothing);
   });
 
-  testWidgets('FEAT070 Undo does not go away while the keyboard is on it', (
-    tester,
-  ) async {
-    (await open(tester)).show('Goal archived', undo: () {});
-    await tester.pump();
-    await tester.sendKeyEvent(LogicalKeyboardKey.tab);
-    await tester.pump();
-    await tester.pump(const Duration(seconds: 30));
-    expect(find.text('Undo'), findsOne);
-    FocusManager.instance.primaryFocus!.unfocus();
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 1100));
-    expect(find.text('Undo'), findsNothing);
-  });
+  testWidgets(
+    'FEAT070 TC18 Undo does not go away while the keyboard is on it',
+    (tester) async {
+      (await open(tester)).show('Goal archived', undo: () {});
+      await tester.pump();
+      await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 30));
+      expect(find.text('Undo'), findsOne);
+      FocusManager.instance.primaryFocus!.unfocus();
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 1100));
+      expect(find.text('Undo'), findsNothing);
+    },
+  );
 
-  testWidgets('FEAT070 after Undo was held, a new line has its own time', (
+  testWidgets('FEAT070 TC18 after Undo was held, a new line has its own time', (
     tester,
   ) async {
     final lines = (await open(tester))..show('Goal archived', undo: () {});

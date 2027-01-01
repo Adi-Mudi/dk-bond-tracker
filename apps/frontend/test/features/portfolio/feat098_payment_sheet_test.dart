@@ -53,7 +53,9 @@ void main() {
   Future<void> december(WidgetTester tester, {bool hidden = false}) =>
       openCell(tester, store, housingName, 'Dec 2026', hidden: hidden);
 
-  testWidgets('FEAT105 the sheet tells cycle, gross and net', (tester) async {
+  testWidgets('FEAT098 TC1 FEAT105 the sheet tells cycle, gross and net', (
+    tester,
+  ) async {
     await december(tester);
     expect(find.text('Edit Payment · Dec 2026'), findsOneWidget);
     expect(
@@ -66,35 +68,38 @@ void main() {
     expect(find.text('Scheduled 15 Dec 2026 · on the day'), findsOneWidget);
   });
 
-  testWidgets('FEAT112 ₹ 720 of December makes the bond On-going', (
+  testWidgets(
+    'FEAT098 TC17 FEAT112 ₹ 720 of December makes the bond On-going',
+    (tester) async {
+      await december(tester);
+      await tapOn(tester, find.text('After TDS ₹\u00a0720'));
+      expect(find.text('Matched from amount'), findsOneWidget);
+      expect(find.text('Reconciled'), findsOneWidget);
+      await tapOn(tester, find.text('On time'));
+      await tapOn(tester, find.text('Save payment'));
+      expect(find.text('Save ₹\u00a0720 for Dec 2026?'), findsOneWidget);
+      await tapOn(tester, find.text('Save payment').last);
+      expect(find.text('Payment saved'), findsOneWidget);
+      final (id, paidFor, entry, _) = store.sent.single;
+      expect((id, paidFor), ('h1', month(2026, 12)));
+      entry as ReceivedEntry;
+      expect(
+        (entry.type, entry.amountMinor, entry.tdsApplied, entry.remark),
+        (PaymentType.netInterest, 72000, true, Remark.onTime),
+      );
+      expect(entry.creditedOn, DateTime.utc(2026, 12, 15));
+      expect(entry.note, isNull);
+      expect(find.text('Edit Payment · Dec 2026'), findsNothing);
+      await tapOn(tester, find.text('Holdings 5'));
+      expect(find.text('Danger 1'), findsOneWidget);
+      expect(find.text('On-going 2'), findsOneWidget);
+      await tester.pump(const Duration(seconds: 4));
+    },
+  );
+
+  testWidgets('FEAT098 TC20 FEAT111 what is missing stands on top', (
     tester,
   ) async {
-    await december(tester);
-    await tapOn(tester, find.text('After TDS ₹\u00a0720'));
-    expect(find.text('Matched from amount'), findsOneWidget);
-    expect(find.text('Reconciled'), findsOneWidget);
-    await tapOn(tester, find.text('On time'));
-    await tapOn(tester, find.text('Save payment'));
-    expect(find.text('Save ₹\u00a0720 for Dec 2026?'), findsOneWidget);
-    await tapOn(tester, find.text('Save payment').last);
-    expect(find.text('Payment saved'), findsOneWidget);
-    final (id, paidFor, entry, _) = store.sent.single;
-    expect((id, paidFor), ('h1', month(2026, 12)));
-    entry as ReceivedEntry;
-    expect(
-      (entry.type, entry.amountMinor, entry.tdsApplied, entry.remark),
-      (PaymentType.netInterest, 72000, true, Remark.onTime),
-    );
-    expect(entry.creditedOn, DateTime.utc(2026, 12, 15));
-    expect(entry.note, isNull);
-    expect(find.text('Edit Payment · Dec 2026'), findsNothing);
-    await tapOn(tester, find.text('Holdings 5'));
-    expect(find.text('Danger 1'), findsOneWidget);
-    expect(find.text('On-going 2'), findsOneWidget);
-    await tester.pump(const Duration(seconds: 4));
-  });
-
-  testWidgets('FEAT111 what is missing stands on top', (tester) async {
     await december(tester);
     await tapOn(tester, find.text('Save payment'));
     expect(find.text('2 details still needed'), findsOneWidget);
@@ -109,23 +114,26 @@ void main() {
     expect(store.sent, isEmpty);
   });
 
-  testWidgets('FEAT106 commas come by themselves, less than planned', (
+  testWidgets(
+    'FEAT098 TC11 FEAT106 commas come by themselves, less than planned',
+    (tester) async {
+      await december(tester);
+      await type(tester, 'e.g. 720', '600');
+      expect(find.text('No match, please choose'), findsOneWidget);
+      expect(find.text('₹\u00a0133.33 less than planned'), findsOneWidget);
+      await type(tester, 'e.g. 720', '100720');
+      expect(find.text('1,00,720'), findsOneWidget);
+      expect(find.text('Principal was not planned'), findsOneWidget);
+      expect(
+        find.textContaining('pays its principal back on 15 Oct 2028.'),
+        findsOneWidget,
+      );
+    },
+  );
+
+  testWidgets('FEAT098 TC12 FEAT107 TDS on and off changes the type', (
     tester,
   ) async {
-    await december(tester);
-    await type(tester, 'e.g. 720', '600');
-    expect(find.text('No match, please choose'), findsOneWidget);
-    expect(find.text('₹\u00a0133.33 less than planned'), findsOneWidget);
-    await type(tester, 'e.g. 720', '100720');
-    expect(find.text('1,00,720'), findsOneWidget);
-    expect(find.text('Principal was not planned'), findsOneWidget);
-    expect(
-      find.textContaining('pays its principal back on 15 Oct 2028.'),
-      findsOneWidget,
-    );
-  });
-
-  testWidgets('FEAT107 TDS on and off changes the type', (tester) async {
     await december(tester);
     await type(tester, 'e.g. 720', '600');
     await tapOn(tester, find.text('0%'));
@@ -135,7 +143,7 @@ void main() {
     expect(find.textContaining('Interest after TDS  '), findsOneWidget);
   });
 
-  testWidgets('FEAT108 a type that does not fit cannot be saved', (
+  testWidgets('FEAT098 TC8 FEAT108 a type that does not fit cannot be saved', (
     tester,
   ) async {
     await december(tester);
@@ -157,7 +165,7 @@ void main() {
     );
   });
 
-  testWidgets('FEAT110 a day is chosen, not before the purchase', (
+  testWidgets('FEAT098 TC23 FEAT110 a day is chosen, not before the purchase', (
     tester,
   ) async {
     await december(tester);
@@ -173,7 +181,7 @@ void main() {
     expect(find.text('Scheduled 15 Dec 2026 · 2 days late'), findsOneWidget);
   });
 
-  testWidgets('FEAT118 a failed save keeps everything and sends one key', (
+  testWidgets('FEAT098 TC36 a failed save keeps everything and sends one key', (
     tester,
   ) async {
     store.full = true;
@@ -195,7 +203,7 @@ void main() {
     expect(store.sent[2].$4, isNot(store.sent[1].$4));
   });
 
-  testWidgets('FEAT118 two taps store once, Back waits for the answer', (
+  testWidgets('FEAT098 TC37 two taps store once, Back waits for the answer', (
     tester,
   ) async {
     await december(tester);
@@ -216,7 +224,9 @@ void main() {
     await tester.pump(const Duration(seconds: 4));
   });
 
-  testWidgets('FEAT112 typed values stay after Cancel', (tester) async {
+  testWidgets('FEAT098 TC18 FEAT112 typed values stay after Cancel', (
+    tester,
+  ) async {
     final handle = tester.ensureSemantics();
     await december(tester);
     await type(tester, 'e.g. 720', '650');
@@ -226,7 +236,9 @@ void main() {
     handle.dispose();
   });
 
-  testWidgets('FEAT105 a payout that is still to come', (tester) async {
+  testWidgets('FEAT098 TC2 FEAT105 a payout that is still to come', (
+    tester,
+  ) async {
     await openCell(tester, store, cementName, 'Feb 2027');
     expect(find.text('Expected payout · Feb 2027'), findsOneWidget);
     expect(find.text('Cycle 7 · Scheduled 20 Feb 2027'), findsOneWidget);
@@ -237,72 +249,77 @@ void main() {
     expect(find.text('Scheduled 20 Feb 2027'), findsOneWidget);
   });
 
-  testWidgets('FEAT109 the parts fill the line, a Total alone the whole one', (
+  testWidgets(
+    'FEAT098 TC12 FEAT109 the parts fill the line, a Total alone the whole one',
+    (tester) async {
+      await openCell(tester, store, housingName, 'Dec 2026');
+      Rect box(String name) => tester.getRect(
+        find
+            .ancestor(of: find.text(name), matching: find.byType(Container))
+            .first,
+      );
+      final help = find.textContaining('TDS applies to interest only');
+      await type(tester, 'e.g. 720', '720');
+      final inner = tester.getRect(
+        find.ancestor(of: help, matching: find.byType(Column)).first,
+      );
+      expect(box('Interest').left, inner.left);
+      expect(box('Total').right, closeTo(inner.right, 0.01));
+      expect(box('Total').top, box('Interest').top);
+      await type(tester, 'e.g. 720', '100720');
+      expect(box('Total').top, greaterThan(box('Interest').bottom));
+      expect(box('Total').width, inner.width);
+    },
+  );
+
+  testWidgets(
+    'FEAT098 TC13 D-06 the full principal on the last day ends the bond',
+    (tester) async {
+      store.bonds[1] = cement(endsOn: DateTime.utc(2026, 12, 20));
+      store.bonds[1].saved.remove(month(2026, 12));
+      await openCell(tester, store, cementName, 'Dec 2026');
+      final box = find.byType(ChoiceBox<PaymentType>);
+      Future<int> offered() async {
+        await tapOn(tester, box);
+        final count = find.byType(MenuItemButton).evaluate().length;
+        await tester.tap(find.byType(MenuItemButton).first);
+        await tester.pumpAndSettle();
+        return count;
+      }
+
+      await type(tester, 'e.g. 720', '49000');
+      expect(await offered(), 6);
+      expect(find.text('Your choice'), findsOneWidget);
+      await type(tester, 'e.g. 720', '50000');
+      expect(find.textContaining('Maturity redemption  '), findsOneWidget);
+      expect(find.text('Matched from amount'), findsOneWidget);
+      expect(await offered(), 1);
+      await tapOn(tester, find.text('On time'));
+      await tapOn(tester, find.text('Save payment'));
+      await tapOn(tester, find.text('Save payment').last);
+      final entry = store.sent.single.$3 as ReceivedEntry;
+      expect(entry.type, PaymentType.maturity);
+      expect(store.bonds[1].state, BondState.matured);
+      await tester.pump(const Duration(seconds: 4));
+    },
+  );
+
+  testWidgets(
+    'FEAT098 TC4 FEAT105 a month without a payout leads to the due one',
+    (tester) async {
+      store.bonds[1].saved.remove(month(2026, 11));
+      await openCell(tester, store, cementName, 'Dec 2026');
+      expect(find.text('No payout in Dec 2026'), findsOneWidget);
+      expect(find.text('This bond pays every 3 months.'), findsOneWidget);
+      expect(find.text('20 Feb 2027'), findsOneWidget);
+      await tapOn(tester, find.text('Enter the payment of Nov 2026'));
+      expect(find.text('Edit Payment · Nov 2026'), findsOneWidget);
+    },
+  );
+
+  testWidgets('FEAT098 TC3 FEAT105 a saved payment can only be read', (
     tester,
   ) async {
-    await openCell(tester, store, housingName, 'Dec 2026');
-    Rect box(String name) => tester.getRect(
-      find
-          .ancestor(of: find.text(name), matching: find.byType(Container))
-          .first,
-    );
-    final help = find.textContaining('TDS applies to interest only');
-    await type(tester, 'e.g. 720', '720');
-    final inner = tester.getRect(
-      find.ancestor(of: help, matching: find.byType(Column)).first,
-    );
-    expect(box('Interest').left, inner.left);
-    expect(box('Total').right, closeTo(inner.right, 0.01));
-    expect(box('Total').top, box('Interest').top);
-    await type(tester, 'e.g. 720', '100720');
-    expect(box('Total').top, greaterThan(box('Interest').bottom));
-    expect(box('Total').width, inner.width);
-  });
-
-  testWidgets('D-06 the full principal on the last day ends the bond', (
-    tester,
-  ) async {
-    store.bonds[1] = cement(endsOn: DateTime.utc(2026, 12, 20));
-    store.bonds[1].saved.remove(month(2026, 12));
-    await openCell(tester, store, cementName, 'Dec 2026');
-    final box = find.byType(ChoiceBox<PaymentType>);
-    Future<int> offered() async {
-      await tapOn(tester, box);
-      final count = find.byType(MenuItemButton).evaluate().length;
-      await tester.tap(find.byType(MenuItemButton).first);
-      await tester.pumpAndSettle();
-      return count;
-    }
-
-    await type(tester, 'e.g. 720', '49000');
-    expect(await offered(), 6);
-    expect(find.text('Your choice'), findsOneWidget);
-    await type(tester, 'e.g. 720', '50000');
-    expect(find.textContaining('Maturity redemption  '), findsOneWidget);
-    expect(find.text('Matched from amount'), findsOneWidget);
-    expect(await offered(), 1);
-    await tapOn(tester, find.text('On time'));
-    await tapOn(tester, find.text('Save payment'));
-    await tapOn(tester, find.text('Save payment').last);
-    final entry = store.sent.single.$3 as ReceivedEntry;
-    expect(entry.type, PaymentType.maturity);
-    expect(store.bonds[1].state, BondState.matured);
-    await tester.pump(const Duration(seconds: 4));
-  });
-
-  testWidgets('FEAT105 a month without a payout leads to the due one', (
-    tester,
-  ) async {
-    store.bonds[1].saved.remove(month(2026, 11));
-    await openCell(tester, store, cementName, 'Dec 2026');
-    expect(find.text('No payout in Dec 2026'), findsOneWidget);
-    expect(find.text('This bond pays every 3 months.'), findsOneWidget);
-    expect(find.text('20 Feb 2027'), findsOneWidget);
-    await tapOn(tester, find.text('Enter the payment of Nov 2026'));
-    expect(find.text('Edit Payment · Nov 2026'), findsOneWidget);
-  });
-
-  testWidgets('FEAT105 a saved payment can only be read', (tester) async {
     await openCell(tester, store, housingName, 'Nov 2026');
     expect(
       find.text('Saved. A saved payment cannot be changed.'),
@@ -316,7 +333,9 @@ void main() {
     expect(find.text('Save payment'), findsNothing);
   });
 
-  testWidgets('FEAT113 an early exit finishes the bond', (tester) async {
+  testWidgets('FEAT098 TC25 FEAT113 an early exit finishes the bond', (
+    tester,
+  ) async {
     await december(tester);
     await tapOn(tester, find.textContaining('Interest after TDS  '));
     await tapOn(tester, find.text('Early exit'));
@@ -352,12 +371,14 @@ void main() {
     await tester.pump(const Duration(seconds: 4));
   });
 
-  testWidgets('FEAT098 "Not for me" only for the first payout', (tester) async {
+  testWidgets('FEAT098 TC30 "Not for me" only for the first payout', (
+    tester,
+  ) async {
     await december(tester);
     expect(find.text('Not for me, the seller got it'), findsNothing);
   });
 
-  testWidgets('FEAT098 "Not for me" asks first, then counts ₹ 0', (
+  testWidgets('FEAT098 TC29 "Not for me" asks first, then counts ₹ 0', (
     tester,
   ) async {
     final handle = tester.ensureSemantics();
@@ -384,7 +405,7 @@ void main() {
     handle.dispose();
   });
 
-  testWidgets('FEAT117 hidden amounts stay hidden in the sheet', (
+  testWidgets('FEAT098 TC33 FEAT117 hidden amounts stay hidden in the sheet', (
     tester,
   ) async {
     await december(tester, hidden: true);
@@ -395,7 +416,9 @@ void main() {
     semantics.dispose();
   });
 
-  testWidgets('FEAT105 the month cannot be read: Try again', (tester) async {
+  testWidgets('FEAT098 TC5 FEAT105 the month cannot be read: Try again', (
+    tester,
+  ) async {
     final handle = tester.ensureSemantics();
     await openPortfolio(tester, store);
     await openPayouts(tester);

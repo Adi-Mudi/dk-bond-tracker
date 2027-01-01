@@ -65,34 +65,40 @@ void main() {
           165600,
         ),
       ]) {
-    test('FEAT085 ${bond.company} has the numbers of the plan', () async {
-      final page = await FakePortfolio([bond]).bond(bond.id);
-      expect(bond.plan, hasLength(payouts));
-      expect(bond.plan.first.day, first);
-      expect(bond.plan.first.grossMinor, gross);
-      expect(page.counts.received, paid);
-      expect(page.bond.state, state);
-      expect(page.receivedMinor, received);
-      expect(page.xirrPercent, xirr);
-      expect(page.nextInterestMinor, next);
-    });
+    test(
+      'FEAT088 TC4 FEAT085 ${bond.company} has the numbers of the plan',
+      () async {
+        final page = await FakePortfolio([bond]).bond(bond.id);
+        expect(bond.plan, hasLength(payouts));
+        expect(bond.plan.first.day, first);
+        expect(bond.plan.first.grossMinor, gross);
+        expect(page.counts.received, paid);
+        expect(page.bond.state, state);
+        expect(page.receivedMinor, received);
+        expect(page.xirrPercent, xirr);
+        expect(page.nextInterestMinor, next);
+      },
+    );
   }
 
-  test('FEAT085 the bonds of the Watchlist, bought on 10 Jan 2026', () {
-    int due(ExampleBond bond) =>
-        bond.lines.where((one) => one.state == PayoutState.due).length;
-    expect(finance().plan, hasLength(39));
-    expect(due(finance()), 12);
-    expect(finance().plan.first.grossMinor, 79167);
-    expect(finance().plan.first.tdsMinor, 7917);
-    expect(due(power()), 1);
-    expect(bank().plan.last.day, DateTime.utc(2031, 8, 20));
-    expect(bank().plan, hasLength(6));
-    expect(due(old()), 1);
-    expect(infra().plan.single.grossMinor, 38419452);
-  });
+  test(
+    'FEAT088 TC4 FEAT085 the bonds of the Watchlist, bought on 10 Jan 2026',
+    () {
+      int due(ExampleBond bond) =>
+          bond.lines.where((one) => one.state == PayoutState.due).length;
+      expect(finance().plan, hasLength(39));
+      expect(due(finance()), 12);
+      expect(finance().plan.first.grossMinor, 79167);
+      expect(finance().plan.first.tdsMinor, 7917);
+      expect(due(power()), 1);
+      expect(bank().plan.last.day, DateTime.utc(2031, 8, 20));
+      expect(bank().plan, hasLength(6));
+      expect(due(old()), 1);
+      expect(infra().plan.single.grossMinor, 38419452);
+    },
+  );
 
-  test('FEAT095 December has 15 months, the total of the plan', () async {
+  test('FEAT095 TC6 December has 15 months, the total of the plan', () async {
     final year = await FakePortfolio().cashflow(2026);
     expect(year.months, hasLength(15));
     expect(year.months.take(5), [

@@ -31,7 +31,7 @@ def planned(gross, principal=0):
 @pytest.mark.parametrize(
     ("gross", "tds"), [(0, 0), (1, 0), (4, 0), (5, 1), (14, 1), (15, 2), (791_65, 79_17), (791_67, 79_17)]
 )
-def test_FEAT033_MONEY_TC01_tds_is_a_tenth_rounded_half_up(gross, tds):
+def test_FEAT098_TC9_tds_is_a_tenth_rounded_half_up(gross, tds):
     assert tds_of(gross) == tds
 
 
@@ -53,7 +53,7 @@ def test_FEAT033_MONEY_TC01_tds_is_a_tenth_rounded_half_up(gross, tds):
         ("maturityRedemption", 100_720_00, True, None, Parts(800_00, FULL, 80_00)),
     ],
 )
-def test_FEAT033_MONEY_TC02_what_a_typed_amount_becomes(kind, amount, tds_on, line, expected):
+def test_FEAT098_TC9_what_a_typed_amount_becomes(kind, amount, tds_on, line, expected):
     assert parts(kind, amount, tds_on, line, FULL) == expected
 
 
@@ -69,17 +69,17 @@ def test_FEAT033_MONEY_TC02_what_a_typed_amount_becomes(kind, amount, tds_on, li
         ("interestPlusPrincipal", 720_01 + FULL, "aboveThePrincipal"),
     ],
 )
-def test_FEAT033_MONEY_TC03_what_is_refused(kind, amount, problem):
+def test_FEAT098_TC22_what_is_refused(kind, amount, problem):
     assert parts(kind, amount, True, INTEREST, FULL) == problem
 
 
-def test_FEAT033_MONEY_TC04_the_borders_of_the_principal_are_allowed():
+def test_FEAT098_TC15_the_borders_of_the_principal_are_allowed():
     assert parts("principalOnly", FULL, True, INTEREST, FULL) == Parts(0, FULL, 0)
     assert parts("interestPlusPrincipal", 720_01, True, INTEREST, FULL) == Parts(800_00, 1, 80_00)
     assert parts("interestPlusPrincipal", 720_00 + FULL, True, INTEREST, FULL) == Parts(800_00, FULL, 80_00)
 
 
-def test_FEAT033_MONEY_TC05_a_typed_net_takes_the_planned_tds():
+def test_FEAT098_TC10_a_typed_net_takes_the_planned_tds():
     line = planned(5)  # net 4: a ninth of it would be no TDS at all
     assert parts("interestAfterTds", 4, True, line, FULL) == Parts(5, 0, 1)
     assert parts("maturityRedemption", 4 + FULL, True, line, FULL) == Parts(5, FULL, 1)
@@ -87,7 +87,7 @@ def test_FEAT033_MONEY_TC05_a_typed_net_takes_the_planned_tds():
 
 @settings(max_examples=1000, deadline=None, database=None)
 @given(kind=st.sampled_from(KINDS), amount=AMOUNT, tds_on=st.booleans(), gross=AMOUNT, full=AMOUNT)
-def test_FEAT033_MONEY_TC06_interest_and_principal_are_amount_and_tds(kind, amount, tds_on, gross, full):
+def test_FEAT098_TC9_interest_and_principal_are_amount_and_tds(kind, amount, tds_on, gross, full):
     found = parts(kind, amount, tds_on, planned(gross), full)
     if isinstance(found, str):
         return
@@ -99,7 +99,7 @@ def test_FEAT033_MONEY_TC06_interest_and_principal_are_amount_and_tds(kind, amou
 
 @settings(max_examples=1000, deadline=None, database=None)
 @given(gross=AMOUNT, full=AMOUNT)
-def test_FEAT033_MONEY_TC07_the_planned_amounts_give_the_plan_again(gross, full):
+def test_FEAT098_TC9_the_planned_amounts_give_the_plan_again(gross, full):
     line = planned(gross, full)
     assert line.net_minor + line.tds_minor == gross
     assert parts("maturityRedemption", line.total_minor, True, line, full) == Parts(gross, full, line.tds_minor)
@@ -124,7 +124,7 @@ def test_FEAT033_MONEY_TC07_the_planned_amounts_give_the_plan_again(gross, full)
         (1, planned(0), None),
     ],
 )
-def test_FEAT033_MONEY_TC08_the_type_that_fits_an_amount(amount, line, expected):
+def test_FEAT098_TC6_the_type_that_fits_an_amount(amount, line, expected):
     assert kind_of(amount, line, FULL) == expected
 
 
@@ -143,7 +143,7 @@ def test_FEAT033_MONEY_TC08_the_type_that_fits_an_amount(amount, line, expected)
     ],
 )
 @pytest.mark.parametrize("sign", [1, -1])
-def test_FEAT033_MONEY_TC09_how_far_an_amount_may_be_off(net, off, fits, sign):
+def test_FEAT098_TC7_how_far_an_amount_may_be_off(net, off, fits, sign):
     line = Payout(1, TODAY, net * 2, net, 0)
     assert (kind_of(net + sign * off, line, 10**12) is not None) == fits
 
@@ -152,20 +152,20 @@ def test_FEAT033_MONEY_TC09_how_far_an_amount_may_be_off(net, off, fits, sign):
     ("on", "problem"),
     [("2026-12-31", "inTheFuture"), ("2026-12-30", None), ("2026-08-10", None), ("2026-08-09", "beforeThePurchase")],
 )
-def test_FEAT033_MONEY_TC10_a_day_between_the_purchase_and_today(on, problem):
+def test_FEAT098_TC23_a_day_between_the_purchase_and_today(on, problem):
     assert check_day(d(on), d("2026-08-10"), TODAY) == problem
     wrong = (("exitDate", problem),) if problem else ()
     assert check_exit(d(on), 1, d("2026-08-10"), TODAY) == wrong
 
 
-def test_FEAT033_MONEY_TC11_an_exit_names_every_wrong_field():
+def test_FEAT098_TC26_an_exit_names_every_wrong_field():
     assert check_exit(d("2026-12-31"), 0, d("2026-08-10"), TODAY) == (
         ("exitDate", "inTheFuture"),
         ("liquidationProceeds", "notPositive"),
     )
 
 
-def test_FEAT033_MONEY_TC12_a_year_has_365_days():
+def test_FEAT088_TC36_a_year_has_365_days():
     flows = [(d("2025-01-01"), -100), (d("2026-01-01"), 110)]
     assert round(xirr(flows), 6) == 10
     assert round(xirr(flows, 365.25), 2) == 10.01
@@ -185,7 +185,7 @@ def test_FEAT033_MONEY_TC12_a_year_has_365_days():
         [(dt.date.min, -100), (d("2026-01-01"), 4)],
     ],
 )
-def test_FEAT033_MONEY_TC13_no_return_between_the_borders_is_no_number(flows):
+def test_FEAT088_TC38_no_return_between_the_borders_is_no_number(flows):
     assert xirr(flows) is None
 
 
@@ -194,7 +194,7 @@ def test_FEAT033_MONEY_TC13_no_return_between_the_borders_is_no_number(flows):
     rate=st.floats(-90, 450),
     amounts=st.lists(st.tuples(st.integers(30, 4000), st.integers(1000, 10**9)), min_size=1, max_size=40),
 )
-def test_FEAT033_MONEY_TC14_the_return_is_found_again(rate, amounts):
+def test_FEAT088_TC36_the_return_is_found_again(rate, amounts):
     first = d("2015-01-01")
     paid = sum(amount / (1 + rate / 100) ** (days / 365) for days, amount in amounts)
     flows = [(first, -paid), *((first + dt.timedelta(days), amount) for days, amount in amounts)]
@@ -214,13 +214,13 @@ def test_FEAT033_MONEY_TC14_the_return_is_found_again(rate, amounts):
         (FULL, None, FULL, KINDS),
     ],
 )
-def test_FEAT033_MONEY_TC15_the_last_payout_with_the_principal_is_a_maturity(amount, line, full, expected):
+def test_FEAT098_TC14_the_last_payout_with_the_principal_is_a_maturity(amount, line, full, expected):
     assert list(allowed_kinds(amount, line, full)) == expected
     refused = [kind for kind in KINDS if parts(kind, amount, True, line, full) == "onlyMaturity"]
     assert refused == [kind for kind in KINDS if kind not in expected]
 
 
-def test_FEAT033_MONEY_TC16_less_than_the_principal_on_the_last_day_stays_as_it_was():
+def test_FEAT098_TC15_less_than_the_principal_on_the_last_day_stays_as_it_was():
     assert parts("principalOnly", FULL - 1, True, LAST, FULL) == Parts(0, FULL - 1, 0)
     assert parts("interestPlusPrincipal", FULL - 1, True, LAST, FULL) == Parts(800_00, FULL - 1 - 720_00, 80_00)
     assert parts("maturityRedemption", FULL - 1, True, LAST, FULL) == "belowThePrincipal"
@@ -228,7 +228,7 @@ def test_FEAT033_MONEY_TC16_less_than_the_principal_on_the_last_day_stays_as_it_
 
 @settings(max_examples=1000, deadline=None, database=None)
 @given(gross=AMOUNT, full=AMOUNT, more=st.integers(0, 10**6), last=st.booleans())
-def test_FEAT033_MONEY_TC17_a_suggested_type_is_always_allowed(gross, full, more, last):
+def test_FEAT098_TC16_a_suggested_type_is_always_allowed(gross, full, more, last):
     line = planned(gross, full if last else 0)
     for amount in (line.net_minor, gross, full + more, full + line.net_minor, full + gross):
         found = kind_of(amount, line, full)

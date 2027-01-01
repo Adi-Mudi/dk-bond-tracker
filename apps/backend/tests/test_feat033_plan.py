@@ -39,7 +39,7 @@ def bond(cycle, end, bought="2026-01-10", credit_day=15, **more):
         ("energy", 7, ("2026-09-25", 920_00), ("2029-09-25", 20_828_00)),
     ],
 )
-def test_FEAT033_PLAN_TC01_the_five_held_bonds(name, count, first, last):
+def test_FEAT088_TC12_the_five_held_bonds(name, count, first, last):
     found = plan(name)
     assert len(found) == count
     assert (found[0].on.isoformat(), found[0].gross_minor) == first
@@ -49,7 +49,7 @@ def test_FEAT033_PLAN_TC01_the_five_held_bonds(name, count, first, last):
     assert found[-1].principal_minor == BOUGHT[name][1] * FACTS[name].face_value_minor
 
 
-def test_FEAT033_PLAN_TC02_example_finance_bought_in_january():
+def test_FEAT088_TC13_example_finance_bought_in_january():
     found, due = plan("finance", quantity=100), first_to_ask(terms("finance", quantity=100), TODAY)
     assert (len(found), len(due)) == (39, 12)
     assert due == found[:12]
@@ -64,26 +64,26 @@ def test_FEAT033_PLAN_TC02_example_finance_bought_in_january():
     assert days(found[-2:]) == ["2029-02-15", "2029-03-31"]
 
 
-def test_FEAT033_PLAN_TC03_example_power_has_one_due_and_the_last_one_to_come():
+def test_FEAT088_TC13_example_power_has_one_due_and_the_last_one_to_come():
     found = plan("power")
     assert days(found) == ["2026-02-27", "2027-02-27"]
     assert [one.gross_minor for one in found] == [81_00, 81_00]
     assert first_to_ask(terms("power"), TODAY) == found[:1]
 
 
-def test_FEAT033_PLAN_TC04_example_infra_is_paid_once_with_a_year_of_365_days():
+def test_FEAT088_TC13_example_infra_is_paid_once_with_a_year_of_365_days():
     [one] = plan("infra")
     assert (one.number, one.on, one.gross_minor) == (1, d("2030-03-31"), 384_194_52)
     assert (one.tds_minor, one.principal_minor) == (38_419_45, 1_000_000_00)
 
 
-def test_FEAT033_PLAN_TC05_example_bank_without_an_end_goes_five_years_ahead():
+def test_FEAT088_TC13_example_bank_without_an_end_goes_five_years_ahead():
     found = plan("bank")
     assert days(found) == [f"{year}-08-20" for year in range(2026, 2032)]
     assert {one.principal_minor for one in found} == {0}
 
 
-def test_FEAT033_PLAN_TC06_example_old_has_one_due_with_the_principal():
+def test_FEAT088_TC13_example_old_has_one_due_with_the_principal():
     [one] = first_to_ask(terms("old"), TODAY)
     assert (one.on, one.gross_minor, one.principal_minor) == (d("2026-11-30"), 90_00, 1_000_00)
     assert plan("old", bought="2026-11-30") == plan("old", bought="2026-12-01") == ()
@@ -99,19 +99,19 @@ def test_FEAT033_PLAN_TC06_example_old_has_one_due_with_the_principal():
         ("2027-03-03", 25, ["2027-01-25", "2027-02-25", "2027-03-03"]),
     ],
 )
-def test_FEAT033_PLAN_TC07_short_months_and_an_end_on_another_day(end, credit_day, expected):
+def test_FEAT088_TC14_short_months_and_an_end_on_another_day(end, credit_day, expected):
     assert days(bond("monthly", end, credit_day=credit_day)[-3:]) == expected
 
 
 @pytest.mark.parametrize(
     ("bought", "first"), [("2026-01-14", "2026-01-15"), ("2026-01-15", "2026-02-15"), ("2026-01-16", "2026-02-15")]
 )
-def test_FEAT033_PLAN_TC08_a_payout_on_the_day_of_the_purchase_belongs_to_the_seller(bought, first):
+def test_FEAT088_TC15_a_payout_on_the_day_of_the_purchase_belongs_to_the_seller(bought, first):
     found = bond("monthly", "2027-01-15", bought)
     assert (found[0].on, found[0].number) == (d(first), 1)
 
 
-def test_FEAT033_PLAN_TC09_bought_in_the_month_of_the_end():
+def test_FEAT088_TC14_bought_in_the_month_of_the_end():
     assert days(bond("monthly", "2026-01-20", credit_day=5)) == ["2026-01-20"]
     assert days(bond("annual", "2026-01-11")) == ["2026-01-11"]
     assert bond("monthly", "2026-01-10") == bond("monthly", "2026-01-09") == ()
@@ -126,18 +126,18 @@ def test_FEAT033_PLAN_TC09_bought_in_the_month_of_the_end():
         ("annual", 120_00, ["2026-01-15", "2027-01-15", "2028-01-15"]),
     ],
 )
-def test_FEAT033_PLAN_TC10_each_cycle_counts_back_from_the_end(cycle, gross, expected):
+def test_FEAT088_TC16_each_cycle_counts_back_from_the_end(cycle, gross, expected):
     found = bond(cycle, "2030-01-15")
     assert (days(found[:3]), found[0].gross_minor) == (expected, gross)
 
 
-def test_FEAT033_PLAN_TC11_paid_once_gives_interest_for_one_year_at_least():
+def test_FEAT088_TC17_paid_once_gives_interest_for_one_year_at_least():
     grosses = [bond("atMaturity", end)[0].gross_minor for end in ("2026-02-10", "2027-01-10", "2027-01-11")]
     assert grosses == [120_00, 120_00, 120_33]  # 366 days: 120.3287…
     assert bond("atMaturity", "2026-01-10") == bond("atMaturity", None) == ()
 
 
-def test_FEAT033_PLAN_TC12_without_an_end_the_cycle_runs_from_the_first_month_of_the_bond():
+def test_FEAT088_TC16_without_an_end_the_cycle_runs_from_the_first_month_of_the_bond():
     from_start = bond("quarterly", None, start_on=d("2025-11-20"))
     assert days(from_start)[:2] == ["2026-02-15", "2026-05-15"]
     assert days(from_start)[-1] == "2031-11-15"
@@ -147,31 +147,31 @@ def test_FEAT033_PLAN_TC12_without_an_end_the_cycle_runs_from_the_first_month_of
 
 
 @pytest.mark.parametrize("missing", ["face_value_minor", "coupon", "payout_cycle"])
-def test_FEAT033_PLAN_TC13_a_missing_fact_gives_no_plan(missing):
+def test_FEAT088_TC18_a_missing_fact_gives_no_plan(missing):
     assert plan("housing", **{missing: None}) == ()
     assert first_to_ask(terms("housing", **{missing: None}), TODAY) == ()
 
 
-def test_FEAT033_PLAN_TC14_the_credit_day_of_the_holding_comes_first():
+def test_FEAT088_TC19_the_credit_day_of_the_holding_comes_first():
     found = [terms_of(FACTS["housing"], TODAY, 1, day).credit_day for day in (7, None)]
     assert found == [7, 15]
     assert terms_of(FACTS["infra"], TODAY, 1, None).credit_day == 1
 
 
-def test_FEAT033_PLAN_TC15_today_itself_is_not_asked_for():
+def test_FEAT088_TC19_today_itself_is_not_asked_for():
     wanted = terms("housing")
     assert days(first_to_ask(wanted, d("2026-09-15"))) == ["2026-08-15"]
     assert days(first_to_ask(wanted, d("2026-09-16"))) == ["2026-08-15", "2026-09-15"]
 
 
-def test_FEAT033_PLAN_TC16_a_coupon_of_0_pays_only_the_principal():
+def test_FEAT088_TC17_a_coupon_of_0_pays_only_the_principal():
     [one] = plan("housing", coupon=0)
     assert (one.number, one.on, one.gross_minor, one.total_minor) == (1, d("2028-10-15"), 0, 100_000_00)
     assert plan("bank", coupon=0) == ()
 
 
 @pytest.mark.parametrize(("coupon", "gross", "tds"), [("9.4998", 791_65, 79_17), ("0.0001", 1, 0)])
-def test_FEAT033_PLAN_TC17_net_and_tds_are_the_gross_again(coupon, gross, tds):
+def test_FEAT088_TC20_net_and_tds_are_the_gross_again(coupon, gross, tds):
     wanted = replace(FACTS["finance"], coupon_percent=Decimal(coupon))
     one = payouts(terms_of(wanted, d("2026-01-10"), 100, None), TODAY)[0]
     assert (one.gross_minor, one.tds_minor, one.net_minor) == (gross, tds, gross - tds)
@@ -192,7 +192,7 @@ def test_FEAT033_PLAN_TC17_net_and_tds_are_the_gross_again(coupon, gross, tds):
     day=st.integers(1, 31),
     quantity=st.integers(1, 10_000_000),
 )
-def test_FEAT033_PLAN_TC18_every_bond_has_a_plan_in_order(facts, bought, day, quantity):
+def test_FEAT088_TC20_every_bond_has_a_plan_in_order(facts, bought, day, quantity):
     end, principal = facts.maturity_on, quantity * facts.face_value_minor
     found = payouts(terms_of(facts, bought, quantity, day), TODAY)
     assert [one.number for one in found] == list(range(1, len(found) + 1))

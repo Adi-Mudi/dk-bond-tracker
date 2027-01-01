@@ -7,7 +7,9 @@ import 'portfolio_examples.dart';
 import 'portfolio_page.dart';
 
 void main() {
-  testWidgets('FEAT092 every text has enough contrast', (tester) async {
+  testWidgets('FEAT088 TC56 FEAT092 every text has enough contrast', (
+    tester,
+  ) async {
     final handle = tester.ensureSemantics();
     await openPortfolio(tester, FakePortfolio());
     await expectLater(tester, meetsGuideline(textContrastGuideline));

@@ -35,14 +35,16 @@ void main() {
   ]) {
     FakePortfolio store() => FakePortfolio([longName(), ...fiveHeld().skip(1)]);
 
-    testWidgets('FEAT092 Holdings at $width, letters $letters', (tester) async {
+    testWidgets('FEAT088 TC55 FEAT092 Holdings at $width, letters $letters', (
+      tester,
+    ) async {
       final handle = tester.ensureSemantics();
       await openPortfolio(tester, store(), width: width, letters: letters);
       await walk(tester);
       handle.dispose();
     });
 
-    testWidgets('FEAT092 the filter at $width, letters $letters', (
+    testWidgets('FEAT088 TC55 FEAT092 the filter at $width, letters $letters', (
       tester,
     ) async {
       final handle = tester.ensureSemantics();
@@ -52,20 +54,21 @@ void main() {
       handle.dispose();
     });
 
-    testWidgets('FEAT100 the bond page at $width, letters $letters', (
-      tester,
-    ) async {
-      final handle = tester.ensureSemantics();
-      await openPortfolio(tester, store(), width: width, letters: letters);
-      for (final id in ['long', 'h2', 'h5']) {
-        state(tester).read(portfolioPlaceProvider.notifier).openBond(id);
-        await tester.pumpAndSettle();
-        await walk(tester);
-      }
-      handle.dispose();
-    });
+    testWidgets(
+      'FEAT088 TC55 FEAT100 the bond page at $width, letters $letters',
+      (tester) async {
+        final handle = tester.ensureSemantics();
+        await openPortfolio(tester, store(), width: width, letters: letters);
+        for (final id in ['long', 'h2', 'h5']) {
+          state(tester).read(portfolioPlaceProvider.notifier).openBond(id);
+          await tester.pumpAndSettle();
+          await walk(tester);
+        }
+        handle.dispose();
+      },
+    );
 
-    testWidgets('FEAT095 Payout Details at $width, letters $letters', (
+    testWidgets('FEAT095 TC15 Payout Details at $width, letters $letters', (
       tester,
     ) async {
       await openPortfolio(tester, store(), width: width, letters: letters);
@@ -73,44 +76,48 @@ void main() {
       await walk(tester);
     });
 
-    testWidgets('FEAT105 the payment sheet at $width, letters $letters', (
-      tester,
-    ) async {
-      final held = store();
-      await openCell(
-        tester,
-        held,
-        longName().company,
-        'Dec 2026',
-        width: width,
-        letters: letters,
-      );
-      final handle = tester.ensureSemantics();
-      await type(tester, 'e.g. 720', '100720');
-      await tapOn(tester, find.text('Save payment'));
-      // High enough for the whole sheet: nothing is half below the strip.
-      tester.view.physicalSize = Size(width, 9000);
-      await tester.pumpAndSettle();
-      await walk(tester);
-      handle.dispose();
-    });
+    testWidgets(
+      'FEAT098 TC34 FEAT105 the payment sheet at $width, letters $letters',
+      (tester) async {
+        final held = store();
+        await openCell(
+          tester,
+          held,
+          longName().company,
+          'Dec 2026',
+          width: width,
+          letters: letters,
+        );
+        final handle = tester.ensureSemantics();
+        await type(tester, 'e.g. 720', '100720');
+        await tapOn(tester, find.text('Save payment'));
+        // High enough for the whole sheet: nothing is half below the strip.
+        tester.view.physicalSize = Size(width, 9000);
+        await tester.pumpAndSettle();
+        await walk(tester);
+        handle.dispose();
+      },
+    );
 
-    testWidgets('FEAT085 the empty page at $width, letters $letters', (
-      tester,
-    ) async {
-      final handle = tester.ensureSemantics();
-      await openPortfolio(
-        tester,
-        FakePortfolio([]),
-        width: width,
-        letters: letters,
-      );
-      await walk(tester);
-      handle.dispose();
-    });
+    testWidgets(
+      'FEAT088 TC55 FEAT085 the empty page at $width, letters $letters',
+      (tester) async {
+        final handle = tester.ensureSemantics();
+        await openPortfolio(
+          tester,
+          FakePortfolio([]),
+          width: width,
+          letters: letters,
+        );
+        await walk(tester);
+        handle.dispose();
+      },
+    );
   }
 
-  testWidgets('FEAT092 the TOP button comes after one screen', (tester) async {
+  testWidgets('FEAT088 TC52 FEAT092 the TOP button comes after one screen', (
+    tester,
+  ) async {
     await openPortfolio(tester, FakePortfolio());
     state(tester).read(portfolioPlaceProvider.notifier).openBond('h1');
     await tester.pumpAndSettle();

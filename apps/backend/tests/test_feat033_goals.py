@@ -60,33 +60,33 @@ def interest(month, rupees):
         ),
     ],
 )
-def test_FEAT033_GOAL_TC01_the_three_example_goals(one, bond, months, money, state):
+def test_FEAT060_TC4_the_three_example_goals(one, bond, months, money, state):
     found = progress_of(one, [linked(bond)], TODAY)
     assert (len(found.rows), found.completed, found.missed) == months
     assert (found.saved_minor, found.target_minor) == tuple(100 * rupees for rupees in money)
     assert (found.health, found.before) == (state, Side(0, 0))
 
 
-def test_FEAT033_GOAL_TC02_the_emergency_fund_has_900_after_its_end():
+def test_FEAT070_TC9_the_emergency_fund_has_900_after_its_end():
     found = progress_of(EMERGENCY, [linked("steel")], TODAY)
     assert found.after == Side(0, 900_00)
     assert (found.rows[0].invested_minor, found.rows[0].returns_minor) == (30_000_00, 180_00)
     assert found.rows[-1].running_minor == 31_080_00
 
 
-def test_FEAT033_GOAL_TC03_months_count_whatever_the_day():
+def test_FEAT060_TC10_months_count_whatever_the_day():
     assert months_of(d("2026-11-30"), d("2027-02-01")) == ("2026-11", "2026-12", "2027-01", "2027-02")
     assert months_of(d("2026-11-01"), d("2026-11-30")) == ("2026-11",)
 
 
-def test_FEAT033_GOAL_TC04_met_missed_open_and_later():
+def test_FEAT060_TC5_met_missed_open_and_later():
     bonds = [buy("2026-10-05", 100), buy("2026-09-05", 99)]
     rows = month_rows(SMALL, by_month(bonds), TODAY)
     assert [one.state for one in rows] == ["missed", "met", "missed", "open", "later", "later"]
     assert [one.running_minor for one in rows] == [99_00, 199_00, 199_00, 199_00, 199_00, 199_00]
 
 
-def test_FEAT033_GOAL_TC05_invested_and_returns_together_reach_the_month():
+def test_FEAT060_TC5_invested_and_returns_together_reach_the_month():
     rows = progress_of(SMALL, [buy("2026-09-05", 60, interest("2026-09", 40), interest("2026-10", 99))], TODAY).rows
     assert [(one.invested_minor, one.returns_minor, one.state) for one in rows[:2]] == [
         (60_00, 40_00, "met"),
@@ -94,7 +94,7 @@ def test_FEAT033_GOAL_TC05_invested_and_returns_together_reach_the_month():
     ]
 
 
-def test_FEAT033_GOAL_TC06_a_month_before_the_goal_was_made_is_never_missed():
+def test_FEAT060_TC7_a_month_before_the_goal_was_made_is_never_missed():
     late = replace(SMALL, made_on=d("2026-11-29"))
     found = progress_of(late, [], TODAY)
     assert [one.state for one in found.rows] == ["open", "open", "missed", "open", "later", "later"]
@@ -102,7 +102,7 @@ def test_FEAT033_GOAL_TC06_a_month_before_the_goal_was_made_is_never_missed():
     assert progress_of(replace(SMALL, made_on=TODAY), [], TODAY).missed == ()
 
 
-def test_FEAT033_GOAL_TC07_money_before_and_after_the_goal_counts_as_saved():
+def test_FEAT070_TC9_money_before_and_after_the_goal_counts_as_saved():
     bonds = [
         buy("2026-08-31", 50, interest("2026-08", 1), interest("2026-09", 2), interest("2027-03", 4)),
         buy("2027-03-01", 30),
@@ -128,33 +128,33 @@ def test_FEAT033_GOAL_TC07_money_before_and_after_the_goal_counts_as_saved():
         (Paid("2026-11", "maturityRedemption", 1_000_00, 0), 0),
     ],
 )
-def test_FEAT033_GOAL_TC08_only_interest_is_a_return(paid, expected):
+def test_FEAT060_TC6_only_interest_is_a_return(paid, expected):
     assert interest_of(paid, 1_050_00) == expected
 
 
 @pytest.mark.parametrize(
     ("end", "state"), [("2027-02-28", "dueSoon"), ("2027-03-31", "dueSoon"), ("2027-04-01", "onTrack")]
 )
-def test_FEAT033_GOAL_TC09_due_soon_from_three_months(end, state):
+def test_FEAT060_TC8_due_soon_from_three_months(end, state):
     found = progress_of(goal("x", "2026-12-01", end, 100), [], TODAY)
     assert found.health == state
 
 
-def test_FEAT033_GOAL_TC10_the_order_of_the_states():
+def test_FEAT060_TC9_the_order_of_the_states():
     assert health_of(EMERGENCY, 30_000_00, 1, TODAY) == "achieved"
     assert health_of(EMERGENCY, 29_999_99, 1, TODAY) == "behind"
     assert health_of(EMERGENCY, 0, 0, TODAY) == "dueSoon"
     assert health_of(replace(EMERGENCY, archived=True), 30_000_00, 1, TODAY) is None
 
 
-def test_FEAT033_GOAL_TC11_the_target_is_reached_to_the_paisa():
+def test_FEAT060_TC8_the_target_is_reached_to_the_paisa():
     wanted = goal("x", "2026-09-01", "2027-02-28", 100)
     target = 600_00
     found = [progress_of(wanted, [Linked(d("2026-09-01"), target + off, ())], TODAY).health for off in (-1, 0, 1)]
     assert found == ["behind", "achieved", "achieved"]
 
 
-def test_FEAT033_GOAL_TC12_a_goal_of_the_old_app_with_the_amount_0_is_completed():
+def test_FEAT060_TC8_a_goal_of_the_old_app_with_the_amount_0_is_completed():
     found = progress_of(goal("x", "2026-09-15", "2027-02-03", 0), [], TODAY)
     assert (found.health, found.completed, found.missed) == ("achieved", 6, ())
 
@@ -171,7 +171,7 @@ def test_FEAT033_GOAL_TC12_a_goal_of_the_old_app_with_the_amount_0_is_completed(
         ({"end_on": d("2027-06-30")}, False),
     ],
 )
-def test_FEAT033_GOAL_TC13_the_same_name_with_the_same_months(change, same):
+def test_FEAT060_TC16_the_same_name_with_the_same_months(change, same):
     assert same_name(EMERGENCY, replace(EMERGENCY, **change)) is same
 
 
@@ -192,7 +192,7 @@ PAID = st.builds(
     made_on=MONTH,
     monthly=st.integers(0, 10**9),
 )
-def test_FEAT033_GOAL_TC14_saved_is_every_amount_once(bonds, days, made_on, monthly):
+def test_FEAT060_TC5_saved_is_every_amount_once(bonds, days, made_on, monthly):
     found = progress_of(Goal("x", *days, monthly, made_on), bonds, TODAY)
     everything = sum(one.invested_minor + sum(interest_of(p, one.invested_minor) for p in one.paid) for one in bonds)
     assert found.saved_minor == everything
