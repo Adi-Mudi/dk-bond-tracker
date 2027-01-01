@@ -1,7 +1,6 @@
 """A goal: its months, what the linked bonds bring to each of them, and its state. The months count, never the days."""
 
 import datetime as dt
-import re
 from collections import defaultdict
 from collections.abc import Iterable, Mapping
 from dataclasses import dataclass
@@ -12,7 +11,6 @@ MonthState = Literal["met", "missed", "open", "later", "notCounted"]
 SOON_MONTHS = 3
 FIRST_YEAR, LAST_YEAR = 2000, 2060
 MOST_MINOR = 9_007_199_254_740_991  # the largest amount of the contract
-CONTROL = re.compile(r"[\x00-\x1f\x7f-\x9f]")
 
 
 @dataclass(frozen=True)
@@ -188,11 +186,6 @@ def same_name(one: Goal, other: Goal) -> bool:
     names = {goal.name.strip().casefold() for goal in (one, other)}
     months = {(month_of(goal.start_on), month_of(goal.end_on)) for goal in (one, other)}
     return len(names) == len(months) == 1
-
-
-def clean_name(sent: str) -> str:
-    """The name as typed, without blanks at its ends; a line break or another control sign counts as a blank."""
-    return CONTROL.sub(" ", sent).strip()
 
 
 def slips(goal: Goal) -> list[tuple[str, str]]:

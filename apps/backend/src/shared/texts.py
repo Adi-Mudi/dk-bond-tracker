@@ -1,3 +1,6 @@
+import re
+
+CONTROL = re.compile(r"[\x00-\x1f\x7f-\x9f]")
 EMPTY = {"", "-", "--", "na", "n.a", "n.a.", "n/a", "nil", "null", "none", "not applicable"}
 MOST = 100
 COMPLETE = "Please complete this bond"
@@ -7,6 +10,11 @@ CAME_IN = " came in as a Watchlist entry: "  # after the ISIN: the import writes
 def text(value: object) -> str | None:
     found = " ".join(str(value if value is not None else "").replace("\xa0", " ").split()).strip("\"' ")
     return None if found.lower() in EMPTY else found
+
+
+def typed(value: str) -> str:
+    """What the owner typed, without blanks at its ends; a line break or another control sign counts as a blank."""
+    return CONTROL.sub(" ", value).strip()
 
 
 def raw_name(value: object) -> str | None:

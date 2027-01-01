@@ -3,8 +3,8 @@
  "id": "specs-FEAT-088",
  "title": "FEAT-088 Filter chips + Showing caption",
  "version": "1.0.0",
- "versionStage": "dev.4",
- "versionNote": "cases-for-every-written-test",
+ "versionStage": "dev.5",
+ "versionNote": "the-key-of-a-sync",
  "status": "in use",
  "owner": "the Developer",
  "updatedOn": "2027-01-01",
@@ -30,7 +30,7 @@
    ["Drafted by", "AI (Claude, documents agent); an independent check is open"],
    ["Outline approval", "the Developer, 2027-01-01 (\"You approve everything\", for this branch; told by the project lead); the page itself PROVISIONAL"],
    ["Reviewer", "pending"],
-   ["Content hash", "c2e5958ca6f3b513f4b5138674daa0cf000cb6b8557aeaa4a550c81a708f7a4c"]
+   ["Content hash", "7df625247f1ee3f9591893afcfc51e1918e9014187c64f5dc6ade256caa0edea"]
   ]},
   {"heading": "1. Goal and non-goals", "level": 2},
   {"points": [
@@ -82,7 +82,7 @@
    ["FEAT-088.XC-3", "accessibility, NFR-UX-001, NFR-UX-002, NFR-UX-003", "Given a page or a window of this slice at a width of 320 dp and of 412 dp, when it shows at 100 percent and at 200 percent text size, then (1) no text is cut or lies over another one, (2) every button is at least 48 by 48 dp, (3) every text has a contrast of at least 4.5 to 1, and (4) each control tells its name and its state to a screen reader."],
    ["FEAT-088.XC-4", "performance, NFR-PERF-002, PF-X3", "Given a phone without internet and a database with 1,000 held bonds, when a page of this slice opens, then (1) the stored values show within 1 second in 95 of 100 openings, and (2) no website is asked."],
    ["FEAT-088.XC-5", "privacy, analytics", "none — no personal data beyond the owner's own bonds on this phone, and no use data is sent."],
-   ["FEAT-088.XC-6", "PF-A6, ST-P1, ST-X4", "Given a phone on which the eye was never used, when the app opens, the owner taps the eye, closes the app and opens it again, then (1) the amounts show at first, (2) after the tap `updatePrefs` stores hideAmounts, (3) after the new start the amounts are hidden, and (4) a request that changes another setting is refused with 422 and changes nothing."]
+   ["FEAT-088.XC-6", "PF-A6, ST-P1, ST-X4, FEAT-114, FEAT-118", "Given a phone on which the eye was never used, when the app opens, the owner taps the eye, closes the app and opens it again, then (1) the amounts show at first, (2) after the tap `updatePrefs` stores hideAmounts, (3) after the new start the amounts are hidden, (4) a request that changes another setting is refused with 422 and changes nothing, (5) a Sync of a bond that is sent again with its key gets its first answer and asks no website, and (6) this key on another request is refused with 422 before any website is asked."]
   ]},
   {"heading": "Criteria that do not apply", "level": 3},
   {"points": [
@@ -325,7 +325,10 @@
    ["FEAT-088.TC-86", "AC-3", "negative", "the running engine; a purchase tomorrow, after the end, in 1970, on 30 Feb and \"soon\"; quantity 0; credit day 32", "1. Ask for the payouts since each purchase", "422 for the first three, 400 for the others, each with the name of its box", "integration", "feature · automated", "critical"],
    ["FEAT-088.TC-87", "AC-3", "boundary", "the running engine; a bond that ended on 30 Nov 2026", "1. Ask with a purchase on 29 Nov. 2. Ask with one on 30 Nov", "answered; 422", "integration", "feature · automated", "critical"],
    ["FEAT-088.TC-88", "XC-1", "negative", "the running engine; a held bond and an unknown one", "1. Ask for the payouts that a Move would list", "404 twice", "integration", "feature · automated", "critical"],
-   ["FEAT-088.TC-89", "XC-4", "positive", "the running engine; a watched bond", "1. Ask for the payouts since the purchase", "no row changes and no website is asked", "integration", "feature · automated", "critical"]
+   ["FEAT-088.TC-89", "XC-4", "positive", "the running engine; a watched bond", "1. Ask for the payouts since the purchase", "no row changes and no website is asked", "integration", "feature · automated", "critical"],
+   ["FEAT-088.TC-90", "XC-6", "positive", "the running engine; Sync this bond with a key, then with another one after 31 seconds", "1. Send the first key again 40 seconds after it. 2. Again after a new start of the engine", "its first answer both times; no website is asked", "integration", "feature · automated", "critical"],
+   ["FEAT-088.TC-91", "XC-6", "negative", "the running engine; the key of a Sync sent for another bond, also at the same moment, and the key of a saved payment", "1. Send each", "422; no website is asked and nothing is stored", "integration", "feature · automated", "critical"],
+   ["FEAT-088.TC-92", "XC-4", "boundary", "1,000 bonds synced one after the other, one each second", "1. Count the bonds the engine remembers", "only those that still wait, at most 31", "integration", "feature · automated", "critical"]
   ]},
   {"heading": "Coverage per criterion", "level": 3},
   {"columns": ["Criterion", "Positive", "Negative", "Boundary"], "rows": [
@@ -340,9 +343,9 @@
    ["XC-1", "not applicable — covered by the other kinds", "TC-53, TC-84, TC-88", "not applicable — covered by the other kinds"],
    ["XC-2", "not applicable — covered by the other kinds", "TC-54", "not applicable — covered by the other kinds"],
    ["XC-3", "not applicable — covered by the other kinds", "TC-55, TC-56", "not applicable — covered by the other kinds"],
-   ["XC-4", "TC-89", "TC-83", "TC-57, TC-73"],
+   ["XC-4", "TC-89", "TC-83", "TC-57, TC-73, TC-92"],
    ["XC-5", "none — nothing to test", "—", "—"],
-   ["XC-6", "TC-59", "TC-60, TC-79", "not applicable — covered by the other kinds"]
+   ["XC-6", "TC-59, TC-90", "TC-60, TC-79, TC-91", "not applicable — covered by the other kinds"]
   ]},
   {"heading": "Names of the tests", "level": 3},
   {"text": "The builders wrote their tests before this spec. This table gives each of them its number; the builder of the file puts it into the name. A case that stands in no row had no test on that day."},
@@ -560,7 +563,10 @@
    ["TC-86", "unexecuted", "—", "—", "—", "no full run is recorded yet"],
    ["TC-87", "unexecuted", "—", "—", "—", "no full run is recorded yet"],
    ["TC-88", "unexecuted", "—", "—", "—", "no full run is recorded yet"],
-   ["TC-89", "unexecuted", "—", "—", "—", "no full run is recorded yet"]
+   ["TC-89", "unexecuted", "—", "—", "—", "no full run is recorded yet"],
+   ["TC-90", "unexecuted", "—", "—", "—", "no full run is recorded yet"],
+   ["TC-91", "unexecuted", "—", "—", "—", "no full run is recorded yet"],
+   ["TC-92", "unexecuted", "—", "—", "—", "no full run is recorded yet"]
   ]},
   {"heading": "Exploratory charter", "level": 3},
   {"text": "Not required — risk class Low. The Developer looks at the slice on the phone at Stop 1."},

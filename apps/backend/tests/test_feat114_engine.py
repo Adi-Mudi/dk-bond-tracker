@@ -10,7 +10,7 @@ from backend.src.shared.errors import NoInternet, RateLimited, UpstreamFailed
 from portfolio_engine import detail, isin_of, portfolio, website
 from portfolio_help import d
 from stored import rated
-from watchlist_help import tap
+from watchlist_help import money, tap
 
 
 @pytest.fixture
@@ -87,6 +87,66 @@ def test_FEAT088_TC79_two_taps_at_once_ask_the_websites_once(engine):
     assert engine.rows("SELECT count(*) FROM fetch_run") == [(before + 1,)]
 
 
+def test_FEAT088_TC90_the_same_key_gets_its_first_answer_again(engine):
+    """After another tap, after 40 seconds and after a new start; no website is asked for it."""
+    new_rating(engine)
+    first = refreshed(engine, key=tap(1))
+    engine.clock += 31
+    engine.phone.now += dt.timedelta(seconds=31)
+    assert refreshed(engine, key=tap(2)).status_code == 200
+    runs = engine.rows("SELECT count(*) FROM fetch_run")
+    engine.clock += 9
+    engine.phone.now += dt.timedelta(seconds=9)
+    for _ in range(2):
+        again = refreshed(engine, key=tap(1))
+        assert (again.status_code, again.data) == (200, first.data)
+        engine.start()
+    assert engine.rows("SELECT count(*) FROM fetch_run") == runs
+
+
+def test_FEAT088_TC91_the_key_of_another_request_asks_nobody(engine):
+    """On another bond, and the key of a saved payment."""
+    new_rating(engine)
+    assert refreshed(engine, key=tap(1)).status_code == 200
+    body = {"month": "2026-12", "amount": money(720), "remarksChip": "onTime"}
+    assert (
+        engine.ask("createPayment", "POST", f"/bonds/{engine.bond['housing']}/payments", body, key=tap(2)).status_code
+        == 201
+    )
+    before = engine.everything()
+    for name, number in (("cement", 1), ("housing", 2)):
+        answer = refreshed(engine, name, key=tap(number))
+        assert (answer.status_code, answer.json["code"]) == (422, "validationError")
+    assert engine.everything() == before
+
+
+def test_FEAT088_TC91_the_same_key_on_two_bonds_at_once_asks_for_one(engine):
+    new_rating(engine)
+    before = engine.rows("SELECT count(*) FROM fetch_run")[0][0]
+    codes, start = [], threading.Barrier(2)
+
+    def send(name):
+        start.wait()
+        codes.append(refreshed(engine, name, key=tap(1)).status_code)
+
+    both = [threading.Thread(target=send, args=(name,)) for name in ("roads", "cement")]
+    for one in both:
+        one.start()
+    for one in both:
+        one.join()
+    assert sorted(codes) == [200, 422]
+    assert engine.rows("SELECT count(*) FROM fetch_run") == [(before + 1,)]
+
+
+def test_FEAT088_TC92_the_memory_forgets_who_no_longer_waits(engine):
+    one = refreshes.Refreshes(engine.asked.append)
+    for number in range(1_000):
+        one.ask(f"row {number}", "ISIN")
+        engine.clock += 1
+    assert len(engine.asked) == 1_000
+    assert len(one._ended) <= refreshes.WAIT_S + 1
+
+
 def test_FEAT088_TC81_without_an_answer_the_facts_stay(engine):
     before = detail(engine, "roads").json
     engine.websites(everyone=SourceFailed("unreachable"))
@@ -108,13 +168,13 @@ def test_FEAT088_TC82_without_internet_nobody_waits(engine, fault, then):
 
     one = refreshes.Refreshes(look_up)
     with pytest.raises(fault):
-        one.ask("row", "ISIN", "key 1")
+        one.ask("row", "ISIN")
     if then == 200:
-        one.ask("row", "ISIN", "key 2")
+        one.ask("row", "ISIN")
         assert engine.asked == ["ISIN", "ISIN"]
     else:
         with pytest.raises(RateLimited):
-            one.ask("row", "ISIN", "key 2")
+            one.ask("row", "ISIN")
 
 
 def test_FEAT088_TC83_no_website_is_asked_inside_a_write(engine, monkeypatch):

@@ -1,6 +1,7 @@
 """The reads and writes of the Portfolio, one public function for each operation of the contract."""
 
 import datetime as dt
+import threading
 from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass
 from typing import Any
@@ -18,8 +19,8 @@ from backend.src.features.sync.kept import Kept
 from backend.src.features.sync.market import Market
 from backend.src.features.sync.round import SyncState
 from backend.src.features.sync.rules import BondFacts
-from backend.src.shared.db import Connection, Database
-from backend.src.shared.errors import NotFound, ValidationFailed
+from backend.src.shared.db import Connection, Database, RowRefused
+from backend.src.shared.errors import Conflict, NotFound, ValidationFailed
 from backend.src.shared.ids import new_id
 
 LIMIT = 100
@@ -65,6 +66,7 @@ class PortfolioService:
         self, database: Database, look_up: Callable[[str], BondFacts | None], market: Market, log: Log
     ) -> None:
         self._database = database
+        self.one_refresh = threading.Lock()  # a tap on Sync this bond starts when the answer of the one before is kept
         self._refreshes = Refreshes(look_up)
         self._market = market
         self._log = log
@@ -98,12 +100,12 @@ class PortfolioService:
             shown = ledger.shown_of(one, facts, self._market.of_bond(conn, holding.isin), today)
             return Detail(shown, goals.short(conn, holding.goal, today) if holding.goal else None)
 
-    def refresh_bond_facts(self, row: str, key: str) -> None:
+    def refresh_bond_facts(self, row: str) -> None:
         """Asks the websites for one bond, before any write of this tap begins (DBC-12). When they fail, its facts stay."""
         with self._database.read() as conn:
             isin = known(conn, row).isin
-        if self._refreshes.ask(row, isin, key):
-            self._market.start()
+        self._refreshes.ask(row, isin)
+        self._market.start()
 
     def refreshed(self) -> SyncState:
         """What the app gets after a refresh that came to its end."""
@@ -156,7 +158,10 @@ class PortfolioService:
             one = self._one(conn, holding, today)
             values = limits.new_payment(body, one.bought, today)
             row, month = new_id(now_ms), str(values["payout_month"])
-            repository.add_payment(conn, {**values, "id": row, "holding_id": holding, "recorded_at": now_ms})
+            try:
+                repository.add_payment(conn, {**values, "id": row, "holding_id": holding, "recorded_at": now_ms})
+            except RowRefused:
+                raise Conflict("This payment does not fit the payments that are saved already.") from None
             amount = values.get("received_minor", values.get("liquidation_proceeds_minor"))
             self._log(conn, holding, ("paymentRecorded", month, None, amount), now_ms)
             payment = next(each for each in repository.payments_of(conn, [holding])[holding] if each.row == row)

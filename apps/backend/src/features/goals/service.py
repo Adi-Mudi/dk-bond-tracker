@@ -12,6 +12,7 @@ from backend.src.features.goals import repository, rules
 from backend.src.shared.db import Connection, Database, RowRefused
 from backend.src.shared.errors import Conflict, NotFound, PreconditionFailed, RuleViolated, ValidationFailed
 from backend.src.shared.ids import new_id
+from backend.src.shared.texts import typed
 
 INDIA = dt.timezone(dt.timedelta(hours=5, minutes=30))  # the one of sync/evidence.py; this feature may not import sync
 LIMIT = 100
@@ -218,7 +219,7 @@ def read_goal(body: Mapping[str, Any]) -> dict[str, Any]:
     sent: dict[str, Any] = {}
     wrong = []
     if "name" in body:
-        sent["name"] = rules.clean_name(body["name"])
+        sent["name"] = typed(body["name"])
     if "monthlyAmount" in body:
         sent["monthly_minor"] = int(body["monthlyAmount"]["amountMinor"])
     for field, name in (("startDate", "start_on"), ("endDate", "end_on")):

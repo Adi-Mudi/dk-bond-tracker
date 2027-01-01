@@ -142,7 +142,7 @@ def test_FEAT098_TC24_the_full_principal_as_principal_only(engine):
     ("body", "fields"),
     [
         ({"amount": money(0)}, ["/amount"]),
-        ({"amount": money(20_000_000_000)}, ["/amount"]),
+        ({"amount": money(1_000_000_001), "paymentType": "grossInterest"}, ["/amount"]),
         ({"amount": money(333)}, ["/paymentType"]),
         ({"amount": money(100), "paymentType": "interestPlusPrincipal"}, ["/amount"]),
         ({"paymentType": "interestPlusPrincipal"}, ["/paymentType"]),
@@ -245,7 +245,7 @@ def test_FEAT098_TC41_the_exit_day_counts_and_not_the_month_it_is_stored_in(engi
          ["/exitDate", "/exitReasonChip", "/exitRemark", "/liquidationProceeds"]),
         ({"amount": money(1), "remarksChip": "onTime", "tds": money(1)}, ["/amount", "/remarksChip", "/tds"]),
         ({"exitDate": "2026-12-31", "liquidationProceeds": money(0)}, ["/exitDate", "/liquidationProceeds"]),
-        ({"liquidationProceeds": money(20_000_000_000)}, ["/liquidationProceeds"]),
+        ({"liquidationProceeds": money(1_000_000_001)}, ["/liquidationProceeds"]),
         ({"exitDate": "2026-08-09"}, ["/exitDate"]),
         ({"month": "2026-07"}, ["/month"]),
         ({"month": "2030-01"}, ["/month"]),
@@ -290,6 +290,86 @@ def test_FEAT098_TC31_only_the_first_payout_and_nothing_beside(engine):
     buy(engine, "finance", "2026-12-20")
     refused(engine, "finance", 422, "/notForMe", month="2027-01", notForMe=True)
     refused(engine, "finance", 422, "/amount", "/remarksChip", **DECEMBER, notForMe=True)
+
+
+REDEEMED = {"month": "2026-12", "amount": money(100_720), "remarksChip": "onTime", "paymentType": "maturityRedemption"}
+CONTROL_SIGNS = "".join(map(chr, [*range(32), *range(127, 160)]))
+
+
+def matured(engine):
+    """Example Finance got its principal back in December; the payout of November was never entered."""
+    buy(engine, "finance", "2026-10-20")
+    assert pay(engine, "finance", **REDEEMED | {"amount": money(1_010)}).status_code == 201
+
+
+def test_FEAT098_TC62_a_sold_bond_gets_no_second_final_payment(engine):
+    """Sold on 20 December: the payout of 15 December is still due, but it can no longer be the last one."""
+    assert pay(engine, "housing", **EXIT | {"month": "2027-01"}).status_code == 201
+    refused(engine, "housing", 409, **REDEEMED)
+    refused(engine, "housing", 409, **EXIT)
+    assert pay(engine, "housing", **DECEMBER).status_code == 201
+
+
+def test_FEAT098_TC62_a_redeemed_bond_gets_no_second_final_payment(engine):
+    matured(engine)
+    refused(engine, "finance", 409, **REDEEMED | {"month": "2026-11", "amount": money(1_010)})
+    refused(engine, "finance", 409, **EXIT | {"month": "2026-11"})
+    assert (
+        pay(
+            engine, "finance", **DECEMBER | {"month": "2026-11", "amount": money(7), "paymentType": "interestAfterTds"}
+        ).status_code
+        == 201
+    )
+
+
+@pytest.mark.parametrize("bodies", [(REDEEMED, EXIT | {"month": "2027-01"}), (REDEEMED, REDEEMED), (EXIT, EXIT)])
+def test_FEAT098_TC63_two_final_payments_at_once_save_one(engine, bodies):
+    codes, start = [], threading.Barrier(2)
+
+    def send(number, body):
+        start.wait()
+        codes.append(pay(engine, "housing", key=tap(number), **body).status_code)
+
+    both = [threading.Thread(target=send, args=one) for one in enumerate(bodies, 1)]
+    for one in both:
+        one.start()
+    for one in both:
+        one.join()
+    assert sorted(codes) == [201, 409]
+    assert (len(saved(engine, "housing")), len(logged(engine))) == (5, 1)
+
+
+def test_FEAT098_TC64_a_rule_of_the_database_is_no_fault_of_the_engine(engine):
+    """A rule that only the table knows still gives the owner an answer, and nothing is stored."""
+    engine.phone.run(
+        "CREATE TRIGGER one_more BEFORE INSERT ON monthly_payment BEGIN SELECT RAISE(ABORT, 'B99: a later rule'); END"
+    )
+    for body in (DECEMBER, EXIT):
+        refused(engine, "housing", 409, **body)
+
+
+@pytest.mark.parametrize("name", ["amount", "liquidationProceeds"])
+def test_FEAT098_TC65_the_highest_amount_is_taken(engine, name):
+    body = EXIT if name in EXIT else DECEMBER | {"paymentType": "grossInterest"}
+    answer = pay(engine, "housing", **body | {name: money(1_000_000_000)})
+    assert (answer.status_code, rupees(answer.json["amount"])) == (201, 1_000_000_000)
+
+
+@pytest.mark.parametrize("sign", CONTROL_SIGNS)
+def test_FEAT098_TC66_a_control_sign_counts_as_a_blank(engine, sign):
+    note = f"{sign}late{sign}by 2 days{sign}"
+    assert pay(engine, "housing", **DECEMBER, note=note).status_code == 201
+    assert pay(engine, "roads", **EXIT | {"exitRemark": note}).json["exitRemark"] == "late by 2 days"
+    words = engine.rows(
+        "SELECT note, exit_remark FROM monthly_payment WHERE note IS NOT NULL OR exit_remark IS NOT NULL"
+    )
+    assert sorted(words, key=str) == [("late by 2 days", None), (None, "late by 2 days")]
+
+
+def test_FEAT098_TC66_only_control_signs_are_no_text(engine):
+    refused(engine, "roads", 422, "/exitRemark", **EXIT | {"exitRemark": "\x00\n\x7f"})
+    assert pay(engine, "housing", **DECEMBER, note="\x00\n\x7f").status_code == 201
+    assert engine.rows("SELECT count(*) FROM monthly_payment WHERE note IS NOT NULL") == [(0,)]
 
 
 @pytest.mark.parametrize("headers", [{"X-DKBT-Nonce": ""}, {"X-DKBT-Nonce": "wrong"}])

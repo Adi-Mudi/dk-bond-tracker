@@ -12,8 +12,9 @@ from backend.src.features.portfolio.money import Kind, Parts, Payout
 from backend.src.features.portfolio.plan import MONTHS_AHEAD, Terms, first_to_ask, month_count
 from backend.src.features.portfolio.rules import Bought, Line, last_month, month_of
 from backend.src.shared.errors import Conflict, RuleViolated, ValidationFailed
+from backend.src.shared.texts import typed
 
-MOST_MINOR = 1_000_000_000_000  # paise: ten times the highest amount of one bond; every sum stays a whole number
+MOST_MINOR = 100_000_000_000  # paise: 1,00,00,00,000 rupees, the highest amount of one payment (FEAT-098)
 FIRST_DAY, MOST_PAYOUTS = dt.date(1990, 1, 1), 500  # of a purchase, and of the list before the Move
 MONTH = re.compile(r"[0-9]{4}-(0[1-9]|1[0-2])")
 PARTS = {"interest": "interest_minor", "principal": "principal_minor", "tds": "tds_minor"}
@@ -30,6 +31,7 @@ WORDS = {
     "inTheFuture": "is not after today",
     "beforeThePurchase": "is not before the day of the purchase",
 }
+FINISHED = "This bond is finished already."
 OF_THE_TYPE = ("noPrincipal", "onlyMaturity")
 Body = Mapping[str, Any]
 
@@ -97,7 +99,7 @@ def early_exit(sent: Body, on: dt.date | None, one: Bought, today: dt.date) -> d
     refuse_beside(sent, BESIDE_NO_PAYMENT)
     proceeds = amount_of(sent, "liquidationProceeds")
     wrong = [(name, "is missing") for name in OF_AN_EXIT if name not in sent]
-    if "exitRemark" in sent and not sent["exitRemark"].strip():
+    if "exitRemark" in sent and not typed(sent["exitRemark"]):
         wrong.append(("exitRemark", "is missing"))
     told = money.check_exit(on or today, 1 if proceeds is None else proceeds, one.terms.purchase_on, today)
     wrong += [(name, WORDS[problem]) for name, problem in told]
@@ -107,7 +109,7 @@ def early_exit(sent: Body, on: dt.date | None, one: Bought, today: dt.date) -> d
         wrong.append(("liquidationProceeds", "is too high"))
     refuse(wrong)
     if one.finish:
-        raise Conflict("This bond is finished already.")
+        raise Conflict(FINISHED)
     month = sent["month"]
     refuse_month_outside(month, one, today)
     taken = {line.month for line in one.lines if line.saved}
@@ -120,7 +122,7 @@ def early_exit(sent: Body, on: dt.date | None, one: Bought, today: dt.date) -> d
         "exit_on": on and on.isoformat(),
         "liquidation_proceeds_minor": proceeds,
         "exit_reason_chip": sent["exitReasonChip"],
-        "exit_remark": sent["exitRemark"].strip(),
+        "exit_remark": typed(sent["exitRemark"]),
     }
 
 
@@ -138,6 +140,8 @@ def normal(sent: Body, on: dt.date | None, one: Bought, today: dt.date) -> dict[
     if planned is None and month > today.isoformat()[:7]:
         refuse_one("month", "has no planned payout")
     kind, parts = parts_of(sent, amount, planned, one)
+    if one.finish and kind == "maturityRedemption":
+        raise Conflict(FINISHED)
     if on is None:
         on = planned.on if planned and planned.on < today else today
     if problem := money.check_day(on, one.terms.purchase_on, today):
@@ -151,7 +155,7 @@ def normal(sent: Body, on: dt.date | None, one: Bought, today: dt.date) -> dict[
         "principal_minor": parts.principal_minor,
         "credit_on": on.isoformat(),
         "remarks_chip": sent["remarksChip"],
-        "note": sent.get("note", "").strip() or None,
+        "note": typed(sent.get("note", "")) or None,
     }
 
 

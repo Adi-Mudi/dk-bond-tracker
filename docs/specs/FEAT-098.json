@@ -3,8 +3,8 @@
  "id": "specs-FEAT-098",
  "title": "FEAT-098 Cell tap → Payment Edit",
  "version": "1.0.0",
- "versionStage": "dev.6",
- "versionNote": "cases-for-every-written-test",
+ "versionStage": "dev.7",
+ "versionNote": "one-final-payment",
  "status": "in use",
  "owner": "the Developer",
  "updatedOn": "2027-01-01",
@@ -30,7 +30,7 @@
    ["Drafted by", "AI (Claude, documents agent); an independent check is open"],
    ["Outline approval", "the Developer, 2027-01-01 (\"You approve everything\", for this branch; told by the project lead); the page itself PROVISIONAL"],
    ["Reviewer", "pending"],
-   ["Content hash", "ef86be3757ea3799c9f1fb7bbe678b798ff25c4d72eecf455e9c65923a0eb87b"]
+   ["Content hash", "6c2a486a15941c62006bd588c21f36bd2e217fec5a3ed8ce6385859556d5c719"]
   ]},
   {"heading": "1. Goal and non-goals", "level": 2},
   {"points": [
@@ -71,7 +71,7 @@
    "**FEAT-098.AC-4 The last payout ends the bond** (FR-004) — Given the last payout of a bond with ₹ 50,000 principal and ₹ 945 interest after TDS, when the owner types ₹ 50,945 or ₹ 50,000, then (1) only \"Maturity redemption\" is offered and the saved bond is Matured, (2) the engine answers 422 for \"Principal only\" and \"Interest + Principal\" with these amounts, and (3) ₹ 49,999.99 offers all six types. Data: C E-monthly_payment.payment_type, C E-monthly_payment.principal_minor; PF-E4, PF-E13.",
    "**FEAT-098.AC-5 Saving once** (FR-005) — Given a valid sheet, when the owner taps \"Save payment\", then (1) the question \"Save ₹ 720 for Dec 2026? It cannot be changed later.\" shows and nothing is stored, (2) \"Save payment\" stores one row and one Change Log row in one step, the sheet closes and the bond leaves Danger, and (3) \"Go back\" stores nothing and keeps the typed values. Data: C E-monthly_payment.received_minor, C E-monthly_payment.credit_on, C E-monthly_payment.remarks_chip, C E-monthly_payment.recorded_at; DBC-24, DBC-25.",
    "**FEAT-098.AC-6 The day, and what is refused** (FR-006, FR-009) — Given an open sheet, when a box is empty or wrong, then (1) a list on top names each of them and a tap leads to it, (2) the engine answers 422 with the field for an amount of 0, more principal than the bond has, an Interest + Principal without principal, or a day in the future or before the purchase, (3) it answers 409 for a taken month and for a payout after the end of the bond, (4) no row is stored, and (5) the chip under Credit Date reads \"Scheduled 15 Dec 2026\" with \"2 days late\" for 17 Dec, \"1 day early\" for 14 Dec and \"on the day\" for 15 Dec. Data: none — a refused payment stores nothing; PF-E6, PF-E13.",
-   "**FEAT-098.AC-7 An early exit** (FR-007) — Given a bond with payouts until 2028 and an older Due payout, when the owner saves an early exit with the exit day 20 Dec 2026 from the cell of June 2027, then (1) Exit Date, Liquidation Proceeds, Exit reason and Exit Remark are all needed, (2) the exit stands in June 2027 or, when this month is taken, in the next free one, (3) no payout after 20 Dec 2026 is planned and the bond is Matured, (4) the older payout stays Due and can still be saved, (5) the exit day is the border and not the stored month: with the exit day 20 Dec 2026 stored in Oct 2026, a payment of Nov 2026 is saved and one of Jan 2027 is refused with 409, and (6) an exit day in a month before the newest month with a saved payment is refused with 422 on `exitDate` and stores nothing, while a day in that month is accepted; the locked page says nothing about it, so the engine decides. Data: C E-monthly_payment.exit_on, C E-monthly_payment.liquidation_proceeds_minor, C E-monthly_payment.exit_reason_chip, C E-monthly_payment.exit_remark; DBC-38.",
+   "**FEAT-098.AC-7 An early exit** (FR-007) — Given a bond with payouts until 2028 and an older Due payout, when the owner saves an early exit with the exit day 20 Dec 2026 from the cell of June 2027, then (1) Exit Date, Liquidation Proceeds, Exit reason and Exit Remark are all needed, (2) the exit stands in June 2027 or, when this month is taken, in the next free one, (3) no payout after 20 Dec 2026 is planned and the bond is Matured, (4) the older payout stays Due and can still be saved, (5) the exit day is the border and not the stored month: with the exit day 20 Dec 2026 stored in Oct 2026, a payment of Nov 2026 is saved and one of Jan 2027 is refused with 409, (6) an exit day in a month before the newest month with a saved payment is refused with 422 on `exitDate` and stores nothing, while a day in that month is accepted; the locked page says nothing about it, so the engine decides, and (7) a bond with a saved maturity or early exit gets no second one: 409, also when two are sent at the same moment. Data: C E-monthly_payment.exit_on, C E-monthly_payment.liquidation_proceeds_minor, C E-monthly_payment.exit_reason_chip, C E-monthly_payment.exit_remark; DBC-38.",
    "**FEAT-098.AC-8 Not for me** (FR-008) — Given a bond whose first payout is Due, when the owner confirms \"Save as Not for me\", then (1) one row with all amounts 0 is stored, (2) the cell reads \"Not for me\", Received stays the same and the payout is no longer Due, (3) for any other payout the button is not there and the engine answers 422, and (4) when the first payout carries principal the button is not there, neither in Edit Payment nor in the list at the move, and the engine answers 422 on `notForMe`, because the bond would never end (FE-D-58, decided by Claude, PROVISIONAL; `portfolio_goals_final_page_v1.3.html`). Data: C monthly_payment.is_not_for_me (new), C E-monthly_payment.received_minor; DBC-40."
   ]},
   {"heading": "Cross-cutting criteria (security, accessibility, privacy, performance, audit)", "level": 3},
@@ -221,8 +221,8 @@
    ["amount", "`amount`", "more than 0, at most 2 decimals, at most ₹ 1,00,00,00,000", "`monthly_payment.received_minor`"],
    ["type, TDS on or off", "`paymentType`, `tdsApplied`", "one of six; on or off", "`payment_type`, `tds_minor`, `principal_minor`"],
    ["Credit Date", "`creditDate`", "not in the future, not before the purchase; the end date is no border", "`credit_on`"],
-   ["remark, note", "`remarksChip`, `note`", "one of five; at most 200 characters", "`remarks_chip`, `note`"],
-   ["exit day, proceeds, reason, remark", "`exitDate`, `liquidationProceeds`, `exitReasonChip`, `exitRemark`", "all four needed; remark at most 200 characters", "`exit_on`, `liquidation_proceeds_minor`, `exit_reason_chip`, `exit_remark`"],
+   ["remark, note", "`remarksChip`, `note`", "one of five; at most 200 characters; a control sign counts as a blank", "`remarks_chip`, `note`"],
+   ["exit day, proceeds, reason, remark", "`exitDate`, `liquidationProceeds`, `exitReasonChip`, `exitRemark`", "all four needed; proceeds at most ₹ 1,00,00,00,000; remark at most 200 characters, a control sign counts as a blank", "`exit_on`, `liquidation_proceeds_minor`, `exit_reason_chip`, `exit_remark`"],
    ["Not for me", "`notForMe`", "only the first payout, only when Due, and not when it carries principal (FE-D-58, PROVISIONAL)", "`is_not_for_me`"]
   ]},
   {"heading": "Data per criterion", "level": 3},
@@ -306,7 +306,12 @@
    ["FEAT-098.TC-58", "AC-6", "negative", "the running engine; a month to come without a planned payout", "1. Save a payment for it", "422 on month; nothing is stored", "integration", "feature · automated", "critical"],
    ["FEAT-098.TC-59", "AC-6", "negative", "the running engine; six values of a wrong form, among them month 2026-13 and the day 30 Feb", "1. Save a payment with each", "400 with the name of the field; nothing is stored", "integration", "feature · automated", "critical"],
    ["FEAT-098.TC-60", "AC-7", "boundary", "the running engine; a held bond without an end date", "1. Save an early exit for the month 9999-12. 2. Save it for this month", "422 on month; 201", "integration", "feature · automated", "critical"],
-   ["FEAT-098.TC-61", "XC-2", "negative", "the running engine; one payment that is saved and one that is refused", "1. Read the log of the engine", "no amount, no note, no company and no name of a goal stands in it", "integration", "feature · automated", "critical"]
+   ["FEAT-098.TC-61", "XC-2", "negative", "the running engine; one payment that is saved and one that is refused", "1. Read the log of the engine", "no amount, no note, no company and no name of a goal stands in it", "integration", "feature · automated", "critical"],
+   ["FEAT-098.TC-62", "AC-7", "negative", "the running engine; a bond sold on 20 Dec 2026 and a redeemed one, each with an older payout that is Due", "1. Save the older payout as a maturity redemption. 2. Save an early exit. 3. Save it as interest", "409 twice and nothing is stored; the interest is saved", "integration", "feature · automated", "critical"],
+   ["FEAT-098.TC-63", "AC-7", "negative", "the running engine; a maturity and an early exit, two maturities and two early exits at the same moment", "1. Send both with two keys", "201 and 409; one payment and one Change Log row", "integration", "feature · automated", "critical"],
+   ["FEAT-098.TC-64", "AC-7", "negative", "the running engine; a rule that only the database knows refuses the row", "1. Save a payment. 2. Save an early exit", "409, never 500; nothing is stored", "integration", "feature · automated", "critical"],
+   ["FEAT-098.TC-65", "AC-5", "boundary", "the running engine; ₹ 1,00,00,00,000 as amount and as Liquidation Proceeds, and one rupee more", "1. Save each", "201 for the highest amount, 422 with the name of the field for one rupee more", "integration", "feature · automated", "critical"],
+   ["FEAT-098.TC-66", "AC-5", "boundary", "the running engine; each of the 65 control signs inside a note and an exit remark, and a text of such signs only", "1. Save each", "each sign counts as a blank; a note of such signs is empty, an exit remark of them is missing: 422", "integration", "feature · automated", "critical"]
   ]},
   {"heading": "Coverage per criterion", "level": 3},
   {"columns": ["Criterion", "Positive", "Negative", "Boundary"], "rows": [
@@ -314,9 +319,9 @@
    ["AC-2", "TC-6, TC-43", "TC-8", "TC-7"],
    ["AC-3", "TC-9, TC-12", "TC-11", "TC-10"],
    ["AC-4", "TC-13, TC-16", "TC-14", "TC-15"],
-   ["AC-5", "TC-17, TC-19", "TC-18, TC-48, TC-50", "TC-46, TC-57"],
+   ["AC-5", "TC-17, TC-19", "TC-18, TC-48, TC-50", "TC-46, TC-57, TC-65, TC-66"],
    ["AC-6", "TC-42", "TC-20, TC-22, TC-24, TC-49, TC-58, TC-59", "TC-21, TC-23"],
-   ["AC-7", "TC-25, TC-28", "TC-26, TC-56", "TC-27, TC-41, TC-60"],
+   ["AC-7", "TC-25, TC-28", "TC-26, TC-56, TC-62, TC-63, TC-64", "TC-27, TC-41, TC-60"],
    ["AC-8", "TC-29, TC-51, TC-52", "TC-30, TC-31, TC-53, TC-55", "TC-54"],
    ["XC-1", "not applicable — covered by the other kinds", "TC-32", "not applicable — covered by the other kinds"],
    ["XC-2", "not applicable — covered by the other kinds", "TC-33, TC-61", "not applicable — covered by the other kinds"],
@@ -465,7 +470,12 @@
    ["TC-58", "unexecuted", "—", "—", "—", "no full run is recorded yet"],
    ["TC-59", "unexecuted", "—", "—", "—", "no full run is recorded yet"],
    ["TC-60", "unexecuted", "—", "—", "—", "no full run is recorded yet"],
-   ["TC-61", "unexecuted", "—", "—", "—", "no full run is recorded yet"]
+   ["TC-61", "unexecuted", "—", "—", "—", "no full run is recorded yet"],
+   ["TC-62", "unexecuted", "—", "—", "—", "no full run is recorded yet"],
+   ["TC-63", "unexecuted", "—", "—", "—", "no full run is recorded yet"],
+   ["TC-64", "unexecuted", "—", "—", "—", "no full run is recorded yet"],
+   ["TC-65", "unexecuted", "—", "—", "—", "no full run is recorded yet"],
+   ["TC-66", "unexecuted", "—", "—", "—", "no full run is recorded yet"]
   ]},
   {"heading": "Exploratory charter", "level": 3},
   {"text": "Charter: 30 minutes on the Developer's phone. Enter payouts of the five held examples with amounts that are a few rupees off, in months around the turn of the year, with hidden amounts and with the keyboard open. Look for a type, a sentence or a state that surprises. Owner: the Developer, at Stop 1."},

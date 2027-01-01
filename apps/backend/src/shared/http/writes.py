@@ -81,6 +81,14 @@ class Replays:
 
         return write
 
+    def kept(self) -> Response | None:
+        """The answer that the key of this request has already, for a view that asks a website before its write."""
+        key, digest, now_ms = asked()
+        with self._database.together() as conn:
+            answers.clean(conn, now_ms)
+            one = answers.find(conn, key)
+        return again(one, digest) if one else None
+
 
 def asked() -> tuple[str, str, int]:
     """The key of the request, the mark of what it asks for, and the moment."""
