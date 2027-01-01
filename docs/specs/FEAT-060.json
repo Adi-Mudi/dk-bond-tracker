@@ -3,8 +3,8 @@
  "id": "specs-FEAT-060",
  "title": "FEAT-060 Four inputs only",
  "version": "1.0.0",
- "versionStage": "dev.3",
- "versionNote": "goals-list-form-and-link",
+ "versionStage": "dev.4",
+ "versionNote": "cases-for-every-written-test",
  "status": "in use",
  "owner": "the Developer",
  "updatedOn": "2027-01-01",
@@ -30,7 +30,7 @@
    ["Drafted by", "AI (Claude, documents agent); an independent check is open"],
    ["Outline approval", "the Developer, 2027-01-01 (\"You approve everything\", for this branch; told by the project lead); the page itself PROVISIONAL"],
    ["Reviewer", "pending"],
-   ["Content hash", "a277af51260e7e2afc4753923c081a59f5dfae3b84902d7e270cbedd93876729"]
+   ["Content hash", "d3a7655bb7c54d27f74cd586048ab3d59d41bc20cedfc590b04c7165a46d15c9"]
   ]},
   {"heading": "1. Goal and non-goals", "level": 2},
   {"points": [
@@ -282,16 +282,21 @@
    ["FEAT-060.TC-43", "AC-6", "negative", "a store that fails for a link", "1. Choose a goal. 2. Link to goal. 3. Confirm", "\"Could not link the goal\"; the bond has no goal, and the choice is there again", "widget", "feature · automated", "critical"],
    ["FEAT-060.TC-44", "XC-6", "negative", "the running engine; two requests with two keys for the same goal at the same moment", "1. Send both", "201 and 409; one goal is stored", "integration", "feature · automated", "critical"],
    ["FEAT-060.TC-45", "AC-4", "boundary", "the running engine; a name with quotes and Tamil letters, and one with a sign at its end", "1. Save both. 2. Ask for the goals", "both names come back as typed", "integration", "feature · automated", "critical"],
-   ["FEAT-060.TC-46", "AC-8", "negative", "a started form and a stored goal", "1. Close the app. 2. Open Goals", "the stored goal shows, the form is empty and nothing of it was stored", "widget", "feature · automated", "critical"]
+   ["FEAT-060.TC-46", "AC-8", "negative", "a started form and a stored goal", "1. Close the app. 2. Open Goals", "the stored goal shows, the form is empty and nothing of it was stored", "widget", "feature · automated", "critical"],
+   ["FEAT-060.TC-47", "AC-6", "positive", "an open goal", "1. Ask whether a bond can be linked to it", "the goal comes back with its values", "integration", "feature · automated", "critical"],
+   ["FEAT-060.TC-48", "AC-6", "negative", "an archived goal, a completed one, one that reached its amount with a held bond, an unknown one", "1. Ask whether a bond can be linked to each", "refused three times with the field goalId; not found; a bond that is only watched does not complete a goal", "integration", "feature · automated", "critical"],
+   ["FEAT-060.TC-49", "AC-6", "positive", "a goal with a held bond and one payment; an archived goal", "1. Ask for the short form that the page of a bond shows", "name, Saved so far ₹ 2,720 and Behind Schedule; the archived one has no state beside Archived", "integration", "feature · automated", "critical"],
+   ["FEAT-060.TC-50", "AC-5", "negative", "two stored goals; one of them was changed after it was read", "1. Change it. 2. Change it again with the older version", "the first change is stored with the next version; the second one stores nothing", "integration", "feature · automated", "critical"],
+   ["FEAT-060.TC-51", "AC-2", "positive", "three goals: one with a held and a watched bond, one with an open payout, one without a bond", "1. Read the money of all three", "only held bonds and saved payments count; an early exit has its proceeds and no interest", "integration", "feature · automated", "critical"]
   ]},
   {"heading": "Coverage per criterion", "level": 3},
   {"columns": ["Criterion", "Positive", "Negative", "Boundary"], "rows": [
    ["AC-1", "TC-1, TC-3, TC-42", "TC-2", "not applicable — covered by the other kinds"],
-   ["AC-2", "TC-4, TC-5, TC-9", "TC-6, TC-7", "TC-8, TC-10"],
+   ["AC-2", "TC-4, TC-5, TC-9, TC-51", "TC-6, TC-7", "TC-8, TC-10"],
    ["AC-3", "TC-11", "TC-13", "TC-12"],
    ["AC-4", "not applicable — covered by the other kinds", "TC-14, TC-16, TC-18", "TC-15, TC-17, TC-45"],
-   ["AC-5", "TC-19, TC-21, TC-23", "TC-20, TC-22", "not applicable — covered by the other kinds"],
-   ["AC-6", "TC-24", "TC-25, TC-43", "TC-26"],
+   ["AC-5", "TC-19, TC-21, TC-23", "TC-20, TC-22, TC-50", "not applicable — covered by the other kinds"],
+   ["AC-6", "TC-24, TC-47, TC-49", "TC-25, TC-43, TC-48", "TC-26"],
    ["AC-7", "TC-27, TC-30", "TC-28, TC-29", "not applicable — covered by the other kinds"],
    ["AC-8", "TC-31, TC-32", "TC-34, TC-46", "TC-33"],
    ["XC-1", "not applicable — covered by the other kinds", "TC-35", "not applicable — covered by the other kinds"],
@@ -353,7 +358,17 @@
    ["`feat060_goal_pages_test.dart`", "`after one screen ↑ TOP leads back`", "`FEAT060 TC33`"],
    ["`feat060_goal_pages_test.dart`", "`hidden amounts are dots and are spoken as hidden`", "`FEAT060 TC36`"],
    ["`feat060_goal_pages_test.dart`", "`a hidden amount is dots until its box is tapped`", "`FEAT060 TC36`"],
-   ["`feat060_goal_pages_test.dart`", "`FEAT054 every page fits $width dp with letters x$letters`", "`FEAT060 TC37`"]
+   ["`feat060_goal_pages_test.dart`", "`FEAT054 every page fits $width dp with letters x$letters`", "`FEAT060 TC37`"],
+   ["`test_feat033_services.py`", "`FEAT033_an_open_goal_may_get_a_bond`", "`FEAT060 TC47`"],
+   ["`test_feat033_services.py`", "`FEAT033_a_goal_that_is_not_there_is_not_found`", "`FEAT060 TC48`"],
+   ["`test_feat033_services.py`", "`FEAT033_a_closed_goal_gets_no_bond`", "`FEAT060 TC48`"],
+   ["`test_feat033_services.py`", "`FEAT033_a_goal_that_reached_its_amount_gets_no_bond`", "`FEAT060 TC48`"],
+   ["`test_feat033_services.py`", "`FEAT033_the_short_form_has_the_saved_amount_and_the_state`", "`FEAT060 TC49`"],
+   ["`test_feat033_services.py`", "`FEAT033_the_principal_the_proceeds_and_the_payout_of_the_seller_are_no_return`", "`FEAT060 TC6`"],
+   ["`test_feat033_services.py`", "`FEAT033_an_archived_goal_has_no_state`", "`FEAT060 TC49`"],
+   ["`test_feat033_services.py`", "`FEAT033_the_months_before_the_goal_was_made_in_india_are_not_missed`", "`FEAT060 TC7`"],
+   ["`test_feat033_stores.py`", "`FEAT033_a_goal_is_stored_read_and_changed_once`", "`FEAT060 TC50`"],
+   ["`test_feat033_stores.py`", "`FEAT033_the_money_of_the_goals_comes_from_their_held_bonds`", "`FEAT060 TC51`"]
   ]},
   {"heading": "Results", "level": 3},
   {"columns": ["Case", "Status", "Environment", "Date", "Tester", "Defect or note"], "rows": [
@@ -402,7 +417,12 @@
    ["TC-43", "unexecuted", "—", "—", "—", "no full run is recorded yet"],
    ["TC-44", "unexecuted", "—", "—", "—", "no full run is recorded yet"],
    ["TC-45", "unexecuted", "—", "—", "—", "no full run is recorded yet"],
-   ["TC-46", "unexecuted", "—", "—", "—", "no full run is recorded yet"]
+   ["TC-46", "unexecuted", "—", "—", "—", "no full run is recorded yet"],
+   ["TC-47", "unexecuted", "—", "—", "—", "no full run is recorded yet"],
+   ["TC-48", "unexecuted", "—", "—", "—", "no full run is recorded yet"],
+   ["TC-49", "unexecuted", "—", "—", "—", "no full run is recorded yet"],
+   ["TC-50", "unexecuted", "—", "—", "—", "no full run is recorded yet"],
+   ["TC-51", "unexecuted", "—", "—", "—", "no full run is recorded yet"]
   ]},
   {"heading": "Exploratory charter", "level": 3},
   {"text": "Charter: 30 minutes on the Developer's phone. Make five goals with equal and nearly equal names, months around the turn of the year and very small and large amounts; link bonds; go back at every step. Look for a number or a state that surprises. Owner: the Developer, at Stop 1."},

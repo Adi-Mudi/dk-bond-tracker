@@ -1,10 +1,13 @@
 """Version 8: a first payout can be "not for me". Every upgrade keeps every row and every sum (CR-080, FEAT-033)."""
 
+import resource
 import sqlite3
 from contextlib import closing
+from types import SimpleNamespace
 
+import migrate
 import pytest
-from backend.src.shared.db import Database
+from backend.src.shared.db import Database, StorageFull
 from test_feat237_store_upgrade import CHANGELOG, NOW, add, add_bond, add_owner_rows, content, older, uid, version
 
 INTEREST = {"payment_type": "interestAfterTds", "received_minor": 72_000, "tds_minor": 8_000, "principal_minor": 0}
@@ -51,7 +54,7 @@ def before(request, tmp_path):
     return tmp_path, content(tmp_path / "bonds.db"), request.param
 
 
-def test_FEAT033_an_upgrade_keeps_every_row_and_every_sum(before):
+def test_FEAT098_TC39_an_upgrade_keeps_every_row_and_every_sum(before):
     folder, rows, old = before
     file = folder / "bonds.db"
     was = sums(file)
@@ -84,6 +87,43 @@ def test_FEAT098_TC28_after_an_upgrade_the_day_of_an_older_exit_counts(before):
             pay(conn, 3, "2027-07", 9, **INTEREST, **SAVED)
 
 
+def test_FEAT098_TC40_a_full_phone_keeps_version_7(tmp_path, monkeypatch):
+    """Too little space for the safety copy, and a disk that gets full while version 8 is written."""
+    file = tmp_path / "bonds.db"
+    Database(file, older(tmp_path, "v008")).prepare()
+    with closing(sqlite3.connect(file)) as conn, conn:
+        add(conn, "app_settings", id="0" * 26, install_key="1" * 26)
+        for n in range(12):
+            add_bond(conn, n)
+        add_owner_rows(conn)
+    was = content(file)
+    with monkeypatch.context() as phone:
+        phone.setattr("backend.src.shared.db.shutil.disk_usage", lambda _: SimpleNamespace(free=0))
+        with pytest.raises(StorageFull):
+            Database(file, CHANGELOG).prepare()
+    assert (version(file), content(file)) == (7, was)
+    assert not list(tmp_path.glob("bonds.before-v8*"))
+
+    upgrade = migrate.open_db
+
+    def on_a_full_disk(*args):
+        """From here on no file grows, as on a phone without a free byte."""
+        was_allowed = resource.getrlimit(resource.RLIMIT_FSIZE)
+        resource.setrlimit(resource.RLIMIT_FSIZE, (0, was_allowed[1]))
+        try:
+            return upgrade(*args)
+        finally:
+            resource.setrlimit(resource.RLIMIT_FSIZE, was_allowed)
+
+    with monkeypatch.context() as phone:
+        phone.setattr(migrate, "open_db", on_a_full_disk)
+        with pytest.raises(migrate.MigrationError):
+            Database(file, CHANGELOG).prepare()
+    assert (version(file), content(file)) == (7, was)
+    Database(file, CHANGELOG).prepare()
+    assert version(file) == 8
+
+
 @pytest.fixture
 def conn(tmp_path):
     database = Database(tmp_path / "bonds.db", CHANGELOG)
@@ -96,7 +136,7 @@ def conn(tmp_path):
         yield conn
 
 
-def test_FEAT033_a_first_payout_can_be_not_for_me(conn):
+def test_FEAT098_TC52_a_first_payout_can_be_not_for_me(conn):
     pay(conn, 0, "2026-12", 1, **NOTHING, **SAVED, is_not_for_me=1)
     assert conn.execute("SELECT is_not_for_me, received_minor FROM v_payment WHERE is_paid").fetchall() == [(1, 0)]
     with pytest.raises(sqlite3.IntegrityError, match="UNIQUE"):
@@ -120,7 +160,7 @@ def test_FEAT033_a_first_payout_can_be_not_for_me(conn):
     ],
     ids="cycle 2|an amount|TDS|principal|not saved|the end of the bond|an exit|2|-1|empty".split("|"),
 )
-def test_FEAT033_every_other_payment_cannot_be_not_for_me(conn, wrong):
+def test_FEAT098_TC53_every_other_payment_cannot_be_not_for_me(conn, wrong):
     row = {"holding_id": uid("P"), "payout_month": "2026-12", "cycle_number": 1, **NOTHING, **SAVED, "is_not_for_me": 1}
     with pytest.raises(sqlite3.IntegrityError, match="is_not_for_me"):
         add(conn, "monthly_payment", id=uid("N"), **{**row, **wrong})
@@ -128,14 +168,14 @@ def test_FEAT033_every_other_payment_cannot_be_not_for_me(conn, wrong):
 
 
 @pytest.mark.parametrize("first", [0, 1])
-def test_FEAT033_a_saved_payment_never_changes_to_or_from_not_for_me(conn, first):
+def test_FEAT098_TC53_a_saved_payment_never_changes_to_or_from_not_for_me(conn, first):
     """Also with all amounts 0, where the check of the column has nothing to refuse: this is rule B7."""
     pay(conn, 0, "2026-12", 1, **NOTHING, **SAVED, is_not_for_me=first)
     with pytest.raises(sqlite3.IntegrityError, match="B7: DBC-25"):
         conn.execute("UPDATE monthly_payment SET is_not_for_me = 1 - is_not_for_me WHERE payout_month = '2026-12'")
 
 
-def test_FEAT033_an_open_row_is_saved_as_not_for_me_in_one_step(conn):
+def test_FEAT098_TC54_an_open_row_is_saved_as_not_for_me_in_one_step(conn):
     conn.execute(
         "UPDATE monthly_payment SET received_minor = 0, tds_minor = 0, principal_minor = 0, remarks_chip = 'other',"
         " recorded_at = 1, payment_type = 'interestAfterTds', is_not_for_me = 1 WHERE id = ?",

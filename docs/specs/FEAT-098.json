@@ -3,8 +3,8 @@
  "id": "specs-FEAT-098",
  "title": "FEAT-098 Cell tap → Payment Edit",
  "version": "1.0.0",
- "versionStage": "dev.5",
- "versionNote": "payment-sheet-and-early-exit",
+ "versionStage": "dev.6",
+ "versionNote": "cases-for-every-written-test",
  "status": "in use",
  "owner": "the Developer",
  "updatedOn": "2027-01-01",
@@ -30,7 +30,7 @@
    ["Drafted by", "AI (Claude, documents agent); an independent check is open"],
    ["Outline approval", "the Developer, 2027-01-01 (\"You approve everything\", for this branch; told by the project lead); the page itself PROVISIONAL"],
    ["Reviewer", "pending"],
-   ["Content hash", "48e189a661f1b8f1e7d9a6a9fd7df25d7baab7855376581e90ab954d1e5a9b2c"]
+   ["Content hash", "81246194b6927b2583e45ee5ddde75e323dca5251755a81436b1857d3f1b6c52"]
   ]},
   {"heading": "1. Goal and non-goals", "level": 2},
   {"points": [
@@ -293,7 +293,13 @@
    ["FEAT-098.TC-45", "XC-6", "negative", "the running engine; two requests with two keys for one month at the same moment", "1. Send both", "201 and 409; one payment and one Change Log row", "integration", "feature · automated", "critical"],
    ["FEAT-098.TC-46", "AC-5", "boundary", "the running engine; a note of 200 signs with quotes and Tamil letters, and one of 201", "1. Save both", "the first is stored as typed, the second gets 422", "integration", "feature · automated", "critical"],
    ["FEAT-098.TC-47", "XC-4", "boundary", "the running engine; a bond with 360 monthly payouts", "1. Ask for its payouts and save one, 100 times", "95 of them within 1 second each", "integration", "feature · automated", "critical"],
-   ["FEAT-098.TC-48", "AC-5", "negative", "a typed amount", "1. Put the app into the background. 2. Come back. 3. Close the app. 4. Open the sheet", "the amount stands after the background, and is gone after the new start; nothing was stored", "widget", "feature · automated", "critical"]
+   ["FEAT-098.TC-48", "AC-5", "negative", "a typed amount", "1. Put the app into the background. 2. Come back. 3. Close the app. 4. Open the sheet", "the amount stands after the background, and is gone after the new start; nothing was stored", "widget", "feature · automated", "critical"],
+   ["FEAT-098.TC-49", "AC-6", "negative", "the database with a saved payment of Oct 2026 and an early exit on 20 Dec 2026", "1. Store a second payment of Oct. 2. Store one of Jan 2027. 3. Store the missing one of Nov 2026", "the database itself refuses the first two and takes the third", "integration", "feature · automated", "critical"],
+   ["FEAT-098.TC-50", "AC-5", "negative", "a holding and a payment with a value under an unknown name", "1. Store each", "refused with this name; no value is lost without a word", "integration", "feature · automated", "critical"],
+   ["FEAT-098.TC-51", "AC-8", "positive", "a first payout saved as Not for me and a second one that was paid", "1. Read the payments of the bond. 2. Read the money of its goal", "both readers get the mark on the first one only", "integration", "feature · automated", "critical"],
+   ["FEAT-098.TC-52", "AC-8", "positive", "the database; a first payout", "1. Store it as Not for me. 2. Store a payment of the same month. 3. Store one of another month", "₹ 0 and counted as done; refused; stored", "integration", "feature · automated", "critical"],
+   ["FEAT-098.TC-53", "AC-8", "negative", "the database; the mark Not for me on ten wrong rows, and a saved payment with and without the mark", "1. Store each row. 2. Change the mark of each saved payment", "all refused, among them a second payout, an amount, a maturity and an early exit", "integration", "feature · automated", "critical"],
+   ["FEAT-098.TC-54", "AC-8", "boundary", "the database; an open first payout of the old app", "1. Save it as Not for me in one step", "stored, with the mark on this row only", "integration", "feature · automated", "critical"]
   ]},
   {"heading": "Coverage per criterion", "level": 3},
   {"columns": ["Criterion", "Positive", "Negative", "Boundary"], "rows": [
@@ -301,10 +307,10 @@
    ["AC-2", "TC-6, TC-43", "TC-8", "TC-7"],
    ["AC-3", "TC-9, TC-12", "TC-11", "TC-10"],
    ["AC-4", "TC-13, TC-16", "TC-14", "TC-15"],
-   ["AC-5", "TC-17, TC-19", "TC-18, TC-48", "TC-46"],
-   ["AC-6", "TC-42", "TC-20, TC-22, TC-24", "TC-21, TC-23"],
+   ["AC-5", "TC-17, TC-19", "TC-18, TC-48, TC-50", "TC-46"],
+   ["AC-6", "TC-42", "TC-20, TC-22, TC-24, TC-49", "TC-21, TC-23"],
    ["AC-7", "TC-25, TC-28", "TC-26", "TC-27, TC-41"],
-   ["AC-8", "TC-29", "TC-30, TC-31", "not applicable — covered by the other kinds"],
+   ["AC-8", "TC-29, TC-51, TC-52", "TC-30, TC-31, TC-53", "TC-54"],
    ["XC-1", "not applicable — covered by the other kinds", "TC-32", "not applicable — covered by the other kinds"],
    ["XC-2", "not applicable — covered by the other kinds", "TC-33", "not applicable — covered by the other kinds"],
    ["XC-3", "not applicable — covered by the other kinds", "TC-34", "not applicable — covered by the other kinds"],
@@ -372,7 +378,15 @@
    ["`feat098_payment_sheet_test.dart`", "`FEAT117 hidden amounts stay hidden in the sheet`", "`FEAT098 TC33`"],
    ["`feat092_phones_test.dart`", "`FEAT105 the payment sheet at $width, letters $letters`", "`FEAT098 TC34`"],
    ["`feat098_payment_sheet_test.dart`", "`FEAT118 a failed save keeps everything and sends one key`", "`FEAT098 TC36`"],
-   ["`feat098_payment_sheet_test.dart`", "`FEAT118 two taps store once, Back waits for the answer`", "`FEAT098 TC37`"]
+   ["`feat098_payment_sheet_test.dart`", "`FEAT118 two taps store once, Back waits for the answer`", "`FEAT098 TC37`"],
+   ["`test_feat033_stores.py`", "`FEAT033_the_database_says_no_to_a_second_payment_of_a_month_and_after_the_end`", "`FEAT098 TC49`"],
+   ["`test_feat033_stores.py`", "`FEAT033_a_wrong_name_of_a_value_is_refused_and_not_lost`", "`FEAT098 TC50`"],
+   ["`test_feat033_stores.py`", "`FEAT033_a_first_payout_of_the_seller_is_told_to_every_reader`", "`FEAT098 TC51`"],
+   ["`test_feat033_version_8.py`", "`FEAT033_an_upgrade_keeps_every_row_and_every_sum`", "`FEAT098 TC39`"],
+   ["`test_feat033_version_8.py`", "`FEAT033_a_first_payout_can_be_not_for_me`", "`FEAT098 TC52`"],
+   ["`test_feat033_version_8.py`", "`FEAT033_every_other_payment_cannot_be_not_for_me`", "`FEAT098 TC53`"],
+   ["`test_feat033_version_8.py`", "`FEAT033_a_saved_payment_never_changes_to_or_from_not_for_me`", "`FEAT098 TC53`"],
+   ["`test_feat033_version_8.py`", "`FEAT033_an_open_row_is_saved_as_not_for_me_in_one_step`", "`FEAT098 TC54`"]
   ]},
   {"heading": "Results", "level": 3},
   {"columns": ["Case", "Status", "Environment", "Date", "Tester", "Defect or note"], "rows": [
@@ -423,7 +437,13 @@
    ["TC-45", "unexecuted", "—", "—", "—", "no full run is recorded yet"],
    ["TC-46", "unexecuted", "—", "—", "—", "no full run is recorded yet"],
    ["TC-47", "unexecuted", "—", "—", "—", "no full run is recorded yet"],
-   ["TC-48", "unexecuted", "—", "—", "—", "no full run is recorded yet"]
+   ["TC-48", "unexecuted", "—", "—", "—", "no full run is recorded yet"],
+   ["TC-49", "unexecuted", "—", "—", "—", "no full run is recorded yet"],
+   ["TC-50", "unexecuted", "—", "—", "—", "no full run is recorded yet"],
+   ["TC-51", "unexecuted", "—", "—", "—", "no full run is recorded yet"],
+   ["TC-52", "unexecuted", "—", "—", "—", "no full run is recorded yet"],
+   ["TC-53", "unexecuted", "—", "—", "—", "no full run is recorded yet"],
+   ["TC-54", "unexecuted", "—", "—", "—", "no full run is recorded yet"]
   ]},
   {"heading": "Exploratory charter", "level": 3},
   {"text": "Charter: 30 minutes on the Developer's phone. Enter payouts of the five held examples with amounts that are a few rupees off, in months around the turn of the year, with hidden amounts and with the keyboard open. Look for a type, a sentence or a state that surprises. Owner: the Developer, at Stop 1."},

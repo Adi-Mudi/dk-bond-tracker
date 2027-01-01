@@ -3,8 +3,8 @@
  "id": "specs-FEAT-070",
  "title": "FEAT-070 Archive only lifecycle",
  "version": "1.0.0",
- "versionStage": "dev.3",
- "versionNote": "goal-page-archive-and-undo",
+ "versionStage": "dev.4",
+ "versionNote": "cases-for-every-written-test",
  "status": "in use",
  "owner": "the Developer",
  "updatedOn": "2027-01-01",
@@ -30,7 +30,7 @@
    ["Drafted by", "AI (Claude, documents agent); an independent check is open"],
    ["Outline approval", "the Developer, 2027-01-01 (\"You approve everything\", for this branch; told by the project lead); the page itself PROVISIONAL"],
    ["Reviewer", "pending"],
-   ["Content hash", "be305982a60f5c7130a495bedbe41382efb2f043510de07fb0a823c6555338b5"]
+   ["Content hash", "31880e8a0c21c530c7589ee61006dc7bd803a14df69c8ca67ea070a472b988b0"]
   ]},
   {"heading": "1. Goal and non-goals", "level": 2},
   {"points": [
@@ -265,7 +265,8 @@
    ["FEAT-070.TC-32", "AC-6", "negative", "the running engine; a goal is open in the form and is archived", "1. Send `updateGoal` with the older version", "412; the goal is archived and its values stay", "integration", "feature · automated", "critical"],
    ["FEAT-070.TC-33", "AC-2", "boundary", "the page of an open goal; a payment reaches its target", "1. Open the page again", "Completed, without banner, \"less\" and \"to go\"", "widget", "feature · automated", "critical"],
    ["FEAT-070.TC-34", "AC-6", "boundary", "the app is closed 5 seconds after an archive", "1. Open Goals", "the goal is archived and no Undo is offered", "widget", "feature · automated", "critical"],
-   ["FEAT-070.TC-35", "AC-6", "boundary", "the running engine; an archived goal gets a new name", "1. Send `restoreGoal`", "the goal has its old state and the new name", "integration", "feature · automated", "critical"]
+   ["FEAT-070.TC-35", "AC-6", "boundary", "the running engine; an archived goal gets a new name", "1. Send `restoreGoal`", "the goal has its old state and the new name", "integration", "feature · automated", "critical"],
+   ["FEAT-070.TC-36", "AC-6", "positive", "a stored goal", "1. Archive it. 2. Bring it back. 3. Change its state with an older version", "archived, then active; the third stores nothing", "integration", "feature · automated", "critical"]
   ]},
   {"heading": "Coverage per criterion", "level": 3},
   {"columns": ["Criterion", "Positive", "Negative", "Boundary"], "rows": [
@@ -274,7 +275,7 @@
    ["AC-3", "TC-7, TC-9", "TC-10", "TC-8"],
    ["AC-4", "TC-11", "TC-13", "TC-12"],
    ["AC-5", "TC-14", "TC-15", "not applicable — covered by the other kinds"],
-   ["AC-6", "TC-16", "TC-18, TC-19, TC-32", "TC-17, TC-34, TC-35"],
+   ["AC-6", "TC-16, TC-36", "TC-18, TC-19, TC-32", "TC-17, TC-34, TC-35"],
    ["AC-7", "TC-22", "TC-20, TC-21, TC-31", "not applicable — covered by the other kinds"],
    ["XC-1", "not applicable — covered by the other kinds", "TC-23", "not applicable — covered by the other kinds"],
    ["XC-2", "not applicable — covered by the other kinds", "TC-24", "not applicable — covered by the other kinds"],
@@ -310,7 +311,8 @@
    ["`feat070_toast_undo_test.dart`", "`FEAT070 after Undo was held, a new line has its own time`", "`FEAT070 TC18`"],
    ["`feat060_goal_pages_test.dart`", "`a failure leaves the goal as it was`", "`FEAT070 TC20`"],
    ["`feat060_goal_pages_test.dart`", "`a goal that is gone leads back to the list`", "`FEAT070 TC21`"],
-   ["`feat060_goal_pages_test.dart`", "`a goal that does not load can be tried again`", "`FEAT070 TC21`"]
+   ["`feat060_goal_pages_test.dart`", "`a goal that does not load can be tried again`", "`FEAT070 TC21`"],
+   ["`test_feat033_stores.py`", "`FEAT033_a_goal_is_archived_and_comes_back`", "`FEAT070 TC36`"]
   ]},
   {"heading": "Results", "level": 3},
   {"columns": ["Case", "Status", "Environment", "Date", "Tester", "Defect or note"], "rows": [
@@ -348,7 +350,8 @@
    ["TC-32", "unexecuted", "—", "—", "—", "no full run is recorded yet"],
    ["TC-33", "unexecuted", "—", "—", "—", "no full run is recorded yet"],
    ["TC-34", "unexecuted", "—", "—", "—", "no full run is recorded yet"],
-   ["TC-35", "unexecuted", "—", "—", "—", "no full run is recorded yet"]
+   ["TC-35", "unexecuted", "—", "—", "—", "no full run is recorded yet"],
+   ["TC-36", "unexecuted", "—", "—", "—", "no full run is recorded yet"]
   ]},
   {"heading": "Exploratory charter", "level": 3},
   {"text": "Charter: 20 minutes on the Developer's phone. Archive and take back goals in every state, turn the phone off in the ten seconds, open bonds from a goal and go back, use large letters in the table of 28 months. Look for a goal that is lost or a month with a wrong mark. Owner: the Developer, at Stop 1."},
