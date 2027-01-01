@@ -1,8 +1,10 @@
+import datetime as dt
 import re
 
 CONTROL = re.compile(r"[\x00-\x1f\x7f-\x9f]")
 EMPTY = {"", "-", "--", "na", "n.a", "n.a.", "n/a", "nil", "null", "none", "not applicable"}
 MOST = 100
+INDIA = dt.timezone(dt.timedelta(hours=5, minutes=30))  # a day in every text is the day there
 COMPLETE = "Please complete this bond"
 CAME_IN = " came in as a Watchlist entry: "  # after the ISIN: the import writes that alert, drop_bond finds it again
 

@@ -8,8 +8,8 @@ from typing import Literal
 from backend.src.features.sync.agency_names import one_name
 from backend.src.features.sync.grades import ending_order, low_grade, weakness
 from backend.src.features.sync.rules import CURRENT_DAYS, Rating, SourceFacts
+from backend.src.shared.texts import INDIA
 
-INDIA = dt.timezone(dt.timedelta(hours=5, minutes=30))
 UNNAMED = "other"
 NO_SURE_DAY = "goldenpi"  # its day stands beside the rating document, perhaps not the day of the rating
 Kind = Literal["valid", "earlier", "ended"]
