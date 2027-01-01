@@ -101,23 +101,14 @@ class Breakdown extends StatelessWidget {
                 ),
         ),
         const SizedBox(height: AppSpace.s),
-        Wrap(
-          spacing: 6,
-          runSpacing: 6,
-          crossAxisAlignment: WrapCrossAlignment.center,
-          children: [
-            for (final (at, box) in boxes.indexed) ...[
-              if (at > 0) Text('+', style: PortfolioText.hint),
-              box,
-            ],
-            Text('=', style: PortfolioText.hint),
-            _Part(
-              words.portfolioPartTotal,
-              money(parts.totalMinor),
-              isTotal: true,
-            ),
-          ],
-        ),
+        _Sum([
+          ...boxes,
+          _Part(
+            words.portfolioPartTotal,
+            money(parts.totalMinor),
+            isTotal: true,
+          ),
+        ]),
         const SizedBox(height: 5),
         Text(words.portfolioTdsOnly, style: PortfolioText.hint),
         if (isUnplanned)
@@ -142,6 +133,45 @@ class Breakdown extends StatelessWidget {
   }
 }
 
+/// "a + b = c" over the whole width, in as many lines as it needs.
+class _Sum extends StatelessWidget {
+  const _Sum(this.parts);
+
+  /// The last one is the sum.
+  final List<_Part> parts;
+
+  /// The smallest part with the sign behind it, at normal letters.
+  static const double _room = 104;
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, space) {
+      final room = MediaQuery.textScalerOf(context).scale(_room);
+      final inLine = (space.maxWidth / room).floor().clamp(1, parts.length);
+      return Column(
+        spacing: 6,
+        children: [
+          for (var first = 0; first < parts.length; first += inLine)
+            Row(
+              spacing: 6,
+              children: [
+                for (final (at, part)
+                    in parts.indexed.skip(first).take(inLine)) ...[
+                  Expanded(child: part),
+                  if (at < parts.length - 1)
+                    Text(
+                      at == parts.length - 2 ? '=' : '+',
+                      style: PortfolioText.hint,
+                    ),
+                ],
+              ],
+            ),
+        ],
+      );
+    },
+  );
+}
+
 class _Part extends StatelessWidget {
   const _Part(this.name, this.amount, {this.color, this.isTotal = false});
 
@@ -153,7 +183,6 @@ class _Part extends StatelessWidget {
   @override
   Widget build(BuildContext context) => MergeSemantics(
     child: Container(
-      constraints: const BoxConstraints(minWidth: 88),
       padding: const EdgeInsets.symmetric(horizontal: AppSpace.xs, vertical: 6),
       decoration: BoxDecoration(
         color: isTotal ? AppColor.accentSoft : AppColor.surface,

@@ -237,6 +237,28 @@ void main() {
     expect(find.text('Scheduled 20 Feb 2027'), findsOneWidget);
   });
 
+  testWidgets('FEAT109 the parts fill the line, a Total alone the whole one', (
+    tester,
+  ) async {
+    await openCell(tester, store, housingName, 'Dec 2026');
+    Rect box(String name) => tester.getRect(
+      find
+          .ancestor(of: find.text(name), matching: find.byType(Container))
+          .first,
+    );
+    final help = find.textContaining('TDS applies to interest only');
+    await type(tester, 'e.g. 720', '720');
+    final inner = tester.getRect(
+      find.ancestor(of: help, matching: find.byType(Column)).first,
+    );
+    expect(box('Interest').left, inner.left);
+    expect(box('Total').right, closeTo(inner.right, 0.01));
+    expect(box('Total').top, box('Interest').top);
+    await type(tester, 'e.g. 720', '100720');
+    expect(box('Total').top, greaterThan(box('Interest').bottom));
+    expect(box('Total').width, inner.width);
+  });
+
   testWidgets('D-06 the full principal on the last day ends the bond', (
     tester,
   ) async {
