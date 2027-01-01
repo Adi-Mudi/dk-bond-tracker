@@ -1,6 +1,8 @@
 """The small reads of the services: the saved payments of a bond, and a goal for the Move and the bond page (FEAT-033)."""
 
 import datetime as dt
+import re
+from pathlib import Path
 
 import pytest
 from backend.src.features.goals import repository as goals
@@ -118,3 +120,12 @@ def test_FEAT060_TC7_the_months_before_the_goal_was_made_in_india_are_not_missed
     row = made(conn, day="2026-12-01")  # still November in London
     assert goals_service.short(conn, row, TODAY).health == "onTrack"
     assert goals_service.short(conn, row, dt.date(2027, 1, 1)).health == "behind"
+
+
+def test_FEAT060_TC7_the_time_of_india_is_written_once_in_the_engine():
+    source = Path(goals_service.__file__).parents[2]
+    made = re.compile(r"timezone\(.*hours=5")
+    found = [
+        str(one.relative_to(source)) for one in source.rglob("*.py") if made.search(one.read_text(encoding="utf-8"))
+    ]
+    assert found == ["shared/india.py"]

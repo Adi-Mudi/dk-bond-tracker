@@ -17,8 +17,9 @@ from backend.src.features.portfolio.rules import (
     state_of,
     yearly_return,
 )
-from backend.src.features.sync.evidence import INDIA, Sentence
+from backend.src.features.sync.evidence import Sentence
 from backend.src.features.sync.rules import Rating
+from backend.src.shared.india import INDIA
 from hypothesis import given, settings
 from hypothesis import strategies as st
 from portfolio_help import BOUGHT, FACTS, TODAY, d, held, payments, plan, saved_as_planned

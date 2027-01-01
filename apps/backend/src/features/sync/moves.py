@@ -6,8 +6,9 @@ from collections.abc import Iterable, Sequence
 from dataclasses import dataclass
 from functools import cached_property
 
-from backend.src.features.sync.evidence import INDIA, Sentence, day_of
+from backend.src.features.sync.evidence import Sentence, day_of
 from backend.src.features.sync.grades import ending_order, weakness
+from backend.src.shared.india import INDIA
 
 DOWN = re.compile(r"\bdowngrad(?:e|ed|es)\b", re.IGNORECASE)
 Grade = tuple[int, int]

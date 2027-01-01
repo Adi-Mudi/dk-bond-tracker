@@ -6,10 +6,11 @@ from dataclasses import dataclass, replace
 from typing import TYPE_CHECKING, Any
 
 from backend.src.features.sync import lowerings, rating_story, repository, storing
-from backend.src.features.sync.evidence import INDIA, Sentence
+from backend.src.features.sync.evidence import Sentence
 from backend.src.features.sync.joining import Moments, Stored, join
 from backend.src.features.sync.payouts import PayoutPlan, plan_of
 from backend.src.features.sync.rules import BondFacts, NextInterest, SourceFacts, next_interest
+from backend.src.shared.india import INDIA
 
 if TYPE_CHECKING:
     from backend.src.shared.db import Connection

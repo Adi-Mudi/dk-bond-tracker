@@ -12,9 +12,9 @@ from backend.src.features.goals import repository, rules
 from backend.src.shared.db import Connection, Database, RowRefused
 from backend.src.shared.errors import Conflict, NotFound, PreconditionFailed, RuleViolated, ValidationFailed
 from backend.src.shared.ids import new_id
+from backend.src.shared.india import INDIA
 from backend.src.shared.texts import typed
 
-INDIA = dt.timezone(dt.timedelta(hours=5, minutes=30))  # the one of sync/evidence.py; this feature may not import sync
 LIMIT = 100
 LAST: dict[repository.Status, int] = {"active": 0, "achieved": 1, "archived": 2}
 
