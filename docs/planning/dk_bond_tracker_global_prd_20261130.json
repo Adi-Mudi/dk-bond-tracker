@@ -3,8 +3,8 @@
  "kind": "global_prd",
  "title": "DK Bond Tracker — Global PRD & Requirements (single consolidated document)",
  "version": "1.7.1",
- "versionStage": "dev.13",
- "versionNote": "last-payout-is-a-maturity",
+ "versionStage": "dev.14",
+ "versionNote": "decisions-of-the-plan-in-the-rules",
  "owner": "Claude (tech lead)",
  "updatedOn": "2027-01-01",
  "status": "draft",
@@ -44,7 +44,7 @@
  "totals": {
   "areas": 11,
   "requirements": 337,
-  "acceptance_criteria": 630,
+  "acceptance_criteria": 640,
   "test_cases": 337,
   "bindings": 337,
   "prd_items": 19
@@ -2962,14 +2962,14 @@
   },
   {
    "id": "WL-E1",
-   "text": "Move to Portfolio SHALL capture Purchased Quantity (a whole number from 1 to 1,00,00,000), Invested Amount (more than 0, at most 2 decimals, at most ₹1,05,000 for one company), Purchase Date (not in the future) and Demat / Broker Ref (at most 60 characters); all four are needed. An amount above the maximum SHALL NOT be typed. Broker names SHALL be offered after the first letter, and an empty box SHALL offer the broker of the Watchlist. Interest Credit Day and the link to a goal stay optional.",
+   "text": "Move to Portfolio SHALL capture Purchased Quantity (a whole number from 1 to 1,00,00,000), Invested Amount (more than 0, at most 2 decimals, at most ₹1,05,000 for one company), Purchase Date (not in the future) and Demat / Broker Ref (at most 60 characters); all four are needed. An amount above the maximum SHALL NOT be typed. Broker names SHALL be offered after the first letter, and an empty box SHALL offer the broker of the Watchlist. Interest Credit Day and the link to a goal stay optional. The form SHALL ask for Demat / Broker Ref; the engine SHALL accept a bond without it, so that the bonds of the old app stay valid.",
    "category": "conversion",
    "check_method": "ui_review",
    "status": "accepted",
    "phase": "MVP",
    "priority": "Must",
    "owner": "Developer",
-   "source": "docs/planning/watchlist_psrs_20261126.json · board design/frontend/stitch/confirmed/watchlist/watchlist_all_sections.html · FE-D-55 (the Developer, 2027-01-01), page design/frontend/stitch/confirmed/portfolio/portfolio_goals_final_page.html",
+   "source": "docs/planning/watchlist_psrs_20261126.json · board design/frontend/stitch/confirmed/watchlist/watchlist_all_sections.html · FE-D-55 (the Developer, 2027-01-01), page design/frontend/stitch/confirmed/portfolio/portfolio_goals_final_page.html · D-01 to D-16 (the Developer, 2027-01-01: \"You approve everything\")",
    "rationale": "the owner approved this on the locked board design/frontend/stitch/confirmed/watchlist/watchlist_all_sections.html",
    "rationale_status": "derived from the source",
    "verification_method": "inspection",
@@ -3004,8 +3004,15 @@
      "given": "the quantity 0, 2.5 or 1,00,00,001",
      "when": "the box is left",
      "then": "it is refused with \"Quantity: enter a whole number, for example 200.\" or \"Quantity: enter 1 to 1,00,00,000 units.\""
+    },
+    {
+     "given": "a move sent to the engine without Demat / Broker Ref",
+     "when": "the engine answers",
+     "then": "the holding is created without a broker; in the form the empty box is named and nothing is sent"
     }
-   ]
+   ],
+   "drafted_by": "Claude",
+   "owner_check": "open: the decision is the Developer's; the words are Claude's and are checked against the source at the final signature (step 6.2)"
   },
   {
    "id": "WL-E2",
@@ -3086,14 +3093,14 @@
   },
   {
    "id": "WL-E4",
-   "text": "Move to Portfolio SHALL first ask once — \"Move <bond> to Portfolio? It cannot be changed later.\" with Move to Portfolio and Go back — and only on Move to Portfolio create a holding with a broker record note; Go back returns to the form without writing (a confirmed move is never changed, DBC-24). When payouts are planned between the purchase and today, the list of WL-E8 SHALL take the place of this question.",
+   "text": "Move to Portfolio SHALL first ask once — \"Move <bond> to Portfolio? It cannot be changed later.\" with Move to Portfolio and Go back — and only on Move to Portfolio create a holding with a broker record note; Go back returns to the form without writing (a confirmed move is never changed, DBC-24). When payouts are planned between the purchase and today, the list of WL-E8 SHALL take the place of this question. The holding, the end of the watch entry and every ticked payout SHALL be saved in one step or not at all. The move SHALL ask no website and SHALL work without internet.",
    "category": "conversion",
    "check_method": "ui_review",
    "status": "accepted",
    "phase": "MVP",
    "priority": "Must",
    "owner": "Developer",
-   "source": "docs/planning/watchlist_psrs_20261126.json · board design/frontend/stitch/confirmed/watchlist/watchlist_all_sections.html · FE-D-55 (the Developer, 2027-01-01), page design/frontend/stitch/confirmed/portfolio/portfolio_goals_final_page.html",
+   "source": "docs/planning/watchlist_psrs_20261126.json · board design/frontend/stitch/confirmed/watchlist/watchlist_all_sections.html · FE-D-55 (the Developer, 2027-01-01), page design/frontend/stitch/confirmed/portfolio/portfolio_goals_final_page.html · D-01 to D-16 (the Developer, 2027-01-01: \"You approve everything\")",
    "rationale_status": "confirmed by the owner (front-end answer FE-S-15, 2026-12-18)",
    "verification_method": "inspection",
    "changed": "2027-01-01",
@@ -3107,9 +3114,21 @@
      "given": "the question is showing",
      "when": "Move to Portfolio is tapped",
      "then": "the holding is created in its state (PF-H8) and carries the broker note; Go back returns to the form and writes nothing"
+    },
+    {
+     "given": "a phone without internet and a valid form with two ticked payouts",
+     "when": "the move is confirmed",
+     "then": "the holding and both payouts are saved, and no website was asked"
+    },
+    {
+     "given": "the second of two ticked payouts cannot be saved",
+     "when": "the move is confirmed",
+     "then": "neither the holding nor a payout is saved, and the bond is still on the Watchlist"
     }
    ],
-   "rationale": "the owner decided this in the front-end answers (FE-S-15, docs/reviews/fe-design/developer-list.json)"
+   "rationale": "the owner decided this in the front-end answers (FE-S-15, docs/reviews/fe-design/developer-list.json)",
+   "drafted_by": "Claude",
+   "owner_check": "open: the decision is the Developer's; the words are Claude's and are checked against the source at the final signature (step 6.2)"
   },
   {
    "id": "WL-E5",
@@ -3951,14 +3970,14 @@
   },
   {
    "id": "PF-A6",
-   "text": "Hide amounts SHALL cover every amount in rupees on the pages of Move, Portfolio and Goals with ₹ ••••, in sheets too. A typed amount SHALL be covered until its box is tapped. Only the question before Save payment SHALL show the amount it will save.",
+   "text": "Hide amounts SHALL cover every amount in rupees on the pages of Move, Portfolio and Goals with ₹ ••••, in sheets too. A typed amount SHALL be covered until its box is tapped. Only the question before Save payment SHALL show the amount it will save. After the first start the amounts SHALL be shown; the last choice at the eye SHALL be kept on the phone.",
    "category": "shell",
    "check_method": "ui_review",
    "status": "accepted",
    "phase": "MVP",
    "priority": "Must",
    "owner": "Developer",
-   "source": "FE-D-55 (the Developer, 2027-01-01), page design/frontend/stitch/confirmed/portfolio/portfolio_goals_final_page.html",
+   "source": "FE-D-55 (the Developer, 2027-01-01), page design/frontend/stitch/confirmed/portfolio/portfolio_goals_final_page.html · D-01 to D-16 (the Developer, 2027-01-01: \"You approve everything\")",
    "rationale": "nobody beside the owner reads the amounts",
    "rationale_status": "open: to be written and confirmed by the owner (step 4.2)",
    "verification_method": "inspection",
@@ -3973,6 +3992,16 @@
      "given": "Hide amounts is on and an amount was typed in Move",
      "when": "the box is tapped, then left",
      "then": "the amount shows while the box is active and is covered after"
+    },
+    {
+     "given": "a phone on which the eye was never used",
+     "when": "the app opens",
+     "then": "the amounts show"
+    },
+    {
+     "given": "the eye was tapped and the amounts are hidden",
+     "when": "the app is closed and opened again",
+     "then": "the amounts are still hidden"
     }
    ],
    "drafted_by": "Claude",
@@ -4263,14 +4292,14 @@
   },
   {
    "id": "PF-H8",
-   "text": "The state of a holding SHALL be the first that fits: Matured (a maturity or an early exit is saved), Danger (a payout is Due, or an agency lowered the rating since the purchase), Maturing (90 days or less to the end date), On-going (everything else). A missed payout SHALL be named before a lowered rating. The list SHALL show Danger, Maturing, On-going, Matured in this order.",
+   "text": "The state of a holding SHALL be the first that fits: Matured (a maturity or an early exit is saved), Danger (a payout is Due, or an agency lowered the rating since the purchase), Maturing (90 days or less to the end date), On-going (everything else). A missed payout SHALL be named before a lowered rating. The list SHALL show Danger, Maturing, On-going, Matured in this order. A lowering on the very day of the purchase SHALL count as since the purchase, because the order within the day is not known; a rating that is only lower than an earlier one from before the purchase SHALL NOT bring Danger.",
    "category": "logic",
    "check_method": "logic_review",
    "status": "accepted",
    "phase": "MVP",
    "priority": "Must",
    "owner": "Developer",
-   "source": "FE-D-55 (the Developer, 2027-01-01), page design/frontend/stitch/confirmed/portfolio/portfolio_goals_final_page.html",
+   "source": "FE-D-55 (the Developer, 2027-01-01), page design/frontend/stitch/confirmed/portfolio/portfolio_goals_final_page.html · D-01 to D-16 (the Developer, 2027-01-01: \"You approve everything\")",
    "rationale": "one rule for the same word on every page",
    "rationale_status": "open: to be written and confirmed by the owner (step 4.2)",
    "verification_method": "analysis",
@@ -4295,6 +4324,16 @@
      "given": "one holding of each state",
      "when": "the list shows",
      "then": "the order is Danger, Maturing, On-going, Matured"
+    },
+    {
+     "given": "a bond bought on 10 Jan 2026 whose agency lowered the rating on 10 Jan 2026",
+     "when": "its state is worked out",
+     "then": "it is Danger with the reason Rating lowered"
+    },
+    {
+     "given": "the same bond, lowered on 9 Jan 2026 and not since",
+     "when": "its state is worked out",
+     "then": "it is not in Danger because of the rating"
     }
    ],
    "drafted_by": "Claude",
@@ -4481,14 +4520,14 @@
   },
   {
    "id": "PF-P7",
-   "text": "The planned payouts SHALL be worked out from the purchase: interest of one cycle = quantity × face value × coupon ÷ 12 × months of the cycle; \"At maturity\" pays once for the whole time, counted as at least one year. The days SHALL be counted back from the end date with the Interest Credit Day, a short month uses its last day, and without a known credit day the first day of the month counts; the last payout is on the end date and brings the principal. Without an end date the days are counted from the start day, five years ahead. Only days after the purchase count, and the expected amount is the interest minus 10% TDS plus the principal. Nothing SHALL ever be saved as Paid by itself.",
+   "text": "The planned payouts SHALL be worked out from the purchase: interest of one cycle = quantity × face value × coupon ÷ 12 × months of the cycle; \"At maturity\" pays once for the whole time: quantity × face value × coupon × days from the purchase to the end date ÷ 365, counted as at least one year of 365 days. The days SHALL be counted back from the end date with the Interest Credit Day, a short month uses its last day, and without a known credit day the first day of the month counts; the last payout is on the end date and brings the principal. Without an end date the days are counted from the start day, five years ahead. Only days after the purchase count, and the expected amount is the interest minus 10% TDS plus the principal. When a website changes the end date, the payout cycle or the coupon after the purchase, the payouts that are not saved SHALL follow the newest facts and the saved ones SHALL stay as they are. Nothing SHALL ever be saved as Paid by itself.",
    "category": "logic",
    "check_method": "test",
    "status": "accepted",
    "phase": "MVP",
    "priority": "Must",
    "owner": "Developer",
-   "source": "FE-D-55 (the Developer, 2027-01-01), page design/frontend/stitch/confirmed/portfolio/portfolio_goals_final_page.html",
+   "source": "FE-D-55 (the Developer, 2027-01-01), page design/frontend/stitch/confirmed/portfolio/portfolio_goals_final_page.html · D-01 to D-16 (the Developer, 2027-01-01: \"You approve everything\")",
    "rationale": "every page shows the same days and amounts",
    "rationale_status": "open: to be written and confirmed by the owner (step 4.2)",
    "verification_method": "test",
@@ -4523,6 +4562,16 @@
      "given": "a payout day is over and nothing was saved",
      "when": "the payout is read",
      "then": "it is Due; on its own day it is still Scheduled"
+    },
+    {
+     "given": "₹ 1,00,000 of face value at 10%, paid once at the end",
+     "when": "the end date is 730 days and then 200 days after the purchase",
+     "then": "the interest before TDS is ₹ 20,000, then ₹ 10,000"
+    },
+    {
+     "given": "a monthly bond with one saved and one Due payout",
+     "when": "a website changes its cycle to yearly",
+     "then": "the saved payout stays with its amount; the Due month that is no longer in the plan goes away"
     }
    ],
    "drafted_by": "Claude",
@@ -4776,21 +4825,21 @@
   },
   {
    "id": "PF-D9",
-   "text": "XIRR SHALL be the yearly return worked out from the invested amount on the purchase date and every saved amount on its credit date; for a bond that is not finished the invested amount SHALL count as coming back today. Without a saved payment it SHALL show a dash.",
+   "text": "XIRR SHALL be the yearly return, with a year of 365 days, worked out from the invested amount on the purchase date and every saved amount on its credit date; for a bond that is not finished the invested amount SHALL count as coming back today. Without a saved payment it SHALL show a dash.",
    "category": "logic",
    "check_method": "test",
    "status": "accepted",
    "phase": "MVP",
    "priority": "Must",
    "owner": "Developer",
-   "source": "FE-D-55 (the Developer, 2027-01-01), page design/frontend/stitch/confirmed/portfolio/portfolio_goals_final_page.html",
+   "source": "FE-D-55 (the Developer, 2027-01-01), page design/frontend/stitch/confirmed/portfolio/portfolio_goals_final_page.html · D-01 to D-16 (the Developer, 2027-01-01: \"You approve everything\")",
    "rationale": "the return must be true to the days on which money moved",
    "rationale_status": "open: to be written and confirmed by the owner (step 4.2)",
    "verification_method": "test",
    "changed": "2027-01-01",
    "acceptance_criteria": [
     {
-     "given": "₹ 1,00,000 invested, and ₹ 1,46,410 of the maturity saved 1,461 days (four years) later",
+     "given": "₹ 1,00,000 invested, and ₹ 1,46,410 of the maturity saved 1,460 days (four years of 365 days) later",
      "when": "XIRR is worked out",
      "then": "it is 10.00%"
     },
@@ -5244,14 +5293,14 @@
   },
   {
    "id": "PF-E14",
-   "text": "A saved early exit SHALL finish the bond: its state is Matured, its later planned payouts go away (DBC-38), and the company is free for a new bond. An earlier payout that is Due SHALL stay Due until the owner enters it. The proceeds SHALL count as Received, not as interest.",
+   "text": "A saved early exit SHALL finish the bond: its state is Matured, no payout after the exit day is planned any more, whichever month the sheet was opened from (DBC-38), and the company is free for a new bond. An earlier payout that is Due SHALL stay Due until the owner enters it. The proceeds SHALL count as Received, not as interest.",
    "category": "logic",
    "check_method": "logic_review",
    "status": "accepted",
    "phase": "MVP",
    "priority": "Must",
    "owner": "Developer",
-   "source": "FE-D-55 (the Developer, 2027-01-01), page design/frontend/stitch/confirmed/portfolio/portfolio_goals_final_page.html",
+   "source": "FE-D-55 (the Developer, 2027-01-01), page design/frontend/stitch/confirmed/portfolio/portfolio_goals_final_page.html · D-01 to D-16 (the Developer, 2027-01-01: \"You approve everything\")",
    "rationale": "after the exit nothing more comes from this bond",
    "rationale_status": "open: to be written and confirmed by the owner (step 4.2)",
    "verification_method": "analysis",
@@ -5259,8 +5308,8 @@
    "acceptance_criteria": [
     {
      "given": "a bond with payouts until 2028",
-     "when": "an early exit is saved in Dec 2026",
-     "then": "no payout after Dec 2026 is planned, the card is grey and the state Matured"
+     "when": "an early exit with the exit day 20 Dec 2026 is saved from the cell of June 2027",
+     "then": "no payout after 20 Dec 2026 is planned, the card is grey and the state Matured"
     },
     {
      "given": "the same company",
@@ -8637,14 +8686,14 @@
   },
   {
    "id": "GL-38",
-   "text": "Saved so far SHALL be the invested amounts plus the interest received of the linked bonds. Principal that comes back and the proceeds of an early exit SHALL NOT be counted again. A month is completed when its invested plus returns reach the monthly amount.",
+   "text": "Saved so far SHALL be the invested amounts plus the interest received of the linked bonds. Principal that comes back and the proceeds of an early exit SHALL NOT be counted again. A month is completed when its invested plus returns reach the monthly amount. When a maturity payment that came from the old app holds no principal, the invested amount SHALL count as its principal, for goals only; the saved payment is not changed.",
    "category": "logic",
    "check_method": "test",
    "status": "accepted",
    "phase": "MVP",
    "priority": "Must",
    "owner": "Developer",
-   "source": "FE-D-55 (the Developer, 2027-01-01), page design/frontend/stitch/confirmed/portfolio/portfolio_goals_final_page.html",
+   "source": "FE-D-55 (the Developer, 2027-01-01), page design/frontend/stitch/confirmed/portfolio/portfolio_goals_final_page.html · D-01 to D-16 (the Developer, 2027-01-01: \"You approve everything\")",
    "rationale": "money that is paid back was counted when it was invested",
    "rationale_status": "open: to be written and confirmed by the owner (step 4.2)",
    "verification_method": "test",
@@ -8659,6 +8708,11 @@
      "given": "₹ 10,000 a month; a month with ₹ 9,930 invested and ₹ 70 returns",
      "when": "the table is viewed",
      "then": "the month is completed"
+    },
+    {
+     "given": "a linked bond of the old app with ₹ 30,000 invested, whose maturity of ₹ 31,800 is saved with principal 0",
+     "when": "the goal is viewed",
+     "then": "Saved so far is ₹ 31,800, and the payment still holds principal 0"
     }
    ],
    "drafted_by": "Claude",
@@ -10281,8 +10335,8 @@
    "id": "TC-WL-E1",
    "title": "Move form inputs (WL-E1)",
    "type": "ui",
-   "steps": "(1) Given a selected watch row; when Move opens. (2) Given the invested amount of Move; when ₹1,05,000 and then one more digit or paisa are typed. (3) Given the invested amount of Move; when ₹0 and then ₹0.01 are sent. (4) Given the purchase date of Move; when 30 Feb 2027 is sent. (5) Given the empty box Demat / Broker Ref of a bond watched at Grip; when the page shows, and then \"z\" is typed. (6) Given the quantity 0, 2.5 or 1,00,00,001; when the box is left.",
-   "expected": "(1) Purchased Quantity, Invested Amount, Purchase Date and Demat / Broker Ref are empty and can be filled; the card names the company, its ISIN and the broker, and \"Maximum ₹ 1,05,000\" stands beside Invested Amount. (2) the first is accepted; the further sign is not taken, the typed amount stays, and \"Maximum ₹ 1,05,000 for one company. You cannot enter more.\" shows in amber. (3) ₹0 is refused, ₹0.01 is accepted. (4) it is refused with the name of the field and nothing is saved. (5) first \"From your Watchlist: Grip\" is offered, then Zerodha-Kite; a tap fills the box. (6) it is refused with \"Quantity: enter a whole number, for example 200.\" or \"Quantity: enter 1 to 1,00,00,000 units.\".",
+   "steps": "(1) Given a selected watch row; when Move opens. (2) Given the invested amount of Move; when ₹1,05,000 and then one more digit or paisa are typed. (3) Given the invested amount of Move; when ₹0 and then ₹0.01 are sent. (4) Given the purchase date of Move; when 30 Feb 2027 is sent. (5) Given the empty box Demat / Broker Ref of a bond watched at Grip; when the page shows, and then \"z\" is typed. (6) Given the quantity 0, 2.5 or 1,00,00,001; when the box is left. (7) Given a move sent to the engine without Demat / Broker Ref; when the engine answers.",
+   "expected": "(1) Purchased Quantity, Invested Amount, Purchase Date and Demat / Broker Ref are empty and can be filled; the card names the company, its ISIN and the broker, and \"Maximum ₹ 1,05,000\" stands beside Invested Amount. (2) the first is accepted; the further sign is not taken, the typed amount stays, and \"Maximum ₹ 1,05,000 for one company. You cannot enter more.\" shows in amber. (3) ₹0 is refused, ₹0.01 is accepted. (4) it is refused with the name of the field and nothing is saved. (5) first \"From your Watchlist: Grip\" is offered, then Zerodha-Kite; a tap fills the box. (6) it is refused with \"Quantity: enter a whole number, for example 200.\" or \"Quantity: enter 1 to 1,00,00,000 units.\". (7) the holding is created without a broker; in the form the empty box is named and nothing is sent.",
    "level": "LOCAL",
    "status": "planned"
   },
@@ -10308,8 +10362,8 @@
    "id": "TC-WL-E4",
    "title": "Confirm Move (WL-E4)",
    "type": "ui",
-   "steps": "(1) Given a valid move form with a purchase after the last payout; when Move to Portfolio is tapped. (2) Given the question is showing; when Move to Portfolio is tapped.",
-   "expected": "(1) the question \"Move <bond> to Portfolio? It cannot be changed later.\" shows with the chosen goal, Move to Portfolio and Go back. (2) the holding is created in its state (PF-H8) and carries the broker note; Go back returns to the form and writes nothing.",
+   "steps": "(1) Given a valid move form with a purchase after the last payout; when Move to Portfolio is tapped. (2) Given the question is showing; when Move to Portfolio is tapped. (3) Given a phone without internet and a valid form with two ticked payouts; when the move is confirmed. (4) Given the second of two ticked payouts cannot be saved; when the move is confirmed.",
+   "expected": "(1) the question \"Move <bond> to Portfolio? It cannot be changed later.\" shows with the chosen goal, Move to Portfolio and Go back. (2) the holding is created in its state (PF-H8) and carries the broker note; Go back returns to the form and writes nothing. (3) the holding and both payouts are saved, and no website was asked. (4) neither the holding nor a payout is saved, and the bond is still on the Watchlist.",
    "level": "LOCAL",
    "status": "planned"
   },
@@ -10605,8 +10659,8 @@
    "id": "TC-PF-A6",
    "title": "Hide amounts on every page (PF-A6)",
    "type": "ui",
-   "steps": "(1) Given Hide amounts is on; when Holdings, Payout Details, a bond, a payment sheet and a goal are opened. (2) Given Hide amounts is on and an amount was typed in Move; when the box is tapped, then left.",
-   "expected": "(1) every amount of the owner reads ₹ ••••; dates, percent and quantities stay. (2) the amount shows while the box is active and is covered after.",
+   "steps": "(1) Given Hide amounts is on; when Holdings, Payout Details, a bond, a payment sheet and a goal are opened. (2) Given Hide amounts is on and an amount was typed in Move; when the box is tapped, then left. (3) Given a phone on which the eye was never used; when the app opens. (4) Given the eye was tapped and the amounts are hidden; when the app is closed and opened again.",
+   "expected": "(1) every amount of the owner reads ₹ ••••; dates, percent and quantities stay. (2) the amount shows while the box is active and is covered after. (3) the amounts show. (4) the amounts are still hidden.",
    "level": "LOCAL",
    "status": "planned"
   },
@@ -10704,8 +10758,8 @@
    "id": "TC-PF-H8",
    "title": "One rule for the state (PF-H8)",
    "type": "logic",
-   "steps": "(1) Given a bond that ends in 90 days and one that ends in 91 days, nothing missed; when their states are worked out. (2) Given a bond with a Due payout and a lowered rating; when its state is worked out. (3) Given the end date is over and the last payout is not saved; when its state is worked out. (4) Given one holding of each state; when the list shows.",
-   "expected": "(1) the first is Maturing, the second On-going. (2) it is Danger with the reason Missed payout. (3) it is Danger, not Matured: nothing is saved by itself. (4) the order is Danger, Maturing, On-going, Matured.",
+   "steps": "(1) Given a bond that ends in 90 days and one that ends in 91 days, nothing missed; when their states are worked out. (2) Given a bond with a Due payout and a lowered rating; when its state is worked out. (3) Given the end date is over and the last payout is not saved; when its state is worked out. (4) Given one holding of each state; when the list shows. (5) Given a bond bought on 10 Jan 2026 whose agency lowered the rating on 10 Jan 2026; when its state is worked out. (6) Given the same bond, lowered on 9 Jan 2026 and not since; when its state is worked out.",
+   "expected": "(1) the first is Maturing, the second On-going. (2) it is Danger with the reason Missed payout. (3) it is Danger, not Matured: nothing is saved by itself. (4) the order is Danger, Maturing, On-going, Matured. (5) it is Danger with the reason Rating lowered. (6) it is not in Danger because of the rating.",
    "level": "LOCAL",
    "status": "planned"
   },
@@ -10767,8 +10821,8 @@
    "id": "TC-PF-P7",
    "title": "Planned payouts (PF-P7)",
    "type": "logic",
-   "steps": "(1) Given 100 bonds of ₹ 1,000 at 9.60%, paid monthly; when one payout is planned. (2) Given the credit day 31; when the payout of February 2027 is planned. (3) Given a monthly bond without a known credit day; when its payouts are planned. (4) Given a purchase on the day of a payout; when the payouts are planned. (5) Given a bond without an end date, paid once a year; when the payouts are planned. (6) Given a payout day is over and nothing was saved; when the payout is read.",
-   "expected": "(1) it is ₹ 800 before and ₹ 720 after TDS. (2) its day is 28 Feb 2027. (3) they stand on the 1st of each month, and the last one on the end date. (4) the first one is the next payout after it. (5) they reach five years ahead and none brings principal. (6) it is Due; on its own day it is still Scheduled.",
+   "steps": "(1) Given 100 bonds of ₹ 1,000 at 9.60%, paid monthly; when one payout is planned. (2) Given the credit day 31; when the payout of February 2027 is planned. (3) Given a monthly bond without a known credit day; when its payouts are planned. (4) Given a purchase on the day of a payout; when the payouts are planned. (5) Given a bond without an end date, paid once a year; when the payouts are planned. (6) Given a payout day is over and nothing was saved; when the payout is read. (7) Given ₹ 1,00,000 of face value at 10%, paid once at the end; when the end date is 730 days and then 200 days after the purchase. (8) Given a monthly bond with one saved and one Due payout; when a website changes its cycle to yearly.",
+   "expected": "(1) it is ₹ 800 before and ₹ 720 after TDS. (2) its day is 28 Feb 2027. (3) they stand on the 1st of each month, and the last one on the end date. (4) the first one is the next payout after it. (5) they reach five years ahead and none brings principal. (6) it is Due; on its own day it is still Scheduled. (7) the interest before TDS is ₹ 20,000, then ₹ 10,000. (8) the saved payout stays with its amount; the Due month that is no longer in the plan goes away.",
    "level": "LOCAL",
    "status": "planned"
   },
@@ -10848,7 +10902,7 @@
    "id": "TC-PF-D9",
    "title": "XIRR (PF-D9)",
    "type": "logic",
-   "steps": "(1) Given ₹ 1,00,000 invested, and ₹ 1,46,410 of the maturity saved 1,461 days (four years) later; when XIRR is worked out. (2) Given a bond without a saved payment; when the detail is viewed. (3) Given an open bond with saved interest; when XIRR is worked out.",
+   "steps": "(1) Given ₹ 1,00,000 invested, and ₹ 1,46,410 of the maturity saved 1,460 days (four years of 365 days) later; when XIRR is worked out. (2) Given a bond without a saved payment; when the detail is viewed. (3) Given an open bond with saved interest; when XIRR is worked out.",
    "expected": "(1) it is 10.00%. (2) \"XIRR —\" shows. (3) the invested amount counts as coming back today.",
    "level": "LOCAL",
    "status": "planned"
@@ -10974,8 +11028,8 @@
    "id": "TC-PF-E14",
    "title": "After an early exit (PF-E14)",
    "type": "logic",
-   "steps": "(1) Given a bond with payouts until 2028; when an early exit is saved in Dec 2026. (2) Given the same company; when a new bond of it is added to the Watchlist. (3) Given a bond linked to a goal; when its early exit is saved.",
-   "expected": "(1) no payout after Dec 2026 is planned, the card is grey and the state Matured. (2) it is allowed. (3) the proceeds are not counted as returns of the goal.",
+   "steps": "(1) Given a bond with payouts until 2028; when an early exit with the exit day 20 Dec 2026 is saved from the cell of June 2027. (2) Given the same company; when a new bond of it is added to the Watchlist. (3) Given a bond linked to a goal; when its early exit is saved.",
+   "expected": "(1) no payout after 20 Dec 2026 is planned, the card is grey and the state Matured. (2) it is allowed. (3) the proceeds are not counted as returns of the goal.",
    "level": "LOCAL",
    "status": "planned"
   },
@@ -12270,8 +12324,8 @@
    "id": "TC-GL-38",
    "title": "Saved so far (GL-38)",
    "type": "logic",
-   "steps": "(1) Given a linked bond with ₹ 30,000 invested, ₹ 1,800 interest and its maturity saved; when the goal is viewed. (2) Given ₹ 10,000 a month; a month with ₹ 9,930 invested and ₹ 70 returns; when the table is viewed.",
-   "expected": "(1) Saved so far is ₹ 31,800. (2) the month is completed.",
+   "steps": "(1) Given a linked bond with ₹ 30,000 invested, ₹ 1,800 interest and its maturity saved; when the goal is viewed. (2) Given ₹ 10,000 a month; a month with ₹ 9,930 invested and ₹ 70 returns; when the table is viewed. (3) Given a linked bond of the old app with ₹ 30,000 invested, whose maturity of ₹ 31,800 is saved with principal 0; when the goal is viewed.",
+   "expected": "(1) Saved so far is ₹ 31,800. (2) the month is completed. (3) Saved so far is ₹ 31,800, and the payment still holds principal 0.",
    "level": "LOCAL",
    "status": "planned"
   },
@@ -14505,6 +14559,10 @@
   {
    "date": "2027-01-01",
    "note": "FE-D-56, the last payout of a bond with its full principal can only be a Maturity redemption. Changed: PF-E4, PF-E13."
+  },
+  {
+   "date": "2027-01-01",
+   "note": "The decisions D-01 to D-16 of docs/reviews/portfolio-goals/gaps.json: planned payouts are worked out and not stored, a year has 365 days, the exit day is the border. Changed: WL-E1, WL-E4, PF-A6, PF-H8, PF-P7, PF-D9, PF-E14, GL-38."
   }
  ],
  "attribute_rules": {
