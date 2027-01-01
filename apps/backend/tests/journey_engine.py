@@ -3,7 +3,7 @@
 config/scripts/build_android.sh journeys packs this file; it is never in a release. The journeys say in the file
 journey.json, in the data folder of the app, how the websites behave:
 
-    {"line": "up" | "down" | "offline", "lowered": [ISIN, ...], "closeInSave": true}
+    {"line": "up" | "down" | "offline", "lowered": [ISIN, ...], "closeInSave": true, "nse": "silent"}
 """
 
 import copy
@@ -26,7 +26,18 @@ BONDS = {  # ISIN: company, rating. No exchange has given these ISINs.
     "INE000Y07019": ("EXAMPLE INFRA LIMITED", "BBB"),
     "INE000Z07016": ("EXAMPLE POWER LIMITED", "AA"),
     "INE000W07013": ("EXAMPLE BANK LIMITED", "AA+"),
+    "INE010X07010": ("EXAMPLE NUMBER 01 LIMITED", "AAA"),
+    "INE020X07019": ("EXAMPLE NUMBER 02 LIMITED", "AAA"),
+    "INE030X07018": ("EXAMPLE NUMBER 03 LIMITED", "AAA"),
+    "INE040X07017": ("EXAMPLE NUMBER 04 LIMITED", "AAA"),
+    "INE050X07016": ("EXAMPLE NUMBER 05 LIMITED", "AAA"),
+    "INE060X07015": ("EXAMPLE NUMBER 06 LIMITED", "AAA"),
+    "INE070X07014": ("EXAMPLE NUMBER 07 LIMITED", "AAA"),
+    "INE080X07013": ("EXAMPLE NUMBER 08 LIMITED", "AAA"),
+    "INE090X07012": ("EXAMPLE NUMBER 09 LIMITED", "AAA"),
+    "INE100X07019": ("EXAMPLE NUMBER 10 LIMITED", "AAA"),
 }
+NSE_FILES = "nsearchives.nseindia.com"
 LOWERED = "A"
 
 
@@ -43,6 +54,8 @@ class SavedWebsites:
         if line == "offline":
             raise web_double.ConnectError("no internet", request=request)
         if line == "down":
+            return web_double.Response(503)
+        if request.url.host == NSE_FILES and self.orders().get("nse") == "silent":
             return web_double.Response(503)
         if request.url.host == "api.bondcentral.in":
             return self.bond(request.url.params["isin"])
