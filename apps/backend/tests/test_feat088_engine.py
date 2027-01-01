@@ -36,6 +36,7 @@ def held(engine, **query):
     service = PortfolioService(database, lambda *_: None, Market(database), lambda *_: None)
     with database.read() as conn:
         page = service.held_page(conn, query)
+        assert service.held_counts(conn) == page.page.counts
     watched = {name: COUNTS[name] for name in ("watching", "danger", "maturing", "onGoing", "matured", "newDetails")}
     body = bond_schemas.held_page_body(page, "monthsLeft", watched | {"ratingLowered": 0})
     checker(CONTRACTS / "openapi.yaml", answer_place("getBonds", 200)).validate(body)
