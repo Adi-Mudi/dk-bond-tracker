@@ -2,8 +2,8 @@
  "id": "FEAT-088-be-build",
  "title": "FEAT-088 — be build checklist",
  "version": "0.1.0",
- "versionStage": "dev.1",
- "versionNote": "first-answers-of-the-finished-slice",
+ "versionStage": "dev.2",
+ "versionNote": "every-named-file-exists",
  "status": "answered by Claude (records builder); no audit, no signature and no approval yet",
  "owner": "Claude (tech lead)",
  "date": "2027-01-01",
@@ -327,9 +327,10 @@
    "title": "GENERATED CODE LOCATION FIXED",
    "status": "pass",
    "evidence": [
-    "apps/backend/src/shared/http/operations.json"
+    "apps/backend/src/shared/http/operations.json",
+    "apps/frontend/lib/core/network/generated/engine_api.dart"
    ],
-   "note": "generated code: shared/http/operations.json in the engine and lib/core/network/generated in the app; both have a stale check"
+   "note": "generated code has one fixed place in the engine and one in the app; both have a stale check"
   },
   {
    "subtab": "Project & layers",
@@ -1568,9 +1569,10 @@
    "title": "CACHE RULES STATED",
    "status": "partial",
    "evidence": [
-    "apps/backend/src/features/sync/gateways/client.py"
+    "apps/backend/src/features/sync/gateways/client.py#KEPT_ANSWERS",
+    "design/backend/adr/0009-no-application-cache.json"
    ],
-   "note": "the daily NSE file is kept 12 hours and at most 32 answers; the central list design/backend/caches.json is missing - issue 504"
+   "note": "pages are read from the database; Sync this bond shares the kept answers of the websites, limited in time, number and size in the code; no central list names key and limits of them — issue 504"
   },
   {
    "subtab": "Data access & transactions",

@@ -2,8 +2,8 @@
  "id": "FEAT-070-be-build",
  "title": "FEAT-070 — be build checklist",
  "version": "0.1.0",
- "versionStage": "dev.1",
- "versionNote": "first-answers-of-the-finished-slice",
+ "versionStage": "dev.2",
+ "versionNote": "every-named-file-exists",
  "status": "answered by Claude (records builder); no audit, no signature and no approval yet",
  "owner": "Claude (tech lead)",
  "date": "2027-01-01",
@@ -26,9 +26,9 @@
  "rule": "one row per point of the named subtabs, each with a reason; pass, partial (the issue that closes it, or adapted: the project decision it follows), pending (the later step, feature or issue that closes it) or n/a (why it does not apply); a point set once for the project points to the project's answer (AGENTS.md Feature sequence)",
  "counts": {
   "pass": 167,
-  "partial": 79,
+  "partial": 78,
   "pending": 7,
-  "n/a": 154
+  "n/a": 155
  },
  "items": [
   {
@@ -325,9 +325,10 @@
    "title": "GENERATED CODE LOCATION FIXED",
    "status": "pass",
    "evidence": [
-    "apps/backend/src/shared/http/operations.json"
+    "apps/backend/src/shared/http/operations.json",
+    "apps/frontend/lib/core/network/generated/engine_api.dart"
    ],
-   "note": "generated code: shared/http/operations.json in the engine and lib/core/network/generated in the app; both have a stale check"
+   "note": "generated code has one fixed place in the engine and one in the app; both have a stale check"
   },
   {
    "subtab": "Project & layers",
@@ -1548,11 +1549,11 @@
    "subtab": "Data access & transactions",
    "id": "5.3",
    "title": "CACHE RULES STATED",
-   "status": "partial",
+   "status": "n/a",
    "evidence": [
-    "apps/backend/src/features/sync/gateways/client.py"
+    "design/backend/adr/0009-no-application-cache.json"
    ],
-   "note": "the daily NSE file is kept 12 hours and at most 32 answers; the central list design/backend/caches.json is missing - issue 504"
+   "note": "FEAT-070 keeps no answer in memory: every read goes to the database (ADR-BE-0009: no cache without a measured need)"
   },
   {
    "subtab": "Data access & transactions",
