@@ -8,6 +8,7 @@ import 'package:app/core/widgets/isin_tag.dart';
 import 'package:app/features/watchlist/domain/entities/watched_bond.dart';
 import 'package:app/features/watchlist/presentation/state/edit_drafts.dart';
 import 'package:app/features/watchlist/presentation/state/ledger.dart';
+import 'package:app/features/watchlist/presentation/state/move_desk.dart';
 import 'package:app/features/watchlist/presentation/state/watchlist_view.dart';
 import 'package:app/features/watchlist/presentation/widgets/bond_menu.dart';
 import 'package:app/features/watchlist/presentation/widgets/coming_soon.dart';
@@ -40,6 +41,10 @@ class BondDetails extends ReadingWidget {
         final gone = await showRemoveWindow(context, bond);
         if (!gone) return;
         ref.read(editDraftsProvider).forget(id);
+        ref.read(moveDraftsProvider).forget(id);
+        if (ref.read(moveDetourProvider) == id) {
+          ref.read(moveDetourProvider.notifier).end();
+        }
         ref.read(watchlistPlaceProvider.notifier).back();
         await ref.read(ledgerProvider.notifier).read();
       case null:
@@ -96,7 +101,14 @@ class BondDetails extends ReadingWidget {
                         SoonRow(words.soonCoupon, words.soonCouponHelp),
                       ],
                     ),
-                    SoonButton(words.moveToPortfolio),
+                    FilledButton(
+                      onPressed: () =>
+                          ref.read(watchlistPlaceProvider.notifier).move(id),
+                      child: Text(
+                        words.moveToPortfolio,
+                        textAlign: TextAlign.center,
+                      ),
+                    ),
                   ],
                 ),
               ],

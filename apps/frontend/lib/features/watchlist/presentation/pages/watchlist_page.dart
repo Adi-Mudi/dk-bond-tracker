@@ -15,10 +15,21 @@ import 'package:app/features/watchlist/presentation/widgets/add_bond_form.dart';
 import 'package:app/features/watchlist/presentation/widgets/bond_details.dart';
 import 'package:app/features/watchlist/presentation/widgets/edit_bond.dart';
 import 'package:app/features/watchlist/presentation/widgets/ledger_view.dart';
+import 'package:app/features/watchlist/presentation/widgets/move_bond.dart';
 import 'package:app/l10n/app_localizations.dart';
 
 class WatchlistPage extends ReadingStatefulWidget {
-  const WatchlistPage({super.key});
+  const WatchlistPage({
+    required this.onMoved,
+    required this.onGoals,
+    super.key,
+  });
+
+  /// A bond was moved: the way to the Portfolio.
+  final VoidCallback onMoved;
+
+  /// The way to Goals, while a move waits.
+  final VoidCallback onGoals;
 
   @override
   ReadingState<WatchlistPage> createState() => _WatchlistPageState();
@@ -83,6 +94,13 @@ class _WatchlistPageState extends ReadingState<WatchlistPage> {
     ref.read(watchlistPlaceProvider.notifier).saved();
   }
 
+  /// The list starts at its top the next time it is opened.
+  void _moved() {
+    _ledgerAt = 0;
+    ref.read(watchlistPlaceProvider.notifier).show(WatchlistView.first);
+    widget.onMoved();
+  }
+
   /// The typed values stay for the next time (WL-H6).
   void _cancel() {
     ref.read(watchlistPlaceProvider.notifier).show(WatchlistView.first);
@@ -110,7 +128,9 @@ class _WatchlistPageState extends ReadingState<WatchlistPage> {
       ..listen(saveProvider, (_, _) {});
     final tabs = switch (place.view) {
       WatchlistView.form || WatchlistView.ledger || WatchlistView.edit => true,
-      WatchlistView.first || WatchlistView.details => false,
+      WatchlistView.first ||
+      WatchlistView.details ||
+      WatchlistView.move => false,
     };
     final page = Column(
       children: [
@@ -137,6 +157,12 @@ class _WatchlistPageState extends ReadingState<WatchlistPage> {
             ),
             WatchlistView.details => BondDetails(place.bondId!),
             WatchlistView.edit => FormPlace(child: EditBond(place.bondId!)),
+            WatchlistView.move => MoveBond(
+              place.bondId!,
+              onMoved: _moved,
+              onGoals: widget.onGoals,
+              onBack: ref.read(watchlistPlaceProvider.notifier).back,
+            ),
           },
         ),
       ],
