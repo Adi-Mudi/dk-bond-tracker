@@ -1,7 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:go_router/go_router.dart';
 
 import 'package:app/core/network/api_client.dart';
 import 'package:app/core/network/engine.dart';
@@ -140,7 +139,7 @@ class DkBondAlertApp extends ReadingStatefulWidget {
 class _DkBondAlertAppState extends ReadingState<DkBondAlertApp> {
   late Future<String> _start = widget.startEngine();
 
-  late final GoRouter _router = createRouter(
+  late final AppRouter _router = createRouter(
     {
       // Empty until each feature brings its page (steps 7 to 18).
       for (final path in [...AppRoute.menu, ...AppRoute.more])

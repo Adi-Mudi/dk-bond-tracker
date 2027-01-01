@@ -14,6 +14,9 @@ abstract final class AppRoute {
   static const more = ['/alerts', search, '/settings', '/about'];
 }
 
+/// The router of the app, for main.dart: only this file knows its library.
+typedef AppRouter = GoRouter;
+
 /// What the top bar shows. Amounts are hidden until the stored choice of the eye is known.
 class FrameController extends Store<FrameState> {
   @override
