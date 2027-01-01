@@ -2,8 +2,8 @@
  "id": "FEAT-098-contract-verification",
  "title": "FEAT-098 — contract verification checklist",
  "version": "0.1.0",
- "versionStage": "dev.1",
- "versionNote": "first-answers-of-the-finished-slice",
+ "versionStage": "dev.2",
+ "versionNote": "memory-of-the-engine-from-the-code",
  "status": "answered by Claude (records builder); no audit, no signature and no approval yet",
  "owner": "Claude (tech lead)",
  "date": "2027-01-01",
@@ -1837,9 +1837,10 @@
    "title": "CACHE INVALIDATED ON WRITE",
    "status": "pass",
    "evidence": [
+    "apps/backend/src/features/portfolio/service.py#self._held = Kept",
     "apps/backend/tests/test_feat098_engine.py#test_FEAT098_TC17_the_bond_is_on_going_after_its_missed_payout"
    ],
-   "note": "nothing is kept in memory; the next read shows the write"
+   "note": "the memory compares the stored rows, so the next read shows the payment; with a planted fault that leaves the rows out this test is red"
   },
   {
    "subtab": "Conformance per Stage",
@@ -3131,7 +3132,7 @@
    "evidence": [
     "docs/planning/non-functional-requirements.json"
    ],
-   "note": "GAP: memory with many bonds was not measured, Full testing step"
+   "note": "GAP: the memory of the engine with many bonds was not measured, Full testing step"
   },
   {
    "subtab": "Runtime, Defects & Evidence",

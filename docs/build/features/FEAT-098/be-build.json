@@ -2,8 +2,8 @@
  "id": "FEAT-098-be-build",
  "title": "FEAT-098 — be build checklist",
  "version": "0.1.0",
- "versionStage": "dev.2",
- "versionNote": "every-named-file-exists",
+ "versionStage": "dev.3",
+ "versionNote": "memory-of-the-engine-from-the-code",
  "status": "answered by Claude (records builder); no audit, no signature and no approval yet",
  "owner": "Claude (tech lead)",
  "date": "2027-01-01",
@@ -25,10 +25,10 @@
  "work_order_step": "10 (Engine)",
  "rule": "one row per point of the named subtabs, each with a reason; pass, partial (the issue that closes it, or adapted: the project decision it follows), pending (the later step, feature or issue that closes it) or n/a (why it does not apply); a point set once for the project points to the project's answer (AGENTS.md Feature sequence)",
  "counts": {
-  "pass": 167,
-  "partial": 80,
+  "pass": 166,
+  "partial": 84,
   "pending": 7,
-  "n/a": 153
+  "n/a": 150
  },
  "items": [
   {
@@ -623,12 +623,12 @@
    "subtab": "Project & layers",
    "id": "6.7",
    "title": "NO REQUEST STATE IN GLOBALS",
-   "status": "pass",
+   "status": "partial",
    "evidence": [
-    "apps/backend/src/features/portfolio/service.py",
-    "apps/backend/src/shared/http/writes.py#Replays"
+    "apps/backend/src/features/portfolio/service.py#self._held = Kept",
+    "apps/backend/src/features/sync/kept.py#MOST_KEPT"
    ],
-   "note": "the service keeps no state between requests; the kept answers stand in the database"
+   "note": "GAP: createPayment: PortfolioService keeps worked-out bonds between requests. They are compared with the stored rows at each read, so no request sees another's state; ADR-BE-0009 does not allow it yet — Full testing step"
   },
   {
    "subtab": "Project & layers",
@@ -1084,9 +1084,9 @@
    "title": "COMPRESSION SAFE",
    "status": "n/a",
    "evidence": [
-    "apps/backend/src/app.py"
+    "apps/backend/src/features/portfolio/controller.py"
    ],
-   "note": "the answer stays inside the phone and is under 1 KB"
+   "note": "the engine compresses nothing: app and engine talk inside the phone"
   },
   {
    "subtab": "API & validation",
@@ -1253,11 +1253,12 @@
    "subtab": "Data access & transactions",
    "id": "2.2",
    "title": "CACHE SELECTED IF DESIGNED",
-   "status": "n/a",
+   "status": "partial",
    "evidence": [
-    "design/backend/adr/0009-no-application-cache.json"
+    "apps/backend/src/features/portfolio/service.py#self._held = Kept",
+    "design/backend/data-access/data-access-detail.json"
    ],
-   "note": "ADR-BE-0009: no cache product"
+   "note": "GAP: the design says no cache and asks for a new decision before the first one; the code has one (kept.py), without decision, hit rate or measured need — Full testing step"
   },
   {
    "subtab": "Data access & transactions",
@@ -1548,21 +1549,23 @@
    "subtab": "Data access & transactions",
    "id": "5.3",
    "title": "CACHE RULES STATED",
-   "status": "n/a",
+   "status": "partial",
    "evidence": [
-    "design/backend/adr/0009-no-application-cache.json"
+    "apps/backend/src/features/portfolio/service.py#self._held = Kept",
+    "apps/backend/src/features/sync/kept.py#MOST_KEPT",
+    "apps/backend/tests/test_feat242_kept_facts.py#test_FEAT242_XC32_TC150_at_midnight_in_India_everything_is_new"
    ],
-   "note": "FEAT-098 keeps no answer in memory: every read goes to the database (ADR-BE-0009: no cache without a measured need)"
+   "note": "GAP: createPayment works out its bond through the memory (key: bought bond, same rows and day, at most 1,000, then emptied). Not in a list of caches; ADR-BE-0009 forbids it — Full testing step"
   },
   {
    "subtab": "Data access & transactions",
    "id": "5.4",
    "title": "STAMPEDE PROTECTED",
-   "status": "n/a",
+   "status": "partial",
    "evidence": [
-    "apps/backend/src/features/portfolio/service.py"
+    "apps/backend/src/features/sync/kept.py#MOST_KEPT"
    ],
-   "note": "nothing is kept in memory, so nothing can be loaded twice"
+   "note": "adapted: two requests at once may both work out the same bond; both get the same and one answer stays, as kept.py says; nobody waits"
   },
   {
    "subtab": "Data access & transactions",
@@ -1570,9 +1573,11 @@
    "title": "UNLISTED CACHE FAILS THE PULL REQUEST",
    "status": "partial",
    "evidence": [
-    "apps/backend/src/features/sync/gateways/client.py"
+    "apps/backend/src/features/sync/kept.py#MOST_KEPT",
+    "apps/backend/src/features/sync/market.py#MOST_KEPT",
+    "apps/backend/src/features/sync/gateways/client.py#KEPT_ANSWERS"
    ],
-   "note": "the limits are in the code and tested; the script needs the list of 5.3 - issue 504"
+   "note": "the engine has three memories, each with a limit in the code; no list names them and no script compares — issue 504"
   },
   {
    "subtab": "Data access & transactions",
@@ -1580,9 +1585,9 @@
    "title": "CACHE OUTAGE FALLS BACK",
    "status": "n/a",
    "evidence": [
-    "design/backend/adr/0009-no-application-cache.json"
+    "apps/backend/src/features/sync/kept.py#MOST_KEPT"
    ],
-   "note": "no cache product that can be down"
+   "note": "the memory is a part of the engine itself and cannot be down alone; after a new start it is empty and filled from the rows"
   },
   {
    "subtab": "Data access & transactions",
@@ -1590,9 +1595,9 @@
    "title": "CACHE KEYS CARRY VERSION AND TENANT",
    "status": "n/a",
    "evidence": [
-    "design/backend/adr/0009-no-application-cache.json"
+    "apps/backend/src/features/sync/kept.py#MOST_KEPT"
    ],
-   "note": "no cache keys: only one daily file of NSE is kept in memory"
+   "note": "the memory ends with the engine, so no older version and no second owner can read it; each answer is held against its rows"
   },
   {
    "subtab": "Data access & transactions",
@@ -2264,9 +2269,10 @@
    "title": "BROKER OR QUEUE SELECTED",
    "status": "n/a",
    "evidence": [
-    "design/backend/adr/0005-job-door-database-durability.json"
+    "apps/backend/src/features/portfolio/controller.py",
+    "docs/adr"
    ],
-   "note": "ADR-BE-0005: no broker; a lookup is one request and one answer"
+   "note": "the engine has no broker: each operation of FEAT-098 is one request and one answer"
   },
   {
    "subtab": "Async & integrations",
@@ -3055,9 +3061,10 @@
    "title": "MEMORY SIZED TO THE LIMIT",
    "status": "partial",
    "evidence": [
-    "apps/backend/tests/test_feat088_speed.py#test_FEAT098_TC35_100_payments_beside_1000_bonds"
+    "apps/backend/tests/test_feat088_speed.py#test_FEAT098_TC35_100_payments_beside_1000_bonds",
+    "apps/backend/src/features/sync/kept.py#MOST_KEPT"
    ],
-   "note": "the numbers of 1,000 bonds are worked out in memory; how much memory that takes on a phone was not measured — Full testing step"
+   "note": "up to 1,000 bonds stay worked out in memory, in each of two memories; how much that takes on a phone was not measured — Full testing step"
   },
   {
    "subtab": "Observability & runtime",
@@ -3911,9 +3918,9 @@
    "title": "LOAD SHED WORKS",
    "status": "n/a",
    "evidence": [
-    "apps/backend/src/app.py"
+    "apps/backend/src/features/portfolio/controller.py"
    ],
-   "note": "one user; the app sends one lookup at a time"
+   "note": "one user on one phone; no crowd sends requests"
   },
   {
    "subtab": "BE Build Gate",

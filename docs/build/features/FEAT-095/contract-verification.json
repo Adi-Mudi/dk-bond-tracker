@@ -2,8 +2,8 @@
  "id": "FEAT-095-contract-verification",
  "title": "FEAT-095 — contract verification checklist",
  "version": "0.1.0",
- "versionStage": "dev.1",
- "versionNote": "first-answers-of-the-finished-slice",
+ "versionStage": "dev.2",
+ "versionNote": "memory-of-the-engine-from-the-code",
  "status": "answered by Claude (records builder); no audit, no signature and no approval yet",
  "owner": "Claude (tech lead)",
  "date": "2027-01-01",
@@ -20,9 +20,9 @@
  "work_order_step": "17 (Full testing)",
  "rule": "one row per point of the named subtabs, each with a reason; pass, partial (the issue that closes it, or adapted: the project decision it follows), pending (the later step, feature or issue that closes it) or n/a (why it does not apply); a point set once for the project points to the project's answer (AGENTS.md Feature sequence)",
  "counts": {
-  "partial": 75,
+  "partial": 76,
   "pending": 53,
-  "pass": 126,
+  "pass": 125,
   "n/a": 148
  },
  "items": [
@@ -1831,11 +1831,13 @@
    "subtab": "Conformance per Stage",
    "id": "6.15",
    "title": "CACHE INVALIDATED ON WRITE",
-   "status": "pass",
+   "status": "partial",
    "evidence": [
+    "apps/backend/src/features/portfolio/service.py#self._held = Kept",
+    "apps/backend/src/features/sync/kept.py#MOST_KEPT",
     "apps/backend/tests/test_feat095_engine.py#test_FEAT095_TC20_a_saved_payout_stands_in_the_table_at_once"
    ],
-   "note": "nothing is kept in memory; the next read shows the write"
+   "note": "GAP: a saved payment shows at once by test; no test finds old facts in the table, nor an old answer on a new day (planted faults stayed green) — Full testing step"
   },
   {
    "subtab": "Conformance per Stage",
@@ -3124,7 +3126,7 @@
    "evidence": [
     "docs/planning/non-functional-requirements.json"
    ],
-   "note": "GAP: memory with many bonds was not measured, Full testing step"
+   "note": "GAP: the memory of the engine with many bonds was not measured, Full testing step"
   },
   {
    "subtab": "Runtime, Defects & Evidence",

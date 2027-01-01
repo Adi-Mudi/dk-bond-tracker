@@ -2,8 +2,8 @@
  "id": "FEAT-060-contract-verification",
  "title": "FEAT-060 — contract verification checklist",
  "version": "0.1.0",
- "versionStage": "dev.1",
- "versionNote": "first-answers-of-the-finished-slice",
+ "versionStage": "dev.2",
+ "versionNote": "memory-of-the-engine-from-the-code",
  "status": "answered by Claude (records builder); no audit, no signature and no approval yet",
  "owner": "Claude (tech lead)",
  "date": "2027-01-01",
@@ -1836,9 +1836,10 @@
    "title": "CACHE INVALIDATED ON WRITE",
    "status": "pass",
    "evidence": [
+    "apps/backend/src/features/goals/service.py",
     "apps/backend/tests/test_feat060_goal_list_and_form.py#test_FEAT060_TC19_a_new_goal_stands_in_the_list_without_outer_blanks"
    ],
-   "note": "nothing is kept in memory; the next read shows the write"
+   "note": "GoalsService keeps nothing in memory; the next read shows the write"
   },
   {
    "subtab": "Conformance per Stage",
@@ -3125,7 +3126,7 @@
    "evidence": [
     "docs/planning/non-functional-requirements.json"
    ],
-   "note": "GAP: memory with many bonds was not measured, Full testing step"
+   "note": "GAP: the memory of the engine with many bonds was not measured, Full testing step"
   },
   {
    "subtab": "Runtime, Defects & Evidence",

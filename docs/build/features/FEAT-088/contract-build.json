@@ -2,8 +2,8 @@
  "id": "FEAT-088-contract-build",
  "title": "FEAT-088 — contract build checklist",
  "version": "0.1.0",
- "versionStage": "dev.2",
- "versionNote": "every-named-file-exists",
+ "versionStage": "dev.3",
+ "versionNote": "memory-of-the-engine-from-the-code",
  "status": "answered by Claude (records builder); no audit, no signature and no approval yet",
  "owner": "Claude (tech lead)",
  "date": "2027-01-01",
@@ -22,9 +22,9 @@
  "work_order_step": "8 (Plan)",
  "rule": "one row per point of the named subtabs, each with a reason; pass, partial (the issue that closes it, or adapted: the project decision it follows), pending (the later step, feature or issue that closes it) or n/a (why it does not apply); a point set once for the project points to the project's answer (AGENTS.md Feature sequence)",
  "counts": {
-  "pass": 183,
-  "partial": 82,
-  "n/a": 67,
+  "pass": 184,
+  "partial": 83,
+  "n/a": 65,
   "pending": 5
  },
  "items": [
@@ -2160,9 +2160,9 @@
    "title": "KEYSET PAGING FOR BIG LISTS",
    "status": "n/a",
    "evidence": [
-    "apps/backend/src/features/portfolio/repository.py"
+    "apps/backend/src/features/portfolio/service.py"
    ],
-   "note": "one owner keeps some hundred bonds and goals at most, never 10,000"
+   "note": "the plan is at most 1,000 bonds, and a bond has one payment a month; no list comes near 10,000 rows"
   },
   {
    "subtab": "Level 3 · Service ↔ Repository",
@@ -2191,9 +2191,9 @@
    "title": "DRIVER ERRORS TRANSLATED",
    "status": "n/a",
    "evidence": [
-    "apps/backend/src/features/portfolio/repository.py"
+    "apps/backend/src/features/portfolio/service.py"
    ],
-   "note": "no rule of the database can refuse a read"
+   "note": "FEAT-088 adds no row that a unique or foreign key could refuse: it reads, and changes the one row of the settings; Sync this bond stores through the Fetch"
   },
   {
    "subtab": "Level 3 · Service ↔ Repository",
@@ -2223,7 +2223,7 @@
    "evidence": [
     "apps/backend/src/features/portfolio/service.py"
    ],
-   "note": "one row or two are written at a time, no batch"
+   "note": "Sync this bond writes the rows of one bond; no bulk write in FEAT-088"
   },
   {
    "subtab": "Level 3 · Service ↔ Repository",
@@ -2280,11 +2280,12 @@
    "subtab": "Level 3 · Service ↔ Repository",
    "id": "5.16",
    "title": "CACHE INVALIDATION STATED",
-   "status": "n/a",
+   "status": "partial",
    "evidence": [
-    "apps/backend/src/features/portfolio/service.py"
+    "apps/backend/src/features/portfolio/service.py#self._held = Kept",
+    "apps/backend/src/features/sync/kept.py#MOST_KEPT"
    ],
-   "note": "nothing is kept in memory: each page is worked out from the file"
+   "note": "GAP: the code names key (bond), life (same rows, same day) and limit (1,000), and a write needs no emptying because rows are compared; the design documents say there is no cache — Full testing step"
   },
   {
    "subtab": "Level 3 · Service ↔ Repository",
@@ -2321,11 +2322,11 @@
    "subtab": "Level 3 · Service ↔ Repository",
    "id": "5.20",
    "title": "UPSERTS NAME THEIR CONFLICT TARGET",
-   "status": "n/a",
+   "status": "pass",
    "evidence": [
-    "apps/backend/src/features/portfolio/repository.py"
+    "apps/backend/src/features/sync/market_store.py#ON CONFLICT (trade_on)"
    ],
-   "note": "no upsert: a row is added or changed, each with its own statement"
+   "note": "the one upsert behind Sync this bond, a trading day, names its column"
   },
   {
    "subtab": "Level 3 · Service ↔ Repository",
