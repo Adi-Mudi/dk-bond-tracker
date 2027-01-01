@@ -21,10 +21,11 @@ from backend.src.shared.config import Serving
 from backend.src.shared.http.unread import refused_by_the_server
 from backend.src.shared.web_server import create_server
 from contract_help import CONTRACTS, page, whole
+from goals_help import a_goal
 from stored import ISIN, d, rated, whole_bond
 from watchlist_help import running, tap
 
-BOND, REMOVED, ALERT = "BONDTHATISTHERE", "BONDTOREMOVE", "ALERTTHATISTHERE"
+BOND, REMOVED, ALERT, GOAL = "BONDTHATISTHERE", "BONDTOREMOVE", "ALERTTHATISTHERE", "GOALTHATISTHERE"
 VERSION = '"0"'
 BEFORE = whole_bond("nse", rated("AA", "care", d(1, 1)))
 LOWERED = whole_bond("nse", rated("AA-", "care", d(1, 11)))
@@ -36,7 +37,28 @@ SAVE = {
     "broker": "Grip",
     "sourceNote": "from a friend",
 }
-VALUES = {"bondId": BOND, "alertId": ALERT, "isin": ISIN, "Idempotency-Key": tap(1), "If-Match": VERSION}
+MADE = {
+    "name": "Example second goal",
+    "monthlyAmount": {"amountMinor": 100_000, "currency": "INR"},
+    "startDate": "2026-01-01",
+    "endDate": "2030-12-31",
+}
+BODIES = {
+    "createBond": SAVE,
+    "updateBond": {"broker": "Grip", "sourceNote": "a note"},
+    "setWatchSort": {"sort": "company"},
+    "createGoal": MADE,
+    "updateGoal": {"name": "Example goal"},
+    "updatePrefs": {"hideAmounts": True},
+}
+VALUES = {
+    "bondId": BOND,
+    "alertId": ALERT,
+    "goalId": GOAL,
+    "isin": ISIN,
+    "Idempotency-Key": tap(1),
+    "If-Match": VERSION,
+}
 GOOD = {
     "view": "watching",
     "status": "Danger",
@@ -70,7 +92,7 @@ def contract(engine):
                         one["schema"] = {"type": "string"}
                     else:
                         one["schema"] = {"type": "string"}
-                        one["example"] = GOOD[one["name"]]
+                        one["example"] = "name" if path == "/goals" and one["name"] == "sort" else GOOD[one["name"]]
                     asked.append(one)
                 made = {
                     "operationId": op["operationId"],
@@ -78,11 +100,7 @@ def contract(engine):
                     "responses": {"200": {"description": "ok"}},
                 }
                 if "requestBody" in op:
-                    body = {
-                        "createBond": SAVE,
-                        "updateBond": {"broker": "Grip", "sourceNote": "a note"},
-                        "setWatchSort": {"sort": "company"},
-                    }[op["operationId"]]
+                    body = BODIES[op["operationId"]]
                     made["requestBody"] = {
                         "content": {"application/json": {"schema": {"type": "object"}, "example": body}}
                     }
@@ -122,6 +140,8 @@ class Ready:
                 if word in path:
                     found = self.engine.rows(f"SELECT id FROM {table} LIMIT 1")  # noqa: S608 - fixed names
                     path = path.replace(word, found[0][0] if found else "none")
+            if GOAL in path:
+                path = path.replace(GOAL, a_goal(self.engine))
             environ["PATH_INFO"] = path
             self.fresh_headers(environ, path)
 
@@ -142,11 +162,20 @@ class Ready:
             return answer
 
     def fresh_headers(self, environ, path):
-        """A new key for each tap, and the version that the bond has now."""
+        """A new key for each tap, and the version that the bond, the goal or the settings have now."""
         if environ.get("HTTP_IDEMPOTENCY_KEY") == VALUES["Idempotency-Key"]:
             environ["HTTP_IDEMPOTENCY_KEY"] = str(uuid.uuid4())
         if environ.get("HTTP_IF_MATCH") == VERSION:
-            environ["HTTP_IF_MATCH"] = self.engine.version(path.rsplit("/", 1)[-1])
+            environ["HTTP_IF_MATCH"] = self.version(path)
+
+    def version(self, path):
+        if path.startswith("/bonds/"):
+            return self.engine.version(path.rsplit("/", 1)[-1])
+        if path == "/prefs":
+            found = self.engine.rows("SELECT row_version FROM app_settings")
+        else:
+            found = self.engine.rows("SELECT row_version FROM goal WHERE id = ?", path.rsplit("/", 1)[-1])
+        return f'"{found[0][0] if found else 0}"'
 
 
 def main():

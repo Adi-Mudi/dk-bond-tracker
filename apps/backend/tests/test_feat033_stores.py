@@ -149,12 +149,13 @@ def test_FEAT033_a_wrong_name_of_a_value_is_refused_and_not_lost(conn):
 
 
 def test_FEAT033_a_goal_is_stored_read_and_changed_once(conn):
-    goals.add(conn, {"id": uid("G", 1), **GOAL})
-    goals.add(conn, {"id": uid("G", 2), **GOAL, "goal_name": "Second", "start_on": "2026-01-01"})
+    goals.add(conn, {"id": uid("G", 1), **GOAL}, NOW)
+    goals.add(conn, {"id": uid("G", 2), **GOAL, "goal_name": "Second", "start_on": "2026-01-01"}, NOW)
     assert [one.name for one in goals.goals(conn)] == ["Second", "Example Goal"]
     one = goals.goal(conn, uid("G", 1))
     assert (one.row, one.monthly, one.note, one.status) == (uid("G", 1), 500_000, None, "active")
     assert (one.start_on, one.end_on) == (dt.date(2026, 7, 1), dt.date(2028, 10, 31))
+    assert (one.created_at, one.updated_at) == (NOW, NOW)
     assert goals.goal(conn, "nothing") is None
     new = {**GOAL, "goal_name": "New name", "note": "a note"}
     assert goals.change(conn, one, new, NOW + 1)
@@ -165,7 +166,7 @@ def test_FEAT033_a_goal_is_stored_read_and_changed_once(conn):
 
 
 def test_FEAT033_a_goal_is_archived_and_comes_back(conn):
-    goals.add(conn, {"id": uid("G", 1), **GOAL})
+    goals.add(conn, {"id": uid("G", 1), **GOAL}, NOW)
     for status in ("archived", "active"):
         one = goals.goal(conn, uid("G", 1))
         assert goals.set_status(conn, one, status, NOW)
@@ -175,7 +176,7 @@ def test_FEAT033_a_goal_is_archived_and_comes_back(conn):
 
 def test_FEAT033_the_money_of_the_goals_comes_from_their_held_bonds(conn):
     for n in (1, 2, 3):
-        goals.add(conn, {"id": uid("G", n), **GOAL, "goal_name": f"Goal {n}"})
+        goals.add(conn, {"id": uid("G", n), **GOAL, "goal_name": f"Goal {n}"}, NOW)
     for n in range(3):
         link(conn, n, uid("G", 1 if n < 2 else 2))
     hold(conn, 0)
@@ -218,7 +219,7 @@ def test_FEAT033_the_doors_of_the_first_start_give_each_row_its_number(conn):
 
 
 def test_FEAT033_a_first_payout_of_the_seller_is_told_to_every_reader(conn):
-    goals.add(conn, {"id": uid("G", 1), **GOAL})
+    goals.add(conn, {"id": uid("G", 1), **GOAL}, NOW)
     link(conn, 0, uid("G", 1))
     hold(conn, 0)
     nothing = {"received_minor": 0, "tds_minor": 0, "principal_minor": 0}
