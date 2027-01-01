@@ -2,8 +2,8 @@
  "id": "FEAT-088-build-gate",
  "title": "FEAT-088 — build gate checklist, Definition of Done",
  "version": "0.1.0",
- "versionStage": "dev.2",
- "versionNote": "memory-of-the-engine-from-the-code",
+ "versionStage": "dev.3",
+ "versionNote": "small-tests-of-the-engine",
  "status": "answered by Claude (records builder); no audit, no signature and no approval yet",
  "owner": "Claude (tech lead)",
  "date": "2027-01-01",
@@ -17,8 +17,8 @@
  "work_order_step": "18 (Feature complete)",
  "rule": "one row per point of the named subtabs, each with a reason; pass, partial (the issue that closes it, or adapted: the project decision it follows), pending (the later step, feature or issue that closes it) or n/a (why it does not apply); a point set once for the project points to the project's answer (AGENTS.md Feature sequence)",
  "counts": {
-  "pass": 29,
-  "partial": 35,
+  "pass": 30,
+  "partial": 34,
   "pending": 11,
   "n/a": 16
  },
@@ -373,12 +373,11 @@
    "subtab": "Definition of Done",
    "id": "3.17",
    "title": "NO PERSONAL DATA IN LOGS",
-   "status": "partial",
+   "status": "pass",
    "evidence": [
-    "apps/backend/src/shared/logging/__init__.py",
-    "apps/backend/src/features/portfolio/service.py"
+    "apps/backend/tests/test_feat088_engine.py#the_log_of_every_operation_has_no_name_and_no_amount"
    ],
-   "note": "the shared log writes operation, status and time only, and the service logs nothing itself; no test reads the log of these reads — Full testing step"
+   "note": "all reads and writes, archive and restore too: the log names operation, status, code and time, and no name, ISIN, number or amount"
   },
   {
    "subtab": "Definition of Done",

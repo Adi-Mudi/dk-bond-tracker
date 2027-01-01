@@ -2,8 +2,8 @@
  "id": "FEAT-088-contract-verification",
  "title": "FEAT-088 — contract verification checklist",
  "version": "0.1.0",
- "versionStage": "dev.4",
- "versionNote": "test-time-on-github",
+ "versionStage": "dev.5",
+ "versionNote": "small-tests-of-the-engine",
  "status": "answered by Claude (records builder); no audit, no signature and no approval yet",
  "owner": "Claude (tech lead)",
  "date": "2027-01-01",
@@ -20,9 +20,9 @@
  "work_order_step": "17 (Full testing)",
  "rule": "one row per point of the named subtabs, each with a reason; pass, partial (the issue that closes it, or adapted: the project decision it follows), pending (the later step, feature or issue that closes it) or n/a (why it does not apply); a point set once for the project points to the project's answer (AGENTS.md Feature sequence)",
  "counts": {
-  "partial": 79,
+  "partial": 72,
   "pending": 52,
-  "pass": 156,
+  "pass": 163,
   "n/a": 115
  },
  "items": [
@@ -700,13 +700,12 @@
    "subtab": "Scope & Entry",
    "id": "6.10",
    "title": "ADVERSARIAL TEST DATA READY",
-   "status": "partial",
+   "status": "pass",
    "evidence": [
-    "apps/backend/tests/test_feat021_save.py",
-    "apps/backend/tests/test_feat033_contract_answers.py",
-    "apps/backend/tests/test_feat088_engine.py"
+    "apps/backend/tests/test_feat088_engine.py#NO_JSON",
+    "apps/backend/tests/attack_engine.py"
    ],
-   "note": "wrong key, wrong kind and wrong values are tested; a body that is not UTF-8 was not tried for FEAT-088 — Full testing step"
+   "note": "bodies that are not UTF-8, cut off, packed, too deep or too long, wrong keys and wrong values; the one owner has no role and the key has no end, see design/security/roles.json"
   },
   {
    "subtab": "Scope & Entry",
@@ -1152,12 +1151,13 @@
    "subtab": "Conformance per Stage",
    "id": "2.28",
    "title": "MALFORMED BODIES GIVE A 4XX",
-   "status": "partial",
+   "status": "pass",
    "evidence": [
-    "apps/backend/src/shared/http/writes.py#read_json",
-    "apps/backend/tests/test_feat021_save.py#test_FEAT021_AC2_TC5_a_body_that_is_no_object_is_refused"
+    "apps/backend/tests/test_feat088_engine.py#a_wrong_length_stores_nothing",
+    "apps/backend/tests/test_feat088_engine.py#a_body_that_cannot_be_read",
+    "apps/backend/tests/test_feat118_every_door.py#TC24"
    ],
-   "note": "one shared reader refuses broken JSON; wrong lengths and encodings were not tried for FEAT-088 — Full testing step"
+   "note": "cut off JSON and a packed body get 400; a wrong length on a real line gets 4xx or no answer, stores nothing, and the engine goes on"
   },
   {
    "subtab": "Conformance per Stage",
@@ -1447,11 +1447,11 @@
    "subtab": "Conformance per Stage",
    "id": "4.10",
    "title": "STATEFUL SEQUENCES",
-   "status": "partial",
+   "status": "pass",
    "evidence": [
-    "apps/backend/tests/test_feat242_generated_requests.py#One engine for all requests"
+    "apps/backend/tests/test_feat088_engine.py#made_sequences_of_create_read_change_and_archive"
    ],
-   "note": "the generated requests go to one engine one after the other, and each finds what the earlier ones left; sequences made from links do not exist, the contract has none — Full testing step"
+   "note": "eight made sequences of 25 steps use the ids and versions of the answers before; each answer fits the contract, and the end is what the steps should leave. The contract has no links"
   },
   {
    "subtab": "Conformance per Stage",
@@ -1477,21 +1477,21 @@
    "subtab": "Conformance per Stage",
    "id": "4.13",
    "title": "RATE-LIMIT HEADERS TRUTHFUL",
-   "status": "partial",
+   "status": "pass",
    "evidence": [
-    "apps/backend/src/shared/http/errors.py"
+    "apps/backend/tests/test_feat114_engine.py#test_FEAT088_TC80_too_early_says_how_long_to_wait"
    ],
-   "note": "the seconds of a 429 come from the Fetch and are tested there; not asked through refreshBondFacts — Full testing step"
+   "note": "refreshBondFacts: 20 seconds left, five seconds later 15, and at the told moment the answer is 200"
   },
   {
    "subtab": "Conformance per Stage",
    "id": "4.14",
    "title": "MAXIMUM PAYLOAD BOUNDARY",
-   "status": "partial",
+   "status": "pass",
    "evidence": [
-    "apps/backend/tests/test_engine_start.py"
+    "apps/backend/tests/test_feat088_engine.py#a_body_of_64_KiB_is_read"
    ],
-   "note": "a body above the limit gets 413; the exact edge was not looked at — Full testing step"
+   "note": "a body of exactly 64 KiB is taken by each operation with a body, one byte more gets 413 and changes nothing"
   },
   {
    "subtab": "Conformance per Stage",
@@ -1835,13 +1835,12 @@
    "subtab": "Conformance per Stage",
    "id": "6.15",
    "title": "CACHE INVALIDATED ON WRITE",
-   "status": "partial",
+   "status": "pass",
    "evidence": [
-    "apps/backend/src/features/portfolio/service.py#self._held = Kept",
-    "apps/backend/src/features/sync/kept.py#MOST_KEPT",
-    "apps/backend/tests/test_feat098_engine.py#test_FEAT098_TC17_the_bond_is_on_going_after_its_missed_payout"
+    "apps/backend/tests/test_feat088_engine.py#what_is_kept_in_memory_is_never_old",
+    "apps/backend/src/features/sync/kept.py#MOST_KEPT"
    ],
-   "note": "GAP: a saved payment shows at once by test; no test finds old facts in the list, nor an old answer on a new day (planted faults stayed green) — Full testing step"
+   "note": "new facts, another day and a clock set back show at once in list and table; leaving out the comparison of the rows or of the day makes the test fail"
   },
   {
    "subtab": "Conformance per Stage",
@@ -3041,11 +3040,12 @@
    "subtab": "Runtime, Defects & Evidence",
    "id": "2.16",
    "title": "LARGE LOG EVENTS STAY VALID",
-   "status": "partial",
+   "status": "pass",
    "evidence": [
+    "apps/backend/tests/test_feat088_engine.py#stays_one_short_line_of_the_log",
     "apps/backend/src/shared/logging/__init__.py"
    ],
-   "note": "no test with a very long line was looked at — Full testing step"
+   "note": "an error text of 200,000 signs becomes one valid line below 9,000 signs. The test found that the masks needed minutes for it; repaired in the engine and in the app"
   },
   {
    "subtab": "Runtime, Defects & Evidence",
