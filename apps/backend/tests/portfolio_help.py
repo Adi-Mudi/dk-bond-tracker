@@ -5,6 +5,7 @@ from dataclasses import replace
 from decimal import Decimal
 
 from backend.src.features.portfolio.plan import payouts, terms_of
+from backend.src.features.portfolio.rules import Saved, lines
 from backend.src.features.sync.rules import SourceFacts
 
 TODAY = dt.date(2026, 12, 30)
@@ -55,3 +56,19 @@ def terms(name, bought=None, quantity=None, **more):
 
 def plan(name, bought=None, quantity=None, today=TODAY, **more):
     return payouts(terms(name, bought, quantity, **more), today)
+
+
+def saved_as_planned(one, **more):
+    """A payment of this payout, saved with the planned amount on its day."""
+    kind = "maturityRedemption" if one.principal_minor else "interestAfterTds"
+    return Saved(one.month, kind, one.total_minor, one.principal_minor, one.tds_minor, one.on, **more)
+
+
+def payments(name):
+    """What the owner saved: every payout before today, but the missed ones at the end."""
+    past = [one for one in plan(name) if one.on < TODAY]
+    return [saved_as_planned(one) for one in past[: len(past) - BOUGHT[name][2]]]
+
+
+def held(name):
+    return lines(plan(name), payments(name), TODAY)
