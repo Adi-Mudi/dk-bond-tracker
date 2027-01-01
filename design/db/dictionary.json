@@ -293,7 +293,7 @@
    "**Candidate keys:** {id} · {holding_id, payout_month}",
    "**Functional dependencies** (from the keys and business rules in L3/L4; no other column determines another): {id} → every other column; {holding_id, payout_month} → every other column",
    "**Retention:** permanent · end of retention: never deleted · deletion: never: only recorded rows exist (DBC-16); trigger B16 refuses the delete of a recorded row",
-   "**Lineage:** created by FEAT-033 SYS-LEGACY-IMPORT; history level: audit columns (`coverage/entities.json`, `crud-matrix.json`)",
+   "**Lineage:** created by FEAT-033 FEAT-098 SYS-LEGACY-IMPORT; history level: audit columns (`coverage/entities.json`, `crud-matrix.json`)",
    "**Indexes:** `ix_monthly_payment_open` (payout_month, where recorded_at IS NULL) · `pk_monthly_payment (automatic)` (id, unique) · `uq_monthly_payment_1` (holding_id, payout_month, unique)"
   ]},
   {"columns": ["Column", "Meaning", "Domain (logical)", "Type (physical)", "Required", "NULL means", "Key role", "FK → parent (on delete / on update)", "Default", "Rule (CHECK)", "Privacy", "Normal form", "Source element"], "rows": [
@@ -475,7 +475,7 @@
    "**Candidate keys:** {id} · {bond_position_id, action_code, changed_field, logged_at}",
    "**Functional dependencies** (from the keys and business rules in L3/L4; no other column determines another): {id} → every other column; {bond_position_id, action_code, changed_field, logged_at} → every other column",
    "**Retention:** with its position · end of retention: delete — with its position (Remove) · deletion: hard delete only with its watching position (B6)",
-   "**Lineage:** created by FEAT-021 FEAT-033 FEAT-200 FEAT-242; history level: event log (`coverage/entities.json`, `crud-matrix.json`)",
+   "**Lineage:** created by FEAT-021 FEAT-033 FEAT-098 FEAT-200 FEAT-242; history level: event log (`coverage/entities.json`, `crud-matrix.json`)",
    "**Indexes:** `pk_change_log (automatic)` (id, unique) · `uq_change_log_1` (bond_position_id, action_code, changed_field, logged_at, unique)"
   ]},
   {"columns": ["Column", "Meaning", "Domain (logical)", "Type (physical)", "Required", "NULL means", "Key role", "FK → parent (on delete / on update)", "Default", "Rule (CHECK)", "Privacy", "Normal form", "Source element"], "rows": [

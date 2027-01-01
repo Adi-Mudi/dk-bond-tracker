@@ -232,3 +232,11 @@ def test_FEAT098_TC51_a_first_payout_of_the_seller_is_told_to_every_reader(conn)
     ]
     paid = goals.money_of_goals(conn, [uid("G", 1)])[uid("G", 1)].paid
     assert [(one.month, one.not_for_me) for one in paid] == [("2026-09", True), ("2026-10", False)]
+
+
+@pytest.mark.parametrize("read", [portfolio.PAYMENTS, goals.PAID])
+def test_FEAT088_TC73_the_reads_of_payments_use_the_key_of_the_holding(conn, read):
+    """Nobody reads unpaid rows, so ix_monthly_payment_open serves no statement (design/db/physical/P3_indexes.json, 8)."""
+    plan = " | ".join(row[3] for row in conn.execute("EXPLAIN QUERY PLAN " + read, ["[]"]))
+    assert "uq_monthly_payment_1 (holding_id=?)" in plan
+    assert "ix_monthly_payment_open" not in plan

@@ -2,11 +2,12 @@
  "$schema": "tools/records/document.schema.json",
  "id": "db-coverage-state-models",
  "title": "State models — entities with a status (S4-5.1 … 5.3)",
- "version": "1.0.0",
- "versionNote": "owner-without-a-false-signature",
+ "version": "1.1.0",
+ "versionStage": "dev.1",
+ "versionNote": "payment-and-goal-as-built",
  "status": "in use",
  "owner": "Claude (tech lead)",
- "updatedOn": "2026-12-31",
+ "updatedOn": "2027-01-01",
  "blocks": [
   {"heading": "State models — entities with a status (S4-5.1 … 5.3)", "level": 1},
   {"text": "Every status is ONE column with a CHECK list holding exactly the states below (S4-5.2). A derived status (no column) is calculated at read time and listed last."},
@@ -17,7 +18,7 @@
   ], "gap": 0},
   {"columns": ["Transition", "Event · role", "Allowed", "Enforced by"], "rows": [
    ["none → watching", "createBond · user", "only if the company has no active ISIN (B1)", "trigger B1 + engine"],
-   ["watching → holding", "moveBond · user", "once; invested ≤ limit (B2)", "triggers B4, B2; PK B3"],
+   ["watching → holding", "moveBond · user", "once; invested ≤ limit (B2); the payouts of the form are saved in the same transaction", "triggers B4, B2; PK B3"],
    ["holding → finished", "record final exit · user", "only a recorded maturityRedemption / earlyExit (B15)", "view `v_bond_position`"],
    ["watching → deleted", "Remove · user", "only watching (B6)", "triggers B6 + FK Restrict"],
    ["**illegal:** holding → watching", "—", "never", "trigger B4 (moved_at write-once)"],
@@ -26,14 +27,17 @@
    ["**illegal:** finished → active", "—", "never (recorded rows never change, B7)", "trigger B7"]
   ], "gap": 0},
   {"heading": "2. Monthly payment (`monthly_payment.recorded_at` + `payment_type`)", "level": 2},
-  {"text": "`SCHEDULED (recorded_at NULL) --confirm (user)--> RECORDED` · `SCHEDULED --after a recorded early exit (engine)--> deleted`.", "gap": 0},
+  {"text": "`[start] --createPayment, or a payout of the Move form (user)--> RECORDED [end]`. A row is born recorded and stays as it is. A payout that is not saved has no row: the engine works it out when it is read, as planned or as due (D-01, DBC-16).", "gap": 0},
   {"points": [
-   "**Illegal:** recorded → changed; recorded → deleted; partial set; regular fields on an exit. Enforced by triggers B7, B16 and CHECK B8."
+   "**Illegal:** recorded → changed; recorded → deleted; partial set; regular fields on an exit. Enforced by triggers B7, B16 and CHECK B8.",
+   "**Not for me:** the first payout can be recorded for the seller, with the amounts 0 (`is_not_for_me` = 1). That is a mark of the recorded row and no state of its own. Enforced by its CHECK and trigger B7 (rule B19).",
+   "**An open row** (`recorded_at` NULL) is still accepted by the tables of version 1, and B17 guards its saving. The engine never writes one: `add_payment` always gets the time of the saving."
   ], "gap": 0},
   {"heading": "3. Goal (`goal.goal_status`: active · achieved · archived)", "level": 2},
-  {"text": "`[start] --createGoal--> ACTIVE --target reached (engine, automatic)--> ACHIEVED [end]` · `ACTIVE --archiveGoal (user)--> ARCHIVED [end]`.", "gap": 0},
+  {"text": "`[start] --createGoal (user)--> ACTIVE --archiveGoal (user)--> ARCHIVED --restoreGoal (user, Undo)--> ACTIVE`. Achieved is worked out and not stored: an active goal whose amount is reached answers `achieved`. archiveGoal on an archived goal and restoreGoal on one that is not archived change nothing and answer the goal.", "gap": 0},
   {"points": [
-   "**Illegal:** achieved/archived → active, or any → deleted. Delete is refused by a trigger (database). Re-activation is refused by the **service**. Reason: there is no locked screen that offers it (GL-17/23), so no database trigger is needed yet. Recorded for the backend handover."
+   "**Illegal:** any → deleted, refused by a trigger (database). A link of a bond to an archived or achieved goal is refused by the **service** (422).",
+   "**The way back from archived** is legal since the locked page has an Undo after Archive (GL-41, GL-17); the service sets the stored state to active and works out the shown state new. Test: `test_FEAT070_TC16_archive_and_undo`."
   ], "gap": 0},
   {"heading": "4. Alert (`alert.is_read`, `dismissed_at`, retention)", "level": 2},
   {"text": "Recorded deviation from \"one status column\" (S4-5.2): an alert's state is two independent facts, read (0/1) and dismissed (an instant). Both are CHECK-guarded. A single status column would lose the dismiss time the feed needs.", "gap": 0},

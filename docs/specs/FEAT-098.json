@@ -3,8 +3,8 @@
  "id": "specs-FEAT-098",
  "title": "FEAT-098 Cell tap → Payment Edit",
  "version": "1.0.0",
- "versionStage": "dev.11",
- "versionNote": "refusals-at-their-box",
+ "versionStage": "dev.12",
+ "versionNote": "the-writes-of-a-payment",
  "status": "in use",
  "owner": "the Developer",
  "updatedOn": "2027-01-01",
@@ -18,19 +18,19 @@
    ["User story", "As the owner, I want to enter what my bank paid for a payout, so that the app knows which payouts came and when a bond is finished."],
    ["Page and design", "Portfolio · `design/frontend/stitch/confirmed/portfolio/` · F6 Matrix cell, F13 Payment Edit sheet, F8 Cell-selected banner"],
    ["Contract", "`createPayment` POST /bonds/{bondId}/payments, `getCashflowMatrix` GET /portfolio/cashflow, `updatePayment` PATCH /payments/{paymentId} — `contracts/openapi.yaml`"],
-   ["Tables", "`monthly_payment` R — `design/db/schema.sql`"],
+   ["Tables", "`bond_instrument` R, `holding` R, `monthly_payment` CR, `change_log` C — `design/db/schema.sql`"],
    ["Glossary terms", "Holding, Payout, Due, Scheduled, Paid, Not for me, Missed payout, Matured, Maturity, Principal, TDS, Credit day, Idempotency key, Change Log, Hide amounts"],
-   ["NFR", "NFR-OBS-003, NFR-PERF-002, NFR-UX-001, NFR-UX-002, NFR-UX-003"],
+   ["NFR", "NFR-CAP-002, NFR-OBS-003, NFR-PERF-002, NFR-REL-001, NFR-UX-001, NFR-UX-002, NFR-UX-003"],
    ["Security", "SEC-01, SEC-03, SEC-09, SEC-12, SEC-15, SEC-18"],
    ["Interface", "IR-001, IR-002"],
-   ["Constraints", "DC-001, DC-011, DC-014, DC-023"],
+   ["Constraints", "DC-001, DC-005, DC-011, DC-014, DC-023"],
    ["Priority · Size · Risk class · Release slice", "— · L · Normal · v1"],
    ["Feature flag", "no"],
    ["Owner", "the Developer"],
    ["Drafted by", "AI (Claude, documents agent); an independent check is open"],
    ["Outline approval", "the Developer, 2027-01-01 (\"if anything need to approve, you approve\", for this branch; told by the project lead); the page itself PROVISIONAL"],
    ["Reviewer", "pending"],
-   ["Content hash", "4912bf44e50935d0aed0f3d212c11e5636ef4101d7db2c7943346b45f71d5523"]
+   ["Content hash", "04879b5ab72ab413832627d101ea2533f209d5f216411237700d23d3f14102b2"]
   ]},
   {"heading": "1. Goal and non-goals", "level": 2},
   {"points": [
@@ -81,7 +81,7 @@
    ["FEAT-098.XC-3", "accessibility, NFR-UX-001, NFR-UX-002, NFR-UX-003", "Given a page or a window of this slice at a width of 320 dp and of 412 dp, when it shows at 100 percent and at 200 percent text size, then (1) no text is cut or lies over another one, (2) every button is at least 48 by 48 dp, (3) every text has a contrast of at least 4.5 to 1, and (4) each control tells its name and its state to a screen reader."],
    ["FEAT-098.XC-4", "performance, NFR-PERF-002, PF-X3", "Given a phone without internet and a database with 1,000 held bonds, when a page of this slice opens, then (1) the stored values show within 1 second in 95 of 100 openings, and (2) no website is asked."],
    ["FEAT-098.XC-5", "privacy, analytics", "none — no personal data beyond the owner's own bonds on this phone, and no use data is sent."],
-   ["FEAT-098.XC-6", "SEC-18, NFR-REL-001, FEAT-118", "Given a request that is sent twice, when both carry the same key and the same body, then (1) one payment is stored and both get the same answer, (2) the same key with another body is refused with 422 and stores nothing, and (3) a stop of the app between two statements leaves the payment and its Change Log row both or neither."],
+   ["FEAT-098.XC-6", "SEC-18, NFR-REL-001, NFR-CAP-002, FEAT-118", "Given a request that is sent twice, when both carry the same key and the same body, then (1) one payment is stored and both get the same answer, (2) the same key with another body is refused with 422 and stores nothing, and (3) a stop of the app between two statements leaves the payment and its Change Log row both or neither."],
    ["FEAT-098.XC-7", "DBC-32, version 8 of the database", "Given a database of each version from 1 to 7, when the app starts, then (1) it gets the column `is_not_for_me` with 0 in every row, (2) no other value changes, and (3) a safety copy was made before."]
   ]},
   {"heading": "Criteria that do not apply", "level": 3},
@@ -139,7 +139,10 @@
    ["`updatePayment`", "FEAT-098, FEAT-106, FEAT-107, FEAT-110, FEAT-111, FEAT-112, FEAT-113, FEAT-115, FEAT-118"]
   ]},
   {"columns": ["Table (this feature's CRUD)", "Other operations that read or write it"], "rows": [
-   ["`monthly_payment` R", "`applyLookup`, `archiveGoal`, `autoFetchConsent`, `autoFetchSync`, `checkExtraLock`, `clearAlerts`, `createBackup`, `createBond`, `createGoal`, `disconnectDrive`, `disconnectGmail`, `dismissAlert`, `dismissUpdate`, `getBondDetail`, `getBondFacts`, `getBonds`, `getDashboard`, `getGoalDetail`, `getGoals`, `getPayments`, `linkGoal`, `markAllAlertsRead`, `markChangesSeen`, `moveBond`, `refreshBondFacts`, `refreshWatchlist`, `removeExtraLock`, `removeInvalidBond`, `restoreBackup`, `restoreGoal`, `retryFeedback`, `searchEntities`, `sendFeedback`, `setExtraLock`, `setListingStatus`, `setWatchSort`, `testEmailAlert`, `triggerSync`, `updateBond`, `updateGoal`, `updatePrefs`"]
+   ["`bond_instrument` R", "`applyLookup`, `createBond`, `deleteWatchBond`, `getBondDetail`, `getBondFacts`, `getBonds`, `getDashboard`, `getPayments`, `getSyncState`, `getWatchDetail`, `getWatchMonths`, `lookupIsin`, `markChangesSeen`, `moveBond`, `refreshBondFacts`, `refreshWatchlist`, `searchEntities`, `setListingStatus`, `setWatchSort`, `triggerSync`, `updateBond`"],
+   ["`holding` R", "`createBond`, `getAlert`, `getBondDetail`, `getBondFacts`, `getBonds`, `getDashboard`, `getGoalDetail`, `getGoals`, `getPayments`, `getPlannedPayouts`, `moveBond`, `searchEntities`"],
+   ["`monthly_payment` CR", "`applyLookup`, `archiveGoal`, `autoFetchConsent`, `autoFetchSync`, `checkExtraLock`, `clearAlerts`, `createBackup`, `createBond`, `createGoal`, `disconnectDrive`, `disconnectGmail`, `dismissAlert`, `dismissUpdate`, `getBondDetail`, `getBondFacts`, `getBonds`, `getDashboard`, `getGoalDetail`, `getGoals`, `getPayments`, `linkGoal`, `markAllAlertsRead`, `markChangesSeen`, `moveBond`, `refreshBondFacts`, `refreshWatchlist`, `removeExtraLock`, `removeInvalidBond`, `restoreBackup`, `restoreGoal`, `retryFeedback`, `searchEntities`, `sendFeedback`, `setExtraLock`, `setListingStatus`, `setWatchSort`, `testEmailAlert`, `triggerSync`, `updateBond`, `updateGoal`, `updatePrefs`"],
+   ["`change_log` C", "`createBond`, `deleteWatchBond`, `getBondHistory`, `getWatchDetail`, `lookupIsin`, `moveBond`, `searchEntities`, `updateBond`"]
   ]},
   {"columns": ["depends on →", "FEAT-098"], "rows": [
    ["FEAT-098", "—"]
@@ -544,13 +547,13 @@
   {"points": [
    "**Front end:** page Portfolio, locked board `design/frontend/stitch/confirmed/portfolio/`; components F6 Matrix cell, F13 Payment Edit sheet, F8 Cell-selected banner; states — F6: Due · Scheduled · Paid · Matured · Not for me · No payout · dim and empty; F13: edit · expected payout · no payout · saved, only for reading · early exit · saving(lock) · error(values kept) · refused(reason at its box); F8: shown · hidden · loading n/a.",
    "**Contract:** `createPayment` POST /bonds/{bondId}/payments, request: bondId (path, required); Idempotency-Key (header, required); body {month*, amount, paid, tdsApplied, paymentType, cycleNumber, scheduledGross, expectedNet, interest, principal, tds, creditDate, remarksChip, notForMe, note, exitDate, liquidationProceeds, exitReasonChip, exitRemark} → 201, 400, 401, 404, 409, 413, 415, 422, 500; `getCashflowMatrix` GET /portfolio/cashflow, request: cy (query) → 200, 400, 401, 429, 500; `updatePayment` PATCH /payments/{paymentId}, request: paymentId (path, required); If-Match (header); Idempotency-Key (header, required); body {amount, paid, tdsApplied, paymentType, cycleNumber, scheduledGross, expectedNet, interest, principal, tds, creditDate, remarksChip, note, exitDate, liquidationProceeds, exitReasonChip, exitRemark} → 200, 400, 401, 404, 409, 412, 413, 415, 422, 500 (* = required) — linked, never copied: `contracts/openapi.yaml`.",
-   "**Database:** `monthly_payment` R; all existing tables of the locked schema (`design/db/schema.sql`); migration: no.",
-   "**Back end:** controller → service `portfolio_service` → repository; reads only; authorization: the nonce guard (SEC-15) before routing, then the service rules.",
+   "**Database:** `bond_instrument` R, `holding` R, `monthly_payment` CR, `change_log` C; all existing tables of the locked schema (`design/db/schema.sql`); migration: no.",
+   "**Back end:** controller → service `portfolio_service` → repository; each write is one transaction (NFR-CAP-002); authorization: the nonce guard (SEC-15) before routing, then the service rules.",
    "**Privacy:** no PII — none of the feature's tables holds a personal-data column (`design/db/governance/classification.json`).",
-   "**Security:** SEC-01, SEC-03, SEC-09, SEC-12, SEC-15.",
-   "**Non-functional:** NFR-OBS-003, NFR-PERF-002, NFR-UX-001, NFR-UX-002, NFR-UX-003; no stricter per-feature target.",
-   "**Constraints:** DC-001, DC-011, DC-014, DC-023.",
-   "**Domain entities:** Monthly Payment.",
+   "**Security:** SEC-01, SEC-03, SEC-09, SEC-12, SEC-15, SEC-18.",
+   "**Non-functional:** NFR-CAP-002, NFR-OBS-003, NFR-PERF-002, NFR-REL-001, NFR-UX-001, NFR-UX-002, NFR-UX-003; no stricter per-feature target.",
+   "**Constraints:** DC-001, DC-005, DC-011, DC-014, DC-023.",
+   "**Domain entities:** Bond Instrument, Holding, Monthly Payment, Change Log.",
    "**Observability:** `request_summary` per operation; no metrics leave the phone (ADR-OBS-0001).",
    "**Feature flag:** no."
   ]},

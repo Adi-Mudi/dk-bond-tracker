@@ -129,7 +129,7 @@ FEAT = {
  69: "BP:R HO:R MP:R", 70: "GO:U", 71: "HO:R MP:R", 72: "GO:C", 74: "GO:U", 75: "GO:R MP:R", 77: "GO:R", 79: "BP:R",
  80: "FR:C SS:C BI:U", 81: "GO:R", 83: "GO:R",
  84: TOPBAR, 85: "HO:R MP:R", 87: "FR:C SS:C BI:U ICH:C", 88: "HO:R MP:R", 89: "HO:R BI:R IC:R MP:R", 90: "MP:R", 91: "HO:R MP:R",
- 95: "MP:R HO:R IC:R BI:R", 96: "MP:R", 97: "MP:R", 98: "MP:R", 101: "HO:R MP:R", 102: "BI:R", 103: "BI:RU FR:C SS:C ICH:C",
+ 95: "MP:R HO:R IC:R BI:R", 96: "MP:R", 97: "MP:R", 98: "MP:CR CL:C HO:R BI:R", 101: "HO:R MP:R", 102: "BI:R", 103: "BI:RU FR:C SS:C ICH:C",
  104: "MP:R", 105: "MP:R BI:R HO:R", 106: "MP:U", 107: "MP:U", 108: "MP:U", 109: "MP:R", 110: "MP:U", 111: "MP:U", 112: "MP:U",
  113: "MP:UD", 114: "FR:C SS:C BI:U", 115: "MP:U HO:C", 118: "MP:U SA:CRD",
  120: TOPBAR, 123: "FR:C SS:C BI:U", 124: "HO:R MP:R", 125: "HO:R MP:R", 126: "HO:R MP:R", 127: "HO:R BI:R IC:R", 128: "HO:R MP:R",

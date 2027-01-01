@@ -2,7 +2,7 @@
  "id": "dk-bond-tracker-layer-contract-v1",
  "kind": "layer_contract",
  "title": "DK Bond Tracker — Level 2: Internal Layer Contract",
- "version": "1.2.8-dev.3+portfolio-and-goals",
+ "version": "1.2.8-dev.4+portfolio-and-goals",
  "status": "frozen — SIGNED 2026-12-13",
  "project": "DK Bond Tracker",
  "date": "2026-12-03",
@@ -313,7 +313,7 @@
       "method": "create_bond",
       "door": "POST /bonds (createBond)",
       "inputs": [
-       "body inline object (isin, amount, watchState, expectedYieldPercent, qty, broker)"
+       "body inline object (isin, amount, watchState, expectedYieldPercent, qty, broker, sourceNote, ownValues, confirmedRisk)"
       ],
       "output": "201 bond",
       "errors_raised": [
@@ -371,7 +371,7 @@
       "door": "POST /bonds/{bondId}/move (moveBond)",
       "inputs": [
        "bondId (path)",
-       "body inline object (target, quantity, amount, executionDate, brokerRef, goalId)"
+       "body inline object (target, quantity, amount, executionDate, brokerRef, goalId, creditDay, payouts, limitOverride)"
       ],
       "output": "200 bond",
       "errors_raised": [
@@ -381,7 +381,8 @@
       ],
       "transaction": "write: one `uow.write` (BEGIN IMMEDIATE … COMMIT; ROLLBACK on any error); outside calls before BEGIN or after COMMIT (S5-L2-3.1)",
       "side_effects": [
-       "writes: holding + monthly_payment × N (payout schedule) + bond_position + watchlist_entry.moved_at + change_log (moved; limitOverride when acknowledged), one commit; holding / monthly_payment / bond_position written through PortfolioService"
+       "writes: holding + monthly_payment, one row for each old payout that the owner named (paid, or not for me) and none for a payout to come: planned payouts are worked out and never stored (D-01) + bond_position.goal_id when a goal is chosen + watchlist_entry.moved_at + change_log (moved, and paymentRecorded for each saved payout), one commit; holding and monthly_payment written through PortfolioService.add_bought",
+       "deletes the entries of the same ISIN at other brokers, with their kept answers, in the same commit (DBC-10); no website is asked (DBC-12)"
       ],
       "auth": "X-DKBT-Nonce checked by the nonce guard before the service; one owner, no roles — no object-level rule beyond \"the record exists\" (DB ADR-0004)"
      },
@@ -748,7 +749,7 @@
       "door": "POST /bonds/{bondId}/payments (createPayment)",
       "inputs": [
        "bondId (path)",
-       "body inline object (month, amount, paid, tdsApplied, paymentType, cycleNumber)"
+       "body inline object (month, amount, paid, tdsApplied, paymentType, cycleNumber, scheduledGross, expectedNet, interest, principal, tds, creditDate, remarksChip, notForMe, note, exitDate, liquidationProceeds, exitReasonChip, exitRemark)"
       ],
       "output": "201 payment",
       "errors_raised": [
@@ -768,7 +769,7 @@
       "door": "PATCH /payments/{paymentId} (updatePayment)",
       "inputs": [
        "paymentId (path)",
-       "body inline object (amount, paid, tdsApplied, paymentType, cycleNumber, scheduledGross)"
+       "body inline object (amount, paid, tdsApplied, paymentType, cycleNumber, scheduledGross, expectedNet, interest, principal, tds, creditDate, remarksChip, note, exitDate, liquidationProceeds, exitReasonChip, exitRemark)"
       ],
       "output": "200 payment",
       "errors_raised": [
@@ -1062,7 +1063,7 @@
       "method": "update_prefs",
       "door": "PATCH /prefs (updatePrefs)",
       "inputs": [
-       "body inline object (hideAmounts, startupHideAmounts, emailAddress, notificationRetentionDays, biometricLock, lockTimeout)"
+       "body inline object (hideAmounts, startupHideAmounts, emailAddress, notificationRetentionDays, biometricLock, lockTimeout, alertPayout, alertRating, alertSync, emailAlert, watchlistAutoDeleteDays, autoFetch)"
       ],
       "output": "200 prefs",
       "errors_raised": [
