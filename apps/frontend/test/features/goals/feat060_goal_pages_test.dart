@@ -605,6 +605,24 @@ void main() {
       await tester.pumpAndSettle(const Duration(seconds: 4));
     });
 
+    testWidgets('FEAT070 TC16 a second tap while it is saved does nothing', (
+      tester,
+    ) async {
+      final store = FakeGoals();
+      await openGoals(tester, store);
+      await openGoal(tester, child);
+      final ready = store.wait = Completer<void>();
+      await menu(tester, 'Archive goal');
+      expect(find.text('Goal archived'), findsNothing);
+      await menu(tester, 'Archive goal');
+      store.wait = null;
+      ready.complete();
+      await tester.pumpAndSettle();
+      expect(find.text('Goal archived'), findsOne);
+      expect(store.writes.map((one) => one.$1), ['archive']);
+      await tester.pumpAndSettle(const Duration(seconds: 4));
+    });
+
     testWidgets('FEAT070 TC17 after 10 seconds the goal stays archived', (
       tester,
     ) async {
