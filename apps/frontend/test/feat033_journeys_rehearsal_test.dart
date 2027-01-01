@@ -122,7 +122,8 @@ void main() {
         .first;
     view
       ..devicePixelRatio = 1
-      ..physicalSize = const Size(412, 915);
+      // Lower than a phone: a list builds only the cards on the screen.
+      ..physicalSize = const Size(412, 500);
   });
 
   tearDownAll(() async {
@@ -134,8 +135,14 @@ void main() {
   testWidgets('FEAT033 TC36 the bond of the journeys is saved', (tester) async {
     journeys.websites();
     await journeys.openWatchlist(tester);
+    // The bonds of the journeys before stand above it, as on the phone.
+    await journeys.saveBond(tester, journeys.fine);
+    await journeys.see(tester, 'Saved to Watchlist');
+    await journeys.saveBond(tester, journeys.fine, rate: '9.75', at: 'Grip');
+    await journeys.see(tester, 'All 2');
     await journeys.saveBond(tester, journeys.third, rate: '8.85', at: 'Grip');
-    await journeys.see(tester, own.boughtBond);
+    await journeys.see(tester, 'All 3');
+    expect(find.text(own.boughtBond), findsNothing, reason: 'below the screen');
   });
 
   own.portfolioAndGoals();
