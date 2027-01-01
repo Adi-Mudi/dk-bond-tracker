@@ -20,8 +20,10 @@ import 'package:app/core/widgets/start_page.dart';
 import 'package:app/features/goals/presentation/pages/goals_page.dart';
 import 'package:app/features/goals/presentation/state/goals_place.dart';
 import 'package:app/features/portfolio/presentation/pages/portfolio_page.dart';
+import 'package:app/features/portfolio/presentation/state/holding_view.dart';
 import 'package:app/features/portfolio/presentation/state/portfolio_place.dart';
 import 'package:app/features/watchlist/presentation/pages/watchlist_page.dart';
+import 'package:app/features/watchlist/presentation/state/move_desk.dart';
 import 'package:app/features/watchlist/presentation/state/sync.dart';
 import 'package:app/features/watchlist/presentation/state/watchlist_view.dart';
 import 'package:app/l10n/app_localizations.dart';
@@ -152,7 +154,17 @@ class _DkBondAlertAppState extends ReadingState<DkBondAlertApp> {
       // Empty until each feature brings its page (steps 7 to 18).
       for (final path in [...AppRoute.menu, ...AppRoute.more])
         path: (context) => const SizedBox.expand(),
-      AppRoute.watchlist: (context) => const WatchlistPage(),
+      AppRoute.watchlist: (context) => WatchlistPage(
+        onMoved: () {
+          _portfolio.toStart(ref);
+          ref.read(holdingViewProvider.notifier).showAll();
+          _router.go(AppRoute.portfolio);
+        },
+        onGoals: () {
+          _addGoal.close(ref);
+          _router.go(AppRoute.goals);
+        },
+      ),
       AppRoute.portfolio: (context) => PortfolioPage(
         onAddBond: () {
           _addBond.open(ref);
@@ -169,8 +181,12 @@ class _DkBondAlertAppState extends ReadingState<DkBondAlertApp> {
         onGoal: _openGoal,
         onSync: () => _sync.start(ref),
       ),
-      AppRoute.goals: (context) => GoalsPage(
+      AppRoute.goals: (context) => _Goals(
         onBond: _openBond,
+        onMove: (waiting) {
+          ref.read(watchlistPlaceProvider.notifier).move(waiting);
+          _router.go(AppRoute.watchlist);
+        },
         onPortfolio: () {
           _portfolio.toStart(ref);
           _router.go(AppRoute.portfolio);
@@ -274,5 +290,36 @@ class _DkBondAlertAppState extends ReadingState<DkBondAlertApp> {
         },
       ),
     ),
+  );
+}
+
+/// Goals, and on top of it the way back to a move that waits.
+class _Goals extends ReadingWidget {
+  const _Goals({
+    required this.onBond,
+    required this.onMove,
+    required this.onPortfolio,
+    required this.onSync,
+  });
+
+  final ValueChanged<String> onBond;
+
+  /// Gets the entry whose move waits.
+  final ValueChanged<String> onMove;
+  final VoidCallback onPortfolio;
+  final VoidCallback onSync;
+
+  @override
+  Widget build(BuildContext context, StateReader ref) => GoalsPage(
+    onBond: onBond,
+    onPortfolio: onPortfolio,
+    onSync: onSync,
+    move: switch (ref.watch(moveDetourProvider)) {
+      final waiting? => (
+        onBack: () => onMove(waiting),
+        onSaved: ref.read(moveDetourProvider.notifier).saved,
+      ),
+      null => null,
+    },
   );
 }

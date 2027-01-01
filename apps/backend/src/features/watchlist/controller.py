@@ -32,7 +32,7 @@ def add_watchlist(app: Flask, service: WatchlistService, replays: Replays) -> No
 
     @app.get("/bonds", endpoint="getBonds")
     def get_bonds() -> Response:
-        if service.portfolio and g.query.get("view") == "holding":
+        if g.query.get("view") == "holding":
             found, page = service.held_page(
                 g.query, lambda entries, held, sort: page_of(entries, held, sort, {"view": "watching"})
             )
@@ -65,8 +65,7 @@ def add_watchlist(app: Flask, service: WatchlistService, replays: Replays) -> No
         return answer
 
     add_page_parts(app, service, replays)
-    if service.portfolio:
-        add_move(app, service, replays)
+    add_move(app, service, replays)
 
 
 def add_move(app: Flask, service: WatchlistService, replays: Replays) -> None:

@@ -8,9 +8,7 @@ from dataclasses import replace
 
 import pytest
 from backend.src.features.portfolio.service import PortfolioService
-from backend.src.features.watchlist.service import WatchlistService
 from backend.src.shared.db import answers
-from backend.src.shared.errors import NotFound
 from goals_help import at_once
 from move_help import (
     DUE,
@@ -114,6 +112,14 @@ def test_FEAT033_TC17_the_typed_credit_day_counts(engine):
     body = move(engine, "finance", creditDay=31, payouts=TWELVE[:-1]).json
     assert (body["creditDay"], received(engine, "finance")) == (31, 7_837.5)
     assert states(engine, "finance") == (11, 0, 28)
+
+
+def test_FEAT033_TC17_TC36_a_whole_number_with_a_decimal_point_is_taken(engine):
+    """15.0 is a whole number in JSON; the contract takes it, so the engine does too."""
+    assert move(engine, "finance", quantity=100.0, creditDay=15.0).status_code == 200
+    assert engine.rows(
+        "SELECT quantity, credit_day FROM holding WHERE bond_position_id = ?", engine.bond["finance"]
+    ) == [(100, 15)]
 
 
 def test_FEAT033_TC35_a_bond_without_a_coupon_moves_without_old_payouts(engine):
@@ -494,11 +500,3 @@ def test_FEAT033_TC93_a_goal_of_the_old_app_stays_with_the_bond(engine):
     for name, sent in (("finance", {"goalId": GOAL}), ("power", {}), ("bank", {"goalId": None})):
         assert move(engine, name, quantity=1, amount=1_000, **sent).json["goalId"] == GOAL
         assert "goal_id" not in [line[1] for line in logged(engine, name)]
-
-
-def test_FEAT033_TC54_without_the_portfolio_no_bond_moves(engine):
-    """app.py as it is today: no door, and the old answers of the Watchlist."""
-    service = WatchlistService(engine.phone.database, None, None, None)
-    for ask in (lambda: service.move_bond(engine.bond["finance"], form()), lambda: service.link_goal("x", GOAL)):
-        with pytest.raises(NotFound):
-            ask()

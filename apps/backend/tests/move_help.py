@@ -1,6 +1,4 @@
-"""The running engine whose Watchlist has the Portfolio, and the two taps of the owner: move a bond, link a goal (FEAT-033).
-
-app.py hands the Portfolio over later, as an open step of docs/specs/FEAT-033.json; until then only these tests do it."""
+"""The running engine with watched and bought example bonds, and the two taps of the owner: move a bond, link a goal (FEAT-033)."""
 
 import functools
 import os
@@ -10,9 +8,6 @@ from pathlib import Path
 
 import pytest
 from backend.src.features.goals import repository as goals
-from backend.src.features.portfolio.service import PortfolioService
-from backend.src.features.watchlist import repository as watchlist
-from backend.src.features.watchlist.service import WatchlistService
 from backend.src.shared.db import Database
 from goals_help import in_ms
 from portfolio_engine import GOAL, at, isin_of, portfolio
@@ -41,17 +36,11 @@ def form(quantity=100, amount=100_000, day="2026-01-10", **more):
 TWELVE = [got(month) for month in DUE]
 
 
-def with_the_portfolio(database, look_up, rounds, market):
-    bought = PortfolioService(database, look_up, market, watchlist.log)
-    return WatchlistService(database, look_up, rounds, market, bought)
-
-
 @functools.cache
 def second_broker():
     """The bytes of the ten example bonds with Example Finance at a second broker, made once by the engine's own code."""
     with tempfile.TemporaryDirectory() as folder, pytest.MonkeyPatch.context() as patch:
         patch.setattr("backend.src.features.sync.market.Market.start", lambda *_: None)
-        patch.setattr("backend.src.app.WatchlistService", with_the_portfolio)
         with portfolio(Path(folder), patch) as engine:
             changed = engine.change(engine.bond["finance"], broker="Grip")
             assert changed.status_code == 200, changed.json
@@ -66,7 +55,6 @@ def second_broker():
 @contextmanager
 def moving(folder, monkeypatch):
     """Ten example bonds, five of them held, and Example Finance at a second broker: six entries on the Watchlist."""
-    monkeypatch.setattr("backend.src.app.WatchlistService", with_the_portfolio)
     content, rows = second_broker()
     (folder / "bonds.db").write_bytes(content)
     with running(folder, monkeypatch) as engine:

@@ -44,8 +44,10 @@ BUILT = (
     "getSyncState",
     "getWatchDetail",
     "getWatchMonths",
+    "linkGoal",
     "lookupIsin",
     "markChangesSeen",
+    "moveBond",
     "refreshBondFacts",
     "refreshWatchlist",
     "restoreGoal",
@@ -61,7 +63,8 @@ LOWERED = whole_bond("nse", rated("AA-", "care", d(1, 11)))
 HELD_ISIN = isin_of("HELD")
 HELD = whole_bond("nse", rated("AA", "care", d(1, 1)), isin=HELD_ISIN, company="Held Example Limited")
 OF_A_HOLDING = ("/detail", "/payments", "/refresh")
-RUNNING = []
+RUNNING, NUMBERS = [], itertools.count(1)
+WATCHED = "SELECT id FROM bond_position WHERE id NOT IN (SELECT bond_position_id FROM holding)"
 WRITTEN = yaml.safe_load((CONTRACTS / "openapi.yaml").read_text(encoding="utf-8"))
 MANY = settings(max_examples=REQUESTS, deadline=None, database=None, suppress_health_check=list(HealthCheck))
 
@@ -101,7 +104,27 @@ def hold_one(engine):
 
 
 def held(engine):
-    return engine.rows("SELECT bond_position_id FROM holding")[0][0]
+    """The bond of hold_one, not one that a request has moved."""
+    return engine.rows("SELECT v.bond_position_id FROM v_bond_position v WHERE v.isin = ?", HELD_ISIN)[0][0]
+
+
+def to_move(engine):
+    """A watched bond of a company of its own: a moved bond stays, and its company gets no second one."""
+    isin = isin_of(f"{next(NUMBERS):04}")
+    bond = whole_bond("nse", rated("AA", "care", d(1, 1)), isin=isin, company=f"Example {isin} Limited")
+    return engine.saved(bond, isin=isin)["id"]
+
+
+def to_link(engine):
+    """A bought bond without a goal; a link stays too."""
+    row = to_move(engine)
+    engine.buy(row)
+    return row
+
+
+def form_of_the_move(engine, body):
+    """The form as the app sends it for a bond without old payouts to tick, one of many days and amounts."""
+    return body | {"executionDate": "2026-12-01", "goalId": None, "payouts": []}
 
 
 def due_payment(engine, _):
@@ -119,22 +142,33 @@ def lowered_bond(engine):
 
 def there(engine, table):
     """The number of a bond or an alert that is there, also after a request removed the last one."""
-    watched = "SELECT id FROM bond_position WHERE id NOT IN (SELECT bond_position_id FROM holding) ORDER BY id DESC"
-    if not engine.rows(watched):
+    wanted = WATCHED if table == "bond_position" else "SELECT id FROM alert"
+    if not engine.rows(wanted):
+        nothing_watched(engine)
         lowered_bond(engine)
-    return engine.rows(watched if table == "bond_position" else "SELECT id FROM alert ORDER BY id DESC")[0][0]
+    return engine.rows(f"{wanted} ORDER BY id DESC")[0][0]
+
+
+def nothing_watched(engine):
+    for (bond,) in engine.rows(WATCHED):
+        engine.remove(bond)
 
 
 def ready_to_save(engine, body):
     """The app saves what a Fetch has found, with the risk that the owner has confirmed."""
-    for (bond,) in engine.rows("SELECT id FROM bond_position WHERE id <> ?", held(engine)):
-        engine.remove(bond)
+    nothing_watched(engine)
     engine.fetch(LOWERED)
     body.pop("ownValues", None)
     return body | {"isin": ISIN, "watchState": "watching", "confirmedRisk": "high"}
 
 
-BODIES = {"POST /bonds": ready_to_save, "POST /bonds/{bondId}/payments": due_payment}
+BODIES = {
+    "POST /bonds": ready_to_save,
+    "POST /bonds/{bondId}/payments": due_payment,
+    "POST /bonds/{bondId}/move": form_of_the_move,
+    "POST /bonds/{bondId}/goal": lambda engine, _: {"goalId": a_goal(engine)},
+}
+ONCE = {"POST /bonds/{bondId}/move": to_move, "POST /bonds/{bondId}/goal": to_link}
 
 
 def half(value):
@@ -158,8 +192,9 @@ def as_the_app_sends_it(case, engine):
     """What no schema can say: a number that exists, a new key for each tap, a decimal without an exponent."""
     for name, table in (("bondId", "bond_position"), ("alertId", "alert")):
         if name in case.path_parameters and half(case.path_parameters[name]):
-            of_holding = case.operation.label.endswith(OF_A_HOLDING)
-            case.path_parameters[name] = held(engine) if of_holding else there(engine, table)
+            label = case.operation.label
+            chosen = ONCE.get(label) or (held if label.endswith(OF_A_HOLDING) else None)
+            case.path_parameters[name] = chosen(engine) if chosen else there(engine, table)
     for_goals_and_settings(case, engine)
     if "Idempotency-Key" in case.headers:
         case.headers["Idempotency-Key"] = str(uuid.uuid4())

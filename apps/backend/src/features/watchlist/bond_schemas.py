@@ -4,7 +4,6 @@ from decimal import Decimal
 from typing import Any
 
 from backend.src.features.portfolio.bond_schemas import counts_body
-from backend.src.features.portfolio.ledger import Counts
 from backend.src.features.sync.joining import NO_END
 from backend.src.features.sync.news import RATING, News
 from backend.src.features.watchlist.ledger import Page, shown_company
@@ -32,7 +31,7 @@ def page_body(page: Page, rows: Sequence[Watched]) -> dict[str, Any]:
         "items": [bond_body(one) for one in rows],
         "nextCursor": page.cursor,
         "sort": page.sort,
-        "counts": {"all": page.found, **watch_counts(page), **held_counts(page.held)},
+        "counts": {"all": page.found, **watch_counts(page), **counts_body(page.held)},
     }
 
 
@@ -44,13 +43,6 @@ def watch_counts(page: Page) -> dict[str, int]:
         "ratingLowered": page.lowered,
         "newDetails": page.fresh,
     }
-
-
-def held_counts(held: Counts | int) -> dict[str, int]:
-    """Without the Portfolio only the number of holdings is known."""
-    return (
-        counts_body(held) if isinstance(held, Counts) else {"holding": held, "activeAccruing": 0, "maturingRedeemed": 0}
-    )
 
 
 def bond_body(one: Watched) -> dict[str, Any]:

@@ -1,7 +1,6 @@
 // traces: FEAT-033
 // The store of Move to Portfolio with the real engine and the ten example
-// bonds of the locked page, on 30 Dec 2026. Only this test hands the Portfolio
-// to the Watchlist of the engine; app.py does it later.
+// bonds of the locked page, on 30 Dec 2026.
 import 'dart:async';
 import 'dart:io';
 import 'dart:math';
@@ -55,7 +54,7 @@ void main() {
       run: (environment) async {
         process = await Process.start('../../.venv/bin/python', [
           '-B',
-          '../../tests/helpers/engine_with_the_move.py',
+          '../../tests/helpers/engine_with_example_bonds.py',
         ], environment: environment);
         unawaited(process.stdout.drain<void>());
         unawaited(process.stderr.drain<void>());

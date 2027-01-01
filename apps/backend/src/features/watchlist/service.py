@@ -70,17 +70,15 @@ class Chosen(Protocol):
 
 
 class WatchlistService:
-    """Without `portfolio` no bond can be moved; app.py hands it over as the last step of FEAT-033."""
-
     def __init__(
         self,
         database: Database,
         look_up: Callable[[str], BondFacts | None],
         rounds: SyncRound,
         market: Market,
-        portfolio: PortfolioService | None = None,
+        portfolio: PortfolioService,
     ) -> None:
-        self.portfolio = portfolio
+        self._portfolio = portfolio
         self._database = database
         self._look_up = look_up
         self._rounds = rounds
@@ -201,10 +199,10 @@ class WatchlistService:
 
         The entries of the other brokers go in the same step (DBC-10): their rows by a rule of the database, their kept
         answers here. No website is asked."""
-        portfolio, now_ms = self._with_portfolio(), storing.in_ms(storing.now())
+        now_ms = storing.in_ms(storing.now())
         with self._database.write() as conn:
             old = self._changeable(conn, row)
-            purchase = portfolio.purchase_of(conn, row, body)
+            purchase = self._portfolio.purchase_of(conn, row, body)
             goal = body.get("goalId")
             if goal is not None and goal != old.values["goal_id"]:
                 link(conn, old, goal, now_ms)
@@ -214,22 +212,22 @@ class WatchlistService:
             others = [one.row for one in repository.watched_of(conn, old.isin) if one.row != row]
             for other in others:
                 answers.forget(conn, other)
-            portfolio.add_bought(conn, purchase, now_ms)
+            self._portfolio.add_bought(conn, purchase, now_ms)
             repository.log(conn, row, ("moved", None, None, None), now_ms)
-            shown = portfolio.shown(conn, row)
+            shown = self._portfolio.shown(conn, row)
         if others:
             self._database.after_commit(self._empty_log, lambda: None)
         return shown
 
     def link_goal(self, row: str, goal: str) -> Shown:
         """A bought bond without a goal gets one, once (PF-D6)."""
-        portfolio, now_ms = self._with_portfolio(), storing.in_ms(storing.now())
+        now_ms = storing.in_ms(storing.now())
         with self._database.write() as conn:
             one = repository.entry(conn, row)
             if one is None or one.watching:
                 raise NotFound(NOT_HELD)
             link(conn, one, goal, now_ms)
-            return portfolio.shown(conn, row)
+            return self._portfolio.shown(conn, row)
 
     def mark_changes_seen(self, row: str) -> None:
         """The owner opened the Details: "New" goes away at every broker of this bond (FE-D-51)."""
@@ -245,23 +243,20 @@ class WatchlistService:
         self, query: Mapping[str, Any], choose: Callable[[Sequence[Listed], Counts, str], Page]
     ) -> tuple[HeldPage, Page]:
         """The bought bonds, and from the same moment what `choose` takes of the Watchlist for its numbers."""
-        portfolio, today = self._with_portfolio(), saved.today()
+        today = saved.today()
         with self._database.read() as conn:
             listed, _, _ = self._listed(conn, today)
-            found = portfolio.held_page(conn, query)
+            found = self._portfolio.held_page(conn, query)
             return found, choose(listed, found.page.counts, repository.kept_sort(conn))
 
-    def page[Page: Chosen](
-        self, choose: Callable[[Sequence[Listed], Counts | int, str], Page]
-    ) -> tuple[Page, list[Watched]]:
+    def page[Page: Chosen](self, choose: Callable[[Sequence[Listed], Counts, str], Page]) -> tuple[Page, list[Watched]]:
         """`choose` gets every watched entry, the numbers of the holdings and the order the owner chose.
 
         Only the rows it takes are worked out in full, all from one moment."""
         today = saved.today()
         with self._database.read() as conn:
             listed, stored, told = self._listed(conn, today)
-            held = self.portfolio.held_counts(conn) if self.portfolio else repository.holdings(conn)
-            page = choose(listed, held, repository.kept_sort(conn))
+            page = choose(listed, self._portfolio.held_counts(conn), repository.kept_sort(conn))
             shown = {one.entry.isin: stored[one.entry.isin] for one in page.rows}
             facts = {
                 isin: saved.with_moments(self._facts.of(isin, rows, today), moments)
@@ -271,11 +266,6 @@ class WatchlistService:
 
     def _empty_log(self) -> None:
         storing.attempt(self._database.empty_log)  # the entry is gone: a busy file is no failed Remove
-
-    def _with_portfolio(self) -> PortfolioService:
-        if self.portfolio is None:
-            raise NotFound(NOT_HELD)
-        return self.portfolio
 
     def _listed(self, conn: Connection, today: dt.date) -> tuple[list[Listed], Mapping[str, Rows], Mapping[str, News]]:
         """Every watched entry, with the stored rows it came from."""

@@ -1,17 +1,9 @@
 // traces: FEAT-033, FEAT-060, FEAT-070, FEAT-088, FEAT-095, FEAT-098
 // The journeys of Portfolio and Goals in the whole app with its own engine.
-// journeys_test.dart starts them as parts 8 to 11. The bond is bought by the
-// operation of the engine, because no page leads to Move to Portfolio yet.
+// journeys_test.dart starts them as parts 8 to 11. The bond gets into the
+// Portfolio as the owner does it: Details, Move to Portfolio, the old payouts.
 import 'dart:io';
-import 'dart:math';
 
-import 'package:app/core/network/api_client.dart';
-import 'package:app/core/utils/state.dart';
-import 'package:app/core/widgets/app_frame.dart';
-import 'package:app/features/watchlist/data/repositories/move_store.dart';
-import 'package:app/features/watchlist/data/repositories/watchlist_store.dart';
-import 'package:app/features/watchlist/domain/entities/bond_move.dart';
-import 'package:app/features/watchlist/domain/repositories/move_repository.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -105,44 +97,55 @@ Future<void> turn(WidgetTester tester, {required bool wide}) async {
   expect(tester.takeException(), isNull);
 }
 
-StateBox stateOf(WidgetTester tester) => StateScope.containerOf(
-  tester.element(find.byType(AppFrame).first),
-  listen: false,
+final moveButton = find.widgetWithText(FilledButton, 'Move to Portfolio');
+final payoutTicks = find.byWidgetPredicate(
+  (one) =>
+      one is Semantics &&
+      (one.properties.label?.startsWith('Received on ') ?? false),
 );
 
-/// Buys [third] 14 months ago with every old payout but the newest.
-Future<void> buy(WidgetTester tester) async {
-  final state = stateOf(tester);
-  final store = state.read(moveRepositoryProvider);
-  final bond = (await state.read(watchlistRepositoryProvider).bonds()).rows
-      .firstWhere((one) => one.isin == third);
-  final now = DateTime.now();
-  final on = DateTime.utc(now.year, now.month - 14);
-  final found = await store.oldPayouts(bond.id, boughtOn: on, quantity: 1);
-  expect(found.payouts.length, greaterThanOrEqualTo(2));
-  final goal = (await store.openGoals()).firstWhere(
-    (one) => one.name == newGoal,
-  );
-  final done = await store.move(
-    bond.id,
-    BondMove(
-      quantity: 1,
-      investedMinor: 9000000,
-      boughtOn: on,
-      brokerRef: 'Grip',
-      goalId: goal.id,
-      payouts: [
-        for (final one in found.payouts.take(found.payouts.length - 1))
-          PayoutAnswer(
-            one.month,
-            amountMinor: one.netMinor,
-            fit: (kind: PayoutKind.netInterest, tds: true),
-          ),
-      ],
+/// Types [day] into the calendar of the form.
+Future<void> chooseDay(WidgetTester tester, DateTime day) async {
+  await tapOn(
+    tester,
+    find.byWidgetPredicate(
+      (one) =>
+          one is Semantics &&
+          one.properties.label == 'Purchase Date' &&
+          (one.properties.button ?? false),
     ),
-    key: randomKey(Random.secure()),
   );
-  expect(done, isA<Moved>());
+  await tapOn(tester, find.byTooltip('Switch to input'));
+  await type(
+    tester,
+    find.descendant(
+      of: find.byType(DatePickerDialog),
+      matching: find.byType(EditableText),
+    ),
+    '${day.month}/${day.day}/${day.year}',
+  );
+  await tapText(tester, 'OK');
+  await until(tester, find.byType(DatePickerDialog), gone: true);
+}
+
+/// Moves [third], bought 14 months ago, with every old payout but the newest.
+Future<void> moveBond(WidgetTester tester) async {
+  await tapOn(tester, find.text(boughtBond).first);
+  await tapOn(tester, moveButton);
+  await see(tester, 'YOUR PURCHASE');
+  await type(tester, typing('Purchased Quantity'), '1');
+  await type(tester, typing('Invested Amount'), '90000');
+  await type(tester, typing('Demat / Broker Ref'), 'Grip');
+  await closeKeyboard(tester);
+  final now = DateTime.now();
+  await chooseDay(tester, DateTime.utc(now.year, now.month - 14));
+  await tapOn(tester, moveButton);
+  await see(tester, 'Did you get these payouts?');
+  expect(payoutTicks.evaluate().length, greaterThanOrEqualTo(2));
+  await tapOn(tester, payoutTicks.last);
+  await see(tester, 'Stays Due');
+  await tapOn(tester, saying('Move with '));
+  await see(tester, 'Moved to Portfolio');
 }
 
 /// Opens the page of [company] from the list of the bought bonds.
@@ -184,12 +187,24 @@ void portfolioAndGoals() {
     await see(tester, newGoal);
   });
 
+  testWidgets('FEAT033 TC63 a bond is moved to the Portfolio', (tester) async {
+    await openWatchlist(tester);
+    await moveBond(tester);
+    await see(tester, boughtBond);
+    await see(tester, 'Payout Details');
+    await openTab(tester, 'Watchlist');
+    await until(tester, find.text(boughtBond), gone: true);
+  });
+
   testWidgets('FEAT088 TC58 a bought bond, its page and its goal', (
     tester,
   ) async {
     await openWatchlist(tester);
-    await buy(tester);
     await openBought(tester, boughtBond);
+    await tapText(tester, 'Attach to goal…');
+    await tapOn(tester, find.text(newGoal).last);
+    await tapOn(tester, find.text('Link to goal').last);
+    await see(tester, 'Linked to goal');
     await see(tester, newGoal);
     await turn(tester, wide: true);
     expect(find.text('Sync this bond'), findsOne);

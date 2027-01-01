@@ -88,10 +88,6 @@ def watched_of(conn: sqlite3.Connection, isin: str) -> list[Entry]:
     return entries_of(conn.execute(WATCHED_OF, (isin,)))
 
 
-def holdings(conn: sqlite3.Connection) -> int:
-    return int(conn.execute("SELECT count(*) FROM holding").fetchone()[0])
-
-
 def kept_sort(conn: sqlite3.Connection) -> str:
     return str(conn.execute("SELECT watchlist_sort FROM app_settings").fetchone()[0])
 
