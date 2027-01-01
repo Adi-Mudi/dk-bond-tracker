@@ -2,8 +2,8 @@
  "id": "FEAT-060-be-build",
  "title": "FEAT-060 — be build checklist",
  "version": "0.1.0",
- "versionStage": "dev.3",
- "versionNote": "memory-of-the-engine-from-the-code",
+ "versionStage": "dev.4",
+ "versionNote": "generated-requests-and-query-plans",
  "status": "answered by Claude (records builder); no audit, no signature and no approval yet",
  "owner": "Claude (tech lead)",
  "date": "2027-01-01",
@@ -25,8 +25,8 @@
  "work_order_step": "10 (Engine)",
  "rule": "one row per point of the named subtabs, each with a reason; pass, partial (the issue that closes it, or adapted: the project decision it follows), pending (the later step, feature or issue that closes it) or n/a (why it does not apply); a point set once for the project points to the project's answer (AGENTS.md Feature sequence)",
  "counts": {
-  "pass": 170,
-  "partial": 80,
+  "pass": 174,
+  "partial": 76,
   "pending": 7,
   "n/a": 150
  },
@@ -1408,13 +1408,14 @@
    "subtab": "Data access & transactions",
    "id": "3.6",
    "title": "FETCH PLANS EXPLICIT",
-   "status": "partial",
+   "status": "pass",
    "evidence": [
     "apps/backend/src/features/goals/repository.py",
     "design/backend/data-access/query-index-map.json",
-    "tests/integration/test_p3_indexes.py"
+    "tests/integration/test_p3_indexes.py",
+    "apps/backend/tests/test_feat033_query_plans.py#only_what_a_page_shows_whole_is_read_whole"
    ],
-   "note": "GAP: what is read together is written in the SQL, but no test looks at the query plans of these new reads — Full testing step"
+   "note": "what is read together is written in the SQL; the test takes the real statements of each operation with 1,000 bought bonds and reads their plans"
   },
   {
    "subtab": "Data access & transactions",
@@ -1686,11 +1687,12 @@
    "subtab": "Data access & transactions",
    "id": "8.2",
    "title": "EXIT TICKS",
-   "status": "partial",
+   "status": "pass",
    "evidence": [
-    "docs/build/features/FEAT-060/be-build.json"
+    "docs/build/features/FEAT-060/be-build.json",
+    "apps/backend/tests/test_feat033_query_plans.py"
    ],
-   "note": "built; the query plans (3.6) are open — Full testing step"
+   "note": "data access is built; its last open point, the query plans, is tested"
   },
   {
    "subtab": "Auth & security",
@@ -3529,13 +3531,12 @@
    "subtab": "Testing & performance",
    "id": "4.1",
    "title": "CONTRACT TESTS PASS",
-   "status": "partial",
+   "status": "pass",
    "evidence": [
-    "apps/backend/tests/test_feat033_contract_answers.py",
-    "apps/backend/tests/test_feat060_goal_list_and_form.py",
-    "tests/contract/test_feat009_contract.py#BUILT"
+    "apps/backend/tests/test_feat242_generated_requests.py#TC109_every_operation_of_the_engine_is_asked",
+    "apps/backend/tests/test_feat033_contract_answers.py"
    ],
-   "note": "GAP: each answer in the tests is held against the contract, but generated requests do not know getGoals, createGoal, updateGoal — Full testing step"
+   "note": "each answer in the tests is held against the contract, and generated requests go to every operation of FEAT-060"
   },
   {
    "subtab": "Testing & performance",
@@ -3551,11 +3552,11 @@
    "subtab": "Testing & performance",
    "id": "4.3",
    "title": "FUZZ RUN",
-   "status": "partial",
+   "status": "pass",
    "evidence": [
-    "tests/contract/test_feat009_contract.py#--max-examples"
+    "apps/backend/tests/test_feat242_generated_requests.py#DKBT_REQUESTS"
    ],
-   "note": "GAP: 100 generated calls for two other operations, none for those of FEAT-060 — Full testing step"
+   "note": "100 generated calls for each operation of FEAT-060; a 5xx is red"
   },
   {
    "subtab": "Testing & performance",

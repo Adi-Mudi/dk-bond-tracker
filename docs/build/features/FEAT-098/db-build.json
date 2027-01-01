@@ -2,8 +2,8 @@
  "id": "FEAT-098-db-build",
  "title": "FEAT-098 — db build checklist",
  "version": "0.1.0",
- "versionStage": "dev.1",
- "versionNote": "first-answers-of-the-finished-slice",
+ "versionStage": "dev.2",
+ "versionNote": "generated-requests-and-query-plans",
  "status": "answered by Claude (records builder); no audit, no signature and no approval yet",
  "owner": "Claude (tech lead)",
  "date": "2027-01-01",
@@ -18,9 +18,9 @@
  "work_order_step": "9 (Plan)",
  "rule": "one row per point of the named subtabs, each with a reason; pass, partial (the issue that closes it, or adapted: the project decision it follows), pending (the later step, feature or issue that closes it) or n/a (why it does not apply); a point set once for the project points to the project's answer (AGENTS.md Feature sequence)",
  "counts": {
-  "pass": 64,
+  "pass": 65,
   "n/a": 81,
-  "partial": 24,
+  "partial": 23,
   "pending": 8
  },
  "items": [
@@ -1018,12 +1018,14 @@
    "subtab": "Build Rules",
    "id": "4.20",
    "title": "QUERY PLANS FOR NEW QUERIES",
-   "status": "partial",
+   "status": "pass",
    "evidence": [
     "apps/backend/tests/test_feat088_speed.py#test_FEAT098_TC35_100_payments_beside_1000_bonds",
-    "tests/integration/test_p3_indexes.py#test_payments_of_one_holding_use_business_key"
+    "tests/integration/test_p3_indexes.py#test_payments_of_one_holding_use_business_key",
+    "apps/backend/tests/test_feat033_query_plans.py#only_what_a_page_shows_whole_is_read_whole",
+    "apps/backend/tests/test_feat088_speed.py"
    ],
-   "note": "100 payments beside 1,000 bonds stay below 1 s and payments are found by their key; the plan of the new reads as they are written is not tested — Full testing step"
+   "note": "the plans of the real statements are tested with 1,000 bought bonds and 100 goals; a planted missing index is found; no table comes near 10,000 rows"
   },
   {
    "subtab": "Build Rules",
