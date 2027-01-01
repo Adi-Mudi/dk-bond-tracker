@@ -13,6 +13,8 @@ import '../../core/network/contract_engine.dart';
 
 final december = DateTime.utc(2026, 12);
 final isFault = throwsA(isA<PortfolioFault>());
+final isSaved = isA<PaymentSaved>();
+final isNotSaved = isA<PaymentNotSaved>();
 
 ReceivedEntry received({String? note}) => ReceivedEntry(
   type: PaymentType.netInterest,
@@ -220,6 +222,42 @@ void main() {
     expect(saved.note, isNull);
   });
 
+  test(
+    'FEAT098 TC67 the interest after TDS of every type, with and without TDS',
+    () async {
+      // amount, TDS, principal, as the engine keeps them; then the interest.
+      for (final (type, amount, tds, principal, left) in [
+        ('interestAfterTds', 72000, 8000, 0, 72000),
+        ('grossInterest', 80000, 0, 0, 80000),
+        ('interestPlusPrincipal', 5072000, 8000, 5000000, 72000),
+        ('interestPlusPrincipal', 5080000, 0, 5000000, 80000),
+        ('principalOnly', 5000000, 0, 5000000, 0),
+        ('maturityRedemption', 10072000, 8000, 10000000, 72000),
+        ('maturityRedemption', 10080000, 0, 10000000, 80000),
+        // Saved by the old app, without its principal (D-07).
+        ('maturityRedemption', 10072000, 8000, 0, 72000),
+      ]) {
+        engine.payments = [
+          savedRow('h1', '2026-11', {
+            'paymentType': type,
+            'amount': rupeesOf(amount),
+            'tdsApplied': tds > 0,
+            'tds': rupeesOf(tds),
+            'principal': rupeesOf(principal),
+            'interest': rupeesOf(amount + tds - principal),
+          }),
+        ];
+        final month = await store.payment('h1', DateTime.utc(2026, 11));
+        final saved = month.saved! as ReceivedPayment;
+        expect(saved.interestMinor, left, reason: '$type $amount');
+        expect(
+          (saved.amountMinor, saved.tdsMinor, saved.principalMinor),
+          (amount, tds, principal),
+        );
+      }
+    },
+  );
+
   test('FEAT098 TC4 a month without a payout', () async {
     final month = await store.payment('h1', DateTime.utc(2026, 7));
     expect(month.planned, isNull);
@@ -230,7 +268,7 @@ void main() {
 
   test('FEAT098 TC17 a payment is sent as the contract wants it', () async {
     final key = store.newKey();
-    expect(await store.save('h1', december, received(), key: key), isTrue);
+    expect(await store.save('h1', december, received(), key: key), isSaved);
     expect(engine.bodyOf('createPayment'), {
       'month': '2026-12',
       'amount': {'amountMinor': 72000, 'currency': 'INR'},
@@ -249,7 +287,7 @@ void main() {
         received(note: 'from the bank'),
         key: store.newKey(),
       ),
-      isTrue,
+      isSaved,
     );
     expect(engine.bodyOf('createPayment')['note'], 'from the bank');
   });
@@ -263,7 +301,7 @@ void main() {
     );
     expect(
       await store.save('h1', december, ExitEntry(exit), key: store.newKey()),
-      isTrue,
+      isSaved,
     );
     expect(engine.bodyOf('createPayment'), {
       'month': '2026-12',
@@ -285,7 +323,7 @@ void main() {
     const entry = NotForMeEntry();
     expect(
       await store.save('h1', december, entry, key: store.newKey()),
-      isTrue,
+      isSaved,
     );
     expect(engine.bodyOf('createPayment'), {
       'month': '2026-12',
@@ -311,7 +349,7 @@ void main() {
           );
           expect(
             await store.save('h1', december, entry, key: '$type$remark'),
-            isTrue,
+            isSaved,
           );
           final saved = (await store.payment('h1', december)).saved!;
           expect((saved as ReceivedPayment).type, type);
@@ -328,7 +366,10 @@ void main() {
             remark: 'x',
           ),
         );
-        expect(await store.save('h1', december, entry, key: '$reason'), isTrue);
+        expect(
+          await store.save('h1', december, entry, key: '$reason'),
+          isSaved,
+        );
         final saved = (await store.payment('h1', december)).saved!;
         expect((saved as EarlyExit).reason, reason);
       }
@@ -339,11 +380,62 @@ void main() {
     final key = store.newKey();
     // The engine stores the payment; its answer gets lost.
     engine.next['createPayment'] = [refuse(500, 'internalError')];
-    expect(await store.save('h1', december, received(), key: key), isFalse);
-    expect(await store.save('h1', december, received(), key: key), isTrue);
-    expect(await store.save('h1', december, received(), key: key), isTrue);
+    expect(await store.save('h1', december, received(), key: key), isNotSaved);
+    expect(await store.save('h1', december, received(), key: key), isSaved);
+    expect(await store.save('h1', december, received(), key: key), isSaved);
     expect(engine.keysOf('createPayment').toSet(), {key});
     expect(engine.payments, hasLength(5));
+  });
+
+  test('FEAT098 TC70 a refusal names its box and its reason', () async {
+    const words = {
+      'is missing': Refusal.missing,
+      'is above 0': Refusal.notAboveZero,
+      'is too high': Refusal.tooLarge,
+      'is not after today': Refusal.inFuture,
+      'is not before the day of the purchase': Refusal.beforePurchase,
+      'is before a payment that is saved already': Refusal.beforeSavedPayment,
+      'fits only when more than the interest came': Refusal.noPrincipal,
+      'is less than the interest of this payout': Refusal.belowInterest,
+      'is less than the principal of this bond': Refusal.belowPrincipal,
+      'is more than the principal of this bond': Refusal.abovePrincipal,
+      'is a maturity redemption: the full principal came with the last payout':
+          Refusal.onlyMaturity,
+      'is a sentence of a later engine': Refusal.other,
+    };
+    const fields = {
+      '/amount': PayField.amount,
+      '/paymentType': PayField.type,
+      '/creditDate': PayField.creditedOn,
+      '/remarksChip': PayField.remark,
+      '/note': PayField.note,
+      '/exitDate': PayField.exitOn,
+      '/liquidationProceeds': PayField.proceeds,
+      '/exitReasonChip': PayField.reason,
+      '/exitRemark': PayField.exitRemark,
+    };
+    Future<Map<PayField, Refusal>> told(String field, String message) async {
+      engine.next['createPayment'] = [
+        refuse(422, 'validationError', field: field, message: message),
+      ];
+      final answer = await store.save(
+        'h1',
+        december,
+        received(),
+        key: store.newKey(),
+      );
+      return (answer as PaymentNotSaved).refused;
+    }
+
+    for (final MapEntry(key: field, value: box) in fields.entries) {
+      expect(await told(field, 'is missing'), {box: Refusal.missing});
+    }
+    for (final MapEntry(key: message, value: why) in words.entries) {
+      expect(await told('/exitDate', message), {PayField.exitOn: why});
+    }
+    for (final field in ['/month', '/notForMe', '/tds']) {
+      expect(await told(field, 'is missing'), isEmpty, reason: field);
+    }
   });
 
   test('FEAT098 TC36 every refusal of a save is told, never thrown', () async {
@@ -359,7 +451,7 @@ void main() {
       engine.next['createPayment'] = [turn];
       expect(
         await store.save('h1', december, received(), key: store.newKey()),
-        isFalse,
+        isNotSaved,
       );
     }
     expect(engine.payments, hasLength(4));

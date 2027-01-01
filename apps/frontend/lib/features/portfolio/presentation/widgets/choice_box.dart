@@ -93,6 +93,8 @@ class ChoiceBox<T> extends StatelessWidget {
     required this.onChosen,
     this.chosen,
     this.isShort = false,
+    this.isWrong = false,
+    this.focus,
     super.key,
   });
 
@@ -104,6 +106,8 @@ class ChoiceBox<T> extends StatelessWidget {
   final T? chosen;
   final ValueChanged<T> onChosen;
   final bool isShort;
+  final bool isWrong;
+  final FocusNode? focus;
 
   @override
   Widget build(BuildContext context) {
@@ -134,6 +138,8 @@ class ChoiceBox<T> extends StatelessWidget {
         text,
         name: name,
         isShort: isShort,
+        isWrong: isWrong,
+        focus: focus,
         onTap: () => menu.isOpen ? menu.close() : menu.open(),
       ),
     );

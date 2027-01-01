@@ -5,6 +5,7 @@ import 'package:app/core/network/api_client.dart';
 import 'package:app/core/network/generated/engine_api.dart' as engine;
 import 'package:app/core/utils/engine_days.dart';
 import 'package:app/core/utils/state.dart';
+import 'package:app/features/portfolio/data/repositories/payment_refusals.dart';
 import 'package:app/features/portfolio/data/repositories/portfolio_words.dart';
 import 'package:app/features/portfolio/domain/entities/bond_page.dart';
 import 'package:app/features/portfolio/domain/entities/cashflow.dart';
@@ -109,18 +110,23 @@ class PortfolioStore implements PortfolioRepository {
   String newKey() => randomKey(Random.secure());
 
   @override
-  Future<bool> save(
+  Future<SaveOutcome> save(
     String bondId,
     DateTime month,
     PaymentEntry entry, {
     required String key,
-  }) => _store(
-    () => _api.createPayment(
-      bondId: bondId,
-      body: paymentBody(month, entry),
-      idempotencyKey: key,
-    ),
-  );
+  }) async {
+    try {
+      await _api.createPayment(
+        bondId: bondId,
+        body: paymentBody(month, entry),
+        idempotencyKey: key,
+      );
+      return const PaymentSaved();
+    } on ApiFailure catch (failure) {
+      return PaymentNotSaved(refusedFields(failure.problem));
+    }
+  }
 
   @override
   Future<bool> linkGoal(String bondId, String goalId, {required String key}) =>

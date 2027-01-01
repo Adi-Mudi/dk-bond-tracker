@@ -5,39 +5,45 @@ import 'package:app/features/portfolio/presentation/widgets/look.dart';
 import 'package:app/features/portfolio/presentation/widgets/payment_words.dart';
 import 'package:app/l10n/app_localizations.dart';
 
-/// What has to be filled in, in the order of the form.
-enum PayField {
-  amount,
-  creditedOn,
-  remark,
-  exitOn,
-  proceeds,
-  reason,
-  exitRemark;
-
-  static const days = {creditedOn, exitOn};
-}
-
 /// What is missing or wrong in the form.
 class PaymentCheck {
-  const PaymentCheck(this.words, this.month, this.draft, {required this.today});
+  const PaymentCheck(
+    this.words,
+    this.month,
+    this.draft, {
+    required this.today,
+    required this.money,
+    this.refused = const {},
+  });
 
   final AppLocalizations words;
   final PaymentMonth month;
   final PaymentDraft draft;
   final DateTime today;
+  final Money money;
+
+  /// What the engine refused at the last save.
+  final Map<PayField, Refusal> refused;
 
   List<PayField> get wanted => draft.isExit
       ? const [
+          PayField.type,
           PayField.exitOn,
           PayField.proceeds,
           PayField.reason,
           PayField.exitRemark,
         ]
-      : const [PayField.amount, PayField.creditedOn, PayField.remark];
+      : const [
+          PayField.amount,
+          PayField.type,
+          PayField.creditedOn,
+          PayField.remark,
+          PayField.note,
+        ];
 
   bool isEmpty(PayField field) => switch (field) {
     PayField.amount => draft.amount.trim().isEmpty,
+    PayField.type || PayField.note => false,
     PayField.creditedOn => draft.creditedOn == null,
     PayField.remark => draft.remark == null,
     PayField.exitOn => draft.exitOn == null,
@@ -73,19 +79,57 @@ class PaymentCheck {
 
   String nameOf(PayField field) => switch (field) {
     PayField.amount => words.portfolioAmountInBank,
+    PayField.type => words.portfolioPaymentType,
     PayField.creditedOn => words.portfolioCreditDate,
     PayField.remark => words.portfolioRemarks,
+    PayField.note => words.portfolioNote,
     PayField.exitOn => words.portfolioExitDate,
     PayField.proceeds => words.portfolioProceeds,
     PayField.reason => words.portfolioExitReason,
     PayField.exitRemark => words.portfolioExitRemark,
   };
 
-  bool get isRight => open.isEmpty;
+  /// The reason of the engine, in the words of the app.
+  String? refusal(PayField field) => switch (refused[field]) {
+    null => null,
+    Refusal.missing => words.needed,
+    Refusal.notAboveZero => words.portfolioNotAboveZero(_short(field)),
+    Refusal.tooLarge => words.portfolioTooLarge(_short(field)),
+    Refusal.inFuture => words.portfolioInFuture(nameOf(field)),
+    Refusal.beforePurchase => words.portfolioBeforePurchase(
+      nameOf(field),
+      plainDay(month.purchasedOn),
+    ),
+    Refusal.beforeSavedPayment => words.portfolioBeforeSaved(nameOf(field)),
+    Refusal.noPrincipal => words.portfolioNoPrincipalIn,
+    Refusal.belowInterest => words.portfolioBelowInterest(
+      money(switch (month.planned) {
+        final planned? when draft.tds => planned.netMinor,
+        final planned? => planned.grossMinor,
+        null => 0,
+      }),
+    ),
+    Refusal.belowPrincipal => words.portfolioBelowPrincipal(
+      money(month.principalMinor),
+    ),
+    Refusal.abovePrincipal => words.portfolioTooHigh(
+      money(month.principalMinor),
+    ),
+    Refusal.onlyMaturity => words.portfolioOnlyMaturity,
+    Refusal.other => words.portfolioDoesNotFit(nameOf(field)),
+  };
+
+  String _short(PayField field) =>
+      field == PayField.amount ? words.portfolioAmount : nameOf(field);
+
+  /// Nothing is missing or wrong, as far as the app can see.
+  bool get isRight => !wanted.any(_isWrong);
+
+  bool _isWrong(PayField field) => isEmpty(field) || mistake(field) != null;
 
   /// In the order of the form.
   List<PayField> get open => [
     for (final field in wanted)
-      if (isEmpty(field) || mistake(field) != null) field,
+      if (_isWrong(field) || refused.containsKey(field)) field,
   ];
 }

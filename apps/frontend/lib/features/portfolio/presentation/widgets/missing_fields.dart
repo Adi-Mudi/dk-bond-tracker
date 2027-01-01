@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'package:app/core/theme/app_theme.dart';
+import 'package:app/features/portfolio/domain/entities/payment.dart';
 import 'package:app/features/portfolio/presentation/widgets/look.dart';
 import 'package:app/features/portfolio/presentation/widgets/notices.dart';
 import 'package:app/features/portfolio/presentation/widgets/payment_check.dart';

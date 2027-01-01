@@ -1,5 +1,8 @@
 enum AmountProblem { notNumber, notAboveZero, tooManyDecimals, tooLarge }
 
+/// ₹ 1,00,00,00,000, the highest amount of one payment (FEAT-098).
+const _highest = 100000000000;
+
 final _signs = RegExp(r'[,\s₹]');
 final _number = RegExp(r'^-?\d*\.?\d*$');
 final _digit = RegExp(r'\d');
@@ -22,7 +25,10 @@ final _digit = RegExp(r'\d');
   if (paise.length > 2) return wrong(AmountProblem.tooManyDecimals);
   final digits = whole.replaceFirst(RegExp('^0+'), '');
   if (digits.length > 12) return wrong(AmountProblem.tooLarge);
-  return (minor: int.parse('0$digits${paise.padRight(2, '0')}'), problem: null);
+  final minor = int.parse('0$digits${paise.padRight(2, '0')}');
+  return minor > _highest
+      ? wrong(AmountProblem.tooLarge)
+      : (minor: minor, problem: null);
 }
 
 enum DayProblem { inFuture, beforePurchase }

@@ -9,6 +9,7 @@ import 'package:app/core/widgets/jump_to.dart';
 import 'package:app/core/widgets/toast.dart';
 import 'package:app/features/portfolio/data/repositories/portfolio_store.dart';
 import 'package:app/features/portfolio/domain/entities/payment.dart';
+import 'package:app/features/portfolio/domain/repositories/portfolio_repository.dart';
 import 'package:app/features/portfolio/domain/usecases/payment_parts.dart';
 import 'package:app/features/portfolio/presentation/state/payment_draft.dart';
 import 'package:app/features/portfolio/presentation/state/portfolio_data.dart';
@@ -51,7 +52,6 @@ enum _Failed { save, notForMe }
 
 class _PaymentFormState extends ReadingState<PaymentForm> {
   final _focus = {for (final field in PayField.values) field: FocusNode()};
-  final _noteFocus = FocusNode();
   final _places = {for (final field in PayField.values) field: GlobalKey()};
 
   /// Amounts the cursor has left: a mistake in them is told now.
@@ -60,6 +60,9 @@ class _PaymentFormState extends ReadingState<PaymentForm> {
   /// Save was tapped once: what is missing is marked.
   bool _tried = false;
   _Failed? _failed;
+
+  /// What the engine refused; a new value takes it away.
+  Map<PayField, Refusal> _refused = const {};
   late final _notForMeKey = ref.read(portfolioRepositoryProvider).newKey();
 
   PaymentMonth get _month => widget.month;
@@ -80,20 +83,37 @@ class _PaymentFormState extends ReadingState<PaymentForm> {
 
   @override
   void dispose() {
-    for (final focus in [..._focus.values, _noteFocus]) {
+    for (final focus in _focus.values) {
       focus.dispose();
     }
     super.dispose();
   }
 
-  PaymentCheck get _check =>
-      PaymentCheck(_words, _month, _draft, today: ref.read(todayProvider)());
+  PaymentCheck get _check => PaymentCheck(
+    _words,
+    _month,
+    _draft,
+    today: ref.read(todayProvider)(),
+    money: widget.money,
+    refused: _refused,
+  );
+
+  void _change(PaymentDraft next) {
+    final now = _draft;
+    setState(() {
+      _refused = {
+        for (final MapEntry(:key, :value) in _refused.entries)
+          if (next.valueOf(key) == now.valueOf(key)) key: value,
+      };
+    });
+    widget.onChanged(next);
+  }
 
   String? _errorOf(PayField field) => _check.isEmpty(field)
       ? (_tried ? _words.needed : null)
       : _tried || _left.contains(field) || PayField.days.contains(field)
-      ? _check.mistake(field)
-      : null;
+      ? _check.mistake(field) ?? _check.refusal(field)
+      : _check.refusal(field);
 
   void _jump(PayField field) {
     final place = _places[field]!.currentContext;
@@ -124,6 +144,7 @@ class _PaymentFormState extends ReadingState<PaymentForm> {
     setState(() {
       _tried = true;
       _failed = null;
+      _refused = const {};
     });
     if (!isRight) return widget.onTop();
     if (!_draft.isExit && _split?.problem != null) {
@@ -148,14 +169,34 @@ class _PaymentFormState extends ReadingState<PaymentForm> {
       ),
       yes: _words.portfolioSavePayment,
       busy: _words.portfolioSaving,
-      onYes: () => store.save(_month.bondId, _month.month, entry, key: key),
+      onYes: () => _send(entry, key),
     );
     if (mounted) _after(done, _Failed.save, _words.portfolioPaymentSaved);
   }
 
+  /// True when the payment is stored.
+  Future<bool> _send(PaymentEntry entry, String key) async {
+    final store = ref.read(portfolioRepositoryProvider);
+    final answer = await store.save(
+      _month.bondId,
+      _month.month,
+      entry,
+      key: key,
+    );
+    _refused = switch (answer) {
+      PaymentSaved() => const {},
+      // Only a box of the open form can show its reason.
+      PaymentNotSaved(:final refused) when entry is! NotForMeEntry => {
+        for (final MapEntry(:key, :value) in refused.entries)
+          if (_check.wanted.contains(key)) key: value,
+      },
+      PaymentNotSaved() => const {},
+    };
+    return answer is PaymentSaved;
+  }
+
   Future<void> _notForMe() async {
     setState(() => _failed = null);
-    final store = ref.read(portfolioRepositoryProvider);
     final done = await askFirst(
       context,
       title: Text(
@@ -165,12 +206,7 @@ class _PaymentFormState extends ReadingState<PaymentForm> {
       texts: [_words.portfolioNotForMeHelp],
       yes: _words.portfolioNotForMeYes,
       busy: _words.portfolioSaving,
-      onYes: () => store.save(
-        _month.bondId,
-        _month.month,
-        const NotForMeEntry(),
-        key: _notForMeKey,
-      ),
+      onYes: () => _send(const NotForMeEntry(), _notForMeKey),
     );
     if (mounted) _after(done, _Failed.notForMe, _words.portfolioNotForMeSaved);
   }
@@ -179,9 +215,11 @@ class _PaymentFormState extends ReadingState<PaymentForm> {
   void _after(bool? done, _Failed failed, String told) {
     if (done == null) return;
     if (!done) {
-      setState(() => _failed = failed);
-      // Another window can have stored this month; then the sheet shows it.
-      ref.invalidate(paymentProvider(_place));
+      // A refused value has its reason at its box.
+      setState(() => _failed = _refused.isEmpty ? failed : null);
+      // It can be stored all the same: then its answer was lost, or another
+      // window was first. Every page reads it again.
+      reloadPortfolio(ref);
       return widget.onTop();
     }
     ref.read(paymentDraftsProvider.notifier).drop(_place);
@@ -220,18 +258,22 @@ class _PaymentFormState extends ReadingState<PaymentForm> {
             places: _places,
             focus: _focus,
             errorOf: _errorOf,
-            onChanged: widget.onChanged,
+            onChanged: _change,
           ),
         ),
         const SizedBox(height: 14),
         if (!_draft.isExit) ...[
           AppCard(
             band: CardBand(_words.portfolioNoteBand, tag: _words.optional),
-            child: LongField(
-              _words.portfolioNote,
-              _draft.note,
-              _noteFocus,
-              (text) => widget.onChanged(_draft.copyWith(note: text)),
+            child: KeyedSubtree(
+              key: _places[PayField.note],
+              child: LongField(
+                _words.portfolioNote,
+                _draft.note,
+                _focus[PayField.note]!,
+                (text) => _change(_draft.copyWith(note: text)),
+                error: _errorOf(PayField.note),
+              ),
             ),
           ),
           const SizedBox(height: 14),

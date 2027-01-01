@@ -28,6 +28,24 @@ class RefreshFailed extends RefreshOutcome {
   const RefreshFailed();
 }
 
+sealed class SaveOutcome {
+  const SaveOutcome();
+}
+
+class PaymentSaved extends SaveOutcome {
+  const PaymentSaved();
+}
+
+/// Refused, or nobody knows: the answer can be lost after the payment was
+/// stored.
+class PaymentNotSaved extends SaveOutcome {
+  const PaymentNotSaved([this.refused = const {}]);
+
+  /// What the engine says about the values of the form; empty for every other
+  /// reason.
+  final Map<PayField, Refusal> refused;
+}
+
 /// The bonds the owner bought, with their payouts. Every number comes from
 /// here; the pages only add up what they show.
 abstract interface class PortfolioRepository {
@@ -45,13 +63,15 @@ abstract interface class PortfolioRepository {
   /// The name of one form; a repeat with the same name stores nothing twice.
   String newKey();
 
-  /// The calls that store give true when it is stored, and never throw.
-  Future<bool> save(
+  /// The calls that store never throw.
+  Future<SaveOutcome> save(
     String bondId,
     DateTime month,
     PaymentEntry entry, {
     required String key,
   });
+
+  /// True when it is stored.
   Future<bool> linkGoal(String bondId, String goalId, {required String key});
 
   /// Asks the websites for the facts of this bond.

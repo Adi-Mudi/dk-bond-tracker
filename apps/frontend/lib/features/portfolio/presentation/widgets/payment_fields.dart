@@ -143,17 +143,24 @@ class PaymentFields extends StatelessWidget {
       ),
       _ => _words.paymentType(type),
     };
-    return FieldFrame(
-      _words.portfolioPaymentType,
-      beside: pill,
-      child: ChoiceBox(
-        name: _words.portfolioPaymentType,
-        text: nameOf(_draft.type),
-        chosen: _draft.type,
-        choices: [
-          for (final type in offeredTypes(minor, _month)) (type, nameOf(type)),
-        ],
-        onChosen: (type) => onChanged(_draft.withType(type)),
+    return KeyedSubtree(
+      key: places[PayField.type],
+      child: FieldFrame(
+        _words.portfolioPaymentType,
+        beside: pill,
+        error: errorOf(PayField.type),
+        child: ChoiceBox(
+          name: _words.portfolioPaymentType,
+          focus: focus[PayField.type],
+          isWrong: errorOf(PayField.type) != null,
+          text: nameOf(_draft.type),
+          chosen: _draft.type,
+          choices: [
+            for (final type in offeredTypes(minor, _month))
+              (type, nameOf(type)),
+          ],
+          onChosen: (type) => onChanged(_draft.withType(type)),
+        ),
       ),
     );
   }

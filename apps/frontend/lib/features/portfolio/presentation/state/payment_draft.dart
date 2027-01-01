@@ -24,7 +24,7 @@ class PaymentDraft {
   });
 
   factory PaymentDraft.of(PaymentMonth month) => PaymentDraft(
-    type: (month.planned?.principalMinor ?? 0) > 0
+    type: (month.planned?.principalMinor ?? 0) > 0 && !month.isEndedElsewhere
         ? PaymentType.maturity
         : PaymentType.netInterest,
     creditedOn: month.isDue ? month.planned?.day : null,
@@ -93,6 +93,27 @@ class PaymentDraft {
     final match = matchType(minor, month);
     return next.copyWith(type: match.type, tds: match.tds, isOwnChoice: false);
   }
+
+  /// A final type chosen before the bond got its final payment goes away.
+  PaymentDraft fitting(PaymentMonth month) {
+    if (!type.isFinal || !month.isEndedElsewhere) return this;
+    return copyWith(
+      type: PaymentType.netInterest,
+      isOwnChoice: false,
+    ).withAmount(amount, month);
+  }
+
+  /// What a refusal of [field] was about; another value takes it away.
+  Object? valueOf(PayField field) => switch (field) {
+    PayField.amount || PayField.type => (amount, type, tds),
+    PayField.creditedOn => creditedOn,
+    PayField.remark => remark,
+    PayField.note => note,
+    PayField.exitOn => exitOn,
+    PayField.proceeds => proceeds,
+    PayField.reason => exitReason,
+    PayField.exitRemark => exitRemark,
+  };
 
   PaymentDraft withType(PaymentType chosen) => copyWith(
     type: chosen,

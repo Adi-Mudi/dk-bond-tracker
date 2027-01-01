@@ -140,8 +140,8 @@ Json savedRow(String bond, String month, [Json more = const {}]) => {
   'cycleNumber': 1,
   'scheduledGross': rupeesOf(80000),
   'expectedNet': rupeesOf(72000),
-  'interest': rupeesOf(72000),
-  'principal': null,
+  'interest': rupeesOf(80000),
+  'principal': rupeesOf(0),
   'tds': rupeesOf(8000),
   'creditDate': '$month-15',
   'remarksChip': 'onTime',
@@ -194,6 +194,7 @@ Turn refuse(
   int status,
   String code, {
   String? field,
+  String message = 'This value does not fit.',
   Map<String, String> headers = const {},
 }) => (_) {
   final body = {
@@ -203,7 +204,7 @@ Turn refuse(
     'correlationId': 'c-1',
     if (field != null)
       'errors': [
-        {'field': field, 'message': 'This value does not fit.'},
+        {'field': field, 'message': message},
       ],
   };
   _mustFit('problem', body);

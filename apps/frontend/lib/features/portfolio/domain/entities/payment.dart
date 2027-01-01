@@ -6,12 +6,48 @@ enum PaymentType {
   interestAndPrincipal,
   principal,
   maturity,
-  earlyExit,
+  earlyExit;
+
+  /// After it the bond is finished.
+  bool get isFinal => this == maturity || this == earlyExit;
 }
 
 enum Remark { onTime, lateBankHoliday, lateOther, tdsAdjusted, other }
 
 enum ExitReason { marketSale, issuerCall, putExercised, other }
+
+/// What the owner fills in, in the order of the form.
+enum PayField {
+  amount,
+  type,
+  creditedOn,
+  remark,
+  note,
+  exitOn,
+  proceeds,
+  reason,
+  exitRemark;
+
+  static const days = {creditedOn, exitOn};
+}
+
+/// Why the engine does not take the value of a field.
+enum Refusal {
+  missing,
+  notAboveZero,
+  tooLarge,
+  inFuture,
+  beforePurchase,
+  beforeSavedPayment,
+  noPrincipal,
+  belowInterest,
+  belowPrincipal,
+  abovePrincipal,
+  onlyMaturity,
+
+  /// A reason the app has no words for.
+  other,
+}
 
 /// A payout as it was planned, in paise.
 class PlannedPayout {
@@ -123,6 +159,15 @@ class PaymentMonth {
 
   /// A maturity or an early exit is saved.
   final bool isFinished;
+
+  /// The bond has its final payment, and it is not the one of this month: no
+  /// other payment can end it again.
+  bool get isEndedElsewhere =>
+      isFinished &&
+      switch (saved) {
+        EarlyExit() || ReceivedPayment(type: PaymentType.maturity) => false,
+        _ => true,
+      };
 
   /// The next open payout after this month.
   final PlannedPayout? next;

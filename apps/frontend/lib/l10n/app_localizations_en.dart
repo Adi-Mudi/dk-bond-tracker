@@ -2895,6 +2895,20 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String portfolioBeforeSaved(String name) {
+    return '$name: a later payment is saved already. Choose a later day.';
+  }
+
+  @override
+  String get portfolioOnlyMaturity =>
+      'The full principal came with the last payout. Choose \"Maturity redemption\".';
+
+  @override
+  String portfolioDoesNotFit(String name) {
+    return '$name: this value does not fit. Check it.';
+  }
+
+  @override
   String get portfolioSavePayment => 'Save payment';
 
   @override

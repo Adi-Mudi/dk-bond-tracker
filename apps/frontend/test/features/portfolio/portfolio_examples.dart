@@ -530,6 +530,12 @@ class FakePortfolio implements PortfolioRepository {
   /// The next writings fail while this is true.
   bool full = false;
 
+  /// The next writings are stored, but their answer is lost.
+  bool lost = false;
+
+  /// What the engine refuses in the next writings.
+  Map<PayField, Refusal> refused = {};
+
   /// A reading or a writing waits for it.
   Completer<void>? wait;
   RefreshOutcome refreshed = const Refreshed(changed: false);
@@ -727,7 +733,7 @@ class FakePortfolio implements PortfolioRepository {
   String newKey() => 'key-${++_keys}';
 
   @override
-  Future<bool> save(
+  Future<SaveOutcome> save(
     String bondId,
     DateTime month,
     PaymentEntry entry, {
@@ -735,14 +741,14 @@ class FakePortfolio implements PortfolioRepository {
   }) async {
     sent.add((bondId, month, entry, key));
     await wait?.future;
-    if (full) return false;
+    if (full || refused.isNotEmpty) return PaymentNotSaved(refused);
     final bond = one(bondId);
     bond.saved[month] = switch (entry) {
       NotForMeEntry() => const NotForMe(),
       ExitEntry(:final exit) => exit,
       ReceivedEntry() => _received(entry, await payment(bondId, month)),
     };
-    return true;
+    return lost ? const PaymentNotSaved() : const PaymentSaved();
   }
 
   ReceivedPayment _received(ReceivedEntry entry, PaymentMonth month) {

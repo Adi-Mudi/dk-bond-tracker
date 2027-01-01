@@ -133,7 +133,9 @@ class _PaymentSheetState extends ReadingState<PaymentSheet> {
   Widget _month(AppLocalizations words, PaymentMonth month) {
     final money = Money.watch(ref);
     final draft =
-        ref.watch(paymentDraftsProvider.select((all) => all[_place])) ??
+        ref
+            .watch(paymentDraftsProvider.select((all) => all[_place]))
+            ?.fitting(month) ??
         PaymentDraft.of(month);
     final name = monthWords(month.month);
     final planned = month.planned;
@@ -170,7 +172,7 @@ class _PaymentSheetState extends ReadingState<PaymentSheet> {
             _toTop();
           },
         ),
-        _endedEarly(words, draft),
+        if (!month.isFinished) _endedEarly(words, draft),
         LinkButton(words.close, onTap: () => Navigator.pop(context)),
       ]);
     }

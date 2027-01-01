@@ -4510,6 +4510,24 @@ abstract class AppLocalizations {
   /// **'{name}: enter {day}, the day of your purchase, or a later day.'**
   String portfolioBeforePurchase(String name, String day);
 
+  /// The exit day lies before a saved payment
+  ///
+  /// In en, this message translates to:
+  /// **'{name}: a later payment is saved already. Choose a later day.'**
+  String portfolioBeforeSaved(String name);
+
+  /// Another payment type would leave the bond open
+  ///
+  /// In en, this message translates to:
+  /// **'The full principal came with the last payout. Choose \"Maturity redemption\".'**
+  String get portfolioOnlyMaturity;
+
+  /// The engine refused a value, and the app has no words for the reason
+  ///
+  /// In en, this message translates to:
+  /// **'{name}: this value does not fit. Check it.'**
+  String portfolioDoesNotFit(String name);
+
   /// Portfolio. Payment sheet: button
   ///
   /// In en, this message translates to:

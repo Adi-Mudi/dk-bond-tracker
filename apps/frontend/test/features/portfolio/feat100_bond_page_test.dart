@@ -12,7 +12,7 @@ import 'portfolio_page.dart';
 void expectRow(String name, String value) {
   final row = find
       .ancestor(of: find.text(name), matching: find.byType(MergeSemantics))
-      .first;
+      .last;
   expect(
     find.descendant(of: row, matching: find.text(value)),
     findsOneWidget,

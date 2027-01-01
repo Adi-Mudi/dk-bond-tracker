@@ -21,6 +21,8 @@ void main() {
       ('₹ 0.05', 5),
       ('.5', 50),
       ('007', 700),
+      ('1,00,00,00,000', 100000000000),
+      ('0001,00,00,00,000.00', 100000000000),
       ('', null),
     ]) {
       test('FEAT098 TC21 "$typed" is $minor paise', () {
@@ -36,6 +38,8 @@ void main() {
       ('0.000', AmountProblem.notAboveZero),
       ('-5', AmountProblem.notAboveZero),
       ('1.505', AmountProblem.tooManyDecimals),
+      ('1,00,00,00,000.01', AmountProblem.tooLarge),
+      ('1,00,00,00,001', AmountProblem.tooLarge),
       ('9999999999999', AmountProblem.tooLarge),
     ]) {
       test('FEAT098 TC21 "$typed" is refused: ${problem.name}', () {
@@ -141,6 +145,66 @@ void main() {
       });
     },
   );
+
+  test('FEAT098 TC68 a finished bond takes no second final payment', () async {
+    PaymentMonth finished(PaymentMonth of, {SavedPayment? saved}) =>
+        PaymentMonth(
+          bondId: of.bondId,
+          company: of.company,
+          isin: of.isin,
+          month: of.month,
+          purchasedOn: of.purchasedOn,
+          principalMinor: of.principalMinor,
+          planned: of.planned,
+          saved: saved,
+          isDue: true,
+          isFinished: true,
+        );
+    const others = [
+      PaymentType.netInterest,
+      PaymentType.grossInterest,
+      PaymentType.interestAndPrincipal,
+      PaymentType.principal,
+    ];
+    ReceivedPayment paid(PaymentType type) => ReceivedPayment(
+      type: type,
+      amountMinor: 72000,
+      interestMinor: 72000,
+      tdsMinor: 8000,
+      principalMinor: 0,
+      creditedOn: DateTime.utc(2026, 12, 15),
+      remark: Remark.onTime,
+    );
+    for (final minor in [null, 72000, 4999999, 5000000, 5094500]) {
+      for (final saved in [null, paid(PaymentType.netInterest)]) {
+        expect(offeredTypes(minor, finished(december, saved: saved)), others);
+        expect(offeredTypes(minor, finished(last, saved: saved)), others);
+      }
+    }
+    for (final minor in [1, 72000, 5000000, 5094500, 5105000, 9000000]) {
+      for (final month in [december, last]) {
+        expect(others, contains(matchType(minor, finished(month)).type));
+      }
+    }
+    // The final payment itself keeps its type.
+    for (final own in [
+      paid(PaymentType.maturity),
+      EarlyExit(
+        on: DateTime.utc(2026, 12, 15),
+        proceedsMinor: 1,
+        reason: ExitReason.other,
+        remark: 'x',
+      ),
+    ]) {
+      expect(
+        offeredTypes(null, finished(last, saved: own)),
+        PaymentType.values,
+      );
+      expect(offeredTypes(5094500, finished(last, saved: own)), [
+        PaymentType.maturity,
+      ]);
+    }
+  });
 
   group('FEAT098 TC9 FEAT109 the parts', () {
     PaymentSplit parts(

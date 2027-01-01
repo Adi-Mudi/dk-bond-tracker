@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:app/core/network/api_client.dart' show Sent;
 import 'package:app/core/network/generated/engine_api.dart' as engine;
 import 'package:app/core/utils/engine_days.dart';
@@ -266,7 +268,7 @@ PaymentMonth paymentMonth(
     cycle: _cycle(bond.payoutCycle),
     endsOn: bond.noEndDate ? null : dayOrNull(bond.maturityDate),
     planned: _planned(line),
-    saved: saved == null ? null : _saved(saved),
+    saved: saved == null ? null : _saved(saved, bond),
     isDue: due.any((one) => one.month == name),
     isFinished: payments.any(
       (one) =>
@@ -309,7 +311,20 @@ const _reasons = {
 K? _back<K, V>(Map<K, V> words, V? word) =>
     words.entries.where((one) => one.value == word).firstOrNull?.key;
 
-SavedPayment _saved(engine.Payment row) {
+/// What is left of the amount without the principal, as on the page; the
+/// interest of the engine is before TDS. The old app saved a maturity without
+/// its principal: the invested amount stands for it (D-07).
+int _afterTds(engine.Payment row, engine.Bond bond) {
+  final principal = _paise(row.principal);
+  final isOld =
+      row.paymentType == engine.PayoutType.maturityRedemption && principal == 0;
+  return math.max(
+    0,
+    _paise(row.amount) - (isOld ? _paise(bond.amount) : principal),
+  );
+}
+
+SavedPayment _saved(engine.Payment row, engine.Bond bond) {
   if (row.notForMe) return const NotForMe();
   if (row.paymentType == engine.PayoutType.earlyExit) {
     return EarlyExit(
@@ -322,7 +337,7 @@ SavedPayment _saved(engine.Payment row) {
   return ReceivedPayment(
     type: _back(_types, row.paymentType) ?? PaymentType.netInterest,
     amountMinor: _paise(row.amount),
-    interestMinor: _paise(row.interest),
+    interestMinor: _afterTds(row, bond),
     tdsMinor: _paise(row.tds),
     principalMinor: _paise(row.principal),
     creditedOn: dayOrNull(row.creditDate) ?? monthFrom(row.month),

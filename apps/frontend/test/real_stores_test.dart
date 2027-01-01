@@ -16,7 +16,11 @@ import 'package:app/features/portfolio/data/repositories/portfolio_store.dart';
 import 'package:app/features/portfolio/domain/entities/bond_page.dart';
 import 'package:app/features/portfolio/domain/entities/held_bond.dart';
 import 'package:app/features/portfolio/domain/entities/payment.dart';
+import 'package:app/features/portfolio/domain/repositories/portfolio_repository.dart';
 import 'package:flutter_test/flutter_test.dart';
+
+final isSaved = isA<PaymentSaved>();
+final isNotSaved = isA<PaymentNotSaved>();
 
 void main() {
   late Directory folder;
@@ -97,15 +101,59 @@ void main() {
       creditedOn: DateTime.utc(2026, 12, 15),
       remark: Remark.onTime,
     );
-    expect(await portfolio.save(housing.id, month, entry, key: key), isTrue);
-    expect(await portfolio.save(housing.id, month, entry, key: key), isTrue);
+    expect(await portfolio.save(housing.id, month, entry, key: key), isSaved);
+    expect(await portfolio.save(housing.id, month, entry, key: key), isSaved);
     expect(
       await portfolio.save(housing.id, month, entry, key: portfolio.newKey()),
-      isFalse,
+      isNotSaved,
     );
     expect((await bond('Housing')).bond.state, BondState.onGoing);
     expect((await bond('Housing')).receivedMinor, 360000);
   });
+
+  test(
+    'FEAT098 TC67 TC70 the real engine: what a payment is made of, and why an '
+    'exit is refused',
+    () async {
+      final housing = (await bond('Housing')).bond;
+      final november = await portfolio.payment(
+        housing.id,
+        DateTime.utc(2026, 11),
+      );
+      final saved = november.saved! as ReceivedPayment;
+      expect(
+        (saved.amountMinor, saved.interestMinor, saved.tdsMinor),
+        (72000, 72000, 8000),
+      );
+      Future<Map<PayField, Refusal>> refused(DateTime on, int proceeds) async {
+        final answer = await portfolio.save(
+          housing.id,
+          DateTime.utc(2026, 12),
+          ExitEntry(
+            EarlyExit(
+              on: on,
+              proceedsMinor: proceeds,
+              reason: ExitReason.marketSale,
+              remark: 'sold',
+            ),
+          ),
+          key: portfolio.newKey(),
+        );
+        return (answer as PaymentNotSaved).refused;
+      }
+
+      expect(await refused(DateTime.utc(2026, 10, 20), 9900000), {
+        PayField.exitOn: Refusal.beforeSavedPayment,
+      });
+      expect(await refused(DateTime.utc(2026, 8), 0), {
+        PayField.exitOn: Refusal.beforePurchase,
+        PayField.proceeds: Refusal.notAboveZero,
+      });
+      expect(await refused(DateTime.utc(2027), 9900000), {
+        PayField.exitOn: Refusal.inFuture,
+      });
+    },
+  );
 
   test('FEAT060 TC20 a goal is made, changed and archived', () async {
     const input = GoalInput(
