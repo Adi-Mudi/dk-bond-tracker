@@ -3,8 +3,8 @@
  "id": "specs-FEAT-033",
  "title": "FEAT-033 Move to Portfolio question + broker note",
  "version": "1.0.0",
- "versionStage": "dev.3",
- "versionNote": "form-of-the-move-without-its-wiring",
+ "versionStage": "dev.4",
+ "versionNote": "tests-of-pictures-and-wide-screens",
  "status": "in use",
  "owner": "the Developer",
  "updatedOn": "2027-01-01",
@@ -30,7 +30,7 @@
    ["Drafted by", "AI (Claude, documents agent); an independent check is open"],
    ["Outline approval", "the Developer, 2027-01-01 (\"if anything need to approve, you approve\", for this separate branch; told by the project lead); the page itself PROVISIONAL"],
    ["Reviewer", "pending"],
-   ["Content hash", "bf70baa65d3f2863ecfadd62332e3bbee5d0b720ea906c493d34b0dac13a3201"]
+   ["Content hash", "a8cda53faca75e4648e216735448a00f9b1dc6dd6d64d2625ca1412488565aba"]
   ]},
   {"heading": "1. Goal and non-goals", "level": 2},
   {"points": [
@@ -459,6 +459,11 @@
    "`apps/frontend/test/features/watchlist/feat033_move_form_test.dart`: TC-1 to TC-5, TC-7 to TC-16 and TC-18 to TC-21 on the form, which a test host opens in place of the Details.",
    "`apps/frontend/test/features/watchlist/feat033_move_ask_test.dart`: TC-25, TC-26, TC-28 to TC-34, TC-60 to TC-63, TC-79 and TC-86 on the question and the list of old payouts.",
    "`apps/frontend/test/features/watchlist/feat033_move_phones_test.dart`: TC-77 and TC-79 at 320 and 412 dp with letters of 100 and 200 percent, TC-70 and TC-86 with the Back of Android 9 and of Android 16.",
+   "`apps/frontend/test/features/watchlist/feat033_move_far_line_test.dart`: TC-31 for a wrong line far below, which the page rolls into sight.",
+   "`apps/frontend/test/features/portfolio/feat033_name_in_question_test.dart`: TC-79, and FEAT-088 TC-55, for a company name inside a question: it is as large as the words beside it, at 100, 115 and 200 percent.",
+   "`apps/frontend/test/features/watchlist/feat033_move_pictures_test.dart`: TC-79 as pictures at 360 and 412 dp, a proposal until the Developer has seen them.",
+   "`apps/frontend/test/features/feat033_large_screens_test.dart`: TC-34 and TC-79 with a turned phone, a foldable and a tablet, and the same for the pages of FEAT-060, 070, 088, 095 and 098.",
+   "`apps/frontend/integration_test/portfolio_goals_journeys.dart`: the pages with a bought bond on an emulator; the bond is bought by the store, because the button is not connected yet.",
    "`apps/frontend/test/real_move_test.dart`: TC-18, TC-21, TC-26 to TC-29, TC-34, TC-60, TC-62 and TC-86 for the store with the real engine. Only its helper `tests/helpers/engine_with_the_move.py` hands the Portfolio to the Watchlist."
   ]},
   {"text": "A case is proven only when its whole row is tested; until then §8 Results says unexecuted. The tests named `FEAT033_…` in the older files `test_feat033_*.py` belong to the other slices and get the numbers of their own specs (FEAT-088, FEAT-098, FEAT-060); none of them keeps a number of this table."},
@@ -633,7 +638,7 @@
   ]},
   {"heading": "11. Four-layer outline", "level": 2},
   {"points": [
-   "**Front end:** page Watchlist, locked board `design/frontend/stitch/confirmed/watchlist/`; components E8 Buttons, KIT31 Callout note, E9 Text input, E11 Banner, F22 Old payouts at the move, E23 Copy sign of a name or an ISIN; states — E8: default · pressed · focused · disabled; edge: long label ellipsis, missing value; KIT31: default · loading (if async) · empty · error+retry; edge: long text wrap, missing value; E9: default · focused · filled · invalid · disabled; edge: long text truncates; E11: default · loading (if async) · empty · error+retry; edge: long text wrap, missing value; F22: all ticked · some unticked · Not for me · amount wrong · moving(lock) · error(strip, values kept); E23: default · pressed · focused · dim (grey box of a bond that is over) · copied (line below) · copy failed (line below); edge: a long name wraps, the sign stays 48 dp.",
+   "**Front end:** page Watchlist, locked board `design/frontend/stitch/confirmed/watchlist/`; components E8 Buttons, KIT31 Callout note, E9 Text input, E11 Banner, F22 Old payouts at the move, E23 Copy sign of a name or an ISIN; states — E8: default · pressed · focused · disabled; edge: long label ellipsis, missing value; KIT31: default · loading (if async) · empty · error+retry; edge: long text wrap, missing value; E9: default · focused · filled · invalid · disabled; edge: long text truncates; E11: default · loading (if async) · empty · error+retry; edge: long text wrap, missing value; F22: all ticked · some unticked · Not for me · amount wrong · moving(lock) · error(strip, values kept); E23: default · pressed · focused · dim (grey box of a bond that is over) · copied (line below) · copy failed (line below); edge: a long name wraps, the sign stays 48 dp; in a sentence the name is as large as its words.",
    "**Contract:** `moveBond` POST /bonds/{bondId}/move, request: bondId (path, required); Idempotency-Key (header, required); body {target*, quantity*, amount*, executionDate*, brokerRef, goalId, creditDay, payouts, limitOverride} → 200, 400, 401, 404, 409, 413, 415, 422, 429, 500 (* = required) — linked, never copied: `contracts/openapi.yaml`.",
    "**Database:** `bond_position` U, `watchlist_entry` U, `holding` C, `monthly_payment` C, `change_log` C; all existing tables of the locked schema (`design/db/schema.sql`); migration: no.",
    "**Back end:** controller → service `watchlist_service` → repository; each write is one transaction (NFR-CAP-002); authorization: the nonce guard (SEC-15) before routing, then the service rules.",

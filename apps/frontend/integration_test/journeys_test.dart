@@ -178,8 +178,7 @@ void startApart() {
   );
 }
 
-/// Starts the app; the rehearsal on a computer puts its own way here
-/// (test/feat033_journeys_rehearsal_test.dart).
+/// Starts the app; the rehearsal on a computer puts its own way here.
 void Function() startApp = ownFolder.isEmpty ? app.main : startApart;
 
 /// The app from its first page to the Watchlist, as after a tap on its icon.
