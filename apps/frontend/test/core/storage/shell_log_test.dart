@@ -102,6 +102,26 @@ void main() {
     );
   });
 
+  test('PG-22 the work grows only with the length of the text', () {
+    // Five times the text of PG-19 in the same 2 seconds.
+    for (final text in ['x' * 1000000, 'a.' * 500000, 'a@${'x' * 1000000}']) {
+      final clock = Stopwatch()..start();
+      ShellLog.maskMessage(text);
+      ShellLog.maskTrace(text);
+      expect(clock.elapsed, lessThan(const Duration(seconds: 2)));
+    }
+  });
+
+  test('PG-22 an ISIN goes too when a key or a number touches it', () {
+    for (final (text, stays) in [
+      ('INE0A0A0A0B7ya29.abc', '******'),
+      ('INE0A0A0A0B71//abc', '******'),
+      ('12INE0A0A0A0B7', '#***'),
+    ]) {
+      expect(ShellLog.maskMessage(text), stays);
+    }
+  });
+
   test('the mark of a fault does not depend on the line number', () {
     String mark(String place) => ShellLog.fingerprint(
       'StateError',

@@ -19,10 +19,10 @@ class ShellLog {
   static const _stackLimit = 8000;
   static const _severity = {'DEBUG': 5, 'INFO': 9, 'WARNING': 13, 'ERROR': 17};
 
-  /// The same masks as the engine (shared/logging). The part before the @ has
-  /// at most 64 letters (RFC 5321): without an end a long text takes minutes.
+  /// An ISIN and the keys of Google, as in the engine (shared/logging).
+  /// The third mask of the engine, an e-mail address, is [_words].
   static final _masks = RegExp(
-    r'\b[A-Z]{2}[A-Z0-9]{9}[0-9]\b|[\w.+-]{1,64}@[\w-]+\.[\w.]+|ya29\.[\w-]+|1//[\w-]+',
+    r'\b[A-Z]{2}[A-Z0-9]{9}[0-9]\b|ya29\.[\w-]+|1//[\w-]+',
   );
 
   /// A whole word, with the rest of the address if it is one. Each letter is
@@ -39,18 +39,21 @@ class ShellLog {
   File? _file;
 
   /// Hides private values first and cuts afterwards, so that no half of a value can stay.
-  static String mask(String text, int limit) {
-    final safe = _hide(text);
-    return safe.length > limit ? safe.substring(0, limit) : safe;
-  }
+  static String mask(String text, int limit) => _cut(_hide(text), limit);
+
+  static String _cut(String safe, int limit) =>
+      safe.length > limit ? safe.substring(0, limit) : safe;
 
   static String _hide(String text) => text
       .replaceAllMapped(_words, (one) => one[1] == null ? one[0]! : '***')
       .replaceAll(_masks, '***');
 
-  /// A message can repeat what the owner typed, so its numbers go too.
-  static String maskMessage(String text) =>
-      mask(_hide(text).replaceAll(_numbers, '#'), _textLimit);
+  /// A message can repeat what the owner typed, so its numbers go too. An ISIN
+  /// that touched a number or a key stands alone only then, so [_masks] looks again.
+  static String maskMessage(String text) => _cut(
+    _hide(text).replaceAll(_numbers, '#').replaceAll(_masks, '***'),
+    _textLimit,
+  );
 
   static String maskTrace(String text) => mask(text, _stackLimit);
 
