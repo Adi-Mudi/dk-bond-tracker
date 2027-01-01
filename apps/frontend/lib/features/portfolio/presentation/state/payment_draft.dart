@@ -83,13 +83,15 @@ class PaymentDraft {
     key: key,
   );
 
-  /// A new amount finds its type, as long as the owner did not choose one.
+  /// A new amount finds its type, as long as the owner did not choose one that
+  /// is still offered.
   PaymentDraft withAmount(String typed, PaymentMonth month) {
     final next = copyWith(amount: typed);
     final minor = next.amountMinor;
-    if (isOwnChoice || minor == null) return next;
+    if (minor == null) return next;
+    if (isOwnChoice && offeredTypes(minor, month).contains(type)) return next;
     final match = matchType(minor, month);
-    return next.copyWith(type: match.type, tds: match.tds);
+    return next.copyWith(type: match.type, tds: match.tds, isOwnChoice: false);
   }
 
   PaymentDraft withType(PaymentType chosen) => copyWith(

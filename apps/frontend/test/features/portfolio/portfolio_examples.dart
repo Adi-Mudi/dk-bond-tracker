@@ -300,7 +300,7 @@ ExampleBond housing() => ExampleBond(
   missed: 1,
 );
 
-ExampleBond cement() => ExampleBond(
+ExampleBond cement({DateTime? endsOn}) => ExampleBond(
   id: 'h2',
   company: 'Example Cement Limited',
   isin: 'INE000T07076',
@@ -310,7 +310,7 @@ ExampleBond cement() => ExampleBond(
   faceValue: 1000,
   cycle: PayoutCycle.quarterly,
   type: IssuerType.corporateBond,
-  endsOn: _day(2027, 2, 20),
+  endsOn: endsOn ?? _day(2027, 2, 20),
   creditDay: 20,
   quantity: 50,
   boughtOn: _day(2025, 6, 12),

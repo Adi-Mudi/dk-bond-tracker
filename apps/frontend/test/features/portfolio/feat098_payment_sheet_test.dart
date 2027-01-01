@@ -1,6 +1,8 @@
 import 'dart:async';
 
+import 'package:app/features/portfolio/domain/entities/held_bond.dart';
 import 'package:app/features/portfolio/domain/entities/payment.dart';
+import 'package:app/features/portfolio/presentation/widgets/choice_box.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -233,6 +235,37 @@ void main() {
     await tapOn(tester, find.text('I already got this payment'));
     expect(find.text('Edit Payment · Feb 2027'), findsOneWidget);
     expect(find.text('Scheduled 20 Feb 2027'), findsOneWidget);
+  });
+
+  testWidgets('D-06 the full principal on the last day ends the bond', (
+    tester,
+  ) async {
+    store.bonds[1] = cement(endsOn: DateTime.utc(2026, 12, 20));
+    store.bonds[1].saved.remove(month(2026, 12));
+    await openCell(tester, store, cementName, 'Dec 2026');
+    final box = find.byType(ChoiceBox<PaymentType>);
+    Future<int> offered() async {
+      await tapOn(tester, box);
+      final count = find.byType(MenuItemButton).evaluate().length;
+      await tester.tap(find.byType(MenuItemButton).first);
+      await tester.pumpAndSettle();
+      return count;
+    }
+
+    await type(tester, 'e.g. 720', '49000');
+    expect(await offered(), 6);
+    expect(find.text('Your choice'), findsOneWidget);
+    await type(tester, 'e.g. 720', '50000');
+    expect(find.textContaining('Maturity redemption  '), findsOneWidget);
+    expect(find.text('Matched from amount'), findsOneWidget);
+    expect(await offered(), 1);
+    await tapOn(tester, find.text('On time'));
+    await tapOn(tester, find.text('Save payment'));
+    await tapOn(tester, find.text('Save payment').last);
+    final entry = store.sent.single.$3 as ReceivedEntry;
+    expect(entry.type, PaymentType.maturity);
+    expect(store.bonds[1].state, BondState.matured);
+    await tester.pump(const Duration(seconds: 4));
   });
 
   testWidgets('FEAT105 a month without a payout leads to the due one', (

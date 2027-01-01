@@ -82,6 +82,28 @@ void main() {
     });
   });
 
+  group('D-06 the full principal on the last day is a maturity', () {
+    test('only this type is offered from the full principal on', () {
+      expect(offeredTypes(5000000, last), [PaymentType.maturity]);
+      expect(offeredTypes(5094500, last), [PaymentType.maturity]);
+      expect(offeredTypes(9000000, last), [PaymentType.maturity]);
+    });
+
+    test('below it, without an amount and on other days all are offered', () {
+      expect(offeredTypes(4999999, last), PaymentType.values);
+      expect(offeredTypes(null, last), PaymentType.values);
+      expect(offeredTypes(10072000, december), PaymentType.values);
+    });
+
+    test('the amount finds it, also without any interest', () {
+      for (final minor in [5000000, 5050000, 9000000]) {
+        final match = matchType(minor, last);
+        expect((match.type, match.matched), (PaymentType.maturity, true));
+      }
+      expect(matchType(4999999, last).type, PaymentType.principal);
+    });
+  });
+
   group('FEAT109 the parts', () {
     PaymentSplit parts(
       int minor,

@@ -28,6 +28,19 @@ int? plannedFor(PaymentType type, PaymentMonth month) {
   };
 }
 
+/// The full principal on the last payout day: this payment ends the bond.
+bool _endsBond(int? amountMinor, PaymentMonth month) =>
+    amountMinor != null &&
+    (month.planned?.principalMinor ?? 0) > 0 &&
+    amountMinor >= month.principalMinor;
+
+/// The types the owner can choose for an amount (D-06). Any other type would
+/// leave a bond open that is paid back.
+List<PaymentType> offeredTypes(int? amountMinor, PaymentMonth month) =>
+    _endsBond(amountMinor, month)
+    ? const [PaymentType.maturity]
+    : PaymentType.values;
+
 /// The type that fits an amount, TDS first; [matched] is false when none does.
 typedef TypeMatch = ({PaymentType type, bool tds, bool matched});
 
@@ -46,13 +59,15 @@ TypeMatch matchType(int amountMinor, PaymentMonth month) {
   if (near(amountMinor, gross)) {
     return fits(PaymentType.grossInterest, tds: false);
   }
-  if (near(amountMinor, principal)) {
+  final ends = _endsBond(amountMinor, month);
+  if (!ends && near(amountMinor, principal)) {
     return fits(PaymentType.principal, tds: false);
   }
   if (near(amountMinor, principal + net)) return fits(withPrincipal, tds: true);
   if (near(amountMinor, principal + gross)) {
     return fits(withPrincipal, tds: false);
   }
+  if (ends) return fits(PaymentType.maturity, tds: true);
   return (
     type: isLast ? PaymentType.maturity : PaymentType.netInterest,
     tds: true,

@@ -478,27 +478,23 @@ class _PaymentFormState extends ReadingState<PaymentForm> {
         : matchType(minor, _month).matched
         ? Pill(_words.portfolioMatched, Tone.green)
         : Pill(_words.portfolioNoMatch, Tone.amber);
-    final choices = [
-      for (final type in PaymentType.values)
-        (
-          type,
-          switch (plannedFor(type, _month)) {
-            final minor? when minor > 0 => _words.portfolioTypeAmount(
-              _words.paymentType(type),
-              widget.money(minor),
-            ),
-            _ => _words.paymentType(type),
-          },
-        ),
-    ];
+    String nameOf(PaymentType type) => switch (plannedFor(type, _month)) {
+      final minor? when minor > 0 => _words.portfolioTypeAmount(
+        _words.paymentType(type),
+        widget.money(minor),
+      ),
+      _ => _words.paymentType(type),
+    };
     return FieldFrame(
       _words.portfolioPaymentType,
       beside: pill,
       child: ChoiceBox(
         name: _words.portfolioPaymentType,
-        text: choices[_draft.type.index].$2,
+        text: nameOf(_draft.type),
         chosen: _draft.type,
-        choices: choices,
+        choices: [
+          for (final type in offeredTypes(minor, _month)) (type, nameOf(type)),
+        ],
         onChosen: (type) => widget.onChanged(_draft.withType(type)),
       ),
     );
