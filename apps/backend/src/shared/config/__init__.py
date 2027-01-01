@@ -14,6 +14,7 @@ BIND_HOST: str = _SERVER["host"]
 SERVER_THREADS: int = _SERVER["threads"]
 SERVER_NAME: str | None = _SERVER["name"]
 MAX_BODY: int = _SERVER["most_body_bytes"]
+PACK_ABOVE: int = _SERVER["pack_above_bytes"]
 WEBSITES: Mapping[str, Any] = _GIVEN["websites"]
 LEVELS = ("DEBUG", "INFO", "WARNING", "ERROR", "CRITICAL")
 
@@ -35,6 +36,7 @@ class Serving:
     name: str | None = SERVER_NAME
     most_head: int = _SERVER["most_head_bytes"]
     most_body: int = _SERVER["most_read_bytes"]
+    pack_above: int = PACK_ABOVE
     idle_s: int = _SERVER["idle_s"]
 
 

@@ -17,23 +17,32 @@ Uri engineAddress(int port, String path) =>
 /// The way to the engine: HTTPS, and only the certificate of its last start is
 /// trusted, not the list of the phone (ADR-0068). Before the first start it
 /// reaches nobody.
+///
+/// A new line costs a new handshake, so questions that only read share one. It
+/// ends with the certificate: a new start of the engine never meets an old line.
+/// Dart takes a line that is open also for a request that keeps none, so a
+/// Fetch and a Save, which must not meet a dead line, have a client of their own.
 class EngineLine extends BaseClient {
-  Client? _line;
+  Client? _kept;
+  Client? _once;
 
   void trust(List<int> certificate) {
-    _line?.close();
-    _line = IOClient(
-      HttpClient(
-        context: SecurityContext(withTrustedRoots: false)
-          ..setTrustedCertificatesBytes(certificate)
-          ..minimumTlsProtocolVersion = TlsProtocolVersion.tls1_3,
-      ),
-    );
+    close();
+    _kept = _client(certificate);
+    _once = _client(certificate);
   }
+
+  Client _client(List<int> certificate) => IOClient(
+    HttpClient(
+      context: SecurityContext(withTrustedRoots: false)
+        ..setTrustedCertificatesBytes(certificate)
+        ..minimumTlsProtocolVersion = TlsProtocolVersion.tls1_3,
+    ),
+  );
 
   @override
   Future<StreamedResponse> send(BaseRequest request) async {
-    final line = _line;
+    final line = request.persistentConnection ? _kept : _once;
     if (line == null) throw ClientException('no certificate yet', request.url);
     try {
       return await line.send(request);
@@ -44,5 +53,8 @@ class EngineLine extends BaseClient {
   }
 
   @override
-  void close() => _line?.close();
+  void close() {
+    _kept?.close();
+    _once?.close();
+  }
 }
