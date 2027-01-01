@@ -3,8 +3,8 @@
  "id": "portfolio-goals-design-answers",
  "title": "Portfolio and Goals: the answers to the design points that apply",
  "version": "0.1.0",
- "versionStage": "dev.2",
- "versionNote": "answers-with-proof",
+ "versionStage": "dev.3",
+ "versionNote": "answers-after-the-repairs",
  "status": "in use",
  "owner": "Claude (records builder)",
  "updatedOn": "2027-01-01",
@@ -42,25 +42,25 @@
     [
      "Contract",
      "284",
-     "175",
-     "80",
-     "20",
+     "179",
+     "79",
+     "17",
      "9"
     ],
     [
      "Database",
      "215",
-     "168",
-     "31",
+     "181",
+     "18",
      "1",
      "15"
     ],
     [
      "Security",
      "59",
-     "37",
-     "11",
-     "4",
+     "45",
+     "7",
+     "0",
      "7"
     ],
     [
@@ -74,9 +74,9 @@
     [
      "All",
      "597",
-     "414",
-     "123",
-     "25",
+     "439",
+     "105",
+     "18",
      "35"
     ]
    ]
@@ -87,16 +87,16 @@
   },
   {
    "points": [
-    "Limits in the contract: five arrays have no maxItems, 44 numbers no minimum and maximum, 28 ids no maxLength, and no lint rule asks for them (Contract, groups 5 and 10).",
-    "refreshBondFacts, archiveGoal and restoreGoal can answer 400 and do not list it. No operation names its rate group.",
+    "Limits in the contract: the ids, the lists and eleven numbers of our answers end now where the engine ends (contract 0.10.0-dev.7). Ten numbers have no end in the engine, and what the Watchlist and the Sync share stayed as it is. No lint rule asks for a limit.",
+    "refreshBondFacts, archiveGoal and restoreGoal name 400 now. No operation names its rate group.",
     "apps/frontend/lib/core/widgets/copy_tag.dart reads toastProvider itself. design/frontend/components_contract.json forbids that for a shared part. The same file has no props table for any part, and AppFrame (11) and AppTextField (22) have more than the 8 props it allows.",
-    "design/db/coverage/crud-matrix.json: FEAT-098 has only R for monthly_payment, but it saves payments and a line of the change log.",
-    "design/db/coverage/state-models.json: archived is an end, but restoreGoal leads out of it; the payment still has the state SCHEDULED, which D-01 took away.",
-    "design/db/coverage/business-rules.json has no row for the rule of the first payout of the seller, and B7 and B17 do not name the tests of version 8.",
+    "Done: design/db/coverage/crud-matrix.json has the writes of FEAT-098.",
+    "Done: design/db/coverage/state-models.json has the way back from archived and no planned payment.",
+    "Done: design/db/coverage/business-rules.json has the rule B19, and B7 and B17 name the tests of version 8.",
     "design/db/erd/logical_erd.json: the place for the check of is_not_for_me is empty; the physical drawing has it.",
-    "design/db/physical/index-list.json: ix_monthly_payment_open serves open rows, which are no longer made. Keep it or take it out is not decided.",
-    "design/security/threat-model.json does not name Move, payment and goals: no doors, no six questions, no misuse.",
-    "contracts/layer_contract.json: the text of move_bond is from before D-01."
+    "Done: ix_monthly_payment_open goes with the next database version that changes the table (design/db/physical/P3_indexes.json, part 8).",
+    "Done: design/security/threat-model.json names Move, payments and goals.",
+    "Done: contracts/layer_contract.json has the text of move_bond since D-01."
    ]
   },
   {
@@ -283,9 +283,9 @@
     [
      "1 · Overview 5.2",
      "BOUNDED INPUTS",
-     "open",
-     "In our schemas five arrays have no maxItems, 44 numbers no minimum and maximum, and 28 ids no maxLength.",
-     "contracts/schemas/bond-detail.json:178 ; contracts/schemas/goal-detail.json:5"
+     "partial",
+     "Every list of our schemas has maxItems now, and every id 30 characters. Open are 10 numbers of ours: the counts of getGoals, four counts of payoutCounts and percentReturned, because no place in the engine ends them; and what the Watchlist and the Sync share with us (bond.json, payout-plan.json, sync-result.json, the page of getBonds).",
+     "apps/backend/tests/test_feat033_contract_answers.py:92 ; contracts/schemas/bond-detail.json"
     ],
     [
      "1 · Overview 5.3",
@@ -339,9 +339,9 @@
     [
      "1 · Overview 6.5",
      "STATUS CODE MATRIX",
-     "partial",
-     "Each operation lists its codes, but refreshBondFacts, archiveGoal and restoreGoal can answer 400 and do not list it; only default covers it.",
-     "contracts/openapi.yaml:5874"
+     "pass",
+     "Each operation lists its codes; refreshBondFacts, archiveGoal and restoreGoal name 400, the answer without an Idempotency-Key.",
+     "apps/backend/tests/test_feat033_contract_answers.py:146 ; contracts/openapi.yaml"
     ],
     [
      "1 · Overview 6.6",
@@ -437,9 +437,9 @@
     [
      "1 · Overview 10.6",
      "EVERY PAYLOAD HAS A MAXIMUM",
-     "open",
-     "The same gaps as 1:5.2, and no lint rule asks for maxLength or maxItems. The body limit of 64 KiB holds the writes.",
-     "contracts/.spectral.yaml ; contracts/schemas/goal-detail.json:5"
+     "partial",
+     "The lists and ids of our answers have their end since TC-94 of FEAT-033, see 1:5.2 for the rest. No lint rule asks for maxLength or maxItems. The body limit of 64 KiB holds the writes.",
+     "contracts/.spectral.yaml ; apps/backend/tests/test_feat033_contract_answers.py:92"
     ],
     [
      "1 · Overview 10.7",
@@ -731,9 +731,9 @@
     [
      "4 · Stage 1 · External API 5.12",
      "CONSTRAINTS ON EVERY FIELD",
-     "open",
-     "The gaps of 1:5.2 are fields of these operations. Seventeen texts are held by a pattern only.",
-     "contracts/schemas/portfolio-matrix.json"
+     "partial",
+     "The ids, the lists and eleven numbers of these operations have their end now. The ten numbers of 1:5.2 and the text of If-Match have none, and seventeen texts are held by a pattern only.",
+     "apps/backend/tests/test_feat033_contract_answers.py:92 ; contracts/schemas/bond-detail.json"
     ],
     [
      "4 · Stage 1 · External API 5.13",
@@ -808,9 +808,9 @@
     [
      "4 · Stage 1 · External API 6.2",
      "400 CONDITION",
-     "partial",
-     "Fourteen of the 17 need it listed or cannot give it; refreshBondFacts, archiveGoal and restoreGoal can give it and do not list it.",
-     "contracts/openapi.yaml:1641"
+     "pass",
+     "All 17 operations name 400 or cannot give it; the three that did not name it have it and a test sends them a tap without its key.",
+     "apps/backend/tests/test_feat033_contract_answers.py:146 ; contracts/openapi.yaml"
     ],
     [
      "4 · Stage 1 · External API 6.3",
@@ -1305,9 +1305,9 @@
     [
      "4 · Stage 2 · Internal Layers 6.8",
      "METHOD CONTRACT WRITTEN",
-     "partial",
-     "The methods have their records in the layer contract. The text of move_bond is old: stored payout schedule, limitOverride, no credit day and no payouts.",
-     "contracts/layer_contract.json:384"
+     "pass",
+     "The methods have their records in the layer contract. The text of move_bond says what is taken and stored since D-01: the old payouts that the owner named, and no payout to come.",
+     "contracts/layer_contract.json:370"
     ],
     [
      "4 · Stage 2 · Internal Layers 6.9",
@@ -2047,9 +2047,9 @@
     [
      "6 · Contract Lock 4.2",
      "DESIGN CONSISTENCY",
-     "partial",
-     "Contract, field map and page list agree. The CRUD table and the state model of the goals do not know the payment of FEAT-098 and restoreGoal, see the database rows 5:4.1 and 5:5.1.",
-     "design/db/coverage/field-mapping.json:148 ; design/db/coverage/state-models.json:34"
+     "pass",
+     "Contract, field map and page list agree. The table of writes has the payment of FEAT-098, and the state model of the goal has restoreGoal.",
+     "design/db/coverage/crud-matrix.json:110 ; design/db/coverage/state-models.json:37"
     ],
     [
      "6 · Contract Lock 6.4",
@@ -2139,9 +2139,9 @@
     [
      "Requirements Coverage 3.6",
      "RULES EXTRACTED",
-     "partial",
-     "The changed rules B7 and B17 have ids. The rule \"a first payout that belongs to the seller has the amounts 0\" has no row of its own; it stands in ADR-0021 and in the check.",
-     "design/db/coverage/business-rules.json:22 ; design/db/adr/0021-the-first-payout-of-the-seller.json"
+     "pass",
+     "The rule of the first payout that belongs to the seller is B19, with its source, its place and its test.",
+     "design/db/coverage/business-rules.json:23 ; apps/backend/tests/test_feat033_version_8.py:163"
     ],
     [
      "Requirements Coverage 3.7",
@@ -2153,8 +2153,8 @@
     [
      "Requirements Coverage 4.1",
      "MATRIX BUILT",
-     "partial",
-     "The six features have rows, but the row of FEAT-098 says only R for monthly_payment. It saves a payment and a line of the change log, so C and U are missing.",
+     "pass",
+     "The six features have rows; FEAT-098 creates and reads a payment and creates a line of the change log, as the engine does.",
      "design/db/coverage/crud-matrix.json:110 ; apps/backend/tests/test_feat098_engine.py:57"
     ],
     [
@@ -2181,8 +2181,8 @@
     [
      "Requirements Coverage 4.5",
      "SINGLE CREATOR OR REASON",
-     "partial",
-     "The reason for holding and goal is written. monthly_payment names only FEAT-033 and the old app as creators; FEAT-098 creates rows too.",
+     "pass",
+     "holding, goal and monthly_payment name each creator and the reason: FEAT-033 with the Move, FEAT-098 later, and the old app.",
      "design/db/coverage/entities.json:23"
     ],
     [
@@ -2195,9 +2195,9 @@
     [
      "Requirements Coverage 5.1",
      "STATE MODEL PER STATUS ENTITY",
-     "partial",
-     "The models of a position, a payment and a goal exist. Two are old: the payment still has SCHEDULED rows, and a goal has no way back from archived, which restoreGoal now is.",
-     "design/db/coverage/state-models.json:34 ; design/db/coverage/state-models.json:29"
+     "pass",
+     "The models of a position, a payment and a goal say what is built: a payment has no planned state (D-01), and restoreGoal leads back from archived.",
+     "design/db/coverage/state-models.json:30 ; design/db/coverage/state-models.json:37"
     ],
     [
      "Requirements Coverage 5.2",
@@ -2209,9 +2209,9 @@
     [
      "Requirements Coverage 5.3",
      "ILLEGAL TRANSITIONS NAMED",
-     "partial",
-     "The list still calls archived to active illegal and says the service refuses it. The engine allows it for Undo, tested.",
-     "design/db/coverage/state-models.json:36 ; apps/backend/tests/test_feat070_goal_page.py:105"
+     "pass",
+     "The list names what is refused and by whom. archived to active stands there as legal, for Undo, with its test.",
+     "design/db/coverage/state-models.json:40 ; apps/backend/tests/test_feat070_goal_page.py:105"
     ],
     [
      "Requirements Coverage 5.4",
@@ -2370,9 +2370,9 @@
     [
      "Requirements Coverage 10.1",
      "RULE CATALOGUE",
-     "partial",
-     "43 rules with their place and test. B7 and B17 still name only the older tests, and the new rule of 5:3.6 is missing.",
-     "design/db/coverage/business-rules.json:22 ; apps/backend/tests/test_feat033_version_8.py"
+     "pass",
+     "44 rules with their place and test. B7 and B17 name the tests of version 8, and B19 is the rule of the first payout.",
+     "design/db/coverage/business-rules.json:23 ; apps/backend/tests/test_feat033_version_8.py:163"
     ],
     [
      "Requirements Coverage 10.2",
@@ -2482,23 +2482,23 @@
     [
      "Conceptual 4.12",
      "LIFECYCLE STATES NAMED",
-     "partial",
-     "The names exist. archived is marked as an end, but Undo leads out of it.",
-     "design/db/coverage/state-models.json:34"
+     "pass",
+     "The names exist, and the model shows the way back from archived that Undo takes.",
+     "design/db/coverage/state-models.json:37"
     ],
     [
      "Conceptual 6.8",
      "BUSINESS RULES CATALOGUED",
-     "partial",
-     "As 5:10.1: one sentence, id and source for 43 rules; the rule of the first payout is not among them.",
-     "design/db/coverage/business-rules.json"
+     "pass",
+     "One sentence, id and source for 44 rules, the first payout of the seller among them.",
+     "design/db/coverage/business-rules.json:23"
     ],
     [
      "Conceptual 6.11",
      "CRUD MATRIX AND STATE MODELS CURRENT",
-     "partial",
-     "As 5:4.1 and 5:5.1: FEAT-098, payment and goal are not up to date.",
-     "design/db/coverage/crud-matrix.json:110 ; design/db/coverage/state-models.json:29"
+     "pass",
+     "The table of writes and the state models were brought up to date with FEAT-098, D-01 and restoreGoal.",
+     "design/db/coverage/crud-matrix.json:110 ; design/db/coverage/state-models.json:30"
     ],
     [
      "Conceptual 11.9",
@@ -2622,9 +2622,9 @@
     [
      "Logical 8.3",
      "GENERAL CONSTRAINTS PLACED",
-     "partial",
-     "All rules of the list have their place. The check of the new column is not in the list, see 5:3.6.",
-     "design/db/coverage/business-rules.json:22"
+     "pass",
+     "All rules of the list have their place; the check of is_not_for_me stands at B19.",
+     "design/db/coverage/business-rules.json:23"
     ],
     [
      "Logical 8.4",
@@ -2769,9 +2769,9 @@
     [
      "Logical 14.18",
      "RULES PLACED IN THE MODEL",
-     "partial",
-     "True for the 43 rules of the list; the check of the first payout is in the model and not in the list.",
-     "design/db/coverage/business-rules.json"
+     "pass",
+     "True for the 44 rules of the list, B19 of the first payout among them.",
+     "design/db/coverage/business-rules.json:23"
     ],
     [
      "Physical 2.4",
@@ -2888,16 +2888,16 @@
     [
      "Physical 5.8",
      "INDEX DOCUMENTED",
-     "partial",
-     "All 48 have their line. The line of ix_monthly_payment_open speaks of open rows, which are no longer made since D-01.",
-     "design/db/physical/index-list.json:53"
+     "pass",
+     "All 48 have their line. The line of ix_monthly_payment_open says that no query of the app uses it and that it goes with the next database version.",
+     "design/db/physical/index-list.json:53 ; apps/backend/tests/test_feat033_stores.py:108"
     ],
     [
      "Physical 5.16",
      "INDEX DECISION LOG",
-     "partial",
-     "The list of decisions ends before these features; the reads of Portfolio and Goals needed no candidate. Whether ix_monthly_payment_open may go is not decided.",
-     "design/db/physical/P3_indexes.json:43"
+     "pass",
+     "The list of decisions has ix_monthly_payment_open: it goes with the next database version that changes the table, with the plans of the real queries as proof.",
+     "design/db/physical/P3_indexes.json:95 ; apps/backend/tests/test_feat033_stores.py:108"
     ],
     [
      "Physical 5.18",
@@ -3015,8 +3015,8 @@
      "Physical 9.7",
      "INDEXES WITHOUT A NAMED QUERY ABSENT (B7)",
      "partial",
-     "None is without a query in the list; ix_monthly_payment_open lost most of its work with D-01.",
-     "design/db/physical/index-list.json:53"
+     "adapted: ix_monthly_payment_open has no query. A released database version is never changed, so it goes with the next one (P3_indexes.json, part 8).",
+     "design/db/physical/index-list.json:53 ; design/db/physical/P3_indexes.json:95"
     ],
     [
      "Physical 9.8",
@@ -3645,9 +3645,9 @@
     [
      "Overview 6.5",
      "ERROR — NO THREAT MODEL",
-     "partial",
-     "The threat model has threats and borders, and nothing of these features opens a new border. It does not name holdings, payments or goals.",
-     "design/security/threat-model.json:107"
+     "pass",
+     "The threat model names holdings, payments and goals: T-16, T-17 and the three notes of the features.",
+     "design/security/threat-model.json:148 ; design/security/threat-model.json:206"
     ],
     [
      "Overview 6.6",
@@ -3904,9 +3904,9 @@
     [
      "Application & API 4.6",
      "ABUSE CASES + STEP-ORDER",
-     "partial",
-     "The order is held: no link before the Move, no payment after the end, no second Move. The threat model has no written misuse of a payment or a Move.",
-     "apps/backend/tests/test_feat098_engine.py:339 ; design/security/threat-model.json"
+     "pass",
+     "The order is held: no link before the Move, no payment after the end, no second Move. The misuse of a Move, a payment and a goal is written, each with its answer.",
+     "apps/backend/tests/test_feat098_engine.py:339 ; design/security/threat-model.json:239"
     ],
     [
      "Application & API 4.7",
@@ -3981,37 +3981,37 @@
     [
      "DevSecOps & threat model 3.1",
      "ASSETS & ENTRY POINTS LISTED PER FEATURE",
-     "open",
-     "No list of assets and doors for Portfolio, payment and goals; the general list does not name them.",
-     "design/security/threat-model.json:25"
+     "pass",
+     "Each of the three notes lists what the feature holds and every door by its path.",
+     "design/security/threat-model.json:206 ; design/security/threat-model.json:239 ; design/security/threat-model.json:278"
     ],
     [
      "DevSecOps & threat model 3.2",
      "STRIDE-LITE PER FEATURE",
-     "open",
-     "The six questions were asked for the borders in general, not for Move, payment and goal.",
-     "design/security/threat-model.json:107"
+     "pass",
+     "The six questions are answered for Move, payments and goals, with their tests. One answer says open: a goal has no line in the Change Log (proposals.json, part 2).",
+     "design/security/threat-model.json:206 ; design/security/threat-model.json:239 ; design/security/threat-model.json:278"
     ],
     [
      "DevSecOps & threat model 3.3",
      "PRIVACY THREATS",
-     "partial",
-     "No data of a person is in these flows. The sentence that says so for these features is missing in the LINDDUN part.",
-     "design/security/threat-model.json:147 ; design/db/governance/classification.json:20"
+     "pass",
+     "Each note says that no data of a person is in the flow, and that a Sync sends the ISIN alone.",
+     "design/security/threat-model.json:239 ; design/db/governance/classification.json:20"
     ],
     [
      "DevSecOps & threat model 3.5",
      "ABUSE CASES",
-     "open",
-     "No written misuse beside the use cases of a payment or a Move. Tests for some exist, as two final payments at the same moment.",
-     "design/security/threat-model.json:222 ; apps/backend/tests/test_feat098_engine.py:339"
+     "pass",
+     "Written for Move, payments and goals, for example two final payments at the same moment, with the tests that refuse them.",
+     "design/security/threat-model.json:239 ; apps/backend/tests/test_feat098_engine.py:339"
     ],
     [
      "DevSecOps & threat model 4.1",
      "THREAT MODEL IN DEFINITION OF DONE",
-     "open",
-     "The threat model was last raised for HTTPS, not for these features.",
-     "design/security/threat-model.json:5"
+     "pass",
+     "The model was raised for these features on 2027-01-01, and its notes are written when a feature is built.",
+     "design/security/threat-model.json:148 ; design/security/threat-model.json:206"
     ],
     [
      "DevSecOps & threat model 4.2",
@@ -4023,9 +4023,9 @@
     [
      "DevSecOps & threat model 7.4",
      "ERROR — THREAT MODEL ONCE",
-     "partial",
-     "The model is kept up to date for the whole app, last on 2027-01-01, but not for these features.",
-     "design/security/threat-model.json:7"
+     "pass",
+     "The model is kept for the whole app and was brought up to date for these features.",
+     "design/security/threat-model.json:206"
     ],
     [
      "Security Lock 6.2",
