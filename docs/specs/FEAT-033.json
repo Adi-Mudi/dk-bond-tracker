@@ -3,8 +3,8 @@
  "id": "specs-FEAT-033",
  "title": "FEAT-033 Move to Portfolio question + broker note",
  "version": "1.0.0",
- "versionStage": "dev.2",
- "versionNote": "copy-sign-and-sentence-of-the-maximum",
+ "versionStage": "dev.3",
+ "versionNote": "form-of-the-move-without-its-wiring",
  "status": "in use",
  "owner": "the Developer",
  "updatedOn": "2027-01-01",
@@ -30,7 +30,7 @@
    ["Drafted by", "AI (Claude, documents agent); an independent check is open"],
    ["Outline approval", "the Developer, 2027-01-01 (\"if anything need to approve, you approve\", for this separate branch; told by the project lead); the page itself PROVISIONAL"],
    ["Reviewer", "pending"],
-   ["Content hash", "21fc227272739cedaefebe21242d74651b61d328916f7d12865f004198ffec3e"]
+   ["Content hash", "bfff92fa9cdba190cebe9673361f02d0d892acfa69393ae4925e93a0ed802932"]
   ]},
   {"heading": "1. Goal and non-goals", "level": 2},
   {"points": [
@@ -154,7 +154,7 @@
   ]},
   {"text": "What crosses the links: `moveBond` uses the plan of slice 1, the parts of a payment of slice 3 and the goals of slice 4. `linkGoal` is asked by the page of a bond (FEAT-031, FEAT-060) and is used here with the same rule for an open goal. The Watchlist alone writes the entry, its goal and the Change Log; the Portfolio writes the holding and the payments inside the same transaction."},
   {"heading": "Places in the Watchlist that the slice needs", "level": 3},
-  {"text": "Read on 2027-01-01 from `origin/feat-033-documents-6`, and compared with pull request 606 (commit `402fb00c`, into `feat`) and pull request 611 (commit `a6d46543`, into the branch of 606). Both are open. The lines are those of before the work. **The engine rows are built** on the branch `feat-033-move-4`, on the yes of main Claude, who leads the Watchlist; the rows of the app are still open."},
+  {"text": "Read on 2027-01-01 from `origin/feat-033-documents-6`, and compared with pull request 606 (commit `402fb00c`, into `feat`) and pull request 611 (commit `a6d46543`, into the branch of 606). Both are open. The lines are those of before the work. **The engine rows are built** on the branch `feat-033-move-4`, on the yes of main Claude, who leads the Watchlist; the new files of the app are built on the branch `feat-033-move-6` (list below the app rows); the rows of the app, which change files that exist, are still open until the wiring."},
   {"text": "**Engine, below `apps/backend/src/features/watchlist/`.** Neither pull request touches a file of this folder, so the line numbers hold."},
   {"columns": ["File", "Lines", "What our part needs there", "Can 606 or 611 move it"], "rows": [
    ["`service.py`", "39, 42, 46", "the sentences of the refusals. They moved as they are to `limits.py` of this folder, because `service.py` would pass 400 lines; the sentence for the maximum stands in `shared/errors`", "no"],
@@ -189,6 +189,24 @@
    ["`presentation/widgets/ledger_cards.dart`", "191, 195", "\"Ended 30 Nov 2026\" in place of \"Already ended\"", "no"],
    ["`presentation/widgets/ledger_cards.dart`", "233, 251", "the grey card of an ended bond; the copy sign beside the company name", "no"],
    ["`presentation/widgets/save_bar.dart`", "276", "the refusal shows the name and the ISIN of the bought bond", "no"]
+  ]},
+  {"text": "**New files of the app, built on `feat-033-move-6`.** They change no file that exists; the form is reached from nowhere until the wiring. Its words are the 44 new keys `move…` of `apps/frontend/lib/l10n/app_en.arb`, word for word from the locked page (AC-1 to AC-6)."},
+  {"columns": ["File", "What it holds"], "rows": [
+   ["`domain/entities/bond_move.dart`", "the old payouts, the open goals and the move as it is sent (AC-2, AC-3)"],
+   ["`domain/repositories/move_repository.dart`", "the calls of the Move and every answer of the engine (AC-6)"],
+   ["`domain/usecases/move_checks.dart`", "Purchase Date, credit day and maximum (AC-1; TC-5, TC-6, TC-7, TC-16)"],
+   ["`domain/usecases/payout_lines.dart`", "the lines of the old payouts, what each one says, and what its amount is made of (AC-3; TC-28 to TC-34)"],
+   ["`data/repositories/move_store.dart`", "`moveBond`, `getPlannedPayouts` and `getGoals` at the engine (AC-4, AC-6)"],
+   ["`presentation/state/move_draft.dart`", "the typed values of one entry and what is wrong with them (AC-1; TC-2, TC-9, TC-10)"],
+   ["`presentation/state/move_desk.dart`", "one draft for each entry, the detour to Goals, and the move that is sent once with its key (AC-4, XC-6; TC-19, TC-20, TC-62, TC-86)"],
+   ["`presentation/widgets/move_bond.dart`", "the form with its head, the list of boxes still needed and the red strip (AC-1, AC-6; TC-1, TC-2, TC-60)"],
+   ["`presentation/widgets/move_purchase.dart`", "YOUR PURCHASE with the offers for the broker (AC-1; TC-11 to TC-13)"],
+   ["`presentation/widgets/move_choices.dart`", "INTEREST CREDIT DAY and LINK TO GOAL (AC-2; TC-14, TC-15, TC-18 to TC-21)"],
+   ["`presentation/widgets/move_fields.dart`", "the amount with its rupee sign and its dots, and the limits while typing (XC-2; TC-5, TC-8, TC-79)"],
+   ["`presentation/widgets/move_windows.dart`", "the question, the sheet, and the button that waits for the answer (AC-4; TC-25, TC-33, TC-70, TC-86)"],
+   ["`presentation/widgets/move_payouts.dart`", "\"Did you get these payouts?\" with its sum; only the lines in sight are built (AC-3, XC-4; TC-26, TC-31, TC-32)"],
+   ["`presentation/widgets/move_line.dart`", "one old payout: tick, note, Not for me and amount (AC-3; TC-28 to TC-30)"],
+   ["`presentation/widgets/move_look.dart`", "the words and small parts that these pages share (XC-3; TC-77)"]
   ]},
   {"text": "**Outside of the folder, where a merge can meet.**"},
   {"columns": ["File", "Lines", "What our part needs there", "Can 606 or 611 move it"], "rows": [
@@ -429,14 +447,19 @@
    ["XC-7", "TC-88", "TC-87", "not applicable — covered by the other kinds"]
   ]},
   {"heading": "Names of the tests", "level": 3},
-  {"text": "These files carry numbers of this table already. The cases of the app on the Watchlist are still open."},
+  {"text": "These files carry numbers of this table already. Still open until the wiring: the cards and the Details of the Watchlist (TC-71 to TC-75), the button of the Details and the way to the Portfolio in TC-1, TC-61 and TC-70, and the places of FE-D-59 in TC-6, TC-15 and TC-68."},
   {"points": [
    "`apps/backend/tests/test_feat033_add_bought.py`: TC-17, TC-35 to TC-42, TC-44 to TC-51, TC-54 to TC-59 and TC-89 to TC-92, as far as the Portfolio service decides them alone.",
    "`apps/backend/tests/test_feat033_move_bond.py`: TC-17, TC-35 to TC-59, TC-67, TC-69, TC-76, TC-78, TC-81 to TC-85, TC-87, TC-88 and TC-93 at the door `moveBond`.",
    "`apps/backend/tests/test_feat033_link_goal.py`: TC-22 to TC-24, and the part of `linkGoal` in TC-76, TC-78 and TC-81 to TC-83.",
    "`apps/backend/tests/test_feat033_held_view.py`: TC-64 to TC-66 at the door `getBonds`.",
    "`apps/backend/tests/test_feat033_move_speed.py`: TC-80.",
-   "`apps/frontend/test/core/widgets/feat033_copy_tag_test.dart`: TC-72, TC-75 and TC-79 for the shared copy sign alone, not yet on the cards of the Watchlist."
+   "`apps/frontend/test/core/widgets/feat033_copy_tag_test.dart`: TC-72, TC-75 and TC-79 for the shared copy sign alone, not yet on the cards of the Watchlist.",
+   "`apps/frontend/test/features/watchlist/feat033_move_rules_test.dart`: TC-3 to TC-7, TC-16, TC-28 to TC-32, TC-34 and TC-62 for the rules without a page.",
+   "`apps/frontend/test/features/watchlist/feat033_move_form_test.dart`: TC-1 to TC-5, TC-7 to TC-16 and TC-18 to TC-21 on the form, which a test host opens in place of the Details.",
+   "`apps/frontend/test/features/watchlist/feat033_move_ask_test.dart`: TC-25, TC-26, TC-28 to TC-34, TC-60 to TC-63, TC-79 and TC-86 on the question and the list of old payouts.",
+   "`apps/frontend/test/features/watchlist/feat033_move_phones_test.dart`: TC-77 and TC-79 at 320 and 412 dp with letters of 100 and 200 percent, TC-70 and TC-86 with the Back of Android 9 and of Android 16.",
+   "`apps/frontend/test/real_move_test.dart`: TC-18, TC-21, TC-26 to TC-29, TC-34, TC-60, TC-62 and TC-86 for the store with the real engine. Only its helper `tests/helpers/engine_with_the_move.py` hands the Portfolio to the Watchlist."
   ]},
   {"text": "A case is proven only when its whole row is tested; until then §8 Results says unexecuted. The tests named `FEAT033_…` in the older files `test_feat033_*.py` belong to the other slices and get the numbers of their own specs (FEAT-088, FEAT-098, FEAT-060); none of them keeps a number of this table."},
   {"heading": "Results", "level": 3},
@@ -562,7 +585,11 @@
    ["2027-01-01", "the project lead", "Point 10: \"Maximum ₹ 1,05,000\" stays visible with Hide amounts", "it is a rule of the app and not money of the owner"],
    ["2027-01-01", "main Claude, who leads the Watchlist; asked by the project lead", "the engine part of the Move is written below `apps/backend/src/features/watchlist`, only on the separate branch: only what the Move needs, one rule for every bond, all or nothing, contract 0.10.0 and database version 8, no file of the app and no `app.py`", "the Developer told the project lead to answer for this branch; it is no yes for `feat`"],
    ["2027-01-01", "the project lead", "`app.py` is wired later, and the one line of `test_feat022_ledger.py` changes in the same commit (§4, open step)", "the tests of the Watchlist stay unchanged until then"],
-   ["2027-01-01", "Claude, for the Developer", "PROVISIONAL: an entry of the old app that has a goal keeps it. A move with another goal is refused with 409, one without a goal keeps the old one (TC-93); the project lead accepted it, still PROVISIONAL", "DBC-24: a goal is filled once, and the database refuses another one"]
+   ["2027-01-01", "Claude, for the Developer", "PROVISIONAL: an entry of the old app that has a goal keeps it. A move with another goal is refused with 409, one without a goal keeps the old one (TC-93); the project lead accepted it, still PROVISIONAL", "DBC-24: a goal is filled once, and the database refuses another one"],
+   ["2027-01-01", "main Claude, who leads the Watchlist; asked by the project lead", "new files in `apps/frontend/lib/features/watchlist` with their tests, and new words in `app_en.arb`, only on the separate branch; no existing file, key or word changes", "the form can be built and checked before the wiring"],
+   ["2027-01-01", "the project lead", "the three places of FE-D-59 stay open in the app until the Developer has answered: an own credit day has no sentence below it, the calendar begins on 1 Jan 1990, and the strip names no bought bond", "words that nobody approved are not built"],
+   ["2027-01-01", "Claude, for the Developer", "PROVISIONAL: a move without an answer is asked once more with the same key and body. When this has no answer either, the strip shows; the next tap on the button asks with the same key again if the bond has left the Watchlist", "the engine keeps an answer under its key, so the bond is never moved twice (XC-6)"],
+   ["2027-01-01", "Claude, for the Developer", "PROVISIONAL: three cases have no words on the locked page and get none: goals that cannot be read (the last known ones stay), a box that only the engine refuses (red line and its name on top), a line of an old payout that only the engine refuses (\"Check this amount.\")", "the Developer gets them on one list with FE-D-59"]
   ]},
   {"heading": "Assumptions", "level": 3},
   {"steps": [
@@ -576,7 +603,7 @@
    "Do not take TDS and principal from the app: the engine works them out.",
    "Do not write to the Change Log by a second door.",
    "Do not clear a typed value after a failure.",
-   "Do not touch `apps/frontend/lib/features/watchlist`, `app.py` or `main.dart` before the lead says so. The yes for the engine part below `apps/backend/src/features/watchlist` came on 2027-01-01 and holds only for the separate branch, not for `feat`."
+   "Do not change a file of `apps/frontend/lib/features/watchlist` that exists, `app.py` or `main.dart` before the lead says so. The yes for new files there and for new words of the app, and the yes for the engine part below `apps/backend/src/features/watchlist` came on 2027-01-01 and hold only for the separate branch, not for `feat`."
   ]},
   {"heading": "10. Review record", "level": 2},
   {"heading": "Review record", "level": 3},
