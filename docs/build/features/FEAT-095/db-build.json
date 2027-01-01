@@ -2,8 +2,8 @@
  "id": "FEAT-095-db-build",
  "title": "FEAT-095 — db build checklist",
  "version": "0.1.0",
- "versionStage": "dev.2",
- "versionNote": "memory-of-the-engine-from-the-code",
+ "versionStage": "dev.3",
+ "versionNote": "journeys-pictures-and-wide-screens",
  "status": "answered by Claude (records builder); no audit, no signature and no approval yet",
  "owner": "Claude (tech lead)",
  "date": "2027-01-01",
@@ -18,10 +18,10 @@
  "work_order_step": "9 (Plan)",
  "rule": "one row per point of the named subtabs, each with a reason; pass, partial (the issue that closes it, or adapted: the project decision it follows), pending (the later step, feature or issue that closes it) or n/a (why it does not apply); a point set once for the project points to the project's answer (AGENTS.md Feature sequence)",
  "counts": {
-  "pass": 63,
+  "pass": 64,
   "n/a": 82,
   "partial": 24,
-  "pending": 8
+  "pending": 7
  },
  "items": [
   {
@@ -720,7 +720,7 @@
    "evidence": [
     "docs/build/features/FEAT-095/db-build.json"
    ],
-   "note": "the path is in force; its open point is the upgrade of a real phone to version 8 — Full testing step"
+   "note": "the path is in force; its open point is Build Rules 12.8, the update from the last release on a device — Full testing step"
   },
   {
    "subtab": "Build Rules",
@@ -1018,12 +1018,14 @@
    "subtab": "Build Rules",
    "id": "4.20",
    "title": "QUERY PLANS FOR NEW QUERIES",
-   "status": "partial",
+   "status": "pass",
    "evidence": [
     "apps/backend/tests/test_feat088_speed.py#test_FEAT095_TC16_the_table_of_1000_bonds",
-    "tests/integration/test_p3_indexes.py"
+    "tests/integration/test_p3_indexes.py",
+    "apps/backend/tests/test_feat088_speed.py#only_what_a_page_shows_whole_is_read_whole",
+    "apps/backend/tests/test_feat088_speed.py"
    ],
-   "note": "the table of 1,000 bought bonds stays below 1 s; the plan of the new holding and payment reads is not tested — Full testing step"
+   "note": "the plans of the real statements are tested with 1,000 bought bonds and 100 goals; a planted missing index is found; no table comes near 10,000 rows"
   },
   {
    "subtab": "Build Rules",
@@ -1639,12 +1641,12 @@
    "subtab": "Build Rules",
    "id": "12.8",
    "title": "APP UPGRADE PATH PROVEN",
-   "status": "pending",
+   "status": "partial",
    "evidence": [
-    "apps/backend/tests/test_feat033_version_8.py",
-    "docs/build/feature-order.json"
+    "apps/frontend/integration_test/portfolio_goals_journeys.dart#FEAT098 TC39",
+    "apps/backend/tests/test_feat033_version_8.py"
    ],
-   "note": "the upgrade to version 8 is tested on files only; no phone has been upgraded yet — Full testing step"
+   "note": "on the emulators with Android 9 and 16 the app is installed over itself and over an app with database version 3, and every row stays (run 53162254511 of e4b14cfc); the update from the last release was not done on a device — Full testing step"
   },
   {
    "subtab": "Build Rules",
@@ -1825,7 +1827,7 @@
    "evidence": [
     "docs/build/features/FEAT-095/db-build.json"
    ],
-   "note": "the rules are in force; the upgrade on a phone is open — Full testing step"
+   "note": "the rules are in force; open is point 12.8, the update from the last release on a device — Full testing step"
   }
  ]
 }

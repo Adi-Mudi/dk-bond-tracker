@@ -2,8 +2,8 @@
  "id": "FEAT-060-contract-build",
  "title": "FEAT-060 — contract build checklist",
  "version": "0.1.0",
- "versionStage": "dev.3",
- "versionNote": "memory-of-the-engine-from-the-code",
+ "versionStage": "dev.4",
+ "versionNote": "journeys-pictures-and-wide-screens",
  "status": "answered by Claude (records builder); no audit, no signature and no approval yet",
  "owner": "Claude (tech lead)",
  "date": "2027-01-01",
@@ -22,8 +22,8 @@
  "work_order_step": "8 (Plan)",
  "rule": "one row per point of the named subtabs, each with a reason; pass, partial (the issue that closes it, or adapted: the project decision it follows), pending (the later step, feature or issue that closes it) or n/a (why it does not apply); a point set once for the project points to the project's answer (AGENTS.md Feature sequence)",
  "counts": {
-  "pass": 184,
-  "partial": 79,
+  "pass": 190,
+  "partial": 73,
   "n/a": 69,
   "pending": 5
  },
@@ -291,21 +291,24 @@
    "subtab": "Overview",
    "id": "3.11",
    "title": "APPROVED CHANGE EDITS THE CONTRACT IN PLACE",
-   "status": "partial",
+   "status": "pass",
    "evidence": [
-    "contracts/catalog.json"
+    "config/scripts/check_contract_lists.py#def copies",
+    "tests/integration/test_contract_lists.py#test_a_second_copy_of_a_contract_file"
    ],
-   "note": "the contract is changed at its own paths; the structure check does not look for copies of a locked file yet — Complete step"
+   "note": "the contract is changed at its own paths; a second copy of one of its files, or an OpenAPI document elsewhere, makes the check red"
   },
   {
    "subtab": "Overview",
    "id": "3.12",
    "title": "ONE UPDATE SWEEP PER CONTRACT CHANGE",
-   "status": "partial",
+   "status": "pass",
    "evidence": [
-    "contracts/changelog.json"
+    "config/scripts/check_contract_lists.py#def gone",
+    "tests/integration/test_contract_lists.py#test_a_record_with_an_operation_that_is_gone",
+    "config/scripts/gen_api_client.py"
    ],
-   "note": "the app client is generated from the contract; no script searches the records for removed names yet — Complete step"
+   "note": "the check reads the contract line of every spec and every row of the matrix; a name the contract no longer has is red. The app client is made from the contract and compared"
   },
   {
    "subtab": "Overview",
@@ -625,12 +628,12 @@
    "subtab": "Level 1 · FE ↔ Controller",
    "id": "3.5",
    "title": "READABLE CONTRACT AND SPEC FILE SAY THE SAME THING",
-   "status": "partial",
+   "status": "pass",
    "evidence": [
-    "docs/specs/FEAT-060.json",
-    "contracts/openapi.yaml"
+    "config/scripts/check_contract_lists.py#def spec_gaps",
+    "tests/integration/test_contract_lists.py#test_a_spec_that_says_something_else_than_the_contract"
    ],
-   "note": "nobody has compared words and file field by field — Full testing step"
+   "note": "address, inputs, fields, required or not, and answers of each operation in the specs are compared with the file: 0 differences in 52 lines; each kind of difference was planted and found"
   },
   {
    "subtab": "Level 1 · FE ↔ Controller",
@@ -935,7 +938,7 @@
     "contracts/openapi.yaml",
     ".github/workflows/contract-lint.yml"
    ],
-   "note": "every good answer has an example that the check of contract-lint finds right (run by hand: 293 examples); the answers 413, 415, 422 and 412 of FEAT-060 have none — Full testing step"
+   "note": "every status of every operation has an example; the shared answers 400, 412, 413, 415, 422 and 429 hold theirs in components/responses. The check of contract-lint finds them right by hand (293 examples); GitHub runs it only for a pull request into feat — Full testing step"
   },
   {
    "subtab": "Level 1 · FE ↔ Controller",
@@ -2142,9 +2145,10 @@
    "status": "partial",
    "evidence": [
     "tests/integration/test_p3_indexes.py",
-    "apps/backend/src/features/goals/repository.py"
+    "apps/backend/src/features/goals/repository.py",
+    "apps/backend/tests/test_feat088_speed.py"
    ],
-   "note": "GAP: the plans of these new reads are not tested — Full testing step"
+   "note": "the plans are tested with 1,000 bought bonds; filter, search and order are worked out in memory over all rows of the owner, not by an index — Full testing step"
   },
   {
    "subtab": "Level 3 · Service ↔ Repository",
@@ -3000,12 +3004,12 @@
    "subtab": "Execution",
    "id": "2.7",
    "title": "SCOPE UNCHANGED DURING IMPLEMENTATION",
-   "status": "partial",
+   "status": "pass",
    "evidence": [
-    "docs/reviews/portfolio-goals/build-slices.json",
-    "contracts/changelog.json"
+    "docs/specs/FEAT-060.json#Decision",
+    "config/scripts/check_tracking.py"
    ],
-   "note": "the scope of the slice stayed; rules were added after the lead's questions (exit before a saved payment, highest amount) and stand in the spec — Full testing step"
+   "note": "app and engine serve the same operations of this one feature; the rules that came after the lead's questions belong to it and stand in the spec. Every function names its feature, requirement and test case, and GitHub checks it"
   },
   {
    "subtab": "Execution",
@@ -3062,11 +3066,12 @@
    "subtab": "Execution",
    "id": "3.5",
    "title": "CONTRACT TESTS RUN ON EVERY PULL REQUEST AND BLOCK MERGE ON FAILURE",
-   "status": "partial",
+   "status": "pass",
    "evidence": [
-    "tests/contract/test_feat009_contract.py#BUILT"
+    "apps/backend/tests/test_feat242_generated_requests.py#TC109_every_operation_of_the_engine_is_asked",
+    ".github/workflows/code-checks.yml"
    ],
-   "note": "GAP: the test with generated requests runs on GitHub but does not know getGoals, createGoal, updateGoal — Full testing step"
+   "note": "the real engine gets requests made from the contract, for every operation it serves; a red test stops the pull request"
   },
   {
    "subtab": "Execution",
@@ -3209,11 +3214,11 @@
    "subtab": "Execution",
    "id": "4.6",
    "title": "SPEC-BASED FUZZING",
-   "status": "partial",
+   "status": "pass",
    "evidence": [
-    "tests/contract/test_feat009_contract.py#--max-examples"
+    "apps/backend/tests/test_feat242_generated_requests.py#DKBT_REQUESTS"
    ],
-   "note": "GAP: 100 generated requests for two other operations; none for FEAT-060 — Full testing step"
+   "note": "100 requests for each operation with a fixed order of values; an answer outside the contract or a server error is red, and each operation has to succeed at least once"
   },
   {
    "subtab": "Execution",

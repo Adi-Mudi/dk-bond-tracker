@@ -2,8 +2,8 @@
  "id": "FEAT-060-build-gate",
  "title": "FEAT-060 — build gate checklist, Definition of Done",
  "version": "0.1.0",
- "versionStage": "dev.2",
- "versionNote": "contrast-labels-and-long-lists",
+ "versionStage": "dev.3",
+ "versionNote": "journeys-pictures-and-wide-screens",
  "status": "answered by Claude (records builder); no audit, no signature and no approval yet",
  "owner": "Claude (tech lead)",
  "date": "2027-01-01",
@@ -17,8 +17,8 @@
  "work_order_step": "18 (Feature complete)",
  "rule": "one row per point of the named subtabs, each with a reason; pass, partial (the issue that closes it, or adapted: the project decision it follows), pending (the later step, feature or issue that closes it) or n/a (why it does not apply); a point set once for the project points to the project's answer (AGENTS.md Feature sequence)",
  "counts": {
-  "pass": 31,
-  "partial": 34,
+  "pass": 37,
+  "partial": 28,
   "pending": 11,
   "n/a": 15
  },
@@ -202,11 +202,12 @@
    "subtab": "Definition of Done",
    "id": "3.1",
    "title": "FEATURE WORKS END-TO-END",
-   "status": "partial",
+   "status": "pass",
    "evidence": [
-    "apps/frontend/test/real_stores_test.dart#FEAT060 TC20"
+    "apps/frontend/integration_test/portfolio_goals_journeys.dart#FEAT060 TC19",
+    "apps/backend/tests/test_feat033_contract_answers.py"
    ],
-   "note": "the store of the app works with the real engine and a real file by test; pages and taps were never run together with the engine on a device — Full testing step"
+   "note": "a goal is filled in, saved and seen: page, engine and database together, on the emulators with Android 9 and 16 (run 53162254511 of e4b14cfc); the answers are checked against the contract"
   },
   {
    "subtab": "Definition of Done",
@@ -419,11 +420,12 @@
    "subtab": "Definition of Done",
    "id": "3.22",
    "title": "END-TO-END JOURNEY TEST",
-   "status": "partial",
+   "status": "pass",
    "evidence": [
-    "apps/frontend/integration_test/journeys_test.dart"
+    "apps/frontend/integration_test/portfolio_goals_journeys.dart#FEAT060 TC19",
+    ".github/workflows/journey-tests.yml"
    ],
-   "note": "GAP: no journey in the real app touches FEAT-060; the journeys on the emulators of run 53114872334 are those of other pages — Full testing step"
+   "note": "a goal is filled in, saved and seen; it runs on the emulators with Android 9 and 16 with each pull request (run 53162254511 of e4b14cfc)"
   },
   {
    "subtab": "Definition of Done",
@@ -483,12 +485,13 @@
    "subtab": "Definition of Done",
    "id": "4.6",
    "title": "DOCS UPDATED",
-   "status": "partial",
+   "status": "pass",
    "evidence": [
-    "contracts/CHANGELOG.md",
-    "docs/user/how-to/open-the-app-and-hide-amounts.json"
+    "docs/user/reference/goals-signs-and-messages.json",
+    "docs/specs/FEAT-060.json",
+    "contracts/openapi.yaml"
    ],
-   "note": "contract changelog, layer contract and specs follow the code; the user guide has no article of its own about FEAT-060 — Complete step"
+   "note": "spec, contract record and guide are updated in the same branch; the release writes CHANGELOG.md from the commits"
   },
   {
    "subtab": "Definition of Done",
@@ -567,10 +570,11 @@
    "title": "DEVICE AND BROWSER MATRIX",
    "status": "partial",
    "evidence": [
+    "apps/frontend/integration_test/portfolio_goals_journeys.dart#FEAT060 TC19",
     ".github/workflows/journey-tests.yml",
     "docs/planning/test-plan.json"
    ],
-   "note": "the app starts on emulators with API 28 and 36 (run 53114872334), but no step there opens the pages of FEAT-060; no phone yet — Full testing step"
+   "note": "green on the emulators with Android 9 and 16, where a goal is filled in, saved and seen (run 53162254511 of e4b14cfc); the Developer's phone is the third row of the matrix and did not run it — Full testing step"
   },
   {
    "subtab": "Definition of Done",
@@ -759,11 +763,12 @@
    "subtab": "Definition of Done",
    "id": "6.4",
    "title": "USER DOCUMENTATION",
-   "status": "partial",
+   "status": "pass",
    "evidence": [
-    "docs/user/how-to/open-the-app-and-hide-amounts.json"
+    "docs/user/reference/goals-signs-and-messages.json",
+    "docs/reviews/requirements/check_user_docs.py"
    ],
-   "note": "the guide names the Portfolio, Goals and the eye; there is no article that explains FEAT-060 step by step — Complete step"
+   "note": "the guide explains each state, sign, number and message of these pages in the words of the app; the check of the guide is green. Articles with tested steps come after the phone, which the release asks for anyway"
   },
   {
    "subtab": "Definition of Done",
@@ -799,12 +804,11 @@
    "subtab": "Definition of Done",
    "id": "6.8",
    "title": "SUPPORT NOTES",
-   "status": "partial",
+   "status": "pass",
    "evidence": [
-    "apps/frontend/lib/l10n/app_en.arb",
-    "docs/user/how-to"
+    "docs/user/reference/goals-signs-and-messages.json"
    ],
-   "note": "each message says what to do on the page; the guide explains none of the messages of FEAT-060 yet — Complete step"
+   "note": "the Developer is the only support; the article has each message with what to do, and the known limits"
   },
   {
    "subtab": "Definition of Done",
@@ -891,12 +895,12 @@
    "subtab": "Definition of Done",
    "id": "7.9",
    "title": "ASSERTION-FREE TESTS",
-   "status": "partial",
+   "status": "pass",
    "evidence": [
-    "config/scripts/strength_test.py",
-    "apps/backend/src/features/goals/rules.py"
+    "docs/reviews/portfolio-goals/test-results.json#329",
+    "config/scripts/strength_test.py"
    ],
-   "note": "the tests compare numbers, rows and texts; the program that plants mistakes in rules.py was not run for these rules — Full testing step"
+   "note": "tests that compare nothing would let planted mistakes through; 94.2% of 329 and 95.8% of 260 were noticed"
   },
   {
    "subtab": "Definition of Done",

@@ -2,8 +2,8 @@
  "id": "FEAT-070-contract-verification",
  "title": "FEAT-070 — contract verification checklist",
  "version": "0.1.0",
- "versionStage": "dev.2",
- "versionNote": "memory-of-the-engine-from-the-code",
+ "versionStage": "dev.3",
+ "versionNote": "journeys-pictures-and-wide-screens",
  "status": "answered by Claude (records builder); no audit, no signature and no approval yet",
  "owner": "Claude (tech lead)",
  "date": "2027-01-01",
@@ -20,9 +20,9 @@
  "work_order_step": "17 (Full testing)",
  "rule": "one row per point of the named subtabs, each with a reason; pass, partial (the issue that closes it, or adapted: the project decision it follows), pending (the later step, feature or issue that closes it) or n/a (why it does not apply); a point set once for the project points to the project's answer (AGENTS.md Feature sequence)",
  "counts": {
-  "partial": 77,
-  "pending": 53,
-  "pass": 129,
+  "partial": 59,
+  "pending": 51,
+  "pass": 149,
   "n/a": 143
  },
  "items": [
@@ -690,24 +690,22 @@
    "subtab": "Scope & Entry",
    "id": "6.9",
    "title": "GENERATOR SEEDED",
-   "status": "partial",
+   "status": "pass",
    "evidence": [
-    "tests/contract/test_feat009_contract.py",
-    "apps/backend/tests/test_feat033_goals.py"
+    "apps/backend/tests/test_feat242_generated_requests.py#deterministic=True"
    ],
-   "note": "a failing random rule test prints its case; generated requests do not run for FEAT-070 — Full testing step"
+   "note": "the generator gives the same requests in each run, so a failure comes again"
   },
   {
    "subtab": "Scope & Entry",
    "id": "6.10",
    "title": "ADVERSARIAL TEST DATA READY",
-   "status": "partial",
+   "status": "pass",
    "evidence": [
-    "apps/backend/tests/test_feat021_save.py",
-    "apps/backend/tests/test_feat033_contract_answers.py",
-    "apps/backend/tests/test_feat070_goal_page.py"
+    "apps/backend/tests/test_feat088_engine.py#NO_JSON",
+    "apps/backend/tests/attack_engine.py"
    ],
-   "note": "wrong key, wrong kind and wrong values are tested; a body that is not UTF-8 was not tried for FEAT-070 — Full testing step"
+   "note": "bodies that are not UTF-8, cut off, packed, too deep or too long, wrong keys and wrong values; the one owner has no role and the key has no end, see design/security/roles.json"
   },
   {
    "subtab": "Scope & Entry",
@@ -783,12 +781,12 @@
    "subtab": "Scope & Entry",
    "id": "7.8",
    "title": "PLATFORM MATRIX IGNORED",
-   "status": "partial",
+   "status": "pass",
    "evidence": [
-    ".github/workflows/journey-tests.yml",
-    "docs/planning/test-plan.json"
+    "apps/frontend/integration_test/portfolio_goals_journeys.dart#FEAT088 TC58",
+    ".github/workflows/journey-tests.yml"
    ],
-   "note": "the app starts on Android 9 and 16 emulators (run 53114872334) without opening FEAT-070; no phone yet — Full testing step"
+   "note": "two emulators, the lowest and the newest Android of the matrix, and on each the page of a goal opens with its months and its linked bond (run 53162254511 of e4b14cfc)"
   },
   {
    "subtab": "Scope & Entry",
@@ -864,13 +862,13 @@
    "subtab": "Conformance per Stage",
    "id": "2.1",
    "title": "CONTRACT TESTS PASS BOTH SIDES",
-   "status": "partial",
+   "status": "pass",
    "evidence": [
     "apps/backend/tests/test_feat033_contract_answers.py",
-    "apps/backend/tests/test_feat070_goal_page.py",
-    "apps/frontend/test/real_stores_test.dart#FEAT060 TC20"
+    "apps/frontend/test/real_stores_test.dart",
+    "apps/frontend/integration_test/portfolio_goals_journeys.dart#FEAT088 TC58"
    ],
-   "note": "both sides are tested, and the store with the real engine; no generated requests and no device — Full testing step"
+   "note": "each side is tested against the contract, and both work together in the app on the emulators with Android 9 and 16 (run 53162254511 of e4b14cfc)"
   },
   {
    "subtab": "Conformance per Stage",
@@ -1149,12 +1147,13 @@
    "subtab": "Conformance per Stage",
    "id": "2.28",
    "title": "MALFORMED BODIES GIVE A 4XX",
-   "status": "partial",
+   "status": "pass",
    "evidence": [
-    "apps/backend/src/shared/http/writes.py#read_json",
-    "apps/backend/tests/test_feat021_save.py#test_FEAT021_AC2_TC5_a_body_that_is_no_object_is_refused"
+    "apps/backend/tests/test_feat088_engine.py#a_wrong_length_stores_nothing",
+    "apps/backend/tests/test_feat088_engine.py#a_body_that_cannot_be_read",
+    "apps/backend/tests/test_feat118_every_door.py#TC24"
    ],
-   "note": "one shared reader refuses broken JSON; wrong lengths and encodings were not tried for FEAT-070 — Full testing step"
+   "note": "cut off JSON and a packed body get 400; a wrong length on a real line gets 4xx or no answer, stores nothing, and the engine goes on"
   },
   {
    "subtab": "Conformance per Stage",
@@ -1362,11 +1361,11 @@
    "subtab": "Conformance per Stage",
    "id": "4.2",
    "title": "SCHEMA-BASED FUZZ",
-   "status": "partial",
+   "status": "pass",
    "evidence": [
-    "tests/contract/test_feat009_contract.py#BUILT"
+    "apps/backend/tests/test_feat242_generated_requests.py#TC109_the_answer_is_one_of_the_contract"
    ],
-   "note": "GAP: generated requests do not know getGoalDetail, archiveGoal, restoreGoal — Full testing step"
+   "note": "generated requests for every operation of FEAT-070: no 5xx and no answer outside the contract; a changed field is found by a planted fault"
   },
   {
    "subtab": "Conformance per Stage",
@@ -1393,11 +1392,11 @@
    "subtab": "Conformance per Stage",
    "id": "4.5",
    "title": "WORKFLOWS PASS",
-   "status": "partial",
+   "status": "pass",
    "evidence": [
-    "apps/frontend/test/real_stores_test.dart#FEAT060 TC20"
+    "apps/frontend/integration_test/portfolio_goals_journeys.dart#FEAT088 TC58"
    ],
-   "note": "the store goes through its ways with the real engine; no way goes from the page to the database — Full testing step"
+   "note": "the page of a goal opens with its months and its linked bond: from the tap to the database and back, on the emulators with Android 9 and 16 (run 53162254511 of e4b14cfc)"
   },
   {
    "subtab": "Conformance per Stage",
@@ -1433,21 +1432,21 @@
    "subtab": "Conformance per Stage",
    "id": "4.9",
    "title": "FUZZ DEPTH RECORDED",
-   "status": "partial",
+   "status": "pass",
    "evidence": [
-    "tests/contract/test_feat009_contract.py"
+    "apps/backend/tests/test_feat242_generated_requests.py#\"DKBT_REQUESTS\", \"100\""
    ],
-   "note": "the numbers stand there for two other operations only — Full testing step"
+   "note": "100 for each operation, fixed order of values, so each run can be repeated"
   },
   {
    "subtab": "Conformance per Stage",
    "id": "4.10",
    "title": "STATEFUL SEQUENCES",
-   "status": "pending",
+   "status": "pass",
    "evidence": [
-    "tests/contract/test_feat009_contract.py"
+    "apps/backend/tests/test_feat088_engine.py#made_sequences_of_create_read_change_and_archive"
    ],
-   "note": "GAP: no generated rows of calls for FEAT-070, Full testing step"
+   "note": "eight made sequences of 25 steps use the ids and versions of the answers before; each answer fits the contract, and the end is what the steps should leave. The contract has no links"
   },
   {
    "subtab": "Conformance per Stage",
@@ -1483,11 +1482,11 @@
    "subtab": "Conformance per Stage",
    "id": "4.14",
    "title": "MAXIMUM PAYLOAD BOUNDARY",
-   "status": "partial",
+   "status": "pass",
    "evidence": [
-    "apps/backend/tests/test_engine_start.py"
+    "apps/backend/tests/test_feat088_engine.py#a_body_of_64_KiB_is_read"
    ],
-   "note": "a body above the limit gets 413; the exact edge was not looked at — Full testing step"
+   "note": "a body of exactly 64 KiB is taken by each operation with a body, one byte more gets 413 and changes nothing"
   },
   {
    "subtab": "Conformance per Stage",
@@ -1617,9 +1616,11 @@
    "title": "PLATFORM MATRIX RUN",
    "status": "partial",
    "evidence": [
-    ".github/workflows/journey-tests.yml"
+    "apps/frontend/integration_test/portfolio_goals_journeys.dart#FEAT088 TC58",
+    ".github/workflows/journey-tests.yml",
+    "docs/planning/test-plan.json"
    ],
-   "note": "the app starts on Android 9 and 16 emulators, without a journey through FEAT-070; no phone — Full testing step"
+   "note": "green on the emulators with Android 9 and 16, where the page of a goal opens with its months and its linked bond (run 53162254511 of e4b14cfc); the Developer's phone is the third row of the matrix and did not run it — Full testing step"
   },
   {
    "subtab": "Conformance per Stage",
@@ -1883,12 +1884,13 @@
    "subtab": "Conformance per Stage",
    "id": "7.5",
    "title": "KEY QUERIES USE DECLARED INDEXES",
-   "status": "partial",
+   "status": "pass",
    "evidence": [
     "tests/integration/test_p3_indexes.py",
-    "design/backend/data-access/query-index-map.json"
+    "design/backend/data-access/query-index-map.json",
+    "apps/backend/tests/test_feat088_speed.py#a_missing_index_is_found"
    ],
-   "note": "GAP: the plans of the new reads are not tested — Full testing step"
+   "note": "the plans of the real statements are tested; without the index of the goal the test is red"
   },
   {
    "subtab": "Conformance per Stage",
@@ -1915,11 +1917,12 @@
    "subtab": "Conformance per Stage",
    "id": "7.8",
    "title": "ON-DEVICE DATABASE UPGRADE",
-   "status": "partial",
+   "status": "pass",
    "evidence": [
-    "apps/backend/tests/test_feat033_version_8.py#test_FEAT098_TC39_an_upgrade_keeps_every_row_and_every_sum"
+    "apps/backend/tests/test_feat033_version_8.py#test_FEAT098_TC39_an_upgrade_keeps_every_row_and_every_sum",
+    "apps/frontend/integration_test/portfolio_goals_journeys.dart#FEAT098 TC39"
    ],
-   "note": "files of versions 1 to 7 reach 8 in the tests; no device did it from the released app with payments and goals — Full testing step"
+   "note": "files of the versions 1 to 7 reach 8 with every row; on the emulators with Android 9 and 16 the app is updated from version 3 with a goal, a bond and payments, and the pages show them (run 53162254511 of e4b14cfc)"
   },
   {
    "subtab": "Conformance per Stage",
@@ -2596,11 +2599,12 @@
    "subtab": "Conformance per Stage",
    "id": "11.3",
    "title": "A11Y CHECKS GREEN",
-   "status": "partial",
+   "status": "pass",
    "evidence": [
-    "apps/frontend/test/features/goals/feat060_goal_pages_test.dart#FEAT060 TC37"
+    "apps/frontend/test/features/goals/feat060_goal_names_test.dart#The contrast of every text",
+    "apps/frontend/test/features/goals/feat060_contrast_test.dart"
    ],
-   "note": "widths and large letters are tested; contrast and touch size of the goal pages have no test of their own — Full testing step"
+   "note": "contrast, touch size and names are checked on every goal page and window; pale text, a pale sign and a button without a name are found"
   },
   {
    "subtab": "Conformance per Stage",
@@ -2669,12 +2673,12 @@
    "subtab": "Conformance per Stage",
    "id": "11.10",
    "title": "EVERY STATE RENDERED",
-   "status": "partial",
+   "status": "pass",
    "evidence": [
-    "apps/frontend/test/features/goals/feat070_goal_cases_test.dart",
-    "apps/frontend/test/features/goals/feat060_goal_pages_test.dart"
+    "apps/frontend/test/features/goals/feat060_goal_pictures_test.dart",
+    "apps/frontend/test/features/goals/feat060_goal_pages_test.dart#FEAT070 TC16 a second tap"
    ],
-   "note": "empty, loading, failed and full are tested; pictures are missing — issue 504"
+   "note": "pictures: behind, on track, completed, without bonds, loading, failed, menu, archived; while it is saved the page looks the same, and a test shows that a second tap writes nothing (run 53168286995 of d4a09efc)"
   },
   {
    "subtab": "Conformance per Stage",
@@ -3033,11 +3037,12 @@
    "subtab": "Runtime, Defects & Evidence",
    "id": "2.16",
    "title": "LARGE LOG EVENTS STAY VALID",
-   "status": "partial",
+   "status": "pass",
    "evidence": [
+    "apps/backend/tests/test_feat088_engine.py#stays_one_short_line_of_the_log",
     "apps/backend/src/shared/logging/__init__.py"
    ],
-   "note": "no test with a very long line was looked at — Full testing step"
+   "note": "an error text of 200,000 signs becomes one valid line below 9,000 signs. The test found that the masks needed minutes for it; repaired in the engine and in the app"
   },
   {
    "subtab": "Runtime, Defects & Evidence",
@@ -3093,11 +3098,12 @@
    "subtab": "Runtime, Defects & Evidence",
    "id": "3.6",
    "title": "SOAK RUN",
-   "status": "pending",
+   "status": "pass",
    "evidence": [
-    "docs/planning/test-plan.json"
+    "docs/reviews/portfolio-goals/test-results.json#30 minutes",
+    "apps/backend/tests/long_run.py"
    ],
-   "note": "GAP: no long run with Portfolio and Goals, Full testing step"
+   "note": "30 minutes, the time of the test plan (9.1), at three times the peak: no answer against the contract, memory 80.1 MB and then 80.6 MB"
   },
   {
    "subtab": "Runtime, Defects & Evidence",
@@ -3133,11 +3139,13 @@
    "subtab": "Runtime, Defects & Evidence",
    "id": "3.10",
    "title": "LIMITS UNDER LOAD",
-   "status": "partial",
+   "status": "pass",
    "evidence": [
-    "apps/backend/tests/test_feat070_goal_page.py#test_FEAT070_TC26_732_months_with_1000_bonds_within_a_second"
+    "docs/reviews/portfolio-goals/test-results.json#128 of 128",
+    "docs/reviews/portfolio-goals/test-results.json#Silent websites under load",
+    "apps/backend/tests/long_run.py"
    ],
-   "note": "no limit of FEAT-070 was tried under load — Full testing step"
+   "note": "at three times the peak 128 of 128 second Syncs got 429 and every too long body 413; with silent websites each of 16 Syncs ended with 502 after 16.0 to 24.1 s, and no read was late"
   },
   {
    "subtab": "Runtime, Defects & Evidence",
@@ -3145,9 +3153,10 @@
    "title": "APP HEALTH ON DEVICES",
    "status": "partial",
    "evidence": [
+    "apps/frontend/integration_test/portfolio_goals_journeys.dart#FEAT088 TC58",
     ".github/workflows/journey-tests.yml"
    ],
-   "note": "the app starts and answers on emulators; the pages of FEAT-070 were not opened there — Full testing step"
+   "note": "on the emulators with Android 9 and 16 the page of a goal opens with its months and its linked bond and every step passes (run 53162254511 of e4b14cfc); the time of a cold start was not measured — Full testing step"
   },
   {
    "subtab": "Runtime, Defects & Evidence",
@@ -3335,19 +3344,22 @@
    "title": "IMPROVEMENTS FOUND ARE DEFERRED",
    "status": "partial",
    "evidence": [
-    "docs/build/feature-order.json"
+    "docs/reviews/post-v1/checkpoints.json#FE-S-41",
+    "docs/planning/locks/requirements-baseline-v0.3.0.json"
    ],
-   "note": "ideas for later wait in feature-order.json, checkpoints.json and issues; the matrix has no row with a target for them — Complete step"
+   "note": "the ideas wait in checkpoints.json and in the open points of the specs; a row in the matrix changes a signed record, so it needs the Developer's yes first — Stop 2"
   },
   {
    "subtab": "Runtime, Defects & Evidence",
    "id": "4.19",
    "title": "DEFERRED IMPROVEMENTS NOT BUILT",
-   "status": "partial",
+   "status": "pass",
    "evidence": [
-    "docs/build/feature-order.json"
+    "config/scripts/check_change.py#def deferred_gaps",
+    "tests/integration/test_change.py#is postponed",
+    ".github/workflows/tracking-check.yml#check_change.py"
    ],
-   "note": "no check compares the change with the deferred rows yet — Complete step"
+   "note": "GitHub refuses a pull request that writes app code for a row of the matrix with status Deferred; the check has its planted mistakes. None of the seven rows is named by a commit of this feature"
   },
   {
    "subtab": "Runtime, Defects & Evidence",
@@ -3533,12 +3545,12 @@
    "subtab": "Runtime, Defects & Evidence",
    "id": "5.18",
    "title": "TEST SUITE STRENGTH",
-   "status": "partial",
+   "status": "pass",
    "evidence": [
-    "config/scripts/strength_test.py",
-    "apps/backend/src/features/goals/rules.py"
+    "docs/reviews/portfolio-goals/test-results.json#329",
+    "config/scripts/strength_test.py"
    ],
-   "note": "GAP: no run with planted mistakes is recorded for these rules — Full testing step"
+   "note": "planted mistakes noticed: 94.2% of 329 in the rules of the Portfolio, 95.8% of 260 in those of Goals; the example of the kit is 80%"
   },
   {
    "subtab": "Runtime, Defects & Evidence",
@@ -3674,11 +3686,11 @@
    "subtab": "Errors & Go / No-go",
    "id": "2.1",
    "title": "MOCKS ONLY",
-   "status": "partial",
+   "status": "pass",
    "evidence": [
-    "apps/frontend/test/real_stores_test.dart#FEAT060 TC20"
+    "apps/frontend/integration_test/portfolio_goals_journeys.dart#FEAT088 TC58"
    ],
-   "note": "the store runs with the real engine; no page does on a device — Full testing step"
+   "note": "not only stand-ins: the page of a goal opens with its months and its linked bond with the engine inside the app, on the emulators with Android 9 and 16 (run 53162254511 of e4b14cfc)"
   },
   {
    "subtab": "Errors & Go / No-go",

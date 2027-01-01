@@ -2,8 +2,8 @@
  "id": "FEAT-088-fe-build",
  "title": "FEAT-088 — fe build checklist",
  "version": "0.1.0",
- "versionStage": "dev.4",
- "versionNote": "copy-sign-is-one-part-in-core",
+ "versionStage": "dev.5",
+ "versionNote": "journeys-pictures-and-wide-screens",
  "status": "answered by Claude (records builder); no audit, no signature and no approval yet",
  "owner": "Claude (tech lead)",
  "date": "2027-01-01",
@@ -29,8 +29,8 @@
  "work_order_step": "14 (Front end)",
  "rule": "one row per point of the named subtabs, each with a reason; pass, partial (the issue that closes it, or adapted: the project decision it follows), pending (the later step, feature or issue that closes it) or n/a (why it does not apply); a point set once for the project points to the project's answer (AGENTS.md Feature sequence)",
  "counts": {
-  "partial": 105,
-  "pass": 177,
+  "partial": 98,
+  "pass": 184,
   "n/a": 192,
   "pending": 13
  },
@@ -975,10 +975,9 @@
    "title": "GOLDEN TESTS PER COMPONENT",
    "status": "partial",
    "evidence": [
-    "apps/frontend/test/features/portfolio/feat089_holdings_test.dart",
-    "apps/frontend/test/features/portfolio/feat100_bond_page_test.dart"
+    "apps/frontend/test/features/portfolio/feat088_portfolio_pictures_test.dart"
    ],
-   "note": "no golden images of these pages — issue 504"
+   "note": "there are pictures of whole pages, light, 100% and 200%; none of each single component and none in dark — issue 504"
   },
   {
    "subtab": "Design system & components",
@@ -1008,7 +1007,7 @@
    "evidence": [
     "docs/planning/component-inventory.json"
    ],
-   "note": "no script compares states with images — issue 504"
+   "note": "pictures of the states exist, but no script compares the listed states with them — issue 504"
   },
   {
    "subtab": "Design system & components",
@@ -1139,11 +1138,12 @@
    "subtab": "Screens, navigation & state",
    "id": "3.3",
    "title": "ADAPTIVE LAYOUTS",
-   "status": "partial",
+   "status": "pass",
    "evidence": [
-    "apps/frontend/test/features/portfolio/feat092_phones_test.dart#FEAT088 TC55"
+    "apps/frontend/test/features/feat033_large_screens_test.dart#FEAT088 TC55",
+    "AGENTS.md"
    ],
-   "note": "320 to 412 dp by test; no tablet size and no turned phone — Full testing step"
+   "note": "the holdings and the page of a bond stay open on turned phones, a foldable and a tablet in both directions, 640 to 1,280 dp wide, letters 100% and 200%; one column on each width, the ruling of the Developer"
   },
   {
    "subtab": "Screens, navigation & state",
@@ -3886,9 +3886,10 @@
    "title": "CI TIME BUDGET",
    "status": "partial",
    "evidence": [
-    ".github/workflows/code-checks.yml"
+    ".github/workflows/code-checks.yml",
+    ".github/workflows/journey-tests.yml"
    ],
-   "note": "app tests 7 minutes, engine tests 13 minutes in run 53114872298; the engine is above the limit of 10 — issue 504"
+   "note": "the tests end in time (engine 9 min 33 s, app 7 min 6 s, run 53145487526); but the device runs start with each pull request too and take 12 min 26 s — issue 504"
   },
   {
    "subtab": "Testing",
@@ -3948,10 +3949,9 @@
    "title": "GOLDEN TESTS",
    "status": "partial",
    "evidence": [
-    "apps/frontend/test/features/portfolio/feat089_holdings_test.dart",
-    "apps/frontend/test/features/portfolio/feat100_bond_page_test.dart"
+    "apps/frontend/test/features/portfolio/feat088_portfolio_pictures_test.dart"
    ],
-   "note": "no golden images of these pages — issue 504"
+   "note": "the pictures stand and GitHub compares them on one system with the letters of the app (run 53168286995 of d4a09efc); light only, the one theme of version 1; the Developer has not looked at them yet — Stop 1"
   },
   {
    "subtab": "Testing",
@@ -3990,24 +3990,23 @@
    "subtab": "Testing",
    "id": "4.1",
    "title": "INTEGRATION TESTS ON MAIN FLOWS",
-   "status": "partial",
+   "status": "pass",
    "evidence": [
-    "apps/frontend/integration_test/journeys_test.dart",
-    "apps/frontend/test/real_stores_test.dart#FEAT088 TC58"
+    "apps/frontend/integration_test/portfolio_goals_journeys.dart#FEAT088 TC58",
+    ".github/workflows/journey-tests.yml"
    ],
-   "note": "GAP: no journey opens FEAT-088 on the emulators — Full testing step"
+   "note": "a bought bond, its page and its goal open, in the whole app on the emulators with Android 9 and 16 (run 53162254511 of e4b14cfc)"
   },
   {
    "subtab": "Testing",
    "id": "4.2",
    "title": "MOCK AND REAL BACK END",
-   "status": "partial",
+   "status": "pass",
    "evidence": [
-    "apps/frontend/test/real_stores_test.dart#FEAT088 TC58",
-    "apps/frontend/test/features/portfolio/feat089_holdings_test.dart",
-    "apps/frontend/test/features/portfolio/feat100_bond_page_test.dart"
+    "apps/frontend/integration_test/portfolio_goals_journeys.dart#FEAT088 TC58",
+    "apps/frontend/test/features/portfolio/feat092_phones_test.dart"
    ],
-   "note": "a stand-in for each state and the stores with the real engine; no pages with the real engine — Full testing step"
+   "note": "a stand-in for each state in the widget tests; on the emulators the pages work with the real engine (run 53162254511 of e4b14cfc); staging does not exist, the engine is in the app"
   },
   {
    "subtab": "Testing",
@@ -4025,9 +4024,11 @@
    "title": "DEVICE MATRIX RUN",
    "status": "partial",
    "evidence": [
-    ".github/workflows/journey-tests.yml"
+    "apps/frontend/integration_test/portfolio_goals_journeys.dart#FEAT088 TC58",
+    ".github/workflows/journey-tests.yml",
+    "docs/planning/test-plan.json"
    ],
-   "note": "the emulators with Android 9 and 16 are green (run 53114872334) but do not open FEAT-088; no phone ran it — Full testing step"
+   "note": "green on the emulators with Android 9 and 16, where a bought bond, its page and its goal open (run 53162254511 of e4b14cfc); the Developer's phone is the third row of the matrix and did not run it — Full testing step"
   },
   {
    "subtab": "Testing",
@@ -4035,20 +4036,20 @@
    "title": "UPGRADE TEST",
    "status": "partial",
    "evidence": [
+    "apps/frontend/integration_test/portfolio_goals_journeys.dart#FEAT098 TC39",
     "apps/backend/tests/test_feat033_version_8.py"
    ],
-   "note": "the update is proven on files in the engine tests, not on a device — Full testing step"
+   "note": "on the emulators with Android 9 and 16 the app is installed over itself and over an app with database version 3, and every row stays (run 53162254511 of e4b14cfc); the update from the last release was not done on a device — Full testing step"
   },
   {
    "subtab": "Testing",
    "id": "4.6",
    "title": "PROCESS DEATH TEST",
-   "status": "partial",
+   "status": "pass",
    "evidence": [
-    "apps/frontend/test/features/portfolio/feat089_holdings_test.dart",
-    "apps/frontend/test/features/portfolio/feat100_bond_page_test.dart"
+    "apps/frontend/integration_test/portfolio_goals_journeys.dart#FEAT088 TC64"
    ],
-   "note": "leaving and coming back is tested; a kill by Android was not tried — Full testing step"
+   "note": "on the emulators with Android 9 and 16 Android ends the app; the bought bond, its goal and its payments are there (run 53162254511 of e4b14cfc); nothing is typed on this page"
   },
   {
    "subtab": "Testing",
@@ -4106,11 +4107,12 @@
    "subtab": "Testing",
    "id": "4.12",
    "title": "LARGE SCREEN AND RESIZE TESTS",
-   "status": "partial",
+   "status": "pass",
    "evidence": [
-    "apps/frontend/test/features/portfolio/feat092_phones_test.dart#FEAT088 TC55"
+    "apps/frontend/test/features/feat033_large_screens_test.dart#FEAT088 TC55",
+    "apps/frontend/integration_test/portfolio_goals_journeys.dart#FEAT088 TC58"
    ],
-   "note": "small widths by test; no tablet and no turned phone — Full testing step"
+   "note": "the holdings and the page of a bond stay open on turned phones, a foldable and a tablet in both directions, 640 to 1,280 dp wide, letters 100% and 200%; on the emulators the phone is turned in the journey"
   },
   {
    "subtab": "Testing",
@@ -4739,9 +4741,10 @@
    "title": "UPGRADE KEEPS DATA",
    "status": "partial",
    "evidence": [
+    "apps/frontend/integration_test/portfolio_goals_journeys.dart#FEAT098 TC39",
     "apps/backend/tests/test_feat033_version_8.py"
    ],
-   "note": "as Testing 4.5: proven on files, not on a device — Full testing step"
+   "note": "on the emulators with Android 9 and 16 the app is installed over itself and over an app with database version 3, and every row stays (run 53162254511 of e4b14cfc); the update from the last release was not done on a device — Full testing step"
   },
   {
    "subtab": "FE Build Gate",
@@ -4787,11 +4790,11 @@
    "subtab": "FE Build Gate",
    "id": "2.12",
    "title": "RESIZE KEEPS STATE",
-   "status": "partial",
+   "status": "pass",
    "evidence": [
-    "apps/frontend/test/features/portfolio/feat092_phones_test.dart#FEAT088 TC55"
+    "apps/frontend/test/features/feat033_large_screens_test.dart#FEAT088 TC55"
    ],
-   "note": "no size change on a wide screen was tried — Full testing step"
+   "note": "the holdings and the page of a bond stay open on turned phones, a foldable and a tablet in both directions, 640 to 1,280 dp wide, letters 100% and 200%"
   },
   {
    "subtab": "FE Build Gate",
@@ -4910,19 +4913,22 @@
    "title": "IMPROVEMENTS FOUND ARE DEFERRED",
    "status": "partial",
    "evidence": [
-    "docs/build/feature-order.json"
+    "docs/reviews/post-v1/checkpoints.json#FE-S-41",
+    "docs/planning/locks/requirements-baseline-v0.3.0.json"
    ],
-   "note": "ideas for later wait in feature-order.json, checkpoints.json and issues; the matrix has no row with a target for them — Complete step"
+   "note": "the ideas wait in checkpoints.json and in the open points of the specs; a row in the matrix changes a signed record, so it needs the Developer's yes first — Stop 2"
   },
   {
    "subtab": "FE Build Gate",
    "id": "3.10",
    "title": "DEFERRED IMPROVEMENTS NOT BUILT",
-   "status": "partial",
+   "status": "pass",
    "evidence": [
-    "docs/build/feature-order.json"
+    "config/scripts/check_change.py#def deferred_gaps",
+    "tests/integration/test_change.py#is postponed",
+    ".github/workflows/tracking-check.yml#check_change.py"
    ],
-   "note": "no check compares the change with the deferred rows yet — Complete step"
+   "note": "GitHub refuses a pull request that writes app code for a row of the matrix with status Deferred; the check has its planted mistakes. None of the seven rows is named by a commit of this feature"
   },
   {
    "subtab": "FE Build Gate",

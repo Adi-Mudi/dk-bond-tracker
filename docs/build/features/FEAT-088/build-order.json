@@ -2,8 +2,8 @@
  "id": "FEAT-088-build-order",
  "title": "FEAT-088 — build order checklist",
  "version": "0.1.0",
- "versionStage": "dev.3",
- "versionNote": "memory-of-the-engine-from-the-code",
+ "versionStage": "dev.4",
+ "versionNote": "journeys-pictures-and-wide-screens",
  "status": "answered by Claude (records builder); no audit, no signature and no approval yet",
  "owner": "Claude (tech lead)",
  "date": "2027-01-01",
@@ -19,8 +19,8 @@
  "work_order_step": "7 (Plan)",
  "rule": "one row per point of the named subtabs, each with a reason; pass, partial (the issue that closes it, or adapted: the project decision it follows), pending (the later step, feature or issue that closes it) or n/a (why it does not apply); a point set once for the project points to the project's answer (AGENTS.md Feature sequence)",
  "counts": {
-  "pass": 98,
-  "partial": 86,
+  "pass": 104,
+  "partial": 80,
   "n/a": 44,
   "pending": 10
  },
@@ -563,12 +563,12 @@
    "subtab": "Vertical Slice",
    "id": "3.33",
    "title": "CONTRACT TESTS IN EACH CHILD",
-   "status": "partial",
+   "status": "pass",
    "evidence": [
-    "apps/backend/tests/test_feat033_contract_answers.py",
-    "apps/backend/tests/test_feat088_engine.py"
+    "apps/backend/tests/test_feat242_generated_requests.py#TC109_the_answer_is_one_of_the_contract",
+    "apps/backend/tests/test_feat033_contract_answers.py"
    ],
-   "note": "every answer is compared with its schema; generated requests know lookupIsin and getHealth only — Full testing step"
+   "note": "every answer is compared with its schema, and 100 requests made from the contract go to each operation of FEAT-088 with every run of the engine tests"
   },
   {
    "subtab": "Vertical Slice",
@@ -717,11 +717,11 @@
    "subtab": "Vertical Slice",
    "id": "3.48",
    "title": "COMBINED SCREEN CHECK",
-   "status": "partial",
+   "status": "pass",
    "evidence": [
-    "apps/frontend/test/features/portfolio/feat092_phones_test.dart#FEAT088 TC55"
+    "apps/frontend/test/features/portfolio/feat088_portfolio_pictures_test.dart"
    ],
-   "note": "widths and large letters are tested; no golden images of Portfolio and Goals — issue 504"
+   "note": "pictures with all slices together on four phones, one with letters of 200%, compared by GitHub (run 53168286995 of d4a09efc); contrast, names and touch sizes are tested too"
   },
   {
    "subtab": "Vertical Slice",
@@ -1678,11 +1678,12 @@
    "subtab": "Seven Steps",
    "id": "4.6",
    "title": "STEP 6 EVIDENCE",
-   "status": "partial",
+   "status": "pass",
    "evidence": [
-    "docs/build/features/FEAT-088/fe-build.json"
+    "apps/frontend/test/features/portfolio/feat088_portfolio_pictures_test.dart",
+    "apps/frontend/integration_test/portfolio_goals_journeys.dart#FEAT088 TC58"
    ],
-   "note": "GitHub run 53114872298 of b461decc, 1,260 app tests green; no golden images of these pages — issue 504"
+   "note": "a picture of each state (holdings: full, empty, loading, failed, filter; bond: danger, matured, loading, failed), compared by GitHub (run 53168286995 of d4a09efc); the pages run on Android 9 (run 53162254511 of e4b14cfc)"
   },
   {
    "subtab": "Seven Steps",
@@ -1760,12 +1761,12 @@
    "subtab": "Seven Steps",
    "id": "5.4",
    "title": "DOCS IN THE SAME PULL REQUEST",
-   "status": "partial",
+   "status": "pass",
    "evidence": [
-    "docs/specs/FEAT-088.json",
-    "contracts/CHANGELOG.md"
+    "docs/user/reference/portfolio-signs-and-messages.json",
+    "docs/user/index.json"
    ],
-   "note": "specs, matrix and changelog came along; no article for the owner tells about FEAT-088 — Complete step"
+   "note": "the guide merges with the feature in the same pull request; the index names it"
   },
   {
    "subtab": "Seven Steps",
@@ -1854,12 +1855,12 @@
    "subtab": "Seven Steps",
    "id": "6.6",
    "title": "DEVICE AND BROWSER MATRIX RUN",
-   "status": "partial",
+   "status": "pass",
    "evidence": [
-    ".github/workflows/journey-tests.yml",
-    "apps/frontend/test/features/portfolio/feat092_phones_test.dart#FEAT088 TC55"
+    "apps/frontend/integration_test/portfolio_goals_journeys.dart#FEAT088 TC58",
+    ".github/workflows/journey-tests.yml"
    ],
-   "note": "emulators with Android 9 and 16 start the app (run 53114872334); their journeys do not open FEAT-088, and no phone ran it — Full testing step"
+   "note": "on the emulators with Android 9 and 16 with 4 GB memory a bought bond, its page and its goal open (run 53162254511 of e4b14cfc); no web app, so no browser"
   },
   {
    "subtab": "Seven Steps",
@@ -2308,12 +2309,11 @@
    "subtab": "Agent Tasks",
    "id": "5.4",
    "title": "TASK NAMES WIDGET TEST STATES",
-   "status": "partial",
+   "status": "pass",
    "evidence": [
-    "apps/frontend/test/features/portfolio/feat089_holdings_test.dart",
-    "apps/frontend/test/features/portfolio/feat100_bond_page_test.dart"
+    "apps/frontend/test/features/portfolio/feat088_portfolio_pictures_test.dart"
    ],
-   "note": "the states are tested, golden images are missing — issue 504"
+   "note": "each state has its widget test and its picture: holdings: full, empty, loading, failed, filter; bond: danger, matured, loading, failed; layer-guard finds no storage or network in a widget"
   },
   {
    "subtab": "Agent Tasks",
