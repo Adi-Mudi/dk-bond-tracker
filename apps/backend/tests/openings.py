@@ -9,7 +9,7 @@ import time
 import traceback
 
 OPENINGS = 100
-AT_ONCE = min(4, os.process_cpu_count() or 1)
+AT_ONCE = min(2, os.process_cpu_count() or 1)  # 4 made an opening on GitHub nearly twice as slow: too near the limit
 
 
 def timed(open_page, check, runs):
