@@ -305,21 +305,24 @@ class Owner:
 
 
 def same_when_packed(owner):
-    """Every read with all 500 bonds: packed for the app or not, the answer is the same, sign for sign (FEAT-118 TC-35)."""
-    from backend.src.shared.config import Serving
+    """Packed for the app or not, every answer is the same, sign for sign (FEAT-118 TC-35).
 
+    No answer holds a bond of the Portfolio until that page is built, so these are the watched ones."""
+    from backend.src.shared.config import PACK_ABOVE
+
+    engine = owner.engine
+    watched = json.loads(engine.bytes_of("/bonds?view=watching&limit=1000", "identity")[1])["items"]
     paths = {**owner.reads(), "all bonds": "/bonds?view=watching&limit=1000", "all alerts": "/alerts?limit=200"}
-    paths |= {f"Details {one}": f"/watch/bonds/{one}" for one in owner.bonds}
-    seen, most = Counter(), Serving().pack_above
+    paths |= {f"Details {one['id']}": f"/watch/bonds/{one['id']}" for one in watched}
+    seen = Counter()
     for name, path in paths.items():
-        (_, plain), (how, sent) = (owner.engine.bytes_of(path, wish) for wish in ("identity", "gzip"))
-        assert (how == "gzip") == (len(plain) > most), name
+        (_, plain), (how, sent) = (engine.bytes_of(path, wish) for wish in ("identity", "gzip"))
+        assert (how == "gzip") == (len(plain) > PACK_ABOVE), name
         assert (gzip.decompress(sent) if how else sent) == plain, name
-        assert owner.engine.nonce.encode() not in plain, name  # the size of a packed answer could tell a secret
+        assert engine.nonce.encode() not in plain, name  # the size of a packed answer could tell a secret
         seen[how or "as it is"] += 1
-    bonds = len(json.loads(owner.engine.bytes_of(paths["all bonds"], "identity")[1])["items"])
-    assert bonds == SAVED and seen["gzip"], f"{bonds} bonds, {dict(seen)}"
-    say(f"the same packed and unpacked: {dict(seen)} answers, {bonds} bonds in one of them")
+    assert len(watched) == SAVED - HELD and seen["gzip"], f"{len(watched)} bonds, {dict(seen)}"
+    say(f"the same packed and unpacked: {dict(seen)} answers, {len(watched)} bonds in one of them")
 
 
 SYNC = "refreshWatchlist"
