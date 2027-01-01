@@ -116,7 +116,8 @@ def start():
     home = Path(migrate.__file__).resolve().parent
     orders = orders_of(Path(os.environ["DKBT_DATA_DIR"]))
     template = json.loads((home / TEMPLATE).read_text(encoding="utf-8"))
-    app.WatchlistService = with_the_portfolio(app.WatchlistService, app.PortfolioService, app.watchlist_store.log)
+    if hasattr(app, "PortfolioService"):  # the older app of the update test has no Portfolio
+        app.WatchlistService = with_the_portfolio(app.WatchlistService, app.PortfolioService, app.watchlist_store.log)
     Database.write = closing(Database.write, orders, close_app)
     app.build = partial(app.build, transport=web_double.MockTransport(SavedWebsites(template, orders)))
     if (code := app.main(home / "on-device")) != 0:

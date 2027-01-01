@@ -113,7 +113,7 @@ def same(before: Path, after: Path) -> list[str]:
     with closing(sqlite3.connect(before)) as old, closing(sqlite3.connect(after)) as new:
         there = tables(old)
         found = [f"{name}: nothing in it before" for name in OF_THE_PAGES if not rows(old, name, there[name])]
-        for name in OF_THE_PAGES:
+        for name in [one for one in OF_THE_PAGES if one in tables(new)]:
             if more := (rows(new, name, there[name]) - rows(old, name, there[name])).total():
                 found.append(f"{name}: {more} rows are new or changed")
         return found + lost(old, new)
