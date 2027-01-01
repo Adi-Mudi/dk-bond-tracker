@@ -8,6 +8,7 @@ from backend.src.features.goals.rules import (
     Linked,
     Paid,
     Side,
+    by_month,
     health_of,
     interest_of,
     month_rows,
@@ -80,13 +81,13 @@ def test_FEAT033_GOAL_TC03_months_count_whatever_the_day():
 
 def test_FEAT033_GOAL_TC04_met_missed_open_and_later():
     bonds = [buy("2026-10-05", 100), buy("2026-09-05", 99)]
-    rows = month_rows(SMALL, bonds, TODAY)
+    rows = month_rows(SMALL, by_month(bonds), TODAY)
     assert [one.state for one in rows] == ["missed", "met", "missed", "open", "later", "later"]
     assert [one.running_minor for one in rows] == [99_00, 199_00, 199_00, 199_00, 199_00, 199_00]
 
 
 def test_FEAT033_GOAL_TC05_invested_and_returns_together_reach_the_month():
-    rows = month_rows(SMALL, [buy("2026-09-05", 60, interest("2026-09", 40), interest("2026-10", 99))], TODAY)
+    rows = progress_of(SMALL, [buy("2026-09-05", 60, interest("2026-09", 40), interest("2026-10", 99))], TODAY).rows
     assert [(one.invested_minor, one.returns_minor, one.state) for one in rows[:2]] == [
         (60_00, 40_00, "met"),
         (0, 99_00, "missed"),
@@ -140,10 +141,10 @@ def test_FEAT033_GOAL_TC09_due_soon_from_three_months(end, state):
 
 
 def test_FEAT033_GOAL_TC10_the_order_of_the_states():
-    assert health_of(EMERGENCY, 1, 1, TODAY) == "achieved"
-    assert health_of(EMERGENCY, 0, 1, TODAY) == "behind"
+    assert health_of(EMERGENCY, 30_000_00, 1, TODAY) == "achieved"
+    assert health_of(EMERGENCY, 29_999_99, 1, TODAY) == "behind"
     assert health_of(EMERGENCY, 0, 0, TODAY) == "dueSoon"
-    assert health_of(replace(EMERGENCY, archived=True), 1, 1, TODAY) is None
+    assert health_of(replace(EMERGENCY, archived=True), 30_000_00, 1, TODAY) is None
 
 
 def test_FEAT033_GOAL_TC11_the_target_is_reached_to_the_paisa():
