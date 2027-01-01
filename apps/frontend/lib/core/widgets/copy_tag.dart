@@ -19,6 +19,8 @@ class CopyTag extends ReadingWidget {
     this.isin, {
     this.size = NameSize.card,
     this.isDim = false,
+    this.letters,
+    this.isTight = false,
     super.key,
   }) : isName = true;
 
@@ -28,6 +30,8 @@ class CopyTag extends ReadingWidget {
     this.isDim = false,
     super.key,
   }) : company = '',
+       letters = null,
+       isTight = false,
        isName = false;
 
   final String company;
@@ -36,12 +40,21 @@ class CopyTag extends ReadingWidget {
   final NameSize size;
   final bool isDim;
 
-  TextStyle get _style => switch ((isName, size)) {
-    (true, NameSize.card) => pageText(AppText.message),
-    (true, _) || (false, NameSize.card) => pageText(AppText.help),
-    (false, NameSize.sheet) => pageText(AppText.caption),
-    (false, NameSize.matrix) => pageText(AppText.micro),
-  };
+  /// On the pages of the Watchlist a name keeps the letters it has there.
+  final TextStyle? letters;
+
+  /// The empty edge of the sign lies over its neighbours, so a name beside a
+  /// tag keeps its line. The sign can still be touched on its full size.
+  final bool isTight;
+
+  TextStyle get _style =>
+      letters ??
+      switch ((isName, size)) {
+        (true, NameSize.card) => pageText(AppText.message),
+        (true, _) || (false, NameSize.card) => pageText(AppText.help),
+        (false, NameSize.sheet) => pageText(AppText.caption),
+        (false, NameSize.matrix) => pageText(AppText.micro),
+      };
 
   Future<void> _copy(StateReader ref, AppLocalizations words) async {
     final toast = ref.read(toastProvider.notifier);
@@ -55,7 +68,7 @@ class CopyTag extends ReadingWidget {
     }
     toast.show(
       isName ? words.portfolioBothCopied : words.portfolioIsinCopied,
-      about: isin,
+      about: isName ? null : isin,
     );
   }
 
@@ -86,7 +99,13 @@ class CopyTag extends ReadingWidget {
           ),
         ),
         Overhang(
-          right: size == NameSize.matrix ? AppSpace.s : 0,
+          over: isTight ? 11 : 9,
+          left: isTight ? 12 : 0,
+          right: isTight
+              ? 20
+              : size == NameSize.matrix
+              ? AppSpace.s
+              : 0,
           child: IconButton(
             tooltip: isName ? words.portfolioCopyBoth : words.portfolioCopyIsin,
             onPressed: () => _copy(ref, words).ignore(),
@@ -108,24 +127,33 @@ class CopyTag extends ReadingWidget {
   }
 }
 
-/// Takes less height than its child has, and [right] less width. A tap on the
+/// Takes less height than its child has, and [left] and [right] less width. A tap on the
 /// part that stands out is found by the [OverhangHost] around it.
 class Overhang extends SingleChildRenderObjectWidget {
-  const Overhang({required super.child, this.right = 0, super.key});
+  const Overhang({
+    required super.child,
+    this.over = 9,
+    this.left = 0,
+    this.right = 0,
+    super.key,
+  });
 
+  /// What stands out above, and the same below.
+  final double over;
+  final double left;
   final double right;
 
   @override
   RenderObject createRenderObject(BuildContext context) =>
-      _RenderOverhang(right);
+      _RenderOverhang(over, left, right);
 }
 
 class _RenderOverhang extends RenderShiftedBox {
-  _RenderOverhang(this._right) : super(null);
+  _RenderOverhang(this._out, this._left, this._right) : super(null);
 
+  final double _out;
+  final double _left;
   final double _right;
-
-  static const _out = 9.0;
 
   _RenderHost? _host;
 
@@ -146,7 +174,8 @@ class _RenderOverhang extends RenderShiftedBox {
     super.detach();
   }
 
-  Size _less(Size whole) => Size(whole.width - _right, whole.height - 2 * _out);
+  Size _less(Size whole) =>
+      Size(whole.width - _left - _right, whole.height - 2 * _out);
 
   @override
   double computeMinIntrinsicHeight(double width) =>
@@ -158,11 +187,11 @@ class _RenderOverhang extends RenderShiftedBox {
 
   @override
   double computeMinIntrinsicWidth(double height) =>
-      super.computeMinIntrinsicWidth(height) - _right;
+      super.computeMinIntrinsicWidth(height) - _left - _right;
 
   @override
   double computeMaxIntrinsicWidth(double height) =>
-      super.computeMaxIntrinsicWidth(height) - _right;
+      super.computeMaxIntrinsicWidth(height) - _left - _right;
 
   @override
   Size computeDryLayout(BoxConstraints constraints) =>
@@ -172,7 +201,7 @@ class _RenderOverhang extends RenderShiftedBox {
   void performLayout() {
     child!.layout(constraints.loosen(), parentUsesSize: true);
     size = _less(child!.size);
-    (child!.parentData! as BoxParentData).offset = const Offset(0, -_out);
+    (child!.parentData! as BoxParentData).offset = Offset(-_left, -_out);
   }
 
   bool _isHit(BoxHitTestResult result, Offset onHost) =>
