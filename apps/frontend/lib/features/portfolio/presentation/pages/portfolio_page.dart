@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 
 import 'package:app/core/router/app_router.dart';
-import 'package:app/core/theme/app_theme.dart';
 import 'package:app/core/utils/state.dart';
 import 'package:app/core/widgets/app_frame.dart';
 import 'package:app/core/widgets/toast.dart';
@@ -16,6 +15,7 @@ import 'package:app/features/portfolio/presentation/widgets/holdings_view.dart';
 import 'package:app/features/portfolio/presentation/widgets/look.dart';
 import 'package:app/features/portfolio/presentation/widgets/matrix_view.dart';
 import 'package:app/features/portfolio/presentation/widgets/notices.dart';
+import 'package:app/features/portfolio/presentation/widgets/page_bars.dart';
 import 'package:app/features/portfolio/presentation/widgets/scroll_page.dart';
 import 'package:app/l10n/app_localizations.dart';
 
@@ -57,6 +57,24 @@ class _PortfolioPageState extends ReadingState<PortfolioPage> {
   PortfolioPlaceController get _place =>
       ref.read(portfolioPlaceProvider.notifier);
 
+  bool _isSeen = false;
+  bool _wasSeen = false;
+
+  /// A goal or a bought bond can change on another tab, so the page reads again
+  /// each time it is opened. The old values stay until the new ones are there.
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final isSeen = TickerMode.valuesOf(context).enabled;
+    if (isSeen && !_isSeen && _wasSeen) Future.microtask(_readAgain).ignore();
+    _isSeen = isSeen;
+    _wasSeen |= isSeen;
+  }
+
+  void _readAgain() {
+    if (mounted) reloadPortfolio(ref);
+  }
+
   @override
   void dispose() {
     _bondScroll.dispose();
@@ -64,9 +82,9 @@ class _PortfolioPageState extends ReadingState<PortfolioPage> {
   }
 
   void _back() {
-    final goal = ref.read(portfolioPlaceProvider).fromGoal;
+    final toGoal = ref.read(portfolioPlaceProvider).toGoal;
     _place.closeBond();
-    if (goal != null) widget.onGoal(goal);
+    toGoal?.call();
   }
 
   Future<void> _refresh(String id) async {
@@ -105,8 +123,10 @@ class _PortfolioPageState extends ReadingState<PortfolioPage> {
           _notRefreshed = null;
         });
       })
-      ..listen(frameProvider.select((frame) => frame.sync), (_, _) {
+      ..listen(frameProvider.select((frame) => frame.sync), (was, now) {
         setState(() => _isSyncErrorGone = false);
+        // The Sync brought new facts.
+        if (was == SyncStatus.running && now == SyncStatus.idle) _readAgain();
       });
     final bondId = place.bondId;
     return PopScope(
@@ -114,7 +134,9 @@ class _PortfolioPageState extends ReadingState<PortfolioPage> {
       onPopInvokedWithResult: (didPop, _) {
         if (!didPop) _back();
       },
-      child: bondId == null ? _tabs(place.tab) : _bond(bondId, place.fromGoal),
+      child: bondId == null
+          ? _tabs(place.tab)
+          : _bond(bondId, fromGoal: place.toGoal != null),
     );
   }
 
@@ -162,7 +184,7 @@ class _PortfolioPageState extends ReadingState<PortfolioPage> {
     final isPayouts = tab == PortfolioTab.payouts;
     return Column(
       children: [
-        _TabBar(
+        PortfolioTabBar(
           tab,
           count: bonds?.length,
           onTap: ref.read(portfolioPlaceProvider.notifier).show,
@@ -233,15 +255,15 @@ class _PortfolioPageState extends ReadingState<PortfolioPage> {
     });
   }
 
-  Widget _bond(String id, String? fromGoal) {
+  Widget _bond(String id, {required bool fromGoal}) {
     final words = AppLocalizations.of(context);
     final answer = ref.watch(bondPageProvider(id));
     final shown = answer.hasError ? null : answer.value;
     final failed = _notRefreshed == id;
     return Column(
       children: [
-        _BackBar(
-          fromGoal == null ? words.navPortfolio : words.portfolioGoalBack,
+        PortfolioBackBar(
+          fromGoal ? words.portfolioGoalBack : words.navPortfolio,
           onBack: _back,
         ),
         Expanded(
@@ -280,112 +302,4 @@ class _PortfolioPageState extends ReadingState<PortfolioPage> {
       ],
     );
   }
-}
-
-class _TabBar extends StatelessWidget {
-  const _TabBar(this.tab, {required this.count, required this.onTap});
-
-  final PortfolioTab tab;
-
-  /// Null while nobody knows it.
-  final int? count;
-  final ValueChanged<PortfolioTab> onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final words = AppLocalizations.of(context);
-    return Container(
-      padding: const EdgeInsets.symmetric(
-        horizontal: AppSpace.m,
-        vertical: AppSpace.xs,
-      ),
-      decoration: const BoxDecoration(
-        color: AppColor.canvas,
-        border: Border(bottom: BorderSide(color: AppColor.hairline)),
-      ),
-      child: Row(
-        children: [
-          for (final one in PortfolioTab.values)
-            Expanded(
-              child: Semantics(
-                container: true,
-                button: true,
-                selected: one == tab,
-                child: Material(
-                  color: one == tab ? AppColor.accent : AppColor.canvas,
-                  borderRadius: BorderRadius.circular(AppRadius.button),
-                  clipBehavior: Clip.antiAlias,
-                  child: InkWell(
-                    onTap: () => onTap(one),
-                    child: Container(
-                      constraints: const BoxConstraints(
-                        minHeight: AppSize.touch,
-                      ),
-                      alignment: Alignment.center,
-                      child: Text(
-                        switch ((one, count)) {
-                          (PortfolioTab.payouts, _) =>
-                            words.portfolioTabPayouts,
-                          (_, final count?) => words.portfolioTabHoldingsCount(
-                            count,
-                          ),
-                          _ => words.portfolioTabHoldings,
-                        },
-                        textAlign: TextAlign.center,
-                        style: PortfolioText.chip.copyWith(
-                          color: one == tab
-                              ? AppColor.onAccent
-                              : AppColor.slate,
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-            ),
-        ],
-      ),
-    );
-  }
-}
-
-class _BackBar extends StatelessWidget {
-  const _BackBar(this.title, {required this.onBack});
-
-  final String title;
-  final VoidCallback onBack;
-
-  @override
-  Widget build(BuildContext context) => Container(
-    constraints: const BoxConstraints(minHeight: 60),
-    padding: const EdgeInsets.symmetric(horizontal: AppSpace.s, vertical: 6),
-    decoration: const BoxDecoration(
-      color: AppColor.raised,
-      border: Border(bottom: BorderSide(color: AppColor.hairline)),
-    ),
-    child: Row(
-      spacing: AppSpace.s,
-      children: [
-        IconButton(
-          tooltip: AppLocalizations.of(context).back,
-          onPressed: onBack,
-          constraints: const BoxConstraints.tightFor(
-            width: AppSize.touch,
-            height: AppSize.touch,
-          ),
-          icon: const Icon(
-            Icons.arrow_back,
-            size: AppSize.icon,
-            color: AppColor.accent,
-          ),
-        ),
-        Expanded(
-          child: Semantics(
-            header: true,
-            child: Text(title, style: PortfolioText.bar),
-          ),
-        ),
-      ],
-    ),
-  );
 }

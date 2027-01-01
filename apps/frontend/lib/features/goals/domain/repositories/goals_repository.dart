@@ -16,6 +16,11 @@ class SameGoal extends GoalSaveOutcome {
   const SameGoal();
 }
 
+/// The goal was changed or is gone since the owner opened it (412, 404).
+class GoalIsNewer extends GoalSaveOutcome {
+  const GoalIsNewer();
+}
+
 class GoalNotSaved extends GoalSaveOutcome {
   const GoalNotSaved();
 }

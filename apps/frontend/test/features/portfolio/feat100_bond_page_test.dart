@@ -268,7 +268,7 @@ void main() {
       await openPortfolio(tester, store);
       state(tester)
           .read(portfolioPlaceProvider.notifier)
-          .openBond('h1', fromGoal: 'g1');
+          .openBond('h1', toGoal: () => asked.add('goal g1'));
       await tester.pumpAndSettle();
       expect(find.text('Goal'), findsOneWidget);
       await tapOn(tester, find.byTooltip('Back'));
