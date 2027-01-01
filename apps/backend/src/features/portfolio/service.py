@@ -1,37 +1,160 @@
 """The reads and writes of the Portfolio, one public function for each operation of the contract."""
 
-from collections.abc import Sequence
+import datetime as dt
+from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass
+from typing import Any
 
-from backend.src.features.portfolio import repository
-from backend.src.features.portfolio.repository import Payment
-from backend.src.shared.db import Database
+from backend.src.features.goals import service as goals
+from backend.src.features.portfolio import ledger, limits, repository, rules
+from backend.src.features.portfolio.ledger import Counts, Held, HeldPage, RatingShown, Shown
+from backend.src.features.portfolio.money import Payout
+from backend.src.features.portfolio.rules import Holding, Payment
+from backend.src.features.sync import saved, storing
+from backend.src.features.sync.joining import Moments, Stored
+from backend.src.features.sync.kept import Kept
+from backend.src.features.sync.market import Market
+from backend.src.features.sync.rules import BondFacts
+from backend.src.shared.db import Connection, Database
 from backend.src.shared.errors import NotFound, ValidationFailed
+from backend.src.shared.ids import new_id
 
 LIMIT = 100
+FIRST_YEAR, LAST_YEAR = 1990, 2199
+NOT_HELD = "No bond with this id is in the Portfolio."
+Log = Callable[[Connection, str, tuple[str, str | None, object, object], int], None]
+OfWebsites = Mapping[str, tuple[Stored, Moments]]
 
 
 @dataclass(frozen=True)
 class PaymentPage:
+    """`planned` has the planned payouts of the bond by month, for the words around a payment."""
+
     rows: Sequence[Payment]
     cursor: str | None
+    planned: Mapping[str, Payout]
+
+
+@dataclass(frozen=True)
+class Detail:
+    shown: Shown
+    goal: goals.Short | None
+
+
+@dataclass(frozen=True)
+class Matrix:
+    year: int
+    months: tuple[str, ...]
+    years: tuple[int, ...]
+    rows: Sequence[tuple[Held, RatingShown]]
 
 
 class PortfolioService:
-    def __init__(self, database: Database) -> None:
+    """`log` writes a row of the Change Log; the table belongs to the Watchlist, which stands above this feature."""
+
+    def __init__(
+        self, database: Database, look_up: Callable[[str], BondFacts | None], market: Market, log: Log
+    ) -> None:
         self._database = database
+        self._look_up = look_up
+        self._market = market
+        self._log = log
+        self._held = Kept(ledger.held_of)
+        self._facts = Kept(saved.answer_for_list)
+
+    def held_page(self, conn: Connection, query: Mapping[str, Any]) -> HeldPage:
+        """The bought bonds for getBonds, inside the read of the Watchlist, so both come from one moment."""
+        today = saved.today()
+        found, stored = self._all(conn, today)
+        page = ledger.page_of(found, query)
+        traded = self._market.of_bonds(conn, {one.one.isin for one in page.rows})
+        rows = []
+        for one in page.rows:
+            isin = one.one.isin
+            of_websites, moments = stored[isin]
+            facts = saved.with_moments(self._facts.of(isin, of_websites, today), moments)
+            rows.append(ledger.shown_of(one, facts, traded[isin], today))
+        return HeldPage(page, rows)
+
+    def held_counts(self, conn: Connection) -> Counts:
+        """For every other view of getBonds."""
+        return ledger.counts_of(self._all(conn, saved.today())[0])
+
+    def get_bond_detail(self, row: str) -> Detail:
+        today = saved.today()
+        with self._database.read() as conn:
+            holding = known(conn, row)
+            (one,), stored = self._worked_out(conn, [holding], today)
+            facts = saved.worked_out(*stored[holding.isin])
+            shown = ledger.shown_of(one, facts, self._market.of_bond(conn, holding.isin), today)
+            return Detail(shown, goals.short(conn, holding.goal, today) if holding.goal else None)
+
+    def get_cashflow_matrix(self, year: str | None = None) -> Matrix:
+        """Every bought bond with one calendar year of payouts, in the order of the list."""
+        today = saved.today()
+        wanted = today.year if year is None else int(year)
+        if not FIRST_YEAR <= wanted <= LAST_YEAR:
+            raise ValidationFailed(errors=[("query:/cy", "is outside the limits")])
+        with self._database.read() as conn:
+            found, stored = self._all(conn, today)
+        rows = []
+        for one in sorted(found, key=ledger.key_of):
+            isin = one.one.isin
+            rows.append((one, ledger.rating_of(one.one, self._facts.of(isin, stored[isin][0], today))))
+        return Matrix(wanted, rules.columns(wanted, today), rules.years_of(one.bought for one in found), rows)
 
     def get_payments(self, holding: str, cursor: str | None = None, limit: int = LIMIT) -> PaymentPage:
         """The saved payments of a bought bond, the oldest month first. The cursor is the last payment that was shown."""
+        today = saved.today()
         with self._database.read() as conn:
-            if repository.holding_of(conn, holding) is None:
-                raise NotFound("No bond with this id is in the Portfolio.")
-            rows = repository.payments_of(conn, [holding])[holding]
+            one = self._one(conn, holding, today)
+        rows = list(one.payments.values())
         start = 0
         if cursor is not None:
-            known = [one.row for one in rows]
-            if cursor not in known:
-                raise ValidationFailed(errors=[("query:cursor", "is no cursor of this list")])
-            start = known.index(cursor) + 1
+            ids = [one.row for one in rows]
+            if cursor not in ids:
+                raise ValidationFailed(errors=[("query:/cursor", "is no cursor of this list")])
+            start = ids.index(cursor) + 1
         page = rows[start : start + limit]
-        return PaymentPage(page, page[-1].row if start + limit < len(rows) else None)
+        return PaymentPage(page, page[-1].row if start + limit < len(rows) else None, planned_by_month(one))
+
+    def create_payment(self, holding: str, body: Mapping[str, Any]) -> tuple[Payment, Payout | None]:
+        """One payment of one month and its line in the Change Log, in one transaction: both are stored, or nothing."""
+        today, now_ms = saved.today(), storing.in_ms(storing.now())
+        with self._database.write() as conn:
+            one = self._one(conn, holding, today)
+            values = limits.new_payment(body, one.bought, today)
+            row, month = new_id(now_ms), str(values["payout_month"])
+            repository.add_payment(conn, {**values, "id": row, "holding_id": holding, "recorded_at": now_ms})
+            amount = values.get("received_minor", values.get("liquidation_proceeds_minor"))
+            self._log(conn, holding, ("paymentRecorded", month, None, amount), now_ms)
+            payment = next(each for each in repository.payments_of(conn, [holding])[holding] if each.row == row)
+        return payment, planned_by_month(one).get(month)
+
+    def _one(self, conn: Connection, row: str, today: dt.date) -> Held:
+        return self._worked_out(conn, [known(conn, row)], today)[0][0]
+
+    def _all(self, conn: Connection, today: dt.date) -> tuple[list[Held], OfWebsites]:
+        return self._worked_out(conn, repository.holdings(conn), today)
+
+    def _worked_out(
+        self, conn: Connection, holdings: Sequence[Holding], today: dt.date
+    ) -> tuple[list[Held], OfWebsites]:
+        """Each table is asked once for all bonds, never once for each bond."""
+        stored = saved.rows_of(conn, {one.isin for one in holdings})
+        payments = repository.payments_of(conn, [one.row for one in holdings])
+        found = [
+            self._held.of(one.row, (one, payments[one.row], stored[one.isin][0].ratings), today) for one in holdings
+        ]
+        return found, stored
+
+
+def planned_by_month(one: Held) -> dict[str, Payout]:
+    return {each.month: each for each in one.bought.planned}
+
+
+def known(conn: Connection, row: str) -> Holding:
+    found = repository.holding_of(conn, row)
+    if found is None:
+        raise NotFound(NOT_HELD)
+    return found
