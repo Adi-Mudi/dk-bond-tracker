@@ -2,8 +2,8 @@
  "id": "FEAT-060-be-build",
  "title": "FEAT-060 — be build checklist",
  "version": "0.1.0",
- "versionStage": "dev.7",
- "versionNote": "spec-and-contract-compared",
+ "versionStage": "dev.8",
+ "versionNote": "deferred-ideas-are-checked",
  "status": "answered by Claude (records builder); no audit, no signature and no approval yet",
  "owner": "Claude (tech lead)",
  "date": "2027-01-01",
@@ -25,8 +25,8 @@
  "work_order_step": "10 (Engine)",
  "rule": "one row per point of the named subtabs, each with a reason; pass, partial (the issue that closes it, or adapted: the project decision it follows), pending (the later step, feature or issue that closes it) or n/a (why it does not apply); a point set once for the project points to the project's answer (AGENTS.md Feature sequence)",
  "counts": {
-  "pass": 176,
-  "partial": 74,
+  "pass": 177,
+  "partial": 73,
   "pending": 7,
   "n/a": 150
  },
@@ -4098,19 +4098,22 @@
    "title": "IMPROVEMENTS FOUND ARE DEFERRED",
    "status": "partial",
    "evidence": [
-    "docs/build/feature-order.json"
+    "docs/reviews/post-v1/checkpoints.json#FE-S-41",
+    "docs/planning/locks/requirements-baseline-v0.3.0.json"
    ],
-   "note": "ideas for later wait in feature-order.json, checkpoints.json and issues; the matrix has no row with a target for them — Complete step"
+   "note": "the ideas wait in checkpoints.json and in the open points of the specs; a row in the matrix changes a signed record, so it needs the Developer's yes first — Stop 2"
   },
   {
    "subtab": "BE Build Gate",
    "id": "3.16",
    "title": "DEFERRED IMPROVEMENTS NOT BUILT",
-   "status": "partial",
+   "status": "pass",
    "evidence": [
-    "docs/build/feature-order.json"
+    "config/scripts/check_change.py#def deferred_gaps",
+    "tests/integration/test_change.py#is postponed",
+    ".github/workflows/tracking-check.yml#check_change.py"
    ],
-   "note": "no check compares the change with the deferred rows yet — Complete step"
+   "note": "GitHub refuses a pull request that writes app code for a row of the matrix with status Deferred; the check has its planted mistakes. None of the seven rows is named by a commit of this feature"
   },
   {
    "subtab": "BE Build Gate",

@@ -536,7 +536,7 @@ def test_FEAT088_XC1_TC53_a_fault_with_a_very_long_text_stays_one_short_line_of_
     assert engine.everything() == before
 
 
-def test_FEAT088_XC4_TC57_what_is_kept_in_memory_is_never_old(engine):
+def test_FEAT088_XC4_TC62_what_is_kept_in_memory_is_never_old(engine):
     """New facts, another day and a clock set back: list and table follow at once, as if nothing was kept (kept.py)."""
     database = engine.phone.database
 
