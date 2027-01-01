@@ -361,7 +361,7 @@ class _GoalCard extends ReadingWidget {
   static (String, Tone) _state(AppLocalizations words, GoalState state) =>
       switch (state) {
         GoalState.archived => (words.portfolioGoalArchived, Tone.grey),
-        GoalState.completed => (words.portfolioGoalCompleted, Tone.green),
+        GoalState.completed => (words.portfolioGoalCompleted, Tone.grey),
         GoalState.behind => (words.portfolioGoalBehind, Tone.red),
         GoalState.dueSoon => (words.portfolioGoalDueSoon, Tone.amber),
         GoalState.onTrack => (words.portfolioGoalOnTrack, Tone.green),
@@ -387,11 +387,28 @@ class _GoalCard extends ReadingWidget {
     final words = AppLocalizations.of(context);
     final store = ref.read(portfolioRepositoryProvider);
     final key = store.newKey();
-    final company = page.bond.company;
+    // The company stands in the question as a sign that can be copied.
+    const sign = '\uFFFC';
+    final ask = words.portfolioLinkAsk(sign, goal.name);
+    final at = ask.indexOf(sign);
+    final (before, after) = (ask.substring(0, at), ask.substring(at + 1));
     final done = await askFirst(
       context,
-      title: Text(
-        words.portfolioLinkAsk(company, goal.name),
+      title: Text.rich(
+        TextSpan(
+          children: [
+            TextSpan(text: before),
+            WidgetSpan(
+              alignment: PlaceholderAlignment.middle,
+              child: CopyTag.company(
+                page.bond.company,
+                page.bond.isin,
+                size: NameSize.sheet,
+              ),
+            ),
+            TextSpan(text: after),
+          ],
+        ),
         style: PortfolioText.heading,
       ),
       yes: words.portfolioLinkYes,

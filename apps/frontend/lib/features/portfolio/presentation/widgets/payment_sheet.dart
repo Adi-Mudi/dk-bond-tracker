@@ -148,7 +148,7 @@ class _PaymentSheetState extends ReadingState<PaymentSheet> {
           month,
           words.portfolioCycleScheduled(planned.number, plainDay(planned.day)),
         ),
-        AppCard(
+        _Card(
           child: InterestRows(
             (
               grossMinor: planned.grossMinor,
@@ -246,7 +246,7 @@ class _PaymentSheetState extends ReadingState<PaymentSheet> {
           null => '',
         },
       ),
-      AppCard(
+      _Card(
         child: next == null
             ? Text(
                 words.portfolioNoLater,
@@ -262,6 +262,7 @@ class _PaymentSheetState extends ReadingState<PaymentSheet> {
                       money(next.expectedMinor),
                       style: PortfolioText.bodyBold,
                     ),
+                    isStrong: true,
                   ),
                   const SizedBox(height: 5),
                   Text(words.portfolioAfterTdsNote, style: PortfolioText.hint),
@@ -292,7 +293,7 @@ class _PaymentSheetState extends ReadingState<PaymentSheet> {
     if (saved is NotForMe) {
       return _column([
         _head(title, month, words.portfolioSavedNoChange),
-        AppCard(
+        _Card(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             spacing: 5,
@@ -313,7 +314,7 @@ class _PaymentSheetState extends ReadingState<PaymentSheet> {
     }
     return _column([
       _head(title, month, words.portfolioPaymentNoChange),
-      AppCard(
+      _Card(
         child: Column(
           children: [
             for (final (name, value) in _savedRows(words, saved, money))
@@ -361,6 +362,19 @@ class _PaymentSheetState extends ReadingState<PaymentSheet> {
   };
 }
 
+/// A card with the gaps of the sheet.
+class _Card extends StatelessWidget {
+  const _Card({required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.only(top: AppSpace.xs, bottom: 6),
+    child: AppCard(child: child),
+  );
+}
+
 /// The correction of a payment is a later part of the app.
 class _CorrectLater extends StatelessWidget {
   const _CorrectLater(this.words);
@@ -368,31 +382,30 @@ class _CorrectLater extends StatelessWidget {
   final AppLocalizations words;
 
   @override
-  Widget build(BuildContext context) => Container(
-    padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 7),
-    decoration: BoxDecoration(
-      border: Border.all(color: AppColor.cardLine),
-      borderRadius: BorderRadius.circular(AppRadius.button),
-    ),
-    child: Ends(
-      Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            words.portfolioCorrect,
-            style: PortfolioText.helpBold.copyWith(color: AppColor.slate),
+  Widget build(BuildContext context) => CustomPaint(
+    foregroundPainter: const BrokenLine(radius: AppRadius.button),
+    child: Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 7),
+      child: Ends(
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              words.portfolioCorrect,
+              style: PortfolioText.helpBold.copyWith(color: AppColor.slate),
+            ),
+            Text(
+              words.portfolioCorrectHelp,
+              style: PortfolioText.help.copyWith(color: AppColor.slate),
+            ),
+          ],
+        ),
+        Text(
+          words.comingSoon,
+          style: PortfolioText.label.copyWith(
+            color: AppColor.warning,
+            fontWeight: FontWeight.w600,
           ),
-          Text(
-            words.portfolioCorrectHelp,
-            style: PortfolioText.help.copyWith(color: AppColor.slate),
-          ),
-        ],
-      ),
-      Text(
-        words.comingSoon,
-        style: PortfolioText.label.copyWith(
-          color: AppColor.warning,
-          fontWeight: FontWeight.w600,
         ),
       ),
     ),

@@ -129,7 +129,7 @@ class _FindToolsState extends ReadingState<FindTools> {
         ),
         const SizedBox(height: AppSpace.s),
         if (view.isSearching) ...[
-          const SizedBox(height: 9),
+          const SizedBox(height: 1),
           ExcludeSemantics(
             child: Text(words.portfolioSearchPage, style: PortfolioText.hint),
           ),
@@ -290,7 +290,9 @@ class SheetTitle extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Padding(
-              padding: const EdgeInsets.symmetric(vertical: 6),
+              padding: below.isEmpty
+                  ? const EdgeInsets.symmetric(vertical: 11)
+                  : const EdgeInsets.only(bottom: 6),
               child: Semantics(
                 header: true,
                 child: Text(title, style: PortfolioText.heading),

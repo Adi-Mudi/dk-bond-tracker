@@ -14,6 +14,7 @@ import 'package:app/features/portfolio/presentation/widgets/choice_box.dart';
 import 'package:app/features/portfolio/presentation/widgets/copy_signs.dart';
 import 'package:app/features/portfolio/presentation/widgets/find_tools.dart';
 import 'package:app/features/portfolio/presentation/widgets/look.dart';
+import 'package:app/features/portfolio/presentation/widgets/scroll_page.dart';
 import 'package:app/features/portfolio/presentation/widgets/payment_sheet.dart';
 import 'package:app/l10n/app_localizations.dart';
 
@@ -95,13 +96,15 @@ List<Widget> matrixView(
         ],
       ),
       const SizedBox(height: 10),
-      _Matrix(
-        key: ValueKey(year.year),
-        rows: shown,
-        months: year.months,
-        thisMonth: DateTime.utc(today.year, today.month),
-        money: Money.watch(ref),
-        onBond: ref.read(portfolioPlaceProvider.notifier).openBond,
+      WidePart(
+        child: _Matrix(
+          key: ValueKey(year.year),
+          rows: shown,
+          months: year.months,
+          thisMonth: DateTime.utc(today.year, today.month),
+          money: Money.watch(ref),
+          onBond: ref.read(portfolioPlaceProvider.notifier).openBond,
+        ),
       ),
     ],
   ];
@@ -149,7 +152,7 @@ class _MatrixState extends State<_Matrix> {
 
   Widget _box(Widget child, Color color, {bool isName = false}) => Container(
     constraints: const BoxConstraints(minWidth: 96),
-    padding: const EdgeInsets.symmetric(horizontal: AppSpace.s, vertical: 9),
+    padding: EdgeInsets.fromLTRB(AppSpace.s, 9, isName ? 0 : AppSpace.s, 9),
     alignment: isName ? Alignment.centerLeft : Alignment.center,
     decoration: BoxDecoration(
       color: color,
@@ -274,7 +277,7 @@ class _MatrixState extends State<_Matrix> {
             Column(
               mainAxisAlignment: MainAxisAlignment.center,
               crossAxisAlignment: CrossAxisAlignment.start,
-              spacing: 5,
+              spacing: AppSpace.xxs,
               children: [
                 CopyTag.company(
                   bond.company,

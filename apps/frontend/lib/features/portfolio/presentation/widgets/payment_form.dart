@@ -649,7 +649,13 @@ class _TdsSwitch extends StatelessWidget {
   Widget build(BuildContext context) {
     final words = AppLocalizations.of(context);
     return Container(
-      decoration: fieldLook(),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(AppRadius.button),
+      ),
+      foregroundDecoration: BoxDecoration(
+        border: Border.all(color: AppColor.accent),
+        borderRadius: BorderRadius.circular(AppRadius.button),
+      ),
       clipBehavior: Clip.antiAlias,
       child: Row(
         mainAxisSize: MainAxisSize.min,

@@ -202,9 +202,11 @@ class Ends extends StatelessWidget {
 
 /// A name and its value over a thin line.
 class FactRow extends StatelessWidget {
-  const FactRow(this.name, this.value, {this.color, super.key}) : child = null;
+  const FactRow(this.name, this.value, {this.color, super.key})
+    : child = null,
+      isStrong = false;
 
-  const FactRow.of(this.name, this.child, {super.key})
+  const FactRow.of(this.name, this.child, {this.isStrong = false, super.key})
     : value = '',
       color = null;
 
@@ -212,6 +214,9 @@ class FactRow extends StatelessWidget {
   final String value;
   final Color? color;
   final Widget? child;
+
+  /// The name is a value too.
+  final bool isStrong;
 
   @override
   Widget build(BuildContext context) => MergeSemantics(
@@ -221,7 +226,12 @@ class FactRow extends StatelessWidget {
         border: Border(bottom: BorderSide(color: AppColor.hairline)),
       ),
       child: Ends(
-        Text(name, style: PortfolioText.body.copyWith(color: AppColor.slate)),
+        Text(
+          name,
+          style: isStrong
+              ? PortfolioText.bodyBold
+              : PortfolioText.body.copyWith(color: AppColor.slate),
+        ),
         child ??
             Text(
               value,

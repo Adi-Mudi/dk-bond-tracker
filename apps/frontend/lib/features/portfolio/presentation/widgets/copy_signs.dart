@@ -86,6 +86,7 @@ class CopyTag extends ReadingWidget {
           ),
         ),
         Overhang(
+          right: size == NameSize.matrix ? AppSpace.s : 0,
           child: IconButton(
             tooltip: isName ? words.portfolioCopyBoth : words.portfolioCopyIsin,
             onPressed: () => _copy(ref, words).ignore(),
@@ -107,17 +108,22 @@ class CopyTag extends ReadingWidget {
   }
 }
 
-/// Takes less height than its child has. A tap on the part that stands out is
-/// found by the [OverhangHost] around it.
+/// Takes less height than its child has, and [right] less width. A tap on the
+/// part that stands out is found by the [OverhangHost] around it.
 class Overhang extends SingleChildRenderObjectWidget {
-  const Overhang({required super.child, super.key});
+  const Overhang({required super.child, this.right = 0, super.key});
+
+  final double right;
 
   @override
-  RenderObject createRenderObject(BuildContext context) => _RenderOverhang();
+  RenderObject createRenderObject(BuildContext context) =>
+      _RenderOverhang(right);
 }
 
 class _RenderOverhang extends RenderShiftedBox {
-  _RenderOverhang() : super(null);
+  _RenderOverhang(this._right) : super(null);
+
+  final double _right;
 
   static const _out = 9.0;
 
@@ -140,7 +146,7 @@ class _RenderOverhang extends RenderShiftedBox {
     super.detach();
   }
 
-  Size _less(Size whole) => Size(whole.width, whole.height - 2 * _out);
+  Size _less(Size whole) => Size(whole.width - _right, whole.height - 2 * _out);
 
   @override
   double computeMinIntrinsicHeight(double width) =>
@@ -149,6 +155,14 @@ class _RenderOverhang extends RenderShiftedBox {
   @override
   double computeMaxIntrinsicHeight(double width) =>
       super.computeMaxIntrinsicHeight(width) - 2 * _out;
+
+  @override
+  double computeMinIntrinsicWidth(double height) =>
+      super.computeMinIntrinsicWidth(height) - _right;
+
+  @override
+  double computeMaxIntrinsicWidth(double height) =>
+      super.computeMaxIntrinsicWidth(height) - _right;
 
   @override
   Size computeDryLayout(BoxConstraints constraints) =>

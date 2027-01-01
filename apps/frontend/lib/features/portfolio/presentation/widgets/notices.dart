@@ -129,7 +129,7 @@ class EmptyBox extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => CustomPaint(
-    foregroundPainter: const _BrokenLine(),
+    foregroundPainter: const BrokenLine(),
     child: Container(
       width: double.infinity,
       padding: const EdgeInsets.symmetric(horizontal: 21.5, vertical: 31.5),
@@ -162,7 +162,7 @@ class EmptyBox extends StatelessWidget {
             textAlign: TextAlign.center,
             style: PortfolioText.body.copyWith(color: AppColor.slate),
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: AppSpace.xs),
           for (final button in buttons)
             Padding(
               padding: const EdgeInsets.only(top: AppSpace.s),
@@ -174,8 +174,11 @@ class EmptyBox extends StatelessWidget {
   );
 }
 
-class _BrokenLine extends CustomPainter {
-  const _BrokenLine();
+/// The dashed edge of a box that is empty or not built yet.
+class BrokenLine extends CustomPainter {
+  const BrokenLine({this.radius = AppRadius.card});
+
+  final double radius;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -183,7 +186,7 @@ class _BrokenLine extends CustomPainter {
       ..addRRect(
         RRect.fromRectAndRadius(
           (Offset.zero & size).deflate(0.75),
-          const Radius.circular(AppRadius.card),
+          Radius.circular(radius),
         ),
       );
     final pen = Paint()
@@ -198,7 +201,7 @@ class _BrokenLine extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_BrokenLine old) => false;
+  bool shouldRepaint(BrokenLine old) => old.radius != radius;
 }
 
 class _Bar extends StatelessWidget {

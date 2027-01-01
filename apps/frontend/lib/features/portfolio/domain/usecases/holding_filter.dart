@@ -57,11 +57,15 @@ bool found(HeldBond bond, String query) {
   ].nonNulls.any((text) => text.toLowerCase().contains(wanted));
 }
 
-/// The values of [part] in the order of the list, each with its bonds.
+/// The values of [part], each with its bonds: in the order of the list, the
+/// cycles from the shortest to the longest.
 Map<FilterValue, int> countsOf(List<HeldBond> bonds, FilterPart part) {
   final counts = <FilterValue, int>{};
   for (final bond in bonds) {
     counts.update(valueOf(bond, part), (n) => n + 1, ifAbsent: () => 1);
   }
-  return counts;
+  if (part != FilterPart.payout) return counts;
+  return {
+    for (final cycle in [...PayoutCycle.values, null]) cycle: ?counts[cycle],
+  };
 }

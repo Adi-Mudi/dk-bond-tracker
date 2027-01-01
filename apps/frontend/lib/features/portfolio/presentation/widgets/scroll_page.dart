@@ -58,13 +58,16 @@ class _ScrollPageState extends State<ScrollPage> {
         child: ListView(
           key: PageStorageKey('portfolio-${widget.name}'),
           controller: _scroll,
-          padding: const EdgeInsets.fromLTRB(
-            AppSpace.m,
-            AppSpace.m,
-            AppSpace.m,
-            100,
-          ),
-          children: widget.children,
+          padding: const EdgeInsets.only(top: AppSpace.m, bottom: 100),
+          children: [
+            for (final child in widget.children)
+              Padding(
+                padding: EdgeInsets.symmetric(
+                  horizontal: child is WidePart ? AppSpace.s : AppSpace.m,
+                ),
+                child: child,
+              ),
+          ],
         ),
       ),
       if (_isDeep)
@@ -98,4 +101,14 @@ class _ScrollPageState extends State<ScrollPage> {
       ),
     ],
   );
+}
+
+/// A part of a [ScrollPage] that goes nearer to the edges of the screen.
+class WidePart extends StatelessWidget {
+  const WidePart({required this.child, super.key});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => child;
 }

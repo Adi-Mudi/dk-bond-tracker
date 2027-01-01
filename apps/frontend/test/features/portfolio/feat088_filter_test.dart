@@ -75,6 +75,14 @@ void main() {
     });
   });
 
+  test('FEAT088 the cycles stand from the shortest to the longest', () {
+    expect(countsOf(bonds, FilterPart.payout).keys, [
+      PayoutCycle.monthly,
+      PayoutCycle.quarterly,
+      PayoutCycle.halfYearly,
+    ]);
+  });
+
   test('FEAT088 a demat number is no broker', () {
     HeldBond of(String ref) => HeldBond(
       id: 'x',
