@@ -94,7 +94,7 @@ def test_FEAT098_TC17_the_bond_is_on_going_after_its_missed_payout(engine):
         ),
     ],
 )
-def test_FEAT098_TC09_the_engine_works_out_the_parts(engine, body, stored):
+def test_FEAT098_TC9_the_engine_works_out_the_parts(engine, body, stored):
     assert pay(engine, "housing", **DECEMBER | body).status_code == 201
     assert saved(engine, "housing")[-1][1:5] == stored
 
@@ -112,7 +112,7 @@ def test_FEAT098_TC23_the_credit_date_goes_from_the_purchase_to_today(engine, da
     assert engine.rows("SELECT note FROM monthly_payment WHERE note IS NOT NULL") == [("late",)]
 
 
-def test_FEAT098_a_payment_in_a_month_without_a_payout_has_no_cycle(engine):
+def test_FEAT098_TC57_a_payment_in_a_month_without_a_payout_has_no_cycle(engine):
     answer = pay(engine, "energy", month="2026-11", amount=money(5), paymentType="grossInterest", remarksChip="other")
     body = answer.json
     assert (answer.status_code, body["cycleNumber"], body["scheduledGross"], body["expectedNet"]) == (
@@ -165,7 +165,7 @@ def test_FEAT098_TC22_what_a_payment_may_not_be(engine, body, fields):
     refused(engine, "housing", 422, *fields, **sent)
 
 
-def test_FEAT098_a_month_to_come_needs_a_planned_payout(engine):
+def test_FEAT098_TC58_a_month_to_come_needs_a_planned_payout(engine):
     refused(engine, "energy", 422, "/month", **DECEMBER | {"month": "2027-02"})
 
 
@@ -185,7 +185,7 @@ def test_FEAT098_TC22_a_bond_without_a_face_value_cannot_be_redeemed(engine):
         ({"unknown": 1}, "/unknown"),
     ],
 )
-def test_FEAT098_a_value_of_the_wrong_form_is_400(engine, body, field):
+def test_FEAT098_TC59_a_value_of_the_wrong_form_is_400(engine, body, field):
     before = engine.everything()
     answer = pay(engine, "housing", **DECEMBER | body)
     assert answer.status_code == 400
@@ -255,7 +255,7 @@ def test_FEAT098_TC26_every_wrong_box_of_an_exit_is_named(engine, body, fields):
     refused(engine, "housing", 422, *fields, **EXIT | body)
 
 
-def test_FEAT098_TC26_no_exit_before_the_month_of_a_saved_payment(engine):
+def test_FEAT098_TC56_no_exit_before_the_month_of_a_saved_payment(engine):
     """Example Roads: the payments of November and December are saved. Its own month is no hindrance."""
     words = [{"field": "/exitDate", "message": "is before a payment that is saved already"}]
     before = engine.everything()
@@ -267,7 +267,7 @@ def test_FEAT098_TC26_no_exit_before_the_month_of_a_saved_payment(engine):
     assert pay(engine, "roads", **EXIT | {"exitDate": "2026-12-01"}).status_code == 201
 
 
-def test_FEAT098_an_exit_of_a_bond_without_an_end(engine):
+def test_FEAT098_TC60_an_exit_of_a_bond_without_an_end(engine):
     buy(engine, "bank", "2026-05-01")
     refused(engine, "bank", 422, "/month", **EXIT | {"month": "9999-12"})
     assert pay(engine, "bank", **EXIT).status_code == 201
@@ -301,7 +301,7 @@ def test_FEAT098_TC32_no_payment_without_the_nonce(engine, headers):
     assert engine.everything() == before
 
 
-def test_FEAT098_TC31_a_first_payout_with_the_principal_is_never_for_the_seller(engine):
+def test_FEAT098_TC55_a_first_payout_with_the_principal_is_never_for_the_seller(engine):
     """Its only payout, of 30 November, brings the ₹ 1,000 back: marked as not for me the bond would never end."""
     buy(engine, "old", "2026-11-10")
     (only,) = detail(engine, "old").json["payouts"]
@@ -401,20 +401,7 @@ def test_FEAT098_TC38_a_fault_in_the_middle_stores_nothing(engine, monkeypatch, 
     assert engine.everything() == before
 
 
-def test_FEAT104_the_saved_payments_page_by_page(engine):
-    def payments(**query):
-        return engine.ask("getPayments", "GET", f"/bonds/{engine.bond['housing']}/payments", query=query)
-
-    first = payments(limit=3).json
-    rest = payments(limit=3, cursor=first["nextCursor"]).json
-    assert [one["month"] for one in first["items"] + rest["items"]] == ["2026-08", "2026-09", "2026-10", "2026-11"]
-    assert (rest["nextCursor"], first["items"][1]["cycleNumber"]) == (None, 2)
-    assert rupees(first["items"][0]["scheduledGross"]) == 800
-    assert payments(cursor="wrong").status_code == 400
-    assert engine.ask("getPayments", "GET", f"/bonds/{engine.bond['finance']}/payments").status_code == 404
-
-
-def test_FEAT098_no_amount_and_no_name_in_the_log_of_the_engine(engine):
+def test_FEAT098_TC61_no_amount_and_no_name_in_the_log_of_the_engine(engine):
     pay(engine, "housing", **DECEMBER, note="Secret note")
     pay(engine, "housing", **DECEMBER | {"amount": money(777)})
     log = engine.log_text()

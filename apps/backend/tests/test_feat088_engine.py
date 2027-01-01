@@ -103,7 +103,7 @@ def test_FEAT088_TC58_the_counts_are_those_of_every_holding(engine):
         ({"q": "example", "status": "Danger", "group": "maturingRedeemed"}, []),
     ],
 )
-def test_FEAT088_TC07_search_and_filter(engine, query, found):
+def test_FEAT088_TC7_search_and_filter(engine, query, found):
     body = held(engine, **query)
     assert (names(body), body["counts"]["all"]) == (found, len(found))
 
@@ -144,7 +144,7 @@ def test_FEAT088_TC58_the_page_of_a_bond_has_the_numbers_of_the_plan(engine, nam
     assert (rupees(coming["netInterest"]) if coming else None) == interest
 
 
-def test_FEAT088_TC04_every_payout_of_housing(engine):
+def test_FEAT088_TC4_every_payout_of_housing(engine):
     body = detail(engine, "housing").json
     payouts, counts = body["payouts"], body["payoutCounts"]
     assert [one["state"] for one in payouts] == ["paid"] * 4 + ["due"] + ["scheduled"] * 22
@@ -232,7 +232,7 @@ def test_FEAT088_TC35_a_bond_without_a_payment_has_no_yearly_return(engine):
     assert (rupees(told["received"]), told["percentReturned"], told["xirrPercent"]) == (0, 0, None)
 
 
-def test_FEAT088_own_values_of_the_owner_come_first(engine):
+def test_FEAT088_TC75_own_values_of_the_owner_come_first(engine):
     own = '{"company_name":"Own Name","coupon_percent":120000,"rating":{"grade":"AA+","agency":"icra"}}'
     buy(engine, "finance", "2026-11-05", 10, own)
     body = detail(engine, "finance").json
@@ -245,7 +245,7 @@ def test_FEAT088_own_values_of_the_owner_come_first(engine):
 
 
 @pytest.mark.parametrize("grade", ["AA+", "unrated"])
-def test_FEAT088_own_end_and_own_rating(engine, grade):
+def test_FEAT088_TC76_own_end_and_own_rating(engine, grade):
     own = json.dumps({"maturity_on": "noEndDate", "rating": {"grade": grade, "agency": None}})
     buy(engine, "finance", "2026-11-05", 10, own)
     body = detail(engine, "finance").json
@@ -299,7 +299,7 @@ def test_FEAT088_TC18_a_bond_without_plan_and_payment_shows_no_payout(engine):
 
 
 @pytest.mark.parametrize(("end", "months"), [("2027-01-10", 24), ("2027-01-09", 23), ("2025-02-09", None)])
-def test_FEAT088_the_whole_months_of_a_bond(end, months):
+def test_FEAT088_TC77_the_whole_months_of_a_bond(end, months):
     assert months_between(d("2025-01-10"), d(end)) == months
     assert months_between(None, d(end)) is None
 
@@ -352,3 +352,16 @@ def test_FEAT088_TC65_eight_open_payouts_of_the_old_app(engine, own, website_day
     payouts = detail(engine, "finance").json["payouts"]
     due = [one["month"] for one in payouts if one["state"] == "due"]
     assert (payouts[0]["date"], due[:8]) == (first, [f"2026-{month:02}" for month in range(4, 12)])
+
+
+def test_FEAT088_TC66_the_saved_payments_page_by_page(engine):
+    def payments(**query):
+        return engine.ask("getPayments", "GET", f"/bonds/{engine.bond['housing']}/payments", query=query)
+
+    first = payments(limit=3).json
+    rest = payments(limit=3, cursor=first["nextCursor"]).json
+    assert [one["month"] for one in first["items"] + rest["items"]] == ["2026-08", "2026-09", "2026-10", "2026-11"]
+    assert (rest["nextCursor"], first["items"][1]["cycleNumber"]) == (None, 2)
+    assert rupees(first["items"][0]["scheduledGross"]) == 800
+    assert payments(cursor="wrong").status_code == 400
+    assert engine.ask("getPayments", "GET", f"/bonds/{engine.bond['finance']}/payments").status_code == 404

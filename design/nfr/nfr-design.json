@@ -3,10 +3,10 @@
  "kind": "nfr_design",
  "title": "Non-functional design — DK Bond Tracker",
  "version": "0.8.11",
- "versionStage": "dev.15",
- "versionNote": "okay-of-the-first-batch",
+ "versionStage": "dev.16",
+ "versionNote": "planned-payouts-are-worked-out",
  "owner": "Claude (tech lead)",
- "updatedOn": "2026-12-31",
+ "updatedOn": "2027-01-01",
  "date": "2026-12-17",
  "author": "PM (Claude)",
  "status": "draft — PROVISIONAL (Developer approval at the final sign-off)",
@@ -1408,7 +1408,7 @@
    "isolation": "design/backend/integrations/integration-detail.json S8-L2-3.3 per-host breakers, S8-L2-3.9 one pool per host, job thread separate from request threads.",
    "degradation_order": "switch off first: Drive backup (off until its proofs pass), Gmail alert copy and feedback (outbox waits), update check, auto-fetch; then manual fetch (last-known data); last: tier-1 local reads and entry — always kept.",
    "spof": "accepted single points: the phone, the bonds.db file and the engine process — redundancy would need a second device or a server, which the product does not have; mitigated by fail-fast start, atomic writes and (when enabled) the Drive backup.",
-   "fail_safe": "critical flows stop in a safe state: a failed save writes nothing (one transaction); Move verifies the holding and commits all schedule rows or none; a failed restore leaves the current file untouched (refusal, never partial — NFR-REL-002); unknown errors deny (500, no partial write). Safety as an ISO 25010 characteristic is NA (NFR-SAFE-NA1: no physical harm)."
+   "fail_safe": "critical flows stop in a safe state: a failed save writes nothing (one transaction); Move verifies the holding and commits the purchase with the payouts saved in it, or nothing; planned payouts are worked out and never stored (DBC-16); a failed restore leaves the current file untouched (refusal, never partial — NFR-REL-002); unknown errors deny (500, no partial write). Safety as an ISO 25010 characteristic is NA (NFR-SAFE-NA1: no physical harm)."
   },
   "self_healing": {
    "health": "design/backend/runtime-config/runtime-detail.json S10-L3-5.1 liveness (engine thread alive), S10-L3-5.2 readiness (getHealth: file opens, schema version, write lock), S10-L3-5.10 at most one automatic restart, then the owner retries.",
