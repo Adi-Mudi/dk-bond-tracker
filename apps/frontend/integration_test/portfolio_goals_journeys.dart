@@ -130,6 +130,7 @@ Future<void> chooseDay(WidgetTester tester, DateTime day) async {
 
 /// Moves [third], bought 14 months ago, with every old payout but the newest.
 Future<void> moveBond(WidgetTester tester) async {
+  await see(tester, boughtBond);
   await tapOn(tester, find.text(boughtBond).first);
   await tapOn(tester, moveButton);
   await see(tester, 'YOUR PURCHASE');
@@ -202,7 +203,9 @@ void portfolioAndGoals() {
     await openWatchlist(tester);
     await openBought(tester, boughtBond);
     await tapText(tester, 'Attach to goal…');
+    await see(tester, newGoal);
     await tapOn(tester, find.text(newGoal).last);
+    await see(tester, 'Link to goal');
     await tapOn(tester, find.text('Link to goal').last);
     await see(tester, 'Linked to goal');
     await see(tester, newGoal);
