@@ -10,8 +10,17 @@ from typing import Literal
 Kind = Literal[
     "interestAfterTds", "grossInterest", "interestPlusPrincipal", "principalOnly", "maturityRedemption", "earlyExit"
 ]
-Problem = Literal["notPositive", "noPrincipal", "belowTheInterest", "belowThePrincipal", "aboveThePrincipal"]
+Problem = Literal[
+    "notPositive", "noPrincipal", "belowTheInterest", "belowThePrincipal", "aboveThePrincipal", "onlyMaturity"
+]
 WrongDay = Literal["inTheFuture", "beforeThePurchase"]
+WITH_AMOUNT: tuple[Kind, ...] = (
+    "interestAfterTds",
+    "grossInterest",
+    "interestPlusPrincipal",
+    "principalOnly",
+    "maturityRedemption",
+)
 YEAR_DAYS = 365
 LOWEST, HIGHEST = -0.95, 5.0
 STEPS = 100
@@ -58,12 +67,25 @@ def tds_of(gross_minor: int) -> int:
     return half_up(gross_minor, 10)
 
 
+def allowed_kinds(amount_minor: int, planned: Payout | None, principal_minor: int) -> tuple[Kind, ...]:
+    """The types to choose from for an amount; an early exit is a way of its own.
+
+    The last payout with the full principal is a maturity and nothing else, or the bond would never end (D-06)."""
+    return ("maturityRedemption",) if ends_the_bond(amount_minor, planned, principal_minor) else WITH_AMOUNT
+
+
+def ends_the_bond(amount_minor: int, planned: Payout | None, principal_minor: int) -> bool:
+    return planned is not None and planned.principal_minor > 0 and amount_minor >= principal_minor
+
+
 def parts(kind: Kind, amount_minor: int, tds_on: bool, planned: Payout | None, principal_minor: int) -> Parts | Problem:
     """What an amount that came to the bank is made of, or why it cannot be. An early exit has no parts: check_exit.
 
     `planned` is the payout of the month, if it has one; `principal_minor` is the full principal of the bond."""
     if amount_minor <= 0:
         return "notPositive"
+    if kind not in allowed_kinds(amount_minor, planned, principal_minor):
+        return "onlyMaturity"
     net, tds = (planned.net_minor, planned.tds_minor) if planned else (0, 0)
     principal = {
         "principalOnly": amount_minor,
@@ -94,13 +116,18 @@ def kind_of(amount_minor: int, planned: Payout, principal_minor: int) -> tuple[K
     """The type that fits a typed amount and whether TDS is on, the first that fits; None when the owner has to choose."""
     whole: Kind = "maturityRedemption" if planned.principal_minor else "interestPlusPrincipal"
     net, gross = planned.net_minor, planned.gross_minor
+    with_principal: tuple[tuple[int, Kind, bool], ...] = (
+        (principal_minor + net, whole, True),
+        (principal_minor + gross, whole, False),
+    )
     fitting: tuple[tuple[int, Kind, bool], ...] = (
         (net, "interestAfterTds", True),
         (gross, "grossInterest", False),
         (principal_minor, "principalOnly", False),
-        (principal_minor + net, whole, True),
-        (principal_minor + gross, whole, False),
+        *with_principal,
     )
+    if ends_the_bond(amount_minor, planned, principal_minor):
+        fitting = (*with_principal, (principal_minor, whole, True))
     return next(
         ((kind, tds_on) for expected, kind, tds_on in fitting if amount_minor > 0 and is_near(amount_minor, expected)),
         None,
