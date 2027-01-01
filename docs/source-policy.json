@@ -1,8 +1,9 @@
 {
  "id": "source-policy",
  "title": "Source policy: how the source is protected",
- "version": "0.2.0",
- "versionNote": "the-new-settings-of-github",
+ "version": "0.3.0",
+ "versionStage": "dev.1",
+ "versionNote": "the-robot-has-no-special-right",
  "owner": "the Developer",
  "status": "signed (PROVISIONAL); the Developer signs at the end",
  "access": [
@@ -32,7 +33,7 @@
   "VERSION+suffix, written only by .github/workflows/release.yml on feat; never moved or deleted."
  ],
  "version_robot": {
-  "why": "the version job writes the version commit straight to feat, so it needs to pass the rule",
+  "why": "the version robot pushes its branch and its tag with this key, because only such a push starts the checks; it goes through a pull request like everybody and has no special right on feat",
   "key": "one deploy key of this repository with write access, name version-robot",
   "kept_in": "GitHub environment version-robot, open to the branch feat only, secret VERSION_ROBOT_KEY; no copy anywhere else",
   "renew": "every 365 days, or at once after a doubt: delete the deploy key, make a new one",
@@ -59,7 +60,7 @@
   "Weak packages: Dependabot alerts."
  ],
  "settings_on_github": {
-  "read_on": "2026-12-31",
+  "read_on": "2027-01-01",
   "visibility": "public",
   "default_branch": "feat",
   "merge_commit": true,
@@ -169,13 +170,7 @@
       }
      }
     ],
-    "bypass_actors": [
-     {
-      "actor_id": null,
-      "actor_type": "DeployKey",
-      "bypass_mode": "always"
-     }
-    ]
+    "bypass_actors": []
    },
    {
     "name": "main and dev: only pull requests",
@@ -441,7 +436,7 @@
   "people": "one maintainer, AI agents write and review",
   "store_review": "none: no store in version 1"
  },
- "bypass": "only the key of the version job, only on feat: it writes the version commit after a merge. No person can go around the rules; this is an accepted difference from an empty list.",
+ "bypass": "nobody, on no branch: the lists are empty. The version robot goes through a pull request like everybody.",
  "exceptions": [
   {
    "date": "2026-12-21",
