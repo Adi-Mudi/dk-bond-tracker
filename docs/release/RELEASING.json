@@ -2,11 +2,12 @@
  "$schema": "tools/records/document.schema.json",
  "id": "release-RELEASING",
  "title": "Releasing DK Bond Tracker",
- "version": "1.0.0",
- "versionNote": "the-real-app-is-the-tried-app",
+ "version": "1.0.1",
+ "versionStage": "dev.1",
+ "versionNote": "looks-before-the-trial",
  "status": "in use",
  "owner": "Claude (tech lead)",
- "updatedOn": "2026-12-31",
+ "updatedOn": "2027-01-01",
  "blocks": [
   {"heading": "Releasing DK Bond Tracker", "level": 1},
   {"text": [
@@ -124,7 +125,7 @@
   ]},
   {"heading": "The real app is the app that was tried (ADR-0066)", "level": 2},
   {"steps": [
-   "First merge the record of the comparison above; the first one also needs its form in `tools/records/`, and that is no free place. Then take the newest version of `feat` and build the TEST app from the commit of its tag. A TEST app of a work branch does not count: the robot raises version lines in files of the app when it makes the version.",
+   "Take the newest version of `feat` and build the TEST app from the commit of its tag. Run `--begin` on that commit and finish every look of the comparison above BEFORE the Developer tries the app. Something does not fit: do what the comparison above says, then build a new TEST app and look again. Only the merge of the record may come after the trial, because it changes nothing but records. A TEST app of a work branch does not count: the robot raises version lines in files of the app when it makes the version.",
    "The Developer tries it. After the okay write one row at the end of `docs/release/tested-app.json`: commit, version, checksum of the file, day and minute, the words of the Developer.",
    "Merge the row. From now on only `docs/`, `design/`, `observability/` and `CHANGELOG.md` may change until the real app is out. Anything else, also a safety repair, needs a new TEST app and a new okay.",
    "`python3 config/scripts/check_same_app.py` says what is different. The release asks it before the build and again before anything is published.",
