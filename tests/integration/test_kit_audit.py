@@ -339,25 +339,26 @@ class KitAudit(unittest.TestCase):
     def test_the_last_page_counts_every_line_from_the_answers(self):
         line = {"topic": "Checks", "before": "They have holes", "wants": "No holes", "changed": "Closed", "points": ["01-02-01 1.1"]}
         final = {"title": "The result", "lines": [line, line | {"topic": "Extra", "points": []}], "decide": [["A part", "Old", "New", "Take it"]], "people": [["A store", "None", "One", "A server"]], "stays": [["The past", "It is over"]], "parts_at": 1, "parts_note": "One goes."}
-        final |= {"differs": [["A box", "Once", "Twice", "We did not ask"]], "repairs": 1, "apart": "Not a repair", "work": [{"line": 1, "why": "It is tried now", "points": ["01-02-01 1.1"]}], "not_shown": "a word for the record", "answers": {}}
+        final |= {"differs": [["A box", "Once", "Twice", "We did not ask"]], "repairs": 1, "apart": "Not a repair", "reasons": [], "not_shown": "a word for the record", "answers": {}}
         parts = {"x": {"job": "draws", "where": "app", "approval": "waits for the Developer"}, "y": {"job": "reads", "where": "app", "approval": {"by": "the Developer"}}}
         (self.tmp / "docs/stack").mkdir(parents=True, exist_ok=True)
         (self.tmp / "docs/stack/part-approvals.json").write_text(json.dumps({"parts": parts}), encoding="utf-8")
         self.must("words", "01", self.words_file(tab_words={"final": final}))
         self.assertIn("1 of 1 repairs are finished", self.report())
-        self.assertNotIn("Still in work", self.report())
+        self.assertNotIn("not good, each with its reason", self.report())
         self.assertIn('<td class="n">1</td><th>A box</th><td class="new">Once</td><td class="old">Twice</td><td>We did not ask</td>', self.report())
-        self.assertLess(self.report().index("Different from what you approved"), self.report().index("What we changed"))
+        self.assertLess(self.report().index("<h2>Different from what you approved"), self.report().index("<h2>What we changed"))
         self.change(lambda rows: rows[0].update({"status": "fail", "proof": [], "why": "nothing measures it"}))
-        self.must("page")
+        final |= {"reasons": [self.reason("In work now", "01-02-01 1.1")]}
+        self.must("words", "01", self.words_file(tab_words={"final": final}))
         self.must("check")
         page = self.report()
-        for text in ("<b>1</b> open", "0 of 1 repairs are finished", "<h2>Not a repair</h2>", "<h2>Still in work, no question for you</h2>", "<th>Checks</th><td>It is tried now</td>", "<b>Open: 1 point</b>", "<b>Finished</b>", '<td class="n">2</td><th>A store</th>', "The list of the 1 parts (number 1)", "<th>x</th><td>draws</td><td>In the app</td>"):
+        for text in ("<b>1</b> not good", "0 of 1 repairs are finished", "<h2>Not a repair</h2>", "<h3>In work now: 1 point</h3>", "<b>In work now: 1 point</b>", "<b>Finished</b>", '<td class="n">2</td><th>A store</th>', "The list of the 1 parts (number 1)", "<th>x</th><td>draws</td><td>In the app</td>"):
             self.assertIn(text, page)
         self.assertNotIn("<th>y</th>", page)
         self.assertNotIn("What you decided", page)
         self.must("words", "01", self.words_file(tab_words={"final": final | {"answers": {"1": "Yes, take it"}}}))
-        self.assertIn('<h2>What you decided</h2>\n<table><thead><tr><th class="n"></th><th class="t">Topic</th><th class="c">Your answer</th></tr></thead><tbody>\n<tr><td class="n">1</td><th>A part</th><td>Yes, take it</td></tr>', self.report())
+        self.assertIn('<h2>What you decided</h2>\n<table class="h-topic-your-answer"><thead><tr><th class="n"></th><th class="t">Topic</th><th class="c">Your answer</th></tr></thead><tbody>\n<tr><td class="n">1</td><th>A part</th><td>Yes, take it</td></tr>', self.report())
         self.assertIn('<td class="n">2</td><th>A store</th>', self.report())
         self.assertNotIn("<h2>What you decide</h2>", self.report())
         self.assertNotIn("a word for the record", page)
@@ -373,11 +374,64 @@ class KitAudit(unittest.TestCase):
             data["tabs"]["01"]["final"] = final | {"lines": wrong}
             roots.write_text(json.dumps(data), encoding="utf-8")
             self.fails(says)
-        for change, says in (({"work": [{"line": 2, "why": "It runs", "points": ["01-02-01 1.1"]}]}, "which is not in that line"), ({"repairs": 9}, "repairs is the number of the last line"), ({"differs": [["A box", "Once", "Twice"]]}, "a row of differs has 4 cells"), ({"differs": [["A box", "Once", "See the ADR", "x"]]}, "row 1 of differs: no word for this page: ADR"), ({"answers": {"7": "Yes"}}, "the answer 7 belongs to no question")):
+        for change, says in (({"repairs": 9}, "repairs is the number of the last line"), ({"differs": [["A box", "Once", "Twice"]]}, "a row of differs has 4 cells"), ({"differs": [["A box", "Once", "See the ADR", "x"]]}, "row 1 of differs: no word for this page: ADR"), ({"answers": {"7": "Yes"}}, "the answer 7 belongs to no question")):
             data["tabs"]["01"]["final"] = final | change
             roots.write_text(json.dumps(data), encoding="utf-8")
             self.fails(says)
         self.fails("the last page has", "words", "01", self.words_file(tab_words={"final": {"title": "x"}}))
+
+    @staticmethod
+    def reason(name, *points, why="You decided it. We look again on 31 December 2029"):
+        return {"name": name, "points": [{"topic": "A shop of our own", "point": one, "why": why, "source": "ADR-0063"} for one in points]}
+
+    def with_reasons(self, *reasons):
+        """Two points of the first subtab are not good; the last page sorts them by these reasons."""
+        two = ["01-02-01 1.1", "01-02-01 1.4"]
+        lines = [{"topic": name, "before": "None", "wants": "One", "changed": "Nothing", "points": [point]} for name, point in zip(("Own store", "Checks"), two, strict=True)]
+        final = {"title": "The result", "lines": lines, "decide": [], "people": [], "stays": [["The past", "It is over"]], "parts_at": 1, "parts_note": "One goes."}
+        final |= {"differs": [], "repairs": 1, "apart": "Not a repair", "reasons": list(reasons), "not_shown": "", "answers": {}}
+        for row in (0, 3):
+            self.change(lambda rows, at=row: rows[at].update({"status": "fail", "proof": [], "why": "nothing is there"}))
+        self.must("words", "01", self.words_file(tab_words={"final": final}))
+
+    def test_a_point_on_hold_stands_in_its_group_and_never_counts_as_good(self):
+        hold, work = "On hold, decided by you", "In work now"
+        self.with_reasons(self.reason(work, "01-02-01 1.4", why="A builder works on it"), self.reason(hold, "01-02-01 1.1"))
+        self.must("check")
+        page, answers = self.report(), [row for name in self.saved if name.startswith("01-") for row in self.record(name)["answers"]]
+        good = sum(row["status"] == "pass" for row in answers)
+        self.assertIn(f"<p><b>{good}</b> good</p>", page)
+        self.assertIn("<p><b>2</b> not good</p>", page)
+        self.assertIn("No number of good points changes by this list", page)
+        self.assertLess(page.index(f"<h3>{work}: 1 point</h3>"), page.index(f"<h3>{hold}: 1 point</h3>"))
+        self.assertIn("<th>A shop of our own</th><td>01-02-01 1.1</td><td>You decided it. We look again on 31 December 2029</td>", page[page.index(f"<h3>{hold}") :])
+        self.assertIn(f"<b>{hold}: 1 point</b>", page)
+        self.assertNotIn("Open: ", page)
+        self.assertNotIn("ADR-0063", page)
+        self.assertIn(f"<td>{hold}</td>", (self.tmp / HOME / "progress.html").read_text("utf-8"))
+
+    def test_every_point_that_is_not_good_has_exactly_one_reason(self):
+        both = self.reason("In work now", "01-02-01 1.1", "01-02-01 1.4")
+        for reasons, says in (
+            ([self.reason("In work now", "01-02-01 1.1")], "01-02-01 1.4 is not good and has no reason"),
+            ([both, self.reason("On hold", "01-02-01 1.1")], "01-02-01 1.1 has more than one reason"),
+            ([both, self.reason("On hold", "01-02-01 1.5")], "01-02-01 1.5 is not open and has a reason"),
+            ([both, self.reason("On hold", "01-02-01 99.9")], "01-02-01 99.9 has a reason and is no point of this main tab"),
+            ([both, self.reason("On hold")], "the group On hold has no point"),
+            ([self.reason("In work now", "01-02-01 1.1"), self.reason("In work now", "01-02-01 1.4")], "the group In work now stands twice"),
+            ([self.reason("In work now", "01-02-01 1.1", "01-02-01 1.4", why="See the ADR")], "the reason of 01-02-01 1.1: no word for this page: ADR"),
+            ([self.reason("In work now", "01-02-01 1.1", "01-02-01 1.4", why=" ")], "the reason of 01-02-01 1.1 is empty"),
+        ):
+            with self.subTest(says):
+                self.restore()
+                self.with_reasons(*reasons)
+                self.fails(says)
+
+    def test_the_last_page_can_be_read_on_a_phone(self):
+        self.with_reasons(self.reason("In work now", "01-02-01 1.1", "01-02-01 1.4"))
+        page = self.report()
+        self.assertIn('<table class="h-topic-point-why">', page)
+        self.assertIn('.h-topic-point-why td:nth-child(3)::before{content:"Why"}', page)
 
     def round_2(self, *named, wrong=()):
         folder = Path(tempfile.mkdtemp(dir=self.tmp))
