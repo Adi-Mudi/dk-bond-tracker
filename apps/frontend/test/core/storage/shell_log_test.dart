@@ -112,15 +112,18 @@ void main() {
     }
   });
 
-  test('PG-22 an ISIN goes too when a key or a number touches it', () {
-    for (final (text, stays) in [
-      ('INE0A0A0A0B7ya29.abc', '******'),
-      ('INE0A0A0A0B71//abc', '******'),
-      ('12INE0A0A0A0B7', '#***'),
-    ]) {
-      expect(ShellLog.maskMessage(text), stays);
-    }
-  });
+  test(
+    'PG-22 a private ISIN stays hidden when a key or a number touches it',
+    () {
+      for (final (text, stays) in [
+        ('INE0A0A0A0B7ya29.abc', '******'),
+        ('INE0A0A0A0B71//abc', '******'),
+        ('12INE0A0A0A0B7', '#***'),
+      ]) {
+        expect(ShellLog.maskMessage(text), stays);
+      }
+    },
+  );
 
   test('the mark of a fault does not depend on the line number', () {
     String mark(String place) => ShellLog.fingerprint(
