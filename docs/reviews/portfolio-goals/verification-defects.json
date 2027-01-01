@@ -3,8 +3,8 @@
  "id": "portfolio-goals-verification-defects",
  "title": "Portfolio and Goals: the faults found while it was built",
  "version": "0.1.0",
- "versionStage": "dev.6",
- "versionNote": "every-declared-answer-is-settled",
+ "versionStage": "dev.7",
+ "versionNote": "the-mask-is-fast",
  "status": "in use",
  "owner": "Claude (records builder)",
  "updatedOn": "2027-01-01",
@@ -33,7 +33,7 @@
    ["PG-19", "The log of the app has the same slow mask as PG-17", "apps/frontend/lib/core/storage/shell_log.dart, _masks", "Major", "code", "944451619", "apps/frontend/test/core/storage/shell_log_test.dart", "closed"],
    ["PG-20", "An old goal of more than 732 months comes over from the old app, though a new goal ends at 732 and the contract names 732 as the limit", "apps/backend/src/features/maintenance/rules.py line 174: goal_problem asks only for an end after the start; apps/backend/src/features/goals/rules.py line 12 has the years 2000 to 2060; contracts/schemas/goal-detail.json, months", "Minor", "code", "open", "no test yet", "open"],
    ["PG-21", "The front of a name of more than 64 letters in a mail address stays in the log of the engine", "apps/backend/src/shared/logging/__init__.py line 32, MASKS: the part before the @ has at most 64 letters, and what stands before them is not hidden", "Minor", "code", "open", "no test yet; the log of the app has one, apps/frontend/test/core/storage/shell_log_test.dart", "open"],
-   ["PG-22", "Hiding private values in a text of 200,000 letters still takes about 2 seconds in the log of the app, and its test is sometimes red for that", "apps/frontend/lib/core/storage/shell_log.dart, _masks and maskMessage: at each letter up to 64 letters are tried for an address that _words has hidden already, and maskMessage does all of it twice", "Minor", "code", "open", "the test PG-19 a text of 200,000 letters is masked at once; red at d13521789, green before", "open"]
+   ["PG-22", "Hiding private values in a text of 200,000 letters still takes about 2 seconds in the log of the app, and its test is sometimes red for that", "apps/frontend/lib/core/storage/shell_log.dart, _masks and maskMessage: at each letter up to 64 letters are tried for an address that _words has hidden already, and maskMessage does all of it twice", "Minor", "code", "f1e769277", "apps/frontend/test/core/storage/shell_log_test.dart", "closed"]
   ]},
   {"heading": "2. Steps, expected and found", "level": 2},
   {"columns": ["Id", "Steps", "Expected", "Found"], "rows": [
@@ -66,10 +66,10 @@
    ["Faults found", "22"],
    ["Critical / Major / Minor / Cosmetic", "0 / 6 / 14 / 2"],
    ["Cause: code / contract gap / test gap / environment or website", "19 / 2 / 1 / 0"],
-   ["Closed / open", "19 / 3"],
+   ["Closed / open", "20 / 2"],
    ["Found after a release", "0, because nothing of it is released"],
-   ["Time to repair", "not written down for each fault; every repair was pushed between 06:11 and 16:38 UTC on 2027-01-01, so none took longer than 10 hours and 41 minutes after the first code"]
+   ["Time to repair", "not written down for each fault; every repair but those of PG-19 and PG-22 was pushed between 06:11 and 16:38 UTC on 2027-01-01, so none of them took longer than 10 hours and 41 minutes after the first code; PG-19 was repaired on 2027-01-01 at 21:25 UTC and PG-22 on 2027-01-01 at 23:12 UTC"]
   ]},
-  {"text": "Target date of PG-20: none yet; the import stays as it is for now, and the lead decides when it changes. PG-21 has none yet: the log of the engine belongs to another lane, and the lead gives the fault to main Claude. PG-22 has none yet: the log of the app belongs to another lane too; the limit of the test stays as it is."}
+  {"text": "Target date of PG-20: none yet; the import stays as it is for now, and the lead decides when it changes. PG-21 has none yet: the log of the engine belongs to another lane, and the lead gives the fault to main Claude. PG-22 is closed, and the limit of 2 seconds in the test of PG-19 stays as it was. Hiding the private values of a message (maskMessage) took on one Linux computer 455 ms for 200,000 letters and 915 ms for 400,000 before, and takes 12 ms and 26 ms now."}
  ]
 }
