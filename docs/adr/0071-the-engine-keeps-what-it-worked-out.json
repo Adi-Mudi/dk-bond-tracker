@@ -1,0 +1,54 @@
+{
+ "id": "ADR-0071",
+ "title": "The engine keeps what it worked out of a bond in memory, one exception to \"no cache\"",
+ "version": "0.1.0",
+ "versionStage": "dev.1",
+ "versionNote": "kept-by-rows-and-day",
+ "owner": "Claude (tech lead)",
+ "updatedOn": "2027-01-01",
+ "format": "MADR 4.0 fields in JSON",
+ "status": "accepted (PROVISIONAL: decided by the project lead on 2027-01-01 on the Developer's order \"if anything need to approve, you approve\", for this separate branch only; the Developer reads it before the merge into feat)",
+ "date": "2027-01-01",
+ "decision_makers": "the project lead; the Developer signs at the end",
+ "context": "ADR-BE-0009 says: no application cache, unless a measurement shows the need, because a cache can show old values. The lists of the Watchlist and of the Portfolio work out the facts, the danger and the payouts of every bond from its stored rows, although nearly nothing changes between two lists. Since commit 9207c801 the engine keeps these results in apps/backend/src/features/sync/kept.py, and nobody had written the exception down. Measured with 1,000 bonds in a container: Holdings 427 ms without the memory and 115 ms with it; Payout Details 472 ms and 188 ms. The Watchlist with 400 bonds: 70 ms and 35 ms. ADR-BE-0009 allows 200 ms for a reading; a phone is slower than the container.",
+ "decision_outcome": "The engine may keep what it worked out of a bond, only in the class Kept, and under these rules. (1) The stored rows are read from the database for every list. (2) A kept result counts only when the rows of the bond are equal to the rows it was worked out of, and the day in India is the same; otherwise it is worked out again. (3) The work uses nothing but the rows and the day, and nobody changes what it gives. (4) At most 1,000 bonds are kept for each kind of result; the next bond empties the memory of this kind. Another day empties it too. (5) It lives in the process of the engine: nothing is written to a file, and it ends with the engine. Every other cache stays forbidden by ADR-BE-0009.",
+ "reason": "The measurement of ADR-BE-0009 is there: without the memory two readings need more than 200 ms, with it both need less. The danger that ADR-BE-0009 names, an old value after a write, cannot come: no writer has to empty anything, because the rows themselves are the key",
+ "considered_options": [
+  {
+   "option": "keep the result, found again by the same rows and the same day",
+   "result": "chosen"
+  },
+  {
+   "option": "no memory, as ADR-BE-0009 says for everything else",
+   "result": "rejected: 427 ms and 472 ms with 1,000 bonds in a container, and nobody measured it on a phone"
+  },
+  {
+   "option": "cache-aside that each write empties after its commit, the way ADR-BE-0009 foresees",
+   "result": "rejected: Save, Sync, Move, a payment and the clean-up would each have to empty the right part, and one that forgets it shows an old value of money"
+  },
+  {
+   "option": "store the worked-out values in the database",
+   "result": "rejected: payouts are worked out and not stored (decision D-01 of FEAT-088), and every midnight would change many rows"
+  },
+  {
+   "option": "functools.lru_cache of Python",
+   "result": "rejected: it needs rows that can be hashed, and it does not let go of yesterday's results at midnight"
+  }
+ ],
+ "consequences": {
+  "good": [
+   "a list shows a write at once, also that of a Sync that runs beside it",
+   "midnight, and a phone clock that is set back, give another day and so a new result",
+   "no new library and no new setting"
+  ],
+  "bad": [
+   "the rows are still read and compared for every list, so the time grows with the number of bonds",
+   "with more than 1,000 bonds the memory is emptied again and again, and a list is as slow as without it",
+   "two lists at the same moment may work out the same bond twice; both get the same result"
+  ]
+ },
+ "security": "The memory holds what the database of the app holds already, in the same process. It is not in the log, in no answer of its own, and it is gone when the engine ends. A bond that left the app stays in it until the day changes, the memory is full or the engine ends, and no list can show it, because a list asks only for the bonds that the database gives it.",
+ "confirmation": "FEAT-242 XC-32, TC-148 to TC-154 (apps/backend/tests/test_feat242_kept_facts.py): after each kind of write the list is the one without memory, only a changed bond is worked out again, midnight in India, a reader beside a writer, the limit, and planted faults that the tests find. FEAT-088 TC-62 (test_feat088_engine.py) shows the same for the Portfolio. The speed tests of FEAT-088 (apps/backend/tests/test_feat088_speed.py) measure the lists of the Portfolio",
+ "revisit_when": "a person has more than 1,000 bonds, a result shall depend on more than the rows and the day, or the lists on the Developer's phone are fast enough without it",
+ "supersedes": "nothing; it is the one exception to ADR-BE-0009 (design/backend/adr/0009-no-application-cache.json), which stays as it is"
+}
