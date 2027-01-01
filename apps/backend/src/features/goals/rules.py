@@ -1,14 +1,18 @@
 """A goal: its months, what the linked bonds bring to each of them, and its state. The months count, never the days."""
 
 import datetime as dt
+import re
 from collections import defaultdict
 from collections.abc import Iterable, Mapping
 from dataclasses import dataclass
 from typing import Literal
 
 Health = Literal["achieved", "behind", "dueSoon", "onTrack"]
-MonthState = Literal["met", "missed", "open", "later"]
+MonthState = Literal["met", "missed", "open", "later", "notCounted"]
 SOON_MONTHS = 3
+FIRST_YEAR, LAST_YEAR = 2000, 2060
+MOST_MINOR = 9_007_199_254_740_991  # the largest amount of the contract
+CONTROL = re.compile(r"[\x00-\x1f\x7f-\x9f]")
 
 
 @dataclass(frozen=True)
@@ -59,7 +63,7 @@ NOTHING = Side(0, 0)
 
 @dataclass(frozen=True)
 class MonthRow:
-    """`open` is this month, or a month that was over before the goal was made, below its amount."""
+    """Below its amount, `open` is this month, and `notCounted` one that was over before the goal was made."""
 
     month: str
     invested_minor: int
@@ -145,7 +149,9 @@ def state_of(goal: Goal, month: str, reached_minor: int, today: dt.date) -> Mont
         return "met"
     if month > now:
         return "later"
-    return "missed" if month_of(goal.made_on) <= month < now else "open"
+    if month == now:
+        return "open"
+    return "missed" if month >= month_of(goal.made_on) else "notCounted"
 
 
 def progress_of(goal: Goal, linked: Iterable[Linked], today: dt.date) -> Progress:
@@ -182,3 +188,26 @@ def same_name(one: Goal, other: Goal) -> bool:
     names = {goal.name.strip().casefold() for goal in (one, other)}
     months = {(month_of(goal.start_on), month_of(goal.end_on)) for goal in (one, other)}
     return len(names) == len(months) == 1
+
+
+def clean_name(sent: str) -> str:
+    """The name as typed, without blanks at its ends; a line break or another control sign counts as a blank."""
+    return CONTROL.sub(" ", sent).strip()
+
+
+def slips(goal: Goal) -> list[tuple[str, str]]:
+    """What is wrong in a goal that the owner wants to save: the field and the reason."""
+    found = []
+    if not any(sign.isalnum() for sign in goal.name):
+        found.append(("/name", "needs a letter or a number"))
+    for field, on in (("/startDate", goal.start_on), ("/endDate", goal.end_on)):
+        if not FIRST_YEAR <= on.year <= LAST_YEAR:
+            found.append((field, f"must be from {FIRST_YEAR} to {LAST_YEAR}"))
+    months = month_count(goal.end_on) - month_count(goal.start_on) + 1
+    if months < 2:
+        found.append(("/endDate", "must be a month after the start date"))
+    if goal.monthly_minor < 1:
+        found.append(("/monthlyAmount", "must be above 0"))
+    elif goal.monthly_minor * months > MOST_MINOR:
+        found.append(("/monthlyAmount", "is too large"))
+    return found

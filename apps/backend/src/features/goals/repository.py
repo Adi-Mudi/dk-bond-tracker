@@ -17,8 +17,9 @@ GOAL = (
 GOALS = GOAL + " ORDER BY start_on, id"
 GOAL_OF = GOAL + " WHERE id = ?"
 ADD = (
-    "INSERT INTO goal (id, goal_name, monthly_amount_minor, start_on, end_on, note, goal_status)"
-    " VALUES (:id, :goal_name, :monthly_amount_minor, :start_on, :end_on, :note, :goal_status)"
+    "INSERT INTO goal (id, goal_name, monthly_amount_minor, start_on, end_on, note, goal_status,"
+    " created_at, updated_at)"
+    " VALUES (:id, :goal_name, :monthly_amount_minor, :start_on, :end_on, :note, :goal_status, :now, :now)"
 )
 CHANGE = (
     "UPDATE goal SET goal_name = :goal_name, monthly_amount_minor = :monthly_amount_minor, start_on = :start_on,"
@@ -120,8 +121,8 @@ def money_of_goals(conn: sqlite3.Connection, rows: Sequence[str]) -> dict[str, M
     return found
 
 
-def add(conn: sqlite3.Connection, values: Mapping[str, object]) -> None:
-    conn.execute(ADD, values)
+def add(conn: sqlite3.Connection, values: Mapping[str, object], now_ms: int) -> None:
+    conn.execute(ADD, {**values, "now": now_ms})
 
 
 def change(conn: sqlite3.Connection, one: Goal, values: Mapping[str, object], now_ms: int) -> bool:
