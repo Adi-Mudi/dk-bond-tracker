@@ -6,6 +6,7 @@ import pytest
 from backend.src.features.goals import repository as goals
 from backend.src.features.goals import service as goals_service
 from backend.src.features.portfolio.service import PortfolioService
+from backend.src.features.sync.market import Market
 from backend.src.shared.db import Database
 from backend.src.shared.errors import NotFound, RuleViolated, ValidationFailed
 from test_feat033_stores import EXIT, GOAL, INTEREST, conn, hold, link, pay
@@ -19,7 +20,8 @@ SELLER = {**INTEREST, "received_minor": 0, "tds_minor": 0, "credit_on": None, "i
 
 @pytest.fixture
 def service(tmp_path, conn):
-    return PortfolioService(Database(tmp_path / "bonds.db", CHANGELOG))
+    database = Database(tmp_path / "bonds.db", CHANGELOG)
+    return PortfolioService(database, lambda *_: None, Market(database), lambda *_: None)
 
 
 def made(conn, n=1, day="2026-07-01", **values):
@@ -56,7 +58,7 @@ def test_FEAT088_TC68_a_wrong_cursor_is_refused(conn, service):
     hold(conn, 0)
     with pytest.raises(ValidationFailed) as refused:
         service.get_payments(uid("P", 0), cursor="nothing")
-    assert refused.value.errors[0]["field"] == "query:cursor"
+    assert refused.value.errors[0]["field"] == "query:/cursor"
 
 
 def test_FEAT060_TC47_an_open_goal_may_get_a_bond(conn):

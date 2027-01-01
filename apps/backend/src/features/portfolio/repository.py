@@ -9,6 +9,7 @@ from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from typing import Any
 
+from backend.src.features.portfolio.rules import Holding, Payment
 from backend.src.shared.ids import new_id
 
 FACTS = (
@@ -22,16 +23,36 @@ FACTS = (
     "maturity_on",
     "has_no_end_date",
 )
+SHOWN = (
+    "bond_name",
+    "series",
+    "exchange",
+    "offered_yield_percent",
+    "source_note",
+    "goal_name",
+    "created_at",
+    "updated_at",
+)
 HOLDING = (
     "SELECT h.bond_position_id, p.bond_instrument_id, b.isin, b.issuer_company_id, f.company_name, p.goal_id,"
     " h.purchase_on, h.quantity, h.invested_minor, h.credit_day, p.broker_name, h.broker_ref, h.row_version, b.start_on,"
     " f.issuer_type, f.listing_status, f.is_secured, f.face_value_minor, f.coupon_percent, f.payout_cycle, f.credit_day,"
-    " f.maturity_on, f.has_no_end_date"
+    " f.maturity_on, f.has_no_end_date, b.bond_name, b.series, b.exchange, p.offered_yield_percent, p.source_note,"
+    " g.goal_name, p.saved_at, max(p.updated_at, h.updated_at), p.own_values"
     " FROM holding h JOIN bond_position p ON p.id = h.bond_position_id"
     " JOIN bond_instrument b ON b.id = p.bond_instrument_id JOIN v_bond_fact f ON f.bond_position_id = p.id"
+    " LEFT JOIN goal g ON g.id = p.goal_id"
 )
 HOLDINGS = HOLDING + " ORDER BY h.purchase_on, h.bond_position_id"
 HOLDING_OF = HOLDING + " WHERE h.bond_position_id = ?"
+WATCHED = (
+    "SELECT p.id, coalesce(p.limit_override_minor, s.company_limit_minor) + s.company_limit_buffer_minor, b.start_on,"
+    " f.issuer_type, f.listing_status, f.is_secured, f.face_value_minor, f.coupon_percent, f.payout_cycle, f.credit_day,"
+    " f.maturity_on, f.has_no_end_date"
+    " FROM watchlist_entry w JOIN bond_position p ON p.id = w.bond_position_id"
+    " JOIN bond_instrument b ON b.id = p.bond_instrument_id JOIN v_bond_fact f ON f.bond_position_id = p.id"
+    " CROSS JOIN app_settings s WHERE p.id = ? AND NOT EXISTS (SELECT 1 FROM holding h WHERE h.bond_position_id = p.id)"
+)
 PAYMENTS = (
     "SELECT m.holding_id, m.id, m.payout_month, m.cycle_number, m.payment_type, m.received_minor, m.tds_minor,"
     " m.principal_minor, m.credit_on, m.remarks_chip, m.note, m.exit_on, m.liquidation_proceeds_minor,"
@@ -77,49 +98,13 @@ ADD_PAYMENT = (
 
 
 @dataclass(frozen=True)
-class Holding:
-    """A bought bond. `facts` holds what counts for it: the own value of the owner, else the one of the websites."""
+class WatchedBond:
+    """A bond that can be moved to the Portfolio, with the highest amount for its company."""
 
     row: str
-    bond: str
-    isin: str
-    company: str
-    company_name: str | None
-    goal: str | None
-    purchase_on: dt.date
-    quantity: int
-    invested: int
-    credit_day: int | None
-    broker: str | None
-    broker_ref: str | None
-    version: int
+    most: int
     start_on: dt.date | None
     facts: Mapping[str, Any]
-
-
-@dataclass(frozen=True)
-class Payment:
-    """A saved payment. An early exit has no amounts but `proceeds`; every other one has all three amounts.
-
-    `not_for_me`: the seller of the bond got this first payout; the month is done and all amounts are 0."""
-
-    row: str
-    month: str
-    cycle: int
-    kind: str
-    received: int | None
-    tds: int | None
-    principal: int | None
-    credit_on: dt.date | None
-    remarks_chip: str | None
-    note: str | None
-    exit_on: dt.date | None
-    proceeds: int | None
-    exit_reason: str | None
-    exit_remark: str | None
-    recorded_at: int
-    version: int
-    not_for_me: bool
 
 
 def day(text: str | None) -> dt.date | None:
@@ -128,8 +113,10 @@ def day(text: str | None) -> dt.date | None:
 
 def as_holding(row: Sequence[Any]) -> Holding:
     """The columns of HOLDING stand in the order of the fields."""
-    values: list[Any] = [*row[:14], dict(zip(FACTS, row[14:], strict=True))]
+    facts, shown, own = row[14:23], row[23:31], row[31]
+    values: list[Any] = [*row[:14], dict(zip(FACTS, facts, strict=True)), dict(zip(SHOWN, shown, strict=True))]
     values[6], values[13] = day(row[6]), day(row[13])
+    values.append(json.loads(own) if own else {})
     return Holding(*values)
 
 
@@ -147,6 +134,11 @@ def holdings(conn: sqlite3.Connection) -> list[Holding]:
 def holding_of(conn: sqlite3.Connection, row: str) -> Holding | None:
     found = conn.execute(HOLDING_OF, (row,)).fetchone()
     return as_holding(found) if found else None
+
+
+def watched_bond(conn: sqlite3.Connection, row: str) -> WatchedBond | None:
+    found = conn.execute(WATCHED, (row,)).fetchone()
+    return WatchedBond(found[0], found[1], day(found[2]), dict(zip(FACTS, found[3:], strict=True))) if found else None
 
 
 def payments_of(conn: sqlite3.Connection, rows: Sequence[str]) -> dict[str, list[Payment]]:

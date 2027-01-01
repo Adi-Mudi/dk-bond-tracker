@@ -30,7 +30,7 @@
    ["Drafted by", "AI (Claude, documents agent); an independent check is open"],
    ["Outline approval", "the Developer, 2027-01-01 (\"You approve everything\", for this branch; told by the project lead); the page itself PROVISIONAL"],
    ["Reviewer", "pending"],
-   ["Content hash", "16296a6e1d5f82278ae2c213a2fffd4050a34b74ea8cd70ca7a6e23905eb17c3"]
+   ["Content hash", "f529d3f242571b29364c284f8f48e1c8ea14312f56ddd873cf98d62ba60fb3a8"]
   ]},
   {"heading": "1. Goal and non-goals", "level": 2},
   {"points": [
@@ -243,15 +243,17 @@
    ["FEAT-095.TC-20", "AC-4", "positive", "the running engine; the table was read, then the Due payout of December is saved", "1. Ask for the table again", "the cell is Paid, the inflow has its amount and nothing is Due", "integration", "feature · automated", "critical"],
    ["FEAT-095.TC-21", "AC-2", "negative", "the answer for CY 2027 comes after the one for CY 2028", "1. Choose CY 2027. 2. Choose CY 2028 at once", "the table of 2028 shows and stays", "widget", "feature · automated", "critical"],
    ["FEAT-095.TC-22", "XC-4", "negative", "the running engine on a phone without internet", "1. Ask for the table", "the stored values come; no connection to the outside is opened", "integration", "feature · automated", "critical"],
-   ["FEAT-095.TC-23", "AC-2", "boundary", "CY 2028 is chosen", "1. Close the app. 2. Open Payout Details", "CY 2026 shows", "widget", "feature · automated", "critical"]
+   ["FEAT-095.TC-23", "AC-2", "boundary", "CY 2028 is chosen", "1. Close the app. 2. Open Payout Details", "CY 2026 shows", "widget", "feature · automated", "critical"],
+   ["FEAT-095.TC-24", "AC-1", "boundary", "the running engine; a held bond without an end date", "1. Read the table", "its row has no last month", "integration", "feature · automated", "critical"],
+   ["FEAT-095.TC-25", "AC-5", "boundary", "the running engine without a held bond", "1. Read the table", "15 months, the years from 2024 on, and no row", "integration", "feature · automated", "critical"]
   ]},
   {"heading": "Coverage per criterion", "level": 3},
   {"columns": ["Criterion", "Positive", "Negative", "Boundary"], "rows": [
-   ["AC-1", "TC-1", "TC-3", "TC-2"],
+   ["AC-1", "TC-1", "TC-3", "TC-2, TC-24"],
    ["AC-2", "TC-4", "TC-6, TC-21", "TC-5, TC-23"],
    ["AC-3", "TC-7", "TC-8", "not applicable — covered by the other kinds"],
    ["AC-4", "TC-9, TC-18, TC-20", "TC-10", "not applicable — covered by the other kinds"],
-   ["AC-5", "TC-12", "TC-11", "TC-19"],
+   ["AC-5", "TC-12", "TC-11", "TC-19, TC-25"],
    ["XC-1", "not applicable — covered by the other kinds", "TC-13", "not applicable — covered by the other kinds"],
    ["XC-2", "not applicable — covered by the other kinds", "TC-14", "not applicable — covered by the other kinds"],
    ["XC-3", "not applicable — covered by the other kinds", "TC-15", "not applicable — covered by the other kinds"],
@@ -272,7 +274,18 @@
    ["`feat095_payout_details_test.dart`", "`FEAT097 the total follows the search`", "`FEAT095 TC10`"],
    ["`feat095_payout_details_test.dart`", "`FEAT095 loading and an error`", "`FEAT095 TC11`"],
    ["`feat095_payout_details_test.dart`", "`FEAT117 hidden amounts are hidden in every cell`", "`FEAT095 TC14`"],
-   ["`feat092_phones_test.dart`", "`FEAT095 Payout Details at $width, letters $letters`", "`FEAT095 TC15`"]
+   ["`feat092_phones_test.dart`", "`FEAT095 Payout Details at $width, letters $letters`", "`FEAT095 TC15`"],
+   ["`test_feat095_engine.py`", "`FEAT095_a_bond_without_an_end_has_no_last_month`", "`FEAT095 TC24`"],
+   ["`test_feat095_engine.py`", "`FEAT095_an_empty_portfolio_has_columns_and_no_row`", "`FEAT095 TC25`"],
+   ["`test_feat095_engine.py`", "`FEAT095_TC06_in_march_the_next_months_are_follow`", "`FEAT095 TC6`"],
+   ["`test_feat095_engine.py`", "`FEAT095_TC02_the_years_go_from_the_first_purchase_to_the_last_payout`", "`FEAT095 TC2`"],
+   ["`test_feat095_engine.py`", "`FEAT095_TC07_every_kind_of_month`", "`FEAT095 TC7`"],
+   ["`test_feat095_engine.py`", "`FEAT095_TC01_the_rows_have_name_state_and_rating`", "`FEAT095 TC1`"],
+   ["`test_feat095_engine.py`", "`FEAT095_TC03_no_year_before_2024_and_none_after_2030`", "`FEAT095 TC3`"],
+   ["`test_feat095_engine.py`", "`FEAT095_TC08_a_month_outside_of_the_time_of_the_owner_is_empty`", "`FEAT095 TC8`"],
+   ["`test_feat095_engine.py`", "`FEAT095_TC07_a_payout_of_the_seller_counts_0`", "`FEAT095 TC7`"],
+   ["`test_feat095_engine.py`", "`FEAT095_TC06_this_month_the_next_three_and_back_to_january`", "`FEAT095 TC6`"],
+   ["`test_feat095_engine.py`", "`FEAT095_TC03_an_end_after_hundreds_of_years_gives_two_hundred`", "`FEAT095 TC3`"]
   ]},
   {"heading": "Results", "level": 3},
   {"columns": ["Case", "Status", "Environment", "Date", "Tester", "Defect or note"], "rows": [
@@ -298,7 +311,9 @@
    ["TC-20", "unexecuted", "—", "—", "—", "no full run is recorded yet"],
    ["TC-21", "unexecuted", "—", "—", "—", "no full run is recorded yet"],
    ["TC-22", "unexecuted", "—", "—", "—", "no full run is recorded yet"],
-   ["TC-23", "unexecuted", "—", "—", "—", "no full run is recorded yet"]
+   ["TC-23", "unexecuted", "—", "—", "—", "no full run is recorded yet"],
+   ["TC-24", "unexecuted", "—", "—", "—", "no full run is recorded yet"],
+   ["TC-25", "unexecuted", "—", "—", "—", "no full run is recorded yet"]
   ]},
   {"heading": "Exploratory charter", "level": 3},
   {"text": "Not required — risk class Low. The Developer looks at the slice on the phone at Stop 1."},

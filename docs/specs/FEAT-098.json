@@ -30,7 +30,7 @@
    ["Drafted by", "AI (Claude, documents agent); an independent check is open"],
    ["Outline approval", "the Developer, 2027-01-01 (\"You approve everything\", for this branch; told by the project lead); the page itself PROVISIONAL"],
    ["Reviewer", "pending"],
-   ["Content hash", "ca92c5cfbf0e337542b35464dec83cceec8cc7485e2217631aa6c070513a2822"]
+   ["Content hash", "ef86be3757ea3799c9f1fb7bbe678b798ff25c4d72eecf455e9c65923a0eb87b"]
   ]},
   {"heading": "1. Goal and non-goals", "level": 2},
   {"points": [
@@ -71,7 +71,7 @@
    "**FEAT-098.AC-4 The last payout ends the bond** (FR-004) — Given the last payout of a bond with ₹ 50,000 principal and ₹ 945 interest after TDS, when the owner types ₹ 50,945 or ₹ 50,000, then (1) only \"Maturity redemption\" is offered and the saved bond is Matured, (2) the engine answers 422 for \"Principal only\" and \"Interest + Principal\" with these amounts, and (3) ₹ 49,999.99 offers all six types. Data: C E-monthly_payment.payment_type, C E-monthly_payment.principal_minor; PF-E4, PF-E13.",
    "**FEAT-098.AC-5 Saving once** (FR-005) — Given a valid sheet, when the owner taps \"Save payment\", then (1) the question \"Save ₹ 720 for Dec 2026? It cannot be changed later.\" shows and nothing is stored, (2) \"Save payment\" stores one row and one Change Log row in one step, the sheet closes and the bond leaves Danger, and (3) \"Go back\" stores nothing and keeps the typed values. Data: C E-monthly_payment.received_minor, C E-monthly_payment.credit_on, C E-monthly_payment.remarks_chip, C E-monthly_payment.recorded_at; DBC-24, DBC-25.",
    "**FEAT-098.AC-6 The day, and what is refused** (FR-006, FR-009) — Given an open sheet, when a box is empty or wrong, then (1) a list on top names each of them and a tap leads to it, (2) the engine answers 422 with the field for an amount of 0, more principal than the bond has, an Interest + Principal without principal, or a day in the future or before the purchase, (3) it answers 409 for a taken month and for a payout after the end of the bond, (4) no row is stored, and (5) the chip under Credit Date reads \"Scheduled 15 Dec 2026\" with \"2 days late\" for 17 Dec, \"1 day early\" for 14 Dec and \"on the day\" for 15 Dec. Data: none — a refused payment stores nothing; PF-E6, PF-E13.",
-   "**FEAT-098.AC-7 An early exit** (FR-007) — Given a bond with payouts until 2028 and an older Due payout, when the owner saves an early exit with the exit day 20 Dec 2026 from the cell of June 2027, then (1) Exit Date, Liquidation Proceeds, Exit reason and Exit Remark are all needed, (2) the exit stands in June 2027 or, when this month is taken, in the next free one, (3) no payout after 20 Dec 2026 is planned and the bond is Matured, (4) the older payout stays Due and can still be saved, (5) the exit day is the border and not the stored month: with the exit day 20 Dec 2026 stored in Oct 2026, a payment of Nov 2026 is saved and one of Jan 2027 is refused with 409, and (6) an exit day before the planned day of a payout that is saved already is refused with 422 on `exitDate` and stores nothing, while the same day is accepted; the locked page says nothing about it, so the engine decides. Data: C E-monthly_payment.exit_on, C E-monthly_payment.liquidation_proceeds_minor, C E-monthly_payment.exit_reason_chip, C E-monthly_payment.exit_remark; DBC-38.",
+   "**FEAT-098.AC-7 An early exit** (FR-007) — Given a bond with payouts until 2028 and an older Due payout, when the owner saves an early exit with the exit day 20 Dec 2026 from the cell of June 2027, then (1) Exit Date, Liquidation Proceeds, Exit reason and Exit Remark are all needed, (2) the exit stands in June 2027 or, when this month is taken, in the next free one, (3) no payout after 20 Dec 2026 is planned and the bond is Matured, (4) the older payout stays Due and can still be saved, (5) the exit day is the border and not the stored month: with the exit day 20 Dec 2026 stored in Oct 2026, a payment of Nov 2026 is saved and one of Jan 2027 is refused with 409, and (6) an exit day in a month before the newest month with a saved payment is refused with 422 on `exitDate` and stores nothing, while a day in that month is accepted; the locked page says nothing about it, so the engine decides. Data: C E-monthly_payment.exit_on, C E-monthly_payment.liquidation_proceeds_minor, C E-monthly_payment.exit_reason_chip, C E-monthly_payment.exit_remark; DBC-38.",
    "**FEAT-098.AC-8 Not for me** (FR-008) — Given a bond whose first payout is Due, when the owner confirms \"Save as Not for me\", then (1) one row with all amounts 0 is stored, (2) the cell reads \"Not for me\", Received stays the same and the payout is no longer Due, (3) for any other payout the button is not there and the engine answers 422, and (4) when the first payout carries principal the button is not there, neither in Edit Payment nor in the list at the move, and the engine answers 422 on `notForMe`, because the bond would never end (FE-D-58, decided by Claude, PROVISIONAL; `portfolio_goals_final_page_v1.3.html`). Data: C monthly_payment.is_not_for_me (new), C E-monthly_payment.received_minor; DBC-40."
   ]},
   {"heading": "Cross-cutting criteria (security, accessibility, privacy, performance, audit)", "level": 3},
@@ -301,7 +301,12 @@
    ["FEAT-098.TC-53", "AC-8", "negative", "the database; the mark Not for me on ten wrong rows, and a saved payment with and without the mark", "1. Store each row. 2. Change the mark of each saved payment", "all refused, among them a second payout, an amount, a maturity and an early exit", "integration", "feature · automated", "critical"],
    ["FEAT-098.TC-54", "AC-8", "boundary", "the database; an open first payout of the old app", "1. Save it as Not for me in one step", "stored, with the mark on this row only", "integration", "feature · automated", "critical"],
    ["FEAT-098.TC-55", "AC-8", "negative", "a bond that pays only at its end: its first payout is Due and carries the principal", "1. Open its payment sheet. 2. Send `createPayment` with notForMe", "the sheet has no \"Not for me\"; refused with 422 on notForMe; nothing is stored and the payout stays Due", "integration", "feature · automated", "critical"],
-   ["FEAT-098.TC-56", "AC-7", "negative", "a bond whose payout of 15 Nov 2026 is saved", "1. Save an early exit with the exit day 14 Nov 2026. 2. Save it with 15 Nov 2026", "the first is refused with 422 on exitDate and stores nothing; the second is saved", "integration", "feature · automated", "critical"]
+   ["FEAT-098.TC-56", "AC-7", "negative", "the running engine; a bond whose payments of Nov and Dec 2026 are saved", "1. Save an early exit with the exit day 30 Nov 2026, from two months. 2. Save it with 1 Dec 2026", "the first is refused both times with 422 on exitDate and stores nothing; the second is saved", "integration", "feature · automated", "critical"],
+   ["FEAT-098.TC-57", "AC-5", "boundary", "the running engine; a month in which no payout was planned", "1. Save ₹ 5 as Gross interest", "201; the payment has no cycle and no planned amounts, and the day of today as Credit Date", "integration", "feature · automated", "critical"],
+   ["FEAT-098.TC-58", "AC-6", "negative", "the running engine; a month to come without a planned payout", "1. Save a payment for it", "422 on month; nothing is stored", "integration", "feature · automated", "critical"],
+   ["FEAT-098.TC-59", "AC-6", "negative", "the running engine; six values of a wrong form, among them month 2026-13 and the day 30 Feb", "1. Save a payment with each", "400 with the name of the field; nothing is stored", "integration", "feature · automated", "critical"],
+   ["FEAT-098.TC-60", "AC-7", "boundary", "the running engine; a held bond without an end date", "1. Save an early exit for the month 9999-12. 2. Save it for this month", "422 on month; 201", "integration", "feature · automated", "critical"],
+   ["FEAT-098.TC-61", "XC-2", "negative", "the running engine; one payment that is saved and one that is refused", "1. Read the log of the engine", "no amount, no note, no company and no name of a goal stands in it", "integration", "feature · automated", "critical"]
   ]},
   {"heading": "Coverage per criterion", "level": 3},
   {"columns": ["Criterion", "Positive", "Negative", "Boundary"], "rows": [
@@ -309,12 +314,12 @@
    ["AC-2", "TC-6, TC-43", "TC-8", "TC-7"],
    ["AC-3", "TC-9, TC-12", "TC-11", "TC-10"],
    ["AC-4", "TC-13, TC-16", "TC-14", "TC-15"],
-   ["AC-5", "TC-17, TC-19", "TC-18, TC-48, TC-50", "TC-46"],
-   ["AC-6", "TC-42", "TC-20, TC-22, TC-24, TC-49", "TC-21, TC-23"],
-   ["AC-7", "TC-25, TC-28", "TC-26, TC-56", "TC-27, TC-41"],
+   ["AC-5", "TC-17, TC-19", "TC-18, TC-48, TC-50", "TC-46, TC-57"],
+   ["AC-6", "TC-42", "TC-20, TC-22, TC-24, TC-49, TC-58, TC-59", "TC-21, TC-23"],
+   ["AC-7", "TC-25, TC-28", "TC-26, TC-56", "TC-27, TC-41, TC-60"],
    ["AC-8", "TC-29, TC-51, TC-52", "TC-30, TC-31, TC-53, TC-55", "TC-54"],
    ["XC-1", "not applicable — covered by the other kinds", "TC-32", "not applicable — covered by the other kinds"],
-   ["XC-2", "not applicable — covered by the other kinds", "TC-33", "not applicable — covered by the other kinds"],
+   ["XC-2", "not applicable — covered by the other kinds", "TC-33, TC-61", "not applicable — covered by the other kinds"],
    ["XC-3", "not applicable — covered by the other kinds", "TC-34", "not applicable — covered by the other kinds"],
    ["XC-4", "not applicable — covered by the other kinds", "not applicable — covered by the other kinds", "TC-35, TC-47"],
    ["XC-5", "none — nothing to test", "—", "—"],
@@ -388,7 +393,15 @@
    ["`test_feat033_version_8.py`", "`FEAT033_a_first_payout_can_be_not_for_me`", "`FEAT098 TC52`"],
    ["`test_feat033_version_8.py`", "`FEAT033_every_other_payment_cannot_be_not_for_me`", "`FEAT098 TC53`"],
    ["`test_feat033_version_8.py`", "`FEAT033_a_saved_payment_never_changes_to_or_from_not_for_me`", "`FEAT098 TC53`"],
-   ["`test_feat033_version_8.py`", "`FEAT033_an_open_row_is_saved_as_not_for_me_in_one_step`", "`FEAT098 TC54`"]
+   ["`test_feat033_version_8.py`", "`FEAT033_an_open_row_is_saved_as_not_for_me_in_one_step`", "`FEAT098 TC54`"],
+   ["`test_feat098_engine.py`", "`FEAT098_TC31_a_first_payout_with_the_principal_is_never_for_the_seller`", "`FEAT098 TC55`"],
+   ["`test_feat098_engine.py`", "`FEAT098_TC26_no_exit_before_the_month_of_a_saved_payment`", "`FEAT098 TC56`"],
+   ["`test_feat098_engine.py`", "`FEAT098_a_payment_in_a_month_without_a_payout_has_no_cycle`", "`FEAT098 TC57`"],
+   ["`test_feat098_engine.py`", "`FEAT098_a_month_to_come_needs_a_planned_payout`", "`FEAT098 TC58`"],
+   ["`test_feat098_engine.py`", "`FEAT098_a_value_of_the_wrong_form_is_400`", "`FEAT098 TC59`"],
+   ["`test_feat098_engine.py`", "`FEAT098_an_exit_of_a_bond_without_an_end`", "`FEAT098 TC60`"],
+   ["`test_feat098_engine.py`", "`FEAT098_no_amount_and_no_name_in_the_log_of_the_engine`", "`FEAT098 TC61`"],
+   ["`test_feat098_engine.py`", "`FEAT098_TC09_the_engine_works_out_the_parts`", "`FEAT098 TC9`"]
   ]},
   {"heading": "Results", "level": 3},
   {"columns": ["Case", "Status", "Environment", "Date", "Tester", "Defect or note"], "rows": [
@@ -447,7 +460,12 @@
    ["TC-53", "unexecuted", "—", "—", "—", "no full run is recorded yet"],
    ["TC-54", "unexecuted", "—", "—", "—", "no full run is recorded yet"],
    ["TC-55", "unexecuted", "—", "—", "—", "no full run is recorded yet"],
-   ["TC-56", "unexecuted", "—", "—", "—", "no full run is recorded yet"]
+   ["TC-56", "unexecuted", "—", "—", "—", "no full run is recorded yet"],
+   ["TC-57", "unexecuted", "—", "—", "—", "no full run is recorded yet"],
+   ["TC-58", "unexecuted", "—", "—", "—", "no full run is recorded yet"],
+   ["TC-59", "unexecuted", "—", "—", "—", "no full run is recorded yet"],
+   ["TC-60", "unexecuted", "—", "—", "—", "no full run is recorded yet"],
+   ["TC-61", "unexecuted", "—", "—", "—", "no full run is recorded yet"]
   ]},
   {"heading": "Exploratory charter", "level": 3},
   {"text": "Charter: 30 minutes on the Developer's phone. Enter payouts of the five held examples with amounts that are a few rupees off, in months around the turn of the year, with hidden amounts and with the keyboard open. Look for a type, a sentence or a state that surprises. Owner: the Developer, at Stop 1."},
