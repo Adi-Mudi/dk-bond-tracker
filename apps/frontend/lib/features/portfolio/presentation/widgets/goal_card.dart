@@ -74,10 +74,13 @@ class GoalCard extends ReadingWidget {
             TextSpan(text: before),
             WidgetSpan(
               alignment: PlaceholderAlignment.middle,
-              child: CopyTag.company(
-                page.bond.company,
-                page.bond.isin,
-                size: NameSize.sheet,
+              // The sentence enlarges what stands in it.
+              child: MediaQuery.withNoTextScaling(
+                child: CopyTag.company(
+                  page.bond.company,
+                  page.bond.isin,
+                  size: NameSize.sheet,
+                ),
               ),
             ),
             TextSpan(text: after),
