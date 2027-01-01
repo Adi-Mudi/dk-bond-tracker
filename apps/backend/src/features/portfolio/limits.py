@@ -9,11 +9,12 @@ from typing import Any, NoReturn
 
 from backend.src.features.portfolio import money
 from backend.src.features.portfolio.money import Kind, Parts, Payout
-from backend.src.features.portfolio.plan import MONTHS_AHEAD, month_count
+from backend.src.features.portfolio.plan import MONTHS_AHEAD, Terms, first_to_ask, month_count
 from backend.src.features.portfolio.rules import Bought, Line, last_month, month_of
 from backend.src.shared.errors import Conflict, RuleViolated, ValidationFailed
 
 MOST_MINOR = 1_000_000_000_000  # paise: ten times the highest amount of one bond; every sum stays a whole number
+FIRST_DAY, MOST_PAYOUTS = dt.date(1990, 1, 1), 500  # of a purchase, and of the list before the Move
 MONTH = re.compile(r"[0-9]{4}-(0[1-9]|1[0-2])")
 PARTS = {"interest": "interest_minor", "principal": "principal_minor", "tds": "tds_minor"}
 OF_A_PAYMENT = ("amount", "remarksChip")
@@ -49,11 +50,27 @@ def new_payment(body: Body, one: Bought, today: dt.date) -> dict[str, object]:
     return normal(sent, days.get("creditDate"), one, today)
 
 
-def day_of(text: str, name: str) -> dt.date:
+def purchase_day(text: str) -> dt.date:
+    return day_of(text, "purchaseDate", "query:")
+
+
+def to_ask(terms: Terms, today: dt.date) -> tuple[Payout, ...]:
+    """The payouts from the purchase until yesterday; a purchase stands between 1990 and today, before the end."""
+    on, end = terms.purchase_on, terms.maturity_on
+    if on > today:
+        raise RuleViolated(errors=[("query:/purchaseDate", WORDS["inTheFuture"])])
+    if end and on >= end:
+        raise RuleViolated(errors=[("query:/purchaseDate", "is before the end of the bond")])
+    if on < FIRST_DAY or len(found := first_to_ask(terms, today)) > MOST_PAYOUTS:
+        raise RuleViolated(errors=[("query:/purchaseDate", "is too long ago")])
+    return found
+
+
+def day_of(text: str, name: str, place: str = "") -> dt.date:
     try:
         return dt.date.fromisoformat(text)
     except ValueError:
-        raise ValidationFailed(errors=[(f"/{name}", "is no day")]) from None
+        raise ValidationFailed(errors=[(f"{place}/{name}", "is no day")]) from None
 
 
 def of_the_seller(sent: Body, one: Bought) -> dict[str, object]:

@@ -5,7 +5,7 @@ import binascii
 import datetime as dt
 import json
 from collections.abc import Mapping, Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from decimal import Decimal
 from typing import Any
 
@@ -109,16 +109,20 @@ def rating_of(one: Holding, answer: BondFacts) -> RatingShown:
 
 
 def facts_of(one: Holding) -> SourceFacts:
-    """What counts for the bond, in the words of a website."""
-    facts, coupon = one.facts, one.facts["coupon_percent"]
+    """What counts for the bond, in the words of a website; the day of the holding comes before every other one."""
+    found = terms_facts(one.facts, one.start_on)
+    return replace(found, credit_day=one.credit_day) if one.credit_day else found
+
+
+def terms_facts(facts: Mapping[str, Any], start_on: dt.date | None) -> SourceFacts:
+    coupon = facts["coupon_percent"]
     return SourceFacts(
         "stored",
-        one.isin,
         face_value_minor=facts["face_value_minor"],
         coupon_percent=None if coupon is None else Decimal(coupon) / COUPON_PARTS,
         payout_cycle=facts["payout_cycle"],
-        credit_day=one.credit_day or facts["credit_day"],
-        start_on=one.start_on,
+        credit_day=facts["credit_day"],
+        start_on=start_on,
         maturity_on=day(facts["maturity_on"]),
         no_end_date=bool(facts["has_no_end_date"]) or None,
     )
@@ -129,7 +133,7 @@ def day(text: str | None) -> dt.date | None:
 
 
 def own_terms(one: Holding) -> dict[str, Any]:
-    """The values of the owner that move the payouts; the day of the holding comes before every other one."""
+    """The values of the owner that move the payouts."""
     counting, names = facts_of(one), {"coupon_percent", "payout_cycle", "credit_day"} & one.own.keys()
     if "maturity_on" in one.own:
         names |= {"maturity_on", "no_end_date"}

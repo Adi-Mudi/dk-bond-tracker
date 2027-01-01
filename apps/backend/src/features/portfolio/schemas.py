@@ -9,7 +9,7 @@ from backend.src.features.portfolio.bond_schemas import bond_body, day, instant,
 from backend.src.features.portfolio.ledger import Held, Shown
 from backend.src.features.portfolio.money import Payout
 from backend.src.features.portfolio.rules import Bought, Fallen, Line, Payment
-from backend.src.features.portfolio.service import Detail, Matrix, PaymentPage
+from backend.src.features.portfolio.service import Detail, Matrix, PaymentPage, PlannedPayouts
 
 MOST_LINES = 1_200  # of the contract; a bond with an end after a hundred years has more months
 CELLS = {"due": "due", "scheduled": "sched", "paid": "paid", "notForMe": "notForMe"}
@@ -250,4 +250,22 @@ def payment_body(bond: str, one: Payment, planned: Payout | None) -> dict[str, A
         "exitRemark": one.exit_remark,
         "updatedAt": instant(one.recorded_at),
         "notForMe": one.not_for_me,
+    }
+
+
+def planned_body(found: PlannedPayouts) -> dict[str, Any]:
+    return {
+        "payouts": [
+            {
+                "cycleNumber": one.number,
+                "month": one.month,
+                "date": day(one.on),
+                "interest": money(one.gross_minor),
+                "tds": money(one.tds_minor),
+                "principal": money(one.principal_minor),
+                "net": money(one.total_minor),
+            }
+            for one in found.rows
+        ],
+        "maximumAmount": money(found.most_minor),
     }

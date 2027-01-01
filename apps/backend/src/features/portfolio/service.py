@@ -9,11 +9,14 @@ from backend.src.features.goals import service as goals
 from backend.src.features.portfolio import ledger, limits, repository, rules
 from backend.src.features.portfolio.ledger import Counts, Held, HeldPage, RatingShown, Shown
 from backend.src.features.portfolio.money import Payout
+from backend.src.features.portfolio.plan import terms_of
+from backend.src.features.portfolio.round import WAIT_S, Refreshes
 from backend.src.features.portfolio.rules import Holding, Payment
 from backend.src.features.sync import saved, storing
 from backend.src.features.sync.joining import Moments, Stored
 from backend.src.features.sync.kept import Kept
 from backend.src.features.sync.market import Market
+from backend.src.features.sync.round import SyncState
 from backend.src.features.sync.rules import BondFacts
 from backend.src.shared.db import Connection, Database
 from backend.src.shared.errors import NotFound, ValidationFailed
@@ -33,6 +36,12 @@ class PaymentPage:
     rows: Sequence[Payment]
     cursor: str | None
     planned: Mapping[str, Payout]
+
+
+@dataclass(frozen=True)
+class PlannedPayouts:
+    rows: Sequence[Payout]
+    most_minor: int
 
 
 @dataclass(frozen=True)
@@ -56,7 +65,7 @@ class PortfolioService:
         self, database: Database, look_up: Callable[[str], BondFacts | None], market: Market, log: Log
     ) -> None:
         self._database = database
-        self._look_up = look_up
+        self._refreshes = Refreshes(look_up)
         self._market = market
         self._log = log
         self._held = Kept(ledger.held_of)
@@ -88,6 +97,28 @@ class PortfolioService:
             facts = saved.worked_out(*stored[holding.isin])
             shown = ledger.shown_of(one, facts, self._market.of_bond(conn, holding.isin), today)
             return Detail(shown, goals.short(conn, holding.goal, today) if holding.goal else None)
+
+    def refresh_bond_facts(self, row: str, key: str) -> None:
+        """Asks the websites for one bond, before any write of this tap begins (DBC-12). When they fail, its facts stay."""
+        with self._database.read() as conn:
+            isin = known(conn, row).isin
+        if self._refreshes.ask(row, isin, key):
+            self._market.start()
+
+    def refreshed(self) -> SyncState:
+        """What the app gets after a refresh that came to its end."""
+        return SyncState("success", storing.now(), 1, 1, wait_seconds=WAIT_S, trading=self._market.trading_days())
+
+    def get_planned_payouts(self, row: str, form: Mapping[str, Any]) -> PlannedPayouts:
+        """The payouts the owner should have got since the day of the form. Nothing is stored."""
+        today, bought_on = saved.today(), limits.purchase_day(form["purchaseDate"])
+        with self._database.read() as conn:
+            bond = repository.watched_bond(conn, row)
+        if bond is None:
+            raise NotFound("This bond is not on the Watchlist.")
+        facts = ledger.terms_facts(bond.facts, bond.start_on)
+        terms = terms_of(facts, bought_on, form["quantity"], form.get("creditDay"))
+        return PlannedPayouts(limits.to_ask(terms, today), bond.most)
 
     def get_cashflow_matrix(self, year: str | None = None) -> Matrix:
         """Every bought bond with one calendar year of payouts, in the order of the list."""
