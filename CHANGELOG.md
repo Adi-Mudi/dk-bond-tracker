@@ -4,6 +4,22 @@ All notable changes to this project are documented in this file. The format is b
 
 ## [Unreleased]
 
+## [3.4.0] - 2027-01-01 — 3.4.0+605-feat-118-https-inside
+
+### Changed
+
+- sync: #605 FEAT-009 Requests asks the bond websites (c0e7f2983)
+
+### Added
+
+- engine: #605 FEAT-118 HTTPS inside the phone (19d42169c)
+- watchlist: #605 FEAT-009 the seconds while Fetch works (92dcf8791)
+
+### Fixed
+
+- release: #660 FEAT-009 a taken document number is refused (068c6ec00)
+- app: #605 FEAT-236 a shorter start without the rare crash (a9ac7a347)
+
 ## [3.3.1] - 2027-01-01 — 3.3.1+625-the-version-robot-has-no
 
 ### Changed
