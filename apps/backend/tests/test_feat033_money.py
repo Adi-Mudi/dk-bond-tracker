@@ -6,6 +6,7 @@ import pytest
 from backend.src.features.portfolio.money import (
     Parts,
     Payout,
+    allowed_kinds,
     check_day,
     check_exit,
     kind_of,
@@ -103,7 +104,7 @@ def test_FEAT033_MONEY_TC07_the_planned_amounts_give_the_plan_again(gross, full)
     assert line.net_minor + line.tds_minor == gross
     assert parts("maturityRedemption", line.total_minor, True, line, full) == Parts(gross, full, line.tds_minor)
     if line.net_minor:
-        assert parts("interestAfterTds", line.net_minor, True, line, full) == Parts(gross, 0, line.tds_minor)
+        assert parts("interestAfterTds", line.net_minor, True, planned(gross), full) == Parts(gross, 0, line.tds_minor)
 
 
 @pytest.mark.parametrize(
@@ -116,7 +117,8 @@ def test_FEAT033_MONEY_TC07_the_planned_amounts_give_the_plan_again(gross, full)
         (100_800_00, INTEREST, ("interestPlusPrincipal", False)),
         (100_720_00, LAST, ("maturityRedemption", True)),
         (100_800_00, LAST, ("maturityRedemption", False)),
-        (FULL, LAST, ("principalOnly", False)),
+        (FULL, LAST, ("maturityRedemption", True)),
+        (FULL - 1, LAST, ("principalOnly", False)),
         (750_00, INTEREST, None),
         (0, INTEREST, None),
         (1, planned(0), None),
@@ -197,3 +199,37 @@ def test_FEAT033_MONEY_TC14_the_return_is_found_again(rate, amounts):
     paid = sum(amount / (1 + rate / 100) ** (days / 365) for days, amount in amounts)
     flows = [(first, -paid), *((first + dt.timedelta(days), amount) for days, amount in amounts)]
     assert xirr(flows) == pytest.approx(rate, abs=1e-6)
+
+
+@pytest.mark.parametrize(
+    ("amount", "line", "full", "expected"),
+    [
+        (FULL, LAST, FULL, ["maturityRedemption"]),
+        (FULL + LAST.net_minor, LAST, FULL, ["maturityRedemption"]),
+        (FULL + LAST.gross_minor, LAST, FULL, ["maturityRedemption"]),
+        (FULL - 1, LAST, FULL, KINDS),
+        (FULL, INTEREST, FULL, KINDS),
+        (FULL + INTEREST.net_minor, INTEREST, FULL, KINDS),
+        (100_000_00, plan("bank")[-1], 100_000_00, KINDS),
+        (FULL, None, FULL, KINDS),
+    ],
+)
+def test_FEAT033_MONEY_TC15_the_last_payout_with_the_principal_is_a_maturity(amount, line, full, expected):
+    assert list(allowed_kinds(amount, line, full)) == expected
+    refused = [kind for kind in KINDS if parts(kind, amount, True, line, full) == "onlyMaturity"]
+    assert refused == [kind for kind in KINDS if kind not in expected]
+
+
+def test_FEAT033_MONEY_TC16_less_than_the_principal_on_the_last_day_stays_as_it_was():
+    assert parts("principalOnly", FULL - 1, True, LAST, FULL) == Parts(0, FULL - 1, 0)
+    assert parts("interestPlusPrincipal", FULL - 1, True, LAST, FULL) == Parts(800_00, FULL - 1 - 720_00, 80_00)
+    assert parts("maturityRedemption", FULL - 1, True, LAST, FULL) == "belowThePrincipal"
+
+
+@settings(max_examples=1000, deadline=None, database=None)
+@given(gross=AMOUNT, full=AMOUNT, more=st.integers(0, 10**6), last=st.booleans())
+def test_FEAT033_MONEY_TC17_a_suggested_type_is_always_allowed(gross, full, more, last):
+    line = planned(gross, full if last else 0)
+    for amount in (line.net_minor, gross, full + more, full + line.net_minor, full + gross):
+        found = kind_of(amount, line, full)
+        assert found is None or found[0] in allowed_kinds(amount, line, full)

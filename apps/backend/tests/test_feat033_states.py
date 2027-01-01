@@ -3,6 +3,7 @@
 import datetime as dt
 
 import pytest
+from backend.src.features.portfolio.money import allowed_kinds
 from backend.src.features.portfolio.rules import (
     Fallen,
     Saved,
@@ -248,3 +249,11 @@ def test_FEAT033_STATE_TC24_every_planned_month_has_one_line(name, picked, today
     assert [one.state == "paid" for one in found] == [one.month in {s.month for s in saved} for one in planned]
     assert all((one.state == "due") == (one.on < today) for one in found if one.state != "paid")
     assert received(found) == sum(one.received_minor for one in saved)
+
+
+@pytest.mark.parametrize("more", [0, 720_00, 800_00])
+def test_FEAT033_STATE_TC25_the_last_payout_with_the_principal_ends_the_bond(more):
+    last, full = plan("housing")[-1], 100_000_00
+    [kind] = allowed_kinds(full + more, last, full)
+    found = lines(plan("housing"), [Saved(last.month, kind, full + more, full, 0, last.on)], last.on)
+    assert state_of(found, None, last.on, last.on) == State("Matured")
