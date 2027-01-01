@@ -65,6 +65,7 @@ class GoalCard extends ReadingWidget {
     final ask = words.portfolioLinkAsk(sign, goal.name);
     final at = ask.indexOf(sign);
     final (before, after) = (ask.substring(0, at), ask.substring(at + 1));
+    var isRefused = false;
     final done = await askFirst(
       context,
       title: Text.rich(
@@ -87,9 +88,18 @@ class GoalCard extends ReadingWidget {
       yes: words.portfolioLinkYes,
       busy: words.portfolioLinking,
       failed: words.portfolioLinkFailed,
-      onYes: () => store.linkGoal(page.bond.id, goal.id, key: key),
+      onYes: () async {
+        final done = await store.linkGoal(page.bond.id, goal.id, key: key);
+        isRefused = !done;
+        return done;
+      },
     );
-    if (!(done ?? false) || !context.mounted) return;
+    if (!context.mounted) return;
+    if (!(done ?? false)) {
+      // The goal can be closed, or the bond linked already.
+      if (isRefused) ref.invalidate(bondPageProvider(page.bond.id));
+      return;
+    }
     reloadPortfolio(ref);
     ref.read(toastProvider.notifier).show(words.portfolioLinked);
   }
