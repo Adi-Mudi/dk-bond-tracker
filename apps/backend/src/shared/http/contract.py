@@ -23,6 +23,7 @@ TYPES: Mapping[object, type | tuple[type, ...]] = {
     "number": (int, float, Decimal),
     "object": dict,
     "null": NoneType,
+    "array": list,
 }
 
 
@@ -46,6 +47,7 @@ BREAKS: Mapping[str, Callable[[Rules, Any], bool]] = {
     ),
     "const": lambda rules, value: value != rules["const"],
     "enum": lambda rules, value: value not in rules["enum"],
+    "maxItems": lambda rules, value: isinstance(value, list) and len(value) > rules["maxItems"],
     "maxLength": lambda rules, value: isinstance(value, str) and len(value) > rules["maxLength"],
     "maximum": lambda rules, value: is_type(value, "number") and value > rules["maximum"],
     "minLength": lambda rules, value: isinstance(value, str) and len(value) < rules["minLength"],
@@ -56,7 +58,7 @@ BREAKS: Mapping[str, Callable[[Rules, Any], bool]] = {
     "type": lambda rules, value: not any(is_type(value, kind) for kind in kinds_of(rules)),
 }
 NO_RULE = {"default", "format", "writeOnly"}  # the library of the tests does not refuse for these either
-KNOWN = BREAKS.keys() | NO_RULE | {"properties", "required"}
+KNOWN = BREAKS.keys() | NO_RULE | {"items", "properties", "required"}
 
 
 @lru_cache(maxsize=1)
@@ -90,6 +92,7 @@ def is_known(rules: object) -> bool:
         and whole_text(rules.get("pattern", "^$"))
         and all(isinstance(word, str | None) for word in (rules.get("const"), *rules.get("enum", ())))
         and all(is_known(one) for one in (*rules.get("properties", {}).values(), *rules.get("oneOf", ())))
+        and ("items" not in rules or is_known(rules["items"]))
     )
 
 
@@ -110,6 +113,9 @@ def broken_here(rules: Rules, value: object, place: str = "") -> Iterator[Broken
             for name, inner in wanted.items():
                 if name in value:
                     yield from broken_here(inner, value[name], f"{place}/{name}")
+        elif isinstance(value, list) and rule == "items":
+            for number, one in enumerate(value):
+                yield from broken_here(wanted, one, f"{place}/{number}")
 
 
 def check_body(operation: str, body: object) -> None:

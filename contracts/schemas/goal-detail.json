@@ -10,7 +10,9 @@
   "months",
   "totals",
   "linkedBonds",
-  "missedMonthsCount"
+  "missedMonthsCount",
+  "before",
+  "after"
  ],
  "properties": {
   "goal": {
@@ -27,7 +29,8 @@
      "target",
      "invested",
      "returns",
-     "runningTotal"
+     "runningTotal",
+     "state"
     ],
     "properties": {
      "month": {
@@ -54,6 +57,24 @@
       "$ref": "../shared-conventions.json#/$defs/Money",
       "description": "Dim running total (GL-19).",
       "x-data-class": "personal-financial"
+     },
+     "state": {
+      "type": "string",
+      "enum": [
+       "met",
+       "missed",
+       "open",
+       "later",
+       "notCounted"
+      ],
+      "x-extensible-enum": [
+       "met",
+       "missed",
+       "open",
+       "later",
+       "notCounted"
+      ],
+      "description": "met = invested plus returns reach the target; missed = the month is over and below it; open = this month, below it; later = a month to come; notCounted = over and below it, but before the month in which the goal was made, so never missed."
      }
     }
    },
@@ -106,7 +127,9 @@
     "required": [
      "bondId",
      "name",
-     "totalInterestReceived"
+     "totalInterestReceived",
+     "isin",
+     "couponPercent"
     ],
     "properties": {
      "bondId": {
@@ -122,6 +145,19 @@
       "$ref": "../shared-conventions.json#/$defs/Money",
       "description": "Total interest received, not monthly (GL-22).",
       "x-data-class": "personal-financial"
+     },
+     "isin": {
+      "$ref": "../shared-conventions.json#/$defs/Isin",
+      "description": "ISIN of the linked bond."
+     },
+     "couponPercent": {
+      "type": [
+       "number",
+       "null"
+      ],
+      "minimum": 0,
+      "maximum": 100,
+      "description": "Interest rate that counts, in percent a year; null when it is not known."
      }
     }
    },
@@ -135,6 +171,60 @@
    ],
    "minimum": 0,
    "description": "Missed-months signal banner source; null = no banner (GL-28/GL-08)."
+  },
+  "before": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "invested",
+    "returns",
+    "runningTotal"
+   ],
+   "properties": {
+    "invested": {
+     "$ref": "../shared-conventions.json#/$defs/Money",
+     "description": "Invested in the linked bonds before the first month of the goal.",
+     "x-data-class": "personal-financial"
+    },
+    "returns": {
+     "$ref": "../shared-conventions.json#/$defs/Money",
+     "description": "Interest of the linked bonds before the first month of the goal.",
+     "x-data-class": "personal-financial"
+    },
+    "runningTotal": {
+     "$ref": "../shared-conventions.json#/$defs/Money",
+     "description": "Running total after this row.",
+     "x-data-class": "personal-financial"
+    }
+   },
+   "description": "Amounts before the first month of the goal; the page shows the row only when one of them is above 0."
+  },
+  "after": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "invested",
+    "returns",
+    "runningTotal"
+   ],
+   "properties": {
+    "invested": {
+     "$ref": "../shared-conventions.json#/$defs/Money",
+     "description": "Invested in the linked bonds after the last month of the goal.",
+     "x-data-class": "personal-financial"
+    },
+    "returns": {
+     "$ref": "../shared-conventions.json#/$defs/Money",
+     "description": "Interest of the linked bonds after the last month of the goal.",
+     "x-data-class": "personal-financial"
+    },
+    "runningTotal": {
+     "$ref": "../shared-conventions.json#/$defs/Money",
+     "description": "Running total after this row.",
+     "x-data-class": "personal-financial"
+    }
+   },
+   "description": "Amounts after the last month of the goal; the page shows the row only when one of them is above 0."
   }
  }
 }
