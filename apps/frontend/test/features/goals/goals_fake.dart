@@ -243,6 +243,7 @@ class FakeGoals implements GoalsRepository {
               ? GoalMonthState.open
               : month.index < thisMonth.index && month.index >= one.made.index
               ? GoalMonthState.missed
+              // Still to come, or over before the goal was made.
               : GoalMonthState.later,
         ),
       );

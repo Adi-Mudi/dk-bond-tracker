@@ -30,7 +30,7 @@ def made(conn, n=1, day="2026-07-01", **values):
     return uid("G", n)
 
 
-def test_FEAT033_the_saved_payments_come_in_pages_in_the_order_of_their_months(conn, service):
+def test_FEAT088_TC66_the_saved_payments_come_in_pages_in_the_order_of_their_months(conn, service):
     hold(conn, 0)
     for cycle, month in enumerate(("2026-09", "2026-10", "2026-11"), 1):
         pay(conn, 0, month, cycle, **INTEREST)
@@ -41,46 +41,46 @@ def test_FEAT033_the_saved_payments_come_in_pages_in_the_order_of_their_months(c
     assert service.get_payments(uid("P", 0), limit=3).cursor is None  # the last page is exactly full
 
 
-def test_FEAT033_a_bond_without_a_payment_has_an_empty_page(conn, service):
+def test_FEAT088_TC67_a_bond_without_a_payment_has_an_empty_page(conn, service):
     hold(conn, 0)
     page = service.get_payments(uid("P", 0))
     assert (page.rows, page.cursor) == ([], None)
 
 
 @pytest.mark.parametrize("row", [uid("P", 1), "nothing"])
-def test_FEAT033_only_a_bought_bond_has_payments(conn, service, row):
+def test_FEAT088_TC68_only_a_bought_bond_has_payments(conn, service, row):
     hold(conn, 0)  # the bond 1 is only watched
     with pytest.raises(NotFound):
         service.get_payments(row)
 
 
-def test_FEAT033_a_wrong_cursor_is_refused(conn, service):
+def test_FEAT088_TC68_a_wrong_cursor_is_refused(conn, service):
     hold(conn, 0)
     with pytest.raises(ValidationFailed) as refused:
         service.get_payments(uid("P", 0), cursor="nothing")
     assert refused.value.errors[0]["field"] == "query:/cursor"
 
 
-def test_FEAT033_an_open_goal_may_get_a_bond(conn):
+def test_FEAT060_TC47_an_open_goal_may_get_a_bond(conn):
     row = made(conn)
     assert goals_service.open_goal(conn, row, TODAY) == goals.goal(conn, row)
 
 
-def test_FEAT033_a_goal_that_is_not_there_is_not_found(conn):
+def test_FEAT060_TC48_a_goal_that_is_not_there_is_not_found(conn):
     for ask in (goals_service.open_goal, goals_service.short):
         with pytest.raises(NotFound):
             ask(conn, "nothing", TODAY)
 
 
 @pytest.mark.parametrize("status", ["archived", "achieved"])
-def test_FEAT033_a_closed_goal_gets_no_bond(conn, status):
+def test_FEAT060_TC48_a_closed_goal_gets_no_bond(conn, status):
     row = made(conn, goal_status=status)
     with pytest.raises(RuleViolated) as refused:
         goals_service.open_goal(conn, row, TODAY)
     assert refused.value.errors[0]["field"] == "/goalId"
 
 
-def test_FEAT033_a_goal_that_reached_its_amount_gets_no_bond(conn):
+def test_FEAT060_TC48_a_goal_that_reached_its_amount_gets_no_bond(conn):
     row = made(conn, monthly_amount_minor=100_000, start_on="2026-08-01", end_on="2026-09-30")
     link(conn, 0, row)
     assert goals_service.open_goal(conn, row, TODAY)  # the bond is only watched
@@ -89,7 +89,7 @@ def test_FEAT033_a_goal_that_reached_its_amount_gets_no_bond(conn):
         goals_service.open_goal(conn, row, TODAY)
 
 
-def test_FEAT033_the_short_form_has_the_saved_amount_and_the_state(conn):
+def test_FEAT060_TC49_the_short_form_has_the_saved_amount_and_the_state(conn):
     row = made(conn)
     link(conn, 0, row)
     hold(conn, 0)
@@ -99,7 +99,7 @@ def test_FEAT033_the_short_form_has_the_saved_amount_and_the_state(conn):
     )
 
 
-def test_FEAT033_the_principal_the_proceeds_and_the_payout_of_the_seller_are_no_return(conn):
+def test_FEAT060_TC6_the_principal_the_proceeds_and_the_payout_of_the_seller_are_no_return(conn):
     row = made(conn)
     for n, values in enumerate((MATURITY, EXIT, SELLER)):
         link(conn, n, row)
@@ -108,13 +108,13 @@ def test_FEAT033_the_principal_the_proceeds_and_the_payout_of_the_seller_are_no_
     assert goals_service.short(conn, row, TODAY).saved_minor == 3 * 200_000 + 72_000
 
 
-def test_FEAT033_an_archived_goal_has_no_state(conn):
+def test_FEAT060_TC49_an_archived_goal_has_no_state(conn):
     row = made(conn, goal_status="archived")
     found = goals_service.short(conn, row, TODAY)
     assert (found.status, found.health) == ("archived", None)
 
 
-def test_FEAT033_the_months_before_the_goal_was_made_in_india_are_not_missed(conn):
+def test_FEAT060_TC7_the_months_before_the_goal_was_made_in_india_are_not_missed(conn):
     row = made(conn, day="2026-12-01")  # still November in London
     assert goals_service.short(conn, row, TODAY).health == "onTrack"
     assert goals_service.short(conn, row, dt.date(2027, 1, 1)).health == "behind"

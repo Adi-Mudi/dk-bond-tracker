@@ -76,7 +76,7 @@ def link(conn, n, goal):
     conn.execute("UPDATE bond_position SET goal_id = ? WHERE id = ?", (goal, uid("P", n)))
 
 
-def test_FEAT033_a_holding_comes_back_with_the_facts_that_count(conn):
+def test_FEAT088_TC69_a_holding_comes_back_with_the_facts_that_count(conn):
     hold(conn, 1, credit_day=5, broker_ref="DP-1")
     one = portfolio.holding_of(conn, uid("P", 1))
     assert (one.row, one.bond, one.isin, one.goal) == (uid("P", 1), uid("B", 1), "INEX00101011", None)
@@ -87,25 +87,25 @@ def test_FEAT033_a_holding_comes_back_with_the_facts_that_count(conn):
     assert (one.facts["maturity_on"], one.facts["face_value_minor"]) == ("2032-01-19", None)
 
 
-def test_FEAT033_a_watched_or_unknown_bond_is_no_holding(conn):
+def test_FEAT088_TC70_a_watched_or_unknown_bond_is_no_holding(conn):
     assert portfolio.holding_of(conn, uid("P", 0)) is None
     assert portfolio.holding_of(conn, "nothing") is None
     assert portfolio.holdings(conn) == []
 
 
-def test_FEAT033_the_holdings_come_in_the_order_of_their_purchase(conn):
+def test_FEAT088_TC71_the_holdings_come_in_the_order_of_their_purchase(conn):
     for n, day in enumerate(("2026-08-03", "2026-08-01", "2026-08-02")):
         hold(conn, n, day)
     assert [one.row for one in portfolio.holdings(conn)] == [uid("P", n) for n in (1, 2, 0)]
 
 
-def test_FEAT033_what_is_left_out_is_stored_empty(conn):
+def test_FEAT088_TC72_what_is_left_out_is_stored_empty(conn):
     hold(conn, 0)
     one = portfolio.holding_of(conn, uid("P", 0))
     assert (one.credit_day, one.broker_ref) == (None, None)
 
 
-def test_FEAT033_saved_payments_come_for_many_bonds_in_one_read(conn):
+def test_FEAT088_TC73_saved_payments_come_for_many_bonds_in_one_read(conn):
     for n in range(3):
         hold(conn, n)
     pay(conn, 0, "2026-10", 2, **INTEREST)
@@ -129,7 +129,7 @@ def test_FEAT033_saved_payments_come_for_many_bonds_in_one_read(conn):
     assert (sold.exit_reason, sold.exit_remark) == ("secondaryMarketSale", "sold")
 
 
-def test_FEAT033_the_database_says_no_to_a_second_payment_of_a_month_and_after_the_end(conn):
+def test_FEAT098_TC49_the_database_says_no_to_a_second_payment_of_a_month_and_after_the_end(conn):
     hold(conn, 0)
     pay(conn, 0, "2026-10", 2, **INTEREST)
     with pytest.raises(sqlite3.IntegrityError, match="UNIQUE"):
@@ -140,7 +140,7 @@ def test_FEAT033_the_database_says_no_to_a_second_payment_of_a_month_and_after_t
     pay(conn, 0, "2026-11", 3, **INTEREST)  # still missing from a month before
 
 
-def test_FEAT033_a_wrong_name_of_a_value_is_refused_and_not_lost(conn):
+def test_FEAT098_TC50_a_wrong_name_of_a_value_is_refused_and_not_lost(conn):
     with pytest.raises(ValueError, match="brokerRef"):
         hold(conn, 0, brokerRef="DP-1")
     hold(conn, 0)
@@ -148,7 +148,7 @@ def test_FEAT033_a_wrong_name_of_a_value_is_refused_and_not_lost(conn):
         pay(conn, 0, "2026-10", 1, **INTEREST, recieved_minor=1)
 
 
-def test_FEAT033_a_goal_is_stored_read_and_changed_once(conn):
+def test_FEAT060_TC50_a_goal_is_stored_read_and_changed_once(conn):
     goals.add(conn, {"id": uid("G", 1), **GOAL}, NOW)
     goals.add(conn, {"id": uid("G", 2), **GOAL, "goal_name": "Second", "start_on": "2026-01-01"}, NOW)
     assert [one.name for one in goals.goals(conn)] == ["Second", "Example Goal"]
@@ -165,7 +165,7 @@ def test_FEAT033_a_goal_is_stored_read_and_changed_once(conn):
     assert goals.goal(conn, uid("G", 1)) == after
 
 
-def test_FEAT033_a_goal_is_archived_and_comes_back(conn):
+def test_FEAT070_TC36_a_goal_is_archived_and_comes_back(conn):
     goals.add(conn, {"id": uid("G", 1), **GOAL}, NOW)
     for status in ("archived", "active"):
         one = goals.goal(conn, uid("G", 1))
@@ -174,7 +174,7 @@ def test_FEAT033_a_goal_is_archived_and_comes_back(conn):
         assert not goals.set_status(conn, one, "achieved", NOW)
 
 
-def test_FEAT033_the_money_of_the_goals_comes_from_their_held_bonds(conn):
+def test_FEAT060_TC51_the_money_of_the_goals_comes_from_their_held_bonds(conn):
     for n in (1, 2, 3):
         goals.add(conn, {"id": uid("G", n), **GOAL, "goal_name": f"Goal {n}"}, NOW)
     for n in range(3):
@@ -203,7 +203,7 @@ def test_FEAT033_the_money_of_the_goals_comes_from_their_held_bonds(conn):
     assert (third.bought, third.paid) == ([], [])
 
 
-def test_FEAT033_the_doors_of_the_first_start_give_each_row_its_number(conn):
+def test_FEAT088_TC74_the_doors_of_the_first_start_give_each_row_its_number(conn):
     old = {**GOAL, "goal_status": "archived"}
     goal = old_goals.add_goal(conn, old, NOW)
     assert (len(goal), goals.goal(conn, goal).status) == (26, "archived")
@@ -218,7 +218,7 @@ def test_FEAT033_the_doors_of_the_first_start_give_each_row_its_number(conn):
     assert len({one.row for one in found}) == 2
 
 
-def test_FEAT033_a_first_payout_of_the_seller_is_told_to_every_reader(conn):
+def test_FEAT098_TC51_a_first_payout_of_the_seller_is_told_to_every_reader(conn):
     goals.add(conn, {"id": uid("G", 1), **GOAL}, NOW)
     link(conn, 0, uid("G", 1))
     hold(conn, 0)

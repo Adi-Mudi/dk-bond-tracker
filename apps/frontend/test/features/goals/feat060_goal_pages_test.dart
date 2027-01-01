@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:app/core/router/app_router.dart';
 import 'package:app/core/widgets/app_frame.dart';
 import 'package:app/features/goals/domain/entities/goal.dart';
+import 'package:app/features/goals/domain/entities/goal_detail.dart';
 import 'package:app/features/goals/presentation/pages/goals_page.dart';
 import 'package:app/features/goals/presentation/state/goals_place.dart';
 import 'package:app/features/goals/presentation/widgets/goal_list.dart';
@@ -230,6 +231,21 @@ void main() {
       },
     );
 
+    testWidgets('FEAT060 TC17 the name "---" is still needed', (tester) async {
+      final store = FakeGoals();
+      await openGoals(tester, store);
+      await newForm(tester);
+      await fill(tester);
+      await tester.enterText(typing('Goal name'), '---');
+      await tapOn(tester, find.text('Save goal'));
+      expect(
+        find.textContaining('1 detail still needed', findRichText: true),
+        findsOne,
+      );
+      expect(find.text('Needed'), findsOne);
+      expect(store.writes, isEmpty);
+    });
+
     testWidgets(
       'FEAT060 TC19 a complete goal is saved and stands in the list',
       (tester) async {
@@ -407,6 +423,40 @@ void main() {
         spoken('28 months · 1 completed, Target ₹\u00a07,00,000'),
         findsOne,
       );
+      sound.dispose();
+    });
+
+    testWidgets('FEAT070 TC5 a month before the goal was made says nothing', (
+      tester,
+    ) async {
+      final sound = tester.ensureSemantics();
+      final late = ExampleGoal(
+        'late',
+        const GoalInput(
+          name: 'Example Goal',
+          start: GoalMonth.of(2026, 10),
+          end: GoalMonth.of(2027, 2),
+          monthly: 1000000,
+        ),
+        made: const GoalMonth.of(2026, 11),
+      );
+      final store = FakeGoals([late]);
+      expect(
+        [for (final row in (await store.goal('late'))!.months) row.state],
+        [
+          GoalMonthState.later,
+          GoalMonthState.missed,
+          GoalMonthState.open,
+          GoalMonthState.later,
+          GoalMonthState.later,
+        ],
+      );
+      await openGoals(tester, store, height: 1500);
+      await openGoal(tester, 'Example Goal');
+      expect(spoken('^Oct 2026, .*(less|to go)'), findsNothing);
+      expect(spoken('^Oct 2026, '), findsOne);
+      expect(spoken('^Nov 2026, .*less'), findsOne);
+      expect(find.textContaining('1 month missed'), findsOne);
       sound.dispose();
     });
 

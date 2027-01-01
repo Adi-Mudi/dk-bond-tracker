@@ -392,6 +392,25 @@ ExampleBond finance({DateTime? boughtOn}) => ExampleBond(
   missed: 99,
 );
 
+/// One unit whose only payout for the owner pays the principal back.
+ExampleBond metals() => ExampleBond(
+  id: 'metals',
+  company: 'Example Metals Limited',
+  isin: 'INE000Y05678',
+  agency: 'CRISIL',
+  rating: 'AA',
+  coupon: 12000,
+  faceValue: 1000,
+  cycle: PayoutCycle.annual,
+  type: IssuerType.ncd,
+  endsOn: _day(2026, 11, 30),
+  creditDay: 30,
+  quantity: 1,
+  boughtOn: _day(2026, 11, 10),
+  broker: 'Grip',
+  missed: 1,
+);
+
 ExampleBond power() => ExampleBond(
   id: 'power',
   company: 'Example Power Limited',

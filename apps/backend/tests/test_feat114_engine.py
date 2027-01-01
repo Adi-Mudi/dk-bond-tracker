@@ -31,7 +31,7 @@ def new_rating(engine, name="roads"):
     engine.websites(website(name, rated("A", "crisil", d("2026-12-20"))))
 
 
-def test_FEAT114_new_facts_of_the_websites_show_at_once(engine):
+def test_FEAT088_TC78_new_facts_of_the_websites_show_at_once(engine):
     new_rating(engine)
     body = refreshed(engine).json
     assert (body["state"], body["success"], body["done"], body["total"], body["waitSeconds"]) == (
@@ -47,7 +47,7 @@ def test_FEAT114_new_facts_of_the_websites_show_at_once(engine):
     assert engine.seen == ["market"]
 
 
-def test_FEAT114_the_same_tap_asks_the_websites_once(engine):
+def test_FEAT088_TC79_the_same_tap_asks_the_websites_once(engine):
     new_rating(engine)
     first = refreshed(engine, key=tap(1))
     runs = engine.rows("SELECT count(*) FROM fetch_run")
@@ -56,7 +56,7 @@ def test_FEAT114_the_same_tap_asks_the_websites_once(engine):
     assert engine.rows("SELECT count(*) FROM fetch_run") == runs
 
 
-def test_FEAT114_too_early_says_how_long_to_wait(engine):
+def test_FEAT088_TC80_too_early_says_how_long_to_wait(engine):
     new_rating(engine)
     refreshed(engine)
     engine.clock += 10
@@ -69,7 +69,7 @@ def test_FEAT114_too_early_says_how_long_to_wait(engine):
     assert refreshed(engine).status_code == 200
 
 
-def test_FEAT114_two_taps_at_once_ask_the_websites_once(engine):
+def test_FEAT088_TC79_two_taps_at_once_ask_the_websites_once(engine):
     new_rating(engine)
     before = engine.rows("SELECT count(*) FROM fetch_run")[0][0]
     codes, start = [], threading.Barrier(2)
@@ -87,7 +87,7 @@ def test_FEAT114_two_taps_at_once_ask_the_websites_once(engine):
     assert engine.rows("SELECT count(*) FROM fetch_run") == [(before + 1,)]
 
 
-def test_FEAT114_without_an_answer_the_facts_stay(engine):
+def test_FEAT088_TC81_without_an_answer_the_facts_stay(engine):
     before = detail(engine, "roads").json
     engine.websites(everyone=SourceFailed("unreachable"))
     answer = refreshed(engine)
@@ -97,7 +97,7 @@ def test_FEAT114_without_an_answer_the_facts_stay(engine):
 
 
 @pytest.mark.parametrize(("fault", "then"), [(NoInternet, 200), (UpstreamFailed, 429)])
-def test_FEAT114_without_internet_nobody_waits(engine, fault, then):
+def test_FEAT088_TC82_without_internet_nobody_waits(engine, fault, then):
     """A phone without internet asked no website, so nothing has to rest."""
     faults = [fault()]
 
@@ -117,7 +117,7 @@ def test_FEAT114_without_internet_nobody_waits(engine, fault, then):
             one.ask("row", "ISIN", "key 2")
 
 
-def test_FEAT114_no_website_is_asked_inside_a_write(engine, monkeypatch):
+def test_FEAT088_TC83_no_website_is_asked_inside_a_write(engine, monkeypatch):
     inside = []
     original = engine.phone.database.__class__._in_together
 
@@ -131,13 +131,13 @@ def test_FEAT114_no_website_is_asked_inside_a_write(engine, monkeypatch):
 
 
 @pytest.mark.parametrize("name", ["finance", "nobody"])
-def test_FEAT114_only_a_bought_bond(engine, name):
+def test_FEAT088_TC84_only_a_bought_bond(engine, name):
     assert refreshed(engine, name).status_code == 404
     assert isin_of("finance") not in engine.asked
 
 
 @pytest.mark.parametrize("headers", [{"X-DKBT-Nonce": "wrong"}, {"Idempotency-Key": "no key"}])
-def test_FEAT114_a_wrong_header_asks_nobody(engine, monkeypatch, headers):
+def test_FEAT088_TC84_a_wrong_header_asks_nobody(engine, monkeypatch, headers):
     monkeypatch.setattr("backend.src.app.Websites.look_up", lambda *_: engine.asked.append(1))
     sent = {**engine.nonce, "Idempotency-Key": tap(1), **headers}
     answer = engine.app.test_client().post(f"/bonds/{engine.bond['roads']}/refresh", headers=sent)

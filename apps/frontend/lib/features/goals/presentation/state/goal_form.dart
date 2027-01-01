@@ -19,14 +19,17 @@ class TypedGoal {
   /// Save was tapped: every slip shows.
   final bool tried;
 
-  /// Boxes the cursor has left: their slips show, but not "Needed".
+  /// Boxes the cursor has left: their slips show, but an empty box is not
+  /// "Needed" before Save.
   final Set<GoalBox> left;
 
   GoalSlip? shown(GoalBox box) {
     final slip = draft.slips[box];
     return tried ||
             slip == GoalSlip.endBeforeStart ||
-            (left.contains(box) && slip != GoalSlip.needed)
+            (left.contains(box) &&
+                (slip != GoalSlip.needed ||
+                    (box == GoalBox.name && draft.name.trim().isNotEmpty)))
         ? slip
         : null;
   }
@@ -114,6 +117,11 @@ class GoalFormController extends Store<GoalForms> {
     if (outcome is! GoalNotSaved) _sent = null;
     if (outcome is! GoalSaved) {
       state = GoalForms(typed: state.typed, refusal: outcome);
+      // The next Save starts from the newest version; a goal that is gone leads
+      // back to the list.
+      if (outcome is GoalIsNewer && id != null) {
+        ref.read(goalPageProvider.notifier).read().ignore();
+      }
       return null;
     }
     await Future.wait([

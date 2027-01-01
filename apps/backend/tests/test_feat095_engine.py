@@ -22,7 +22,7 @@ def cells(body, name):
     return {one["month"]: one for one in row_of(body, name)["cells"]}
 
 
-def test_FEAT095_TC06_this_month_the_next_three_and_back_to_january(engine):
+def test_FEAT095_TC6_this_month_the_next_three_and_back_to_january(engine):
     body = table(engine).json
     assert body["cy"] == "2026"
     assert body["months"][:5] == ["2026-12", "2027-01", "2027-02", "2027-03", "2026-11"]
@@ -31,7 +31,7 @@ def test_FEAT095_TC06_this_month_the_next_three_and_back_to_january(engine):
     assert [rupees(december[name]) for name in ("amount", "tds", "due")] == [67.5, 7.5, 720]
 
 
-def test_FEAT095_TC06_in_march_the_next_months_are_follow(tmp_path, monkeypatch):
+def test_FEAT095_TC6_in_march_the_next_months_are_follow(tmp_path, monkeypatch):
     with portfolio(tmp_path, monkeypatch, today="2027-03-02") as engine:
         body = table(engine).json
     assert body["months"] == ["2027-03", "2027-04", "2027-05", "2027-06", "2027-02", "2027-01"]
@@ -58,7 +58,7 @@ def test_FEAT095_TC18_another_year_has_january_to_december(engine):
     assert cells(body, "cement")["2027-02"]["amount"]["amountMinor"] == 50_945_00
 
 
-def test_FEAT095_TC07_every_kind_of_month(engine):
+def test_FEAT095_TC7_every_kind_of_month(engine):
     body = table(engine).json
     housing, steel = cells(body, "housing"), cells(body, "steel")
     assert [housing[f"2026-{month}"]["kind"] for month in ("12", "11", "07")] == ["due", "paid", "none"]
@@ -76,7 +76,7 @@ def test_FEAT095_TC07_every_kind_of_month(engine):
     assert rupees(steel["2026-11"]["scheduledPrincipal"]) == 30_000
 
 
-def test_FEAT095_TC07_a_payout_of_the_seller_counts_0(engine):
+def test_FEAT095_TC7_a_payout_of_the_seller_counts_0(engine):
     buy(engine, "finance", "2026-11-20")
     answer = engine.ask(
         "createPayment", "POST", f"/bonds/{engine.bond['finance']}/payments", {"month": "2026-12", "notForMe": True}
@@ -86,7 +86,7 @@ def test_FEAT095_TC07_a_payout_of_the_seller_counts_0(engine):
     assert (one["kind"], rupees(one["amount"]), rupees(one["tds"])) == ("notForMe", 0, 0)
 
 
-def test_FEAT095_TC08_a_month_outside_of_the_time_of_the_owner_is_empty(engine):
+def test_FEAT095_TC8_a_month_outside_of_the_time_of_the_owner_is_empty(engine):
     body = table(engine).json
     housing, steel = row_of(body, "housing"), row_of(body, "steel")
     assert (housing["purchaseDate"], housing["lastMonth"]) == ("2026-08-10", "2028-10")
@@ -96,7 +96,7 @@ def test_FEAT095_TC08_a_month_outside_of_the_time_of_the_owner_is_empty(engine):
     assert cells(body, "steel")["2026-12"] == empty | {"month": "2026-12"}
 
 
-def test_FEAT095_TC01_the_rows_have_name_state_and_rating(engine):
+def test_FEAT095_TC1_the_rows_have_name_state_and_rating(engine):
     rows = table(engine).json["rows"]
     assert [one["isin"] for one in rows] == [
         isin_of(name) for name in ("housing", "energy", "cement", "roads", "steel")
@@ -109,23 +109,23 @@ def test_FEAT095_TC01_the_rows_have_name_state_and_rating(engine):
     assert [one["ratingLowered"] for one in rows] == [False, True, False, False, False]
 
 
-def test_FEAT095_TC02_the_years_go_from_the_first_purchase_to_the_last_payout(engine):
+def test_FEAT095_TC2_the_years_go_from_the_first_purchase_to_the_last_payout(engine):
     buy(engine, "bank", "2022-05-01")
     buy(engine, "finance", "2026-06-01", own='{"maturity_on":"2033-03-31"}')
     assert table(engine).json["years"] == [str(year) for year in range(2022, 2034)]
 
 
-def test_FEAT095_TC03_no_year_before_2024_and_none_after_2030(engine):
+def test_FEAT095_TC3_no_year_before_2024_and_none_after_2030(engine):
     assert table(engine).json["years"] == [str(year) for year in range(2024, 2031)]
 
 
-def test_FEAT095_TC03_an_end_after_hundreds_of_years_gives_two_hundred(engine):
+def test_FEAT095_TC3_an_end_after_hundreds_of_years_gives_two_hundred(engine):
     buy(engine, "power", "1990-06-01", own='{"maturity_on":"2199-12-31"}')
     years = table(engine).json["years"]
     assert (years[0], years[-1], len(years)) == ("1990", "2189", 200)
 
 
-def test_FEAT095_a_bond_without_an_end_has_no_last_month(engine):
+def test_FEAT095_TC24_a_bond_without_an_end_has_no_last_month(engine):
     buy(engine, "bank", "2026-05-01")
     assert row_of(table(engine).json, "bank")["lastMonth"] is None
 
@@ -146,7 +146,7 @@ def test_FEAT095_TC17_a_wrong_year_names_the_field_and_not_the_value(engine, yea
     assert year not in answer.text
 
 
-def test_FEAT095_an_empty_portfolio_has_columns_and_no_row(engine, monkeypatch):
+def test_FEAT095_TC25_an_empty_portfolio_has_columns_and_no_row(engine, monkeypatch):
     monkeypatch.setattr("backend.src.features.portfolio.repository.holdings", lambda _: [])
     body = table(engine).json
     assert (body["rows"], len(body["months"]), body["years"][0]) == ([], 15, "2024")

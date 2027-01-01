@@ -32,6 +32,7 @@ List<Widget> holdingsView(
   ];
   final chips = Wrap(
     spacing: AppSpace.s,
+    runSpacing: AppSpace.s,
     children: [
       for (final group in HoldingGroup.values)
         if (words.portfolioChip(
