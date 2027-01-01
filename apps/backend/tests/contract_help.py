@@ -6,6 +6,7 @@ from pathlib import Path
 
 import jsonschema
 import yaml
+from jsonschema import Draft202012Validator
 from sources import ROOT
 
 CONTRACTS = ROOT / "contracts"
@@ -40,9 +41,30 @@ def whole(file, node):
     return {"allOf": [whole(target, found)], **rest} if rest else whole(target, found)
 
 
+def each_line_once(right):
+    """`items` of the library, which answers the same for the same line of a list: a right line is compared with its
+    schema once, a wrong one each time. 100 answers with the same 360 payouts were 36,000 comparisons."""
+
+    def items(validator, schema, lines, whole_schema):
+        if not isinstance(schema, dict) or not validator.is_type(lines, "array") or "prefixItems" in whole_schema:
+            yield from Draft202012Validator.VALIDATORS["items"](validator, schema, lines, whole_schema)
+            return
+        known = right.setdefault(id(schema), set())  # the checker keeps its schemas, so no number is given twice
+        for place, line in enumerate(lines):
+            text = json.dumps(line)
+            if text not in known:
+                wrong = list(validator.descend(line, schema, path=place))
+                yield from wrong
+                if not wrong:
+                    known.add(text)
+
+    return items
+
+
 @cache
 def checker(file, place=""):
-    return jsonschema.Draft202012Validator(whole(*follow(file, f"#{place}")))
+    kind = jsonschema.validators.extend(Draft202012Validator, {"items": each_line_once({})})
+    return kind(whole(*follow(file, f"#{place}")))
 
 
 @cache

@@ -3,16 +3,16 @@
   "kind": "data_access_notes",
   "title": "Data access: the tables, the reads and the queries of each service",
   "checkpoint": "S5-L5-9.1",
-  "version": "1.7.1",
-  "versionNote": "https-inside-the-phone",
+  "version": "1.8.0",
+  "versionNote": "portfolio-and-goals",
   "status": "in use",
   "owner": "Claude (tech lead)",
-  "updatedOn": "2026-12-31",
+  "updatedOn": "2027-01-01",
   "generated_by": "tools/be-design/gen_data_access_notes.py",
   "sources": [
     "design/backend/service-layer-plan.json",
     "design/backend/data-access/query-index-map.json",
-    "contracts/openapi.yaml v0.9.0"
+    "contracts/openapi.yaml v0.10.0"
   ],
   "services": [
     {
@@ -63,6 +63,7 @@
         "bond_position",
         "data_source",
         "fetch_run",
+        "goal",
         "holding",
         "instrument_change",
         "issuer_company",
@@ -116,6 +117,16 @@
           "operation": "moveBond",
           "method": "POST",
           "path": "/bonds/{bondId}/move",
+          "transaction": "write: one `uow.write` (BEGIN IMMEDIATE … COMMIT; ROLLBACK on any error); outside calls before BEGIN or after COMMIT (S5-L2-3.1)",
+          "conflict_statuses": [
+            "409"
+          ]
+        },
+        {
+          "function": "link_goal",
+          "operation": "linkGoal",
+          "method": "POST",
+          "path": "/bonds/{bondId}/goal",
           "transaction": "write: one `uow.write` (BEGIN IMMEDIATE … COMMIT; ROLLBACK on any error); outside calls before BEGIN or after COMMIT (S5-L2-3.1)",
           "conflict_statuses": [
             "409"
@@ -231,7 +242,7 @@
       "file": "apps/backend/src/features/portfolio/service.py",
       "owns_tables": {
         "bond_position": "U",
-        "holding": "R",
+        "holding": "CR",
         "monthly_payment": "RU"
       },
       "reads_by_projection": [
@@ -270,7 +281,9 @@
           "method": "POST",
           "path": "/bonds/{bondId}/refresh",
           "transaction": "write: one `uow.write` (BEGIN IMMEDIATE … COMMIT; ROLLBACK on any error); outside calls before BEGIN or after COMMIT (S5-L2-3.1)",
-          "conflict_statuses": []
+          "conflict_statuses": [
+            "409"
+          ]
         },
         {
           "function": "set_listing_status",
@@ -289,6 +302,14 @@
           "conflict_statuses": [
             "409"
           ]
+        },
+        {
+          "function": "get_planned_payouts",
+          "operation": "getPlannedPayouts",
+          "method": "GET",
+          "path": "/bonds/{bondId}/planned-payouts",
+          "transaction": "read: single query in autocommit on a read connection, or `uow.read` (one snapshot) when it runs two or more queries (S5-L2-3.6)",
+          "conflict_statuses": []
         },
         {
           "function": "get_payments",
@@ -401,7 +422,19 @@
           "method": "POST",
           "path": "/goals/{goalId}/archive",
           "transaction": "write: one `uow.write` (BEGIN IMMEDIATE … COMMIT; ROLLBACK on any error); outside calls before BEGIN or after COMMIT (S5-L2-3.1)",
-          "conflict_statuses": []
+          "conflict_statuses": [
+            "409"
+          ]
+        },
+        {
+          "function": "restore_goal",
+          "operation": "restoreGoal",
+          "method": "POST",
+          "path": "/goals/{goalId}/restore",
+          "transaction": "write: one `uow.write` (BEGIN IMMEDIATE … COMMIT; ROLLBACK on any error); outside calls before BEGIN or after COMMIT (S5-L2-3.1)",
+          "conflict_statuses": [
+            "409"
+          ]
         }
       ],
       "queries": [

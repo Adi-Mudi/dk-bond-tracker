@@ -8,7 +8,6 @@ from functools import partial
 from typing import TYPE_CHECKING
 
 from backend.src.features.sync import change_store, limits, lowerings, market_store, repository
-from backend.src.features.sync.evidence import INDIA
 from backend.src.features.sync.joining import FactChange, Joined, Stored, join
 from backend.src.features.sync.names import company_key
 from backend.src.features.sync.repository import Run, Snapshot
@@ -16,6 +15,7 @@ from backend.src.features.sync.rules import BondFacts, SourceFacts, SourceFailed
 from backend.src.shared import logging as log
 from backend.src.shared.ids import new_id
 from backend.src.shared.jobs import LeaseLost, nothing
+from backend.src.shared.texts import INDIA
 
 if TYPE_CHECKING:
     from backend.src.features.sync.gateways.repeats import Repeats

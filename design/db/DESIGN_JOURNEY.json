@@ -2,11 +2,12 @@
  "$schema": "tools/records/document.schema.json",
  "id": "db-DESIGN_JOURNEY",
  "title": "DK Bond Tracker — database design journey (db-claude lane)",
- "version": "1.0.0",
- "versionNote": "owner-without-a-false-signature",
+ "version": "2.0.0",
+ "versionStage": "dev.1",
+ "versionNote": "planned-payouts-are-worked-out",
  "status": "in use",
  "owner": "Claude (tech lead)",
- "updatedOn": "2026-12-31",
+ "updatedOn": "2027-01-01",
  "blocks": [
   {"heading": "DK Bond Tracker — database design journey (db-claude lane)", "level": 1},
   {"text": "This is the full record of every stage completed so far: what each stage is, what was done, what was decided and what came out of it."},
@@ -83,7 +84,7 @@
    ["D2 re-buy same ISIN", "**On hold / coming soon** (DBC-H1). MVP: one purchase per position."],
    ["D2b company limit", "Default **₹1,00,000 per company + fixed ₹5,000** (broker charges). Above it, Move is blocked until the user acknowledges an override for **that one company only**. The override never carries over and is logged. No monthly limit."],
    ["D3 expiry / pinning", "**No automatic deletion in MVP.** Only the human deletes. Approval-based expiry is coming soon (DBC-H2)."],
-   ["D4 payments", "Schedule rows are generated at Move; the user records each credit once."],
+   ["D4 payments", "Schedule rows are generated at Move; the user records each credit once. Changed 2027-01-01 (DBC-16, D-01): planned payouts are worked out at every read and never stored; a row exists only for a payout the owner has saved."],
    ["D5 raw data", "Bond Instrument is permanent; the raw per-source data is kept **one day** with a fixed field set, then cleared at midnight. No alert for the clear. Fetching is **fully manual** (auto-fetch coming soon). Changed 2026-12-26 (DBC-32, CR-041): a bond stays while the owner keeps it."],
    ["C1 money", "Integer **paise** (`_minor`). Typed amounts are stored exactly (₹100.09 = 10009); calculated amounts are rounded once (half-up)."],
    ["C2 ids", "ULID text ids (26 chars), time-sortable; ISIN is the natural key."],
@@ -154,7 +155,7 @@
    ["G3", "Target Invested made optional"],
    ["G4", "\"Clear all alerts\" cleared-at time added"],
    ["R1", "Final exit counts only when recorded"],
-   ["R2", "Early exit deletes later unpaid schedule rows"]
+   ["R2", "Early exit deletes later unpaid schedule rows. Changed 2027-01-01 (DBC-38): nothing is deleted, because planned payouts are not stored; after the exit day none is planned."]
   ]},
   {"text": "Result: v0.4.0, **175 columns**. Requirements v1.3 (DBC-34..38) plus 4 contract notes."},
   {"heading": "L6. Review and dual audit (commits `cfbd0fee`, `8810845d`, `logical/L6_audit/`)", "level": 2},

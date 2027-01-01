@@ -98,6 +98,16 @@ def close_app():
     os.kill(os.getpid(), signal.SIGKILL)
 
 
+def with_the_portfolio(make, portfolio, log):
+    """The Watchlist with the Portfolio in its hands, so that the journeys have a bought bond. app.py does this when
+    Move to Portfolio is connected (an open step of docs/specs/FEAT-033.json); then this function goes away."""
+
+    def watchlist(database, look_up, rounds, market):
+        return make(database, look_up, rounds, market, portfolio(database, look_up, market, log))
+
+    return watchlist
+
+
 def start():
     import migrate
     from backend.src import app
@@ -106,6 +116,8 @@ def start():
     home = Path(migrate.__file__).resolve().parent
     orders = orders_of(Path(os.environ["DKBT_DATA_DIR"]))
     template = json.loads((home / TEMPLATE).read_text(encoding="utf-8"))
+    if hasattr(app, "PortfolioService"):  # the older app of the update test has no Portfolio
+        app.WatchlistService = with_the_portfolio(app.WatchlistService, app.PortfolioService, app.watchlist_store.log)
     Database.write = closing(Database.write, orders, close_app)
     app.build = partial(app.build, transport=web_double.MockTransport(SavedWebsites(template, orders)))
     if (code := app.main(home / "on-device")) != 0:

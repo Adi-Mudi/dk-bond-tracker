@@ -29,7 +29,7 @@ AUDIENCE = {"user-facing", "internal"}
 # Full forms of abbreviation terms whose title does not carry them.
 ABBR = {"DB": "database", "DKBT": "DK Bond Tracker", "FAB": "floating action button", "NCD": "non-convertible debenture",
         "PKCE": "Proof Key for Code Exchange", "PSRS": "product / software requirements suite",
-        "SLI": "service level indicator", "SLO": "service level objective"}
+        "SLI": "service level indicator", "SLO": "service level objective", "XIRR": "extended internal rate of return"}
 
 
 class _Text(HTMLParser):

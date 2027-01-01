@@ -17,6 +17,7 @@ This folder **creates the real `bonds.db`**. Everything in `db/on-device/` is **
 | `on-device/v005/` | version 5 (CR-046): when the owner last opened the Details of a bond, so that a newer change of a website shows as new; one column is added, nothing is rebuilt |
 | `on-device/v006/` | version 6 (CR-047): the table `saved_answer`, the answers of the writes of the last 24 hours, so that a repeat saves nothing twice; one table is added, nothing is rebuilt |
 | `on-device/v007/` | version 7 (CR-049): the table `failed_job`, the Sync and the readings of trading days that were given up; one table is added, nothing is rebuilt |
+| `on-device/v008/` | version 8 (CR-080): whether the first payout after the purchase went to the seller; one column is added and the triggers B7 and B17 are made new (after an early exit the month of the exit day is the border), nothing is rebuilt |
 | `on-device/connection_pragmas.sql` | settings the engine runs on **every** connection (from P5) |
 | `../tools/db-changelog/build_changelog.py` | regenerates all of the above + `design/db/schema.sql`; `--check` fails on drift |
 | `../tools/db-changelog/migrate.py` | **phone-side runner**: applies the same SQL by `PRAGMA user_version`, one transaction per version |

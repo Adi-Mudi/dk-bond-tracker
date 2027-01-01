@@ -10,7 +10,8 @@ import yaml
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tools/records"))
 import record_text as rt
 ROOT = Path(__file__).resolve().parents[2]; D = ROOT / 'design/backend'
-VER = '2.8.1+https-inside-the-phone'
+VER = '2.9.0+portfolio-and-goals'
+VER_OF = {"backend_api_route_plan": "2.9.1+portfolio-and-goals"}   # a plan that alone changed after the others
 o = yaml.safe_load(open(ROOT / 'contracts/openapi.yaml'))
 L = rt.load(D / 'layers/layers.json')
 FEATURES = {f['feature']: f for f in L['features']}
@@ -121,7 +122,7 @@ def gateway(tag, p, op):
     return 'sync: Source gateways'
 
 def hdr(i, kind, title, stage):
-    return {"id": i, "kind": kind, "title": title, "version": VER, "status": "draft", "stage": stage, "generated_by": "tools/be-design/gen_plans.py",
+    return {"id": i, "kind": kind, "title": title, "version": VER_OF.get(i, VER), "status": "draft", "stage": stage, "generated_by": "tools/be-design/gen_plans.py",
             "sources": ["contracts/openapi.yaml v" + re.match(r'\d+\.\d+\.\d+', str(o['info']['version'])).group(), "design/db/coverage/crud-matrix.json", "docs/planning/feature-inventory.html",
                         "design/backend/layers/layers.json " + re.sub(r"-dev\.\d+", "", rt.rv.joined(L))]}
 

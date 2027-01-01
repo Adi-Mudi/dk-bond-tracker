@@ -2,11 +2,12 @@
  "$schema": "tools/records/document.schema.json",
  "id": "db-logical-L5_validation",
  "title": "L5 — Validate the logical model against screens and the contract (db-claude lane)",
- "version": "1.0.0",
- "versionNote": "owner-without-a-false-signature",
+ "version": "2.0.0",
+ "versionStage": "dev.1",
+ "versionNote": "planned-payouts-are-worked-out",
  "status": "in use",
  "owner": "Claude (tech lead)",
- "updatedOn": "2026-12-31",
+ "updatedOn": "2027-01-01",
  "blocks": [
   {"heading": "L5 — Validate the logical model against screens and the contract (db-claude lane)", "level": 1},
   {"points": [
@@ -32,7 +33,7 @@
    ["Watchlist edit", "updateBond", "U bond_position (fill-once only, DBC-24) + C change_log", "C3"],
    ["Remove", "deleteWatchBond, removeInvalidBond", "D change_log → watchlist_entry → bond_position (B6, no trace)", "OK"],
    ["History", "getBondHistory", "R change_log + instrument_change (`source` = actor / data_source)", "OK"],
-   ["Move", "moveBond", "C holding, monthly_payment schedule rows · U watchlist_entry.moved_at, bond_position.goal_id (fill-once), limit override · C change_log", "**G1** · C2"],
+   ["Move", "moveBond", "C holding, monthly_payment for the payouts saved with the Move · U watchlist_entry.moved_at, bond_position.goal_id (fill-once), limit override · C change_log", "**G1** · C2"],
    ["Facts", "getBondFacts, browseFacts", "R bond_instrument · browse NSDL list is v1.1 (WL-D8)", "OK"],
    ["Fetch", "refreshBondFacts, refreshWatchlist, triggerSync, getSyncState, autoFetchSync", "C fetch_run, source_snapshot · U bond_instrument · C instrument_change · R last fetch_run", "OK (auto = coming soon)"],
    ["Listing", "setListingStatus", "would U bond_instrument.listing_status", "**C1** (unused)"],
@@ -59,7 +60,7 @@
    ["bond_position", "createBond", "updateBond (fill-once), moveBond (goal, override)", "Remove (B6)"],
    ["watchlist_entry", "createBond", "moveBond (moved_at)", "Remove (B6)"],
    ["holding", "moveBond", "never (fill-once fields only)", "never (B5)"],
-   ["monthly_payment", "moveBond (schedule rows); createPayment inserts only when no row exists for that month (off-cycle Early exit)", "createPayment fills the existing month row; updatePayment fills empty fields (fill-once)", "**R2**: unrecorded rows after a final exit"],
+   ["monthly_payment", "moveBond (only the payouts saved with the Move); createPayment inserts the row of a month when the owner saves it (DBC-16)", "updatePayment fills empty fields (fill-once)", "never: planned payouts are not stored (DBC-16, DBC-38)"],
    ["change_log", "every position action", "never", "only with its position (B6)"],
    ["alert", "backend rules (payout due or missed, rating, maturity, fetch)", "dismissAlert, markAllAlertsRead", "retention purge (notification_retention_days)"],
    ["source_snapshot", "fetch", "never", "midnight clear (rows older than today)"],
@@ -79,8 +80,8 @@
   ]},
   {"heading": "5. Rule clarifications", "level": 2},
   {"columns": ["#", "Rule", "Why"], "rows": [
-   ["R1", "**Final exit = a payment row whose type is Maturity redemption or Early exit AND that has been recorded** (`recorded_at` set).", "Schedule rows are created at Move (DBC-16). The last one already carries the *expected* type \"Maturity redemption\", so the B1/DBC-02 check must look at recorded rows only."],
-   ["R2", "**On Early exit, the remaining unrecorded schedule rows after the exit month are deleted** in the same transaction.", "They will never be paid. If they stay, the backend would show them as Due/Danger. Recorded rows are never deleted."]
+   ["R1", "**Final exit = a payment row whose type is Maturity redemption or Early exit AND that has been recorded** (`recorded_at` set).", "Schedule rows are created at Move (DBC-16). The last one already carries the *expected* type \"Maturity redemption\", so the B1/DBC-02 check must look at recorded rows only. Changed 2027-01-01 (DBC-16, D-01): no schedule row is stored any more; the rule stays."],
+   ["R2", "**On Early exit, the remaining unrecorded schedule rows after the exit month are deleted** in the same transaction.", "They will never be paid. If they stay, the backend would show them as Due/Danger. Recorded rows are never deleted. Changed 2027-01-01 (DBC-38): nothing is stored, so nothing is deleted; after the exit day no payout is planned."]
   ]},
   {"heading": "6. Contract notes (no database change; for the contract owner)", "level": 2},
   {"columns": ["#", "Note"], "rows": [
@@ -147,7 +148,7 @@
   {"text": "**Delete paths (9.4)** — every D in the CRUD matrix against `entities.json` deletion types:"},
   {"columns": ["Table", "Deleted by", "Children handled", "Ok"], "rows": [
    ["bond_position, watchlist_entry, change_log", "Remove (B6), one transaction, children first", "holding blocks it (Restrict, B5)", "yes"],
-   ["monthly_payment", "early-exit clean-up of later unrecorded rows (B16)", "none", "yes"],
+   ["monthly_payment", "none: only recorded rows are stored (DBC-16, changed 2027-01-01); trigger B16 refuses their delete", "none", "yes"],
    ["alert", "retention purge", "none", "yes"],
    ["source_snapshot", "midnight clear", "none", "yes"],
    ["feedback_outbox", "after a successful send", "none", "yes"],

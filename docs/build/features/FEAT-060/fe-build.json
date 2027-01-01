@@ -1,0 +1,4982 @@
+{
+ "id": "FEAT-060-fe-build",
+ "title": "FEAT-060 — fe build checklist",
+ "version": "0.1.0",
+ "versionStage": "dev.4",
+ "versionNote": "journeys-pictures-and-wide-screens",
+ "status": "answered by Claude (records builder); no audit, no signature and no approval yet",
+ "owner": "Claude (tech lead)",
+ "date": "2027-01-01",
+ "updatedOn": "2027-01-01",
+ "feature": "FEAT-060",
+ "scope": "slice 4 of Portfolio and Goals: the list of the goals and the form of a goal, with the link of a bond to a goal in the app",
+ "checklist": "tools/workshop-kit/checklists/06_implementation/10_fe-build.json",
+ "subtabs": [
+  "Overview",
+  "Project & architecture",
+  "Design system & components",
+  "Screens, navigation & state",
+  "Data & API client",
+  "Platform & device features",
+  "Web app",
+  "Accessibility & localisation",
+  "Security & privacy",
+  "Performance & observability",
+  "Testing",
+  "Build & release readiness",
+  "FE Build Gate"
+ ],
+ "work_order_step": "14 (Front end)",
+ "rule": "one row per point of the named subtabs, each with a reason; pass, partial (the issue that closes it, or adapted: the project decision it follows), pending (the later step, feature or issue that closes it) or n/a (why it does not apply); a point set once for the project points to the project's answer (AGENTS.md Feature sequence)",
+ "counts": {
+  "partial": 100,
+  "pass": 188,
+  "n/a": 186,
+  "pending": 13
+ },
+ "items": [
+  {
+   "subtab": "Overview",
+   "id": "1.1",
+   "title": "FRONT END DESIGN LOCKED",
+   "status": "partial",
+   "evidence": [
+    "docs/planning/locks/front-end-design-v1.36.0.json",
+    "design/frontend/stitch/confirmed/portfolio/portfolio_goals_final_page.html"
+   ],
+   "note": "locked PROVISIONAL with the marked versions 1.1 to 1.3; the signature is the Developer's — Stop 1"
+  },
+  {
+   "subtab": "Overview",
+   "id": "1.2",
+   "title": "FLUTTER VERSION LOCKED",
+   "status": "pass",
+   "evidence": [
+    "docs/stack/stack-register.json"
+   ],
+   "note": "set once: Flutter, Dart and the minimum Android version stand in the stack register"
+  },
+  {
+   "subtab": "Overview",
+   "id": "1.3",
+   "title": "FRONT-END FOUNDATION LOCKED",
+   "status": "pass",
+   "evidence": [
+    "docs/build/foundation.json"
+   ],
+   "note": "set once: theme, frame, router and API client are the locked foundation"
+  },
+  {
+   "subtab": "Overview",
+   "id": "1.4",
+   "title": "BUILD RULES LOCKED",
+   "status": "partial",
+   "evidence": [
+    "docs/build/step5-gate.json"
+   ],
+   "note": "source and code quality gates are signed PROVISIONAL; the AI Build Gate waits for the Developer — Complete step"
+  },
+  {
+   "subtab": "Overview",
+   "id": "1.5",
+   "title": "FEATURE CONTRACT AND MOCK READY",
+   "status": "partial",
+   "evidence": [
+    "contracts/openapi.yaml",
+    "apps/frontend/test/core/network/contract_engine.dart"
+   ],
+   "note": "the operations are in contract 0.10.0-dev.5, not approved yet; the stand-in is written by hand and checked with the schemas — issue 504"
+  },
+  {
+   "subtab": "Overview",
+   "id": "2.1",
+   "title": "FOLDER LAYOUT FOLLOWED",
+   "status": "pass",
+   "evidence": [
+    "apps/frontend/lib/features/goals/presentation/pages/goals_page.dart",
+    "apps/frontend/lib/features/goals/data/repositories/goals_store.dart",
+    "apps/frontend/lib/features/goals/domain/usecases/goal_draft.dart"
+   ],
+   "note": "one feature folder with data, domain and presentation"
+  },
+  {
+   "subtab": "Overview",
+   "id": "2.2",
+   "title": "BUILD ORDER PER FEATURE",
+   "status": "partial",
+   "evidence": [
+    "docs/reviews/portfolio-goals/build-slices.json"
+   ],
+   "note": "adapted: built slice by slice, each page with its tests in the same commit"
+  },
+  {
+   "subtab": "Overview",
+   "id": "2.3",
+   "title": "SUBTAB ORDER",
+   "status": "pass",
+   "evidence": [
+    "docs/build/features/FEAT-060/fe-build.json"
+   ],
+   "note": "the groups before this point are answered"
+  },
+  {
+   "subtab": "Overview",
+   "id": "2.4",
+   "title": "PLATFORMS IN SCOPE",
+   "status": "n/a",
+   "evidence": [
+    "AGENTS.md"
+   ],
+   "note": "Android only: the web app is dropped (AGENTS.md)"
+  },
+  {
+   "subtab": "Overview",
+   "id": "2.5",
+   "title": "RISK CLASSES DEFINED",
+   "status": "partial",
+   "evidence": [
+    "docs/specs/FEAT-060.json"
+   ],
+   "note": "the spec names risk class Normal, the pull requests name High; the lead decides which one counts — Full testing step"
+  },
+  {
+   "subtab": "Overview",
+   "id": "2.6",
+   "title": "DEFINITION OF READY PER TASK",
+   "status": "partial",
+   "evidence": [
+    "docs/specs/FEAT-060.json#In review"
+   ],
+   "note": "page, operations and cases were named; the spec still says \"not ready\" — Full testing step"
+  },
+  {
+   "subtab": "Overview",
+   "id": "2.7",
+   "title": "FLUTTER UPGRADE CADENCE",
+   "status": "partial",
+   "evidence": [
+    "docs/adr/0033-update-bot.json"
+   ],
+   "note": "adapted: the update bot proposes new versions (ADR-0033) and the Developer's pinned versions decide, not a 90-day rule"
+  },
+  {
+   "subtab": "Overview",
+   "id": "2.8",
+   "title": "SAME FLUTTER VERSION FOR EVERYONE",
+   "status": "pass",
+   "evidence": [
+    "apps/frontend/.flutter-version"
+   ],
+   "note": "the Flutter version is pinned for the computer and for GitHub"
+  },
+  {
+   "subtab": "Overview",
+   "id": "3.1",
+   "title": "FRONT-END LEAD NAMED",
+   "status": "pass",
+   "evidence": [
+    "AGENTS.md"
+   ],
+   "note": "one-person project: Claude leads, the Developer owns"
+  },
+  {
+   "subtab": "Overview",
+   "id": "3.2",
+   "title": "DESIGN PARTNER NAMED",
+   "status": "pending",
+   "evidence": [
+    "design/frontend/stitch/confirmed/portfolio/portfolio_goals_final_page.html"
+   ],
+   "note": "the Developer has not seen the built pages, Stop 1"
+  },
+  {
+   "subtab": "Overview",
+   "id": "3.3",
+   "title": "OUTPUTS LISTED",
+   "status": "partial",
+   "evidence": [
+    "docs/build/foundation.json"
+   ],
+   "note": "app, tests and the lock of the layout exist; a catalogue and golden images do not — issue 504"
+  },
+  {
+   "subtab": "Overview",
+   "id": "4.1",
+   "title": "SCREENS BEFORE THE DATA LAYER",
+   "status": "pass",
+   "evidence": [
+    "apps/frontend/lib/features/goals/presentation/state/goal_form.dart",
+    "apps/frontend/lib/features/goals/data/repositories/goals_store.dart"
+   ],
+   "note": "avoided: the page reads its state, which reads the store"
+  },
+  {
+   "subtab": "Overview",
+   "id": "4.2",
+   "title": "PACKAGE ADDED WITHOUT ADR",
+   "status": "pass",
+   "evidence": [
+    "apps/frontend/pubspec.yaml"
+   ],
+   "note": "avoided: no package was added for FEAT-060"
+  },
+  {
+   "subtab": "Overview",
+   "id": "5.1",
+   "title": "ALL GROUPS TICKED",
+   "status": "pass",
+   "evidence": [
+    "docs/build/features/FEAT-060/fe-build.json"
+   ],
+   "note": "the groups before this point are answered"
+  },
+  {
+   "subtab": "Overview",
+   "id": "5.2",
+   "title": "EXIT TICKS",
+   "status": "partial",
+   "evidence": [
+    "docs/build/features/FEAT-060/fe-build.json"
+   ],
+   "note": "the plan is in place; 3.2 is open — Stop 1"
+  },
+  {
+   "subtab": "Project & architecture",
+   "id": "1.1",
+   "title": "OVERVIEW EXIT TICKED",
+   "status": "pass",
+   "evidence": [
+    "docs/build/features/FEAT-060/fe-build.json"
+   ],
+   "note": "the groups before this point are answered"
+  },
+  {
+   "subtab": "Project & architecture",
+   "id": "1.2",
+   "title": "ARCHITECTURE RULES RECORDED",
+   "status": "pass",
+   "evidence": [
+    "docs/planning/locks/front-end-design-v1.36.0.json",
+    "config/scripts/check_flutter_imports.sh"
+   ],
+   "note": "the rules of the layers are part of the design and checked by a program"
+  },
+  {
+   "subtab": "Project & architecture",
+   "id": "2.1",
+   "title": "STATE MANAGEMENT CHOSEN",
+   "status": "pass",
+   "evidence": [
+    "docs/adr/0010-state-management.json"
+   ],
+   "note": "set once: Riverpod, compared with two other packages"
+  },
+  {
+   "subtab": "Project & architecture",
+   "id": "2.2",
+   "title": "ROUTING PACKAGE CHOSEN",
+   "status": "pass",
+   "evidence": [
+    "docs/adr/0011-routing.json"
+   ],
+   "note": "set once: go_router; there are no deep links or web addresses"
+  },
+  {
+   "subtab": "Project & architecture",
+   "id": "2.3",
+   "title": "NETWORK AND MODEL PACKAGES CHOSEN",
+   "status": "pass",
+   "evidence": [
+    "docs/adr/0012-app-http-client.json"
+   ],
+   "note": "set once: package http with a generated client"
+  },
+  {
+   "subtab": "Project & architecture",
+   "id": "2.4",
+   "title": "PACKAGE HEALTH RULE",
+   "status": "n/a",
+   "evidence": [
+    "apps/frontend/pubspec.yaml"
+   ],
+   "note": "no package was added for FEAT-060"
+  },
+  {
+   "subtab": "Project & architecture",
+   "id": "2.5",
+   "title": "PUB.DEV SIGNALS RECORDED",
+   "status": "n/a",
+   "evidence": [
+    "apps/frontend/pubspec.yaml"
+   ],
+   "note": "no package was added for FEAT-060"
+  },
+  {
+   "subtab": "Project & architecture",
+   "id": "2.6",
+   "title": "BOTH PLATFORMS PROVEN",
+   "status": "n/a",
+   "evidence": [
+    "apps/frontend/pubspec.yaml"
+   ],
+   "note": "no package was added for FEAT-060"
+  },
+  {
+   "subtab": "Project & architecture",
+   "id": "2.7",
+   "title": "APP SIZE MEASURED",
+   "status": "n/a",
+   "evidence": [
+    "apps/frontend/pubspec.yaml"
+   ],
+   "note": "no package was added for FEAT-060"
+  },
+  {
+   "subtab": "Project & architecture",
+   "id": "2.8",
+   "title": "PERMISSIONS AND SDK INDEX CHECKED",
+   "status": "pass",
+   "evidence": [
+    "apps/frontend/android/app/src/main/AndroidManifest.xml"
+   ],
+   "note": "FEAT-060 adds no permission; the manifest is unchanged"
+  },
+  {
+   "subtab": "Project & architecture",
+   "id": "2.9",
+   "title": "PACKAGES BEHIND PROJECT WRAPPERS",
+   "status": "pass",
+   "evidence": [
+    "apps/frontend/lib/features/goals/data/repositories/goals_store.dart",
+    "apps/frontend/lib/core/network/api_client.dart"
+   ],
+   "note": "the network is reached through the one client, only by the store"
+  },
+  {
+   "subtab": "Project & architecture",
+   "id": "2.10",
+   "title": "ANALYSIS RULES STRICT",
+   "status": "pass",
+   "evidence": [
+    "apps/frontend/analysis_options.yaml"
+   ],
+   "note": "strict casts, inference and raw types are on; the analyzer reports nothing"
+  },
+  {
+   "subtab": "Project & architecture",
+   "id": "2.11",
+   "title": "LOCKFILE COMMITTED",
+   "status": "pass",
+   "evidence": [
+    "apps/frontend/pubspec.lock"
+   ],
+   "note": "the lock file is in the repository; FEAT-060 did not change it"
+  },
+  {
+   "subtab": "Project & architecture",
+   "id": "3.1",
+   "title": "UI LAYER: VIEWS AND VIEW MODELS",
+   "status": "pass",
+   "evidence": [
+    "apps/frontend/lib/features/goals/presentation/state/goal_form.dart",
+    "apps/frontend/lib/features/goals/presentation/widgets/goal_form.dart"
+   ],
+   "note": "the state holder decides, the widgets draw"
+  },
+  {
+   "subtab": "Project & architecture",
+   "id": "3.2",
+   "title": "DATA LAYER: REPOSITORIES AND SERVICES",
+   "status": "pass",
+   "evidence": [
+    "apps/frontend/lib/features/goals/data/repositories/goals_store.dart"
+   ],
+   "note": "the store turns answers of the engine into the app's own objects"
+  },
+  {
+   "subtab": "Project & architecture",
+   "id": "3.3",
+   "title": "OPTIONAL DOMAIN LAYER",
+   "status": "pass",
+   "evidence": [
+    "apps/frontend/lib/features/goals/domain/usecases/goal_draft.dart"
+   ],
+   "note": "the rule stands in domain/usecases, without widgets"
+  },
+  {
+   "subtab": "Project & architecture",
+   "id": "3.4",
+   "title": "VIEWS HOLD NO LOGIC",
+   "status": "pass",
+   "evidence": [
+    "config/scripts/check_flutter_imports.sh"
+   ],
+   "note": "the import check finds no call of engine or phone in a page"
+  },
+  {
+   "subtab": "Project & architecture",
+   "id": "3.5",
+   "title": "ONE-WAY DATA FLOW",
+   "status": "pass",
+   "evidence": [
+    "apps/frontend/lib/features/goals/presentation/state/goal_form.dart",
+    "apps/frontend/lib/features/goals/presentation/pages/goals_page.dart"
+   ],
+   "note": "the page watches the state and sends the taps to it"
+  },
+  {
+   "subtab": "Project & architecture",
+   "id": "3.6",
+   "title": "IMMUTABLE MODELS",
+   "status": "partial",
+   "evidence": [
+    "apps/frontend/lib/features/goals/domain/entities/goal.dart"
+   ],
+   "note": "adapted: the objects cannot be changed, but they do not all compare by value"
+  },
+  {
+   "subtab": "Project & architecture",
+   "id": "3.7",
+   "title": "FEATURE FOLDERS",
+   "status": "pass",
+   "evidence": [
+    "apps/frontend/lib/features/goals/presentation/pages/goals_page.dart"
+   ],
+   "note": "a folder for each feature; shared parts are in core/"
+  },
+  {
+   "subtab": "Project & architecture",
+   "id": "3.8",
+   "title": "LAYER RULES CHECKED",
+   "status": "pass",
+   "evidence": [
+    "config/scripts/check_flutter_imports.sh",
+    ".github/workflows/code-checks.yml"
+   ],
+   "note": "the step for the layers is green in run 53114872298"
+  },
+  {
+   "subtab": "Project & architecture",
+   "id": "3.9",
+   "title": "NATIVE CODE THROUGH TYPED CHANNELS",
+   "status": "n/a",
+   "evidence": [
+    "apps/frontend/lib/features/goals/data/repositories/goals_store.dart"
+   ],
+   "note": "FEAT-060 calls no code of Android"
+  },
+  {
+   "subtab": "Project & architecture",
+   "id": "3.10",
+   "title": "PLATFORM DIFFERENCES ISOLATED",
+   "status": "n/a",
+   "evidence": [
+    "AGENTS.md"
+   ],
+   "note": "Android only, one platform"
+  },
+  {
+   "subtab": "Project & architecture",
+   "id": "3.11",
+   "title": "FRIENDLY ERROR WIDGET IN RELEASE",
+   "status": "partial",
+   "evidence": [
+    "apps/frontend/lib/main.dart"
+   ],
+   "note": "a friendly part in place of a broken one is missing in the whole app — issue 504"
+  },
+  {
+   "subtab": "Project & architecture",
+   "id": "3.12",
+   "title": "CONTROLLERS AND SUBSCRIPTIONS DISPOSED",
+   "status": "pass",
+   "evidence": [
+    "apps/frontend/lib/features/goals/presentation/pages/goals_page.dart",
+    "apps/frontend/lib/core/widgets/toast.dart#onDispose"
+   ],
+   "note": "scroll holders, text boxes and the timer of the line with Undo end with their part"
+  },
+  {
+   "subtab": "Project & architecture",
+   "id": "3.13",
+   "title": "STATE RESTORED AFTER PROCESS DEATH",
+   "status": "partial",
+   "evidence": [
+    "apps/frontend/lib/features/goals/presentation/state/goal_form.dart",
+    "apps/frontend/test/features/goals/feat060_goal_pages_test.dart"
+   ],
+   "note": "adapted: what was typed stays after Cancel, tabs and Back; after a kill by Android the form is empty"
+  },
+  {
+   "subtab": "Project & architecture",
+   "id": "4.1",
+   "title": "DEPENDENCIES INJECTED",
+   "status": "pass",
+   "evidence": [
+    "apps/frontend/lib/features/goals/data/repositories/goals_store.dart"
+   ],
+   "note": "the store comes from a provider and gets the client in its constructor"
+  },
+  {
+   "subtab": "Project & architecture",
+   "id": "4.2",
+   "title": "FLAVOURS PER ENVIRONMENT",
+   "status": "partial",
+   "evidence": [
+    "design/deployment/deployment-design.json"
+   ],
+   "note": "debug and release exist; the separate staging app comes with HO-DEP-01, Complete step"
+  },
+  {
+   "subtab": "Project & architecture",
+   "id": "4.3",
+   "title": "CONFIG BY DART-DEFINE",
+   "status": "pass",
+   "evidence": [
+    "apps/frontend/lib/main.dart"
+   ],
+   "note": "the only build value is the test switch without lock, which a release build ignores; no secret"
+  },
+  {
+   "subtab": "Project & architecture",
+   "id": "4.4",
+   "title": "GENERATED CODE CHECKED",
+   "status": "pass",
+   "evidence": [
+    "config/scripts/gen_api_client.py",
+    ".github/workflows/code-checks.yml"
+   ],
+   "note": "the check of the generated client is green in run 53114872298"
+  },
+  {
+   "subtab": "Project & architecture",
+   "id": "4.5",
+   "title": "ASYNC LINTS ON",
+   "status": "pass",
+   "evidence": [
+    "apps/frontend/analysis_options.yaml"
+   ],
+   "note": "the four async and print rules are on with 0 findings"
+  },
+  {
+   "subtab": "Project & architecture",
+   "id": "4.6",
+   "title": "ONE LOGGER",
+   "status": "pass",
+   "evidence": [
+    "apps/frontend/lib/core/storage/shell_log.dart"
+   ],
+   "note": "one logger; no print"
+  },
+  {
+   "subtab": "Project & architecture",
+   "id": "4.7",
+   "title": "NO DEPENDENCY OVERRIDES",
+   "status": "pass",
+   "evidence": [
+    "apps/frontend/pubspec.yaml"
+   ],
+   "note": "there are no dependency overrides"
+  },
+  {
+   "subtab": "Project & architecture",
+   "id": "4.8",
+   "title": "ASSET REFERENCES GENERATED",
+   "status": "partial",
+   "evidence": [
+    "apps/frontend/lib/core/widgets/start_page.dart"
+   ],
+   "note": "adapted: one image path stands in one place; a generator for one path is not worth a package"
+  },
+  {
+   "subtab": "Project & architecture",
+   "id": "4.9",
+   "title": "NO REFLECTION THAT SHRINKING BREAKS",
+   "status": "partial",
+   "evidence": [
+    "config/scripts/build_android.sh",
+    ".github/workflows/code-checks.yml"
+   ],
+   "note": "android-build is green in run 53114872298; that file was started on no phone — Complete step"
+  },
+  {
+   "subtab": "Project & architecture",
+   "id": "5.1",
+   "title": "API CALL IN A WIDGET",
+   "status": "pass",
+   "evidence": [
+    "config/scripts/check_flutter_imports.sh"
+   ],
+   "note": "avoided and checked"
+  },
+  {
+   "subtab": "Project & architecture",
+   "id": "5.2",
+   "title": "MUTABLE SHARED STATE",
+   "status": "pass",
+   "evidence": [
+    "apps/frontend/lib/features/goals/presentation/state/goal_form.dart"
+   ],
+   "note": "avoided: only the state holder changes its state"
+  },
+  {
+   "subtab": "Project & architecture",
+   "id": "5.3",
+   "title": "SECRET IN THE APP",
+   "status": "pass",
+   "evidence": [
+    "config/scripts/check_keys.py"
+   ],
+   "note": "avoided: the key check finds none; the engine's key is made new at every start"
+  },
+  {
+   "subtab": "Project & architecture",
+   "id": "6.1",
+   "title": "ALL GROUPS TICKED",
+   "status": "pass",
+   "evidence": [
+    "docs/build/features/FEAT-060/fe-build.json"
+   ],
+   "note": "the groups before this point are answered"
+  },
+  {
+   "subtab": "Project & architecture",
+   "id": "6.2",
+   "title": "EXIT TICKS",
+   "status": "pass",
+   "evidence": [
+    "config/scripts/check_flutter_imports.sh"
+   ],
+   "note": "the rules are in force and checked"
+  },
+  {
+   "subtab": "Design system & components",
+   "id": "1.1",
+   "title": "PROJECT & ARCHITECTURE EXIT TICKED",
+   "status": "pass",
+   "evidence": [
+    "docs/build/features/FEAT-060/fe-build.json"
+   ],
+   "note": "the groups before this point are answered"
+  },
+  {
+   "subtab": "Design system & components",
+   "id": "1.2",
+   "title": "TOKENS AND COMPONENTS LOCKED IN DESIGN",
+   "status": "pass",
+   "evidence": [
+    "design/frontend/tokens.json"
+   ],
+   "note": "set once: tokens and component list are locked"
+  },
+  {
+   "subtab": "Design system & components",
+   "id": "2.1",
+   "title": "TOKEN PIPELINE CHOSEN",
+   "status": "pass",
+   "evidence": [
+    "config/scripts/gen_theme.py"
+   ],
+   "note": "set once: gen_theme.py writes the theme; --check runs in make lint"
+  },
+  {
+   "subtab": "Design system & components",
+   "id": "2.2",
+   "title": "CATALOG TOOL CHOSEN",
+   "status": "partial",
+   "evidence": [
+    "docs/planning/component-inventory.json"
+   ],
+   "note": "a catalogue of the shared parts does not exist — issue 504"
+  },
+  {
+   "subtab": "Design system & components",
+   "id": "2.3",
+   "title": "STITCH TO CODE CHECK",
+   "status": "partial",
+   "evidence": [
+    "design/frontend/stitch/confirmed/portfolio/portfolio_goals_final_page.html",
+    "apps/frontend/test/features/goals/feat060_goal_pages_test.dart"
+   ],
+   "note": "the tests hold words and order of the parts; nobody has compared the built page with the locked one — Stop 1"
+  },
+  {
+   "subtab": "Design system & components",
+   "id": "3.1",
+   "title": "TOKENS GENERATED, NOT COPIED",
+   "status": "partial",
+   "evidence": [
+    "apps/frontend/lib/features/goals/presentation",
+    "apps/frontend/lib/core/theme/app_theme.dart"
+   ],
+   "note": "adapted: colours and letter sizes come from the token file; some gaps and sizes are written by hand as the page shows them"
+  },
+  {
+   "subtab": "Design system & components",
+   "id": "3.2",
+   "title": "ONE THEMEDATA PER MODE",
+   "status": "partial",
+   "evidence": [
+    "apps/frontend/lib/core/theme/app_theme.dart"
+   ],
+   "note": "adapted: one light theme only, the Developer's ruling"
+  },
+  {
+   "subtab": "Design system & components",
+   "id": "3.3",
+   "title": "THEME EXTENSIONS FOR CUSTOM TOKENS",
+   "status": "partial",
+   "evidence": [
+    "apps/frontend/lib/core/theme/app_theme.dart"
+   ],
+   "note": "adapted: constants in AppColor, AppSpace and AppSize instead of theme extensions, because there is one theme"
+  },
+  {
+   "subtab": "Design system & components",
+   "id": "3.4",
+   "title": "NO RAW VALUES IN WIDGETS",
+   "status": "pass",
+   "evidence": [
+    "config/scripts/check_flutter_imports.sh"
+   ],
+   "note": "raw colours and letter sizes fail the import check"
+  },
+  {
+   "subtab": "Design system & components",
+   "id": "3.5",
+   "title": "CONTRAST PAIRS PASS",
+   "status": "pass",
+   "evidence": [
+    "apps/frontend/test/features/goals/feat060_goal_names_test.dart#FEAT060 TC53 TC54"
+   ],
+   "note": "every page, window and state of Goals is measured: 4.5 to 1 for a text, 3 to 1 for a sign; \"Saving…\" was 4.48 and is repaired"
+  },
+  {
+   "subtab": "Design system & components",
+   "id": "3.6",
+   "title": "FONTS BUNDLED AND LICENSED",
+   "status": "pass",
+   "evidence": [
+    "docs/adr/0024-app-fonts.json"
+   ],
+   "note": "both fonts are in the app with their licences"
+  },
+  {
+   "subtab": "Design system & components",
+   "id": "3.7",
+   "title": "DYNAMIC COLOUR DECIDED",
+   "status": "n/a",
+   "evidence": [
+    "apps/frontend/lib/core/theme/app_theme.dart"
+   ],
+   "note": "one fixed theme, the Developer's ruling"
+  },
+  {
+   "subtab": "Design system & components",
+   "id": "3.8",
+   "title": "MOTION FROM TOKENS",
+   "status": "partial",
+   "evidence": [
+    "apps/frontend/lib/features/goals/presentation"
+   ],
+   "note": "adapted: Flutter's own short movements; with reduced motion the page jumps at once"
+  },
+  {
+   "subtab": "Design system & components",
+   "id": "3.9",
+   "title": "FONT FALLBACK FOR SCRIPTS",
+   "status": "pass",
+   "evidence": [
+    "docs/adr/0024-app-fonts.json"
+   ],
+   "note": "English only; the rupee sign is in both fonts"
+  },
+  {
+   "subtab": "Design system & components",
+   "id": "3.10",
+   "title": "ICONS AS VECTORS",
+   "status": "pass",
+   "evidence": [
+    "apps/frontend/lib/features/goals/presentation"
+   ],
+   "note": "only icons of the icon font"
+  },
+  {
+   "subtab": "Design system & components",
+   "id": "3.11",
+   "title": "ICON CODE GENERATED FROM THE ICON FILE",
+   "status": "partial",
+   "evidence": [
+    "apps/frontend/lib/features/goals/presentation"
+   ],
+   "note": "icons are named directly, there is no icons.json — issue 504"
+  },
+  {
+   "subtab": "Design system & components",
+   "id": "3.12",
+   "title": "OUTLINE CONTRAST CHECK FAILS THE PULL REQUEST",
+   "status": "partial",
+   "evidence": [
+    "apps/frontend/test/features/goals/feat060_goal_pages_test.dart"
+   ],
+   "note": "no script measures every outline — issue 504"
+  },
+  {
+   "subtab": "Design system & components",
+   "id": "4.1",
+   "title": "ONE COMPONENT PER INVENTORY ITEM",
+   "status": "pass",
+   "evidence": [
+    "apps/frontend/lib/core/widgets/app_card.dart",
+    "apps/frontend/lib/features/goals/presentation"
+   ],
+   "note": "the cards use the one shared card"
+  },
+  {
+   "subtab": "Design system & components",
+   "id": "4.2",
+   "title": "STATE MATRIX COVERED",
+   "status": "partial",
+   "evidence": [
+    "apps/frontend/lib/core/widgets/app_text_field.dart",
+    "apps/frontend/test/features/goals/feat060_goal_pages_test.dart"
+   ],
+   "note": "adapted: a phone without a mouse; empty, filled, wrong, loading, failed and switched off are tested"
+  },
+  {
+   "subtab": "Design system & components",
+   "id": "4.3",
+   "title": "TOUCH TARGETS ≥ 48 DP",
+   "status": "pass",
+   "evidence": [
+    "apps/frontend/test/features/goals/feat060_goal_pages_test.dart#FEAT060 TC37"
+   ],
+   "note": "touch size is measured at 320 and 360 dp with normal and large letters"
+  },
+  {
+   "subtab": "Design system & components",
+   "id": "4.4",
+   "title": "SEMANTICS BUILT IN",
+   "status": "partial",
+   "evidence": [
+    "apps/frontend/test/features/goals/feat060_goal_pages_test.dart"
+   ],
+   "note": "adapted: names and roles are there; TalkBack is no longer a requirement since 2026-12-28, and no screen reader was tried"
+  },
+  {
+   "subtab": "Design system & components",
+   "id": "4.5",
+   "title": "TEXT SCALES",
+   "status": "pass",
+   "evidence": [
+    "apps/frontend/test/features/goals/feat060_goal_pages_test.dart#FEAT060 TC37"
+   ],
+   "note": "320 dp with letters at 200 % by test; not seen on a phone"
+  },
+  {
+   "subtab": "Design system & components",
+   "id": "4.6",
+   "title": "RIGHT-TO-LEFT READY",
+   "status": "partial",
+   "evidence": [
+    "apps/frontend/lib/l10n/app_en.arb"
+   ],
+   "note": "adapted: English only"
+  },
+  {
+   "subtab": "Design system & components",
+   "id": "4.7",
+   "title": "COMPOSITION OVER FLAGS",
+   "status": "partial",
+   "evidence": [
+    "apps/frontend/lib/features/goals/presentation/widgets/goal_form.dart"
+   ],
+   "note": "adapted: a few parts have more than three settings; each is used in more than one place"
+  },
+  {
+   "subtab": "Design system & components",
+   "id": "4.8",
+   "title": "CONST CONSTRUCTORS",
+   "status": "pass",
+   "evidence": [
+    "apps/frontend/analysis_options.yaml"
+   ],
+   "note": "the rule is on with 0 findings"
+  },
+  {
+   "subtab": "Design system & components",
+   "id": "4.9",
+   "title": "DIALOGS AND SHEETS ACCESSIBLE",
+   "status": "pass",
+   "evidence": [
+    "apps/frontend/test/features/goals/feat060_goal_pages_test.dart"
+   ],
+   "note": "the windows close with Back and Cancel, by test"
+  },
+  {
+   "subtab": "Design system & components",
+   "id": "4.10",
+   "title": "MOUSE AND KEYBOARD ON LARGE SCREENS",
+   "status": "n/a",
+   "evidence": [
+    "AGENTS.md"
+   ],
+   "note": "Android phones only"
+  },
+  {
+   "subtab": "Design system & components",
+   "id": "4.11",
+   "title": "NO RAW FIELDS IN SCREENS",
+   "status": "partial",
+   "evidence": [
+    "apps/frontend/lib/features/goals/presentation"
+   ],
+   "note": "search and name use the shared field; amount and day boxes stand in the feature (pay_fields.dart, goal_fields.dart) — issue 504"
+  },
+  {
+   "subtab": "Design system & components",
+   "id": "4.12",
+   "title": "LONG UNBROKEN TEXT HANDLED",
+   "status": "pass",
+   "evidence": [
+    "apps/frontend/test/features/goals/feat060_goal_pages_test.dart#FEAT060 TC37",
+    "apps/frontend/test/features/goals/feat060_goal_pages_test.dart"
+   ],
+   "note": "long names wrap at 320 dp and letters at 200 %"
+  },
+  {
+   "subtab": "Design system & components",
+   "id": "4.13",
+   "title": "ACTION COMPONENTS IGNORE REPEAT TAPS",
+   "status": "pass",
+   "evidence": [
+    "apps/frontend/test/features/goals/feat060_goal_pages_test.dart",
+    "apps/backend/tests/test_feat060_goal_list_and_form.py#test_FEAT060_TC20_two_taps_store_one_goal"
+   ],
+   "note": "two taps on Save store one goal (TC20)"
+  },
+  {
+   "subtab": "Design system & components",
+   "id": "5.1",
+   "title": "COMPONENT CATALOG",
+   "status": "partial",
+   "evidence": [
+    "docs/planning/component-inventory.json"
+   ],
+   "note": "no catalogue yet — issue 504"
+  },
+  {
+   "subtab": "Design system & components",
+   "id": "5.2",
+   "title": "GOLDEN TESTS PER COMPONENT",
+   "status": "partial",
+   "evidence": [
+    "apps/frontend/test/features/goals/feat060_goal_pictures_test.dart"
+   ],
+   "note": "there are pictures of whole pages, light, 100% and 200%; none of each single component and none in dark — issue 504"
+  },
+  {
+   "subtab": "Design system & components",
+   "id": "5.3",
+   "title": "DESIGN REVIEW BEFORE MERGE",
+   "status": "pending",
+   "evidence": [
+    "design/frontend/stitch/confirmed/portfolio/portfolio_goals_final_page.html"
+   ],
+   "note": "the Developer looks at the built page, Stop 1"
+  },
+  {
+   "subtab": "Design system & components",
+   "id": "5.4",
+   "title": "COMPONENT LIBRARY VERSIONED",
+   "status": "n/a",
+   "evidence": [
+    "apps/frontend/lib/core/widgets/app_card.dart"
+   ],
+   "note": "the shared parts have one user, this app"
+  },
+  {
+   "subtab": "Design system & components",
+   "id": "5.5",
+   "title": "MISSING STATE IMAGE FAILS THE PULL REQUEST",
+   "status": "partial",
+   "evidence": [
+    "docs/planning/component-inventory.json"
+   ],
+   "note": "pictures of the states exist, but no script compares the listed states with them — issue 504"
+  },
+  {
+   "subtab": "Design system & components",
+   "id": "5.6",
+   "title": "ICON SIZES CHECKED BY LINT",
+   "status": "partial",
+   "evidence": [
+    "config/scripts/check_flutter_imports.sh"
+   ],
+   "note": "only colours and letter sizes are checked by the script — issue 504"
+  },
+  {
+   "subtab": "Design system & components",
+   "id": "6.1",
+   "title": "HARD-CODED COLOUR",
+   "status": "pass",
+   "evidence": [
+    "config/scripts/check_flutter_imports.sh"
+   ],
+   "note": "avoided and checked"
+  },
+  {
+   "subtab": "Design system & components",
+   "id": "6.2",
+   "title": "COMPONENT FORKED IN A FEATURE",
+   "status": "pass",
+   "evidence": [
+    "apps/frontend/lib/features/goals/presentation/widgets/goal_form.dart"
+   ],
+   "note": "avoided: card, company name and text field are taken from core/widgets"
+  },
+  {
+   "subtab": "Design system & components",
+   "id": "7.1",
+   "title": "ALL GROUPS TICKED",
+   "status": "pass",
+   "evidence": [
+    "docs/build/features/FEAT-060/fe-build.json"
+   ],
+   "note": "the groups before this point are answered"
+  },
+  {
+   "subtab": "Design system & components",
+   "id": "7.2",
+   "title": "EXIT TICKS",
+   "status": "partial",
+   "evidence": [
+    "docs/build/features/FEAT-060/fe-build.json"
+   ],
+   "note": "the parts are built; the look of the Developer is open — Stop 1"
+  },
+  {
+   "subtab": "Screens, navigation & state",
+   "id": "1.1",
+   "title": "DESIGN SYSTEM EXIT TICKED",
+   "status": "pass",
+   "evidence": [
+    "docs/build/features/FEAT-060/fe-build.json"
+   ],
+   "note": "the groups before this point are answered"
+  },
+  {
+   "subtab": "Screens, navigation & state",
+   "id": "1.2",
+   "title": "SCREENS AND FLOWS LOCKED",
+   "status": "partial",
+   "evidence": [
+    "design/frontend/stitch/confirmed/portfolio/portfolio_goals_final_page.html",
+    "docs/planning/locks/front-end-design-v1.36.0.json"
+   ],
+   "note": "the page with its states is locked PROVISIONAL — Stop 1"
+  },
+  {
+   "subtab": "Screens, navigation & state",
+   "id": "2.1",
+   "title": "FORM HANDLING APPROACH CHOSEN",
+   "status": "partial",
+   "evidence": [
+    "apps/frontend/lib/features/goals/presentation/state/goal_form.dart",
+    "apps/frontend/lib/features/goals/domain/usecases/goal_draft.dart"
+   ],
+   "note": "adapted: the state holder checks the boxes, no form package"
+  },
+  {
+   "subtab": "Screens, navigation & state",
+   "id": "2.2",
+   "title": "ANIMATION APPROACH CHOSEN",
+   "status": "pass",
+   "evidence": [
+    "apps/frontend/lib/features/goals/presentation"
+   ],
+   "note": "only Flutter's own animation"
+  },
+  {
+   "subtab": "Screens, navigation & state",
+   "id": "2.3",
+   "title": "SCREEN ORDER PER FEATURE",
+   "status": "pass",
+   "evidence": [
+    "apps/frontend/test/features/goals/feat060_goal_pages_test.dart"
+   ],
+   "note": "filled, empty, loading and failed are built, each with a test"
+  },
+  {
+   "subtab": "Screens, navigation & state",
+   "id": "3.1",
+   "title": "SPEC STATES PER SCREEN",
+   "status": "pass",
+   "evidence": [
+    "apps/frontend/test/features/goals/feat060_goal_pages_test.dart"
+   ],
+   "note": "filled, empty, loading and failed are built, each with a test"
+  },
+  {
+   "subtab": "Screens, navigation & state",
+   "id": "3.2",
+   "title": "MATCHES THE DESIGN",
+   "status": "partial",
+   "evidence": [
+    "design/frontend/stitch/confirmed/portfolio/portfolio_goals_final_page.html",
+    "apps/frontend/test/features/goals/feat060_goal_pages_test.dart"
+   ],
+   "note": "built from the locked page; nobody has compared them yet — Stop 1"
+  },
+  {
+   "subtab": "Screens, navigation & state",
+   "id": "3.3",
+   "title": "ADAPTIVE LAYOUTS",
+   "status": "pass",
+   "evidence": [
+    "apps/frontend/test/features/feat033_large_screens_test.dart#FEAT060 TC31 TC37",
+    "AGENTS.md"
+   ],
+   "note": "the list and the form, whose typed values stay on turned phones, a foldable and a tablet in both directions, 640 to 1,280 dp wide, letters 100% and 200%; one column on each width, the ruling of the Developer"
+  },
+  {
+   "subtab": "Screens, navigation & state",
+   "id": "3.4",
+   "title": "EDGE-TO-EDGE AND INSETS",
+   "status": "partial",
+   "evidence": [
+    "apps/frontend/lib/core/widgets/app_frame.dart"
+   ],
+   "note": "the frame keeps clear of the system bars; not seen on a phone with FEAT-060 — Stop 1"
+  },
+  {
+   "subtab": "Screens, navigation & state",
+   "id": "3.5",
+   "title": "ERROR SHOWN WITH A WAY FORWARD",
+   "status": "pass",
+   "evidence": [
+    "apps/frontend/test/features/goals/feat060_goal_pages_test.dart"
+   ],
+   "note": "each failure says what happened and offers Try again"
+  },
+  {
+   "subtab": "Screens, navigation & state",
+   "id": "3.6",
+   "title": "LONG LISTS LAZY",
+   "status": "pass",
+   "evidence": [
+    "apps/frontend/lib/features/goals/presentation/widgets/goal_bars.dart#SliverList.list",
+    "apps/frontend/test/features/goals/feat060_long_list_test.dart"
+   ],
+   "note": "of 1,000 goals at most 12 cards are built at the first look; before the repair it was all 1,000"
+  },
+  {
+   "subtab": "Screens, navigation & state",
+   "id": "3.7",
+   "title": "SPLASH SCREEN BY THE PLATFORM API",
+   "status": "pass",
+   "evidence": [
+    "docs/adr/0036-one-start-screen.json"
+   ],
+   "note": "Android's own start screen and no second one (ADR-0036)"
+  },
+  {
+   "subtab": "Screens, navigation & state",
+   "id": "3.8",
+   "title": "NO ORIENTATION LOCK ON LARGE SCREENS",
+   "status": "pass",
+   "evidence": [
+    "apps/frontend/android/app/src/main/AndroidManifest.xml"
+   ],
+   "note": "no fixed orientation; the state survives turning, tested"
+  },
+  {
+   "subtab": "Screens, navigation & state",
+   "id": "3.9",
+   "title": "NOTIFICATION PERMISSION IN CONTEXT",
+   "status": "n/a",
+   "evidence": [
+    "apps/backend/src/features/alerts/service.py"
+   ],
+   "note": "alerts stand in the app only, no notifications of the phone"
+  },
+  {
+   "subtab": "Screens, navigation & state",
+   "id": "3.10",
+   "title": "NOTIFICATION TAPS VALIDATED",
+   "status": "n/a",
+   "evidence": [
+    "apps/backend/src/features/alerts/service.py"
+   ],
+   "note": "alerts stand in the app only, no notifications of the phone"
+  },
+  {
+   "subtab": "Screens, navigation & state",
+   "id": "3.11",
+   "title": "SESSION TIMEOUT HANDLED",
+   "status": "pass",
+   "evidence": [
+    "apps/frontend/lib/core/widgets/app_lock.dart"
+   ],
+   "note": "the app lock lies over every page; the page under it stays as it is"
+  },
+  {
+   "subtab": "Screens, navigation & state",
+   "id": "3.12",
+   "title": "WEB LANDING PAGE FOR SEARCH",
+   "status": "n/a",
+   "evidence": [
+    "AGENTS.md"
+   ],
+   "note": "no web page"
+  },
+  {
+   "subtab": "Screens, navigation & state",
+   "id": "3.13",
+   "title": "LAST ROW NOT COVERED",
+   "status": "pass",
+   "evidence": [
+    "apps/frontend/lib/features/goals/presentation/pages/goals_page.dart"
+   ],
+   "note": "free space under the last card, so the round button covers nothing"
+  },
+  {
+   "subtab": "Screens, navigation & state",
+   "id": "4.1",
+   "title": "VIEW MODEL PER SCREEN",
+   "status": "pass",
+   "evidence": [
+    "apps/frontend/lib/features/goals/presentation/state/goal_form.dart"
+   ],
+   "note": "a state holder for each task"
+  },
+  {
+   "subtab": "Screens, navigation & state",
+   "id": "4.2",
+   "title": "COMMAND STATE VISIBLE",
+   "status": "pass",
+   "evidence": [
+    "apps/frontend/test/features/goals/feat060_goal_pages_test.dart"
+   ],
+   "note": "loading, done and failed are shown and tested"
+  },
+  {
+   "subtab": "Screens, navigation & state",
+   "id": "4.3",
+   "title": "DOUBLE SUBMIT BLOCKED",
+   "status": "pass",
+   "evidence": [
+    "apps/frontend/test/features/goals/feat060_goal_pages_test.dart",
+    "apps/backend/tests/test_feat060_goal_list_and_form.py#test_FEAT060_TC20_two_taps_store_one_goal"
+   ],
+   "note": "two taps on Save store one goal (TC20)"
+  },
+  {
+   "subtab": "Screens, navigation & state",
+   "id": "4.4",
+   "title": "DISPOSAL",
+   "status": "pass",
+   "evidence": [
+    "apps/frontend/lib/features/goals/presentation/pages/goals_page.dart",
+    "apps/frontend/analysis_options.yaml"
+   ],
+   "note": "scroll holders and text boxes are disposed with their part"
+  },
+  {
+   "subtab": "Screens, navigation & state",
+   "id": "4.5",
+   "title": "STATE RESTORED",
+   "status": "partial",
+   "evidence": [
+    "apps/frontend/lib/features/goals/presentation/state/goal_form.dart",
+    "apps/frontend/test/features/goals/feat060_goal_pages_test.dart"
+   ],
+   "note": "adapted: what was typed stays after Cancel, tabs and Back; after a kill by Android the form is empty"
+  },
+  {
+   "subtab": "Screens, navigation & state",
+   "id": "5.1",
+   "title": "VALIDATION MIRRORS THE CONTRACT",
+   "status": "pass",
+   "evidence": [
+    "apps/frontend/lib/features/goals/domain/usecases/goal_draft.dart",
+    "apps/frontend/test/features/goals/feat060_goal_pages_test.dart"
+   ],
+   "note": "the app asks for the same values as the contract; the engine checks again"
+  },
+  {
+   "subtab": "Screens, navigation & state",
+   "id": "5.2",
+   "title": "SERVER ERRORS MAPPED TO FIELDS",
+   "status": "pass",
+   "evidence": [
+    "apps/frontend/test/features/goals/feat060_goal_pages_test.dart"
+   ],
+   "note": "a name that is taken is told at the form, missing values lead to their boxes (TC14, TC16)"
+  },
+  {
+   "subtab": "Screens, navigation & state",
+   "id": "5.3",
+   "title": "INPUT TYPES AND AUTOFILL",
+   "status": "pass",
+   "evidence": [
+    "apps/frontend/lib/features/goals/presentation/widgets/goal_fields.dart#keyboardType",
+    "apps/frontend/test/features/goals/feat060_goal_pages_test.dart"
+   ],
+   "note": "number keyboard, commas come while typing"
+  },
+  {
+   "subtab": "Screens, navigation & state",
+   "id": "5.4",
+   "title": "NO REDUNDANT ENTRY",
+   "status": "pass",
+   "evidence": [
+    "apps/frontend/test/features/goals/feat060_goal_pages_test.dart"
+   ],
+   "note": "Back keeps what was typed (TC31)"
+  },
+  {
+   "subtab": "Screens, navigation & state",
+   "id": "5.5",
+   "title": "ACCESSIBLE LOGIN",
+   "status": "n/a",
+   "evidence": [
+    "design/security/roles.json"
+   ],
+   "note": "no sign-in form"
+  },
+  {
+   "subtab": "Screens, navigation & state",
+   "id": "5.6",
+   "title": "FIELD VISIBLE ABOVE THE KEYBOARD",
+   "status": "partial",
+   "evidence": [
+    "apps/frontend/test/features/goals/feat060_goal_pages_test.dart"
+   ],
+   "note": "each missing name leads to its box; not seen above a real keyboard — Stop 1"
+  },
+  {
+   "subtab": "Screens, navigation & state",
+   "id": "6.1",
+   "title": "ROUTES DECLARED IN ONE PLACE",
+   "status": "pass",
+   "evidence": [
+    "apps/frontend/lib/core/router/app_router.dart"
+   ],
+   "note": "all pages are in one router"
+  },
+  {
+   "subtab": "Screens, navigation & state",
+   "id": "6.2",
+   "title": "DEEP LINKS VERIFIED",
+   "status": "n/a",
+   "evidence": [
+    "apps/frontend/android/app/src/main/AndroidManifest.xml"
+   ],
+   "note": "no links from outside"
+  },
+  {
+   "subtab": "Screens, navigation & state",
+   "id": "6.3",
+   "title": "DEEP LINK INPUT VALIDATED",
+   "status": "n/a",
+   "evidence": [
+    "apps/frontend/android/app/src/main/AndroidManifest.xml"
+   ],
+   "note": "no links from outside"
+  },
+  {
+   "subtab": "Screens, navigation & state",
+   "id": "6.4",
+   "title": "GUARDED ROUTES",
+   "status": "pass",
+   "evidence": [
+    "apps/frontend/lib/core/widgets/app_lock.dart"
+   ],
+   "note": "the app lock covers every page; there is no sign-in"
+  },
+  {
+   "subtab": "Screens, navigation & state",
+   "id": "6.5",
+   "title": "PREDICTIVE BACK",
+   "status": "pass",
+   "evidence": [
+    "apps/frontend/test/features/goals/feat060_goal_pages_test.dart",
+    "apps/frontend/test/real_stores_test.dart"
+   ],
+   "note": "Back closes the window first, then goes one step back"
+  },
+  {
+   "subtab": "Screens, navigation & state",
+   "id": "6.6",
+   "title": "WEB HISTORY AND TITLES",
+   "status": "n/a",
+   "evidence": [
+    "AGENTS.md"
+   ],
+   "note": "no web app"
+  },
+  {
+   "subtab": "Screens, navigation & state",
+   "id": "6.7",
+   "title": "RETURN ADDRESS LIMITED TO INTERNAL PATHS",
+   "status": "n/a",
+   "evidence": [
+    "design/security/roles.json"
+   ],
+   "note": "no sign-in and no return address"
+  },
+  {
+   "subtab": "Screens, navigation & state",
+   "id": "6.8",
+   "title": "DEEP LINKS BUILD A BACK STACK",
+   "status": "n/a",
+   "evidence": [
+    "apps/frontend/android/app/src/main/AndroidManifest.xml"
+   ],
+   "note": "no links from outside"
+  },
+  {
+   "subtab": "Screens, navigation & state",
+   "id": "7.1",
+   "title": "ONLY THE HAPPY STATE",
+   "status": "pass",
+   "evidence": [
+    "apps/frontend/test/features/goals/feat060_goal_pages_test.dart"
+   ],
+   "note": "avoided: see 3.1"
+  },
+  {
+   "subtab": "Screens, navigation & state",
+   "id": "7.2",
+   "title": "LEAKED CONTROLLER",
+   "status": "pass",
+   "evidence": [
+    "apps/frontend/lib/features/goals/presentation/pages/goals_page.dart",
+    "apps/frontend/analysis_options.yaml"
+   ],
+   "note": "scroll holders and text boxes are disposed with their part"
+  },
+  {
+   "subtab": "Screens, navigation & state",
+   "id": "7.3",
+   "title": "UNVALIDATED DEEP LINK",
+   "status": "n/a",
+   "evidence": [
+    "apps/frontend/android/app/src/main/AndroidManifest.xml"
+   ],
+   "note": "no links from outside"
+  },
+  {
+   "subtab": "Screens, navigation & state",
+   "id": "8.1",
+   "title": "ALL GROUPS TICKED",
+   "status": "pass",
+   "evidence": [
+    "docs/build/features/FEAT-060/fe-build.json"
+   ],
+   "note": "the groups before this point are answered"
+  },
+  {
+   "subtab": "Screens, navigation & state",
+   "id": "8.2",
+   "title": "EXIT TICKS",
+   "status": "partial",
+   "evidence": [
+    "docs/build/features/FEAT-060/fe-build.json"
+   ],
+   "note": "the parts are built; the look of the Developer is open — Stop 1"
+  },
+  {
+   "subtab": "Data & API client",
+   "id": "1.1",
+   "title": "SCREENS EXIT TICKED",
+   "status": "pass",
+   "evidence": [
+    "docs/build/features/FEAT-060/fe-build.json"
+   ],
+   "note": "the groups before this point are answered"
+  },
+  {
+   "subtab": "Data & API client",
+   "id": "1.2",
+   "title": "BUNDLED SPEC AVAILABLE",
+   "status": "partial",
+   "evidence": [
+    "contracts/openapi.yaml",
+    "apps/frontend/test/core/network/contract_engine.dart"
+   ],
+   "note": "the contract is there; the tests use a hand-written stand-in, checked with the schemas — issue 504"
+  },
+  {
+   "subtab": "Data & API client",
+   "id": "2.1",
+   "title": "LOCAL STORE CHOSEN IF DESIGNED",
+   "status": "n/a",
+   "evidence": [
+    "apps/frontend/lib/features/goals/data/repositories/goals_store.dart"
+   ],
+   "note": "the app keeps no bond, payment or goal; only the engine has a database"
+  },
+  {
+   "subtab": "Data & API client",
+   "id": "2.2",
+   "title": "OFFLINE POLICY RECORDED",
+   "status": "pass",
+   "evidence": [
+    "apps/frontend/lib/features/goals/data/repositories/goals_store.dart",
+    "docs/specs/FEAT-060.json"
+   ],
+   "note": "all data is in the engine inside the phone, so FEAT-060 works without internet"
+  },
+  {
+   "subtab": "Data & API client",
+   "id": "3.1",
+   "title": "GENERATED CLIENT USED",
+   "status": "pass",
+   "evidence": [
+    "apps/frontend/lib/core/network/generated/engine_api.dart",
+    "apps/frontend/lib/features/goals/data/repositories/goals_store.dart"
+   ],
+   "note": "only the generated client is called"
+  },
+  {
+   "subtab": "Data & API client",
+   "id": "3.2",
+   "title": "ONE HTTP SETUP",
+   "status": "pass",
+   "evidence": [
+    "apps/frontend/lib/core/network/api_client.dart"
+   ],
+   "note": "one ApiClient"
+  },
+  {
+   "subtab": "Data & API client",
+   "id": "3.3",
+   "title": "TIMEOUTS SET",
+   "status": "pass",
+   "evidence": [
+    "apps/frontend/lib/core/network/api_client.dart"
+   ],
+   "note": "every call has its limit in the one client"
+  },
+  {
+   "subtab": "Data & API client",
+   "id": "3.4",
+   "title": "RETRIES ONLY WHEN SAFE",
+   "status": "pass",
+   "evidence": [
+    "apps/frontend/lib/core/network/api_client.dart",
+    "apps/frontend/test/features/goals/feat060_goals_store_test.dart"
+   ],
+   "note": "only a call without any answer is repeated, at most 3 times with growing waits"
+  },
+  {
+   "subtab": "Data & API client",
+   "id": "3.5",
+   "title": "TRACE HEADER SENT",
+   "status": "partial",
+   "evidence": [
+    "apps/frontend/lib/core/network/api_client.dart"
+   ],
+   "note": "adapted: the engine's own request number instead of traceparent (ADR-OBS-0001)"
+  },
+  {
+   "subtab": "Data & API client",
+   "id": "3.6",
+   "title": "ERRORS MAPPED ONCE",
+   "status": "pass",
+   "evidence": [
+    "apps/frontend/lib/features/goals/data/repositories/goals_store.dart#ApiFailure"
+   ],
+   "note": "a failure of the engine is turned into the app's own words in the store"
+  },
+  {
+   "subtab": "Data & API client",
+   "id": "3.7",
+   "title": "TOKEN REFRESH SINGLE-FLIGHT",
+   "status": "partial",
+   "evidence": [
+    "apps/frontend/lib/core/network/api_client.dart"
+   ],
+   "note": "adapted: no sign-in; the key of the engine is read again once after a 401, tested"
+  },
+  {
+   "subtab": "Data & API client",
+   "id": "3.8",
+   "title": "UPGRADE-REQUIRED HANDLED",
+   "status": "n/a",
+   "evidence": [
+    "docs/adr/0027-open-source.json"
+   ],
+   "note": "app and engine are one package"
+  },
+  {
+   "subtab": "Data & API client",
+   "id": "3.9",
+   "title": "UNKNOWN ENUM VALUES HANDLED",
+   "status": "pass",
+   "evidence": [
+    "apps/frontend/lib/features/goals/data/repositories/goals_store.dart",
+    "apps/frontend/test/features/goals/feat060_goals_store_test.dart"
+   ],
+   "note": "an unknown word of the engine falls back to a quiet state, no crash"
+  },
+  {
+   "subtab": "Data & API client",
+   "id": "3.10",
+   "title": "REQUESTS CANCELLED ON LEAVE",
+   "status": "partial",
+   "evidence": [
+    "apps/frontend/lib/features/goals/presentation/state/goal_form.dart"
+   ],
+   "note": "adapted: a late answer is dropped; the call itself ends inside the phone"
+  },
+  {
+   "subtab": "Data & API client",
+   "id": "3.11",
+   "title": "IMAGES LOADED WITH CACHE AND AUTH",
+   "status": "n/a",
+   "evidence": [
+    "contracts/openapi.yaml"
+   ],
+   "note": "no pictures from the network, no uploads, no open connection"
+  },
+  {
+   "subtab": "Data & API client",
+   "id": "3.12",
+   "title": "UPLOADS RESUMABLE AND CHECKED",
+   "status": "n/a",
+   "evidence": [
+    "contracts/openapi.yaml"
+   ],
+   "note": "no pictures from the network, no uploads, no open connection"
+  },
+  {
+   "subtab": "Data & API client",
+   "id": "3.13",
+   "title": "REAL-TIME RECONNECT",
+   "status": "n/a",
+   "evidence": [
+    "contracts/openapi.yaml"
+   ],
+   "note": "no pictures from the network, no uploads, no open connection"
+  },
+  {
+   "subtab": "Data & API client",
+   "id": "3.14",
+   "title": "SERVER TIME USED FOR RULES",
+   "status": "pass",
+   "evidence": [
+    "docs/specs/FEAT-060.json",
+    "design/backend/be-lock.json"
+   ],
+   "note": "app and engine run on one phone with one clock, both count in the day of India"
+  },
+  {
+   "subtab": "Data & API client",
+   "id": "3.15",
+   "title": "LARGE RESPONSES PARSED OFF THE UI THREAD",
+   "status": "partial",
+   "evidence": [
+    "apps/frontend/lib/core/network/api_client.dart"
+   ],
+   "note": "adapted: answers are read on the main thread; size and time were not measured on a phone — Full testing step"
+  },
+  {
+   "subtab": "Data & API client",
+   "id": "3.16",
+   "title": "CLIENT TIMERS USE MONOTONIC TIME",
+   "status": "n/a",
+   "evidence": [
+    "apps/frontend/lib/features/goals/presentation/state/goal_form.dart"
+   ],
+   "note": "FEAT-060 counts no seconds itself"
+  },
+  {
+   "subtab": "Data & API client",
+   "id": "3.17",
+   "title": "TLS FAILURES SHOWN APART FROM OFFLINE",
+   "status": "n/a",
+   "evidence": [
+    "apps/frontend/android/app/src/main/res/xml/network_security_config.xml"
+   ],
+   "note": "the app talks only to its engine inside the phone, without TLS"
+  },
+  {
+   "subtab": "Data & API client",
+   "id": "4.1",
+   "title": "REPOSITORY IS THE SOURCE OF TRUTH",
+   "status": "pass",
+   "evidence": [
+    "apps/frontend/lib/features/goals/data/repositories/goals_store.dart"
+   ],
+   "note": "the pages read through the store"
+  },
+  {
+   "subtab": "Data & API client",
+   "id": "4.2",
+   "title": "CACHE RULES PER REPOSITORY",
+   "status": "pass",
+   "evidence": [
+    "apps/frontend/lib/features/goals/data/repositories/goals_store.dart#_versions",
+    "apps/frontend/test/real_stores_test.dart"
+   ],
+   "note": "the app keeps only the version of each goal it has read, for the next change; each opening and each save asks the engine again"
+  },
+  {
+   "subtab": "Data & API client",
+   "id": "4.3",
+   "title": "ETAGS USED",
+   "status": "pass",
+   "evidence": [
+    "apps/frontend/lib/features/goals/data/repositories/goals_store.dart#ifMatch",
+    "apps/frontend/test/features/goals/feat060_goals_store_test.dart"
+   ],
+   "note": "the version of a goal goes back with a change (TC21)"
+  },
+  {
+   "subtab": "Data & API client",
+   "id": "4.4",
+   "title": "OFFLINE WRITES QUEUED",
+   "status": "n/a",
+   "evidence": [
+    "apps/frontend/lib/features/goals/data/repositories/goals_store.dart"
+   ],
+   "note": "the app keeps no bond, payment or goal; only the engine has a database"
+  },
+  {
+   "subtab": "Data & API client",
+   "id": "4.5",
+   "title": "CONNECTIVITY SHOWN",
+   "status": "pass",
+   "evidence": [
+    "apps/frontend/test/features/goals/feat060_goal_pages_test.dart"
+   ],
+   "note": "a failed Sync says from which day the facts are (TC29)"
+  },
+  {
+   "subtab": "Data & API client",
+   "id": "4.6",
+   "title": "LOCAL SCHEMA MIGRATED",
+   "status": "n/a",
+   "evidence": [
+    "apps/frontend/lib/features/goals/data/repositories/goals_store.dart"
+   ],
+   "note": "the app keeps no bond, payment or goal; only the engine has a database"
+  },
+  {
+   "subtab": "Data & API client",
+   "id": "4.7",
+   "title": "BACKGROUND SYNC BY WORKMANAGER",
+   "status": "n/a",
+   "evidence": [
+    "apps/frontend/android/app/src/main/AndroidManifest.xml"
+   ],
+   "note": "no background work and no push: only a tap asks the websites"
+  },
+  {
+   "subtab": "Data & API client",
+   "id": "4.8",
+   "title": "PUSH TOKEN REGISTERED AND CLEARED",
+   "status": "n/a",
+   "evidence": [
+    "apps/frontend/android/app/src/main/AndroidManifest.xml"
+   ],
+   "note": "no background work and no push: only a tap asks the websites"
+  },
+  {
+   "subtab": "Data & API client",
+   "id": "4.9",
+   "title": "QUEUE RETRIES ONLY TRANSIENT ERRORS",
+   "status": "n/a",
+   "evidence": [
+    "apps/frontend/lib/features/goals/data/repositories/goals_store.dart"
+   ],
+   "note": "the app keeps no bond, payment or goal; only the engine has a database"
+  },
+  {
+   "subtab": "Data & API client",
+   "id": "5.1",
+   "title": "HAND-WRITTEN DTO",
+   "status": "pass",
+   "evidence": [
+    "apps/frontend/lib/features/goals/data/repositories/goals_store.dart"
+   ],
+   "note": "avoided: the wire models are generated"
+  },
+  {
+   "subtab": "Data & API client",
+   "id": "5.2",
+   "title": "UNSAFE WRITE RETRIED WITHOUT A KEY",
+   "status": "pass",
+   "evidence": [
+    "apps/frontend/lib/features/goals/data/repositories/goals_store.dart#idempotencyKey"
+   ],
+   "note": "avoided: every write has its key"
+  },
+  {
+   "subtab": "Data & API client",
+   "id": "5.3",
+   "title": "REFRESH STORM",
+   "status": "n/a",
+   "evidence": [
+    "design/security/roles.json"
+   ],
+   "note": "no sign-in tokens"
+  },
+  {
+   "subtab": "Data & API client",
+   "id": "6.1",
+   "title": "ALL GROUPS TICKED",
+   "status": "pass",
+   "evidence": [
+    "docs/build/features/FEAT-060/fe-build.json"
+   ],
+   "note": "the groups before this point are answered"
+  },
+  {
+   "subtab": "Data & API client",
+   "id": "6.2",
+   "title": "EXIT TICKS",
+   "status": "pass",
+   "evidence": [
+    "apps/frontend/lib/features/goals/data/repositories/goals_store.dart",
+    "apps/frontend/test/features/goals/feat060_goals_store_test.dart"
+   ],
+   "note": "built to contract 0.10.0-dev.5"
+  },
+  {
+   "subtab": "Platform & device features",
+   "id": "1.1",
+   "title": "DATA & API CLIENT EXIT TICKED",
+   "status": "pass",
+   "evidence": [
+    "docs/build/features/FEAT-060/fe-build.json"
+   ],
+   "note": "the groups before this point are answered"
+  },
+  {
+   "subtab": "Platform & device features",
+   "id": "1.2",
+   "title": "DEVICE FEATURES LISTED",
+   "status": "pass",
+   "evidence": [
+    "docs/specs/FEAT-060.json"
+   ],
+   "note": "FEAT-060 uses no function of the phone beyond the copy of public facts"
+  },
+  {
+   "subtab": "Platform & device features",
+   "id": "2.1",
+   "title": "PLUGINS VETTED",
+   "status": "n/a",
+   "evidence": [
+    "apps/frontend/pubspec.yaml"
+   ],
+   "note": "no plugin added"
+  },
+  {
+   "subtab": "Platform & device features",
+   "id": "2.2",
+   "title": "MANIFEST PERMISSION LIST",
+   "status": "pass",
+   "evidence": [
+    "apps/frontend/android/app/src/main/AndroidManifest.xml"
+   ],
+   "note": "FEAT-060 adds no permission; the manifest is unchanged"
+  },
+  {
+   "subtab": "Platform & device features",
+   "id": "2.3",
+   "title": "PUSH PROVIDER INTEGRATED",
+   "status": "n/a",
+   "evidence": [
+    "apps/backend/src/features/alerts/service.py"
+   ],
+   "note": "no push messages"
+  },
+  {
+   "subtab": "Platform & device features",
+   "id": "3.1",
+   "title": "CHANNELS PER TYPE",
+   "status": "n/a",
+   "evidence": [
+    "apps/backend/src/features/alerts/service.py"
+   ],
+   "note": "no notifications of the phone"
+  },
+  {
+   "subtab": "Platform & device features",
+   "id": "3.2",
+   "title": "THREE APP STATES HANDLED",
+   "status": "n/a",
+   "evidence": [
+    "apps/backend/src/features/alerts/service.py"
+   ],
+   "note": "no notifications of the phone"
+  },
+  {
+   "subtab": "Platform & device features",
+   "id": "3.3",
+   "title": "PAYLOAD NOT TRUSTED",
+   "status": "n/a",
+   "evidence": [
+    "apps/backend/src/features/alerts/service.py"
+   ],
+   "note": "no notifications of the phone"
+  },
+  {
+   "subtab": "Platform & device features",
+   "id": "3.4",
+   "title": "NO SENSITIVE TEXT ON LOCK SCREEN",
+   "status": "n/a",
+   "evidence": [
+    "apps/backend/src/features/alerts/service.py"
+   ],
+   "note": "no notifications of the phone"
+  },
+  {
+   "subtab": "Platform & device features",
+   "id": "4.1",
+   "title": "BACKGROUND WORK BY WORKMANAGER",
+   "status": "n/a",
+   "evidence": [
+    "apps/frontend/android/app/src/main/AndroidManifest.xml"
+   ],
+   "note": "no background work, service, alarm or location (Developer's rule: nothing automatic)"
+  },
+  {
+   "subtab": "Platform & device features",
+   "id": "4.2",
+   "title": "FOREGROUND SERVICE TYPE DECLARED",
+   "status": "n/a",
+   "evidence": [
+    "apps/frontend/android/app/src/main/AndroidManifest.xml"
+   ],
+   "note": "no background work, service, alarm or location (Developer's rule: nothing automatic)"
+  },
+  {
+   "subtab": "Platform & device features",
+   "id": "4.3",
+   "title": "EXACT ALARMS AVOIDED",
+   "status": "n/a",
+   "evidence": [
+    "apps/frontend/android/app/src/main/AndroidManifest.xml"
+   ],
+   "note": "no background work, service, alarm or location (Developer's rule: nothing automatic)"
+  },
+  {
+   "subtab": "Platform & device features",
+   "id": "4.4",
+   "title": "LOCATION ONLY FOR LISTED FEATURES",
+   "status": "n/a",
+   "evidence": [
+    "apps/frontend/android/app/src/main/AndroidManifest.xml"
+   ],
+   "note": "no background work, service, alarm or location (Developer's rule: nothing automatic)"
+  },
+  {
+   "subtab": "Platform & device features",
+   "id": "5.1",
+   "title": "PHOTO PICKER FOR IMAGES",
+   "status": "n/a",
+   "evidence": [
+    "apps/frontend/android/app/src/main/AndroidManifest.xml"
+   ],
+   "note": "no pictures, files or camera are asked for"
+  },
+  {
+   "subtab": "Platform & device features",
+   "id": "5.2",
+   "title": "FILES THROUGH THE SYSTEM PICKER",
+   "status": "n/a",
+   "evidence": [
+    "apps/frontend/android/app/src/main/AndroidManifest.xml"
+   ],
+   "note": "no pictures, files or camera are asked for"
+  },
+  {
+   "subtab": "Platform & device features",
+   "id": "5.3",
+   "title": "CAMERA ONLY ON USE",
+   "status": "n/a",
+   "evidence": [
+    "apps/frontend/android/app/src/main/AndroidManifest.xml"
+   ],
+   "note": "no pictures, files or camera are asked for"
+  },
+  {
+   "subtab": "Platform & device features",
+   "id": "5.4",
+   "title": "SHARED CONTENT VALIDATED",
+   "status": "n/a",
+   "evidence": [
+    "apps/frontend/android/app/src/main/AndroidManifest.xml"
+   ],
+   "note": "nothing can be shared into the app"
+  },
+  {
+   "subtab": "Platform & device features",
+   "id": "5.5",
+   "title": "CLIPBOARD MARKED SENSITIVE",
+   "status": "n/a",
+   "evidence": [
+    "apps/frontend/lib/features/goals/presentation/pages/goals_page.dart"
+   ],
+   "note": "FEAT-060 copies nothing"
+  },
+  {
+   "subtab": "Platform & device features",
+   "id": "5.6",
+   "title": "PICKED FILES CHECKED BEFORE UPLOAD",
+   "status": "n/a",
+   "evidence": [
+    "apps/frontend/android/app/src/main/AndroidManifest.xml"
+   ],
+   "note": "no files are picked"
+  },
+  {
+   "subtab": "Platform & device features",
+   "id": "5.7",
+   "title": "SHARED FILES USE SCOPED CONTENT URIS",
+   "status": "n/a",
+   "evidence": [
+    "apps/frontend/android/app/src/main/AndroidManifest.xml"
+   ],
+   "note": "FEAT-060 shares no file"
+  },
+  {
+   "subtab": "Platform & device features",
+   "id": "6.1",
+   "title": "BIOMETRIC PROMPT FROM THE PLATFORM",
+   "status": "pass",
+   "evidence": [
+    "apps/frontend/lib/core/widgets/app_lock.dart"
+   ],
+   "note": "set once: Android's own unlock window"
+  },
+  {
+   "subtab": "Platform & device features",
+   "id": "6.2",
+   "title": "IN-APP UPDATES",
+   "status": "n/a",
+   "evidence": [
+    "docs/adr/0027-open-source.json"
+   ],
+   "note": "no Google Play"
+  },
+  {
+   "subtab": "Platform & device features",
+   "id": "6.3",
+   "title": "IN-APP REVIEW LIMITED",
+   "status": "n/a",
+   "evidence": [
+    "docs/adr/0027-open-source.json"
+   ],
+   "note": "no Google Play"
+  },
+  {
+   "subtab": "Platform & device features",
+   "id": "6.4",
+   "title": "HAPTICS CONSISTENT",
+   "status": "n/a",
+   "evidence": [
+    "apps/frontend/lib/features/goals/presentation/pages/goals_page.dart"
+   ],
+   "note": "no vibration"
+  },
+  {
+   "subtab": "Platform & device features",
+   "id": "7.1",
+   "title": "PERMISSION INHERITED FROM A PLUGIN",
+   "status": "pass",
+   "evidence": [
+    "apps/frontend/android/app/src/main/AndroidManifest.xml"
+   ],
+   "note": "avoided: no permission was added"
+  },
+  {
+   "subtab": "Platform & device features",
+   "id": "7.2",
+   "title": "NOTIFICATION OPENS STALE DATA",
+   "status": "n/a",
+   "evidence": [
+    "apps/backend/src/features/alerts/service.py"
+   ],
+   "note": "no notifications"
+  },
+  {
+   "subtab": "Platform & device features",
+   "id": "7.3",
+   "title": "BROAD STORAGE PERMISSION",
+   "status": "pass",
+   "evidence": [
+    "apps/frontend/android/app/src/main/AndroidManifest.xml"
+   ],
+   "note": "avoided: no storage permission"
+  },
+  {
+   "subtab": "Platform & device features",
+   "id": "8.1",
+   "title": "ALL GROUPS TICKED",
+   "status": "pass",
+   "evidence": [
+    "docs/build/features/FEAT-060/fe-build.json"
+   ],
+   "note": "the groups before this point are answered"
+  },
+  {
+   "subtab": "Platform & device features",
+   "id": "8.2",
+   "title": "EXIT TICKS",
+   "status": "pass",
+   "evidence": [
+    "docs/build/features/FEAT-060/fe-build.json"
+   ],
+   "note": "nothing of the phone is open for FEAT-060"
+  },
+  {
+   "subtab": "Web app",
+   "id": "1.1",
+   "title": "PLATFORM & DEVICE FEATURES EXIT TICKED",
+   "status": "n/a",
+   "evidence": [
+    "AGENTS.md"
+   ],
+   "note": "the web app is dropped, Android only (AGENTS.md)"
+  },
+  {
+   "subtab": "Web app",
+   "id": "1.2",
+   "title": "BROWSER SUPPORT MATRIX LOCKED",
+   "status": "n/a",
+   "evidence": [
+    "AGENTS.md"
+   ],
+   "note": "the web app is dropped, Android only (AGENTS.md)"
+  },
+  {
+   "subtab": "Web app",
+   "id": "2.1",
+   "title": "RENDERER CHOSEN",
+   "status": "n/a",
+   "evidence": [
+    "AGENTS.md"
+   ],
+   "note": "the web app is dropped, Android only (AGENTS.md)"
+  },
+  {
+   "subtab": "Web app",
+   "id": "2.2",
+   "title": "URL STRATEGY CHOSEN",
+   "status": "n/a",
+   "evidence": [
+    "AGENTS.md"
+   ],
+   "note": "the web app is dropped, Android only (AGENTS.md)"
+  },
+  {
+   "subtab": "Web app",
+   "id": "2.3",
+   "title": "HOSTING AND CDN CHOSEN",
+   "status": "n/a",
+   "evidence": [
+    "AGENTS.md"
+   ],
+   "note": "the web app is dropped, Android only (AGENTS.md)"
+  },
+  {
+   "subtab": "Web app",
+   "id": "2.4",
+   "title": "SERVICE WORKER VERSION FILE AND KILL SWITCH DECIDED",
+   "status": "n/a",
+   "evidence": [
+    "AGENTS.md"
+   ],
+   "note": "the web app is dropped, Android only (AGENTS.md)"
+  },
+  {
+   "subtab": "Web app",
+   "id": "2.5",
+   "title": "CROSS-ORIGIN AND CSP HEADERS DECIDED",
+   "status": "n/a",
+   "evidence": [
+    "AGENTS.md"
+   ],
+   "note": "the web app is dropped, Android only (AGENTS.md)"
+  },
+  {
+   "subtab": "Web app",
+   "id": "2.6",
+   "title": "UNSUPPORTED BROWSER FALLBACK DECIDED",
+   "status": "n/a",
+   "evidence": [
+    "AGENTS.md"
+   ],
+   "note": "the web app is dropped, Android only (AGENTS.md)"
+  },
+  {
+   "subtab": "Web app",
+   "id": "3.1",
+   "title": "EVERY SCREEN HAS A URL",
+   "status": "n/a",
+   "evidence": [
+    "AGENTS.md"
+   ],
+   "note": "the web app is dropped, Android only (AGENTS.md)"
+  },
+  {
+   "subtab": "Web app",
+   "id": "3.2",
+   "title": "REFRESH KEEPS THE PLACE",
+   "status": "n/a",
+   "evidence": [
+    "AGENTS.md"
+   ],
+   "note": "the web app is dropped, Android only (AGENTS.md)"
+  },
+  {
+   "subtab": "Web app",
+   "id": "3.3",
+   "title": "BACK AND FORWARD WORK",
+   "status": "n/a",
+   "evidence": [
+    "AGENTS.md"
+   ],
+   "note": "the web app is dropped, Android only (AGENTS.md)"
+  },
+  {
+   "subtab": "Web app",
+   "id": "3.4",
+   "title": "UNSUPPORTED BROWSER MESSAGE",
+   "status": "n/a",
+   "evidence": [
+    "AGENTS.md"
+   ],
+   "note": "the web app is dropped, Android only (AGENTS.md)"
+  },
+  {
+   "subtab": "Web app",
+   "id": "4.1",
+   "title": "RESPONSIVE TO DESKTOP WIDTHS",
+   "status": "n/a",
+   "evidence": [
+    "AGENTS.md"
+   ],
+   "note": "the web app is dropped, Android only (AGENTS.md)"
+  },
+  {
+   "subtab": "Web app",
+   "id": "4.2",
+   "title": "TEXT SELECTABLE WHERE EXPECTED",
+   "status": "n/a",
+   "evidence": [
+    "AGENTS.md"
+   ],
+   "note": "the web app is dropped, Android only (AGENTS.md)"
+  },
+  {
+   "subtab": "Web app",
+   "id": "4.3",
+   "title": "KEYBOARD SHORTCUTS DOCUMENTED",
+   "status": "n/a",
+   "evidence": [
+    "AGENTS.md"
+   ],
+   "note": "the web app is dropped, Android only (AGENTS.md)"
+  },
+  {
+   "subtab": "Web app",
+   "id": "4.4",
+   "title": "MOUSE BEHAVIOURS",
+   "status": "n/a",
+   "evidence": [
+    "AGENTS.md"
+   ],
+   "note": "the web app is dropped, Android only (AGENTS.md)"
+  },
+  {
+   "subtab": "Web app",
+   "id": "4.5",
+   "title": "SEMANTICS ON FOR ASSISTIVE TECHNOLOGY",
+   "status": "n/a",
+   "evidence": [
+    "AGENTS.md"
+   ],
+   "note": "the web app is dropped, Android only (AGENTS.md)"
+  },
+  {
+   "subtab": "Web app",
+   "id": "5.1",
+   "title": "SERVICE WORKER UPDATE RULE",
+   "status": "n/a",
+   "evidence": [
+    "AGENTS.md"
+   ],
+   "note": "the web app is dropped, Android only (AGENTS.md)"
+  },
+  {
+   "subtab": "Web app",
+   "id": "5.2",
+   "title": "OFFLINE PAGE",
+   "status": "n/a",
+   "evidence": [
+    "AGENTS.md"
+   ],
+   "note": "the web app is dropped, Android only (AGENTS.md)"
+  },
+  {
+   "subtab": "Web app",
+   "id": "5.3",
+   "title": "INSTALL METADATA",
+   "status": "n/a",
+   "evidence": [
+    "AGENTS.md"
+   ],
+   "note": "the web app is dropped, Android only (AGENTS.md)"
+  },
+  {
+   "subtab": "Web app",
+   "id": "5.4",
+   "title": "META TAGS AND PREVIEW",
+   "status": "n/a",
+   "evidence": [
+    "AGENTS.md"
+   ],
+   "note": "the web app is dropped, Android only (AGENTS.md)"
+  },
+  {
+   "subtab": "Web app",
+   "id": "5.5",
+   "title": "ROBOTS RULES",
+   "status": "n/a",
+   "evidence": [
+    "AGENTS.md"
+   ],
+   "note": "the web app is dropped, Android only (AGENTS.md)"
+  },
+  {
+   "subtab": "Web app",
+   "id": "5.6",
+   "title": "OFFLINE CACHE CAPPED AND CLEARED ON SIGN-OUT",
+   "status": "n/a",
+   "evidence": [
+    "AGENTS.md"
+   ],
+   "note": "the web app is dropped, Android only (AGENTS.md)"
+  },
+  {
+   "subtab": "Web app",
+   "id": "5.7",
+   "title": "ONE CANONICAL HOST AND REAL 404",
+   "status": "n/a",
+   "evidence": [
+    "AGENTS.md"
+   ],
+   "note": "the web app is dropped, Android only (AGENTS.md)"
+  },
+  {
+   "subtab": "Web app",
+   "id": "6.1",
+   "title": "COOKIE CONSENT ON WEB",
+   "status": "n/a",
+   "evidence": [
+    "AGENTS.md"
+   ],
+   "note": "the web app is dropped, Android only (AGENTS.md)"
+  },
+  {
+   "subtab": "Web app",
+   "id": "6.2",
+   "title": "CORS MATCHES THE API",
+   "status": "n/a",
+   "evidence": [
+    "AGENTS.md"
+   ],
+   "note": "the web app is dropped, Android only (AGENTS.md)"
+  },
+  {
+   "subtab": "Web app",
+   "id": "6.3",
+   "title": "WEB ANALYTICS RESPECTS CONSENT",
+   "status": "n/a",
+   "evidence": [
+    "AGENTS.md"
+   ],
+   "note": "the web app is dropped, Android only (AGENTS.md)"
+  },
+  {
+   "subtab": "Web app",
+   "id": "7.1",
+   "title": "REFRESH LOSES THE SCREEN",
+   "status": "n/a",
+   "evidence": [
+    "AGENTS.md"
+   ],
+   "note": "the web app is dropped, Android only (AGENTS.md)"
+  },
+  {
+   "subtab": "Web app",
+   "id": "7.2",
+   "title": "STUCK ON AN OLD VERSION",
+   "status": "n/a",
+   "evidence": [
+    "AGENTS.md"
+   ],
+   "note": "the web app is dropped, Android only (AGENTS.md)"
+  },
+  {
+   "subtab": "Web app",
+   "id": "7.3",
+   "title": "COOKIES BEFORE CONSENT",
+   "status": "n/a",
+   "evidence": [
+    "AGENTS.md"
+   ],
+   "note": "the web app is dropped, Android only (AGENTS.md)"
+  },
+  {
+   "subtab": "Web app",
+   "id": "8.1",
+   "title": "ALL GROUPS TICKED",
+   "status": "n/a",
+   "evidence": [
+    "AGENTS.md"
+   ],
+   "note": "the web app is dropped, Android only (AGENTS.md)"
+  },
+  {
+   "subtab": "Web app",
+   "id": "8.2",
+   "title": "EXIT TICKS",
+   "status": "n/a",
+   "evidence": [
+    "AGENTS.md"
+   ],
+   "note": "the web app is dropped, Android only (AGENTS.md)"
+  },
+  {
+   "subtab": "Accessibility & localisation",
+   "id": "1.1",
+   "title": "WEB APP EXIT TICKED",
+   "status": "pass",
+   "evidence": [
+    "docs/build/features/FEAT-060/fe-build.json"
+   ],
+   "note": "the groups before this point are answered"
+  },
+  {
+   "subtab": "Accessibility & localisation",
+   "id": "1.2",
+   "title": "ACCESSIBILITY AND LOCALE TARGETS LOCKED",
+   "status": "pass",
+   "evidence": [
+    "docs/planning/non-functional-requirements.json"
+   ],
+   "note": "WCAG 2.2 AA and English only are set"
+  },
+  {
+   "subtab": "Accessibility & localisation",
+   "id": "2.1",
+   "title": "ACCESSIBILITY TEST TOOLS CHOSEN",
+   "status": "partial",
+   "evidence": [
+    "docs/planning/test-plan.json"
+   ],
+   "note": "adapted: Flutter's checks of touch size and contrast; TalkBack was retired by the Developer on 2026-12-28"
+  },
+  {
+   "subtab": "Accessibility & localisation",
+   "id": "2.2",
+   "title": "TRANSLATION TOOL CHOSEN",
+   "status": "n/a",
+   "evidence": [
+    "apps/frontend/lib/l10n/app_en.arb"
+   ],
+   "note": "one language"
+  },
+  {
+   "subtab": "Accessibility & localisation",
+   "id": "2.3",
+   "title": "ACCESSIBILITY OWNER",
+   "status": "pass",
+   "evidence": [
+    "AGENTS.md"
+   ],
+   "note": "Claude checks, the Developer owns"
+  },
+  {
+   "subtab": "Accessibility & localisation",
+   "id": "3.1",
+   "title": "EVERY CONTROL LABELLED",
+   "status": "pass",
+   "evidence": [
+    "apps/frontend/test/features/goals/feat060_goal_names_test.dart#FEAT060 TC53 TC54"
+   ],
+   "note": "every control of every page, window and state has a name and 48 dp; the round button said \"Add bond\" on Goals and is repaired"
+  },
+  {
+   "subtab": "Accessibility & localisation",
+   "id": "3.2",
+   "title": "IMAGES DESCRIBED OR HIDDEN",
+   "status": "pass",
+   "evidence": [
+    "apps/frontend/lib/features/goals/presentation"
+   ],
+   "note": "signs stand beside their words"
+  },
+  {
+   "subtab": "Accessibility & localisation",
+   "id": "3.3",
+   "title": "READING ORDER LOGICAL",
+   "status": "n/a",
+   "evidence": [
+    "docs/planning/non-functional-requirements.json#Retired 2026-12-28"
+   ],
+   "note": "no longer asked: TalkBack was retired by the Developer on 2026-12-28"
+  },
+  {
+   "subtab": "Accessibility & localisation",
+   "id": "3.4",
+   "title": "FOCUS VISIBLE AND NOT HIDDEN",
+   "status": "partial",
+   "evidence": [
+    "apps/frontend/lib/core/widgets/focus_ring.dart"
+   ],
+   "note": "the shared frame shows the selected control; not looked at on the new pages — Stop 1"
+  },
+  {
+   "subtab": "Accessibility & localisation",
+   "id": "3.5",
+   "title": "KEYBOARD REACHABLE ON WEB",
+   "status": "n/a",
+   "evidence": [
+    "AGENTS.md"
+   ],
+   "note": "no web app"
+  },
+  {
+   "subtab": "Accessibility & localisation",
+   "id": "3.6",
+   "title": "STATUS MESSAGES ANNOUNCED",
+   "status": "n/a",
+   "evidence": [
+    "docs/planning/non-functional-requirements.json#Retired 2026-12-28"
+   ],
+   "note": "no longer asked: TalkBack was retired by the Developer on 2026-12-28"
+  },
+  {
+   "subtab": "Accessibility & localisation",
+   "id": "3.7",
+   "title": "DRAGGING HAS AN ALTERNATIVE",
+   "status": "pass",
+   "evidence": [
+    "apps/frontend/lib/features/goals/presentation/pages/goals_page.dart"
+   ],
+   "note": "nothing is dragged; lists and tables only scroll"
+  },
+  {
+   "subtab": "Accessibility & localisation",
+   "id": "3.8",
+   "title": "REDUCED MOTION",
+   "status": "pass",
+   "evidence": [
+    "apps/frontend/test/features/goals/feat060_goal_pages_test.dart#moves at once without motion",
+    "apps/frontend/lib/features/goals/presentation/widgets/goal_bars.dart"
+   ],
+   "note": "with motion switched off the jump to the top needs no frame, with motion it moves; list, form and goal page use the same frame"
+  },
+  {
+   "subtab": "Accessibility & localisation",
+   "id": "3.9",
+   "title": "HEADINGS MARKED",
+   "status": "n/a",
+   "evidence": [
+    "docs/planning/non-functional-requirements.json#Retired 2026-12-28"
+   ],
+   "note": "no longer asked: TalkBack was retired by the Developer on 2026-12-28"
+  },
+  {
+   "subtab": "Accessibility & localisation",
+   "id": "3.10",
+   "title": "COLOUR NOT THE ONLY CUE",
+   "status": "pass",
+   "evidence": [
+    "apps/frontend/test/features/goals/feat060_goal_pages_test.dart"
+   ],
+   "note": "missed, late, paid and ended are words, not colours alone"
+  },
+  {
+   "subtab": "Accessibility & localisation",
+   "id": "3.11",
+   "title": "TIME LIMITS ADJUSTABLE",
+   "status": "n/a",
+   "evidence": [
+    "apps/frontend/lib/features/goals/presentation/pages/goals_page.dart"
+   ],
+   "note": "FEAT-060 has no time limit"
+  },
+  {
+   "subtab": "Accessibility & localisation",
+   "id": "3.12",
+   "title": "MEDIA HAS CAPTIONS",
+   "status": "n/a",
+   "evidence": [
+    "apps/frontend/lib/features/goals/presentation/pages/goals_page.dart"
+   ],
+   "note": "no video or sound"
+  },
+  {
+   "subtab": "Accessibility & localisation",
+   "id": "3.13",
+   "title": "WEB PAGE LANGUAGE SET",
+   "status": "n/a",
+   "evidence": [
+    "AGENTS.md"
+   ],
+   "note": "no web app"
+  },
+  {
+   "subtab": "Accessibility & localisation",
+   "id": "3.14",
+   "title": "NON-LINEAR FONT SCALING",
+   "status": "pass",
+   "evidence": [
+    "apps/frontend/test/features/goals/feat060_goal_pages_test.dart#FEAT060 TC37"
+   ],
+   "note": "320 dp with letters at 200 % by test; not seen on a phone"
+  },
+  {
+   "subtab": "Accessibility & localisation",
+   "id": "3.15",
+   "title": "ERROR FOCUS AND LIVE REGIONS SET",
+   "status": "pass",
+   "evidence": [
+    "apps/frontend/test/features/goals/feat060_goal_pages_test.dart"
+   ],
+   "note": "a Save with missing values shows them, and each name leads to its box"
+  },
+  {
+   "subtab": "Accessibility & localisation",
+   "id": "4.1",
+   "title": "AUTOMATED CHECKS IN TESTS",
+   "status": "pass",
+   "evidence": [
+    "apps/frontend/test/features/goals/feat060_goal_pages_test.dart",
+    "apps/frontend/test/features/goals/feat060_goal_names_test.dart"
+   ],
+   "note": "touch size, labels and contrast are measured on every page, window and state"
+  },
+  {
+   "subtab": "Accessibility & localisation",
+   "id": "4.2",
+   "title": "WEB SCREEN READER WALK-THROUGH",
+   "status": "n/a",
+   "evidence": [
+    "AGENTS.md"
+   ],
+   "note": "no web app"
+  },
+  {
+   "subtab": "Accessibility & localisation",
+   "id": "4.3",
+   "title": "200% TEXT AND DISPLAY SIZE",
+   "status": "pass",
+   "evidence": [
+    "apps/frontend/test/features/goals/feat060_goal_pages_test.dart#FEAT060 TC37"
+   ],
+   "note": "320 dp with letters at 200 % by test; not seen on a phone"
+  },
+  {
+   "subtab": "Accessibility & localisation",
+   "id": "5.1",
+   "title": "ALL STRINGS IN ARB FILES",
+   "status": "pass",
+   "evidence": [
+    "apps/frontend/lib/l10n/app_en.arb"
+   ],
+   "note": "the words come from the word file; only signs stand in the widgets"
+  },
+  {
+   "subtab": "Accessibility & localisation",
+   "id": "5.2",
+   "title": "PLURALS AND GENDER BY ICU",
+   "status": "pass",
+   "evidence": [
+    "apps/frontend/lib/l10n/app_en.arb"
+   ],
+   "note": "one file with the plural form for numbers of bonds and months"
+  },
+  {
+   "subtab": "Accessibility & localisation",
+   "id": "5.3",
+   "title": "DATES, NUMBERS AND MONEY BY LOCALE",
+   "status": "pass",
+   "evidence": [
+    "apps/frontend/lib/core/utils/formats.dart"
+   ],
+   "note": "Indian grouping, the rupee sign and day, month, year"
+  },
+  {
+   "subtab": "Accessibility & localisation",
+   "id": "5.4",
+   "title": "RIGHT-TO-LEFT CHECKED",
+   "status": "n/a",
+   "evidence": [
+    "apps/frontend/lib/l10n/app_en.arb"
+   ],
+   "note": "English only"
+  },
+  {
+   "subtab": "Accessibility & localisation",
+   "id": "5.5",
+   "title": "PSEUDO-LOCALE RUN",
+   "status": "n/a",
+   "evidence": [
+    "apps/frontend/lib/l10n/app_en.arb"
+   ],
+   "note": "English only"
+  },
+  {
+   "subtab": "Accessibility & localisation",
+   "id": "5.6",
+   "title": "MISSING TRANSLATIONS FAIL THE BUILD",
+   "status": "n/a",
+   "evidence": [
+    "apps/frontend/lib/l10n/app_en.arb"
+   ],
+   "note": "one language"
+  },
+  {
+   "subtab": "Accessibility & localisation",
+   "id": "5.7",
+   "title": "SERVER MESSAGES BY KEY",
+   "status": "pass",
+   "evidence": [
+    "apps/frontend/lib/features/goals/data/repositories/goals_store.dart",
+    "apps/frontend/test/features/goals/feat060_goals_store_test.dart"
+   ],
+   "note": "the app has its own words for each refusal; the text of the engine is not shown"
+  },
+  {
+   "subtab": "Accessibility & localisation",
+   "id": "5.8",
+   "title": "PER-APP LANGUAGE",
+   "status": "n/a",
+   "evidence": [
+    "apps/frontend/lib/l10n/app_en.arb"
+   ],
+   "note": "one language"
+  },
+  {
+   "subtab": "Accessibility & localisation",
+   "id": "5.9",
+   "title": "TRANSLATOR CONTEXT",
+   "status": "pass",
+   "evidence": [
+    "apps/frontend/lib/l10n/app_en.arb"
+   ],
+   "note": "every word has a description"
+  },
+  {
+   "subtab": "Accessibility & localisation",
+   "id": "5.10",
+   "title": "LOCALE-AWARE INPUT PARSING",
+   "status": "pass",
+   "evidence": [
+    "apps/frontend/lib/core/widgets/indian_commas.dart"
+   ],
+   "note": "Indian commas are read and written"
+  },
+  {
+   "subtab": "Accessibility & localisation",
+   "id": "5.11",
+   "title": "TRANSLATION WORKFLOW RECORDED",
+   "status": "n/a",
+   "evidence": [
+    "apps/frontend/lib/l10n/app_en.arb"
+   ],
+   "note": "one language"
+  },
+  {
+   "subtab": "Accessibility & localisation",
+   "id": "5.12",
+   "title": "ONE FORMATTER FOR THE WHOLE APP",
+   "status": "pass",
+   "evidence": [
+    "apps/frontend/lib/core/utils/formats.dart"
+   ],
+   "note": "one place for rupees, percent and days"
+  },
+  {
+   "subtab": "Accessibility & localisation",
+   "id": "5.13",
+   "title": "MIXED-DIRECTION TEXT ISOLATED",
+   "status": "n/a",
+   "evidence": [
+    "apps/frontend/lib/l10n/app_en.arb"
+   ],
+   "note": "English only"
+  },
+  {
+   "subtab": "Accessibility & localisation",
+   "id": "5.14",
+   "title": "IME COMPOSITION LEFT ALONE",
+   "status": "partial",
+   "evidence": [
+    "apps/frontend/lib/core/widgets/indian_commas.dart"
+   ],
+   "note": "adapted: commas come while digits are typed; digits are not composed"
+  },
+  {
+   "subtab": "Accessibility & localisation",
+   "id": "6.1",
+   "title": "ICON BUTTON WITH NO LABEL",
+   "status": "pass",
+   "evidence": [
+    "apps/frontend/test/features/goals/feat060_goal_pages_test.dart"
+   ],
+   "note": "avoided: the signs have names"
+  },
+  {
+   "subtab": "Accessibility & localisation",
+   "id": "6.2",
+   "title": "CONCATENATED SENTENCES",
+   "status": "partial",
+   "evidence": [
+    "apps/frontend/lib/l10n/app_en.arb",
+    "apps/frontend/lib/features/goals/presentation"
+   ],
+   "note": "words of the word file are joined with amounts in some spoken rows — issue 504"
+  },
+  {
+   "subtab": "Accessibility & localisation",
+   "id": "7.1",
+   "title": "ALL GROUPS TICKED",
+   "status": "pass",
+   "evidence": [
+    "docs/build/features/FEAT-060/fe-build.json"
+   ],
+   "note": "the groups before this point are answered"
+  },
+  {
+   "subtab": "Accessibility & localisation",
+   "id": "7.2",
+   "title": "EXIT TICKS",
+   "status": "pass",
+   "evidence": [
+    "apps/frontend/test/features/goals/feat060_goal_pages_test.dart#FEAT060 TC37",
+    "apps/frontend/test/features/goals/feat060_goal_names_test.dart"
+   ],
+   "note": "large letters, touch size, labels and contrast are in place"
+  },
+  {
+   "subtab": "Security & privacy",
+   "id": "1.1",
+   "title": "ACCESSIBILITY & LOCALISATION EXIT TICKED",
+   "status": "pass",
+   "evidence": [
+    "docs/build/features/FEAT-060/fe-build.json"
+   ],
+   "note": "the groups before this point are answered"
+  },
+  {
+   "subtab": "Security & privacy",
+   "id": "1.2",
+   "title": "MASVS PROFILE NAMED",
+   "status": "pass",
+   "evidence": [
+    "design/security/masvs-l2.json"
+   ],
+   "note": "MASVS L2 is named in the security design"
+  },
+  {
+   "subtab": "Security & privacy",
+   "id": "2.1",
+   "title": "SECURE STORAGE LIBRARY CHOSEN",
+   "status": "pass",
+   "evidence": [
+    "docs/adr/0013-secure-storage.json"
+   ],
+   "note": "set once: the safe storage package"
+  },
+  {
+   "subtab": "Security & privacy",
+   "id": "2.2",
+   "title": "AUTH CLIENT LIBRARY CHOSEN",
+   "status": "n/a",
+   "evidence": [
+    "design/security/roles.json"
+   ],
+   "note": "no sign-in and no cryptography in this work"
+  },
+  {
+   "subtab": "Security & privacy",
+   "id": "2.3",
+   "title": "CRYPTO FROM VETTED LIBRARIES",
+   "status": "n/a",
+   "evidence": [
+    "design/security/roles.json"
+   ],
+   "note": "no sign-in and no cryptography in this work"
+  },
+  {
+   "subtab": "Security & privacy",
+   "id": "2.4",
+   "title": "APP SCAN TOOL CHOSEN",
+   "status": "pass",
+   "evidence": [
+    "docs/adr/0020-security-scans.json"
+   ],
+   "note": "set once: the scan tools"
+  },
+  {
+   "subtab": "Security & privacy",
+   "id": "3.1",
+   "title": "TOKENS IN SECURE STORAGE",
+   "status": "pass",
+   "evidence": [
+    "apps/frontend/lib/core/network/engine.dart"
+   ],
+   "note": "the engine's key lives only in memory; its file is deleted when it is read"
+  },
+  {
+   "subtab": "Security & privacy",
+   "id": "3.2",
+   "title": "NO SENSITIVE DATA IN LOGS",
+   "status": "pass",
+   "evidence": [
+    "apps/frontend/lib/core/storage/shell_log.dart"
+   ],
+   "note": "the log takes operation name and status only"
+  },
+  {
+   "subtab": "Security & privacy",
+   "id": "3.3",
+   "title": "BACKUP RULES SET",
+   "status": "pass",
+   "evidence": [
+    "apps/frontend/android/app/src/main/res/xml/data_extraction_rules.xml"
+   ],
+   "note": "backup is off and the rules leave out every file"
+  },
+  {
+   "subtab": "Security & privacy",
+   "id": "3.4",
+   "title": "SCREENS WITH SECRETS PROTECTED",
+   "status": "partial",
+   "evidence": [
+    "apps/frontend/test/features/goals/feat060_goal_pages_test.dart",
+    "docs/planning/traceability-matrix.json"
+   ],
+   "note": "adapted: the eye hides the owner's amounts; screenshots are allowed (SEC-12)"
+  },
+  {
+   "subtab": "Security & privacy",
+   "id": "3.5",
+   "title": "CLIPBOARD AND KEYBOARD",
+   "status": "n/a",
+   "evidence": [
+    "apps/frontend/android/app/src/main/AndroidManifest.xml"
+   ],
+   "note": "no secret field"
+  },
+  {
+   "subtab": "Security & privacy",
+   "id": "3.6",
+   "title": "DATA CLEARED ON SIGN-OUT",
+   "status": "n/a",
+   "evidence": [
+    "design/security/roles.json"
+   ],
+   "note": "no sign-out; Remove deletes a bond with everything about it"
+  },
+  {
+   "subtab": "Security & privacy",
+   "id": "4.1",
+   "title": "HTTPS ONLY",
+   "status": "pass",
+   "evidence": [
+    "apps/frontend/android/app/src/main/res/xml/network_security_config.xml"
+   ],
+   "note": "only 127.0.0.1 may be called without TLS"
+  },
+  {
+   "subtab": "Security & privacy",
+   "id": "4.2",
+   "title": "PINNING DECISION RECORDED",
+   "status": "n/a",
+   "evidence": [
+    "design/security/lock-record.json"
+   ],
+   "note": "the app calls only its own engine"
+  },
+  {
+   "subtab": "Security & privacy",
+   "id": "4.3",
+   "title": "USER CAS NOT TRUSTED IN RELEASE",
+   "status": "pass",
+   "evidence": [
+    "apps/frontend/android/app/src/main/res/xml/network_security_config.xml"
+   ],
+   "note": "Android's default for release builds"
+  },
+  {
+   "subtab": "Security & privacy",
+   "id": "4.4",
+   "title": "PINNING HAS A BACKUP AND AN END DATE",
+   "status": "n/a",
+   "evidence": [
+    "design/security/lock-record.json"
+   ],
+   "note": "no pinning: the app calls only its own engine"
+  },
+  {
+   "subtab": "Security & privacy",
+   "id": "4.5",
+   "title": "TLS 1.2 OR HIGHER AND SAFE REDIRECTS",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/src/features/sync/gateways/client.py#https"
+   ],
+   "note": "the websites are asked over https only, also after a redirect"
+  },
+  {
+   "subtab": "Security & privacy",
+   "id": "4.6",
+   "title": "DEBUG TRUST SETTINGS ABSENT FROM RELEASE",
+   "status": "pass",
+   "evidence": [
+    "apps/frontend/android/app/src/main/res/xml/network_security_config.xml"
+   ],
+   "note": "only 127.0.0.1 may be called without TLS, in every build"
+  },
+  {
+   "subtab": "Security & privacy",
+   "id": "5.1",
+   "title": "OAUTH VIA EXTERNAL BROWSER",
+   "status": "n/a",
+   "evidence": [
+    "design/security/roles.json"
+   ],
+   "note": "no sign-in and no secret behind the fingerprint in this work"
+  },
+  {
+   "subtab": "Security & privacy",
+   "id": "5.2",
+   "title": "BIOMETRICS BOUND TO A KEY",
+   "status": "n/a",
+   "evidence": [
+    "design/security/roles.json"
+   ],
+   "note": "no sign-in and no secret behind the fingerprint in this work"
+  },
+  {
+   "subtab": "Security & privacy",
+   "id": "5.3",
+   "title": "PERMISSIONS ASKED IN CONTEXT",
+   "status": "n/a",
+   "evidence": [
+    "apps/frontend/android/app/src/main/AndroidManifest.xml"
+   ],
+   "note": "no permission that is asked at run time"
+  },
+  {
+   "subtab": "Security & privacy",
+   "id": "5.4",
+   "title": "EXPORTED COMPONENTS LOCKED",
+   "status": "pass",
+   "evidence": [
+    "apps/frontend/android/app/src/main/AndroidManifest.xml"
+   ],
+   "note": "FEAT-060 adds no part that other apps can open"
+  },
+  {
+   "subtab": "Security & privacy",
+   "id": "5.5",
+   "title": "WEBVIEWS RESTRICTED",
+   "status": "n/a",
+   "evidence": [
+    "apps/frontend/android/app/src/main/AndroidManifest.xml"
+   ],
+   "note": "no web view"
+  },
+  {
+   "subtab": "Security & privacy",
+   "id": "5.6",
+   "title": "APP INTEGRITY CHECKED IF REQUIRED",
+   "status": "n/a",
+   "evidence": [
+    "design/security/masvs-l2.json"
+   ],
+   "note": "profile R does not apply"
+  },
+  {
+   "subtab": "Security & privacy",
+   "id": "5.7",
+   "title": "CODE OBFUSCATED IN RELEASE",
+   "status": "partial",
+   "evidence": [
+    "config/scripts/build_android.sh"
+   ],
+   "note": "not hidden yet; HO-DEP-04 decides with the symbol files, Complete step"
+  },
+  {
+   "subtab": "Security & privacy",
+   "id": "5.8",
+   "title": "TAPJACKING BLOCKED",
+   "status": "partial",
+   "evidence": [
+    "apps/frontend/lib/features/goals/presentation/pages/goals_page.dart"
+   ],
+   "note": "touches through another window are not blocked — issue 504"
+  },
+  {
+   "subtab": "Security & privacy",
+   "id": "5.9",
+   "title": "INTENTS AND PENDINGINTENTS SAFE",
+   "status": "n/a",
+   "evidence": [
+    "apps/frontend/android/app/src/main/AndroidManifest.xml"
+   ],
+   "note": "FEAT-060 sends nothing to another app"
+  },
+  {
+   "subtab": "Security & privacy",
+   "id": "5.10",
+   "title": "ROOT OR EMULATOR CHECKS ONLY IF R",
+   "status": "n/a",
+   "evidence": [
+    "design/security/masvs-l2.json"
+   ],
+   "note": "profile R does not apply"
+  },
+  {
+   "subtab": "Security & privacy",
+   "id": "6.1",
+   "title": "CONTENT SECURITY POLICY",
+   "status": "n/a",
+   "evidence": [
+    "AGENTS.md"
+   ],
+   "note": "no web app"
+  },
+  {
+   "subtab": "Security & privacy",
+   "id": "6.2",
+   "title": "WEB TOKENS NOT IN LOCAL STORAGE",
+   "status": "n/a",
+   "evidence": [
+    "AGENTS.md"
+   ],
+   "note": "no web app"
+  },
+  {
+   "subtab": "Security & privacy",
+   "id": "6.3",
+   "title": "FRAME PROTECTION",
+   "status": "n/a",
+   "evidence": [
+    "AGENTS.md"
+   ],
+   "note": "no web app"
+  },
+  {
+   "subtab": "Security & privacy",
+   "id": "6.4",
+   "title": "CROSS-ORIGIN ISOLATION FOR THREADED WASM",
+   "status": "n/a",
+   "evidence": [
+    "AGENTS.md"
+   ],
+   "note": "no web app"
+  },
+  {
+   "subtab": "Security & privacy",
+   "id": "6.5",
+   "title": "THIRD-PARTY SCRIPTS REVIEWED",
+   "status": "n/a",
+   "evidence": [
+    "AGENTS.md"
+   ],
+   "note": "no web app"
+  },
+  {
+   "subtab": "Security & privacy",
+   "id": "6.6",
+   "title": "WEB SESSION IDLE TIMEOUT",
+   "status": "n/a",
+   "evidence": [
+    "AGENTS.md"
+   ],
+   "note": "no web app"
+  },
+  {
+   "subtab": "Security & privacy",
+   "id": "6.7",
+   "title": "CSRF DEFENCE ON COOKIE WRITES",
+   "status": "n/a",
+   "evidence": [
+    "AGENTS.md"
+   ],
+   "note": "the web app is dropped, Android only (AGENTS.md)"
+  },
+  {
+   "subtab": "Security & privacy",
+   "id": "6.8",
+   "title": "SECURITY HEADERS BESIDES CSP",
+   "status": "n/a",
+   "evidence": [
+    "AGENTS.md"
+   ],
+   "note": "the web app is dropped, Android only (AGENTS.md)"
+  },
+  {
+   "subtab": "Security & privacy",
+   "id": "7.1",
+   "title": "DEPENDENCY SCAN FOR PACKAGES",
+   "status": "pass",
+   "evidence": [
+    ".github/workflows/security.yml"
+   ],
+   "note": "green for b461decc (run 53114872336)"
+  },
+  {
+   "subtab": "Security & privacy",
+   "id": "7.2",
+   "title": "RELEASE APP SCANNED",
+   "status": "partial",
+   "evidence": [
+    "config/scripts/security.sh",
+    "apps/frontend/android/app/src/main/res/xml/data_extraction_rules.xml"
+   ],
+   "note": "the release file with FEAT-060 was not scanned or looked at — Complete step"
+  },
+  {
+   "subtab": "Security & privacy",
+   "id": "7.3",
+   "title": "SDK SECURITY REVIEWED",
+   "status": "n/a",
+   "evidence": [
+    "apps/frontend/pubspec.yaml"
+   ],
+   "note": "no package added"
+  },
+  {
+   "subtab": "Security & privacy",
+   "id": "7.4",
+   "title": "BACKUP AND CLIPBOARD LEAKS TESTED",
+   "status": "partial",
+   "evidence": [
+    "config/scripts/security.sh",
+    "apps/frontend/android/app/src/main/res/xml/data_extraction_rules.xml"
+   ],
+   "note": "the release file with FEAT-060 was not scanned or looked at — Complete step"
+  },
+  {
+   "subtab": "Security & privacy",
+   "id": "7.5",
+   "title": "NATIVE BRIDGE INPUTS CHECKED",
+   "status": "n/a",
+   "evidence": [
+    "apps/frontend/lib/features/goals/data/repositories/goals_store.dart"
+   ],
+   "note": "FEAT-060 has no bridge to Android code"
+  },
+  {
+   "subtab": "Security & privacy",
+   "id": "8.1",
+   "title": "SDK INVENTORY",
+   "status": "partial",
+   "evidence": [
+    "docs/stack/licences.json"
+   ],
+   "note": "the list of packages and licences exists; what each collects is not written per package, issue #504"
+  },
+  {
+   "subtab": "Security & privacy",
+   "id": "8.2",
+   "title": "CONSENT BEFORE TRACKING",
+   "status": "n/a",
+   "evidence": [
+    "observability/adr/0001-local-telemetry-no-otel.json"
+   ],
+   "note": "nothing is measured or sent"
+  },
+  {
+   "subtab": "Security & privacy",
+   "id": "8.3",
+   "title": "DATA SAFETY FORM MATCHES THE BUILD",
+   "status": "n/a",
+   "evidence": [
+    "docs/adr/0027-open-source.json"
+   ],
+   "note": "the app is not in Google Play"
+  },
+  {
+   "subtab": "Security & privacy",
+   "id": "8.4",
+   "title": "ACCOUNT DELETION IN APP AND WEB",
+   "status": "n/a",
+   "evidence": [
+    "design/security/roles.json"
+   ],
+   "note": "no account"
+  },
+  {
+   "subtab": "Security & privacy",
+   "id": "8.5",
+   "title": "CRASH AND ANALYTICS SCRUB PERSONAL DATA",
+   "status": "pass",
+   "evidence": [
+    "apps/frontend/lib/core/storage/shell_log.dart"
+   ],
+   "note": "no ISIN, name or typed text in the log"
+  },
+  {
+   "subtab": "Security & privacy",
+   "id": "8.6",
+   "title": "CHILDREN'S DATA RULES IF IN AUDIENCE",
+   "status": "n/a",
+   "evidence": [
+    "AGENTS.md"
+   ],
+   "note": "one owner"
+  },
+  {
+   "subtab": "Security & privacy",
+   "id": "9.1",
+   "title": "TOKEN IN SHARED PREFERENCES",
+   "status": "pass",
+   "evidence": [
+    "apps/frontend/lib/core/network/engine.dart"
+   ],
+   "note": "avoided"
+  },
+  {
+   "subtab": "Security & privacy",
+   "id": "9.2",
+   "title": "LOGIN IN A WEBVIEW",
+   "status": "n/a",
+   "evidence": [
+    "design/security/roles.json"
+   ],
+   "note": "the app has no sign-in"
+  },
+  {
+   "subtab": "Security & privacy",
+   "id": "9.3",
+   "title": "TRACKING BEFORE CONSENT",
+   "status": "n/a",
+   "evidence": [
+    "observability/adr/0001-local-telemetry-no-otel.json"
+   ],
+   "note": "nothing is sent"
+  },
+  {
+   "subtab": "Security & privacy",
+   "id": "10.1",
+   "title": "SECURITY CHAMPION SIGNED",
+   "status": "pending",
+   "evidence": [
+    "docs/specs/FEAT-060.json#In review"
+   ],
+   "note": "part of the open audits, Full testing step"
+  },
+  {
+   "subtab": "Security & privacy",
+   "id": "10.2",
+   "title": "ALL GROUPS TICKED",
+   "status": "pass",
+   "evidence": [
+    "docs/build/features/FEAT-060/fe-build.json"
+   ],
+   "note": "the groups before this point are answered"
+  },
+  {
+   "subtab": "Security & privacy",
+   "id": "10.3",
+   "title": "EXIT TICKS",
+   "status": "partial",
+   "evidence": [
+    "docs/build/features/FEAT-060/fe-build.json"
+   ],
+   "note": "built; the review 10.1 is open — Full testing step"
+  },
+  {
+   "subtab": "Performance & observability",
+   "id": "1.1",
+   "title": "SECURITY & PRIVACY EXIT TICKED",
+   "status": "pass",
+   "evidence": [
+    "docs/build/features/FEAT-060/fe-build.json"
+   ],
+   "note": "the groups before this point are answered"
+  },
+  {
+   "subtab": "Performance & observability",
+   "id": "1.2",
+   "title": "BUDGETS LOCKED",
+   "status": "pass",
+   "evidence": [
+    "docs/planning/non-functional-requirements.json"
+   ],
+   "note": "the limits are in the requirements"
+  },
+  {
+   "subtab": "Performance & observability",
+   "id": "2.1",
+   "title": "CRASH AND ERROR TOOL CHOSEN",
+   "status": "n/a",
+   "evidence": [
+    "observability/adr/0001-local-telemetry-no-otel.json"
+   ],
+   "note": "no crash service; the app writes its own log"
+  },
+  {
+   "subtab": "Performance & observability",
+   "id": "2.2",
+   "title": "ANALYTICS TOOL CHOSEN",
+   "status": "n/a",
+   "evidence": [
+    "observability/adr/0001-local-telemetry-no-otel.json"
+   ],
+   "note": "no analytics"
+  },
+  {
+   "subtab": "Performance & observability",
+   "id": "3.1",
+   "title": "PROFILED IN PROFILE MODE",
+   "status": "partial",
+   "evidence": [
+    "docs/planning/non-functional-requirements.json",
+    "apps/backend/tests/test_feat060_goal_list_and_form.py#test_FEAT060_TC38_100_goals_with_1000_bonds_within_a_second"
+   ],
+   "note": "GAP: only the engine was measured (1,000 bonds); nothing of FEAT-060 on a phone — Full testing step"
+  },
+  {
+   "subtab": "Performance & observability",
+   "id": "3.2",
+   "title": "START-UP WITHIN BUDGET",
+   "status": "partial",
+   "evidence": [
+    "docs/adr/0036-one-start-screen.json"
+   ],
+   "note": "the last measured start is of an older build; the goal of 1 s was not reached then — issue 504"
+  },
+  {
+   "subtab": "Performance & observability",
+   "id": "3.3",
+   "title": "FRAMES WITHIN BUDGET",
+   "status": "partial",
+   "evidence": [
+    "docs/planning/non-functional-requirements.json",
+    "apps/backend/tests/test_feat060_goal_list_and_form.py#test_FEAT060_TC38_100_goals_with_1000_bonds_within_a_second"
+   ],
+   "note": "GAP: only the engine was measured (1,000 bonds); nothing of FEAT-060 on a phone — Full testing step"
+  },
+  {
+   "subtab": "Performance & observability",
+   "id": "3.4",
+   "title": "IMPELLER ON",
+   "status": "partial",
+   "evidence": [
+    "docs/planning/non-functional-requirements.json"
+   ],
+   "note": "not looked at again for this build — Full testing step"
+  },
+  {
+   "subtab": "Performance & observability",
+   "id": "3.5",
+   "title": "IMAGES SIZED",
+   "status": "n/a",
+   "evidence": [
+    "apps/frontend/lib/features/goals/presentation/pages/goals_page.dart"
+   ],
+   "note": "FEAT-060 shows no picture"
+  },
+  {
+   "subtab": "Performance & observability",
+   "id": "3.6",
+   "title": "HEAVY WORK OFF THE UI THREAD",
+   "status": "partial",
+   "evidence": [
+    "docs/planning/non-functional-requirements.json",
+    "apps/backend/tests/test_feat060_goal_list_and_form.py#test_FEAT060_TC38_100_goals_with_1000_bonds_within_a_second"
+   ],
+   "note": "GAP: only the engine was measured (1,000 bonds); nothing of FEAT-060 on a phone — Full testing step"
+  },
+  {
+   "subtab": "Performance & observability",
+   "id": "3.7",
+   "title": "REBUILDS LIMITED",
+   "status": "pass",
+   "evidence": [
+    "apps/frontend/lib/features/goals/presentation/state/goal_form.dart",
+    "apps/frontend/lib/features/goals/presentation/pages/goals_page.dart"
+   ],
+   "note": "each part watches its own state"
+  },
+  {
+   "subtab": "Performance & observability",
+   "id": "3.8",
+   "title": "APP SIZE WITHIN BUDGET",
+   "status": "partial",
+   "evidence": [
+    "config/scripts/build_android.sh"
+   ],
+   "note": "no new package; the size is compared with the release — Complete step"
+  },
+  {
+   "subtab": "Performance & observability",
+   "id": "3.9",
+   "title": "16 KB PAGE SIZE",
+   "status": "partial",
+   "evidence": [
+    "config/scripts/build_android.sh"
+   ],
+   "note": "the native files are the same as in 2.6.0; the release file is checked again at the Complete step"
+  },
+  {
+   "subtab": "Performance & observability",
+   "id": "3.10",
+   "title": "BATTERY AND WAKE LOCKS",
+   "status": "n/a",
+   "evidence": [
+    "apps/frontend/android/app/src/main/AndroidManifest.xml"
+   ],
+   "note": "no background work"
+  },
+  {
+   "subtab": "Performance & observability",
+   "id": "3.11",
+   "title": "MEMORY BUDGET",
+   "status": "partial",
+   "evidence": [
+    "docs/planning/non-functional-requirements.json",
+    "apps/backend/tests/test_feat060_goal_list_and_form.py#test_FEAT060_TC38_100_goals_with_1000_bonds_within_a_second"
+   ],
+   "note": "GAP: only the engine was measured (1,000 bonds); nothing of FEAT-060 on a phone — Full testing step"
+  },
+  {
+   "subtab": "Performance & observability",
+   "id": "3.12",
+   "title": "SDKS START LAZILY",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/src/app.py"
+   ],
+   "note": "the website part of the engine loads at the first Fetch; FEAT-060 starts nothing by itself"
+  },
+  {
+   "subtab": "Performance & observability",
+   "id": "3.13",
+   "title": "IMAGE FORMATS",
+   "status": "n/a",
+   "evidence": [
+    "apps/frontend/lib/features/goals/presentation/pages/goals_page.dart"
+   ],
+   "note": "FEAT-060 shows no picture"
+  },
+  {
+   "subtab": "Performance & observability",
+   "id": "3.14",
+   "title": "PERFORMANCE TESTS IN CI",
+   "status": "partial",
+   "evidence": [
+    "docs/planning/non-functional-requirements.json"
+   ],
+   "note": "no automatic speed test — issue 504"
+  },
+  {
+   "subtab": "Performance & observability",
+   "id": "3.15",
+   "title": "WARM START AND BASELINE PROFILE MEASURED",
+   "status": "partial",
+   "evidence": [
+    "docs/adr/0036-one-start-screen.json"
+   ],
+   "note": "a warm start and a baseline profile were never measured — issue 504"
+  },
+  {
+   "subtab": "Performance & observability",
+   "id": "3.16",
+   "title": "IMAGE MEMORY CACHE CAPPED",
+   "status": "n/a",
+   "evidence": [
+    "apps/frontend/lib/features/goals/presentation/pages/goals_page.dart"
+   ],
+   "note": "FEAT-060 shows no picture"
+  },
+  {
+   "subtab": "Performance & observability",
+   "id": "4.1",
+   "title": "WEB VITALS WITHIN BUDGET",
+   "status": "n/a",
+   "evidence": [
+    "AGENTS.md"
+   ],
+   "note": "the web app is dropped, Android only (AGENTS.md)"
+  },
+  {
+   "subtab": "Performance & observability",
+   "id": "4.2",
+   "title": "RENDERER AND WASM DECIDED",
+   "status": "n/a",
+   "evidence": [
+    "AGENTS.md"
+   ],
+   "note": "the web app is dropped, Android only (AGENTS.md)"
+  },
+  {
+   "subtab": "Performance & observability",
+   "id": "4.3",
+   "title": "DEFERRED LOADING",
+   "status": "n/a",
+   "evidence": [
+    "AGENTS.md"
+   ],
+   "note": "the web app is dropped, Android only (AGENTS.md)"
+  },
+  {
+   "subtab": "Performance & observability",
+   "id": "4.4",
+   "title": "CACHING AND COMPRESSION",
+   "status": "n/a",
+   "evidence": [
+    "AGENTS.md"
+   ],
+   "note": "the web app is dropped, Android only (AGENTS.md)"
+  },
+  {
+   "subtab": "Performance & observability",
+   "id": "4.5",
+   "title": "LOADING SCREEN",
+   "status": "n/a",
+   "evidence": [
+    "AGENTS.md"
+   ],
+   "note": "the web app is dropped, Android only (AGENTS.md)"
+  },
+  {
+   "subtab": "Performance & observability",
+   "id": "4.6",
+   "title": "FIELD DATA MONITORED",
+   "status": "n/a",
+   "evidence": [
+    "AGENTS.md"
+   ],
+   "note": "the web app is dropped, Android only (AGENTS.md)"
+  },
+  {
+   "subtab": "Performance & observability",
+   "id": "4.7",
+   "title": "WASM FALLBACK",
+   "status": "n/a",
+   "evidence": [
+    "AGENTS.md"
+   ],
+   "note": "the web app is dropped, Android only (AGENTS.md)"
+  },
+  {
+   "subtab": "Performance & observability",
+   "id": "4.8",
+   "title": "WEB FONT LOADING SET",
+   "status": "n/a",
+   "evidence": [
+    "AGENTS.md"
+   ],
+   "note": "the web app is dropped, Android only (AGENTS.md)"
+  },
+  {
+   "subtab": "Performance & observability",
+   "id": "5.1",
+   "title": "ERRORS CAUGHT GLOBALLY",
+   "status": "pass",
+   "evidence": [
+    "apps/frontend/lib/core/storage/shell_log.dart"
+   ],
+   "note": "errors are caught for the whole app and go to the local log"
+  },
+  {
+   "subtab": "Performance & observability",
+   "id": "5.2",
+   "title": "CRASH-FREE TARGET",
+   "status": "n/a",
+   "evidence": [
+    "observability/adr/0001-local-telemetry-no-otel.json"
+   ],
+   "note": "one phone and no crash service"
+  },
+  {
+   "subtab": "Performance & observability",
+   "id": "5.3",
+   "title": "ANRS TRACKED",
+   "status": "partial",
+   "evidence": [
+    "apps/frontend/lib/core/storage/shell_log.dart"
+   ],
+   "note": "adapted: one phone (the log says how the last run ended, also when Android stopped a frozen app; no rate)"
+  },
+  {
+   "subtab": "Performance & observability",
+   "id": "5.4",
+   "title": "SYMBOLS UPLOADED",
+   "status": "n/a",
+   "evidence": [
+    "config/scripts/build_android.sh"
+   ],
+   "note": "the build is not obfuscated, so the lines are readable"
+  },
+  {
+   "subtab": "Performance & observability",
+   "id": "5.5",
+   "title": "JOURNEY EVENTS",
+   "status": "n/a",
+   "evidence": [
+    "observability/adr/0001-local-telemetry-no-otel.json"
+   ],
+   "note": "no analytics event (XC-13)"
+  },
+  {
+   "subtab": "Performance & observability",
+   "id": "5.6",
+   "title": "ERROR REFERENCE SHOWN",
+   "status": "partial",
+   "evidence": [
+    "apps/frontend/lib/core/storage/shell_log.dart"
+   ],
+   "note": "adapted: the number is in both logs and not on the screen"
+  },
+  {
+   "subtab": "Performance & observability",
+   "id": "5.7",
+   "title": "REMOTE KILL SWITCH",
+   "status": "n/a",
+   "evidence": [
+    "docs/adr/0027-open-source.json"
+   ],
+   "note": "no server that could switch it"
+  },
+  {
+   "subtab": "Performance & observability",
+   "id": "6.1",
+   "title": "MEASURED IN DEBUG MODE",
+   "status": "partial",
+   "evidence": [
+    "docs/planning/non-functional-requirements.json"
+   ],
+   "note": "nothing was judged from a debug build; nothing was measured either, see 3.1 — Full testing step"
+  },
+  {
+   "subtab": "Performance & observability",
+   "id": "6.2",
+   "title": "FULL-SIZE IMAGE DECODE",
+   "status": "n/a",
+   "evidence": [
+    "apps/frontend/lib/features/goals/presentation/pages/goals_page.dart"
+   ],
+   "note": "FEAT-060 shows no picture"
+  },
+  {
+   "subtab": "Performance & observability",
+   "id": "6.3",
+   "title": "UNREADABLE CRASH REPORTS",
+   "status": "n/a",
+   "evidence": [
+    "observability/adr/0001-local-telemetry-no-otel.json"
+   ],
+   "note": "no crash service"
+  },
+  {
+   "subtab": "Performance & observability",
+   "id": "7.1",
+   "title": "ALL GROUPS TICKED",
+   "status": "pass",
+   "evidence": [
+    "docs/build/features/FEAT-060/fe-build.json"
+   ],
+   "note": "the groups before this point are answered"
+  },
+  {
+   "subtab": "Performance & observability",
+   "id": "7.2",
+   "title": "EXIT TICKS",
+   "status": "partial",
+   "evidence": [
+    "docs/build/features/FEAT-060/fe-build.json"
+   ],
+   "note": "the measurements 3.1, 3.3 and 3.11 are open — Full testing step"
+  },
+  {
+   "subtab": "Testing",
+   "id": "1.1",
+   "title": "PERFORMANCE & OBSERVABILITY EXIT TICKED",
+   "status": "pass",
+   "evidence": [
+    "docs/build/features/FEAT-060/fe-build.json"
+   ],
+   "note": "the groups before this point are answered"
+  },
+  {
+   "subtab": "Testing",
+   "id": "1.2",
+   "title": "TEST PLAN BASELINED",
+   "status": "pass",
+   "evidence": [
+    "docs/planning/test-plan.json"
+   ],
+   "note": "set once: the test plan of the project"
+  },
+  {
+   "subtab": "Testing",
+   "id": "2.1",
+   "title": "TEST MIX",
+   "status": "pass",
+   "evidence": [
+    "apps/frontend/test/features/goals/feat060_goal_pages_test.dart",
+    "apps/frontend/test/features/goals/feat060_goals_store_test.dart"
+   ],
+   "note": "tests of store, rules and pages; the real engine in one file"
+  },
+  {
+   "subtab": "Testing",
+   "id": "2.2",
+   "title": "DEVICE MATRIX",
+   "status": "pass",
+   "evidence": [
+    "docs/planning/test-plan.json"
+   ],
+   "note": "RMX1801 with Android 10 and 6 GB, emulators with Android 9 and 16, 4 GB and a tablet size"
+  },
+  {
+   "subtab": "Testing",
+   "id": "2.3",
+   "title": "DEVICE LAB CHOSEN",
+   "status": "pass",
+   "evidence": [
+    "docs/planning/test-plan.json"
+   ],
+   "note": "the Developer's spare phone"
+  },
+  {
+   "subtab": "Testing",
+   "id": "2.4",
+   "title": "STABLE KEYS FOR TESTS",
+   "status": "partial",
+   "evidence": [
+    "apps/frontend/test/features/goals/feat060_goal_pages_test.dart"
+   ],
+   "note": "adapted: found by words and names, as the owner finds them"
+  },
+  {
+   "subtab": "Testing",
+   "id": "2.5",
+   "title": "CI TIME BUDGET",
+   "status": "partial",
+   "evidence": [
+    ".github/workflows/code-checks.yml",
+    ".github/workflows/journey-tests.yml"
+   ],
+   "note": "the tests end in time (engine 9 min 33 s, app 7 min 6 s, run 53145487526); but the device runs start with each pull request too and take 12 min 26 s — issue 504"
+  },
+  {
+   "subtab": "Testing",
+   "id": "2.6",
+   "title": "FLAKY TEST RULE",
+   "status": "pending",
+   "evidence": [
+    "docs/planning/test-plan.json"
+   ],
+   "note": "no written rule for a test that fails only sometimes, issue #504"
+  },
+  {
+   "subtab": "Testing",
+   "id": "2.7",
+   "title": "TEST DATA SYNTHETIC",
+   "status": "pass",
+   "evidence": [
+    "apps/frontend/test/core/network/contract_engine.dart"
+   ],
+   "note": "only made-up bonds, goals and amounts"
+  },
+  {
+   "subtab": "Testing",
+   "id": "3.1",
+   "title": "VIEW MODELS TESTED",
+   "status": "partial",
+   "evidence": [
+    "apps/frontend/test/features/goals/feat060_goal_pages_test.dart"
+   ],
+   "note": "adapted: the state holders are tested through the page"
+  },
+  {
+   "subtab": "Testing",
+   "id": "3.2",
+   "title": "REPOSITORIES TESTED",
+   "status": "pass",
+   "evidence": [
+    "apps/frontend/test/features/goals/feat060_goals_store_test.dart"
+   ],
+   "note": "the store has its own tests, refusals and lost answers too"
+  },
+  {
+   "subtab": "Testing",
+   "id": "3.3",
+   "title": "WIDGET TESTS PER SCREEN",
+   "status": "pass",
+   "evidence": [
+    "apps/frontend/test/features/goals/feat060_goal_pages_test.dart"
+   ],
+   "note": "filled, empty, loading, failed and refused"
+  },
+  {
+   "subtab": "Testing",
+   "id": "3.4",
+   "title": "GOLDEN TESTS",
+   "status": "partial",
+   "evidence": [
+    "apps/frontend/test/features/goals/feat060_goal_pictures_test.dart"
+   ],
+   "note": "the pictures stand and GitHub compares them on one system with the letters of the app (run 53168286995 of d4a09efc); light only, the one theme of version 1; the Developer has not looked at them yet — Stop 1"
+  },
+  {
+   "subtab": "Testing",
+   "id": "3.5",
+   "title": "CHANGED-LINE COVERAGE",
+   "status": "pass",
+   "evidence": [
+    "config/scripts/check_coverage.py",
+    ".github/workflows/code-checks.yml"
+   ],
+   "note": "own run of make coverage on b461decc: 98 % of the changed lines of all five slices; GitHub skipped the step in run 53114872298"
+  },
+  {
+   "subtab": "Testing",
+   "id": "3.6",
+   "title": "ACCESSIBILITY GUIDELINES IN WIDGET TESTS",
+   "status": "pass",
+   "evidence": [
+    "apps/frontend/test/features/goals/feat060_goal_pages_test.dart",
+    "apps/frontend/test/features/goals/feat060_goal_names_test.dart"
+   ],
+   "note": "touch size, labels and contrast are measured on every page, window and state"
+  },
+  {
+   "subtab": "Testing",
+   "id": "3.7",
+   "title": "FAKE CLOCK AND SEEDED RANDOM",
+   "status": "pass",
+   "evidence": [
+    "apps/frontend/test/features/goals/feat060_goal_pages_test.dart"
+   ],
+   "note": "the tests set the day and move the time themselves; real waiting only with the real engine"
+  },
+  {
+   "subtab": "Testing",
+   "id": "4.1",
+   "title": "INTEGRATION TESTS ON MAIN FLOWS",
+   "status": "pass",
+   "evidence": [
+    "apps/frontend/integration_test/portfolio_goals_journeys.dart#FEAT060 TC19",
+    ".github/workflows/journey-tests.yml"
+   ],
+   "note": "a goal is filled in, saved and seen, in the whole app on the emulators with Android 9 and 16 (run 53162254511 of e4b14cfc)"
+  },
+  {
+   "subtab": "Testing",
+   "id": "4.2",
+   "title": "MOCK AND REAL BACK END",
+   "status": "pass",
+   "evidence": [
+    "apps/frontend/integration_test/portfolio_goals_journeys.dart#FEAT060 TC19",
+    "apps/frontend/test/features/goals/feat060_goal_pages_test.dart"
+   ],
+   "note": "a stand-in for each state in the widget tests; on the emulators the pages work with the real engine (run 53162254511 of e4b14cfc); staging does not exist, the engine is in the app"
+  },
+  {
+   "subtab": "Testing",
+   "id": "4.3",
+   "title": "CONSUMER CONTRACT PUBLISHED",
+   "status": "n/a",
+   "evidence": [
+    "contracts/openapi.yaml"
+   ],
+   "note": "app and engine are one package and one repository"
+  },
+  {
+   "subtab": "Testing",
+   "id": "4.4",
+   "title": "DEVICE MATRIX RUN",
+   "status": "partial",
+   "evidence": [
+    "apps/frontend/integration_test/portfolio_goals_journeys.dart#FEAT060 TC19",
+    ".github/workflows/journey-tests.yml",
+    "docs/planning/test-plan.json"
+   ],
+   "note": "green on the emulators with Android 9 and 16, where a goal is filled in, saved and seen (run 53162254511 of e4b14cfc); the Developer's phone is the third row of the matrix and did not run it — Full testing step"
+  },
+  {
+   "subtab": "Testing",
+   "id": "4.5",
+   "title": "UPGRADE TEST",
+   "status": "partial",
+   "evidence": [
+    "apps/frontend/integration_test/portfolio_goals_journeys.dart#FEAT098 TC39",
+    "apps/backend/tests/test_feat033_version_8.py"
+   ],
+   "note": "on the emulators with Android 9 and 16 the app is installed over itself and over an app with database version 3, and every row stays (run 53162254511 of e4b14cfc); the update from the last release was not done on a device — Full testing step"
+  },
+  {
+   "subtab": "Testing",
+   "id": "4.6",
+   "title": "PROCESS DEATH TEST",
+   "status": "partial",
+   "evidence": [
+    "apps/frontend/integration_test/portfolio_goals_journeys.dart#FEAT060 TC46",
+    "docs/specs/FEAT-060.json"
+   ],
+   "note": "adapted: on the emulators with Android 9 and 16 Android ends the app and every saved goal is there (run 53162254511 of e4b14cfc); the form opens empty, as the spec decides (3, row 22, and TC-46)"
+  },
+  {
+   "subtab": "Testing",
+   "id": "4.7",
+   "title": "WEB BROWSER RUN",
+   "status": "n/a",
+   "evidence": [
+    "AGENTS.md"
+   ],
+   "note": "the web app is dropped, Android only (AGENTS.md)"
+  },
+  {
+   "subtab": "Testing",
+   "id": "4.8",
+   "title": "NETWORK FAULT TESTS",
+   "status": "pass",
+   "evidence": [
+    "apps/frontend/test/features/goals/feat060_goals_store_test.dart",
+    "apps/frontend/test/features/goals/feat060_goal_pages_test.dart"
+   ],
+   "note": "no answer, a lost answer and a failing engine are tested"
+  },
+  {
+   "subtab": "Testing",
+   "id": "4.9",
+   "title": "PERMISSION DENIAL TESTS",
+   "status": "n/a",
+   "evidence": [
+    "apps/frontend/android/app/src/main/AndroidManifest.xml"
+   ],
+   "note": "no permission is asked, no links from outside, one language"
+  },
+  {
+   "subtab": "Testing",
+   "id": "4.10",
+   "title": "DEEP LINK TESTS",
+   "status": "n/a",
+   "evidence": [
+    "apps/frontend/android/app/src/main/AndroidManifest.xml"
+   ],
+   "note": "no permission is asked, no links from outside, one language"
+  },
+  {
+   "subtab": "Testing",
+   "id": "4.11",
+   "title": "LOCALE SCREENSHOTS",
+   "status": "n/a",
+   "evidence": [
+    "apps/frontend/android/app/src/main/AndroidManifest.xml"
+   ],
+   "note": "no permission is asked, no links from outside, one language"
+  },
+  {
+   "subtab": "Testing",
+   "id": "4.12",
+   "title": "LARGE SCREEN AND RESIZE TESTS",
+   "status": "pass",
+   "evidence": [
+    "apps/frontend/test/features/feat033_large_screens_test.dart#FEAT060 TC31 TC37",
+    "apps/frontend/integration_test/portfolio_goals_journeys.dart#FEAT060 TC19"
+   ],
+   "note": "the list and the form, whose typed values stay on turned phones, a foldable and a tablet in both directions, 640 to 1,280 dp wide, letters 100% and 200%; on the emulators the phone is turned in the journey"
+  },
+  {
+   "subtab": "Testing",
+   "id": "4.13",
+   "title": "WEB END-TO-END TESTS",
+   "status": "n/a",
+   "evidence": [
+    "AGENTS.md"
+   ],
+   "note": "the web app is dropped, Android only (AGENTS.md)"
+  },
+  {
+   "subtab": "Testing",
+   "id": "5.1",
+   "title": "GOLDEN UPDATED BLINDLY",
+   "status": "n/a",
+   "evidence": [
+    "apps/frontend/test/features/goals/feat060_goal_pages_test.dart"
+   ],
+   "note": "no golden images of these pages"
+  },
+  {
+   "subtab": "Testing",
+   "id": "5.2",
+   "title": "EMULATOR ONLY",
+   "status": "pending",
+   "evidence": [
+    "docs/planning/test-plan.json"
+   ],
+   "note": "no real phone has run FEAT-060 yet, Stop 1"
+  },
+  {
+   "subtab": "Testing",
+   "id": "6.1",
+   "title": "ALL GROUPS TICKED",
+   "status": "pass",
+   "evidence": [
+    "docs/build/features/FEAT-060/fe-build.json"
+   ],
+   "note": "the groups before this point are answered"
+  },
+  {
+   "subtab": "Testing",
+   "id": "6.2",
+   "title": "EXIT TICKS",
+   "status": "partial",
+   "evidence": [
+    "docs/build/features/FEAT-060/fe-build.json"
+   ],
+   "note": "the page tests are green (GitHub run 53114872298 of b461decc, 1,260 app tests green); journeys, devices and the phone are open — Full testing step"
+  },
+  {
+   "subtab": "Build & release readiness",
+   "id": "1.1",
+   "title": "TESTING EXIT TICKED",
+   "status": "pass",
+   "evidence": [
+    "docs/build/features/FEAT-060/fe-build.json"
+   ],
+   "note": "the groups before this point are answered"
+  },
+  {
+   "subtab": "Build & release readiness",
+   "id": "1.2",
+   "title": "DEPLOYMENT DESIGN LOCKED",
+   "status": "pass",
+   "evidence": [
+    "design/deployment/deployment-design.json"
+   ],
+   "note": "set once: the deployment design is locked PROVISIONAL"
+  },
+  {
+   "subtab": "Build & release readiness",
+   "id": "2.1",
+   "title": "MOBILE CI/CD TOOL CHOSEN",
+   "status": "pass",
+   "evidence": [
+    ".github/workflows/app-release.yml"
+   ],
+   "note": "set once: GitHub builds and signs"
+  },
+  {
+   "subtab": "Build & release readiness",
+   "id": "2.2",
+   "title": "RELEASE CALENDAR",
+   "status": "pass",
+   "evidence": [
+    "AGENTS.md"
+   ],
+   "note": "a release after each merge into feat"
+  },
+  {
+   "subtab": "Build & release readiness",
+   "id": "2.3",
+   "title": "HOTFIX PATH",
+   "status": "pass",
+   "evidence": [
+    "design/deployment/deployment-design.json"
+   ],
+   "note": "roll forward: a fixed release with a higher version"
+  },
+  {
+   "subtab": "Build & release readiness",
+   "id": "3.1",
+   "title": "APP BUNDLE FROM CI",
+   "status": "partial",
+   "evidence": [
+    ".github/workflows/release.yml"
+   ],
+   "note": "adapted: an APK from GitHub instead of a bundle for Google Play"
+  },
+  {
+   "subtab": "Build & release readiness",
+   "id": "3.2",
+   "title": "VERSION NAME AND CODE",
+   "status": "pass",
+   "evidence": [
+    ".github/workflows/release.yml"
+   ],
+   "note": "version and build number rise by themselves"
+  },
+  {
+   "subtab": "Build & release readiness",
+   "id": "3.3",
+   "title": "PLAY APP SIGNING",
+   "status": "n/a",
+   "evidence": [
+    "design/deployment/deployment-design.json"
+   ],
+   "note": "no Google Play; the own key is in the secret store"
+  },
+  {
+   "subtab": "Build & release readiness",
+   "id": "3.4",
+   "title": "TARGET API CURRENT",
+   "status": "pass",
+   "evidence": [
+    "docs/stack/stack-register.json"
+   ],
+   "note": "set once: the target version is in the stack register"
+  },
+  {
+   "subtab": "Build & release readiness",
+   "id": "3.5",
+   "title": "CODE SHRINKING",
+   "status": "partial",
+   "evidence": [
+    "config/scripts/build_android.sh"
+   ],
+   "note": "Flutter's standard shrinking; proved on a release build in the Complete step"
+  },
+  {
+   "subtab": "Build & release readiness",
+   "id": "3.6",
+   "title": "TESTING TRACK FIRST",
+   "status": "partial",
+   "evidence": [
+    "design/deployment/deployment-design.json"
+   ],
+   "note": "adapted: the Developer's phone is the test track"
+  },
+  {
+   "subtab": "Build & release readiness",
+   "id": "3.7",
+   "title": "PRE-LAUNCH REPORT HAS 0 ISSUES",
+   "status": "n/a",
+   "evidence": [
+    "design/deployment/deployment-design.json"
+   ],
+   "note": "no Google Play"
+  },
+  {
+   "subtab": "Build & release readiness",
+   "id": "3.8",
+   "title": "STAGED ROLLOUT",
+   "status": "n/a",
+   "evidence": [
+    "design/deployment/deployment-design.json"
+   ],
+   "note": "one phone"
+  },
+  {
+   "subtab": "Build & release readiness",
+   "id": "3.9",
+   "title": "MINIMUM VERSION GATE",
+   "status": "n/a",
+   "evidence": [
+    "design/deployment/deployment-design.json"
+   ],
+   "note": "app and engine are one package"
+  },
+  {
+   "subtab": "Build & release readiness",
+   "id": "3.10",
+   "title": "STORE LISTING CURRENT",
+   "status": "n/a",
+   "evidence": [
+    "design/deployment/deployment-design.json"
+   ],
+   "note": "no store page"
+  },
+  {
+   "subtab": "Build & release readiness",
+   "id": "3.11",
+   "title": "64-BIT AND ABI SPLIT",
+   "status": "pass",
+   "evidence": [
+    "config/scripts/build_android.sh"
+   ],
+   "note": "the 64-bit library is in the app; it is the one the phone uses"
+  },
+  {
+   "subtab": "Build & release readiness",
+   "id": "3.12",
+   "title": "PLAY CONSOLE ACCESS LEAST PRIVILEGE",
+   "status": "n/a",
+   "evidence": [
+    "design/deployment/deployment-design.json"
+   ],
+   "note": "no Google Play"
+  },
+  {
+   "subtab": "Build & release readiness",
+   "id": "3.13",
+   "title": "MOBILE ROLLBACK PLAN",
+   "status": "pass",
+   "evidence": [
+    "design/deployment/deployment-design.json"
+   ],
+   "note": "the old file is kept before a database change, and the fix is a new release"
+  },
+  {
+   "subtab": "Build & release readiness",
+   "id": "3.14",
+   "title": "STORE DECLARATIONS CURRENT",
+   "status": "n/a",
+   "evidence": [
+    "design/deployment/deployment-design.json"
+   ],
+   "note": "no Google Play"
+  },
+  {
+   "subtab": "Build & release readiness",
+   "id": "3.15",
+   "title": "RELEASE APPROVED",
+   "status": "pending",
+   "evidence": [
+    "AGENTS.md"
+   ],
+   "note": "the Developer's yes at Stop 2"
+  },
+  {
+   "subtab": "Build & release readiness",
+   "id": "3.16",
+   "title": "VERSION CODE ABOVE EVERY TRACK",
+   "status": "n/a",
+   "evidence": [
+    "docs/adr/0027-open-source.json"
+   ],
+   "note": "no Google Play tracks; the build number rises by itself"
+  },
+  {
+   "subtab": "Build & release readiness",
+   "id": "4.1",
+   "title": "WEB BUILD FROM CI",
+   "status": "n/a",
+   "evidence": [
+    "AGENTS.md"
+   ],
+   "note": "the web app is dropped, Android only (AGENTS.md)"
+  },
+  {
+   "subtab": "Build & release readiness",
+   "id": "4.2",
+   "title": "CACHE BUSTING",
+   "status": "n/a",
+   "evidence": [
+    "AGENTS.md"
+   ],
+   "note": "the web app is dropped, Android only (AGENTS.md)"
+  },
+  {
+   "subtab": "Build & release readiness",
+   "id": "4.3",
+   "title": "SECURITY HEADERS ON HOSTING",
+   "status": "n/a",
+   "evidence": [
+    "AGENTS.md"
+   ],
+   "note": "the web app is dropped, Android only (AGENTS.md)"
+  },
+  {
+   "subtab": "Build & release readiness",
+   "id": "4.4",
+   "title": "WEB ROLLBACK",
+   "status": "n/a",
+   "evidence": [
+    "AGENTS.md"
+   ],
+   "note": "the web app is dropped, Android only (AGENTS.md)"
+  },
+  {
+   "subtab": "Build & release readiness",
+   "id": "4.5",
+   "title": "SPA ROUTING ON HOSTING",
+   "status": "n/a",
+   "evidence": [
+    "AGENTS.md"
+   ],
+   "note": "the web app is dropped, Android only (AGENTS.md)"
+  },
+  {
+   "subtab": "Build & release readiness",
+   "id": "4.6",
+   "title": "WEB APP MANIFEST",
+   "status": "n/a",
+   "evidence": [
+    "AGENTS.md"
+   ],
+   "note": "the web app is dropped, Android only (AGENTS.md)"
+  },
+  {
+   "subtab": "Build & release readiness",
+   "id": "4.7",
+   "title": "SOURCE MAPS NOT PUBLIC",
+   "status": "n/a",
+   "evidence": [
+    "AGENTS.md"
+   ],
+   "note": "the web app is dropped, Android only (AGENTS.md)"
+  },
+  {
+   "subtab": "Build & release readiness",
+   "id": "4.8",
+   "title": "STALE CHUNKS RECOVERED",
+   "status": "n/a",
+   "evidence": [
+    "AGENTS.md"
+   ],
+   "note": "the web app is dropped, Android only (AGENTS.md)"
+  },
+  {
+   "subtab": "Build & release readiness",
+   "id": "4.9",
+   "title": "HASHED ASSETS CACHED FOR 1 YEAR",
+   "status": "n/a",
+   "evidence": [
+    "AGENTS.md"
+   ],
+   "note": "the web app is dropped, Android only (AGENTS.md)"
+  },
+  {
+   "subtab": "Build & release readiness",
+   "id": "4.10",
+   "title": "SERVICE WORKER UPDATES ON RELEASE",
+   "status": "n/a",
+   "evidence": [
+    "AGENTS.md"
+   ],
+   "note": "the web app is dropped, Android only (AGENTS.md)"
+  },
+  {
+   "subtab": "Build & release readiness",
+   "id": "5.1",
+   "title": "RELEASE NOTES",
+   "status": "pass",
+   "evidence": [
+    ".github/workflows/release.yml"
+   ],
+   "note": "written from the commit titles"
+  },
+  {
+   "subtab": "Build & release readiness",
+   "id": "5.2",
+   "title": "BUILD PROVENANCE",
+   "status": "partial",
+   "evidence": [
+    "config/scripts/build_android.sh"
+   ],
+   "note": "commit, version and time are in the app and in the engine's first log line; the digest of the build image is not recorded — Complete step"
+  },
+  {
+   "subtab": "Build & release readiness",
+   "id": "5.3",
+   "title": "SBOM FOR THE APP",
+   "status": "pass",
+   "evidence": [
+    ".github/workflows/app-release.yml"
+   ],
+   "note": "made with each release"
+  },
+  {
+   "subtab": "Build & release readiness",
+   "id": "5.4",
+   "title": "ACCESSIBILITY STATEMENT PUBLISHED",
+   "status": "n/a",
+   "evidence": [
+    "docs/planning/non-functional-requirements.json"
+   ],
+   "note": "one owner, no public statement"
+  },
+  {
+   "subtab": "Build & release readiness",
+   "id": "6.1",
+   "title": "UPLOAD KEY IN THE REPOSITORY",
+   "status": "pass",
+   "evidence": [
+    "config/scripts/check_keys.py"
+   ],
+   "note": "avoided and checked"
+  },
+  {
+   "subtab": "Build & release readiness",
+   "id": "6.2",
+   "title": "STRAIGHT TO 100%",
+   "status": "n/a",
+   "evidence": [
+    "docs/adr/0027-open-source.json"
+   ],
+   "note": "one phone, no steps of users"
+  },
+  {
+   "subtab": "Build & release readiness",
+   "id": "7.1",
+   "title": "ALL GROUPS TICKED",
+   "status": "pass",
+   "evidence": [
+    "docs/build/features/FEAT-060/fe-build.json"
+   ],
+   "note": "the groups before this point are answered"
+  },
+  {
+   "subtab": "Build & release readiness",
+   "id": "7.2",
+   "title": "EXIT TICKS",
+   "status": "pending",
+   "evidence": [
+    ".github/workflows/app-release.yml"
+   ],
+   "note": "the signed release build comes after the merge, Complete step"
+  },
+  {
+   "subtab": "FE Build Gate",
+   "id": "1.1",
+   "title": "OVERVIEW EXIT",
+   "status": "partial",
+   "evidence": [
+    "docs/build/features/FEAT-060/fe-build.json"
+   ],
+   "note": "answered; its open rows and the signature wait for Stop 1 and the audits — Full testing step"
+  },
+  {
+   "subtab": "FE Build Gate",
+   "id": "1.2",
+   "title": "PROJECT & ARCHITECTURE EXIT",
+   "status": "partial",
+   "evidence": [
+    "docs/build/features/FEAT-060/fe-build.json"
+   ],
+   "note": "answered; its open rows and the signature wait for Stop 1 and the audits — Full testing step"
+  },
+  {
+   "subtab": "FE Build Gate",
+   "id": "1.3",
+   "title": "DESIGN SYSTEM EXIT",
+   "status": "partial",
+   "evidence": [
+    "docs/build/features/FEAT-060/fe-build.json"
+   ],
+   "note": "answered; its open rows and the signature wait for Stop 1 and the audits — Full testing step"
+  },
+  {
+   "subtab": "FE Build Gate",
+   "id": "1.4",
+   "title": "SCREENS EXIT",
+   "status": "partial",
+   "evidence": [
+    "docs/build/features/FEAT-060/fe-build.json"
+   ],
+   "note": "answered; its open rows and the signature wait for Stop 1 and the audits — Full testing step"
+  },
+  {
+   "subtab": "FE Build Gate",
+   "id": "1.5",
+   "title": "DATA & API CLIENT EXIT",
+   "status": "partial",
+   "evidence": [
+    "docs/build/features/FEAT-060/fe-build.json"
+   ],
+   "note": "answered; its open rows and the signature wait for Stop 1 and the audits — Full testing step"
+  },
+  {
+   "subtab": "FE Build Gate",
+   "id": "1.6",
+   "title": "PLATFORM & DEVICE FEATURES EXIT",
+   "status": "partial",
+   "evidence": [
+    "docs/build/features/FEAT-060/fe-build.json"
+   ],
+   "note": "answered; its open rows and the signature wait for Stop 1 and the audits — Full testing step"
+  },
+  {
+   "subtab": "FE Build Gate",
+   "id": "1.7",
+   "title": "WEB APP EXIT",
+   "status": "n/a",
+   "evidence": [
+    "AGENTS.md"
+   ],
+   "note": "the web app is dropped, Android only (AGENTS.md)"
+  },
+  {
+   "subtab": "FE Build Gate",
+   "id": "1.8",
+   "title": "ACCESSIBILITY & LOCALISATION EXIT",
+   "status": "partial",
+   "evidence": [
+    "docs/build/features/FEAT-060/fe-build.json"
+   ],
+   "note": "answered; its open rows and the signature wait for Stop 1 and the audits — Full testing step"
+  },
+  {
+   "subtab": "FE Build Gate",
+   "id": "1.9",
+   "title": "SECURITY & PRIVACY EXIT",
+   "status": "partial",
+   "evidence": [
+    "docs/build/features/FEAT-060/fe-build.json"
+   ],
+   "note": "answered; its open rows and the signature wait for Stop 1 and the audits — Full testing step"
+  },
+  {
+   "subtab": "FE Build Gate",
+   "id": "1.10",
+   "title": "PERFORMANCE & OBSERVABILITY EXIT",
+   "status": "partial",
+   "evidence": [
+    "docs/build/features/FEAT-060/fe-build.json"
+   ],
+   "note": "answered; its open rows and the signature wait for Stop 1 and the audits — Full testing step"
+  },
+  {
+   "subtab": "FE Build Gate",
+   "id": "1.11",
+   "title": "TESTING EXIT",
+   "status": "partial",
+   "evidence": [
+    "docs/build/features/FEAT-060/fe-build.json"
+   ],
+   "note": "answered; its open rows and the signature wait for Stop 1 and the audits — Full testing step"
+  },
+  {
+   "subtab": "FE Build Gate",
+   "id": "1.12",
+   "title": "BUILD & RELEASE READINESS EXIT",
+   "status": "partial",
+   "evidence": [
+    "docs/build/features/FEAT-060/fe-build.json"
+   ],
+   "note": "answered; its open rows and the signature wait for Stop 1 and the audits — Full testing step"
+  },
+  {
+   "subtab": "FE Build Gate",
+   "id": "2.1",
+   "title": "LAYER BREAK BLOCKED",
+   "status": "pass",
+   "evidence": [
+    "config/scripts/check_flutter_imports.sh"
+   ],
+   "note": "the check fails on such an import"
+  },
+  {
+   "subtab": "FE Build Gate",
+   "id": "2.2",
+   "title": "RAW COLOUR BLOCKED",
+   "status": "pass",
+   "evidence": [
+    "config/scripts/check_flutter_imports.sh"
+   ],
+   "note": "a raw colour or letter size fails the check"
+  },
+  {
+   "subtab": "FE Build Gate",
+   "id": "2.3",
+   "title": "MISSING TRANSLATION BLOCKED",
+   "status": "n/a",
+   "evidence": [
+    "apps/frontend/lib/l10n/app_en.arb"
+   ],
+   "note": "one language"
+  },
+  {
+   "subtab": "FE Build Gate",
+   "id": "2.4",
+   "title": "ACCESSIBILITY CHECK BLOCKS",
+   "status": "pass",
+   "evidence": [
+    "apps/frontend/test/features/goals/feat060_contrast_test.dart#a button without a name is found",
+    "apps/frontend/test/features/goals/feat060_goal_names_test.dart#labeledTapTargetGuideline"
+   ],
+   "note": "the check of names runs on every goal page, and a planted button without a name makes it fail"
+  },
+  {
+   "subtab": "FE Build Gate",
+   "id": "2.5",
+   "title": "CLEARTEXT BLOCKED",
+   "status": "pass",
+   "evidence": [
+    "apps/frontend/android/app/src/main/res/xml/network_security_config.xml"
+   ],
+   "note": "Android refuses calls without TLS except to the phone itself"
+  },
+  {
+   "subtab": "FE Build Gate",
+   "id": "2.6",
+   "title": "OFFLINE FLOW WORKS",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/tests/test_feat060_goal_list_and_form.py",
+    "apps/frontend/test/features/goals/feat060_goals_store_test.dart"
+   ],
+   "note": "FEAT-060 asks no website, so it works without internet"
+  },
+  {
+   "subtab": "FE Build Gate",
+   "id": "2.7",
+   "title": "UPGRADE KEEPS DATA",
+   "status": "partial",
+   "evidence": [
+    "apps/frontend/integration_test/portfolio_goals_journeys.dart#FEAT098 TC39",
+    "apps/backend/tests/test_feat033_version_8.py"
+   ],
+   "note": "on the emulators with Android 9 and 16 the app is installed over itself and over an app with database version 3, and every row stays (run 53162254511 of e4b14cfc); the update from the last release was not done on a device — Full testing step"
+  },
+  {
+   "subtab": "FE Build Gate",
+   "id": "2.8",
+   "title": "CRASH REACHES THE TOOL",
+   "status": "n/a",
+   "evidence": [
+    "observability/adr/0001-local-telemetry-no-otel.json"
+   ],
+   "note": "no crash service"
+  },
+  {
+   "subtab": "FE Build Gate",
+   "id": "2.9",
+   "title": "DEEP LINK INJECTION BLOCKED",
+   "status": "n/a",
+   "evidence": [
+    "apps/frontend/android/app/src/main/AndroidManifest.xml"
+   ],
+   "note": "no links from outside and no permission is asked"
+  },
+  {
+   "subtab": "FE Build Gate",
+   "id": "2.10",
+   "title": "PERMISSION DENIAL HANDLED",
+   "status": "n/a",
+   "evidence": [
+    "apps/frontend/android/app/src/main/AndroidManifest.xml"
+   ],
+   "note": "no links from outside and no permission is asked"
+  },
+  {
+   "subtab": "FE Build Gate",
+   "id": "2.11",
+   "title": "ROLLOUT HALT REHEARSED",
+   "status": "n/a",
+   "evidence": [
+    "docs/adr/0027-open-source.json"
+   ],
+   "note": "one phone, no steps of users"
+  },
+  {
+   "subtab": "FE Build Gate",
+   "id": "2.12",
+   "title": "RESIZE KEEPS STATE",
+   "status": "pass",
+   "evidence": [
+    "apps/frontend/test/features/feat033_large_screens_test.dart#FEAT060 TC31 TC37"
+   ],
+   "note": "the list and the form, whose typed values stay on turned phones, a foldable and a tablet in both directions, 640 to 1,280 dp wide, letters 100% and 200%"
+  },
+  {
+   "subtab": "FE Build Gate",
+   "id": "2.13",
+   "title": "NOTIFICATION WITH STALE PAYLOAD",
+   "status": "n/a",
+   "evidence": [
+    "apps/backend/src/features/alerts/service.py"
+   ],
+   "note": "no notifications of the phone"
+  },
+  {
+   "subtab": "FE Build Gate",
+   "id": "2.14",
+   "title": "WEB REFRESH KEEPS THE SCREEN",
+   "status": "n/a",
+   "evidence": [
+    "AGENTS.md"
+   ],
+   "note": "the web app is dropped, Android only (AGENTS.md)"
+  },
+  {
+   "subtab": "FE Build Gate",
+   "id": "2.15",
+   "title": "ICONS IN THE APP EQUAL THE ICON FILE",
+   "status": "partial",
+   "evidence": [
+    "apps/frontend/lib/features/goals/presentation"
+   ],
+   "note": "no icon list yet — issue 504"
+  },
+  {
+   "subtab": "FE Build Gate",
+   "id": "3.1",
+   "title": "MASVS CHECKLIST COMPLETE",
+   "status": "pending",
+   "evidence": [
+    "design/security/masvs-l2.json"
+   ],
+   "note": "the table is gone through for the app in the Complete step"
+  },
+  {
+   "subtab": "FE Build Gate",
+   "id": "3.2",
+   "title": "ACCESSIBILITY REPORT",
+   "status": "partial",
+   "evidence": [
+    "apps/frontend/test/features/goals/feat060_goal_pages_test.dart#FEAT060 TC37",
+    "docs/planning/non-functional-requirements.json#Retired 2026-12-28"
+   ],
+   "note": "touch size and large letters are tested; no written report, nobody has looked at the page on a phone — Full testing step"
+  },
+  {
+   "subtab": "FE Build Gate",
+   "id": "3.3",
+   "title": "PERFORMANCE REPORT",
+   "status": "partial",
+   "evidence": [
+    "docs/planning/non-functional-requirements.json"
+   ],
+   "note": "no numbers on a phone, see Performance 3.1 to 3.11 — Full testing step"
+  },
+  {
+   "subtab": "FE Build Gate",
+   "id": "3.4",
+   "title": "DESIGN SIGN-OFF",
+   "status": "pending",
+   "evidence": [
+    "design/frontend/stitch/confirmed/portfolio/portfolio_goals_final_page.html"
+   ],
+   "note": "the Developer's look at the built page, Stop 1"
+  },
+  {
+   "subtab": "FE Build Gate",
+   "id": "3.5",
+   "title": "BASELINE TAGGED",
+   "status": "pending",
+   "evidence": [
+    ".github/workflows/release.yml"
+   ],
+   "note": "the tag is made by the release, Complete step"
+  },
+  {
+   "subtab": "FE Build Gate",
+   "id": "3.6",
+   "title": "REOPEN TRIGGERS LISTED",
+   "status": "pass",
+   "evidence": [
+    "AGENTS.md"
+   ],
+   "note": "set once: the lock rules say when a lock opens again"
+  },
+  {
+   "subtab": "FE Build Gate",
+   "id": "3.7",
+   "title": "RELEASE APP SCAN HAS 0 HIGH FINDINGS",
+   "status": "partial",
+   "evidence": [
+    "config/scripts/security.sh"
+   ],
+   "note": "no scan of the app file of this branch — Complete step"
+  },
+  {
+   "subtab": "FE Build Gate",
+   "id": "3.8",
+   "title": "STORE COMPLIANCE CHECKED",
+   "status": "n/a",
+   "evidence": [
+    "docs/adr/0027-open-source.json"
+   ],
+   "note": "no Google Play"
+  },
+  {
+   "subtab": "FE Build Gate",
+   "id": "3.9",
+   "title": "IMPROVEMENTS FOUND ARE DEFERRED",
+   "status": "partial",
+   "evidence": [
+    "docs/reviews/post-v1/checkpoints.json#FE-S-41",
+    "docs/planning/locks/requirements-baseline-v0.3.0.json"
+   ],
+   "note": "the ideas wait in checkpoints.json and in the open points of the specs; a row in the matrix changes a signed record, so it needs the Developer's yes first — Stop 2"
+  },
+  {
+   "subtab": "FE Build Gate",
+   "id": "3.10",
+   "title": "DEFERRED IMPROVEMENTS NOT BUILT",
+   "status": "pass",
+   "evidence": [
+    "config/scripts/check_change.py#def deferred_gaps",
+    "tests/integration/test_change.py#is postponed",
+    ".github/workflows/tracking-check.yml#check_change.py"
+   ],
+   "note": "GitHub refuses a pull request that writes app code for a row of the matrix with status Deferred; the check has its planted mistakes. None of the seven rows is named by a commit of this feature"
+  },
+  {
+   "subtab": "FE Build Gate",
+   "id": "3.11",
+   "title": "SPEC DEFECTS OPEN ONLY WITH OWNER APPROVAL",
+   "status": "pending",
+   "evidence": [
+    "docs/specs/FEAT-060.json#In review"
+   ],
+   "note": "not signed; the Developer sees the open defects at Stop 2"
+  },
+  {
+   "subtab": "FE Build Gate",
+   "id": "4.1",
+   "title": "PROOF ON A DEBUG BUILD",
+   "status": "partial",
+   "evidence": [
+    ".github/workflows/code-checks.yml"
+   ],
+   "note": "no proof on a phone exists, neither from a debug nor from a release build — Complete step"
+  },
+  {
+   "subtab": "FE Build Gate",
+   "id": "4.2",
+   "title": "REPORT WITHOUT DATES",
+   "status": "pass",
+   "evidence": [
+    "docs/adr/0036-one-start-screen.json"
+   ],
+   "note": "avoided: every measurement has its date"
+  },
+  {
+   "subtab": "FE Build Gate",
+   "id": "5.1",
+   "title": "LOCK SIGNED BY OWNERS",
+   "status": "pending",
+   "evidence": [
+    "docs/build/features/FEAT-060/fe-build.json"
+   ],
+   "note": "signed after the audits, Complete step"
+  },
+  {
+   "subtab": "FE Build Gate",
+   "id": "5.2",
+   "title": "ALL GROUPS TICKED",
+   "status": "pass",
+   "evidence": [
+    "docs/build/features/FEAT-060/fe-build.json"
+   ],
+   "note": "the groups before this point are answered"
+  },
+  {
+   "subtab": "FE Build Gate",
+   "id": "5.3",
+   "title": "EXIT TICKS",
+   "status": "pending",
+   "evidence": [
+    "docs/build/features/FEAT-060/fe-build.json"
+   ],
+   "note": "closes after Stop 1 and the audits, Complete step"
+  }
+ ]
+}

@@ -1,0 +1,45 @@
+{
+ "id": "ADR-BE-0011",
+ "title": "The payouts and the money of a bond have their own files in the rules layer",
+ "format": "MADR 4.0 fields in JSON (Born-JSON)",
+ "status": "accepted PROVISIONAL — final Developer signature at step 6.2",
+ "date": "2027-01-01",
+ "deciders": "Developer (approver, order of 2027-01-01 for the separate branch of Portfolio and Goals); back-end design (proposer)",
+ "stage": 2,
+ "context": "FEAT-033 (issue 622) needs three groups of rules for the Portfolio: the payouts of a bond worked out from its facts, the parts of a received amount in whole paise, and the state of a bond. The layer rules name every file of a feature, so a new file name needs its place in them.",
+ "decision_drivers": [
+  "every file of a feature has its layer (ADR-BE-0001, ADR-BE-0003)",
+  "rules never import the database or web code",
+  "a file holds one subject and stays short enough to read"
+ ],
+ "considered_options": [
+  {
+   "option": "plan.py and money.py beside rules.py, all three in the rules layer",
+   "verdict": "chosen"
+  },
+  {
+   "option": "One rules.py for everything",
+   "verdict": "rejected — more than 400 lines with three subjects in one file"
+  },
+  {
+   "option": "Leave the two names out of the layer rules",
+   "verdict": "rejected — the check stops at a file without a layer, and nothing would keep the database out of these files"
+  }
+ ],
+ "decision_outcome": "apps/backend/.importlinter.all.ini names plan and money in the rules layer of every feature, and in the three rules that forbid the database and web code. rules.py may use both files.",
+ "consequences": {
+  "good": [
+   "the rules of money and dates are tested alone, without a database",
+   "the two files are held by the same bans as rules.py"
+  ],
+  "bad": [
+   "two more names in the list of the layer rules"
+  ]
+ },
+ "confirmation": "lint-imports with apps/backend/.importlinter.ini and tests/integration/test_layer_rules.py",
+ "links": [
+  "design/backend/adr/0001-three-layers.json",
+  "design/backend/adr/0003-closed-layers-no-open-read-path.json",
+  "docs/reviews/portfolio-goals/engine-plan.json"
+ ]
+}

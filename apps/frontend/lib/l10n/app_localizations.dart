@@ -1882,6 +1882,12 @@ abstract class AppLocalizations {
   /// **'Move to Portfolio'**
   String get moveToPortfolio;
 
+  /// Move to Portfolio. Under Invested Amount: a sign above the maximum is not taken, or the engine answers companyLimitExceeded
+  ///
+  /// In en, this message translates to:
+  /// **'Maximum {amount} for one company. You cannot enter more.'**
+  String moveMaximum(String amount);
+
   /// Button
   ///
   /// In en, this message translates to:
@@ -2823,6 +2829,2658 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This bond is in your Portfolio. Its values can no longer be changed.'**
   String get refusedLocked;
+
+  /// Portfolio. Tab while the bonds load
+  ///
+  /// In en, this message translates to:
+  /// **'Holdings'**
+  String get portfolioTabHoldings;
+
+  /// Portfolio. Tab
+  ///
+  /// In en, this message translates to:
+  /// **'Holdings {count}'**
+  String portfolioTabHoldingsCount(int count);
+
+  /// Portfolio. Tab
+  ///
+  /// In en, this message translates to:
+  /// **'Payout Details'**
+  String get portfolioTabPayouts;
+
+  /// Portfolio. Chip above the list
+  ///
+  /// In en, this message translates to:
+  /// **'All Holdings'**
+  String get portfolioAllHoldings;
+
+  /// Portfolio. State of a bond
+  ///
+  /// In en, this message translates to:
+  /// **'Danger'**
+  String get portfolioDanger;
+
+  /// Portfolio. State of a bond
+  ///
+  /// In en, this message translates to:
+  /// **'On-going'**
+  String get portfolioOnGoing;
+
+  /// Portfolio. State of a bond
+  ///
+  /// In en, this message translates to:
+  /// **'Maturing'**
+  String get portfolioMaturing;
+
+  /// Portfolio. State of a bond
+  ///
+  /// In en, this message translates to:
+  /// **'Matured'**
+  String get portfolioMatured;
+
+  /// Portfolio. Chip above the list
+  ///
+  /// In en, this message translates to:
+  /// **'Maturing / Matured'**
+  String get portfolioMaturingOrMatured;
+
+  /// Portfolio. A chip with its number of bonds
+  ///
+  /// In en, this message translates to:
+  /// **'{name} {count}'**
+  String portfolioChip(String name, int count);
+
+  /// Portfolio. Above the list
+  ///
+  /// In en, this message translates to:
+  /// **'Showing {shown} of {all}'**
+  String portfolioShowing(int shown, int all);
+
+  /// Portfolio. Button and window
+  ///
+  /// In en, this message translates to:
+  /// **'Filter'**
+  String get portfolioFilter;
+
+  /// Portfolio. Read aloud: button
+  ///
+  /// In en, this message translates to:
+  /// **'Filter, {count} chosen'**
+  String portfolioFilterOn(int count);
+
+  /// Portfolio. Button and field
+  ///
+  /// In en, this message translates to:
+  /// **'Search this page'**
+  String get portfolioSearchPage;
+
+  /// Portfolio. In the empty search field
+  ///
+  /// In en, this message translates to:
+  /// **'Company, ISIN, broker or goal'**
+  String get portfolioSearchHint;
+
+  /// Portfolio. Read aloud: button
+  ///
+  /// In en, this message translates to:
+  /// **'Close search'**
+  String get portfolioCloseSearch;
+
+  /// Portfolio. Read aloud: button
+  ///
+  /// In en, this message translates to:
+  /// **'Sort'**
+  String get portfolioSort;
+
+  /// Portfolio. After a tap on Sort
+  ///
+  /// In en, this message translates to:
+  /// **'Sort: coming soon'**
+  String get portfolioSortSoon;
+
+  /// Portfolio. Filter: button
+  ///
+  /// In en, this message translates to:
+  /// **'Clear all'**
+  String get portfolioClearAll;
+
+  /// Portfolio. Read aloud: chip
+  ///
+  /// In en, this message translates to:
+  /// **'Take the filter {name} away'**
+  String portfolioTakeAway(String name);
+
+  /// Portfolio. Filter window
+  ///
+  /// In en, this message translates to:
+  /// **'You can choose more than one.'**
+  String get portfolioFilterHelp;
+
+  /// Portfolio. Filter window: heading
+  ///
+  /// In en, this message translates to:
+  /// **'State'**
+  String get portfolioFilterState;
+
+  /// Portfolio. Filter window: heading
+  ///
+  /// In en, this message translates to:
+  /// **'Payment'**
+  String get portfolioFilterPayment;
+
+  /// Portfolio. Filter window: heading
+  ///
+  /// In en, this message translates to:
+  /// **'Payout'**
+  String get portfolioFilterPayout;
+
+  /// Portfolio. Filter window: heading
+  ///
+  /// In en, this message translates to:
+  /// **'Goal'**
+  String get portfolioFilterGoal;
+
+  /// Portfolio. Filter window: heading
+  ///
+  /// In en, this message translates to:
+  /// **'Broker'**
+  String get portfolioFilterBroker;
+
+  /// Portfolio. Filter: a payout is due
+  ///
+  /// In en, this message translates to:
+  /// **'To enter'**
+  String get portfolioToEnter;
+
+  /// Portfolio. Filter: no payout is due
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing to enter'**
+  String get portfolioNothingToEnter;
+
+  /// Portfolio. Filter: the bond has no goal
+  ///
+  /// In en, this message translates to:
+  /// **'No goal'**
+  String get portfolioNoGoal;
+
+  /// Portfolio. Filter: the bond has no broker
+  ///
+  /// In en, this message translates to:
+  /// **'No broker'**
+  String get portfolioNoBroker;
+
+  /// Portfolio. Filter window: button
+  ///
+  /// In en, this message translates to:
+  /// **'Show {shown} of {all} bonds'**
+  String portfolioShowBonds(int shown, int all);
+
+  /// Portfolio. Empty list
+  ///
+  /// In en, this message translates to:
+  /// **'No bond found'**
+  String get portfolioNoneFound;
+
+  /// Portfolio. Empty list
+  ///
+  /// In en, this message translates to:
+  /// **'No bond found for “{query}”'**
+  String portfolioNoneFoundFor(String query);
+
+  /// Portfolio. Empty list
+  ///
+  /// In en, this message translates to:
+  /// **'Your search and your filter hide all bonds.'**
+  String get portfolioBothHide;
+
+  /// Portfolio. Empty list
+  ///
+  /// In en, this message translates to:
+  /// **'Your filter hides all bonds.'**
+  String get portfolioFilterHides;
+
+  /// Portfolio. Empty list
+  ///
+  /// In en, this message translates to:
+  /// **'Check the spelling, or search by ISIN, broker or goal.'**
+  String get portfolioCheckSpelling;
+
+  /// Portfolio. Empty list
+  ///
+  /// In en, this message translates to:
+  /// **'No bond has this state now.'**
+  String get portfolioNoneInState;
+
+  /// Portfolio. Empty list: button
+  ///
+  /// In en, this message translates to:
+  /// **'Show all bonds'**
+  String get portfolioShowAll;
+
+  /// Portfolio. Empty page
+  ///
+  /// In en, this message translates to:
+  /// **'No holdings in your portfolio yet'**
+  String get portfolioEmptyTitle;
+
+  /// Portfolio. Empty page
+  ///
+  /// In en, this message translates to:
+  /// **'Add a bond to your Watchlist. After you buy it, move it to your Portfolio.'**
+  String get portfolioEmptyText;
+
+  /// Portfolio. Empty page: button
+  ///
+  /// In en, this message translates to:
+  /// **'Go to Watchlist'**
+  String get portfolioGoToWatchlist;
+
+  /// Portfolio. The page cannot be read
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load your portfolio'**
+  String get portfolioLoadFailed;
+
+  /// Portfolio. Read aloud while the page loads
+  ///
+  /// In en, this message translates to:
+  /// **'Loading'**
+  String get portfolioLoading;
+
+  /// Portfolio. One bond cannot be read
+  ///
+  /// In en, this message translates to:
+  /// **'Your data is safe on this phone.'**
+  String get portfolioDataSafe;
+
+  /// Portfolio. Top of the page
+  ///
+  /// In en, this message translates to:
+  /// **'Could not sync'**
+  String get portfolioSyncFailed;
+
+  /// Portfolio. Top of the page
+  ///
+  /// In en, this message translates to:
+  /// **'The source did not answer. You see the last known facts from {day}.'**
+  String portfolioSyncFailedHelp(String day);
+
+  /// Portfolio. Top of the page
+  ///
+  /// In en, this message translates to:
+  /// **'The source did not answer. You see the last known facts.'**
+  String get portfolioSyncFailedNoDay;
+
+  /// Portfolio. Read aloud: a card
+  ///
+  /// In en, this message translates to:
+  /// **'Open {company}, {state}'**
+  String portfolioOpen(String company, String state);
+
+  /// Portfolio. Read aloud: the copy sign
+  ///
+  /// In en, this message translates to:
+  /// **'Copy company name and ISIN'**
+  String get portfolioCopyBoth;
+
+  /// Portfolio. Read aloud: the copy sign
+  ///
+  /// In en, this message translates to:
+  /// **'Copy ISIN'**
+  String get portfolioCopyIsin;
+
+  /// Portfolio. After a copy
+  ///
+  /// In en, this message translates to:
+  /// **'Company name and ISIN copied'**
+  String get portfolioBothCopied;
+
+  /// Portfolio. After a copy
+  ///
+  /// In en, this message translates to:
+  /// **'ISIN copied'**
+  String get portfolioIsinCopied;
+
+  /// Portfolio. After a copy
+  ///
+  /// In en, this message translates to:
+  /// **'Could not copy. Please try again.'**
+  String get portfolioCopyFailed;
+
+  /// Portfolio. Card: kind of bond
+  ///
+  /// In en, this message translates to:
+  /// **'Secured NCD'**
+  String get portfolioSecuredNcd;
+
+  /// Portfolio. Card: kind of bond
+  ///
+  /// In en, this message translates to:
+  /// **'Secured bond'**
+  String get portfolioSecuredBond;
+
+  /// Portfolio. Card: kind of bond
+  ///
+  /// In en, this message translates to:
+  /// **'Unsecured NCD'**
+  String get portfolioUnsecuredNcd;
+
+  /// Portfolio. Card: kind of bond
+  ///
+  /// In en, this message translates to:
+  /// **'Unsecured bond'**
+  String get portfolioUnsecuredBond;
+
+  /// Portfolio. Card: kind of bond, security not known
+  ///
+  /// In en, this message translates to:
+  /// **'NCD'**
+  String get portfolioNcd;
+
+  /// Portfolio. Card: kind of bond, security not known
+  ///
+  /// In en, this message translates to:
+  /// **'bond'**
+  String get portfolioBond;
+
+  /// Portfolio. Why a bond is in Danger
+  ///
+  /// In en, this message translates to:
+  /// **'Missed payout'**
+  String get portfolioMissedPayout;
+
+  /// Portfolio. Why a bond is in Danger
+  ///
+  /// In en, this message translates to:
+  /// **'Rating lowered'**
+  String get portfolioRatingLowered;
+
+  /// Portfolio. Card
+  ///
+  /// In en, this message translates to:
+  /// **'INVESTED'**
+  String get portfolioInvestedLabel;
+
+  /// Portfolio. Card
+  ///
+  /// In en, this message translates to:
+  /// **'MISSED PAYOUT'**
+  String get portfolioMissedLabel;
+
+  /// Portfolio. Card
+  ///
+  /// In en, this message translates to:
+  /// **'NEXT PAYOUT'**
+  String get portfolioNextLabel;
+
+  /// Portfolio. Card
+  ///
+  /// In en, this message translates to:
+  /// **'LAST PAYOUT'**
+  String get portfolioLastLabel;
+
+  /// Portfolio. A value nobody told, or that does not exist yet
+  ///
+  /// In en, this message translates to:
+  /// **'—'**
+  String get portfolioNotKnown;
+
+  /// Portfolio. A rating with its agency
+  ///
+  /// In en, this message translates to:
+  /// **'{agency} {rating}'**
+  String portfolioAgencyRating(String agency, String rating);
+
+  /// Portfolio. Payout Details: heading
+  ///
+  /// In en, this message translates to:
+  /// **'Cashflow Matrix'**
+  String get portfolioMatrix;
+
+  /// Portfolio. Number of bonds
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 bond} other{{shown} bonds}}'**
+  String portfolioBonds(int count, String shown);
+
+  /// Portfolio. Read aloud: the choice of the year
+  ///
+  /// In en, this message translates to:
+  /// **'Year'**
+  String get portfolioYear;
+
+  /// Portfolio. Payout Details: a year
+  ///
+  /// In en, this message translates to:
+  /// **'CY {year}'**
+  String portfolioCalendarYear(String year);
+
+  /// Portfolio. Payout Details
+  ///
+  /// In en, this message translates to:
+  /// **'Amounts under Due and Scheduled are expected, after TDS. Tap one to enter what you got.'**
+  String get portfolioMatrixHelp;
+
+  /// Portfolio. Payout Details
+  ///
+  /// In en, this message translates to:
+  /// **'Dim: you did not own the bond in this month.'**
+  String get portfolioDimHelp;
+
+  /// Portfolio. Payout Details: first column
+  ///
+  /// In en, this message translates to:
+  /// **'Issuer / ISIN'**
+  String get portfolioIssuerColumn;
+
+  /// Portfolio. Payout Details: first row
+  ///
+  /// In en, this message translates to:
+  /// **'TOTAL INFLOW'**
+  String get portfolioTotalInflow;
+
+  /// Portfolio. Payout Details: under a total
+  ///
+  /// In en, this message translates to:
+  /// **'TDS {amount}'**
+  String portfolioTdsOf(String amount);
+
+  /// Portfolio. Payout Details: under a total
+  ///
+  /// In en, this message translates to:
+  /// **'+ {amount} due'**
+  String portfolioDueOf(String amount);
+
+  /// Portfolio. Payout Details: a cell
+  ///
+  /// In en, this message translates to:
+  /// **'Due {day}'**
+  String portfolioCellDue(String day);
+
+  /// Portfolio. Payout Details: a cell
+  ///
+  /// In en, this message translates to:
+  /// **'Scheduled {day}'**
+  String portfolioCellScheduled(String day);
+
+  /// Portfolio. Payout Details: a cell
+  ///
+  /// In en, this message translates to:
+  /// **'✓ {amount}'**
+  String portfolioCellPaid(String amount);
+
+  /// Portfolio. Payout Details: a cell
+  ///
+  /// In en, this message translates to:
+  /// **'Bought {day}'**
+  String portfolioCellBought(String day);
+
+  /// Portfolio. Payout Details: a cell without a payout
+  ///
+  /// In en, this message translates to:
+  /// **'Bought\n{day}'**
+  String portfolioCellBoughtTwoLines(String day);
+
+  /// Portfolio. Payout Details: a cell
+  ///
+  /// In en, this message translates to:
+  /// **'No payout'**
+  String get portfolioNoPayout;
+
+  /// Portfolio. The seller got the payout
+  ///
+  /// In en, this message translates to:
+  /// **'Not for me'**
+  String get portfolioNotForMe;
+
+  /// Portfolio. Read aloud: a cell
+  ///
+  /// In en, this message translates to:
+  /// **'{company}, {month}'**
+  String portfolioCellOf(String company, String month);
+
+  /// Portfolio. Read aloud: a dim cell
+  ///
+  /// In en, this message translates to:
+  /// **'{company}, {month}: not your bond'**
+  String portfolioCellNotOwned(String company, String month);
+
+  /// Portfolio. Bond page: button
+  ///
+  /// In en, this message translates to:
+  /// **'Sync this bond'**
+  String get portfolioSyncBond;
+
+  /// Portfolio. After Sync this bond
+  ///
+  /// In en, this message translates to:
+  /// **'Synced. Nothing changed.'**
+  String get portfolioSynced;
+
+  /// Portfolio. After Sync this bond
+  ///
+  /// In en, this message translates to:
+  /// **'Synced. The facts of this bond changed.'**
+  String get portfolioSyncedChanged;
+
+  /// Portfolio. Bond page opened from a goal: top line
+  ///
+  /// In en, this message translates to:
+  /// **'Goal'**
+  String get portfolioGoalBack;
+
+  /// Portfolio. Bond page: heading
+  ///
+  /// In en, this message translates to:
+  /// **'GOAL'**
+  String get portfolioGoalLabel;
+
+  /// Portfolio. Bond page: the goal
+  ///
+  /// In en, this message translates to:
+  /// **'Saved so far {amount}'**
+  String portfolioSavedSoFar(String amount);
+
+  /// Portfolio. Bond page: choice of a goal
+  ///
+  /// In en, this message translates to:
+  /// **'Attach to goal…'**
+  String get portfolioAttachGoal;
+
+  /// Portfolio. Bond page
+  ///
+  /// In en, this message translates to:
+  /// **'Once linked, the goal cannot be changed.'**
+  String get portfolioLinkOnce;
+
+  /// Portfolio. Bond page
+  ///
+  /// In en, this message translates to:
+  /// **'No open goal. Create one first, then link it here.'**
+  String get portfolioNoOpenGoal;
+
+  /// Portfolio. Bond page: button
+  ///
+  /// In en, this message translates to:
+  /// **'Go to Goals'**
+  String get portfolioGoToGoals;
+
+  /// Portfolio. Two goals with the same name
+  ///
+  /// In en, this message translates to:
+  /// **'{name} · {from} to {to}'**
+  String portfolioGoalMonths(String name, String from, String to);
+
+  /// Portfolio. Window
+  ///
+  /// In en, this message translates to:
+  /// **'Link {company} to {goal}?'**
+  String portfolioLinkAsk(String company, String goal);
+
+  /// Portfolio. Window: button
+  ///
+  /// In en, this message translates to:
+  /// **'Link to goal'**
+  String get portfolioLinkYes;
+
+  /// Portfolio. Window: button while it is stored
+  ///
+  /// In en, this message translates to:
+  /// **'Linking…'**
+  String get portfolioLinking;
+
+  /// Portfolio. After the link
+  ///
+  /// In en, this message translates to:
+  /// **'Linked to goal'**
+  String get portfolioLinked;
+
+  /// Portfolio. Window
+  ///
+  /// In en, this message translates to:
+  /// **'Could not link the goal'**
+  String get portfolioLinkFailed;
+
+  /// Portfolio. Window after a failure
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing was changed.'**
+  String get portfolioNothingChanged;
+
+  /// Portfolio. Every window that stores
+  ///
+  /// In en, this message translates to:
+  /// **'It cannot be changed later.'**
+  String get portfolioNoChangeLater;
+
+  /// Portfolio. State of a goal
+  ///
+  /// In en, this message translates to:
+  /// **'Archived'**
+  String get portfolioGoalArchived;
+
+  /// Portfolio. State of a goal
+  ///
+  /// In en, this message translates to:
+  /// **'Completed'**
+  String get portfolioGoalCompleted;
+
+  /// Portfolio. State of a goal
+  ///
+  /// In en, this message translates to:
+  /// **'Behind'**
+  String get portfolioGoalBehind;
+
+  /// Portfolio. State of a goal
+  ///
+  /// In en, this message translates to:
+  /// **'Due Soon'**
+  String get portfolioGoalDueSoon;
+
+  /// Portfolio. State of a goal
+  ///
+  /// In en, this message translates to:
+  /// **'On Track'**
+  String get portfolioGoalOnTrack;
+
+  /// Portfolio. Bond page: heading
+  ///
+  /// In en, this message translates to:
+  /// **'RETURNS OVERVIEW'**
+  String get portfolioReturnsLabel;
+
+  /// Portfolio. Bond page
+  ///
+  /// In en, this message translates to:
+  /// **'XIRR {percent}'**
+  String portfolioXirr(String percent);
+
+  /// Portfolio. Bond page
+  ///
+  /// In en, this message translates to:
+  /// **'Invested'**
+  String get portfolioInvested;
+
+  /// Portfolio. Bond page
+  ///
+  /// In en, this message translates to:
+  /// **'Received'**
+  String get portfolioReceived;
+
+  /// Portfolio. Bond page
+  ///
+  /// In en, this message translates to:
+  /// **'{percent}% returned'**
+  String portfolioReturned(String percent);
+
+  /// Portfolio. Bond page
+  ///
+  /// In en, this message translates to:
+  /// **'Still to get back: {amount}'**
+  String portfolioStillToGet(String amount);
+
+  /// Portfolio. Bond page
+  ///
+  /// In en, this message translates to:
+  /// **'XIRR is your return per year, from all your amounts and their dates.'**
+  String get portfolioXirrHelp;
+
+  /// Portfolio. Bond page: heading
+  ///
+  /// In en, this message translates to:
+  /// **'RATING'**
+  String get portfolioRatingLabel;
+
+  /// Portfolio. Bond page
+  ///
+  /// In en, this message translates to:
+  /// **'Not lowered'**
+  String get portfolioNotLowered;
+
+  /// Portfolio. Bond page: row
+  ///
+  /// In en, this message translates to:
+  /// **'Rating now'**
+  String get portfolioRatingNow;
+
+  /// Portfolio. Bond page: row
+  ///
+  /// In en, this message translates to:
+  /// **'Since your purchase'**
+  String get portfolioSincePurchase;
+
+  /// Portfolio. Bond page
+  ///
+  /// In en, this message translates to:
+  /// **'{agency} lowered it'**
+  String portfolioLoweredBy(String agency);
+
+  /// Portfolio. Bond page: a lowered rating
+  ///
+  /// In en, this message translates to:
+  /// **'{from} to {to} in {month}'**
+  String portfolioFallFromToIn(String from, String to, String month);
+
+  /// Portfolio. Bond page: a lowered rating
+  ///
+  /// In en, this message translates to:
+  /// **'{from} to {to}'**
+  String portfolioFallFromTo(String from, String to);
+
+  /// Portfolio. Bond page: a lowered rating
+  ///
+  /// In en, this message translates to:
+  /// **'to {to} in {month}'**
+  String portfolioFallToIn(String to, String month);
+
+  /// Portfolio. Bond page: a lowered rating
+  ///
+  /// In en, this message translates to:
+  /// **'to {to}'**
+  String portfolioFallTo(String to);
+
+  /// Portfolio. Bond page: row
+  ///
+  /// In en, this message translates to:
+  /// **'Other agencies'**
+  String get portfolioOtherAgencies;
+
+  /// Portfolio. Bond page
+  ///
+  /// In en, this message translates to:
+  /// **'No other rating'**
+  String get portfolioNoOtherRating;
+
+  /// Portfolio. Bond page
+  ///
+  /// In en, this message translates to:
+  /// **'A lower rating means more risk for your money.'**
+  String get portfolioLowerRisk;
+
+  /// Portfolio. Bond page
+  ///
+  /// In en, this message translates to:
+  /// **'The rating is as good as on the day you bought, or better.'**
+  String get portfolioRatingGood;
+
+  /// Portfolio. Bond page
+  ///
+  /// In en, this message translates to:
+  /// **'Agencies differ: the lowest rating counts.'**
+  String get portfolioAgenciesDiffer;
+
+  /// Portfolio. Bond page: heading
+  ///
+  /// In en, this message translates to:
+  /// **'INTEREST YOU WILL GET'**
+  String get portfolioInterestLabel;
+
+  /// Portfolio. Bond page: heading
+  ///
+  /// In en, this message translates to:
+  /// **'Each payout'**
+  String get portfolioEachPayout;
+
+  /// Portfolio. Row
+  ///
+  /// In en, this message translates to:
+  /// **'Interest before TDS'**
+  String get portfolioBeforeTds;
+
+  /// Portfolio. Row
+  ///
+  /// In en, this message translates to:
+  /// **'TDS (10% of the interest)'**
+  String get portfolioTdsRow;
+
+  /// Portfolio. An amount that is taken away
+  ///
+  /// In en, this message translates to:
+  /// **'− {amount}'**
+  String portfolioMinus(String amount);
+
+  /// Portfolio. Row and payment type
+  ///
+  /// In en, this message translates to:
+  /// **'Interest after TDS'**
+  String get portfolioAfterTds;
+
+  /// Portfolio. Row
+  ///
+  /// In en, this message translates to:
+  /// **'Principal'**
+  String get portfolioPrincipalRow;
+
+  /// Portfolio. Row
+  ///
+  /// In en, this message translates to:
+  /// **'You get, interest and principal'**
+  String get portfolioYouGet;
+
+  /// Portfolio. Bond page: heading
+  ///
+  /// In en, this message translates to:
+  /// **'Next 12 months'**
+  String get portfolioNext12;
+
+  /// Portfolio. Bond page: row
+  ///
+  /// In en, this message translates to:
+  /// **'Number of payouts'**
+  String get portfolioNumberOfPayouts;
+
+  /// Portfolio. Bond page: row
+  ///
+  /// In en, this message translates to:
+  /// **'Interest after TDS, all together'**
+  String get portfolioAllTogether;
+
+  /// Portfolio. Bond page
+  ///
+  /// In en, this message translates to:
+  /// **'This is only interest. Your principal of {amount} comes back on {day}.'**
+  String portfolioOnlyInterest(String amount, String day);
+
+  /// Portfolio. Bond page
+  ///
+  /// In en, this message translates to:
+  /// **'This is only interest. This bond has no end date, so your principal of {amount} has no fixed day.'**
+  String portfolioOnlyInterestNoEnd(String amount);
+
+  /// Portfolio. Bond page: heading
+  ///
+  /// In en, this message translates to:
+  /// **'YOUR PURCHASE'**
+  String get portfolioPurchaseLabel;
+
+  /// Portfolio. Bond page: row
+  ///
+  /// In en, this message translates to:
+  /// **'Purchased Quantity'**
+  String get portfolioQuantity;
+
+  /// Portfolio. Bond page: row
+  ///
+  /// In en, this message translates to:
+  /// **'Invested Amount'**
+  String get portfolioInvestedAmount;
+
+  /// Portfolio. Bond page: row
+  ///
+  /// In en, this message translates to:
+  /// **'Purchase Date'**
+  String get portfolioPurchaseDate;
+
+  /// Portfolio. Bond page: row
+  ///
+  /// In en, this message translates to:
+  /// **'Demat / Broker Ref'**
+  String get portfolioBrokerRef;
+
+  /// Portfolio. Bond page: row
+  ///
+  /// In en, this message translates to:
+  /// **'Broker in the Watchlist'**
+  String get portfolioWatchBroker;
+
+  /// Portfolio. Bond page: heading
+  ///
+  /// In en, this message translates to:
+  /// **'INSTRUMENT FACTS'**
+  String get portfolioFactsLabel;
+
+  /// Portfolio. Bond page: row
+  ///
+  /// In en, this message translates to:
+  /// **'Listed'**
+  String get portfolioListed;
+
+  /// Portfolio. Bond page: the bond is listed
+  ///
+  /// In en, this message translates to:
+  /// **'NSE / BSE'**
+  String get portfolioOnExchanges;
+
+  /// Portfolio. Bond page: credit day
+  ///
+  /// In en, this message translates to:
+  /// **'{day}st'**
+  String portfolioDaySt(int day);
+
+  /// Portfolio. Bond page: credit day
+  ///
+  /// In en, this message translates to:
+  /// **'{day}nd'**
+  String portfolioDayNd(int day);
+
+  /// Portfolio. Bond page: credit day
+  ///
+  /// In en, this message translates to:
+  /// **'{day}rd'**
+  String portfolioDayRd(int day);
+
+  /// Portfolio. Bond page: credit day
+  ///
+  /// In en, this message translates to:
+  /// **'{day}th'**
+  String portfolioDayTh(int day);
+
+  /// Portfolio. Bond page
+  ///
+  /// In en, this message translates to:
+  /// **'No end date'**
+  String get portfolioNoEndDate;
+
+  /// Portfolio. Bond page: row
+  ///
+  /// In en, this message translates to:
+  /// **'Months left'**
+  String get portfolioMonthsLeft;
+
+  /// Portfolio. Time to the end date
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 month} other{{count} months}}'**
+  String portfolioMonths(int count);
+
+  /// Portfolio. Time to the end date
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 day} other{{count} days}}'**
+  String portfolioDays(int count);
+
+  /// Portfolio. Bond page: row
+  ///
+  /// In en, this message translates to:
+  /// **'Payouts received'**
+  String get portfolioPayoutsReceived;
+
+  /// Portfolio. Payouts received, of all
+  ///
+  /// In en, this message translates to:
+  /// **'{count} of {all}'**
+  String portfolioCountOf(int count, int all);
+
+  /// Portfolio. Bond page: row
+  ///
+  /// In en, this message translates to:
+  /// **'Payouts due'**
+  String get portfolioPayoutsDue;
+
+  /// Portfolio. Payouts due: one
+  ///
+  /// In en, this message translates to:
+  /// **'1 · {day}'**
+  String portfolioOneDue(String day);
+
+  /// Portfolio. Payouts due: more than one
+  ///
+  /// In en, this message translates to:
+  /// **'{count} since {day}'**
+  String portfolioManyDue(int count, String day);
+
+  /// Portfolio. Bond page: row
+  ///
+  /// In en, this message translates to:
+  /// **'Pending payouts'**
+  String get portfolioPending;
+
+  /// Portfolio. Bond page: heading
+  ///
+  /// In en, this message translates to:
+  /// **'PAYMENTS'**
+  String get portfolioPaymentsLabel;
+
+  /// Portfolio. Bond page
+  ///
+  /// In en, this message translates to:
+  /// **'Scheduled first, then the latest payment, then the older ones. Tap a line to open the payment. Amounts under Scheduled are expected, after TDS.'**
+  String get portfolioPaymentsHelp;
+
+  /// Portfolio. A payout that is still to come
+  ///
+  /// In en, this message translates to:
+  /// **'Scheduled'**
+  String get portfolioScheduled;
+
+  /// Portfolio. A payout that is missing
+  ///
+  /// In en, this message translates to:
+  /// **'Due'**
+  String get portfolioDue;
+
+  /// Portfolio. The newest payment
+  ///
+  /// In en, this message translates to:
+  /// **'Latest'**
+  String get portfolioLatest;
+
+  /// Portfolio. A payment in the list
+  ///
+  /// In en, this message translates to:
+  /// **'Paid {amount}'**
+  String portfolioPaid(String amount);
+
+  /// Portfolio. A payout that is missing
+  ///
+  /// In en, this message translates to:
+  /// **'Enter payment'**
+  String get portfolioEnterPayment;
+
+  /// Portfolio. Bond page
+  ///
+  /// In en, this message translates to:
+  /// **'No payout is planned for this bond. Tap \"Sync this bond\" to look again.'**
+  String get portfolioNothingPlanned;
+
+  /// Portfolio. Bond page: button
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Show 1 older payment} other{Show {count} older payments}}'**
+  String portfolioShowOlder(int count);
+
+  /// Portfolio. Payment sheet, from Payout Details
+  ///
+  /// In en, this message translates to:
+  /// **'Cell selected:'**
+  String get portfolioCellSelected;
+
+  /// Portfolio. Payment sheet, from the bond page
+  ///
+  /// In en, this message translates to:
+  /// **'Payment:'**
+  String get portfolioPaymentOpened;
+
+  /// Portfolio. Payment sheet: top line
+  ///
+  /// In en, this message translates to:
+  /// **'{company} · {month}'**
+  String portfolioCompanyMonth(String company, String month);
+
+  /// Portfolio. Payment sheet
+  ///
+  /// In en, this message translates to:
+  /// **'Payment · {month}'**
+  String portfolioPaymentTitle(String month);
+
+  /// Portfolio. Payment sheet
+  ///
+  /// In en, this message translates to:
+  /// **'Edit Payment · {month}'**
+  String portfolioEditTitle(String month);
+
+  /// Portfolio. Payment sheet
+  ///
+  /// In en, this message translates to:
+  /// **'Expected payout · {month}'**
+  String portfolioExpectedTitle(String month);
+
+  /// Portfolio. Payment sheet
+  ///
+  /// In en, this message translates to:
+  /// **'No payout in {month}'**
+  String portfolioNoPayoutIn(String month);
+
+  /// Portfolio. Payment sheet
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load this payment'**
+  String get portfolioPaymentFailed;
+
+  /// Portfolio. Payment sheet
+  ///
+  /// In en, this message translates to:
+  /// **'Saved. It cannot be changed.'**
+  String get portfolioSavedNoChange;
+
+  /// Portfolio. Payment sheet
+  ///
+  /// In en, this message translates to:
+  /// **'Saved. A saved payment cannot be changed.'**
+  String get portfolioPaymentNoChange;
+
+  /// Portfolio. Payment sheet
+  ///
+  /// In en, this message translates to:
+  /// **'You bought this bond on {bought}. The payout of {day} went to the seller. It counts as ₹ 0, and the bond is not in Danger because of it.'**
+  String portfolioSellerGotIt(String bought, String day);
+
+  /// Portfolio. Payment sheet: row
+  ///
+  /// In en, this message translates to:
+  /// **'Amount received'**
+  String get portfolioAmountReceived;
+
+  /// Portfolio. Payment sheet: row and field
+  ///
+  /// In en, this message translates to:
+  /// **'Payment type'**
+  String get portfolioPaymentType;
+
+  /// Portfolio. Payment sheet: row
+  ///
+  /// In en, this message translates to:
+  /// **'TDS'**
+  String get portfolioTds;
+
+  /// Portfolio. Payment sheet: row
+  ///
+  /// In en, this message translates to:
+  /// **'Total before TDS'**
+  String get portfolioTotalBeforeTds;
+
+  /// Portfolio. Payment sheet: row and field
+  ///
+  /// In en, this message translates to:
+  /// **'Credit Date'**
+  String get portfolioCreditDate;
+
+  /// Portfolio. Payment sheet: row and field
+  ///
+  /// In en, this message translates to:
+  /// **'Remarks'**
+  String get portfolioRemarks;
+
+  /// Portfolio. Payment sheet: row and field
+  ///
+  /// In en, this message translates to:
+  /// **'Note'**
+  String get portfolioNote;
+
+  /// Portfolio. Payment sheet: row and field
+  ///
+  /// In en, this message translates to:
+  /// **'Exit Date'**
+  String get portfolioExitDate;
+
+  /// Portfolio. Payment sheet: row and field
+  ///
+  /// In en, this message translates to:
+  /// **'Liquidation Proceeds'**
+  String get portfolioProceeds;
+
+  /// Portfolio. Payment sheet: row and field
+  ///
+  /// In en, this message translates to:
+  /// **'Exit reason'**
+  String get portfolioExitReason;
+
+  /// Portfolio. Payment sheet: row and field
+  ///
+  /// In en, this message translates to:
+  /// **'Exit Remark'**
+  String get portfolioExitRemark;
+
+  /// Portfolio. Payment sheet, later part
+  ///
+  /// In en, this message translates to:
+  /// **'Correct a payment'**
+  String get portfolioCorrect;
+
+  /// Portfolio. Payment sheet, later part
+  ///
+  /// In en, this message translates to:
+  /// **'The old value stays in the history'**
+  String get portfolioCorrectHelp;
+
+  /// Portfolio. Month without a payout
+  ///
+  /// In en, this message translates to:
+  /// **'This bond pays every month.'**
+  String get portfolioPaysMonthly;
+
+  /// Portfolio. Month without a payout
+  ///
+  /// In en, this message translates to:
+  /// **'This bond pays every 3 months.'**
+  String get portfolioPaysQuarterly;
+
+  /// Portfolio. Month without a payout
+  ///
+  /// In en, this message translates to:
+  /// **'This bond pays every 6 months.'**
+  String get portfolioPaysHalfYearly;
+
+  /// Portfolio. Month without a payout
+  ///
+  /// In en, this message translates to:
+  /// **'This bond pays once a year.'**
+  String get portfolioPaysAnnual;
+
+  /// Portfolio. Month without a payout
+  ///
+  /// In en, this message translates to:
+  /// **'This bond pays only at the end.'**
+  String get portfolioPaysAtEnd;
+
+  /// Portfolio. Month without a payout
+  ///
+  /// In en, this message translates to:
+  /// **'NEXT PAYOUT AFTER THIS MONTH'**
+  String get portfolioNextAfter;
+
+  /// Portfolio. Month without a payout
+  ///
+  /// In en, this message translates to:
+  /// **'After TDS.'**
+  String get portfolioAfterTdsNote;
+
+  /// Portfolio. Month without a payout
+  ///
+  /// In en, this message translates to:
+  /// **'No later payout.'**
+  String get portfolioNoLater;
+
+  /// Portfolio. Month without a payout: button
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the payment of {month}'**
+  String portfolioEnterOf(String month);
+
+  /// Portfolio. Payment sheet: button
+  ///
+  /// In en, this message translates to:
+  /// **'The bond ended early'**
+  String get portfolioEndedEarly;
+
+  /// Portfolio. Payment sheet
+  ///
+  /// In en, this message translates to:
+  /// **'Cycle {number} · Scheduled {day}'**
+  String portfolioCycleScheduled(int number, String day);
+
+  /// Portfolio. Payment sheet
+  ///
+  /// In en, this message translates to:
+  /// **'Cycle {number} · Scheduled Gross {gross} · Expected Net {net}'**
+  String portfolioCycleAmounts(int number, String gross, String net);
+
+  /// Portfolio. Payment sheet, early exit
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} principal'**
+  String portfolioPrincipalOf(String amount);
+
+  /// Portfolio. Payment sheet
+  ///
+  /// In en, this message translates to:
+  /// **'The bank can pay a few rupees more or less.'**
+  String get portfolioFewRupees;
+
+  /// Portfolio. Payment sheet: button
+  ///
+  /// In en, this message translates to:
+  /// **'I already got this payment'**
+  String get portfolioAlreadyGot;
+
+  /// Portfolio. Payment sheet: heading
+  ///
+  /// In en, this message translates to:
+  /// **'EARLY EXIT'**
+  String get portfolioExitBand;
+
+  /// Portfolio. Payment sheet: heading
+  ///
+  /// In en, this message translates to:
+  /// **'PAYMENT'**
+  String get portfolioPaymentBand;
+
+  /// Portfolio. Payment sheet: heading
+  ///
+  /// In en, this message translates to:
+  /// **'NOTE'**
+  String get portfolioNoteBand;
+
+  /// Portfolio. Payment sheet: field
+  ///
+  /// In en, this message translates to:
+  /// **'Amount you see in bank'**
+  String get portfolioAmountInBank;
+
+  /// Portfolio. Payment sheet: field
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. 720'**
+  String get portfolioAmountHint;
+
+  /// Portfolio. Payment sheet: field
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. 98,500'**
+  String get portfolioProceedsHint;
+
+  /// Portfolio. Payment sheet: field
+  ///
+  /// In en, this message translates to:
+  /// **'Choose, e.g. 15 Dec 2026'**
+  String get portfolioDayHint;
+
+  /// Portfolio. Payment sheet: field
+  ///
+  /// In en, this message translates to:
+  /// **'Why did the bond end early?'**
+  String get portfolioExitRemarkHint;
+
+  /// Portfolio. Payment sheet: suggestion
+  ///
+  /// In en, this message translates to:
+  /// **'After TDS {amount}'**
+  String portfolioSuggestNet(String amount);
+
+  /// Portfolio. Payment sheet: suggestion
+  ///
+  /// In en, this message translates to:
+  /// **'Without TDS {amount}'**
+  String portfolioSuggestGross(String amount);
+
+  /// Portfolio. Payment sheet
+  ///
+  /// In en, this message translates to:
+  /// **'Tap a suggestion, or type the amount of your bank statement.'**
+  String get portfolioSuggestHelp;
+
+  /// Portfolio. Payment sheet
+  ///
+  /// In en, this message translates to:
+  /// **'This is the first payout after your purchase. It can be smaller than expected.'**
+  String get portfolioFirstSmaller;
+
+  /// Portfolio. Payment sheet
+  ///
+  /// In en, this message translates to:
+  /// **'10% of the interest, or none'**
+  String get portfolioTdsHelp;
+
+  /// Portfolio. Payment sheet: button
+  ///
+  /// In en, this message translates to:
+  /// **'10%'**
+  String get portfolioTdsOn;
+
+  /// Portfolio. Payment sheet: button
+  ///
+  /// In en, this message translates to:
+  /// **'0%'**
+  String get portfolioTdsOff;
+
+  /// Portfolio. Payment type
+  ///
+  /// In en, this message translates to:
+  /// **'Gross interest'**
+  String get portfolioTypeGross;
+
+  /// Portfolio. Payment type
+  ///
+  /// In en, this message translates to:
+  /// **'Interest + Principal'**
+  String get portfolioTypeBoth;
+
+  /// Portfolio. Payment type
+  ///
+  /// In en, this message translates to:
+  /// **'Principal only'**
+  String get portfolioTypePrincipal;
+
+  /// Portfolio. Payment type
+  ///
+  /// In en, this message translates to:
+  /// **'Maturity redemption'**
+  String get portfolioTypeMaturity;
+
+  /// Portfolio. Payment type
+  ///
+  /// In en, this message translates to:
+  /// **'Early exit'**
+  String get portfolioTypeExit;
+
+  /// Portfolio. Payment type with its planned amount
+  ///
+  /// In en, this message translates to:
+  /// **'{type}  {amount}'**
+  String portfolioTypeAmount(String type, String amount);
+
+  /// Portfolio. Payment type
+  ///
+  /// In en, this message translates to:
+  /// **'Your choice'**
+  String get portfolioYourChoice;
+
+  /// Portfolio. Payment type
+  ///
+  /// In en, this message translates to:
+  /// **'Matched from amount'**
+  String get portfolioMatched;
+
+  /// Portfolio. Payment type
+  ///
+  /// In en, this message translates to:
+  /// **'No match, please choose'**
+  String get portfolioNoMatch;
+
+  /// Portfolio. Breakdown
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the amount first.'**
+  String get portfolioEnterFirst;
+
+  /// Portfolio. Breakdown
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the amount in numbers, more than 0.'**
+  String get portfolioEnterNumber;
+
+  /// Portfolio. Breakdown
+  ///
+  /// In en, this message translates to:
+  /// **'There is no principal in this amount, only the interest. Choose \"Interest after TDS\" or \"Gross interest\".'**
+  String get portfolioNoPrincipalIn;
+
+  /// Portfolio. Breakdown
+  ///
+  /// In en, this message translates to:
+  /// **'This is more than the principal of this bond, {amount}. Check the amount or choose another payment type.'**
+  String portfolioTooHigh(String amount);
+
+  /// Portfolio. Breakdown
+  ///
+  /// In en, this message translates to:
+  /// **'This amount is smaller than the principal {amount}. Did the bank pay only a part? Choose \"Interest + Principal\".'**
+  String portfolioBelowPrincipal(String amount);
+
+  /// Portfolio. Breakdown
+  ///
+  /// In en, this message translates to:
+  /// **'This amount is smaller than the interest {amount}. Check the amount or choose another payment type.'**
+  String portfolioBelowInterest(String amount);
+
+  /// Portfolio. Breakdown: heading
+  ///
+  /// In en, this message translates to:
+  /// **'BREAKDOWN'**
+  String get portfolioBreakdown;
+
+  /// Portfolio. Breakdown
+  ///
+  /// In en, this message translates to:
+  /// **'Principal was not planned'**
+  String get portfolioNotPlanned;
+
+  /// Portfolio. Breakdown
+  ///
+  /// In en, this message translates to:
+  /// **'Reconciled'**
+  String get portfolioReconciled;
+
+  /// Portfolio. Breakdown
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} more than planned'**
+  String portfolioMorePlanned(String amount);
+
+  /// Portfolio. Breakdown
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} less than planned'**
+  String portfolioLessPlanned(String amount);
+
+  /// Portfolio. Breakdown
+  ///
+  /// In en, this message translates to:
+  /// **'Interest'**
+  String get portfolioPartInterest;
+
+  /// Portfolio. Breakdown
+  ///
+  /// In en, this message translates to:
+  /// **'TDS (10%)'**
+  String get portfolioPartTds;
+
+  /// Portfolio. Breakdown
+  ///
+  /// In en, this message translates to:
+  /// **'Total'**
+  String get portfolioPartTotal;
+
+  /// Portfolio. Breakdown
+  ///
+  /// In en, this message translates to:
+  /// **'TDS applies to interest only, never on principal.'**
+  String get portfolioTdsOnly;
+
+  /// Portfolio. Breakdown
+  ///
+  /// In en, this message translates to:
+  /// **'Interest: {amount} more than planned.'**
+  String portfolioInterestMore(String amount);
+
+  /// Portfolio. Breakdown
+  ///
+  /// In en, this message translates to:
+  /// **'Interest: {amount} less than planned.'**
+  String portfolioInterestLess(String amount);
+
+  /// Portfolio. Breakdown
+  ///
+  /// In en, this message translates to:
+  /// **'This bond pays its principal back on {day}. Did it end early? Then choose \"Early exit\".'**
+  String portfolioPaysBackOn(String day);
+
+  /// Portfolio. Breakdown
+  ///
+  /// In en, this message translates to:
+  /// **'This bond pays its principal back on no fixed day. Did it end early? Then choose \"Early exit\".'**
+  String get portfolioPaysBackNoDay;
+
+  /// Portfolio. Beside Credit Date
+  ///
+  /// In en, this message translates to:
+  /// **'Scheduled {day}'**
+  String portfolioScheduledOn(String day);
+
+  /// Portfolio. Beside Credit Date
+  ///
+  /// In en, this message translates to:
+  /// **'Scheduled {day} · on the day'**
+  String portfolioOnTheDay(String day);
+
+  /// Portfolio. Beside Credit Date
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Scheduled {day} · 1 day late} other{Scheduled {day} · {count} days late}}'**
+  String portfolioDaysLate(int count, String day);
+
+  /// Portfolio. Beside Credit Date
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Scheduled {day} · 1 day early} other{Scheduled {day} · {count} days early}}'**
+  String portfolioDaysEarly(int count, String day);
+
+  /// Portfolio. Remark
+  ///
+  /// In en, this message translates to:
+  /// **'On time'**
+  String get portfolioOnTime;
+
+  /// Portfolio. Remark
+  ///
+  /// In en, this message translates to:
+  /// **'Late — bank holiday'**
+  String get portfolioLateHoliday;
+
+  /// Portfolio. Remark
+  ///
+  /// In en, this message translates to:
+  /// **'Late — other'**
+  String get portfolioLateOther;
+
+  /// Portfolio. Remark
+  ///
+  /// In en, this message translates to:
+  /// **'TDS adjusted'**
+  String get portfolioTdsAdjusted;
+
+  /// Portfolio. Remark and exit reason
+  ///
+  /// In en, this message translates to:
+  /// **'Other'**
+  String get portfolioOther;
+
+  /// Portfolio. Exit reason
+  ///
+  /// In en, this message translates to:
+  /// **'Secondary Market Sale'**
+  String get portfolioMarketSale;
+
+  /// Portfolio. Exit reason
+  ///
+  /// In en, this message translates to:
+  /// **'Issuer Call Option'**
+  String get portfolioIssuerCall;
+
+  /// Portfolio. Exit reason
+  ///
+  /// In en, this message translates to:
+  /// **'Put Exercised'**
+  String get portfolioPutExercised;
+
+  /// Portfolio. A chosen chip
+  ///
+  /// In en, this message translates to:
+  /// **'✓ {name}'**
+  String portfolioChosen(String name);
+
+  /// Portfolio. Payment sheet, early exit
+  ///
+  /// In en, this message translates to:
+  /// **'After this the bond is finished. Later planned payouts go away. The company is free for a new bond.'**
+  String get portfolioExitHelp;
+
+  /// Portfolio. Letters in a field
+  ///
+  /// In en, this message translates to:
+  /// **'{count}/{max}'**
+  String portfolioLength(int count, int max);
+
+  /// Portfolio. Payment sheet
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 detail still needed, {wrong} to correct} other{{count} details still needed, {wrong} to correct}}'**
+  String portfolioNeededAndWrong(int count, int wrong);
+
+  /// Portfolio. Payment sheet
+  ///
+  /// In en, this message translates to:
+  /// **'Please check the marked fields'**
+  String get portfolioCheckMarked;
+
+  /// Portfolio. Under an amount
+  ///
+  /// In en, this message translates to:
+  /// **'{name}: use only numbers and a point, for example 2,00,000.'**
+  String portfolioNotNumber(String name);
+
+  /// Portfolio. Under an amount
+  ///
+  /// In en, this message translates to:
+  /// **'{name}: enter more than 0.'**
+  String portfolioNotAboveZero(String name);
+
+  /// Portfolio. Under an amount
+  ///
+  /// In en, this message translates to:
+  /// **'{name}: use at most 2 decimals, for example 1,500.50.'**
+  String portfolioTwoDecimals(String name);
+
+  /// Portfolio. Under an amount
+  ///
+  /// In en, this message translates to:
+  /// **'{name}: too large. Check it.'**
+  String portfolioTooLarge(String name);
+
+  /// Portfolio. First word of a message
+  ///
+  /// In en, this message translates to:
+  /// **'Amount'**
+  String get portfolioAmount;
+
+  /// Portfolio. Under a day
+  ///
+  /// In en, this message translates to:
+  /// **'{name}: this day is in the future.'**
+  String portfolioInFuture(String name);
+
+  /// Portfolio. Under a day
+  ///
+  /// In en, this message translates to:
+  /// **'{name}: enter {day}, the day of your purchase, or a later day.'**
+  String portfolioBeforePurchase(String name, String day);
+
+  /// The exit day lies before a saved payment
+  ///
+  /// In en, this message translates to:
+  /// **'{name}: a later payment is saved already. Choose a later day.'**
+  String portfolioBeforeSaved(String name);
+
+  /// Another payment type would leave the bond open
+  ///
+  /// In en, this message translates to:
+  /// **'The full principal came with the last payout. Choose \"Maturity redemption\".'**
+  String get portfolioOnlyMaturity;
+
+  /// The engine refused a value, and the app has no words for the reason
+  ///
+  /// In en, this message translates to:
+  /// **'{name}: this value does not fit. Check it.'**
+  String portfolioDoesNotFit(String name);
+
+  /// Portfolio. Payment sheet: button
+  ///
+  /// In en, this message translates to:
+  /// **'Save payment'**
+  String get portfolioSavePayment;
+
+  /// Portfolio. Window: button while it is stored
+  ///
+  /// In en, this message translates to:
+  /// **'Saving…'**
+  String get portfolioSaving;
+
+  /// Portfolio. Window
+  ///
+  /// In en, this message translates to:
+  /// **'Save {amount} for {month}?'**
+  String portfolioSaveAsk(String amount, String month);
+
+  /// Portfolio. After a save
+  ///
+  /// In en, this message translates to:
+  /// **'Payment saved'**
+  String get portfolioPaymentSaved;
+
+  /// Portfolio. Payment sheet
+  ///
+  /// In en, this message translates to:
+  /// **'Could not save the payment'**
+  String get portfolioSaveFailed;
+
+  /// Portfolio. Payment sheet
+  ///
+  /// In en, this message translates to:
+  /// **'Your typed values are still here. Nothing was cleared.'**
+  String get portfolioSaveFailedHelp;
+
+  /// Portfolio. Payment sheet
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing in your bank?'**
+  String get portfolioNothingInBank;
+
+  /// Portfolio. Payment sheet
+  ///
+  /// In en, this message translates to:
+  /// **'You bought on {day}. Just before a payout, the seller can still get it.'**
+  String portfolioSellerCanGet(String day);
+
+  /// Portfolio. Payment sheet: button
+  ///
+  /// In en, this message translates to:
+  /// **'Not for me, the seller got it'**
+  String get portfolioNotForMeButton;
+
+  /// Portfolio. Window
+  ///
+  /// In en, this message translates to:
+  /// **'Not for me: payout of {month}?'**
+  String portfolioNotForMeAsk(String month);
+
+  /// Portfolio. Window
+  ///
+  /// In en, this message translates to:
+  /// **'The seller got this payout. It counts as ₹ 0 for you.'**
+  String get portfolioNotForMeHelp;
+
+  /// Portfolio. Window: button
+  ///
+  /// In en, this message translates to:
+  /// **'Save as Not for me'**
+  String get portfolioNotForMeYes;
+
+  /// Portfolio. After a save
+  ///
+  /// In en, this message translates to:
+  /// **'Saved: Not for me'**
+  String get portfolioNotForMeSaved;
+
+  /// Goals, list: first tab while the list loads or failed
+  ///
+  /// In en, this message translates to:
+  /// **'GOALS'**
+  String get goalTabList;
+
+  /// Goals, list: first tab
+  ///
+  /// In en, this message translates to:
+  /// **'GOALS ({count})'**
+  String goalTabListCount(int count);
+
+  /// Goals, list: second tab while the list loads or failed
+  ///
+  /// In en, this message translates to:
+  /// **'FORM'**
+  String get goalTabForm;
+
+  /// Goals, list: second tab; 1 when something is typed in the new goal
+  ///
+  /// In en, this message translates to:
+  /// **'FORM ({count})'**
+  String goalTabFormCount(int count);
+
+  /// State of a goal
+  ///
+  /// In en, this message translates to:
+  /// **'Behind'**
+  String get goalBehind;
+
+  /// State of a goal
+  ///
+  /// In en, this message translates to:
+  /// **'Due Soon'**
+  String get goalDueSoon;
+
+  /// State of a goal
+  ///
+  /// In en, this message translates to:
+  /// **'On Track'**
+  String get goalOnTrack;
+
+  /// State of a goal
+  ///
+  /// In en, this message translates to:
+  /// **'Completed'**
+  String get goalCompleted;
+
+  /// State of a goal
+  ///
+  /// In en, this message translates to:
+  /// **'Archived'**
+  String get goalArchivedState;
+
+  /// First and last month of a goal: Nov 2026 to Dec 2027
+  ///
+  /// In en, this message translates to:
+  /// **'{from} to {to}'**
+  String goalMonths(String from, String to);
+
+  /// Goals, list: the months of a goal and the months left
+  ///
+  /// In en, this message translates to:
+  /// **'{months} · {left}'**
+  String goalMonthsLeft(String months, String left);
+
+  /// Card of a goal and goal page
+  ///
+  /// In en, this message translates to:
+  /// **'SAVED SO FAR'**
+  String get goalSaved;
+
+  /// Card of a goal and goal page
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 month missed} other{{count} months missed}}'**
+  String goalMissedCount(int count);
+
+  /// Card of a goal: months that reached their target
+  ///
+  /// In en, this message translates to:
+  /// **'{done}/{all} months ✓'**
+  String goalMet(int done, int all);
+
+  /// Card of a goal
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} a month'**
+  String goalMonthly(String amount);
+
+  /// Goals, read aloud: the rail
+  ///
+  /// In en, this message translates to:
+  /// **'Progress'**
+  String get goalProgress;
+
+  /// Goals, read aloud: the grey cards
+  ///
+  /// In en, this message translates to:
+  /// **'Loading your goals'**
+  String get goalLoading;
+
+  /// Goals, list
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load your goals'**
+  String get goalListFailed;
+
+  /// Goals, list
+  ///
+  /// In en, this message translates to:
+  /// **'Your goals are safe on this phone.'**
+  String get goalListFailedHelp;
+
+  /// Goals, list, no goal yet: first tile
+  ///
+  /// In en, this message translates to:
+  /// **'MONTHS'**
+  String get goalEmptyMonths;
+
+  /// Goals, list, no goal yet: first tile
+  ///
+  /// In en, this message translates to:
+  /// **'0/12'**
+  String get goalEmptyMonthsValue;
+
+  /// Goals, list, no goal yet: second tile
+  ///
+  /// In en, this message translates to:
+  /// **'SAVED'**
+  String get goalEmptySaved;
+
+  /// Goals, list, no goal yet: third tile
+  ///
+  /// In en, this message translates to:
+  /// **'ON TRACK'**
+  String get goalEmptyOnTrack;
+
+  /// Goals, list, no goal yet
+  ///
+  /// In en, this message translates to:
+  /// **'No goals yet'**
+  String get goalEmptyTitle;
+
+  /// Goals, list, no goal yet
+  ///
+  /// In en, this message translates to:
+  /// **'Set a savings or investment goal and track it with linked bond payouts.'**
+  String get goalEmptyText;
+
+  /// Goals, list, no goal yet: button
+  ///
+  /// In en, this message translates to:
+  /// **'+ Create first goal'**
+  String get goalCreateFirst;
+
+  /// Goals, form: title
+  ///
+  /// In en, this message translates to:
+  /// **'New Goal'**
+  String get goalNew;
+
+  /// Goals, form: title, and row of the menu
+  ///
+  /// In en, this message translates to:
+  /// **'Edit goal'**
+  String get goalEdit;
+
+  /// Goals, form: title of the card
+  ///
+  /// In en, this message translates to:
+  /// **'YOUR GOAL'**
+  String get goalFormBand;
+
+  /// Goals, form
+  ///
+  /// In en, this message translates to:
+  /// **'Goal name'**
+  String get goalName;
+
+  /// Goals, form
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. Emergency Fund'**
+  String get goalNameHint;
+
+  /// Goals, form: a pasted name was too long
+  ///
+  /// In en, this message translates to:
+  /// **'Too long. Only {most} characters fit, the rest was cut. Please check the end.'**
+  String goalNameCut(int most);
+
+  /// Goals, form: letters typed
+  ///
+  /// In en, this message translates to:
+  /// **'{count}/{most}'**
+  String goalNameCount(int count, int most);
+
+  /// Goals, form
+  ///
+  /// In en, this message translates to:
+  /// **'Start date'**
+  String get goalStart;
+
+  /// Goals, form
+  ///
+  /// In en, this message translates to:
+  /// **'End date'**
+  String get goalEnd;
+
+  /// Goals, form: nothing chosen; head of the table
+  ///
+  /// In en, this message translates to:
+  /// **'Month'**
+  String get goalMonth;
+
+  /// Goals, form: nothing chosen
+  ///
+  /// In en, this message translates to:
+  /// **'Year'**
+  String get goalYear;
+
+  /// Goals, read aloud: the month of a date
+  ///
+  /// In en, this message translates to:
+  /// **'{box}, month'**
+  String goalMonthOf(String box);
+
+  /// Goals, read aloud: the year of a date
+  ///
+  /// In en, this message translates to:
+  /// **'{box}, year'**
+  String goalYearOf(String box);
+
+  /// Goals, form
+  ///
+  /// In en, this message translates to:
+  /// **'Amount monthly'**
+  String get goalAmount;
+
+  /// Goals, form
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. 10,000'**
+  String get goalAmountHint;
+
+  /// Goals, form: the box in the list of what is missing
+  ///
+  /// In en, this message translates to:
+  /// **'Amount'**
+  String get goalAmountShort;
+
+  /// Goals, form
+  ///
+  /// In en, this message translates to:
+  /// **'Total months'**
+  String get goalTotalMonths;
+
+  /// Goals, form
+  ///
+  /// In en, this message translates to:
+  /// **'{count} ({months})'**
+  String goalTotalMonthsValue(int count, String months);
+
+  /// Goals, form
+  ///
+  /// In en, this message translates to:
+  /// **'Target amount'**
+  String get goalTarget;
+
+  /// Goals, form
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} (Amount × months)'**
+  String goalTargetValue(String amount);
+
+  /// Goals, form
+  ///
+  /// In en, this message translates to:
+  /// **'Both calculated automatically. Nothing else to fill.'**
+  String get goalAutomatic;
+
+  /// Goals, form
+  ///
+  /// In en, this message translates to:
+  /// **'End date: choose a month after the start date.'**
+  String get goalEndBeforeStart;
+
+  /// Goals, form: something is missing and something is wrong
+  ///
+  /// In en, this message translates to:
+  /// **'{needed}, {wrong} to correct'**
+  String goalNeededAndWrong(String needed, int wrong);
+
+  /// Goals, form
+  ///
+  /// In en, this message translates to:
+  /// **'Please check the marked fields'**
+  String get goalCheckFields;
+
+  /// Goals, form
+  ///
+  /// In en, this message translates to:
+  /// **'You already have this goal, with the same name and dates.'**
+  String get goalSame;
+
+  /// Goals, form
+  ///
+  /// In en, this message translates to:
+  /// **'Change the name or a date.'**
+  String get goalSameHelp;
+
+  /// Goals, form
+  ///
+  /// In en, this message translates to:
+  /// **'Could not save the goal'**
+  String get goalNotSaved;
+
+  /// Goals, form
+  ///
+  /// In en, this message translates to:
+  /// **'Your typed values are still here. Nothing was cleared.'**
+  String get goalNotSavedHelp;
+
+  /// Goals, form: button
+  ///
+  /// In en, this message translates to:
+  /// **'Save goal'**
+  String get goalSave;
+
+  /// Goals, form: button
+  ///
+  /// In en, this message translates to:
+  /// **'Save changes'**
+  String get goalSaveChanges;
+
+  /// Goals, form: button while it saves
+  ///
+  /// In en, this message translates to:
+  /// **'Saving…'**
+  String get goalSaving;
+
+  /// Goals, form: line after the save
+  ///
+  /// In en, this message translates to:
+  /// **'Goal saved'**
+  String get goalWasSaved;
+
+  /// Goals, form: line after the save
+  ///
+  /// In en, this message translates to:
+  /// **'Goal changed'**
+  String get goalWasChanged;
+
+  /// Goals, form: line after the save, on the way from Move to Portfolio
+  ///
+  /// In en, this message translates to:
+  /// **'Goal saved and chosen for your move'**
+  String get goalSavedForMove;
+
+  /// All goal pages, on the way from Move to Portfolio
+  ///
+  /// In en, this message translates to:
+  /// **'Your move is waiting'**
+  String get goalMoveWaits;
+
+  /// All goal pages, on the way from Move to Portfolio: button
+  ///
+  /// In en, this message translates to:
+  /// **'← Back to Move to Portfolio'**
+  String get goalBackToMove;
+
+  /// Goal page: title while it loads or failed
+  ///
+  /// In en, this message translates to:
+  /// **'Goal'**
+  String get goalTitle;
+
+  /// Goal page
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load this goal'**
+  String get goalFailed;
+
+  /// Goal page
+  ///
+  /// In en, this message translates to:
+  /// **'Your data is safe on this phone.'**
+  String get goalFailedHelp;
+
+  /// Goal page: sign of the menu
+  ///
+  /// In en, this message translates to:
+  /// **'More for this goal'**
+  String get goalMore;
+
+  /// Goal page: row of the menu
+  ///
+  /// In en, this message translates to:
+  /// **'Archive goal'**
+  String get goalArchive;
+
+  /// Line with Undo for 10 seconds
+  ///
+  /// In en, this message translates to:
+  /// **'Goal archived'**
+  String get goalArchived;
+
+  /// Line after Undo
+  ///
+  /// In en, this message translates to:
+  /// **'Goal is back'**
+  String get goalBack;
+
+  /// Line when Archive goal failed
+  ///
+  /// In en, this message translates to:
+  /// **'Could not archive the goal. Please try again.'**
+  String get goalNotArchived;
+
+  /// Line when Undo failed
+  ///
+  /// In en, this message translates to:
+  /// **'Could not bring the goal back. Please try again.'**
+  String get goalNotBack;
+
+  /// Goal page: more than six missed months
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 earlier month} other{{count} earlier months}}, then {months}'**
+  String goalEarlierMissed(int count, String months);
+
+  /// Goal page: the first month is still to come
+  ///
+  /// In en, this message translates to:
+  /// **'starts in {month}'**
+  String goalStartsIn(String month);
+
+  /// Goal page
+  ///
+  /// In en, this message translates to:
+  /// **'{done} of {all} months completed'**
+  String goalMonthsDone(int done, int all);
+
+  /// Goal page: title of the table
+  ///
+  /// In en, this message translates to:
+  /// **'Month by month'**
+  String get goalTable;
+
+  /// Goal page: the words in the brackets have their colour
+  ///
+  /// In en, this message translates to:
+  /// **'{invested} and {returns} count together. {less}: the month is over and below the target. {toGo}: this month is still open. {done}: the month reached its target.'**
+  String goalLegend(
+    String invested,
+    String returns,
+    String less,
+    String toGo,
+    String done,
+  );
+
+  /// Goal page: table
+  ///
+  /// In en, this message translates to:
+  /// **'Invested'**
+  String get goalInvested;
+
+  /// Goal page: table
+  ///
+  /// In en, this message translates to:
+  /// **'Returns'**
+  String get goalReturns;
+
+  /// Goal page: table, a month that is over
+  ///
+  /// In en, this message translates to:
+  /// **'less'**
+  String get goalLess;
+
+  /// Goal page: table, this month
+  ///
+  /// In en, this message translates to:
+  /// **'to go'**
+  String get goalToGo;
+
+  /// Goal page: table
+  ///
+  /// In en, this message translates to:
+  /// **'Target'**
+  String get goalTargetHead;
+
+  /// Goal page: table
+  ///
+  /// In en, this message translates to:
+  /// **'Running Total'**
+  String get goalRunning;
+
+  /// Goal page and form: no amount
+  ///
+  /// In en, this message translates to:
+  /// **'—'**
+  String get goalNothing;
+
+  /// Goal page: table, returns of a month
+  ///
+  /// In en, this message translates to:
+  /// **'+ {amount}'**
+  String goalPlus(String amount);
+
+  /// Goal page: table, first row
+  ///
+  /// In en, this message translates to:
+  /// **'Before {month}'**
+  String goalBefore(String month);
+
+  /// Goal page: table, last row
+  ///
+  /// In en, this message translates to:
+  /// **'After {month}'**
+  String goalAfter(String month);
+
+  /// Goal page: table, button
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 more month} other{{count} more months}}'**
+  String goalMoreMonths(int count);
+
+  /// Goal page: table, sum
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 month} other{{count} months}} · {done} completed'**
+  String goalSum(int count, int done);
+
+  /// Goal page
+  ///
+  /// In en, this message translates to:
+  /// **'Linked Bonds'**
+  String get goalBonds;
+
+  /// Goal page: linked bond
+  ///
+  /// In en, this message translates to:
+  /// **'interest received'**
+  String get goalInterest;
+
+  /// Goals, read aloud: linked bond
+  ///
+  /// In en, this message translates to:
+  /// **'Open {company}'**
+  String goalOpenBond(String company);
+
+  /// Goal page
+  ///
+  /// In en, this message translates to:
+  /// **'No bonds linked to this goal'**
+  String get goalNoBonds;
+
+  /// Goal page
+  ///
+  /// In en, this message translates to:
+  /// **'Link bonds from your portfolio so their payouts count toward this goal.'**
+  String get goalNoBondsHelp;
+
+  /// Goal page: button, opens the Portfolio
+  ///
+  /// In en, this message translates to:
+  /// **'Link a bond'**
+  String get goalLinkBond;
+
+  /// Goal page: sign beside the company
+  ///
+  /// In en, this message translates to:
+  /// **'Copy company name and ISIN'**
+  String get goalCopyBond;
+
+  /// Goal page: line after the copy
+  ///
+  /// In en, this message translates to:
+  /// **'Company name and ISIN copied'**
+  String get goalBondCopied;
+
+  /// Goal page: line when the copy failed
+  ///
+  /// In en, this message translates to:
+  /// **'Could not copy. Please try again.'**
+  String get goalNotCopied;
+
+  /// All goal pages: the last Sync failed
+  ///
+  /// In en, this message translates to:
+  /// **'Could not sync'**
+  String get goalSyncFailed;
+
+  /// All goal pages: the last Sync failed
+  ///
+  /// In en, this message translates to:
+  /// **'The source did not answer. You see the last known facts from {day}.'**
+  String goalSyncFailedHelp(String day);
+
+  /// All goal pages: the first Sync failed
+  ///
+  /// In en, this message translates to:
+  /// **'The source did not answer.'**
+  String get goalSyncFailedFirst;
+
+  /// Move to Portfolio. Head card
+  ///
+  /// In en, this message translates to:
+  /// **'{yield}% · Broker: {broker}'**
+  String moveYieldAndBroker(String yield, String broker);
+
+  /// Move to Portfolio. Head card, a bond without Expected Yield
+  ///
+  /// In en, this message translates to:
+  /// **'Broker: {broker}'**
+  String moveBrokerOnly(String broker);
+
+  /// Move to Portfolio. Purchased Quantity, empty
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. 100'**
+  String get moveQuantityHint;
+
+  /// Move to Portfolio. Invested Amount, empty
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. 1,00,000'**
+  String get moveAmountHint;
+
+  /// Move to Portfolio. Beside the name Invested Amount
+  ///
+  /// In en, this message translates to:
+  /// **'Maximum {amount}'**
+  String moveMaximumBeside(String amount);
+
+  /// Move to Portfolio. Demat / Broker Ref, empty
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. Zerodha-Kite'**
+  String get moveBrokerHint;
+
+  /// Move to Portfolio. Button under Demat / Broker Ref
+  ///
+  /// In en, this message translates to:
+  /// **'From your Watchlist: {broker}'**
+  String moveBrokerOffer(String broker);
+
+  /// Move to Portfolio. Under Purchase Date
+  ///
+  /// In en, this message translates to:
+  /// **'Purchase Date: the bond ended on {day}.'**
+  String moveBondEnded(String day);
+
+  /// Move to Portfolio. Title of the second card
+  ///
+  /// In en, this message translates to:
+  /// **'INTEREST CREDIT DAY'**
+  String get moveDayBand;
+
+  /// Move to Portfolio. Interest Credit Day, closed
+  ///
+  /// In en, this message translates to:
+  /// **'Day of the month'**
+  String get moveDay;
+
+  /// Move to Portfolio. Under the day of the websites
+  ///
+  /// In en, this message translates to:
+  /// **'From the bond websites. Tap the pencil if your broker tells another day.'**
+  String get moveDayFromWebsites;
+
+  /// Move to Portfolio. Under an unknown day
+  ///
+  /// In en, this message translates to:
+  /// **'No website tells this day. Tap the pencil to enter it.'**
+  String get moveDayUnknown;
+
+  /// Move to Portfolio. Interest Credit Day, open
+  ///
+  /// In en, this message translates to:
+  /// **'Day of the month, 1 to 31'**
+  String get moveDayBox;
+
+  /// Move to Portfolio. Interest Credit Day, open and empty
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. 15'**
+  String get moveDayHint;
+
+  /// Move to Portfolio. Under the open box of the day
+  ///
+  /// In en, this message translates to:
+  /// **'Website: {day}'**
+  String moveDayWebsite(String day);
+
+  /// Move to Portfolio. Under the open box of the day
+  ///
+  /// In en, this message translates to:
+  /// **'Website: not known'**
+  String get moveDayNotKnown;
+
+  /// Move to Portfolio. Button under the open box of the day
+  ///
+  /// In en, this message translates to:
+  /// **'Leave it empty'**
+  String get moveDayLeaveEmpty;
+
+  /// Move to Portfolio. Title of the third card
+  ///
+  /// In en, this message translates to:
+  /// **'LINK TO GOAL'**
+  String get moveGoalBand;
+
+  /// Move to Portfolio. Button beside the goal
+  ///
+  /// In en, this message translates to:
+  /// **'Update goals →'**
+  String get moveUpdateGoals;
+
+  /// Move to Portfolio. Under the goal
+  ///
+  /// In en, this message translates to:
+  /// **'{name} is finished or archived. Choose another goal, or leave it empty.'**
+  String moveGoalClosed(String name);
+
+  /// Move to Portfolio. End of the third card
+  ///
+  /// In en, this message translates to:
+  /// **'If your goal already exists, pick it here. Need a new or changed goal? Tap Update goals. What you typed here stays, and you come back here.'**
+  String get moveGoalHelp;
+
+  /// Move to Portfolio. Question and list of payouts
+  ///
+  /// In en, this message translates to:
+  /// **'It will be linked to your goal {goal}.'**
+  String moveGoalLinked(String goal);
+
+  /// Move to Portfolio. Title of the question
+  ///
+  /// In en, this message translates to:
+  /// **'Move {company} to Portfolio?'**
+  String moveAsk(String company);
+
+  /// Move to Portfolio. Button of the question and of the list, while it is stored
+  ///
+  /// In en, this message translates to:
+  /// **'Moving…'**
+  String get moveBusy;
+
+  /// Move to Portfolio. Short line after the move
+  ///
+  /// In en, this message translates to:
+  /// **'Moved to Portfolio'**
+  String get moveDone;
+
+  /// Move to Portfolio. Title of the red strip
+  ///
+  /// In en, this message translates to:
+  /// **'Could not move the bond'**
+  String get moveFailed;
+
+  /// Move to Portfolio. Blue bar above the list of old payouts
+  ///
+  /// In en, this message translates to:
+  /// **'Move to Portfolio: {company}'**
+  String movePayoutsBar(String company);
+
+  /// Move to Portfolio. List of old payouts, title
+  ///
+  /// In en, this message translates to:
+  /// **'Did you get these payouts?'**
+  String get movePayoutsTitle;
+
+  /// Move to Portfolio. List of old payouts, below the name
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{You bought this bond on {day}. Since then it should have paid 1 time. The amounts are expected, after TDS.} other{You bought this bond on {day}. Since then it should have paid {count} times. The amounts are expected, after TDS.}}'**
+  String movePayoutsSince(int count, String day);
+
+  /// Move to Portfolio. List of old payouts, second line
+  ///
+  /// In en, this message translates to:
+  /// **'Compare them with your bank statement. Change an amount that is different. Take the tick away if you did not get it.'**
+  String get movePayoutsCompare;
+
+  /// Move to Portfolio. Button above the lines
+  ///
+  /// In en, this message translates to:
+  /// **'Take all ticks away'**
+  String get moveTicksAway;
+
+  /// Move to Portfolio. Button above the lines, without a tick
+  ///
+  /// In en, this message translates to:
+  /// **'Tick all'**
+  String get moveTickAll;
+
+  /// Move to Portfolio. Name of a tick for a screen reader
+  ///
+  /// In en, this message translates to:
+  /// **'Received on {day}'**
+  String moveReceivedOn(String day);
+
+  /// Move to Portfolio. Name of an amount for a screen reader
+  ///
+  /// In en, this message translates to:
+  /// **'Amount of {day}'**
+  String moveAmountOf(String day);
+
+  /// Move to Portfolio. Under the day of a line
+  ///
+  /// In en, this message translates to:
+  /// **'As expected'**
+  String get moveAsExpected;
+
+  /// Move to Portfolio. Under the day of the first payout
+  ///
+  /// In en, this message translates to:
+  /// **'As expected. The first one can be smaller.'**
+  String get moveAsExpectedFirst;
+
+  /// Move to Portfolio. Under the day of a line
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} more than expected'**
+  String moveMoreExpected(String amount);
+
+  /// Move to Portfolio. Under the day of a line
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} less than expected'**
+  String moveLessExpected(String amount);
+
+  /// Move to Portfolio. Under the day of a line without a tick
+  ///
+  /// In en, this message translates to:
+  /// **'Stays Due'**
+  String get moveStaysDue;
+
+  /// Move to Portfolio. Under the day of a ticked line without an amount
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the amount, or take the tick away.'**
+  String get moveEnterAmount;
+
+  /// Move to Portfolio. Under the day of a line whose amount cannot be
+  ///
+  /// In en, this message translates to:
+  /// **'Check this amount.'**
+  String get moveCheckAmount;
+
+  /// Move to Portfolio. Below the lines
+  ///
+  /// In en, this message translates to:
+  /// **'{count} of {all} received'**
+  String moveReceivedCount(int count, int all);
+
+  /// Move to Portfolio. Button of the list
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Move with 1 payout} other{Move with {count} payouts}}'**
+  String moveWithPayouts(int count);
+
+  /// Move to Portfolio. Button of the list without a tick
+  ///
+  /// In en, this message translates to:
+  /// **'Move, add payouts later'**
+  String get moveWithoutPayouts;
 }
 
 class _AppLocalizationsDelegate

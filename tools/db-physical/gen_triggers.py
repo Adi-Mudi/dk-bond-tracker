@@ -89,19 +89,20 @@ T("tr_instrument_rating_bd_b11",f"BEFORE DELETE ON instrument_rating FOR EACH RO
 T("tr_change_log_bu_b11","BEFORE UPDATE ON change_log FOR EACH ROW",R("B11","history is append-only"))
 T("tr_change_log_bd_b11","BEFORE DELETE ON change_log FOR EACH ROW WHEN EXISTS (SELECT 1 FROM holding h WHERE h.bond_position_id = OLD.bond_position_id)",R("B11","the log of a held position is never deleted (only Remove of a watching entry, B6)"))
 T("tr_source_snapshot_bu_b12","BEFORE UPDATE ON source_snapshot FOR EACH ROW",R("B12","raw scraped data is never edited"))
-out.append("-- 10. B7/B8 payments: identity fixed; type changes only until recorded; recorded fields fill-once")
+out.append("-- 10. B7/B8 payments: identity fixed; type and not-for-me change only until recorded; recorded fields fill-once")
 rf=["received_minor","tds_minor","principal_minor","credit_on","remarks_chip","note","exit_on","liquidation_proceeds_minor","exit_reason_chip","exit_remark","recorded_at"]
-pc=" OR ".join(["NEW.id IS NOT OLD.id","NEW.holding_id IS NOT OLD.holding_id","NEW.payout_month IS NOT OLD.payout_month","NEW.cycle_number IS NOT OLD.cycle_number","(OLD.recorded_at IS NOT NULL AND NEW.payment_type IS NOT OLD.payment_type)"]+[f"(OLD.{c} IS NOT NULL AND NEW.{c} IS NOT OLD.{c})" for c in rf])
+pc=" OR ".join(["NEW.id IS NOT OLD.id","NEW.holding_id IS NOT OLD.holding_id","NEW.payout_month IS NOT OLD.payout_month","NEW.cycle_number IS NOT OLD.cycle_number","(OLD.recorded_at IS NOT NULL AND NEW.payment_type IS NOT OLD.payment_type)","(OLD.recorded_at IS NOT NULL AND NEW.is_not_for_me IS NOT OLD.is_not_for_me)"]+[f"(OLD.{c} IS NOT NULL AND NEW.{c} IS NOT OLD.{c})" for c in rf])
 T("tr_monthly_payment_bu_b7_fill_once",f"BEFORE UPDATE ON monthly_payment FOR EACH ROW WHEN {pc}",R("B7","DBC-25 a recorded payment never changes"))
 out.append("-- 11. B16: only unrecorded rows after a RECORDED early exit may be deleted")
 T("tr_monthly_payment_bd_b16","""BEFORE DELETE ON monthly_payment FOR EACH ROW WHEN OLD.recorded_at IS NOT NULL
   OR NOT EXISTS (SELECT 1 FROM monthly_payment e WHERE e.holding_id = OLD.holding_id AND e.payment_type = 'earlyExit'
                  AND e.recorded_at IS NOT NULL AND e.payout_month < OLD.payout_month)""",
   R("B16","DBC-38 only unpaid months after a recorded early exit can be removed"))
-out.append("-- 11a. B17 (CR-011): nothing is recorded for a month after a recorded final exit, and a holding has at most one recorded final exit")
+out.append("-- 11a. B17 (CR-011, CR-080): nothing is recorded for a month after a recorded final exit, and a holding has at most one recorded final exit; an early exit ends with the month of its exit day, whatever month it is stored in (the service checks the exact day)")
 fx="('maturityRedemption', 'earlyExit')"
+last="CASE e.payment_type WHEN 'earlyExit' THEN substr(e.exit_on, 1, 7) ELSE e.payout_month END"
 b17=(f"EXISTS (SELECT 1 FROM monthly_payment e WHERE e.holding_id = NEW.holding_id AND e.id IS NOT NEW.id AND e.recorded_at IS NOT NULL "
-     f"AND e.payment_type IN {fx} AND (e.payout_month < NEW.payout_month OR NEW.payment_type IN {fx}))")
+     f"AND e.payment_type IN {fx} AND ({last} < NEW.payout_month OR NEW.payment_type IN {fx}))")
 T("tr_monthly_payment_bi_b17",f"BEFORE INSERT ON monthly_payment FOR EACH ROW WHEN NEW.recorded_at IS NOT NULL AND {b17}",R("B17","DBC-37 nothing is recorded after a recorded final exit"))
 T("tr_monthly_payment_bu_b17",f"BEFORE UPDATE OF recorded_at ON monthly_payment FOR EACH ROW WHEN OLD.recorded_at IS NULL AND NEW.recorded_at IS NOT NULL AND {b17}",R("B17","DBC-37 nothing is recorded after a recorded final exit"))
 out.append("-- 11b. DBC-30: alert severity and raised time are a historical event, never rewritten")

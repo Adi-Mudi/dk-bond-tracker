@@ -1,12 +1,13 @@
 {
-  "title": "DK Bond Tracker · logical · v0.11.0 · 2026-12-30",
-  "version": "0.11.0",
-  "versionNote": "owner-without-a-false-signature",
+  "title": "DK Bond Tracker · logical · v0.12.0 · 2027-01-01",
+  "version": "0.12.0",
+  "versionStage": "dev.1",
+  "versionNote": "not-for-me-column",
   "id": "db-erd-logical_erd",
   "status": "in use",
   "owner": "Claude (tech lead)",
-  "updatedOn": "2026-12-31",
-  "date": "2026-12-30",
+  "updatedOn": "2027-01-01",
+  "date": "2027-01-01",
   "database": "generic",
   "tables": [
     {
@@ -1668,6 +1669,18 @@
           "notNull": true,
           "increment": false,
           "comment": "domain: count — optimistic-concurrency version: starts at 1, raised by 1 on every change by a trigger; the engine updates WHERE row_version = the value it read (ADR-0008)"
+        },
+        {
+          "id": "NeoBy3LINHCa51zioZ7QL",
+          "name": "is_not_for_me",
+          "type": "BOOLEAN",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "0",
+          "check": "",
+          "comment": "domain: boolean — 1 = the first payout after the purchase, which the seller got; saved with all amounts 0 (FEAT-033)"
         }
       ],
       "uniqueConstraints": [
