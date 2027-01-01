@@ -4,6 +4,17 @@ All notable changes to this project are documented in this file. The format is b
 
 ## [Unreleased]
 
+## [3.5.0] - 2027-01-01 — 3.5.0+665-feat-009-each-open-point
+
+### Added
+
+- records: #665 FEAT-009 each open point says what closes it (fe9ea936c)
+- records: #665 FEAT-009 the audit page shows the points on hold (792f53b59)
+
+### Fixed
+
+- records: #665 FEAT-009 three open points say the true thing (087e0bfa2)
+
 ## [3.4.3] - 2027-01-01 — 3.4.3+664-feat-009-nine-old-faults
 
 ### Changed
