@@ -12,6 +12,18 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'portfolio_examples.dart';
 
+/// The letters of the app; the ones of a test are wider.
+Future<void> loadFonts() async {
+  for (final (family, file) in [
+    ('Inter', 'Inter'),
+    ('JetBrains Mono', 'JetBrainsMono'),
+  ]) {
+    final font = FontLoader(family)
+      ..addFont(rootBundle.load('assets/fonts/$file.ttf'));
+    await font.load();
+  }
+}
+
 /// Where the page asked to go.
 final List<String> asked = [];
 
@@ -72,7 +84,8 @@ StateBox state(WidgetTester tester) => StateScope.containerOf(
 
 /// Brings something into view and taps it.
 Future<void> tapOn(WidgetTester tester, Finder what) async {
-  await tester.ensureVisible(what);
+  // In the middle, so that what stands above it stays too.
+  await Scrollable.ensureVisible(tester.element(what), alignment: 0.5);
   await tester.pumpAndSettle();
   await tester.tap(what);
   await tester.pumpAndSettle();
@@ -87,6 +100,25 @@ Future<void> openPayouts(WidgetTester tester) =>
 /// The cell of a bond in a month, by what a screen reader says.
 Finder cell(String company, String month) =>
     find.bySemanticsLabel(RegExp('^$company, $month(\n|\$)'));
+
+/// Brings a cell beside the names, which stay on top, and taps it.
+Future<void> tapCell(WidgetTester tester, String company, String month) async {
+  final what = cell(company, month);
+  await tester.ensureVisible(what);
+  await tester.pumpAndSettle();
+  final months = tester
+      .state<ScrollableState>(
+        find.byWidgetPredicate(
+          (one) =>
+              one is Scrollable && one.axisDirection == AxisDirection.right,
+        ),
+      )
+      .position;
+  months.jumpTo((months.pixels - 190).clamp(0, months.maxScrollExtent));
+  await tester.pumpAndSettle();
+  await tester.tap(what);
+  await tester.pumpAndSettle();
+}
 
 /// What is copied, and nothing else of the phone.
 List<String> watchCopies(WidgetTester tester) {

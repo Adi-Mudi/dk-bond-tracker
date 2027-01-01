@@ -21,6 +21,7 @@ void expectRow(String name, String value) {
 }
 
 void main() {
+  setUpAll(loadFonts);
   late FakePortfolio store;
   setUp(() => store = FakePortfolio());
 

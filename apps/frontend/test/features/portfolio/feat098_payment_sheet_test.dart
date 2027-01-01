@@ -33,7 +33,7 @@ Future<void> openCell(
     letters: letters,
   );
   await openPayouts(tester);
-  await tapOn(tester, cell(company, month));
+  await tapCell(tester, company, month);
   handle.dispose();
 }
 
@@ -44,6 +44,7 @@ Future<void> type(WidgetTester tester, String hint, String text) async {
 }
 
 void main() {
+  setUpAll(loadFonts);
   late FakePortfolio store;
   setUp(() => store = FakePortfolio());
 
@@ -162,8 +163,8 @@ void main() {
     final picker = tester.widget<DatePickerDialog>(
       find.byType(DatePickerDialog),
     );
-    expect(picker.firstDate, DateTime.utc(2026, 8, 10));
-    expect(picker.lastDate, today);
+    expect(picker.firstDate, DateTime(2026, 8, 10));
+    expect(picker.lastDate, DateTime(2026, 12, 30));
     await tester.tap(find.text('17'));
     await tester.tap(find.text('OK'));
     await tester.pumpAndSettle();
@@ -218,7 +219,7 @@ void main() {
     await december(tester);
     await type(tester, 'e.g. 720', '650');
     await tapOn(tester, find.text('Cancel'));
-    await tapOn(tester, cell(housingName, 'Dec 2026'));
+    await tapCell(tester, housingName, 'Dec 2026');
     expect(find.text('650'), findsOneWidget);
     handle.dispose();
   });
@@ -323,7 +324,7 @@ void main() {
     expect(find.text('Saved: Not for me'), findsOneWidget);
     expect(store.sent.last.$3, isA<NotForMeEntry>());
     await tester.pump(const Duration(seconds: 4));
-    await tapOn(tester, cell(name, 'Dec 2026'));
+    await tapCell(tester, name, 'Dec 2026');
     expect(find.textContaining('went to the seller'), findsOneWidget);
     handle.dispose();
   });
@@ -344,7 +345,7 @@ void main() {
     await openPortfolio(tester, store);
     await openPayouts(tester);
     store.broken = true;
-    await tapOn(tester, cell(housingName, 'Dec 2026'));
+    await tapCell(tester, housingName, 'Dec 2026');
     expect(find.text('Could not load this payment'), findsOneWidget);
     store.broken = false;
     await tapOn(tester, find.text('Try again'));

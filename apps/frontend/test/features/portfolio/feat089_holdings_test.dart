@@ -16,6 +16,7 @@ Finder inCard(String company, Finder what) => find.descendant(
 );
 
 void main() {
+  setUpAll(loadFonts);
   late FakePortfolio store;
   setUp(() => store = FakePortfolio());
 
@@ -232,7 +233,8 @@ void main() {
     await tester.pumpAndSettle();
     final was = tester.state<ScrollableState>(list).position.pixels;
     expect(was, greaterThan(100));
-    await openBond(tester, 'Example Roads Limited');
+    await tester.tap(find.text('Example Roads Limited'));
+    await tester.pumpAndSettle();
     expect(find.text('RETURNS OVERVIEW'), findsOneWidget);
     await tester.binding.handlePopRoute();
     await tester.pumpAndSettle();

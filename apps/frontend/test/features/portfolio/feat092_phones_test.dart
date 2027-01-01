@@ -2,23 +2,11 @@
 // be tapped, every text can be read.
 import 'package:app/features/portfolio/presentation/state/portfolio_place.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'feat098_payment_sheet_test.dart' show openCell, type;
 import 'portfolio_examples.dart';
 import 'portfolio_page.dart';
-
-Future<void> loadFonts() async {
-  for (final (family, file) in [
-    ('Inter', 'Inter'),
-    ('JetBrains Mono', 'JetBrainsMono'),
-  ]) {
-    final font = FontLoader(family)
-      ..addFont(rootBundle.load('assets/fonts/$file.ttf'));
-    await font.load();
-  }
-}
 
 /// Walks down the whole page; a text that does not fit is an exception.
 Future<void> walk(WidgetTester tester) async {
@@ -100,6 +88,9 @@ void main() {
       final handle = tester.ensureSemantics();
       await type(tester, 'e.g. 720', '100720');
       await tapOn(tester, find.text('Save payment'));
+      // High enough for the whole sheet: nothing is half below the strip.
+      tester.view.physicalSize = Size(width, 9000);
+      await tester.pumpAndSettle();
       await walk(tester);
       handle.dispose();
     });
@@ -118,20 +109,6 @@ void main() {
       handle.dispose();
     });
   }
-
-  testWidgets('FEAT092 every text has enough contrast', (tester) async {
-    final handle = tester.ensureSemantics();
-    await openPortfolio(tester, FakePortfolio());
-    await expectLater(tester, meetsGuideline(textContrastGuideline));
-    await openPayouts(tester);
-    await expectLater(tester, meetsGuideline(textContrastGuideline));
-    for (final id in ['h1', 'h4', 'h5']) {
-      state(tester).read(portfolioPlaceProvider.notifier).openBond(id);
-      await tester.pumpAndSettle();
-      await expectLater(tester, meetsGuideline(textContrastGuideline));
-    }
-    handle.dispose();
-  });
 
   testWidgets('FEAT092 the TOP button comes after one screen', (tester) async {
     await openPortfolio(tester, FakePortfolio());

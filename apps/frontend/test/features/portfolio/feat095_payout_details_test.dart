@@ -8,6 +8,7 @@ import 'portfolio_examples.dart';
 import 'portfolio_page.dart';
 
 void main() {
+  setUpAll(loadFonts);
   late FakePortfolio store;
   setUp(() => store = FakePortfolio());
 
