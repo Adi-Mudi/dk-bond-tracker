@@ -2,7 +2,7 @@
  "id": "dk-bond-tracker-layer-contract-v1",
  "kind": "layer_contract",
  "title": "DK Bond Tracker — Level 2: Internal Layer Contract",
- "version": "1.2.8-dev.1+portfolio-and-goals",
+ "version": "1.2.8-dev.2+portfolio-and-goals",
  "status": "frozen — SIGNED 2026-12-13",
  "project": "DK Bond Tracker",
  "date": "2026-12-03",
@@ -654,6 +654,7 @@
       "output": "200 sync-result",
       "errors_raised": [
        "NotFound → 404 notFound",
+       "Conflict → 409 conflict",
        "UpstreamFailed → 502 fetchFailed"
       ],
       "transaction": "write: one `uow.write` (BEGIN IMMEDIATE … COMMIT; ROLLBACK on any error); outside calls before BEGIN or after COMMIT (S5-L2-3.1)",
@@ -750,6 +751,7 @@
       ],
       "output": "201 payment",
       "errors_raised": [
+       "NotFound → 404 notFound",
        "Conflict → 409 conflict",
        "RuleViolated → 422 validationError"
       ],
@@ -900,7 +902,9 @@
       ],
       "output": "200 goal",
       "errors_raised": [
-       "NotFound → 404 notFound"
+       "NotFound → 404 notFound",
+       "Conflict → 409 conflict",
+       "RuleViolated → 422 validationError"
       ],
       "transaction": "write: one `uow.write` (BEGIN IMMEDIATE … COMMIT; ROLLBACK on any error); outside calls before BEGIN or after COMMIT (S5-L2-3.1)",
       "side_effects": [
@@ -917,7 +921,9 @@
       ],
       "output": "200 goal",
       "errors_raised": [
-       "NotFound → 404 notFound"
+       "NotFound → 404 notFound",
+       "Conflict → 409 conflict",
+       "RuleViolated → 422 validationError"
       ],
       "transaction": "write: one `uow.write` (BEGIN IMMEDIATE … COMMIT; ROLLBACK on any error); outside calls before BEGIN or after COMMIT (S5-L2-3.1)",
       "side_effects": [

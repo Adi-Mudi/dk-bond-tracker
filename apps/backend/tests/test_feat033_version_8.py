@@ -46,6 +46,7 @@ def before(request, tmp_path):
         pay(conn, 0, "2026-12", 1, **INTEREST, **SAVED)
         pay(conn, 1, "2026-12", 1, **LAST, **SAVED)
         pay(conn, 2, "2026-12", 1, **EXIT)
+        pay(conn, 3, "2026-10", 7, **EXIT)
         conn.execute("COMMIT")
     return tmp_path, content(tmp_path / "bonds.db"), request.param
 
@@ -54,7 +55,7 @@ def test_FEAT033_an_upgrade_keeps_every_row_and_every_sum(before):
     folder, rows, old = before
     file = folder / "bonds.db"
     was = sums(file)
-    assert (version(file), len(rows["monthly_payment"])) == (old, 33)
+    assert (version(file), len(rows["monthly_payment"])) == (old, 34)
     Database(file, CHANGELOG).prepare()
     after = content(file)
     assert (version(file), sums(file)) == (8, was)
@@ -69,6 +70,18 @@ def test_FEAT033_an_upgrade_keeps_every_row_and_every_sum(before):
         assert table == "data_source" or len(after[table]) == len(kept), table
     copy = folder / "bonds.before-v8.db"
     assert (version(copy), content(copy)) == (old, rows)
+
+
+def test_FEAT098_TC28_after_an_upgrade_the_day_of_an_older_exit_counts(before):
+    """The exit of 20 December stands in the month of October: the payout of November was still earned."""
+    file = before[0] / "bonds.db"
+    with closing(sqlite3.connect(file)) as conn, pytest.raises(sqlite3.IntegrityError, match="B17"):
+        pay(conn, 3, "2026-11", 8, **INTEREST, **SAVED)  # so it was before version 8
+    Database(file, CHANGELOG).prepare()
+    with closing(sqlite3.connect(file)) as conn:
+        pay(conn, 3, "2026-11", 8, **INTEREST, **SAVED)
+        with pytest.raises(sqlite3.IntegrityError, match="B17"):
+            pay(conn, 3, "2027-07", 9, **INTEREST, **SAVED)
 
 
 @pytest.fixture
@@ -129,3 +142,35 @@ def test_FEAT033_an_open_row_is_saved_as_not_for_me_in_one_step(conn):
         (uid("M", 1),),
     )
     assert conn.execute("SELECT count(*) FROM monthly_payment WHERE is_not_for_me").fetchone() == (1,)
+
+
+@pytest.mark.parametrize(
+    ("stored", "end", "earned", "refused"),
+    [
+        ("2026-10", EXIT, ("2026-08", "2026-11", "2026-12"), ("2027-07", "2027-12")),
+        ("2026-12", EXIT | {"exit_on": "2026-04-20"}, ("2026-03", "2026-04"), ("2026-05", "2026-11")),
+        ("2026-10", LAST | SAVED | {"credit_on": "2026-12-31"}, ("2026-08", "2026-09"), ("2026-11", "2026-12")),
+    ],
+    ids=["exit after its month", "exit before its month", "maturity"],
+)
+def test_FEAT098_TC28_a_new_payment_counts_until_the_month_of_the_exit(conn, stored, end, earned, refused):
+    """Trigger B17 for an insert: the day of the exit is the border, for a maturity its month (DBC-37)."""
+    pay(conn, 0, stored, 20, **end)
+    for n, month in enumerate(refused, 30):
+        with pytest.raises(sqlite3.IntegrityError, match="B17"):
+            pay(conn, 0, month, n, **INTEREST, **SAVED)
+    for n, month in enumerate(earned, 40):
+        pay(conn, 0, month, n, **INTEREST, **SAVED)
+    with pytest.raises(sqlite3.IntegrityError, match="B17"):
+        pay(conn, 0, "2026-01", 50, **EXIT)  # a bond ends once
+
+
+def test_FEAT098_TC28_an_open_payment_counts_until_the_month_of_the_exit(conn):
+    """Trigger B17 for an open row of the old app that is saved later."""
+    save = "UPDATE monthly_payment SET received_minor = 9, tds_minor = 1, principal_minor = 0, remarks_chip = 'other',"
+    save += " recorded_at = 1 WHERE holding_id = ? AND payout_month = ?"
+    pay(conn, 0, "2026-12", 20, **EXIT | {"exit_on": "2027-03-20"})
+    for month in ("2027-02", "2027-03"):
+        assert conn.execute(save, (uid("P"), month)).rowcount == 1
+    with pytest.raises(sqlite3.IntegrityError, match="B17"):
+        conn.execute(save, (uid("P"), "2027-04"))
