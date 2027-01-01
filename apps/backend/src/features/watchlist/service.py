@@ -3,6 +3,9 @@ from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, field, replace
 from typing import Any, Protocol
 
+from backend.src.features.goals import service as goals
+from backend.src.features.portfolio.ledger import Counts, HeldPage, Shown
+from backend.src.features.portfolio.service import NOT_HELD, PortfolioService
 from backend.src.features.sync import news, saved, storing
 from backend.src.features.sync.joining import Moments, Stored
 from backend.src.features.sync.kept import Kept
@@ -14,53 +17,33 @@ from backend.src.features.sync.payouts import PayoutPlan
 from backend.src.features.sync.round import SyncRound, SyncState
 from backend.src.features.sync.rules import BondFacts
 from backend.src.features.sync.saved import SavedFacts
-from backend.src.features.watchlist import repository, rules
-from backend.src.features.watchlist.needed import missing
+from backend.src.features.watchlist import repository
+from backend.src.features.watchlist.limits import refuse_company, refuse_ended, refuse_missing, refuse_risk, refused
 from backend.src.features.watchlist.own_values import (
-    NO_END,
     Own,
     for_payouts,
     name_of,
     of_website,
     one_line,
-    rating_of,
     read_own,
     scaled,
     typed_payouts,
     without_the_same,
 )
-from backend.src.features.watchlist.rules import Active, Entry, Risk
+from backend.src.features.watchlist.rules import Active, Entry
 from backend.src.features.watchlist.watched import Listed, Watched, best_yield, listed_of, worked_out
-from backend.src.shared.brokers import broker_key, clean_broker
+from backend.src.shared.brokers import clean_broker
 from backend.src.shared.db import Connection, Database, answers, settings_row
-from backend.src.shared.errors import AppError, NoInternet, NotFound, PreconditionFailed, Refused, ValidationFailed
+from backend.src.shared.errors import (
+    AppError,
+    Conflict,
+    NoInternet,
+    NotFound,
+    PreconditionFailed,
+    ValidationFailed,
+)
 
 Rows = tuple[Stored, Moments]
-WORDS = {
-    "alreadyWatched": "This bond is already on the Watchlist at this broker.",
-    "companyWatched": "Another bond of this company is on the Watchlist.",
-    "companyBought": "A bond of this company is in the Portfolio.",
-    "bondEnded": "This bond already ended.",
-    "detailsMissing": "A detail that every saved bond needs is missing.",
-    "riskNotConfirmed": "The owner has not confirmed the risk of this bond.",
-    "inPortfolio": "This bond is in the Portfolio. Its values can no longer be changed.",
-}
-REFUSAL = dict.fromkeys(
-    (
-        "bondId",
-        "isin",
-        "company",
-        "broker",
-        "endedOn",
-        "risk",
-        "waitSeconds",
-        "rating",
-        "unrated",
-        "agency",
-        "agencyName",
-        "noEndDate",
-    )
-)
 
 
 @dataclass(frozen=True)
@@ -87,9 +70,17 @@ class Chosen(Protocol):
 
 
 class WatchlistService:
+    """Without `portfolio` no bond can be moved; app.py hands it over as the last step of FEAT-033."""
+
     def __init__(
-        self, database: Database, look_up: Callable[[str], BondFacts | None], rounds: SyncRound, market: Market
+        self,
+        database: Database,
+        look_up: Callable[[str], BondFacts | None],
+        rounds: SyncRound,
+        market: Market,
+        portfolio: PortfolioService | None = None,
     ) -> None:
+        self.portfolio = portfolio
         self._database = database
         self._look_up = look_up
         self._rounds = rounds
@@ -156,16 +147,17 @@ class WatchlistService:
         isin, plan, now_ms = body["isin"], read_plan(body), storing.in_ms(storing.now())
         with self._database.write() as conn:
             facts, others = saved.read(conn, isin), repository.watched_of(conn, isin)
-            website = of_website(facts.answer if facts else None)
+            answer = facts.answer if facts else None
+            website = of_website(answer)
             own = wanted_own(body, facts, others[0].own if others else {})
             company, name = repository.company_of(conn, isin)
             left_out = frozenset() if name else repository.names_left_out(conn, company)
             name = name or name_key(own.get("company_name"))  # counts only when no website name is stored (DBC-03)
             new = Active("", isin, company, name, None, None, "", watching=True, left_out=left_out)
-            self._refuse_company(new, plan.get("broker_name"), repository.active(conn))
-            refuse_ended(facts, own)
-            refuse_missing(facts, own, plan.get("offered_yield_percent"))
-            refuse_risk(facts, own, body.get("confirmedRisk"))
+            refuse_company(new, plan.get("broker_name"), repository.active(conn))
+            refuse_ended(answer, own, saved.today())
+            refuse_missing(answer, own, plan.get("offered_yield_percent"))
+            refuse_risk(answer, own, body.get("confirmedRisk"))
             bond = saved.make_bond(conn, isin)
             row = repository.add_entry(conn, bond, plan, now_ms)
             for one in repository.watched_of(conn, isin):
@@ -182,12 +174,13 @@ class WatchlistService:
             if "broker_name" in plan:
                 new = Active(row, old.isin, old.company_key, "", None, None, "", watching=True)
                 twins = [one for one in repository.active(conn) if one.isin == old.isin and one.watching]
-                self._refuse_company(new, plan["broker_name"], twins)
+                refuse_company(new, plan["broker_name"], twins)
             facts = saved.read(conn, old.isin)
-            website = of_website(facts.answer if facts else None)
+            answer = facts.answer if facts else None
+            website = of_website(answer)
             own = wanted_own(body, facts, old.own)
             self._refuse_new_name(conn, old, own)
-            refuse_missing(facts, own, plan.get("offered_yield_percent", old.values["offered_yield_percent"]))
+            refuse_missing(answer, own, plan.get("offered_yield_percent", old.values["offered_yield_percent"]))
             repository.change_plan(conn, old, plan, now_ms)
             if "ownValues" in body:
                 for one in repository.watched_of(conn, old.isin):
@@ -201,7 +194,42 @@ class WatchlistService:
             answers.forget(conn, row)
             if repository.remove_entry(conn, one):
                 saved.forget(conn, one.bond)
-        storing.attempt(self._database.empty_log)  # the entry is gone: a busy file is no failed Remove
+        self._empty_log()
+
+    def move_bond(self, row: str, body: Mapping[str, Any]) -> Shown:
+        """Move to Portfolio: the purchase, its goal and its old payouts are stored together, or nothing (FEAT-033).
+
+        The entries of the other brokers go in the same step (DBC-10): their rows by a rule of the database, their kept
+        answers here. No website is asked."""
+        portfolio, now_ms = self._with_portfolio(), storing.in_ms(storing.now())
+        with self._database.write() as conn:
+            old = self._changeable(conn, row)
+            purchase = portfolio.purchase_of(conn, row, body)
+            goal = body.get("goalId")
+            if goal is not None and goal != old.values["goal_id"]:
+                link(conn, old, goal, now_ms)
+            active = repository.active(conn)
+            own = next(one for one in active if one.entry == row)
+            refuse_company(own, own.broker, [one for one in active if not one.watching])
+            others = [one.row for one in repository.watched_of(conn, old.isin) if one.row != row]
+            for other in others:
+                answers.forget(conn, other)
+            portfolio.add_bought(conn, purchase, now_ms)
+            repository.log(conn, row, ("moved", None, None, None), now_ms)
+            shown = portfolio.shown(conn, row)
+        if others:
+            self._database.after_commit(self._empty_log, lambda: None)
+        return shown
+
+    def link_goal(self, row: str, goal: str) -> Shown:
+        """A bought bond without a goal gets one, once (PF-D6)."""
+        portfolio, now_ms = self._with_portfolio(), storing.in_ms(storing.now())
+        with self._database.write() as conn:
+            one = repository.entry(conn, row)
+            if one is None or one.watching:
+                raise NotFound(NOT_HELD)
+            link(conn, one, goal, now_ms)
+            return portfolio.shown(conn, row)
 
     def mark_changes_seen(self, row: str) -> None:
         """The owner opened the Details: "New" goes away at every broker of this bond (FE-D-51)."""
@@ -213,25 +241,51 @@ class WatchlistService:
         with self._database.write() as conn:
             settings_row.keep_sort(conn, sort)
 
-    def page[Page: Chosen](self, choose: Callable[[Sequence[Listed], int, str], Page]) -> tuple[Page, list[Watched]]:
-        """`choose` gets every watched entry, the number of holdings and the order the owner chose.
+    def held_page[Page](
+        self, query: Mapping[str, Any], choose: Callable[[Sequence[Listed], Counts, str], Page]
+    ) -> tuple[HeldPage, Page]:
+        """The bought bonds, and from the same moment what `choose` takes of the Watchlist for its numbers."""
+        portfolio, today = self._with_portfolio(), saved.today()
+        with self._database.read() as conn:
+            listed, _, _ = self._listed(conn, today)
+            found = portfolio.held_page(conn, query)
+            return found, choose(listed, found.page.counts, repository.kept_sort(conn))
+
+    def page[Page: Chosen](
+        self, choose: Callable[[Sequence[Listed], Counts | int, str], Page]
+    ) -> tuple[Page, list[Watched]]:
+        """`choose` gets every watched entry, the numbers of the holdings and the order the owner chose.
 
         Only the rows it takes are worked out in full, all from one moment."""
         today = saved.today()
         with self._database.read() as conn:
-            entries = repository.watched(conn)
-            stored, told = self._stored(conn, entries)
-            listed = [
-                listed_of(one, told[one.isin], today, self._danger.of(one.isin, stored[one.isin][0].ratings, today))
-                for one in entries
-            ]
-            page = choose(listed, repository.holdings(conn), repository.kept_sort(conn))
+            listed, stored, told = self._listed(conn, today)
+            held = self.portfolio.held_counts(conn) if self.portfolio else repository.holdings(conn)
+            page = choose(listed, held, repository.kept_sort(conn))
             shown = {one.entry.isin: stored[one.entry.isin] for one in page.rows}
             facts = {
                 isin: saved.with_moments(self._facts.of(isin, rows, today), moments)
                 for isin, (rows, moments) in shown.items()
             }
             return page, self._in_full(conn, page.rows, facts, told, today)
+
+    def _empty_log(self) -> None:
+        storing.attempt(self._database.empty_log)  # the entry is gone: a busy file is no failed Remove
+
+    def _with_portfolio(self) -> PortfolioService:
+        if self.portfolio is None:
+            raise NotFound(NOT_HELD)
+        return self.portfolio
+
+    def _listed(self, conn: Connection, today: dt.date) -> tuple[list[Listed], Mapping[str, Rows], Mapping[str, News]]:
+        """Every watched entry, with the stored rows it came from."""
+        entries = repository.watched(conn)
+        stored, told = self._stored(conn, entries)
+        listed = [
+            listed_of(one, told[one.isin], today, self._danger.of(one.isin, stored[one.isin][0].ratings, today))
+            for one in entries
+        ]
+        return listed, stored, told
 
     def _entry(self, conn: Connection, row: str) -> Entry:
         one = repository.entry(conn, row)
@@ -279,55 +333,19 @@ class WatchlistService:
         left_out = repository.names_left_out(conn, old.company_key)
         was = Active(old.row, old.isin, old.company_key, before, None, None, "", watching=True, left_out=left_out)
         others = [one for one in repository.active(conn) if one.isin != old.isin and not one.is_of_company(was)]
-        self._refuse_company(replace(was, name=name), None, others)
+        refuse_company(replace(was, name=name), None, others)
 
-    def _refuse_company(self, new: Active, broker: str | None, active: Sequence[Active]) -> None:
-        wish = replace(new, broker=broker, broker_key=broker_key(broker))
-        found = rules.in_the_way(wish, active)
-        if found:
-            reason, one = found
-            raise refused(reason, bondId=one.entry, isin=one.isin, company=one.shown_name, broker=one.broker)
+
+def link(conn: Connection, one: Entry, goal: str, now_ms: int) -> None:
+    """A bond counts for one goal, and only an open goal gets it (DBC-24)."""
+    if one.values["goal_id"] is not None:
+        raise Conflict("This bond is already linked to a goal.")
+    goals.open_goal(conn, goal, saved.today())
+    repository.fill_goal(conn, one.row, goal, now_ms)
 
 
 def etag(one: Entry) -> str:
     return f'"{one.version}"'
-
-
-def refused(reason: str, **known: object) -> Refused:
-    return Refused({"reason": reason, **REFUSAL, "missing": [], **known}, WORDS[reason])
-
-
-def refuse_ended(facts: SavedFacts | None, own: Own) -> None:
-    """The maturity date that counts: the own one, else the website's (FEAT-021)."""
-    website = facts and facts.answer.facts.maturity_on
-    ending = own.get("maturity_on", website and website.isoformat())
-    if ending and ending != NO_END and ending < saved.today().isoformat():
-        raise refused("bondEnded", endedOn=ending)
-
-
-def refuse_missing(facts: SavedFacts | None, own: Own, offered_yield: int | None) -> None:
-    """Every box of the groups A, B and C is full, or nothing is saved (FEAT-246)."""
-    if empty := missing(facts.answer if facts else None, own, offered_yield):
-        raise refused("detailsMissing", missing=empty)
-
-
-def refuse_risk(facts: SavedFacts | None, own: Own, confirmed: str | None) -> None:
-    answer = facts.answer if facts else None
-    endless = NO_END in (own.get("maturity_on"), of_website(answer).get("maturity_on"))
-    risk: Risk = rules.risk_of(answer, rating_of(own), endless)
-    if rules.is_confirmed(risk, confirmed):
-        return
-    raise refused(
-        "riskNotConfirmed",
-        company=own.get("company_name") or (answer and answer.facts.company),
-        risk=risk.level,
-        waitSeconds=rules.WAIT_S[risk.level],
-        rating=risk.grade,
-        unrated=risk.unrated,
-        agency=risk.agency,
-        agencyName=risk.name,
-        noEndDate=risk.no_end_date,
-    )
 
 
 def wanted_own(body: Mapping[str, Any], facts: SavedFacts | None, before: Own) -> Own:

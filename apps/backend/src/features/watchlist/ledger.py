@@ -8,6 +8,7 @@ from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass
 from typing import Any
 
+from backend.src.features.portfolio.ledger import Counts
 from backend.src.features.watchlist.rules import STATUSES, Entry, Status
 from backend.src.features.watchlist.watched import Listed, best_yield
 from backend.src.shared.errors import ValidationFailed
@@ -32,16 +33,18 @@ class Page:
     groups: Mapping[Status, int]
     lowered: int
     fresh: int
-    holdings: int
+    held: Counts | int
 
 
 def shown_company(one: Entry) -> str:
     return one.values["company_name"] or one.isin
 
 
-def page_of(entries: Sequence[Listed], holdings: int, kept_sort: str, query: Mapping[str, Any]) -> Page:
+def page_of(entries: Sequence[Listed], held: Counts | int, kept_sort: str, query: Mapping[str, Any]) -> Page:
     """A page ends before a company that does not fit any more: its entries always stand on one page."""
-    if query.get("view") != "watching":
+    if "view" not in query:
+        raise ValidationFailed(errors=[("query:view", "is watching or holding")])
+    if query["view"] != "watching":
         raise ValidationFailed(errors=[("query:view", "is watching until the Portfolio is built")])
     sort = query.get("sort", kept_sort)
     asked = [sort, query.get("status") or "", words_of(query)]
@@ -61,7 +64,7 @@ def page_of(entries: Sequence[Listed], holdings: int, kept_sort: str, query: Map
     lowered = {one.entry.isin for one in entries if one.status == "Danger"}
     fresh = {one.entry.isin for one in entries if one.fresh}
     groups = Counter(one.status for one in entries)
-    return Page(tuple(rows), cursor, sort, len(fitting), len(entries), groups, len(lowered), len(fresh), holdings)
+    return Page(tuple(rows), cursor, sort, len(fitting), len(entries), groups, len(lowered), len(fresh), held)
 
 
 def words_of(query: Mapping[str, Any]) -> str:

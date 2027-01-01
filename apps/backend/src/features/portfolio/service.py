@@ -94,13 +94,17 @@ class PortfolioService:
         return ledger.counts_of(self._all(conn, saved.today())[0])
 
     def get_bond_detail(self, row: str) -> Detail:
-        today = saved.today()
         with self._database.read() as conn:
-            holding = known(conn, row)
-            (one,), stored = self._worked_out(conn, [holding], today)
-            facts = saved.worked_out(*stored[holding.isin])
-            shown = ledger.shown_of(one, facts, self._market.of_bond(conn, holding.isin), today)
-            return Detail(shown, goals.short(conn, holding.goal, today) if holding.goal else None)
+            shown = self.shown(conn, row)
+            goal = shown.held.one.goal
+            return Detail(shown, goals.short(conn, goal, shown.today) if goal else None)
+
+    def shown(self, conn: Connection, row: str) -> Shown:
+        """One bought bond in full; also the answer of moveBond and linkGoal, inside their transaction."""
+        holding, today = known(conn, row), saved.today()
+        (one,), stored = self._worked_out(conn, [holding], today)
+        facts = saved.worked_out(*stored[holding.isin])
+        return ledger.shown_of(one, facts, self._market.of_bond(conn, holding.isin), today)
 
     def refresh_bond_facts(self, row: str) -> None:
         """Asks the websites for one bond, before any write of this tap begins (DBC-12). When they fail, its facts stay."""
@@ -200,7 +204,9 @@ class PortfolioService:
     def _worked_out(
         self, conn: Connection, holdings: Sequence[Holding], today: dt.date
     ) -> tuple[list[Held], OfWebsites]:
-        """Each table is asked once for all bonds, never once for each bond."""
+        """Each table is asked once for all bonds, never once for each bond, and without a bond not at all."""
+        if not holdings:
+            return [], {}
         stored = saved.rows_of(conn, {one.isin for one in holdings})
         payments = repository.payments_of(conn, [one.row for one in holdings])
         found = [

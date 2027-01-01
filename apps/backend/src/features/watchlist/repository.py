@@ -166,6 +166,12 @@ def change_plan(conn: sqlite3.Connection, old: Entry, plan: Mapping[str, object]
         log(conn, old.row, ("fieldFilled", name, old.values[name], value), now_ms)
 
 
+def fill_goal(conn: sqlite3.Connection, row: str, goal: str, now_ms: int) -> None:
+    """The goal of a bond is filled once; the database refuses another one (DBC-24)."""
+    conn.execute("UPDATE bond_position SET goal_id = ?, updated_at = ? WHERE id = ?", (goal, now_ms, row))
+    log(conn, row, ("fieldFilled", "goal_id", None, goal), now_ms)
+
+
 def change_own(conn: sqlite3.Connection, one: Entry, own: Own, website: Own, now_ms: int) -> None:
     """Stores the own values of one entry; the log says for each fact which value counted before and which counts now."""
     changed = sorted(name for name in {*one.own, *own} if one.own.get(name) != own.get(name))
