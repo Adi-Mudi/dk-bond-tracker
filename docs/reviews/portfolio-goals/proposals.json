@@ -3,8 +3,8 @@
  "id": "portfolio-goals-proposals",
  "title": "Portfolio and Goals: proposals for the Developer",
  "version": "0.1.0",
- "versionStage": "dev.2",
- "versionNote": "the-log-of-the-app-is-repaired",
+ "versionStage": "dev.3",
+ "versionNote": "every-declared-answer-is-settled",
  "status": "in use",
  "owner": "Claude (tech lead)",
  "updatedOn": "2027-01-01",
@@ -50,6 +50,19 @@
    "apps/frontend/lib/core/storage/shell_log.dart: in _masks, [\\w.+-]+@ becomes [\\w.+-]{1,64}@; the part before the sign has at most 64 letters (RFC 5321). One test with a text of 200,000 letters goes with it.",
    "It needs a yes, because a change of this file must come with its access record, and these records are locked: design/security/roles.json, design/security/security-design.json or docs/planning/security-requirements.json. The true line there: \"The mask of the log reads at most 64 letters before the sign of an address, in the engine and in the app.\"",
    "Built on 2027-01-01 in 944451619, on the word of the lead. With 64 letters alone the front of a longer name would stay in the log, so the log of the app first reads whole words, each letter once, and hides an address of any length."
+  ]},
+  {"heading": "7. Eight answers of the contract that never come", "level": 2},
+  {"text": "**Recommendation: yes, take them out while 0.10.0 is still a stage.** The contract promises them, the engine cannot give them, and the app has no own way for them: it treats them like any other refusal."},
+  {"columns": ["Operation", "Answer to take out", "What stays"], "rows": [
+   ["moveBond, getCashflowMatrix, getGoals, getPrefs", "429", "only an operation that asks a website has to wait"],
+   ["getBonds", "429", "the same; it is an operation of the Watchlist too, so its lane must agree"],
+   ["archiveGoal, restoreGoal", "409", "422 for a key that was used for another request, 404 for an unknown goal"],
+   ["refreshBondFacts", "409", "404, 422, 429 and 502"]
+  ]},
+  {"points": [
+   "The proof stands in verification-elements.json, part 3: the places in the engine and three tests in test_feat033_declared_answers.py.",
+   "To be done then: these eight entries in contracts/openapi.yaml with one line in contracts/changelog.json, and everything that is made from the contract. Answers and requests stay as they are.",
+   "Without the yes nothing breaks: an answer that is promised and never comes disturbs nobody. But six rows of the checklists stay open."
   ]}
  ]
 }

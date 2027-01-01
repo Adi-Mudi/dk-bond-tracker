@@ -3,8 +3,8 @@
  "id": "portfolio-goals-design-answers",
  "title": "Portfolio and Goals: the answers to the design points that apply",
  "version": "0.1.0",
- "versionStage": "dev.4",
- "versionNote": "the-log-of-the-app-is-repaired",
+ "versionStage": "dev.5",
+ "versionNote": "every-declared-answer-is-settled",
  "status": "in use",
  "owner": "Claude (records builder)",
  "updatedOn": "2027-01-01",
@@ -22,9 +22,9 @@
   {"columns": ["Checklist", "Points", "pass", "partial", "open", "n/a"], "rows": [
    ["Contract", "284", "179", "79", "17", "9"],
    ["Database", "215", "181", "18", "1", "15"],
-   ["Security", "59", "45", "7", "0", "7"],
+   ["Security", "59", "46", "6", "0", "7"],
    ["Integration", "39", "34", "1", "0", "4"],
-   ["All", "597", "439", "105", "18", "35"]
+   ["All", "597", "440", "104", "18", "35"]
   ]},
   {"heading": "3. What needs a repair, for the lead", "level": 2},
   {"points": [
@@ -568,7 +568,7 @@
    ["Data & transport 8.3", "ERROR — RETENTION NOT ENFORCED", "pass", "Nothing of ours has an end; the removed entries of other brokers are deleted with the Move.", "apps/backend/tests/test_feat033_move_bond.py:153"],
    ["Application & API 1.2", "ENDPOINT CLASSIFICATION — PUBLIC OR PROTECTED, WHICH ROLE", "pass", "The three new operations have mark and feature id in the contract.", "contracts/openapi.yaml:2310"],
    ["Application & API 1.3", "ENDPOINT INVENTORY COMPLETE", "pass", "The routes of the engine are named by the operation ids of the contract; a route beside it does not exist in the two controllers.", "apps/backend/src/features/portfolio/controller.py:7 ; apps/backend/src/features/goals/controller.py"],
-   ["Application & API 1.4", "CONTENT-TYPE + SCHEMA STRICTNESS", "partial", "An unknown field gives 400, tested. The 415 is declared for the six bodies, but no test gives it for link, payment, goals or Move.", "apps/backend/tests/test_feat242_generated_requests.py ; docs/reviews/portfolio-goals/verification-report.json"],
+   ["Application & API 1.4", "CONTENT-TYPE + SCHEMA STRICTNESS", "pass", "An unknown field gives 400 and another kind of body 415 at all six operations with a body; both are tested.", "apps/backend/tests/test_feat033_declared_answers.py ; apps/backend/tests/test_feat242_generated_requests.py"],
    ["Application & API 2.1", "VALIDATION RULES — FIELD BY FIELD", "pass", "The form is checked by the contract, the rule in limits.py and rules.py, with a test for each border.", "apps/backend/tests/test_feat033_money.py:72 ; apps/backend/src/features/portfolio/limits.py"],
    ["Application & API 2.2", "INJECTION FLOOR", "pass", "Values go beside the statement; the attack scan had 0 findings.", "tests/integration/test_code_rules.py:95 ; docs/reviews/portfolio-goals/test-results.json:33"],
    ["Application & API 2.4", "OUTPUT ENCODING BY CONTEXT", "n/a", "The answers are JSON and the pages are Flutter; a goal name is drawn as plain text.", "design/security/security-design.json:1292"],

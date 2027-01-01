@@ -3,8 +3,8 @@
  "id": "portfolio-goals-verification-defects",
  "title": "Portfolio and Goals: the faults found while it was built",
  "version": "0.1.0",
- "versionStage": "dev.5",
- "versionNote": "the-log-of-the-engine-is-open",
+ "versionStage": "dev.6",
+ "versionNote": "every-declared-answer-is-settled",
  "status": "in use",
  "owner": "Claude (records builder)",
  "updatedOn": "2027-01-01",
@@ -32,7 +32,8 @@
    ["PG-18", "The program with the planted mistakes could not start", "config/scripts/strength_test.py", "Minor", "test gap", "67d15ba3f", "apps/backend/tests/test_feat242_rule_edges.py", "closed"],
    ["PG-19", "The log of the app has the same slow mask as PG-17", "apps/frontend/lib/core/storage/shell_log.dart, _masks", "Major", "code", "944451619", "apps/frontend/test/core/storage/shell_log_test.dart", "closed"],
    ["PG-20", "An old goal of more than 732 months comes over from the old app, though a new goal ends at 732 and the contract names 732 as the limit", "apps/backend/src/features/maintenance/rules.py line 174: goal_problem asks only for an end after the start; apps/backend/src/features/goals/rules.py line 12 has the years 2000 to 2060; contracts/schemas/goal-detail.json, months", "Minor", "code", "open", "no test yet", "open"],
-   ["PG-21", "The front of a name of more than 64 letters in a mail address stays in the log of the engine", "apps/backend/src/shared/logging/__init__.py line 32, MASKS: the part before the @ has at most 64 letters, and what stands before them is not hidden", "Minor", "code", "open", "no test yet; the log of the app has one, apps/frontend/test/core/storage/shell_log_test.dart", "open"]
+   ["PG-21", "The front of a name of more than 64 letters in a mail address stays in the log of the engine", "apps/backend/src/shared/logging/__init__.py line 32, MASKS: the part before the @ has at most 64 letters, and what stands before them is not hidden", "Minor", "code", "open", "no test yet; the log of the app has one, apps/frontend/test/core/storage/shell_log_test.dart", "open"],
+   ["PG-22", "Hiding private values in a text of 200,000 letters still takes about 2 seconds in the log of the app, and its test is sometimes red for that", "apps/frontend/lib/core/storage/shell_log.dart, _masks and maskMessage: at each letter up to 64 letters are tried for an address that _words has hidden already, and maskMessage does all of it twice", "Minor", "code", "open", "the test PG-19 a text of 200,000 letters is masked at once; red at d13521789, green before", "open"]
   ]},
   {"heading": "2. Steps, expected and found", "level": 2},
   {"columns": ["Id", "Steps", "Expected", "Found"], "rows": [
@@ -56,18 +57,19 @@
    ["PG-18", "Start it after the list of the Android packages was read by a test", "it runs", "a file was missing in its copy"],
    ["PG-19", "Write an error text of 200,000 letters into the log of the app", "at once", "3 seconds for 20,000 letters on a Linux computer, and four times as long for twice the letters; not measured on a phone"],
    ["PG-20", "Give goal_problem a goal of the old app from 1990-01-01 to 2060-12-31", "a reason why it stays in the old file, or an answer inside the limit", "no reason: the goal comes over and has 852 months, so its answer breaks the limit of the contract"],
-   ["PG-21", "Write a mail address into the log of the engine whose name has 70 letters", "***", "nnnnnn***: the first 6 letters stay; with 64 letters nothing stays"]
+   ["PG-21", "Write a mail address into the log of the engine whose name has 70 letters", "***", "nnnnnn***: the first 6 letters stay; with 64 letters nothing stays"],
+   ["PG-22", "Run shell_log_test.dart on a slow computer of GitHub", "less than 2 seconds", "2.15 seconds (run 53209378266); not measured on a phone"]
   ]},
   {"text": "Environment of all but PG-16 and PG-18: the tests of the engine or of the app on a Linux computer, contract 0.10.0 as a working version, database version 8. The build of a fault is the commit before the one that repaired it. No release holds one of these faults, so there is no digest of a build."},
   {"heading": "3. The numbers", "level": 2},
   {"columns": ["What", "Number"], "rows": [
-   ["Faults found", "21"],
-   ["Critical / Major / Minor / Cosmetic", "0 / 6 / 13 / 2"],
-   ["Cause: code / contract gap / test gap / environment or website", "18 / 2 / 1 / 0"],
-   ["Closed / open", "19 / 2"],
+   ["Faults found", "22"],
+   ["Critical / Major / Minor / Cosmetic", "0 / 6 / 14 / 2"],
+   ["Cause: code / contract gap / test gap / environment or website", "19 / 2 / 1 / 0"],
+   ["Closed / open", "19 / 3"],
    ["Found after a release", "0, because nothing of it is released"],
    ["Time to repair", "not written down for each fault; every repair was pushed between 06:11 and 16:38 UTC on 2027-01-01, so none took longer than 10 hours and 41 minutes after the first code"]
   ]},
-  {"text": "Target date of PG-20: none yet; the import stays as it is for now, and the lead decides when it changes. PG-21 has none yet: the log of the engine belongs to another lane, and the lead gives the fault to main Claude."}
+  {"text": "Target date of PG-20: none yet; the import stays as it is for now, and the lead decides when it changes. PG-21 has none yet: the log of the engine belongs to another lane, and the lead gives the fault to main Claude. PG-22 has none yet: the log of the app belongs to another lane too; the limit of the test stays as it is."}
  ]
 }

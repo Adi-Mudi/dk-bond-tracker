@@ -2,8 +2,8 @@
  "id": "FEAT-088-contract-verification",
  "title": "FEAT-088 — contract verification checklist",
  "version": "0.1.0",
- "versionStage": "dev.10",
- "versionNote": "the-move-is-connected-and-proved",
+ "versionStage": "dev.11",
+ "versionNote": "every-declared-answer-is-settled",
  "status": "answered by Claude (records builder); no audit, no signature and no approval yet",
  "owner": "Claude (tech lead)",
  "date": "2027-01-01",
@@ -988,9 +988,11 @@
    "title": "EVERY DECLARED RESPONSE EXERCISED",
    "status": "partial",
    "evidence": [
-    "docs/reviews/portfolio-goals/verification-elements.json#3. Answers that no test gives"
+    "docs/reviews/portfolio-goals/verification-elements.json#3. Answers that never come",
+    "docs/reviews/portfolio-goals/proposals.json#7. Eight answers of the contract that never come",
+    "apps/backend/tests/test_feat033_declared_answers.py"
    ],
-   "note": "a recorder noted every answer of the engine tests: 90 of 112 declared answers of the 17 operations are given; of FEAT-088 no test gives getBonds 429, refreshBondFacts 409 and 500, getPlannedPayouts 500, getPrefs 429, updatePrefs 415 — Full testing step"
+   "note": "104 of 112 declared answers of the 17 operations are given by a test; of this feature every one but 429 of getBonds and getPrefs and 409 of refreshBondFacts, which never come; a test shows why, and taking them out of the contract waits for a yes (proposals.json, part 7) — Full testing step"
   },
   {
    "subtab": "Conformance per Stage",
@@ -1009,9 +1011,9 @@
    "status": "pass",
    "evidence": [
     "apps/backend/src/shared/http/writes.py#UnsupportedMediaType",
-    "apps/backend/tests/test_feat021_save.py#test_FEAT021_AC2_TC6_another_kind_of_body_is_415_and_no_nonce_is_401"
+    "apps/backend/tests/test_feat033_declared_answers.py#another_kind_of_body_is_refused"
    ],
-   "note": "415 and 406 come from one shared place, tested on another operation"
+   "note": "five other kinds of body get 415 at updatePrefs and nothing is stored; 406 comes from one shared place, tested on another operation"
   },
   {
    "subtab": "Conformance per Stage",
@@ -3203,7 +3205,7 @@
     "docs/reviews/portfolio-goals/verification-defects.json#1. The list",
     "docs/reviews/portfolio-goals/verification-defects.json#Target date of PG-20"
    ],
-   "note": "weight and owner stand for each of the 21 faults; 19 are closed; PG-20, a long goal of the old app, waits for a decision, and PG-21, a very long name in the log of the engine, is with main Claude"
+   "note": "weight and owner stand for each of the 22 faults; 19 are closed; PG-20, a long goal of the old app, waits for a decision, and PG-21, a very long name in the log of the engine, is with main Claude, and PG-22, two seconds for a very long text in the log of the app, is new"
   },
   {
    "subtab": "Runtime, Defects & Evidence",
@@ -3408,7 +3410,7 @@
    "evidence": [
     "docs/reviews/portfolio-goals/verification-report.json#4. How much is covered"
    ],
-   "note": "17 of 17 operations, all shared parts, 90 of 112 declared answers"
+   "note": "17 of 17 operations, all shared parts, 104 of 112 declared answers; the other 8 never come"
   },
   {
    "subtab": "Runtime, Defects & Evidence",

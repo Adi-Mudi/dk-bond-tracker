@@ -2,8 +2,8 @@
  "id": "FEAT-033-contract-verification",
  "title": "FEAT-033 — contract verification checklist",
  "version": "0.1.0",
- "versionStage": "dev.5",
- "versionNote": "the-move-is-connected-and-proved",
+ "versionStage": "dev.6",
+ "versionNote": "every-declared-answer-is-settled",
  "status": "answered by Claude (records builder); no audit, no signature and no approval yet",
  "owner": "Claude (tech lead)",
  "date": "2027-01-01",
@@ -20,8 +20,8 @@
  "work_order_step": "17 (Full testing)",
  "rule": "one row per point of the named subtabs, each with a reason; pass, partial (the issue that closes it, or adapted: the project decision it follows), pending (the later step, feature or issue that closes it) or n/a (why it does not apply); a point set once for the project points to the project's answer (AGENTS.md Feature sequence)",
  "counts": {
-  "pass": 173,
-  "partial": 62,
+  "pass": 174,
+  "partial": 61,
   "n/a": 130,
   "pending": 37
  },
@@ -991,10 +991,11 @@
    "title": "EVERY DECLARED RESPONSE EXERCISED",
    "status": "partial",
    "evidence": [
-    "docs/reviews/portfolio-goals/verification-elements.json#3. Answers that no test gives",
-    "apps/backend/tests/test_feat033_bodies.py"
+    "docs/reviews/portfolio-goals/verification-elements.json#3. Answers that never come",
+    "docs/reviews/portfolio-goals/proposals.json#7. Eight answers of the contract that never come",
+    "apps/backend/tests/test_feat033_declared_answers.py"
    ],
-   "note": "moveBond and linkGoal have tests for 15 of their 19 declared answers; 415 of both, 429 of moveBond and 500 of linkGoal have none — Full testing step"
+   "note": "104 of 112 declared answers of the 17 operations are given by a test; of this feature every one but 429 of moveBond, which never comes; a test shows why, and taking it out of the contract waits for a yes (proposals.json, part 7) — Full testing step"
   },
   {
    "subtab": "Conformance per Stage",
@@ -1013,9 +1014,9 @@
    "status": "pass",
    "evidence": [
     "apps/backend/src/shared/http/writes.py#UnsupportedMediaType",
-    "apps/backend/tests/test_feat021_save.py#test_FEAT021_AC2_TC6_another_kind_of_body_is_415_and_no_nonce_is_401"
+    "apps/backend/tests/test_feat033_declared_answers.py#another_kind_of_body_is_refused"
    ],
-   "note": "415 and 406 come from one shared place, tested on another operation"
+   "note": "five other kinds of body get 415 at moveBond and linkGoal and nothing is stored; 406 comes from one shared place, tested on another operation"
   },
   {
    "subtab": "Conformance per Stage",
@@ -1457,12 +1458,12 @@
    "subtab": "Conformance per Stage",
    "id": "4.10",
    "title": "STATEFUL SEQUENCES",
-   "status": "partial",
+   "status": "pass",
    "evidence": [
     "apps/backend/tests/test_feat088_engine.py#made_sequences_of_create_read_change_and_archive",
-    "apps/frontend/integration_test/portfolio_goals_journeys.dart#FEAT033 TC63"
+    "apps/backend/tests/sequence_steps.py#def check"
    ],
-   "note": "the made sequences of 25 steps do not hold the Move; only the fixed journey goes from the goal to the Move, the link, a payment and a new start — Full testing step"
+   "note": "eight made sequences of 25 steps hold the Move and the link of a goal beside goals and payments; after each step every bond is in one place only, the entry of the other broker is gone, each saved payment is unchanged, and the money of each goal fits"
   },
   {
    "subtab": "Conformance per Stage",
@@ -3206,7 +3207,7 @@
     "docs/reviews/portfolio-goals/verification-defects.json#1. The list",
     "docs/reviews/portfolio-goals/verification-defects.json#Target date of PG-20"
    ],
-   "note": "weight and owner stand for each of the 21 faults; 19 are closed; PG-20, a long goal of the old app, waits for a decision, and PG-21, a very long name in the log of the engine, is with main Claude"
+   "note": "weight and owner stand for each of the 22 faults; 19 are closed; PG-20, a long goal of the old app, waits for a decision, and PG-21, a very long name in the log of the engine, is with main Claude, and PG-22, two seconds for a very long text in the log of the app, is new"
   },
   {
    "subtab": "Runtime, Defects & Evidence",
@@ -3413,7 +3414,7 @@
    "evidence": [
     "docs/reviews/portfolio-goals/verification-report.json#4. How much is covered"
    ],
-   "note": "17 of 17 operations, all shared parts, 90 of 112 declared answers"
+   "note": "17 of 17 operations, all shared parts, 104 of 112 declared answers; the other 8 never come"
   },
   {
    "subtab": "Runtime, Defects & Evidence",
