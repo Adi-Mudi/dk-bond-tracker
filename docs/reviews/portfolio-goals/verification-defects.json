@@ -3,8 +3,8 @@
  "id": "portfolio-goals-verification-defects",
  "title": "Portfolio and Goals: the faults found while it was built",
  "version": "0.1.0",
- "versionStage": "dev.2",
- "versionNote": "first-list",
+ "versionStage": "dev.3",
+ "versionNote": "old-goals-beyond-the-limit",
  "status": "in use",
  "owner": "Claude (records builder)",
  "updatedOn": "2027-01-01",
@@ -30,7 +30,8 @@
    ["PG-16", "A company name in a question stood at 400 % when the letters were at 200 %", "large letters, FEAT-088", "Minor", "code", "86ea3f534", "apps/frontend/test/features/portfolio/feat033_name_in_question_test.dart", "closed"],
    ["PG-17", "A very long error text stopped the engine for minutes", "the log of the engine, mask of a mail address", "Major", "code", "007149409", "apps/backend/tests/test_feat088_engine.py", "closed"],
    ["PG-18", "The program with the planted mistakes could not start", "config/scripts/strength_test.py", "Minor", "test gap", "67d15ba3f", "apps/backend/tests/test_feat242_rule_edges.py", "closed"],
-   ["PG-19", "The log of the app has the same slow mask as PG-17", "apps/frontend/lib/core/storage/shell_log.dart line 24", "Major", "code", "open", "no test yet; proposals.json part 6 has the exact change", "open"]
+   ["PG-19", "The log of the app has the same slow mask as PG-17", "apps/frontend/lib/core/storage/shell_log.dart line 24", "Major", "code", "open", "no test yet; proposals.json part 6 has the exact change", "open"],
+   ["PG-20", "An old goal of more than 732 months comes over from the old app, though a new goal ends at 732 and the contract names 732 as the limit", "apps/backend/src/features/maintenance/rules.py line 174: goal_problem asks only for an end after the start; apps/backend/src/features/goals/rules.py line 12 has the years 2000 to 2060; contracts/schemas/goal-detail.json, months", "Minor", "code", "open", "no test yet", "open"]
   ]},
   {"heading": "2. Steps, expected and found", "level": 2},
   {"columns": ["Id", "Steps", "Expected", "Found"], "rows": [
@@ -52,18 +53,19 @@
    ["PG-16", "Set the letters to 200 % and open the question", "200 %", "400 %"],
    ["PG-17", "Write an error text of 200,000 letters into the log", "at once", "minutes"],
    ["PG-18", "Start it after the list of the Android packages was read by a test", "it runs", "a file was missing in its copy"],
-   ["PG-19", "Write an error text of 200,000 letters into the log of the app", "at once", "not measured on a phone; the pattern tries every letter as a start"]
+   ["PG-19", "Write an error text of 200,000 letters into the log of the app", "at once", "not measured on a phone; the pattern tries every letter as a start"],
+   ["PG-20", "Give goal_problem a goal of the old app from 1990-01-01 to 2060-12-31", "a reason why it stays in the old file, or an answer inside the limit", "no reason: the goal comes over and has 852 months, so its answer breaks the limit of the contract"]
   ]},
   {"text": "Environment of all but PG-16 and PG-18: the tests of the engine or of the app on a Linux computer, contract 0.10.0 as a working version, database version 8. The build of a fault is the commit before the one that repaired it. No release holds one of these faults, so there is no digest of a build."},
   {"heading": "3. The numbers", "level": 2},
   {"columns": ["What", "Number"], "rows": [
-   ["Faults found", "19"],
-   ["Critical / Major / Minor / Cosmetic", "0 / 6 / 11 / 2"],
-   ["Cause: code / contract gap / test gap / environment or website", "16 / 2 / 1 / 0"],
-   ["Closed / open", "18 / 1"],
+   ["Faults found", "20"],
+   ["Critical / Major / Minor / Cosmetic", "0 / 6 / 12 / 2"],
+   ["Cause: code / contract gap / test gap / environment or website", "17 / 2 / 1 / 0"],
+   ["Closed / open", "18 / 2"],
    ["Found after a release", "0, because nothing of it is released"],
    ["Time to repair", "not written down for each fault; every repair was pushed between 06:11 and 16:38 UTC on 2027-01-01, so none took longer than 10 hours and 41 minutes after the first code"]
   ]},
-  {"text": "Target date of PG-19: before the release, as the test plan asks for a Major fault. It needs a change in apps/, which is not part of this work."}
+  {"text": "Target date of PG-19: before the release, as the test plan asks for a Major fault. It needs a change in apps/, which is not part of this work. PG-20 has no date: the import stays as it is for now, and the lead decides when it changes."}
  ]
 }

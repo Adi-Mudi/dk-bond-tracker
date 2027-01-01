@@ -2,8 +2,8 @@
  "id": "FEAT-070-contract-build",
  "title": "FEAT-070 — contract build checklist",
  "version": "0.1.0",
- "versionStage": "dev.7",
- "versionNote": "the-base-has-the-new-feat",
+ "versionStage": "dev.8",
+ "versionNote": "repaired-records-and-limits",
  "status": "answered by Claude (records builder); no audit, no signature and no approval yet",
  "owner": "Claude (tech lead)",
  "date": "2027-01-01",
@@ -22,8 +22,8 @@
  "work_order_step": "8 (Plan)",
  "rule": "one row per point of the named subtabs, each with a reason; pass, partial (the issue that closes it, or adapted: the project decision it follows), pending (the later step, feature or issue that closes it) or n/a (why it does not apply); a point set once for the project points to the project's answer (AGENTS.md Feature sequence)",
  "counts": {
-  "pass": 190,
-  "partial": 73,
+  "pass": 191,
+  "partial": 72,
   "n/a": 71,
   "pending": 3
  },
@@ -855,7 +855,7 @@
     "apps/backend/tests/test_feat060_goal_list_and_form.py#test_FEAT060_TC22_a_change_on_an_older_state_is_refused",
     "contracts/openapi.yaml#becomes required when each is built"
    ],
-   "note": "GAP: a goal carries its version and an older one is refused with 412, but If-Match of updateGoal is still optional although it is built — Full testing step"
+   "note": "a goal carries its version and an older one is refused with 412, but If-Match of updateGoal is still optional although it is built. It stays optional (the lead, 2027-01-01), because a call that is accepted today would be refused; it is on the list of the Developer — Full testing step"
   },
   {
    "subtab": "Level 1 · FE ↔ Controller",
@@ -955,11 +955,12 @@
    "subtab": "Level 1 · FE ↔ Controller",
    "id": "5.5",
    "title": "ARRAYS BOUNDED",
-   "status": "partial",
+   "status": "pass",
    "evidence": [
-    "contracts/schemas/goal-detail.json#months"
+    "contracts/schemas/goal-detail.json#maxItems",
+    "apps/backend/tests/test_feat033_contract_answers.py#test_FEAT033_TC94_a_list_of_an_answer_ends_where_the_engine_ends"
    ],
-   "note": "GAP: the list months has no maxItems, though a goal has at most 732 rows; all others have one — Full testing step"
+   "note": "every list of the page ends: months at 732, the years 2000 to 2060 of the engine, and the linked bonds at 500"
   },
   {
    "subtab": "Level 1 · FE ↔ Controller",
