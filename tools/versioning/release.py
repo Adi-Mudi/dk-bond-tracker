@@ -30,11 +30,13 @@ Usage:
 """
 import argparse
 import datetime
+import json
 import os
 import re
 import subprocess
 import sys
 import tempfile
+from pathlib import Path
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import record_version as rv  # noqa: E402
@@ -47,6 +49,8 @@ SECTION = {"feat": "Added", "fix": "Fixed", "perf": "Changed", "refactor": "Chan
 CHANGELOG = "CHANGELOG.md"
 CONTRACT = "contracts/openapi.yaml"
 API_CLIENT = "apps/frontend/lib/core/network/generated/engine_api.dart"
+AUDIT = "design/db/verification/config-audit.json"   # holds the sums of files that the release changes, and its own version
+LIST = "docs/records.json"
 RELEASE_PREFIX = "chore(release):"
 SUBJECT_MAX = 72
 
@@ -257,10 +261,32 @@ def refresh_client(old, new):
     git("add", "-u", "--", API_CLIENT)
 
 
-def refresh_lists():
+def refresh_lists(day):
+    """The tools count the version from origin/feat and take the day of today. is_release makes the same files again when
+    feat already holds them, perhaps on another day; so here both come from HEAD and from the day of the release."""
     for tool in ("gen_docs", "config_audit"):
         subprocess.run([sys.executable, "-B", f"tools/db-design/{tool}.py"], check=True, stdout=subprocess.DEVNULL)
+    old = git("show", f"HEAD:{AUDIT}", check=False)
+    if old and Path(AUDIT).read_text(encoding="utf-8").strip() != old:
+        major, minor, _ = number(rv.read(old))
+        text = rv.put(Path(AUDIT).read_text(encoding="utf-8"), f"{major}.{minor + 1}.0+{json.loads(old)['versionNote']}")
+        Path(AUDIT).write_text(rv.put_day(text, day), encoding="utf-8")
+        list_day(AUDIT, day)
     git("add", "-u", "--", "design/db")
+
+
+def list_day(path, day):
+    """The list of all documents says the same day; its own version goes up when finalize did not raise it already."""
+    text = Path(LIST).read_text(encoding="utf-8")
+    new, rows = re.subn(rf'(\["{re.escape(path)}", "[^"]*", ")[^"]*"', rf'\g<1>{day}"', text)
+    if rows != 1:
+        sys.exit(f"finalize: {path} does not stand once in {LIST}")
+    now = rv.read(text)
+    if new != text and now == rv.read(git("show", f"HEAD:{LIST}")):
+        major, minor, patch = number(now)
+        new = rv.put(new, f"{major}.{minor}.{patch + 1}+{json.loads(text)['versionNote']}")
+    Path(LIST).write_text(new, encoding="utf-8")
+    git("add", "-u", "--", LIST)
 
 
 def self_test():
@@ -332,6 +358,7 @@ def main():
         print("exactly the release of the version program" if found else "not a release of the version program")
         return 0 if found else 1
     finalized = []
+    day = a.date or datetime.datetime.now(datetime.UTC).date().isoformat()
     if a.apply:
         before = last_release()[0] if a.since_release else a.before if a.before and set(a.before) != {"0"} else (git("rev-parse", "HEAD^1", check=False) or None)
         finalized = finalize(before)
@@ -341,7 +368,7 @@ def main():
             if path == CONTRACT:
                 refresh_client(old, new)
         if finalized:
-            refresh_lists()
+            refresh_lists(day)
     tag, current = last_version()
     commits = commits_since(tag)
     pl = plan(commits, current)
@@ -352,7 +379,7 @@ def main():
             print(f"created commit: {len(finalized)} document version(s) finalized")
         return 0
     new_tag, groups = pl
-    entry = notes_text(new_tag, groups, a.date or datetime.date.today().isoformat())
+    entry = notes_text(new_tag, groups, day)
     print(f"next release: {new_tag} (after {tag or '.'.join(map(str, current))})\n\n{entry}")
     if a.apply:
         assert not check_tag(new_tag), check_tag(new_tag)
