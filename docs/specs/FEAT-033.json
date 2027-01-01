@@ -3,8 +3,8 @@
  "id": "specs-FEAT-033",
  "title": "FEAT-033 Move to Portfolio question + broker note",
  "version": "1.0.0",
- "versionStage": "dev.6",
- "versionNote": "the-writes-of-a-payment",
+ "versionStage": "dev.7",
+ "versionNote": "limits-of-the-answers",
  "status": "in use",
  "owner": "the Developer",
  "updatedOn": "2027-01-01",
@@ -30,7 +30,7 @@
    ["Drafted by", "AI (Claude, documents agent); an independent check is open"],
    ["Outline approval", "the Developer, 2027-01-01 (\"if anything need to approve, you approve\", for this separate branch; told by the project lead); the page itself PROVISIONAL"],
    ["Reviewer", "pending"],
-   ["Content hash", "a8c2e2cda8095260170622d76bd10a5c6332bfaab636546d05637bce881ceb67"]
+   ["Content hash", "212298d7adef0e5b6195a87cf0b050dd711949c6ce9109ff429f2b2027f6b1c6"]
   ]},
   {"heading": "1. Goal and non-goals", "level": 2},
   {"points": [
@@ -426,7 +426,9 @@
    ["FEAT-033.TC-90", "AC-6", "negative", "the running engine; a rule that only the database knows refuses the holding, or a payment", "1. Move Example Finance with Jan 2026", "409, never 500; nothing is stored", "integration", "feature · automated", "critical"],
    ["FEAT-033.TC-91", "AC-6", "boundary", "the running engine; ₹ 1,00,00,00,000 for an old payout, and one rupee more", "1. Move Example Finance with each", "the highest amount is stored; 422 on `/payouts/0/amount`", "integration", "feature · automated", "critical"],
    ["FEAT-033.TC-92", "AC-5", "boundary", "the running engine; each of the 65 control signs around and inside a broker name, and a name of such a sign only", "1. Move with each", "each sign counts as a blank; the name is \"Grip Invest\", the other one is empty", "integration", "feature · automated", "critical"],
-   ["FEAT-033.TC-93", "AC-6", "negative", "the running engine; entries of the old app that have the goal Example Education already", "1. Move one with another goal. 2. Move one with the same goal, one with null and one without a goal", "409 conflict and nothing is stored; 200 three times, the goal stays and no new fieldFilled row says so", "integration", "feature · automated", "critical"]
+   ["FEAT-033.TC-93", "AC-6", "negative", "the running engine; entries of the old app that have the goal Example Education already", "1. Move one with another goal. 2. Move one with the same goal, one with null and one without a goal", "409 conflict and nothing is stored; 200 three times, the goal stays and no new fieldFilled row says so", "integration", "feature · automated", "critical"],
+   ["FEAT-033.TC-94", "XC-1", "boundary", "the contract; the running engine with its five bought bonds and a goal from 2000 to 2060", "1. Compare the longest id, number and list of each answer with the contract, and one more. 2. Read the goal, its list, the page of each bond and its payments", "the contract takes the last value that the engine or the database allows and refuses the next one; every answer fits", "integration", "feature · automated", "normal"],
+   ["FEAT-033.TC-95", "XC-1", "negative", "the running engine; a bought bond and a goal", "1. Send Sync this bond, Archive and its Undo without an Idempotency-Key", "400 each time, as the contract says, and nothing changes", "integration", "feature · automated", "normal"]
   ]},
   {"heading": "Coverage per criterion", "level": 3},
   {"columns": ["Criterion", "Positive", "Negative", "Boundary"], "rows": [
@@ -438,7 +440,7 @@
    ["AC-6", "TC-62", "TC-46, TC-48, TC-49, TC-51, TC-52, TC-53, TC-54, TC-55, TC-56, TC-57, TC-58, TC-59, TC-60, TC-61, TC-89, TC-90, TC-93", "TC-47, TC-50, TC-91"],
    ["AC-7", "TC-63, TC-64", "TC-65, TC-66, TC-67, TC-68", "TC-69, TC-70"],
    ["AC-8", "TC-71, TC-72, TC-73", "TC-74", "TC-75"],
-   ["XC-1", "not applicable — covered by the other kinds", "TC-76", "not applicable — covered by the other kinds"],
+   ["XC-1", "not applicable — covered by the other kinds", "TC-76, TC-95", "TC-94"],
    ["XC-2", "not applicable — covered by the other kinds", "TC-77, TC-78", "not applicable — covered by the other kinds"],
    ["XC-3", "not applicable — covered by the other kinds", "TC-79", "not applicable — covered by the other kinds"],
    ["XC-4", "not applicable — covered by the other kinds", "not applicable — covered by the other kinds", "TC-80"],
@@ -451,6 +453,7 @@
   {"points": [
    "`apps/backend/tests/test_feat033_add_bought.py`: TC-17, TC-35 to TC-42, TC-44 to TC-51, TC-54 to TC-59 and TC-89 to TC-92, as far as the Portfolio service decides them alone.",
    "`apps/backend/tests/test_feat033_move_bond.py`: TC-17, TC-35 to TC-59, TC-67, TC-69, TC-76, TC-78, TC-81 to TC-85, TC-87, TC-88 and TC-93 at the door `moveBond`.",
+   "`apps/backend/tests/test_feat033_contract_answers.py`: TC-94 and TC-95, for the answers of Portfolio and Goals.",
    "`apps/backend/tests/test_feat033_link_goal.py`: TC-22 to TC-24, and the part of `linkGoal` in TC-76, TC-78 and TC-81 to TC-83.",
    "`apps/backend/tests/test_feat033_held_view.py`: TC-64 to TC-66 at the door `getBonds`.",
    "`apps/backend/tests/test_feat033_move_speed.py`: TC-80.",
@@ -561,7 +564,9 @@
    ["TC-90", "unexecuted", "—", "—", "—", "no full run is recorded yet"],
    ["TC-91", "unexecuted", "—", "—", "—", "no full run is recorded yet"],
    ["TC-92", "unexecuted", "—", "—", "—", "no full run is recorded yet"],
-   ["TC-93", "unexecuted", "—", "—", "—", "no full run is recorded yet"]
+   ["TC-93", "unexecuted", "—", "—", "—", "no full run is recorded yet"],
+   ["TC-94", "unexecuted", "—", "—", "—", "no full run is recorded yet"],
+   ["TC-95", "unexecuted", "—", "—", "—", "no full run is recorded yet"]
   ]},
   {"heading": "Exploratory charter", "level": 3},
   {"text": "Charter: 30 minutes on the Developer's phone. Move the five watched examples with purchase days around a payout day and around the end date; change amounts by a few rupees; take the detour through Goals at every step; hide the amounts and open the keyboard. Look for a typed value that is lost, a sentence or a state that surprises. Owner: the Developer, at Stop 1."},

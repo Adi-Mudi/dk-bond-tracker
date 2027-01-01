@@ -2,7 +2,7 @@ openapi: 3.1.1
 jsonSchemaDialect: https://spec.openapis.org/oas/3.1/dialect/base
 info:
   title: DK Bond Tracker — JSON API
-  version: 0.10.0-dev.6+portfolio-and-goals
+  version: 0.10.0-dev.7+portfolio-and-goals
   description: 'Layer-1 contract: the future JSON API that the Flutter app (consumer) calls over loopback HTTPS.
     Contract-first — written before the JSON API wave implements it.
 
@@ -1669,6 +1669,8 @@ paths:
                 nseReading: false
                 nseSilent: false
                 latestTradingDay: '2026-12-07'
+        '400':
+          $ref: '#/components/responses/BadRequest'
         '404':
           description: No bond exists with this bondId
           content:
@@ -3975,6 +3977,7 @@ paths:
                 properties:
                   items:
                     type: array
+                    maxItems: 1000
                     items:
                       $ref: ./schemas/payment.json
                     description: Items value for this operation (constraints in shared-conventions / Domain Model).
@@ -5163,6 +5166,7 @@ paths:
                 properties:
                   items:
                     type: array
+                    maxItems: 1000
                     items:
                       $ref: ./schemas/goal.json
                     description: Goal rows in GL-34 status-priority order (default sort=status) with achieved/archived ordered last (GL-36).
@@ -5785,6 +5789,8 @@ paths:
                 missedMonthsCount: null
                 paceText: null
                 updatedAt: '2026-12-01T10:00:00Z'
+        '400':
+          $ref: '#/components/responses/BadRequest'
         '404':
           description: No goal exists with this goalId
           content:
@@ -5905,6 +5911,8 @@ paths:
                 missedMonthsCount: null
                 paceText: null
                 updatedAt: '2026-12-01T10:00:00Z'
+        '400':
+          $ref: '#/components/responses/BadRequest'
         '404':
           description: No goal exists with this goalId
           content:

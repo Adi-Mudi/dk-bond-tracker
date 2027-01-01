@@ -57,6 +57,8 @@
       "number",
       "null"
      ],
+     "minimum": -95,
+     "maximum": 500,
      "description": "XIRR badge value (PF-D2); null while insufficient data."
     }
    },
@@ -177,6 +179,7 @@
   },
   "paymentsMiniLedger": {
    "type": "array",
+   "maxItems": 1200,
    "items": {
     "type": "object",
     "additionalProperties": false,
@@ -189,6 +192,7 @@
     "properties": {
      "paymentId": {
       "type": "string",
+      "maxLength": 30,
       "description": "Payment identifier (opaque id)."
      },
      "month": {
@@ -306,6 +310,7 @@
        "string",
        "null"
       ],
+      "maxLength": 30,
       "description": "Saved payment of this line (opaque id); null for due and scheduled."
      }
     },
@@ -332,6 +337,7 @@
     },
     "notForMe": {
      "type": "integer",
+     "maximum": 1,
      "minimum": 0,
      "description": "Payouts with the state notForMe: 0 or 1."
     },
@@ -414,6 +420,7 @@
      "properties": {
       "payouts": {
        "type": "integer",
+       "maximum": 13,
        "minimum": 0,
        "description": "Number of scheduled payouts until the same day next year."
       },
@@ -446,6 +453,7 @@
      "properties": {
       "id": {
        "type": "string",
+       "maxLength": 30,
        "description": "Goal identifier (opaque id)."
       },
       "name": {
