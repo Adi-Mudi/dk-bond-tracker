@@ -213,6 +213,47 @@ class _TypeFieldState extends State<TypeField> {
   );
 }
 
+/// A field for some words, with the count of its letters.
+class LongField extends StatelessWidget {
+  const LongField(
+    this.name,
+    this.text,
+    this.focus,
+    this.onChanged, {
+    this.hint = '',
+    this.error,
+    super.key,
+  });
+
+  static const _longest = 200;
+
+  final String name;
+  final String text;
+  final FocusNode focus;
+  final ValueChanged<String> onChanged;
+  final String hint;
+  final String? error;
+
+  @override
+  Widget build(BuildContext context) => FieldFrame(
+    name,
+    beside: Text(
+      AppLocalizations.of(context).portfolioLength(text.length, _longest),
+      style: PortfolioText.hint,
+    ),
+    error: error,
+    child: TypeField.words(
+      name: name,
+      text: text,
+      hint: hint,
+      focus: focus,
+      longest: _longest,
+      isWrong: error != null,
+      onChanged: onChanged,
+    ),
+  );
+}
+
 /// A day, chosen in a calendar between the purchase and today.
 class DayField extends StatelessWidget {
   const DayField({
