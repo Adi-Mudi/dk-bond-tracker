@@ -4,6 +4,12 @@ All notable changes to this project are documented in this file. The format is b
 
 ## [Unreleased]
 
+## [3.4.2] - 2027-01-01 — 3.4.2+661-feat-009-the-comparison-has
+
+### Changed
+
+- release: #661 FEAT-009 the comparison has a fixed form (24871531a)
+
 ## [3.4.1] - 2027-01-01 — 3.4.1+607-feat-118-questions-that-read
 
 ### Changed
