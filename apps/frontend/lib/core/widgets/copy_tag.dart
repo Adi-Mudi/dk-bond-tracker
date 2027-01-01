@@ -3,15 +3,16 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 
 import 'package:app/core/theme/app_theme.dart';
+import 'package:app/core/theme/page_look.dart';
 import 'package:app/core/utils/state.dart';
 import 'package:app/core/widgets/app_text_field.dart' show clearSigns;
 import 'package:app/core/widgets/toast.dart';
-import 'package:app/features/portfolio/presentation/widgets/look.dart';
 import 'package:app/l10n/app_localizations.dart';
 
 enum NameSize { card, sheet, matrix }
 
-/// A company name or an ISIN in its blue box, with the sign that copies it.
+/// A company name or an ISIN in its blue box, with the sign that copies it: one
+/// part for every page (PF-A7).
 class CopyTag extends ReadingWidget {
   const CopyTag.company(
     this.company,
@@ -36,11 +37,10 @@ class CopyTag extends ReadingWidget {
   final bool isDim;
 
   TextStyle get _style => switch ((isName, size)) {
-    (true, NameSize.card) => PortfolioText.strong,
-    (true, _) => PortfolioText.chip,
-    (false, NameSize.card) => PortfolioText.helpBold,
-    (false, NameSize.sheet) => PortfolioText.tag,
-    (false, NameSize.matrix) => PortfolioText.micro,
+    (true, NameSize.card) => pageText(AppText.message),
+    (true, _) || (false, NameSize.card) => pageText(AppText.help),
+    (false, NameSize.sheet) => pageText(AppText.caption),
+    (false, NameSize.matrix) => pageText(AppText.micro),
   };
 
   Future<void> _copy(StateReader ref, AppLocalizations words) async {
@@ -72,7 +72,7 @@ class CopyTag extends ReadingWidget {
               vertical: 3,
             ),
             decoration: BoxDecoration(
-              color: isDim ? PortfolioColor.dimTag : AppColor.isinSoft,
+              color: isDim ? dimTag : AppColor.isinSoft,
               borderRadius: BorderRadius.circular(6),
             ),
             child: Text(

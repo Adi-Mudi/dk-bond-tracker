@@ -8,7 +8,7 @@ import 'package:app/features/portfolio/domain/entities/bond_page.dart';
 import 'package:app/features/portfolio/domain/entities/held_bond.dart';
 import 'package:app/features/portfolio/domain/usecases/time_left.dart';
 import 'package:app/features/portfolio/presentation/widgets/buttons.dart';
-import 'package:app/features/portfolio/presentation/widgets/copy_signs.dart';
+import 'package:app/core/widgets/copy_tag.dart';
 import 'package:app/features/portfolio/presentation/widgets/interest_rows.dart';
 import 'package:app/features/portfolio/presentation/widgets/look.dart';
 import 'package:app/features/portfolio/presentation/widgets/goal_card.dart';
