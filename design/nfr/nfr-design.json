@@ -3,8 +3,8 @@
  "kind": "nfr_design",
  "title": "Non-functional design — DK Bond Tracker",
  "version": "0.8.13",
- "versionStage": "dev.1",
- "versionNote": "planned-payouts-are-worked-out",
+ "versionStage": "dev.2",
+ "versionNote": "answers-that-never-come-are-out",
  "owner": "Claude (tech lead)",
  "updatedOn": "2027-01-01",
  "date": "2026-12-17",
@@ -1289,7 +1289,7 @@
   },
   "scale": {
    "target": "scalability target: the NFR-CAP-001 volume (500 bonds / 10,000 ledger rows) with the same screen targets (≤ 3.0 s p95); users stay 1 — no horizontal scaling exists; cost stays zero.",
-   "rate_limits": "loopback rate groups answer 429 with Retry-After on 22 operations (security application_api_2026_12.abuse.rate_limits).",
+   "rate_limits": "loopback rate groups answer 429 with Retry-After on 19 operations (security application_api_2026_12.abuse.rate_limits).",
    "overload": "above capacity the engine refuses work cleanly: 429 for rate groups, DatabaseBusy after the 2 s acquire timeout (500 → app Retry), jobs past their deadline stop and roll back; the app stays usable on local data.",
    "autoscaling": "not applicable: one process on one phone, no instances to scale."
   },
@@ -1412,7 +1412,7 @@
   },
   "self_healing": {
    "health": "design/backend/runtime-config/runtime-detail.json S10-L3-5.1 liveness (engine thread alive), S10-L3-5.2 readiness (getHealth: file opens, schema version, write lock), S10-L3-5.10 at most one automatic restart, then the owner retries.",
-   "load_shedding": "429 with Retry-After on the 22 operations that name it in the contract; DatabaseBusy after the 2 s acquire wait → 500 and app Retry (performance_capacity_2026_12.scale.overload).",
+   "load_shedding": "429 with Retry-After on the 19 operations that name it in the contract; DatabaseBusy after the 2 s acquire wait → 500 and app Retry (performance_capacity_2026_12.scale.overload).",
    "shutdown": "design/backend/runtime-config/runtime-detail.json S10-L3-5.4 / 5.8: Android may kill without warning, so correctness never depends on a clean stop (atomic writes, job leases taken over at next start, outbox resends); an orderly stop finishes the open transaction within the grace period.",
    "dead_letter": "feedback_outbox rows that fail 5 times stay failed, are shown to the owner and can be resent (retryFeedback); consumers are idempotent by row id (design/backend/async-jobs/async-detail.json S6-L3-6.2).",
    "kill_switches": "runtime switches the owner controls without an update: autoFetch, emailAlert, disconnectGmail, disconnectDrive; build flags DRIVE_BACKUP (off until its proofs pass) and DEBUG_TOOLS (design/backend/runtime-config/runtime-detail.json S10-L2-3.6); a source is switched off by is_enabled in a release."

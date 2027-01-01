@@ -3,8 +3,8 @@
  "id": "specs-FEAT-095",
  "title": "FEAT-095 Cashflow matrix + CY selector",
  "version": "1.0.0",
- "versionStage": "dev.5",
- "versionNote": "the-writes-of-a-payment",
+ "versionStage": "dev.6",
+ "versionNote": "answers-that-never-come-are-out",
  "status": "in use",
  "owner": "the Developer",
  "updatedOn": "2027-01-01",
@@ -30,7 +30,7 @@
    ["Drafted by", "AI (Claude, documents agent); an independent check is open"],
    ["Outline approval", "the Developer, 2027-01-01 (\"if anything need to approve, you approve\", for this branch; told by the project lead); the page itself PROVISIONAL"],
    ["Reviewer", "pending"],
-   ["Content hash", "0fd8206f70562eade1717d36476ffa42bd5aeb69897e09c62ebe8678082c1215"]
+   ["Content hash", "bbfd5ab71ec795c25cd81d8e2dced2a5093b267bc6949431f1db21ba4b040543"]
   ]},
   {"heading": "1. Goal and non-goals", "level": 2},
   {"points": [
@@ -368,7 +368,7 @@
   {"heading": "11. Four-layer outline", "level": 2},
   {"points": [
    "**Front end:** page Portfolio, locked board `design/frontend/stitch/confirmed/portfolio/`; components F5 Cashflow matrix; states — F5: loading (grey shapes of the table) · error(strip) · empty(no holdings; no bond found) · value.",
-   "**Contract:** `getCashflowMatrix` GET /portfolio/cashflow, request: cy (query) → 200, 400, 401, 429, 500 (* = required) — linked, never copied: `contracts/openapi.yaml`.",
+   "**Contract:** `getCashflowMatrix` GET /portfolio/cashflow, request: cy (query) → 200, 400, 401, 500 (* = required) — linked, never copied: `contracts/openapi.yaml`.",
    "**Database:** `issuer_company` R, `bond_instrument` R, `holding` R, `monthly_payment` R; all existing tables of the locked schema (`design/db/schema.sql`); migration: no.",
    "**Back end:** controller → service `portfolio_service` → repository; reads only; authorization: the nonce guard (SEC-15) before routing, then the service rules.",
    "**Privacy:** no PII — none of the feature's tables holds a personal-data column (`design/db/governance/classification.json`).",

@@ -67,11 +67,9 @@ def items_of(operation):
     [
         ("createPayment", 404, "notFound"),
         ("createPayment", 409, "conflict"),
-        ("archiveGoal", 409, "conflict"),
         ("archiveGoal", 422, "validationError"),
-        ("restoreGoal", 409, "conflict"),
         ("restoreGoal", 422, "validationError"),
-        ("refreshBondFacts", 409, "conflict"),
+        ("refreshBondFacts", 422, "validationError"),
     ],
 )
 def test_FEAT098_TC32_FEAT070_TC27_the_contract_names_each_refusal(operation, status, code):
@@ -79,6 +77,23 @@ def test_FEAT098_TC32_FEAT070_TC27_the_contract_names_each_refusal(operation, st
     example = follow(OPENAPI, f"#{place.removesuffix('/schema')}")[1]["example"]
     assert (example["status"], example["code"]) == (status, code)
     checker(OPENAPI, place).validate(example)
+
+
+@pytest.mark.parametrize(
+    ("operation", "status"),
+    [
+        ("archiveGoal", 409),
+        ("restoreGoal", 409),
+        ("refreshBondFacts", 409),
+        ("moveBond", 429),
+        ("getCashflowMatrix", 429),
+        ("getGoals", 429),
+    ],
+)
+def test_FEAT033_TC95_the_contract_promises_no_answer_that_never_comes(operation, status):
+    """Why each of them never comes is shown in test_feat033_declared_answers.py."""
+    with pytest.raises(KeyError, match=str(status)):
+        answer_place(operation, status)
 
 
 @pytest.mark.parametrize(("file", "place"), IDS)

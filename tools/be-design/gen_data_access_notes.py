@@ -14,7 +14,7 @@ import record_text as rt  # noqa: E402
 W = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 P = lambda *a: os.path.join(W, *a)
 OUT = P("design/backend/data-access/service-notes.json")
-VER = "1.8.1+repaired-records"
+VER = "1.8.2+answers-that-never-come-are-out"
 
 plan = json.load(open(P("design/backend/service-layer-plan.json"), encoding="utf-8"))
 qim = json.load(open(P("design/backend/data-access/query-index-map.json"), encoding="utf-8"))

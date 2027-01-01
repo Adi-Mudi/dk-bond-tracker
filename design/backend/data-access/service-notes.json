@@ -3,8 +3,8 @@
   "kind": "data_access_notes",
   "title": "Data access: the tables, the reads and the queries of each service",
   "checkpoint": "S5-L5-9.1",
-  "version": "1.8.1",
-  "versionNote": "repaired-records",
+  "version": "1.8.2",
+  "versionNote": "answers-that-never-come-are-out",
   "status": "in use",
   "owner": "Claude (tech lead)",
   "updatedOn": "2027-01-01",
@@ -281,9 +281,7 @@
           "method": "POST",
           "path": "/bonds/{bondId}/refresh",
           "transaction": "write: one `uow.write` (BEGIN IMMEDIATE … COMMIT; ROLLBACK on any error); outside calls before BEGIN or after COMMIT (S5-L2-3.1)",
-          "conflict_statuses": [
-            "409"
-          ]
+          "conflict_statuses": []
         },
         {
           "function": "set_listing_status",
@@ -422,9 +420,7 @@
           "method": "POST",
           "path": "/goals/{goalId}/archive",
           "transaction": "write: one `uow.write` (BEGIN IMMEDIATE … COMMIT; ROLLBACK on any error); outside calls before BEGIN or after COMMIT (S5-L2-3.1)",
-          "conflict_statuses": [
-            "409"
-          ]
+          "conflict_statuses": []
         },
         {
           "function": "restore_goal",
@@ -432,9 +428,7 @@
           "method": "POST",
           "path": "/goals/{goalId}/restore",
           "transaction": "write: one `uow.write` (BEGIN IMMEDIATE … COMMIT; ROLLBACK on any error); outside calls before BEGIN or after COMMIT (S5-L2-3.1)",
-          "conflict_statuses": [
-            "409"
-          ]
+          "conflict_statuses": []
         }
       ],
       "queries": [

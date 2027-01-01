@@ -3,8 +3,8 @@
  "id": "portfolio-goals-proposals",
  "title": "Portfolio and Goals: proposals for the Developer",
  "version": "0.1.0",
- "versionStage": "dev.3",
- "versionNote": "every-declared-answer-is-settled",
+ "versionStage": "dev.4",
+ "versionNote": "answers-that-never-come-are-out",
  "status": "in use",
  "owner": "Claude (tech lead)",
  "updatedOn": "2027-01-01",
@@ -52,17 +52,17 @@
    "Built on 2027-01-01 in 944451619, on the word of the lead. With 64 letters alone the front of a longer name would stay in the log, so the log of the app first reads whole words, each letter once, and hides an address of any length."
   ]},
   {"heading": "7. Eight answers of the contract that never come", "level": 2},
-  {"text": "**Recommendation: yes, take them out while 0.10.0 is still a stage.** The contract promises them, the engine cannot give them, and the app has no own way for them: it treats them like any other refusal."},
+  {"text": "**Done for six on the word of the lead, 2027-01-01.** No point of 05_design/04_contract asks for 429 or 409 at every operation: 11.14 wants the name of a limit tier, and for 409 of a key that is still running (6.20) the project has a written exception, because the second request waits."},
   {"columns": ["Operation", "Answer to take out", "What stays"], "rows": [
-   ["moveBond, getCashflowMatrix, getGoals, getPrefs", "429", "only an operation that asks a website has to wait"],
-   ["getBonds", "429", "the same; it is an operation of the Watchlist too, so its lane must agree"],
+   ["moveBond, getCashflowMatrix, getGoals", "429", "only an operation that asks a website has to wait"],
+   ["getBonds and getPrefs", "429: not taken out", "both belong to other lanes too; their lanes decide"],
    ["archiveGoal, restoreGoal", "409", "422 for a key that was used for another request, 404 for an unknown goal"],
    ["refreshBondFacts", "409", "404, 422, 429 and 502"]
   ]},
   {"points": [
    "The proof stands in verification-elements.json, part 3: the places in the engine and three tests in test_feat033_declared_answers.py.",
-   "To be done then: these eight entries in contracts/openapi.yaml with one line in contracts/changelog.json, and everything that is made from the contract. Answers and requests stay as they are.",
-   "Without the yes nothing breaks: an answer that is promised and never comes disturbs nobody. But six rows of the checklists stay open."
+   "Open beside it: SEC-18 and the back-end design (api-detail.json S4-L4-6.6) plan a loose limit for reads against a runaway loop. The engine has none. Somebody must decide whether it is built or taken out of the design.",
+   "docs/planning/interface-requirements.json (Limits) and design/backend/errors-logs/errors-detail.json still count 22 operations with 429; 19 is right. The lock record of the first, interface-requirements-v0.3.0.json, is not named in issue 622."
   ]}
  ]
 }

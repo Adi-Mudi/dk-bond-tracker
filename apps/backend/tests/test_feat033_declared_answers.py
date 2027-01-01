@@ -1,5 +1,5 @@
 """The answers of the contract that come seldom, from the running engine: another kind of body, a damaged file, a phone
-that stores nothing more. And the declared answers that never come, with the proof (FEAT-033)."""
+that stores nothing more. And the answers that never come, with the proof (FEAT-033)."""
 
 import json
 from contextlib import contextmanager
@@ -120,7 +120,8 @@ def test_FEAT033_TC84_a_damaged_file_is_no_list_of_payouts(engine):
 
 
 def test_FEAT088_TC80_no_wait_of_a_website_stops_an_operation_that_asks_none(engine):
-    """Declared but never given: 429 of getBonds, getCashflowMatrix, getGoals, getPrefs and moveBond.
+    """Never given: 429 of getBonds, getCashflowMatrix, getGoals, getPrefs and moveBond. The contract names it for none but
+    getBonds and getPrefs, which belong to other lanes too.
 
     Only a question to a website has to wait. Here every website says "too many requests"."""
     engine.websites(everyone=SourceFailed("rate_limited", retry_after=60))
@@ -135,7 +136,7 @@ def test_FEAT088_TC80_no_wait_of_a_website_stops_an_operation_that_asks_none(eng
 
 
 def test_FEAT070_TC27_no_state_of_a_goal_refuses_its_archive_or_its_return(engine):
-    """Declared but never given: 409 of archiveGoal and restoreGoal. Every state of a goal allows both.
+    """Never given, so the contract names it no more: 409 of archiveGoal and restoreGoal. Every state of a goal allows both.
 
     Open, completed and archived goals, each asked twice, by two taps at the same moment too."""
 
@@ -154,7 +155,7 @@ def test_FEAT070_TC27_no_state_of_a_goal_refuses_its_archive_or_its_return(engin
 
 
 def test_FEAT088_TC78_no_state_of_a_held_bond_refuses_a_refresh(engine):
-    """Declared but never given: 409 of refreshBondFacts. A held bond in every state is asked again.
+    """Never given, so the contract names it no more: 409 of refreshBondFacts. A held bond in every state is asked again.
 
     On-going, Danger, Maturing, Matured, just bought, and beside a payment of the same moment."""
     move(engine, "finance")

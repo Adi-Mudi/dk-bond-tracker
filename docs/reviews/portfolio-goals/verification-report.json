@@ -3,8 +3,8 @@
  "id": "portfolio-goals-verification-report",
  "title": "Portfolio and Goals: the report of the contract verification",
  "version": "0.1.0",
- "versionStage": "dev.7",
- "versionNote": "every-declared-answer-is-settled",
+ "versionStage": "dev.8",
+ "versionNote": "answers-that-never-come-are-out",
  "status": "in use",
  "owner": "Claude (records builder)",
  "updatedOn": "2027-01-01",
@@ -53,7 +53,7 @@
    ["Operations", "17 of 17, 100 %, all served by app.py"],
    ["Messages", "none exist"],
    ["Shared parts of the contract used by these operations", "51 of 51, 100 %"],
-   ["Declared answers", "104 of 112, 93 %; the other 8 never come, see verification-elements.json, part 3"]
+   ["Declared answers", "104 of 106, 98 %; the other 2, 429 of getBonds and getPrefs, never come, see verification-elements.json, part 3"]
   ]},
   {"columns": ["Feature", "Cases of its spec", "Cases with a test", "Without a test"], "rows": [
    ["FEAT-033", "95", "94", "TC-68: one of the three open places of FE-D-59"],
@@ -67,7 +67,7 @@
   {"heading": "5. Other than planned", "level": 2},
   {"points": [
    "The plan was written after the first runs; its exit values are older and name their source.",
-   "8 declared answers are given by no test, because the engine never gives them; the plan asks for all. Part 7 of proposals.json asks to take them out of the contract.",
+   "2 declared answers are given by no test, because the engine never gives them: 429 of getBonds and getPrefs. The plan asks for all. Both operations belong to other lanes too, so they stay in the contract; six others were taken out.",
    "On d85a3d581 moveBond, linkGoal and the view holding were tested with an engine that the tests put together; since the branch feat-033-wire-4 they are tested with app.py and in the running app.",
    "Nothing ran on the phone of the Developer: no time, no memory, no look at the pages.",
    "contract-lint and the comparison with the released contract ran by hand; GitHub starts them only for a pull request into feat."

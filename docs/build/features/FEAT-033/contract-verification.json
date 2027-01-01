@@ -2,8 +2,8 @@
  "id": "FEAT-033-contract-verification",
  "title": "FEAT-033 — contract verification checklist",
  "version": "0.1.0",
- "versionStage": "dev.6",
- "versionNote": "every-declared-answer-is-settled",
+ "versionStage": "dev.7",
+ "versionNote": "answers-that-never-come-are-out",
  "status": "answered by Claude (records builder); no audit, no signature and no approval yet",
  "owner": "Claude (tech lead)",
  "date": "2027-01-01",
@@ -20,8 +20,8 @@
  "work_order_step": "17 (Full testing)",
  "rule": "one row per point of the named subtabs, each with a reason; pass, partial (the issue that closes it, or adapted: the project decision it follows), pending (the later step, feature or issue that closes it) or n/a (why it does not apply); a point set once for the project points to the project's answer (AGENTS.md Feature sequence)",
  "counts": {
-  "pass": 174,
-  "partial": 61,
+  "pass": 175,
+  "partial": 60,
   "n/a": 130,
   "pending": 37
  },
@@ -989,13 +989,13 @@
    "subtab": "Conformance per Stage",
    "id": "2.12",
    "title": "EVERY DECLARED RESPONSE EXERCISED",
-   "status": "partial",
+   "status": "pass",
    "evidence": [
-    "docs/reviews/portfolio-goals/verification-elements.json#3. Answers that never come",
-    "docs/reviews/portfolio-goals/proposals.json#7. Eight answers of the contract that never come",
-    "apps/backend/tests/test_feat033_declared_answers.py"
+    "docs/reviews/portfolio-goals/verification-elements.json#2. Every declared answer and one test that gives it",
+    "apps/backend/tests/test_feat033_declared_answers.py",
+    "apps/backend/tests/test_feat033_contract_answers.py#promises_no_answer_that_never_comes"
    ],
-   "note": "104 of 112 declared answers of the 17 operations are given by a test; of this feature every one but 429 of moveBond, which never comes; a test shows why, and taking it out of the contract waits for a yes (proposals.json, part 7) — Full testing step"
+   "note": "every declared answer of moveBond and linkGoal is given by a test; 429 of moveBond, which never came, is taken out of the contract"
   },
   {
    "subtab": "Conformance per Stage",
@@ -3414,7 +3414,7 @@
    "evidence": [
     "docs/reviews/portfolio-goals/verification-report.json#4. How much is covered"
    ],
-   "note": "17 of 17 operations, all shared parts, 104 of 112 declared answers; the other 8 never come"
+   "note": "17 of 17 operations, all shared parts, 104 of 106 declared answers; the other 2 never come"
   },
   {
    "subtab": "Runtime, Defects & Evidence",

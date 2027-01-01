@@ -2,7 +2,7 @@
  "$schema": "tools/records/document.schema.json",
  "id": "planning-security-requirements",
  "title": "Security requirements — DK Bond Tracker",
- "version": "1.3.1",
+ "version": "1.3.2",
  "versionNote": "the-mask-of-the-log",
  "status": "in use",
  "owner": "Claude (tech lead)",
@@ -403,7 +403,7 @@
   ]},
   {"heading": "10.3 Rate limits as numbers", "level": 3},
   {"points": [
-   "22 of 58 operations can answer 429 rateLimited with Retry-After and the RateLimit-Policy / RateLimit headers: the strict groups are the operations that reach outside the phone (provider fetch, Move's depository check) plus reads; justified exemptions — local CRUD writes (single writer, loopback, nonce) and the two OAuth redirects (Google rate-limits its own endpoints) — design/backend/api/api-detail.json S4-L4-6.6, auth-outline S7-L1-1.13. The group numbers are the defaults in SEC-18 / integration-detail, signed with this design (TP3-P2); contracts/openapi.yaml info.description defines the header syntax. — *design/security/security-design.json › application_api_2026_12.abuse.rate_limits*",
+   "19 of 65 operations can answer 429 rateLimited with Retry-After and the RateLimit-Policy / RateLimit headers: the strict groups are the operations that reach outside the phone (provider fetch; the Move asks no website since CR-API-36) plus seven reads, whose loose limit the engine does not have yet; justified exemptions — local CRUD writes (single writer, loopback, nonce) and the two OAuth redirects (Google rate-limits its own endpoints) — design/backend/api/api-detail.json S4-L4-6.6, auth-outline S7-L1-1.13. The group numbers are the defaults in SEC-18 / integration-detail, signed with this design (TP3-P2); contracts/openapi.yaml info.description defines the header syntax. — *design/security/security-design.json › application_api_2026_12.abuse.rate_limits*",
    "Note — outbound numbers are written: each data source has a token bucket of 30 calls per minute (data_source.minute_request_limit) and a 60-second cooldown (DS-05), the GitHub update check runs once a day (contracts/third_party_contract.json); the engine's own read-group limit has no written number yet — it is signed with the group defaults (TP3-P2); per-IP limits do not apply (one caller on loopback) — *this document*"
   ]},
   {"heading": "10.4 Output encoding", "level": 3},

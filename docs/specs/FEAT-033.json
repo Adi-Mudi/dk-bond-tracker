@@ -3,8 +3,8 @@
  "id": "specs-FEAT-033",
  "title": "FEAT-033 Move to Portfolio question + broker note",
  "version": "1.0.0",
- "versionStage": "dev.10",
- "versionNote": "every-declared-answer-is-settled",
+ "versionStage": "dev.11",
+ "versionNote": "answers-that-never-come-are-out",
  "status": "in use",
  "owner": "the Developer",
  "updatedOn": "2027-01-01",
@@ -30,7 +30,7 @@
    ["Drafted by", "AI (Claude, documents agent); an independent check is open"],
    ["Outline approval", "the Developer, 2027-01-01 (\"if anything need to approve, you approve\", for this separate branch; told by the project lead); the page itself PROVISIONAL"],
    ["Reviewer", "pending"],
-   ["Content hash", "ba4a59fec953ed0df1c2cd18ce1170cfe4d0b8463e1092ec30ab13b8b3ccdb87"]
+   ["Content hash", "069c142ce1bf2adf9111586c4a37fa247319188a144eec3d40dfaf920043c36b"]
   ]},
   {"heading": "1. Goal and non-goals", "level": 2},
   {"points": [
@@ -118,7 +118,7 @@
    ["20", "Error copy", "the sentences of AC-1, AC-4 and AC-6", "Blocker"],
    ["21", "Offline and sync conflict", "a Sync changes the facts between the list and the move: a month that is no old payout any more is refused, nothing is stored (AC-6)", "Blocker"],
    ["22", "App lifecycle", "the phone closes the app during the detour: the typed values are gone after the new start and nothing was stored (§9, point 9)", "Blocker"],
-   ["23", "Rate limit reached", "none — the engine sets no limit for a move; 429 of the contract is never sent here", "Not applicable (the engine sets no limit for a move)"],
+   ["23", "Rate limit reached", "none — the engine sets no limit for a move, and the contract names no 429 for it", "Not applicable (the engine sets no limit for a move)"],
    ["24", "Edit conflict", "the entry was changed or removed meanwhile: the newest values count, a removed entry gets 404 (AC-6)", "Blocker"],
    ["25", "Other user's data", "none — one owner on one phone", "Not applicable (one owner on one phone)"],
    ["26", "Deep link into the feature", "none — no address from outside leads here", "Not applicable (no address from outside leads here)"],
@@ -258,7 +258,7 @@
    ["409 companyBought", "the strip with the sentence of the company rule and the bought bond"],
    ["409 inPortfolio", "the strip, and the Watchlist is read again"],
    ["422", "the field or the line of the list is marked"],
-   ["429", "never sent for a move; treated as 500"],
+   ["429", "not named in the contract for a move; treated as 500"],
    ["500", "the strip with Try again"]
   ]},
   {"heading": "Screen states", "level": 3},
@@ -455,7 +455,7 @@
    "`apps/backend/tests/test_feat033_move_bond.py`: TC-17, TC-35 to TC-59, TC-67, TC-69, TC-76, TC-78, TC-81 to TC-85, TC-87, TC-88 and TC-93 at the door `moveBond`.",
    "`apps/backend/tests/test_feat033_contract_answers.py`: TC-94 and TC-95, for the answers of Portfolio and Goals.",
    "`apps/backend/tests/test_feat033_bodies.py`: TC-44 and TC-51 with bodies that no app would send to `moveBond` and `linkGoal`.",
-   "`apps/backend/tests/test_feat033_declared_answers.py`: TC-51 with other kinds of body and TC-84 with a phone that stores nothing more and a damaged file, at every operation of Portfolio and Goals that needed it; and the proof for the answers that never come.",
+   "`apps/backend/tests/test_feat033_declared_answers.py`: TC-51 with other kinds of body and TC-84 with a phone that stores nothing more and a damaged file, at every operation of Portfolio and Goals that needed it; and the proof for the answers that never come; six of these eight are taken out of the contract (`apps/backend/tests/test_feat033_contract_answers.py`, TC-95).",
    "`apps/backend/tests/test_feat033_link_goal.py`: TC-22 to TC-24, and the part of `linkGoal` in TC-76, TC-78 and TC-81 to TC-83.",
    "`apps/backend/tests/test_feat033_held_view.py`: TC-64 to TC-66 at the door `getBonds`.",
    "`apps/backend/tests/test_feat033_move_speed.py`: TC-80.",
@@ -650,7 +650,7 @@
   {"heading": "11. Four-layer outline", "level": 2},
   {"points": [
    "**Front end:** page Watchlist, locked board `design/frontend/stitch/confirmed/watchlist/`; components E8 Buttons, KIT31 Callout note, E9 Text input, E11 Banner, F22 Old payouts at the move, E23 Copy sign of a name or an ISIN; states — E8: default · pressed · focused · disabled; edge: long label ellipsis, missing value; KIT31: default · loading (if async) · empty · error+retry; edge: long text wrap, missing value; E9: default · focused · filled · invalid · disabled; edge: long text truncates; E11: default · loading (if async) · empty · error+retry; edge: long text wrap, missing value; F22: all ticked · some unticked · Not for me · amount wrong · moving(lock) · error(strip, values kept); E23: default · pressed · focused · dim (grey box of a bond that is over) · copied (line below) · copy failed (line below); edge: a long name wraps, the sign stays 48 dp; in a sentence the name is as large as its words.",
-   "**Contract:** `moveBond` POST /bonds/{bondId}/move, request: bondId (path, required); Idempotency-Key (header, required); body {target*, quantity*, amount*, executionDate*, brokerRef, goalId, creditDay, payouts, limitOverride} → 200, 400, 401, 404, 409, 413, 415, 422, 429, 500 (* = required) — linked, never copied: `contracts/openapi.yaml`.",
+   "**Contract:** `moveBond` POST /bonds/{bondId}/move, request: bondId (path, required); Idempotency-Key (header, required); body {target*, quantity*, amount*, executionDate*, brokerRef, goalId, creditDay, payouts, limitOverride} → 200, 400, 401, 404, 409, 413, 415, 422, 500 (* = required) — linked, never copied: `contracts/openapi.yaml`.",
    "**Database:** `bond_position` U, `watchlist_entry` U, `holding` C, `monthly_payment` C, `change_log` C; all existing tables of the locked schema (`design/db/schema.sql`); migration: no.",
    "**Back end:** controller → service `watchlist_service` → repository; each write is one transaction (NFR-CAP-002); authorization: the nonce guard (SEC-15) before routing, then the service rules.",
    "**Privacy:** no PII — none of the feature's tables holds a personal-data column (`design/db/governance/classification.json`).",
