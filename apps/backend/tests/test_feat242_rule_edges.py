@@ -3,6 +3,7 @@
 import datetime as dt
 import importlib.util
 import time
+import tomllib
 from dataclasses import replace
 from pathlib import Path
 
@@ -27,6 +28,17 @@ def in_india(monkeypatch):
     yield
     monkeypatch.undo()
     time.tzset()
+
+
+def test_FEAT242_XC28_TC115_every_file_that_a_test_reads_is_copied(monkeypatch, tmp_path):
+    """One file was missing in the copy, so no run with planted changes could start."""
+    monkeypatch.setattr(strength, "WORK", tmp_path / "strength")
+    strength.prepare(strength.RULES, [])
+    copied = tomllib.loads((tmp_path / "strength/from/pyproject.toml").read_text(encoding="utf-8"))["tool"]["mutmut"]
+    beside = {one.name for one in (ROOT / "apps/backend").iterdir() if one.is_file()}
+    tests = "".join(one.read_text(encoding="utf-8") for one in (ROOT / "apps/backend/tests").glob("*.py"))
+    read = {name for name in beside if f'"apps/backend/{name}"' in tests}
+    assert "requirements-android.lock" in read <= {one.removeprefix("backend/") for one in copied["also_copy"]}
 
 
 @pytest.mark.parametrize(("killed", "timeout", "percent"), [(70, 0, 70), (60, 10, 70), (100, 0, 100)])
