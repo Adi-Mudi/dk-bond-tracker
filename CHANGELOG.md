@@ -4,6 +4,12 @@ All notable changes to this project are documented in this file. The format is b
 
 ## [Unreleased]
 
+## [3.3.1] - 2027-01-01 — 3.3.1+625-the-version-robot-has-no
+
+### Changed
+
+- source: #625 the version robot has no special right on feat (f2764793d)
+
 ## [3.3.0] - 2027-01-01 — 3.3.0+584-the-real-app-is
 
 ### Changed
