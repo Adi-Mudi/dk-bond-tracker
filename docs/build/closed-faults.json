@@ -2,12 +2,12 @@
  "id": "closed-faults",
  "title": "Old faults: which repair closed each, and which test proves it",
  "version": "0.2.0",
- "versionStage": "dev.1",
- "versionNote": "tests-of-eight-old-faults",
+ "versionStage": "dev.2",
+ "versionNote": "tests-of-nine-old-faults",
  "status": "in use",
  "owner": "Claude (tech lead)",
  "updatedOn": "2027-01-01",
- "rule": "The faults that were closed before the rule of 2026-12-30 (config/scripts/check_change.py, issue 562 and later), and issue 521. Only what Git proves stands here. config/scripts/check_closed_faults.py asks Git for each commit and test; with --github it asks GitHub whether a closed fault is missing here or does not name its repair. A fault without a test or without a pull request is an open place and says why. A test of another commit than the repair is a later one; the note says so. HEAD in the place of a commit means the newest commit: the test came with this record and still stands there.",
+ "rule": "The faults that were closed before the rule of 2026-12-30 (config/scripts/check_change.py, issue 562 and later), and issue 521. Only what Git proves stands here. config/scripts/check_closed_faults.py asks Git for each commit and test; with --github it asks GitHub whether a closed fault is missing here or does not name its repair. A fault without a test or without a pull request is an open place and says why. A test of another commit than the repair is a later one; the note says so.",
  "faults": [
   {
    "issue": 1,
@@ -16,8 +16,11 @@
     "commit": "402be97564",
     "pull": 13
    },
-   "test": null,
-   "note": "It has no test, because the fault cannot be shown again: the finished build was never in Git (product/ is ignored), and pull request 13 only added a comparison of the build with the source to the build script. The script before it would build the product afresh. The old web app is gone."
+   "test": {
+    "file": "aaebe78b0c:tests/integration/test_old_faults.py",
+    "name": "test_task_1_a_build_that_is_older_than_the_source_is_named"
+   },
+   "note": "A later test, written 2027-01-01. The finished build was never in Git (product/ is ignored), and pull request 13 changed only the build script. The test makes an old build again from files of Git: the script before the repair says nothing about it, the script after it names the file. The zip beside the build is not compared. The old web app is gone."
   },
   {
    "issue": 2,
@@ -27,7 +30,7 @@
     "pull": 16
    },
    "test": {
-    "file": "HEAD:tests/integration/test_old_faults.py",
+    "file": "aaebe78b0c:tests/integration/test_old_faults.py",
     "name": "test_task_2_the_button_on_the_share_page_can_be_read"
    },
    "note": "A later test, written 2027-01-01. It reads the old files from Git before and after the repair, so it proves the old repair only; the old web app is gone."
@@ -40,7 +43,7 @@
     "pull": 17
    },
    "test": {
-    "file": "HEAD:tests/integration/test_old_faults.py",
+    "file": "aaebe78b0c:tests/integration/test_old_faults.py",
     "name": "test_task_3_placeholders_and_native_fields_follow_the_dark_theme"
    },
    "note": "A later test, written 2027-01-01. It reads the old files from Git before and after the repair, so it proves the old repair only; the old web app is gone."
@@ -66,10 +69,10 @@
     "pull": 20
    },
    "test": {
-    "file": "HEAD:tests/integration/test_old_faults.py",
+    "file": "aaebe78b0c:tests/integration/test_old_faults.py",
     "name": "test_task_5_the_words_on_chips_and_labels_can_be_read"
    },
-   "note": "A later test, written 2027-01-01. It reads the old files from Git before and after the repair, so it proves the old repair only; the old web app is gone. For the half transparent chip it measures 3.26:1 and 4.39:1, where the task says 3.27:1 and 4.42:1; all are below 4.5:1."
+   "note": "A later test, written 2027-01-01. It reads the old files from Git before and after the repair, so it proves the old repair only; the old web app is gone. For the half transparent chip it measures 3.26:1 and 4.39:1, where the task says 3.27:1 and 4.42:1; all are below 4.5:1. Not repaired: the On-going colours that a comment of the task names, light theme, 3.15:1. They stayed so until the old app was taken away (commit 34df2c60a2, pull request 341); the test test_task_5_the_on_going_colours_were_never_repaired shows it."
   },
   {
    "issue": 6,
@@ -79,7 +82,7 @@
     "pull": 21
    },
    "test": {
-    "file": "HEAD:tests/integration/test_old_faults.py",
+    "file": "aaebe78b0c:tests/integration/test_old_faults.py",
     "name": "test_task_6_the_drawer_table_has_the_border_of_the_theme"
    },
    "note": "A later test, written 2027-01-01. It reads the old files from Git before and after the repair, so it proves the old repair only; the old web app is gone."
@@ -92,10 +95,10 @@
     "pull": 22
    },
    "test": {
-    "file": "HEAD:tests/integration/test_old_faults.py",
+    "file": "aaebe78b0c:tests/integration/test_old_faults.py",
     "name": "test_task_7_a_ticked_box_has_the_accent_of_the_theme"
    },
-   "note": "A later test, written 2027-01-01. It reads the old files from Git before and after the repair, so it proves the old repair only; the old web app is gone."
+   "note": "A later test, written 2027-01-01. It reads the old files from Git before and after the repair, so it proves the old repair only; the old web app is gone. It looks at the two places that the task names. Two others had no accent colour yet: the box in the payout editor got it with commit 886412f176, the two round buttons of the share page with commit 95e736ce95, pull request 312."
   },
   {
    "issue": 8,
@@ -105,7 +108,7 @@
     "pull": 23
    },
    "test": {
-    "file": "HEAD:tests/integration/test_old_faults.py",
+    "file": "aaebe78b0c:tests/integration/test_old_faults.py",
     "name": "test_task_8_the_payout_grid_can_be_read_and_its_legend_is_true"
    },
    "note": "A later test, written 2027-01-01. It reads the old files from Git before and after the repair, so it proves the old repair only; the old web app is gone."
@@ -118,7 +121,7 @@
     "pull": 18
    },
    "test": {
-    "file": "HEAD:tests/integration/test_old_faults.py",
+    "file": "aaebe78b0c:tests/integration/test_old_faults.py",
     "name": "test_task_9_links_have_a_colour_of_the_theme"
    },
    "note": "A later test, written 2027-01-01. It reads the old files from Git before and after the repair, so it proves the old repair only; the old web app is gone. The contrast of the task is the one of the link colours of the HTML standard; after pull request 17 a browser could already take a lighter blue of its own."
@@ -248,7 +251,7 @@
     "pull": 210
    },
    "test": {
-    "file": "HEAD:tests/integration/test_old_faults.py",
+    "file": "aaebe78b0c:tests/integration/test_old_faults.py",
     "name": "test_task_209_the_about_page_names_the_developer_once"
    },
    "note": "A later test, written 2027-01-01. It reads the old files from Git before and after the repair, so it proves the old repair only; the old web app is gone."
