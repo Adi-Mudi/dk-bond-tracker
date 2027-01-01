@@ -45,6 +45,14 @@ Future<void> openTab(WidgetTester tester, String name) async {
   await rest(tester);
 }
 
+/// Closes the keyboard. While it is open the bottom menu is hidden
+/// (FEAT-009 XC-24), so nobody can leave the page by the menu.
+Future<void> closeKeyboard(WidgetTester tester) async {
+  FocusManager.instance.primaryFocus?.unfocus();
+  await until(tester, find.text('Watchlist'));
+  await rest(tester);
+}
+
 Future<void> choose(WidgetTester tester, String label, String value) async {
   await tapOn(tester, named(label));
   final list = find.byType(ListView).last;
@@ -238,16 +246,22 @@ void portfolioAndGoals() {
   });
 }
 
+/// Types a name into the form of a goal, and looks at a bond without a save.
+Future<void> typeAndLeave(WidgetTester tester) async {
+  await openWatchlist(tester);
+  await openTab(tester, 'Goals');
+  await tapText(tester, 'FORM (0)');
+  await type(tester, typing('Goal name'), neverSaved);
+  await closeKeyboard(tester);
+  await openBought(tester, boughtBond);
+  await openTab(tester, 'Goals');
+  expect(textIn(tester, typing('Goal name')), neverSaved);
+}
+
 /// Part 9: Android ends the app in the background while a form is open.
 void killedByAndroid() {
   testWidgets('FEAT060 TC46 Android ends the app', (tester) async {
-    await openWatchlist(tester);
-    await openTab(tester, 'Goals');
-    await tapText(tester, 'FORM (0)');
-    await type(tester, typing('Goal name'), neverSaved);
-    await openBought(tester, boughtBond);
-    await openTab(tester, 'Goals');
-    expect(textIn(tester, typing('Goal name')), neverSaved);
+    await typeAndLeave(tester);
     debugPrint('JOURNEYS: the app is closed now');
     await Future<void>.delayed(const Duration(minutes: 3));
     fail('the app is still open');

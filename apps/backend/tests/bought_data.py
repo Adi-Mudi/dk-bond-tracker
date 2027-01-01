@@ -31,11 +31,10 @@ def add_row(conn: sqlite3.Connection, table: str, values: dict[str, Any]) -> Non
     conn.execute(f"INSERT INTO {table} ({names}) VALUES ({signs})", [*values.values()])  # noqa: S608 - our own names
 
 
-def copied(conn: sqlite3.Connection, table: str, where: str, value: str, **changed: Any) -> str:
-    """A new row like another one; its number. A column that the database works out is not among the names."""
-    names = tables(conn)[table]
-    found = conn.execute(f"SELECT {', '.join(names)} FROM {table} WHERE {where} = ?", (value,))  # noqa: S608
-    row = dict(zip(names, found.fetchone(), strict=True)) | changed
+def copied(conn: sqlite3.Connection, table: str, found: sqlite3.Cursor, **changed: Any) -> str:
+    """A new row like the found one; its number. A column that the database works out itself is left to it."""
+    row = dict(zip([one[0] for one in found.description], found.fetchone(), strict=True))
+    row = {name: value for name, value in row.items() if name in tables(conn)[table]} | changed
     add_row(conn, table, row)
     return str(row["id"])
 
@@ -74,26 +73,12 @@ def add(file: Path, today: dt.date) -> None:
         )
         key = "K" * 26
         add_row(conn, "issuer_company", {"id": key, "issuer_code": ISIN[3:7], "company_name": COMPANY})
-        new = copied(
-            conn,
-            "bond_instrument",
-            "id",
-            bond,
-            id="B" * 26,
-            isin=ISIN,
-            issuer_company_id=key,
-            bond_name=f"{COMPANY} 10.04 BD",
-        )
-        position = copied(
-            conn,
-            "bond_position",
-            "bond_instrument_id",
-            bond,
-            id="P" * 26,
-            bond_instrument_id=new,
-            goal_id=goal,
-            own_values=None,
-        )
+        like = conn.execute("SELECT * FROM bond_instrument WHERE id = ?", (bond,))
+        names = {"isin": ISIN, "issuer_company_id": key, "bond_name": f"{COMPANY} 10.04 BD"}
+        new = copied(conn, "bond_instrument", like, id="B" * 26, **names)
+        like = conn.execute("SELECT * FROM bond_position WHERE bond_instrument_id = ?", (bond,))
+        ours = {"bond_instrument_id": new, "goal_id": goal, "own_values": None}
+        position = copied(conn, "bond_position", like, id="P" * 26, **ours)
         add_row(conn, "watchlist_entry", {"bond_position_id": position})
         holding = {"bond_position_id": position, "broker_ref": "Zerodha", "purchase_on": str(start)}
         add_row(conn, "holding", holding | {"quantity": 1, "invested_minor": INVESTED})

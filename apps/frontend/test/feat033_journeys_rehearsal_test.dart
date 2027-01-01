@@ -34,6 +34,20 @@ void main() {
   late Future<void> Function() killEngine;
   Future<String>? started;
 
+  // As on a phone, the keyboard takes its space while a text is typed.
+  TestWidgetsFlutterBinding.instance.addPersistentFrameCallback((_) {
+    final view = TestWidgetsFlutterBinding.instance.platformDispatcher.views
+        .whereType<TestFlutterView>()
+        .first;
+    final keys = TestWidgetsFlutterBinding.instance.testTextInput;
+    final isOpen = keys.isRegistered && keys.isVisible;
+    final space = isOpen ? 300.0 : 0.0;
+    if (view.viewInsets.bottom != space) {
+      Future.microtask(() => view.viewInsets = FakeViewPadding(bottom: space))
+          .ignore();
+    }
+  });
+
   setUpAll(() async {
     await loadFonts();
     final packed = Process.runSync(_python, [
@@ -121,6 +135,12 @@ void main() {
   });
 
   own.portfolioAndGoals();
+
+  testWidgets('FEAT060 TC46 a typed name stays while the app is open', (
+    tester,
+  ) async {
+    await own.typeAndLeave(tester);
+  });
 
   testWidgets('FEAT060 TC46 the engine is killed without a warning', (
     tester,
