@@ -1,3 +1,4 @@
+// traces: FEAT-088
 // The eye of the top bar: its choice is read at the start and stored at each
 // tap, so that it is there after a new start.
 import 'dart:async';
