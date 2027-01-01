@@ -3,10 +3,10 @@
  "kind": "screen_text_proposal",
  "title": "Screen texts — proposal for the Developer (FE-S-13, FE-S-14)",
  "version": "0.1.5",
- "versionStage": "dev.3",
- "versionNote": "owner-without-a-false-signature",
+ "versionStage": "dev.4",
+ "versionNote": "portfolio-and-goals-page",
  "owner": "Claude (tech lead)",
- "updatedOn": "2026-12-31",
+ "updatedOn": "2027-01-01",
  "date": "2026-12-18",
  "status": "proposal; nothing is changed on the locked screens. After a yes the app is built with the right column.",
  "style": "app_essentials.html section 9 is the writing guide (voice, buttons, errors, forms, formats). This file only adds what it asks for: the word list and one message per error code. Values in a message are named places such as {date}; a message is always one whole sentence, never joined from pieces, and counts have their own singular and plural text.",
@@ -246,9 +246,9 @@
    "not": "Position, Held entry"
   },
   {
-   "use": "On-going · Maturing · Matured · Settled · Delayed · Danger",
+   "use": "Danger · Maturing · On-going · Matured",
    "for": "the state of a holding (DBC-29)",
-   "not": "Active, Accruing, Redeemed"
+   "not": "Active, Accruing, Redeemed, Settled, Delayed"
   },
   {
    "use": "Payout",
@@ -256,9 +256,9 @@
    "not": "Cashflow line, ECS credit (\"Coupon\" is only the interest rate, in percent)"
   },
   {
-   "use": "Due · Scheduled · Current · Paid",
+   "use": "Due · Scheduled · Paid · Not for me · No payout; Latest for the newest saved payment",
    "for": "the state of one payout",
-   "not": "Sched, Recd"
+   "not": "Sched, Recd, Current"
   },
   {
    "use": "TDS",
@@ -286,14 +286,24 @@
    "not": "Store, Confirm"
   },
   {
-   "use": "Goal · Saved so far",
+   "use": "Goal · Saved so far · On Track · Due Soon · Behind · Completed · Archived",
    "for": "a savings goal and what it earned",
-   "not": "Milestone, Mapped yield"
+   "not": "Milestone, Mapped yield, Achieved"
   },
   {
    "use": "Fetch",
    "for": "look up one ISIN on Add Bond and Search",
    "not": "Query"
+  },
+  {
+   "use": "Still to get back",
+   "for": "invested minus received, never below 0",
+   "not": "Remaining"
+  },
+  {
+   "use": "Try again · Dismiss",
+   "for": "the two answers of a red strip after a failure",
+   "not": "Retry"
   }
  ],
  "error_messages": [
@@ -347,7 +357,7 @@
   },
   {
    "code": "companyLimitExceeded",
-   "when": "too much money in one company",
+   "when": "too much money in one company; the Move form does not take such an amount, so this shows only when the engine refuses it",
    "message": "This is above your limit for one company (₹ 1,00,000 plus ₹ 5,000). Enter a smaller amount.",
    "button": "Change amount"
   },
@@ -422,6 +432,108 @@
    "when": "NSE did not answer in a Sync; the other facts are new (FE-D-53)",
    "message": "NSE did not answer. Liquidity is from {date}. Tap Sync again later.",
    "button": "Report (COMING SOON, no function)"
+  },
+  {
+   "code": "Move, field",
+   "when": "the purchase date is after today",
+   "message": "Purchase Date: this day is in the future.",
+   "button": "none, the field is marked"
+  },
+  {
+   "code": "Move, field",
+   "when": "the purchase date is on or after the end date",
+   "message": "Purchase Date: the bond ended on {date}.",
+   "button": "none, the field is marked"
+  },
+  {
+   "code": "Move, field",
+   "when": "more than the maximum is typed",
+   "message": "Maximum ₹ 1,05,000 for one company. You cannot enter more.",
+   "button": "none, the sign is not taken"
+  },
+  {
+   "code": "Move, field",
+   "when": "the quantity is no whole number, or not 1 to 1,00,00,000",
+   "message": "Quantity: enter a whole number, for example 200. / Quantity: enter 1 to 1,00,00,000 units.",
+   "button": "none, the field is marked"
+  },
+  {
+   "code": "Move, field",
+   "when": "the broker reference is too long",
+   "message": "Demat / Broker Ref: use at most 60 characters.",
+   "button": "none, the field is marked"
+  },
+  {
+   "code": "Move, field",
+   "when": "the credit day is not 1 to 31",
+   "message": "Enter a day from 1 to 31.",
+   "button": "none, the field is marked"
+  },
+  {
+   "code": "amount, field",
+   "when": "the amount is not a number, 0, or has more than 2 decimals",
+   "message": "Amount: use only numbers and a point, for example 2,00,000. / Amount: enter more than 0. / Amount: use at most 2 decimals, for example 1,500.50.",
+   "button": "none, the field is marked"
+  },
+  {
+   "code": "needed box",
+   "when": "a needed box is empty or wrong when the owner saves",
+   "message": "{n} details still needed, {m} to correct",
+   "button": "the name of each box, it leads there"
+  },
+  {
+   "code": "Move, failure",
+   "when": "the move is not saved",
+   "message": "Could not move the bond. Your typed values are still here. Nothing was cleared.",
+   "button": "Try again · Dismiss"
+  },
+  {
+   "code": "Move, goal",
+   "when": "the chosen goal is no longer open",
+   "message": "{goal} is finished or archived. Choose another goal, or leave it empty.",
+   "button": "none"
+  },
+  {
+   "code": "payment, field",
+   "when": "the credit date or the exit date is after today, or before the purchase",
+   "message": "Credit Date: this day is in the future. / Credit Date: enter {date}, the day of your purchase, or a later day.",
+   "button": "none, the field is marked"
+  },
+  {
+   "code": "payment, amount",
+   "when": "more than the principal",
+   "message": "This is more than the principal of this bond, {amount}. Check the amount or choose another payment type.",
+   "button": "none"
+  },
+  {
+   "code": "payment, amount",
+   "when": "Interest + Principal without principal",
+   "message": "There is no principal in this amount, only the interest. Choose \"Interest after TDS\" or \"Gross interest\".",
+   "button": "none"
+  },
+  {
+   "code": "payment, failure",
+   "when": "the payment is not saved",
+   "message": "Could not save the payment. Your typed values are still here. Nothing was cleared.",
+   "button": "Try again · Dismiss"
+  },
+  {
+   "code": "goal, field",
+   "when": "the end month is not after the start month",
+   "message": "End date: choose a month after the start date.",
+   "button": "none, the field is marked"
+  },
+  {
+   "code": "goal, failure",
+   "when": "the goal is not saved",
+   "message": "Could not save the goal. Your typed values are still here. Nothing was cleared.",
+   "button": "Try again · Dismiss"
+  },
+  {
+   "code": "page, failure",
+   "when": "Portfolio, a bond, Goals or a goal cannot be read",
+   "message": "Could not load your portfolio. Your bonds are safe on this phone. / Could not load this bond / Could not load your goals. Your goals are safe on this phone. / Could not load this goal",
+   "button": "Try again"
   }
  ],
  "questions": [
@@ -432,8 +544,70 @@
   },
   {
    "when": "before moving a bond (FE-S-15)",
-   "text": "Move {bond} to your portfolio? Quantity, amount and date cannot be changed later.",
+   "text": "Move {bond} to Portfolio? It cannot be changed later.",
    "buttons": "Move to Portfolio · Go back"
+  },
+  {
+   "when": "at the move, with payouts between the purchase and today",
+   "text": "Did you get these payouts? You bought this bond on {date}. Since then it should have paid {n} times. … It cannot be changed later.",
+   "buttons": "Move with {n} payouts, or Move, add payouts later · Go back"
+  },
+  {
+   "when": "before \"Not for me\"",
+   "text": "Not for me: payout of {month}? The seller got this payout. It counts as ₹ 0 for you. It cannot be changed later.",
+   "buttons": "Save as Not for me · Go back"
+  },
+  {
+   "when": "before linking a bond to a goal in the Portfolio",
+   "text": "Link {bond} to {goal}? It cannot be changed later.",
+   "buttons": "Link to goal · Go back"
   }
- ]
+ ],
+ "answers": [
+  {
+   "when": "a bond was moved",
+   "text": "Moved to Portfolio"
+  },
+  {
+   "when": "a payment was saved",
+   "text": "Payment saved"
+  },
+  {
+   "when": "\"Not for me\" was saved",
+   "text": "Saved: Not for me"
+  },
+  {
+   "when": "a bond was linked",
+   "text": "Linked to goal"
+  },
+  {
+   "when": "a goal was saved",
+   "text": "Goal saved"
+  },
+  {
+   "when": "a goal was saved on the way from Move",
+   "text": "Goal saved and chosen for your move"
+  },
+  {
+   "when": "a goal was changed",
+   "text": "Goal changed"
+  },
+  {
+   "when": "a goal was archived",
+   "text": "Goal archived (Undo, 10 seconds)"
+  },
+  {
+   "when": "the archive was undone",
+   "text": "Goal is back"
+  },
+  {
+   "when": "a copy sign was tapped",
+   "text": "✓ ISIN copied / ✓ Company name and ISIN copied / Could not copy. Please try again."
+  },
+  {
+   "when": "Sort was tapped",
+   "text": "Sort: coming soon"
+  }
+ ],
+ "all_other_texts": "Move to Portfolio, Portfolio, Payout Details, the bond page, Edit Payment and Goals: word for word from portfolio_goals_final_page.html (FE-D-55)"
 }
