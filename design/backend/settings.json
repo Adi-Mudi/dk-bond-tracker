@@ -1,8 +1,8 @@
 {
  "id": "backend-settings",
  "kind": "settings_list",
- "version": "0.1.4",
- "versionNote": "requests-asks-the-websites",
+ "version": "0.1.5",
+ "versionNote": "pack-limit-listed",
  "title": "Backend settings",
  "status": "in use",
  "owner": "Claude (tech lead)",
@@ -178,6 +178,21 @@
    ],
    "source": "config.py constant",
    "meaning": "longest body of a request, from shared/config/engine-settings.json · same in debug and release"
+  },
+  {
+   "name": "PACK_ABOVE",
+   "type": "whole number",
+   "unit": "bytes",
+   "range": "always 8192",
+   "default": 8192,
+   "required": false,
+   "secret": false,
+   "owner": "back end",
+   "read_by": [
+    "engine"
+   ],
+   "source": "config.py constant",
+   "meaning": "an answer above this size is packed with gzip when the app asks for it (ADR-0070), from shared/config/engine-settings.json · same in debug and release"
   },
   {
    "name": "WEBSITES",

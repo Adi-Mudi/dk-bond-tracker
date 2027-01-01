@@ -5,6 +5,7 @@ import io
 import logging
 import ssl
 import sys
+import zlib
 from collections.abc import Callable, Iterable
 from concurrent.futures import ThreadPoolExecutor
 from http import HTTPStatus
@@ -160,6 +161,11 @@ class Asked(HTTPMessageDelegate):
         headers = HTTPHeaders()
         for name, value in said.headers:
             headers.add(name, value)
+        if len(said.body) > self.server.how.pack_above and self.start.method != "HEAD":
+            headers["Vary"] = "Accept-Encoding"
+            if "gzip" in self.headers.get("Accept-Encoding", ""):
+                headers["Content-Encoding"] = "gzip"
+                said = said._replace(body=packed(said.body))
         if said.status not in WITHOUT_BODY and self.start.method != "HEAD":  # HEAD keeps the length of the real answer
             headers["Content-Length"] = str(len(said.body))
         if self.server.how.name:
@@ -201,6 +207,15 @@ class Asked(HTTPMessageDelegate):
             elif "_" not in name and key not in SETTLED:  # X_DKBT_Nonce is not X-DKBT-Nonce
                 said[f"HTTP_{key}"] = value
         return said
+
+
+def packed(body: bytes) -> bytes:
+    """gzip (RFC 1952) at its quickest step: half a millisecond for 134 KB.
+
+    Dart reads an encrypted answer in pieces of 8 KB, each a way to another thread and back: 134 KB took 0.1 s.
+    """
+    pack = zlib.compressobj(level=1, wbits=16 + zlib.MAX_WBITS)
+    return pack.compress(body) + pack.flush()
 
 
 def is_more(told: str, most: int) -> bool:

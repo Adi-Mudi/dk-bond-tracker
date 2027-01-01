@@ -4,6 +4,31 @@ All notable changes to this project are documented in this file. The format is b
 
 ## [Unreleased]
 
+## [3.4.3] - 2027-01-01 — 3.4.3+664-feat-009-nine-old-faults
+
+### Changed
+
+- records: #664 FEAT-009 nine old faults name their test by commit (5eaff754e)
+- records: #664 FEAT-009 nine old faults have a test (aaebe78b0)
+- records: #664 FEAT-009 eight old faults have a test (326c95400)
+
+## [3.4.2] - 2027-01-01 — 3.4.2+661-feat-009-the-comparison-has
+
+### Changed
+
+- release: #661 FEAT-009 the comparison has a fixed form (24871531a)
+
+## [3.4.1] - 2027-01-01 — 3.4.1+607-feat-118-questions-that-read
+
+### Changed
+
+- engine: #607 FEAT-118 the limit for packing is listed (8a19d1aae)
+
+### Fixed
+
+- app: #607 FEAT-118 questions that read share a line (e3f481d8f)
+- engine: #607 FEAT-118 long answers reach the app in one piece (f9023d891)
+
 ## [3.4.0] - 2027-01-01 — 3.4.0+605-feat-118-https-inside
 
 ### Changed

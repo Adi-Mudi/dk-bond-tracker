@@ -2,10 +2,10 @@
  "id": "dk-bond-tracker-nfr-design",
  "kind": "nfr_design",
  "title": "Non-functional design — DK Bond Tracker",
- "version": "0.8.11",
- "versionNote": "okay-of-the-first-batch",
+ "version": "0.8.12",
+ "versionNote": "long-answers-are-packed",
  "owner": "Claude (tech lead)",
- "updatedOn": "2026-12-31",
+ "updatedOn": "2027-01-01",
  "date": "2026-12-17",
  "author": "PM (Claude)",
  "status": "draft — PROVISIONAL (Developer approval at the final sign-off)",
@@ -1112,7 +1112,7 @@
   },
   "resources": {
    "cpu_memory": "engine peak RSS ≤ 150 MB at the NFR-CAP-001 volume, memory_high warning above 300 MB in a day (design/backend/runtime-config/runtime-detail.json S10-L2-4.4); no CPU % target on a phone — the frame stall target (NFR-CAP-003) and screen times stand for it.",
-   "payload_network": "responses ≈ 150 KB largest, requests per screen ≤ 3 at once (api-detail chattiness), JSON only on loopback (no compression needed); outbound pages capped at 2 MB / 25 MB with gzip / br decoded (integration S8-L2-3.13).",
+   "payload_network": "responses ≈ 150 KB largest, requests per screen ≤ 3 at once (api-detail chattiness), JSON only on loopback, packed with gzip above 8 KB (ADR-0070); outbound pages capped at 2 MB / 25 MB with gzip / br decoded (integration S8-L2-3.13).",
    "mobile": "background work: no WorkManager job and no foreground service in v1 — jobs run while the app process is alive (ADR-BE-0008), so no wake locks; battery: no background polling. APK download-size budget 60 MB (app_size_budget). Not set yet: a whole-app memory budget (engine 150 MB is set) — HO-NFR-05.",
    "energy": "not applicable as a measured target: one user, short sessions, no server; battery behaviour covered by \"no background work\" above.",
    "cost": "not applicable: no infrastructure cost (no server, no paid service; budget zero)."

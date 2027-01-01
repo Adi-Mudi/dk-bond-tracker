@@ -1,8 +1,8 @@
 {
  "id": "ADR-0068",
  "title": "App and engine speak HTTPS inside the phone",
- "version": "0.1.0",
- "versionNote": "https-in-the-contract",
+ "version": "0.2.0",
+ "versionNote": "reads-share-a-line",
  "owner": "Claude (tech lead)",
  "updatedOn": "2027-01-01",
  "format": "MADR 4.0 fields in JSON",
@@ -40,7 +40,7 @@
    "plain HTTP is no longer allowed anywhere in the app"
   ],
   "bad": [
-   "each question makes a new TLS line, because the app keeps none open; the time on the phone is not measured yet (limits: 0.1 s for the start, 0.02 s for a question)",
+   "each new TLS line and each long answer costs time; ADR-0070 brings it down. The time on the phone is not measured yet (limits: 0.1 s for the start, 0.02 s for a question)",
    "the way back from the Google sign-in needs its own decision, because a browser does not trust our certificate; it is not built yet",
    "a computer needs openssl for `make run` and the tests"
   ]
