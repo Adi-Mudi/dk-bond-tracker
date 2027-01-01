@@ -447,7 +447,7 @@ def openapi_ops():
     return out
 PAGE = {"about": "About", "alert": "Alerts", "bond-master": "Watchlist add form / Bond detail facts", "bond": "Watchlist · Portfolio · Dashboard cards",
         "dashboard-summary": "Dashboard", "goal-detail": "Goal detail", "goal": "Goals", "lookup": "Watchlist add form (ISIN lookup)",
-        "payment": "Portfolio payment sheet / mini-ledger", "portfolio-matrix": "Portfolio cashflow matrix", "prefs": "Settings", "backup": "Settings", "backup-list": "First start", "backup-result": "Settings", "restore-result": "First start", "extra-lock-check": "Settings",
+        "payment": "Portfolio payment sheet / mini-ledger", "portfolio-matrix": "Portfolio cashflow matrix", "planned-payouts": "Move to Portfolio form", "prefs": "Settings", "backup": "Settings", "backup-list": "First start", "backup-result": "Settings", "restore-result": "First start", "extra-lock-check": "Settings",
         "search-result": "Search results", "sync-result": "App frame sync control"}
 
 def resolve(schema_dir, prop):
@@ -547,6 +547,8 @@ OP_FIELDS = {
  ("moveBond", "executionDate"): ("stored", "holding.purchase_on", ""), ("moveBond", "brokerRef"): ("stored", "holding.broker_ref", ""),
  ("moveBond", "limitOverride"): ("stored", "bond_position.limit_override_minor", "DBC-07: company-limit override; the version 1 app never sends it (OD-1)"),
  ("moveBond", "goalId"): ("stored", "bond_position.goal_id", "fill-once"), ("moveBond", "creditDay"): ("stored", "holding.credit_day", ""),
+ ("moveBond", "payouts"): ("stored", "monthly_payment.payout_month", "one saved payment for each payout of the list (FEAT-033)"),
+ ("linkGoal", "goalId"): ("stored", "bond_position.goal_id", "fill-once"),
  ("setWatchSort", "sort"): ("stored", "app_settings.watchlist_sort", "FEAT-045 (CR-045)"),
  ("setListingStatus", "listingStatus"): ("not-stored", "refused: official fact, read-only (DBC-28, L5 C1)", ""),
  ("applyLookup", "isin"): ("stored", "bond_instrument.isin", ""), ("autoFetchConsent", "consent"): ("stored", "app_settings.is_auto_fetch_on", "coming soon"),

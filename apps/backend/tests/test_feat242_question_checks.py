@@ -38,7 +38,7 @@ TEXTS = (
 NUMBERS = (0, 1, -1, 31, 32, 99, 100, 101, 200, 201, 1000, 1001, 10**17, 0.0, 0.5, 100.0, 100.5, True, False, None)
 SIMPLE = (*TEXTS, *NUMBERS, [], ["INR"], {}, {"amountMinor": 1})
 PARTS = {(name, part): rules for name, parts in contract.operations().items() for part, rules in parts.items()}
-KINDS = sorted({*contract.BREAKS, "properties", "required"})
+KINDS = sorted({*contract.BREAKS, "items", "properties", "required"})
 
 
 def exact(rules):
@@ -87,6 +87,10 @@ def values_of(rules):
             yield {key: value for key, value in good.items() if key != name}
             for value in values_of(one):
                 yield good | {name: value}
+    if "items" in rules:
+        good = right(rules["items"])
+        yield from ([good], [good, 1], [good] * rules["maxItems"], [good] * (rules["maxItems"] + 1))
+        yield from ([good, value] for value in values_of(rules["items"]))
 
 
 def mixed(rules, chance):
@@ -143,6 +147,8 @@ def without(rules, kind):
         kept["properties"] = {name: without(one, kind) for name, one in kept["properties"].items()}
     if "oneOf" in kept:
         kept["oneOf"] = [without(one, kind) for one in kept["oneOf"]]
+    if "items" in kept:
+        kept["items"] = without(kept["items"], kind)
     return kept
 
 
@@ -162,8 +168,8 @@ UNKNOWN = {
     "in a value": ({"properties": {"a": MULTIPLE}}, {"a": 25}),
     "in an object in an object": ({"properties": {"a": {"properties": {"b": MULTIPLE}}}}, {"a": {"b": 25}}),
     "in one of": ({"properties": {"a": {"oneOf": [MULTIPLE, {"type": "null"}]}}}, {"a": 25}),
-    "a list": ({"properties": {"a": {"type": "array", "items": TEXT}}}, {"a": [1]}),
-    "a list or nothing": ({"properties": {"a": {"type": ["array", "null"]}}}, {"a": 1}),
+    "in a list": ({"properties": {"a": {"type": "array", "items": MULTIPLE}}}, {"a": [25]}),
+    "a list with every value once": ({"properties": {"a": {"uniqueItems": True}}}, {"a": [1, 1]}),
     "a number as word": ({"properties": {"a": {"enum": [1, "1"]}}}, {"a": True}),
     "a number as fixed value": ({"properties": {"a": {"const": 1}}}, {"a": True}),
     "a rule for other names": ({"additionalProperties": TEXT}, {"a": 1}),
@@ -272,6 +278,7 @@ OR_NOTHING = {"oneOf": [MONEY, {"type": "null"}]}
 OVERLAP = {"oneOf": [{"type": "string", "maxLength": 3}, {"type": ["string", "null"], "minLength": 2}]}
 INSIDE = {"type": "object", "properties": {"price": MONEY, "note": {"type": ["string", "null"], "maxLength": 2}}}
 FIT = {"amountMinor": 1, "currency": "INR"}
+LIST = {"type": "array", "maxItems": 2, "items": MONEY}
 SIX_KINDS = {
     "one of: the first": (OR_NOTHING, FIT, []),
     "one of: the second": (OR_NOTHING, None, []),
@@ -310,6 +317,15 @@ SIX_KINDS = {
     "at least one field: none": ({"type": "object", "minProperties": 1}, {}, [("", "minProperties")]),
     "at least one field: one": ({"type": "object", "minProperties": 1}, {"a": None}, []),
     "at least one field: no object": ({"type": "object", "minProperties": 1}, [], [("", "type")]),
+    "a list: right": (LIST, [FIT, FIT], []),
+    "a list: empty": (LIST, [], []),
+    "a list: no list": (LIST, FIT, [("", "type")]),
+    "a list: one too many": (LIST, [FIT] * 3, [("", "maxItems")]),
+    "a list: the place of a fault": (
+        LIST,
+        [FIT, {"amountMinor": -1}],
+        [("/1", "required"), ("/1/amountMinor", "minimum")],
+    ),
     "write only": ({"type": "string", "writeOnly": True}, "secret", []),
 }
 
