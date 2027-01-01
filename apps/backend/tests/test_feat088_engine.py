@@ -3,12 +3,14 @@
 import datetime as dt
 import json
 import threading
+import time
 
 import pytest
 from backend.src.features.portfolio import bond_schemas, ledger
 from backend.src.features.portfolio.bond_schemas import months_between
 from backend.src.features.portfolio.service import PortfolioService
 from backend.src.features.sync.market import Market
+from backend.src.shared import logging as log
 from backend.src.shared.errors import ValidationFailed
 from backend.src.shared.ids import new_id
 from contract_help import CONTRACTS, answer_place, checker
@@ -365,3 +367,9 @@ def test_FEAT088_TC66_the_saved_payments_page_by_page(engine):
     assert rupees(first["items"][0]["scheduledGross"]) == 800
     assert payments(cursor="wrong").status_code == 400
     assert engine.ask("getPayments", "GET", f"/bonds/{engine.bond['finance']}/payments").status_code == 404
+
+
+def test_FEAT088_XC1_TC53_a_very_long_text_is_cleaned_for_the_log_at_once():
+    began = time.perf_counter()
+    told = log.clean("a.b@mail.com " + "x" * 40_000)
+    assert (told[:4], time.perf_counter() - began < 2) == ("*** ", True)

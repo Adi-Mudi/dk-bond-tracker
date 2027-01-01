@@ -28,7 +28,8 @@ NEVER = {
     "password",
     "authorization",
 }
-MASKS = re.compile(r"\b[A-Z]{2}[A-Z0-9]{9}[0-9]\b|[\w.+-]+@[\w-]+\.[\w.]+|ya29\.[\w-]+|1//[\w-]+")
+# The part before @ has 64 signs at most (RFC 5321); without this end a long text takes minutes to read.
+MASKS = re.compile(r"\b[A-Z]{2}[A-Z0-9]{9}[0-9]\b|[\w.+-]{1,64}@[\w-]+\.[\w.]+|ya29\.[\w-]+|1//[\w-]+")
 SEVERITY = {"DEBUG": 5, "INFO": 9, "WARNING": 13, "ERROR": 17, "CRITICAL": 21}
 NUMBERS = re.compile(r"\d[\d,.]*\d")
 # The events in use, with the level and the fields of the design (errors-detail.json event_catalog). A test compares them.
