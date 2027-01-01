@@ -2,7 +2,7 @@
 // dart format off
 import 'package:app/core/network/api_client.dart';
 
-const contractVersion = '0.9.0-dev.2+https-words-approved';
+const contractVersion = '0.9.0+https-words-approved';
 
 /// All operations of the engine.
 class EngineApi {
