@@ -705,6 +705,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get riskEnded => 'Already ended';
 
   @override
+  String watchEnded(String date) {
+    return 'Ended $date';
+  }
+
+  @override
   String get riskLowered => 'Rating lowered';
 
   @override

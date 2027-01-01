@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'package:app/core/router/app_router.dart';
 import 'package:app/core/theme/app_theme.dart';
+import 'package:app/core/theme/page_look.dart';
 import 'package:app/core/utils/formats.dart';
 import 'package:app/core/utils/state.dart';
 import 'package:app/core/widgets/app_card.dart';
@@ -87,7 +88,11 @@ class _Groups {
         (careful || isChanged(fact, site, own) ? BoxMark.notice : null),
     alarm: alarm,
     own: own.has(fact),
-    look: fact == Fact.company ? companyStyle : null,
+    look: switch (fact) {
+      Fact.company => companyStyle,
+      Fact.payoutCycle => cycleStyle,
+      _ => null,
+    },
   );
 
   Widget? _note(Fact fact) => TypedNote.of(words, fact, bond);

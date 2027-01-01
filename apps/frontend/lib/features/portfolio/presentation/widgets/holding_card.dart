@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'package:app/core/theme/app_theme.dart';
+import 'package:app/core/theme/page_look.dart';
 import 'package:app/core/widgets/app_card.dart';
 import 'package:app/features/portfolio/domain/entities/held_bond.dart';
 import 'package:app/core/widgets/copy_tag.dart';
@@ -35,7 +36,7 @@ class HoldingCard extends StatelessWidget {
         tone: bond.state == BondState.danger
             ? CardTone.dangerWithEdge
             : CardTone.plain,
-        color: isDim ? PortfolioColor.dimCard : AppColor.surface,
+        color: isDim ? endedCard : AppColor.surface,
         inset: const EdgeInsets.all(AppCard.line),
         child: Material(
           type: MaterialType.transparency,

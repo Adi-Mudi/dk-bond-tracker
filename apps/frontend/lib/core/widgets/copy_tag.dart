@@ -19,6 +19,7 @@ class CopyTag extends ReadingWidget {
     this.isin, {
     this.size = NameSize.card,
     this.isDim = false,
+    this.letters,
     super.key,
   }) : isName = true;
 
@@ -28,6 +29,7 @@ class CopyTag extends ReadingWidget {
     this.isDim = false,
     super.key,
   }) : company = '',
+       letters = null,
        isName = false;
 
   final String company;
@@ -36,12 +38,17 @@ class CopyTag extends ReadingWidget {
   final NameSize size;
   final bool isDim;
 
-  TextStyle get _style => switch ((isName, size)) {
-    (true, NameSize.card) => pageText(AppText.message),
-    (true, _) || (false, NameSize.card) => pageText(AppText.help),
-    (false, NameSize.sheet) => pageText(AppText.caption),
-    (false, NameSize.matrix) => pageText(AppText.micro),
-  };
+  /// On the pages of the Watchlist a name keeps the letters it has there.
+  final TextStyle? letters;
+
+  TextStyle get _style =>
+      letters ??
+      switch ((isName, size)) {
+        (true, NameSize.card) => pageText(AppText.message),
+        (true, _) || (false, NameSize.card) => pageText(AppText.help),
+        (false, NameSize.sheet) => pageText(AppText.caption),
+        (false, NameSize.matrix) => pageText(AppText.micro),
+      };
 
   Future<void> _copy(StateReader ref, AppLocalizations words) async {
     final toast = ref.read(toastProvider.notifier);
@@ -55,7 +62,7 @@ class CopyTag extends ReadingWidget {
     }
     toast.show(
       isName ? words.portfolioBothCopied : words.portfolioIsinCopied,
-      about: isin,
+      about: isName ? null : isin,
     );
   }
 
