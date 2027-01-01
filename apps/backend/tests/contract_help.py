@@ -24,7 +24,7 @@ def follow(file, reference):
     target = (file.parent / name).resolve() if name else file
     found = page(target)
     for step in place.strip("/").split("/") if place.strip("/") else ():
-        found = found[step.replace("~1", "/").replace("~0", "~")]
+        found = found[int(step) if isinstance(found, list) else step.replace("~1", "/").replace("~0", "~")]
     return target, found
 
 
