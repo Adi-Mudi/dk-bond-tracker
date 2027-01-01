@@ -89,7 +89,8 @@ design/backend/
 │   ├── 0007-integrations-wrappers-pull-gmail-api.json
 │   ├── 0008-engine-embedding-serious-python.json
 │   ├── 0009-no-application-cache.json
-│   └── 0010-backup-calls-with-a-longer-deadline.json
+│   ├── 0010-backup-calls-with-a-longer-deadline.json
+│   └── 0011-plan-and-money-in-the-rules-layer.json
 ├── errors-logs/                     # Stage 7 Errors & logs
 │   ├── errors-and-logs.json         # the error registry and log standard (locked, s9)
 │   ├── errors-detail.json           # pass 2 detail (groups 4–8)

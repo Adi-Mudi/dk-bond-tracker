@@ -114,7 +114,7 @@ COL_REQ = {
  ("holding", "credit_day"): "DBC-34", ("bond_instrument", "credit_day"): "DBC-34 WL-C8", ("bond_instrument", "dissenting_rating"): "DBC-41 PF-D3",
  ("bond_instrument", "last_fetched_at"): "AF-A3", ("bond_instrument", "field_sources"): "WL-C6", ("issuer_company", "normalised_name"): "DBC-03",
  ("issuer_company", "issuer_code"): "DBC-03", ("app_settings", "alerts_cleared_at"): "DBC-36", ("alert", "severity"): "DBC-30",
- ("watchlist_entry", "moved_at"): "WL-E4", ("monthly_payment", "recorded_at"): "DBC-37 PF-E8", ("monthly_payment", "tds_minor"): "PF-E3",
+ ("watchlist_entry", "moved_at"): "WL-E4", ("monthly_payment", "recorded_at"): "DBC-37 PF-E8", ("monthly_payment", "is_not_for_me"): "DBC-25 PF-E1", ("monthly_payment", "tds_minor"): "PF-E3",
  ("monthly_payment", "payment_type"): "PF-E4", ("monthly_payment", "remarks_chip"): "PF-E7", ("monthly_payment", "credit_on"): "PF-E6",
  ("monthly_payment", "exit_remark"): "PF-E9", ("monthly_payment", "exit_reason_chip"): "PF-E9", ("app_settings", "lock_timeout"): "ST-P3",
  ("app_settings", "is_biometric_lock_on"): "ST-P2", ("app_settings", "is_startup_amounts_hidden"): "ST-P1", ("app_settings", "is_amounts_hidden"): "ST-A1",
@@ -447,7 +447,7 @@ def openapi_ops():
     return out
 PAGE = {"about": "About", "alert": "Alerts", "bond-master": "Watchlist add form / Bond detail facts", "bond": "Watchlist · Portfolio · Dashboard cards",
         "dashboard-summary": "Dashboard", "goal-detail": "Goal detail", "goal": "Goals", "lookup": "Watchlist add form (ISIN lookup)",
-        "payment": "Portfolio payment sheet / mini-ledger", "portfolio-matrix": "Portfolio cashflow matrix", "prefs": "Settings", "backup": "Settings", "backup-list": "First start", "backup-result": "Settings", "restore-result": "First start", "extra-lock-check": "Settings",
+        "payment": "Portfolio payment sheet / mini-ledger", "portfolio-matrix": "Portfolio cashflow matrix", "planned-payouts": "Move to Portfolio form", "prefs": "Settings", "backup": "Settings", "backup-list": "First start", "backup-result": "Settings", "restore-result": "First start", "extra-lock-check": "Settings",
         "search-result": "Search results", "sync-result": "App frame sync control"}
 
 def resolve(schema_dir, prop):
@@ -547,6 +547,8 @@ OP_FIELDS = {
  ("moveBond", "executionDate"): ("stored", "holding.purchase_on", ""), ("moveBond", "brokerRef"): ("stored", "holding.broker_ref", ""),
  ("moveBond", "limitOverride"): ("stored", "bond_position.limit_override_minor", "DBC-07: company-limit override; the version 1 app never sends it (OD-1)"),
  ("moveBond", "goalId"): ("stored", "bond_position.goal_id", "fill-once"), ("moveBond", "creditDay"): ("stored", "holding.credit_day", ""),
+ ("moveBond", "payouts"): ("stored", "monthly_payment.payout_month", "one saved payment for each payout of the list (FEAT-033)"),
+ ("linkGoal", "goalId"): ("stored", "bond_position.goal_id", "fill-once"),
  ("setWatchSort", "sort"): ("stored", "app_settings.watchlist_sort", "FEAT-045 (CR-045)"),
  ("setListingStatus", "listingStatus"): ("not-stored", "refused: official fact, read-only (DBC-28, L5 C1)", ""),
  ("applyLookup", "isin"): ("stored", "bond_instrument.isin", ""), ("autoFetchConsent", "consent"): ("stored", "app_settings.is_auto_fetch_on", "coming soon"),

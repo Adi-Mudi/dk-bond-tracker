@@ -3,8 +3,8 @@
  "id": "portfolio-goals-engine-plan",
  "title": "Portfolio and Goals: plan of the engine",
  "version": "0.1.0",
- "versionStage": "dev.5",
- "versionNote": "findings-of-the-checker",
+ "versionStage": "dev.6",
+ "versionNote": "refusals-of-writes-named",
  "status": "in use",
  "owner": "Claude (back end planner)",
  "updatedOn": "2027-01-01",
@@ -91,7 +91,7 @@
   ]},
   {"heading": "6. Transactions, two taps, errors", "level": 2},
   {"steps": [
-   "Every write: Replays.once with the Idempotency-Key. The same key and the same body give the first answer again; the same key with another body is refused. Kept 24 hours.",
+   "Every write: Replays.once with the Idempotency-Key. The same key and the same body give the first answer again; the same key with another body is refused with 422 and stores nothing. Kept 24 hours.",
    "moveBond, one transaction: read the entry, its company and facts; check the form; check the goal is open; fill goal_id; insert the holding (the triggers hold the limit, the single bond of a company and the other brokers); insert the payouts of the list; write change_log; forget the saved answers of the removed entries. One error and nothing at all is stored.",
    "The list of payouts is checked against the plan of the same facts inside the transaction. A month that is not a due payout is refused with its place, for example /payouts/2/month.",
    "createPayment, one transaction: the bond is held, the month is free, the parts are right; insert; change_log. On a finished bond an older payout that is still Due can be saved; only a payout after the end is refused (DBC-37, DBC-38).",
@@ -110,6 +110,8 @@
    ["Goal with the same name and months", "409 conflict", "\"You already have this goal\""],
    ["Goal archived or completed while choosing", "422 with /goalId", "choose again"],
    ["Bond, goal not there", "404 notFound", "back to the list"],
+   ["A key that was used with another body, for every write", "422 validationError, nothing stored", "the strip; the typed values stay"],
+   ["Sync this bond within 60 seconds after the last one", "429 with the seconds to wait; the only operation of Portfolio and Goals with this answer", "\"Synced just now. Tap Sync again in 12 seconds.\""],
    ["Storage full, database busy", "500 internalError, nothing stored", "Retry; typed values stay"]
   ]},
   {"text": "The refusal of a payment or of a goal needs no new reason in the contract: each has only one cause at its place on the page. If the screen builder needs to tell them apart, new values of the refusal list only warn in the contract check."},
