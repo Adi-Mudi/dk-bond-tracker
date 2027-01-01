@@ -2,8 +2,8 @@
  "id": "FEAT-070-contract-build",
  "title": "FEAT-070 — contract build checklist",
  "version": "0.1.0",
- "versionStage": "dev.6",
- "versionNote": "verification-plan-and-report",
+ "versionStage": "dev.7",
+ "versionNote": "the-base-has-the-new-feat",
  "status": "answered by Claude (records builder); no audit, no signature and no approval yet",
  "owner": "Claude (tech lead)",
  "date": "2027-01-01",
@@ -22,8 +22,8 @@
  "work_order_step": "8 (Plan)",
  "rule": "one row per point of the named subtabs, each with a reason; pass, partial (the issue that closes it, or adapted: the project decision it follows), pending (the later step, feature or issue that closes it) or n/a (why it does not apply); a point set once for the project points to the project's answer (AGENTS.md Feature sequence)",
  "counts": {
-  "pass": 189,
-  "partial": 74,
+  "pass": 190,
+  "partial": 73,
   "n/a": 71,
   "pending": 3
  },
@@ -150,7 +150,7 @@
     "contracts/locks/contract-baseline.json#contract_version",
     "contracts/openapi.yaml"
    ],
-   "note": "GAP: the baseline names contract 0.10.0-dev.1 with its checksum, the contract stands at dev.5 now — Complete step"
+   "note": "GAP: the checksum of the baseline is that of the contract, but the baseline still says 0.10.0-dev.1, is PROVISIONAL and has no tag and no signature; the release renews it — Complete step"
   },
   {
    "subtab": "Overview",
@@ -618,11 +618,12 @@
    "subtab": "Level 1 · FE ↔ Controller",
    "id": "3.4",
    "title": "SPEC FILE PASSES THE LINTER WITH ZERO ERRORS",
-   "status": "partial",
+   "status": "pass",
    "evidence": [
-    ".github/workflows/contract-lint.yml"
+    "docs/reviews/portfolio-goals/verification-report.json#Spectral: 0 errors, 2 warnings",
+    "contracts/openapi.yaml"
    ],
-   "note": "GAP: contract-lint starts only for a pull request into feat or dev, so GitHub never ran it for 0.10.0; run by hand on b461decc: 0 errors, 2 warnings, 27 planted mistakes found — Complete step"
+   "note": "Spectral on d85a3d581: 0 errors; its 2 warnings name two shared answers that no operation uses. The own rules of the file: 0 problems, and all 27 planted mistakes were found"
   },
   {
    "subtab": "Level 1 · FE ↔ Controller",
@@ -718,7 +719,7 @@
     "contracts/locks/contract-baseline.json#contract_version",
     "contracts/openapi.yaml"
    ],
-   "note": "GAP: the baseline names contract 0.10.0-dev.1 with its checksum, the contract stands at dev.5 now — Complete step"
+   "note": "GAP: the checksum of the baseline is that of the contract, but the baseline still says 0.10.0-dev.1, is PROVISIONAL and has no tag and no signature; the release renews it — Complete step"
   },
   {
    "subtab": "Level 1 · FE ↔ Controller",
@@ -934,10 +935,10 @@
    "title": "EXAMPLES VALID",
    "status": "partial",
    "evidence": [
-    "contracts/openapi.yaml",
+    "docs/reviews/portfolio-goals/verification-report.json#293 right, 0 wrong",
     ".github/workflows/contract-lint.yml"
    ],
-   "note": "every status of every operation has an example; the shared answers 400, 412, 413, 415, 422 and 429 hold theirs in components/responses. The check of contract-lint finds them right by hand (293 examples); GitHub runs it only for a pull request into feat — Full testing step"
+   "note": "every status of every operation has an example, and all 293 are right on d85a3d581; this check ran by hand, GitHub starts it only for a pull request into feat — Complete step"
   },
   {
    "subtab": "Level 1 · FE ↔ Controller",
@@ -1027,10 +1028,11 @@
    "title": "DIFF AGAINST THE LAST RELEASE",
    "status": "partial",
    "evidence": [
+    "docs/reviews/portfolio-goals/verification-report.json#Comparison with the released contract",
     ".github/workflows/contract-lint.yml",
     "contracts/CHANGELOG.md"
    ],
-   "note": "oasdiff compares with the last release; it runs only for a pull request into feat and was not run for 0.10.0 — Complete step"
+   "note": "oasdiff against 3.5.0, by hand on d85a3d581: 58 changes break the old form, all wanted and named in the changelog; GitHub compares only for a pull request into feat — Complete step"
   },
   {
    "subtab": "Level 1 · FE ↔ Controller",
@@ -2922,7 +2924,7 @@
    "evidence": [
     "contracts/locks/contract-baseline.json#contract_version"
    ],
-   "note": "the levels are answered here; the baseline is PROVISIONAL and one step behind the contract, see Overview 2.5 — Complete step"
+   "note": "the levels are answered here; the checksum of the baseline is that of the contract, but the baseline still says 0.10.0-dev.1, is PROVISIONAL and has no tag and no signature; the release renews it — Complete step"
   },
   {
    "subtab": "Execution",
@@ -2941,10 +2943,10 @@
    "title": "SPEC LOCKED AND LINTED WITH ZERO ERRORS",
    "status": "partial",
    "evidence": [
-    ".github/workflows/contract-lint.yml",
+    "docs/reviews/portfolio-goals/verification-report.json#Spectral: 0 errors, 2 warnings",
     "contracts/openapi.yaml"
    ],
-   "note": "lint run by hand: 0 errors; GitHub runs it at the pull request into feat; dev.5 is a working version, not Locked — Complete step"
+   "note": "0 lint errors, by hand on d85a3d581; 0.10.0-dev.6 is a working version, not Locked — Complete step"
   },
   {
    "subtab": "Execution",
@@ -3036,10 +3038,10 @@
    "title": "THE SPEC FILE IS LINTED AND STATUS IS LOCKED BEFORE ANY CODE GENERATION RUNS",
    "status": "partial",
    "evidence": [
-    ".github/workflows/contract-lint.yml",
+    "docs/reviews/portfolio-goals/verification-report.json#Spectral: 0 errors, 2 warnings",
     "contracts/openapi.yaml"
    ],
-   "note": "not Locked, and GitHub has not linted 0.10.0 yet, only a run by hand — Complete step"
+   "note": "0 lint errors, by hand on d85a3d581; the code is made from a working version, not from a Locked one — Complete step"
   },
   {
    "subtab": "Execution",

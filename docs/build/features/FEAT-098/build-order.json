@@ -2,8 +2,8 @@
  "id": "FEAT-098-build-order",
  "title": "FEAT-098 — build order checklist",
  "version": "0.1.0",
- "versionStage": "dev.5",
- "versionNote": "journeys-pictures-and-wide-screens",
+ "versionStage": "dev.6",
+ "versionNote": "the-base-has-the-new-feat",
  "status": "answered by Claude (records builder); no audit, no signature and no approval yet",
  "owner": "Claude (tech lead)",
  "date": "2027-01-01",
@@ -19,8 +19,8 @@
  "work_order_step": "7 (Plan)",
  "rule": "one row per point of the named subtabs, each with a reason; pass, partial (the issue that closes it, or adapted: the project decision it follows), pending (the later step, feature or issue that closes it) or n/a (why it does not apply); a point set once for the project points to the project's answer (AGENTS.md Feature sequence)",
  "counts": {
-  "pass": 109,
-  "partial": 78,
+  "pass": 110,
+  "partial": 77,
   "n/a": 41,
   "pending": 10
  },
@@ -941,9 +941,11 @@
    "title": "COMBINED APP SIZE WITHIN BUDGET",
    "status": "partial",
    "evidence": [
+    "docs/reviews/portfolio-goals/verification-report.json#47.5 MB",
+    "docs/planning/non-functional-requirements.json",
     "config/scripts/build_android.sh"
    ],
-   "note": "no new package; the size is compared with the release — Complete step"
+   "note": "adapted: measured before the wiring of the Move, which adds no package: the release file for phones has 47.5 MB and the one for the emulator 49.0 MB (run 53178174274), the limit is 60 MB, and no package was added"
   },
   {
    "subtab": "Vertical Slice",
@@ -1645,12 +1647,13 @@
    "subtab": "Seven Steps",
    "id": "4.3",
    "title": "STEP 3 EVIDENCE",
-   "status": "partial",
+   "status": "pass",
    "evidence": [
     "contracts/openapi.yaml",
-    "contracts/CHANGELOG.md"
+    "docs/reviews/portfolio-goals/verification-report.json#Spectral: 0 errors, 2 warnings",
+    "docs/reviews/portfolio-goals/gaps.json#D-03"
    ],
-   "note": "0.10.0 names its breaking changes; lint run by hand has 0 errors, GitHub runs it at the pull request into feat — Complete step"
+   "note": "contracts/openapi.yaml 0.10.0-dev.6: 0 lint errors, and the breaking changes are approved by the decisions D-03 and D-04"
   },
   {
    "subtab": "Seven Steps",
@@ -1908,9 +1911,10 @@
    "title": "REBASED ON LATEST MAIN",
    "status": "pending",
    "evidence": [
-    "AGENTS.md"
+    "AGENTS.md",
+    "docs/reviews/portfolio-goals/verification-report.json#2. Runs on GitHub"
    ],
-   "note": "feat-033-portfolio-goals is brought up to feat before its merge, Complete step"
+   "note": "feat 3.5.0 was taken into the base on 2027-01-01 (pull request 678) and everything ran again; before the merge into feat it is done once more, Complete step"
   },
   {
    "subtab": "Seven Steps",
