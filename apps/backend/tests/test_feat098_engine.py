@@ -222,6 +222,24 @@ def test_FEAT098_TC28_an_older_payout_of_a_sold_bond_can_still_be_saved(engine):
     refused(engine, "housing", 409, **DECEMBER | {"month": "2026-10"})
 
 
+def test_FEAT098_TC28_the_exit_day_counts_and_not_the_month_it_is_stored_in(engine):
+    """Sold on 20 December in the cell of September: the payout of December was before it, that of January was not.
+
+    The trigger B17 still looks at the month; until its repair (feat-033-repair-1) it is taken away here."""
+    buy(engine, "finance", "2026-08-20")
+    assert pay(engine, "finance", **EXIT | {"month": "2026-09"}).json["month"] == "2026-09"
+    due = [one for one in detail(engine, "finance").json["payouts"] if one["state"] == "due"]
+    assert [one["month"] for one in due] == ["2026-10", "2026-11", "2026-12"]
+    table = engine.ask("getCashflowMatrix", "GET", "/portfolio/cashflow").json["rows"]
+    assert [row["lastMonth"] for row in table if row["bondId"] == engine.bond["finance"]] == ["2026-12"]
+    engine.phone.run("DROP TRIGGER IF EXISTS tr_monthly_payment_bi_b17")
+    for one in due:
+        sent = {"month": one["month"], "amount": one["amount"], "remarksChip": "other"}
+        answer = pay(engine, "finance", **sent)
+        assert answer.status_code == 201, answer.json["errors"]
+    refused(engine, "finance", 409, **DECEMBER | {"month": "2027-01"})
+
+
 @pytest.mark.parametrize(
     ("body", "fields"),
     [

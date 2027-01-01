@@ -128,7 +128,7 @@ def normal(sent: Body, on: dt.date | None, one: Bought, today: dt.date) -> dict[
     if amount > MOST_MINOR:
         refuse_one("amount", "is too high")
     line, month = free_line(sent["month"], one), sent["month"]
-    if one.finish and (line is None or line.state != "due" or month > one.finish.month):
+    if one.finish and (line is None or line.state != "due"):  # the lines end at the day of an exit, not at its month
         raise Conflict("This bond is finished. Only an older payout that is still due can be saved.")
     refuse_month_outside(month, one, today)
     planned = line.planned if line else None

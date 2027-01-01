@@ -265,7 +265,8 @@ def years_of(found: Iterable[Bought]) -> tuple[int, ...]:
 
 
 def last_month(one: Bought) -> str | None:
-    """The last month in which the owner has the bond."""
+    """The last month in which the owner has the bond; an exit can stand in the cell of an earlier month than its day."""
     if one.finish:
-        return one.finish.month
+        sold_on = one.finish.paid_on if one.finish.kind == "earlyExit" else None
+        return max(one.finish.month, sold_on.isoformat()[:7]) if sold_on else one.finish.month
     return one.terms.maturity_on.isoformat()[:7] if one.terms.maturity_on else None

@@ -5,6 +5,7 @@ import json
 
 import pytest
 from backend.src.features.portfolio import bond_schemas, ledger
+from backend.src.features.portfolio.bond_schemas import months_between
 from backend.src.features.portfolio.service import PortfolioService
 from backend.src.features.sync.market import Market
 from backend.src.shared.errors import ValidationFailed
@@ -278,3 +279,24 @@ def test_FEAT088_a_bond_that_no_website_was_asked_for_has_no_facts(engine):
     assert detail(engine, "roads").json["facts"] is None
     told = detail(engine, "housing").json["facts"]
     assert (told["company"], told["source"], told["couponPercent"]) == (company_of("housing"), "nse", 9.6)
+
+
+def test_FEAT088_the_credit_day_of_the_holding_comes_first(engine):
+    buy(engine, "finance", "2026-10-20")
+    engine.phone.run("UPDATE holding SET credit_day = 31 WHERE bond_position_id = ?", engine.bond["finance"])
+    told = detail(engine, "finance").json
+    assert [one["date"] for one in told["payouts"][:2]] == ["2026-10-31", "2026-11-30"]
+    assert told["bond"]["fieldSources"]["creditDay"] == "user"
+
+
+def test_FEAT088_a_bond_without_plan_and_payment_shows_no_payout(engine):
+    buy(engine, "finance", "2026-10-20")
+    engine.phone.run("UPDATE bond_instrument SET coupon_percent = NULL WHERE isin = ?", isin_of("finance"))
+    (row,) = [one for one in held(engine)["items"] if one["id"] == engine.bond["finance"]]
+    assert row["payoutBlock"] is None
+
+
+@pytest.mark.parametrize(("end", "months"), [("2027-01-10", 24), ("2027-01-09", 23), ("2025-02-09", None)])
+def test_FEAT088_the_whole_months_of_a_bond(end, months):
+    assert months_between(d("2025-01-10"), d(end)) == months
+    assert months_between(None, d(end)) is None
