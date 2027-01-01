@@ -3,8 +3,8 @@
  "kind": "global_rtm",
  "title": "DK Bond Tracker — Global RTM (single traceability matrix)",
  "version": "1.8.0",
- "versionStage": "dev.11",
- "versionNote": "portfolio-and-goals-page",
+ "versionStage": "dev.12",
+ "versionNote": "last-payout-is-a-maturity",
  "owner": "Claude (tech lead)",
  "updatedOn": "2027-01-01",
  "status": "draft",
@@ -1861,10 +1861,10 @@
   {
    "requirement_id": "PF-E4",
    "area": "Portfolio",
-   "requirement_text": "Payment type SHALL offer six options — Interest after TDS, Gross interest, Interest + Principal, Principal only, Maturity redemption, Early exit — auto-matched from amount and user-changeable. An amount SHALL match a type when it differs by at most ₹ 1, or by at most 1% of the expected amount up to ₹ 5; the amount after TDS is compared first.",
+   "requirement_text": "Payment type SHALL offer six options — Interest after TDS, Gross interest, Interest + Principal, Principal only, Maturity redemption, Early exit — auto-matched from amount and user-changeable. An amount SHALL match a type when it differs by at most ₹ 1, or by at most 1% of the expected amount up to ₹ 5; the amount after TDS is compared first. On the last payout day of a bond an amount that holds the full principal SHALL offer only Maturity redemption, because it ends the bond.",
    "test_case_id": "TC-PF-E4",
    "covers": "full",
-   "acceptance_count": 3,
+   "acceptance_count": 5,
    "phase": "MVP",
    "status": "accepted",
    "contract_items": [
@@ -1978,10 +1978,10 @@
   {
    "requirement_id": "PF-E13",
    "area": "Portfolio",
-   "requirement_text": "A payment SHALL be refused when its principal is more than the principal of the bond, when the amount is smaller than the interest or the principal of its type, or when Interest + Principal holds no principal. Principal in a month that pays only interest SHALL give a warning and can be saved.",
+   "requirement_text": "A payment SHALL be refused when its principal is more than the principal of the bond, when the amount is smaller than the interest or the principal of its type, or when Interest + Principal holds no principal. Principal in a month that pays only interest SHALL give a warning and can be saved. On the last payout day the engine SHALL refuse Principal only and Interest + Principal for an amount that holds the full principal, with the answer 422.",
    "test_case_id": "TC-PF-E13",
    "covers": "full",
-   "acceptance_count": 4,
+   "acceptance_count": 6,
    "phase": "MVP",
    "status": "accepted",
    "contract_items": [
@@ -5189,6 +5189,10 @@
   {
    "date": "2027-01-01",
    "note": "FE-D-55, what the locked page shows and no requirement said. New: WL-D12, WL-E5, WL-E6, WL-E7, WL-E8, WL-E9, PF-A5, PF-A6, PF-A7, PF-A8, PF-A9, PF-H8, PF-P6, PF-P7, PF-D6, PF-D7, PF-D8, PF-D9, PF-E11, PF-E12, PF-E13, PF-E14, PF-E15, GL-37, GL-38, GL-39, GL-40, GL-41. Changed: PF-E8, GL-X1."
+  },
+  {
+   "date": "2027-01-01",
+   "note": "FE-D-56, the last payout of a bond with its full principal can only be a Maturity redemption. Changed: PF-E4, PF-E13."
   }
  ],
  "traceability_note": "contract_items (2026-12-17, contract checklist S11-L2-4.1): each requirement links to its contract operations — from design/backend/inputs/coverage.json for screen requirements and design/db/coverage/business-rules.json for core data rules (DBC-*)."

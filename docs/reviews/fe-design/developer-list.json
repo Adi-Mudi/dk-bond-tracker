@@ -3,8 +3,8 @@
  "kind": "developer_decision_list",
  "title": "Front-end audit — points for the Developer",
  "version": "0.3.1",
- "versionStage": "dev.11",
- "versionNote": "portfolio-and-goals-page",
+ "versionStage": "dev.12",
+ "versionNote": "last-payout-is-a-maturity",
  "status": "finished",
  "owner": "Claude (tech lead)",
  "updatedOn": "2027-01-01",
@@ -1164,6 +1164,17 @@
    "suggestion": "one practice page that can be tapped, with its rules written beside it",
    "status": "decided",
    "decision": "Locked: portfolio_goals_final_page.html with docs/planning/portfolio-goals-rules.json. Where the two differ, the page counts. (1) It covers Move to Portfolio, Holdings, Payout Details, the bond page, Edit Payment and Goals. (2) The newest saved payment has the word \"Latest\" (before: \"Current\"). (3) Only the button TOP stays; BOTTOM goes away. (4) Months before the month in which a goal was made are never missed. (5) A bond that has ended can be moved when it was bought before its end date. (6) At most ₹ 1,05,000 for one company; more cannot be typed. (7) Sort in the Portfolio and Correct a payment are COMING SOON. (8) Every requirement, compared with the page: docs/reviews/requirements/change-portfolio-goals-page-20270101.json.",
+   "decision_by": "Developer, 2027-01-01"
+  },
+  {
+   "id": "FE-D-56",
+   "type": "design",
+   "title": "The last payout ends the bond",
+   "point": "On the locked page the last payout could be saved as \"Principal only\" or \"Interest + Principal\" with the full principal. Then the bond never ended.",
+   "why": "Such a bond stays Maturing for ever, and its company stays blocked.",
+   "suggestion": "on the last payout day offer only \"Maturity redemption\" for an amount with the full principal",
+   "status": "decided",
+   "decision": "As suggested. The engine refuses the other two there. With less than the full principal, and on all other days, nothing changes. portfolio_goals_final_page_v1.1.html stands beside the first version and replaces it, with the same layout: only the choice of the payment type and one line of its rules differ.",
    "decision_by": "Developer, 2027-01-01"
   },
   {
