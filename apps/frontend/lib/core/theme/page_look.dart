@@ -11,6 +11,18 @@ final dimTag = Color.alphaBlend(
   AppColor.canvas,
 );
 
+/// The card of a bond that is over.
+final endedCard = Color.alphaBlend(
+  AppColor.cardBand.withValues(alpha: 0.5),
+  AppColor.canvas,
+);
+
+/// How often a bond pays, inside a line or a box (WL-D12).
+const cycleStyle = TextStyle(
+  color: AppColor.cycle,
+  backgroundColor: AppColor.cycleSoft,
+);
+
 /// A text style with the line height of these pages.
 TextStyle pageText(TextStyle style, [FontWeight? weight]) => style.copyWith(
   height: 1.45,

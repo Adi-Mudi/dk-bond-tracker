@@ -1180,6 +1180,12 @@ abstract class AppLocalizations {
   /// **'Already ended'**
   String get riskEnded;
 
+  /// Card of a bond that is over
+  ///
+  /// In en, this message translates to:
+  /// **'Ended {date}'**
+  String watchEnded(String date);
+
   /// Name in the line of risk signs
   ///
   /// In en, this message translates to:

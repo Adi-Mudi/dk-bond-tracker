@@ -1,8 +1,11 @@
 import 'package:flutter/material.dart';
 
 import 'package:app/core/theme/app_theme.dart';
+import 'package:app/core/theme/page_look.dart';
+import 'package:app/core/utils/formats.dart';
 import 'package:app/core/widgets/app_card.dart';
 import 'package:app/core/widgets/company_name.dart';
+import 'package:app/core/widgets/copy_tag.dart';
 import 'package:app/core/widgets/isin_tag.dart';
 import 'package:app/features/watchlist/domain/entities/watched_bond.dart';
 import 'package:app/features/watchlist/presentation/widgets/fact_box.dart';
@@ -192,7 +195,10 @@ class CompanyCard extends StatelessWidget {
     final worst = _worst(bonds);
     if (worst.ratingLowered) return words.riskLowered;
     return switch ((worst.tier, worst.daysLeft)) {
-      (_, final days?) when days < 0 => words.riskEnded,
+      (_, final days?) when days < 0 => switch (worst.maturityDate) {
+        final day? => words.watchEnded(dayWords(day)),
+        null => words.riskEnded,
+      },
       (BondTier.maturing, final days?) => words.endsIn(days),
       _ => bonds.length > 1 ? words.brokers(bonds.length) : null,
     };
@@ -230,71 +236,87 @@ class CompanyCard extends StatelessWidget {
     (String, Color, Color) tag,
   ) {
     final (name, color, background) = tag;
+    final isDim = worst.tier == BondTier.matured;
     return AppCard(
+      color: isDim ? endedCard : AppColor.surface,
       tone: worst.tier == BondTier.danger
           ? CardTone.dangerWithEdge
           : CardTone.plain,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          MergeSemantics(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              spacing: AppSpace.xxs,
-              children: [
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  spacing: AppSpace.s,
-                  children: [
-                    Expanded(
-                      child: switch (worst.company) {
-                        final name? => CompanyName(name, style: AppText.button),
-                        null => Text(
-                          words.companyMissing,
-                          style: AppText.button.copyWith(
-                            fontWeight: FontWeight.w600,
-                          ),
+      child: OverhangHost(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            // The name with its tags is one piece for a screen reader; the sign
+            // that copies is a button of its own.
+            Semantics(
+              container: true,
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                spacing: AppSpace.s,
+                children: [
+                  Expanded(
+                    child: switch (worst.company) {
+                      final name? => Align(
+                        alignment: AlignmentDirectional.centerStart,
+                        heightFactor: 1,
+                        child: CopyTag.company(
+                          name,
+                          worst.isin,
+                          isDim: isDim,
+                          letters: AppText.button,
+                          isTight: true,
                         ),
-                      },
-                    ),
-                    if (bonds.any((bond) => bond.hasNews))
-                      TierTag(
-                        words.newTag,
-                        color: AppColor.isin,
-                        background: AppColor.isinSoft,
                       ),
-                    TierTag(name, color: color, background: background),
-                  ],
-                ),
-              ],
-            ),
-          ),
-          for (final (isin, rows) in _isins) ...[
-            Wrap(
-              alignment: WrapAlignment.spaceBetween,
-              crossAxisAlignment: WrapCrossAlignment.center,
-              spacing: AppSpace.xs,
-              children: [
-                IsinRow(
-                  isin,
-                  onShare: () => onShare(rows.first.id),
-                  shareName: words.shareOf(isin),
-                ),
-                if (_note(words, rows) case final note?)
-                  Text(
-                    note,
-                    style: AppText.caption.copyWith(color: AppColor.slate),
+                      null => Text(
+                        words.companyMissing,
+                        style: AppText.button.copyWith(
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    },
                   ),
-              ],
+                  if (bonds.any((bond) => bond.hasNews))
+                    TierTag(
+                      words.newTag,
+                      color: AppColor.isin,
+                      background: AppColor.isinSoft,
+                    ),
+                  TierTag(name, color: color, background: background),
+                ],
+              ),
             ),
-            for (final (at, bond) in rows.indexed) ...[
-              if (at > 0) const SizedBox(height: AppSpace.s),
-              if (bond.missing.isNotEmpty)
-                _Missing(bond, onFill: () => onFill(bond.id)),
-              BondRow(bond, onDetails: () => onDetails(bond.id)),
+            for (final (isin, rows) in _isins) ...[
+              Wrap(
+                alignment: WrapAlignment.spaceBetween,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                spacing: AppSpace.xs,
+                children: [
+                  IsinRow(
+                    isin,
+                    onShare: () => onShare(rows.first.id),
+                    shareName: words.shareOf(isin),
+                    isDim: isDim,
+                  ),
+                  if (_note(words, rows) case final note?)
+                    Text(
+                      note,
+                      style: AppText.caption.copyWith(color: AppColor.slate),
+                    ),
+                ],
+              ),
+              for (final (at, bond) in rows.indexed) ...[
+                if (at > 0) const SizedBox(height: AppSpace.s),
+                if (bond.missing.isNotEmpty)
+                  _Missing(bond, onFill: () => onFill(bond.id)),
+                BondRow(
+                  bond,
+                  onDetails: () => onDetails(bond.id),
+                  isDim: isDim,
+                ),
+              ],
             ],
           ],
-        ],
+        ),
       ),
     );
   }

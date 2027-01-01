@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'package:app/core/theme/app_theme.dart';
+import 'package:app/core/theme/page_look.dart';
 import 'package:app/core/utils/formats.dart';
 import 'package:app/core/widgets/large_letters.dart';
 import 'package:app/features/portfolio/domain/entities/cashflow.dart';
@@ -206,7 +207,7 @@ class _MatrixTableState extends State<MatrixTable> {
                 ),
               ],
             ),
-            isDim ? PortfolioColor.dimCard : AppColor.surface,
+            isDim ? endedCard : AppColor.surface,
             isName: true,
           ),
         ),
@@ -229,7 +230,7 @@ class _MatrixTableState extends State<MatrixTable> {
       );
     }
     final back = bond.state == BondState.matured
-        ? PortfolioColor.dimCard
+        ? endedCard
         : _back(cell.month);
     return Semantics(
       container: true,

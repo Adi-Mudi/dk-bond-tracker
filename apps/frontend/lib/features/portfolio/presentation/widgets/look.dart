@@ -17,9 +17,6 @@ abstract final class PortfolioColor {
   static Color _over(Color front, double part, Color back) =>
       Color.alphaBlend(front.withValues(alpha: part), back);
 
-  /// A bond that is over.
-  static final dimCard = _over(AppColor.cardBand, 0.5, AppColor.canvas);
-
   /// The months without the bond.
   static final notOwned = _over(AppColor.slate, 0.17, AppColor.canvas);
   static final thisMonthHead = _over(AppColor.accent, 0.17, AppColor.cardBand);
