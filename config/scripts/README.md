@@ -35,6 +35,7 @@
 - `check_built_app.py APP.apk`: the finished app is not larger than 60 MB, has only the written permissions and parts, went through R8 and holds no debug symbols; `security.sh apk` calls it for every release.
 - `find_library.py NAME [VERSION]`: which published versions of the app hold this library; see `docs/operations/vulnerabilities/trace-a-weak-library.json`.
 - `check_green.py --repo OWNER/NAME`: the second look of `release.yml`: every check of every change since the last release is green, or there is no release; it only reads.
+- `check_branch_versions.sh`: the versions of a branch against `feat`; it knows the exact release of the version robot; part of `make check`. `tools/versioning/release.py` makes that release; the day and the version of `config-audit.json` come from the release itself and `docs/records.json` gets the same day, so the release is the same after its merge and on another day.
 - `check_structure.sh`: checks the folder plan without local files; part of `make check`.
 - `gen_theme.py [--check]`: writes the app theme from `design/frontend/tokens.json`.
 - `gen_api_client.py [--check]`: writes the app's API client and its test from `contracts/openapi.yaml`.

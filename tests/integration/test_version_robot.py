@@ -2,6 +2,7 @@
 
 import importlib.util
 import json
+import os
 import re
 import shutil
 import subprocess
@@ -81,7 +82,10 @@ def test_the_release_of_the_program_is_known_as_one(copy):
     git("commit", "--allow-empty", "-m", "chore(release): begin")
     made(folder)
     assert git("log", "-1", "--format=%s") == "chore(release): 1.1.0+add-the-second-form"
-    assert json.loads((folder / "docs/a.json").read_text(encoding="utf-8")) == {"id": "a", **rv.split("1.1.0+second-form")}
+    assert json.loads((folder / "docs/a.json").read_text(encoding="utf-8")) == {
+        "id": "a",
+        **rv.split("1.1.0+second-form"),
+    }
     assert git("tag") == ""  # the tag comes after the merge
     assert release(folder, "--is-release", "base").returncode == 0
     assert git("status", "--porcelain") == ""
@@ -128,6 +132,105 @@ def test_a_change_of_the_program_cannot_judge_itself(copy):
         )["steps"]
         code = next(step["run"] for step in steps if step.get("id") == "robot")
         assert 'python3 -B "$RUNNER_TEMP/base/tools/versioning/release.py" --is-release' in code
+
+
+THE_ROBOT = "github-actions[bot]"
+SCRIPT = "config/scripts/check_branch_versions.sh"
+
+
+def commit_as(git, name, email, text="chore(release): 1.1.0+add-the-second-form"):
+    git("add", "-A")
+    git("-c", f"user.name={name}", "-c", f"user.email={email}", "commit", "--allow-empty", "-m", text)
+
+
+def version_line_of_make_check(copy):
+    """Runs the line of `make check` that looks at the versions, as the job `code` does; the exit code, 0 is good."""
+    folder, git, _ = copy
+    git("update-ref", "refs/remotes/origin/feat", "base")
+    rules = re.search(r"(?ms)^check:.*?\n(.*?)^\w", (ROOT / "Makefile").read_text(encoding="utf-8"))[1]
+    (line,) = [one.strip() for one in rules.splitlines() if re.search(r"check_(branch_)?versions", one)]
+    if (ROOT / SCRIPT).is_file():
+        (folder / "config/scripts").mkdir(parents=True, exist_ok=True)
+        shutil.copy(ROOT / SCRIPT, folder / SCRIPT)
+    line = line.replace("$(PY)", f"{sys.executable} -B").replace("$(VENV)/bin/python", sys.executable)
+    env = {
+        **os.environ,
+        "TMPDIR": str(folder.parent / "not-there-yet"),
+    }  # the Makefile names a folder nobody made so far
+    asked = ["bash", "-c", line]
+    out = subprocess.run(asked, cwd=folder, env=env, capture_output=True, text=True, check=False)
+    assert "Traceback" not in out.stderr, out.stderr
+    assert len(git("worktree", "list").splitlines()) == 1, "a copy of the project was left behind"
+    left = folder.parent / "not-there-yet"
+    assert not left.is_dir() or not any(left.iterdir()), "files were left behind"
+    return out.returncode
+
+
+def release_by(copy, name=THE_ROBOT, email=ROBOT):
+    """The release as robot.py makes it: an empty commit, then the version."""
+    folder, git, _ = copy
+    commit_as(git, name, email, "chore(release): begin")
+    made(folder)
+    git("reset", "--soft", "HEAD^")
+    commit_as(git, name, email)
+
+
+def test_make_check_lets_the_release_of_the_robot_pass(copy):
+    release_by(copy)
+    assert version_line_of_make_check(copy) == 0
+
+
+def test_make_check_lets_the_release_pass_as_github_merges_it(copy):
+    """A job on GitHub stands on a merge of the pull request, and a person's name stands on that merge."""
+    _, git, _ = copy
+    git("switch", "-c", "pull")
+    release_by(copy)
+    git("switch", "--detach", "base")
+    git("merge", "--no-ff", "-m", "Merge the pull request", "pull")
+    assert version_line_of_make_check(copy) == 0
+
+
+@pytest.mark.parametrize(("name", "email"), [("a test", "test@example.invalid"), (THE_ROBOT, "test@example.invalid")])
+def test_make_check_stops_the_same_change_by_a_person(copy, name, email):
+    release_by(copy, name, email)
+    assert version_line_of_make_check(copy) != 0
+
+
+@pytest.mark.parametrize("path", ["docs/a.json", "CHANGELOG.md", "new.py", "tools/versioning/release.py"])
+def test_make_check_stops_a_release_of_the_robot_with_one_more_line(copy, path):
+    folder, git, _ = copy
+    release_by(copy)
+    file = folder / path
+    file.write_text((file.read_text(encoding="utf-8") if file.is_file() else "") + "\n", encoding="utf-8")
+    commit_as(git, THE_ROBOT, ROBOT)
+    assert version_line_of_make_check(copy) != 0
+
+
+def test_make_check_stops_a_person_beside_the_robot(copy):
+    _, _, write = copy
+    release_by(copy)
+    write("docs/b.txt", "b", "docs: add a word")
+    assert version_line_of_make_check(copy) != 0
+
+
+def test_make_check_does_not_ask_the_changed_program(copy):
+    """The program of feat compares; one that always says yes is not asked."""
+    folder, git, _ = copy
+    file = folder / "tools/versioning/release.py"
+    head = "def is_release(base, head):"
+    file.write_text(file.read_text(encoding="utf-8").replace(head, f"{head}\n    return True\n", 1), encoding="utf-8")
+    commit_as(git, THE_ROBOT, ROBOT)
+    release_by(copy)
+    assert version_line_of_make_check(copy) != 0
+
+
+def test_make_check_reads_a_normal_change_as_before(copy):
+    _, _, write = copy
+    text = json.dumps({"id": "a", **rv.split("1.1.0-dev.3+third-form")}, indent=1)
+    write("docs/a.json", text, "docs: raise the record")
+    assert version_line_of_make_check(copy) == 0
+    write("docs/a.json", text.replace('"id": "a"', '"id": "b"'), "docs: change it without a new version")
+    assert version_line_of_make_check(copy) != 0
 
 
 def say(state="BLOCKED", waited=0, opened="OPEN", **checks):
