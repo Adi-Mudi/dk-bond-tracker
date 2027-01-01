@@ -1,0 +1,840 @@
+{
+ "id": "requirements-drafts-portfolio-goals-page",
+ "title": "Portfolio and Goals: 27 drafted new requirements, not yet in the PRD",
+ "version": "0.1.0",
+ "versionStage": "dev.1",
+ "versionNote": "handed-over",
+ "status": "draft",
+ "owner": "Claude (tech lead)",
+ "updatedOn": "2027-01-01",
+ "date": "2027-01-01",
+ "about": "Work in progress, handed over to the branch feat-033-documents-2. Nothing here is in the PRD, the matrix or requirement_map.py yet; feature-inventory.json already names these numbers. requirement_map is the value for design/db/coverage/requirement_map.py; feature is the feature each one belongs to.",
+ "source": "FE-D-55 (the Developer, 2027-01-01), page design/frontend/stitch/confirmed/portfolio/portfolio_goals_final_page.html",
+ "new_requirements": [
+  {
+   "id": "WL-E5",
+   "category": "conversion",
+   "check_method": "ui_review",
+   "text": "The Move form SHALL check every box when the owner leaves it and again at Move to Portfolio. With a wrong or an empty needed box it SHALL ask nothing and write nothing; a list on top SHALL count and name these boxes, and a tap on a name SHALL lead to the box. The typed values SHALL stay until the move succeeds, also after Cancel.",
+   "rationale": "the owner sees at once what is missing and types nothing twice",
+   "acceptance_criteria": [
+    {
+     "given": "an empty form",
+     "when": "Move to Portfolio is tapped",
+     "then": "\"4 details still needed\" shows on top with the four names, and \"Needed\" stands under each box; the question does not show"
+    },
+    {
+     "given": "the purchase date 1 Jan 2030",
+     "when": "the box is left",
+     "then": "\"Purchase Date: this day is in the future.\" shows"
+    },
+    {
+     "given": "a partly filled form",
+     "when": "Cancel is tapped and Move is opened again for the same row",
+     "then": "every typed value is still there"
+    }
+   ],
+   "contract_items": [
+    "moveBond"
+   ],
+   "requirement_map": "-UI",
+   "feature": "FEAT-033"
+  },
+  {
+   "id": "WL-E6",
+   "category": "conversion",
+   "check_method": "ui_review",
+   "text": "Move SHALL show the Interest Credit Day of the websites only for reading, with a pencil to enter another day from 1 to 31; without a change the day of the website SHALL count. The box is optional.",
+   "rationale": "the broker may tell another day than the websites",
+   "acceptance_criteria": [
+    {
+     "given": "a bond with the credit day 15",
+     "when": "the pencil is tapped and 20 typed",
+     "then": "the holding gets the day 20, \"Website: 15\" stands beside it, and \"Use it\" takes the day of the website back"
+    },
+    {
+     "given": "no website tells the day",
+     "when": "Move shows",
+     "then": "\"No website tells this day. Tap the pencil to enter it.\" shows and the move is possible without a day"
+    },
+    {
+     "given": "the day 32",
+     "when": "the box is left",
+     "then": "\"Enter a day from 1 to 31.\" shows and nothing is saved"
+    }
+   ],
+   "contract_items": [
+    "moveBond"
+   ],
+   "requirement_map": "HO:C BI:R",
+   "feature": "FEAT-033"
+  },
+  {
+   "id": "WL-E7",
+   "category": "conversion",
+   "check_method": "ui_review",
+   "text": "A bond that has ended MAY be moved when it was bought before its end date. A purchase date on or after the end date SHALL be refused.",
+   "rationale": "bonds the owner held before they used the app belong in the Portfolio too",
+   "acceptance_criteria": [
+    {
+     "given": "a bond that ended on 30 Nov 2026",
+     "when": "the purchase dates 30 Nov 2026 and 29 Nov 2026 are entered",
+     "then": "the first is refused with \"Purchase Date: the bond ended on 30 Nov 2026.\", the second is accepted"
+    },
+    {
+     "given": "the same bond moved with its maturity payout ticked (WL-E8)",
+     "when": "the Portfolio opens",
+     "then": "the bond is Matured"
+    }
+   ],
+   "contract_items": [
+    "moveBond"
+   ],
+   "requirement_map": "HO:C BI:R",
+   "feature": "FEAT-033"
+  },
+  {
+   "id": "WL-E8",
+   "category": "conversion",
+   "check_method": "ui_review",
+   "text": "When payouts are planned after the purchase date and before today, Move SHALL list each of them with its day and the expected amount after TDS, all ticked. The owner MAY change an amount, take ticks away, or tap \"Not for me\" on the first payout. The move SHALL save the holding and every ticked payout together, with the payout day as credit date, the remark Other and the note \"Entered at the move\"; an unticked payout stays Due.",
+   "rationale": "without the list a bond bought long ago is in Danger at once, and every payout is entered alone",
+   "acceptance_criteria": [
+    {
+     "given": "a monthly bond bought on 26 Jan 2026 with the credit day 15, and today is 30 Dec 2026",
+     "when": "Move to Portfolio is tapped",
+     "then": "\"Did you get these payouts?\" shows eleven ticked payouts with their amounts, \"11 of 11 received\" and the button \"Move with 11 payouts\""
+    },
+    {
+     "given": "one payout is unticked",
+     "when": "the move is done",
+     "then": "ten payouts are Paid, the unticked one is Due and the bond is Danger (Missed payout)"
+    },
+    {
+     "given": "the first payout is marked \"Not for me\"",
+     "when": "the move is done",
+     "then": "it counts ₹ 0 and the bond is not in Danger because of it (PF-E11)"
+    },
+    {
+     "given": "a ticked payout with an empty or wrong amount",
+     "when": "the button is tapped",
+     "then": "nothing is saved and the box is named"
+    },
+    {
+     "given": "all ticks are away",
+     "when": "the button shows",
+     "then": "it reads \"Move, add payouts later\""
+    }
+   ],
+   "contract_items": [
+    "moveBond",
+    "createPayment"
+   ],
+   "requirement_map": "HO:C MP:CU",
+   "feature": "FEAT-033"
+  },
+  {
+   "id": "WL-E9",
+   "category": "conversion",
+   "check_method": "ui_review",
+   "text": "After a successful move the Portfolio SHALL open with \"Moved to Portfolio\", and the company SHALL leave the Watchlist with all its broker rows. When the move fails, nothing SHALL be written, the typed values SHALL stay, and a strip SHALL offer Try again and Dismiss.",
+   "rationale": "the owner sees where the bond is now, and a failure costs no typing",
+   "acceptance_criteria": [
+    {
+     "given": "a bond watched at two brokers",
+     "when": "one row is moved",
+     "then": "Holdings shows the bond, both rows are gone from the Watchlist and \"Moved to Portfolio\" shows"
+    },
+    {
+     "given": "the engine cannot write",
+     "when": "the move is confirmed",
+     "then": "\"Could not move the bond\" and \"Your typed values are still here. Nothing was cleared.\" show; the Watchlist and the Portfolio are unchanged"
+    },
+    {
+     "given": "the confirm button",
+     "when": "it is tapped twice",
+     "then": "one holding is created"
+    }
+   ],
+   "contract_items": [
+    "moveBond"
+   ],
+   "requirement_map": "HO:C WE:U CL:C",
+   "feature": "FEAT-033"
+  },
+  {
+   "id": "PF-A5",
+   "category": "shell",
+   "check_method": "ui_review",
+   "text": "The Portfolio SHALL have a filter by State, Payment, Payout, Broker, Rating and Goal, and an own search for company, ISIN, broker or goal. More than one value MAY be chosen at once: values of one group add bonds, different groups narrow them. Both SHALL work on Holdings and on Payout Details. Sort SHALL show as COMING SOON.",
+   "rationale": "the owner finds a bond among many",
+   "acceptance_criteria": [
+    {
+     "given": "five holdings",
+     "when": "Filter is opened",
+     "then": "each group lists only values that exist, each with its number of bonds, and the button reads \"Show 5 of 5 bonds\""
+    },
+    {
+     "given": "the values Monthly and Quarterly and the broker GoldenPi are chosen",
+     "when": "the list shows",
+     "then": "only monthly or quarterly bonds of GoldenPi show; each value stands as a chip that can be removed, beside \"Clear all\""
+    },
+    {
+     "given": "the search \"cement\"",
+     "when": "it is typed",
+     "then": "only bonds with this word in company, ISIN, broker or goal show; closing the search shows all again"
+    },
+    {
+     "given": "nothing fits",
+     "when": "the list shows",
+     "then": "\"No bond found\" shows with the reason and the button \"Show all bonds\""
+    }
+   ],
+   "contract_items": [
+    "getBonds"
+   ],
+   "requirement_map": "HO:R BI:R GO:R MP:R",
+   "feature": "FEAT-088"
+  },
+  {
+   "id": "PF-A6",
+   "category": "shell",
+   "check_method": "ui_review",
+   "text": "Hide amounts SHALL cover every amount in rupees on the pages of Move, Portfolio and Goals with ₹ ••••, in sheets too. A typed amount SHALL be covered until its box is tapped. Only the question before Save payment SHALL show the amount it will save.",
+   "rationale": "nobody beside the owner reads the amounts",
+   "acceptance_criteria": [
+    {
+     "given": "Hide amounts is on",
+     "when": "Holdings, Payout Details, a bond, a payment sheet and a goal are opened",
+     "then": "every amount of the owner reads ₹ ••••; dates, percent and quantities stay"
+    },
+    {
+     "given": "Hide amounts is on and an amount was typed in Move",
+     "when": "the box is tapped, then left",
+     "then": "the amount shows while the box is active and is covered after"
+    }
+   ],
+   "contract_items": [
+    "getPrefs",
+    "updatePrefs"
+   ],
+   "requirement_map": "AS:RU",
+   "feature": "FEAT-117"
+  },
+  {
+   "id": "PF-A7",
+   "category": "shell",
+   "check_method": "ui_review",
+   "text": "Every company name on the pages of Move, Portfolio and Goals SHALL have a sign that copies name and ISIN together, and every ISIN one that copies only the ISIN, from the one shared part of the app (WL-C39). A tap on a copy sign SHALL NOT open the card under it.",
+   "rationale": "the owner needs both at the broker and at the bank",
+   "acceptance_criteria": [
+    {
+     "given": "a holding card",
+     "when": "the sign beside the name and the sign beside the ISIN are tapped",
+     "then": "the phone holds \"<company> <ISIN>\", then the ISIN alone; \"✓ Company name and ISIN copied\" and \"✓ ISIN copied\" show and no page opens"
+    },
+    {
+     "given": "the copy fails",
+     "when": "a sign is tapped",
+     "then": "\"Could not copy. Please try again.\" shows"
+    }
+   ],
+   "contract_items": [],
+   "requirement_map": "-UI",
+   "feature": "FEAT-089"
+  },
+  {
+   "id": "PF-A8",
+   "category": "shell",
+   "check_method": "ui_review",
+   "text": "Holdings, Payout Details and a bond SHALL have their own loading and error state, and Holdings and Payout Details an empty one: grey shapes of the page while loading, \"No holdings in your portfolio yet\" with the way to the Watchlist when empty, and \"Could not load your portfolio\" with Try again in an error. No number SHALL show while loading or in an error.",
+   "rationale": "an empty or slow page never looks broken",
+   "acceptance_criteria": [
+    {
+     "given": "no holding",
+     "when": "Holdings opens",
+     "then": "every chip reads 0, \"Showing 0 of 0\" and \"No holdings in your portfolio yet\" show with \"+ Add first bond\" and \"Go to Watchlist\""
+    },
+    {
+     "given": "the data is still read",
+     "when": "the page shows",
+     "then": "grey shapes of cards or of the table show, no spinner and no number"
+    },
+    {
+     "given": "the data cannot be read",
+     "when": "the page shows",
+     "then": "\"Could not load your portfolio\" and \"Your bonds are safe on this phone.\" show with Try again; a bond reads \"Could not load this bond\""
+    }
+   ],
+   "contract_items": [
+    "getBonds",
+    "getCashflowMatrix",
+    "getBondDetail"
+   ],
+   "requirement_map": "HO:R",
+   "feature": "FEAT-085"
+  },
+  {
+   "id": "PF-A9",
+   "category": "shell",
+   "check_method": "ui_review",
+   "text": "The Portfolio tab SHALL open the page the owner left, at its old place, with its pane; a second tap on the active tab SHALL open its first page.",
+   "rationale": "the owner goes to another tab and back without losing the place",
+   "acceptance_criteria": [
+    {
+     "given": "a bond is open in the Portfolio and the owner goes to Goals",
+     "when": "Portfolio is tapped",
+     "then": "the same bond shows at its old place"
+    },
+    {
+     "given": "a bond is open in the Portfolio",
+     "when": "the active tab Portfolio is tapped",
+     "then": "the list shows"
+    }
+   ],
+   "contract_items": [],
+   "requirement_map": "-UI",
+   "feature": "FEAT-086"
+  },
+  {
+   "id": "PF-H8",
+   "category": "logic",
+   "check_method": "logic_review",
+   "text": "The state of a holding SHALL be the first that fits: Matured (a maturity or an early exit is saved), Danger (a payout is Due, or an agency lowered the rating since the purchase), Maturing (90 days or less to the end date), On-going (everything else). A missed payout SHALL be named before a lowered rating. The list SHALL show Danger, Maturing, On-going, Matured in this order.",
+   "rationale": "one rule for the same word on every page",
+   "acceptance_criteria": [
+    {
+     "given": "a bond that ends in 90 days and one that ends in 91 days, nothing missed",
+     "when": "their states are worked out",
+     "then": "the first is Maturing, the second On-going"
+    },
+    {
+     "given": "a bond with a Due payout and a lowered rating",
+     "when": "its state is worked out",
+     "then": "it is Danger with the reason Missed payout"
+    },
+    {
+     "given": "the end date is over and the last payout is not saved",
+     "when": "its state is worked out",
+     "then": "it is Danger, not Matured: nothing is saved by itself"
+    },
+    {
+     "given": "one holding of each state",
+     "when": "the list shows",
+     "then": "the order is Danger, Maturing, On-going, Matured"
+    }
+   ],
+   "contract_items": [
+    "getBonds",
+    "getBondDetail"
+   ],
+   "requirement_map": "HO:R MP:R BI:R IR:R",
+   "feature": "FEAT-091"
+  },
+  {
+   "id": "PF-P6",
+   "category": "payout",
+   "check_method": "ui_review",
+   "text": "Months before the purchase and after the end of a bond SHALL be dim and empty. The month of the purchase SHALL read \"Bought\" with its day, and an owned month without a payout \"No payout\".",
+   "rationale": "an empty month never looks like a missed one",
+   "acceptance_criteria": [
+    {
+     "given": "a bond bought on 26 Mar 2026",
+     "when": "the matrix of 2026 is viewed",
+     "then": "January and February are dim and empty, March reads \"Bought 26 Mar\""
+    },
+    {
+     "given": "a quarterly bond",
+     "when": "an owned month between two payouts is viewed",
+     "then": "it reads \"No payout\""
+    },
+    {
+     "given": "a matured bond",
+     "when": "the months after its last payment are viewed",
+     "then": "they are dim and empty"
+    }
+   ],
+   "contract_items": [
+    "getCashflowMatrix"
+   ],
+   "requirement_map": "HO:R MP:R",
+   "feature": "FEAT-096"
+  },
+  {
+   "id": "PF-P7",
+   "category": "logic",
+   "check_method": "test",
+   "text": "The planned payouts SHALL be worked out from the purchase: interest of one cycle = quantity × face value × coupon ÷ 12 × months of the cycle; \"At maturity\" pays once for the whole time, counted as at least one year. The days SHALL be counted back from the end date with the Interest Credit Day, and a short month uses its last day; the last payout is on the end date and brings the principal. Without an end date the days are counted from the start day, five years ahead. Only days after the purchase count, and the expected amount is the interest minus 10% TDS plus the principal. Nothing SHALL ever be saved as Paid by itself.",
+   "rationale": "every page shows the same days and amounts",
+   "acceptance_criteria": [
+    {
+     "given": "100 bonds of ₹ 1,000 at 9.60%, paid monthly",
+     "when": "one payout is planned",
+     "then": "it is ₹ 800 before and ₹ 720 after TDS"
+    },
+    {
+     "given": "the credit day 31",
+     "when": "the payout of February 2027 is planned",
+     "then": "its day is 28 Feb 2027"
+    },
+    {
+     "given": "a purchase on the day of a payout",
+     "when": "the payouts are planned",
+     "then": "the first one is the next payout after it"
+    },
+    {
+     "given": "a bond without an end date, paid once a year",
+     "when": "the payouts are planned",
+     "then": "they reach five years ahead and none brings principal"
+    },
+    {
+     "given": "a payout day is over and nothing was saved",
+     "when": "the payout is read",
+     "then": "it is Due; on its own day it is still Scheduled"
+    }
+   ],
+   "contract_items": [
+    "getCashflowMatrix",
+    "getPayoutSchedule"
+   ],
+   "requirement_map": "MP:CR HO:R BI:R",
+   "feature": "FEAT-095"
+  },
+  {
+   "id": "PF-D6",
+   "category": "detail",
+   "check_method": "ui_review",
+   "text": "A bond SHALL show its goal with Saved so far and the state of the goal; a tap opens the goal. A bond without a goal SHALL offer the open goals, and the app SHALL ask once — \"Link <bond> to <goal>? It cannot be changed later.\" — before it links. Without an open goal it SHALL lead to Goals.",
+   "rationale": "one wrong tap must not link a bond for good",
+   "acceptance_criteria": [
+    {
+     "given": "a bond without a goal",
+     "when": "a goal is chosen and \"Link to goal\" is tapped",
+     "then": "the bond belongs to the goal, \"Linked to goal\" shows and the choice is gone"
+    },
+    {
+     "given": "the question is showing",
+     "when": "Go back is tapped",
+     "then": "nothing is linked"
+    },
+    {
+     "given": "no open goal",
+     "when": "the bond is viewed",
+     "then": "\"No open goal. Create one first, then link it here.\" shows with the button \"Go to Goals\""
+    }
+   ],
+   "contract_items": [
+    "updateBond",
+    "getGoals"
+   ],
+   "requirement_map": "BP:U GO:R",
+   "feature": "FEAT-031"
+  },
+  {
+   "id": "PF-D7",
+   "category": "detail",
+   "check_method": "ui_review",
+   "text": "A bond that is not finished SHALL show the interest the owner will get: one payout before TDS, its TDS and after TDS, and for the next 12 months the number of payouts and the interest after TDS. Principal SHALL NOT be counted; one sentence SHALL say when it comes back.",
+   "rationale": "the owner knows what comes without working it out",
+   "acceptance_criteria": [
+    {
+     "given": "a monthly bond of ₹ 800 before TDS that runs longer than a year",
+     "when": "the detail is viewed",
+     "then": "₹ 800, − ₹ 80 and ₹ 720 show, and for the next 12 months 12 payouts and ₹ 8,640"
+    },
+    {
+     "given": "a bond without an end date",
+     "when": "the detail is viewed",
+     "then": "the sentence says that the principal has no fixed day"
+    },
+    {
+     "given": "a matured bond",
+     "when": "the detail is viewed",
+     "then": "the card is not there"
+    }
+   ],
+   "contract_items": [
+    "getBondDetail",
+    "getPayoutSchedule"
+   ],
+   "requirement_map": "MP:R HO:R BI:R",
+   "feature": "FEAT-103"
+  },
+  {
+   "id": "PF-D8",
+   "category": "detail",
+   "check_method": "ui_review",
+   "text": "A bond SHALL show the owner's purchase only for reading: Purchased Quantity, Invested Amount, Purchase Date and Demat / Broker Ref, and the broker of the Watchlist when it is another one.",
+   "rationale": "a confirmed move is never changed, but can be read",
+   "acceptance_criteria": [
+    {
+     "given": "a bond moved from the row Grip with the reference Zerodha-Kite",
+     "when": "the detail is viewed",
+     "then": "the four values show and \"Broker in the Watchlist\" reads Grip; no box can be changed"
+    },
+    {
+     "given": "the same name in both",
+     "when": "the detail is viewed",
+     "then": "the line \"Broker in the Watchlist\" is not there"
+    }
+   ],
+   "contract_items": [
+    "getBondDetail"
+   ],
+   "requirement_map": "HO:R BP:R",
+   "feature": "FEAT-103"
+  },
+  {
+   "id": "PF-D9",
+   "category": "logic",
+   "check_method": "test",
+   "text": "XIRR SHALL be the yearly return worked out from the invested amount on the purchase date and every saved amount on its credit date; for a bond that is not finished the invested amount SHALL count as coming back today. Without a saved payment it SHALL show a dash.",
+   "rationale": "the return must be true to the days on which money moved",
+   "acceptance_criteria": [
+    {
+     "given": "₹ 1,00,000 invested, and ₹ 1,10,000 of the maturity saved 365.25 days later",
+     "when": "XIRR is worked out",
+     "then": "it is 10.00%"
+    },
+    {
+     "given": "a bond without a saved payment",
+     "when": "the detail is viewed",
+     "then": "\"XIRR —\" shows"
+    },
+    {
+     "given": "an open bond with saved interest",
+     "when": "XIRR is worked out",
+     "then": "the invested amount counts as coming back today"
+    }
+   ],
+   "contract_items": [
+    "getBondDetail"
+   ],
+   "requirement_map": "HO:R MP:R",
+   "feature": "FEAT-101"
+  },
+  {
+   "id": "PF-E11",
+   "category": "payment",
+   "check_method": "ui_review",
+   "text": "The first payout after the purchase SHALL offer \"Not for me, the seller got it\" while it is Due. The app SHALL ask once; then the payout counts ₹ 0, is no longer Due, and cannot be changed later. No other payout SHALL offer it.",
+   "rationale": "bought just before a payout, the seller can still get it",
+   "acceptance_criteria": [
+    {
+     "given": "a bond whose first payout is Due",
+     "when": "\"Not for me, the seller got it\" and then \"Save as Not for me\" are tapped",
+     "then": "\"Saved: Not for me\" shows, the cell and the list read \"Not for me\", Received stays the same and the bond leaves Danger"
+    },
+    {
+     "given": "the question \"Not for me: payout of Dec 2026?\"",
+     "when": "Go back is tapped",
+     "then": "nothing is saved"
+    },
+    {
+     "given": "the second payout is Due, or the first is Scheduled",
+     "when": "its sheet opens",
+     "then": "the button is not there"
+    }
+   ],
+   "contract_items": [
+    "createPayment",
+    "updatePayment"
+   ],
+   "requirement_map": "MP:CU",
+   "feature": "FEAT-112"
+  },
+  {
+   "id": "PF-E12",
+   "category": "payment",
+   "check_method": "ui_review",
+   "text": "A Scheduled payout SHALL open as Expected payout with interest before TDS, TDS, principal and the amount after TDS, and with \"I already got this payment\" and \"The bond ended early\". A month without a payout SHALL open \"No payout in <month>\" with how often the bond pays, the next payout and, when a payout is Due, a button to enter it.",
+   "rationale": "the owner can look ahead and can enter money that came early",
+   "acceptance_criteria": [
+    {
+     "given": "a Scheduled payout",
+     "when": "\"I already got this payment\" is tapped",
+     "then": "Edit Payment opens for it"
+    },
+    {
+     "given": "a quarterly bond with a Due payout in November",
+     "when": "the \"No payout\" cell of December is tapped",
+     "then": "\"No payout in Dec 2026\", \"This bond pays every 3 months.\", the next payout and \"Enter the payment of Nov 2026\" show"
+    },
+    {
+     "given": "a finished bond",
+     "when": "a month without a payout is opened",
+     "then": "\"The bond ended early\" is not offered"
+    }
+   ],
+   "contract_items": [
+    "getBondDetail",
+    "getPayoutSchedule"
+   ],
+   "requirement_map": "MP:R",
+   "feature": "FEAT-105"
+  },
+  {
+   "id": "PF-E13",
+   "category": "logic",
+   "check_method": "logic_review",
+   "text": "A payment SHALL be refused when its principal is more than the principal of the bond, when the amount is smaller than the interest or the principal of its type, or when Interest + Principal holds no principal. Principal in a month that pays only interest SHALL give a warning and can be saved.",
+   "rationale": "a wrong amount cannot be corrected later",
+   "acceptance_criteria": [
+    {
+     "given": "a bond with ₹ 1,00,000 principal",
+     "when": "₹ 1,00,001 is entered as Principal only",
+     "then": "it is refused with the principal of the bond in the sentence"
+    },
+    {
+     "given": "a planned interest of ₹ 720 after TDS",
+     "when": "₹ 720 is entered as Interest + Principal",
+     "then": "it is refused: there is no principal in this amount"
+    },
+    {
+     "given": "a maturity of ₹ 1,00,000 principal",
+     "when": "₹ 90,000 is entered as Maturity redemption",
+     "then": "it is refused and \"Interest + Principal\" is suggested"
+    },
+    {
+     "given": "a month that pays only interest",
+     "when": "₹ 1,00,720 is entered",
+     "then": "\"Principal was not planned\" shows with the question if the bond ended early, and the payment can be saved"
+    }
+   ],
+   "contract_items": [
+    "createPayment",
+    "updatePayment"
+   ],
+   "requirement_map": "MP:U HO:R",
+   "feature": "FEAT-109"
+  },
+  {
+   "id": "PF-E14",
+   "category": "logic",
+   "check_method": "logic_review",
+   "text": "A saved early exit SHALL finish the bond: its state is Matured, its later planned payouts go away, and the company is free for a new bond. An earlier payout that is Due SHALL stay Due until the owner enters it. The proceeds SHALL count as Received, not as interest.",
+   "rationale": "after the exit nothing more comes from this bond",
+   "acceptance_criteria": [
+    {
+     "given": "a bond with payouts until 2028",
+     "when": "an early exit is saved in Dec 2026",
+     "then": "no payout after Dec 2026 is planned, the card is grey and the state Matured"
+    },
+    {
+     "given": "the same company",
+     "when": "a new bond of it is added to the Watchlist",
+     "then": "it is allowed"
+    },
+    {
+     "given": "a bond linked to a goal",
+     "when": "its early exit is saved",
+     "then": "the proceeds are not counted as returns of the goal"
+    }
+   ],
+   "contract_items": [
+    "updatePayment",
+    "getBondDetail"
+   ],
+   "requirement_map": "MP:UD HO:RU",
+   "feature": "FEAT-113"
+  },
+  {
+   "id": "PF-E15",
+   "category": "payment",
+   "check_method": "ui_review",
+   "text": "A saved payment SHALL open only for reading, with amount, type, interest, TDS, principal, total, credit date, remarks and note, and \"Correct a payment\" SHALL show as COMING SOON (PF-E10).",
+   "rationale": "the owner can look up what was saved",
+   "acceptance_criteria": [
+    {
+     "given": "a Paid cell",
+     "when": "it is tapped",
+     "then": "all nine values show with \"Saved. A saved payment cannot be changed.\"; no box can be changed"
+    },
+    {
+     "given": "a saved early exit",
+     "when": "it is opened",
+     "then": "Exit Date, Liquidation Proceeds, Exit reason and Exit Remark show"
+    }
+   ],
+   "contract_items": [
+    "getPayments"
+   ],
+   "requirement_map": "MP:R",
+   "feature": "FEAT-112"
+  },
+  {
+   "id": "GL-37",
+   "category": "logic",
+   "check_method": "test",
+   "text": "A month SHALL be missed when it is over and invested plus returns are below the monthly amount. Months before the month in which the goal was made SHALL never be missed; the app SHALL keep the day the goal was made.",
+   "rationale": "a goal with an old start must not begin Behind",
+   "acceptance_criteria": [
+    {
+     "given": "a goal made on 30 Dec 2026 that starts in Jan 2026 and has no bond",
+     "when": "it is viewed in Dec 2026 and in Jan 2027",
+     "then": "in December no month is missed; in January one is, December 2026"
+    },
+    {
+     "given": "the current month is below the amount",
+     "when": "the goal is viewed",
+     "then": "the month is not missed; it shows \"to go\""
+    }
+   ],
+   "contract_items": [
+    "getGoals",
+    "getGoalDetail"
+   ],
+   "requirement_map": "GO:CR HO:R MP:R",
+   "feature": "FEAT-055"
+  },
+  {
+   "id": "GL-38",
+   "category": "logic",
+   "check_method": "test",
+   "text": "Saved so far SHALL be the invested amounts plus the interest received of the linked bonds. Principal that comes back and the proceeds of an early exit SHALL NOT be counted again. A month is completed when its invested plus returns reach the monthly amount.",
+   "rationale": "money that is paid back was counted when it was invested",
+   "acceptance_criteria": [
+    {
+     "given": "a linked bond with ₹ 30,000 invested, ₹ 1,800 interest and its maturity saved",
+     "when": "the goal is viewed",
+     "then": "Saved so far is ₹ 31,800"
+    },
+    {
+     "given": "₹ 10,000 a month; a month with ₹ 9,930 invested and ₹ 70 returns",
+     "when": "the table is viewed",
+     "then": "the month is completed"
+    }
+   ],
+   "contract_items": [
+    "getGoals",
+    "getGoalDetail"
+   ],
+   "requirement_map": "HO:R MP:R",
+   "feature": "FEAT-065"
+  },
+  {
+   "id": "GL-39",
+   "category": "table",
+   "check_method": "ui_review",
+   "text": "The Month by month table SHALL hold what was invested and received before the first and after the last month of the goal in the rows \"Before <month>\" and \"After <month>\", only when there is such money. Long stretches of months SHALL fold into one line \"N more months\", which a tap opens.",
+   "rationale": "the table and Saved so far must agree",
+   "acceptance_criteria": [
+    {
+     "given": "a linked bond bought before the goal starts",
+     "when": "the table is viewed",
+     "then": "\"Before Jul 2026\" holds it, without a target, and the last row gives Saved so far"
+    },
+    {
+     "given": "a goal of 28 months",
+     "when": "the table is viewed, then \"more months\" is tapped",
+     "then": "the first, the last and the months around today show; then all 28"
+    }
+   ],
+   "contract_items": [
+    "getGoalDetail"
+   ],
+   "requirement_map": "GO:R HO:R MP:R",
+   "feature": "FEAT-066"
+  },
+  {
+   "id": "GL-40",
+   "category": "lifecycle",
+   "check_method": "ui_review",
+   "text": "Archive goal SHALL happen at once and SHALL show \"Goal archived\" with Undo for 10 seconds. Undo SHALL bring the goal back unchanged; after that it stays archived. Linked bonds SHALL keep the goal. A goal is never deleted.",
+   "rationale": "a wrong tap can be taken back without one more question",
+   "acceptance_criteria": [
+    {
+     "given": "an open goal",
+     "when": "Archive goal is tapped",
+     "then": "the list shows it as Archived with \"Goal archived\" and Undo"
+    },
+    {
+     "given": "Undo is tapped within 10 seconds",
+     "when": "the list shows",
+     "then": "the goal has its old state and \"Goal is back\" shows"
+    },
+    {
+     "given": "10 seconds are over",
+     "when": "the goal is opened",
+     "then": "no way back is offered"
+    }
+   ],
+   "contract_items": [
+    "archiveGoal"
+   ],
+   "requirement_map": "GO:U",
+   "feature": "FEAT-070"
+  },
+  {
+   "id": "GL-41",
+   "category": "form",
+   "check_method": "test",
+   "text": "A goal with the same name and the same start and end month as another goal SHALL be refused; capital and small letters and blanks at the ends make no difference. The same name with other months is allowed.",
+   "rationale": "two equal goals cannot be told apart at the move",
+   "acceptance_criteria": [
+    {
+     "given": "the goal \"Emergency Fund\" from Jan 2026 to Jun 2026",
+     "when": "\" emergency fund\" with the same months is saved",
+     "then": "\"You already have this goal, with the same name and dates.\" shows and nothing is saved"
+    },
+    {
+     "given": "the same name with another end month",
+     "when": "it is saved",
+     "then": "it is accepted"
+    }
+   ],
+   "contract_items": [
+    "createGoal",
+    "updateGoal"
+   ],
+   "requirement_map": "GO:CRU",
+   "feature": "FEAT-063"
+  }
+ ],
+ "app_navigation_edits": [
+  {
+   "from": "It is hidden in forms and inner screens.\", \"req\": \"WL-A5\"",
+   "to": "It is hidden in forms, in inner screens and on Payout Details.\", \"req\": \"PF-A3\""
+  },
+  {
+   "from": "{\"to\": \"hfilter\", \"by\": \"filter or sort\"}]}",
+   "to": "{\"to\": \"hfilter\", \"by\": \"filter\", \"req\": \"PF-A5\"}]}"
+  },
+  {
+   "from": "\"name\": \"Filter and sort\", \"kind\": \"sheet\", \"req\": \"PF-H1\", \"state\": \"not drawn yet (FE-S-19)\"}",
+   "to": "\"name\": \"Filter\", \"kind\": \"sheet\", \"req\": \"PF-A5\"}"
+  },
+  {
+   "from": "{\"id\": \"bond\", \"name\": \"Bond Detail\", \"kind\": \"page\", \"req\": \"PF-D1\"}",
+   "to": "{\"id\": \"bond\", \"name\": \"Bond Detail\", \"kind\": \"page\", \"req\": \"PF-D1\", \"opens\": [{\"to\": \"payedit\", \"by\": \"tap a payment\", \"req\": \"PF-D5\"}, {\"to\": \"goal\", \"by\": \"tap its goal\", \"req\": \"PF-D6\"}, {\"to\": \"goals\", \"by\": \"Go to Goals, without an open goal\", \"req\": \"PF-D6\"}]}"
+  },
+  {
+   "from": "\"opens\": [{\"to\": \"payedit\", \"by\": \"tap a cell\"}]}",
+   "to": "\"opens\": [{\"to\": \"payedit\", \"by\": \"tap a cell\"}, {\"to\": \"bond\", \"by\": \"tap a row\", \"req\": \"PF-D1\"}, {\"to\": \"hfilter\", \"by\": \"filter\", \"req\": \"PF-A5\"}]}"
+  },
+  {
+   "from": "{\"to\": \"move\", \"by\": \"Move to Portfolio\"}, {\"to\": \"wdetail\", \"by\": \"Details\", \"req\": \"WL-D5\"}",
+   "to": "{\"to\": \"wdetail\", \"by\": \"tap a row or a card\", \"req\": \"WL-D5\"}"
+  },
+  {
+   "from": "\"name\": \"Watched bond\", \"kind\": \"page\", \"req\": \"WL-D5\", \"opens\": [",
+   "to": "\"name\": \"Watched bond\", \"kind\": \"page\", \"req\": \"WL-D5\", \"opens\": [{\"to\": \"move\", \"by\": \"Move to Portfolio, at the end\", \"req\": \"WL-E1\"}, "
+  },
+  {
+   "from": "{\"to\": \"port\", \"by\": \"Confirm Move\", \"req\": \"WL-E4\"}]}",
+   "to": "{\"to\": \"payouts\", \"by\": \"Move to Portfolio, with old payouts\", \"req\": \"WL-E8\"}, {\"to\": \"port\", \"by\": \"Move to Portfolio, after the question\", \"req\": \"WL-E4\"}]},\n   {\"id\": \"payouts\", \"name\": \"Did you get these payouts?\", \"kind\": \"sheet\", \"req\": \"WL-E8\", \"opens\": [{\"to\": \"port\", \"by\": \"Move with N payouts\"}, {\"to\": \"move\", \"by\": \"Go back\"}]}"
+  },
+  {
+   "from": "{\"to\": \"goal\", \"by\": \"Details\"}]}",
+   "to": "{\"to\": \"goal\", \"by\": \"tap a goal card\", \"req\": \"GL-06\"}]}"
+  },
+  {
+   "from": "{\"to\": \"bond\", \"by\": \"tap a linked bond\", \"req\": \"GL-22\"}]}",
+   "to": "{\"to\": \"bond\", \"by\": \"tap a linked bond\", \"req\": \"GL-22\"}, {\"to\": \"port\", \"by\": \"Link a bond, without a linked bond\", \"req\": \"GL-32\"}]}"
+  },
+  {
+   "from": "\"path\": [\"watch\", \"move\", \"port\"], \"end\": \"the bond is a holding\", \"fail\": \"above the company limit the move is blocked with a reason (DBC-06)\"",
+   "to": "\"path\": [\"watch\", \"wdetail\", \"move\", \"port\"], \"end\": \"the bond is a holding and its old payouts are saved\", \"fail\": \"more than the maximum cannot be typed (WL-E1); when the move is not saved, the values stay with Try again (WL-E9)\""
+  }
+ ]
+}
