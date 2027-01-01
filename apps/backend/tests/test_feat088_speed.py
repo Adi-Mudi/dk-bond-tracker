@@ -177,7 +177,7 @@ def asked(engine, operation):
 
 
 @pytest.mark.parametrize("operation", PAGES)
-def test_FEAT088_XC4_only_what_a_page_shows_whole_is_read_whole(filled, monkeypatch, operation):
+def test_FEAT088_XC4_TC57_only_what_a_page_shows_whole_is_read_whole(filled, monkeypatch, operation):
     found = statements(monkeypatch, lambda: asked(filled, operation))
     assert found
     with closing(filled.phone.database.connect(read_only=True)) as conn:
@@ -185,7 +185,7 @@ def test_FEAT088_XC4_only_what_a_page_shows_whole_is_read_whole(filled, monkeypa
     assert {name for names in whole.values() for name in names} == PAGES[operation][2], whole
 
 
-def test_FEAT088_XC4_a_missing_index_is_found(filled, monkeypatch):
+def test_FEAT088_XC4_TC57_a_missing_index_is_found(filled, monkeypatch):
     """Without the index of the goal the bonds of one goal are searched through all bonds."""
     found = statements(monkeypatch, lambda: asked(filled, "getGoalDetail"))
     with closing(filled.phone.database.connect()) as conn:

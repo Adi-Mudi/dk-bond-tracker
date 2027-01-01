@@ -46,6 +46,61 @@ def test_a_call_in_the_code_that_the_list_does_not_name():
     assert "goals calls getAlerts" in lists.code_gaps(screen([["getGoals"]]), code)[0]
 
 
+SPEC_LINE = "**Contract:** `linkGoal` PATCH /bonds/{bondId}/goal, request: bondId (path, required); body {goalId*, note} → 200, 404 (* = required)"
+LINK = {
+    "linkGoal": {
+        "address": "PATCH /bonds/{bondId}/goal",
+        "inputs": {"bondId": True},
+        "fields": {"goalId": True, "note": False},
+        "answers": {"200", "404"},
+    }
+}
+
+
+@pytest.mark.parametrize(
+    "old, new, told",
+    [
+        ("", "", None),
+        ("`linkGoal`", "`tieGoal`", "no operation tieGoal"),
+        ("PATCH", "POST", "address"),
+        ("/goal,", "/goals,", "address"),
+        ("(path, required)", "(path)", "inputs"),
+        ("goalId*", "goalId", "fields"),
+        (", note", ", remark", "fields"),
+        (", 404", "", "answers"),
+    ],
+)
+def test_a_spec_that_says_something_else_than_the_contract(old, new, told):
+    found = lists.spec_gaps({"spec.json": SPEC_LINE.replace(old, new)}, LINK)
+    assert (found == []) if told is None else (len(found) == 1 and told in found[0])
+
+
+def test_the_operations_are_read_with_every_reference():
+    goal = lists.operations(ROOT)["updateGoal"]
+    assert goal["address"] == "PATCH /goals/{goalId}"
+    assert goal["inputs"]["goalId"] and goal["inputs"]["Idempotency-Key"]
+    assert "name" in goal["fields"] and "412" in goal["answers"]
+
+
+def test_a_record_with_an_operation_that_is_gone():
+    rows = [("one row", "contract: createGoal, tieGoal; tables goal:C")]
+    assert ["tieGoal" in one for one in lists.gone(rows, "operationId: createGoal")] == [True]
+
+
+def test_a_second_copy_of_a_contract_file(tmp_path):
+    for name, text in {
+        "contracts/goal.json": '{"goal": 1}',
+        "docs/goal.json": '{"goal": 1}',
+        "docs/api.yaml": "openapi: 3.1.0",
+        "legacy/goal.json": '{"goal": 1}',
+        "docs/other.json": '{"goal": 2}',
+    }.items():
+        (tmp_path / name).parent.mkdir(exist_ok=True)
+        (tmp_path / name).write_text(text, encoding="utf-8")
+    files = [p.relative_to(tmp_path).as_posix() for p in tmp_path.rglob("*.*")]
+    assert sorted(one.split()[0] for one in lists.copies(files, tmp_path)) == ["docs/api.yaml", "docs/goal.json"]
+
+
 def test_the_engine_opens_to_no_website():
     assert lists.cors_gaps({"a.py": 'r.headers["Access-Control-Allow-Origin"] = "*"'}) == ["a.py sends an Access-Control header"]
 

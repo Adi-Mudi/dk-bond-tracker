@@ -420,7 +420,7 @@ def write(engine, operation, raw=None, **headers):
 
 @pytest.mark.parametrize("operation", WRITES)
 @pytest.mark.parametrize("kind", NO_JSON)
-def test_FEAT088_XC1_a_body_that_cannot_be_read_is_refused_and_changes_nothing(engine, operation, kind):
+def test_FEAT088_XC1_TC53_a_body_that_cannot_be_read_is_refused_and_changes_nothing(engine, operation, kind):
     before = engine.everything()
     more = {"Content-Encoding": "gzip"} if kind == "packed" else {}
     answer = write(engine, operation, NO_JSON[kind], **more)
@@ -429,13 +429,13 @@ def test_FEAT088_XC1_a_body_that_cannot_be_read_is_refused_and_changes_nothing(e
 
 
 @pytest.mark.parametrize("operation", WITHOUT_A_BODY)
-def test_FEAT088_XC1_a_body_that_nobody_reads_does_no_harm(engine, operation):
+def test_FEAT088_XC1_TC53_a_body_that_nobody_reads_does_no_harm(engine, operation):
     path = place(engine, WITHOUT_A_BODY[operation])
     assert engine.ask(operation, "POST", path, raw=NO_JSON["not UTF-8"]).status_code == 200
 
 
 @pytest.mark.parametrize("operation", WRITES)
-def test_FEAT088_XC1_a_body_of_64_KiB_is_read_and_one_byte_more_is_not(engine, operation):
+def test_FEAT088_XC1_TC53_a_body_of_64_KiB_is_read_and_one_byte_more_is_not(engine, operation):
     full = json.dumps(WRITES[operation][2]).encode().ljust(MAX_BODY)
     before = engine.everything()
     assert write(engine, operation, full + b" ").status_code == 413
@@ -444,7 +444,7 @@ def test_FEAT088_XC1_a_body_of_64_KiB_is_read_and_one_byte_more_is_not(engine, o
 
 
 @pytest.mark.parametrize(("told", "sent"), [(200, b'{"name":"Car"'), (5, json.dumps(NEW_GOAL).encode())])
-def test_FEAT088_XC1_a_wrong_length_stores_nothing_and_the_engine_goes_on(engine, told, sent):
+def test_FEAT088_XC1_TC53_a_wrong_length_stores_nothing_and_the_engine_goes_on(engine, told, sent):
     """More told than sent, and less: the line is real, because a test client corrects the length."""
     before, key = engine.everything(), engine.nonce["X-DKBT-Nonce"]
     server = create_server(engine.app, refused_by_the_server, 0, Serving(threads=2))
@@ -479,7 +479,7 @@ ATTACKS = (
 
 
 @pytest.mark.parametrize("text", ATTACKS)
-def test_FEAT088_XC1_an_attack_text_is_only_a_text(engine, text):
+def test_FEAT088_XC1_TC53_an_attack_text_is_only_a_text(engine, text):
     """The search finds no bond with it; a name and a note come back as they were typed."""
     tables = engine.rows("SELECT name FROM sqlite_master ORDER BY name")
     assert held(engine, q=text)["items"] == []
@@ -500,7 +500,7 @@ def test_FEAT088_XC1_an_attack_text_is_only_a_text(engine, text):
     assert len(held(engine)["items"]) == 5
 
 
-def test_FEAT088_XC1_the_log_of_every_operation_has_no_name_and_no_amount(engine):
+def test_FEAT088_XC1_TC53_the_log_of_every_operation_has_no_name_and_no_amount(engine):
     for operation, path in READS.items():
         assert engine.ask(operation, "GET", place(engine, path)).status_code == 200
     for operation in WRITES:
@@ -517,7 +517,7 @@ def test_FEAT088_XC1_the_log_of_every_operation_has_no_name_and_no_amount(engine
 
 
 @pytest.mark.parametrize("operation", READS)
-def test_FEAT088_XC1_a_fault_with_a_very_long_text_stays_one_short_line_of_the_log(engine, monkeypatch, operation):
+def test_FEAT088_XC1_TC53_a_fault_with_a_very_long_text_stays_one_short_line_of_the_log(engine, monkeypatch, operation):
     """The fault of the database is played; the next question is answered again."""
     path, before = place(engine, READS[operation]), engine.everything()
 
@@ -536,7 +536,7 @@ def test_FEAT088_XC1_a_fault_with_a_very_long_text_stays_one_short_line_of_the_l
     assert engine.everything() == before
 
 
-def test_FEAT088_XC4_what_is_kept_in_memory_is_never_old(engine):
+def test_FEAT088_XC4_TC57_what_is_kept_in_memory_is_never_old(engine):
     """New facts, another day and a clock set back: list and table follow at once, as if nothing was kept (kept.py)."""
     database = engine.phone.database
 
@@ -566,7 +566,7 @@ def test_FEAT088_XC4_what_is_kept_in_memory_is_never_old(engine):
 
 
 @pytest.mark.parametrize("seed", range(8))
-def test_FEAT088_XC1_made_sequences_of_create_read_change_and_archive(engine, seed):
+def test_FEAT088_XC1_TC53_made_sequences_of_create_read_change_and_archive(engine, seed):
     """Each step uses the ids of the answers before it; every answer is compared with the contract, and the end with
     what the steps should have left."""
     numbers = (zlib.crc32(f"{seed}-{turn}".encode()) >> 8 for turn in itertools.count())

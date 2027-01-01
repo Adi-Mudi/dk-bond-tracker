@@ -2,8 +2,8 @@
  "id": "FEAT-095-contract-build",
  "title": "FEAT-095 — contract build checklist",
  "version": "0.1.0",
- "versionStage": "dev.5",
- "versionNote": "test-time-on-github",
+ "versionStage": "dev.6",
+ "versionNote": "spec-and-contract-compared",
  "status": "answered by Claude (records builder); no audit, no signature and no approval yet",
  "owner": "Claude (tech lead)",
  "date": "2027-01-01",
@@ -22,8 +22,8 @@
  "work_order_step": "8 (Plan)",
  "rule": "one row per point of the named subtabs, each with a reason; pass, partial (the issue that closes it, or adapted: the project decision it follows), pending (the later step, feature or issue that closes it) or n/a (why it does not apply); a point set once for the project points to the project's answer (AGENTS.md Feature sequence)",
  "counts": {
-  "pass": 177,
-  "partial": 76,
+  "pass": 181,
+  "partial": 72,
   "n/a": 79,
   "pending": 5
  },
@@ -291,21 +291,24 @@
    "subtab": "Overview",
    "id": "3.11",
    "title": "APPROVED CHANGE EDITS THE CONTRACT IN PLACE",
-   "status": "partial",
+   "status": "pass",
    "evidence": [
-    "contracts/catalog.json"
+    "config/scripts/check_contract_lists.py#def copies",
+    "tests/integration/test_contract_lists.py#test_a_second_copy_of_a_contract_file"
    ],
-   "note": "the contract is changed at its own paths; the structure check does not look for copies of a locked file yet — Complete step"
+   "note": "the contract is changed at its own paths; a second copy of one of its files, or an OpenAPI document elsewhere, makes the check red"
   },
   {
    "subtab": "Overview",
    "id": "3.12",
    "title": "ONE UPDATE SWEEP PER CONTRACT CHANGE",
-   "status": "partial",
+   "status": "pass",
    "evidence": [
-    "contracts/changelog.json"
+    "config/scripts/check_contract_lists.py#def gone",
+    "tests/integration/test_contract_lists.py#test_a_record_with_an_operation_that_is_gone",
+    "config/scripts/gen_api_client.py"
    ],
-   "note": "the app client is generated from the contract; no script searches the records for removed names yet — Complete step"
+   "note": "the check reads the contract line of every spec and every row of the matrix; a name the contract no longer has is red. The app client is made from the contract and compared"
   },
   {
    "subtab": "Overview",
@@ -625,12 +628,12 @@
    "subtab": "Level 1 · FE ↔ Controller",
    "id": "3.5",
    "title": "READABLE CONTRACT AND SPEC FILE SAY THE SAME THING",
-   "status": "partial",
+   "status": "pass",
    "evidence": [
-    "docs/specs/FEAT-095.json",
-    "contracts/openapi.yaml"
+    "config/scripts/check_contract_lists.py#def spec_gaps",
+    "tests/integration/test_contract_lists.py#test_a_spec_that_says_something_else_than_the_contract"
    ],
-   "note": "nobody has compared words and file field by field — Full testing step"
+   "note": "address, inputs, fields, required or not, and answers of each operation in the specs are compared with the file: 0 differences in 52 lines; each kind of difference was planted and found"
   },
   {
    "subtab": "Level 1 · FE ↔ Controller",
@@ -2997,12 +3000,12 @@
    "subtab": "Execution",
    "id": "2.7",
    "title": "SCOPE UNCHANGED DURING IMPLEMENTATION",
-   "status": "partial",
+   "status": "pass",
    "evidence": [
-    "docs/reviews/portfolio-goals/build-slices.json",
-    "contracts/changelog.json"
+    "docs/specs/FEAT-095.json#Decision",
+    "config/scripts/check_tracking.py"
    ],
-   "note": "the scope of the slice stayed; rules were added after the lead's questions (exit before a saved payment, highest amount) and stand in the spec — Full testing step"
+   "note": "app and engine serve the same operations of this one feature; the rules that came after the lead's questions belong to it and stand in the spec. Every function names its feature, requirement and test case, and GitHub checks it"
   },
   {
    "subtab": "Execution",
