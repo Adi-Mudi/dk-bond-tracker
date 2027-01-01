@@ -9,7 +9,7 @@ import 'package:app/features/portfolio/domain/entities/bond_page.dart';
 import 'package:app/features/portfolio/presentation/state/portfolio_data.dart';
 import 'package:app/features/portfolio/presentation/widgets/buttons.dart';
 import 'package:app/features/portfolio/presentation/widgets/choice_box.dart';
-import 'package:app/features/portfolio/presentation/widgets/copy_signs.dart';
+import 'package:app/core/widgets/copy_tag.dart';
 import 'package:app/features/portfolio/presentation/widgets/look.dart';
 import 'package:app/features/portfolio/presentation/widgets/windows.dart';
 import 'package:app/l10n/app_localizations.dart';

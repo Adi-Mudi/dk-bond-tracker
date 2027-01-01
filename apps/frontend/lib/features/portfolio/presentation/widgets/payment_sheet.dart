@@ -9,7 +9,7 @@ import 'package:app/features/portfolio/domain/entities/payment.dart';
 import 'package:app/features/portfolio/presentation/state/payment_draft.dart';
 import 'package:app/features/portfolio/presentation/state/portfolio_data.dart';
 import 'package:app/features/portfolio/presentation/widgets/buttons.dart';
-import 'package:app/features/portfolio/presentation/widgets/copy_signs.dart';
+import 'package:app/core/widgets/copy_tag.dart';
 import 'package:app/features/portfolio/presentation/widgets/find_tools.dart';
 import 'package:app/features/portfolio/presentation/widgets/interest_rows.dart';
 import 'package:app/features/portfolio/presentation/widgets/look.dart';

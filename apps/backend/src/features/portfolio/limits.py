@@ -34,6 +34,7 @@ WORDS = {
 FINISHED = "This bond is finished already."
 OF_THE_TYPE = ("noPrincipal", "onlyMaturity")
 Body = Mapping[str, Any]
+Wrong = list[tuple[str, str]]  # the field by its name in the contract, and what it should be
 
 
 def new_payment(body: Body, one: Bought, today: dt.date) -> dict[str, object]:
@@ -57,15 +58,22 @@ def purchase_day(text: str) -> dt.date:
 
 
 def to_ask(terms: Terms, today: dt.date) -> tuple[Payout, ...]:
-    """The payouts from the purchase until yesterday; a purchase stands between 1990 and today, before the end."""
+    """The payouts from the purchase until yesterday."""
+    if problem := wrong_purchase_day(terms, today):
+        raise RuleViolated(errors=[("query:/purchaseDate", problem)])
+    return first_to_ask(terms, today)
+
+
+def wrong_purchase_day(terms: Terms, today: dt.date) -> str | None:
+    """A purchase stands between 1990 and today, before the end of the bond."""
     on, end = terms.purchase_on, terms.maturity_on
     if on > today:
-        raise RuleViolated(errors=[("query:/purchaseDate", WORDS["inTheFuture"])])
+        return WORDS["inTheFuture"]
     if end and on >= end:
-        raise RuleViolated(errors=[("query:/purchaseDate", "is before the end of the bond")])
-    if on < FIRST_DAY or len(found := first_to_ask(terms, today)) > MOST_PAYOUTS:
-        raise RuleViolated(errors=[("query:/purchaseDate", "is too long ago")])
-    return found
+        return "is before the end of the bond"
+    if on < FIRST_DAY or len(first_to_ask(terms, today)) > MOST_PAYOUTS:
+        return "is too long ago"
+    return None
 
 
 def day_of(text: str, name: str, place: str = "") -> dt.date:
@@ -78,20 +86,24 @@ def day_of(text: str, name: str, place: str = "") -> dt.date:
 def of_the_seller(sent: Body, one: Bought) -> dict[str, object]:
     """Only the first payout, and only when it is due; the month is done and every amount is 0."""
     refuse_beside(sent, (*BESIDE_NO_PAYMENT, "paymentType", *OF_AN_EXIT))
-    line = free_line(sent["month"], one)
-    if line is None or line.planned is None or line.planned.number != 1 or line.state != "due":
-        refuse_one("notForMe", "fits only the first payout, when it is due")
-    if line.planned.principal_minor:
-        refuse_one("notForMe", "does not fit a payout with the principal: the bond would never end")
+    refuse(wrong_of_the_seller(free_line(sent["month"], one)))
     nothing = dict.fromkeys(("received_minor", "tds_minor", "principal_minor"), 0)
     return {
-        "payout_month": line.month,
+        "payout_month": sent["month"],
         "cycle_number": 1,
         "payment_type": "interestAfterTds",
         "remarks_chip": "other",  # the table wants one; the answer shows none
         "is_not_for_me": 1,
         **nothing,
     }
+
+
+def wrong_of_the_seller(line: Line | None) -> Wrong:
+    if line is None or line.planned is None or line.planned.number != 1 or line.state != "due":
+        return [("notForMe", "fits only the first payout, when it is due")]
+    if line.planned.principal_minor:
+        return [("notForMe", "does not fit a payout with the principal: the bond would never end")]
+    return []
 
 
 def early_exit(sent: Body, on: dt.date | None, one: Bought, today: dt.date) -> dict[str, object]:
@@ -160,24 +172,30 @@ def normal(sent: Body, on: dt.date | None, one: Bought, today: dt.date) -> dict[
 
 
 def parts_of(sent: Body, amount: int, planned: Payout | None, one: Bought) -> tuple[Kind, Parts]:
-    """The engine works out type and parts itself; parts of the app that differ are refused."""
+    found = worked_parts(sent, amount, planned, one)
+    if isinstance(found, list):
+        raise refusal(found)
+    return found
+
+
+def worked_parts(sent: Body, amount: int, planned: Payout | None, one: Bought) -> tuple[Kind, Parts] | Wrong:
+    """The engine works out type and parts itself; parts of the app that differ are wrong."""
     principal = one.terms.principal_minor
     kind, tds_on = sent.get("paymentType"), sent.get("tdsApplied", True)
     if amount <= 0:
-        refuse_one("amount", WORDS["notPositive"])
+        return [("amount", WORDS["notPositive"])]
     if kind is None:
         found = money.kind_of(amount, planned, principal) if planned else None
         if found is None:
-            refuse_one("paymentType", "is needed: no type fits this amount")
+            return [("paymentType", "is needed: no type fits this amount")]
         kind, tds_on = found[0], sent.get("tdsApplied", found[1])
     if kind == "maturityRedemption" and not principal:
-        refuse_one("paymentType", "needs the face value of the bond")
+        return [("paymentType", "needs the face value of the bond")]
     parts = money.parts(kind, amount, tds_on, planned, principal)
     if not isinstance(parts, Parts):
-        refuse_one("paymentType" if parts in OF_THE_TYPE else "amount", WORDS[parts])
+        return [("paymentType" if parts in OF_THE_TYPE else "amount", WORDS[parts])]
     differ = [name for name, part in PARTS.items() if name in sent and amount_of(sent, name) != getattr(parts, part)]
-    refuse([(name, "is not what the engine works out") for name in differ])
-    return kind, parts
+    return [(name, "is not what the engine works out") for name in differ] or (kind, parts)
 
 
 def amount_of(sent: Body, name: str) -> int | None:
@@ -215,14 +233,22 @@ def month_number(month: str) -> int:
 
 
 def refuse_beside(sent: Body, others: tuple[str, ...]) -> None:
-    refuse([(name, "does not stand beside the others") for name in others if name in sent])
+    refuse(wrong_beside(sent, others))
+
+
+def wrong_beside(sent: Body, others: tuple[str, ...]) -> Wrong:
+    return [(name, "does not stand beside the others") for name in others if name in sent]
 
 
 def refuse_one(name: str, words: str) -> NoReturn:
-    raise RuleViolated(errors=[(f"/{name}", words)])
+    raise refusal([(name, words)])
 
 
-def refuse(wrong: list[tuple[str, str]]) -> None:
-    """Every wrong field at once, by its name in the contract."""
+def refuse(wrong: Wrong) -> None:
     if wrong:
-        raise RuleViolated(errors=sorted((f"/{name}", words) for name, words in wrong))
+        raise refusal(wrong)
+
+
+def refusal(wrong: Wrong) -> RuleViolated:
+    """Every wrong field at once, by its name in the contract."""
+    return RuleViolated(errors=sorted((f"/{name}", words) for name, words in wrong))
