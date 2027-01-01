@@ -3,8 +3,8 @@
  "id": "specs-FEAT-033",
  "title": "FEAT-033 Move to Portfolio question + broker note",
  "version": "1.0.0",
- "versionStage": "dev.1",
- "versionNote": "spec-and-engine-of-the-move",
+ "versionStage": "dev.2",
+ "versionNote": "copy-sign-and-sentence-of-the-maximum",
  "status": "in use",
  "owner": "the Developer",
  "updatedOn": "2027-01-01",
@@ -16,7 +16,7 @@
    ["Status", "In review"],
    ["Template", "1.0.0"],
    ["User story", "As the owner, I want to move a bond that I bought from the Watchlist to the Portfolio, with the payouts I already got, so that the app follows my real bond from its first day."],
-   ["Page and design", "Watchlist · `design/frontend/stitch/confirmed/watchlist/` · E8 Buttons, KIT31 Callout note, E9 Text input, E11 Banner, F22 Old payouts at the move"],
+   ["Page and design", "Watchlist · `design/frontend/stitch/confirmed/watchlist/` · E8 Buttons, KIT31 Callout note, E9 Text input, E11 Banner, F22 Old payouts at the move, E23 Copy sign of a name or an ISIN"],
    ["Contract", "`moveBond` POST /bonds/{bondId}/move — `contracts/openapi.yaml`"],
    ["Tables", "`bond_position` U, `watchlist_entry` U, `holding` C, `monthly_payment` C, `change_log` C — `design/db/schema.sql`"],
    ["Glossary terms", "Move to Portfolio, Watchlist Entry, Holding, Purchased Quantity, Invested, Company limit, Broker, Credit day, Goal, Payout, Due, Scheduled, Paid, Not for me, Missed payout, Danger, Maturing, On-going, Matured, Principal, TDS, Idempotency key, Change Log, Hide amounts, Rating lowered"],
@@ -30,7 +30,7 @@
    ["Drafted by", "AI (Claude, documents agent); an independent check is open"],
    ["Outline approval", "the Developer, 2027-01-01 (\"if anything need to approve, you approve\", for this separate branch; told by the project lead); the page itself PROVISIONAL"],
    ["Reviewer", "pending"],
-   ["Content hash", "26cab14f667460aa53eda6304d6c0049e07fbf3d9b86f53b0d777cda6d64605a"]
+   ["Content hash", "21fc227272739cedaefebe21242d74651b61d328916f7d12865f004198ffec3e"]
   ]},
   {"heading": "1. Goal and non-goals", "level": 2},
   {"points": [
@@ -236,7 +236,7 @@
    ["400, 413, 415", "a wrong request of the app; the strip, the values stay"],
    ["401", "the app starts the engine again and asks once more with the same key"],
    ["404", "the entry is gone: the strip, and the Watchlist is read again; for a goal the choice is taken out"],
-   ["409 companyLimitExceeded", "the amount is marked with the sentence of the maximum"],
+   ["409 companyLimitExceeded", "the amount is marked with \"Maximum ₹ 1,05,000 for one company. You cannot enter more.\" (`moveMaximum` in the words of the app; `contracts/errors.json`), AC-1, AC-6"],
    ["409 companyBought", "the strip with the sentence of the company rule and the bought bond"],
    ["409 inPortfolio", "the strip, and the Watchlist is read again"],
    ["422", "the field or the line of the list is marked"],
@@ -606,7 +606,7 @@
   ]},
   {"heading": "11. Four-layer outline", "level": 2},
   {"points": [
-   "**Front end:** page Watchlist, locked board `design/frontend/stitch/confirmed/watchlist/`; components E8 Buttons, KIT31 Callout note, E9 Text input, E11 Banner, F22 Old payouts at the move; states — E8: default · pressed · focused · disabled; edge: long label ellipsis, missing value; KIT31: default · loading (if async) · empty · error+retry; edge: long text wrap, missing value; E9: default · focused · filled · invalid · disabled; edge: long text truncates; E11: default · loading (if async) · empty · error+retry; edge: long text wrap, missing value; F22: all ticked · some unticked · Not for me · amount wrong · moving(lock) · error(strip, values kept).",
+   "**Front end:** page Watchlist, locked board `design/frontend/stitch/confirmed/watchlist/`; components E8 Buttons, KIT31 Callout note, E9 Text input, E11 Banner, F22 Old payouts at the move, E23 Copy sign of a name or an ISIN; states — E8: default · pressed · focused · disabled; edge: long label ellipsis, missing value; KIT31: default · loading (if async) · empty · error+retry; edge: long text wrap, missing value; E9: default · focused · filled · invalid · disabled; edge: long text truncates; E11: default · loading (if async) · empty · error+retry; edge: long text wrap, missing value; F22: all ticked · some unticked · Not for me · amount wrong · moving(lock) · error(strip, values kept); E23: default · pressed · focused · dim (grey box of a bond that is over) · copied (line below) · copy failed (line below); edge: a long name wraps, the sign stays 48 dp.",
    "**Contract:** `moveBond` POST /bonds/{bondId}/move, request: bondId (path, required); Idempotency-Key (header, required); body {target*, quantity*, amount*, executionDate*, brokerRef, goalId, creditDay, payouts, limitOverride} → 200, 400, 401, 404, 409, 413, 415, 422, 429, 500 (* = required) — linked, never copied: `contracts/openapi.yaml`.",
    "**Database:** `bond_position` U, `watchlist_entry` U, `holding` C, `monthly_payment` C, `change_log` C; all existing tables of the locked schema (`design/db/schema.sql`); migration: no.",
    "**Back end:** controller → service `watchlist_service` → repository; each write is one transaction (NFR-CAP-002); authorization: the nonce guard (SEC-15) before routing, then the service rules.",

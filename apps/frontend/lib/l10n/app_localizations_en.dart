@@ -1197,6 +1197,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get moveToPortfolio => 'Move to Portfolio';
 
   @override
+  String moveMaximum(String amount) {
+    return 'Maximum $amount for one company. You cannot enter more.';
+  }
+
+  @override
   String get browseNsdl => 'Browse NSDL Depository List';
 
   @override

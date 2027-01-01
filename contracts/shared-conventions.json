@@ -286,9 +286,9 @@
      ],
      "type": "https://dk-bond-tracker.local/problems/company-limit-exceeded",
      "title": "Company limit exceeded",
-     "when": "moveBond only: invested amount above the company limit plus buffer (DBC-04, DBC-05, DBC-06)",
+     "when": "moveBond only: invested amount above the maximum of one company, which is the limit plus ₹ 5,000 (DBC-04, DBC-05, DBC-06); nothing is stored",
      "retryable": false,
-     "clientAction": "show the limit error; after the owner acknowledges, re-send moveBond with limitOverride (DBC-07)"
+     "clientAction": "mark the amount with the sentence \"Maximum ₹ 1,05,000 for one company. You cannot enter more.\" (moveMaximum in the words of the app, with the maximum of today) and keep the typed values; version 1 never sends limitOverride (DBC-07)"
     },
     {
      "code": "rateLimited",

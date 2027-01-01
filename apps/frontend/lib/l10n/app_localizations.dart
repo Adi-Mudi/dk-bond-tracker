@@ -1882,6 +1882,12 @@ abstract class AppLocalizations {
   /// **'Move to Portfolio'**
   String get moveToPortfolio;
 
+  /// Move to Portfolio. Under Invested Amount: a sign above the maximum is not taken, or the engine answers companyLimitExceeded
+  ///
+  /// In en, this message translates to:
+  /// **'Maximum {amount} for one company. You cannot enter more.'**
+  String moveMaximum(String amount);
+
   /// Button
   ///
   /// In en, this message translates to:
