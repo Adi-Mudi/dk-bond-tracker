@@ -2823,6 +2823,612 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This bond is in your Portfolio. Its values can no longer be changed.'**
   String get refusedLocked;
+
+  /// Goals, list: first tab while the list loads or failed
+  ///
+  /// In en, this message translates to:
+  /// **'GOALS'**
+  String get goalTabList;
+
+  /// Goals, list: first tab
+  ///
+  /// In en, this message translates to:
+  /// **'GOALS ({count})'**
+  String goalTabListCount(int count);
+
+  /// Goals, list: second tab while the list loads or failed
+  ///
+  /// In en, this message translates to:
+  /// **'FORM'**
+  String get goalTabForm;
+
+  /// Goals, list: second tab; 1 when something is typed in the new goal
+  ///
+  /// In en, this message translates to:
+  /// **'FORM ({count})'**
+  String goalTabFormCount(int count);
+
+  /// State of a goal
+  ///
+  /// In en, this message translates to:
+  /// **'Behind'**
+  String get goalBehind;
+
+  /// State of a goal
+  ///
+  /// In en, this message translates to:
+  /// **'Due Soon'**
+  String get goalDueSoon;
+
+  /// State of a goal
+  ///
+  /// In en, this message translates to:
+  /// **'On Track'**
+  String get goalOnTrack;
+
+  /// State of a goal
+  ///
+  /// In en, this message translates to:
+  /// **'Completed'**
+  String get goalCompleted;
+
+  /// State of a goal
+  ///
+  /// In en, this message translates to:
+  /// **'Archived'**
+  String get goalArchivedState;
+
+  /// First and last month of a goal: Nov 2026 to Dec 2027
+  ///
+  /// In en, this message translates to:
+  /// **'{from} to {to}'**
+  String goalMonths(String from, String to);
+
+  /// Goals, list: the months of a goal and the months left
+  ///
+  /// In en, this message translates to:
+  /// **'{months} · {left}'**
+  String goalMonthsLeft(String months, String left);
+
+  /// Card of a goal and goal page
+  ///
+  /// In en, this message translates to:
+  /// **'SAVED SO FAR'**
+  String get goalSaved;
+
+  /// Card of a goal and goal page
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 month missed} other{{count} months missed}}'**
+  String goalMissedCount(int count);
+
+  /// Card of a goal: months that reached their target
+  ///
+  /// In en, this message translates to:
+  /// **'{done}/{all} months ✓'**
+  String goalMet(int done, int all);
+
+  /// Card of a goal
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} a month'**
+  String goalMonthly(String amount);
+
+  /// Goals, read aloud: the rail
+  ///
+  /// In en, this message translates to:
+  /// **'Progress'**
+  String get goalProgress;
+
+  /// Goals, read aloud: the grey cards
+  ///
+  /// In en, this message translates to:
+  /// **'Loading your goals'**
+  String get goalLoading;
+
+  /// Goals, list
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load your goals'**
+  String get goalListFailed;
+
+  /// Goals, list
+  ///
+  /// In en, this message translates to:
+  /// **'Your goals are safe on this phone.'**
+  String get goalListFailedHelp;
+
+  /// Goals, list, no goal yet: first tile
+  ///
+  /// In en, this message translates to:
+  /// **'MONTHS'**
+  String get goalEmptyMonths;
+
+  /// Goals, list, no goal yet: first tile
+  ///
+  /// In en, this message translates to:
+  /// **'0/12'**
+  String get goalEmptyMonthsValue;
+
+  /// Goals, list, no goal yet: second tile
+  ///
+  /// In en, this message translates to:
+  /// **'SAVED'**
+  String get goalEmptySaved;
+
+  /// Goals, list, no goal yet: third tile
+  ///
+  /// In en, this message translates to:
+  /// **'ON TRACK'**
+  String get goalEmptyOnTrack;
+
+  /// Goals, list, no goal yet
+  ///
+  /// In en, this message translates to:
+  /// **'No goals yet'**
+  String get goalEmptyTitle;
+
+  /// Goals, list, no goal yet
+  ///
+  /// In en, this message translates to:
+  /// **'Set a savings or investment goal and track it with linked bond payouts.'**
+  String get goalEmptyText;
+
+  /// Goals, list, no goal yet: button
+  ///
+  /// In en, this message translates to:
+  /// **'+ Create first goal'**
+  String get goalCreateFirst;
+
+  /// Goals, form: title
+  ///
+  /// In en, this message translates to:
+  /// **'New Goal'**
+  String get goalNew;
+
+  /// Goals, form: title, and row of the menu
+  ///
+  /// In en, this message translates to:
+  /// **'Edit goal'**
+  String get goalEdit;
+
+  /// Goals, form: title of the card
+  ///
+  /// In en, this message translates to:
+  /// **'YOUR GOAL'**
+  String get goalFormBand;
+
+  /// Goals, form
+  ///
+  /// In en, this message translates to:
+  /// **'Goal name'**
+  String get goalName;
+
+  /// Goals, form
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. Emergency Fund'**
+  String get goalNameHint;
+
+  /// Goals, form: a pasted name was too long
+  ///
+  /// In en, this message translates to:
+  /// **'Too long. Only {most} characters fit, the rest was cut. Please check the end.'**
+  String goalNameCut(int most);
+
+  /// Goals, form: letters typed
+  ///
+  /// In en, this message translates to:
+  /// **'{count}/{most}'**
+  String goalNameCount(int count, int most);
+
+  /// Goals, form
+  ///
+  /// In en, this message translates to:
+  /// **'Start date'**
+  String get goalStart;
+
+  /// Goals, form
+  ///
+  /// In en, this message translates to:
+  /// **'End date'**
+  String get goalEnd;
+
+  /// Goals, form: nothing chosen; head of the table
+  ///
+  /// In en, this message translates to:
+  /// **'Month'**
+  String get goalMonth;
+
+  /// Goals, form: nothing chosen
+  ///
+  /// In en, this message translates to:
+  /// **'Year'**
+  String get goalYear;
+
+  /// Goals, read aloud: the month of a date
+  ///
+  /// In en, this message translates to:
+  /// **'{box}, month'**
+  String goalMonthOf(String box);
+
+  /// Goals, read aloud: the year of a date
+  ///
+  /// In en, this message translates to:
+  /// **'{box}, year'**
+  String goalYearOf(String box);
+
+  /// Goals, form
+  ///
+  /// In en, this message translates to:
+  /// **'Amount monthly'**
+  String get goalAmount;
+
+  /// Goals, form
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. 10,000'**
+  String get goalAmountHint;
+
+  /// Goals, form: the box in the list of what is missing
+  ///
+  /// In en, this message translates to:
+  /// **'Amount'**
+  String get goalAmountShort;
+
+  /// Goals, form
+  ///
+  /// In en, this message translates to:
+  /// **'Total months'**
+  String get goalTotalMonths;
+
+  /// Goals, form
+  ///
+  /// In en, this message translates to:
+  /// **'{count} ({months})'**
+  String goalTotalMonthsValue(int count, String months);
+
+  /// Goals, form
+  ///
+  /// In en, this message translates to:
+  /// **'Target amount'**
+  String get goalTarget;
+
+  /// Goals, form
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} (Amount × months)'**
+  String goalTargetValue(String amount);
+
+  /// Goals, form
+  ///
+  /// In en, this message translates to:
+  /// **'Both calculated automatically. Nothing else to fill.'**
+  String get goalAutomatic;
+
+  /// Goals, form
+  ///
+  /// In en, this message translates to:
+  /// **'End date: choose a month after the start date.'**
+  String get goalEndBeforeStart;
+
+  /// Goals, form: something is missing and something is wrong
+  ///
+  /// In en, this message translates to:
+  /// **'{needed}, {wrong} to correct'**
+  String goalNeededAndWrong(String needed, int wrong);
+
+  /// Goals, form
+  ///
+  /// In en, this message translates to:
+  /// **'Please check the marked fields'**
+  String get goalCheckFields;
+
+  /// Goals, form
+  ///
+  /// In en, this message translates to:
+  /// **'You already have this goal, with the same name and dates.'**
+  String get goalSame;
+
+  /// Goals, form
+  ///
+  /// In en, this message translates to:
+  /// **'Change the name or a date.'**
+  String get goalSameHelp;
+
+  /// Goals, form
+  ///
+  /// In en, this message translates to:
+  /// **'Could not save the goal'**
+  String get goalNotSaved;
+
+  /// Goals, form
+  ///
+  /// In en, this message translates to:
+  /// **'Your typed values are still here. Nothing was cleared.'**
+  String get goalNotSavedHelp;
+
+  /// Goals, form: button
+  ///
+  /// In en, this message translates to:
+  /// **'Save goal'**
+  String get goalSave;
+
+  /// Goals, form: button
+  ///
+  /// In en, this message translates to:
+  /// **'Save changes'**
+  String get goalSaveChanges;
+
+  /// Goals, form: button while it saves
+  ///
+  /// In en, this message translates to:
+  /// **'Saving…'**
+  String get goalSaving;
+
+  /// Goals, form: line after the save
+  ///
+  /// In en, this message translates to:
+  /// **'Goal saved'**
+  String get goalWasSaved;
+
+  /// Goals, form: line after the save
+  ///
+  /// In en, this message translates to:
+  /// **'Goal changed'**
+  String get goalWasChanged;
+
+  /// Goals, form: line after the save, on the way from Move to Portfolio
+  ///
+  /// In en, this message translates to:
+  /// **'Goal saved and chosen for your move'**
+  String get goalSavedForMove;
+
+  /// All goal pages, on the way from Move to Portfolio
+  ///
+  /// In en, this message translates to:
+  /// **'Your move is waiting'**
+  String get goalMoveWaits;
+
+  /// All goal pages, on the way from Move to Portfolio: button
+  ///
+  /// In en, this message translates to:
+  /// **'← Back to Move to Portfolio'**
+  String get goalBackToMove;
+
+  /// Goal page: title while it loads or failed
+  ///
+  /// In en, this message translates to:
+  /// **'Goal'**
+  String get goalTitle;
+
+  /// Goal page
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load this goal'**
+  String get goalFailed;
+
+  /// Goal page
+  ///
+  /// In en, this message translates to:
+  /// **'Your data is safe on this phone.'**
+  String get goalFailedHelp;
+
+  /// Goal page: sign of the menu
+  ///
+  /// In en, this message translates to:
+  /// **'More for this goal'**
+  String get goalMore;
+
+  /// Goal page: row of the menu
+  ///
+  /// In en, this message translates to:
+  /// **'Archive goal'**
+  String get goalArchive;
+
+  /// Line with Undo for 10 seconds
+  ///
+  /// In en, this message translates to:
+  /// **'Goal archived'**
+  String get goalArchived;
+
+  /// Line after Undo
+  ///
+  /// In en, this message translates to:
+  /// **'Goal is back'**
+  String get goalBack;
+
+  /// Line when Archive goal failed
+  ///
+  /// In en, this message translates to:
+  /// **'Could not archive the goal. Please try again.'**
+  String get goalNotArchived;
+
+  /// Line when Undo failed
+  ///
+  /// In en, this message translates to:
+  /// **'Could not bring the goal back. Please try again.'**
+  String get goalNotBack;
+
+  /// Goal page: more than six missed months
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 earlier month} other{{count} earlier months}}, then {months}'**
+  String goalEarlierMissed(int count, String months);
+
+  /// Goal page: the first month is still to come
+  ///
+  /// In en, this message translates to:
+  /// **'starts in {month}'**
+  String goalStartsIn(String month);
+
+  /// Goal page
+  ///
+  /// In en, this message translates to:
+  /// **'{done} of {all} months completed'**
+  String goalMonthsDone(int done, int all);
+
+  /// Goal page: title of the table
+  ///
+  /// In en, this message translates to:
+  /// **'Month by month'**
+  String get goalTable;
+
+  /// Goal page: the words in the brackets have their colour
+  ///
+  /// In en, this message translates to:
+  /// **'{invested} and {returns} count together. {less}: the month is over and below the target. {toGo}: this month is still open. {done}: the month reached its target.'**
+  String goalLegend(
+    String invested,
+    String returns,
+    String less,
+    String toGo,
+    String done,
+  );
+
+  /// Goal page: table
+  ///
+  /// In en, this message translates to:
+  /// **'Invested'**
+  String get goalInvested;
+
+  /// Goal page: table
+  ///
+  /// In en, this message translates to:
+  /// **'Returns'**
+  String get goalReturns;
+
+  /// Goal page: table, a month that is over
+  ///
+  /// In en, this message translates to:
+  /// **'less'**
+  String get goalLess;
+
+  /// Goal page: table, this month
+  ///
+  /// In en, this message translates to:
+  /// **'to go'**
+  String get goalToGo;
+
+  /// Goal page: table
+  ///
+  /// In en, this message translates to:
+  /// **'Target'**
+  String get goalTargetHead;
+
+  /// Goal page: table
+  ///
+  /// In en, this message translates to:
+  /// **'Running Total'**
+  String get goalRunning;
+
+  /// Goal page and form: no amount
+  ///
+  /// In en, this message translates to:
+  /// **'—'**
+  String get goalNothing;
+
+  /// Goal page: table, returns of a month
+  ///
+  /// In en, this message translates to:
+  /// **'+ {amount}'**
+  String goalPlus(String amount);
+
+  /// Goal page: table, first row
+  ///
+  /// In en, this message translates to:
+  /// **'Before {month}'**
+  String goalBefore(String month);
+
+  /// Goal page: table, last row
+  ///
+  /// In en, this message translates to:
+  /// **'After {month}'**
+  String goalAfter(String month);
+
+  /// Goal page: table, button
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 more month} other{{count} more months}}'**
+  String goalMoreMonths(int count);
+
+  /// Goal page: table, sum
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 month} other{{count} months}} · {done} completed'**
+  String goalSum(int count, int done);
+
+  /// Goal page
+  ///
+  /// In en, this message translates to:
+  /// **'Linked Bonds'**
+  String get goalBonds;
+
+  /// Goal page: linked bond
+  ///
+  /// In en, this message translates to:
+  /// **'interest received'**
+  String get goalInterest;
+
+  /// Goals, read aloud: linked bond
+  ///
+  /// In en, this message translates to:
+  /// **'Open {company}'**
+  String goalOpenBond(String company);
+
+  /// Goal page
+  ///
+  /// In en, this message translates to:
+  /// **'No bonds linked to this goal'**
+  String get goalNoBonds;
+
+  /// Goal page
+  ///
+  /// In en, this message translates to:
+  /// **'Link bonds from your portfolio so their payouts count toward this goal.'**
+  String get goalNoBondsHelp;
+
+  /// Goal page: button, opens the Portfolio
+  ///
+  /// In en, this message translates to:
+  /// **'Link a bond'**
+  String get goalLinkBond;
+
+  /// Goal page: sign beside the company
+  ///
+  /// In en, this message translates to:
+  /// **'Copy company name and ISIN'**
+  String get goalCopyBond;
+
+  /// Goal page: line after the copy
+  ///
+  /// In en, this message translates to:
+  /// **'Company name and ISIN copied'**
+  String get goalBondCopied;
+
+  /// Goal page: line when the copy failed
+  ///
+  /// In en, this message translates to:
+  /// **'Could not copy. Please try again.'**
+  String get goalNotCopied;
+
+  /// All goal pages: the last Sync failed
+  ///
+  /// In en, this message translates to:
+  /// **'Could not sync'**
+  String get goalSyncFailed;
+
+  /// All goal pages: the last Sync failed
+  ///
+  /// In en, this message translates to:
+  /// **'The source did not answer. You see the last known facts from {day}.'**
+  String goalSyncFailedHelp(String day);
+
+  /// All goal pages: the first Sync failed
+  ///
+  /// In en, this message translates to:
+  /// **'The source did not answer.'**
+  String get goalSyncFailedFirst;
 }
 
 class _AppLocalizationsDelegate

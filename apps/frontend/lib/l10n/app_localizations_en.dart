@@ -1827,4 +1827,390 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get refusedLocked =>
       'This bond is in your Portfolio. Its values can no longer be changed.';
+
+  @override
+  String get goalTabList => 'GOALS';
+
+  @override
+  String goalTabListCount(int count) {
+    return 'GOALS ($count)';
+  }
+
+  @override
+  String get goalTabForm => 'FORM';
+
+  @override
+  String goalTabFormCount(int count) {
+    return 'FORM ($count)';
+  }
+
+  @override
+  String get goalBehind => 'Behind';
+
+  @override
+  String get goalDueSoon => 'Due Soon';
+
+  @override
+  String get goalOnTrack => 'On Track';
+
+  @override
+  String get goalCompleted => 'Completed';
+
+  @override
+  String get goalArchivedState => 'Archived';
+
+  @override
+  String goalMonths(String from, String to) {
+    return '$from to $to';
+  }
+
+  @override
+  String goalMonthsLeft(String months, String left) {
+    return '$months · $left';
+  }
+
+  @override
+  String get goalSaved => 'SAVED SO FAR';
+
+  @override
+  String goalMissedCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count months missed',
+      one: '1 month missed',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String goalMet(int done, int all) {
+    return '$done/$all months ✓';
+  }
+
+  @override
+  String goalMonthly(String amount) {
+    return '$amount a month';
+  }
+
+  @override
+  String get goalProgress => 'Progress';
+
+  @override
+  String get goalLoading => 'Loading your goals';
+
+  @override
+  String get goalListFailed => 'Could not load your goals';
+
+  @override
+  String get goalListFailedHelp => 'Your goals are safe on this phone.';
+
+  @override
+  String get goalEmptyMonths => 'MONTHS';
+
+  @override
+  String get goalEmptyMonthsValue => '0/12';
+
+  @override
+  String get goalEmptySaved => 'SAVED';
+
+  @override
+  String get goalEmptyOnTrack => 'ON TRACK';
+
+  @override
+  String get goalEmptyTitle => 'No goals yet';
+
+  @override
+  String get goalEmptyText =>
+      'Set a savings or investment goal and track it with linked bond payouts.';
+
+  @override
+  String get goalCreateFirst => '+ Create first goal';
+
+  @override
+  String get goalNew => 'New Goal';
+
+  @override
+  String get goalEdit => 'Edit goal';
+
+  @override
+  String get goalFormBand => 'YOUR GOAL';
+
+  @override
+  String get goalName => 'Goal name';
+
+  @override
+  String get goalNameHint => 'e.g. Emergency Fund';
+
+  @override
+  String goalNameCut(int most) {
+    return 'Too long. Only $most characters fit, the rest was cut. Please check the end.';
+  }
+
+  @override
+  String goalNameCount(int count, int most) {
+    return '$count/$most';
+  }
+
+  @override
+  String get goalStart => 'Start date';
+
+  @override
+  String get goalEnd => 'End date';
+
+  @override
+  String get goalMonth => 'Month';
+
+  @override
+  String get goalYear => 'Year';
+
+  @override
+  String goalMonthOf(String box) {
+    return '$box, month';
+  }
+
+  @override
+  String goalYearOf(String box) {
+    return '$box, year';
+  }
+
+  @override
+  String get goalAmount => 'Amount monthly';
+
+  @override
+  String get goalAmountHint => 'e.g. 10,000';
+
+  @override
+  String get goalAmountShort => 'Amount';
+
+  @override
+  String get goalTotalMonths => 'Total months';
+
+  @override
+  String goalTotalMonthsValue(int count, String months) {
+    return '$count ($months)';
+  }
+
+  @override
+  String get goalTarget => 'Target amount';
+
+  @override
+  String goalTargetValue(String amount) {
+    return '$amount (Amount × months)';
+  }
+
+  @override
+  String get goalAutomatic =>
+      'Both calculated automatically. Nothing else to fill.';
+
+  @override
+  String get goalEndBeforeStart =>
+      'End date: choose a month after the start date.';
+
+  @override
+  String goalNeededAndWrong(String needed, int wrong) {
+    return '$needed, $wrong to correct';
+  }
+
+  @override
+  String get goalCheckFields => 'Please check the marked fields';
+
+  @override
+  String get goalSame =>
+      'You already have this goal, with the same name and dates.';
+
+  @override
+  String get goalSameHelp => 'Change the name or a date.';
+
+  @override
+  String get goalNotSaved => 'Could not save the goal';
+
+  @override
+  String get goalNotSavedHelp =>
+      'Your typed values are still here. Nothing was cleared.';
+
+  @override
+  String get goalSave => 'Save goal';
+
+  @override
+  String get goalSaveChanges => 'Save changes';
+
+  @override
+  String get goalSaving => 'Saving…';
+
+  @override
+  String get goalWasSaved => 'Goal saved';
+
+  @override
+  String get goalWasChanged => 'Goal changed';
+
+  @override
+  String get goalSavedForMove => 'Goal saved and chosen for your move';
+
+  @override
+  String get goalMoveWaits => 'Your move is waiting';
+
+  @override
+  String get goalBackToMove => '← Back to Move to Portfolio';
+
+  @override
+  String get goalTitle => 'Goal';
+
+  @override
+  String get goalFailed => 'Could not load this goal';
+
+  @override
+  String get goalFailedHelp => 'Your data is safe on this phone.';
+
+  @override
+  String get goalMore => 'More for this goal';
+
+  @override
+  String get goalArchive => 'Archive goal';
+
+  @override
+  String get goalArchived => 'Goal archived';
+
+  @override
+  String get goalBack => 'Goal is back';
+
+  @override
+  String get goalNotArchived => 'Could not archive the goal. Please try again.';
+
+  @override
+  String get goalNotBack => 'Could not bring the goal back. Please try again.';
+
+  @override
+  String goalEarlierMissed(int count, String months) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count earlier months',
+      one: '1 earlier month',
+    );
+    return '$_temp0, then $months';
+  }
+
+  @override
+  String goalStartsIn(String month) {
+    return 'starts in $month';
+  }
+
+  @override
+  String goalMonthsDone(int done, int all) {
+    return '$done of $all months completed';
+  }
+
+  @override
+  String get goalTable => 'Month by month';
+
+  @override
+  String goalLegend(
+    String invested,
+    String returns,
+    String less,
+    String toGo,
+    String done,
+  ) {
+    return '$invested and $returns count together. $less: the month is over and below the target. $toGo: this month is still open. $done: the month reached its target.';
+  }
+
+  @override
+  String get goalInvested => 'Invested';
+
+  @override
+  String get goalReturns => 'Returns';
+
+  @override
+  String get goalLess => 'less';
+
+  @override
+  String get goalToGo => 'to go';
+
+  @override
+  String get goalTargetHead => 'Target';
+
+  @override
+  String get goalRunning => 'Running Total';
+
+  @override
+  String get goalNothing => '—';
+
+  @override
+  String goalPlus(String amount) {
+    return '+ $amount';
+  }
+
+  @override
+  String goalBefore(String month) {
+    return 'Before $month';
+  }
+
+  @override
+  String goalAfter(String month) {
+    return 'After $month';
+  }
+
+  @override
+  String goalMoreMonths(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count more months',
+      one: '1 more month',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String goalSum(int count, int done) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count months',
+      one: '1 month',
+    );
+    return '$_temp0 · $done completed';
+  }
+
+  @override
+  String get goalBonds => 'Linked Bonds';
+
+  @override
+  String get goalInterest => 'interest received';
+
+  @override
+  String goalOpenBond(String company) {
+    return 'Open $company';
+  }
+
+  @override
+  String get goalNoBonds => 'No bonds linked to this goal';
+
+  @override
+  String get goalNoBondsHelp =>
+      'Link bonds from your portfolio so their payouts count toward this goal.';
+
+  @override
+  String get goalLinkBond => 'Link a bond';
+
+  @override
+  String get goalCopyBond => 'Copy company name and ISIN';
+
+  @override
+  String get goalBondCopied => 'Company name and ISIN copied';
+
+  @override
+  String get goalNotCopied => 'Could not copy. Please try again.';
+
+  @override
+  String get goalSyncFailed => 'Could not sync';
+
+  @override
+  String goalSyncFailedHelp(String day) {
+    return 'The source did not answer. You see the last known facts from $day.';
+  }
+
+  @override
+  String get goalSyncFailedFirst => 'The source did not answer.';
 }
