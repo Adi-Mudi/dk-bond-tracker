@@ -77,7 +77,7 @@ IN_WORK, DONE = "Approved, in work", "Done"
 TAB_WORDS = {"note", "extra", "stays", "corrected"}
 FINAL_WORDS = {"title", "differs", "lines", "repairs", "apart", "reasons", "decide", "people", "answers", "stays", "parts_at", "parts_note", "not_shown"}  # the last page of a main tab; its numbers are counted from the answers
 GROUP_WORDS = {"name", "points"}  # why points are not good yet: one group for each kind of reason, in the order of the page
-REASON_WORDS = {"point", "why", "source"}  # source: the decision, the task or the feature behind it; the page does not show it
+REASON_WORDS = {"topic", "point", "why", "source"}  # source: the decision, the task or the feature behind it; the page does not show it
 LINE_WORDS = {"topic", "before", "wants", "changed", "points"}
 APPROVALS = ROOT / "docs/stack/part-approvals.json"
 PLACES = {"app": "In the app", "build": "Only to build the app", "dev": "Only for tests", "ci": "Only on GitHub", "design": "Only for the design"}
@@ -1021,8 +1021,8 @@ def reason_problems(groups, rows):
     out += [f"{point} is not open and has a reason" for point in points if point in rows and rows[point]["status"] not in NOT_GOOD]
     out += [f"{point} is not good and has no reason" for point, row in rows.items() if row["status"] in NOT_GOOD and point not in points]
     for one in given:
-        out += [f"the {part} of {one['point']} is empty" for part, text in (("reason", one["why"]), ("source", one["source"])) if not text.strip()]
-        out += [f"the reason of {one['point']}: {text}" for text in hard_words(one["why"])]
+        out += [f"the {part} of {one['point']} is empty" for part, text in (("topic", one["topic"]), ("reason", one["why"]), ("source", one["source"])) if not text.strip()]
+        out += [f"the reason of {one['point']}: {text}" for part in ("topic", "why") for text in hard_words(one[part])]
     return out
 
 
@@ -1064,8 +1064,7 @@ def final_page(final, rows):
     good, fits_not = status.count("pass"), status.count("n/a")
     left = [[point for point in line["points"] if rows[point]["status"] in NOT_GOOD] for line in final["lines"]]
     numbers = ((len(status), "points in all"), (good, "good"), (fits_not, "do not fit our app"), (len(status) - good - fits_not, "not good"))
-    group_of, topic_of = groups_of(final), {point: line["topic"] for line in final["lines"] for point in line["points"]}
-    labels = {}
+    group_of, labels = groups_of(final), {}
 
     def table(heads, lines):
         """On a phone each cell stands alone under the name of its column; the style takes the names from here."""
@@ -1108,7 +1107,7 @@ def final_page(final, rows):
     heads = ("", "Topic", "Before", "The checklist wants", "What we changed", "Result")
     why = []
     for group in final["reasons"]:
-        lines = [f"<tr><th>{cell(topic_of.get(one['point'], ''))}</th><td>{one['point']}</td><td>{cell(one['why'])}</td></tr>" for one in group["points"]]
+        lines = [f"<tr><th>{cell(one['topic'])}</th><td>{one['point']}</td><td>{cell(one['why'])}</td></tr>" for one in group["points"]]
         why += [f"<h3>{cell(group['name'])}: {many(group['points'])}</h3>", *table(("Topic", "Point", "Why"), lines)]
     parts = waiting_parts()
     asked = [*final["decide"], *final["people"]]

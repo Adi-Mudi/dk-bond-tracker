@@ -382,7 +382,7 @@ class KitAudit(unittest.TestCase):
 
     @staticmethod
     def reason(name, *points, why="You decided it. We look again on 31 December 2029"):
-        return {"name": name, "points": [{"point": one, "why": why, "source": "ADR-0063"} for one in points]}
+        return {"name": name, "points": [{"topic": "A shop of our own", "point": one, "why": why, "source": "ADR-0063"} for one in points]}
 
     def with_reasons(self, *reasons):
         """Two points of the first subtab are not good; the last page sorts them by these reasons."""
@@ -404,7 +404,7 @@ class KitAudit(unittest.TestCase):
         self.assertIn("<p><b>2</b> not good</p>", page)
         self.assertIn("No number of good points changes by this list", page)
         self.assertLess(page.index(f"<h3>{work}: 1 point</h3>"), page.index(f"<h3>{hold}: 1 point</h3>"))
-        self.assertIn("<th>Own store</th><td>01-02-01 1.1</td><td>You decided it. We look again on 31 December 2029</td>", page[page.index(f"<h3>{hold}") :])
+        self.assertIn("<th>A shop of our own</th><td>01-02-01 1.1</td><td>You decided it. We look again on 31 December 2029</td>", page[page.index(f"<h3>{hold}") :])
         self.assertIn(f"<b>{hold}: 1 point</b>", page)
         self.assertNotIn("Open: ", page)
         self.assertNotIn("ADR-0063", page)
