@@ -79,10 +79,10 @@ running() { [ -n "$("${PHONE[@]}" shell pidof "$APP" | tr -d '\r')" ]; }
 SEEN="${RUNNER_TEMP:+$RUNNER_TEMP/seen}"   # journey-tests.yml keeps this folder, and its 12 last names
 pictures() {   # pictures <log>: the app says when a page is ready for its picture, and waits
   local name
-  for name in $(sed -n 's/.*JOURNEYS: picture \([a-z0-9-]*\).*/\1/p' <<< "$1"); do
+  while read -r name; do
     if [ -z "$SEEN" ] || [ -s "$SEEN/zz-$name.png" ]; then continue; fi
-    mkdir -p "$SEEN"; "${PHONE[@]}" exec-out screencap -p > "$SEEN/zz-$name.png"; echo "picture $name"
-  done
+    mkdir -p "$SEEN"; "${PHONE[@]}" exec-out screencap -p < /dev/null > "$SEEN/zz-$name.png"; echo "picture $name"
+  done < <(sed -n 's/.*JOURNEYS: picture \([a-z0-9-]*\).*/\1/p' <<< "$1")
 }
 finish() {   # finish <part> passed|closed: waits at most 10 minutes for that end
   local end=none said=""
