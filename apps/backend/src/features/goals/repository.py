@@ -33,7 +33,7 @@ BOUGHT = (
 )
 PAID = (
     "SELECT p.goal_id, m.holding_id, m.payout_month, m.payment_type, m.received_minor, m.tds_minor, m.principal_minor,"
-    " m.credit_on, m.exit_on, m.liquidation_proceeds_minor"
+    " m.credit_on, m.exit_on, m.liquidation_proceeds_minor, m.is_not_for_me"
     " FROM json_each(?) a CROSS JOIN bond_position p ON p.goal_id = a.value"
     " CROSS JOIN v_payment m ON m.holding_id = p.id WHERE m.is_paid ORDER BY a.key, m.payout_month, m.holding_id"
 )
@@ -67,7 +67,8 @@ class Bought:
 class Paid:
     """A saved payment of a linked bond. An early exit has only `proceeds`.
 
-    A maturity with the principal 0 is one of the old app, which did not keep the principal (D-07)."""
+    A maturity with the principal 0 is one of the old app, which did not keep the principal (D-07).
+    `not_for_me`: the seller of the bond got this first payout; the month is done and all amounts are 0."""
 
     holding: str
     month: str
@@ -78,6 +79,7 @@ class Paid:
     credit_on: dt.date | None
     exit_on: dt.date | None
     proceeds: int | None
+    not_for_me: bool
 
 
 @dataclass(frozen=True)
@@ -113,7 +115,7 @@ def money_of_goals(conn: sqlite3.Connection, rows: Sequence[str]) -> dict[str, M
     for of, holding, isin, name, coupon, bought_on, invested in conn.execute(BOUGHT, asked):
         found[of].bought.append(Bought(holding, isin, name, coupon, dt.date.fromisoformat(bought_on), invested))
     for of, *values in conn.execute(PAID, asked):
-        values[6], values[7] = day(values[6]), day(values[7])
+        values[6], values[7], values[-1] = day(values[6]), day(values[7]), bool(values[-1])
         found[of].paid.append(Paid(*values))
     return found
 

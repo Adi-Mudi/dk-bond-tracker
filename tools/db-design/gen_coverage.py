@@ -114,7 +114,7 @@ COL_REQ = {
  ("holding", "credit_day"): "DBC-34", ("bond_instrument", "credit_day"): "DBC-34 WL-C8", ("bond_instrument", "dissenting_rating"): "DBC-41 PF-D3",
  ("bond_instrument", "last_fetched_at"): "AF-A3", ("bond_instrument", "field_sources"): "WL-C6", ("issuer_company", "normalised_name"): "DBC-03",
  ("issuer_company", "issuer_code"): "DBC-03", ("app_settings", "alerts_cleared_at"): "DBC-36", ("alert", "severity"): "DBC-30",
- ("watchlist_entry", "moved_at"): "WL-E4", ("monthly_payment", "recorded_at"): "DBC-37 PF-E8", ("monthly_payment", "tds_minor"): "PF-E3",
+ ("watchlist_entry", "moved_at"): "WL-E4", ("monthly_payment", "recorded_at"): "DBC-37 PF-E8", ("monthly_payment", "is_not_for_me"): "DBC-25 PF-E1", ("monthly_payment", "tds_minor"): "PF-E3",
  ("monthly_payment", "payment_type"): "PF-E4", ("monthly_payment", "remarks_chip"): "PF-E7", ("monthly_payment", "credit_on"): "PF-E6",
  ("monthly_payment", "exit_remark"): "PF-E9", ("monthly_payment", "exit_reason_chip"): "PF-E9", ("app_settings", "lock_timeout"): "ST-P3",
  ("app_settings", "is_biometric_lock_on"): "ST-P2", ("app_settings", "is_startup_amounts_hidden"): "ST-P1", ("app_settings", "is_amounts_hidden"): "ST-A1",
