@@ -3,411 +3,100 @@
  "id": "portfolio-goals-gaps",
  "title": "Portfolio and Goals: what is missing, the smallest change, decisions needed",
  "version": "0.1.0",
- "versionStage": "dev.1",
+ "versionStage": "dev.2",
  "versionNote": "thirteen-missing-parts",
  "status": "in use",
  "owner": "Claude (back end planner)",
  "updatedOn": "2027-01-01",
  "blocks": [
-  {
-   "text": "What the locked page needs and the contract or the database does not have, with the smallest change for each. Nothing of this is changed yet."
-  },
-  {
-   "heading": "1. The missing parts",
-   "level": 2
-  },
-  {
-   "columns": [
-    "Nr",
-    "Missing",
-    "Contract",
-    "Database",
-    "Breaks?",
-    "Slice"
-   ],
-   "rows": [
-    [
-     "M-01",
-     "Old payouts with the move",
-     "moveBond gets the optional list payouts; each line: month and either notForMe, or amount, paymentType, tdsApplied. A due month that is not in the list stays Due",
-     "none",
-     "no: optional in a request",
-     "6"
-    ],
-    [
-     "M-02",
-     "The payouts the owner should have got, before the move; the highest amount",
-     "New GET /bonds/{bondId}/planned-payouts with purchaseDate, quantity, creditDay. Answer: number, month, day, interest before TDS, TDS, principal, what you get; and maximumAmount",
-     "none",
-     "no: new operation",
-     "6"
-    ],
-    [
-     "M-03",
-     "\"Not for me\"",
-     "notForMe (true or false) in createPayment, in the payment and in moveBond payouts; the value notForMe for the kind of a cell",
-     "monthly_payment.is_not_for_me, 0 or 1, default 0; 1 only for a recorded first payout with all amounts 0",
-     "request no; the answer field yes, in the sense of the check below",
-     "3"
-    ],
-    [
-     "M-04",
-     "Link a bond to a goal from the bond page",
-     "New POST /bonds/{bondId}/goal with goalId. 404 unknown goal, 409 already linked, 422 goal archived or completed",
-     "none",
-     "no: new operation",
-     "4"
-    ],
-    [
-     "M-05",
-     "Holdings: chip numbers, goal name, something to enter",
-     "getBonds counts get heldDanger and heldOnGoing; activeAccruing and maturingRedeemed are filled at last; a bond gets goalName and payoutsDue",
-     "none",
-     "yes, answer fields",
-     "1"
-    ],
-    [
-     "M-06",
-     "Bond page: payout numbers, interest, full payment list, goal",
-     "getBondDetail gets payouts (month, day, state paid, notForMe, due or scheduled, amount, paymentId or null), payoutCounts, eachPayout, next12Months, goal. paymentsMiniLedger and recentReceipts stay until the last reader is gone",
-     "none",
-     "yes, answer fields",
-     "1"
-    ],
-    [
-     "M-07",
-     "More than 100% returned",
-     "percentReturned without the maximum of 100",
-     "none",
-     "yes, a wider answer",
-     "1"
-    ],
-    [
-     "M-08",
-     "Rating since the purchase",
-     "getBondDetail gets ratingSincePurchase (agency, from, to, day or null) and otherAgencies",
-     "none",
-     "yes, answer fields",
-     "1"
-    ],
-    [
-     "M-09",
-     "Payout Details",
-     "getCashflowMatrix: months, cells and totalInflow up to 15; years; a row gets status, rating, purchaseDate, lastMonth; a cell gets tds and scheduledPrincipal; a total gets tds and due; kind gets notForMe",
-     "none (needs M-03)",
-     "yes, answer fields and a wider list",
-     "2"
-    ],
-    [
-     "M-10",
-     "Early exit",
-     "createPayment needs only month. The engine asks for amount and remarksChip for a normal payment, and for the four exit fields for an early exit; the other set is refused with 422",
-     "none",
-     "no: a request asks for less",
-     "3"
-    ],
-    [
-     "M-11",
-     "Due Soon",
-     "GoalHealth gets dueSoon; safe stays in the list and is never sent",
-     "none",
-     "only a warning in the check",
-     "4"
-    ],
-    [
-     "M-12",
-     "Goal page",
-     "getGoalDetail gets before and after; a month gets state met, missed, open or later; a linked bond gets isin and couponPercent",
-     "none",
-     "yes, answer fields",
-     "5"
-    ],
-    [
-     "M-13",
-     "Undo of Archive",
-     "New POST /goals/{goalId}/restore",
-     "none",
-     "no: new operation",
-     "5"
-    ]
-   ]
-  },
-  {
-   "heading": "2. What \"breaks\" means here",
-   "level": 2
-  },
-  {
-   "text": "A sample of every kind of change (M-01, M-03, M-04, M-06, M-07, M-09 to M-13) was tried on a copy of the contract with the same program and the same settings as the check on GitHub (oasdiff 1.45.0, contract-lint.yml). Result: 14 errors and 6 warnings; the request changes and the new operations gave none. Each new field in an answer is an error, because every answer is closed (additionalProperties false)."
-  },
-  {
-   "points": [
-    "No phone breaks: the app and the engine are in one package and are always updated together. There is no other reader of the engine.",
-    "The contract is 0.8.0. Below 1.0.0 the check lets a breaking change pass when the newest entry of contracts/changelog.json has breaking true and the same first two numbers.",
-    "So the smallest way is one raise of the contract to 0.9.0 with all changes M-01 to M-13 together, in one commit, before slice 1. Six raises for six slices would be six times the same risk."
-   ]
-  },
-  {
-   "heading": "3. Steps to widen and to tidy up",
-   "level": 2
-  },
-  {
-   "steps": [
-    "Widen: add the new fields, operations and values. Nothing is taken away. The engine fills old and new fields.",
-    "The screens of slices 1 to 6 read only the new fields.",
-    "Tidy up, after slice 6 and only when no screen reads them: paymentsMiniLedger, recentReceipts and the value safe are marked as old. Taking them away is a later contract change of its own."
-   ]
-  },
-  {
-   "heading": "4. The one change of the database: version 8",
-   "level": 2
-  },
-  {
-   "text": "Only M-03 needs it. The statement was tried on a copy of the newest database (version 7) with the SQLite of the locked Python."
-  },
-  {
-   "columns": [
-    "Tried",
-    "Result"
-   ],
-   "rows": [
-    [
-     "Add the column is_not_for_me with its check to monthly_payment",
-     "accepted, without building the table new"
-    ],
-    [
-     "First payout, not for me, all amounts 0",
-     "accepted"
-    ],
-    [
-     "The same for cycle 2",
-     "refused by the check"
-    ],
-    [
-     "Change a normal saved payment to \"not for me\"",
-     "refused by the check"
-    ],
-    [
-     "A second row for the same month",
-     "refused, the month is unique"
-    ],
-    [
-     "A payout for a month after a saved exit",
-     "refused by B17"
-    ],
-    [
-     "A payout still missing from a month before the exit",
-     "accepted"
-    ],
-    [
-     "Goal linked twice",
-     "refused by B7"
-    ],
-    [
-     "Goal archived and back to active",
-     "accepted"
-    ]
-   ]
-  },
-  {
-   "points": [
-    "Trigger B7 is made new so that it also guards the new column.",
-    "The source is design/db first (by the DrawDB program), then the new folder v008 in db/on-device. The folders v001 to v007 stay as they are.",
-    "The program for the safety copy and the test of the update from every old version run with version 8 too.",
-    "A new payment type instead of the column is not proposed: the list of types stands in a check of the table, so the whole table would have to be built new on every phone."
-   ]
-  },
-  {
-   "heading": "5. Data that is already on a phone",
-   "level": 2
-  },
-  {
-   "columns": [
-    "Data",
-    "What happens"
-   ],
-   "rows": [
-    [
-     "Every saved payment",
-     "Gets is_not_for_me 0. No amount, day or type changes"
-    ],
-    [
-     "Holdings of the old app",
-     "Only paid payments came over, no due ones. Due and scheduled are worked out, so these bonds need no repair. A month the old app did not have as paid now shows as Due, and the bond as Danger: this is right, but new for the owner (D-09)"
-    ],
-    [
-     "Holdings without credit day or broker reference",
-     "Credit day: own value, else the website, else day 1. Broker reference: the broker of the Watchlist is shown"
-    ],
-    [
-     "Finished bonds of the old app",
-     "The last payment has principal 0 and a note. Without a rule the principal would count as interest in a goal: D-07"
-    ],
-    [
-     "Goals of the old app",
-     "Any day in a month is possible; the months are compared, never the days. Missed months count from the month of the first start of the new app"
-    ],
-    [
-     "Goals with the amount 0",
-     "Stay. They show \"Completed\"; a change of the goal asks for more than 0"
-    ],
-    [
-     "Two goals whose names differ only in capital letters",
-     "Stay. Only new ones are refused"
-    ],
-    [
-     "Settings",
-     "is_startup_amounts_hidden is 0 on every phone: D-08"
-    ],
-    [
-     "A move above ₹ 1,05,000 from the old app",
-     "The stored limit of that bond stays; nothing is checked again"
-    ],
-    [
-     "A phone that goes back to an older app",
-     "Not possible: the engine starts only with its own version of the database, as today"
-    ]
-   ]
-  },
-  {
-   "heading": "6. Decisions needed",
-   "level": 2
-  },
-  {
-   "text": "The Developer decides. Until then the builders go the way of the column \"Until the answer\"."
-  },
-  {
-   "columns": [
-    "Nr",
-    "Question",
-    "Recommendation",
-    "Until the answer"
-   ],
-   "rows": [
-    [
-     "D-01",
-     "DBC-16 says that the payment rows are made at the Move. The page works them out. Which one counts?",
-     "Work them out, store only what the owner saved. It is the only way that also serves the bonds of the old app, and a later end date needs no repair. DBC-16, 37 and 38 get new words",
-     "worked out"
-    ],
-    [
-     "D-02",
-     "Database version 8 with the column is_not_for_me",
-     "Yes",
-     "slices 1 and 2 need no answer; slice 3 waits"
-    ],
-    [
-     "D-03",
-     "Contract 0.9.0, marked as breaking, one raise for all",
-     "Yes",
-     "nothing can start before it"
-    ],
-    [
-     "D-04",
-     "Three new operations: planned payouts, link a goal, bring a goal back",
-     "Yes",
-     "part of D-03"
-    ],
-    [
-     "D-05",
-     "Days of a year for XIRR and for interest paid once at the end: the page uses 365.25. Spreadsheets use 365",
-     "365 for both. XIRR of Example Cement is then 7.56% instead of 7.57%, and the interest of Example Infra, bought on 10 Jan 2026, ₹ 3,84,194.52 instead of ₹ 3,83,931.55",
-     "365.25, as on the page"
-    ],
-    [
-     "D-06",
-     "The last payout saved as \"Principal only\" or \"Interest + Principal\" never ends the bond. It stays Maturing for ever, and the company stays blocked",
-     "On the last payout day offer only \"Maturity redemption\" for an amount with the full principal; the engine refuses the other two there with the full principal",
-     "as on the page"
-    ],
-    [
-     "D-07",
-     "Old-app bonds that ended carry principal 0 in the last payment",
-     "When principal is 0 in a maturity payment that came from the old app, the engine counts the invested amount as principal, for goals only. The row is not changed",
-     "as recommended, because a goal would otherwise show too much"
-    ],
-    [
-     "D-08",
-     "Amounts hidden at the start: yes or no for phones of today? The settings feature is not in this batch",
-     "Show at the start; the eye works and is kept in app_settings. Only the two amounts settings are built now",
-     "amounts shown, eye works"
-    ],
-    [
-     "D-09",
-     "After the update an old-app bond can show many Due payouts at once",
-     "Show them; it is the truth. No mass entry in version 1",
-     "shown"
-    ],
-    [
-     "D-10",
-     "The end date, the payout cycle or the interest rate of a website changes after the purchase",
-     "Use the newest facts for payouts to come; payouts that are saved stay. A month that was Due and is no longer in the plan disappears",
-     "as recommended"
-    ],
-    [
-     "D-11",
-     "Broker reference: needed on the page, optional in the contract",
-     "Leave it optional. The form asks for it; the engine does not refuse bonds without it",
-     "optional"
-    ],
-    [
-     "D-12",
-     "Early exit from a cell far in the future: the page then still shows the payouts between the exit day and that cell",
-     "Cut by the exit day, not by the cell",
-     "cut by the exit day"
-    ],
-    [
-     "D-13",
-     "A rating that was lowered on the very day of the purchase",
-     "Counts as since the purchase, because the order of the day is not known",
-     "counts"
-    ],
-    [
-     "D-14",
-     "Is a held bond in Danger when its rating is only lower than an earlier one, before the purchase (FE-S-40 in docs/reviews/post-v1/checkpoints.json)?",
-     "No. The locked page says \"since the purchase\"; close FE-S-40 with these words",
-     "not in Danger"
-    ],
-    [
-     "D-15",
-     "The checklist rule asks for 7 records for each feature: 518 for this batch",
-     "One set for each slice that names its features, as FEAT-242 did for the whole Watchlist. The program check_feature_checklists.py must accept it",
-     "one set for each slice"
-    ],
-    [
-     "D-16",
-     "The text of moveBond speaks of a check at the depository and of the answer 502. DBC-12 and the page ask no website",
-     "Take the sentence and the 502 out with contract 0.9.0",
-     "no website is asked"
-    ]
-   ]
-  },
-  {
-   "heading": "7. Operations with little or no part in this batch",
-   "level": 2
-  },
-  {
-   "columns": [
-    "Operation",
-    "Why"
-   ],
-   "rows": [
-    [
-     "updatePayment",
-     "A saved payment never changes; \"Correct a payment\" is COMING SOON. Nothing on the page calls it"
-    ],
-    [
-     "getPayments",
-     "The bond page gets its list from getBondDetail. Built in slice 3 only as the small read of saved payments"
-    ],
-    [
-     "getPayoutSchedule",
-     "Belongs to the Dashboard. It will use the same payout rules, so its numbers cannot differ"
-    ],
-    [
-     "setListingStatus, removeInvalidBond, getBondHistory",
-     "No button on the locked page"
-    ]
-   ]
-  }
+  {"text": "What the locked page needs and the contract or the database does not have, with the smallest change for each. Nothing of this is changed yet."},
+  {"heading": "1. The missing parts", "level": 2},
+  {"columns": ["Nr", "Missing", "Contract", "Database", "Breaks?", "Slice"], "rows": [
+   ["M-01", "Old payouts with the move", "moveBond gets the optional list payouts; each line: month and either notForMe, or amount, paymentType, tdsApplied. A due month that is not in the list stays Due", "none", "no: optional in a request", "6"],
+   ["M-02", "The payouts the owner should have got, before the move; the highest amount", "New GET /bonds/{bondId}/planned-payouts with purchaseDate, quantity, creditDay. Answer: number, month, day, interest before TDS, TDS, principal, what you get; and maximumAmount", "none", "no: new operation", "6"],
+   ["M-03", "\"Not for me\"", "notForMe (true or false) in createPayment, in the payment and in moveBond payouts; the value notForMe for the kind of a cell", "monthly_payment.is_not_for_me, 0 or 1, default 0; 1 only for a recorded first payout with all amounts 0", "request no; the answer field yes, in the sense of the check below", "3"],
+   ["M-04", "Link a bond to a goal from the bond page", "New POST /bonds/{bondId}/goal with goalId. 404 unknown goal, 409 already linked, 422 goal archived or completed", "none", "no: new operation", "4"],
+   ["M-05", "Holdings: chip numbers, goal name, something to enter", "getBonds counts get heldDanger and heldOnGoing; activeAccruing and maturingRedeemed are filled at last; a bond gets goalName and payoutsDue", "none", "yes, answer fields", "1"],
+   ["M-06", "Bond page: payout numbers, interest, full payment list, goal", "getBondDetail gets payouts (month, day, state paid, notForMe, due or scheduled, amount, paymentId or null), payoutCounts, eachPayout, next12Months, goal. paymentsMiniLedger and recentReceipts stay until the last reader is gone", "none", "yes, answer fields", "1"],
+   ["M-07", "More than 100% returned", "percentReturned without the maximum of 100", "none", "yes, a wider answer", "1"],
+   ["M-08", "Rating since the purchase", "getBondDetail gets ratingSincePurchase (agency, from, to, day or null) and otherAgencies", "none", "yes, answer fields", "1"],
+   ["M-09", "Payout Details", "getCashflowMatrix: months, cells and totalInflow up to 15; years; a row gets status, rating, purchaseDate, lastMonth; a cell gets tds and scheduledPrincipal; a total gets tds and due; kind gets notForMe", "none (needs M-03)", "yes, answer fields and a wider list", "2"],
+   ["M-10", "Early exit", "createPayment needs only month. The engine asks for amount and remarksChip for a normal payment, and for the four exit fields for an early exit; the other set is refused with 422", "none", "no: a request asks for less", "3"],
+   ["M-11", "Due Soon", "GoalHealth gets dueSoon; safe stays in the list and is never sent", "none", "only a warning in the check", "4"],
+   ["M-12", "Goal page", "getGoalDetail gets before and after; a month gets state met, missed, open or later; a linked bond gets isin and couponPercent", "none", "yes, answer fields", "5"],
+   ["M-13", "Undo of Archive", "New POST /goals/{goalId}/restore", "none", "no: new operation", "5"]
+  ]},
+  {"heading": "2. What \"breaks\" means here", "level": 2},
+  {"text": "A sample of every kind of change (M-01, M-03, M-04, M-06, M-07, M-09 to M-13) was tried on a copy of the contract with the same program and the same settings as the check on GitHub (oasdiff 1.45.0, contract-lint.yml). Result: 14 errors and 6 warnings; the request changes and the new operations gave none. Each new field in an answer is an error, because every answer is closed (additionalProperties false)."},
+  {"points": [
+   "No phone breaks: the app and the engine are in one package and are always updated together. There is no other reader of the engine.",
+   "The contract is 0.8.0. Below 1.0.0 the check lets a breaking change pass when the newest entry of contracts/changelog.json has breaking true and the same first two numbers.",
+   "So the smallest way is one raise of the contract to 0.9.0 with all changes M-01 to M-13 together, in one commit, before slice 1. Six raises for six slices would be six times the same risk."
+  ]},
+  {"heading": "3. Steps to widen and to tidy up", "level": 2},
+  {"steps": [
+   "Widen: add the new fields, operations and values. Nothing is taken away. The engine fills old and new fields.",
+   "The screens of slices 1 to 6 read only the new fields.",
+   "Tidy up, after slice 6 and only when no screen reads them: paymentsMiniLedger, recentReceipts and the value safe are marked as old. Taking them away is a later contract change of its own."
+  ]},
+  {"heading": "4. The one change of the database: version 8", "level": 2},
+  {"text": "Only M-03 needs it. The statement was tried on a copy of the newest database (version 7) with the SQLite of the locked Python."},
+  {"columns": ["Tried", "Result"], "rows": [
+   ["Add the column is_not_for_me with its check to monthly_payment", "accepted, without building the table new"],
+   ["First payout, not for me, all amounts 0", "accepted"],
+   ["The same for cycle 2", "refused by the check"],
+   ["Change a normal saved payment to \"not for me\"", "refused by the check"],
+   ["A second row for the same month", "refused, the month is unique"],
+   ["A payout for a month after a saved exit", "refused by B17"],
+   ["A payout still missing from a month before the exit", "accepted"],
+   ["Goal linked twice", "refused by B7"],
+   ["Goal archived and back to active", "accepted"]
+  ]},
+  {"points": [
+   "Trigger B7 is made new so that it also guards the new column.",
+   "The source is design/db first (by the DrawDB program), then the new folder v008 in db/on-device. The folders v001 to v007 stay as they are.",
+   "The program for the safety copy and the test of the update from every old version run with version 8 too.",
+   "A new payment type instead of the column is not proposed: the list of types stands in a check of the table, so the whole table would have to be built new on every phone."
+  ]},
+  {"heading": "5. Data that is already on a phone", "level": 2},
+  {"columns": ["Data", "What happens"], "rows": [
+   ["Every saved payment", "Gets is_not_for_me 0. No amount, day or type changes"],
+   ["Holdings of the old app", "Only paid payments came over, no due ones. Due and scheduled are worked out, so these bonds need no repair. A month the old app did not have as paid now shows as Due, and the bond as Danger: this is right, but new for the owner (D-09)"],
+   ["Holdings without credit day or broker reference", "Credit day: own value, else the website, else day 1. Broker reference: the broker of the Watchlist is shown"],
+   ["Finished bonds of the old app", "The last payment has principal 0 and a note. Without a rule the principal would count as interest in a goal: D-07"],
+   ["Goals of the old app", "Any day in a month is possible; the months are compared, never the days. Missed months count from the month of the first start of the new app"],
+   ["Goals with the amount 0", "Stay. They show \"Completed\"; a change of the goal asks for more than 0"],
+   ["Two goals whose names differ only in capital letters", "Stay. Only new ones are refused"],
+   ["Settings", "is_startup_amounts_hidden is 0 on every phone: D-08"],
+   ["A move above ₹ 1,05,000 from the old app", "The stored limit of that bond stays; nothing is checked again"],
+   ["A phone that goes back to an older app", "Not possible: the engine starts only with its own version of the database, as today"]
+  ]},
+  {"heading": "6. Decisions needed", "level": 2},
+  {"text": "The Developer decides. Until then the builders go the way of the column \"Until the answer\"."},
+  {"columns": ["Nr", "Question", "Recommendation", "Until the answer"], "rows": [
+   ["D-01", "DBC-16 says that the payment rows are made at the Move. The page works them out. Which one counts?", "Work them out, store only what the owner saved. It is the only way that also serves the bonds of the old app, and a later end date needs no repair. DBC-16, 37 and 38 get new words", "worked out"],
+   ["D-02", "Database version 8 with the column is_not_for_me", "Yes", "slices 1 and 2 need no answer; slice 3 waits"],
+   ["D-03", "Contract 0.9.0, marked as breaking, one raise for all", "Yes", "nothing can start before it"],
+   ["D-04", "Three new operations: planned payouts, link a goal, bring a goal back", "Yes", "part of D-03"],
+   ["D-05", "Days of a year for XIRR and for interest paid once at the end: the page uses 365.25. Spreadsheets use 365", "365 for both. XIRR of Example Cement is then 7.56% instead of 7.57%, and the interest of Example Infra, bought on 10 Jan 2026, ₹ 3,84,194.52 instead of ₹ 3,83,931.55", "365.25, as on the page"],
+   ["D-06", "The last payout saved as \"Principal only\" or \"Interest + Principal\" never ends the bond. It stays Maturing for ever, and the company stays blocked", "On the last payout day offer only \"Maturity redemption\" for an amount with the full principal; the engine refuses the other two there with the full principal", "as on the page"],
+   ["D-07", "Old-app bonds that ended carry principal 0 in the last payment", "When principal is 0 in a maturity payment that came from the old app, the engine counts the invested amount as principal, for goals only. The row is not changed", "as recommended, because a goal would otherwise show too much"],
+   ["D-08", "Amounts hidden at the start: yes or no for phones of today? The settings feature is not in this batch", "Show at the start; the eye works and is kept in app_settings. Only the two amounts settings are built now", "amounts shown, eye works"],
+   ["D-09", "After the update an old-app bond can show many Due payouts at once", "Show them; it is the truth. No mass entry in version 1", "shown"],
+   ["D-10", "The end date, the payout cycle or the interest rate of a website changes after the purchase", "Use the newest facts for payouts to come; payouts that are saved stay. A month that was Due and is no longer in the plan disappears", "as recommended"],
+   ["D-11", "Broker reference: needed on the page, optional in the contract", "Leave it optional. The form asks for it; the engine does not refuse bonds without it", "optional"],
+   ["D-12", "Early exit from a cell far in the future: the page then still shows the payouts between the exit day and that cell", "Cut by the exit day, not by the cell", "cut by the exit day"],
+   ["D-13", "A rating that was lowered on the very day of the purchase", "Counts as since the purchase, because the order of the day is not known", "counts"],
+   ["D-14", "Is a held bond in Danger when its rating is only lower than an earlier one, before the purchase (FE-S-40 in docs/reviews/post-v1/checkpoints.json)?", "No. The locked page says \"since the purchase\"; close FE-S-40 with these words", "not in Danger"],
+   ["D-15", "The checklist rule asks for 7 records for each feature: 518 for this batch", "One set for each slice that names its features, as FEAT-242 did for the whole Watchlist. The program check_feature_checklists.py must accept it", "one set for each slice"],
+   ["D-16", "The text of moveBond speaks of a check at the depository and of the answer 502. DBC-12 and the page ask no website", "Take the sentence and the 502 out with contract 0.9.0", "no website is asked"]
+  ]},
+  {"heading": "7. Operations with little or no part in this batch", "level": 2},
+  {"columns": ["Operation", "Why"], "rows": [
+   ["updatePayment", "A saved payment never changes; \"Correct a payment\" is COMING SOON. Nothing on the page calls it"],
+   ["getPayments", "The bond page gets its list from getBondDetail. Built in slice 3 only as the small read of saved payments"],
+   ["getPayoutSchedule", "Belongs to the Dashboard. It will use the same payout rules, so its numbers cannot differ"],
+   ["setListingStatus, removeInvalidBond, getBondHistory", "No button on the locked page"]
+  ]}
  ]
 }

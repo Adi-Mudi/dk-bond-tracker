@@ -3,535 +3,155 @@
  "id": "portfolio-goals-engine-plan",
  "title": "Portfolio and Goals: plan of the engine",
  "version": "0.1.0",
- "versionStage": "dev.1",
+ "versionStage": "dev.2",
  "versionNote": "payouts-worked-out",
  "status": "in use",
  "owner": "Claude (back end planner)",
  "updatedOn": "2027-01-01",
  "blocks": [
-  {
-   "text": "How the engine for the Portfolio, the Goals and the Move is built. New files are named below apps/backend/src/features/, so portfolio/service.py is a new file there. The gaps M-nn and the decisions D-nn stand in docs/reviews/portfolio-goals/gaps.json."
-  },
-  {
-   "heading": "1. Who calls whom",
-   "level": 2
-  },
-  {
-   "columns": [
-    "Feature",
-    "May call",
-    "Why"
-   ],
-   "rows": [
-    [
-     "watchlist",
-     "portfolio, goals, sync",
-     "above them. It owns the operations getBonds, moveBond and linkGoal and is the only writer of bond_position, watchlist_entry and change_log"
-    ],
-    [
-     "portfolio",
-     "goals, sync",
-     "asks goals for the name, state and saved amount of one goal; asks sync for the facts"
-    ],
-    [
-     "goals",
-     "sync",
-     "never portfolio. It reads holding and monthly_payment itself with one SELECT; reading is allowed, writing not. design/backend/service-layer-plan.json gets this line (reads_by_projection)"
-    ],
-    [
-     "maintenance",
-     "all",
-     "the first start from the old app uses the doors portfolio/old_app.py and goals/old_app.py"
-    ]
-   ]
-  },
-  {
-   "points": [
-    "Each table has one writer (config/scripts/check_table_owners.py). Today maintenance/repository.py writes holding, monthly_payment and goal. These statements move to portfolio/repository.py and goals/repository.py, and design/backend/layers/layers.json names the new writers.",
-    "portfolio must write a line \"paymentRecorded\" into change_log, which belongs to the Watchlist. The writing of change_log moves to one file in shared/db with the owner watchlist and two named callers, as for the alerts.",
-    "Every new file name needs its layer in apps/backend/.importlinter.all.ini; config/scripts/gen_layer_rules.py writes the short form."
-   ]
-  },
-  {
-   "heading": "2. Files and functions",
-   "level": 2
-  },
-  {
-   "columns": [
-    "File",
-    "Functions",
-    "What it does"
-   ],
-   "rows": [
-    [
-     "portfolio/plan.py (rules, no database)",
-     "Terms; payouts(terms, today); first_to_ask(terms, today)",
-     "The worked-out payouts of one bond: number, month, day, gross, TDS, net, principal"
-    ],
-    [
-     "portfolio/money.py (rules)",
-     "tds_of(gross); parts(type, amount, tds_on, planned); check_exit(...); xirr(flows, year_days)",
-     "Splits an amount into interest, principal and TDS; the yearly return"
-    ],
-    [
-     "portfolio/rules.py",
-     "lines(planned, saved, today); state_of(lines, fall, end, today); fall_since(purchase, ratings); last_or_next(lines)",
-     "Puts plan and saved payments together: paid, notForMe, due, scheduled; the four states"
-    ],
-    [
-     "portfolio/repository.py",
-     "holdings; holding_of; payments_of; add_holding; add_payment",
-     "The only statements for holding and monthly_payment"
-    ],
-    [
-     "portfolio/service.py",
-     "held_page; get_bond_detail; get_cashflow_matrix; get_payments; create_payment; planned_payouts; add_bought(conn, …); refresh_bond_facts",
-     "One public function for each operation; add_bought works inside the transaction of the Move"
-    ],
-    [
-     "portfolio/schemas.py, portfolio/controller.py",
-     "one function for each answer",
-     "Shape and checks at the edge"
-    ],
-    [
-     "portfolio/old_app.py",
-     "add_holding, add_payment",
-     "Door for the first start"
-    ],
-    [
-     "goals/rules.py",
-     "months_of; health_of; same_name; month_rows",
-     "Months, missed, saved, state"
-    ],
-    [
-     "goals/repository.py",
-     "goals; goal; money_of_goals (reads holding and v_payment); add; change; set_status",
-     "The only writer of goal"
-    ],
-    [
-     "goals/service.py",
-     "get_goals; get_goal_detail; create_goal; update_goal; archive_goal; restore_goal; open_goal(conn, id); short(conn, id)",
-     "open_goal is asked by the Move and by linkGoal inside their transaction"
-    ],
-    [
-     "goals/schemas.py, goals/controller.py, goals/old_app.py",
-     "as above",
-     "as above"
-    ],
-    [
-     "watchlist/service.py",
-     "get_bonds hands view=holding to portfolio; move_bond; link_goal",
-     "The Move: see section 6"
-    ],
-    [
-     "watchlist/controller.py, watchlist/repository.py",
-     "routes for the two operations; fill_goal; log",
-     "bond_position.goal_id is filled once"
-    ],
-    [
-     "apps/backend/src/app.py",
-     "add_portfolio, add_goals",
-     "Puts the parts together"
-    ]
-   ]
-  },
-  {
-   "points": [
-    "sync/rules.py already has the months of a cycle and the day in a short month; portfolio/plan.py uses them and does not write them again.",
-    "sync/rating_story.py answers \"ever lowered\" and \"below the first rating\". fall_since is a new function beside them in sync/saved.py and uses the same stored sentences."
-   ]
-  },
-  {
-   "heading": "3. Payouts: the exact rules",
-   "level": 2
-  },
-  {
-   "steps": [
-    "The facts that count are the own values of the owner first, then the website. Needed: face value, coupon, payout cycle. If one is missing there is no plan: the card shows \"—\" and the bond page \"No payout is planned for this bond\".",
-    "Credit day: holding.credit_day, else the own value, else the website, else 1.",
-    "With an end date: count back from the month of the end date by the months of the cycle. Day = the credit day, or the last day of a shorter month. The last payout is on the end date itself and carries the whole principal (quantity × face value).",
-    "Without an end date: count from the first month of the bond (start day, else purchase) until 60 months after this month; no principal.",
-    "Only days after the purchase count. They are numbered 1, 2, 3 from there. A payout on the day of the purchase belongs to the seller.",
-    "Paid once at the end: one payout on the end date; interest for the years from the purchase to the end date, at least one year.",
-    "Due = the day is before today. Today itself is Scheduled.",
-    "A saved payment takes the place of the planned one of the same month. A saved payment in a month without a plan is still shown.",
-    "After a maturity payment or an early exit nothing later is planned. For an early exit the exit day is the border (D-12)."
-   ]
-  },
-  {
-   "heading": "4. Money, rounding, days",
-   "level": 2
-  },
-  {
-   "points": [
-    "All money is whole paise (integer). Coupon and quantity are whole numbers too; a division happens once, at the end, half up (DBC-17).",
-    "Gross of a payout = quantity × face value × coupon × months ÷ 1200. TDS = a tenth, rounded half up. Net = gross − TDS. The net is never rounded on its own.",
-    "A typed amount equal to the planned net takes the planned TDS. Else TDS = interest received ÷ 9, rounded half up.",
-    "The parts are worked out by the engine from type, amount and TDS on or off. Parts sent by the app that differ are refused with 422.",
-    "The check of the table (ten times the TDS is at most gross interest + 5 paise) holds for every amount from 1 paisa to ₹ 20,000; tried one by one.",
-    "Percent is stored with four decimals as a whole number. XIRR is the only number with a decimal point inside the engine; it is rounded to two decimals at the edge.",
-    "XIRR: all amounts with their days; an open bond counts today with its invested amount; no saved payment = null; \"Not for me\" has no amount; no result between −95% and 500% = null, never a wrong number.",
-    "Today is the day in India (sync/saved.py today()), asked once for each request and handed to every rule. No rule asks the clock itself."
-   ]
-  },
-  {
-   "columns": [
-    "Typed for a payout",
-    "Becomes"
-   ],
-   "rows": [
-    [
-     "Equal to net, gross, principal, or principal with net or gross interest; difference at most the larger of ₹ 1 and (1% of it, at most ₹ 5)",
-     "the type that fits, in this order"
-    ],
-    [
-     "Interest after TDS",
-     "interest = amount + TDS, principal 0"
-    ],
-    [
-     "Gross interest",
-     "interest = amount, TDS 0, principal 0"
-    ],
-    [
-     "Principal only",
-     "principal = amount"
-    ],
-    [
-     "Interest + Principal",
-     "interest as planned, the rest is principal; nothing left = refused"
-    ],
-    [
-     "Maturity redemption",
-     "principal = the full principal, the rest is interest; less than the principal = refused"
-    ],
-    [
-     "More principal than the bond has",
-     "refused"
-    ]
-   ]
-  },
-  {
-   "heading": "5. Where the page is only an example",
-   "level": 2
-  },
-  {
-   "columns": [
-    "The page",
-    "The engine"
-   ],
-   "rows": [
-    [
-     "Two separate roundings of 90% and 10%. Of the 1,00,00,000 gross amounts from ₹ 0.01 to ₹ 1,00,000, net and TDS of the page do not add up to the gross in 9,13,202 cases. Example: gross ₹ 791.65 gives 712.49 + 79.17",
-     "712.48 + 79.17 = 791.65"
-    ],
-    [
-     "Year of 365.25 days for XIRR and for interest at the end",
-     "D-05"
-    ],
-    [
-     "The clock of the browser",
-     "the day in India"
-    ],
-    [
-     "Payouts from facts that are always complete",
-     "facts can be missing, can come from the owner and can change (D-10)"
-    ],
-    [
-     "One rating and one sentence \"AA- to A+\"",
-     "the history of every agency: a lowering on or after the purchase counts until the same agency raises it again"
-    ],
-    [
-     "Early exit cut at the tapped cell",
-     "cut at the exit day"
-    ],
-    [
-     "A list of five bonds in memory",
-     "pages of at most 1000 rows; one read for facts, one for payments, no read for each bond"
-    ],
-    [
-     "\"Saved\" of a goal adds the whole amount of the purchase, also in the row Before",
-     "the same; but an old-app maturity without principal is corrected (D-07)"
-    ]
-   ]
-  },
-  {
-   "heading": "6. Transactions, two taps, errors",
-   "level": 2
-  },
-  {
-   "steps": [
-    "Every write: Replays.once with the Idempotency-Key. The same key and the same body give the first answer again; the same key with another body is refused. Kept 24 hours.",
-    "moveBond, one transaction: read the entry, its company and facts; check the form; check the goal is open; fill goal_id; insert the holding (the triggers hold the limit, the single bond of a company and the other brokers); insert the payouts of the list; write change_log; forget the saved answers of the removed entries. One error and nothing at all is stored.",
-    "The list of payouts is checked against the plan of the same facts inside the transaction. A month that is not a due payout is refused with its place, for example /payouts/2/month.",
-    "createPayment, one transaction: the bond is held, the month is free, the bond is not finished, the parts are right; insert; change_log.",
-    "No website is asked inside a write (DBC-12)."
-   ]
-  },
-  {
-   "columns": [
-    "What is wrong",
-    "Answer",
-    "Page"
-   ],
-   "rows": [
-    [
-     "A value has the wrong form",
-     "400 validationError with the field",
-     "the field is marked"
-    ],
-    [
-     "Day in the future, after the end date, before the purchase; quantity; amount; split",
-     "422 validationError with the field",
-     "the field is marked"
-    ],
-    [
-     "Above ₹ 1,05,000",
-     "409 companyLimitExceeded",
-     "\"Maximum ₹ 1,05,000 for one company\""
-    ],
-    [
-     "The company has a bought bond",
-     "409 conflict, refusal companyBought",
-     "message with the name of the bond"
-    ],
-    [
-     "Moved already",
-     "409 conflict, refusal inPortfolio",
-     "\"Could not move\"; the list is read again"
-    ],
-    [
-     "Payment for the month exists; bond finished",
-     "409 conflict",
-     "\"Could not save the payment\""
-    ],
-    [
-     "Goal with the same name and months",
-     "409 conflict",
-     "\"You already have this goal\""
-    ],
-    [
-     "Goal archived or completed while choosing",
-     "422 with /goalId",
-     "choose again"
-    ],
-    [
-     "Bond, goal not there",
-     "404 notFound",
-     "back to the list"
-    ],
-    [
-     "Storage full, database busy",
-     "500 internalError, nothing stored",
-     "Retry; typed values stay"
-    ]
-   ]
-  },
-  {
-   "text": "The refusal of a payment or of a goal needs no new reason in the contract: each has only one cause at its place on the page. If the screen builder needs to tell them apart, new values of the refusal list only warn in the contract check."
-  },
-  {
-   "heading": "7. Order of building",
-   "level": 2
-  },
-  {
-   "steps": [
-    "Foundation: contract 0.9.0 (M-01 to M-13), the writer doors, change_log in shared/db. No new behaviour; all tests of today stay green.",
-    "plan.py, money.py, rules.py of the Portfolio with their tests. They need no database.",
-    "getBonds view=holding, getBondDetail, refreshBondFacts.",
-    "getCashflowMatrix.",
-    "Database version 8, then createPayment and getPayments.",
-    "goals/rules.py, getGoals, createGoal, updateGoal, linkGoal; the goal card of the bond page.",
-    "getGoalDetail, archiveGoal, restoreGoal.",
-    "planned payouts and moveBond."
-   ]
-  },
-  {
-   "heading": "8. Tests with the ten examples",
-   "level": 2
-  },
-  {
-   "text": "Day of the tests: 30 Dec 2026, given as a value, never the clock. The numbers come from two programs that were run for this plan: the script of the page and a second one that counts in paise. They agree in everything below; only XIRR differs by the days of a year (D-05)."
-  },
-  {
-   "columns": [
-    "Bond",
-    "Plan",
-    "Saved",
-    "State and next",
-    "Received",
-    "XIRR 365.25 / 365",
-    "Next 12 months after TDS"
-   ],
-   "rows": [
-    [
-     "INE000S07086 Example Housing",
-     "27 payouts, first 15 Aug 2026, gross ₹ 800",
-     "4; 1 due: 15 Dec 2026, ₹ 720",
-     "Danger, missed payout; last 15 Oct 2028, ₹ 1,00,720",
-     "₹ 2,880",
-     "7.72 / 7.72",
-     "₹ 8,640"
-    ],
-    [
-     "INE000T07076 Example Cement",
-     "7, first 20 Aug 2025, gross ₹ 1,050",
-     "6",
-     "Maturing; 20 Feb 2027, ₹ 50,945",
-     "₹ 5,670",
-     "7.57 / 7.56",
-     "₹ 945"
-    ],
-    [
-     "INE000U07066 Example Roads",
-     "27, first 18 Nov 2026, gross ₹ 75",
-     "2",
-     "On-going; 18 Jan 2027, ₹ 67.50",
-     "₹ 135",
-     "9.38 / 9.37",
-     "₹ 810"
-    ],
-    [
-     "INE000W07047 Example Steel",
-     "11, first 10 Jan 2026, gross ₹ 200",
-     "11",
-     "Matured; 106.6% returned",
-     "₹ 31,980",
-     "8.03 / 8.02",
-     "₹ 0"
-    ],
-    [
-     "INE000R07104 Example Energy",
-     "7, first 25 Sep 2026, gross ₹ 920",
-     "1",
-     "Danger, rating lowered; 25 Mar 2027, ₹ 828",
-     "₹ 828",
-     "5.68 / 5.68",
-     "₹ 1,656"
-    ]
-   ]
-  },
-  {
-   "columns": [
-    "Goal",
-    "Months",
-    "Saved",
-    "Target",
-    "Completed",
-    "Missed",
-    "State"
-   ],
-   "rows": [
-    [
-     "Child Education Fund, Jul 2026 to Oct 2028, ₹ 25,000",
-     "28",
-     "₹ 1,02,880",
-     "₹ 7,00,000",
-     "1",
-     "4: Jul, Sep, Oct, Nov 2026",
-     "Behind"
-    ],
-    [
-     "Family Vacation 2027, Nov 2026 to Dec 2027, ₹ 10,000",
-     "14",
-     "₹ 10,135",
-     "₹ 1,40,000",
-     "1",
-     "0",
-     "On Track"
-    ],
-    [
-     "Emergency Fund, Jan to Jun 2026, ₹ 5,000",
-     "6",
-     "₹ 31,980",
-     "₹ 30,000",
-     "1",
-     "5, not shown because it is completed",
-     "Completed; ₹ 900 in the row After"
-    ]
-   ]
-  },
-  {
-   "columns": [
-    "Watchlist bond",
-    "Test of the Move"
-   ],
-   "rows": [
-    [
-     "INE000X01234 Example Finance, two brokers",
-     "100 units, ₹ 1,00,000, bought 10 Jan 2026: 12 due payouts of gross ₹ 791.67, TDS 79.17, net 712.50; 39 in all. Afterwards the second broker is gone"
-    ],
-    [
-     "INE000Z04321 Example Power",
-     "1 unit, bought 10 Jan 2026: 1 due (27 Feb 2026, gross ₹ 81); the last one, 27 Feb 2027, is Scheduled; state Danger if left as Due, else Maturing"
-    ],
-    [
-     "INE000Y05678 Example Infra",
-     "one unit ₹ 10,00,000: 409 companyLimitExceeded, nothing stored"
-    ],
-    [
-     "INE000V04444 Example Bank",
-     "no end date: 6 payouts until 20 Aug 2031, no principal"
-    ],
-    [
-     "INE000V01238 Example Old",
-     "bought 10 Jan 2026: 1 due on 30 Nov 2026 with the principal, gross interest ₹ 90. Saved with the move = Matured at once. Purchase day 30 Nov 2026 or later: 422"
-    ]
-   ]
-  },
-  {
-   "columns": [
-    "Group",
-    "Kind of test",
-    "Cases that must be in"
-   ],
-   "rows": [
-    [
-     "plan.py",
-     "table of examples and random bonds",
-     "31 Jan to 28 and 29 Feb; end date on another day than the credit day; purchase on a payout day; end month = purchase month; no end date; each cycle; paid once"
-    ],
-    [
-     "money.py",
-     "random amounts",
-     "interest + principal = amount + TDS for every type; the check of the table holds; a typed net equal to the plan; 0, 1 paisa, ₹ 1 and ₹ 5 off"
-    ],
-    [
-     "rules.py",
-     "the examples",
-     "today = payout day is Scheduled; 90 and 91 days; a lowering before, on and after the purchase; raised again; two agencies"
-    ],
-    [
-     "Reading",
-     "real SQLite file, real server",
-     "all ten bonds; old-app bond without credit day; facts missing; 1000 bonds within the time limit of the design"
-    ],
-    [
-     "Writing",
-     "real SQLite file",
-     "same key twice; two keys at the same moment; break after each statement: nothing stored; full disk"
-    ],
-    [
-     "Contract",
-     "every answer against its schema",
-     "each error of section 6"
-    ],
-    [
-     "Update",
-     "database of every version 1 to 7 to version 8",
-     "no row changes; the first start from the old app gives the same sums as before"
-    ],
-    [
-     "Journey",
-     "tests/helpers and the journey engine",
-     "move with 12 payouts, exit, link a goal, archive and undo"
-    ]
-   ]
-  },
-  {
-   "points": [
-    "Each rule gets its test first, and the test fails first. New lines are tested to at least 80% (make coverage).",
-    "No real bond, name or amount stands in a test."
-   ]
-  }
+  {"text": "How the engine for the Portfolio, the Goals and the Move is built. New files are named below apps/backend/src/features/, so portfolio/service.py is a new file there. The gaps M-nn and the decisions D-nn stand in docs/reviews/portfolio-goals/gaps.json."},
+  {"heading": "1. Who calls whom", "level": 2},
+  {"columns": ["Feature", "May call", "Why"], "rows": [
+   ["watchlist", "portfolio, goals, sync", "above them. It owns the operations getBonds, moveBond and linkGoal and is the only writer of bond_position, watchlist_entry and change_log"],
+   ["portfolio", "goals, sync", "asks goals for the name, state and saved amount of one goal; asks sync for the facts"],
+   ["goals", "sync", "never portfolio. It reads holding and monthly_payment itself with one SELECT; reading is allowed, writing not. design/backend/service-layer-plan.json gets this line (reads_by_projection)"],
+   ["maintenance", "all", "the first start from the old app uses the doors portfolio/old_app.py and goals/old_app.py"]
+  ]},
+  {"points": [
+   "Each table has one writer (config/scripts/check_table_owners.py). Today maintenance/repository.py writes holding, monthly_payment and goal. These statements move to portfolio/repository.py and goals/repository.py, and design/backend/layers/layers.json names the new writers.",
+   "portfolio must write a line \"paymentRecorded\" into change_log, which belongs to the Watchlist. The writing of change_log moves to one file in shared/db with the owner watchlist and two named callers, as for the alerts.",
+   "Every new file name needs its layer in apps/backend/.importlinter.all.ini; config/scripts/gen_layer_rules.py writes the short form."
+  ]},
+  {"heading": "2. Files and functions", "level": 2},
+  {"columns": ["File", "Functions", "What it does"], "rows": [
+   ["portfolio/plan.py (rules, no database)", "Terms; payouts(terms, today); first_to_ask(terms, today)", "The worked-out payouts of one bond: number, month, day, gross, TDS, net, principal"],
+   ["portfolio/money.py (rules)", "tds_of(gross); parts(type, amount, tds_on, planned); check_exit(...); xirr(flows, year_days)", "Splits an amount into interest, principal and TDS; the yearly return"],
+   ["portfolio/rules.py", "lines(planned, saved, today); state_of(lines, fall, end, today); fall_since(purchase, ratings); last_or_next(lines)", "Puts plan and saved payments together: paid, notForMe, due, scheduled; the four states"],
+   ["portfolio/repository.py", "holdings; holding_of; payments_of; add_holding; add_payment", "The only statements for holding and monthly_payment"],
+   ["portfolio/service.py", "held_page; get_bond_detail; get_cashflow_matrix; get_payments; create_payment; planned_payouts; add_bought(conn, …); refresh_bond_facts", "One public function for each operation; add_bought works inside the transaction of the Move"],
+   ["portfolio/schemas.py, portfolio/controller.py", "one function for each answer", "Shape and checks at the edge"],
+   ["portfolio/old_app.py", "add_holding, add_payment", "Door for the first start"],
+   ["goals/rules.py", "months_of; health_of; same_name; month_rows", "Months, missed, saved, state"],
+   ["goals/repository.py", "goals; goal; money_of_goals (reads holding and v_payment); add; change; set_status", "The only writer of goal"],
+   ["goals/service.py", "get_goals; get_goal_detail; create_goal; update_goal; archive_goal; restore_goal; open_goal(conn, id); short(conn, id)", "open_goal is asked by the Move and by linkGoal inside their transaction"],
+   ["goals/schemas.py, goals/controller.py, goals/old_app.py", "as above", "as above"],
+   ["watchlist/service.py", "get_bonds hands view=holding to portfolio; move_bond; link_goal", "The Move: see section 6"],
+   ["watchlist/controller.py, watchlist/repository.py", "routes for the two operations; fill_goal; log", "bond_position.goal_id is filled once"],
+   ["apps/backend/src/app.py", "add_portfolio, add_goals", "Puts the parts together"]
+  ]},
+  {"points": [
+   "sync/rules.py already has the months of a cycle and the day in a short month; portfolio/plan.py uses them and does not write them again.",
+   "sync/rating_story.py answers \"ever lowered\" and \"below the first rating\". fall_since is a new function beside them in sync/saved.py and uses the same stored sentences."
+  ]},
+  {"heading": "3. Payouts: the exact rules", "level": 2},
+  {"steps": [
+   "The facts that count are the own values of the owner first, then the website. Needed: face value, coupon, payout cycle. If one is missing there is no plan: the card shows \"—\" and the bond page \"No payout is planned for this bond\".",
+   "Credit day: holding.credit_day, else the own value, else the website, else 1.",
+   "With an end date: count back from the month of the end date by the months of the cycle. Day = the credit day, or the last day of a shorter month. The last payout is on the end date itself and carries the whole principal (quantity × face value).",
+   "Without an end date: count from the first month of the bond (start day, else purchase) until 60 months after this month; no principal.",
+   "Only days after the purchase count. They are numbered 1, 2, 3 from there. A payout on the day of the purchase belongs to the seller.",
+   "Paid once at the end: one payout on the end date; interest for the years from the purchase to the end date, at least one year.",
+   "Due = the day is before today. Today itself is Scheduled.",
+   "A saved payment takes the place of the planned one of the same month. A saved payment in a month without a plan is still shown.",
+   "After a maturity payment or an early exit nothing later is planned. For an early exit the exit day is the border (D-12)."
+  ]},
+  {"heading": "4. Money, rounding, days", "level": 2},
+  {"points": [
+   "All money is whole paise (integer). Coupon and quantity are whole numbers too; a division happens once, at the end, half up (DBC-17).",
+   "Gross of a payout = quantity × face value × coupon × months ÷ 1200. TDS = a tenth, rounded half up. Net = gross − TDS. The net is never rounded on its own.",
+   "A typed amount equal to the planned net takes the planned TDS. Else TDS = interest received ÷ 9, rounded half up.",
+   "The parts are worked out by the engine from type, amount and TDS on or off. Parts sent by the app that differ are refused with 422.",
+   "The check of the table (ten times the TDS is at most gross interest + 5 paise) holds for every amount from 1 paisa to ₹ 20,000; tried one by one.",
+   "Percent is stored with four decimals as a whole number. XIRR is the only number with a decimal point inside the engine; it is rounded to two decimals at the edge.",
+   "XIRR: all amounts with their days; an open bond counts today with its invested amount; no saved payment = null; \"Not for me\" has no amount; no result between −95% and 500% = null, never a wrong number.",
+   "Today is the day in India (sync/saved.py today()), asked once for each request and handed to every rule. No rule asks the clock itself."
+  ]},
+  {"columns": ["Typed for a payout", "Becomes"], "rows": [
+   ["Equal to net, gross, principal, or principal with net or gross interest; difference at most the larger of ₹ 1 and (1% of it, at most ₹ 5)", "the type that fits, in this order"],
+   ["Interest after TDS", "interest = amount + TDS, principal 0"],
+   ["Gross interest", "interest = amount, TDS 0, principal 0"],
+   ["Principal only", "principal = amount"],
+   ["Interest + Principal", "interest as planned, the rest is principal; nothing left = refused"],
+   ["Maturity redemption", "principal = the full principal, the rest is interest; less than the principal = refused"],
+   ["More principal than the bond has", "refused"]
+  ]},
+  {"heading": "5. Where the page is only an example", "level": 2},
+  {"columns": ["The page", "The engine"], "rows": [
+   ["Two separate roundings of 90% and 10%. Of the 1,00,00,000 gross amounts from ₹ 0.01 to ₹ 1,00,000, net and TDS of the page do not add up to the gross in 9,13,202 cases. Example: gross ₹ 791.65 gives 712.49 + 79.17", "712.48 + 79.17 = 791.65"],
+   ["Year of 365.25 days for XIRR and for interest at the end", "D-05"],
+   ["The clock of the browser", "the day in India"],
+   ["Payouts from facts that are always complete", "facts can be missing, can come from the owner and can change (D-10)"],
+   ["One rating and one sentence \"AA- to A+\"", "the history of every agency: a lowering on or after the purchase counts until the same agency raises it again"],
+   ["Early exit cut at the tapped cell", "cut at the exit day"],
+   ["A list of five bonds in memory", "pages of at most 1000 rows; one read for facts, one for payments, no read for each bond"],
+   ["\"Saved\" of a goal adds the whole amount of the purchase, also in the row Before", "the same; but an old-app maturity without principal is corrected (D-07)"]
+  ]},
+  {"heading": "6. Transactions, two taps, errors", "level": 2},
+  {"steps": [
+   "Every write: Replays.once with the Idempotency-Key. The same key and the same body give the first answer again; the same key with another body is refused. Kept 24 hours.",
+   "moveBond, one transaction: read the entry, its company and facts; check the form; check the goal is open; fill goal_id; insert the holding (the triggers hold the limit, the single bond of a company and the other brokers); insert the payouts of the list; write change_log; forget the saved answers of the removed entries. One error and nothing at all is stored.",
+   "The list of payouts is checked against the plan of the same facts inside the transaction. A month that is not a due payout is refused with its place, for example /payouts/2/month.",
+   "createPayment, one transaction: the bond is held, the month is free, the bond is not finished, the parts are right; insert; change_log.",
+   "No website is asked inside a write (DBC-12)."
+  ]},
+  {"columns": ["What is wrong", "Answer", "Page"], "rows": [
+   ["A value has the wrong form", "400 validationError with the field", "the field is marked"],
+   ["Day in the future, after the end date, before the purchase; quantity; amount; split", "422 validationError with the field", "the field is marked"],
+   ["Above ₹ 1,05,000", "409 companyLimitExceeded", "\"Maximum ₹ 1,05,000 for one company\""],
+   ["The company has a bought bond", "409 conflict, refusal companyBought", "message with the name of the bond"],
+   ["Moved already", "409 conflict, refusal inPortfolio", "\"Could not move\"; the list is read again"],
+   ["Payment for the month exists; bond finished", "409 conflict", "\"Could not save the payment\""],
+   ["Goal with the same name and months", "409 conflict", "\"You already have this goal\""],
+   ["Goal archived or completed while choosing", "422 with /goalId", "choose again"],
+   ["Bond, goal not there", "404 notFound", "back to the list"],
+   ["Storage full, database busy", "500 internalError, nothing stored", "Retry; typed values stay"]
+  ]},
+  {"text": "The refusal of a payment or of a goal needs no new reason in the contract: each has only one cause at its place on the page. If the screen builder needs to tell them apart, new values of the refusal list only warn in the contract check."},
+  {"heading": "7. Order of building", "level": 2},
+  {"steps": [
+   "Foundation: contract 0.9.0 (M-01 to M-13), the writer doors, change_log in shared/db. No new behaviour; all tests of today stay green.",
+   "plan.py, money.py, rules.py of the Portfolio with their tests. They need no database.",
+   "getBonds view=holding, getBondDetail, refreshBondFacts.",
+   "getCashflowMatrix.",
+   "Database version 8, then createPayment and getPayments.",
+   "goals/rules.py, getGoals, createGoal, updateGoal, linkGoal; the goal card of the bond page.",
+   "getGoalDetail, archiveGoal, restoreGoal.",
+   "planned payouts and moveBond."
+  ]},
+  {"heading": "8. Tests with the ten examples", "level": 2},
+  {"text": "Day of the tests: 30 Dec 2026, given as a value, never the clock. The numbers come from two programs that were run for this plan: the script of the page and a second one that counts in paise. They agree in everything below; only XIRR differs by the days of a year (D-05)."},
+  {"columns": ["Bond", "Plan", "Saved", "State and next", "Received", "XIRR 365.25 / 365", "Next 12 months after TDS"], "rows": [
+   ["INE000S07086 Example Housing", "27 payouts, first 15 Aug 2026, gross ₹ 800", "4; 1 due: 15 Dec 2026, ₹ 720", "Danger, missed payout; last 15 Oct 2028, ₹ 1,00,720", "₹ 2,880", "7.72 / 7.72", "₹ 8,640"],
+   ["INE000T07076 Example Cement", "7, first 20 Aug 2025, gross ₹ 1,050", "6", "Maturing; 20 Feb 2027, ₹ 50,945", "₹ 5,670", "7.57 / 7.56", "₹ 945"],
+   ["INE000U07066 Example Roads", "27, first 18 Nov 2026, gross ₹ 75", "2", "On-going; 18 Jan 2027, ₹ 67.50", "₹ 135", "9.38 / 9.37", "₹ 810"],
+   ["INE000W07047 Example Steel", "11, first 10 Jan 2026, gross ₹ 200", "11", "Matured; 106.6% returned", "₹ 31,980", "8.03 / 8.02", "₹ 0"],
+   ["INE000R07104 Example Energy", "7, first 25 Sep 2026, gross ₹ 920", "1", "Danger, rating lowered; 25 Mar 2027, ₹ 828", "₹ 828", "5.68 / 5.68", "₹ 1,656"]
+  ]},
+  {"columns": ["Goal", "Months", "Saved", "Target", "Completed", "Missed", "State"], "rows": [
+   ["Child Education Fund, Jul 2026 to Oct 2028, ₹ 25,000", "28", "₹ 1,02,880", "₹ 7,00,000", "1", "4: Jul, Sep, Oct, Nov 2026", "Behind"],
+   ["Family Vacation 2027, Nov 2026 to Dec 2027, ₹ 10,000", "14", "₹ 10,135", "₹ 1,40,000", "1", "0", "On Track"],
+   ["Emergency Fund, Jan to Jun 2026, ₹ 5,000", "6", "₹ 31,980", "₹ 30,000", "1", "5, not shown because it is completed", "Completed; ₹ 900 in the row After"]
+  ]},
+  {"columns": ["Watchlist bond", "Test of the Move"], "rows": [
+   ["INE000X01234 Example Finance, two brokers", "100 units, ₹ 1,00,000, bought 10 Jan 2026: 12 due payouts of gross ₹ 791.67, TDS 79.17, net 712.50; 39 in all. Afterwards the second broker is gone"],
+   ["INE000Z04321 Example Power", "1 unit, bought 10 Jan 2026: 1 due (27 Feb 2026, gross ₹ 81); the last one, 27 Feb 2027, is Scheduled; state Danger if left as Due, else Maturing"],
+   ["INE000Y05678 Example Infra", "one unit ₹ 10,00,000: 409 companyLimitExceeded, nothing stored"],
+   ["INE000V04444 Example Bank", "no end date: 6 payouts until 20 Aug 2031, no principal"],
+   ["INE000V01238 Example Old", "bought 10 Jan 2026: 1 due on 30 Nov 2026 with the principal, gross interest ₹ 90. Saved with the move = Matured at once. Purchase day 30 Nov 2026 or later: 422"]
+  ]},
+  {"columns": ["Group", "Kind of test", "Cases that must be in"], "rows": [
+   ["plan.py", "table of examples and random bonds", "31 Jan to 28 and 29 Feb; end date on another day than the credit day; purchase on a payout day; end month = purchase month; no end date; each cycle; paid once"],
+   ["money.py", "random amounts", "interest + principal = amount + TDS for every type; the check of the table holds; a typed net equal to the plan; 0, 1 paisa, ₹ 1 and ₹ 5 off"],
+   ["rules.py", "the examples", "today = payout day is Scheduled; 90 and 91 days; a lowering before, on and after the purchase; raised again; two agencies"],
+   ["Reading", "real SQLite file, real server", "all ten bonds; old-app bond without credit day; facts missing; 1000 bonds within the time limit of the design"],
+   ["Writing", "real SQLite file", "same key twice; two keys at the same moment; break after each statement: nothing stored; full disk"],
+   ["Contract", "every answer against its schema", "each error of section 6"],
+   ["Update", "database of every version 1 to 7 to version 8", "no row changes; the first start from the old app gives the same sums as before"],
+   ["Journey", "tests/helpers and the journey engine", "move with 12 payouts, exit, link a goal, archive and undo"]
+  ]},
+  {"points": [
+   "Each rule gets its test first, and the test fails first. New lines are tested to at least 80% (make coverage).",
+   "No real bond, name or amount stands in a test."
+  ]}
  ]
 }
