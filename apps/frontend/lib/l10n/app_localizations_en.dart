@@ -3345,4 +3345,189 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get goalSyncFailedFirst => 'The source did not answer.';
+
+  @override
+  String moveYieldAndBroker(String yield, String broker) {
+    return '$yield% · Broker: $broker';
+  }
+
+  @override
+  String moveBrokerOnly(String broker) {
+    return 'Broker: $broker';
+  }
+
+  @override
+  String get moveQuantityHint => 'e.g. 100';
+
+  @override
+  String get moveAmountHint => 'e.g. 1,00,000';
+
+  @override
+  String moveMaximumBeside(String amount) {
+    return 'Maximum $amount';
+  }
+
+  @override
+  String get moveBrokerHint => 'e.g. Zerodha-Kite';
+
+  @override
+  String moveBrokerOffer(String broker) {
+    return 'From your Watchlist: $broker';
+  }
+
+  @override
+  String moveBondEnded(String day) {
+    return 'Purchase Date: the bond ended on $day.';
+  }
+
+  @override
+  String get moveDayBand => 'INTEREST CREDIT DAY';
+
+  @override
+  String get moveDay => 'Day of the month';
+
+  @override
+  String get moveDayFromWebsites =>
+      'From the bond websites. Tap the pencil if your broker tells another day.';
+
+  @override
+  String get moveDayUnknown =>
+      'No website tells this day. Tap the pencil to enter it.';
+
+  @override
+  String get moveDayBox => 'Day of the month, 1 to 31';
+
+  @override
+  String get moveDayHint => 'e.g. 15';
+
+  @override
+  String moveDayWebsite(String day) {
+    return 'Website: $day';
+  }
+
+  @override
+  String get moveDayNotKnown => 'Website: not known';
+
+  @override
+  String get moveDayLeaveEmpty => 'Leave it empty';
+
+  @override
+  String get moveGoalBand => 'LINK TO GOAL';
+
+  @override
+  String get moveUpdateGoals => 'Update goals →';
+
+  @override
+  String moveGoalClosed(String name) {
+    return '$name is finished or archived. Choose another goal, or leave it empty.';
+  }
+
+  @override
+  String get moveGoalHelp =>
+      'If your goal already exists, pick it here. Need a new or changed goal? Tap Update goals. What you typed here stays, and you come back here.';
+
+  @override
+  String moveGoalLinked(String goal) {
+    return 'It will be linked to your goal $goal.';
+  }
+
+  @override
+  String moveAsk(String company) {
+    return 'Move $company to Portfolio?';
+  }
+
+  @override
+  String get moveBusy => 'Moving…';
+
+  @override
+  String get moveDone => 'Moved to Portfolio';
+
+  @override
+  String get moveFailed => 'Could not move the bond';
+
+  @override
+  String movePayoutsBar(String company) {
+    return 'Move to Portfolio: $company';
+  }
+
+  @override
+  String get movePayoutsTitle => 'Did you get these payouts?';
+
+  @override
+  String movePayoutsSince(int count, String day) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'You bought this bond on $day. Since then it should have paid $count times. The amounts are expected, after TDS.',
+      one:
+          'You bought this bond on $day. Since then it should have paid 1 time. The amounts are expected, after TDS.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get movePayoutsCompare =>
+      'Compare them with your bank statement. Change an amount that is different. Take the tick away if you did not get it.';
+
+  @override
+  String get moveTicksAway => 'Take all ticks away';
+
+  @override
+  String get moveTickAll => 'Tick all';
+
+  @override
+  String moveReceivedOn(String day) {
+    return 'Received on $day';
+  }
+
+  @override
+  String moveAmountOf(String day) {
+    return 'Amount of $day';
+  }
+
+  @override
+  String get moveAsExpected => 'As expected';
+
+  @override
+  String get moveAsExpectedFirst =>
+      'As expected. The first one can be smaller.';
+
+  @override
+  String moveMoreExpected(String amount) {
+    return '$amount more than expected';
+  }
+
+  @override
+  String moveLessExpected(String amount) {
+    return '$amount less than expected';
+  }
+
+  @override
+  String get moveStaysDue => 'Stays Due';
+
+  @override
+  String get moveEnterAmount => 'Enter the amount, or take the tick away.';
+
+  @override
+  String get moveCheckAmount => 'Check this amount.';
+
+  @override
+  String moveReceivedCount(int count, int all) {
+    return '$count of $all received';
+  }
+
+  @override
+  String moveWithPayouts(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Move with $count payouts',
+      one: 'Move with 1 payout',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get moveWithoutPayouts => 'Move, add payouts later';
 }

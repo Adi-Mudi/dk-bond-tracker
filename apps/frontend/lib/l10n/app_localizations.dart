@@ -5217,6 +5217,270 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The source did not answer.'**
   String get goalSyncFailedFirst;
+
+  /// Move to Portfolio. Head card
+  ///
+  /// In en, this message translates to:
+  /// **'{yield}% · Broker: {broker}'**
+  String moveYieldAndBroker(String yield, String broker);
+
+  /// Move to Portfolio. Head card, a bond without Expected Yield
+  ///
+  /// In en, this message translates to:
+  /// **'Broker: {broker}'**
+  String moveBrokerOnly(String broker);
+
+  /// Move to Portfolio. Purchased Quantity, empty
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. 100'**
+  String get moveQuantityHint;
+
+  /// Move to Portfolio. Invested Amount, empty
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. 1,00,000'**
+  String get moveAmountHint;
+
+  /// Move to Portfolio. Beside the name Invested Amount
+  ///
+  /// In en, this message translates to:
+  /// **'Maximum {amount}'**
+  String moveMaximumBeside(String amount);
+
+  /// Move to Portfolio. Demat / Broker Ref, empty
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. Zerodha-Kite'**
+  String get moveBrokerHint;
+
+  /// Move to Portfolio. Button under Demat / Broker Ref
+  ///
+  /// In en, this message translates to:
+  /// **'From your Watchlist: {broker}'**
+  String moveBrokerOffer(String broker);
+
+  /// Move to Portfolio. Under Purchase Date
+  ///
+  /// In en, this message translates to:
+  /// **'Purchase Date: the bond ended on {day}.'**
+  String moveBondEnded(String day);
+
+  /// Move to Portfolio. Title of the second card
+  ///
+  /// In en, this message translates to:
+  /// **'INTEREST CREDIT DAY'**
+  String get moveDayBand;
+
+  /// Move to Portfolio. Interest Credit Day, closed
+  ///
+  /// In en, this message translates to:
+  /// **'Day of the month'**
+  String get moveDay;
+
+  /// Move to Portfolio. Under the day of the websites
+  ///
+  /// In en, this message translates to:
+  /// **'From the bond websites. Tap the pencil if your broker tells another day.'**
+  String get moveDayFromWebsites;
+
+  /// Move to Portfolio. Under an unknown day
+  ///
+  /// In en, this message translates to:
+  /// **'No website tells this day. Tap the pencil to enter it.'**
+  String get moveDayUnknown;
+
+  /// Move to Portfolio. Interest Credit Day, open
+  ///
+  /// In en, this message translates to:
+  /// **'Day of the month, 1 to 31'**
+  String get moveDayBox;
+
+  /// Move to Portfolio. Interest Credit Day, open and empty
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. 15'**
+  String get moveDayHint;
+
+  /// Move to Portfolio. Under the open box of the day
+  ///
+  /// In en, this message translates to:
+  /// **'Website: {day}'**
+  String moveDayWebsite(String day);
+
+  /// Move to Portfolio. Under the open box of the day
+  ///
+  /// In en, this message translates to:
+  /// **'Website: not known'**
+  String get moveDayNotKnown;
+
+  /// Move to Portfolio. Button under the open box of the day
+  ///
+  /// In en, this message translates to:
+  /// **'Leave it empty'**
+  String get moveDayLeaveEmpty;
+
+  /// Move to Portfolio. Title of the third card
+  ///
+  /// In en, this message translates to:
+  /// **'LINK TO GOAL'**
+  String get moveGoalBand;
+
+  /// Move to Portfolio. Button beside the goal
+  ///
+  /// In en, this message translates to:
+  /// **'Update goals →'**
+  String get moveUpdateGoals;
+
+  /// Move to Portfolio. Under the goal
+  ///
+  /// In en, this message translates to:
+  /// **'{name} is finished or archived. Choose another goal, or leave it empty.'**
+  String moveGoalClosed(String name);
+
+  /// Move to Portfolio. End of the third card
+  ///
+  /// In en, this message translates to:
+  /// **'If your goal already exists, pick it here. Need a new or changed goal? Tap Update goals. What you typed here stays, and you come back here.'**
+  String get moveGoalHelp;
+
+  /// Move to Portfolio. Question and list of payouts
+  ///
+  /// In en, this message translates to:
+  /// **'It will be linked to your goal {goal}.'**
+  String moveGoalLinked(String goal);
+
+  /// Move to Portfolio. Title of the question
+  ///
+  /// In en, this message translates to:
+  /// **'Move {company} to Portfolio?'**
+  String moveAsk(String company);
+
+  /// Move to Portfolio. Button of the question and of the list, while it is stored
+  ///
+  /// In en, this message translates to:
+  /// **'Moving…'**
+  String get moveBusy;
+
+  /// Move to Portfolio. Short line after the move
+  ///
+  /// In en, this message translates to:
+  /// **'Moved to Portfolio'**
+  String get moveDone;
+
+  /// Move to Portfolio. Title of the red strip
+  ///
+  /// In en, this message translates to:
+  /// **'Could not move the bond'**
+  String get moveFailed;
+
+  /// Move to Portfolio. Blue bar above the list of old payouts
+  ///
+  /// In en, this message translates to:
+  /// **'Move to Portfolio: {company}'**
+  String movePayoutsBar(String company);
+
+  /// Move to Portfolio. List of old payouts, title
+  ///
+  /// In en, this message translates to:
+  /// **'Did you get these payouts?'**
+  String get movePayoutsTitle;
+
+  /// Move to Portfolio. List of old payouts, below the name
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{You bought this bond on {day}. Since then it should have paid 1 time. The amounts are expected, after TDS.} other{You bought this bond on {day}. Since then it should have paid {count} times. The amounts are expected, after TDS.}}'**
+  String movePayoutsSince(int count, String day);
+
+  /// Move to Portfolio. List of old payouts, second line
+  ///
+  /// In en, this message translates to:
+  /// **'Compare them with your bank statement. Change an amount that is different. Take the tick away if you did not get it.'**
+  String get movePayoutsCompare;
+
+  /// Move to Portfolio. Button above the lines
+  ///
+  /// In en, this message translates to:
+  /// **'Take all ticks away'**
+  String get moveTicksAway;
+
+  /// Move to Portfolio. Button above the lines, without a tick
+  ///
+  /// In en, this message translates to:
+  /// **'Tick all'**
+  String get moveTickAll;
+
+  /// Move to Portfolio. Name of a tick for a screen reader
+  ///
+  /// In en, this message translates to:
+  /// **'Received on {day}'**
+  String moveReceivedOn(String day);
+
+  /// Move to Portfolio. Name of an amount for a screen reader
+  ///
+  /// In en, this message translates to:
+  /// **'Amount of {day}'**
+  String moveAmountOf(String day);
+
+  /// Move to Portfolio. Under the day of a line
+  ///
+  /// In en, this message translates to:
+  /// **'As expected'**
+  String get moveAsExpected;
+
+  /// Move to Portfolio. Under the day of the first payout
+  ///
+  /// In en, this message translates to:
+  /// **'As expected. The first one can be smaller.'**
+  String get moveAsExpectedFirst;
+
+  /// Move to Portfolio. Under the day of a line
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} more than expected'**
+  String moveMoreExpected(String amount);
+
+  /// Move to Portfolio. Under the day of a line
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} less than expected'**
+  String moveLessExpected(String amount);
+
+  /// Move to Portfolio. Under the day of a line without a tick
+  ///
+  /// In en, this message translates to:
+  /// **'Stays Due'**
+  String get moveStaysDue;
+
+  /// Move to Portfolio. Under the day of a ticked line without an amount
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the amount, or take the tick away.'**
+  String get moveEnterAmount;
+
+  /// Move to Portfolio. Under the day of a line whose amount cannot be
+  ///
+  /// In en, this message translates to:
+  /// **'Check this amount.'**
+  String get moveCheckAmount;
+
+  /// Move to Portfolio. Below the lines
+  ///
+  /// In en, this message translates to:
+  /// **'{count} of {all} received'**
+  String moveReceivedCount(int count, int all);
+
+  /// Move to Portfolio. Button of the list
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Move with 1 payout} other{Move with {count} payouts}}'**
+  String moveWithPayouts(int count);
+
+  /// Move to Portfolio. Button of the list without a tick
+  ///
+  /// In en, this message translates to:
+  /// **'Move, add payouts later'**
+  String get moveWithoutPayouts;
 }
 
 class _AppLocalizationsDelegate
