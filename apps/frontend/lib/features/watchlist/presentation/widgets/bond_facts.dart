@@ -225,8 +225,10 @@ class _Boxes extends StatelessWidget {
           : null;
     }
     if (!own.has(fact) || closed) return null;
+    final told = siteText(words, fact, site);
+    if (told != null && !isChanged(fact, site, own)) return null;
     return WebsiteLine(
-      siteText(words, fact, site),
+      told,
       label: words.factName(factLabels[fact]!)!,
       onUse: () => store.put(fact, null),
     );
