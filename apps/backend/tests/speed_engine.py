@@ -157,8 +157,11 @@ def keep_trades(conn, now):
         market_store.keep_day(conn, on, trades, now)
 
 
-def serve(folder, fault):
-    """The engine as the phone starts it; the register answers with a saved page, every other website with 404."""
+def serve(folder, mode):
+    """The engine as the phone starts it; the register answers with a saved page, every other website with 404.
+
+    With "silent" no website ever answers: each line ends after the waiting time that the engine itself gave it."""
+    fault = mode == "fault"
     import web_double
     from backend.src import app
 
@@ -166,6 +169,9 @@ def serve(folder, fault):
     kind = {"Content-Type": "application/json"}
 
     def answer(request):
+        if mode == "silent":
+            time.sleep(request.extensions["timeout"]["read"])
+            raise web_double.ReadTimeout("silent", request=request)
         time.sleep(WEBSITE_S)
         if "nsdl" not in request.url.host:
             return web_double.Response(404)
@@ -190,12 +196,12 @@ def serve(folder, fault):
 class Running:
     """The engine as its own process, asked over the port like the app asks it."""
 
-    def __init__(self, folder, fault, port):
+    def __init__(self, folder, mode, port):
         self.folder, self.port, self.versions = folder, port, {}
         env = {**os.environ, "DKBT_DATA_DIR": str(folder), "DKBT_PORT": str(port)}
         began = time.monotonic()
         self.process = subprocess.Popen(  # noqa: S603 - this file
-            [sys.executable, "-B", str(HERE), "serve", str(folder), *(["fault"] if fault else [])], env=env
+            [sys.executable, "-B", str(HERE), "serve", str(folder), *([mode] if mode else [])], env=env
         )
         while not self.is_ready():
             assert time.monotonic() - began < 60 and self.process.poll() is None, "the engine did not start"
@@ -354,7 +360,7 @@ def main(folder, fault):
     say(f"data: {make(folder)}, {(folder / 'bonds.db').stat().st_size / 1e6:.1f} MB")
     starts = []
     for number in range(3):
-        engine = Running(folder, fault, 5_100 + number)
+        engine = Running(folder, "fault" if fault else None, 5_100 + number)
         starts.append(engine.start_s)
         if number < 2:
             engine.stop()
@@ -388,5 +394,5 @@ def main(folder, fault):
 
 if __name__ == "__main__":
     if sys.argv[1] == "serve":
-        sys.exit(serve(Path(sys.argv[2]), sys.argv[3:] == ["fault"]))
+        sys.exit(serve(Path(sys.argv[2]), sys.argv[3] if sys.argv[3:] else None))
     sys.exit(main(Path(sys.argv[1]), sys.argv[2:] == ["fault"]))

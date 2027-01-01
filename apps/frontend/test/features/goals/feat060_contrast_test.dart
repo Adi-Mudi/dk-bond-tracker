@@ -55,4 +55,24 @@ void main() {
     expect(found[1], contains('"part" 2.85'));
     expect(found.last, endsWith('ffcccccc on ffffffff'));
   });
+
+  testWidgets('FEAT060 TC53 a button without a name is found', (tester) async {
+    Future<void> show(String? name) => tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: IconButton(
+            tooltip: name,
+            onPressed: () {},
+            icon: const Icon(Icons.add),
+          ),
+        ),
+      ),
+    );
+    final sound = tester.ensureSemantics();
+    await show('New goal');
+    await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+    await show(null);
+    await expectLater(tester, doesNotMeetGuideline(labeledTapTargetGuideline));
+    sound.dispose();
+  });
 }
