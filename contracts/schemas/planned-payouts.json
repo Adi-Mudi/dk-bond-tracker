@@ -1,0 +1,75 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://dk-bond-tracker.local/contracts/schemas/planned-payouts.json",
+ "title": "PlannedPayouts",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "payouts",
+  "maximumAmount"
+ ],
+ "properties": {
+  "payouts": {
+   "type": "array",
+   "maxItems": 500,
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "cycleNumber",
+     "month",
+     "date",
+     "interest",
+     "tds",
+     "principal",
+     "net"
+    ],
+    "properties": {
+     "cycleNumber": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 1200,
+      "description": "Number of the payout since the purchase; only number 1 can be not for me."
+     },
+     "month": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}$",
+      "description": "Payout month (YYYY-MM); goes back as month in the payouts of moveBond."
+     },
+     "date": {
+      "$ref": "../shared-conventions.json#/$defs/DateUtc",
+      "description": "Planned day."
+     },
+     "interest": {
+      "$ref": "../shared-conventions.json#/$defs/Money",
+      "description": "Interest before TDS.",
+      "x-data-class": "personal-financial"
+     },
+     "tds": {
+      "$ref": "../shared-conventions.json#/$defs/Money",
+      "description": "TDS, 10% of the interest.",
+      "x-data-class": "personal-financial"
+     },
+     "principal": {
+      "$ref": "../shared-conventions.json#/$defs/Money",
+      "description": "Principal, 0 except in the last payout.",
+      "x-data-class": "personal-financial"
+     },
+     "net": {
+      "$ref": "../shared-conventions.json#/$defs/Money",
+      "description": "What the owner should have got: interest minus TDS plus principal.",
+      "x-data-class": "personal-financial"
+     }
+    },
+    "description": "One payout that is due."
+   },
+   "description": "Every payout after the purchase day and before today in India, the oldest first; empty when there is none or none can be planned."
+  },
+  "maximumAmount": {
+   "$ref": "../shared-conventions.json#/$defs/Money",
+   "description": "Highest invested amount for one company: the limit plus the buffer (DBC-04, DBC-05), today 1,05,000 rupees.",
+   "x-data-class": "personal-financial"
+  }
+ },
+ "description": "The payouts that the owner should have got since the purchase, asked before the Move; nothing is stored."
+}

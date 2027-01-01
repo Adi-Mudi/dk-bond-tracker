@@ -1,0 +1,164 @@
+"""A bought bond: its planned and saved payments in one list, its state, and the numbers of its page."""
+
+import datetime as dt
+from collections.abc import Iterable, Sequence
+from dataclasses import dataclass
+from typing import Literal
+
+from backend.src.features.portfolio.money import Kind, Payout, half_up, xirr
+from backend.src.features.portfolio.plan import month_count
+from backend.src.features.sync.evidence import Sentence
+from backend.src.features.sync.moves import read_moves
+from backend.src.features.sync.payouts import SOON_DAYS
+from backend.src.features.sync.rating_story import fall_of, newest_low, rows_by_agency
+from backend.src.features.sync.rules import day_in_month
+
+LineState = Literal["paid", "notForMe", "due", "scheduled"]
+StateName = Literal["Danger", "Maturing", "On-going", "Matured"]
+Reason = Literal["missedPayout", "ratingLowered"]
+PERCENT_PARTS = 10_000  # a percent with four decimals as a whole number
+
+
+@dataclass(frozen=True)
+class Saved:
+    """A payment the owner saved for a month. An early exit has its proceeds as the amount and its exit day as the day."""
+
+    month: str
+    kind: Kind
+    received_minor: int
+    principal_minor: int
+    tds_minor: int
+    paid_on: dt.date | None = None
+    not_for_me: bool = False
+
+    @property
+    def finishes(self) -> bool:
+        return self.kind in ("maturityRedemption", "earlyExit") and not self.not_for_me
+
+
+@dataclass(frozen=True)
+class Line:
+    """One month of the payment list: `on` is the planned day, without a plan the day of the payment."""
+
+    month: str
+    on: dt.date
+    state: LineState
+    planned: Payout | None = None
+    saved: Saved | None = None
+
+    @property
+    def amount_minor(self) -> int:
+        """What came, or what is expected after TDS."""
+        if self.saved:
+            return self.saved.received_minor
+        return self.planned.total_minor if self.planned else 0
+
+    @property
+    def paid_on(self) -> dt.date:
+        """A payment of the old app has no day of its own."""
+        return self.saved.paid_on if self.saved and self.saved.paid_on else self.on
+
+
+@dataclass(frozen=True)
+class State:
+    name: StateName
+    reason: Reason | None = None
+
+
+@dataclass(frozen=True)
+class Fallen:
+    agency: str
+    name: str | None
+    before: str | None
+    to: str
+    on: dt.date | None
+
+
+def lines(planned: Iterable[Payout], saved: Iterable[Saved], today: dt.date) -> tuple[Line, ...]:
+    """A saved payment stands in the place of the planned one of its month; a finished bond plans nothing more."""
+    by_month = {one.month: one for one in saved}
+    finish = next((one for one in by_month.values() if one.finishes), None)
+    kept = [one for one in planned if one.month in by_month or not is_over(one, finish)]
+    found = [line_of(one, by_month.get(one.month), today) for one in kept]
+    for month in by_month.keys() - {one.month for one in kept}:
+        one = by_month[month]
+        found.append(Line(month, one.paid_on or dt.date.fromisoformat(f"{month}-01"), state_of_saved(one), None, one))
+    return tuple(sorted(found, key=lambda line: (line.on, line.month)))
+
+
+def is_over(planned: Payout, finish: Saved | None) -> bool:
+    """After a maturity its month is the border, after an early exit its day (D-12)."""
+    if finish is None:
+        return False
+    if finish.kind == "earlyExit" and finish.paid_on:
+        return planned.on > finish.paid_on
+    return planned.month > finish.month
+
+
+def line_of(planned: Payout, saved: Saved | None, today: dt.date) -> Line:
+    state: LineState = "due" if planned.on < today else "scheduled"
+    return Line(planned.month, planned.on, state_of_saved(saved) if saved else state, planned, saved)
+
+
+def state_of_saved(saved: Saved) -> LineState:
+    return "notForMe" if saved.not_for_me else "paid"
+
+
+def state_of(found: Sequence[Line], fall: Fallen | None, end: dt.date | None, today: dt.date) -> State:
+    """The first that fits: Matured, Danger, Maturing, On-going."""
+    if any(one.saved and one.saved.finishes for one in found):
+        return State("Matured")
+    if any(one.state == "due" for one in found):
+        return State("Danger", "missedPayout")
+    if fall:
+        return State("Danger", "ratingLowered")
+    return State("Maturing" if end and (end - today).days <= SOON_DAYS else "On-going")
+
+
+def fall_since(purchase_on: dt.date, ratings: Sequence[Sentence]) -> Fallen | None:
+    """The newest lowering from the day of the purchase on that its own agency did not take back (D-13, D-14).
+
+    `ratings` are the stored sentences of the bond, as for the Danger of the Watchlist. A lowering without a day counts from
+    the day it was first seen."""
+    since = [
+        (own[0].rating, fall.low)
+        for own in rows_by_agency(ratings).values()
+        if (fall := fall_of(own, read_moves(own))) and fall.low and fall.low.day >= purchase_on
+    ]
+    if not since:
+        return None
+    rating, low = max(since, key=lambda pair: newest_low(pair[1]))
+    return Fallen(rating.agency, rating.name, low.before.text if low.before else None, low.to.text, low.to.on)
+
+
+def last_or_next(found: Sequence[Line]) -> Line | None:
+    """The payout of the card: the first missed one, else the next one, else the last one that came."""
+    due = next((one for one in found if one.state == "due"), None)
+    coming = next((one for one in found if one.state == "scheduled"), None)
+    return due or coming or next((one for one in reversed(found) if one.state == "paid"), None)
+
+
+def received(found: Iterable[Line]) -> int:
+    return sum(one.saved.received_minor for one in found if one.saved)
+
+
+def returned(found: Iterable[Line], invested_minor: int) -> int | None:
+    """Received of Invested in percent, also above 100, with four decimals as a whole number; None without an amount."""
+    return half_up(received(found) * 100 * PERCENT_PARTS, invested_minor) if invested_minor else None
+
+
+def next_12_months(found: Iterable[Line], today: dt.date) -> tuple[Payout, ...]:
+    """The payouts to come until the same day next year."""
+    until = day_in_month(month_count(today) + 12, today.day)
+    return tuple(one.planned for one in found if one.state == "scheduled" and one.planned and one.on <= until)
+
+
+def yearly_return(purchase_on: dt.date, invested_minor: int, found: Sequence[Line], today: dt.date) -> float | None:
+    """XIRR in percent; an open bond counts today with its invested amount. None without a saved payment."""
+    came = [
+        (max(one.paid_on, purchase_on), one.saved.received_minor) for one in found if one.saved and one.state == "paid"
+    ]
+    if not came:
+        return None
+    finished = any(one.saved and one.saved.finishes for one in found)
+    return xirr([(purchase_on, -invested_minor), *came, *([] if finished else [(today, invested_minor)])])

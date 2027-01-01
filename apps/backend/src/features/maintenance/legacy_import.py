@@ -11,8 +11,10 @@ import os
 from collections.abc import Callable
 from pathlib import Path
 
+from backend.src.features.goals import old_app as goals
 from backend.src.features.maintenance import old_file, repository, rules
 from backend.src.features.maintenance.legacy_check import HELD, CheckFailed, Left, check
+from backend.src.features.portfolio import old_app as holdings
 from backend.src.features.sync import old_app as bonds
 from backend.src.features.watchlist import old_app as entries
 from backend.src.shared.db import Connection, DatabaseFault, RowRefused, alert_rows, settings_row
@@ -47,9 +49,6 @@ class Copy:
             if state:
                 self.paid.setdefault(p["bond_id"], []).append(p)
 
-    def id(self) -> str:
-        return new_id(self.now)
-
     def finished(self, bond: dict[str, object]) -> bool:
         """The old app's own rule 'Matured' (legacy/src/engine.py derive_health), its end-date part."""
         end = rules.day(bond["end_date"]) or rules.day(bond["maturity_date"])
@@ -62,12 +61,10 @@ class Copy:
         if why:
             self.left.append(("goal", g["name"] or g["id"], why))
             return
-        gid = self.id()
         try:
-            repository.add_goal(
+            gid = goals.add_goal(
                 self.new,
                 {
-                    "id": gid,
                     "goal_name": name,
                     "monthly_amount_minor": rules.paise(g["monthly_amount"]),
                     "start_on": start,
@@ -75,6 +72,7 @@ class Copy:
                     "note": g["note"],
                     "goal_status": "archived" if g["status"] == "archived" else "active",
                 },
+                self.now,
             )
         except RowRefused as e:
             self.left.append(("goal", g["name"] or g["id"], rules.refused(e)))
@@ -151,7 +149,7 @@ class Copy:
 
     def holding(self, pid: str, isin: str, bond: dict[str, object], paid: list[dict[str, object]]) -> None:
         HELD.add(bond["id"])
-        repository.add_holding(
+        holdings.add_holding(
             self.new,
             {
                 "bond_position_id": pid,
@@ -174,8 +172,20 @@ class Copy:
             cycle = max(1, (rules.month_no(str(p["month"])) - start) // step + 1)
             tds = rules.tds_of(net) if p["tds_applied"] else 0
             note = NO_PRINCIPAL if last else "From the old app"
-            rows.append((self.id(), pid, p["month"], cycle, kind, tds, net, note, self.now))
-        repository.add_payments(self.new, rows)
+            rows.append(
+                {
+                    "payout_month": p["month"],
+                    "cycle_number": cycle,
+                    "payment_type": kind,
+                    "principal_minor": 0,
+                    "tds_minor": tds,
+                    "received_minor": net,
+                    "remarks_chip": "other",
+                    "note": note,
+                    "recorded_at": self.now,
+                }
+            )
+        holdings.add_payments(self.new, pid, rows, self.now)
 
     def bond(self, bond: dict[str, object]) -> None:
         """One old bond inside a savepoint: it comes over whole, or not at all and is named."""

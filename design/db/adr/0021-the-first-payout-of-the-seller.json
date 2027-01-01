@@ -1,0 +1,21 @@
+{
+ "$schema": "tools/records/document.schema.json",
+ "id": "db-adr-0021-the-first-payout-of-the-seller",
+ "title": "ADR-0021 — The first payout can belong to the seller, database version 8 (CR-080)",
+ "version": "1.0.0",
+ "versionStage": "dev.1",
+ "versionNote": "first-issue",
+ "status": "in use",
+ "owner": "Claude (tech lead)",
+ "updatedOn": "2027-01-01",
+ "blocks": [
+  {"heading": "ADR-0021 — The first payout can belong to the seller, database version 8 (CR-080)", "level": 1},
+  {"points": [
+   "Status: accepted 2027-01-01 by the lead on the order of the Developer (\"You approve everything\", D-01 and D-02 of docs/reviews/portfolio-goals/gaps.json); the shape of the column by Claude for the Developer (PROVISIONAL, final signature at the end)",
+   "Context: a bond bought shortly before its interest day can pay its first interest to the seller. The owner marks this month \"Not for me\". The table had no place for it: a month without a row is a payout that is missing, and a row with the amounts 0 looks like a payout of nothing.",
+   "Options: A, one column in `monthly_payment`; B, one more word in `payment_type` (its check would change, so SQLite has to rebuild the table with all payments of the owner, for one word); C, a column in `holding` (two places would then say whether a month is done).",
+   {"point": "Decision: option A.", "steps": ["`monthly_payment.is_not_for_me` is 0 or 1, never empty, 0 for every row that exists.", "1 is allowed only for the first payout after the purchase (`cycle_number` 1), only in a saved row, only with the three amounts 0, and never for a maturity or an early exit: such a row ends the bond, and a payout of the seller does not.", "The row is saved like any other payment: `recorded_at` is set, the month counts as done, and the sums do not change, because its amounts are 0. `v_payment.is_paid` is 1 for it too, so a reader that shows or counts payouts asks for `is_not_for_me` first.", "The trigger B7 is made new: after the saving the mark is fixed like the amounts.", "Payouts stay worked out and are not stored (D-01). No row is made at the Move.", "Version 8, forward only: one column is added with its default, nothing is rebuilt, no other table, index, view or trigger changes."]},
+   "Consequences: 22 tables, 64 triggers; `user_version` 8. The upgrade is of the tier Low; the safety copy is `bonds.before-v8.db` and lives 30 days (DBC-49). The rules DBC-16, DBC-37 and DBC-38 still speak of planned rows made at the Move; they need new words."
+  ]}
+ ]
+}

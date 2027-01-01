@@ -3,14 +3,14 @@
  "id": "planning-portfolio-goals-rules",
  "title": "Portfolio and Goals: locked rules, texts and examples",
  "version": "1.0.0",
- "versionStage": "dev.2",
- "versionNote": "locked-by-the-developer",
+ "versionStage": "dev.5",
+ "versionNote": "findings-of-the-checker",
  "status": "in use",
  "owner": "Claude (tech lead)",
  "updatedOn": "2027-01-01",
  "blocks": [
   {"heading": "Portfolio and Goals: locked rules, texts and examples", "level": 1},
-  {"text": "Locked by the Developer on 2027-01-01. The design is `design/frontend/stitch/confirmed/portfolio/portfolio_goals_final_page.html`. Where this file and the page differ, the page counts; tell the Developer about the difference."},
+  {"text": "Locked by the Developer on 2027-01-01. The design is `design/frontend/stitch/confirmed/portfolio/portfolio_goals_final_page_v1.2.html`; version 1.1 and the first version stay as history and differ only in the last payout (chapter 5) and in the name of a goal (chapter 6). Where this file and the page differ, the page counts; tell the Developer about the difference."},
   {"text": "The day on the page is 30 Dec 2026. All names and numbers are examples. The rules are the same for government and private bonds."},
   {"heading": "1. Move to Portfolio", "level": 2},
   {"columns": ["Rule", "Detail"], "rows": [
@@ -31,7 +31,7 @@
   {"heading": "2. States of a bond in the Portfolio, in this order", "level": 2},
   {"columns": ["State", "When"], "rows": [
    ["Matured", "A maturity or an early exit is saved. The card is grey"],
-   ["Danger", "A payout is missed, or an agency lowered the rating since the purchase"],
+   ["Danger", "A payout is missed, or an agency lowered the rating since the purchase and the same agency has not raised it again"],
    ["Maturing", "90 days or less to the end date"],
    ["On-going", "Everything else"]
   ]},
@@ -43,7 +43,7 @@
    "Only payouts after the purchase day count. Expected amount = interest minus 10% TDS, plus principal at the end.",
    "Due = the day is over and nothing is saved. Scheduled = the day is still to come. Paid = the owner saved it. Nothing is ever saved by itself.",
    "Received = all saved amounts. Returned % = Received ÷ Invested, also above 100%. Still to get back is never below 0.",
-   "XIRR = yearly return from all amounts and their days; an open bond counts today with its invested amount.",
+   "XIRR = yearly return from all amounts and their days, with a year of 365 days; an open bond counts today with its invested amount.",
    "Interest next 12 months = interest after TDS of all scheduled payouts until the same day next year."
   ]},
   {"heading": "4. Payout Details", "level": 2},
@@ -57,9 +57,10 @@
   {"points": [
    "Suggestions: \"After TDS\" and \"Without TDS\". A typed amount is matched to a type: difference at most ₹ 1, or 1% of the amount up to ₹ 5. TDS first.",
    "Types: Interest after TDS, Gross interest, Interest + Principal, Principal only, Maturity redemption, Early exit. TDS is 10% of the interest or none, never on principal.",
+   "On the last payout day an amount with the full principal offers only \"Maturity redemption\", because it ends the bond; the engine refuses \"Principal only\" and \"Interest + Principal\" there. With less than the full principal, and on all other days, every type is offered (decided 2027-01-01).",
    "Credit Date: not in the future, not before the purchase. Shows \"2 days late\", \"early\" or \"on the day\".",
    "Remarks needed: On time, Late — bank holiday, Late — other, TDS adjusted, Other. Note optional, at most 200 characters.",
-   "Early exit: Exit Date, Liquidation Proceeds, reason (Secondary Market Sale, Issuer Call Option, Put Exercised, Other), Exit Remark. After it the bond is finished and later payouts go away.",
+   "Early exit: Exit Date, Liquidation Proceeds, reason (Secondary Market Sale, Issuer Call Option, Put Exercised, Other), Exit Remark. After it the bond is finished and payouts after the Exit Date go away; an older one that is Due stays Due and can still be entered. The exit stands in the month of the tapped cell, or in the next free month.",
    "\"Not for me\": only the first payout, only when it is Due. Counts ₹ 0, asks first, and the bond leaves Danger.",
    "More than planned principal, or less than the interest, is refused. Principal in an interest month gives a warning and can be saved.",
    "A saved payment cannot be changed. \"Correct a payment\" is COMING SOON.",
@@ -67,22 +68,23 @@
   ]},
   {"heading": "6. Goals", "level": 2},
   {"points": [
-   "Four inputs: Goal name (at most 120 characters), Start date, End date, Amount monthly. Total months and Target amount are worked out.",
+   "Four inputs: Goal name (at most 120 characters, at least one letter or number), Start date, End date, Amount monthly. Total months and Target amount are worked out.",
    "The end month is after the start month. Same name with the same dates is refused.",
-   "Saved so far = invested amounts plus interest of the linked bonds. Principal that comes back is not counted again.",
+   "Saved so far = invested amounts plus interest received after TDS of the linked bonds. Principal that comes back is not counted again.",
    "A month is completed when invested plus returns reach the monthly amount. It is missed when it is over and below it.",
    "Months before the month in which the goal was made are never missed (decided 2027-01-01). The app must store the day the goal was made.",
    "States: Archived, Completed (target reached), Behind (a missed month), Due Soon (3 months or less to the end), On Track.",
    "Order: open goals by end date, then completed, then archived.",
    "A bond is linked once. The app asks first; the link cannot be changed.",
    "Archive goal: at once, with \"Undo\" for 10 seconds. A goal is never deleted.",
-   "Invested is violet, returns green, \"less\" red, \"to go\" orange."
+   "Invested is violet, returns green, \"less\" red, \"to go\" orange. A completed or archived goal shows neither \"less\" nor \"to go\".",
+   "The table shows the first and the last month, five months back, this month and the next one; the others fold."
   ]},
   {"heading": "7. All pages", "level": 2},
   {"points": [
-   "₹ before every amount, Indian commas. Hide amounts covers every amount, also typed ones until the box is tapped. The real app starts with amounts hidden; the practice page starts with them shown.",
+   "₹ before every amount, Indian commas. Hide amounts covers every amount, also typed ones until the box is tapped. The app starts with the amounts shown, and the last choice at the eye is kept on the phone (decided 2027-01-01).",
    "Copy sign beside every company name (name and ISIN) and every ISIN, from one shared part.",
-   "Every page has: empty, loading, error with \"Try again\". No counts while loading or in an error.",
+   "Every page has: empty, loading, error with \"Try again\". No counts while loading or in an error. During a Sync the values stay, and only the Sync sign turns.",
    "Each tab remembers its page; a second tap on the tab goes to its start.",
    "Yellow box on top of the Watchlist when NSE does not answer a Sync, as in the app (FE-D-53).",
    "Touch size at least 48 px, contrast at least 4.5:1, letters up to twice as large, screens from 360 px."

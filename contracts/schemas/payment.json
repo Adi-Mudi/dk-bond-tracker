@@ -26,7 +26,8 @@
   "liquidationProceeds",
   "exitReasonChip",
   "exitRemark",
-  "updatedAt"
+  "updatedAt",
+  "notForMe"
  ],
  "properties": {
   "id": {
@@ -154,7 +155,7 @@
      "type": "null"
     }
    ],
-   "description": "PF-E7 remarks chip — REQUIRED on a saved payment (On time | Late — bank holiday | Late — other | TDS adjusted | Other)."
+   "description": "PF-E7 remarks chip — REQUIRED on a saved payment (On time | Late — bank holiday | Late — other | TDS adjusted | Other). null for notForMe and for an early exit."
   },
   "note": {
    "type": [
@@ -211,6 +212,10 @@
   "updatedAt": {
    "$ref": "../shared-conventions.json#/$defs/DateTimeUtc",
    "description": "Row last-update instant (UTC). Matches DB updated_at NOT NULL DEFAULT now."
+  },
+  "notForMe": {
+   "type": "boolean",
+   "description": "True = the seller got this payout: the first payout only, every amount is 0, paymentType and remarksChip are null. It is saved for good like a payment."
   }
  }
 }
