@@ -35,6 +35,7 @@ class Serving:
     name: str | None = SERVER_NAME
     most_head: int = _SERVER["most_head_bytes"]
     most_body: int = _SERVER["most_read_bytes"]
+    pack_above: int = _SERVER["pack_above_bytes"]
     idle_s: int = _SERVER["idle_s"]
 
 

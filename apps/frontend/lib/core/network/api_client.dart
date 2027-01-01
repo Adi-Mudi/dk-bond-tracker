@@ -149,6 +149,9 @@ class ApiClient {
         fail(const ApiFailure(timedOut: true));
       } on http.ClientException {
         response = null;
+      } on FormatException {
+        // A packed answer that is damaged: no part of it is used.
+        response = null;
       }
       if (response != null && response.statusCode < 300) {
         final T answer;
