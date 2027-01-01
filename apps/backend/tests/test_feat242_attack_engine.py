@@ -42,7 +42,7 @@ def test_FEAT242_XC26_TC111_only_empty_answers_stand_at_the_addresses_left_out(e
             values = {one["name"]: one["example"] for one in op["parameters"] if one["in"] == "path"}
             (empty if left_out.fullmatch(path.format(**values)) else others).add(op["operationId"])
     assert empty == {"deleteWatchBond", "markChangesSeen", "setWatchSort", "dismissAlert"}
-    assert "updateBond" in others and len(others) == 11
+    assert "updateBond" in others and len(others) == 17
 
 
 def test_FEAT242_XC26_TC111_an_operation_that_was_not_reached_fails_the_scan(engine, tmp_path):

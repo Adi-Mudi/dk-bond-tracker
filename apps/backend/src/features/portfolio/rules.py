@@ -1,12 +1,12 @@
 """A bought bond: its planned and saved payments in one list, its state, and the numbers of its page."""
 
 import datetime as dt
-from collections.abc import Iterable, Sequence
+from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass
-from typing import Literal
+from typing import Any, Literal
 
 from backend.src.features.portfolio.money import Kind, Payout, half_up, xirr
-from backend.src.features.portfolio.plan import month_count
+from backend.src.features.portfolio.plan import Terms, month_count, payouts
 from backend.src.features.sync.evidence import Sentence
 from backend.src.features.sync.moves import read_moves
 from backend.src.features.sync.payouts import SOON_DAYS
@@ -16,7 +16,59 @@ from backend.src.features.sync.rules import day_in_month
 LineState = Literal["paid", "notForMe", "due", "scheduled"]
 StateName = Literal["Danger", "Maturing", "On-going", "Matured"]
 Reason = Literal["missedPayout", "ratingLowered"]
+STATES: tuple[StateName, ...] = ("Danger", "Maturing", "On-going", "Matured")  # the order of the list
+FIRST_YEAR, LAST_YEAR, MOST_YEARS = 2024, 2030, 200  # of the list of years
 PERCENT_PARTS = 10_000  # a percent with four decimals as a whole number
+
+
+@dataclass(frozen=True)
+class Holding:
+    """A bought bond. `facts` holds what counts for it: the own value of the owner, else the one of the websites.
+
+    `own` holds only the own values, by the names of the columns."""
+
+    row: str
+    bond: str
+    isin: str
+    company: str
+    company_name: str | None
+    goal: str | None
+    purchase_on: dt.date
+    quantity: int
+    invested: int
+    credit_day: int | None
+    broker: str | None
+    broker_ref: str | None
+    version: int
+    start_on: dt.date | None
+    facts: Mapping[str, Any]
+    shown: Mapping[str, Any]
+    own: Mapping[str, Any]
+
+
+@dataclass(frozen=True)
+class Payment:
+    """A saved payment. An early exit has no amounts but `proceeds`; every other one has all three amounts.
+
+    `not_for_me`: the seller of the bond got this first payout; the month is done and all amounts are 0."""
+
+    row: str
+    month: str
+    cycle: int
+    kind: str
+    received: int | None
+    tds: int | None
+    principal: int | None
+    credit_on: dt.date | None
+    remarks_chip: str | None
+    note: str | None
+    exit_on: dt.date | None
+    proceeds: int | None
+    exit_reason: str | None
+    exit_remark: str | None
+    recorded_at: int
+    version: int
+    not_for_me: bool
 
 
 @dataclass(frozen=True)
@@ -72,6 +124,32 @@ class Fallen:
     before: str | None
     to: str
     on: dt.date | None
+
+
+@dataclass(frozen=True)
+class Bought:
+    """A bought bond with all that is worked out of it for one day."""
+
+    terms: Terms
+    planned: tuple[Payout, ...]
+    lines: tuple[Line, ...]
+    state: State
+    fall: Fallen | None = None
+
+    @property
+    def finish(self) -> Saved | None:
+        """The saved maturity or early exit."""
+        return next((one.saved for one in self.lines if one.saved and one.saved.finishes), None)
+
+    @property
+    def coming(self) -> Line | None:
+        return next((one for one in self.lines if one.state == "scheduled"), None)
+
+
+def worked_out(terms: Terms, saved: Sequence[Saved], ratings: Sequence[Sentence], today: dt.date) -> Bought:
+    planned = payouts(terms, today)
+    found, fall = lines(planned, saved, today), fall_since(terms.purchase_on, ratings)
+    return Bought(terms, planned, found, state_of(found, fall, terms.maturity_on, today), fall)
 
 
 def lines(planned: Iterable[Payout], saved: Iterable[Saved], today: dt.date) -> tuple[Line, ...]:
@@ -162,3 +240,33 @@ def yearly_return(purchase_on: dt.date, invested_minor: int, found: Sequence[Lin
         return None
     finished = any(one.saved and one.saved.finishes for one in found)
     return xirr([(purchase_on, -invested_minor), *came, *([] if finished else [(today, invested_minor)])])
+
+
+def month_of(count: int) -> str:
+    """The month of a number of month_count."""
+    return f"{count // 12:04}-{count % 12 + 1:02}"
+
+
+def columns(year: int, today: dt.date) -> tuple[str, ...]:
+    """This year: this month, the next three, then back to January; another year from January to December."""
+    first = year * 12
+    if year != today.year:
+        return tuple(month_of(first + month) for month in range(12))
+    now = month_count(today)
+    return tuple(month_of(one) for one in (*range(now, now + 4), *range(now - 1, first - 1, -1)))
+
+
+def years_of(found: Iterable[Bought]) -> tuple[int, ...]:
+    """From 2024 or the first purchase to 2030 or the last payout."""
+    bought = list(found)
+    first = min([FIRST_YEAR, *(one.terms.purchase_on.year for one in bought)])
+    last = max([LAST_YEAR, *(one.lines[-1].on.year for one in bought if one.lines)])
+    return tuple(range(first, min(last, first + MOST_YEARS - 1) + 1))
+
+
+def last_month(one: Bought) -> str | None:
+    """The last month in which the owner has the bond; an exit can stand in the cell of an earlier month than its day."""
+    if one.finish:
+        sold_on = one.finish.paid_on if one.finish.kind == "earlyExit" else None
+        return max(one.finish.month, sold_on.isoformat()[:7]) if sold_on else one.finish.month
+    return one.terms.maturity_on.isoformat()[:7] if one.terms.maturity_on else None
