@@ -12,10 +12,12 @@ ADDS or CHANGES (compared with the base branch):
          in a record: "version": "1.5.0", "versionStage": "dev.2", "versionNote": "gate-decisions-recorded"
        MAJOR.MINOR.PATCH+suffix         a released version   e.g. 1.5.0+gate-decisions-recorded
      The branch writes the -dev.N form; the release workflow on feat removes "-dev.N" when the
-     pull request lands and moves to the next free number if another branch took it first.
+     pull request lands. The number is right before that: one that the last release in this branch holds
+     already is refused, because signed sums and quotes of it would be wrong after the release;
   3. the number must be higher than the base version (old "v1.1" / "1.6" read as 1.1.0 / 1.6.0);
      it is raised ONCE per branch: every later commit on the same branch that changes the file
-     keeps the number and raises only the counter N (1, 2, 3, ...);
+     keeps the number and raises only the counter N (1, 2, 3, ...). Only a number that a release has
+     taken meanwhile moves on: to the next free one of the same kind with dev.1, or to the one that feat holds already;
   4. the suffix names the change: lower-case words joined by "-", 2 to 8 words, at most 60
      characters, and at least 2 words that are not vague (update, fix, changes, misc, wip, ...).
 
@@ -29,6 +31,7 @@ Usage:  python3 tools/versioning/check_versions.py --base origin/feat      (CI, 
 
 import argparse
 import datetime
+import functools
 import itertools
 import json
 import re
@@ -175,8 +178,7 @@ def counter(v):
 def check_one(path, old_text, new_text, start_text=None, exempt=False):
     """Problems for one file against the base branch (empty list = fine). start_text = the file
     where this branch started changing it; a -dev.N version is compared with that start, because
-    feat may have moved on (another branch landed the same number) and the release then picks
-    the next free number."""
+    feat may have moved on (another branch landed the same number); taken_problem names the next free number."""
     new_v = read_version(new_text, path)
     if new_v is None:
         return []  # not a versioned document
@@ -281,6 +283,67 @@ def promotion_problem(path, old_text, new_text):
     return []
 
 
+def steps(base, path):
+    """branch_versions, and each merge in which the branch wrote a number of its own: one that no parent of the branch has yet.
+    The parent from base does not count, for the branch goes on from there; its version taken as it is, is no step."""
+    out = []
+    for sha in (git("log", "--reverse", "--format=%H", f"{base}..HEAD", "--", path) or "").split():
+        version = read_version(git("show", f"{sha}:{path}"), path)
+        parents = (git("show", "-s", "--format=%P", sha) or "").split()
+        if len(parents) > 1:
+            ours = [git("merge-base", "--is-ancestor", one, base) is None for one in parents]
+            there = [read_version(git("show", f"{one}:{path}"), path) for one in parents]
+            mine = [number(v) for v, own in zip(there, ours, strict=True) if own and v]
+            if version is None or number(version) in mine or version in there:
+                continue
+        if sha != FORM_COMMIT:
+            out.append(version)
+    return out
+
+
+def given_since(base, path, versions):
+    """The versions that base gave this document since the branch began, and the one of the release it began with.
+    Asked only when the number changed on the branch."""
+    if len({number(v) for v in versions if v}) < 2:
+        return []
+    first = next(iter(branch_shas(base, path)), None)
+    commits = (git("log", "--format=%H", base, *([f"^{first}^1"] if first else []), "--", path) or "").split()
+    begun = release_in(base, f"{first}^1") if first else None
+    found = {read_version(git("show", f"{sha}:{path}"), path) for sha in (*commits, *([begun] if begun else []))}
+    return sorted(one for one in found if one and number(one))
+
+
+@functools.cache
+def release_in(base, place="HEAD"):
+    """The last release that this place of the branch contains; a later one counts from the day the branch takes feat in."""
+    from release import last_release   # it imports this file itself
+
+    return last_release((git("merge-base", base, place) or base).strip())[0]
+
+
+def released_number(commit, path):
+    """The number that a release holds; a version with -dev.N holds none."""
+    v = read_version(git("show", f"{commit}:{path}"), path) if commit else None
+    return number(v) if v and not DEV.match(v) else None
+
+
+def taken_problem(path, text, released, there):
+    """A number that a release holds: the release would move it, and every signed sum and quote of it would be wrong.
+    there = the version of the document on feat; when feat is further already, the branch goes on from that one."""
+    from release import next_free   # the same choice as the release itself
+
+    m = DEV.match(read_version(text, path) or "")
+    own = tuple(map(int, m.groups()[:3])) if m else None
+    free = next_free(own, released) if m else None
+    if own == free:
+        return []
+    say = lambda n: ".".join(map(str, n))
+    stage = 1
+    if counter(there) and number(there) >= free:
+        free, stage = number(there), counter(there) + 1
+    return [f"{path}: {say(own)} is taken, the last release holds {say(released)} — write {say(free)}-dev.{stage}, then its sums and quotes again"]
+
+
 def check_start(path, start, versions):
     """The first commit of the branch that changed the file must already raise its version."""
     if versions and start is not None and versions[0] == start:
@@ -288,11 +351,23 @@ def check_start(path, start, versions):
     return []
 
 
-def check_history(path, versions):
+def moved_on(last, v, given):
+    """feat went on since the branch began, and the branch follows: to the number that feat gave the document itself, or to
+    exactly the next free one after a release, with dev.1. What feat gave only grows, so a right move never becomes a wrong one."""
+    from release import next_free   # the same choice as the release itself; release.py imports this file
+
+    old, new = number(last), number(v)
+    taken = {number(one) for one in given if not DEV.match(one)}
+    return old < new and (
+        new in {number(one) for one in given} or (counter(v) == 1 and any(old <= one and new == next_free(old, one) for one in taken))
+    )
+
+
+def check_history(path, versions, given=()):
     """Problems in the branch's own commits for one file: versions = the file's version after each
     commit that changed it, oldest first. Once the -dev.N form appears, the number stays the same
     and every later change raises the counter by at least 1; the branch never writes the released
-    form after it (the release workflow does that)."""
+    form after it (the release workflow does that). given = the versions that feat gave the file since the branch began."""
     if versions and versions[-1] and "+" not in versions[-1]:   # a closed form of the kit: the number alone, one higher each time
         alone = [number(v) for v in versions if v and "+" not in v]
         return [] if all(a < b for a, b in itertools.pairwise(alone)) else [f"{path}: the number did not go up on this branch: {versions[-1]}"]
@@ -308,6 +383,9 @@ def check_history(path, versions):
                 )
             continue
         if first is None:
+            first, last = v, v
+            continue
+        if number(v) != number(last) and moved_on(last, v, given):
             first, last = v, v
             continue
         if number(v) != number(first):
@@ -381,7 +459,7 @@ def staged_problems(base):
     names = git("diff", "--cached", "--name-only", "--diff-filter=AM", "HEAD")
     if names is None or git("rev-parse", "-q", "--verify", base) is None:
         sys.exit(f"cannot compare the prepared commit with '{base}' — run: git fetch origin")
-    files, problems, base_lined = wanted(names), [], baselined_paths()
+    files, problems, base_lined, last = wanted(names), [], baselined_paths(), release_in(base)
     today = (datetime.datetime.now(datetime.UTC) - datetime.timedelta(days=1)).date().isoformat()   # a day of grace around midnight
     fork = (git("merge-base", base, "HEAD") or base).strip()
     for f in files:
@@ -391,9 +469,10 @@ def staged_problems(base):
         if read_version(git("show", f"HEAD:{f}"), f) != read_version(new, f):
             problems += old_day(f, new, today)
         versions = [*branch_versions(base, f), read_version(new, f)]
-        problems += check_history(f, versions) + check_start(
-            f, read_version(start, f) if start else None, versions[:-1]
-        )
+        line = [*steps(base, f), read_version(new, f)]
+        problems += check_history(f, line, given_since(base, f, line))
+        problems += taken_problem(f, new, released_number(last, f), read_version(old, f))
+        problems += check_start(f, read_version(start, f) if start else None, versions[:-1])
         problems += form_problem(f, old, new, f in base_lined)
     return len(files), problems
 
@@ -435,7 +514,7 @@ def self_test():
         (j("1.4.3+audits-closed"), j("1.5.0-beta.1+gate-decisions-recorded", "b"), False),  # only -dev.N
     ]
     bad = 0
-    # another branch landed 1.5.0 first; this branch merged feat and keeps 1.5.0-dev.2 (release picks 1.6.0)
+    # another branch landed 1.5.0 first; 1.5.0-dev.2 is not lower than its own start, and taken_problem refuses the number
     start = j("1.4.3+audits-closed")
     landed = [
         (j("1.5.0+risk-register-sorted"), j("1.5.0-dev.2+td5-wording-fixed", "b"), start, True),
@@ -535,6 +614,7 @@ def main():
     problems = []
     files = changed_files(a.base)
     base_lined = baselined_paths()
+    last = None if a.promotion else release_in(a.base)
     for f in files:
         if not a.promotion:
             problems += check_one(
@@ -548,9 +628,15 @@ def main():
             problems += promotion_problem(f, git("show", f"{a.base}:{f}"), open(f, encoding="utf-8").read())
             continue
         versions, start = branch_versions(a.base, f), start_text(a.base, f)
-        problems += check_history(f, versions) + check_start(f, read_version(start, f) if start else None, versions)
+        line = steps(a.base, f)
+        problems += check_history(f, line, given_since(a.base, f, line))
+        problems += check_start(f, read_version(start, f) if start else None, versions)
         problems += form_problem(f, git("show", f"{a.base}:{f}"), open(f, encoding="utf-8").read(), f in base_lined)
     if not a.promotion:
+        for f in wanted(git("ls-files")):   # every document, also one that feat brought: the release finalizes them all
+            text = Path(f).read_text(encoding="utf-8")
+            if DEV.match(read_version(text, f) or ""):
+                problems += taken_problem(f, text, released_number(last, f), read_version(git("show", f"{a.base}:{f}"), f))
         start = git("merge-base", a.base, "HEAD").strip()
         problems += version_lines(git("show", f"{start}:CHANGELOG.md"), git("show", "HEAD:CHANGELOG.md"))   # a deleted file loses its lines
     for p in problems:
