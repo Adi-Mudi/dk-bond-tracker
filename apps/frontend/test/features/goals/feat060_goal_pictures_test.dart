@@ -42,6 +42,15 @@ void main() {
     await openGoal(tester, name);
   }
 
+  /// For a picture of something that is not ready yet.
+  Future<void> tapAndWait(WidgetTester tester, Finder what) async {
+    await tester.ensureVisible(what);
+    await tester.pumpAndSettle();
+    await tester.tap(what);
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+  }
+
   final withoutBonds = ExampleGoal(
     'g9',
     const GoalInput(
@@ -75,6 +84,17 @@ void main() {
         await open(t);
         await newForm(t);
         await tapOn(t, find.text('Save goal'));
+      },
+    ),
+    (
+      'goal_form_saving',
+      (t) async {
+        final store = FakeGoals();
+        await open(t, store);
+        await newForm(t);
+        await fill(t);
+        store.wait = Completer<void>();
+        await tapAndWait(t, find.text('Save goal'));
       },
     ),
     (
@@ -126,9 +146,7 @@ void main() {
         final store = FakeGoals();
         await open(t, store);
         store.wait = Completer<void>();
-        await t.tap(find.text(child));
-        await t.pump();
-        await t.pump(const Duration(seconds: 1));
+        await tapAndWait(t, find.text(child));
       },
     ),
     (
