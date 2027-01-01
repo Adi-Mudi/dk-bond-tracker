@@ -24,6 +24,13 @@ void main() {
   });
   tearDown(() => data.deleteSync(recursive: true));
 
+  test('a very long text is masked at once', () {
+    final clock = Stopwatch()..start();
+    final told = ShellLog.maskMessage('a.b@mail.com ${'x' * 200000}');
+    expect(told, startsWith('*** '));
+    expect(clock.elapsed, lessThan(const Duration(seconds: 2)));
+  });
+
   test('lines from before the opening are kept', () {
     log.event('INFO', 'shell_started', {'androidSdk': 36});
     log.open(data);

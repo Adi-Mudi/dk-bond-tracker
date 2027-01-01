@@ -62,9 +62,12 @@ def test_FEAT088_TC80_too_early_says_how_long_to_wait(engine):
     engine.clock += 10
     answer = refreshed(engine)
     assert (answer.status_code, answer.headers["Retry-After"]) == (429, "20")
+    assert answer.headers["RateLimit"] == '"websites";r=0;t=20'
+    engine.clock += 5
+    assert refreshed(engine).headers["RateLimit"] == '"websites";r=0;t=15'
     new_rating(engine, "cement")
     assert refreshed(engine, "cement").status_code == 200  # another bond does not wait
-    engine.clock += 20
+    engine.clock += 15
     new_rating(engine)
     assert refreshed(engine).status_code == 200
 

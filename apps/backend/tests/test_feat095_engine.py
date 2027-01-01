@@ -1,5 +1,7 @@
 """The table of Payout Details: the running engine with the ten example bonds (FEAT-095)."""
 
+import threading
+
 import pytest
 from portfolio_engine import buy, company_of, isin_of, portfolio, rupees
 
@@ -170,3 +172,17 @@ def test_FEAT095_TC22_the_table_needs_no_internet(engine, monkeypatch):
     monkeypatch.setattr("socket.socket.connect", trap)
     engine.start()
     assert table(engine).json == before
+
+
+def test_FEAT095_TC20_a_save_beside_the_table_never_gives_a_mix(engine):
+    """Every total is the sum of its cells, also in the tables that are read while a payment is stored."""
+    found, before = [], table(engine).json
+    reader = threading.Thread(target=lambda: found.extend(table(engine).json for _ in range(40)))
+    reader.start()
+    body = {"month": "2026-12", "amount": {"amountMinor": 72_000, "currency": "INR"}, "remarksChip": "onTime"}
+    path = f"/bonds/{engine.bond['housing']}/payments"
+    assert engine.ask("createPayment", "POST", path, body).status_code == 201
+    reader.join()
+    after = table(engine).json
+    assert (before != after, len(found)) == (True, 40)
+    assert all(one in (before, after) for one in found)

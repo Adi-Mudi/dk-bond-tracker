@@ -21,7 +21,7 @@ class ShellLog {
 
   /// The same masks as the engine (shared/logging).
   static final _masks = RegExp(
-    r'\b[A-Z]{2}[A-Z0-9]{9}[0-9]\b|[\w.+-]+@[\w-]+\.[\w.]+|ya29\.[\w-]+|1//[\w-]+',
+    r'\b[A-Z]{2}[A-Z0-9]{9}[0-9]\b|[\w.+-]{1,64}@[\w-]+\.[\w.]+|ya29\.[\w-]+|1//[\w-]+',
   );
   static final _numbers = RegExp(r'\d[\d,.]*\d');
 

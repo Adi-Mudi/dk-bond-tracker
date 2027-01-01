@@ -1,8 +1,12 @@
 """The held list and the page of a bond: the running engine with the ten example bonds (FEAT-088)."""
 
 import datetime as dt
+import gzip
+import itertools
 import json
+import socket
 import threading
+import zlib
 
 import pytest
 from backend.src.features.portfolio import bond_schemas, ledger
@@ -10,9 +14,12 @@ from backend.src.features.portfolio.bond_schemas import months_between
 from backend.src.features.portfolio.service import PortfolioService
 from backend.src.features.sync.market import Market
 from backend.src.shared.errors import ValidationFailed
+from backend.src.shared.http import MAX_BODY
+from backend.src.shared.http.unread import refused_by_the_server
 from backend.src.shared.ids import new_id
+from backend.src.shared.web_server import Serving, create_server
 from contract_help import CONTRACTS, answer_place, checker
-from portfolio_engine import GOAL, buy, company_of, detail, isin_of, portfolio, rupees, website
+from portfolio_engine import GOAL, at, buy, company_of, detail, isin_of, portfolio, rupees, website
 from portfolio_help import BOUGHT, d
 from stored import rated
 
@@ -365,3 +372,249 @@ def test_FEAT088_TC66_the_saved_payments_page_by_page(engine):
     assert rupees(first["items"][0]["scheduledGross"]) == 800
     assert payments(cursor="wrong").status_code == 400
     assert engine.ask("getPayments", "GET", f"/bonds/{engine.bond['finance']}/payments").status_code == 404
+
+
+# The same questions to every operation of the Portfolio, the Goals and the eye: one place for all slices.
+AMOUNT = {"amountMinor": 72_000, "currency": "INR"}
+PAYMENT = {"month": "2026-12", "amount": AMOUNT, "remarksChip": "onTime", "note": "Secret note"}
+NEW_GOAL = {"name": "Secret plan", "startDate": "2027-01-01", "endDate": "2027-12-31", "monthlyAmount": AMOUNT}
+READS = {
+    "getBondDetail": "/bonds/{bond}/detail",
+    "getPayments": "/bonds/{bond}/payments",
+    "getCashflowMatrix": "/portfolio/cashflow",
+    "getGoals": "/goals",
+    "getGoalDetail": "/goals/{goal}",
+    "getPrefs": "/prefs",
+}
+WRITES = {
+    "createPayment": ("POST", "/bonds/{bond}/payments", PAYMENT),
+    "createGoal": ("POST", "/goals", NEW_GOAL),
+    "updateGoal": ("PATCH", "/goals/{goal}", {"name": "Secret plan"}),
+    "updatePrefs": ("PATCH", "/prefs", {"hideAmounts": True}),
+}
+WITHOUT_A_BODY = {"archiveGoal": "/goals/{goal}/archive", "restoreGoal": "/goals/{goal}/restore"}
+NO_JSON = {
+    "not UTF-8": b'{"name":"\xff\xfe"}',
+    "half of a sign": b'{"name":"\\ud800"}',
+    "UTF-16": '{"name":"Car"}'.encode("utf-16"),
+    "cut off": b'{"name":"Car","amount":{"amountMinor":',
+    "nothing": b"",
+    "zero bytes": b"\x00" * 64,
+    "no object": b"[]",
+    "one name twice": b'{"name":"Car","name":"Boat"}',
+    "no number": b'{"amount":{"amountMinor":NaN,"currency":"INR"}}',
+    "too deep": b"[" * 30_000,
+    "packed": gzip.compress(b'{"name":"Car"}'),
+}
+
+
+def place(engine, path):
+    return path.format(bond=engine.bond["housing"], goal=GOAL)
+
+
+def write(engine, operation, raw=None, **headers):
+    method, path, body = WRITES[operation]
+    sent = json.dumps(body).encode() if raw is None else raw
+    return engine.ask(operation, method, place(engine, path), raw=sent, headers=headers)
+
+
+@pytest.mark.parametrize("operation", WRITES)
+@pytest.mark.parametrize("kind", NO_JSON)
+def test_FEAT088_XC1_a_body_that_cannot_be_read_is_refused_and_changes_nothing(engine, operation, kind):
+    before = engine.everything()
+    more = {"Content-Encoding": "gzip"} if kind == "packed" else {}
+    answer = write(engine, operation, NO_JSON[kind], **more)
+    assert (answer.status_code, answer.json["code"]) == (400, "validationError")
+    assert engine.everything() == before
+
+
+@pytest.mark.parametrize("operation", WITHOUT_A_BODY)
+def test_FEAT088_XC1_a_body_that_nobody_reads_does_no_harm(engine, operation):
+    path = place(engine, WITHOUT_A_BODY[operation])
+    assert engine.ask(operation, "POST", path, raw=NO_JSON["not UTF-8"]).status_code == 200
+
+
+@pytest.mark.parametrize("operation", WRITES)
+def test_FEAT088_XC1_a_body_of_64_KiB_is_read_and_one_byte_more_is_not(engine, operation):
+    full = json.dumps(WRITES[operation][2]).encode().ljust(MAX_BODY)
+    before = engine.everything()
+    assert write(engine, operation, full + b" ").status_code == 413
+    assert engine.everything() == before
+    assert write(engine, operation, full).status_code in (200, 201)
+
+
+@pytest.mark.parametrize(("told", "sent"), [(200, b'{"name":"Car"'), (5, json.dumps(NEW_GOAL).encode())])
+def test_FEAT088_XC1_a_wrong_length_stores_nothing_and_the_engine_goes_on(engine, told, sent):
+    """More told than sent, and less: the line is real, because a test client corrects the length."""
+    before, key = engine.everything(), engine.nonce["X-DKBT-Nonce"]
+    server = create_server(engine.app, refused_by_the_server, 0, Serving(threads=2))
+    threading.Thread(target=server.run, daemon=True).start()
+    try:
+        for method, path, _ in WRITES.values():
+            head = f"{method} {place(engine, path)} HTTP/1.1\r\nHost: x\r\nX-DKBT-Nonce: {key}\r\n"
+            head += f"Idempotency-Key: {new_id(1)}\r\nContent-Type: application/json\r\nContent-Length: {told}\r\n\r\n"
+            with socket.create_connection(("127.0.0.1", server.effective_port), timeout=10) as line:
+                line.sendall(head.encode() + sent)
+                line.shutdown(socket.SHUT_WR)
+                answer = b"".join(iter(lambda line=line: line.recv(65_536), b""))
+            assert not answer or answer.startswith(b"HTTP/1.1 4"), answer[:200]
+    finally:
+        server.close()
+    assert engine.everything() == before
+    assert engine.ask("getGoals", "GET", "/goals").status_code == 200
+
+
+ATTACKS = (
+    "' OR '1'='1",
+    "'; DROP TABLE holding; --",
+    '" UNION SELECT isin FROM bond_instrument --',
+    "%",
+    "_",
+    "\\",
+    "<script>alert(1)</script>",
+    "{{7*7}}",
+    "../../bonds.db",
+    "$(id)",
+)
+
+
+@pytest.mark.parametrize("text", ATTACKS)
+def test_FEAT088_XC1_an_attack_text_is_only_a_text(engine, text):
+    """The search finds no bond with it; a name and a note come back as they were typed."""
+    tables = engine.rows("SELECT name FROM sqlite_master ORDER BY name")
+    assert held(engine, q=text)["items"] == []
+    goal = engine.ask("createGoal", "POST", "/goals", NEW_GOAL | {"name": f"Car {text}"})
+    assert (goal.status_code, goal.json["name"]) == (201, f"Car {text}")
+    changed = engine.ask("updateGoal", "PATCH", f"/goals/{GOAL}", {"name": f"School {text}"})
+    assert (changed.status_code, changed.json["name"]) == (200, f"School {text}")
+    shown = engine.ask("getGoalDetail", "GET", f"/goals/{goal.json['id']}").json
+    assert shown["goal"]["name"] == f"Car {text}"
+    path = f"/bonds/{engine.bond['housing']}/payments"
+    assert engine.ask("createPayment", "POST", path, PAYMENT | {"note": f"n {text}"}).status_code == 201
+    assert engine.rows("SELECT note FROM monthly_payment WHERE note IS NOT NULL") == [(f"n {text}",)]
+    for bad in (f"/bonds/{text}/detail", f"/goals/{text}", "/portfolio/cashflow"):
+        query = {"cy": text} if bad.endswith("cashflow") else None
+        answer = engine.app.test_client().get(bad, headers=engine.nonce, query_string=query)
+        assert answer.status_code in (400, 404)
+    assert engine.rows("SELECT name FROM sqlite_master ORDER BY name") == tables
+    assert len(held(engine)["items"]) == 5
+
+
+def test_FEAT088_XC1_the_log_of_every_operation_has_no_name_and_no_amount(engine):
+    for operation, path in READS.items():
+        assert engine.ask(operation, "GET", place(engine, path)).status_code == 200
+    for operation in WRITES:
+        assert write(engine, operation).status_code in (200, 201)
+    for operation, path in WITHOUT_A_BODY.items():
+        assert engine.ask(operation, "POST", place(engine, path)).status_code == 200
+    lines = [json.loads(line) for line in engine.log_text().splitlines()]
+    summaries = [one for one in lines if one["event"] == "request_summary"]
+    assert {one["operationId"] for one in summaries} >= {*READS, *WRITES, *WITHOUT_A_BODY}
+    usual = {"ts", "level", "severityNumber", "event", "service", "logSchema", "requestId"}
+    assert {name for one in summaries for name in one} <= usual | {"operationId", "status", "code", "durationMs"}
+    private = ["Secret", "Example", "72000", GOAL, *engine.bond.values(), *map(isin_of, engine.bond)]
+    assert [word for word in private if word in engine.log_text()] == []
+
+
+@pytest.mark.parametrize("operation", READS)
+def test_FEAT088_XC1_a_fault_with_a_very_long_text_stays_one_short_line_of_the_log(engine, monkeypatch, operation):
+    """The fault of the database is played; the next question is answered again."""
+    path, before = place(engine, READS[operation]), engine.everything()
+
+    def broken(*_, **__):
+        raise RuntimeError('first line\n"second line" ' + "x" * 200_000)
+
+    with monkeypatch.context() as patch:
+        patch.setattr("backend.src.shared.db.Database.read", broken)
+        answer = engine.ask(operation, "GET", path)
+    assert (answer.status_code, len(answer.data) < 1_000) == (500, True)
+    lines = engine.log_text().splitlines()
+    [told] = [one for one in map(json.loads, lines) if one["event"] == "internal_error"]
+    assert (told["operationId"], len(told["stack"])) == (operation, 8_000)
+    assert max(map(len, lines)) < 9_000
+    assert engine.ask(operation, "GET", path).status_code == 200
+    assert engine.everything() == before
+
+
+def test_FEAT088_XC4_what_is_kept_in_memory_is_never_old(engine):
+    """New facts, another day and a clock set back: list and table follow at once, as if nothing was kept (kept.py)."""
+    database = engine.phone.database
+
+    def service():
+        return PortfolioService(database, lambda *_: None, Market(database), lambda *_: None)
+
+    def shown(by):
+        with database.read() as conn:
+            listed = bond_schemas.held_page_body(by.held_page(conn, {}), "monthsLeft", {})["items"]
+        return {one["isin"]: one["status"] for one in listed}[isin_of("roads")], listed, by.get_cashflow_matrix("2027")
+
+    def set_end(day):
+        engine.phone.run("UPDATE bond_instrument SET maturity_on = ? WHERE isin = ?", day, isin_of("roads"))
+
+    old, found = service(), []
+    for step in (
+        lambda: None,
+        lambda: set_end("2027-01-31"),
+        lambda: setattr(engine.phone, "now", at("2027-02-15")),
+        lambda: setattr(engine.phone, "now", at("2026-12-30")),
+        lambda: set_end("2030-01-31"),
+    ):
+        step()
+        assert shown(old) == shown(service())
+        found.append(shown(old)[0])
+    assert found == ["On-going", "Maturing", "Danger", "Maturing", "On-going"]
+
+
+@pytest.mark.parametrize("seed", range(8))
+def test_FEAT088_XC1_made_sequences_of_create_read_change_and_archive(engine, seed):
+    """Each step uses the ids of the answers before it; every answer is compared with the contract, and the end with
+    what the steps should have left."""
+    numbers = (zlib.crc32(f"{seed}-{turn}".encode()) >> 8 for turn in itertools.count())
+    goals, paid = {GOAL: ["Example Education", "active"]}, set()
+
+    def one_of(options):
+        return options[next(numbers) % len(options)]
+
+    def create():
+        name = f"Goal {len(goals)}"
+        made = engine.ask("createGoal", "POST", "/goals", NEW_GOAL | {"name": name})
+        assert made.status_code == 201
+        goals[made.json["id"]] = [name, "active"]
+
+    def change():
+        row = one_of(list(goals))
+        seen = engine.ask("getGoalDetail", "GET", f"/goals/{row}").headers["ETag"]
+        sent, old = {"name": f"New {next(numbers)}"}, one_of((True, False, False))
+        answer = engine.ask(
+            "updateGoal", "PATCH", f"/goals/{row}", sent, headers={"If-Match": '"999"' if old else seen}
+        )
+        assert answer.status_code == (412 if old else 200)
+        if not old:
+            goals[row][0] = sent["name"]
+
+    def put_away():
+        row, (operation, state) = (
+            one_of(list(goals)),
+            one_of((("archive", "archived"), ("restore", "active"))),
+        )
+        assert engine.ask(f"{operation}Goal", "POST", f"/goals/{row}/{operation}").status_code == 200
+        goals[row][1] = state
+
+    def save_payment():
+        name, month = one_of(("housing", "roads", "energy")), one_of(("2026-10", "2026-12"))
+        answer = engine.ask("createPayment", "POST", f"/bonds/{engine.bond[name]}/payments", PAYMENT | {"month": month})
+        assert answer.status_code in (201, 409, 422)
+        if answer.status_code == 201:
+            assert (name, month) not in paid
+            paid.add((name, month))
+
+    def read():
+        operation = one_of(list(READS))
+        assert engine.ask(operation, "GET", place(engine, READS[operation])).status_code == 200
+
+    for _ in range(25):
+        one_of((create, change, put_away, save_payment, read))()
+    listed = engine.ask("getGoals", "GET", "/goals", query={"limit": 100}).json["items"]
+    assert {one["id"]: [one["name"], one["status"]] for one in listed} == goals
+    rows = engine.rows("SELECT holding_id, payout_month FROM monthly_payment WHERE note = 'Secret note'")
+    assert set(rows) == {(engine.bond[name], month) for name, month in paid}

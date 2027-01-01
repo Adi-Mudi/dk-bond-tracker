@@ -2,8 +2,8 @@
  "id": "FEAT-095-be-build",
  "title": "FEAT-095 — be build checklist",
  "version": "0.1.0",
- "versionStage": "dev.5",
- "versionNote": "test-time-on-github",
+ "versionStage": "dev.6",
+ "versionNote": "small-tests-of-the-engine",
  "status": "answered by Claude (records builder); no audit, no signature and no approval yet",
  "owner": "Claude (tech lead)",
  "date": "2027-01-01",
@@ -25,8 +25,8 @@
  "work_order_step": "10 (Engine)",
  "rule": "one row per point of the named subtabs, each with a reason; pass, partial (the issue that closes it, or adapted: the project decision it follows), pending (the later step, feature or issue that closes it) or n/a (why it does not apply); a point set once for the project points to the project's answer (AGENTS.md Feature sequence)",
  "counts": {
-  "pass": 160,
-  "partial": 79,
+  "pass": 162,
+  "partial": 77,
   "pending": 7,
   "n/a": 161
  },
@@ -3492,12 +3492,11 @@
    "subtab": "Testing & performance",
    "id": "3.7",
    "title": "CONCURRENCY TESTS",
-   "status": "partial",
+   "status": "pass",
    "evidence": [
-    "apps/backend/tests/test_feat088_engine.py#test_FEAT088_TC62_a_save_beside_the_list_never_gives_a_mix",
-    "apps/backend/src/features/portfolio/service.py"
+    "apps/backend/tests/test_feat095_engine.py#test_FEAT095_TC20_a_save_beside_the_table_never_gives_a_mix"
    ],
-   "note": "the table uses the same one read as the list, which is tested beside a save; the table has no such test itself — Full testing step"
+   "note": "40 tables are read while a payment is stored: each is the one before or the one after, never a mix"
   },
   {
    "subtab": "Testing & performance",
@@ -3667,11 +3666,11 @@
    "subtab": "Testing & performance",
    "id": "6.3",
    "title": "FAULT INJECTION",
-   "status": "partial",
+   "status": "pass",
    "evidence": [
-    "apps/backend/src/features/portfolio/service.py"
+    "apps/backend/tests/test_feat088_engine.py#stays_one_short_line_of_the_log"
    ],
-   "note": "the table only reads; no fault is played for it — Full testing step"
+   "note": "the database fails while the table is read: 500 in the form of the contract, one line in the log, and the next question is answered"
   },
   {
    "subtab": "Testing & performance",

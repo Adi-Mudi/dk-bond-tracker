@@ -2,8 +2,8 @@
  "id": "FEAT-060-fe-build",
  "title": "FEAT-060 — fe build checklist",
  "version": "0.1.0",
- "versionStage": "dev.4",
- "versionNote": "test-time-on-github",
+ "versionStage": "dev.5",
+ "versionNote": "small-tests-of-the-engine",
  "status": "answered by Claude (records builder); no audit, no signature and no approval yet",
  "owner": "Claude (tech lead)",
  "date": "2027-01-01",
@@ -29,8 +29,8 @@
  "work_order_step": "14 (Front end)",
  "rule": "one row per point of the named subtabs, each with a reason; pass, partial (the issue that closes it, or adapted: the project decision it follows), pending (the later step, feature or issue that closes it) or n/a (why it does not apply); a point set once for the project points to the project's answer (AGENTS.md Feature sequence)",
  "counts": {
-  "partial": 108,
-  "pass": 180,
+  "partial": 106,
+  "pass": 182,
   "n/a": 186,
   "pending": 13
  },
@@ -2579,11 +2579,12 @@
    "subtab": "Accessibility & localisation",
    "id": "3.8",
    "title": "REDUCED MOTION",
-   "status": "partial",
+   "status": "pass",
    "evidence": [
-    "apps/frontend/lib/features/goals/presentation/pages/goals_page.dart"
+    "apps/frontend/test/features/goals/feat060_goal_pages_test.dart#moves at once without motion",
+    "apps/frontend/lib/features/goals/presentation/widgets/goal_bars.dart"
    ],
-   "note": "Flutter shortens its own windows; no test of the goal pages has reduced motion on — Full testing step"
+   "note": "with motion switched off the jump to the top needs no frame, with motion it moves; list, form and goal page use the same frame"
   },
   {
    "subtab": "Accessibility & localisation",
@@ -4688,11 +4689,12 @@
    "subtab": "FE Build Gate",
    "id": "2.4",
    "title": "ACCESSIBILITY CHECK BLOCKS",
-   "status": "partial",
+   "status": "pass",
    "evidence": [
-    "apps/frontend/test/features/goals/feat060_goal_pages_test.dart#FEAT060 TC37"
+    "apps/frontend/test/features/goals/feat060_contrast_test.dart#a button without a name is found",
+    "apps/frontend/test/features/goals/feat060_goal_names_test.dart#labeledTapTargetGuideline"
    ],
-   "note": "only the touch size would fail, a missing label would not — Full testing step"
+   "note": "the check of names runs on every goal page, and a planted button without a name makes it fail"
   },
   {
    "subtab": "FE Build Gate",

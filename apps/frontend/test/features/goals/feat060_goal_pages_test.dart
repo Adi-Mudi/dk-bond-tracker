@@ -194,6 +194,27 @@ void main() {
       expect(tester.getTopLeft(cardOf(family)).dy, greaterThan(100));
     });
 
+    for (final still in [true, false]) {
+      testWidgets('FEAT060 TC33 ↑ TOP moves at once without motion: $still', (
+        tester,
+      ) async {
+        tester.platformDispatcher.accessibilityFeaturesTestValue =
+            FakeAccessibilityFeatures(disableAnimations: still);
+        await openGoals(tester, FakeGoals(), height: 400);
+        final first = tester.getTopLeft(cardOf(family)).dy;
+        await tester.drag(find.byType(GoalCard).first, const Offset(0, -500));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('↑ TOP'));
+        await tester.pump();
+        final list = tester.state<ScrollableState>(
+          find.byType(Scrollable).last,
+        );
+        expect(list.position.pixels == 0, still);
+        await tester.pumpAndSettle();
+        expect(tester.getTopLeft(cardOf(family)).dy, first);
+      });
+    }
+
     testWidgets(
       'FEAT060 TC29 a failed Sync says from which day the facts are',
       (tester) async {
