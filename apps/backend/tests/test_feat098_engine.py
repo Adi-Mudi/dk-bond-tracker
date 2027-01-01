@@ -322,6 +322,19 @@ def test_FEAT098_TC62_a_redeemed_bond_gets_no_second_final_payment(engine):
     )
 
 
+@pytest.mark.parametrize("sold", [False, True])
+def test_FEAT098_TC62_a_saved_payment_never_becomes_the_final_one(engine, sold):
+    """The engine has no way to change a payment, and the database refuses it too, on an open and on a sold bond."""
+    row = pay(engine, "housing", **DECEMBER).json["id"]
+    if sold:
+        assert pay(engine, "housing", **EXIT | {"month": "2027-01"}).status_code == 201
+    before = engine.everything()
+    for kind in ("maturityRedemption", "earlyExit"):
+        with pytest.raises(sqlite3.IntegrityError, match="a recorded payment never changes"):
+            engine.phone.run("UPDATE monthly_payment SET payment_type = ? WHERE id = ?", kind, row)
+    assert engine.everything() == before
+
+
 @pytest.mark.parametrize("bodies", [(REDEEMED, EXIT | {"month": "2027-01"}), (REDEEMED, REDEEMED), (EXIT, EXIT)])
 def test_FEAT098_TC63_two_final_payments_at_once_save_one(engine, bodies):
     codes, start = [], threading.Barrier(2)

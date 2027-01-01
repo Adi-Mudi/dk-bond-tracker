@@ -3,8 +3,8 @@
  "id": "specs-FEAT-060",
  "title": "FEAT-060 Four inputs only",
  "version": "1.0.0",
- "versionStage": "dev.4",
- "versionNote": "cases-for-every-written-test",
+ "versionStage": "dev.5",
+ "versionNote": "the-signs-of-a-goal-name",
  "status": "in use",
  "owner": "the Developer",
  "updatedOn": "2027-01-01",
@@ -30,7 +30,7 @@
    ["Drafted by", "AI (Claude, documents agent); an independent check is open"],
    ["Outline approval", "the Developer, 2027-01-01 (\"You approve everything\", for this branch; told by the project lead); the page itself PROVISIONAL"],
    ["Reviewer", "pending"],
-   ["Content hash", "d3a7655bb7c54d27f74cd586048ab3d59d41bc20cedfc590b04c7165a46d15c9"]
+   ["Content hash", "a755d16894e0bb71b76f2c297ef708637541206c4dab2e89e4ca2127c602ef91"]
   ]},
   {"heading": "1. Goal and non-goals", "level": 2},
   {"points": [
@@ -66,7 +66,7 @@
    "**FEAT-060.AC-2 The numbers of a goal** (FR-002) — Given the three example goals on 30 Dec 2026, each made in its first month (the Child Education Fund in Jul 2026), when the engine works them out, then (1) Child Education Fund has ₹ 1,02,880 saved, 1 month completed, 4 missed and is Behind, (2) Family Vacation 2027 has ₹ 10,135 and is On Track, (3) Emergency Fund has ₹ 31,980 of ₹ 30,000 and is Completed, and (4) principal that came back, proceeds of an exit and TDS are in none of these amounts. Data: R E-holding.invested_minor, R E-monthly_payment.received_minor, R E-monthly_payment.principal_minor, R E-goal.created_at; GL-37, GL-38.",
    "**FEAT-060.AC-3 Four inputs** (FR-003) — Given the empty form, when the owner types ₹ 50,000 and chooses Jan 2027 and Oct 2028, then (1) the form holds four inputs and no other, (2) it reads 22 months and the target ₹ 11,00,000, and (3) neither of these two can be typed. Data: none — nothing is stored before Save goal; GL-13, GL-14, GL-15.",
    "**FEAT-060.AC-4 What is refused** (FR-004) — Given a form, when the owner taps \"Save goal\" with an empty box, the name \"---\", an end month that is not after the start month, or the name and months of another goal in other letters, then (1) the needed boxes are named on top and a tap leads to each, (2) \"End date: choose a month after the start date.\" or \"You already have this goal, with the same name and dates.\" shows, (3) the engine answers 422 or 409 with the field, and (4) no goal is stored. Data: R E-goal.goal_name, R E-goal.start_on, R E-goal.end_on; GL-13, GL-41.",
-   "**FEAT-060.AC-5 Saving and changing** (FR-005) — Given a valid form, when the owner taps \"Save goal\" twice, then (1) one goal is stored and stands in the list, (2) a later \"Edit goal\" opens with its values and its save updates the same goal, and (3) a change that was made on an older state of the goal is refused and the newer values stay. Data: C E-goal.goal_name, C E-goal.monthly_amount_minor, C E-goal.start_on, C E-goal.end_on, U E-goal.row_version; GL-16, GL-27.",
+   "**FEAT-060.AC-5 Saving and changing** (FR-005) — Given a valid form, when the owner taps \"Save goal\" twice, then (1) one goal is stored and stands in the list, (2) a later \"Edit goal\" opens with its values and its save updates the same goal, (3) a change that was made on an older state of the goal is refused and the newer values stay, and (4) a control sign in the name, such as a line break, counts as a blank, and blanks at its ends go. Data: C E-goal.goal_name, C E-goal.monthly_amount_minor, C E-goal.start_on, C E-goal.end_on, U E-goal.row_version; GL-16, GL-27.",
    "**FEAT-060.AC-6 Linking a bond** (FR-006) — Given Example Cement without a goal and two open goals, when the owner chooses one on the page of the bond and taps \"Link to goal\", then (1) the app asks \"Link Example Cement Limited to Family Vacation 2027? It cannot be changed later.\", (2) after the yes the bond shows its goal with Saved so far and state, and one Change Log row exists, (3) a second link is refused with 409, (4) an archived or completed goal is not offered and is refused with 422, and (5) when the link fails \"Could not link the goal\" and \"Nothing was changed.\" show, and the bond stays without a goal. Data: U bond_position.goal_id, R E-goal.goal_status; PF-D6, DBC-24.",
    "**FEAT-060.AC-7 Loading, empty and failed** (FR-007) — Given a list that loads for the first time, has no goal, cannot be read, or shows goals during a Sync, when the owner looks at it, then (1) grey cards, \"No goals yet\" with its button, or \"Could not load your goals\" with \"Try again\" shows, (2) no number shows while loading and in an error, and the empty page reads \"GOALS (0)\", \"MONTHS 0/12\", \"SAVED ₹ 0\" and \"ON TRACK 0\", and (3) during the Sync the cards stay with their values. Data: R E-goal.id; GL-05, GL-12, GL-X1.",
    "**FEAT-060.AC-8 The way there and back** (FR-008) — Given a started form, when the owner goes back or to another tab and returns, then (1) the typed values stand in the form and the tab reads \"FORM (1)\", (2) only Cancel or a save empties it, (3) the list shows at its old place, and (4) a second tap on Goals opens the list. Data: none — a started form is not stored; GL-01, GL-29."
@@ -211,7 +211,7 @@
   {"text": "One role, the owner. On the first visit the page shows \"No goals yet\" and leads to the form; later it opens where the owner left it."},
   {"heading": "Data collected and where it lives", "level": 3},
   {"columns": ["Input", "Field", "Rules", "Where it lives"], "rows": [
-   ["Goal name", "`name`", "1 to 120 characters, at least one letter or number", "`goal.goal_name`"],
+   ["Goal name", "`name`", "1 to 120 characters, at least one letter or number; a control sign counts as a blank and blanks at the ends go (AC-5), the same rule as for the note and the exit remark of a payment (FEAT-098)", "`goal.goal_name`"],
    ["Start date, End date", "`startDate`, `endDate`", "months from Jan 2000 to Dec 2060; the end after the start", "`goal.start_on`, `goal.end_on`"],
    ["Amount monthly", "`monthlyAmount`", "more than 0, at most 2 decimals", "`goal.monthly_amount_minor`"],
    ["goal of a bond", "`goalId`", "an open goal; only once", "`bond_position.goal_id`"]
@@ -287,7 +287,8 @@
    ["FEAT-060.TC-48", "AC-6", "negative", "an archived goal, a completed one, one that reached its amount with a held bond, an unknown one", "1. Ask whether a bond can be linked to each", "refused three times with the field goalId; not found; a bond that is only watched does not complete a goal", "integration", "feature · automated", "critical"],
    ["FEAT-060.TC-49", "AC-6", "positive", "a goal with a held bond and one payment; an archived goal", "1. Ask for the short form that the page of a bond shows", "name, Saved so far ₹ 2,720 and Behind Schedule; the archived one has no state beside Archived", "integration", "feature · automated", "critical"],
    ["FEAT-060.TC-50", "AC-5", "negative", "two stored goals; one of them was changed after it was read", "1. Change it. 2. Change it again with the older version", "the first change is stored with the next version; the second one stores nothing", "integration", "feature · automated", "critical"],
-   ["FEAT-060.TC-51", "AC-2", "positive", "three goals: one with a held and a watched bond, one with an open payout, one without a bond", "1. Read the money of all three", "only held bonds and saved payments count; an early exit has its proceeds and no interest", "integration", "feature · automated", "critical"]
+   ["FEAT-060.TC-51", "AC-2", "positive", "three goals: one with a held and a watched bond, one with an open payout, one without a bond", "1. Read the money of all three", "only held bonds and saved payments count; an early exit has its proceeds and no interest", "integration", "feature · automated", "critical"],
+   ["FEAT-060.TC-52", "AC-5", "boundary", "the running engine; each of the 65 control signs at the ends of a goal name and inside it", "1. Save a goal with each", "each sign counts as a blank: \"New car\"", "integration", "feature · automated", "critical"]
   ]},
   {"heading": "Coverage per criterion", "level": 3},
   {"columns": ["Criterion", "Positive", "Negative", "Boundary"], "rows": [
@@ -295,7 +296,7 @@
    ["AC-2", "TC-4, TC-5, TC-9, TC-51", "TC-6, TC-7", "TC-8, TC-10"],
    ["AC-3", "TC-11", "TC-13", "TC-12"],
    ["AC-4", "not applicable — covered by the other kinds", "TC-14, TC-16, TC-18", "TC-15, TC-17, TC-45"],
-   ["AC-5", "TC-19, TC-21, TC-23", "TC-20, TC-22, TC-50", "not applicable — covered by the other kinds"],
+   ["AC-5", "TC-19, TC-21, TC-23", "TC-20, TC-22, TC-50", "TC-52"],
    ["AC-6", "TC-24, TC-47, TC-49", "TC-25, TC-43, TC-48", "TC-26"],
    ["AC-7", "TC-27, TC-30", "TC-28, TC-29", "not applicable — covered by the other kinds"],
    ["AC-8", "TC-31, TC-32", "TC-34, TC-46", "TC-33"],
@@ -422,7 +423,8 @@
    ["TC-48", "unexecuted", "—", "—", "—", "no full run is recorded yet"],
    ["TC-49", "unexecuted", "—", "—", "—", "no full run is recorded yet"],
    ["TC-50", "unexecuted", "—", "—", "—", "no full run is recorded yet"],
-   ["TC-51", "unexecuted", "—", "—", "—", "no full run is recorded yet"]
+   ["TC-51", "unexecuted", "—", "—", "—", "no full run is recorded yet"],
+   ["TC-52", "unexecuted", "—", "—", "—", "no full run is recorded yet"]
   ]},
   {"heading": "Exploratory charter", "level": 3},
   {"text": "Charter: 30 minutes on the Developer's phone. Make five goals with equal and nearly equal names, months around the turn of the year and very small and large amounts; link bonds; go back at every step. Look for a number or a state that surprises. Owner: the Developer, at Stop 1."},

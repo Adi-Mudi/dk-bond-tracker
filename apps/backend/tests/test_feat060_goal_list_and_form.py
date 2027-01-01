@@ -110,6 +110,12 @@ def test_FEAT060_TC19_a_new_goal_stands_in_the_list_without_outer_blanks(goals):
     assert goals.one(answer.json["id"]).json["goal"] == answer.json
 
 
+@pytest.mark.parametrize("sign", map(chr, [*range(32), *range(127, 160)]))
+def test_FEAT060_TC52_a_control_sign_in_the_name_counts_as_a_blank(goals, sign):
+    answer = goals.create(CAR | {"name": f"{sign}New{sign}car{sign}"})
+    assert (answer.status_code, answer.json["name"]) == (201, "New car")
+
+
 @pytest.mark.parametrize("name", ["2027", "é", "घर", "x" * 120, "Trip 👨\u200d👩\u200d👧"])
 def test_FEAT060_TC17_a_name_needs_a_letter_or_a_number(goals, name):
     assert goals.create(CAR | {"name": name}).json["name"] == name
