@@ -147,6 +147,7 @@ class _MoveFormState extends ReadingState<_MoveForm> {
   late final MoveDesk _desk = ref.read(moveDeskProvider);
   final _firstName = FocusNode();
   final _problem = GlobalKey();
+  final _goal = GlobalKey();
   var _isSeen = false;
   var _isMoved = false;
 
@@ -204,12 +205,14 @@ class _MoveFormState extends ReadingState<_MoveForm> {
     widget.onMoved();
   }
 
-  /// The names of the open boxes come first, then the red strip.
+  /// The names of the open boxes come first, then the red strip, then the
+  /// goal, the only other reason to stay.
   void _showProblem() => WidgetsBinding.instance.addPostFrameCallback((_) {
     if (!mounted) return;
     if (_draft.shownSlips(ref.read(indiaDayProvider)).isNotEmpty) {
       _reach(_firstName);
-    } else if (_problem.currentContext case final strip?) {
+    } else if (_problem.currentContext ?? _goal.currentContext
+        case final strip?) {
       Scrollable.ensureVisible(strip, alignment: 0.5).ignore();
     }
   });
@@ -235,7 +238,7 @@ class _MoveFormState extends ReadingState<_MoveForm> {
           _top(words, today),
           PurchaseCard(_draft, today: today, hidden: hidden),
           CreditDayCard(_draft, today: today),
-          GoalLinkCard(_draft, onGoals: _goals),
+          GoalLinkCard(_draft, key: _goal, onGoals: _goals),
           _end(words),
         ],
       ),

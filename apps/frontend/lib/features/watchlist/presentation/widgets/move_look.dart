@@ -136,6 +136,7 @@ class MoveLink extends StatelessWidget {
     style: TextButton.styleFrom(
       foregroundColor: AppColor.accent,
       minimumSize: const Size.square(AppSize.touch),
+      padding: EdgeInsets.zero,
       tapTargetSize: MaterialTapTargetSize.shrinkWrap,
     ),
     autofocus: isFirst,

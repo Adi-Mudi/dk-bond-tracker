@@ -79,6 +79,7 @@ class MoveDraft extends ChangeNotifier {
   OpenGoal? _goal;
   String? _newGoal;
   String? _closedGoal;
+  var _isGoalLost = false;
   var _lines = const <PayoutLine>[];
   PayoutQuestion? _question;
   var _stage = MoveStage.ready;
@@ -164,12 +165,14 @@ class MoveDraft extends ChangeNotifier {
     _goal = goal;
     _newGoal = null;
     _closedGoal = null;
+    _isGoalLost = false;
   });
 
   /// A goal that was made for this move; the next reading knows its name.
   void chooseNew(String id) => _change(() {
     _newGoal = id;
     _closedGoal = null;
+    _isGoalLost = false;
   });
 
   /// The newest open goals. A chosen one that is closed now is taken out.
@@ -179,10 +182,19 @@ class MoveDraft extends ChangeNotifier {
     if (_goal case final old? when found == null && _newGoal == null) {
       _closedGoal = old.name;
     }
+    if (found == null && _newGoal != null) _isGoalLost = true;
     _goals = goals;
     _goal = found;
     _newGoal = null;
   });
+
+  /// True once after a goal that was made for this move is not open any more.
+  /// The page has no words for it: the owner sees the empty box of the goal.
+  bool takeLostGoal() {
+    final isLost = _isGoalLost;
+    _isGoalLost = false;
+    return isLost;
+  }
 
   bool get hasGoal => _goal != null || _newGoal != null;
 

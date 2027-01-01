@@ -214,7 +214,7 @@ class _Tick extends StatelessWidget {
       color: isOn ? AppColor.accent : AppColor.surface,
       shape: RoundedRectangleBorder(
         side: BorderSide(
-          color: isOn ? AppColor.accent : AppColor.cardLine,
+          color: isOn ? AppColor.accent : AppColor.slate,
           width: 2,
         ),
         borderRadius: BorderRadius.circular(AppRadius.button),

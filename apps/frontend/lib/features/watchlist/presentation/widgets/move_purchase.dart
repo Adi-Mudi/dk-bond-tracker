@@ -174,7 +174,7 @@ class _Brokers extends StatelessWidget {
               tapTargetSize: MaterialTapTargetSize.shrinkWrap,
               backgroundColor: AppColor.surface,
               foregroundColor: AppColor.slate,
-              side: const BorderSide(color: AppColor.cardLine, width: 1.5),
+              side: const BorderSide(color: AppColor.slate, width: 1.5),
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(AppRadius.button),
               ),

@@ -324,6 +324,28 @@ void main() {
     );
   });
 
+  for (final when in ['on the way back', 'before the question']) {
+    testWidgets('FEAT033 TC20 TC21 a new goal that is not open $when', (
+      tester,
+    ) async {
+      await openMove(tester, moves);
+      await fill(tester);
+      await tapOn(tester, find.text('Update goals →'));
+      state(tester).read(moveDetourProvider.notifier).saved('g9');
+      moves.isBroken = when == 'before the question';
+      openEntry.value = 'grip';
+      await tester.pumpAndSettle();
+      moves.isBroken = false;
+      await tapMove(tester);
+      expect(moves.asked, isEmpty, reason: 'the owner chose a goal');
+      expect(find.byType(Dialog), findsNothing);
+      expect(find.text('Attach to goal…').hitTestable(), findsOneWidget);
+      expect(textOf(tester, 'Purchased Quantity'), '100');
+      await tapMove(tester);
+      expect(moves.asked, hasLength(1), reason: 'the empty box was seen');
+    });
+  }
+
   testWidgets('FEAT033 TC21 the goal is looked at again before the question', (
     tester,
   ) async {

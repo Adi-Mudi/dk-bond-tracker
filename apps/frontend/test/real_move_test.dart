@@ -183,6 +183,67 @@ void main() {
     },
   );
 
+  /// Something that only a later version or a website can change.
+  Future<void> change(String sql, List<String> values) async {
+    final done = await Process.run('../../.venv/bin/python', [
+      '-c',
+      'import sqlite3, sys\n'
+          'with sqlite3.connect(sys.argv[1], timeout=10) as conn:\n'
+          '    found = conn.execute(sys.argv[2], sys.argv[3:]).rowcount\n'
+          'sys.exit(0 if found > 0 else "changed nothing")',
+      '${folder.path}/bonds.db',
+      sql,
+      ...values,
+    ]);
+    expect(done.exitCode, 0, reason: '${done.stderr}');
+  }
+
+  test(
+    'FEAT033 TC60 a refused move is judged anew with the same key',
+    () async {
+      const company = 'Example Finance Limited';
+      const ofBond =
+          'FROM bond_position p JOIN bond_instrument i '
+          'ON i.id = p.bond_instrument_id WHERE p.id = ?';
+      Future<void> name(String known) => change(
+        "UPDATE issuer_company SET company_name = nullif(?, '') "
+        'WHERE id = (SELECT i.issuer_company_id $ofBond)',
+        [known, finance],
+      );
+      Future<void> limit(int rupees) => change(
+        'UPDATE app_settings SET company_limit_minor = ?',
+        ['${rupees * 100}'],
+      );
+      final held = (await api.getBonds(view: WatchState.holding)).value;
+      final bought = held.items.first.company;
+      final goal = await openGoal();
+      final whole = move(await lines(), goal: goal);
+      final key = newKey();
+      Future<MoveOutcome> again() => store.move(finance, whole, key: key);
+
+      expect(await goals.archive(goal, key: newKey()), isTrue);
+      expect(await again(), isA<MoveGoalClosed>());
+      expect(await goals.restore(goal, key: newKey()), isTrue);
+      await limit(50000);
+      expect(await again(), isA<MoveAboveMaximum>());
+      await limit(100000);
+      // Each website now names a company that is bought already (DBC-03).
+      await name('');
+      await change(
+        'INSERT INTO instrument_change (id, bond_instrument_id, '
+        'data_source_id, changed_field, new_value, changed_at) '
+        "SELECT '${'9' * 26}', i.id, (SELECT min(id) FROM data_source), "
+        "'company_name', ?, 1798600000000 $ofBond",
+        [bought, finance],
+      );
+      expect(await again(), isA<MoveCompanyBought>());
+      expect(await isWatched(), isTrue);
+      await name(company);
+      expect(await again(), isMoved);
+      expect(await isWatched(), isFalse);
+    },
+  );
+
   test('FEAT033 TC18 TC21 only open goals are offered', () async {
     const input = GoalInput(
       name: 'New roof',

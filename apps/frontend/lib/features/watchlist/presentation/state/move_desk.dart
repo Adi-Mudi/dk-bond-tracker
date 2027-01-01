@@ -87,6 +87,7 @@ class MoveDesk {
         draft.offer(await _store.openGoals());
         if (draft.closedGoal != null) return MoveStep.stay;
       }
+      if (draft.takeLostGoal()) return MoveStep.stay;
       final question = draft.question;
       final answer = await _store.oldPayouts(
         draft.bond.id,
