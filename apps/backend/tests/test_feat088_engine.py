@@ -2,12 +2,10 @@
 
 import datetime as dt
 import gzip
-import itertools
 import json
 import socket
 import threading
 import time
-import zlib
 from contextlib import suppress
 
 import identity_help
@@ -24,8 +22,10 @@ from backend.src.shared.http.unread import refused_by_the_server
 from backend.src.shared.ids import new_id
 from backend.src.shared.web_server import Serving, create_server
 from contract_help import CONTRACTS, answer_place, checker
+from move_help import moving
 from portfolio_engine import GOAL, at, buy, company_of, detail, isin_of, portfolio, rupees, website
 from portfolio_help import BOUGHT, d
+from sequence_steps import Owner
 from stored import rated
 
 HOUSING, CEMENT, ROADS, STEEL, ENERGY = BOUGHT
@@ -578,58 +578,16 @@ def test_FEAT088_XC4_TC62_what_is_kept_in_memory_is_never_old(engine):
 
 
 @pytest.mark.parametrize("seed", range(8))
-def test_FEAT088_XC1_TC53_made_sequences_of_create_read_change_and_archive(engine, seed):
-    """Each step uses the ids of the answers before it; every answer is compared with the contract, and the end with
-    what the steps should have left."""
-    numbers = (zlib.crc32(f"{seed}-{turn}".encode()) >> 8 for turn in itertools.count())
-    goals, paid = {GOAL: ["Example Education", "active"]}, set()
-
-    def one_of(options):
-        return options[next(numbers) % len(options)]
-
-    def create():
-        name = f"Goal {len(goals)}"
-        made = engine.ask("createGoal", "POST", "/goals", NEW_GOAL | {"name": name})
-        assert made.status_code == 201
-        goals[made.json["id"]] = [name, "active"]
-
-    def change():
-        row = one_of(list(goals))
-        seen = engine.ask("getGoalDetail", "GET", f"/goals/{row}").headers["ETag"]
-        sent, old = {"name": f"New {next(numbers)}"}, one_of((True, False, False))
-        answer = engine.ask(
-            "updateGoal", "PATCH", f"/goals/{row}", sent, headers={"If-Match": '"999"' if old else seen}
-        )
-        assert answer.status_code == (412 if old else 200)
-        if not old:
-            goals[row][0] = sent["name"]
-
-    def put_away():
-        row, (operation, state) = (
-            one_of(list(goals)),
-            one_of((("archive", "archived"), ("restore", "active"))),
-        )
-        assert engine.ask(f"{operation}Goal", "POST", f"/goals/{row}/{operation}").status_code == 200
-        goals[row][1] = state
-
-    def save_payment():
-        name, month = one_of(("housing", "roads", "energy")), one_of(("2026-10", "2026-12"))
-        answer = engine.ask("createPayment", "POST", f"/bonds/{engine.bond[name]}/payments", PAYMENT | {"month": month})
-        assert answer.status_code in (201, 409, 422)
-        if answer.status_code == 201:
-            assert (name, month) not in paid
-            paid.add((name, month))
-
-    def read():
-        operation = one_of(list(READS))
-        assert engine.ask(operation, "GET", place(engine, READS[operation])).status_code == 200
-
-    for _ in range(25):
-        one_of((create, change, put_away, save_payment, read))()
-    listed = engine.ask("getGoals", "GET", "/goals", query={"limit": 100}).json["items"]
-    assert {one["id"]: [one["name"], one["status"]] for one in listed} == goals
-    rows = engine.rows("SELECT holding_id, payout_month FROM monthly_payment WHERE note = 'Secret note'")
-    assert set(rows) == {(engine.bond[name], month) for name, month in paid}
+def test_FEAT088_XC1_TC53_made_sequences_of_create_read_change_and_archive(tmp_path, monkeypatch, seed):
+    """25 steps with the Move and the link of a goal among them. Each step uses the ids of the answers before it, every
+    answer is compared with the contract, and the rules are checked after each step."""
+    with moving(tmp_path, monkeypatch) as engine:
+        owner = Owner(engine, seed, READS)
+        owner.check()
+        for step in owner.steps():
+            step()
+            owner.check()
+        assert ("moveBond", 200) in owner.told
 
 
 def test_FEAT088_XC1_TC53_a_very_long_text_is_cleaned_for_the_log_at_once():
