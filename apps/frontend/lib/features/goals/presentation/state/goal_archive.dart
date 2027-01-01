@@ -16,7 +16,14 @@ class GoalArchive extends Store<bool> {
     final done = await ref.read(goalsRepositoryProvider).archive(id, key: key);
     if (!ref.mounted) return;
     final toast = ref.read(toastProvider.notifier);
-    if (!done) return toast.show(words.goalNotArchived);
+    if (!done) {
+      toast.show(words.goalNotArchived);
+      // It can be archived or gone already. Without an answer it stays as shown.
+      final page = ref.read(goalPageProvider.notifier);
+      await page.read();
+      if (ref.mounted && ref.read(goalPageProvider).failed) page.dismiss();
+      return;
+    }
     await ref.read(goalListProvider.notifier).read();
     if (!ref.mounted) return;
     ref.read(goalsPlaceProvider.notifier).start();

@@ -57,6 +57,24 @@ class _PortfolioPageState extends ReadingState<PortfolioPage> {
   PortfolioPlaceController get _place =>
       ref.read(portfolioPlaceProvider.notifier);
 
+  bool _isSeen = false;
+  bool _wasSeen = false;
+
+  /// A goal or a bought bond can change on another tab, so the page reads again
+  /// each time it is opened. The old values stay until the new ones are there.
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final isSeen = TickerMode.valuesOf(context).enabled;
+    if (isSeen && !_isSeen && _wasSeen) Future.microtask(_readAgain).ignore();
+    _isSeen = isSeen;
+    _wasSeen |= isSeen;
+  }
+
+  void _readAgain() {
+    if (mounted) reloadPortfolio(ref);
+  }
+
   @override
   void dispose() {
     _bondScroll.dispose();
@@ -64,9 +82,9 @@ class _PortfolioPageState extends ReadingState<PortfolioPage> {
   }
 
   void _back() {
-    final goal = ref.read(portfolioPlaceProvider).fromGoal;
+    final toGoal = ref.read(portfolioPlaceProvider).toGoal;
     _place.closeBond();
-    if (goal != null) widget.onGoal(goal);
+    toGoal?.call();
   }
 
   Future<void> _refresh(String id) async {
@@ -105,8 +123,10 @@ class _PortfolioPageState extends ReadingState<PortfolioPage> {
           _notRefreshed = null;
         });
       })
-      ..listen(frameProvider.select((frame) => frame.sync), (_, _) {
+      ..listen(frameProvider.select((frame) => frame.sync), (was, now) {
         setState(() => _isSyncErrorGone = false);
+        // The Sync brought new facts.
+        if (was == SyncStatus.running && now == SyncStatus.idle) _readAgain();
       });
     final bondId = place.bondId;
     return PopScope(
@@ -114,7 +134,9 @@ class _PortfolioPageState extends ReadingState<PortfolioPage> {
       onPopInvokedWithResult: (didPop, _) {
         if (!didPop) _back();
       },
-      child: bondId == null ? _tabs(place.tab) : _bond(bondId, place.fromGoal),
+      child: bondId == null
+          ? _tabs(place.tab)
+          : _bond(bondId, fromGoal: place.toGoal != null),
     );
   }
 
@@ -233,7 +255,7 @@ class _PortfolioPageState extends ReadingState<PortfolioPage> {
     });
   }
 
-  Widget _bond(String id, String? fromGoal) {
+  Widget _bond(String id, {required bool fromGoal}) {
     final words = AppLocalizations.of(context);
     final answer = ref.watch(bondPageProvider(id));
     final shown = answer.hasError ? null : answer.value;
@@ -241,7 +263,7 @@ class _PortfolioPageState extends ReadingState<PortfolioPage> {
     return Column(
       children: [
         _BackBar(
-          fromGoal == null ? words.navPortfolio : words.portfolioGoalBack,
+          fromGoal ? words.portfolioGoalBack : words.navPortfolio,
           onBack: _back,
         ),
         Expanded(

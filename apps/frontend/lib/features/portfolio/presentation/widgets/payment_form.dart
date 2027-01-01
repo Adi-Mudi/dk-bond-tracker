@@ -180,6 +180,8 @@ class _PaymentFormState extends ReadingState<PaymentForm> {
     if (done == null) return;
     if (!done) {
       setState(() => _failed = failed);
+      // Another window can have stored this month; then the sheet shows it.
+      ref.invalidate(paymentProvider(_place));
       return widget.onTop();
     }
     ref.read(paymentDraftsProvider.notifier).drop(_place);
