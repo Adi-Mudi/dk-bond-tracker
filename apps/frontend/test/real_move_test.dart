@@ -55,7 +55,7 @@ void main() {
       run: (environment) async {
         process = await Process.start('../../.venv/bin/python', [
           '-B',
-          '../../tests/helpers/engine_with_the_move.py',
+          '../../tests/helpers/engine_with_example_bonds.py',
         ], environment: environment);
         unawaited(process.stdout.drain<void>());
         unawaited(process.stderr.drain<void>());

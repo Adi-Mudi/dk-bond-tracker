@@ -33,19 +33,17 @@ class Page:
     groups: Mapping[Status, int]
     lowered: int
     fresh: int
-    held: Counts | int
+    held: Counts
 
 
 def shown_company(one: Entry) -> str:
     return one.values["company_name"] or one.isin
 
 
-def page_of(entries: Sequence[Listed], held: Counts | int, kept_sort: str, query: Mapping[str, Any]) -> Page:
+def page_of(entries: Sequence[Listed], held: Counts, kept_sort: str, query: Mapping[str, Any]) -> Page:
     """A page ends before a company that does not fit any more: its entries always stand on one page."""
     if "view" not in query:
         raise ValidationFailed(errors=[("query:view", "is watching or holding")])
-    if query["view"] != "watching":
-        raise ValidationFailed(errors=[("query:view", "is watching until the Portfolio is built")])
     sort = query.get("sort", kept_sort)
     asked = [sort, query.get("status") or "", words_of(query)]
     fitting = [one for one in entries if fits(one, query)]

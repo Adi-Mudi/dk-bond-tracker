@@ -36,8 +36,9 @@ class Purchase:
 
 def purchase_of(row: str, most_minor: int, facts: SourceFacts, form: Form, today: dt.date) -> Purchase:
     """The values of the form, every wrong one at once. The maximum and the list come later: see `payments_of`."""
-    on, credit_day = limits.day_of(form["executionDate"], "executionDate"), form.get("creditDay")
-    terms = terms_of(facts, on, form["quantity"], credit_day)
+    on, sent = limits.day_of(form["executionDate"], "executionDate"), form.get("creditDay")
+    credit_day = None if sent is None else int(sent)  # a whole number may come as 15.0
+    terms = terms_of(facts, on, int(form["quantity"]), credit_day)
     invested = int(form["amount"]["amountMinor"])
     wrong: limits.Wrong = []
     if form.get("limitOverride") is not None:
