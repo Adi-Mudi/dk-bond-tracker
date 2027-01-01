@@ -386,15 +386,15 @@ BEGIN
   SELECT RAISE(ABORT, 'B16: DBC-38 only unpaid months after a recorded early exit can be removed');
 END;
 
--- 11a. B17 (CR-011): nothing is recorded for a month after a recorded final exit, and a holding has at most one recorded final exit
+-- 11a. B17 (CR-011, CR-080): nothing is recorded for a month after a recorded final exit, and a holding has at most one recorded final exit; an early exit ends with the month of its exit day, whatever month it is stored in (the service checks the exact day)
 CREATE TRIGGER tr_monthly_payment_bi_b17
-BEFORE INSERT ON monthly_payment FOR EACH ROW WHEN NEW.recorded_at IS NOT NULL AND EXISTS (SELECT 1 FROM monthly_payment e WHERE e.holding_id = NEW.holding_id AND e.id IS NOT NEW.id AND e.recorded_at IS NOT NULL AND e.payment_type IN ('maturityRedemption', 'earlyExit') AND (e.payout_month < NEW.payout_month OR NEW.payment_type IN ('maturityRedemption', 'earlyExit')))
+BEFORE INSERT ON monthly_payment FOR EACH ROW WHEN NEW.recorded_at IS NOT NULL AND EXISTS (SELECT 1 FROM monthly_payment e WHERE e.holding_id = NEW.holding_id AND e.id IS NOT NEW.id AND e.recorded_at IS NOT NULL AND e.payment_type IN ('maturityRedemption', 'earlyExit') AND (CASE e.payment_type WHEN 'earlyExit' THEN substr(e.exit_on, 1, 7) ELSE e.payout_month END < NEW.payout_month OR NEW.payment_type IN ('maturityRedemption', 'earlyExit')))
 BEGIN
   SELECT RAISE(ABORT, 'B17: DBC-37 nothing is recorded after a recorded final exit');
 END;
 
 CREATE TRIGGER tr_monthly_payment_bu_b17
-BEFORE UPDATE OF recorded_at ON monthly_payment FOR EACH ROW WHEN OLD.recorded_at IS NULL AND NEW.recorded_at IS NOT NULL AND EXISTS (SELECT 1 FROM monthly_payment e WHERE e.holding_id = NEW.holding_id AND e.id IS NOT NEW.id AND e.recorded_at IS NOT NULL AND e.payment_type IN ('maturityRedemption', 'earlyExit') AND (e.payout_month < NEW.payout_month OR NEW.payment_type IN ('maturityRedemption', 'earlyExit')))
+BEFORE UPDATE OF recorded_at ON monthly_payment FOR EACH ROW WHEN OLD.recorded_at IS NULL AND NEW.recorded_at IS NOT NULL AND EXISTS (SELECT 1 FROM monthly_payment e WHERE e.holding_id = NEW.holding_id AND e.id IS NOT NEW.id AND e.recorded_at IS NOT NULL AND e.payment_type IN ('maturityRedemption', 'earlyExit') AND (CASE e.payment_type WHEN 'earlyExit' THEN substr(e.exit_on, 1, 7) ELSE e.payout_month END < NEW.payout_month OR NEW.payment_type IN ('maturityRedemption', 'earlyExit')))
 BEGIN
   SELECT RAISE(ABORT, 'B17: DBC-37 nothing is recorded after a recorded final exit');
 END;

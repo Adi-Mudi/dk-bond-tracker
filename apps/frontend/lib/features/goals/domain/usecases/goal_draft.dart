@@ -16,6 +16,7 @@ enum GoalSlip {
 final _signs = RegExp(r'[,\s₹]');
 final _number = RegExp(r'^-?\d*\.?\d*$');
 final _digit = RegExp(r'\d');
+final _letterOrNumber = RegExp(r'[\p{L}\p{N}]', unicode: true);
 
 /// The target of the longest goal (61 years) still fits the contract's money.
 const _mostPaise = 9007199254740991 ~/ (61 * 12);
@@ -91,7 +92,8 @@ class GoalDraft {
 
   /// What is wrong in each box; an empty map can be saved.
   Map<GoalBox, GoalSlip> get slips => {
-    if (name.trim().isEmpty) GoalBox.name: GoalSlip.needed,
+    // A name of signs only is no name.
+    if (!_letterOrNumber.hasMatch(name)) GoalBox.name: GoalSlip.needed,
     if (start == null) GoalBox.start: GoalSlip.needed,
     if (end == null)
       GoalBox.end: GoalSlip.needed

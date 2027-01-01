@@ -3,11 +3,11 @@
  "id": "db-logical-L4_integrity_rules",
  "title": "L4 — Integrity rules (db-claude lane)",
  "version": "1.0.0",
- "versionStage": "dev.3",
- "versionNote": "owner-without-a-false-signature",
+ "versionStage": "dev.4",
+ "versionNote": "the-day-of-an-early-exit",
  "status": "in use",
  "owner": "Claude (tech lead)",
- "updatedOn": "2026-12-31",
+ "updatedOn": "2027-01-01",
  "blocks": [
   {"heading": "L4 — Integrity rules (db-claude lane)", "level": 1},
   {"points": [
@@ -61,7 +61,7 @@
    ["B14", "**Alert targets.** A rating alert names a bond; a payment / maturity reminder names a holding (+ payout_month), at most one per holding + month + type; a fetch alert names neither. Contract `alert.bondId` = the instrument's current position.", "AL-D3", "raise", "CHECK by `alert_type` + UNIQUE"],
    ["B15", "**Final exit counts only when recorded** (added in L5). A holding is finished only when a `monthly_payment` row of type Maturity redemption or Early exit has `recorded_at` set. Expected-type schedule rows don't count.", "DBC-02, DBC-37", "B1 check", "trigger on `bond_position` insert reads recorded rows only"],
    ["B16", "**Early exit clean-up** (added in L5). Recording an Early exit deletes the later *unrecorded* schedule rows of that holding in the same transaction; recorded rows are never deleted, and **earlier** unpaid months stay (they are real missed payments).", "DBC-38", "Record payment transaction", "trigger BEFORE DELETE on `monthly_payment`: refuse when `recorded_at` is set"],
-   ["B17", "**Nothing after a final exit** (added by CR-011). Once a holding has a recorded final exit (Maturity redemption or Early exit), no payment for a **later** month can be recorded and no second final exit can be recorded; late recording of an **earlier** month stays allowed. Credit date and note stay empty until the payment is recorded.", "DBC-37", "Record payment transaction", "triggers BEFORE INSERT / BEFORE UPDATE OF recorded_at on `monthly_payment` (`tr_monthly_payment_bi_b17`, `tr_monthly_payment_bu_b17`); `ck_monthly_payment_recorded_at`"],
+   ["B17", "**Nothing after a final exit** (added by CR-011). Once a holding has a recorded final exit (Maturity redemption or Early exit), no payment for a **later** month can be recorded and no second final exit can be recorded; late recording of an **earlier** month stays allowed. The border is the month of the row for a maturity and the month of `exit_on` for an early exit (CR-080); the service checks the exact day. Credit date and note stay empty until the payment is recorded.", "DBC-37", "Record payment transaction", "triggers BEFORE INSERT / BEFORE UPDATE OF recorded_at on `monthly_payment` (`tr_monthly_payment_bi_b17`, `tr_monthly_payment_bu_b17`); `ck_monthly_payment_recorded_at`"],
    ["B18", "**A Move keeps only the bought entry** (added by CR-016). When a Holding is created, the other watching entries of the same ISIN are removed in the same transaction, with their history. A refused Move removes nothing.", "DBC-10", "Move transaction", "trigger on `holding` insert"]
   ]},
   {"heading": "5a. What each refusal returns (checklist S7-8.4)", "level": 3},
