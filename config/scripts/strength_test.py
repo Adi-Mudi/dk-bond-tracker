@@ -59,7 +59,9 @@ def prepare(pattern, tests):
         "source_paths": ["backend/src"],
         "only_mutate": [pattern],
         "mutants_dir": "../apps",
-        "also_copy": ["backend/tests", "backend/__init__.py", "backend/pyproject.toml"],
+        "also_copy": [
+            f"backend/{one}" for one in ("tests", "__init__.py", "pyproject.toml", "requirements-android.lock")
+        ],
         "pytest_add_cli_args": ["-p", "no:cacheprovider"],
         "pytest_add_cli_args_test_selection": tests,
     }
