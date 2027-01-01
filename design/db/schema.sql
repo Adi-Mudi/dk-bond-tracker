@@ -1216,13 +1216,13 @@ BEGIN
 END;
 
 CREATE TRIGGER tr_monthly_payment_bi_b17
-BEFORE INSERT ON monthly_payment FOR EACH ROW WHEN NEW.recorded_at IS NOT NULL AND EXISTS (SELECT 1 FROM monthly_payment e WHERE e.holding_id = NEW.holding_id AND e.id IS NOT NEW.id AND e.recorded_at IS NOT NULL AND e.payment_type IN ('maturityRedemption', 'earlyExit') AND (e.payout_month < NEW.payout_month OR NEW.payment_type IN ('maturityRedemption', 'earlyExit')))
+BEFORE INSERT ON monthly_payment FOR EACH ROW WHEN NEW.recorded_at IS NOT NULL AND EXISTS (SELECT 1 FROM monthly_payment e WHERE e.holding_id = NEW.holding_id AND e.id IS NOT NEW.id AND e.recorded_at IS NOT NULL AND e.payment_type IN ('maturityRedemption', 'earlyExit') AND (CASE e.payment_type WHEN 'earlyExit' THEN substr(e.exit_on, 1, 7) ELSE e.payout_month END < NEW.payout_month OR NEW.payment_type IN ('maturityRedemption', 'earlyExit')))
 BEGIN
   SELECT RAISE(ABORT, 'B17: DBC-37 nothing is recorded after a recorded final exit');
 END;
 
 CREATE TRIGGER tr_monthly_payment_bu_b17
-BEFORE UPDATE OF recorded_at ON monthly_payment FOR EACH ROW WHEN OLD.recorded_at IS NULL AND NEW.recorded_at IS NOT NULL AND EXISTS (SELECT 1 FROM monthly_payment e WHERE e.holding_id = NEW.holding_id AND e.id IS NOT NEW.id AND e.recorded_at IS NOT NULL AND e.payment_type IN ('maturityRedemption', 'earlyExit') AND (e.payout_month < NEW.payout_month OR NEW.payment_type IN ('maturityRedemption', 'earlyExit')))
+BEFORE UPDATE OF recorded_at ON monthly_payment FOR EACH ROW WHEN OLD.recorded_at IS NULL AND NEW.recorded_at IS NOT NULL AND EXISTS (SELECT 1 FROM monthly_payment e WHERE e.holding_id = NEW.holding_id AND e.id IS NOT NEW.id AND e.recorded_at IS NOT NULL AND e.payment_type IN ('maturityRedemption', 'earlyExit') AND (CASE e.payment_type WHEN 'earlyExit' THEN substr(e.exit_on, 1, 7) ELSE e.payout_month END < NEW.payout_month OR NEW.payment_type IN ('maturityRedemption', 'earlyExit')))
 BEGIN
   SELECT RAISE(ABORT, 'B17: DBC-37 nothing is recorded after a recorded final exit');
 END;

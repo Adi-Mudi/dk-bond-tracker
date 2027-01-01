@@ -3,7 +3,7 @@
  "id": "specs-FEAT-098",
  "title": "FEAT-098 Cell tap → Payment Edit",
  "version": "1.0.0",
- "versionStage": "dev.4",
+ "versionStage": "dev.5",
  "versionNote": "payment-sheet-and-early-exit",
  "status": "in use",
  "owner": "the Developer",
@@ -30,7 +30,7 @@
    ["Drafted by", "AI (Claude, documents agent); an independent check is open"],
    ["Outline approval", "the Developer, 2027-01-01 (\"You approve everything\", for this branch; told by the project lead); the page itself PROVISIONAL"],
    ["Reviewer", "pending"],
-   ["Content hash", "d18b6ebdce458248ea1ff51fc46f764fc2d573b3b8495ff87865af93f65eb226"]
+   ["Content hash", "48e189a661f1b8f1e7d9a6a9fd7df25d7baab7855376581e90ab954d1e5a9b2c"]
   ]},
   {"heading": "1. Goal and non-goals", "level": 2},
   {"points": [
@@ -481,7 +481,7 @@
   {"heading": "11. Four-layer outline", "level": 2},
   {"points": [
    "**Front end:** page Portfolio, locked board `design/frontend/stitch/confirmed/portfolio/`; components F6 Matrix cell, F13 Payment Edit sheet, F8 Cell-selected banner; states — F6: Due · Scheduled · Paid · Matured · Not for me · No payout · dim and empty; F13: edit · expected payout · no payout · saved, only for reading · early exit · saving(lock) · error(values kept); F8: shown · hidden · loading n/a.",
-   "**Contract:** `createPayment` POST /bonds/{bondId}/payments, request: bondId (path, required); Idempotency-Key (header, required); body {month*, amount, paid, tdsApplied, paymentType, cycleNumber, scheduledGross, expectedNet, interest, principal, tds, creditDate, remarksChip, notForMe, note, exitDate, liquidationProceeds, exitReasonChip, exitRemark} → 201, 400, 401, 409, 413, 415, 422, 500; `getCashflowMatrix` GET /portfolio/cashflow, request: cy (query) → 200, 400, 401, 429, 500; `updatePayment` PATCH /payments/{paymentId}, request: paymentId (path, required); If-Match (header); Idempotency-Key (header, required); body {amount, paid, tdsApplied, paymentType, cycleNumber, scheduledGross, expectedNet, interest, principal, tds, creditDate, remarksChip, note, exitDate, liquidationProceeds, exitReasonChip, exitRemark} → 200, 400, 401, 404, 409, 412, 413, 415, 422, 500 (* = required) — linked, never copied: `contracts/openapi.yaml`.",
+   "**Contract:** `createPayment` POST /bonds/{bondId}/payments, request: bondId (path, required); Idempotency-Key (header, required); body {month*, amount, paid, tdsApplied, paymentType, cycleNumber, scheduledGross, expectedNet, interest, principal, tds, creditDate, remarksChip, notForMe, note, exitDate, liquidationProceeds, exitReasonChip, exitRemark} → 201, 400, 401, 404, 409, 413, 415, 422, 500; `getCashflowMatrix` GET /portfolio/cashflow, request: cy (query) → 200, 400, 401, 429, 500; `updatePayment` PATCH /payments/{paymentId}, request: paymentId (path, required); If-Match (header); Idempotency-Key (header, required); body {amount, paid, tdsApplied, paymentType, cycleNumber, scheduledGross, expectedNet, interest, principal, tds, creditDate, remarksChip, note, exitDate, liquidationProceeds, exitReasonChip, exitRemark} → 200, 400, 401, 404, 409, 412, 413, 415, 422, 500 (* = required) — linked, never copied: `contracts/openapi.yaml`.",
    "**Database:** `monthly_payment` R; all existing tables of the locked schema (`design/db/schema.sql`); migration: no.",
    "**Back end:** controller → service `portfolio_service` → repository; reads only; authorization: the nonce guard (SEC-15) before routing, then the service rules.",
    "**Privacy:** no PII — none of the feature's tables holds a personal-data column (`design/db/governance/classification.json`).",
