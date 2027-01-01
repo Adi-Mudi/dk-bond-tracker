@@ -363,7 +363,7 @@ MULTI_CREATOR = {
  "watchlist_entry": "same createBond operation as bond_position",
  "change_log": "every position action writes its own log row by design (DBC-24)",
  "holding": "the Move form, Confirm Move and the repository write path are one moveBond operation",
- "monthly_payment": "one row for each payout the owner saves, with the Move or later; planned payouts are worked out and never stored (DBC-16)",
+ "monthly_payment": "one row for each payout the owner saves: with the Move (FEAT-033) or later (FEAT-098), and the saved payouts of the old app; planned payouts are worked out and never stored (DBC-16)",
  "fetch_run": "ISIN entry and refresh are the two manual triggers (DBC-12, trigger_code)",
  "source_snapshot": "written only by a fetch, whichever page starts it", "instrument_change": "written only by the fetch merge, whichever page starts it",
  "market_day": "written only by the one reading that a Fetch or a Sync starts", "market_trade": "written only with its trading day",
@@ -627,10 +627,11 @@ RULES = [  # (id, statement, source, enforcement, db object, tests)
  ("B4", "Move is one-way; moved_at write-once", "WL-E4", "database", "tr_watchlist_entry_*_b4_*, tr_holding_*_b4_*", "test_p2_rules.B4_B5_B6_Move"),
  ("B5", "a holding is never deleted", "DBC-23", "database", "tr_holding_bd_b5_permanent", "test_p2_rules.B4_B5_B6_Move"),
  ("B6", "human-only Remove of a watching position, no trace", "DBC-11 DBC-22", "both", "tr_watchlist_entry_bd_b6, fk Restrict", "test_p2_rules.B1_OneActivePerCompany test_p5_storage"),
- ("B7", "entered values fill-once", "DBC-24", "database", "tr_*_bu_b7_fill_once", "test_p2_rules.B7_FillOnce"),
+ ("B7", "entered values fill-once", "DBC-24", "database", "tr_*_bu_b7_fill_once", "test_p2_rules.B7_FillOnce test_feat033_version_8.test_FEAT098_TC53"),
  ("B8", "a recorded payment is one complete set (regular or early exit); TDS ≤ 10 % of interest", "DBC-25 DBC-40 PF-E3 PF-E9", "database", "ck_monthly_payment_recorded_at", "test_p2_rules.B8_B9_B16_Payments test_p7_audit_fixes.Rules"),
  ("B9", "one payment row per holding and month", "DBC-16", "database", "uq_monthly_payment_*", "test_p2_rules.B8_B9_B16_Payments"),
- ("B17", "nothing is recorded after a recorded final exit; at most one recorded final exit per holding", "DBC-37", "database", "tr_monthly_payment_bi_b17, tr_monthly_payment_bu_b17", "test_p13_cr011.FinalExit"),
+ ("B17", "nothing is recorded after a recorded final exit; at most one recorded final exit per holding", "DBC-37", "database", "tr_monthly_payment_bi_b17, tr_monthly_payment_bu_b17", "test_p13_cr011.FinalExit test_feat033_version_8.test_FEAT098_TC28"),
+ ("B19", "the first payout after the purchase can belong to the seller: saved for payout 1 only, with the three amounts 0, never as a maturity redemption or an early exit, and fixed after the saving", "WL-E8 PF-E14 DBC-40", "both", "ck_monthly_payment_is_not_for_me, tr_monthly_payment_bu_b7_fill_once", "test_feat033_version_8.test_FEAT098_TC52 test_feat033_version_8.test_FEAT098_TC53 test_feat033_version_8.test_FEAT098_TC54"),
  ("B18", "a Move keeps only the bought entry; the other brokers' entries of the ISIN are removed in the same step", "DBC-10", "database", "tr_holding_ai_b18_drop_other_brokers", "test_p14_cr016.CompanyRule"),
  ("B10", "official facts written only by the fetch merge; ISIN and issuer link never change", "DBC-28", "both", "tr_bond_instrument_bu_identity, tr_issuer_company_bu_code", "test_p2_rules.Reference"),
  ("B11", "history is never changed; it goes only with a bond that nobody holds or watches (the log: with its position)", "DBC-24 DBC-28 DBC-32", "database", "tr_instrument_change_*_b11, tr_instrument_rating_*_b11, tr_change_log_*_b11", "test_p2_rules.B11_B12_History"),
@@ -667,7 +668,7 @@ RULES = [  # (id, statement, source, enforcement, db object, tests)
 ]
 CROSS = {"B1": "createBond transaction + fetch merge (engine repository)", "B2": "moveBond transaction", "B4": "moveBond transaction", "B6": "Remove transaction",
          "B10": "fetch merge transaction", "B14": "alert rules (engine) — one transaction per raised alert", "B15": "view v_bond_position (read) + record-payment transaction",
-         "B16": "record early exit transaction", "C-ACTIVE": "view v_bond_position", "C-SCHED": "engine payment service", "C-STATUS": "engine holding-status service",
+         "B16": "record early exit transaction", "B19": "moveBond transaction + createPayment transaction", "C-ACTIVE": "view v_bond_position", "C-SCHED": "engine payment service", "C-STATUS": "engine holding-status service",
          "C-GOAL": "engine goal service", "C-TOTALS": "engine dashboard / matrix service", "C-CREDITDAY": "engine bond service", "X-MERGE": "fetch merge transaction",
          "X-CLEAN": "clean-up after a Fetch, at the start and inside Remove", "X-COPY": "start of the engine", "X-RISK": "createBond transaction", "X-MIDNIGHT": "midnight job transaction", "X-REMOVE": "Remove transaction", "X-MOVE": "moveBond transaction"}
 def rules_rows():

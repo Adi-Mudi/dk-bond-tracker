@@ -263,7 +263,7 @@
    "**Validity rules:** every attribute has its rule in the dictionary's CHECK column (format, range, allowed values)."
   ]},
   {"heading": "9. Invariants (pass 2)", "level": 2},
-  {"text": "The 43 business rules of the locked database design (`design/db/coverage/business-rules.json`) are the invariants. Each is a plain, testable statement with its own tests; it belongs to the entity whose database object enforces it (two or more entities = the relationship between them)."},
+  {"text": "The 44 business rules of the locked database design (`design/db/coverage/business-rules.json`) are the invariants. Each is a plain, testable statement with its own tests; it belongs to the entity whose database object enforces it (two or more entities = the relationship between them)."},
   {"columns": ["Rule", "Invariant", "Belongs to", "Enforced in", "Database object", "Tests", "Source"], "rows": [
    ["B1", "one bought bond per company (issuer code or normalised name); before that the same ISIN once per broker; \"Zerodha\", \"Kite\" and \"Zerodha-Kite\" are one broker (broker_key)", "Bond Position + Issuer Company", "both", "`tr_bond_position_bi_b1_one_active, tr_bond_position_bu_b1_same_broker, tr_issuer_company_au_b1_rename, v_bond_position`", "test_p2_rules.B1_OneActivePerCompany test_p7_audit_fixes.Rules test_p14_cr016.CompanyRule", "DBC-01 DBC-02 DBC-03"],
    ["B2", "invested ≤ company limit (or acknowledged override) + Rs 5,000 at Move", "Holding", "both", "`tr_holding_bi_b2_company_limit`", "test_p2_rules.B2_CompanyLimit", "DBC-04..08"],
@@ -271,10 +271,11 @@
    ["B4", "Move is one-way; moved_at write-once", "Watchlist Entry + Holding", "database", "`tr_watchlist_entry_*_b4_*, tr_holding_*_b4_*`", "test_p2_rules.B4_B5_B6_Move", "WL-E4"],
    ["B5", "a holding is never deleted", "Holding", "database", "`tr_holding_bd_b5_permanent`", "test_p2_rules.B4_B5_B6_Move", "DBC-23"],
    ["B6", "human-only Remove of a watching position, no trace", "Watchlist Entry", "both", "`tr_watchlist_entry_bd_b6, fk Restrict`", "test_p2_rules.B1_OneActivePerCompany test_p5_storage", "DBC-11 DBC-22"],
-   ["B7", "entered values fill-once", "Bond Position + Holding + Monthly Payment", "database", "`tr_*_bu_b7_fill_once`", "test_p2_rules.B7_FillOnce", "DBC-24"],
+   ["B7", "entered values fill-once", "Bond Position + Holding + Monthly Payment", "database", "`tr_*_bu_b7_fill_once`", "test_p2_rules.B7_FillOnce test_feat033_version_8.test_FEAT098_TC53", "DBC-24"],
    ["B8", "a recorded payment is one complete set (regular or early exit); TDS ≤ 10 % of interest", "Monthly Payment", "database", "`ck_monthly_payment_recorded_at`", "test_p2_rules.B8_B9_B16_Payments test_p7_audit_fixes.Rules", "DBC-25 DBC-40 PF-E3 PF-E9"],
    ["B9", "one payment row per holding and month", "Monthly Payment", "database", "`uq_monthly_payment_*`", "test_p2_rules.B8_B9_B16_Payments", "DBC-16"],
-   ["B17", "nothing is recorded after a recorded final exit; at most one recorded final exit per holding", "Monthly Payment", "database", "`tr_monthly_payment_bi_b17, tr_monthly_payment_bu_b17`", "test_p13_cr011.FinalExit", "DBC-37"],
+   ["B17", "nothing is recorded after a recorded final exit; at most one recorded final exit per holding", "Monthly Payment", "database", "`tr_monthly_payment_bi_b17, tr_monthly_payment_bu_b17`", "test_p13_cr011.FinalExit test_feat033_version_8.test_FEAT098_TC28", "DBC-37"],
+   ["B19", "the first payout after the purchase can belong to the seller: saved for payout 1 only, with the three amounts 0, never as a maturity redemption or an early exit, and fixed after the saving", "Monthly Payment", "both", "`ck_monthly_payment_is_not_for_me, tr_monthly_payment_bu_b7_fill_once`", "test_feat033_version_8.test_FEAT098_TC52 test_feat033_version_8.test_FEAT098_TC53 test_feat033_version_8.test_FEAT098_TC54", "WL-E8 PF-E14 DBC-40"],
    ["B18", "a Move keeps only the bought entry; the other brokers' entries of the ISIN are removed in the same step", "Holding", "database", "`tr_holding_ai_b18_drop_other_brokers`", "test_p14_cr016.CompanyRule", "DBC-10"],
    ["B10", "official facts written only by the fetch merge; ISIN and issuer link never change", "Bond Instrument + Issuer Company", "both", "`tr_bond_instrument_bu_identity, tr_issuer_company_bu_code`", "test_p2_rules.Reference", "DBC-28"],
    ["B11", "history is never changed; it goes only with a bond that nobody holds or watches (the log: with its position)", "Instrument Change + Instrument Rating + Change Log", "database", "`tr_instrument_change_*_b11, tr_instrument_rating_*_b11, tr_change_log_*_b11`", "test_p2_rules.B11_B12_History", "DBC-24 DBC-28 DBC-32"],
@@ -310,7 +311,7 @@
    ["X-MOVE", "Move = holding + the payouts saved with it + moved_at + log in one transaction", "Bond Position aggregate", "service (engine) + database", "`B2, B4, B9`", "test_p2_rules.B4_B5_B6_Move", "WL-E4 DBC-16"]
   ]},
   {"points": [
-   "**Layers:** 11 rules are enforced in both the engine's service layer and the database; the others in one place (the database for 25, the engine for 7). The contract cites the rule it upholds (a B rule or a DBC requirement) on 14 of its 65 operations. Both are open points of this model, not yet closed."
+   "**Layers:** 12 rules are enforced in both the engine's service layer and the database; the others in one place (the database for 25, the engine for 7). The contract cites the rule it upholds (a B rule or a DBC requirement) on 14 of its 65 operations. Both are open points of this model, not yet closed."
   ]},
   {"heading": "10. Domain events (pass 2)", "level": 2},
   {"text": "There is no message broker. An event is an in-process callback registered with `tx.on_commit`: it runs only after the write is committed and is dropped on a rollback (`design/backend/layers/layers-detail.json` S3-L2-4.12). The one durable outbound queue is `feedback_outbox`, written in the same transaction (S3-L2-4.13). The app sends no analytics."},

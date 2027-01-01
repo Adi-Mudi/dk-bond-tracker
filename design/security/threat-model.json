@@ -1,8 +1,9 @@
 {
  "id": "dk-bond-tracker-threat-model",
  "title": "Threat model — data-flow diagram, STRIDE and LINDDUN",
- "version": "1.1.2",
- "versionNote": "https-in-the-contract",
+ "version": "1.2.0",
+ "versionStage": "dev.1",
+ "versionNote": "move-payments-and-goals",
  "owner": "Claude (tech lead)",
  "updatedOn": "2027-01-01",
  "status": "draft — PROVISIONAL (Developer approval at the final sign-off)",
@@ -142,6 +143,22 @@
    "threat": "the share window hands out more than the owner meant, or another app reads the shared file",
    "mitigation": "only facts of the bond, brokers and expected yields go out; never amounts, quantity, note, liquidity or volume (DC-011, FEAT-245); the owner sees the content and picks the app; the file provider is not exported and opens only cache/share/bond.png, by a read grant for that one app; the next Share overwrites the file",
    "status": "built (FEAT-245); test: apps/frontend/test/features/watchlist/feat245_share_test.dart"
+  },
+  {
+   "id": "T-16",
+   "element": "TB1",
+   "stride": "I",
+   "threat": "another app on the phone reads the goals, the bought bonds and the payments of the owner from the engine, or changes them",
+   "mitigation": "the nonce of each start, 401 without it; no name and no amount in an error answer or in the log (T-02)",
+   "status": "built; tests: FEAT-098.TC-32, FEAT-088.TC-53, FEAT-060.TC-35 and the lines of feature_notes"
+  },
+  {
+   "id": "T-17",
+   "element": "device / bonds.db",
+   "stride": "T",
+   "threat": "a wrong payment is saved and cannot be taken back, or one tap is saved twice",
+   "mitigation": "the question \"It cannot be changed later.\" before the Save, one save for each Idempotency-Key, one payment for each month, a line in the Change Log",
+   "status": "built; tests: FEAT-098.TC-36 to TC-38 and FEAT-098.TC-49"
   }
  ],
  "linddun": [
@@ -182,6 +199,118 @@
    "mitigation": "the owner starts every Share and picks the receiver; nothing about holdings goes out; what the other app does with it is outside this app"
   }
  ],
+ "feature_notes": {
+  "what": "One note for each feature with its own doors: what an attacker wants, every door, the six questions of STRIDE, privacy, misuse. Written when the feature is built (security-design.json, definition_of_done). A test is named by its case: FEAT-098.TC-32 is test_FEAT098_TC32 in apps/backend/tests.",
+  "features": [
+   {
+    "id": "FN-01",
+    "feature": "Move to Portfolio and its goal (FEAT-033; the sheet of a goal FEAT-060)",
+    "assets": [
+     "the purchase: day, quantity, amount, broker reference",
+     "the old payouts that are saved with it",
+     "the entries of the other brokers, which the Move removes"
+    ],
+    "doors": [
+     "GET /bonds/{bondId}/planned-payouts (getPlannedPayouts)",
+     "POST /bonds/{bondId}/move (moveBond)",
+     "POST /bonds/{bondId}/goal (linkGoal)"
+    ],
+    "questions": {
+     "spoofing": "another app calls the door: the nonce of each start, 401 without it (T-02); test FEAT-033.TC-76",
+     "tampering": "values that the page never sends: the body is closed, and the engine checks each value itself, the maximum of one company and a higher limit too; tests FEAT-033.TC-46, TC-47, TC-48",
+     "repudiation": "the Move and each old payout have a line in the Change Log, in the same commit; test FEAT-033.TC-83",
+     "information_disclosure": "no name and no amount in the log of the engine, and nothing of a removed entry stays readable; tests FEAT-033.TC-78, TC-43",
+     "denial_of_service": "a body of at most 64 KiB and at most 500 old payouts, no website is asked; 100 Moves with 360 payouts beside 1,000 bonds stay within the limit; tests FEAT-033.TC-45, TC-80",
+     "elevation_of_privilege": "one owner, no roles; an entry that is not watched, or not there, answers 404; test FEAT-033.TC-76"
+    },
+    "privacy": "no data of a person: the broker reference is the owner's own text and stays in bonds.db (SEC-P9)",
+    "misuse": [
+     {
+      "case": "somebody with the open phone moves a bond that was never bought, to hide the watched entries of the other brokers",
+      "answer": "the app lock (SEC-02); the question before the Move; the line in the Change Log stays"
+     },
+     {
+      "case": "one tap is sent twice, or two entries of one bond are moved at the same moment",
+      "answer": "one Move for each key and one bought bond for each company; tests FEAT-033.TC-81, TC-85"
+     }
+    ]
+   },
+   {
+    "id": "FN-02",
+    "feature": "Payments and the cashflow pages (FEAT-088, FEAT-095, FEAT-098)",
+    "assets": [
+     "the saved payments: month, amount, TDS, principal, exit and its reason",
+     "the sums and states that are worked out from them"
+    ],
+    "doors": [
+     "GET /bonds/{bondId}/payments (getPayments)",
+     "POST /bonds/{bondId}/payments (createPayment)",
+     "GET /portfolio/cashflow (getCashflowMatrix)",
+     "GET /bonds/{bondId}/detail (getBondDetail)",
+     "GET /bonds (getBonds)",
+     "POST /bonds/{bondId}/refresh (refreshBondFacts)"
+    ],
+    "questions": {
+     "spoofing": "the nonce of each start, 401 without it; tests FEAT-098.TC-32, FEAT-088.TC-53",
+     "tampering": "a saved payment never changes: the engine refuses it, and below it the triggers B7, B16 and B17; interest, principal and TDS are worked out by the engine, and parts that differ are refused; tests FEAT-098.TC-24, TC-49, TC-53, TC-62",
+     "repudiation": "each payment has its line in the Change Log in the same commit; tests FEAT-098.TC-19, TC-38",
+     "information_disclosure": "no amount and no name in the log; Hide amounts and the hidden picture in the list of open apps (SEC-03, SEC-12); tests FEAT-098.TC-61, FEAT-088.TC-53",
+     "denial_of_service": "pages with a maximum, and 30 seconds between two Syncs of one bond; with 1,000 bonds a page answers within a second; tests FEAT-088.TC-57, TC-80",
+     "elevation_of_privilege": "one owner, no roles; an unknown bond or one that is not bought answers 404; test FEAT-098.TC-32"
+    },
+    "privacy": "no data of a person; a Sync sends the ISIN and nothing else (P-03, AR-03)",
+    "misuse": [
+     {
+      "case": "a payment is saved that never came, to make a bond look healthy or finished",
+      "answer": "nobody can check it against the bank; the question before the Save says that it cannot be changed, and the Change Log shows when it was saved. A saved payment cannot be taken back (T-17)"
+     },
+     {
+      "case": "two final payments are sent at the same moment, to end a bond twice",
+      "answer": "one is saved, the other one is refused; test FEAT-098.TC-63"
+     },
+     {
+      "case": "a payment after the end of the bond",
+      "answer": "refused with 409 by the engine and by the trigger B17; tests FEAT-098.TC-24, TC-49"
+     }
+    ]
+   },
+   {
+    "id": "FN-03",
+    "feature": "Goals (FEAT-060, FEAT-070)",
+    "assets": [
+     "name, months and monthly amount of a goal",
+     "which bonds are linked to it, and what they brought"
+    ],
+    "doors": [
+     "GET /goals (getGoals)",
+     "POST /goals (createGoal)",
+     "GET /goals/{goalId} (getGoalDetail)",
+     "PATCH /goals/{goalId} (updateGoal)",
+     "POST /goals/{goalId}/archive (archiveGoal)",
+     "POST /goals/{goalId}/restore (restoreGoal)"
+    ],
+    "questions": {
+     "spoofing": "the nonce of each start, 401 without it; tests FEAT-060.TC-35, FEAT-070.TC-23",
+     "tampering": "an older state is refused by its version; state, id and version cannot be sent, because the bodies are closed; tests FEAT-060.TC-22, FEAT-070.TC-32",
+     "repudiation": "open: a goal has no line in the Change Log, only the time of its last change. The question stands in docs/reviews/portfolio-goals/proposals.json, part 2; the recommendation is no line, because a goal moves no money",
+     "information_disclosure": "no name and no amount in the log; test FEAT-060.TC-35",
+     "denial_of_service": "a body of at most 64 KiB, pages with a maximum, a goal of at most 61 years; the door asks no website",
+     "elevation_of_privilege": "one owner, no roles; an unknown goal answers 404; test FEAT-070.TC-23"
+    },
+    "privacy": "a name of a goal is free text of the owner and can name a person (\"College of ...\"): it stays in bonds.db, is never logged and never goes out",
+    "misuse": [
+     {
+      "case": "somebody with the open phone archives a goal, so that the owner misses it",
+      "answer": "nothing is lost: the goal stays in the list as archived, and Undo brings it back for ten seconds; its bonds do not change; tests FEAT-070.TC-16, TC-28"
+     },
+     {
+      "case": "a bond is linked to a goal that is closed",
+      "answer": "refused with 422; test FEAT-060.TC-48"
+     }
+    ]
+   }
+  ]
+ },
  "accepted_risks": [
   {
    "id": "AR-01",

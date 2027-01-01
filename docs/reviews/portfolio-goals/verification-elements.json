@@ -3,1040 +3,235 @@
  "id": "portfolio-goals-verification-elements",
  "title": "Portfolio and Goals: every part of the contract with its tests",
  "version": "0.1.0",
- "versionStage": "dev.1",
+ "versionStage": "dev.2",
  "versionNote": "first-list",
  "status": "in use",
  "owner": "Claude (records builder)",
  "updatedOn": "2027-01-01",
  "blocks": [
-  {
-   "text": "Made from contracts/openapi.yaml 0.10.0-dev.6 and from a recorder that noted every request and every answer of the engine tests on commit d85a3d581 (5,201 tests, the 21 speed tests left out). apps/backend/tests/watchlist_help.py holds each of these answers against the contract. The 17 operations declare 112 answers besides default; 90 are given by at least one test, 22 by none."
-  },
-  {
-   "heading": "1. Operations",
-   "level": 2
-  },
-  {
-   "columns": [
-    "Operation",
-    "Answers given by a test",
-    "Test of the app"
-   ],
-   "rows": [
-    [
-     "getBonds",
-     "4 of 5",
-     "apps/frontend/test/features/portfolio/feat088_portfolio_store_test.dart"
-    ],
-    [
-     "getBondDetail",
-     "4 of 4",
-     "apps/frontend/test/features/portfolio/feat088_portfolio_store_test.dart"
-    ],
-    [
-     "refreshBondFacts",
-     "6 of 8",
-     "apps/frontend/test/features/portfolio/feat088_portfolio_store_test.dart"
-    ],
-    [
-     "moveBond",
-     "7 of 10",
-     "apps/frontend/test/real_move_test.dart"
-    ],
-    [
-     "getPlannedPayouts",
-     "5 of 6",
-     "apps/frontend/test/real_move_test.dart"
-    ],
-    [
-     "linkGoal",
-     "5 of 9",
-     "apps/frontend/test/real_stores_test.dart"
-    ],
-    [
-     "getPayments",
-     "5 of 5",
-     "apps/frontend/test/features/portfolio/feat088_portfolio_store_test.dart"
-    ],
-    [
-     "createPayment",
-     "8 of 9",
-     "apps/frontend/test/features/portfolio/feat088_portfolio_store_test.dart"
-    ],
-    [
-     "getCashflowMatrix",
-     "4 of 5",
-     "apps/frontend/test/features/portfolio/feat088_portfolio_store_test.dart"
-    ],
-    [
-     "getGoals",
-     "4 of 5",
-     "apps/frontend/test/features/goals/feat060_goals_store_test.dart"
-    ],
-    [
-     "createGoal",
-     "7 of 8",
-     "apps/frontend/test/features/goals/feat060_goals_store_test.dart"
-    ],
-    [
-     "getGoalDetail",
-     "4 of 4",
-     "apps/frontend/test/features/goals/feat060_goals_store_test.dart"
-    ],
-    [
-     "updateGoal",
-     "8 of 10",
-     "apps/frontend/test/features/goals/feat060_goals_store_test.dart"
-    ],
-    [
-     "archiveGoal",
-     "5 of 6",
-     "apps/frontend/test/features/goals/feat060_goals_store_test.dart"
-    ],
-    [
-     "restoreGoal",
-     "4 of 6",
-     "apps/frontend/test/features/goals/feat060_goals_store_test.dart"
-    ],
-    [
-     "getPrefs",
-     "3 of 4",
-     "apps/frontend/test/core/router/amounts_shown_test.dart"
-    ],
-    [
-     "updatePrefs",
-     "7 of 8",
-     "apps/frontend/test/core/router/amounts_shown_test.dart"
-    ]
-   ]
-  },
-  {
-   "text": "moveBond, linkGoal and the view holding of getBonds are served only inside the tests: app.py does not hand the Portfolio to the Watchlist yet (FEAT-033, slice 6)."
-  },
-  {
-   "heading": "2. Every declared answer and one test that gives it",
-   "level": 2
-  },
-  {
-   "columns": [
-    "Operation",
-    "Answer",
-    "Test"
-   ],
-   "rows": [
-    [
-     "getBonds",
-     "200",
-     "apps/backend/tests/test_feat006_alerts.py::test_FEAT006_AC1_TC1_a_lowering_found_later_raises_one_alert"
-    ],
-    [
-     "getBonds",
-     "400",
-     "apps/backend/tests/test_feat022_ledger.py::test_FEAT022_AC2_TC7_a_foreign_cursor_is_refused"
-    ],
-    [
-     "getBonds",
-     "401",
-     "apps/backend/tests/test_feat088_engine.py::test_FEAT088_TC53_no_answer_without_the_nonce"
-    ],
-    [
-     "getBonds",
-     "429",
-     "no test gives it"
-    ],
-    [
-     "getBonds",
-     "500",
-     "apps/backend/tests/test_feat242_kept_facts.py::test_FEAT242_XC32_TC149_only_the_list_uses_the_memory"
-    ],
-    [
-     "getBondDetail",
-     "200",
-     "apps/backend/tests/test_feat033_add_bought.py::test_FEAT033_TC17_the_typed_credit_day_counts"
-    ],
-    [
-     "getBondDetail",
-     "401",
-     "apps/backend/tests/test_feat088_engine.py::test_FEAT088_TC53_no_answer_without_the_nonce"
-    ],
-    [
-     "getBondDetail",
-     "404",
-     "apps/backend/tests/test_feat088_engine.py::test_FEAT088_TC53_a_watched_bond_is_not_in_the_portfolio"
-    ],
-    [
-     "getBondDetail",
-     "500",
-     "apps/backend/tests/test_feat088_engine.py::test_FEAT088_XC1_TC53_a_fault_with_a_very_long_text_stays_one_short_line_of_the_log"
-    ],
-    [
-     "refreshBondFacts",
-     "200",
-     "apps/backend/tests/test_feat114_engine.py::test_FEAT088_TC78_new_facts_of_the_websites_show_at_once"
-    ],
-    [
-     "refreshBondFacts",
-     "401",
-     "apps/backend/tests/test_feat114_engine.py::test_FEAT088_TC84_a_wrong_header_asks_nobody"
-    ],
-    [
-     "refreshBondFacts",
-     "404",
-     "apps/backend/tests/test_feat114_engine.py::test_FEAT088_TC84_only_a_bought_bond"
-    ],
-    [
-     "refreshBondFacts",
-     "409",
-     "no test gives it"
-    ],
-    [
-     "refreshBondFacts",
-     "422",
-     "apps/backend/tests/test_feat114_engine.py::test_FEAT088_TC91_the_key_of_another_request_asks_nobody"
-    ],
-    [
-     "refreshBondFacts",
-     "429",
-     "apps/backend/tests/test_feat114_engine.py::test_FEAT088_TC79_two_taps_at_once_ask_the_websites_once"
-    ],
-    [
-     "refreshBondFacts",
-     "500",
-     "no test gives it"
-    ],
-    [
-     "refreshBondFacts",
-     "502",
-     "apps/backend/tests/test_feat114_engine.py::test_FEAT088_TC81_without_an_answer_the_facts_stay"
-    ],
-    [
-     "moveBond",
-     "200",
-     "apps/backend/tests/test_feat033_held_view.py::test_FEAT033_TC64_both_lists_before_and_after_a_move"
-    ],
-    [
-     "moveBond",
-     "400",
-     "apps/backend/tests/test_feat033_move_bond.py::test_FEAT033_TC51_a_body_without_an_amount"
-    ],
-    [
-     "moveBond",
-     "401",
-     "apps/backend/tests/test_feat033_move_bond.py::test_FEAT033_TC76_a_move_needs_the_nonce_and_a_known_bond"
-    ],
-    [
-     "moveBond",
-     "404",
-     "apps/backend/tests/test_feat033_move_bond.py::test_FEAT033_TC52_only_an_open_goal_gets_the_bond"
-    ],
-    [
-     "moveBond",
-     "409",
-     "apps/backend/tests/test_feat033_move_bond.py::test_FEAT033_TC46_TC47_above_the_maximum_of_one_company"
-    ],
-    [
-     "moveBond",
-     "413",
-     "no test gives it"
-    ],
-    [
-     "moveBond",
-     "415",
-     "no test gives it"
-    ],
-    [
-     "moveBond",
-     "422",
-     "apps/backend/tests/test_feat033_move_bond.py::test_FEAT033_TC48_a_higher_limit_is_refused"
-    ],
-    [
-     "moveBond",
-     "429",
-     "no test gives it"
-    ],
-    [
-     "moveBond",
-     "500",
-     "apps/backend/tests/test_feat033_move_bond.py::test_FEAT033_TC84_a_full_phone_stores_nothing"
-    ],
-    [
-     "getPlannedPayouts",
-     "200",
-     "apps/backend/tests/test_feat030_engine.py::test_FEAT088_TC13_a_bond_that_ended_brings_its_principal"
-    ],
-    [
-     "getPlannedPayouts",
-     "400",
-     "apps/backend/tests/purchaseDate]"
-    ],
-    [
-     "getPlannedPayouts",
-     "401",
-     "apps/backend/tests/test_feat118_every_door.py::test_FEAT118_XC3_TC19_every_built_address_refuses_a_missing_or_wrong_key_before_it_does_anything"
-    ],
-    [
-     "getPlannedPayouts",
-     "404",
-     "apps/backend/tests/test_feat030_engine.py::test_FEAT088_TC88_only_a_bond_of_the_watchlist"
-    ],
-    [
-     "getPlannedPayouts",
-     "422",
-     "apps/backend/tests/purchaseDate]"
-    ],
-    [
-     "getPlannedPayouts",
-     "500",
-     "no test gives it"
-    ],
-    [
-     "linkGoal",
-     "200",
-     "apps/backend/tests/test_feat033_link_goal.py::test_FEAT033_TC22_the_goal_holds_the_bond_with_its_payments"
-    ],
-    [
-     "linkGoal",
-     "400",
-     "no test gives it"
-    ],
-    [
-     "linkGoal",
-     "401",
-     "apps/backend/tests/test_feat033_link_goal.py::test_FEAT033_TC76_a_link_needs_the_nonce_and_a_known_bond"
-    ],
-    [
-     "linkGoal",
-     "404",
-     "apps/backend/tests/test_feat033_link_goal.py::test_FEAT033_TC23_a_link_stays_and_a_watched_bond_gets_none"
-    ],
-    [
-     "linkGoal",
-     "409",
-     "apps/backend/tests/test_feat033_link_goal.py::test_FEAT033_TC23_a_link_stays_and_a_watched_bond_gets_none"
-    ],
-    [
-     "linkGoal",
-     "413",
-     "no test gives it"
-    ],
-    [
-     "linkGoal",
-     "415",
-     "no test gives it"
-    ],
-    [
-     "linkGoal",
-     "422",
-     "apps/backend/tests/test_feat033_link_goal.py::test_FEAT033_TC24_only_an_open_goal_gets_the_bond"
-    ],
-    [
-     "linkGoal",
-     "500",
-     "no test gives it"
-    ],
-    [
-     "getPayments",
-     "200",
-     "apps/backend/tests/test_feat033_move_bond.py::test_FEAT033_TC37_an_old_payout_has_its_parts_its_day_and_its_note"
-    ],
-    [
-     "getPayments",
-     "400",
-     "apps/backend/tests/test_feat088_engine.py::test_FEAT088_TC66_the_saved_payments_page_by_page"
-    ],
-    [
-     "getPayments",
-     "401",
-     "apps/backend/tests/test_feat098_engine.py::test_FEAT098_TC32_no_payment_without_the_nonce"
-    ],
-    [
-     "getPayments",
-     "404",
-     "apps/backend/tests/test_feat088_engine.py::test_FEAT088_TC66_the_saved_payments_page_by_page"
-    ],
-    [
-     "getPayments",
-     "500",
-     "apps/backend/tests/test_feat088_engine.py::test_FEAT088_XC1_TC53_a_fault_with_a_very_long_text_stays_one_short_line_of_the_log"
-    ],
-    [
-     "createPayment",
-     "201",
-     "apps/backend/tests/test_feat088_engine.py::test_FEAT088_TC62_a_save_beside_the_list_never_gives_a_mix"
-    ],
-    [
-     "createPayment",
-     "400",
-     "apps/backend/tests/test_feat088_engine.py::test_FEAT088_XC1_TC53_a_body_that_cannot_be_read_is_refused_and_changes_nothing"
-    ],
-    [
-     "createPayment",
-     "401",
-     "apps/backend/tests/test_feat098_engine.py::test_FEAT098_TC32_no_payment_without_the_nonce"
-    ],
-    [
-     "createPayment",
-     "404",
-     "apps/backend/tests/test_feat098_engine.py::test_FEAT098_TC32_a_bond_that_is_not_held"
-    ],
-    [
-     "createPayment",
-     "409",
-     "apps/backend/tests/test_feat088_engine.py::test_FEAT088_XC1_TC53_made_sequences_of_create_read_change_and_archive"
-    ],
-    [
-     "createPayment",
-     "413",
-     "apps/backend/tests/test_feat088_engine.py::test_FEAT088_XC1_TC53_a_body_of_64_KiB_is_read_and_one_byte_more_is_not"
-    ],
-    [
-     "createPayment",
-     "415",
-     "no test gives it"
-    ],
-    [
-     "createPayment",
-     "422",
-     "apps/backend/tests/test_feat088_engine.py::test_FEAT088_XC1_TC53_made_sequences_of_create_read_change_and_archive"
-    ],
-    [
-     "createPayment",
-     "500",
-     "apps/backend/tests/test_feat098_engine.py::test_FEAT098_TC38_a_fault_in_the_middle_stores_nothing"
-    ],
-    [
-     "getCashflowMatrix",
-     "200",
-     "apps/backend/tests/test_feat088_engine.py::test_FEAT088_XC1_TC53_a_fault_with_a_very_long_text_stays_one_short_line_of_the_log"
-    ],
-    [
-     "getCashflowMatrix",
-     "400",
-     "apps/backend/tests/test_feat088_engine.py::test_FEAT088_XC1_TC53_an_attack_text_is_only_a_text"
-    ],
-    [
-     "getCashflowMatrix",
-     "401",
-     "apps/backend/tests/test_feat095_engine.py::test_FEAT095_TC13_no_table_without_the_nonce"
-    ],
-    [
-     "getCashflowMatrix",
-     "429",
-     "no test gives it"
-    ],
-    [
-     "getCashflowMatrix",
-     "500",
-     "apps/backend/tests/test_feat088_engine.py::test_FEAT088_XC1_TC53_a_fault_with_a_very_long_text_stays_one_short_line_of_the_log"
-    ],
-    [
-     "getGoals",
-     "200",
-     "apps/backend/tests/test_feat060_goal_list_and_form.py::test_FEAT060_TC16_two_old_goals_that_differ_in_capital_letters_can_be_changed"
-    ],
-    [
-     "getGoals",
-     "400",
-     "apps/backend/tests/test_feat060_goal_list_and_form.py::test_FEAT060_TC1_the_list_comes_in_pages"
-    ],
-    [
-     "getGoals",
-     "401",
-     "apps/backend/tests/test_feat060_goal_list_and_form.py::test_FEAT060_TC35_without_the_key_of_the_engine_nothing_is_told"
-    ],
-    [
-     "getGoals",
-     "429",
-     "no test gives it"
-    ],
-    [
-     "getGoals",
-     "500",
-     "apps/backend/tests/test_feat088_engine.py::test_FEAT088_XC1_TC53_a_fault_with_a_very_long_text_stays_one_short_line_of_the_log"
-    ],
-    [
-     "createGoal",
-     "201",
-     "apps/backend/tests/test_feat060_goal_list_and_form.py::test_FEAT060_TC15_one_month_more_and_one_paisa_are_enough"
-    ],
-    [
-     "createGoal",
-     "400",
-     "apps/backend/tests/test_feat060_goal_list_and_form.py::test_FEAT060_TC18_a_wrong_value_is_named_and_nothing_is_stored"
-    ],
-    [
-     "createGoal",
-     "401",
-     "apps/backend/tests/test_feat060_goal_list_and_form.py::test_FEAT060_TC35_without_the_key_of_the_engine_nothing_is_told"
-    ],
-    [
-     "createGoal",
-     "409",
-     "apps/backend/tests/test_feat060_goal_list_and_form.py::test_FEAT060_TC16_an_archived_goal_counts_too"
-    ],
-    [
-     "createGoal",
-     "413",
-     "apps/backend/tests/test_feat088_engine.py::test_FEAT088_XC1_TC53_a_body_of_64_KiB_is_read_and_one_byte_more_is_not"
-    ],
-    [
-     "createGoal",
-     "415",
-     "no test gives it"
-    ],
-    [
-     "createGoal",
-     "422",
-     "apps/backend/tests/test_feat060_goal_list_and_form.py::test_FEAT060_TC18_a_wrong_value_is_named_and_nothing_is_stored"
-    ],
-    [
-     "createGoal",
-     "500",
-     "apps/backend/tests/test_feat060_goal_list_and_form.py::test_FEAT060_TC39_a_stop_between_two_statements_leaves_nothing"
-    ],
-    [
-     "getGoalDetail",
-     "200",
-     "apps/backend/tests/test_feat033_link_goal.py::test_FEAT033_TC22_the_goal_holds_the_bond_with_its_payments"
-    ],
-    [
-     "getGoalDetail",
-     "401",
-     "apps/backend/tests/test_feat060_goal_list_and_form.py::test_FEAT060_TC35_without_the_key_of_the_engine_nothing_is_told"
-    ],
-    [
-     "getGoalDetail",
-     "404",
-     "apps/backend/tests/test_feat060_goal_list_and_form.py::test_FEAT060_TC35_without_the_key_of_the_engine_nothing_is_told"
-    ],
-    [
-     "getGoalDetail",
-     "500",
-     "apps/backend/tests/test_feat088_engine.py::test_FEAT088_XC1_TC53_a_fault_with_a_very_long_text_stays_one_short_line_of_the_log"
-    ],
-    [
-     "updateGoal",
-     "200",
-     "apps/backend/tests/test_feat060_goal_list_and_form.py::test_FEAT060_TC16_two_old_goals_that_differ_in_capital_letters_can_be_changed"
-    ],
-    [
-     "updateGoal",
-     "400",
-     "apps/backend/tests/test_feat060_goal_list_and_form.py::test_FEAT060_TC18_a_wrong_change_is_named_and_nothing_changes"
-    ],
-    [
-     "updateGoal",
-     "401",
-     "apps/backend/tests/test_feat060_goal_list_and_form.py::test_FEAT060_TC35_without_the_key_of_the_engine_nothing_is_told"
-    ],
-    [
-     "updateGoal",
-     "404",
-     "apps/backend/tests/test_feat060_goal_list_and_form.py::test_FEAT060_TC35_without_the_key_of_the_engine_nothing_is_told"
-    ],
-    [
-     "updateGoal",
-     "409",
-     "apps/backend/tests/test_feat060_goal_list_and_form.py::test_FEAT060_TC16_two_old_goals_that_differ_in_capital_letters_can_be_changed"
-    ],
-    [
-     "updateGoal",
-     "412",
-     "apps/backend/tests/test_feat060_goal_list_and_form.py::test_FEAT060_TC22_a_change_on_an_older_state_is_refused"
-    ],
-    [
-     "updateGoal",
-     "413",
-     "apps/backend/tests/test_feat088_engine.py::test_FEAT088_XC1_TC53_a_body_of_64_KiB_is_read_and_one_byte_more_is_not"
-    ],
-    [
-     "updateGoal",
-     "415",
-     "no test gives it"
-    ],
-    [
-     "updateGoal",
-     "422",
-     "apps/backend/tests/test_feat060_goal_list_and_form.py::test_FEAT060_TC18_a_wrong_change_is_named_and_nothing_changes"
-    ],
-    [
-     "updateGoal",
-     "500",
-     "no test gives it"
-    ],
-    [
-     "archiveGoal",
-     "200",
-     "apps/backend/tests/test_feat070_goal_page.py::test_FEAT070_TC16_archive_and_undo"
-    ],
-    [
-     "archiveGoal",
-     "401",
-     "apps/backend/tests/test_feat070_goal_page.py::test_FEAT070_TC23_without_the_key_or_for_an_unknown_goal_nothing_changes"
-    ],
-    [
-     "archiveGoal",
-     "404",
-     "apps/backend/tests/test_feat070_goal_page.py::test_FEAT070_TC23_without_the_key_or_for_an_unknown_goal_nothing_changes"
-    ],
-    [
-     "archiveGoal",
-     "409",
-     "no test gives it"
-    ],
-    [
-     "archiveGoal",
-     "422",
-     "apps/backend/tests/test_feat070_goal_page.py::test_FEAT070_TC27_one_tap_archives_once_and_its_key_is_for_this_goal_alone"
-    ],
-    [
-     "archiveGoal",
-     "500",
-     "apps/backend/tests/test_feat070_goal_page.py::test_FEAT070_TC27_a_stop_during_the_write_leaves_the_goal_open"
-    ],
-    [
-     "restoreGoal",
-     "200",
-     "apps/backend/tests/test_feat070_goal_page.py::test_FEAT070_TC16_archive_and_undo"
-    ],
-    [
-     "restoreGoal",
-     "401",
-     "apps/backend/tests/test_feat070_goal_page.py::test_FEAT070_TC23_without_the_key_or_for_an_unknown_goal_nothing_changes"
-    ],
-    [
-     "restoreGoal",
-     "404",
-     "apps/backend/tests/test_feat070_goal_page.py::test_FEAT070_TC23_without_the_key_or_for_an_unknown_goal_nothing_changes"
-    ],
-    [
-     "restoreGoal",
-     "409",
-     "no test gives it"
-    ],
-    [
-     "restoreGoal",
-     "422",
-     "apps/backend/tests/test_feat242_generated_requests.py::test_FEAT242_XC25_TC109_the_answer_is_one_of_the_contract"
-    ],
-    [
-     "restoreGoal",
-     "500",
-     "no test gives it"
-    ],
-    [
-     "getPrefs",
-     "200",
-     "apps/backend/tests/test_feat088_engine.py::test_FEAT088_XC1_TC53_a_fault_with_a_very_long_text_stays_one_short_line_of_the_log"
-    ],
-    [
-     "getPrefs",
-     "401",
-     "apps/backend/tests/test_feat088_eye.py::test_FEAT088_TC60_without_the_key_of_the_engine_nothing_is_told"
-    ],
-    [
-     "getPrefs",
-     "429",
-     "no test gives it"
-    ],
-    [
-     "getPrefs",
-     "500",
-     "apps/backend/tests/test_feat088_engine.py::test_FEAT088_XC1_TC53_a_fault_with_a_very_long_text_stays_one_short_line_of_the_log"
-    ],
-    [
-     "updatePrefs",
-     "200",
-     "apps/backend/tests/test_feat088_engine.py::test_FEAT088_XC1_TC53_a_body_of_64_KiB_is_read_and_one_byte_more_is_not"
-    ],
-    [
-     "updatePrefs",
-     "400",
-     "apps/backend/tests/test_feat088_engine.py::test_FEAT088_XC1_TC53_a_body_that_cannot_be_read_is_refused_and_changes_nothing"
-    ],
-    [
-     "updatePrefs",
-     "401",
-     "apps/backend/tests/test_feat088_eye.py::test_FEAT088_TC60_without_the_key_of_the_engine_nothing_is_told"
-    ],
-    [
-     "updatePrefs",
-     "412",
-     "apps/backend/tests/test_feat088_eye.py::test_FEAT088_TC60_a_change_on_an_older_state_is_refused"
-    ],
-    [
-     "updatePrefs",
-     "413",
-     "apps/backend/tests/test_feat088_engine.py::test_FEAT088_XC1_TC53_a_body_of_64_KiB_is_read_and_one_byte_more_is_not"
-    ],
-    [
-     "updatePrefs",
-     "415",
-     "no test gives it"
-    ],
-    [
-     "updatePrefs",
-     "422",
-     "apps/backend/tests/test_feat088_eye.py::test_FEAT088_TC60_another_setting_is_refused_with_its_name"
-    ],
-    [
-     "updatePrefs",
-     "500",
-     "apps/backend/tests/test_feat088_eye.py::test_FEAT088_TC60_a_full_phone_changes_nothing"
-    ]
-   ]
-  },
-  {
-   "heading": "3. Answers that no test gives",
-   "level": 2
-  },
-  {
-   "columns": [
-    "Answer",
-    "Operations",
-    "What is known"
-   ],
-   "rows": [
-    [
-     "400",
-     "linkGoal",
-     "a wrong body; seen at moveBond"
-    ],
-    [
-     "409",
-     "refreshBondFacts, archiveGoal, restoreGoal",
-     "the same key with another use; seen at other operations"
-    ],
-    [
-     "413",
-     "moveBond, linkGoal",
-     "the shared reader of bodies refuses it; seen at other operations"
-    ],
-    [
-     "415",
-     "moveBond, linkGoal, createPayment, createGoal, updateGoal, updatePrefs",
-     "the shared reader of bodies refuses it; not asked here"
-    ],
-    [
-     "429",
-     "getBonds, moveBond, getCashflowMatrix, getGoals, getPrefs",
-     "the limit is declared, but this operation has no limit in the engine"
-    ],
-    [
-     "500",
-     "refreshBondFacts, getPlannedPayouts, linkGoal, updateGoal, restoreGoal",
-     "the shared answer to a fault; seen at other operations"
-    ]
-   ]
-  },
-  {
-   "text": "Found beside them: a wrong header is answered with 400 at refreshBondFacts, archiveGoal and restoreGoal, and an Accept header without JSON with 406 at most operations. The contract covers both only by its answer default."
-  },
-  {
-   "heading": "4. Shared parts of the contract",
-   "level": 2
-  },
-  {
-   "text": "Each part is tested through the operations that use it; the answers of these operations are held against it."
-  },
-  {
-   "columns": [
-    "Part",
-    "Operations"
-   ],
-   "rows": [
-    [
-     "contracts/openapi.yaml /components/parameters/CursorParam",
-     "getBonds, getGoals, getPayments"
-    ],
-    [
-     "contracts/openapi.yaml /components/responses/BadRequest",
-     "getBonds, getCashflowMatrix, getGoals, getPayments, getPlannedPayouts, linkGoal"
-    ],
-    [
-     "contracts/openapi.yaml /components/responses/Conflict",
-     "createGoal, updateGoal"
-    ],
-    [
-     "contracts/openapi.yaml /components/responses/PayloadTooLarge",
-     "createGoal, createPayment, linkGoal, moveBond, updateGoal, updatePrefs"
-    ],
-    [
-     "contracts/openapi.yaml /components/responses/PreconditionFailed",
-     "updateGoal, updatePrefs"
-    ],
-    [
-     "contracts/openapi.yaml /components/responses/RateLimited",
-     "getCashflowMatrix, getGoals, getPrefs"
-    ],
-    [
-     "contracts/openapi.yaml /components/responses/UnexpectedProblem",
-     "all 17"
-    ],
-    [
-     "contracts/openapi.yaml /components/responses/Unprocessable",
-     "createGoal, createPayment, getPlannedPayouts, moveBond, updateGoal, updatePrefs"
-    ],
-    [
-     "contracts/openapi.yaml /components/responses/UnsupportedMediaType",
-     "createGoal, createPayment, linkGoal, moveBond, updateGoal, updatePrefs"
-    ],
-    [
-     "contracts/openapi.yaml /components/responses/UpstreamFailed",
-     "refreshBondFacts"
-    ],
-    [
-     "contracts/schemas/bond-detail.json",
-     "getBondDetail"
-    ],
-    [
-     "contracts/schemas/bond-master.json",
-     "getBondDetail"
-    ],
-    [
-     "contracts/schemas/bond.json",
-     "getBondDetail, getBonds, linkGoal, moveBond"
-    ],
-    [
-     "contracts/schemas/goal-detail.json",
-     "getGoalDetail"
-    ],
-    [
-     "contracts/schemas/goal.json",
-     "archiveGoal, createGoal, getGoalDetail, getGoals, restoreGoal, updateGoal"
-    ],
-    [
-     "contracts/schemas/own-values.json",
-     "getBondDetail, getBonds, linkGoal, moveBond"
-    ],
-    [
-     "contracts/schemas/payment.json",
-     "createPayment, getPayments"
-    ],
-    [
-     "contracts/schemas/payout-plan.json",
-     "getBondDetail, getBonds, linkGoal, moveBond"
-    ],
-    [
-     "contracts/schemas/planned-payouts.json",
-     "getPlannedPayouts"
-    ],
-    [
-     "contracts/schemas/portfolio-matrix.json",
-     "getCashflowMatrix"
-    ],
-    [
-     "contracts/schemas/prefs.json",
-     "getPrefs, updatePrefs"
-    ],
-    [
-     "contracts/schemas/problem.json",
-     "all 17"
-    ],
-    [
-     "contracts/schemas/sync-result.json",
-     "refreshBondFacts"
-    ],
-    [
-     "contracts/shared-conventions.json /$defs/BondAmount",
-     "getBondDetail, getBonds, linkGoal, moveBond"
-    ],
-    [
-     "contracts/shared-conventions.json /$defs/BondStatus",
-     "getBondDetail, getBonds, getCashflowMatrix, linkGoal, moveBond"
-    ],
-    [
-     "contracts/shared-conventions.json /$defs/Cursor",
-     "getBonds, getGoals, getPayments"
-    ],
-    [
-     "contracts/shared-conventions.json /$defs/CursorQuery",
-     "getBonds, getGoals, getPayments"
-    ],
-    [
-     "contracts/shared-conventions.json /$defs/DangerReason",
-     "getBondDetail, getBonds, linkGoal, moveBond"
-    ],
-    [
-     "contracts/shared-conventions.json /$defs/DateTimeUtc",
-     "archiveGoal, createGoal, createPayment, getBondDetail, getBonds, getGoalDetail, getGoals, getPayments, getPrefs, linkGoal, moveBond, refreshBondFacts, restoreGoal, updateGoal, updatePrefs"
-    ],
-    [
-     "contracts/shared-conventions.json /$defs/DateUtc",
-     "all 17"
-    ],
-    [
-     "contracts/shared-conventions.json /$defs/ErrorCode",
-     "all 17"
-    ],
-    [
-     "contracts/shared-conventions.json /$defs/ExitReasonChip",
-     "createPayment, getPayments"
-    ],
-    [
-     "contracts/shared-conventions.json /$defs/GoalHealth",
-     "archiveGoal, createGoal, getBondDetail, getGoalDetail, getGoals, restoreGoal, updateGoal"
-    ],
-    [
-     "contracts/shared-conventions.json /$defs/GoalStatus",
-     "archiveGoal, createGoal, getBondDetail, getGoalDetail, getGoals, restoreGoal, updateGoal"
-    ],
-    [
-     "contracts/shared-conventions.json /$defs/IdempotencyKey",
-     "archiveGoal, createGoal, createPayment, linkGoal, moveBond, refreshBondFacts, restoreGoal, updateGoal, updatePrefs"
-    ],
-    [
-     "contracts/shared-conventions.json /$defs/Isin",
-     "all 17"
-    ],
-    [
-     "contracts/shared-conventions.json /$defs/IssuerType",
-     "getBondDetail, getBonds, linkGoal, moveBond"
-    ],
-    [
-     "contracts/shared-conventions.json /$defs/LiquidityGrade",
-     "getBondDetail, getBonds, linkGoal, moveBond"
-    ],
-    [
-     "contracts/shared-conventions.json /$defs/ListingStatus",
-     "getBondDetail, getBonds, linkGoal, moveBond"
-    ],
-    [
-     "contracts/shared-conventions.json /$defs/Money",
-     "archiveGoal, createGoal, createPayment, getBondDetail, getBonds, getCashflowMatrix, getGoalDetail, getGoals, getPayments, getPlannedPayouts, linkGoal, moveBond, restoreGoal, updateGoal"
-    ],
-    [
-     "contracts/shared-conventions.json /$defs/NeededFact",
-     "all 17"
-    ],
-    [
-     "contracts/shared-conventions.json /$defs/PayoutCycle",
-     "getBondDetail, getBonds, linkGoal, moveBond"
-    ],
-    [
-     "contracts/shared-conventions.json /$defs/PayoutState",
-     "getBondDetail"
-    ],
-    [
-     "contracts/shared-conventions.json /$defs/PayoutType",
-     "createPayment, getPayments, moveBond"
-    ],
-    [
-     "contracts/shared-conventions.json /$defs/Problem",
-     "all 17"
-    ],
-    [
-     "contracts/shared-conventions.json /$defs/RatingAgency",
-     "all 17"
-    ],
-    [
-     "contracts/shared-conventions.json /$defs/RemarksChip",
-     "createPayment, getPayments"
-    ],
-    [
-     "contracts/shared-conventions.json /$defs/RiskLevel",
-     "all 17"
-    ],
-    [
-     "contracts/shared-conventions.json /$defs/SyncState",
-     "refreshBondFacts"
-    ],
-    [
-     "contracts/shared-conventions.json /$defs/WatchSort",
-     "getBonds"
-    ],
-    [
-     "contracts/shared-conventions.json /$defs/WatchState",
-     "getBondDetail, getBonds, linkGoal, moveBond"
-    ]
-   ]
-  },
-  {
-   "heading": "5. Tables",
-   "level": 2
-  },
-  {
-   "columns": [
-    "Table",
-    "Test"
-   ],
-   "rows": [
-    [
-     "holding",
-     "apps/backend/tests/test_feat033_stores.py"
-    ],
-    [
-     "monthly_payment",
-     "apps/backend/tests/test_feat033_version_8.py"
-    ],
-    [
-     "goal",
-     "apps/backend/tests/test_feat060_goal_list_and_form.py"
-    ],
-    [
-     "bond_position",
-     "apps/backend/tests/test_feat033_move_bond.py"
-    ],
-    [
-     "watchlist_entry",
-     "apps/backend/tests/test_feat033_move_bond.py"
-    ],
-    [
-     "change_log",
-     "apps/backend/tests/test_feat033_move_bond.py"
-    ]
-   ]
-  },
-  {
-   "heading": "6. Parts of the pages",
-   "level": 2
-  },
-  {
-   "columns": [
-    "Part",
-    "Test"
-   ],
-   "rows": [
-    [
-     "Holdings, its search and its chips",
-     "apps/frontend/test/features/portfolio/feat089_holdings_test.dart"
-    ],
-    [
-     "the payment sheet",
-     "apps/frontend/test/features/portfolio/feat106_payment_parts_test.dart"
-    ],
-    [
-     "the goals and the goal form",
-     "apps/frontend/test/features/goals/feat060_goal_pages_test.dart"
-    ],
-    [
-     "the Move form, its question and its old payouts",
-     "apps/frontend/test/features/watchlist/feat033_move_form_test.dart"
-    ],
-    [
-     "the copy sign",
-     "apps/frontend/test/core/widgets/feat033_copy_tag_test.dart"
-    ]
-   ]
-  },
-  {
-   "heading": "7. Calls to websites",
-   "level": 2
-  },
-  {
-   "columns": [
-    "Call",
-    "Test"
-   ],
-   "rows": [
-    [
-     "Sync this bond, refreshBondFacts",
-     "apps/backend/tests/test_feat114_engine.py"
-    ]
-   ]
-  },
-  {
-   "text": "Messages, queues and webhooks: none."
-  }
+  {"text": "Made from contracts/openapi.yaml 0.10.0-dev.6 and from a recorder that noted every request and every answer of the engine tests on commit d85a3d581 (5,201 tests, the 21 speed tests left out). apps/backend/tests/watchlist_help.py holds each of these answers against the contract. The 17 operations declare 112 answers besides default; 90 are given by at least one test, 22 by none."},
+  {"heading": "1. Operations", "level": 2},
+  {"columns": ["Operation", "Answers given by a test", "Test of the app"], "rows": [
+   ["getBonds", "4 of 5", "apps/frontend/test/features/portfolio/feat088_portfolio_store_test.dart"],
+   ["getBondDetail", "4 of 4", "apps/frontend/test/features/portfolio/feat088_portfolio_store_test.dart"],
+   ["refreshBondFacts", "6 of 8", "apps/frontend/test/features/portfolio/feat088_portfolio_store_test.dart"],
+   ["moveBond", "7 of 10", "apps/frontend/test/real_move_test.dart"],
+   ["getPlannedPayouts", "5 of 6", "apps/frontend/test/real_move_test.dart"],
+   ["linkGoal", "5 of 9", "apps/frontend/test/real_stores_test.dart"],
+   ["getPayments", "5 of 5", "apps/frontend/test/features/portfolio/feat088_portfolio_store_test.dart"],
+   ["createPayment", "8 of 9", "apps/frontend/test/features/portfolio/feat088_portfolio_store_test.dart"],
+   ["getCashflowMatrix", "4 of 5", "apps/frontend/test/features/portfolio/feat088_portfolio_store_test.dart"],
+   ["getGoals", "4 of 5", "apps/frontend/test/features/goals/feat060_goals_store_test.dart"],
+   ["createGoal", "7 of 8", "apps/frontend/test/features/goals/feat060_goals_store_test.dart"],
+   ["getGoalDetail", "4 of 4", "apps/frontend/test/features/goals/feat060_goals_store_test.dart"],
+   ["updateGoal", "8 of 10", "apps/frontend/test/features/goals/feat060_goals_store_test.dart"],
+   ["archiveGoal", "5 of 6", "apps/frontend/test/features/goals/feat060_goals_store_test.dart"],
+   ["restoreGoal", "4 of 6", "apps/frontend/test/features/goals/feat060_goals_store_test.dart"],
+   ["getPrefs", "3 of 4", "apps/frontend/test/core/router/amounts_shown_test.dart"],
+   ["updatePrefs", "7 of 8", "apps/frontend/test/core/router/amounts_shown_test.dart"]
+  ]},
+  {"text": "moveBond, linkGoal and the view holding of getBonds are served only inside the tests: app.py does not hand the Portfolio to the Watchlist yet (FEAT-033, slice 6)."},
+  {"heading": "2. Every declared answer and one test that gives it", "level": 2},
+  {"columns": ["Operation", "Answer", "Test"], "rows": [
+   ["getBonds", "200", "apps/backend/tests/test_feat006_alerts.py::test_FEAT006_AC1_TC1_a_lowering_found_later_raises_one_alert"],
+   ["getBonds", "400", "apps/backend/tests/test_feat022_ledger.py::test_FEAT022_AC2_TC7_a_foreign_cursor_is_refused"],
+   ["getBonds", "401", "apps/backend/tests/test_feat088_engine.py::test_FEAT088_TC53_no_answer_without_the_nonce"],
+   ["getBonds", "429", "no test gives it"],
+   ["getBonds", "500", "apps/backend/tests/test_feat242_kept_facts.py::test_FEAT242_XC32_TC149_only_the_list_uses_the_memory"],
+   ["getBondDetail", "200", "apps/backend/tests/test_feat033_add_bought.py::test_FEAT033_TC17_the_typed_credit_day_counts"],
+   ["getBondDetail", "401", "apps/backend/tests/test_feat088_engine.py::test_FEAT088_TC53_no_answer_without_the_nonce"],
+   ["getBondDetail", "404", "apps/backend/tests/test_feat088_engine.py::test_FEAT088_TC53_a_watched_bond_is_not_in_the_portfolio"],
+   ["getBondDetail", "500", "apps/backend/tests/test_feat088_engine.py::test_FEAT088_XC1_TC53_a_fault_with_a_very_long_text_stays_one_short_line_of_the_log"],
+   ["refreshBondFacts", "200", "apps/backend/tests/test_feat114_engine.py::test_FEAT088_TC78_new_facts_of_the_websites_show_at_once"],
+   ["refreshBondFacts", "401", "apps/backend/tests/test_feat114_engine.py::test_FEAT088_TC84_a_wrong_header_asks_nobody"],
+   ["refreshBondFacts", "404", "apps/backend/tests/test_feat114_engine.py::test_FEAT088_TC84_only_a_bought_bond"],
+   ["refreshBondFacts", "409", "no test gives it"],
+   ["refreshBondFacts", "422", "apps/backend/tests/test_feat114_engine.py::test_FEAT088_TC91_the_key_of_another_request_asks_nobody"],
+   ["refreshBondFacts", "429", "apps/backend/tests/test_feat114_engine.py::test_FEAT088_TC79_two_taps_at_once_ask_the_websites_once"],
+   ["refreshBondFacts", "500", "no test gives it"],
+   ["refreshBondFacts", "502", "apps/backend/tests/test_feat114_engine.py::test_FEAT088_TC81_without_an_answer_the_facts_stay"],
+   ["moveBond", "200", "apps/backend/tests/test_feat033_held_view.py::test_FEAT033_TC64_both_lists_before_and_after_a_move"],
+   ["moveBond", "400", "apps/backend/tests/test_feat033_move_bond.py::test_FEAT033_TC51_a_body_without_an_amount"],
+   ["moveBond", "401", "apps/backend/tests/test_feat033_move_bond.py::test_FEAT033_TC76_a_move_needs_the_nonce_and_a_known_bond"],
+   ["moveBond", "404", "apps/backend/tests/test_feat033_move_bond.py::test_FEAT033_TC52_only_an_open_goal_gets_the_bond"],
+   ["moveBond", "409", "apps/backend/tests/test_feat033_move_bond.py::test_FEAT033_TC46_TC47_above_the_maximum_of_one_company"],
+   ["moveBond", "413", "no test gives it"],
+   ["moveBond", "415", "no test gives it"],
+   ["moveBond", "422", "apps/backend/tests/test_feat033_move_bond.py::test_FEAT033_TC48_a_higher_limit_is_refused"],
+   ["moveBond", "429", "no test gives it"],
+   ["moveBond", "500", "apps/backend/tests/test_feat033_move_bond.py::test_FEAT033_TC84_a_full_phone_stores_nothing"],
+   ["getPlannedPayouts", "200", "apps/backend/tests/test_feat030_engine.py::test_FEAT088_TC13_a_bond_that_ended_brings_its_principal"],
+   ["getPlannedPayouts", "400", "apps/backend/tests/purchaseDate]"],
+   ["getPlannedPayouts", "401", "apps/backend/tests/test_feat118_every_door.py::test_FEAT118_XC3_TC19_every_built_address_refuses_a_missing_or_wrong_key_before_it_does_anything"],
+   ["getPlannedPayouts", "404", "apps/backend/tests/test_feat030_engine.py::test_FEAT088_TC88_only_a_bond_of_the_watchlist"],
+   ["getPlannedPayouts", "422", "apps/backend/tests/purchaseDate]"],
+   ["getPlannedPayouts", "500", "no test gives it"],
+   ["linkGoal", "200", "apps/backend/tests/test_feat033_link_goal.py::test_FEAT033_TC22_the_goal_holds_the_bond_with_its_payments"],
+   ["linkGoal", "400", "no test gives it"],
+   ["linkGoal", "401", "apps/backend/tests/test_feat033_link_goal.py::test_FEAT033_TC76_a_link_needs_the_nonce_and_a_known_bond"],
+   ["linkGoal", "404", "apps/backend/tests/test_feat033_link_goal.py::test_FEAT033_TC23_a_link_stays_and_a_watched_bond_gets_none"],
+   ["linkGoal", "409", "apps/backend/tests/test_feat033_link_goal.py::test_FEAT033_TC23_a_link_stays_and_a_watched_bond_gets_none"],
+   ["linkGoal", "413", "no test gives it"],
+   ["linkGoal", "415", "no test gives it"],
+   ["linkGoal", "422", "apps/backend/tests/test_feat033_link_goal.py::test_FEAT033_TC24_only_an_open_goal_gets_the_bond"],
+   ["linkGoal", "500", "no test gives it"],
+   ["getPayments", "200", "apps/backend/tests/test_feat033_move_bond.py::test_FEAT033_TC37_an_old_payout_has_its_parts_its_day_and_its_note"],
+   ["getPayments", "400", "apps/backend/tests/test_feat088_engine.py::test_FEAT088_TC66_the_saved_payments_page_by_page"],
+   ["getPayments", "401", "apps/backend/tests/test_feat098_engine.py::test_FEAT098_TC32_no_payment_without_the_nonce"],
+   ["getPayments", "404", "apps/backend/tests/test_feat088_engine.py::test_FEAT088_TC66_the_saved_payments_page_by_page"],
+   ["getPayments", "500", "apps/backend/tests/test_feat088_engine.py::test_FEAT088_XC1_TC53_a_fault_with_a_very_long_text_stays_one_short_line_of_the_log"],
+   ["createPayment", "201", "apps/backend/tests/test_feat088_engine.py::test_FEAT088_TC62_a_save_beside_the_list_never_gives_a_mix"],
+   ["createPayment", "400", "apps/backend/tests/test_feat088_engine.py::test_FEAT088_XC1_TC53_a_body_that_cannot_be_read_is_refused_and_changes_nothing"],
+   ["createPayment", "401", "apps/backend/tests/test_feat098_engine.py::test_FEAT098_TC32_no_payment_without_the_nonce"],
+   ["createPayment", "404", "apps/backend/tests/test_feat098_engine.py::test_FEAT098_TC32_a_bond_that_is_not_held"],
+   ["createPayment", "409", "apps/backend/tests/test_feat088_engine.py::test_FEAT088_XC1_TC53_made_sequences_of_create_read_change_and_archive"],
+   ["createPayment", "413", "apps/backend/tests/test_feat088_engine.py::test_FEAT088_XC1_TC53_a_body_of_64_KiB_is_read_and_one_byte_more_is_not"],
+   ["createPayment", "415", "no test gives it"],
+   ["createPayment", "422", "apps/backend/tests/test_feat088_engine.py::test_FEAT088_XC1_TC53_made_sequences_of_create_read_change_and_archive"],
+   ["createPayment", "500", "apps/backend/tests/test_feat098_engine.py::test_FEAT098_TC38_a_fault_in_the_middle_stores_nothing"],
+   ["getCashflowMatrix", "200", "apps/backend/tests/test_feat088_engine.py::test_FEAT088_XC1_TC53_a_fault_with_a_very_long_text_stays_one_short_line_of_the_log"],
+   ["getCashflowMatrix", "400", "apps/backend/tests/test_feat088_engine.py::test_FEAT088_XC1_TC53_an_attack_text_is_only_a_text"],
+   ["getCashflowMatrix", "401", "apps/backend/tests/test_feat095_engine.py::test_FEAT095_TC13_no_table_without_the_nonce"],
+   ["getCashflowMatrix", "429", "no test gives it"],
+   ["getCashflowMatrix", "500", "apps/backend/tests/test_feat088_engine.py::test_FEAT088_XC1_TC53_a_fault_with_a_very_long_text_stays_one_short_line_of_the_log"],
+   ["getGoals", "200", "apps/backend/tests/test_feat060_goal_list_and_form.py::test_FEAT060_TC16_two_old_goals_that_differ_in_capital_letters_can_be_changed"],
+   ["getGoals", "400", "apps/backend/tests/test_feat060_goal_list_and_form.py::test_FEAT060_TC1_the_list_comes_in_pages"],
+   ["getGoals", "401", "apps/backend/tests/test_feat060_goal_list_and_form.py::test_FEAT060_TC35_without_the_key_of_the_engine_nothing_is_told"],
+   ["getGoals", "429", "no test gives it"],
+   ["getGoals", "500", "apps/backend/tests/test_feat088_engine.py::test_FEAT088_XC1_TC53_a_fault_with_a_very_long_text_stays_one_short_line_of_the_log"],
+   ["createGoal", "201", "apps/backend/tests/test_feat060_goal_list_and_form.py::test_FEAT060_TC15_one_month_more_and_one_paisa_are_enough"],
+   ["createGoal", "400", "apps/backend/tests/test_feat060_goal_list_and_form.py::test_FEAT060_TC18_a_wrong_value_is_named_and_nothing_is_stored"],
+   ["createGoal", "401", "apps/backend/tests/test_feat060_goal_list_and_form.py::test_FEAT060_TC35_without_the_key_of_the_engine_nothing_is_told"],
+   ["createGoal", "409", "apps/backend/tests/test_feat060_goal_list_and_form.py::test_FEAT060_TC16_an_archived_goal_counts_too"],
+   ["createGoal", "413", "apps/backend/tests/test_feat088_engine.py::test_FEAT088_XC1_TC53_a_body_of_64_KiB_is_read_and_one_byte_more_is_not"],
+   ["createGoal", "415", "no test gives it"],
+   ["createGoal", "422", "apps/backend/tests/test_feat060_goal_list_and_form.py::test_FEAT060_TC18_a_wrong_value_is_named_and_nothing_is_stored"],
+   ["createGoal", "500", "apps/backend/tests/test_feat060_goal_list_and_form.py::test_FEAT060_TC39_a_stop_between_two_statements_leaves_nothing"],
+   ["getGoalDetail", "200", "apps/backend/tests/test_feat033_link_goal.py::test_FEAT033_TC22_the_goal_holds_the_bond_with_its_payments"],
+   ["getGoalDetail", "401", "apps/backend/tests/test_feat060_goal_list_and_form.py::test_FEAT060_TC35_without_the_key_of_the_engine_nothing_is_told"],
+   ["getGoalDetail", "404", "apps/backend/tests/test_feat060_goal_list_and_form.py::test_FEAT060_TC35_without_the_key_of_the_engine_nothing_is_told"],
+   ["getGoalDetail", "500", "apps/backend/tests/test_feat088_engine.py::test_FEAT088_XC1_TC53_a_fault_with_a_very_long_text_stays_one_short_line_of_the_log"],
+   ["updateGoal", "200", "apps/backend/tests/test_feat060_goal_list_and_form.py::test_FEAT060_TC16_two_old_goals_that_differ_in_capital_letters_can_be_changed"],
+   ["updateGoal", "400", "apps/backend/tests/test_feat060_goal_list_and_form.py::test_FEAT060_TC18_a_wrong_change_is_named_and_nothing_changes"],
+   ["updateGoal", "401", "apps/backend/tests/test_feat060_goal_list_and_form.py::test_FEAT060_TC35_without_the_key_of_the_engine_nothing_is_told"],
+   ["updateGoal", "404", "apps/backend/tests/test_feat060_goal_list_and_form.py::test_FEAT060_TC35_without_the_key_of_the_engine_nothing_is_told"],
+   ["updateGoal", "409", "apps/backend/tests/test_feat060_goal_list_and_form.py::test_FEAT060_TC16_two_old_goals_that_differ_in_capital_letters_can_be_changed"],
+   ["updateGoal", "412", "apps/backend/tests/test_feat060_goal_list_and_form.py::test_FEAT060_TC22_a_change_on_an_older_state_is_refused"],
+   ["updateGoal", "413", "apps/backend/tests/test_feat088_engine.py::test_FEAT088_XC1_TC53_a_body_of_64_KiB_is_read_and_one_byte_more_is_not"],
+   ["updateGoal", "415", "no test gives it"],
+   ["updateGoal", "422", "apps/backend/tests/test_feat060_goal_list_and_form.py::test_FEAT060_TC18_a_wrong_change_is_named_and_nothing_changes"],
+   ["updateGoal", "500", "no test gives it"],
+   ["archiveGoal", "200", "apps/backend/tests/test_feat070_goal_page.py::test_FEAT070_TC16_archive_and_undo"],
+   ["archiveGoal", "401", "apps/backend/tests/test_feat070_goal_page.py::test_FEAT070_TC23_without_the_key_or_for_an_unknown_goal_nothing_changes"],
+   ["archiveGoal", "404", "apps/backend/tests/test_feat070_goal_page.py::test_FEAT070_TC23_without_the_key_or_for_an_unknown_goal_nothing_changes"],
+   ["archiveGoal", "409", "no test gives it"],
+   ["archiveGoal", "422", "apps/backend/tests/test_feat070_goal_page.py::test_FEAT070_TC27_one_tap_archives_once_and_its_key_is_for_this_goal_alone"],
+   ["archiveGoal", "500", "apps/backend/tests/test_feat070_goal_page.py::test_FEAT070_TC27_a_stop_during_the_write_leaves_the_goal_open"],
+   ["restoreGoal", "200", "apps/backend/tests/test_feat070_goal_page.py::test_FEAT070_TC16_archive_and_undo"],
+   ["restoreGoal", "401", "apps/backend/tests/test_feat070_goal_page.py::test_FEAT070_TC23_without_the_key_or_for_an_unknown_goal_nothing_changes"],
+   ["restoreGoal", "404", "apps/backend/tests/test_feat070_goal_page.py::test_FEAT070_TC23_without_the_key_or_for_an_unknown_goal_nothing_changes"],
+   ["restoreGoal", "409", "no test gives it"],
+   ["restoreGoal", "422", "apps/backend/tests/test_feat242_generated_requests.py::test_FEAT242_XC25_TC109_the_answer_is_one_of_the_contract"],
+   ["restoreGoal", "500", "no test gives it"],
+   ["getPrefs", "200", "apps/backend/tests/test_feat088_engine.py::test_FEAT088_XC1_TC53_a_fault_with_a_very_long_text_stays_one_short_line_of_the_log"],
+   ["getPrefs", "401", "apps/backend/tests/test_feat088_eye.py::test_FEAT088_TC60_without_the_key_of_the_engine_nothing_is_told"],
+   ["getPrefs", "429", "no test gives it"],
+   ["getPrefs", "500", "apps/backend/tests/test_feat088_engine.py::test_FEAT088_XC1_TC53_a_fault_with_a_very_long_text_stays_one_short_line_of_the_log"],
+   ["updatePrefs", "200", "apps/backend/tests/test_feat088_engine.py::test_FEAT088_XC1_TC53_a_body_of_64_KiB_is_read_and_one_byte_more_is_not"],
+   ["updatePrefs", "400", "apps/backend/tests/test_feat088_engine.py::test_FEAT088_XC1_TC53_a_body_that_cannot_be_read_is_refused_and_changes_nothing"],
+   ["updatePrefs", "401", "apps/backend/tests/test_feat088_eye.py::test_FEAT088_TC60_without_the_key_of_the_engine_nothing_is_told"],
+   ["updatePrefs", "412", "apps/backend/tests/test_feat088_eye.py::test_FEAT088_TC60_a_change_on_an_older_state_is_refused"],
+   ["updatePrefs", "413", "apps/backend/tests/test_feat088_engine.py::test_FEAT088_XC1_TC53_a_body_of_64_KiB_is_read_and_one_byte_more_is_not"],
+   ["updatePrefs", "415", "no test gives it"],
+   ["updatePrefs", "422", "apps/backend/tests/test_feat088_eye.py::test_FEAT088_TC60_another_setting_is_refused_with_its_name"],
+   ["updatePrefs", "500", "apps/backend/tests/test_feat088_eye.py::test_FEAT088_TC60_a_full_phone_changes_nothing"]
+  ]},
+  {"heading": "3. Answers that no test gives", "level": 2},
+  {"columns": ["Answer", "Operations", "What is known"], "rows": [
+   ["400", "linkGoal", "a wrong body; seen at moveBond"],
+   ["409", "refreshBondFacts, archiveGoal, restoreGoal", "the same key with another use; seen at other operations"],
+   ["413", "moveBond, linkGoal", "the shared reader of bodies refuses it; seen at other operations"],
+   ["415", "moveBond, linkGoal, createPayment, createGoal, updateGoal, updatePrefs", "the shared reader of bodies refuses it; not asked here"],
+   ["429", "getBonds, moveBond, getCashflowMatrix, getGoals, getPrefs", "the limit is declared, but this operation has no limit in the engine"],
+   ["500", "refreshBondFacts, getPlannedPayouts, linkGoal, updateGoal, restoreGoal", "the shared answer to a fault; seen at other operations"]
+  ]},
+  {"text": "Found beside them: a wrong header is answered with 400 at refreshBondFacts, archiveGoal and restoreGoal, and an Accept header without JSON with 406 at most operations. The contract covers both only by its answer default."},
+  {"heading": "4. Shared parts of the contract", "level": 2},
+  {"text": "Each part is tested through the operations that use it; the answers of these operations are held against it."},
+  {"columns": ["Part", "Operations"], "rows": [
+   ["contracts/openapi.yaml /components/parameters/CursorParam", "getBonds, getGoals, getPayments"],
+   ["contracts/openapi.yaml /components/responses/BadRequest", "getBonds, getCashflowMatrix, getGoals, getPayments, getPlannedPayouts, linkGoal"],
+   ["contracts/openapi.yaml /components/responses/Conflict", "createGoal, updateGoal"],
+   ["contracts/openapi.yaml /components/responses/PayloadTooLarge", "createGoal, createPayment, linkGoal, moveBond, updateGoal, updatePrefs"],
+   ["contracts/openapi.yaml /components/responses/PreconditionFailed", "updateGoal, updatePrefs"],
+   ["contracts/openapi.yaml /components/responses/RateLimited", "getCashflowMatrix, getGoals, getPrefs"],
+   ["contracts/openapi.yaml /components/responses/UnexpectedProblem", "all 17"],
+   ["contracts/openapi.yaml /components/responses/Unprocessable", "createGoal, createPayment, getPlannedPayouts, moveBond, updateGoal, updatePrefs"],
+   ["contracts/openapi.yaml /components/responses/UnsupportedMediaType", "createGoal, createPayment, linkGoal, moveBond, updateGoal, updatePrefs"],
+   ["contracts/openapi.yaml /components/responses/UpstreamFailed", "refreshBondFacts"],
+   ["contracts/schemas/bond-detail.json", "getBondDetail"],
+   ["contracts/schemas/bond-master.json", "getBondDetail"],
+   ["contracts/schemas/bond.json", "getBondDetail, getBonds, linkGoal, moveBond"],
+   ["contracts/schemas/goal-detail.json", "getGoalDetail"],
+   ["contracts/schemas/goal.json", "archiveGoal, createGoal, getGoalDetail, getGoals, restoreGoal, updateGoal"],
+   ["contracts/schemas/own-values.json", "getBondDetail, getBonds, linkGoal, moveBond"],
+   ["contracts/schemas/payment.json", "createPayment, getPayments"],
+   ["contracts/schemas/payout-plan.json", "getBondDetail, getBonds, linkGoal, moveBond"],
+   ["contracts/schemas/planned-payouts.json", "getPlannedPayouts"],
+   ["contracts/schemas/portfolio-matrix.json", "getCashflowMatrix"],
+   ["contracts/schemas/prefs.json", "getPrefs, updatePrefs"],
+   ["contracts/schemas/problem.json", "all 17"],
+   ["contracts/schemas/sync-result.json", "refreshBondFacts"],
+   ["contracts/shared-conventions.json /$defs/BondAmount", "getBondDetail, getBonds, linkGoal, moveBond"],
+   ["contracts/shared-conventions.json /$defs/BondStatus", "getBondDetail, getBonds, getCashflowMatrix, linkGoal, moveBond"],
+   ["contracts/shared-conventions.json /$defs/Cursor", "getBonds, getGoals, getPayments"],
+   ["contracts/shared-conventions.json /$defs/CursorQuery", "getBonds, getGoals, getPayments"],
+   ["contracts/shared-conventions.json /$defs/DangerReason", "getBondDetail, getBonds, linkGoal, moveBond"],
+   ["contracts/shared-conventions.json /$defs/DateTimeUtc", "archiveGoal, createGoal, createPayment, getBondDetail, getBonds, getGoalDetail, getGoals, getPayments, getPrefs, linkGoal, moveBond, refreshBondFacts, restoreGoal, updateGoal, updatePrefs"],
+   ["contracts/shared-conventions.json /$defs/DateUtc", "all 17"],
+   ["contracts/shared-conventions.json /$defs/ErrorCode", "all 17"],
+   ["contracts/shared-conventions.json /$defs/ExitReasonChip", "createPayment, getPayments"],
+   ["contracts/shared-conventions.json /$defs/GoalHealth", "archiveGoal, createGoal, getBondDetail, getGoalDetail, getGoals, restoreGoal, updateGoal"],
+   ["contracts/shared-conventions.json /$defs/GoalStatus", "archiveGoal, createGoal, getBondDetail, getGoalDetail, getGoals, restoreGoal, updateGoal"],
+   ["contracts/shared-conventions.json /$defs/IdempotencyKey", "archiveGoal, createGoal, createPayment, linkGoal, moveBond, refreshBondFacts, restoreGoal, updateGoal, updatePrefs"],
+   ["contracts/shared-conventions.json /$defs/Isin", "all 17"],
+   ["contracts/shared-conventions.json /$defs/IssuerType", "getBondDetail, getBonds, linkGoal, moveBond"],
+   ["contracts/shared-conventions.json /$defs/LiquidityGrade", "getBondDetail, getBonds, linkGoal, moveBond"],
+   ["contracts/shared-conventions.json /$defs/ListingStatus", "getBondDetail, getBonds, linkGoal, moveBond"],
+   ["contracts/shared-conventions.json /$defs/Money", "archiveGoal, createGoal, createPayment, getBondDetail, getBonds, getCashflowMatrix, getGoalDetail, getGoals, getPayments, getPlannedPayouts, linkGoal, moveBond, restoreGoal, updateGoal"],
+   ["contracts/shared-conventions.json /$defs/NeededFact", "all 17"],
+   ["contracts/shared-conventions.json /$defs/PayoutCycle", "getBondDetail, getBonds, linkGoal, moveBond"],
+   ["contracts/shared-conventions.json /$defs/PayoutState", "getBondDetail"],
+   ["contracts/shared-conventions.json /$defs/PayoutType", "createPayment, getPayments, moveBond"],
+   ["contracts/shared-conventions.json /$defs/Problem", "all 17"],
+   ["contracts/shared-conventions.json /$defs/RatingAgency", "all 17"],
+   ["contracts/shared-conventions.json /$defs/RemarksChip", "createPayment, getPayments"],
+   ["contracts/shared-conventions.json /$defs/RiskLevel", "all 17"],
+   ["contracts/shared-conventions.json /$defs/SyncState", "refreshBondFacts"],
+   ["contracts/shared-conventions.json /$defs/WatchSort", "getBonds"],
+   ["contracts/shared-conventions.json /$defs/WatchState", "getBondDetail, getBonds, linkGoal, moveBond"]
+  ]},
+  {"heading": "5. Tables", "level": 2},
+  {"columns": ["Table", "Test"], "rows": [
+   ["holding", "apps/backend/tests/test_feat033_stores.py"],
+   ["monthly_payment", "apps/backend/tests/test_feat033_version_8.py"],
+   ["goal", "apps/backend/tests/test_feat060_goal_list_and_form.py"],
+   ["bond_position", "apps/backend/tests/test_feat033_move_bond.py"],
+   ["watchlist_entry", "apps/backend/tests/test_feat033_move_bond.py"],
+   ["change_log", "apps/backend/tests/test_feat033_move_bond.py"]
+  ]},
+  {"heading": "6. Parts of the pages", "level": 2},
+  {"columns": ["Part", "Test"], "rows": [
+   ["Holdings, its search and its chips", "apps/frontend/test/features/portfolio/feat089_holdings_test.dart"],
+   ["the payment sheet", "apps/frontend/test/features/portfolio/feat106_payment_parts_test.dart"],
+   ["the goals and the goal form", "apps/frontend/test/features/goals/feat060_goal_pages_test.dart"],
+   ["the Move form, its question and its old payouts", "apps/frontend/test/features/watchlist/feat033_move_form_test.dart"],
+   ["the copy sign", "apps/frontend/test/core/widgets/feat033_copy_tag_test.dart"]
+  ]},
+  {"heading": "7. Calls to websites", "level": 2},
+  {"columns": ["Call", "Test"], "rows": [
+   ["Sync this bond, refreshBondFacts", "apps/backend/tests/test_feat114_engine.py"]
+  ]},
+  {"text": "Messages, queues and webhooks: none."}
  ]
 }

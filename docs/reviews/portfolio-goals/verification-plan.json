@@ -3,286 +3,101 @@
  "id": "portfolio-goals-verification-plan",
  "title": "Portfolio and Goals: the plan of the contract verification",
  "version": "0.1.0",
- "versionStage": "dev.1",
+ "versionStage": "dev.2",
  "versionNote": "first-plan",
  "status": "in use",
  "owner": "Claude (records builder)",
  "updatedOn": "2027-01-01",
  "blocks": [
-  {
-   "text": "One plan for the six features, because they share one contract, one database version and one branch, as FEAT-242 has one plan for the whole Watchlist page. It was **written on 2027-01-01 after the first runs**. The exit values are older than the runs: each one names the document it comes from. Nobody but the writer has read this plan yet; the review by the owner of the contract and by a reader of the app is open."
-  },
-  {
-   "heading": "1. What is checked",
-   "level": 2
-  },
-  {
-   "columns": [
-    "Feature",
-    "What",
-    "Risk class of the spec"
-   ],
-   "rows": [
-    [
-     "FEAT-033",
-     "Move to Portfolio",
-     "High"
-    ],
-    [
-     "FEAT-060",
-     "the list of the goals and the goal form",
-     "Normal"
-    ],
-    [
-     "FEAT-070",
-     "the page of a goal",
-     "Normal"
-    ],
-    [
-     "FEAT-088",
-     "the list and the page of the bought bonds",
-     "Low"
-    ],
-    [
-     "FEAT-095",
-     "Payout Details",
-     "Low"
-    ],
-    [
-     "FEAT-098",
-     "Payment Received",
-     "Normal"
-    ]
-   ]
-  },
-  {
-   "points": [
-    "Contract: contracts/openapi.yaml 0.10.0-dev.6+portfolio-and-goals. In scope are 17 operations: getBonds with the view holding, getBondDetail, refreshBondFacts, getPlannedPayouts, getPayments, createPayment, getCashflowMatrix, getGoals, createGoal, getGoalDetail, updateGoal, archiveGoal, restoreGoal, linkGoal, moveBond, getPrefs and updatePrefs.",
-    "Database: version 8, with the tables holding, monthly_payment, goal, bond_position, watchlist_entry and change_log.",
-    "Layers: controller, service and repository of Portfolio and Goals, and their calls from the Watchlist.",
-    "App: the client, the stores and the pages of Portfolio and Goals, and the Move form.",
-    "Websites: only through Sync this bond, with the reader of the Watchlist."
-   ]
-  },
-  {
-   "text": "Not in scope: messages, queues, webhooks, accounts and roles (the app has none), a staging server (the engine runs inside the app), and the operations of the Watchlist that did not change."
-  },
-  {
-   "heading": "2. Who does what",
-   "level": 2
-  },
-  {
-   "columns": [
-    "Role",
-    "Who"
-   ],
-   "rows": [
-    [
-     "Verification",
-     "Claude, as the builder; an independent reader is open"
-    ],
-    [
-     "Owner of the contract",
-     "the Developer"
-    ],
-    [
-     "User of the contract",
-     "the app of the same repository, apps/frontend"
-    ],
-    [
-     "Yes or no",
-     "the Developer, at Stop 2"
-    ]
-   ]
-  },
-  {
-   "heading": "3. Where and with what",
-   "level": 2
-  },
-  {
-   "columns": [
-    "Place",
-    "What runs there"
-   ],
-   "rows": [
-    [
-     "GitHub Actions, Ubuntu, Python 3.13",
-     "engine tests, app tests, Android build, pictures"
-    ],
-    [
-     "Android 9 (28) and Android 16 (36) emulators on GitHub",
-     "the journeys"
-    ],
-    [
-     "Linux container",
-     "coverage, the list of the answers, the contract checks by hand, the long run, the attack scan, planted mistakes"
-    ],
-    [
-     "The phone of the Developer",
-     "Stop 1 and Stop 2; not run yet"
-    ]
-   ]
-  },
-  {
-   "text": "Data: the ten example bonds of docs/reviews/portfolio-goals/fit-table.json, made-up ISINs and goals, and the saved public answers of the websites. No data of the owner."
-  },
-  {
-   "columns": [
-    "Tool",
-    "Version"
-   ],
-   "rows": [
-    [
-     "pytest",
-     "9.2.0"
-    ],
-    [
-     "Schemathesis with Hypothesis",
-     "4.36.1 with 6.177.1"
-    ],
-    [
-     "Flutter",
-     "3.47.9, revision c197ca5199"
-    ],
-    [
-     "Spectral",
-     "6.17.1"
-    ],
-    [
-     "oasdiff",
-     "1.45.0"
-    ],
-    [
-     "import-linter",
-     "2.16"
-    ],
-    [
-     "mypy",
-     "2.5.0"
-    ],
-    [
-     "coverage",
-     "7.18.0"
-    ]
-   ]
-  },
-  {
-   "heading": "4. How the cases are chosen",
-   "level": 2
-  },
-  {
-   "columns": [
-    "Part",
-    "Ways"
-   ],
-   "rows": [
-    [
-     "Operations",
-     "one case for each class of good and wrong values, the values at each limit, every declared answer, 100 requests made from the contract for each operation"
-    ],
-    [
-     "Payments and goals",
-     "the allowed and the refused changes of a state, two taps at once, a stop in the middle, the same key again"
-    ],
-    [
-     "Money and dates",
-     "the numbers of the engine plan for the ten examples, the last day of a month, a leap year"
-    ],
-    [
-     "Database",
-     "an upgrade from each older version, wrong rows refused by the rule of the table, two saves at once"
-    ],
-    [
-     "Pages",
-     "empty, loading, failed and long content; letters up to 200 %; narrow, wide and turned screens"
-    ]
-   ]
-  },
-  {
-   "heading": "5. The order",
-   "level": 2
-  },
-  {
-   "steps": [
-    "Lint, types, layer rules and the checks of the contract file.",
-    "Engine tests of one part: rules, services, repositories.",
-    "Contract tests: every answer of the engine against contracts/openapi.yaml, and the app client against the same file.",
-    "Generated requests and the attack scan.",
-    "App tests, pictures and the Android build.",
-    "Journeys on two emulators.",
-    "Speed, the long run and the upgrade with many rows.",
-    "The phone, at Stop 1 and Stop 2.",
-    "The report and the yes or no."
-   ]
-  },
-  {
-   "text": "Features that share the contract, in the order they are verified: FEAT-060, FEAT-070, FEAT-088, FEAT-095, FEAT-098, then FEAT-033, whose two operations wait for their wiring."
-  },
-  {
-   "heading": "6. When it is good",
-   "level": 2
-  },
-  {
-   "columns": [
-    "Exit value",
-    "Where it comes from"
-   ],
-   "rows": [
-    [
-     "0 differences between an answer and the contract",
-     "docs/planning/test-plan.json#8.4 Contract tests on both sides"
-    ],
-    [
-     "Every criterion has a test that passes",
-     "docs/planning/test-plan.json#8.2 Every acceptance criterion has a test"
-    ],
-    [
-     "80 % or more of the changed lines tested",
-     "docs/planning/test-plan.json#8.1 Coverage per layer"
-    ],
-    [
-     "No open fault of the weight Critical or Major",
-     "docs/planning/test-plan.json#12.3 Faults"
-    ],
-    [
-     "At least 70 % of the planted mistakes noticed",
-     "docs/planning/test-plan.json#8.5 Test strength"
-    ],
-    [
-     "Every declared answer code is given at least once by a test",
-     "tools/workshop-kit/checklists/06_implementation, Contract Verification, Conformance 2.12"
-    ],
-    [
-     "Every operation within its limit under three times the load of one owner",
-     "docs/planning/test-plan.json#9. Test types beyond functions"
-    ]
-   ]
-  },
-  {
-   "heading": "7. When it runs again",
-   "level": 2
-  },
-  {
-   "points": [
-    "a new version of the contract or of the database",
-    "a new version of a package, a tool, Flutter or Python",
-    "a website that changes its page (only Sync this bond)",
-    "a change of the GitHub workflows or of the Android version",
-    "every pull request, and every release with all of its tests"
-   ]
-  },
-  {
-   "heading": "8. Where the proof lies",
-   "level": 2
-  },
-  {
-   "points": [
-    "docs/reviews/portfolio-goals/verification-elements.json: every part of the contract with its tests",
-    "docs/reviews/portfolio-goals/verification-report.json: what ran and what came out",
-    "docs/reviews/portfolio-goals/verification-defects.json: the faults",
-    "docs/reviews/portfolio-goals/test-results.json: the long run, the attack scan, planted mistakes",
-    "the logs of GitHub, by the numbers of the runs in the report"
-   ]
-  }
+  {"text": "One plan for the six features, because they share one contract, one database version and one branch, as FEAT-242 has one plan for the whole Watchlist page. It was **written on 2027-01-01 after the first runs**. The exit values are older than the runs: each one names the document it comes from. Nobody but the writer has read this plan yet; the review by the owner of the contract and by a reader of the app is open."},
+  {"heading": "1. What is checked", "level": 2},
+  {"columns": ["Feature", "What", "Risk class of the spec"], "rows": [
+   ["FEAT-033", "Move to Portfolio", "High"],
+   ["FEAT-060", "the list of the goals and the goal form", "Normal"],
+   ["FEAT-070", "the page of a goal", "Normal"],
+   ["FEAT-088", "the list and the page of the bought bonds", "Low"],
+   ["FEAT-095", "Payout Details", "Low"],
+   ["FEAT-098", "Payment Received", "Normal"]
+  ]},
+  {"points": [
+   "Contract: contracts/openapi.yaml 0.10.0-dev.6+portfolio-and-goals. In scope are 17 operations: getBonds with the view holding, getBondDetail, refreshBondFacts, getPlannedPayouts, getPayments, createPayment, getCashflowMatrix, getGoals, createGoal, getGoalDetail, updateGoal, archiveGoal, restoreGoal, linkGoal, moveBond, getPrefs and updatePrefs.",
+   "Database: version 8, with the tables holding, monthly_payment, goal, bond_position, watchlist_entry and change_log.",
+   "Layers: controller, service and repository of Portfolio and Goals, and their calls from the Watchlist.",
+   "App: the client, the stores and the pages of Portfolio and Goals, and the Move form.",
+   "Websites: only through Sync this bond, with the reader of the Watchlist."
+  ]},
+  {"text": "Not in scope: messages, queues, webhooks, accounts and roles (the app has none), a staging server (the engine runs inside the app), and the operations of the Watchlist that did not change."},
+  {"heading": "2. Who does what", "level": 2},
+  {"columns": ["Role", "Who"], "rows": [
+   ["Verification", "Claude, as the builder; an independent reader is open"],
+   ["Owner of the contract", "the Developer"],
+   ["User of the contract", "the app of the same repository, apps/frontend"],
+   ["Yes or no", "the Developer, at Stop 2"]
+  ]},
+  {"heading": "3. Where and with what", "level": 2},
+  {"columns": ["Place", "What runs there"], "rows": [
+   ["GitHub Actions, Ubuntu, Python 3.13", "engine tests, app tests, Android build, pictures"],
+   ["Android 9 (28) and Android 16 (36) emulators on GitHub", "the journeys"],
+   ["Linux container", "coverage, the list of the answers, the contract checks by hand, the long run, the attack scan, planted mistakes"],
+   ["The phone of the Developer", "Stop 1 and Stop 2; not run yet"]
+  ]},
+  {"text": "Data: the ten example bonds of docs/reviews/portfolio-goals/fit-table.json, made-up ISINs and goals, and the saved public answers of the websites. No data of the owner."},
+  {"columns": ["Tool", "Version"], "rows": [
+   ["pytest", "9.2.0"],
+   ["Schemathesis with Hypothesis", "4.36.1 with 6.177.1"],
+   ["Flutter", "3.47.9, revision c197ca5199"],
+   ["Spectral", "6.17.1"],
+   ["oasdiff", "1.45.0"],
+   ["import-linter", "2.16"],
+   ["mypy", "2.5.0"],
+   ["coverage", "7.18.0"]
+  ]},
+  {"heading": "4. How the cases are chosen", "level": 2},
+  {"columns": ["Part", "Ways"], "rows": [
+   ["Operations", "one case for each class of good and wrong values, the values at each limit, every declared answer, 100 requests made from the contract for each operation"],
+   ["Payments and goals", "the allowed and the refused changes of a state, two taps at once, a stop in the middle, the same key again"],
+   ["Money and dates", "the numbers of the engine plan for the ten examples, the last day of a month, a leap year"],
+   ["Database", "an upgrade from each older version, wrong rows refused by the rule of the table, two saves at once"],
+   ["Pages", "empty, loading, failed and long content; letters up to 200 %; narrow, wide and turned screens"]
+  ]},
+  {"heading": "5. The order", "level": 2},
+  {"steps": [
+   "Lint, types, layer rules and the checks of the contract file.",
+   "Engine tests of one part: rules, services, repositories.",
+   "Contract tests: every answer of the engine against contracts/openapi.yaml, and the app client against the same file.",
+   "Generated requests and the attack scan.",
+   "App tests, pictures and the Android build.",
+   "Journeys on two emulators.",
+   "Speed, the long run and the upgrade with many rows.",
+   "The phone, at Stop 1 and Stop 2.",
+   "The report and the yes or no."
+  ]},
+  {"text": "Features that share the contract, in the order they are verified: FEAT-060, FEAT-070, FEAT-088, FEAT-095, FEAT-098, then FEAT-033, whose two operations wait for their wiring."},
+  {"heading": "6. When it is good", "level": 2},
+  {"columns": ["Exit value", "Where it comes from"], "rows": [
+   ["0 differences between an answer and the contract", "docs/planning/test-plan.json#8.4 Contract tests on both sides"],
+   ["Every criterion has a test that passes", "docs/planning/test-plan.json#8.2 Every acceptance criterion has a test"],
+   ["80 % or more of the changed lines tested", "docs/planning/test-plan.json#8.1 Coverage per layer"],
+   ["No open fault of the weight Critical or Major", "docs/planning/test-plan.json#12.3 Faults"],
+   ["At least 70 % of the planted mistakes noticed", "docs/planning/test-plan.json#8.5 Test strength"],
+   ["Every declared answer code is given at least once by a test", "tools/workshop-kit/checklists/06_implementation, Contract Verification, Conformance 2.12"],
+   ["Every operation within its limit under three times the load of one owner", "docs/planning/test-plan.json#9. Test types beyond functions"]
+  ]},
+  {"heading": "7. When it runs again", "level": 2},
+  {"points": [
+   "a new version of the contract or of the database",
+   "a new version of a package, a tool, Flutter or Python",
+   "a website that changes its page (only Sync this bond)",
+   "a change of the GitHub workflows or of the Android version",
+   "every pull request, and every release with all of its tests"
+  ]},
+  {"heading": "8. Where the proof lies", "level": 2},
+  {"points": [
+   "docs/reviews/portfolio-goals/verification-elements.json: every part of the contract with its tests",
+   "docs/reviews/portfolio-goals/verification-report.json: what ran and what came out",
+   "docs/reviews/portfolio-goals/verification-defects.json: the faults",
+   "docs/reviews/portfolio-goals/test-results.json: the long run, the attack scan, planted mistakes",
+   "the logs of GitHub, by the numbers of the runs in the report"
+  ]}
  ]
 }

@@ -2,11 +2,12 @@
  "$schema": "tools/records/document.schema.json",
  "id": "db-physical-P3_indexes",
  "title": "P3 — Indexes (db-claude lane)",
- "version": "1.0.0",
- "versionNote": "owner-without-a-false-signature",
+ "version": "1.1.0",
+ "versionStage": "dev.1",
+ "versionNote": "the-open-index-goes-later",
  "status": "in use",
  "owner": "Claude (tech lead)",
- "updatedOn": "2026-12-31",
+ "updatedOn": "2027-01-01",
  "end": "\n\n",
  "blocks": [
   {"heading": "P3 — Indexes (db-claude lane)", "level": 1},
@@ -90,6 +91,15 @@
    "`test_p3_indexes.py` fails the build if a screen query stops using its index.",
    "An index that no Q1–Q12 plan and no rule in `index-list.json` uses is a drop candidate; it is dropped through a new migration version (`v00N/`), never by hand.",
    "On the phone, `PRAGMA optimize` (on close and after the midnight job, P5 §3) keeps `sqlite_stat1` current, so the planner keeps choosing well as the owner's data grows."
+  ], "gap": 0},
+  {"heading": "8. ix_monthly_payment_open after D-01 (FEAT-033, 2027-01-01)", "level": 2},
+  {"text": "**Decision: take it out, with the next database version that changes `monthly_payment`.** Versions 1 to 7 are released and never change; version 8 is not made longer for it, because the index costs nothing while it is empty."},
+  {"points": [
+   "Why it was made: Q3 read the planned, unpaid rows of the coming months. Since D-01 a planned payout is worked out and never stored, so there is no such row (DBC-16).",
+   "No query uses it. The engine reads payments in two statements only: `PAYMENTS` in `apps/backend/src/features/portfolio/repository.py` and `PAID` in `apps/backend/src/features/goals/repository.py`. Both ask for saved rows of given holdings, and SQLite answers both with `uq_monthly_payment_1` (holding_id=?).",
+   "No write fills it. Every INSERT of the engine carries `recorded_at`: `_store` in `portfolio/service.py` for a payment and a Move, `legacy_import.py` for the old app. The index is partial (`recorded_at IS NULL`), so it has 0 entries and a write never touches it.",
+   "Proof at each pull request: `test_FEAT088_TC73_the_reads_of_payments_use_the_key_of_the_holding` in `apps/backend/tests/test_feat033_stores.py`.",
+   "What goes with it then: the test `test_unpaid_months_use_partial_index`, Q3 in `tools/db-physical/p3_workload.py`, and the line of getPayoutSchedule in `tools/be-design/gen_query_index_map.py`, which still asks for open rows."
   ], "gap": 0}
  ]
 }
