@@ -20,13 +20,15 @@ kit_audit.py facts                      writes what only GitHub knows into githu
 kit_audit.py history                    writes what only Git knows into git.json: tags, folders, large files, commits
 kit_audit.py page                       writes progress.html and, for each main tab that has begun, report-TAB.html for the Developer:
                                         what needs a yes, what is approved, what stays, and nothing else
-kit_audit.py check                      checks everything; runs in make check
+kit_audit.py check                      checks everything; runs in make check. It names the open points that are due: their day has come,
+                                        their feature is done or their main tab has begun (also named by questions); this is never an error
 """
 
 import datetime
 import html
 import itertools
 import json
+import os
 import re
 import subprocess
 import sys
@@ -76,8 +78,11 @@ REPAIR_ROW = {"topic": "Topic", "today": "Today", "after": "After the repair", "
 IN_WORK, DONE = "Approved, in work", "Done"
 TAB_WORDS = {"note", "extra", "stays", "corrected"}
 FINAL_WORDS = {"title", "differs", "lines", "repairs", "apart", "reasons", "decide", "people", "answers", "stays", "parts_at", "parts_note", "not_shown"}  # the last page of a main tab; its numbers are counted from the answers
+SOUNDS_GOOD = re.compile(r"\b(?:finished|good|done|pass|passed|ready|complete|completed|closed|fixed|repaired|solved)\b", re.IGNORECASE)
 GROUP_WORDS = {"name", "points"}  # why points are not good yet: one group for each kind of reason, in the order of the page
-REASON_WORDS = {"topic", "point", "why", "source"}  # source: the decision, the task or the feature behind it; the page does not show it
+REASON_WORDS = {"topic", "point", "why", "closes", "source"}  # source: the decision, the task or the feature behind it; the page does not show it
+CLOSES_WORDS = {"when", "words"}  # what closes the point: 'when' is read by due(), 'words' stand on the page
+WHEN = re.compile(r"^(?:FEAT-\d{3}|main tab \d\d|\d{4}-\d\d-\d\d|event|never|not decided)$")
 LINE_WORDS = {"topic", "before", "wants", "changed", "points"}
 APPROVALS = ROOT / "docs/stack/part-approvals.json"
 PLACES = {"app": "In the app", "build": "Only to build the app", "dev": "Only for tests", "ci": "Only on GitHub", "design": "Only for the design"}
@@ -479,6 +484,8 @@ def check():
         problems += [f"{path.name} is old: run kit_audit.py page" for path, text in pages(found, wanted).items() if not path.exists() or path.read_text(encoding="utf-8") != text]
     for p in problems:
         print(p)
+    for one in due({tab for tab, number in rounds.items() if number}):
+        print(f"::warning title=An open point of the audit is due::{one}" if os.environ.get("GITHUB_ACTIONS") else one)   # GitHub shows it on the page of the run
     points = sum(len(ids_of(sub)) for _, sub in wanted.values())
     print(f"kit audit: {len(wanted)} subtabs, {points} points, {len(problems)} problems")
     return 1 if problems else 0
@@ -571,6 +578,9 @@ def questions(tab, parts, folder, *extra, last=False):
         filled = {"by": name, "answers": rows}
         file.write_text(json.dumps(filled, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
         print(f"{name}: {sum(len(g[2]) for g in part)} points in {len(part)} groups")
+    for one in due({tab}):
+        if f": main tab {tab} " in one:
+            print(one)
     return 0
 
 
@@ -663,7 +673,8 @@ def reopen_rows(record, ids):
     for row in record["answers"]:
         if row["id"] in ids and row["status"] != "open":
             old = {k: v for k, v in row.items() if k not in ("id", "before")}
-            before = [*row.get("before", []), old]
+            before = row.get("before", [])
+            before = before if before[-1:] == [old] else [*before, old]
             point = row["id"]
             row.clear()
             row.update({"id": point, "status": "open", "before": before})
@@ -1006,6 +1017,7 @@ def is_final(final):
         return False
     reasons = [one for group in final["reasons"] if isinstance(group, dict) for one in group.get("points", [])]
     parts = ((final["lines"], LINE_WORDS), (final["reasons"], GROUP_WORDS), (reasons, REASON_WORDS))
+    parts += (([one.get("closes") for one in reasons if isinstance(one, dict)], CLOSES_WORDS),)
     return all(isinstance(one, dict) and one.keys() == keys for rows, keys in parts for one in rows)
 
 
@@ -1014,6 +1026,7 @@ def reason_problems(groups, rows):
     names, given = [group["name"] for group in groups], [one for group in groups for one in group["points"]]
     points = [one["point"] for one in given]
     out = [f"the group {name} stands twice" for name in sorted({n for n in names if names.count(n) > 1})]
+    out += [f"the group {name} sounds good, and its points are not" for name in names if SOUNDS_GOOD.search(name)]
     out += [f"the group {group['name']} has no point" for group in groups if not group["points"]]
     out += [f"the name of a group: {text}" for name in names for text in ([] if name.strip() else ["is empty"]) + hard_words(name)]
     out += [f"{point} has more than one reason" for point in sorted({p for p in points if points.count(p) > 1})]
@@ -1023,6 +1036,45 @@ def reason_problems(groups, rows):
     for one in given:
         out += [f"the {part} of {one['point']} is empty" for part, text in (("topic", one["topic"]), ("reason", one["why"]), ("source", one["source"])) if not text.strip()]
         out += [f"the reason of {one['point']}: {text}" for part in ("topic", "why") for text in hard_words(one[part])]
+        out += closes_problems(one["point"], **one["closes"])
+    return out
+
+
+def closes_problems(point, when, words):
+    """An open point says what closes it: a feature, a main tab, a day, an event, never (the past), or that nobody has decided it."""
+    out = [f"what closes {point}: {text}" for text in hard_words(words)] + ([] if words.strip() else [f"{point} has no words for what closes it"])
+    if not WHEN.match(when):
+        return [*out, f"{point} does not say what closes it: FEAT-NNN, main tab NN, YYYY-MM-DD, event, never or not decided"]
+    if when.startswith("FEAT-") and when not in built_features():
+        out.append(f"{point} waits for {when}, which is no feature of feature-order.json")
+    if when.startswith("main tab ") and when[-2:] not in {sub["tab"] for sub in subtabs().values()}:
+        out.append(f"{point} waits for {when}, which does not exist")
+    if when[0].isdigit() and day_of(when) is None:
+        out.append(f"{point} waits for {when}, which is no day")
+    return out
+
+
+def day_of(text):
+    try:
+        return datetime.date.fromisoformat(text)
+    except ValueError:
+        return None
+
+
+def due(begun):
+    """The open points whose time has come. It only names them: a day that passes never makes the check red."""
+    out, features = [], built_features()
+    for said in known_tabs().values():
+        for one in [one for group in (said.get("final") or {}).get("reasons", []) for one in group["points"]]:
+            when = one["closes"]["when"]
+            come = (
+                f"{when} is {features[when]}" if features.get(when) in ("done", "retired")
+                else f"{when} has begun" if when.startswith("main tab ") and when[-2:] in begun
+                else f"{when} has come" if when[0].isdigit() and when <= today()
+                else "nobody has decided what closes it" if when == "not decided"
+                else None
+            )
+            out += [f"due: {one['point']} {one['topic']}: {come}"] if come else []
     return out
 
 
@@ -1107,8 +1159,8 @@ def final_page(final, rows):
     heads = ("", "Topic", "Before", "The checklist wants", "What we changed", "Result")
     why = []
     for group in final["reasons"]:
-        lines = [f"<tr><th>{cell(one['topic'])}</th><td>{one['point']}</td><td>{cell(one['why'])}</td></tr>" for one in group["points"]]
-        why += [f"<h3>{cell(group['name'])}: {many(group['points'])}</h3>", *table(("Topic", "Point", "Why"), lines)]
+        lines = [f"<tr><th>{cell(one['topic'])}</th><td>{one['point']}</td><td>{cell(one['why'])}</td><td>{cell(one['closes']['words'])}</td></tr>" for one in group["points"]]
+        why += [f"<h3>{cell(group['name'])}: {many(group['points'])}</h3>", *table(("Topic", "Point", "Why", "What closes it, and when"), lines)]
     parts = waiting_parts()
     asked = [*final["decide"], *final["people"]]
     answered = [f'<tr><td class="n">{n}</td><th>{cell(one[0])}</th><td>{cell(final["answers"][str(n)])}</td></tr>' for n, one in enumerate(asked, 1) if str(n) in final["answers"]]
