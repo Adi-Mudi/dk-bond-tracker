@@ -4,6 +4,14 @@ All notable changes to this project are documented in this file. The format is b
 
 ## [Unreleased]
 
+## [3.4.3] - 2027-01-01 — 3.4.3+664-feat-009-nine-old-faults
+
+### Changed
+
+- records: #664 FEAT-009 nine old faults name their test by commit (5eaff754e)
+- records: #664 FEAT-009 nine old faults have a test (aaebe78b0)
+- records: #664 FEAT-009 eight old faults have a test (326c95400)
+
 ## [3.4.2] - 2027-01-01 — 3.4.2+661-feat-009-the-comparison-has
 
 ### Changed
