@@ -2,8 +2,8 @@
  "id": "FEAT-060-contract-build",
  "title": "FEAT-060 — contract build checklist",
  "version": "0.1.0",
- "versionStage": "dev.3",
- "versionNote": "memory-of-the-engine-from-the-code",
+ "versionStage": "dev.5",
+ "versionNote": "test-time-on-github",
  "status": "answered by Claude (records builder); no audit, no signature and no approval yet",
  "owner": "Claude (tech lead)",
  "date": "2027-01-01",
@@ -22,8 +22,8 @@
  "work_order_step": "8 (Plan)",
  "rule": "one row per point of the named subtabs, each with a reason; pass, partial (the issue that closes it, or adapted: the project decision it follows), pending (the later step, feature or issue that closes it) or n/a (why it does not apply); a point set once for the project points to the project's answer (AGENTS.md Feature sequence)",
  "counts": {
-  "pass": 184,
-  "partial": 79,
+  "pass": 186,
+  "partial": 77,
   "n/a": 69,
   "pending": 5
  },
@@ -2142,9 +2142,10 @@
    "status": "partial",
    "evidence": [
     "tests/integration/test_p3_indexes.py",
-    "apps/backend/src/features/goals/repository.py"
+    "apps/backend/src/features/goals/repository.py",
+    "apps/backend/tests/test_feat088_speed.py"
    ],
-   "note": "GAP: the plans of these new reads are not tested — Full testing step"
+   "note": "the plans are tested with 1,000 bought bonds; filter, search and order are worked out in memory over all rows of the owner, not by an index — Full testing step"
   },
   {
    "subtab": "Level 3 · Service ↔ Repository",
@@ -3062,11 +3063,12 @@
    "subtab": "Execution",
    "id": "3.5",
    "title": "CONTRACT TESTS RUN ON EVERY PULL REQUEST AND BLOCK MERGE ON FAILURE",
-   "status": "partial",
+   "status": "pass",
    "evidence": [
-    "tests/contract/test_feat009_contract.py#BUILT"
+    "apps/backend/tests/test_feat242_generated_requests.py#TC109_every_operation_of_the_engine_is_asked",
+    ".github/workflows/code-checks.yml"
    ],
-   "note": "GAP: the test with generated requests runs on GitHub but does not know getGoals, createGoal, updateGoal — Full testing step"
+   "note": "the real engine gets requests made from the contract, for every operation it serves; a red test stops the pull request"
   },
   {
    "subtab": "Execution",
@@ -3209,11 +3211,11 @@
    "subtab": "Execution",
    "id": "4.6",
    "title": "SPEC-BASED FUZZING",
-   "status": "partial",
+   "status": "pass",
    "evidence": [
-    "tests/contract/test_feat009_contract.py#--max-examples"
+    "apps/backend/tests/test_feat242_generated_requests.py#DKBT_REQUESTS"
    ],
-   "note": "GAP: 100 generated requests for two other operations; none for FEAT-060 — Full testing step"
+   "note": "100 requests for each operation with a fixed order of values; an answer outside the contract or a server error is red, and each operation has to succeed at least once"
   },
   {
    "subtab": "Execution",
