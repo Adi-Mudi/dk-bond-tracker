@@ -134,7 +134,10 @@ class _Question extends StatelessWidget {
                         ? TextSpan(text: words.companyMissing)
                         : WidgetSpan(
                             alignment: PlaceholderAlignment.middle,
-                            child: CopyTag.company(company, facts.isin),
+                            // The sentence enlarges what stands in it.
+                            child: MediaQuery.withNoTextScaling(
+                              child: CopyTag.company(company, facts.isin),
+                            ),
                           ),
                     style: title,
                   ),
