@@ -203,16 +203,18 @@ def test_FEAT009_XC15_TC192_the_pages_of_nse_leave_the_pause_of_its_files_alone(
     assert len(site.calls) == 11 + 1
 
 
-@pytest.mark.parametrize("limits", [None, web_double.Timeout(5, read=None), web_double.Timeout(5, connect=None)])
+@pytest.mark.parametrize(
+    "limits", [None, web_double.Timeout(read=None, connect=5), web_double.Timeout(read=5, connect=None)]
+)
 def test_FEAT009_XC45_TC193_a_call_without_a_time_limit_is_refused(limits):
     site = Website(lambda request: reply({}))
-    with web_client.open_client(web_double.MockTransport(site)) as client:
-        with pytest.raises(web_client.NoTimeLimit):
-            client.get("https://nsdl.com/a", timeout=limits)
-        with pytest.raises(web_client.NoTimeLimit):
-            client.get("https://nsdl.com/a")
-        assert not site.calls
-        assert client.get("https://nsdl.com/a", timeout=5).status_code == 200
+    client = web_client.open_client(web_double.MockTransport(site))
+    question = client.build_request("https://nsdl.com/a")
+    with pytest.raises(web_client.NoTimeLimit):
+        client.send(question, limits)
+    assert not site.calls
+    with client.send(question, web_client.Timeout(read=5, connect=5)) as answer:
+        assert answer.status_code == 200
 
 
 def test_FEAT009_XC45_TC193_every_caller_uses_the_client_that_refuses():
@@ -307,6 +309,6 @@ def test_FEAT009_XC45_TC195_no_code_names_a_website_or_an_element_of_a_page():
 def test_FEAT009_XC15_TC192_the_start_of_the_engine_does_not_load_the_web_client():
     """It costs a tenth of a second here and more on a phone; the first Fetch loads it."""
     paths = [str(ROOT / "apps"), str(ROOT / "tools/db-changelog")]
-    asked = f"import sys; sys.path[:0] = {paths}; import backend.src.app; print('httpx' in sys.modules)"
+    asked = f"import sys; sys.path[:0] = {paths}; import backend.src.app; print('requests' in sys.modules, 'urllib3' in sys.modules)"
     told = subprocess.run([sys.executable, "-c", asked], capture_output=True, text=True, check=True)  # noqa: S603 - our own words
-    assert told.stdout == "False\n"
+    assert told.stdout == "False False\n"

@@ -73,3 +73,35 @@ def test_no_journey_and_no_update_waits_for_the_finger():
     update = function("update")
     assert update.index("finish 6 passed") < update.index("finger_test")
     assert SCRIPT.count("finger_test") == 2, "its own line and the one call"
+
+
+def ask(tmp_path, adb, call):
+    """What the script does with a phone that acts like this small adb."""
+    (tmp_path / "adb").write_text(f"#!/bin/sh\n{adb}\n", encoding="utf-8")
+    (tmp_path / "adb").chmod(0o755)
+    code = f'set -euo pipefail; PATH="{tmp_path}:$PATH"; DKBT_DEVICE=one\n{function("within")}\n{call}'
+    ran = subprocess.run(["bash", "-c", code], input="a\nb\n", capture_output=True, text=True, timeout=60, check=False)
+    return ran.returncode, ran.stdout, ran.stderr
+
+
+def test_a_phone_that_never_answers_ends_the_run_and_the_command_is_named(tmp_path):
+    code, said, fault = ask(tmp_path, "exec sleep 30", "within 1 shell pidof x; echo went on")
+    assert (code, said) == (124, "")
+    assert "no answer in 1 seconds: adb shell pidof x" in fault
+
+
+def test_a_phone_that_answers_is_not_changed_by_the_limit(tmp_path):
+    assert ask(tmp_path, 'echo "$@"; cat', "within 9 shell -T x") == (0, "-s one shell -T x\na\nb\n", "")
+    assert ask(tmp_path, "exit 3", "within 9 shell x")[0] == 3
+
+
+def test_every_command_to_the_phone_has_the_limit():
+    lines = [line.split("#")[0] for line in SCRIPT.splitlines()]
+    assert [line.strip() for line in lines if re.search(r"\badb -s\b", line)] == [
+        'timeout --foreground -k 5 "$limit" adb -s "$DKBT_DEVICE" "$@" || code=$?'
+    ]
+    assert not [line for line in lines if re.search(r"^PHONE=|^SLOW=", line) and "(within " not in line]
+
+
+def test_the_test_app_comes_back_also_when_the_phone_was_silent_once():
+    assert 'am force-stop "$APP" || code=1' in function("put_back")

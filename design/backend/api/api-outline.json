@@ -2,10 +2,10 @@
  "id": "backend_api_outline",
  "kind": "backend_design_api_outline",
  "title": "Backend Stage 2 — API: pass 1 outline record (scope, consumers, style, inventory, resource outline)",
- "version": "1.0.7",
- "versionNote": "owner-without-a-false-signature",
+ "version": "1.0.8",
+ "versionNote": "https-in-the-contract",
  "owner": "Claude (tech lead)",
- "updatedOn": "2026-12-31",
+ "updatedOn": "2027-01-01",
  "status": "pass 1 outline — audited clean (rounds 1–2), locked by design/backend/locks/s4-api-pass1-v0.2.0.json (PROVISIONAL)",
  "stage": 2,
  "pass": 1,
@@ -80,7 +80,7 @@
  "consumers": [
   {
    "consumer": "Flutter Android app (the only client)",
-   "how": "loopback HTTP 127.0.0.1:5000 with X-DKBT-Nonce",
+   "how": "loopback HTTPS 127.0.0.1:5000 with X-DKBT-Nonce",
    "needs": "all 9 pages: dashboard, watchlist, portfolio, goals, alerts, search, settings, about, sync state; writes with Idempotency-Key; cursor lists; Problem errors with retry hints",
    "operations": 55
   },
@@ -154,7 +154,7 @@
   "spec": "contracts/openapi.yaml",
   "version": "0.2.9 (pass 2 revision 0.3.0 via CR-API-01)",
   "owner": "Developer (approvals) · PM (design) — openapi info.contact",
-  "environment": "on-device engine, http://127.0.0.1:5000 only (SEC-18); no staging or production server",
+  "environment": "on-device engine, https://127.0.0.1:5000 only (SEC-18); no staging or production server",
   "audience": "internal (one first-party client)",
   "data_class": "personal financial data of one owner — confidential (no export, SEC-P8)",
   "status": "designed, frozen contract; not yet implemented (JSON API wave)",

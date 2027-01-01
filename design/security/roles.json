@@ -2,9 +2,10 @@
  "id": "dk-bond-tracker-roles",
  "title": "Role × permission matrix",
  "version": "1.0.1",
- "versionNote": "owner-without-a-false-signature",
+ "versionStage": "dev.6",
+ "versionNote": "start-shorter-and-safe",
  "owner": "Claude (tech lead)",
- "updatedOn": "2026-12-31",
+ "updatedOn": "2027-01-01",
  "status": "draft — PROVISIONAL (Developer approval at the final sign-off)",
  "date": "2026-12-17",
  "author": "PM (Claude)",
@@ -56,6 +57,22 @@
    "engine": "no",
    "ci": "no",
    "developer": "yes (written reason, release gate override)"
+  },
+  {
+   "permission": "make and read the private key of the line between app and engine (new at each start, ADR-0068)",
+   "owner": "no",
+   "app_shell": "makes it with Android's own tools, writes it once into the private folder and keeps only the certificate",
+   "engine": "reads it once at its start and deletes the file",
+   "ci": "only keys that its own tests make and never store",
+   "developer": "no"
+  },
+  {
+   "permission": "give the app's own process its 14 names (folders, class names, number of the door, kind of build)",
+   "owner": "no",
+   "app_shell": "gives them before the first page is drawn; no key, password or bond stands among them, and a test refuses a name too many",
+   "engine": "reads them at its start",
+   "ci": "no",
+   "developer": "no"
   }
  ],
  "note": "No user accounts or admin roles exist (auth-outline: one person, one phone, one app)."

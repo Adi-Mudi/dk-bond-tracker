@@ -3,15 +3,16 @@
  "id": "specs-FEAT-118",
  "title": "FEAT-118 Local-first + no double-post",
  "version": "1.0.0",
- "versionNote": "highest-amount-and-version-of-a-change",
+ "versionStage": "dev.8",
+ "versionNote": "https-in-the-contract",
  "status": "in use",
  "owner": "the Developer",
- "updatedOn": "2026-12-30",
+ "updatedOn": "2026-12-31",
  "blocks": [
   {"heading": "FEAT-118 Local-first + no double-post", "level": 1},
   {"columns": ["", ""], "rows": [
    ["Feature", "FEAT-118 Local-first + no double-post"],
-   ["Spec version", "0.2.5"],
+   ["Spec version", "0.3.0"],
    ["Status", "In review"],
    ["Template", "1.0.0"],
    ["User story", "As the owner, I want one tap on Save to store my entry once, also when the app or the engine stops in the middle, so that no bond and no payment ever stands there twice."],
@@ -20,7 +21,7 @@
    ["Tables", "`monthly_payment` U, `saved_answer` CDR — `design/db/schema.sql`"],
    ["Glossary terms", "Idempotency key, Sync"],
    ["NFR", "NFR-CAP-002, NFR-OBS-003, NFR-PERF-002, NFR-PERF-003, NFR-REL-001, NFR-UX-001, NFR-UX-002, NFR-UX-003"],
-   ["Security", "SEC-01, SEC-03, SEC-05, SEC-09, SEC-11, SEC-12, SEC-14, SEC-15, SEC-18, SEC-20"],
+   ["Security", "SEC-01, SEC-03, SEC-05, SEC-09, SEC-11, SEC-12, SEC-13, SEC-14, SEC-15, SEC-18, SEC-20"],
    ["Interface", "IR-001, IR-002, IR-003, IR-004"],
    ["Constraints", "DC-001, DC-005, DC-008, DC-010, DC-011, DC-013, DC-014, DC-023"],
    ["Priority · Size · Risk class · Release slice", "— · — · High · v1"],
@@ -29,7 +30,7 @@
    ["Drafted by", "AI (Claude, helper Builder 2); moved from `docs/planning/watchlist-sync.json` 0.4.0"],
    ["Outline approval", "the Developer, 2026-12-30 (line 13 of the audit report of tab 1: \"a save is remembered for good\"); the page itself PROVISIONAL"],
    ["Reviewer", "pending"],
-   ["Content hash", "2555dd74970e17796fe4610c5ac865c5931d40ad37baff16c76965ba0edb93e2"]
+   ["Content hash", "ac104a2ecbab4908123651b9ebd271c811a4d25c055ef6187db7195153d925d0"]
   ]},
   {"heading": "1. Goal and non-goals", "level": 2},
   {"points": [
@@ -66,7 +67,8 @@
    ["FEAT-118.XC-2", "SEC-01, SEC-15 (DBC-53)", "Given a kept answer, when its request comes without the nonce of this start, then (1) the engine answers 401 and (2) the stored rows stay as they were."],
    ["FEAT-118.XC-3", "SEC-05, SEC-09, SEC-18 (DBC-53)", "Given a key that is wrong or used, when the engine refuses it, then (1) the answer holds a fixed code and a sentence, without the key, a table name or a statement, and (2) the text of the key never becomes a part of a statement. Given any built address or any kind of error, when the engine refuses or fails, then (3) a missing or wrong nonce gets 401 before anything runs, and (4) the answer carries the number of the request and nothing of the inside."],
    ["FEAT-118.XC-4", "SEC-03, SEC-11, SEC-12, SEC-14, SEC-20 (DBC-53)", "Given a repeat, when it is answered, then (1) no website is asked, (2) no stored value changes, also not the hidden amounts, and (3) no kept row holds the nonce. The feature draws nothing of its own, so the preview of the app (SEC-12) stays as it is."],
-   ["FEAT-118.XC-5", "accessibility, analytics", "none — the feature has no screen of its own and sends no use data."]
+   ["FEAT-118.XC-5", "accessibility, analytics", "none — the feature has no screen of its own and sends no use data."],
+   ["FEAT-118.XC-6", "SEC-13, SEC-14, SEC-15 (IR-002; issue 564, the Developer 2026-12-31)", "Given the app starts the engine, when they talk, then (1) they use HTTPS with TLS 1.3 only, at the address of contract 0.9.0, (2) Android makes a new key and a certificate for 127.0.0.1 before each start, (3) the engine reads them once from `run/identity`, deletes the file, and opens no port without them, (4) the app trusts only this certificate, not the list of the phone: a foreign or older certificate, another address, plain HTTP and an older TLS are refused, and no question reaches the other side, (5) the private key stands in no log and no answer, and the pages of the app never get it, and (6) the nonce of XC-2 stays."]
   ]},
   {"heading": "Criteria that do not apply", "level": 3},
   {"points": [
@@ -244,7 +246,12 @@
    ["FEAT-118.TC-21", "XC-3", "negative", "the list of the kinds of error", "1. Compare it with the file of the errors", "every kind is in the list of TC-22", "integration", "feature · automated", "critical"],
    ["FEAT-118.TC-22", "XC-3", "negative", "each kind of error, made from an inner error with a statement, a path and the nonce", "1. Let an address fail with it", "a problem with the number of the request, without any of the inner words", "integration", "feature · automated", "critical"],
    ["FEAT-118.TC-23", "XC-3", "negative", "the code of the engine and six planted mistakes", "1. Look for a sentence made of another error, also over other names", "none in the code; each planted mistake is found", "integration", "feature · automated", "critical"],
-   ["FEAT-118.TC-24", "XC-3", "negative", "seven requests that the web server itself refuses: a wrong length, a wrong part, an unknown coding, a head that is too long, a body that is too long, a line without a colon, a method in small letters", "1. Send the raw bytes", "the same problem with a number of its own, and the number stands in the log; no inner limit; only a status that `contracts/errors.json` knows", "integration", "feature · automated", "critical"]
+   ["FEAT-118.TC-24", "XC-3", "negative", "seven requests that the web server itself refuses: a wrong length, a wrong part, an unknown coding, a head that is too long, a body that is too long, a line without a colon, a method in small letters", "1. Send the raw bytes", "the same problem with a number of its own, and the number stands in the log; no inner limit; only a status that `contracts/errors.json` knows", "integration", "feature · automated", "critical"],
+   ["FEAT-118.TC-25", "XC-6", "positive", "the engine with the certificate of this start", "1. Ask it as the app does", "TLS 1.3 and the answer", "integration", "feature · automated", "critical"],
+   ["FEAT-118.TC-26", "XC-6", "negative", "a foreign certificate, the one of the start before, one for 127.0.0.2 or a name, the list of the phone alone, an engine or a question without TLS, TLS 1.2, an app before its first start", "1. Ask", "refused each time, like an engine that is not there; nothing was asked", "integration", "feature · automated", "critical"],
+   ["FEAT-118.TC-27", "XC-6", "negative", "no file, or a file that holds no certificate", "1. Start the engine", "the log names `run/identity` and nothing of the file, no port opens, the file is gone", "integration", "feature · automated", "critical"],
+   ["FEAT-118.TC-28", "XC-6", "negative", "an engine that stops; a phone that makes no certificate", "1. Start twice", "a new certificate before each start; without one no engine starts, and Try again makes a new one", "unit", "feature · automated", "critical"],
+   ["FEAT-118.TC-29", "XC-6", "positive", "Android 9 and 16 with the whole app", "1. Run the main journeys", "the certificate that Android made opens the way; bonds are fetched and saved", "end-to-end", "feature · automated", "critical"]
   ]},
   {"heading": "Coverage per criterion", "level": 3},
   {"columns": ["Criterion", "Positive", "Negative", "Boundary"], "rows": [
@@ -255,7 +262,8 @@
    ["XC-2", "not applicable — covered by the other kinds", "TC-16", "not applicable — covered by the other kinds"],
    ["XC-3", "not applicable — covered by the other kinds", "TC-17, TC-19, TC-20, TC-21, TC-22, TC-23, TC-24", "not applicable — covered by the other kinds"],
    ["XC-4", "not applicable — covered by the other kinds", "TC-18", "not applicable — covered by the other kinds"],
-   ["XC-5", "none — nothing to test", "—", "—"]
+   ["XC-5", "none — nothing to test", "—", "—"],
+   ["XC-6", "TC-25, TC-29", "TC-26, TC-27, TC-28", "not applicable — covered by the other kinds"]
   ]},
   {"heading": "Results", "level": 3},
   {"columns": ["Case", "Status", "Environment", "Date", "Tester", "Defect or note"], "rows": [
@@ -295,7 +303,8 @@
   {"columns": ["Date", "Who", "Decision", "Why"], "rows": [
    ["2026-12-30", "the Developer", "A save is remembered in the database (line 13 of the audit report)", "the engine forgot its answers when it stopped"],
    ["2026-12-30", "Claude", "One table, 24 hours, 500 rows, the same transaction (`design/db/adr/0019-a-save-is-remembered.json`)", "no write without its answer"],
-   ["2026-12-30", "the Developer", "The limit of 500 rows is dropped: an answer stays the full 24 hours (line 20 of the audit report, `design/db/adr/0020-a-failed-job-is-kept.json`)", "the promise is 24 hours, not 500 answers"]
+   ["2026-12-30", "the Developer", "The limit of 500 rows is dropped: an answer stays the full 24 hours (line 20 of the audit report, `design/db/adr/0020-a-failed-job-is-kept.json`)", "the promise is 24 hours, not 500 answers"],
+   ["2026-12-31", "the Developer, 18:16, \"okay\" to the lines 29 to 33 of the batches (issue 564)", "App and engine talk by HTTPS, with a new certificate at each start and without a new part.", "the checklist wants no talk without a lock; an app that takes the port first can no longer pretend to be the engine"]
   ]},
   {"heading": "Assumptions", "level": 3},
   {"steps": [
@@ -388,7 +397,7 @@
    "**Outline approval:** the Developer, 2026-12-30, with line 13 of the audit report of tab 1; this page itself is PROVISIONAL.",
    "**Approval of the whole spec:** open (§10).",
    "**Readiness:** the engine part is built; its tests run on GitHub; the review is open.",
-   {"point": "**Version history:**", "steps": ["0.1.0 · 2026-12-30 · scaffold from the locked sources.", "0.2.0 · 2026-12-30 · criteria and tests moved from `docs/planning/watchlist-sync.json` 0.4.0 with their numbers; new are XC-2 to XC-5 and TC-16 to TC-18.", "0.2.2 · 2026-12-30 · the limit of 500 answers is dropped (FR-005, XC-1, TC-5; CR-049).", "0.2.3 · 2026-12-31 · every built address and every kind of error is tested (XC-3, TC-19 to TC-23; line 22 of the audit report).", "0.2.4 · 2026-12-31 · a request that the web server refuses gets the same problem (XC-3, TC-24).", "0.2.5 · 2026-12-31 · that problem has only a status of the contract (TC-24)."]}
+   {"point": "**Version history:**", "steps": ["0.1.0 · 2026-12-30 · scaffold from the locked sources.", "0.2.0 · 2026-12-30 · criteria and tests moved from `docs/planning/watchlist-sync.json` 0.4.0 with their numbers; new are XC-2 to XC-5 and TC-16 to TC-18.", "0.2.2 · 2026-12-30 · the limit of 500 answers is dropped (FR-005, XC-1, TC-5; CR-049).", "0.2.3 · 2026-12-31 · every built address and every kind of error is tested (XC-3, TC-19 to TC-23; line 22 of the audit report).", "0.2.4 · 2026-12-31 · a request that the web server refuses gets the same problem (XC-3, TC-24).", "0.2.5 · 2026-12-31 · that problem has only a status of the contract (TC-24).", "0.3.0 · 2026-12-31 · app and engine talk by HTTPS with a new certificate at each start (XC-6, TC-25 to TC-29; issue 564)."]}
   ]}
  ]
 }

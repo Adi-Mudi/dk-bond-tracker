@@ -2,10 +2,10 @@
  "id": "backend_layers_detail",
  "kind": "backend_design_layers_detail",
  "title": "Backend Stage 1 — Layers: pass 2 detail record",
- "version": "1.5.4",
- "versionNote": "owner-without-a-false-signature",
+ "version": "1.5.5",
+ "versionNote": "requests-asks-the-websites",
  "owner": "Claude (tech lead)",
- "updatedOn": "2026-12-31",
+ "updatedOn": "2027-01-01",
  "status": "pass 2 complete — all 172 checkpoints audited clean by AGY and OpenCode (rounds 1–4); Stage 1 gate PROVISIONAL pending the Developer's final sign-off",
  "stage": 1,
  "pass": 2,
@@ -842,7 +842,7 @@
    },
    "S3-L3-6.16": {
     "title": "Error translation per layer",
-    "design": "Repository edge: sqlite3.IntegrityError from a UNIQUE / FK / CHECK and RAISE(ABORT) from a trigger → Conflict (with the trigger's rule id kept for the log); 0 rows on a row_version update → Conflict (StaleRow). Gateway edge: httpx/urllib errors, timeouts, bad pages → UpstreamFailed. Central handler: typed errors → Problem (3.9). No sqlite3 or HTTP-client exception crosses into a service."
+    "design": "Repository edge: sqlite3.IntegrityError from a UNIQUE / FK / CHECK and RAISE(ABORT) from a trigger → Conflict (with the trigger's rule id kept for the log); 0 rows on a row_version update → Conflict (StaleRow). Gateway edge: Requests/urllib errors, timeouts, bad pages → UpstreamFailed. Central handler: typed errors → Problem (3.9). No sqlite3 or HTTP-client exception crosses into a service."
    },
    "S3-L3-6.17": {
     "title": "Group exit",
@@ -1034,7 +1034,7 @@
    },
    "S3-L4-8.9": {
     "title": "Dependencies point inward",
-    "design": "Applies to rules.py: it imports only the standard library and apps/backend/src/shared (types, errors) — never flask, werkzeug, sqlite3, httpx or a repository / gateway (import-linter, group 10).",
+    "design": "Applies to rules.py: it imports only the standard library and apps/backend/src/shared (types, errors) — never flask, werkzeug, sqlite3, requests or a repository / gateway (import-linter, group 10).",
     "result": "applied inside rules.py"
    },
    "S3-L4-8.10": {
@@ -1236,9 +1236,9 @@
     "type": "forbidden",
     "source": "everything except features.*.gateway(s) and shared.http_client",
     "forbidden": [
-     "httpx",
      "urllib.request",
      "requests",
+     "urllib3",
      "socket"
     ]
    },
@@ -1249,7 +1249,7 @@
     "forbidden": [
      "sqlite3",
      "flask",
-     "httpx",
+     "requests",
      "backend.src.shared.db",
      "features.*.repository",
      "features.*.gateway",

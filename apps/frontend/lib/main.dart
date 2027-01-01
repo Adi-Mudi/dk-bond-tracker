@@ -6,6 +6,7 @@ import 'package:app/core/network/api_client.dart';
 import 'package:app/core/network/engine.dart';
 import 'package:app/core/network/generated/engine_api.dart';
 import 'package:app/core/network/python_engine.dart';
+import 'package:app/core/network/web_client.dart';
 import 'package:app/core/router/app_router.dart';
 import 'package:app/core/storage/app_folder.dart';
 import 'package:app/core/storage/phone_lock.dart';
@@ -33,6 +34,7 @@ void main() {
         apiProvider.overrideWithValue(
           EngineApi(
             ApiClient(
+              client: _line,
               nonce: () => _engine!.nonce,
               ready: () async => _started,
               onFailure: (operation, status, failure, time) =>
@@ -89,6 +91,7 @@ Future<void> logStart(ShellLog log) async {
   });
 }
 
+final _line = EngineLine();
 Engine? _engine;
 Future<String>? _started;
 int _attempt = 0;
@@ -98,7 +101,12 @@ Future<String> startEngine() async {
   // One engine for the life of the app: "Try again" must know the first start.
   final data = await appFolder();
   if (_attempt++ == 0) _log.open(data);
-  final engine = _engine ??= Engine(dataDir: data, run: runPython);
+  final engine = _engine ??= Engine(
+    dataDir: data,
+    run: runPython,
+    newLock: (folder) async => _line.trust(await newIdentity(folder)),
+    client: _line,
+  );
   try {
     final version = await engine.start(release: kReleaseMode);
     _log.event('INFO', 'engine_ready', {

@@ -46,7 +46,7 @@ def of_an_old_version(trials, register):
 
 
 def of_an_old_version_below_one(trials, register):
-    next(c for c in register["components"] if c["name"] == "httpx")["version"] = "0.30.0"
+    next(c for c in register["components"] if c["name"] == "intl")["version"] = "0.30.0"
 
 
 def a_fault(trials, register):
@@ -108,7 +108,7 @@ def left_without_a_word(trials, register):
         (in_the_group_of_another, "leftpad: the trial state ran without it"),
         (of_another_part, "flutter_riverpod: the trial state ran without it"),
         (of_an_old_version, "flutter_riverpod: was tried as 2.0.0"),
-        (of_an_old_version_below_one, "httpx: was tried as 0.29.0, the app has 0.30.0"),
+        (of_an_old_version_below_one, "intl: was tried as 0.20.3, the app has 0.30.0"),
         (a_fault, "flutter_riverpod: the real job said fault x"),
         (a_fault_in_one_start, "no end after 120 looks"),
         (failed_tests, "flutter_riverpod: device_test says failed"),

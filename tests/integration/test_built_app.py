@@ -139,3 +139,14 @@ def test_the_release_uses_the_check_and_the_real_records_fit():
     assert all(one["reason"] for one in register["app_permissions"] + register["app_components"])
     budget = check.json.loads((check.ROOT / "design/nfr/nfr-design.json").read_text(encoding="utf-8"))["app_size_budget"]
     assert budget["limit_bytes"] == 60_000_000
+
+
+def test_no_plain_text_on_any_line():
+    """FEAT-118 XC-6, SEC-13: also the line to the engine inside the phone is HTTPS, so there is no exception."""
+    main = check.ROOT / "apps/frontend/android/app/src/main"
+    rules = " ".join((main / "res/xml/network_security_config.xml").read_text(encoding="utf-8").split())
+    assert rules == (
+        '<?xml version="1.0" encoding="utf-8"?> <network-security-config> '
+        '<base-config cleartextTrafficPermitted="false" /> </network-security-config>'
+    )
+    assert 'android:networkSecurityConfig="@xml/network_security_config"' in (main / "AndroidManifest.xml").read_text(encoding="utf-8")

@@ -2,6 +2,7 @@ import http.client
 import os
 import re
 import socket
+import ssl
 import subprocess
 import sys
 import time
@@ -24,6 +25,11 @@ def free_port():
 def engine(tmp_path_factory):
     folder = tmp_path_factory.mktemp("engine")
     port = free_port()
+    (folder / "run").mkdir(mode=0o700)
+    made = subprocess.run(["bash", str(ROOT / "config/scripts/make_identity.sh")], capture_output=True, check=True, text=True)
+    (folder / "run/identity").write_text(made.stdout, encoding="ascii")
+    trusted = folder / "engine.crt"
+    trusted.write_text(re.search("-----BEGIN CERT.+?-----END CERTIFICATE-----", made.stdout, re.DOTALL)[0], encoding="ascii")
     process = subprocess.Popen(
         [sys.executable, "-B", str(ROOT / "tests/helpers/engine_with_saved_answers.py")],
         env={**os.environ, "DKBT_DATA_DIR": str(folder), "DKBT_PORT": str(port), "DKBT_BUILD": "debug"},
@@ -36,14 +42,14 @@ def engine(tmp_path_factory):
                     break
             time.sleep(0.05)
         assert process.poll() is None, "the engine did not start"
-        yield f"http://127.0.0.1:{port}", (folder / "run/nonce").read_text(encoding="utf-8")
+        yield f"https://127.0.0.1:{port}", (folder / "run/nonce").read_text(encoding="utf-8"), trusted
     finally:
         process.terminate()
         process.wait(10)
 
 
 def test_FEAT009_XC35_TC127_the_engine_answers_generated_requests_as_the_contract_says(engine, tmp_path):
-    url, nonce = engine
+    url, nonce, trusted = engine
     report = tmp_path / "report"
     chosen = [part for name in BUILT for part in ("--include-operation-id", name)]
     run = subprocess.run(
@@ -53,7 +59,7 @@ def test_FEAT009_XC35_TC127_the_engine_answers_generated_requests_as_the_contrac
             "from schemathesis.cli import schemathesis; schemathesis()",
             "run",
             str(ROOT / "contracts/openapi.yaml"),
-            *("--url", url, "-H", f"X-DKBT-Nonce: {nonce}", *chosen),
+            *("--url", url, "--tls-verify", str(trusted), "-H", f"X-DKBT-Nonce: {nonce}", *chosen),
             *("--max-examples", "100", "--seed", "9", "--no-color"),
             *("--report", "ndjson", "--report-dir", str(report)),
         ],
@@ -69,8 +75,9 @@ def test_FEAT009_XC35_TC127_the_engine_answers_generated_requests_as_the_contrac
 
 
 def ask(engine, method, path, **headers):
-    url, nonce = engine
-    connection = http.client.HTTPConnection(url.removeprefix("http://"), timeout=20)
+    url, nonce, trusted = engine
+    trust = ssl.create_default_context(cafile=trusted)
+    connection = http.client.HTTPSConnection(url.removeprefix("https://"), timeout=20, context=trust)
     connection.request(method, path, headers={"X-DKBT-Nonce": nonce} | headers)
     answer = connection.getresponse()
     answer.read()

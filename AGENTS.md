@@ -58,7 +58,7 @@ The database refuses to delete a bond that is on the Watchlist or in the Portfol
 
 ## IF-P1 Transport Decision (developer query 2026-12-05 — CONFIRMED)
 
-Flutter ↔ Python engine bridge = **HTTP loopback** (`http://127.0.0.1:5000` + OpenAPI REST + LoopbackNonce). Source of truth: `contracts/api_style_selection.json` (FROZEN, Developer SIGNED 2026-12-03) + `contracts/openapi.yaml` + frontend DESIGN.md JSON API adapter — **not** legacy HTML routes. Platform-channel is rejected unless IR.7 re-opens the signed contract. Schema is unchanged either way. DATABASE DESIGN RETIRED 2026-12-08 (developer order: cleaned fully, to be rebuilt from scratch) — rebuild homes: `design/db/` (design) + `db/` (Liquibase). Current stage: folder-standard restructure (issue #348).
+Flutter ↔ Python engine bridge = **HTTPS loopback** (`https://127.0.0.1:5000`, TLS 1.3, a new certificate at each start, ADR-0068; HTTP until 2026-12-31) + OpenAPI REST + LoopbackNonce. Source of truth: `contracts/api_style_selection.json` (FROZEN, Developer SIGNED 2026-12-03) + `contracts/openapi.yaml` + frontend DESIGN.md JSON API adapter — **not** legacy HTML routes. Platform-channel is rejected unless IR.7 re-opens the signed contract. Schema is unchanged either way. DATABASE DESIGN RETIRED 2026-12-08 (developer order: cleaned fully, to be rebuilt from scratch) — rebuild homes: `design/db/` (design) + `db/` (Liquibase). Current stage: folder-standard restructure (issue #348).
 
 ## Backend Design Cycle (developer ruling 2026-11-25 — STRICT, Open Design MCP)
 

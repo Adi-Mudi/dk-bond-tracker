@@ -12,7 +12,7 @@ cp "$ROOT/config/scripts/build_android.sh" "$OLDER/config/scripts/build_android.
 # an older app that shipped its source is built with its source, so the update goes from source to compiled code
 [ -f "$OLDER/config/scripts/compile_engine.py" ] || echo 'print("older app: the source stays")' > "$OLDER/config/scripts/compile_engine.py"
 cp "$ROOT/apps/backend/tests/journey_engine.py" "$OLDER/apps/backend/tests/journey_engine.py"
-echo 'from httpx import ConnectError, MockTransport, Response' > "$OLDER/apps/backend/tests/web_double.py"   # an older app has no door to it
+[ -f "$OLDER/apps/backend/tests/web_double.py" ] || echo 'from httpx import ConnectError, MockTransport, Response' > "$OLDER/apps/backend/tests/web_double.py"   # the oldest apps have no door to it
 # the engine of the older app is packed the way of today; an app before the one list (packed.py) had these two kinds of files
 cp "$ROOT/config/scripts/pack_engine.py" "$OLDER/config/scripts/pack_engine.py"
 [ -f "$OLDER/apps/backend/src/shared/packed.py" ] || cat > "$OLDER/apps/backend/src/shared/packed.py" <<'PY'

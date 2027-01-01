@@ -11,7 +11,16 @@ set -euo pipefail
 APK="${1:?usage: journeys.sh <apk of the journeys> [installed apk]}"
 KEPT="${2:-}"; OLDER=""
 if [ "$KEPT" = older ]; then KEPT=""; OLDER="${3:?name the older apk}"; fi
-PHONE=(adb -s "${DKBT_DEVICE:?DKBT_DEVICE is needed}")
+: "${DKBT_DEVICE:?DKBT_DEVICE is needed}"
+# No command waits for ever for a phone that does not answer. --foreground: adb may read the terminal.
+within() {   # within <seconds> <words for adb>
+  local limit="$1" code=0; shift
+  timeout --foreground -k 5 "$limit" adb -s "$DKBT_DEVICE" "$@" || code=$?
+  if [ "$code" = 124 ] || [ "$code" = 137 ]; then echo "the phone gave no answer in $limit seconds: adb $*" >&2; fi
+  return "$code"
+}
+PHONE=(within 60)
+SLOW=(within 300)   # an installation, a start of the app, a whole database
 APP=com.dkbondtracker.app.test   # never the original app
 FOLDER=files; [ -z "$KEPT" ] || FOLDER=files/journeys   # as DKBT_JOURNEYS_FOLDER in build_android.sh
 stop() { echo "STOP: $*"; exit 1; }
@@ -46,7 +55,9 @@ answered() {   # answered <page>: true when that message was there; the same mes
   "${PHONE[@]}" shell "input tap $place"
 }
 calm() {   # before each step on an emulator
+  local end=$((SECONDS + 300))
   for _ in $(seq 1 30); do
+    [ "$SECONDS" -lt "$end" ] || break
     if ! answered "$(shown_page)"; then return; fi
     sleep 2
   done
@@ -58,7 +69,7 @@ start() {   # start <part>: the app says in its log how the part ended
   calm
   inside "mkdir -p $FOLDER && echo $1 > $FOLDER/journey-part"
   "${PHONE[@]}" logcat -c
-  TAPPED="$("${PHONE[@]}" shell "date +%s%3N; am start -W -n $APP/com.dkbondtracker.app.MainActivity >/dev/null" | tr -d '\r')"
+  TAPPED="$("${SLOW[@]}" shell "date +%s%3N; am start -W -n $APP/com.dkbondtracker.app.MainActivity >/dev/null" | tr -d '\r')"
   PROCESS="$("${PHONE[@]}" shell pidof "$APP" | tr -d '\r')"
   [[ "$PROCESS" =~ ^[0-9]+$ ]] || stop "part $1 did not start"
 }
@@ -85,24 +96,24 @@ only_an_emulator() {
 on_emulator() {
   only_an_emulator
   trap 'network enable' EXIT
-  timeout 120 "${PHONE[@]}" shell am wait-for-broadcast-idle >/dev/null 2>&1 || true   # the work after the start of Android
-  "${PHONE[@]}" install -r "$APK"
+  within 120 shell am wait-for-broadcast-idle >/dev/null 2>&1 || true   # the work after the start of Android
+  "${SLOW[@]}" install -r "$APK"
   inside 'rm -rf files databases shared_prefs'
 }
 
 data() { python3 -B "$(dirname "$0")/../../apps/backend/tests/update_data.py" "$@"; }
 pull() {   # pull <name>: the database of the stopped app, with what it has not yet moved into the main file
-  "${PHONE[@]}" exec-out run-as "$APP" cat "files/$1.db" > "$WORK/$2.db"
-  if inside "test -s files/$1.db-wal"; then "${PHONE[@]}" exec-out run-as "$APP" cat "files/$1.db-wal" > "$WORK/$2.db-wal"; fi
+  "${SLOW[@]}" exec-out run-as "$APP" cat "files/$1.db" > "$WORK/$2.db"
+  if inside "test -s files/$1.db-wal"; then "${SLOW[@]}" exec-out run-as "$APP" cat "files/$1.db-wal" > "$WORK/$2.db-wal"; fi
 }
 older_app() {   # the older app with bonds, a second broker, an own value and an alert
   only_an_emulator
   WORK="$(mktemp -d)"; trap 'rm -rf "$WORK"' EXIT
   "${PHONE[@]}" shell am force-stop "$APP"
-  "${PHONE[@]}" install -r "$OLDER"
+  "${SLOW[@]}" install -r "$OLDER"
   inside 'rm -rf files databases shared_prefs'
   calm
-  "${PHONE[@]}" shell am start -W -n "$APP/com.dkbondtracker.app.MainActivity" >/dev/null
+  "${SLOW[@]}" shell am start -W -n "$APP/com.dkbondtracker.app.MainActivity" >/dev/null
   for _ in $(seq 1 60); do if inside 'test -s files/journey-nonce'; then break; fi; sleep 2; done
   DKBT_NONCE="$(inside 'cat files/journey-nonce')" || stop "the older app did not start its engine"
   export DKBT_NONCE
@@ -118,7 +129,7 @@ older_app() {   # the older app with bonds, a second broker, an own value and an
 update() {
   local copy left
   older_app
-  "${PHONE[@]}" install -r "$APK"
+  "${SLOW[@]}" install -r "$APK"
   start 5; finish 5 passed
   "${PHONE[@]}" shell am force-stop "$APP"
   inside 'test -f files/flet/app/backend/src/app.pyc' || stop "the engine of today is not in the app"
@@ -143,10 +154,11 @@ fingers() {   # fingers count|accept|reject: the number that Android itself keep
   "${PHONE[@]}" shell dumpsys fingerprint | tr -d ' \r' | grep -oE "\"$1\":[0-9]+" | head -1 | cut -d: -f2 || true
 }
 enroll() {   # the pages of Android differ between its versions, so each page is read and answered
-  local seen place
+  local seen place end=$((SECONDS + 600))
   "${PHONE[@]}" shell locksettings set-pin "$PIN"
-  "${PHONE[@]}" shell am start -W -a android.settings.FINGERPRINT_ENROLL >/dev/null
+  "${SLOW[@]}" shell am start -W -a android.settings.FINGERPRINT_ENROLL >/dev/null
   for _ in $(seq 1 60); do
+    [ "$SECONDS" -lt "$end" ] || break
     if [ "$(fingers count)" = 1 ]; then "${PHONE[@]}" shell input keyevent HOME; echo "the emulator knows one finger"; return; fi
     seen="$(shown_page)"
     if answered "$seen"; then :
@@ -162,7 +174,7 @@ enroll() {   # the pages of Android differ between its versions, so each page is
   stop "the finger could not be set up"
 }
 says() { [[ "$(log)" == *"JOURNEYS: $1"* ]]; }
-waits_for() { for _ in $(seq 1 60); do if says "$1"; then return; fi; sleep 1; done; log; stop "the app never said: $1"; }
+waits_for() { local end=$((SECONDS + 300)); for _ in $(seq 1 60); do if says "$1"; then return; fi; [ "$SECONDS" -lt "$end" ] || break; sleep 1; done; log; stop "the app never said: $1"; }
 
 finger_test() {
   local before seen=""
@@ -194,12 +206,12 @@ finger_test() {
 put_back() {
   local code=$?
   trap - EXIT
-  "${PHONE[@]}" shell am force-stop "$APP"
+  "${PHONE[@]}" shell am force-stop "$APP" || code=1   # a silent phone: the test app is put back all the same
   if [ -n "$READY" ]; then
     inside "rm -rf $FOLDER" || code=1
     if [ "$(private)" = "$BEFORE" ]; then echo "the bonds and secrets of the test app are unchanged"; else echo "the bonds or secrets of the test app CHANGED"; code=1; fi
   fi
-  "${PHONE[@]}" install -r "$KEPT" || code=1
+  "${SLOW[@]}" install -r "$KEPT" || code=1
   if [ "$(installed)" = "$(sum "$KEPT")" ]; then echo "the test app is back, the same file as before"
   else echo "the test app is NOT back, install $KEPT over it by hand"; code=1; fi
   exit "$code"
@@ -218,7 +230,7 @@ on_phone() {
   READY=""
   "${PHONE[@]}" shell am force-stop "$APP"
   trap put_back EXIT
-  "${PHONE[@]}" install -r "$APK"   # Android refuses another signature or a lower number
+  "${SLOW[@]}" install -r "$APK"   # Android refuses another signature or a lower number
   BEFORE="$(private)"; READY=1
   echo "files of the test app that must stay: $(grep -c . <<< "$BEFORE" || true)"
   inside "rm -rf $FOLDER"
@@ -235,7 +247,7 @@ speed() {   # the bonds go only into the folder of the journeys, which put_back 
     file="$DKBT_SPEED/bonds-$size.db"
     "${PHONE[@]}" shell am force-stop "$APP"
     inside "rm -rf $FOLDER; mkdir -p $FOLDER"
-    "${PHONE[@]}" shell -T "run-as $APP sh -c 'cat > $FOLDER/bonds.db'" < "$file"
+    "${SLOW[@]}" shell -T "run-as $APP sh -c 'cat > $FOLDER/bonds.db'" < "$file"
     [ "$(inside "sha256sum $FOLDER/bonds.db" | cut -d' ' -f1)" = "$(sum "$file")" ] || stop "the $size bonds did not arrive whole"
     for turn in 0 1 2 3; do   # turn 0 warms up and does not count
       start start; ended start "app-$size-start-$turn"

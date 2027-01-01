@@ -1,16 +1,17 @@
 """The door to the web server: what the app gets of a request, and how the server lives (FEAT-118 XC-3, TC-24)."""
 
 import json
-import socket
 import subprocess
 import sys
 import threading
 from pathlib import Path
 from types import SimpleNamespace
 
+import identity_help
 import pytest
 from backend.src.shared import web_server
 from backend.src.shared.config import Serving
+from backend.src.shared.http.identity import read_identity
 from backend.src.shared.web import Flask, Response, jsonify, request
 from backend.src.shared.web_server import create_server
 
@@ -45,8 +46,10 @@ def refusal(app, status):
 
 
 @pytest.fixture
-def server():
-    one = create_server(the_app(), refusal, 0, Serving(most_body=100_000))
+def server(tmp_path):
+    trust = identity_help.give(tmp_path)
+    one = create_server(the_app(), refusal, 0, Serving(most_body=100_000), read_identity(tmp_path))
+    one.line = lambda: identity_help.line(trust, one.effective_port)
     running = threading.Thread(target=one.run, daemon=True)
     running.start()
     yield one
@@ -57,7 +60,7 @@ def server():
 
 def ask(server, head, body=b""):
     """The whole answer; the server closes the line after it."""
-    with socket.create_connection(("127.0.0.1", server.effective_port), timeout=20) as line:
+    with server.line() as line:
         line.sendall(head.replace("\n", "\r\n").encode("latin-1") + b"Connection: close\r\n\r\n" + body)
         got = b""
         while more := line.recv(65536):
@@ -106,13 +109,13 @@ def test_FEAT118_XC3_TC24_a_body_that_is_too_long_is_never_read_as_a_new_request
         head, body = "Content-Length: 200000\n", evil * 100
     else:
         head, body = "Transfer-Encoding: chunked\n", b"30D40\r\n" + (evil * 7000)[:200_000] + b"\r\n0\r\n\r\n"
-    with socket.create_connection(("127.0.0.1", server.effective_port), timeout=20) as line:
+    with server.line() as line:
         line.sendall(f"POST /a HTTP/1.1\r\nHost: x\r\n{head.strip()}\r\n\r\n".encode() + body)
         got = b""
         try:
             while more := line.recv(65536):
                 got += more
-        except ConnectionResetError:
+        except OSError:
             pass  # the server closed while the rest was still on its way
     assert got.startswith(b"HTTP/1.1 413 ") and got.count(b"HTTP/1.1 ") == 1 and b"evil" not in got
 
@@ -137,7 +140,7 @@ def test_FEAT118_XC3_TC24_four_requests_are_answered_at_the_same_time(server):
 
 def test_FEAT118_XC3_TC24_a_port_in_use_is_told_at_the_start(server):
     with pytest.raises(OSError):
-        create_server(the_app(), refusal, server.effective_port, Serving())
+        create_server(the_app(), refusal, server.effective_port, Serving(), server.lock)
 
 
 def test_FEAT118_XC3_TC24_the_weak_parts_of_the_server_are_never_loaded():

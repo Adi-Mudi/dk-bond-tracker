@@ -317,7 +317,7 @@ Future<void> check(String method, String path, String query, String? body, int s
   }})));
   final got = await call(api);
   expect(seen.method, method);
-  expect(seen.url.toString().split('?').first, 'http://127.0.0.1:5000$path');
+  expect(seen.url.toString().split('?').first, 'https://127.0.0.1:5000$path');
   expect(seen.url.queryParameters, json(query));
   expect(seen.headers['X-DKBT-Nonce'], 'key');
   expect(seen.headers.containsKey('Idempotency-Key'), method == 'POST' || method == 'PATCH');

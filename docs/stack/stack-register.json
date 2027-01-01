@@ -1,10 +1,11 @@
 {
  "id": "stack-register",
  "version": "0.1.10",
- "versionNote": "owner-without-a-false-signature",
+ "versionStage": "dev.25",
+ "versionNote": "requests-asks-the-websites",
  "title": "Stack register",
  "owner": "Claude (tech lead)",
- "updatedOn": "2026-12-31",
+ "updatedOn": "2027-01-01",
  "date": "2026-12-21",
  "status": "locked, PROVISIONAL (docs/stack/lock-record.json)",
  "checker": "tools/stack/check_stack.py",
@@ -313,55 +314,6 @@
      {
       "version": "1.0",
       "date": "2018-04-26",
-      "our_work": "none: it was there before we began"
-     }
-    ]
-   }
-  },
-  {
-   "id": "ST-10",
-   "area": "back-end HTTP client",
-   "name": "httpx",
-   "version": "0.29.0",
-   "licence": "BSD-3-Clause",
-   "scope": "app",
-   "status": "selected",
-   "owner": "Claude (tech lead)",
-   "decision": "docs/adr/0009-back-end-http-client.json",
-   "support_end": null,
-   "found_in": [
-    {
-     "file": "apps/backend/requirements.txt",
-     "pattern": "(?m)^httpx==(\\S+)"
-    }
-   ],
-   "note": "",
-   "released": "2026-11-26",
-   "registry": "PyPI",
-   "type": "library",
-   "requirements": [
-    "IR-003",
-    "NFR-PERF-003",
-    "SEC-14",
-    "SEC-20"
-   ],
-   "upkeep": {
-    "rhythm": "1 releases in 24 months, about one in 730 days",
-    "support": "the makers name no end day; repairs come with the newest version",
-    "last_big_versions": [
-     {
-      "version": "0.29.0",
-      "date": "2026-11-26",
-      "our_work": "none: it was there before we began"
-     },
-     {
-      "version": "0.28.0",
-      "date": "2024-11-28",
-      "our_work": "none: it was there before we began"
-     },
-     {
-      "version": "0.27.0",
-      "date": "2024-02-21",
       "our_work": "none: it was there before we began"
      }
     ]
@@ -1376,7 +1328,7 @@
     "IR-002"
    ],
    "upkeep": {
-    "rhythm": "70 releases in 24 months, about one in 10 days",
+    "rhythm": "71 releases in 24 months, about one in 10 days",
     "support": "the makers name no end day; repairs come with the newest version",
     "last_big_versions": [
      {
@@ -2251,7 +2203,7 @@
    "scope": "app",
    "status": "selected",
    "owner": "Claude (tech lead)",
-   "decision": "docs/adr/0009-back-end-http-client.json",
+   "decision": "docs/adr/0067-requests-asks-the-websites.json",
    "support_end": null,
    "found_in": [
     {
@@ -2259,7 +2211,7 @@
      "pattern": "(?m)^certifi==(\\S+)"
     }
    ],
-   "note": "came with httpx before; read directly since FEAT-009 XC-37, so that a start leaves no certificate file on the phone",
+   "note": "Requests needs it too; read directly since FEAT-009 XC-37, so that a start leaves no certificate file on the phone",
    "released": "2026-11-20",
    "registry": "PyPI",
    "type": "library",
@@ -2576,6 +2528,104 @@
      {
       "version": "4.0",
       "date": "2014-07-15",
+      "our_work": "none: it was there before we began"
+     }
+    ]
+   }
+  },
+  {
+   "id": "ST-70",
+   "area": "back-end HTTP client",
+   "name": "requests",
+   "version": "2.34.2",
+   "licence": "Apache-2.0",
+   "scope": "app",
+   "status": "selected",
+   "owner": "Claude (tech lead)",
+   "decision": "docs/adr/0067-requests-asks-the-websites.json",
+   "support_end": null,
+   "found_in": [
+    {
+     "file": "apps/backend/requirements.txt",
+     "pattern": "(?m)^requests==(\\S+)"
+    }
+   ],
+   "note": "only its adapter is used, behind apps/backend/src/shared/web_client.py; it brings charset-normalizer, which the engine never calls",
+   "released": "2026-05-14",
+   "registry": "PyPI",
+   "type": "library",
+   "requirements": [
+    "IR-003",
+    "NFR-PERF-003",
+    "SEC-14",
+    "SEC-20"
+   ],
+   "upkeep": {
+    "rhythm": "7 releases in 24 months, about one in 104 days",
+    "support": "the makers name no end day; repairs come with the newest version",
+    "last_big_versions": [
+     {
+      "version": "2.0.0",
+      "date": "2013-11-15",
+      "our_work": "none: it was there before we began"
+     },
+     {
+      "version": "1.0.0",
+      "date": "2012-12-17",
+      "our_work": "none: it was there before we began"
+     },
+     {
+      "version": "0.14.0",
+      "date": "2012-09-02",
+      "our_work": "none: it was there before we began"
+     }
+    ]
+   }
+  },
+  {
+   "id": "ST-71",
+   "area": "back-end HTTP client (lines)",
+   "name": "urllib3",
+   "version": "2.8.1",
+   "licence": "MIT",
+   "scope": "app",
+   "status": "selected",
+   "owner": "Claude (tech lead)",
+   "decision": "docs/adr/0067-requests-asks-the-websites.json",
+   "support_end": null,
+   "found_in": [
+    {
+     "file": "apps/backend/requirements.txt",
+     "pattern": "(?m)^urllib3==(\\S+)"
+    }
+   ],
+   "note": "part of Requests; declared because the code reads its failures (urllib3.exceptions)",
+   "released": "2026-12-15",
+   "registry": "PyPI",
+   "type": "library",
+   "requirements": [
+    "IR-003",
+    "NFR-PERF-003",
+    "SEC-14",
+    "SEC-20"
+   ],
+   "upkeep": {
+    "rhythm": "9 releases in 24 months, about one in 81 days",
+    "support": "the makers name no end day; repairs come with the newest version",
+    "last_big_versions": [
+     {
+      "version": "2.0.0",
+      "date": "2023-04-26",
+      "our_work": "none: it was there before we began"
+     },
+     {
+      "version": "1.0",
+      "date": "2011-10-09",
+      "our_work": "none: it was there before we began"
+     },
+     {
+      "version": "0.2",
+      "date": "2009-12-11",
       "our_work": "none: it was there before we began"
      }
     ]

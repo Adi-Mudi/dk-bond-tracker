@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:app/core/network/engine.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:app/core/network/web_client.dart' as http;
 
@@ -21,10 +22,12 @@ void main() {
   Engine engine(
     Future<void> Function(Map<String, String>) run,
     MockClientHandler answer, {
+    Future<void> Function(Directory)? newLock,
     Duration limit = const Duration(milliseconds: 200),
   }) => Engine(
     dataDir: dir,
     run: run,
+    newLock: newLock ?? (_) async {},
     client: MockClient(answer),
     poll: const Duration(milliseconds: 5),
     limit: limit,
@@ -65,6 +68,57 @@ void main() {
       });
     },
   );
+
+  test(
+    'FEAT118 XC6 TC28 the certificate is new before each start of the engine',
+    () async {
+      final order = <String>[];
+      final e = engine(
+        (_) async {
+          order.add('engine');
+          File('${dir.path}/run/stopped').createSync(recursive: true);
+        },
+        (_) async => http.Response('', 500),
+        newLock: (folder) async => order.add('lock ${folder.path == dir.path}'),
+      );
+      for (var turn = 0; turn < 2; turn++) {
+        await expectLater(
+          e.start(release: true),
+          throwsA(isA<EngineNotReady>()),
+        );
+      }
+      expect(order, ['lock true', 'engine', 'lock true', 'engine']);
+    },
+  );
+
+  test('FEAT118 XC6 TC28 without a certificate no engine starts, and it is tried again', () async {
+    var runs = 0;
+    var works = false;
+    final e = engine(
+      (_) async {
+        runs++;
+        await writeKey('new');
+      },
+      (_) async => http.Response('{"status":"ok","version":"1.0.0"}', 200),
+      newLock: (_) async {
+        if (!works) throw PlatformException(code: 'identity');
+      },
+    );
+    await expectLater(
+      e.start(release: true),
+      throwsA(
+        isA<EngineNotReady>().having(
+          (x) => x.reason,
+          'reason',
+          'no_certificate',
+        ),
+      ),
+    );
+    expect(runs, 0);
+    works = true;
+    expect(await e.start(release: true), '1.0.0');
+    expect(runs, 1);
+  });
 
   test('stops waiting when the engine cannot be started', () async {
     final e = engine(

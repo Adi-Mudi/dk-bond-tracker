@@ -2,9 +2,10 @@
  "id": "supply-chain-record",
  "title": "Supply chain record of DK Bond Tracker",
  "version": "0.2.4",
- "versionNote": "own-code-in-place-of-four-parts",
+ "versionStage": "dev.11",
+ "versionNote": "requests-asks-the-websites",
  "status": "in use",
- "updatedOn": "2026-12-31",
+ "updatedOn": "2027-01-01",
  "date": "2026-12-22",
  "owner": "Claude (tech lead), PROVISIONAL; the Developer signs at the end",
  "slsa": {
@@ -262,6 +263,10 @@
    "issue": 561
   },
   {
+   "package": "charset-normalizer",
+   "issue": 561
+  },
+  {
    "package": "collection",
    "issue": 561
   },
@@ -275,14 +280,6 @@
   },
   {
    "package": "fixnum",
-   "issue": 561
-  },
-  {
-   "package": "h11",
-   "issue": 561
-  },
-  {
-   "package": "httpcore",
    "issue": 561
   },
   {
@@ -411,7 +408,7 @@
    "finding": "PSF-2026-47",
    "read": "2026-12-31",
    "by": "Claude (tech lead)",
-   "why": "http.client of Python; the engine reads the internet only with HTTPX (shared/web_client.py), which has its own reader",
+   "why": "http.client of Python, which Requests reads with. An answer whose length is no number is refused by our own door, and a piece without a good size by urllib3; both by test (apps/backend/tests/test_feat009_web_client.py)",
    "repaired_in": "3.13.19, not out yet on 2026-12-31"
   },
   {
@@ -446,7 +443,7 @@
    "finding": "PSF-2026-53",
    "read": "2026-12-31",
    "by": "Claude (tech lead)",
-   "why": "http.cookiejar with urllib; HTTPX is used with one client for each website, so no cookie of another website is there",
+   "why": "http.cookiejar of Python, which Requests keeps cookies with. Our own door puts the cookies of other websites back, by test (apps/backend/tests/test_feat009_web_client.py)",
    "repaired_in": "3.13.19, not out yet on 2026-12-31"
   },
   {
@@ -509,7 +506,7 @@
    "finding": "GHSA-hgp3-38vh-pv72",
    "read": "2026-12-31",
    "by": "Claude (tech lead)",
-   "why": "the web caller of Tornado (tornado.simple_httpclient); the engine never loads it, by test, and calls websites only with HTTPX",
+   "why": "the web caller of Tornado (tornado.simple_httpclient); the engine never loads it, by test, and calls websites only with Requests",
    "repaired_in": "6.6.2, no build for Android yet on 2026-12-31"
   }
  ],

@@ -8,26 +8,32 @@ import 'package:app/core/network/web_client.dart' as http;
 /// Starts the engine and gives access to it.
 ///
 /// Design: the app starts the engine, reads the one-time key file once, deletes
-/// it, and asks `getHealth` every 200 ms for up to 15 seconds.
+/// it, and asks `getHealth` every 200 ms for up to 15 seconds. Before it, a new
+/// certificate is made, and the app trusts nothing else.
 class Engine {
   Engine({
     required this.dataDir,
     required this.run,
-    http.Client? client,
+    required this.newLock,
+    required this.client,
     this.port = AppSettings.enginePort,
     this.poll = AppSettings.startPoll,
     this.limit = AppSettings.startLimit,
-  }) : _client = client ?? http.Client();
+  });
 
   final Directory dataDir;
 
   /// Starts the engine on its own thread. It completes at once while the engine
   /// keeps running, so only an error means that the engine did not start.
   final Future<void> Function(Map<String, String> environment) run;
+
+  /// Leaves a new key and certificate for the engine, and [client] trusts only
+  /// this certificate from then on.
+  final Future<void> Function(Directory folder) newLock;
+  final http.Client client;
   final int port;
   final Duration poll;
   final Duration limit;
-  final http.Client _client;
   String? _nonce;
   bool _running = false;
 
@@ -59,6 +65,12 @@ class Engine {
     }
     _nonce = null;
     _running = true;
+    try {
+      await newLock(dataDir);
+    } on Exception {
+      _running = false;
+      throw const EngineNotReady('no_certificate');
+    }
     var failed = false;
     unawaited(
       run({
@@ -96,7 +108,7 @@ class Engine {
     _readKey();
     if (_nonce == null) return null;
     try {
-      final answer = await _client
+      final answer = await client
           .get(
             http.engineAddress(port, '/health'),
             headers: {'X-DKBT-Nonce': _nonce!},
@@ -117,6 +129,6 @@ const storageFull = 'storage_full';
 class EngineNotReady implements Exception {
   const EngineNotReady(this.reason);
 
-  /// A fixed word for the log: not_started, stopped, no_answer or [storageFull].
+  /// A fixed word for the log: no_certificate, not_started, stopped, no_answer or [storageFull].
   final String reason;
 }

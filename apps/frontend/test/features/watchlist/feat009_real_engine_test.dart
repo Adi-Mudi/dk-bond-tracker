@@ -15,6 +15,7 @@ import 'package:app/core/utils/state.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:app/core/network/web_client.dart' as http;
 
+import '../../core/network/identity_help.dart';
 import 'watchlist_fake.dart';
 
 const known = 'INE002Z08143';
@@ -23,31 +24,28 @@ const busy = 'INE001A07017';
 const broken = 'INE001B07015';
 
 class RealEngine {
-  RealEngine(this.folder, this.port)
-    : engine = Engine(dataDir: folder, port: port, run: _noStart);
+  RealEngine(this.folder, this.port);
 
   final Directory folder;
   final int port;
-  Engine engine;
+  final line = http.EngineLine();
+  late final engine = Engine(
+    dataDir: folder,
+    port: port,
+    client: line,
+    newLock: (_) async => line.trust((await giveIdentity(folder)).codeUnits),
+    run: launch,
+  );
   Process? process;
-
-  static Future<void> _noStart(Map<String, String> _) async {}
 
   static Future<RealEngine> create() async {
     final socket = await ServerSocket.bind(InternetAddress.loopbackIPv4, 0);
     final port = socket.port;
     await socket.close();
-    final real = RealEngine(
+    return RealEngine(
       Directory.systemTemp.createTempSync('feat009-engine-'),
       port,
     );
-    real.engine = Engine(
-      dataDir: real.folder,
-      port: port,
-      client: http.Client(),
-      run: real.launch,
-    );
-    return real;
   }
 
   Future<void> launch(Map<String, String> environment) async {
@@ -90,7 +88,7 @@ void main() {
               ApiClient(
                 nonce: () => real.engine.nonce,
                 port: real.port,
-                client: http.Client(),
+                client: real.line,
               ),
             ),
           ),
@@ -130,7 +128,7 @@ void main() {
     tester,
   ) async {
     await open(tester);
-    expect(version, startsWith('0.8.0'));
+    expect(version, startsWith('0.9.0'));
     await ask(tester, known, find.text('Found'));
     expect(
       find.textContaining('WELSPUN AUNTA-SIMARIA PROJECT PRIVATE LIMITED'),
@@ -168,6 +166,7 @@ void main() {
     await ask(tester, unknown, find.text('Not Found'));
     await tester.runAsync(() async {
       await real.stop();
+      await real.engine.newLock(real.folder); // as at each start
       await real.launch({
         'DKBT_DATA_DIR': real.folder.path,
         'DKBT_PORT': '${real.port}',

@@ -10,13 +10,17 @@ import android.os.Build
 import android.os.Bundle
 import android.os.Process
 import android.os.SystemClock
+import android.system.Os
 import androidx.core.content.FileProvider
+import com.flet.serious_python_android.PythonActivity
 import io.flutter.embedding.android.FlutterFragmentActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.embedding.engine.FlutterEngineCache
 import io.flutter.embedding.engine.dart.DartExecutor
 import io.flutter.plugin.common.MethodChannel
 import java.io.File
+import java.util.zip.ZipFile
+import kotlin.concurrent.thread
 
 /** A fragment activity, because Android's unlock window needs one. */
 class MainActivity : FlutterFragmentActivity() {
@@ -32,9 +36,42 @@ class MainActivity : FlutterFragmentActivity() {
 
     private fun keepOneEngine() {
         if (FlutterEngineCache.getInstance().contains(ENGINE)) return
+        nameThisProcess()
         val engine = FlutterEngine(applicationContext)
         FlutterEngineCache.getInstance().put(ENGINE, engine)
         engine.dartExecutor.executeDartEntrypoint(DartExecutor.DartEntrypoint.createDefault())
+    }
+
+    /**
+     * serious_python and the start of Python write these names while Flutter already draws. A new name moves the list
+     * of the process, and a thread that reads it then crashes the app. A name that is there moves nothing. The names
+     * without a value get theirs when Python starts.
+     */
+    private fun nameThisProcess() {
+        val later = listOf(
+            "PYTHONHOME", "PYTHONPATH", "DKBT_DATA_DIR", "DKBT_PORT", "DKBT_BUILD", "DKBT_SECRETS_PORT",
+        ).associateWith { "" }
+        val now = mapOf(
+            "ANDROID_NATIVE_LIBRARY_DIR" to applicationInfo.nativeLibraryDir,
+            "ANDROID_APK_NATIVE_PREFIX" to nativePrefix(),
+            "MAIN_ACTIVITY_HOST_CLASS_NAME" to PythonActivity::class.java.canonicalName,
+            "MAIN_ACTIVITY_CLASS_NAME" to javaClass.canonicalName,
+            "PYTHONDONTWRITEBYTECODE" to "1",
+            "PYTHONNOUSERSITE" to "1",
+            "PYTHONUNBUFFERED" to "1",
+            "LC_CTYPE" to "UTF-8",
+        )
+        (now + later).forEach { (name, value) -> value?.let { Os.setenv(name, it, true) } }
+    }
+
+    /** Where Android finds the engine's own code: inside the installed file that holds it. */
+    private fun nativePrefix(): String {
+        val folder = "lib/${Build.SUPPORTED_ABIS.first()}/"
+        val files = listOf(applicationInfo.sourceDir) + applicationInfo.splitSourceDirs.orEmpty()
+        val holder = files.firstOrNull { file ->
+            runCatching { ZipFile(file).use { it.getEntry(folder + "libdart_bridge.so") != null } }.getOrDefault(false)
+        }
+        return "${holder ?: applicationInfo.sourceDir}!/$folder"
     }
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
@@ -44,6 +81,12 @@ class MainActivity : FlutterFragmentActivity() {
                 "setScreenLock" -> {
                     startActivity(Intent(DevicePolicyManager.ACTION_SET_NEW_PASSWORD))
                     result.success(null)
+                }
+                "identity" -> thread {
+                    val made = runCatching { EngineIdentity.write(File(call.argument<String>("folder")!!)) }
+                    runOnUiThread {
+                        made.onSuccess { result.success(it) }.onFailure { result.error("identity", null, null) }
+                    }
                 }
                 "connected" -> result.success(connected())
                 "start" -> result.success(startFacts())

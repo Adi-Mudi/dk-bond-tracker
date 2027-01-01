@@ -57,7 +57,7 @@ ANSWERS, IN_USE = "docs/stack/part-answers.json", "docs/stack/part-pages-in-use.
 KIT = "tools/workshop-kit/checklists/01_overview/01_overall-flow.json"
 APPROVALS = "docs/stack/part-approvals.json"
 SIX = ("request", "today", "different", "why", "agreed", "date")
-# the 83 parts that the Developer approved with one yes, without Waitress and four others that left the same day; no other name can use it
+# the 83 parts that the Developer approved with one yes, without Waitress, HTTPX and four others that left the same day; no other name can use it
 FIRST_YES = "2026-12-31 06:56"
 FIRST_PULL = 560
 FIRST = frozenset((
@@ -68,7 +68,7 @@ FIRST = frozenset((
     "actions/download-artifact|actions/setup-go|actions/setup-java|actions/setup-python|actions/upload-artifact|"
     "apksigner (Android build-tools)|certifi|com.android.application|cosign|crypto|dev.flutter.flutter-gradle-plugin|"
     "dev.flutter.flutter-plugin-loader|flask|flutter_riverpod|flutter_secure_storage|"
-    "flutter_secure_storage_platform_interface|github/codeql-action|gitleaks|go_router|http|httpx|hypothesis|import-linter|"
+    "flutter_secure_storage_platform_interface|github/codeql-action|gitleaks|go_router|http|hypothesis|import-linter|"
     "intl|jsonschema|local_auth|lychee|minSdk (Android 9)|mutmut|mypy|oasdiff|"
     "org.jetbrains.kotlin.android|ossf/scorecard-action|osv-scanner|path_provider|pip-audit|pytest|"
     "pytest-cov|pyyaml|ruff|schemathesis|serious_python|sqlite-jdbc|syft|targetSdk and compileSdk (Android 16)|"

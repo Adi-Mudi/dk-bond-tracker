@@ -108,7 +108,7 @@ class StackChecks(unittest.TestCase):
             (CONSTRAINTS, lambda t: t.replace("the diagram of the database and the migrations. The", "DrawDB and the migrations. The", 1), "DC-022: the requirement names DrawDB"),
             (CONSTRAINTS, lambda t: t.replace("The app is one shell with", "The app is one Flutter shell with", 1), "DC-023: the requirement names Flutter"),
             (CONSTRAINTS, lambda t: t.replace("the public standard of each language", "the rules of Ruff", 1), "DC-026: the requirement names Ruff"),
-            (PRD, lambda t: t.replace('"given": "a locked page is edited"', '"given": "a locked page is edited via httpx"', 1), "ES-5: the requirement names httpx"),
+            (PRD, lambda t: t.replace('"given": "a locked page is edited"', '"given": "a locked page is edited via Requests"', 1), "ES-5: the requirement names Requests"),
             (CONSTRAINTS, lambda t: t.replace("The app is one shell with", "The app is one shell with Riverpod and", 1), "DC-023: the requirement names Riverpod"),
             ("docs/planning/db_claude_core_rules_psrs_20261209.json", lambda t: t.replace("Only ONE bond per issuer company SHALL", "Only ONE bond in SQLite per issuer company SHALL", 1), "DBC-01: the requirement names SQLite"),
             ("docs/planning/security-requirements.json", lambda t: t.replace("never the database directly", "never SQLite directly", 1), "SEC-01: the requirement names SQLite"),
