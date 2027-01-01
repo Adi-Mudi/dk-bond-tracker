@@ -2,8 +2,8 @@
  "id": "FEAT-070-build-order",
  "title": "FEAT-070 — build order checklist",
  "version": "0.1.0",
- "versionStage": "dev.3",
- "versionNote": "memory-of-the-engine-from-the-code",
+ "versionStage": "dev.4",
+ "versionNote": "generated-requests-and-query-plans",
  "status": "answered by Claude (records builder); no audit, no signature and no approval yet",
  "owner": "Claude (tech lead)",
  "date": "2027-01-01",
@@ -19,8 +19,8 @@
  "work_order_step": "7 (Plan)",
  "rule": "one row per point of the named subtabs, each with a reason; pass, partial (the issue that closes it, or adapted: the project decision it follows), pending (the later step, feature or issue that closes it) or n/a (why it does not apply); a point set once for the project points to the project's answer (AGENTS.md Feature sequence)",
  "counts": {
-  "pass": 99,
-  "partial": 84,
+  "pass": 100,
+  "partial": 83,
   "n/a": 45,
   "pending": 10
  },
@@ -561,12 +561,12 @@
    "subtab": "Vertical Slice",
    "id": "3.33",
    "title": "CONTRACT TESTS IN EACH CHILD",
-   "status": "partial",
+   "status": "pass",
    "evidence": [
-    "apps/backend/tests/test_feat033_contract_answers.py",
-    "apps/backend/tests/test_feat070_goal_page.py"
+    "apps/backend/tests/test_feat242_generated_requests.py#TC109_the_answer_is_one_of_the_contract",
+    "apps/backend/tests/test_feat033_contract_answers.py"
    ],
-   "note": "every answer is compared with its schema; generated requests know lookupIsin and getHealth only — Full testing step"
+   "note": "every answer is compared with its schema, and 100 requests made from the contract go to each operation of FEAT-070 with every run of the engine tests"
   },
   {
    "subtab": "Vertical Slice",

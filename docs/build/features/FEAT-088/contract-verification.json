@@ -2,8 +2,8 @@
  "id": "FEAT-088-contract-verification",
  "title": "FEAT-088 — contract verification checklist",
  "version": "0.1.0",
- "versionStage": "dev.2",
- "versionNote": "memory-of-the-engine-from-the-code",
+ "versionStage": "dev.4",
+ "versionNote": "test-time-on-github",
  "status": "answered by Claude (records builder); no audit, no signature and no approval yet",
  "owner": "Claude (tech lead)",
  "date": "2027-01-01",
@@ -20,9 +20,9 @@
  "work_order_step": "17 (Full testing)",
  "rule": "one row per point of the named subtabs, each with a reason; pass, partial (the issue that closes it, or adapted: the project decision it follows), pending (the later step, feature or issue that closes it) or n/a (why it does not apply); a point set once for the project points to the project's answer (AGENTS.md Feature sequence)",
  "counts": {
-  "partial": 82,
-  "pending": 53,
-  "pass": 152,
+  "partial": 79,
+  "pending": 52,
+  "pass": 156,
   "n/a": 115
  },
  "items": [
@@ -690,12 +690,11 @@
    "subtab": "Scope & Entry",
    "id": "6.9",
    "title": "GENERATOR SEEDED",
-   "status": "partial",
+   "status": "pass",
    "evidence": [
-    "tests/contract/test_feat009_contract.py",
-    "apps/backend/tests/test_feat033_states.py"
+    "apps/backend/tests/test_feat242_generated_requests.py#deterministic=True"
    ],
-   "note": "a failing random rule test prints its case; generated requests do not run for FEAT-088 — Full testing step"
+   "note": "the generator gives the same requests in each run, so a failure comes again"
   },
   {
    "subtab": "Scope & Entry",
@@ -1367,11 +1366,11 @@
    "subtab": "Conformance per Stage",
    "id": "4.2",
    "title": "SCHEMA-BASED FUZZ",
-   "status": "partial",
+   "status": "pass",
    "evidence": [
-    "tests/contract/test_feat009_contract.py#BUILT"
+    "apps/backend/tests/test_feat242_generated_requests.py#TC109_the_answer_is_one_of_the_contract"
    ],
-   "note": "GAP: generated requests do not know getBondDetail, getPayments, getPlannedPayouts, refreshBondFacts, getPrefs, updatePrefs (and getBonds view=holding, not connected) — Full testing step"
+   "note": "generated requests for every operation of FEAT-088: no 5xx and no answer outside the contract; a changed field is found by a planted fault"
   },
   {
    "subtab": "Conformance per Stage",
@@ -1438,21 +1437,21 @@
    "subtab": "Conformance per Stage",
    "id": "4.9",
    "title": "FUZZ DEPTH RECORDED",
-   "status": "partial",
+   "status": "pass",
    "evidence": [
-    "tests/contract/test_feat009_contract.py"
+    "apps/backend/tests/test_feat242_generated_requests.py#\"DKBT_REQUESTS\", \"100\""
    ],
-   "note": "the numbers stand there for two other operations only — Full testing step"
+   "note": "100 for each operation, fixed order of values, so each run can be repeated"
   },
   {
    "subtab": "Conformance per Stage",
    "id": "4.10",
    "title": "STATEFUL SEQUENCES",
-   "status": "pending",
+   "status": "partial",
    "evidence": [
-    "tests/contract/test_feat009_contract.py"
+    "apps/backend/tests/test_feat242_generated_requests.py#One engine for all requests"
    ],
-   "note": "GAP: no generated rows of calls for FEAT-088, Full testing step"
+   "note": "the generated requests go to one engine one after the other, and each finds what the earlier ones left; sequences made from links do not exist, the contract has none — Full testing step"
   },
   {
    "subtab": "Conformance per Stage",
@@ -1889,12 +1888,13 @@
    "subtab": "Conformance per Stage",
    "id": "7.5",
    "title": "KEY QUERIES USE DECLARED INDEXES",
-   "status": "partial",
+   "status": "pass",
    "evidence": [
     "tests/integration/test_p3_indexes.py",
-    "design/backend/data-access/query-index-map.json"
+    "design/backend/data-access/query-index-map.json",
+    "apps/backend/tests/test_feat088_speed.py#a_missing_index_is_found"
    ],
-   "note": "GAP: the plans of the new reads are not tested — Full testing step"
+   "note": "the plans of the real statements are tested; without the index of the goal the test is red"
   },
   {
    "subtab": "Conformance per Stage",
