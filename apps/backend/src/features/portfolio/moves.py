@@ -9,7 +9,7 @@ from typing import Any
 
 from backend.src.features.portfolio import limits
 from backend.src.features.portfolio.money import Payout
-from backend.src.features.portfolio.plan import Terms, terms_of
+from backend.src.features.portfolio.plan import Terms, first_to_ask, terms_of
 from backend.src.features.portfolio.rules import Bought, worked_out
 from backend.src.features.sync.rules import SourceFacts
 from backend.src.shared.errors import CompanyLimitExceeded, RuleViolated
@@ -38,19 +38,16 @@ def purchase_of(row: str, most_minor: int, facts: SourceFacts, form: Form, today
     on, credit_day = limits.day_of(form["executionDate"], "executionDate"), form.get("creditDay")
     terms = terms_of(facts, on, form["quantity"], credit_day)
     invested = int(form["amount"]["amountMinor"])
-    wrong: list[tuple[str, str]] = []
-    old: tuple[Payout, ...] = ()
+    wrong: limits.Wrong = []
     if form.get("limitOverride") is not None:
         wrong.append(("limitOverride", "is not offered: the limit is the same for every company"))
     if invested <= 0:
         wrong.append(("amount", limits.WORDS["notPositive"]))
-    try:
-        old = limits.to_ask(terms, today, "/executionDate")
-    except RuleViolated as error:
-        wrong += [(one["field"][1:], one["message"]) for one in error.errors]
+    if problem := limits.wrong_purchase_day(terms, today):
+        wrong.append(("executionDate", problem))
     limits.refuse(wrong)
     broker = form.get("brokerRef", "").strip() or None
-    bought = worked_out(terms, (), (), today)
+    bought, old = worked_out(terms, (), (), today), first_to_ask(terms, today)
     return Purchase(row, most_minor, invested, credit_day, broker, bought, old, form.get("payouts", ()))
 
 
@@ -72,32 +69,43 @@ def holding_of(one: Purchase) -> dict[str, object]:
 def payments_of(one: Purchase) -> list[dict[str, object]]:
     """The columns of each payment, or every wrong line with its place in the list."""
     old = {each.month: each for each in one.old}
-    found, wrong, seen = [], [], set()
+    found: list[dict[str, object]] = []
+    wrong: limits.Wrong = []
+    seen: set[str] = set()
     for number, line in enumerate(one.listed):
         month = line["month"]
-        try:
-            if month in seen or month not in old:
-                limits.refuse_one("month", "stands in the list twice" if month in seen else "is no old payout")
-            found.append(payment_of(line, old[month], one.bought))
-        except RuleViolated as error:
-            wrong += [(f"/payouts/{number}{each['field']}", each["message"]) for each in error.errors]
+        if month in seen or month not in old:
+            words = "stands in the list twice" if month in seen else "is no old payout"
+            payment: dict[str, object] | limits.Wrong = [("month", words)]
+        else:
+            payment = payment_of(line, old[month], one.bought)
+        if isinstance(payment, list):
+            wrong += [(f"payouts/{number}/{name}", words) for name, words in sorted(payment)]
+        else:
+            found.append(payment)
         seen.add(month)
     if wrong:
-        raise RuleViolated(errors=wrong)
+        raise RuleViolated(errors=[(f"/{place}", words) for place, words in wrong])
     return found
 
 
-def payment_of(line: Form, planned: Payout, bought: Bought) -> dict[str, object]:
+def payment_of(line: Form, planned: Payout, bought: Bought) -> dict[str, object] | limits.Wrong:
+    """The columns of one payment, or what is wrong in its line."""
     if line.get("notForMe"):
-        limits.refuse_beside(line, OF_AN_AMOUNT)
-        return limits.of_the_seller(line, bought)
-    limits.refuse([(name, "is missing") for name in OF_AN_AMOUNT if name not in line])
+        free = limits.free_line(planned.month, bought)
+        beside = limits.wrong_beside(line, OF_AN_AMOUNT)
+        return beside or limits.wrong_of_the_seller(free) or limits.of_the_seller(line, bought)
+    if missing := [(name, "is missing") for name in OF_AN_AMOUNT if name not in line]:
+        return missing
     if line["paymentType"] == "earlyExit":
-        limits.refuse_one("paymentType", "is no old payout")
+        return [("paymentType", "is no old payout")]
     amount = int(line["amount"]["amountMinor"])
     if amount > limits.MOST_MINOR:
-        limits.refuse_one("amount", "is too high")
-    kind, parts = limits.parts_of(line, amount, planned, bought)
+        return [("amount", "is too high")]
+    worked = limits.worked_parts(line, amount, planned, bought)
+    if isinstance(worked, list):
+        return worked
+    kind, parts = worked
     return {
         "payout_month": planned.month,
         "cycle_number": planned.number,
