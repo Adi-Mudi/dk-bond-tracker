@@ -233,7 +233,7 @@ class _GoalFormState extends ReadingState<GoalForm> {
         const SizedBox(height: AppCard.gap),
         if (forms.refusal is SameGoal)
           GoalMessage(words.goalSame, children: [Text(words.goalSameHelp)]),
-        if (forms.refusal is GoalNotSaved)
+        if (forms.refusal is GoalNotSaved || forms.refusal is GoalIsNewer)
           GoalProblem(
             title: words.goalNotSaved,
             text: words.goalNotSavedHelp,
