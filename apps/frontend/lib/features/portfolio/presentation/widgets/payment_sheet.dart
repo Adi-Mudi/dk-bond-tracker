@@ -16,6 +16,8 @@ import 'package:app/features/portfolio/presentation/widgets/look.dart';
 import 'package:app/features/portfolio/presentation/widgets/notices.dart';
 import 'package:app/features/portfolio/presentation/widgets/payment_form.dart';
 import 'package:app/features/portfolio/presentation/widgets/windows.dart';
+import 'package:app/features/portfolio/presentation/widgets/correct_later.dart';
+import 'package:app/features/portfolio/presentation/widgets/payment_words.dart';
 import 'package:app/l10n/app_localizations.dart';
 
 /// Opens the sheet of one month of one bond.
@@ -322,7 +324,7 @@ class _PaymentSheetState extends ReadingState<PaymentSheet> {
           ],
         ),
       ),
-      _CorrectLater(words),
+      CorrectLater(words),
       close,
     ]);
   }
@@ -372,42 +374,5 @@ class _Card extends StatelessWidget {
   Widget build(BuildContext context) => Padding(
     padding: const EdgeInsets.only(top: AppSpace.xs, bottom: 6),
     child: AppCard(child: child),
-  );
-}
-
-/// The correction of a payment is a later part of the app.
-class _CorrectLater extends StatelessWidget {
-  const _CorrectLater(this.words);
-
-  final AppLocalizations words;
-
-  @override
-  Widget build(BuildContext context) => CustomPaint(
-    foregroundPainter: const BrokenLine(radius: AppRadius.button),
-    child: Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 7),
-      child: Ends(
-        Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              words.portfolioCorrect,
-              style: PortfolioText.helpBold.copyWith(color: AppColor.slate),
-            ),
-            Text(
-              words.portfolioCorrectHelp,
-              style: PortfolioText.help.copyWith(color: AppColor.slate),
-            ),
-          ],
-        ),
-        Text(
-          words.comingSoon,
-          style: PortfolioText.label.copyWith(
-            color: AppColor.warning,
-            fontWeight: FontWeight.w600,
-          ),
-        ),
-      ),
-    ),
   );
 }
