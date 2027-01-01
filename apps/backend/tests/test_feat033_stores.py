@@ -215,3 +215,19 @@ def test_FEAT033_the_doors_of_the_first_start_give_each_row_its_number(conn):
     found = portfolio.payments_of(conn, [uid("P", 0)])[uid("P", 0)]
     assert [(one.month, one.cycle, one.credit_on) for one in found] == [("2026-09", 1, None), ("2026-10", 2, None)]
     assert len({one.row for one in found}) == 2
+
+
+def test_FEAT033_a_first_payout_of_the_seller_is_told_to_every_reader(conn):
+    goals.add(conn, {"id": uid("G", 1), **GOAL})
+    link(conn, 0, uid("G", 1))
+    hold(conn, 0)
+    nothing = {"received_minor": 0, "tds_minor": 0, "principal_minor": 0}
+    pay(conn, 0, "2026-09", 1, **INTEREST | nothing, is_not_for_me=1)
+    pay(conn, 0, "2026-10", 2, **INTEREST)
+    found = portfolio.payments_of(conn, [uid("P", 0)])[uid("P", 0)]
+    assert [(one.month, one.received, one.not_for_me) for one in found] == [
+        ("2026-09", 0, True),
+        ("2026-10", 72_000, False),
+    ]
+    paid = goals.money_of_goals(conn, [uid("G", 1)])[uid("G", 1)].paid
+    assert [(one.month, one.not_for_me) for one in paid] == [("2026-09", True), ("2026-10", False)]

@@ -24,3 +24,4 @@ Other decisions are recorded with date and decider in the stage records (L0 D1�
 - [ADR-0018](0018-sync-shows-what-changed.json) — Sync shows what changed, database version 5 (CR-046)
 - [ADR-0019](0019-a-save-is-remembered.json) — A save is remembered with its answer, database version 6 (CR-047); its limit of 500 rows is dropped by ADR-0020
 - [ADR-0020](0020-a-failed-job-is-kept.json) — A job that was given up is kept, database version 7 (CR-049)
+- [ADR-0021](0021-the-first-payout-of-the-seller.json) — The first payout can belong to the seller, database version 8 (CR-080)

@@ -377,7 +377,7 @@ FIELDS = {
    "tds": ("stored", f"{PAY}.tds_minor", ""), "creditDate": ("stored", f"{PAY}.credit_on", ""), "remarksChip": ("stored", f"{PAY}.remarks_chip", ""), "note": ("stored", f"{PAY}.note", ""),
    "exitDate": ("stored", f"{PAY}.exit_on", ""), "liquidationProceeds": ("stored", f"{PAY}.liquidation_proceeds_minor", ""), "exitReasonChip": ("stored", f"{PAY}.exit_reason_chip", ""),
    "exitRemark": ("stored", f"{PAY}.exit_remark", ""), "updatedAt": ("stored", f"{PAY}.updated_at", ""),
-   "notForMe": ("not-stored", "no column yet: database version 8 adds it to the payment rows", "FEAT-033, CR-080")},
+   "notForMe": ("stored", f"{PAY}.is_not_for_me", "FEAT-033, CR-080")},
  "planned-payouts": {"payouts": ("derived", "engine: official facts and the values of the move form", "FEAT-033, D-01"),
    "maximumAmount": ("derived", f"{ST}.company_limit_minor + company_limit_buffer_minor", "DBC-04, DBC-05")},
  "portfolio-matrix": {k: ("derived", "engine: cashflow matrix from monthly_payment", "DBC-31; P3 Q2") for k in ("cy", "years", "months", "rows", "totalInflow")},

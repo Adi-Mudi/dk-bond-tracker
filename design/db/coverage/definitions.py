@@ -151,6 +151,7 @@ D = {
  ("monthly_payment", "exit_reason_chip"): "The reason for the early exit.",
  ("monthly_payment", "exit_remark"): "The owner's explanation of the early exit.",
  ("monthly_payment", "recorded_at"): "The instant the owner confirmed the payout.",
+ ("monthly_payment", "is_not_for_me"): "Whether the seller of the bond got this first payout after the purchase; no money came to the owner.",
  ("change_log", "action_code"): "The kind of action taken on the position.",
  ("change_log", "changed_field"): "The field the action filled or changed.",
  ("change_log", "old_value"): "The field's value before the action.",

@@ -35,7 +35,8 @@ HOLDING_OF = HOLDING + " WHERE h.bond_position_id = ?"
 PAYMENTS = (
     "SELECT m.holding_id, m.id, m.payout_month, m.cycle_number, m.payment_type, m.received_minor, m.tds_minor,"
     " m.principal_minor, m.credit_on, m.remarks_chip, m.note, m.exit_on, m.liquidation_proceeds_minor,"
-    " m.exit_reason_chip, m.exit_remark, m.recorded_at, m.row_version"
+    " m.exit_reason_chip, m.exit_remark, m.recorded_at, m.row_version,"
+    " m.is_not_for_me"
     " FROM json_each(?) a CROSS JOIN monthly_payment m ON m.holding_id = a.value"
     " WHERE m.recorded_at IS NOT NULL ORDER BY a.key, m.payout_month"
 )
@@ -46,7 +47,7 @@ ADD_HOLDING = (
     "INSERT INTO holding (bond_position_id, purchase_on, quantity, invested_minor, credit_day, broker_ref)"
     " VALUES (:bond_position_id, :purchase_on, :quantity, :invested_minor, :credit_day, :broker_ref)"
 )
-NEW_PAYMENT: dict[str, object] = dict.fromkeys(
+NEW_PAYMENT: dict[str, object] = {"is_not_for_me": 0} | dict.fromkeys(
     (
         "id",
         "holding_id",
@@ -69,9 +70,9 @@ NEW_PAYMENT: dict[str, object] = dict.fromkeys(
 ADD_PAYMENT = (
     "INSERT INTO monthly_payment (id, holding_id, payout_month, cycle_number, payment_type, principal_minor, tds_minor,"
     " received_minor, credit_on, remarks_chip, note, exit_on, liquidation_proceeds_minor, exit_reason_chip, exit_remark,"
-    " recorded_at) VALUES (:id, :holding_id, :payout_month, :cycle_number, :payment_type, :principal_minor, :tds_minor,"
+    " recorded_at, is_not_for_me) VALUES (:id, :holding_id, :payout_month, :cycle_number, :payment_type, :principal_minor, :tds_minor,"
     " :received_minor, :credit_on, :remarks_chip, :note, :exit_on, :liquidation_proceeds_minor, :exit_reason_chip,"
-    " :exit_remark, :recorded_at)"
+    " :exit_remark, :recorded_at, :is_not_for_me)"
 )
 
 
@@ -98,7 +99,9 @@ class Holding:
 
 @dataclass(frozen=True)
 class Payment:
-    """A saved payment. An early exit has no amounts but `proceeds`; every other one has all three amounts."""
+    """A saved payment. An early exit has no amounts but `proceeds`; every other one has all three amounts.
+
+    `not_for_me`: the seller of the bond got this first payout; the month is done and all amounts are 0."""
 
     row: str
     month: str
@@ -116,6 +119,7 @@ class Payment:
     exit_remark: str | None
     recorded_at: int
     version: int
+    not_for_me: bool
 
 
 def day(text: str | None) -> dt.date | None:
@@ -132,7 +136,7 @@ def as_holding(row: Sequence[Any]) -> Holding:
 def as_payment(row: Sequence[Any]) -> Payment:
     """The columns of PAYMENTS stand in the order of the fields."""
     values = list(row)
-    values[7], values[10] = day(row[7]), day(row[10])
+    values[7], values[10], values[-1] = day(row[7]), day(row[10]), bool(row[-1])
     return Payment(*values)
 
 
