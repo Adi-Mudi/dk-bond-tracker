@@ -1,0 +1,91 @@
+{
+ "$schema": "tools/records/document.schema.json",
+ "id": "portfolio-goals-execution",
+ "title": "Portfolio and Goals: execution record of the contract",
+ "version": "0.1.0",
+ "versionStage": "dev.1",
+ "versionNote": "first-record",
+ "status": "in use",
+ "owner": "Claude (records builder)",
+ "updatedOn": "2027-01-01",
+ "blocks": [
+  {
+   "text": "One record for FEAT-033, 060, 070, 088, 095 and 098, because one contract serves them all."
+  },
+  {
+   "columns": [
+    "What",
+    "Value"
+   ],
+   "rows": [
+    [
+     "Specs",
+     "docs/specs/FEAT-033, 060, 070, 088, 095 and 098, each 0.1.0, In review"
+    ],
+    [
+     "Contract",
+     "contracts/openapi.yaml 0.10.0-dev.6+portfolio-and-goals"
+    ],
+    [
+     "Operations",
+     "getBonds, getBondDetail, refreshBondFacts, moveBond, getPlannedPayouts, linkGoal, getPayments, createPayment, getCashflowMatrix, getGoals, createGoal, getGoalDetail, updateGoal, archiveGoal, restoreGoal, getPrefs, updatePrefs"
+    ],
+    [
+     "Mock",
+     "none is used; the app tests have a small engine written by hand (apps/frontend/test/core/network/contract_engine.dart) whose answers are held against the contract. make mock starts Prism from the same file"
+    ]
+   ]
+  },
+  {
+   "columns": [
+    "Made from the contract by",
+    "Result"
+   ],
+   "rows": [
+    [
+     "config/scripts/gen_api_client.py",
+     "apps/frontend/lib/core/network/generated/"
+    ],
+    [
+     "config/scripts/gen_request_checks.py",
+     "apps/backend/src/shared/http/operations.json"
+    ]
+   ]
+  },
+  {
+   "columns": [
+    "Test run",
+    "Result"
+   ],
+   "rows": [
+    [
+     "Engine tests, run 53178174274 on d85a3d581",
+     "5,222 passed"
+    ],
+    [
+     "App tests, same run",
+     "1,463 passed"
+    ],
+    [
+     "Store of the app against the real engine",
+     "apps/frontend/test/real_stores_test.dart and real_move_test.dart, part of the app tests"
+    ],
+    [
+     "Generated requests",
+     "100 for each operation that the running engine serves, part of the engine tests"
+    ],
+    [
+     "Attack scan",
+     "29 operations, 0 findings"
+    ],
+    [
+     "Difference between contract and generated code",
+     "none: both generators with --check on d85a3d581"
+    ]
+   ]
+  },
+  {
+   "text": "Open: moveBond, linkGoal and the view holding have no door in the running engine; they get the generated requests after the wiring (FEAT-033, slice 6)."
+  }
+ ]
+}

@@ -2,8 +2,8 @@
  "id": "FEAT-095-contract-verification",
  "title": "FEAT-095 — contract verification checklist",
  "version": "0.1.0",
- "versionStage": "dev.4",
- "versionNote": "journeys-pictures-and-wide-screens",
+ "versionStage": "dev.5",
+ "versionNote": "verification-plan-and-report",
  "status": "answered by Claude (records builder); no audit, no signature and no approval yet",
  "owner": "Claude (tech lead)",
  "date": "2027-01-01",
@@ -20,10 +20,10 @@
  "work_order_step": "17 (Full testing)",
  "rule": "one row per point of the named subtabs, each with a reason; pass, partial (the issue that closes it, or adapted: the project decision it follows), pending (the later step, feature or issue that closes it) or n/a (why it does not apply); a point set once for the project points to the project's answer (AGENTS.md Feature sequence)",
  "counts": {
-  "partial": 58,
-  "pending": 51,
-  "pass": 145,
-  "n/a": 148
+  "partial": 62,
+  "pending": 37,
+  "pass": 157,
+  "n/a": 146
  },
  "items": [
   {
@@ -120,21 +120,21 @@
    "subtab": "Scope & Entry",
    "id": "2.1",
    "title": "PLAN FILE EXISTS",
-   "status": "pending",
+   "status": "partial",
    "evidence": [
-    "docs/verification/README.md"
+    "docs/reviews/portfolio-goals/verification-plan.json"
    ],
-   "note": "GAP: there is no verification plan for FEAT-095 in docs/verification, Full testing step"
+   "note": "adapted: one plan for the six features that share the contract, in docs/reviews/portfolio-goals, as FEAT-242 has one for its whole page; scope, risk, places, data, tools and exit values stand in it"
   },
   {
    "subtab": "Scope & Entry",
    "id": "2.2",
    "title": "CHECK ORDER FIXED",
-   "status": "partial",
+   "status": "pass",
    "evidence": [
-    ".github/workflows/code-checks.yml"
+    "docs/reviews/portfolio-goals/verification-plan.json#5. The order"
    ],
-   "note": "the order stands in the workflow, not in a plan — Full testing step"
+   "note": "nine steps in their order, from lint to the yes or no"
   },
   {
    "subtab": "Scope & Entry",
@@ -180,22 +180,21 @@
    "subtab": "Scope & Entry",
    "id": "2.7",
    "title": "TEST DESIGN TECHNIQUES NAMED",
-   "status": "partial",
+   "status": "pass",
    "evidence": [
-    "docs/planning/test-plan.json",
-    "apps/backend/tests/test_feat095_engine.py"
+    "docs/reviews/portfolio-goals/verification-plan.json#4. How the cases are chosen"
    ],
-   "note": "limits, states, two at once and stops are used in the tests, but no plan of FEAT-095 names them — Full testing step"
+   "note": "the plan names the ways for operations, states, money, database and pages"
   },
   {
    "subtab": "Scope & Entry",
    "id": "2.8",
    "title": "ROLES NAMED",
-   "status": "partial",
+   "status": "pass",
    "evidence": [
-    "AGENTS.md"
+    "docs/reviews/portfolio-goals/verification-plan.json#2. Who does what"
    ],
-   "note": "the roles are in the rules, not in a plan — Full testing step"
+   "note": "verification, owner and user of the contract and the yes or no are named"
   },
   {
    "subtab": "Scope & Entry",
@@ -221,12 +220,11 @@
    "subtab": "Scope & Entry",
    "id": "2.11",
    "title": "CONTRACT ELEMENT INVENTORY",
-   "status": "pending",
+   "status": "partial",
    "evidence": [
-    "docs/verification/README.md",
-    "docs/planning/traceability-matrix.json"
+    "docs/reviews/portfolio-goals/verification-elements.json"
    ],
-   "note": "GAP: no list of the contract elements of FEAT-095; the matrix names the operation and its tests, Full testing step"
+   "note": "adapted: one list for the six features that share the contract, in docs/reviews/portfolio-goals, as FEAT-242 has one for its whole page; 17 operations, six tables, five page parts and one website call, each with a test"
   },
   {
    "subtab": "Scope & Entry",
@@ -262,11 +260,11 @@
    "subtab": "Scope & Entry",
    "id": "2.15",
    "title": "RELEASE DEPENDENCIES",
-   "status": "partial",
+   "status": "pass",
    "evidence": [
-    "docs/reviews/portfolio-goals/build-slices.json"
+    "docs/reviews/portfolio-goals/verification-plan.json#in the order they are verified"
    ],
-   "note": "the order of the slices is written; which operations are shared stands only in the matrix — Full testing step"
+   "note": "the six features and the order of their verification are written"
   },
   {
    "subtab": "Scope & Entry",
@@ -274,9 +272,9 @@
    "title": "PLAN REVIEWED",
    "status": "pending",
    "evidence": [
-    "docs/verification/README.md"
+    "docs/reviews/portfolio-goals/verification-plan.json#Nobody but the writer has read this plan yet"
    ],
-   "note": "no plan to review yet, Full testing step"
+   "note": "the plan stands, but only its writer has read it; the owner of the contract and an independent reader, Full testing step"
   },
   {
    "subtab": "Scope & Entry",
@@ -449,9 +447,9 @@
    "title": "EVIDENCE LOCATION",
    "status": "partial",
    "evidence": [
-    "docs/planning/traceability-matrix.json"
+    "docs/reviews/portfolio-goals/verification-plan.json#8. Where the proof lies"
    ],
-   "note": "the matrix names the tests; a report of FEAT-095 has no place yet — Full testing step"
+   "note": "the plan names the places; the row of the matrix does not name the report yet — Complete step"
   },
   {
    "subtab": "Scope & Entry",
@@ -467,11 +465,11 @@
    "subtab": "Scope & Entry",
    "id": "4.10",
    "title": "RE-VERIFICATION TRIGGERS",
-   "status": "partial",
+   "status": "pass",
    "evidence": [
-    ".github/workflows/code-checks.yml"
+    "docs/reviews/portfolio-goals/verification-plan.json#7. When it runs again"
    ],
-   "note": "every pull request runs all checks; other reasons to verify again are not written down for FEAT-095 — Full testing step"
+   "note": "five reasons to run again are written: contract or database, tools, websites, GitHub or Android, every pull request and release"
   },
   {
    "subtab": "Scope & Entry",
@@ -731,11 +729,12 @@
    "subtab": "Scope & Entry",
    "id": "7.3",
    "title": "PLAN WRITTEN AFTER THE RUN",
-   "status": "pending",
+   "status": "partial",
    "evidence": [
-    "docs/verification/README.md"
+    "docs/reviews/portfolio-goals/verification-plan.json#written on 2027-01-01 after the first runs",
+    "docs/reviews/portfolio-goals/verification-plan.json#6. When it is good"
    ],
-   "note": "no plan yet; when it is written it has to say that the tests are older, Full testing step"
+   "note": "adapted: the plan was written after the first runs and says so; each exit value names its older source"
   },
   {
    "subtab": "Scope & Entry",
@@ -771,11 +770,11 @@
    "subtab": "Scope & Entry",
    "id": "7.7",
    "title": "ELEMENTS WITHOUT TESTS",
-   "status": "partial",
+   "status": "pass",
    "evidence": [
-    "docs/planning/traceability-matrix.json"
+    "docs/reviews/portfolio-goals/verification-elements.json#1. Operations"
    ],
-   "note": "every criterion has a test; that every part of the contract has one was not listed — Full testing step"
+   "note": "avoided: every operation, table and page part of the list has a test; single answers without one are counted at 2.12 of Conformance"
   },
   {
    "subtab": "Scope & Entry",
@@ -985,10 +984,9 @@
    "title": "EVERY DECLARED RESPONSE EXERCISED",
    "status": "partial",
    "evidence": [
-    "apps/backend/tests/test_feat033_contract_answers.py",
-    "apps/backend/tests/test_feat095_engine.py"
+    "docs/reviews/portfolio-goals/verification-elements.json#3. Answers that no test gives"
    ],
-   "note": "the answers of FEAT-095 are tested one by one; no list proves every declared one — Full testing step"
+   "note": "a recorder noted every answer of the engine tests: 90 of 112 declared answers of the 17 operations are given; of FEAT-095 no test gives getCashflowMatrix 429 — Full testing step"
   },
   {
    "subtab": "Conformance per Stage",
@@ -3189,11 +3187,12 @@
    "subtab": "Runtime, Defects & Evidence",
    "id": "4.3",
    "title": "SEVERITY AND OWNER",
-   "status": "n/a",
+   "status": "pass",
    "evidence": [
-    "docs/build/features/FEAT-095/contract-verification.json"
+    "docs/reviews/portfolio-goals/verification-defects.json#1. The list",
+    "docs/reviews/portfolio-goals/verification-defects.json#Target date of PG-19"
    ],
-   "note": "the code check in two rounds named no fault of this slice, and no audit has been made yet"
+   "note": "weight and owner stand for each of the 19 faults; 18 are closed, the open one, PG-19 in the log of the app, has to be closed before the release"
   },
   {
    "subtab": "Runtime, Defects & Evidence",
@@ -3229,11 +3228,11 @@
    "subtab": "Runtime, Defects & Evidence",
    "id": "4.7",
    "title": "ROOT CAUSE CLASSIFIED",
-   "status": "n/a",
+   "status": "pass",
    "evidence": [
-    "docs/build/features/FEAT-095/contract-verification.json"
+    "docs/reviews/portfolio-goals/verification-defects.json#contract gap"
    ],
-   "note": "the code check in two rounds named no fault of this slice, and no audit has been made yet"
+   "note": "each fault is marked as code, contract gap or test gap"
   },
   {
    "subtab": "Runtime, Defects & Evidence",
@@ -3249,11 +3248,11 @@
    "subtab": "Runtime, Defects & Evidence",
    "id": "4.9",
    "title": "DEFECT RECORD FIELDS",
-   "status": "pending",
+   "status": "partial",
    "evidence": [
-    "docs/verification/README.md"
+    "docs/reviews/portfolio-goals/verification-defects.json#2. Steps, expected and found"
    ],
-   "note": "no defect list of FEAT-095 yet, Full testing step"
+   "note": "adapted: steps, expected, found, rule, place and proof stand for each fault; the commit stands for the digest, because these builds have none"
   },
   {
    "subtab": "Runtime, Defects & Evidence",
@@ -3374,29 +3373,31 @@
    "title": "RESULTS LINKED TO RTM",
    "status": "partial",
    "evidence": [
-    "docs/planning/traceability-matrix.json"
+    "docs/planning/traceability-matrix.json",
+    "docs/reviews/portfolio-goals/verification-report.json"
    ],
-   "note": "the row names the tests, no results yet — Full testing step"
+   "note": "the row names the tests, the report names the results; the row does not name the report yet — Complete step"
   },
   {
    "subtab": "Runtime, Defects & Evidence",
    "id": "5.2",
    "title": "REPORT STORED",
-   "status": "pending",
+   "status": "pass",
    "evidence": [
-    "docs/verification/README.md"
+    "docs/reviews/portfolio-goals/verification-report.json#1. What was checked",
+    "docs/reviews/portfolio-goals/verification-plan.json#3. Where and with what"
    ],
-   "note": "GAP: no verification report for FEAT-095 yet, Full testing step"
+   "note": "report, versions of the tools and commit are stored; the digest of the release stands at 5.9"
   },
   {
    "subtab": "Runtime, Defects & Evidence",
    "id": "5.3",
    "title": "COVERAGE STATED",
-   "status": "pending",
+   "status": "pass",
    "evidence": [
-    "docs/verification/README.md"
+    "docs/reviews/portfolio-goals/verification-report.json#4. How much is covered"
    ],
-   "note": "GAP: no verification report for FEAT-095 yet, Full testing step"
+   "note": "17 of 17 operations, all shared parts, 90 of 112 declared answers"
   },
   {
    "subtab": "Runtime, Defects & Evidence",
@@ -3432,11 +3433,11 @@
    "subtab": "Runtime, Defects & Evidence",
    "id": "5.7",
    "title": "COMPLETION REPORT",
-   "status": "pending",
+   "status": "partial",
    "evidence": [
-    "docs/verification/README.md"
+    "docs/reviews/portfolio-goals/verification-report.json"
    ],
-   "note": "GAP: no verification report for FEAT-095 yet, Full testing step"
+   "note": "adapted: one report for the six features that share the contract, in docs/reviews/portfolio-goals, as FEAT-242 has one for its whole page; runs, results, other than planned, open faults and the risk that stays are in it"
   },
   {
    "subtab": "Runtime, Defects & Evidence",
@@ -3482,11 +3483,11 @@
    "subtab": "Runtime, Defects & Evidence",
    "id": "5.12",
    "title": "COVERAGE NUMBERS",
-   "status": "pending",
+   "status": "pass",
    "evidence": [
-    "docs/verification/README.md"
+    "docs/reviews/portfolio-goals/verification-report.json#4. How much is covered"
    ],
-   "note": "GAP: no verification report for FEAT-095 yet, Full testing step"
+   "note": "operations 100 %, messages none, shared parts 100 %, declared answers 80 %"
   },
   {
    "subtab": "Runtime, Defects & Evidence",
@@ -3502,21 +3503,21 @@
    "subtab": "Runtime, Defects & Evidence",
    "id": "5.14",
    "title": "RE-RUN COMMAND RECORDED",
-   "status": "pending",
+   "status": "partial",
    "evidence": [
-    "docs/verification/README.md"
+    "docs/reviews/portfolio-goals/verification-report.json#7. Run it again"
    ],
-   "note": "GAP: no verification report for FEAT-095 yet, Full testing step"
+   "note": "adapted: the command of each run and the versions stand there; the generated requests have no fixed seed, a failing one is printed with its values"
   },
   {
    "subtab": "Runtime, Defects & Evidence",
    "id": "5.15",
    "title": "EVIDENCE INDEX",
-   "status": "pending",
+   "status": "pass",
    "evidence": [
-    "docs/verification/README.md"
+    "docs/reviews/portfolio-goals/verification-report.json#8. Where everything lies"
    ],
-   "note": "GAP: no verification report for FEAT-095 yet, Full testing step"
+   "note": "part 8 of the report names every proof; the signed one comes with the release, see 5.10"
   },
   {
    "subtab": "Runtime, Defects & Evidence",
@@ -3532,11 +3533,11 @@
    "subtab": "Runtime, Defects & Evidence",
    "id": "5.17",
    "title": "DEFECT METRICS",
-   "status": "pending",
+   "status": "partial",
    "evidence": [
-    "docs/verification/README.md"
+    "docs/reviews/portfolio-goals/verification-defects.json#3. The numbers"
    ],
-   "note": "no defect list of FEAT-095 yet, Full testing step"
+   "note": "adapted: found, escaped and closed are counted for the six features together (19, 0, 18); instead of a mean time only the limit is known: no repair took longer than 10 hours and 41 minutes"
   },
   {
    "subtab": "Runtime, Defects & Evidence",
@@ -3663,21 +3664,21 @@
    "subtab": "Errors & Go / No-go",
    "id": "1.2",
    "title": "REPORT COMPLETE",
-   "status": "pending",
+   "status": "partial",
    "evidence": [
-    "docs/verification/README.md"
+    "docs/reviews/portfolio-goals/verification-report.json"
    ],
-   "note": "no report yet, Full testing step"
+   "note": "adapted: one report for the six features that share the contract, in docs/reviews/portfolio-goals, as FEAT-242 has one for its whole page; no part of it is empty"
   },
   {
    "subtab": "Errors & Go / No-go",
    "id": "1.3",
    "title": "DEFECT LIST CURRENT",
-   "status": "pending",
+   "status": "partial",
    "evidence": [
-    "docs/verification/README.md"
+    "docs/reviews/portfolio-goals/verification-defects.json"
    ],
-   "note": "no defect list of FEAT-095 yet, Full testing step"
+   "note": "the list is of 2027-01-01; it is looked at again within a day before the decision — Stop 2"
   },
   {
    "subtab": "Errors & Go / No-go",
@@ -4095,11 +4096,11 @@
    "subtab": "Errors & Go / No-go",
    "id": "4.3",
    "title": "EVIDENCE LINKED",
-   "status": "pending",
+   "status": "partial",
    "evidence": [
-    "docs/verification/README.md"
+    "docs/reviews/portfolio-goals/verification-report.json#8. Where everything lies"
    ],
-   "note": "no report file for FEAT-095, Full testing step"
+   "note": "report and proofs are stored; the row of the matrix does not name them yet — Complete step"
   },
   {
    "subtab": "Errors & Go / No-go",
