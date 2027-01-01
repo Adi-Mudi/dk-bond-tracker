@@ -64,6 +64,24 @@
   "python3 -B tools/versioning/check_locks.py; a changed hash of design/db/schema.sql goes into contracts/locks/contract-baseline.json",
   "take `state`, `drawing`, `steps` and `patch` out of this record and commit everything together"
  ],
+ "needed_from_others": [
+  {
+   "who": "engine agent",
+   "what": "portfolio/service.py and goals/service.py, without them import-linter stops with Missing layer; they ask for not_for_me before they show or count a payout, because v_payment.is_paid is 1 for it too"
+  },
+  {
+   "who": "Watchlist",
+   "what": "change_log stays with the Watchlist: a small door that writes the action paymentRecorded for a holding, in one file with an owner and named callers (shared_writers of layers.json), with Portfolio as a named caller"
+  },
+  {
+   "who": "lead",
+   "what": "new words for DBC-16, DBC-37 and DBC-38, which still speak of planned rows made at the Move"
+  },
+  {
+   "who": "lead",
+   "what": "docs/records.json and docs/planning/traceability-matrix.json written again by their programs; the two lock records be-lock.json and s3-layers-pass1-v0.10.0.json named in issue 622 under Locked records to reopen; the record of the feature in docs/specs"
+  }
+ ],
  "patch": [
   "diff --git a/apps/backend/src/features/goals/repository.py b/apps/backend/src/features/goals/repository.py",
   "index 55d41d44..7e6331c6 100644",
