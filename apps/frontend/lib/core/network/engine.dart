@@ -75,7 +75,7 @@ class Engine {
       await newLock(dataDir);
     } on Exception {
       _running = false;
-      throw const EngineNotReady('no_certificate');
+      throw EngineNotReady(_isFull() ? storageFull : 'no_certificate');
     }
     var failed = false;
     unawaited(
@@ -89,6 +89,30 @@ class Engine {
     );
     return _wait(() => failed);
   }
+
+  /// Whether the phone has no place for a small file in the folder of the start:
+  /// Android tells only that the certificate was not written, not why.
+  bool _isFull() {
+    final small = File('${dataDir.path}/run/space');
+    try {
+      small
+        ..createSync(recursive: true)
+        ..writeAsBytesSync(List.filled(4096, 0), flush: true);
+      return false;
+    } on FileSystemException catch (e) {
+      return const [_noSpace, _overQuota].contains(e.osError?.errorCode);
+    } finally {
+      try {
+        small.deleteSync();
+      } on FileSystemException {
+        // It was never there, or the next start writes over it.
+      }
+    }
+  }
+
+  /// ENOSPC and EDQUOT of Android and Linux.
+  static const _noSpace = 28;
+  static const _overQuota = 122;
 
   Future<String> _wait(bool Function() failed) async {
     final clock = Stopwatch()..start();

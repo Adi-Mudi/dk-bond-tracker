@@ -113,9 +113,30 @@ void main() {
       ),
     );
     expect(runs, 0);
+    expect(File('${dir.path}/run/space').existsSync(), isFalse);
     works = true;
     expect(await e.start(release: true), '1.0.0');
     expect(runs, 1);
+  });
+
+  test('FEAT118 XC6 TC48 a phone that is full before the certificate is '
+      'written is told as full', () async {
+    var runs = 0;
+    Directory('${dir.path}/run').createSync();
+    // Linux says of this file that there is no space left, as a full phone does.
+    Link('${dir.path}/run/space').createSync('/dev/full');
+    final e = engine(
+      (_) async => runs++,
+      (_) async => http.Response('', 500),
+      newLock: (_) async => throw PlatformException(code: 'identity'),
+    );
+    await expectLater(
+      e.start(release: true),
+      throwsA(
+        isA<EngineNotReady>().having((x) => x.reason, 'reason', storageFull),
+      ),
+    );
+    expect(runs, 0);
   });
 
   test('stops waiting when the engine cannot be started', () async {
