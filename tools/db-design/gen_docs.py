@@ -384,7 +384,7 @@ FIELDS = {
  "prefs": {"hideAmounts": ("stored", f"{ST}.is_amounts_hidden", ""), "startupHideAmounts": ("stored", f"{ST}.is_startup_amounts_hidden", ""), "emailAddress": ("stored", f"{ST}.email_address", ""),
    "autoFetchLastSyncedAt": ("derived", "latest successful fetch_run.finished_at", "L6"), "lastBackupAt": ("stored", f"{ST}.last_backup_at", ""), "snapshotStatus": ("stored", f"{ST}.snapshot_status", ""),
    "notificationRetentionDays": ("stored", f"{ST}.notification_retention_days", ""), "systemInformation": ("derived", "engine: app version, platform, schema version (PRAGMA user_version)", "P5 flag"),
-   "biometricLock": ("stored", f"{ST}.is_biometric_lock_on", ""), "lockTimeout": ("stored", f"{ST}.lock_timeout", ""), "alertPayout": ("stored", f"{ST}.is_payout_alert_on", ""),
+   "biometricLock": ("stored", f"{ST}.is_biometric_lock_on", ""), "lockTimeout": ("stored", f"{ST}.lock_timeout", ""), "lockPausedUntil": ("derived", f"engine: {ST}.lock_pause_ends_at while the pause runs by both clocks of the phone ({ST}.lock_pause_boot_at)", "FEAT-157 (ADR-0022)"), "alertPayout": ("stored", f"{ST}.is_payout_alert_on", ""),
    "alertRating": ("stored", f"{ST}.is_rating_alert_on", ""), "alertSync": ("stored", f"{ST}.is_sync_alert_on", ""), "emailAlert": ("stored", f"{ST}.is_email_alert_on", ""),
    "autoFetch": ("stored", f"{ST}.is_auto_fetch_on", "coming soon (DBC-H3)"), "autoFetchComingSoon": ("constant", "feature flag in the app", "ST-D2"),
    "gmailConnected": ("derived", "Google grant in the SecretStore (Android Keystore)", "no column: read-only, never in the DB (OD-3, CR-API-05)"),

@@ -323,7 +323,7 @@ class _PauseState extends ReadingState<_Pause> {
               ],
               decoration: InputDecoration(
                 contentPadding: const EdgeInsets.symmetric(vertical: 14),
-                enabledBorder: line(AppColor.cardLine),
+                enabledBorder: line(AppColor.slate),
                 focusedBorder: line(AppColor.accent),
               ),
             ),

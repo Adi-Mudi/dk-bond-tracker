@@ -12,6 +12,9 @@ import 'package:app/core/network/connection.dart';
 import 'package:app/core/network/generated/engine_api.dart';
 import 'package:app/core/widgets/app_text_field.dart';
 import 'package:app/features/watchlist/data/repositories/bond_companies_repository.dart';
+import 'package:app/features/settings/data/repositories/app_lock_store.dart';
+import 'package:app/features/settings/domain/entities/lock_setting.dart';
+import 'package:app/features/settings/domain/repositories/app_lock_repository.dart';
 import 'package:app/features/watchlist/data/repositories/watchlist_store.dart';
 import 'package:app/features/watchlist/domain/entities/company_bonds.dart';
 import 'package:app/features/watchlist/presentation/state/isin_lookup.dart';
@@ -168,6 +171,12 @@ class FakeEngine {
   );
 }
 
+/// The app lock is on. It asks no engine, so that a test counts only the questions of its page.
+class LockIsOn extends Fake implements AppLockRepository {
+  @override
+  Future<LockSetting> read() async => const LockSetting(isOn: true);
+}
+
 /// Opens the app, the Watchlist page and its add form.
 Future<void> openAddForm(
   WidgetTester tester,
@@ -187,6 +196,7 @@ Future<void> openAddForm(
         watchlistRepositoryProvider.overrideWithValue(
           watchlist ?? FakeWatchlist(),
         ),
+        appLockRepositoryProvider.overrideWithValue(LockIsOn()),
         connectedProvider.overrideWithValue(connected ?? () async => true),
         nowProvider.overrideWithValue(now ?? tester.binding.clock.now),
         if (bonds != null)

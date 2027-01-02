@@ -2,7 +2,7 @@
 // dart format off
 import 'package:app/core/network/api_client.dart';
 
-const contractVersion = '0.10.0-dev.8+portfolio-and-goals';
+const contractVersion = '0.10.0-dev.9+portfolio-and-goals';
 
 /// All operations of the engine.
 class EngineApi {
@@ -3573,7 +3573,7 @@ class PortfolioCashflowMatrixTotalInflowItem {
 }
 
 class Prefs {
-  const Prefs({required this.hideAmounts, required this.startupHideAmounts, required this.emailAddress, required this.autoFetchLastSyncedAt, required this.lastBackupAt, required this.snapshotStatus, required this.notificationRetentionDays, required this.systemInformation, required this.biometricLock, required this.lockTimeout, required this.lockPausedUntil, required this.alertPayout, required this.alertRating, required this.alertSync, required this.emailAlert, required this.autoFetch, required this.autoFetchComingSoon, required this.gmailConnected, required this.driveConnected, required this.extraLockOn, required this.driveEmailAddress, required this.lastEmailSentAt, required this.watchlistAutoDeleteDays});
+  const Prefs({required this.hideAmounts, required this.startupHideAmounts, required this.emailAddress, required this.autoFetchLastSyncedAt, required this.lastBackupAt, required this.snapshotStatus, required this.notificationRetentionDays, required this.systemInformation, required this.biometricLock, required this.lockTimeout, required this.alertPayout, required this.alertRating, required this.alertSync, required this.emailAlert, required this.autoFetch, required this.autoFetchComingSoon, required this.gmailConnected, required this.driveConnected, required this.extraLockOn, required this.driveEmailAddress, required this.lastEmailSentAt, required this.watchlistAutoDeleteDays, required this.lockPausedUntil});
 
   factory Prefs.fromJson(Map<String, dynamic> json) => Prefs(
         hideAmounts: json['hideAmounts'] as bool,
@@ -3586,7 +3586,6 @@ class Prefs {
         systemInformation: json['systemInformation'] == null ? null : PrefsSystemInformation.fromJson(json['systemInformation'] as Map<String, dynamic>),
         biometricLock: json['biometricLock'] as bool,
         lockTimeout: PrefsLockTimeout.parse(json['lockTimeout']),
-        lockPausedUntil: json['lockPausedUntil'] == null ? null : json['lockPausedUntil'] as String,
         alertPayout: json['alertPayout'] as bool,
         alertRating: json['alertRating'] as bool,
         alertSync: json['alertSync'] as bool,
@@ -3599,6 +3598,7 @@ class Prefs {
         driveEmailAddress: json['driveEmailAddress'] == null ? null : json['driveEmailAddress'] as String,
         lastEmailSentAt: json['lastEmailSentAt'] == null ? null : json['lastEmailSentAt'] as String,
         watchlistAutoDeleteDays: json['watchlistAutoDeleteDays'] as int,
+        lockPausedUntil: json['lockPausedUntil'] == null ? null : json['lockPausedUntil'] as String,
       );
 
   final bool hideAmounts;
@@ -3611,7 +3611,6 @@ class Prefs {
   final PrefsSystemInformation? systemInformation;
   final bool biometricLock;
   final PrefsLockTimeout lockTimeout;
-  final String? lockPausedUntil;
   final bool alertPayout;
   final bool alertRating;
   final bool alertSync;
@@ -3624,6 +3623,7 @@ class Prefs {
   final String? driveEmailAddress;
   final String? lastEmailSentAt;
   final int watchlistAutoDeleteDays;
+  final String? lockPausedUntil;
 
   Map<String, dynamic> toJson() => {
         'hideAmounts': hideAmounts,
@@ -3636,7 +3636,6 @@ class Prefs {
         'systemInformation': systemInformation == null ? null : systemInformation!.toJson(),
         'biometricLock': biometricLock,
         'lockTimeout': lockTimeout.wire,
-        'lockPausedUntil': lockPausedUntil,
         'alertPayout': alertPayout,
         'alertRating': alertRating,
         'alertSync': alertSync,
@@ -3649,6 +3648,7 @@ class Prefs {
         'driveEmailAddress': driveEmailAddress,
         'lastEmailSentAt': lastEmailSentAt,
         'watchlistAutoDeleteDays': watchlistAutoDeleteDays,
+        'lockPausedUntil': lockPausedUntil,
       };
 }
 

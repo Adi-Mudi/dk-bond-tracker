@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'package:app/core/theme/app_theme.dart';
 import 'package:app/core/utils/state.dart';
+import 'package:app/core/widgets/app_card.dart';
 import 'package:app/core/widgets/app_lock.dart';
 import 'package:app/core/widgets/toast.dart';
 import 'package:app/features/settings/domain/entities/lock_setting.dart';
@@ -114,13 +115,7 @@ class _SettingsPageState extends ReadingState<SettingsPage> {
     AppLocalizations words,
     LockSetting? setting, {
     required bool failed,
-  }) => Container(
-    padding: const EdgeInsets.all(AppSpace.m),
-    decoration: BoxDecoration(
-      color: AppColor.surface,
-      border: Border.all(color: AppColor.cardLine),
-      borderRadius: BorderRadius.circular(AppRadius.card),
-    ),
+  }) => AppCard(
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: AppSpace.s,
@@ -190,7 +185,7 @@ class _Box extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Material(
     color: back,
-    borderRadius: BorderRadius.circular(AppRadius.card),
+    borderRadius: BorderRadius.circular(AppRadius.button),
     child: Padding(
       padding: const EdgeInsets.symmetric(
         horizontal: AppSpace.m,
