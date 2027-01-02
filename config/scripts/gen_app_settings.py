@@ -21,6 +21,7 @@ def body(given):
     engine, wait = given["engine"], given["wait_ms"]
     rows = [
         f"engineHost = '{engine['host']}'",
+        f"startLook = {time(engine['start_look_ms'])}",
         f"startPoll = {time(engine['start_poll_ms'])}",
         f"startLimit = {time(engine['start_limit_ms'])}",
         f"healthLimit = {time(engine['health_limit_ms'])}",

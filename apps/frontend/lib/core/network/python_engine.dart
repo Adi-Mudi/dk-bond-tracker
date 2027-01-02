@@ -12,8 +12,8 @@ final PythonBridge _secrets = PythonBridge()
     _secrets.send(await const SecretStore().answer(question));
   });
 
-/// Android makes a new key and certificate for the next start of the engine, and
-/// leaves both in `run/identity`; the app gets only the certificate (ADR-0068).
+/// Android makes a new key and certificate for one start of the engine, and
+/// leaves both in `run/identity` of [folder]; the app gets only the certificate (ADR-0068).
 Future<List<int>> newIdentity(Directory folder) async {
   final made = await const MethodChannel('dkbt/phone')
       .invokeMethod<String>('identity', {'folder': folder.path});

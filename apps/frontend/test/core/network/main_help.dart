@@ -44,6 +44,7 @@ class WholeApp {
   /// How often the app started an engine, and how often it made a certificate.
   int starts = 0;
   int locks = 0;
+  int _made = 0;
 
   List<int> get asked => _noted.ports;
   int get port => _server!.port;
@@ -91,6 +92,7 @@ class WholeApp {
       request.response.write('{"status":"ok","version":"1.0.0"}');
       request.response.close().ignore();
     });
+    _made++;
     return own.certificate;
   }
 
@@ -113,12 +115,18 @@ class WholeApp {
         const MethodChannel('plugins.flutter.io/path_provider'),
         (_) async => folder.path,
       )
-      ..setMockMethodCallHandler(
-        const MethodChannel('dkbt/phone'),
-        (call) async => call.method == 'identity' ? _newCertificate() : null,
-      );
+      ..setMockMethodCallHandler(const MethodChannel('dkbt/phone'), (
+        call,
+      ) async {
+        if (call.method != 'identity') return null;
+        final folder = (call.arguments as Map)['folder'] as String;
+        final made = await _newCertificate();
+        await emptyIdentity(Directory(folder));
+        return made;
+      });
     app.runEngine = (_) async {
-      starts++;
+      final mine = ++starts;
+      await until(() => _made >= mine); // the engine waits for its certificate
       engine();
     };
     await tester.runAsync(() async {

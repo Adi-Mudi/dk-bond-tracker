@@ -179,7 +179,8 @@ late List<int> identity;
 final ownEngine = Engine(
   dataDir: data,
   run: runPython,
-  newLock: (folder) async => line.trust(identity = await newIdentity(folder)),
+  newLock: (folder) async => identity = await newIdentity(folder),
+  trust: line.trust,
   client: line,
 );
 
