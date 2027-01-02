@@ -3,10 +3,10 @@
  "kind": "srs_rtm",
  "title": "Core business rules for the database design (db-claude lane) — requirements & RTM",
  "version": "1.13.0",
- "versionStage": "dev.1",
- "versionNote": "findings-of-the-checker",
+ "versionStage": "dev.2",
+ "versionNote": "when-a-month-is-free",
  "owner": "Claude (tech lead)",
- "updatedOn": "2027-01-01",
+ "updatedOn": "2027-01-02",
  "status": "approved",
  "approvals": [{"role": "Developer / data owner", "name": "Adi-Mudi", "date": "2026-12-10"}],
  "project": "dk-bond-tracker",
@@ -1094,7 +1094,7 @@
   },
   {
    "id": "DBC-38",
-   "text": "After an Early exit is saved, no planned payout after the EXIT DAY SHALL be shown or counted, so none of them is ever Due or brings Danger. The border is the exit day, not the month from which the sheet was opened. There is nothing to delete, because planned payouts are not stored (DBC-16); saved payments SHALL stay, and a payout on or before the exit day that is Due stays Due. The exit itself SHALL be stored in the month of the tapped cell, or in the next free month when this one is taken. After the end of a bond a payment for an older payout that is still Due SHALL be accepted, and one for a later payout SHALL be refused.",
+   "text": "After an Early exit is saved, no planned payout after the EXIT DAY SHALL be shown or counted, so none of them is ever Due or brings Danger. The border is the exit day, not the month from which the sheet was opened. There is nothing to delete, because planned payouts are not stored (DBC-16); saved payments SHALL stay, and a payout on or before the exit day that is Due stays Due. The exit itself SHALL be stored in the month of the tapped cell, or in the next free month. A month is not free when it has a payment, or when its planned payout is on or before the exit day: that payout stays Due and can still be entered. After the end of a bond a payment for an older payout that is still Due SHALL be accepted, and one for a later payout SHALL be refused.",
    "category": "payment",
    "check_method": "db_review",
    "status": "accepted",
@@ -1113,9 +1113,9 @@
      "then": "May to December are not planned any more, April stays Due, January to March stay, and no row was deleted"
     },
     {
-     "given": "the same exit, where December already has a saved payment",
+     "given": "the same exit, where December already has a saved payment; and the same exit saved from the cell of April, whose payout is Due",
      "when": "it is saved",
-     "then": "it is stored in January, the next free month, with the exit day 20 April"
+     "then": "the first is stored in January, the second in May, the next free month, both with the exit day 20 April; the payout of April stays Due"
     },
     {
      "given": "the same holding after the exit",
@@ -1970,8 +1970,8 @@
    "id": "TC-DBC-38",
    "title": "After an Early exit is saved, no planned payout after the EXIT DAY SHA",
    "type": "db_review",
-   "steps": "(1) Given a monthly holding with payouts on the 15th, January to March saved; when an Early exit with the exit day 20 April is saved from the cell of December. (2) Given the same exit, where December already has a saved payment; when it is saved. (3) Given the same holding after the exit; when a payment for April and then one for May is sent.",
-   "expected": "(1) May to December are not planned any more, April stays Due, January to March stay, and no row was deleted. (2) it is stored in January, the next free month, with the exit day 20 April. (3) April is saved; May is refused with 409 and nothing is stored.",
+   "steps": "(1) Given a monthly holding with payouts on the 15th, January to March saved; when an Early exit with the exit day 20 April is saved from the cell of December. (2) Given the same exit, where December already has a saved payment; and the same exit saved from the cell of April, whose payout is Due; when it is saved. (3) Given the same holding after the exit; when a payment for April and then one for May is sent.",
+   "expected": "(1) May to December are not planned any more, April stays Due, January to March stay, and no row was deleted. (2) the first is stored in January, the second in May, the next free month, both with the exit day 20 April; the payout of April stays Due. (3) April is saved; May is refused with 409 and nothing is stored.",
    "status": "planned"
   },
   {

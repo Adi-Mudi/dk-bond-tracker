@@ -3,10 +3,10 @@
  "kind": "global_prd",
  "title": "DK Bond Tracker — Global PRD & Requirements (single consolidated document)",
  "version": "1.7.2",
- "versionStage": "dev.1",
- "versionNote": "findings-of-the-checker",
+ "versionStage": "dev.2",
+ "versionNote": "when-a-month-is-free",
  "owner": "Claude (tech lead)",
- "updatedOn": "2027-01-01",
+ "updatedOn": "2027-01-02",
  "status": "draft",
  "project": "dk-bond-tracker",
  "consolidated_from": [
@@ -5339,7 +5339,7 @@
   },
   {
    "id": "PF-E14",
-   "text": "A saved early exit SHALL finish the bond: its state is Matured, no payout after the exit day is planned any more (DBC-38), and the company is free for a new bond. An earlier payout that is Due SHALL stay Due until the owner enters it. The exit SHALL be stored in the month of the tapped cell, or, when this month already has a payment, in the next free month; only the Exit Date says when the bond was sold. The proceeds SHALL count as Received, not as interest.",
+   "text": "A saved early exit SHALL finish the bond: its state is Matured, no payout after the exit day is planned any more (DBC-38), and the company is free for a new bond. An earlier payout that is Due SHALL stay Due until the owner enters it. The exit SHALL be stored in the month of the tapped cell, or in the next free month. A month is not free when it has a payment, or when its planned payout is on or before the exit day: that payout stays Due and can still be entered. Only the Exit Date says when the bond was sold. The proceeds SHALL count as Received, not as interest.",
    "category": "logic",
    "check_method": "logic_review",
    "status": "accepted",
@@ -5373,9 +5373,9 @@
      "then": "it stands in the cell of June 2027, and its sheet reads Exit Date 20 Dec 2026"
     },
     {
-     "given": "an exit sent for a month that already has a saved payment",
+     "given": "an exit sent for a month that is not free: it has a saved payment, or its planned payout is on or before the exit day",
      "when": "it is saved",
-     "then": "it stands in the next month without a payment, and the saved payment is not changed"
+     "then": "it stands in the next free month; the saved payment is not changed, and the planned payout stays Due and can still be entered"
     },
     {
      "given": "an exit is saved while an older payout is Due",
@@ -11214,8 +11214,8 @@
    "id": "TC-PF-E14",
    "title": "After an early exit (PF-E14)",
    "type": "logic",
-   "steps": "(1) Given a bond with payouts until 2028; when an early exit with the exit day 20 Dec 2026 is saved from the cell of June 2027. (2) Given the same company; when a new bond of it is added to the Watchlist. (3) Given a bond linked to a goal; when its early exit is saved. (4) Given the sheet was opened from the cell of June 2027 and the exit day is 20 Dec 2026; when the exit is saved. (5) Given an exit sent for a month that already has a saved payment; when it is saved. (6) Given an exit is saved while an older payout is Due; when the older payout is entered afterwards.",
-   "expected": "(1) no payout after 20 Dec 2026 is planned, the card is grey and the state Matured. (2) it is allowed. (3) the proceeds are not counted as returns of the goal. (4) it stands in the cell of June 2027, and its sheet reads Exit Date 20 Dec 2026. (5) it stands in the next month without a payment, and the saved payment is not changed. (6) it is saved; a payment for a payout after the exit day is refused with 409.",
+   "steps": "(1) Given a bond with payouts until 2028; when an early exit with the exit day 20 Dec 2026 is saved from the cell of June 2027. (2) Given the same company; when a new bond of it is added to the Watchlist. (3) Given a bond linked to a goal; when its early exit is saved. (4) Given the sheet was opened from the cell of June 2027 and the exit day is 20 Dec 2026; when the exit is saved. (5) Given an exit sent for a month that is not free: it has a saved payment, or its planned payout is on or before the exit day; when it is saved. (6) Given an exit is saved while an older payout is Due; when the older payout is entered afterwards.",
+   "expected": "(1) no payout after 20 Dec 2026 is planned, the card is grey and the state Matured. (2) it is allowed. (3) the proceeds are not counted as returns of the goal. (4) it stands in the cell of June 2027, and its sheet reads Exit Date 20 Dec 2026. (5) it stands in the next free month; the saved payment is not changed, and the planned payout stays Due and can still be entered. (6) it is saved; a payment for a payout after the exit day is refused with 409.",
    "level": "LOCAL",
    "status": "planned"
   },

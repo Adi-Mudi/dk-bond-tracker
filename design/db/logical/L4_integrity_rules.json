@@ -3,11 +3,11 @@
  "id": "db-logical-L4_integrity_rules",
  "title": "L4 — Integrity rules (db-claude lane)",
  "version": "2.0.0",
- "versionStage": "dev.1",
- "versionNote": "planned-payouts-are-worked-out",
+ "versionStage": "dev.2",
+ "versionNote": "when-a-month-is-free",
  "status": "in use",
  "owner": "Claude (tech lead)",
- "updatedOn": "2027-01-01",
+ "updatedOn": "2027-01-02",
  "blocks": [
   {"heading": "L4 — Integrity rules (db-claude lane)", "level": 1},
   {"points": [
@@ -80,7 +80,7 @@
   {"columns": ["Unit", "Steps"], "rows": [
    ["Save to Watchlist", "B1 check → if absent, insert `issuer_company` (issuer code from the ISIN; name if known) + `bond_instrument` (ISIN; facts if fetched) → insert `bond_position` + `watchlist_entry` + `change_log(saved)`. Works offline / not found (AF-02)."],
    ["Move to Portfolio", "B2 check → insert `holding` → set `watchlist_entry.moved_at` → insert one `monthly_payment` row for each payout the owner saves with the Move (none for a planned payout, DBC-16) → `change_log(moved)` (+ `limitOverride`)"],
-   ["Record payment", "B7/B8 checks → insert one recorded row for the month (an Early exit: for the tapped month or the next free one; nothing is deleted) → `change_log(paymentRecorded)`"],
+   ["Record payment", "B7/B8 checks → insert one recorded row for the month (an Early exit: for the tapped month or the next free one: a month with a payment, or with a planned payout on or before the exit day, is not free; nothing is deleted) → `change_log(paymentRecorded)`"],
    ["Remove (human)", "B5/B6 → delete `change_log` → `watchlist_entry` → `bond_position`"],
    ["Fetch merge", "insert `fetch_run` + `source_snapshot` rows → upsert `issuer_company` (name + normalised name), `bond_instrument` (facts) → `instrument_rating` (every rating sentence of every website: a new row, or the last time of one that goes on; CR-031) → `instrument_change` rows → alerts; the raw answers of earlier days are cleared afterwards in a transaction of their own"],
    ["Midnight clear", "`job_run` row → delete `source_snapshot` rows older than today → finish `job_run` (fetch_run kept)"]
