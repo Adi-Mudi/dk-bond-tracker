@@ -15,6 +15,7 @@ import java.security.spec.ECGenParameterSpec
 /**
  * A new key and a certificate for 127.0.0.1, for one start of the engine (ADR-0068). Android makes the key and the
  * signature; only the form around them (X.509, RFC 5280) is written here. The engine reads the file once and deletes it.
+ * It may wait for the file already, so the file appears complete or not at all: written beside, then renamed.
  */
 object EngineIdentity {
     /** Writes both to run/identity in [folder], and returns the certificate alone: the key never leaves the file. */
@@ -22,9 +23,15 @@ object EngineIdentity {
         val pair = KeyPairGenerator.getInstance("EC").apply { initialize(ECGenParameterSpec("secp256r1")) }.generateKeyPair()
         val certificate = pem("CERTIFICATE", certificate(pair))
         val file = File(folder, "run/identity").apply { parentFile!!.mkdirs(); delete() }
+        val beside = File(folder, "run/identity.new").apply { delete() }
         val onlyTheApp = OsConstants.S_IRUSR or OsConstants.S_IWUSR
-        val door = Os.open(file.path, OsConstants.O_WRONLY or OsConstants.O_CREAT or OsConstants.O_EXCL, onlyTheApp)
-        FileOutputStream(door).use { it.write((pem("PRIVATE KEY", pair.private.encoded) + certificate).toByteArray()) }
+        val door = Os.open(beside.path, OsConstants.O_WRONLY or OsConstants.O_CREAT or OsConstants.O_EXCL, onlyTheApp)
+        try {
+            FileOutputStream(door).use { it.write((pem("PRIVATE KEY", pair.private.encoded) + certificate).toByteArray()) }
+            Os.rename(beside.path, file.path)
+        } finally {
+            beside.delete()   // only there after a fault, for example on a full phone
+        }
         return certificate
     }
 
