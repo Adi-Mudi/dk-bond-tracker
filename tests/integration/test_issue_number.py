@@ -7,6 +7,7 @@ import os
 import re
 import shutil
 import subprocess
+import sys
 from pathlib import Path
 
 import pytest
@@ -82,7 +83,7 @@ class Project:
         self.folder, self.top, self.answers = folder, folder / "project", folder / "answers"
         # nothing of this computer's own git settings, and nothing a running hook hands over
         days = {k: v for k, v in self.env.items() if k.endswith("_DATE")}
-        self.env = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
+        self.env = {k: v for k, v in os.environ.items() if not k.startswith(("GIT_", "GITHUB_"))}
         self.env |= days | {"HOME": str(folder), "GIT_CONFIG_NOSYSTEM": "1", "ANSWERS": str(self.answers), "GIT_EDITOR": "true"}
         self.env["PATH"] = f"{folder / 'bin'}:{self.env['PATH']}"
         for who in ("AUTHOR", "COMMITTER"):
@@ -489,3 +490,207 @@ def test_a_broken_hook_says_so(project):
     assert out.count("could not be checked") == 1
     out = project.refused("commit", "--allow-empty", "-m", "docs: a change (#773)", word="the check of the issue number did not run")
     assert "nothing was committed" in out
+
+
+# one folder of hooks for every branch and every work tree of a computer (#799); it is named by its whole path
+
+NOT_HERE = "not checked, because this branch does not have"
+
+
+class Computer(Project):
+    def __init__(self, folder):
+        super().__init__(folder)
+        self.on(BEFORE)
+        self.git("switch", "-q", "old-work")
+        self.git("rm", "-rq", "tools", "config", "docs")  # a branch from before all checks
+        self.git("-c", "core.hooksPath=/dev/null", "commit", "-qm", "docs: a branch without any check")
+        self.git("push", "-q", "origin", "old-work")
+        self.git("switch", "-q", "feat")
+        self.on(AFTER)
+
+    def spread(self):
+        """Work trees hold whole paths, so each test makes its own."""
+        self.places = {"new": self.top}
+        self.git("worktree", "add", "-q", "--detach", "../lock", "feat")
+        self.git("worktree", "add", "-q", "../old", "old-work")
+        self.git("worktree", "add", "-q", "--detach", "../loose", "feat")
+        self.git("switch", "-qc", "773-new")
+        self.places |= {name: self.folder / name for name in ("old", "loose")}
+        self.git("config", "core.hooksPath", str(self.folder / "lock/tools/git-hooks"))
+        return self
+
+
+@pytest.fixture(scope="module")
+def first_computer(tmp_path_factory):
+    return Computer(tmp_path_factory.mktemp("first"))
+
+
+@pytest.fixture
+def computer(first_computer, tmp_path):
+    shutil.copytree(first_computer.folder, tmp_path / "own", symlinks=True)
+    return copy.copy(first_computer).at(tmp_path / "own").spread()
+
+
+def test_every_place_refuses_a_commit_and_a_branch_without_a_number(computer):
+    assert not (computer.places["old"] / "tools").exists()
+    for name, place in computer.places.items():
+        computer.refused("commit", "--allow-empty", "-m", "docs: a change", word=NO_ISSUE, where=place)
+        computer.refused("branch", f"work-{name}", word=NO_NUMBER, where=place)
+        computer.commit(where=place)  # the right one goes through
+
+
+def test_every_place_refuses_a_push_with_a_closed_issue(computer):
+    computer.issue(774, state="closed")
+    for name, place in computer.places.items():
+        computer.commit("docs: a change (#774)", where=place)
+        computer.refused("push", "-q", "origin", f"HEAD:refs/heads/773-{name}", word="is closed", where=place)
+
+
+def test_a_good_push_from_every_place(computer):
+    for name, place in computer.places.items():
+        computer.commit(where=place)
+        computer.git("push", "-q", "origin", f"HEAD:refs/heads/773-{name}", where=place)
+
+
+def test_an_old_branch_goes_on_and_one_sentence_names_what_was_not_checked(computer):
+    old = computer.places["old"]
+    (old / "a.txt").write_text("x", encoding="utf-8")
+    computer.git("add", "a.txt", where=old)
+    out = computer.git("commit", "-m", "docs: a change (#773)", where=old)
+    for hook, check in (("pre-commit", "tools/versioning/check_versions.py"), ("commit-msg", "tools/versioning/release.py")):
+        (line,) = [one for one in out.splitlines() if one.startswith(f"{hook}: {NOT_HERE}")]
+        assert check in line
+    assert "can't open file" not in out
+    out = computer.git("push", "origin", "HEAD:refs/heads/773-old", where=old)
+    assert f"pre-push: {NOT_HERE}" in out
+
+
+def test_a_check_that_is_too_old_for_the_question_stops_nothing(computer):
+    """db-claude has check_versions.py without --staged."""
+    old = computer.places["old"]
+    (old / "tools/versioning").mkdir(parents=True)
+    (old / "tools/versioning/check_versions.py").write_text(
+        "import argparse\nap = argparse.ArgumentParser()\nap.add_argument('--base')\nap.parse_args()\n", encoding="utf-8"
+    )
+    computer.git("add", "tools", where=old)
+    assert f"pre-commit: {NOT_HERE}" in computer.git("commit", "-m", "docs: a change (#773)", where=old)
+
+
+def test_a_check_that_was_taken_away_still_stops(computer):
+    """Only a branch that never had it is free."""
+    for name, hook in (("release.py", ["commit-msg", "text"]), ("check_versions.py", ["pre-commit"])):
+        (computer.top / "text").write_text("docs: a change (#773)", encoding="utf-8")
+        started = [str(computer.folder / "lock/tools/git-hooks" / hook[0]), *hook[1:]]
+        assert computer.run(*started)[0] == 0
+        (computer.top / "tools/versioning" / name).unlink()
+        code, out = computer.run(*started)
+        assert code == 1
+        assert "nothing was committed" in out
+        computer.git("checkout", "-q", "--", f"tools/versioning/{name}")
+
+
+def test_the_checks_of_the_branch_still_stop(computer):
+    computer.refused("commit", "--allow-empty", "-m", "a title without its kind (#773)", word="Conventional Commit")
+
+
+def test_fetch_merge_and_rebase_go_on_everywhere(computer):
+    for name, place in computer.places.items():
+        computer.git("fetch", "-q", "origin", where=place)
+        computer.commit(f"docs: {name} (#773)", f"{name}.txt", place)
+        computer.commit(f"docs: {name} again (#773)", f"{name}2.txt", place)
+        computer.git("rebase", "-q", "--force-rebase", "HEAD~2", where=place)
+    computer.git("merge", "-q", "--no-ff", "--no-edit", "773-new", where=computer.places["loose"])
+    computer.git("merge", "-q", "--no-ff", "--no-edit", "773-new", where=computer.places["old"])
+
+
+def test_a_refusal_says_the_next_step_in_one_line(computer):
+    computer.issue(774, state="closed")
+    old = computer.places["old"]
+    outs = [
+        computer.refused("commit", "--allow-empty", "-m", "docs: a change", word=NO_ISSUE, where=old),
+        computer.refused("branch", "work", word=NO_NUMBER, where=old),
+    ]
+    computer.commit("docs: a change (#774)", where=old)
+    outs.append(computer.refused("push", "-q", "origin", "HEAD:refs/heads/773-x", word="is closed", where=old))
+    for out in outs:
+        (line,) = [one for one in out.splitlines() if "gh issue create" in one]
+        assert "check_change.py --form" in line
+        assert "the Developer approves it" in line
+        program = line.split("python3 ")[1].split(" --form")[0].strip("'")
+        assert computer.run("python3", "-B", program, "--form", where=old)[0] == 0  # it works from every place
+
+
+def setup(computer):
+    code, out = computer.run("python3", "-B", "config/scripts/issue_number.py", "setup")
+    assert code == 0, out
+    return computer.git("config", "core.hooksPath"), out
+
+
+def test_setup_leaves_the_fixed_folder(computer):
+    path = str(computer.folder / "lock/tools/git-hooks")
+    now, out = setup(computer)
+    assert now == path
+    assert path in out
+
+
+def test_setup_says_it_when_the_fixed_folder_is_missing(computer):
+    (computer.folder / "lock").rename(computer.folder / "gone")
+    now, out = setup(computer)
+    assert now == "tools/git-hooks"
+    assert "is missing" in out
+    assert "git ran no hook" in out
+
+
+def test_setup_switches_a_new_clone_on(computer):
+    computer.git("config", "--unset", "core.hooksPath")
+    computer.git("config", "--global", "core.hooksPath", str(computer.folder / "lock/tools/git-hooks"))  # of this person, not of the project
+    now, out = setup(computer)
+    assert now == "tools/git-hooks"
+    assert "switched on" in out
+    computer.refused("commit", "--allow-empty", "-m", "docs: a change", word=NO_ISSUE)
+
+
+def test_make_setup_uses_it():
+    text = (ROOT / "config/scripts/setup.sh").read_text(encoding="utf-8")
+    assert "issue_number.py setup" in text
+    assert "git config core.hooksPath" not in text
+
+
+def test_a_missing_folder_is_noticed(computer):
+    """git itself says nothing: the guard of the AI helpers and make check ask."""
+
+    def guard(line):
+        return computer.run(
+            sys.executable, "-B", str(ROOT / ".agents/guards/run.py"), "--root", str(computer.top), "--skip", "G-013", "event", "-",
+            given='{"kind": "command", "command": "%s"}' % line,
+        )  # fmt: skip
+
+    def check():
+        return computer.run("python3", "-B", "config/scripts/issue_number.py", "lock")
+
+    assert guard("git commit -m x")[0] == check()[0] == 0
+    (computer.folder / "lock").rename(computer.folder / "gone")
+    computer.git("commit", "-q", "--allow-empty", "-m", "no check at all")  # so silent is git
+    for line in ("git commit -m x", "cd /srv && git push origin 773-x", "git merge 773-x"):
+        code, out = guard(line)
+        assert code == 1
+        assert "G-017" in out
+        assert "git runs no hook" in out
+    assert guard("git status")[0] == 0
+    code, out = check()
+    assert code == 3
+    assert "git runs no hook" in out
+
+
+def test_a_copy_without_the_switch_is_noticed(computer):
+    computer.git("config", "--unset", "core.hooksPath")
+    code, out = computer.run("python3", "-B", "config/scripts/issue_number.py", "lock")
+    assert code == 3
+    assert "not switched on" in out
+
+
+def test_a_hook_that_git_cannot_start_is_noticed(computer):
+    (computer.folder / "lock/tools/git-hooks/commit-msg").chmod(0o644)
+    code, out = computer.run("python3", "-B", "config/scripts/issue_number.py", "lock")
+    assert code == 3
+    assert "commit-msg" in out

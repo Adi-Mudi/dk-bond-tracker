@@ -1,6 +1,9 @@
 #!/usr/bin/env bash
+# One folder of hooks serves every branch of a computer (#799): the issue number is checked by the program beside this hook,
+# all other checks are those of the branch. What an old branch never had is named in one sentence and stops nothing.
 set -euo pipefail
 
+lock="$(cd "$(dirname "$0")/../.." && pwd)"
 msg_file="$1"
 
 if grep -Eiq 'codebuff|freebuff' "$msg_file"; then
@@ -10,15 +13,21 @@ if grep -Eiq 'codebuff|freebuff' "$msg_file"; then
   exit 1
 fi
 
-# The subject has the Conventional Commits form and at most 72 characters; a merge keeps git's own text.
 cd "$(git rev-parse --show-toplevel)"
-subject="$(grep -vE '^#' "$msg_file" | grep -m1 . || true)"
-python3 -B tools/versioning/release.py --check-commit "$subject" >&2 || exit 1
+never=""
+# The subject has the Conventional Commits form and at most 72 characters; a merge keeps git's own text.
+if [ -e tools/versioning/release.py ] || git cat-file -e HEAD:tools/versioning/release.py 2>/dev/null; then
+  subject="$(grep -vE '^#' "$msg_file" | grep -m1 . || true)"
+  python3 -B tools/versioning/release.py --check-commit "$subject" >&2 || { echo "commit-msg: nothing was committed." >&2; exit 1; }
+else never="tools/versioning/release.py"; fi
 # the text names its issue (#773); a real merge and a release of the version program are free
-python3 -B config/scripts/issue_number.py commit "$msg_file" >&2 || {
-  [ $? = 3 ] || echo "commit-msg: the check of the issue number did not run: python3 or config/scripts/issue_number.py does not work here. Run make setup, then commit again." >&2
+python3 -B "$lock/config/scripts/issue_number.py" commit "$msg_file" >&2 || {
+  [ $? = 3 ] || echo "commit-msg: the check of the issue number did not run: python3 or $lock/config/scripts/issue_number.py does not work here. Run make setup, then commit again." >&2
   echo "commit-msg: nothing was committed." >&2; exit 1; }
 # the AI guards that need the message: approval trailer for rule files, agent set-up and workflows (G-008)
-[ ! -d .agents/guards ] || python3 -B .agents/guards/run.py message "$msg_file" >&2 || { echo "commit-msg: nothing was committed." >&2; exit 1; }
+if [ -d .agents/guards ]; then
+  python3 -B .agents/guards/run.py message "$msg_file" >&2 || { echo "commit-msg: nothing was committed." >&2; exit 1; }
+else never="${never:+$never, }.agents/guards"; fi
+[ -z "$never" ] || echo "commit-msg: not checked, because this branch does not have it: $never" >&2
 own="$HOME/.git-hooks/commit-msg"
 [ ! -x "$own" ] || exec "$own" "$@"

@@ -4,6 +4,8 @@
   issue_number.py commit FILE    the text of a commit; asks nobody on the internet
   issue_number.py push REMOTE    the refs on stdin, as git gives them to pre-push; asks GitHub about the issues
   issue_number.py refs           the lines of a reference-transaction on stdin; asks nobody on the internet
+  issue_number.py setup          switches the hooks on for this copy of the project; a fixed folder stays (#799)
+  issue_number.py lock           are the hooks there? git itself says nothing when they are missing
 exit 0: good; 3: refused; anything else: the check itself is broken. Texts of commits and issues are data: nothing of them
 is run or printed. git shows no rename of a branch to a hook and no revert or cherry-pick to commit-msg; the push sees them.
 """
@@ -11,6 +13,7 @@ is run or printed. git shows no rename of a branch to a hook and no revert or ch
 import json
 import os
 import re
+import shlex
 import subprocess
 import sys
 from pathlib import Path
@@ -28,6 +31,9 @@ NO_NUMBER = (
     'has no issue number in its name. Begin the name, or its part after the last "/", with the number of its issue '
     "(Example: 773-issue-number-lock); a feature number like feat-033 is none"
 )
+
+
+HOOKS = ("commit-msg", "pre-commit", "pre-push", "reference-transaction")
 
 
 class NoAnswer(Exception):
@@ -226,14 +232,75 @@ def push(remote, lines):
     return out
 
 
+def program(name):
+    """How it is called from here; another branch may not have it, so then by its whole path."""
+    return f"config/scripts/{name}" if Path.cwd() == TOP else shlex.quote(str(TOP / "config/scripts" / name))
+
+
+def hooks_folder(root):
+    """The folder that git takes its hooks from; None: nobody switched them on."""
+    asked = ["git", "-C", str(root), "config", "--type=path", "core.hooksPath"]
+    path = subprocess.run(asked, capture_output=True, text=True, check=False).stdout.strip()
+    return Path(root) / path if path else None  # a whole path stays as it is
+
+
+def folder_gap(root):
+    """The sign that git does not give; "" when the folder is there, or when nobody switched the hooks on."""
+    folder = hooks_folder(root)
+    if folder is None or folder.is_dir():
+        return ""
+    call = f"python3 {program('issue_number.py')} setup"
+    return f"the folder of the hooks, {folder}, is missing, so git runs no hook and nothing is checked: run {call}"
+
+
+def lock_gap(root):
+    """Why git runs no hook here, or not all of them."""
+    if gap := folder_gap(root):
+        return gap
+    if not (folder := hooks_folder(root)):
+        return (
+            f"the hooks are not switched on here, so git runs no hook: run python3 {program('issue_number.py')} setup"
+        )
+    gone = [name for name in HOOKS if not os.access(folder / name, os.X_OK)]
+    return f"git cannot start these hooks in {folder}: {', '.join(gone)}" if gone else ""
+
+
+def lock():
+    if os.environ.get("GITHUB_ACTIONS"):
+        return []  # GitHub asks the checks itself
+    gap = lock_gap(git("rev-parse", "--show-toplevel"))
+    return [gap] if gap else []
+
+
+def setup():
+    """A fixed folder for the whole computer stays; otherwise the hooks of this folder. It always says what it did."""
+    now = git("config", "--local", "--type=path", "core.hooksPath", check=False)
+    if os.path.isabs(now):
+        if not (gap := lock_gap(git("rev-parse", "--show-toplevel"))):
+            print(f"The hooks stay those of the fixed folder {now}.")
+            return []
+        print(f"ATTENTION: {gap}. Perhaps git ran no hook here for some time.")
+    git("config", "--local", "core.hooksPath", "tools/git-hooks")
+    print("The hooks of this folder are switched on: core.hooksPath is now tools/git-hooks.")
+    return []
+
+
 def main(argv):
     found = {
         "commit": lambda: commit(argv[1]),
         "push": lambda: push(argv[1], sys.stdin),
         "refs": lambda: refs(sys.stdin),
+        "setup": setup,
+        "lock": lock,
     }[argv[0]]()
     for one in found:
         print(f"BLOCKED - {one}.", file=sys.stderr)
+    if found and argv[0] != "lock":
+        print(
+            f"No issue yet? python3 {program('check_change.py')} --form > tmp/issue.md, fill it in, "
+            'gh issue create --title "..." --body-file tmp/issue.md; the Developer approves it, then the work begins.',
+            file=sys.stderr,
+        )
     return REFUSED if found else 0
 
 
