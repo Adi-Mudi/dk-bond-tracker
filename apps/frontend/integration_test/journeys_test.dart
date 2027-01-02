@@ -9,12 +9,12 @@ import 'package:app/core/network/connection.dart';
 import 'package:app/core/network/engine.dart';
 import 'package:app/core/network/generated/engine_api.dart';
 import 'package:app/core/storage/phone_lock.dart';
+import 'package:app/core/widgets/app_frame.dart';
 import 'package:app/core/widgets/app_lock.dart';
 import 'package:app/core/widgets/app_text_field.dart';
 import 'package:app/features/watchlist/presentation/widgets/ledger_view.dart';
 import 'package:app/features/watchlist/presentation/widgets/own_fact.dart';
 import 'package:app/features/watchlist/presentation/widgets/remove_window.dart';
-import 'package:app/l10n/app_localizations.dart';
 import 'package:app/main.dart' as app;
 import 'package:flutter/material.dart';
 import 'package:app/core/utils/state.dart';
@@ -40,6 +40,9 @@ const ownFolder = String.fromEnvironment('DKBT_JOURNEYS_FOLDER');
 const ownPort = 5001;
 
 late final Directory data;
+
+/// The id of the app, as Android gives it at the start.
+late final List<String> startWords;
 
 /// The network of a phone stays on: then the journeys say if it is there.
 var offline = false;
@@ -180,16 +183,22 @@ void startApart() {
       child: app.DkBondAlertApp(
         startEngine: () => started = ownEngine.start(release: false),
         unlock: unlock,
+        startWords: startWords,
       ),
     ),
   );
 }
 
-/// The app from its first page to the Watchlist, as after a tap on its icon.
-Future<void> openWatchlist(WidgetTester tester) async {
+/// As after a tap on the icon.
+void startWhole() {
   final onError = FlutterError.onError;
-  ownFolder.isEmpty ? app.main() : startApart();
+  ownFolder.isEmpty ? app.main(startWords) : startApart();
   FlutterError.onError = onError;
+}
+
+/// The app from its first page to the Watchlist.
+Future<void> openWatchlist(WidgetTester tester) async {
+  startWhole();
   await until(tester, find.text('Watchlist'));
   await tester.tap(find.text('Watchlist').last);
   await rest(tester);
@@ -533,40 +542,50 @@ void savedAfterUpdate() {
   });
 }
 
-/// Part 7: the app lock with the real unlock window of Android. The journeys
-/// themselves run without a lock, so this part shows the lock alone; its
-/// fingers come from config/scripts/journeys.sh.
-void realLock() {
-  testWidgets('SEC-02 only the right finger opens the app lock', (
+/// Part 7: the whole app with the real id on a phone with a PIN. The fingers come
+/// from config/scripts/journeys.sh, which builds and installs this id only on an emulator.
+void realAppAsks() {
+  testWidgets(
+    'FEAT236 XC9 TC39 the real app opens only with the right finger',
+    (tester) async {
+      expect(startWords, ['com.dkbondtracker.app']);
+      startWhole();
+      await until(tester, find.byType(LockPage));
+      expect(find.byType(LockPage), findsOne);
+      expect(find.byType(AppFrame), findsNothing);
+      debugPrint('JOURNEYS: the lock page is there');
+      await until(
+        tester,
+        find.byType(LockPage),
+        gone: true,
+        limit: const Duration(minutes: 5),
+      );
+      debugPrint('JOURNEYS: the real app is open');
+      await until(tester, find.byType(AppFrame));
+    },
+  );
+}
+
+/// Part 8: the whole TEST app, first on a phone without a PIN and later with one.
+void testAppNeverAsks() {
+  testWidgets('FEAT236 XC9 TC39 the TEST app opens without PIN and finger', (
     tester,
   ) async {
-    await tester.pumpWidget(
-      MaterialApp(
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
-        supportedLocales: AppLocalizations.supportedLocales,
-        home: AppLock(
-          unlock: (reason, {required tapped}) async {
-            debugPrint('JOURNEYS: Android asks for the finger');
-            final open = await unlock(reason, tapped: tapped);
-            debugPrint('JOURNEYS: Android said $open');
-            return open;
-          },
-          child: const Text('the private pages'),
-        ),
-      ),
-    );
-    expect(find.byType(LockPage), findsOne);
-    expect(find.text('the private pages'), findsNothing);
-    await until(
-      tester,
-      find.text('the private pages'),
-      limit: const Duration(minutes: 5),
-    );
-    expect(find.byType(LockPage), findsNothing);
+    expect(startWords, ['com.dkbondtracker.app.test']);
+    startWhole();
+    final clock = Stopwatch()..start();
+    while (clock.elapsed < const Duration(seconds: 10) ||
+        find.byType(AppFrame).evaluate().isEmpty) {
+      expect(find.byType(LockPage), findsNothing);
+      if (clock.elapsed > const Duration(seconds: 60)) fail('no first page');
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+    await see(tester, 'Watchlist');
   });
 }
 
-Future<void> main() async {
+Future<void> main(List<String> words) async {
+  startWords = words;
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
   WidgetController.hitTestWarningShouldBeFatal = true;
   final support = await appFolder();
@@ -586,7 +605,9 @@ Future<void> main() async {
     case '6':
       savedAfterUpdate();
     case '7':
-      realLock();
+      realAppAsks();
+    case '8':
+      testAppNeverAsks();
     default:
       test('no journey', () => fail('unknown part $part'));
   }

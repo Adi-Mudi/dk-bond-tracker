@@ -1,6 +1,7 @@
 """The real app is made only from the commit that the Developer tried as TEST app: a small false project with planted changes."""
 
 import base64
+import importlib.util
 import json
 import os
 import subprocess
@@ -14,6 +15,10 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "config/scripts"))
 import check_product_audit as audit
 import check_same_app as same
+
+SPEC = importlib.util.spec_from_file_location("built_app", Path(__file__).with_name("test_built_app.py"))
+built_app = importlib.util.module_from_spec(SPEC)
+SPEC.loader.exec_module(built_app)
 
 KEY = (ROOT / "config/settings/security/app-fingerprint.txt").read_text(encoding="utf-8").strip()
 WHO = ["user.name=t", "user.email=t@example.org", "commit.gpgsign=false", "core.hooksPath=/dev/null"]
@@ -274,9 +279,9 @@ def test_the_last_check_before_publishing_asks_it_too(tmp_path):
     assert "stamped with the app's key" not in done.stdout
 
 
-def signing(tmp_path, project, package="com.dkbondtracker.app", built=None, terminal=True, digest=KEY):
+def signing(tmp_path, project, package="com.dkbondtracker.app", built=None, terminal=True, digest=KEY, debug=False):
     """Runs the signing script of the false project the way a person does, in a terminal."""
-    for name in ("sign_app.sh", "check_same_app.py"):
+    for name in ("sign_app.sh", "check_same_app.py", "check_built_app.py"):
         (project.place / "config/scripts" / name).write_bytes((ROOT / "config/scripts" / name).read_bytes())
     (project.place / "config/settings/security").mkdir(parents=True, exist_ok=True)
     (project.place / "config/settings/security/app-fingerprint.txt").write_text(KEY, encoding="utf-8")
@@ -288,6 +293,8 @@ def signing(tmp_path, project, package="com.dkbondtracker.app", built=None, term
         engine.writestr("build_info.json", json.dumps({"buildCommit": (built or real)[:9]}))
     with zipfile.ZipFile(out / "in.apk", "w") as app:
         app.write(out / "engine.zip", "assets/app.zip")
+        app.writestr("AndroidManifest.xml", built_app.manifest_of(package, debug))
+        app.writestr(built_app.LIBRARY, built_app.KNOWS)
     env = stand_ins(out, real, digest, package)
     command = ["bash", str(project.place / "config/scripts/sign_app.sh"), str(out / "in.apk"), str(out / "out.apk"), "no.key", "alias"]
     if terminal:
@@ -308,6 +315,7 @@ def test_the_signing_script_signs_what_was_tried(tmp_path, project):
         ({"package": "com.dkbondtracker.app.test"}, "TEST"),
         ({"built": "d" * 40}, "commit"),
         ({"terminal": False}, "only the Developer"),
+        ({"debug": True}, "the real id in a debug file"),
         ({"digest": "0" * 64}, "not the app's key"),
     ],
 )
