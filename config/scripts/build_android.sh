@@ -11,7 +11,7 @@
 #   with DKBT_JOURNEYS_FOR=phone it is only built, with a data folder of its own for the journeys
 #   with DKBT_JOURNEYS_FOR=speed too, but with the speed test, as a profile build (DKBT_SPEED_BUILD=debug: a debug build)
 # finished: both finished files for the emulator DKBT_DEVICE, with the saved answers, are built, compared and started: who has a lock.
-#   It is the short part: journey-tests.yml runs it first. journeys runs it too, at its end, unless DKBT_FINISHED_APPS=before
+#   It is the short part, made to run before the long one. journeys runs it too, at its end, unless DKBT_FINISHED_APPS=before
 # DKBT_PROCESSORS: android-arm64,android-x64 (both, the usual way) or only one of them, for release, test and debug: which
 #   files stay. Gradle always builds both, because gradle.lockfile names the parts of both and has to stay as strict as it is
 # DKBT_SAVED_ANSWERS=1: release or test for the emulator, with the saved answers of the journeys in place of the websites. The

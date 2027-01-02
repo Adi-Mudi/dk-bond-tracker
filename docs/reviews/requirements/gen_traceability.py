@@ -110,6 +110,7 @@ TEST_EXEMPT["tests/integration/test_formats.py"] = "tests which file may have wh
 TEST_EXEMPT["tests/integration/test_document_list.py"] = "tests the list of all documents, tools/records/document_list.py, not an app feature"
 TEST_EXEMPT["tests/integration/test_record_version.py"] = "tests the three fields of a version, tools/versioning/record_version.py, not an app feature"
 TEST_EXEMPT["tests/integration/test_taken_numbers.py"] = "tests that a taken document number is refused, tools/versioning/check_versions.py, not an app feature"
+TEST_EXEMPT["apps/backend/tests/test_engine_run_is_real.py"] = "tests that the run of the engine tests really runs them, config/scripts/check_ran.py, not an app feature"
 TEST_EXEMPT["tests/integration/test_structure_in_worktree.py"] = "tests the folder check, config/scripts/check_structure.sh, not an app feature"
 TEST_EXEMPT["tests/integration/test_lock_record_chain.py"] = "tests the check of the lock records, not an app feature"
 TEST_EXEMPT["apps/frontend/test/core/widgets/start_page_test.dart"] = "tests the start and fault pages of the app shell, not one feature"
