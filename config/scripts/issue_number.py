@@ -307,10 +307,18 @@ def parts_gap(folder):
 
 def lock_gap(root):
     """Why git runs no hook here, or not the right ones."""
-    path = path_that_counts(root)
+    path, fixed = path_that_counts(root), fixed_path(root)
+    if fixed == "":
+        return f"this computer has a fixed folder of hooks, but {fixed_file(root)} does not name it: run {call('lock-on FOLDER')}"
+    if fixed and path != fixed:
+        again = call(f"lock-on {shlex.quote(str(Path(fixed).parents[1]))}")
+        return (
+            f"git takes its hooks from {path or 'nowhere'} and not from the fixed folder {fixed}: run {again}; "
+            "git config --show-origin core.hooksPath shows which file says it"
+        )
     if not path:
         return f"the hooks are not switched on here, so git runs no hook: run {call('setup')}"
-    return folder_gap(root) or hooks_gap(Path(root) / path)
+    return folder_gap(root) or parts_gap(Path(root) / path)
 
 
 def top():
