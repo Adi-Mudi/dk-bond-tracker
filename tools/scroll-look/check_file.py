@@ -100,8 +100,9 @@ def reader_problems(names, manifest, *_):
         out.append("it does not say that it has no code")
     runs = [one for one in names if look.DEX.fullmatch(one) or one.startswith(("lib/", "assets/"))]
     out += [f"{one} could run or be read: the reader holds nothing" for one in runs]
-    out += [f"it asks for a permission: {name}" for element, name in look.names_in(manifest) if element.startswith("uses-perm")]
-    opens = [name for element, name in look.names_in(manifest) if element in ("activity", "service", "receiver", "provider")]
+    named = [(element, given[look.NAME]) for element, given in manifest if look.NAME in given]
+    out += [f"it asks for a permission: {name}" for element, name in named if element.startswith("uses-perm")]
+    opens = [name for element, name in named if element in ("activity", "service", "receiver", "provider")]
     return out + ([] if opens == ["android.app.Activity"] else [f"it opens more than an empty page: {', '.join(opens)}"])
 
 
@@ -126,7 +127,7 @@ def main(kind, apks):
     bad = 0
     for apk in apks:
         found = problems(kind, Path(apk))
-        print(*(f"REFUSED {apk}: {one}" for one in found) or [f"good: {apk} is file {kind}, number {NUMBER}, built by {built_by(apk)}"], sep="\n")
+        print(*[f"REFUSED {apk}: {one}" for one in found] or [f"good: {apk} is file {kind}, number {NUMBER}, built by {built_by(apk)}"], sep="\n")
         bad += len(found)
     return 1 if bad or not apks else 0
 

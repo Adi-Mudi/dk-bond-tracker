@@ -7,6 +7,7 @@ control  A without a folder of its own. It is never delivered: the proof on the 
 TEST app in RELEASE mode, its own engine with saved answers in place of the websites, its own folder of invented bonds,
 number 5212. The marks decide nothing. Every replacement must fit exactly once, or nothing is written."""
 
+import os
 import re
 import subprocess
 import sys
@@ -38,7 +39,10 @@ def change(name, *pairs):
 
 
 if KIND == "B":
-    subprocess.run(["git", "apply", str(OLD_START)], cwd=ROOT, check=True)
+    # below another repository git would skip every file of the patch and say nothing
+    alone = os.environ | {"GIT_CEILING_DIRECTORIES": str(ROOT.parent)}
+    subprocess.run(["git", "apply", str(OLD_START)], cwd=ROOT, env=alone, check=True)
+    assert "wait_for_identity" not in (ROOT / "apps/backend/src/app.py").read_text(encoding="utf-8"), "old-start.patch changed nothing"
 version = re.search(r"^version: ([\d.]+)\+\d+$", (ROOT / "apps/frontend/pubspec.yaml").read_text(encoding="utf-8"), re.MULTILINE)
 assert version, "pubspec.yaml: no version"
 change("apps/frontend/pubspec.yaml", (re.escape(version[0]) + r"\n", f"version: {version[1]}+{NUMBER}\n"))
@@ -139,7 +143,7 @@ def start():
 )
 
 source = (ROOT / "apps/frontend/integration_test/speed_test.dart").read_text(encoding="utf-8")
-head = source[: source.index("Future<void> main() async")]
+head = source[: source.index("Future<void> main(List<String> words) async")]
 # A: the certificate is made beside the start of Python. B: before it
 NEW_LOCK = {
     "A": """  newLock: (folder) async {

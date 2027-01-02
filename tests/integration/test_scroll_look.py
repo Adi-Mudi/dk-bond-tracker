@@ -127,8 +127,10 @@ def refused(kind, path):
 
 def test_the_three_right_files_are_taken(tmp_path):
     for kind in "AB":
-        assert refused(kind, measuring_file(tmp_path / f"{kind}.apk", kind))[0] == 0
-    assert refused("reader", reader_file(tmp_path / "reader.apk"))[0] == 0
+        code, said = refused(kind, measuring_file(tmp_path / f"{kind}.apk", kind))
+        assert (code, said.startswith("good: ")) == (0, True), said
+    code, said = refused("reader", reader_file(tmp_path / "reader.apk"))
+    assert (code, said.startswith("good: ")) == (0, True), said
 
 
 OLD = b"0" * 32 + b"product "
@@ -200,9 +202,11 @@ def sources(tmp_path_factory):
     """Our base, and what prepare_scroll.py makes of it for each file."""
     base = subprocess.run([sys.executable, "-B", TOOL / "prepare_scroll.py", "base"], capture_output=True, text=True, check=True).stdout.strip()
     packed = git("archive", base, "apps", "config")
-    made = {}
+    made, around = {}, tmp_path_factory.mktemp("sources")
+    subprocess.run(["git", "init", "-q", around], check=True)  # inside another repository git skips a patch without a word
     for kind in ("base", "A", "B", "control"):
-        made[kind] = tmp_path_factory.mktemp(kind)
+        made[kind] = around / kind
+        made[kind].mkdir()
         subprocess.run(["tar", "-x", "-C", made[kind]], input=packed, check=True)
         if kind != "base":
             subprocess.run([sys.executable, "-B", TOOL / "prepare_scroll.py", made[kind], kind], check=True)
@@ -341,7 +345,9 @@ def test_the_saved_files_are_copied_before_a_measuring_file_is_installed(ways):
 
 def test_nothing_is_uninstalled_or_cleared_and_the_real_app_is_only_looked_at(ways):
     work, _ = ways
-    for asked in work.glob("phone-*/asked.txt"):
+    logs = list(work.glob("phone-*/asked.txt"))
+    assert len(logs) == len(WAYS), "every invented phone wrote down what it was asked"
+    for asked in logs:
         for line in asked.read_text().splitlines():
             assert not re.search(r"uninstall|pm clear|input |reboot|locksettings", line), line
             if re.search(r"com\.dkbondtracker\.app(?![.\w/])", line.replace(f"{TEST_ID}/{REAL_ID}", "")):
