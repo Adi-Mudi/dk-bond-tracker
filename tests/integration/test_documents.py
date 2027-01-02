@@ -188,9 +188,10 @@ def test_the_commands_of_the_readme_are_the_ones_that_the_pipeline_runs():
     told = re.findall(r"^make (\S+)", "\n".join(example("README.md", "bash")), re.M)
     assert told == ["setup", "run", "test", "build"]
     assert make("-n", "build").strip() in WORKFLOWS
-    engine, app = make("-n", "test").strip().splitlines()
+    engine, app, release = make("-n", "test").strip().splitlines()
     assert "-m pytest -v tests apps/backend/tests" in engine
     assert "flutter test" in app
+    assert "release_tests.sh" in release  # the lock also in an app that is compiled as a release
     assert "make coverage-engine" in WORKFLOWS
     assert "make coverage-app" in WORKFLOWS
 

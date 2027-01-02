@@ -1,15 +1,18 @@
 #!/usr/bin/env bash
 # Packs the Python engine and builds the Android app with the pinned stack (docs/stack/stack-register.json).
-# Usage: config/scripts/build_android.sh debug|release|journeys [engine folder]
+# Usage: config/scripts/build_android.sh release|test|debug|journeys [engine folder]
+# Three apps of one code, without any edit of it (ADR-0074), each with its own id, name, icon and ribbon:
+#   release  the real app, com.dkbondtracker.app                         app-<processor>-release.apk
+#   test     the TEST app, com.dkbondtracker.app.test, made like release app-<processor>-test.apk
+#   debug    the DEV app, com.dkbondtracker.app.dev, only for tests      app-<processor>-debug.apk
 # journeys: the test app (com.dkbondtracker.app.test) is built, installed and tested on the emulator DKBT_DEVICE;
 #   the same app with the real id stands beside it as real-id.apk, only for the lock test on the emulator
 #   with DKBT_JOURNEYS_FOR=phone it is only built, with a data folder of its own for the journeys
 #   with DKBT_JOURNEYS_FOR=speed too, but with the speed test, as a profile build (DKBT_SPEED_BUILD=debug: a debug build)
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
-MODE="${1:?usage: build_android.sh debug|release|journeys [engine folder]}"
-[[ "$MODE" =~ ^(debug|release|journeys)$ ]] || { echo "first word must be debug, release or journeys, not $MODE"; exit 1; }
-unset ORG_GRADLE_PROJECT_dkbtRealIdForEmulator   # a word from outside never counts
+MODE="${1:?usage: build_android.sh release|test|debug|journeys [engine folder]}"
+[[ "$MODE" =~ ^(release|test|debug|journeys)$ ]] || { echo "first word must be release, test, debug or journeys, not $MODE"; exit 1; }
 ENGINE="${2:-}"; OURS=""; if [ -z "$ENGINE" ]; then OURS=1; fi
 # one fixed time for the whole build, the time of the commit: compiled Python files and the build record do not
 # depend on the clock, so two builds of one commit match (Reproducible Builds; docs/build/step6-checklist-status.json)
@@ -48,20 +51,28 @@ PYTHON="$(find build -path 'build/build_python_3.13.*/python/bin/python3' | sort
 # Python itself and its bridge come from GitHub without a checksum; ours are in python-android.sha256 (new version: new list)
 SUMS="$ROOT/apps/backend/python-android.sha256"; CACHE="${FLET_CACHE_DIR:-$HOME/.flet/cache}"
 if [ "${WRITE_LOCKS:-}" = 1 ] && [ "$MODE" = journeys ]; then   # new packages of the test app: their checksums, to be read before they are added
-  (cd android && ./gradlew -q --write-verification-metadata sha256 :app:assembleDebug -Ptarget-platform=android-x64)
+  (cd android && ./gradlew -q --write-verification-metadata sha256 :app:assembleTrialDebug -Ptarget-platform=android-x64)
   exit 0
 elif [ "${WRITE_LOCKS:-}" = 1 ]; then   # after a wanted change of an Android package
-  (cd android && ./gradlew -q :app:dependencies --configuration releaseRuntimeClasspath --write-locks -Ptarget-platform=android-arm64,android-x64 >/dev/null)
+  for app in real trial; do
+    (cd android && ./gradlew -q :app:dependencies --configuration "${app}ReleaseRuntimeClasspath" --write-locks -Ptarget-platform=android-arm64,android-x64 >/dev/null)
+  done
 fi
 # the release pipeline gives the version: DKBT_BUILD_NAME (2.2.6) and DKBT_BUILD_NUMBER (higher than the old app's 11)
 NUMBER=(); [ -z "${DKBT_BUILD_NAME:-}" ] || NUMBER=(--build-name "$DKBT_BUILD_NAME" --build-number "${DKBT_BUILD_NUMBER:?DKBT_BUILD_NUMBER is needed with DKBT_BUILD_NAME}")
 # with --no-pub Flutter leaves the test packages (integration_test) in the plugin list of a release; the lock file must stay as it is
-PUB=(--no-pub); if [ "$MODE" = release ]; then PUB=(); fi
+PUB=(--no-pub); if [ "$MODE" = release ] || [ "$MODE" = test ]; then PUB=(); fi
+APKS=build/app/outputs/flutter-apk
 LOCKED="$(sha256sum pubspec.lock)"
+case "$MODE" in release) APP=real; KIND=release;; test) APP=trial; KIND=release;; debug) APP=dev; KIND=debug;; *) APP=trial; KIND=debug;; esac
 apk() {
-  flutter build apk "${PUB[@]}" "--$MODE" --target-platform android-arm64,android-x64 --split-per-abi "${NUMBER[@]}" || return 1
+  local processor
+  rm -f "$APKS"/app-*-"$MODE".apk
+  flutter build apk "${PUB[@]}" --flavor "$APP" "--$KIND" --target-platform android-arm64,android-x64 --split-per-abi "${NUMBER[@]}" || return 1
+  # the word of the flavour goes out of the name: app-release.yml, make_notice.py and security.sh know the real app by the old one
+  for processor in arm64-v8a x86_64; do mv "$APKS/app-$processor-$APP-$KIND.apk" "$APKS/app-$processor-$MODE.apk" || return 1; done
   [ "$(sha256sum pubspec.lock)" = "$LOCKED" ] || { echo "the build changed pubspec.lock: do not use this build"; rm -rf build/app/outputs/flutter-apk; exit 1; }
-  if [ "$MODE" = release ] && grep -q integration_test android/app/src/main/java/io/flutter/plugins/GeneratedPluginRegistrant.java; then
+  if [ "$KIND" = release ] && grep -q integration_test android/app/src/main/java/io/flutter/plugins/GeneratedPluginRegistrant.java; then
     echo "a test package is in the release: do not use this build"; rm -rf build/app/outputs/flutter-apk; exit 1
   fi
 }
@@ -69,25 +80,28 @@ engine_inside() {   # every file that the engine reads is in the finished app, o
   [ -z "$OURS" ] || python3 -B "$ROOT/config/scripts/pack_engine.py" check "$@" || { rm -rf build/app/outputs/flutter-apk; exit 1; }
 }
 if [ "$MODE" = journeys ]; then
-  FOR="${DKBT_JOURNEYS_FOR:-emulator}"; OWN=(); PROCESSOR=android-x64; KIND=debug; TESTS=journeys_test
+  FOR="${DKBT_JOURNEYS_FOR:-emulator}"; OWN=(); PROCESSOR=android-x64; TESTS=journeys_test
   [[ "$FOR" =~ ^(emulator|phone|speed)$ ]] || { echo "DKBT_JOURNEYS_FOR must be emulator, phone or speed, not $FOR"; exit 1; }
   if [ "$FOR" != emulator ]; then OWN=(--dart-define=DKBT_JOURNEYS_FOLDER=journeys); PROCESSOR="${DKBT_JOURNEYS_PROCESSOR:-android-arm64}"; fi
   if [ "$FOR" = speed ]; then KIND="${DKBT_SPEED_BUILD:-profile}"; TESTS=speed_test; fi
   [[ "$KIND" =~ ^(debug|profile)$ ]] || { echo "DKBT_SPEED_BUILD must be profile or debug, not $KIND"; exit 1; }
-  APKS=build/app/outputs/flutter-apk
-  journeys_app() {
-    flutter build apk "--$KIND" --no-pub --target-platform "$PROCESSOR" --target "integration_test/$TESTS.dart" "${NUMBER[@]}" "${OWN[@]}"
+  # the older app of update_test.sh is built by this script inside its own source, which has no flavours: its debug build is the TEST app
+  FLAVOURS=""; if grep -q productFlavors android/app/build.gradle.kts; then FLAVOURS=1; fi
+  journeys_app() {   # journeys_app <flavour>
+    local flavour=(); if [ -n "$FLAVOURS" ]; then flavour=(--flavor "$1"); fi
+    flutter build apk "${flavour[@]}" "--$KIND" --no-pub --target-platform "$PROCESSOR" --target "integration_test/$TESTS.dart" "${NUMBER[@]}" "${OWN[@]}"
+    [ -z "$FLAVOURS" ] || mv "$APKS/app-$1-$KIND.apk" "$APKS/app-$KIND.apk"
     engine_inside journeys "$APKS/app-$KIND.apk"
   }
   rm -f "$APKS/real-id.apk"
   trap '[ $? = 0 ] || rm -f "$APKS/real-id.apk"' EXIT   # a good run leaves it for the finger test of update_test.sh, which deletes it
   if [ "$FOR" = emulator ]; then
     [[ "${DKBT_DEVICE:-}" == emulator-* ]] || { echo "the app with the real id is built only for an emulator, not for ${DKBT_DEVICE:-no device}"; exit 1; }
-    (export ORG_GRADLE_PROJECT_dkbtRealIdForEmulator=1; journeys_app)
+    journeys_app real
     mv "$APKS/app-$KIND.apk" "$APKS/real-id.apk"
   fi
-  journeys_app
-  # an older app (update_test.sh) is built by this script inside its own source, where this look does not exist
+  journeys_app trial
+  # the look does not exist in the source of the older app either
   [ -z "$OURS" ] || python3 -B "$ROOT/config/scripts/check_built_app.py" --lock "$APKS/app-$KIND.apk" || { rm -rf "$APKS"; exit 1; }
   if [ "$FOR" != emulator ]; then echo "built, not started: config/scripts/journeys.sh <this apk> <installed apk>"
   else bash "$ROOT/config/scripts/journeys.sh" build/app/outputs/flutter-apk/app-debug.apk; fi
