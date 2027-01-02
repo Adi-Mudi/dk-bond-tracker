@@ -47,3 +47,4 @@
 - `gen_bond_companies.py <csv> <date>`: writes the two lists of the app: bond companies and their bonds. Before a release, download the newest `ISIN_DETAILS_….csv` from https://github.com/captn3m0/india-isin-data/releases (public data, CC0) and run it.
 - `build_android.sh finished`: the short part of the phone tests, both finished apps built, compared and started on the emulator; `journeys` runs it too unless `DKBT_FINISHED_APPS=before`.
 - `phone_jobs.py needed|green`: the first and the last job of `journey-tests.yml`. `needed` lets the phones run unless only documents changed; `green` is the check `journeys-green`, red when a phone job is red, ended, skipped by mistake or missing.
+- `check_fault_list.py`: each fault that came back names its test and the check that runs it (`docs/build/fault-list.json`); red when a named test is renamed, deleted or switched off. The GitHub check `test` runs it.
