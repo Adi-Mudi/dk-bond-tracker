@@ -76,6 +76,10 @@ class Deadline:
     def left(self) -> float:
         return self._end - time.monotonic()
 
+    def over(self) -> bool:
+        """The answer is given or the time is up: no repeat is taken any more, and none is noted in the database."""
+        return self.closed or self.left() <= 0
+
     def need(self) -> float:
         left = self.left()
         if left <= 0:
@@ -177,7 +181,7 @@ class Caller:
                     self._pause(config, config.cut_pause_minutes * 60, refused=False)
                     log.event("source_blocked", source=config.code, reason=CUT)
                     raise
-                if failure.kind not in ("timeout", "unreachable") or attempt == ATTEMPTS or deadline.left() <= 0:
+                if failure.kind not in ("timeout", "unreachable") or attempt == ATTEMPTS or deadline.over():
                     raise
                 if not repeats.take():
                     raise
@@ -186,7 +190,7 @@ class Caller:
             if answer.status == 429:
                 waits += 1
                 self._wait_as_told(config, answer, waits, repeats, deadline)
-            elif answer.status in RETRIED and attempt < ATTEMPTS and repeats.take():
+            elif answer.status in RETRIED and attempt < ATTEMPTS and not deadline.over() and repeats.take():
                 self._pause_before_retry(config, attempt, deadline)
             else:
                 return self._judge(config, page, answer)
@@ -209,8 +213,7 @@ class Caller:
             self._pauses[config.code] = (time.monotonic() + seconds, refused)
 
     def _pause_before_retry(self, config: SourceConfig, attempt: int, deadline: Deadline) -> None:
-        if deadline.closed:
-            raise SourceFailed("timeout", "answer already given")
+        self._check_wanted(deadline)
         longest = config.waits.retry * min(2, 2 ** (attempt - 1))
         wait = secrets.SystemRandom().uniform(longest / 2, longest)
         time.sleep(min(wait, deadline.need()))
@@ -221,7 +224,7 @@ class Caller:
         if waits == ATTEMPTS:
             self.block(config, "third 429")
         wait = retry_seconds(answer.headers.get("Retry-After"), config.waits.blocked, config.waits.unknown)
-        if wait >= deadline.left() or not repeats.take():
+        if deadline.closed or wait >= deadline.left() or not repeats.take():
             self._pause(config, wait, refused=False)
             raise SourceFailed("rate_limited", retry_after=wait)
         time.sleep(wait)
@@ -273,10 +276,14 @@ class Caller:
             log.event("source_blocked", source=config.code, reason="address not approved")
             raise SourceFailed("config_error", "address not approved")
 
-    def _take_turn(self, config: SourceConfig, deadline: Deadline) -> None:
-        deadline.need()
+    def _check_wanted(self, deadline: Deadline) -> None:
+        """A Fetch that is over needs no more questions; also one that waited for its turn is not sent."""
         if deadline.closed:
             raise SourceFailed("timeout", "answer already given")
+
+    def _take_turn(self, config: SourceConfig, deadline: Deadline) -> None:
+        deadline.need()
+        self._check_wanted(deadline)
         with self._guard:
             calls = self._calls.setdefault(config.code, collections.deque())
             now = time.monotonic()
@@ -300,6 +307,7 @@ class Caller:
         if not turn.acquire(timeout=deadline.need()):
             raise SourceFailed("timeout", "deadline")
         try:
+            self._check_wanted(deadline)
             self._check_pause(config)
         except SourceFailed:
             turn.release()

@@ -53,7 +53,7 @@ def test_FEAT047_AC9_TC76_a_sync_without_NSE_brings_the_other_facts_and_names_th
     assert nse_of(one_sync(engine, clock)[1]) == (False, THURSDAY.isoformat())
     engine.phone.now += dt.timedelta(days=1)
     nse.special = {on: SILENCE for on in weekdays(dt.date(2026, 12, 21), 40)}
-    engine.websites(whole_bond("nse", GOOD, credit_day=7))
+    engine.websites(whole_bond("nsdl", GOOD, credit_day=7))
     done, told = one_sync(engine, clock)
     assert (done["state"], done["failure"], told["state"]) == ("success", None, "success"), "Sync is not red"
     assert engine.bonds().json["items"][0]["creditDay"] == 7, "the other facts are new"

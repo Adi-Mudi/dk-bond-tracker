@@ -164,10 +164,10 @@ def test_FEAT237_AC8_TC62_the_open_log_of_the_file_counts_for_the_space(tmp_path
 
 
 def test_FEAT237_AC7_TC63_not_found_keeps_the_kind_of_each_failure(phone):
-    assert phone.fetch(nse=SourceFailed("blocked"), bse=SourceFailed("timeout")) is None
+    assert phone.fetch(nse=SourceFailed("blocked"), bse=SourceFailed("server_error")) is None
     assert last_run(phone) == ("isinEntry", "partial", 0, 2, None)
     kept = phone.rows("SELECT error_detail FROM fetch_run")[0][0]
-    assert sorted(kept.split(", ")) == ["bse: timeout", "nse: blocked"]
+    assert sorted(kept.split(", ")) == ["bse: server_error", "nse: blocked"]
 
 
 def test_FEAT237_TC55_the_facts_of_this_test_are_all_facts():

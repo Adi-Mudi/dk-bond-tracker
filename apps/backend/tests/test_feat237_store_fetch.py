@@ -93,12 +93,12 @@ def test_FEAT237_AC1_TC3_facts_of_another_isin_are_not_stored(phone):
 
 
 def test_FEAT237_AC2_TC4_a_changed_fact_has_one_history_row(phone):
-    phone.fetch(bond_a())
+    phone.fetch(bond_a("nsdl"))
     for _ in range(2):
-        found = phone.fetch(bond_a("nsdl", coupon_percent=Decimal("9.60")))
+        found = phone.fetch(bond_a("bondcentral", coupon_percent=Decimal("9.60")))
         assert found.facts.coupon_percent == Decimal("9.60")
-    assert [(row[1], row[2], row[3]) for row in phone.history("coupon_percent")] == [("95000", "96000", "nsdl")]
-    assert json.loads(one(phone, "field_sources"))["coupon_percent"] == "nsdl"
+    assert [(row[1], row[2], row[3]) for row in phone.history("coupon_percent")] == [("95000", "96000", "bondcentral")]
+    assert json.loads(one(phone, "field_sources"))["coupon_percent"] == "bondcentral"
     assert phone.rows("SELECT count(*) FROM instrument_change") == [(1,)]
 
 
@@ -233,7 +233,7 @@ def test_FEAT237_AC7_TC19_no_answer_changes_nothing_but_the_run(phone):
     with pytest.raises(UpstreamFailed):
         phone.fetch(**{name: SourceFailed("unreachable") for name in READY})
     assert phone.content(*tables) == before
-    assert last_run(phone)[1:] == ("failed", 0, 10, "fetchFailed")
+    assert last_run(phone)[1:] == ("failed", 0, 15, "fetchFailed")  # the agencies too, by the saved name
 
 
 def test_FEAT237_AC7_TC19_the_wait_of_the_register_is_recorded(phone):
@@ -382,13 +382,13 @@ def test_FEAT237_edge10_TC1_only_the_clear_word_sets_unrated(phone):
 
 
 def test_FEAT237_TC1_the_answer_is_what_is_stored(phone):
-    phone.fetch(bond_a("indiabondinfo", CRISIL, CARE))
-    found = phone.fetch(bond_a("nsdl", coupon_percent=Decimal("9.75")))
+    phone.fetch(bond_a("nsdl", CRISIL, CARE))
+    found = phone.fetch(bond_a("bondcentral", coupon_percent=Decimal("9.75")))
     with closing(phone.database.connect(read_only=True)) as conn:
         stored = repository.read_bond(conn, ISIN)
     assert found.facts.coupon_percent == stored.facts.coupon_percent == Decimal("9.75")
     assert found.rating.grade == "AA"
-    assert found.given_by["rating"] == "indiabondinfo"
+    assert found.given_by["rating"] == "nsdl"
     assert BOND_A["company"] == found.facts.company
 
 

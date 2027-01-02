@@ -77,6 +77,20 @@ def company_of(conn: sqlite3.Connection, isin: str, now_ms: int) -> tuple[str, s
     return company, None
 
 
+def saved_company(conn: sqlite3.Connection, isin: str) -> str | None:
+    row = conn.execute("SELECT company_name FROM issuer_company WHERE issuer_code = ?", (isin[3:7],)).fetchone()
+    return row[0] if row else None
+
+
+def websites_of_name(conn: sqlite3.Connection, company: str) -> set[str]:
+    """The websites that named the company, by its bonds: all of them show its one name."""
+    rows = conn.execute(
+        "SELECT json_extract(field_sources, '$.company_name') FROM bond_instrument WHERE issuer_company_id = ?",
+        (company,),
+    )
+    return {row[0] for row in rows if row[0]}
+
+
 def name_company(conn: sqlite3.Connection, company: str, name: str) -> bool:
     """Writes the name, or leaves the old one and answers False when it belongs to another active company (B1)."""
     conn.execute("SAVEPOINT company_name")
