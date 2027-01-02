@@ -383,6 +383,68 @@ def test_FEAT237_XC14_TC110_a_fetch_that_finds_the_file_busy_stays_an_error(phon
     assert ("job_failed", "ERROR") in events("\n".join(log_lines().splitlines()[before:]))
 
 
+class Clock:
+    """The time that runs on, also when the clock of the phone is changed."""
+
+    def __init__(self, monkeypatch):
+        self.at = 1000.0
+        monkeypatch.setattr(storing.time, "monotonic", lambda: self.at)
+
+
+def last_events(log_lines, turns, clean):
+    """What each of these clean-ups writes."""
+    out = []
+    for _ in range(turns):
+        before = len(log_lines().splitlines())
+        clean()
+        out.append(events("\n".join(log_lines().splitlines()[before:])))
+    return out
+
+
+QUIET, LOUD = [("job_postponed", "INFO")], [("job_failed", "ERROR")]
+
+
+def test_FEAT237_XC14_TC111_a_lock_that_stays_becomes_an_error(phone, monkeypatch, log_lines):
+    """Three clean-ups in a row over more than a minute: no save is that long. The next good one starts again."""
+    look_up(phone)
+    clock, late = Clock(monkeypatch), phone.now + 30 * HOUR
+
+    def clean():
+        storing.clean_up(phone.database, late)
+        clock.at += 31
+
+    with phone.database.write():
+        assert last_events(log_lines, 5, clean) == [QUIET, QUIET, LOUD, LOUD, LOUD]
+    assert "database is locked" in log_lines().splitlines()[-1]
+    clean()
+    assert bond_of(phone) is None
+    with phone.database.write():
+        assert last_events(log_lines, 3, clean) == [QUIET, QUIET, LOUD]
+
+
+def test_FEAT237_XC14_TC111_many_saves_at_once_are_no_error(phone, monkeypatch, log_lines):
+    """A Sync stores many bonds in a few seconds, and each has its clean-up."""
+    clock, late = Clock(monkeypatch), phone.now + 30 * HOUR
+
+    def clean():
+        storing.clean_up(phone.database, late)
+        clock.at += 1
+
+    with phone.database.write():
+        assert last_events(log_lines, 20, clean) == [QUIET] * 20
+
+
+def test_FEAT237_XC14_TC111_two_busy_moments_far_apart_are_no_error(phone, monkeypatch, log_lines):
+    clock, late = Clock(monkeypatch), phone.now + 30 * HOUR
+
+    def clean():
+        storing.clean_up(phone.database, late)
+        clock.at += 9 * 3600
+
+    with phone.database.write():
+        assert last_events(log_lines, 2, clean) == [QUIET] * 2
+
+
 def test_FEAT237_XC14_TC97_a_bond_in_use_is_not_even_on_the_list(phone):
     look_up(phone)
     look_up(phone, OTHER)
