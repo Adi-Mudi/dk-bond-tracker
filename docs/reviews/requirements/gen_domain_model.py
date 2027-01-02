@@ -19,7 +19,7 @@ import record_text as rt
 ROOT = Path(__file__).resolve().parents[3]
 P = lambda p: ROOT / p
 OUT = "docs/planning/domain-model.json"
-VERSION = "0.3.3-dev.4+two-more-tables"
+VERSION = "0.3.3-dev.5+two-columns-for-the-pause"
 
 AREA_OF_COLOUR = {"#175e7a": "A · Bond reference", "#2f7d4f": "B · Investor positions", "#7a5a17": "C · Notifications",
                   "#5b5b7a": "D · System (app operation)"}

@@ -1,4 +1,4 @@
-"""The switch of the app lock in the running engine: off for good, or a pause that ends by itself (FEAT-157, CR-API-38)."""
+"""The switch of the app lock in the running engine: off for good, or a pause that ends by itself (FEAT-157, CR-API-39)."""
 
 import datetime as dt
 import sqlite3

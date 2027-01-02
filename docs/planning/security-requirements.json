@@ -2,11 +2,11 @@
  "$schema": "tools/records/document.schema.json",
  "id": "planning-security-requirements",
  "title": "Security requirements — DK Bond Tracker",
- "version": "1.3.2",
- "versionNote": "the-mask-of-the-log",
+ "version": "1.3.3",
+ "versionNote": "the-switch-for-the-app-lock",
  "status": "in use",
  "owner": "Claude (tech lead)",
- "updatedOn": "2027-01-01",
+ "updatedOn": "2027-01-02",
  "generated_by": "docs/reviews/requirements/gen_security_requirements.py",
  "blocks": [
   {"heading": "Security requirements — DK Bond Tracker", "level": 1},
@@ -73,7 +73,7 @@
   {"text": "The statements are the current wording of the design (alignment note A16, CR-SEC-01); the approved baseline text stays in `design/security/security-design.json` as history. Column Notes names the other alignment notes that apply to a requirement."},
   {"columns": ["ID", "Statement", "Source", "Notes", "Priority", "Verification", "Owner", "Status"], "rows": [
    ["SEC-01", "Confidential and internal data rests only on the phone; screens read and write it only through the engine's service layer, never the database directly.", "V15 Secure Coding and Architecture; V14 Data Protection", "A15", "Must", "test (security tests, Test Plan §9) and review (AGY)", "the Developer", "designed"],
-   ["SEC-02", "The app shows no data until the owner unlocks it (biometric or device credential), and it locks again after the owner's chosen timeout; a failed unlock reveals nothing.", "V6 Authentication; V7 Session Management; MASVS-AUTH", "—", "Must", "test (security tests, Test Plan §9) and review (AGY)", "the Developer", "designed"],
+   ["SEC-02", "The app shows no data until the owner unlocks it (biometric or device credential), and it locks again each time the owner leaves it. Only the owner can pause the lock, for at most 24 hours, or turn it off, after the same check; a failed unlock reveals nothing.", "V6 Authentication; V7 Session Management; MASVS-AUTH", "—", "Must", "test (security tests, Test Plan §9) and review (AGY)", "the Developer", "designed"],
    ["SEC-03", "Hide amounts masks every amount of the owner's own money on screen (invested money, payouts, totals) while it is on (off by default; the owner may start masked) and never changes a stored value; public facts of a bond, such as its coupon and face value, always show.", "V14 Data Protection; MASVS-PRIVACY", "A13", "Must", "test (security tests, Test Plan §9) and review (AGY)", "the Developer", "designed"],
    ["SEC-04", "The only copy of the data that may leave the phone is the encrypted backup in the owner's own Drive app-data folder (switched off until the proofs of SEC-P7 pass); the app offers no export, share or send of the data.", "V14 Data Protection; MASVS-PRIVACY; owner ruling FE-S-06", "A7", "Must", "test (security tests, Test Plan §9) and review (AGY)", "the Developer", "designed"],
    ["SEC-05", "Every outside response is validated against its expected shape before it is stored or shown, and every database query is parameterised; no query is built from input text.", "V1 Encoding and Sanitization; V2 Validation and Business Logic", "—", "Must", "test (security tests, Test Plan §9) and review (AGY)", "the Developer", "designed"],
@@ -218,7 +218,7 @@
   ]},
   {"heading": "6.8 Re-authentication for sensitive actions", "level": 3},
   {"points": [
-   "Dangerous actions are the ones that weaken protection: turning the app lock off or lengthening lock_timeout asks for the biometric / device credential first (SEC-02, auth-outline handoff); connecting Gmail requires Google's consent screen; deletes of held bonds and goals are refused by the services (SEC-16). No standing admin rights exist to review. (design/backend/auth-security/auth-detail.json › checkpoints.S7-L3-5.7) — *design/security/security-design.json › identity_access_2026_12.privileged_actions*"
+   "Dangerous actions are the ones that weaken protection: turning the app lock off, pausing it and turning it on ask for the biometric / device credential first (SEC-02, FEAT-157; AppLock.prove in the shell, Android's own window only); ending a pause early asks nobody, because it makes the app safer; connecting Gmail requires Google's consent screen; deletes of held bonds and goals are refused by the services (SEC-16). No standing admin rights exist to review. (design/backend/auth-security/auth-detail.json › checkpoints.S7-L3-5.7) — *design/security/security-design.json › identity_access_2026_12.privileged_actions*"
   ]},
   {"heading": "6.9 App sign-in standard", "level": 3},
   {"points": [
@@ -248,11 +248,11 @@
   ]},
   {"heading": "7.1 Session rules are stated once", "level": 3},
   {"points": [
-   "idle limit = app lock timeout (app_settings.lock_timeout: immediate / 1 min / 5 min / never, ST-P3 and the schema check ck_app_settings_lock_timeout; 'never' locks the app only at its start) enforced by the shell before any screen; absolute limit = one engine run; one client per run; \"logout all\" after suspected compromise = disconnect Gmail + close the app (new nonce) (design/backend/auth-security/auth-detail.json › checkpoints.S7-L2-4.11) — *design/security/security-design.json › identity_access_2026_12.tokens_and_sessions.session_policy*"
+   "idle limit = none: the app lock asks at each start and at each return (app_settings.lock_timeout stays immediate; App lock timeout, FEAT-158, is dropped by the Developer 2027-01-02), enforced by the shell before any screen; the shell reads the setting from the engine and stays locked until it knows it, 5 seconds at most, then it asks; absolute limit = one engine run; one client per run; \"logout all\" after suspected compromise = disconnect Gmail + close the app (new nonce) (design/backend/auth-security/auth-detail.json › checkpoints.S7-L2-4.11) — *design/security/security-design.json › identity_access_2026_12.tokens_and_sessions.session_policy*"
   ]},
   {"heading": "7.2 Timeout numbers", "level": 3},
   {"points": [
-   "idle limit = app lock timeout (app_settings.lock_timeout: immediate / 1 min / 5 min / never, ST-P3 and the schema check ck_app_settings_lock_timeout; 'never' locks the app only at its start) enforced by the shell before any screen; absolute limit = one engine run; one client per run; \"logout all\" after suspected compromise = disconnect Gmail + close the app (new nonce) (design/backend/auth-security/auth-detail.json › checkpoints.S7-L2-4.11) — *design/security/security-design.json › identity_access_2026_12.tokens_and_sessions.session_policy*",
+   "idle limit = none: the app lock asks at each start and at each return (app_settings.lock_timeout stays immediate; App lock timeout, FEAT-158, is dropped by the Developer 2027-01-02), enforced by the shell before any screen; the shell reads the setting from the engine and stays locked until it knows it, 5 seconds at most, then it asks; absolute limit = one engine run; one client per run; \"logout all\" after suspected compromise = disconnect Gmail + close the app (new nonce) (design/backend/auth-security/auth-detail.json › checkpoints.S7-L2-4.11) — *design/security/security-design.json › identity_access_2026_12.tokens_and_sessions.session_policy*",
    "Note — one role (the owner); the idle limit is the owner's choice (immediate, 1 min, 5 min or never) and the absolute limit is one engine run, which has no fixed number of minutes — *this document*"
   ]},
   {"heading": "7.3 Session revocation", "level": 3},
@@ -514,7 +514,7 @@
   {"text": "Pass 2. Each checklist topic with what the security design settles, quoted from its one source."},
   {"heading": "14.1 Security events logged", "level": 3},
   {"points": [
-   "security events: auth_failed (401), oauth_callback_rejected, oauth_connected / disconnected / grant_lost, schema rejections (validation_rejected, errors-detail S9-L4-6.12), limit hits (409 companyLimitExceeded), and settings_changed (the setting's name only, never its value) when the app lock, the lock timeout, e-mail alerts or the e-mail address change (CR-SEC-04; to be added to the errors-and-logs event_catalog — handoff HO-SEC-07) — each with requestId and ts; the actor is always the one owner, so no actor field (auth-detail S7-L5-7.1). — *design/security/security-design.json › application_api_2026_12.logging.events*",
+   "security events: auth_failed (401), oauth_callback_rejected, oauth_connected / disconnected / grant_lost, schema rejections (validation_rejected, errors-detail S9-L4-6.12), limit hits (409 companyLimitExceeded), and settings_changed (the setting's name only, never its value) when the app lock, e-mail alerts or the e-mail address change (CR-SEC-04; in the event_catalog and written for the app lock since FEAT-157; for the two others it comes with their features — handoff HO-SEC-07) — each with requestId and ts; the actor is always the one owner, so no actor field (auth-detail S7-L5-7.1). — *design/security/security-design.json › application_api_2026_12.logging.events*",
    "money writes (save, move, field fill, limit override, payment) are recorded in change_log (who: actor user / job; what: action, field, old / new value; when: logged_at; result: only committed writes are recorded) inside bonds.db, separate from the request logs, append-only by triggers (B11); Gmail grant changes are recorded as oauth_* events only in the 7-day local log; no data export exists. — *design/security/security-design.json › lock_2026_12.audit_events*",
    "Note — no sign-in, admin action or data export exists; the actor is always the one owner — *this document*"
   ]},

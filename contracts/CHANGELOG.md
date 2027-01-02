@@ -2,9 +2,9 @@
 
 Contract changes are recorded here per contract-lock.
 
-## 0.10.0 — 2027-01-02 (CR-API-38, breaking)
+## 0.10.0 — 2027-01-02 (CR-API-39, breaking)
 
-CR-API-38 (2027-01-02; FEAT-157, issue 622; ordered by the Developer on 2027-01-02, "Yes, add this feature"): the switch for the app lock. updatePrefs takes lockPauseMinutes, 1 to 1440, which pauses the lock from now on, or null, which ends the pause; each change of biometricLock without it ends the pause too, and a pause of a lock that is off is refused with 422 at /lockPauseMinutes. Prefs has the new required field lockPausedUntil, the end of the pause that runs, or null. biometricLock stays true during a pause, so an app that does not know the pause stays locked. biometricLock can now be changed; until now the engine refused it. lockTimeout stays as it is. Marked breaking: a required field was added to an answer. App and engine ship in one file, so no older reader exists.
+CR-API-39 (2027-01-02; FEAT-157, issue 622; ordered by the Developer on 2027-01-02, "Yes, add this feature"): the switch for the app lock. updatePrefs takes lockPauseMinutes, 1 to 1440, which pauses the lock from now on, or null, which ends the pause; each change of biometricLock without it ends the pause too, and a pause of a lock that is off is refused with 422 at /lockPauseMinutes. Prefs has the new required field lockPausedUntil, the end of the pause that runs, or null. biometricLock stays true during a pause, so an app that does not know the pause stays locked. biometricLock can now be changed; until now the engine refused it. lockTimeout stays as it is. Marked breaking: a required field was added to an answer. App and engine ship in one file, so no older reader exists.
 
 **Migration:** the client is made new from the contract; `Prefs.lockPausedUntil` is there in every answer.
 
