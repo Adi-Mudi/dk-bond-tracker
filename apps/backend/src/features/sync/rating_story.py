@@ -11,6 +11,7 @@ from backend.src.features.sync import evidence
 from backend.src.features.sync.evidence import UNNAMED, Agency, Sentence
 from backend.src.features.sync.grades import weakness
 from backend.src.features.sync.moves import (
+    DOWN,
     Lowering,
     Moves,
     Raise,
@@ -85,7 +86,18 @@ def tell(rows: Sequence[Sentence], start_on: dt.date | None, today: dt.date) -> 
 
 
 def in_danger(rows: Sequence[Sentence], today: dt.date) -> bool:
-    """Whether the story of these ratings has a fall, without writing the story: the list asks it for every bond.
+    """Whether the story of these ratings has a fall, without writing the story: the list asks it for every bond."""
+    return any(map(may_have_fallen, rows_by_agency(rows).values())) and worked_out_danger(rows, today)
+
+
+def may_have_fallen(rows: Sequence[Sentence]) -> bool:
+    """No fall without two different grades of one agency or its word "downgrade"; everything else is worked out."""
+    graded = [one.rating for one in rows if one.kind != "ended" and one.rating.grade]
+    return len({weakness(one.grade) for one in graded}) > 1 or any(DOWN.search(one.action or "") for one in graded)
+
+
+def worked_out_danger(rows: Sequence[Sentence], today: dt.date) -> bool:
+    """The whole calculation.
 
     Up to 20 sentences never name more than 20 agencies, so each agency counts and none has to be chosen."""
     if not has_grade(rows):
