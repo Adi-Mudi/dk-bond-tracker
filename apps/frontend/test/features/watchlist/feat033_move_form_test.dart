@@ -1,6 +1,7 @@
 // traces: FEAT-033
 // The form of Move to Portfolio: its boxes, what is still needed, the credit
 // day and the goal.
+import 'package:app/features/watchlist/domain/entities/own_values.dart';
 import 'package:app/features/watchlist/presentation/state/move_desk.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -108,6 +109,24 @@ void main() {
     await type(tester, 'Invested Amount', '105000.01');
     expect(textOf(tester, 'Invested Amount'), '1,05,000.0');
     expect(find.text(sentence), findsOneWidget);
+  });
+
+  testWidgets('FEAT033 TC6 a day before 1990 says from when on', (
+    tester,
+  ) async {
+    const sentence = 'Purchase Date: enter a day from 1 Jan 1990 on.';
+    await openMove(tester, moves);
+    await fill(tester, on: DateTime.utc(1990));
+    expect(find.text('1 Jan 1990'), findsOneWidget);
+    expect(find.text(sentence), findsNothing);
+    await buyOn(tester, DateTime.utc(1989, 12, 31));
+    expect(find.text('31 Dec 1989'), findsOneWidget);
+    expect(find.text(sentence), findsOneWidget);
+    await tapMove(tester);
+    expect(find.text('Please check the marked fields'), findsOneWidget);
+    expect(moves.asked, isEmpty);
+    await buyOn(tester, today);
+    expect(find.text(sentence), findsNothing);
   });
 
   testWidgets('FEAT033 TC7 the day of the end is too late', (tester) async {
@@ -231,6 +250,34 @@ void main() {
     openEntry.value = 'infra';
     await tester.pumpAndSettle();
     expect(find.text('At maturity'), findsOneWidget);
+  });
+
+  testWidgets('FEAT033 TC15 an own day of the Watchlist names its source', (
+    tester,
+  ) async {
+    const source =
+        'Your own day from the Watchlist. Tap the pencil if your broker '
+        'tells another day.';
+    final own = OwnValues.none.put(Fact.creditDay, 20);
+    await openMove(
+      tester,
+      moves,
+      bonds: [
+        entry('grip', own: own),
+        entry('power', creditDay: null, own: own),
+        atZerodha(),
+      ],
+    );
+    for (final id in ['grip', 'power']) {
+      openEntry.value = id;
+      await tester.pumpAndSettle();
+      expect(find.text('20'), findsOneWidget, reason: id);
+      expect(find.text(source), findsOneWidget, reason: id);
+      expect(find.textContaining('From the bond websites'), findsNothing);
+    }
+    openEntry.value = 'zerodha';
+    await tester.pumpAndSettle();
+    expect(find.text(source), findsNothing);
   });
 
   testWidgets('FEAT033 TC16 a wrong credit day asks nothing', (tester) async {
