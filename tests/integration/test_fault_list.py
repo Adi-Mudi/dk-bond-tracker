@@ -1,4 +1,5 @@
-"""Every fault that came back names a test that really stands in the code (docs/build/fault-list.json, issue 705, point 8)."""
+"""Every fault that came back names a test that really stands in the code (docs/build/fault-list.json, issue 705, point 8;
+FEAT-236)."""
 
 import copy
 import importlib.util
