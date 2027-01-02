@@ -3,11 +3,13 @@ import contextvars
 import threading
 import time
 from collections.abc import Callable, Mapping
+from dataclasses import replace
 from typing import Protocol
 
 from backend.src.features.sync import storing
 from backend.src.features.sync.gateways.client import Caller, Deadline
 from backend.src.features.sync.gateways.engine import Engine
+from backend.src.features.sync.grades import low_grade
 from backend.src.features.sync.names import company_key
 from backend.src.features.sync.rules import BondFacts, SourceFacts, SourceFailed, Subject
 from backend.src.features.sync.storing import Fetched, Outcome
@@ -53,6 +55,9 @@ class SyncService:
         order = tuple(engine.config.code for engine in self._engines.values())
         fetched = Fetched(isin, started, by_code if proven and not offline else told, trigger, turn, order)
         if any(isinstance(one, SourceFacts) and one.isin == isin for one in fetched.outcomes.values()):
+            agencies = by_role(self._engines, "ratings")
+            if agencies and not asking.asked.intersection(agencies):
+                fetched = without_agencies(fetched, [self._engines[one].config.code for one in agencies])
             return self._store.keep(fetched)
         if self._nobody_knows(outcomes):
             self._store.keep_run(fetched)
@@ -102,6 +107,24 @@ def is_offline(outcomes: Mapping[str, Outcome]) -> bool:
     asked, and one that is too late did not answer: both say nothing about the line."""
     kinds = {one.kind if isinstance(one, SourceFailed) else "answered" for one in outcomes.values()}
     return "unreachable" in kinds and kinds <= {"unreachable", "timeout", "blocked", "rate_limited"}
+
+
+def without_agencies(fetched: Fetched, agencies: list[str]) -> Fetched:
+    """No website named the company, so no agency was asked: that is a silence of all of them. A good grade of another
+    website never stands alone then, since an agency may say D; a low one stays (FEAT-009 XC-48)."""
+    found = {code: one for code, one in fetched.outcomes.items() if isinstance(one, SourceFacts)}
+    low = {code: only_low(one) for code, one in found.items()}
+    if any(low[code].ratings != one.ratings for code, one in found.items()):  # not known, and never "Unrated"
+        low = {code: replace(one, unrated=False) for code, one in low.items()}
+    silent = {code: SourceFailed("timeout", "not asked") for code in agencies}
+    return replace(fetched, outcomes={**fetched.outcomes, **low, **silent})
+
+
+def only_low(said: SourceFacts) -> SourceFacts:
+    """Without its good grades; beside a low one its earlier grades stay, they tell of the lowering."""
+    low = tuple(one for one in said.ratings if low_grade(one.grade))
+    earlier = said.earlier_ratings if low else tuple(one for one in said.earlier_ratings if low_grade(one.grade))
+    return replace(said, ratings=low, earlier_ratings=earlier)
 
 
 def by_role(engines: Mapping[str, Engine], role: str) -> list[str]:

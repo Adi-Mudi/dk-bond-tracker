@@ -12,7 +12,7 @@ from backend.src.features.sync import service as sync
 from backend.src.features.sync.gateways import client
 from backend.src.features.sync.rules import SourceFailed
 from backend.src.shared.errors import UpstreamFailed
-from stored import ISIN, READY, Phone, bond_a, d, rated, says
+from stored import CODES, CRISIL, ISIN, READY, Phone, bond_a, d, rated, says
 
 FACTS = [name for name, one in READY.items() if one.config.role == "facts"]
 AGENCIES = [name for name, one in READY.items() if one.config.role == "ratings"]
@@ -44,11 +44,11 @@ class Row(NamedTuple):
 D, OLD_D, NO_D, NOT_FOUND, NO_ANSWER = (
     "Found, D",
     "Found, D as old data",
-    "Found, CARE named as silent",
+    "Found, AA; only the saved run names CARE",
     "Not Found",
     "No answer",
 )
-UNASKED = "Found, no agency asked"
+UNASKED = "Found, rating Not known, all agencies silent in the saved run"
 TABLE = {
     ("nobody", FOUND, NEW): Row(NEVER, 1, 2, D),
     ("nobody", FOUND, COMPANY): Row(NEVER, 0, 1, D),
@@ -155,7 +155,9 @@ def told(late, said):
     """The answers of everybody who is not late."""
     if said != FOUND:
         return dict.fromkeys((*FACTS, *AGENCIES), SourceFailed("server_error") if said == FAILED else None)
-    bond = {name: bond_a(name) for name in FACTS}
+    bond = {name: bond_a(name) for name in FACTS} | {
+        "cdsl": bond_a("cdsl", CRISIL)
+    }  # a good grade beside the D of CARE
     if "indiabondinfo" in LATE[late]:
         bond = {name: replace(one, company=None) for name, one in bond.items()}
     return bond | {"care": WARNS}
@@ -169,14 +171,13 @@ def form(phone, answers):
     if found is None:
         return NOT_FOUND
     assert found.facts.coupon_percent is not None
-    if found.rating:
-        assert found.rating.grade == "D"
+    run = phone.rows("SELECT error_detail FROM fetch_run ORDER BY started_at")[-1][0] or ""
+    silent = [name for name in AGENCIES if f"{CODES[name]}: timeout" in run]
+    grade = found.rating and found.rating.grade
+    if grade == "D":
         return OLD_D if "rating" in found.older else D
-    return (
-        NO_D
-        if "care" in (phone.rows("SELECT error_detail FROM fetch_run ORDER BY started_at")[-1][0] or "")
-        else UNASKED
-    )
+    named = {("AA", "care"): NO_D, (None, *AGENCIES): UNASKED}
+    return named.get((grade, *silent), f"Found, {grade}, silent in the saved run: {silent}")
 
 
 def kept(phone):
@@ -264,8 +265,51 @@ def test_FEAT009_XC48_TC215_an_agency_that_is_late_with_the_new_name_is_named(ph
         return thread(target, args, **more)
 
     monkeypatch.setattr(sync.threading, "Thread", slow)
-    assert form(phone, {"indiabondinfo": bond_a(company="Example Money Limited")}) == NO_D
+    assert form(phone, {"indiabondinfo": bond_a("indiabondinfo", CRISIL, company="Example Money Limited")}) == NO_D
     assert clock.now == 7
+
+
+def unasked(phone, *answers):
+    """A Fetch in which no website names the company."""
+    return phone.fetch(*(replace(one, company=None) for one in answers))
+
+
+def test_FEAT009_XC48_TC216_agencies_that_were_not_asked_are_silent_in_the_saved_run(phone):
+    unasked(phone, bond_a("cdsl"))
+    run = phone.rows("SELECT run_outcome, sources_failed, error_detail FROM fetch_run")
+    assert run == [("partial", 5, ", ".join(f"{CODES[name]}: timeout" for name in AGENCIES))]
+
+
+def test_FEAT009_XC48_TC216_a_good_grade_never_stands_alone_when_no_agency_was_asked(phone):
+    """Also not in the saved bond; the next Fetch that knows the company brings the grade back."""
+    found = unasked(phone, bond_a("cdsl", CRISIL), bond_a("nse", unrated=True))
+    assert (found.rating, found.unrated, found.story.ratings, found.story.history) == (None, None, (), ())
+    assert "rating" not in found.given_by
+    assert phone.ratings() == []
+    assert phone.rows("SELECT is_unrated FROM bond_instrument") == [(0,)]
+    assert phone.fetch(bond_a("cdsl", CRISIL)).rating.grade == "AA"
+
+
+@pytest.mark.parametrize(("grade", "stays"), [("BBB-", False), ("BB+", True), ("D", True)])
+def test_FEAT009_XC48_TC216_a_low_grade_stays_when_no_agency_was_asked(phone, grade, stays):
+    earlier = rated("AA", "icra", d(1, 3))
+    bond = bond_a("cdsl", rated(grade, "icra", d(1)), CRISIL, earlier_ratings=(earlier,))
+    found = unasked(phone, bond)
+    assert (found.rating and found.rating.grade) == (grade if stays else None)
+    assert "AA" not in str(found.story) or stays
+    assert any(one.before == "AA" for one in found.story.signals) == stays
+
+
+def test_FEAT009_XC48_TC216_unrated_stays_when_no_website_gave_a_grade(phone):
+    assert unasked(phone, bond_a("cdsl", unrated=True)).unrated is True
+
+
+def test_FEAT009_XC48_TC216_a_saved_grade_is_shown_as_old_data(phone):
+    """Saved before this rule: no website of today holds it up, so the form says that it is old."""
+    phone.fetch(bond_a("cdsl", CRISIL))
+    phone.run("UPDATE issuer_company SET company_name = NULL")
+    found = unasked(phone, bond_a("cdsl", CRISIL))
+    assert (found.rating.grade, "rating" in found.older) == ("AA", True)
 
 
 @pytest.mark.parametrize("trigger", ["isinEntry", "refreshIcon"])
