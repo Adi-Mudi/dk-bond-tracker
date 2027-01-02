@@ -68,6 +68,13 @@ def stored(engine):
     return tuple(found)
 
 
+def logged(folder):
+    """All that the engine wrote into its log; no file or an empty one proves nothing."""
+    text = "".join(file.read_text(encoding="utf-8") for file in folder.rglob("*.jsonl*"))
+    assert text, "the engine wrote no log"
+    return text
+
+
 def utc(ms):
     return dt.datetime.fromtimestamp(ms // 1000, dt.UTC).isoformat().replace("+00:00", "Z")
 
@@ -143,8 +150,7 @@ def test_FEAT157_TC7_a_lock_that_is_off_cannot_be_paused(engine, phone, tmp_path
         answer = change(engine, body)
         assert (answer.status_code, answer.json["detail"]) == (REFUSED, "The app lock cannot be paused now.")
     assert row(engine) == before
-    for file in tmp_path.rglob("*.log*"):  # a field name there would tell that the lock is off
-        assert "lockPause" not in file.read_text(), file
+    assert "lockPause" not in logged(tmp_path)  # a field name there would tell that the lock is off
     assert pause(engine, 60, biometricLock=True).json["lockPausedUntil"] == utc(NOW + 60 * MINUTE)
 
 
@@ -266,13 +272,12 @@ def test_FEAT157_TC53_the_number_zero_is_a_number(engine, phone):
 
 
 def test_FEAT157_TC53_the_number_is_never_in_the_log(engine, phone, tmp_path):
-    engine.starts = "73519"
+    engine.starts = "1735197351"  # so long that no time and no id holds it by chance
     engine.start()
     pause(engine, 60)
     phone.start_again()
     lock(engine)
-    for folder in tmp_path.rglob("*.log*"):
-        assert "7351" not in folder.read_text(), folder
+    assert "173519735" not in logged(tmp_path)
 
 
 def test_FEAT157_TC54_a_full_phone_cannot_empty_it_and_is_locked(engine, phone, monkeypatch):
