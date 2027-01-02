@@ -3,7 +3,6 @@
 /// Addresses and waiting times of the app.
 abstract final class AppSettings {
   static const engineHost = '127.0.0.1';
-  static const enginePort = 5000;
   static const startPoll = Duration(milliseconds: 200);
   static const startLimit = Duration(seconds: 15);
   static const healthLimit = Duration(seconds: 2);

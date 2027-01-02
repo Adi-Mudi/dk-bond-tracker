@@ -10,6 +10,10 @@ import 'package:http/io_client.dart';
 export 'package:http/http.dart'
     show BaseClient, BaseRequest, Client, ClientException, Request, Response;
 
+/// Where the engine of this start is, and its one-time key. They belong together:
+/// each start has another port and another key (ADR-0073).
+typedef EngineDoor = ({int port, String nonce});
+
 /// An address of the engine on this phone.
 Uri engineAddress(int port, String path) =>
     Uri.parse('https://${AppSettings.engineHost}:$port$path');

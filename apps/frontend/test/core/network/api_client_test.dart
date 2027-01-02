@@ -18,7 +18,7 @@ void main() {
     pauses = [];
     return EngineApi(
       ApiClient(
-        nonce: () => 'key',
+        door: () => (port: 5000, nonce: 'key'),
         pause: (d) async => pauses.add(d),
         client: MockClient((request) async {
           seen.add(request);
@@ -114,7 +114,7 @@ void main() {
       var calls = 0;
       final e = EngineApi(
         ApiClient(
-          nonce: () => 'key',
+          door: () => (port: 5000, nonce: 'key'),
           pause: (_) async {},
           client: MockClient((_) {
             calls++;
@@ -197,7 +197,7 @@ void main() {
       var calls = 0;
       final e = EngineApi(
         ApiClient(
-          nonce: () => 'key',
+          door: () => (port: 5000, nonce: 'key'),
           client: MockClient((_) {
             calls++;
             return Completer<http.Response>().future;
@@ -225,7 +225,7 @@ void main() {
       final told = <Object?>[];
       final failing = EngineApi(
         ApiClient(
-          nonce: () => 'key',
+          door: () => (port: 5000, nonce: 'key'),
           pause: (_) async {},
           client: MockClient((_) async => problem(404, 'notFound')),
           onFailure: (operation, status, failure, _) =>
@@ -243,7 +243,7 @@ void main() {
     final e = await failure(
       EngineApi(
         ApiClient(
-          nonce: () => (keys..moveNext()).current,
+          door: () => (port: 5000, nonce: (keys..moveNext()).current),
           client: MockClient((request) async {
             sent.add(request.headers['X-DKBT-Nonce']);
             return problem(401, 'authRequired');
@@ -259,7 +259,7 @@ void main() {
     var calls = 0;
     final early = EngineApi(
       ApiClient(
-        nonce: () => 'key',
+        door: () => (port: 5000, nonce: 'key'),
         ready: () => started.future,
         client: MockClient((_) async {
           calls++;
@@ -279,7 +279,7 @@ void main() {
     final e = await failure(
       EngineApi(
         ApiClient(
-          nonce: () => 'key',
+          door: () => (port: 5000, nonce: 'key'),
           ready: () async => throw Exception('no engine'),
           client: MockClient((_) async {
             calls++;
@@ -289,6 +289,41 @@ void main() {
       ).getSyncState(),
     );
     expect((e.problem, calls), (null, 0));
+  });
+
+  test('FEAT118 XC9 TC47 without a port the call fails, it does not crash, '
+      'and nobody is asked', () async {
+    var calls = 0;
+    final e = await failure(
+      EngineApi(
+        ApiClient(
+          door: () => null,
+          client: MockClient((_) async {
+            calls++;
+            return synced;
+          }),
+        ),
+      ).getSyncState(),
+    );
+    expect((e.problem, calls), (null, 0));
+  });
+
+  test('FEAT118 XC9 TC45 every try asks for the port and the key again, after '
+      'the engine is ready', () async {
+    final order = <String>[];
+    var port = 40000;
+    await EngineApi(
+      ApiClient(
+        ready: () async => order.add('ready'),
+        door: () => (port: ++port, nonce: 'key $port'),
+        pause: (_) async {},
+        client: MockClient((request) async {
+          order.add('${request.url.port} ${request.headers['X-DKBT-Nonce']}');
+          return order.length < 3 ? throw http.ClientException('no') : synced;
+        }),
+      ),
+    ).getSyncState();
+    expect(order, ['ready', '40001 key 40001', '40002 key 40002']);
   });
 
   test('an internal error is not asked again', () async {

@@ -49,7 +49,7 @@ class MainActivity : FlutterFragmentActivity() {
      */
     private fun nameThisProcess() {
         val later = listOf(
-            "PYTHONHOME", "PYTHONPATH", "DKBT_DATA_DIR", "DKBT_PORT", "DKBT_BUILD", "DKBT_SECRETS_PORT",
+            "PYTHONHOME", "PYTHONPATH", "DKBT_DATA_DIR", "DKBT_BUILD", "DKBT_SECRETS_PORT",
         ).associateWith { "" }
         val now = mapOf(
             "ANDROID_NATIVE_LIBRARY_DIR" to applicationInfo.nativeLibraryDir,

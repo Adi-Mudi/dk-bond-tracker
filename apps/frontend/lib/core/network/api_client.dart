@@ -60,9 +60,8 @@ class ApiFailure implements Exception {
 /// The one way from the app to the engine: address, key, time limits, repeats and errors.
 class ApiClient {
   ApiClient({
-    required this.nonce,
+    required this.door,
     http.Client? client,
-    this.port = AppSettings.enginePort,
     this.pause = Future<void>.delayed,
     this.onFailure,
     this.ready,
@@ -70,9 +69,9 @@ class ApiClient {
   }) : _client = client ?? http.Client(),
        _random = random ?? Random.secure();
 
-  /// The one-time key of this start of the engine.
-  final String Function() nonce;
-  final int port;
+  /// The port and the one-time key of this start of the engine, asked anew for every try: an engine that started
+  /// again has others. Null when no engine has told them.
+  final http.EngineDoor? Function() door;
   final Future<void> Function()? ready;
   final Future<void> Function(Duration) pause;
 
@@ -102,9 +101,6 @@ class ApiClient {
       for (final MapEntry(:key, :value) in query.entries)
         if (value != null) key: '$value',
     };
-    final address = http
-        .engineAddress(port, path)
-        .replace(queryParameters: given.isEmpty ? null : given);
     final clock = Stopwatch()..start();
     Never fail(ApiFailure failure, [int? status]) {
       onFailure?.call(operation, status, failure, clock.elapsed);
@@ -123,11 +119,16 @@ class ApiClient {
     var left = wait.limit;
     final most = wait == Wait.fetch ? 0 : repeats.length;
     for (var turn = 0; ; turn++) {
+      final at = door();
+      if (at == null) fail(const ApiFailure());
+      final address = http
+          .engineAddress(at.port, path)
+          .replace(queryParameters: given.isEmpty ? null : given);
       // Only a question that reads may use a kept line: if that is dead, it is asked again. A Fetch is not repeated.
       final request = http.Request(method, address)
         ..persistentConnection = wait == Wait.read
         ..headers.addAll({
-          'X-DKBT-Nonce': nonce(),
+          'X-DKBT-Nonce': at.nonce,
           'Accept': 'application/json, application/problem+json',
           if (method == 'POST' || method == 'PATCH') 'Idempotency-Key': key,
           'If-Match': ?ifMatch,

@@ -50,7 +50,6 @@ const lowered = 'Danger: CARE lowered it';
 /// On a phone the journeys have a folder and an engine of their own, so that
 /// the bonds and the secrets of the test app stay; empty on an emulator.
 const ownFolder = String.fromEnvironment('DKBT_JOURNEYS_FOLDER');
-const ownPort = 5001;
 
 late final Directory data;
 
@@ -173,7 +172,6 @@ final line = EngineLine();
 late List<int> identity;
 final ownEngine = Engine(
   dataDir: data,
-  port: ownPort,
   run: runPython,
   newLock: (folder) async => line.trust(identity = await newIdentity(folder)),
   client: line,
@@ -189,8 +187,7 @@ void startApart() {
           EngineApi(
             ApiClient(
               client: line,
-              nonce: () => ownEngine.nonce,
-              port: ownPort,
+              door: () => ownEngine.door,
               ready: () async => started,
             ),
           ),

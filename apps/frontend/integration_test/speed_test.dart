@@ -27,7 +27,6 @@ import 'package:app/core/network/python_engine.dart';
 import 'package:app/core/network/web_client.dart';
 
 const folder = String.fromEnvironment('DKBT_JOURNEYS_FOLDER');
-const port = 5001;
 const turns = 5;
 
 late final Directory data;
@@ -35,7 +34,6 @@ late final Directory data;
 final line = EngineLine();
 final engine = Engine(
   dataDir: data,
-  port: port,
   run: runPython,
   newLock: (folder) async => line.trust(await newIdentity(folder)),
   client: line,
@@ -53,8 +51,7 @@ void startApp() {
           EngineApi(
             ApiClient(
               client: line,
-              nonce: () => engine.nonce,
-              port: port,
+              door: () => engine.door,
               ready: () async => started,
             ),
           ),
