@@ -19,6 +19,7 @@ engine = zipfile.ZipFile(sys.argv[1]).read("assets/app.zip")
 print(json.loads(zipfile.ZipFile(io.BytesIO(engine)).read("build_info.json"))["buildCommit"])' "$IN")"
 [ "${#BUILT}" -ge 7 ] && [ "${REAL#"$BUILT"}" != "$REAL" ] || { echo "$IN was built from commit $BUILT, this folder stands at $REAL"; exit 1; }
 [ "$("$BT/aapt2" dump packagename "$IN")" = "com.dkbondtracker.app" ] || { echo "$IN is a TEST app; it never gets the app's key"; exit 1; }
+python3 -B "$ROOT/config/scripts/check_built_app.py" --lock "$IN"   # no build for tests with the real id
 python3 -B "$ROOT/config/scripts/check_same_app.py" "$REAL"
 "$BT/apksigner" sign --ks "$KS" --ks-key-alias "$ALIAS" --v1-signing-enabled false --v2-signing-enabled true \
   --v3-signing-enabled true --v4-signing-enabled false --out "$OUT" "$IN"
