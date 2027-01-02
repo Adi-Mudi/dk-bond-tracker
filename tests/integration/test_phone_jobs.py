@@ -463,3 +463,8 @@ def test_the_files_of_the_pull_request_are_read_from_its_merge(tmp_path):
     commit("config/of_somebody_else.py", "other\n")
     git("merge", "-q", "--no-ff", "-m", "merge", "work")
     assert sorted(phone_jobs.changed(tmp_path)) == ["apps/a.py", "docs/a.py"]
+
+
+def test_the_real_workflow_has_no_gap():
+    flow = (ROOT / ".github/workflows/journey-tests.yml").read_text(encoding="utf-8")
+    assert gaps(yaml.safe_load(flow)) == []
