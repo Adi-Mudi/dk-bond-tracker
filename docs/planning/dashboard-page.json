@@ -1,0 +1,261 @@
+{
+ "$schema": "tools/records/document.schema.json",
+ "id": "planning-dashboard-page",
+ "title": "Dashboard: locked rules, words and examples",
+ "version": "1.0.0",
+ "versionStage": "dev.1",
+ "versionNote": "dashboard-locked",
+ "status": "in use",
+ "owner": "Claude (tech lead)",
+ "updatedOn": "2027-01-02",
+ "blocks": [
+  {
+   "heading": "Dashboard: locked rules, words and examples",
+   "level": 1
+  },
+  {
+   "text": "Locked by the Developer on 2027-01-02 18:15 (FE-D-62 to FE-D-68). The design is `design/frontend/stitch/confirmed/dashboard/dashboard_final_page.html`. Payment rules and states are those of the Portfolio (`docs/planning/portfolio-goals-rules.json`, not in this branch yet, #622). Not built yet."
+  },
+  {
+   "text": "The day on the page is 30 Dec 2026. All companies, ISINs and amounts are examples. The rules are the same for government and private bonds."
+  },
+  {
+   "heading": "1. The page Dashboard",
+   "level": 2
+  },
+  {
+   "columns": [
+    "Part",
+    "Rule"
+   ],
+   "rows": [
+    [
+     "What it shows",
+     "Only bonds of the Portfolio. It changes nothing by itself"
+    ],
+    [
+     "Outstanding",
+     "The principal that is still to come back"
+    ],
+    [
+     "Next Payout",
+     "The next scheduled amount after TDS, with its month"
+    ],
+    [
+     "Buttons",
+     "All, Danger, Attention, Maturing, Matured, On-going. Each one filters the cards"
+    ],
+    [
+     "Order of the cards",
+     "Cards that need attention first, then Danger, Maturing, On-going, Matured"
+    ],
+    [
+     "Tap on a card",
+     "Opens the page of the bond in the Portfolio. Back leads to the Dashboard"
+    ],
+    [
+     "Hide amounts",
+     "Hides every amount. Yields and days stay"
+    ],
+    [
+     "Never",
+     "Sharing, export, a name of a website as the source, a Sync without a tap"
+    ]
+   ]
+  },
+  {
+   "heading": "2. Attention",
+   "level": 2
+  },
+  {
+   "points": [
+    "The Sync finds a value that differs from the last answered one. The bond then needs attention.",
+    "\"New value\": the website changed a fact. The owner answers \"OK, I have seen it\".",
+    "\"Needs your input\": the owner typed a value and the website tells another one. The owner takes the one or keeps the other. The payouts that are still to come are calculated with the chosen value; a payment that was received keeps its amount.",
+    "The message after an answer stays 4 seconds, also under a mouse, and has Undo. Undo brings back everything as it was.",
+    "Two Syncs before an answer: Before stays the last answered value, Now is the newest. Are both equal again, the point goes away.",
+    "The blue line on top counts the bonds that need attention and those that need an input. Without one it is not there."
+   ]
+  },
+  {
+   "heading": "3. Change history",
+   "level": 2
+  },
+  {
+   "points": [
+    "One card at the end of the page of a bond, for this ISIN only, from the purchase on.",
+    "An entry is made by the answer of the owner, never by the Sync alone.",
+    "Newest first. The number of entries stands beside the name."
+   ]
+  },
+  {
+   "heading": "4. Yield now",
+   "level": 2
+  },
+  {
+   "points": [
+    "The price is the last one of the exchange that the app already stores; the unit in which the exchange names it is checked before the code. It is the price with the interest that has run up.",
+    "With an end date: the yearly yield of a buyer who pays this price and holds the bond until its end. Without an end date: the interest of one year divided by the price.",
+    "\"When you bought\" is worked out in the same way from the amount paid on the day of the purchase.",
+    "Last line: amount at the last price minus the amount paid. Below 0 \"Loss\" in red, above 0 \"Profit\" in green, 0 \"No profit, no loss\". The sign stays when amounts are hidden.",
+    "No trade in 30 trading days, or \"The exchange named no price for the last trade. So there is no yield now.\": no number is shown.",
+    "A finished bond has no such card. The state comes from the engine; a bond is also finished when all its principal came."
+   ]
+  },
+  {
+   "heading": "5. Returns History",
+   "level": 2
+  },
+  {
+   "columns": [
+    "Part",
+    "Rule"
+   ],
+   "rows": [
+    [
+     "Total Received",
+     "Interest after TDS, principal back and sold early together; the three parts stand below"
+    ],
+    [
+     "TDS Deducted",
+     "The TDS of all payments that came"
+    ],
+    [
+     "Month card",
+     "Counts the day on which the money came. A payment of the old app without a Credit Date counts on its planned day"
+    ],
+    [
+     "State of a month",
+     "Due when a payout of it is missing, else Paid. Amounts that are due or scheduled stand in lines of their own and are not in the total"
+    ],
+    [
+     "Filter",
+     "One financial year, April to March"
+    ],
+    [
+     "Run-rate",
+     "Interest after TDS of the next 12 months, divided by 12"
+    ],
+    [
+     "Cashflow",
+     "This month and the next three, with their payouts"
+    ],
+    [
+     "Complete Payout Schedule",
+     "Only payouts that are still to come, by month. Without one the page says why"
+    ]
+   ]
+  },
+  {
+   "heading": "6. Reminder and failed Sync, on every page",
+   "level": 2
+  },
+  {
+   "points": [
+    "The bubble comes when the last good Sync is 7 days old or older. It is not in forms, not while a Sync works and not beside the red message. Closed, it stays away until the app is opened again.",
+    "A Sync that failed as a whole leaves a red message on every page until Try again or Dismiss, with the day of the facts that are shown.",
+    "The sign: a ring with time and attempt while it works (FE-D-72), orange with \"!\" when some websites did not answer (FE-D-74)."
+   ]
+  },
+  {
+   "heading": "7. Words",
+   "level": 2
+  },
+  {
+   "columns": [
+    "Word",
+    "Meaning"
+   ],
+   "rows": [
+    [
+     "Attention",
+     "The button and the group of bonds with something new"
+    ],
+    [
+     "New value",
+     "A website changed a fact"
+    ],
+    [
+     "Needs your input",
+     "The typed value and the value of the website differ"
+    ],
+    [
+     "You typed",
+     "The own value of the owner"
+    ],
+    [
+     "Change history",
+     "All answered changes of one ISIN since its purchase"
+    ],
+    [
+     "Yield now",
+     "The yearly yield at the last exchange price"
+    ],
+    [
+     "Loss, Profit",
+     "The amount at the last price against the amount paid, without interest"
+    ],
+    [
+     "Principal back",
+     "Principal that came at the end or in parts"
+    ],
+    [
+     "Sold early",
+     "What an early sale brought"
+    ]
+   ]
+  },
+  {
+   "heading": "8. Examples on the page",
+   "level": 2
+  },
+  {
+   "columns": [
+    "Bond",
+    "Shows"
+   ],
+   "rows": [
+    [
+     "Example Housing",
+     "a missed payout"
+    ],
+    [
+     "Example Roads",
+     "a lower rating since the last Sync, and a loss"
+    ],
+    [
+     "Example Water, Foods, Paint",
+     "a typed value against the one of the website"
+    ],
+    [
+     "Example Cement",
+     "a new name of the company, and the end is near"
+    ],
+    [
+     "Example Energy, Telecom, Paper, Glass",
+     "other new values"
+    ],
+    [
+     "Example Steel, Textiles",
+     "finished bonds"
+    ],
+    [
+     "List beside the phone",
+     "8 days without a Sync, no bonds, loading, could not load, a failed Sync, no internet, large letters, narrow phone"
+    ]
+   ]
+  },
+  {
+   "heading": "9. Open and later",
+   "level": 2
+  },
+  {
+   "points": [
+    "The words \"Secured\" and \"Missed\" in place of \"Secured NCD\" and \"Due\": #790, the Developer decides.",
+    "Does the Dashboard show the yellow box with the names of the websites that did not answer (FE-D-74)? The Developer decides.",
+    "The words of this page in the glossary: #791. The Ledger by the day of the money in the definitions of the database: #789.",
+    "Code: #786, #787, #788, only after the word of the Developer."
+   ]
+  }
+ ]
+}
