@@ -8,7 +8,8 @@ from typing import TYPE_CHECKING
 
 from backend.src.features.sync import change_store
 from backend.src.features.sync.columns import as_day, as_percent
-from backend.src.features.sync.joining import NO_END, Moments
+from backend.src.features.sync.joining import Moments
+from backend.src.features.sync.steady import NO_END
 
 if TYPE_CHECKING:
     from backend.src.shared.db import Connection
