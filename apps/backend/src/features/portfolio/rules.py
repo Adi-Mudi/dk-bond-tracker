@@ -5,6 +5,7 @@ from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass, replace
 from typing import Any, Literal
 
+from backend.src.features.goals.rules import hides_principal
 from backend.src.features.portfolio.money import Kind, Payout, half_up, xirr
 from backend.src.features.portfolio.plan import Terms, month_count, payouts
 from backend.src.features.sync.evidence import Sentence
@@ -128,18 +129,20 @@ class Fallen:
 
 @dataclass(frozen=True)
 class Bought:
-    """A bought bond with all that is worked out of it for one day."""
+    """A bought bond with all that is worked out of it for one day. `is_repaid`: all its principal came."""
 
     terms: Terms
     planned: tuple[Payout, ...]
     lines: tuple[Line, ...]
     state: State
     fall: Fallen | None = None
+    is_repaid: bool = False
 
     @property
     def finish(self) -> Saved | None:
-        """The saved maturity or early exit."""
-        return next((one.saved for one in self.lines if one.saved and one.saved.finishes), None)
+        """The payment that ended the bond."""
+        ending = finish_of(self.lines, is_repaid=self.is_repaid)
+        return ending.saved if ending else None
 
     @property
     def coming(self) -> Line | None:
@@ -149,24 +152,37 @@ class Bought:
 def worked_out(terms: Terms, saved: Sequence[Saved], ratings: Sequence[Sentence], today: dt.date) -> Bought:
     planned = without_what_came(payouts(terms, today), saved)
     found, fall = lines(planned, saved, today), fall_since(terms.purchase_on, ratings)
-    return Bought(terms, planned, found, state_of(found, fall, terms.maturity_on, today), fall)
+    is_repaid = terms.principal_minor > 0 and left_of(terms.principal_minor, saved) == 0
+    state = state_of(found, fall, terms.maturity_on, today, is_repaid=is_repaid)
+    return Bought(terms, planned, found, state, fall, is_repaid)
 
 
 def without_what_came(planned: Sequence[Payout], saved: Sequence[Saved]) -> tuple[Payout, ...]:
-    """The last payout brings only the principal that no other payment brought."""
-    return tuple(
-        replace(one, principal_minor=left_of(one.principal_minor, saved, one.month), is_last=True) if one.ends else one
-        for one in planned
-    )
+    """The last payout brings only the principal that no other payment brought; one that brings nothing is not waited for."""
+    months = {one.month for one in saved}
+    found = [last_of(one, saved) if one.ends else one for one in planned]
+    return tuple(one for one in found if one.gross_minor or one.principal_minor or one.month in months)
+
+
+def last_of(planned: Payout, saved: Sequence[Saved]) -> Payout:
+    """After an early exit the last payout is interest like every other one: the sale brought the principal."""
+    if any(one.kind == "earlyExit" and one.month != planned.month for one in saved):
+        return replace(planned, principal_minor=0)
+    return replace(planned, principal_minor=left_of(planned.principal_minor, saved, planned.month), is_last=True)
 
 
 def left_of(principal_minor: int, saved: Iterable[Saved], but_month: str = "") -> int:
     """What a bond still has of its principal after the payments of all other months."""
-    return max(0, principal_minor - sum(one.principal_minor for one in saved if one.month != but_month))
+    others = [one for one in saved if one.month != but_month]
+    if any(hides_principal(one.kind, one.principal_minor, one.paid_on) for one in others):
+        return 0
+    return max(0, principal_minor - sum(one.principal_minor for one in others))
 
 
 def lines(planned: Iterable[Payout], saved: Iterable[Saved], today: dt.date) -> tuple[Line, ...]:
-    """A saved payment stands in the place of the planned one of its month; a finished bond plans nothing more."""
+    """A saved payment stands in the place of the planned one of its month; a finished bond plans nothing more.
+
+    In the order of the planned days; the sale or the maturity that ended the bond stands last."""
     by_month = {one.month: one for one in saved}
     finish = next((one for one in by_month.values() if one.finishes), None)
     kept = [one for one in planned if one.month in by_month or not is_over(one, finish)]
@@ -174,7 +190,7 @@ def lines(planned: Iterable[Payout], saved: Iterable[Saved], today: dt.date) -> 
     for month in by_month.keys() - {one.month for one in kept}:
         one = by_month[month]
         found.append(Line(month, one.paid_on or dt.date.fromisoformat(f"{month}-01"), state_of_saved(one), None, one))
-    return tuple(sorted(found, key=lambda line: (line.on, line.month)))
+    return tuple(sorted(found, key=lambda line: (bool(line.saved and line.saved.finishes), line.on, line.month)))
 
 
 def is_over(planned: Payout, finish: Saved | None) -> bool:
@@ -195,9 +211,20 @@ def state_of_saved(saved: Saved) -> LineState:
     return "notForMe" if saved.not_for_me else "paid"
 
 
-def state_of(found: Sequence[Line], fall: Fallen | None, end: dt.date | None, today: dt.date) -> State:
+def finish_of(found: Sequence[Line], *, is_repaid: bool = False) -> Line | None:
+    """The maturity or the early exit. Without one the bond ends with its last payment when all principal came and nothing
+    is open."""
+    final = next((one for one in found if one.saved and one.saved.finishes), None)
+    if final or not is_repaid or any(one.state in ("due", "scheduled") for one in found):
+        return final
+    return max((one for one in found if one.state == "paid"), key=lambda one: (one.paid_on, one.month), default=None)
+
+
+def state_of(
+    found: Sequence[Line], fall: Fallen | None, end: dt.date | None, today: dt.date, *, is_repaid: bool = False
+) -> State:
     """The first that fits: Matured, Danger, Maturing, On-going."""
-    if any(one.saved and one.saved.finishes for one in found):
+    if finish_of(found, is_repaid=is_repaid):
         return State("Matured")
     if any(one.state == "due" for one in found):
         return State("Danger", "missedPayout")
@@ -222,13 +249,13 @@ def fall_since(purchase_on: dt.date, ratings: Sequence[Sentence]) -> Fallen | No
     return Fallen(rating.agency, rating.name, low.before.text if low.before else None, low.to.text, low.to.on)
 
 
-def last_or_next(found: Sequence[Line]) -> Line | None:
-    """The payout of the card: the first missed one, else the next one, else the last one of a finished bond (PF-H3)."""
+def last_or_next(found: Sequence[Line], *, is_repaid: bool = False) -> Line | None:
+    """The payout of the card: the sale or the maturity of a finished bond, else the first missed one, else the next one.
+
+    Only its own day says when it was, never the planned day of a payout beside it (PF-H3)."""
     due = next((one for one in found if one.state == "due"), None)
     coming = next((one for one in found if one.state == "scheduled"), None)
-    if due or coming or not any(one.saved and one.saved.finishes for one in found):
-        return due or coming
-    return next(one for one in reversed(found) if one.state == "paid")
+    return finish_of(found, is_repaid=is_repaid) or due or coming
 
 
 def received(found: Iterable[Line]) -> int:
@@ -246,14 +273,16 @@ def next_12_months(found: Iterable[Line], today: dt.date) -> tuple[Payout, ...]:
     return tuple(one.planned for one in found if one.state == "scheduled" and one.planned and one.on <= until)
 
 
-def yearly_return(purchase_on: dt.date, invested_minor: int, found: Sequence[Line], today: dt.date) -> float | None:
+def yearly_return(
+    purchase_on: dt.date, invested_minor: int, found: Sequence[Line], today: dt.date, *, is_repaid: bool = False
+) -> float | None:
     """XIRR in percent; an open bond counts today with its invested amount. None without a saved payment."""
     came = [
         (max(one.paid_on, purchase_on), one.saved.received_minor) for one in found if one.saved and one.state == "paid"
     ]
     if not came:
         return None
-    finished = any(one.saved and one.saved.finishes for one in found)
+    finished = finish_of(found, is_repaid=is_repaid)
     return xirr([(purchase_on, -invested_minor), *came, *([] if finished else [(today, invested_minor)])])
 
 
@@ -275,7 +304,7 @@ def years_of(found: Iterable[Bought]) -> tuple[int, ...]:
     """From 2024 or the first purchase to 2030 or the last payout."""
     bought = list(found)
     first = min([FIRST_YEAR, *(one.terms.purchase_on.year for one in bought)])
-    last = max([LAST_YEAR, *(one.lines[-1].on.year for one in bought if one.lines)])
+    last = max([LAST_YEAR, *(int(max(line.month for line in one.lines)[:4]) for one in bought if one.lines)])
     return tuple(range(first, min(last, first + MOST_YEARS - 1) + 1))
 
 

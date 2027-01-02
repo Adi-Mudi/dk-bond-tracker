@@ -57,7 +57,7 @@ def bond_body(one: Shown) -> dict[str, Any]:
         "status": bought.state.name,
         "dangerReason": bought.state.reason,
         "daysToMaturity": (ending - one.today).days if ending else None,
-        "payoutBlock": payout_block(rules.last_or_next(bought.lines)),
+        "payoutBlock": payout_block(rules.last_or_next(bought.lines, is_repaid=bought.is_repaid)),
         "payoutPlan": plan_body(one.plan),
         "payoutsDue": sum(line.state == "due" for line in bought.lines),
         "ratingLowered": bought.fall is not None,
@@ -99,7 +99,7 @@ def bond_body(one: Shown) -> dict[str, Any]:
 
 
 def payout_block(line: Line | None) -> dict[str, Any] | None:
-    """The first missed payout, else the next one, else the last one that came."""
+    """The sale or the maturity of a finished bond, else the first missed payout, else the next one (PF-H3)."""
     if line is None:
         return None
     return {"label": LABELS[line.state], "date": day(line.paid_on), "amount": money(line.amount_minor)}

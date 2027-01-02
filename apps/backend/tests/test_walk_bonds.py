@@ -1,4 +1,4 @@
-"""The 13 invented bonds of the walk by hand (apps/frontend/integration_test/walk_test.dart), asked without a phone."""
+"""The 13 invented bonds of the walk by hand (FEAT-033, apps/frontend/integration_test/walk_test.dart), on a computer."""
 
 import pytest
 from journey_engine import GOVERNMENT, WALK

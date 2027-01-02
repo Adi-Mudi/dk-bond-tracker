@@ -89,7 +89,7 @@ def test_FEAT070_TC3_an_old_maturity_without_principal_counts_the_invested_amoun
         conn.execute(
             "INSERT INTO monthly_payment (id, holding_id, payout_month, cycle_number, payment_type, principal_minor,"
             " tds_minor, received_minor, credit_on, remarks_chip, recorded_at)"
-            " VALUES (?, ?, '2026-11', 1, 'maturityRedemption', 0, 0, 109000, '2026-11-05', 'other', 1)",
+            " VALUES (?, ?, '2026-11', 1, 'maturityRedemption', 0, 0, 109000, NULL, 'other', 1)",
             ("M" * 26, bond),
         )
     detail = goals.one(row).json

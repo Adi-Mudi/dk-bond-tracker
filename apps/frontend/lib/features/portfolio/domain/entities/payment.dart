@@ -10,6 +10,10 @@ enum PaymentType {
 
   /// After it the bond is finished.
   bool get isFinal => this == maturity || this == earlyExit;
+
+  /// It brings a part of the principal, so it needs some that is left.
+  bool get isPartOfPrincipal =>
+      this == principal || this == interestAndPrincipal;
 }
 
 enum Remark { onTime, lateBankHoliday, lateOther, tdsAdjusted, other }
@@ -120,6 +124,11 @@ class NotForMe extends SavedPayment {
   const NotForMe();
 }
 
+/// Whether [day] is in [month]. The last payout is found by its month: once it
+/// is saved, its day is the day on which the money came.
+bool isMonthOf(DateTime? day, DateTime month) =>
+    day != null && day.year == month.year && day.month == month.month;
+
 /// One month of one bond, as the sheet Edit Payment needs it.
 class PaymentMonth {
   const PaymentMonth({
@@ -194,7 +203,7 @@ class PaymentMonth {
 
   /// The payout that ends the bond, also when its principal came before.
   bool get isLast => switch (planned) {
-    final plan? => plan.principalMinor > 0 || plan.day == endsOn,
+    final plan? => plan.principalMinor > 0 || isMonthOf(endsOn, month),
     null => false,
   };
 
