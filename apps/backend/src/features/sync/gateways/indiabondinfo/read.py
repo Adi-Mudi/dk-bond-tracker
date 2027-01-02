@@ -160,4 +160,5 @@ def read(pages: Pages, subject: Subject, config: SourceConfig) -> SourceFacts:
         ended_ratings=ended_ratings,
         earlier_ratings=read_earlier(pages, config),
         unrated={"unrated": True, "rated": False}.get((text(pick(pages, config, "rated")) or "").lower()),
+        partly=pages["instrument"] is None,
     )

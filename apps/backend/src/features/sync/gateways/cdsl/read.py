@@ -56,6 +56,7 @@ def read(pages: Pages, subject: Subject, config: SourceConfig) -> SourceFacts | 
         maturity_on=maturity_in(name.upper()),
         face_value_minor=minor_units(cell(summary, config, "summary_face")),
         listing_status=listing(summary, config),
+        partly=True,
     )
 
 
