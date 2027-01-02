@@ -7,7 +7,7 @@
 set -euo pipefail
 F="$(cd "${1:?folder with A.apk, B.apk, reader.apk, control.apk}" && pwd)"; BONDS="$(cd "${2:?folder of invented_bonds.py}" && pwd)"
 : "${DKBT_DEVICE:?DKBT_DEVICE is needed}"
-APP=com.dkbondtracker.app.test; PAGE="$APP/com.dkbondtracker.app.MainActivity"; GIVEN=/sdcard/Android/data/$APP/files/start-times
+APP=com.dkbondtracker.app.test; PAGE="$APP/com.dkbondtracker.app.MainActivity"; GIVEN=/data/local/tmp/bond-measure
 HOLD=/data/data/$APP/files; SEEN=/data/local/tmp/opened.txt; NAMES="bonds.db bonds.db-wal bonds.db-shm bonds.before-v8.db"
 stop() { echo "STOP: $*" >&2; exit 1; }
 within() { local limit="$1" code=0; shift; timeout --foreground -k 5 "$limit" adb -s "$DKBT_DEVICE" "$@" || code=$?; [ "$code" != 124 ] || echo "no answer in $limit seconds: adb $*" >&2; return "$code"; }
@@ -55,16 +55,22 @@ restart() {
   for _ in $(seq 1 100); do if [ "$(phone getprop sys.boot_completed 2>/dev/null || true)" = 1 ]; then break; fi; sleep 3; done
   [ "$(phone getprop sys.boot_completed)" = 1 ] || stop "the phone did not come back"
   sleep 10; phone input keyevent 82
-  for _ in $(seq 1 30); do if phone "ls $GIVEN/.. >/dev/null 2>&1 || ls /sdcard/Android >/dev/null 2>&1"; then break; fi; sleep 2; done
+  for _ in $(seq 1 30); do if phone "ls /sdcard/Android >/dev/null 2>&1"; then break; fi; sleep 2; done
 }
 put() { within 300 install -r "$1" < /dev/null >/dev/null || stop "$1 could not be installed"; }
+give() { phone "mkdir -p $GIVEN && chmod 755 $GIVEN && echo $1 > $GIVEN/part && chmod 644 $GIVEN/part"; }
+did() {   # did <words for the app>: the line that only this part writes. Without any test the library says "All tests passed!" too
+  case "$1" in put*) echo "SPEED put ";; start*) echo "SPEED cardAt ";; scroll*) echo "SPEED scroll 1 ";; esac
+}
 part() {   # part <words for the app> <seconds>: one start by the script, until the app says that it passed
   local pid said end=$((SECONDS + $2))
-  phone am force-stop "$APP"; phone "echo $1 > $GIVEN/part"; phone logcat -c; phone am start -W -n "$PAGE" >/dev/null; sleep 1
+  phone am force-stop "$APP"; give "$1"; phone logcat -c; phone am start -W -n "$PAGE" >/dev/null; sleep 1
   pid="$(phone pidof "$APP")" || stop "'$1' closed at once"
   while [ "$SECONDS" -lt "$end" ]; do
     said="$(phone logcat -d -v raw --pid="$pid" -s flutter:V)"
-    if [[ "$said" == *"All tests passed!"* ]]; then grep -E 'SPEED (mode|cardAt|scroll|engineMarks)' <<< "$said" | cut -c1-200 || true; echo "passed: $1"; return; fi
+    if [[ "$said" == *"All tests passed!"* ]]; then
+      [[ "$said" == *"$(did "$1")"* ]] || stop "'$1' says passed and did nothing: $(tail -20 <<< "$said")"
+      grep -E 'SPEED (mode|cardAt|scroll|engineMarks)' <<< "$said" | cut -c1-200 || true; echo "passed: $1"; return; fi
     if [[ "$said" == *"Some tests failed"* ]]; then break; fi
     sleep 2
   done
@@ -80,7 +86,7 @@ try() {   # try <name of the file> <name under the icon>: every way to start it
     case "$way" in
       script) if [ "$1" = reader ]; then phone am start -W -n "$PAGE" >/dev/null; sleep 3; in_front || stop "the reader did not open"
         else
-          phone mkdir -p "$GIVEN"; for size in 12 100; do within 60 push "$BONDS/bonds-$size.db" "$GIVEN/bonds-$size.db" >/dev/null; done
+          give "put 12"; for size in 12 100; do within 60 push "$BONDS/bonds-$size.db" "$GIVEN/bonds-$size.db" >/dev/null; phone chmod 644 "$GIVEN/bonds-$size.db"; done
           part "put 12" 120; part "start 12" 180; part "scroll 12 1" 240
           part "put 100" 120; part "start 100" 180
         fi;;
@@ -95,7 +101,7 @@ try() {   # try <name of the file> <name under the icon>: every way to start it
     echo "PROVED: $1, started by $way: no saved file was opened, changed or made, nothing went out of the phone"
   done
 }
-away() { local code=$?; trap - EXIT; root 'pkill inotifyd; true' || true; within 120 uninstall "$APP" >/dev/null 2>&1 || true; phone rm -f "$SEEN" /data/local/tmp/page.xml || true; exit "$code"; }   # its number is higher than the one of the journeys
+away() { local code=$?; trap - EXIT; root 'pkill inotifyd; true' || true; within 120 uninstall "$APP" >/dev/null 2>&1 || true; phone rm -rf "$SEEN" /data/local/tmp/page.xml "$GIVEN" || true; exit "$code"; }   # its number is higher than the one of the journeys
 within 120 uninstall "$APP" >/dev/null 2>&1 || true
 trap away EXIT
 # the files come in through the reader, by the same way in which the script on the phone reads them
@@ -113,10 +119,10 @@ for one in reader A B; do   # each file gets its own answer: a fault of the firs
   fi
 done
 put "$F/reader.apk"; [ "$(sums)" = "$laid" ] || stop "the saved files are not the ones from the beginning"
-[ -n "$bad" ] || phone run-as "$APP" test -d files/journeys || stop "the measuring files left no folder of their own: where did they work?"
+[ -n "$bad" ] || root "test -s $HOLD/journeys/bonds.db" || stop "the measuring files left no folder of their own: where did they work?"
 
 echo "=== the same look at a file that does use the saved bonds"
-put "$F/control.apk"; count_on; phone mkdir -p "$GIVEN"; phone "echo start 12 > $GIVEN/part"; watch_on
+put "$F/control.apk"; count_on; give "start 12"; watch_on
 phone am start -W -n "$PAGE" >/dev/null; sleep 25
 root "su $USER_ID,$USER_ID,3003 sh -c \"echo x | nc -w 2 10.0.2.2 9\"; true" >/dev/null 2>&1 || true
 [ "$(outside)" -gt 0 ] || stop "the counter does not see a packet of the app: it proves nothing"

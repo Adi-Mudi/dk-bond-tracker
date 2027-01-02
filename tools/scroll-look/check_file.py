@@ -24,7 +24,7 @@ COMMIT = re.compile(rb"(?<![0-9a-f])[0-9a-f]{40}(?![0-9a-f])")
 NUMBER = 5212  # the TEST app on the phone; Android refuses it over a higher one
 VERSION_CODE, VERSION_NAME, HAS_CODE = 0x0101021B, 0x0101021C, 0x0101000C
 PROCESSORS = {"arm64-v8a", "x86_64"}
-OWN_FOLDER = (b"/journeys", b"files/start-times")  # the compiler leaves both out when the folder is not its own
+OWN_FOLDER = (b"/journeys", b"/data/local/tmp/bond-measure")  # the compiler leaves both out when the folder is not its own
 FASTER = {  # where: the word that only the faster start has
     "backend/src/shared/http/identity.pyc": b"wait_for_identity",
     "backend/src/app.pyc": b"wait_for_identity",
