@@ -18,6 +18,7 @@ NOW = 1_798_600_000_000  # a phone that runs for two hours
 RUNS = 120 * MINUTE
 REFUSED = 422
 WRONG_FORM = 400
+UNKNOWN = 401
 
 
 class Phone:
@@ -244,3 +245,12 @@ def test_FEAT157_TC19_the_real_clocks_of_this_machine(engine):
     assert 0 < clock.runs_ms < clock.wall_ms
     assert pause(engine, 1).json["lockPausedUntil"]
     assert lock(engine) != "on"
+
+
+@pytest.mark.parametrize("headers", [{}, {"X-DKBT-Nonce": "x" * 43}])
+def test_FEAT157_TC33_without_the_key_of_the_engine_nothing_is_told(engine, headers):
+    before, client = row(engine), engine.app.test_client()
+    assert client.get("/prefs", headers=headers).status_code == UNKNOWN
+    for body in ({"lockPauseMinutes": 60}, {"biometricLock": False}):
+        assert client.patch("/prefs", json=body, headers=headers).status_code == UNKNOWN
+    assert row(engine) == before
