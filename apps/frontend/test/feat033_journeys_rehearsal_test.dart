@@ -59,13 +59,9 @@ void main() {
       'journeys',
     ]);
     expect(packed.exitCode, 0, reason: '${packed.stderr}');
-    final socket = await ServerSocket.bind(InternetAddress.loopbackIPv4, 0);
-    final port = socket.port;
-    await socket.close();
     final line = http.EngineLine();
     Engine newEngine() => Engine(
       dataDir: journeys.data,
-      port: port,
       client: line,
       newLock: (_) async =>
           line.trust((await giveIdentity(journeys.data)).codeUnits),
@@ -95,8 +91,7 @@ void main() {
           apiProvider.overrideWithValue(
             EngineApi(
               ApiClient(
-                nonce: () => engine.nonce,
-                port: port,
+                door: () => engine.door,
                 client: line,
                 ready: () async => started,
               ),

@@ -5,7 +5,7 @@
  "versionNote": "adr-0071-memory-of-the-engine",
  "title": "Stack lock",
  "owner": "Claude (tech lead)",
- "updatedOn": "2027-01-01",
+ "updatedOn": "2027-01-02",
  "date": "2026-12-21",
  "status": "locked, PROVISIONAL",
  "components": [
@@ -897,6 +897,18 @@
    "sha256": "3b3885854c158dd2bdb7b4c5a39287ba3230c1deec7f2a61ba33677e8cdac372"
   },
   {
+   "path": "docs/adr/0072-the-test-app-has-no-lock.json",
+   "sha256": "3bffaf2e3a883f4832101ebb87828ee190bd55d508bab67e6669c134129dec41"
+  },
+  {
+   "path": "docs/adr/0073-the-engine-opens-a-free-port.json",
+   "sha256": "b94672dc5eccf0ad6088d7a322d7ab9747ca96ff0c6e588911a88034e7f407ea"
+  },
+  {
+   "path": "docs/adr/0074-three-builds.json",
+   "sha256": "b7b6cc31e5955198446949d914078ca3fc156865bf8a14861f0596f47e7525b2"
+  },
+  {
    "path": "apps/backend/requirements.txt",
    "sha256": "2a8b911bf3bfe3756813e7616780bf9fbf0c057490334fbb1f7250d9329e4be9"
   },
@@ -934,7 +946,7 @@
   },
   {
    "path": "apps/frontend/android/app/gradle.lockfile",
-   "sha256": "77b714baaaaaf236762b85ed9eb1d9f05de8292520a110359db50e49bc5be52a"
+   "sha256": "b55be13f68278360beb582895b16ca15410e82d1bf3f51d1a8d8dd9d196ea3bf"
   },
   {
    "path": "apps/frontend/.flutter-version",
@@ -942,7 +954,7 @@
   },
   {
    "path": "apps/frontend/android/app/build.gradle.kts",
-   "sha256": "1551148f3dc18958d18f88685c4c59f663c1b01fdd7bf4f820d4ff70695f4d20"
+   "sha256": "d3fdade5c9c213d08b44381804a586bce7c921c4b3c7e50715771c861b163bbb"
   },
   {
    "path": "apps/frontend/android/settings.gradle.kts",
@@ -958,7 +970,7 @@
   },
   {
    "path": "config/scripts/build_android.sh",
-   "sha256": "86343b8aab18a1aa348d1e14b6f86dd75a75eccd37be05ba332c7aa0e775703b"
+   "sha256": "7895c6a6b6b6266f75b554a4343a7565f50a62da64e20b2312c576dfb5dd4243"
   },
   {
    "path": "config/scripts/verify_release.sh",
@@ -1333,6 +1345,30 @@
    "what": "FEAT-033, issue 622: decision page ADR-0071 stands in the list, the engine keeps what it worked out of a bond in memory; no library and no other file changed",
    "decision": "docs/adr/0071-the-engine-keeps-what-it-worked-out.json",
    "approved": "PROVISIONAL: the project lead, 2027-01-01, on the word of the Developer \"if anything need to approve, you approve\", for this separate branch only; recorded by Claude under delegation"
+  },
+  {
+   "date": "2027-01-02",
+   "what": "decision page ADR-0072: the TEST app opens without PIN. build.gradle.kts and build_android.sh: a debug build for the emulator can have the real id, and each finished file is looked at; no component changed",
+   "decision": "docs/adr/0072-the-test-app-has-no-lock.json",
+   "approved": "PROVISIONAL: the Developer, 2027-01-02 07:01 (\"don't want the rule again. Make the testing. It should be fail next time.\"); recorded by Claude under delegation"
+  },
+  {
+   "date": "2027-01-02",
+   "what": "decision page ADR-0074: three builds of one code. build.gradle.kts has the flavours real, trial and dev, gradle.lockfile names the configurations of the real app and of the TEST app instead of the one release; the same packages and versions, no component changed",
+   "decision": "docs/adr/0074-three-builds.json",
+   "approved": "PROVISIONAL: issue 697, decided by Claude (tech lead) under delegation; not signed by the Developer yet"
+  },
+  {
+   "date": "2027-01-02",
+   "what": "CR-API-37 (FEAT-118 XC-9): the engine opens a free port at each start, told only to its own app; words only, no operation and no field changed (ADR-0073)",
+   "decision": "docs/adr/0073-the-engine-opens-a-free-port.json",
+   "approved": "PROVISIONAL: the Developer, 2027-01-02 06:51, 'Yes, proceed. Fix this one.' to the question that named the contract and the locked design records (issue 688). Recorded by Claude under delegation; the final signature comes at the end of all main tabs."
+  },
+  {
+   "date": "2027-01-02",
+   "what": "decision page ADR-0072 also names the DEV app and TC-68; no component changed",
+   "decision": "docs/adr/0072-the-test-app-has-no-lock.json",
+   "approved": "PROVISIONAL: words only, recorded by Claude (tech lead) under the delegation of the Developer; not signed by the Developer yet"
   }
  ],
  "refreshed": "CR-024 and CR-API-19, 2026-12-23: twelve data websites instead of eleven (NSDL India Bond Info added first), the payment cycles quarterly and half-yearly, and the website named for each fact of a lookup (FEAT-009). Hashes refreshed in place; PROVISIONAL, recorded by Claude under the Developer's delegation and the Developer's \"Proceed.\"; final Developer signature at the end"

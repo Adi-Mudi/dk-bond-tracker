@@ -2,8 +2,8 @@
  "$schema": "tools/records/document.schema.json",
  "id": "planning-security-requirements",
  "title": "Security requirements — DK Bond Tracker",
- "version": "1.3.6",
- "versionNote": "the-switch-for-the-app-lock",
+ "version": "1.4.2",
+ "versionNote": "portfolio-goals-and-app-faults",
  "status": "in use",
  "owner": "Claude (tech lead)",
  "updatedOn": "2027-01-02",
@@ -99,7 +99,7 @@
    "**A2** (data classification): Authority: design/db/governance/classification.json (per table and column, current schema). Personal data exists: app_settings.email_address (the owner's own alert address, optional, consent by entering it) and feedback_outbox (free text may identify the owner) are confidential personal data; Google tokens and the app-lock secret are restricted and live only in the Android Keystore-backed secure storage (never in bonds.db). Market reference tables (issuer_company, bond_instrument, instrument_change, data_source) are public.",
    "**A3** (trust boundaries): (a) Flutter shell ↔ engine over loopback HTTPS (TLS 1.3, a new certificate at each start, ADR-0068): the per-run CSPRNG nonce in X-DKBT-Nonce (≥ 128 bits, never on disk — design/backend/auth-security/auth-outline.json); (b) engine ↔ Gmail API (OAuth 2.0 installed-app flow, PKCE, scope gmail.send only, no openid / ID token — design/backend/auth-security/auth-detail.json); (c) engine ↔ GitHub Releases (unauthenticated); (d) engine ↔ market sources (HTTPS scrape behind the outbound allow-list — design/backend/integrations/integration-detail.json S8-L2-3.1); (e) shell ↔ Android Keystore (SecretStore port).",
    "**A4** (threat model): The auth-flow threat model (STRIDE per element, another app on the phone calling the loopback port, nonce theft, OAuth redirect interception) is in design/backend/auth-security/auth-detail.json (threat model for auth flows) and extends this plan; vendor-side threats (spoofed or oversized responses, redirect off the allow-list, block pages) are in design/backend/integrations/integration-detail.json. Re-run on every new boundary (baseline method).",
-   "**A5** (auth): Engine access: loopback nonce (SEC-15). Google: one OAuth client of type Desktop app with loopback redirect http://127.0.0.1:5000/auth/google/callback, PKCE S256, scope gmail.send (drive.appdata is a separate grant, asked by startDriveConnect only when the owner turns the backup on); refresh-token rotation replaces the stored value in one SecretStore write; disconnectGmail revokes at Google and clears the Keystore. Whether the Desktop client needs a client secret is open (TP3-P8 / HO-CT-08).",
+   "**A5** (auth): Engine access: loopback nonce (SEC-15). Google (not built): one OAuth client, PKCE S256, scope gmail.send (drive.appdata is a separate grant, asked by startDriveConnect only when the owner turns the backup on); refresh-token rotation replaces the stored value in one SecretStore write; disconnectGmail revokes at Google and clears the Keystore. How Google sends the owner back to the app is not built and not decided: a browser does not trust the certificate of our port (ADR-0068), so this way needs its own decision (ADR-0068, ADR-0073). Whether the client needs a client secret is open (TP3-P8 / HO-CT-08).",
    "**A6** (storage encryption): Decided (SEC-P9, 2026-12-06): Android file-based encryption + app lock for bonds.db in version 1; SQLCipher deferred unless a passphrase requirement appears. Android Auto Backup: allowBackup=false (SEC-13) also satisfies DBC-42 (bonds.db never leaves the phone through Android backup).",
    "**A7** (backup): Drive backup is in version 1. Its encryption is designed (SEC-P7, the Developer 2026-12-20): always encrypted on the phone, opened by the same Google account, with an optional password as extra lock, design/security/backup-encryption.json. The contract has the eight operations since 0.5.0 (CR-API-13); the flag DRIVE_BACKUP stays off, and prefs.driveConnected false, until the proofs of that document pass (restore validation SEC-P2).",
    "**A8** (outbound limits): Numbers (timeouts, sizes, retries, breaker) are the defaults in design/backend/integrations/integration-detail.json S8-L2-3.1 / 3.11 / 3.12 and contracts/third_party_contract.json 3_1_3_6_failure; they stay defaults until this plan signs them (TP3-P2). Gmail send is one call per outbox attempt, never retried inside the call.",
@@ -108,7 +108,7 @@
    "**A11** (open items status): SEC-P1 / P10 → design done, wiring pending (TP3-P10); SEC-P2 / P7 → implementation, block Drive backup; SEC-P3 / P4 / P5 → pre-release; SEC-P6 → formal SEC rows in the RTM when implementation starts; SEC-P8 → resolved by the folder standard (legacy not built) — PROVISIONAL, Developer to confirm; SEC-P9 → decided (FBE).",
    "**A12** (asvs numbering): Baseline ASVS level stays L2 (5.0); chapter references now use the ASVS 5.0 numbering in asvs-l2.json (V1 Encoding … V17 WebRTC). Mobile profile: MASVS v2.1 at L2 without RESILIENCE (masvs-l2.json, waiver W-01).",
    "**A13** (baseline wording): SEC-03: hide amounts follows the owner's setting; it is OFF by default (ST-X4, contracts/schemas/prefs.json hideAmounts default false) and startupHideAmounts lets the owner start masked. SEC-17: the database file is bonds.db in the app's private internal storage (DBC-42), not data/bonds.db.",
-   "**A14** (loopback cleartext): All outbound traffic is TLS 1.2+ and cleartext is off by default (base-config cleartextTrafficPermitted=false); there is no exception since 2026-12-31: the shell talks to the engine over https://127.0.0.1:5000 with TLS 1.3 (auth-outline S7-L1-1.5, ADR-0068).",
+   "**A14** (loopback cleartext): All outbound traffic is TLS 1.2+ and cleartext is off by default (base-config cleartextTrafficPermitted=false); there is no exception since 2026-12-31: the shell talks to the engine over https://127.0.0.1 with a free port at each start and TLS 1.3 (auth-outline S7-L1-1.5, ADR-0068, ADR-0073).",
    "**A15** (ledger class wording): the ledger (holdings, payments, goals) is \"internal\" — the canonical class reconciled on 2026-12-06 (baseline data_classification note \"Canonical = internal\") and in classification.json; read \"confidential amounts\" in SEC-01 / SEC-12 as \"internal, personal-financial amounts\". confidential = email_address and feedback text; restricted = tokens and the app-lock secret."
   ]},
   {"heading": "5. Compliance matrix", "level": 2},
@@ -137,7 +137,7 @@
   {"heading": "6. Threat model feeds the requirements", "level": 2},
   {"columns": ["Threat", "STRIDE", "Threat", "Mitigation", "Status"], "rows": [
    ["T-01", "I", "lost or stolen phone reads the ledger", "device lock + app lock SEC-02, FBE SEC-P9, hide amounts SEC-03, no export", "designed"],
-   ["T-02", "S", "another app on the phone calls the loopback engine", "per-run CSPRNG nonce, 401 without it (design/backend/auth-security/auth-detail.json threat model)", "designed"],
+   ["T-02", "S", "another app on the phone calls the loopback engine, or waits on a port to be taken for it", "per-run CSPRNG nonce, 401 without it (design/backend/auth-security/auth-detail.json threat model); the app trusts only the certificate of this start (ADR-0068) and asks only the port that its own engine wrote into the private folder (ADR-0073). The free port is no secret and no protection: another app can look for it, is refused, and can only keep it busy", "designed"],
    ["T-03", "S/T", "web page reaches 127.0.0.1 by DNS rebinding", "no nonce in the page, no CORS headers ever; Host-header check (127.0.0.1 / localhost only) to be added to the back-end auth design and contract — HO-SEC-01 (security-design.json handoffs)", "designed (Host check: handoff HO-SEC-01 open)"],
    ["T-04", "S", "login CSRF — crafted callback connects the attacker's Gmail", "state must match an issued state, PKCE S256", "designed"],
    ["T-05", "I", "tokens stolen from a backup or plain storage", "Keystore only SEC-11, allowBackup=false SEC-13, never in SQLite or logs", "designed"],
@@ -149,7 +149,7 @@
    ["T-11", "E", "UI-bypass delete or write to derived fields", "service-layer guards SEC-16, DB constraints, fill-once 409", "designed"],
    ["T-12", "I", "app-switcher screenshot leaks amounts", "recent-apps preview hidden (setRecentsScreenshotEnabled(false) on Android 13+, FLAG_SECURE on Android 9 to 12) SEC-12", "designed"],
    ["T-13", "T", "tampered backup restored", "encrypted backup SEC-P7 + restore validation SEC-P2; the operations stay switched off until the proofs pass", "designed"],
-   ["T-14", "I", "personal data in logs", "request id only, no amounts / ISINs / e-mail / tokens / message ids; scrub gate SEC-P3", "designed"],
+   ["T-14", "I", "personal data in logs", "request id only, no field for amounts / ISINs / e-mail / tokens / message ids; in a text the masks of both logs hide ISINs, e-mail addresses and keys of Google, of any length and without holding the app, with the known limits of errors-detail.json S9-L4-6.2; scrub gate SEC-P3", "designed"],
    ["T-15", "I", "the share window hands out more than the owner meant, or another app reads the shared file", "only facts of the bond, brokers and expected yields go out; never amounts, quantity, note, liquidity or volume (DC-011, FEAT-245); the owner sees the content and picks the app; the file provider is not exported and opens only cache/share/bond.png, by a read grant for that one app; the next Share overwrites the file", "built (FEAT-245); test: apps/frontend/test/features/watchlist/feat245_share_test.dart"],
    ["T-16", "I", "another app on the phone reads the goals, the bought bonds and the payments of the owner from the engine, or changes them", "the nonce of each start, 401 without it; no name and no amount in an error answer or in the log (T-02)", "built; tests: FEAT-098.TC-32, FEAT-088.TC-53, FEAT-060.TC-35 and the lines of feature_notes"],
    ["T-17", "T", "a wrong payment is saved and cannot be taken back, or one tap is saved twice", "the question \"It cannot be changed later.\" before the Save, one save for each Idempotency-Key, one payment for each month, a line in the Change Log", "built; tests: FEAT-098.TC-36 to TC-38 and FEAT-098.TC-49"],
@@ -161,7 +161,8 @@
    "**AR-02** code inside the app process reads the nonce from memory — accept — out of scope (ADR-BE-0006 consequences) (owner Developer, review 2027-12-17)",
    "**AR-03** source sites learn looked-up ISINs — accept — public market data, no identity attached (P-03) (owner Developer, review 2027-12-17)",
    "**AR-04** local logs can be altered on a rooted device (no off-host, append-only log sink) — accept — no server and no telemetry by design; app sandbox is the access control; the money audit trail is change_log in bonds.db, guarded by append-only triggers (B11) (security-design application_api_2026_12.logging.tamper) (owner Developer, review 2027-12-17)",
-   "**AR-05** incidents older than 7 days cannot be replayed from logs (7-day / 5 MB log window, NFR-OBS-001) — accept — on-device privacy; money history stays in change_log for good (security-design devsecops_2026_12.incident.forensics) (owner Developer, review 2027-12-17)"
+   "**AR-05** incidents older than 7 days cannot be replayed from logs (7-day / 5 MB log window, NFR-OBS-001) — accept — on-device privacy; money history stays in change_log for good (security-design devsecops_2026_12.incident.forensics) (owner Developer, review 2027-12-17)",
+   "**AR-06** the TEST app shows its bonds to everybody who holds the open phone, because it has no lock — accept: the Developer's rule of 2027-01-02; only the exact id of the TEST app and the one of the DEV app, which is only for tests, have no lock; the real app always asks (ADR-0072, ADR-0074, FEAT-236 XC-9) (owner Developer, review 2027-12-17)"
   ]},
   {"heading": "7. Requirement areas", "level": 2},
   {"columns": ["Area", "Requirements", "Detailed in (security design)"], "rows": [
@@ -223,7 +224,7 @@
   ]},
   {"heading": "6.9 App sign-in standard", "level": 3},
   {"points": [
-   "Authorization code + PKCE S256 in the system browser (Custom Tabs, RFC 8252), never a WebView; exact redirect URI http://127.0.0.1:5000/auth/google/callback; single-use state; no implicit or password grant (design/backend/auth-security/auth-outline.json › checkpoints.S7-L1-1.8). Client secret question open (TP3-P8, HO-CT-08, risks.json R-03). — *design/security/security-design.json › identity_access_2026_12.oauth*"
+   "Authorization code + PKCE S256 in the system browser (Custom Tabs, RFC 8252), never a WebView; single-use state; no implicit or password grant (design/backend/auth-security/auth-outline.json › checkpoints.S7-L1-1.8). How Google sends the owner back to the app is not built and not decided: a browser does not trust the certificate of our port (ADR-0068), so this way needs its own decision (ADR-0068, ADR-0073). Client secret question open (TP3-P8, HO-CT-08, risks.json R-03). — *design/security/security-design.json › identity_access_2026_12.oauth*"
   ]},
   {"heading": "6.10 No account enumeration", "level": 3},
   {"points": [
@@ -235,7 +236,7 @@
   ]},
   {"heading": "6.12 OAuth flow checks", "level": 3},
   {"points": [
-   "Authorization code + PKCE S256 in the system browser (Custom Tabs, RFC 8252), never a WebView; exact redirect URI http://127.0.0.1:5000/auth/google/callback; single-use state; no implicit or password grant (design/backend/auth-security/auth-outline.json › checkpoints.S7-L1-1.8). Client secret question open (TP3-P8, HO-CT-08, risks.json R-03). — *design/security/security-design.json › identity_access_2026_12.oauth*"
+   "Authorization code + PKCE S256 in the system browser (Custom Tabs, RFC 8252), never a WebView; single-use state; no implicit or password grant (design/backend/auth-security/auth-outline.json › checkpoints.S7-L1-1.8). How Google sends the owner back to the app is not built and not decided: a browser does not trust the certificate of our port (ADR-0068), so this way needs its own decision (ADR-0068, ADR-0073). Client secret question open (TP3-P8, HO-CT-08, risks.json R-03). — *design/security/security-design.json › identity_access_2026_12.oauth*"
   ]},
   {"heading": "6.13 Biometric unlock", "level": 3},
   {"points": [
@@ -322,13 +323,13 @@
   ]},
   {"heading": "9.1 HTTPS only outside local development", "level": 3},
   {"points": [
-   "every outbound call is HTTPS (market sources, Gmail API, GitHub Releases, Google OAuth); the only plain-HTTP hop is shell ↔ engine on 127.0.0.1 (crypto.exceptions). No deployed server exists. — *design/security/security-design.json › data_transport_2026_12.transit.https*",
+   "every outbound call is HTTPS (market sources, Gmail API, GitHub Releases, Google OAuth); the hop shell ↔ engine on 127.0.0.1 is HTTPS too (ADR-0068, crypto.exceptions). No deployed server exists. — *design/security/security-design.json › data_transport_2026_12.transit.https*",
    "none since 2026-12-31: the shell ↔ engine hop on 127.0.0.1 uses TLS 1.3 too (ADR-0068). The return of the Google sign-in to a loopback address is not built; its feature decides it. — *design/security/security-design.json › data_transport_2026_12.crypto.exceptions*"
   ]},
   {"heading": "9.2 Transport strength", "level": 3},
   {"points": [
    "TLS 1.2 minimum, 1.3 preferred, platform cipher defaults (no custom suites); certificate validation always on. — *design/security/security-design.json › data_transport_2026_12.transit.tls*",
-   "not applicable: no web origin is served (the engine is loopback-only and serves no browser pages except the OAuth callback redirect on 127.0.0.1). — *design/security/security-design.json › data_transport_2026_12.transit.hsts*",
+   "not applicable: no web origin is served (the engine is loopback-only and serves no browser pages; the way back from the Google sign-in is not built and not decided, ADR-0068, ADR-0073). — *design/security/security-design.json › data_transport_2026_12.transit.hsts*",
    "Existing scaffold (inspected 2026-12-17): apps/frontend/android/app/src/main/AndroidManifest.xml sets allowBackup=\"false\" and networkSecurityConfig; apps/frontend/android/app/src/main/res/xml/network_security_config.xml has base-config cleartextTrafficPermitted=\"false\" and, since 2026-12-31, no exception for 127.0.0.1 and localhost (ADR-0068). No user-added CA trust is declared (release default = system CAs only). Release permissions (CR-SEC-04), exactly these, each with its purpose: INTERNET — the loopback engine socket and the outbound HTTPS calls (market sources, Gmail, update check); USE_BIOMETRIC — the app lock; ACCESS_NETWORK_STATE — only whether the phone is connected, so that the app can say \"no internet\" (the Developer, 2026-12-24, FE-S-32). No other permission in version 1 (no notifications — OD-AR-1; no storage, contacts, location, camera or microphone); a new permission needs a change request (devsecops_2026_12.pipeline.dependency_health). The gaps of 2026-12-17 (no INTERNET and no USE_BIOMETRIC in the main manifest) are closed; the question of localhost (HO-SEC-04) is answered: neither is allowed. — *design/security/security-design.json › data_transport_2026_12.transit.android_network_config*"
   ]},
   {"heading": "9.3 Encryption at rest", "level": 3},
@@ -592,8 +593,8 @@
   ]},
   {"heading": "15.10 Verified App Links", "level": 3},
   {"points": [
-   "Authorization code + PKCE S256 in the system browser (Custom Tabs, RFC 8252), never a WebView; exact redirect URI http://127.0.0.1:5000/auth/google/callback; single-use state; no implicit or password grant (design/backend/auth-security/auth-outline.json › checkpoints.S7-L1-1.8). Client secret question open (TP3-P8, HO-CT-08, risks.json R-03). — *design/security/security-design.json › identity_access_2026_12.oauth*",
-   "Note — the OAuth code goes to the engine on 127.0.0.1, never through a deep link; the 302 back into the app carries no token and opens no sensitive screen past the app lock — *this document*"
+   "Authorization code + PKCE S256 in the system browser (Custom Tabs, RFC 8252), never a WebView; single-use state; no implicit or password grant (design/backend/auth-security/auth-outline.json › checkpoints.S7-L1-1.8). How Google sends the owner back to the app is not built and not decided: a browser does not trust the certificate of our port (ADR-0068), so this way needs its own decision (ADR-0068, ADR-0073). Client secret question open (TP3-P8, HO-CT-08, risks.json R-03). — *design/security/security-design.json › identity_access_2026_12.oauth*",
+   "Note — not built. How Google sends the owner back to the app is not built and not decided: a browser does not trust the certificate of our port (ADR-0068), so this way needs its own decision (ADR-0068, ADR-0073). Whatever way is decided, the way back into the app carries no token and opens no sensitive screen past the app lock — *this document*"
   ]},
   {"heading": "15.11 App integrity check", "level": 3},
   {"points": [

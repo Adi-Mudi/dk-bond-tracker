@@ -2,9 +2,10 @@
  "id": "system-architecture-design",
  "kind": "architecture_description",
  "title": "DK Bond Tracker — system architecture description",
- "version": "0.8.0",
- "versionNote": "https-in-the-contract",
- "updatedOn": "2027-01-01",
+ "version": "0.8.1",
+ "versionStage": "dev.2",
+ "versionNote": "a-free-port-at-each-start",
+ "updatedOn": "2027-01-02",
  "date": "2026-12-17",
  "author": "PM (Claude)",
  "owner": "the Developer (Adi-Mudi) — architecture owner",
@@ -605,11 +606,11 @@
    ],
    "business_vs_technical": "each flow above states the business meaning (business column) and the channel / protocol (technical column) — arc42 §3 business and technical context in one table.",
    "zones": {
-    "model": "adapted three zones on one phone: (1) untrusted — the internet (public sources, Google, GitHub) and every other app on the phone; (2) application — the app sandbox: shell and engine processes; (3) data — bonds.db, the log folder and the Keystore inside the sandbox. Doors: internet → engine only through the gateway wrappers (HTTPS, allow-listed hosts, timeouts, response size caps — integration design); other apps → engine only via loopback 127.0.0.1:5000 with the nonce; shell ↔ engine only through the contract; data zone only through the engine's repositories (SQLite) and the shell's SecretStore (Keystore).",
+    "model": "adapted three zones on one phone: (1) untrusted — the internet (public sources, Google, GitHub) and every other app on the phone; (2) application — the app sandbox: shell and engine processes; (3) data — bonds.db, the log folder and the Keystore inside the sandbox. Doors: internet → engine only through the gateway wrappers (HTTPS, allow-listed hosts, timeouts, response size caps — integration design); other apps → engine only via loopback 127.0.0.1 (a free port at each start, ADR-0073) with the nonce; shell ↔ engine only through the contract; data zone only through the engine's repositories (SQLite) and the shell's SecretStore (Keystore).",
     "no_trust_by_zone": "every engine call carries the per-start nonce, even on loopback (ADR-BE-0006); the engine trusts no input from the shell without validation (contract schemas); responses from public sources are parsed as untrusted data; nothing is trusted because it is on the same phone."
    },
    "environments": {
-    "list": "local (Developer's computer and emulators: debug builds, synthetic data), CI (GitHub Actions: tests, contract lint, migrations on empty databases), staging (reference test phone, .staging applicationId, release-signed, synthetic data), production (the owner's phone, release build, real data).",
+    "list": "local (Developer's computer and emulators: debug builds, synthetic data), CI (GitHub Actions: tests, contract lint, migrations on empty databases), staging (reference test phone, the TEST app com.dkbondtracker.app.test, made like a release, synthetic data), production (the owner's phone, release build, real data).",
     "data": "real owner data only in production; staging and local use synthetic data; CI uses fixtures.",
     "deploy": "only the Developer: CI builds and signs; the owner installs the APK on their phone (sideload); production access = the phone itself, protected by the device lock and the app lock."
    },
@@ -721,7 +722,7 @@
      "name": "Engine",
      "technology": "Python 3.13 in serious_python (ADR-BE-0008)",
      "responsibility": "local API (contract 0.5.0): business rules, single DB writer, gateways to sources / Google / GitHub, job door, logging",
-     "address": "https://127.0.0.1:5000 (loopback only)",
+     "address": "https://127.0.0.1:{port} (loopback only; a free port at each start, ADR-0073)",
      "deployable": "partly: ships in the same APK"
     },
     {
@@ -779,7 +780,7 @@
      "from": "App shell",
      "to": "Engine",
      "what": "calls the API (58 operations) with nonce header, request id, ETag / If-Match, Idempotency-Key on writes",
-     "protocol": "HTTP/1.1 JSON over loopback 127.0.0.1:5000",
+     "protocol": "HTTP/1.1 JSON over loopback 127.0.0.1 with a free port at each start (ADR-0073)",
      "sync": "sync request-reply",
      "style": "REST-style JSON (OpenAPI 3.1) — one client, CRUD-shaped resources, ETag concurrency (contracts/api_style_selection.json)"
     },
@@ -877,7 +878,7 @@
    "note": "Containers pass 2 (detail), written after the pass 1 lock (design/architecture/locks/containers-pass1-v0.1.0.json, commit 6b0ef625). Inner design: design/backend (engine), design/frontend/stitch/confirmed + design/frontend (shell, locked).",
    "containers": {
     "stateless": "adapted: the engine keeps no session state — every request carries the nonce, request id and ETag; state lives in bonds.db; it is one process per app (no scale-out), so \"stateless\" serves restart safety (REL-005 / 006), not load balancing.",
-    "config_secrets": "start environment (set by the shell): DKBT_DATA_DIR (required), DKBT_PORT (default 5000), DKBT_BUILD (release | debug), ENGINE_LOG_LEVEL (ignored in release, fixed INFO); config.py flags and constants: DRIVE_BACKUP (false until the proofs of SEC-P7 pass), DEBUG_TOOLS (debug only), BIND_HOST (127.0.0.1, not configurable) — runtime-detail config_keys. Secrets: the per-start nonce (run/nonce file, deleted after the shell reads it) and the Google token in the Keystore through the SecretStore — never in config or the DB (ADR-BE-0006).",
+    "config_secrets": "start environment (set by the shell): DKBT_DATA_DIR (required), DKBT_PORT (default 0 = a free port, told in run/port, ADR-0073; the app does not set it), DKBT_BUILD (release | debug), ENGINE_LOG_LEVEL (ignored in release, fixed INFO); config.py flags and constants: DRIVE_BACKUP (false until the proofs of SEC-P7 pass), DEBUG_TOOLS (debug only), BIND_HOST (127.0.0.1, not configurable) — runtime-detail config_keys. Secrets: the per-start nonce (run/nonce file, deleted after the shell reads it) and the Google token in the Keystore through the SecretStore — never in config or the DB (ADR-BE-0006).",
     "components": "engine: component view = design/backend layers and feature folders (layers-detail, feature-folder-map.json, backend_design_overview.drawio); shell: screens and components = design/frontend/stitch/confirmed and design/frontend/components_contract.json (locked). Linked, not redrawn.",
     "code_view": "C4 level 4 is not maintained by hand; class / module diagrams are generated from the code on demand (e.g. pyreverse, dart doc) once it exists.",
     "title_legend": "the workspace.dsl Containers view names its system in its title (\"Container View: DK Bond Tracker\"); the styles block is the key: a solid line is a call that waits for its answer, a dashed line is background work through an in-process queue or the outbox. The same rule is in container-edges.json and README.md (CR-ARCH-03)."
@@ -920,7 +921,7 @@
     "evidence": "every solid edge has its source: shell → engine = contracts/ (OpenAPI 0.4.0) + api-route-plan.json; engine → bonds.db = db/on-device + data-access design; engine → sources / Google / GitHub = integration catalog IF-EXT-001…004 + gateway wrappers; shell ↔ Keystore = SEC-15; engine → shell SecretStore = ADR-BE-0008. Fan-in: the engine has one caller (the shell) plus its own job door; the shell is called back only by the engine's SecretStore request. Fan-out: engine → bonds.db, log folder, App shell (SecretStore), 17 sources, Google, GitHub; shell → engine, log folder, Keystore, Android OS. Longest sync chain: App shell → Engine → public sources (lookup, 30 s deadline) — two hops."
    },
    "network": {
-    "allow_list": "default deny: the engine binds 127.0.0.1:5000 only (BIND_HOST, never 0.0.0.0) and refuses calls without the nonce; outbound only to the allow-listed source, Google and GitHub hosts (integration host allow-list, SSRF guard — malicious_host_refused); the shell calls only the engine and platform APIs; no inbound internet connection exists. Owner: the Developer.",
+    "allow_list": "default deny: the engine binds a free port of 127.0.0.1 only (BIND_HOST, never 0.0.0.0; ADR-0073) and refuses calls without the nonce; outbound only to the allow-listed source, Google and GitHub hosts (integration host allow-list, SSRF guard — malicious_host_refused); the shell calls only the engine and platform APIs; no inbound internet connection exists. Owner: the Developer.",
     "no_deploy_artifacts": "the Containers view has no firewalls, gateways or load balancers (none exist); deployment nodes appear only in the deployment views.",
     "deployment": "workspace.dsl deployment views \"Release\" (owner's phone) and \"Staging\" (reference test phone); CI is described in design/deployment (GitHub Actions) — no runtime containers there.",
     "crosscutting": {

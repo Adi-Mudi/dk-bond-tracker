@@ -25,6 +25,7 @@ JOB = "storeFetch"
 SYNC = "refreshIcon"
 DAY_FILES = "day files of nse"
 DAY_MS = 24 * 60 * 60 * 1000
+FILE_BUSY = 5  # SQLITE_BUSY: another connection writes in this moment
 Outcome = SourceFacts | SourceFailed | None
 
 
@@ -252,20 +253,29 @@ def note_repeats(database: "Database", code: str, used: bool) -> bool:
 def clean_up(database: "Database", moment: dt.datetime, keep: str | None = None) -> None:
     """Deletes the raw answers of earlier days and each bond only looked up more than 24 hours ago, not `keep`.
 
-    Each step alone, and after a fault each bond: it goes to the log, never to the Fetch or the start; the next call tries again."""
+    Each step alone, and after a fault each bond: it goes to the log, never to the Fetch or the start; the next call tries again.
+    It does not wait for a save, so a busy file is no fault: one quiet line for the whole clean-up."""
+    busy: list[Exception] = []
     midnight = moment.astimezone(INDIA).replace(hour=0, minute=0, second=0, microsecond=0)
-    gone = attempt(lambda: clear_snapshots(database, in_ms(midnight)))
-    gone += attempt(lambda: drop_unused_bonds(database, in_ms(moment) - DAY_MS, keep))
+    gone = attempt(lambda: clear_snapshots(database, in_ms(midnight)), busy)
+    gone += attempt(lambda: drop_unused_bonds(database, in_ms(moment) - DAY_MS, keep, busy), busy)
     if gone:
-        attempt(database.empty_log)
+        attempt(database.empty_log, busy)
+    if busy:
+        log.event("job_postponed", jobType=JOB)
 
 
-def attempt(step: Callable[[], int]) -> int:
-    """How many rows or bonds a step deleted; nothing when it failed."""
+def attempt(step: Callable[[], int], busy: list[Exception] | None = None) -> int:
+    """How many rows or bonds a step deleted; nothing when it failed.
+
+    With `busy` a busy file goes into that list and not to the log as a fault. Only its own number counts, never the words."""
     try:
         return step()
     except Exception as fault:  # noqa: BLE001 - the Fetch is stored and the engine starts, whatever happens here
-        failed(fault)
+        if busy is not None and getattr(fault, "sqlite_errorcode", None) == FILE_BUSY:
+            busy.append(fault)
+        else:
+            failed(fault)
         return 0
 
 
@@ -274,17 +284,28 @@ def clear_snapshots(database: "Database", before_ms: int) -> int:
         return repository.clear_snapshots(conn, before_ms)
 
 
-def drop_unused_bonds(database: "Database", before_ms: int, keep: str | None) -> int:
-    """All in one transaction, which is four times faster than one for each. After a fault they go one by one."""
+def drop_unused_bonds(
+    database: "Database", before_ms: int, keep: str | None, busy: list[Exception] | None = None
+) -> int:
+    """All in one transaction, which is four times faster than one for each. After a fault they go one by one.
+
+    When the file is busy then, nobody meets that fault again in this clean-up, so it goes to the log here."""
     bonds: list[str] = []
+    late: list[Exception] = []
     try:
         with database.write("none") as conn:
             bonds = repository.unused_bonds(conn, before_ms, keep)
             return sum(repository.drop_bond(conn, bond) for bond in bonds)
-    except Exception:
+    except Exception as fault:
         if not bonds:
             raise
-    return sum(attempt(partial(drop_alone, database, bond, before_ms, keep)) for bond in bonds)
+        first = fault
+    gone = sum(attempt(partial(drop_alone, database, bond, before_ms, keep), late) for bond in bonds)
+    if late:
+        failed(first)
+        if busy is not None:
+            busy += late
+    return gone
 
 
 def drop_alone(database: "Database", bond: str, before_ms: int, keep: str | None) -> int:

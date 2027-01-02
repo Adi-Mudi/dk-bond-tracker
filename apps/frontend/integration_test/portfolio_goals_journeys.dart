@@ -1,6 +1,6 @@
 // traces: FEAT-033, FEAT-060, FEAT-070, FEAT-088, FEAT-095, FEAT-098, FEAT-157
 // The journeys of Portfolio and Goals in the whole app with its own engine.
-// journeys_test.dart starts them as parts 8 to 11. The bond gets into the
+// journeys_test.dart starts them as parts 12 to 15. The bond gets into the
 // Portfolio as the owner does it: Details, Move to Portfolio, the old payouts.
 import 'dart:io';
 
@@ -177,7 +177,7 @@ Future<void> openDue(WidgetTester tester) async {
   await until(tester, find.textContaining('Edit Payment · '));
 }
 
-/// Part 8: after the parts before, one bond at Grip is on the Watchlist.
+/// Part 12: after the parts before, one bond at Grip is on the Watchlist.
 void portfolioAndGoals() {
   testWidgets('FEAT060 TC19 a goal is made in the whole app', (tester) async {
     websites();
@@ -327,7 +327,7 @@ Future<void> typeAndLeave(WidgetTester tester) async {
   expect(textIn(tester, typing('Goal name')), neverSaved);
 }
 
-/// Part 9: Android ends the app in the background while a form is open.
+/// Part 13: Android ends the app in the background while a form is open.
 void killedByAndroid() {
   testWidgets('FEAT060 TC46 Android ends the app', (tester) async {
     await typeAndLeave(tester);
@@ -337,7 +337,7 @@ void killedByAndroid() {
   });
 }
 
-/// Part 10: the next start, also after an update.
+/// Part 14: the next start, also after an update.
 void afterKill() {
   testWidgets('FEAT060 TC46 the saved goal is there, the form is empty', (
     tester,
@@ -363,7 +363,7 @@ void afterKill() {
   });
 }
 
-/// Part 11: the rows of apps/backend/tests/bought_data.py, which stood in the
+/// Part 15: the rows of apps/backend/tests/bought_data.py, which stood in the
 /// database of the older app before the update.
 void boughtInTheOlderApp() {
   testWidgets('FEAT098 TC39 the pages show what an older app had stored', (

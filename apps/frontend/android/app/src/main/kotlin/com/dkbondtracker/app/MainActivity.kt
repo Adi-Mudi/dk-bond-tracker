@@ -43,7 +43,8 @@ class MainActivity : FlutterFragmentActivity() {
         nameThisProcess()
         val engine = FlutterEngine(applicationContext)
         FlutterEngineCache.getInstance().put(ENGINE, engine)
-        engine.dartExecutor.executeDartEntrypoint(DartExecutor.DartEntrypoint.createDefault())
+        // The id decides if the app has a lock. Another app cannot send this word: an engine that is kept reads none from outside.
+        engine.dartExecutor.executeDartEntrypoint(DartExecutor.DartEntrypoint.createDefault(), listOf(packageName))
     }
 
     /**
@@ -53,7 +54,7 @@ class MainActivity : FlutterFragmentActivity() {
      */
     private fun nameThisProcess() {
         val later = listOf(
-            "PYTHONHOME", "PYTHONPATH", "DKBT_DATA_DIR", "DKBT_PORT", "DKBT_BUILD", "DKBT_SECRETS_PORT",
+            "PYTHONHOME", "PYTHONPATH", "DKBT_DATA_DIR", "DKBT_BUILD", "DKBT_SECRETS_PORT",
         ).associateWith { "" }
         val now = mapOf(
             "ANDROID_NATIVE_LIBRARY_DIR" to applicationInfo.nativeLibraryDir,

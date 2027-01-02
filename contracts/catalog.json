@@ -16,7 +16,7 @@
    "file": "contracts/openapi.yaml",
    "format": "OpenAPI 3.1.1, JSON Schema 2020-12 dialect",
    "version_source": "info.version",
-   "provider": "Python engine (Flask, 127.0.0.1:5000) — apps/backend/src/features/*/controller.py",
+   "provider": "Python engine (Flask, 127.0.0.1 with a free port at each start (ADR-0073)) — apps/backend/src/features/*/controller.py",
    "consumers": [
     "Flutter Android app (apps/frontend/lib) — the only consumer; ships in the same APK"
    ],
@@ -440,7 +440,7 @@
   {
    "id": "EX-7",
    "rule": "Overview 3.3 — servers per environment, with variables",
-   "waiver": "one environment only: the engine runs on the phone; servers[0] is https://127.0.0.1:{port} with the port variable (default 5000, DKBT_PORT); no staging or production server exists",
+   "waiver": "one environment only: the engine runs on the phone; servers[0] is https://127.0.0.1:{port} with the port variable (a free port at each start on the phone, ADR-0073; 5000 is the example for a computer); no staging or production server exists",
    "owner": "Developer",
    "expiry": "re-open if a second environment (staging or a server) is added; reviewed each release"
   },

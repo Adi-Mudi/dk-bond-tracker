@@ -263,7 +263,7 @@ class ContractEngine {
 
   EngineApi api({http.Client? client}) => EngineApi(
     ApiClient(
-      nonce: () => nonce,
+      door: () => (port: 5000, nonce: nonce),
       pause: (_) async {},
       client: client ?? MockClient((request) async => answer(request)),
     ),
