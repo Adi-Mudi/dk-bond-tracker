@@ -277,9 +277,9 @@ wait_until() {   # wait_until <app> <what> <not what> <when not what> <when noth
     if [[ "$seen" =~ $2 ]]; then return; fi
     sleep 2
   done
-  shown_page | grep -oE ' (text|content-desc)="[^"]+"' | head -30 || true
-  stop "$5"
+  last_page; stop "$5"
 }
+last_page() { echo "the last page:"; shown_page | grep -oE ' (package|text|content-desc|password)="[^"]+"' | uniq | head -60 || true; }
 nothing_stays() {   # on an emulator only; the older app of the next test could not go over a release
   local one
   for one in "$APP" "$REAL_ID"; do "${SLOW[@]}" uninstall "$one" >/dev/null 2>&1 || true; done
@@ -299,6 +299,7 @@ finished_apps() {
     "${PHONE[@]}" shell input keyevent HOME; sleep 3
   done
   echo "the finished TEST app opens without a question"
+  "${PHONE[@]}" shell am force-stop "$APP"   # one port for both engines (#688); both apps open together are another test
   put_app "$FINISHED"
   open_it "$REAL_ID"
   for _ in 1 2; do   # a lock that opens by itself is gone at the second look
@@ -314,7 +315,7 @@ finished_apps() {
     esac
     sleep 2
   done
-  [ "$seen" = open ] || stop "the finished real app did not open with the PIN"
+  [ "$seen" = open ] || { last_page; stop "the finished real app did not open with the PIN"; }
   echo "the finished real app opens only with the PIN"
 }
 

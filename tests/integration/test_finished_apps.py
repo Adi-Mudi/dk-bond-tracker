@@ -22,9 +22,13 @@ shift 2; words="$*"; echo "$words" >> calls
 case "$*" in
   *getprop*) echo 1;;
   *"pm install"*) echo Success;;
-  *"am start"*) app="${words#*-n }"; echo "${app%%/*}" > front;;
+  *"am force-stop"*) rm -f "runs-${words##* }";;
+  *"am start"*) app="${words#*-n }"; app="${app%%/*}"; echo "$app" > front; touch "runs-$app";;
   *"uiautomator dump"*) app="$(cat front)"
-    if [ -e typed ] && [ -e "pages/$app.typed" ]; then cat "pages/$app.typed"; else cat "pages/$app"; fi;;
+    # both engines use one port (#688): the real app beside a running TEST app has no engine, and its page has no lock
+    if [ "$app" = com.dkbondtracker.app ] && [ -e runs-com.dkbondtracker.app.test ]; then
+      echo '<hierarchy><node package="com.dkbondtracker.app" text="" content-desc="The app could not start" password="false" bounds="[0,0][1,1]" /></hierarchy>'
+    elif [ -e typed ] && [ -e "pages/$app.typed" ]; then cat "pages/$app.typed"; else cat "pages/$app"; fi;;
   *"input text 1111"*) touch typed;;
 esac
 exit 0
@@ -92,20 +96,23 @@ def test_FEAT236_XC9_TC54_the_test_app_opens_and_the_real_app_asks(tmp_path):
         ({"typed": LOCKED}, "the finished real app did not open with the PIN"),
     ],
 )
-def test_FEAT236_XC9_TC54_a_finished_app_with_the_wrong_lock_is_a_fault(
-    tmp_path, pages, said
-):
+def test_FEAT236_XC9_TC54_a_finished_app_with_the_wrong_lock_is_a_fault(tmp_path, pages, said):
     done, calls = finished(tmp_path, **pages)
     assert done.returncode == 1
     assert said in done.stdout
     assert f"uninstall {REAL}\n" in calls and "locksettings clear" in calls
 
 
+def test_FEAT236_XC9_TC54_a_fault_shows_the_last_page(tmp_path):
+    page = OPEN.replace("Watchlist", "Something else")
+    done, _ = finished(tmp_path, typed=page)
+    assert "the finished real app did not open with the PIN" in done.stdout
+    assert "Something else" in done.stdout
+
+
 def test_FEAT236_XC9_TC54_never_on_the_phone_of_a_person(tmp_path):
     (tmp_path / "bin").mkdir()
-    (tmp_path / "bin/adb").write_text(
-        '#!/bin/bash\necho "$*" >> calls\n', encoding="utf-8"
-    )
+    (tmp_path / "bin/adb").write_text('#!/bin/bash\necho "$*" >> calls\n', encoding="utf-8")
     (tmp_path / "bin/adb").chmod(0o755)
     done = subprocess.run(
         [
