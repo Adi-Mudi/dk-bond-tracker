@@ -3,6 +3,7 @@
 import datetime as dt
 import sqlite3
 import time
+from contextlib import closing
 
 import pytest
 from backend.src.features.settings import service
@@ -214,7 +215,7 @@ def test_FEAT157_TC11_a_damaged_pause_is_no_pause(engine, phone, broken):
 def test_FEAT157_TC43_a_restart_with_the_clock_at_the_old_start_ends_the_pause(engine, phone, minutes, beside):
     """Somebody sets the clock to the old start and the minutes since the restart: both clocks fit, the counter does not."""
     began = phone.wall - phone.runs
-    pause(engine, DAY)
+    pause(engine, 60)  # short enough that nothing but the counter notices it
     phone.wait(40)
     phone.start_again(runs=minutes)
     phone.wall = began + phone.runs + round(beside * MINUTE)
@@ -232,11 +233,13 @@ def test_FEAT157_TC43_five_days_later_it_does_not_come_back(engine, phone):
     assert lock(engine) == "on"
 
 
-def test_FEAT157_TC43_a_phone_that_starts_at_the_same_date_each_time(engine, phone):
+@pytest.mark.parametrize("minutes", [1, 120, 121])
+def test_FEAT157_TC43_a_phone_that_starts_at_the_same_date_each_time(engine, phone, minutes):
     """No network and no battery for the clock: after each start it is the same day and minute."""
     began = phone.wall - phone.runs
-    pause(engine, DAY)
-    for minutes in (1, 120, 121):
+    for _ in range(2):
+        pause(engine, 60)
+        assert lock(engine) != "on"
         phone.start_again(runs=minutes)
         phone.wall = began + phone.runs
         assert lock(engine) == "on"
@@ -281,6 +284,20 @@ def test_FEAT157_TC45_a_full_phone_cannot_empty_it_and_is_locked(engine, phone, 
     with monkeypatch.context() as full:
         full.setattr(settings_row, "keep_lock", stop)
         assert lock(engine) == "on"
+    assert stored(engine) != EMPTY
+    assert (lock(engine), stored(engine)) == ("on", EMPTY)
+
+
+def test_FEAT157_TC45_a_busy_file_cannot_empty_it_and_is_locked(engine, phone):
+    """Another save holds the file: the lock is on at once, and the next question empties the pause."""
+    pause(engine, 60)
+    phone.wait(60)
+    with closing(sqlite3.connect(engine.folder / "bonds.db", isolation_level=None)) as other:
+        other.execute("BEGIN IMMEDIATE")
+        began = time.monotonic()
+        assert lock(engine) == "on"
+        assert time.monotonic() - began < 1
+        other.execute("ROLLBACK")
     assert stored(engine) != EMPTY
     assert (lock(engine), stored(engine)) == ("on", EMPTY)
 
