@@ -8,8 +8,8 @@ import 'package:app/core/network/web_client.dart' as http;
 /// Starts the engine and gives access to it.
 ///
 /// Design: the app starts the engine, which opens a free port of the phone. The
-/// app reads the port and the one-time key once, deletes both files, and asks
-/// `getHealth` every 200 ms for up to 15 seconds. Before it, a new certificate is
+/// app looks for the port all the time, reads it and the one-time key once,
+/// deletes both files, and asks `getHealth` every 200 ms for up to 15 seconds. Before it, a new certificate is
 /// made, and the app trusts nothing else.
 class Engine {
   Engine({
@@ -17,6 +17,7 @@ class Engine {
     required this.run,
     required this.newLock,
     required this.client,
+    this.look = AppSettings.startLook,
     this.poll = AppSettings.startPoll,
     this.limit = AppSettings.startLimit,
   });
@@ -31,6 +32,9 @@ class Engine {
   /// this certificate from then on.
   final Future<void> Function(Directory folder) newLock;
   final http.Client client;
+
+  /// A look at the files of the engine costs almost nothing, a question does.
+  final Duration look;
   final Duration poll;
   final Duration limit;
   http.EngineDoor? _door;
@@ -116,11 +120,15 @@ class Engine {
 
   Future<String> _wait(bool Function() failed) async {
     final clock = Stopwatch()..start();
+    var next = Duration.zero;
     while (clock.elapsed < limit) {
       if (failed() || _stopped.existsSync()) break;
-      final version = await _health();
-      if (version != null) return version;
-      await Future<void>.delayed(poll);
+      if (door != null && clock.elapsed >= next) {
+        final version = await _health();
+        if (version != null) return version;
+        next = clock.elapsed + poll;
+      }
+      await Future<void>.delayed(look);
     }
     throw EngineNotReady(
       _full.existsSync()
