@@ -149,4 +149,53 @@ void main() {
     made.complete();
     await ends;
   });
+
+  test('FEAT236 XC12 TC87 an engine that did not start is forgotten', () async {
+    var works = false;
+    final e = engine(
+      run: () async => works ? tell() : throw StateError('no engine'),
+      newLock: () async {},
+    );
+    await expectLater(e.start(release: true), because('not_started'));
+    works = true;
+    expect(await e.start(release: true), '1.0.0');
+  });
+
+  test(
+    'FEAT236 XC12 TC87 the trust of the start before does not count',
+    () async {
+      final made = Completer<void>();
+      var starts = 0, asked = 0;
+      final e = engine(
+        run: () async {
+          starts++;
+          tell();
+        },
+        newLock: () async => starts < 2 && asked == 0 ? null : made.future,
+        asked: () => asked++,
+      );
+      expect(await e.start(release: true), '1.0.0');
+      expect(asked, 1);
+      leave('stopped');
+      final ready = e.start(release: true);
+      await Future<void>.delayed(const Duration(milliseconds: 200));
+      expect((starts, asked), (2, 1));
+      made.complete();
+      expect(await ready, '1.0.0');
+    },
+  );
+
+  test('FEAT236 XC12 TC87 a missing certificate is not told of a later '
+      'start', () async {
+    var works = false;
+    final e = engine(
+      run: () async =>
+          Timer(const Duration(milliseconds: 50), () => leave('stopped')),
+      newLock: () async =>
+          works ? null : throw PlatformException(code: 'identity'),
+    );
+    await expectLater(e.start(release: true), because('no_certificate'));
+    works = true;
+    await expectLater(e.start(release: true), because('stopped'));
+  });
 }

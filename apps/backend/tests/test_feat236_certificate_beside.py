@@ -2,6 +2,7 @@
 certificate is there, and it ends when there is none (ADR-0068)."""
 
 import json
+import re
 import subprocess
 import sys
 import time
@@ -78,7 +79,25 @@ def test_FEAT236_XC12_TC81_the_engine_does_not_wait_for_ever(tmp_path, monkeypat
     finally:
         log.stop()
     assert ((tmp_path / "run/stopped").exists(), (tmp_path / "run/port").exists()) == (True, False)
-    assert identity.LONGEST_WAIT < 15, "the app waits 15 seconds for the engine, so this one ends first"
+
+
+def test_FEAT236_XC12_TC88_the_engine_ends_before_the_app_stops_waiting():
+    settings = (ROOT / "apps/frontend/lib/core/constants/app_settings.dart").read_text(encoding="utf-8")
+    app_waits = int(re.search(r"startLimit = Duration\(seconds: (\d+)\)", settings)[1])
+    assert 5 <= identity.LONGEST_WAIT <= app_waits - 3, (
+        "a slow phone gets its time, and the app still hears why there is no engine"
+    )
+
+
+def test_FEAT236_XC12_TC89_the_engine_loads_its_parts_before_it_waits_for_the_certificate(tmp_path, monkeypatch):
+    monkeypatch.setenv("DKBT_DATA_DIR", str(tmp_path))
+    loaded = []
+    monkeypatch.setattr(identity, "wait_for_identity", lambda folder: loaded.append((folder, READY in told(tmp_path))))
+    try:
+        assert main(CHANGELOG) == 4
+    finally:
+        log.stop()
+    assert loaded == [(tmp_path, True)]
 
 
 def test_FEAT236_XC12_TC82_android_puts_the_whole_file_there_in_one_step():
@@ -89,3 +108,10 @@ def test_FEAT236_XC12_TC82_android_puts_the_whole_file_there_in_one_step():
     places = [code.find(step) for step in steps]
     assert -1 not in places and places == sorted(places)
     assert "Os.open(file" not in code and "FileOutputStream(file" not in code
+
+
+def test_FEAT236_XC12_TC82_a_fault_while_the_file_is_written_leaves_no_half_file():
+    """The key stands in this file, so it is deleted whatever happens after it was opened."""
+    kotlin = "apps/frontend/android/app/src/main/kotlin/com/dkbondtracker/app/EngineIdentity.kt"
+    code = (ROOT / kotlin).read_text(encoding="utf-8").split("fun write", 1)[1].split("private fun", 1)[0]
+    assert re.search(r"Os\.open\(beside\.path.*\)\n\s*try \{\n(?:.*\n)+?\s*\} finally \{\n\s*beside\.delete\(\)", code)
