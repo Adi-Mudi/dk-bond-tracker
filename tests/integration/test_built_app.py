@@ -4,6 +4,7 @@ import importlib.util
 import io
 import struct
 import zipfile
+import zlib
 from pathlib import Path
 
 import pytest
@@ -268,6 +269,116 @@ def manifest_of(own_id, debug=False, label="?", parts=()):
     return struct.pack("<HHI", 3, 8, 8 + len(whole)) + whole
 
 
+def words_chunk(words):
+    data, places = b"", []
+    for word in words:
+        places.append(len(data))
+        data += bytes([len(word), len(word)]) + word.encode() + b"\0"
+    data += b"\0" * (-len(data) % 4)
+    head = struct.pack("<5I", len(words), 0, 0x100, 28 + 4 * len(words), 0)
+    return chunk(1, head, struct.pack(f"<{len(words)}I", *places) + data)
+
+
+def table(resources, package="com.dkbondtracker.app", texts=()):
+    """A resources.arsc as Android's tool writes it: {"type/name": a text, or ("@", "type/name") for another resource}. Each
+    type numbers its names in the order of the alphabet, so a new name moves the numbers after it."""
+    types = sorted({one.partition("/")[0] for one in resources})
+    keys = sorted({one.partition("/")[2] for one in resources})
+    texts = [*texts, *(one for one in resources.values() if isinstance(one, str))]
+    number = {}
+    for t, kind in enumerate(types):
+        inside = sorted(one for one in resources if one.startswith(kind + "/"))
+        number |= {one: 0x7F000000 | t + 1 << 16 | n for n, one in enumerate(inside)}
+    body = words_chunk(types) + words_chunk(keys)
+    for t, kind in enumerate(types):
+        inside = [one for one in number if one.startswith(kind + "/")]
+        body += chunk(
+            0x202,
+            struct.pack("<BBHI", t + 1, 0, 0, len(inside)),
+            bytes(4 * len(inside)),
+        )
+        entries = b""
+        for one in inside:
+            value = resources[one]
+            word = (
+                (3, texts.index(value))
+                if isinstance(value, str)
+                else (1, number[value[1]])
+            )
+            entries += struct.pack(
+                "<HHIHBBI", 8, 0, keys.index(one.partition("/")[2]), 8, 0, *word
+            )
+        head = struct.pack("<BBHII", t + 1, 0, 0, len(inside), 84 + 4 * len(inside))
+        places = struct.pack(f"<{len(inside)}I", *range(0, 16 * len(inside), 16))
+        body += chunk(0x201, head + struct.pack("<I", 64) + bytes(60), places + entries)
+    name = package.encode("utf-16-le").ljust(256, b"\0")
+    head = struct.pack("<I", 0x7F) + name + struct.pack("<5I", 0, 0, 0, 0, 0)
+    whole = words_chunk(texts) + chunk(0x200, head, body)
+    return struct.pack("<HHII", 2, 12, 12 + len(whole), 1) + whole, number
+
+
+def binary_xml(*numbers):
+    """Enough of a binary XML file: it names these resources."""
+    return b"\x03\0\x08\0" + struct.pack(f"<{len(numbers)}I", *numbers)
+
+
+SIGN = ("color/ic_launcher_background", "drawable/ic_launcher_foreground")
+
+
+def resources_of(own_id, more=(), package=None, texts=()):
+    """The resources of the real app or of an app with a mark: {file: content}, and the number of each resource."""
+    mark = "drawable/ic_launcher_mark_" + own_id.rpartition(".")[2]
+    marked = own_id != REAL
+    found = {
+        "color/ic_launcher_background": "#28595B",
+        "drawable/ic_launcher_foreground": "res/a.png",
+        "drawable/ic_launcher_monochrome": "res/b.png",
+        "drawable/launch_name": "res/c.png",
+        "mipmap/ic_launcher": "res/d.xml",
+        "style/LaunchTheme": ("@", "drawable/launch_name"),
+        "xml/share_paths": "res/e.xml",
+        **({mark: "res/m.xml"} if marked else {}),
+        **dict(more),
+    }
+    arsc, number = table(found, package or own_id, texts)
+    icon = [
+        number[one]
+        for one in (*SIGN, mark if marked else "drawable/ic_launcher_monochrome")
+    ]
+    files = {
+        "resources.arsc": arsc,
+        "res/a.png": b"the sign",
+        "res/b.png": b"" if marked else b"the sign in one colour" * 9,
+        "res/c.png": b"the name",
+        "res/d.xml": binary_xml(*icon),
+        "res/e.xml": binary_xml(number["drawable/launch_name"]),
+        **({"res/m.xml": binary_xml()} if marked else {}),
+    }
+    return files, number
+
+
+def java(number, *words, same=b""):
+    """A classes.dex: the sums of Android's tool at the start, a number of a resource, and its words."""
+    rest = (
+        struct.pack("<I", number)
+        + b"~~R8{x}\0"
+        + b"".join(one.encode() + b"\0" for one in words)
+        + same
+    )
+    return b"dex\n035\0" + struct.pack("<I", zlib.adler32(rest)) + bytes(20) + rest
+
+
+def hints(code, more=b"Main", at_the_start=False):
+    """assets/dexopt/baseline.prof: which code to compile first, packed, with a sum of the .dex file."""
+    its_sum = code[8:12] if at_the_start else struct.pack("<I", zlib.crc32(code))
+    text = b"\x01\0" + its_sum + more
+    return (
+        b"pro\x00010\0\x01"
+        + struct.pack("<2I", len(text), len(zlib.compress(text)))
+        + zlib.compress(text)
+    )
+
+
 REAL, TEST = "com.dkbondtracker.app", "com.dkbondtracker.app.test"
 WORDS = check.json.loads((check.ROOT / check.WORDS).read_text(encoding="utf-8"))[
     "lockMessage"
@@ -298,6 +409,7 @@ def finished(
     parts=(),
     built=(2027, 1, 2, 9, 0, 0),
     main=b"",
+    change=None,
 ):
     path = tmp_path / file
     packed = io.BytesIO()
@@ -309,11 +421,17 @@ def finished(
             "AndroidManifest.xml",
             manifest_of(own_id, debug, label or NAME_OF.get(own_id, "?"), parts),
         )
-        z.writestr(
-            "resources.arsc",
-            b"ic_launcher " + (MARK_OF.get(own_id, b"") if mark is None else mark),
-        )
-        z.writestr("classes.dex", b"dex ~~R8{x}")
+        resources, number = resources_of(own_id)
+        code_of_java = java(number["drawable/launch_name"])
+        files = {
+            **resources,
+            "classes.dex": code_of_java,
+            "assets/dexopt/baseline.prof": hints(code_of_java),
+        }
+        if mark is not None:
+            files["resources.arsc"] = b"ic_launcher " + mark
+        for name, data in {**files, **(change or {})}.items():
+            z.writestr(name, data)
         z.writestr("assets/app.zip", packed.getvalue())
         for name, data in code.items():
             z.writestr(name, data)
@@ -463,15 +581,17 @@ def test_FEAT236_XC10_TC48_the_real_app_and_the_test_app_are_the_same_but_for_th
             **{"own_id": TEST, "code": {LIBRARY: KNOWS}, "file": "test.apk", **test},
         )
         return [
-            one.replace(f"{tmp_path}/", "") for one in check.pair_problems(real, other)
+            one.replace(f"{tmp_path}/", "").partition(": only")[0]
+            for one in check.pair_problems(real, other)[0]
         ]
 
     assert pair() == []
-    assert pair(code={LIBRARY: KNOWS + b"more"}) == [
-        f"{LIBRARY} is not the same in the real app and the TEST app"
-    ]
+    (said,) = pair(code={LIBRARY: KNOWS + b"more"})
+    assert said.startswith(
+        f"{LIBRARY} is not the same in the real app and the TEST app: "
+    )
     assert pair(code={LIBRARY: KNOWS, "assets/new.json": b""}) == [
-        "assets/new.json is not the same in the real app and the TEST app"
+        "assets/new.json is only in the TEST app"
     ]
     assert "test.apk: test never has the saved answers of the tests" in pair(
         engine=["journey_engine.pyc"]

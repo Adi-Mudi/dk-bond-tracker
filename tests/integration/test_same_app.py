@@ -281,7 +281,7 @@ def test_the_last_check_before_publishing_asks_it_too(tmp_path):
 
 def signing(tmp_path, project, package="com.dkbondtracker.app", built=None, terminal=True, digest=KEY, debug=False):
     """Runs the signing script of the false project the way a person does, in a terminal."""
-    for name in ("sign_app.sh", "check_same_app.py", "check_built_app.py"):
+    for name in ("sign_app.sh", "check_same_app.py", "check_built_app.py", "compare_built_apps.py"):
         (project.place / "config/scripts" / name).write_bytes((ROOT / "config/scripts" / name).read_bytes())
     words = "apps/frontend/lib/l10n/app_en.arb"  # check_built_app.py looks for the text of the lock page
     (project.place / words).parent.mkdir(parents=True, exist_ok=True)
