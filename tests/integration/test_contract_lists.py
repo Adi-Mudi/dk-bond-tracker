@@ -158,6 +158,7 @@ PROCESS_NAMES = {
     "DKBT_PORT",
     "DKBT_BUILD",
     "DKBT_SECRETS_PORT",
+    "DKBT_BOOT_COUNT",
 }
 
 

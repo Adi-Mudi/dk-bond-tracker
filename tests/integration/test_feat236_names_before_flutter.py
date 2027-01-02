@@ -20,6 +20,7 @@ VALUES = {
     "PYTHONNOUSERSITE": '"1"',
     "PYTHONUNBUFFERED": '"1"',
     "LC_CTYPE": '"UTF-8"',
+    "DKBT_BOOT_COUNT": "Settings.Global.getInt(contentResolver, Settings.Global.BOOT_COUNT, -1).toString()",
 }
 WITHOUT_VALUE = {"PYTHONHOME", "PYTHONPATH"}  # folders that only the start of Python knows
 

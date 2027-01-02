@@ -10,6 +10,7 @@ import android.os.Build
 import android.os.Bundle
 import android.os.Process
 import android.os.SystemClock
+import android.provider.Settings
 import android.system.Os
 import androidx.core.content.FileProvider
 import com.flet.serious_python_android.PythonActivity
@@ -63,6 +64,7 @@ class MainActivity : FlutterFragmentActivity() {
             "PYTHONNOUSERSITE" to "1",
             "PYTHONUNBUFFERED" to "1",
             "LC_CTYPE" to "UTF-8",
+            "DKBT_BOOT_COUNT" to Settings.Global.getInt(contentResolver, Settings.Global.BOOT_COUNT, -1).toString(),
         )
         (now + later).forEach { (name, value) -> value?.let { Os.setenv(name, it, true) } }
     }
