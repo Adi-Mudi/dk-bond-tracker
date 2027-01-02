@@ -80,7 +80,7 @@ def phone(tmp_path):
     subprocess.run([str(tmp_path / "bin/am"), "force-stop", APP], env=around, check=True)
 
 
-def test_FEAT236_start_time_a_planted_delay_is_red(phone):
+def test_FEAT236_XC10_TC50_a_planted_delay_is_red(phone):
     ran = phone({}, {"TAKES": "0.6"}, "300")
     assert ran.returncode == 1 and "SLOWER: more than the limit of 300 ms" in ran.stderr, ran.stdout + ran.stderr
     assert re.findall(r"^(older|newer) (\d+): \d+ ms", ran.stdout, re.M) == [
@@ -89,7 +89,7 @@ def test_FEAT236_start_time_a_planted_delay_is_red(phone):
     assert len(re.findall(r"(?m)^(?:older|newer): .* \| middle \d+ ms, worst \d+ ms$", ran.stdout)) == 2
 
 
-def test_FEAT236_start_time_identical_files_are_green_and_give_a_limit(phone, tmp_path):
+def test_FEAT236_XC10_TC51_identical_files_are_green_and_give_a_limit(phone, tmp_path):
     ran = phone({}, {}, "300")
     assert ran.returncode == 0 and "not slower than the limit" in ran.stdout, ran.stdout + ran.stderr
     assert re.search(r"identical files: a limit from this run is \d+ ms", ran.stdout)
@@ -111,18 +111,18 @@ OLD = [3000, 3040, 3010, 3090, 3020, 3060, 3030, 3080, 3050, 3070]  # middle 304
 
 
 @pytest.mark.parametrize(("more", "code"), [(100, 0), (101, 1), (-500, 0)])
-def test_FEAT236_start_time_the_middle_is_judged_exactly(tmp_path, more, code):
+def test_FEAT236_XC10_TC50_the_middle_is_judged_exactly(tmp_path, more, code):
     ran = judged(tmp_path, OLD, [one + more for one in OLD], "100")
     assert ran.returncode == code and f"the newer app is {more:+d} ms" in ran.stdout
     assert "middle 3045 ms, worst 3090 ms" in ran.stdout and "UNSURE" not in ran.stdout
 
 
-def test_FEAT236_start_time_one_late_start_is_no_slower_app_but_is_shown(tmp_path):
+def test_FEAT236_XC10_TC51_one_late_start_is_no_slower_app_but_is_shown(tmp_path):
     ran = judged(tmp_path, OLD, [*OLD[:-1], 9000], "100")
     assert ran.returncode == 0 and "worst 9000 ms" in ran.stdout
 
 
-def test_FEAT236_start_time_a_machine_that_swings_is_named(tmp_path):
+def test_FEAT236_XC10_TC51_a_machine_that_swings_is_named(tmp_path):
     wild = [1000, 5000, 1500, 4500, 2000, 4000, 2500, 3500, 1200, 4800]
     assert "UNSURE" in judged(tmp_path, wild, wild[::-1], "100").stdout
     found = judged(tmp_path, wild, wild[::-1], "", "yes")
@@ -142,7 +142,7 @@ def test_FEAT236_start_time_a_machine_that_swings_is_named(tmp_path):
         ({}, {"QUIET": "wm size"}, "gave no answer in 1 seconds"),
     ],
 )
-def test_FEAT236_start_time_what_is_not_measured_is_red(phone, newer, more, words):
+def test_FEAT236_XC10_TC52_what_is_not_measured_is_red(phone, newer, more, words):
     short = SCRIPT.replace("WAIT=90", "WAIT=3").replace("within 60 shell", "within 1 shell" if "QUIET" in more else "within 60 shell")
     assert short != SCRIPT
     ran = phone({}, newer, "5000", script=short, **more)
@@ -160,13 +160,13 @@ def test_FEAT236_start_time_what_is_not_measured_is_red(phone, newer, more, word
         (("100",), {"DKBT_DEVICE": "RMX1801"}, "is no emulator"),
     ],
 )
-def test_FEAT236_start_time_a_wrong_call_does_nothing(phone, tmp_path, limit, more, words):
+def test_FEAT236_XC10_TC52_a_wrong_call_does_nothing(phone, tmp_path, limit, more, words):
     ran = phone({}, {"TAKES": "0.2"}, *limit, **more)
     assert ran.returncode == 1 and words in ran.stderr
     assert not (tmp_path / "said").exists()
 
 
-def test_FEAT236_start_time_the_sign_is_the_empty_page_and_works_with_release_files():
+def test_FEAT236_XC10_TC53_the_sign_is_the_empty_page_and_works_with_release_files():
     texts = json.loads((ROOT / "apps/frontend/lib/l10n/app_en.arb").read_text(encoding="utf-8"))
     assert f'FIRST_PAGE="{texts["emptyTitle"]}"' in SCRIPT and f"PASSWORD|{texts['appLocked']}" in SCRIPT
     steps = re.sub(r"(?m)#.*$", "", SCRIPT)
