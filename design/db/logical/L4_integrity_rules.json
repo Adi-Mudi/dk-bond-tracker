@@ -2,11 +2,12 @@
  "$schema": "tools/records/document.schema.json",
  "id": "db-logical-L4_integrity_rules",
  "title": "L4 — Integrity rules (db-claude lane)",
- "version": "1.0.0",
- "versionNote": "owner-without-a-false-signature",
+ "version": "2.0.0",
+ "versionStage": "dev.2",
+ "versionNote": "when-a-month-is-free",
  "status": "in use",
  "owner": "Claude (tech lead)",
- "updatedOn": "2026-12-31",
+ "updatedOn": "2027-01-02",
  "blocks": [
   {"heading": "L4 — Integrity rules (db-claude lane)", "level": 1},
   {"points": [
@@ -58,9 +59,9 @@
    ["B12", "**Raw data kept one day.** Midnight job deletes `source_snapshot` rows older than today; `fetch_run` rows are kept (small) so the last-synced time and the red failure state survive (AF-A3..A5, getSyncState); one `job_run` per type per date.", "DBC-14", "job", "UNIQUE (job_type, run_on)"],
    ["B13", "**Override pair.** `limit_override_minor` and `limit_override_acknowledged_at` both empty or both set.", "DBC-07", "—", "CHECK"],
    ["B14", "**Alert targets.** A rating alert names a bond; a payment / maturity reminder names a holding (+ payout_month), at most one per holding + month + type; a fetch alert names neither. Contract `alert.bondId` = the instrument's current position.", "AL-D3", "raise", "CHECK by `alert_type` + UNIQUE"],
-   ["B15", "**Final exit counts only when recorded** (added in L5). A holding is finished only when a `monthly_payment` row of type Maturity redemption or Early exit has `recorded_at` set. Expected-type schedule rows don't count.", "DBC-02, DBC-37", "B1 check", "trigger on `bond_position` insert reads recorded rows only"],
-   ["B16", "**Early exit clean-up** (added in L5). Recording an Early exit deletes the later *unrecorded* schedule rows of that holding in the same transaction; recorded rows are never deleted, and **earlier** unpaid months stay (they are real missed payments).", "DBC-38", "Record payment transaction", "trigger BEFORE DELETE on `monthly_payment`: refuse when `recorded_at` is set"],
-   ["B17", "**Nothing after a final exit** (added by CR-011). Once a holding has a recorded final exit (Maturity redemption or Early exit), no payment for a **later** month can be recorded and no second final exit can be recorded; late recording of an **earlier** month stays allowed. Credit date and note stay empty until the payment is recorded.", "DBC-37", "Record payment transaction", "triggers BEFORE INSERT / BEFORE UPDATE OF recorded_at on `monthly_payment` (`tr_monthly_payment_bi_b17`, `tr_monthly_payment_bu_b17`); `ck_monthly_payment_recorded_at`"],
+   ["B15", "**Final exit counts only when recorded** (added in L5). A holding is finished only when a `monthly_payment` row of type Maturity redemption or Early exit has `recorded_at` set. The last planned payout does not count: it is worked out and not stored (DBC-16).", "DBC-02, DBC-37", "B1 check", "trigger on `bond_position` insert reads recorded rows only"],
+   ["B16", "**After an early exit nothing is planned** (added in L5, changed 2027-01-01). No planned payout after the exit day is shown or counted. There is nothing to delete, because planned payouts are not stored (DBC-16). Recorded rows are never deleted, and a payout on or before the exit day that is Due stays Due.", "DBC-38", "Record payment transaction", "trigger BEFORE DELETE on `monthly_payment`: refuse when `recorded_at` is set"],
+   ["B17", "**Nothing after a final exit** (added by CR-011). Once a holding has a recorded final exit (Maturity redemption or Early exit), no payment for a **later** month can be recorded and no second final exit can be recorded; late recording of an **earlier** month stays allowed. The border is the month of the row for a maturity and the month of `exit_on` for an early exit (CR-080); the service checks the exact day. Credit date and note stay empty until the payment is recorded.", "DBC-37", "Record payment transaction", "triggers BEFORE INSERT / BEFORE UPDATE OF recorded_at on `monthly_payment` (`tr_monthly_payment_bi_b17`, `tr_monthly_payment_bu_b17`); `ck_monthly_payment_recorded_at`"],
    ["B18", "**A Move keeps only the bought entry** (added by CR-016). When a Holding is created, the other watching entries of the same ISIN are removed in the same transaction, with their history. A refused Move removes nothing.", "DBC-10", "Move transaction", "trigger on `holding` insert"]
   ]},
   {"heading": "5a. What each refusal returns (checklist S7-8.4)", "level": 3},
@@ -78,8 +79,8 @@
   {"heading": "6. Transactions (all-or-nothing units)", "level": 2},
   {"columns": ["Unit", "Steps"], "rows": [
    ["Save to Watchlist", "B1 check → if absent, insert `issuer_company` (issuer code from the ISIN; name if known) + `bond_instrument` (ISIN; facts if fetched) → insert `bond_position` + `watchlist_entry` + `change_log(saved)`. Works offline / not found (AF-02)."],
-   ["Move to Portfolio", "B2 check → insert `holding` → set `watchlist_entry.moved_at` → insert `monthly_payment` schedule rows (no amounts) → `change_log(moved)` (+ `limitOverride`)"],
-   ["Record payment", "B7/B8 checks → fill that month's schedule row, or insert a row when none exists (off-cycle Early exit) → (Early exit only: delete later unrecorded schedule rows, B16) → `change_log(paymentRecorded)`"],
+   ["Move to Portfolio", "B2 check → insert `holding` → set `watchlist_entry.moved_at` → insert one `monthly_payment` row for each payout the owner saves with the Move (none for a planned payout, DBC-16) → `change_log(moved)` (+ `limitOverride`)"],
+   ["Record payment", "B7/B8 checks → insert one recorded row for the month (an Early exit: for the tapped month or the next free one: a month with a payment, or with a planned payout on or before the exit day, is not free; nothing is deleted) → `change_log(paymentRecorded)`"],
    ["Remove (human)", "B5/B6 → delete `change_log` → `watchlist_entry` → `bond_position`"],
    ["Fetch merge", "insert `fetch_run` + `source_snapshot` rows → upsert `issuer_company` (name + normalised name), `bond_instrument` (facts) → `instrument_rating` (every rating sentence of every website: a new row, or the last time of one that goes on; CR-031) → `instrument_change` rows → alerts; the raw answers of earlier days are cleared afterwards in a transaction of their own"],
    ["Midnight clear", "`job_run` row → delete `source_snapshot` rows older than today → finish `job_run` (fetch_run kept)"]
