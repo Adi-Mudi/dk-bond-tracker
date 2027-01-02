@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Packs the Python engine and builds the Android app with the pinned stack (docs/stack/stack-register.json).
 # Usage: config/scripts/build_android.sh release|test|debug|journeys [engine folder]
+#        config/scripts/build_android.sh finished
 # Three apps of one code, without any edit of it (ADR-0074), each with its own id, name, icon and ribbon:
 #   release  the real app, com.dkbondtracker.app                         app-<processor>-release.apk
 #   test     the TEST app, com.dkbondtracker.app.test, made like release app-<processor>-test.apk
@@ -9,14 +10,25 @@
 #   the same app with the real id stands beside it as real-id.apk, only for the lock test on the emulator
 #   with DKBT_JOURNEYS_FOR=phone it is only built, with a data folder of its own for the journeys
 #   with DKBT_JOURNEYS_FOR=speed too, but with the speed test, as a profile build (DKBT_SPEED_BUILD=debug: a debug build)
+# finished: both finished files for the emulator DKBT_DEVICE, with the saved answers, are built, compared and started: who has a lock.
+#   It is the short part: journey-tests.yml runs it first. journeys runs it too, at its end, unless DKBT_FINISHED_APPS=before
 # DKBT_PROCESSORS: android-arm64,android-x64 (both, the usual way) or only one of them, for release, test and debug: which
 #   files stay. Gradle always builds both, because gradle.lockfile names the parts of both and has to stay as strict as it is
 # DKBT_SAVED_ANSWERS=1: release or test for the emulator, with the saved answers of the journeys in place of the websites. The
 #   files have names of their own, app-<processor>-release-saved.apk and app-<processor>-test-saved.apk; no release takes them
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
-MODE="${1:?usage: build_android.sh release|test|debug|journeys [engine folder]}"
-[[ "$MODE" =~ ^(release|test|debug|journeys)$ ]] || { echo "first word must be release, test, debug or journeys, not $MODE"; exit 1; }
+MODE="${1:?usage: build_android.sh release|test|debug|journeys|finished [engine folder]}"
+if [ "$MODE" = finished ]; then   # compiled as a release: what only a release does is seen nowhere else
+  [[ "${DKBT_DEVICE:-}" == emulator-* ]] || { echo "the finished apps are started only on an emulator, not on ${DKBT_DEVICE:-no device}"; exit 1; }
+  for app in test release; do DKBT_SAVED_ANSWERS=1 DKBT_PROCESSORS=android-x64 bash "$ROOT/config/scripts/build_android.sh" "$app"; done
+  cd "$ROOT/apps/frontend"; APKS=build/app/outputs/flutter-apk
+  # the TEST app is the real app but for its id, name, icon and ribbon, or its trial says nothing about the real app
+  python3 -B "$ROOT/config/scripts/check_built_app.py" --pair --saved "$APKS/app-x86_64-release-saved.apk" "$APKS/app-x86_64-test-saved.apk"
+  bash "$ROOT/config/scripts/journeys.sh" "$APKS/app-x86_64-test-saved.apk" finished "$APKS/app-x86_64-release-saved.apk"
+  exit 0
+fi
+[[ "$MODE" =~ ^(release|test|debug|journeys)$ ]] || { echo "first word must be release, test, debug, journeys or finished, not $MODE"; exit 1; }
 PROCESSORS="${DKBT_PROCESSORS:-android-arm64,android-x64}"
 [[ "$PROCESSORS" =~ ^(android-arm64|android-x64|android-arm64,android-x64)$ ]] || { echo "DKBT_PROCESSORS must be android-arm64, android-x64 or both, not $PROCESSORS"; exit 1; }
 SAVED=""; if [ "${DKBT_SAVED_ANSWERS:-}" = 1 ]; then SAVED=1; fi
@@ -120,11 +132,9 @@ if [ "$MODE" = journeys ]; then
   if [ "$FOR" != emulator ]; then echo "built, not started: config/scripts/journeys.sh <this apk> <installed apk>"
   else
     bash "$ROOT/config/scripts/journeys.sh" build/app/outputs/flutter-apk/app-debug.apk
-    if [ -n "$OURS" ]; then   # both finished files, compiled as a release: what only a release does is seen nowhere else
-      for finished in test release; do DKBT_SAVED_ANSWERS=1 DKBT_PROCESSORS=android-x64 bash "$ROOT/config/scripts/build_android.sh" "$finished"; done
-      # the TEST app is the real app but for its id, name, icon and ribbon, or its trial says nothing about the real app
-      python3 -B "$ROOT/config/scripts/check_built_app.py" --pair --saved "$APKS/app-x86_64-release-saved.apk" "$APKS/app-x86_64-test-saved.apk"
-      bash "$ROOT/config/scripts/journeys.sh" "$APKS/app-x86_64-test-saved.apk" finished "$APKS/app-x86_64-release-saved.apk"
+    if [ -n "$OURS" ]; then
+      if [ "${DKBT_FINISHED_APPS:-}" = before ]; then echo "the finished apps were started before, by: build_android.sh finished"
+      else bash "$ROOT/config/scripts/build_android.sh" finished; fi
     fi
   fi
 elif (cd "$CACHE" 2>/dev/null && sha256sum --quiet -c "$SUMS" 2>/dev/null); then
