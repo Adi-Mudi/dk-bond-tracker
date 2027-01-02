@@ -35,8 +35,10 @@ android {
             // Signing with the debug keys for now, so `flutter run --release` works.
             signingConfig = signingConfigs.getByName("debug")
         }
+        // Only config/scripts/build_android.sh sets it, for the lock test on GitHub's test phone; never in a release.
+        val realIdForEmulator = providers.gradleProperty("dkbtRealIdForEmulator").isPresent
         configureEach {
-            val isTest = name != "release"
+            val isTest = name != "release" && !(name == "debug" && realIdForEmulator)
             manifestPlaceholders["appLabel"] = if (isTest) "TEST Bond Alert" else "DK Bond Alert"
             if (isTest) {
                 applicationIdSuffix = ".test"

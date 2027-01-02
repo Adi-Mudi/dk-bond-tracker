@@ -1,0 +1,41 @@
+{
+ "id": "ADR-0072",
+ "title": "The TEST app opens without PIN, the real app never",
+ "version": "0.1.0",
+ "versionStage": "dev.1",
+ "versionNote": "the-id-decides",
+ "owner": "Claude (tech lead)",
+ "updatedOn": "2027-01-02",
+ "format": "MADR 4.0 fields in JSON",
+ "status": "accepted (PROVISIONAL; the Developer signs at the end)",
+ "date": "2027-01-02",
+ "decision_makers": "the rule: the Developer, 2027-01-02 07:00 (\"I have told you before the testing application should disable the pinning.\") and 07:01 (\"don't want the rule again. Make the testing. It should be fail next time.\"); the way: Claude (tech lead), delegated 2026-12-17",
+ "context": "The Developer tests in the TEST app (com.dkbondtracker.app.test) beside the real app. The lock could be left out only in a debug build with the switch DKBT_TEST_WITHOUT_LOCK. TEST app 5210 was a release build, so it asked for the PIN or finger, and no test noticed it.",
+ "options": [
+  {
+   "option": "Android gives the app its own id at the start, and only the exact id of the TEST app has no lock",
+   "pro": "one rule for every kind of build; no switch can be forgotten or set by mistake; the id is there before the first picture, so the start needs no more time",
+   "con": "the lock page is not seen in the TEST app, so the phone test has to show it with the real id"
+  },
+  {
+   "option": "keep the switch and allow it in a release build too",
+   "pro": "the smallest change",
+   "con": "a real app that is built with the switch by mistake has no lock"
+  },
+  {
+   "option": "ask Android for the id with a question while the first page is drawn",
+   "pro": "the way of the other questions to Android",
+   "con": "the answer comes after the first picture: the TEST app would show the lock page for a moment, or the real app a page without one"
+  }
+ ],
+ "chosen": "Android gives the app its own id at the start, and only the exact id of the TEST app has no lock",
+ "reason": "The id is the one thing that makes an app the TEST app, and nobody can change it in a finished file. Every other id, and no id at all, is locked.",
+ "stays": [
+  "the real app is locked at its first start and after it was left (SEC-02)",
+  "another app cannot send the word: MainActivity keeps its own Flutter engine, and Flutter 3.47.9 reads no words of a start from outside for a kept engine"
+ ],
+ "accepted_risk": "the TEST app shows its bonds to everybody who holds the open phone (design/security/risks.json, AR-06)",
+ "proof": "FEAT-236 XC-9, TC-35 to TC-39: the rule and both apps in the required checks, each release file is refused when the rule is not in it, and on GitHub's test phone with a PIN and a finger the TEST app opens at once and the same app with the real id asks",
+ "not_proved": "the lock page on the Developer's phone: the TEST app no longer shows it, so it is seen there first in the real app",
+ "revisit_when": "a new flavour of the app gets an id of its own"
+}

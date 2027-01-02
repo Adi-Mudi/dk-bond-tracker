@@ -2,12 +2,14 @@
 # Packs the Python engine and builds the Android app with the pinned stack (docs/stack/stack-register.json).
 # Usage: config/scripts/build_android.sh debug|release|journeys [engine folder]
 # journeys: the test app (com.dkbondtracker.app.test) is built, installed and tested on the emulator DKBT_DEVICE;
+#   the same app with the real id stands beside it as real-id.apk, only for the lock test on the emulator
 #   with DKBT_JOURNEYS_FOR=phone it is only built, with a data folder of its own for the journeys
 #   with DKBT_JOURNEYS_FOR=speed too, but with the speed test, as a profile build (DKBT_SPEED_BUILD=debug: a debug build)
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 MODE="${1:?usage: build_android.sh debug|release|journeys [engine folder]}"
 [[ "$MODE" =~ ^(debug|release|journeys)$ ]] || { echo "first word must be debug, release or journeys, not $MODE"; exit 1; }
+unset ORG_GRADLE_PROJECT_dkbtRealIdForEmulator   # a word from outside never counts
 ENGINE="${2:-}"; OURS=""; if [ -z "$ENGINE" ]; then OURS=1; fi
 # one fixed time for the whole build, the time of the commit: compiled Python files and the build record do not
 # depend on the clock, so two builds of one commit match (Reproducible Builds; docs/build/step6-checklist-status.json)
@@ -66,14 +68,25 @@ apk() {
 engine_inside() {   # every file that the engine reads is in the finished app, or it is no build
   [ -z "$OURS" ] || python3 -B "$ROOT/config/scripts/pack_engine.py" check "$@" || { rm -rf build/app/outputs/flutter-apk; exit 1; }
 }
-if [ "$MODE" = journeys ]; then   # never the original app: only a release build has its app id
+if [ "$MODE" = journeys ]; then
   FOR="${DKBT_JOURNEYS_FOR:-emulator}"; OWN=(); PROCESSOR=android-x64; KIND=debug; TESTS=journeys_test
   [[ "$FOR" =~ ^(emulator|phone|speed)$ ]] || { echo "DKBT_JOURNEYS_FOR must be emulator, phone or speed, not $FOR"; exit 1; }
   if [ "$FOR" != emulator ]; then OWN=(--dart-define=DKBT_JOURNEYS_FOLDER=journeys); PROCESSOR="${DKBT_JOURNEYS_PROCESSOR:-android-arm64}"; fi
   if [ "$FOR" = speed ]; then KIND="${DKBT_SPEED_BUILD:-profile}"; TESTS=speed_test; fi
   [[ "$KIND" =~ ^(debug|profile)$ ]] || { echo "DKBT_SPEED_BUILD must be profile or debug, not $KIND"; exit 1; }
-  flutter build apk "--$KIND" --no-pub --target-platform "$PROCESSOR" --target "integration_test/$TESTS.dart" "${NUMBER[@]}" "${OWN[@]}" --dart-define=DKBT_TEST_WITHOUT_LOCK=true
-  engine_inside journeys build/app/outputs/flutter-apk/app-"$KIND".apk
+  APKS=build/app/outputs/flutter-apk
+  journeys_app() {
+    flutter build apk "--$KIND" --no-pub --target-platform "$PROCESSOR" --target "integration_test/$TESTS.dart" "${NUMBER[@]}" "${OWN[@]}"
+    engine_inside journeys "$APKS/app-$KIND.apk"
+  }
+  rm -f "$APKS/real-id.apk"
+  if [ "$FOR" = emulator ]; then
+    [[ "${DKBT_DEVICE:-}" == emulator-* ]] || { echo "the app with the real id is built only for an emulator, not for ${DKBT_DEVICE:-no device}"; exit 1; }
+    (export ORG_GRADLE_PROJECT_dkbtRealIdForEmulator=1; journeys_app)
+    mv "$APKS/app-$KIND.apk" "$APKS/real-id.apk"
+  fi
+  journeys_app
+  python3 -B "$ROOT/config/scripts/check_built_app.py" --lock "$APKS/app-$KIND.apk" || { rm -rf "$APKS"; exit 1; }
   if [ "$FOR" != emulator ]; then echo "built, not started: config/scripts/journeys.sh <this apk> <installed apk>"
   else bash "$ROOT/config/scripts/journeys.sh" build/app/outputs/flutter-apk/app-debug.apk; fi
 elif (cd "$CACHE" 2>/dev/null && sha256sum --quiet -c "$SUMS" 2>/dev/null); then
@@ -82,4 +95,7 @@ else
   apk
 fi
 (cd "$CACHE" && sha256sum --quiet -c "$SUMS") || { echo "a Python file for Android is not the recorded one: do not use this build"; rm -rf build/app/outputs/flutter-apk; exit 1; }
-if [ "$MODE" != journeys ]; then engine_inside build/app/outputs/flutter-apk/app-*-"$MODE".apk; fi
+if [ "$MODE" != journeys ]; then
+  engine_inside build/app/outputs/flutter-apk/app-*-"$MODE".apk
+  python3 -B "$ROOT/config/scripts/check_built_app.py" --lock build/app/outputs/flutter-apk/app-*-"$MODE".apk || { rm -rf build/app/outputs/flutter-apk; exit 1; }
+fi
