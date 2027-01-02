@@ -1,8 +1,8 @@
-"""The statements of the first start in the new database: the one Update Check row, and what the old app knew about goals,
-holdings and payments (FEAT-236; legacy import §2). The tables of the other features are written by these themselves."""
+"""The statements of the first start in the new database: the one Update Check row, and the counts and the transaction of
+the import (FEAT-236; legacy import §2). The tables of the other features are written by these themselves."""
 
 import sqlite3
-from collections.abc import Iterator, Mapping, Sequence
+from collections.abc import Iterator
 from contextlib import contextmanager
 
 COUNT = {
@@ -68,28 +68,3 @@ def empty_log(conn: sqlite3.Connection) -> None:
 def company_limit(conn: sqlite3.Connection) -> int:
     asked = "SELECT company_limit_minor + company_limit_buffer_minor FROM app_settings"
     return int(conn.execute(asked).fetchone()[0])
-
-
-def add_goal(conn: sqlite3.Connection, values: Mapping[str, object]) -> None:
-    conn.execute(
-        "INSERT INTO goal (id, goal_name, monthly_amount_minor, start_on, end_on, note, goal_status)"
-        " VALUES (:id, :goal_name, :monthly_amount_minor, :start_on, :end_on, :note, :goal_status)",
-        values,
-    )
-
-
-def add_holding(conn: sqlite3.Connection, values: Mapping[str, object]) -> None:
-    conn.execute(
-        "INSERT INTO holding (bond_position_id, purchase_on, quantity, invested_minor, credit_day, broker_ref)"
-        " VALUES (:bond_position_id, :purchase_on, :quantity, :invested_minor, :credit_day, :broker_ref)",
-        values,
-    )
-
-
-def add_payments(conn: sqlite3.Connection, rows: Sequence[tuple[object, ...]]) -> None:
-    """One batch per bond: the phone is many times slower than a computer (XC-5)."""
-    conn.executemany(
-        "INSERT INTO monthly_payment (id, holding_id, payout_month, cycle_number, payment_type, principal_minor,"
-        " tds_minor, received_minor, remarks_chip, note, recorded_at) VALUES (?, ?, ?, ?, ?, 0, ?, ?, 'other', ?, ?)",
-        rows,
-    )
