@@ -10,7 +10,8 @@
 # the time, and then the words are read again. The clock is the one of the phone, so adb costs no time. A value is true to
 # the time between two pictures, which is printed too.
 # An app that asks for the PIN is refused: the typing would be measured. Ends with 1 when the middle of the newer app is later
-# than the one of the older app by more than the limit, and also when anything could not be measured.
+# than the one of the older app by more than the limit, and also when anything could not be measured. Ends with 3 and the word
+# UNSURE when it is not later, but chance alone makes more than the limit in this run: then nothing is proved, run it again.
 # A shared machine of GitHub is unsure: its speed changes from minute to minute. So only values of one run are compared, in
 # turns, and the limit comes from identical files, never from a wish.
 set -euo pipefail
@@ -145,10 +146,11 @@ if same:
     print(f"identical files: a limit from this run is {max(int(-(-max(spread, abs(slower)) // 50) * 50), 50)} ms")
 if not limit:
     sys.exit(0 if same else 1)
-if spread > int(limit):
-    print(f"UNSURE: this machine swings more than the limit of {limit} ms")
 if slower > int(limit):
     sys.exit(f"SLOWER: more than the limit of {limit} ms")
+if spread > int(limit):
+    print(f"UNSURE: this machine swings more than the limit of {limit} ms, so nothing is proved", file=sys.stderr)
+    sys.exit(3)
 print(f"not slower than the limit of {limit} ms allows")' "$@"
 }
 

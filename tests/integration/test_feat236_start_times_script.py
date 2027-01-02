@@ -124,7 +124,12 @@ def test_FEAT236_XC12_TC70_one_late_start_is_no_slower_app_but_is_shown(tmp_path
 
 def test_FEAT236_XC12_TC70_a_machine_that_swings_is_named(tmp_path):
     wild = [1000, 5000, 1500, 4500, 2000, 4000, 2500, 3500, 1200, 4800]
-    assert "UNSURE" in judged(tmp_path, wild, wild[::-1], "100").stdout
+    for newer in (wild[::-1], [one - 400 for one in wild]):
+        unsure = judged(tmp_path, wild, newer, "100")
+        assert unsure.returncode == 3 and unsure.stderr.startswith("UNSURE: this machine swings more than the limit of 100 ms")
+        assert "not slower" not in unsure.stdout
+    slower = judged(tmp_path, wild, [one + 9000 for one in wild], "100")
+    assert slower.returncode == 1 and "SLOWER" in slower.stderr
     found = judged(tmp_path, wild, wild[::-1], "", "yes")
     assert found.returncode == 0 and int(re.search(r"this run is (\d+) ms", found.stdout)[1]) > 1000
 
