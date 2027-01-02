@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
 import 'package:app/core/theme/app_theme.dart';
@@ -26,12 +28,26 @@ class _SettingsPageState extends ReadingState<SettingsPage> {
   late final AppLifecycleListener _return = AppLifecycleListener(
     onResume: () => ref.read(lockDeskProvider.notifier).read(),
   );
-  bool _asking = false;
+  bool _asking = false, _seen = false;
 
   @override
   void initState() {
     super.initState();
     _return.binding;
+  }
+
+  /// The menu keeps the page while another one is shown, so each time it is
+  /// seen again the engine is asked.
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final seen = TickerMode.valuesOf(context).enabled;
+    if (seen && !_seen) {
+      scheduleMicrotask(() {
+        if (mounted) ref.read(lockDeskProvider.notifier).read();
+      });
+    }
+    _seen = seen;
   }
 
   @override

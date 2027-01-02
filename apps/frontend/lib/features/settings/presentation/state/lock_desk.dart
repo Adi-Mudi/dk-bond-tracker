@@ -23,18 +23,24 @@ class LockDesk extends Store<LockView> {
   Timer? _end;
   bool _busy = false;
 
+  /// A read that began before a change is too old to be shown.
+  int _changes = 0;
+
   @override
   LockView build() {
     ref.onDispose(() => _end?.cancel());
-    scheduleMicrotask(read);
     return (setting: null, failed: false);
   }
 
+  /// Asks the engine; the page does this each time it opens or comes back.
   Future<void> read() async {
+    final asked = _changes;
     try {
-      _show(await ref.read(appLockRepositoryProvider).read());
+      final now = await ref.read(appLockRepositoryProvider).read();
+      if (asked == _changes) _show(now);
     } on LockFault {
-      if (ref.mounted) state = (setting: null, failed: true);
+      if (ref.mounted && asked == _changes)
+        state = (setting: null, failed: true);
     }
   }
 
@@ -94,7 +100,9 @@ class LockDesk extends Store<LockView> {
         return;
       }
       if (!ref.mounted) return;
-      _show(await send(ref.read(appLockRepositoryProvider)));
+      final now = await send(ref.read(appLockRepositoryProvider));
+      _changes++;
+      _show(now);
       toast.show(done);
     } on LockFault {
       toast.show(words.lockNotChanged);

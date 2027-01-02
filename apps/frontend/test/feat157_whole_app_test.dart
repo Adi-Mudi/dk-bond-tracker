@@ -122,6 +122,28 @@ void main() {
     expect((pages.evaluate().length, lock.evaluate().length), (0, 1));
   });
 
+  testWidgets('FEAT157 TC35 Settings asks the engine each time it opens', (
+    tester,
+  ) async {
+    await start(tester);
+    Future<void> settings() async {
+      await tap(tester, find.text('More'));
+      await tap(tester, find.text('Settings'));
+    }
+
+    final paused = find.textContaining('Paused until', findRichText: true);
+    await settings();
+    expect(paused, findsNothing);
+    await tap(tester, find.byTooltip('Back'));
+    engine.lockPausedUntil = DateTime.timestamp().add(const Duration(hours: 1));
+    await settings();
+    expect(paused, findsOneWidget);
+    await tap(tester, find.byTooltip('Back'));
+    engine.lockPausedUntil = null; // a changed clock ended the pause
+    await settings();
+    expect(paused, findsNothing);
+  });
+
   testWidgets('FEAT157 TC30 Back leaves Settings', (tester) async {
     await start(tester);
     for (final back in [
