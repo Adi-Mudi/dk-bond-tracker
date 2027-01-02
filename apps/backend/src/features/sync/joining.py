@@ -17,10 +17,15 @@ from backend.src.features.sync.rules import (
     merge,
     next_interest,
 )
+from backend.src.features.sync.steady import (
+    NO_WEBSITE,
+    coming_in,
+    confirmed,
+    day_of,
+    ending,
+    source_of,
+)
 
-OLD_APP = "oldApp"
-NO_WEBSITE = ("", OLD_APP, "owner")
-NO_END = "noEndDate"
 FACTS = (
     "company",
     "bond_name",
@@ -55,12 +60,15 @@ ON_THE_FORM = (
 
 @dataclass(frozen=True)
 class Stored:
+    """`failed`: the websites that failed in this Fetch; their facts stay (task 699)."""
+
     facts: SourceFacts
     sources: Mapping[str, str]
     unrated: bool = False
     fetched: bool = False
     ratings: tuple[Sentence, ...] = ()
     said_on: Mapping[str, dt.date] = field(default_factory=dict)
+    failed: frozenset[str] = frozenset()
 
 
 @dataclass(frozen=True)
@@ -99,9 +107,8 @@ def join(
     website gets its story: its past alone says whether a website knows it."""
     isin = stored.facts.isin or ""
     sent = merge(isin, answers)
-    facts, sources, kept = join_facts(stored, sent, answers, today)
-    said_on = {name: today for name in FACTS if name in sent.given_by and name not in kept}
-    said_on = {**stored.said_on, **said_on}
+    facts, sources, kept, told = join_facts(stored, sent, answers, today)
+    said_on = {**stored.said_on, **dict.fromkeys(told, today)}
     heard = evidence.hear(stored.ratings, answers, now_ms)
     ratings = evidence.shown(heard.rows, today)
     says = {one.unrated for one in answers}
@@ -130,29 +137,37 @@ def days_of(answer: BondFacts, said_on: Mapping[str, dt.date], ratings: Sequence
 
 def join_facts(
     stored: Stored, sent: BondFacts, answers: Sequence[SourceFacts], day: dt.date
-) -> tuple[SourceFacts, dict[str, str], set[str]]:
-    before, today = stored.facts, sent.facts
-    new = {name: getattr(today, name) for name in FACTS if name in sent.given_by}
-    if new.get("listing_status") == "unknown" and before.listing_status:
+) -> tuple[SourceFacts, dict[str, str], set[str], set[str]]:
+    """The facts, the website of each, those that are marked old, and those that their own website says today."""
+    before = stored.facts
+    by_code = {one.source: one for one in answers}
+    given = coming_in(stored, {name: by_code[code] for name, code in sent.given_by.items()}, answers, day)
+    given.pop("credit_day", None)
+    new = {name: getattr(one, name) for name, one in given.items()}
+    if new.get("listing_status") == "unknown" and before.listing_status not in (None, "unknown"):
         del new["listing_status"]
-        if before.listing_status == "unknown":
-            new["listing_status"] = "unknown"
     if "company" in new and company_key(new["company"]) == company_key(before.company):
         new["company"] = before.company
+    told = set(new)
     kept = {name for name in FACTS if name not in new and ending(before, name) is not None}
     sources = {name: source_of(stored, name) for name in kept}
-    sources |= {name: sent.given_by[name] for name in new}
+    sources |= {name: given[name].source for name in new}
     if "maturity_on" in new:
-        new["no_end_date"] = today.no_end_date or None
+        new["no_end_date"] = given["maturity_on"].no_end_date or None
     facts = replace(before, **new)
-    if facts.payout_cycle == "atMaturity" and "payout_cycle" in new:
-        facts = replace(facts, credit_day=None)
-        kept.discard("credit_day")
-        sources["credit_day"] = sources["payout_cycle"]
-    elif facts.payout_cycle == "atMaturity" and facts.credit_day != before.credit_day:
-        facts = replace(facts, credit_day=before.credit_day)
-        kept.add("credit_day")
-        sources["credit_day"] = source_of(stored, "credit_day")
+    same = confirmed(stored, kept - {"credit_day"}, answers)
+    told |= {
+        name for name in same if confirmed(stored, {name}, [one for one in answers if one.source == sources[name]])
+    }
+    kept -= same | {"credit_day"}
+    day_of_interest, website = day_of(stored, facts.payout_cycle, answers)
+    facts = replace(facts, credit_day=day_of_interest)
+    if website or before.credit_day is not None:
+        sources["credit_day"] = sources["payout_cycle"] if website is None else website
+    pair = facts.payout_cycle, day_of_interest
+    say_so = {one.source for one in answers if (one.payout_cycle, one.credit_day) == pair}
+    told |= {"credit_day"} if website in say_so else set()
+    kept |= set() if say_so else {"credit_day"}
     if facts.start_on and facts.maturity_on and facts.start_on > facts.maturity_on:
         end = facts.maturity_on
         fits = [(one.start_on, one.source) for one in answers if one.start_on and one.start_on <= end]
@@ -160,22 +175,15 @@ def join_facts(
         start, source = fits[0] if fits else (None, sources["maturity_on"])
         facts = replace(facts, start_on=start)
         sources["start_on"] = source
+        if start != before.start_on:
+            told.add("start_on")
     if not facts.secured and any(getattr(facts, name) is not None for name in COVER):
         facts = replace(facts, cover_percent=None, cover_kind=None, cover_text=None)
         sources |= dict.fromkeys(COVER, sources.get("secured", ""))
     days = coming(facts.call_days or (), day) if facts.can_end_early else None
     facts = replace(facts, call_days=days)
     kept = {name for name in kept if getattr(facts, name) not in (None, "unknown")}
-    return facts, sources, kept | {"secured"} if kept & set(COVER) else kept
-
-
-def source_of(stored: Stored, name: str) -> str:
-    return stored.sources.get(name) or stored.sources.get("all", "")
-
-
-def ending(facts: SourceFacts, name: str) -> object:
-    """A fact as its history tells it: a bond without an end date has the word for it in place of the date."""
-    return NO_END if name == "maturity_on" and facts.no_end_date else getattr(facts, name)
+    return facts, sources, kept | {"secured"} if kept & set(COVER) else kept, told
 
 
 def fact_changes(stored: Stored, facts: SourceFacts, sources: Mapping[str, str]) -> tuple[FactChange, ...]:

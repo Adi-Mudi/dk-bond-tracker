@@ -109,7 +109,11 @@ def test_FEAT009_agencies_are_not_asked_without_a_company_name():
 @pytest.mark.parametrize("kind", KINDS)
 def test_FEAT009_not_found_is_said_only_when_the_register_answered(kind):
     others_failed = {name: SourceFailed(kind) for name in FACTS if name != "nsdl"}
-    assert joined(others_failed)[0].look_up(ISIN) is None
+    if kind == "timeout":
+        with pytest.raises(UpstreamFailed):
+            joined(others_failed)[0].look_up(ISIN)
+    else:
+        assert joined(others_failed)[0].look_up(ISIN) is None
     with pytest.raises(RateLimited if kind == "rate_limited" else UpstreamFailed):
         joined({"nsdl": SourceFailed(kind, retry_after=7)})[0].look_up(ISIN)
 
@@ -243,7 +247,7 @@ def test_FEAT009_a_payment_day_never_comes_with_another_payment_cycle():
     found = first_look(ISIN, [at_end, yearly])
     assert (found.facts.payout_cycle, found.facts.credit_day) == ("atMaturity", None)
     assert "credit_day" not in found.given_by
-    monthly = [bond("nsdl", payout_cycle="monthly"), yearly, bond("bse", credit_day=7)]
+    monthly = [bond("nsdl", payout_cycle="monthly"), yearly, bond("bse", payout_cycle="monthly", credit_day=7)]
     assert first_look(ISIN, monthly).facts.credit_day == 7
 
 
