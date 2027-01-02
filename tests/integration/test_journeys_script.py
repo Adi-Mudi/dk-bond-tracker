@@ -146,15 +146,62 @@ def whole_run(tmp_path, *more, adb=STANDING):
     return ran.returncode, ran.stderr, (tmp_path / "asked").read_text(encoding="utf-8")
 
 
-def test_an_installation_that_stands_still_tells_where_the_phone_stands(tmp_path):
-    code, fault, asked = whole_run(tmp_path)
+@pytest.mark.parametrize("more", [(), ("older", "older.apk")], ids=["the app", "the older app"])
+@pytest.mark.parametrize(
+    ("still", "step", "command"),
+    [
+        (" push ", "step 1 of 2, bringing", "adb push"),
+        (" install ", "step 2 of 2, installing", "adb shell pm install -r"),
+    ],
+)
+def test_an_installation_that_stands_still_names_its_step_and_where_the_phone_stands(
+    tmp_path, more, still, step, command
+):
+    code, fault, asked = whole_run(tmp_path, *more, adb=STANDING.replace(" install ", still, 1))
     assert code == 124
-    assert "gave no answer in 300 seconds: adb install -r" in fault
+    assert f"gave no answer in 300 seconds: {command}" in fault
+    assert f"the app is not installed: {step}" in fault
     for word in ("MemAvailable: 1234 kB", "99% /data", "Session 77", "PackageManager: line 90"):
         assert word in fault, word
     assert "PackageManager: line 30\n" not in fault, "only the last lines"
     assert "nothing at all" not in fault, "only the installer stands still"
-    assert asked.count(" install ") == 1, "no silent second try"
+    assert asked.count(still) == 1, "no silent second try"
+    assert asked.count(" install ") == (still == " install "), "nothing is installed from half a file"
+    assert asked.count("shell rm -f /data/local/tmp/journeys.apk") == 1, "the file does not stay"
+
+
+def put(tmp_path, adb):
+    adb = f'echo "$*" >> {tmp_path}/asked\n{adb}'
+    call = f"PHONE=(within 60); SLOW=(within 300)\n{function('put_app')}\nput_app my.apk; echo went on"
+    code, said, fault = ask(tmp_path, adb, call)
+    return code, said, fault, (tmp_path / "asked").read_text(encoding="utf-8").splitlines()
+
+
+def test_an_app_is_brought_installed_and_its_file_deleted(tmp_path):
+    code, said, _, asked = put(tmp_path, 'case "$*" in *" install "*) echo Success;; esac')
+    assert code == 0
+    assert said.endswith("went on\n")
+    assert asked == [
+        "-s one push my.apk /data/local/tmp/journeys.apk",
+        "-s one shell pm install -r /data/local/tmp/journeys.apk",
+        "-s one shell rm -f /data/local/tmp/journeys.apk",
+    ]
+
+
+@pytest.mark.parametrize("end", ["exit 1", "exit 0"])
+def test_an_app_that_android_refuses_ends_the_run(tmp_path, end):
+    code, said, fault, asked = put(tmp_path, f'case "$*" in *" install "*) echo "Failure [OLDER]"; {end};; esac')
+    assert code == 1
+    assert "went on" not in said
+    assert "Failure [OLDER]" in said + fault
+    assert "step 2 of 2" in fault
+    assert len(asked) == 3
+
+
+def test_every_installation_goes_these_two_steps():
+    rest = SCRIPT.replace(function("put_app"), "")
+    assert not re.search(r"(\}\"|within \d+|pm) install\b", rest)
+    assert re.findall(r"put_app \"\$(\w+)\"", rest) == ["APK", "OLDER", "APK", "KEPT", "APK"]
 
 
 def test_what_the_phone_says_never_gets_into_an_answer_and_takes_no_input(tmp_path):

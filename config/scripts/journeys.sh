@@ -24,8 +24,8 @@ within() {   # within <seconds> <words for adb>
 }
 where() {   # after a command that reached its limit: is the phone silent, full, or does only its installer stand still?
   local code=0 ASIDE=1   # within is asked again in here, and then it says only its own line
-  echo "--- where the phone stands: memory, disk"
-  within 5 shell 'grep -E "^(MemFree|MemAvailable|SwapFree):" /proc/meminfo; df -h /data; uptime' || code=$?
+  echo "--- where the phone stands: memory, disk, how much of the app file is there"
+  within 5 shell 'grep -E "^(MemFree|MemAvailable|SwapFree):" /proc/meminfo; df -h /data; uptime; ls -l /data/local/tmp/journeys.apk' || code=$?
   if [ "$code" -ge 124 ]; then echo "--- the phone answers nothing at all"; return; fi
   if [ -z "${KEPT:-}" ]; then   # on the phone of a person these lines would name its other apps
     echo "--- open installations"; within 5 shell 'dumpsys package installs | head -n 40' || true
@@ -37,6 +37,20 @@ where() {   # after a command that reached its limit: is the phone silent, full,
 }
 PHONE=(within 60)
 SLOW=(within 300)   # an installation, a start of the app, a whole database
+# The same as adb install --no-streaming, in steps of its own, so that a phone that stands still names the step (#597).
+put_app() {   # put_app <apk>: an update that keeps the data; nothing is tried a second time
+  local file=/data/local/tmp/journeys.apk step="step 1 of 2, bringing the file to the phone" code=0 said=""
+  "${SLOW[@]}" push "$1" "$file" || code=$?
+  if [ "$code" = 0 ]; then
+    step="step 2 of 2, installing the file that is on the phone"
+    said="$("${SLOW[@]}" shell pm install -r "$file")" || code=$?
+    echo "$said"
+    if [ "$code" = 0 ] && ! grep -q '^Success' <<< "$said"; then code=1; fi
+  fi
+  ASIDE=1 "${PHONE[@]}" shell rm -f "$file" || echo "the file $file is still on the phone" >&2
+  [ "$code" = 0 ] || echo "the app is not installed: $step" >&2
+  return "$code"
+}
 APP=com.dkbondtracker.app.test   # never the original app
 FOLDER=files; [ -z "$KEPT" ] || FOLDER=files/journeys   # as DKBT_JOURNEYS_FOLDER in build_android.sh
 stop() { echo "STOP: $*"; exit 1; }
@@ -122,7 +136,7 @@ on_emulator() {
   only_an_emulator
   trap 'network enable' EXIT
   within 120 shell am wait-for-broadcast-idle >/dev/null 2>&1 || true   # the work after the start of Android
-  "${SLOW[@]}" install -r "$APK"
+  put_app "$APK"
   inside 'rm -rf files databases shared_prefs'
 }
 
@@ -135,7 +149,7 @@ older_app() {   # the older app with bonds, a second broker, an own value and an
   only_an_emulator
   WORK="$(mktemp -d)"; trap 'rm -rf "$WORK"' EXIT
   "${PHONE[@]}" shell am force-stop "$APP"
-  "${SLOW[@]}" install -r "$OLDER"
+  put_app "$OLDER"
   inside 'rm -rf files databases shared_prefs'
   calm
   "${SLOW[@]}" shell am start -W -n "$APP/com.dkbondtracker.app.MainActivity" >/dev/null
@@ -154,7 +168,7 @@ older_app() {   # the older app with bonds, a second broker, an own value and an
 update() {
   local copy left
   older_app
-  "${SLOW[@]}" install -r "$APK"
+  put_app "$APK"
   start 5; finish 5 passed
   "${PHONE[@]}" shell am force-stop "$APP"
   inside 'test -f files/flet/app/backend/src/app.pyc' || stop "the engine of today is not in the app"
@@ -236,7 +250,7 @@ put_back() {
     inside "rm -rf $FOLDER" || code=1
     if [ "$(private)" = "$BEFORE" ]; then echo "the bonds and secrets of the test app are unchanged"; else echo "the bonds or secrets of the test app CHANGED"; code=1; fi
   fi
-  "${SLOW[@]}" install -r "$KEPT" || code=1
+  put_app "$KEPT" || code=1
   if [ "$(installed)" = "$(sum "$KEPT")" ]; then echo "the test app is back, the same file as before"
   else echo "the test app is NOT back, install $KEPT over it by hand"; code=1; fi
   exit "$code"
@@ -255,7 +269,7 @@ on_phone() {
   READY=""
   "${PHONE[@]}" shell am force-stop "$APP"
   trap put_back EXIT
-  "${SLOW[@]}" install -r "$APK"   # Android refuses another signature or a lower number
+  put_app "$APK"   # Android refuses another signature or a lower number
   BEFORE="$(private)"; READY=1
   echo "files of the test app that must stay: $(grep -c . <<< "$BEFORE" || true)"
   inside "rm -rf $FOLDER"
