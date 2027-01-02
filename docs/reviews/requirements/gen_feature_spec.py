@@ -34,7 +34,7 @@ TODO = "✎"
 STATUSES = ["Draft-outline", "Draft", "In review", "Approved", "Verified", "Deprecated", "Superseded", "Retired"]
 MONEY_PAGES = {"Dashboard", "Portfolio", "Watchlist", "Goals"}
 SCREENLESS = {"Engine (no screen)", "App frame (contract)"}
-MIGRATES = {"FEAT-237", "FEAT-240", "FEAT-242"}
+MIGRATES = {"FEAT-157", "FEAT-237", "FEAT-240", "FEAT-242"}
 
 
 def rows(path):
