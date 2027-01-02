@@ -87,9 +87,9 @@ def stays(stored: "Stored", name: str, new: SourceFacts, answers: Sequence[Sourc
         return False
     if giver in stored.failed:
         return name != "maturity_on" or not ends_later(new, stored)
-    own = [one for one in answers if one.source == giver and ending(one, name) is not None]
+    own = [one for one in answers if one.source == giver and ending(one, name) is not None and not one.partly]
     taken_back = any(warns(one, name) < warns(old, name) for one in own)
-    silent = stored.failed & CAN_WARN.get(name, set())
+    silent = (stored.failed | {one.source for one in answers if one.partly}) & CAN_WARN.get(name, set())
     return warns(new, name) < warns(old, name) and (bool(silent) or not taken_back)
 
 
