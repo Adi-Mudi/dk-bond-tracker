@@ -230,3 +230,187 @@ def test_the_command_says_red_and_runs_the_look_of_the_fault_list(tmp_path):
 def test_each_run_of_pytest_holds_its_bait():
     for check, (file, name) in check_ran.BAITS.items():
         assert f"def {name}(" in (ROOT / file).read_text(encoding="utf-8"), check
+
+
+def make(top, target, **words):
+    """The real recipe of the Makefile with small tools in place of pytest and flutter that write down their words."""
+    tool = top / "tool"
+    tool.write_text(f'#!/bin/bash\necho "${{DKBT_RELEASE_RAN:-}} ${{0##*/}} $*" >> {top}/asked\n', encoding="utf-8")
+    tool.chmod(0o755)
+    for name in ("flutter", "bash"):
+        shutil.copy(tool, top / name)
+    text = (ROOT / "Makefile").read_text(encoding="utf-8").replace("export TMPDIR :=", "export TMPDIR ?=")
+    (top / "Makefile").write_text(text, encoding="utf-8")
+    (top / "apps/frontend").mkdir(parents=True, exist_ok=True)
+    env = {**os.environ, "PATH": f"{top}:{os.environ['PATH']}", "TMPDIR": str(top)}
+    subprocess.run(["make", "-s", target, f"PY={tool}", *(f"{k}={v}" for k, v in words.items())], cwd=top, env=env, check=True, timeout=60)
+    return (top / "asked").read_text(encoding="utf-8")
+
+
+@pytest.mark.parametrize(
+    ("target", "word"),
+    [("coverage-engine", "--junitxml=/x/ran.xml -o junit_family=xunit1"), ("coverage-app", "--file-reporter json:/x/ran.xml")],
+)
+def test_the_makefile_writes_the_list_only_when_it_is_asked(tmp_path, target, word):
+    assert "ran." not in make(tmp_path, target)
+    assert word in make(tmp_path, target, RAN="/x/ran.xml")
+
+
+def test_the_release_run_gets_a_list_of_its_own(tmp_path):
+    line = [one for one in make(tmp_path, "coverage-app", RAN="/x/ran.json").splitlines() if "release_tests.sh" in one]
+    assert line == [f"/x/ran.release bash config/scripts/release_tests.sh {check_ran.LOCK}"]
+
+
+@pytest.mark.parametrize(("said", "lines"), [("+2: All tests passed!", ["real", "trial"]), ("+2 -1: Some tests failed.", [])])
+def test_only_a_green_release_run_writes_its_line(tmp_path, said, lines):
+    """The real script with a small Flutter: a line of an older run is gone, a red run writes none."""
+    sdk, ran = tmp_path / "sdk", tmp_path / "ran.release"
+    for name, words in {
+        "bin/flutter": ":",
+        "bin/cache/dart-sdk/bin/dartaotruntime": ":",
+        "bin/cache/artifacts/engine/linux-x64/flutter_tester": f"echo '{said}'",
+    }.items():
+        (sdk / name).parent.mkdir(parents=True, exist_ok=True)
+        (sdk / name).write_text(f"#!/bin/bash\n{words}\n", encoding="utf-8")
+        (sdk / name).chmod(0o755)
+    ran.write_text("an older line\n", encoding="utf-8")
+    env = {**os.environ, "PATH": f"{sdk / 'bin'}:{os.environ['PATH']}", "DKBT_RELEASE_RAN": str(ran)}
+    done = subprocess.run(
+        ["bash", ROOT / "config/scripts/release_tests.sh", check_ran.LOCK], env=env, capture_output=True, text=True, timeout=60, check=False
+    )
+    assert (done.returncode == 0) is bool(lines), done.stdout + done.stderr
+    assert ran.read_text(encoding="utf-8").splitlines() == [f"{check_ran.LOCK} {one}" for one in lines]
+
+
+# the report of a run, and its comparison with docs/build/test-report-base.json
+REPORTS = importlib.util.spec_from_file_location("compare_reports", ROOT / "config/scripts/compare_reports.py")
+compare_reports = importlib.util.module_from_spec(REPORTS)
+REPORTS.loader.exec_module(compare_reports)
+A, B = "tests/integration/test_a.py", "tests/integration/test_b.py"
+TESTS = [(A, "test_1[x|y]", "", "passed"), (A, "test_2", "TestC", "failed"), (B, "test_3", "", "skipped"), (B, "test_4", "", "passed")]
+AROUND = {"GITHUB_SHA": "a" * 40, "GITHUB_RUN_ID": "77", "GITHUB_RUN_ATTEMPT": "2"}
+
+
+def test_a_report_holds_names_results_numbers_and_nothing_else():
+    made = check_ran.report("test", TESTS, None, AROUND, "2027-01-02")
+    assert made == {
+        "check": "test", "android": None, "commit": "a" * 40, "run": "77-2", "day": "2027-01-02", "broken": None,
+        "sums": {"passed": 2, "failed": 1, "skipped": 1},
+        "files": {
+            A: {"passed": ["test_1[x|y]"], "failed": ["TestC test_2"], "skipped": []},
+            B: {"passed": ["test_4"], "failed": [], "skipped": ["test_3"]},
+        },
+    }  # fmt: skip
+    assert check_ran.report("phone-first", TESTS, None, {**AROUND, "API": "28"}, "2027-01-02")["android"] == 28
+
+
+def test_no_error_no_reason_and_no_path_of_a_computer_gets_into_the_report(run, tmp_path):
+    run(GOOD + "\ndef test_bad():\n    assert 'secret words'.isdigit()\n\n@pytest.mark.skip('my reason')\ndef test_off(): ...\n")
+    tests, _ = check_ran.read("test", tmp_path / "ran.xml", tmp_path)
+    text = json.dumps(check_ran.report("test", tests, None, {}, "2027-01-02"))
+    assert "test_bad" in text and "test_off" in text
+    assert not re.search(rf"secret|my reason|{re.escape(str(tmp_path))}|{os.uname().nodename}\b", text)
+    (tmp_path / "ran.json").write_text(flutter_list(tmp_path, (f"reads {tmp_path}/a.txt", *OK)), encoding="utf-8")
+    assert str(tmp_path) not in json.dumps(check_ran.read("app-tests", tmp_path / "ran.json", tmp_path)[0])
+
+
+def test_the_page_of_the_run_gets_clean_names():
+    made = check_ran.report("test", [(A, "test_1[@all | <b>\n# x`]", "", "failed")], None, AROUND, "2027-01-02")
+    lines = check_ran.table(made).splitlines()
+    assert "| test | 0 | 1 | 0 |" in lines
+    red = next(one for one in lines if "test_1" in one)
+    assert not re.search(r"[@|<>`]", red), red
+    assert "no finished result list" in check_ran.table(check_ran.report("test", [], "no finished result list", AROUND, "2027-01-02"))
+
+
+NUMBERS = {"tests/a.py": 3, "tests/b.py": 2}
+
+
+@pytest.mark.parametrize(
+    ("now", "changed", "said"),
+    [
+        (NUMBERS, [], []),
+        ({**NUMBERS, "tests/a.py": 4}, [], []),  # more is green in a file that nobody changed
+        ({**NUMBERS, "tests/a.py": 2}, [], ["tests/a.py has 2 passed tests, not 3"]),
+        ({"tests/b.py": 2}, [], ["tests/a.py is missing"]),
+        ({**NUMBERS, "tests/c.py": 1}, [], []),
+        ({**NUMBERS, "tests/a.py": 4}, ["tests/a.py"], ["tests/a.py has 4 passed tests, not 3"]),
+        ({**NUMBERS, "tests/c.py": 1}, ["tests/c.py"], ["tests/c.py has 1 passed tests and no line"]),
+        ({"tests/b.py": 2}, ["tests/a.py"], ["tests/a.py is missing"]),
+        (NUMBERS, ["tests/a.py", "README.md"], []),
+        ({}, [], ["tests/a.py is missing", "tests/b.py is missing"]),
+    ],
+)
+def test_the_numbers_are_compared_with_the_last_accepted_state(now, changed, said):
+    bad = check_ran.compared(now, NUMBERS, changed)
+    assert len(bad) == len(said) and all(words in one for words, one in zip(said, bad, strict=True)), bad
+    if any("passed tests" in one for one in said):
+        assert '"passed": ' in bad[0], "it prints the line to write"
+
+
+def test_renew_changes_only_the_files_of_the_report(tmp_path):
+    base = tmp_path / "base.json"
+    book = {"version": "0.1.0", "versionStage": "dev.1", "checks": {"test": {A: {"passed": 1}, "tests/z.py": {"passed": 9}}, "app-tests": {"x": {"passed": 1}}}}
+    base.write_text(json.dumps(book), encoding="utf-8")
+    report = tmp_path / "test-report.json"
+    good = [one for one in TESTS if one[3] != "failed"]
+    report.write_text(json.dumps(check_ran.report("test", good, None, AROUND, "2027-01-02")), encoding="utf-8")
+    assert check_ran.renew(report, base) == 0
+    now = json.loads(base.read_text(encoding="utf-8"))
+    assert now["checks"] == {"app-tests": {"x": {"passed": 1}}, "test": {A: {"passed": 1}, B: {"passed": 1}, "tests/z.py": {"passed": 9}}}
+    assert f'  "{A}": {{\n    "passed": 1\n   }},\n' in base.read_text(encoding="utf-8")
+    for tests, broken in ((TESTS, None), ([], "no finished result list")):
+        report.write_text(json.dumps(check_ran.report("test", tests, broken, AROUND, "2027-01-02")), encoding="utf-8")
+        before = base.read_text(encoding="utf-8")
+        assert check_ran.renew(report, base) == 1, "a red run is no accepted state"
+        assert base.read_text(encoding="utf-8") == before
+
+
+def test_what_a_reader_must_see_is_printed():
+    old, new = book(cases=3, sha256="1"), book(cases=3, sha256="1")
+    assert check_ran.weaker(old, new, {"test": {A: {"passed": 3}}}, {"test": {A: {"passed": 3}}}) == []
+    one = new["faults"][0]["tests"][0]
+    one |= {"cases": 2, "sha256": "2"}
+    said = check_ran.weaker(old, new, {"test": {A: {"passed": 3}, B: {"passed": 1}}}, {"test": {A: {"passed": 2}}})
+    for words in ("'test_bank' has a new sum", "'test_bank' has 2 cases, before 3", f"{A}: 2 passed tests, before 3", f"{B}: no line any more, before 1"):
+        assert any(words in one for one in said), (words, said)
+    assert any("'test_bank' left the list" in one for one in check_ran.weaker(old, {"faults": []}, {}, {}))
+    new["faults"][0]["state"] = "open"
+    assert any("is no longer guarded" in one for one in check_ran.weaker(old, new, {}, {}))
+    assert any("conftest.py has a new sum" in one for one in check_ran.weaker({**old, "beside": {"tests/conftest.py": "1"}}, old, {}, {}))
+
+
+@pytest.mark.parametrize("text", [None, "{"])
+def test_the_report_and_the_table_are_written_before_the_judgement(tmp_path, text):
+    ran, page = tmp_path / "ran.xml", tmp_path / "page.md"
+    if text:
+        ran.write_text(text, encoding="utf-8")
+    done = subprocess.run(
+        [sys.executable, "-I", "-B", ROOT / "config/scripts/check_ran.py", "test", ran],
+        env={"PATH": os.environ["PATH"], **AROUND, "GITHUB_STEP_SUMMARY": str(page)}, capture_output=True, text=True, timeout=60, check=False,
+    )  # fmt: skip
+    assert done.returncode == 1
+    made = json.loads((tmp_path / "test-report.json").read_text(encoding="utf-8"))
+    assert made["broken"].startswith("no finished result list") and made["files"] == {}
+    assert "no finished result list" in page.read_text(encoding="utf-8")
+
+
+def test_two_reports_are_compared(tmp_path):
+    old = check_ran.report("test", [(A, "one", "", "passed"), (A, "two", "", "passed"), (A, "gone", "", "passed")], None, AROUND, "2027-01-01")
+    new = check_ran.report("test", [(A, "one", "", "failed"), (A, "two", "", "skipped"), (B, "more", "", "passed")], None, {"GITHUB_SHA": "b" * 40}, "2027-01-02")
+    for name, made in (("old", old), ("new", new), ("app", {**new, "check": "app-tests"}), ("phone", {**new, "android": 28})):
+        (tmp_path / name).write_text(json.dumps(made), encoding="utf-8")
+    assert compare_reports.differences(old, new) == {
+        "new": [f"{B}: more"], "gone": [f"{A}: gone"], "newly red": [f"{A}: one"], "newly skipped": [f"{A}: two"],
+    }  # fmt: skip
+    assert not any(compare_reports.differences(old, old).values())
+
+    def call(*names):
+        words = [sys.executable, "-I", "-B", ROOT / "config/scripts/compare_reports.py", *(tmp_path / one for one in names)]
+        return subprocess.run(words, capture_output=True, text=True, timeout=60, check=False)
+
+    done = call("old", "new")
+    assert done.returncode == 0 and "a" * 40 in done.stdout and "b" * 40 in done.stdout and f"newly red: {A}: one" in done.stdout
+    for other in ("app", "phone"):
+        refused = call("old", other)
+        assert refused.returncode == 2 and "not the same" in refused.stdout

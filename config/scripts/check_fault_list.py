@@ -40,23 +40,10 @@ CHECKS = (
     ),
     ("config/scripts/", "journey-tests", PHONES, None),
 )
-# the whole lines that run every test of a folder: one more word, for example --ignore or --exclude-tags, can take out a named one
+# the whole line that runs every test of a folder: one more word, for example --ignore, can take out a named one. What the
+# lines of the Makefile leave out is seen in the result list (check_ran.py)
 ALL_TESTS = {
     "test": (".github/workflows/ci.yml", ("rc=0; python3 -m pytest tests -q -m 'not remote' || rc=$?",)),
-    "engine-tests": (
-        "Makefile",
-        (
-            "COVERAGE_FILE=tmp/.coverage $(PY) -m pytest -q --durations=25 -o faulthandler_timeout=120 apps/backend/tests"
-            " --cov=apps/backend/src --cov-report=json:tmp/engine-coverage.json --cov-report=",
-        ),
-    ),
-    "app-tests": (
-        "Makefile",
-        (
-            "APP_TEST := mkdir -p $(TMPDIR) && cd apps/frontend && timeout -k 5 600 flutter test --no-pub --exclude-tags pictures",
-            "$(APP_TEST) --concurrency=$$(nproc) --coverage --coverage-path=../../tmp/app-coverage.info",
-        ),
-    ),
 }
 NEW_LINE = "a new line that still runs all of them goes into ALL_TESTS of check_fault_list.py"
 BUILDS = "config/scripts/build_android.sh"  # the workflow calls it, and it calls the other phone scripts
@@ -83,6 +70,7 @@ DART_WORDS = re.compile(
     r"""('''|\"\"\")|r'[^'\n]*'|r"[^"\n]*"|'(?:[^'\\\n]|\\.)*'|"(?:[^"\\\n]|\\.)*"|//.*""",
 )
 DART_ONE_LINE = re.compile(r"^(\s*(?!if\b|for\b|while\b|switch\b|else\b|do\b|try\b)\w.*\) (?:async )?)\{[^{}]*\}$")
+SILENT = "reportTestException"
 ANOTHER_WAY = "write it in another way, or put the named test into a file of its own"
 DART_LEFT = re.compile(r"\b(return|break|continue)\b")  # before a test, in the block that holds it
 
@@ -200,6 +188,32 @@ def switched_off_beside(file, root):
     return None
 
 
+def rulers(file, root):
+    """{path: its sum} of each file that rules every test below it: in the folder of this test file and in each one above."""
+    name = {".py": "conftest.py", ".dart": "flutter_test_config.dart"}.get(Path(file).suffix)
+    found = [root / folder / name for folder in Path(file).parents] if name else []
+    return {one.relative_to(root).as_posix(): sum_of(one.read_text(encoding="utf-8")) for one in found if one.is_file()}
+
+
+def ruled_anew(test, book, root):
+    """A file that rules this test and is new, changed or gone since the list was renewed."""
+    now = rulers(test["file"], root)
+    above = {folder.as_posix() for folder in Path(test["file"]).parents}
+    was = {one: its for one, its in book.get("beside", {}).items() if Path(one).parent.as_posix() in above}
+    was = {one: its for one, its in was.items() if Path(one).suffix == Path(test["file"]).suffix}
+    return next((one for one in sorted({*now, *was}) if now.get(one) != was.get(one)), None)
+
+
+def silent_failures(root):
+    """Dart tests that set reportTestException decide alone if a failed test is told."""
+    files = (
+        one
+        for folder in ("test", "integration_test")
+        for one in sorted((root / "apps/frontend" / folder).rglob("*.dart"))
+    )
+    return [f"{one.relative_to(root)} says {SILENT}" for one in files if SILENT in one.read_text(encoding="utf-8")]
+
+
 def shortened(check, root):
     """The line that runs every test of this check and does not stand there any more, or not alone."""
     file, wanted = ALL_TESTS[check]
@@ -261,7 +275,7 @@ def journey_parts(script):
 
 
 def problems(book, root=ROOT):
-    out, seen = [], set()
+    out, seen = silent_failures(root), set()
     for one in book["faults"]:
         who, state = one["id"], one["state"]
         if who in seen:
@@ -285,6 +299,10 @@ def problems(book, root=ROOT):
                 out.append(
                     f"{who}: {test['file']}: {test['name']!r} has another text; read it, then renew its sum{beside}"
                 )
+            elif other := ruled_anew(test, book, root):
+                out.append(
+                    f"{who}: {other} rules {test['name']!r} and is not the file that was read; read it, then renew this test"
+                )
             elif gap := check_gap(test, root):
                 out.append(f"{who}: {gap}")
     return out
@@ -299,6 +317,10 @@ def renew(name, file=ROOT / RECORD, root=ROOT):
             print(f"RED {test['file']}: {name!r} is {found[1] if found else 'not there'}")
             return 1
         test["sha256"], done = sum_of(found[0]), done + 1
+        while other := ruled_anew(test, book, root):
+            beside = book.setdefault("beside", {})
+            beside.pop(other, None)
+            beside |= {one: its for one, its in rulers(test["file"], root).items() if one == other}
     if done:
         file.write_text(json.dumps(book, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
     print(f"{name}: {done} line(s) of the list have its new sum")

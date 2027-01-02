@@ -3,6 +3,7 @@
 # fault in the branch of the release (TEST app 5210 asked for the PIN) stays green there. `make coverage-app` and `make test` call it.
 # Each file runs twice, with the word that Flutter writes into the real app and into the TEST app (appFlavor): a rule that asks
 # for this word instead of the id would open the finished real app and be green in every other test.
+# DKBT_RELEASE_RAN names a file that gets one line, test file and app, after each green run: config/scripts/check_ran.py reads it.
 # Usage: config/scripts/release_tests.sh test/FILE_test.dart ...     after `flutter pub get`; paths inside apps/frontend
 set -euo pipefail
 cd "$(dirname "$0")/../../apps/frontend"
@@ -11,6 +12,7 @@ FLUTTER="$(dirname "$(dirname "$(readlink -f "$(command -v flutter)")")")"
 ENGINE="$FLUTTER/bin/cache/artifacts/engine"; TESTER="$ENGINE/linux-x64"
 [ -x "$TESTER/flutter_tester" ] || flutter precache --universal >/dev/null
 OUT=build/release-tests; mkdir -p "$OUT"
+RAN="${DKBT_RELEASE_RAN:-/dev/null}"; : > "$RAN"   # no line of an older run stays
 for file in "$@"; do
   [ -f "$file" ] || { echo "$file is missing"; exit 1; }
   for flavour in real trial; do   # apps/frontend/android/app/build.gradle.kts
@@ -25,5 +27,6 @@ for file in "$@"; do
   echo "$said"
   # this program ends with 0 also after a failed test, so its last words count
   grep -qE '\+[1-9][0-9]*: All tests passed!$' <<< "$(tail -1 <<< "$said")" || { echo "$file ($flavour): not green as a release"; exit 1; }
+  echo "$file $flavour" >> "$RAN"
   done
 done

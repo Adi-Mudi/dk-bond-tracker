@@ -263,6 +263,42 @@ def test_a_conftest_that_skips_switches_off_every_test_below_it(tmp_path):
     assert "tests/conftest.py says" in look.switched_off_beside("tests/integration/a.py", tmp_path)
 
 
+@pytest.mark.parametrize(
+    ("file", "whole", "name", "beside"),
+    [
+        ("tests/integration/a.py", PYTHON, "test_it", "tests/conftest.py"),
+        ("tests/integration/a.py", PYTHON, "test_it", "conftest.py"),
+        ("apps/frontend/test/core/a.dart", DART, "it", "apps/frontend/test/flutter_test_config.dart"),
+    ],
+)
+def test_a_file_that_rules_the_tests_below_it_has_its_sum(tmp_path, file, whole, name, beside):
+    """A new one, a changed one and a missing one are red until the list is renewed by the name of a test below it."""
+    book = {**small_project(tmp_path, file, whole, name), "beside": {}}
+    assert look.problems(book, tmp_path) == []
+    rules, record = tmp_path / beside, tmp_path / "list.json"
+    for text in ("a = 1\n", "a = 2\n", None):
+        rules.write_text(text, encoding="utf-8") if text else rules.unlink()
+        bad = look.problems(book, tmp_path)
+        assert len(bad) == 1 and beside in bad[0] and "renew" in bad[0], bad
+        record.write_text(json.dumps(book), encoding="utf-8")
+        assert look.renew(name, record, tmp_path) == 0
+        book = json.loads(record.read_text(encoding="utf-8"))
+        assert look.problems(book, tmp_path) == []
+    assert book["beside"] == {}, "not there needs no line"
+
+
+def test_no_dart_test_catches_the_word_of_a_failed_test(tmp_path):
+    """Who sets reportTestException decides alone if a failed test is told."""
+    book = small_project(tmp_path, "apps/frontend/test/a.dart", DART, "it")
+    for folder in ("test/core", "integration_test"):
+        helper = tmp_path / "apps/frontend" / folder / "help.dart"
+        helper.parent.mkdir(parents=True, exist_ok=True)
+        helper.write_text("void main() { reportTestException = (a, b) {}; }\n", encoding="utf-8")
+        bad = look.problems(book, tmp_path)
+        assert len(bad) == 1 and "help.dart says reportTestException" in bad[0], bad
+        helper.unlink()
+
+
 def test_a_sum_is_renewed_only_by_the_name_of_its_test(tmp_path):
     (tmp_path / "a.py").write_text(PYTHON, encoding="utf-8")
     lines = [{"file": "a.py", "name": one, "check": "test", "sha256": "0" * 64} for one in ("test_it", "test_else")]
@@ -445,37 +481,3 @@ def test_the_list_says_what_stops_a_merge_today(capsys):
     assert "#705 plans this setting" in BOOK["rule"]
     look.main([])
     assert "journey-tests does not stop a merge yet" in capsys.readouterr().out
-
-
-ENGINE, APP = ("apps/backend/tests/a.py", PYTHON, "test_it"), ("apps/frontend/test/a.dart", DART, "it")
-
-
-@pytest.mark.parametrize(
-    ("test", "old", "new"),
-    [
-        (ENGINE, "pytest -q --durations", "pytest --ignore=apps/backend/tests/a.py -q --durations"),
-        (ENGINE, "apps/backend/tests --cov=", "apps/backend/tests --deselect apps/backend/tests/a.py --cov="),
-        (ENGINE, "apps/backend/tests --cov=", "apps/backend/tests/b.py --cov="),
-        (ENGINE, "apps/backend/tests --cov=", "apps/backend/tests -k other --cov="),
-        (ENGINE, "export TMPDIR", "export PYTEST_ADDOPTS := --ignore=a.py\nexport TMPDIR"),
-        (APP, "--exclude-tags pictures", "--exclude-tags 'pictures || slow'"),
-        (APP, "--exclude-tags pictures", "--exclude-tags pictures --name other"),
-        (APP, "$(APP_TEST) --concurrency", "$(APP_TEST) test/b.dart --concurrency"),
-        (APP, "APP_RELEASE_TEST :=", "APP_TEST += --tags other\nAPP_RELEASE_TEST :="),
-    ],
-)
-def test_a_line_of_the_makefile_that_takes_out_tests_is_red(tmp_path, test, old, new):
-    book = small_project(tmp_path, *test)
-    assert look.problems(book, tmp_path) == []
-    text = (tmp_path / "Makefile").read_text(encoding="utf-8")
-    assert text.count(old) == 1
-    (tmp_path / "Makefile").write_text(text.replace(old, new), encoding="utf-8")
-    bad = look.problems(book, tmp_path)
-    assert len(bad) == 1 and "Makefile no longer runs all of apps/" in bad[0], bad
-
-
-def test_another_line_of_the_makefile_changes_nothing(tmp_path):
-    book = small_project(tmp_path, *ENGINE)
-    with (tmp_path / "Makefile").open("a", encoding="utf-8") as file:
-        file.write("other:   ## --ignore is a word of this note\n\tnpm ci --ignore-scripts\n")
-    assert look.problems(book, tmp_path) == []
