@@ -369,7 +369,8 @@ def real_keyboard():
     for part in (0.80, 0.77, 0.84, 0.74):  # the rows of letters, whatever keyboard this Android has
         adb("shell", f"input tap {wide // 2} {int(high * part)}")
         time.sleep(1)
-        if letters := field("YOUR GOAL")[0]:
+        boxes = [one for one in look() if one[6].endswith("EditText")]  # the page stays as it is, the keyboard open
+        if letters := min(boxes, key=lambda one: one[2])[0]:
             break
     else:
         stop("no touch on the keyboard wrote a letter")
