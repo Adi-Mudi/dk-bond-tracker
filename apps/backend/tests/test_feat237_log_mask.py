@@ -74,7 +74,7 @@ NUMBER = re.compile(r"\d[\d,.]*\d")
 def times_the_work(part, end):
     """The time of one text of 20,000 letters, in times of the same letters in sixteen short texts: about 1 when each
     letter is read once. The two are measured in turns, the best of five each, and only the time of this thread
-    counts: what else runs on the computer slows both or neither."""
+    counts, so the time in which another program runs is not in it."""
     short = part * (1_250 // len(part)) + end
     long = part * (1_250 // len(part)) * 16 + end
     whole, pieces = [], []

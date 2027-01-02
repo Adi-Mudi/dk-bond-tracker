@@ -76,8 +76,9 @@ void main() {
 
     // The time of one text of 20,000 letters, in times of the same letters in
     // sixteen short texts: about 1 when each letter is read once. The two are
-    // measured in turns, the best of many each: what else runs on the computer
-    // slows both or neither.
+    // measured in turns, the best of many each. A busy computer can still slow
+    // the long text more than the short ones: up to 5.6 was seen with the good
+    // mask, and 8.1 to 16.9 with three slow ones. So the limit is 8.
     double timesTheWork(String part, String end) {
       final short = part * (1250 ~/ part.length);
       const second = Duration.microsecondsPerSecond;
@@ -109,7 +110,7 @@ void main() {
         '1//',
       ]) {
         for (final end in ['', ' me@home.in']) {
-          expect(timesTheWork(part, end), lessThan(4), reason: part);
+          expect(timesTheWork(part, end), lessThan(8), reason: part);
         }
       }
     });
