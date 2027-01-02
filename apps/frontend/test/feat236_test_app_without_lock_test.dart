@@ -170,6 +170,14 @@ void main() {
     expect(appFlavor, releaseRun ? isIn(['real', 'trial']) : isNull);
   });
 
+  /// No engine runs here, so nobody tells the setting of the lock. The real app
+  /// shows none of its pages meanwhile, and asks when it stops waiting (FEAT-157).
+  Future<void> waitForTheSetting(WidgetTester tester) async {
+    expect(find.byType(AppFrame), findsNothing, reason: 'not sure: locked');
+    await tester.pump(AppLock.wait);
+    await tester.pumpAndSettle();
+  }
+
   /// The app as Android starts it: main itself, with the real question to Android behind the lock.
   Future<List<String>> startMain(
     WidgetTester tester,
@@ -220,6 +228,7 @@ void main() {
     (tester) async {
       var right = false;
       final questions = await startMain(tester, [realApp], () async => right);
+      await waitForTheSetting(tester);
       expect(questions, ['authenticate'], reason: 'Android itself is asked');
       expect(find.byType(LockPage), findsOneWidget, reason: 'a wrong finger');
       expect(find.byType(AppFrame), findsNothing);
@@ -241,10 +250,12 @@ void main() {
     (tester) async {
       var right = true;
       final questions = await startMain(tester, [realApp], () async => right);
+      await waitForTheSetting(tester);
       expect(find.byType(AppFrame), findsOneWidget);
       right = false;
       // The lock has no clock of its own (FEAT-157): each return asks.
       await leaveAndComeBack(tester, meanwhile: () => tester.pump(longest));
+      await waitForTheSetting(tester);
       expect(find.byType(LockPage), findsOneWidget);
       expect(find.byType(AppFrame), findsNothing);
       expect(questions, ['authenticate', 'authenticate']);
@@ -256,9 +267,11 @@ void main() {
   ) async {
     var right = true;
     final questions = await startMain(tester, [realApp], () async => right);
+    await waitForTheSetting(tester);
     expect(find.byType(AppFrame), findsOneWidget);
     right = false;
-    await leaveAndComeBack(tester); // nobody has chosen a longer time
+    await leaveAndComeBack(tester);
+    await waitForTheSetting(tester);
     expect(find.byType(LockPage), findsOneWidget);
     expect(find.byType(AppFrame), findsNothing);
     expect(questions, ['authenticate', 'authenticate']);

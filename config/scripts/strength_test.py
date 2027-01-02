@@ -60,7 +60,8 @@ def prepare(pattern, tests):
         "only_mutate": [pattern],
         "mutants_dir": "../apps",
         "also_copy": [
-            f"backend/{one}" for one in ("tests", "__init__.py", "pyproject.toml", "requirements-android.lock")
+            f"backend/{one}"
+            for one in ("tests", "__init__.py", "pyproject.toml", "requirements-android.lock", "run_dev.py")
         ],
         "pytest_add_cli_args": ["-p", "no:cacheprovider"],
         "pytest_add_cli_args_test_selection": tests,

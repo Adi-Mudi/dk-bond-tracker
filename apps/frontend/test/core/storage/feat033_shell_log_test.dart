@@ -40,7 +40,8 @@ void main() {
       ShellLog.maskTrace(
         '$long-INE002A08427-$long ya29.$long 1//$long 1//$long.a@home.in',
       ),
-      '$long-***-$long *** *** 1//***',
+      // The key goes as a whole, also its first signs (FEAT-236).
+      '$long-***-$long *** *** ***',
     );
   });
 
