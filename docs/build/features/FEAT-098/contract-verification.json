@@ -2,12 +2,12 @@
  "id": "FEAT-098-contract-verification",
  "title": "FEAT-098 — contract verification checklist",
  "version": "0.1.0",
- "versionStage": "dev.12",
- "versionNote": "the-mask-is-fast",
+ "versionStage": "dev.13",
+ "versionNote": "answers-of-the-independent-check",
  "status": "answered by Claude (records builder); no audit, no signature and no approval yet",
  "owner": "Claude (tech lead)",
  "date": "2027-01-01",
- "updatedOn": "2027-01-01",
+ "updatedOn": "2027-01-02",
  "feature": "FEAT-098",
  "scope": "slice 3 of Portfolio and Goals: Edit Payment, one payment of one month is saved for good; database version 8",
  "checklist": "tools/workshop-kit/checklists/06_implementation/12_contract-verification.json",
@@ -20,10 +20,10 @@
  "work_order_step": "17 (Full testing)",
  "rule": "one row per point of the named subtabs, each with a reason; pass, partial (the issue that closes it, or adapted: the project decision it follows), pending (the later step, feature or issue that closes it) or n/a (why it does not apply); a point set once for the project points to the project's answer (AGENTS.md Feature sequence)",
  "counts": {
-  "partial": 61,
+  "partial": 60,
   "pending": 37,
-  "pass": 171,
-  "n/a": 133
+  "pass": 175,
+  "n/a": 130
  },
  "items": [
   {
@@ -1265,11 +1265,13 @@
    "subtab": "Conformance per Stage",
    "id": "3.11",
    "title": "TRANSPORT SETTINGS",
-   "status": "partial",
+   "status": "pass",
    "evidence": [
-    "contracts/openapi.yaml"
+    "docs/adr/0068-https-inside-the-phone.json",
+    "apps/frontend/lib/core/network/web_client.dart",
+    "apps/backend/tests/test_feat118_identity.py"
    ],
-   "note": "adapted: plain HTTP inside the phone, https to the websites"
+   "note": "the app talks to its engine by HTTPS, TLS 1.3 only, with a new certificate at each start of the engine, and trusts nothing else (ADR-0068); the engine calls the websites by https"
   },
   {
    "subtab": "Conformance per Stage",
@@ -1359,9 +1361,10 @@
    "title": "LIVE SMOKE ON STAGING",
    "status": "partial",
    "evidence": [
+    "apps/frontend/integration_test/portfolio_goals_journeys.dart",
     ".github/workflows/journey-tests.yml"
    ],
-   "note": "adapted: there is no staging server; the real app with the real engine ran on emulators, but never on the pages of FEAT-098"
+   "note": "adapted: there is no staging server; the real app with the real engine saves a payment (FEAT098 TC17) on the emulators with Android 9 and 16 (run 53193733701 of 33b6c74a1)"
   },
   {
    "subtab": "Conformance per Stage",
@@ -1974,11 +1977,12 @@
    "subtab": "Conformance per Stage",
    "id": "7.13",
    "title": "RETENTION JOB",
-   "status": "n/a",
+   "status": "pass",
    "evidence": [
-    "AGENTS.md#Only What the Owner Keeps"
+    "apps/backend/src/shared/db/answers.py",
+    "apps/backend/tests/test_feat118_replays.py#test_FEAT118_AC3_TC12_an_answer_is_kept_for_a_day"
    ],
-   "note": "bought bonds, payments and goals are kept for good; there is nothing to clean away"
+   "note": "bonds, payments and goals are kept for good; the only thing of this feature with an end, the kept answer of a write, is deleted after 24 hours (KEPT_MS, clean)"
   },
   {
    "subtab": "Conformance per Stage",
@@ -3179,10 +3183,9 @@
    "title": "MISMATCH = DEFECT",
    "status": "pass",
    "evidence": [
-    "apps/backend/tests/test_feat098_engine.py#test_FEAT098_TC62_a_sold_bond_gets_no_second_final_payment",
-    "apps/backend/tests/test_feat098_engine.py#test_FEAT098_TC65_the_highest_amount_is_taken"
+    "docs/reviews/portfolio-goals/verification-defects.json"
    ],
-   "note": "the faults of the code check (2 REAL, 5 MINOR) were treated as defects and repaired in pull requests 650 and 651"
+   "note": "the 40 faults of the six features are treated as defects, with weight, cause and repair"
   },
   {
    "subtab": "Runtime, Defects & Evidence",
@@ -3203,7 +3206,7 @@
     "docs/reviews/portfolio-goals/verification-defects.json#1. The list",
     "docs/reviews/portfolio-goals/verification-defects.json#Target date of PG-20"
    ],
-   "note": "weight and owner stand for each of the 22 faults; 20 are closed; PG-20, a long goal of the old app, waits for a decision, and PG-21, a very long name in the log of the engine, is with main Claude"
+   "note": "weight and owner stand for each of the 40 faults; 39 are closed; PG-20, a long goal of the old app, waits for a decision"
   },
   {
    "subtab": "Runtime, Defects & Evidence",
@@ -3331,11 +3334,11 @@
    "subtab": "Runtime, Defects & Evidence",
    "id": "4.16",
    "title": "DUPLICATES LINKED",
-   "status": "n/a",
+   "status": "pass",
    "evidence": [
-    "docs/verification/README.md"
+    "docs/reviews/portfolio-goals/verification-defects.json#1. The list"
    ],
-   "note": "no defect list yet, so nothing can stand twice"
+   "note": "the list has each fault once; where two checks met the same cause, the later one names the earlier (PG-19 names PG-17)"
   },
   {
    "subtab": "Runtime, Defects & Evidence",
@@ -3410,7 +3413,7 @@
    "evidence": [
     "docs/reviews/portfolio-goals/verification-report.json#4. How much is covered"
    ],
-   "note": "17 of 17 operations, all shared parts, 104 of 106 declared answers; the other 2 never come"
+   "note": "17 of 17 operations, all shared parts, 107 of 109 declared answers; the other 2 never come"
   },
   {
    "subtab": "Runtime, Defects & Evidence",
@@ -3500,7 +3503,7 @@
    "evidence": [
     "docs/reviews/portfolio-goals/verification-report.json#4. How much is covered"
    ],
-   "note": "operations 100 %, messages none, shared parts 100 %, declared answers 80 %"
+   "note": "operations 100 %, messages none, shared parts 100 %, declared answers 98 % (107 of 109); every answer that can come is tested"
   },
   {
    "subtab": "Runtime, Defects & Evidence",
@@ -3518,9 +3521,10 @@
    "title": "RE-RUN COMMAND RECORDED",
    "status": "partial",
    "evidence": [
-    "docs/reviews/portfolio-goals/verification-report.json#7. Run it again"
+    "docs/reviews/portfolio-goals/verification-report.json#7. Run it again",
+    "tests/contract/test_feat009_contract.py"
    ],
-   "note": "adapted: the command of each run and the versions stand there; the generated requests have no fixed seed, a failing one is printed with its values"
+   "note": "adapted: the command of each run and the versions stand there; the generated requests of tests/contract have the fixed seed 9, those of test_feat242_generated_requests.py have none, and a failing one is printed with its values"
   },
   {
    "subtab": "Runtime, Defects & Evidence",
@@ -3550,7 +3554,7 @@
    "evidence": [
     "docs/reviews/portfolio-goals/verification-defects.json#3. The numbers"
    ],
-   "note": "adapted: found, escaped and closed are counted for the six features together (19, 0, 18); instead of a mean time only the limit is known: no repair took longer than 10 hours and 41 minutes"
+   "note": "adapted: found, escaped and closed are counted for the six features together (40, 0, 39); instead of a mean time the times of the repairs are known, see the list"
   },
   {
    "subtab": "Runtime, Defects & Evidence",
@@ -3889,11 +3893,11 @@
    "subtab": "Errors & Go / No-go",
    "id": "2.20",
    "title": "EVIDENCE EDITED AFTER THE RUN",
-   "status": "n/a",
+   "status": "pass",
    "evidence": [
-    "docs/verification/README.md"
+    "docs/reviews/portfolio-goals/test-results.json"
    ],
-   "note": "no result file yet"
+   "note": "the results stand in test-results.json with the commit of each run; a later run is a new entry, and git shows each change"
   },
   {
    "subtab": "Errors & Go / No-go",

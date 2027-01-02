@@ -2,12 +2,12 @@
  "id": "FEAT-033-be-build",
  "title": "FEAT-033 — be build checklist",
  "version": "0.1.0",
- "versionStage": "dev.4",
- "versionNote": "every-declared-answer-is-settled",
+ "versionStage": "dev.5",
+ "versionNote": "answers-of-the-independent-check",
  "status": "answered by Claude (records builder); no audit, no signature and no approval yet",
  "owner": "Claude (tech lead)",
  "date": "2027-01-01",
- "updatedOn": "2027-01-01",
+ "updatedOn": "2027-01-02",
  "feature": "FEAT-033",
  "scope": "slice 6 of Portfolio and Goals: Move to Portfolio with its form, its question and the old payouts, the link of a bought bond to a goal, and the view holding of getBonds; the wiring is built on the branch feat-033-wire-4",
  "checklist": "tools/workshop-kit/checklists/06_implementation/09_be-build.json",
@@ -25,9 +25,9 @@
  "work_order_step": "10 (Engine)",
  "rule": "one row per point of the named subtabs, each with a reason; pass, partial (the issue that closes it, or adapted: the project decision it follows), pending (the later step, feature or issue that closes it) or n/a (why it does not apply); a point set once for the project points to the project's answer (AGENTS.md Feature sequence)",
  "counts": {
-  "pass": 182,
+  "pass": 183,
   "partial": 67,
-  "n/a": 151,
+  "n/a": 150,
   "pending": 7
  },
  "items": [
@@ -1135,11 +1135,12 @@
    "subtab": "API & validation",
    "id": "6.15",
    "title": "BULK LIMITS",
-   "status": "n/a",
+   "status": "pass",
    "evidence": [
-    "contracts/openapi.yaml"
+    "contracts/openapi.yaml",
+    "apps/backend/tests/test_feat033_move_bond.py#test_FEAT033_TC104_one_move_takes_at_most_500_payouts"
    ],
-   "note": "no built operation takes many items in one request"
+   "note": "moveBond takes at most 500 payouts in one request; the contract has the limit, and one more is refused with 400"
   },
   {
    "subtab": "API & validation",

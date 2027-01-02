@@ -2,12 +2,12 @@
  "id": "FEAT-088-fe-build",
  "title": "FEAT-088 — fe build checklist",
  "version": "0.1.0",
- "versionStage": "dev.7",
- "versionNote": "the-move-is-connected-and-proved",
+ "versionStage": "dev.8",
+ "versionNote": "answers-of-the-app-checker",
  "status": "answered by Claude (records builder); no audit, no signature and no approval yet",
  "owner": "Claude (tech lead)",
  "date": "2027-01-01",
- "updatedOn": "2027-01-01",
+ "updatedOn": "2027-01-02",
  "feature": "FEAT-088",
  "scope": "slice 1 of Portfolio and Goals: the list of the bought bonds with its chips, filter and search, the page of a bond, Sync this bond, the payouts to ask for before the Move, and the eye that hides the amounts",
  "checklist": "tools/workshop-kit/checklists/06_implementation/10_fe-build.json",
@@ -29,9 +29,9 @@
  "work_order_step": "14 (Front end)",
  "rule": "one row per point of the named subtabs, each with a reason; pass, partial (the issue that closes it, or adapted: the project decision it follows), pending (the later step, feature or issue that closes it) or n/a (why it does not apply); a point set once for the project points to the project's answer (AGENTS.md Feature sequence)",
  "counts": {
-  "partial": 97,
-  "pass": 185,
-  "n/a": 192,
+  "partial": 98,
+  "pass": 187,
+  "n/a": 189,
   "pending": 13
  },
  "items": [
@@ -195,9 +195,10 @@
    "title": "OUTPUTS LISTED",
    "status": "partial",
    "evidence": [
-    "docs/build/foundation.json"
+    "docs/build/foundation.json",
+    "apps/frontend/test/features/portfolio/feat088_portfolio_pictures_test.dart"
    ],
-   "note": "app, tests and the lock of the layout exist; a catalogue and golden images do not — issue 504"
+   "note": "app, tests, pictures of the pages and the lock of the layout exist; a catalogue does not — issue 504"
   },
   {
    "subtab": "Overview",
@@ -1704,11 +1705,13 @@
    "subtab": "Data & API client",
    "id": "3.17",
    "title": "TLS FAILURES SHOWN APART FROM OFFLINE",
-   "status": "n/a",
+   "status": "partial",
    "evidence": [
-    "apps/frontend/android/app/src/main/res/xml/network_security_config.xml"
+    "docs/adr/0068-https-inside-the-phone.json",
+    "apps/frontend/lib/core/network/web_client.dart",
+    "apps/frontend/test/core/network/feat118_engine_certificate_test.dart"
    ],
-   "note": "the app talks only to its engine inside the phone, without TLS"
+   "note": "adapted: the app talks only to its own engine, by HTTPS with the certificate of its last start (ADR-0068); a wrong certificate means somebody else answers, and it is treated like no engine at all, so there is no page of its own for it"
   },
   {
    "subtab": "Data & API client",
@@ -3006,19 +3009,22 @@
    "title": "HTTPS ONLY",
    "status": "pass",
    "evidence": [
-    "apps/frontend/android/app/src/main/res/xml/network_security_config.xml"
+    "apps/frontend/android/app/src/main/res/xml/network_security_config.xml",
+    "docs/adr/0068-https-inside-the-phone.json",
+    "apps/frontend/test/core/network/feat118_engine_certificate_test.dart"
    ],
-   "note": "only 127.0.0.1 may be called without TLS"
+   "note": "HTTPS with TLS 1.3 also inside the phone (ADR-0068); Android refuses every call without TLS, to the phone itself too"
   },
   {
    "subtab": "Security & privacy",
    "id": "4.2",
    "title": "PINNING DECISION RECORDED",
-   "status": "n/a",
+   "status": "pass",
    "evidence": [
-    "design/security/lock-record.json"
+    "docs/adr/0068-https-inside-the-phone.json",
+    "apps/frontend/lib/core/network/web_client.dart"
    ],
-   "note": "the app calls only its own engine"
+   "note": "the app trusts only the certificate of the last start of its own engine, so there is nothing else to pin (ADR-0068)"
   },
   {
    "subtab": "Security & privacy",
@@ -3056,9 +3062,10 @@
    "title": "DEBUG TRUST SETTINGS ABSENT FROM RELEASE",
    "status": "pass",
    "evidence": [
-    "apps/frontend/android/app/src/main/res/xml/network_security_config.xml"
+    "apps/frontend/android/app/src/main/res/xml/network_security_config.xml",
+    "apps/frontend/lib/core/network/web_client.dart"
    ],
-   "note": "only 127.0.0.1 may be called without TLS, in every build"
+   "note": "the file has no debug part: no call without TLS in any build; the app trusts only the certificate of the last start of its engine"
   },
   {
    "subtab": "Security & privacy",
@@ -4130,12 +4137,12 @@
    "subtab": "Testing",
    "id": "5.1",
    "title": "GOLDEN UPDATED BLINDLY",
-   "status": "n/a",
+   "status": "pass",
    "evidence": [
-    "apps/frontend/test/features/portfolio/feat089_holdings_test.dart",
-    "apps/frontend/test/features/portfolio/feat100_bond_page_test.dart"
+    "apps/frontend/test/features/portfolio/feat088_portfolio_pictures_test.dart",
+    ".github/workflows/journey-tests.yml"
    ],
-   "note": "no golden images of these pages"
+   "note": "GitHub compares the pictures in every pull request; a changed one is red until it is looked at and named in the pull request"
   },
   {
    "subtab": "Testing",
@@ -4725,7 +4732,7 @@
    "evidence": [
     "apps/frontend/android/app/src/main/res/xml/network_security_config.xml"
    ],
-   "note": "Android refuses calls without TLS except to the phone itself"
+   "note": "Android refuses every call without TLS, also to the phone itself"
   },
   {
    "subtab": "FE Build Gate",
