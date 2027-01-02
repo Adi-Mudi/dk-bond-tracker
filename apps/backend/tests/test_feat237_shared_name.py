@@ -212,6 +212,29 @@ def test_FEAT237_XC18_TC138_a_cleared_bond_of_the_old_app_waits_like_any_other(p
     assert (found.given_by["company"], name_of(phone, ISIN)[:2]) == ("nsdl", (BETA, "nsdl"))
 
 
+def test_FEAT237_XC18_TC138_without_the_bond_that_shows_a_website_the_name_is_of_the_old_app_again(phone):
+    of_the_old_app(phone, ISIN, SECOND)
+    phone.fetch(called("nsdl", BETA))
+    with phone.database.write("fetch") as conn:
+        assert repository.drop_bond(conn, repository.bond_id(conn, ISIN))
+    found = phone.fetch(called("bse", "Gamma Limited", SECOND), isin=SECOND, cdsl=FAILS)
+    assert (found.facts.company, found.given_by["company"]) == ("Gamma Limited", "bse")
+
+
+def test_FEAT237_XC18_TC138_a_name_of_the_old_app_that_nobody_says_is_marked_as_old(phone):
+    of_the_old_app(phone, ISIN, SECOND)
+    found = phone.fetch(says("bse"))
+    assert (found.facts.company, "company" in found.older) == (ALPHA, True)
+
+
+def test_FEAT237_XC18_TC138_a_name_that_nobody_says_today_stays_and_is_marked_as_old(phone):
+    phone.fetch(called("cdsl", ALPHA))
+    phone.now += NEXT_DAY
+    found = phone.fetch(says("cdsl"), says("bse"))
+    assert (found.facts.company, found.given_by["company"], found.said_on["company"]) == (ALPHA, "cdsl", d(20))
+    assert found.older == ("company",)
+
+
 @pytest.mark.parametrize("old_app", [False, True], ids=["of a website", "of the old app"])
 def test_FEAT237_XC18_TC138_a_cleared_bond_is_not_marked_as_old(phone, old_app):
     if old_app:
