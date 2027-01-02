@@ -3,8 +3,8 @@
  "id": "specs-FEAT-033",
  "title": "FEAT-033 Move to Portfolio question + broker note",
  "version": "1.0.0",
- "versionStage": "dev.14",
- "versionNote": "the-app-checker",
+ "versionStage": "dev.15",
+ "versionNote": "how-a-bond-ends-and-early-money",
  "status": "in use",
  "owner": "the Developer",
  "updatedOn": "2027-01-02",
@@ -30,7 +30,7 @@
    ["Drafted by", "AI (Claude, documents agent); an independent check is open"],
    ["Outline approval", "the Developer, 2027-01-01 (\"if anything need to approve, you approve\", for this separate branch; told by the project lead); the page itself PROVISIONAL"],
    ["Reviewer", "pending"],
-   ["Content hash", "08088873e450d84e12312b0852d3ce4c392ad358a2b2faa3892a557117f24edb"]
+   ["Content hash", "f91cb2d2b54f0fe4c66bf9093d20dc1cc7689f97f8d8aaf7db11fe3c5a5a1394"]
   ]},
   {"heading": "1. Goal and non-goals", "level": 2},
   {"points": [
@@ -437,7 +437,9 @@
    ["FEAT-033.TC-101", "XC-2", "positive", "every row of up to three of the parts of an ISIN, a key and an address, and every row of four of the chief ones", "1. Hide with the mask of release 3.5.0 and with this one. 2. Compare place by place", "everything that was hidden is hidden", "unit", "feature · automated", "critical"],
    ["FEAT-033.TC-102", "XC-6", "negative", "the question, and the list of old payouts, over the filled form", "1. Tap Go back. 2. Tap at the place of a button of the form while the window closes", "the form keeps still: nothing is asked, moved or opened", "widget", "feature · automated", "critical"],
    ["FEAT-033.TC-103", "XC-6", "negative", "the running app; the old payouts are still being read", "1. Tap Move to Portfolio. 2. Open Goals. 3. The answer comes. 4. Go back to the form and tap again", "nothing opens over Goals; the question comes after the new tap", "widget", "feature · automated", "critical"],
-   ["FEAT-033.TC-104", "AC-6", "boundary", "a list of 500 and one of 501 payouts, the first 12 right", "1. Move with each", "422 that names the first 50 wrong ones and counts the other 438; 400, and nothing is stored", "integration", "feature · automated", "critical"]
+   ["FEAT-033.TC-104", "AC-6", "boundary", "a list of 500 and one of 501 payouts, the first 12 right", "1. Move with each", "422 that names the first 50 wrong ones and counts the other 438; 400, and nothing is stored", "integration", "feature · automated", "critical"],
+   ["FEAT-033.TC-105", "XC-2", "negative", "a text with a mail address whose domain has more than two parts", "1. Write it into the log of the engine and of the app", "the whole address is hidden, in linear time", "unit", "feature · automated", "critical"],
+   ["FEAT-033.TC-106", "XC-6", "negative", "two windows of ours, one over the other, and a page under a window; animations on and off", "1. Close the lower window. 2. Close a window twice. 3. Open a window from the covered page", "only the window itself closes; the second call closes nothing more; nothing opens from a covered page", "widget", "feature · automated", "critical"]
   ]},
   {"heading": "Coverage per criterion", "level": 3},
   {"columns": ["Criterion", "Positive", "Negative", "Boundary"], "rows": [
@@ -450,11 +452,11 @@
    ["AC-7", "TC-63, TC-64", "TC-65, TC-66, TC-67, TC-68", "TC-69, TC-70"],
    ["AC-8", "TC-71, TC-72, TC-73", "TC-74", "TC-75"],
    ["XC-1", "not applicable — covered by the other kinds", "TC-76, TC-95", "TC-94"],
-   ["XC-2", "TC-101", "TC-77, TC-78, TC-99", "TC-98, TC-100"],
+   ["XC-2", "TC-101", "TC-77, TC-78, TC-99, TC-105", "TC-98, TC-100"],
    ["XC-3", "not applicable — covered by the other kinds", "TC-79", "not applicable — covered by the other kinds"],
    ["XC-4", "not applicable — covered by the other kinds", "not applicable — covered by the other kinds", "TC-80"],
    ["XC-5", "none — nothing to test", "—", "—"],
-   ["XC-6", "TC-81", "TC-82, TC-83, TC-84, TC-85, TC-86, TC-102, TC-103", "not applicable — covered by the other kinds"],
+   ["XC-6", "TC-81", "TC-82, TC-83, TC-84, TC-85, TC-86, TC-102, TC-103, TC-106", "not applicable — covered by the other kinds"],
    ["XC-7", "TC-88", "TC-87", "not applicable — covered by the other kinds"]
   ]},
   {"heading": "Names of the tests", "level": 3},
@@ -590,7 +592,9 @@
    ["TC-101", "unexecuted", "—", "—", "—", "no full run is recorded yet"],
    ["TC-102", "unexecuted", "—", "—", "—", "no full run is recorded yet"],
    ["TC-103", "unexecuted", "—", "—", "—", "no full run is recorded yet"],
-   ["TC-104", "unexecuted", "—", "—", "—", "no full run is recorded yet"]
+   ["TC-104", "unexecuted", "—", "—", "—", "no full run is recorded yet"],
+   ["TC-105", "unexecuted", "—", "—", "—", "no full run is recorded yet"],
+   ["TC-106", "unexecuted", "—", "—", "—", "no full run is recorded yet"]
   ]},
   {"heading": "Exploratory charter", "level": 3},
   {"text": "Charter: 30 minutes on the Developer's phone. Move the five watched examples with purchase days around a payout day and around the end date; change amounts by a few rupees; take the detour through Goals at every step; hide the amounts and open the keyboard. Look for a typed value that is lost, a sentence or a state that surprises. Owner: the Developer, at Stop 1."},

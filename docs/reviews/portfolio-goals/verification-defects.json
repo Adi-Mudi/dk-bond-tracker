@@ -3,13 +3,13 @@
  "id": "portfolio-goals-verification-defects",
  "title": "Portfolio and Goals: the faults found while it was built",
  "version": "0.1.0",
- "versionStage": "dev.8",
- "versionNote": "the-two-checks-of-c1676b188",
+ "versionStage": "dev.9",
+ "versionNote": "the-check-of-0155889a3",
  "status": "in use",
  "owner": "Claude (records builder)",
  "updatedOn": "2027-01-02",
  "blocks": [
-  {"text": "Every fault found by a checker, a test or a run after the first code of the six features was pushed (0772d692d, 2027-01-01 05:57 UTC). The weights are those of docs/planning/test-plan.json part 12.3. The owner of every repair is Claude; the Developer orders the release. The list was brought up to date on 2027-01-02: PG-23 to PG-28 and PG-37 were found by the independent check of c1676b188 (F1 to F7), PG-29 to PG-36 by the checker of the app at the same commit (G1 to G8), PG-40 by the test of the limit of 500 payouts."},
+  {"text": "Every fault found by a checker, a test or a run after the first code of the six features was pushed (0772d692d, 2027-01-01 05:57 UTC). The weights are those of docs/planning/test-plan.json part 12.3. The owner of every repair is Claude; the Developer orders the release. The list was brought up to date on 2027-01-02: PG-23 to PG-28 and PG-37 were found by the independent check of c1676b188 (F1 to F7), PG-29 to PG-36 by the checker of the app at the same commit (G1 to G8), PG-40 by the test of the limit of 500 payouts, PG-41 to PG-48 by the independent check of 0155889a3 or by the lead after it, and PG-49 by the builder who repaired PG-43."},
   {"heading": "1. The list", "level": 2},
   {"columns": ["Id", "Fault", "Contract line or rule", "Weight", "Cause", "Repaired in", "Tested again by", "State"], "rows": [
    ["PG-1", "After an early exit on 2026-12-20, stored in the month 2026-10, the payout of 2026-11 was refused", "DBC-37, trigger B17", "Major", "code", "12b5e6fe1", "apps/backend/tests/test_feat033_version_8.py", "closed"],
@@ -51,7 +51,16 @@
    ["PG-37", "Nine answers of the checklists were wrong, and one guard had no test of its own (F7)", "docs/build/features, contract-verification.json, contract-build.json, be-build.json", "Minor", "record", "with this list; the guard in 4ca27dc8c", "apps/backend/tests/test_feat033_exit_and_principal.py for the guard; the answers read against the code", "closed"],
    ["PG-38", "The question Move to Portfolio opened over another tab when the owner left the form while the old payouts were read", "FEAT-033 AC-4; asked by the lead with G1 to G8", "Minor", "code", "18f2c6b59", "apps/frontend/test/feat033_wiring_test.dart TC103", "closed"],
    ["PG-39", "The linked bonds of a goal had their own code for the copy sign", "PF-A7; asked by the lead with G1 to G8", "Cosmetic", "code", "18f2c6b59", "apps/frontend/test/features/goals/feat060_goal_pages_test.dart FEAT070 TC41", "closed"],
-   ["PG-40", "A refusal of the engine could name more than 50 wrong fields, or cut them without a word", "contracts/shared-conventions.json, Problem: at most 50 entries, the rest counted in the detail", "Minor", "code", "0fcb71ed1", "apps/backend/tests/test_feat033_move_bond.py TC104", "closed"]
+   ["PG-40", "A refusal of the engine could name more than 50 wrong fields, or cut them without a word", "contracts/shared-conventions.json, Problem: at most 50 entries, the rest counted in the detail", "Minor", "code", "0fcb71ed1", "apps/backend/tests/test_feat033_move_bond.py TC104", "closed"],
+   ["PG-41", "On a bond with an early exit the last payout could be refused for good: the engine wanted the principal, which the sale had brought", "DBC-37, D-06, createPayment 422", "Major", "code", "d5abdae14", "apps/backend/tests/test_feat098_finish.py TC80, apps/frontend/test/features/portfolio/feat088_portfolio_store_test.dart TC80", "closed"],
+   ["PG-42", "A maturity of the old app, saved with principal 0, counted as if no principal had come: an older Due month took the principal a second time, and the goal showed other amounts than at c1676b188", "D-07, PF-E13", "Major", "code", "d5abdae14", "apps/backend/tests/test_feat098_finish.py TC81, FEAT060 TC62 and TC63", "closed"],
+   ["PG-43", "A bond with 0 percent whose whole principal came early stayed Due with the amount 0", "DBC-37, PF-H3", "Minor", "code", "d5abdae14", "apps/backend/tests/test_feat098_finish.py TC82 and TC83", "closed"],
+   ["PG-44", "No test noticed when one of the two guards of a closing window was taken out", "apps/frontend/lib/core/widgets/window_route.dart, PG-29 and PG-30", "Minor", "test gap", "b45d25efc", "apps/frontend/test/core/widgets/feat033_window_route_test.dart", "closed"],
+   ["PG-45", "The masks of the log left a part of a mail address whose domain has more than two parts", "SEC-09, FEAT-033 XC-2", "Minor", "code", "552cb9368", "apps/backend/tests/test_feat033_log_mask.py TC105, apps/frontend/test/core/storage/shell_log_test.dart", "closed"],
+   ["PG-46", "A payout came some days early, then the bond was sold before the planned day: the card, the list and the page named this payout as the last one, not the sale", "PF-H3, PF-H5, bond.payoutBlock", "Major", "code", "4f37cafe7", "apps/backend/tests/test_feat088_sold_bond.py, apps/frontend/test/features/portfolio/feat088_sold_bond_test.dart", "closed"],
+   ["PG-47", "The report said that 8 pictures wait for the Developer, who had approved them", "docs/reviews/portfolio-goals/verification-report.json, part 3", "Cosmetic", "record", "005b601d2", "read again", "closed"],
+   ["PG-48", "FEAT-113 named updatePayment; the app saves an early exit with createPayment", "docs/planning/feature-inventory.json", "Minor", "record", "005b601d2", "docs/reviews/requirements/gen_handoff_files.py --check", "closed"],
+   ["PG-49", "A bond that is Matured because all its principal came, without a maturity or an early exit, still blocks its company: a new bond of the company is refused with 409", "DBC-01; the view v_bond_position, is_active, knows only a saved maturity or exit", "Minor", "code", "open", "no test yet", "open"]
   ]},
   {"heading": "2. Steps, expected and found", "level": 2},
   {"columns": ["Id", "Steps", "Expected", "Found"], "rows": [
@@ -94,18 +103,27 @@
    ["PG-37", "Read the points", "answers that fit the code", "for example plain HTTP, no list of faults, declared answers 80 %"],
    ["PG-38", "Tap Move to Portfolio, open Goals, let the answer come", "nothing opens over Goals", "the question stood over Goals"],
    ["PG-39", "Look at the signs of a linked bond", "the one shared part CopyTag", "code of their own"],
-   ["PG-40", "Move a bond with a list of 500 payouts of which 488 are wrong", "50 fields, and the words And 438 more", "488 fields"]
+   ["PG-40", "Move a bond with a list of 500 payouts of which 488 are wrong", "50 fields, and the words And 438 more", "488 fields"],
+   ["PG-41", "Sell a bond after the planned day of its last payout, then save this payout with its interest", "saved as interest, without principal", "422: only a maturity redemption was accepted, and that one got 409"],
+   ["PG-42", "Take a maturity of the old app with principal 0 and an older Due month; save Principal only for it", "422, nothing is left; the amounts of the goal as before", "201; the principal was counted twice, and the goal changed"],
+   ["PG-43", "A bond with 0 percent: save the whole principal before the end, then wait for the next planned day", "Matured, nothing is Due", "Danger, Missed payout, ₹ 0"],
+   ["PG-44", "Take out one guard in window_route.dart and run the tests", "a red test", "all green"],
+   ["PG-45", "Write a mail address at a domain of three parts into the log", "the whole address is hidden", "the end of the domain stayed"],
+   ["PG-46", "Payout planned for 12 Nov, credited on 3 Nov; sold on 5 Nov; read the card", "LAST PAYOUT 5 Nov with the proceeds", "the payout of 12 Nov"],
+   ["PG-47", "Read part 3 of the report", "approved on 2027-01-02", "wait for the yes of the Developer"],
+   ["PG-48", "Read FEAT-113 in the list of features", "createPayment", "updatePayment"],
+   ["PG-49", "A bond with 0 percent: save the whole principal as Principal only; the bond is Matured; save another bond of this company to the Watchlist", "201, as for a bond with a maturity", "409, A bond of this company is in the Portfolio"]
   ]},
   {"text": "Environment of all but PG-16 and PG-18: the tests of the engine or of the app on a Linux computer, contract 0.10.0 as a working version, database version 8. The build of a fault is the commit before the one that repaired it. No release holds one of these faults, so there is no digest of a build."},
   {"heading": "3. The numbers", "level": 2},
   {"columns": ["What", "Number"], "rows": [
-   ["Faults found", "40"],
-   ["Critical / Major / Minor / Cosmetic", "0 / 9 / 27 / 4"],
-   ["Cause: code / contract gap / test gap / record / environment or website", "32 / 3 / 2 / 3 / 0"],
-   ["Closed / open", "39 / 1"],
+   ["Faults found", "49"],
+   ["Critical / Major / Minor / Cosmetic", "0 / 12 / 32 / 5"],
+   ["Cause: code / contract gap / test gap / record / environment or website", "38 / 3 / 3 / 5 / 0"],
+   ["Closed / open", "47 / 2"],
    ["Found after a release", "0, because nothing of it is released"],
-   ["Time to repair", "not written down for each fault; every repair but those of PG-19 and PG-22 was pushed between 06:11 and 16:38 UTC on 2027-01-01, so none of them took longer than 10 hours and 41 minutes after the first code; PG-19 was repaired on 2027-01-01 at 21:25 UTC and PG-22 on 2027-01-01 at 23:12 UTC; PG-21 and PG-23 to PG-40 were repaired on 2027-01-02"]
+   ["Time to repair", "not written down for each fault; every repair but those of PG-19 and PG-22 was pushed between 06:11 and 16:38 UTC on 2027-01-01, so none of them took longer than 10 hours and 41 minutes after the first code; PG-19 was repaired on 2027-01-01 at 21:25 UTC and PG-22 on 2027-01-01 at 23:12 UTC; PG-21 and PG-23 to PG-48 were repaired on 2027-01-02"]
   ]},
-  {"text": "Target date of PG-20: none yet; the import stays as it is for now, and the lead decides when it changes. PG-21 is closed: the mask of the engine tries an address only where a name begins and finds one of any length. PG-22 is closed, and the limit of 2 seconds in the test of PG-19 stays as it was. Hiding the private values of a message (maskMessage) took on one Linux computer 455 ms for 200,000 letters and 915 ms for 400,000 before, and takes 12 ms and 26 ms now."}
+  {"text": "Target date of PG-20: none yet; the import stays as it is for now, and the lead decides when it changes. Target date of PG-49: none yet; its repair changes a view of the database, so the lead decides. PG-41 to PG-43 were proved with 20,000 made bonds beside the engine, whose sums a second program worked out: 187,175 checks of a type and an amount, 6,958 bonds of the old app, 4,430 without interest, 0 wrong; without one of the three rules 203, 398 and 121 of 4,000 were wrong. PG-21 is closed: the mask of the engine tries an address only where a name begins and finds one of any length. PG-22 is closed, and the limit of 2 seconds in the test of PG-19 stays as it was. Hiding the private values of a message (maskMessage) took on one Linux computer 455 ms for 200,000 letters and 915 ms for 400,000 before, and takes 12 ms and 26 ms now."}
  ]
 }

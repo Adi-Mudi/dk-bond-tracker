@@ -4102,6 +4102,18 @@ abstract class AppLocalizations {
   /// **'Cycle {number} · Scheduled Gross {gross} · Expected Net {net}'**
   String portfolioCycleAmounts(int number, String gross, String net);
 
+  /// Portfolio. Payment sheet of a payout that is Due: the bold begin of the hint
+  ///
+  /// In en, this message translates to:
+  /// **'No money this month?'**
+  String get portfolioEarlyHintTitle;
+
+  /// Portfolio. Payment sheet of a payout that is Due: behind portfolioEarlyHintTitle
+  ///
+  /// In en, this message translates to:
+  /// **'It may have come early. Check last month in your bank, and enter that day as Credit Date.'**
+  String get portfolioEarlyHint;
+
   /// Portfolio. Payment sheet, early exit
   ///
   /// In en, this message translates to:
