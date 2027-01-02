@@ -166,6 +166,26 @@ def test_FEAT237_XC16_TC115_an_earlier_call_day_of_a_later_website_waits_behind_
         assert (found.given_by[fact], found.said_on[fact]) == (FIRST, first)
 
 
+def test_FEAT237_XC16_TC115_a_saved_call_day_that_has_passed_holds_no_place(phone):
+    """Then the coming day of a later website shows in the same Fetch, also when the first website says the old day again."""
+    passed, coming = (d(21),), (d(1, 3, 2028),)
+    for again in ({"indiabondinfo": SILENT}, {"indiabondinfo": says(FIRST, can_end_early=True, call_days=passed)}):
+        phone.run("DELETE FROM source_snapshot")
+        phone.run("DELETE FROM bond_instrument")
+        phone.now = phone.now.replace(day=20)
+        phone.fetch(says(FIRST, can_end_early=True, call_days=passed))
+        phone.now = phone.now.replace(day=22)
+        found = phone.fetch(says(LATER, can_end_early=True, call_days=coming), **again)
+        assert (found.facts.can_end_early, found.facts.call_days, found.given_by["call_days"]) == (True, coming, LATER)
+
+
+def test_FEAT237_XC16_TC115_a_call_day_of_today_has_not_passed(phone):
+    phone.fetch(says(FIRST, can_end_early=True, call_days=(d(21),)))
+    phone.now = phone.now.replace(day=21)
+    found = phone.fetch(says(LATER, can_end_early=True, call_days=(d(1, 3, 2028),)), indiabondinfo=SILENT)
+    assert found.facts.call_days == (d(21),)
+
+
 def test_FEAT237_XC16_TC115_the_details_show_the_older_date_of_the_saved_call_day(engine):
     """No mark on the form: the date in the Details is enough (decided on 2027-01-02)."""
     engine.fetch(whole_bond(FIRST, rated("AA", "care", d(1)), can_end_early=True, call_days=(d(1, 6, 2029),)))
@@ -217,6 +237,40 @@ def test_FEAT237_XC16_TC116_a_credit_day_of_another_cycle_alone_fills_nothing(ph
     phone.fetch(says(FIRST, payout_cycle="monthly"))
     found = phone.fetch(says(LATER, payout_cycle="annual", credit_day=15), indiabondinfo=SILENT)
     assert (found.facts.payout_cycle, found.facts.credit_day) == ("monthly", None)
+
+
+@pytest.mark.parametrize(
+    ("same", "other", "shown"),
+    [
+        ({"credit_day": 15}, {"credit_day": 7}, (15, FIRST)),
+        ({}, {}, (None, FIRST)),
+        ({}, {"credit_day": 7}, (None, FIRST)),
+        ({}, {"payout_cycle": "annual", "credit_day": 7}, (None, FIRST)),
+    ],
+    ids=["its own day", "no day", "a day without a cycle", "a day of the same cycle"],
+)
+def test_FEAT237_XC16_TC116_a_new_payment_cycle_brings_its_own_credit_day(phone, same, other, shown):
+    """No old day stays beside a new cycle, and no day of another website is put beside it in that Fetch."""
+    phone.fetch(says(FIRST, payout_cycle="monthly", credit_day=19))
+    found = phone.fetch(says(FIRST, payout_cycle="annual", **same), says(LATER, **other))
+    assert (found.facts.payout_cycle, found.facts.credit_day) == ("annual", shown[0])
+    assert json.loads(phone.rows("SELECT field_sources FROM bond_instrument")[0][0])["credit_day"] == shown[1]
+    assert "credit_day" not in found.older
+    assert ("credit_day", "19", shown[0] and str(shown[0])) in changes(phone)
+
+
+def test_FEAT237_XC16_TC116_a_credit_day_of_an_earlier_website_does_not_stay_beside_a_new_cycle(phone):
+    """The saved day came from a website that names no cycle and is silent today."""
+    phone.fetch(says(FIRST, credit_day=19), says(LATER, payout_cycle="monthly"))
+    found = phone.fetch(says("bondcentral", payout_cycle="annual", credit_day=15), indiabondinfo=SILENT)
+    assert (found.facts.payout_cycle, found.facts.credit_day) == ("annual", 15)
+    assert (found.given_by["credit_day"], found.said_on["credit_day"]) == ("bondcentral", phone.now.date())
+
+
+def test_FEAT237_XC16_TC116_the_same_payment_cycle_keeps_the_saved_credit_day(phone):
+    phone.fetch(says(FIRST, payout_cycle="monthly", credit_day=19))
+    found = phone.fetch(says(FIRST, payout_cycle="monthly"))
+    assert (found.facts.credit_day, found.older) == (19, ("credit_day",))
 
 
 def test_FEAT237_XC16_TC116_no_end_date_and_a_date_are_one_fact(phone):

@@ -114,6 +114,8 @@ def join(
 ) -> Joined:
     """The list shows no story and no change, so with `for_list` only a bond without a rating and without a fact of a
     website gets its story: its past alone says whether a website knows it."""
+    stored = replace(stored, facts=without_passed(stored.facts, today))
+    answers = [without_passed(one, today) for one in answers]
     settled = settle(stored, answers)
     sent = settled.sent
     facts, sources, kept = join_facts(stored, sent, answers, today, settled.confirmed)
@@ -135,6 +137,11 @@ def join(
         answer, unrated=False if ratings else unrated or None, older=tuple(name for name in ON_THE_FORM if name in kept)
     )
     return Joined(facts, sources, unrated, heard, changes, answer, said_on)
+
+
+def without_passed(facts: SourceFacts, today: dt.date) -> SourceFacts:
+    """A call day that has passed is no fact any more: it holds no place against a coming one."""
+    return replace(facts, call_days=coming(facts.call_days, today)) if facts.call_days else facts
 
 
 def days_of(answer: BondFacts, said_on: Mapping[str, dt.date], ratings: Sequence[Sentence]) -> dict[str, dt.date]:
@@ -235,6 +242,13 @@ def settle(stored: Stored, answers: Sequence[SourceFacts]) -> Settled:
         held = {name for name in sent.given_by if is_held(stored, name, sent, answers)} | {"payout_cycle"}
     confirmed = {name for name in held if any(same(stored.facts, one, name) for one in answers)}
     given = {name: code for name, code in sent.given_by.items() if name not in held}
+    if stored.facts.payout_cycle and given.get("payout_cycle") and sent.facts.payout_cycle != stored.facts.payout_cycle:
+        code = given[
+            "payout_cycle"
+        ]  # a new cycle brings its own credit day or none: never an old one, or one of others
+        day = next(one.credit_day for one in answers if one.source == code)
+        given["credit_day"] = code
+        sent = replace(sent, facts=replace(sent.facts, credit_day=day))
     return Settled(replace(sent, given_by=given), frozenset(confirmed))
 
 
