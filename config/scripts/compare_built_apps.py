@@ -7,7 +7,9 @@ their names. Only these differences are allowed, and each one is looked at itsel
              is the one of the real app with the id of the TEST app
   name       the name under the icon; the version of the TEST app ends with "-test"
   icon       the TEST app has the mark, and its icon is made of the sign and the mark; the real icon is made of the sign and its
-             one-colour form, which nothing uses in the TEST app. Each of these files holds only the words of its source
+             one-colour form, which nothing uses in the TEST app. Each of these files holds only the words of its source:
+             five letters or more in a row, also with zero bytes between them. Not seen: another number, for example a
+             colour of the mark; shorter words; a text that is packed, or made only of words of the source
   numbers    Android's tools number the resources, and the mark moves the numbers after it: another number is allowed only
              where the same resource stands behind it in both apps
   sums       the start and the hints of a .dex file hold its sum: everything else in the hints is the same
@@ -38,6 +40,7 @@ ICON_SOURCES = (("real app", SOURCES / "main" / SHAPE), ("TEST app", SOURCES / "
 MARK_SOURCE = SOURCES / "trial/res/drawable/ic_launcher_mark_test.xml"
 # the parts of such a file: words, numbers, a namespace, an element, each with its start and end
 PARTS_OF_XML = {0x0001, 0x0180, 0x0100, 0x0101, 0x0102, 0x0103}
+PARTS_OF_PICTURE = {"IDAT", "IEND"}
 EMPTY = 128  # Android's tool puts a file of at most 104 bytes in the place of a picture that nothing uses
 STRINGS, IDS, START, TABLE, PACKAGE, TYPE, SPEC = 0x0001, 0x0180, 0x0102, 0x0002, 0x0200, 0x0201, 0x0202
 UTF8 = 0x100
@@ -242,23 +245,31 @@ def what_differs(mine, yours, real=None, test=None):
     return "; ".join([size, *told])
 
 
+def words_in(data, known):
+    """The words in these bytes that are not known, also those with zero bytes between their letters, as in UTF-16."""
+    for one in sorted(known, key=len, reverse=True):
+        data = data.replace(one.encode(), b"\1")
+    return {one.decode() for one in WORD.findall(data) + WORD.findall(data.replace(b"\0", b""))}
+
+
 def not_from(source, data):
     """None when this binary XML file holds the elements and only the words of its source, and nothing stands behind it."""
     text = re.sub(r"<!--.*?-->|<\?.*?\?>", "", source.read_text(encoding="utf-8"), flags=re.DOTALL)
     elements = re.findall(r"<([\w-]+)", text)
     words = {*elements, *re.findall(r"([\w-]+)=", text), *re.findall(r'"([^"]*)"', text)}
     try:
-        if len(data) < 8 or struct.unpack_from("<I", data, 4)[0] != len(data):
+        if struct.unpack_from("<I", data, 4)[0] != len(data):
             return "something stands behind it, or it is no drawing"
         pieces = list(chunks_in(data, struct.unpack_from("<H", data, 2)[0], len(data), source.name))
         found = [name for name, _ in elements_in(data)]
         more = {text for kind, _, piece in pieces if kind == STRINGS for text in strings_of(piece)} - words
     except (ValueError, IndexError, struct.error):
         return "it is no drawing"
-    rest = data
-    for one in sorted(words, key=len, reverse=True):
-        rest = rest.replace(one.encode(), b"\0")
-    more |= {one.decode() for one in WORD.findall(rest)}
+    places = (
+        36,
+        36 + 4 * struct.unpack_from("<I", data, 16)[0],
+    )  # where each word starts: small numbers, which look like one
+    more |= words_in(data[: places[0]] + data[places[1] :], words)
     if more:
         return f"it also holds {', '.join(repr(one[:120]) for one in sorted(more)[:20])}"
     if found != elements or {kind for kind, _, _ in pieces} - PARTS_OF_XML:
@@ -275,7 +286,7 @@ def without_sums(files, hints):
             opened = zlib.decompressobj()
             inside = opened.decompress(hints[at:])
             if opened.eof:  # the eight bytes before it are its two lengths; what stands behind it counts too
-                text = hints[: max(at - 8, 0)] + inside + opened.unused_data
+                text = hints[: at - 8] + inside + opened.unused_data
                 break
         except zlib.error:
             continue
@@ -342,8 +353,8 @@ def resource_differences(real, test, mine, yours):
             unused = True  # nothing uses it in the TEST app
             if values[0] is None:
                 bad.append(f"{name} has more files than in the real app")
-            elif words := set(WORD.findall(contents[1] or b"")) - {b"IDATx"}:  # a picture has this one
-                bad.append(f"the file of {name} that nothing uses holds words: {min(words).decode()!r}")
+            elif words := words_in(contents[1] or b"", PARTS_OF_PICTURE):
+                bad.append(f"the file of {name} that nothing uses holds words: {min(words)!r}")
             continue
         if name == ONE_COLOUR and device == "flags" and values[1] is None:
             continue
