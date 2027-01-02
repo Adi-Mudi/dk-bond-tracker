@@ -4,14 +4,19 @@ import 'package:app/features/portfolio/domain/usecases/payment_parts.dart';
 import 'package:app/features/portfolio/domain/usecases/typed_amount.dart';
 import 'package:app/features/portfolio/presentation/state/portfolio_data.dart';
 
-/// What the owner typed for one month. It stays while the app runs, also when
-/// the sheet is closed.
+/// The button that opened the form of a month that is not Due; a Due month opens
+/// as a payment.
+enum PaymentStart { payment, exit }
+
+/// What the owner typed for one month. After the cross or Back it stays while
+/// the app runs, and comes back only with the same [start]; Cancel drops it.
+/// Which page is open belongs to the sheet, never to this.
 class PaymentDraft {
   const PaymentDraft({
     required this.type,
     this.tds = true,
     this.isOwnChoice = false,
-    this.isHere = false,
+    this.start = PaymentStart.payment,
     this.amount = '',
     this.creditedOn,
     this.remark,
@@ -24,11 +29,37 @@ class PaymentDraft {
   });
 
   factory PaymentDraft.of(PaymentMonth month) => PaymentDraft(
-    type: month.isLast && !month.isEndedElsewhere
-        ? PaymentType.maturity
-        : PaymentType.netInterest,
+    type: _firstType(month),
     creditedOn: month.isDue ? month.planned?.day : null,
   );
+
+  /// The form that [start] opens: with the values of [kept] when they were typed
+  /// after the same choice, else empty.
+  factory PaymentDraft.opened(
+    PaymentStart start,
+    PaymentMonth month,
+    PaymentDraft? kept,
+  ) {
+    final own = kept != null && kept.start == start ? kept : null;
+    final isExit = start == PaymentStart.exit;
+    if (own == null) {
+      final empty = PaymentDraft.of(month);
+      return isExit
+          ? empty.copyWith(start: start).withType(PaymentType.earlyExit)
+          : empty;
+    }
+    if (own.isExit == isExit) return own;
+    return isExit
+        ? own.withType(PaymentType.earlyExit)
+        : own
+              .copyWith(type: _firstType(month), tds: true, isOwnChoice: false)
+              .withAmount(own.amount, month);
+  }
+
+  static PaymentType _firstType(PaymentMonth month) =>
+      month.isLast && !month.isEndedElsewhere
+      ? PaymentType.maturity
+      : PaymentType.netInterest;
 
   final PaymentType type;
   final bool tds;
@@ -36,8 +67,7 @@ class PaymentDraft {
   /// The owner chose the type; the amount does not change it any more.
   final bool isOwnChoice;
 
-  /// The payment came before its day.
-  final bool isHere;
+  final PaymentStart start;
   final String amount;
   final DateTime? creditedOn;
   final Remark? remark;
@@ -53,11 +83,18 @@ class PaymentDraft {
   bool get isExit => type == PaymentType.earlyExit;
   int? get amountMinor => readAmount(amount).minor;
 
+  /// False: the first page of [month] is shown, as after an exit that was
+  /// changed back to a payment.
+  bool isFormOf(PaymentMonth month) =>
+      month.isDue ||
+      isExit ||
+      (start == PaymentStart.payment && month.planned != null);
+
   PaymentDraft copyWith({
     PaymentType? type,
     bool? tds,
     bool? isOwnChoice,
-    bool? isHere,
+    PaymentStart? start,
     String? amount,
     DateTime? creditedOn,
     Remark? remark,
@@ -71,7 +108,7 @@ class PaymentDraft {
     type: type ?? this.type,
     tds: tds ?? this.tds,
     isOwnChoice: isOwnChoice ?? this.isOwnChoice,
-    isHere: isHere ?? this.isHere,
+    start: start ?? this.start,
     amount: amount ?? this.amount,
     creditedOn: creditedOn ?? this.creditedOn,
     remark: remark ?? this.remark,

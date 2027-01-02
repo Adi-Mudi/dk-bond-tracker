@@ -23,8 +23,9 @@ class PurchaseCard extends StatelessWidget {
 
   static const _longestBroker = 60;
 
-  /// The first day that the engine takes.
-  static final _firstDay = DateTime(1990);
+  /// The calendar also takes a day that is too early: then the box says from
+  /// which day on.
+  static final _firstDay = DateTime(1900);
 
   final MoveDraft draft;
   final DateTime today;

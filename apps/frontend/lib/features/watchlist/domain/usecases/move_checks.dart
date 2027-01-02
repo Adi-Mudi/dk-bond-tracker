@@ -1,16 +1,21 @@
 import 'package:app/core/utils/commas.dart';
 import 'package:app/features/watchlist/domain/usecases/typed_number.dart';
 
-enum DaySlip { inFuture, afterEnd }
+enum DaySlip { inFuture, tooEarly, afterEnd }
 
-/// A purchase is made up to [today] and before the [end] of the bond, also of
-/// one that ended already.
+/// The first day that the engine takes.
+final firstPurchaseDay = DateTime.utc(1990);
+
+/// A purchase is made from [firstPurchaseDay] up to [today] and before the
+/// [end] of the bond, also of one that ended already.
 DaySlip? purchaseDaySlip(
   DateTime day, {
   required DateTime today,
   required DateTime? end,
 }) => day.isAfter(today)
     ? DaySlip.inFuture
+    : day.isBefore(firstPurchaseDay)
+    ? DaySlip.tooEarly
     : end != null && !day.isBefore(end)
     ? DaySlip.afterEnd
     : null;

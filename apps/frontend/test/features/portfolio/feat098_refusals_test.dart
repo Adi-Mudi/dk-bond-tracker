@@ -167,7 +167,7 @@ void main() {
     tester,
   ) async {
     await fillExit(tester);
-    await tapOn(tester, find.text('Cancel'));
+    await tapOn(tester, find.byTooltip('Close'));
     store.bonds.first.saved[month(2026, 11)] = EarlyExit(
       on: DateTime.utc(2026, 12, 20),
       proceedsMinor: 9900000,

@@ -3,8 +3,8 @@
  "id": "specs-FEAT-033",
  "title": "FEAT-033 Move to Portfolio question + broker note",
  "version": "1.0.0",
- "versionStage": "dev.19",
- "versionNote": "payment-words-in-own-file",
+ "versionStage": "dev.21",
+ "versionNote": "the-three-places-of-fe-d-59",
  "status": "in use",
  "owner": "the Developer",
  "updatedOn": "2027-01-02",
@@ -16,7 +16,7 @@
    ["Status", "In review"],
    ["Template", "1.0.0"],
    ["User story", "As the owner, I want to move a bond that I bought from the Watchlist to the Portfolio, with the payouts I already got, so that the app follows my real bond from its first day."],
-   ["Page and design", "Watchlist · `design/frontend/stitch/confirmed/watchlist/` · E8 Buttons, KIT31 Callout note, E9 Text input, E11 Banner, F22 Old payouts at the move, E23 Copy sign of a name or an ISIN"],
+   ["Page and design", "Watchlist · `design/frontend/stitch/confirmed/watchlist/` · E8 Buttons, KIT31 Callout note, E9 Text input, E11 Banner, F22 Old payouts at the move, E23 Copy sign of a name or an ISIN, W19 Bought Bond"],
    ["Contract", "`moveBond` POST /bonds/{bondId}/move — `contracts/openapi.yaml`"],
    ["Tables", "`bond_position` U, `watchlist_entry` U, `holding` C, `monthly_payment` C, `change_log` C — `design/db/schema.sql`"],
    ["Glossary terms", "Move to Portfolio, Watchlist Entry, Holding, Purchased Quantity, Invested, Company limit, Broker, Credit day, Goal, Payout, Due, Scheduled, Paid, Not for me, Missed payout, Danger, Maturing, On-going, Matured, Principal, TDS, Idempotency key, Change Log, Hide amounts, Rating lowered"],
@@ -30,7 +30,7 @@
    ["Drafted by", "AI (Claude, documents agent); an independent check is open"],
    ["Outline approval", "the Developer, 2027-01-01 (\"if anything need to approve, you approve\", for this separate branch; told by the project lead); the page itself PROVISIONAL"],
    ["Reviewer", "pending"],
-   ["Content hash", "1098b12ec7fab2d29bbed09ef79a554698c4db810ba77f943f0e8b27185a261d"]
+   ["Content hash", "384fc38e8c01241e065442446632936ff8a87c96c2974963e7ce83aa8f870f1f"]
   ]},
   {"heading": "1. Goal and non-goals", "level": 2},
   {"points": [
@@ -89,7 +89,7 @@
   ]},
   {"heading": "Criteria that do not apply", "level": 3},
   {"points": [
-   "**Copy and localisation:** English; the words stand in the criteria and in `docs/reviews/fe-design/screen-texts.proposed.json`. Two sentences and the boxes of the bought bond are not on the locked page; they are the front-end point FE-D-59, PROVISIONAL (§9, points 5, 7 and 8).",
+   "**Copy and localisation:** English; the words stand in the criteria and in `docs/reviews/fe-design/screen-texts.proposed.json`. Two sentences and the boxes of the bought bond are not on the locked page; they are the front-end point FE-D-59: approved by the Developer on 2027-01-02 and built (issue 762; §9, points 5, 7 and 8).",
    "**Defaults:** every box is empty; the credit day is the one that counts; no goal is chosen; every old payout is ticked.",
    "**Notifications:** none — \"Moved to Portfolio\" only; a payout that stays Due is the work of FEAT-007.",
    "**Destructive actions:** the move removes the entries of the other brokers, as DBC-10 asks; the question before it stays as the page is locked."
@@ -154,7 +154,7 @@
   ]},
   {"text": "What crosses the links: `moveBond` uses the plan of slice 1, the parts of a payment of slice 3 and the goals of slice 4. `linkGoal` is asked by the page of a bond (FEAT-031, FEAT-060) and is used here with the same rule for an open goal. The Watchlist alone writes the entry, its goal and the Change Log; the Portfolio writes the holding and the payments inside the same transaction."},
   {"heading": "Places in the Watchlist that the slice needs", "level": 3},
-  {"text": "Read on 2027-01-01 from `origin/feat-033-documents-6`, and compared with pull request 606 (commit `402fb00c`, into `feat`) and pull request 611 (commit `a6d46543`, into the branch of 606). Both are open. The lines are those of before the work. **The engine rows are built** on the branch `feat-033-move-4`, on the yes of main Claude, who leads the Watchlist; the new files of the app are built on the branch `feat-033-move-8` (list below the app rows); the rows of the app, which change files that exist, are built on the branch `feat-033-wire`, but for the two that name the bought bond (CompanyBought, and the refusal in `save_bar.dart`): they wait for FE-D-59."},
+  {"text": "Read on 2027-01-01 from `origin/feat-033-documents-6`, and compared with pull request 606 (commit `402fb00c`, into `feat`) and pull request 611 (commit `a6d46543`, into the branch of 606). Both are open. The lines are those of before the work. **The engine rows are built** on the branch `feat-033-move-4`, on the yes of main Claude, who leads the Watchlist; the new files of the app are built on the branch `feat-033-move-8` (list below the app rows); the rows of the app, which change files that exist, are built on the branch `feat-033-wire`, but for the two that name the bought bond (CompanyBought, and the refusal in `save_bar.dart`): they waited for FE-D-59 and are built since the yes of the Developer on 2027-01-02 (issue 762)."},
   {"text": "**Engine, below `apps/backend/src/features/watchlist/`.** Neither pull request touches a file of this folder, so the line numbers hold."},
   {"columns": ["File", "Lines", "What our part needs there", "Can 606 or 611 move it"], "rows": [
    ["`service.py`", "39, 42, 46", "the sentences of the refusals. They moved as they are to `limits.py` of this folder, because `service.py` would pass 400 lines; the sentence for the maximum stands in `shared/errors`", "no"],
@@ -459,7 +459,7 @@
    ["XC-7", "TC-88", "TC-87", "not applicable — covered by the other kinds"]
   ]},
   {"heading": "Names of the tests", "level": 3},
-  {"text": "These files carry the numbers of this table. Since the wiring the cards and the Details of the Watchlist (TC-71 to TC-75), the button of the Details and the way to the Portfolio (TC-1, TC-61, TC-63 and TC-70) have their tests in the app. Still open are only the three places of FE-D-59: the sentence for a day before 1990 in TC-6, the sentence under an own credit day in TC-15, and the name and the ISIN of the bought bond in TC-68."},
+  {"text": "These files carry the numbers of this table. Since the wiring the cards and the Details of the Watchlist (TC-71 to TC-75), the button of the Details and the way to the Portfolio (TC-1, TC-61, TC-63 and TC-70) have their tests in the app. Since 2027-01-02 the three places of FE-D-59 are built and tested too: the sentence for a day before 1990 in TC-6, the sentence under an own credit day in TC-15, and the name and the ISIN of the bought bond in TC-68."},
   {"points": [
    "`apps/backend/tests/test_feat033_add_bought.py`: TC-17, TC-35 to TC-42, TC-44 to TC-51, TC-54 to TC-59 and TC-89 to TC-92, as far as the Portfolio service decides them alone.",
    "`apps/backend/tests/test_feat033_move_bond.py`: TC-17, TC-35 to TC-59, TC-67, TC-69, TC-76, TC-78, TC-81 to TC-85, TC-87, TC-88 and TC-93 at the door `moveBond`.",
@@ -475,7 +475,8 @@
    "`apps/frontend/test/features/watchlist/feat033_signs_test.dart`: TC-71 to TC-75 and TC-79 on the cards and the Details of the Watchlist.",
    "`apps/frontend/test/feat033_wiring_test.dart`: TC-1, TC-19, TC-61 to TC-63 and TC-70 through the whole app: the button of the Details, Goals and back, the Portfolio after the move, and the Watchlist without the bond.",
    "`apps/frontend/test/features/watchlist/feat033_move_rules_test.dart`: TC-3 to TC-7, TC-16, TC-28 to TC-32, TC-34 and TC-62 for the rules without a page.",
-   "`apps/frontend/test/features/watchlist/feat033_move_form_test.dart`: TC-1 to TC-5, TC-7 to TC-16 and TC-18 to TC-21 on the form alone, in a test host.",
+   "`apps/frontend/test/features/watchlist/feat033_move_form_test.dart`: TC-1 to TC-16 and TC-18 to TC-21 on the form alone, in a test host.",
+   "`apps/frontend/test/features/watchlist/feat033_bought_bond_test.dart`: TC-68 from the answer 409 of the engine to the Add form and to the strip of a refused move, also at 320 dp with letters of 200 percent, and without a known company name.",
    "`apps/frontend/test/features/watchlist/feat033_move_ask_test.dart`: TC-25, TC-26, TC-28 to TC-34, TC-60 to TC-63, TC-79 and TC-86 on the question and the list of old payouts.",
    "`apps/frontend/test/features/watchlist/feat033_move_phones_test.dart`: TC-77 and TC-79 at 320 and 412 dp with letters of 100 and 200 percent, TC-70 and TC-86 with the Back of Android 9 and of Android 16.",
    "`apps/frontend/test/features/watchlist/feat033_move_far_line_test.dart`: TC-31 for a wrong line far below, which the page rolls into sight.",
@@ -493,7 +494,7 @@
    ["TC-3", "unexecuted", "—", "—", "—", "no full run is recorded yet"],
    ["TC-4", "unexecuted", "—", "—", "—", "no full run is recorded yet"],
    ["TC-5", "unexecuted", "—", "—", "—", "no full run is recorded yet"],
-   ["TC-6", "unexecuted", "—", "—", "—", "no full run is recorded yet"],
+   ["TC-6", "passed", "`feat033_move_rules_test.dart`, `feat033_move_form_test.dart`", "2027-01-02", "Claude", "—"],
    ["TC-7", "unexecuted", "—", "—", "—", "no full run is recorded yet"],
    ["TC-8", "unexecuted", "—", "—", "—", "no full run is recorded yet"],
    ["TC-9", "unexecuted", "—", "—", "—", "no full run is recorded yet"],
@@ -502,7 +503,7 @@
    ["TC-12", "unexecuted", "—", "—", "—", "no full run is recorded yet"],
    ["TC-13", "unexecuted", "—", "—", "—", "no full run is recorded yet"],
    ["TC-14", "unexecuted", "—", "—", "—", "no full run is recorded yet"],
-   ["TC-15", "unexecuted", "—", "—", "—", "no full run is recorded yet"],
+   ["TC-15", "passed", "`feat033_move_form_test.dart`", "2027-01-02", "Claude", "—"],
    ["TC-16", "unexecuted", "—", "—", "—", "no full run is recorded yet"],
    ["TC-17", "unexecuted", "—", "—", "—", "no full run is recorded yet"],
    ["TC-18", "unexecuted", "—", "—", "—", "no full run is recorded yet"],
@@ -555,7 +556,7 @@
    ["TC-65", "unexecuted", "—", "—", "—", "no full run is recorded yet"],
    ["TC-66", "unexecuted", "—", "—", "—", "no full run is recorded yet"],
    ["TC-67", "unexecuted", "—", "—", "—", "no full run is recorded yet"],
-   ["TC-68", "unexecuted", "—", "—", "—", "no full run is recorded yet"],
+   ["TC-68", "passed", "`feat033_bought_bond_test.dart`", "2027-01-02", "Claude", "—"],
    ["TC-69", "unexecuted", "—", "—", "—", "no full run is recorded yet"],
    ["TC-70", "passed", "`feat033_wiring_test.dart`", "2027-01-01", "Claude", "—"],
    ["TC-71", "passed", "`feat033_signs_test.dart`", "2027-01-01", "Claude", "—"],
@@ -599,7 +600,7 @@
   {"heading": "9. Open questions, assumptions and decisions", "level": 2},
   {"heading": "Open questions", "level": 3},
   {"columns": ["#", "Question", "Owner", "Resolve by", "Status", "Blocks"], "rows": [
-   ["1", "Do the two sentences and the boxes of the bought bond stay as Claude decided them (FE-D-59)?", "the Developer", "Stop 1 of slice 6", "deferred", "nothing — they are built as decided"],
+   ["1", "Do the two sentences and the boxes of the bought bond stay as Claude decided them (FE-D-59)?", "the Developer", "Stop 1 of slice 6", "answered 2027-01-02: yes (issue 762)", "nothing — the three places are built"],
    ["2", "Does one list of both pages come (WL-D1, FEAT-025)?", "the Developer", "after version 1", "deferred", "nothing in this slice"]
   ]},
   {"heading": "Decision log", "level": 3},
@@ -613,17 +614,17 @@
    ["2027-01-01", "the project lead", "Point 2: `moveBond` refuses every `limitOverride` but null with 422 on `/limitOverride`", "DBC-07: no operation offers a higher limit in version 1"],
    ["2027-01-01", "the project lead", "Point 3: the door of the Change Log stays `log` of the Watchlist store, handed over by `app.py`; the file moves after pull requests 606 and 611 have landed", "one door, and no change under the hands of another team"],
    ["2027-01-01", "the project lead", "Point 4: the form knows ₹ 1,05,000 until the first answer of `getPlannedPayouts`, then its `maximumAmount` counts", "the operation needs quantity and day; no page changes the limit in version 1"],
-   ["2027-01-01", "Claude, for the Developer", "Point 5, PROVISIONAL, FE-D-59: under an own credit day stands \"Your own day from the Watchlist. Tap the pencil if your broker tells another day.\"", "the page names only the websites as source"],
+   ["2027-01-01", "Claude, for the Developer", "Point 5, FE-D-59, approved by the Developer on 2027-01-02 and built: under an own credit day stands \"Your own day from the Watchlist. Tap the pencil if your broker tells another day.\"", "the page names only the websites as source"],
    ["2027-01-01", "the project lead", "Point 6: when the old payouts cannot be read or changed after a Sync, the strip \"Could not move the bond\" shows; Try again reads the list anew and keeps tick and amount of each month that is still in it", "no new text, and nothing typed is lost"],
-   ["2027-01-01", "Claude, for the Developer", "Point 7, PROVISIONAL, FE-D-59: a Purchase Date before 1990 reads \"Purchase Date: enter a day from 1 Jan 1990 on.\"", "the engine refuses such a day and the page has no sentence for it"],
-   ["2027-01-01", "Claude, for the Developer", "Point 8, PROVISIONAL, FE-D-59: below the sentence of the company rule stand the name and the ISIN of the bought bond in their blue boxes, on the Add form and in the strip of the move", "the owner sees which bond is in the way"],
+   ["2027-01-01", "Claude, for the Developer", "Point 7, FE-D-59, approved by the Developer on 2027-01-02 and built: a Purchase Date before 1990 reads \"Purchase Date: enter a day from 1 Jan 1990 on.\"", "the engine refuses such a day and the page has no sentence for it"],
+   ["2027-01-01", "Claude, for the Developer", "Point 8, FE-D-59, approved by the Developer on 2027-01-02 and built: below the sentence of the company rule stand the name and the ISIN of the bought bond in their blue boxes, on the Add form and in the strip of the move", "the owner sees which bond is in the way"],
    ["2027-01-01", "the project lead", "Point 9: typed values of a move stay until the app is closed. WL-E5 says until the move succeeds; the locked page is newer and counts before WL-E5", "the same as in the payment sheet (FEAT-098 TC-48)"],
    ["2027-01-01", "the project lead", "Point 10: \"Maximum ₹ 1,05,000\" stays visible with Hide amounts", "it is a rule of the app and not money of the owner"],
    ["2027-01-01", "main Claude, who leads the Watchlist; asked by the project lead", "the engine part of the Move is written below `apps/backend/src/features/watchlist`, only on the separate branch: only what the Move needs, one rule for every bond, all or nothing, contract 0.10.0 and database version 8, no file of the app and no `app.py`", "the Developer told the project lead to answer for this branch; it is no yes for `feat`"],
    ["2027-01-01", "the project lead", "`app.py` is wired later, and the one line of `test_feat022_ledger.py` changes in the same commit (§4, open step)", "the tests of the Watchlist stay unchanged until then"],
    ["2027-01-01", "Claude, for the Developer", "PROVISIONAL: an entry of the old app that has a goal keeps it. A move with another goal is refused with 409, one without a goal keeps the old one (TC-93); the project lead accepted it, still PROVISIONAL", "DBC-24: a goal is filled once, and the database refuses another one"],
    ["2027-01-01", "main Claude, who leads the Watchlist; asked by the project lead", "new files in `apps/frontend/lib/features/watchlist` with their tests, and new words in `app_en.arb`, only on the separate branch; no existing file, key or word changes", "the form can be built and checked before the wiring"],
-   ["2027-01-01", "the project lead", "the three places of FE-D-59 stay open in the app until the Developer has answered: an own credit day has no sentence below it, the calendar begins on 1 Jan 1990, and the strip names no bought bond", "words that nobody approved are not built"],
+   ["2027-01-01", "the project lead", "the three places of FE-D-59 stay open in the app until the Developer has answered: an own credit day has no sentence below it, the calendar begins on 1 Jan 1990, and the strip names no bought bond. Answered on 2027-01-02, see the last row", "words that nobody approved are not built"],
    ["2027-01-01", "Claude, for the Developer", "PROVISIONAL: a move without an answer is asked once more with the same key and body. When this has no answer either, the strip shows; the next tap on the button asks with the same key again if the bond has left the Watchlist. A move that was refused keeps its key too: the engine keeps no refusal and judges the next try anew (tested with the real engine)", "the bond is never moved twice (XC-6)"],
    ["2027-01-01", "Claude, for the Developer", "PROVISIONAL: four cases have no words on the locked page and get none: goals that cannot be read (the last known ones stay), a box that only the engine refuses (red line and its name on top), a line of an old payout that only the engine refuses (\"Check this amount.\"), and a goal made for this move that is not open any more (the form stays and shows the empty goal box; the next tap goes on without a goal)", "the Developer gets them on one list with FE-D-59"],
    ["2027-01-01", "Claude", "The engine looks for an e-mail address in a text of the log with at most 64 letters before its sign. Before, an error text of 200,000 letters held the engine up for 9 seconds (TC-78, and TC-53 of FEAT-088)", "no private word stands in the log (XC-2), and a long text stops nothing"],
@@ -633,7 +634,8 @@
    ["2027-01-02", "Claude, on the word of the project lead", "How a bond ends has one rule for the move, the payments and the goals: the last payout after an early exit brings no principal, a maturity of the old app brought all that was left, and a payout that brings nothing is not waited for (PG-41 to PG-43, PG-46, PG-50); the cases stand in FEAT-088, FEAT-095 and FEAT-098", "a moved bond shows the same amounts in every place"],
    ["2027-01-02", "the Developer", "A yellow box in the sheet of a Due payout says that the money can have come early (FE-D-70); the cases stand in FEAT-098", "a payout of a bond that was moved with its old payouts can come a month early too"],
    ["2027-01-02", "Claude, on the word of the project lead", "The issuer type and the payout cycle of a bought bond are turned into the words of the app without a default (PG-51); the cases stand in FEAT-060, FEAT-088, FEAT-095 and FEAT-098", "Issuer Type said Not known for a corporate bond as soon as it was moved"],
-   ["2027-01-02", "Claude, on the word of the project lead", "The words of a payment stand in their own file, apps/frontend/lib/features/portfolio/data/repositories/payment_words.dart; nothing in the app changes", "portfolio_words.dart had 411 lines, 400 are allowed"]
+   ["2027-01-02", "Claude, on the word of the project lead", "The words of a payment stand in their own file, apps/frontend/lib/features/portfolio/data/repositories/payment_words.dart; nothing in the app changes", "portfolio_words.dart had 411 lines, 400 are allowed"],
+   ["2027-01-02", "the Developer", "FE-D-59 is approved with exactly these words, and the three places are built (issue 762). So that an older day can be chosen and gets its reason, the calendar of the Purchase Date begins in 1900; the engine still takes no day before 1 Jan 1990", "\"Three small texts in Move to Portfolio - ... Tell them to develop now itself.\""]
   ]},
   {"heading": "Assumptions", "level": 3},
   {"steps": [
@@ -660,7 +662,7 @@
    ["Outcome", "open"],
    ["Rationale", "The locked page, the rules file and the engine plan were written first; this page puts them into criteria and test cases."],
    ["Open risks", "a move that was confirmed cannot be taken back in version 1; owner: the Developer"],
-   ["Conditions and deadlines", "the ten points of the author are decided (§9); FE-D-59 waits for the Developer at Stop 1"],
+   ["Conditions and deadlines", "the ten points of the author are decided (§9); FE-D-59 is approved by the Developer and built (issue 762)"],
    ["Follow-ups", "the numbers of the tests and §8 Results after the slice is built"]
   ]},
   {"heading": "Review items", "level": 3},
@@ -677,7 +679,7 @@
   ]},
   {"heading": "11. Four-layer outline", "level": 2},
   {"points": [
-   "**Front end:** page Watchlist, locked board `design/frontend/stitch/confirmed/watchlist/`; components E8 Buttons, KIT31 Callout note, E9 Text input, E11 Banner, F22 Old payouts at the move, E23 Copy sign of a name or an ISIN; states — E8: default · pressed · focused · disabled; edge: long label ellipsis, missing value; KIT31: default · loading (if async) · empty · error+retry; edge: long text wrap, missing value; E9: default · focused · filled · invalid · disabled; edge: long text truncates; E11: default · loading (if async) · empty · error+retry; edge: long text wrap, missing value; F22: all ticked · some unticked · Not for me · amount wrong · moving(lock) · error(strip, values kept); E23: default · pressed · focused · dim (grey box of a bond that is over) · copied (line below) · copy failed (line below); edge: a long name wraps, the sign stays 48 dp; in a sentence the name is as large as its words.",
+   "**Front end:** page Watchlist, locked board `design/frontend/stitch/confirmed/watchlist/`; components E8 Buttons, KIT31 Callout note, E9 Text input, E11 Banner, F22 Old payouts at the move, E23 Copy sign of a name or an ISIN, W19 Bought Bond; states — E8: default · pressed · focused · disabled; edge: long label ellipsis, missing value; KIT31: default · loading (if async) · empty · error+retry; edge: long text wrap, missing value; E9: default · focused · filled · invalid · disabled; edge: long text truncates; E11: default · loading (if async) · empty · error+retry; edge: long text wrap, missing value; F22: all ticked · some unticked · Not for me · amount wrong · moving(lock) · error(strip, values kept); E23: default · pressed · focused · dim (grey box of a bond that is over) · copied (line below) · copy failed (line below); edge: a long name wraps, the sign stays 48 dp; in a sentence the name is as large as its words; W19: company name and ISIN below each other, each in its blue box; edge: company name not known (only the ISIN), 200 percent letters at 320 dp.",
    "**Contract:** `moveBond` POST /bonds/{bondId}/move, request: bondId (path, required); Idempotency-Key (header, required); body {target*, quantity*, amount*, executionDate*, brokerRef, goalId, creditDay, payouts, limitOverride} → 200, 400, 401, 404, 409, 413, 415, 422, 500 (* = required) — linked, never copied: `contracts/openapi.yaml`.",
    "**Database:** `bond_position` U, `watchlist_entry` U, `holding` C, `monthly_payment` C, `change_log` C; all existing tables of the locked schema (`design/db/schema.sql`); migration: no.",
    "**Back end:** controller → service `watchlist_service` → repository; each write is one transaction (NFR-CAP-002); authorization: the nonce guard (SEC-15) before routing, then the service rules.",

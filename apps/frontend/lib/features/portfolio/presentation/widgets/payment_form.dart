@@ -33,6 +33,7 @@ class PaymentForm extends ReadingStatefulWidget {
     this.draft, {
     required this.money,
     required this.onChanged,
+    required this.onCancel,
     required this.onTop,
     super.key,
   });
@@ -41,6 +42,9 @@ class PaymentForm extends ReadingStatefulWidget {
   final PaymentDraft draft;
   final Money money;
   final ValueChanged<PaymentDraft> onChanged;
+
+  /// Closes the sheet and drops what was typed.
+  final VoidCallback onCancel;
 
   /// Shows the begin of the sheet.
   final VoidCallback onTop;
@@ -290,7 +294,7 @@ class _PaymentFormState extends ReadingState<PaymentForm> {
           _nothingInBank(),
         ],
         const SizedBox(height: AppSpace.s),
-        LinkButton(_words.cancel, onTap: () => closeWindow(context)),
+        LinkButton(_words.cancel, onTap: widget.onCancel),
       ],
     );
   }

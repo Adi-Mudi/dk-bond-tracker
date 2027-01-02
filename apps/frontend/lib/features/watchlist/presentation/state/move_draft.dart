@@ -21,6 +21,7 @@ enum BoxSlip {
   amountTooManyDecimals,
   amountAboveMaximum,
   dayInFuture,
+  dayTooEarly,
   bondEnded,
   creditDay,
 
@@ -223,6 +224,7 @@ class MoveDraft extends ChangeNotifier {
           end: facts.maturityDate,
         )) {
           DaySlip.inFuture => BoxSlip.dayInFuture,
+          DaySlip.tooEarly => BoxSlip.dayTooEarly,
           DaySlip.afterEnd => BoxSlip.bondEnded,
           null => null,
         },
