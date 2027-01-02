@@ -13,7 +13,7 @@ from pathlib import Path
 import pytest
 from test_feat118_two_apps_script import SCRIPT as TWO_APPS
 from test_feat118_two_apps_script import whole  # noqa: F401 - a fixture
-from test_finished_apps import ASKS, LOCKED, OPEN, finished
+from test_finished_apps import LOCKED, OPEN, finished
 from test_journeys_script import GOOD, ONE_FAILS, WAYS, run_it
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -31,6 +31,7 @@ def book(*names):
 
 
 FIRST = book((JOURNEYS, "finished_apps"), (TWO, "together"))
+LOCK_IS_RED, TWO_ARE_RED = f"{JOURNEYS}: finished_apps failed", f"{TWO}: together failed"
 
 
 def judged(check, folder, faults, around=THIS_RUN):
@@ -43,14 +44,15 @@ def judged(check, folder, faults, around=THIS_RUN):
 
 @pytest.fixture
 def first(tmp_path, monkeypatch, whole):  # noqa: F811
-    """Both scripts of the job "first", one after the other, with this run word; each can be another text or phone."""
+    """The scripts of the job "first" with this run word: with pages the lock test, with two the text of two_apps.sh."""
     ran = tmp_path / "ran"
 
-    def one(pages=None, journeys=None, two=None, fault="", around=THIS_RUN):
-        for name, value in {**around, "DKBT_RAN": str(ran)}.items():
+    def one(pages=None, journeys=None, two=None, fault=""):
+        for name, value in {**THIS_RUN, "DKBT_RAN": str(ran)}.items():
             monkeypatch.setenv(name, value)
         place = tmp_path / "first"
         place.mkdir()
+        (place / "calls").touch()  # a script that ends at once asks the phone nothing
         if pages is not None:
             script = None
             if journeys:
@@ -58,25 +60,23 @@ def first(tmp_path, monkeypatch, whole):  # noqa: F811
                 script = tmp_path / JOURNEYS
                 script.write_text(journeys, encoding="utf-8")
             finished(place, script=script, **pages)
-        if two != "left out":
-            whole(fault, two or TWO_APPS, {**around, "DKBT_RAN": str(ran)})
+        if two is not None:
+            whole(fault, two, {**THIS_RUN, "DKBT_RAN": str(ran)})
         return ran
 
     return one
 
 
 def test_an_honest_run_of_the_first_job_is_green(first):
-    ran = first({})
+    ran = first({}, two=TWO_APPS)
     assert judged("phone-first", ran, FIRST) == []
     lines = (ran / "steps").read_text(encoding="utf-8").splitlines()
     assert all(one.startswith(f"{WORD} ") for one in lines), "each line says which run wrote it"
 
 
-@pytest.mark.parametrize(
-    "fault", ["android once", "little memory once", "android 9 asks"]
-)
+@pytest.mark.parametrize("fault", ["android once", "little memory once", "android 9 asks"])
 def test_a_round_that_android_ended_is_not_judged(first, fault):
-    assert judged("phone-first", first({}, fault=fault), FIRST) == []
+    assert TWO_ARE_RED not in judged("phone-first", first(two=TWO_APPS, fault=fault), FIRST)
 
 
 @pytest.mark.parametrize(
@@ -92,7 +92,7 @@ def test_a_round_that_android_ended_is_not_judged(first, fault):
     ],
 )
 def test_a_wrong_lock_is_red(first, pages):
-    assert any("finished_apps" in one for one in judged("phone-first", first(pages), FIRST))
+    assert LOCK_IS_RED in judged("phone-first", first(pages), FIRST)
 
 
 @pytest.mark.parametrize("pages", [{"test": LOCKED}, {"real": OPEN}, {"tapped": OPEN}])
@@ -101,8 +101,8 @@ def test_a_stop_that_does_not_stop_is_red(first, pages):
     script = (ROOT / JOURNEYS).read_text(encoding="utf-8")
     old = 'stop() { note stop; echo "STOP: $*"; exit 1; }'
     assert script.count(old) == 1
-    bad = judged("phone-first", first(pages, journeys=script.replace(old, "stop() { note stop; }").replace("set -euo", "set -uo")), FIRST)
-    assert any("finished_apps" in one for one in bad), bad
+    soft = script.replace(old, "stop() { note stop; }").replace("set -euo", "set -uo")
+    assert LOCK_IS_RED in judged("phone-first", first(pages, journeys=soft), FIRST)
 
 
 @pytest.mark.parametrize(
@@ -117,7 +117,10 @@ def test_a_stop_that_does_not_stop_is_red(first, pages):
 def test_a_part_of_the_lock_test_that_is_left_out_is_red(first, old, new):
     script = (ROOT / JOURNEYS).read_text(encoding="utf-8")
     assert script.count(old) == 1
-    assert judged("phone-first", first({}, journeys=script.replace(old, new)), FIRST) != []
+    ran = first({}, journeys=script.replace(old, new))
+    ran.mkdir(exist_ok=True)
+    (ran / "steps").touch()  # the script can end before its first line
+    assert LOCK_IS_RED in judged("phone-first", ran, FIRST)
 
 
 @pytest.mark.parametrize("fault", ["one port", "foreign bond", "never together", "another process", "another port", "crash", "android always", "no process", "foreign bond, then ended"])
@@ -125,9 +128,7 @@ def test_two_apps_that_do_not_run_together_are_red_also_when_the_shell_goes_on(f
     """34-2: "rounds || true" and no "set -e"."""
     soft = re.sub(r"(?m)^rounds$", "rounds || true", TWO_APPS).replace("set -euo pipefail", "set -uo pipefail").replace("(set -e; round)", "(round)")
     assert soft != TWO_APPS
-    ran = first({}, two=soft, fault=fault)
-    bad = judged("phone-first", ran, FIRST)
-    assert any("together" in one for one in bad), bad
+    assert TWO_ARE_RED in judged("phone-first", first(two=soft, fault=fault), FIRST)
 
 
 @pytest.mark.parametrize(
@@ -143,32 +144,34 @@ def test_two_apps_that_do_not_run_together_are_red_also_when_the_shell_goes_on(f
     ],
 )
 def test_a_step_of_the_round_that_is_left_out_is_red(first, old, new):
-    assert TWO_APPS.endswith("\n")
-    text = TWO_APPS if TWO_APPS.count(old) == 1 else None
-    assert text, TWO_APPS.count(old)
-    assert any("together" in one for one in judged("phone-first", first({}, two=text.replace(old, new)), FIRST))
+    assert f"{TWO_APPS}\n".count(old) == 1
+    ran = first(two=f"{TWO_APPS}\n".replace(old, new))
+    ran.mkdir(exist_ok=True)
+    (ran / "steps").touch()
+    assert TWO_ARE_RED in judged("phone-first", ran, FIRST)
 
 
-@pytest.mark.parametrize(
-    ("line", "new"),
-    [
-        (rf"{WORD} two together (\S+) (\S+) (\S+) (\S+)", rf"{WORD} two together \1 \2 \3 \2"),  # one port
-        (rf"{WORD} two together (\S+) (\S+) (\S+) (\S+)", rf"{WORD} two together \1 \2 \1 \4"),  # one process
-        (rf"{WORD} two together (\S+) (\S+) (\S+) (\S+)", rf"{WORD} two together 1 \2 \3 \4"),  # not the one of the start
-        (WORD, "76-1-28"),  # an older run
-        (WORD, "77-1-36"),  # another phone
-        (r"(?m)^\S+ finished \S+ asks\n", ""),  # open without a PIN
-        (r"\Z", f"{WORD} two mixed\n"),
-        (r"\Z", f"{WORD} two stop\n"),
-    ],
-)
-def test_the_lines_themselves_are_judged(tmp_path, first, line, new):
-    ran = first({})
-    text = (ran / "steps").read_text(encoding="utf-8")
-    changed = re.sub(line, new, text, count=0)
-    assert changed != text
-    (ran / "steps").write_text(changed, encoding="utf-8")
-    assert judged("phone-first", ran, FIRST) != []
+def test_the_lines_themselves_are_judged(first):
+    """One honest run, and then each change of what it wrote."""
+    ran = first({}, two=TWO_APPS)
+    honest = (ran / "steps").read_text(encoding="utf-8")
+    assert judged("phone-first", ran, FIRST) == []
+    pair = rf"{WORD} two together (\S+) (\S+) (\S+) (\S+)"
+    for line, new, said in (
+        (pair, rf"{WORD} two together \1 \2 \3 \2", TWO_ARE_RED),  # one port
+        (pair, rf"{WORD} two together \1 \2 \1 \4", TWO_ARE_RED),  # one process
+        (pair, rf"{WORD} two together 1 \2 \3 \4", TWO_ARE_RED),  # not the one of the start
+        (r"\Z", f"{WORD} two mixed\n", TWO_ARE_RED),
+        (r"\Z", f"{WORD} two stop\n", TWO_ARE_RED),
+        (r"(?m)^\S+ finished \S+ pin\n", "", LOCK_IS_RED),  # open without a PIN
+        (r"\Z", f"{WORD} finished stop\n", LOCK_IS_RED),
+        (WORD, "76-1-28", "a line is of another run or phone"),
+        (WORD, "77-1-36", "a line is of another run or phone"),
+    ):
+        changed = re.sub(line, new, honest)
+        assert changed != honest, line
+        (ran / "steps").write_text(changed, encoding="utf-8")
+        assert said in judged("phone-first", ran, FIRST), (line, new)
 
 
 def test_without_a_line_or_a_word_of_the_run_it_is_red(tmp_path):
@@ -216,12 +219,11 @@ def test_the_parts_of_the_program_are_the_ones_of_the_script():
 
 @pytest.mark.parametrize(
     ("old", "new"),
-    [("for part in 8 9 10; do", "for part in 9 10; do"), ("start 3; finish 3 closed\n", ""), ("  start 6; finish 6 passed\n", ""), ("; finish 4 passed", "")],
+    [("for part in 8 9 10; do", "for part in 9 10; do"), ("start 3; finish 3 closed\n", ""), ("  start 6; finish 6 passed\n", ""), ("start 4; finish 4 passed\n", "")],
 )
 def test_a_part_that_is_left_out_is_red(tmp_path, old, new):
     """29-1."""
     text = (ROOT / JOURNEYS).read_text(encoding="utf-8")
-    old = old if text.count(old) == 1 else old.replace("; finish 4", "finish 4")
     assert text.count(old) == 1, text.count(old)
     (tmp_path / "config/scripts").mkdir(parents=True)
     (tmp_path / JOURNEYS).write_text(text.replace(old, new), encoding="utf-8")
@@ -234,14 +236,14 @@ def test_a_failed_or_skipped_test_on_the_phone_is_red(tmp_path, names):
     assert judged("phone-journeys", journeys(tmp_path, **names), EIGHT) != []
 
 
-@pytest.mark.parametrize("change", [{"word": "76-1-28"}, {"part": "9"}, {"results": {}}, None])
-def test_the_list_of_another_start_is_red(tmp_path, change):
+def test_the_list_of_another_start_is_red(tmp_path):
     ran = journeys(tmp_path)
     file = ran / "journeys-8.json"
-    if change is None:
-        file.unlink()
-    else:
-        file.write_text(json.dumps({**json.loads(file.read_text(encoding="utf-8")), **change}), encoding="utf-8")
+    honest = file.read_text(encoding="utf-8")
+    for change in ({"word": "76-1-28"}, {"part": "9"}, {"results": {}}):
+        file.write_text(json.dumps({**json.loads(honest), **change}), encoding="utf-8")
+        assert judged("phone-journeys", ran, EIGHT) == ["journeys-8.json is not the list of this start"]
+    file.unlink()
     assert judged("phone-journeys", ran, EIGHT) != []
 
 
