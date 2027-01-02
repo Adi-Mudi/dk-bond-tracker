@@ -129,9 +129,14 @@ class FetchStore:
         stored = repository.read_bond(conn, fetched.isin)
         known = stored or Stored(SourceFacts("stored", fetched.isin), {})
         known = replace(known, facts=replace(known.facts, company=name), failed=frozenset(fetched.failures()))
+        known = steady.with_shared_name(known, repository.name_givers(conn, company), answers)
         left_out = []
         while not (name and steady.failed(known, "company")) and (told := merge(fetched.isin, answers).facts.company):
-            if company_key(told) == company_key(name) or repository.name_company(conn, company, told):
+            if company_key(told) == company_key(name):
+                break
+            if repository.name_company(conn, company, told):
+                giver = next(one.source for one in answers if one.company == told)
+                repository.share_name_giver(conn, company, giver, today)
                 break
             left_out += [one for one in answers if company_key(one.company) == company_key(told)][:1]
             answers = [without_name(one, company_key(told)) for one in answers]
