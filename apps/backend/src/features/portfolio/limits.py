@@ -154,9 +154,9 @@ def normal(sent: Body, on: dt.date | None, one: Bought, today: dt.date) -> dict[
     planned = line.planned if line else None
     if planned is None and month > today.isoformat()[:7]:
         refuse_one("month", "has no planned payout")
-    kind, parts = parts_of(sent, amount, planned, one)
-    if one.finish and kind == "maturityRedemption":
+    if one.finish and sent.get("paymentType") == "maturityRedemption":
         raise Conflict(FINISHED)
+    kind, parts = parts_of(sent, amount, planned, one)
     if on is None:
         on = planned.on if planned and planned.on < today else today
     if problem := money.check_day(on, one.terms.purchase_on, today):
@@ -176,7 +176,8 @@ def normal(sent: Body, on: dt.date | None, one: Bought, today: dt.date) -> dict[
 
 def parts_of(sent: Body, amount: int, planned: Payout | None, one: Bought) -> tuple[Kind, Parts]:
     came = [line.saved for line in one.lines if line.saved]
-    found = worked_parts(sent, amount, planned, one.terms.principal_minor, came)
+    is_sold = one.finish is not None and planned is not None and planned.on == one.terms.maturity_on
+    found = worked_parts(sent, amount, planned, 0 if is_sold else one.terms.principal_minor, came)
     if isinstance(found, list):
         raise refusal(found)
     return found

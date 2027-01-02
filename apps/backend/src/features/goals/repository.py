@@ -68,7 +68,7 @@ class Bought:
 class Paid:
     """A saved payment of a linked bond. An early exit has only `proceeds`.
 
-    A maturity with the principal 0 is one of the old app, which did not keep the principal (D-07), or all of it came before.
+    A maturity with the principal 0 and without a day is one of the old app, which did not keep the principal (D-07).
     `not_for_me`: the seller of the bond got this first payout; the month is done and all amounts are 0."""
 
     holding: str

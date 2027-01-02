@@ -178,7 +178,7 @@ def page_of(found: Sequence[Held], query: Mapping[str, Any]) -> Page:
 
 
 def key_of(one: Held) -> Key:
-    line = rules.last_or_next(one.bought.lines)
+    line = rules.last_or_next(one.bought.lines, is_repaid=one.bought.is_repaid)
     on = line.paid_on.isoformat() if line else "9999"
     return STATES.index(one.status), on, one.company.casefold(), one.one.row
 

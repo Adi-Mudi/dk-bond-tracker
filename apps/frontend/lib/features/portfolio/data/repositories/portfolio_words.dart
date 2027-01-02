@@ -258,24 +258,19 @@ PaymentMonth paymentMonth(
   );
   final due = open.where((one) => one.state == engine.PayoutState.due);
   final saved = payments.where((one) => one.month == name).firstOrNull;
-  final came = payments.fold(0, (sum, one) => sum + _paise(one.principal));
   return PaymentMonth(
     bondId: bond.id,
     company: bond.company,
     isin: bond.isin,
     month: month,
     purchasedOn: _bought(bond),
-    principalMinor: math.max(0, _principal(bond) - came),
+    principalMinor: _left(detail, payments, line),
     cycle: _cycle(bond.payoutCycle),
     endsOn: bond.noEndDate ? null : dayOrNull(bond.maturityDate),
     planned: _planned(line),
-    saved: saved == null ? null : _saved(saved, bond, hasPrincipal: came > 0),
+    saved: saved == null ? null : _saved(saved, bond),
     isDue: due.any((one) => one.month == name),
-    isFinished: payments.any(
-      (one) =>
-          one.paymentType == engine.PayoutType.maturityRedemption ||
-          one.paymentType == engine.PayoutType.earlyExit,
-    ),
+    isFinished: bond.status == engine.BondStatus.matured,
     savedMonths: {for (final one in payments) monthFrom(one.month)},
     openDays: [for (final one in open) dayFrom(one.date)],
     // YYYY-MM sorts as the calendar does.
@@ -314,27 +309,40 @@ const _reasons = {
 K? _back<K, V>(Map<K, V> words, V? word) =>
     words.entries.where((one) => one.value == word).firstOrNull?.key;
 
-/// What is left of the amount without the principal, as on the page; the
-/// interest of the engine is before TDS. The old app saved a maturity without
-/// its principal: the invested amount stands for it (D-07), but not when
-/// another payment brought principal: then all of it came before.
-int _afterTds(engine.Payment row, engine.Bond bond, bool hasPrincipal) {
-  final principal = _paise(row.principal);
-  final isOld =
-      row.paymentType == engine.PayoutType.maturityRedemption &&
-      principal == 0 &&
-      !hasPrincipal;
-  return math.max(
-    0,
-    _paise(row.amount) - (isOld ? _paise(bond.amount) : principal),
+/// A maturity of the old app: it was saved without its principal and without a
+/// day, and brought all that was left (D-07). The one place of this rule in the
+/// app; in the engine it is hides_principal.
+bool _hidesPrincipal(engine.Payment row) =>
+    row.paymentType == engine.PayoutType.maturityRedemption &&
+    _paise(row.principal) == 0 &&
+    row.creditDate == null;
+
+/// What the bond still has of its principal. The last payout after an early
+/// exit brings none: the sale brought it.
+int _left(
+  engine.BondDetail detail,
+  List<engine.Payment> payments,
+  engine.BondDetailPayoutsItem? line,
+) {
+  final isSold = payments.any(
+    (one) => one.paymentType == engine.PayoutType.earlyExit,
   );
+  final isLast = line != null && line.date == detail.bond.maturityDate;
+  if (isSold && isLast || payments.any(_hidesPrincipal)) return 0;
+  final came = payments.fold(0, (sum, one) => sum + _paise(one.principal));
+  return math.max(0, _principal(detail.bond) - came);
 }
 
-SavedPayment _saved(
-  engine.Payment row,
-  engine.Bond bond, {
-  required bool hasPrincipal,
-}) {
+/// What is left of the amount without the principal, as on the page; the
+/// interest of the engine is before TDS. For a maturity of the old app the
+/// invested amount stands for the principal (D-07).
+int _afterTds(engine.Payment row, engine.Bond bond) => math.max(
+  0,
+  _paise(row.amount) -
+      _paise(_hidesPrincipal(row) ? bond.amount : row.principal),
+);
+
+SavedPayment _saved(engine.Payment row, engine.Bond bond) {
   if (row.notForMe) return const NotForMe();
   if (row.paymentType == engine.PayoutType.earlyExit) {
     return EarlyExit(
@@ -347,7 +355,7 @@ SavedPayment _saved(
   return ReceivedPayment(
     type: _back(_types, row.paymentType) ?? PaymentType.netInterest,
     amountMinor: _paise(row.amount),
-    interestMinor: _afterTds(row, bond, hasPrincipal),
+    interestMinor: _afterTds(row, bond),
     tdsMinor: _paise(row.tds),
     principalMinor: _paise(row.principal),
     creditedOn: dayOrNull(row.creditDate) ?? monthFrom(row.month),

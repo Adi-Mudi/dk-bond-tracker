@@ -179,7 +179,7 @@ def linked(money: repository.Money) -> list[rules.Linked]:
     paid: dict[str, list[rules.Paid]] = defaultdict(list)
     for one in money.paid:
         amount = one.received or one.proceeds or 0
-        paid[one.holding].append(rules.Paid(one.month, one.kind, amount, one.principal or 0))
+        paid[one.holding].append(rules.Paid(one.month, one.kind, amount, one.principal or 0, one.credit_on))
     return [rules.Linked(one.purchase_on, one.invested, tuple(paid[one.holding])) for one in money.bought]
 
 

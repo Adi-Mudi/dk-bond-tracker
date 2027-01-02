@@ -57,7 +57,7 @@ def bond_body(one: Shown) -> dict[str, Any]:
         "status": bought.state.name,
         "dangerReason": bought.state.reason,
         "daysToMaturity": (ending - one.today).days if ending else None,
-        "payoutBlock": payout_block(rules.last_or_next(bought.lines)),
+        "payoutBlock": payout_block(rules.last_or_next(bought.lines, is_repaid=bought.is_repaid)),
         "payoutPlan": plan_body(one.plan),
         "payoutsDue": sum(line.state == "due" for line in bought.lines),
         "ratingLowered": bought.fall is not None,
