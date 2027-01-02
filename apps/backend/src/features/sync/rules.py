@@ -117,6 +117,8 @@ class NewsItem:
 
 @dataclass(frozen=True)
 class SourceFacts:
+    """`partly`: the page with the warnings could not be read, so this website takes no warning back (FEAT-237 XC-18)."""
+
     source: str
     isin: str | None = None
     company: str | None = None
@@ -146,6 +148,7 @@ class SourceFacts:
     earlier_ratings: tuple[Rating, ...] = ()
     unrated: bool | None = None
     news: tuple[NewsItem, ...] = ()
+    partly: bool = False
 
 
 @dataclass(frozen=True)
