@@ -9,10 +9,10 @@ from typing import TYPE_CHECKING
 
 from backend.src.features.sync import change_store, limits, lowerings, market_store, repository
 from backend.src.features.sync.evidence import INDIA
-from backend.src.features.sync.joining import FactChange, Joined, Stored, join
+from backend.src.features.sync.joining import FactChange, Joined, Stored, join, settle
 from backend.src.features.sync.names import company_key
 from backend.src.features.sync.repository import Run, Snapshot
-from backend.src.features.sync.rules import BondFacts, SourceFacts, SourceFailed, merge
+from backend.src.features.sync.rules import BondFacts, SourceFacts, SourceFailed
 from backend.src.shared import logging as log
 from backend.src.shared.ids import new_id
 from backend.src.shared.jobs import LeaseLost, nothing
@@ -40,6 +40,7 @@ def in_ms(moment: dt.datetime) -> int:
 class Fetched:
     """What the asked websites said about one ISIN, by website code; a late website is a timeout.
 
+    `order` holds the codes of all websites in use, the first place first, also of those that were not asked.
     `turn` is asked inside the transaction that stores: a Sync that was given up writes nothing any more."""
 
     isin: str
@@ -47,6 +48,7 @@ class Fetched:
     outcomes: Mapping[str, Outcome]
     trigger: str = "isinEntry"
     turn: Callable[[], None] = nothing
+    order: Sequence[str] = ()
 
     def failures(self) -> dict[str, SourceFailed]:
         return {code: one for code, one in self.outcomes.items() if isinstance(one, SourceFailed)}
@@ -118,16 +120,17 @@ class FetchStore:
             repository.add_run(conn, run_of(fetched, moment))
             return join(late, (), today, now_ms), 0
         company, name = repository.company_of(conn, fetched.isin, now_ms)
+        known = repository.read_bond(conn, fetched.isin) or Stored(SourceFacts("stored", fetched.isin), {})
+        known = replace(known, facts=replace(known.facts, company=name), order=fetched.order)
+        named_by = [one for one in fetched.order if one in repository.websites_of_name(conn, company)]
+        known = replace(known, sources={**known.sources, "company": named_by[0]}) if named_by else known
         left_out = []
-        while told := merge(fetched.isin, answers).facts.company:
+        while told := settle(known, answers).company():
             if company_key(told) == company_key(name) or repository.name_company(conn, company, told):
                 break
             left_out += [one for one in answers if company_key(one.company) == company_key(told)][:1]
             answers = [without_name(one, company_key(told)) for one in answers]
-        stored = repository.read_bond(conn, fetched.isin)
         bond = repository.bond_id(conn, fetched.isin) or repository.add_bond(conn, fetched.isin, company, now_ms)
-        known = stored or Stored(SourceFacts("stored", fetched.isin), {})
-        known = replace(known, facts=replace(known.facts, company=name))
         before = join(known, (), today, now_ms).answer
         joined = join(known, answers, today, now_ms)
         repository.update_bond(conn, bond, joined, now_ms)

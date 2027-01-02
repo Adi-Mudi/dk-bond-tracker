@@ -1,0 +1,197 @@
+"""A saved fact does not jump when its website is silent (issue 699, rule 2; seen at INE062A08413, issue 537).
+
+Only a website of the same or an earlier place replaces it; a later one fills an empty fact. A warning keeps the place the
+merge gives it: any website may warn, and only the website that warned takes it back. The rating has its own rule."""
+
+import json
+from decimal import Decimal
+
+import pytest
+from backend.src.features.sync.rules import SourceFailed
+from stored import Phone, bond_a, d, rated, says
+
+SILENT = SourceFailed("timeout")
+FIRST, LATER = "indiabondinfo", "nsdl"
+ONE_OF_EACH = {  # a fact, the word of the first website, the word of a later one, and a new word of the first one
+    "company": ("Example Finance Limited", "Example Capital Limited", "Example Money Limited"),
+    "bond_name": ("A", "B", "C"),
+    "series": ("I", "II", "III"),
+    "exchange": ("NSE", "BSE", "MSE"),
+    "issuer_type": ("ncd", "corporate_bond", "sdi"),
+    "coupon_percent": (Decimal("9.50"), Decimal("9.60"), Decimal("9.70")),
+    "face_value_minor": (10_000_000, 100_000, 1_000_000),
+    "payout_cycle": ("monthly", "annual", "quarterly"),
+    "start_on": (d(1, 1, 2022), d(2, 1, 2022), d(3, 1, 2022)),
+    "maturity_on": (d(19, 1, 2032), d(20, 1, 2032), d(21, 1, 2032)),
+    "listing_status": ("listed", "unlisted", "unlisted"),
+    "credit_day": (19, 20, 21),
+}
+
+
+@pytest.fixture
+def phone(tmp_path, monkeypatch):
+    return Phone(tmp_path, monkeypatch)
+
+
+def sources(phone):
+    return json.loads(phone.rows("SELECT field_sources FROM bond_instrument")[0][0])
+
+
+def changes(phone):
+    return phone.rows("SELECT changed_field, old_value, new_value FROM instrument_change ORDER BY changed_at, 1")
+
+
+def test_FEAT237_XC16_TC109_the_bond_of_issue_537_keeps_its_issuer_type(phone):
+    """India Bond Info says NCD, NSDL and Grip say Corporate bond; India Bond Info is silent once."""
+    others = [says(name, issuer_type="corporate_bond", face_value_minor=10_000_000) for name in ("nsdl", "grip")]
+    shown = []
+    for silent in (False, True, False, True):
+        if silent:
+            found = phone.fetch(*others, indiabondinfo=SILENT)
+        else:
+            found = phone.fetch(bond_a(issuer_type="ncd"), *others)
+        shown.append((found.facts.issuer_type, found.given_by["issuer_type"], "issuer_type" in found.older))
+    assert shown == [("ncd", "indiabondinfo", False), ("ncd", "indiabondinfo", True)] * 2
+    assert changes(phone) == []
+
+
+@pytest.mark.parametrize("fact", ONE_OF_EACH)
+def test_FEAT237_XC16_TC109_no_fact_jumps_when_its_first_website_is_silent(phone, fact):
+    first, later, _ = ONE_OF_EACH[fact]
+    phone.fetch(says(FIRST, **{fact: first}), says(LATER, **{fact: later}))
+    before = phone.content("issuer_company"), sources(phone)
+    found = phone.fetch(says(LATER, **{fact: later}), indiabondinfo=SILENT)
+    assert (getattr(found.facts, fact), found.given_by[fact]) == (first, FIRST)
+    assert (phone.content("issuer_company"), sources(phone), changes(phone)) == (*before, [])
+
+
+@pytest.mark.parametrize("fact", ONE_OF_EACH)
+def test_FEAT237_XC16_TC110_an_empty_fact_is_filled_and_then_the_earlier_website_takes_it(phone, fact):
+    first, later, _ = ONE_OF_EACH[fact]
+    phone.fetch(says("bse", bond_name="A") if fact != "bond_name" else says("bse", series="I"))
+    found = phone.fetch(says(LATER, **{fact: later}), indiabondinfo=SILENT)
+    assert (getattr(found.facts, fact), found.given_by[fact]) == (later, LATER)
+    found = phone.fetch(says(FIRST, **{fact: first}), says(LATER, **{fact: later}))
+    assert (getattr(found.facts, fact), found.given_by[fact]) == (first, FIRST)
+
+
+@pytest.mark.parametrize("fact", ONE_OF_EACH)
+def test_FEAT237_XC16_TC110_a_new_word_of_the_first_website_is_taken_at_once(phone, fact):
+    first, later, new = ONE_OF_EACH[fact]
+    phone.fetch(says(FIRST, **{fact: first}), says(LATER, **{fact: later}))
+    found = phone.fetch(says(FIRST, **{fact: new}), says(LATER, **{fact: later}))
+    assert (getattr(found.facts, fact), found.given_by[fact], found.stale) == (new, FIRST, False)
+    assert len(changes(phone)) == (fact != "company" or 1)
+
+
+def test_FEAT237_XC16_TC110_the_same_later_website_may_correct_itself(phone):
+    phone.fetch(says(LATER, coupon_percent=Decimal("9.50")))
+    found = phone.fetch(says(LATER, coupon_percent=Decimal("9.60")), says("bse"))
+    assert found.facts.coupon_percent == Decimal("9.60")
+
+
+def test_FEAT237_XC16_TC111_a_later_website_that_says_the_same_confirms_and_does_not_take_over(phone):
+    """Not old data, for somebody said it today; and still the fact of the first website, with its own day."""
+    phone.fetch(bond_a(), says(LATER, coupon_percent=Decimal("9.50")))
+    found = phone.fetch(
+        bond_a(LATER, coupon_percent=Decimal("9.50")), says("bse", coupon_percent=Decimal("9.60")), indiabondinfo=SILENT
+    )
+    assert (found.older, found.given_by["coupon_percent"]) == ((), FIRST)
+    assert found.said_on["coupon_percent"] <= phone.now.date()
+    found = phone.fetch(bond_a(LATER, coupon_percent=Decimal("9.60")), indiabondinfo=SILENT)
+    assert (found.facts.coupon_percent, found.older) == (Decimal("9.50"), ("coupon_percent",))
+
+
+@pytest.mark.parametrize("gone", ["gone", "oldApp", "owner", ""])
+def test_FEAT237_XC16_TC112_a_website_out_of_use_holds_no_fact(phone, gone):
+    phone.fetch(bond_a())
+    phone.run("UPDATE bond_instrument SET field_sources = ?", json.dumps({"coupon_percent": gone} if gone else {}))
+    found = phone.fetch(says("goldenpi", coupon_percent=Decimal("9.60")))
+    assert (found.facts.coupon_percent, found.given_by["coupon_percent"]) == (Decimal("9.60"), "goldenpi")
+
+
+WARNINGS = {  # the calm word and the warning, as the merge orders them
+    "secured": (True, False),
+    "can_end_early": (False, True),
+    "payment_rank": ("senior", "subordinated"),
+    "deep_discount": (None, True),
+}
+
+
+@pytest.mark.parametrize("fact", WARNINGS)
+def test_FEAT237_XC16_TC113_a_warning_of_a_later_website_comes_through(phone, fact):
+    calm, warning = WARNINGS[fact]
+    phone.fetch(says(FIRST, **{fact: calm}), says("bse"))
+    found = phone.fetch(says("goldenpi", **{fact: warning}), indiabondinfo=SILENT)
+    assert (getattr(found.facts, fact), found.given_by[fact]) == (warning, "goldenpi")
+
+
+@pytest.mark.parametrize("fact", WARNINGS)
+def test_FEAT237_XC16_TC113_a_warning_stays_while_the_website_that_gave_it_is_silent(phone, fact):
+    calm, warning = WARNINGS[fact]
+    phone.fetch(says(FIRST, **{fact: calm}), says("goldenpi", **{fact: warning}))
+    for silent in (SILENT, None, says("goldenpi")):
+        found = phone.fetch(says(FIRST, **{fact: calm}), goldenpi=silent)
+        assert (getattr(found.facts, fact), found.given_by[fact]) == (warning, "goldenpi")
+    assert changes(phone) == []
+
+
+@pytest.mark.parametrize("fact", ["secured", "can_end_early", "payment_rank"])
+def test_FEAT237_XC16_TC113_the_website_that_warned_takes_its_warning_back(phone, fact):
+    calm, warning = WARNINGS[fact]
+    phone.fetch(says(FIRST, **{fact: calm}), says("goldenpi", **{fact: warning}))
+    found = phone.fetch(says(FIRST, **{fact: calm}), says("goldenpi", **{fact: calm}))
+    assert (getattr(found.facts, fact), found.given_by[fact]) == (calm, FIRST)
+
+
+def test_FEAT237_XC16_TC114_the_cover_stays_together(phone):
+    """The percent of one website never stands beside the kind or the words of another one."""
+    whole = {"secured": True, "cover_percent": Decimal(110), "cover_kind": "principalAndInterest"}
+    other = {"secured": True, "cover_percent": Decimal(90), "cover_kind": "principal", "cover_text": "Land"}
+    phone.fetch(says(FIRST, **whole), says(LATER, **other))
+    found = phone.fetch(says(LATER, **other), indiabondinfo=SILENT).facts
+    assert (found.cover_percent, found.cover_kind, found.cover_text) == (Decimal(110), "principalAndInterest", None)
+    phone.fetch(says(FIRST, secured=True))
+    found = phone.fetch(says(FIRST, secured=True, cover_text="Loans"), says(LATER, **other)).facts
+    assert (found.cover_percent, found.cover_kind, found.cover_text) == (None, None, "Loans")
+
+
+def test_FEAT237_XC16_TC114_an_empty_cover_is_filled_by_a_later_website(phone):
+    phone.fetch(says(FIRST, secured=True))
+    cover = {"cover_percent": Decimal(60), "cover_kind": "principal"}
+    found = phone.fetch(says(LATER, secured=True, **cover), indiabondinfo=SILENT)
+    assert (found.facts.cover_percent, found.given_by["cover_percent"]) == (Decimal(60), LATER)
+
+
+def test_FEAT237_XC16_TC114_a_credit_day_never_comes_from_another_payment_cycle(phone):
+    phone.fetch(says(FIRST, payout_cycle="monthly"))
+    found = phone.fetch(
+        says(LATER, payout_cycle="annual", credit_day=15), says("bse", credit_day=7), indiabondinfo=SILENT
+    )
+    assert (found.facts.payout_cycle, found.facts.credit_day, found.given_by["credit_day"]) == ("monthly", 7, "bse")
+
+
+def test_FEAT237_XC16_TC114_a_credit_day_of_another_cycle_alone_fills_nothing(phone):
+    phone.fetch(says(FIRST, payout_cycle="monthly"))
+    found = phone.fetch(says(LATER, payout_cycle="annual", credit_day=15), indiabondinfo=SILENT)
+    assert (found.facts.payout_cycle, found.facts.credit_day) == ("monthly", None)
+
+
+def test_FEAT237_XC16_TC114_no_end_date_and_a_date_are_one_fact(phone):
+    phone.fetch(says(FIRST, no_end_date=True))
+    found = phone.fetch(says(LATER, maturity_on=d(19, 1, 2032)), indiabondinfo=SILENT)
+    assert (found.facts.no_end_date, found.facts.maturity_on, changes(phone)) == (True, None, [])
+
+
+def test_FEAT237_XC16_TC115_another_bond_of_the_company_does_not_change_its_name(phone):
+    phone.fetch(bond_a())
+    second = says(LATER, isin="INE000X07014", company="Example Capital Limited")
+    found = phone.fetch(second, isin="INE000X07014", indiabondinfo=SILENT)
+    assert found.facts.company == "Example Finance Limited"
+    assert phone.rows("SELECT company_name FROM issuer_company") == [("Example Finance Limited",)]
+
+
+def test_FEAT237_XC16_TC115_the_rating_keeps_its_own_rule(phone):
+    phone.fetch(bond_a(FIRST, rated("AA", "crisil", d(1))))
+    found = phone.fetch(bond_a("goldenpi"), says("care", rated("D", "care", d(18))), indiabondinfo=SILENT)
+    assert (found.rating.grade, found.given_by["rating"]) == ("D", "care")

@@ -105,8 +105,8 @@ def test_FEAT250_AC1_TC1_each_fact_tells_its_website_and_the_day_it_was_said(eng
     assert (first["factSources"]["couponPercent"], first["factDays"]["couponPercent"]) == ("nsdl", "2026-12-20")
     assert (first["factDays"]["earlyEnd"], first["agencyRatings"][0]["saidOn"]) == (None, "2026-12-20")
     engine.phone.now = engine.phone.now.replace(day=22)
-    later = engine.fetch(bond_a("nse", credit_day=19)).json
-    assert (later["factSources"]["creditDay"], later["factDays"]["creditDay"]) == ("nse", "2026-12-22")
+    later = engine.fetch(bond_a("bondcentral", credit_day=19)).json
+    assert (later["factSources"]["creditDay"], later["factDays"]["creditDay"]) == ("bondcentral", "2026-12-22")
     assert (later["factSources"]["secured"], later["factDays"]["secured"]) == ("nsdl", "2026-12-20")
 
 

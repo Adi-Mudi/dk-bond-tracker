@@ -47,7 +47,8 @@ class SyncService:
         told = {code: one for code, one in by_code.items() if code not in asking.only_from_memory()}
         offline = not asking.answered() and is_offline(told)
         proven = any(not isinstance(one, SourceFailed) for one in told.values())
-        fetched = Fetched(isin, started, by_code if proven and not offline else told, trigger, turn)
+        order = tuple(engine.config.code for engine in self._engines.values())
+        fetched = Fetched(isin, started, by_code if proven and not offline else told, trigger, turn, order)
         if any(isinstance(one, SourceFacts) and one.isin == isin for one in fetched.outcomes.values()):
             return self._store.keep(fetched)
         if self._nobody_knows(outcomes):
