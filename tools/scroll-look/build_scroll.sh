@@ -14,7 +14,7 @@ BASE="$(python3 -B "$HERE/prepare_scroll.py" base)"
 git init -q "$WORK"; git -C "$WORK" fetch -q --depth 1 "$(git -C "$ROOT" remote get-url origin)" "$BASE"; git -C "$WORK" checkout -q --detach "$BASE"
 [ "$(git -C "$WORK" rev-parse HEAD)" = "$BASE" ] || stop "this is not $BASE"
 
-unset DKBT_BUILD_NAME DKBT_BUILD_NUMBER   # the number stands in the pubspec.yaml of this checkout
+unset DKBT_BUILD_NAME DKBT_BUILD_NUMBER SOURCE_DATE_EPOCH   # the number stands in the pubspec.yaml of this checkout
 for kind in A control B; do   # one checkout, so that A and B differ only in what the patch takes back
   echo "=== build $kind, $(date +%T)"; df -h "$OUT" | tail -1
   git -C "$WORK" restore .

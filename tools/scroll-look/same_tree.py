@@ -1,11 +1,11 @@
 """same_tree.py <commit that built the files> [final commit, HEAD]: is the final tree the one that built the measuring files?
 
-Only one thing may be other: the line "#748 temporary" in config/scripts/build_android.sh is gone. Code 1 for everything else."""
+Only one thing may be other: the line "#748 temporary" in config/scripts/journeys.sh is gone. Code 1 for everything else."""
 
 import subprocess
 import sys
 
-FILE, MARK = "config/scripts/build_android.sh", "#748 temporary"
+FILE, MARK = "config/scripts/journeys.sh", "#748 temporary"
 
 
 def git(*words):

@@ -1,4 +1,3 @@
-# traces: FEAT-242, FEAT-236, NFR-PERF-001, NFR-PERF-004
 """The measuring tool of tools/scroll-look (#748, #749, #600), without a phone and without a build.
 
 A wrong file is refused, B is our base with only the faster start taken back, and the script on the phone brings the TEST app
@@ -396,17 +395,17 @@ def test_a_file_names_the_commit_that_built_it(sources, tmp_path):
     assert f"built by {here}" in refused("A", named)[1]
 
 
-LINE = 'if [ "$MODE" = journeys ]; then bash tools/scroll-look/on_github.sh; fi   # #748 temporary\n'
+LINE = 'if [ "$#" = 1 ]; then bash tools/scroll-look/on_github.sh; fi   # #748 temporary\n'
 
 
 @pytest.mark.parametrize(
     "later, code",
     [
-        ({"config/scripts/build_android.sh": "one\ntwo\n"}, 0),
-        ({"config/scripts/build_android.sh": "one\n" + LINE + "two\n"}, 1),
-        ({"config/scripts/build_android.sh": "one\n"}, 1),
-        ({"config/scripts/build_android.sh": "one\ntwo\n", "apps/more.py": "x\n"}, 1),
-        ({"config/scripts/build_android.sh": "one\ntwo\n", "tools/scroll-look/check_file.py": "x\n"}, 1),
+        ({"config/scripts/journeys.sh": "one\ntwo\n"}, 0),
+        ({"config/scripts/journeys.sh": "one\n" + LINE + "two\n"}, 1),
+        ({"config/scripts/journeys.sh": "one\n"}, 1),
+        ({"config/scripts/journeys.sh": "one\ntwo\n", "apps/more.py": "x\n"}, 1),
+        ({"config/scripts/journeys.sh": "one\ntwo\n", "tools/scroll-look/check_file.py": "x\n"}, 1),
     ],
 )
 def test_the_final_tree_differs_from_the_built_one_only_by_the_temporary_line(tmp_path, later, code):
@@ -423,7 +422,7 @@ def test_the_final_tree_differs_from_the_built_one_only_by_the_temporary_line(tm
         return own("rev-parse", "HEAD")
 
     own("init", "-q")
-    built = kept({"config/scripts/build_android.sh": "one\n" + LINE + "two\n"})
+    built = kept({"config/scripts/journeys.sh": "one\n" + LINE + "two\n"})
     final = kept(later)
     ran = subprocess.run([sys.executable, "-B", TOOL / "same_tree.py", built, final], cwd=tmp_path, capture_output=True, text=True, check=False)
     assert (ran.returncode, "Traceback" in ran.stderr) == (code, False), ran.stdout + ran.stderr
