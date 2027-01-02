@@ -617,15 +617,25 @@ def box_of_amount():
     return boxes[0] if boxes else stop(f"the box with 5000 is not on the page: {texts()}")
 
 
-def opened(spot):
-    """A touch on the box brings the keyboard; only dumpsys is asked. Gives the longest touch."""
-    took = touch(f"tap {spot[0]} {spot[1]}", "tap")
-    for _ in range(40):
+def came():
+    for _ in range(12):
         if keyboard():
             time.sleep(1)
-            return took
+            return True
         time.sleep(0.25)
-    return stop("the keyboard did not open")
+    return False
+
+
+def opened(spot):
+    """A touch on the box brings the keyboard; only dumpsys is asked. Gives the seconds and whether the page was read."""
+    took = touch(f"tap {spot[0]} {spot[1]}", "tap")
+    if came():
+        return took, False
+    box = box_of_amount()  # a reading, so it is counted in the table; it shows why the touch missed
+    now = ((box[1] + box[3]) // 2, (box[2] + box[4]) // 2)
+    say(f"the touch at {spot} brought no keyboard; the box is at {now}, the page: {texts()}")
+    took = max(took, touch(f"tap {now[0]} {now[1]}", "second tap"))
+    return (took, True) if came() else stop("the keyboard did not open, also not after a second touch")
 
 
 def no_answer_window():
@@ -662,8 +672,9 @@ def prepared():
     took = touch(swipe, "trial")
     time.sleep(1)
     later = [one[2] for one in look() if one[6].endswith("EditText") and one[0].replace(",", "") == "5000"]
-    say(f"trial: {took:.1f} s, keyboard after it: {keyboard()}, the box was at {top} and is at {later}")
-    if later == [top]:
+    shown = keyboard()
+    say(f"trial: {took:.1f} s, keyboard after it: {shown}, the box was at {top} and is at {later}")
+    if later == [top] and shown:  # a closed keyboard shows too that the app got the finger, and the page may jump back
         stop("the swipe did not reach the page: nothing would be measured")
     return wide, high, spot, swipe
 
@@ -675,7 +686,8 @@ def turn(number, kind, wait, place):
     close_keyboard()
     before = [*to_the_end(wide, high, f"{name}-before")]
     time.sleep(1)
-    before.append(opened(spot))
+    tapped, helped = opened(spot)
+    before.append(tapped)
     read = None
     if kind == "A":
         time.sleep(wait)
@@ -692,17 +704,19 @@ def turn(number, kind, wait, place):
     took = touch(swipe, name)
     after = keyboard()
     no_answer_window()
-    return number, kind, wait, read, clock, took, after, max(before)
+    return number, kind, wait, read, clock, took, after, max(before), helped
 
 
 def table(rows):
-    say("turn kind wait  reading  phone time    swipe s  keyboard after  longest touch before  ")
-    for number, kind, wait, read, clock, took, after, before in rows:
+    say("turn kind wait  reading  phone time    swipe s  keyboard after  longest touch before  read before")
+    for number, kind, wait, read, clock, took, after, before, helped in rows:
         reading = "-" if read is None else f"{read:.1f}"
         told = " STOP" if took > STOPPED else ""
         told += " STOP BEFORE" if before > STOPPED else ""
         shown = "open" if after else "closed"
-        say(f"{number:4d} {kind:4} {wait:4d} {reading:>8}  {clock:12} {took:8.1f}  {shown:14} {before:8.1f}{told}")
+        say(
+            f"{number:4d} {kind:4} {wait:4d} {reading:>8}  {clock:12} {took:8.1f}  {shown:14} {before:8.1f}{'  yes' if helped else ''}{told}"
+        )
     counted = {}
     for kind in "AB":
         mine = [row for row in rows if row[1] == kind]
