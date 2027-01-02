@@ -3,7 +3,10 @@
 config/scripts/build_android.sh journeys packs this file; it is never in a release. The journeys say in the file
 journey.json, in the data folder of the app, how the websites behave:
 
-    {"line": "up" | "down" | "offline", "lowered": [ISIN, ...], "closeInSave": true, "nse": "silent"}
+    {"line": "up" | "down" | "offline", "lowered": [ISIN, ...], "closeInSave": true, "nse": "silent",
+     "silent": [website, ...], "late": {website: seconds}}
+
+A website is named by its address, as in HOSTS of the journeys; "all" stands for every one in "late".
 """
 
 import copy
@@ -11,6 +14,7 @@ import datetime as dt
 import json
 import os
 import signal
+import time
 from contextlib import contextmanager
 from functools import partial
 from pathlib import Path
@@ -26,6 +30,7 @@ BONDS = {  # ISIN: company, rating. No exchange has given these ISINs.
     "INE000Y07019": ("EXAMPLE INFRA LIMITED", "BBB"),
     "INE000Z07016": ("EXAMPLE POWER LIMITED", "AA"),
     "INE000W07013": ("EXAMPLE BANK LIMITED", "AA+"),
+    "INE000S07011": ("EXAMPLE STEEL LIMITED", "AAA"),
     "INE010X07010": ("EXAMPLE NUMBER 01 LIMITED", "AAA"),
     "INE020X07019": ("EXAMPLE NUMBER 02 LIMITED", "AAA"),
     "INE030X07018": ("EXAMPLE NUMBER 03 LIMITED", "AAA"),
@@ -37,12 +42,15 @@ BONDS = {  # ISIN: company, rating. No exchange has given these ISINs.
     "INE090X07012": ("EXAMPLE NUMBER 09 LIMITED", "AAA"),
     "INE100X07019": ("EXAMPLE NUMBER 10 LIMITED", "AAA"),
 }
+TWO_WORDS = (
+    "INE000S07011"  # NSDL knows this one too and calls it a debenture; Bond Central, asked earlier, calls it a bond
+)
 NSE_FILES = "nsearchives.nseindia.com"
 LOWERED = "A"
 
 
 class SavedWebsites:
-    """One website knows the bonds, the register knows nothing about them, every other one has another layout."""
+    """One website knows the bonds, the register knows only one of them, every other one has another layout."""
 
     def __init__(self, template, orders, today=dt.date.today):
         self.template = template
@@ -50,18 +58,31 @@ class SavedWebsites:
         self.today = today
 
     def __call__(self, request):
-        line = self.orders().get("line", "up")
+        orders, host = self.orders(), request.url.host
+        late = orders.get("late", {})
+        time.sleep(late.get(host, late.get("all", 0)))
+        line = orders.get("line", "up")
         if line == "offline":
             raise web_double.ConnectError("no internet", request=request)
+        if host in orders.get("silent", []):
+            raise web_double.ReadTimeout("no answer", request=request)
         if line == "down":
             return web_double.Response(503)
-        if request.url.host == NSE_FILES and self.orders().get("nse") == "silent":
+        if host == NSE_FILES and orders.get("nse") == "silent":
             return web_double.Response(503)
-        if request.url.host == "api.bondcentral.in":
+        if host == "api.bondcentral.in":
             return self.bond(request.url.params["isin"])
-        if request.url.host == "nsdl.com":
-            return web_double.Response(200, json={"data": [], "count": "0", "status_code": 200})
+        if host == "nsdl.com":
+            return web_double.Response(200, json=self.register(request.url.params["isin"]))
         return web_double.Response(404)
+
+    def register(self, isin):
+        found = []
+        if isin == TWO_WORDS:
+            company, _ = BONDS[isin]
+            words = {"isin_description__value": f"{company} 10.04 NCD", "security_description": "DEBENTURE"}
+            found = [{"field_isin": isin, "name": company, "isin_status": "ACTIVE", **words}]
+        return {"data": found, "count": str(len(found)), "status_code": 200}
 
     def bond(self, isin):
         if isin not in BONDS:

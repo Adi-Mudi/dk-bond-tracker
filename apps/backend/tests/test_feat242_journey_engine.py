@@ -2,6 +2,7 @@
 
 import json
 import sqlite3
+import time
 import uuid
 from contextlib import closing as closed
 from types import SimpleNamespace
@@ -10,10 +11,11 @@ import pytest
 import update_data
 import web_double
 from backend.src.app import build
+from backend.src.features.sync import service as sync
 from backend.src.shared import logging as log
 from backend.src.shared.config import Settings
 from backend.src.shared.db import Database
-from journey_engine import BONDS, NSE_FILES, ORDERS, TEMPLATE, SavedWebsites, closing, orders_of
+from journey_engine import BONDS, NSE_FILES, ORDERS, TEMPLATE, TWO_WORDS, SavedWebsites, closing, orders_of
 from sources import SAMPLES
 from stored import CHANGELOG
 
@@ -81,6 +83,32 @@ def test_FEAT242_XC22_TC99_only_the_files_of_NSE_can_be_silent(orders, status):
         return websites(SimpleNamespace(url=SimpleNamespace(host=host, params={"isin": FINE}))).status
 
     assert (ask(NSE_FILES), ask("api.bondcentral.in")) == (status, 200)
+
+
+def test_FEAT242_XC22_TC99_a_late_website_of_the_journeys_holds_the_answer_for_its_wait_only(phone, monkeypatch):
+    monkeypatch.setattr(sync, "LAST_WEBSITE_S", 0.5)
+    began = time.monotonic()
+    answer = look_up(phone, FINE, late={"api.bseindia.com": 6})
+    assert (answer.status_code, answer.get_json()["company"]) == (200, BONDS[FINE][0])
+    assert 0.5 <= time.monotonic() - began < 5
+
+
+def test_FEAT242_XC22_TC99_the_journey_bond_with_two_words_keeps_the_first(phone):
+    words = [look_up(phone, TWO_WORDS, **orders).get_json() for orders in ({}, {"silent": ["api.bondcentral.in"]})]
+    assert [one["issuerType"] for one in words] == ["corporate_bond"] * 2
+    assert words[1]["company"] == BONDS[TWO_WORDS][0]
+
+
+def test_FEAT242_XC22_TC99_the_later_website_really_says_another_word(phone):
+    """Without this the journey would be green although nothing could jump."""
+    assert look_up(phone, TWO_WORDS, silent=["api.bondcentral.in"]).get_json()["issuerType"] == "ncd"
+
+
+def test_FEAT242_XC22_TC99_the_journeys_end_without_an_answer_after_a_while(phone):
+    began = time.monotonic()
+    answer = look_up(phone, FINE, line="down", late={"all": 1})
+    assert (answer.status_code, answer.get_json()["code"]) == (502, "fetchFailed")
+    assert time.monotonic() - began >= 1
 
 
 def test_FEAT242_XC22_TC99_a_lowered_rating_is_seen(phone):

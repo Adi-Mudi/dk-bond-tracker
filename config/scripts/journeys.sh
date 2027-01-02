@@ -319,6 +319,7 @@ if [ -z "$KEPT" ]; then   # a silent NSE and a packed list, in an empty app of t
   "${PHONE[@]}" shell am force-stop "$APP"
   inside 'rm -rf files databases shared_prefs'
   for part in 8 9 10; do start "$part"; finish "$part" passed; done
+  for part in 12 13 14; do start "$part"; finish "$part" passed; done   # one slow website, one silent website, a changed ISIN
   inside 'cat files/seen-answers.txt' | tee "${SEEN:-.}/zz-answers.txt"
 fi
 echo "all journeys passed"

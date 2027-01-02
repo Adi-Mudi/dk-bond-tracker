@@ -31,6 +31,9 @@ const risky = 'INE000Y07019';
 const second = 'INE000Z07016';
 const third = 'INE000W07013';
 const unknown = 'INE000V07015';
+
+/// Two websites know it, and they call its kind by two words.
+const twoWords = 'INE000S07011';
 const many = [
   'INE010X07010',
   'INE020X07019',
@@ -63,6 +66,8 @@ void websites({
   List<String> lowered = const [],
   bool closeInSave = false,
   String nse = 'up',
+  List<String> silent = const [],
+  Map<String, int> late = const {},
 }) {
   offline = line == 'offline';
   File('${data.path}/journey.json').writeAsStringSync(
@@ -71,6 +76,8 @@ void websites({
       'lowered': lowered,
       'closeInSave': closeInSave,
       'nse': nse,
+      'silent': silent,
+      'late': late,
     }),
   );
 }
@@ -710,6 +717,83 @@ void longList() {
   });
 }
 
+/// Part 12: one website answers after a minute, every other one at once.
+void slowWebsite() {
+  testWidgets('FEAT009 XC48 TC208 one slow website does not hold the Fetch', (
+    tester,
+  ) async {
+    websites(late: {'api.bseindia.com': 60});
+    await openWatchlist(tester, apart: true);
+    await tapOn(tester, add);
+    await type(tester, isinBox, second);
+    final clock = Stopwatch()..start();
+    await tapOn(tester, fetch);
+    await see(tester, 'Found');
+    debugPrint('JOURNEYS: found after ${clock.elapsed}');
+    // The rule is 5 seconds more; without it a Fetch goes on for 20.
+    expect(clock.elapsed, greaterThan(const Duration(seconds: 5)));
+    expect(clock.elapsed, lessThan(const Duration(seconds: 15)));
+    await fill(tester, '9.65', 'GoldenPi');
+    await tapOn(tester, save);
+    await see(tester, 'Saved to Watchlist');
+    await see(tester, 'EXAMPLE POWER LIMITED');
+  });
+}
+
+/// Part 13: the website that named the kind of the bond is silent the second
+/// time, and a later website has another word for it (issue 537).
+void silentWebsite() {
+  testWidgets('FEAT237 XC16 TC111 a silent website changes no saved fact', (
+    tester,
+  ) async {
+    final kept = find.text('Corporate bond');
+    final jumped = find.text('NCD');
+    websites();
+    await openWatchlist(tester, apart: true);
+    await saveBond(tester, twoWords);
+    await see(tester, 'EXAMPLE STEEL LIMITED');
+
+    websites(silent: ['api.bondcentral.in']);
+    await fetchBond(tester, twoWords);
+    await see(tester, 'Found');
+    await until(tester, kept);
+    expect(jumped, findsNothing);
+    await back(tester);
+    await tapText(tester, 'EXAMPLE STEEL LIMITED');
+    await until(tester, details);
+    await until(tester, kept);
+    expect(jumped, findsNothing);
+  });
+}
+
+/// Part 14: another ISIN is typed while Fetch works, and no website answers.
+void changedIsin() {
+  testWidgets('FEAT009 XC20 TC187 a changed ISIN without an answer waits too', (
+    tester,
+  ) async {
+    bool canFetch() => tester.widget<FilledButton>(fetch).onPressed != null;
+    websites(line: 'down', late: {'all': 3});
+    await openWatchlist(tester, apart: true);
+    await fetchBond(tester, second);
+    await see(tester, 'Checking');
+    await type(tester, isinBox, third);
+    expect(find.text('Checking'), findsOne, reason: 'typed during the Fetch');
+    await until(tester, find.text('Checking'), gone: true);
+    final clock = Stopwatch()..start();
+    websites();
+    while (!canFetch()) {
+      expect(find.text('No answer'), findsNothing, reason: 'the other ISIN');
+      expect(find.textContaining('websites down'), findsNothing);
+      if (clock.elapsed > const Duration(seconds: 90)) fail('no end');
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+    expect(clock.elapsed, greaterThan(const Duration(seconds: 55)));
+    await tapOn(tester, fetch);
+    await see(tester, 'Found');
+    await see(tester, 'EXAMPLE BANK LIMITED');
+  });
+}
+
 Future<void> main() async {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
   WidgetController.hitTestWarningShouldBeFatal = true;
@@ -737,6 +821,12 @@ Future<void> main() async {
       packedList();
     case '10':
       longList();
+    case '12':
+      slowWebsite();
+    case '13':
+      silentWebsite();
+    case '14':
+      changedIsin();
     default:
       test('no journey', () => fail('unknown part $part'));
   }
