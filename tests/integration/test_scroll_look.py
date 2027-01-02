@@ -127,8 +127,10 @@ def refused(kind, path):
 
 def test_the_three_right_files_are_taken(tmp_path):
     for kind in "AB":
-        assert refused(kind, measuring_file(tmp_path / f"{kind}.apk", kind))[0] == 0
-    assert refused("reader", reader_file(tmp_path / "reader.apk"))[0] == 0
+        code, said = refused(kind, measuring_file(tmp_path / f"{kind}.apk", kind))
+        assert (code, said.startswith("good: ")) == (0, True), said
+    code, said = refused("reader", reader_file(tmp_path / "reader.apk"))
+    assert (code, said.startswith("good: ")) == (0, True), said
 
 
 OLD = b"0" * 32 + b"product "

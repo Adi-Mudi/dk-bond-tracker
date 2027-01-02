@@ -127,7 +127,7 @@ def main(kind, apks):
     bad = 0
     for apk in apks:
         found = problems(kind, Path(apk))
-        print(*(f"REFUSED {apk}: {one}" for one in found) or [f"good: {apk} is file {kind}, number {NUMBER}, built by {built_by(apk)}"], sep="\n")
+        print(*[f"REFUSED {apk}: {one}" for one in found] or [f"good: {apk} is file {kind}, number {NUMBER}, built by {built_by(apk)}"], sep="\n")
         bad += len(found)
     return 1 if bad or not apks else 0
 
