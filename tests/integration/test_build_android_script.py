@@ -336,3 +336,33 @@ def test_FEAT236_XC9_TC54_the_finished_files_are_started_on_the_emulator(source)
         ["app-debug.apk"],
         ["app-x86_64-test-saved.apk", "finished", "app-x86_64-release-saved.apk"],
     ]
+
+
+def test_the_finished_files_are_the_short_part_of_the_phone_tests(source):
+    """journey-tests.yml runs them first (#705). Who runs the journeys alone still gets both; only a run that says so leaves
+    them out, and then the other part must have run before."""
+    look(source, 0)
+    (source / "config/scripts/journeys.sh").write_text(
+        'echo "PHONE $(basename "$1") ${2:-}"\n', encoding="utf-8"
+    )
+    emulator = {"DKBT_DEVICE": "emulator-5554"}
+    short = build(source, "finished", **emulator)
+    assert short.returncode == 0, short.stdout + short.stderr
+    assert "LOOKED --pair --saved " in short.stdout
+    assert [one for one in short.stdout.splitlines() if one.startswith("PHONE")] == [
+        "PHONE app-x86_64-test-saved.apk finished"
+    ]
+    long = build(source, "journeys", **emulator, DKBT_FINISHED_APPS="before")
+    assert long.returncode == 0, long.stdout + long.stderr
+    assert [
+        one.strip() for one in long.stdout.splitlines() if one.startswith("PHONE")
+    ] == ["PHONE app-debug.apk"]
+    assert "the finished apps were started before" in long.stdout
+
+
+@pytest.mark.parametrize("device", ["", "R5CT10"])
+def test_the_finished_files_never_start_on_the_phone_of_a_person(source, device):
+    look(source, 0)
+    done = build(source, "finished", DKBT_DEVICE=device)
+    assert done.returncode == 1 and "only on an emulator" in done.stdout
+    assert not (source / OUT).exists()
