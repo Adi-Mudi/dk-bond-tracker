@@ -1,0 +1,277 @@
+"""Which file of Portfolio and Goals stands in which commit. remake.py reads this list; nothing here names an approval.
+
+A pattern is matched on the whole path and * also takes "/". `but` takes paths out again. Each changed file must fit
+exactly one commit, or stand in STATES: then it comes in several commits, first in an earlier state, last as finished.
+"""
+
+CORE = "apps/frontend/lib/core/"
+LIB = "apps/frontend/lib/features/"
+TEST = "apps/frontend/test/"
+ENGINE = "apps/backend/src/"
+PYTEST = "apps/backend/tests/"
+PLAN = "docs/planning/"
+
+# The app lock: engine, app and tests of FEAT-157.
+LOCK = [
+    f"{ENGINE}features/settings/*",
+    f"{ENGINE}shared/config/*",
+    f"{ENGINE}shared/db/settings_row.py",
+    f"{PYTEST}test_feat157_*",
+    f"{PYTEST}test_feat088_eye.py",
+    f"{PYTEST}watchlist_help.py",
+    "apps/backend/.env.example",
+    "apps/frontend/android/*",
+    f"{CORE}storage/lock_sign.dart",
+    f"{CORE}storage/phone_lock.dart",
+    f"{CORE}widgets/app_lock.dart",
+    f"{LIB}settings/*",
+    f"{TEST}core/widgets/app_lock_test.dart",
+    f"{TEST}features/settings/*",
+    "tests/integration/test_feat236_names_before_flutter.py",
+    "observability/semconv.json",
+    "observability/telemetry-plan.json",
+]
+# The one late step of the contract. App faults changes these files too, so they are laid on top of theirs.
+LATE = [
+    "contracts/CHANGELOG.md",
+    "contracts/changelog.json",
+    "contracts/catalog.json",
+    "contracts/api_style_selection.json",
+    "contracts/third_party_contract.json",
+    "contracts/locks/*",
+]
+# The repairs of faults that feat itself has. Each test was red there.
+LOG = [f"{CORE}storage/shell_log.dart", f"{TEST}core/storage/shell_log_test.dart", f"{PYTEST}test_feat033_log_mask.py"]
+COPY = ["config/scripts/strength_test.py", f"{PYTEST}test_feat242_rule_edges.py"]
+DATABASE_TESTS = [
+    f"{PYTEST}test_feat033_version_8.py",
+    f"{PYTEST}test_database_upgrade.py",
+    f"{PYTEST}test_feat???_version_?.py",
+    f"{PYTEST}test_feat237_*",
+    f"{PYTEST}test_feat240_store.py",
+    "tests/integration/test_p*.py",
+    "tests/integration/test_table_owners.py",
+]
+CONTRACT_TESTS = [
+    f"{PYTEST}contract_help.py",
+    f"{PYTEST}test_feat242_contract_checker.py",
+    f"{PYTEST}test_feat242_question_checks.py",
+    f"{PYTEST}test_feat242_generated_requests.py",
+    "tests/integration/test_contract_lists.py",
+]
+GOAL_TESTS = [f"{PYTEST}test_feat033_goals.py"]
+DESIGN = ["docs/reviews/fe-design/*", "docs/reviews/post-v1/*", f"{PLAN}locks/front-end-design-*", f"{PLAN}app-navigation.*"]
+# Front-end tests that open the whole app or the form of the Move.
+WHOLE_APP = [
+    f"{TEST}connect_test.dart",
+    f"{TEST}feat*_test.dart",
+    f"{TEST}real_*_test.dart",
+    f"{TEST}features/feat033_large_screens_test.dart",
+    f"{TEST}features/portfolio/feat033_name_in_question_test.dart",
+    f"{TEST}features/portfolio/feat088_portfolio_pictures_test.dart",
+]
+WATCHLIST_PICTURES = [f"{TEST}goldens/{one}*.png" for one in ("details", "ledger_", "remove", "move_")]
+REHEARSAL = f"{TEST}feat033_journeys_rehearsal_test.dart"
+
+COMMITS = [
+    {
+        "id": "log",
+        "title": "fix(logging): #622 FEAT-033 a very long error text stopped the app",
+        "take": LOG,
+        "text": """The mask of the log tried each letter of a text as the start of a mail address. A text of 200,000 letters took
+minutes, in the engine and in the app (PG-19, PG-21, PG-22). Now an address is tried only where a name begins, and the
+work grows only with the length of the text. A name of any length is hidden, and so is an ISIN or a key that touches one.
+This fault stands in feat; the new tests are red there.""",
+    },
+    {
+        "id": "copy",
+        "title": "fix(ci): #622 FEAT-033 the strength test copies the list of packages",
+        "take": COPY,
+        "text": """A test reads requirements-android.lock, and the tool did not copy it, so no run with planted mistakes could
+start. A test compares now what the tests read with what is copied. This fault stands in feat; the test is red there.""",
+    },
+    {
+        "id": "design",
+        "title": "docs(design): #622 FEAT-033 FEAT-157 the locked pages and their lists",
+        "take": ["design/frontend/*", *DESIGN],
+        "text": """The pages of Portfolio and Goals, the hint for a payout that came early and the page of the app lock, with the
+lists of designs, the points for the Developer and the lock records of the front end.""",
+    },
+    {
+        "id": "requirements",
+        "title": "docs(requirements): #622 FEAT-033 FEAT-157 specs, rules and decisions",
+        "take": ["docs/specs/*", f"{PLAN}*", "docs/adr/*", "docs/reviews/portfolio-goals/*", "docs/reviews/requirements/*"],
+        "but": [f"{PLAN}locks/*", f"{PLAN}app-navigation.*", f"{PLAN}user-docs-plan.json"],
+        "text": """The requirements of Portfolio, Goals, Move to Portfolio and the app lock: PRD, RTM, rules, glossary, traceability
+matrix, the specs of FEAT-033, FEAT-060, FEAT-070, FEAT-088, FEAT-095, FEAT-098 and FEAT-157, ADR-0071, the decisions and
+the verification. The specs are in review; none of them is approved here.
+The records have their finished words, so they also speak of code that comes in the next commits.""",
+    },
+    {
+        "id": "database",
+        "title": "feat(db): #622 FEAT-033 database version 8 for payouts and the app lock",
+        "take": ["db/*", "design/db/*", "docs/reviews/db-changes/*", "tools/db-*", *DATABASE_TESTS],
+        "code": True,
+        "text": """A payout can be "not for me", the lock can be paused, and the triggers know the month of an early exit (CR-080,
+CR-081, ADR-0021 and ADR-0022 of the database). With the drawings, the dictionary, the coverage and the upgrade tests.""",
+    },
+    {
+        "id": "contract",
+        "title": "feat(contract)!: #622 FEAT-033 the operations of Portfolio and Goals",
+        "take": [
+            "contracts/*",
+            "design/backend/*",
+            "tools/be-design/*",
+            "docs/reviews/contract-design/*",
+            "config/scripts/check_contract_lists.py",
+            f"{ENGINE}shared/http/operations.json",
+            f"{ENGINE}shared/http/contract.py",
+            f"{ENGINE}shared/http/errors.py",
+            f"{ENGINE}shared/health/*",
+            f"{CORE}network/generated/*",
+            f"{TEST}core/network/generated/*",
+            *CONTRACT_TESTS,
+        ],
+        "but": [*LATE, "design/backend/be-lock.json", "design/backend/locks/*", "design/backend/output-gate/*"],
+        "code": True,
+        "text": """Contract 0.10.0 with its schemas, the checks of each request, the client of the app and the design of the engine.
+New: getPlannedPayouts, linkGoal, restoreGoal and the pause of the app lock in updatePrefs. One answer names at most 50
+wrong fields. The change log, the baseline and the lock records of the contract follow in one commit of their own.""",
+        "footer": """BREAKING CHANGE: answers have new required fields, a bound is wider, and answers that the engine never gave are
+gone (CR-API-36 and CR-API-39). App and engine are one file, so no older reader exists.""",
+    },
+    {
+        "id": "goals-engine",
+        "title": "feat(goals): #622 FEAT-033 the engine of the Goals",
+        "take": [f"{ENGINE}features/goals/*", f"{ENGINE}features/sync/*", f"{ENGINE}shared/texts.py", *GOAL_TESTS],
+        "code": True,
+        "text": """Goals with their bonds, months, progress and archive. The time of India stands once, in the shared texts. The
+engine opens these answers in the next commit, and the tests over HTTPS stand there.""",
+    },
+    {
+        "id": "portfolio-engine",
+        "title": "feat(portfolio): #622 FEAT-033 the engine of Portfolio and Move",
+        "take": [
+            f"{ENGINE}features/portfolio/*",
+            f"{ENGINE}features/watchlist/*",
+            f"{ENGINE}features/maintenance/*",
+            f"{ENGINE}shared/errors/*",
+            f"{ENGINE}shared/http/writes.py",
+            f"{ENGINE}app.py",
+            "apps/backend/.importlinter*",
+            f"{PYTEST}*",
+        ],
+        "but": [*LOG, *COPY, *LOCK, *DATABASE_TESTS, *CONTRACT_TESTS, *GOAL_TESTS],
+        "code": True,
+        "text": """Bought bonds with their states, planned payouts, payments, early exit, months, return of a year, Sync of one bond,
+and the Move from the Watchlist in one step. The goals and the Portfolio are connected to the engine.
+Faults that were made and repaired on the branch never reached feat; they are part of this commit: an exit keeps every
+Due payout, one bond has one final payment, and how a bond ends is one rule everywhere.""",
+    },
+    {
+        "id": "portfolio-app",
+        "title": "feat(portfolio): #622 FEAT-033 the Portfolio pages and the payments",
+        "take": [f"{CORE}*", "apps/frontend/lib/l10n/*", f"{LIB}portfolio/*", f"{TEST}*"],
+        "but": [
+            *LOG,
+            *LOCK,
+            *WHOLE_APP,
+            *WATCHLIST_PICTURES,
+            f"{CORE}network/generated/*",
+            f"{TEST}core/network/generated/*",
+            f"{TEST}features/goals/*",
+            f"{TEST}features/watchlist/*",
+            f"{TEST}goldens/goal*",
+        ],
+        "code": True,
+        "text": """Holdings, the page of a bond, Payout Details and the sheet of a payment with its checks, and the shared parts of the
+app: words, windows, copy sign, menu and the eye. main.dart opens the pages when all of them are there.
+Repaired on the branch before feat saw it: names in a question were enlarged twice, and a window closed twice.""",
+    },
+    {
+        "id": "goals-app",
+        "title": "feat(goals): #622 FEAT-033 the pages of the Goals",
+        "take": [f"{LIB}goals/*", f"{TEST}features/goals/*", f"{TEST}goldens/goal*"],
+        "code": True,
+        "text": """The list of goals, the page of a goal with its months and bonds, the form, Archive and Undo.
+Repaired on the branch before feat saw it: contrast, names of controls, and lists of 1,000 goals.""",
+    },
+    {
+        "id": "lock",
+        "title": "feat(settings): #622 FEAT-157 the app lock can be paused or turned off",
+        "take": LOCK,
+        "but": ["observability/lock-record.json"],
+        "code": True,
+        "spec": "FEAT-157",
+        "text": """The Settings page with the switch of the app lock and its pause, and the settings of the engine, which also keep
+the choice of the eye (FEAT-088). A restart of the phone always ends a pause. The list of open apps shows no picture.
+Repaired on the branch before feat saw it: the number of starts had no column, so no setting could be read.""",
+    },
+    {
+        "id": "move",
+        "title": "feat(watchlist): #622 FEAT-033 Move to Portfolio, all pages connected",
+        "take": [f"{LIB}watchlist/*", "apps/frontend/lib/main.dart", f"{TEST}features/watchlist/*", *WHOLE_APP, *WATCHLIST_PICTURES],
+        "but": [REHEARSAL],
+        "code": True,
+        "text": """The form with its checks, the old payouts, the question before the Move and the way to Goals and back. main.dart
+connects Portfolio, Goals, Settings and the Move, so the app opens them from here on.""",
+    },
+    {
+        "id": "journeys",
+        "title": "test(journeys): #622 FEAT-033 Portfolio, Goals and the Move on emulators",
+        "take": ["apps/frontend/integration_test/*", REHEARSAL, "config/scripts/journeys.sh", "config/scripts/README.md", "tests/helpers/*"],
+        "text": """The journeys with an engine that holds example bonds, and their rehearsal without an emulator.""",
+    },
+    {
+        "id": "contract-records",
+        "title": "docs(contract): #622 FEAT-033 change log, baseline and locks of 0.10.0",
+        "take": LATE,
+        "text": """CR-API-36 and CR-API-39 in the change log, the baseline with the sums of the finished contract, and the lock records.
+It is one late step, because other teams change the same files and land first.""",
+    },
+    {
+        "id": "guide",
+        "title": "docs(user): #622 FEAT-033 FEAT-157 the guide of Portfolio, Goals and lock",
+        "take": ["docs/user/*", f"{PLAN}user-docs-plan.json"],
+        "text": """How a bond moves to the Portfolio, how the lock is paused, and what the signs and messages mean.""",
+    },
+    {
+        "id": "records",
+        "title": "docs(build): #622 FEAT-033 FEAT-157 checklists and lock records",
+        "take": [
+            "docs/build/*",
+            "docs/records.json",
+            "docs/stack/*",
+            "docs/reviews/design-gate/*",
+            "docs/reviews/watchlist-order/*",
+            f"{PLAN}locks/*",
+            "design/security/*",
+            "design/nfr/*",
+            "design/deployment/*",
+            "design/backend/be-lock.json",
+            "design/backend/locks/*",
+            "design/backend/output-gate/*",
+            "observability/lock-record.json",
+            "tools/records/*",
+        ],
+        "but": [f"{PLAN}locks/front-end-design-*"],
+        "text": """The seven checklists of each feature, the list of documents, the security, load and deployment records, and the lock
+records with the sums of the finished files. Entries that say PROVISIONAL still say so.""",
+    },
+]
+
+# path: [(commit, how the finished file is made earlier), ...]; the last commit takes the file as it is.
+#   "counter"          the same words, only the counter of versionStage is lower
+#   "without: REGEX"   the finished file without the lines that fit
+SPEC = "docs/specs/FEAT-033.json"
+STATES = {
+    SPEC: [
+        *((one, "counter") for one in ("requirements", "database", "contract", "goals-engine", "portfolio-engine")),
+        *((one, "counter") for one in ("portfolio-app", "goals-app")),
+        ("move", "finished"),
+    ],
+    "docs/specs/FEAT-157.json": [("requirements", "counter"), ("lock", "finished")],
+    "contracts/openapi.yaml": [("contract", "counter"), ("contract-records", "finished")],
+    f"{ENGINE}shared/logging/__init__.py": [("log", 'without: "settings_changed"'), ("lock", "finished")],
+    f"{ENGINE}app.py": [("portfolio-engine", r"without: features\.settings|add_settings\("), ("lock", "finished")],
+}
