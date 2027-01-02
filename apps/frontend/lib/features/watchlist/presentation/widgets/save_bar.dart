@@ -10,6 +10,7 @@ import 'package:app/features/watchlist/domain/usecases/needed_boxes.dart';
 import 'package:app/features/watchlist/presentation/state/own_values.dart';
 import 'package:app/features/watchlist/presentation/state/save_bond.dart';
 import 'package:app/features/watchlist/presentation/state/typed_fields.dart';
+import 'package:app/features/watchlist/presentation/widgets/bought_bond.dart';
 import 'package:app/features/watchlist/presentation/widgets/coming_soon.dart';
 import 'package:app/features/watchlist/presentation/widgets/fact_words.dart';
 import 'package:app/features/watchlist/presentation/widgets/message_box.dart';
@@ -273,7 +274,12 @@ class _SaveBarState extends ReadingState<SaveBar> {
         isin,
         company,
       ),
-      CompanyBought() => refused(words.refusedBought),
+      CompanyBought(:final isin, :final company) => MessageBox(
+        tone: MessageTone.danger,
+        title: words.refusedBought,
+        said: [words.refusedBought, ?company, ?isin].join(' '),
+        child: BoughtBond(isin: isin, company: company),
+      ),
       InPortfolio() => refused(words.refusedLocked),
       BondEnded(:final day) => refused(words.endedNote(dayWords(day))),
       ChangedMeanwhile() => refused(

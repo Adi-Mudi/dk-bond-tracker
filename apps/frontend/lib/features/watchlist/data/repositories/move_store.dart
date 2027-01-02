@@ -129,7 +129,10 @@ class MoveStore implements MoveRepository {
     final problem = failure.problem;
     if (problem == null) return const MoveUnanswered();
     return switch (problem.refusal?.reason) {
-      ProblemRefusalReason.companyBought => const MoveCompanyBought(),
+      ProblemRefusalReason.companyBought => MoveCompanyBought(
+        isin: problem.refusal?.isin,
+        company: problem.refusal?.company,
+      ),
       ProblemRefusalReason.inPortfolio => const MoveNotFound(),
       _ => switch (problem.code) {
         ErrorCode.companyLimitExceeded => const MoveAboveMaximum(),

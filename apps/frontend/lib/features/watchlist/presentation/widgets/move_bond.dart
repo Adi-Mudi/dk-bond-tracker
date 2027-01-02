@@ -14,6 +14,7 @@ import 'package:app/features/watchlist/presentation/state/india_day.dart';
 import 'package:app/features/watchlist/presentation/state/ledger.dart';
 import 'package:app/features/watchlist/presentation/state/move_desk.dart';
 import 'package:app/features/watchlist/presentation/state/move_draft.dart';
+import 'package:app/features/watchlist/presentation/widgets/bought_bond.dart';
 import 'package:app/features/watchlist/presentation/widgets/edit_bond.dart'
     show FormPlace;
 import 'package:app/features/watchlist/presentation/widgets/ledger_empty.dart';
@@ -299,10 +300,18 @@ class _MoveFormState extends ReadingState<_MoveForm> {
           ProblemStrip(
             key: _problem,
             title: words.moveFailed,
-            text: [
-              if (failure is MoveCompanyBought) words.refusedBought,
-              words.portfolioSaveFailedHelp,
-            ].join('\n'),
+            reason: switch (failure) {
+              MoveCompanyBought(:final isin, :final company) => Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                spacing: AppSpace.xxs,
+                children: [
+                  Text(words.refusedBought, style: AppText.caption),
+                  BoughtBond(isin: isin, company: company),
+                ],
+              ),
+              _ => null,
+            },
+            text: words.portfolioSaveFailedHelp,
             onAgain: () => _ask().ignore(),
             onDismiss: _draft.dismiss,
           ),

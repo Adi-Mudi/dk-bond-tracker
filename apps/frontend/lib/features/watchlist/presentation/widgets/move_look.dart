@@ -46,6 +46,7 @@ extension MoveWords on AppLocalizations {
     BoxSlip.amountTooManyDecimals => amountTooManyDecimals,
     BoxSlip.amountAboveMaximum => moveMaximum(rupees(draft.maximumMinor)),
     BoxSlip.dayInFuture => portfolioInFuture(portfolioPurchaseDate),
+    BoxSlip.dayTooEarly => movePurchaseTooEarly,
     BoxSlip.bondEnded => moveBondEnded(plainDay(draft.facts.maturityDate!)),
     BoxSlip.creditDay => creditDayWrong,
     BoxSlip.refused => null,

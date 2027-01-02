@@ -3379,6 +3379,10 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get movePurchaseTooEarly =>
+      'Purchase Date: enter a day from 1 Jan 1990 on.';
+
+  @override
   String moveBondEnded(String day) {
     return 'Purchase Date: the bond ended on $day.';
   }
@@ -3392,6 +3396,10 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get moveDayFromWebsites =>
       'From the bond websites. Tap the pencil if your broker tells another day.';
+
+  @override
+  String get moveDayOwn =>
+      'Your own day from the Watchlist. Tap the pencil if your broker tells another day.';
 
   @override
   String get moveDayUnknown =>

@@ -15,7 +15,11 @@ class MoveAboveMaximum extends MoveOutcome {
 }
 
 class MoveCompanyBought extends MoveOutcome {
-  const MoveCompanyBought();
+  const MoveCompanyBought({this.isin, this.company});
+
+  /// The bond that is bought already.
+  final String? isin;
+  final String? company;
 }
 
 /// The entry is not on the Watchlist any more, or the goal is gone.
