@@ -32,7 +32,6 @@ MERGED = (
     "payout_cycle",
     "secured",
     "start_on",
-    "credit_day",
     "listing_status",
 )
 MONTHS: Mapping[PayoutCycle, int] = {"monthly": 1, "quarterly": 3, "halfYearly": 6, "annual": 12}
@@ -76,6 +75,10 @@ DATE_FORMS = (
 
 
 class SourceFailed(Exception):
+    """`answered`: the facts whose own page did answer, though the website failed as a whole (FEAT-237 XC-18 (8))."""
+
+    answered: frozenset[str] = frozenset()
+
     def __init__(self, kind: FailureKind, field: str = "", retry_after: int = 0) -> None:
         super().__init__(f"{kind}: {field}" if field else kind)
         self.kind = kind
@@ -118,6 +121,8 @@ class NewsItem:
 
 @dataclass(frozen=True)
 class SourceFacts:
+    """`unread`: the facts whose page could not be read, so this website is silent for them (FEAT-237 XC-18 (9))."""
+
     source: str
     isin: str | None = None
     company: str | None = None
@@ -147,6 +152,7 @@ class SourceFacts:
     earlier_ratings: tuple[Rating, ...] = ()
     unrated: bool | None = None
     news: tuple[NewsItem, ...] = ()
+    unread: frozenset[str] = frozenset()
 
 
 @dataclass(frozen=True)
@@ -185,12 +191,8 @@ def merge(isin: str, answers: Sequence[SourceFacts]) -> BondFacts:
     if "secured" in given and given["secured"].secured:
         covered = [one for one in of_bond if one.secured and any(getattr(one, name) is not None for name in COVER)]
         given |= dict.fromkeys(COVER, covered[0]) if covered else {}
-    if "payout_cycle" in given:
-        cycle = given["payout_cycle"].payout_cycle
-        same = [one for one in of_bond if one.credit_day is not None and one.payout_cycle in (None, cycle)]
-        given.pop("credit_day", None)
-        if same and cycle != "atMaturity":
-            given["credit_day"] = same[0]
+    if website := day_giver(of_bond, given["payout_cycle"].payout_cycle if "payout_cycle" in given else None):
+        given["credit_day"] = website
     given |= money_risks(of_bond)
     values = {name: getattr(one, name) for name, one in given.items()}
     if ending := next((one for one in of_bond if one.maturity_on or one.no_end_date), None):
@@ -198,6 +200,12 @@ def merge(isin: str, answers: Sequence[SourceFacts]) -> BondFacts:
         values |= {"maturity_on": ending.maturity_on, "no_end_date": ending.no_end_date}
     given_by = {name: one.source for name, one in given.items()}
     return BondFacts(SourceFacts(source="merged", isin=isin, **values), None, given_by)
+
+
+def day_giver(answers: Sequence[SourceFacts], cycle: str | None) -> SourceFacts | None:
+    """The cycle and the day are one pair: a day comes only from a website that says this cycle."""
+    told = (one for one in answers if one.payout_cycle == cycle and one.credit_day is not None)
+    return None if cycle == "atMaturity" else next(told, None)
 
 
 def money_risks(of_bond: Sequence[SourceFacts]) -> dict[str, SourceFacts]:

@@ -14,6 +14,7 @@ from backend.src.features.sync.joining import FACTS, Joined, Moments, Stored
 from backend.src.features.sync.names import name_key
 from backend.src.features.sync.rating_facts import Lowered, Signal
 from backend.src.features.sync.rules import Rating, SourceFacts, grade
+from backend.src.features.sync.steady import NO_WEBSITE, RATERS
 from backend.src.shared.db import alert_rows
 from backend.src.shared.ids import new_id
 from backend.src.shared.texts import CAME_IN, COMPLETE
@@ -92,6 +93,17 @@ def name_company(conn: sqlite3.Connection, company: str, name: str) -> bool:
         conn.execute("ROLLBACK TO company_name")
     conn.execute("RELEASE company_name")
     return not taken
+
+
+def name_of_old_app(conn: sqlite3.Connection, company: str) -> bool:
+    """The old app gave the name, and no bond of this company shows a website for it."""
+    shown = {code for (code,) in conn.execute(statements.SHOWN_FOR_THE_NAME, (company,)) if code}
+    return "oldApp" in shown and shown <= {*NO_WEBSITE, *RATERS}
+
+
+def clear_name_giver(conn: sqlite3.Connection, company: str) -> None:
+    """After a new name: each bond shows it without a website and a day, until a website says it for that bond."""
+    conn.execute(statements.CLEAR_NAME_GIVER, (company,))
 
 
 def bond_id(conn: sqlite3.Connection, isin: str) -> str | None:

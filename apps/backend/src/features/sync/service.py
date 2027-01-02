@@ -45,10 +45,11 @@ class SyncService:
         told = {code: one for code, one in by_code.items() if code not in asking.only_from_memory()}
         offline = not asking.answered() and is_offline(told)
         proven = any(not isinstance(one, SourceFailed) for one in told.values())
-        fetched = Fetched(isin, started, by_code if proven and not offline else told, trigger, turn)
+        fetched = Fetched(isin, started, by_code if proven and not offline else told, trigger, turn, asking.not_asked())
         if any(isinstance(one, SourceFacts) and one.isin == isin for one in fetched.outcomes.values()):
             return self._store.keep(fetched)
-        if self._nobody_knows(outcomes):
+        gave_up = any(isinstance(one, SourceFailed) and one.kind == "timeout" for one in by_code.values())
+        if not gave_up and self._nobody_knows(outcomes):  # a website that did not answer may know the bond (task 699)
             self._store.keep_run(fetched)
             return None
         error = self._error(outcomes.get(REGISTER))
@@ -138,6 +139,9 @@ class Round:
 
     def only_from_memory(self) -> set[str]:
         return self._deadline.only_from_memory()
+
+    def not_asked(self) -> frozenset[str]:
+        return frozenset(self._engines[name].config.code for name in self._raters)
 
     def _send(self, names: list[str], subject: Subject) -> None:
         self.asked.update(names)

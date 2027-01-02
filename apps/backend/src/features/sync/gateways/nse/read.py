@@ -107,6 +107,7 @@ def read(pages: Pages, subject: Subject, config: SourceConfig) -> SourceFacts | 
     rated = facts_or_failure(read_ratings, "ratings", pages, subject, config)
     failed = [one for one in (bond, rated) if isinstance(one, SourceFailed)]
     if failed and not any(isinstance(one, SourceFacts) for one in (bond, rated)):
+        failed[0].answered = frozenset() if isinstance(rated, SourceFailed) else frozenset({"company"})
         raise failed[0]
     for failure in failed:
         if failure.kind == "layout_changed":
@@ -121,4 +122,8 @@ def read(pages: Pages, subject: Subject, config: SourceConfig) -> SourceFacts | 
             ended_ratings=rated.ended_ratings,
             earlier_ratings=rated.earlier_ratings,
         )
-    return next((one for one in (bond, rated) if isinstance(one, SourceFacts)), None)
+    if isinstance(bond, SourceFacts):
+        return replace(bond, unread=frozenset({"company"})) if failed else bond
+    if isinstance(rated, SourceFacts):
+        return replace(rated, unread=frozenset({"no_end_date"})) if failed else rated
+    return None

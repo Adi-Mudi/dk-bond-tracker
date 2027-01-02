@@ -8,12 +8,12 @@ from functools import partial
 from typing import TYPE_CHECKING
 from weakref import WeakKeyDictionary
 
-from backend.src.features.sync import change_store, limits, lowerings, market_store, repository
+from backend.src.features.sync import change_store, limits, lowerings, market_store, repository, steady
 from backend.src.features.sync.evidence import INDIA
 from backend.src.features.sync.joining import FactChange, Joined, Stored, join
 from backend.src.features.sync.names import company_key
 from backend.src.features.sync.repository import Run, Snapshot
-from backend.src.features.sync.rules import BondFacts, SourceFacts, SourceFailed, merge
+from backend.src.features.sync.rules import BondFacts, SourceFacts, SourceFailed
 from backend.src.shared import logging as log
 from backend.src.shared.ids import new_id
 from backend.src.shared.jobs import LeaseLost, nothing
@@ -48,16 +48,32 @@ def in_ms(moment: dt.datetime) -> int:
 class Fetched:
     """What the asked websites said about one ISIN, by website code; a late website is a timeout.
 
-    `turn` is asked inside the transaction that stores: a Sync that was given up writes nothing any more."""
+    `turn` is asked inside the transaction that stores: a Sync that was given up writes nothing any more.
+    `not_asked`: rating agencies nobody could ask, because no website named the company. They are silent for what is
+    saved, but they did not fail."""
 
     isin: str
     started_at: dt.datetime
     outcomes: Mapping[str, Outcome]
     trigger: str = "isinEntry"
     turn: Callable[[], None] = nothing
+    not_asked: frozenset[str] = frozenset()
 
     def failures(self) -> dict[str, SourceFailed]:
         return {code: one for code, one in self.outcomes.items() if isinstance(one, SourceFailed)}
+
+    def silent(self) -> frozenset[str]:
+        return self.not_asked | self.failures().keys()
+
+    def silent_for_the_name(self) -> list[str]:
+        """In the fixed order. An agency gives no name, so nobody waits for it."""
+        return [code for code, one in self.outcomes.items() if code not in steady.RATERS and not answered_name(one)]
+
+
+def answered_name(said: Outcome) -> bool:
+    if isinstance(said, SourceFailed):
+        return "company" in said.answered
+    return said is None or "company" not in said.unread
 
 
 class NoLongerWatched(Exception):
@@ -122,20 +138,27 @@ class FetchStore:
         fetched.turn()
         if fetched.trigger == SYNC and not repository.is_watched(conn, fetched.isin):
             raise NoLongerWatched
+        company, name = repository.company_of(conn, fetched.isin, now_ms)
+        of_old_app = repository.name_of_old_app(conn, company)
         if late := self._too_late(conn, fetched, now_ms):
             repository.add_run(conn, run_of(fetched, moment))
-            return join(late, (), today, now_ms), 0
-        company, name = repository.company_of(conn, fetched.isin, now_ms)
-        left_out = []
-        while told := merge(fetched.isin, answers).facts.company:
-            if company_key(told) == company_key(name) or repository.name_company(conn, company, told):
-                break
-            left_out += [one for one in answers if company_key(one.company) == company_key(told)][:1]
-            answers = [without_name(one, company_key(told)) for one in answers]
+            return join(steady.with_own_name_giver(late, of_old_app=of_old_app), (), today, now_ms), 0
         stored = repository.read_bond(conn, fetched.isin)
-        bond = repository.bond_id(conn, fetched.isin) or repository.add_bond(conn, fetched.isin, company, now_ms)
         known = stored or Stored(SourceFacts("stored", fetched.isin), {})
-        known = replace(known, facts=replace(known.facts, company=name))
+        known = replace(known, facts=replace(known.facts, company=name), failed=fetched.silent())
+        known = steady.with_own_name_giver(known, of_old_app=of_old_app)
+        silent, order, left_out = fetched.silent_for_the_name(), list(fetched.outcomes), []
+        while giver := steady.name_giver(known, silent, order, answers, of_old_app=of_old_app):
+            if company_key(giver.company) == company_key(name):
+                break
+            if repository.name_company(conn, company, giver.company or ""):
+                repository.clear_name_giver(conn, company)
+                name = giver.company
+                break
+            left_out.append(giver)
+            answers = [without_name(one, company_key(giver.company)) for one in answers]
+        known, answers = steady.with_only_this_name(known, name, silent, order, answers)
+        bond = repository.bond_id(conn, fetched.isin) or repository.add_bond(conn, fetched.isin, company, now_ms)
         before = join(known, (), today, now_ms).answer
         joined = join(known, answers, today, now_ms)
         repository.update_bond(conn, bond, joined, now_ms)
