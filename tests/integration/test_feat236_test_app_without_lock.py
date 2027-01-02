@@ -17,8 +17,9 @@ KOTLIN = (
 GRADLE = (APP / "android/app/build.gradle.kts").read_text(encoding="utf-8")
 BUILD = (ROOT / "config/scripts/build_android.sh").read_text(encoding="utf-8")
 JOURNEYS = (ROOT / "config/scripts/journeys.sh").read_text(encoding="utf-8")
+# Everything that tells Dart code how it was built or where it runs
 KINDS_AND_SWITCHES = re.compile(
-    r"\bk(?:Debug|Profile|Release)Mode\b|\bfromEnvironment\b|\bPlatform\.environment\b"
+    r"\bk(?:Debug|Profile|Release)Mode\b|\bkIs\w+|\w*Environment\b|\bappFlavor\b|\bassert\s*\(|\bPlatform\.|\bdefaultTargetPlatform\b"
 )
 
 
@@ -28,8 +29,35 @@ def part(text, start):
     return text.partition(start)[2].partition(";")[0]
 
 
+def code_of(file):
+    """Dart code in one line, without comments."""
+    text = file.read_text(encoding="utf-8")
+    return " ".join(re.sub(r"^\s*//.*$", "", text, flags=re.MULTILINE).split())
+
+
+def test_FEAT236_XC9_TC68_the_rule_uses_the_id_alone():
+    """ "|| appFlavor == 'real'" opened the real app, and a list of forbidden words did not know this one. So the whole rule has
+    its exact text, and the file with the rule and the question to Android may use only these names: a new name, whatever
+    it asks, is read by a person first."""
+    code = code_of(RULE_FILE)
+    assert (
+        "const _ribbons = { 'com.dkbondtracker.app.test': 'TEST', 'com.dkbondtracker.app.dev': 'DEV', }; "
+        "String? ribbonOf(List<String> startWords) => startWords.length == 1 ? _ribbons[startWords.single] : null; "
+        "bool opensWithoutLock(List<String> startWords) => ribbonOf(startWords) != null; "
+        "Future<bool> unlock("
+    ) in code
+    assert set(re.findall(r"[A-Za-z_]\w*", re.sub(r"'[^']*'", "", code))) == set(
+        """
+        import export show const required return try on catch if await async null false bool String List Future
+        _ribbons ribbonOf startWords length single opensWithoutLock
+        unlock reason tapped window authenticate localizedReason sensitiveTransaction AppSettings askTwiceAfterAFace
+        LocalAuthentication LocalAuthException LocalAuthExceptionCode e code noCredentialsSet MethodChannel invokeMethod
+        """.split()
+    )
+
+
 def test_FEAT236_XC9_TC38_the_rule_asks_no_switch_and_no_kind_of_build():
-    assert not KINDS_AND_SWITCHES.search(RULE_FILE.read_text(encoding="utf-8"))
+    assert not KINDS_AND_SWITCHES.search(code_of(RULE_FILE))
     assert part(MAIN, "final noLock =").strip() == "opensWithoutLock(widget.startWords)"
     assert MAIN.count("noLock") == 2, "made once, used once"
     old = "WITHOUT_" + "LOCK"
@@ -115,6 +143,9 @@ def test_FEAT236_XC9_TC40_the_required_check_runs_the_app_as_a_release():
     ).read_text(encoding="utf-8")
     script = (ROOT / "config/scripts/release_tests.sh").read_text(encoding="utf-8")
     assert "-Ddart.vm.product=true" in script and "--disable-dart-asserts" in script
+    words = re.search(r"\n  for flavour in ([\w ]+); do", script)[1].split()
+    assert set(words) == set(flavours()) - {"dev"}, "the DEV app is never a release"
+    assert '"-DFLUTTER_APP_FLAVOR=$flavour"' in script
 
 
 def test_FEAT236_XC9_TC43_the_speed_test_gets_the_words_of_the_start():

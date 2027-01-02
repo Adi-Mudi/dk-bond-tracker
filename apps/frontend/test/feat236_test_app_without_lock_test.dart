@@ -167,6 +167,7 @@ void main() {
 
   test('FEAT236 XC9 TC40 this run is the kind of build that was asked for', () {
     expect(kReleaseMode, releaseRun);
+    expect(appFlavor, releaseRun ? isIn(['real', 'trial']) : isNull);
   });
 
   /// The app as Android starts it: main itself, with the real question to Android behind the lock.
