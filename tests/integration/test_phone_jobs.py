@@ -1,4 +1,5 @@
-"""A red phone test stops a merge, and the long phone tests wait for the short ones (issue 705, points 6 and 7)."""
+"""A red phone test stops a merge, and the long phone tests wait for the short ones (issue 705, points 6 and 7;
+FEAT-236, FEAT-118)."""
 
 import copy
 import importlib.util
