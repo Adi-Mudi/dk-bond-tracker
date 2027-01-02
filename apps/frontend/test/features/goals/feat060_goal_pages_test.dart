@@ -634,6 +634,11 @@ void main() {
         findsExactly(2),
         reason: 'the one shared part (PF-A7)',
       );
+      final row = find.ancestor(
+        of: find.byType(CopyTag).first,
+        matching: find.byType(InkWell),
+      );
+      expect(tester.getSize(row.first).height, 106, reason: 'as approved');
       await tapOn(tester, find.byTooltip('Copy company name and ISIN'));
       expect(copied, 'Example Housing Limited INE000S07086');
       expect(asked.bonds, isEmpty);

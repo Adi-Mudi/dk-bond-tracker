@@ -71,13 +71,12 @@ class _Bond extends ReadingWidget {
     final words = AppLocalizations.of(context);
     final facts = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
-      spacing: 18,
       children: [
-        CopyTag.company(bond.company, bond.isin, size: NameSize.sheet),
+        _Line(CopyTag.company(bond.company, bond.isin, letters: AppText.pill)),
         Wrap(
           crossAxisAlignment: WrapCrossAlignment.center,
           children: [
-            CopyTag.isin(bond.isin),
+            _Line(CopyTag.isin(bond.isin)),
             if (bond.coupon case final coupon?)
               Text(
                 words.percentValue(coupon.toStringAsFixed(2)),
@@ -130,14 +129,14 @@ class _Bond extends ReadingWidget {
           // Each copy sign keeps its whole touch area inside the card.
           child: OverhangHost(
             child: Padding(
-              padding: const EdgeInsets.fromLTRB(12, 14, 11, 14),
+              padding: const EdgeInsets.fromLTRB(12, 5, 11, 5),
               child: stacked
                   ? Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
                         facts,
                         Padding(
-                          padding: const EdgeInsets.only(top: 9),
+                          padding: const EdgeInsets.only(bottom: 9),
                           child: Row(
                             mainAxisAlignment: MainAxisAlignment.end,
                             spacing: AppSpace.s,
@@ -163,4 +162,22 @@ class _Bond extends ReadingWidget {
       ),
     );
   }
+}
+
+/// A line as high as the touch area of its copy sign.
+class _Line extends StatelessWidget {
+  const _Line(this.tag);
+
+  final CopyTag tag;
+
+  @override
+  Widget build(BuildContext context) => ConstrainedBox(
+    constraints: const BoxConstraints(minHeight: AppSize.touch),
+    child: Align(
+      alignment: Alignment.centerLeft,
+      widthFactor: 1,
+      heightFactor: 1,
+      child: tag,
+    ),
+  );
 }
