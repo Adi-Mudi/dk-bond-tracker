@@ -2,11 +2,12 @@
  "$schema": "tools/records/document.schema.json",
  "id": "observability-runbooks-auth-anomaly",
  "title": "Runbook: Repeated failed engine authentication",
- "version": "1.0.0",
- "versionNote": "records-kept-as-json",
+ "version": "1.0.1",
+ "versionStage": "dev.1",
+ "versionNote": "a-free-port-at-each-start",
  "status": "in use",
  "owner": "the Developer",
- "updatedOn": "2026-12-21",
+ "updatedOn": "2027-01-02",
  "blocks": [
   {"heading": "Runbook: Repeated failed engine authentication", "level": 1},
   {"text": [
@@ -16,7 +17,7 @@
   {"heading": "Meaning", "level": 2},
   {"text": "More than 20 auth_failed in 10 minutes, or ≥ 3 oauth_callback_rejected in 10 minutes (auth-detail S7-L5-7.10).", "gap": 0},
   {"heading": "User impact", "level": 2},
-  {"text": "Another app on the phone may be probing the engine on 127.0.0.1:5000, or the nonce may be exposed.", "gap": 0},
+  {"text": "Another app on the phone may be probing the port of the engine on 127.0.0.1, or the nonce may be exposed.", "gap": 0},
   {"heading": "Mitigate first", "level": 2},
   {"steps": [
    "Preserve evidence first: pull the logs from the debug-capable build over USB (`adb exec-out run-as <applicationId> tar c files/logs`, errors-detail S9-L5-7.13) and record the file list with sha256 in the incident note before restarting anything (a restart rotates the nonce and the 7-day rotation deletes old lines).",

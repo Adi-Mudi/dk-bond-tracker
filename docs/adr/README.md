@@ -76,6 +76,7 @@ The three-digit files are older folder decisions; their numbers stay because oth
 - [`0069-the-check-beside-the-loading.json`](0069-the-check-beside-the-loading.json): The engine checks the bond file while it loads its libraries
 - [`0070-the-engine-packs-long-answers.json`](0070-the-engine-packs-long-answers.json): The engine packs its long answers, and questions that read share a line
 - [`0072-the-test-app-has-no-lock.json`](0072-the-test-app-has-no-lock.json): The TEST app opens without PIN, the real app never
+- [`0073-the-engine-opens-a-free-port.json`](0073-the-engine-opens-a-free-port.json): The engine opens a free port at each start, so two apps run together
 - [`0074-three-builds.json`](0074-three-builds.json): Three builds of one code: real, TEST and DEV
 - [`003-planning-stage-tree.json`](003-planning-stage-tree.json): Docs planning-stage tree — README entry point, four living planning docs, per-feature specs, contracts
 - [`004-design-docs-folder.json`](004-design-docs-folder.json): Design documentation folder — community-researched structure for docs/design/
