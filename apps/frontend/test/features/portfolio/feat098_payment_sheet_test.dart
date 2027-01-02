@@ -275,7 +275,7 @@ void main() {
     );
   }
 
-  testWidgets('FEAT098 TC18 FEAT112 typed values stay after Cancel', (
+  testWidgets('FEAT098 TC18 FEAT112 typed values are gone after Cancel', (
     tester,
   ) async {
     final handle = tester.ensureSemantics();
@@ -283,7 +283,8 @@ void main() {
     await type(tester, 'e.g. 720', '650');
     await tapOn(tester, find.text('Cancel'));
     await tapCell(tester, housingName, 'Dec 2026');
-    expect(find.text('650'), findsOneWidget);
+    expect(find.text('650'), findsNothing);
+    expect(store.sent, isEmpty);
     handle.dispose();
   });
 

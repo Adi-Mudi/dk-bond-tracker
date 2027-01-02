@@ -78,13 +78,13 @@ void main() {
         await close(tester, way);
         await again(tester, housingName, 'Jan 2027');
         bothChoices();
+        expect(kept(tester), hasLength(comesBack ? 1 : 0));
         await tapOn(tester, find.text(_got));
         expect(typed(tester, _amount), comesBack ? '650' : '');
         expect(
           find.text('21 Dec 2026'),
           comesBack ? findsOneWidget : findsNothing,
         );
-        expect(kept(tester), hasLength(comesBack ? 1 : 0));
         expect(store.sent, isEmpty);
       },
     );
@@ -142,7 +142,7 @@ void main() {
       expect(find.text('21 Dec 2026'), findsNothing);
       await chooseDay(tester, '20');
       await type(tester, _proceeds, '98500');
-      await tapOn(tester, find.text('Market Sale'));
+      await tapOn(tester, find.text('Secondary Market Sale'));
       await type(tester, _remark, 'Sold');
       await tapOn(tester, find.text('Save payment'));
       await tapOn(tester, find.text('Save payment').last);
