@@ -14,11 +14,13 @@
 
 Usage: python3 -B config/scripts/check_built_app.py APP.apk ...     exit 1: the app must not be published
        python3 -B config/scripts/check_built_app.py --pair REAL.apk TEST.apk     everything above for both, and the same code,
-       engine and pictures in both: only then a trial of the TEST app says something about the real app
+       engine and pictures in both: only then a trial of the TEST app says something about the real app. With --saved
+       before the files both are the ones for the emulator, with the saved answers (build_android.sh journeys)
        python3 -B config/scripts/check_built_app.py --lock APP.apk ...     only lock and app, also for a TEST app, before it
        goes on a phone: compiled code without the rule, the lock page or its question to Android is refused, and so is a
-       build for tests with the real id. build_android.sh and sign_app.sh call it. With --as WORD before the files each one
-       must be exactly the app that build_android.sh makes for this word, for example --lock --as release APP.apk.
+       build for tests or a profile build with the real id. build_android.sh and sign_app.sh call it.
+       With --as WORD before the files each one must be exactly the app that build_android.sh makes for this word, for example
+       --lock --as release APP.apk.
        A lock that only the release has leaves no mark in the file (TEST app 5210): release_tests.sh runs the rule in a
        release, and journeys.sh finished starts both finished files on the emulators of GitHub.
        It proves something only for compiled code (libapp.so). A debug or journeys file holds the sources
@@ -55,9 +57,13 @@ WORDS_OF_BUILDS = {
     "test-saved": (TEST_ID, False, True),
 }
 RIBBON = b"_BannerState"  # Flutter's class that draws the ribbon; the compiler leaves it out when nothing uses it
-SAME = re.compile(
-    r"^(assets|lib)/"
-)  # the code and the files of the app; what Android's tools write differs with the id
+# The code and the files of the app; what Android's tools write differs with the id, also assets/dexopt: their hint which Java
+# code to compile first, with the sums of the .dex files
+SAME = re.compile(r"^(assets/(?!dexopt/)|lib/)")
+# Android's tools ask for this permission in every app and put the id of the app before it. Only this one name differs.
+OWN_PERMISSION = ".DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION"
+# The first words of compiled Dart code: the compiler writes "product" into a release and "release" into a profile build
+RELEASE = re.compile(rb"[0-9a-f]{32}product ")
 STRINGS, IDS, START = 0x0001, 0x0180, 0x0102
 UTF8 = 0x100
 TEXT = 0x03
@@ -138,6 +144,15 @@ def has_saved_answers(files):
     return any("journey_engine" in one for one in zipfile.ZipFile(io.BytesIO(files.read("assets/app.zip"))).namelist())
 
 
+def profile_problems(files):
+    """A profile build is no debug file, but it is slower and lets a computer look into the running app."""
+    return [
+        f"{one} is no release, but a profile or debug build"
+        for one in files.namelist()
+        if one.endswith("/libapp.so") and not RELEASE.search(files.read(one))
+    ]
+
+
 def lock_problems(app, word=None):
     """The TEST app opens without PIN and finger, the real app always asks (FEAT-236 XC-9).
 
@@ -179,7 +194,7 @@ def app_problems(app):
         parts = elements_in(files.read("AndroidManifest.xml"))
         words = files.read("resources.arsc") if "resources.arsc" in files.namelist() else b""
         code = {one: files.read(one) for one in files.namelist() if one.endswith("/libapp.so")}
-        journeys = has_saved_answers(files)
+        journeys, slow = has_saved_answers(files), profile_problems(files)
     own, debug = own_id(parts), is_debug(parts)
     if own not in NAMES:
         return []  # lock_problems says it
@@ -195,7 +210,7 @@ def app_problems(app):
         out.append("the TEST app is a debug file: it must be made like a release, as fast as the real app")
     if own == DEV_ID and not debug:
         out.append("the DEV app is only for tests: it is always a debug file")
-    return out
+    return out + (slow if own == REAL_ID or not journeys else [])  # the speed test is a profile build of the TEST app
 
 
 def word_problems(app, word):
@@ -204,7 +219,8 @@ def word_problems(app, word):
     with zipfile.ZipFile(app) as files:
         parts = elements_in(files.read("AndroidManifest.xml"))
         journeys = has_saved_answers(files)
-    own, out = own_id(parts), []
+        out = profile_problems(files) if debug is False else []
+    own = own_id(parts)
     if own != wanted:
         out.append(f"the id is {own}, but {word} makes {wanted}")
     if debug is not None and is_debug(parts) != debug:
@@ -222,17 +238,27 @@ def real_id_problems(app):
     )
 
 
-def pair_problems(real, test):
+def contents(files):
+    """The sum of each file of the app; of a packed folder the sums of its files, because it also holds the time of its build."""
+
+    def sum_of(one):
+        if not one.filename.endswith(".zip"):
+            return one.CRC
+        return [(f.filename, f.CRC) for f in zipfile.ZipFile(io.BytesIO(files.read(one))).infolist()]
+
+    return {one.filename: sum_of(one) for one in files.infolist() if SAME.match(one.filename)}
+
+
+def pair_problems(real, test, saved=False):
     """The TEST app is the real app with another id, name, icon and ribbon, and nothing else."""
-    out = [f"{real}: {one}" for one in real_id_problems(real)]
-    with zipfile.ZipFile(real) as one, zipfile.ZipFile(test) as other:
-        own = own_id(elements_in(other.read("AndroidManifest.xml")))
-        if own != TEST_ID:
-            out.append(f"{test}: the id is {own}, not the one of the TEST app")
-        mine, yours = [{f.filename: f.CRC for f in z.infolist() if SAME.match(f.filename)} for z in (one, other)]
-        if has_saved_answers(other):
-            out.append(f"{test}: this is the app of the journeys, not the TEST app for the phone")
-    out += [f"{test}: {one}" for one in lock_problems(test) + app_problems(test)]
+    out, sums = [], []
+    for app, word in ((real, "release"), (test, "test")):
+        word += "-saved" if saved else ""
+        found = lock_problems(app, word) + app_problems(app) + word_problems(app, word)
+        out += [f"{app}: {one}" for one in dict.fromkeys(found)]
+        with zipfile.ZipFile(app) as files:
+            sums.append(contents(files))
+    mine, yours = sums
     differ = sorted(name for name in mine.keys() | yours.keys() if mine.get(name) != yours.get(name))
     return out + [f"{name} is not the same in the real app and the TEST app" for name in differ]
 
@@ -270,6 +296,7 @@ def problems(app, budget, register):
     if size > budget["limit_bytes"]:
         out.append(f"{size:,} bytes, more than the {budget['limit_bytes']:,} of design/nfr/nfr-design.json")
     with zipfile.ZipFile(app) as files:
+        own = own_id(elements_in(files.read("AndroidManifest.xml")))
         manifest = names_in(files.read("AndroidManifest.xml"))
         code = [files.read(one) for one in files.namelist() if re.fullmatch(r"classes\d*\.dex", one)]
         out += [f"{one} gives the names of the code away" for one in files.namelist() if SECRET_FILES.search(one)]
@@ -283,14 +310,20 @@ def problems(app, budget, register):
         out.append("the Java code did not go through R8")
     asked = {name for element, name in manifest if element.startswith("uses-permission")}
     parts = {f"{element} {name}" for element, name in manifest if element in KINDS}
-    out += compare("permission", asked, {one["name"] for one in register["app_permissions"]})
+    listed = {one["name"] for one in register["app_permissions"]}
+    if (
+        own in NAMES and REAL_ID + OWN_PERMISSION in listed
+    ):  # the register names the real app; each app has its own id there
+        listed = listed - {REAL_ID + OWN_PERMISSION} | {own + OWN_PERMISSION}
+    out += compare("permission", asked, listed)
     return out + compare("part", parts, {f"{one['kind']} {one['name']}" for one in register["app_components"]})
 
 
 def main(apps):
     only_the_lock, pair = apps[:1] == ["--lock"], apps[:1] == ["--pair"]
     apps = apps[only_the_lock or pair :]
-    word = None
+    word, saved = None, pair and apps[:1] == ["--saved"]
+    apps = apps[saved:]
     if only_the_lock and apps[:1] == ["--as"]:
         word, apps = (apps[1:2] or [""])[0], apps[2:]
         if word not in WORDS_OF_BUILDS:
@@ -306,9 +339,11 @@ def main(apps):
         found = [
             f"{name}: {one}"
             for name in apps
-            for one in lock_problems(Path(name), word)
-            + app_problems(Path(name))
-            + (word_problems(Path(name), word) if word else [])
+            for one in dict.fromkeys(
+                lock_problems(Path(name), word)
+                + app_problems(Path(name))
+                + (word_problems(Path(name), word) if word else [])
+            )
         ]
         print(
             "\n".join(f"ERROR {one}" for one in found)
@@ -326,7 +361,7 @@ def main(apps):
         print(f"{name}: {Path(name).stat().st_size:,} bytes, {share:.0f} % of the limit, {len(found)} problem(s)")
         bad += len(found)
     if pair:
-        found = pair_problems(Path(apps[0]), Path(apps[1]))
+        found = pair_problems(Path(apps[0]), Path(apps[1]), saved)
         print(
             "\n".join(f"ERROR {one}" for one in found)
             or "the TEST app is the real app with its own id, name, icon and ribbon"

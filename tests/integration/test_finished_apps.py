@@ -23,11 +23,13 @@ case "$*" in
   *getprop*) echo 1;;
   *"pm install"*) echo Success;;
   *"am force-stop"*) rm -f "runs-${words##* }";;
-  *"am start"*) app="${words#*-n }"; app="${app%%/*}"; echo "$app" > front; touch "runs-$app";;
-  *"uiautomator dump"*) app="$(cat front)"
+  *"am start"*) app="${words#*-n }"; app="${app%%/*}"; echo "$app" > front; echo x >> "starts-$app"; rm -f looks; touch "runs-$app";;
+  *"uiautomator dump"*) app="$(cat front)"; echo x >> looks
     # both engines use one port (#688): the real app beside a running TEST app has no engine, and its page has no lock
     if [ "$app" = com.dkbondtracker.app ] && [ -e runs-com.dkbondtracker.app.test ]; then
       echo '<hierarchy><node package="com.dkbondtracker.app" text="" content-desc="The app could not start" password="false" bounds="[0,0][1,1]" /></hierarchy>'
+    elif [ -e "pages/$app.again" ] && [ "$(grep -c x "starts-$app")" -ge 2 ]; then cat "pages/$app.again"
+    elif [ -e "pages/$app.later" ] && [ "$(grep -c x looks)" -ge 2 ]; then cat "pages/$app.later"
     elif [ -e typed ] && [ -e "pages/$app.typed" ]; then cat "pages/$app.typed"; else cat "pages/$app"; fi;;
   *"input text 1111"*) touch typed;;
 esac
@@ -43,7 +45,11 @@ def finished(tmp_path, **pages):
         ("test", TEST, TEST),
         ("real", REAL, REAL),
         ("typed", f"{REAL}.typed", REAL),
+        ("again", f"{TEST}.again", TEST),  # the second start
+        ("later", f"{REAL}.later", REAL),  # the second look at the same start
     ):
+        if name not in shown:
+            continue
         page = f"<hierarchy>{shown[name].format(app=app)}</hierarchy>"
         (tmp_path / "pages" / file).write_text(page, encoding="utf-8")
     for name, text in (("adb", ADB), ("sleep", "#!/bin/bash\n")):
@@ -94,6 +100,8 @@ def test_FEAT236_XC9_TC54_the_test_app_opens_and_the_real_app_asks(tmp_path):
         ({"real": OPEN}, "the finished real app is open without a question"),
         ({"real": "{app}"}, "the finished real app never showed its lock"),
         ({"typed": LOCKED}, "the finished real app did not open with the PIN"),
+        ({"again": LOCKED}, "the finished TEST app has a lock"),
+        ({"later": OPEN}, "the finished real app is open without a question"),
     ],
 )
 def test_FEAT236_XC9_TC54_a_finished_app_with_the_wrong_lock_is_a_fault(tmp_path, pages, said):
