@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'dart:io';
+import 'dart:math' as math;
 
 import 'package:app/core/storage/shell_log.dart';
 import 'package:app/main.dart';
@@ -64,22 +65,36 @@ void main() {
   });
 
   group('FEAT-236 XC-11 the mask', () {
-    Duration quickest(String text) {
-      var best = const Duration(days: 1);
-      for (var i = 0; i < 5; i++) {
-        final clock = Stopwatch()..start();
+    int quicker(int best, List<String> texts) {
+      final clock = Stopwatch()..start();
+      for (final text in texts) {
         ShellLog.maskMessage(text);
         ShellLog.maskTrace(text);
-        if (clock.elapsed < best) best = clock.elapsed;
-        // A mask that reads letters again: one run says enough.
-        if (clock.elapsed > const Duration(seconds: 1)) break;
       }
-      return best;
+      return math.min(best, clock.elapsedMicroseconds);
+    }
+
+    // The time of one text of 20,000 letters, in times of the same letters in
+    // sixteen short texts: about 1 when each letter is read once. The two are
+    // measured in turns, the best of many each. A busy computer can still slow
+    // the long text more than the short ones: up to 5.6 was seen with the good
+    // mask, and 8.1 to 16.9 with three slow ones. So the limit is 8.
+    double timesTheWork(String part, String end) {
+      final short = part * (1250 ~/ part.length);
+      const second = Duration.microsecondsPerSecond;
+      var (whole, pieces) = (60 * second, 60 * second);
+      for (var i = 0; i < 15; i++) {
+        whole = quicker(whole, ['${short * 16}$end']);
+        pieces = quicker(pieces, List.filled(16, '$short$end'));
+        // A mask that reads letters again: one run says enough.
+        if (whole > second) break;
+      }
+      return whole / pieces;
     }
 
     test('TC-57 four times the text takes about four times as long', () {
-      // The old mask needed sixteen times as long. Two times are compared, so
-      // a slow computer changes nothing.
+      // Measured with sixteen times the text, so that a slow mask stands out
+      // more: the old one is about sixteen times too slow.
       for (final part in [
         'x',
         '@',
@@ -94,13 +109,8 @@ void main() {
         'ya29.x.',
         '1//',
       ]) {
-        final text = part * (5000 ~/ part.length);
         for (final end in ['', ' me@home.in']) {
-          expect(
-            quickest('${text * 4}$end'),
-            lessThan(quickest('$text$end') * 9),
-            reason: part,
-          );
+          expect(timesTheWork(part, end), lessThan(8), reason: part);
         }
       }
     });

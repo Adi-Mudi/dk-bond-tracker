@@ -71,17 +71,23 @@ SAME_ERRORS = [
 NUMBER = re.compile(r"\d[\d,.]*\d")
 
 
-def quickest(text):
-    """The best of five runs: what else runs on the computer can only make one slower."""
-    runs = []
+def times_the_work(part, end):
+    """The time of one text of 20,000 letters, in times of the same letters in sixteen short texts: about 1 when each
+    letter is read once. The two are measured in turns, the best of five each, and only the time of this thread
+    counts, so the time in which another program runs is not in it."""
+    short = part * (1_250 // len(part)) + end
+    long = part * (1_250 // len(part)) * 16 + end
+    whole, pieces = [], []
     for _ in range(5):
-        began = time.perf_counter()
-        log.clean(text)
-        log.error_fields(ValueError(text))
-        runs.append(time.perf_counter() - began)
-        if runs[-1] > 1:  # a mask that reads letters again: one run says enough
+        for texts, runs in (([long], whole), ([short] * 16, pieces)):
+            began = time.thread_time()
+            for text in texts:
+                log.clean(text)
+                log.error_fields(ValueError(text))
+            runs.append(time.thread_time() - began)
+        if whole[-1] > 1:  # a mask that reads letters again: one run says enough
             break
-    return min(runs)
+    return min(whole) / min(pieces)
 
 
 @pytest.mark.parametrize("letters", [1, 64, 65, 80, 5_000])
@@ -93,10 +99,9 @@ def test_FEAT237_XC17_TC118_a_mail_name_of_any_length_leaves_nothing(letters):
 
 @pytest.mark.parametrize("part", LONG)
 def test_FEAT237_XC17_TC119_four_times_the_text_takes_about_four_times_as_long(part):
-    """The old mask needed sixteen times as long. Two times are compared, so a slow computer changes nothing."""
-    text = part * (5_000 // len(part))
+    """Measured with sixteen times the text, so that a slow mask stands out more: about sixteen times too slow."""
     for end in ("", MAIL):
-        assert quickest(text * 4 + end) < 9 * quickest(text + end)
+        assert times_the_work(part, end) < 4
 
 
 @pytest.mark.parametrize("sign", ["x", "@", ".", "-"])
