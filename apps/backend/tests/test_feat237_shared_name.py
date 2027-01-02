@@ -9,6 +9,7 @@ import pytest
 import test_feat237_cdsl as cdsl
 import web_double
 from backend.src.features.sync.rules import SourceFailed, Subject
+from backend.src.shared.errors import UpstreamFailed
 from backend.src.shared.ids import new_id
 from sources import ask
 from stored import ISIN, Phone, d, says
@@ -170,3 +171,31 @@ def test_FEAT237_XC18_TC139_every_other_fact_of_the_short_page_is_used(phone):
     phone.fetch(says("cdsl", coupon_percent=Decimal(9), payout_cycle="monthly"))
     found = phone.fetch(says("cdsl", partly=True, coupon_percent=Decimal(8)), says("bse", payout_cycle="annual"))
     assert (found.facts.coupon_percent, found.facts.payout_cycle, found.older) == (Decimal(8), "annual", ())
+
+
+# (3) a rating agency is asked only when a website names the company
+
+
+def test_FEAT237_XC18_TC140_the_facts_of_an_agency_that_was_not_asked_stay(phone):
+    phone.fetch(called("nsdl", ALPHA), says("crisil", coupon_percent=Decimal(9)))
+    found = phone.fetch(says("bse", coupon_percent=Decimal(8)))
+    assert (found.facts.coupon_percent, found.given_by["coupon_percent"]) == (Decimal(9), "crisil")
+    assert phone.history("coupon_percent") == []
+    last = (
+        "SELECT run_outcome, sources_failed, error_code, error_detail FROM fetch_run ORDER BY started_at DESC LIMIT 1"
+    )
+    assert phone.rows(last) == [("succeeded", 0, None, None)]
+    asked = "SELECT count(*) FROM source_snapshot s JOIN data_source d ON d.id = s.data_source_id WHERE d.source_code = 'crisil'"
+    assert phone.rows(asked) == [(1,)], "only the first Fetch asked it"
+    found = phone.fetch(called("nsdl", ALPHA), says("bse", coupon_percent=Decimal(8)))
+    assert found.facts.coupon_percent == Decimal(8), "asked, and it does not know the bond"
+
+
+def test_FEAT237_XC18_TC140_an_agency_that_was_not_asked_changes_no_error(phone):
+    assert phone.fetch() is None
+    with pytest.raises(UpstreamFailed):
+        phone.fetch(nsdl=FAILS)
+    assert phone.rows("SELECT run_outcome, error_code FROM fetch_run ORDER BY started_at") == [
+        ("succeeded", None),
+        ("failed", "fetchFailed"),
+    ]
