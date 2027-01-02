@@ -1,0 +1,335 @@
+{
+ "$schema": "tools/records/fault-list.schema.json",
+ "id": "fault-list",
+ "title": "The faults that came back: the test that stops each, and the check that runs it",
+ "version": "0.1.0",
+ "versionStage": "dev.1",
+ "versionNote": "each-fault-has-its-test",
+ "status": "in use",
+ "owner": "Claude (tech lead)",
+ "updatedOn": "2027-01-02",
+ "rule": "One line for each fault that the Developer saw. guarded: each named test stands in the code and the named check runs it. waiting: the repair is not in this code yet; as soon as a named test is there, the line must be made guarded in the same change. open: no test shows the fault, and the line says why. A test that is renamed, deleted or switched off makes config/scripts/check_fault_list.py red; the check test runs it on every pull request (tests/integration/test_fault_list.py). For a phone script the name is a function of it, and the workflow of the phones must call the script. journey-tests stops a merge by its job journeys-green.",
+ "faults": [
+  {
+   "id": "612",
+   "issue": 612,
+   "fault": "\"You changed this\" stood there although both values are the same.",
+   "state": "guarded",
+   "tests": [
+    {
+     "file": "apps/frontend/test/features/watchlist/feat242_changed_test.dart",
+     "name": "FEAT242 XC19 TC79 the same value as the website shows nothing",
+     "check": "app-tests"
+    },
+    {
+     "file": "apps/frontend/test/features/watchlist/feat242_changed_test.dart",
+     "name": "FEAT242 XC19 TC79 a saved value the website tells by now",
+     "check": "app-tests"
+    }
+   ]
+  },
+  {
+   "id": "614",
+   "issue": 614,
+   "fault": "A company name in other capital letters was called changed.",
+   "state": "guarded",
+   "tests": [
+    {
+     "file": "apps/frontend/test/features/watchlist/feat242_changed_test.dart",
+     "name": "FEAT242 XC19 TC155 a company name in other capital letters",
+     "check": "app-tests"
+    },
+    {
+     "file": "apps/frontend/test/features/watchlist/feat242_changed_test.dart",
+     "name": "FEAT242 XC19 TC156 a saved name in other capital letters",
+     "check": "app-tests"
+    }
+   ]
+  },
+  {
+   "id": "654",
+   "issue": 654,
+   "fault": "No test on a phone showed a silent NSE and the packed list of bonds.",
+   "state": "guarded",
+   "tests": [
+    {
+     "file": "apps/frontend/integration_test/journeys_test.dart",
+     "name": "a Sync without NSE says so",
+     "check": "journey-tests"
+    },
+    {
+     "file": "apps/frontend/integration_test/journeys_test.dart",
+     "name": "the silence of NSE is known after a start",
+     "check": "journey-tests"
+    },
+    {
+     "file": "apps/frontend/integration_test/journeys_test.dart",
+     "name": "the app shows the packed list",
+     "check": "journey-tests"
+    }
+   ]
+  },
+  {
+   "id": "698",
+   "issue": 698,
+   "fault": "The log called it an error when the clean-up only had to wait for the database.",
+   "state": "guarded",
+   "tests": [
+    {
+     "file": "apps/backend/tests/test_feat237_clean_up.py",
+     "name": "test_FEAT237_XC14_TC109_a_clean_up_that_finds_the_file_busy_is_no_fault",
+     "check": "engine-tests"
+    },
+    {
+     "file": "apps/backend/tests/test_feat237_clean_up.py",
+     "name": "test_FEAT237_XC14_TC110_every_other_fault_of_the_file_stays_an_error",
+     "check": "engine-tests"
+    }
+   ]
+  },
+  {
+   "id": "525",
+   "issue": 525,
+   "fault": "The rating agency changed from one Fetch to the next.",
+   "state": "guarded",
+   "tests": [
+    {
+     "file": "apps/backend/tests/test_feat009_same_agency_every_fetch.py",
+     "name": "test_FEAT009_XC39_TC157_the_agency_stays_when_a_website_is_silent",
+     "check": "engine-tests"
+    },
+    {
+     "file": "apps/backend/tests/test_feat009_same_agency_every_fetch.py",
+     "name": "test_FEAT009_XC39_TC157_the_first_answer_does_not_choose_the_agency",
+     "check": "engine-tests"
+    }
+   ]
+  },
+  {
+   "id": "536",
+   "issue": 536,
+   "fault": "One rating agency with several spellings counted as several agencies.",
+   "state": "guarded",
+   "tests": [
+    {
+     "file": "apps/backend/tests/test_feat009_same_agency_every_fetch.py",
+     "name": "test_FEAT237_AC6_TC84_four_spellings_are_one_agency_and_stand_once",
+     "check": "engine-tests"
+    },
+    {
+     "file": "apps/backend/tests/test_feat009_same_agency_every_fetch.py",
+     "name": "test_FEAT237_AC6_TC84_a_withdrawal_under_one_spelling_ends_every_other_one",
+     "check": "engine-tests"
+    }
+   ]
+  },
+  {
+   "id": "597",
+   "issue": 597,
+   "fault": "A command to the test phone stood still, and nobody saw at which step.",
+   "state": "guarded",
+   "tests": [
+    {
+     "file": "tests/integration/test_journeys_script.py",
+     "name": "test_a_phone_that_never_answers_ends_the_run_and_the_command_is_named",
+     "check": "test"
+    },
+    {
+     "file": "tests/integration/test_journeys_script.py",
+     "name": "test_an_installation_that_stands_still_names_its_step_and_where_the_phone_stands",
+     "check": "test"
+    }
+   ],
+   "note": "The tests prove that a silent phone ends the run and is named. Why it was silent is not proved."
+  },
+  {
+   "id": "688",
+   "issue": 688,
+   "fault": "The real app and the TEST app did not run together, because both engines opened port 5000.",
+   "state": "waiting",
+   "pull": 711,
+   "why": "Repair and tests stand in the pull request that is named, not yet in this code.",
+   "tests": [
+    {
+     "file": "apps/backend/tests/test_feat118_free_port.py",
+     "name": "test_FEAT118_XC9_TC41_two_engines_run_at_once_and_answer_only_their_own_app",
+     "check": "engine-tests"
+    },
+    {
+     "file": "apps/backend/tests/test_feat118_free_port.py",
+     "name": "test_FEAT118_XC9_TC42_the_engine_starts_although_port_5000_is_taken",
+     "check": "engine-tests"
+    },
+    {
+     "file": "config/scripts/two_apps.sh",
+     "name": "together",
+     "check": "journey-tests"
+    }
+   ]
+  },
+  {
+   "id": "691",
+   "issue": 691,
+   "fault": "A TEST app asked for the PIN. The opposite must never come: a real app that opens without it.",
+   "state": "guarded",
+   "tests": [
+    {
+     "file": "apps/frontend/test/feat236_test_app_without_lock_test.dart",
+     "name": "FEAT236 XC9 TC41 main: the TEST app opens, Android is not asked",
+     "check": "app-tests"
+    },
+    {
+     "file": "apps/frontend/test/feat236_test_app_without_lock_test.dart",
+     "name": "FEAT236 XC9 TC41 main: the real app opens only when Android says yes",
+     "check": "app-tests"
+    },
+    {
+     "file": "config/scripts/journeys.sh",
+     "name": "finished_apps",
+     "check": "journey-tests"
+    },
+    {
+     "file": "apps/frontend/test/feat236_test_app_without_lock_test.dart",
+     "name": "FEAT236 XC9 TC64 main: the real app locks at once",
+     "check": "app-tests"
+    },
+    {
+     "file": "tests/integration/test_built_app.py",
+     "name": "test_FEAT236_XC9_TC38_a_test_app_with_a_lock_is_refused",
+     "check": "test"
+    }
+   ],
+   "note": "The lock of TEST app 5210 stood only in the release and left no mark in the file: besides the tests in a release build (config/scripts/release_tests.sh, part of app-tests), only the start of the finished files shows it."
+  },
+  {
+   "id": "697-ribbon",
+   "issue": 697,
+   "fault": "The TEST app had no ribbon TEST and looked like the real app.",
+   "state": "guarded",
+   "tests": [
+    {
+     "file": "apps/frontend/test/feat236_test_app_without_lock_test.dart",
+     "name": "FEAT236 XC10 TC36 TC46 no lock page and the ribbon $name: $id",
+     "check": "app-tests"
+    }
+   ]
+  },
+  {
+   "id": "697-three-builds",
+   "issue": 697,
+   "fault": "The TEST app was the real build, changed by a script before the build.",
+   "state": "guarded",
+   "tests": [
+    {
+     "file": "tests/integration/test_built_app.py",
+     "name": "test_FEAT236_XC10_TC47_each_app_has_its_own_id_name_icon_and_ribbon",
+     "check": "test"
+    },
+    {
+     "file": "tests/integration/test_built_app.py",
+     "name": "test_FEAT236_XC10_TC52_a_finished_file_is_exactly_the_app_of_its_word",
+     "check": "test"
+    },
+    {
+     "file": "tests/integration/test_feat236_test_app_without_lock.py",
+     "name": "test_FEAT236_XC10_TC51_no_script_edits_the_code_before_a_build",
+     "check": "test"
+    },
+    {
+     "file": "tests/integration/test_built_app.py",
+     "name": "test_FEAT236_XC10_TC48_a_correct_pair_passes_with_the_real_register",
+     "check": "test"
+    },
+    {
+     "file": "tests/integration/test_built_app.py",
+     "name": "test_FEAT236_XC10_TC52_a_profile_build_is_no_release",
+     "check": "test"
+    }
+   ]
+  },
+  {
+   "id": "699-slow-website",
+   "issue": 699,
+   "fault": "One slow website held the whole Fetch, once for 20 seconds.",
+   "state": "open",
+   "why": "The rules of Fetch are still open (issue 699); the change that brings them names their tests here.",
+   "tests": []
+  },
+  {
+   "id": "699-jumping-fact",
+   "issue": 699,
+   "fault": "A saved fact went back and forth when the first website was silent.",
+   "state": "open",
+   "why": "The rules of Fetch are still open (issue 699); the change that brings them names their tests here.",
+   "tests": []
+  },
+  {
+   "id": "699-changed-isin",
+   "issue": 699,
+   "fault": "After a changed ISIN and no answer, Fetch worked again at once, without the 60 seconds.",
+   "state": "open",
+   "why": "The rules of Fetch are still open (issue 699); the change that brings them names their tests here.",
+   "tests": []
+  },
+  {
+   "id": "706",
+   "issue": 706,
+   "fault": "A very long error text held the app while the log was masked.",
+   "state": "guarded",
+   "tests": [
+    {
+     "file": "apps/backend/tests/test_feat237_log_mask.py",
+     "name": "test_FEAT237_XC17_TC119_a_text_of_200_000_letters_is_cleaned_at_once",
+     "check": "engine-tests"
+    },
+    {
+     "file": "apps/backend/tests/test_feat237_log_mask.py",
+     "name": "test_FEAT237_XC17_TC118_a_mail_name_of_any_length_leaves_nothing",
+     "check": "engine-tests"
+    },
+    {
+     "file": "apps/frontend/test/core/storage/shell_log_test.dart",
+     "name": "TC-57 a text of 200,000 letters is masked at once",
+     "check": "app-tests"
+    },
+    {
+     "file": "apps/frontend/test/core/storage/shell_log_test.dart",
+     "name": "TC-58 a mail name of any length leaves nothing in the log",
+     "check": "app-tests"
+    }
+   ]
+  },
+  {
+   "id": "slow-start",
+   "issue": 600,
+   "fault": "The app starts slowly on the phone of the Developer.",
+   "state": "open",
+   "why": "No test compares the start with the code before. A comparison on the test phones is being built under issue 705.",
+   "tests": []
+  },
+  {
+   "id": "late-scrolling",
+   "issue": null,
+   "fault": "Scrolling in the Watchlist comes late on the phone of the Developer.",
+   "state": "open",
+   "why": "Only the speed test on the phone of the Developer measures it, and no check runs that one.",
+   "tests": []
+  },
+  {
+   "id": "later-first-card",
+   "issue": null,
+   "fault": "The first card of the Watchlist comes later than before on the phone of the Developer.",
+   "state": "open",
+   "why": "Only the speed test on the phone of the Developer measures it, and no check runs that one.",
+   "tests": []
+  },
+  {
+   "id": "unlock-only-cancel",
+   "issue": null,
+   "fault": "The unlock page of Android showed only Cancel on the phone of the Developer.",
+   "state": "open",
+   "why": "The cause is not known, and no test phone shows it.",
+   "tests": []
+  }
+ ]
+}
