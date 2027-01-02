@@ -3,6 +3,7 @@
 # Usage: config/scripts/journeys.sh <apk of the journeys>                    an emulator, with an empty test app
 #        config/scripts/journeys.sh <apk of the journeys> <installed apk>    a phone: the bonds of the test app stay
 #        config/scripts/journeys.sh <apk of the journeys> older <older apk>  an emulator: update of an older app with data, then the finger
+#        config/scripts/journeys.sh <finished TEST app> finished <finished real app>    an emulator: who has a lock (FEAT-236 XC-9)
 # With DKBT_SPEED=<folder of phone_data.py> the second way measures the speed of the Watchlist (speed_test.dart) instead
 # and keeps the logs of the app and of the engine in <that folder>/logs.
 # DKBT_DEVICE names the device. On a phone the journeys have a data folder of their own, the network stays on, and the
@@ -10,6 +11,7 @@
 set -euo pipefail
 APK="${1:?usage: journeys.sh <apk of the journeys> [installed apk]}"
 KEPT="${2:-}"; OLDER=""
+FINISHED=""; if [ "$KEPT" = finished ]; then KEPT=""; FINISHED="${3:?name the finished real app}"; fi
 if [ "$KEPT" = older ]; then KEPT=""; OLDER="${3:?name the older apk}"; fi
 : "${DKBT_DEVICE:?DKBT_DEVICE is needed}"
 # No command waits for ever for a phone that does not answer. --foreground: adb may read the terminal.
@@ -65,7 +67,8 @@ place_of() {   # place_of <page> <words>: the middle of the first button with ex
   python3 -c '
 import re, sys
 for node in re.findall(r"<node [^>]*>", sys.argv[1]):
-    text = re.search(r" text=\"([^\"]*)\"", node)[1].strip().lower()
+    words = re.findall(r" (?:text|content-desc)=\"([^\"]*)\"", node)   # Flutter tells its words as content-desc
+    text = next((one.strip().lower() for one in words if one.strip()), "")
     box = re.search(r"bounds=\"\[(\d+),(\d+)\]\[(\d+),(\d+)\]\"", node)
     if text in sys.argv[2].split("|") and box:
         left, top, right, bottom = map(int, box.groups())
@@ -250,6 +253,71 @@ finger_test() {
   trap 'network enable' EXIT
 }
 
+# Both finished files, compiled as a release and without a test inside. TEST app 5210 had a lock that only the release had: no
+# debug app and no look into the file shows such a fault. The phone has a PIN, so Android could ask in both apps.
+REAL_ID=com.dkbondtracker.app
+seen_of() {   # seen_of <app>: open (its menu is there), locked (its lock page) or asks (the window of Android), or nothing
+  python3 -I -c '
+import re, sys
+from xml.etree import ElementTree
+app, page = sys.argv[1:]
+try:
+    nodes = list(ElementTree.fromstring(page[page.index("<hierarchy"):]).iter("node"))
+except (ValueError, ElementTree.ParseError):
+    sys.exit()
+lines = {line.strip() for n in nodes if n.get("package") == app for key in ("text", "content-desc") for line in n.get(key, "").splitlines()}
+print(*(["asks"] if any(n.get("password") == "true" for n in nodes) else []), *(["locked"] if "Unlock" in lines else []), *(["open"] if "Watchlist" in lines else []))' "$1" "$(shown_page)"
+}
+open_it() { calm; "${SLOW[@]}" shell am start -W -n "$1/com.dkbondtracker.app.MainActivity" >/dev/null; }
+wait_until() {   # wait_until <app> <what> <not what> <when not what> <when nothing>: looks at every page on the way
+  local seen
+  for _ in $(seq 1 60); do
+    seen="$(seen_of "$1")"
+    [[ ! "$seen" =~ $3 ]] || stop "$4"
+    if [[ "$seen" =~ $2 ]]; then return; fi
+    sleep 2
+  done
+  shown_page | grep -oE ' (text|content-desc)="[^"]+"' | head -30 || true
+  stop "$5"
+}
+nothing_stays() {   # on an emulator only; the older app of the next test could not go over a release
+  local one
+  for one in "$APP" "$REAL_ID"; do "${SLOW[@]}" uninstall "$one" >/dev/null 2>&1 || true; done
+  "${PHONE[@]}" shell locksettings clear --old "$PIN" >/dev/null 2>&1 || true
+}
+finished_apps() {
+  local place seen=""
+  only_an_emulator
+  [[ "$DKBT_DEVICE" == emulator-* ]] || stop "$DKBT_DEVICE is no emulator"
+  trap nothing_stays EXIT
+  nothing_stays
+  "${PHONE[@]}" shell locksettings set-pin "$PIN"
+  put_app "$APK"
+  for _ in 1 2; do   # the first start, and after it was left
+    open_it "$APP"
+    wait_until "$APP" open 'locked|asks' "the finished TEST app has a lock" "the finished TEST app never opened"
+    "${PHONE[@]}" shell input keyevent HOME; sleep 3
+  done
+  echo "the finished TEST app opens without a question"
+  put_app "$FINISHED"
+  open_it "$REAL_ID"
+  for _ in 1 2; do   # a lock that opens by itself is gone at the second look
+    wait_until "$REAL_ID" 'locked|asks' open "the finished real app is open without a question" "the finished real app never showed its lock"
+    sleep 5
+  done
+  for _ in $(seq 1 30); do
+    seen="$(seen_of "$REAL_ID")"
+    case "$seen" in
+      *asks*) "${PHONE[@]}" shell "input text $PIN; input keyevent ENTER";;
+      *locked*) place="$(place_of "$(shown_page)" unlock)"; [ -z "$place" ] || "${PHONE[@]}" shell "input tap $place";;
+      *open*) break;;
+    esac
+    sleep 2
+  done
+  [ "$seen" = open ] || stop "the finished real app did not open with the PIN"
+  echo "the finished real app opens only with the PIN"
+}
+
 put_back() {
   local code=$?
   trap - EXIT
@@ -312,6 +380,7 @@ speed() {   # the bonds go only into the folder of the journeys, which put_back 
 }
 
 if [ -n "$OLDER" ]; then update; exit 0; fi
+if [ -n "$FINISHED" ]; then finished_apps; exit 0; fi
 if [ -n "${DKBT_SPEED:-}" ]; then
   [ -n "$KEPT" ] || stop "name the installed apk too"
   for one in 100 400; do [ -s "$DKBT_SPEED/bonds-$one.db" ] || stop "$DKBT_SPEED/bonds-$one.db is missing"; done

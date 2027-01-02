@@ -201,7 +201,7 @@ def test_an_app_that_android_refuses_ends_the_run(tmp_path, end):
 def test_every_installation_goes_these_two_steps():
     rest = SCRIPT.replace(function("put_app"), "")
     assert not re.search(r"(\}\"|within \d+|pm) install\b", rest)
-    assert re.findall(r"put_app \"\$(\w+)\"", rest) == ["APK", "OLDER", "APK", "KEPT", "APK"]
+    assert re.findall(r"put_app \"\$(\w+)\"", rest) == ["APK", "OLDER", "APK", "real", "APK", "FINISHED", "KEPT", "APK"]
 
 
 def test_what_the_phone_says_never_gets_into_an_answer_and_takes_no_input(tmp_path):
