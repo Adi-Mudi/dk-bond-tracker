@@ -19,18 +19,30 @@ class ShellLog {
   static const _stackLimit = 8000;
   static const _severity = {'DEBUG': 5, 'INFO': 9, 'WARNING': 13, 'ERROR': 17};
 
-  /// An ISIN and the keys of Google, as in the engine (shared/logging).
-  /// (?=(…)) also finds one that begins inside another private value.
+  /// An ISIN, one of India also when it touches a number or a word, and the keys
+  /// of Google, as in the engine (shared/logging). Our own ids (ULID) hold no I,
+  /// so they stay readable. (?=(…)) also finds one that begins inside another
+  /// private value.
   static final _keys = RegExp(
-    r'(?=(\b[A-Z]{2}[A-Z0-9]{9}[0-9]\b|ya29\.[\w-]+|1//[\w-]+))',
+    r'(?=(\b[A-Z]{2}[A-Z0-9]{9}[0-9]\b|IN[A-Z0-9]{9}[0-9]|'
+    r'(?:ya29\.|1//)[\w\x80-\uffff-]+))',
   );
 
   /// A whole word, with the rest of the address if it is one, and of every
   /// address that hangs on it. Each letter is read once, so a name longer than
-  /// 64 letters leaves nothing and costs no time.
-  static final _words = RegExp(r'[\w.+-]+(@[\w-]+\.[\w.-]+)*');
-  // The rest of a number that touches a hidden place goes too.
-  static final _numbers = RegExp(r'(?<=\*\*\*)[\d,.]*\d|\d[\d,.]*\d');
+  /// 64 letters leaves nothing and costs no time. Every sign from \x80 on counts
+  /// as a letter, as in the engine.
+  static final _words = RegExp(
+    r"[\w.+'\x80-\uffff-]+(@[\w\x80-\uffff-]+\.[\w.\x80-\uffff-]+)*",
+  );
+  // The rest of a number that touches a hidden place, in front of it or behind
+  // it, goes too.
+  // \p{Nd} is a digit of any script, as \d is in the engine.
+  static final _numbers = RegExp(
+    r'(?<=\*\*\*)[\p{Nd},.]*\p{Nd}|'
+    r'\p{Nd}[\p{Nd},.]*(?:\p{Nd}|(?=\*\*\*))',
+    unicode: true,
+  );
 
   final DateTime Function() _clock;
   final String _startedAt;
@@ -64,8 +76,8 @@ class ShellLog {
     return '$kept${text.substring(done)}';
   }
 
-  /// A message can repeat what the owner typed, so its numbers go too. An ISIN
-  /// that touched a number or a key stands alone only then, so it looks again.
+  /// A message can repeat what the owner typed, so its numbers go too. A foreign
+  /// ISIN that touched a number stands alone only then, so it looks again.
   static String maskMessage(String text) =>
       _cut(_hide(_hide(text).replaceAll(_numbers, '#')), _textLimit);
 

@@ -78,7 +78,19 @@ void main() {
     test('TC-57 four times the text takes about four times as long', () {
       // The old mask needed sixteen times as long. Two times are compared, so
       // a slow computer changes nothing.
-      for (final part in ['x', 'a.', 'a@', 'a@b.c-', 'a@b.c-d.', '1//']) {
+      for (final part in [
+        'x',
+        '@',
+        '.',
+        '-',
+        '1,',
+        'é',
+        'a.',
+        'a@',
+        'a@b.c-',
+        'a@b.c-d.',
+        '1//',
+      ]) {
         final text = part * (20000 ~/ part.length);
         for (final end in ['', ' me@home.in']) {
           expect(
@@ -91,16 +103,18 @@ void main() {
     });
 
     test('TC-57 a text of 200,000 letters is masked at once', () {
-      final long = 'x' * 200000;
-      final clock = Stopwatch()..start();
-      final told = [
-        for (final text in ['$long me@home.in', 'me@home.in $long']) ...[
-          ShellLog.maskMessage(text),
-          ShellLog.maskTrace(text),
-        ],
-      ];
-      expect(clock.elapsed, lessThan(const Duration(seconds: 10)));
-      expect(told.join(), isNot(contains('home.in')));
+      for (final sign in ['x', '@', '.', '-']) {
+        final long = sign * 200000;
+        final clock = Stopwatch()..start();
+        final told = [
+          for (final text in ['$long me@home.in', 'me@home.in $long']) ...[
+            ShellLog.maskMessage(text),
+            ShellLog.maskTrace(text),
+          ],
+        ];
+        expect(clock.elapsed, lessThan(const Duration(seconds: 5)));
+        expect(told.join(), isNot(contains('home.in')));
+      }
     });
 
     test('TC-58 a mail name of any length leaves nothing in the log', () {
@@ -188,8 +202,46 @@ void main() {
         ('to owner@mail.my-company.com now', 'to *** now'),
         ('to owner@a.b-c.co-op.in,me@x-y.my--z.in now', 'to ***,*** now'),
         ('to owner@mail.in-@mail.in now', 'to *** now'),
+        // An ISIN that touches a number, a word, a key or another ISIN.
+        ('12INE0A0A0A0B7', '12***'),
+        ('of INE0A0A0A0B7/34 and INE0A0A0A0B7.5', 'of ***/34 and ***.5'),
+        ('INE0A0A0A0B7INE0A0A0A0B7', '******'),
+        ('INE0A0A0A0B7ya29.abc', '******'),
+        ('file INE0A0A0A0B7_old.csv', 'file ***_old.csv'),
+        // Two keys without a space.
+        ('1//abc1//def ya29.abcya29.def 1//abcya29.def', '*** *** ***'),
+        // Letters of every language, also a letter with its mark apart, and a
+        // "'" in a name.
+        ('to jörg@home.in and jo\u0308rg@home.in now', 'to *** and *** now'),
+        ('to me@höme.in and ज@home.in१२ now', 'to *** and *** now'),
+        ('ya29.é1 1//é1 éINE0A0A0A0B7é', '*** *** é***é'),
+        ("to o'brien@home.in now", 'to *** now'),
+        ('of US0378331005 now', 'of *** now'),
+        // Our own ids and error texts stay as they are.
+        ('job 01JFDKBTSRC000000000000001', 'job 01JFDKBTSRC000000000000001'),
+        (
+          'UNIQUE constraint failed: bond_position.id',
+          'UNIQUE constraint failed: bond_position.id',
+        ),
+        (
+          'GET /api/v1/bonds of api.bondcentral.in: TLSV1_ALERT',
+          'GET /api/v1/bonds of api.bondcentral.in: TLSV1_ALERT',
+        ),
       ]) {
         expect(ShellLog.maskTrace(text), stays);
+      }
+      // SAME_ERRORS there: an error text loses its numbers too.
+      for (final (text, stays) in [
+        ('12INE0A0A0A0B7', '#***'),
+        ('INE0A0A0A0B7345', '***#'),
+        ('INE0A0A0A0B7.50 and 1,00,000.50INE0A0A0A0B7', '***# and #***'),
+        ('ya29.key1.1 and 1//key1,1', '***# and ***#'),
+        ('12XSA1B2C3D4E6', '#***'),
+        ('11//key 1//key9 3.1//é', '#*** *** #***'),
+        ('paid १२३ of 7', 'paid # of 7'),
+        ('no such column: units at line 3', 'no such column: units at line 3'),
+      ]) {
+        expect(ShellLog.maskMessage(text), stays);
       }
     });
   });

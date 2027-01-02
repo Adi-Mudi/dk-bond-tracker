@@ -14,7 +14,7 @@ MAIL = "@home.in"
 KEYS = ["1//", "1//key", "ya29.", "ya29.key", ISIN]
 PARTS = ["a", "1", ".", "-", "@", " ", "/", "home.in", MAIL, *KEYS]
 MORE = ["B", "0", "_", ",", "+", "x1", "é", "n" * 70]
-LONG = ["x", "a.", "a@", "a@b.c-", "a@b.c-d.", "1//", "ya29.x.", f"{ISIN}-", "a "]
+LONG = ["x", "@", ".", "-", "1,", "é", ISIN, "a.", "a@", "a@b.c-", "a@b.c-d.", "1//", "ya29.x.", f"{ISIN}-", "a "]
 # The same list stands in shell_log_test.dart: the app and the engine hide the same things.
 SAME = [
     (f"of {ISIN}, paid", "of ***, paid"),
@@ -34,6 +34,35 @@ SAME = [
     ("to owner@mail.my-company.com now", "to *** now"),
     ("to owner@a.b-c.co-op.in,me@x-y.my--z.in now", "to ***,*** now"),
     ("to owner@mail.in-@mail.in now", "to *** now"),
+    # An ISIN that touches a number, a word, a key or another ISIN.
+    (f"12{ISIN}", "12***"),
+    (f"of {ISIN}/34 and {ISIN}.5", "of ***/34 and ***.5"),
+    (f"{ISIN}{ISIN}", "******"),
+    (f"{ISIN}ya29.abc", "******"),
+    (f"file {ISIN}_old.csv", "file ***_old.csv"),
+    # Two keys without a space.
+    ("1//abc1//def ya29.abcya29.def 1//abcya29.def", "*** *** ***"),
+    # Letters of every language, also a letter with its mark apart, and a "'" in a name.
+    ("to jörg@home.in and jo\u0308rg@home.in now", "to *** and *** now"),
+    ("to me@höme.in and ज@home.in१२ now", "to *** and *** now"),
+    (f"ya29.é1 1//é1 é{ISIN}é", "*** *** é***é"),
+    ("to o'brien@home.in now", "to *** now"),
+    ("of US0378331005 now", "of *** now"),
+    # Our own ids and error texts stay as they are.
+    ("job 01JFDKBTSRC000000000000001", "job 01JFDKBTSRC000000000000001"),
+    ("UNIQUE constraint failed: bond_position.id", "UNIQUE constraint failed: bond_position.id"),
+    ("GET /api/v1/bonds of api.bondcentral.in: TLSV1_ALERT", "GET /api/v1/bonds of api.bondcentral.in: TLSV1_ALERT"),
+]
+# The same list stands in shell_log_test.dart: an error text loses its numbers too.
+SAME_ERRORS = [
+    (f"12{ISIN}", "#***"),
+    (f"{ISIN}345", "***#"),
+    (f"{ISIN}.50 and 1,00,000.50{ISIN}", "***# and #***"),
+    ("ya29.key1.1 and 1//key1,1", "***# and ***#"),
+    ("12XSA1B2C3D4E6", "#***"),
+    ("11//key 1//key9 3.1//é", "#*** *** #***"),
+    ("paid १२३ of 7", "paid # of 7"),
+    ("no such column: units at line 3", "no such column: units at line 3"),
 ]
 NUMBER = re.compile(r"\d[\d,.]*\d")
 
@@ -44,7 +73,10 @@ def quickest(text):
     for _ in range(5):
         began = time.perf_counter()
         log.clean(text)
+        log.error_fields(ValueError(text))
         runs.append(time.perf_counter() - began)
+        if runs[-1] > 1:  # a mask that reads letters again: one run says enough
+            break
     return min(runs)
 
 
@@ -63,11 +95,13 @@ def test_FEAT237_XC17_TC119_four_times_the_text_takes_about_four_times_as_long(p
         assert quickest(text * 4 + end) < 9 * quickest(text + end)
 
 
-def test_FEAT237_XC17_TC119_a_text_of_200_000_letters_is_cleaned_at_once():
-    """It takes a few thousandths of a second; the old mask needed more than a minute."""
+@pytest.mark.parametrize("sign", ["x", "@", ".", "-"])
+def test_FEAT237_XC17_TC119_a_text_of_200_000_letters_is_cleaned_at_once(sign):
+    """It takes a few hundredths of a second; the old mask needed more than a minute."""
     began = time.perf_counter()
-    assert log.clean("x" * 200_000 + " me" + MAIL) == "x" * 200_000 + " ***"
-    assert time.perf_counter() - began < 10
+    assert log.clean(sign * 200_000 + " me" + MAIL) == sign * 200_000 + " ***"
+    log.error_fields(ValueError(sign * 200_000))
+    assert time.perf_counter() - began < 5
 
 
 def test_FEAT237_XC17_TC120_everything_that_was_hidden_stays_hidden():
@@ -86,6 +120,11 @@ def test_FEAT237_XC17_TC120_everything_that_was_hidden_stays_hidden():
 @pytest.mark.parametrize(("text", "stays"), SAME, ids=range(len(SAME)))
 def test_FEAT237_XC17_TC121_the_engine_hides_what_the_app_hides(text, stays):
     assert log.clean(text) == stays
+
+
+@pytest.mark.parametrize(("text", "stays"), SAME_ERRORS, ids=range(len(SAME_ERRORS)))
+def test_FEAT237_XC17_TC121_an_error_text_of_the_engine_and_the_app_is_the_same(text, stays):
+    assert log.error_fields(ValueError(text))["stack"] == stays
 
 
 def test_FEAT237_XC17_TC122_an_error_text_shows_nothing_new():
