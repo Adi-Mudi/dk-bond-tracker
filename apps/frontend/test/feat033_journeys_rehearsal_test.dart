@@ -74,7 +74,7 @@ void main() {
           File(_python).absolute.path,
           ['-B', 'main.py'],
           workingDirectory: '${folder.path}/engine',
-          environment: environment,
+          environment: {...environment, 'DKBT_BOOT_COUNT': '7'},
         );
         unawaited(process.stdout.drain<void>());
         unawaited(process.stderr.drain<void>());

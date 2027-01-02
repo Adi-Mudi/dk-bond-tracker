@@ -169,7 +169,7 @@ class _PauseState extends ReadingState<_Pause> {
         ConstrainedBox(
           constraints: BoxConstraints(
             minHeight: AppSize.touch,
-            maxWidth: MediaQuery.textScalerOf(context).scale(AppSize.touch),
+            maxWidth: MediaQuery.textScalerOf(context).scale(60),
           ),
           child: Semantics(
             label: spoken,
@@ -184,7 +184,7 @@ class _PauseState extends ReadingState<_Pause> {
                 LengthLimitingTextInputFormatter(2),
               ],
               decoration: InputDecoration(
-                contentPadding: const EdgeInsets.symmetric(vertical: 14),
+                contentPadding: const EdgeInsets.symmetric(vertical: 12),
                 enabledBorder: line(AppColor.slate),
                 focusedBorder: line(AppColor.accent),
               ),
@@ -224,8 +224,8 @@ class _Preset extends StatelessWidget {
             child: Text(
               text,
               textAlign: TextAlign.center,
-              style: AppText.pill.copyWith(
-                color: isOn ? AppColor.onAccent : AppColor.slate,
+              style: AppText.button.copyWith(
+                color: isOn ? AppColor.onAccent : AppColor.accent,
               ),
             ),
           ),

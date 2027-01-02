@@ -295,6 +295,76 @@ void main() {
     });
   }
 
+  testWidgets('FEAT157 TC50 the lengths and the boxes as on the locked page', (
+    tester,
+  ) async {
+    await open(tester);
+    await flip(tester);
+    await tap(tester, 'Pause');
+    TextStyle look(String text) => tester.widget<Text>(find.text(text)).style!;
+    for (final (text, colour) in [
+      ('1 hour', AppColor.onAccent),
+      ('2 hours', AppColor.accent),
+      ('3 hours', AppColor.accent),
+    ]) {
+      final style = look(text);
+      expect(
+        (style.fontSize, style.fontWeight, style.color),
+        (14, FontWeight.w500, colour),
+        reason: text,
+      );
+    }
+    for (final field in tester.widgetList(find.byType(TextField))) {
+      expect(tester.getSize(find.byWidget(field)), const Size(60, 48));
+    }
+  });
+
+  testWidgets('FEAT157 TC51 back in the app the page asks the engine again', (
+    tester,
+  ) async {
+    await open(tester);
+    expect(isOn(tester), isTrue);
+    engine.lockOn = false;
+    // Too short for the lock to cover the pages.
+    for (final state in [
+      AppLifecycleState.inactive,
+      AppLifecycleState.resumed,
+    ]) {
+      tester.binding.handleAppLifecycleStateChanged(state);
+    }
+    await tester.pumpAndSettle();
+    expect(isOn(tester), isFalse);
+  });
+
+  testWidgets('FEAT157 TC52 a second change waits for no one: it is not sent', (
+    tester,
+  ) async {
+    await open(tester);
+    final at = tester.element(find.byType(SettingsPage));
+    final desk = StateScope.containerOf(at).read(lockDeskProvider.notifier);
+    final words = AppLocalizations.of(at);
+    final first = Completer<bool>(), proofs = <String>[];
+    Future<bool> prove(String reason) {
+      proofs.add(reason);
+      return first.future;
+    }
+
+    final off = desk.turnOff(words, prove);
+    unawaited(desk.pause(60, words, prove));
+    unawaited(desk.resume(words));
+    await tester.pumpAndSettle();
+    expect(proofs, ['Confirm to turn the app lock off']);
+    expect(changes(), 0);
+    first.complete(true);
+    await off;
+    await tester.pumpAndSettle();
+    expect(changes(), 1);
+    expect(engine.bodyOf('updatePrefs'), {'biometricLock': false});
+    await desk.turnOn(words, (_) async => true); // and then the next one goes
+    await tester.pumpAndSettle();
+    expect((changes(), isOn(tester)), (2, true));
+  });
+
   testWidgets('FEAT157 TC27 only two digits go into a box', (tester) async {
     await open(tester);
     await own(tester, '123', 'a-5');
@@ -483,6 +553,13 @@ void main() {
         });
       }
     }
+  });
+
+  test('FEAT157 TC30 the end of a pause has 24 hours and, later, a day', () {
+    final now = DateTime(2027, 1, 2, 9);
+    expect(endWords(DateTime(2027, 1, 2, 16, 10), now), '16:10');
+    expect(endWords(DateTime(2027, 1, 3), now), '3 Jan, 00:00');
+    expect(endWords(DateTime(2027, 1, 3, 6, 5), now), '3 Jan, 06:05');
   });
 
   test('FEAT157 TC27 the length of a pause', () {

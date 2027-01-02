@@ -77,6 +77,14 @@ def test_a_spec_that_says_something_else_than_the_contract(old, new, told):
     assert (found == []) if told is None else (len(found) == 1 and told in found[0])
 
 
+@pytest.mark.parametrize(("inputs", "gaps"), [({}, 0), ({"If-Match": False}, 1)])
+def test_a_spec_says_that_an_operation_takes_nothing(inputs, gaps):
+    """gen_feature_spec.py writes these words for an operation without inputs (getPrefs, FEAT-157)."""
+    line = "**Contract:** `getPrefs` GET /prefs, request: no parameters, no body → 200"
+    real = {"getPrefs": {"address": "GET /prefs", "inputs": inputs, "fields": {}, "answers": {"200"}}}
+    assert len(lists.spec_gaps({"spec.json": line}, real)) == gaps
+
+
 def test_the_operations_are_read_with_every_reference():
     goal = lists.operations(ROOT)["updateGoal"]
     assert goal["address"] == "PATCH /goals/{goalId}"
@@ -158,6 +166,7 @@ PROCESS_NAMES = {
     "DKBT_PORT",
     "DKBT_BUILD",
     "DKBT_SECRETS_PORT",
+    "DKBT_BOOT_COUNT",
 }
 
 

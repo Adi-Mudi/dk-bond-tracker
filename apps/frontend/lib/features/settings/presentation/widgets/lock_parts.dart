@@ -18,8 +18,7 @@ abstract final class LockText {
 /// "13:15", or "3 Jan, 06:15" on another day than [now], by the clock of the phone.
 String endWords(DateTime end, DateTime now) {
   final at = end.toLocal();
-  String two(int value) => '$value'.padLeft(2, '0');
-  final time = '${two(at.hour)}:${two(at.minute)}';
+  final time = clockWords(at);
   return DateUtils.isSameDay(at, now.toLocal())
       ? time
       : '${shortDayWords(at)}, $time';

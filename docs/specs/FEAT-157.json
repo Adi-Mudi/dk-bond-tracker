@@ -3,8 +3,8 @@
  "id": "specs-FEAT-157",
  "title": "FEAT-157 App lock switch",
  "version": "1.0.0",
- "versionStage": "dev.6",
- "versionNote": "the-sentences-and-the-phone-checks",
+ "versionStage": "dev.7",
+ "versionNote": "a-restart-always-ends-a-pause",
  "status": "in use",
  "owner": "the Developer",
  "updatedOn": "2027-01-02",
@@ -17,7 +17,7 @@
    ["Template", "1.0.0"],
    ["User story", "As the owner, I want to stop the question for the fingerprint for a few hours or for good, so that I can use the app often without touching the sensor, and so that the protection comes back by itself when I asked for a pause."],
    ["Page and design", "Settings · `design/frontend/stitch/confirmed/settings/` · SET-LOCK Box of the app lock with its switch, SET-LOCKWIN Windows of the app lock: two cards, pause, turn off"],
-   ["Contract", "`updatePrefs` PATCH /prefs — `contracts/openapi.yaml`"],
+   ["Contract", "`getPrefs` GET /prefs, `updatePrefs` PATCH /prefs — `contracts/openapi.yaml`"],
    ["Tables", "`app_settings` U — `design/db/schema.sql`"],
    ["Glossary terms", "Biometric, App Settings, App lock, Pause (app lock)"],
    ["NFR", "NFR-CAP-002, NFR-OBS-003, NFR-PERF-002, NFR-REL-001, NFR-UX-001, NFR-UX-002, NFR-UX-003"],
@@ -30,7 +30,7 @@
    ["Drafted by", "AI (Claude)"],
    ["Outline approval", "the Developer, 2027-01-02"],
    ["Reviewer", "pending"],
-   ["Content hash", "f4d86e6e74e30279b6998c550dff9dd90c2d2881eaa97fd5e1c5c3761da978a3"]
+   ["Content hash", "2ff6891207913e782aceda7ceba2dbb0381e4f2bf0147cfd7cc281e3ad96a341"]
   ]},
   {"heading": "1. Goal and non-goals", "level": 2},
   {"points": [
@@ -61,9 +61,9 @@
   {"heading": "Acceptance criteria", "level": 3},
   {"steps": [
    "**FEAT-157.AC-1 The lock is on** (FR-001) — Given an app that was just installed on a phone with a screen lock, when the owner starts it, leaves it and comes back, then (1) Android asks for the fingerprint, face or phone PIN each time, and (2) no private page shows before the answer. Data: R E-app_settings.is_biometric_lock_on; ST-P2, SEC-02.",
-   "**FEAT-157.AC-2 Pause** (FR-002) — Given the lock is on at 2:10 PM, when the owner taps the switch, \"Pause\", \"2 hours\", the button \"Pause until 4:10 PM\" and confirms in the window of Android, then (1) the page reads \"Paused until 4:10 PM\" with \"Resume now\", (2) the app opens without a question, also after it was closed, and (3) at 4:10 PM the lock is on again, by itself, and asks at the next return, without interrupting the use. Data: U E-app_settings.lock_pause_ends_at, U E-app_settings.lock_pause_boot_at; ST-P2.",
+   "**FEAT-157.AC-2 Pause** (FR-002) — Given the lock is on at 14:10, when the owner taps the switch, \"Pause\", \"2 hours\", the button \"Pause until 16:10\" and confirms in the window of Android, then (1) the page reads \"Paused until 16:10\" with \"Resume now\", (2) the app opens without a question, also after it was closed, and (3) at 16:10 the lock is on again, by itself, and asks at the next return, without interrupting the use. Data: U E-app_settings.lock_pause_ends_at, U E-app_settings.lock_pause_boot_at, U E-app_settings.lock_pause_boot_count; ST-P2.",
    "**FEAT-157.AC-3 Own time** (FR-003) — Given the window \"Pause the app lock\", when the owner chooses \"Custom\" and types hours and minutes, then (1) 0:01 to 24:00 are accepted, (2) the button names the end, and (3) with 0:00 and 24:01 the button stays grey and says no time. Data: none — nothing is stored before the proof; ST-P2.",
-   "**FEAT-157.AC-4 The pause never gets longer** (FR-004) — Given a pause, when the owner taps \"Resume now\", the phone starts again, or somebody sets its clock back or forward, then (1) the lock is on at the next look at the setting, (2) \"Resume now\" asks nobody, and (3) a correction of the clock by the network of up to 30 seconds keeps the pause. Data: R E-app_settings.lock_pause_ends_at, R E-app_settings.lock_pause_boot_at; SEC-02.",
+   "**FEAT-157.AC-4 The pause never gets longer** (FR-004) — Given a pause, when the owner taps \"Resume now\", the phone starts again, or somebody sets its clock back or forward, then (1) the lock is on at the next look at the setting, (2) \"Resume now\" asks nobody, and (3) a correction of the clock by the network of up to 30 seconds keeps the pause. Data: R E-app_settings.lock_pause_ends_at, R E-app_settings.lock_pause_boot_at, R E-app_settings.lock_pause_boot_count; SEC-02.",
    "**FEAT-157.AC-5 Turn off and on** (FR-005) — Given the lock is on, when the owner taps the switch, \"Turn off\", and \"Turn off\" in the second window and confirms in the window of Android, then (1) the app opens without a question, also after a restart of the phone, (2) the red note stands on the page, and (3) a tap on the switch and one confirmation turn the lock on again. Data: U E-app_settings.is_biometric_lock_on; ST-P2.",
    "**FEAT-157.AC-6 Nothing without the proof** (FR-006) — Given any of the changes that need a proof, when the owner taps \"Cancel\", \"Keep the lock\" or Back, the proof is cancelled or fails, or the phone has no screen lock, then (1) the lock stays as it was, (2) nothing is stored, and (3) without a screen lock the page reads \"Set a screen lock on your phone first\". Data: none — nothing is stored; SEC-02.",
    "**FEAT-157.AC-7 A setting that is not known** (FR-007) — Given the engine gives no answer, fails, or the stored values are damaged, when the app starts or comes back, then (1) the lock asks, after 5 seconds at the latest, (2) no private page shows before the setting is known, and (3) the page Settings shows no switch, but \"Could not load the setting\" and \"Try again\". Data: R E-app_settings.is_biometric_lock_on, R E-app_settings.lock_pause_ends_at; SEC-02.",
@@ -98,19 +98,19 @@
    ["8", "Timing and interruption", "the app is closed between the proof and the change: the lock stays as it was; the pause ends during use (TC-23)", "Blocker"],
    ["9", "Special characters", "only digits go into the two boxes (TC-27)", "Blocker"],
    ["10", "Three kinds of empty", "an empty box counts as 0; 0:00 cannot be confirmed (AC-3)", "Blocker"],
-   ["11", "Time", "the clock is set back or forward, the network corrects it, the phone starts again (AC-4)", "Blocker"],
+   ["11", "Time", "the clock is set back or forward, the network corrects it, the phone starts again, also with the clock at the old start (AC-4, TC-46)", "Blocker"],
    ["12", "Must-not rules", "a fault must not open the app (AC-7)", "Blocker"],
    ["13", "Blockers versus accepted risks", "every blocker of this table has a test in §8", "Not applicable (a summary row)"],
    ["14", "State check", "the lock was turned off meanwhile: a pause is refused (TC-7)", "Blocker"],
    ["15", "Network loss mid-action", "the hop stays on the phone; no internet is needed", "Not applicable (no internet is needed)"],
    ["16", "Scale limits", "none — one row", "Not applicable (one row)"],
    ["17", "Role change mid-session", "none — one role", "Not applicable (one role)"],
-   ["18", "Partial success", "both values of a pause are stored together or not at all (TC-16, TC-18)", "Blocker"],
-   ["19", "Combined conditions", "a restart of the phone with a clock set back (TC-10)", "Blocker"],
+   ["18", "Partial success", "the three values of a pause are stored together or not at all (TC-16, TC-18)", "Blocker"],
+   ["19", "Combined conditions", "a restart of the phone with a clock set back (TC-10) or at the old start (TC-46); a pause that is over on a full or busy phone (TC-54)", "Blocker"],
    ["20", "Error copy", "\"Could not change the app lock. Please try again.\", \"Could not load the setting\"", "Blocker"],
    ["21", "Offline and sync conflict", "the same without internet", "Not applicable (no internet is needed)"],
    ["22", "App lifecycle", "the app is closed and started again in the pause: no question until its end (TC-4)", "Blocker"],
-   ["23", "Rate limit reached", "the engine answers 429 above its limit for one minute: \"Could not change the app lock. Please try again.\"", "Accepted risk (owner: the Developer)"],
+   ["23", "Rate limit reached", "none — the contract has no 429 for a change of the settings", "Not applicable (a change has no limit of calls)"],
    ["24", "Edit conflict", "an older change is refused with 412 (XC-6)", "Blocker"],
    ["25", "Other user's data", "none — one owner on one phone", "Not applicable (one owner on one phone)"],
    ["26", "Deep link into the feature", "the page opens only from the app; an address from outside is not offered", "Accepted risk (owner: the Developer)"],
@@ -120,16 +120,17 @@
   {"heading": "Business rules", "level": 3},
   {"steps": [
    "SEC-02: a setting that is not read yet, is damaged or cannot be read counts as locked.",
-   "ADR-0022 of the database: the engine keeps the end of the pause and the moment the phone was started; the pause runs only while both clocks of the phone agree.",
+   "ADR-0022 of the database: the engine keeps the end of the pause, the moment the phone was started and how often Android had started it; the pause runs only while both clocks of the phone agree and the number is the same. Without the number no pause runs and none is taken. A pause that is over is emptied, so no clock of a later day brings it back.",
    "ST-X4: the lock is on at the first start.",
    "`lockTimeout` stays immediate; no page offers it."
   ]},
   {"heading": "Dependencies", "level": 3},
   {"columns": ["Operation", "Features that use it"], "rows": [
+   ["`getPrefs`", "FEAT-151, FEAT-153, FEAT-154, FEAT-155, FEAT-157, FEAT-159, FEAT-162, FEAT-163, FEAT-165, FEAT-169, FEAT-197"],
    ["`updatePrefs`", "FEAT-118, FEAT-151, FEAT-156, FEAT-157, FEAT-160, FEAT-161, FEAT-162"]
   ]},
   {"columns": ["Table (this feature's CRUD)", "Other operations that read or write it"], "rows": [
-   ["`app_settings` U", "`autoFetchConsent`, `autoFetchSync`, `checkExtraLock`, `createBackup`, `disconnectDrive`, `disconnectGmail`, `dismissAlert`, `getAbout`, `getAlerts`, `getBond`, `getBonds`, `getDashboard`, `getGoals`, `getPrefs`, `listBackups`, `oauthCallback`, `removeExtraLock`, `restoreBackup`, `setExtraLock`, `setWatchSort`, `startDriveConnect`, `startGmailConnect`, `testEmailAlert`, `triggerSync`"]
+   ["`app_settings` U", "`autoFetchConsent`, `autoFetchSync`, `checkExtraLock`, `createBackup`, `disconnectDrive`, `disconnectGmail`, `dismissAlert`, `getAbout`, `getAlerts`, `getBond`, `getBonds`, `getDashboard`, `getGoals`, `listBackups`, `oauthCallback`, `removeExtraLock`, `restoreBackup`, `setExtraLock`, `setWatchSort`, `startDriveConnect`, `startGmailConnect`, `testEmailAlert`, `triggerSync`"]
   ]},
   {"columns": ["depends on →", "FEAT-153", "FEAT-154", "FEAT-156", "FEAT-157", "FEAT-158", "FEAT-159"], "rows": [
    ["FEAT-153", "—", "", "", "", "", ""],
@@ -144,9 +145,9 @@
   {"heading": "Happy path", "level": 3},
   {"text": "The owner pauses the lock for two hours."},
   {"points": [
-   "**Starting state:** the lock is on; 2:10 PM.",
-   {"point": "**Steps:**", "steps": ["The owner opens More and taps Settings; the page shows the switch on.", "The owner taps the switch; the window \"Turn off the app lock?\" shows two cards.", "The owner taps \"Pause\", chooses \"2 hours\" and taps \"Pause until 4:10 PM\".", "The owner confirms in the window of Android; the page reads \"Paused until 4:10 PM\"."]},
-   "**Finished when:** the app opens without a question until 4:10 PM and asks at the first return after it."
+   "**Starting state:** the lock is on; 14:10.",
+   {"point": "**Steps:**", "steps": ["The owner opens More and taps Settings; the page shows the switch on.", "The owner taps the switch; the window \"Turn off the app lock?\" shows two cards.", "The owner taps \"Pause\", chooses \"2 hours\" and taps \"Pause until 16:10\".", "The owner confirms in the window of Android; the page reads \"Paused until 16:10\"."]},
+   "**Finished when:** the app opens without a question until 16:10 and asks at the first return after it."
   ]},
   {"heading": "Alternate routes", "level": 3},
   {"columns": ["Route", "What decides it", "Steps", "End state"], "rows": [
@@ -161,7 +162,7 @@
    ["2", "the phone has no screen lock", "Android", "\"Set a screen lock on your phone first\"", "set one in the settings of the phone"],
    ["3", "the time is not valid", "the rule of AC-3", "the button stays grey", "type 0:01 to 24:00"],
    ["4", "the proof is cancelled or fails", "Android", "the page as before", "tap the switch again"],
-   ["4", "the change cannot be stored", "409, 412, 422, 429, 500 or no answer", "\"Could not change the app lock. Please try again.\"", "tap the switch again"]
+   ["4", "the change cannot be stored", "409, 412, 422, 500 or no answer", "\"Could not change the app lock. Please try again.\"", "tap the switch again"]
   ]},
   {"heading": "Failures the app handles", "level": 3},
   {"columns": ["Answer", "Action of the app"], "rows": [
@@ -214,23 +215,23 @@
   {"heading": "Data collected and where it lives", "level": 3},
   {"columns": ["Input", "Field", "Rules", "Where it lives"], "rows": [
    ["Switch", "`biometricLock`", "yes or no", "`app_settings.is_biometric_lock_on`"],
-   ["Length of the pause", "`lockPauseMinutes`", "whole minutes, 1 to 1,440, or none", "`app_settings.lock_pause_ends_at`, `app_settings.lock_pause_boot_at`"]
+   ["Length of the pause", "`lockPauseMinutes`", "whole minutes, 1 to 1,440, or none", "`app_settings.lock_pause_ends_at`, `app_settings.lock_pause_boot_at`, `app_settings.lock_pause_boot_count`"]
   ]},
   {"heading": "Data per criterion", "level": 3},
   {"columns": ["Criterion", "Data (element, action, rule)"], "rows": [
    ["AC-1", "R E-app_settings.is_biometric_lock_on; ST-P2, SEC-02."],
-   ["AC-2", "U E-app_settings.lock_pause_ends_at, U E-app_settings.lock_pause_boot_at; ST-P2."],
+   ["AC-2", "U E-app_settings.lock_pause_ends_at, U E-app_settings.lock_pause_boot_at, U E-app_settings.lock_pause_boot_count; ST-P2."],
    ["AC-3", "none — nothing is stored before the proof; ST-P2."],
-   ["AC-4", "R E-app_settings.lock_pause_ends_at, R E-app_settings.lock_pause_boot_at; SEC-02."],
+   ["AC-4", "R E-app_settings.lock_pause_ends_at, R E-app_settings.lock_pause_boot_at, R E-app_settings.lock_pause_boot_count; SEC-02."],
    ["AC-5", "U E-app_settings.is_biometric_lock_on; ST-P2."],
    ["AC-6", "none — nothing is stored; SEC-02."],
    ["AC-7", "R E-app_settings.is_biometric_lock_on, R E-app_settings.lock_pause_ends_at; SEC-02."],
    ["AC-8", "R E-app_settings.is_biometric_lock_on; ST-P2."]
   ]},
   {"heading": "New data elements", "level": 3},
-  {"text": "`app_settings.lock_pause_ends_at` and `app_settings.lock_pause_boot_at` in database version 8, both empty or both filled; in the contract `lockPauseMinutes` of `updatePrefs` and `lockPausedUntil` of `getPrefs` (CR-API-39). Their definitions stand in `design/db/conceptual/glossary.json` and `contracts/openapi.yaml`."},
+  {"text": "`app_settings.lock_pause_ends_at`, `app_settings.lock_pause_boot_at` and `app_settings.lock_pause_boot_count` in database version 8, all empty or all filled. The third column is not in `db/on-device/v008/020_app_lock.sql` yet: the drawing of the database comes first, and the tool for it is not in the cloud (open point E-LOCK-1 of `docs/reviews/portfolio-goals/open-points.json`). In the contract they are `lockPauseMinutes` of `updatePrefs` and `lockPausedUntil` of `getPrefs` (CR-API-39). Their definitions stand in `design/db/conceptual/glossary.json` and `contracts/openapi.yaml`."},
   {"heading": "History and deletion", "level": 3},
-  {"text": "Only the newest state is kept. \"Resume now\" and each turn of the lock empty both values of a pause. The log keeps its line for 7 days. The empty file `lock-is-open` in the private folder of the app holds no value; it goes when the lock asks again, and with the app."},
+  {"text": "Only the newest state is kept. \"Resume now\", each turn of the lock and the first look at the setting after the end empty the three values of a pause. The log keeps its line for 7 days. The empty file `lock-is-open` in the private folder of the app holds no value; it goes when the lock asks again, and with the app."},
   {"heading": "Error paths, their tests and safe answers", "level": 3},
   {"text": "XC-1, XC-6 and the cases of AC-6 and AC-7 cover the refusals. An answer names the field, never a statement, a path or the time of a pause."},
   {"heading": "8. Test cases", "level": 2},
@@ -251,8 +252,8 @@
    ["FEAT-157.TC-12", "AC-7", "negative", "an engine without an answer, with a fault and with a late answer", "1. Start the app", "the lock asks, after 5 seconds at the latest", "widget", "feature · automated", "critical"],
    ["FEAT-157.TC-13", "XC-6", "negative", "two pages that read the same settings", "1. Change the lock on one. 2. Change it on the other with the older version", "412; the newer value stays", "integration", "feature · automated", "critical"],
    ["FEAT-157.TC-14", "XC-5", "negative", "each change of the lock", "1. Read the log", "one line `settings_changed` with the name app_lock, no value and no time", "integration", "feature · automated", "critical"],
-   ["FEAT-157.TC-15", "XC-7", "positive", "databases of every older version", "1. Update each to version 8", "the lock keeps its value and has no pause", "integration", "feature · automated", "critical"],
-   ["FEAT-157.TC-16", "AC-7", "negative", "the database", "1. Store only one of the two values of a pause, one of another kind, or a pause while the lock is off", "the database refuses each", "integration", "feature · automated", "critical"],
+   ["FEAT-157.TC-15", "XC-7", "positive", "databases of every older version", "1. Update each to version 8, with the lock on and with the lock off", "the lock keeps its value and has no pause", "integration", "feature · automated", "critical"],
+   ["FEAT-157.TC-16", "AC-7", "negative", "the database", "1. Store only one or two of the three values of a pause, one of another kind, or a pause while the lock is off", "the database refuses each", "integration", "feature · automated", "critical"],
    ["FEAT-157.TC-17", "XC-6", "negative", "two quick taps on each button; the same change sent twice", "1. Tap twice. 2. Send twice", "one window, one question of Android, one change", "integration", "feature · automated", "critical"],
    ["FEAT-157.TC-18", "XC-6", "negative", "a phone without free storage", "1. Turn the lock off", "an error; the lock stays on", "integration", "feature · automated", "critical"],
    ["FEAT-157.TC-19", "AC-2", "positive", "the real clocks and the real engine", "1. Pause, read, resume and turn off and on", "each answer is the stored state", "integration", "feature · automated", "critical"],
@@ -281,24 +282,34 @@
    ["FEAT-157.TC-42", "XC-6", "negative", "a window of the lock that closes", "1. Tap Pause, Turn off, Cancel or Keep the lock. 2. Tap it again at once, then the place of Back and of the switch on the page below", "no tap reaches the page: it stays open, no question and no change", "widget", "feature · automated", "critical"],
    ["FEAT-157.TC-43", "AC-1", "positive", "the Developer's phone with a fingerprint and a phone PIN; the lock is on", "1. Start the app and use the finger. 2. Leave it, come back, use the phone PIN. 3. Come back once more and cancel. 4. In Settings tap Pause, 1 hour, and use the finger", "the window of Android asks each time; finger and PIN open the app; after Cancel it stays closed; the page then reads \"Paused until\" with the time", "manual", "feature · manual only", "critical"],
    ["FEAT-157.TC-44", "AC-4", "negative", "the Developer's phone; a pause of 1 hour is running", "1. Start the phone again. 2. Open the app", "the app asks for the finger or the PIN before any page shows; Settings shows the lock as on", "manual", "feature · manual only", "critical"],
-   ["FEAT-157.TC-45", "AC-7", "negative", "a phone with Android 10 and the real app, not the test app; a page with amounts is open", "1. Open the list of open apps. 2. Go back into the app and take a screenshot", "the list shows no page of the app, and Android refuses the screenshot (SEC-12, FE-D-71)", "manual", "feature · manual only", "critical"]
+   ["FEAT-157.TC-45", "AC-7", "negative", "a phone with Android 10 and the real app, not the test app; a page with amounts is open", "1. Open the list of open apps. 2. Go back into the app and take a screenshot", "the list shows no page of the app, and Android refuses the screenshot (SEC-12, FE-D-71)", "manual", "feature · manual only", "critical"],
+   ["FEAT-157.TC-46", "AC-4", "negative", "a pause", "1. Start the phone again and set the clock to the old start, a minute beside it, five days later, and to the same date at each start", "the lock is on each time, and the pause never comes back", "integration", "feature · automated", "critical"],
+   ["FEAT-157.TC-47", "AC-7", "negative", "the app was opened below the question of Android", "1. Leave it. 2. Come back. 3. Cancel the question", "never an empty page: the app or the lock page", "widget", "feature · automated", "critical"],
+   ["FEAT-157.TC-48", "AC-1", "negative", "the lock page while the engine has not answered", "1. Tap \"Unlock\" and cancel. 2. The engine says that the lock is on", "nobody is asked a second time without a tap", "widget", "feature · automated", "critical"],
+   ["FEAT-157.TC-49", "AC-7", "negative", "300 random orders of leaving, coming back, answers of the engine and of Android", "1. Walk each of them", "always the app or the lock page; the app only after a yes", "widget", "feature · automated", "critical"],
+   ["FEAT-157.TC-50", "AC-8", "positive", "the window of the pause", "1. Measure the letters, colours and boxes", "as on the locked page: 14 px, green when not chosen, boxes of 60 by 48", "widget", "feature · automated", "high"],
+   ["FEAT-157.TC-51", "AC-8", "positive", "the page Settings; the setting changes while the app is away for a moment", "1. Come back", "the page shows the setting as the engine has it now", "widget", "feature · automated", "critical"],
+   ["FEAT-157.TC-52", "XC-6", "negative", "a change that waits for its proof", "1. Send a second and a third change", "only the first is asked and sent; afterwards the next one goes", "widget", "feature · automated", "critical"],
+   ["FEAT-157.TC-53", "AC-7", "negative", "Android gives no number of its starts, −1 or a text", "1. Ask for the setting in a pause. 2. Set a pause. 3. Turn the lock off", "no pause runs and none is taken; the rest of the switch works; the number is never in the log", "integration", "feature · automated", "critical"],
+   ["FEAT-157.TC-54", "AC-7", "negative", "a pause that is over, on a phone that is full or whose database is busy", "1. Ask for the setting. 2. Ask again when there is room", "the lock is on at once; the next look empties the pause", "integration", "feature · automated", "critical"],
+   ["FEAT-157.TC-55", "AC-2", "negative", "a phone that was awake for ten minutes and asleep for an hour", "1. Read the time since its start", "the sleep counts, so it does not make a pause longer", "integration", "feature · automated", "critical"]
   ]},
   {"heading": "Coverage per criterion", "level": 3},
   {"columns": ["Criterion", "Positive", "Negative", "Boundary"], "rows": [
-   ["AC-1", "TC-1, TC-43", "TC-22, TC-40", "not applicable — covered by the other kinds"],
-   ["AC-2", "TC-2, TC-4, TC-19", "TC-23", "not applicable — covered by the other kinds"],
+   ["AC-1", "TC-1, TC-43", "TC-22, TC-40, TC-48", "not applicable — covered by the other kinds"],
+   ["AC-2", "TC-2, TC-4, TC-19", "TC-23, TC-55", "not applicable — covered by the other kinds"],
    ["AC-3", "not applicable — covered by the other kinds", "TC-3", "TC-27"],
-   ["AC-4", "TC-5", "TC-8, TC-10, TC-44", "TC-9"],
+   ["AC-4", "TC-5", "TC-8, TC-10, TC-44, TC-46", "TC-9"],
    ["AC-5", "TC-6, TC-20", "TC-7", "not applicable — covered by the other kinds"],
    ["AC-6", "TC-24", "TC-25, TC-26, TC-28", "not applicable — covered by the other kinds"],
-   ["AC-7", "TC-35", "TC-11, TC-12, TC-16, TC-21, TC-31, TC-36, TC-38, TC-39, TC-41, TC-45", "not applicable — covered by the other kinds"],
-   ["AC-8", "TC-30, TC-34", "TC-29", "not applicable — covered by the other kinds"],
+   ["AC-7", "TC-35", "TC-11, TC-12, TC-16, TC-21, TC-31, TC-36, TC-38, TC-39, TC-41, TC-45, TC-47, TC-49, TC-53, TC-54", "not applicable — covered by the other kinds"],
+   ["AC-8", "TC-30, TC-34, TC-50, TC-51", "TC-29", "not applicable — covered by the other kinds"],
    ["XC-1", "not applicable — covered by the other kinds", "TC-33", "not applicable — covered by the other kinds"],
    ["XC-2", "none — nothing to test", "—", "—"],
    ["XC-3", "TC-32", "not applicable — covered by the other kinds", "not applicable — covered by the other kinds"],
    ["XC-4", "TC-37", "not applicable — covered by the other kinds", "not applicable — covered by the other kinds"],
    ["XC-5", "not applicable — covered by the other kinds", "TC-14", "not applicable — covered by the other kinds"],
-   ["XC-6", "not applicable — covered by the other kinds", "TC-13, TC-17, TC-18, TC-42", "not applicable — covered by the other kinds"],
+   ["XC-6", "not applicable — covered by the other kinds", "TC-13, TC-17, TC-18, TC-42, TC-52", "not applicable — covered by the other kinds"],
    ["XC-7", "TC-15", "not applicable — covered by the other kinds", "not applicable — covered by the other kinds"]
   ]},
   {"heading": "Results", "level": 3},
@@ -347,7 +358,17 @@
    ["TC-42", "unexecuted", "—", "—", "—", "no full run is recorded yet"],
    ["TC-43", "unexecuted", "—", "—", "—", "waits for the phone"],
    ["TC-44", "unexecuted", "—", "—", "—", "waits for the phone"],
-   ["TC-45", "unexecuted", "—", "—", "—", "waits for the phone"]
+   ["TC-45", "unexecuted", "—", "—", "—", "waits for the phone"],
+   ["TC-46", "unexecuted", "—", "—", "—", "no full run is recorded yet"],
+   ["TC-47", "unexecuted", "—", "—", "—", "no full run is recorded yet"],
+   ["TC-48", "unexecuted", "—", "—", "—", "no full run is recorded yet"],
+   ["TC-49", "unexecuted", "—", "—", "—", "no full run is recorded yet"],
+   ["TC-50", "unexecuted", "—", "—", "—", "no full run is recorded yet"],
+   ["TC-51", "unexecuted", "—", "—", "—", "no full run is recorded yet"],
+   ["TC-52", "unexecuted", "—", "—", "—", "no full run is recorded yet"],
+   ["TC-53", "unexecuted", "—", "—", "—", "no full run is recorded yet"],
+   ["TC-54", "unexecuted", "—", "—", "—", "no full run is recorded yet"],
+   ["TC-55", "unexecuted", "—", "—", "—", "no full run is recorded yet"]
   ]},
   {"heading": "Exploratory charter", "level": 3},
   {"text": "Charter: 20 minutes on the Developer's phone. Pause for 1 minute and wait inside and outside the app; start the phone again in a pause; set its clock by hand; cancel the finger at every step; close the app between two steps. Look for a moment in which a private page shows before the lock. Owner: the Developer, at Stop 1."},
@@ -359,6 +380,7 @@
   {"heading": "Decision log", "level": 3},
   {"columns": ["Date", "Who", "Decision", "Why"], "rows": [
    ["2027-01-02", "the Developer", "The switch is built; its design is locked", "\"Yes, add this feature\", \"design locked\""],
+   ["2027-01-02", "the project lead", "The engine also keeps how often Android has started the phone", "somebody could start the phone again and set the clock to the old start: both clocks agreed, and the pause went on"],
    ["2027-01-02", "the Developer", "App lock timeout, FEAT-158, is dropped for good", "the pause takes its place"],
    ["2027-01-02", "Claude", "The engine keeps the one truth about the lock; the app reads it at each start and return and waits 5 seconds at most", "one place cannot disagree with itself; a fault never opens the app"],
    ["2027-01-02", "Claude", "A difference of the two clocks of up to 30 seconds keeps the pause", "the network corrects the clock by seconds, a person sets it by minutes"],
@@ -369,7 +391,7 @@
   ]},
   {"heading": "Assumptions", "level": 3},
   {"steps": [
-   "We assume that Android tells the time since its start truly. If it gives no such time, the pause counts as over.",
+   "We assume that Android tells the time since its start and the number of its starts truly. If it gives no such number, the pause counts as over and no new one is taken.",
    "We assume one owner. A second person with an own finger on the phone is an owner for Android."
   ]},
   {"heading": "Boundaries for the builder", "level": 3},
@@ -386,7 +408,7 @@
    ["Spec version reviewed", "none yet — 0.1.0 is in review"],
    ["Review checklist", "`docs/specs/README.md` §12, template 1.0.0"],
    ["Reviewers by role", "the Developer — product owner; an independent auditor — developer, tester and security reviewer"],
-   ["Where", "the branch `feat-033-app-lock-2` (#622)"],
+   ["Where", "the branch `feat-033-app-lock-3` (#622)"],
    ["In review → verdict", "2027-01-02 → open"],
    ["Outcome", "open"],
    ["Rationale", "The locked page was written first; this page puts it into criteria and test cases."],
@@ -409,7 +431,7 @@
   {"heading": "11. Four-layer outline", "level": 2},
   {"points": [
    "**Front end:** page Settings, locked board `design/frontend/stitch/confirmed/settings/`; components SET-LOCK Box of the app lock with its switch, SET-LOCKWIN Windows of the app lock: two cards, pause, turn off; states — SET-LOCK: loading (no switch) · on · paused (end and Resume now) · off (red note) · error + Try again; edge: 360 wide with letters of 200 percent; SET-LOCKWIN: two cards · pause with 1, 2, 3 hours or own time · wrong time (button off) · second question; loading n/a; error as a message on the page.",
-   "**Contract:** `updatePrefs` PATCH /prefs, request: If-Match (header); Idempotency-Key (header, required); body {hideAmounts, startupHideAmounts, emailAddress, notificationRetentionDays, biometricLock, lockTimeout, lockPauseMinutes, alertPayout, alertRating, alertSync, emailAlert, watchlistAutoDeleteDays, autoFetch} → 200, 400, 401, 412, 413, 415, 422, 500 (* = required) — linked, never copied: `contracts/openapi.yaml`.",
+   "**Contract:** `getPrefs` GET /prefs, request: no parameters, no body → 200, 401, 429, 500; `updatePrefs` PATCH /prefs, request: If-Match (header); Idempotency-Key (header, required); body {hideAmounts, startupHideAmounts, emailAddress, notificationRetentionDays, biometricLock, lockTimeout, lockPauseMinutes, alertPayout, alertRating, alertSync, emailAlert, watchlistAutoDeleteDays, autoFetch} → 200, 400, 401, 412, 413, 415, 422, 500 (* = required) — linked, never copied: `contracts/openapi.yaml`.",
    "**Database:** `app_settings` U; all existing tables of the locked schema (`design/db/schema.sql`); migration: no.",
    "**Back end:** controller → service `settings_service` → repository; each write is one transaction (NFR-CAP-002); authorization: the nonce guard (SEC-15) before routing, then the service rules.",
    "**Privacy:** `app_settings.email_address` (retention per `design/db/governance/retention-and-erasure.json`).",
@@ -424,7 +446,7 @@
   {"points": [
    "**Front end:** `design/frontend/stitch/confirmed/settings/app_lock_page.html`, in the new folder settings of the app features; the lock itself in `app_lock.dart`.",
    "**Contract:** `getPrefs` with the field lockPausedUntil and `updatePrefs` with the field lockPauseMinutes of contract 0.10.0 (CR-API-39).",
-   "**Database:** `app_settings` R and U; migration: yes — two columns in version 8, both empty at first.",
+   "**Database:** `app_settings` R and U; migration: yes — three columns in version 8, all empty at first.",
    "**Back end:** `settings/rules.py` decides if a pause runs, `settings/service.py` stores it and writes the line `settings_changed`."
   ]},
   {"heading": "12. Impact and launch", "level": 2},
@@ -440,7 +462,7 @@
   {"heading": "Parallel window", "level": 3},
   {"text": "Not applicable — the app and the engine are in one package and change together."},
   {"heading": "Data migration", "level": 3},
-  {"text": "Two empty columns. The lock keeps the value it had; no other row changes."},
+  {"text": "Three empty columns. The lock keeps the value it had; no other row changes. Version 8 was never released, but a build of the test app can hold an unfinished version 8 without the newest column. The engine does not repair that: before this build goes on a phone or an emulator with such a test app, the data of the TEST app is made new (`adb shell pm clear com.dkbondtracker.app.test`). The real app never had it."},
   {"heading": "Downstream impact", "level": 3},
   {"columns": ["Area", "Impact", "Decision"], "rows": [
    ["Start of the app", "waits for the setting, 5 seconds at most, then the lock asks", "accept"],

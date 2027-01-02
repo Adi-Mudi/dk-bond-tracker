@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math';
 
 import 'package:app/core/theme/app_theme.dart';
 import 'package:app/core/widgets/app_lock.dart';
@@ -372,6 +373,171 @@ void main() {
         await AppLock.prove(tester.element(find.byType(SizedBox)), 'Confirm'),
         isFalse,
       );
+    });
+  });
+
+  group('FEAT157 a question and the answer of the engine cross', () {
+    Future<void> tapUnlock(WidgetTester tester) async {
+      await tester.tap(find.text('Unlock'));
+      await tester.pump();
+    }
+
+    for (final on in [false, true]) {
+      testWidgets('TC47 opened below the question, left, back, cancelled: '
+          'never an empty page, lock ${on ? 'on' : 'off'}', (tester) async {
+        answers = [];
+        final slow = Completer<bool>();
+        mayOpen = () => slow.future;
+        await open(tester);
+        final asking = waiting = Completer<bool>();
+        await tapUnlock(tester);
+        slow.complete(true);
+        await tester.pumpAndSettle();
+        expect(page, findsOneWidget);
+
+        mayOpen = () async => !on;
+        await leave(tester);
+        expect(find.text('Unlock'), findsOneWidget);
+        waiting = null;
+        answers = [false];
+        asking.complete(false);
+        await tester.pumpAndSettle();
+        expect((
+          asked,
+          page.evaluate().length,
+          find.text('Unlock').evaluate().length,
+        ), on ? (2, 0, 1) : (1, 1, 0));
+      });
+    }
+
+    for (final open_ in [false, true]) {
+      testWidgets('TC48 Unlock cancelled before the engine says '
+          '${open_ ? 'off' : 'on'}: no second question', (tester) async {
+        answers = [false];
+        final slow = Completer<bool>();
+        mayOpen = () => slow.future;
+        await open(tester);
+        await tapUnlock(tester);
+        await tester.pumpAndSettle();
+        slow.complete(open_);
+        await tester.pumpAndSettle();
+        expect((asked, page.evaluate().length), (1, open_ ? 1 : 0));
+        answers = [true];
+        if (!open_) await tapUnlock(tester);
+        await tester.pumpAndSettle();
+        expect(page, findsOneWidget);
+      });
+    }
+
+    testWidgets('TC49 300 random runs: always the app or the lock page, '
+        'never open without a yes, one question for each return', (
+      tester,
+    ) async {
+      for (var run = 0; run < 300; run++) {
+        final dice = Random(run), steps = <String>[];
+        final looks = <Completer<bool>>[], questions = <Completer<bool>>[];
+        var away_ = false, allowed = false;
+        var wasAsked = false, twice = false;
+        mayOpen = () {
+          looks.add(Completer<bool>());
+          return looks.last.future;
+        };
+        await tester.pumpWidget(
+          MaterialApp(
+            theme: appTheme,
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            home: AppLock(
+              unlock: (reason, {required tapped}) {
+                if (reason != 'Confirm') {
+                  twice |= wasAsked && !tapped;
+                  wasAsked = true;
+                }
+                questions.add(Completer<bool>());
+                return questions.last.future;
+              },
+              mayOpen: () => mayOpen!(),
+              child: const Scaffold(body: TextField()),
+            ),
+          ),
+        );
+        await tester.pump();
+        void check() {
+          if (away_) return; // Nothing is drawn while the app is away.
+          final why = 'run $run: $steps';
+          final isOpen = page.evaluate().isNotEmpty;
+          final button = find.text('Unlock').evaluate().isNotEmpty;
+          final looking = looks.any((one) => !one.isCompleted);
+          expect(isOpen && button, isFalse, reason: why);
+          expect(isOpen || button || looking, isTrue, reason: why);
+          expect(!isOpen || allowed, isTrue, reason: why);
+          expect(twice, isFalse, reason: why);
+        }
+
+        for (var step = 0; step < 14; step++) {
+          final waitingLooks = looks.where((one) => !one.isCompleted).toList();
+          final open_ = questions.where((one) => !one.isCompleted).toList();
+          final choice = dice.nextInt(6);
+          final yes = dice.nextBool();
+          if (choice == 0 && !away_) {
+            steps.add('leave');
+            away_ = true;
+            if (page.evaluate().isNotEmpty) allowed = false;
+            [
+              AppLifecycleState.inactive,
+              AppLifecycleState.hidden,
+              AppLifecycleState.paused,
+            ].forEach(tester.binding.handleAppLifecycleStateChanged);
+          } else if (away_ && choice < 3) {
+            steps.add('return');
+            away_ = false;
+            wasAsked = false;
+            [
+              AppLifecycleState.hidden,
+              AppLifecycleState.inactive,
+              AppLifecycleState.resumed,
+            ].forEach(tester.binding.handleAppLifecycleStateChanged);
+          } else if (choice == 3 && waitingLooks.isNotEmpty) {
+            steps.add('engine ${yes ? 'open' : 'on'}');
+            allowed |= yes;
+            waitingLooks.last.complete(yes);
+          } else if (choice == 4 && open_.isNotEmpty) {
+            steps.add('phone ${yes ? 'yes' : 'no'}');
+            allowed |= yes;
+            open_.last.complete(yes);
+          } else if (choice == 5 && !away_) {
+            if (find.text('Unlock').evaluate().isNotEmpty) {
+              steps.add('Unlock');
+              await tester.tap(find.text('Unlock'));
+            } else if (page.evaluate().isNotEmpty) {
+              steps.add('prove');
+              unawaited(AppLock.prove(tester.element(page), 'Confirm'));
+            }
+          }
+          await tester.pump();
+          await tester.pump();
+          check();
+        }
+        // All is answered and the app is in front: no waiting page is left.
+        if (away_) {
+          away_ = false;
+          wasAsked = false;
+          [
+            AppLifecycleState.hidden,
+            AppLifecycleState.inactive,
+            AppLifecycleState.resumed,
+          ].forEach(tester.binding.handleAppLifecycleStateChanged);
+        }
+        for (var i = 0; i < 4; i++) {
+          for (final one in [...questions, ...looks]) {
+            if (!one.isCompleted) one.complete(false);
+          }
+          await tester.pump();
+          await tester.pump();
+        }
+        steps.add('all answered with no');
+        check();
+        await tester.pumpWidget(const SizedBox());
+      }
     });
   });
 

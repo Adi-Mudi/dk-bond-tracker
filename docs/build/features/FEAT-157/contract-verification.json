@@ -2,14 +2,14 @@
  "id": "FEAT-157-contract-verification",
  "title": "FEAT-157 — contract verification checklist",
  "version": "0.1.0",
- "versionStage": "dev.1",
- "versionNote": "the-switch-of-the-app-lock-answered",
+ "versionStage": "dev.2",
+ "versionNote": "the-wrong-answers-of-the-audit-are-right",
  "status": "answered by Claude (builder); no audit, no signature and no approval yet",
  "owner": "Claude (tech lead)",
  "date": "2027-01-02",
  "updatedOn": "2027-01-02",
  "feature": "FEAT-157",
- "scope": "the switch of the app lock: the page Settings with its one box, the pause of 1 minute to 24 hours, the turning off, two columns of app_settings and two fields of the contract",
+ "scope": "the switch of the app lock: the page Settings with its one box, the pause of 1 minute to 24 hours, the turning off, three columns of app_settings and two fields of the contract",
  "checklist": "tools/workshop-kit/checklists/06_implementation/12_contract-verification.json",
  "subtabs": [
   "Scope & Entry",
@@ -20,10 +20,10 @@
  "work_order_step": "17 (Full testing)",
  "rule": "one row per point of the named subtabs, each with a reason; pass, partial (the issue that closes it, or adapted: the project decision it follows), pending (the later step, feature or issue that closes it) or n/a (why it does not apply); a point set once for the project points to the project's answer (AGENTS.md Feature sequence)",
  "counts": {
-  "partial": 45,
+  "partial": 44,
   "pending": 55,
-  "pass": 158,
-  "n/a": 144
+  "pass": 160,
+  "n/a": 143
  },
  "items": [
   {
@@ -1244,11 +1244,13 @@
    "subtab": "Conformance per Stage",
    "id": "3.11",
    "title": "TRANSPORT SETTINGS",
-   "status": "partial",
+   "status": "pass",
    "evidence": [
-    "contracts/openapi.yaml"
+    "docs/adr/0068-https-inside-the-phone.json",
+    "apps/frontend/lib/core/network/web_client.dart",
+    "apps/backend/tests/test_feat118_identity.py"
    ],
-   "note": "adapted: plain HTTP inside the phone, https to the websites"
+   "note": "the app talks to its engine by HTTPS, TLS 1.3 only, with a new certificate at each start of the engine, and trusts nothing else (ADR-0068)"
   },
   {
    "subtab": "Conformance per Stage",
@@ -1459,7 +1461,7 @@
    "evidence": [
     "contracts/openapi.yaml"
    ],
-   "note": "no limit of calls"
+   "note": "the contract names 429 for getPrefs, but no website is asked and the engine never gives it there; updatePrefs has no 429"
   },
   {
    "subtab": "Conformance per Stage",
@@ -1938,11 +1940,11 @@
    "subtab": "Conformance per Stage",
    "id": "7.13",
    "title": "RETENTION JOB",
-   "status": "n/a",
+   "status": "pass",
    "evidence": [
-    "docs/reviews/db-changes/2027-01-02-cr-081-a-pause-of-the-app-lock.json"
+    "apps/backend/tests/test_feat157_app_lock.py"
    ],
-   "note": "the row stays as long as the app; the times of a pause go with its end"
+   "note": "no job: the three values of a pause are emptied at the next look at the setting after its end, and with each change of the lock; the row itself stays as long as the app"
   },
   {
    "subtab": "Conformance per Stage",
@@ -3471,9 +3473,10 @@
    "title": "RE-RUN COMMAND RECORDED",
    "status": "partial",
    "evidence": [
-    "docs/reviews/portfolio-goals/verification-report.json#7. Run it again"
+    "docs/reviews/portfolio-goals/verification-report.json#7. Run it again",
+    "apps/backend/tests/test_feat242_generated_requests.py#deterministic=True"
    ],
-   "note": "adapted: the command of each run and the versions stand there; the generated requests have no fixed seed, a failing one is printed with its values"
+   "note": "adapted: the command of each run and the versions stand there; the generated requests are the same in each run (6.9), and a failing one is printed with its values"
   },
   {
    "subtab": "Runtime, Defects & Evidence",

@@ -46,10 +46,11 @@ void main() {
       client: line,
       newLock: (_) async => line.trust((await giveIdentity(folder)).codeUnits),
       run: (environment) async {
-        process = await Process.start('../../.venv/bin/python', [
-          '-B',
-          '../../tests/helpers/engine_with_example_bonds.py',
-        ], environment: environment);
+        process = await Process.start(
+          '../../.venv/bin/python',
+          ['-B', '../../tests/helpers/engine_with_example_bonds.py'],
+          environment: {...environment, 'DKBT_BOOT_COUNT': '7'},
+        );
         unawaited(process.stdout.drain<void>());
         unawaited(process.stderr.drain<void>());
       },

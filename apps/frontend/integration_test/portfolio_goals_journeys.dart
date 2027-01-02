@@ -35,8 +35,12 @@ String textIn(WidgetTester tester, Finder box) =>
 /// What the line says, also when only a part of it is [text].
 Finder saying(String text) => find.textContaining(text, findRichText: true);
 
+/// Opens a page of the bottom menu. When a window closes, the Navigator catches
+/// every touch until the next picture, so the tab is there but not yet to touch.
 Future<void> openTab(WidgetTester tester, String name) async {
-  await tester.tap(find.text(name).last);
+  final tab = find.text(name).last;
+  await until(tester, tab.hitTestable());
+  await tester.tap(tab);
   await rest(tester);
 }
 

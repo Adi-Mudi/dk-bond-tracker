@@ -108,7 +108,7 @@ def build(settings: Settings, changelog: Path, transport: "web_client.BaseTransp
     add_portfolio(app, portfolio, replays)
     add_alerts(app, AlertsService(database), replays)
     add_goals(app, GoalsService(database, storing.now), replays)
-    add_settings(app, SettingsService(database), replays)
+    add_settings(app, SettingsService(database, settings.boot_count), replays)
     return app
 
 

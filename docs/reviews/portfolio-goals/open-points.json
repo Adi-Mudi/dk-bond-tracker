@@ -3,11 +3,11 @@
  "id": "portfolio-goals-open-points",
  "title": "Portfolio and Goals: the open points of the checklists by root",
  "version": "0.1.0",
- "versionStage": "dev.9",
- "versionNote": "answers-that-never-come-are-out",
+ "versionStage": "dev.10",
+ "versionNote": "the-third-column-waits-for-the-drawing",
  "status": "in use",
  "owner": "Claude (records builder)",
- "updatedOn": "2027-01-01",
+ "updatedOn": "2027-01-02",
  "blocks": [
   {"text": "Every open row of the 35 records of FEAT-060, 070, 088, 095 and 098, counted with the records of this change (the code of commit d4a09efc): 4587 pass, 2192 partial (809 of them adapted), 518 pending, 3398 n/a. Open here means pending, or partial without adapted: 1901 rows. Each row stands in exactly one root."},
   {"points": [
@@ -265,6 +265,11 @@
    ["9. The records of FEAT-033 after the wiring", "379", "379", "344", "35 rows are closed, among them all that only waited for the wiring. 17 of the answered rows stay open: the phone (Stop 1 and 2), the update from the last release, the time of a cold start, made sequences with the Move, 4 answers without a test, and the layout file with 7 pictures, which wait for the Developer"],
    ["10. The declared answers and the made sequences with the Move", "2", "2", "0", "FEAT-033 343: the sequences hold the Move (4.10). FEAT-098: every declared answer has a test (2.12). Six rows about declared answers stay open in five features, only for eight answers that never come: they wait for a yes to take them out of the contract. Open in the five features: 1,734; design points: 113"],
    ["11. Six answers taken out of the contract", "6", "6", "1", "FEAT-033 341 (2.12 and Contract Build 4.7), FEAT-060, 070 and 095 one each (2.12). 2.12 of FEAT-088 stays open: 429 of getBonds and getPrefs never comes, and both belong to other lanes too. Open in the five features: 1,731; design points: 112"]
+  ]},
+  {"heading": "8. App lock (FEAT-157), 2027-01-02", "level": 2},
+  {"points": [
+   {"point": "**E-LOCK-1, open: the drawing needs the third column of the pause.**", "steps": ["Logical and physical drawing, table `app_settings`: after `lock_pause_boot_at` the column `lock_pause_boot_count`, INTEGER, may be empty, domain count, meaning \"How often Android had started the phone at the start of the pause; a restart raises it, and the pause is over.\", rule `lock_pause_boot_count >= 0 AND (lock_pause_boot_count IS NULL) = (lock_pause_ends_at IS NULL)`, source E-app_settings.lock_pause_boot_count (ST-P2, CR-081, ADR-0022).", "In the same commit `db/on-device/v008/020_app_lock.sql` gets this changeset `db-claude:v008-020-003-app_settings labels:schema splitStatements:false`, comment `CR-081, ADR-0022, FEAT-157`: `ALTER TABLE app_settings ADD COLUMN lock_pause_boot_count INTEGER CONSTRAINT ck_app_settings_lock_pause_boot_count CHECK (lock_pause_boot_count >= 0 AND (lock_pause_boot_count IS NULL) = (lock_pause_ends_at IS NULL));`", "Then the generated files: `design/db/schema.sql`, the dictionary, the coverage, the property term lock pause boot count in `design/db/conceptual/glossary.json`, the pictures, the lock records and `design/db/verification/config-audit.json`; and `db/README.md` says three columns.", "Why not before: the guard G-012 and `tools/db-design/config_audit.py` refuse a column that the drawing does not have. No check was changed or passed by for it.", "Until then the engine of this branch does not run: it reads the column, and the database does not have it. With the changeset in the working folder the tests of FEAT-157 are green."]},
+   "**E-LOCK-2, at the next build:** the data of the TEST app is made new (`adb shell pm clear com.dkbondtracker.app.test`) on each phone and emulator that held an unfinished version 8. The real app never had it."
   ]}
  ]
 }

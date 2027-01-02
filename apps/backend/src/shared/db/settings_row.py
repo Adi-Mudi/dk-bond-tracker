@@ -22,11 +22,13 @@ def keep_amounts(conn: sqlite3.Connection, hidden: bool, hidden_at_start: bool) 
     )
 
 
-def keep_lock(conn: sqlite3.Connection, on: bool, pause_ends_at: int | None, boot_at: int | None) -> bool:
-    """The app lock and its pause; false when both were so already."""
+def keep_lock(conn: sqlite3.Connection, lock: tuple[bool, int | None, int | None, int | None]) -> bool:
+    """`lock` is on or off and the pause: its end, when the phone was started, and how often. False when all was so already."""
     done = conn.execute(
-        "UPDATE app_settings SET is_biometric_lock_on = ?1, lock_pause_ends_at = ?2, lock_pause_boot_at = ?3"
-        " WHERE is_biometric_lock_on <> ?1 OR lock_pause_ends_at IS NOT ?2 OR lock_pause_boot_at IS NOT ?3",
-        (on, pause_ends_at, boot_at),
+        "UPDATE app_settings SET is_biometric_lock_on = ?1, lock_pause_ends_at = ?2, lock_pause_boot_at = ?3,"
+        " lock_pause_boot_count = ?4"
+        " WHERE is_biometric_lock_on <> ?1 OR lock_pause_ends_at IS NOT ?2 OR lock_pause_boot_at IS NOT ?3"
+        " OR lock_pause_boot_count IS NOT ?4",
+        lock,
     )
     return done.rowcount > 0
