@@ -405,16 +405,6 @@ def github(tmp_path):
     return SimpleNamespace(git=git, commit=commit, merged=merged, there=there)
 
 
-def test_the_files_of_the_pull_request_are_read_from_its_merge(github):
-    github.git("checkout", "-qb", "work")
-    (github.there / "apps/a.py").unlink()
-    github.commit("docs/a.py")
-    github.git("checkout", "-q", "base")
-    github.commit("config/of_somebody_else.py", "other\n")
-    found = phone_jobs.changed("HEAD^1", github.merged("base"))
-    assert sorted(found) == ["apps/a.py", "docs/a.py"]
-
-
 @pytest.mark.parametrize("base", ["feat", "base"])
 @pytest.mark.parametrize("red_app", [False, True])
 def test_documents_on_a_branch_with_another_app_than_feat_need_the_phones(github, base, red_app):
@@ -438,3 +428,38 @@ def test_without_the_newest_feat_the_phones_run(github):
 def test_the_fetch_of_feat_uses_no_login():
     assert "credential.helper=" in phone_jobs.FETCH
     assert phone_jobs.FETCH[-2:] == ("origin", "refs/heads/feat")
+
+
+def test_the_files_of_the_pull_request_are_read_from_its_merge(tmp_path):
+    def git(*args):
+        subprocess.run(
+            [
+                "git",
+                "-c",
+                "user.name=a",
+                "-c",
+                "user.email=a@example.com",
+                "-c",
+                "core.hooksPath=",
+                *args,
+            ],
+            cwd=tmp_path,
+            check=True,
+            capture_output=True,
+        )
+
+    def commit(name, text="a\nb\nc\n"):
+        (tmp_path / name).parent.mkdir(parents=True, exist_ok=True)
+        (tmp_path / name).write_text(text, encoding="utf-8")
+        git("add", "-A")
+        git("commit", "-qm", name)
+
+    git("init", "-qb", "base")
+    commit("apps/a.py")
+    git("checkout", "-qb", "work")
+    (tmp_path / "apps/a.py").unlink()
+    commit("docs/a.py")
+    git("checkout", "-q", "base")
+    commit("config/of_somebody_else.py", "other\n")
+    git("merge", "-q", "--no-ff", "-m", "merge", "work")
+    assert sorted(phone_jobs.changed(tmp_path)) == ["apps/a.py", "docs/a.py"]

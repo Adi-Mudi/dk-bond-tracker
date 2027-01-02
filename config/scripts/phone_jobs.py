@@ -36,8 +36,8 @@ def phones(names):
     return not names or not all(map(is_document, names))
 
 
-def changed(since, root=ROOT):
-    """The files that are other than in this commit. A file that moved stands here with its old and its new place."""
+def changed(root=ROOT, since="HEAD^1"):
+    """The files that are other than in this commit, the base of the pull request. A file that moved stands here twice."""
     said = subprocess.run(
         ["git", "diff", "--name-only", "--no-renames", "-z", since, "HEAD"],
         cwd=root,
@@ -54,7 +54,7 @@ def needed(root=ROOT):
         try:
             if since == "FETCH_HEAD":
                 subprocess.run(FETCH, cwd=root, timeout=120, check=True, stdin=subprocess.DEVNULL)
-            names = changed(since, root)
+            names = changed(root, since)
         except (subprocess.SubprocessError, OSError) as fault:
             print(f"{since}: {fault}", file=sys.stderr)
             return True
