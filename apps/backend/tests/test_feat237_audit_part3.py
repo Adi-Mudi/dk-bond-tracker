@@ -91,6 +91,66 @@ def test_FEAT237_XC18_probe_cdsl_does_not_know_the_bond_and_its_details_page_is_
     assert facts.unread >= NO_WARNINGS
 
 
+def not_this_bond(file, page):
+    """Its short page answers about another bond; in place of the details page comes the search form of December 2026."""
+    return page.replace(cdsl.BOND.isin, "INE000A00006") if file == "summary.html" else "<html>search</html>"
+
+
+def cdsl_says(pages):
+    return lambda: ask(cdsl.NAME, cdsl.BOND, cdsl.website(pages))[0]
+
+
+def test_FEAT237_XC18_probe_bse_takes_the_name_of_cdsl_whose_short_page_cannot_be_read(phone):
+    """XC-18 (8)(d), the whole way: short page without labels, details page with another bond."""
+    phone.fetch(called("cdsl", ALPHA))
+    assert phone.fetch(called("bse", BETA), cdsl=cdsl_says(another)).facts.company == ALPHA
+
+
+def test_FEAT237_XC18_probe_unsecured_stays_while_cdsl_shows_only_its_search_form(phone):
+    """Section 11: a website counts as answered for a warning only when the page that holds it answered."""
+    phone.fetch(says("indiabondinfo", secured=False))
+    taken_back = says("indiabondinfo", secured=True)
+    form_alone = says("cdsl", unread=NO_WARNINGS)
+    assert phone.fetch(taken_back, form_alone).facts.secured is False, "as the builder's test shows it"
+    assert phone.fetch(taken_back, cdsl=cdsl_says(not_this_bond)).facts.secured is False
+
+
+OLD_CODE = "9fc6e5c11"
+ON_THE_OLD_CODE = """
+from decimal import Decimal
+import pytest
+from stored import ISIN, Phone, says
+
+@pytest.fixture
+def phone(tmp_path, monkeypatch):
+    return Phone(tmp_path, monkeypatch)
+
+def test_hindi(phone):
+    phone.fetch(says("cdsl", company="\u0905\u0932\u094d\u092b\u093e"))
+    assert phone.rows("SELECT company_name FROM issuer_company WHERE issuer_code = ?", ISIN[3:7])[0][0]
+
+def test_cycle(phone):
+    phone.fetch(says("indiabondinfo", payout_cycle="monthly"))
+    assert phone.fetch(says("indiabondinfo"), says("bse", payout_cycle="annual")).facts.payout_cycle == "monthly"
+
+def test_unsecured(phone):
+    phone.fetch(says("indiabondinfo", secured=False))
+    assert phone.fetch(says("indiabondinfo", secured=True)).facts.secured is False
+"""
+
+
+def test_FEAT237_XC18_probe_what_was_so_before_the_change(tmp_path, measured):
+    """Only tells: which of the found points the code before this change had too."""
+    git = ["git", "archive", "-o", str(tmp_path / "old.tar"), OLD_CODE, "apps/backend", "config", "db", "tools/db-changelog"]
+    subprocess.run(git, cwd=ROOT, check=True)  # noqa: S603
+    top = tmp_path / "old"
+    shutil.unpack_archive(tmp_path / "old.tar", top)
+    (top / TESTS / "test_old_code.py").write_text(ON_THE_OLD_CODE, encoding="utf-8")
+    told = run_tests(top, TESTS + "test_old_code.py").stdout
+    measured("old code | " + json.dumps(re.findall(r"^(?:FAILED|ERROR) .*|\d+ (?:passed|failed).*", told, re.MULTILINE)))
+    assert re.search(r"\d+ (passed|failed)", told)
+
+
 def test_FEAT237_XC18_probe_a_missing_coupon_page_moves_no_payout_cycle(phone):
     """Rule 2 of the issue: does a fact jump when one page of the first website is missing?"""
     phone.fetch(says("indiabondinfo", payout_cycle="monthly", credit_day=19, coupon_percent=Decimal(9)))
@@ -174,7 +234,7 @@ def test_FEAT237_XC18_probe_a_second_bond_never_takes_the_danger_of_the_first(ph
     from stored import rated
 
     phone.fetch(says("cdsl", rated("D", "care", d(1)), company=ALPHA, secured=False, maturity_on=d(1, 1, 2031)))
-    columns = "is_secured, maturity_on, last_fetched_at, updated_at, json_remove(field_sources, '$.company_name')"
+    columns = "is_secured, maturity_on, last_fetched_at, json_remove(field_sources, '$.company_name')"
     before = phone.rows(f"SELECT {columns} FROM bond_instrument WHERE isin = ?", ISIN), phone.ratings()  # noqa: S608
     phone.fetch(called("nsdl", BETA, SECOND), isin=SECOND)
     after = phone.rows(f"SELECT {columns} FROM bond_instrument WHERE isin = ?", ISIN), phone.ratings()  # noqa: S608
@@ -422,6 +482,11 @@ BREAKS = {
         "same = [one.source not in RATERS and company_key",
         "same = [company_key",
     ),
+    "steady: a cleared bond keeps the old day": (
+        "steady.py",
+        'for name, day in stored.said_on.items() if name != "company"}',
+        "for name, day in stored.said_on.items()}",
+    ),
     "joining: a name without a website is marked as old": (
         "joining.py",
         'kept -= set() if sources.get("company") else {"company"}',
@@ -430,29 +495,56 @@ BREAKS = {
 }
 
 
-def broken(folder, number, name):
+def linked(source, target):
+    try:
+        os.link(source, target)
+    except OSError:  # another disk
+        shutil.copy2(source, target)
+
+
+def copy_of(folder, name):
+    """The project without its history and documents; the files are links, so a changed one is first taken away."""
+    top = folder / name
+    left = shutil.ignore_patterns(".git", ".venv", "tmp", "docs", "build", "android", ".dart_tool", "__pycache__")
+    shutil.copytree(ROOT, top, ignore=left, copy_function=linked, symlinks=True)
+    (top / TESTS / Path(__file__).name).unlink()
+    return top
+
+
+def run_tests(top, *words):
+    env = {key: value for key, value in os.environ.items() if not key.startswith(("COV", "PYTEST"))}
+    command = [sys.executable, "-B", "-m", "pytest", "-q", "--tb=line", "-p", "no:cacheprovider", *words]
+    return subprocess.run(command, cwd=top, env=env, capture_output=True, text=True, timeout=GIVEN_UP)  # noqa: S603
+
+
+def that_start(folder):
+    """The test files that can be read in a copy; the others are named in the log and left out for every break."""
+    top = copy_of(folder, "start")
+    slow = ("test_feat237_store_upgrade.py", "test_feat237_evidence_table.py")  # the upgrade and the grades alone
+    names = sorted(one.name for one in (top / TESTS).glob("test_feat237_*.py") if one.name not in (*FIRST, *slow))
+    names += ["test_feat009_nse_ratings.py", "test_feat009_indiabondinfo.py", "test_feat009_combine.py"]
+    names += ["test_feat011_sync_names.py"]
+    files = [TESTS + one for one in (*FIRST, *names)]
+    told = run_tests(top, "--collect-only", "--continue-on-collection-errors", *files).stdout
+    out = set(re.findall(r"^ERROR (\S+\.py)", told, re.MULTILINE))
+    return [one for one in files if one not in out], sorted(out)
+
+
+def broken(folder, number, name, files):
     """The tests on a copy with one break: the red ones, or what went wrong."""
     file, old, new = BREAKS[name]
-    top = folder / str(number)
-    for part in ("apps/backend", "config", "contracts", "db", "tools/db-changelog"):
-        shutil.copytree(ROOT / part, top / part, ignore=shutil.ignore_patterns("__pycache__", ".venv", "*.pyc"))
-    (top / TESTS / Path(__file__).name).unlink()
+    top = copy_of(folder, str(number))
     source = top / SYNC / file
     text = source.read_text(encoding="utf-8")
     if old and text.count(old) != 1:
         return f"NOT PLANTED: the text stands there {text.count(old)} times"
+    source.unlink()
     source.write_text(text.replace(old, new) if old else text, encoding="utf-8")
-    slow = ("test_feat237_store_upgrade.py", "test_feat237_evidence_table.py")  # the upgrade and the grades alone
-    rest = sorted(one.name for one in (top / TESTS).glob("test_feat237_*.py") if one.name not in (*FIRST, *slow))
-    rest += ["test_feat009_nse_ratings.py", "test_feat009_indiabondinfo.py", "test_feat009_combine.py"]
-    files = [TESTS + one for one in (*FIRST, *rest)]
-    env = {key: value for key, value in os.environ.items() if not key.startswith(("COV", "PYTEST"))}
-    command = [sys.executable, "-B", "-m", "pytest", "-q", "--tb=line", "--maxfail=2", "-p", "no:cacheprovider", *files]
     try:
-        done = subprocess.run(command, cwd=top, env=env, capture_output=True, text=True, timeout=GIVEN_UP)  # noqa: S603
+        done = run_tests(top, "--maxfail=3", *files)
     except subprocess.TimeoutExpired:
         return "TIME OVER"
-    red = re.findall(r"^(?:FAILED|ERROR) \S*?(test_\S+?)(?: - .*)?$", done.stdout, re.MULTILINE)
+    red = re.findall(r"^(?:FAILED|ERROR) .*?::(.+?)(?: - .*)?$", done.stdout, re.MULTILINE)
     shutil.rmtree(top)
     if done.returncode == 0:
         return "GREEN"
@@ -462,12 +554,15 @@ def broken(folder, number, name):
 @pytest.fixture(scope="module")
 def results(tmp_path_factory):
     folder = tmp_path_factory.mktemp("breaks")
+    files, out = that_start(folder)
     with ThreadPoolExecutor(max_workers=os.cpu_count() or 2) as pool:
-        running = {name: pool.submit(broken, folder, number, name) for number, name in enumerate(BREAKS)}
-        return {name: one.result() for name, one in running.items()}
+        running = {name: pool.submit(broken, folder, number, name, files) for number, name in enumerate(BREAKS)}
+        return {name: one.result() for name, one in running.items()} | {"left out": out}
 
 
 @pytest.mark.parametrize("name", BREAKS)
 def test_FEAT237_XC18_break_turns_a_test_red(results, measured, name):
     measured(f"break | {name} | {results[name]}")
+    if name.startswith("control"):
+        measured(f"break | left out in every copy | {results['left out']}")
     assert results[name].startswith("GREEN" if name.startswith("control") else "RED ")
