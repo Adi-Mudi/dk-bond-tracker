@@ -54,5 +54,5 @@ def test_FEAT236_XC8_TC33_a_new_version_of_the_part_is_read_first():
 
 
 def test_FEAT236_XC8_TC34_no_name_comes_later_when_python_starts():
-    assert {"DKBT_DATA_DIR", "DKBT_PORT"} <= names_of_our_start()
+    assert {"DKBT_DATA_DIR", "DKBT_BUILD"} <= names_of_our_start()
     assert given() == set(VALUES) | WITHOUT_VALUE | names_of_our_start()
