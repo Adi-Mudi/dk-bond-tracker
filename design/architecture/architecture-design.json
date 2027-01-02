@@ -2,9 +2,10 @@
  "id": "system-architecture-design",
  "kind": "architecture_description",
  "title": "DK Bond Tracker — system architecture description",
- "version": "0.8.0",
- "versionNote": "https-in-the-contract",
- "updatedOn": "2027-01-01",
+ "version": "0.8.1",
+ "versionStage": "dev.1",
+ "versionNote": "staging-is-the-test-app",
+ "updatedOn": "2027-01-02",
  "date": "2026-12-17",
  "author": "PM (Claude)",
  "owner": "the Developer (Adi-Mudi) — architecture owner",
@@ -609,7 +610,7 @@
     "no_trust_by_zone": "every engine call carries the per-start nonce, even on loopback (ADR-BE-0006); the engine trusts no input from the shell without validation (contract schemas); responses from public sources are parsed as untrusted data; nothing is trusted because it is on the same phone."
    },
    "environments": {
-    "list": "local (Developer's computer and emulators: debug builds, synthetic data), CI (GitHub Actions: tests, contract lint, migrations on empty databases), staging (reference test phone, .staging applicationId, release-signed, synthetic data), production (the owner's phone, release build, real data).",
+    "list": "local (Developer's computer and emulators: debug builds, synthetic data), CI (GitHub Actions: tests, contract lint, migrations on empty databases), staging (reference test phone, the TEST app com.dkbondtracker.app.test, made like a release, synthetic data), production (the owner's phone, release build, real data).",
     "data": "real owner data only in production; staging and local use synthetic data; CI uses fixtures.",
     "deploy": "only the Developer: CI builds and signs; the owner installs the APK on their phone (sideload); production access = the phone itself, protected by the device lock and the app lock."
    },
