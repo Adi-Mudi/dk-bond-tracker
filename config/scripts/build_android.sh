@@ -80,13 +80,15 @@ if [ "$MODE" = journeys ]; then
     engine_inside journeys "$APKS/app-$KIND.apk"
   }
   rm -f "$APKS/real-id.apk"
+  trap '[ $? = 0 ] || rm -f "$APKS/real-id.apk"' EXIT   # a good run leaves it for the finger test of update_test.sh, which deletes it
   if [ "$FOR" = emulator ]; then
     [[ "${DKBT_DEVICE:-}" == emulator-* ]] || { echo "the app with the real id is built only for an emulator, not for ${DKBT_DEVICE:-no device}"; exit 1; }
     (export ORG_GRADLE_PROJECT_dkbtRealIdForEmulator=1; journeys_app)
     mv "$APKS/app-$KIND.apk" "$APKS/real-id.apk"
   fi
   journeys_app
-  python3 -B "$ROOT/config/scripts/check_built_app.py" --lock "$APKS/app-$KIND.apk" || { rm -rf "$APKS"; exit 1; }
+  # an older app (update_test.sh) is built by this script inside its own source, where this look does not exist
+  [ -z "$OURS" ] || python3 -B "$ROOT/config/scripts/check_built_app.py" --lock "$APKS/app-$KIND.apk" || { rm -rf "$APKS"; exit 1; }
   if [ "$FOR" != emulator ]; then echo "built, not started: config/scripts/journeys.sh <this apk> <installed apk>"
   else bash "$ROOT/config/scripts/journeys.sh" build/app/outputs/flutter-apk/app-debug.apk; fi
 elif (cd "$CACHE" 2>/dev/null && sha256sum --quiet -c "$SUMS" 2>/dev/null); then
