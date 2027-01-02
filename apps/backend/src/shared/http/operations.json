@@ -614,6 +614,9 @@
      "pattern": "^[0-9]{4}-[0-9]{2}$",
      "type": "string"
     },
+    "notForMe": {
+     "type": "boolean"
+    },
     "note": {
      "maxLength": 200,
      "type": [
@@ -735,9 +738,7 @@
     }
    },
    "required": [
-    "month",
-    "amount",
-    "remarksChip"
+    "month"
    ],
    "type": "object"
   },
@@ -1069,6 +1070,33 @@
    "type": "object"
   }
  },
+ "getPlannedPayouts": {
+  "query": {
+   "additionalProperties": false,
+   "properties": {
+    "creditDay": {
+     "maximum": 31,
+     "minimum": 1,
+     "type": "integer"
+    },
+    "purchaseDate": {
+     "format": "date",
+     "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+     "type": "string"
+    },
+    "quantity": {
+     "maximum": 10000000,
+     "minimum": 1,
+     "type": "integer"
+    }
+   },
+   "required": [
+    "purchaseDate",
+    "quantity"
+   ],
+   "type": "object"
+  }
+ },
  "getPrefs": {
   "query": {
    "additionalProperties": false,
@@ -1135,6 +1163,27 @@
    "required": [
     "isin"
    ],
+   "type": "object"
+  }
+ },
+ "linkGoal": {
+  "body": {
+   "additionalProperties": false,
+   "properties": {
+    "goalId": {
+     "maxLength": 30,
+     "type": "string"
+    }
+   },
+   "required": [
+    "goalId"
+   ],
+   "type": "object"
+  },
+  "query": {
+   "additionalProperties": false,
+   "properties": {},
+   "required": [],
    "type": "object"
   }
  },
@@ -1249,6 +1298,59 @@
       }
      ]
     },
+    "payouts": {
+     "items": {
+      "additionalProperties": false,
+      "properties": {
+       "amount": {
+        "additionalProperties": false,
+        "properties": {
+         "amountMinor": {
+          "maximum": 9007199254740991,
+          "minimum": 0,
+          "type": "integer"
+         },
+         "currency": {
+          "const": "INR",
+          "type": "string"
+         }
+        },
+        "required": [
+         "amountMinor",
+         "currency"
+        ],
+        "type": "object"
+       },
+       "month": {
+        "pattern": "^[0-9]{4}-[0-9]{2}$",
+        "type": "string"
+       },
+       "notForMe": {
+        "type": "boolean"
+       },
+       "paymentType": {
+        "enum": [
+         "interestAfterTds",
+         "grossInterest",
+         "interestPlusPrincipal",
+         "principalOnly",
+         "maturityRedemption",
+         "earlyExit"
+        ],
+        "type": "string"
+       },
+       "tdsApplied": {
+        "type": "boolean"
+       }
+      },
+      "required": [
+       "month"
+      ],
+      "type": "object"
+     },
+     "maxItems": 500,
+     "type": "array"
+    },
     "quantity": {
      "maximum": 10000000,
      "minimum": 1,
@@ -1343,6 +1445,14 @@
    ],
    "type": "object"
   },
+  "query": {
+   "additionalProperties": false,
+   "properties": {},
+   "required": [],
+   "type": "object"
+  }
+ },
+ "restoreGoal": {
   "query": {
    "additionalProperties": false,
    "properties": {},
@@ -2137,6 +2247,14 @@
     },
     "hideAmounts": {
      "type": "boolean"
+    },
+    "lockPauseMinutes": {
+     "maximum": 1440,
+     "minimum": 1,
+     "type": [
+      "integer",
+      "null"
+     ]
     },
     "lockTimeout": {
      "enum": [

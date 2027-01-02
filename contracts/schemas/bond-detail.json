@@ -45,8 +45,7 @@
     "percentReturned": {
      "type": "number",
      "minimum": 0,
-     "maximum": 100,
-     "description": "Share of the invested amount already received back, in percent (0..100)."
+     "description": "Share of the invested amount already received back, in percent; above 100 when more came back than was invested, for example 106.6."
     },
     "remaining": {
      "description": "Amount still to come back.",
@@ -58,6 +57,8 @@
       "number",
       "null"
      ],
+     "minimum": -95,
+     "maximum": 500,
      "description": "XIRR badge value (PF-D2); null while insufficient data."
     }
    },
@@ -174,10 +175,11 @@
      }
     }
    },
-   "description": "Interest received — last 3 months of receipts (DB-D4)."
+   "description": "Interest received — last 3 months of receipts (DB-D4). Old form: stays until no screen reads it."
   },
   "paymentsMiniLedger": {
    "type": "array",
+   "maxItems": 1200,
    "items": {
     "type": "object",
     "additionalProperties": false,
@@ -190,6 +192,7 @@
     "properties": {
      "paymentId": {
       "type": "string",
+      "maxLength": 30,
       "description": "Payment identifier (opaque id)."
      },
      "month": {
@@ -213,7 +216,371 @@
      }
     }
    },
-   "description": "Mini-ledger rows ordered scheduled → current → old (FEAT-104, PF-D5)."
+   "description": "Mini-ledger rows ordered scheduled → current → old (FEAT-104, PF-D5). Old form: payouts has every line. Stays until no screen reads it."
+  },
+  "payouts": {
+   "type": "array",
+   "maxItems": 1200,
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "cycleNumber",
+     "month",
+     "date",
+     "state",
+     "amount",
+     "tds",
+     "scheduledGross",
+     "scheduledPrincipal",
+     "expectedNet",
+     "paymentId"
+    ],
+    "properties": {
+     "cycleNumber": {
+      "type": [
+       "integer",
+       "null"
+      ],
+      "minimum": 1,
+      "maximum": 1200,
+      "description": "Number of the payout since the purchase, the first one is 1; null for a saved payment in a month without a planned payout."
+     },
+     "month": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}$",
+      "description": "Payout month (YYYY-MM), once for each bond."
+     },
+     "date": {
+      "$ref": "../shared-conventions.json#/$defs/DateUtc",
+      "description": "Day of the line: the credit day for a saved payment, else the planned day."
+     },
+     "state": {
+      "$ref": "../shared-conventions.json#/$defs/PayoutState",
+      "description": "State of this payout."
+     },
+     "amount": {
+      "$ref": "../shared-conventions.json#/$defs/Money",
+      "description": "Amount received when paid, 0 for notForMe, else the expected amount after TDS, with the principal in the last payout.",
+      "x-data-class": "personal-financial"
+     },
+     "tds": {
+      "$ref": "../shared-conventions.json#/$defs/Money",
+      "description": "TDS of a saved payment, else the expected TDS.",
+      "x-data-class": "personal-financial"
+     },
+     "scheduledGross": {
+      "oneOf": [
+       {
+        "$ref": "../shared-conventions.json#/$defs/Money"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Planned interest before TDS; null without a planned payout in this month.",
+      "x-data-class": "personal-financial"
+     },
+     "scheduledPrincipal": {
+      "oneOf": [
+       {
+        "$ref": "../shared-conventions.json#/$defs/Money"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Planned principal, 0 except in the last payout; null without a planned payout in this month.",
+      "x-data-class": "personal-financial"
+     },
+     "expectedNet": {
+      "oneOf": [
+       {
+        "$ref": "../shared-conventions.json#/$defs/Money"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Planned interest minus TDS plus planned principal; null without a planned payout in this month.",
+      "x-data-class": "personal-financial"
+     },
+     "paymentId": {
+      "type": [
+       "string",
+       "null"
+      ],
+      "maxLength": 30,
+      "description": "Saved payment of this line (opaque id); null for due and scheduled."
+     }
+    },
+    "description": "One payout of this holding."
+   },
+   "description": "Every payout of this holding, saved and planned, the oldest first; empty when no payout can be planned and none is saved. Nothing is planned after a maturity payment or an early exit."
+  },
+  "payoutCounts": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "paid",
+    "notForMe",
+    "due",
+    "scheduled",
+    "total",
+    "firstDueDate"
+   ],
+   "properties": {
+    "paid": {
+     "type": "integer",
+     "minimum": 0,
+     "description": "Payouts with the state paid."
+    },
+    "notForMe": {
+     "type": "integer",
+     "maximum": 1,
+     "minimum": 0,
+     "description": "Payouts with the state notForMe: 0 or 1."
+    },
+    "due": {
+     "type": "integer",
+     "minimum": 0,
+     "description": "Payouts with the state due."
+    },
+    "scheduled": {
+     "type": "integer",
+     "minimum": 0,
+     "description": "Payouts with the state scheduled (the page says Pending payouts)."
+    },
+    "total": {
+     "type": [
+      "integer",
+      "null"
+     ],
+     "minimum": 0,
+     "description": "All payouts without notForMe, for \"x of y\"; null without an end date and for a finished bond."
+    },
+    "firstDueDate": {
+     "oneOf": [
+      {
+       "$ref": "../shared-conventions.json#/$defs/DateUtc"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "description": "Planned day of the oldest due payout; null when none is due."
+    }
+   },
+   "description": "Payouts of this holding, counted."
+  },
+  "eachPayout": {
+   "oneOf": [
+    {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "interest",
+      "tds",
+      "net"
+     ],
+     "properties": {
+      "interest": {
+       "$ref": "../shared-conventions.json#/$defs/Money",
+       "description": "Interest of one payout before TDS.",
+       "x-data-class": "personal-financial"
+      },
+      "tds": {
+       "$ref": "../shared-conventions.json#/$defs/Money",
+       "description": "TDS of one payout, 10% of the interest.",
+       "x-data-class": "personal-financial"
+      },
+      "net": {
+       "$ref": "../shared-conventions.json#/$defs/Money",
+       "description": "What the owner gets: interest minus TDS.",
+       "x-data-class": "personal-financial"
+      }
+     },
+     "description": "One normal payout without principal; null for a finished bond and when no payout can be planned."
+    },
+    {
+     "type": "null"
+    }
+   ],
+   "description": "One normal payout without principal; null for a finished bond and when no payout can be planned."
+  },
+  "next12Months": {
+   "oneOf": [
+    {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "payouts",
+      "netInterest"
+     ],
+     "properties": {
+      "payouts": {
+       "type": "integer",
+       "maximum": 13,
+       "minimum": 0,
+       "description": "Number of scheduled payouts until the same day next year."
+      },
+      "netInterest": {
+       "$ref": "../shared-conventions.json#/$defs/Money",
+       "description": "Their interest after TDS, all together, without principal.",
+       "x-data-class": "personal-financial"
+      }
+     },
+     "description": "The coming 12 months; null for a finished bond and when no payout can be planned."
+    },
+    {
+     "type": "null"
+    }
+   ],
+   "description": "The coming 12 months; null for a finished bond and when no payout can be planned."
+  },
+  "goal": {
+   "oneOf": [
+    {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "id",
+      "name",
+      "savedAmount",
+      "status",
+      "health"
+     ],
+     "properties": {
+      "id": {
+       "type": "string",
+       "maxLength": 30,
+       "description": "Goal identifier (opaque id)."
+      },
+      "name": {
+       "type": "string",
+       "maxLength": 120,
+       "description": "Name of the goal.",
+       "x-data-class": "user-text"
+      },
+      "savedAmount": {
+       "$ref": "../shared-conventions.json#/$defs/Money",
+       "description": "Saved so far in this goal, by all its bonds.",
+       "x-data-class": "personal-financial"
+      },
+      "status": {
+       "$ref": "../shared-conventions.json#/$defs/GoalStatus",
+       "description": "Lifecycle state; archived is shown before health."
+      },
+      "health": {
+       "oneOf": [
+        {
+         "$ref": "../shared-conventions.json#/$defs/GoalHealth"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "State pill of the goal; null for an archived goal."
+      }
+     },
+     "description": "The goal this bond is linked to; null without one. A bond is linked once (linkGoal)."
+    },
+    {
+     "type": "null"
+    }
+   ],
+   "description": "The goal this bond is linked to; null without one. A bond is linked once (linkGoal)."
+  },
+  "ratingSincePurchase": {
+   "oneOf": [
+    {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "agency",
+      "agencyName",
+      "from",
+      "to",
+      "changedOn"
+     ],
+     "properties": {
+      "agency": {
+       "$ref": "../shared-conventions.json#/$defs/RatingAgency",
+       "description": "Agency of this rating."
+      },
+      "agencyName": {
+       "type": [
+        "string",
+        "null"
+       ],
+       "minLength": 1,
+       "maxLength": 100,
+       "description": "Name of the agency when agency is other and a website names it, in small letters; else null."
+      },
+      "from": {
+       "type": "string",
+       "maxLength": 10,
+       "description": "Rating before it was lowered."
+      },
+      "to": {
+       "type": "string",
+       "maxLength": 10,
+       "description": "Rating after it was lowered."
+      },
+      "changedOn": {
+       "oneOf": [
+        {
+         "$ref": "../shared-conventions.json#/$defs/DateUtc"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "Day of the lower rating; null when no website gives it."
+      }
+     },
+     "description": "The newest lowering on or after the day of the purchase that the same agency did not raise again; null = not lowered."
+    },
+    {
+     "type": "null"
+    }
+   ],
+   "description": "The newest lowering on or after the day of the purchase that the same agency did not raise again; null = not lowered."
+  },
+  "otherAgencies": {
+   "type": "array",
+   "maxItems": 20,
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "agency",
+     "agencyName",
+     "rating"
+    ],
+    "properties": {
+     "agency": {
+      "$ref": "../shared-conventions.json#/$defs/RatingAgency",
+      "description": "Agency of this rating."
+     },
+     "agencyName": {
+      "type": [
+       "string",
+       "null"
+      ],
+      "minLength": 1,
+      "maxLength": 100,
+      "description": "Name of the agency when agency is other and a website names it, in small letters; else null."
+     },
+     "rating": {
+      "type": "string",
+      "maxLength": 10,
+      "description": "Newest rating of this agency."
+     }
+    },
+    "description": "Rating of one more agency."
+   },
+   "description": "Newest rating of every agency except the one of the shown rating; empty = no other rating."
   }
  },
  "required": [
@@ -223,6 +590,13 @@
   "ratingAudit",
   "nextPayout",
   "recentReceipts",
-  "paymentsMiniLedger"
+  "paymentsMiniLedger",
+  "payouts",
+  "payoutCounts",
+  "eachPayout",
+  "next12Months",
+  "goal",
+  "ratingSincePurchase",
+  "otherAgencies"
  ]
 }

@@ -10,6 +10,7 @@
   "startupHideAmounts",
   "biometricLock",
   "lockTimeout",
+  "lockPausedUntil",
   "alertPayout",
   "alertRating",
   "alertSync",
@@ -210,6 +211,17 @@
    "default": 3,
    "description": "COMING SOON — not used in version 1: there is no automatic Watchlist deletion; an entry stays until the owner removes it (DBC-11 supersedes WL-X7 / ST-X5). The value is stored and returned only. Planned meaning: delete watching-only bonds N days after created_at (0 disables; holdings never auto-deleted).",
    "x-status": "coming-soon"
+  },
+  "lockPausedUntil": {
+   "oneOf": [
+    {
+     "$ref": "../shared-conventions.json#/$defs/DateTimeUtc"
+    },
+    {
+     "type": "null"
+    }
+   ],
+   "description": "When the pause of the app lock ends (FEAT-157); null when no pause runs. The app opens without a question only while biometricLock is false or this is a time."
   }
  }
 }
