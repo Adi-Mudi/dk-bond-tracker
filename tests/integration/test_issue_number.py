@@ -4,6 +4,7 @@ thing that must go on working. Real git with the real hooks, in an invented proj
 import copy
 import json
 import os
+import re
 import shutil
 import subprocess
 from pathlib import Path
@@ -54,6 +55,9 @@ class Project:
         for name in FILES:
             (self.top / name).parent.mkdir(parents=True, exist_ok=True)
             shutil.copy(ROOT / name, self.top / name)
+        for record in self.top.rglob("*.json"):  # an open stage of our own branch is no part of the invented project
+            text = record.read_text(encoding="utf-8")
+            record.write_text(re.sub(r'^ *"versionStage": "dev\.\d+",\n', "", text, flags=re.M), encoding="utf-8")
         self.answers.mkdir()
         (folder / "bin").mkdir()
         (folder / "bin/gh").write_text(GH, encoding="utf-8")
