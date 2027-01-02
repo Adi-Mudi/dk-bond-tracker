@@ -5,6 +5,7 @@ import 'package:app/features/watchlist/domain/entities/watched_bond.dart';
 import 'package:app/features/watchlist/presentation/widgets/ledger_bond_row.dart';
 import 'package:app/features/watchlist/presentation/widgets/ledger_cards.dart';
 import 'package:app/features/watchlist/presentation/widgets/ledger_order.dart';
+import 'package:app/features/watchlist/presentation/widgets/move_bond.dart';
 import 'package:app/features/watchlist/presentation/widgets/saved_groups.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -104,7 +105,7 @@ void main() {
       greaterThan(tester.getBottomLeft(find.text('Coupon can change')).dy),
     );
     await tapOn(tester, move);
-    expect(plan, findsOne, reason: 'it opens nothing');
+    expect(find.byType(MoveBond), findsOne, reason: 'it opens the form');
   });
 
   testWidgets('FEAT022 AC8 TC43 the colours of the words on a row', (
@@ -135,7 +136,7 @@ void main() {
           ],
       );
       expect(factColors(tester), {
-        'Monthly': AppColor.slate,
+        'Monthly': AppColor.cycle,
         'No end date': AppColor.error,
         'Unsecured': AppColor.error,
         name: color,
