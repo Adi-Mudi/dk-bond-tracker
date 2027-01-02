@@ -47,6 +47,17 @@ class Refused(Conflict):
         self.refusal = refusal
 
 
+class CompanyLimitExceeded(AppError):
+    """Only the Move answers it (DBC-06); the sentence names no amount."""
+
+    code, status, title, text = (
+        "companyLimitExceeded",
+        409,
+        "Company limit exceeded",
+        "The amount is above the maximum for one company.",
+    )
+
+
 class PreconditionFailed(AppError):
     code, status, title, text = (
         "conflict",

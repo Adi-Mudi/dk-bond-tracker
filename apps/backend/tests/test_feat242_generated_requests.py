@@ -3,6 +3,7 @@
 DKBT_REQUESTS is the number for each operation: 100 in the checks of a change."""
 
 import copy
+import itertools
 import json
 import os
 import re
@@ -12,35 +13,56 @@ from collections import Counter
 import pytest
 import schemathesis
 import yaml
+from backend.src.features.portfolio import round as refreshes
 from backend.src.features.sync.market import Market
 from contract_help import CONTRACTS
+from goals_help import GOAL, a_goal
 from hypothesis import HealthCheck, given, settings
 from request_double import Response
 from schemathesis.core.failures import FailureGroup
 from stored import ISIN, d, rated, whole_bond
-from watchlist_help import running
+from watchlist_help import isin_of, running
 
 BUILT = (
+    "archiveGoal",
     "createBond",
+    "createGoal",
+    "createPayment",
     "deleteWatchBond",
     "dismissAlert",
     "getAlerts",
+    "getBondDetail",
     "getBonds",
+    "getCashflowMatrix",
+    "getGoalDetail",
+    "getGoals",
     "getHealth",
     "getLiquidity",
+    "getPayments",
+    "getPlannedPayouts",
     "getSyncState",
     "getWatchDetail",
     "getWatchMonths",
+    "linkGoal",
     "lookupIsin",
     "markChangesSeen",
+    "moveBond",
+    "refreshBondFacts",
     "refreshWatchlist",
+    "restoreGoal",
     "setWatchSort",
     "updateBond",
+    "updateGoal",
 )
+OWN_VERSION = ("PATCH /goals/{goalId}", "PATCH /prefs")
 REQUESTS = int(os.environ.get("DKBT_REQUESTS", "100"))
 BEFORE = whole_bond("nse", rated("AA", "care", d(1, 1)))
 LOWERED = whole_bond("nse", rated("AA-", "care", d(1, 11)))
-RUNNING = []
+HELD_ISIN = isin_of("HELD")
+HELD = whole_bond("nse", rated("AA", "care", d(1, 1)), isin=HELD_ISIN, company="Held Example Limited")
+OF_A_HOLDING = ("/detail", "/payments", "/refresh")
+RUNNING, NUMBERS = [], itertools.count(1)
+WATCHED = "SELECT id FROM bond_position WHERE id NOT IN (SELECT bond_position_id FROM holding)"
 WRITTEN = yaml.safe_load((CONTRACTS / "openapi.yaml").read_text(encoding="utf-8"))
 MANY = settings(max_examples=REQUESTS, deadline=None, database=None, suppress_health_check=list(HealthCheck))
 
@@ -62,9 +84,52 @@ def saved(tmp_path_factory):
     """One engine for all requests, so that each finds what the earlier ones left."""
     with pytest.MonkeyPatch.context() as patch:
         patch.setattr(Market, "start", lambda *_: None)
+        patch.setattr(refreshes, "clock", itertools.count(step=60).__next__)  # each refresh comes a minute later
         with running(tmp_path_factory.mktemp("generated"), patch) as engine:
+            hold_one(engine)
             RUNNING[:] = [engine]
             yield engine
+
+
+def hold_one(engine):
+    """A bought bond with more due payouts than payments are made here; no request can remove it."""
+    row = engine.saved(HELD, isin=HELD_ISIN)["id"]
+    engine.phone.run(
+        "INSERT INTO holding (bond_position_id, invested_minor, quantity, purchase_on) VALUES (?, 10000000, 1, ?)",
+        row,
+        "2010-01-20",
+    )
+
+
+def held(engine):
+    """The bond of hold_one, not one that a request has moved."""
+    return engine.rows("SELECT v.bond_position_id FROM v_bond_position v WHERE v.isin = ?", HELD_ISIN)[0][0]
+
+
+def to_move(engine):
+    """A watched bond of a company of its own: a moved bond stays, and its company gets no second one."""
+    isin = isin_of(f"{next(NUMBERS):04}")
+    bond = whole_bond("nse", rated("AA", "care", d(1, 1)), isin=isin, company=f"Example {isin} Limited")
+    return engine.saved(bond, isin=isin)["id"]
+
+
+def to_link(engine):
+    """A bought bond without a goal; a link stays too."""
+    row = to_move(engine)
+    engine.buy(row)
+    return row
+
+
+def form_of_the_move(engine, body):
+    """The form as the app sends it for a bond without old payouts to tick, one of many days and amounts."""
+    return body | {"executionDate": "2026-12-01", "goalId": None, "payouts": []}
+
+
+def due_payment(engine, _):
+    """The first payout that is still due, as the app sends it."""
+    payouts = engine.ask("getBondDetail", "GET", f"/bonds/{held(engine)}/detail").json["payouts"]
+    one = next(one for one in payouts if one["state"] == "due")
+    return {"month": one["month"], "amount": one["amount"], "remarksChip": "onTime"}
 
 
 def lowered_bond(engine):
@@ -75,18 +140,33 @@ def lowered_bond(engine):
 
 def there(engine, table):
     """The number of a bond or an alert that is there, also after a request removed the last one."""
-    if not engine.rows("SELECT id FROM bond_position"):
+    wanted = WATCHED if table == "bond_position" else "SELECT id FROM alert"
+    if not engine.rows(wanted):
+        nothing_watched(engine)
         lowered_bond(engine)
-    return engine.rows(f"SELECT id FROM {table} ORDER BY id DESC LIMIT 1")[0][0]  # noqa: S608 - fixed names
+    return engine.rows(f"{wanted} ORDER BY id DESC")[0][0]
+
+
+def nothing_watched(engine):
+    for (bond,) in engine.rows(WATCHED):
+        engine.remove(bond)
 
 
 def ready_to_save(engine, body):
     """The app saves what a Fetch has found, with the risk that the owner has confirmed."""
-    for (bond,) in engine.rows("SELECT id FROM bond_position"):
-        engine.remove(bond)
+    nothing_watched(engine)
     engine.fetch(LOWERED)
     body.pop("ownValues", None)
     return body | {"isin": ISIN, "watchState": "watching", "confirmedRisk": "high"}
+
+
+BODIES = {
+    "POST /bonds": ready_to_save,
+    "POST /bonds/{bondId}/payments": due_payment,
+    "POST /bonds/{bondId}/move": form_of_the_move,
+    "POST /bonds/{bondId}/goal": lambda engine, _: {"goalId": a_goal(engine)},
+}
+ONCE = {"POST /bonds/{bondId}/move": to_move, "POST /bonds/{bondId}/goal": to_link}
 
 
 def half(value):
@@ -94,11 +174,26 @@ def half(value):
     return len(str(value)) % 2 == 0
 
 
+def for_goals_and_settings(case, engine):
+    """A goal that exists, days in their order, and a change without an old version."""
+    if "goalId" in case.path_parameters and half(case.path_parameters["goalId"]):
+        case.path_parameters["goalId"] = a_goal(engine)
+    if case.operation.label in OWN_VERSION and half(case.body):
+        case.headers.pop("If-Match", None)
+        allowed = ("name", "monthlyAmount", "hideAmounts", "startupHideAmounts")
+        case.body = {name: value for name, value in case.body.items() if name in allowed}
+    if case.operation.label == "POST /goals" and half(case.body):
+        case.body |= {"startDate": GOAL["start_on"], "endDate": GOAL["end_on"]}
+
+
 def as_the_app_sends_it(case, engine):
     """What no schema can say: a number that exists, a new key for each tap, a decimal without an exponent."""
     for name, table in (("bondId", "bond_position"), ("alertId", "alert")):
         if name in case.path_parameters and half(case.path_parameters[name]):
-            case.path_parameters[name] = there(engine, table)
+            label = case.operation.label
+            chosen = ONCE.get(label) or (held if label.endswith(OF_A_HOLDING) else None)
+            case.path_parameters[name] = chosen(engine) if chosen else there(engine, table)
+    for_goals_and_settings(case, engine)
     if "Idempotency-Key" in case.headers:
         case.headers["Idempotency-Key"] = str(uuid.uuid4())
     if case.operation.label == "PATCH /bonds/{bondId}":
@@ -109,8 +204,11 @@ def as_the_app_sends_it(case, engine):
         del case.query["cursor"]
     if isinstance(case.query.get("couponPercent"), float):
         case.query["couponPercent"] = f"{case.query['couponPercent']:.4f}"
-    if case.operation.label == "POST /bonds" and half(case.body):
-        case.body = ready_to_save(engine, case.body)
+    if "purchaseDate" in case.query and half(case.query["quantity"]):
+        case.query["purchaseDate"] = "2026-01-10"
+    change = BODIES.get(case.operation.label)
+    if change and half(case.body):
+        case.body = change(engine, case.body)
 
 
 def refused_by_a_rule(ctx, response, case):

@@ -1,6 +1,7 @@
+from backend.src.features.portfolio import bond_schemas as bought
 from backend.src.features.sync.schemas import sync_body
 from backend.src.features.watchlist import schemas
-from backend.src.features.watchlist.bond_schemas import before_body, bond_body, brokers_body, page_body
+from backend.src.features.watchlist.bond_schemas import before_body, bond_body, brokers_body, page_body, watch_counts
 from backend.src.features.watchlist.ledger import page_of
 from backend.src.features.watchlist.service import WatchlistService, etag
 from backend.src.features.watchlist.watched import Watched
@@ -12,6 +13,8 @@ OPERATIONS = {
     "createBond": ("POST", "/bonds"),
     "updateBond": ("PATCH", "/bonds/{bondId}"),
     "deleteWatchBond": ("DELETE", "/bonds/{bondId}"),
+    "moveBond": ("POST", "/bonds/{bondId}/move"),
+    "linkGoal": ("POST", "/bonds/{bondId}/goal"),
     "lookupIsin": ("GET", "/watch/lookup"),
     "getWatchDetail": ("GET", "/watch/bonds/{bondId}"),
     "getWatchMonths": ("GET", "/watch/months"),
@@ -29,7 +32,12 @@ def add_watchlist(app: Flask, service: WatchlistService, replays: Replays) -> No
 
     @app.get("/bonds", endpoint="getBonds")
     def get_bonds() -> Response:
-        page, rows = service.page(lambda entries, holdings, sort: page_of(entries, holdings, sort, g.query))
+        if g.query.get("view") == "holding":
+            found, page = service.held_page(
+                g.query, lambda entries, held, sort: page_of(entries, held, sort, {"view": "watching"})
+            )
+            return jsonify(bought.held_page_body(found, g.query.get("sort", page.sort), watch_counts(page)))
+        page, rows = service.page(lambda entries, held, sort: page_of(entries, held, sort, g.query))
         return jsonify(page_body(page, rows))
 
     @app.post("/bonds", endpoint="createBond")
@@ -57,6 +65,21 @@ def add_watchlist(app: Flask, service: WatchlistService, replays: Replays) -> No
         return answer
 
     add_page_parts(app, service, replays)
+    add_move(app, service, replays)
+
+
+def add_move(app: Flask, service: WatchlistService, replays: Replays) -> None:
+    """The way of a bond into the Portfolio. The answers show it as the Portfolio does."""
+
+    @app.post("/bonds/<bondId>/move", endpoint="moveBond")
+    @replays.once
+    def move_bond(bondId: str) -> Response:
+        return jsonify(bought.bond_body(service.move_bond(bondId, json_body("moveBond"))))
+
+    @app.post("/bonds/<bondId>/goal", endpoint="linkGoal")
+    @replays.once
+    def link_goal(bondId: str) -> Response:
+        return jsonify(bought.bond_body(service.link_goal(bondId, json_body("linkGoal")["goalId"])))
 
 
 def add_page_parts(app: Flask, service: WatchlistService, replays: Replays) -> None:

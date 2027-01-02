@@ -88,10 +88,6 @@ def watched_of(conn: sqlite3.Connection, isin: str) -> list[Entry]:
     return entries_of(conn.execute(WATCHED_OF, (isin,)))
 
 
-def holdings(conn: sqlite3.Connection) -> int:
-    return int(conn.execute("SELECT count(*) FROM holding").fetchone()[0])
-
-
 def kept_sort(conn: sqlite3.Connection) -> str:
     return str(conn.execute("SELECT watchlist_sort FROM app_settings").fetchone()[0])
 
@@ -164,6 +160,12 @@ def change_plan(conn: sqlite3.Connection, old: Entry, plan: Mapping[str, object]
     conn.execute(CHANGE_PLAN, {**told, "now": now_ms, "row": old.row})
     for name, value in changed.items():
         log(conn, old.row, ("fieldFilled", name, old.values[name], value), now_ms)
+
+
+def fill_goal(conn: sqlite3.Connection, row: str, goal: str, now_ms: int) -> None:
+    """The goal of a bond is filled once; the database refuses another one (DBC-24)."""
+    conn.execute("UPDATE bond_position SET goal_id = ?, updated_at = ? WHERE id = ?", (goal, now_ms, row))
+    log(conn, row, ("fieldFilled", "goal_id", None, goal), now_ms)
 
 
 def change_own(conn: sqlite3.Connection, one: Entry, own: Own, website: Own, now_ms: int) -> None:
