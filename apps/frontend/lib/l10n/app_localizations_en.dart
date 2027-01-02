@@ -2624,6 +2624,13 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get portfolioCameEarly => 'No money this month?';
+
+  @override
+  String get portfolioCameEarlyHelp =>
+      'It may have come early. Check last month in your bank, and enter that day as Credit Date.';
+
+  @override
   String get portfolioFewRupees =>
       'The bank can pay a few rupees more or less.';
 

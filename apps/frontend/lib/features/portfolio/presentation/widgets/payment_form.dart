@@ -239,6 +239,8 @@ class _PaymentFormState extends ReadingState<PaymentForm> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+        if (_month.isDue && !_draft.isExit && !_canBeOfSeller)
+          const CameEarlyHint(),
         const SizedBox(height: AppSpace.s),
         if (_tried) MissingFields(_check, onJump: _jump),
         if (_failed case final failed?)

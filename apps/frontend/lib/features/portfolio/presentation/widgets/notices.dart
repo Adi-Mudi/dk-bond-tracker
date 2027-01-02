@@ -112,6 +112,39 @@ class RedBox extends StatelessWidget {
   );
 }
 
+/// Above the payment of a missed payout (FE-D-70): the money can have come in
+/// the month before.
+class CameEarlyHint extends StatelessWidget {
+  const CameEarlyHint({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final words = AppLocalizations.of(context);
+    return Container(
+      margin: const EdgeInsets.only(top: AppSpace.xs, bottom: AppSpace.s),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+      decoration: BoxDecoration(
+        color: AppColor.warningSoft,
+        border: Border.all(color: AppColor.warning),
+        borderRadius: BorderRadius.circular(AppSpace.s),
+      ),
+      child: Text.rich(
+        TextSpan(
+          children: [
+            TextSpan(
+              text: words.portfolioCameEarly,
+              style: const TextStyle(fontWeight: FontWeight.w700),
+            ),
+            const TextSpan(text: ' '),
+            TextSpan(text: words.portfolioCameEarlyHelp),
+          ],
+        ),
+        style: PortfolioText.help.copyWith(color: AppColor.warning),
+      ),
+    );
+  }
+}
+
 /// The white box with a broken line where nothing can be shown.
 class EmptyBox extends StatelessWidget {
   const EmptyBox({

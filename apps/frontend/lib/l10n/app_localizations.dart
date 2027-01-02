@@ -4108,6 +4108,18 @@ abstract class AppLocalizations {
   /// **'{amount} principal'**
   String portfolioPrincipalOf(String amount);
 
+  /// Portfolio. Payment sheet of a missed payout, in bold
+  ///
+  /// In en, this message translates to:
+  /// **'No money this month?'**
+  String get portfolioCameEarly;
+
+  /// Portfolio. Payment sheet of a missed payout, after the question
+  ///
+  /// In en, this message translates to:
+  /// **'It may have come early. Check last month in your bank, and enter that day as Credit Date.'**
+  String get portfolioCameEarlyHelp;
+
   /// Portfolio. Payment sheet
   ///
   /// In en, this message translates to:
