@@ -2619,6 +2619,13 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get portfolioEarlyHintTitle => 'No money this month?';
+
+  @override
+  String get portfolioEarlyHint =>
+      'It may have come early. Check last month in your bank, and enter that day as Credit Date.';
+
+  @override
   String portfolioPrincipalOf(String amount) {
     return '$amount principal';
   }
