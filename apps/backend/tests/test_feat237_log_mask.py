@@ -14,7 +14,7 @@ MAIL = "@home.in"
 KEYS = ["1//", "1//key", "ya29.", "ya29.key", ISIN]
 PARTS = ["a", "1", ".", "-", "@", " ", "/", "home.in", MAIL, *KEYS]
 MORE = ["B", "0", "_", ",", "+", "x1", "é", "n" * 70]
-LONG = ["x", "a.", "a@", "a@b.c-", "1//", "ya29.x.", f"{ISIN}-", "a "]
+LONG = ["x", "a.", "a@", "a@b.c-", "a@b.c-d.", "1//", "ya29.x.", f"{ISIN}-", "a "]
 # The same list stands in shell_log_test.dart: the app and the engine hide the same things.
 SAME = [
     (f"of {ISIN}, paid", "of ***, paid"),
@@ -24,7 +24,18 @@ SAME = [
     ("token=ya29.abc-D_1 and 1//0abc-D_1", "token=*** and ***"),
     (f"{ISIN} me@home.in ya29.abc 1//abc", "*** *** *** ***"),
     ("an @ and a name@ and a 1/2", "an @ and a name@ and a 1/2"),
+    # An address beside a key: no half of the key and no half of the address stays.
+    ("1//key@home.in", "***"),
+    ("1//key@home.in1//key", "***"),
+    ("me@home.in1//key", "***"),
+    (f"{ISIN}@home.in1//key", "***"),
+    ("1//key.me@home.in ya29.key@home.in", "*** ***"),
+    # The whole domain, also after a "-" and in an address that hangs on another.
+    ("to owner@mail.my-company.com now", "to *** now"),
+    ("to owner@a.b-c.co-op.in,me@x-y.my--z.in now", "to ***,*** now"),
+    ("to owner@mail.in-@mail.in now", "to *** now"),
 ]
+NUMBER = re.compile(r"\d[\d,.]*\d")
 
 
 def quickest(text):
@@ -72,6 +83,17 @@ def test_FEAT237_XC17_TC120_everything_that_was_hidden_stays_hidden():
         assert log.clean(text).replace("*", "") == stays, text
 
 
-@pytest.mark.parametrize(("text", "stays"), SAME, ids=[*"1234567"])
+@pytest.mark.parametrize(("text", "stays"), SAME, ids=range(len(SAME)))
 def test_FEAT237_XC17_TC121_the_engine_hides_what_the_app_hides(text, stays):
     assert log.clean(text) == stays
+
+
+def test_FEAT237_XC17_TC122_an_error_text_shows_nothing_new():
+    """An error text loses its numbers too. What its old form hid stays hidden, and an ISIN beside a number goes."""
+    assert log.error_fields(ValueError(f"12{ISIN} ya29.key1.1 and 1//key1,1"))["stack"] == "#*** ***# and ***#"
+    for row in itertools.chain(*(itertools.product(PARTS + MORE, repeat=count) for count in (1, 2, 3))):
+        text = "".join(row)
+        now = log.error_fields(ValueError(text))["stack"]
+        before = NUMBER.sub("#", OLD_MASKS.sub("***", text))
+        rest = iter(re.sub(r"[*#]", "", before))
+        assert all(sign in rest for sign in re.sub(r"[*#]", "", now)), text

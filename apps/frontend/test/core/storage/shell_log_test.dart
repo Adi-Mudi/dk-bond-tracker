@@ -78,7 +78,7 @@ void main() {
     test('TC-57 four times the text takes about four times as long', () {
       // The old mask needed sixteen times as long. Two times are compared, so
       // a slow computer changes nothing.
-      for (final part in ['x', 'a.', 'a@', 'a@b.c-', '1//']) {
+      for (final part in ['x', 'a.', 'a@', 'a@b.c-', 'a@b.c-d.', '1//']) {
         final text = part * (20000 ~/ part.length);
         for (final end in ['', ' me@home.in']) {
           expect(
@@ -125,8 +125,46 @@ void main() {
         ('INE0A0A0A0B7ya29.abc', '******'),
         ('INE0A0A0A0B71//abc', '******'),
         ('12INE0A0A0A0B7', '#***'),
+        ('ya29.key1.1 and 1//key1,1', '***# and ***#'),
       ]) {
         expect(ShellLog.maskMessage(text), stays);
+      }
+    });
+
+    test('TC-61 everything that was hidden stays hidden', () {
+      // The masks of release 3.5.1, over every row of up to three parts.
+      final masks = RegExp(
+        r'\b[A-Z]{2}[A-Z0-9]{9}[0-9]\b|[\w.+-]+@[\w-]+\.[\w.]+|ya29\.[\w-]+|1//[\w-]+',
+      );
+      final numbers = RegExp(r'\d[\d,.]*\d');
+      String before(String text) => text.replaceAll(masks, '***');
+      final signs = RegExp('[*#]');
+      bool within(String now, String old) {
+        final rest = old.replaceAll(signs, '').split('').iterator;
+        return now.replaceAll(signs, '').split('').every((sign) {
+          while (rest.moveNext()) {
+            if (rest.current == sign) return true;
+          }
+          return false;
+        });
+      }
+
+      const parts = [
+        ...['', 'a', '1', '.', '-', '@', ' ', '/', 'home.in', '@home.in'],
+        ...['1//', '1//key', 'ya29.', 'ya29.key', 'INE0A0A0A0B7'],
+        ...['B', '0', '_', ',', '+', 'x1', 'é'],
+      ];
+      for (final a in parts) {
+        for (final b in parts) {
+          for (final c in parts) {
+            for (final text in ['$a$b$c', '1//key$a$b$c']) {
+              final old = before(text);
+              expect(within(ShellLog.maskTrace(text), old), isTrue);
+              final told = before(old.replaceAll(numbers, '#'));
+              expect(within(ShellLog.maskMessage(text), told), isTrue);
+            }
+          }
+        }
       }
     });
 
@@ -140,6 +178,16 @@ void main() {
         ('token=ya29.abc-D_1 and 1//0abc-D_1', 'token=*** and ***'),
         ('INE0A0A0A0B7 me@home.in ya29.abc 1//abc', '*** *** *** ***'),
         ('an @ and a name@ and a 1/2', 'an @ and a name@ and a 1/2'),
+        // An address beside a key: no half of either stays.
+        ('1//key@home.in', '***'),
+        ('1//key@home.in1//key', '***'),
+        ('me@home.in1//key', '***'),
+        ('INE0A0A0A0B7@home.in1//key', '***'),
+        ('1//key.me@home.in ya29.key@home.in', '*** ***'),
+        // The whole domain, also after a "-" and in a hanging address.
+        ('to owner@mail.my-company.com now', 'to *** now'),
+        ('to owner@a.b-c.co-op.in,me@x-y.my--z.in now', 'to ***,*** now'),
+        ('to owner@mail.in-@mail.in now', 'to *** now'),
       ]) {
         expect(ShellLog.maskTrace(text), stays);
       }
