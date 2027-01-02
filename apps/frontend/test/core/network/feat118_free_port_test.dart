@@ -1,15 +1,55 @@
 // Two apps run together: each engine opens a free port, and its own app finds it
 // (FEAT-118 XC-9, ADR-0073). Here the app side asks the real Python engine.
 import 'dart:async';
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:app/core/network/api_client.dart';
 import 'package:app/core/network/engine.dart';
 import 'package:app/core/network/generated/engine_api.dart';
 import 'package:app/core/network/web_client.dart';
+import 'package:app/core/utils/state.dart';
+import 'package:app/features/watchlist/domain/entities/watched_bond.dart';
+import 'package:app/main.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../../features/watchlist/feat009_fetch_test.dart'
+    show FakeEngine, answer, found, isinField, ok, openAddForm;
+import '../../features/watchlist/feat022_card_line_test.dart' show tall;
+import '../../features/watchlist/watchlist_fake.dart';
 import 'identity_help.dart';
+
+String file(String name) => File('../../$name').readAsStringSync();
+
+/// What the page says, part by part. Android reads the tooltip of a part that
+/// has no other words, for example of the button "Add bond".
+List<String> spoken(WidgetTester tester) => [
+  for (final part in tester.semantics.simulatedAccessibilityTraversal())
+    ?[part.label, part.tooltip].where((one) => one.isNotEmpty).firstOrNull,
+];
+
+/// The bond of the TEST app in two_apps.sh, as the page showed it on Android.
+FakeWatchlist oneBond() => FakeWatchlist()
+  ..pages = [
+    LedgerPage(
+      rows: [
+        WatchedBond(
+          id: 'b1',
+          isin: 'INE000X07011',
+          companyKey: 'finance',
+          company: 'EXAMPLE FINANCE LIMITED',
+          tier: BondTier.watching,
+          expectedYield: 9.65,
+          payoutCycle: 'halfYearly',
+          maturityDate: DateTime.utc(2029, 6, 20),
+          secured: true,
+        ),
+      ],
+      watching: 1,
+      groups: const {BondTier.watching: 1},
+    ),
+  ];
 
 /// One app: the start and the questions of main.dart, its engine as a process.
 class OneApp {
@@ -187,5 +227,89 @@ void main() {
         .getSyncState();
     expect((pauses, asked.length), (1, 0));
     expect(app.engine.door!.port, isNot(old.port));
+  });
+
+  testWidgets('FEAT118 XC9 TC50 two_apps.sh waits only for words of the app', (
+    tester,
+  ) async {
+    tall(tester);
+    final heard = tester.ensureSemantics();
+    final pages = <String, List<String>>{};
+    DateTime now() => DateTime.utc(2027, 1, 2);
+
+    await tester.pumpWidget(
+      StateScope(
+        child: DkBondAlertApp(
+          startEngine: () async => '1.0.0',
+          unlock: (_, {required tapped}) async => false,
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    pages['lock'] = spoken(tester);
+    await tester.pumpWidget(const SizedBox());
+
+    for (final (page, list) in [
+      ('empty', FakeWatchlist()),
+      ('list', oneBond()),
+    ]) {
+      await openAddForm(
+        tester,
+        FakeEngine((_) async => ok(answer(found))),
+        now: now,
+        watchlist: list,
+        beforeAdd: () => pages[page] = spoken(tester),
+      );
+      pages['form'] = spoken(tester);
+      await tester.enterText(isinField, found);
+      await tester.tap(find.text('Fetch'));
+      await tester.pumpAndSettle();
+      pages['found'] = spoken(tester);
+      if (page == 'list') {
+        await tester.tap(find.bySemanticsLabel('LEDGER 1'));
+        await tester.pumpAndSettle();
+        pages[page] = spoken(tester);
+      }
+      await tester.pumpWidget(const SizedBox());
+    }
+    heard.dispose();
+
+    final phone = RegExp(
+      r'PAGES = json\.loads\(r"""(.*?)"""\)',
+      dotAll: true,
+    ).firstMatch(file('tests/integration/two_apps_phone.py'))![1]!;
+    final simulated = jsonDecode(phone) as Map<String, dynamic>;
+    expect(simulated.keys, unorderedEquals(pages.keys));
+    for (final MapEntry(key: page, value: parts) in simulated.entries) {
+      expect(
+        pages[page],
+        containsAllInOrder(parts as List),
+        reason: 'the simulated page "$page" is no page of the app',
+      );
+    }
+
+    final script = file('config/scripts/two_apps.sh');
+    final waited = {
+      for (final one in RegExp(
+        r'(?:says|down_to "\$1") (?:"([^"$]+)"|([A-Z]\w*))',
+      ).allMatches(script))
+        one[1] ?? one[2]!,
+      for (final one in RegExp(r'\$\{2:-([^}]+)\}').allMatches(script)) one[1]!,
+    };
+    expect(waited, {
+      'Unlock',
+      'Watchlist',
+      'Add bond',
+      'Fetch',
+      'Found',
+      'Save to Watchlist',
+      'All, 1 bond',
+    });
+    final lines = {
+      for (final page in pages.values)
+        for (final part in page)
+          for (final line in part.split('\n')) line.trim(),
+    };
+    expect(waited.difference(lines), isEmpty);
   });
 }

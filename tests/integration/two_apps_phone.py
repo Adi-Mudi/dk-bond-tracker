@@ -13,7 +13,80 @@ COMPANY = {"INE000X07011": "EXAMPLE FINANCE LIMITED", "INE000Z07016": "EXAMPLE P
 FILE, FAULT = Path(os.environ["PHONE_STATE"]), os.environ.get("FAULT", "")
 s = json.loads(FILE.read_text()) if FILE.exists() else {"front": None, "locked": False, "next": 100, "log": [], "ends": 0, "apps": {}}
 for name in USER:
-    s["apps"].setdefault(name, {"pid": 0, "port": 0, "bonds": [], "page": "list", "isin": "", "found": False, "focus": None, "yield": ""})
+    s["apps"].setdefault(
+        name, {"pid": 0, "port": 0, "bonds": [], "page": "list", "isin": "", "found": False, "focus": None, "yield": ""}
+    )
+
+# Pages of the app itself: apps/frontend/test/core/network/feat118_free_port_test.dart opens each of them and is red when
+# one of these parts is not there. Only the parts that matter here are kept; "list" has one bond.
+PAGES = json.loads(r"""{
+ "lock": [
+  "DK Bond Alert",
+  "App locked",
+  "Unlock to view your bonds",
+  "Unlock"],
+ "empty": [
+  "DK Bond Alert",
+  "WATCHING\n0\nnothing yet",
+  "ALERTS\n0\nall clear",
+  "No bonds in your watchlist yet\nTap + and enter an ISIN to add your first bond.",
+  "+ Add first bond",
+  "Add bond",
+  "Dashboard",
+  "Portfolio",
+  "Watchlist",
+  "Goals",
+  "More"],
+ "form": [
+  "DK Bond Alert",
+  "Add Bond to Watchlist",
+  "ISIN",
+  "Fetch",
+  "Company Name",
+  "Expected Yield (%)\ne.g. 9.65",
+  "Save to Watchlist",
+  "Cancel",
+  "Dashboard",
+  "Portfolio",
+  "Watchlist",
+  "Goals",
+  "More"],
+ "found": [
+  "DK Bond Alert",
+  "Add Bond to Watchlist",
+  "ISIN",
+  "Fetch",
+  "Found",
+  "Expected Yield (%)\ne.g. 9.65",
+  "Save to Watchlist",
+  "Cancel",
+  "Dashboard",
+  "Portfolio",
+  "Watchlist",
+  "Goals",
+  "More"],
+ "list": [
+  "DK Bond Alert",
+  "ADD FORM",
+  "LEDGER 1",
+  "WATCHING\n1\nbond",
+  "ALERTS\n0\nall clear",
+  "Sorted by Months left",
+  "All, 1 bond",
+  "Watching, 1 bond",
+  "INE000X07011",
+  "EXAMPLE FINANCE LIMITED\nWatching",
+  "Copy ISIN INE000X07011",
+  "Share the bond INE000X07011",
+  "Browse NSDL Depository List\nCOMING SOON",
+  "Add bond",
+  "Dashboard",
+  "Portfolio",
+  "Watchlist",
+  "Goals",
+  "More"]
+}""")
+BOXES = {"ISIN": "box0", "Expected Yield (%)\ne.g. 9.65": "box1"}
 
 
 def other(name):
@@ -51,7 +124,7 @@ WAYS = {
 def front(name):
     reopened = not s["apps"][name]["pid"] and s["apps"][name]["bonds"]
     start(name)
-    s["front"], s["locked"] = name, name == REAL
+    s["front"], s["locked"] = name, "lock" if name == REAL else False
     away = other(name)
     if s["apps"][away]["pid"] and (FAULT == "never together" or (FAULT == "never again together" and reopened)):
         dies(away)
@@ -73,24 +146,39 @@ def moves():
         test["port"] = 49999
 
 
-def parts():
-    """What stands on the page: words, place, kind."""
+def rows(isin):
+    """The parts of the page that belong to one bond."""
+    own = [one for one in PAGES["list"] if "INE000X07011" in one or COMPANY["INE000X07011"] in one]
+    return [one.replace("INE000X07011", isin).replace(COMPANY["INE000X07011"], COMPANY[isin]) for one in own]
+
+
+def shown():
+    """The name of the page and its words, part by part."""
     name = s["front"]
     if s["locked"]:
+        return s["locked"], PAGES["lock"] if s["locked"] == "lock" else ["Enter your PIN"]
+    app, away = s["apps"][name], s["apps"][other(name)]
+    if FAULT == "fault page" and name == REAL and away["pid"]:
+        return "fault", ["The app could not start", "Try again"]
+    if app["page"] == "form":
+        return "form", PAGES["found" if app["found"] else "form"]
+    if not app["bonds"]:
+        return "list", PAGES["empty"]
+    bonds = app["bonds"] + (away["bonds"] if FAULT.startswith("foreign bond") else [])
+    seen = [] if FAULT == "bond unseen" and s["apps"][REAL]["bonds"] else [part for one in bonds for part in rows(one)]
+    others = [one for one in PAGES["list"] if one not in rows("INE000X07011")]
+    return "list", [*others, *seen]
+
+
+def parts():
+    """What stands on the page: words, place, kind."""
+    page, words = shown()
+    if page == "window":
         return [("", 900, "password")]
-    app = s["apps"][name]
-    if FAULT == "fault page" and name == REAL and s["apps"][TEST]["pid"]:
-        return [("The app could not start", 100, ""), ("Try again", 200, "")]
-    tabs = [("Watchlist&#10;Tab 2 of 5", 1000, "")]
-    if app["page"] == "list":
-        bonds = list(app["bonds"])
-        if FAULT.startswith("foreign bond") and s["apps"][other(name)]["bonds"] and app["bonds"]:
-            bonds += s["apps"][other(name)]["bonds"]
-        shown = [] if FAULT == "bond unseen" and len(s["apps"][REAL]["bonds"]) else [COMPANY[one] + ", 1 bond" for one in bonds]
-        return [(f"All {len(app['bonds'])}", 100, ""), ("Add bond", 200, ""), *((one, 300 + 10 * i, "") for i, one in enumerate(shown)), *tabs]
-    found = [("Found", 400, "")] if app["found"] else []
-    boxes = [(app["isin"], 300, "box0"), (app["yield"], 500, "box1")]
-    return [*boxes, ("Fetch", 350, ""), *found, ("Save to Watchlist", 600, ""), *tabs]
+    app = s["apps"][s["front"]]
+    typed = {"box0": app["isin"], "box1": app["yield"]}
+    kinds = [BOXES.get(one, "") if page == "form" else "" for one in words]
+    return [(typed.get(kind, one), 10 * at, kind) for at, (one, kind) in enumerate(zip(words, kinds, strict=True), 1)]
 
 
 def page():
@@ -99,12 +187,15 @@ def page():
         on = str(kind != "" and s["apps"][s["front"]]["focus"] == kind).lower()
         lock = str(kind == "password").lower()
         name = "com.android.systemui" if kind == "password" else s["front"]
-        yield f'<node package="{name}" class="{sort}" text="{words if kind else ""}" content-desc="{"" if kind else words}" password="{lock}" focused="{on}" bounds="[0,{at}][100,{at}]"/>'
+        yield f'<node package="{name}" class="{sort}" text="{words if kind else ""}" content-desc="{"" if kind else words.replace(chr(10), "&#10;")}" password="{lock}" focused="{on}" bounds="[0,{at}][100,{at}]"/>'
 
 
 def tap(at):
     app = s["apps"][s["front"]]
     words, _, kind = next(one for one in parts() if one[1] == at)
+    if s["locked"]:
+        s["locked"] = "window" if words == "Unlock" else s["locked"]
+        return
     if kind.startswith("box"):
         app["focus"] = kind
     elif words == "Add bond":
@@ -117,7 +208,7 @@ def tap(at):
     elif words == "Save to Watchlist":
         app["page"] = "list"
         app["bonds"] += [] if FAULT == "not saved" else [app["isin"]]
-    elif words.startswith("Watchlist"):
+    elif words == "Watchlist":
         app["page"] = "list"
 
 
@@ -144,7 +235,7 @@ def shell(line):
                 print(f"  {i}: 0100007F:{app['port']:04X} 00000000:0000 0A 00000000:00000000 00:00000000 00000000 {USER[name]} 0 1")
     elif line.startswith("input tap"):
         tap(int(line.split()[-1]))
-    elif line.startswith("input text") and s["locked"]:
+    elif line.startswith("input text") and s["locked"] == "window":
         s["locked"] = False
     elif line.startswith("input text"):
         app = s["apps"][s["front"]]

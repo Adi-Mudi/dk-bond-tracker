@@ -26,8 +26,8 @@ PAGE = (
     f'<node package="{TEST}" class="android.widget.EditText" text="INE000X07011" content-desc="" focused="false" bounds="[0,100][100,200]"/>'
     f'<node package="{TEST}" class="android.widget.EditText" text="" content-desc="" focused="true" bounds="[0,300][100,400]"/>'
     f'<node package="{TEST}" class="android.widget.EditText" text="" content-desc="" focused="false" bounds="[0,500][100,600]"/>'
-    f'<node package="{TEST}" class="android.view.View" text="" content-desc="Watchlist&#10;Tab 2 of 5" focused="false" bounds="[0,900][100,1000]"/>'
-    f'<node package="{TEST}" class="android.view.View" text="" content-desc="EXAMPLE FINANCE LIMITED, 1 bond" focused="false" bounds="[0,700][100,800]"/>'
+    f'<node package="{TEST}" class="android.view.View" text="" content-desc="Watchlist" focused="false" bounds="[0,900][100,1000]"/>'
+    f'<node package="{TEST}" class="android.view.View" text="" content-desc="EXAMPLE FINANCE LIMITED&#10;Watching" focused="false" bounds="[0,700][100,800]"/>'
     f'<node package="{REAL}" class="android.view.View" text="Unlock" content-desc="" focused="false" bounds="[0,0][10,10]"/>'
     "</hierarchy>"
 )
@@ -122,7 +122,7 @@ def whole(tmp_path):
         ("one port", 1, 1, "both apps name the same port"),
         ("foreign bond", 1, 1, "shows the bond of the other app"),
         ("bond unseen", 1, 1, "never showed: EXAMPLE"),
-        ("not saved", 1, 1, "never showed: All 1"),
+        ("not saved", 1, 1, "never showed: All, 1 bond"),
         ("fault page", 1, 1, "never showed: Watchlist"),
         ("lone app is dead", 1, 1, "never showed: Found"),
         ("never together", 1, 1, "did not end it"),
