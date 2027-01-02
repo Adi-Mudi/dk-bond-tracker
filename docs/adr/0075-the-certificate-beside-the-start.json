@@ -2,8 +2,8 @@
  "id": "ADR-0075",
  "title": "The certificate of a start is made while the engine loads",
  "version": "0.1.0",
- "versionStage": "dev.1",
- "versionNote": "the-start-waits-less",
+ "versionStage": "dev.2",
+ "versionNote": "a-late-certificate-belongs-to-nobody",
  "owner": "Claude (tech lead)",
  "updatedOn": "2027-01-02",
  "format": "MADR 4.0 fields in JSON",
@@ -11,7 +11,7 @@
  "date": "2027-01-02",
  "decision_makers": "Claude (tech lead); the Developer signs at the end",
  "context": "ADR-0068 makes a new key and certificate before each start of the engine, and only then the engine begins to load its parts. Both take time one after the other, and the start of the app is slower than its limit (NFR-PERF-004, issue 705).",
- "decision_outcome": "Android makes the new key and the certificate of this start while the engine loads its parts. The engine opens no port before the file is completely there; the file is written under another name and then renamed. When the phone cannot make it, the app leaves the sign run/no_identity and the engine ends without a port; without file and sign it ends after 10 seconds. The app asks nothing before it trusts the certificate of this start, and a fault while it is made ends the start with the same page as before. In ADR-0068 only the words \"before each start\" change to \"at each start\"; all its other rules stay.",
+ "decision_outcome": "Android makes the new key and the certificate of this start while the engine loads its parts. The engine opens no port before the file is completely there; the file is written under another name and then renamed. When the phone cannot make it, the app leaves the sign run/no_identity and the engine ends without a port; without file and sign it ends after 10 seconds. Each start makes its file in a folder of its own; only the app moves it to its engine, in one step with the trust, and only while this start runs. A file that comes late, whatever its time, is deleted and trusted by nobody. The app asks nothing before it trusts the certificate of this start, and a fault while it is made ends the start with the same page as before. In ADR-0068 only the words \"before each start\" change to \"at each start\"; all its other rules stay.",
  "reason": "nothing waits that does not have to, and no rule of the protection gets weaker",
  "considered_options": [
   {
@@ -39,7 +39,7 @@
    "the engine process may already run when the certificate fails; it ends by itself and opens no port"
   ]
  },
- "confirmation": "FEAT-236 XC-12, the cases TC-77 to TC-82 and FEAT-118 TC-27, TC-28. The effect on Android is not measured yet (config/scripts/start_times.sh)",
+ "confirmation": "FEAT-236 XC-12, the cases TC-77 to TC-82, TC-85 to TC-89 and FEAT-118 TC-27, TC-28. The effect on Android is not measured yet (config/scripts/start_times.sh)",
  "revisit_when": "the measurement on the phone shows no gain",
  "adds_to": "ADR-0068"
 }
