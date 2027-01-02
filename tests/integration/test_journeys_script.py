@@ -285,7 +285,7 @@ def test_on_github_the_answers_of_the_phone_are_kept_with_the_pictures(tmp_path)
 
 def refusing(name, step="install"):
     """The good phone, but this one file cannot be brought, or not be installed."""
-    test = f'case "$*" in *push*{name}*) exit 7;; esac'
+    test = f'case "$*" in *push*{name}*) echo "$*" >> "$(dirname "$0")/asked"; exit 7;; esac'
     if step == "install":
         test = f'case "$*" in *"pm install"*) ! grep -q "{name}" "$(dirname "$0")/brought" || exit 7;; esac'
     return f"{test}\n{GOOD}"
@@ -309,3 +309,38 @@ def test_on_the_phone_of_a_person_a_failed_app_ends_the_run_and_the_test_app_sta
     assert "the test app is back, the same file as before" in said
     assert "journey-part" not in asked
     assert "all journeys passed" not in said
+
+
+@pytest.mark.parametrize("step", ["push", "install"])
+def test_a_test_app_that_cannot_be_put_back_is_named_and_the_run_is_red(tmp_path, step):
+    """All journeys passed, and only the last step fails: the run must still say so and end red."""
+    code, said, asked = run_it(tmp_path, tmp_path / "kept.apk", adb=refusing("kept.apk", step))
+    assert "all journeys passed" in said
+    assert code == 1
+    assert "the test app is NOT back, install" in said
+    assert asked.count("kept.apk") == 1, "no silent second try"
+
+
+def test_a_failed_put_back_is_red_also_when_the_phone_shows_the_right_file(tmp_path):
+    (tmp_path / "kept.apk").write_text("an app", encoding="utf-8")
+    good = "stop() { :; }; within() { :; }; PHONE=(within); READY=''; APP=x; KEPT=kept.apk; sum() { echo 1; }; installed() { echo 1; }"
+    for put, want in (("return 3", 1), (":", 0)):
+        words = f"set -euo pipefail\n{good}\nput_app() {{ {put}; }}\n{function('put_back')}\ntrue\nput_back"
+        ran = subprocess.run(["bash", "-c", words], capture_output=True, text=True, timeout=20, check=False)
+        assert (ran.returncode, "the test app is back" in ran.stdout) == (want, True)
+
+
+@pytest.mark.parametrize("rm", ["exit 1", "exec sleep 30"])
+def test_a_file_that_cannot_be_deleted_is_named_and_changes_nothing_else(tmp_path, rm):
+    adb = f'case "$*" in *" install "*) echo Success;; *" rm -f "*) {rm};; esac'
+    call = f"PHONE=(within 1); SLOW=(within 300)\n{function('put_app')}\nput_app my.apk; echo went on"
+    code, said, fault = ask(tmp_path, adb, call)
+    assert (code, said.endswith("went on\n")) == (0, True)
+    assert "the file /data/local/tmp/journeys.apk is still on the phone" in fault
+    assert "not installed" not in fault and "where the phone stands" not in fault
+
+
+def test_a_failed_delete_does_not_hide_a_failed_installation(tmp_path):
+    code, _, fault, asked = put(tmp_path, 'case "$*" in *" install "*) exit 5;; *" rm -f "*) exit 1;; esac')
+    assert (code, len(asked)) == (5, 3)
+    assert "still on the phone" in fault and "step 2 of 2" in fault
