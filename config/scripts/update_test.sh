@@ -7,6 +7,7 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 OLDER="$(cd "${1:?usage: update_test.sh <older source> <apk of the journeys>}" && pwd)"
 APK="$(realpath "${2:?usage: update_test.sh <older source> <apk of the journeys>}")"
+trap '[ "${3:-}" = pack ] || rm -f "$(dirname "$APK")/real-id.apk"' EXIT   # the app with the real id never stays, also after a failure
 [ "$OLDER" != "$ROOT" ] || { echo "the older source needs a folder of its own"; exit 1; }
 cp "$ROOT/config/scripts/build_android.sh" "$OLDER/config/scripts/build_android.sh"
 # an older app that shipped its source is built with its source, so the update goes from source to compiled code
