@@ -711,6 +711,32 @@ def test_lock_on_needs_a_folder_that_is_there(computer):
     assert computer.counts() == computer.path
 
 
+def test_hooks_without_their_program_are_noticed(computer):
+    computer.ask("lock")
+    (computer.folder / "lock/config/scripts/issue_number.py").unlink()
+    assert "issue_number.py is missing" in computer.ask("lock", want=3)
+
+
+def test_another_path_than_the_fixed_one_is_noticed(computer):
+    computer.ask("lock")
+    computer.git("config", "--local", "--unset", "include.path")
+    for out in (computer.ask("lock", want=3), computer.ask("setup", want=3)):
+        assert "tools/git-hooks" in out
+        assert computer.path in out
+        assert f"lock-on {computer.folder / 'lock'}" in out
+    computer.ask("lock-on", "../lock")
+    (computer.top / ".git/hooks-lock.config").unlink()  # git says nothing when this file is gone
+    for out in (computer.ask("lock", want=3), computer.ask("setup", want=3)):
+        assert "hooks-lock.config" in out
+
+
+def test_a_path_of_one_work_tree_alone_is_noticed(computer):
+    computer.git("config", "extensions.worktreeConfig", "true")
+    computer.git("config", "--worktree", "core.hooksPath", "/dev/null", where=computer.places["loose"])
+    computer.ask("lock")
+    assert "/dev/null" in computer.ask("lock", where=computer.places["loose"], want=3)
+
+
 def setup(computer, want=0):
     out = computer.ask("setup", want=want)
     return computer.run("git", "config", "core.hooksPath")[1].strip(), out
