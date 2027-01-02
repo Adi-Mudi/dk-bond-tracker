@@ -6,7 +6,7 @@ from decimal import Decimal
 
 import pytest
 from backend.src.features.sync import cover, limits, rules
-from backend.src.features.sync.rules import SourceFacts, Subject
+from backend.src.features.sync.rules import SourceFacts, SourceFailed, Subject
 from backend.src.features.watchlist.schemas import lookup_body
 from backend.src.features.watchlist.service import Lookup
 from sources import ask
@@ -223,3 +223,14 @@ def test_FEAT240_XC17_TC57_the_merge_takes_the_three_from_one_website():
     merged = rules.merge(ISIN, [one, two])
     assert of_bond(merged.facts) == (None, None, TEXT)
     assert {merged.given_by[name] for name in cover.COVER} == {"indiabondinfo"}
+
+
+def test_FEAT240_XC17_TC114_the_security_keeps_its_cover(phone):
+    own = {"secured": True, "cover_percent": Decimal(125), "cover_kind": "principal", "cover_text": "land"}
+    phone.fetch(says("cdsl", **own))
+    others = own | {"cover_percent": Decimal(200), "cover_text": "shares"}
+    found = phone.fetch(says("nsdl", **others), cdsl=SourceFailed("timeout"))
+    assert {name: getattr(found.facts, name) for name in own} == own
+    found = phone.fetch(says("nsdl", secured=False), cdsl=SourceFailed("timeout"))
+    none = {"secured": False, "cover_percent": None, "cover_kind": None, "cover_text": None}
+    assert {name: getattr(found.facts, name) for name in none} == none
