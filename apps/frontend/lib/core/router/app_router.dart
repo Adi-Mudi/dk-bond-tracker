@@ -12,7 +12,8 @@ abstract final class AppRoute {
   static const goals = '/goals';
   static const menu = ['/dashboard', portfolio, watchlist, goals];
   static const search = '/search';
-  static const more = ['/alerts', search, '/settings', '/about'];
+  static const settings = '/settings';
+  static const more = ['/alerts', search, settings, '/about'];
 }
 
 /// The router of the app, for main.dart: only this file knows its library.
