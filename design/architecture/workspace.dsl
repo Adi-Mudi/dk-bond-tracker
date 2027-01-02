@@ -65,8 +65,8 @@ workspace "DK Bond Tracker" "A personal, local-first Android app that tracks one
             }
         }
         deploymentEnvironment "Staging" {
-            deploymentNode "Reference test phone" "Android, .staging applicationId" "Android" {
-                deploymentNode "App sandbox (.staging)" "The staging app's own process, files, database and logs, separate from release (own applicationId)." "Android app process" {
+            deploymentNode "Reference test phone" "Android, the TEST app com.dkbondtracker.app.test" "Android" {
+                deploymentNode "App sandbox (TEST app)" "The TEST app's own process, files, database and logs, separate from the real app; made like a release (ADR-0074)." "Android app process" {
                     containerInstance dkbt.shell
                     containerInstance dkbt.engine
                     containerInstance dkbt.db

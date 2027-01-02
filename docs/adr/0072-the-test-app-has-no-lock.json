@@ -2,8 +2,8 @@
  "id": "ADR-0072",
  "title": "The TEST app opens without PIN, the real app never",
  "version": "0.1.0",
- "versionStage": "dev.4",
- "versionNote": "locks-at-once",
+ "versionStage": "dev.5",
+ "versionNote": "the-test-app-by-its-id",
  "owner": "Claude (tech lead)",
  "updatedOn": "2027-01-02",
  "format": "MADR 4.0 fields in JSON",
@@ -13,7 +13,7 @@
  "context": "The Developer tests in the TEST app (com.dkbondtracker.app.test) beside the real app. The lock could be left out only in a debug build with the switch DKBT_TEST_WITHOUT_LOCK. TEST app 5210 was a release build, so it asked for the PIN or finger, and no test noticed it.",
  "options": [
   {
-   "option": "Android gives the app its own id at the start, and only the exact id of the TEST app has no lock",
+   "option": "Android gives the app its own id at the start, and only the exact id of the TEST app, and the one of the DEV app that is only for tests, has no lock",
    "pro": "one rule for every kind of build; no switch can be forgotten or set by mistake; the id is there before the first picture, so the start needs no more time",
    "con": "the lock page is not seen in the TEST app, so the phone test has to show it with the real id"
   },
@@ -28,15 +28,15 @@
    "con": "the answer comes after the first picture: the TEST app would show the lock page for a moment, or the real app a page without one"
   }
  ],
- "chosen": "Android gives the app its own id at the start, and only the exact id of the TEST app has no lock",
- "reason": "The id is the one thing that makes an app the TEST app, and nobody can change it in a finished file. Every other id, and no id at all, is locked.",
+ "chosen": "Android gives the app its own id at the start, and only the exact id of the TEST app, and the one of the DEV app that is only for tests, has no lock",
+ "reason": "The id is the one thing that makes an app the TEST app or the DEV app, and nobody can change it in a finished file. Every other id, and no id at all, is locked.",
  "stays": [
   "the real app is locked at its first start and after it was left (SEC-02)",
   "another app cannot send the word: MainActivity keeps its own Flutter engine, and Flutter 3.47.9 reads no words of a start from outside for a kept engine",
   "since ADR-0074 the DEV app (com.dkbondtracker.app.dev), which is only for tests, has no lock either, by the same rule"
  ],
  "accepted_risk": "the TEST app shows its bonds to everybody who holds the open phone (design/security/risks.json, AR-06)",
- "proof": "FEAT-236 XC-9, TC-35 to TC-45 and TC-54 to TC-56 and TC-64. In the required checks: the rule and both apps, also compiled as a release (TC-40), and each release file is refused when the rule, the lock page or the question to Android is not in it. On GitHub's test phones with a PIN: the finished TEST app opens at once and the finished real app only with the PIN (TC-54), and the same app with the real id asks for the finger (TC-39)",
+ "proof": "FEAT-236 XC-9, TC-35 to TC-45 and TC-54 to TC-56, TC-64 and TC-68. In the required checks: the rule and both apps, also compiled as a release (TC-40), and each release file is refused when the rule, the lock page or the question to Android is not in it. On GitHub's test phones with a PIN: the finished TEST app opens at once and the finished real app only with the PIN (TC-54), and the same app with the real id asks for the finger (TC-39)",
  "not_proved": "a look into the file cannot see a lock that only the release has, the fault of TEST app 5210: the release run and the start of the finished files show it. The lock page on the Developer's phone: the TEST app no longer shows it, so it is seen there first in the real app",
  "revisit_when": "a fourth app gets an id of its own"
 }
