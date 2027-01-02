@@ -408,7 +408,9 @@ void main() {
         ('a wrong time', ['', 'Pause', '25']),
         ('before it is off', ['', 'Turn off']),
       ]) {
-        testWidgets('$name, $width wide, letters $letters', (tester) async {
+        testWidgets('TC32 $name, $width wide, letters $letters', (
+          tester,
+        ) async {
           final handle = tester.ensureSemantics();
           if (name == 'off') engine.lockOn = false;
           if (name == 'paused') {
