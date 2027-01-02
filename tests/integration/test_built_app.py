@@ -364,6 +364,7 @@ def resources_of(own_id, more=(), package=None, texts=(), dense=None):
         **({mark: "res/m.xml"} if marked else {}),
         **dict(more),
     }
+    found = {one: value for one, value in found.items() if value is not None}
     arsc, number = table(found, package or own_id, texts, dense)
     files = {
         "resources.arsc": arsc,
