@@ -21,7 +21,7 @@ within() {   # within <seconds> <words for adb>
 }
 PHONE=(within 60)
 SLOW=(within 300)   # an installation, a start of the app, a whole database
-APP=com.dkbondtracker.app.test   # never the original app
+APP=com.dkbondtracker.app.test   # the original app only for the lock test, on an emulator
 FOLDER=files; [ -z "$KEPT" ] || FOLDER=files/journeys   # as DKBT_JOURNEYS_FOLDER in build_android.sh
 stop() { echo "STOP: $*"; exit 1; }
 inside() { "${PHONE[@]}" shell "run-as $APP sh -c '$1'"; }
@@ -177,11 +177,18 @@ says() { [[ "$(log)" == *"JOURNEYS: $1"* ]]; }
 waits_for() { local end=$((SECONDS + 300)); for _ in $(seq 1 60); do if says "$1"; then return; fi; [ "$SECONDS" -lt "$end" ] || break; sleep 1; done; log; stop "the app never said: $1"; }
 
 finger_test() {
-  local before seen=""
+  local before seen="" real; real="$(dirname "$APK")/real-id.apk"
   trap 'network enable; "${PHONE[@]}" shell locksettings clear --old "$PIN" || true' EXIT
+  [ -s "$real" ] || stop "$real is missing: the same app with the real id"
   enroll
+  start 8; finish 8 passed   # the TEST app opens without a question, although the phone has a PIN and a finger
+  only_an_emulator
+  "${PHONE[@]}" shell am force-stop "$APP"
+  APP=com.dkbondtracker.app
+  "${SLOW[@]}" install -r "$real"; rm -f "$real"
+  inside 'rm -rf files databases shared_prefs'
   start 7
-  waits_for "Android asks for the finger"
+  waits_for "the lock page is there"
   before="$(fingers reject)"
   [[ "$before" =~ ^[0-9]+$ ]] || { "${PHONE[@]}" shell dumpsys fingerprint | head -40; stop "Android does not tell how many fingers it refused"; }
   for _ in 1 2 3; do   # the window can open a moment later; Android itself has to say that it refused the finger
@@ -194,11 +201,12 @@ finger_test() {
     answered "$(shown_page)" || true
   done
   [ -n "$seen" ] || stop "Android never saw the strange finger"
-  if says "Android said true"; then stop "a finger that the phone does not know opened the app"; fi
+  if says "the real app is open"; then stop "a finger that the phone does not know opened the app"; fi
   echo "Android refused the strange finger, and the app stayed locked"
   touch_with "$KNOWN"
   finish 7 passed
-  says "Android said true" || stop "the app opened without a word of Android"
+  says "the real app is open" || stop "the real app did not say that it is open"
+  "${PHONE[@]}" shell am force-stop "$APP"
   "${PHONE[@]}" shell locksettings clear --old "$PIN"
   trap 'network enable' EXIT
 }
@@ -271,7 +279,7 @@ if [ -n "${DKBT_SPEED:-}" ]; then
   WORK="$(mktemp -d)"
   on_phone; speed; rm -rf "$WORK"; exit 0
 fi
-if [ -z "$KEPT" ]; then on_emulator; else on_phone; fi
+if [ -z "$KEPT" ]; then on_emulator; start 8; finish 8 passed; else on_phone; fi   # first of all: the TEST app has no lock
 start 1; finish 1 passed
 network disable; start 2; finish 2 passed; network enable
 start 3; finish 3 closed
