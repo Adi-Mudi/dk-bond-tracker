@@ -64,13 +64,18 @@ def fits(path, patterns):
     return any(fnmatchcase(path, one) for one in patterns)
 
 
-def sorted_out(files):
+def sorted_out(files, gone=()):
     """commit id -> its whole files. Every file fits exactly one rule."""
     out, wrong = {one["id"]: [] for one in rules.COMMITS}, []
     for path in sorted(files):
         if path in rules.STATES:
             continue
-        found = [one["id"] for one in rules.COMMITS if fits(path, one["take"]) and not fits(path, one.get("but", ()))]
+        moved = [
+            to for one in gone if fits(path, one["take"]) for form, to in one["else"].items() if fnmatchcase(path, form)
+        ]
+        found = moved or [
+            one["id"] for one in rules.COMMITS if fits(path, one["take"]) and not fits(path, one.get("but", ()))
+        ]
         if len(found) != 1:
             wrong.append(f"{path}: {'in no rule' if not found else 'in the rules ' + ', '.join(found)}")
             continue
@@ -78,6 +83,26 @@ def sorted_out(files):
     if wrong:
         raise Stop("each file belongs to exactly one rule of rules.py:\n  " + "\n  ".join(wrong))
     return out
+
+
+def leave_out(gone):
+    """A repair that feat got from another team is no repair any more: what is left of its files goes to other commits."""
+    kinds = {one["id"]: one for one in rules.COMMITS}
+    for name in gone:
+        if "else" not in kinds.get(name, {}):
+            raise Stop(
+                f"--gone {name}: only these can be left out: {', '.join(n for n, one in kinds.items() if 'else' in one)}"
+            )
+        for path, states in rules.STATES.items():
+            rules.STATES[path] = [one for one in states if one[0] != name]
+        for rule in rules.COMMITS:
+            old, new = rule.get("text_gone", {}).get(name, ("", ""))
+            text = " ".join(rule["text"].split())
+            if old and old not in text:
+                raise Stop(f"{rule['id']}: its text does not hold the words that go with {name}")
+            rule["text"] = text.replace(old, new) if old else text
+    rules.COMMITS = [one for one in rules.COMMITS if one["id"] not in gone]
+    return [kinds[name] for name in gone]
 
 
 def check_rules():
@@ -205,9 +230,10 @@ def lay(args):
             f" their work out again ({', '.join(names[:8])}). Merge the base into the finished branch first, or give the"
             f" commit of the base that it holds: {line('merge-base', base, tree)[:9]}"
         )
+    gone = leave_out(args.gone)
     check_rules()
     files = change(base, tree)
-    whole, made = sorted_out(files), states_of(files)
+    whole, made = sorted_out(files, gone), states_of(files)
     print(f"{len(files)} files, {len(rules.COMMITS)} rules")
     if args.plan:
         for rule in rules.COMMITS:
@@ -269,6 +295,9 @@ def main(argv):
     what = parser.add_mutually_exclusive_group(required=True)
     what.add_argument("--new", help="the name of the new branch")
     what.add_argument("--plan", action="store_true", help="only show which file goes where")
+    parser.add_argument(
+        "--gone", action="append", default=[], metavar="ID", help="a repair that feat has already: log or copy"
+    )
     parser.add_argument("--branch", default="feat-033-portfolio-goals", help="where the work was built, for the text")
     parser.add_argument("--session", help="the address of the session, for the text")
     parser.add_argument(

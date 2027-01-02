@@ -2,6 +2,7 @@
 
 A pattern is matched on the whole path and * also takes "/". `but` takes paths out again. Each changed file must fit
 exactly one commit, or stand in STATES: then it comes in several commits, first in an earlier state, last as finished.
+`else` says where the files of a repair go when feat has the repair already (remake.py --gone ID).
 """
 
 CORE = "apps/frontend/lib/core/"
@@ -18,6 +19,12 @@ LOCK = [
     f"{ENGINE}shared/db/settings_row.py",
     f"{PYTEST}test_feat157_*",
     f"{PYTEST}test_feat088_eye.py",
+    f"{PYTEST}test_feat033_declared_answers.py",  # these ask every operation, those of Settings too
+    f"{PYTEST}test_feat088_engine.py",
+    f"{PYTEST}test_feat033_bodies.py",
+    f"{PYTEST}test_feat088_sold_bond.py",
+    f"{PYTEST}test_feat242_attack_engine.py",
+    f"{PYTEST}test_feat242_generated_requests.py",
     f"{PYTEST}watchlist_help.py",
     "apps/backend/.env.example",
     "apps/frontend/android/*",
@@ -58,7 +65,13 @@ CONTRACT_TESTS = [
     f"{PYTEST}test_feat242_question_checks.py",
     "tests/integration/test_contract_lists.py",
 ]
-GOAL_TESTS = [f"{PYTEST}test_feat033_goals.py"]
+# The sums of the payouts: the goals count with them, and the helper of their tests reads them.
+SUMS = [f"{ENGINE}features/portfolio/{one}.py" for one in ("__init__", "money", "plan", "rules")]
+GOAL_TESTS = [
+    f"{PYTEST}portfolio_help.py",
+    *(f"{PYTEST}test_feat033_{one}.py" for one in ("goals", "money", "plan", "states")),
+    f"{PYTEST}test_feat088_return_of_a_year.py",
+]
 DESIGN = [
     "docs/reviews/fe-design/*",
     "docs/reviews/post-v1/*",
@@ -83,6 +96,7 @@ COMMITS = [
         "id": "log",
         "title": "fix(logging): #622 FEAT-033 long texts and touching values in the log",
         "take": LOG,
+        "else": {"*.py": "portfolio-engine", "*.dart": "portfolio-app"},
         "text": """The mask of the log tried each letter of a text as the start of a mail address. A text of 200,000 letters took
 minutes, in the engine and in the app (PG-19, PG-21, PG-22). Now an address is tried only where a name begins, and the
 work grows only with the length of the text. An ISIN that touches a key or an address stayed in the log; it is hidden now.
@@ -94,6 +108,7 @@ the pages of the Portfolio.""",
         "id": "copy",
         "title": "fix(ci): #622 FEAT-033 the strength test copies the list of packages",
         "take": COPY,
+        "else": {"*": "portfolio-engine"},
         "text": """A test reads requirements-android.lock, and the tool did not copy it, so no run with planted mistakes could
 start. A test compares now what the tests read with what is copied. This fault stands in feat; the test is red there.""",
     },
@@ -102,7 +117,8 @@ start. A test compares now what the tests read with what is copied. This fault s
         "title": "docs(design): #622 FEAT-033 FEAT-157 the locked pages and their lists",
         "take": ["design/frontend/*", *DESIGN],
         "text": """The pages of Portfolio and Goals, the hint for a payout that came early and the page of the app lock, with the
-lists of designs, the points for the Developer and the lock records of the front end.""",
+lists of designs, the points for the Developer and the lock records of the front end.
+The first parts were written on 2027-01-01 from 08:31, before issue 622 was opened at 09:17; the issue says so too.""",
     },
     {
         "id": "requirements",
@@ -118,7 +134,8 @@ lists of designs, the points for the Developer and the lock records of the front
         "text": """The requirements of Portfolio, Goals, Move to Portfolio and the app lock: PRD, RTM, rules, glossary, traceability
 matrix, the specs of FEAT-033, FEAT-060, FEAT-070, FEAT-088, FEAT-095, FEAT-098 and FEAT-157, ADR-0071, the decisions and
 the verification. The specs are in review; none of them is approved here.
-The records have their finished words, so they also speak of code that comes in the next commits.""",
+The records have their finished words, so they also speak of code that comes in the next commits.
+The first parts were written on 2027-01-01 from 08:31, before issue 622 was opened at 09:17; the issue says so too.""",
     },
     {
         "id": "database",
@@ -155,11 +172,17 @@ gone (CR-API-36 and CR-API-39). App and engine are one file, so no older reader 
     },
     {
         "id": "goals-engine",
-        "title": "feat(goals): #622 FEAT-033 the engine of the Goals",
-        "take": [f"{ENGINE}features/goals/*", f"{ENGINE}features/sync/*", f"{ENGINE}shared/texts.py", *GOAL_TESTS],
+        "title": "feat(goals): #622 FEAT-033 the sums of payouts and the Goals engine",
+        "take": [
+            f"{ENGINE}features/goals/*",
+            *SUMS,
+            f"{ENGINE}features/sync/*",
+            f"{ENGINE}shared/texts.py",
+            *GOAL_TESTS,
+        ],
         "code": True,
-        "text": """Goals with their bonds, months, progress and archive. The time of India stands once, in the shared texts. The
-engine opens these answers in the next commit, and the tests over HTTPS stand there.""",
+        "text": """Money, planned payouts and states of a bond, and the goals with their bonds, months, progress and archive. The time of
+India stands once, in the shared texts. The engine opens these answers in the next commit, and the tests over HTTPS stand there.""",
     },
     {
         "id": "portfolio-engine",
@@ -174,10 +197,11 @@ engine opens these answers in the next commit, and the tests over HTTPS stand th
             "apps/backend/.importlinter*",
             f"{PYTEST}*",
         ],
-        "but": [*LOG, *COPY, *LOCK, *DATABASE_TESTS, *CONTRACT_TESTS, *GOAL_TESTS],
+        "but": [*SUMS, *LOG, *COPY, *LOCK, *DATABASE_TESTS, *CONTRACT_TESTS, *GOAL_TESTS],
         "code": True,
         "text": """Bought bonds with their states, planned payouts, payments, early exit, months, return of a year, Sync of one bond,
 and the Move from the Watchlist in one step. The goals and the Portfolio are connected to the engine.
+The tests that ask every operation of the engine come with the app lock, because Settings is connected there.
 Faults that were made and repaired on the branch never reached feat; they are part of this commit: an exit keeps every
 Due payout, one bond has one final payment, and how a bond ends is one rule everywhere.""",
     },
@@ -198,6 +222,12 @@ Due payout, one bond has one final payment, and how a bond ends is one rule ever
             f"{TEST}goldens/goal*",
         ],
         "code": True,
+        "text_gone": {
+            "log": (
+                "With the two tests of the time that the log needs for a very long text; its repair is the first commit. ",
+                "",
+            )
+        },
         "text": """Holdings, the page of a bond, Payout Details and the sheet of a payment with its checks, and the shared parts of the
 app: words, windows, copy sign, menu and the eye. main.dart opens the pages when all of them are there.
 With the two tests of the time that the log needs for a very long text; its repair is the first commit.
@@ -220,6 +250,7 @@ Repaired on the branch before feat saw it: contrast, names of controls, and list
         "spec": "FEAT-157",
         "text": """The Settings page with the switch of the app lock and its pause, and the settings of the engine, which also keep
 the choice of the eye (FEAT-088). A restart of the phone always ends a pause. The list of open apps shows no picture.
+Now every operation of the contract answers, so the tests that ask all of them stand here.
 Repaired on the branch before feat saw it: the number of starts had no column, so no setting could be read.""",
     },
     {
