@@ -7,6 +7,7 @@ Only adb touches the phone: real touches, real keys. Every fault ends the run wi
 """
 
 import hashlib
+import html
 import os
 import re
 import sqlite3
@@ -18,11 +19,11 @@ import time
 import zipfile
 from contextlib import closing
 from pathlib import Path
-from xml.etree import ElementTree
 
 APP = "com.dkbondtracker.app.test"  # never the original app
 PAGE = "/data/local/tmp/page.xml"
 PIN = "1111"
+NODE = re.compile(r'<node((?:[^">]|"[^"]*")*)>')
 OURS = "files/journeys/"
 # What may change outside: the engine that each app unpacks for itself, and what Android writes.
 UNPACKED, ANDROID = "files/flet/", ("cache/", "code_cache/", "files/profileInstalled", "files/profileinstaller")
@@ -92,7 +93,8 @@ def look():
             time.sleep(1)
             continue
         nodes, packages = [], set()
-        for node in ElementTree.fromstring(found[0]).iter("node"):  # noqa: S314 - the page of our own emulator
+        for written in NODE.findall(found[0]):
+            node = {name: html.unescape(told) for name, told in re.findall(r'([\w-]+)="([^"]*)"', written)}
             box = [int(one) for one in re.findall(r"-?\d+", node.get("bounds"))]
             words = node.get("text") or node.get("content-desc") or ""
             packages.add(node.get("package"))
@@ -529,7 +531,7 @@ def prove(walk_apk, older_apk):
 
 
 def tool(name):
-    return str(sorted(Path(os.environ["ANDROID_HOME"]).glob(f"build-tools/*/{name}"))[-1])
+    return str(max(Path(os.environ["ANDROID_HOME"]).glob(f"build-tools/*/{name}")))
 
 
 def debug_key():

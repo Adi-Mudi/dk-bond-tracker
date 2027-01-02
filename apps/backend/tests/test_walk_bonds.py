@@ -1,13 +1,15 @@
 """The 13 invented bonds of the walk by hand (FEAT-033, apps/frontend/integration_test/walk_test.dart), on a computer."""
 
 import pytest
+import test_feat242_journey_engine as journeys
 from journey_engine import GOVERNMENT, WALK
-from test_feat242_journey_engine import look_up, phone  # noqa: F401 - the phone is a fixture
+
+phone = journeys.phone  # the fixture of the journeys
 
 
 @pytest.mark.parametrize("isin", WALK)
-def test_FEAT033_every_bond_of_the_walk_has_all_facts(phone, isin):  # noqa: F811
-    facts = look_up(phone, isin).get_json()
+def test_FEAT033_every_bond_of_the_walk_has_all_facts(phone, isin):
+    facts = journeys.look_up(phone, isin).get_json()
     assert facts["state"] == "found"
     company, grade, _, coupon, face, end, first = WALK[isin]
     assert (facts["company"], facts["rating"], facts["unrated"]) == (company, grade, grade is None)
