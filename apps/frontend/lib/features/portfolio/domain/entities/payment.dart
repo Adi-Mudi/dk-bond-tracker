@@ -10,6 +10,10 @@ enum PaymentType {
 
   /// After it the bond is finished.
   bool get isFinal => this == maturity || this == earlyExit;
+
+  /// It brings a part of the principal, so it needs some that is left.
+  bool get isPartOfPrincipal =>
+      this == principal || this == interestAndPrincipal;
 }
 
 enum Remark { onTime, lateBankHoliday, lateOther, tdsAdjusted, other }

@@ -238,7 +238,10 @@ void main() {
       final month = await store.payment('h1', last);
       expect(offeredTypes(left + 72000, month), [PaymentType.maturity]);
       // All of it came before: nothing but interest ends the bond.
-      expect(offeredTypes(null, month), PaymentType.values);
+      expect(offeredTypes(null, month), [
+        for (final type in PaymentType.values)
+          if (left > 0 || !type.isPartOfPrincipal) type,
+      ]);
       expect(matchType(left + 72000, month).type, PaymentType.maturity);
     }
   });
@@ -285,8 +288,8 @@ void main() {
         ('principalOnly', 5000000, 0, 5000000, 0),
         ('maturityRedemption', 10072000, 8000, 10000000, 72000),
         ('maturityRedemption', 10080000, 0, 10000000, 80000),
-        // Saved by the old app, without its principal (D-07).
-        ('maturityRedemption', 10072000, 8000, 0, 72000),
+        // All the principal came before.
+        ('maturityRedemption', 72000, 8000, 0, 72000),
       ]) {
         engine.payments = [
           savedRow('h1', '2026-11', {
@@ -308,6 +311,71 @@ void main() {
       }
     },
   );
+
+  test('FEAT098 TC81 a maturity of the old app brought the principal, whatever '
+      'an older month says', () async {
+    Json row(String month, String type, int amount, int principal) =>
+        savedRow('h1', month, {
+          'paymentType': type,
+          'amount': rupeesOf(amount),
+          'tds': rupeesOf(0),
+          'principal': rupeesOf(principal),
+          'interest': rupeesOf(amount - principal),
+        });
+    final old = {
+      ...row('2026-11', 'maturityRedemption', 10072000, 0),
+      'creditDate': null,
+    };
+    for (final older in [
+      <Json>[],
+      [row('2026-10', 'principalOnly', 10000000, 10000000)],
+    ]) {
+      engine.payments = [...older, old];
+      final month = await store.payment('h1', DateTime.utc(2026, 11));
+      expect((month.saved! as ReceivedPayment).interestMinor, 72000);
+      final missing = await store.payment('h1', DateTime.utc(2026, 9));
+      expect((missing.principalMinor, missing.isFinished), (0, true));
+      expect(offeredTypes(72000, missing), [
+        PaymentType.netInterest,
+        PaymentType.grossInterest,
+      ]);
+    }
+  });
+
+  test('FEAT098 TC80 after an exit the last payout is interest', () async {
+    engine
+      ..bonds = [
+        housingBond({'maturityDate': '2026-12-15'}),
+      ]
+      ..payments = [
+        savedRow('h1', '2027-01', {
+          'paymentType': 'earlyExit',
+          'amount': rupeesOf(50000),
+          'exitDate': '2026-12-20',
+          'creditDate': null,
+          'tds': null,
+          'principal': null,
+          'interest': null,
+        }),
+      ];
+    final last = await store.payment('h1', december);
+    expect((last.isDue, last.isLast, last.principalMinor), (true, true, 0));
+    for (final minor in [null, 60000, 72000, 80000, 10072000]) {
+      expect(offeredTypes(minor, last), [
+        PaymentType.netInterest,
+        PaymentType.grossInterest,
+      ], reason: '$minor');
+    }
+    expect(matchType(72000, last).type, PaymentType.netInterest);
+    expect(matchType(80000, last).type, PaymentType.grossInterest);
+  });
+
+  test('FEAT098 TC82 the state of the bond says that it is finished', () async {
+    engine.bonds = [
+      housingBond({'status': 'Matured', 'dangerReason': null}),
+    ];
+    expect((await store.payment('h1', december)).isFinished, isTrue);
+  });
 
   test('FEAT098 TC4 a month without a payout', () async {
     final month = await store.payment('h1', DateTime.utc(2026, 7));

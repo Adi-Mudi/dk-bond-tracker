@@ -94,9 +94,10 @@ class PaymentDraft {
     return next.copyWith(type: match.type, tds: match.tds, isOwnChoice: false);
   }
 
-  /// A final type chosen before the bond got its final payment goes away.
+  /// A type that is not offered any more goes away, as a final one after the
+  /// bond got its final payment.
   PaymentDraft fitting(PaymentMonth month) {
-    if (!type.isFinal || !month.isEndedElsewhere) return this;
+    if (offeredTypes(amountMinor, month).contains(type)) return this;
     return copyWith(
       type: PaymentType.netInterest,
       isOwnChoice: false,

@@ -461,6 +461,11 @@ class ContractEngine {
     final isFinished = saved.values.any(
       (one) => ['earlyExit', 'maturityRedemption'].contains(one['paymentType']),
     );
+    // A payout until the day of an early exit is still due.
+    final soldOn = saved.values.map((one) => one['exitDate']).nonNulls;
+    bool isOver(String month) =>
+        isFinished &&
+        (soldOn.isEmpty || '$month-15'.compareTo('${soldOn.first}') > 0);
     return [
       for (var number = 1; number <= 27; number++)
         if ('${2026 + (number + 6) ~/ 12}-${_two((number + 6) % 12 + 1)}'
@@ -472,7 +477,7 @@ class ContractEngine {
               row['notForMe'] == true ? 'notForMe' : 'paid',
               paymentId: row['id']! as String,
             )
-          else if (!isFinished)
+          else if (!isOver(month))
             if (bond['id'] == 'h1' || number > 5)
               payoutLine(
                 number,
@@ -481,6 +486,16 @@ class ContractEngine {
                 principal: number == 27 ? 10000000 : 0,
               ),
     ];
+  }
+
+  /// A maturity or an early exit finishes the bond.
+  Json _ofToday(Json bond) {
+    final isOver = payments.any(
+      (one) =>
+          one['bondId'] == bond['id'] &&
+          {'maturityRedemption', 'earlyExit'}.contains(one['paymentType']),
+    );
+    return isOver ? {...bond, 'status': 'Matured', 'dangerReason': null} : bond;
   }
 
   http.Response _detail(Json bond) {
@@ -494,7 +509,7 @@ class ContractEngine {
       'net': rupeesOf(72000),
     };
     return _good('bond-detail', {
-      'bond': bond,
+      'bond': _ofToday(bond),
       'facts': {
         'isin': bond['isin'],
         'company': bond['company'],
