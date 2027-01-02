@@ -272,6 +272,19 @@ void main() {
     },
   );
 
+  testWidgets('FEAT236 XC9 TC64 main: the real app locks at once', (
+    tester,
+  ) async {
+    var right = true;
+    final questions = await startMain(tester, [realApp], () async => right);
+    expect(find.byType(AppFrame), findsOneWidget);
+    right = false;
+    await leaveAndComeBack(tester); // nobody has chosen a longer time
+    expect(find.byType(LockPage), findsOneWidget);
+    expect(find.byType(AppFrame), findsNothing);
+    expect(questions, ['authenticate', 'authenticate']);
+  });
+
   testWidgets('FEAT236 XC9 TC56 main: the TEST app stays open', (tester) async {
     final questions = await startMain(tester, [testApp], () async => false);
     await leaveAndComeBack(tester);
