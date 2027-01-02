@@ -77,20 +77,23 @@ void main() {
       [for (final id in await ids()) await portfolio.bond(id)]
           .firstWhere((one) => one.bond.company == 'Example $company Limited');
 
-  test('FEAT157 TC19 the real engine keeps the app lock and its pause', () async {
-    final lock = AppLockStore(api);
-    expect((await lock.read()).asks, isTrue);
-    final paused = await lock.pause(90);
-    expect((paused.isOn, paused.asks), (true, false));
-    final left = paused.pausedUntil!.difference(DateTime.timestamp());
-    expect(left.inMinutes, isIn([89, 90]));
-    expect((await lock.read()).pausedUntil, paused.pausedUntil);
-    expect((await lock.resume()).asks, isTrue);
-    expect((await lock.turn(on: false)).isOn, isFalse);
-    await expectLater(lock.pause(60), throwsA(isA<LockFault>()));
-    expect((await lock.read()).isOn, isFalse);
-    expect((await lock.turn(on: true)).asks, isTrue);
-  });
+  test(
+    'FEAT157 TC19 the real engine keeps the app lock and its pause',
+    () async {
+      final lock = AppLockStore(api);
+      expect((await lock.read()).asks, isTrue);
+      final paused = await lock.pause(90);
+      expect((paused.isOn, paused.asks), (true, false));
+      final left = paused.pausedUntil!.difference(DateTime.timestamp());
+      expect(left.inMinutes, isIn([89, 90]));
+      expect((await lock.read()).pausedUntil, paused.pausedUntil);
+      expect((await lock.resume()).asks, isTrue);
+      expect((await lock.turn(on: false)).isOn, isFalse);
+      await expectLater(lock.pause(60), throwsA(isA<LockFault>()));
+      expect((await lock.read()).isOn, isFalse);
+      expect((await lock.turn(on: true)).asks, isTrue);
+    },
+  );
 
   test('FEAT088 TC58 the real engine gives the pages and the months', () async {
     final pages = [for (final id in await ids()) await portfolio.bond(id)];

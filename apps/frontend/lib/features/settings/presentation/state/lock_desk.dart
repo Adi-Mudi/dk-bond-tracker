@@ -1,6 +1,5 @@
 import 'dart:async';
 
-import 'package:app/core/storage/phone_lock.dart';
 import 'package:app/core/utils/state.dart';
 import 'package:app/core/widgets/toast.dart';
 import 'package:app/features/settings/data/repositories/app_lock_store.dart';
@@ -11,11 +10,6 @@ import 'package:app/l10n/app_localizations.dart';
 /// The clock of the phone, for the end of a pause.
 final lockClockProvider = SharedProvider<DateTime Function()>(
   (ref) => DateTime.now,
-);
-
-/// Whether the phone has a screen lock at all.
-final screenLockProvider = SharedProvider<Future<bool> Function()>(
-  (ref) => hasScreenLock,
 );
 
 /// [setting] is null until the engine answered; [failed] when it gave no answer.

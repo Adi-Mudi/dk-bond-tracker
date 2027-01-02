@@ -7,6 +7,7 @@ import 'package:app/core/network/generated/engine_api.dart' show ErrorCode;
 import 'package:app/core/theme/app_theme.dart';
 import 'package:app/core/utils/state.dart';
 import 'package:app/core/widgets/app_lock.dart';
+import 'package:app/features/settings/data/repositories/app_lock_store.dart';
 import 'package:app/features/settings/domain/entities/lock_setting.dart';
 import 'package:app/features/settings/presentation/pages/settings_page.dart';
 import 'package:app/features/settings/presentation/state/lock_desk.dart';
@@ -15,10 +16,10 @@ import 'package:app/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:http/testing.dart';
 
 import '../../contrast.dart';
 import '../../core/network/contract_engine.dart';
+import '../../core/network/web_double.dart';
 import '../goals/goals_host.dart' show loadFonts;
 
 void main() {

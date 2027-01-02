@@ -1,5 +1,6 @@
 import 'package:app/core/network/api_client.dart';
 import 'package:app/core/network/generated/engine_api.dart';
+import 'package:app/core/storage/phone_lock.dart';
 import 'package:app/core/utils/state.dart';
 import 'package:app/features/settings/domain/entities/lock_setting.dart';
 import 'package:app/features/settings/domain/repositories/app_lock_repository.dart';
@@ -48,4 +49,9 @@ class AppLockStore implements AppLockRepository {
 
 final appLockRepositoryProvider = SharedProvider<AppLockRepository>(
   (ref) => AppLockStore(ref.watch(apiProvider)),
+);
+
+/// Whether the phone has a screen lock at all.
+final screenLockProvider = SharedProvider<Future<bool> Function()>(
+  (ref) => hasScreenLock,
 );
