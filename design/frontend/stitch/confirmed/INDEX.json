@@ -2,7 +2,7 @@
  "id": "design_confirmed_index",
  "kind": "design_index",
  "title": "Confirmed designs registry — the ONLY source of truth for what is developer-confirmed",
- "version": "2.9.0+timer-while-fetch-works",
+ "version": "2.10.0-dev.3+hint-for-a-missed-payout",
  "project": "dk-bond-tracker",
  "rules": {
   "R1": "frontend/confirmed/ contains ONLY confirmed designs, organized per page in its own subfolder (dashboard/, portfolio/, mobile/...). Anything not confirmed stays in the track worktrees and MUST NOT appear here.",
@@ -934,6 +934,72 @@
    "confirmed_by": "The Developer, 2026-12-31 18:16: yes to the timer in the Fetch button (told by the project lead)",
    "status": "confirmed",
    "note": "FE-D-54. The middle card counts (New: Fetch works); the left one shows today, the right one the pause that is built already (FE-D-24). Only the seconds in the ring are new; no word and no place changes. NOT BUILT YET: an own step after the merge. watchlist_final_design_v2.7 stays the page to build the Watchlist from."
+  },
+  {
+   "page": "portfolio_goals_final",
+   "folder": "frontend/confirmed/portfolio/",
+   "files": [
+    "portfolio_goals_final_page.html"
+   ],
+   "kind": "the page to build from for Move to Portfolio, Portfolio (Holdings and Payout Details), the bond page, Edit Payment and Goals (FEAT-031 to FEAT-033, FEAT-048 to FEAT-083, FEAT-085 to FEAT-119)",
+   "confirmed_by": "The Developer, 2027-01-01: \"We already locked the front-end design.\"",
+   "status": "confirmed",
+   "note": "FE-D-55. A practice page: it can be tapped, and its script holds the exact behaviour. Built by hand, not in Stitch. Its rules stand in docs/planning/portfolio-goals-rules.json; where the two differ, the page counts. The older boards portfolio and goals stay for the history; where they differ from this page, this page counts. All bonds and values are examples, and the day on the page is 30 Dec 2026."
+  },
+  {
+   "page": "portfolio_goals_final_v1.1",
+   "folder": "frontend/confirmed/portfolio/",
+   "files": [
+    "portfolio_goals_final_page_v1.1.html"
+   ],
+   "kind": "the page to build from for Move to Portfolio, Portfolio, the bond page, Edit Payment and Goals, version 1.1: the first version with the last payout that ends the bond",
+   "confirmed_by": "The Developer, 2027-01-01: \"Yeah, that is good idea. Update this one.\"",
+   "status": "confirmed",
+   "note": "FE-D-56. THE one page to build Portfolio and Goals from; it replaces portfolio_goals_final. Only the choice of the payment type on the last payout day and one line of the rules differ; the layout is the same. All bonds and values are examples."
+  },
+  {
+   "page": "portfolio_goals_final_v1.2",
+   "folder": "frontend/confirmed/portfolio/",
+   "files": [
+    "portfolio_goals_final_page_v1.2.html"
+   ],
+   "kind": "the page to build from for Move to Portfolio, Portfolio, the bond page, Edit Payment and Goals, version 1.2: version 1.1 in which the name of a goal needs a letter or a number",
+   "confirmed_by": "the project lead, 2027-01-01, on the word of the Developer \"You approve everything\"",
+   "status": "confirmed",
+   "note": "FE-D-57. THE one page to build Portfolio and Goals from; it replaces portfolio_goals_final_v1.1. Only the check of the box Goal name differs; the layout and the words are the same. All bonds and values are examples."
+  },
+  {
+   "page": "portfolio_goals_final_v1.3",
+   "folder": "frontend/confirmed/portfolio/",
+   "files": [
+    "portfolio_goals_final_page_v1.3.html"
+   ],
+   "kind": "version 1.2 in which \"Not for me\" is not offered when the first payout carries principal",
+   "confirmed_by": "nobody yet: Claude, 2027-01-01, PROVISIONAL: the Developer has not said yes yet",
+   "status": "rework-pending",
+   "note": "FE-D-58. It stands beside portfolio_goals_final_v1.2, which stays the locked page until the Developer says yes. Only two conditions of the script differ; the layout and the words are the same. All bonds and values are examples."
+  },
+  {
+   "page": "app_lock_page",
+   "folder": "frontend/confirmed/settings/",
+   "files": [
+    "app_lock_page.html"
+   ],
+   "kind": "Settings with one card: the switch of the app lock, with Pause and Turn off",
+   "confirmed_by": "The Developer, 2027-01-02: \"Yes, add this feature\", \"design locked\" (told by the project lead)",
+   "status": "confirmed",
+   "note": "FE-D-61, FEAT-157. Words, order, colours and steps count; corners and buttons take the sizes of the app. Only this card is built; the other rows of settings_all_sections come later. Its row App lock timeout is dropped for good (FEAT-158)."
+  },
+  {
+   "page": "early_payout_hint",
+   "folder": "frontend/confirmed/portfolio/",
+   "files": [
+    "early_payout_hint.html"
+   ],
+   "kind": "Edit Payment of a payout that is Due: one yellow box between the line Cycle and the card PAYMENT",
+   "confirmed_by": "The Developer, 2027-01-02: \"I think all the design is good.\" (told by the project lead)",
+   "status": "confirmed",
+   "note": "FE-D-70, FEAT-098. The right side counts; only the yellow box is new, in the warning colours of the theme. It shows only while the payout is Due and not saved, and not for an early exit. The boxes below it move down; the rest of portfolio_goals_final_page_v1.2 stays."
   }
  ],
  "changelog": [
@@ -1220,6 +1286,34 @@
   {
    "date": "2027-01-01",
    "entry": "watchlist/watchlist_fetch_timer.html (FE-D-54) is built with pull request 587 (FEAT-009 XC-46), so the words NOT BUILT YET in its entry are over; the board itself did not change"
+  },
+  {
+   "date": "2027-01-01",
+   "entry": "portfolio/portfolio_goals_final_page.html added (FE-D-55); no older board or entry changed"
+  },
+  {
+   "date": "2027-01-01",
+   "entry": "portfolio/portfolio_goals_final_page_v1.1.html added (FE-D-56); it replaces portfolio_goals_final_page, whose file and entry stay unchanged as history"
+  },
+  {
+   "date": "2027-01-01",
+   "entry": "portfolio/portfolio_goals_final_page_v1.2.html added (FE-D-57); it replaces portfolio_goals_final_page_v1.1, whose file and entry stay unchanged as history"
+  },
+  {
+   "date": "2027-01-01",
+   "entry": "portfolio/portfolio_goals_final_page_v1.3.html added (FE-D-58, PROVISIONAL); portfolio_goals_final_page_v1.2 stays the locked page until the Developer says yes"
+  },
+  {
+   "date": "2027-01-01",
+   "entry": "correction of a quote: where the entry of portfolio_goals_final_page_v1.2 and its line in STITCH_LOCK_REGISTRY.json quote the Developer, the exact words are \"if anything need to approve, you approve\", for the separate branch of Portfolio and Goals only; old entries stay as they were written"
+  },
+  {
+   "date": "2027-01-02",
+   "entry": "settings/app_lock_page.html added (FE-D-61); no older board or entry changed. The row App lock timeout of settings_all_sections.html is dropped for good by the Developer; the board stays as it was written"
+  },
+  {
+   "date": "2027-01-02",
+   "entry": "portfolio/early_payout_hint.html added (FE-D-70); no older board or entry changed"
   }
  ],
  "stitch_lock_registry": "frontend/confirmed/STITCH_LOCK_REGISTRY.json — authoritative list of locked Stitch screens; work ONLY with these",
