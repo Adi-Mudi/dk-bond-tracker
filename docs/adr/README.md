@@ -82,3 +82,4 @@ The three-digit files are older folder decisions; their numbers stay because oth
 - [`004-design-docs-folder.json`](004-design-docs-folder.json): Design documentation folder — community-researched structure for docs/design/
 - [`005-top-level-folders.json`](005-top-level-folders.json): Top-level contracts/, design/, db/ folders — developer target tree
 - [`0075-the-certificate-beside-the-start.json`](0075-the-certificate-beside-the-start.json): The certificate of a start is made while the engine loads; adds to ADR-0068
+- [`0076-a-silent-website-changes-nothing.json`](0076-a-silent-website-changes-nothing.json): A silent website changes nothing, and one order decides the company name
