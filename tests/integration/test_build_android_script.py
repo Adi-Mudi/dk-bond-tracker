@@ -14,6 +14,7 @@ import pytest
 ROOT = Path(__file__).resolve().parents[2]
 SCRIPTS = ROOT / "config/scripts"
 OUT = "apps/frontend/build/app/outputs/flutter-apk"
+# gradle.lockfile names the parts of both processors, so Gradle refuses a release for one of them (GitHub run 53244433621).
 # It names its files as Flutter 3.47.9 does: app-<processor>-<flavour>-<kind>.apk, and it needs a flavour when Gradle has some.
 FLUTTER = """case "$*" in
   *--version*) echo '"frameworkVersion": "1.2.3"';;
@@ -21,6 +22,8 @@ FLUTTER = """case "$*" in
     echo "$*" >> calls; out=build/app/outputs/flutter-apk; mkdir -p "$out"
     flavour=""; if [[ "$*" =~ --flavor\\ ([a-z]+) ]]; then flavour="${BASH_REMATCH[1]}-"; fi
     if grep -q productFlavors android/app/build.gradle.kts; then [ -n "$flavour" ] || exit 1; else [ -z "$flavour" ] || exit 1; fi
+    if [[ "$*" == *--release* ]] && [[ "$*" != *"--target-platform android-arm64,android-x64 "* ]]; then
+      echo "Did not resolve 'io.flutter:arm64_v8a_release' which is part of the dependency lock state"; exit 1; fi
     kind=debug; [[ "$*" != *--release* ]] || kind=release; [[ "$*" != *--profile* ]] || kind=profile
     if [[ "$*" == *--split-per-abi* ]]; then
       all=(); [[ "$*" != *android-arm64* ]] || all+=(arm64-v8a); [[ "$*" != *android-x64* ]] || all+=(x86_64)
