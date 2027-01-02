@@ -3,10 +3,11 @@
  "kind": "lock_record",
  "title": "Security design — checksums of the locked files",
  "lock_state": "Frozen",
- "version": "1.1.2",
- "versionNote": "start-shorter-and-safe",
+ "version": "1.1.3",
+ "versionStage": "dev.11",
+ "versionNote": "a-restart-always-ends-a-pause",
  "owner": "Claude (tech lead)",
- "updatedOn": "2027-01-01",
+ "updatedOn": "2027-01-02",
  "date": "2026-12-20",
  "standard": "IEEE 828-2012",
  "status": "LOCKED — PROVISIONAL",
@@ -21,7 +22,7 @@
   },
   {
    "path": "design/security/asvs-l2.json",
-   "sha256": "9866124edaa29ce0b715e210c7772b05a8c261da4da40141592fccdba6673496"
+   "sha256": "142ee7b05e2c58957c17c1ffe7beb874ab763d55cf22e9df821783ba30f1a50e"
   },
   {
    "path": "design/security/backup-encryption.json",
@@ -33,7 +34,7 @@
   },
   {
    "path": "design/security/masvs-l2.json",
-   "sha256": "daf3935fccbc31733c1619a9afe2a946e59f99f148ded7ccf7c6de47a872c0f2"
+   "sha256": "14047dd1337ab8c1d6420cd43123901c9766aaccefdfa8afade4a6a9581fc764"
   },
   {
    "path": "design/security/risks.json",
@@ -45,11 +46,11 @@
   },
   {
    "path": "design/security/security-design.json",
-   "sha256": "a4409817d4d2fd9b37f55643c49045ceeca5274ce47821699589a575230a96ac"
+   "sha256": "e91bdfd5e70956b4bd2cde948137a8606a68d6137b684d8da5ca4a29aaf9b155"
   },
   {
    "path": "design/security/threat-model.json",
-   "sha256": "e1df068dbfeeb08a7362f188277614237ec9d41fca00ed990cdea72938626583"
+   "sha256": "1accc2d7e30b43296439844807668d9f61206a065734f042abd2eb97405dedc6"
   }
  ],
  "changes": [
@@ -143,6 +144,62 @@
    "class": "PATCH: one line of the access record",
    "item": "the names that the app gives to its own process (FEAT-236 XC-8)",
    "approval": "PROVISIONAL: the Developer, 2027-01-01 00:26 (\"D. Clean up and new app - okay\"); recorded by Claude under delegation"
+  },
+  {
+   "date": "2027-01-01",
+   "id": "FEAT-033-RECORDS",
+   "class": "records that say what is built; no requirement, no operation and no table changes",
+   "item": "FEAT-033, issue 622: FEAT-098 writes a payment and its line of the Change Log; the states of a payment and of a goal; the text of the Move after D-01; the threat model names Move, payments and goals",
+   "approval": "PROVISIONAL: for this separate branch only; the Developer's order, 2027-01-01, passed on by the lead: everything inside the separate branch of Portfolio and Goals is approved; recorded by Claude"
+  },
+  {
+   "date": "2027-01-01",
+   "id": "FEAT-033-PG-19",
+   "class": "a record that says what is built; no requirement changes",
+   "item": "FEAT-033, issue 622, PG-19: security-design.json names the mask of the log, its limit of 64 letters and its tests",
+   "approval": "PROVISIONAL: for this separate branch only; the project lead, 2027-01-01, on the Developer's word \"if anything need to approve, you approve\"; recorded by Claude"
+  },
+  {
+   "date": "2027-01-01",
+   "id": "CR-API-36",
+   "class": "FEAT-033: six answers that never come are taken out of the contract",
+   "item": "",
+   "approval": "PROVISIONAL: for this separate branch only; the Developer's order, 2027-01-01, passed on by the lead: everything inside the separate branch of Portfolio and Goals is approved; recorded by Claude"
+  },
+  {
+   "date": "2027-01-01",
+   "id": "FEAT-033-PG-22",
+   "class": "a record that says what is built; no requirement changes",
+   "item": "FEAT-033, issue 622, PG-22: security-design.json says that the app looks for an address only once, and names the two new tests",
+   "approval": "PROVISIONAL: for this separate branch only; the project lead's order, 2027-01-01; recorded by Claude"
+  },
+  {
+   "date": "2027-01-02",
+   "id": "FEAT-033-PG-21",
+   "class": "a record that says what is built; no requirement changes",
+   "item": "FEAT-033, issue 622, PG-21 (F8): security-design.json says that the mask of the engine finds a mail name of any length, and names its tests; F4: threat-model.json says 60 seconds between two Syncs of one bond",
+   "approval": "PROVISIONAL: for this separate branch only; on the order of the project lead to repair F1 to F8, 2027-01-02; recorded by Claude"
+  },
+  {
+   "date": "2027-01-02",
+   "id": "CR-API-39",
+   "class": "FEAT-157: two fields, two columns and one log event are added; nothing is removed",
+   "item": "The switch of the app lock (FEAT-157): a pause of 1 minute to 24 hours in two columns of app_settings, lockPauseMinutes and lockPausedUntil in the contract, the line settings_changed in the log; App lock timeout (FEAT-158) is dropped for good.",
+   "approval": "PROVISIONAL: for this separate branch only; the Developer's order, 2027-01-02, passed on by the lead: \"Yes, add this feature\", \"design locked\"; recorded by Claude"
+  },
+  {
+   "date": "2027-01-02",
+   "id": "FE-D-71",
+   "class": "SEC-12 changes: one more protection on Android 9 to 12; screenshots are blocked there",
+   "item": "FEAT-157: the picture of the app in the list of open apps is hidden on every Android version; below Android 13 with FLAG_SECURE, only the test app (id ending in .test) stays free.",
+   "approval": "PROVISIONAL: for this separate branch only; the Developer's word, 2027-01-02, passed on by the lead: \"we need to hide\"; recorded by Claude"
+  },
+  {
+   "date": "2027-01-02",
+   "id": "CR-081",
+   "class": "SEC-02 keeps its words; one case of misuse is added and the kept data are named",
+   "item": "FEAT-157: a restart of the phone always ends a pause of the app lock, also when somebody sets the clock to the old start, because the engine also keeps how often Android has started the phone; a pause that is over is emptied.",
+   "approval": "PROVISIONAL: for this separate branch only; the lead's order, 2027-01-02, under the word of the Developer of 2027-01-01 (\"if anything need to approve, you approve\"); recorded by Claude"
   }
  ],
  "reopen_triggers": "new trust boundary, new data class, new regulation (e.g. CRA market placement), a serious incident (SEV1 / SEV2) or a new ASVS / MASVS version reopens this design.",
