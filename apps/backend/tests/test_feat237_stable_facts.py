@@ -1,5 +1,6 @@
 """A silent website changes no saved fact, and a timeout is never a "Not Found" (FEAT-009, FEAT-237, task 699)."""
 
+import ast
 import datetime as dt
 import random
 import threading
@@ -7,11 +8,12 @@ from dataclasses import replace
 from decimal import Decimal
 
 import pytest
-from backend.src.features.sync import joining, service
+from backend.src.features.sync import joining, rating_story, service, steady
+from backend.src.features.sync.gateways import FOLDER
 from backend.src.features.sync.money_risks import RANKS
 from backend.src.features.sync.rules import SourceFacts, SourceFailed, merge
 from backend.src.shared.errors import UpstreamFailed
-from stored import BOND_A, INDIA, ISIN, MERGED, Phone, bond_a, d, rated, says, whole_bond
+from stored import BOND_A, INDIA, ISIN, MERGED, READY, Phone, bond_a, d, rated, says, whole_bond
 from test_feat047_sync import finished, sync
 
 KINDS = ("timeout", "unreachable", "blocked", "server_error", "layout_changed")
@@ -91,6 +93,7 @@ def test_FEAT009_AC2_TC208_every_other_fault_stays_a_not_found(phone, kind):
 
 ONE = BOND_A | {"secured": True, "issuer_type": "ncd", "credit_day": 19, "series": "I", "start_on": d(19, 1, 2022)}
 TWO = {
+    "company": "Example Fin Corporation Limited",
     "coupon_percent": Decimal(8),
     "face_value_minor": 100_000,
     "payout_cycle": "annual",
@@ -110,6 +113,8 @@ def test_FEAT237_XC18_TC125_each_fact_stays_while_its_website_fails(phone, kind,
     found = phone.fetch(says(other, **TWO), nsdl=SourceFailed(kind))
     assert has(found, ONE)
     assert {"coupon_percent", "face_value_minor", "payout_cycle", "maturity_on", "credit_day"} <= set(found.older)
+    assert "company" in found.older
+    assert phone.rows("SELECT company_name FROM issuer_company") == [(ONE["company"],)]
     assert {found.given_by[name] for name in TWO} == {"nsdl"}
     assert {found.said_on[name] for name in TWO} == {d(20)}
     assert phone.fetch(says("nsdl", **ONE)).older == ()
@@ -119,7 +124,8 @@ def test_FEAT237_XC18_TC125_each_fact_stays_while_its_website_fails(phone, kind,
 def test_FEAT237_XC18_TC126_the_same_value_of_another_website_confirms_the_fact(phone):
     phone.fetch(says("nsdl", **ONE))
     phone.now += dt.timedelta(days=1)
-    found = phone.fetch(says("cdsl", **ONE), nsdl=SourceFailed("timeout"))
+    same = ONE | {"company": "EXAMPLE FINANCE LTD"}
+    found = phone.fetch(says("cdsl", **same), nsdl=SourceFailed("timeout"))
     assert (found.older, history(phone)) == ((), [])
     assert (found.given_by["coupon_percent"], found.said_on["coupon_percent"]) == ("nsdl", d(20))
 
@@ -139,15 +145,41 @@ def test_FEAT237_XC18_TC127_an_unknown_listing_and_a_fact_of_the_old_app_are_rep
     assert (found.facts.listing_status, found.facts.coupon_percent) == ("listed", Decimal(8))
 
 
-def test_FEAT237_XC18_TC128_a_passed_end_date_hides_no_danger(engine):
+@pytest.mark.parametrize(("before", "after"), [(5, 0), (0, 5)], ids=["passed before the Fetch", "passes after it"])
+def test_FEAT237_XC18_TC128_an_end_date_of_a_silent_website_hides_no_danger(engine, before, after):
     bond = engine.saved(whole_bond("cdsl", rated("AA", "care", d(1)), maturity_on=d(21)))["id"]
-    engine.phone.now += dt.timedelta(days=5)
+    engine.phone.now += dt.timedelta(days=before)
     later = whole_bond("nsdl", maturity_on=d(19, 1, 2031))
-    engine.websites(later, says("care", rated("D", "care", d(24))))
+    engine.websites(later, says("care", rated("D", "care", d(20))))
     engine.answers["cdsl"] = SourceFailed("timeout")
     engine.fetch()
+    engine.phone.now += dt.timedelta(days=after)
     assert engine.detail(bond).json["facts"]["maturityDate"] == "2031-01-19"
     assert engine.bonds().json["items"][0]["status"] == "Danger"
+
+
+@pytest.mark.parametrize("saved", [d(19), d(20), d(21)], ids=["passed", "today", "tomorrow"])
+def test_FEAT237_XC18_TC134_only_a_later_end_date_replaces_the_one_of_a_silent_website(phone, saved):
+    def beside_a_silent_cdsl(*others):
+        phone.fetch(says("cdsl", maturity_on=saved))
+        found = phone.fetch(*others, cdsl=SourceFailed("timeout"))
+        return found.facts.maturity_on, found.given_by["maturity_on"], "maturity_on" in found.older
+
+    day = dt.timedelta(days=1)
+    earlier, later = says("nsdl", maturity_on=saved - day), says("bse", maturity_on=saved + day)
+    assert beside_a_silent_cdsl(earlier) == (saved, "cdsl", True)
+    assert beside_a_silent_cdsl(says("nsdl", maturity_on=saved)) == (saved, "cdsl", False)
+    assert beside_a_silent_cdsl(earlier, later) == (saved + day, "bse", False)
+    assert phone.fetch(says("cdsl", maturity_on=saved)).facts.maturity_on == saved, "its own website counts as usual"
+
+
+def test_FEAT237_XC18_TC135_a_start_date_that_no_longer_fits_is_replaced_and_said_today(phone):
+    phone.fetch(says("nsdl", start_on=d(1, 1, 2026)), says("cdsl", maturity_on=d(1, 1, 2032)))
+    phone.now += dt.timedelta(days=1)
+    ending = says("cdsl", maturity_on=d(1, 1, 2025))
+    found = phone.fetch(ending, says("bse", start_on=d(1, 1, 2020)), nsdl=SourceFailed("timeout"))
+    shown = found.facts.start_on, found.given_by["start_on"], found.said_on["start_on"]
+    assert shown == (d(1, 1, 2020), "bse", d(21))
 
 
 # (4) a warning stays until its own website takes it back
@@ -206,6 +238,30 @@ def test_FEAT240_XC17_TC114_the_security_keeps_its_cover(phone):
     assert has(found, {"secured": False, "cover_percent": None, "cover_kind": None, "cover_text": None})
 
 
+@pytest.mark.parametrize("name", ["unsecured", "early end", "paid last"])
+def test_FEAT237_XC18_TC136_a_warning_stays_while_a_website_that_can_give_it_is_silent(phone, name):
+    warning, other = WARNINGS[name]
+    phone.fetch(says("indiabondinfo", **warning))
+    taken_back = says("indiabondinfo", **other)
+    found = phone.fetch(taken_back, bondcentral=SourceFailed("timeout"))
+    assert has(found, warning)
+    assert history(phone) == []
+    assert has(phone.fetch(taken_back, nse=SourceFailed("timeout")), other), "NSE never gives this warning"
+
+
+def test_FEAT237_XC18_TC137_the_list_of_the_websites_that_can_warn_is_complete():
+    """A reader that fills such a fact names it as an input or as a key."""
+    found = {name: set() for name in steady.CAN_WARN}
+    for name, one in READY.items():
+        for part in ast.walk(ast.parse((FOLDER / name / "read.py").read_text(encoding="utf-8"))):
+            named = [part.arg] if isinstance(part, ast.keyword) else part.keys if isinstance(part, ast.Dict) else []
+            words = {getattr(word, "value", word) for word in named}
+            for fact in found.keys() & {word for word in words if isinstance(word, str)}:
+                found[fact].add(one.config.code)
+    assert found == steady.CAN_WARN
+    assert all(found.values())
+
+
 # (5) the cycle and the day are one pair
 
 FAILS = SourceFailed("timeout")
@@ -221,6 +277,12 @@ FAILS = SourceFailed("timeout")
         (("monthly", 19), ("annual", None), (None, 7), ("annual", None)),
         (("monthly", 19), ("atMaturity", None), ("annual", 15), ("atMaturity", None)),
         (("monthly", 19), (None, None), (None, 7), ("monthly", 19)),
+        ((None, 5), FAILS, ("monthly", None), ("monthly", 5)),
+        ((None, 5), FAILS, (None, 7), (None, 5)),
+        ((None, 5), FAILS, ("monthly", 7), ("monthly", 7)),
+        ((None, 5), (None, None), ("monthly", None), ("monthly", None)),
+        (("monthly", 19), ("atMaturity", 15), (None, None), ("atMaturity", None)),
+        ((None, None), ("atMaturity", 15), (None, 7), ("atMaturity", None)),
     ],
 )
 def test_FEAT237_XC18_TC132_a_day_comes_only_with_its_own_cycle(phone, saved, giver, other, shown):
@@ -231,7 +293,7 @@ def test_FEAT237_XC18_TC132_a_day_comes_only_with_its_own_cycle(phone, saved, gi
     first = giver if giver is FAILS else with_pair("indiabondinfo", giver)
     found = phone.fetch(with_pair("bondcentral", other), indiabondinfo=first)
     assert pair(found) == shown
-    assert ("credit_day" in found.older) == (shown == ("monthly", 19))
+    assert ("credit_day" in found.older) == (shown[1] is not None and shown[1] == saved[1])
 
 
 def test_FEAT237_XC18_TC132_a_day_that_went_with_its_cycle_never_comes_back(phone):
@@ -275,19 +337,22 @@ def warnings(facts, day):
     return facts.secured is False, bool(facts.can_end_early), rank, bool(facts.no_end_date), not matured
 
 
-def by_the_old_rule(stored, answers):
+def by_the_old_rule(facts, answers):
     """What any website says today replaces what is saved, whoever said that."""
     sent = merge(ISIN, answers)
     new = {name: getattr(sent.facts, name) for name in sent.given_by}
     if "maturity_on" in new:
         new["no_end_date"] = sent.facts.no_end_date
-    return replace(stored.facts, **new)
+    return replace(facts, **new)
 
 
 def test_FEAT237_XC18_TC133_no_order_of_answers_hides_a_warning_or_makes_a_pair_up():
+    """The old rule goes its own way from the first Fetch on, and both are read on the days between two Fetches too."""
     chance = random.Random(699)  # noqa: S311 - a fixed seed, no secret
+    dangers = 0
     for _ in range(250):
-        stored, pairs = joining.Stored(SourceFacts("stored", ISIN), {}, fetched=True), {(None, None)}
+        before = SourceFacts("stored", ISIN)
+        stored, pairs, alone = joining.Stored(before, {}, fetched=True), {(None, None)}, set()
         for step in range(12):
             noon = dt.datetime.combine(d(20), dt.time(12), INDIA) + dt.timedelta(days=4 * step)
             day, now_ms = noon.date(), int(noon.timestamp() * 1000)
@@ -295,11 +360,19 @@ def test_FEAT237_XC18_TC133_no_order_of_answers_hides_a_warning_or_makes_a_pair_
             answers = [random_answer(chance, site) for site in SITES if said[site] == "fact"]
             for one in answers:
                 pairs |= {(one.payout_cycle, one.credit_day), (one.payout_cycle, None)}
+                alone |= {one.credit_day} if one.payout_cycle is None else set()
             failed = frozenset(site for site in SITES if said[site] == "fault")
             new = joining.join(replace(stored, failed=failed), answers, day, now_ms)
-            shown, before = warnings(new.facts, day), warnings(by_the_old_rule(stored, answers), day)
-            assert all(now >= then for now, then in zip(shown, before, strict=True)), (stored, answers, failed)
+            before = by_the_old_rule(before, answers)
+            case = stored, answers, failed
+            for later in range(4):
+                on = day + dt.timedelta(days=later)
+                shown, then = warnings(new.facts, on), warnings(before, on)
+                assert all(one >= other for one, other in zip(shown, then, strict=True)), case
+                dangers += then[-1] and rating_story.in_danger(new.heard.rows, on)
             plain = joining.join(stored, answers, day, now_ms).answer
             assert (new.answer.rating, new.answer.story) == (plain.rating, plain.story)
-            assert (new.facts.payout_cycle, new.facts.credit_day) in pairs, (stored, answers, failed)
+            cycle, credit_day = new.facts.payout_cycle, new.facts.credit_day
+            assert (cycle, credit_day) in pairs or (credit_day in alone and cycle != "atMaturity"), case
             stored = joining.Stored(new.facts, new.sources, new.unrated, True, new.heard.rows, new.said_on)
+    assert dangers > 1000, "the run meets enough bonds in Danger"
