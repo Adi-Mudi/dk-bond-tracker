@@ -705,6 +705,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get riskEnded => 'Already ended';
 
   @override
+  String watchEnded(String date) {
+    return 'Ended $date';
+  }
+
+  @override
   String get riskLowered => 'Rating lowered';
 
   @override
@@ -1195,6 +1200,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get moveToPortfolio => 'Move to Portfolio';
+
+  @override
+  String moveMaximum(String amount) {
+    return 'Maximum $amount for one company. You cannot enter more.';
+  }
 
   @override
   String get browseNsdl => 'Browse NSDL Depository List';
@@ -1827,4 +1837,1820 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get refusedLocked =>
       'This bond is in your Portfolio. Its values can no longer be changed.';
+
+  @override
+  String get portfolioTabHoldings => 'Holdings';
+
+  @override
+  String portfolioTabHoldingsCount(int count) {
+    return 'Holdings $count';
+  }
+
+  @override
+  String get portfolioTabPayouts => 'Payout Details';
+
+  @override
+  String get portfolioAllHoldings => 'All Holdings';
+
+  @override
+  String get portfolioDanger => 'Danger';
+
+  @override
+  String get portfolioOnGoing => 'On-going';
+
+  @override
+  String get portfolioMaturing => 'Maturing';
+
+  @override
+  String get portfolioMatured => 'Matured';
+
+  @override
+  String get portfolioMaturingOrMatured => 'Maturing / Matured';
+
+  @override
+  String portfolioChip(String name, int count) {
+    return '$name $count';
+  }
+
+  @override
+  String portfolioShowing(int shown, int all) {
+    return 'Showing $shown of $all';
+  }
+
+  @override
+  String get portfolioFilter => 'Filter';
+
+  @override
+  String portfolioFilterOn(int count) {
+    return 'Filter, $count chosen';
+  }
+
+  @override
+  String get portfolioSearchPage => 'Search this page';
+
+  @override
+  String get portfolioSearchHint => 'Company, ISIN, broker or goal';
+
+  @override
+  String get portfolioCloseSearch => 'Close search';
+
+  @override
+  String get portfolioSort => 'Sort';
+
+  @override
+  String get portfolioSortSoon => 'Sort: coming soon';
+
+  @override
+  String get portfolioClearAll => 'Clear all';
+
+  @override
+  String portfolioTakeAway(String name) {
+    return 'Take the filter $name away';
+  }
+
+  @override
+  String get portfolioFilterHelp => 'You can choose more than one.';
+
+  @override
+  String get portfolioFilterState => 'State';
+
+  @override
+  String get portfolioFilterPayment => 'Payment';
+
+  @override
+  String get portfolioFilterPayout => 'Payout';
+
+  @override
+  String get portfolioFilterGoal => 'Goal';
+
+  @override
+  String get portfolioFilterBroker => 'Broker';
+
+  @override
+  String get portfolioToEnter => 'To enter';
+
+  @override
+  String get portfolioNothingToEnter => 'Nothing to enter';
+
+  @override
+  String get portfolioNoGoal => 'No goal';
+
+  @override
+  String get portfolioNoBroker => 'No broker';
+
+  @override
+  String portfolioShowBonds(int shown, int all) {
+    return 'Show $shown of $all bonds';
+  }
+
+  @override
+  String get portfolioNoneFound => 'No bond found';
+
+  @override
+  String portfolioNoneFoundFor(String query) {
+    return 'No bond found for “$query”';
+  }
+
+  @override
+  String get portfolioBothHide => 'Your search and your filter hide all bonds.';
+
+  @override
+  String get portfolioFilterHides => 'Your filter hides all bonds.';
+
+  @override
+  String get portfolioCheckSpelling =>
+      'Check the spelling, or search by ISIN, broker or goal.';
+
+  @override
+  String get portfolioNoneInState => 'No bond has this state now.';
+
+  @override
+  String get portfolioShowAll => 'Show all bonds';
+
+  @override
+  String get portfolioEmptyTitle => 'No holdings in your portfolio yet';
+
+  @override
+  String get portfolioEmptyText =>
+      'Add a bond to your Watchlist. After you buy it, move it to your Portfolio.';
+
+  @override
+  String get portfolioGoToWatchlist => 'Go to Watchlist';
+
+  @override
+  String get portfolioLoadFailed => 'Could not load your portfolio';
+
+  @override
+  String get portfolioLoading => 'Loading';
+
+  @override
+  String get portfolioDataSafe => 'Your data is safe on this phone.';
+
+  @override
+  String get portfolioSyncFailed => 'Could not sync';
+
+  @override
+  String portfolioSyncFailedHelp(String day) {
+    return 'The source did not answer. You see the last known facts from $day.';
+  }
+
+  @override
+  String get portfolioSyncFailedNoDay =>
+      'The source did not answer. You see the last known facts.';
+
+  @override
+  String portfolioOpen(String company, String state) {
+    return 'Open $company, $state';
+  }
+
+  @override
+  String get portfolioCopyBoth => 'Copy company name and ISIN';
+
+  @override
+  String get portfolioCopyIsin => 'Copy ISIN';
+
+  @override
+  String get portfolioBothCopied => 'Company name and ISIN copied';
+
+  @override
+  String get portfolioIsinCopied => 'ISIN copied';
+
+  @override
+  String get portfolioCopyFailed => 'Could not copy. Please try again.';
+
+  @override
+  String get portfolioSecuredNcd => 'Secured NCD';
+
+  @override
+  String get portfolioSecuredBond => 'Secured bond';
+
+  @override
+  String get portfolioUnsecuredNcd => 'Unsecured NCD';
+
+  @override
+  String get portfolioUnsecuredBond => 'Unsecured bond';
+
+  @override
+  String get portfolioNcd => 'NCD';
+
+  @override
+  String get portfolioBond => 'bond';
+
+  @override
+  String get portfolioMissedPayout => 'Missed payout';
+
+  @override
+  String get portfolioRatingLowered => 'Rating lowered';
+
+  @override
+  String get portfolioInvestedLabel => 'INVESTED';
+
+  @override
+  String get portfolioMissedLabel => 'MISSED PAYOUT';
+
+  @override
+  String get portfolioNextLabel => 'NEXT PAYOUT';
+
+  @override
+  String get portfolioLastLabel => 'LAST PAYOUT';
+
+  @override
+  String get portfolioNotKnown => '—';
+
+  @override
+  String portfolioAgencyRating(String agency, String rating) {
+    return '$agency $rating';
+  }
+
+  @override
+  String get portfolioMatrix => 'Cashflow Matrix';
+
+  @override
+  String portfolioBonds(int count, String shown) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$shown bonds',
+      one: '1 bond',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get portfolioYear => 'Year';
+
+  @override
+  String portfolioCalendarYear(String year) {
+    return 'CY $year';
+  }
+
+  @override
+  String get portfolioMatrixHelp =>
+      'Amounts under Due and Scheduled are expected, after TDS. Tap one to enter what you got.';
+
+  @override
+  String get portfolioDimHelp => 'Dim: you did not own the bond in this month.';
+
+  @override
+  String get portfolioIssuerColumn => 'Issuer / ISIN';
+
+  @override
+  String get portfolioTotalInflow => 'TOTAL INFLOW';
+
+  @override
+  String portfolioTdsOf(String amount) {
+    return 'TDS $amount';
+  }
+
+  @override
+  String portfolioDueOf(String amount) {
+    return '+ $amount due';
+  }
+
+  @override
+  String portfolioCellDue(String day) {
+    return 'Due $day';
+  }
+
+  @override
+  String portfolioCellScheduled(String day) {
+    return 'Scheduled $day';
+  }
+
+  @override
+  String portfolioCellPaid(String amount) {
+    return '✓ $amount';
+  }
+
+  @override
+  String portfolioCellBought(String day) {
+    return 'Bought $day';
+  }
+
+  @override
+  String portfolioCellBoughtTwoLines(String day) {
+    return 'Bought\n$day';
+  }
+
+  @override
+  String get portfolioNoPayout => 'No payout';
+
+  @override
+  String get portfolioNotForMe => 'Not for me';
+
+  @override
+  String portfolioCellOf(String company, String month) {
+    return '$company, $month';
+  }
+
+  @override
+  String portfolioCellNotOwned(String company, String month) {
+    return '$company, $month: not your bond';
+  }
+
+  @override
+  String get portfolioSyncBond => 'Sync this bond';
+
+  @override
+  String get portfolioSynced => 'Synced. Nothing changed.';
+
+  @override
+  String get portfolioSyncedChanged =>
+      'Synced. The facts of this bond changed.';
+
+  @override
+  String get portfolioGoalBack => 'Goal';
+
+  @override
+  String get portfolioGoalLabel => 'GOAL';
+
+  @override
+  String portfolioSavedSoFar(String amount) {
+    return 'Saved so far $amount';
+  }
+
+  @override
+  String get portfolioAttachGoal => 'Attach to goal…';
+
+  @override
+  String get portfolioLinkOnce => 'Once linked, the goal cannot be changed.';
+
+  @override
+  String get portfolioNoOpenGoal =>
+      'No open goal. Create one first, then link it here.';
+
+  @override
+  String get portfolioGoToGoals => 'Go to Goals';
+
+  @override
+  String portfolioGoalMonths(String name, String from, String to) {
+    return '$name · $from to $to';
+  }
+
+  @override
+  String portfolioLinkAsk(String company, String goal) {
+    return 'Link $company to $goal?';
+  }
+
+  @override
+  String get portfolioLinkYes => 'Link to goal';
+
+  @override
+  String get portfolioLinking => 'Linking…';
+
+  @override
+  String get portfolioLinked => 'Linked to goal';
+
+  @override
+  String get portfolioLinkFailed => 'Could not link the goal';
+
+  @override
+  String get portfolioNothingChanged => 'Nothing was changed.';
+
+  @override
+  String get portfolioNoChangeLater => 'It cannot be changed later.';
+
+  @override
+  String get portfolioGoalArchived => 'Archived';
+
+  @override
+  String get portfolioGoalCompleted => 'Completed';
+
+  @override
+  String get portfolioGoalBehind => 'Behind';
+
+  @override
+  String get portfolioGoalDueSoon => 'Due Soon';
+
+  @override
+  String get portfolioGoalOnTrack => 'On Track';
+
+  @override
+  String get portfolioReturnsLabel => 'RETURNS OVERVIEW';
+
+  @override
+  String portfolioXirr(String percent) {
+    return 'XIRR $percent';
+  }
+
+  @override
+  String get portfolioInvested => 'Invested';
+
+  @override
+  String get portfolioReceived => 'Received';
+
+  @override
+  String portfolioReturned(String percent) {
+    return '$percent% returned';
+  }
+
+  @override
+  String portfolioStillToGet(String amount) {
+    return 'Still to get back: $amount';
+  }
+
+  @override
+  String get portfolioXirrHelp =>
+      'XIRR is your return per year, from all your amounts and their dates.';
+
+  @override
+  String get portfolioRatingLabel => 'RATING';
+
+  @override
+  String get portfolioNotLowered => 'Not lowered';
+
+  @override
+  String get portfolioRatingNow => 'Rating now';
+
+  @override
+  String get portfolioSincePurchase => 'Since your purchase';
+
+  @override
+  String portfolioLoweredBy(String agency) {
+    return '$agency lowered it';
+  }
+
+  @override
+  String portfolioFallFromToIn(String from, String to, String month) {
+    return '$from to $to in $month';
+  }
+
+  @override
+  String portfolioFallFromTo(String from, String to) {
+    return '$from to $to';
+  }
+
+  @override
+  String portfolioFallToIn(String to, String month) {
+    return 'to $to in $month';
+  }
+
+  @override
+  String portfolioFallTo(String to) {
+    return 'to $to';
+  }
+
+  @override
+  String get portfolioOtherAgencies => 'Other agencies';
+
+  @override
+  String get portfolioNoOtherRating => 'No other rating';
+
+  @override
+  String get portfolioLowerRisk =>
+      'A lower rating means more risk for your money.';
+
+  @override
+  String get portfolioRatingGood =>
+      'The rating is as good as on the day you bought, or better.';
+
+  @override
+  String get portfolioAgenciesDiffer =>
+      'Agencies differ: the lowest rating counts.';
+
+  @override
+  String get portfolioInterestLabel => 'INTEREST YOU WILL GET';
+
+  @override
+  String get portfolioEachPayout => 'Each payout';
+
+  @override
+  String get portfolioBeforeTds => 'Interest before TDS';
+
+  @override
+  String get portfolioTdsRow => 'TDS (10% of the interest)';
+
+  @override
+  String portfolioMinus(String amount) {
+    return '− $amount';
+  }
+
+  @override
+  String get portfolioAfterTds => 'Interest after TDS';
+
+  @override
+  String get portfolioPrincipalRow => 'Principal';
+
+  @override
+  String get portfolioYouGet => 'You get, interest and principal';
+
+  @override
+  String get portfolioNext12 => 'Next 12 months';
+
+  @override
+  String get portfolioNumberOfPayouts => 'Number of payouts';
+
+  @override
+  String get portfolioAllTogether => 'Interest after TDS, all together';
+
+  @override
+  String portfolioOnlyInterest(String amount, String day) {
+    return 'This is only interest. Your principal of $amount comes back on $day.';
+  }
+
+  @override
+  String portfolioOnlyInterestNoEnd(String amount) {
+    return 'This is only interest. This bond has no end date, so your principal of $amount has no fixed day.';
+  }
+
+  @override
+  String get portfolioPurchaseLabel => 'YOUR PURCHASE';
+
+  @override
+  String get portfolioQuantity => 'Purchased Quantity';
+
+  @override
+  String get portfolioInvestedAmount => 'Invested Amount';
+
+  @override
+  String get portfolioPurchaseDate => 'Purchase Date';
+
+  @override
+  String get portfolioBrokerRef => 'Demat / Broker Ref';
+
+  @override
+  String get portfolioWatchBroker => 'Broker in the Watchlist';
+
+  @override
+  String get portfolioFactsLabel => 'INSTRUMENT FACTS';
+
+  @override
+  String get portfolioListed => 'Listed';
+
+  @override
+  String get portfolioOnExchanges => 'NSE / BSE';
+
+  @override
+  String portfolioDaySt(int day) {
+    return '${day}st';
+  }
+
+  @override
+  String portfolioDayNd(int day) {
+    return '${day}nd';
+  }
+
+  @override
+  String portfolioDayRd(int day) {
+    return '${day}rd';
+  }
+
+  @override
+  String portfolioDayTh(int day) {
+    return '${day}th';
+  }
+
+  @override
+  String get portfolioNoEndDate => 'No end date';
+
+  @override
+  String get portfolioMonthsLeft => 'Months left';
+
+  @override
+  String portfolioMonths(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count months',
+      one: '1 month',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String portfolioDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count days',
+      one: '1 day',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get portfolioPayoutsReceived => 'Payouts received';
+
+  @override
+  String portfolioCountOf(int count, int all) {
+    return '$count of $all';
+  }
+
+  @override
+  String get portfolioPayoutsDue => 'Payouts due';
+
+  @override
+  String portfolioOneDue(String day) {
+    return '1 · $day';
+  }
+
+  @override
+  String portfolioManyDue(int count, String day) {
+    return '$count since $day';
+  }
+
+  @override
+  String get portfolioPending => 'Pending payouts';
+
+  @override
+  String get portfolioPaymentsLabel => 'PAYMENTS';
+
+  @override
+  String get portfolioPaymentsHelp =>
+      'Scheduled first, then the latest payment, then the older ones. Tap a line to open the payment. Amounts under Scheduled are expected, after TDS.';
+
+  @override
+  String get portfolioScheduled => 'Scheduled';
+
+  @override
+  String get portfolioDue => 'Due';
+
+  @override
+  String get portfolioLatest => 'Latest';
+
+  @override
+  String portfolioPaid(String amount) {
+    return 'Paid $amount';
+  }
+
+  @override
+  String get portfolioEnterPayment => 'Enter payment';
+
+  @override
+  String get portfolioNothingPlanned =>
+      'No payout is planned for this bond. Tap \"Sync this bond\" to look again.';
+
+  @override
+  String portfolioShowOlder(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Show $count older payments',
+      one: 'Show 1 older payment',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get portfolioCellSelected => 'Cell selected:';
+
+  @override
+  String get portfolioPaymentOpened => 'Payment:';
+
+  @override
+  String portfolioCompanyMonth(String company, String month) {
+    return '$company · $month';
+  }
+
+  @override
+  String portfolioPaymentTitle(String month) {
+    return 'Payment · $month';
+  }
+
+  @override
+  String portfolioEditTitle(String month) {
+    return 'Edit Payment · $month';
+  }
+
+  @override
+  String portfolioExpectedTitle(String month) {
+    return 'Expected payout · $month';
+  }
+
+  @override
+  String portfolioNoPayoutIn(String month) {
+    return 'No payout in $month';
+  }
+
+  @override
+  String get portfolioPaymentFailed => 'Could not load this payment';
+
+  @override
+  String get portfolioSavedNoChange => 'Saved. It cannot be changed.';
+
+  @override
+  String get portfolioPaymentNoChange =>
+      'Saved. A saved payment cannot be changed.';
+
+  @override
+  String portfolioSellerGotIt(String bought, String day) {
+    return 'You bought this bond on $bought. The payout of $day went to the seller. It counts as ₹ 0, and the bond is not in Danger because of it.';
+  }
+
+  @override
+  String get portfolioAmountReceived => 'Amount received';
+
+  @override
+  String get portfolioPaymentType => 'Payment type';
+
+  @override
+  String get portfolioTds => 'TDS';
+
+  @override
+  String get portfolioTotalBeforeTds => 'Total before TDS';
+
+  @override
+  String get portfolioCreditDate => 'Credit Date';
+
+  @override
+  String get portfolioRemarks => 'Remarks';
+
+  @override
+  String get portfolioNote => 'Note';
+
+  @override
+  String get portfolioExitDate => 'Exit Date';
+
+  @override
+  String get portfolioProceeds => 'Liquidation Proceeds';
+
+  @override
+  String get portfolioExitReason => 'Exit reason';
+
+  @override
+  String get portfolioExitRemark => 'Exit Remark';
+
+  @override
+  String get portfolioCorrect => 'Correct a payment';
+
+  @override
+  String get portfolioCorrectHelp => 'The old value stays in the history';
+
+  @override
+  String get portfolioPaysMonthly => 'This bond pays every month.';
+
+  @override
+  String get portfolioPaysQuarterly => 'This bond pays every 3 months.';
+
+  @override
+  String get portfolioPaysHalfYearly => 'This bond pays every 6 months.';
+
+  @override
+  String get portfolioPaysAnnual => 'This bond pays once a year.';
+
+  @override
+  String get portfolioPaysAtEnd => 'This bond pays only at the end.';
+
+  @override
+  String get portfolioNextAfter => 'NEXT PAYOUT AFTER THIS MONTH';
+
+  @override
+  String get portfolioAfterTdsNote => 'After TDS.';
+
+  @override
+  String get portfolioNoLater => 'No later payout.';
+
+  @override
+  String portfolioEnterOf(String month) {
+    return 'Enter the payment of $month';
+  }
+
+  @override
+  String get portfolioEndedEarly => 'The bond ended early';
+
+  @override
+  String portfolioCycleScheduled(int number, String day) {
+    return 'Cycle $number · Scheduled $day';
+  }
+
+  @override
+  String portfolioCycleAmounts(int number, String gross, String net) {
+    return 'Cycle $number · Scheduled Gross $gross · Expected Net $net';
+  }
+
+  @override
+  String get portfolioEarlyHintTitle => 'No money this month?';
+
+  @override
+  String get portfolioEarlyHint =>
+      'It may have come early. Check last month in your bank, and enter that day as Credit Date.';
+
+  @override
+  String portfolioPrincipalOf(String amount) {
+    return '$amount principal';
+  }
+
+  @override
+  String get portfolioFewRupees =>
+      'The bank can pay a few rupees more or less.';
+
+  @override
+  String get portfolioAlreadyGot => 'I already got this payment';
+
+  @override
+  String get portfolioExitBand => 'EARLY EXIT';
+
+  @override
+  String get portfolioPaymentBand => 'PAYMENT';
+
+  @override
+  String get portfolioNoteBand => 'NOTE';
+
+  @override
+  String get portfolioAmountInBank => 'Amount you see in bank';
+
+  @override
+  String get portfolioAmountHint => 'e.g. 720';
+
+  @override
+  String get portfolioProceedsHint => 'e.g. 98,500';
+
+  @override
+  String get portfolioDayHint => 'Choose, e.g. 15 Dec 2026';
+
+  @override
+  String get portfolioExitRemarkHint => 'Why did the bond end early?';
+
+  @override
+  String portfolioSuggestNet(String amount) {
+    return 'After TDS $amount';
+  }
+
+  @override
+  String portfolioSuggestGross(String amount) {
+    return 'Without TDS $amount';
+  }
+
+  @override
+  String get portfolioSuggestHelp =>
+      'Tap a suggestion, or type the amount of your bank statement.';
+
+  @override
+  String get portfolioFirstSmaller =>
+      'This is the first payout after your purchase. It can be smaller than expected.';
+
+  @override
+  String get portfolioTdsHelp => '10% of the interest, or none';
+
+  @override
+  String get portfolioTdsOn => '10%';
+
+  @override
+  String get portfolioTdsOff => '0%';
+
+  @override
+  String get portfolioTypeGross => 'Gross interest';
+
+  @override
+  String get portfolioTypeBoth => 'Interest + Principal';
+
+  @override
+  String get portfolioTypePrincipal => 'Principal only';
+
+  @override
+  String get portfolioTypeMaturity => 'Maturity redemption';
+
+  @override
+  String get portfolioTypeExit => 'Early exit';
+
+  @override
+  String portfolioTypeAmount(String type, String amount) {
+    return '$type  $amount';
+  }
+
+  @override
+  String get portfolioYourChoice => 'Your choice';
+
+  @override
+  String get portfolioMatched => 'Matched from amount';
+
+  @override
+  String get portfolioNoMatch => 'No match, please choose';
+
+  @override
+  String get portfolioEnterFirst => 'Enter the amount first.';
+
+  @override
+  String get portfolioEnterNumber =>
+      'Enter the amount in numbers, more than 0.';
+
+  @override
+  String get portfolioNoPrincipalIn =>
+      'There is no principal in this amount, only the interest. Choose \"Interest after TDS\" or \"Gross interest\".';
+
+  @override
+  String portfolioTooHigh(String amount) {
+    return 'This is more than the principal of this bond, $amount. Check the amount or choose another payment type.';
+  }
+
+  @override
+  String portfolioBelowPrincipal(String amount) {
+    return 'This amount is smaller than the principal $amount. Did the bank pay only a part? Choose \"Interest + Principal\".';
+  }
+
+  @override
+  String portfolioBelowInterest(String amount) {
+    return 'This amount is smaller than the interest $amount. Check the amount or choose another payment type.';
+  }
+
+  @override
+  String get portfolioBreakdown => 'BREAKDOWN';
+
+  @override
+  String get portfolioNotPlanned => 'Principal was not planned';
+
+  @override
+  String get portfolioReconciled => 'Reconciled';
+
+  @override
+  String portfolioMorePlanned(String amount) {
+    return '$amount more than planned';
+  }
+
+  @override
+  String portfolioLessPlanned(String amount) {
+    return '$amount less than planned';
+  }
+
+  @override
+  String get portfolioPartInterest => 'Interest';
+
+  @override
+  String get portfolioPartTds => 'TDS (10%)';
+
+  @override
+  String get portfolioPartTotal => 'Total';
+
+  @override
+  String get portfolioTdsOnly =>
+      'TDS applies to interest only, never on principal.';
+
+  @override
+  String portfolioInterestMore(String amount) {
+    return 'Interest: $amount more than planned.';
+  }
+
+  @override
+  String portfolioInterestLess(String amount) {
+    return 'Interest: $amount less than planned.';
+  }
+
+  @override
+  String portfolioPaysBackOn(String day) {
+    return 'This bond pays its principal back on $day. Did it end early? Then choose \"Early exit\".';
+  }
+
+  @override
+  String get portfolioPaysBackNoDay =>
+      'This bond pays its principal back on no fixed day. Did it end early? Then choose \"Early exit\".';
+
+  @override
+  String portfolioScheduledOn(String day) {
+    return 'Scheduled $day';
+  }
+
+  @override
+  String portfolioOnTheDay(String day) {
+    return 'Scheduled $day · on the day';
+  }
+
+  @override
+  String portfolioDaysLate(int count, String day) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Scheduled $day · $count days late',
+      one: 'Scheduled $day · 1 day late',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String portfolioDaysEarly(int count, String day) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Scheduled $day · $count days early',
+      one: 'Scheduled $day · 1 day early',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get portfolioOnTime => 'On time';
+
+  @override
+  String get portfolioLateHoliday => 'Late — bank holiday';
+
+  @override
+  String get portfolioLateOther => 'Late — other';
+
+  @override
+  String get portfolioTdsAdjusted => 'TDS adjusted';
+
+  @override
+  String get portfolioOther => 'Other';
+
+  @override
+  String get portfolioMarketSale => 'Secondary Market Sale';
+
+  @override
+  String get portfolioIssuerCall => 'Issuer Call Option';
+
+  @override
+  String get portfolioPutExercised => 'Put Exercised';
+
+  @override
+  String portfolioChosen(String name) {
+    return '✓ $name';
+  }
+
+  @override
+  String get portfolioExitHelp =>
+      'After this the bond is finished. Later planned payouts go away. The company is free for a new bond.';
+
+  @override
+  String portfolioLength(int count, int max) {
+    return '$count/$max';
+  }
+
+  @override
+  String portfolioNeededAndWrong(int count, int wrong) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count details still needed, $wrong to correct',
+      one: '1 detail still needed, $wrong to correct',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get portfolioCheckMarked => 'Please check the marked fields';
+
+  @override
+  String portfolioNotNumber(String name) {
+    return '$name: use only numbers and a point, for example 2,00,000.';
+  }
+
+  @override
+  String portfolioNotAboveZero(String name) {
+    return '$name: enter more than 0.';
+  }
+
+  @override
+  String portfolioTwoDecimals(String name) {
+    return '$name: use at most 2 decimals, for example 1,500.50.';
+  }
+
+  @override
+  String portfolioTooLarge(String name) {
+    return '$name: too large. Check it.';
+  }
+
+  @override
+  String get portfolioAmount => 'Amount';
+
+  @override
+  String portfolioInFuture(String name) {
+    return '$name: this day is in the future.';
+  }
+
+  @override
+  String portfolioBeforePurchase(String name, String day) {
+    return '$name: enter $day, the day of your purchase, or a later day.';
+  }
+
+  @override
+  String portfolioBeforeSaved(String name) {
+    return '$name: a later payment is saved already. Choose a later day.';
+  }
+
+  @override
+  String get portfolioOnlyMaturity =>
+      'The full principal came with the last payout. Choose \"Maturity redemption\".';
+
+  @override
+  String portfolioDoesNotFit(String name) {
+    return '$name: this value does not fit. Check it.';
+  }
+
+  @override
+  String get portfolioSavePayment => 'Save payment';
+
+  @override
+  String get portfolioSaving => 'Saving…';
+
+  @override
+  String portfolioSaveAsk(String amount, String month) {
+    return 'Save $amount for $month?';
+  }
+
+  @override
+  String get portfolioPaymentSaved => 'Payment saved';
+
+  @override
+  String get portfolioSaveFailed => 'Could not save the payment';
+
+  @override
+  String get portfolioSaveFailedHelp =>
+      'Your typed values are still here. Nothing was cleared.';
+
+  @override
+  String get portfolioNothingInBank => 'Nothing in your bank?';
+
+  @override
+  String portfolioSellerCanGet(String day) {
+    return 'You bought on $day. Just before a payout, the seller can still get it.';
+  }
+
+  @override
+  String get portfolioNotForMeButton => 'Not for me, the seller got it';
+
+  @override
+  String portfolioNotForMeAsk(String month) {
+    return 'Not for me: payout of $month?';
+  }
+
+  @override
+  String get portfolioNotForMeHelp =>
+      'The seller got this payout. It counts as ₹ 0 for you.';
+
+  @override
+  String get portfolioNotForMeYes => 'Save as Not for me';
+
+  @override
+  String get portfolioNotForMeSaved => 'Saved: Not for me';
+
+  @override
+  String get goalTabList => 'GOALS';
+
+  @override
+  String goalTabListCount(int count) {
+    return 'GOALS ($count)';
+  }
+
+  @override
+  String get goalTabForm => 'FORM';
+
+  @override
+  String goalTabFormCount(int count) {
+    return 'FORM ($count)';
+  }
+
+  @override
+  String get goalBehind => 'Behind';
+
+  @override
+  String get goalDueSoon => 'Due Soon';
+
+  @override
+  String get goalOnTrack => 'On Track';
+
+  @override
+  String get goalCompleted => 'Completed';
+
+  @override
+  String get goalArchivedState => 'Archived';
+
+  @override
+  String goalMonths(String from, String to) {
+    return '$from to $to';
+  }
+
+  @override
+  String goalMonthsLeft(String months, String left) {
+    return '$months · $left';
+  }
+
+  @override
+  String get goalSaved => 'SAVED SO FAR';
+
+  @override
+  String goalMissedCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count months missed',
+      one: '1 month missed',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String goalMet(int done, int all) {
+    return '$done/$all months ✓';
+  }
+
+  @override
+  String goalMonthly(String amount) {
+    return '$amount a month';
+  }
+
+  @override
+  String get goalProgress => 'Progress';
+
+  @override
+  String get goalLoading => 'Loading your goals';
+
+  @override
+  String get goalListFailed => 'Could not load your goals';
+
+  @override
+  String get goalListFailedHelp => 'Your goals are safe on this phone.';
+
+  @override
+  String get goalEmptyMonths => 'MONTHS';
+
+  @override
+  String get goalEmptyMonthsValue => '0/12';
+
+  @override
+  String get goalEmptySaved => 'SAVED';
+
+  @override
+  String get goalEmptyOnTrack => 'ON TRACK';
+
+  @override
+  String get goalEmptyTitle => 'No goals yet';
+
+  @override
+  String get goalEmptyText =>
+      'Set a savings or investment goal and track it with linked bond payouts.';
+
+  @override
+  String get goalCreateFirst => '+ Create first goal';
+
+  @override
+  String get goalNew => 'New Goal';
+
+  @override
+  String get goalEdit => 'Edit goal';
+
+  @override
+  String get goalFormBand => 'YOUR GOAL';
+
+  @override
+  String get goalName => 'Goal name';
+
+  @override
+  String get goalNameHint => 'e.g. Emergency Fund';
+
+  @override
+  String goalNameCut(int most) {
+    return 'Too long. Only $most characters fit, the rest was cut. Please check the end.';
+  }
+
+  @override
+  String goalNameCount(int count, int most) {
+    return '$count/$most';
+  }
+
+  @override
+  String get goalStart => 'Start date';
+
+  @override
+  String get goalEnd => 'End date';
+
+  @override
+  String get goalMonth => 'Month';
+
+  @override
+  String get goalYear => 'Year';
+
+  @override
+  String goalMonthOf(String box) {
+    return '$box, month';
+  }
+
+  @override
+  String goalYearOf(String box) {
+    return '$box, year';
+  }
+
+  @override
+  String get goalAmount => 'Amount monthly';
+
+  @override
+  String get goalAmountHint => 'e.g. 10,000';
+
+  @override
+  String get goalAmountShort => 'Amount';
+
+  @override
+  String get goalTotalMonths => 'Total months';
+
+  @override
+  String goalTotalMonthsValue(int count, String months) {
+    return '$count ($months)';
+  }
+
+  @override
+  String get goalTarget => 'Target amount';
+
+  @override
+  String goalTargetValue(String amount) {
+    return '$amount (Amount × months)';
+  }
+
+  @override
+  String get goalAutomatic =>
+      'Both calculated automatically. Nothing else to fill.';
+
+  @override
+  String get goalEndBeforeStart =>
+      'End date: choose a month after the start date.';
+
+  @override
+  String goalNeededAndWrong(String needed, int wrong) {
+    return '$needed, $wrong to correct';
+  }
+
+  @override
+  String get goalCheckFields => 'Please check the marked fields';
+
+  @override
+  String get goalSame =>
+      'You already have this goal, with the same name and dates.';
+
+  @override
+  String get goalSameHelp => 'Change the name or a date.';
+
+  @override
+  String get goalNotSaved => 'Could not save the goal';
+
+  @override
+  String get goalNotSavedHelp =>
+      'Your typed values are still here. Nothing was cleared.';
+
+  @override
+  String get goalSave => 'Save goal';
+
+  @override
+  String get goalSaveChanges => 'Save changes';
+
+  @override
+  String get goalSaving => 'Saving…';
+
+  @override
+  String get goalWasSaved => 'Goal saved';
+
+  @override
+  String get goalWasChanged => 'Goal changed';
+
+  @override
+  String get goalSavedForMove => 'Goal saved and chosen for your move';
+
+  @override
+  String get goalMoveWaits => 'Your move is waiting';
+
+  @override
+  String get goalBackToMove => '← Back to Move to Portfolio';
+
+  @override
+  String get goalTitle => 'Goal';
+
+  @override
+  String get goalFailed => 'Could not load this goal';
+
+  @override
+  String get goalFailedHelp => 'Your data is safe on this phone.';
+
+  @override
+  String get goalMore => 'More for this goal';
+
+  @override
+  String get goalArchive => 'Archive goal';
+
+  @override
+  String get goalArchived => 'Goal archived';
+
+  @override
+  String get goalBack => 'Goal is back';
+
+  @override
+  String get goalNotArchived => 'Could not archive the goal. Please try again.';
+
+  @override
+  String get goalNotBack => 'Could not bring the goal back. Please try again.';
+
+  @override
+  String goalEarlierMissed(int count, String months) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count earlier months',
+      one: '1 earlier month',
+    );
+    return '$_temp0, then $months';
+  }
+
+  @override
+  String goalStartsIn(String month) {
+    return 'starts in $month';
+  }
+
+  @override
+  String goalMonthsDone(int done, int all) {
+    return '$done of $all months completed';
+  }
+
+  @override
+  String get goalTable => 'Month by month';
+
+  @override
+  String goalLegend(
+    String invested,
+    String returns,
+    String less,
+    String toGo,
+    String done,
+  ) {
+    return '$invested and $returns count together. $less: the month is over and below the target. $toGo: this month is still open. $done: the month reached its target.';
+  }
+
+  @override
+  String get goalInvested => 'Invested';
+
+  @override
+  String get goalReturns => 'Returns';
+
+  @override
+  String get goalLess => 'less';
+
+  @override
+  String get goalToGo => 'to go';
+
+  @override
+  String get goalTargetHead => 'Target';
+
+  @override
+  String get goalRunning => 'Running Total';
+
+  @override
+  String get goalNothing => '—';
+
+  @override
+  String goalPlus(String amount) {
+    return '+ $amount';
+  }
+
+  @override
+  String goalBefore(String month) {
+    return 'Before $month';
+  }
+
+  @override
+  String goalAfter(String month) {
+    return 'After $month';
+  }
+
+  @override
+  String goalMoreMonths(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count more months',
+      one: '1 more month',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String goalSum(int count, int done) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count months',
+      one: '1 month',
+    );
+    return '$_temp0 · $done completed';
+  }
+
+  @override
+  String get goalBonds => 'Linked Bonds';
+
+  @override
+  String get goalInterest => 'interest received';
+
+  @override
+  String goalOpenBond(String company) {
+    return 'Open $company';
+  }
+
+  @override
+  String get goalNoBonds => 'No bonds linked to this goal';
+
+  @override
+  String get goalNoBondsHelp =>
+      'Link bonds from your portfolio so their payouts count toward this goal.';
+
+  @override
+  String get goalLinkBond => 'Link a bond';
+
+  @override
+  String get goalSyncFailed => 'Could not sync';
+
+  @override
+  String goalSyncFailedHelp(String day) {
+    return 'The source did not answer. You see the last known facts from $day.';
+  }
+
+  @override
+  String get goalSyncFailedFirst => 'The source did not answer.';
+
+  @override
+  String moveYieldAndBroker(String yield, String broker) {
+    return '$yield% · Broker: $broker';
+  }
+
+  @override
+  String moveBrokerOnly(String broker) {
+    return 'Broker: $broker';
+  }
+
+  @override
+  String get moveQuantityHint => 'e.g. 100';
+
+  @override
+  String get moveAmountHint => 'e.g. 1,00,000';
+
+  @override
+  String moveMaximumBeside(String amount) {
+    return 'Maximum $amount';
+  }
+
+  @override
+  String get moveBrokerHint => 'e.g. Zerodha-Kite';
+
+  @override
+  String moveBrokerOffer(String broker) {
+    return 'From your Watchlist: $broker';
+  }
+
+  @override
+  String moveBondEnded(String day) {
+    return 'Purchase Date: the bond ended on $day.';
+  }
+
+  @override
+  String get moveDayBand => 'INTEREST CREDIT DAY';
+
+  @override
+  String get moveDay => 'Day of the month';
+
+  @override
+  String get moveDayFromWebsites =>
+      'From the bond websites. Tap the pencil if your broker tells another day.';
+
+  @override
+  String get moveDayUnknown =>
+      'No website tells this day. Tap the pencil to enter it.';
+
+  @override
+  String get moveDayBox => 'Day of the month, 1 to 31';
+
+  @override
+  String get moveDayHint => 'e.g. 15';
+
+  @override
+  String moveDayWebsite(String day) {
+    return 'Website: $day';
+  }
+
+  @override
+  String get moveDayNotKnown => 'Website: not known';
+
+  @override
+  String get moveDayLeaveEmpty => 'Leave it empty';
+
+  @override
+  String get moveGoalBand => 'LINK TO GOAL';
+
+  @override
+  String get moveUpdateGoals => 'Update goals →';
+
+  @override
+  String moveGoalClosed(String name) {
+    return '$name is finished or archived. Choose another goal, or leave it empty.';
+  }
+
+  @override
+  String get moveGoalHelp =>
+      'If your goal already exists, pick it here. Need a new or changed goal? Tap Update goals. What you typed here stays, and you come back here.';
+
+  @override
+  String moveGoalLinked(String goal) {
+    return 'It will be linked to your goal $goal.';
+  }
+
+  @override
+  String moveAsk(String company) {
+    return 'Move $company to Portfolio?';
+  }
+
+  @override
+  String get moveBusy => 'Moving…';
+
+  @override
+  String get moveDone => 'Moved to Portfolio';
+
+  @override
+  String get moveFailed => 'Could not move the bond';
+
+  @override
+  String movePayoutsBar(String company) {
+    return 'Move to Portfolio: $company';
+  }
+
+  @override
+  String get movePayoutsTitle => 'Did you get these payouts?';
+
+  @override
+  String movePayoutsSince(int count, String day) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'You bought this bond on $day. Since then it should have paid $count times. The amounts are expected, after TDS.',
+      one:
+          'You bought this bond on $day. Since then it should have paid 1 time. The amounts are expected, after TDS.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get movePayoutsCompare =>
+      'Compare them with your bank statement. Change an amount that is different. Take the tick away if you did not get it.';
+
+  @override
+  String get moveTicksAway => 'Take all ticks away';
+
+  @override
+  String get moveTickAll => 'Tick all';
+
+  @override
+  String moveReceivedOn(String day) {
+    return 'Received on $day';
+  }
+
+  @override
+  String moveAmountOf(String day) {
+    return 'Amount of $day';
+  }
+
+  @override
+  String get moveAsExpected => 'As expected';
+
+  @override
+  String get moveAsExpectedFirst =>
+      'As expected. The first one can be smaller.';
+
+  @override
+  String moveMoreExpected(String amount) {
+    return '$amount more than expected';
+  }
+
+  @override
+  String moveLessExpected(String amount) {
+    return '$amount less than expected';
+  }
+
+  @override
+  String get moveStaysDue => 'Stays Due';
+
+  @override
+  String get moveEnterAmount => 'Enter the amount, or take the tick away.';
+
+  @override
+  String get moveCheckAmount => 'Check this amount.';
+
+  @override
+  String moveReceivedCount(int count, int all) {
+    return '$count of $all received';
+  }
+
+  @override
+  String moveWithPayouts(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Move with $count payouts',
+      one: 'Move with 1 payout',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get moveWithoutPayouts => 'Move, add payouts later';
+
+  @override
+  String get settingsPrivacy => 'Privacy and Display';
+
+  @override
+  String get lockRow => 'Biometric authentication';
+
+  @override
+  String get lockRowHelp => 'Fingerprint, face or phone PIN.';
+
+  @override
+  String lockPausedUntil(String time) {
+    return 'Paused until $time';
+  }
+
+  @override
+  String get lockResume => 'Resume now';
+
+  @override
+  String get lockOffNote =>
+      'App lock is off. Anyone who holds your unlocked phone can open the app and see your bonds and amounts.';
+
+  @override
+  String get lockOffQuestion => 'Turn off the app lock?';
+
+  @override
+  String get lockPause => 'Pause';
+
+  @override
+  String get lockPauseHelp =>
+      'For some hours, at most 24. Comes back by itself.';
+
+  @override
+  String get lockOff => 'Turn off';
+
+  @override
+  String get lockOffHelp => 'Stays off until you turn it on yourself.';
+
+  @override
+  String get lockPauseTitle => 'Pause the app lock';
+
+  @override
+  String get lockPauseHow => 'How long? Then it comes back by itself.';
+
+  @override
+  String lockHours(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count hours',
+      one: '1 hour',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get lockCustom => 'Custom';
+
+  @override
+  String get lockHoursField => 'Hours';
+
+  @override
+  String get lockMinutesField => 'Minutes';
+
+  @override
+  String get lockHoursUnit => 'hours';
+
+  @override
+  String get lockMinutesUnit => 'min';
+
+  @override
+  String get lockLongest => 'At most 24 hours';
+
+  @override
+  String lockPauseUntil(String time) {
+    return 'Pause until $time';
+  }
+
+  @override
+  String get lockOffFirst =>
+      'The app will open without fingerprint or PIN, also after a restart.';
+
+  @override
+  String get lockOffSecond =>
+      'Anyone who holds your unlocked phone can see your bonds and amounts.';
+
+  @override
+  String get lockOffThird =>
+      'It does not come back by itself. You can turn it on here at any time.';
+
+  @override
+  String get lockKeep => 'Keep the lock';
+
+  @override
+  String get lockAskPause => 'Confirm to pause the app lock';
+
+  @override
+  String get lockAskOff => 'Confirm to turn the app lock off';
+
+  @override
+  String get lockAskOn => 'Confirm to turn the app lock on';
+
+  @override
+  String get lockIsPaused => 'App lock is paused';
+
+  @override
+  String get lockIsOff => 'App lock is off';
+
+  @override
+  String get lockIsOn => 'App lock is on';
+
+  @override
+  String get lockNoScreenLock => 'Set a screen lock on your phone first';
+
+  @override
+  String get lockNotChanged =>
+      'Could not change the app lock. Please try again.';
+
+  @override
+  String get lockNotRead => 'Could not load the setting';
 }

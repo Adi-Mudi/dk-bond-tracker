@@ -21,6 +21,7 @@ class AppFrame extends StatelessWidget {
     required this.child,
     this.onSync,
     this.onAdd,
+    this.addName,
     super.key,
   });
 
@@ -36,6 +37,9 @@ class AppFrame extends StatelessWidget {
 
   /// Null on pages without the round button (WL-A5).
   final VoidCallback? onAdd;
+
+  /// What the round button opens, read aloud; without it "Add bond".
+  final String? addName;
   final Widget child;
 
   @override
@@ -60,7 +64,8 @@ class AppFrame extends StatelessWidget {
                         bottom: AppSize.fabBottom - AppSize.bar,
                         child: FloatingActionButton(
                           onPressed: onAdd,
-                          tooltip: AppLocalizations.of(context).addBond,
+                          tooltip:
+                              addName ?? AppLocalizations.of(context).addBond,
                           shape: const CircleBorder(),
                           child: const Icon(Icons.add, size: AppSize.iconAdd),
                         ),

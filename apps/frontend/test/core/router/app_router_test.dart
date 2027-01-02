@@ -68,6 +68,18 @@ void main() {
     }
   });
 
+  testWidgets('FEAT060 TC55 the round button says what it opens', (
+    tester,
+  ) async {
+    await open(tester);
+    expect(find.byTooltip('Add bond'), findsOne);
+    await tap(tester, 'Goals');
+    expect(find.byTooltip('New Goal'), findsOne);
+    expect(find.byTooltip('Add bond'), findsNothing);
+    await tap(tester, 'Portfolio');
+    expect(find.byTooltip('Add bond'), findsOne);
+  });
+
   testWidgets('More opens four rows; their pages have no plus button', (
     tester,
   ) async {
