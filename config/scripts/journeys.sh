@@ -299,7 +299,7 @@ finished_apps() {
     "${PHONE[@]}" shell input keyevent HOME; sleep 3
   done
   echo "the finished TEST app opens without a question"
-  "${PHONE[@]}" shell am force-stop "$APP"   # one port for both engines (#688); both apps open together are another test
+  "${PHONE[@]}" shell am force-stop "$APP"   # both apps open together are another test, two_apps.sh
   put_app "$FINISHED"
   open_it "$REAL_ID"
   for _ in 1 2; do   # a lock that opens by itself is gone at the second look
