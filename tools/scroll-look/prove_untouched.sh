@@ -100,13 +100,20 @@ within 120 uninstall "$APP" >/dev/null 2>&1 || true
 trap away EXIT
 # the files come in through the reader, by the same way in which the script on the phone reads them
 put "$F/reader.apk"; phone run-as "$APP" mkdir -p files
-for name in $NAMES; do within 60 shell -T "run-as $APP sh -c 'cat > files/$name'" < "$BONDS/newer/$name"; done
+lay() { local name; for name in $NAMES; do within 60 shell -T "run-as $APP sh -c 'cat > files/$name'" < "$BONDS/newer/$name"; done; }
+lay
 laid="$(sums)"; [ "$(cut -d' ' -f1 <<< "$laid" | sort)" = "$(cd "$BONDS/newer" && sha256sum $NAMES | cut -d' ' -f1 | sort)" ] || stop "the files did not arrive whole"
-try reader "Measuring reader"
-try A "TEST Bond Alert"
-try B "TEST Bond Alert"
+bad=""
+for one in reader A B; do   # each file gets its own answer: a fault of the first does not hide the others
+  name="TEST Bond Alert"; [ "$one" != reader ] || name="Measuring reader"
+  set +e; (set -e; trap - EXIT; try "$one" "$name"); code=$?; set -e   # not inside an "if": there bash goes on after a mistake
+  if [ "$code" != 0 ]; then
+    bad="$bad $one"; root 'pkill inotifyd; true'; put "$F/reader.apk"
+    [ "$(sums)" = "$laid" ] || { phone "run-as $APP sh -c 'rm -f files/bonds*'"; lay; }
+  fi
+done
 put "$F/reader.apk"; [ "$(sums)" = "$laid" ] || stop "the saved files are not the ones from the beginning"
-phone run-as "$APP" test -d files/journeys || stop "the measuring files left no folder of their own: where did they work?"
+[ -n "$bad" ] || phone run-as "$APP" test -d files/journeys || stop "the measuring files left no folder of their own: where did they work?"
 
 echo "=== the same look at a file that does use the saved bonds"
 put "$F/control.apk"; count_on; phone mkdir -p "$GIVEN"; phone "echo start 12 > $GIVEN/part"; watch_on
@@ -117,4 +124,5 @@ phone am force-stop "$APP"; seen="$(watch_off)"
 [ -n "$seen" ] || stop "nobody saw the control open bonds.db: the look proves nothing"
 echo "the look sees it: $(head -3 <<< "$seen" | xargs)"
 [ "$(sums)" != "$laid" ] && echo "and the sums see it too" || echo "the sums alone would not have seen it"
+[ -z "$bad" ] || stop "NOT proved:$bad"
 echo "ALL PROVED on Android $(phone getprop ro.build.version.release)"

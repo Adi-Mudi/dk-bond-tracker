@@ -29,12 +29,7 @@ done
 
 echo "=== build reader, $(date +%T)"
 TOOLS="$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 | sort -V | tail -1)"
-sdk() { sed -n "s/^$1 *= *\"\([0-9]*\)\".*/\1/p" "$WORK/apps/frontend/android/gradle/libs.versions.toml"; }
-[ -s "$KEY/debug.keystore" ] || stop "Gradle left no debug key in its folder"
-"$TOOLS/aapt2" link -I "$ANDROID_HOME/platforms/android-$(sdk compileSdk)/android.jar" --manifest "$HERE/reader-manifest.xml" \
-  --min-sdk-version "$(sdk minSdk)" --target-sdk-version "$(sdk targetSdk)" --version-code 5212 --version-name "$(git -C "$ROOT" rev-parse HEAD)" -o "$OUT/reader.apk"
-"$TOOLS/apksigner" sign --ks "$KEY/debug.keystore" --ks-key-alias androiddebugkey --ks-pass pass:android "$OUT/reader.apk"
-rm -f "$OUT/reader.apk.idsig"
+bash "$HERE/build_reader.sh" "$KEY" "$WORK" "$OUT/reader.apk"
 
 echo "=== the checks, each red once with a real file"
 for one in A B reader; do python3 -B "$HERE/check_file.py" "$one" "$OUT/$one.apk" | grep -q "built by $(git -C "$ROOT" rev-parse HEAD)" || stop "$one.apk does not name its commit"; done
