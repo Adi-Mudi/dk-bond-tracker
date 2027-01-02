@@ -18,12 +18,15 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tools/records"))
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tools/versioning"))
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import issue_number
 import record_text as rt
 import release as version
 
 ROOT = Path(__file__).resolve().parents[2]
 REPO = "Adi-Mudi/dk-bond-tracker"
 FIRST = 562  # the first number after the rule was made, 2026-12-30
+FIRST_NAMED = 778  # the first pull request whose branch holds the number of its issue, 2027-01-02
 KINDS = (
     "New feature",
     "Change of a feature",
@@ -424,6 +427,23 @@ def check_issue(number, merged=False):
     return issue_gaps(number, github(f"repos/{REPO}/issues/{number}"), merged)
 
 
+def old_branches():
+    """The branches that GitHub had before the rule; the list only gets shorter."""
+    return json.loads((ROOT / "docs/build/old-branches.json").read_text(encoding="utf-8"))["names"]
+
+
+def name_gaps(number, name, issue):
+    """The branch of the pull request holds the number of the issue that it closes; the rule for a name stands in issue_number.py."""
+    if number < FIRST_NAMED or issue_number.is_free(name) or issue in issue_number.name_numbers(name):
+        return []
+    if name in old_branches():
+        return []
+    return [
+        f"the branch {name!a} does not hold the number of #{issue}: begin its name with it (Example: {issue}-next-payment), "
+        "push it under that name and open a new pull request"
+    ]
+
+
 def check_pull(number, base):
     if number < FIRST:
         print(f"#{number} is older than the rule (first: #{FIRST})")
@@ -434,6 +454,7 @@ def check_pull(number, base):
         robot = " A helper makes the robot's offer in an own branch." if pull["user"]["type"] == "Bot" else ""
         return [f'the text must close exactly one issue ("Closes #570"), it closes {len(issues)}.{robot}']
     form, opened, out = check_issue(issues[0], merged=bool(pull.get("merged_at")))
+    out += name_gaps(number, pull["head"]["ref"], issues[0])
     if not form:
         return out
     start = run("git", "merge-base", base, "HEAD").strip()

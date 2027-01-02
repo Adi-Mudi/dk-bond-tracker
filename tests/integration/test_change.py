@@ -311,22 +311,88 @@ def test_a_stopgap_is_taken_out_or_has_its_own_issue(words, good):
     assert (found == []) is good
 
 
-def test_a_closed_issue_is_refused_until_the_merge(monkeypatch):
-    """#773: a closed issue is no order for new work; after the merge GitHub has closed it itself, and that is right."""
+def invented_github(monkeypatch, **more):
+    """A good issue #570 and a good pull request that closes it; a test changes one thing."""
     issue = {"body": body(), "created_at": "2027-01-04T00:00:00Z", "state": "open"}
-    pull = {"body": "Closes #570", "user": {"type": "User"}, "labels": [], "merged_at": None}
+    pull = {"body": "Closes #570", "user": {"type": "User"}, "labels": [], "merged_at": None, "head": {"ref": "570-next-payment"}} | more
     monkeypatch.setattr(change, "github", lambda path: pull if "/pulls/" in path else issue)
     monkeypatch.setattr(change, "matrix_rows", lambda: ROWS)
     monkeypatch.setattr(change, "run", lambda *a: "")
     monkeypatch.setattr(change.rt, "text_at", lambda *a: "ID,Status\n")
     monkeypatch.setattr(change, "work", lambda *a: ([commit()], ["docs/a.md"], ""))
     monkeypatch.setattr(change, "revisions_of", lambda *a: [(datetime(2027, 1, 5, 14, tzinfo=change.INDIA), body())])
+    return issue, pull
+
+
+def test_a_closed_issue_is_refused_until_the_merge(monkeypatch):
+    """#773: a closed issue is no order for new work; after the merge GitHub has closed it itself, and that is right."""
+    issue, pull = invented_github(monkeypatch)
     assert change.check_issue(570)[2] == change.check_pull(700, "origin/feat") == []
     issue["state"] = "closed"
     assert any("#570 is closed" in one for one in change.check_issue(570)[2])
     assert any("#570 is closed" in one for one in change.check_pull(700, "origin/feat"))
     pull["merged_at"] = "2027-01-06T00:00:00Z"
     assert change.check_pull(700, "origin/feat") == []
+
+
+def gaps_of_the_name(monkeypatch, name, number=778, **more):
+    invented_github(monkeypatch, head={"ref": name}, **more)
+    return change.check_pull(number, "origin/feat")
+
+
+@pytest.mark.parametrize("name", ["next-payment", "571-next-payment", "feat-570-next-payment", "5700-next", "570x"])
+def test_the_branch_holds_the_number_of_the_issue_it_closes(monkeypatch, name):
+    """#773: no number, or the number of another issue."""
+    found = gaps_of_the_name(monkeypatch, name)
+    assert len(found) == 1
+    assert "does not hold the number of #570" in found[0]
+
+
+@pytest.mark.parametrize("name", ["570-next-payment", "fix/570-next", "fix-issue-570-next", "570"])
+def test_a_branch_with_the_right_number_passes(monkeypatch, name):
+    assert gaps_of_the_name(monkeypatch, name) == []
+
+
+def test_a_pull_request_that_closes_several_issues_stays_refused(monkeypatch):
+    """A branch with one of the numbers does not make it right."""
+    found = gaps_of_the_name(monkeypatch, "570-next", body="Closes #570, closes #571")
+    assert len(found) == 1
+    assert "exactly one issue" in found[0]
+
+
+def test_a_pull_request_from_before_the_rule_keeps_its_branch(monkeypatch):
+    assert gaps_of_the_name(monkeypatch, "next-payment", 777) == []
+    assert gaps_of_the_name(monkeypatch, "next-payment", 778) != []
+
+
+@pytest.mark.parametrize("name", ["version-robot-123-1", "dependabot/pip/apps/backend/x-1.2.3", "feat", "dev", "main"])
+def test_the_free_branches_need_no_number(monkeypatch, name):
+    assert gaps_of_the_name(monkeypatch, name) == []
+
+
+def test_the_branches_of_github_from_before_the_rule_keep_their_names(monkeypatch):
+    """A fixed list, docs/build/old-branches.json. The number here changes with it, so the list never grows unseen."""
+    names = change.old_branches()
+    assert len(names) == len(set(names)) == 137
+    assert names == sorted(names)
+    assert not [one for one in names if change.issue_number.name_numbers(one) or change.issue_number.is_free(one)]
+    for name in ("feat-033-portfolio-goals", "two-apps-no-faults", names[0], names[-1]):
+        assert name in names
+        assert gaps_of_the_name(monkeypatch, name) == []
+    for name in ("two-apps-no-faults-2", "feat-033", "Two-apps-no-faults", "new-work"):
+        assert "does not hold the number of #570" in gaps_of_the_name(monkeypatch, name)[0]
+
+
+def test_odd_characters_in_the_name_of_a_branch_are_only_data(monkeypatch, tmp_path, capsys):
+    monkeypatch.chdir(tmp_path)
+    name = "x$(touch\tplanted);`touch${IFS}planted`\n::error::planted\x1b[31m"
+    invented_github(monkeypatch, head={"ref": name})
+    assert change.main(["--pull", "778"]) == 1
+    out = capsys.readouterr().out
+    assert "does not hold the number of #570" in out
+    assert "\n::error::" not in out  # no order to GitHub and no colour for the screen
+    assert "\x1b" not in out
+    assert list(tmp_path.iterdir()) == []
 
 
 def test_the_form_on_github_has_the_same_fields_and_choices():

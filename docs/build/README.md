@@ -6,6 +6,7 @@ Build records, in JSON, checked by `tools/build-plan/check_build_records.py`.
 - `feature-order.json`: all 239 features in build order, each with its status
 - `stepN-checklist-status.json`, `stepN-gate.json`: points and gate of steps 1 to 4 (numbers of tools kit 2.5.557: step 3 is Protect the source, step 4 is Foundation)
 - `foundation.json`: the parts of the foundation and how a feature uses them; its `lock_state` must be Frozen before the first code of a new feature
+- `old-branches.json`: the branches that GitHub had on 2027-01-02 without an issue number in their names; only they may come without one, and the file goes away with them
 - `standards-register.json`: standards cited by the checklists (generated)
 - `workshop-kit.sha256`: the checksum of every file of the tools kit
 
