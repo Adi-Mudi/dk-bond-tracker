@@ -283,6 +283,9 @@ def signing(tmp_path, project, package="com.dkbondtracker.app", built=None, term
     """Runs the signing script of the false project the way a person does, in a terminal."""
     for name in ("sign_app.sh", "check_same_app.py", "check_built_app.py"):
         (project.place / "config/scripts" / name).write_bytes((ROOT / "config/scripts" / name).read_bytes())
+    words = "apps/frontend/lib/l10n/app_en.arb"  # check_built_app.py looks for the text of the lock page
+    (project.place / words).parent.mkdir(parents=True, exist_ok=True)
+    (project.place / words).write_bytes((ROOT / words).read_bytes())
     (project.place / "config/settings/security").mkdir(parents=True, exist_ok=True)
     (project.place / "config/settings/security/app-fingerprint.txt").write_text(KEY, encoding="utf-8")
     project.tried = project.commit({})
@@ -293,7 +296,8 @@ def signing(tmp_path, project, package="com.dkbondtracker.app", built=None, term
         engine.writestr("build_info.json", json.dumps({"buildCommit": (built or real)[:9]}))
     with zipfile.ZipFile(out / "in.apk", "w") as app:
         app.write(out / "engine.zip", "assets/app.zip")
-        app.writestr("AndroidManifest.xml", built_app.manifest_of(package, debug))
+        app.writestr("AndroidManifest.xml", built_app.manifest_of(package, debug, built_app.NAME_OF[package]))
+        app.writestr("resources.arsc", built_app.MARK_OF[package])
         app.writestr(built_app.LIBRARY, built_app.KNOWS)
     env = stand_ins(out, real, digest, package)
     command = ["bash", str(project.place / "config/scripts/sign_app.sh"), str(out / "in.apk"), str(out / "out.apk"), "no.key", "alias"]
