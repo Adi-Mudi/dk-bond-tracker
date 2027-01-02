@@ -7,8 +7,8 @@ import 'package:app/core/utils/state.dart';
 import 'package:app/features/watchlist/presentation/state/own_values.dart';
 
 /// What Watchlist shows: its first page, one of the two tabs that come with
-/// "+", or one saved bond.
-enum WatchlistView { first, form, ledger, details, edit }
+/// "+", or one saved bond with its two forms.
+enum WatchlistView { first, form, ledger, details, edit, move }
 
 @immutable
 class WatchlistPlace {
@@ -21,7 +21,7 @@ class WatchlistPlace {
 
   final WatchlistView view;
 
-  /// The bond of Details and of Edit target.
+  /// The bond of Details, of Edit target and of Move to Portfolio.
   final String? bondId;
 
   /// Where Details goes back to.
@@ -71,6 +71,13 @@ class WatchlistPlaceController extends Store<WatchlistPlace> {
     from: state.from,
   );
 
+  /// The form of Move to Portfolio; a detour to Goals names its entry again.
+  void move(String bondId) => state = WatchlistPlace(
+    WatchlistView.move,
+    bondId: bondId,
+    from: state.isLedger ? state.view : state.from,
+  );
+
   /// Fill in: straight to the form of a saved bond.
   void fill(String bondId) {
     details(bondId);
@@ -88,7 +95,7 @@ class WatchlistPlaceController extends Store<WatchlistPlace> {
         show(WatchlistView.first);
       case WatchlistView.details:
         show(state.from);
-      case WatchlistView.edit:
+      case WatchlistView.edit || WatchlistView.move:
         details(state.bondId!);
     }
     return true;
