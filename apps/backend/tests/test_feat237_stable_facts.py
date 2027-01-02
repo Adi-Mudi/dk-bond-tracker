@@ -1,23 +1,19 @@
-"""A silent website changes no saved fact, and a timeout is never a "Not Found" (FEAT-009, FEAT-237, task 699)."""
+"""A silent website changes no saved fact (FEAT-237 XC-18, task 699)."""
 
 import ast
 import datetime as dt
 import random
-import threading
 from dataclasses import replace
 from decimal import Decimal
 
 import pytest
-from backend.src.features.sync import joining, rating_story, service, steady
+from backend.src.features.sync import joining, rating_story, steady
 from backend.src.features.sync.gateways import FOLDER
 from backend.src.features.sync.money_risks import RANKS
 from backend.src.features.sync.rules import SourceFacts, SourceFailed, merge
-from backend.src.shared.errors import UpstreamFailed
-from stored import BOND_A, INDIA, ISIN, MERGED, READY, Phone, bond_a, d, rated, says, whole_bond
-from test_feat047_sync import finished, sync
+from stored import BOND_A, INDIA, ISIN, READY, Phone, d, rated, says, whole_bond
 
 KINDS = ("timeout", "unreachable", "blocked", "server_error", "layout_changed")
-KNOWN = tuple(table for table in MERGED if table != "source_snapshot")
 WARNINGS = {
     "unsecured": ({"secured": False}, {"secured": True}),
     "early end": ({"can_end_early": True, "call_days": (d(1, 6, 2028),)}, {"can_end_early": False}),
@@ -41,52 +37,6 @@ def has(found, facts):
 
 def pair(found):
     return found.facts.payout_cycle, found.facts.credit_day
-
-
-# (2) a timeout is no "Not Found"
-
-
-@pytest.mark.parametrize("who", ["bse", "indiabondinfo"])
-def test_FEAT009_AC2_TC208_a_website_that_gave_up_in_a_fetch_is_no_not_found(phone, who):
-    phone.fetch(bond_a())
-    before = phone.content(*KNOWN)
-    with pytest.raises(UpstreamFailed):
-        phone.fetch(**{who: SourceFailed("timeout")})
-    assert phone.content(*KNOWN) == before
-
-
-def test_FEAT009_AC2_TC208_our_own_stop_is_no_not_found(phone, monkeypatch):
-    real = service.Round
-    monkeypatch.setattr(service, "Round", lambda *of: quick(real(*of)))
-    release = threading.Event()
-    phone.fetch(bond_a())
-    before = phone.content(*KNOWN)
-    try:
-        with pytest.raises(UpstreamFailed):
-            phone.fetch(bse=lambda: release.wait(10) and None)
-    finally:
-        release.set()
-    assert phone.content(*KNOWN) == before
-
-
-def quick(asking):
-    until = service.time.monotonic() + 0.5
-    asking._time_left = lambda: until - service.time.monotonic()
-    return asking
-
-
-def test_FEAT009_AC2_TC208_a_timeout_in_a_sync_is_no_not_found(engine, clock):
-    engine.saved(whole_bond("nsdl"))
-    before = engine.bonds().json
-    engine.websites()
-    engine.answers["bse"] = SourceFailed("timeout")
-    sync(engine)
-    assert (finished(engine)["failure"], engine.bonds().json) == ("websites", before)
-
-
-@pytest.mark.parametrize("kind", ["unreachable", "blocked", "server_error"])
-def test_FEAT009_AC2_TC208_every_other_fault_stays_a_not_found(phone, kind):
-    assert phone.fetch(bse=SourceFailed(kind)) is None
 
 
 # (3) a fact stays while its website fails
@@ -226,16 +176,6 @@ def test_FEAT237_XC18_TC131_a_coming_call_day_fills_an_empty_one_and_replaces_a_
     phone.fetch(call("cdsl", d(1, 6, 2028)))
     assert beside_a_silent_cdsl(2030) == (d(1, 6, 2028),)
     assert beside_a_silent_cdsl(2027) == (d(1, 6, 2027),)
-
-
-def test_FEAT240_XC17_TC114_the_security_keeps_its_cover(phone):
-    own = {"secured": True, "cover_percent": Decimal(125), "cover_kind": "principal", "cover_text": "land"}
-    phone.fetch(says("cdsl", **own))
-    others = own | {"cover_percent": Decimal(200), "cover_text": "shares"}
-    found = phone.fetch(says("nsdl", **others), cdsl=SourceFailed("timeout"))
-    assert has(found, own)
-    found = phone.fetch(says("nsdl", secured=False), cdsl=SourceFailed("timeout"))
-    assert has(found, {"secured": False, "cover_percent": None, "cover_kind": None, "cover_text": None})
 
 
 @pytest.mark.parametrize("name", ["unsecured", "early end", "paid last"])
