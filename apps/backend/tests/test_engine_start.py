@@ -321,6 +321,30 @@ def test_log_events_are_those_of_the_design():
     assert used == set(log.EVENTS)
 
 
+def events_of_the_app():
+    """Level and name of every line that the app writes into its own shell.jsonl."""
+    said = {}
+    for file in (ROOT / "apps/frontend/lib").rglob("*.dart"):
+        text = file.read_text(encoding="utf-8")
+        said |= {name: level for level, name in re.findall(r"\bevent\(\s*'([A-Z]+)',\s*'(\w+)'", text)}
+        if file.name == "shell_log.dart":
+            said |= dict.fromkeys(re.findall(r"\berror\(\s*'(\w+)'", text), "ERROR")
+    return said
+
+
+@pytest.mark.parametrize(("file", "rows"), [("semconv.json", "events"), ("telemetry-plan.json", "rows")])
+def test_every_event_of_the_code_stands_in_both_files_of_observability(file, rows):
+    told = {one["name"]: one for one in json.loads((ROOT / "observability" / file).read_text(encoding="utf-8"))[rows]}
+    app = events_of_the_app()
+    assert {"shell_started", "screen_view", "flutter_error", "platform_error"} <= set(app), "the search finds them"
+    levels = {name: level for name, (level, _) in log.EVENTS.items()} | app
+    assert {name: told[name]["level"] if name in told else "missing" for name in levels} == levels
+    if rows == "rows":
+        for name, (_, fields) in log.EVENTS.items():
+            words = re.sub(r"\([^)]*\)", "", told[name]["attributes"]).split(",")
+            assert {one.strip() for one in words} == fields, name
+
+
 def test_an_error_never_shows_the_address_the_owner_asked_for(engine):
     client, headers, _ = engine
     client.application.add_url_rule("/facts/<isin>", "facts", lambda isin: 1 / 0)
