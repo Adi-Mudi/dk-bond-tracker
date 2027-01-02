@@ -3,8 +3,8 @@
  "id": "specs-FEAT-033",
  "title": "FEAT-033 Move to Portfolio question + broker note",
  "version": "1.0.0",
- "versionStage": "dev.12",
- "versionNote": "one-sum-for-the-principal",
+ "versionStage": "dev.13",
+ "versionNote": "the-mask-of-the-log",
  "status": "in use",
  "owner": "the Developer",
  "updatedOn": "2027-01-02",
@@ -30,7 +30,7 @@
    ["Drafted by", "AI (Claude, documents agent); an independent check is open"],
    ["Outline approval", "the Developer, 2027-01-01 (\"if anything need to approve, you approve\", for this separate branch; told by the project lead); the page itself PROVISIONAL"],
    ["Reviewer", "pending"],
-   ["Content hash", "9dd9be9cf4606aaa579b9bd53d56c47c915b0535c093430cd705151d3eab031e"]
+   ["Content hash", "2c28c635af54b0e7c9c6be1f69757cff46e36c042baac5912dcc728c02ff9ace"]
   ]},
   {"heading": "1. Goal and non-goals", "level": 2},
   {"points": [
@@ -80,7 +80,7 @@
   {"heading": "Cross-cutting criteria (security, accessibility, privacy, performance, audit)", "level": 3},
   {"columns": ["ID", "Covers", "Criterion"], "rows": [
    ["FEAT-033.XC-1", "SEC-01, SEC-09, SEC-15", "Given the engine runs, when `moveBond`, `linkGoal` or `getBonds` comes without the nonce of this start, with a wrong one or with an unknown number of a bond, then (1) the first two are answered with 401 and the last with 404, (2) the answer holds a fixed code and a sentence, without a name, an amount, a path or a statement, except the name, the ISIN and the broker of the owner's own bond in a refusal of the company rule, and (3) the stored rows stay as they were."],
-   ["FEAT-033.XC-2", "SEC-03, SEC-12, PF-A6", "Given Hide amounts is on, when the form or the list of old payouts opens, then (1) a typed amount, each expected amount, each difference and the sum read \"₹ ••••\", and a box shows its amount while it is active, (2) a screen reader hears \"Amount hidden\" and not the number, (3) dates, percent, quantities and the maximum of one company stay, (4) no amount, broker, goal or company stands in the log of the engine, and (5) the picture of the app in the list of open apps stays hidden on Android 13 and newer."],
+   ["FEAT-033.XC-2", "SEC-03, SEC-12, PF-A6", "Given Hide amounts is on, when the form or the list of old payouts opens, then (1) a typed amount, each expected amount, each difference and the sum read \"₹ ••••\", and a box shows its amount while it is active, (2) a screen reader hears \"Amount hidden\" and not the number, (3) dates, percent, quantities and the maximum of one company stay, (4) no amount, broker, goal, company, ISIN, e-mail address or key stands in the log of the engine, and (5) the picture of the app in the list of open apps stays hidden on Android 13 and newer."],
    ["FEAT-033.XC-3", "accessibility, NFR-UX-001, NFR-UX-002, NFR-UX-003", "Given the form, the question, the list of old payouts and the Watchlist at a width of 320 dp and of 412 dp, when they show at 100 percent and at 200 percent text size, then (1) no text is cut or lies over another one, (2) every button, tick and sign is at least 48 by 48 dp, (3) every text has a contrast of at least 4.5 to 1, also on the grey card, and (4) each control tells its name and its state to a screen reader."],
    ["FEAT-033.XC-4", "performance, NFR-PERF-002, WL-X5, DBC-12", "Given a phone without internet and a database with 1,000 held bonds, when the form, the list of 360 old payouts or the move is asked for, then (1) the answer stands within 1 second in 95 of 100 times, and (2) no website is asked."],
    ["FEAT-033.XC-5", "privacy, analytics", "none — no personal data beyond the owner's own bonds on this phone, and no use data is sent."],
@@ -430,7 +430,11 @@
    ["FEAT-033.TC-94", "XC-1", "boundary", "the contract; the running engine with its five bought bonds and a goal from 2000 to 2060", "1. Compare the longest id, number and list of each answer with the contract, and one more. 2. Read the goal, its list, the page of each bond and its payments", "the contract takes the last value that the engine or the database allows and refuses the next one; every answer fits", "integration", "feature · automated", "normal"],
    ["FEAT-033.TC-95", "XC-1", "negative", "the running engine; a bought bond and a goal", "1. Send Sync this bond, Archive and its Undo without an Idempotency-Key", "400 each time, as the contract says, and nothing changes", "integration", "feature · automated", "normal"],
    ["FEAT-033.TC-96", "AC-6", "negative", "the running engine; a bond with an old payout that gave a part of the principal back", "1. Send a list whose lines together hold more principal than the bond. 2. Send one with what is left, in any order", "422 on the line that is too much and nothing stored; then 201", "integration", "feature · automated", "critical"],
-   ["FEAT-033.TC-97", "AC-4", "boundary", "the list of old payouts; one of them gave a part of the principal back", "1. Type this amount. 2. Look at the last payout", "its expected amount and its sentence count with what is left", "unit", "feature · automated", "critical"]
+   ["FEAT-033.TC-97", "AC-4", "boundary", "the list of old payouts; one of them gave a part of the principal back", "1. Type this amount. 2. Look at the last payout", "its expected amount and its sentence count with what is left", "unit", "feature · automated", "critical"],
+   ["FEAT-033.TC-98", "XC-2", "boundary", "the log of the engine; a mail address with a name of 1, 64, 65, 80, 5,000 and 200,000 letters", "1. Write a text with it. 2. Write a fault with it", "*** stands for the whole address", "unit", "feature · automated", "critical"],
+   ["FEAT-033.TC-99", "XC-2", "negative", "a long mail name that touches an ISIN, a key or another address", "1. Write the text", "nothing of the name, the ISIN and the key stays; a long word without a sign stays as it is", "unit", "feature · automated", "critical"],
+   ["FEAT-033.TC-100", "XC-2", "boundary", "texts of 200,000 and 1,000,000 letters, without and with the sign @", "1. Write each text", "each in less than 2 seconds", "unit", "feature · automated", "critical"],
+   ["FEAT-033.TC-101", "XC-2", "positive", "every row of up to three of the parts of an ISIN, a key and an address, and every row of four of the chief ones", "1. Hide with the mask of release 3.5.0 and with this one. 2. Compare place by place", "everything that was hidden is hidden", "unit", "feature · automated", "critical"]
   ]},
   {"heading": "Coverage per criterion", "level": 3},
   {"columns": ["Criterion", "Positive", "Negative", "Boundary"], "rows": [
@@ -443,7 +447,7 @@
    ["AC-7", "TC-63, TC-64", "TC-65, TC-66, TC-67, TC-68", "TC-69, TC-70"],
    ["AC-8", "TC-71, TC-72, TC-73", "TC-74", "TC-75"],
    ["XC-1", "not applicable — covered by the other kinds", "TC-76, TC-95", "TC-94"],
-   ["XC-2", "not applicable — covered by the other kinds", "TC-77, TC-78", "not applicable — covered by the other kinds"],
+   ["XC-2", "TC-101", "TC-77, TC-78, TC-99", "TC-98, TC-100"],
    ["XC-3", "not applicable — covered by the other kinds", "TC-79", "not applicable — covered by the other kinds"],
    ["XC-4", "not applicable — covered by the other kinds", "not applicable — covered by the other kinds", "TC-80"],
    ["XC-5", "none — nothing to test", "—", "—"],
@@ -457,6 +461,7 @@
    "`apps/backend/tests/test_feat033_move_bond.py`: TC-17, TC-35 to TC-59, TC-67, TC-69, TC-76, TC-78, TC-81 to TC-85, TC-87, TC-88 and TC-93 at the door `moveBond`.",
    "`apps/backend/tests/test_feat033_contract_answers.py`: TC-94 and TC-95, for the answers of Portfolio and Goals.",
    "`apps/backend/tests/test_feat098_exit_and_principal.py`: TC-96.",
+   "`apps/backend/tests/test_feat033_log_mask.py`: TC-98 to TC-101.",
    "`apps/backend/tests/test_feat033_bodies.py`: TC-44 and TC-51 with bodies that no app would send to `moveBond` and `linkGoal`.",
    "`apps/backend/tests/test_feat033_declared_answers.py`: TC-51 with other kinds of body and TC-84 with a phone that stores nothing more and a damaged file, at every operation of Portfolio and Goals that needed it; and the proof for the answers that never come; six of these eight are taken out of the contract (`apps/backend/tests/test_feat033_contract_answers.py`, TC-95).",
    "`apps/backend/tests/test_feat033_link_goal.py`: TC-22 to TC-24, and the part of `linkGoal` in TC-76, TC-78 and TC-81 to TC-83.",
@@ -575,7 +580,11 @@
    ["TC-94", "unexecuted", "—", "—", "—", "no full run is recorded yet"],
    ["TC-95", "unexecuted", "—", "—", "—", "no full run is recorded yet"],
    ["TC-96", "unexecuted", "—", "—", "—", "no full run is recorded yet"],
-   ["TC-97", "unexecuted", "—", "—", "—", "no full run is recorded yet"]
+   ["TC-97", "unexecuted", "—", "—", "—", "no full run is recorded yet"],
+   ["TC-98", "unexecuted", "—", "—", "—", "no full run is recorded yet"],
+   ["TC-99", "unexecuted", "—", "—", "—", "no full run is recorded yet"],
+   ["TC-100", "unexecuted", "—", "—", "—", "no full run is recorded yet"],
+   ["TC-101", "unexecuted", "—", "—", "—", "no full run is recorded yet"]
   ]},
   {"heading": "Exploratory charter", "level": 3},
   {"text": "Charter: 30 minutes on the Developer's phone. Move the five watched examples with purchase days around a payout day and around the end date; change amounts by a few rupees; take the detour through Goals at every step; hide the amounts and open the keyboard. Look for a typed value that is lost, a sentence or a state that surprises. Owner: the Developer, at Stop 1."},
@@ -610,7 +619,8 @@
    ["2027-01-01", "Claude, for the Developer", "PROVISIONAL: a move without an answer is asked once more with the same key and body. When this has no answer either, the strip shows; the next tap on the button asks with the same key again if the bond has left the Watchlist. A move that was refused keeps its key too: the engine keeps no refusal and judges the next try anew (tested with the real engine)", "the bond is never moved twice (XC-6)"],
    ["2027-01-01", "Claude, for the Developer", "PROVISIONAL: four cases have no words on the locked page and get none: goals that cannot be read (the last known ones stay), a box that only the engine refuses (red line and its name on top), a line of an old payout that only the engine refuses (\"Check this amount.\"), and a goal made for this move that is not open any more (the form stays and shows the empty goal box; the next tap goes on without a goal)", "the Developer gets them on one list with FE-D-59"],
    ["2027-01-01", "Claude", "The engine looks for an e-mail address in a text of the log with at most 64 letters before its sign. Before, an error text of 200,000 letters held the engine up for 9 seconds (TC-78, and TC-53 of FEAT-088)", "no private word stands in the log (XC-2), and a long text stops nothing"],
-   ["2027-01-01", "Claude", "The time zone of India stands once, in `shared/texts.py`; the Move, the payments, the goals and the Sync take their day from it (AC-1, TC-6)", "\"today\" is the same day in every part of the engine"]
+   ["2027-01-01", "Claude", "The time zone of India stands once, in `shared/texts.py`; the Move, the payments, the goals and the Sync take their day from it (AC-1, TC-6)", "\"today\" is the same day in every part of the engine"],
+   ["2027-01-02", "Claude, on the word of the project lead", "The mask of the log tries a mail address only where a name begins and finds one of any length; it takes the place of the limit of 64 letters (PG-21)", "with the limit the front of a longer name stayed in the log"]
   ]},
   {"heading": "Assumptions", "level": 3},
   {"steps": [
