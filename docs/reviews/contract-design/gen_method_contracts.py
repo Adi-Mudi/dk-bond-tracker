@@ -43,7 +43,7 @@ def ref_name(schema):
     if '$ref' in schema:
         return schema['$ref'].split('/')[-1].replace('.json', '')
     if schema.get('type') == 'object':
-        return 'inline object (' + ', '.join(list(schema.get('properties', {}))[:6]) + ')'
+        return 'inline object (' + ', '.join(schema.get('properties', {})) + ')'
     return schema.get('type')
 
 
@@ -86,13 +86,14 @@ WRITES = {
     'createBond': 'issuer_company + bond_instrument (only when nobody fetched the bond) + bond_position + watchlist_entry + change_log (saved, fieldFilled) + alert (a lowered rating that already stands), one unit of work',
     'updateBond': 'bond_position (the fields of the owner of this entry; own_values of every watched entry of the bond) + change_log (fieldFilled)',
     'deleteWatchBond': 'deletes change_log + watchlist_entry + bond_position of the entry; with the last entry of the bond also its facts, ratings, history and alerts through SyncService (DBC-32), one unit of work',
-    'moveBond': 'holding + monthly_payment × N (payout schedule) + bond_position + watchlist_entry.moved_at + change_log (moved; limitOverride when acknowledged), one commit; holding / monthly_payment / bond_position written through PortfolioService',
+    'moveBond': 'holding + monthly_payment, one row for each old payout that the owner named (paid, or not for me) and none for a payout to come: planned payouts are worked out and never stored (D-01) + bond_position.goal_id when a goal is chosen + watchlist_entry.moved_at + change_log (moved, and paymentRecorded for each saved payout), one commit; holding and monthly_payment written through PortfolioService.add_bought',
     'removeInvalidBond': 'deletes the invalid candidate row (bond_position / watchlist_entry); a held row is refused (409)',
     'setListingStatus': 'bond_instrument listing status through SyncService (not called by the version 1 app)',
+    'linkGoal': 'bond_position.goal_id only, filled once (no change_log: goals are not position actions)',
     'createPayment': 'monthly_payment + change_log (paymentRecorded)',
     'updatePayment': 'monthly_payment (an early exit also deletes the later unrecorded schedule rows) + change_log (paymentRecorded)',
     'createGoal': 'goal only (no change_log: goals are not position actions)',
-    'updateGoal': 'goal only', 'archiveGoal': 'goal only (archived flag)',
+    'updateGoal': 'goal only', 'archiveGoal': 'goal only (archived flag)', 'restoreGoal': 'goal only (archived flag taken away)',
     'dismissAlert': 'alert (dismissed)', 'markAllAlertsRead': 'alert read watermark (rows kept)', 'clearAlerts': 'alert cleared-through watermark (rows kept)',
     'updatePrefs': 'app_settings (settings column group)',
     'setWatchSort': 'app_settings.watchlist_sort only (query R37 app_settings.keep_watchlist_sort; the trigger raises the row version of the settings)',
@@ -127,7 +128,8 @@ NO_SAVE = {'checkExtraLock': 'nothing saved (compares the typed password with th
 
 
 # what a method does besides its own answer
-MORE = {'lookupIsin': 'no Watchlist Entry is made; one worker then reads the trading days of NSE that are missing (market_day, market_trade), one `uow.write` for each day'}
+MORE = {'moveBond': 'deletes the entries of the same ISIN at other brokers, with their kept answers, in the same commit (DBC-10); no website is asked (DBC-12)',
+        'lookupIsin': 'no Watchlist Entry is made; one worker then reads the trading days of NSE that are missing (market_day, market_trade), one `uow.write` for each day'}
 # service-notes.json is locked and names the method after its operation; these have another name in the code
 IN_CODE = {'getBonds': 'all_watched', 'getWatchDetail': 'watch_detail', 'getWatchMonths': 'watch_months', 'getLiquidity': 'liquidity'}
 

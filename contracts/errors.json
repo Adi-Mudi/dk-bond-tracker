@@ -18,7 +18,7 @@
    "title": "Validation failed",
    "when": "body, query or path fails the contract; wrong method, media type, size or Accept; Idempotency-Key reused with a different body (422)",
    "retryable": false,
-   "clientAction": "fix the fields listed in errors[] (JSON Pointer per field) and send again"
+   "clientAction": "fix the fields listed in errors[] (JSON Pointer per field; at most 50, and detail counts the rest) and send again"
   },
   {
    "code": "authRequired",
@@ -61,9 +61,9 @@
    ],
    "type": "https://dk-bond-tracker.local/problems/company-limit-exceeded",
    "title": "Company limit exceeded",
-   "when": "moveBond only: invested amount above the company limit plus buffer (DBC-04, DBC-05, DBC-06)",
+   "when": "moveBond only: invested amount above the maximum of one company, which is the limit plus ₹ 5,000 (DBC-04, DBC-05, DBC-06); nothing is stored",
    "retryable": false,
-   "clientAction": "show the limit error; after the owner acknowledges, re-send moveBond with limitOverride (DBC-07)"
+   "clientAction": "mark the amount with the sentence \"Maximum ₹ 1,05,000 for one company. You cannot enter more.\" (moveMaximum in the words of the app, with the maximum of today) and keep the typed values; version 1 never sends limitOverride (DBC-07)"
   },
   {
    "code": "rateLimited",

@@ -582,6 +582,30 @@
     }
    ],
    "description": "Own values of the owner; null when there are none (FEAT-242). Every fact of this answer is already the value that counts."
+  },
+  "goalName": {
+   "type": [
+    "string",
+    "null"
+   ],
+   "maxLength": 120,
+   "description": "Name of the goal of goalId, for filter and search of the Portfolio; null without a goal and for a watched bond. Left out until the engine has the Portfolio; from then on in every answer.",
+   "x-data-class": "user-text"
+  },
+  "payoutsDue": {
+   "type": [
+    "integer",
+    "null"
+   ],
+   "minimum": 0,
+   "description": "Payouts of this holding with the state due; the filter Payment says \"To enter\" above 0. null for a watched bond. Left out until the engine has the Portfolio; from then on in every answer."
+  },
+  "ratingLowered": {
+   "type": [
+    "boolean",
+    "null"
+   ],
+   "description": "True when an agency lowered the rating since the purchase and did not raise it again: the rating is red, also when dangerReason is missedPayout. null for a watched bond. Left out until the engine has the Portfolio; from then on in every answer."
   }
  }
 }
