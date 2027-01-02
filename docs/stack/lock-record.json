@@ -1,10 +1,11 @@
 {
  "id": "stack-lock",
- "version": "0.1.19",
- "versionNote": "sum-of-the-tried-app",
+ "version": "0.1.20",
+ "versionStage": "dev.5",
+ "versionNote": "three-builds",
  "title": "Stack lock",
  "owner": "Claude (tech lead)",
- "updatedOn": "2027-01-01",
+ "updatedOn": "2027-01-02",
  "date": "2026-12-21",
  "status": "locked, PROVISIONAL",
  "components": [
@@ -892,6 +893,14 @@
    "sha256": "126671d38842267b5bc4d217f3cd22ff429ac50bc0ccac722c837f53f6ccea08"
   },
   {
+   "path": "docs/adr/0072-the-test-app-has-no-lock.json",
+   "sha256": "f617bde8a3c58d07e7af64d8f51f5c50c013722d199732bbe0b06719f598c6c8"
+  },
+  {
+   "path": "docs/adr/0074-three-builds.json",
+   "sha256": "b7b6cc31e5955198446949d914078ca3fc156865bf8a14861f0596f47e7525b2"
+  },
+  {
    "path": "apps/backend/requirements.txt",
    "sha256": "2a8b911bf3bfe3756813e7616780bf9fbf0c057490334fbb1f7250d9329e4be9"
   },
@@ -929,7 +938,7 @@
   },
   {
    "path": "apps/frontend/android/app/gradle.lockfile",
-   "sha256": "77b714baaaaaf236762b85ed9eb1d9f05de8292520a110359db50e49bc5be52a"
+   "sha256": "b55be13f68278360beb582895b16ca15410e82d1bf3f51d1a8d8dd9d196ea3bf"
   },
   {
    "path": "apps/frontend/.flutter-version",
@@ -937,7 +946,7 @@
   },
   {
    "path": "apps/frontend/android/app/build.gradle.kts",
-   "sha256": "1551148f3dc18958d18f88685c4c59f663c1b01fdd7bf4f820d4ff70695f4d20"
+   "sha256": "d3fdade5c9c213d08b44381804a586bce7c921c4b3c7e50715771c861b163bbb"
   },
   {
    "path": "apps/frontend/android/settings.gradle.kts",
@@ -953,7 +962,7 @@
   },
   {
    "path": "config/scripts/build_android.sh",
-   "sha256": "86343b8aab18a1aa348d1e14b6f86dd75a75eccd37be05ba332c7aa0e775703b"
+   "sha256": "7895c6a6b6b6266f75b554a4343a7565f50a62da64e20b2312c576dfb5dd4243"
   },
   {
    "path": "config/scripts/verify_release.sh",
@@ -1322,6 +1331,18 @@
    "what": "FEAT-118 0.5.0: questions that read share a line, a Fetch and a Save never do (XC-8, TC-36 to TC-40); decision page ADR-0070",
    "decision": "docs/adr/0070-the-engine-packs-long-answers.json",
    "approved": "PROVISIONAL: decided by main Claude on 2027-01-01, not signed by the Developer yet"
+  },
+  {
+   "date": "2027-01-02",
+   "what": "decision page ADR-0072: the TEST app opens without PIN. build.gradle.kts and build_android.sh: a debug build for the emulator can have the real id, and each finished file is looked at; no component changed",
+   "decision": "docs/adr/0072-the-test-app-has-no-lock.json",
+   "approved": "PROVISIONAL: the Developer, 2027-01-02 07:01 (\"don't want the rule again. Make the testing. It should be fail next time.\"); recorded by Claude under delegation"
+  },
+  {
+   "date": "2027-01-02",
+   "what": "decision page ADR-0074: three builds of one code. build.gradle.kts has the flavours real, trial and dev, gradle.lockfile names the configurations of the real app and of the TEST app instead of the one release; the same packages and versions, no component changed",
+   "decision": "docs/adr/0074-three-builds.json",
+   "approved": "PROVISIONAL: issue 697, decided by Claude (tech lead) under delegation; not signed by the Developer yet"
   }
  ],
  "refreshed": "CR-024 and CR-API-19, 2026-12-23: twelve data websites instead of eleven (NSDL India Bond Info added first), the payment cycles quarterly and half-yearly, and the website named for each fact of a lookup (FEAT-009). Hashes refreshed in place; PROVISIONAL, recorded by Claude under the Developer's delegation and the Developer's \"Proceed.\"; final Developer signature at the end"
