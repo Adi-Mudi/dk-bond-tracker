@@ -44,6 +44,7 @@ class WholeApp {
   /// How often the app started an engine, and how often it made a certificate.
   int starts = 0;
   int locks = 0;
+  int _made = 0;
 
   List<int> get asked => _noted.ports;
   int get port => _server!.port;
@@ -91,6 +92,7 @@ class WholeApp {
       request.response.write('{"status":"ok","version":"1.0.0"}');
       request.response.close().ignore();
     });
+    _made++;
     return own.certificate;
   }
 
@@ -118,7 +120,8 @@ class WholeApp {
         (call) async => call.method == 'identity' ? _newCertificate() : null,
       );
     app.runEngine = (_) async {
-      starts++;
+      final mine = ++starts;
+      await until(() => _made >= mine); // the engine waits for its certificate
       engine();
     };
     await tester.runAsync(() async {
