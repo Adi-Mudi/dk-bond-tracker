@@ -50,7 +50,11 @@ class RiskNotConfirmed extends SaveOutcome {
 }
 
 class CompanyBought extends SaveOutcome {
-  const CompanyBought();
+  const CompanyBought({this.isin, this.company});
+
+  /// The bond that is bought already.
+  final String? isin;
+  final String? company;
 }
 
 /// From the Portfolio on nothing of the entry changes.

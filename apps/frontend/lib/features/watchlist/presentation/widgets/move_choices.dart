@@ -76,13 +76,11 @@ class CreditDayCard extends StatelessWidget {
 
   List<Widget> _closed(AppLocalizations words) {
     final day = draft.facts.creditDay;
-    // The sentence for an own day of the Watchlist waits for the Developer
-    // (FE-D-59); the one of the websites would be wrong there.
     final source = day == null
         ? words.moveDayUnknown
         : day == draft.bond.site.creditDay
         ? words.moveDayFromWebsites
-        : null;
+        : words.moveDayOwn;
     return [
       Text(words.moveDay, style: moveHint),
       const SizedBox(height: 5),
@@ -121,11 +119,10 @@ class CreditDayCard extends StatelessWidget {
           ),
         ),
       ),
-      if (source != null)
-        Padding(
-          padding: const EdgeInsets.only(top: 5),
-          child: Text(source, style: moveHint),
-        ),
+      Padding(
+        padding: const EdgeInsets.only(top: 5),
+        child: Text(source, style: moveHint),
+      ),
     ];
   }
 }

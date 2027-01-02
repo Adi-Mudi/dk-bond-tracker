@@ -11,12 +11,16 @@ class ProblemStrip extends StatelessWidget {
     required this.text,
     required this.onAgain,
     this.onDismiss,
+    this.reason,
     this.wait = 0,
     super.key,
   });
 
   final String title;
   final String text;
+
+  /// Why it did not work, above [text].
+  final Widget? reason;
   final VoidCallback onAgain;
 
   /// Seconds until Try again can be tapped.
@@ -34,6 +38,7 @@ class ProblemStrip extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               RedTitle(title),
+              ?reason,
               Text(text, style: AppText.caption),
             ],
           ),

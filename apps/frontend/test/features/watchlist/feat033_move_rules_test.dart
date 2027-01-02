@@ -62,6 +62,7 @@ void main() {
     expect(slip(today), isNull);
     expect(slip(DateTime.utc(2026, 12, 31)), DaySlip.inFuture);
     expect(slip(DateTime.utc(1990)), isNull);
+    expect(slip(DateTime.utc(1989, 12, 31)), DaySlip.tooEarly);
   });
 
   test('FEAT033 TC7 the day stands before the end of the bond', () {
