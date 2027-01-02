@@ -1,16 +1,17 @@
 {
  "id": "foundation-record",
  "title": "The foundation: its parts and how a feature uses them",
- "version": "0.1.1",
- "versionNote": "owner-without-a-false-signature",
+ "version": "0.2.0",
+ "versionStage": "dev.1",
+ "versionNote": "the-parts-fit-the-code-of-today",
  "owner": "Claude (tech lead)",
- "updatedOn": "2026-12-31",
+ "updatedOn": "2027-01-02",
  "date": "2026-12-21",
  "status": "open: locked after the first feature with the tag of that release; signed by the tech lead and the Developer",
  "lock_state": "Draft",
  "scope": {
-  "read_path": "start of the app → getHealth with the one-time key → the engine opens the database and tests it → the app frame",
-  "write_path": "the engine creates and upgrades the tables; the first saved row comes with the first feature (step 7)",
+  "read_path": "start of the app → getHealth over HTTPS inside the phone (ADR-0068), with the one-time key → the engine opens the database and tests it → the app frame",
+  "write_path": "the engine creates and upgrades the tables; the first saved rows came with the first feature, FEAT-236, in release 2.4.0",
   "order": "build → test on the emulator → review → merge → test on the Developer's phone (M2) → first feature → lock"
  },
  "parts": [
@@ -19,34 +20,39 @@
    "part": "theme, colours, fonts",
    "where": "apps/frontend/lib/core/theme/app_theme.dart",
    "how_a_feature_uses_it": "take colours, sizes and text styles from the theme",
-   "how_it_changes": "change design/frontend/tokens.json, then make format; never by hand"
+   "also": ["apps/frontend/lib/core/theme/page_look.dart", "apps/frontend/lib/core/theme/glass_color.dart"],
+   "how_it_changes": "change design/frontend/tokens.json, then make format; app_theme.dart is never changed by hand, the two files beside it are"
   },
   {
    "id": "F02",
-   "part": "frame and routing",
+   "part": "frame, routing and windows",
    "where": "apps/frontend/lib/core/router/app_router.dart",
-   "how_a_feature_uses_it": "give the page to createRouter in main.dart; a sub-page is a route below its menu item",
+   "also": ["apps/frontend/lib/core/widgets/app_frame.dart", "apps/frontend/lib/core/widgets/window_route.dart"],
+   "how_a_feature_uses_it": "give the page to createRouter in main.dart; a sub-page is a route below its menu item; a window or sheet opens and closes through window_route.dart, as in Portfolio, Goals and Settings (the windows of the Watchlist and the menu More are older and still call Flutter directly)",
    "how_it_changes": "only with a front-end change request"
   },
   {
    "id": "F03",
-   "part": "start, fault and lock pages",
+   "part": "start, fault and lock pages, and the shared page parts",
    "where": "apps/frontend/lib/core/widgets/",
-   "how_a_feature_uses_it": "nothing to do: a page is shown only after start and unlock",
+   "also": ["apps/frontend/lib/core/widgets/start_page.dart", "apps/frontend/lib/core/widgets/app_lock.dart", "apps/frontend/lib/core/widgets/copy_tag.dart", "apps/frontend/lib/core/widgets/toast.dart"],
+   "how_a_feature_uses_it": "nothing to do for start and lock: a page is shown only after start and unlock, or while the owner has turned the lock off or paused it (FEAT-157); a name or an ISIN that can be copied is a CopyTag, a short line is a toast, each from this folder",
    "how_it_changes": "only with a front-end change request"
   },
   {
    "id": "F04",
    "part": "connection to the engine",
    "where": "apps/frontend/lib/core/network/generated/engine_api.dart",
-   "how_a_feature_uses_it": "read apiProvider in a repository in data/; never in a page",
-   "how_it_changes": "change the contract, then make format"
+   "also": ["apps/frontend/lib/core/network/api_client.dart", "apps/frontend/lib/core/network/connection.dart", "apps/backend/src/shared/web_server.py"],
+   "how_a_feature_uses_it": "read apiProvider in a repository in data/, never in a page; the way is HTTPS with TLS 1.3 to 127.0.0.1 and a new certificate at each start (ADR-0068), and a feature has nothing to do for it",
+   "how_it_changes": "the calls: change the contract, then make format; the way itself: a new decision record"
   },
   {
    "id": "F05",
    "part": "state",
    "where": "docs/adr/0010-state-management.json",
-   "how_a_feature_uses_it": "one Notifier per page in presentation/",
+   "also": ["apps/frontend/lib/core/utils/state.dart"],
+   "how_a_feature_uses_it": "one Store per page in presentation/, by the names of state.dart; only that file knows the library Riverpod",
    "how_it_changes": "a new decision record"
   },
   {
@@ -60,8 +66,9 @@
    "id": "F07",
    "part": "engine start, settings, database",
    "where": "apps/backend/src/app.py",
-   "how_a_feature_uses_it": "a feature is added in build() with its own controller, service and repository",
-   "how_it_changes": "settings: design/backend/settings.json first"
+   "also": ["apps/backend/src/shared/config/__init__.py", "apps/backend/src/shared/db/__init__.py", "apps/backend/src/features/sync/kept.py"],
+   "how_a_feature_uses_it": "a feature is added in build() with its own controller, service and repository; a list that works out facts of a bond again and again keeps them with the class Kept, the one exception to no cache (ADR-0071, PROVISIONAL)",
+   "how_it_changes": "settings: design/backend/settings.json first; Kept: a new decision record"
   },
   {
    "id": "F08",
@@ -109,8 +116,43 @@
    "id": "F14",
    "part": "flags",
    "where": "design/backend/settings.json",
-   "how_a_feature_uses_it": "a feature that is not proved is off behind a flag in Settings",
+   "how_a_feature_uses_it": "a feature that is not proved is off behind a flag of this list; today there are two, DRIVE_BACKUP and DEBUG_TOOLS, both off and not shown to the owner",
    "how_it_changes": "design/backend/settings.json first"
+  }
+ ],
+ "checked_against_the_code": {
+  "on": "2027-01-02",
+  "commit": "84ffdb9c0",
+  "by": "Claude (builder 12), not an independent reader",
+  "result": "F06 and F08 to F13 stand as they were; F01 to F05, F07 and F14 were corrected. No part was added or taken out"
+ },
+ "tag_proposed": {
+  "tag": "2.4.0+first-start-and-the-old-app",
+  "why": "the status of this record asks for the tag of the release with the first feature; that is FEAT-236 First start, released on 2026-12-23 (CHANGELOG.md)",
+  "limit": "parts changed after that release: HTTPS inside the phone came with 3.4.0, kept.py is in 3.5.0, and window_route.dart and copy_tag.dart are in no release yet. If the tag shall hold the parts as they are described here, it is the tag of the release that lands this branch; the Developer decides with the signature",
+  "state": "proposal, not decided"
+ },
+ "conditions_proposed": [
+  {
+   "id": "FC-1",
+   "title": "The start on the phone is slower than its goal",
+   "fact": "first bond after a cold start: 3.97 s in the middle and 3.99 s at worst on 2026-12-31, goal at most 3.5 s (NFR-PERF-004, a Should); docs/planning/phone-speed.json, part 1",
+   "since_then": "release 3.4.0 changed the start (ADR-0069); no later measurement on the phone is recorded",
+   "proposal": "sign with this condition open; without it the second line of opened_again_when would open the foundation again at once",
+   "closes_with": "a new measurement of 3 cold starts on the phone of the Developer, and a repair or an accepted new goal if it is still above 3.5 s",
+   "owner": "Claude measures, the Developer allows the run",
+   "due": "proposal: before the release that lands this branch",
+   "state": "proposal, not decided"
+  },
+  {
+   "id": "FC-2",
+   "title": "The rest of the AI set-up (condition C4)",
+   "fact": "guards, guard tests, mistake register and AI records are merged (pull request 498, release 2.3.0); the AI Build Gate and the Agents Lock are not signed; docs/build/build-plan.json C4 is open, due 2027-01-05",
+   "proposal": "sign with this condition open, because the Developer signs these two at the end",
+   "closes_with": "the signature of the Developer on the AI Build Gate and on the Agents Lock",
+   "owner": "the Developer",
+   "due": "2027-01-05, as in C4",
+   "state": "proposal, not decided"
   }
  ],
  "rules": [
