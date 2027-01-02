@@ -26,6 +26,9 @@ import rules
 INDIA = dt.timezone(dt.timedelta(hours=5, minutes=30))
 STAGE = re.compile(r'^( *"versionStage": "dev\.)(\d+)(",?)$', re.M)  # a record
 INFO = re.compile(r"^(  version: [\"']?\d+\.\d+\.\d+-dev\.)(\d+)(\+.*)$", re.M)  # the contract
+DART_TEST = re.compile(
+    r"^  test\(\s*'([^']*)'.*?^  (?:\}\)|\));\n\n?", re.M | re.S
+)  # a test of its own, not in a group
 LAYOUT = re.compile(r"layout_lock_test\.dart$|approved_layout\.json$|/goldens/.+\.png$")
 YES = re.compile(r"^Layout-approved: Developer \d{4}-\d{2}-\d{2} \S.*$", re.M)
 TITLE_MAX = 72
@@ -36,7 +39,9 @@ class Stop(Exception):
 
 
 def git(*args, data=None, env=None):
-    done = subprocess.run(["git", *args], input=data, capture_output=True, env={**os.environ, **(env or {})}, check=False)
+    done = subprocess.run(
+        ["git", *args], input=data, capture_output=True, env={**os.environ, **(env or {})}, check=False
+    )
     if done.returncode:
         raise Stop(f"git {' '.join(args[:4])}: {done.stderr.decode('utf-8', 'replace').strip()}")
     return done.stdout
@@ -107,7 +112,21 @@ def earlier(path, text, how, number):
         if len(kept) == len(lines):
             raise Stop(f"{path}: no line fits {wanted.pattern}; look at the file and change its state in rules.py")
         return "".join(kept)
+    if how.startswith("without tests: "):
+        return without_tests(path, text, how.removeprefix("without tests: "))
     raise Stop(f"{path}: unknown state {how}")
+
+
+def without_tests(path, text, wanted):
+    """Each name of the pattern (split at |) must take out exactly one test, or the program stops."""
+    for name in wanted.split("|"):
+        found = [one for one in DART_TEST.finditer(text) if re.search(name, one[1])]
+        if len(found) != 1:
+            raise Stop(
+                f"{path}: {len(found)} tests have the words: {name}; look at the file and change its state in rules.py"
+            )
+        text = text[: found[0].start()] + text[found[0].end() :]
+    return text
 
 
 def states_of(files):
@@ -129,7 +148,9 @@ def states_of(files):
 
 def days(base, tree, paths):
     """Author dates of the first and the last original commit that touched these files."""
-    told = git("log", "--no-merges", "--format=%aI", "--stdin", data="\n".join([f"{base}..{tree}", "--", *paths]).encode())
+    told = git(
+        "log", "--no-merges", "--format=%aI", "--stdin", data="\n".join([f"{base}..{tree}", "--", *paths]).encode()
+    )
     found = sorted(told.decode().split(), key=dt.datetime.fromisoformat)
     if not found:
         raise Stop(f"no original commit changed {paths[0]} and the files beside it")
@@ -164,7 +185,10 @@ def message(rule, base, tree, files, own, args, when):
     text.append(f"Laid down again from {tree[:9]}, where the single steps stand.")
     words = layout_words(base, tree, files, own)
     if words:
-        text += ["", *(f"The next word on the layout is copied from {commit}." for commit in dict.fromkeys(words.values()))]
+        text += [
+            "",
+            *(f"The next word on the layout is copied from {commit}." for commit in dict.fromkeys(words.values())),
+        ]
     foot = [*textwrap.wrap(" ".join(rule["footer"].split()), 100)] if "footer" in rule else []
     foot += list(words)
     foot += [f"Claude-Session: {args.session}"] if args.session else []
@@ -188,7 +212,12 @@ def lay(args):
     if args.plan:
         for rule in rules.COMMITS:
             parts = [path for name, path in made if name == rule["id"]]
-            print(f"\n{rule['title']}", *(f"  {p}" for p in whole[rule["id"]]), *(f"  {p} (a state)" for p in parts), sep="\n")
+            print(
+                f"\n{rule['title']}",
+                *(f"  {p}" for p in whole[rule["id"]]),
+                *(f"  {p} (a state)" for p in parts),
+                sep="\n",
+            )
         return None
     ref = f"refs/heads/{args.new}"
     if line("for-each-ref", ref) or line("for-each-ref", f"refs/remotes/origin/{args.new}"):
@@ -201,8 +230,16 @@ def lay(args):
             name = rule["id"]
             rows = {path: files[path][1:] for path in whole[name]}
             parts = {path: row for (at, path), row in made.items() if at == name}
-            told = [f"{'0' if files.get(p, 'M')[0] == 'D' else mode} {blob}\t{p}" for p, (mode, blob) in {**rows, **parts}.items()]
-            git("update-index", "--index-info", data=("\n".join(told) + "\n").encode("utf-8") if told else b"", env=own_index)
+            told = [
+                f"{'0' if files.get(p, 'M')[0] == 'D' else mode} {blob}\t{p}"
+                for p, (mode, blob) in {**rows, **parts}.items()
+            ]
+            git(
+                "update-index",
+                "--index-info",
+                data=("\n".join(told) + "\n").encode("utf-8") if told else b"",
+                env=own_index,
+            )
             now = line("write-tree", env=own_index)
             if now == line("rev-parse", f"{parent}^{{tree}}"):
                 print(f"note: nothing is left for: {rule['title']}")
@@ -234,7 +271,9 @@ def main(argv):
     what.add_argument("--plan", action="store_true", help="only show which file goes where")
     parser.add_argument("--branch", default="feat-033-portfolio-goals", help="where the work was built, for the text")
     parser.add_argument("--session", help="the address of the session, for the text")
-    parser.add_argument("--helper", default="Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>", help="the last line")
+    parser.add_argument(
+        "--helper", default="Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>", help="the last line"
+    )
     try:
         lay(parser.parse_args(argv))
     except Stop as why:

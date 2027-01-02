@@ -41,7 +41,7 @@ LATE = [
     "contracts/locks/*",
 ]
 # The repairs of faults that feat itself has. Each test was red there.
-LOG = [f"{CORE}storage/shell_log.dart", f"{TEST}core/storage/shell_log_test.dart", f"{PYTEST}test_feat033_log_mask.py"]
+LOG = [f"{CORE}storage/shell_log.dart", f"{PYTEST}test_feat033_log_mask.py"]
 COPY = ["config/scripts/strength_test.py", f"{PYTEST}test_feat242_rule_edges.py"]
 DATABASE_TESTS = [
     f"{PYTEST}test_feat033_version_8.py",
@@ -56,32 +56,39 @@ CONTRACT_TESTS = [
     f"{PYTEST}contract_help.py",
     f"{PYTEST}test_feat242_contract_checker.py",
     f"{PYTEST}test_feat242_question_checks.py",
-    f"{PYTEST}test_feat242_generated_requests.py",
     "tests/integration/test_contract_lists.py",
 ]
 GOAL_TESTS = [f"{PYTEST}test_feat033_goals.py"]
-DESIGN = ["docs/reviews/fe-design/*", "docs/reviews/post-v1/*", f"{PLAN}locks/front-end-design-*", f"{PLAN}app-navigation.*"]
+DESIGN = [
+    "docs/reviews/fe-design/*",
+    "docs/reviews/post-v1/*",
+    f"{PLAN}locks/front-end-design-*",
+    f"{PLAN}app-navigation.*",
+]
 # Front-end tests that open the whole app or the form of the Move.
 WHOLE_APP = [
     f"{TEST}connect_test.dart",
-    f"{TEST}feat*_test.dart",
+    f"{TEST}feat[0-9]*_test.dart",
     f"{TEST}real_*_test.dart",
     f"{TEST}features/feat033_large_screens_test.dart",
     f"{TEST}features/portfolio/feat033_name_in_question_test.dart",
     f"{TEST}features/portfolio/feat088_portfolio_pictures_test.dart",
 ]
 WATCHLIST_PICTURES = [f"{TEST}goldens/{one}*.png" for one in ("details", "ledger_", "remove", "move_")]
+WORDS = f"{TEST}features/portfolio/feat088_contract_words_test.dart"  # it reads Portfolio and Goals
 REHEARSAL = f"{TEST}feat033_journeys_rehearsal_test.dart"
 
 COMMITS = [
     {
         "id": "log",
-        "title": "fix(logging): #622 FEAT-033 a very long error text stopped the app",
+        "title": "fix(logging): #622 FEAT-033 long texts and touching values in the log",
         "take": LOG,
         "text": """The mask of the log tried each letter of a text as the start of a mail address. A text of 200,000 letters took
 minutes, in the engine and in the app (PG-19, PG-21, PG-22). Now an address is tried only where a name begins, and the
-work grows only with the length of the text. A name of any length is hidden, and so is an ISIN or a key that touches one.
-This fault stands in feat; the new tests are red there.""",
+work grows only with the length of the text. An ISIN that touches a key or an address stayed in the log; it is hidden now.
+These faults stand in feat; the new tests are red there. Two more tests of the app measure the time of a text of 200,000
+and of 1,000,000 letters. On the code of feat they would run longer than the red-first check waits, so they come with
+the pages of the Portfolio.""",
     },
     {
         "id": "copy",
@@ -100,7 +107,13 @@ lists of designs, the points for the Developer and the lock records of the front
     {
         "id": "requirements",
         "title": "docs(requirements): #622 FEAT-033 FEAT-157 specs, rules and decisions",
-        "take": ["docs/specs/*", f"{PLAN}*", "docs/adr/*", "docs/reviews/portfolio-goals/*", "docs/reviews/requirements/*"],
+        "take": [
+            "docs/specs/*",
+            f"{PLAN}*",
+            "docs/adr/*",
+            "docs/reviews/portfolio-goals/*",
+            "docs/reviews/requirements/*",
+        ],
         "but": [f"{PLAN}locks/*", f"{PLAN}app-navigation.*", f"{PLAN}user-docs-plan.json"],
         "text": """The requirements of Portfolio, Goals, Move to Portfolio and the app lock: PRD, RTM, rules, glossary, traceability
 matrix, the specs of FEAT-033, FEAT-060, FEAT-070, FEAT-088, FEAT-095, FEAT-098 and FEAT-157, ADR-0071, the decisions and
@@ -177,6 +190,7 @@ Due payout, one bond has one final payment, and how a bond ends is one rule ever
             *LOCK,
             *WHOLE_APP,
             *WATCHLIST_PICTURES,
+            WORDS,
             f"{CORE}network/generated/*",
             f"{TEST}core/network/generated/*",
             f"{TEST}features/goals/*",
@@ -186,12 +200,13 @@ Due payout, one bond has one final payment, and how a bond ends is one rule ever
         "code": True,
         "text": """Holdings, the page of a bond, Payout Details and the sheet of a payment with its checks, and the shared parts of the
 app: words, windows, copy sign, menu and the eye. main.dart opens the pages when all of them are there.
+With the two tests of the time that the log needs for a very long text; its repair is the first commit.
 Repaired on the branch before feat saw it: names in a question were enlarged twice, and a window closed twice.""",
     },
     {
         "id": "goals-app",
         "title": "feat(goals): #622 FEAT-033 the pages of the Goals",
-        "take": [f"{LIB}goals/*", f"{TEST}features/goals/*", f"{TEST}goldens/goal*"],
+        "take": [f"{LIB}goals/*", WORDS, f"{TEST}features/goals/*", f"{TEST}goldens/goal*"],
         "code": True,
         "text": """The list of goals, the page of a goal with its months and bonds, the form, Archive and Undo.
 Repaired on the branch before feat saw it: contrast, names of controls, and lists of 1,000 goals.""",
@@ -210,7 +225,13 @@ Repaired on the branch before feat saw it: the number of starts had no column, s
     {
         "id": "move",
         "title": "feat(watchlist): #622 FEAT-033 Move to Portfolio, all pages connected",
-        "take": [f"{LIB}watchlist/*", "apps/frontend/lib/main.dart", f"{TEST}features/watchlist/*", *WHOLE_APP, *WATCHLIST_PICTURES],
+        "take": [
+            f"{LIB}watchlist/*",
+            "apps/frontend/lib/main.dart",
+            f"{TEST}features/watchlist/*",
+            *WHOLE_APP,
+            *WATCHLIST_PICTURES,
+        ],
         "but": [REHEARSAL],
         "code": True,
         "text": """The form with its checks, the old payouts, the question before the Move and the way to Goals and back. main.dart
@@ -219,7 +240,13 @@ connects Portfolio, Goals, Settings and the Move, so the app opens them from her
     {
         "id": "journeys",
         "title": "test(journeys): #622 FEAT-033 Portfolio, Goals and the Move on emulators",
-        "take": ["apps/frontend/integration_test/*", REHEARSAL, "config/scripts/journeys.sh", "config/scripts/README.md", "tests/helpers/*"],
+        "take": [
+            "apps/frontend/integration_test/*",
+            REHEARSAL,
+            "config/scripts/journeys.sh",
+            "config/scripts/README.md",
+            "tests/helpers/*",
+        ],
         "text": """The journeys with an engine that holds example bonds, and their rehearsal without an emulator.""",
     },
     {
@@ -231,7 +258,7 @@ It is one late step, because other teams change the same files and land first.""
     },
     {
         "id": "guide",
-        "title": "docs(user): #622 FEAT-033 FEAT-157 the guide of Portfolio, Goals and lock",
+        "title": "docs(user): #622 FEAT-033 FEAT-157 the guide of the pages and the lock",
         "take": ["docs/user/*", f"{PLAN}user-docs-plan.json"],
         "text": """How a bond moves to the Portfolio, how the lock is paused, and what the signs and messages mean.""",
     },
@@ -263,6 +290,7 @@ records with the sums of the finished files. Entries that say PROVISIONAL still 
 # path: [(commit, how the finished file is made earlier), ...]; the last commit takes the file as it is.
 #   "counter"          the same words, only the counter of versionStage is lower
 #   "without: REGEX"   the finished file without the lines that fit
+#   "without tests: REGEX"   the finished Dart test file without the tests whose name fits
 SPEC = "docs/specs/FEAT-033.json"
 STATES = {
     SPEC: [
@@ -273,5 +301,9 @@ STATES = {
     "docs/specs/FEAT-157.json": [("requirements", "counter"), ("lock", "finished")],
     "contracts/openapi.yaml": [("contract", "counter"), ("contract-records", "finished")],
     f"{ENGINE}shared/logging/__init__.py": [("log", 'without: "settings_changed"'), ("lock", "finished")],
+    f"{TEST}core/storage/shell_log_test.dart": [
+        ("log", "without tests: letters is masked at once|the work grows only with the length"),
+        ("portfolio-app", "finished"),
+    ],
     f"{ENGINE}app.py": [("portfolio-engine", r"without: features\.settings|add_settings\("), ("lock", "finished")],
 }
