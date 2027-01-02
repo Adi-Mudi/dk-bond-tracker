@@ -69,7 +69,8 @@ def facts_body(shown: Shown) -> dict[str, Any] | None:
 def returns_body(shown: Shown) -> dict[str, Any]:
     holding, bought = shown.held.one, shown.held.bought
     got = rules.received(bought.lines)
-    yearly = rules.yearly_return(holding.purchase_on, holding.invested, bought.lines, shown.today)
+    at = (holding.purchase_on, holding.invested, bought.lines, shown.today)
+    yearly = rules.yearly_return(*at, is_repaid=bought.is_repaid)
     return {
         "invested": money(holding.invested),
         "received": money(got),

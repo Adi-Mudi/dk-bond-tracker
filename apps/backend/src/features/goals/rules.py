@@ -27,12 +27,15 @@ class Goal:
 
 @dataclass(frozen=True)
 class Paid:
-    """A saved payment; an early exit has its proceeds as the amount, "Not for me" has 0."""
+    """A saved payment; an early exit has its proceeds as the amount, "Not for me" has 0.
+
+    `credit_on` is empty for a payment of the old app."""
 
     month: str
     kind: str
     received_minor: int
     principal_minor: int
+    credit_on: dt.date | None = None
 
 
 @dataclass(frozen=True)
@@ -98,14 +101,21 @@ def months_of(start_on: dt.date, end_on: dt.date) -> tuple[str, ...]:
     return tuple(f"{count // 12:04}-{count % 12 + 1:02}" for count in counts)
 
 
+def hides_principal(kind: str, principal_minor: int, credit_on: dt.date | None) -> bool:
+    """A maturity of the old app: it was saved without its principal and without a day, and brought all that was left (D-07).
+
+    This is the one place of this rule; the Portfolio asks here too."""
+    return kind == "maturityRedemption" and principal_minor == 0 and credit_on is None
+
+
 def interest_of(paid: Paid, invested_minor: int) -> int:
     """The return in a payment: the amount without principal. An early exit brings none.
 
-    The old app saved a maturity without its principal: there the invested amount stands for it (D-07)."""
+    For a maturity of the old app the invested amount stands for the principal (D-07)."""
     if paid.kind == "earlyExit":
         return 0
     principal = paid.principal_minor
-    if paid.kind == "maturityRedemption" and principal == 0:
+    if hides_principal(paid.kind, principal, paid.credit_on):
         principal = invested_minor
     return max(0, paid.received_minor - principal)
 
@@ -116,10 +126,8 @@ def by_month(linked: Iterable[Linked]) -> dict[str, Side]:
     for one in linked:
         bought = month_of(one.purchase_on)
         found[bought] = added([found[bought], Side(one.invested_minor, 0)])
-        # A maturity without principal beside payments with it: all of it came before, so this one is interest.
-        unknown = 0 if any(paid.principal_minor for paid in one.paid) else one.invested_minor
         for paid in one.paid:
-            found[paid.month] = added([found[paid.month], Side(0, interest_of(paid, unknown))])
+            found[paid.month] = added([found[paid.month], Side(0, interest_of(paid, one.invested_minor))])
     return dict(found)
 
 

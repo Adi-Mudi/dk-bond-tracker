@@ -123,7 +123,8 @@ def test_FEAT070_TC9_money_before_and_after_the_goal_counts_as_saved():
         (Paid("2026-11", "earlyExit", 5_000_00, 0), 0),
         (Paid("2026-11", "interestAfterTds", 0, 0), 0),
         (Paid("2026-11", "interestPlusPrincipal", 90_00, 91_00), 0),
-        # the old app did not write down the principal: the invested amount stands for it (D-07)
+        (Paid("2026-11", "maturityRedemption", 80_00, 0, TODAY), 80_00),
+        # the old app wrote down no principal and no day: the invested amount stands for the principal (D-07)
         (Paid("2026-11", "maturityRedemption", 1_180_00, 0), 130_00),
         (Paid("2026-11", "maturityRedemption", 1_000_00, 0), 0),
     ],
@@ -133,10 +134,10 @@ def test_FEAT060_TC6_only_interest_is_a_return(paid, expected):
 
 
 def test_FEAT060_TC57_after_all_of_the_principal_the_maturity_is_interest():
-    """Bought for 1,050 rupees. A maturity without principal is one of the old app (D-07) only when none came before it."""
+    """Bought for 1,050 rupees. A maturity without principal is one of the old app (D-07) only when it has no day (PG-42)."""
     whole = Paid("2026-09", "principalOnly", 1_000_00, 1_000_00)
-    for before, returns in (((whole,), 80_00), ((), 0)):
-        bonds = [buy("2026-08-31", 1_050, *before, Paid("2026-11", "maturityRedemption", 80_00, 0))]
+    for before, day, returns in (((whole,), TODAY, 80_00), ((), None, 0), ((whole,), None, 0)):
+        bonds = [buy("2026-08-31", 1_050, *before, Paid("2026-11", "maturityRedemption", 80_00, 0, day))]
         assert by_month(bonds)["2026-11"] == Side(0, returns)
 
 
@@ -190,6 +191,7 @@ PAID = st.builds(
     st.sampled_from(["interestAfterTds", "principalOnly", "maturityRedemption", "earlyExit"]),
     st.integers(0, 10**9),
     st.integers(0, 10**9),
+    st.sampled_from([None, TODAY]),
 )
 
 
@@ -204,8 +206,7 @@ def test_FEAT060_TC5_saved_is_every_amount_once(bonds, days, made_on, monthly):
     found = progress_of(Goal("x", *days, monthly, made_on), bonds, TODAY)
     everything = 0
     for one in bonds:
-        unknown = 0 if any(paid.principal_minor for paid in one.paid) else one.invested_minor
-        everything += one.invested_minor + sum(interest_of(paid, unknown) for paid in one.paid)
+        everything += one.invested_minor + sum(interest_of(paid, one.invested_minor) for paid in one.paid)
     assert found.saved_minor == everything
     assert found.rows[-1].running_minor + found.after.invested_minor + found.after.returns_minor == everything
     assert found.completed == sum(one.state == "met" for one in found.rows)

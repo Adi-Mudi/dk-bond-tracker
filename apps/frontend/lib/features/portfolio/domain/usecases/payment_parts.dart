@@ -36,13 +36,16 @@ bool _endsBond(int? amountMinor, PaymentMonth month) =>
     amountMinor >= month.principalMinor;
 
 /// The types the owner can choose for an amount (D-06). Any other type would
-/// leave a bond open that is paid back. A bond ends only once.
+/// leave a bond open that is paid back. A bond ends only once, and when no
+/// principal is left no type brings any.
 List<PaymentType> offeredTypes(int? amountMinor, PaymentMonth month) =>
     _endsBond(amountMinor, month)
     ? const [PaymentType.maturity]
     : [
         for (final type in PaymentType.values)
-          if (!type.isFinal || !month.isEndedElsewhere) type,
+          if (!(type.isFinal && month.isEndedElsewhere) &&
+              !(type.isPartOfPrincipal && month.principalMinor == 0))
+            type,
       ];
 
 /// The type that fits an amount, TDS first; [matched] is false when none does.
