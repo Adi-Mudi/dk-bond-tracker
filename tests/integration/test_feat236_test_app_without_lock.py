@@ -191,6 +191,59 @@ def test_FEAT236_XC9_TC55_no_code_gives_the_app_another_name():
     ]
 
 
+def test_FEAT236_XC9_TC38_the_lock_itself_asks_nothing_about_the_phone_or_the_build():
+    """"_locked = !File('/system/app').existsSync()" and a look into the stack trace opened only the finished real app on a
+    phone. So the lock may use only these names and files; a new one is read by a person first."""
+    text = (APP / "lib/core/widgets/app_lock.dart").read_text(encoding="utf-8")
+    assert re.findall(r"^(?:import|export|part) .*", text, re.MULTILINE) == [
+        "import 'dart:async';",
+        "import 'package:flutter/material.dart';",
+        "import 'package:flutter/services.dart';",
+        "import 'package:app/core/theme/app_theme.dart';",
+        "import 'package:app/core/widgets/start_page.dart';",
+        "import 'package:app/l10n/app_localizations.dart';",
+    ]
+    lock = text.partition("class AppLock ")[2].partition("class LockPage ")[0]
+    lock = re.sub(r"//.*$|'[^']*'", "", lock, flags=re.MULTILINE)
+    assert set(re.findall(r"[A-Za-z_]\w*", lock)) == set(
+        """
+        AppLifecycleState AppLocalizations AppLock BuildContext DateTime Duration Exception ExcludeFocus Function
+        Future LockPage Offstage Stack StackFit State StatefulWidget SystemNavigator TickerMode Unlock Widget
+        WidgetsBinding WidgetsBindingObserver _ _AppLockState _ask _asking _left _locked _question addObserver
+        addPostFrameCallback async await away bool build child children class const context createState detached
+        didChangeAppLifecycleState didPopRoute didUpdateWidget difference dispose enabled excluding expand extends
+        false final fit hidden if initState instance int isNegative key lockMessage mounted nothingPrivate now null of
+        offstage old on onUnlock open override pop question removeObserver required resumed return setState state super
+        tapped this timeout true try unawaited unlock var void widget with zero
+        """.split()
+    )
+
+
+def test_FEAT236_XC9_TC55_nobody_answers_in_the_place_of_android():
+    """The question for PIN and finger goes to Android over such a line. Our own code may hold only the one of dkbt/phone."""
+    code = [
+        one
+        for end in ("kt", "java")
+        for one in sorted((APP / "android/app/src").rglob(f"*.{end}"))
+        if one.name != "GeneratedPluginRegistrant.java"
+    ]
+    found = [line for one in code for line in lines_with(r"(?i)messenger|channel\(|plugin", one.read_text(encoding="utf-8"))]
+    assert found == [
+        "import io.flutter.plugin.common.MethodChannel",
+        'MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "dkbt/phone").setMethodCallHandler { call, result ->'
+    ]
+
+
+def test_FEAT236_XC10_TC49_no_other_line_of_gradle_changes_an_id():
+    files = [one for end in ("kts", "gradle", "properties") for one in sorted((APP / "android").rglob(f"*.{end}"))]
+    found = [line for one in files for line in lines_with("(?i)applicationId|androidComponents", one.read_text(encoding="utf-8"))]
+    assert found == [
+        'applicationId = "com.dkbondtracker.app"',
+        'applicationIdSuffix = ".test"',
+        'applicationIdSuffix = ".dev"',
+    ]
+
+
 def flavours():
     """Every app of the Android build, each with its settings."""
     block = GRADLE.partition("\n    productFlavors {\n")[2].partition("\n    }\n")[0]

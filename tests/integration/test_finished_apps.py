@@ -30,8 +30,10 @@ case "$*" in
       echo '<hierarchy><node package="com.dkbondtracker.app" text="" content-desc="The app could not start" password="false" bounds="[0,0][1,1]" /></hierarchy>'
     elif [ -e "pages/$app.again" ] && [ "$(grep -c x "starts-$app")" -ge 2 ]; then cat "pages/$app.again"
     elif [ -e "pages/$app.later" ] && [ "$(grep -c x looks)" -ge 2 ]; then cat "pages/$app.later"
+    elif [ -e tapped ] && [ -e "pages/$app.tapped" ]; then cat "pages/$app.tapped"
     elif [ -e typed ] && [ -e "pages/$app.typed" ]; then cat "pages/$app.typed"; else cat "pages/$app"; fi;;
   *"input text 1111"*) touch typed;;
+  *"input tap"*) touch tapped;;
 esac
 exit 0
 """
@@ -47,6 +49,7 @@ def finished(tmp_path, **pages):
         ("typed", f"{REAL}.typed", REAL),
         ("again", f"{TEST}.again", TEST),  # the second start
         ("later", f"{REAL}.later", REAL),  # the second look at the same start
+        ("tapped", f"{REAL}.tapped", REAL),  # after a tap on Unlock
     ):
         if name not in shown:
             continue
@@ -102,6 +105,8 @@ def test_FEAT236_XC9_TC54_the_test_app_opens_and_the_real_app_asks(tmp_path):
         ({"typed": LOCKED}, "the finished real app did not open with the PIN"),
         ({"again": LOCKED}, "the finished TEST app has a lock"),
         ({"later": OPEN}, "the finished real app is open without a question"),
+        ({"real": LOCKED, "later": OPEN}, "the finished real app is open without a question"),
+        ({"real": LOCKED, "tapped": OPEN}, "the finished real app opened, and Android never asked for the PIN"),
     ],
 )
 def test_FEAT236_XC9_TC54_a_finished_app_with_the_wrong_lock_is_a_fault(tmp_path, pages, said):
