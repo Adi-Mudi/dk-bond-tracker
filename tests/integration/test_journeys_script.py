@@ -82,7 +82,7 @@ def ask(tmp_path, adb, call):
     """What the script does with a phone that acts like this small adb."""
     (tmp_path / "adb").write_text(f"#!/bin/sh\n{adb}\n", encoding="utf-8")
     (tmp_path / "adb").chmod(0o755)
-    code = f'set -euo pipefail; PATH="{tmp_path}:$PATH"; DKBT_DEVICE=one\n{function("where")}\n{function("within")}\n{call}'
+    code = f'set -euo pipefail; PATH="{tmp_path}:$PATH"; DKBT_DEVICE=one\n{function("verifier")}\n{function("where")}\n{function("within")}\n{call}'
     ran = subprocess.run(["bash", "-c", code], input="a\nb\n", capture_output=True, text=True, timeout=60, check=False)
     return ran.returncode, ran.stdout, ran.stderr
 
@@ -120,11 +120,14 @@ case "$*" in
   *getprop*) echo 1;;
   *meminfo*) echo "MemAvailable: 1234 kB"; echo "/dev/vda 5.8G 5.7G 0.1G 99% /data";;
   *"package installs"*) echo "Session 77: mCommitted=false";;
+  *"package verifiers"*) echo "package_verifier_enable: 1"; echo "Required: a.verifier (uid=10001)";;
+  *"uiautomator dump"*) echo '<node text="Send app for a security check?" bounds="[0,0][9,9]"/>';;
+  *screencap*) echo "a picture";;
   *logcat*) for n in $(seq 1 90); do echo "D/PackageManager: line $n"; done;;
 esac"""
 
 
-def whole_run(tmp_path, *more, adb=STANDING):
+def whole_run(tmp_path, *more, adb=STANDING, **names):
     """The real script from its first line; only the clock is faster: each limit is one second."""
     for name, words in {
         "adb": adb,
@@ -136,7 +139,7 @@ def whole_run(tmp_path, *more, adb=STANDING):
     path = f"{tmp_path}:{os.environ['PATH']}"
     ran = subprocess.run(
         ["bash", ROOT / "config/scripts/journeys.sh", tmp_path / "app.apk", *more],
-        env={**os.environ, "PATH": path, "DKBT_DEVICE": "emulator-1"},
+        env={**os.environ, "PATH": path, "DKBT_DEVICE": "emulator-1", **names},
         stdin=subprocess.DEVNULL,
         capture_output=True,
         text=True,
@@ -168,6 +171,24 @@ def test_an_installation_that_stands_still_names_its_step_and_where_the_phone_st
     assert asked.count(still) == 1, "no silent second try"
     assert asked.count(" install ") == (still == " install "), "nothing is installed from half a file"
     assert asked.count("shell rm -f /data/local/tmp/journeys.apk") == 1, "the file does not stay"
+
+
+def test_a_question_that_waits_on_the_page_is_seen_after_a_stopped_installation(tmp_path):
+    """On the phone of the Developer Play Protect asked, and adb waited until its limit (2027-01-02)."""
+    _, fault, asked = whole_run(tmp_path, RUNNER_TEMP=str(tmp_path / "runner"))
+    assert 'text="Send app for a security check?"' in fault
+    assert "Required: a.verifier (uid=10001)" in fault
+    assert "a picture of the page is kept: zz-where.png" in fault
+    assert (tmp_path / "runner/seen/zz-where.png").read_text(encoding="utf-8") == "a picture\n"
+    assert "input tap" not in asked, "the question is shown, never answered"
+
+
+def test_a_phone_that_gives_no_picture_does_not_hide_the_rest(tmp_path):
+    adb = STANDING.replace('echo "a picture"', "exit 1")
+    code, fault, _ = whole_run(tmp_path, adb=adb, RUNNER_TEMP=str(tmp_path / "runner"))
+    assert code == 124
+    assert "the phone gave no picture" in fault
+    assert "Session 77" in fault
 
 
 def put(tmp_path, adb):
@@ -215,7 +236,19 @@ def test_on_the_phone_of_a_person_no_list_of_its_apps_is_shown(tmp_path):
     adb = 'case "$*" in *" install "*) exec sleep 30;; *) echo "asked: $*";; esac'
     _, _, fault = ask(tmp_path, adb, "KEPT=installed.apk; within 1 install x")
     assert "meminfo" in fault
-    assert "logcat" not in fault and "dumpsys" not in fault
+    assert not re.search("logcat|dumpsys|screencap|uiautomator|settings", fault)
+    assert "a question can wait there for an answer, for example of Google Play Protect" in fault
+
+
+def test_no_run_changes_who_looks_at_an_app(tmp_path):
+    """The look is only told, on an emulator before the first installation; on the phone of a person nobody asks for it."""
+    verifier = [line for line in run_it(tmp_path)[2].splitlines() if "verifier" in line]
+    assert len(verifier) == 1
+    assert "settings get global" in verifier[0]
+    (tmp_path / "person").mkdir()
+    asked = run_it(tmp_path / "person", tmp_path / "person/kept.apk")[2]
+    assert "verifier" not in asked
+    assert not re.search(r"settings (put|delete)", SCRIPT)
 
 
 # A phone that does everything right: it remembers what was asked, which file was brought last and which part runs.
