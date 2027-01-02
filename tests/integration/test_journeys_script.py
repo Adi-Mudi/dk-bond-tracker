@@ -1,14 +1,19 @@
 """The run on the emulator answers one message of Android, and a fault of our own app stays a fault."""
 
+import importlib.util
 import os
 import re
 import shutil
 import subprocess
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 import pytest
 
 ROOT = Path(__file__).resolve().parents[2]
+SPEC = importlib.util.spec_from_file_location("check_fault_list", ROOT / "config/scripts/check_fault_list.py")
+faults = importlib.util.module_from_spec(SPEC)
+SPEC.loader.exec_module(faults)
 SCRIPT = (ROOT / "config/scripts/journeys.sh").read_text(encoding="utf-8")
 LATE = "System UI isn't responding"
 BUTTONS = '<node text="Close app" bounds="[0,100][200,200]"/><node text="Wait" bounds="[0,300][200,400]"/>'
@@ -405,3 +410,49 @@ def test_a_failed_delete_does_not_hide_a_failed_installation(tmp_path):
     code, _, fault, asked = put(tmp_path, 'case "$*" in *" install "*) exit 5;; *" rm -f "*) exit 1;; esac')
     assert (code, len(asked)) == (5, 3)
     assert "still on the phone" in fault and "step 2 of 2" in fault
+
+
+# The good phone, on which one part of the journeys can fail. It also holds an older app, and Android that knows one finger.
+ONE_FAILS = r"""
+here="$(dirname "$0")"; part="$(cat "$here/part" 2>/dev/null)"
+case "$*" in
+  *journey-part*) echo "$*" | sed 's/.*echo \([0-9]*\) .*/\1/' >> "$here/parts";;
+  *"finger touch 9"*) echo x >> "$here/refused";;
+  *"finger touch 1"*) touch "$here/known";;
+  *"dumpsys fingerprint"*) echo "{\"count\":1,\"reject\":$(cat "$here/refused" 2>/dev/null | wc -l)}"; exit 0;;
+  *"ls files"*) echo bonds.before-v3.db; exit 0;;
+  *"logcat -d"*)
+    if [ "$part" = 7 ]; then echo "JOURNEYS: the lock page is there"; [ -e "$here/known" ] || exit 0; fi
+    if [ "$part" = "$FAILS" ]; then echo "Some tests failed"; exit 0; fi
+    if [ "$part" = 7 ]; then echo "JOURNEYS: the real app is open"; fi;;
+esac
+"""
+# the two ways in which journey-tests.yml runs the journeys, and the parts of each
+WAYS = {
+    "journeys": ((), {"11", "1", "2", "3", "4", "8", "9", "10"}),
+    "update": (("older", "older.apk"), {"5", "6", "11", "7"}),
+}
+
+
+def parts_run(folder, way, fails=""):
+    """How the real script ends when this one part fails, and the parts that it started."""
+    folder.mkdir()
+    (folder / "real-id.apk").write_text("the real id", encoding="utf-8")
+    code, said, _ = run_it(folder, *WAYS[way][0], adb=ONE_FAILS + GOOD, FAILS=fails)
+    return code, said, (folder / "parts").read_text(encoding="utf-8").split()
+
+
+@pytest.mark.parametrize("way", WAYS)
+def test_every_part_of_the_journeys_runs_and_its_failure_is_red(tmp_path, way):
+    """Issue 705, point 7: "for part in 9 10" left out part 8, and everything stayed green."""
+    code, said, started = parts_run(tmp_path / "good", way)
+    assert (code, sorted(started)) == (0, sorted(WAYS[way][1])), said
+    with ThreadPoolExecutor() as side_by_side:
+        ends = side_by_side.map(lambda part: parts_run(tmp_path / part, way, part)[0], started)
+        assert dict(zip(started, ends, strict=True)) == dict.fromkeys(started, 1)
+
+
+def test_no_part_of_the_journeys_is_left_out():
+    """Each part of the code is in one of the two ways, and check_fault_list.py reads the same parts out of the script."""
+    dart = (ROOT / "apps/frontend/integration_test/journeys_test.dart").read_text(encoding="utf-8")
+    assert set(faults.journey_cases(dart)) == faults.journey_parts(SCRIPT) == set.union(*(parts for _, parts in WAYS.values()))

@@ -99,6 +99,10 @@
         "sha256": {
          "type": "string",
          "pattern": "^[0-9a-f]{64}$"
+        },
+        "cases": {
+         "type": "integer",
+         "minimum": 2
         }
        }
       }
@@ -157,6 +161,16 @@
       }
      }
     ]
+   }
+  },
+  "beside": {
+   "type": "object",
+   "additionalProperties": {
+    "type": "string",
+    "pattern": "^[0-9a-f]{64}$"
+   },
+   "propertyNames": {
+    "pattern": "(^|/)(conftest\\.py|flutter_test_config\\.dart)$"
    }
   }
  }
