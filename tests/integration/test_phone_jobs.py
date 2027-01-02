@@ -416,6 +416,19 @@ def test_documents_on_a_branch_with_another_app_than_feat_need_the_phones(github
     assert phone_jobs.needed(github.merged(base)) is red_app
 
 
+def test_a_change_of_the_app_against_the_base_alone_needs_the_phones(github):
+    """The pull request brings the app of its base back to the one of feat: against feat only a document is new."""
+    github.commit("apps/a.py", "a fault\n")
+    github.git("checkout", "-qb", "work")
+    github.commit("apps/a.py")
+    github.commit("docs/a.json")
+    here = github.merged("base")
+    assert phone_jobs.needed(here) is True
+    assert phone_jobs.changed(here, "HEAD^1") == ["apps/a.py", "docs/a.json"]
+    subprocess.run(phone_jobs.FETCH, cwd=here, check=True)
+    assert phone_jobs.changed(here, "FETCH_HEAD") == ["docs/a.json"]
+
+
 def test_without_the_newest_feat_the_phones_run(github):
     github.git("checkout", "-qb", "work")
     github.commit("docs/a.json")
