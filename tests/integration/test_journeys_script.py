@@ -31,13 +31,13 @@ def calm(tmp_path, *pages):
     """The page of the emulator changes only when somebody taps; the last one stays."""
     for number, one in enumerate(pages):
         (tmp_path / str(number)).write_text(one, encoding="utf-8")
-    lines = [function(name) for name in ("stop", "place_of", "answered", "calm")]
+    lines = [function(name) for name in ("note", "stop", "place_of", "answered", "calm")]
     phone = f"""
 set -euo pipefail
 cd {tmp_path}; sleep() {{ :; }}
 shown_page() {{ local n; n="$(wc -l < taps)"; cat "$n" 2>/dev/null || cat {len(pages) - 1}; }}
 phone() {{ echo "$2" >> taps; }}
-PHONE=(phone)
+PHONE=(phone); RAN=""
 : > taps
 """
     code = phone + "\n".join(lines) + "\ncalm; echo calm"
