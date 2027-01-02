@@ -4,6 +4,7 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:app/core/constants/app_settings.dart';
 import 'package:app/core/network/api_client.dart';
 import 'package:app/core/network/connection.dart';
 import 'package:app/core/network/engine.dart';
@@ -30,6 +31,18 @@ const risky = 'INE000Y07019';
 const second = 'INE000Z07016';
 const third = 'INE000W07013';
 const unknown = 'INE000V07015';
+const many = [
+  'INE010X07010',
+  'INE020X07019',
+  'INE030X07018',
+  'INE040X07017',
+  'INE050X07016',
+  'INE060X07015',
+  'INE070X07014',
+  'INE080X07013',
+  'INE090X07012',
+  'INE100X07019',
+];
 
 const emptyList = 'No bonds in your watchlist yet';
 const lowered = 'Danger: CARE lowered it';
@@ -49,10 +62,16 @@ void websites({
   String line = 'up',
   List<String> lowered = const [],
   bool closeInSave = false,
+  String nse = 'up',
 }) {
   offline = line == 'offline';
   File('${data.path}/journey.json').writeAsStringSync(
-    jsonEncode({'line': line, 'lowered': lowered, 'closeInSave': closeInSave}),
+    jsonEncode({
+      'line': line,
+      'lowered': lowered,
+      'closeInSave': closeInSave,
+      'nse': nse,
+    }),
   );
 }
 
@@ -151,11 +170,12 @@ Future<void> type(WidgetTester tester, Finder field, String text) async {
 }
 
 final line = EngineLine();
+late List<int> identity;
 final ownEngine = Engine(
   dataDir: data,
   port: ownPort,
   run: runPython,
-  newLock: (folder) async => line.trust(await newIdentity(folder)),
+  newLock: (folder) async => line.trust(identity = await newIdentity(folder)),
   client: line,
 );
 
@@ -186,9 +206,9 @@ void startApart() {
 }
 
 /// The app from its first page to the Watchlist, as after a tap on its icon.
-Future<void> openWatchlist(WidgetTester tester) async {
+Future<void> openWatchlist(WidgetTester tester, {bool apart = false}) async {
   final onError = FlutterError.onError;
-  ownFolder.isEmpty ? app.main() : startApart();
+  ownFolder.isEmpty && !apart ? app.main() : startApart();
   FlutterError.onError = onError;
   await until(tester, find.text('Watchlist'));
   await tester.tap(find.text('Watchlist').last);
@@ -566,6 +586,130 @@ void realLock() {
   });
 }
 
+/// The page stands still until journeys.sh has taken its picture.
+Future<void> picture(WidgetTester tester, String name) async {
+  debugPrint('JOURNEYS: picture $name');
+  final clock = Stopwatch()..start();
+  while (clock.elapsed < const Duration(seconds: 15)) {
+    await rest(tester);
+  }
+}
+
+/// An answer of the engine as it comes over the encrypted line: its head, sign
+/// for sign, and its body, still packed. Both are kept for journeys.sh.
+Future<(String, List<int>)> ask(String path, {bool packed = true}) async {
+  final socket = await SecureSocket.connect(
+    AppSettings.engineHost,
+    ownPort,
+    context: SecurityContext(withTrustedRoots: false)
+      ..setTrustedCertificatesBytes(identity),
+  );
+  final wish = packed ? 'Accept-Encoding: gzip\r\n' : '';
+  socket.write(
+    'GET $path HTTP/1.1\r\nHost: ${AppSettings.engineHost}:$ownPort\r\n'
+    'X-DKBT-Nonce: ${ownEngine.nonce}\r\n${wish}Connection: close\r\n\r\n',
+  );
+  final all = [for (final piece in await socket.toList()) ...piece];
+  socket.destroy();
+  final end = latin1.decode(all).indexOf('\r\n\r\n');
+  final head = latin1.decode(all.sublist(0, end));
+  final body = all.sublist(end + 4);
+  final plain = head.contains('Content-Encoding: gzip')
+      ? gzip.decode(body)
+      : body;
+  File('${data.path}/seen-answers.txt').writeAsStringSync(
+    '=== GET $path, ${packed ? 'with' : 'without'} Accept-Encoding: gzip\n'
+    '$head\n--- ${body.length} bytes came, ${plain.length} unpacked\n'
+    '${plain.length < 2000 ? utf8.decode(plain) : ''}\n',
+    mode: FileMode.append,
+  );
+  return (head, body);
+}
+
+Future<void> saveQuietly(String isin) async {
+  final key = {'X-DKBT-Nonce': ownEngine.nonce};
+  final found = await line.get(
+    engineAddress(ownPort, '/watch/lookup?isin=$isin'),
+    headers: key,
+  );
+  expect(found.statusCode, 200, reason: found.body);
+  final saved = await line.post(
+    engineAddress(ownPort, '/bonds'),
+    headers: {
+      ...key,
+      'Content-Type': 'application/json',
+      'Idempotency-Key':
+          '00000000-0000-4000-8000-${'${many.indexOf(isin)}'.padLeft(12, '0')}',
+    },
+    body: jsonEncode({
+      'isin': isin,
+      'watchState': 'watching',
+      'expectedYieldPercent': 9.65,
+    }),
+  );
+  expect(saved.statusCode, 201, reason: saved.body);
+}
+
+const silent = 'NSE did not answer. Tap Sync again later.';
+
+/// Part 8: NSE gives no file. The engine asks it again after 30 and 60 seconds.
+void silentNse() {
+  testWidgets('a Sync without NSE says so', (tester) async {
+    websites(nse: 'silent');
+    await openWatchlist(tester, apart: true);
+    await saveBond(tester, fine);
+    await see(tester, 'EXAMPLE FINANCE LIMITED');
+    await tapOn(tester, find.byIcon(Icons.sync));
+    await until(tester, find.text(silent), limit: const Duration(minutes: 5));
+    await see(tester, 'EXAMPLE FINANCE LIMITED');
+    await picture(tester, 'nse-silent');
+    final (_, body) = await ask('/sync', packed: false);
+    final told = jsonDecode(utf8.decode(body)) as Map<String, dynamic>;
+    expect(
+      (told['nseSilent'], told['nseReading'], told['latestTradingDay']),
+      (true, false, null),
+    );
+  });
+}
+
+/// Part 9: the next start, then a list that is long enough to be packed.
+void packedList() {
+  testWidgets('the silence of NSE is known after a start', (tester) async {
+    websites(nse: 'silent');
+    await openWatchlist(tester, apart: true);
+    await see(tester, silent);
+    await see(tester, 'EXAMPLE FINANCE LIMITED');
+    await picture(tester, 'nse-silent-after-a-new-start');
+
+    for (final isin in many) {
+      await saveQuietly(isin);
+    }
+    const list = '/bonds?view=watching&limit=1000';
+    final (head, body) = await ask(list);
+    final (plainHead, plain) = await ask(list, packed: false);
+    expect(head, startsWith('HTTP/1.1 200'));
+    expect(head, contains('Content-Encoding: gzip'));
+    expect(head, contains('Vary: Accept-Encoding'));
+    expect(head, contains('Content-Length: ${body.length}'));
+    expect(plainHead, isNot(contains('Content-Encoding')));
+    expect(plainHead, contains('Content-Length: ${plain.length}'));
+    expect(plain.length, greaterThan(8192));
+    expect(body.length, lessThan(plain.length));
+    expect(gzip.decode(body), plain);
+  });
+}
+
+/// Part 10: the page with the list of part 9.
+void longList() {
+  testWidgets('the app shows the packed list', (tester) async {
+    websites(nse: 'silent');
+    await openWatchlist(tester, apart: true);
+    await see(tester, 'All ${many.length + 1}');
+    await picture(tester, 'packed-list');
+    await reach(tester, find.text('EXAMPLE NUMBER 10 LIMITED'));
+  });
+}
+
 Future<void> main() async {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
   WidgetController.hitTestWarningShouldBeFatal = true;
@@ -587,6 +731,12 @@ Future<void> main() async {
       savedAfterUpdate();
     case '7':
       realLock();
+    case '8':
+      silentNse();
+    case '9':
+      packedList();
+    case '10':
+      longList();
     default:
       test('no journey', () => fail('unknown part $part'));
   }

@@ -76,11 +76,20 @@ start() {   # start <part>: the app says in its log how the part ended
 # Only the lines of this start: Android 9 may keep lines of the part before, although the log was cleared.
 log() { "${PHONE[@]}" logcat -d -v raw --pid="$PROCESS" -s flutter:V; }
 running() { [ -n "$("${PHONE[@]}" shell pidof "$APP" | tr -d '\r')" ]; }
+SEEN="${RUNNER_TEMP:+$RUNNER_TEMP/seen}"   # journey-tests.yml keeps this folder, and its 12 last names
+pictures() {   # pictures <log>: the app says when a page is ready for its picture, and waits
+  local name
+  while read -r name; do
+    if [ -z "$SEEN" ] || [ -s "$SEEN/zz-$name.png" ]; then continue; fi
+    mkdir -p "$SEEN"; "${PHONE[@]}" exec-out screencap -p < /dev/null > "$SEEN/zz-$name.png"; echo "picture $name"
+  done < <(sed -n 's/.*JOURNEYS: picture \([a-z0-9-]*\).*/\1/p' <<< "$1")
+}
 finish() {   # finish <part> passed|closed: waits at most 10 minutes for that end
   local end=none said=""
   for _ in $(seq 1 300); do
     sleep 2
     said="$(log)"
+    pictures "$said"
     if [[ "$said" == *"All tests passed!"* ]]; then end=passed; break; fi
     if [[ "$said" == *"Some tests failed"* ]]; then end=failed; break; fi
     if ! running; then end=closed; said="$(log)"; break; fi
@@ -276,4 +285,10 @@ start 1; finish 1 passed
 network disable; start 2; finish 2 passed; network enable
 start 3; finish 3 closed
 start 4; finish 4 passed
+if [ -z "$KEPT" ]; then   # a silent NSE and a packed list, in an empty app of their own
+  "${PHONE[@]}" shell am force-stop "$APP"
+  inside 'rm -rf files databases shared_prefs'
+  for part in 8 9 10; do start "$part"; finish "$part" passed; done
+  inside 'cat files/seen-answers.txt' | tee "${SEEN:-.}/zz-answers.txt"
+fi
 echo "all journeys passed"
