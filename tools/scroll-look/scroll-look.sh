@@ -10,7 +10,7 @@
 # looked at. Was the cable gone until the very end: plug it in and give the same words with "back" behind them.
 set -euo pipefail
 D="${1:?device}"; F="$(cd "${2:?folder with the files}" && pwd)"; N="${3:?folder of the run}"; ONLY="${4:-}"; H="$(cd "$(dirname "$0")" && pwd)"
-APP=com.dkbondtracker.app.test REAL=com.dkbondtracker.app; GIVEN=/sdcard/Android/data/$APP/files/start-times; MAIN="$APP/com.dkbondtracker.app.MainActivity"
+APP=com.dkbondtracker.app.test REAL=com.dkbondtracker.app; GIVEN=/data/local/tmp/bond-measure; MAIN="$APP/com.dkbondtracker.app.MainActivity"
 WANT=017df70152f5cc99fa7f508f3d69754e10c4ce57f3387711800afe666e905055   # the TEST app 5212
 ORDER=(A B B A); SIZES=(12 100); STARTS=3 SCROLLS=3
 COOL=330 WARM=370 FULL=50   # tenths of a degree of the battery: a visit begins at 33.0 or less and stops above 37.0; half of a second at full speed
@@ -50,7 +50,7 @@ rest() {   # before a visit: cool and at full speed, or no visit today
 
 part() {   # part <visit> <name> <words for the app> <seconds to watch, 0 = not>: until the measuring file says that it is done
   local file="$N/visit-$1/part-$2.txt" pid="" end=none until log="" seen=""
-  A shell am force-stop "$APP"; A shell "echo $3 > $GIVEN/part"; sleep "$PAUSE"
+  A shell am force-stop "$APP"; A shell "echo $3 > $GIVEN/part; chmod 644 $GIVEN/part"; sleep "$PAUSE"
   look "$2"; [ "$HEAT" -le "$WARM" ] || warm "the phone is warm before $2: battery $HEAT"; [ "$FAST" -ge "$FULL" ] || warm "the phone slowed itself down before $2: speed $FAST of 100"
   A logcat -c
   if [ "$4" != 0 ]; then timeout -k 5 $(($4 + 30)) adb -s "$D" shell "set -- $4 $APP; $(cat "$H/on-phone-scroll.sh")" < /dev/null > "$N/visit-$1/watch-$2.txt" 2>&1 & seen=$!; sleep 1; fi
@@ -71,13 +71,15 @@ part() {   # part <visit> <name> <words for the app> <seconds to watch, 0 = not>
   A shell am force-stop "$APP" || true
   [ -z "$seen" ] || wait "$seen" || true
   kill "$log" 2>/dev/null || true; wait "$log" 2>/dev/null || true
-  [ "$end" = passed ] || stop "$2 ended: $end"; }
+  [ "$end" = passed ] || stop "$2 ended: $end"
+  local did; case "$3" in put*) did=put;; start*) did=cardAt;; *) did=scroll;; esac   # without any test the library says "passed" too
+  grep -q '^SPEED mode release' "$file" && grep -q "^SPEED $did " "$file" || stop "$2: the app says passed and did nothing"; }
 visit() {   # visit <1 to 4>: in the first half the short list comes first, in the second half the long one
   local kind="${ORDER[$1 - 1]}" size nr sizes=("${SIZES[@]}"); [ "$1" -le 2 ] || sizes=("${SIZES[1]}" "${SIZES[0]}")
   mkdir "$N/visit-$1"; put "$F/$kind.apk" || stop "file $kind could not be installed"
-  A shell "mkdir -p $GIVEN"
+  A shell "mkdir -p $GIVEN && chmod 755 $GIVEN"
   for size in "${sizes[@]}"; do
-    A push "$F/bonds-$size.db" "$GIVEN/bonds-$size.db" > /dev/null 2>&1 || stop "the invented bonds did not arrive"
+    A push "$F/bonds-$size.db" "$GIVEN/bonds-$size.db" > /dev/null 2>&1 && A shell "chmod 644 $GIVEN/bonds-$size.db" || stop "the invented bonds did not arrive"
     part "$1" "$1-$kind-$size-put" "put $size" 0
     part "$1" "$1-$kind-$size-warm" "start $size" 0   # the first start after an installation is not counted
     for nr in $(seq 1 "$STARTS"); do part "$1" "$1-$kind-$size-start-$nr" "start $size" 0; done

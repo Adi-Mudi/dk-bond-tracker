@@ -74,7 +74,7 @@ def manifest(elements):
 def measuring_file(path, kind, number=5212, own=TEST_ID, main=START, **wrong):
     """A.apk or B.apk, as small as the checks allow."""
     faster = kind == "A"
-    dart = b"0" * 32 + b"product /journeys files/start-times " + (b"/run/no_identity" if faster else b"")
+    dart = b"0" * 32 + b"product /journeys /data/local/tmp/bond-measure " + (b"/run/no_identity" if faster else b"")
     engine = {
         "main.py": main,
         "journey_engine.pyc": "SavedWebsites",
@@ -135,14 +135,14 @@ def test_the_three_right_files_are_taken(tmp_path):
 
 OLD = b"0" * 32 + b"product "
 WRONG = {
-    "without its own folder": ("A", {"arm": OLD + b"files/start-times /run/no_identity"}, "no folder of its own"),
-    "without its own folder, B": ("B", {"arm": OLD + b"files/start-times"}, "no folder of its own"),
+    "without its own folder": ("A", {"arm": OLD + b"/data/local/tmp/bond-measure /run/no_identity"}, "no folder of its own"),
+    "without its own folder, B": ("B", {"arm": OLD + b"/data/local/tmp/bond-measure"}, "no folder of its own"),
     "the number below": ("A", {"number": 5211}, "the number is 5211, not 5212"),
     "the number above": ("B", {"number": 5213}, "the number is 5213, not 5212"),
     "the real app": ("A", {"own": REAL_ID}, f"the id is {REAL_ID}"),
     "the engine of a finished app": ("A", {"main": "from backend.src import app\n"}, "can reach a website"),
     "no saved answers": ("B", {"engine": None}, "can reach a website"),
-    "a slow build": ("A", {"arm": b"release /journeys files/start-times /run/no_identity"}, "no release"),
+    "a slow build": ("A", {"arm": b"release /journeys /data/local/tmp/bond-measure /run/no_identity"}, "no release"),
     "B with one part of the faster start": ("B", {"story": "may_have_fallen"}, "the faster start is still in"),
     "A without one part of it": ("A", {"java": b"dex"}, "the faster start is missing in classes.dex"),
 }
@@ -269,6 +269,7 @@ WAYS = {  # fault: at which start, the code, what stands on the phone at the end
     "lock": (6, 1, "app-5212", "the phone is locked during"),
     "real": (9, 1, "app-5212", "the real app is open during"),
     "crash": (7, 1, "app-5212", "the app closed at once"),
+    "idle": (5, 1, "app-5212", "the app says passed and did nothing"),
     "cable": (4, 1, "A", "NOT the TEST app 5212 is on the phone. Plug the cable in"),
     "cable-back": (9, 1, "app-5212", "PROVED: the saved files of the TEST app are the same"),
     "copy": (0, 1, "app-5212", "the copy of files/bonds.db is not the same: nothing is measured"),
@@ -304,7 +305,7 @@ def ways(tmp_path_factory):
         conn.close()
     (work / "bin").mkdir()
     adb = work / "bin/adb"
-    adb.write_text(f'#!/bin/sh\nexec "{sys.executable}" -B "{Path(__file__).with_name("scroll_phone.py")}" "$@"\n')
+    adb.write_text(f'#!/bin/sh\nexec "{sys.executable}" -S -E -B "{Path(__file__).with_name("scroll_phone.py")}" "$@"\n')
     adb.chmod(0o755)
     for fault in WAYS:
         saved = work / f"phone-{fault}/files"
@@ -492,3 +493,12 @@ def test_the_proof_runs_on_no_phone_of_a_person(tmp_path, device, answer):
     assert "is no emulator" in ran.stderr
     asked = tmp_path / "asked.txt"
     assert not re.search("install|push|su 0|reboot", asked.read_text() if asked.is_file() else "")
+
+
+def test_all_programs_use_the_same_folder_for_the_words_and_it_is_not_on_sdcard():
+    """Since Android 11 an app may not read on /sdcard what the computer wrote there."""
+    names = ("prepare_scroll.py", "check_file.py", "prove_untouched.sh", "scroll-look.sh")
+    for name in names:
+        words = (TOOL / name).read_text()
+        assert "/data/local/tmp/bond-measure" in words, name
+        assert "start-times" not in words, name

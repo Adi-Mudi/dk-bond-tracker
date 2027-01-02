@@ -15,7 +15,7 @@ from pathlib import Path
 
 BASE = "9fc6e5c11b0c950b35245f1bb4679779a9c1426c"  # two-apps-no-faults of 2027-01-02; build_scroll.sh takes its checkout from here
 NUMBER = 5212  # the TEST app on the phone has it; Android refuses it over a higher one
-GIVEN = "/sdcard/Android/data/com.dkbondtracker.app.test/files/start-times"
+GIVEN = "/data/local/tmp/bond-measure"  # an app may read there on every Android; on /sdcard not what the computer wrote, since Android 11
 OLD_START = Path(__file__).resolve().parent / "old-start.patch"
 if sys.argv[1:] == ["base"]:
     print(BASE)

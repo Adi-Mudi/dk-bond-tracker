@@ -2,7 +2,7 @@
 """An invented phone for tools/scroll-look/scroll-look.sh (test_scroll_look.py): it knows the few commands of that script and
 keeps its state in $INVENTED. Its saved files lie in files/, and only the reader file shows them.
 
-FAULT: install | lock | real | cable | cable-back | secrets | bonds | crash | clock | copy | warm | slow; $FAULT_AT: at which start
+FAULT: install | lock | real | cable | cable-back | secrets | bonds | crash | idle | clock | copy | warm | slow; $FAULT_AT: at which start
 of a measuring file."""
 
 import hashlib
@@ -183,12 +183,16 @@ if "am start" in line:
                 tell.append(f"SPEED {name} {n} {json.dumps(spread)}")
             tell.append(f"SPEED cache {n} " + json.dumps({"layers": 0, "layerBytes": 0, "pictures": 0, "pictureBytes": 0}))
             tell += [f"SPEED each {n} " + " ".join(["40/70"] * 70)] * 2
+    if part == "put":
+        tell.append("SPEED put 3026944")
+    if struck("idle"):
+        tell = []  # the app could not read its words: no test was declared, and the library says passed
     tell.append("00:09 +1: All tests passed!")
     (HOME / "log.txt").write_text("\n".join(tell) + "\n")
     print(f"TAPPED {ms}")
     out()
 if re.search(r"date \+%s%3N'?$", line):
     out(str(ms))
-if "mkdir -p" in line or "rm -rf /sdcard/Android/data/" + TEST in line:
+if "mkdir -p" in line or line.startswith(("shell chmod 644 /data/local/tmp/bond-measure/", "shell rm -rf /data/local/tmp/bond-measure")):
     out()
 sys.exit(f"the invented phone does not know: {line[:200]}")
