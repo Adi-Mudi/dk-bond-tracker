@@ -54,10 +54,12 @@ void main() {
       ),
       StackTrace.fromString(
         '#0      Goal.save (package:app/features/goals/goal.dart:12:3)\n'
-        '#1      main (package:app/main.dart:4:1)',
+        '#1      main (package:app/main.dart:4:1)\n'
+        '#2      INE002A08427 me@home.in ya29.abc 1//key (package:x/y.dart:1:1)',
       ),
     );
     final line = lines().last;
+    expect(line['stack'], contains('#2      *** *** *** *** (package:x/y'));
     expect(line['message'], 'FormatException: bad *** of *** *** #');
     expect((line['breadcrumbs'] as List).first, '/page2');
     expect(line['breadcrumbs'], hasLength(10));
@@ -184,6 +186,10 @@ void main() {
           expect(mask('$before$private and more'), '$before*** an');
         }
       }
+      // Only the second look sees this one. Cut between the two looks, its
+      // half stays.
+      final before = '${'x' * 493} ';
+      expect(ShellLog.maskMessage('${before}12XSA1B2C3D4E6'), '$before#***');
     });
 
     test('TC-61 everything that was hidden stays hidden', () {
