@@ -110,23 +110,51 @@ void main() {
     ('empty', ['']),
     ('back and away again', [other, found, other]),
   ]) {
-    for (final (answered, reply) in [
-      ('Found', ok(answer(found))),
-      ('No answer', problem(502, 'fetchFailed')),
-    ]) {
-      testWidgets('FEAT009 XC20 TC187 $name: $answered does not show', (
-        tester,
-      ) async {
-        await openAddForm(tester, engine);
-        await fetchIsin(tester, found);
-        await type(tester, texts);
-        await end(tester, reply);
-        expect(find.text(answered), findsNothing);
+    testWidgets('FEAT009 XC20 TC187 $name: Found does not show', (
+      tester,
+    ) async {
+      await openAddForm(tester, engine);
+      await fetchIsin(tester, found);
+      await type(tester, texts);
+      await end(tester, ok(answer(found)));
+      expect(find.text('Found'), findsNothing);
+      expect(company, findsNothing);
+      expect(ring, findsNothing);
+      expect(tester.widget<FilledButton>(fetch).onPressed, isNotNull);
+    });
+
+    testWidgets('FEAT009 XC20 TC187 $name: No answer waits without a message', (
+      tester,
+    ) async {
+      void waiting(int seconds) {
+        expect(number(seconds), findsOne);
+        expect(tester.widget<FilledButton>(fetch).onPressed, isNull);
+        expect(find.text('No answer'), findsNothing);
+        expect(find.textContaining('websites down'), findsNothing);
         expect(company, findsNothing);
-        expect(ring, findsNothing);
-        expect(tester.widget<FilledButton>(fetch).onPressed, isNotNull);
-      });
-    }
+      }
+
+      await openAddForm(tester, engine);
+      await fetchIsin(tester, found);
+      await type(tester, texts);
+      await end(tester, problem(502, 'fetchFailed'));
+      waiting(60);
+      await type(tester, [other]);
+      await tester.showKeyboard(isinInput);
+      await tester.testTextInput.receiveAction(TextInputAction.search);
+      await tester.pump(const Duration(seconds: 59));
+      waiting(1);
+      expect(engine.lookups, 1);
+      await tester.pump(const Duration(seconds: 1));
+      expect(ring, findsNothing);
+      expect(find.textContaining('websites down'), findsNothing);
+      expect(engine.lookups, 1);
+      await fetchIsin(tester, other);
+      expect(engine.lookups, 2);
+      await end(tester, problem(502, 'fetchFailed'));
+      expect(find.text('No answer'), findsOne);
+      expect(number(60), findsOne);
+    });
   }
 
   testWidgets('FEAT009 XC20 TC188 away and back starts no second lookup', (
