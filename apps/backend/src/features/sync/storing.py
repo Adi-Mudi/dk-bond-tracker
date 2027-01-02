@@ -48,16 +48,22 @@ def in_ms(moment: dt.datetime) -> int:
 class Fetched:
     """What the asked websites said about one ISIN, by website code; a late website is a timeout.
 
-    `turn` is asked inside the transaction that stores: a Sync that was given up writes nothing any more."""
+    `turn` is asked inside the transaction that stores: a Sync that was given up writes nothing any more.
+    `not_asked`: rating agencies nobody could ask, because no website named the company. They are silent for what is
+    saved, but they did not fail."""
 
     isin: str
     started_at: dt.datetime
     outcomes: Mapping[str, Outcome]
     trigger: str = "isinEntry"
     turn: Callable[[], None] = nothing
+    not_asked: frozenset[str] = frozenset()
 
     def failures(self) -> dict[str, SourceFailed]:
         return {code: one for code, one in self.outcomes.items() if isinstance(one, SourceFailed)}
+
+    def silent(self) -> frozenset[str]:
+        return self.not_asked | self.failures().keys()
 
 
 class NoLongerWatched(Exception):
@@ -128,7 +134,7 @@ class FetchStore:
         company, name = repository.company_of(conn, fetched.isin, now_ms)
         stored = repository.read_bond(conn, fetched.isin)
         known = stored or Stored(SourceFacts("stored", fetched.isin), {})
-        known = replace(known, facts=replace(known.facts, company=name), failed=frozenset(fetched.failures()))
+        known = replace(known, facts=replace(known.facts, company=name), failed=fetched.silent())
         known = steady.with_shared_name(known, repository.name_givers(conn, company), answers)
         left_out = []
         while not (name and steady.failed(known, "company")) and (told := merge(fetched.isin, answers).facts.company):
