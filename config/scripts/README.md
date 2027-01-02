@@ -45,3 +45,5 @@
 - `gen_theme.py [--check]`: writes the app theme from `design/frontend/tokens.json`.
 - `gen_api_client.py [--check]`: writes the app's API client and its test from `contracts/openapi.yaml`.
 - `gen_bond_companies.py <csv> <date>`: writes the two lists of the app: bond companies and their bonds. Before a release, download the newest `ISIN_DETAILS_….csv` from https://github.com/captn3m0/india-isin-data/releases (public data, CC0) and run it.
+- `build_android.sh finished`: the short part of the phone tests, both finished apps built, compared and started on the emulator; `journeys` runs it too unless `DKBT_FINISHED_APPS=before`.
+- `phone_jobs.py needed|green`: the first and the last job of `journey-tests.yml`. `needed` lets the phones run unless only documents changed; `green` is the check `journeys-green`, red when a phone job is red, ended, skipped by mistake or missing.
