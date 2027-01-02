@@ -99,7 +99,7 @@ def whole(tmp_path):
         with zipfile.ZipFile(tmp_path / f"{name}.apk", "w") as apk:
             apk.writestr("assets/app.zip", inner.getvalue())
 
-    def one(fault="", script=SCRIPT):
+    def one(fault="", script=SCRIPT, more=None):
         (tmp_path / "s.sh").write_text(script.replace("${4:-90}", "${4:-2}"), encoding="utf-8")
         around = {
             "PATH": f"{tmp_path}:/usr/local/bin:/usr/bin:/bin",
@@ -108,6 +108,7 @@ def whole(tmp_path):
             "TMPDIR": str(tmp_path),
             "PHONE_STATE": str(tmp_path / "state.json"),
             "FAULT": fault,
+            **(more or {}),
         }
         files = [str(tmp_path / f"{name}.apk") for name in (TEST, REAL)]
         return subprocess.run(["bash", str(tmp_path / "s.sh"), *files], env=around, capture_output=True, text=True, timeout=120)

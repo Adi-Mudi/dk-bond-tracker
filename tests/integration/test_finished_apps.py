@@ -42,7 +42,7 @@ exit 0
 """
 
 
-def finished(tmp_path, **pages):
+def finished(tmp_path, script=None, **pages):
     """Runs the script; pages: what each app shows at its start, and the real app after Back, Unlock and the PIN."""
     shown = {"test": OPEN, "real": ASKS, "back": LOCKED, "tapped": ASKS, "typed": OPEN, **pages}
     (tmp_path / "pages").mkdir()
@@ -66,7 +66,7 @@ def finished(tmp_path, **pages):
     done = subprocess.run(
         [
             "bash",
-            str(ROOT / "config/scripts/journeys.sh"),
+            str(script or ROOT / "config/scripts/journeys.sh"),
             "test.apk",
             "finished",
             "real.apk",
