@@ -54,7 +54,7 @@ engine_port() {   # engine_port <app>: the one port of its engine
 shown_page() { phone 'rm -f /data/local/tmp/page.xml; uiautomator dump /data/local/tmp/page.xml >/dev/null 2>&1; cat /data/local/tmp/page.xml' 2>/dev/null || true; }
 # part_of <app> <page> says|holds|box <words or number>: the middle of a part of the page, only of this app. "says": one of its
 # lines is exactly this; "holds": the words stand in it; "box": the input field with this number, 0 is the highest one, or
-# "focus" for the one with the cursor. Flutter tells its words as text or as content-desc.
+# "focus" for the one with the cursor; "pin": a box for a secret word. Flutter tells its words as text or as content-desc.
 part_of() {
   python3 -I -c '
 import re, sys
@@ -69,7 +69,9 @@ def middle(node):
     return (left + right) // 2, (top + bottom) // 2
 def words(node):
     return [node.get("text", ""), node.get("content-desc", "")]
-if way == "box":
+if way == "pin":
+    found = [n for n in nodes if n.get("password") == "true"]
+elif way == "box":
     boxes = sorted((n for n in nodes if n.get("class") == "android.widget.EditText"), key=lambda n: middle(n)[::-1])
     at = next((i for i, n in enumerate(boxes) if n.get("focused") == "true"), None)
     number = at if want == "focus" else int(want)
@@ -81,12 +83,15 @@ if not found:
     sys.exit(1)
 print(*middle(found[-1] if way == "says" else found[0]))' "$@"
 }
+# The window that asks for the PIN belongs to Android itself, as in journeys.sh: on Android 9 to its Settings, on Android 16 to
+# its System UI. No other box gets the PIN.
+android_asks() { part_of com.android.settings "$1" pin "" >/dev/null || part_of com.android.systemui "$1" pin "" >/dev/null; }
 until_there() {   # until_there <app> <way> <words> [seconds]: waits, and unlocks the real app when it asks
   local end=$((SECONDS + ${4:-90})) page place
   while [ "$SECONDS" -lt "$end" ]; do
     page="$(shown_page)"
     if place="$(part_of "$1" "$page" "$2" "$3")"; then echo "$place"; return; fi
-    if [[ "$page" == *'password="true"'* ]]; then phone "input text $PIN; input keyevent ENTER"   # the window of Android
+    if android_asks "$page"; then phone "input text $PIN; input keyevent ENTER"
     elif place="$(part_of "$REAL" "$page" says Unlock)"; then phone "input tap $place"; fi
     sleep 1
   done
