@@ -2,10 +2,11 @@
  "id": "dk-bond-tracker-security-design",
  "kind": "security_design",
  "title": "DK Bond Tracker — Security design (current)",
- "version": "1.3.2",
- "versionNote": "https-in-the-contract",
+ "version": "1.3.3",
+ "versionStage": "dev.1",
+ "versionNote": "a-free-port-at-each-start",
  "owner": "Claude (tech lead)",
- "updatedOn": "2027-01-01",
+ "updatedOn": "2027-01-02",
  "status": "draft — PROVISIONAL (content change since the 2026-12-06 approval: needs the Developer's re-approval, plan rule 11_document_control)",
  "date": "2026-12-17",
  "author": "PM (Claude) under the Developer's full-access delegation of 2026-12-17",
@@ -54,7 +55,7 @@
   },
   "A5_auth": {
    "replaces": "baseline SEC-14 / SEC-15 \"Drive OAuth\" wording",
-   "text": "Engine access: loopback nonce (SEC-15). Google: one OAuth client of type Desktop app with loopback redirect http://127.0.0.1:5000/auth/google/callback, PKCE S256, scope gmail.send (drive.appdata is a separate grant, asked by startDriveConnect only when the owner turns the backup on); refresh-token rotation replaces the stored value in one SecretStore write; disconnectGmail revokes at Google and clears the Keystore. Whether the Desktop client needs a client secret is open (TP3-P8 / HO-CT-08)."
+   "text": "Engine access: loopback nonce (SEC-15). Google: one OAuth client of type Desktop app with loopback redirect http://127.0.0.1:<port of this start>/auth/google/callback, PKCE S256, scope gmail.send (drive.appdata is a separate grant, asked by startDriveConnect only when the owner turns the backup on); refresh-token rotation replaces the stored value in one SecretStore write; disconnectGmail revokes at Google and clears the Keystore. Whether the Desktop client needs a client secret is open (TP3-P8 / HO-CT-08)."
   },
   "A6_storage_encryption": {
    "replaces": "baseline SEC-17 \"open decision\"",
@@ -89,7 +90,7 @@
   },
   "A14_loopback_cleartext": {
    "replaces": "baseline SEC-14 \"no cleartext traffic permitted (networkSecurityConfig enforce)\"",
-   "text": "All outbound traffic is TLS 1.2+ and cleartext is off by default (base-config cleartextTrafficPermitted=false); there is no exception since 2026-12-31: the shell talks to the engine over https://127.0.0.1:5000 with TLS 1.3 (auth-outline S7-L1-1.5, ADR-0068)."
+   "text": "All outbound traffic is TLS 1.2+ and cleartext is off by default (base-config cleartextTrafficPermitted=false); there is no exception since 2026-12-31: the shell talks to the engine over https://127.0.0.1 with a free port at each start and TLS 1.3 (auth-outline S7-L1-1.5, ADR-0068, ADR-0073)."
   },
   "A15_ledger_class_wording": {
    "baseline": "SEC-01, SEC-12, 3_assets and the access matrix call the ledger and amounts \"confidential\"",
@@ -1001,7 +1002,7 @@
  "overview_2026_12": {
   "note": "Security Design overview (checklist 07 subtab 1), added 2026-12-17 under the Developer's full-access delegation — PROVISIONAL. Wins over the baseline plan where they differ, like current_alignment_2026_12.",
   "purpose": "This design decides how DK Bond Tracker protects the owner's bond ledger: identity and access, data and transport, application and API checks, the build pipeline and the threat model, then the security lock.",
-  "system_summary": "One person's Android app: a Flutter shell plus an embedded Python 3.13 engine on 127.0.0.1:5000 (nonce-guarded loopback API), one SQLite file bonds.db in app-private storage, outbound calls only to public market sources, the Gmail API (gmail.send), GitHub Releases and — later, behind the proofs of SEC-P7 — Google Drive.",
+  "system_summary": "One person's Android app: a Flutter shell plus an embedded Python 3.13 engine on 127.0.0.1 with a free port at each start (ADR-0073) (nonce-guarded loopback API), one SQLite file bonds.db in app-private storage, outbound calls only to public market sources, the Gmail API (gmail.send), GitHub Releases and — later, behind the proofs of SEC-P7 — Google Drive.",
   "scope_out_reasons": {
    "Google account and Drive internals": "owned and secured by Google; the app sees only its own grant (gmail.send, later drive.appdata)",
    "market source systems": "external public websites; the app only reads public facts through the outbound allow-list",
@@ -1134,7 +1135,7 @@
   {
    "id": "HO-SEC-01",
    "to": "back-end design (design/backend/auth-security/auth-detail.json) + contract (contracts/openapi.yaml info.description) via change request",
-   "item": "DNS-rebinding guard: the engine answers only when the Host header is 127.0.0.1:5000 or localhost:5000 (else 421 / 400 Problem), in addition to the nonce and no-CORS (threat-model.json T-03, asvs-l2.json V4).",
+   "item": "DNS-rebinding guard: the engine answers only when the Host header is 127.0.0.1 or localhost with the port of this start (else 421 / 400 Problem), in addition to the nonce and no-CORS (threat-model.json T-03, asvs-l2.json V4).",
    "status": "open",
    "raised": "2026-12-17",
    "source": "security checklist batch 1 (AGY)"
@@ -1202,7 +1203,7 @@
    "jwt": "no JWT or ID token is issued or verified (no openid scope) — algorithm pinning, aud / iss and JWKS rows are not applicable (design/backend/auth-security/auth-detail.json › checkpoints.S7-L2-4.9)",
    "cookies": "none — the engine sets no cookies; the OAuth state is a single-use CSPRNG value held in engine memory"
   },
-  "oauth": "Authorization code + PKCE S256 in the system browser (Custom Tabs, RFC 8252), never a WebView; exact redirect URI http://127.0.0.1:5000/auth/google/callback; single-use state; no implicit or password grant (design/backend/auth-security/auth-outline.json › checkpoints.S7-L1-1.8). Client secret question open (TP3-P8, HO-CT-08, risks.json R-03).",
+  "oauth": "Authorization code + PKCE S256 in the system browser (Custom Tabs, RFC 8252), never a WebView; exact redirect URI http://127.0.0.1:<port of this start>/auth/google/callback; single-use state; no implicit or password grant (design/backend/auth-security/auth-outline.json › checkpoints.S7-L1-1.8). Client secret question open (TP3-P8, HO-CT-08, risks.json R-03).",
   "sender_constraint": "Bearer tokens accepted with reason: Google offers no DPoP / mTLS for this client, the tokens never leave the phone, the grant only sends e-mail (no money movement, no data export) (design/backend/auth-security/auth-detail.json › checkpoints.S7-L2-4.17).",
   "roles_and_enforcement": "One principal, one role (the shell holding the nonce) — roles.json; no superuser, no admin. Enforcement: one nonce guard middleware before routing (default deny: any route not in the 2-item public allow-list needs the nonce), then business guards in the services on every door — HTTP, jobs and first start (SEC-16; design/backend/auth-security/auth-outline.json › checkpoints.S7-L1-2.1 / 2.2 / 2.3). Authorization model: none beyond the nonce (single owner); object ownership checks are not needed because every object belongs to the one owner.",
   "privileged_actions": "Dangerous actions are the ones that weaken protection: turning the app lock off or lengthening lock_timeout asks for the biometric / device credential first (SEC-02, auth-outline handoff); connecting Gmail requires Google's consent screen; deletes of held bonds and goals are refused by the services (SEC-16). No standing admin rights exist to review. (design/backend/auth-security/auth-detail.json › checkpoints.S7-L3-5.7)",
@@ -1348,7 +1349,7 @@
    "pipeline_hardening": "partial: release.yml sets permissions; the other workflows use the default token, and actions are pinned by major tag (actions/checkout@v4 …), not by commit hash — HO-SEC-06."
   },
   "dynamic": {
-   "dast": "designed (adapted — no staging server): CI starts the engine on loopback 127.0.0.1:5000 with a test nonce and runs Schemathesis plus an OWASP ZAP API scan against contracts/openapi.yaml (auth-detail S7-L4-6.13, S7-L5-7.3; api-detail S4-L6-8.6) — added with the first backend code; plus the official Flutter device tests per release candidate.",
+   "dast": "designed (adapted — no staging server): CI starts the engine on a free loopback port of 127.0.0.1 with a test nonce and runs Schemathesis plus an OWASP ZAP API scan against contracts/openapi.yaml (auth-detail S7-L4-6.13, S7-L5-7.3; api-detail S4-L6-8.6) — added with the first backend code; plus the official Flutter device tests per release candidate.",
    "external_check": "before the first public app release and after a major architecture change: our own ASVS / MASVS check of app lock, backup and fetch, reviewed by AGY (first) and Kimi (last); no paid outside check (Developer 2026-12-20, OQ-10). The outside reviewer of the baseline (6_verification_and_testing_plan) is dropped; a volunteer from the open source project is welcome.",
    "containers": "not applicable: nothing is containerised (one APK).",
    "iac": "not applicable: no infrastructure — only GitHub workflows, which are reviewed in pull requests.",

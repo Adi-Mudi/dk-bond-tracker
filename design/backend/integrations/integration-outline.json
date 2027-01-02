@@ -2,10 +2,10 @@
   "id": "backend-integration-outline",
   "kind": "pass1_outline",
   "title": "Stage 6 · Integrations — pass 1 outline (subtab 8 group 1)",
-  "version": "1.0.7",
-  "versionNote": "owner-without-a-false-signature",
+  "version": "1.0.8",
+  "versionNote": "a-free-port-at-each-start",
   "owner": "Claude (tech lead)",
-  "updatedOn": "2026-12-31",
+  "updatedOn": "2027-01-02",
   "status": "pass 1 outline — locked by design/backend/locks/s8-integrations-pass1-v0.2.0.json (PROVISIONAL)",
   "stage": 6,
   "pass": 1,
@@ -290,7 +290,7 @@
     },
     {
       "id": "D6-3",
-      "decision": "Google OAuth client type: 'Desktop app' — Google allows the loopback redirect http://127.0.0.1:<port>/… only for Desktop app clients and does not allow it for the Android client type; the contract fixes the loopback callback http://127.0.0.1:5000/auth/google/callback, and the consent page opens in the system browser (Custom Tabs, never a WebView). Verified at the first build that has the OAuth code, with the test Google account (connect, send, revoke) — not left to GA; the result is recorded with third-party open item TP3-P6. If Google refuses a Desktop app client for this app (policy or verification review), the fallback is the Android client type with a custom-scheme / App Link redirect — a contract change raised then as a change request.",
+      "decision": "Google OAuth client type: 'Desktop app' — Google allows the loopback redirect http://127.0.0.1:<port>/… only for Desktop app clients and does not allow it for the Android client type; the contract fixes the loopback callback http://127.0.0.1:<port of this start>/auth/google/callback (a free port at each start, ADR-0073), and the consent page opens in the system browser (Custom Tabs, never a WebView). Verified at the first build that has the OAuth code, with the test Google account (connect, send, revoke) — not left to GA; the result is recorded with third-party open item TP3-P6. If Google refuses a Desktop app client for this app (policy or verification review), the fallback is the Android client type with a custom-scheme / App Link redirect — a contract change raised then as a change request.",
       "resolves": "HO-S5-03 (a)"
     },
     {
