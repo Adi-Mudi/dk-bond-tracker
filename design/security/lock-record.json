@@ -3,9 +3,9 @@
  "kind": "lock_record",
  "title": "Security design — checksums of the locked files",
  "lock_state": "Frozen",
- "version": "1.1.3",
- "versionStage": "dev.11",
- "versionNote": "a-restart-always-ends-a-pause",
+ "version": "1.1.4",
+ "versionStage": "dev.1",
+ "versionNote": "portfolio-goals-and-app-faults",
  "owner": "Claude (tech lead)",
  "updatedOn": "2027-01-02",
  "date": "2026-12-20",
@@ -46,11 +46,11 @@
   },
   {
    "path": "design/security/security-design.json",
-   "sha256": "e91bdfd5e70956b4bd2cde948137a8606a68d6137b684d8da5ca4a29aaf9b155"
+   "sha256": "a0c52e9188b68040c04266878cc3ba82d467934f3251cbb48f224c78eeb8e07d"
   },
   {
    "path": "design/security/threat-model.json",
-   "sha256": "1accc2d7e30b43296439844807668d9f61206a065734f042abd2eb97405dedc6"
+   "sha256": "69ed9929fee19d12a1ec338330677a140b5f27418cb82176fd047dd087c8f6b3"
   }
  ],
  "changes": [
@@ -228,6 +228,13 @@
    "class": "PATCH: words only; no rule and no element changed",
    "item": "the staging app and the apps without a lock are named by their ids: the TEST app com.dkbondtracker.app.test, made like a release and not debuggable, and the DEV app com.dkbondtracker.app.dev, only for tests (ADR-0072, ADR-0074, issues 691 and 697); no rule changed",
    "approval": "PROVISIONAL: words only, recorded by Claude (tech lead) under the delegation of the Developer; not signed by the Developer yet"
+  },
+  {
+   "date": "2027-01-02",
+   "id": "MERGE-APP-FAULTS",
+   "class": "two branches are joined; no rule is added or taken away by the join",
+   "item": "FEAT-033, issue 622: the branch of Portfolio and Goals takes the finished branch of App faults (569c9f0d6) in. Each locked file holds the changes of both; the sums are taken again on the joined files",
+   "approval": "NOT APPROVED and not signed: recorded by Claude (builder 13). The entries above keep their own approvals; the Developer signs at the end"
   }
  ],
  "reopen_triggers": "new trust boundary, new data class, new regulation (e.g. CRA market placement), a serious incident (SEV1 / SEV2) or a new ASVS / MASVS version reopens this design.",
