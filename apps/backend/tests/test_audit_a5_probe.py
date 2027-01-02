@@ -125,6 +125,26 @@ BREAKS = {
 }
 
 
+# the second run: the breaks that stayed green, against every test that could see them
+WIDE = {
+    "S3": ("042", "047", "009", "237", "021"),
+    "S8": ("237", "009", "240", "047"),
+    "T10b": ("237", "240", "009", "022", "006", "047"),
+}
+
+
+def files_of(numbers):
+    here = ROOT / "apps/backend/tests"
+    found = [str(one.relative_to(ROOT)) for number in numbers for one in sorted(here.glob(f"test_feat{number}_*.py"))]
+    return tuple(one for one in found if one != STABLE)
+
+
+BREAKS = {
+    f"{name} wide": (*BREAKS[name][:3], ("-x", *files_of(WIDE[name.split()[0]])), None)
+    for name in BREAKS
+    if name.split()[0] in WIDE
+}
+
 def copy_of_the_tree(folder):
     for one in ROOT.iterdir():
         if one.name not in ("apps", ".git", "tmp", ".venv"):
