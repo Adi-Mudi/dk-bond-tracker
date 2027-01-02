@@ -3,7 +3,8 @@
 # build_scroll.sh check <apk>: only the checks of a finished file
 # It needs what config/scripts/build_android.sh needs (JAVA_HOME = JDK 21, the pinned Flutter, ANDROID_HOME). Nothing is
 # signed with a key of ours: Gradle takes the throwaway debug key of this computer, the Developer signs on their own one.
-# One file for arm64 without --split-per-abi, so the number in the file is the number on the phone: 5210.
+# One file without --split-per-abi, so the number in the file is the number on the phone: 5210.
+# It holds both processors: a release for arm64 alone is refused, because the lock list (gradle.lockfile) names both.
 set -euo pipefail
 HERE="$(cd "$(dirname "$0")" && pwd)"; ROOT="$(cd "$HERE/../.." && pwd)"
 ID=com.dkbondtracker.app.test NUMBER=5210
@@ -22,7 +23,7 @@ check() {   # check <apk>: red when the id, the number, the mode or the folder i
   grep -q "^package: name='$ID' " <<< "$said" || wrong "the id is not $ID: $(head -1 <<< "$said")"
   grep -q "^package: .* versionCode='$NUMBER' " <<< "$said" || wrong "the number is not $NUMBER: $(head -1 <<< "$said")"
   if grep -q '^application-debuggable' <<< "$said"; then wrong "it is a debug file"; fi
-  [ "$(unzip -Z1 "$APK" | sed -n 's#^lib/\([^/]*\)/.*#\1#p' | sort -u | xargs)" = arm64-v8a ] || wrong "it is not for arm64 alone"
+  [ "$(unzip -Z1 "$APK" | sed -n 's#^lib/\([^/]*\)/.*#\1#p' | sort -u | xargs)" = "arm64-v8a x86_64" ] || wrong "it is not for the two processors arm64-v8a and x86_64"
   inside lib/arm64-v8a/libapp.so > "$PARTS/libapp.so" || true
   if [ ! -s "$PARTS/libapp.so" ]; then wrong "there is no compiled Dart code: no release"
   else
@@ -33,7 +34,7 @@ check() {   # check <apk>: red when the id, the number, the mode or the folder i
     has "scrolling with " || wrong "the test that scrolls is not inside"
   fi
   [ "$bad" = 0 ] || stop "do not use $APK"
-  echo "good: $ID, number $NUMBER, release, arm64, own folder"
+  echo "good: $ID, number $NUMBER, release, arm64 and x86_64, own folder"
 }
 
 case "${1:-}" in
@@ -50,8 +51,8 @@ git -C "$WORK" cat-file -e "$COMMIT^{commit}" 2>/dev/null || git -C "$WORK" fetc
 git -C "$WORK" checkout -q --detach "$COMMIT"
 [ "$(git -C "$WORK" rev-parse HEAD)" = "$COMMIT" ] || stop "this is not $COMMIT"
 python3 -B "$HERE/prepare_scroll.py" "$WORK"
-unset DKBT_BUILD_NAME DKBT_BUILD_NUMBER DKBT_JOURNEYS_PROCESSOR   # the number stands in the pubspec.yaml of this checkout
-DKBT_JOURNEYS_FOR=speed DKBT_SPEED_BUILD=release bash "$WORK/config/scripts/build_android.sh" journeys
+unset DKBT_BUILD_NAME DKBT_BUILD_NUMBER   # the number stands in the pubspec.yaml of this checkout
+DKBT_JOURNEYS_FOR=speed DKBT_SPEED_BUILD=release DKBT_JOURNEYS_PROCESSOR=android-arm64,android-x64 bash "$WORK/config/scripts/build_android.sh" journeys
 cp "$WORK/apps/frontend/build/app/outputs/flutter-apk/app-release.apk" "$OUT/building.apk"
 (check "$OUT/building.apk")
 mv "$OUT/building.apk" "$OUT/scroll-$1.apk"
