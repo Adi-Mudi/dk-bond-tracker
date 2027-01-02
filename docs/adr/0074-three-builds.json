@@ -1,0 +1,81 @@
+{
+ "id": "ADR-0074",
+ "title": "Three builds of one code: real, TEST and DEV",
+ "version": "0.1.0",
+ "versionStage": "dev.1",
+ "versionNote": "three-builds",
+ "owner": "Claude (tech lead)",
+ "updatedOn": "2027-01-02",
+ "format": "MADR 4.0 fields in JSON",
+ "status": "accepted (PROVISIONAL; the Developer signs at the end)",
+ "date": "2027-01-02",
+ "decision_makers": "the three apps with their ids, names, ribbons and lock: the lead's order in issue 697; the way: Claude (tech lead), delegated 2026-12-17",
+ "context": "TEST app 5210 was the real app with one line of build.gradle.kts changed by a script before the build, because the id hung on the kind of build: only a debug build was a TEST app, and a release was always the real app. The TEST app of the phone runs the same compiled code as the real one, so it has to be made like a release. Nobody may edit code before a build (kit: Front end builds per environment).",
+ "options": [
+  {
+   "option": "product flavours of Android, chosen with `flutter build apk --flavor`",
+   "pro": "the official way of Flutter and Android; id, name and icon of each app stand in one block; the packages of each app can be locked; works with debug, profile and release",
+   "con": "Flutter puts the word of the flavour into the file names, so build_android.sh takes it out again; the names of the locked configurations change"
+  },
+  {
+   "option": "one more kind of build (build type) made like release",
+   "pro": "no new file names for the real app",
+   "con": "Flutter knows only debug, profile and release: `flutter build apk` cannot make another one"
+  },
+  {
+   "option": "a switch of Gradle that gives the id (`-P` or an environment variable)",
+   "pro": "the smallest change",
+   "con": "a forgotten or wrong switch makes the wrong app from the same words, and the icon needs a second way"
+  },
+  {
+   "option": "the script changes the code before the build, as for 5210",
+   "pro": "nothing to build",
+   "con": "the tried app is not the code of any commit"
+  }
+ ],
+ "chosen": "product flavours of Android, chosen with `flutter build apk --flavor`",
+ "reason": "It is the only way that Flutter supports for a second app made like a release, and everything that makes an app different stands in one block of build.gradle.kts.",
+ "apps": [
+  {
+   "word": "release",
+   "flavour": "real",
+   "environment": "Production",
+   "id": "com.dkbondtracker.app",
+   "name": "DK Bond Alert",
+   "ribbon": "none",
+   "lock": "always",
+   "made_like": "release"
+  },
+  {
+   "word": "test",
+   "flavour": "trial",
+   "environment": "Staging",
+   "id": "com.dkbondtracker.app.test",
+   "name": "TEST Bond Alert",
+   "ribbon": "TEST",
+   "lock": "none",
+   "made_like": "release; only the journeys are a debug file with this id"
+  },
+  {
+   "word": "debug",
+   "flavour": "dev",
+   "environment": "Local",
+   "id": "com.dkbondtracker.app.dev",
+   "name": "DEV Bond Alert",
+   "ribbon": "DEV",
+   "lock": "none",
+   "made_like": "debug; only for tests"
+  }
+ ],
+ "details": [
+  "the flavour of the TEST app is called trial, because Android's build tool refuses a flavour whose name begins with test",
+  "the id decides about lock and ribbon in one place, apps/frontend/lib/core/storage/phone_lock.dart (ADR-0072); no flavour word, kind of build or switch is asked",
+  "the files of the real app keep their names (app-<processor>-release.apk), so app-release.yml, sign_app.sh, security.sh, make_notice.py and check_same_app.py stay as they are",
+  "the TEST app keeps its id, so it can replace TEST app 5210 and keep its bonds when it is stamped with the same key as 5210",
+  "the marked icons have no one-colour form: in the colour of the phone's theme the mark would be lost"
+ ],
+ "not_followed": "Kit, Test Environment 8.5 (the test build has a test key of its own and comes through the internal test track of the store): the app is not in Google Play, so there is no track, and the TEST app goes by cable to the one phone of the Developer. It is stamped with the debug key of the computer that builds it, never with the key of the real app; a new key would make Android refuse the update and delete the bonds of the installed TEST app. The separate server of 8.5 does not exist: each app has its own engine and its own data on the phone.",
+ "proof": "FEAT-236 XC-10, TC-46 to TC-51 in the required checks; check_built_app.py --lock and --pair on the finished files",
+ "not_proved": "the first real Android build with these flavours (the tests use a stand-in for Flutter), the names in gradle.lockfile as Gradle writes them, and the marked icons on a phone",
+ "revisit_when": "the app comes into Google Play, or a fourth app is wanted"
+}

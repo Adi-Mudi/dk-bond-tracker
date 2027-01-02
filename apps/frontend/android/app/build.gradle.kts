@@ -35,15 +35,27 @@ android {
             // Signing with the debug keys for now, so `flutter run --release` works.
             signingConfig = signingConfigs.getByName("debug")
         }
-        // Only config/scripts/build_android.sh sets it, for the lock test on GitHub's test phone; never in a release.
-        val realIdForEmulator = providers.gradleProperty("dkbtRealIdForEmulator").isPresent
-        configureEach {
-            val isTest = name != "release" && !(name == "debug" && realIdForEmulator)
-            manifestPlaceholders["appLabel"] = if (isTest) "TEST Bond Alert" else "DK Bond Alert"
-            if (isTest) {
-                applicationIdSuffix = ".test"
-                versionNameSuffix = "-test"
-            }
+    }
+
+    // Three apps of one code (ADR-0074). The id alone decides about lock and ribbon (lib/core/storage/phone_lock.dart);
+    // the launcher icon of "trial" and "dev" has a mark (src/trial, src/dev). Gradle refuses a name that begins with "test".
+    flavorDimensions += "app"
+    productFlavors {
+        create("real") {
+            dimension = "app"
+            manifestPlaceholders["appLabel"] = "DK Bond Alert"
+        }
+        create("trial") {
+            dimension = "app"
+            applicationIdSuffix = ".test"
+            versionNameSuffix = "-test"
+            manifestPlaceholders["appLabel"] = "TEST Bond Alert"
+        }
+        create("dev") {
+            dimension = "app"
+            applicationIdSuffix = ".dev"
+            versionNameSuffix = "-dev"
+            manifestPlaceholders["appLabel"] = "DEV Bond Alert"
         }
     }
 }
@@ -58,8 +70,8 @@ flutter {
     source = "../.."
 }
 
-// The packages of the release are locked in gradle.lockfile; the build stops when one has another version.
+// The packages of the real app and of the TEST app are locked in gradle.lockfile; the build stops when one has another version.
 // New lock after a wanted change: WRITE_LOCKS=1 config/scripts/build_android.sh release
-configurations.matching { it.name == "releaseRuntimeClasspath" }.configureEach {
+configurations.matching { it.name == "realReleaseRuntimeClasspath" || it.name == "trialReleaseRuntimeClasspath" }.configureEach {
     resolutionStrategy.activateDependencyLocking()
 }

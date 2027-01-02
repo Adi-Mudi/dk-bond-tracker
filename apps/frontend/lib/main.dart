@@ -185,7 +185,7 @@ class _DkBondAlertAppState extends State<DkBondAlertApp> {
         builder: (context, state) {
           final failed =
               state.connectionState == ConnectionState.done && state.hasError;
-          // Only the TEST app opens without the lock, the real app never does.
+          // The TEST and DEV app open without the lock, the real app never does.
           final noLock = opensWithoutLock(widget.startWords);
           final page = failed
               ? FaultPage(
@@ -205,10 +205,11 @@ class _DkBondAlertAppState extends State<DkBondAlertApp> {
                   nothingPrivate: failed,
                   child: page,
                 );
-          return kReleaseMode
+          final ribbon = ribbonOf(widget.startWords);
+          return ribbon == null
               ? shown
               : Banner(
-                  message: 'TEST',
+                  message: ribbon,
                   location: BannerLocation.topStart,
                   child: shown,
                 );
