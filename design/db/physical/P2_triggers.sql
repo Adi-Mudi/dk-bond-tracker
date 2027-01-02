@@ -370,9 +370,9 @@ BEGIN
   SELECT RAISE(ABORT, 'B12: raw scraped data is never edited');
 END;
 
--- 10. B7/B8 payments: identity fixed; type changes only until recorded; recorded fields fill-once
+-- 10. B7/B8 payments: identity fixed; type and not-for-me change only until recorded; recorded fields fill-once
 CREATE TRIGGER tr_monthly_payment_bu_b7_fill_once
-BEFORE UPDATE ON monthly_payment FOR EACH ROW WHEN NEW.id IS NOT OLD.id OR NEW.holding_id IS NOT OLD.holding_id OR NEW.payout_month IS NOT OLD.payout_month OR NEW.cycle_number IS NOT OLD.cycle_number OR (OLD.recorded_at IS NOT NULL AND NEW.payment_type IS NOT OLD.payment_type) OR (OLD.received_minor IS NOT NULL AND NEW.received_minor IS NOT OLD.received_minor) OR (OLD.tds_minor IS NOT NULL AND NEW.tds_minor IS NOT OLD.tds_minor) OR (OLD.principal_minor IS NOT NULL AND NEW.principal_minor IS NOT OLD.principal_minor) OR (OLD.credit_on IS NOT NULL AND NEW.credit_on IS NOT OLD.credit_on) OR (OLD.remarks_chip IS NOT NULL AND NEW.remarks_chip IS NOT OLD.remarks_chip) OR (OLD.note IS NOT NULL AND NEW.note IS NOT OLD.note) OR (OLD.exit_on IS NOT NULL AND NEW.exit_on IS NOT OLD.exit_on) OR (OLD.liquidation_proceeds_minor IS NOT NULL AND NEW.liquidation_proceeds_minor IS NOT OLD.liquidation_proceeds_minor) OR (OLD.exit_reason_chip IS NOT NULL AND NEW.exit_reason_chip IS NOT OLD.exit_reason_chip) OR (OLD.exit_remark IS NOT NULL AND NEW.exit_remark IS NOT OLD.exit_remark) OR (OLD.recorded_at IS NOT NULL AND NEW.recorded_at IS NOT OLD.recorded_at)
+BEFORE UPDATE ON monthly_payment FOR EACH ROW WHEN NEW.id IS NOT OLD.id OR NEW.holding_id IS NOT OLD.holding_id OR NEW.payout_month IS NOT OLD.payout_month OR NEW.cycle_number IS NOT OLD.cycle_number OR (OLD.recorded_at IS NOT NULL AND NEW.payment_type IS NOT OLD.payment_type) OR (OLD.recorded_at IS NOT NULL AND NEW.is_not_for_me IS NOT OLD.is_not_for_me) OR (OLD.received_minor IS NOT NULL AND NEW.received_minor IS NOT OLD.received_minor) OR (OLD.tds_minor IS NOT NULL AND NEW.tds_minor IS NOT OLD.tds_minor) OR (OLD.principal_minor IS NOT NULL AND NEW.principal_minor IS NOT OLD.principal_minor) OR (OLD.credit_on IS NOT NULL AND NEW.credit_on IS NOT OLD.credit_on) OR (OLD.remarks_chip IS NOT NULL AND NEW.remarks_chip IS NOT OLD.remarks_chip) OR (OLD.note IS NOT NULL AND NEW.note IS NOT OLD.note) OR (OLD.exit_on IS NOT NULL AND NEW.exit_on IS NOT OLD.exit_on) OR (OLD.liquidation_proceeds_minor IS NOT NULL AND NEW.liquidation_proceeds_minor IS NOT OLD.liquidation_proceeds_minor) OR (OLD.exit_reason_chip IS NOT NULL AND NEW.exit_reason_chip IS NOT OLD.exit_reason_chip) OR (OLD.exit_remark IS NOT NULL AND NEW.exit_remark IS NOT OLD.exit_remark) OR (OLD.recorded_at IS NOT NULL AND NEW.recorded_at IS NOT OLD.recorded_at)
 BEGIN
   SELECT RAISE(ABORT, 'B7: DBC-25 a recorded payment never changes');
 END;
@@ -386,15 +386,15 @@ BEGIN
   SELECT RAISE(ABORT, 'B16: DBC-38 only unpaid months after a recorded early exit can be removed');
 END;
 
--- 11a. B17 (CR-011): nothing is recorded for a month after a recorded final exit, and a holding has at most one recorded final exit
+-- 11a. B17 (CR-011, CR-080): nothing is recorded for a month after a recorded final exit, and a holding has at most one recorded final exit; an early exit ends with the month of its exit day, whatever month it is stored in (the service checks the exact day)
 CREATE TRIGGER tr_monthly_payment_bi_b17
-BEFORE INSERT ON monthly_payment FOR EACH ROW WHEN NEW.recorded_at IS NOT NULL AND EXISTS (SELECT 1 FROM monthly_payment e WHERE e.holding_id = NEW.holding_id AND e.id IS NOT NEW.id AND e.recorded_at IS NOT NULL AND e.payment_type IN ('maturityRedemption', 'earlyExit') AND (e.payout_month < NEW.payout_month OR NEW.payment_type IN ('maturityRedemption', 'earlyExit')))
+BEFORE INSERT ON monthly_payment FOR EACH ROW WHEN NEW.recorded_at IS NOT NULL AND EXISTS (SELECT 1 FROM monthly_payment e WHERE e.holding_id = NEW.holding_id AND e.id IS NOT NEW.id AND e.recorded_at IS NOT NULL AND e.payment_type IN ('maturityRedemption', 'earlyExit') AND (CASE e.payment_type WHEN 'earlyExit' THEN substr(e.exit_on, 1, 7) ELSE e.payout_month END < NEW.payout_month OR NEW.payment_type IN ('maturityRedemption', 'earlyExit')))
 BEGIN
   SELECT RAISE(ABORT, 'B17: DBC-37 nothing is recorded after a recorded final exit');
 END;
 
 CREATE TRIGGER tr_monthly_payment_bu_b17
-BEFORE UPDATE OF recorded_at ON monthly_payment FOR EACH ROW WHEN OLD.recorded_at IS NULL AND NEW.recorded_at IS NOT NULL AND EXISTS (SELECT 1 FROM monthly_payment e WHERE e.holding_id = NEW.holding_id AND e.id IS NOT NEW.id AND e.recorded_at IS NOT NULL AND e.payment_type IN ('maturityRedemption', 'earlyExit') AND (e.payout_month < NEW.payout_month OR NEW.payment_type IN ('maturityRedemption', 'earlyExit')))
+BEFORE UPDATE OF recorded_at ON monthly_payment FOR EACH ROW WHEN OLD.recorded_at IS NULL AND NEW.recorded_at IS NOT NULL AND EXISTS (SELECT 1 FROM monthly_payment e WHERE e.holding_id = NEW.holding_id AND e.id IS NOT NEW.id AND e.recorded_at IS NOT NULL AND e.payment_type IN ('maturityRedemption', 'earlyExit') AND (CASE e.payment_type WHEN 'earlyExit' THEN substr(e.exit_on, 1, 7) ELSE e.payout_month END < NEW.payout_month OR NEW.payment_type IN ('maturityRedemption', 'earlyExit')))
 BEGIN
   SELECT RAISE(ABORT, 'B17: DBC-37 nothing is recorded after a recorded final exit');
 END;

@@ -1,0 +1,21 @@
+{
+ "$schema": "tools/records/document.schema.json",
+ "id": "db-adr-0022-a-pause-of-the-app-lock",
+ "title": "ADR-0022 — A pause of the app lock in three columns, database version 8 (CR-081)",
+ "version": "1.0.0",
+ "versionStage": "dev.3",
+ "versionNote": "the-third-column-is-in-the-drawing",
+ "status": "in use",
+ "owner": "Claude (tech lead)",
+ "updatedOn": "2027-01-02",
+ "blocks": [
+  {"heading": "ADR-0022 — A pause of the app lock in three columns, database version 8 (CR-081)", "level": 1},
+  {"points": [
+   "Status: accepted 2027-01-02 by the lead on the order of the Developer for FEAT-157 (\"Yes, add this feature\", \"design locked\"); the shape of the columns by Claude for the Developer (PROVISIONAL, final signature at the end)",
+   "Context: the owner can pause the app lock for 1 minute to 24 hours, and it comes back by itself. The pause must live while the app is closed, must not get longer when somebody sets the clock, and ends with a restart of the phone. Android gives two clocks: the one the owner can set, and the time since the start of the phone (CLOCK_BOOTTIME), which nobody can set. Android also counts its own starts (`Settings.Global.BOOT_COUNT`); no person and no app can set that number.",
+   "Options: A, the end of the pause alone (a clock set back makes the pause longer); B, the end and the moment of the phone's start; C, the number of starts that Android counts (alone it says nothing about the clock); D, a table with all pauses of the past (nobody needs them, DBC-32).",
+   {"point": "Decision: options B and C together. B alone was the first answer; the check of 2027-01-02 showed a restart with the clock set to the old start: both clocks agreed, and the pause went on.", "steps": ["`app_settings.lock_pause_ends_at` holds the end, `app_settings.lock_pause_boot_at` the start of the phone: the wall clock minus the time since the start; `app_settings.lock_pause_boot_number` how often Android had started the phone.", "All three are empty or all are set, and set only while `is_biometric_lock_on` is 1: a pause never turns the lock off, so whatever goes wrong leads to a lock that is on.", "The pause runs only while the number of starts is the stored one, the wall clock is before its end and at most 24 hours from it, the phone has not run longer than the pause allows, and the start of the phone is the stored one with at most 30 seconds of difference.", "The 30 seconds are for the corrections of the network time.", "The third column is called a number and not a count: rule Logical 12.11 keeps the word count for values that are computed, and this one is stored.", "The app gives the number to the engine at its start (`DKBT_BOOT_COUNT`). When it is missing or no number of 0 or more, no pause runs and none is taken.", "The first look at the setting after the end empties the three columns, so that no clock of a later day brings the pause back. When the file is full or busy, the lock is on all the same and the next look empties them.", "`lock_timeout` stays as it is, always `immediate`: App lock timeout (FEAT-158) is not built.", "Version 8 is not released, so the columns come into it, forward only: three columns without a value are added, nothing is rebuilt."]},
+   "Consequences: 22 tables, 64 triggers, 300 columns; `user_version` stays 8. Somebody who sets the clock can only end a pause early, never make it longer than it was asked for. The upgrade is of the tier Low."
+  ]}
+ ]
+}

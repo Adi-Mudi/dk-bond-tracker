@@ -2,11 +2,12 @@
  "$schema": "tools/records/document.schema.json",
  "id": "db-inputs-inputs_baseline",
  "title": "Database inputs baseline v1.0 — DK Bond Tracker (Path B)",
- "version": "1.0.0",
- "versionNote": "owner-without-a-false-signature",
+ "version": "2.0.0",
+ "versionStage": "dev.1",
+ "versionNote": "planned-payouts-are-worked-out",
  "status": "in use",
  "owner": "Claude (tech lead)",
- "updatedOn": "2026-12-31",
+ "updatedOn": "2027-01-01",
  "blocks": [
   {"heading": "Database inputs baseline v1.0 — DK Bond Tracker (Path B)", "level": 1},
   {"points": [
@@ -81,7 +82,7 @@
   {"points": [
    "**Workload class: OLTP.** It is a local, single-user transactional store: many small reads and few small writes. There is no analytics or streaming workload. Sources: IN-06 (\"ledger + engine + goals + SQLite\"), NFR-CAP-002 (single writer + WAL).",
    "**Who reads and writes:** only the engine's repository layer (`contracts/layer_contract.json` 3.1). The Flutter UI never opens the file.",
-   {"point": "**Ratio:**", "points": ["**read-heavy, about 20 : 1** (estimate: every screen open reads, and writes happen only on user actions and fetches);", "**peak** = one fetch (11 snapshot rows + 1 merge) or one Move (schedule rows ≤ 12 × tenure years, one transaction);", "**average** = a few writes per day."]},
+   {"point": "**Ratio:**", "points": ["**read-heavy, about 20 : 1** (estimate: every screen open reads, and writes happen only on user actions and fetches);", "**peak** = one fetch (11 snapshot rows + 1 merge) or one Move (the purchase and the payouts the owner saves with it, one transaction; planned payouts are not stored, DBC-16);", "**average** = a few writes per day."]},
    {"point": "**Latency targets:**", "points": ["warm screen open ≤ 2.0 s p95 (NFR-PERF-001);", "≤ 3.0 s p95 at maximum volume (NFR-CAP-001);", "cold open ≤ 3.5 s (NFR-PERF-004).", "Measured query times are ≤ 0.03 ms once indexed (P3)."]},
    "**Throughput:** no separate target for a single user; the latency targets govern.",
    "**Consistency:** every user action is one transaction (L4 transactions). Readers never block the writer (WAL)."
