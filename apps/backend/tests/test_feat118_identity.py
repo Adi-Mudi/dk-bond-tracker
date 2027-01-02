@@ -85,11 +85,12 @@ def test_FEAT118_XC6_TC27_the_file_is_read_once_and_deleted(tmp_path):
     assert not (tmp_path / "run/identity").exists()
 
 
-@pytest.mark.parametrize("text", [None, "no certificate"])
-def test_FEAT118_XC6_TC27_without_a_certificate_no_port_opens(tmp_path, monkeypatch, text):
-    if text:
-        (tmp_path / "run").mkdir()
-        (tmp_path / "run/identity").write_text(text)
+@pytest.mark.parametrize(
+    ("name", "text"), [("no_identity", ""), ("identity", "no certificate")], ids=["the app has none", "no certificate"]
+)
+def test_FEAT118_XC6_TC27_without_a_certificate_no_port_opens(tmp_path, monkeypatch, name, text):
+    (tmp_path / "run").mkdir()
+    (tmp_path / "run" / name).write_text(text)
     with socket.socket() as free:
         free.bind(("127.0.0.1", 0))
         port = free.getsockname()[1]

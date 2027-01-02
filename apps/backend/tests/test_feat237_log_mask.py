@@ -144,6 +144,9 @@ def test_FEAT237_XC17_TC123_an_error_text_is_hidden_first_and_cut_afterwards():
     for private in ("owner" + MAIL, ISIN, "ya29.key.key", "1//keykey"):
         text = "x" * (log.STACK_CHARS - 7) + " " + private
         assert log.error_fields(ValueError(text))["stack"] == text[: -len(private)] + "***", private
+    # Only the second look sees this one. Cut between the two looks, its half stays.
+    before = "x" * (log.STACK_CHARS - 7) + " "
+    assert log.error_fields(ValueError(f"{before}12XSA1B2C3D4E6"))["stack"] == f"{before}#***"
 
 
 def test_FEAT237_XC17_TC122_an_error_text_shows_nothing_new():

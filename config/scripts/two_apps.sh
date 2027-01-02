@@ -130,10 +130,17 @@ begin() {   # begin <app>: a start from the icon, with its process and its port
 }
 other() { if [ "$1" = "$TEST" ]; then echo "$REAL"; else echo "$TEST"; fi; }
 only_own() {   # only_own <app>: in front it shows its own bond and never the one of the other app
+  local page
   front "$1"
   until_there "$1" says "All, 1 bond" >/dev/null
   until_there "$1" holds "${COMPANY[$1]}" >/dev/null
-  if part_of "$1" "$(shown_page)" holds "${COMPANY[$(other "$1")]}" >/dev/null; then mixed "$1 shows the bond of the other app"; fi
+  for _ in $(seq 1 15); do   # both names are looked for on one page: an empty page says nothing about a foreign bond
+    page="$(shown_page)"
+    if part_of "$1" "$page" holds "${COMPANY[$(other "$1")]}" >/dev/null; then mixed "$1 shows the bond of the other app"; fi
+    if part_of "$1" "$page" holds "${COMPANY[$1]}" >/dev/null; then return; fi
+    sleep 1
+  done
+  stop "$1 gave no page with its own bond"
 }
 together() {   # at one moment: both processes of the start and both ports, and the ports are two
   local one

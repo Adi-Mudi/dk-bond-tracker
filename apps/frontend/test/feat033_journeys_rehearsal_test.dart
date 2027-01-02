@@ -63,8 +63,8 @@ void main() {
     Engine newEngine() => Engine(
       dataDir: journeys.data,
       client: line,
-      newLock: (_) async =>
-          line.trust((await giveIdentity(journeys.data)).codeUnits),
+      newLock: (own) async => (await giveIdentity(own)).codeUnits,
+      trust: line.trust,
       run: (environment) async {
         process = await Process.start(
           File(_python).absolute.path,

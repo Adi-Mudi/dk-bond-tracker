@@ -82,7 +82,7 @@ def ask(tmp_path, adb, call):
     """What the script does with a phone that acts like this small adb."""
     (tmp_path / "adb").write_text(f"#!/bin/sh\n{adb}\n", encoding="utf-8")
     (tmp_path / "adb").chmod(0o755)
-    code = f'set -euo pipefail; PATH="{tmp_path}:$PATH"; DKBT_DEVICE=one\n{function("where")}\n{function("within")}\n{call}'
+    code = f'set -euo pipefail; PATH="{tmp_path}:$PATH"; DKBT_DEVICE=one\n{function("verifier")}\n{function("where")}\n{function("within")}\n{call}'
     ran = subprocess.run(["bash", "-c", code], input="a\nb\n", capture_output=True, text=True, timeout=60, check=False)
     return ran.returncode, ran.stdout, ran.stderr
 
@@ -108,10 +108,6 @@ def test_every_command_to_the_phone_has_the_limit():
     assert not [line for line in lines if re.search(r"^PHONE=|^SLOW=", line) and "(within " not in line]
 
 
-def test_the_test_app_comes_back_also_when_the_phone_was_silent_once():
-    assert 'am force-stop "$APP" || code=1' in function("put_back")
-
-
 # an emulator whose installation stands still while every other question is answered, as in the runs 53186283222,
 # 53196500056 and 53203064113 of 2027-01-01: the next command of the workflow had its answer in less than a second
 STANDING = """echo "$*" >> "$(dirname "$0")/asked"
@@ -120,11 +116,14 @@ case "$*" in
   *getprop*) echo 1;;
   *meminfo*) echo "MemAvailable: 1234 kB"; echo "/dev/vda 5.8G 5.7G 0.1G 99% /data";;
   *"package installs"*) echo "Session 77: mCommitted=false";;
+  *"package verifiers"*) echo "package_verifier_enable: 1"; echo "Required: a.verifier (uid=10001)";;
+  *"uiautomator dump"*) echo '<node text="Send app for a security check?" bounds="[0,0][9,9]"/>';;
+  *screencap*) echo "a picture";;
   *logcat*) for n in $(seq 1 90); do echo "D/PackageManager: line $n"; done;;
 esac"""
 
 
-def whole_run(tmp_path, *more, adb=STANDING):
+def whole_run(tmp_path, *more, adb=STANDING, **names):
     """The real script from its first line; only the clock is faster: each limit is one second."""
     for name, words in {
         "adb": adb,
@@ -136,7 +135,7 @@ def whole_run(tmp_path, *more, adb=STANDING):
     path = f"{tmp_path}:{os.environ['PATH']}"
     ran = subprocess.run(
         ["bash", ROOT / "config/scripts/journeys.sh", tmp_path / "app.apk", *more],
-        env={**os.environ, "PATH": path, "DKBT_DEVICE": "emulator-1"},
+        env={**os.environ, "PATH": path, "DKBT_DEVICE": "emulator-1", **names},
         stdin=subprocess.DEVNULL,
         capture_output=True,
         text=True,
@@ -168,6 +167,41 @@ def test_an_installation_that_stands_still_names_its_step_and_where_the_phone_st
     assert asked.count(still) == 1, "no silent second try"
     assert asked.count(" install ") == (still == " install "), "nothing is installed from half a file"
     assert asked.count("shell rm -f /data/local/tmp/journeys.apk") == 1, "the file does not stay"
+
+
+def test_a_question_that_waits_on_the_page_is_seen_after_a_stopped_installation(tmp_path):
+    """On the phone of the Developer Play Protect asked, and adb waited until its limit (2027-01-02)."""
+    _, fault, asked = whole_run(tmp_path, RUNNER_TEMP=str(tmp_path / "runner"))
+    assert 'text="Send app for a security check?"' in fault
+    assert "Required: a.verifier (uid=10001)" in fault
+    assert "a picture of the page is kept: zz-where.png" in fault
+    assert (tmp_path / "runner/seen/zz-where.png").read_text(encoding="utf-8") == "a picture\n"
+    assert "input tap" not in asked, "the question is shown, never answered"
+
+
+@pytest.mark.parametrize("answer", ["exec sleep 30", "sleep 0.1; exec sleep 30", "echo", "exit 1"])
+def test_until_a_device_says_it_is_an_emulator_nothing_of_its_page_is_shown(tmp_path, answer):
+    """A phone of a person without the name of its installed app: its silence proves no emulator."""
+    adb = STANDING.replace("*getprop*) echo 1;;", f"*getprop*) {answer};;")
+    # a setting of the computer with the same name is no answer of the device
+    code, fault, asked = whole_run(tmp_path, adb=adb, RUNNER_TEMP=str(tmp_path / "runner"), EMULATOR="1")
+    assert code != 0
+    assert "getprop" in asked
+    assert not re.search("dumpsys|screencap|uiautomator|logcat|settings|force-stop|push", asked)
+    assert "security check" not in fault
+    assert not (tmp_path / "runner").exists()
+    if "sleep 30" in answer:
+        assert "gave no answer in 60 seconds: adb shell getprop" in fault
+        assert "MemAvailable: 1234 kB" in fault
+        assert "not known to be an emulator" in fault
+
+
+def test_a_phone_that_gives_no_picture_does_not_hide_the_rest(tmp_path):
+    adb = STANDING.replace('echo "a picture"', "exit 1")
+    code, fault, _ = whole_run(tmp_path, adb=adb, RUNNER_TEMP=str(tmp_path / "runner"))
+    assert code == 124
+    assert "the phone gave no picture" in fault
+    assert "Session 77" in fault
 
 
 def put(tmp_path, adb):
@@ -215,4 +249,161 @@ def test_on_the_phone_of_a_person_no_list_of_its_apps_is_shown(tmp_path):
     adb = 'case "$*" in *" install "*) exec sleep 30;; *) echo "asked: $*";; esac'
     _, _, fault = ask(tmp_path, adb, "KEPT=installed.apk; within 1 install x")
     assert "meminfo" in fault
-    assert "logcat" not in fault and "dumpsys" not in fault
+    assert not re.search("logcat|dumpsys|screencap|uiautomator|settings", fault)
+    assert "a question can wait there for an answer, for example of Google Play Protect" in fault
+
+
+def test_no_run_changes_who_looks_at_an_app(tmp_path):
+    """The look is only told, on an emulator before the first installation; on the phone of a person nobody asks for it."""
+    verifier = [line for line in run_it(tmp_path)[2].splitlines() if "verifier" in line]
+    assert len(verifier) == 1
+    assert "settings get global" in verifier[0]
+    (tmp_path / "person").mkdir()
+    asked = run_it(tmp_path / "person", tmp_path / "person/kept.apk")[2]
+    assert "verifier" not in asked
+    assert not re.search(r"settings (put|delete)", SCRIPT)
+
+
+# A phone that does everything right: it remembers what was asked, which file was brought last and which part runs.
+GOOD = """
+here="$(dirname "$0")"; shift 2; asked="$*"; echo "$asked" >> "$here/asked"
+case "$asked" in
+  push*) echo "$2" > "$here/brought";;
+  *"pm install"*) cp "$(cat "$here/brought")" "$here/on-the-phone"; echo Success;;
+  *"pm path"*) sha256sum "$here/on-the-phone";;
+  *"cat > files/bonds.db"*) cat > "$here/bonds.db";;
+  *"sha256sum files/bonds.db"*) sha256sum "$here/bonds.db";;
+  *getprop*) echo 1;;
+  *"dumpsys power"*) echo mWakefulness=Awake;;
+  *stay_on_while*) echo 3;;
+  *journey-part*) echo "$asked" | sed 's/.*echo \\([0-9]*\\) .*/\\1/' > "$here/part"; rm -f "$here/ended";;
+  *"date +%s"*) echo 1700000000000;;
+  *pidof*) [ -e "$here/ended" ] || echo 77;;
+  *"logcat -d"*) if grep -qxE "3|13" "$here/part"; then touch "$here/ended"; echo "JOURNEYS: the app is closed now"
+                 else echo "All tests passed!"; fi;;
+  *seen-answers*) echo "the answers of the phone";;
+esac"""
+
+
+def run_it(tmp_path, *more, adb=GOOD, **names):
+    """The real script with a clock that does not wait, in a folder of its own."""
+    for name, words in {
+        "adb": adb,
+        "sleep": ":",
+        "python3": ":",
+        "aapt2": "echo \"package: name='com.dkbondtracker.app.test' \"",
+    }.items():
+        place = tmp_path / "sdk/build-tools/1" / name if name == "aapt2" else tmp_path / name
+        place.parent.mkdir(parents=True, exist_ok=True)
+        place.write_text(f"#!/bin/bash\n{words}\n", encoding="utf-8")
+        place.chmod(0o755)
+    for name in ("app.apk", "older.apk", "kept.apk"):
+        (tmp_path / name).write_text(name, encoding="utf-8")
+    (tmp_path / "on-the-phone").write_text("kept.apk", encoding="utf-8")
+    work = tmp_path / "project"
+    work.mkdir()
+    env = {k: v for k, v in os.environ.items() if k not in {"RUNNER_TEMP", "DKBT_SPEED"}}
+    path = f"{tmp_path}:{os.environ['PATH']}"
+    ran = subprocess.run(
+        ["bash", ROOT / "config/scripts/journeys.sh", tmp_path / "app.apk", *more],
+        env={**env, "PATH": path, "DKBT_DEVICE": "emulator-1", "ANDROID_HOME": str(tmp_path / "sdk"), **names},
+        cwd=work,
+        stdin=subprocess.DEVNULL,
+        capture_output=True,
+        text=True,
+        timeout=60,
+        check=False,
+    )
+    return ran.returncode, ran.stdout + ran.stderr, (tmp_path / "asked").read_text(encoding="utf-8")
+
+
+def test_the_answers_of_the_phone_stay_out_of_the_project_folder(tmp_path):
+    code, said, _ = run_it(tmp_path)
+    assert (code, said.splitlines()[-2:]) == (0, ["the answers of the phone", "all journeys passed"])
+    assert list((tmp_path / "project").iterdir()) == []
+
+
+def test_on_github_the_answers_of_the_phone_are_kept_with_the_pictures(tmp_path):
+    (tmp_path / "runner/seen").mkdir(parents=True)
+    code, said, _ = run_it(tmp_path, RUNNER_TEMP=str(tmp_path / "runner"))
+    assert code == 0
+    assert "the answers of the phone" in said
+    assert (tmp_path / "runner/seen/zz-answers.txt").read_text(encoding="utf-8") == "the answers of the phone\n"
+
+
+def refusing(name, step="install"):
+    """The good phone, but this one file cannot be brought, or not be installed."""
+    test = f'case "$*" in *push*{name}*) echo "$*" >> "$(dirname "$0")/asked"; exit 7;; esac'
+    if step == "install":
+        test = f'case "$*" in *"pm install"*) ! grep -q "{name}" "$(dirname "$0")/brought" || exit 7;; esac'
+    return f"{test}\n{GOOD}"
+
+
+@pytest.mark.parametrize("step", ["push", "install"])
+def test_an_update_whose_new_app_does_not_arrive_ends_the_run(tmp_path, step):
+    """The older app is in, the new one is not: no part may run, or the older app is taken for the new one."""
+    code, said, asked = run_it(tmp_path, "older", tmp_path / "older.apk", adb=refusing("app.apk", step))
+    assert code == 7
+    assert "the app is not installed: step" in said
+    assert (tmp_path / "on-the-phone").read_text(encoding="utf-8") == "older.apk", "the run got as far as the update"
+    assert "journey-part" not in asked
+    assert "the update kept everything" not in said
+
+
+@pytest.mark.parametrize("step", ["push", "install"])
+def test_on_the_phone_of_a_person_a_failed_app_ends_the_run_and_the_test_app_stays(tmp_path, step):
+    code, said, asked = run_it(tmp_path, tmp_path / "kept.apk", adb=refusing("app.apk", step))
+    assert code == 7
+    assert "the test app is back, the same file as before" in said
+    assert "journey-part" not in asked
+    assert "all journeys passed" not in said
+
+
+@pytest.mark.parametrize("step", ["push", "install"])
+def test_a_test_app_that_cannot_be_put_back_is_named_and_the_run_is_red(tmp_path, step):
+    """All journeys passed, and only the last step fails: the run must still say so and end red."""
+    code, said, asked = run_it(tmp_path, tmp_path / "kept.apk", adb=refusing("kept.apk", step))
+    assert "all journeys passed" in said
+    assert code == 1
+    assert "the test app is NOT back, install" in said
+    assert asked.count("kept.apk") == 1, "no silent second try"
+
+
+@pytest.mark.parametrize("before", [0, 7])
+@pytest.mark.parametrize(
+    ("fault", "said"),
+    [
+        ("", "the test app is back"),
+        ("within() { return 124; }", "the test app is back"),  # the app is not ended
+        ("inside() { return 3; }", "the test app is back"),  # the folder of the journeys stays
+        ("private() { echo other; }", "the bonds or secrets of the test app CHANGED"),
+        ("put_app() { echo put; return 3; }", "the test app is back"),  # although the phone shows the right file
+        ("installed() { echo 2; }", "the test app is NOT back"),
+    ],
+)
+def test_one_failed_step_of_the_put_back_is_red_and_every_other_step_is_done(fault, said, before):
+    good = """set -euo pipefail
+within() { :; }; PHONE=(within); READY=1; APP=x; FOLDER=f; KEPT=kept.apk; BEFORE=same
+inside() { :; }; private() { echo same; }; put_app() { echo put; }; sum() { echo 1; }; installed() { echo 1; }"""
+    words = f"{good}\n{fault}\n{function('put_back')}\n(exit {before}) || put_back\nput_back"
+    ran = subprocess.run(["bash", "-c", words], capture_output=True, text=True, timeout=20, check=False)
+    assert ran.returncode == (1 if fault else before)
+    lines = ran.stdout.splitlines()
+    assert lines[1] == "put", "the test app is put back after every fault"
+    assert len(lines) == 3 and said in ran.stdout
+
+
+@pytest.mark.parametrize("rm", ["exit 1", "exec sleep 30"])
+def test_a_file_that_cannot_be_deleted_is_named_and_changes_nothing_else(tmp_path, rm):
+    adb = f'case "$*" in *" install "*) echo Success;; *" rm -f "*) {rm};; esac'
+    call = f"PHONE=(within 1); SLOW=(within 300)\n{function('put_app')}\nput_app my.apk; echo went on"
+    code, said, fault = ask(tmp_path, adb, call)
+    assert (code, said.endswith("went on\n")) == (0, True)
+    assert "the file /data/local/tmp/journeys.apk is still on the phone" in fault
+    assert "not installed" not in fault and "where the phone stands" not in fault
+
+
+def test_a_failed_delete_does_not_hide_a_failed_installation(tmp_path):
+    code, _, fault, asked = put(tmp_path, 'case "$*" in *" install "*) exit 5;; *" rm -f "*) exit 1;; esac')
+    assert (code, len(asked)) == (5, 3)
+    assert "still on the phone" in fault and "step 2 of 2" in fault

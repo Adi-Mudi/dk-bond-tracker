@@ -3,14 +3,14 @@
  "kind": "telemetry_plan",
  "title": "Telemetry plan — signals per feature",
  "version": "0.5.4",
- "versionStage": "dev.1",
- "versionNote": "portfolio-goals-and-app-faults",
+ "versionStage": "dev.2",
+ "versionNote": "the-quicker-start-and-portfolio",
  "owner": "Claude (tech lead)",
  "updatedOn": "2027-01-02",
  "date": "2026-12-17",
  "author": "PM (Claude)",
  "status": "draft — PROVISIONAL",
- "source": "built from design/backend/errors-logs/errors-detail.json event_catalog (49 events, all covered) and field_dictionary; per-feature questions first, SLI events marked",
+ "source": "built from design/backend/errors-logs/errors-detail.json event_catalog (50 events, all covered) and field_dictionary; per-feature questions first, SLI events marked",
  "rule": "one row per signal: feature, signal, name, type, level, unit, attributes, question answered, SLI it feeds, volume; a new feature adds its rows here and its names to observability/semconv.json before code (definition of done).",
  "rows": [
   {
@@ -394,6 +394,18 @@
    "unit": "ms where a durationMs field exists, else count",
    "attributes": "jobId, jobType, attempt, code, excType, stack",
    "question": "did the midnight job, auto-fetch or outbox run, finish, fail or stall?",
+   "sli": "—",
+   "volume": "see volume_estimate.per_day for its feature"
+  },
+  {
+   "feature": "jobs and outbox",
+   "signal": "log event",
+   "name": "job_postponed",
+   "type": "event",
+   "level": "INFO",
+   "unit": "ms where a durationMs field exists, else count",
+   "attributes": "jobType",
+   "question": "did the clean-up step aside for a save, and how often?",
    "sli": "—",
    "volume": "see volume_estimate.per_day for its feature"
   },

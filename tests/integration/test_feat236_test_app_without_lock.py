@@ -29,6 +29,12 @@ def part(text, start):
     return text.partition(start)[2].partition(";")[0]
 
 
+def names_in(code):
+    """Every name in this code, also one inside "${...}" of a text."""
+    inside = re.findall(r"\$\{([^}]*)\}|\$(\w+)", code)
+    return set(re.findall(r"[A-Za-z_]\w*", re.sub(r"'[^']*'", "", code) + " ".join(a or b for a, b in inside)))
+
+
 def code_of(file):
     """Dart code in one line, without comments."""
     text = file.read_text(encoding="utf-8")
@@ -47,7 +53,7 @@ def test_FEAT236_XC9_TC68_the_rule_uses_the_id_alone():
         "bool opensWithoutLock(List<String> startWords) => ribbonOf(startWords) != null; "
         "Future<bool> unlock("
     ) in rule
-    assert set(re.findall(r"[A-Za-z_]\w*", re.sub(r"'[^']*'", "", rule))) == set(
+    assert names_in(rule) == set(
         """
         import export show const required return try on catch if await async null false bool String List Future
         _ribbons ribbonOf startWords length single opensWithoutLock
@@ -201,6 +207,67 @@ def test_FEAT236_XC9_TC55_no_code_gives_the_app_another_name():
     # SEC-12: the first line only decides about the picture in the list of open apps, never about the lock.
     assert KOTLIN.count("isTestApp") == 2
     assert "else if (!isTestApp) window.setFlags(secure, secure)" in KOTLIN
+
+
+def test_FEAT236_XC9_TC38_the_lock_itself_asks_nothing_about_the_phone_or_the_build():
+    """"_locked = !File('/system/app').existsSync()" and a look into the stack trace opened only the finished real app on a
+    phone. So the lock may use only these names and files; a new one is read by a person first."""
+    text = (APP / "lib/core/widgets/app_lock.dart").read_text(encoding="utf-8")
+    assert re.findall(r"^(?:import|export|part) .*", text, re.MULTILINE) == [
+        "import 'dart:async';",
+        "import 'package:flutter/material.dart';",
+        "import 'package:flutter/services.dart';",
+        "import 'package:app/core/theme/app_theme.dart';",
+        "import 'package:app/core/widgets/start_page.dart';",
+        "import 'package:app/l10n/app_localizations.dart';",
+    ]
+    lock = text.partition("class AppLock ")[2].partition("class LockPage ")[0]
+    lock = re.sub(r"^\s*//.*$| // .*$", "", lock, flags=re.MULTILINE)
+    assert names_in(lock) == set(
+        """
+        AppColor AppLifecycleState AppLocalizations AppLock BuildContext ColoredBox Duration Exception ExcludeFocus
+        Function Future LockPage Object Offstage Stack StackFit State StatefulWidget String SystemNavigator TickerMode
+        Unlock Widget WidgetsBinding WidgetsBindingObserver _ _AppLockState _ask _asking _calm _leave _left _locked
+        _look _looking _missed _open _phoneSaysYes _prove _question addObserver addPostFrameCallback async await bool
+        build canvas child children class color const context createState detached didChangeAppLifecycleState
+        didPopRoute didUpdateWidget dispose enabled excluding expand extends false final findAncestorStateOfType fit
+        hidden if initState instance int key lockMessage look mayOpen mounted nothingPrivate of offstage old on
+        onUnlock open override pop prove question reason removeObserver required resumed return seconds setState state
+        static super tapped this timeout true try unawaited unlock var void wait widget with yes
+        """.split()
+    )
+    # The owner's setting comes from outside the lock: only from the store that asks the engine (FEAT-157).
+    assert part(MAIN, "Future<bool> _mayOpen() =>").strip() == "ref.read(appLockRepositoryProvider).mayOpen()"
+    assert MAIN.count("_mayOpen") == 2, "made once, used once"
+
+
+def test_FEAT236_XC9_TC55_nobody_answers_in_the_place_of_android():
+    """The question for PIN and finger goes to Android over such a line. Our own code may hold only the one of dkbt/phone."""
+    code = [
+        one
+        for end in ("kt", "java")
+        for one in sorted((APP / "android/app/src").rglob(f"*.{end}"))
+        if one.name != "GeneratedPluginRegistrant.java"
+    ]
+    found = [line for one in code for line in lines_with(r"(?i)messenger|messagehandler|channel\(|plugin|setproperty", one.read_text(encoding="utf-8"))]
+    assert found == [
+        "import io.flutter.plugin.common.MethodChannel",
+        'MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "dkbt/phone").setMethodCallHandler { call, result ->'
+    ]
+
+
+def test_FEAT236_XC10_TC49_no_other_line_of_gradle_changes_an_id():
+    files = [one for end in ("kts", "gradle", "properties") for one in sorted((APP / "android").rglob(f"*.{end}"))]
+    found = [line for one in files for line in lines_with("(?i)applicationId|androidComponents|setProperty", one.read_text(encoding="utf-8"))]
+    assert found == [
+        'applicationId = "com.dkbondtracker.app"',
+        'applicationIdSuffix = ".test"',
+        'applicationIdSuffix = ".dev"',
+    ]
+
+
+def test_FEAT236_XC9_TC38_a_name_inside_a_text_is_seen():
+    assert names_in("""a('b ${File('/x').existsSync()} $c');""") >= {"a", "File", "existsSync", "c"}
 
 
 def flavours():

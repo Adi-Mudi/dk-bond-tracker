@@ -46,7 +46,8 @@ void main() {
     final engine = Engine(
       dataDir: folder,
       client: line,
-      newLock: (_) async => line.trust((await giveIdentity(folder)).codeUnits),
+      newLock: (own) async => (await giveIdentity(own)).codeUnits,
+      trust: line.trust,
       run: (environment) async {
         process = await Process.start('../../.venv/bin/python', [
           '-B',
