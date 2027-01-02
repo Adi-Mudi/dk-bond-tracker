@@ -9,7 +9,6 @@ from dataclasses import dataclass, field
 from typing import TYPE_CHECKING
 
 from backend.src.features.sync import market_store, storing
-from backend.src.features.sync.evidence import INDIA
 from backend.src.features.sync.gateways.nse import day_files
 from backend.src.features.sync.gateways.nse.day_files import Changed, DayFiles, Refused, TryAgain
 from backend.src.features.sync.liquidity import DAYS_NEEDED, Outcome, Trade, before, rows_of
@@ -17,6 +16,7 @@ from backend.src.features.sync.market import JOB
 from backend.src.shared import logging as log
 from backend.src.shared.db import failed_jobs
 from backend.src.shared.jobs import Fault, LeaseLost, nothing
+from backend.src.shared.texts import INDIA
 
 if TYPE_CHECKING:
     from backend.src.shared import web_client
