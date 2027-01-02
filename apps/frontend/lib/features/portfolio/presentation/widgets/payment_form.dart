@@ -160,11 +160,16 @@ class _PaymentFormState extends ReadingState<PaymentForm> {
       ReceivedEntry(:final amountMinor) => amountMinor,
       NotForMeEntry() => 0,
     };
+    // An exit can stand in a later month; the question names it.
+    final place = switch (entry) {
+      ExitEntry(:final exit) => _month.monthOfExit(exit.on),
+      _ => _month.month,
+    };
     final done = await askFirst(
       context,
       // The owner checks the amount, also while the eye is closed.
       title: Text(
-        _words.portfolioSaveAsk(rupees(amount), monthWords(_month.month)),
+        _words.portfolioSaveAsk(rupees(amount), monthWords(place)),
         style: PortfolioText.heading,
       ),
       yes: _words.portfolioSavePayment,

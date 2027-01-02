@@ -3,11 +3,11 @@
  "id": "portfolio-goals-engine-plan",
  "title": "Portfolio and Goals: plan of the engine",
  "version": "0.1.0",
- "versionStage": "dev.6",
- "versionNote": "refusals-of-writes-named",
+ "versionStage": "dev.7",
+ "versionNote": "an-exit-keeps-every-due-payout",
  "status": "in use",
  "owner": "Claude (back end planner)",
- "updatedOn": "2027-01-01",
+ "updatedOn": "2027-01-02",
  "blocks": [
   {"text": "How the engine for the Portfolio, the Goals and the Move is built. New files are named below apps/backend/src/features/, so portfolio/service.py is a new file there. The gaps M-nn and the decisions D-nn stand in docs/reviews/portfolio-goals/gaps.json."},
   {"heading": "1. Who calls whom", "level": 2},
@@ -48,7 +48,7 @@
   {"steps": [
    "The facts that count are the own values of the owner first, then the website. Needed: face value, coupon, payout cycle. If one is missing there is no plan: the card shows \"—\" and the bond page \"No payout is planned for this bond\".",
    "Credit day: holding.credit_day, else the own value, else the website, else 1.",
-   "With an end date: count back from the month of the end date by the months of the cycle. Day = the credit day, or the last day of a shorter month. The last payout is on the end date itself and carries the whole principal (quantity × face value).",
+   "With an end date: count back from the month of the end date by the months of the cycle. Day = the credit day, or the last day of a shorter month. The last payout is on the end date itself and carries the whole principal (quantity × face value), less what came back before.",
    "Without an end date: count from the first month of the bond (start day, else purchase) until 60 months after this month; no principal.",
    "Only days after the purchase count. They are numbered 1, 2, 3 from there. A payout on the day of the purchase belongs to the seller.",
    "Paid once at the end: one payout on the end date; interest for the years from the purchase to the end date, at least one year.",
@@ -74,9 +74,9 @@
    ["Gross interest", "interest = amount, TDS 0, principal 0"],
    ["Principal only", "principal = amount"],
    ["Interest + Principal", "interest as planned, the rest is principal; nothing left = refused"],
-   ["Maturity redemption", "principal = the full principal, the rest is interest; less than the principal = refused"],
+   ["Maturity redemption", "principal = all the principal that is left, the rest is interest; less than that = refused"],
    ["The full principal or more, on the last payout", "only Maturity redemption; the other types are refused with 422 (D-06)"],
-   ["More principal than the bond has", "refused"]
+   ["More principal than the bond still has after all its saved payments", "refused"]
   ]},
   {"heading": "5. Where the page is only an example", "level": 2},
   {"columns": ["The page", "The engine"], "rows": [
@@ -95,7 +95,7 @@
    "moveBond, one transaction: read the entry, its company and facts; check the form; check the goal is open; fill goal_id; insert the holding (the triggers hold the limit, the single bond of a company and the other brokers); insert the payouts of the list; write change_log; forget the saved answers of the removed entries. One error and nothing at all is stored.",
    "The list of payouts is checked against the plan of the same facts inside the transaction. A month that is not a due payout is refused with its place, for example /payouts/2/month.",
    "createPayment, one transaction: the bond is held, the month is free, the parts are right; insert; change_log. On a finished bond an older payout that is still Due can be saved; only a payout after the end is refused (DBC-37, DBC-38).",
-   "An early exit is stored in the month of the tapped cell, as the page does it. When this month has a payment, it is stored in the next free month. Only exit_on says when the bond was sold.",
+   "An early exit is stored in the month of the tapped cell, as the page does it. A month is not free when it has a payment, or when its payout is planned until the exit day, because this payout can still be entered. Then the exit goes to the next free month, also past the month of its own day (the project lead, 2027-01-02). Only exit_on says when the bond was sold.",
    "No website is asked inside a write (DBC-12)."
   ]},
   {"columns": ["What is wrong", "Answer", "Page"], "rows": [

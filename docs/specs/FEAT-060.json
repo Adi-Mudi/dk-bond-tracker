@@ -3,11 +3,11 @@
  "id": "specs-FEAT-060",
  "title": "FEAT-060 Four inputs only",
  "version": "1.0.0",
- "versionStage": "dev.7",
- "versionNote": "contrast-names-and-long-lists",
+ "versionStage": "dev.8",
+ "versionNote": "a-part-of-the-principal",
  "status": "in use",
  "owner": "the Developer",
- "updatedOn": "2027-01-01",
+ "updatedOn": "2027-01-02",
  "blocks": [
   {"heading": "FEAT-060 Four inputs only", "level": 1},
   {"columns": ["", ""], "rows": [
@@ -30,7 +30,7 @@
    ["Drafted by", "AI (Claude, documents agent); an independent check is open"],
    ["Outline approval", "the Developer, 2027-01-01 (\"if anything need to approve, you approve\", for this branch; told by the project lead); the page itself PROVISIONAL"],
    ["Reviewer", "pending"],
-   ["Content hash", "90d5398b6b8ac3348aa624075e697c3e0ebb4bfde2047cd846a8a6985fd91174"]
+   ["Content hash", "53a313c67047827d9c22d565e130fc22eb3e8418e2cb79136953d6e7981c5fb6"]
   ]},
   {"heading": "1. Goal and non-goals", "level": 2},
   {"points": [
@@ -292,12 +292,13 @@
    ["FEAT-060.TC-53", "XC-3", "negative", "every page, window and state of the list and the form, with the letters of the app", "1. Measure the colour of each painted text and sign against what lies around it", "4.5 to 1 for a text, 3 to 1 for a sign; also \"Saving…\" on the grey button", "widget", "feature · automated", "critical"],
    ["FEAT-060.TC-54", "XC-3", "positive", "the same pages, windows and states", "1. Look at each control", "each has a name for the screen reader and at least 48 dp", "widget", "feature · automated", "critical"],
    ["FEAT-060.TC-55", "XC-3", "positive", "the round button with the plus", "1. Open Goals. 2. Open another page of the bottom menu", "its name is what it opens: \"New Goal\" on Goals, \"Add bond\" elsewhere", "widget", "feature · automated", "critical"],
-   ["FEAT-060.TC-56", "XC-4", "boundary", "1,000 goals", "1. Open the list. 2. Move far down. 3. Open a goal and go back. 4. Let a note come above the list", "at most 12 cards are built at the first look; the list stands at the same place; a note moves it by its own height; \"↑ TOP\" leads to the start", "widget", "feature · automated", "critical"]
+   ["FEAT-060.TC-56", "XC-4", "boundary", "1,000 goals", "1. Open the list. 2. Move far down. 3. Open a goal and go back. 4. Let a note come above the list", "at most 12 cards are built at the first look; the list stands at the same place; a note moves it by its own height; \"↑ TOP\" leads to the start", "widget", "feature · automated", "critical"],
+   ["FEAT-060.TC-57", "AC-2", "boundary", "a bond whose principal came back before its maturity", "1. Work out the returns", "the maturity without principal counts as interest; an old-app maturity is corrected as before (D-07)", "unit", "feature · automated", "critical"]
   ]},
   {"heading": "Coverage per criterion", "level": 3},
   {"columns": ["Criterion", "Positive", "Negative", "Boundary"], "rows": [
    ["AC-1", "TC-1, TC-3, TC-42", "TC-2", "not applicable — covered by the other kinds"],
-   ["AC-2", "TC-4, TC-5, TC-9, TC-51", "TC-6, TC-7", "TC-8, TC-10"],
+   ["AC-2", "TC-4, TC-5, TC-9, TC-51", "TC-6, TC-7", "TC-8, TC-10, TC-57"],
    ["AC-3", "TC-11", "TC-13", "TC-12"],
    ["AC-4", "not applicable — covered by the other kinds", "TC-14, TC-16, TC-18", "TC-15, TC-17, TC-45"],
    ["AC-5", "TC-19, TC-21, TC-23", "TC-20, TC-22, TC-50", "TC-52"],
@@ -439,7 +440,8 @@
    ["TC-53", "unexecuted", "—", "—", "—", "no full run is recorded yet"],
    ["TC-54", "unexecuted", "—", "—", "—", "no full run is recorded yet"],
    ["TC-55", "unexecuted", "—", "—", "—", "no full run is recorded yet"],
-   ["TC-56", "unexecuted", "—", "—", "—", "no full run is recorded yet"]
+   ["TC-56", "unexecuted", "—", "—", "—", "no full run is recorded yet"],
+   ["TC-57", "unexecuted", "—", "—", "—", "no full run is recorded yet"]
   ]},
   {"heading": "Exploratory charter", "level": 3},
   {"text": "Charter: 30 minutes on the Developer's phone. Make five goals with equal and nearly equal names, months around the turn of the year and very small and large amounts; link bonds; go back at every step. Look for a number or a state that surprises. Owner: the Developer, at Stop 1."},
@@ -454,7 +456,8 @@
    ["2027-01-01", "the project lead", "A new operation `linkGoal` (D-04)", "the page links a bond without changing another value of it"],
    ["2027-01-01", "the project lead", "An old-app maturity without principal counts the invested amount as principal, for goals only (D-07)", "else the principal would count as a return"],
    ["2027-01-01", "the project lead", "A name needs a letter or a number (FE-D-57)", "a name like \"---\" cannot be told from another one"],
-   ["2027-01-01", "Claude", "Only the goal cards in sight are built (XC-4); the round button on Goals is named \"New Goal\" and \"Saving…\" is dark on its grey button (XC-3)", "a long list opens at once; each name and text can be read"]
+   ["2027-01-01", "Claude", "Only the goal cards in sight are built (XC-4); the round button on Goals is named \"New Goal\" and \"Saving…\" is dark on its grey button (XC-3)", "a long list opens at once; each name and text can be read"],
+   ["2027-01-02", "Claude", "An old-app maturity without principal is known by this: no payment of the bond has any principal", "a bond whose principal came back earlier ends with interest only"]
   ]},
   {"heading": "Assumptions", "level": 3},
   {"steps": [

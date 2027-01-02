@@ -124,6 +124,32 @@ void main() {
     expect(ending(500000), isNull);
   });
 
+  test('FEAT033 TC97 the principal of an older payout is gone', () {
+    final old = PayoutLine.expected(payout(month: '2026-09'));
+    final last = PayoutLine.expected(
+      payout(gross: 90000, net: 10081000, principal: principal),
+    );
+    List<int> lefts(List<String> typed) => leftAt([
+      for (final one in typed) old.having(typed: one),
+      last,
+    ], principal);
+    expect(lefts(['712.50']), [principal, principal]);
+    expect(lefts(['1,00,000']), [principal, 0]);
+    expect(lefts(['1,00,712.50', '712.50']), [principal, 0, 0]);
+    expect(leftAt([old.ticked(), old.sellers(), last], principal), [
+      principal,
+      principal,
+      principal,
+    ]);
+    expect(
+      (last.saysOf(0) as SaysDifferent).moreMinor,
+      principal,
+      reason: 'only the interest is still expected',
+    );
+    expect(last.having(typed: '810').saysOf(0), isA<SaysExpected>());
+    expect(fitOf(81000, last.plan, 0)!.kind, PayoutKind.maturity);
+  });
+
   test('FEAT033 TC28 each line says what its amount means', () {
     final line = PayoutLine.expected(payout());
     expect(line.typed, '712.50');

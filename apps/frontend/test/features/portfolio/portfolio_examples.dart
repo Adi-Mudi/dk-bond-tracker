@@ -711,6 +711,11 @@ class FakePortfolio implements PortfolioRepository {
       saved: bond.saved[month],
       isDue: line?.state == PayoutState.due,
       isFinished: bond.finishedOn != null,
+      savedMonths: bond.saved.keys.toSet(),
+      openDays: [
+        for (final one in lines)
+          if (!bond.saved.containsKey(one.month)) one.day,
+      ],
       next: next == null ? null : bond.plannedIn(next.month),
       firstDue: lines
           .where((one) => one.state == PayoutState.due)
@@ -743,10 +748,15 @@ class FakePortfolio implements PortfolioRepository {
     await wait?.future;
     if (full || refused.isNotEmpty) return PaymentNotSaved(refused);
     final bond = one(bondId);
-    bond.saved[month] = switch (entry) {
+    final asked = await payment(bondId, month);
+    final place = switch (entry) {
+      ExitEntry(:final exit) => asked.monthOfExit(exit.on),
+      _ => month,
+    };
+    bond.saved[place] = switch (entry) {
       NotForMeEntry() => const NotForMe(),
       ExitEntry(:final exit) => exit,
-      ReceivedEntry() => _received(entry, await payment(bondId, month)),
+      ReceivedEntry() => _received(entry, asked),
     };
     return lost ? const PaymentNotSaved() : const PaymentSaved();
   }

@@ -28,11 +28,11 @@ int? plannedFor(PaymentType type, PaymentMonth month) {
   };
 }
 
-/// The full principal on the last payout day: this payment ends the bond.
+/// All the principal that is left on the last payout day: this payment ends the bond.
 bool _endsBond(int? amountMinor, PaymentMonth month) =>
     amountMinor != null &&
     !month.isEndedElsewhere &&
-    (month.planned?.principalMinor ?? 0) > 0 &&
+    month.isLast &&
     amountMinor >= month.principalMinor;
 
 /// The types the owner can choose for an amount (D-06). Any other type would
@@ -53,7 +53,7 @@ TypeMatch matchType(int amountMinor, PaymentMonth month) {
   final gross = plan?.grossMinor ?? 0;
   final net = plan?.netMinor ?? 0;
   final principal = month.principalMinor;
-  final isLast = (plan?.principalMinor ?? 0) > 0 && !month.isEndedElsewhere;
+  final isLast = month.isLast && !month.isEndedElsewhere;
   final withPrincipal = isLast
       ? PaymentType.maturity
       : PaymentType.interestAndPrincipal;

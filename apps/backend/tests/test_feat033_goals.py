@@ -132,6 +132,14 @@ def test_FEAT060_TC6_only_interest_is_a_return(paid, expected):
     assert interest_of(paid, 1_050_00) == expected
 
 
+def test_FEAT060_TC57_after_all_of_the_principal_the_maturity_is_interest():
+    """Bought for 1,050 rupees. A maturity without principal is one of the old app (D-07) only when none came before it."""
+    whole = Paid("2026-09", "principalOnly", 1_000_00, 1_000_00)
+    for before, returns in (((whole,), 80_00), ((), 0)):
+        bonds = [buy("2026-08-31", 1_050, *before, Paid("2026-11", "maturityRedemption", 80_00, 0))]
+        assert by_month(bonds)["2026-11"] == Side(0, returns)
+
+
 @pytest.mark.parametrize(
     ("end", "state"), [("2027-02-28", "dueSoon"), ("2027-03-31", "dueSoon"), ("2027-04-01", "onTrack")]
 )
@@ -194,7 +202,10 @@ PAID = st.builds(
 )
 def test_FEAT060_TC5_saved_is_every_amount_once(bonds, days, made_on, monthly):
     found = progress_of(Goal("x", *days, monthly, made_on), bonds, TODAY)
-    everything = sum(one.invested_minor + sum(interest_of(p, one.invested_minor) for p in one.paid) for one in bonds)
+    everything = 0
+    for one in bonds:
+        unknown = 0 if any(paid.principal_minor for paid in one.paid) else one.invested_minor
+        everything += one.invested_minor + sum(interest_of(paid, unknown) for paid in one.paid)
     assert found.saved_minor == everything
     assert found.rows[-1].running_minor + found.after.invested_minor + found.after.returns_minor == everything
     assert found.completed == sum(one.state == "met" for one in found.rows)

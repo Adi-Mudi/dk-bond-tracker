@@ -234,7 +234,7 @@ def test_FEAT088_TC18_a_bond_without_a_coupon_has_no_plan_and_no_guessed_number(
     assert [one["cycleNumber"] for one in body["payouts"]] == [None, None]
     assert (body["eachPayout"], body["next12Months"], body["nextPayout"]) == (None, None, None)
     assert body["payoutCounts"]["total"] is None
-    assert body["bond"]["payoutBlock"]["label"] == "last"
+    assert (body["bond"]["status"], body["bond"]["payoutBlock"]) == ("On-going", None)  # "last" is for a Matured bond
 
 
 def test_FEAT088_TC35_a_bond_without_a_payment_has_no_yearly_return(engine):

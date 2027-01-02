@@ -4,13 +4,13 @@ Three kinds of body: a normal payment, an early exit, and a first payout that th
 
 import datetime as dt
 import re
-from collections.abc import Mapping
+from collections.abc import Iterable, Mapping
 from typing import Any, NoReturn
 
 from backend.src.features.portfolio import money
 from backend.src.features.portfolio.money import Kind, Parts, Payout
 from backend.src.features.portfolio.plan import MONTHS_AHEAD, Terms, first_to_ask, month_count
-from backend.src.features.portfolio.rules import Bought, Line, last_month, month_of
+from backend.src.features.portfolio.rules import Bought, Line, Saved, last_month, left_of, month_of
 from backend.src.shared.errors import Conflict, RuleViolated, ValidationFailed
 from backend.src.shared.texts import typed
 
@@ -101,19 +101,22 @@ def of_the_seller(sent: Body, one: Bought) -> dict[str, object]:
 def wrong_of_the_seller(line: Line | None) -> Wrong:
     if line is None or line.planned is None or line.planned.number != 1 or line.state != "due":
         return [("notForMe", "fits only the first payout, when it is due")]
-    if line.planned.principal_minor:
+    if line.planned.ends:
         return [("notForMe", "does not fit a payout with the principal: the bond would never end")]
     return []
 
 
 def early_exit(sent: Body, on: dt.date | None, one: Bought, today: dt.date) -> dict[str, object]:
-    """Stands in the month of the tapped cell, or in the next free one; its own day tells when the bond was sold."""
+    """Stands in the month of the tapped cell, or in the next free one; its own day tells when the bond was sold.
+
+    The month of a payout until that day is not free: the payout is due and can still be saved."""
     refuse_beside(sent, BESIDE_NO_PAYMENT)
     proceeds = amount_of(sent, "liquidationProceeds")
     wrong = [(name, "is missing") for name in OF_AN_EXIT if name not in sent]
     if "exitRemark" in sent and not typed(sent["exitRemark"]):
         wrong.append(("exitRemark", "is missing"))
-    told = money.check_exit(on or today, 1 if proceeds is None else proceeds, one.terms.purchase_on, today)
+    sold_on = on or today  # without a day it is refused below
+    told = money.check_exit(sold_on, 1 if proceeds is None else proceeds, one.terms.purchase_on, today)
     wrong += [(name, WORDS[problem]) for name, problem in told]
     if on and "exitDate" not in dict(told) and not one.finish and on.isoformat()[:7] < last_saved_month(one):
         wrong.append(("exitDate", "is before a payment that is saved already"))
@@ -124,14 +127,14 @@ def early_exit(sent: Body, on: dt.date | None, one: Bought, today: dt.date) -> d
         raise Conflict(FINISHED)
     month = sent["month"]
     refuse_month_outside(month, one, today)
-    taken = {line.month for line in one.lines if line.saved}
+    taken = {line.month for line in one.lines if line.saved or line.on <= sold_on}
     while month in taken:
         month = month_of(month_number(month) + 1)
     return {
         "payout_month": month,
         "cycle_number": cycle_of(month, one),
         "payment_type": "earlyExit",
-        "exit_on": on and on.isoformat(),
+        "exit_on": sold_on.isoformat(),
         "liquidation_proceeds_minor": proceeds,
         "exit_reason_chip": sent["exitReasonChip"],
         "exit_remark": typed(sent["exitRemark"]),
@@ -172,26 +175,31 @@ def normal(sent: Body, on: dt.date | None, one: Bought, today: dt.date) -> dict[
 
 
 def parts_of(sent: Body, amount: int, planned: Payout | None, one: Bought) -> tuple[Kind, Parts]:
-    found = worked_parts(sent, amount, planned, one)
+    came = [line.saved for line in one.lines if line.saved]
+    found = worked_parts(sent, amount, planned, one.terms.principal_minor, came)
     if isinstance(found, list):
         raise refusal(found)
     return found
 
 
-def worked_parts(sent: Body, amount: int, planned: Payout | None, one: Bought) -> tuple[Kind, Parts] | Wrong:
-    """The engine works out type and parts itself; parts of the app that differ are wrong."""
-    principal = one.terms.principal_minor
+def worked_parts(
+    sent: Body, amount: int, planned: Payout | None, principal: int, came: Iterable[Saved]
+) -> tuple[Kind, Parts] | Wrong:
+    """The engine works out type and parts itself; parts of the app that differ are wrong.
+
+    `principal` is that of the whole bond, `came` are the other payments: together they never bring more."""
+    left = left_of(principal, came)
     kind, tds_on = sent.get("paymentType"), sent.get("tdsApplied", True)
     if amount <= 0:
         return [("amount", WORDS["notPositive"])]
     if kind is None:
-        found = money.kind_of(amount, planned, principal) if planned else None
+        found = money.kind_of(amount, planned, left) if planned else None
         if found is None:
             return [("paymentType", "is needed: no type fits this amount")]
         kind, tds_on = found[0], sent.get("tdsApplied", found[1])
     if kind == "maturityRedemption" and not principal:
         return [("paymentType", "needs the face value of the bond")]
-    parts = money.parts(kind, amount, tds_on, planned, principal)
+    parts = money.parts(kind, amount, tds_on, planned, left)
     if not isinstance(parts, Parts):
         return [("paymentType" if parts in OF_THE_TYPE else "amount", WORDS[parts])]
     differ = [name for name, part in PARTS.items() if name in sent and amount_of(sent, name) != getattr(parts, part)]

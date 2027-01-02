@@ -208,6 +208,15 @@ def test_FEAT088_TC32_the_card_shows_due_then_next_then_last():
     assert last_or_next(()) is None
 
 
+def test_FEAT088_TC94_only_a_matured_bond_has_a_last_payout():
+    """An open bond with no missed and no planned payout has none to show: PF-H3 keeps the word "last" for Matured."""
+    came = held("housing")[:4]
+    assert states(came) == ["paid"] * 4
+    assert last_or_next(came) is None
+    sold = exit_on("2026-12", "2026-12-20")
+    assert last_or_next([*came, *lines((), [sold], TODAY)]).saved == sold
+
+
 def test_FEAT088_TC39_next_12_months_end_on_the_same_day_next_year():
     found = lines(plan("roads"), [], d("2027-01-18"))
     months = [one.on.isoformat() for one in next_12_months(found, d("2027-01-18"))]
