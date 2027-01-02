@@ -40,27 +40,28 @@ def test_FEAT236_XC9_TC68_the_rule_uses_the_id_alone():
     its exact text, and the file with the rule and the question to Android may use only these names: a new name, whatever
     it asks, is read by a person first."""
     code = code_of(RULE_FILE)
+    rule, start, question = code.partition("Future<bool> hasScreenLock(")
     assert (
         "const _ribbons = { 'com.dkbondtracker.app.test': 'TEST', 'com.dkbondtracker.app.dev': 'DEV', }; "
         "String? ribbonOf(List<String> startWords) => startWords.length == 1 ? _ribbons[startWords.single] : null; "
         "bool opensWithoutLock(List<String> startWords) => ribbonOf(startWords) != null; "
         "Future<bool> unlock("
-    ) in code
-    assert set(re.findall(r"[A-Za-z_]\w*", re.sub(r"'[^']*'", "", code))) == set(
+    ) in rule
+    assert set(re.findall(r"[A-Za-z_]\w*", re.sub(r"'[^']*'", "", rule))) == set(
         """
         import export show const required return try on catch if await async null false bool String List Future
         _ribbons ribbonOf startWords length single opensWithoutLock
         unlock reason tapped window authenticate localizedReason sensitiveTransaction AppSettings askTwiceAfterAFace
         LocalAuthentication LocalAuthException LocalAuthExceptionCode e code noCredentialsSet MethodChannel invokeMethod
-        hasScreenLock isDeviceSupported Exception true
         """.split()
     )
-    # FEAT-157 brought the last four names. They stand only in this question for the page Settings; the rule has none of them.
-    assert code.endswith(
+    # FEAT-157 added one question for the page Settings at the end of the file. Its words are fixed, and its names
+    # ("Exception", "true") are not allowed in the rule and in unlock().
+    assert start + question == (
         "Future<bool> hasScreenLock({LocalAuthentication? window}) async { try { return await (window ?? "
         "LocalAuthentication()).isDeviceSupported(); } on Exception { return true; } }"
     )
-    assert code.count("hasScreenLock") == 1 and "hasScreenLock" not in MAIN
+    assert "hasScreenLock" not in MAIN
 
 
 def test_FEAT236_XC9_TC38_the_rule_asks_no_switch_and_no_kind_of_build():
