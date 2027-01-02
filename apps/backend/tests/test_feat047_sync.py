@@ -31,7 +31,7 @@ def test_FEAT047_AC1_TC1_a_sync_asks_for_every_watched_bond_once(engine, clock):
     engine.saved(broker="Zerodha")
     engine.saved(isin=OTHER)
     assert state(engine)["state"] == "synced"
-    engine.websites(whole_bond("nse", GOOD, credit_day=7))
+    engine.websites(whole_bond("bondcentral", GOOD, credit_day=7))
     answer = sync(engine)
     assert (answer.status_code, answer.json["state"], answer.json["total"]) == (200, "syncing", 2)
     done = finished(engine)
