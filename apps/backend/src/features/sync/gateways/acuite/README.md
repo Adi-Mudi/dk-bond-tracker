@@ -20,5 +20,5 @@ Gives by company and ISIN: rating with outlook and date, listing, kind of bond.
 
 - The website writes `latest-intrument`, without the second `s`. This is correct.
 - Its table gives no coupon and no maturity.
-- The page `latest-intrument` is slow on some days: 7 to 27 seconds on 2026-12-25. A Fetch ends after 20 seconds, then it
-  goes out without Acuité and the log says "no answer in time, left out". Nothing to repair here: run the test again later.
+- The page `latest-intrument` is slow on some days: 7 to 27 seconds on 2026-12-25. A Fetch waits at most
+  5 seconds more when all other websites are ready. Then it goes out without Acuité and the log says "no answer in time, left out". Nothing to repair here: run the test again later.
