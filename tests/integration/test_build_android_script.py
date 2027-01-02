@@ -1,0 +1,129 @@
+"""config/scripts/build_android.sh runs here whole, with small stand-ins for Flutter, Java and the packer.
+
+The real build needs the Android SDK and 20 minutes; what the script does before and after it needs neither."""
+
+import hashlib
+import os
+import shutil
+import subprocess
+from pathlib import Path
+
+import pytest
+
+ROOT = Path(__file__).resolve().parents[2]
+SCRIPTS = ROOT / "config/scripts"
+OUT = "apps/frontend/build/app/outputs/flutter-apk"
+APK = 'mkdir -p build/app/outputs/flutter-apk; echo "$*" >> calls; echo app > build/app/outputs/flutter-apk/'
+FLUTTER = f"""case "$*" in
+  *--version*) echo '"frameworkVersion": "1.2.3"';;
+  "build apk"*--split-per-abi*) {APK}app-arm64-v8a-release.apk;;
+  "build apk"*) {APK}app-debug.apk;;
+esac"""
+
+
+def program(path, text):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(f"#!/bin/bash\n{text}\n", encoding="utf-8")
+    path.chmod(0o755)
+
+
+@pytest.fixture
+def source(tmp_path):
+    """An older source: it has today's build script and no check_built_app.py."""
+    root = tmp_path / "source"
+    scripts, app = root / "config/scripts", root / "apps/frontend"
+    scripts.mkdir(parents=True)
+    shutil.copy(SCRIPTS / "build_android.sh", scripts)
+    (scripts / "compile_engine.py").write_text("", encoding="utf-8")
+    (scripts / "pack_engine.py").write_text(
+        "import pathlib, sys\nif sys.argv[1] == 'pack':\n"
+        "    made = pathlib.Path(sys.argv[2]); made.mkdir(parents=True, exist_ok=True); (made / 'main.py').touch()\n",
+        encoding="utf-8",
+    )
+    program(tmp_path / "bin/flutter", FLUTTER)
+    program(tmp_path / "bin/dart", "exit 0")
+    program(tmp_path / "java/bin/java", "echo 'openjdk version \"21.0.1\"' >&2")
+    program(app / "build/build_python_3.13.1/python/bin/python3", "exit 0")
+    plugins = app / "android/app/src/main/java/io/flutter/plugins/GeneratedPluginRegistrant.java"
+    plugins.parent.mkdir(parents=True)
+    plugins.touch()
+    (app / ".flutter-version").write_text("1.2.3", encoding="utf-8")
+    (app / "pubspec.yaml").write_text("version: 1.0.0+1\n", encoding="utf-8")
+    (app / "pubspec.lock").touch()
+    (root / "apps/backend").mkdir()
+    (root / "apps/backend/requirements-android.lock").touch()
+    cache = tmp_path / "cache"
+    cache.mkdir()
+    (cache / "python").write_text("x", encoding="utf-8")
+    (root / "apps/backend/python-android.sha256").write_text(f"{hashlib.sha256(b'x').hexdigest()}  python\n", encoding="utf-8")
+    subprocess.run(["git", "init", "-q", str(root)], check=True)
+    who = ["-c", "user.name=t", "-c", "user.email=t@example.invalid", "-c", "core.hooksPath=/dev/null"]
+    subprocess.run(["git", "-C", str(root), *who, "commit", "-q", "--allow-empty", "-m", "x"], check=True)
+    return root
+
+
+def build(source, *words, **more):
+    here = source.parent
+    env = {
+        "PATH": f"{here / 'bin'}:{os.environ['PATH']}",
+        "HOME": str(here),
+        "JAVA_HOME": str(here / "java"),
+        "FLET_CACHE_DIR": str(here / "cache"),
+        **more,
+    }
+    script = str(source / "config/scripts/build_android.sh")
+    return subprocess.run(["bash", script, *words], env=env, capture_output=True, text=True, timeout=60, check=False)
+
+
+def look(source, answer):
+    """check_built_app.py of today's source: it writes down what it was asked and gives this answer."""
+    (source / "config/scripts/check_built_app.py").write_text(
+        f"import sys\nprint('LOOKED', *sys.argv[1:])\nsys.exit({answer})\n", encoding="utf-8"
+    )
+
+
+def journeys(source, code):
+    (source / "config/scripts/journeys.sh").write_text(f"ls {OUT.removeprefix('apps/frontend/')}\nexit {code}\n", encoding="utf-8")
+
+
+def test_FEAT236_XC9_TC44_the_older_app_is_built_without_the_look_of_today(source):
+    """update_test.sh puts today's script into the older source, which has no check_built_app.py. The test with PIN and finger
+    comes after this build, so it never ran."""
+    engine = source / "engine-older"
+    engine.mkdir()
+    (engine / "main.py").touch()
+    done = build(source, "journeys", str(engine), DKBT_JOURNEYS_FOR="phone", DKBT_JOURNEYS_PROCESSOR="android-x64")
+    assert done.returncode == 0, done.stdout + done.stderr
+    assert (source / OUT / "app-debug.apk").is_file()
+
+
+@pytest.mark.parametrize("words", [["journeys"], ["release"]])
+def test_FEAT236_XC9_TC44_our_own_app_is_always_looked_at(source, words):
+    look(source, 0)
+    done = build(source, *words, DKBT_JOURNEYS_FOR="phone")
+    assert done.returncode == 0, done.stdout + done.stderr
+    assert "LOOKED --lock" in done.stdout
+    look(source, 1)
+    assert build(source, *words, DKBT_JOURNEYS_FOR="phone").returncode != 0
+    assert not (source / OUT).exists(), "a refused app is not left behind"
+
+
+def test_FEAT236_XC9_TC45_the_app_with_the_real_id_is_gone_after_a_failure(source):
+    look(source, 0)
+    journeys(source, 1)
+    done = build(source, "journeys", DKBT_DEVICE="emulator-5554")
+    assert done.returncode == 1
+    assert "real-id.apk" in done.stdout, "it was there for the journeys"
+    assert not (source / OUT / "real-id.apk").exists()
+
+
+def test_FEAT236_XC9_TC45_after_green_journeys_it_waits_for_the_finger_test(source):
+    """update_test.sh needs it for the finger test, and deletes it at its own end, also after a failure."""
+    look(source, 0)
+    journeys(source, 0)
+    assert build(source, "journeys", DKBT_DEVICE="emulator-5554").returncode == 0
+    real = source / OUT / "real-id.apk"
+    assert real.is_file()
+    asked = ["bash", str(SCRIPTS / "update_test.sh"), str(ROOT), str(source / OUT / "app-debug.apk")]
+    assert subprocess.run(asked, capture_output=True, timeout=60, check=False).returncode == 1
+    assert not real.exists()

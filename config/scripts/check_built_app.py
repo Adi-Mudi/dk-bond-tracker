@@ -6,12 +6,15 @@
   shrunk       the Java code went through R8
   symbols      no debug symbols and no list that turns the code back into its names
   tests        no test folder of a library: nothing runs it, and Tornado's holds texts that look like keys
-  lock         the id is the one of the real app, and the file is no build for tests
+  lock         the id is the one of the real app, the lock page and its question to Android are in the compiled code,
+               and the file is no build for tests
 
 Usage: python3 -B config/scripts/check_built_app.py APP.apk ...     exit 1: the app must not be published
        python3 -B config/scripts/check_built_app.py --lock APP.apk ...     only the lock, also for a TEST app, before it
        goes on a phone: a TEST app with a lock is refused, and so is a build for tests with the real id. build_android.sh
-       and sign_app.sh call it, so each release build shows that a TEST app of the same code has no lock
+       and sign_app.sh call it, so each release build shows that a TEST app of the same code has no lock.
+       It proves something only for compiled code (libapp.so). A debug or journeys file holds the sources
+       (kernel_blob.bin), where every text stands although it may not be used: there release_tests.sh is the proof
 """
 
 import io
@@ -31,6 +34,8 @@ STRINGS, IDS, START = 0x0001, 0x0180, 0x0102
 UTF8 = 0x100
 TEXT = 0x03
 TEST_FOLDER = re.compile(r"(^|/)tests?/")
+WORDS = "apps/frontend/lib/l10n/app_en.arb"
+ANDROID_ASKS = "LocalAuthApi.authenticate"  # the name of the question of the library local_auth to Android
 DART = re.compile(r"^lib/[^/]+/libapp\.so$|^assets/flutter_assets/kernel_blob\.bin$")
 SECRET_FILES = re.compile(r"(^|/)(mapping\.txt|[^/]*\.(map|symbols|sym|dbg|debug)|[^/]*\.dSYM(/.*)?)$")
 
@@ -95,7 +100,9 @@ def lock_problems(app):
 
     The rule stands in the Dart code and knows the id of the TEST app. Without the rule the compiler leaves this id out,
     so a TEST app without it has a lock. The real app is built from the same code: without the id there, the next TEST app
-    would have a lock. It is a quick look; the test on the phone shows that the rule works."""
+    would have a lock. The compiler also leaves out a lock page that no way leads to, and the question to Android when
+    nobody asks it: then the real app is open to everybody. It is a quick look: a rule that the release turns round leaves no
+    mark here, config/scripts/release_tests.sh and the test on the phone show that the rule works."""
     with zipfile.ZipFile(app) as files:
         parts = elements_in(files.read("AndroidManifest.xml"))
         code = {one: files.read(one) for one in files.namelist() if DART.search(one)}
@@ -105,6 +112,13 @@ def lock_problems(app):
         return [f"the id is {own}, neither the real app nor the TEST app"]
     what = "this TEST app has a lock" if own == TEST_ID else "a TEST app of this code would have a lock"
     out = [f"{what}: {one} does not know {TEST_ID}" for one in code if TEST_ID.encode() not in code[one]]
+    page = json.loads((ROOT / WORDS).read_text(encoding="utf-8"))["lockMessage"]
+    for one in code:
+        if one.endswith("libapp.so"):
+            if page.encode() not in code[one]:
+                out.append(f"the real app of this code would be open: {one} has no lock page")
+            if ANDROID_ASKS.encode() not in code[one]:
+                out.append(f"the real app of this code would be open: {one} never asks Android for the PIN or finger")
     if not code:
         out.append("no Dart code was found, so nobody knows if the TEST app has a lock")
     if own == TEST_ID:

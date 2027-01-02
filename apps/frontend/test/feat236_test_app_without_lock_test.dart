@@ -1,13 +1,25 @@
 // traces: FEAT-236, SEC-02
 // Fixed rule of the Developer, 2027-01-02: every TEST app opens without PIN and
 // finger, and the real app always asks.
+// This file runs twice: with the other tests as a debug app, and compiled as a
+// release by config/scripts/release_tests.sh, because a fault beside the rule can
+// hide in the branch of one kind of build, as in TEST app 5210.
+import 'dart:async';
+import 'dart:convert';
+
 import 'package:app/core/storage/phone_lock.dart';
 import 'package:app/core/utils/state.dart';
 import 'package:app/core/widgets/app_frame.dart';
 import 'package:app/core/widgets/app_lock.dart';
-import 'package:app/main.dart';
+import 'package:app/main.dart' as app;
+import 'package:app/main.dart' show DkBondAlertApp;
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+
+/// release_tests.sh says so; TC-40 looks if Flutter really compiled a release.
+const releaseRun = bool.fromEnvironment('DKBT_RELEASE_RUN');
 
 const testApp = 'com.dkbondtracker.app.test';
 const realApp = 'com.dkbondtracker.app';
@@ -80,19 +92,23 @@ void main() {
     expect(asked, 0, reason: 'Android is never asked');
   });
 
-  testWidgets('FEAT236 XC9 TC37 every other app is locked at its first start', (
-    tester,
-  ) async {
-    // No owner's switch is set here, so nothing says otherwise.
-    for (final words in locked) {
-      await open(tester, words);
-      expect(find.byType(LockPage), findsOneWidget, reason: '$words');
-      await tester.pumpAndSettle();
-      expect(find.byType(LockPage), findsOneWidget, reason: '$words');
-      expect(find.byType(AppFrame), findsNothing, reason: '$words');
-      expect(asked, 1, reason: '$words');
-    }
-  });
+  // No owner's switch is set here, so nothing says otherwise.
+  for (final words in locked) {
+    testWidgets(
+      'FEAT236 XC9 TC37 locked at its first start: ${jsonEncode(words)}',
+      (tester) async {
+        await open(tester, words);
+        expect(find.byType(LockPage), findsOneWidget, reason: '$words');
+        await tester.pumpAndSettle();
+        expect(find.byType(LockPage), findsOneWidget, reason: '$words');
+        expect(find.byType(AppFrame), findsNothing, reason: '$words');
+        expect(asked, 1, reason: '$words');
+        await leaveAndComeBack(tester);
+        expect(find.byType(LockPage), findsOneWidget, reason: '$words');
+        expect(asked, 2, reason: '$words');
+      },
+    );
+  }
 
   testWidgets('FEAT236 XC9 TC37 without any word the app is locked', (
     tester,
@@ -109,4 +125,69 @@ void main() {
     expect(find.byType(LockPage), findsOneWidget);
     expect(find.byType(AppFrame), findsNothing);
   });
+
+  test('FEAT236 XC9 TC40 this run is the kind of build that was asked for', () {
+    expect(kReleaseMode, releaseRun);
+  });
+
+  /// The app as Android starts it: main itself, with the real question to Android behind the lock.
+  Future<List<String>> startMain(
+    WidgetTester tester,
+    List<String> startWords,
+    Future<bool> Function() android,
+  ) async {
+    final questions = <String>[];
+    final phone = tester.binding.defaultBinaryMessenger;
+    void answer(String channel, Future<Object?> Function(MethodCall) way) {
+      phone.setMockMethodCallHandler(MethodChannel(channel), way);
+      addTearDown(
+        () => phone.setMockMethodCallHandler(MethodChannel(channel), null),
+      );
+    }
+
+    answer('dkbt/phone', (_) async => null);
+    // The engine waits for its folder for ever: this test is about the lock.
+    answer(
+      'plugins.flutter.io/path_provider',
+      (_) => Completer<Object?>().future,
+    );
+    answer('plugins.flutter.io/local_auth', (call) {
+      questions.add(call.method);
+      return android();
+    });
+    final onError = FlutterError.onError;
+    final onPlatformError = PlatformDispatcher.instance.onError;
+    app.main(startWords);
+    FlutterError.onError = onError;
+    PlatformDispatcher.instance.onError = onPlatformError;
+    await tester.pumpAndSettle();
+    return questions;
+  }
+
+  testWidgets(
+    'FEAT236 XC9 TC41 main: the TEST app opens, Android is not asked',
+    (tester) async {
+      final questions = await startMain(tester, [testApp], () async => false);
+      expect(find.byType(AppFrame), findsOneWidget);
+      expect(find.byType(LockPage), findsNothing);
+      expect(questions, isEmpty);
+    },
+  );
+
+  testWidgets(
+    'FEAT236 XC9 TC41 main: the real app opens only when Android says yes',
+    (tester) async {
+      var right = false;
+      final questions = await startMain(tester, [realApp], () async => right);
+      expect(questions, ['authenticate'], reason: 'Android itself is asked');
+      expect(find.byType(LockPage), findsOneWidget, reason: 'a wrong finger');
+      expect(find.byType(AppFrame), findsNothing);
+      right = true;
+      await tester.tap(find.byType(FilledButton));
+      await tester.pumpAndSettle();
+      expect(questions, ['authenticate', 'authenticate']);
+      expect(find.byType(LockPage), findsNothing);
+      expect(find.byType(AppFrame), findsOneWidget);
+    },
+  );
 }

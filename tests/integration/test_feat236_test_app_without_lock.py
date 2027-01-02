@@ -32,6 +32,71 @@ def test_FEAT236_XC9_TC38_the_rule_asks_no_switch_and_no_kind_of_build():
     assert not [one for one in files if old in one]
 
 
+def lines_with(word, text):
+    """The lines of code that hold this word, without the comments."""
+    return [line.strip() for line in text.splitlines() if re.search(word, line) and not line.strip().startswith("//")]
+
+
+def test_FEAT236_XC9_TC38_nothing_stands_beside_the_rule():
+    """A fault beside the rule was seen by no test: "noLock || kReleaseMode", "noLock && !kReleaseMode" (TEST app 5210) and
+    "unlock: kReleaseMode ? always yes : unlock". release_tests.sh runs the app as a release; here each line has its exact text."""
+    assert lines_with(r"\bnoLock\b", MAIN) == ["final noLock = opensWithoutLock(widget.startWords);", "final shown = noLock"]
+    assert " ".join(part(MAIN, "final shown =").split()).startswith("noLock ? page : AppLock( unlock: widget.unlock, ")
+    assert lines_with(r"\bunlock\b", MAIN) == [
+        "unlock: unlock,",
+        "required this.unlock,",
+        "final Unlock unlock;",
+        "unlock: widget.unlock,",
+    ]
+    assert lines_with(r"\bstartWords\b", MAIN) == [
+        "void main(List<String> startWords) {",
+        "startWords: startWords,",
+        "this.startWords = const [],",
+        "final List<String> startWords;",
+        "final noLock = opensWithoutLock(widget.startWords);",
+    ]
+
+
+def test_FEAT236_XC9_TC38_the_app_asks_for_its_kind_of_build_only_at_these_places():
+    """A new place is read by a person first. None is in the rule, and none in the lock."""
+    found = {}
+    for file in sorted(APP.glob("lib/**/*.dart")):
+        if lines := lines_with(KINDS_AND_SWITCHES, file.read_text(encoding="utf-8")):
+            found[file.relative_to(APP / "lib").as_posix()] = lines
+    assert found == {
+        "core/storage/shell_log.dart": [
+            "if (!kReleaseMode) event('DEBUG', 'screen_view', {'route': name});",
+            "if (!kReleaseMode) FlutterError.presentError(details);",
+            "return kReleaseMode;",
+        ],
+        "main.dart": [
+            "'buildType': kReleaseMode ? 'release' : 'debug',",
+            "final version = await engine.start(release: kReleaseMode);",
+            "return kReleaseMode",
+        ],
+    }
+
+
+def test_FEAT236_XC9_TC40_the_required_check_runs_the_app_as_a_release():
+    """The check "code" calls make coverage-app; there the rule runs once more in an app that is compiled as a release."""
+    made = (ROOT / "Makefile").read_text(encoding="utf-8")
+    run = "config/scripts/release_tests.sh test/feat236_test_app_without_lock_test.dart"
+    assert f"APP_RELEASE_TEST := bash {run}\n" in made
+    way = made.partition("\ncoverage-app:")[2].partition("coverage-check:")[0]
+    assert "\n\t$(APP_RELEASE_TEST)\n" in way
+    assert "run: make coverage-app" in (ROOT / ".github/workflows/code-checks.yml").read_text(encoding="utf-8")
+    script = (ROOT / "config/scripts/release_tests.sh").read_text(encoding="utf-8")
+    assert "-Ddart.vm.product=true" in script and "--disable-dart-asserts" in script
+
+
+def test_FEAT236_XC9_TC43_the_speed_test_gets_the_words_of_the_start():
+    """Without them the speed of a locked app would be measured, which is not the TEST app."""
+    for name in ("journeys_test", "speed_test"):
+        text = (APP / f"integration_test/{name}.dart").read_text(encoding="utf-8")
+        assert "Future<void> main(List<String> words) async {\n  startWords = words;" in text
+        assert "        startWords: startWords,\n" in text
+
+
 def test_FEAT236_XC9_TC38_the_word_is_the_id_that_android_gives():
     assert part(MAIN, "void main(List<String> ").startswith("startWords) {")
     assert "startWords: startWords," in MAIN
