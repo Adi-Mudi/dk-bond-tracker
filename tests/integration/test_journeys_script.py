@@ -108,10 +108,6 @@ def test_every_command_to_the_phone_has_the_limit():
     assert not [line for line in lines if re.search(r"^PHONE=|^SLOW=", line) and "(within " not in line]
 
 
-def test_the_test_app_comes_back_also_when_the_phone_was_silent_once():
-    assert 'am force-stop "$APP" || code=1' in function("put_back")
-
-
 # an emulator whose installation stands still while every other question is answered, as in the runs 53186283222,
 # 53196500056 and 53203064113 of 2027-01-01: the next command of the workflow had its answer in less than a second
 STANDING = """echo "$*" >> "$(dirname "$0")/asked"
@@ -181,6 +177,22 @@ def test_a_question_that_waits_on_the_page_is_seen_after_a_stopped_installation(
     assert "a picture of the page is kept: zz-where.png" in fault
     assert (tmp_path / "runner/seen/zz-where.png").read_text(encoding="utf-8") == "a picture\n"
     assert "input tap" not in asked, "the question is shown, never answered"
+
+
+@pytest.mark.parametrize("answer", ["exec sleep 30", "sleep 0.1; exec sleep 30", "echo", "exit 1"])
+def test_until_a_device_says_it_is_an_emulator_nothing_of_its_page_is_shown(tmp_path, answer):
+    """A phone of a person without the name of its installed app: its silence proves no emulator."""
+    adb = STANDING.replace("*getprop*) echo 1;;", f"*getprop*) {answer};;")
+    code, fault, asked = whole_run(tmp_path, adb=adb, RUNNER_TEMP=str(tmp_path / "runner"))
+    assert code != 0
+    assert "getprop" in asked
+    assert not re.search("dumpsys|screencap|uiautomator|logcat|settings|force-stop|push", asked)
+    assert "security check" not in fault
+    assert not (tmp_path / "runner").exists()
+    if "sleep 30" in answer:
+        assert "gave no answer in 60 seconds: adb shell getprop" in fault
+        assert "MemAvailable: 1234 kB" in fault
+        assert "not known to be an emulator" in fault
 
 
 def test_a_phone_that_gives_no_picture_does_not_hide_the_rest(tmp_path):
@@ -354,13 +366,28 @@ def test_a_test_app_that_cannot_be_put_back_is_named_and_the_run_is_red(tmp_path
     assert asked.count("kept.apk") == 1, "no silent second try"
 
 
-def test_a_failed_put_back_is_red_also_when_the_phone_shows_the_right_file(tmp_path):
-    (tmp_path / "kept.apk").write_text("an app", encoding="utf-8")
-    good = "stop() { :; }; within() { :; }; PHONE=(within); READY=''; APP=x; KEPT=kept.apk; sum() { echo 1; }; installed() { echo 1; }"
-    for put, want in (("return 3", 1), (":", 0)):
-        words = f"set -euo pipefail\n{good}\nput_app() {{ {put}; }}\n{function('put_back')}\ntrue\nput_back"
-        ran = subprocess.run(["bash", "-c", words], capture_output=True, text=True, timeout=20, check=False)
-        assert (ran.returncode, "the test app is back" in ran.stdout) == (want, True)
+@pytest.mark.parametrize("before", [0, 7])
+@pytest.mark.parametrize(
+    ("fault", "said"),
+    [
+        ("", "the test app is back"),
+        ("within() { return 124; }", "the test app is back"),  # the app is not ended
+        ("inside() { return 3; }", "the test app is back"),  # the folder of the journeys stays
+        ("private() { echo other; }", "the bonds or secrets of the test app CHANGED"),
+        ("put_app() { echo put; return 3; }", "the test app is back"),  # although the phone shows the right file
+        ("installed() { echo 2; }", "the test app is NOT back"),
+    ],
+)
+def test_one_failed_step_of_the_put_back_is_red_and_every_other_step_is_done(fault, said, before):
+    good = """set -euo pipefail
+within() { :; }; PHONE=(within); READY=1; APP=x; FOLDER=f; KEPT=kept.apk; BEFORE=same
+inside() { :; }; private() { echo same; }; put_app() { echo put; }; sum() { echo 1; }; installed() { echo 1; }"""
+    words = f"{good}\n{fault}\n{function('put_back')}\n(exit {before}) || put_back\nput_back"
+    ran = subprocess.run(["bash", "-c", words], capture_output=True, text=True, timeout=20, check=False)
+    assert ran.returncode == (1 if fault else before)
+    lines = ran.stdout.splitlines()
+    assert lines[1] == "put", "the test app is put back after every fault"
+    assert len(lines) == 3 and said in ran.stdout
 
 
 @pytest.mark.parametrize("rm", ["exit 1", "exec sleep 30"])

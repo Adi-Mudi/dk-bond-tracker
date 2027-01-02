@@ -33,7 +33,8 @@ where() {   # after a command that reached its limit: is the phone silent, full,
   echo "--- where the phone stands: memory, disk, how much of the app file is there"
   within 5 shell 'grep -E "^(MemFree|MemAvailable|SwapFree):" /proc/meminfo; df -h /data; uptime; ls -l /data/local/tmp/journeys.apk' || code=$?
   if [ "$code" -ge 124 ]; then echo "--- the phone answers nothing at all"; return; fi
-  if [ -n "${KEPT:-}" ]; then   # the phone of a person: no picture of it, and no list of its other apps
+  if [ -z "${EMULATOR:-}" ]; then   # it can be the phone of a person: no word and no picture of its page, no list of its apps
+    echo "--- this device is not known to be an emulator, so nothing of its page is shown"
     echo "--- look at the phone: a question can wait there for an answer, for example of Google Play Protect"
   else
     echo "--- who looks at an app before it is installed"; verifier
@@ -50,6 +51,7 @@ where() {   # after a command that reached its limit: is the phone silent, full,
   fi
   echo "--- end"
 }
+EMULATOR=""   # only_an_emulator fills it, after the device has said so
 PHONE=(within 60)
 SLOW=(within 300)   # an installation, a start of the app, a whole database
 # The same as adb install --no-streaming, in steps of its own, so that a phone that stands still names the step (#597).
@@ -147,6 +149,7 @@ finish() {   # finish <part> passed|closed: waits at most 10 minutes for that en
 
 only_an_emulator() {
   [[ "$("${PHONE[@]}" shell 'getprop ro.kernel.qemu; getprop ro.boot.qemu')" == *1* ]] || stop "$DKBT_DEVICE is no emulator: name the installed apk too"
+  EMULATOR=1
 }
 on_emulator() {
   only_an_emulator
