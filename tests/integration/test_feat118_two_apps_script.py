@@ -122,6 +122,7 @@ def whole(tmp_path):
         ("one port", 1, 1, "both apps name the same port"),
         ("foreign bond", 1, 1, "shows the bond of the other app"),
         ("foreign bond, empty page", 1, 1, "shows the bond of the other app"),
+        ("empty pages", 1, 1, "gave no page with its own bond"),
         ("bond unseen", 1, 1, "never showed: EXAMPLE"),
         ("not saved", 1, 1, "never showed: All, 1 bond"),
         ("fault page", 1, 1, "never showed: Watchlist"),

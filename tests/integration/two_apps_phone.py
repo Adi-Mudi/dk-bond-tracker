@@ -215,10 +215,10 @@ def tap(at):
 
 def nothing_shown():
     """Each fourth look at the list after a start gives no page: the one for a foreign bond, after the three for the own one."""
-    if FAULT != "foreign bond, empty page" or s["locked"] or s["apps"][s["front"]]["page"] != "list":
+    if FAULT not in {"foreign bond, empty page", "empty pages"} or s["locked"] or s["apps"][s["front"]]["page"] != "list":
         return False
     s["looks"] = s.get("looks", 0) + all(app["bonds"] for app in s["apps"].values())
-    return s["looks"] == 4
+    return s["looks"] == 4 or (s["looks"] > 4 and FAULT == "empty pages")
 
 
 def shell(line):
