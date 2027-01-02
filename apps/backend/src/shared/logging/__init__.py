@@ -48,6 +48,7 @@ EVENTS = {
     "source_drift": ("WARNING", {"source", "selector"}),
     "data_rejected": ("WARNING", {"source", "field", "rule"}),
     "job_failed": ("ERROR", {"jobId", "jobType", "attempt", "code", "excType", "stack"}),
+    "job_postponed": ("INFO", {"jobType"}),
     "job_timeout": ("WARNING", {"jobId", "jobType"}),
     "job_finished": ("INFO", {"jobId", "jobType", "durationMs", "counts"}),
 }

@@ -4,6 +4,7 @@ import json
 import sqlite3
 import uuid
 from contextlib import closing as closed
+from types import SimpleNamespace
 
 import pytest
 import update_data
@@ -12,7 +13,7 @@ from backend.src.app import build
 from backend.src.shared import logging as log
 from backend.src.shared.config import Settings
 from backend.src.shared.db import Database
-from journey_engine import BONDS, ORDERS, TEMPLATE, SavedWebsites, closing, orders_of
+from journey_engine import BONDS, NSE_FILES, ORDERS, TEMPLATE, SavedWebsites, closing, orders_of
 from sources import SAMPLES
 from stored import CHANGELOG
 
@@ -70,6 +71,16 @@ def test_FEAT242_XC22_TC99_the_other_answers_of_the_websites(phone):
     for line in ("offline", "down"):
         answer = look_up(phone, FINE, line=line)
         assert (answer.status_code, answer.get_json()["code"]) == (502, "fetchFailed")
+
+
+@pytest.mark.parametrize(("orders", "status"), [({}, 404), ({"nse": "silent"}, 503)])
+def test_FEAT242_XC22_TC99_only_the_files_of_NSE_can_be_silent(orders, status):
+    websites = SavedWebsites({"data": [{"data": {"ratings": [{}]}}]}, lambda: orders)
+
+    def ask(host):
+        return websites(SimpleNamespace(url=SimpleNamespace(host=host, params={"isin": FINE}))).status
+
+    assert (ask(NSE_FILES), ask("api.bondcentral.in")) == (status, 200)
 
 
 def test_FEAT242_XC22_TC99_a_lowered_rating_is_seen(phone):
