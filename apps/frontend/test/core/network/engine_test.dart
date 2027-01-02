@@ -73,6 +73,7 @@ void main() {
     'FEAT118 XC6 TC28 the certificate is new before each start of the engine',
     () async {
       final order = <String>[];
+      final folders = <String>{}; // each start has a folder of its own
       final e = engine(
         (_) async {
           order.add('engine');
@@ -80,7 +81,7 @@ void main() {
         },
         (_) async => http.Response('', 500),
         newLock: (folder) {
-          order.add('lock ${folder.path == dir.path}');
+          order.add('lock ${folders.add(folder.path)}');
           return emptyIdentity(folder);
         },
       );

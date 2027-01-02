@@ -132,23 +132,146 @@ void main() {
     expect((runs, locks, asked), (2, 2, 1));
   });
 
-  test('FEAT236 XC12 TC79 a certificate that comes after the engine has '
-      'stopped belongs to no later start', () async {
-    final made = Completer<void>();
-    var over = false;
+  // Hundred times as fast as on the phone: the app waits 150 ms in place of
+  // 15 s, and the certificate of start 1 needs 200, 600 or 2000 ms.
+  for (final seconds in [20, 60, 200]) {
+    for (final fault in [false, true]) {
+      test('FEAT236 XC12 TC85 a certificate that is ready after $seconds s '
+          '${fault ? 'with a fault ' : ''}belongs to no later start', () async {
+        final late = Completer<void>();
+        final mine = <List<int>>[];
+        var starts = 0;
+        List<int>? trusted;
+        final e = engine(
+          make: (folder) async {
+            final number = ++starts;
+            if (number == 1) await late.future;
+            File('${folder.path}/run/identity')
+              ..createSync(recursive: true)
+              ..writeAsStringSync('key of start $number');
+            if (number == 1 && fault) {
+              throw PlatformException(code: 'x');
+            }
+            return [number];
+          },
+          trust: (one) => mine.add(trusted = one),
+          // The first engine ends because it got no certificate.
+          run: () async => starts == 1 ? leave('stopped') : tell(),
+          answers: () => trusted?.single == 2,
+          limit: const Duration(milliseconds: 150),
+        );
+        final clock = Stopwatch()..start();
+        await expectLater(e.start(release: true), because('stopped'));
+        expect(await e.start(release: true), '1.0.0');
+        await Future<void>.delayed(
+          Duration(milliseconds: seconds * 10) - clock.elapsed,
+        );
+        late.complete();
+        await pumpEventQueue();
+        expect(mine, [
+          [2],
+        ]);
+        expect(file('identity').readAsStringSync(), 'key of start 2');
+        expect(file('no_identity').existsSync(), isFalse);
+        expect(
+          Directory('${dir.path}/run').listSync().whereType<Directory>(),
+          isEmpty,
+          reason: 'no key of a late start stays',
+        );
+        expect(await e.start(release: true), '1.0.0');
+        expect(starts, 2);
+      });
+    }
+  }
+
+  test('FEAT236 XC12 TC85 a certificate that comes after its engine has ended '
+      'leaves no key', () async {
+    final late = Completer<void>();
     final e = engine(
       run: () async => leave('stopped'),
-      newLock: () => made.future,
+      newLock: () => late.future,
+      trust: (_) => fail('nobody is there'),
     );
-    final ends = expectLater(
-      e.start(release: true).whenComplete(() => over = true),
-      because('stopped'),
-    );
-    await Future<void>.delayed(const Duration(milliseconds: 200));
-    expect(over, isFalse);
-    made.complete();
-    await ends;
+    await expectLater(e.start(release: true), because('stopped'));
+    late.complete();
+    await pumpEventQueue();
+    expect(file('identity').existsSync(), isFalse);
+    expect(Directory('${dir.path}/run').listSync().map((one) => one.path), [
+      file('stopped').path,
+    ]);
   });
+
+  test('FEAT236 XC12 TC85 a folder of a start that was cut off is gone at the '
+      'next start', () async {
+    leave('start-1/run/identity', 'an old key');
+    leave('space');
+    final e = engine(run: () async => tell(), newLock: () async {});
+    expect(await e.start(release: true), '1.0.0');
+    expect(Directory('${dir.path}/run/start-1').existsSync(), isFalse);
+    expect(file('space').existsSync(), isTrue);
+  });
+
+  test('FEAT236 XC12 TC85 a full phone is told as full, also when the folder of '
+      'the start leaves a little space', () async {
+    final e = engine(
+      run: () async {},
+      make: (folder) async {
+        // Linux says of this file that there is no space left, as a full phone.
+        Link('${folder.path}/full').createSync('/dev/full', recursive: true);
+        Link('${dir.path}/run/space').createSync('${folder.path}/full');
+        throw PlatformException(code: 'identity');
+      },
+      limit: const Duration(milliseconds: 300),
+    );
+    await expectLater(e.start(release: true), because(storageFull));
+  });
+
+  /// As the real one: it takes the certificate or the sign, whichever is there.
+  Future<void> likeTheEngine() async {
+    Timer.periodic(const Duration(milliseconds: 5), (timer) {
+      if (file('identity').existsSync()) {
+        timer.cancel();
+        file('identity').deleteSync();
+        tell();
+      } else if (file('no_identity').existsSync()) {
+        timer.cancel();
+        leave('stopped');
+      }
+    });
+  }
+
+  for (final where in ['the answer', 'an answer without words', 'the trust']) {
+    test('FEAT236 XC12 TC86 a fault of the app at $where, after the file is '
+        'written: Try again makes a new certificate', () async {
+      var locks = 0;
+      var works = false;
+      final e = engine(
+        run: likeTheEngine,
+        make: (folder) async {
+          locks++;
+          final made = await emptyIdentity(folder);
+          await Future<void>.delayed(const Duration(milliseconds: 50));
+          if (!works && where == 'the answer') {
+            throw PlatformException(code: 'identity');
+          }
+          if (!works && where != 'the trust') {
+            throw TypeError();
+          }
+          return made;
+        },
+        trust: (_) {
+          if (!works && where == 'the trust') {
+            throw const TlsException('broken');
+          }
+        },
+        limit: const Duration(seconds: 2),
+      );
+      await expectLater(e.start(release: true), because('no_certificate'));
+      works = true;
+      expect(await e.start(release: true), '1.0.0');
+      expect(locks, 2);
+    });
+  }
 
   test('FEAT236 XC12 TC87 an engine that did not start is forgotten', () async {
     var works = false;

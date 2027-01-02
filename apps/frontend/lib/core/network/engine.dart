@@ -43,13 +43,7 @@ class Engine {
   final Duration poll;
   final Duration limit;
   http.EngineDoor? _door;
-  bool _running = false;
-
-  /// What this start has met so far.
-  bool _failed = false;
-  bool _trusted = false;
-  bool _noLock = false;
-  Future<void> _making = Future.value();
+  _Start _start = _Start();
 
   /// The port and the key of the running engine; only the API client asks for them.
   /// Null: no engine has told its port yet.
@@ -82,7 +76,7 @@ class Engine {
   /// It can be called again after [EngineNotReady]. A second engine is started
   /// only when the first one has stopped; a slow one is waited for again.
   Future<String> start({required bool release}) async {
-    if (_running && !_stopped.existsSync()) return _wait();
+    if (_start.running && !_stopped.existsSync()) return _wait(_start);
     for (final old in [
       _portFile,
       _keyFile,
@@ -93,37 +87,75 @@ class Engine {
     ]) {
       if (old.existsSync()) old.deleteSync();
     }
+    _forgetOldFolders();
     _door = null;
-    _running = true;
-    _failed = _trusted = _noLock = false;
+    final own = _start = _Start()..running = true;
     // Side by side: the engine loads its parts as long as the phone needs for it.
-    _making = _makeLock();
+    unawaited(_makeLock(own));
     unawaited(
       run({
         'DKBT_DATA_DIR': dataDir.path,
         'DKBT_BUILD': release ? 'release' : 'debug',
       }).onError((_, _) {
-        _failed = true;
-        _running = false;
+        own
+          ..failed = true
+          ..running = false;
       }),
     );
-    return _wait();
+    return _wait(own);
   }
 
   /// The engine waits for its certificate, or for the sign that there is none.
-  Future<void> _makeLock() async {
+  ///
+  /// The phone can need any time, and meanwhile the engine can end and another
+  /// one start. So each start has a folder of its own, and only the app moves
+  /// the finished file to its engine, in one step with the trust. A late one
+  /// belongs to nobody and is deleted.
+  Future<void> _makeLock(_Start own) async {
+    bool isLate() => !identical(own, _start) || _stopped.existsSync();
+    final folder = Directory(
+      '${dataDir.path}/run/$_ofOneStart${DateTime.now().microsecondsSinceEpoch}',
+    );
     try {
-      trust(await newLock(dataDir));
-      _trusted = true;
-    } on Exception {
-      _noLock = true;
+      final certificate = await newLock(folder);
+      if (isLate()) return;
+      trust(certificate);
+      File('${folder.path}/run/identity').renameSync(_identity.path);
+      own.trusted = true;
+    } on Object {
+      own.noLock = true;
+      if (isLate()) return;
+      own.full = _isFull(); // before the folder goes and leaves a little space
       try {
         _noIdentity.createSync(recursive: true);
       } on FileSystemException {
         // Without the sign the engine ends after its own waiting time.
       }
+    } finally {
+      _delete(folder);
     }
   }
+
+  /// A start that was cut off can leave its folder, with a key that nobody uses.
+  void _forgetOldFolders() {
+    final all = Directory('${dataDir.path}/run');
+    if (!all.existsSync()) return;
+    all
+        .listSync()
+        .whereType<Directory>()
+        .where((one) => one.path.startsWith('${all.path}/$_ofOneStart'))
+        .forEach(_delete);
+  }
+
+  void _delete(Directory folder) {
+    try {
+      if (folder.existsSync()) folder.deleteSync(recursive: true);
+    } on FileSystemException {
+      // The phone writes there at this moment; its late answer deletes it.
+    }
+  }
+
+  static const _ofOneStart = 'start-';
 
   /// Whether the phone has no place for a small file in the folder of the start:
   /// Android tells only that the certificate was not written, not why.
@@ -149,26 +181,24 @@ class Engine {
   static const _noSpace = 28;
   static const _overQuota = 122;
 
-  Future<String> _wait() async {
+  Future<String> _wait(_Start own) async {
     final clock = Stopwatch()..start();
     var next = Duration.zero;
     while (clock.elapsed < limit) {
-      if (_failed || _stopped.existsSync()) break;
-      if (_trusted && door != null && clock.elapsed >= next) {
+      if (own.failed || _stopped.existsSync()) break;
+      if (own.trusted && door != null && clock.elapsed >= next) {
         final version = await _health();
         if (version != null) return version;
         next = clock.elapsed + poll;
       }
       await Future<void>.delayed(look);
     }
-    // A certificate that comes late would belong to no start, so it is waited for.
-    await _making.timeout(limit, onTimeout: () {});
     throw EngineNotReady(
-      _full.existsSync() || (_noLock && _isFull())
+      _full.existsSync() || own.full
           ? storageFull
-          : _noLock
+          : own.noLock
           ? 'no_certificate'
-          : _failed
+          : own.failed
           ? 'not_started'
           : _stopped.existsSync()
           ? 'stopped'
@@ -193,6 +223,15 @@ class Engine {
       return null;
     }
   }
+}
+
+/// What one start has met so far. A late answer changes only its own start.
+class _Start {
+  bool running = false;
+  bool failed = false;
+  bool trusted = false;
+  bool noLock = false;
+  bool full = false;
 }
 
 /// The empty file the engine leaves, and the word for the log, when the phone has too little free space.
