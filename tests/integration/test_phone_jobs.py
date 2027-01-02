@@ -36,9 +36,8 @@ def command(job, words):
     return False
 
 
-def gaps(flow, two_apps=True):
-    """Why this workflow could let a red phone test through, or start the long tests after a red short one.
-    two_apps: config/scripts/two_apps.sh is in this code (issue 688)."""
+def gaps(flow):
+    """Why this workflow could let a red phone test through, or start the other tests after a red short one."""
     jobs, out = flow["jobs"], []
     if missing := [
         one
@@ -88,18 +87,14 @@ def gaps(flow, two_apps=True):
         before = one.get("needs", [])
         if CHANGED not in before or one.get("if") != WHEN:
             out.append(f"{name} does not run exactly when the phones are needed")
+        if name != FIRST and FIRST not in before:
+            out.append(f"{name} does not wait for the short tests")
         if "emulator.sh" in json.dumps(one):
             if one.get("strategy", {}).get("matrix") != {"api": MATRIX}:
                 out.append(f"{name} does not run on Android {MATRIX}")
-            if name != FIRST and FIRST not in before:
-                out.append(f"{name} does not wait for the short tests")
     for job, what, words in (
         (FIRST, "start and lock of the finished apps", r"build_android\.sh finished$"),
-        *(
-            [(FIRST, "both apps together", r"two_apps\.sh \S+ \S+$")]
-            if two_apps
-            else []
-        ),
+        (FIRST, "both apps together", r"two_apps\.sh \S+ \S+$"),
         ("journeys", "the journeys", r"build_android\.sh journeys$"),
         ("journeys", "the update of an older app", r"update_test\.sh \S+ \S+$"),
         ("pictures", "the pictures", r"flutter test .*--tags pictures$"),
@@ -150,7 +145,7 @@ def small():
                     "steps": long,
                 },
                 "pictures": {
-                    "needs": [CHANGED],
+                    "needs": [CHANGED, FIRST],
                     "if": WHEN,
                     "steps": [{"run": "flutter test --no-pub --tags pictures"}],
                 },
@@ -166,13 +161,6 @@ def small():
 
 def test_a_good_workflow_has_no_gap():
     assert gaps(small()) == []
-
-
-def test_both_apps_together_are_asked_for_as_soon_as_their_script_is_there():
-    flow = small()
-    flow["jobs"][FIRST]["steps"].pop(2)
-    assert gaps(flow, two_apps=False) == []
-    assert gaps(flow) == ["first does not run: both apps together"]
 
 
 @pytest.mark.parametrize(
@@ -212,6 +200,10 @@ def test_both_apps_together_are_asked_for_as_soon_as_their_script_is_there():
         (
             lambda flow: flow["jobs"]["journeys"]["needs"].remove(FIRST),
             "does not wait for the short tests",
+        ),
+        (
+            lambda flow: flow["jobs"]["pictures"]["needs"].remove(FIRST),
+            "pictures does not wait for the short tests",
         ),
         (
             lambda flow: flow["jobs"]["journeys"]["strategy"]["matrix"]["api"].remove(
@@ -285,7 +277,8 @@ def ended(phones="yes", **results):
         (ended(first="success", journeys="failure", pictures="success"), False),
         (ended(first="success", journeys="cancelled", pictures="success"), False),
         (ended(first="success", journeys="skipped", pictures="success"), False),
-        (ended(first="failure", journeys="skipped", pictures="success"), False),
+        (ended(first="failure", journeys="skipped", pictures="skipped"), False),
+        (ended(first="cancelled", journeys="skipped", pictures="skipped"), False),
         (ended(first="success", journeys="", pictures="success"), False),
         (ended("no", first="skipped", journeys="skipped", pictures="skipped"), True),
         (ended("no", first="skipped", journeys="failure", pictures="skipped"), False),
@@ -330,6 +323,8 @@ def test_green_only_when_all_that_had_to_run_is_green(needs, green):
         (["apps/frontend/assets/images/README.md"], True),
         (["db/on-device/changes/1.sql"], True),
         (["config/scripts/two_apps.sh"], True),
+        (["config/scripts/check_built_app.py"], True),
+        (["docs/records.json", "config/scripts/check_built_app.py"], True),
         ([".github/workflows/journey-tests.yml"], True),
         (["docs/stack/stack-register.json"], True),
         (["something/new.txt"], True),
@@ -357,6 +352,8 @@ def test_every_document_that_a_build_reads_starts_the_phones():
     for script in (
         "build_android.sh",
         "check_built_app.py",
+        "compare_built_apps.py",
+        "two_apps.sh",
         "pack_engine.py",
         "compile_engine.py",
         "journeys.sh",
