@@ -119,6 +119,7 @@ def test_FEAT118_XC9_TC41_two_engines_run_at_once_and_answer_only_their_own_app(
 
 def test_FEAT118_XC9_TC42_the_engine_starts_although_port_5000_is_taken(tmp_path, start):
     with socket.socket() as stranger:
+        stranger.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)  # an old line there may still be closing
         with contextlib.suppress(OSError):  # somebody on this computer has it already: just as good
             stranger.bind(("127.0.0.1", FIXED))
             stranger.listen()
@@ -171,7 +172,7 @@ def test_FEAT118_XC9_TC48_a_port_that_cannot_be_told_is_closed_again(not_served,
 
     def noted(self, *given):
         make(self, *given)
-        opened.append(self.effective_port)
+        opened.append(self)  # kept, so that only the engine itself closes the port, not Python when it cleans up
 
     def full(old, new):
         if Path(new).name == "port":
@@ -184,7 +185,7 @@ def test_FEAT118_XC9_TC48_a_port_that_cannot_be_told_is_closed_again(not_served,
     last = json.loads((not_served / "logs/engine.jsonl").read_text(encoding="utf-8").splitlines()[-1])
     assert (last["event"], last["level"], last["key"]) == ("startup_failed", "CRITICAL", "run/port")
     assert (not_served / "run/stopped").exists() and not (not_served / "run/port").exists()
-    assert len(opened) == 1 and not is_open(opened[0])
+    assert len(opened) == 1 and not is_open(opened[0].effective_port)
 
 
 def test_FEAT118_XC9_TC48_a_half_file_of_an_older_start_does_no_harm(not_served):
