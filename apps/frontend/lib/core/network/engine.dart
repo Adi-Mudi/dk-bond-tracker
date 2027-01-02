@@ -17,6 +17,7 @@ class Engine {
     required this.dataDir,
     required this.run,
     required this.newLock,
+    required this.trust,
     required this.client,
     this.look = AppSettings.startLook,
     this.poll = AppSettings.startPoll,
@@ -29,9 +30,12 @@ class Engine {
   /// keeps running, so only an error means that the engine did not start.
   final Future<void> Function(Map<String, String> environment) run;
 
-  /// Leaves a new key and certificate for the engine, and [client] trusts only
-  /// this certificate from then on.
-  final Future<void> Function(Directory folder) newLock;
+  /// Makes a new key and certificate, leaves both in `run/identity` of the given
+  /// folder, and completes with the certificate alone.
+  final Future<List<int>> Function(Directory folder) newLock;
+
+  /// From then on [client] trusts only this certificate.
+  final void Function(List<int> certificate) trust;
   final http.Client client;
 
   /// A look at the files of the engine costs almost nothing, a question does.
@@ -109,7 +113,7 @@ class Engine {
   /// The engine waits for its certificate, or for the sign that there is none.
   Future<void> _makeLock() async {
     try {
-      await newLock(dataDir);
+      trust(await newLock(dataDir));
       _trusted = true;
     } on Exception {
       _noLock = true;

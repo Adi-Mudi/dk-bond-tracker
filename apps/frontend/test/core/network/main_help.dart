@@ -115,10 +115,15 @@ class WholeApp {
         const MethodChannel('plugins.flutter.io/path_provider'),
         (_) async => folder.path,
       )
-      ..setMockMethodCallHandler(
-        const MethodChannel('dkbt/phone'),
-        (call) async => call.method == 'identity' ? _newCertificate() : null,
-      );
+      ..setMockMethodCallHandler(const MethodChannel('dkbt/phone'), (
+        call,
+      ) async {
+        if (call.method != 'identity') return null;
+        final folder = (call.arguments as Map)['folder'] as String;
+        final made = await _newCertificate();
+        await emptyIdentity(Directory(folder));
+        return made;
+      });
     app.runEngine = (_) async {
       final mine = ++starts;
       await until(() => _made >= mine); // the engine waits for its certificate

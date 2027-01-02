@@ -109,7 +109,8 @@ Future<String> startEngine() async {
   final engine = _engine ??= Engine(
     dataDir: data,
     run: runEngine,
-    newLock: (folder) async => _line.trust(await newIdentity(folder)),
+    newLock: newIdentity,
+    trust: _line.trust,
     client: _line,
   );
   try {

@@ -9,6 +9,7 @@ import 'package:app/core/network/web_client.dart' as http;
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'identity_help.dart';
 import 'web_double.dart';
 
 void main() {
@@ -30,15 +31,25 @@ void main() {
 
   Engine engine({
     required Future<void> Function() run,
-    required Future<void> Function() newLock,
+    Future<void> Function()? newLock,
+    void Function(List<int>)? trust,
+    Future<List<int>> Function(Directory)? make,
+    bool Function()? answers,
     void Function()? asked,
     Duration limit = const Duration(seconds: 5),
   }) => Engine(
     dataDir: dir,
     run: (_) => run(),
-    newLock: (_) => newLock(),
+    newLock:
+        make ??
+        (folder) async {
+          await newLock!();
+          return emptyIdentity(folder);
+        },
+    trust: trust ?? (_) {},
     client: MockClient((_) async {
       asked?.call();
+      if (!(answers?.call() ?? true)) throw http.ClientException('not ours');
       return http.Response('{"status":"ok","version":"1.0.0"}', 200);
     }),
     poll: const Duration(milliseconds: 20),

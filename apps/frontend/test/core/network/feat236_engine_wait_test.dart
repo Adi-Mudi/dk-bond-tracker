@@ -8,6 +8,7 @@ import 'package:app/core/network/engine.dart';
 import 'package:app/core/network/web_client.dart' as http;
 import 'package:flutter_test/flutter_test.dart';
 
+import 'identity_help.dart';
 import 'web_double.dart';
 
 void main() {
@@ -29,7 +30,8 @@ void main() {
   }) => Engine(
     dataDir: dir,
     run: (_) async => Timer(const Duration(milliseconds: 50), tell),
-    newLock: (_) async {},
+    newLock: emptyIdentity,
+    trust: (_) {},
     client: MockClient(answer),
     poll: poll,
     limit: limit,

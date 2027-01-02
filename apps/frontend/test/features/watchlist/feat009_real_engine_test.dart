@@ -31,7 +31,8 @@ class RealEngine {
   late final engine = Engine(
     dataDir: folder,
     client: line,
-    newLock: (_) async => line.trust((await giveIdentity(folder)).codeUnits),
+    newLock: (own) async => (await giveIdentity(own)).codeUnits,
+    trust: line.trust,
     run: launch,
   );
   Process? process;
@@ -150,7 +151,9 @@ void main() {
     await ask(tester, unknown, find.text('Not Found'));
     await tester.runAsync(() async {
       await real.stop();
-      await real.engine.newLock(real.folder); // as at each start
+      real.line.trust(
+        (await giveIdentity(real.folder)).codeUnits,
+      ); // as at each start
       await real.launch({
         'DKBT_DATA_DIR': real.folder.path,
         'DKBT_BUILD': 'debug',

@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:app/core/network/web_client.dart' as http;
 
+import 'identity_help.dart';
 import 'web_double.dart';
 
 void main() {
@@ -24,12 +25,13 @@ void main() {
   Engine engine(
     Future<void> Function(Map<String, String>) run,
     MockClientHandler answer, {
-    Future<void> Function(Directory)? newLock,
+    Future<List<int>> Function(Directory)? newLock,
     Duration limit = const Duration(milliseconds: 200),
   }) => Engine(
     dataDir: dir,
     run: run,
-    newLock: newLock ?? (_) async {},
+    newLock: newLock ?? emptyIdentity,
+    trust: (_) {},
     client: MockClient(answer),
     poll: const Duration(milliseconds: 5),
     limit: limit,
@@ -77,7 +79,10 @@ void main() {
           File('${dir.path}/run/stopped').createSync(recursive: true);
         },
         (_) async => http.Response('', 500),
-        newLock: (folder) async => order.add('lock ${folder.path == dir.path}'),
+        newLock: (folder) {
+          order.add('lock ${folder.path == dir.path}');
+          return emptyIdentity(folder);
+        },
       );
       for (var turn = 0; turn < 2; turn++) {
         await expectLater(
@@ -103,8 +108,9 @@ void main() {
         asked++;
         return http.Response('{"status":"ok","version":"1.0.0"}', 200);
       },
-      newLock: (_) async {
+      newLock: (folder) async {
         if (!works) throw PlatformException(code: 'identity');
+        return emptyIdentity(folder);
       },
     );
     await expectLater(
