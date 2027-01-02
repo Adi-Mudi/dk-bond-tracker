@@ -2,8 +2,9 @@
  "$schema": "tools/records/document.schema.json",
  "id": "planning-watchlist-ledger",
  "title": "Watchlist: the ledger, its cards and alerts",
- "version": "1.0.0",
- "versionNote": "owner-without-a-false-signature",
+ "version": "1.0.1",
+ "versionStage": "dev.1",
+ "versionNote": "move-to-portfolio-works",
  "status": "in use",
  "owner": "Claude (tech lead)",
  "updatedOn": "2026-12-31",
@@ -28,7 +29,7 @@
    "**Filter (FE-D-42):** the chips All, Danger, Maturing, Watching and Ended with their number of bonds, counted as WATCHING counts them. The choice is not kept: the app opens with All. The order is kept (`app_settings.watchlist_sort`).",
    "**The card has no buttons (FE-D-41):** a tap on a row opens Details of that broker, a tap elsewhere the first row. Copy, share, Fill in and See details keep their own taps.",
    "**The alert card** shows a rating that was lowered. Dismiss takes the card away, not the danger of the bond. For 5 seconds a line offers Undo; only then is the engine told.",
-   "**Later, with the Portfolio page:** rows of bought bonds (FEAT-025) and the invested amount in the card, the compare card (FEAT-027, 028). \"Move to Portfolio\" at the end of Details and \"Browse NSDL Depository List\" read COMING SOON and open nothing."
+   "**Later, with the Portfolio page:** rows of bought bonds (FEAT-025) and the invested amount in the card, the compare card (FEAT-027, 028). \"Browse NSDL Depository List\" reads COMING SOON and opens nothing. \"Move to Portfolio\" at the end of Details works since FEAT-033."
   ]},
   {"heading": "Criteria", "level": 2},
   {"columns": ["Criterion", "What must be true"], "rows": [
@@ -49,7 +50,7 @@
    ["FEAT-022.AC-5", "Given a bond was bought, then it leaves the Watchlist."],
    ["FEAT-022.AC-6", "Given watched bonds, then each company has one card with name, tag and number of brokers; the ISIN stands once under the name with its copy and share signs; each row has broker, months left, yield, payout, end date, security and liquidity, and the sign ›; no button stands on it. The card is not higher than before (FEAT-244.XC-2)."],
    ["FEAT-022.AC-7", "Given company cards in every state, also without a company name, then each has the outline of the rules, a card in Danger keeps its thick left edge, 24 dp lie between two of them, and the line has a contrast of at least 3:1 to the page and to the card."],
-   ["FEAT-022.AC-8", "Given a card, when a row or the space beside the rows is tapped, then Details of that broker, or of the first row, open; copy, share and Fill in do only their own work. Move to Portfolio stands only at the very end of Details. On a row Unsecured, No trades and No end date are red, Thin is orange, Liquid and Active are green, the rest is grey."],
+   ["FEAT-022.AC-8", "Given a card, when a row or the space beside the rows is tapped, then Details of that broker, or of the first row, open; copy, share and Fill in do only their own work. Move to Portfolio stands only at the very end of Details. On a row Unsecured, No trades and No end date are red, Thin is orange, Liquid and Active are green, the payout cycle is orange (cycleStyle, FEAT-033 AC-8), the rest is grey. The sign beside a company name copies name and ISIN. The card of an ended bond is grey (endedCard) and tells its last day."],
    ["FEAT-022.AC-9", "Given watched bonds, then All and a chip for each group that has a bond show their numbers, and one tap shows only that group; when its last bond goes away, All is chosen again; without a bond there is neither chip nor sort."],
    ["FEAT-022.XC-1", "Given the list, then every target is at least 48 dp, and the contrast is at least 4.5:1. The words for TalkBack are retired (2026-12-28, the Developer)."],
    ["FEAT-022.XC-2", "Given 320 dp and letters at 200 percent, then nothing is cut."],

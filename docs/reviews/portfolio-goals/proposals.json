@@ -1,0 +1,68 @@
+{
+ "$schema": "tools/records/document.schema.json",
+ "id": "portfolio-goals-proposals",
+ "title": "Portfolio and Goals: proposals for the Developer",
+ "version": "0.1.0",
+ "versionStage": "dev.4",
+ "versionNote": "answers-that-never-come-are-out",
+ "status": "in use",
+ "owner": "Claude (tech lead)",
+ "updatedOn": "2027-01-01",
+ "blocks": [
+  {"text": "Each of these needs the Developer's yes. Nothing of it is done. The recommendation stands first in each part."},
+  {"heading": "1. May the engine keep worked-out bonds in memory?", "level": 2},
+  {"text": "**Recommendation: yes, and ADR-BE-0009 gets this one exception.**"},
+  {"points": [
+   "ADR-BE-0009 says: no cache, unless a measurement shows the need. apps/backend/src/features/sync/kept.py keeps the worked-out numbers of at most 1,000 bonds, without that exception being written down.",
+   "The measurement with 1,000 bonds in a container: Holdings 115 ms with it and 427 ms without; Payout Details 188 ms and 472 ms. A phone is slower. The limit is one second.",
+   "It cannot show old numbers: the stored rows are read each time, and the kept result counts only when the rows and the day are the same. Tests prove it with planted faults.",
+   "The other way: take the memory out. The pages stay within the limit in the container; for a phone nobody has measured it."
+  ]},
+  {"heading": "2. Does the Change Log get lines for goals?", "level": 2},
+  {"text": "**Recommendation: no, not in version 1.**"},
+  {"points": [
+   "The Change Log belongs to a bond: each line needs one, and only five actions are allowed. A goal has no bond, so the database would have to change.",
+   "The money is covered: each payment has its line. A goal is only a plan; changing it moves no money.",
+   "The other way: an own table of goal changes, with a new version of the database."
+  ]},
+  {"heading": "3. Changes in signed records", "level": 2},
+  {"columns": ["Record", "Change", "Why"], "rows": [
+   ["docs/planning/feature-inventory.json, and by it the traceability matrix and the specs", "Risk class of FEAT-060, 070, 088, 095 and 098 becomes High", "The lead decided High. The class in a spec is copied from the inventory, so a change only in the spec makes the check red. A rule in gen_handoff_files.py works it out"],
+   ["docs/planning/traceability-matrix.json", "Rows with the status Deferred: undo an archived goal after the ten seconds, correct a saved payment, the later months of a year", "Ideas that wait should stand in the list that GitHub guards"],
+   ["design/security/threat-model.json, and by it docs/planning/security-requirements.json", "Two lines: payments and goals are new personal data behind TB1 (read or changed without the key of the engine; controls: nonce, 401, no name or amount in an answer or the log); a wrong payment cannot be taken back (controls: the question before a Save, the Change Log, one save for each key)", "The threat model has no line about them"]
+  ]},
+  {"heading": "4. The exact lines for the threat model (root A8, 10 rows)", "level": 2},
+  {"text": "Both go into the list stride of design/security/threat-model.json. design/security/security-design.json and docs/planning/security-requirements.json follow by their own programs and signatures."},
+  {"columns": ["id", "element", "stride", "threat", "mitigation", "status"], "rows": [
+   ["T-16", "TB1", "I", "another app on the phone reads the goals, the bought bonds and the payments of the owner from the engine, or changes them", "the nonce of each start, 401 without it; no name and no amount in an error answer or in the log (T-02)", "built"],
+   ["T-17", "device / bonds.db", "T", "a wrong payment is saved and cannot be taken back, or one tap is saved twice", "the question \"It cannot be changed later.\" before the Save, one save for each Idempotency-Key, one payment for each month, a line in the Change Log", "built"]
+  ]},
+  {"heading": "5. The exact change of the contract (root A9, 11 rows)", "level": 2},
+  {"columns": ["File", "Change", "Rows"], "rows": [
+   ["contracts/schemas/goal-detail.json", "months gets \"maxItems\": 732, the most months that a goal can have", "1"],
+   ["contracts/schemas/bond-detail.json", "paymentsMiniLedger gets \"maxItems\": 1200, as the list payouts beside it", "1"],
+   ["contracts/openapi.yaml", "updateGoal and updatePrefs: If-Match gets \"required\": true and the words of updateBond: \"Without the header the engine answers 400; with any other value, also \\\"*\\\", it answers 412. Both change nothing.\" The app sends the header already. The engine then refuses a change without it with 400, with its test first. This breaks a caller without the header, so the contract gets a new number and a line in its history", "8"],
+   ["docs/specs/FEAT-098.json", "The row Tables becomes \"`monthly_payment` C and R, `change_log` C, `holding` and `bond_instrument` R\", as the part Database of the same spec already says. The same in design/db/coverage/crud-matrix.json for FEAT-098", "1"]
+  ]},
+  {"heading": "6. The log of the app can stop on a very long text", "level": 2},
+  {"text": "**Recommendation: yes.** The engine had the same fault and it is repaired: looking for an e-mail address in a text of 200,000 letters took 9 seconds. The app uses the same pattern."},
+  {"points": [
+   "apps/frontend/lib/core/storage/shell_log.dart: in _masks, [\\w.+-]+@ becomes [\\w.+-]{1,64}@; the part before the sign has at most 64 letters (RFC 5321). One test with a text of 200,000 letters goes with it.",
+   "It needs a yes, because a change of this file must come with its access record, and these records are locked: design/security/roles.json, design/security/security-design.json or docs/planning/security-requirements.json. The true line there: \"The mask of the log reads at most 64 letters before the sign of an address, in the engine and in the app.\"",
+   "Built on 2027-01-01 in 944451619, on the word of the lead. With 64 letters alone the front of a longer name would stay in the log, so the log of the app first reads whole words, each letter once, and hides an address of any length."
+  ]},
+  {"heading": "7. Eight answers of the contract that never come", "level": 2},
+  {"text": "**Done for six on the word of the lead, 2027-01-01.** No point of 05_design/04_contract asks for 429 or 409 at every operation: 11.14 wants the name of a limit tier, and for 409 of a key that is still running (6.20) the project has a written exception, because the second request waits."},
+  {"columns": ["Operation", "Answer to take out", "What stays"], "rows": [
+   ["moveBond, getCashflowMatrix, getGoals", "429", "only an operation that asks a website has to wait"],
+   ["getBonds and getPrefs", "429: not taken out", "both belong to other lanes too; their lanes decide"],
+   ["archiveGoal, restoreGoal", "409", "422 for a key that was used for another request, 404 for an unknown goal"],
+   ["refreshBondFacts", "409", "404, 422, 429 and 502"]
+  ]},
+  {"points": [
+   "The proof stands in verification-elements.json, part 3: the places in the engine and three tests in test_feat033_declared_answers.py.",
+   "Open beside it: SEC-18 and the back-end design (api-detail.json S4-L4-6.6) plan a loose limit for reads against a runaway loop. The engine has none. Somebody must decide whether it is built or taken out of the design.",
+   "docs/planning/interface-requirements.json (Limits) and design/backend/errors-logs/errors-detail.json still count 22 operations with 429; 19 is right. The lock record of the first, interface-requirements-v0.3.0.json, is not named in issue 622."
+  ]}
+ ]
+}

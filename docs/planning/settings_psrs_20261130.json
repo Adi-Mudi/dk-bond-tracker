@@ -2,10 +2,11 @@
  "id": "settings_psrs_20261130",
  "kind": "psrs",
  "title": "Settings page — requirements & RTM (feature inventory v1, from locked 4-frame redesign)",
- "version": "1.0.1",
- "versionNote": "owner-without-a-false-signature",
+ "version": "1.1.0",
+ "versionStage": "dev.1",
+ "versionNote": "the-switch-for-the-app-lock",
  "owner": "Claude (tech lead)",
- "updatedOn": "2026-12-31",
+ "updatedOn": "2027-01-02",
  "status": "superseded",
  "project": "dk-bond-tracker",
  "source_design": "design/frontend/stitch/confirmed/settings/settings_all_sections.html (RELOCKED 2026-11-30 v5, md5 643a8a9262f6b080bc72101e7e782669, stitch a0fdb756aab542e6854bf48cb1923d68)",
@@ -22,7 +23,7 @@
   "v1.1": 0,
   "split_rows_counted_in_MVP": 0,
   "dropped": 0,
-  "acceptance_criteria": 25,
+  "acceptance_criteria": 31,
   "test_cases": 19,
   "bindings": 19
  },
@@ -78,18 +79,19 @@
     {
      "given": "the user opens Settings",
      "when": "the root renders",
-     "then": "grouped rows render with current values: Hide amounts Off, Biometric lock On, App lock timeout Immediate, Alerts 3 active, Email alert Not configured, Backup Google Drive only Not connected, Auto-fetch COMING SOON Never synced, Privacy statement, Version 1.0.4-dev; each row ends in a chevron"
+     "then": "grouped rows render with current values: Hide amounts Off, Biometric lock On, Alerts 3 active, Email alert Not configured, Backup Google Drive only Not connected, Auto-fetch COMING SOON Never synced, Privacy statement, Version 1.0.4-dev; each row ends in a chevron"
     },
     {
      "given": "a value changes in a subscreen",
      "when": "the user returns to the root",
      "then": "the overview row shows the updated value"
     }
-   ]
+   ],
+   "changed": "2027-01-02"
   },
   {
    "id": "ST-O2",
-   "text": "The overview SHALL group Privacy & Display rows: Hide amounts, Biometric lock, App lock timeout (NEW).",
+   "text": "The overview SHALL group Privacy & Display rows: Hide amounts, Biometric lock.",
    "category": "overview",
    "check_method": "ui_review",
    "status": "accepted",
@@ -98,9 +100,10 @@
     {
      "given": "the Settings root renders",
      "when": "the Privacy & Display group is shown",
-     "then": "three rows present in order: Hide amounts (Off), Biometric lock (On), App lock timeout with NEW pill (Immediate)"
+     "then": "two rows present in order: Hide amounts (Off), Biometric lock (On)"
     }
-   ]
+   ],
+   "changed": "2027-01-02"
   },
   {
    "id": "ST-O3",
@@ -134,25 +137,62 @@
   },
   {
    "id": "ST-P2",
-   "text": "Privacy & General SHALL provide a Biometric authentication switch with helper copy.",
+   "text": "Privacy and Display SHALL provide the switch Biometric authentication. The app lock is on at the first start and asks at each start and each return. Tapping the switch SHALL offer two ways: Pause, for 1 minute to 24 hours, which comes back by itself, and Turn off, which stays until the owner turns the lock on again. Pausing, turning off and turning on SHALL each need the fingerprint, face or phone PIN; Resume now SHALL need nothing. A pause SHALL end at its time, with a restart of the phone and with a changed clock. A setting that is not known SHALL count as on.",
    "category": "privacy",
-   "check_method": "ui_review",
+   "check_method": "test",
    "status": "accepted",
    "phase": "MVP",
    "acceptance_criteria": [
     {
-     "given": "Privacy and General subscreen",
-     "when": "it is rendered",
-     "then": "switch row shows Biometric authentication, helper Fingerprint or Face Unlock on resume, switch ON"
+     "given": "the lock was never changed",
+     "when": "the app starts or comes back",
+     "then": "Android asks for the fingerprint, face or phone PIN before any private page shows"
+    },
+    {
+     "given": "the lock is on",
+     "when": "the owner taps the switch, Pause, 2 hours and confirms",
+     "then": "the page reads Paused until with the time, the app opens without a question, and after that time it asks at the next return; it does not interrupt the use"
+    },
+    {
+     "given": "the lock is paused",
+     "when": "the owner taps Resume now",
+     "then": "the lock is on at once, without a question"
+    },
+    {
+     "given": "the lock is paused",
+     "when": "the phone is started again, or its clock is set back or forward",
+     "then": "the lock is on"
+    },
+    {
+     "given": "the lock is on",
+     "when": "the owner taps the switch, Turn off, Turn off again and confirms",
+     "then": "the app opens without a question, also after a restart, and the red note stands on the page until the owner turns the lock on"
+    },
+    {
+     "given": "the window of the phone is cancelled or fails, or the phone has no screen lock",
+     "when": "the lock is paused, turned off or turned on",
+     "then": "nothing changes"
+    },
+    {
+     "given": "the setting cannot be read or is damaged",
+     "when": "the app starts",
+     "then": "the app asks"
     }
-   ]
+   ],
+   "source": "docs/planning/settings_psrs_20261130.json · board design/frontend/stitch/confirmed/settings/app_lock_page.html · the Developer, 2027-01-02: \"Yes, add this feature\", \"design locked\"",
+   "changed": "2027-01-02",
+   "verification_method": "test",
+   "rationale": "the owner wants to stop the question for some hours or for good, without losing the protection by accident",
+   "rationale_status": "derived from the order of the owner",
+   "drafted_by": "Claude",
+   "owner_check": "open: the decision is the Developer's; the words are Claude's and are checked against the source at the final signature (step 6.2)"
   },
   {
    "id": "ST-P3",
    "text": "Privacy & General SHALL provide an App lock timeout option set: Immediate / 1 min / 5 min / Never, default Immediate (NEW).",
    "category": "privacy",
    "check_method": "ui_review",
-   "status": "accepted",
+   "status": "superseded",
    "phase": "MVP",
    "acceptance_criteria": [
     {
@@ -160,7 +200,11 @@
      "when": "it is rendered",
      "then": "segmented option row with four options; Immediate selected; NEW pill shown; tapping another option moves the selection"
     }
-   ]
+   ],
+   "priority": "none (superseded)",
+   "changed": "2027-01-02",
+   "superseded_by": "ST-P2",
+   "note": "Dropped for good by the Developer, 2027-01-02: the app asks at each return; ST-P2 has a pause of 1 minute to 24 hours in its place. The column app_settings.lock_timeout and the field lockTimeout stay as they are (immediate)."
   },
   {
    "id": "ST-P4",
@@ -378,7 +422,7 @@
    "title": "ST-O1 check",
    "type": "uat",
    "steps": "1. Prepare the state described by ST-O1. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
-   "expected": "grouped rows render with current values: Hide amounts Off, Biometric lock On, App lock timeout Immediate, Alerts 3 active, Email alert Not configured, Backup Google Drive only Not connected, Auto-fetch COMING SOON Never synced, Privacy statement, Version 1.0.4-dev; each row ends in a chevron | THEN: the overview row shows the updated value",
+   "expected": "grouped rows render with current values: Hide amounts Off, Biometric lock On, Alerts 3 active, Email alert Not configured, Backup Google Drive only Not connected, Auto-fetch COMING SOON Never synced, Privacy statement, Version 1.0.4-dev; each row ends in a chevron | THEN: the overview row shows the updated value",
    "level": "LOCAL",
    "status": "planned"
   },
@@ -387,7 +431,7 @@
    "title": "ST-O2 check",
    "type": "uat",
    "steps": "1. Prepare the state described by ST-O2. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
-   "expected": "three rows present in order: Hide amounts (Off), Biometric lock (On), App lock timeout with NEW pill (Immediate)",
+   "expected": "two rows present in order: Hide amounts (Off), Biometric lock (On)",
    "level": "LOCAL",
    "status": "planned"
   },
@@ -413,8 +457,8 @@
    "id": "TC-ST-P2",
    "title": "ST-P2 check",
    "type": "uat",
-   "steps": "1. Prepare the state described by ST-P2. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
-   "expected": "switch row shows Biometric authentication, helper Fingerprint or Face Unlock on resume, switch ON",
+   "steps": "(1) Given the lock was never changed; when the app starts or comes back. (2) Given the lock is on; when the owner taps the switch, Pause, 2 hours and confirms. (3) Given the lock is paused; when the owner taps Resume now. (4) Given the lock is paused; when the phone is started again, or its clock is set back or forward. (5) Given the lock is on; when the owner taps the switch, Turn off, Turn off again and confirms. (6) Given the window of the phone is cancelled or fails, or the phone has no screen lock; when the lock is paused, turned off or turned on. (7) Given the setting cannot be read or is damaged; when the app starts.",
+   "expected": "(1) Android asks for the fingerprint, face or phone PIN before any private page shows. (2) the page reads Paused until with the time, the app opens without a question, and after that time it asks at the next return; it does not interrupt the use. (3) the lock is on at once, without a question. (4) the lock is on. (5) the app opens without a question, also after a restart, and the red note stands on the page until the owner turns the lock on. (6) nothing changes. (7) the app asks.",
    "level": "LOCAL",
    "status": "planned"
   },
@@ -641,6 +685,10 @@
   {
    "date": "2026-11-30",
    "note": "SUPERSEDED by global PRD consolidation (developer Q3/Q4); content preserved verbatim in global doc; this file kept for git history only"
+  },
+  {
+   "date": "2027-01-02",
+   "note": "The switch for the app lock (FEAT-157), ordered and locked by the Developer on 2027-01-02. ST-P2 is written new. ST-P3 (App lock timeout, FEAT-158) is superseded for good; ST-O1 and ST-O2 lose its row."
   }
  ],
  "superseded_by": "docs/planning/dk_bond_tracker_global_prd_20261130.json"
