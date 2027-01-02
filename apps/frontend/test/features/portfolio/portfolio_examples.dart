@@ -168,8 +168,17 @@ class ExampleBond {
         if (end == null || !one.day.isAfter(end)) _monthOf(one.day),
       ...saved.keys,
     }.toList()..sort();
-    return [for (final one in months) _line(one)];
+    return [
+      for (final isEnd in [false, true])
+        for (final one in months)
+          if (_ends(saved[one]) == isEnd) _line(one),
+    ];
   }
+
+  bool _ends(SavedPayment? one) => switch (one) {
+    EarlyExit() || ReceivedPayment(type: PaymentType.maturity) => true,
+    _ => false,
+  };
 
   PayoutLine _line(DateTime month) {
     final planned = plannedIn(month);
@@ -224,10 +233,10 @@ class ExampleBond {
 
   HeldBond held(String? goalName) {
     final due = _all(PayoutState.due).firstOrNull;
-    final (label, day) = due != null
+    final (label, day) = state == BondState.matured
+        ? (PayoutLabel.last, lines.last.day)
+        : due != null
         ? (PayoutLabel.missed, due.day)
-        : state == BondState.matured
-        ? (PayoutLabel.last, _all(PayoutState.paid).lastOrNull?.day)
         : (PayoutLabel.next, _all(PayoutState.scheduled).firstOrNull?.day);
     return HeldBond(
       id: id,
