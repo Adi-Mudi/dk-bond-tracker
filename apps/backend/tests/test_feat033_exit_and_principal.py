@@ -8,6 +8,7 @@ from portfolio_help import d
 from watchlist_help import money
 
 TWELVE_PERCENT = '{"coupon_percent":120000}'
+ON_THE_12TH = '{"coupon_percent":120000,"credit_day":12}'
 
 
 @pytest.fixture
@@ -176,3 +177,60 @@ def test_FEAT033_TC96_a_bond_that_gave_a_part_back_before(engine):
     assert answer.status_code == 200, answer.json
     sql = "SELECT payout_month, principal_minor FROM monthly_payment WHERE holding_id = ? ORDER BY payout_month"
     assert engine.rows(sql, engine.bond["power"]) == [("2026-02", 400_00), ("2027-02", 600_00)]
+
+
+def on_the_12th(engine, *came):
+    """Example Finance pays 90 rupees on the 12th of each month; these payouts came on their day."""
+    buy(engine, "finance", "2026-08-20", 10, ON_THE_12TH)
+    for month in ("2026-09", "2026-10", *came):
+        assert pay(engine, "finance", month, 90).status_code == 201
+
+
+def shown(block):
+    return block["label"], block["date"], rupees(block["amount"])
+
+
+def on_the_cards(engine, **query):
+    """Every held bond in the order of the list, with the payout of its card."""
+    body = engine.ask("getBonds", "GET", "/bonds", query={"view": "holding"} | query).json
+    return {one["id"]: shown(one["payoutBlock"]) for one in body["items"]}
+
+
+@pytest.mark.parametrize(
+    ("came", "sold_on", "month"),
+    [
+        ((), "2026-11-05", "2026-11"),  # planned on 12 November
+        (("2026-11",), "2026-11-20", "2026-12"),  # the next free month, planned on 12 December
+        (("2026-11",), "2026-11-12", "2026-12"),  # sold on the day of a payout, which came too
+    ],
+)
+def test_FEAT098_TC80_a_sold_bond_shows_the_day_and_the_proceeds_of_its_sale(engine, came, sold_on, month):
+    on_the_12th(engine, *came)
+    planned = {one["month"]: one["date"] for one in detail(engine, "finance").json["payouts"]}
+    assert planned[month] == f"{month}-12" > sold_on
+    assert sell(engine, "finance", sold_on[:7], sold_on).json["month"] == month
+    page, sale = detail(engine, "finance").json, (sold_on, 9_900)
+    assert on_the_cards(engine)[engine.bond["finance"]] == ("last", *sale)
+    assert shown(page["bond"]["payoutBlock"]) == ("last", *sale)
+    assert [(one["date"], rupees(one["amount"])) for one in page["payouts"] if one["month"] == month] == [sale]
+
+
+def test_FEAT098_TC80_a_payout_of_the_day_of_the_sale_is_missed_until_it_is_saved(engine):
+    on_the_12th(engine)
+    assert sell(engine, "finance", "2026-11", "2026-11-12").json["month"] == "2026-12"
+    assert on_the_cards(engine)[engine.bond["finance"]] == ("missed", "2026-11-12", 90)
+    assert pay(engine, "finance", "2026-11", 90).status_code == 201
+    assert on_the_cards(engine)[engine.bond["finance"]] == ("last", "2026-11-12", 9_900)
+
+
+@pytest.mark.parametrize(("sold_on", "first"), [("2026-11-05", "finance"), ("2026-11-11", "steel")])
+def test_FEAT088_TC96_finished_bonds_stand_in_the_order_of_the_day_on_their_cards(engine, sold_on, first):
+    """Example Steel ended on 10 November. The planned day, 12 November, would put Example Finance behind it both times."""
+    on_the_12th(engine)
+    assert sell(engine, "finance", "2026-11", sold_on).status_code == 201
+    cards = on_the_cards(engine, status="Matured")
+    wanted = [
+        (engine.bond["finance"], ("last", sold_on, 9_900)),
+        (engine.bond["steel"], ("last", "2026-11-10", 30_180)),
+    ]
+    assert list(cards.items()) == (wanted if first == "finance" else wanted[::-1])

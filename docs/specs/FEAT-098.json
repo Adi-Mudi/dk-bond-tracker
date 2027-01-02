@@ -3,8 +3,8 @@
  "id": "specs-FEAT-098",
  "title": "FEAT-098 Cell tap → Payment Edit",
  "version": "1.0.0",
- "versionStage": "dev.16",
- "versionNote": "the-app-checker",
+ "versionStage": "dev.17",
+ "versionNote": "the-day-of-the-last-payout",
  "status": "in use",
  "owner": "the Developer",
  "updatedOn": "2027-01-02",
@@ -30,7 +30,7 @@
    ["Drafted by", "AI (Claude, documents agent); an independent check is open"],
    ["Outline approval", "the Developer, 2027-01-01 (\"if anything need to approve, you approve\", for this branch; told by the project lead); the page itself PROVISIONAL"],
    ["Reviewer", "pending"],
-   ["Content hash", "caff46164c7bf97e0dd2b675aa3a5b427ec4f872d2b0968f054b43d9814c7d6d"]
+   ["Content hash", "6f8b9de7e772d7e66c689253dd4d7030350e81ee6703ab4bff27500dbb339a34"]
   ]},
   {"heading": "1. Goal and non-goals", "level": 2},
   {"points": [
@@ -327,7 +327,8 @@
    ["FEAT-098.TC-76", "AC-7", "boundary", "Example Housing with a Due December", "1. Choose Early exit for a month with a payment. 2. Read the question. 3. Save", "the question names the month in which the engine stores the exit; the Due December stays", "unit, widget", "feature · automated", "critical"],
    ["FEAT-098.TC-77", "AC-6", "boundary", "a bond that gave a part of its principal back", "1. Open the last payout. 2. Ask for the parts", "the sheet counts with what is left, in its amounts, types and sentences", "unit", "feature · automated", "critical"],
    ["FEAT-098.TC-78", "XC-6", "negative", "the question Save payment; a store that waits", "1. Tap it twice before the next picture, as the button of the sheet before", "one question and one payment; only the sheet closes, the Portfolio stays", "widget", "feature · automated", "critical"],
-   ["FEAT-098.TC-79", "AC-2", "negative", "the open sheet", "1. Tap Cancel. 2. Tap the same place again at once, after 50, 150 and 250 milliseconds", "the sheet closes and nothing under it opens", "widget", "feature · automated", "critical"]
+   ["FEAT-098.TC-79", "AC-2", "negative", "the open sheet", "1. Tap Cancel. 2. Tap the same place again at once, after 50, 150 and 250 milliseconds", "the sheet closes and nothing under it opens", "widget", "feature · automated", "critical"],
+   ["FEAT-098.TC-80", "AC-7", "boundary", "the running engine; payouts planned for the 12th; an exit on 5 Nov; on 20 Nov and on 12 Nov, each stored in December", "1. Ask for the list. 2. Open the bond", "both show the last payout with the day of the exit and its proceeds, never the planned day; a payout of the day of the exit that is not saved shows as missed first", "integration", "feature · automated", "critical"]
   ]},
   {"heading": "Coverage per criterion", "level": 3},
   {"columns": ["Criterion", "Positive", "Negative", "Boundary"], "rows": [
@@ -337,7 +338,7 @@
    ["AC-4", "TC-13, TC-16, TC-74", "TC-14", "TC-15"],
    ["AC-5", "TC-17, TC-19", "TC-18, TC-48, TC-50", "TC-46, TC-57, TC-65, TC-66"],
    ["AC-6", "TC-42", "TC-20, TC-22, TC-24, TC-49, TC-58, TC-59, TC-70, TC-73", "TC-21, TC-23, TC-77"],
-   ["AC-7", "TC-25, TC-28", "TC-26, TC-56, TC-62, TC-63, TC-64, TC-68, TC-75", "TC-27, TC-41, TC-60, TC-71, TC-72, TC-76"],
+   ["AC-7", "TC-25, TC-28", "TC-26, TC-56, TC-62, TC-63, TC-64, TC-68, TC-75", "TC-27, TC-41, TC-60, TC-71, TC-72, TC-76, TC-80"],
    ["AC-8", "TC-29, TC-51, TC-52", "TC-30, TC-31, TC-53, TC-55", "TC-54"],
    ["XC-1", "not applicable — covered by the other kinds", "TC-32", "not applicable — covered by the other kinds"],
    ["XC-2", "not applicable — covered by the other kinds", "TC-33, TC-61", "not applicable — covered by the other kinds"],
@@ -504,7 +505,8 @@
    ["TC-76", "unexecuted", "—", "—", "—", "no full run is recorded yet"],
    ["TC-77", "unexecuted", "—", "—", "—", "no full run is recorded yet"],
    ["TC-78", "unexecuted", "—", "—", "—", "no full run is recorded yet"],
-   ["TC-79", "unexecuted", "—", "—", "—", "no full run is recorded yet"]
+   ["TC-79", "unexecuted", "—", "—", "—", "no full run is recorded yet"],
+   ["TC-80", "unexecuted", "—", "—", "—", "no full run is recorded yet"]
   ]},
   {"heading": "Exploratory charter", "level": 3},
   {"text": "Charter: 30 minutes on the Developer's phone. Enter payouts of the five held examples with amounts that are a few rupees off, in months around the turn of the year, with hidden amounts and with the keyboard open. Look for a type, a sentence or a state that surprises. Owner: the Developer, at Stop 1."},
