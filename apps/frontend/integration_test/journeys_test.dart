@@ -595,16 +595,17 @@ Future<void> picture(WidgetTester tester, String name) async {
 /// An answer of the engine as it comes over the encrypted line: its head, sign
 /// for sign, and its body, still packed. Both are kept for journeys.sh.
 Future<(String, List<int>)> ask(String path, {bool packed = true}) async {
+  final (:port, :nonce) = ownEngine.door!;
   final socket = await SecureSocket.connect(
     AppSettings.engineHost,
-    ownPort,
+    port,
     context: SecurityContext(withTrustedRoots: false)
       ..setTrustedCertificatesBytes(identity),
   );
   final wish = packed ? 'Accept-Encoding: gzip\r\n' : '';
   socket.write(
-    'GET $path HTTP/1.1\r\nHost: ${AppSettings.engineHost}:$ownPort\r\n'
-    'X-DKBT-Nonce: ${ownEngine.nonce}\r\n${wish}Connection: close\r\n\r\n',
+    'GET $path HTTP/1.1\r\nHost: ${AppSettings.engineHost}:$port\r\n'
+    'X-DKBT-Nonce: $nonce\r\n${wish}Connection: close\r\n\r\n',
   );
   final all = [for (final piece in await socket.toList()) ...piece];
   socket.destroy();
@@ -624,14 +625,15 @@ Future<(String, List<int>)> ask(String path, {bool packed = true}) async {
 }
 
 Future<void> saveQuietly(String isin) async {
-  final key = {'X-DKBT-Nonce': ownEngine.nonce};
+  final (:port, :nonce) = ownEngine.door!;
+  final key = {'X-DKBT-Nonce': nonce};
   final found = await line.get(
-    engineAddress(ownPort, '/watch/lookup?isin=$isin'),
+    engineAddress(port, '/watch/lookup?isin=$isin'),
     headers: key,
   );
   expect(found.statusCode, 200, reason: found.body);
   final saved = await line.post(
-    engineAddress(ownPort, '/bonds'),
+    engineAddress(port, '/bonds'),
     headers: {
       ...key,
       'Content-Type': 'application/json',

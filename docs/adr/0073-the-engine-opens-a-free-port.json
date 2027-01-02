@@ -1,0 +1,64 @@
+{
+ "id": "ADR-0073",
+ "title": "The engine opens a free port at each start",
+ "version": "0.1.0",
+ "versionStage": "dev.1",
+ "versionNote": "a-free-port-at-each-start",
+ "owner": "Claude (tech lead)",
+ "updatedOn": "2027-01-02",
+ "format": "MADR 4.0 fields in JSON",
+ "status": "accepted (PROVISIONAL: the Developer said \"Yes, proceed. Fix this one.\" on 2027-01-02 06:51 to the repair, the contract and the records; the final signature comes at the end of all main tabs)",
+ "date": "2027-01-02",
+ "decision_makers": "the Developer, with Claude (tech lead)",
+ "context": "The engine of every app opened the fixed port 5000 on 127.0.0.1. The real app and the TEST app stand on the same phone, and all apps of a phone share its ports, so the second one that was opened said \"The app could not start\". The Developer ordered that both run at the same time and that the fault never comes back (task 688).",
+ "decision_outcome": "The engine asks for port 0, and the system gives it a free port, only on 127.0.0.1. The engine opens the port first and writes its number as the last thing into run/port in the private folder of its app (mode 0600, written under another name and then renamed). The app takes the port and the key of the start only as a pair from that folder, and asks for the pair anew before each try, so a question that is repeated goes to the new port after a new start. Without a complete pair the app says that the engine is not there; it never falls back to a fixed port. The certificate of each start (ADR-0068) and the key X-DKBT-Nonce (ADR-BE-0006) stay as they are; this page adds to ADR-0068 and takes nothing of it back.",
+ "reason": "it is the smallest change that makes the two apps independent: nothing has to be agreed between apps, no port is ever taken, and no operation of the contract changes",
+ "considered_options": [
+  {
+   "option": "a free port that the system gives at each start",
+   "result": "chosen"
+  },
+  {
+   "option": "a fixed port for each app, for example 5000 and 5001",
+   "result": "rejected: another program can still hold it, and a third app id brings the fault back"
+  },
+  {
+   "option": "try 5000 first and take a free port when it is taken",
+   "result": "rejected: two ways, of which the second is hardly ever used and tested"
+  },
+  {
+   "option": "one engine for both apps",
+   "result": "rejected: the TEST app would reach the real bonds, and Android separates the folders of two apps"
+  },
+  {
+   "option": "no port at all: the platform channel of Flutter",
+   "result": "rejected in the signed contract (contracts/api_style_selection.json, IF-P1); only a new signature opens it again"
+  }
+ ],
+ "the_advice_of_android": {
+  "says": "Some applications use localhost network ports for handling sensitive IPC. Don't use this approach, because these interfaces are accessible by other applications on the device.",
+  "source": "https://developer.android.com/privacy-and-security/security-tips",
+  "our_answer": "The advice is right about the port: every app of the phone can reach it, and a free port is no secret. We do not rely on the port. Every call needs the key of this start, and the app trusts only the certificate of this start; both stand only in the private folder of the app, which no other app can read.",
+  "what_stays": "another app can look for the port, knock and be refused, and it can keep the engine busy with that. It gets no data, no key and no answer except the refusal"
+ },
+ "consequences": {
+  "good": [
+   "the real app and the TEST app, and any other app id, run side by side, each with its own engine and its own bonds",
+   "a program that holds port 5000 stops nothing any more",
+   "a stranger who takes the old port after a stop is not asked any more; if asked, it would be refused by its certificate"
+  ],
+  "bad": [
+   "the fixed port also stopped a second engine of the same app. Now only the app does that: it keeps one Flutter engine and starts the Python engine once (the sign _running in engine.dart); Try again on an engine that is still starting starts no second one (FEAT-118 TC-52)",
+   "a person who looks at the engine of a phone from a computer has to look the port up first"
+  ]
+ },
+ "conditions": [
+  "Sign-in with Google (not built): the return address must use the port of the running start. RFC 8252 §7.3 asks the sign-in server to accept any port of a loopback address; that Google does so for our client is proved when it is built",
+  "Google Drive backup (not built): the hidden folder belongs to the sign-in client and not to the app id, so a TEST app with the same client could see and replace the real backups. It needs a client or a folder name of its own before it is built",
+  "Names that the phone shares between apps (providers, own permissions, alarms and notifications between apps) carry the id of the app; a shared user id is not allowed (config/scripts/check_free_port.py)",
+  "The websites of the bonds see one phone: two apps that fetch at the same time count as one visitor, and each app keeps only its own pauses"
+ ],
+ "confirmation": "FEAT-118 XC-9, TC-41 to TC-52: two engines at once, port 5000 taken, a stranger on the old port, a missing or broken port file, and config/scripts/check_free_port.py in `make check`; config/scripts/two_apps.sh opens both finished apps on Android 9 and 16 (written, not run on Android yet). Start time on a computer, 20 starts each in turns: middle 475.0 ms before and 473.5 ms after; on Android not measured yet (limit: 20 ms slower)",
+ "revisit_when": "the signed contract opens the platform channel again, or the sign-in with Google is planned",
+ "adds_to": "ADR-0068"
+}

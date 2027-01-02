@@ -2,10 +2,10 @@
   "id": "backend-output-gate",
   "kind": "gate_record",
   "title": "Stage 9 · Output & gate — checklist subtab 11",
-  "version": "1.5.11",
-  "versionNote": "owner-without-a-false-signature",
+  "version": "1.5.12",
+  "versionNote": "a-free-port-at-each-start",
   "owner": "Claude (tech lead)",
-  "updatedOn": "2026-12-31",
+  "updatedOn": "2027-01-02",
   "status": "Stage 9 complete — audited by both auditors; open findings 0; gate Conditional Go PROVISIONAL (be-lock)",
   "stage": 9,
   "checklist": "tools/workshop-kit/checklists/05_design/06_back-end.json v1.0.0 (md5 8b8b46ee9058a1fcb190de13b593d598) subtab 11 (81 checkpoints); no pass 1 lock for this subtab (stages.json: pass1_lock n/a)",
@@ -84,7 +84,7 @@
     "S11-L1-1.9": {
       "title": "Deployment view",
       "status": "done (adapted)",
-      "design": "Adapted: one node — the owner's phone. Card 1 draws the boundary (Android phone · local-first) with the Flutter app, the engine (Python 3.13 in the app process, ADR-BE-0008), SQLite and the Keystore inside it and the outside systems beyond it; the network boundary is the loopback (127.0.0.1:5000) inside and HTTPS to the 16 allow-listed hosts outside. Scaling: none (one user); environments: debug and release builds of one APK (runtime-outline 1.1).",
+      "design": "Adapted: one node — the owner's phone. Card 1 draws the boundary (Android phone · local-first) with the Flutter app, the engine (Python 3.13 in the app process, ADR-BE-0008), SQLite and the Keystore inside it and the outside systems beyond it; the network boundary is the loopback (127.0.0.1 with a free port at each start (ADR-0073)) inside and HTTPS to the 16 allow-listed hosts outside. Scaling: none (one user); environments: debug and release builds of one APK (runtime-outline 1.1).",
       "evidence": [
         "backend_design_overview.html card 1",
         "adr/0008-engine-embedding-serious-python.json",
@@ -1220,7 +1220,7 @@
   "spikes": [
     {
       "id": "SP-1",
-      "question": "serious_python (CPython 3.13, SERIOUS_PYTHON_VERSION=3.13) runs Flask on 127.0.0.1:5000 inside the Flutter app on the reference phone; cold start and engine start measured",
+      "question": "serious_python (CPython 3.13, SERIOUS_PYTHON_VERSION=3.13) runs Flask on 127.0.0.1 inside the Flutter app on the reference phone; cold start and engine start measured",
       "owner": "Developer (build phase)",
       "due": "before the first route is coded"
     },
@@ -1297,7 +1297,7 @@
     },
     {
       "item": "port",
-      "result": "127.0.0.1:5000 (13 places)"
+      "result": "a free port at each start in every place (ADR-0073, 2027-01-02); config/scripts/check_free_port.py refuses a fixed one in the code and its settings. Until then 127.0.0.1:5000 (13 places)"
     },
     {
       "item": "error codes",
