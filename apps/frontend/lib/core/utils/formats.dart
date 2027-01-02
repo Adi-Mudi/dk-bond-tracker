@@ -24,6 +24,9 @@ String counted(int value) => _count.format(value);
 /// 29 Dec, for a day of the last weeks.
 String shortDayWords(DateTime day) => DateFormat('d MMM', 'en_US').format(day);
 
+/// 06:15, with 24 hours.
+String clockWords(DateTime time) => DateFormat('HH:mm', 'en_US').format(time);
+
 /// Apr 2026
 String monthWords(DateTime day) => DateFormat('MMM yyyy', 'en_US').format(day);
 

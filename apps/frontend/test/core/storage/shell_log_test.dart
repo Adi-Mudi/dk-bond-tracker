@@ -63,6 +63,18 @@ void main() {
     expect(line['fingerprint'], matches(RegExp(r'^[0-9a-f]{12}$')));
   });
 
+  test('PG-19 a text of 200,000 letters is masked at once', () {
+    final long = 'x' * 200000;
+    for (final text in [long, '$long me@home.in', 'me@home.in $long']) {
+      final clock = Stopwatch()..start();
+      final message = ShellLog.maskMessage(text);
+      final trace = ShellLog.maskTrace(text);
+      expect(clock.elapsed, lessThan(const Duration(seconds: 2)));
+      expect(message.length, lessThanOrEqualTo(500));
+      expect(message + trace, isNot(contains('home.in')));
+    }
+  });
+
   test('PG-19 a name of more than 64 letters leaves nothing in the log', () {
     for (final length in [1, 63, 64, 65, 66, 128, 129, 400]) {
       final name = 'first.last+${'n' * length}';
@@ -88,6 +100,16 @@ void main() {
       ),
       '$long-***-$long *** *** 1//***',
     );
+  });
+
+  test('PG-22 the work grows only with the length of the text', () {
+    // Five times the text of PG-19 in the same 2 seconds.
+    for (final text in ['x' * 1000000, 'a.' * 500000, 'a@${'x' * 1000000}']) {
+      final clock = Stopwatch()..start();
+      ShellLog.maskMessage(text);
+      ShellLog.maskTrace(text);
+      expect(clock.elapsed, lessThan(const Duration(seconds: 2)));
+    }
   });
 
   test(
