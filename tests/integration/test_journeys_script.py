@@ -1,6 +1,5 @@
 """The run on the emulator answers one message of Android, and a fault of our own app stays a fault."""
 
-import importlib.util
 import os
 import re
 import shutil
@@ -11,9 +10,6 @@ from pathlib import Path
 import pytest
 
 ROOT = Path(__file__).resolve().parents[2]
-SPEC = importlib.util.spec_from_file_location("check_fault_list", ROOT / "config/scripts/check_fault_list.py")
-faults = importlib.util.module_from_spec(SPEC)
-SPEC.loader.exec_module(faults)
 INSTALL = (ROOT / "config/scripts/phone_install.sh").read_text(encoding="utf-8")  # two_apps.sh loads it too
 SCRIPT = INSTALL + (ROOT / "config/scripts/journeys.sh").read_text(encoding="utf-8")
 LATE = "System UI isn't responding"
@@ -509,6 +505,6 @@ def test_every_part_of_the_journeys_runs_and_its_failure_is_red(tmp_path, way):
 
 
 def test_no_part_of_the_journeys_is_left_out():
-    """Each part of the code is in one of the two ways, and check_fault_list.py reads the same parts out of the script."""
+    """Each part of the code is in one of the two ways, and check_ran.py asks for each of them (test_phone_lists.py)."""
     dart = (ROOT / "apps/frontend/integration_test/journeys_test.dart").read_text(encoding="utf-8")
-    assert set(faults.journey_cases(dart)) == faults.journey_parts(SCRIPT) == set.union(*(parts for _, parts in WAYS.values()))
+    assert set(re.findall(r"^ *case '(\d+)':\n *\w+\(\);", dart, re.MULTILINE)) == set.union(*(parts for _, parts in WAYS.values()))
