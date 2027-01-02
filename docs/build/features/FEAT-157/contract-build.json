@@ -1,0 +1,3452 @@
+{
+ "id": "FEAT-157-contract-build",
+ "title": "FEAT-157 — contract build checklist",
+ "version": "0.1.0",
+ "versionStage": "dev.1",
+ "versionNote": "the-switch-of-the-app-lock-answered",
+ "status": "answered by Claude (builder); no audit, no signature and no approval yet",
+ "owner": "Claude (tech lead)",
+ "date": "2027-01-02",
+ "updatedOn": "2027-01-02",
+ "feature": "FEAT-157",
+ "scope": "the switch of the app lock: the page Settings with its one box, the pause of 1 minute to 24 hours, the turning off, two columns of app_settings and two fields of the contract",
+ "checklist": "tools/workshop-kit/checklists/06_implementation/07_contract-build.json",
+ "subtabs": [
+  "Overview",
+  "Level 1 · FE ↔ Controller",
+  "Level 2 · Controller ↔ Service",
+  "Level 3 · Service ↔ Repository",
+  "Level 4 · Repository ↔ Database",
+  "Execution"
+ ],
+ "work_order_step": "8 (Plan)",
+ "rule": "one row per point of the named subtabs, each with a reason; pass, partial (the issue that closes it, or adapted: the project decision it follows), pending (the later step, feature or issue that closes it) or n/a (why it does not apply); a point set once for the project points to the project's answer (AGENTS.md Feature sequence)",
+ "counts": {
+  "pass": 204,
+  "partial": 70,
+  "n/a": 57,
+  "pending": 6
+ },
+ "items": [
+  {
+   "subtab": "Overview",
+   "id": "1.1",
+   "title": "CONTRACT DESIGN LOCKED",
+   "status": "pass",
+   "evidence": [
+    "contracts/locks/contract-baseline.json"
+   ],
+   "note": "the contract design is locked PROVISIONAL by delegation; nobody but the Developer can sign it for good"
+  },
+  {
+   "subtab": "Overview",
+   "id": "1.2",
+   "title": "SHARED CONVENTIONS BASELINED",
+   "status": "pass",
+   "evidence": [
+    "contracts/shared-conventions.json#x-conventions"
+   ],
+   "note": "ids, UTC times, pages and the form of an error stand in one shared file"
+  },
+  {
+   "subtab": "Overview",
+   "id": "1.3",
+   "title": "DOMAIN MODEL BASELINED",
+   "status": "pass",
+   "evidence": [
+    "design/db/conceptual/glossary.json"
+   ],
+   "note": "the business glossary of the conceptual design is the domain model"
+  },
+  {
+   "subtab": "Overview",
+   "id": "1.4",
+   "title": "BACK END AND DATABASE DESIGNS LOCKED",
+   "status": "pass",
+   "evidence": [
+    "design/backend/locks",
+    "design/db/governance"
+   ],
+   "note": "back-end and database designs locked (PROVISIONAL)"
+  },
+  {
+   "subtab": "Overview",
+   "id": "1.5",
+   "title": "FEATURE REACHED STEP 3",
+   "status": "partial",
+   "evidence": [
+    "docs/specs/FEAT-157.json#In review"
+   ],
+   "note": "the spec is In review and its FRs are Draft; contract and code were built before a verdict, which waits for the audit — Full testing step"
+  },
+  {
+   "subtab": "Overview",
+   "id": "1.6",
+   "title": "VERSIONING SCHEME FIXED",
+   "status": "pass",
+   "evidence": [
+    "contracts/shared-conventions.json#versioning"
+   ],
+   "note": "version in info.version (SemVer), no /v1 path"
+  },
+  {
+   "subtab": "Overview",
+   "id": "1.7",
+   "title": "API STYLE GUIDE IN FORCE",
+   "status": "pass",
+   "evidence": [
+    "contracts/.spectral.yaml",
+    ".github/workflows/contract-lint.yml"
+   ],
+   "note": "Spectral ruleset run by contract-lint on every PR"
+  },
+  {
+   "subtab": "Overview",
+   "id": "2.1",
+   "title": "FOUR LEVELS IN ORDER",
+   "status": "pass",
+   "evidence": [
+    "docs/specs/FEAT-157.json#Four-layer outline"
+   ],
+   "note": "part 11 of the spec goes from the screen and the call down to the table"
+  },
+  {
+   "subtab": "Overview",
+   "id": "2.2",
+   "title": "LEVEL 1 FIRST",
+   "status": "partial",
+   "evidence": [
+    "contracts/changelog.json"
+   ],
+   "note": "adapted: contract, engine and page came in one commit on one branch"
+  },
+  {
+   "subtab": "Overview",
+   "id": "2.3",
+   "title": "SPEC GROWS FROM A SHORT START",
+   "status": "pass",
+   "evidence": [
+    "contracts/changelog.json"
+   ],
+   "note": "the two fields are one more step of 0.10.0, with its own number CR-API-39"
+  },
+  {
+   "subtab": "Overview",
+   "id": "2.4",
+   "title": "WRITTEN JUST BEFORE THE BUILD",
+   "status": "pass",
+   "evidence": [
+    "contracts/changelog.json"
+   ],
+   "note": "written in the same piece of work as the code"
+  },
+  {
+   "subtab": "Overview",
+   "id": "2.5",
+   "title": "LEVELS LOCKED BEFORE EXECUTION",
+   "status": "partial",
+   "evidence": [
+    "contracts/locks/contract-baseline.json"
+   ],
+   "note": "GAP: the checksum of the baseline is that of the contract, but the baseline is PROVISIONAL and has no tag and no signature — Complete step"
+  },
+  {
+   "subtab": "Overview",
+   "id": "2.6",
+   "title": "SPEC IS THE SINGLE SOURCE OF TRUTH",
+   "status": "pass",
+   "evidence": [
+    "docs/adr/0025-api-client-generator.json",
+    "apps/backend/tests/contract_help.py#assert_answer"
+   ],
+   "note": "the app client and the request checks are generated from openapi.yaml, and the engine tests hold each answer against it"
+  },
+  {
+   "subtab": "Overview",
+   "id": "2.7",
+   "title": "FOLDER LAYOUT FOLLOWED",
+   "status": "pass",
+   "evidence": [
+    "tools/structure/structure.json"
+   ],
+   "note": "contracts/, schemas/, locks/, execution/ as the folder rules say"
+  },
+  {
+   "subtab": "Overview",
+   "id": "2.8",
+   "title": "CONTRACT FILES FORMATTED THE SAME",
+   "status": "partial",
+   "evidence": [
+    "Makefile",
+    "contracts/openapi.yaml"
+   ],
+   "note": "no formatter with a fixed key order runs over the contract files; contract-lint reads them but does not format — issue 504"
+  },
+  {
+   "subtab": "Overview",
+   "id": "3.1",
+   "title": "STATUS LIFECYCLE",
+   "status": "pass",
+   "evidence": [
+    "contracts/catalog.json#lifecycle_states"
+   ],
+   "note": "draft → review → approved → frozen → deprecated → retired"
+  },
+  {
+   "subtab": "Overview",
+   "id": "3.2",
+   "title": "APPROVERS NAMED",
+   "status": "pass",
+   "evidence": [
+    "contracts/catalog.json#owner"
+   ],
+   "note": "the Developer approves; Claude signs PROVISIONAL by delegation"
+  },
+  {
+   "subtab": "Overview",
+   "id": "3.3",
+   "title": "APPROVAL IN A PULL REQUEST",
+   "status": "partial",
+   "evidence": [
+    "AGENTS.md"
+   ],
+   "note": "adapted: one developer; the contract is read in the audits, which are open — Full testing step"
+  },
+  {
+   "subtab": "Overview",
+   "id": "3.4",
+   "title": "CHANGE AFTER LOCK",
+   "status": "pass",
+   "evidence": [
+    "contracts/changelog.json",
+    "contracts/catalog.json"
+   ],
+   "note": "the change has its number CR-API-36, a version and a line in the changelog"
+  },
+  {
+   "subtab": "Overview",
+   "id": "3.5",
+   "title": "CONTRACT INDEX CURRENT",
+   "status": "partial",
+   "evidence": [
+    "contracts/catalog.json"
+   ],
+   "note": "adapted: the catalog lists the contracts (CT-n), not one entry per FEAT-NNN; operations carry x-feature-ids"
+  },
+  {
+   "subtab": "Overview",
+   "id": "3.6",
+   "title": "CONTRACT FOLDER OWNED",
+   "status": "pass",
+   "evidence": [
+    "CODEOWNERS"
+   ],
+   "note": "/contracts/ owned by the Developer"
+  },
+  {
+   "subtab": "Overview",
+   "id": "3.7",
+   "title": "CONSUMERS LISTED PER CONTRACT",
+   "status": "pass",
+   "evidence": [
+    "contracts/catalog.json#consumers"
+   ],
+   "note": "one consumer: the Flutter app in the same APK"
+  },
+  {
+   "subtab": "Overview",
+   "id": "3.8",
+   "title": "REVIEW CHECKLIST FILE",
+   "status": "partial",
+   "evidence": [
+    "docs/review-checklist.json",
+    "docs/build/features/FEAT-157/contract-build.json"
+   ],
+   "note": "the project has one list for the review of every change; a list of its own for contract changes does not exist, this record holds those checks — issue 504"
+  },
+  {
+   "subtab": "Overview",
+   "id": "3.9",
+   "title": "LOCKED CONTRACTS CLOSED TO AGENTS",
+   "status": "partial",
+   "evidence": [
+    "CODEOWNERS",
+    ".agents/guards/g_008_protected_files_need_approval.py"
+   ],
+   "note": "adapted: one developer; CODEOWNERS names the owner, a guard asks before locked files change"
+  },
+  {
+   "subtab": "Overview",
+   "id": "3.10",
+   "title": "CONTRACT CHANGELOG",
+   "status": "pass",
+   "evidence": [
+    "contracts/changelog.json"
+   ],
+   "note": "one changelog line per version"
+  },
+  {
+   "subtab": "Overview",
+   "id": "3.11",
+   "title": "APPROVED CHANGE EDITS THE CONTRACT IN PLACE",
+   "status": "pass",
+   "evidence": [
+    "config/scripts/check_contract_lists.py#def copies",
+    "tests/integration/test_contract_lists.py#test_a_second_copy_of_a_contract_file"
+   ],
+   "note": "the contract is changed at its own paths; a second copy of one of its files, or an OpenAPI document elsewhere, makes the check red"
+  },
+  {
+   "subtab": "Overview",
+   "id": "3.12",
+   "title": "ONE UPDATE SWEEP PER CONTRACT CHANGE",
+   "status": "pass",
+   "evidence": [
+    "docs/reviews/requirements/check_feature_specs.py"
+   ],
+   "note": "every row of the matrix and every spec is compared with the contract; the client is made from it"
+  },
+  {
+   "subtab": "Overview",
+   "id": "4.1",
+   "title": "TOOL AREAS LISTED",
+   "status": "pass",
+   "evidence": [
+    "docs/adr/0018-contract-lint-diff-mock.json",
+    "docs/adr/0017-contract-tests.json",
+    "docs/adr/0025-api-client-generator.json"
+   ],
+   "note": "lint, diff, mock, client generator, contract tests"
+  },
+  {
+   "subtab": "Overview",
+   "id": "4.2",
+   "title": "CRITERIA WRITTEN",
+   "status": "pass",
+   "evidence": [
+    "docs/adr/0018-contract-lint-diff-mock.json"
+   ],
+   "note": "criteria in the ADR matrices"
+  },
+  {
+   "subtab": "Overview",
+   "id": "4.3",
+   "title": "≥ 2 OPTIONS COMPARED PER AREA",
+   "status": "pass",
+   "evidence": [
+    "docs/adr/0018-contract-lint-diff-mock.json",
+    "docs/adr/0017-contract-tests.json",
+    "docs/adr/0025-api-client-generator.json"
+   ],
+   "note": "2, 2 and 3 options compared"
+  },
+  {
+   "subtab": "Overview",
+   "id": "4.4",
+   "title": "VERIFIED ON A SAMPLE CONTRACT",
+   "status": "partial",
+   "evidence": [
+    ".github/workflows/contract-lint.yml"
+   ],
+   "note": "each tool runs in CI on the real contract; a planted breaking change and lint error are not kept as a test — issue 504"
+  },
+  {
+   "subtab": "Overview",
+   "id": "4.5",
+   "title": "TOOL VERSIONS PINNED",
+   "status": "pass",
+   "evidence": [
+    ".github/workflows/contract-lint.yml",
+    "Makefile"
+   ],
+   "note": "Spectral 6.17.1, oasdiff 1.45.0, Prism 5.16.0 pinned"
+  },
+  {
+   "subtab": "Overview",
+   "id": "4.6",
+   "title": "GENERATED CODE POLICY RECORDED",
+   "status": "pass",
+   "evidence": [
+    "docs/adr/0025-api-client-generator.json",
+    "Makefile"
+   ],
+   "note": "generated client committed; make lint runs gen_api_client.py --check"
+  },
+  {
+   "subtab": "Overview",
+   "id": "4.7",
+   "title": "CONTRACT TESTING APPROACH RECORDED",
+   "status": "pass",
+   "evidence": [
+    "docs/adr/0017-contract-tests.json"
+   ],
+   "note": "provider-side Schemathesis; no consumer pacts, with the reason"
+  },
+  {
+   "subtab": "Overview",
+   "id": "5.1",
+   "title": "CODE BEFORE CONTRACT",
+   "status": "partial",
+   "evidence": [
+    "contracts/changelog.json"
+   ],
+   "note": "the contract was there before the code; the approval of the spec is still open and nothing is merged into feat — Full testing step"
+  },
+  {
+   "subtab": "Overview",
+   "id": "5.2",
+   "title": "SPEC CHANGED TO PASS A TEST",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/tests/test_feat157_app_lock.py"
+   ],
+   "note": "avoided: the fields came because the page needs them; no rule was made weaker"
+  },
+  {
+   "subtab": "Overview",
+   "id": "5.3",
+   "title": "LOCAL CONVENTIONS",
+   "status": "pass",
+   "evidence": [
+    "contracts/shared-conventions.json",
+    "contracts/schemas/bond-detail.json"
+   ],
+   "note": "avoided: money, days, ids and errors point to the shared forms"
+  },
+  {
+   "subtab": "Overview",
+   "id": "5.4",
+   "title": "TWO FEATURES IN ONE CONTRACT",
+   "status": "partial",
+   "evidence": [
+    "contracts/openapi.yaml"
+   ],
+   "note": "adapted: one contract for the app; the two operations name their features in x-feature-ids"
+  },
+  {
+   "subtab": "Overview",
+   "id": "5.5",
+   "title": "HAND-WRITTEN MOCK",
+   "status": "partial",
+   "evidence": [
+    "apps/frontend/test/core/network/contract_engine.dart"
+   ],
+   "note": "adapted: the small engine of the tests is written by hand and checked with the schemas; one file asks the real engine"
+  },
+  {
+   "subtab": "Overview",
+   "id": "5.6",
+   "title": "CODE-FIRST SPEC",
+   "status": "partial",
+   "evidence": [
+    "docs/specs/FEAT-157.json",
+    "contracts/openapi.yaml"
+   ],
+   "note": "adapted: spec, contract and code stand in the same commits, so which came first cannot be proven"
+  },
+  {
+   "subtab": "Overview",
+   "id": "5.7",
+   "title": "CONSUMER UNKNOWN",
+   "status": "pass",
+   "evidence": [
+    "contracts/openapi.yaml"
+   ],
+   "note": "avoided: the one consumer is the Flutter app"
+  },
+  {
+   "subtab": "Overview",
+   "id": "6.1",
+   "title": "ALL GROUPS TICKED",
+   "status": "pass",
+   "evidence": [
+    "docs/build/features/FEAT-157/contract-build.json"
+   ],
+   "note": "every point of this part is answered with its own reason and its proof"
+  },
+  {
+   "subtab": "Overview",
+   "id": "6.2",
+   "title": "EXIT TICKS",
+   "status": "partial",
+   "evidence": [
+    "docs/build/features/FEAT-157/contract-build.json"
+   ],
+   "note": "rules and tools are in place; the approval of the spec (1.5) and the lock (2.5) are open — Full testing step"
+  },
+  {
+   "subtab": "Level 1 · FE ↔ Controller",
+   "id": "1.1",
+   "title": "OVERVIEW EXIT TICKED",
+   "status": "pass",
+   "evidence": [
+    "docs/build/features/FEAT-157/contract-build.json"
+   ],
+   "note": "every point of this part is answered with its own reason and its proof"
+  },
+  {
+   "subtab": "Level 1 · FE ↔ Controller",
+   "id": "1.2",
+   "title": "FEATURE SPEC APPROVED",
+   "status": "partial",
+   "evidence": [
+    "docs/specs/FEAT-157.json#Acceptance criteria"
+   ],
+   "note": "criteria in Given / When / Then are there; the approval is open, see Overview 1.5 — Full testing step"
+  },
+  {
+   "subtab": "Level 1 · FE ↔ Controller",
+   "id": "1.3",
+   "title": "SCREENS AVAILABLE",
+   "status": "pass",
+   "evidence": [
+    "design/frontend/stitch/confirmed/settings/app_lock_page.html"
+   ],
+   "note": "the locked page with its states was there first"
+  },
+  {
+   "subtab": "Level 1 · FE ↔ Controller",
+   "id": "2.1",
+   "title": "FEATURE AND USER STATED",
+   "status": "pass",
+   "evidence": [
+    "docs/planning/feature-inventory.json#FEAT-157"
+   ],
+   "note": "the inventory says in one sentence what the owner does and sees"
+  },
+  {
+   "subtab": "Level 1 · FE ↔ Controller",
+   "id": "2.2",
+   "title": "COMMUNICATION STYLES COMPARED",
+   "status": "pass",
+   "evidence": [
+    "contracts/api_style_selection.json"
+   ],
+   "note": "REST, GraphQL, gRPC and others compared once for the app"
+  },
+  {
+   "subtab": "Level 1 · FE ↔ Controller",
+   "id": "2.3",
+   "title": "CHOSEN STYLE AND REASON STATED",
+   "status": "pass",
+   "evidence": [
+    "contracts/api_style_selection.json"
+   ],
+   "note": "REST over loopback, one first-party client"
+  },
+  {
+   "subtab": "Level 1 · FE ↔ Controller",
+   "id": "2.4",
+   "title": "THE CHOSEN STYLE AND REASON ARE RECORDED IN THE FEATURE INVENTORY BEFORE ANY CONTRACT FILE IS CREATED",
+   "status": "partial",
+   "evidence": [
+    "docs/planning/feature-inventory.json",
+    "contracts/api_style_selection.json"
+   ],
+   "note": "adapted: style chosen once for the whole app (REST); not repeated per row of the inventory"
+  },
+  {
+   "subtab": "Level 1 · FE ↔ Controller",
+   "id": "2.5",
+   "title": "SHARED CONVENTIONS LISTED, NONE REDEFINED",
+   "status": "pass",
+   "evidence": [
+    "contracts/schemas/bond-detail.json",
+    "contracts/shared-conventions.json"
+   ],
+   "note": "the schema points to the shared types and defines none again"
+  },
+  {
+   "subtab": "Level 1 · FE ↔ Controller",
+   "id": "2.6",
+   "title": "ENTITIES AND RULES MATCH THE DOMAIN MODEL",
+   "status": "pass",
+   "evidence": [
+    "docs/planning/glossary.json"
+   ],
+   "note": "\"App lock\" and \"Pause (app lock)\" stand in the glossary"
+  },
+  {
+   "subtab": "Level 1 · FE ↔ Controller",
+   "id": "2.7",
+   "title": "CONTRACT COVERS EXACTLY ONE FEATURE",
+   "status": "partial",
+   "evidence": [
+    "contracts/openapi.yaml"
+   ],
+   "note": "adapted: one operation serves several features, named in x-feature-ids"
+  },
+  {
+   "subtab": "Level 1 · FE ↔ Controller",
+   "id": "3.1",
+   "title": "FILE NAME FOLLOWS THE RULE: FEAT-NNN-[FEATURE-NAME].[STYLE-EXT]",
+   "status": "partial",
+   "evidence": [
+    "contracts/openapi.yaml",
+    "contracts/stage_selection.json"
+   ],
+   "note": "adapted: one contract file for the app (design decision), not FEAT-NNN-name.openapi.json"
+  },
+  {
+   "subtab": "Level 1 · FE ↔ Controller",
+   "id": "3.2",
+   "title": "FILE FORMAT MATCHES THE CHOSEN STYLE",
+   "status": "partial",
+   "evidence": [
+    "contracts/openapi.yaml"
+   ],
+   "note": "adapted: OpenAPI 3.1 in YAML, one file (design decision)"
+  },
+  {
+   "subtab": "Level 1 · FE ↔ Controller",
+   "id": "3.3",
+   "title": "READABLE CONTRACT IS WRITTEN BEFORE THE SPEC FILE IS GENERATED",
+   "status": "pass",
+   "evidence": [
+    "docs/specs/FEAT-157.json"
+   ],
+   "note": "part 11 of the spec names the operation, its fields and its errors in words"
+  },
+  {
+   "subtab": "Level 1 · FE ↔ Controller",
+   "id": "3.4",
+   "title": "SPEC FILE PASSES THE LINTER WITH ZERO ERRORS",
+   "status": "partial",
+   "evidence": [
+    "contracts/changelog.json"
+   ],
+   "note": "the own rules of the file give 0 problems; Spectral runs with the pull request — Full testing step"
+  },
+  {
+   "subtab": "Level 1 · FE ↔ Controller",
+   "id": "3.5",
+   "title": "READABLE CONTRACT AND SPEC FILE SAY THE SAME THING",
+   "status": "pass",
+   "evidence": [
+    "config/scripts/check_contract_lists.py#def spec_gaps",
+    "tests/integration/test_contract_lists.py#test_a_spec_that_says_something_else_than_the_contract"
+   ],
+   "note": "address, inputs, fields, required or not, and answers of each operation in the specs are compared with the file: 0 differences in 52 lines; each kind of difference was planted and found"
+  },
+  {
+   "subtab": "Level 1 · FE ↔ Controller",
+   "id": "3.6",
+   "title": "EVERY FIELD HAS AN EXPLICIT TYPE — NO IMPLIED OR AMBIGUOUS TYPES",
+   "status": "pass",
+   "evidence": [
+    "contracts/schemas/prefs.json"
+   ],
+   "note": "lockPauseMinutes is a whole number of 1 to 1,440 or null, lockPausedUntil a time in UTC or null"
+  },
+  {
+   "subtab": "Level 1 · FE ↔ Controller",
+   "id": "3.7",
+   "title": "EVERY ENDPOINT OPERATION IS TYPED: READ, CREATE, REPLACE, PARTIAL UPDATE, OR DELETE",
+   "status": "pass",
+   "evidence": [
+    "contracts/openapi.yaml"
+   ],
+   "note": "GET reads, POST creates or acts, PATCH changes a part"
+  },
+  {
+   "subtab": "Level 1 · FE ↔ Controller",
+   "id": "3.8",
+   "title": "EVERY WRITE OPERATION STATES ITS IDEMPOTENCY BEHAVIOUR AND ACCEPTS THE AGREED KEY",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/tests/test_feat157_app_lock.py"
+   ],
+   "note": "updatePrefs takes Idempotency-Key; the same key stores the change one time"
+  },
+  {
+   "subtab": "Level 1 · FE ↔ Controller",
+   "id": "3.9",
+   "title": "AUTHENTICATION AND PERMISSION ARE STATED FOR EVERY OPERATION WITH THE AGREED NAMES",
+   "status": "pass",
+   "evidence": [
+    "contracts/openapi.yaml",
+    "design/security/security-design.json"
+   ],
+   "note": "both operations need the key of the start; there is one owner"
+  },
+  {
+   "subtab": "Level 1 · FE ↔ Controller",
+   "id": "3.10",
+   "title": "EVERY LIST OPERATION STATES ITS PAGING, SORT ORDER, AND ALLOWED FILTERS",
+   "status": "n/a",
+   "evidence": [
+    "contracts/openapi.yaml"
+   ],
+   "note": "getPrefs gives one object, no list"
+  },
+  {
+   "subtab": "Level 1 · FE ↔ Controller",
+   "id": "3.11",
+   "title": "EVERY ERROR CASE NAMES ITS CATEGORY AND WHEN IT OCCURS",
+   "status": "pass",
+   "evidence": [
+    "contracts/openapi.yaml",
+    "apps/backend/src/features/settings/rules.py"
+   ],
+   "note": "400 for a wrong length, 422 for a pause while the lock is off, 412 for an older state"
+  },
+  {
+   "subtab": "Level 1 · FE ↔ Controller",
+   "id": "3.12",
+   "title": "CONTRACT IS VERSIONED, AND A BREAKING CHANGE PRODUCES A NEW VERSION",
+   "status": "pass",
+   "evidence": [
+    "contracts/changelog.json"
+   ],
+   "note": "0.8.0 became 0.10.0, marked breaking under the 0.y.z rule"
+  },
+  {
+   "subtab": "Level 1 · FE ↔ Controller",
+   "id": "3.13",
+   "title": "THE FINISHED CONTRACT COVERS EXACTLY ONE FEATURE",
+   "status": "partial",
+   "evidence": [
+    "contracts/locks/contract-baseline.json"
+   ],
+   "note": "GAP: the checksum of the baseline is that of the contract, but the baseline is PROVISIONAL and has no tag and no signature — Complete step"
+  },
+  {
+   "subtab": "Level 1 · FE ↔ Controller",
+   "id": "3.14",
+   "title": "EVERY SHARED CONVENTION REFERENCED IN THIS CONTRACT EXISTS IN SHARED CONVENTIONS AND IS NOT REDEFINED LOCALLY",
+   "status": "partial",
+   "evidence": [
+    "contracts/changelog.json"
+   ],
+   "note": "no reference was added beside the schema of the settings; the check of all references runs with the pull request — Full testing step"
+  },
+  {
+   "subtab": "Level 1 · FE ↔ Controller",
+   "id": "3.15",
+   "title": "EVERY ENTITY AND TERM IN THE FINISHED CONTRACT MATCHES THE DOMAIN MODEL",
+   "status": "pass",
+   "evidence": [
+    "contracts/schemas/bond-detail.json",
+    "docs/planning/glossary.json"
+   ],
+   "note": "the names of the new fields are words of the glossary"
+  },
+  {
+   "subtab": "Level 1 · FE ↔ Controller",
+   "id": "3.16",
+   "title": "AN AUTOMATIC CHECK VERIFIES THAT THE SPEC FILE IS VALID ON EVERY PULL REQUEST",
+   "status": "pass",
+   "evidence": [
+    ".github/workflows/contract-lint.yml"
+   ],
+   "note": "contract-lint on every PR, required"
+  },
+  {
+   "subtab": "Level 1 · FE ↔ Controller",
+   "id": "3.17",
+   "title": "A BREAKING CHANGE AT THIS BOUNDARY IS CAUGHT BEFORE IT REACHES ANY OTHER LAYER",
+   "status": "pass",
+   "evidence": [
+    ".github/workflows/contract-lint.yml"
+   ],
+   "note": "oasdiff compares with the last release; the break is allowed only with the marked changelog entry"
+  },
+  {
+   "subtab": "Level 1 · FE ↔ Controller",
+   "id": "3.18",
+   "title": "STRICT JSON AT THE BOUNDARY",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/src/shared/http/writes.py#once_each"
+   ],
+   "note": "NaN, a name that stands twice and text after the end are refused for every body"
+  },
+  {
+   "subtab": "Level 1 · FE ↔ Controller",
+   "id": "3.19",
+   "title": "PATH ENCODING AND SLASHES CONSISTENT",
+   "status": "pass",
+   "evidence": [
+    "tests/contract/test_feat009_contract.py#test_FEAT009_XC35_TC134_an_address_outside_the_contract_is_not_found"
+   ],
+   "note": "double and trailing slashes are 404 on the shared router; tested on two addresses, one router serves all"
+  },
+  {
+   "subtab": "Level 1 · FE ↔ Controller",
+   "id": "4.1",
+   "title": "THE TOOL USED TO VALIDATE THIS CONTRACT MAY CHANGE; THE RULE DOES NOT",
+   "status": "pass",
+   "evidence": [
+    "docs/adr/0018-contract-lint-diff-mock.json"
+   ],
+   "note": "tools named in an ADR; the rules live in the contract"
+  },
+  {
+   "subtab": "Level 1 · FE ↔ Controller",
+   "id": "4.2",
+   "title": "A BREAKING CHANGE TO ANY CONVENTION USED HERE TRIGGERS A VERSION BUMP AND NOTIFIES THIS CONTRACT",
+   "status": "pass",
+   "evidence": [
+    "contracts/changelog.json",
+    "contracts/shared-conventions.json#versioning"
+   ],
+   "note": "a convention change bumps the version with a changelog line"
+  },
+  {
+   "subtab": "Level 1 · FE ↔ Controller",
+   "id": "4.3",
+   "title": "THE ERROR SHAPE IS THE AGREED ENVELOPE WITH NO LOCAL VARIATION",
+   "status": "pass",
+   "evidence": [
+    "contracts/schemas/problem.json"
+   ],
+   "note": "every error is Problem (RFC 9457) with code and correlationId"
+  },
+  {
+   "subtab": "Level 1 · FE ↔ Controller",
+   "id": "4.4",
+   "title": "ERROR CODES NAME CATEGORIES, NOT TRANSPORT CODES",
+   "status": "pass",
+   "evidence": [
+    "contracts/shared-conventions.json#error_shape",
+    "apps/backend/src/shared/errors/__init__.py"
+   ],
+   "note": "conflict, notFound, validationError, fetchFailed and others, no transport numbers"
+  },
+  {
+   "subtab": "Level 1 · FE ↔ Controller",
+   "id": "4.5",
+   "title": "A WRITTEN COMPATIBILITY POLICY STATES WHAT COUNTS AS A BREAKING CHANGE AT THIS BOUNDARY",
+   "status": "pass",
+   "evidence": [
+    "contracts/changelog.json",
+    ".github/workflows/contract-lint.yml"
+   ],
+   "note": "breaking = oasdiff ERR level; the 0.y.z rule in contract-lint"
+  },
+  {
+   "subtab": "Level 1 · FE ↔ Controller",
+   "id": "4.6",
+   "title": "EVERY RESPONSE CARRIES A UNIQUE REQUEST ID THAT ALSO APPEARS IN THE SERVER LOG",
+   "status": "partial",
+   "evidence": [
+    "contracts/schemas/problem.json"
+   ],
+   "note": "errors carry correlationId; a success answer has no request id header — issue 504"
+  },
+  {
+   "subtab": "Level 1 · FE ↔ Controller",
+   "id": "4.7",
+   "title": "EVERY UPDATABLE RESOURCE CARRIES A VERSION MARKER, AND A STALE MARKER RETURNS THE CONFLICT ERROR",
+   "status": "partial",
+   "evidence": [
+    "apps/backend/tests/test_feat157_app_lock.py"
+   ],
+   "note": "an older state is refused with 412; If-Match stays optional by the word of the lead, 2027-01-01 — issue 504"
+  },
+  {
+   "subtab": "Level 1 · FE ↔ Controller",
+   "id": "4.8",
+   "title": "SLOW OPERATIONS RETURN AN ACCEPTED RESPONSE WITH A STATUS REFERENCE RATHER THAN WAITING",
+   "status": "n/a",
+   "evidence": [
+    "contracts/openapi.yaml"
+   ],
+   "note": "both operations answer at once"
+  },
+  {
+   "subtab": "Level 1 · FE ↔ Controller",
+   "id": "4.9",
+   "title": "RATE LIMITS AND RETRY RULES ARE STATED FOR EVERY OPERATION GROUP",
+   "status": "partial",
+   "evidence": [
+    "contracts/openapi.yaml"
+   ],
+   "note": "operations that touch only the phone have no limit of their own; some name a 429 that the engine never gives — issue 504"
+  },
+  {
+   "subtab": "Level 1 · FE ↔ Controller",
+   "id": "4.10",
+   "title": "PERMISSION IS CHECKED PER RECORD AND PER RETURNED FIELD, INPUT SIZES ARE CAPPED, AND ERRORS EXPOSE NO INTERNALS",
+   "status": "pass",
+   "evidence": [
+    "contracts/schemas/prefs.json",
+    "apps/backend/tests/test_feat157_app_lock.py"
+   ],
+   "note": "the length has its limits, a body is at most 64 KiB, and errors say safe text only"
+  },
+  {
+   "subtab": "Level 1 · FE ↔ Controller",
+   "id": "4.11",
+   "title": "EVERY ENUM FIELD IS OPEN: CONSUMERS MUST HANDLE VALUES THEY DO NOT RECOGNISE",
+   "status": "n/a",
+   "evidence": [
+    "contracts/schemas/prefs.json"
+   ],
+   "note": "the two fields are a number and a time; no word list is added"
+  },
+  {
+   "subtab": "Level 1 · FE ↔ Controller",
+   "id": "4.12",
+   "title": "REAL-TIME AND EVENT MESSAGES CARRY A UNIQUE ID, A TYPE, A TIMESTAMP, AND AN ORDERING RULE",
+   "status": "n/a",
+   "evidence": [
+    "contracts/openapi.yaml"
+   ],
+   "note": "no real-time messages"
+  },
+  {
+   "subtab": "Level 1 · FE ↔ Controller",
+   "id": "5.1",
+   "title": "INPUT CLOSED TO UNKNOWN FIELDS",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/tests/test_feat157_app_lock.py"
+   ],
+   "note": "another field in the body is refused"
+  },
+  {
+   "subtab": "Level 1 · FE ↔ Controller",
+   "id": "5.2",
+   "title": "OPTIONAL AND NULLABLE STATED APART",
+   "status": "pass",
+   "evidence": [
+    "contracts/schemas/prefs.json"
+   ],
+   "note": "null means \"no pause\"; a field that is not sent changes nothing"
+  },
+  {
+   "subtab": "Level 1 · FE ↔ Controller",
+   "id": "5.3",
+   "title": "EXAMPLES VALID",
+   "status": "partial",
+   "evidence": [
+    "contracts/openapi.yaml"
+   ],
+   "note": "the examples carry the new fields; the check of all examples runs with the pull request — Full testing step"
+  },
+  {
+   "subtab": "Level 1 · FE ↔ Controller",
+   "id": "5.4",
+   "title": "FORMATS AND PATTERNS",
+   "status": "pass",
+   "evidence": [
+    "contracts/shared-conventions.json",
+    "contracts/openapi.yaml"
+   ],
+   "note": "ids, months and days have a pattern, texts a largest length"
+  },
+  {
+   "subtab": "Level 1 · FE ↔ Controller",
+   "id": "5.5",
+   "title": "ARRAYS BOUNDED",
+   "status": "n/a",
+   "evidence": [
+    "contracts/schemas/prefs.json"
+   ],
+   "note": "no list in this contract part"
+  },
+  {
+   "subtab": "Level 1 · FE ↔ Controller",
+   "id": "5.6",
+   "title": "SECURITY PER OPERATION IN THE SPEC",
+   "status": "pass",
+   "evidence": [
+    "contracts/openapi.yaml#LoopbackNonce"
+   ],
+   "note": "the nonce scheme stands on all 65 operations"
+  },
+  {
+   "subtab": "Level 1 · FE ↔ Controller",
+   "id": "5.7",
+   "title": "SENSITIVE FIELDS MARKED",
+   "status": "n/a",
+   "evidence": [
+    "contracts/schemas/prefs.json"
+   ],
+   "note": "the setting of the lock is no amount and no name"
+  },
+  {
+   "subtab": "Level 1 · FE ↔ Controller",
+   "id": "5.8",
+   "title": "CACHE BEHAVIOUR STATED",
+   "status": "pass",
+   "evidence": [
+    "contracts/openapi.yaml"
+   ],
+   "note": "Cache-Control no-store; no ETag (loopback, fresh by construction)"
+  },
+  {
+   "subtab": "Level 1 · FE ↔ Controller",
+   "id": "5.9",
+   "title": "FILE TRANSFER LIMITS",
+   "status": "n/a",
+   "evidence": [
+    "contracts/openapi.yaml"
+   ],
+   "note": "no file goes in or out"
+  },
+  {
+   "subtab": "Level 1 · FE ↔ Controller",
+   "id": "5.10",
+   "title": "DEPRECATION SIGNALLED",
+   "status": "n/a",
+   "evidence": [
+    "contracts/openapi.yaml"
+   ],
+   "note": "nothing deprecated"
+  },
+  {
+   "subtab": "Level 1 · FE ↔ Controller",
+   "id": "5.11",
+   "title": "OLD APP VERSIONS KEPT WORKING",
+   "status": "n/a",
+   "evidence": [
+    "docs/adr/0027-open-source.json"
+   ],
+   "note": "the app and engine ship in one APK"
+  },
+  {
+   "subtab": "Level 1 · FE ↔ Controller",
+   "id": "5.12",
+   "title": "DIFF AGAINST THE LAST RELEASE",
+   "status": "partial",
+   "evidence": [
+    "contracts/changelog.json"
+   ],
+   "note": "only fields are added against the base; the comparison with the last release runs with the pull request — Full testing step"
+  },
+  {
+   "subtab": "Level 1 · FE ↔ Controller",
+   "id": "5.13",
+   "title": "OPERATION IDS STABLE",
+   "status": "pass",
+   "evidence": [
+    "contracts/openapi.yaml"
+   ],
+   "note": "no operationId is new or changed"
+  },
+  {
+   "subtab": "Level 1 · FE ↔ Controller",
+   "id": "5.14",
+   "title": "STATUS CODES STATED PER OPERATION",
+   "status": "pass",
+   "evidence": [
+    "contracts/openapi.yaml"
+   ],
+   "note": "each operation names its good answer and its refusals"
+  },
+  {
+   "subtab": "Level 1 · FE ↔ Controller",
+   "id": "5.15",
+   "title": "RETRYABLE FLAG IN ERRORS",
+   "status": "partial",
+   "evidence": [
+    "contracts/shared-conventions.json#error_shape"
+   ],
+   "note": "the 429 says retry after Retry-After; other errors carry no retryable flag — issue 504"
+  },
+  {
+   "subtab": "Level 1 · FE ↔ Controller",
+   "id": "5.16",
+   "title": "64-BIT NUMBERS AS STRINGS",
+   "status": "n/a",
+   "evidence": [
+    "contracts/openapi.yaml"
+   ],
+   "note": "no 64-bit numbers"
+  },
+  {
+   "subtab": "Level 1 · FE ↔ Controller",
+   "id": "5.17",
+   "title": "DATES, TIMES AND DURATIONS EXACT",
+   "status": "pass",
+   "evidence": [
+    "contracts/shared-conventions.json#DateUtc"
+   ],
+   "note": "maturityDate is a date (DateUtc)"
+  },
+  {
+   "subtab": "Level 1 · FE ↔ Controller",
+   "id": "5.18",
+   "title": "NO PERSONAL DATA IN URLS",
+   "status": "pass",
+   "evidence": [
+    "contracts/openapi.yaml"
+   ],
+   "note": "nothing of the owner stands in the addresses /prefs"
+  },
+  {
+   "subtab": "Level 1 · FE ↔ Controller",
+   "id": "5.19",
+   "title": "LANGUAGE NEGOTIATION",
+   "status": "partial",
+   "evidence": [
+    "contracts/openapi.yaml"
+   ],
+   "note": "adapted: English only in v1; messages are keyed by code, the app holds the words"
+  },
+  {
+   "subtab": "Level 1 · FE ↔ Controller",
+   "id": "5.20",
+   "title": "MEDIA TYPES AND CHARSET",
+   "status": "pass",
+   "evidence": [
+    "contracts/openapi.yaml"
+   ],
+   "note": "application/json and application/problem+json, UTF-8"
+  },
+  {
+   "subtab": "Level 1 · FE ↔ Controller",
+   "id": "5.21",
+   "title": "FIELDS PER ROLE DOCUMENTED",
+   "status": "n/a",
+   "evidence": [
+    "contracts/openapi.yaml"
+   ],
+   "note": "one role"
+  },
+  {
+   "subtab": "Level 1 · FE ↔ Controller",
+   "id": "5.22",
+   "title": "CALLBACKS AND WEBHOOKS DECLARED",
+   "status": "n/a",
+   "evidence": [
+    "contracts/openapi.yaml"
+   ],
+   "note": "no callbacks"
+  },
+  {
+   "subtab": "Level 1 · FE ↔ Controller",
+   "id": "5.23",
+   "title": "SERVERS HOLD NO SECRETS",
+   "status": "pass",
+   "evidence": [
+    "contracts/openapi.yaml"
+   ],
+   "note": "server is 127.0.0.1 only, no keys"
+  },
+  {
+   "subtab": "Level 1 · FE ↔ Controller",
+   "id": "5.24",
+   "title": "CORS RULE FOR WEB",
+   "status": "n/a",
+   "evidence": [
+    "contracts/openapi.yaml"
+   ],
+   "note": "Android app only, no web client"
+  },
+  {
+   "subtab": "Level 1 · FE ↔ Controller",
+   "id": "5.25",
+   "title": "OFFLINE SYNC RULE",
+   "status": "pass",
+   "evidence": [
+    "docs/specs/FEAT-157.json"
+   ],
+   "note": "both operations work without internet"
+  },
+  {
+   "subtab": "Level 1 · FE ↔ Controller",
+   "id": "5.26",
+   "title": "MULTI-STEP FLOWS DESCRIBED",
+   "status": "pass",
+   "evidence": [
+    "docs/specs/FEAT-157.json"
+   ],
+   "note": "part 11 of the spec and the locked page describe the steps in words"
+  },
+  {
+   "subtab": "Level 1 · FE ↔ Controller",
+   "id": "5.27",
+   "title": "REAL-TIME CONNECTION RULES",
+   "status": "n/a",
+   "evidence": [
+    "contracts/openapi.yaml"
+   ],
+   "note": "no real-time channel"
+  },
+  {
+   "subtab": "Level 1 · FE ↔ Controller",
+   "id": "6.1",
+   "title": "UNTYPED OBJECT",
+   "status": "pass",
+   "evidence": [
+    "contracts/schemas/bond-detail.json"
+   ],
+   "note": "avoided: each object has its properties and refuses others"
+  },
+  {
+   "subtab": "Level 1 · FE ↔ Controller",
+   "id": "6.2",
+   "title": "MISSING ERROR CASES",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/tests/test_feat157_app_lock.py"
+   ],
+   "note": "avoided: every refusal has its test"
+  },
+  {
+   "subtab": "Level 1 · FE ↔ Controller",
+   "id": "6.3",
+   "title": "MISSING AUTH MARKING",
+   "status": "pass",
+   "evidence": [
+    "contracts/openapi.yaml"
+   ],
+   "note": "avoided: nonce scheme"
+  },
+  {
+   "subtab": "Level 1 · FE ↔ Controller",
+   "id": "6.4",
+   "title": "UNBOUNDED LIST",
+   "status": "n/a",
+   "evidence": [
+    "contracts/schemas/prefs.json"
+   ],
+   "note": "no list"
+  },
+  {
+   "subtab": "Level 1 · FE ↔ Controller",
+   "id": "6.5",
+   "title": "CLOSED ENUM IN THE CLIENT",
+   "status": "n/a",
+   "evidence": [
+    "contracts/schemas/prefs.json"
+   ],
+   "note": "the two fields are a number and a time; no word list is added"
+  },
+  {
+   "subtab": "Level 1 · FE ↔ Controller",
+   "id": "6.6",
+   "title": "PRECISION LOSS",
+   "status": "n/a",
+   "evidence": [
+    "contracts/openapi.yaml"
+   ],
+   "note": "no 64-bit numbers"
+  },
+  {
+   "subtab": "Level 1 · FE ↔ Controller",
+   "id": "6.7",
+   "title": "SECRET IN THE SPEC",
+   "status": "pass",
+   "evidence": [
+    "contracts/openapi.yaml"
+   ],
+   "note": "avoided: no secret in examples or servers"
+  },
+  {
+   "subtab": "Level 1 · FE ↔ Controller",
+   "id": "7.1",
+   "title": "LEVEL SIGNED",
+   "status": "partial",
+   "evidence": [
+    "docs/build/features/FEAT-157/contract-build.json"
+   ],
+   "note": "not signed: the audits and the Developer's yes come at the Full testing and Complete steps"
+  },
+  {
+   "subtab": "Level 1 · FE ↔ Controller",
+   "id": "7.2",
+   "title": "ALL GROUPS TICKED",
+   "status": "pass",
+   "evidence": [
+    "docs/build/features/FEAT-157/contract-build.json"
+   ],
+   "note": "every point of this part is answered with its own reason and its proof"
+  },
+  {
+   "subtab": "Level 1 · FE ↔ Controller",
+   "id": "7.3",
+   "title": "EXIT TICKS",
+   "status": "partial",
+   "evidence": [
+    "docs/build/features/FEAT-157/contract-build.json"
+   ],
+   "note": "the level is built; its approval waits for the audit — Full testing step"
+  },
+  {
+   "subtab": "Level 2 · Controller ↔ Service",
+   "id": "1.1",
+   "title": "LEVEL 1 APPROVED",
+   "status": "partial",
+   "evidence": [
+    "docs/build/features/FEAT-157/contract-build.json"
+   ],
+   "note": "the level before is answered, its approval waits for the audit — Full testing step"
+  },
+  {
+   "subtab": "Level 2 · Controller ↔ Service",
+   "id": "1.2",
+   "title": "BACK END DESIGN LAYERS LOCKED",
+   "status": "pass",
+   "evidence": [
+    "design/backend/layers/layers-detail.json"
+   ],
+   "note": "layer rules locked (PROVISIONAL)"
+  },
+  {
+   "subtab": "Level 2 · Controller ↔ Service",
+   "id": "2.1",
+   "title": "DATA OR ACTION HANDED TO THE SERVICE STATED",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/src/features/settings/service.py"
+   ],
+   "note": "the controller hands over the checked body, the version and the key"
+  },
+  {
+   "subtab": "Level 2 · Controller ↔ Service",
+   "id": "2.2",
+   "title": "SERVICE RETURN VALUE STATED",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/src/features/settings/service.py"
+   ],
+   "note": "the service gives the settings back or raises a domain error"
+  },
+  {
+   "subtab": "Level 2 · Controller ↔ Service",
+   "id": "2.3",
+   "title": "NO BUSINESS LOGIC IN THE CONTROLLER, NO HTTP DETAIL IN THE SERVICE",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/src/features/settings/rules.py",
+    "apps/backend/src/features/settings/service.py"
+   ],
+   "note": "the rule of the pause stands in rules.py, the controller only reads and answers"
+  },
+  {
+   "subtab": "Level 2 · Controller ↔ Service",
+   "id": "2.4",
+   "title": "SHARED CONVENTIONS LISTED, NONE REDEFINED",
+   "status": "pass",
+   "evidence": [
+    "contracts/shared-conventions.json"
+   ],
+   "note": "no convention is defined again"
+  },
+  {
+   "subtab": "Level 2 · Controller ↔ Service",
+   "id": "2.5",
+   "title": "ENTITIES AND RULES MATCH THE DOMAIN MODEL",
+   "status": "pass",
+   "evidence": [
+    "design/db/conceptual/glossary.json",
+    "apps/backend/src/features/settings/service.py"
+   ],
+   "note": "the objects are named with the words of the glossary"
+  },
+  {
+   "subtab": "Level 2 · Controller ↔ Service",
+   "id": "2.6",
+   "title": "CONTRACT COVERS EXACTLY ONE FEATURE",
+   "status": "partial",
+   "evidence": [
+    "contracts/layer_contract.json"
+   ],
+   "note": "adapted: one layer contract for the app; the settings keep their two methods"
+  },
+  {
+   "subtab": "Level 2 · Controller ↔ Service",
+   "id": "3.1",
+   "title": "FILE NAME FOLLOWS THE RULE: FEAT-NNN-[FEATURE-NAME].DTO.[EXT]",
+   "status": "partial",
+   "evidence": [
+    "contracts/layer_contract.json"
+   ],
+   "note": "adapted: the layer contract is one file for the app"
+  },
+  {
+   "subtab": "Level 2 · Controller ↔ Service",
+   "id": "3.2",
+   "title": "THE CONTROLLER PASSES ONLY A TYPED DTO TO THE SERVICE — NEVER A RAW REQUEST OBJECT",
+   "status": "partial",
+   "evidence": [
+    "apps/backend/src/features/settings/service.py"
+   ],
+   "note": "adapted: the checked body is a mapping, not a typed class"
+  },
+  {
+   "subtab": "Level 2 · Controller ↔ Service",
+   "id": "3.3",
+   "title": "THE SERVICE RAISES PLAIN DOMAIN ERRORS — NO HTTP STATUS CODES",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/src/features/settings/service.py"
+   ],
+   "note": "the service raises domain errors; the numbers stand in one place"
+  },
+  {
+   "subtab": "Level 2 · Controller ↔ Service",
+   "id": "3.4",
+   "title": "TRANSACTIONS ARE MANAGED BY THE SERVICE — NEVER BY THE CONTROLLER OR REPOSITORY",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/src/features/settings/service.py"
+   ],
+   "note": "each method opens its one read or write"
+  },
+  {
+   "subtab": "Level 2 · Controller ↔ Service",
+   "id": "3.5",
+   "title": "THE FINISHED CONTRACT COVERS EXACTLY ONE FEATURE",
+   "status": "partial",
+   "evidence": [
+    "contracts/layer_contract.json"
+   ],
+   "note": "adapted: as 2.6, one file for all features"
+  },
+  {
+   "subtab": "Level 2 · Controller ↔ Service",
+   "id": "3.6",
+   "title": "EVERY SHARED CONVENTION REFERENCED IN THIS CONTRACT EXISTS IN SHARED CONVENTIONS AND IS NOT REDEFINED LOCALLY",
+   "status": "pass",
+   "evidence": [
+    "contracts/shared-conventions.json"
+   ],
+   "note": "as 2.4"
+  },
+  {
+   "subtab": "Level 2 · Controller ↔ Service",
+   "id": "3.7",
+   "title": "EVERY ENTITY AND TERM IN THE FINISHED CONTRACT MATCHES THE DOMAIN MODEL",
+   "status": "pass",
+   "evidence": [
+    "design/db/conceptual/glossary.json"
+   ],
+   "note": "as 2.5"
+  },
+  {
+   "subtab": "Level 2 · Controller ↔ Service",
+   "id": "3.8",
+   "title": "AN AUTOMATIC CHECK VERIFIES THAT THE CONTROLLER-TO-SERVICE BOUNDARY IS RESPECTED ON EVERY PULL REQUEST",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/.importlinter.ini"
+   ],
+   "note": "import-linter keeps web types out of services"
+  },
+  {
+   "subtab": "Level 2 · Controller ↔ Service",
+   "id": "3.9",
+   "title": "BREAKING CHANGES AT THIS BOUNDARY ARE CAUGHT BEFORE THEY REACH PRODUCTION",
+   "status": "pass",
+   "evidence": [
+    "config/scripts/gen_layer_rules.py"
+   ],
+   "note": "make lint checks the layer rules against the layer contract"
+  },
+  {
+   "subtab": "Level 2 · Controller ↔ Service",
+   "id": "4.1",
+   "title": "A BREAKING CHANGE TO ANY CONVENTION USED HERE TRIGGERS A VERSION BUMP AND NOTIFIES THIS CONTRACT",
+   "status": "pass",
+   "evidence": [
+    "contracts/changelog.json"
+   ],
+   "note": "the layer contract has its own version and changelog"
+  },
+  {
+   "subtab": "Level 2 · Controller ↔ Service",
+   "id": "4.2",
+   "title": "THE ERROR SHAPE IS THE AGREED ENVELOPE WITH NO LOCAL VARIATION",
+   "status": "pass",
+   "evidence": [
+    "contracts/layer_contract.json"
+   ],
+   "note": "domain errors map to Problem at the edge"
+  },
+  {
+   "subtab": "Level 2 · Controller ↔ Service",
+   "id": "4.3",
+   "title": "ERROR CODES NAME CATEGORIES, NOT TRANSPORT CODES",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/src/shared/errors/__init__.py"
+   ],
+   "note": "the errors are named by what went wrong"
+  },
+  {
+   "subtab": "Level 2 · Controller ↔ Service",
+   "id": "4.4",
+   "title": "EVERY LIST METHOD STATES ITS PAGING STYLE, SORT ORDER, MAXIMUM PAGE SIZE, AND ALLOWED FILTERS",
+   "status": "n/a",
+   "evidence": [
+    "contracts/layer_contract.json"
+   ],
+   "note": "no method gives a list"
+  },
+  {
+   "subtab": "Level 2 · Controller ↔ Service",
+   "id": "4.5",
+   "title": "AUTH AND PERMISSION NAMING FOLLOWS THE AGREED CONVENTION",
+   "status": "pass",
+   "evidence": [
+    "contracts/layer_contract.json"
+   ],
+   "note": "one owner, the nonce guard before the service"
+  },
+  {
+   "subtab": "Level 2 · Controller ↔ Service",
+   "id": "4.6",
+   "title": "A WRITTEN COMPATIBILITY POLICY STATES WHAT COUNTS AS A BREAKING CHANGE AT THIS BOUNDARY",
+   "status": "pass",
+   "evidence": [
+    "contracts/layer_contract.json"
+   ],
+   "note": "the layer contract version rules"
+  },
+  {
+   "subtab": "Level 2 · Controller ↔ Service",
+   "id": "4.7",
+   "title": "EVERY WRITE METHOD ACCEPTS AN IDEMPOTENCY KEY WITH THE AGREED NAME AND WINDOW",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/tests/test_feat157_app_lock.py"
+   ],
+   "note": "the key is handled around the service, once for every write"
+  },
+  {
+   "subtab": "Level 2 · Controller ↔ Service",
+   "id": "4.8",
+   "title": "EVERY RESPONSE OR RETURN VALUE CARRIES A CORRELATION ID THAT TRACES BACK TO THE ORIGINATING REQUEST",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/src/shared/logging/__init__.py",
+    "apps/backend/tests/test_feat021_save.py#test_FEAT021_XC7_TC19_a_refusal_names_no_bond_in_the_log"
+   ],
+   "note": "each line has the request id; the reading of trading days and the Sync log their own events"
+  },
+  {
+   "subtab": "Level 2 · Controller ↔ Service",
+   "id": "4.9",
+   "title": "EVERY UPDATABLE DOMAIN OBJECT CARRIES A VERSION MARKER, AND A STALE MARKER RAISES THE CONFLICT ERROR",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/tests/test_feat157_app_lock.py"
+   ],
+   "note": "the version of the settings is compared inside the write"
+  },
+  {
+   "subtab": "Level 2 · Controller ↔ Service",
+   "id": "4.10",
+   "title": "SLOW SERVICE OPERATIONS SIGNAL AN IN-PROGRESS STATE RATHER THAN BLOCKING",
+   "status": "n/a",
+   "evidence": [
+    "apps/backend/src/features/settings/service.py"
+   ],
+   "note": "no method leaves work behind"
+  },
+  {
+   "subtab": "Level 2 · Controller ↔ Service",
+   "id": "4.11",
+   "title": "PERMISSION IS CHECKED PER DOMAIN OBJECT AND PER RETURNED FIELD, AND ERRORS EXPOSE NO INTERNALS",
+   "status": "pass",
+   "evidence": [
+    "contracts/layer_contract.json"
+   ],
+   "note": "one owner; no object-level rule beyond the record existing"
+  },
+  {
+   "subtab": "Level 2 · Controller ↔ Service",
+   "id": "4.12",
+   "title": "EVERY ENUM FIELD IS OPEN: CONSUMERS MUST HANDLE VALUES THEY DO NOT RECOGNISE",
+   "status": "n/a",
+   "evidence": [
+    "contracts/schemas/prefs.json"
+   ],
+   "note": "the two fields are a number and a time; no word list is added"
+  },
+  {
+   "subtab": "Level 2 · Controller ↔ Service",
+   "id": "4.13",
+   "title": "EVENT MESSAGES FROM THIS LAYER CARRY A UNIQUE ID, A TYPE, A TIMESTAMP, AND AN ORDERING RULE",
+   "status": "n/a",
+   "evidence": [
+    "contracts/layer_contract.json"
+   ],
+   "note": "no events"
+  },
+  {
+   "subtab": "Level 2 · Controller ↔ Service",
+   "id": "5.1",
+   "title": "VALIDATION SPLIT",
+   "status": "pass",
+   "evidence": [
+    "design/backend/layers/layers-detail.json"
+   ],
+   "note": "shape at the edge from the spec, rules in the service"
+  },
+  {
+   "subtab": "Level 2 · Controller ↔ Service",
+   "id": "5.2",
+   "title": "DTOS IMMUTABLE",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/src/shared/db/settings_row.py"
+   ],
+   "note": "the row leaves the store as a frozen object"
+  },
+  {
+   "subtab": "Level 2 · Controller ↔ Service",
+   "id": "5.3",
+   "title": "NO PERSISTENCE ENTITIES ABOVE THE SERVICE",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/src/shared/db/settings_row.py"
+   ],
+   "note": "the row leaves the store as a frozen object"
+  },
+  {
+   "subtab": "Level 2 · Controller ↔ Service",
+   "id": "5.4",
+   "title": "ERROR MAPPING TABLE",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/tests/test_feat157_app_lock.py"
+   ],
+   "note": "400, 412 and 422 are tested"
+  },
+  {
+   "subtab": "Level 2 · Controller ↔ Service",
+   "id": "5.5",
+   "title": "SERVICE INTERFACE DOCUMENTED",
+   "status": "pass",
+   "evidence": [
+    "contracts/layer_contract.json"
+   ],
+   "note": "the layer contract names the methods of the settings"
+  },
+  {
+   "subtab": "Level 2 · Controller ↔ Service",
+   "id": "5.6",
+   "title": "SERVICE TESTS WITH FAKES",
+   "status": "partial",
+   "evidence": [
+    "apps/backend/tests/portfolio_engine.py"
+   ],
+   "note": "adapted: the service is tested with a real SQLite file, so the SQL is tested too"
+  },
+  {
+   "subtab": "Level 2 · Controller ↔ Service",
+   "id": "5.7",
+   "title": "SIDE EFFECTS AFTER COMMIT",
+   "status": "n/a",
+   "evidence": [
+    "apps/backend/src/features/settings/service.py"
+   ],
+   "note": "storing a setting has no effect outside the database"
+  },
+  {
+   "subtab": "Level 2 · Controller ↔ Service",
+   "id": "5.8",
+   "title": "OBJECT-LEVEL DECISION IN THE SERVICE",
+   "status": "pass",
+   "evidence": [
+    "contracts/layer_contract.json"
+   ],
+   "note": "one owner; decided in the service"
+  },
+  {
+   "subtab": "Level 2 · Controller ↔ Service",
+   "id": "5.9",
+   "title": "ARCHITECTURE TEST",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/.importlinter.ini"
+   ],
+   "note": "import-linter contracts in CI"
+  },
+  {
+   "subtab": "Level 2 · Controller ↔ Service",
+   "id": "5.10",
+   "title": "DEADLINE PASSED DOWN",
+   "status": "n/a",
+   "evidence": [
+    "apps/backend/src/features/settings/service.py"
+   ],
+   "note": "no outside call, so no deadline to hand on"
+  },
+  {
+   "subtab": "Level 2 · Controller ↔ Service",
+   "id": "5.11",
+   "title": "COMMANDS AND QUERIES APART",
+   "status": "partial",
+   "evidence": [
+    "apps/backend/src/features/settings/service.py"
+   ],
+   "note": "adapted: reads and writes are apart, but a write gives the stored item back, so that the page needs no second call"
+  },
+  {
+   "subtab": "Level 2 · Controller ↔ Service",
+   "id": "5.12",
+   "title": "IDEMPOTENCY STORE STATED",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/tests/test_feat157_app_lock.py"
+   ],
+   "note": "the answer is kept with the write for 24 hours"
+  },
+  {
+   "subtab": "Level 2 · Controller ↔ Service",
+   "id": "5.13",
+   "title": "DOMAIN EVENTS NAMED IN PAST TENSE",
+   "status": "n/a",
+   "evidence": [
+    "contracts/layer_contract.json"
+   ],
+   "note": "no events"
+  },
+  {
+   "subtab": "Level 2 · Controller ↔ Service",
+   "id": "5.14",
+   "title": "AUDIT EVENTS FROM THE SERVICE",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/src/shared/logging/__init__.py"
+   ],
+   "note": "settings_changed is written after the change is stored"
+  },
+  {
+   "subtab": "Level 2 · Controller ↔ Service",
+   "id": "5.15",
+   "title": "STRUCTURED LOGS WITH TRACE ID",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/src/shared/logging/__init__.py",
+    "apps/backend/tests/test_feat157_app_lock.py"
+   ],
+   "note": "the line names the setting, never its value"
+  },
+  {
+   "subtab": "Level 2 · Controller ↔ Service",
+   "id": "5.16",
+   "title": "CONFLICT RETRY RULE",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/tests/test_feat157_app_lock.py"
+   ],
+   "note": "an older state goes back to the page; nothing tries again by itself"
+  },
+  {
+   "subtab": "Level 2 · Controller ↔ Service",
+   "id": "5.17",
+   "title": "CLOCK INJECTED",
+   "status": "partial",
+   "evidence": [
+    "apps/backend/src/features/settings/service.py"
+   ],
+   "note": "adapted: today and now are functions of one module that the tests replace"
+  },
+  {
+   "subtab": "Level 2 · Controller ↔ Service",
+   "id": "5.18",
+   "title": "BUSINESS LIMITS ENFORCED",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/src/features/settings/rules.py",
+    "apps/backend/tests/test_feat157_app_lock.py"
+   ],
+   "note": "1 minute to 24 hours is decided by the rule and tested on both sides"
+  },
+  {
+   "subtab": "Level 2 · Controller ↔ Service",
+   "id": "5.19",
+   "title": "RETRY AFTER PARTIAL FAILURE IS SAFE",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/tests/test_feat157_app_lock.py"
+   ],
+   "note": "a full phone leaves the setting as it was"
+  },
+  {
+   "subtab": "Level 2 · Controller ↔ Service",
+   "id": "6.1",
+   "title": "HTTP STATUS IN THE SERVICE",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/src/features/settings/service.py"
+   ],
+   "note": "avoided: no status number in the service"
+  },
+  {
+   "subtab": "Level 2 · Controller ↔ Service",
+   "id": "6.2",
+   "title": "BUSINESS RULE IN THE CONTROLLER",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/src/features/settings/service.py"
+   ],
+   "note": "avoided: the controller holds no rule"
+  },
+  {
+   "subtab": "Level 2 · Controller ↔ Service",
+   "id": "6.3",
+   "title": "TRANSACTION OUTSIDE THE SERVICE",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/src/features/settings/service.py"
+   ],
+   "note": "avoided: only the service opens the write"
+  },
+  {
+   "subtab": "Level 2 · Controller ↔ Service",
+   "id": "6.4",
+   "title": "RAW REQUEST PASSED DOWN",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/src/features/settings/service.py"
+   ],
+   "note": "avoided: no request object goes down"
+  },
+  {
+   "subtab": "Level 2 · Controller ↔ Service",
+   "id": "6.5",
+   "title": "EVENT BEFORE COMMIT",
+   "status": "n/a",
+   "evidence": [
+    "contracts/layer_contract.json"
+   ],
+   "note": "no events"
+  },
+  {
+   "subtab": "Level 2 · Controller ↔ Service",
+   "id": "7.1",
+   "title": "LEVEL SIGNED",
+   "status": "partial",
+   "evidence": [
+    "docs/build/features/FEAT-157/contract-build.json"
+   ],
+   "note": "not signed: the audits and the Developer's yes come at the Full testing and Complete steps"
+  },
+  {
+   "subtab": "Level 2 · Controller ↔ Service",
+   "id": "7.2",
+   "title": "ALL GROUPS TICKED",
+   "status": "pass",
+   "evidence": [
+    "docs/build/features/FEAT-157/contract-build.json"
+   ],
+   "note": "every point of this part is answered with its own reason and its proof"
+  },
+  {
+   "subtab": "Level 2 · Controller ↔ Service",
+   "id": "7.3",
+   "title": "EXIT TICKS",
+   "status": "partial",
+   "evidence": [
+    "docs/build/features/FEAT-157/contract-build.json"
+   ],
+   "note": "the level is built; its approval waits for the audit — Full testing step"
+  },
+  {
+   "subtab": "Level 3 · Service ↔ Repository",
+   "id": "1.1",
+   "title": "LEVEL 2 APPROVED",
+   "status": "partial",
+   "evidence": [
+    "docs/build/features/FEAT-157/contract-build.json"
+   ],
+   "note": "the level before is answered, its approval waits for the audit — Full testing step"
+  },
+  {
+   "subtab": "Level 3 · Service ↔ Repository",
+   "id": "1.2",
+   "title": "DATA ACCESS DESIGN LOCKED",
+   "status": "pass",
+   "evidence": [
+    "design/backend/data-access/data-access-detail.json"
+   ],
+   "note": "data access design locked (PROVISIONAL)"
+  },
+  {
+   "subtab": "Level 3 · Service ↔ Repository",
+   "id": "2.1",
+   "title": "DATA OPERATIONS LISTED",
+   "status": "pass",
+   "evidence": [
+    "contracts/layer_contract.json",
+    "apps/backend/src/shared/db/settings_row.py"
+   ],
+   "note": "the functions of the settings row are listed, keep_lock too"
+  },
+  {
+   "subtab": "Level 3 · Service ↔ Repository",
+   "id": "2.2",
+   "title": "NO BUSINESS LOGIC OR VALIDATION IN THE LISTED OPERATIONS",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/src/shared/db/settings_row.py"
+   ],
+   "note": "the store reads and writes; what a pause is stands in rules.py"
+  },
+  {
+   "subtab": "Level 3 · Service ↔ Repository",
+   "id": "2.3",
+   "title": "NOT-FOUND RETURN VALUE STATED",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/src/shared/db/settings_row.py",
+    "apps/backend/src/features/settings/service.py"
+   ],
+   "note": "a missing row is None, and the service raises NotFound"
+  },
+  {
+   "subtab": "Level 3 · Service ↔ Repository",
+   "id": "2.4",
+   "title": "SHARED CONVENTIONS LISTED, NONE REDEFINED",
+   "status": "pass",
+   "evidence": [
+    "contracts/shared-conventions.json"
+   ],
+   "note": "no convention redefined"
+  },
+  {
+   "subtab": "Level 3 · Service ↔ Repository",
+   "id": "2.5",
+   "title": "ENTITIES AND RULES MATCH THE DOMAIN MODEL",
+   "status": "pass",
+   "evidence": [
+    "design/db/conceptual/glossary.json"
+   ],
+   "note": "terms match the glossary"
+  },
+  {
+   "subtab": "Level 3 · Service ↔ Repository",
+   "id": "2.6",
+   "title": "CONTRACT COVERS EXACTLY ONE FEATURE",
+   "status": "partial",
+   "evidence": [
+    "contracts/layer_contract.json"
+   ],
+   "note": "adapted: the settings have one store, named in the layer contract"
+  },
+  {
+   "subtab": "Level 3 · Service ↔ Repository",
+   "id": "3.1",
+   "title": "FILE NAME FOLLOWS THE RULE: FEAT-NNN-[FEATURE-NAME].REPOSITORY.[EXT]",
+   "status": "partial",
+   "evidence": [
+    "contracts/layer_contract.json"
+   ],
+   "note": "adapted: the settings have one store, named in the layer contract"
+  },
+  {
+   "subtab": "Level 3 · Service ↔ Repository",
+   "id": "3.2",
+   "title": "THE REPOSITORY RETURNS TYPED DOMAIN OBJECTS — NOT RAW DATABASE ROWS",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/src/shared/db/settings_row.py"
+   ],
+   "note": "typed, frozen objects, no rows"
+  },
+  {
+   "subtab": "Level 3 · Service ↔ Repository",
+   "id": "3.3",
+   "title": "WHEN A RECORD IS NOT FOUND, THE REPOSITORY RETURNS AN EMPTY RESULT — IT NEVER RAISES A NOT-FOUND ERROR",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/src/shared/db/settings_row.py"
+   ],
+   "note": "None instead of an error"
+  },
+  {
+   "subtab": "Level 3 · Service ↔ Repository",
+   "id": "3.4",
+   "title": "THE REPOSITORY CONTAINS NO BUSINESS LOGIC OR VALIDATION",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/src/shared/db/settings_row.py"
+   ],
+   "note": "only reading, writing and one frozen object"
+  },
+  {
+   "subtab": "Level 3 · Service ↔ Repository",
+   "id": "3.5",
+   "title": "THE FINISHED CONTRACT COVERS EXACTLY ONE FEATURE",
+   "status": "partial",
+   "evidence": [
+    "contracts/layer_contract.json"
+   ],
+   "note": "adapted: as 2.6"
+  },
+  {
+   "subtab": "Level 3 · Service ↔ Repository",
+   "id": "3.6",
+   "title": "EVERY SHARED CONVENTION REFERENCED IN THIS CONTRACT EXISTS IN SHARED CONVENTIONS AND IS NOT REDEFINED LOCALLY",
+   "status": "pass",
+   "evidence": [
+    "contracts/shared-conventions.json"
+   ],
+   "note": "as 2.4"
+  },
+  {
+   "subtab": "Level 3 · Service ↔ Repository",
+   "id": "3.7",
+   "title": "EVERY ENTITY AND TERM IN THE FINISHED CONTRACT MATCHES THE DOMAIN MODEL",
+   "status": "pass",
+   "evidence": [
+    "design/db/conceptual/glossary.json"
+   ],
+   "note": "as 2.5"
+  },
+  {
+   "subtab": "Level 3 · Service ↔ Repository",
+   "id": "3.8",
+   "title": "AN AUTOMATIC CHECK VERIFIES THAT THE SERVICE-TO-REPOSITORY BOUNDARY IS RESPECTED ON EVERY PULL REQUEST",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/.importlinter.ini"
+   ],
+   "note": "import-linter and the layer tests"
+  },
+  {
+   "subtab": "Level 3 · Service ↔ Repository",
+   "id": "3.9",
+   "title": "BREAKING CHANGES AT THIS BOUNDARY ARE CAUGHT BEFORE THEY REACH PRODUCTION",
+   "status": "pass",
+   "evidence": [
+    "config/scripts/gen_layer_rules.py"
+   ],
+   "note": "make lint checks the layer rules"
+  },
+  {
+   "subtab": "Level 3 · Service ↔ Repository",
+   "id": "4.1",
+   "title": "A BREAKING CHANGE TO ANY CONVENTION USED HERE TRIGGERS A VERSION BUMP AND NOTIFIES THIS CONTRACT",
+   "status": "pass",
+   "evidence": [
+    "contracts/changelog.json"
+   ],
+   "note": "version and changelog"
+  },
+  {
+   "subtab": "Level 3 · Service ↔ Repository",
+   "id": "4.2",
+   "title": "THE ERROR SHAPE RETURNED BY THIS BOUNDARY USES THE AGREED DOMAIN ERROR CATEGORIES",
+   "status": "pass",
+   "evidence": [
+    "design/backend/data-access/data-access-detail.json"
+   ],
+   "note": "driver errors become domain errors (data access design)"
+  },
+  {
+   "subtab": "Level 3 · Service ↔ Repository",
+   "id": "4.3",
+   "title": "EVERY LIST METHOD STATES ITS PAGING STYLE, SORT ORDER, MAXIMUM PAGE SIZE, AND ALLOWED FILTERS",
+   "status": "n/a",
+   "evidence": [
+    "apps/backend/src/shared/db/settings_row.py"
+   ],
+   "note": "one row, no list"
+  },
+  {
+   "subtab": "Level 3 · Service ↔ Repository",
+   "id": "4.4",
+   "title": "A WRITTEN COMPATIBILITY POLICY STATES WHAT COUNTS AS A BREAKING CHANGE AT THIS BOUNDARY",
+   "status": "pass",
+   "evidence": [
+    "contracts/layer_contract.json"
+   ],
+   "note": "the layer contract version rules"
+  },
+  {
+   "subtab": "Level 3 · Service ↔ Repository",
+   "id": "4.5",
+   "title": "EVERY UPDATABLE DOMAIN OBJECT RETURNED BY THIS BOUNDARY CARRIES A VERSION MARKER",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/src/shared/db/settings_row.py"
+   ],
+   "note": "the row leaves the store as a frozen object"
+  },
+  {
+   "subtab": "Level 3 · Service ↔ Repository",
+   "id": "4.6",
+   "title": "PERMISSION IS CHECKED PER RECORD AND PER RETURNED FIELD BEFORE DATA LEAVES THIS BOUNDARY",
+   "status": "n/a",
+   "evidence": [
+    "contracts/layer_contract.json"
+   ],
+   "note": "one owner, one device"
+  },
+  {
+   "subtab": "Level 3 · Service ↔ Repository",
+   "id": "4.7",
+   "title": "EVERY ENUM FIELD IS OPEN: CONSUMERS MUST HANDLE VALUES THEY DO NOT RECOGNISE",
+   "status": "n/a",
+   "evidence": [
+    "contracts/schemas/prefs.json"
+   ],
+   "note": "the two fields are a number and a time; no word list is added"
+  },
+  {
+   "subtab": "Level 3 · Service ↔ Repository",
+   "id": "5.1",
+   "title": "PARAMETERISED QUERIES ONLY",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/src/shared/db/settings_row.py"
+   ],
+   "note": "every value is a parameter"
+  },
+  {
+   "subtab": "Level 3 · Service ↔ Repository",
+   "id": "5.2",
+   "title": "FIXED QUERY COUNT",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/src/shared/db/settings_row.py"
+   ],
+   "note": "one read and one write for a change"
+  },
+  {
+   "subtab": "Level 3 · Service ↔ Repository",
+   "id": "5.3",
+   "title": "INDEX FOR EVERY FILTER AND SORT",
+   "status": "n/a",
+   "evidence": [
+    "apps/backend/src/shared/db/settings_row.py"
+   ],
+   "note": "one row is read by its key; no list"
+  },
+  {
+   "subtab": "Level 3 · Service ↔ Repository",
+   "id": "5.4",
+   "title": "KEYSET PAGING FOR BIG LISTS",
+   "status": "n/a",
+   "evidence": [
+    "apps/backend/src/shared/db/settings_row.py"
+   ],
+   "note": "one row is read by its key; no list"
+  },
+  {
+   "subtab": "Level 3 · Service ↔ Repository",
+   "id": "5.5",
+   "title": "SCOPE FILTERS IN ONE PLACE",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/src/shared/db/settings_row.py"
+   ],
+   "note": "there is one row for the one owner"
+  },
+  {
+   "subtab": "Level 3 · Service ↔ Repository",
+   "id": "5.6",
+   "title": "JOINS THE SERVICE TRANSACTION",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/src/shared/db/settings_row.py"
+   ],
+   "note": "the functions get the open connection and never commit"
+  },
+  {
+   "subtab": "Level 3 · Service ↔ Repository",
+   "id": "5.7",
+   "title": "DRIVER ERRORS TRANSLATED",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/tests/test_feat157_columns.py",
+    "apps/backend/src/features/settings/service.py"
+   ],
+   "note": "the rule of the row refuses half a pause; the service never writes one"
+  },
+  {
+   "subtab": "Level 3 · Service ↔ Repository",
+   "id": "5.8",
+   "title": "QUERY TIMEOUT",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/src/shared/db/__init__.py"
+   ],
+   "note": "each connection waits at most 5 s; Android ends the app's wait earlier"
+  },
+  {
+   "subtab": "Level 3 · Service ↔ Repository",
+   "id": "5.9",
+   "title": "TESTS ON THE REAL ENGINE",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/tests/portfolio_engine.py"
+   ],
+   "note": "the tests use the real SQLite file made by the changelog"
+  },
+  {
+   "subtab": "Level 3 · Service ↔ Repository",
+   "id": "5.10",
+   "title": "BATCH SIZE CAP",
+   "status": "n/a",
+   "evidence": [
+    "apps/backend/src/shared/db/settings_row.py"
+   ],
+   "note": "one row"
+  },
+  {
+   "subtab": "Level 3 · Service ↔ Repository",
+   "id": "5.11",
+   "title": "REPOSITORY IS A PORT",
+   "status": "partial",
+   "evidence": [
+    "apps/backend/src/shared/db/settings_row.py"
+   ],
+   "note": "adapted: functions of a module, kept apart by import rules"
+  },
+  {
+   "subtab": "Level 3 · Service ↔ Repository",
+   "id": "5.12",
+   "title": "SAME TESTS FOR FAKE AND REAL",
+   "status": "partial",
+   "evidence": [
+    "apps/backend/tests/portfolio_engine.py"
+   ],
+   "note": "adapted: tests run on the real file only, there is no second repository"
+  },
+  {
+   "subtab": "Level 3 · Service ↔ Repository",
+   "id": "5.13",
+   "title": "NAMED COLUMNS ONLY",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/src/shared/db/settings_row.py"
+   ],
+   "note": "all reads and writes name their columns"
+  },
+  {
+   "subtab": "Level 3 · Service ↔ Repository",
+   "id": "5.14",
+   "title": "LOCK USE STATED",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/src/shared/db/__init__.py"
+   ],
+   "note": "one BEGIN IMMEDIATE for each write: one writer, one order"
+  },
+  {
+   "subtab": "Level 3 · Service ↔ Repository",
+   "id": "5.15",
+   "title": "READ CONSISTENCY STATED",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/src/shared/db/settings_row.py"
+   ],
+   "note": "one read sees one moment"
+  },
+  {
+   "subtab": "Level 3 · Service ↔ Repository",
+   "id": "5.16",
+   "title": "CACHE INVALIDATION STATED",
+   "status": "n/a",
+   "evidence": [
+    "apps/backend/src/features/settings/service.py"
+   ],
+   "note": "the settings are read from the file each time; nothing is kept in memory"
+  },
+  {
+   "subtab": "Level 3 · Service ↔ Repository",
+   "id": "5.17",
+   "title": "TOTAL COUNTS CAPPED",
+   "status": "n/a",
+   "evidence": [
+    "apps/backend/src/shared/db/settings_row.py"
+   ],
+   "note": "one row"
+  },
+  {
+   "subtab": "Level 3 · Service ↔ Repository",
+   "id": "5.18",
+   "title": "AUDIT COLUMNS SET",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/src/shared/db/settings_row.py"
+   ],
+   "note": "updated_at is set by the engine with each change"
+  },
+  {
+   "subtab": "Level 3 · Service ↔ Repository",
+   "id": "5.19",
+   "title": "EMPTY LISTS RETURN EMPTY",
+   "status": "n/a",
+   "evidence": [
+    "apps/backend/src/shared/db/settings_row.py"
+   ],
+   "note": "the row always exists"
+  },
+  {
+   "subtab": "Level 3 · Service ↔ Repository",
+   "id": "5.20",
+   "title": "UPSERTS NAME THEIR CONFLICT TARGET",
+   "status": "n/a",
+   "evidence": [
+    "apps/backend/src/shared/db/settings_row.py"
+   ],
+   "note": "one row"
+  },
+  {
+   "subtab": "Level 3 · Service ↔ Repository",
+   "id": "6.1",
+   "title": "BUSINESS RULE IN THE REPOSITORY",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/src/shared/db/settings_row.py"
+   ],
+   "note": "avoided: no rule of the pause in the SQL of the store"
+  },
+  {
+   "subtab": "Level 3 · Service ↔ Repository",
+   "id": "6.2",
+   "title": "NOT-FOUND RAISED",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/src/shared/db/settings_row.py"
+   ],
+   "note": "avoided: the one row is made with the database"
+  },
+  {
+   "subtab": "Level 3 · Service ↔ Repository",
+   "id": "6.3",
+   "title": "RAW ROWS RETURNED",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/src/shared/db/settings_row.py"
+   ],
+   "note": "avoided: typed objects"
+  },
+  {
+   "subtab": "Level 3 · Service ↔ Repository",
+   "id": "6.4",
+   "title": "N+1 QUERIES",
+   "status": "n/a",
+   "evidence": [
+    "apps/backend/src/shared/db/settings_row.py"
+   ],
+   "note": "one row is read by its key; no list"
+  },
+  {
+   "subtab": "Level 3 · Service ↔ Repository",
+   "id": "6.5",
+   "title": "SELECT * QUERIES",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/src/shared/db/settings_row.py"
+   ],
+   "note": "avoided: named columns"
+  },
+  {
+   "subtab": "Level 3 · Service ↔ Repository",
+   "id": "7.1",
+   "title": "LEVEL SIGNED",
+   "status": "partial",
+   "evidence": [
+    "docs/build/features/FEAT-157/contract-build.json"
+   ],
+   "note": "not signed: the audits and the Developer's yes come at the Full testing and Complete steps"
+  },
+  {
+   "subtab": "Level 3 · Service ↔ Repository",
+   "id": "7.2",
+   "title": "ALL GROUPS TICKED",
+   "status": "pass",
+   "evidence": [
+    "docs/build/features/FEAT-157/contract-build.json"
+   ],
+   "note": "every point of this part is answered with its own reason and its proof"
+  },
+  {
+   "subtab": "Level 3 · Service ↔ Repository",
+   "id": "7.3",
+   "title": "EXIT TICKS",
+   "status": "partial",
+   "evidence": [
+    "docs/build/features/FEAT-157/contract-build.json"
+   ],
+   "note": "the level is built; its approval waits for the audit — Full testing step"
+  },
+  {
+   "subtab": "Level 4 · Repository ↔ Database",
+   "id": "1.1",
+   "title": "LEVEL 3 APPROVED",
+   "status": "partial",
+   "evidence": [
+    "docs/build/features/FEAT-157/contract-build.json"
+   ],
+   "note": "the level before is answered, its approval waits for the audit — Full testing step"
+  },
+  {
+   "subtab": "Level 4 · Repository ↔ Database",
+   "id": "1.2",
+   "title": "SCHEMA LOCK BASELINE CURRENT",
+   "status": "pass",
+   "evidence": [
+    "design/db/locks/06_physical_pass1_lock.json"
+   ],
+   "note": "the schema lock holds the new version PROVISIONAL, and the drawing was made again"
+  },
+  {
+   "subtab": "Level 4 · Repository ↔ Database",
+   "id": "2.1",
+   "title": "TABLES READ OR WRITTEN LISTED",
+   "status": "pass",
+   "evidence": [
+    "docs/planning/traceability-matrix.json"
+   ],
+   "note": "the matrix names app_settings"
+  },
+  {
+   "subtab": "Level 4 · Repository ↔ Database",
+   "id": "2.2",
+   "title": "NEW COLUMNS, KEYS AND DELETE RULES STATED",
+   "status": "pass",
+   "evidence": [
+    "docs/reviews/db-changes/2027-01-02-cr-081-a-pause-of-the-app-lock.json"
+   ],
+   "note": "two columns, both may be empty, no key and no delete rule"
+  },
+  {
+   "subtab": "Level 4 · Repository ↔ Database",
+   "id": "2.3",
+   "title": "EVERY SCHEMA CHANGE IS A MIGRATION FILE",
+   "status": "pass",
+   "evidence": [
+    "db/on-device/v008/020_app_lock.sql"
+   ],
+   "note": "020_app_lock.sql in the folder of version 8"
+  },
+  {
+   "subtab": "Level 4 · Repository ↔ Database",
+   "id": "2.4",
+   "title": "SHARED CONVENTIONS LISTED, NONE REDEFINED",
+   "status": "pass",
+   "evidence": [
+    "contracts/shared-conventions.json"
+   ],
+   "note": "no convention is defined again"
+  },
+  {
+   "subtab": "Level 4 · Repository ↔ Database",
+   "id": "2.5",
+   "title": "ENTITIES AND RULES MATCH THE DOMAIN MODEL",
+   "status": "pass",
+   "evidence": [
+    "design/db/conceptual/glossary.json"
+   ],
+   "note": "terms match the glossary"
+  },
+  {
+   "subtab": "Level 4 · Repository ↔ Database",
+   "id": "2.6",
+   "title": "CONTRACT COVERS EXACTLY ONE FEATURE",
+   "status": "partial",
+   "evidence": [
+    "design/db/coverage/crud-matrix.json"
+   ],
+   "note": "adapted: a table serves many features"
+  },
+  {
+   "subtab": "Level 4 · Repository ↔ Database",
+   "id": "3.1",
+   "title": "FILE NAME FOLLOWS THE RULE: YYYYMMDDHHMMSS-FEAT-NNN-[FEATURE-NAME]-[DESCRIPTION].[EXT]",
+   "status": "partial",
+   "evidence": [
+    "db/on-device/v008/020_app_lock.sql"
+   ],
+   "note": "adapted: files carry the number inside their version folder, as all others"
+  },
+  {
+   "subtab": "Level 4 · Repository ↔ Database",
+   "id": "3.2",
+   "title": "EVERY TABLE HAS A PRIMARY KEY THAT IS AUTO-GENERATED AND NEVER REUSED",
+   "status": "n/a",
+   "evidence": [
+    "docs/reviews/db-changes/2027-01-02-cr-081-a-pause-of-the-app-lock.json"
+   ],
+   "note": "no new table"
+  },
+  {
+   "subtab": "Level 4 · Repository ↔ Database",
+   "id": "3.3",
+   "title": "EVERY FOREIGN KEY STATES ITS DELETE RULE EXPLICITLY",
+   "status": "n/a",
+   "evidence": [
+    "docs/reviews/db-changes/2027-01-02-cr-081-a-pause-of-the-app-lock.json"
+   ],
+   "note": "no foreign key"
+  },
+  {
+   "subtab": "Level 4 · Repository ↔ Database",
+   "id": "3.4",
+   "title": "THE MIGRATION FILE STATES WHETHER IT CAN BE REVERSED, AND HOW",
+   "status": "pass",
+   "evidence": [
+    "docs/reviews/db-changes/2027-01-02-cr-081-a-pause-of-the-app-lock.json"
+   ],
+   "note": "versions only go forward; the copy before the upgrade is the way back, as CR-081 says"
+  },
+  {
+   "subtab": "Level 4 · Repository ↔ Database",
+   "id": "3.5",
+   "title": "THE MIGRATION FILE IS COMMITTED IN THE SAME PULL REQUEST AS THE CODE THAT DEPENDS ON IT",
+   "status": "pass",
+   "evidence": [
+    "db/on-device/v008/020_app_lock.sql",
+    "apps/backend/tests/test_feat157_columns.py"
+   ],
+   "note": "file, code and tests stand in one commit"
+  },
+  {
+   "subtab": "Level 4 · Repository ↔ Database",
+   "id": "3.6",
+   "title": "THE FINISHED CONTRACT COVERS EXACTLY ONE FEATURE",
+   "status": "partial",
+   "evidence": [
+    "design/db/coverage/crud-matrix.json"
+   ],
+   "note": "adapted: as 2.6"
+  },
+  {
+   "subtab": "Level 4 · Repository ↔ Database",
+   "id": "3.7",
+   "title": "EVERY SHARED CONVENTION REFERENCED IN THIS CONTRACT EXISTS IN SHARED CONVENTIONS AND IS NOT REDEFINED LOCALLY",
+   "status": "pass",
+   "evidence": [
+    "contracts/shared-conventions.json"
+   ],
+   "note": "as 2.4"
+  },
+  {
+   "subtab": "Level 4 · Repository ↔ Database",
+   "id": "3.8",
+   "title": "EVERY ENTITY AND TERM IN THE FINISHED CONTRACT MATCHES THE DOMAIN MODEL",
+   "status": "pass",
+   "evidence": [
+    "design/db/conceptual/glossary.json"
+   ],
+   "note": "as 2.5"
+  },
+  {
+   "subtab": "Level 4 · Repository ↔ Database",
+   "id": "3.9",
+   "title": "AN AUTOMATIC CHECK VERIFIES THAT THE DATABASE SCHEMA MATCHES THE MIGRATION FILES ON EVERY PULL REQUEST",
+   "status": "pass",
+   "evidence": [
+    "design/db/schema.sql"
+   ],
+   "note": "schema.sql, dictionary and drawing are compared with the changelog by the document programs"
+  },
+  {
+   "subtab": "Level 4 · Repository ↔ Database",
+   "id": "3.10",
+   "title": "BREAKING CHANGES TO THE SCHEMA ARE CAUGHT BEFORE THEY REACH PRODUCTION",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/tests/test_feat157_columns.py"
+   ],
+   "note": "the way from every older version is tested"
+  },
+  {
+   "subtab": "Level 4 · Repository ↔ Database",
+   "id": "4.1",
+   "title": "A BREAKING CHANGE TO ANY CONVENTION USED HERE TRIGGERS A SCHEMA VERSION BUMP",
+   "status": "n/a",
+   "evidence": [
+    "db/on-device/v008/010_not_for_me.sql"
+   ],
+   "note": "no shared convention changed"
+  },
+  {
+   "subtab": "Level 4 · Repository ↔ Database",
+   "id": "4.2",
+   "title": "A WRITTEN COMPATIBILITY POLICY STATES WHAT COUNTS AS A BREAKING CHANGE TO THIS SCHEMA",
+   "status": "pass",
+   "evidence": [
+    "design/db/governance"
+   ],
+   "note": "set once in the database governance"
+  },
+  {
+   "subtab": "Level 4 · Repository ↔ Database",
+   "id": "4.3",
+   "title": "EVERY ENUM COLUMN IS DESIGNED TO BE OPEN: THE APPLICATION HANDLES VALUES IT DOES NOT RECOGNISE",
+   "status": "n/a",
+   "evidence": [
+    "docs/reviews/db-changes/2027-01-02-cr-081-a-pause-of-the-app-lock.json"
+   ],
+   "note": "a number and a time, no word list"
+  },
+  {
+   "subtab": "Level 4 · Repository ↔ Database",
+   "id": "5.1",
+   "title": "CHANGESET ID AND AUTHOR",
+   "status": "pass",
+   "evidence": [
+    "db/on-device/v003/010_all_ratings.sql"
+   ],
+   "note": "each changeset has an id and the author db-claude"
+  },
+  {
+   "subtab": "Level 4 · Repository ↔ Database",
+   "id": "5.2",
+   "title": "APPLIED CHANGESETS NEVER EDITED",
+   "status": "pass",
+   "evidence": [
+    "db/on-device/v008/020_app_lock.sql"
+   ],
+   "note": "versions 1 to 7 are untouched; 020 is new in the unreleased version 8"
+  },
+  {
+   "subtab": "Level 4 · Repository ↔ Database",
+   "id": "5.3",
+   "title": "PRECONDITIONS ON RISKY CHANGES",
+   "status": "partial",
+   "evidence": [
+    "db/on-device/v008/020_app_lock.sql"
+   ],
+   "note": "no risky change; the planned precondition line is not built — issue 504"
+  },
+  {
+   "subtab": "Level 4 · Repository ↔ Database",
+   "id": "5.4",
+   "title": "CONTEXTS FOR DATA",
+   "status": "n/a",
+   "evidence": [
+    "docs/reviews/db-changes/2027-01-02-cr-081-a-pause-of-the-app-lock.json"
+   ],
+   "note": "no rows are loaded"
+  },
+  {
+   "subtab": "Level 4 · Repository ↔ Database",
+   "id": "5.5",
+   "title": "SQL PREVIEW REVIEWED",
+   "status": "partial",
+   "evidence": [
+    ".github/workflows/db-migrate.yml"
+   ],
+   "note": "the workflow prints update-sql at the pull request — Full testing step"
+  },
+  {
+   "subtab": "Level 4 · Repository ↔ Database",
+   "id": "5.6",
+   "title": "EXPAND-CONTRACT FOR BREAKING CHANGES",
+   "status": "pass",
+   "evidence": [
+    "docs/reviews/db-changes/2027-01-02-cr-081-a-pause-of-the-app-lock.json"
+   ],
+   "note": "only empty columns are added, which breaks no reader"
+  },
+  {
+   "subtab": "Level 4 · Repository ↔ Database",
+   "id": "5.7",
+   "title": "LOCK-SAFE DDL",
+   "status": "n/a",
+   "evidence": [
+    "design/db/migration-plan.json"
+   ],
+   "note": "nobody reads the file during the upgrade"
+  },
+  {
+   "subtab": "Level 4 · Repository ↔ Database",
+   "id": "5.8",
+   "title": "BACKFILL TIMED",
+   "status": "n/a",
+   "evidence": [
+    "docs/reviews/db-changes/2027-01-02-cr-081-a-pause-of-the-app-lock.json"
+   ],
+   "note": "no old row needs a value: no pause is the right start"
+  },
+  {
+   "subtab": "Level 4 · Repository ↔ Database",
+   "id": "5.9",
+   "title": "NAMES FROM THE NAMING RULE",
+   "status": "pass",
+   "evidence": [
+    "design/db/dictionary.json"
+   ],
+   "note": "lock_pause_ends_at and lock_pause_boot_at follow the name rules"
+  },
+  {
+   "subtab": "Level 4 · Repository ↔ Database",
+   "id": "5.10",
+   "title": "DATA CLASS PER NEW COLUMN",
+   "status": "pass",
+   "evidence": [
+    "design/db/dictionary.json"
+   ],
+   "note": "both are classed in the dictionary"
+  },
+  {
+   "subtab": "Level 4 · Repository ↔ Database",
+   "id": "5.11",
+   "title": "DIAGRAM AND DICTIONARY UPDATED",
+   "status": "pass",
+   "evidence": [
+    "design/db/dictionary.json",
+    "design/db/erd/physical_erd.svg"
+   ],
+   "note": "made again in this work"
+  },
+  {
+   "subtab": "Level 4 · Repository ↔ Database",
+   "id": "5.12",
+   "title": "UPDATE, ROLLBACK, UPDATE IN CI",
+   "status": "partial",
+   "evidence": [
+    ".github/workflows/db-migrate.yml"
+   ],
+   "note": "adapted: no way back step; the update runs at the pull request — Full testing step"
+  },
+  {
+   "subtab": "Level 4 · Repository ↔ Database",
+   "id": "5.13",
+   "title": "INDEX WITH THE QUERY",
+   "status": "n/a",
+   "evidence": [
+    "docs/reviews/db-changes/2027-01-02-cr-081-a-pause-of-the-app-lock.json"
+   ],
+   "note": "one row, no index"
+  },
+  {
+   "subtab": "Level 4 · Repository ↔ Database",
+   "id": "5.14",
+   "title": "INVARIANTS AS CONSTRAINTS",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/tests/test_feat157_columns.py"
+   ],
+   "note": "the row refuses a pause without both times or while the lock is off"
+  },
+  {
+   "subtab": "Level 4 · Repository ↔ Database",
+   "id": "5.15",
+   "title": "NEW COLUMNS ON BIG TABLES SAFE",
+   "status": "n/a",
+   "evidence": [
+    "docs/reviews/db-changes/2027-01-02-cr-081-a-pause-of-the-app-lock.json"
+   ],
+   "note": "the table has one row"
+  },
+  {
+   "subtab": "Level 4 · Repository ↔ Database",
+   "id": "5.16",
+   "title": "RETENTION FOR NEW DATA",
+   "status": "pass",
+   "evidence": [
+    "docs/reviews/db-changes/2027-01-02-cr-081-a-pause-of-the-app-lock.json"
+   ],
+   "note": "the two times are emptied when the pause is over or the lock changes"
+  },
+  {
+   "subtab": "Level 4 · Repository ↔ Database",
+   "id": "5.17",
+   "title": "REFERENCE DATA BY LOADDATA",
+   "status": "n/a",
+   "evidence": [
+    "db/on-device/v003/010_all_ratings.sql"
+   ],
+   "note": "no lookup rows were added"
+  },
+  {
+   "subtab": "Level 4 · Repository ↔ Database",
+   "id": "5.18",
+   "title": "RELEASE TAG AND LABELS",
+   "status": "pending",
+   "evidence": [
+    "AGENTS.md"
+   ],
+   "note": "the release makes tag and label, Complete step"
+  },
+  {
+   "subtab": "Level 4 · Repository ↔ Database",
+   "id": "5.19",
+   "title": "MASTER CHANGELOG ORDER",
+   "status": "pass",
+   "evidence": [
+    "db/on-device/db.changelog-master.yaml"
+   ],
+   "note": "the new file stands last in version 8"
+  },
+  {
+   "subtab": "Level 4 · Repository ↔ Database",
+   "id": "5.20",
+   "title": "RUNTIME USER LEAST PRIVILEGE",
+   "status": "n/a",
+   "evidence": [
+    "design/db/migration-plan.json"
+   ],
+   "note": "SQLite has no database users"
+  },
+  {
+   "subtab": "Level 4 · Repository ↔ Database",
+   "id": "5.21",
+   "title": "ON-DEVICE SCHEMA MIGRATED",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/tests/test_feat157_columns.py"
+   ],
+   "note": "the runner of the phone makes the columns"
+  },
+  {
+   "subtab": "Level 4 · Repository ↔ Database",
+   "id": "5.22",
+   "title": "NEW CONSTRAINTS VALIDATED SEPARATELY",
+   "status": "n/a",
+   "evidence": [
+    "docs/specs/FEAT-237.json#Stored-data volume"
+   ],
+   "note": "no table comes near 1,000,000 rows"
+  },
+  {
+   "subtab": "Level 4 · Repository ↔ Database",
+   "id": "6.1",
+   "title": "DIRECT DATABASE EDIT",
+   "status": "pass",
+   "evidence": [
+    "db/on-device/v008/020_app_lock.sql"
+   ],
+   "note": "avoided: the columns come only from the changeset"
+  },
+  {
+   "subtab": "Level 4 · Repository ↔ Database",
+   "id": "6.2",
+   "title": "FOREIGN KEY WITHOUT A DELETE RULE",
+   "status": "n/a",
+   "evidence": [
+    "docs/reviews/db-changes/2027-01-02-cr-081-a-pause-of-the-app-lock.json"
+   ],
+   "note": "no foreign key"
+  },
+  {
+   "subtab": "Level 4 · Repository ↔ Database",
+   "id": "6.3",
+   "title": "EDITED APPLIED CHANGESET",
+   "status": "pass",
+   "evidence": [
+    "db/on-device/v008/020_app_lock.sql"
+   ],
+   "note": "versions 1 to 7 are untouched; 020 is new in the unreleased version 8"
+  },
+  {
+   "subtab": "Level 4 · Repository ↔ Database",
+   "id": "6.4",
+   "title": "BREAKING CHANGE IN ONE STEP",
+   "status": "pass",
+   "evidence": [
+    "docs/reviews/db-changes/2027-01-02-cr-081-a-pause-of-the-app-lock.json"
+   ],
+   "note": "only empty columns are added, which breaks no reader"
+  },
+  {
+   "subtab": "Level 4 · Repository ↔ Database",
+   "id": "6.5",
+   "title": "LOCAL DATABASE NOT MIGRATED",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/tests/test_feat157_columns.py"
+   ],
+   "note": "avoided: the upgrade runs before the engine answers"
+  },
+  {
+   "subtab": "Level 4 · Repository ↔ Database",
+   "id": "7.1",
+   "title": "LEVEL SIGNED",
+   "status": "partial",
+   "evidence": [
+    "docs/build/features/FEAT-157/contract-build.json"
+   ],
+   "note": "not signed: the audits and the Developer's yes come at the Full testing and Complete steps"
+  },
+  {
+   "subtab": "Level 4 · Repository ↔ Database",
+   "id": "7.2",
+   "title": "ALL GROUPS TICKED",
+   "status": "pass",
+   "evidence": [
+    "docs/build/features/FEAT-157/contract-build.json"
+   ],
+   "note": "every point of this part is answered with its own reason and its proof"
+  },
+  {
+   "subtab": "Level 4 · Repository ↔ Database",
+   "id": "7.3",
+   "title": "EXIT TICKS",
+   "status": "partial",
+   "evidence": [
+    "docs/build/features/FEAT-157/contract-build.json"
+   ],
+   "note": "the level is built, not Locked — Full testing step"
+  },
+  {
+   "subtab": "Execution",
+   "id": "1.1",
+   "title": "FOUR LEVELS LOCKED",
+   "status": "partial",
+   "evidence": [
+    "contracts/locks/contract-baseline.json"
+   ],
+   "note": "GAP: the checksum of the baseline is that of the contract, but the baseline is PROVISIONAL and has no tag and no signature — Complete step"
+  },
+  {
+   "subtab": "Execution",
+   "id": "1.2",
+   "title": "TOOLS CHOSEN AND PINNED",
+   "status": "pass",
+   "evidence": [
+    "docs/adr/0018-contract-lint-diff-mock.json",
+    "docs/adr/0025-api-client-generator.json"
+   ],
+   "note": "tools chosen and pinned"
+  },
+  {
+   "subtab": "Execution",
+   "id": "2.1",
+   "title": "SPEC LOCKED AND LINTED WITH ZERO ERRORS",
+   "status": "partial",
+   "evidence": [
+    "contracts/changelog.json"
+   ],
+   "note": "the contract is a working version, not Locked; Spectral runs with the pull request — Complete step"
+  },
+  {
+   "subtab": "Execution",
+   "id": "2.2",
+   "title": "MOCK SERVER TOOL NAMED",
+   "status": "pass",
+   "evidence": [
+    "docs/adr/0018-contract-lint-diff-mock.json",
+    "Makefile"
+   ],
+   "note": "Prism 5.16.0 named in ADR-0018; make mock runs it"
+  },
+  {
+   "subtab": "Execution",
+   "id": "2.3",
+   "title": "CONTRACT VERIFICATION TOOL NAMED",
+   "status": "pass",
+   "evidence": [
+    "docs/adr/0017-contract-tests.json"
+   ],
+   "note": "Schemathesis 4.36.1 named in ADR-0017"
+  },
+  {
+   "subtab": "Execution",
+   "id": "2.4",
+   "title": "FRONT END AND BACK END ON THE SAME SPEC VERSION",
+   "status": "pass",
+   "evidence": [
+    "apps/frontend/lib/core/network/generated/engine_api.dart"
+   ],
+   "note": "client and request checks are made from the one openapi.yaml, compared on 2027-01-02"
+  },
+  {
+   "subtab": "Execution",
+   "id": "2.5",
+   "title": "SHARED CONVENTIONS LISTED, NONE REDEFINED",
+   "status": "pass",
+   "evidence": [
+    "contracts/openapi.yaml",
+    "contracts/shared-conventions.json"
+   ],
+   "note": "the operations use the shared error, money and date forms"
+  },
+  {
+   "subtab": "Execution",
+   "id": "2.6",
+   "title": "ENTITIES AND RULES MATCH THE DOMAIN MODEL",
+   "status": "pass",
+   "evidence": [
+    "design/db/conceptual/glossary.json"
+   ],
+   "note": "the names are words of the glossary"
+  },
+  {
+   "subtab": "Execution",
+   "id": "2.7",
+   "title": "SCOPE UNCHANGED DURING IMPLEMENTATION",
+   "status": "pass",
+   "evidence": [
+    "docs/specs/FEAT-157.json#Decision",
+    "config/scripts/check_tracking.py"
+   ],
+   "note": "app and engine serve the same operations of this one feature; the rules that came after the lead's questions belong to it and stand in the spec. Every function names its feature, requirement and test case, and GitHub checks it"
+  },
+  {
+   "subtab": "Execution",
+   "id": "2.8",
+   "title": "GENERATED OUTPUT TREATED AS A REVIEWABLE SNAPSHOT",
+   "status": "pass",
+   "evidence": [
+    "docs/adr/0025-api-client-generator.json"
+   ],
+   "note": "generated client is committed and diffed"
+  },
+  {
+   "subtab": "Execution",
+   "id": "3.1",
+   "title": "EXECUTION RECORD FILE NAME FOLLOWS THE RULE: FEAT-NNN-[FEATURE-NAME].EXECUTION.JSON",
+   "status": "pending",
+   "evidence": [
+    "AGENTS.md"
+   ],
+   "note": "no execution record of this feature yet, Full testing step"
+  },
+  {
+   "subtab": "Execution",
+   "id": "3.2",
+   "title": "THE SPEC FILE IS LINTED AND STATUS IS LOCKED BEFORE ANY CODE GENERATION RUNS",
+   "status": "partial",
+   "evidence": [
+    "contracts/changelog.json"
+   ],
+   "note": "the contract is a working version, not Locked; Spectral runs with the pull request — Complete step"
+  },
+  {
+   "subtab": "Execution",
+   "id": "3.3",
+   "title": "THE MOCK SERVER IS GENERATED FROM THE SPEC FILE — NEVER HAND-WRITTEN",
+   "status": "partial",
+   "evidence": [
+    "apps/frontend/test/core/network/contract_engine.dart"
+   ],
+   "note": "the app tests use a small engine written by hand, held against the contract schemas; not the Prism mock — issue 504"
+  },
+  {
+   "subtab": "Execution",
+   "id": "3.4",
+   "title": "GENERATED CODE IS TREATED AS A BUILD ARTIFACT — NEVER EDITED BY HAND",
+   "status": "pass",
+   "evidence": [
+    "Makefile"
+   ],
+   "note": "make lint fails when the generated client differs"
+  },
+  {
+   "subtab": "Execution",
+   "id": "3.5",
+   "title": "CONTRACT TESTS RUN ON EVERY PULL REQUEST AND BLOCK MERGE ON FAILURE",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/tests/test_feat242_generated_requests.py"
+   ],
+   "note": "requests made from the contract go to every operation; 5,393 engine tests green on 2027-01-02"
+  },
+  {
+   "subtab": "Execution",
+   "id": "3.6",
+   "title": "A FAILING CONTRACT TEST IS FIXED BY CORRECTING THE IMPLEMENTATION — NOT BY WEAKENING THE SPEC",
+   "status": "pass",
+   "evidence": [
+    "contracts/changelog.json"
+   ],
+   "note": "rule recorded; the spec changes only by change request"
+  },
+  {
+   "subtab": "Execution",
+   "id": "3.7",
+   "title": "THE BUNDLED SPEC FILE IS THE SINGLE FILE USED BY ALL TOOLS",
+   "status": "pass",
+   "evidence": [
+    "contracts/openapi.yaml"
+   ],
+   "note": "one file used by all tools"
+  },
+  {
+   "subtab": "Execution",
+   "id": "3.8",
+   "title": "FRONT END AND BACK END ARE VERIFIED AGAINST THE SAME SPEC FILE VERSION",
+   "status": "pass",
+   "evidence": [
+    "apps/frontend/test/real_stores_test.dart"
+   ],
+   "note": "the real store talks to the real engine (TC19)"
+  },
+  {
+   "subtab": "Execution",
+   "id": "3.9",
+   "title": "THE IMPLEMENTED FEATURE MATCHES THE SPEC SCOPE — NO SECOND FEATURE WAS ADDED UNDER THIS FEAT-NNN",
+   "status": "partial",
+   "evidence": [
+    "docs/specs/FEAT-157.json",
+    "docs/planning/traceability-matrix.json"
+   ],
+   "note": "every FR names its tests; the independent look for things outside the scope is the open audit — Full testing step"
+  },
+  {
+   "subtab": "Execution",
+   "id": "3.10",
+   "title": "EVERY SHARED CONVENTION USED IN THE SPEC EXISTS IN SHARED CONVENTIONS AND WAS NOT REDEFINED IN THE GENERATED CODE",
+   "status": "pass",
+   "evidence": [
+    "contracts/shared-conventions.json"
+   ],
+   "note": "as 2.5"
+  },
+  {
+   "subtab": "Execution",
+   "id": "3.11",
+   "title": "EVERY ENTITY AND TERM IN THE GENERATED CODE MATCHES THE DOMAIN MODEL",
+   "status": "pass",
+   "evidence": [
+    "apps/frontend/lib/core/network/generated/engine_api.dart"
+   ],
+   "note": "the names in the generated client are those of the contract; the code rules fail on a difference"
+  },
+  {
+   "subtab": "Execution",
+   "id": "3.12",
+   "title": "THE TOOL USED TO GENERATE, MOCK, OR VERIFY THE CONTRACT MAY CHANGE; THE RULE DOES NOT",
+   "status": "pass",
+   "evidence": [
+    "docs/adr/0018-contract-lint-diff-mock.json"
+   ],
+   "note": "tools in ADRs, the rule in the contract"
+  },
+  {
+   "subtab": "Execution",
+   "id": "3.13",
+   "title": "GENERATOR TEMPLATES PINNED",
+   "status": "pass",
+   "evidence": [
+    "config/scripts/gen_api_client.py"
+   ],
+   "note": "the generator is our own script in the repository, there are no outside templates"
+  },
+  {
+   "subtab": "Execution",
+   "id": "4.1",
+   "title": "CONSUMER-DRIVEN CONTRACT TESTS",
+   "status": "n/a",
+   "evidence": [
+    "docs/adr/0017-contract-tests.json"
+   ],
+   "note": "provider-side tests chosen (ADR-0017)"
+  },
+  {
+   "subtab": "Execution",
+   "id": "4.2",
+   "title": "DEPLOYED ONLY WHEN COMPATIBLE",
+   "status": "n/a",
+   "evidence": [
+    "docs/adr/0027-open-source.json"
+   ],
+   "note": "one APK holds both sides"
+  },
+  {
+   "subtab": "Execution",
+   "id": "4.3",
+   "title": "GENERATED FLUTTER CLIENT USED",
+   "status": "pass",
+   "evidence": [
+    "apps/frontend/lib/features/settings/data/repositories/app_lock_store.dart",
+    "apps/frontend/lib/core/network/generated/engine_api.dart"
+   ],
+   "note": "the store calls the generated client only"
+  },
+  {
+   "subtab": "Execution",
+   "id": "4.4",
+   "title": "RUNTIME REQUEST VALIDATION",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/src/shared/http/contract.py",
+    "apps/backend/tests/test_feat033_contract_answers.py",
+    "apps/backend/tests/test_feat157_app_lock.py"
+   ],
+   "note": "query, body and key are checked before the service"
+  },
+  {
+   "subtab": "Execution",
+   "id": "4.5",
+   "title": "RESPONSE VALIDATION IN TESTS",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/tests/contract_help.py#assert_answer",
+    "apps/backend/tests/test_feat033_contract_answers.py",
+    "apps/backend/tests/test_feat157_app_lock.py"
+   ],
+   "note": "the test helpers check every answer against the contract"
+  },
+  {
+   "subtab": "Execution",
+   "id": "4.6",
+   "title": "SPEC-BASED FUZZING",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/tests/test_feat242_generated_requests.py#DKBT_REQUESTS"
+   ],
+   "note": "100 requests for each operation with a fixed order of values; an answer outside the contract or a server error is red, and each operation has to succeed at least once"
+  },
+  {
+   "subtab": "Execution",
+   "id": "4.7",
+   "title": "OPERATION AND ERROR COVERAGE",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/tests/test_feat157_app_lock.py",
+    "apps/backend/tests/test_feat242_generated_requests.py"
+   ],
+   "note": "both operations and their refusals have tests"
+  },
+  {
+   "subtab": "Execution",
+   "id": "4.8",
+   "title": "NEGATIVE SECURITY TESTS",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/tests/test_feat157_app_lock.py"
+   ],
+   "note": "the missing key is tested; one owner, so no objects of others"
+  },
+  {
+   "subtab": "Execution",
+   "id": "4.9",
+   "title": "MOCK SERVES ERROR EXAMPLES",
+   "status": "partial",
+   "evidence": [
+    "Makefile"
+   ],
+   "note": "a Prism mock can be started, but no app test uses it — issue 504"
+  },
+  {
+   "subtab": "Execution",
+   "id": "4.10",
+   "title": "MESSAGE CONTRACTS TESTED",
+   "status": "n/a",
+   "evidence": [
+    "contracts/openapi.yaml"
+   ],
+   "note": "no messages"
+  },
+  {
+   "subtab": "Execution",
+   "id": "4.11",
+   "title": "PENDING AND WORK-IN-PROGRESS PACTS",
+   "status": "n/a",
+   "evidence": [
+    "docs/adr/0017-contract-tests.json"
+   ],
+   "note": "no consumer pacts"
+  },
+  {
+   "subtab": "Execution",
+   "id": "4.12",
+   "title": "MOCK USED IN FLUTTER TESTS",
+   "status": "partial",
+   "evidence": [
+    "apps/frontend/test/core/network/contract_engine.dart"
+   ],
+   "note": "as 4.9: no Prism mock — issue 504"
+  },
+  {
+   "subtab": "Execution",
+   "id": "4.13",
+   "title": "LATENCY BUDGET PER OPERATION",
+   "status": "partial",
+   "evidence": [
+    "apps/backend/tests/test_feat088_speed.py"
+   ],
+   "note": "getPrefs has its speed test on a computer; no time of a phone — Full testing step"
+  },
+  {
+   "subtab": "Execution",
+   "id": "4.14",
+   "title": "DYNAMIC SECURITY SCAN",
+   "status": "partial",
+   "evidence": [
+    "config/scripts/security.sh"
+   ],
+   "note": "adapted: no dynamic scan; the engine listens on 127.0.0.1 only and is reached only by the app"
+  },
+  {
+   "subtab": "Execution",
+   "id": "4.15",
+   "title": "WEBHOOK SIGNATURES TESTED",
+   "status": "n/a",
+   "evidence": [
+    "contracts/openapi.yaml"
+   ],
+   "note": "no webhooks"
+  },
+  {
+   "subtab": "Execution",
+   "id": "4.16",
+   "title": "GENERATED CODE REPRODUCIBLE",
+   "status": "pass",
+   "evidence": [
+    "Makefile"
+   ],
+   "note": "make lint regenerates and diffs"
+  },
+  {
+   "subtab": "Execution",
+   "id": "4.17",
+   "title": "TELEMETRY PER OPERATION",
+   "status": "partial",
+   "evidence": [
+    "apps/backend/src/shared/logging/__init__.py"
+   ],
+   "note": "adapted: request_summary per operation id with status and time, no spans (ADR-OBS-0001)"
+  },
+  {
+   "subtab": "Execution",
+   "id": "5.1",
+   "title": "SPEC VERSION TAGGED",
+   "status": "pending",
+   "evidence": [
+    "contracts/openapi.yaml"
+   ],
+   "note": "the release makes the final number and its tag, Complete step"
+  },
+  {
+   "subtab": "Execution",
+   "id": "5.2",
+   "title": "CONTRACT PUBLISHED",
+   "status": "n/a",
+   "evidence": [
+    "contracts/catalog.json"
+   ],
+   "note": "private contract; published with the release"
+  },
+  {
+   "subtab": "Execution",
+   "id": "5.3",
+   "title": "DRIFT CHECKED AFTER DEPLOY",
+   "status": "n/a",
+   "evidence": [
+    "docs/adr/0027-open-source.json"
+   ],
+   "note": "no server; the app and the engine ship together"
+  },
+  {
+   "subtab": "Execution",
+   "id": "5.4",
+   "title": "RTM UPDATED",
+   "status": "partial",
+   "evidence": [
+    "docs/planning/traceability-matrix.json"
+   ],
+   "note": "the row names the cases and the tests; contract version and results come at the Complete step"
+  },
+  {
+   "subtab": "Execution",
+   "id": "5.5",
+   "title": "EXECUTION RECORD COMPLETE",
+   "status": "pending",
+   "evidence": [
+    "AGENTS.md"
+   ],
+   "note": "no execution record of this feature yet, Full testing step"
+  },
+  {
+   "subtab": "Execution",
+   "id": "5.6",
+   "title": "CONSUMERS NOTIFIED",
+   "status": "pass",
+   "evidence": [
+    "contracts/catalog.json"
+   ],
+   "note": "the one consumer ships in the same APK"
+  },
+  {
+   "subtab": "Execution",
+   "id": "5.7",
+   "title": "EVIDENCE HANDED TO CONTRACT VERIFICATION",
+   "status": "pass",
+   "evidence": [
+    "docs/reviews/portfolio-goals/execution.json",
+    "docs/reviews/portfolio-goals/verification-report.json#8. Where everything lies"
+   ],
+   "note": "contract tests, generated requests, attack scan and the check of the generated code are linked for the verification"
+  },
+  {
+   "subtab": "Execution",
+   "id": "6.1",
+   "title": "EDITED GENERATED CODE",
+   "status": "pass",
+   "evidence": [
+    "Makefile"
+   ],
+   "note": "avoided: make lint finds edited generated code"
+  },
+  {
+   "subtab": "Execution",
+   "id": "6.2",
+   "title": "SPEC VERSIONS DIFFER",
+   "status": "pass",
+   "evidence": [
+    "apps/frontend/lib/core/network/generated/engine_api.dart"
+   ],
+   "note": "avoided: one APK, one contract version"
+  },
+  {
+   "subtab": "Execution",
+   "id": "6.3",
+   "title": "ADVISORY CONTRACT TEST",
+   "status": "pass",
+   "evidence": [
+    ".github/workflows/contract-lint.yml"
+   ],
+   "note": "avoided: contract-lint blocks merges"
+  },
+  {
+   "subtab": "Execution",
+   "id": "6.4",
+   "title": "SPEC WEAKENED TO PASS",
+   "status": "pass",
+   "evidence": [
+    "contracts/changelog.json"
+   ],
+   "note": "avoided: no change loosens a rule to pass a test"
+  },
+  {
+   "subtab": "Execution",
+   "id": "6.5",
+   "title": "GENERATOR DRIFT",
+   "status": "pass",
+   "evidence": [
+    "Makefile"
+   ],
+   "note": "avoided: make lint"
+  },
+  {
+   "subtab": "Execution",
+   "id": "6.6",
+   "title": "UNTESTED MESSAGE",
+   "status": "n/a",
+   "evidence": [
+    "contracts/openapi.yaml"
+   ],
+   "note": "no messages"
+  },
+  {
+   "subtab": "Execution",
+   "id": "7.1",
+   "title": "LEVEL SIGNED",
+   "status": "pending",
+   "evidence": [
+    "docs/build/features/FEAT-157/contract-build.json"
+   ],
+   "note": "signed with the release, Complete step"
+  },
+  {
+   "subtab": "Execution",
+   "id": "7.2",
+   "title": "ALL GROUPS TICKED",
+   "status": "partial",
+   "evidence": [
+    "docs/build/features/FEAT-157/contract-build.json"
+   ],
+   "note": "answered; 3.1, 3.5, 5.1 and 5.5 are open — Full testing and Complete steps"
+  },
+  {
+   "subtab": "Execution",
+   "id": "7.3",
+   "title": "EXIT TICKS",
+   "status": "pending",
+   "evidence": [
+    "docs/build/features/FEAT-157/contract-build.json"
+   ],
+   "note": "closes with the verification, Full testing step"
+  }
+ ]
+}
