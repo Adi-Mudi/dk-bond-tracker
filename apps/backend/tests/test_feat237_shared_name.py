@@ -6,9 +6,14 @@ import json
 from decimal import Decimal
 
 import pytest
-from backend.src.features.sync.rules import SourceFailed
+import test_feat237_cdsl as cdsl
+import web_double
+from backend.src.features.sync.rules import SourceFailed, Subject
 from backend.src.shared.ids import new_id
+from sources import ask
 from stored import ISIN, Phone, d, says
+from test_feat009_bondcentral import SAME_BONDS
+from test_feat009_indiabondinfo import website as india_bond_info
 
 SECOND = "INE000X07011"  # another bond of the same issuer
 ALPHA, BETA = "Alpha Limited", "Beta Limited"
@@ -116,3 +121,52 @@ def test_FEAT237_XC18_TC138_a_bond_of_another_issuer_and_an_empty_one_are_left_a
     second(phone)
     assert name_of(phone, other)[:2] == ("Other Limited", "cdsl")
     assert phone.rows("SELECT field_sources, field_days FROM bond_instrument WHERE isin = ?", empty) == [(None, None)]
+
+
+# (2) a website whose page with the warnings cannot be read
+
+
+def unreadable(file, page):
+    return page if file == "summary.html" else "<html>search</html>"
+
+
+def test_FEAT237_XC18_TC139_cdsl_says_when_its_page_with_the_warnings_is_missing():
+    short, _ = ask(cdsl.NAME, cdsl.BOND, cdsl.website(unreadable))
+    full, _ = ask(cdsl.NAME, cdsl.BOND, cdsl.website())
+    assert (short.coupon_percent, short.partly, full.partly) == (Decimal("8.82"), True, False)
+
+
+def test_FEAT237_XC18_TC139_india_bond_info_without_its_page_of_the_bond_too():
+    bond, saved = Subject(SAME_BONDS["quarterly"][0]), india_bond_info("quarterly")
+
+    def without_the_bond(request):
+        found = saved(request)
+        missing = web_double.Response(400, text="No Record Found")
+        return missing if b'"instrumentsVo"' in found.content else found
+
+    assert [ask("indiabondinfo", bond, one)[0].partly for one in (saved, without_the_bond)] == [False, True]
+
+
+@pytest.mark.parametrize(
+    ("name", "warning", "other"),
+    [("secured", False, True), ("can_end_early", True, False)],
+)
+def test_FEAT237_XC18_TC139_a_page_that_cannot_be_read_takes_no_warning_back(phone, name, warning, other):
+    phone.fetch(says("indiabondinfo", **{name: warning}))
+    taken_back = says("indiabondinfo", **{name: other})
+    found = phone.fetch(taken_back, says("cdsl", partly=True, coupon_percent=Decimal(8)))
+    assert (getattr(found.facts, name), found.facts.coupon_percent) == (warning, Decimal(8))
+    assert getattr(phone.fetch(taken_back, says("cdsl")).facts, name) is other
+
+
+def test_FEAT237_XC18_TC139_a_date_read_from_a_short_page_does_not_end_a_bond_without_an_end(phone):
+    phone.fetch(says("cdsl", no_end_date=True))
+    dated = {"maturity_on": d(19, 1, 2031)}
+    assert phone.fetch(says("cdsl", partly=True, **dated)).facts.no_end_date
+    assert phone.fetch(says("cdsl", **dated)).facts.maturity_on == d(19, 1, 2031)
+
+
+def test_FEAT237_XC18_TC139_every_other_fact_of_the_short_page_is_used(phone):
+    phone.fetch(says("cdsl", coupon_percent=Decimal(9), payout_cycle="monthly"))
+    found = phone.fetch(says("cdsl", partly=True, coupon_percent=Decimal(8)), says("bse", payout_cycle="annual"))
+    assert (found.facts.coupon_percent, found.facts.payout_cycle, found.older) == (Decimal(8), "annual", ())
