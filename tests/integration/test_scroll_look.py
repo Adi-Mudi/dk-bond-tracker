@@ -432,3 +432,63 @@ def test_the_final_tree_differs_from_the_built_one_only_by_the_temporary_line(tm
     final = kept(later)
     ran = subprocess.run([sys.executable, "-B", TOOL / "same_tree.py", built, final], cwd=tmp_path, capture_output=True, text=True, check=False)
     assert (ran.returncode, "Traceback" in ran.stderr) == (code, False), ran.stdout + ran.stderr
+
+
+# ---- the reader file and the proof, with invented tools of Android ----
+
+
+def build_reader(tmp_path, key):
+    """build_reader.sh with an aapt2 and an apksigner that write down what they are given."""
+    tools = tmp_path / "sdk/build-tools/36.0.0"
+    tools.mkdir(parents=True)
+    for name, makes in (("aapt2", 'for new; do :; done; echo reader > "$new"'), ("apksigner", ":")):
+        (tools / name).write_text(f'#!/bin/sh\necho "{name} $*" >> "{tmp_path}/asked.txt"\n{makes}\n')
+        (tools / name).chmod(0o755)
+    (tmp_path / "key").mkdir()
+    if key:
+        (tmp_path / "key/debug.keystore").write_text("a key that is thrown away")
+    numbers = tmp_path / "checkout/apps/frontend/android/gradle/libs.versions.toml"
+    numbers.parent.mkdir(parents=True)
+    numbers.write_text('compileSdk = "36"\ntargetSdk = "35"\nminSdk = "28"\n')
+    home = tmp_path / "home/.android"  # a key of somebody else, which must never be taken
+    home.mkdir(parents=True)
+    (home / "debug.keystore").write_text("the key of a person")
+    env = os.environ | {"ANDROID_HOME": str(tmp_path / "sdk"), "HOME": str(tmp_path / "home")}
+    words = ["bash", TOOL / "build_reader.sh", tmp_path / "key", tmp_path / "checkout", tmp_path / "reader.apk"]
+    ran = subprocess.run(words, env=env, capture_output=True, text=True, check=False)
+    asked = tmp_path / "asked.txt"
+    return ran, asked.read_text().splitlines() if asked.is_file() else []
+
+
+def test_the_reader_is_signed_with_the_key_that_gradle_made_for_a_and_b(tmp_path):
+    ran, (link, sign) = build_reader(tmp_path, key=True)
+    assert ran.returncode == 0, ran.stderr
+    assert f"--ks {tmp_path}/key/debug.keystore" in sign
+    assert "--min-sdk-version 28 --target-sdk-version 35 --version-code 5212" in link
+    assert f"--version-name {git('rev-parse', 'HEAD').decode().strip()}" in link
+
+
+def test_without_this_key_no_reader_is_made_and_no_other_key_is_taken(tmp_path):
+    ran, asked = build_reader(tmp_path, key=False)
+    assert (ran.returncode, asked) == (1, [])
+    assert "Gradle left no debug key" in ran.stderr
+
+
+def test_gradle_makes_its_key_in_the_folder_that_the_reader_takes_it_from():
+    words = (TOOL / "build_scroll.sh").read_text()
+    made = words.index('export ANDROID_USER_HOME="$KEY"')
+    assert made < words.index('"$WORK/config/scripts/build_android.sh" journeys') < words.index('build_reader.sh" "$KEY"')
+
+
+@pytest.mark.parametrize("device, answer", [("1dffcaf1", "1"), ("emulator-5554", "")])
+def test_the_proof_runs_on_no_phone_of_a_person(tmp_path, device, answer):
+    """Neither by the name of the device nor by what it says about itself."""
+    adb = tmp_path / "adb"
+    adb.write_text(f'#!/bin/sh\necho "$*" >> "{tmp_path}/asked.txt"\necho "{answer}"\n')
+    adb.chmod(0o755)
+    env = os.environ | {"DKBT_DEVICE": device, "PATH": f"{tmp_path}:{os.environ['PATH']}"}
+    ran = subprocess.run(["bash", TOOL / "prove_untouched.sh", tmp_path, tmp_path], env=env, capture_output=True, text=True, check=False)
+    assert ran.returncode == 1
+    assert "is no emulator" in ran.stderr
+    asked = tmp_path / "asked.txt"
+    assert not re.search("install|push|su 0|reboot", asked.read_text() if asked.is_file() else "")

@@ -5,7 +5,7 @@ Three questions, asked on the phone with invented bonds: does the faster start h
 | File | What it does |
 |---|---|
 | `prepare_scroll.py`, `old-start.patch` | Turn a checkout of our base into file A (faster start) or file B (the same without it) |
-| `build_scroll.sh`, `reader-manifest.xml`, `invented_bonds.py` | Build A, B, the reader file and the invented bonds, on GitHub only |
+| `build_scroll.sh`, `build_reader.sh`, `reader-manifest.xml`, `invented_bonds.py` | Build A, B, the reader file and the invented bonds, on GitHub only |
 | `check_file.py`, `content_sum.py`, `same_tree.py` | Refuse a wrong file; compare a signed file with the built one, and the final commit with the one that built |
 | `prove_untouched.sh`, `on_github.sh` | Prove on the emulators that no file opens the saved bonds of the TEST app |
 | `scroll-look.sh`, `on-phone-scroll.sh`, `judge-scroll.py` | The four visits on the phone, and the rules that stood before any number |
