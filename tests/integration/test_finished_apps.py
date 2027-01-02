@@ -4,6 +4,7 @@
 The stand-in shows one page for each app and remembers what was typed, so a fault of the app can be played."""
 
 import os
+import re
 import subprocess
 from pathlib import Path
 
@@ -34,8 +35,8 @@ case "$*" in
     elif [ -e tapped ] && [ -e "pages/$app.tapped" ]; then cat "pages/$app.tapped"
     elif [ -e back ] && [ -e "pages/$app.back" ]; then cat "pages/$app.back"; else cat "pages/$app"; fi;;
   *"input text 1111"*) touch typed;;
-  *"input tap"*) touch tapped;;
-  *"keyevent BACK"*) touch back;;
+  *"input tap"*) touch tapped; rm -f back;;
+  *"keyevent BACK"*) touch back; rm -f tapped;;
 esac
 exit 0
 """
@@ -155,3 +156,48 @@ def test_FEAT236_XC9_TC54_never_on_the_phone_of_a_person(tmp_path):
     assert done.returncode == 1
     calls = (tmp_path / "calls").read_text(encoding="utf-8")
     assert "install" not in calls and "locksettings" not in calls
+
+
+@pytest.mark.parametrize("window", ["com.android.settings", "com.android.systemui"])
+def test_FEAT236_XC9_TC54_the_window_of_android_gets_the_pin(tmp_path, window):
+    """Android 9 asks in its Settings, Android 16 in its System UI."""
+    asks = ASKS.replace("com.android.systemui", window)
+    done, calls = finished(tmp_path, real=asks, tapped=asks)
+    assert done.returncode == 0, done.stdout + done.stderr
+    assert calls.count("input text 1111") == 1
+
+
+@pytest.mark.parametrize("window", ["com.other.window", REAL, "com.android.systemui.fake", "com.google.android.inputmethod.latin"])
+def test_FEAT236_XC9_TC54_no_other_password_box_gets_the_pin(tmp_path, window):
+    """A box of our own app or of another one is not the question of Android (issue 705)."""
+    asks = ASKS.replace("com.android.systemui", window)
+    done, calls = finished(tmp_path, tapped=asks)
+    assert done.returncode == 1
+    assert "the finished real app did not open with the PIN" in done.stdout
+    assert "input text" not in calls
+
+
+def test_FEAT236_XC9_TC54_a_question_that_came_late_is_sent_away_too(tmp_path):
+    """The lock page is there before the question of the start: that question is not yet the answer to Unlock."""
+    done, calls = finished(tmp_path, real=LOCKED)
+    assert done.returncode == 0, done.stdout + done.stderr
+    assert re.findall(r"input (tap|keyevent BACK|text)", calls) == ["tap", "keyevent BACK", "tap", "text"]
+
+
+@pytest.mark.parametrize(("window", "typed"), [("com.android.settings", True), ("com.other.window", False)])
+def test_FEAT236_XC9_TC54_the_finger_is_set_up_with_the_pin_only_in_the_window_of_android(tmp_path, window, typed):
+    script = (ROOT / "config/scripts/journeys.sh").read_text(encoding="utf-8")
+    parts = [
+        re.search(rf"^{name}\(\) \{{(?:.*\}}$|(?:.*\n)*?\}}$)", script, re.MULTILINE)[0]
+        for name in ("stop", "place_of", "answered", "seen_of", "enroll")
+    ]
+    page = f"<hierarchy>{ASKS.replace('com.android.systemui', window)}</hierarchy>"
+    code = f"""set -euo pipefail; cd {tmp_path}; PIN=1111; KNOWN=1; APP={TEST}
+sleep() {{ :; }}; touch_with() {{ :; }}; shown_page() {{ echo '{page}'; }}
+phone() {{ echo "$*" >> calls; }}; PHONE=(phone); SLOW=(phone)
+fingers() {{ grep -c "input text 1111" calls || true; }}
+"""
+    words = code + "\n".join(parts) + "\nenroll"
+    done = subprocess.run(["bash", "-c", words], capture_output=True, text=True, timeout=60, check=False)
+    assert (done.returncode == 0) is typed, done.stdout + done.stderr
+    assert ("input text" in (tmp_path / "calls").read_text(encoding="utf-8")) is typed
