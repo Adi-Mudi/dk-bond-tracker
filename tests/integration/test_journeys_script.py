@@ -271,13 +271,15 @@ case "$asked" in
   push*) echo "$2" > "$here/brought";;
   *"pm install"*) cp "$(cat "$here/brought")" "$here/on-the-phone"; echo Success;;
   *"pm path"*) sha256sum "$here/on-the-phone";;
+  *"cat > files/bonds.db"*) cat > "$here/bonds.db";;
+  *"sha256sum files/bonds.db"*) sha256sum "$here/bonds.db";;
   *getprop*) echo 1;;
   *"dumpsys power"*) echo mWakefulness=Awake;;
   *stay_on_while*) echo 3;;
   *journey-part*) echo "$asked" | sed 's/.*echo \\([0-9]*\\) .*/\\1/' > "$here/part"; rm -f "$here/ended";;
   *"date +%s"*) echo 1700000000000;;
   *pidof*) [ -e "$here/ended" ] || echo 77;;
-  *"logcat -d"*) if [ "$(cat "$here/part")" = 3 ]; then touch "$here/ended"; echo "JOURNEYS: the app is closed now"
+  *"logcat -d"*) if grep -qxE "3|13" "$here/part"; then touch "$here/ended"; echo "JOURNEYS: the app is closed now"
                  else echo "All tests passed!"; fi;;
   *seen-answers*) echo "the answers of the phone";;
 esac"""
