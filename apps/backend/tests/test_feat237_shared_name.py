@@ -8,7 +8,8 @@ from decimal import Decimal
 import pytest
 import test_feat237_cdsl as cdsl
 import web_double
-from backend.src.features.sync.rules import SourceFailed, Subject
+from backend.src.features.sync import joining
+from backend.src.features.sync.rules import SourceFacts, SourceFailed, Subject
 from backend.src.shared.errors import UpstreamFailed
 from backend.src.shared.ids import new_id
 from sources import ask
@@ -199,3 +200,28 @@ def test_FEAT237_XC18_TC140_an_agency_that_was_not_asked_changes_no_error(phone)
         ("succeeded", None),
         ("failed", "fetchFailed"),
     ]
+
+
+# (4) and (5) two rules that had no test
+
+
+@pytest.mark.parametrize("source", ["", "oldApp"])
+def test_FEAT237_XC18_TC141_a_warning_of_the_old_app_is_replaced_by_what_a_website_says(source):
+    warned = {"secured": False, "can_end_early": True, "payment_rank": "perpetual", "no_end_date": True}
+    sources = dict.fromkeys(("secured", "can_end_early", "payment_rank", "maturity_on"), source)
+    stored = joining.Stored(SourceFacts("stored", ISIN, **warned), sources, fetched=True)
+    said = {"secured": True, "can_end_early": False, "payment_rank": "senior", "maturity_on": d(19, 1, 2031)}
+    found = joining.join(stored, [says("nsdl", **said)], d(20), 1)
+    assert {name: getattr(found.facts, name) for name in said} == said
+    assert (found.facts.no_end_date, set(found.sources.values())) == (None, {"nsdl"})
+
+
+def test_FEAT237_XC18_TC142_a_website_moves_its_own_call_day_later(phone):
+    def call(website, year):
+        return says(website, can_end_early=True, call_days=(d(1, 6, year),))
+
+    phone.fetch(says("cdsl", can_end_early=True))
+    assert phone.fetch(call("nsdl", 2028), cdsl=FAILS).facts.call_days == (d(1, 6, 2028),)
+    found = phone.fetch(call("nsdl", 2030), cdsl=FAILS)
+    assert (found.facts.call_days, found.given_by["call_days"]) == ((d(1, 6, 2030),), "nsdl")
+    assert found.given_by["can_end_early"] == "cdsl"
