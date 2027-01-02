@@ -9,8 +9,13 @@
   lock         the id is the one of the real app, the lock page and its question to Android are in the compiled code,
                and the file is no build for tests
 
+  app          the id, the name and the mark on the icon belong together (ADR-0074): the real app has no mark, and the TEST
+               app is made like a release; only the journeys may be a debug file with its id
+
 Usage: python3 -B config/scripts/check_built_app.py APP.apk ...     exit 1: the app must not be published
-       python3 -B config/scripts/check_built_app.py --lock APP.apk ...     only the lock, also for a TEST app, before it
+       python3 -B config/scripts/check_built_app.py --pair REAL.apk TEST.apk     everything above for both, and the same code,
+       engine and pictures in both: only then a trial of the TEST app says something about the real app
+       python3 -B config/scripts/check_built_app.py --lock APP.apk ...     only lock and app, also for a TEST app, before it
        goes on a phone: a TEST app with a lock is refused, and so is a build for tests with the real id. build_android.sh
        and sign_app.sh call it, so each release build shows that a TEST app of the same code has no lock.
        It proves something only for compiled code (libapp.so). A debug or journeys file holds the sources
@@ -28,8 +33,18 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 KINDS = ("activity", "activity-alias", "service", "receiver", "provider")
 NAME = 0x01010003  # the Android number of the attribute android:name
+LABEL = 0x01010001
 DEBUGGABLE = 0x0101000F
-REAL_ID, TEST_ID = "com.dkbondtracker.app", "com.dkbondtracker.app.test"
+REAL_ID, TEST_ID, DEV_ID = "com.dkbondtracker.app", "com.dkbondtracker.app.test", "com.dkbondtracker.app.dev"
+MARKS = {
+    TEST_ID: b"ic_launcher_mark_test",
+    DEV_ID: b"ic_launcher_mark_dev",
+}  # apps/frontend/android/app/src/trial and dev
+NAMES = {REAL_ID: "DK Bond Alert", TEST_ID: "TEST Bond Alert", DEV_ID: "DEV Bond Alert"}
+RIBBON = b"_BannerState"  # Flutter's class that draws the ribbon; the compiler leaves it out when nothing uses it
+SAME = re.compile(
+    r"^(assets|lib)/"
+)  # the code and the files of the app; what Android's tools write differs with the id
 STRINGS, IDS, START = 0x0001, 0x0180, 0x0102
 UTF8 = 0x100
 TEXT = 0x03
@@ -95,6 +110,21 @@ def names_in(manifest):
     return [(element, given[NAME]) for element, given in elements_in(manifest) if NAME in given]
 
 
+def own_id(parts):
+    return next((given.get("package") for element, given in parts if element == "manifest"), None)
+
+
+def is_debug(parts):
+    return any(given.get(DEBUGGABLE) for element, given in parts if element == "application")
+
+
+def has_saved_answers(files):
+    """Is this the app of the journeys? Its engine answers from saved files and not from the websites."""
+    if "assets/app.zip" not in files.namelist():
+        return False
+    return any("journey_engine" in one for one in zipfile.ZipFile(io.BytesIO(files.read("assets/app.zip"))).namelist())
+
+
 def lock_problems(app):
     """The TEST app opens without PIN and finger, the real app always asks (FEAT-236 XC-9).
 
@@ -106,11 +136,11 @@ def lock_problems(app):
     with zipfile.ZipFile(app) as files:
         parts = elements_in(files.read("AndroidManifest.xml"))
         code = {one: files.read(one) for one in files.namelist() if DART.search(one)}
-        engine = files.read("assets/app.zip") if "assets/app.zip" in files.namelist() else None
-    own = next((given.get("package") for element, given in parts if element == "manifest"), None)
-    if own not in (REAL_ID, TEST_ID):
+        journeys = has_saved_answers(files)
+    own = own_id(parts)
+    if own not in NAMES:
         return [f"the id is {own}, neither the real app nor the TEST app"]
-    what = "this TEST app has a lock" if own == TEST_ID else "a TEST app of this code would have a lock"
+    what = "this TEST app has a lock" if own != REAL_ID else "a TEST app of this code would have a lock"
     out = [f"{what}: {one} does not know {TEST_ID}" for one in code if TEST_ID.encode() not in code[one]]
     page = json.loads((ROOT / WORDS).read_text(encoding="utf-8"))["lockMessage"]
     for one in code:
@@ -121,20 +151,61 @@ def lock_problems(app):
                 out.append(f"the real app of this code would be open: {one} never asks Android for the PIN or finger")
     if not code:
         out.append("no Dart code was found, so nobody knows if the TEST app has a lock")
-    if own == TEST_ID:
+    if own != REAL_ID:
         return out
-    if any(given.get(DEBUGGABLE) for element, given in parts if element == "application"):
+    if is_debug(parts):
         out.append("the real id in a debug file: it is only for the lock test on an emulator")
-    if engine and any("journey_engine" in one for one in zipfile.ZipFile(io.BytesIO(engine)).namelist()):
+    if journeys:
         out.append("the real id with the saved answers of the tests")
+    return out
+
+
+def app_problems(app):
+    """Id, name, mark, ribbon and kind of build belong together, so that no app is mistaken for another (FEAT-236 XC-10)."""
+    with zipfile.ZipFile(app) as files:
+        parts = elements_in(files.read("AndroidManifest.xml"))
+        words = files.read("resources.arsc") if "resources.arsc" in files.namelist() else b""
+        code = {one: files.read(one) for one in files.namelist() if one.endswith("/libapp.so")}
+        journeys = has_saved_answers(files)
+    own, debug = own_id(parts), is_debug(parts)
+    if own not in NAMES:
+        return []  # lock_problems says it
+    name = next((given.get(LABEL) for element, given in parts if element == "application"), None)
+    out = [] if name == NAMES[own] else [f"the name under the icon of {own} is {name}, not {NAMES[own]}"]
+    for one, mark in MARKS.items():
+        if (mark in words) != (own == one):
+            out.append(f"the icon of {own} {'has' if mark in words else 'has not'} the mark {mark.decode()}")
+    out += [
+        f"{one} draws no ribbon, so the TEST app looks like the real one" for one in code if RIBBON not in code[one]
+    ]
+    if own == TEST_ID and debug and not journeys:
+        out.append("the TEST app is a debug file: it must be made like a release, as fast as the real app")
+    if own == DEV_ID and not debug:
+        out.append("the DEV app is only for tests: it is always a debug file")
     return out
 
 
 def real_id_problems(app):
     with zipfile.ZipFile(app) as files:
-        parts = elements_in(files.read("AndroidManifest.xml"))
-    own = next((given.get("package") for element, given in parts if element == "manifest"), None)
-    return lock_problems(app) if own == REAL_ID else [f"the id is {own}, not the one of the real app"]
+        own = own_id(elements_in(files.read("AndroidManifest.xml")))
+    return (
+        lock_problems(app) + app_problems(app) if own == REAL_ID else [f"the id is {own}, not the one of the real app"]
+    )
+
+
+def pair_problems(real, test):
+    """The TEST app is the real app with another id, name, icon and ribbon, and nothing else."""
+    out = [f"{real}: {one}" for one in real_id_problems(real)]
+    with zipfile.ZipFile(real) as one, zipfile.ZipFile(test) as other:
+        own = own_id(elements_in(other.read("AndroidManifest.xml")))
+        if own != TEST_ID:
+            out.append(f"{test}: the id is {own}, not the one of the TEST app")
+        mine, yours = [{f.filename: f.CRC for f in z.infolist() if SAME.match(f.filename)} for z in (one, other)]
+        if has_saved_answers(other):
+            out.append(f"{test}: this is the app of the journeys, not the TEST app for the phone")
+    out += [f"{test}: {one}" for one in lock_problems(test) + app_problems(test)]
+    differ = sorted(name for name in mine.keys() | yours.keys() if mine.get(name) != yours.get(name))
+    return out + [f"{name} is not the same in the real app and the TEST app" for name in differ]
 
 
 def has_debug_part(library):
@@ -188,24 +259,37 @@ def problems(app, budget, register):
 
 
 def main(apps):
-    only_the_lock = apps[:1] == ["--lock"]
-    apps = apps[only_the_lock:]
+    only_the_lock, pair = apps[:1] == ["--lock"], apps[:1] == ["--pair"]
+    apps = apps[only_the_lock or pair :]
     if not apps:
         print("name the apps")
         return 1
+    if pair and len(apps) != 2:
+        print("--pair needs the real app and the TEST app of the same processor")
+        return 1
     if only_the_lock:
-        found = [f"{name}: {one}" for name in apps for one in lock_problems(Path(name))]
-        print("\n".join(f"ERROR {one}" for one in found) or f"the lock is as it must be in {len(apps)} file(s)")
+        found = [f"{name}: {one}" for name in apps for one in lock_problems(Path(name)) + app_problems(Path(name))]
+        print(
+            "\n".join(f"ERROR {one}" for one in found)
+            or f"lock, id, name and icon are as they must be in {len(apps)} file(s)"
+        )
         return 1 if found else 0
     budget = json.loads((ROOT / "design/nfr/nfr-design.json").read_text(encoding="utf-8"))["app_size_budget"]
     register = json.loads((ROOT / "docs/stack/stack-register.json").read_text(encoding="utf-8"))
     bad = 0
     for name in apps:
-        found = problems(Path(name), budget, register) + real_id_problems(Path(name))
+        found = problems(Path(name), budget, register) + ([] if pair else real_id_problems(Path(name)))
         for one in found:
             print(f"ERROR {name}: {one}")
         share = 100 * Path(name).stat().st_size / budget["limit_bytes"]
         print(f"{name}: {Path(name).stat().st_size:,} bytes, {share:.0f} % of the limit, {len(found)} problem(s)")
+        bad += len(found)
+    if pair:
+        found = pair_problems(Path(apps[0]), Path(apps[1]))
+        print(
+            "\n".join(f"ERROR {one}" for one in found)
+            or "the TEST app is the real app with its own id, name, icon and ribbon"
+        )
         bad += len(found)
     return 1 if bad else 0
 
