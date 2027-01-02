@@ -14,7 +14,6 @@ from backend.src.shared import packed
 from backend.src.shared.errors import ValidationFailed
 
 FILE = packed.SOURCE / "shared/http/operations.json"
-MAX_ERRORS = 50
 Rules = Mapping[str, Any]
 Broken = tuple[str, str]  # the place in the request, and the name of the rule
 TYPES: Mapping[object, type | tuple[type, ...]] = {
@@ -79,7 +78,7 @@ def check(operation: str, part: str, value: object) -> None:
     lead = "" if part == "body" else f"{part}:"
     errors = [(f"{lead}{place or '/'}", f"does not meet the rule: {rule}") for place, rule in broken_here(rules, value)]
     if errors:
-        raise ValidationFailed(errors=sorted(errors)[:MAX_ERRORS])
+        raise ValidationFailed(errors=sorted(errors))
 
 
 def is_known(rules: object) -> bool:
@@ -135,7 +134,7 @@ def typed(name: str, value: str, kind: object) -> object:
 def check_query(operation: str, query: Mapping[str, Sequence[str]]) -> dict[str, Any]:
     twice = [(f"query:/{name}", "does not meet the rule: once") for name, sent in query.items() if len(sent) != 1]
     if twice:
-        raise ValidationFailed(errors=sorted(twice)[:MAX_ERRORS])
+        raise ValidationFailed(errors=sorted(twice))
     rules = operations().get(operation, {}).get("query", {})
     if not query and not rules.get("required"):
         return {}

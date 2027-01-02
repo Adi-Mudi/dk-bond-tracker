@@ -328,6 +328,16 @@ def test_FEAT033_TC55_TC56_TC57_TC58_one_wrong_payout_stores_nothing(engine, nam
     refused(engine, move(engine, name, goalId=GOAL, payouts=listed, **sent), 422, field, before=before)
 
 
+def test_FEAT033_TC104_one_move_takes_at_most_500_payouts(engine):
+    """Of 500 each one that is no old payout is wrong, and the answer names 50 of them; of 501 none is read."""
+    before = stored(engine)
+    listed = [got(f"{2026 + at // 12}-{at % 12 + 1:02}") for at in range(501)]
+    wrong = [f"/payouts/{at}/month" for at in range(12, 62)]
+    told = refused(engine, move(engine, "finance", payouts=listed[:500]), 422, *wrong, before=before)
+    assert told["detail"].endswith(" And 438 more.")
+    refused(engine, move(engine, "finance", payouts=listed), 400, "/payouts", before=before)
+
+
 def test_FEAT033_TC59_a_sync_after_the_list_was_read_changes_the_credit_day(engine):
     engine.fetch(replace(website("finance"), credit_day=31), isin=isin_of("finance"))
     before = stored(engine)
