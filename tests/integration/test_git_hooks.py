@@ -69,6 +69,20 @@ class Hooks(unittest.TestCase):
         self.assertIn("G-001", out)
         self.assertEqual(self.commits(), before)
 
+    def test_ai_guard_lets_an_approved_rewrite_of_a_long_record_pass(self):
+        """issue 814: the guard G-014 judges when the message is known; without the approval line it still refuses"""
+        record = {**rv.split("1.0.1-dev.2+second-change-made"), "body": [0] * 400}
+        (self.top / "record.json").write_text(json.dumps(record, indent=1), encoding="utf-8")
+        self.git("add", ".")
+        before = self.commits()
+        code, out = self.git("commit", "-qm", "docs: change the record", ok=False)
+        self.assertEqual(code, 1)
+        self.assertIn("G-014", out)
+        self.assertEqual(self.commits(), before)
+        code, out = self.git("commit", "-qm", "docs: change the record", "-m", "Approved-change: Developer 2027-01-03", ok=False)
+        self.assertEqual(code, 0, out)
+        self.assertEqual(self.commits(), before + 1)
+
     def test_ai_guard_stops_a_push_to_feat(self):
         """agents checklist 07, 3.3: the git-flow guard refuses a push straight to feat at pre-push (guard G-005)"""
         hook = self.top / "tools" / "git-hooks" / "pre-push"
