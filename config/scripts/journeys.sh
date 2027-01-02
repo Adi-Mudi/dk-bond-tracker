@@ -18,60 +18,8 @@ KEPT="${2:-}"; OLDER=""
 FINISHED=""; if [ "$KEPT" = finished ]; then KEPT=""; FINISHED="${3:?name the finished real app}"; fi
 if [ "$KEPT" = older ]; then KEPT=""; OLDER="${3:?name the older apk}"; fi
 : "${DKBT_DEVICE:?DKBT_DEVICE is needed}"
-# No command waits for ever for a phone that does not answer. --foreground: adb may read the terminal.
-within() {   # within <seconds> <words for adb>
-  local limit="$1" code=0; shift
-  timeout --foreground -k 5 "$limit" adb -s "$DKBT_DEVICE" "$@" || code=$?
-  if [ "$code" = 124 ] || [ "$code" = 137 ]; then
-    echo "the phone gave no answer in $limit seconds: adb $*" >&2
-    [ -n "${ASIDE:-}" ] || where </dev/null >&2 || true
-  fi
-  return "$code"
-}
-verifier() {   # only on an emulator: who may look at an app, or ask about it, before it is installed (#597)
-  # shellcheck disable=SC2016 # the phone puts the values in
-  within 10 shell 'for one in package_verifier_enable verifier_verify_adb_installs package_verifier_user_consent; do echo "$one: $(settings get global $one)"; done; dumpsys package verifiers | head -n 12' </dev/null || true
-}
-where() {   # after a command that reached its limit: is the phone silent, full, or does only its installer stand still?
-  local code=0 ASIDE=1   # within is asked again in here, and then it says only its own line
-  echo "--- where the phone stands: memory, disk, how much of the app file is there"
-  within 5 shell 'grep -E "^(MemFree|MemAvailable|SwapFree):" /proc/meminfo; df -h /data; uptime; ls -l /data/local/tmp/journeys.apk' || code=$?
-  if [ "$code" -ge 124 ]; then echo "--- the phone answers nothing at all"; return; fi
-  if [ -z "${EMULATOR:-}" ]; then   # it can be the phone of a person: no word and no picture of its page, no list of its apps
-    echo "--- this device is not known to be an emulator, so nothing of its page is shown"
-    echo "--- look at the phone: a question can wait there for an answer, for example of Google Play Protect"
-  else
-    echo "--- who looks at an app before it is installed"; verifier
-    echo "--- the words on the page"
-    within 20 shell 'rm -f /data/local/tmp/page.xml; uiautomator dump /data/local/tmp/page.xml >/dev/null 2>&1; cat /data/local/tmp/page.xml' | grep -oE ' (text|content-desc)="[^"]+"' | head -n 30 || true
-    if [ -n "${SEEN:-}" ]; then
-      mkdir -p "$SEEN"; within 10 exec-out screencap -p > "$SEEN/zz-where.png" || true
-      if [ -s "$SEEN/zz-where.png" ]; then echo "--- a picture of the page is kept: zz-where.png"; else echo "--- the phone gave no picture"; fi
-    fi
-    echo "--- open installations"; within 5 shell 'dumpsys package installs | head -n 40' || true
-    echo "--- the last lines of the package manager"
-    within 5 logcat -d -v time -s PackageManager:V PackageInstaller:V PackageInstallerSession:V PackageManagerShellCommand:V \
-      installd:V dex2oat:V DefContainer:V StorageManagerService:V vold:V lowmemorykiller:V ActivityManager:W | tail -n 40 || true
-  fi
-  echo "--- end"
-}
-EMULATOR=""   # only_an_emulator fills it, after the device has said so
-PHONE=(within 60)
-SLOW=(within 300)   # an installation, a start of the app, a whole database
-# The same as adb install --no-streaming, in steps of its own, so that a phone that stands still names the step (#597).
-put_app() {   # put_app <apk>: an update that keeps the data; nothing is tried a second time
-  local file=/data/local/tmp/journeys.apk step="step 1 of 2, bringing the file to the phone" code=0 said=""
-  "${SLOW[@]}" push "$1" "$file" || code=$?
-  if [ "$code" = 0 ]; then
-    step="step 2 of 2, installing the file that is on the phone"
-    said="$("${SLOW[@]}" shell pm install -r "$file")" || code=$?
-    echo "$said"
-    if [ "$code" = 0 ] && ! grep -q '^Success' <<< "$said"; then code=1; fi
-  fi
-  ASIDE=1 "${PHONE[@]}" shell rm -f "$file" || echo "the file $file is still on the phone" >&2
-  [ "$code" = 0 ] || echo "the app is not installed: $step" >&2
-  return "$code"
-}
+# shellcheck source=config/scripts/phone_install.sh
+source "$(dirname "$0")/phone_install.sh"
 APP=com.dkbondtracker.app.test   # the original app only for the lock test, on an emulator
 FOLDER=files; [ -z "$KEPT" ] || FOLDER=files/journeys   # as DKBT_JOURNEYS_FOLDER in build_android.sh
 stop() { note stop; echo "STOP: $*"; exit 1; }
@@ -128,7 +76,6 @@ start() {   # start <part>: the app says in its log how the part ended
 # Only the lines of this start: Android 9 may keep lines of the part before, although the log was cleared.
 log() { "${PHONE[@]}" logcat -d -v raw --pid="$PROCESS" -s flutter:V; }
 running() { [ -n "$("${PHONE[@]}" shell pidof "$APP" | tr -d '\r')" ]; }
-SEEN="${RUNNER_TEMP:+$RUNNER_TEMP/seen}"   # journey-tests.yml keeps this folder, and its 12 last names
 pictures() {   # pictures <log>: the app says when a page is ready for its picture, and waits
   local name
   while read -r name; do

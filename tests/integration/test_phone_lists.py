@@ -14,7 +14,7 @@ import pytest
 from test_feat118_two_apps_script import SCRIPT as TWO_APPS
 from test_feat118_two_apps_script import whole  # noqa: F401 - a fixture
 from test_finished_apps import LOCKED, OPEN, finished
-from test_journeys_script import GOOD, ONE_FAILS, WAYS, run_it
+from test_journeys_script import GOOD, INSTALL, ONE_FAILS, WAYS, run_it
 
 ROOT = Path(__file__).resolve().parents[2]
 SPEC = importlib.util.spec_from_file_location("check_ran", ROOT / "config/scripts/check_ran.py")
@@ -59,6 +59,7 @@ def first(tmp_path, monkeypatch, whole):  # noqa: F811
                 (tmp_path / "config/scripts").mkdir(parents=True)
                 script = tmp_path / JOURNEYS
                 script.write_text(journeys, encoding="utf-8")
+                script.with_name("phone_install.sh").write_text(INSTALL, encoding="utf-8")
             finished(place, script=script, **pages)
         if two is not None:
             whole(fault, two, {**THIS_RUN, "DKBT_RAN": str(ran)})
@@ -227,6 +228,7 @@ def test_a_part_that_is_left_out_is_red(tmp_path, old, new):
     assert text.count(old) == 1, text.count(old)
     (tmp_path / "config/scripts").mkdir(parents=True)
     (tmp_path / JOURNEYS).write_text(text.replace(old, new), encoding="utf-8")
+    (tmp_path / JOURNEYS).with_name("phone_install.sh").write_text(INSTALL, encoding="utf-8")
     assert judged("phone-journeys", journeys(tmp_path, tmp_path / JOURNEYS), EIGHT) != []
 
 
