@@ -16,6 +16,7 @@ from backend.src.features.alerts.service import AlertsService
 from backend.src.features.goals.service import GoalsService
 from backend.src.features.maintenance import service as maintenance
 from backend.src.features.portfolio.service import PortfolioService
+from backend.src.features.settings.service import SettingsService
 from backend.src.features.sync import storing
 from backend.src.features.sync.market import Market
 from backend.src.features.sync.round import SyncRound
@@ -80,6 +81,7 @@ def build(settings: Settings, changelog: Path, transport: "web_client.BaseTransp
         from backend.src.features.alerts.controller import add_alerts
         from backend.src.features.goals.controller import add_goals
         from backend.src.features.portfolio.controller import add_portfolio
+        from backend.src.features.settings.controller import add_settings
         from backend.src.features.sync.controller import add_sync
         from backend.src.features.watchlist.controller import add_watchlist
         from backend.src.shared import web_server  # noqa: F401 - loaded here, used by run
@@ -106,6 +108,7 @@ def build(settings: Settings, changelog: Path, transport: "web_client.BaseTransp
     add_portfolio(app, portfolio, replays)
     add_alerts(app, AlertsService(database), replays)
     add_goals(app, GoalsService(database, storing.now), replays)
+    add_settings(app, SettingsService(database, settings.boot_count), replays)
     return app
 
 

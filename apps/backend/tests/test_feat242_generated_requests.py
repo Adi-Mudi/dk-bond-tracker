@@ -40,6 +40,7 @@ BUILT = (
     "getLiquidity",
     "getPayments",
     "getPlannedPayouts",
+    "getPrefs",
     "getSyncState",
     "getWatchDetail",
     "getWatchMonths",
@@ -53,6 +54,7 @@ BUILT = (
     "setWatchSort",
     "updateBond",
     "updateGoal",
+    "updatePrefs",
 )
 OWN_VERSION = ("PATCH /goals/{goalId}", "PATCH /prefs")
 REQUESTS = int(os.environ.get("DKBT_REQUESTS", "100"))

@@ -69,6 +69,8 @@ def tap(number):
 
 
 class Engine:
+    starts = "7"  # how often Android has started this phone
+
     def __init__(self, folder, monkeypatch):
         self.phone = Phone(folder, monkeypatch)
         self.folder = folder
@@ -80,7 +82,7 @@ class Engine:
     def start(self):
         log.start(self.folder, "INFO")
         self.app = build(
-            Settings.from_env({"DKBT_DATA_DIR": str(self.folder)}),
+            Settings.from_env({"DKBT_DATA_DIR": str(self.folder), "DKBT_BOOT_COUNT": self.starts}),
             CHANGELOG,
             transport=web_double.MockTransport(lambda _: None),
         )
