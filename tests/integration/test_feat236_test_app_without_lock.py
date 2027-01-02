@@ -52,8 +52,15 @@ def test_FEAT236_XC9_TC68_the_rule_uses_the_id_alone():
         _ribbons ribbonOf startWords length single opensWithoutLock
         unlock reason tapped window authenticate localizedReason sensitiveTransaction AppSettings askTwiceAfterAFace
         LocalAuthentication LocalAuthException LocalAuthExceptionCode e code noCredentialsSet MethodChannel invokeMethod
+        hasScreenLock isDeviceSupported Exception true
         """.split()
     )
+    # FEAT-157 brought the last four names. They stand only in this question for the page Settings; the rule has none of them.
+    assert code.endswith(
+        "Future<bool> hasScreenLock({LocalAuthentication? window}) async { try { return await (window ?? "
+        "LocalAuthentication()).isDeviceSupported(); } on Exception { return true; } }"
+    )
+    assert code.count("hasScreenLock") == 1 and "hasScreenLock" not in MAIN
 
 
 def test_FEAT236_XC9_TC38_the_rule_asks_no_switch_and_no_kind_of_build():
@@ -184,11 +191,15 @@ def test_FEAT236_XC9_TC55_no_code_gives_the_app_another_name():
         if "ackageName" in line
     ]
     assert lines == [
+        'val isTestApp = packageName.endsWith(".test")',
         "engine.dartExecutor.executeDartEntrypoint(DartExecutor.DartEntrypoint.createDefault(), listOf(packageName))",
         'val address = FileProvider.getUriForFile(this, "$packageName.share", file)',
         "val app = packageManager.getPackageInfo(packageName, 0)",
         ".getHistoricalProcessExitReasons(packageName, 0, 1).firstOrNull() ?: return null",
     ]
+    # SEC-12: the first line only decides about the picture in the list of open apps, never about the lock.
+    assert KOTLIN.count("isTestApp") == 2
+    assert "else if (!isTestApp) window.setFlags(secure, secure)" in KOTLIN
 
 
 def flavours():
