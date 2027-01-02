@@ -81,3 +81,4 @@ The three-digit files are older folder decisions; their numbers stay because oth
 - [`003-planning-stage-tree.json`](003-planning-stage-tree.json): Docs planning-stage tree — README entry point, four living planning docs, per-feature specs, contracts
 - [`004-design-docs-folder.json`](004-design-docs-folder.json): Design documentation folder — community-researched structure for docs/design/
 - [`005-top-level-folders.json`](005-top-level-folders.json): Top-level contracts/, design/, db/ folders — developer target tree
+- [`0075-the-certificate-beside-the-start.json`](0075-the-certificate-beside-the-start.json): The certificate of a start is made while the engine loads; adds to ADR-0068

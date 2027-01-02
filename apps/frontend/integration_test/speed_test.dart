@@ -38,7 +38,8 @@ final line = EngineLine();
 final engine = Engine(
   dataDir: data,
   run: runPython,
-  newLock: (folder) async => line.trust(await newIdentity(folder)),
+  newLock: newIdentity,
+  trust: line.trust,
   client: line,
 );
 

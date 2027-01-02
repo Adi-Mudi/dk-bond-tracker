@@ -69,7 +69,8 @@ class OneApp {
   late final engine = Engine(
     dataDir: folder,
     client: line,
-    newLock: (_) async => line.trust((await giveIdentity(folder)).codeUnits),
+    newLock: (own) async => (await giveIdentity(own)).codeUnits,
+    trust: line.trust,
     run: (given) async {
       starts++;
       // Only what the app gives: nothing in this test names a port.

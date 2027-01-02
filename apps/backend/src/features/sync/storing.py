@@ -6,6 +6,7 @@ from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, replace
 from functools import partial
 from typing import TYPE_CHECKING
+from weakref import WeakKeyDictionary
 
 from backend.src.features.sync import change_store, limits, lowerings, market_store, repository
 from backend.src.features.sync.evidence import INDIA
@@ -26,7 +27,13 @@ SYNC = "refreshIcon"
 DAY_FILES = "day files of nse"
 DAY_MS = 24 * 60 * 60 * 1000
 FILE_BUSY = 5  # SQLITE_BUSY: another connection writes in this moment
+STUCK_AFTER, STUCK_SECONDS = 3, 60  # so many clean-ups in a row found the file busy, over more than this time
+STUCK_GAP_SECONDS = 600  # after a longer pause nobody knows if the file was free meanwhile: counted anew
 Outcome = SourceFacts | SourceFailed | None
+
+_busy_since: "WeakKeyDictionary[Database, tuple[int, float, float]]" = (
+    WeakKeyDictionary()
+)  # how many in a row, the first, the last
 
 
 def now() -> dt.datetime:
@@ -254,15 +261,35 @@ def clean_up(database: "Database", moment: dt.datetime, keep: str | None = None)
     """Deletes the raw answers of earlier days and each bond only looked up more than 24 hours ago, not `keep`.
 
     Each step alone, and after a fault each bond: it goes to the log, never to the Fetch or the start; the next call tries again.
-    It does not wait for a save, so a busy file is no fault: one quiet line for the whole clean-up."""
+    It does not wait for a save, so a busy file is no fault: one quiet line for the whole clean-up.
+    A file that stays busy is one: no save takes a minute, so a lock was forgotten."""
     busy: list[Exception] = []
     midnight = moment.astimezone(INDIA).replace(hour=0, minute=0, second=0, microsecond=0)
     gone = attempt(lambda: clear_snapshots(database, in_ms(midnight)), busy)
     gone += attempt(lambda: drop_unused_bonds(database, in_ms(moment) - DAY_MS, keep, busy), busy)
     if gone:
         attempt(database.empty_log, busy)
-    if busy:
+    if not busy:
+        _busy_since.pop(database, None)
+    elif stays_busy(database):
+        failed(busy[-1])
+    else:
         log.event("job_postponed", jobType=JOB)
+
+
+def stays_busy(database: "Database") -> bool:
+    """Counts this busy clean-up. Many at once are a Sync, and those far apart are chance: only all three limits tell."""
+    moment = steady_seconds()
+    times, first, last = _busy_since.get(database, (0, moment, moment))
+    if moment - last > STUCK_GAP_SECONDS:
+        times, first = 0, moment
+    _busy_since[database] = times + 1, first, moment
+    return times + 1 >= STUCK_AFTER and moment - first > STUCK_SECONDS
+
+
+def steady_seconds() -> float:
+    """A clock that nobody sets, and that goes on while the phone sleeps: time.monotonic stands still then."""
+    return time.clock_gettime(getattr(time, "CLOCK_BOOTTIME", time.CLOCK_MONOTONIC))
 
 
 def attempt(step: Callable[[], int], busy: list[Exception] | None = None) -> int:

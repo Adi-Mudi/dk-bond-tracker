@@ -109,6 +109,31 @@ void main() {
     );
   });
 
+  test('FEAT118 XC6 TC26 a certificate that the list of the phone trusts is '
+      'still refused', () async {
+    final onTheList = await newIdentity();
+    final own = await newIdentity();
+    final server = await serve(onTheList);
+    final folder = Directory.systemTemp.createTempSync('list');
+    addTearDown(() => folder.deleteSync(recursive: true));
+    final list = File('${folder.path}/list')
+      ..writeAsStringSync(onTheList.certificate);
+    final known = File('${folder.path}/own')
+      ..writeAsStringSync(own.certificate);
+    final ran = await Process.run('dart', [
+      '--root-certs-file=${list.path}',
+      '--packages=.dart_tool/package_config.json',
+      'test/core/network/trusts_only_one.dart',
+      '${server.port}',
+      known.path,
+    ]);
+    expect(
+      ran.stdout,
+      'the list: 200\nthe app: refused\n',
+      reason: '${ran.stderr}',
+    );
+  });
+
   test('FEAT118 XC6 TC26 an engine without a lock gets no question', () async {
     final own = await newIdentity();
     var asked = 0;

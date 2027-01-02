@@ -24,12 +24,26 @@ within() {   # within <seconds> <words for adb>
   fi
   return "$code"
 }
+verifier() {   # only on an emulator: who may look at an app, or ask about it, before it is installed (#597)
+  # shellcheck disable=SC2016 # the phone puts the values in
+  within 10 shell 'for one in package_verifier_enable verifier_verify_adb_installs package_verifier_user_consent; do echo "$one: $(settings get global $one)"; done; dumpsys package verifiers | head -n 12' </dev/null || true
+}
 where() {   # after a command that reached its limit: is the phone silent, full, or does only its installer stand still?
   local code=0 ASIDE=1   # within is asked again in here, and then it says only its own line
   echo "--- where the phone stands: memory, disk, how much of the app file is there"
   within 5 shell 'grep -E "^(MemFree|MemAvailable|SwapFree):" /proc/meminfo; df -h /data; uptime; ls -l /data/local/tmp/journeys.apk' || code=$?
   if [ "$code" -ge 124 ]; then echo "--- the phone answers nothing at all"; return; fi
-  if [ -z "${KEPT:-}" ]; then   # on the phone of a person these lines would name its other apps
+  if [ -z "${EMULATOR:-}" ]; then   # it can be the phone of a person: no word and no picture of its page, no list of its apps
+    echo "--- this device is not known to be an emulator, so nothing of its page is shown"
+    echo "--- look at the phone: a question can wait there for an answer, for example of Google Play Protect"
+  else
+    echo "--- who looks at an app before it is installed"; verifier
+    echo "--- the words on the page"
+    within 20 shell 'rm -f /data/local/tmp/page.xml; uiautomator dump /data/local/tmp/page.xml >/dev/null 2>&1; cat /data/local/tmp/page.xml' | grep -oE ' (text|content-desc)="[^"]+"' | head -n 30 || true
+    if [ -n "${SEEN:-}" ]; then
+      mkdir -p "$SEEN"; within 10 exec-out screencap -p > "$SEEN/zz-where.png" || true
+      if [ -s "$SEEN/zz-where.png" ]; then echo "--- a picture of the page is kept: zz-where.png"; else echo "--- the phone gave no picture"; fi
+    fi
     echo "--- open installations"; within 5 shell 'dumpsys package installs | head -n 40' || true
     echo "--- the last lines of the package manager"
     within 5 logcat -d -v time -s PackageManager:V PackageInstaller:V PackageInstallerSession:V PackageManagerShellCommand:V \
@@ -37,6 +51,7 @@ where() {   # after a command that reached its limit: is the phone silent, full,
   fi
   echo "--- end"
 }
+EMULATOR=""   # only_an_emulator fills it, after the device has said so
 PHONE=(within 60)
 SLOW=(within 300)   # an installation, a start of the app, a whole database
 # The same as adb install --no-streaming, in steps of its own, so that a phone that stands still names the step (#597).
@@ -134,11 +149,13 @@ finish() {   # finish <part> passed|closed: waits at most 10 minutes for that en
 
 only_an_emulator() {
   [[ "$("${PHONE[@]}" shell 'getprop ro.kernel.qemu; getprop ro.boot.qemu')" == *1* ]] || stop "$DKBT_DEVICE is no emulator: name the installed apk too"
+  EMULATOR=1
 }
 on_emulator() {
   only_an_emulator
   trap 'network enable' EXIT
   within 120 shell am wait-for-broadcast-idle >/dev/null 2>&1 || true   # the work after the start of Android
+  echo "--- who looks at an app before it is installed"; verifier
   put_app "$APK"
   inside 'rm -rf files databases shared_prefs'
 }
@@ -286,7 +303,7 @@ nothing_stays() {   # on an emulator only; the older app of the next test could 
   "${PHONE[@]}" shell locksettings clear --old "$PIN" >/dev/null 2>&1 || true
 }
 finished_apps() {
-  local place seen=""
+  local place seen="" back="" tapped="" typed=""
   only_an_emulator
   [[ "$DKBT_DEVICE" == emulator-* ]] || stop "$DKBT_DEVICE is no emulator"
   trap nothing_stays EXIT
@@ -299,23 +316,27 @@ finished_apps() {
     "${PHONE[@]}" shell input keyevent HOME; sleep 3
   done
   echo "the finished TEST app opens without a question"
-  "${PHONE[@]}" shell am force-stop "$APP"   # one port for both engines (#688); both apps open together are another test
+  "${PHONE[@]}" shell am force-stop "$APP"   # both apps open together are another test, two_apps.sh
   put_app "$FINISHED"
   open_it "$REAL_ID"
   for _ in 1 2; do   # a lock that opens by itself is gone at the second look
     wait_until "$REAL_ID" 'locked|asks' open "the finished real app is open without a question" "the finished real app never showed its lock"
     sleep 5
   done
+  # the app asks by itself; that question is sent away, so that the button Unlock must ask again. Only then comes the PIN
   for _ in $(seq 1 30); do
     seen="$(seen_of "$REAL_ID")"
     case "$seen" in
-      *asks*) "${PHONE[@]}" shell "input text $PIN; input keyevent ENTER";;
-      *locked*) place="$(place_of "$(shown_page)" unlock)"; [ -z "$place" ] || "${PHONE[@]}" shell "input tap $place";;
+      *asks*) if [ -n "$tapped" ]; then typed=1; "${PHONE[@]}" shell "input text $PIN; input keyevent ENTER"
+        else back=1; "${PHONE[@]}" shell input keyevent BACK; fi;;
+      *locked*) place="$(place_of "$(shown_page)" unlock)"
+        if [ -n "$place" ]; then "${PHONE[@]}" shell "input tap $place"; tapped="$back"; fi;;
       *open*) break;;
     esac
     sleep 2
   done
   [ "$seen" = open ] || { last_page; stop "the finished real app did not open with the PIN"; }
+  [ -n "$typed" ] || stop "the finished real app opened after Unlock without the PIN"
   echo "the finished real app opens only with the PIN"
 }
 
@@ -397,6 +418,6 @@ if [ -z "$KEPT" ]; then   # a silent NSE and a packed list, in an empty app of t
   "${PHONE[@]}" shell am force-stop "$APP"
   inside 'rm -rf files databases shared_prefs'
   for part in 8 9 10; do start "$part"; finish "$part" passed; done
-  inside 'cat files/seen-answers.txt' | tee "${SEEN:-.}/zz-answers.txt"
+  inside 'cat files/seen-answers.txt' | tee ${SEEN:+"$SEEN/zz-answers.txt"}   # only GitHub keeps them
 fi
 echo "all journeys passed"

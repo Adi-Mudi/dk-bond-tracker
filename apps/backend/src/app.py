@@ -117,6 +117,7 @@ def main(changelog: Path) -> int:
             (folder / "run").mkdir(mode=0o700, exist_ok=True)
             for sign in signs:  # empty files: a full phone still takes them
                 (folder / "run" / sign).touch(mode=0o600)
+            (folder / "run/identity").unlink(missing_ok=True)  # the key of an engine that ended before it read it
 
 
 def tell_full(error: BaseException) -> None:
@@ -139,11 +140,12 @@ def run(changelog: Path) -> int:
         log.event("db_open_failed", excType=type(e).__name__)
         tell_full(e)
         return 3
-    from backend.src.shared.http.identity import read_identity
+    from backend.src.shared.http.identity import read_identity, wait_for_identity
     from backend.src.shared.http.nonce import write_port
     from backend.src.shared.http.unread import refused_by_the_server
     from backend.src.shared.web_server import create_server
 
+    wait_for_identity(settings.data_dir)
     try:
         lock = read_identity(settings.data_dir)
     except OSError as e:  # also a file that holds no certificate

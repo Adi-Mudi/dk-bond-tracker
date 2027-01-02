@@ -1,7 +1,9 @@
 """The look into the finished app: size, permissions, parts, shrunk code and debug symbols, each with a planted mistake."""
 
+import base64
 import importlib.util
 import io
+import json
 import struct
 import zipfile
 import zlib
@@ -279,12 +281,14 @@ def words_chunk(words):
     return chunk(1, head, struct.pack(f"<{len(words)}I", *places) + data)
 
 
-def table(resources, package="com.dkbondtracker.app", texts=()):
+def table(resources, package="com.dkbondtracker.app", texts=(), dense=None):
     """A resources.arsc as Android's tool writes it: {"type/name": a text, or ("@", "type/name") for another resource}. Each
-    type numbers its names in the order of the alphabet, so a new name moves the numbers after it."""
+    type numbers its names in the order of the alphabet, so a new name moves the numbers after it. `dense`: more values of some
+    of them, for phones with a dense display."""
+    dense = dense or {}
     types = sorted({one.partition("/")[0] for one in resources})
     keys = sorted({one.partition("/")[2] for one in resources})
-    texts = [*texts, *(one for one in resources.values() if isinstance(one, str))]
+    texts = [*texts, *(one for one in (*resources.values(), *dense.values()) if isinstance(one, str))]
     number = {}
     for t, kind in enumerate(types):
         inside = sorted(one for one in resources if one.startswith(kind + "/"))
@@ -297,24 +301,34 @@ def table(resources, package="com.dkbondtracker.app", texts=()):
             struct.pack("<BBHI", t + 1, 0, 0, len(inside)),
             bytes(4 * len(inside)),
         )
-        entries = b""
-        for one in inside:
-            value = resources[one]
-            word = (
-                (3, texts.index(value))
-                if isinstance(value, str)
-                else (1, number[value[1]])
-            )
-            entries += struct.pack(
-                "<HHIHBBI", 8, 0, keys.index(one.partition("/")[2]), 8, 0, *word
-            )
-        head = struct.pack("<BBHII", t + 1, 0, 0, len(inside), 84 + 4 * len(inside))
-        places = struct.pack(f"<{len(inside)}I", *range(0, 16 * len(inside), 16))
-        body += chunk(0x201, head + struct.pack("<I", 64) + bytes(60), places + entries)
+        for device, given in ((bytes(60), resources), (struct.pack("<10xH48x", 480), dense)):
+            here = [one for one in inside if one in given]
+            if here:
+                body += values_of(t, inside, here, given, device, keys, texts, number)
     name = package.encode("utf-16-le").ljust(256, b"\0")
     head = struct.pack("<I", 0x7F) + name + struct.pack("<5I", 0, 0, 0, 0, 0)
     whole = words_chunk(texts) + chunk(0x200, head, body)
     return struct.pack("<HHII", 2, 12, 12 + len(whole), 1) + whole, number
+
+
+def values_of(t, inside, here, given, device, keys, texts, number):
+    """The values of one type for one kind of phone."""
+    entries = b""
+    for one in here:
+        value = given[one]
+        word = (
+            (3, texts.index(value))
+            if isinstance(value, str)
+            else (1, number[value[1]])
+        )
+        entries += struct.pack(
+            "<HHIHBBI", 8, 0, keys.index(one.partition("/")[2]), 8, 0, *word
+        )
+    head = struct.pack("<BBHII", t + 1, 0, 0, len(inside), 84 + 4 * len(inside))
+    places = struct.pack(
+        f"<{len(inside)}I", *(16 * here.index(one) if one in here else 0xFFFFFFFF for one in inside)
+    )
+    return chunk(0x201, head + struct.pack("<I", 64) + device, places + entries)
 
 
 def binary_xml(*numbers):
@@ -323,9 +337,19 @@ def binary_xml(*numbers):
 
 
 SIGN = ("color/ic_launcher_background", "drawable/ic_launcher_foreground")
+ICON_FILES = json.loads(Path(__file__).with_name("icon_files.json").read_text(encoding="utf-8"))
 
 
-def resources_of(own_id, more=(), package=None, texts=()):
+def icon_file(name, number, mark=None):
+    """A real file of Android's tool, with the numbers of these resources."""
+    data = bytearray(zlib.decompress(base64.b64decode(ICON_FILES[name]["file"])))
+    for one, places in ICON_FILES[name]["numbers"].items():
+        for at in places:
+            data[at : at + 4] = struct.pack("<I", number[mark if "_mark_" in one else one])
+    return bytes(data)
+
+
+def resources_of(own_id, more=(), package=None, texts=(), dense=None):
     """The resources of the real app or of an app with a mark: {file: content}, and the number of each resource."""
     mark = "drawable/ic_launcher_mark_" + own_id.rpartition(".")[2]
     marked = own_id != REAL
@@ -340,19 +364,16 @@ def resources_of(own_id, more=(), package=None, texts=()):
         **({mark: "res/m.xml"} if marked else {}),
         **dict(more),
     }
-    arsc, number = table(found, package or own_id, texts)
-    icon = [
-        number[one]
-        for one in (*SIGN, mark if marked else "drawable/ic_launcher_monochrome")
-    ]
+    found = {one: value for one, value in found.items() if value is not None}
+    arsc, number = table(found, package or own_id, texts, dense)
     files = {
         "resources.arsc": arsc,
         "res/a.png": b"the sign",
         "res/b.png": b"" if marked else b"the sign in one colour" * 9,
         "res/c.png": b"the name",
-        "res/d.xml": binary_xml(*icon),
+        "res/d.xml": icon_file("test icon" if marked else "real icon", number, mark),
         "res/e.xml": binary_xml(number["drawable/launch_name"]),
-        **({"res/m.xml": binary_xml()} if marked else {}),
+        **({"res/m.xml": icon_file("test mark", number)} if marked else {}),
     }
     return files, number
 
