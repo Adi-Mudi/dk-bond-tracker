@@ -16,9 +16,9 @@ ready = {}
 
 def changed(text, name, *pairs):
     for old, new in pairs:
-        found = len(re.findall(old, text, re.S))
+        found = len(re.findall(old, text, re.DOTALL))
         assert found == 1, f"{name}: {old[:60]!r} found {found} times"
-        text = re.sub(old, lambda m, new=new: new, text, flags=re.S)
+        text = re.sub(old, lambda m, new=new: new, text, flags=re.DOTALL)
     return text
 
 
@@ -28,7 +28,7 @@ def change(name, *pairs):
 
 # never the real app: also the release build has the id of the TEST app
 change("apps/frontend/android/app/build.gradle.kts", (r'val isTest = name != "release"', "val isTest = true"))
-version = re.search(r"^version: ([\d.]+)\+\d+$", (ROOT / "apps/frontend/pubspec.yaml").read_text(encoding="utf-8"), re.M)
+version = re.search(r"^version: ([\d.]+)\+\d+$", (ROOT / "apps/frontend/pubspec.yaml").read_text(encoding="utf-8"), re.MULTILINE)
 assert version, "pubspec.yaml: no version"
 change("apps/frontend/pubspec.yaml", (re.escape(version[0]) + r"\n", f"version: {version[1]}+{NUMBER}\n"))
 change(
