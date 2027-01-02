@@ -594,7 +594,9 @@ def numbers(one, two):
     told = [subprocess.run(ask, capture_output=True, text=True, check=True).stdout.splitlines() for ask in asked]
     lines = [pair for pair in zip(*told, strict=True) if pair[0] != pair[1]]
     say(f"different lines in the manifest: {lines}")
-    if other != ["AndroidManifest.xml"] or len(lines) != 1 or "versionCode" not in lines[0][0]:
+    # The signature names the sum of the manifest, so its three files follow the number; nothing else may differ.
+    signed = {name for name in other if re.fullmatch(r"META-INF/(MANIFEST\.MF|[A-Z0-9_]+\.(SF|RSA))", name)}
+    if set(other) - signed != {"AndroidManifest.xml"} or len(lines) != 1 or "versionCode" not in lines[0][0]:
         stop("the two files differ in more than the number")
 
 
