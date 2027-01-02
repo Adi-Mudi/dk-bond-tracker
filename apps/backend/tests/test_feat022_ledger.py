@@ -98,7 +98,17 @@ def test_FEAT022_AC4_TC6_search_and_status_narrow_the_rows_and_all_counts_them(e
 def test_FEAT022_AC2_TC7_a_foreign_cursor_is_refused(engine, cursor):
     assert engine.bonds(cursor=cursor).status_code == 400
     assert engine.ask("getBonds", "GET", "/bonds").status_code == 400
-    assert engine.ask("getBonds", "GET", "/bonds", query={"view": "holding"}).status_code == 400
+    assert engine.ask("getBonds", "GET", "/bonds", query={"view": "soon"}).status_code == 400
+
+
+def test_FEAT033_AC7_TC64_the_view_holding_is_the_portfolio(engine):
+    watched, bought = (engine.saved(isin=isin_of(code), broker="Grip") for code in ("1A1A", "2B2B"))
+    engine.buy(bought["id"])
+    answer = engine.bonds(view="holding")
+    counts = answer.json["counts"]
+    assert (answer.status_code, [one["id"] for one in answer.json["items"]]) == (200, [bought["id"]])
+    assert (counts["all"], counts["holding"], counts["watching"]) == (1, 1, 1)
+    assert [one["id"] for one in engine.bonds().json["items"]] == [watched["id"]]
 
 
 def test_FEAT022_AC5_TC8_a_bought_bond_leaves_the_watchlist(engine):

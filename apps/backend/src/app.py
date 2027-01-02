@@ -13,10 +13,13 @@ from typing import TYPE_CHECKING
 import migrate
 
 from backend.src.features.alerts.service import AlertsService
+from backend.src.features.goals.service import GoalsService
 from backend.src.features.maintenance import service as maintenance
+from backend.src.features.portfolio.service import PortfolioService
 from backend.src.features.sync import storing
 from backend.src.features.sync.market import Market
 from backend.src.features.sync.round import SyncRound
+from backend.src.features.watchlist import repository as watchlist_store
 from backend.src.features.watchlist.service import WatchlistService
 from backend.src.shared import jobs
 from backend.src.shared import logging as log
@@ -75,6 +78,8 @@ def build(settings: Settings, changelog: Path, transport: "web_client.BaseTransp
     with ThreadPoolExecutor(1, "bond-file") as beside:
         checked = beside.submit(make_ready, database)
         from backend.src.features.alerts.controller import add_alerts
+        from backend.src.features.goals.controller import add_goals
+        from backend.src.features.portfolio.controller import add_portfolio
         from backend.src.features.sync.controller import add_sync
         from backend.src.features.watchlist.controller import add_watchlist
         from backend.src.shared import web_server  # noqa: F401 - loaded here, used by run
@@ -96,8 +101,11 @@ def build(settings: Settings, changelog: Path, transport: "web_client.BaseTransp
     market = Market(database, transport)
     rounds = SyncRound(database, websites.look_up, market)
     add_sync(app, rounds)
-    add_watchlist(app, WatchlistService(database, websites.look_up, rounds, market), replays)
+    portfolio = PortfolioService(database, websites.look_up, market, watchlist_store.log)
+    add_watchlist(app, WatchlistService(database, websites.look_up, rounds, market, portfolio), replays)
+    add_portfolio(app, portfolio, replays)
     add_alerts(app, AlertsService(database), replays)
+    add_goals(app, GoalsService(database, storing.now), replays)
     return app
 
 
