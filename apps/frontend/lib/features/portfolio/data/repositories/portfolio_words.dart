@@ -33,8 +33,25 @@ String agencyName(engine.RatingAgency agency, String? name) => switch (agency) {
   },
 };
 
-PayoutCycle? _cycle(engine.PayoutCycle? cycle) =>
-    PayoutCycle.values.asNameMap()[cycle?.wire];
+/// No default: a new word of the contract does not pass the compiler.
+PayoutCycle? _cycle(engine.PayoutCycle? cycle) => switch (cycle) {
+  engine.PayoutCycle.monthly => PayoutCycle.monthly,
+  engine.PayoutCycle.quarterly => PayoutCycle.quarterly,
+  engine.PayoutCycle.halfYearly => PayoutCycle.halfYearly,
+  engine.PayoutCycle.annual => PayoutCycle.annual,
+  engine.PayoutCycle.atMaturity => PayoutCycle.atMaturity,
+  engine.PayoutCycle.unrecognized || null => null,
+};
+
+IssuerType? _issuer(engine.IssuerType? type) => switch (type) {
+  engine.IssuerType.corporateBond => IssuerType.corporateBond,
+  engine.IssuerType.ncd => IssuerType.ncd,
+  engine.IssuerType.sdi => IssuerType.sdi,
+  engine.IssuerType.government => IssuerType.government,
+  engine.IssuerType.fd => IssuerType.fd,
+  engine.IssuerType.nbfc => IssuerType.nbfc,
+  engine.IssuerType.unrecognized || null => null,
+};
 
 HeldBond heldBond(engine.Bond bond) => HeldBond(
   id: bond.id,
@@ -66,7 +83,7 @@ HeldBond heldBond(engine.Bond bond) => HeldBond(
   rating: _words(bond.rating),
   ratingLowered: bond.ratingLowered?.value ?? false,
   secured: bond.secured,
-  issuerType: IssuerType.values.asNameMap()[bond.issuerType?.wire],
+  issuerType: _issuer(bond.issuerType),
   cycle: _cycle(bond.payoutCycle),
   broker: _words(bond.broker),
   brokerRef: _words(bond.brokerRef),
