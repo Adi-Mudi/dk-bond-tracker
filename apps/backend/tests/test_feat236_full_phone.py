@@ -167,11 +167,18 @@ def test_FEAT236_XC12_TC95_a_new_name_that_fails_leaves_no_file_of_the_app(phone
 
 @pytest.mark.parametrize("missing", ["migrate", "backend.src.app"])
 def test_FEAT236_XC12_TC96_an_engine_that_cannot_load_its_first_parts_still_ends_the_start(phone, monkeypatch, missing):
-    (phone / "run/identity").write_text("a key", encoding="ascii")
+    key, steps, delete = phone / "run/identity", [], Path.unlink
+    key.write_text("a key", encoding="ascii")
+
+    def watched(file, missing_ok=False):
+        steps.append((file.name, key.exists()))
+        delete(file, missing_ok=missing_ok)
+
+    monkeypatch.setattr(Path, "unlink", watched)
     monkeypatch.setitem(sys.modules, missing, None)  # Python: this part is not there
     with pytest.raises(ImportError):
         runpy.run_path(str(ROOT / "apps/backend/src/main.py"))
-    assert left(phone) == []
+    assert (left(phone), steps) == ([], [("running", True), ("identity", True)])
 
 
 def test_FEAT236_XC12_TC96_only_a_missing_part_is_ended_by_the_start_file(phone, monkeypatch, tmp_path):
