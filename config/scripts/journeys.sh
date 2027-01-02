@@ -16,8 +16,24 @@ if [ "$KEPT" = older ]; then KEPT=""; OLDER="${3:?name the older apk}"; fi
 within() {   # within <seconds> <words for adb>
   local limit="$1" code=0; shift
   timeout --foreground -k 5 "$limit" adb -s "$DKBT_DEVICE" "$@" || code=$?
-  if [ "$code" = 124 ] || [ "$code" = 137 ]; then echo "the phone gave no answer in $limit seconds: adb $*" >&2; fi
+  if [ "$code" = 124 ] || [ "$code" = 137 ]; then
+    echo "the phone gave no answer in $limit seconds: adb $*" >&2
+    [ -n "${ASIDE:-}" ] || where </dev/null >&2 || true
+  fi
   return "$code"
+}
+where() {   # after a command that reached its limit: is the phone silent, full, or does only its installer stand still?
+  local code=0 ASIDE=1   # within is asked again in here, and then it says only its own line
+  echo "--- where the phone stands: memory, disk"
+  within 5 shell 'grep -E "^(MemFree|MemAvailable|SwapFree):" /proc/meminfo; df -h /data; uptime' || code=$?
+  if [ "$code" -ge 124 ]; then echo "--- the phone answers nothing at all"; return; fi
+  if [ -z "${KEPT:-}" ]; then   # on the phone of a person these lines would name its other apps
+    echo "--- open installations"; within 5 shell 'dumpsys package installs | head -n 40' || true
+    echo "--- the last lines of the package manager"
+    within 5 logcat -d -v time -s PackageManager:V PackageInstaller:V PackageInstallerSession:V PackageManagerShellCommand:V \
+      installd:V dex2oat:V DefContainer:V StorageManagerService:V vold:V lowmemorykiller:V ActivityManager:W | tail -n 40 || true
+  fi
+  echo "--- end"
 }
 PHONE=(within 60)
 SLOW=(within 300)   # an installation, a start of the app, a whole database
