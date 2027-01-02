@@ -2,10 +2,10 @@
   "id": "backend-errors-detail",
   "kind": "pass2_detail",
   "title": "Stage 7 · Errors & logs — pass 2 detail (subtab 9 groups 4–8)",
-  "version": "1.3.11",
-  "versionNote": "requests-asks-the-websites",
+  "version": "1.3.12",
+  "versionNote": "a-clean-up-that-waits",
   "owner": "Claude (tech lead)",
-  "updatedOn": "2027-01-01",
+  "updatedOn": "2027-01-02",
   "status": "complete — all 92 checkpoints of subtab 9 audited by both auditors; gate PROVISIONAL (pass2-review.json)",
   "stage": 7,
   "pass": 2,
@@ -715,6 +715,11 @@
       "date": "2026-12-29",
       "version": "1.3.9+own-request-check",
       "note": "S9 rate limits: 22 operations answer 429 in the contract (it said 20)"
+    },
+    {
+      "date": "2027-01-02",
+      "version": "1.3.12+a-clean-up-that-waits",
+      "note": "job_postponed, INFO: the clean-up found the file busy (SQLITE_BUSY) and the next one does it; every other fault stays job_failed (issue 698)"
     }
   ],
   "field_dictionary": {
@@ -888,6 +893,10 @@
     "job_failed": [
       "ERROR",
       "jobId, jobType, attempt, code, excType, stack"
+    ],
+    "job_postponed": [
+      "INFO",
+      "jobType"
     ],
     "job_timeout": [
       "WARNING",
