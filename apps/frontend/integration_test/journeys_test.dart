@@ -8,9 +8,11 @@ import 'package:app/core/network/api_client.dart';
 import 'package:app/core/network/connection.dart';
 import 'package:app/core/network/engine.dart';
 import 'package:app/core/network/generated/engine_api.dart';
+import 'package:app/core/storage/lock_sign.dart';
 import 'package:app/core/storage/phone_lock.dart';
 import 'package:app/core/widgets/app_lock.dart';
 import 'package:app/core/widgets/app_text_field.dart';
+import 'package:app/features/settings/data/repositories/app_lock_store.dart';
 import 'package:app/features/watchlist/presentation/widgets/ledger_view.dart';
 import 'package:app/features/watchlist/presentation/widgets/own_fact.dart';
 import 'package:app/features/watchlist/presentation/widgets/remove_window.dart';
@@ -23,6 +25,8 @@ import 'package:integration_test/integration_test.dart';
 import 'package:app/core/storage/app_folder.dart';
 import 'package:app/core/network/python_engine.dart';
 import 'package:app/core/network/web_client.dart';
+
+import 'portfolio_goals_journeys.dart';
 
 const fine = 'INE000X07011';
 const sameCompany = 'INE000X07029';
@@ -185,12 +189,21 @@ void startApart() {
   );
 }
 
+/// Starts the app; the rehearsal on a computer puts its own way here.
+void Function() startApp = ownFolder.isEmpty ? app.main : startApart;
+
 /// The app from its first page to the Watchlist, as after a tap on its icon.
 Future<void> openWatchlist(WidgetTester tester) async {
   final onError = FlutterError.onError;
-  ownFolder.isEmpty ? app.main() : startApart();
+  final clock = Stopwatch()..start();
+  startApp();
   FlutterError.onError = onError;
   await until(tester, find.text('Watchlist'));
+  debugPrint('JOURNEYS: first page after ${clock.elapsedMilliseconds} ms');
+  await StateScope.containerOf(tester.element(find.text('Watchlist').last))
+      .read(appLockRepositoryProvider)
+      .read();
+  debugPrint('JOURNEYS: lock setting after ${clock.elapsedMilliseconds} ms');
   await tester.tap(find.text('Watchlist').last);
   await rest(tester);
   await until(tester, find.text('Loading your bonds'), gone: true);
@@ -540,6 +553,10 @@ void realLock() {
   testWidgets('SEC-02 only the right finger opens the app lock', (
     tester,
   ) async {
+    final clock = Stopwatch()..start();
+    var times = 0;
+    // The sign of the real app, so the time to the question is the real one.
+    const sign = LockSign(appFolder);
     await tester.pumpWidget(
       MaterialApp(
         localizationsDelegates: AppLocalizations.localizationsDelegates,
@@ -547,10 +564,16 @@ void realLock() {
         home: AppLock(
           unlock: (reason, {required tapped}) async {
             debugPrint('JOURNEYS: Android asks for the finger');
+            if (times++ == 0) {
+              debugPrint(
+                'JOURNEYS: lock question after ${clock.elapsedMilliseconds} ms',
+              );
+            }
             final open = await unlock(reason, tapped: tapped);
             debugPrint('JOURNEYS: Android said $open');
             return open;
           },
+          mayOpen: sign.stands,
           child: const Text('the private pages'),
         ),
       ),
@@ -587,6 +610,14 @@ Future<void> main() async {
       savedAfterUpdate();
     case '7':
       realLock();
+    case '8':
+      portfolioAndGoals();
+    case '9':
+      killedByAndroid();
+    case '10':
+      afterKill();
+    case '11':
+      boughtInTheOlderApp();
     default:
       test('no journey', () => fail('unknown part $part'));
   }
