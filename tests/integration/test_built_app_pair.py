@@ -2,12 +2,14 @@
 (FEAT-236 XC-10). Every test plants one difference that READER-13 or Android's tools could bring."""
 
 import importlib.util
+import re
 import struct
 import zlib
 from pathlib import Path
 
 import pytest
 
+ROOT = Path(__file__).resolve().parents[2]
 SPEC = importlib.util.spec_from_file_location(
     "built_app_of_pairs", Path(__file__).with_name("test_built_app.py")
 )
@@ -311,3 +313,13 @@ def test_FEAT236_XC10_TC67_the_hints_differ_only_by_the_sum_of_the_java_code(
     ):  # of another code, of the other app, other words
         good, said = tell(tmp_path, capsys, real={"change": hints(real)}, change=bad)
         assert not good and f"ERROR {place}" in said
+
+
+def test_FEAT236_XC10_TC65_the_spec_names_the_limits_in_the_words_of_the_program():
+    """A short hidden word or another colour is not seen: the spec promises no more than the head of the program (#705)."""
+    words = (ROOT / "config/scripts/compare_built_apps.py").read_text(encoding="utf-8").split('"""')[1]
+    limits = re.search(r"Each of these files holds only.*?words of the source", " ".join(words.split()))[0]
+    spec = (ROOT / "docs/specs/FEAT-236.json").read_text(encoding="utf-8")
+    rule = next(line for line in spec.splitlines() if line.strip().startswith('["FEAT-236.XC-10", '))
+    assert limits in rule
+    assert "elements and words" not in rule

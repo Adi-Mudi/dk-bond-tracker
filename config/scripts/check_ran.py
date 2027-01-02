@@ -33,7 +33,7 @@ TOPS = {"test": "tests/", "engine-tests": "apps/backend/"}
 # without the word of this test nobody knows that the others ran: --setup-only writes every test as passed
 BAITS = {
     "test": ("tests/integration/test_this_run.py", "test_this_run_really_runs_its_tests"),
-    "engine-tests": ("apps/backend/tests/test_feat236_this_run.py", "test_this_run_really_runs_its_tests"),
+    "engine-tests": ("apps/backend/tests/test_engine_run_is_real.py", "test_this_run_really_runs_its_tests"),
 }
 LOCK = "test/feat236_test_app_without_lock_test.dart"  # release_tests.sh runs it as the real app and as the TEST app
 DART_VALUE = re.compile(r"(?<!\\)\$(?:\w+|\{[^}]*\})")

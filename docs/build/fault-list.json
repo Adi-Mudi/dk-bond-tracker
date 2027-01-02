@@ -3,12 +3,12 @@
  "id": "fault-list",
  "title": "The faults that came back: the test that stops each, and the check that runs it",
  "version": "0.1.0",
- "versionStage": "dev.9",
+ "versionStage": "dev.10",
  "versionNote": "each-fault-has-its-test",
  "status": "in use",
  "owner": "Claude (tech lead)",
  "updatedOn": "2027-01-02",
- "rule": "One line for each fault that the Developer saw, or that a reader planted and no required test caught. guarded: each named test stands in the code and the named check runs it. waiting: the repair is not in this code yet; as soon as a named test is there, the line must be made guarded in the same change. open: no test shows the fault, and the line says why. sha256 is the sum of the own text of a test; who changes a named test reads it and then runs config/scripts/check_fault_list.py renew with its name. A test that is renamed, deleted, switched off or has another text than its sum makes config/scripts/check_fault_list.py red; the check test runs it on every pull request (tests/integration/test_fault_list.py). For a phone script the name is a function of it, and the workflow of the phones must call the script. A test of the journeys must lie in a part that config/scripts/journeys.sh runs. journey-tests does not stop a merge yet: its last job journeys-green is not a required check of feat; #705 plans this setting. Until then a person reads its result before a merge.",
+ "rule": "One line for each fault that the Developer saw, or that a reader planted and no required test caught. guarded: each named test stands in the code and the named check runs it. waiting: the repair is not in this code yet; as soon as a named test is there, the line must be made guarded in the same change. open: no test shows the fault, and the line says why. sha256 is the sum of the own text of a test; cases is the number of its cases when it runs over a table (1 when absent); config/scripts/check_ran.py is red with fewer, as soon as the workflows call it. Who changes a named test reads it and then runs config/scripts/check_fault_list.py renew with its name. A test that is renamed, deleted, switched off or has another text than its sum makes config/scripts/check_fault_list.py red; the check test runs it on every pull request (tests/integration/test_fault_list.py). For a phone script the name is a function of it, and the workflow of the phones must call the script. A test of the journeys must lie in a part that config/scripts/journeys.sh runs. journey-tests does not stop a merge yet: its last job journeys-green is not a required check of feat; #705 plans this setting. Until then a person reads its result before a merge.",
  "faults": [
   {
    "id": "612",
