@@ -49,6 +49,7 @@ APPROVED_BY = {
     False: "the Developer (locked back-end design; design/backend/be-lock.json, PROVISIONAL)",
 }
 DRAFTED_BY = "AI (Claude), checked by AGY; line check by the Developer pending"
+DRAFTED_LATER = {"W19": "AI (Claude), read by the lead; line check by the Developer pending"}   # parts that AGY has not checked
 
 # Engine features: the job they come from, for Offline and Risk class (they have no contract operation of their own).
 # Offline: "offline" works without the network; "partly" needs it only for the outside call; "online" is a job
@@ -243,7 +244,7 @@ def component_inventory():
         r["Design link"] = design_link(r)
         f = used.get(r["Component ID"], [])
         r["Used by features"] = ", ".join(f) if f else "— (used by no feature)"
-        r["Drafted by"] = DRAFTED_BY
+        r["Drafted by"] = DRAFTED_LATER.get(r["Component ID"], DRAFTED_BY)
     return rows, to_csv(CCOLS, [[r[c] for c in CCOLS] for r in rows])
 
 
