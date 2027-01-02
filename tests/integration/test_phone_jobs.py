@@ -468,3 +468,253 @@ def test_the_files_of_the_pull_request_are_read_from_its_merge(tmp_path):
 def test_the_real_workflow_has_no_gap():
     flow = (ROOT / ".github/workflows/journey-tests.yml").read_text(encoding="utf-8")
     assert gaps(yaml.safe_load(flow)) == []
+
+
+WORKFLOW = ROOT / ".github/workflows/journey-tests.yml"
+
+
+def form(text):
+    """The workflow without its lines of comment and without the pinned numbers of the actions, which a robot raises."""
+    lines = [
+        re.sub(r"(uses: \S+@)[0-9a-f]{40}( # v[\d.]+)?$", r"\1PIN", line)
+        for line in text.splitlines()
+        if line.strip() and not line.lstrip().startswith("#")
+    ]
+    return "\n".join(lines) + "\n"
+
+
+# The one form that a person has read: gaps() names the known faults, this finds every other one. Whoever changes the workflow
+# changes the same lines here.
+FORM = r'''
+name: journey-tests
+on:
+  pull_request:   # no filter of files: journeys-green must always be there. The job "changed" says whether the phones run
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: journey-tests-${{ github.ref }}
+  cancel-in-progress: true
+env:
+  FLUTTER_COMMIT: c197ca5199e9ee5661e865596c9c07294dfab51c   # version 3.47.9, apps/frontend/.flutter-version
+jobs:
+  changed:   # do the phones have to run? Only for a change of documents alone they do not
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      phones: ${{ steps.look.outputs.phones }}
+    steps:
+      - uses: actions/checkout@PIN
+        with:
+          fetch-depth: 2   # the merge of the pull request and what it is merged into
+          persist-credentials: false
+      - id: look
+        run: python3 -B config/scripts/phone_jobs.py needed >> "$GITHUB_OUTPUT"
+  first:
+    needs: [changed]
+    if: needs.changed.outputs.phones == 'yes'
+    name: Start, lock and both apps, Android API ${{ matrix.api }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        api: [28, 36]   # the oldest and the newest supported Android
+    steps:
+      - &checkout
+        uses: actions/checkout@PIN
+        with:
+          persist-credentials: false
+      - &flutter-store
+        name: Saved Flutter and app packages
+        uses: actions/cache@PIN
+        with:
+          path: |
+            ~/flutter
+            ~/.pub-cache
+          key: flutter-${{ env.FLUTTER_COMMIT }}-${{ hashFiles('apps/frontend/pubspec.lock') }}
+      - &flutter
+        name: Flutter, exactly the pinned commit
+        run: |
+          if [ ! -d ~/flutter/.git ]; then
+            git clone --quiet --depth 1 --branch "$(cat apps/frontend/.flutter-version)" https://github.com/flutter/flutter ~/flutter
+          fi
+          test "$(git -C ~/flutter rev-parse HEAD)" = "$FLUTTER_COMMIT"
+          echo "$HOME/flutter/bin" >> "$GITHUB_PATH"
+          ~/flutter/bin/flutter config --no-analytics >/dev/null
+          cd apps/frontend && ~/flutter/bin/flutter pub get --enforce-lockfile
+      - &emulator
+        name: Emulator
+        env:
+          API: ${{ matrix.api }}
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules >/dev/null
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm --settle
+          df -h /
+          bash config/scripts/emulator.sh "$API"
+      - &android-store
+        name: Saved Android packages of code-checks, only read here
+        uses: actions/cache/restore@PIN
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+            ~/.flet/cache
+          key: android-${{ hashFiles('apps/frontend/android/**/*.gradle*', 'apps/frontend/android/**/*.lockfile', 'apps/frontend/android/gradle/**', 'apps/backend/requirements-android.lock', 'apps/backend/python-android.sha256') }}
+      - name: Both finished apps start, and only the real one has a lock
+        run: |
+          export JAVA_HOME="$JAVA_HOME_21_X64" PATH="$ANDROID_HOME/platform-tools:$PATH"
+          mkdir -p "$RUNNER_TEMP/seen"
+          (while sleep 5; do adb exec-out screencap -p > "$RUNNER_TEMP/seen/$(date +%H%M%S).png" || true; done) &
+          DKBT_DEVICE=emulator-5554 bash config/scripts/build_android.sh finished
+      - name: Both finished apps open together, each with its own engine and bonds
+        run: |   # the step before has built both files
+          export PATH="$ANDROID_HOME/platform-tools:$PATH"
+          APKS=apps/frontend/build/app/outputs/flutter-apk
+          DKBT_DEVICE=emulator-5554 timeout -k 5 1200 bash config/scripts/two_apps.sh "$APKS/app-x86_64-test-saved.apk" "$APKS/app-x86_64-release-saved.apk"
+      - &new-checksums
+        name: Checksums of new Android packages, a proposal to be read
+        if: failure() && matrix.api == 36 && hashFiles('apps/frontend/android/build/reports/dependency-verification/**') != ''
+        run: |
+          export JAVA_HOME="$JAVA_HOME_21_X64"
+          WRITE_LOCKS=1 bash config/scripts/build_android.sh journeys
+          mkdir -p "$RUNNER_TEMP/seen"
+          diff --suppress-common-lines <(git show HEAD:apps/frontend/android/gradle/verification-metadata.xml) apps/frontend/android/gradle/verification-metadata.xml > "$RUNNER_TEMP/seen/new-checksums.diff" || true
+      - &phone-log
+        name: Log of the phone
+        if: always()
+        run: |
+          mkdir -p "$RUNNER_TEMP/seen"
+          timeout 60 "$ANDROID_HOME/platform-tools/adb" logcat -d > "$RUNNER_TEMP/seen/logcat.txt" || true
+          cp "$RUNNER_TEMP/emulator.log" "$RUNNER_TEMP/seen/" || true
+          find "$RUNNER_TEMP/seen" -name '*.png' | sort | head -n -12 | xargs -r rm --
+          df -h /
+      - name: Keep pictures and log
+        if: always()
+        uses: actions/upload-artifact@PIN
+        with:
+          name: seen-first-api-${{ matrix.api }}
+          path: ${{ runner.temp }}/seen
+          retention-days: 7
+  journeys:
+    needs: [changed, first]
+    if: needs.changed.outputs.phones == 'yes'
+    name: Android API ${{ matrix.api }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        api: [28, 36]   # the oldest and the newest supported Android
+    steps:   # skipped when one phone of the job first is red
+      - *checkout
+      - *flutter-store
+      - *flutter
+      - *emulator
+      - *android-store
+      - name: Journeys in the real app
+        env:
+          DKBT_FINISHED_APPS: before   # by the job first
+        run: |
+          export JAVA_HOME="$JAVA_HOME_21_X64" PATH="$ANDROID_HOME/platform-tools:$PATH"
+          mkdir -p "$RUNNER_TEMP/seen"
+          (while sleep 5; do adb exec-out screencap -p > "$RUNNER_TEMP/seen/$(date +%H%M%S).png" || true; done) &
+          DKBT_DEVICE=emulator-5554 bash config/scripts/build_android.sh journeys
+      - name: Source of the first app that can save bonds (database version 3)
+        uses: actions/checkout@PIN
+        with:
+          ref: 3132d631084abf8768a0e42fc11328abe268431c
+          path: tmp/older
+          persist-credentials: false
+      - name: Update of the older app with its bonds
+        run: |
+          export JAVA_HOME="$JAVA_HOME_21_X64" PATH="$ANDROID_HOME/platform-tools:$PATH"
+          DKBT_DEVICE=emulator-5554 bash config/scripts/update_test.sh tmp/older apps/frontend/build/app/outputs/flutter-apk/app-debug.apk
+      - *new-checksums
+      - *phone-log
+      - name: Keep pictures and log
+        if: always()
+        uses: actions/upload-artifact@PIN
+        with:
+          name: seen-api-${{ matrix.api }}
+          path: ${{ runner.temp }}/seen
+          retention-days: 7
+  pictures:   # golden tests; new pictures are made only here, so they always compare equal
+    needs: [changed, first]
+    if: needs.changed.outputs.phones == 'yes'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - *checkout
+      - *flutter-store
+      - *flutter
+      - name: Every page against its approved picture
+        working-directory: apps/frontend
+        run: flutter test --no-pub --tags pictures
+      - name: New pictures, to be looked at before one is approved
+        if: failure()
+        working-directory: apps/frontend
+        run: |
+          mkdir -p "$RUNNER_TEMP/pictures"
+          find test -name failures -type d -exec cp -r {} "$RUNNER_TEMP/pictures/" \;
+          flutter test --no-pub --tags pictures --update-goldens || true
+          cp -r test/goldens "$RUNNER_TEMP/pictures/"
+      - name: Keep the new pictures
+        if: failure()
+        uses: actions/upload-artifact@PIN
+        with:
+          name: new-pictures
+          path: ${{ runner.temp }}/pictures
+          retention-days: 7
+  journeys-green:   # the one check of this file that a merge needs: red when a job above is red, cancelled or did not run although it had to
+    needs: [changed, first, journeys, pictures]
+    if: always()
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - *checkout
+      - name: Every job that had to run is green
+        env:
+          NEEDS: ${{ toJSON(needs) }}
+        run: python3 -B config/scripts/phone_jobs.py green
+'''.lstrip("\n")
+
+
+def test_the_real_workflow_has_exactly_this_form():
+    assert form(WORKFLOW.read_text(encoding="utf-8")) == FORM
+
+
+def test_a_raised_action_keeps_the_form():
+    text = WORKFLOW.read_text(encoding="utf-8")
+    raised = re.sub(r"@[0-9a-f]{40} # v[\d.]+", f"@{'a' * 40} # v99.0.0", text)
+    assert raised != text
+    assert form(raised) == FORM
+
+
+@pytest.mark.parametrize(
+    ("old", "new"),
+    [
+        ("phone_jobs.py needed >>", "phone_jobs.py --help >>"),
+        ("run: python3 -B config/scripts/phone_jobs.py needed >>", "run: echo phones=no >>"),
+        ("run: python3 -B config/scripts/phone_jobs.py green", "run: echo phone_jobs.py green"),
+        ("run: python3 -B config/scripts/phone_jobs.py green", "shell: bash {0}\n        run: python3 -B config/scripts/phone_jobs.py green"),
+        ("          DKBT_DEVICE=emulator-5554 bash config/scripts/build_android.sh finished", "          exit 0\n          DKBT_DEVICE=emulator-5554 bash config/scripts/build_android.sh finished"),
+        ("          DKBT_DEVICE=emulator-5554 bash config/scripts/build_android.sh finished", "          set +e\n          DKBT_DEVICE=emulator-5554 bash config/scripts/build_android.sh finished\n          true"),
+        ("          DKBT_DEVICE=emulator-5554 bash config/scripts/build_android.sh journeys", "          if ! DKBT_DEVICE=emulator-5554 bash config/scripts/build_android.sh journeys; then echo red; fi"),
+        ("          DKBT_DEVICE=emulator-5554 bash config/scripts/build_android.sh journeys", "          echo DKBT_DEVICE=emulator-5554 bash config/scripts/build_android.sh journeys"),
+        ("DKBT_FINISHED_APPS: before", "DKBT_JOURNEYS_FOR: phone"),
+        ("api: [28, 36]", "api: [36, 36]"),
+        ("$APKS/app-x86_64-release-saved.apk", "$APKS/app-x86_64-test-saved.apk"),
+        ("--tags pictures\n      - name: New", "--tags pictures --update-goldens\n      - name: New"),
+        ("permissions:", "defaults: {run: {shell: 'bash {0}'}}\npermissions:"),
+        ("uses: actions/checkout@", "uses: somebody/checkout@"),
+    ],
+)
+def test_a_workflow_that_cannot_fail_has_another_form(old, new):
+    """READER-26: gaps() accepted ten of these."""
+    text = WORKFLOW.read_text(encoding="utf-8")
+    assert old in text
+    changed = text.replace(old, new)
+    yaml.safe_load(changed)
+    assert form(changed) != FORM
