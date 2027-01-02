@@ -19,22 +19,20 @@ LOCK = [
     f"{ENGINE}shared/db/settings_row.py",
     f"{PYTEST}test_feat157_*",
     f"{PYTEST}test_feat088_eye.py",
-    f"{PYTEST}test_feat033_declared_answers.py",  # these ask every operation, those of Settings too
+    f"{PYTEST}test_feat033_declared_answers.py",  # these tests ask every operation, those of Settings too
     f"{PYTEST}test_feat088_engine.py",
     f"{PYTEST}test_feat033_bodies.py",
     f"{PYTEST}test_feat088_sold_bond.py",
-    f"{PYTEST}test_feat242_attack_engine.py",
-    f"{PYTEST}test_feat242_generated_requests.py",
     f"{PYTEST}watchlist_help.py",
+    "apps/backend/.importlinter*",  # the rules of the layers name Settings, so they are whole only here
     "apps/backend/.env.example",
     "apps/frontend/android/*",
     f"{CORE}storage/lock_sign.dart",
     f"{CORE}storage/phone_lock.dart",
-    f"{CORE}widgets/app_lock.dart",
     f"{LIB}settings/*",
-    f"{TEST}core/widgets/app_lock_test.dart",
     f"{TEST}features/settings/*",
     "tests/integration/test_feat236_names_before_flutter.py",
+    "tests/integration/test_contract_lists.py",  # it reads the start of the app on Android
     "observability/semconv.json",
     "observability/telemetry-plan.json",
 ]
@@ -57,13 +55,11 @@ DATABASE_TESTS = [
     f"{PYTEST}test_feat237_*",
     f"{PYTEST}test_feat240_store.py",
     "tests/integration/test_p*.py",
-    "tests/integration/test_table_owners.py",
 ]
 CONTRACT_TESTS = [
     f"{PYTEST}contract_help.py",
     f"{PYTEST}test_feat242_contract_checker.py",
     f"{PYTEST}test_feat242_question_checks.py",
-    "tests/integration/test_contract_lists.py",
 ]
 # The sums of the payouts: the goals count with them, and the helper of their tests reads them.
 SUMS = [f"{ENGINE}features/portfolio/{one}.py" for one in ("__init__", "money", "plan", "rules")]
@@ -78,6 +74,15 @@ DESIGN = [
     f"{PLAN}locks/front-end-design-*",
     f"{PLAN}app-navigation.*",
 ]
+# main.dart gives the window of the lock and the form of the Move new values, so they are connected in one commit.
+CONNECTED = [
+    f"{LIB}settings/presentation/pages/settings_page.dart",
+    f"{TEST}features/settings/feat157_settings_page_test.dart",
+    "apps/frontend/lib/main.dart",
+    f"{CORE}widgets/app_lock.dart",
+    f"{TEST}core/widgets/app_lock_test.dart",
+    "apps/frontend/integration_test/*",
+]
 # Front-end tests that open the whole app or the form of the Move.
 WHOLE_APP = [
     f"{TEST}connect_test.dart",
@@ -89,6 +94,7 @@ WHOLE_APP = [
 ]
 WATCHLIST_PICTURES = [f"{TEST}goldens/{one}*.png" for one in ("details", "ledger_", "remove", "move_")]
 WORDS = f"{TEST}features/portfolio/feat088_contract_words_test.dart"  # it reads Portfolio and Goals
+LAYERS = "design/backend/layers/layers.json"  # it names the file that writes each table, so it comes with these files
 REHEARSAL = f"{TEST}feat033_journeys_rehearsal_test.dart"
 
 COMMITS = [
@@ -162,7 +168,7 @@ CR-081, ADR-0021 and ADR-0022 of the database). With the drawings, the dictionar
             f"{TEST}core/network/generated/*",
             *CONTRACT_TESTS,
         ],
-        "but": [*LATE, "design/backend/be-lock.json", "design/backend/locks/*", "design/backend/output-gate/*"],
+        "but": [*LATE, LAYERS, "design/backend/be-lock.json", "design/backend/locks/*", "design/backend/output-gate/*"],
         "code": True,
         "text": """Contract 0.10.0 with its schemas, the checks of each request, the client of the app and the design of the engine.
 New: getPlannedPayouts, linkGoal, restoreGoal and the pause of the app lock in updatePrefs. One answer names at most 50
@@ -182,7 +188,9 @@ gone (CR-API-36 and CR-API-39). App and engine are one file, so no older reader 
         ],
         "code": True,
         "text": """Money, planned payouts and states of a bond, and the goals with their bonds, months, progress and archive. The time of
-India stands once, in the shared texts. The engine opens these answers in the next commit, and the tests over HTTPS stand there.""",
+India stands once, in the shared texts. The engine opens these answers in the next commit, and the tests over HTTPS
+stand there. The list of the file that writes each table follows there too, so check_table_owners.py is red in this
+commit alone.""",
     },
     {
         "id": "portfolio-engine",
@@ -194,14 +202,14 @@ India stands once, in the shared texts. The engine opens these answers in the ne
             f"{ENGINE}shared/errors/*",
             f"{ENGINE}shared/http/writes.py",
             f"{ENGINE}app.py",
-            "apps/backend/.importlinter*",
+            "tests/integration/test_table_owners.py",
             f"{PYTEST}*",
         ],
         "but": [*SUMS, *LOG, *COPY, *LOCK, *DATABASE_TESTS, *CONTRACT_TESTS, *GOAL_TESTS],
         "code": True,
         "text": """Bought bonds with their states, planned payouts, payments, early exit, months, return of a year, Sync of one bond,
 and the Move from the Watchlist in one step. The goals and the Portfolio are connected to the engine.
-The tests that ask every operation of the engine come with the app lock, because Settings is connected there.
+The tests that need Settings come with the app lock, because Settings is connected there.
 Faults that were made and repaired on the branch never reached feat; they are part of this commit: an exit keeps every
 Due payout, one bond has one final payment, and how a bond ends is one rule everywhere.""",
     },
@@ -212,6 +220,7 @@ Due payout, one bond has one final payment, and how a bond ends is one rule ever
         "but": [
             *LOG,
             *LOCK,
+            *CONNECTED,
             *WHOLE_APP,
             *WATCHLIST_PICTURES,
             WORDS,
@@ -245,40 +254,41 @@ Repaired on the branch before feat saw it: contrast, names of controls, and list
         "id": "lock",
         "title": "feat(settings): #622 FEAT-157 the app lock can be paused or turned off",
         "take": LOCK,
-        "but": ["observability/lock-record.json"],
+        "but": [*CONNECTED, "observability/lock-record.json"],
         "code": True,
         "spec": "FEAT-157",
-        "text": """The Settings page with the switch of the app lock and its pause, and the settings of the engine, which also keep
-the choice of the eye (FEAT-088). A restart of the phone always ends a pause. The list of open apps shows no picture.
-Now every operation of the contract answers, so the tests that ask all of them stand here.
+        "text": """The settings of the engine with the app lock, its pause and the choice of the eye (FEAT-088), and the parts of the
+app: the sign that Android reads, the switch, its sheet and its windows. The Settings page opens them in the next commit. A restart of the phone always ends a pause. The list of open apps shows no picture.
+Now every operation of the contract answers, so the tests that ask all of them are finished here.
 Repaired on the branch before feat saw it: the number of starts had no column, so no setting could be read.""",
     },
     {
         "id": "move",
-        "title": "feat(watchlist): #622 FEAT-033 Move to Portfolio, all pages connected",
+        "title": "feat(app): #622 FEAT-033 FEAT-157 Move and lock, all pages connected",
         "take": [
             f"{LIB}watchlist/*",
-            "apps/frontend/lib/main.dart",
             f"{TEST}features/watchlist/*",
+            *CONNECTED,
             *WHOLE_APP,
             *WATCHLIST_PICTURES,
         ],
         "but": [REHEARSAL],
         "code": True,
+        "spec": "FEAT-033 and FEAT-157",
         "text": """The form with its checks, the old payouts, the question before the Move and the way to Goals and back. main.dart
-connects Portfolio, Goals, Settings and the Move, so the app opens them from here on.""",
+connects Portfolio, Goals, Settings, the Move and the window of the app lock (FEAT-157), so the app opens them from here
+on. The journeys start the same app, so their steps stand here too.""",
     },
     {
         "id": "journeys",
         "title": "test(journeys): #622 FEAT-033 Portfolio, Goals and the Move on emulators",
         "take": [
-            "apps/frontend/integration_test/*",
             REHEARSAL,
             "config/scripts/journeys.sh",
             "config/scripts/README.md",
             "tests/helpers/*",
         ],
-        "text": """The journeys with an engine that holds example bonds, and their rehearsal without an emulator.""",
+        "text": """The script of the journeys, an engine that holds example bonds, and a rehearsal of the steps without an emulator.""",
     },
     {
         "id": "contract-records",
@@ -321,6 +331,7 @@ records with the sums of the finished files. Entries that say PROVISIONAL still 
 # path: [(commit, how the finished file is made earlier), ...]; the last commit takes the file as it is.
 #   "counter"          the same words, only the counter of versionStage is lower
 #   "without: REGEX"   the finished file without the lines that fit
+#   "swap: LATE => EARLY"   the finished file with one place as it was before
 #   "without tests: REGEX"   the finished Dart test file without the tests whose name fits
 SPEC = "docs/specs/FEAT-033.json"
 STATES = {
@@ -329,7 +340,7 @@ STATES = {
         *((one, "counter") for one in ("portfolio-app", "goals-app")),
         ("move", "finished"),
     ],
-    "docs/specs/FEAT-157.json": [("requirements", "counter"), ("lock", "finished")],
+    "docs/specs/FEAT-157.json": [("requirements", "counter"), ("lock", "counter"), ("move", "finished")],
     "contracts/openapi.yaml": [("contract", "counter"), ("contract-records", "finished")],
     f"{ENGINE}shared/logging/__init__.py": [("log", 'without: "settings_changed"'), ("lock", "finished")],
     f"{TEST}core/storage/shell_log_test.dart": [
@@ -337,4 +348,17 @@ STATES = {
         ("portfolio-app", "finished"),
     ],
     f"{ENGINE}app.py": [("portfolio-engine", r"without: features\.settings|add_settings\("), ("lock", "finished")],
+    LAYERS: [
+        ("portfolio-engine", 'swap: "features/settings/service.py": ["keep_amounts", "keep_lock"],  => '),
+        ("lock", "finished"),
+    ],
+    # These two ask each operation that the engine has; getPrefs and updatePrefs come with the lock.
+    f"{PYTEST}test_feat242_generated_requests.py": [
+        ("portfolio-engine", r'without: ^    "(getPrefs|updatePrefs)",$'),
+        ("lock", "finished"),
+    ],
+    f"{PYTEST}test_feat242_attack_engine.py": [
+        ("portfolio-engine", "swap: len(others) == 27 => len(others) == 25"),
+        ("lock", "finished"),
+    ],
 }

@@ -137,6 +137,11 @@ def earlier(path, text, how, number):
         if len(kept) == len(lines):
             raise Stop(f"{path}: no line fits {wanted.pattern}; look at the file and change its state in rules.py")
         return "".join(kept)
+    if how.startswith("swap: "):
+        late, early = how.removeprefix("swap: ").split(" => ")
+        if text.count(late) != 1:
+            raise Stop(f"{path}: {text.count(late)} places have: {late}; look at the file and change its state in rules.py")
+        return text.replace(late, early)
     if how.startswith("without tests: "):
         return without_tests(path, text, how.removeprefix("without tests: "))
     raise Stop(f"{path}: unknown state {how}")
@@ -204,7 +209,7 @@ def message(rule, base, tree, files, own, args, when):
     text = [rule["title"], "", *textwrap.wrap(" ".join(rule["text"].split()), 100)]
     if rule.get("code") or rule["id"] == "log":
         spec = rule.get("spec", "FEAT-033")
-        text += ["", f"Built {day(first)} to {day(last)} on {args.branch}, before the approval of its spec ({spec})."]
+        text += ["", f"Built {day(first)} to {day(last)} on {args.branch}, before the approval of its {"specs" if " and " in spec else "spec"} ({spec})."]
     else:
         text += ["", f"Written {day(first)} to {day(last)} on {args.branch}."]
     text.append(f"Laid down again from {tree[:9]}, where the single steps stand.")
@@ -271,7 +276,7 @@ def lay(args):
                 print(f"note: nothing is left for: {rule['title']}")
                 continue
             # A file without some of its lines says nothing about the day of the work that is in it.
-            dated = [*rows, *(p for p in parts if dict(rules.STATES[p])[name][:7] != "without")]
+            dated = [*rows, *(p for p in parts if not dict(rules.STATES[p])[name].startswith(("without", "swap")))]
             when = days(base, tree, dated or list(parts))
             around = {"GIT_AUTHOR_DATE": when[1]}
             text = message(rule, base, tree, files, [*rows], args, when)
