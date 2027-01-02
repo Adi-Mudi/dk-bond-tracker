@@ -48,7 +48,8 @@ class SyncService:
         fetched = Fetched(isin, started, by_code if proven and not offline else told, trigger, turn)
         if any(isinstance(one, SourceFacts) and one.isin == isin for one in fetched.outcomes.values()):
             return self._store.keep(fetched)
-        if self._nobody_knows(outcomes):
+        gave_up = any(isinstance(one, SourceFailed) and one.kind == "timeout" for one in by_code.values())
+        if not gave_up and self._nobody_knows(outcomes):  # a website that did not answer may know the bond (task 699)
             self._store.keep_run(fetched)
             return None
         error = self._error(outcomes.get(REGISTER))

@@ -130,7 +130,7 @@ class FetchStore:
         known = stored or Stored(SourceFacts("stored", fetched.isin), {})
         known = replace(known, facts=replace(known.facts, company=name))
         before = join(known, (), today, now_ms).answer
-        joined = join(known, answers, today, now_ms)
+        joined = join(replace(known, failed=frozenset(fetched.failures())), answers, today, now_ms)
         repository.update_bond(conn, bond, joined, now_ms)
         repository.store_ratings(conn, bond, joined.heard)
         lowerings.renew(conn, bond, joined.answer.story, now_ms)
