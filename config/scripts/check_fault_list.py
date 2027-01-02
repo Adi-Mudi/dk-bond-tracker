@@ -42,6 +42,8 @@ CHECKS = (
 )
 STOPS = "journeys-green:"  # the one job of journey-tests that stops a merge
 BUILDS = "config/scripts/build_android.sh"  # the workflow calls it, and it calls the other phone scripts
+JOURNEYS = "config/scripts/journeys.sh"  # it starts the parts of the journeys
+WITHOUT_NOTES = re.compile(r"(^|\s)#.*$", re.MULTILINE)
 DART_TEST = re.compile(
     r"""^[ \t]*(?:test|testWidgets)\(\s*((?:(?:'(?:[^'\\]|\\.)*'|"(?:[^"\\]|\\.)*")\s*)+)""",
     re.MULTILINE,
@@ -134,7 +136,7 @@ def dart_tests(text):
 
 def shell_parts(text):
     """{name: (its own text and every line that names it, why it is off)} of the functions."""
-    text = re.sub(r"(^|\s)#.*$", r"\1", text, flags=re.MULTILINE)
+    text = WITHOUT_NOTES.sub(r"\1", text)
     out = {}
     for one in re.finditer(r"^(\w+)\(\) *[{(](?:.*[})]$|.*\n(?:.*\n)*?[})])", text, re.MULTILINE):
         rest = text[: one.start()] + text[one.end() :]
@@ -176,12 +178,42 @@ def check_gap(test, root):
     _, check, flow, words = place
     if test["check"] != check:
         return f"{file} is run by {check}, not by {test['check']}"
-    runs = re.sub(r"(^|\s)#.*$", r"\1", (root / flow).read_text(encoding="utf-8"), flags=re.MULTILINE)
+    runs = WITHOUT_NOTES.sub(r"\1", (root / flow).read_text(encoding="utf-8"))
     if words is None and BUILDS in runs:
         runs += (root / BUILDS).read_text(encoding="utf-8")
     if (words or f"{file}") not in runs:
         return f"{flow} does not run {words or file}"
+    if file.startswith("apps/frontend/integration_test/"):
+        part = part_of((root / file).read_text(encoding="utf-8"), test["name"])
+        if part not in journey_parts((root / JOURNEYS).read_text(encoding="utf-8")):
+            return f"{JOURNEYS} does not run part {part} of {file}, which holds {test['name']!r}"
     return None
+
+
+def journey_cases(dart):
+    """{part: its function}, as main of the journeys chooses between them."""
+    return dict(re.findall(r"^ *case '(\d+)':\n *(\w+)\(\);", dart, re.MULTILINE))
+
+
+def part_of(dart, name):
+    """The part of the journeys that holds this test, or None."""
+    own = dart_tests(dart)[name][0]
+    return next(
+        (part for part, holder in journey_cases(dart).items() if re.search(rf"^void {holder}\(\) ", own, re.MULTILINE)),
+        None,
+    )
+
+
+def spelled_out(loop):
+    return "; ".join(loop[2].replace('"$part"', part) for part in loop[1].split())
+
+
+def journey_parts(script):
+    """The parts that the phone script starts and whose end it reads; test_journeys_script.py proves it by running the script."""
+    script = WITHOUT_NOTES.sub(r"\1", script)
+    script = re.sub(r"\bfor part in ([\d ]+); do (.*?); done", spelled_out, script)
+    started = set(re.findall(r"(?<![\w-])start (\d+)\b", script))
+    return started & set(re.findall(r"(?<![\w-])finish (\d+) (?:passed|closed)\b", script))
 
 
 def problems(book, root=ROOT):
