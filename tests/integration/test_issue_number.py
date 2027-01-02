@@ -517,7 +517,7 @@ class Computer(Project):
         self.git("switch", "-qc", "773-new")
         self.places |= {name: self.folder / name for name in ("old", "loose")}
         self.path = str(self.folder / "lock/tools/git-hooks")
-        self.git("config", "core.hooksPath", self.path)
+        self.ask("lock-on", "../lock")
         return self
 
     def ask(self, *words, where=None, want=0):
@@ -756,6 +756,7 @@ def test_setup_repairs_a_path_that_somebody_typed(computer):
 
 
 def test_setup_switches_a_new_clone_on(computer):
+    computer.ask("lock-off")
     computer.git("config", "--unset", "core.hooksPath")
     computer.git("config", "--global", "core.hooksPath", computer.path)  # of this person, not of the project
     now, out = setup(computer)
@@ -772,6 +773,49 @@ def test_setup_says_nothing_wrong_when_another_setting_wins(computer):
     assert now == computer.path
     assert "another setting of git wins" in out
     assert "switched on" not in out
+
+
+NEW_ROW = "ZZ-41"
+
+
+def add_row(place, row):
+    path = Path(place) / "docs/planning/traceability-matrix.json"
+    record = json.loads(path.read_text(encoding="utf-8"))
+    record["rows"].append([row, *record["rows"][0][1:]])
+    major, minor, patch = record["version"].split(".")
+    record |= {"version": f"{major}.{minor}.{int(patch) + 1}", "versionNote": "one-row-more"}
+    path.write_text(json.dumps(record), encoding="utf-8")
+
+
+def test_a_row_that_is_new_in_the_branch_counts(computer):
+    """The matrix of the fixed folder is older than the work of a team."""
+    computer.issue(774, form=FORM | {"Row of the traceability matrix": NEW_ROW})
+    computer.issue(775, form=FORM | {"Row of the traceability matrix": "ZZ-42"})
+    computer.issue(776, form=FORM | {"Row of the traceability matrix": "FEAT-" + "001"})
+    computer.commit("docs: a row (#774)")
+    computer.refused("push", "-q", "origin", "773-new", word="names no row")
+    add_row(computer.top, NEW_ROW)
+    computer.git("add", "docs")
+    computer.refused("push", "-q", "origin", "773-new", word="names no row")  # only what goes out counts
+    computer.git("-c", "core.hooksPath=/dev/null", "commit", "-qm", "docs: the row itself (#774)")
+    computer.git("push", "-q", "origin", "773-new", where=computer.places["loose"])  # the branch counts, not the folder
+    computer.commit("docs: a row that stands nowhere (#775)", "b.txt")
+    computer.refused("push", "-q", "origin", "773-new", word="names no row")
+    old = computer.places["old"]  # it has no matrix: the rows of the fixed folder count
+    computer.commit("docs: a known row (#776)", where=old)
+    computer.git("push", "-q", "origin", "HEAD:refs/heads/773-old", where=old)
+
+
+@pytest.mark.parametrize("text", ["<<<<<<< a", "[1]", '{"$schema": "tools/records/document.schema.json"}'])
+def test_a_broken_matrix_in_the_branch_stops_no_push(computer, text):
+    """Other checks stop it; here the rows of the fixed folder count."""
+    computer.issue(776, form=FORM | {"Row of the traceability matrix": "FEAT-" + "001"})
+    (computer.top / "docs/planning/traceability-matrix.json").write_text(text, encoding="utf-8")
+    computer.git("add", "docs")
+    computer.git("-c", "core.hooksPath=/dev/null", "commit", "-qm", "docs: broken (#776)")
+    line = f"HEAD {computer.git('rev-parse', 'HEAD')} refs/heads/773-new {'0' * 40}\n"
+    code, out = computer.run("python3", "-B", str(computer.folder / "lock/config/scripts/issue_number.py"), "push", "origin", given=line)
+    assert code == 0, out
 
 
 def test_make_setup_uses_it():
@@ -807,6 +851,7 @@ def test_a_missing_folder_is_noticed(computer):
 
 
 def test_a_copy_without_the_switch_is_noticed(computer):
+    computer.ask("lock-off")
     computer.git("config", "--unset", "core.hooksPath")
     code, out = computer.run("python3", "-B", "config/scripts/issue_number.py", "lock")
     assert code == 3
