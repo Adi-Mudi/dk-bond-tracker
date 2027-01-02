@@ -123,6 +123,7 @@ WAYS = {
 
 def front(name):
     reopened = not s["apps"][name]["pid"] and s["apps"][name]["bonds"]
+    s["looks"] = 0
     start(name)
     s["front"], s["locked"] = name, "lock" if name == REAL else False
     away = other(name)
@@ -212,8 +213,18 @@ def tap(at):
         app["page"] = "list"
 
 
+def nothing_shown():
+    """Each fourth look at the list after a start gives no page: the one for a foreign bond, after the three for the own one."""
+    if FAULT != "foreign bond, empty page" or s["locked"] or s["apps"][s["front"]]["page"] != "list":
+        return False
+    s["looks"] = s.get("looks", 0) + all(app["bonds"] for app in s["apps"].values())
+    return s["looks"] == 4
+
+
 def shell(line):
-    if "uiautomator" in line:
+    if "uiautomator" in line and nothing_shown():
+        print("ERROR: could not get idle state.")
+    elif "uiautomator" in line:
         print('<hierarchy rotation="0">' + "".join(page()) + "</hierarchy>")
     elif line.startswith("getprop"):
         print("1")
@@ -248,6 +259,9 @@ def main(words):
     moves()
     if words[0] == "shell":
         shell(" ".join(words[1:]))
+    elif words[0] == "install" and FAULT == f"no {words[-1].split('/')[-1].removesuffix('.apk')}":
+        print("Failure [INSTALL_FAILED_INSUFFICIENT_STORAGE]")
+        sys.exit(1)
     elif words[0] in ("install", "uninstall"):
         s.setdefault("installed", []).append(" ".join([words[0], words[-1].split("/")[-1].removesuffix(".apk")]))
     elif words[:2] == ["forward", "tcp:0"]:
