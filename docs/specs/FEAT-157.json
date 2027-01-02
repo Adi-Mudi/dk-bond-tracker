@@ -3,8 +3,8 @@
  "id": "specs-FEAT-157",
  "title": "FEAT-157 App lock switch",
  "version": "1.0.0",
- "versionStage": "dev.11",
- "versionNote": "points-of-reviewer-11",
+ "versionStage": "dev.12",
+ "versionNote": "second-reading-of-reviewer-11",
  "status": "in use",
  "owner": "the Developer",
  "updatedOn": "2027-01-02",
@@ -29,8 +29,8 @@
    ["Owner", "the Developer"],
    ["Drafted by", "AI (Claude)"],
    ["Outline approval", "the Developer, 2027-01-02"],
-   ["Reviewer", "Reviewer 11, independent cloud session, 2027-01-02, commit beca26d3e; the verdict is open"],
-   ["Content hash", "67c345ca7eb6142eec7bdd13b75cb4f6d8a41dbf4b0f0f5da5aeb44bff73c4e9"]
+   ["Reviewer", "Reviewer 11, independent cloud session, 2027-01-02, second reading on commit 93080b056: can be approved, with the open points of §10"],
+   ["Content hash", "211baada2ed32b20f55ebd5601a70d04c25cedaefe209cf4f95c059de95a7409"]
   ]},
   {"heading": "1. Goal and non-goals", "level": 2},
   {"points": [
@@ -60,13 +60,13 @@
   ]},
   {"heading": "Acceptance criteria", "level": 3},
   {"steps": [
-   "**FEAT-157.AC-1 The lock is on** (FR-001) — Given an app that was just installed on a phone with a screen lock, when the owner starts it, leaves it and comes back, then (1) Android asks for the fingerprint, face or phone PIN each time, (2) no private page shows before the answer, and (3) on a phone without a screen lock the app stays closed, and \"Unlock\" opens Android's page to set one. Data: R E-app_settings.is_biometric_lock_on; ST-P2, SEC-02.",
+   "**FEAT-157.AC-1 The lock is on** (FR-001) — Given an app that was just installed, when the owner starts it, leaves it and comes back, then (1) on a phone with a screen lock Android asks for the fingerprint, face or phone PIN each time, (2) no private page shows before the answer, and (3) on a phone without a screen lock the app stays closed, and \"Unlock\" opens Android's page to set one. Data: R E-app_settings.is_biometric_lock_on; ST-P2, SEC-02.",
    "**FEAT-157.AC-2 Pause** (FR-002) — Given the lock is on at 14:10, when the owner taps the switch, \"Pause\", \"2 hours\", the button \"Pause until 16:10\" and confirms in the window of Android, then (1) the page reads \"Paused until 16:10\" with \"Resume now\", and for an end on another day also the day, for example \"Paused until 3 Jan, 06:15\", (2) the app opens without a question, also after it was closed, and (3) at 16:10 the lock is on again, by itself, and asks at the next return, without interrupting the use. Data: U E-app_settings.lock_pause_ends_at, U E-app_settings.lock_pause_boot_at, U E-app_settings.lock_pause_boot_number; ST-P2.",
    "**FEAT-157.AC-3 Own time** (FR-003) — Given the window \"Pause the app lock\", when the owner chooses \"Custom\" and types hours and minutes, then (1) 0:01 to 24:00 are accepted, (2) the button names the end, and (3) with 0:00, with 24:01 and with more than 59 minutes in the second box the button stays grey and says no time, and \"At most 24 hours\" turns red. Data: none — nothing is stored before the proof; ST-P2.",
    "**FEAT-157.AC-4 The pause never gets longer** (FR-004) — Given a pause, when the owner taps \"Resume now\", the phone starts again, or somebody sets its clock back or forward, then (1) the lock is on at the next look at the setting, (2) \"Resume now\" asks nobody, and (3) a correction of the clock by the network of up to 30 seconds keeps the pause. Data: U E-app_settings.lock_pause_ends_at, U E-app_settings.lock_pause_boot_at, U E-app_settings.lock_pause_boot_number; SEC-02.",
-   "**FEAT-157.AC-5 Turn off and on** (FR-005) — Given the lock is on, when the owner taps the switch, \"Turn off\", and \"Turn off\" in the second window and confirms in the window of Android, then (1) the app opens without a question, also after a restart of the phone, (2) the red note stands on the page, and (3) a tap on the switch and one confirmation turn the lock on again; each of the two also ends a pause. Data: U E-app_settings.is_biometric_lock_on, U E-app_settings.lock_pause_ends_at, U E-app_settings.lock_pause_boot_at, U E-app_settings.lock_pause_boot_number; ST-P2.",
+   "**FEAT-157.AC-5 Turn off and on** (FR-005) — Given the lock is on, when the owner taps the switch, \"Turn off\", and \"Turn off\" in the second window and confirms in the window of Android, then (1) the app opens without a question, also after a restart of the phone, (2) the red note \"App lock is off. Anyone who holds your unlocked phone can open the app and see your bonds and amounts.\" stands on the page, and (3) a tap on the switch and one confirmation turn the lock on again; each of the two also ends a pause. Data: U E-app_settings.is_biometric_lock_on, U E-app_settings.lock_pause_ends_at, U E-app_settings.lock_pause_boot_at, U E-app_settings.lock_pause_boot_number; ST-P2.",
    "**FEAT-157.AC-6 Nothing without the proof** (FR-006) — Given any of the changes that need a proof, when the owner taps \"Cancel\", \"Keep the lock\" or Back, the proof is cancelled or fails, or the phone has no screen lock, then (1) the lock stays as it was, (2) nothing is stored, and (3) without a screen lock the page reads \"Set a screen lock on your phone first\". Data: none — nothing is stored; SEC-02.",
-   "**FEAT-157.AC-7 A setting that is not known** (FR-007) — Given the engine gives no answer, fails, or the stored values are damaged, when the app starts or comes back, then (1) the lock asks, after 5 seconds at the latest, (2) no private page shows before the setting is known, and (3) the page Settings shows no switch, but \"Could not load the setting\" and \"Try again\". Data: R E-app_settings.is_biometric_lock_on, R E-app_settings.lock_pause_ends_at, R E-app_settings.lock_pause_boot_at, R E-app_settings.lock_pause_boot_number; SEC-02.",
+   "**FEAT-157.AC-7 A setting that is not known** (FR-007) — Given the engine gives no answer, fails, or the stored values are damaged, when the app starts or comes back, then (1) the lock asks, after 5 seconds at the latest, (2) no private page shows before the setting is known, (3) the page Settings shows no switch, but \"Could not load the setting\" and \"Try again\", and (4) if the engine cannot start, the fault page shows and no private page. Data: R E-app_settings.is_biometric_lock_on, R E-app_settings.lock_pause_ends_at, R E-app_settings.lock_pause_boot_at, R E-app_settings.lock_pause_boot_number; SEC-02.",
    "**FEAT-157.AC-8 The page** (FR-008) — Given More, when the owner taps Settings, then (1) the page opens with the one card \"Privacy and Display\" and its switch, (2) the switch shows on, paused or off in words, not only by colour, and (3) Back of the phone closes an open window first and then leads back to the page before. Data: R E-app_settings.is_biometric_lock_on; ST-P2."
   ]},
   {"heading": "Cross-cutting criteria (security, accessibility, privacy, performance, audit)", "level": 3},
@@ -171,6 +171,7 @@
    ["401", "the app starts the engine again and asks once more with the same key"],
    ["412", "The engine refuses a change with an older If-Match (412). The app sends none for the lock: it sends one change at a time, and the last one counts. So this answer does not come; if it did: the short line, and the setting is read again"],
    ["422", "the short line; the setting is read again"],
+   ["429 of `getPrefs`", "the app does not ask again by itself; at the start and at a return the lock asks, and the page Settings shows \"Could not load the setting\" with \"Try again\""],
    ["500, no answer", "the short line; at the start the lock asks"]
   ]},
   {"heading": "Screen states", "level": 3},
@@ -407,16 +408,16 @@
   {"heading": "10. Review record", "level": 2},
   {"heading": "Review record", "level": 3},
   {"columns": ["Field", "Value"], "rows": [
-   ["Spec version reviewed", "0.1.0, as it stood in commit beca26d3e; the repair is not read yet"],
+   ["Spec version reviewed", "0.1.0, first reading on commit beca26d3e, second and last reading on commit 93080b056; the small points of the second reading were repaired after it"],
    ["Review checklist", "`docs/specs/README.md` §12, template 1.0.0"],
-   ["Reviewers by role", "Reviewer 11, independent cloud session, 2027-01-02, commit beca26d3e; the Developer — product owner, has not reviewed it yet"],
-   ["Where", "read on commit beca26d3e of `feat-033-portfolio-goals`, repaired on `feat-033-before-approval` (#622)"],
-   ["In review → verdict", "2027-01-02 → open"],
-   ["Outcome", "open"],
+   ["Reviewers by role", "Reviewer 11, independent cloud session, 2027-01-02, commits beca26d3e and 93080b056; the Developer — product owner, has not reviewed it yet"],
+   ["Where", "first read on commit beca26d3e of `feat-033-portfolio-goals`; repaired and read again on `feat-033-before-approval` (#622)"],
+   ["In review → verdict", "2027-01-02 → 2027-01-02, can be approved"],
+   ["Outcome", "Reviewer 11, second reading: can be approved, open only: R0, the case number for the list of open apps, the glossary example. The approval of the Developer is open (§13)"],
    ["Rationale", "The locked page was written first; this page puts it into criteria and test cases."],
    ["Open risks", "while the lock is paused or off, the phone's own lock is the only guard; if the phone's own lock is removed while the app lock is off or paused, nothing guards the app; owner: the Developer"],
    ["Conditions and deadlines", "the review ends before the feature is merged into `feat`"],
-   ["Follow-ups", "§8 Results after the first full run; Reviewer 11 reads the repair"]
+   ["Follow-ups", "§8 Results after the first full run"]
   ]},
   {"heading": "Findings of Reviewer 11", "level": 3},
   {"columns": ["Finding", "Answer", "What was done"], "rows": [
@@ -427,19 +428,19 @@
    ["R4 SEC-12 was missing", "done in part", "the header, §11, and XC-8 with TC-45. No own number for the list of open apps in the code: it changes the signed traceability matrix; change request needed"],
    ["R5 The security line of §11", "done", "all six stand in the line of the author; the line of the program has only what its rules derive"],
    ["R6 The way back", "done", "§12, data migration and rollback; the name of the copy, before-v8, seen in the engine"],
-   ["Minor points", "done but one", "the quick start in the header, AC-2 to AC-5, AC-7, the answer 409 that the contract does not have, TC-9 and TC-32 as the tests are. Open: the example in the glossary reads 4:10 PM and the app shows 16:10; the glossary is signed, change request needed"]
+   ["Minor points", "done but one", "the quick start in the header; AC-1 for every phone; the day of a later end in AC-2; the refused minutes in AC-3; the stored values of AC-4, AC-5 and AC-7; the words of the red note in AC-5; the fault page in AC-7; the answer 409 taken out, because the contract does not have it; the answer 429 of `getPrefs` added; TC-9 and TC-32 as the tests are. Open: the example in the glossary reads 4:10 PM and the app shows 16:10; the glossary is signed, change request needed"]
   ]},
   {"heading": "Review items", "level": 3},
   {"columns": ["Item", "Status", "Note"], "rows": [
-   ["Clarity", "open", "repaired; waits for the second reading of Reviewer 11"],
-   ["Completeness", "open", "repaired; waits for the second reading of Reviewer 11"],
-   ["Consistency", "open", "repaired; waits for the second reading of Reviewer 11"],
-   ["Correctness", "open", "repaired; waits for the second reading of Reviewer 11"],
-   ["Testability", "open", "repaired; waits for the second reading of Reviewer 11"],
-   ["Scope", "open", "repaired; waits for the second reading of Reviewer 11"],
-   ["Contracts and data", "open", "repaired; waits for the second reading of Reviewer 11"],
-   ["Release safety", "open", "repaired; waits for the second reading of Reviewer 11"],
-   ["Dependencies", "open", "repaired; waits for the second reading of Reviewer 11"]
+   ["Clarity", "pass", "Reviewer 11, second reading, 2027-01-02, commit 93080b056"],
+   ["Completeness", "pass", "Reviewer 11, second reading, 2027-01-02, commit 93080b056"],
+   ["Consistency", "pass", "Reviewer 11, second reading, 2027-01-02, commit 93080b056"],
+   ["Correctness", "pass", "Reviewer 11, second reading, 2027-01-02, commit 93080b056"],
+   ["Testability", "pass", "Reviewer 11, second reading, 2027-01-02, commit 93080b056"],
+   ["Scope", "pass", "Reviewer 11, second reading, 2027-01-02, commit 93080b056"],
+   ["Contracts and data", "pass", "Reviewer 11, second reading, 2027-01-02, commit 93080b056"],
+   ["Release safety", "pass", "Reviewer 11, second reading, 2027-01-02, commit 93080b056"],
+   ["Dependencies", "pass", "Reviewer 11, second reading, 2027-01-02, commit 93080b056"]
   ]},
   {"heading": "11. Four-layer outline", "level": 2},
   {"points": [

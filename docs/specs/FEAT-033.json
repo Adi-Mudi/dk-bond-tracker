@@ -3,8 +3,8 @@
  "id": "specs-FEAT-033",
  "title": "FEAT-033 Move to Portfolio question + broker note",
  "version": "1.0.0",
- "versionStage": "dev.21",
- "versionNote": "points-of-reviewer-11",
+ "versionStage": "dev.22",
+ "versionNote": "second-reading-of-reviewer-11",
  "status": "in use",
  "owner": "the Developer",
  "updatedOn": "2027-01-02",
@@ -29,8 +29,8 @@
    ["Owner", "the Developer"],
    ["Drafted by", "AI (Claude, documents agent); an independent check is open"],
    ["Outline approval", "the Developer, 2027-01-01 (\"if anything need to approve, you approve\", for this separate branch; told by the project lead); the page itself PROVISIONAL"],
-   ["Reviewer", "Reviewer 11, independent cloud session, 2027-01-02, commit beca26d3e; the verdict is open"],
-   ["Content hash", "3b667f55f957b178f777f6687a4dc9b996b54542afbbf5e853cf29cd5088ad87"]
+   ["Reviewer", "Reviewer 11, independent cloud session, 2027-01-02, second reading on commit 93080b056: can be approved, with the open points of §10"],
+   ["Content hash", "a912a7e97d63f9e63bedad2d9426e4ab8e7af17ff629ccc85fd2aa9217e0e853"]
   ]},
   {"heading": "1. Goal and non-goals", "level": 2},
   {"points": [
@@ -73,7 +73,7 @@
    "**FEAT-033.AC-3 The goal, at the move and later** (FR-005, FR-006) — Given two open goals, one archived and one completed goal, when the owner opens the box \"LINK TO GOAL\", then (1) only the two open goals are offered, and goals with one name show their months, (2) \"Update goals →\" opens Goals, each page there shows \"Your move is waiting\" with \"← Back to Move to Portfolio\", and the way back finds every typed value, (3) a new open goal saved there is chosen, with \"Goal saved and chosen for your move\", (4) a chosen goal that was closed meanwhile is taken out with \"Child Education Fund is finished or archived. Choose another goal, or leave it empty.\", and (5) without a goal the bond moves, and `linkGoal` links it later once: the answer is the bond with its goal, one Change Log row exists, and a second link is refused with 409. Data: U bond_position.goal_id, R E-goal.goal_status, C change_log.action_code; WL-E2, WL-E3, PF-D6, DBC-24.",
    "**FEAT-033.AC-4 The question before the move** (FR-007) — Given a right form, when the owner taps \"Move to Portfolio\", then (1) without an old payout the app asks \"Move Example Finance Limited to Portfolio?\" with the ISIN, the goal and \"It cannot be changed later.\", (2) with old payouts a list \"Did you get these payouts?\" stands in its place, with each day and its expected amount after TDS, all ticked, (3) each amount can be changed and each tick taken away, one button takes all ticks away or sets them, and only the first payout without principal offers \"Not for me\", with \"Undo\", (4) each line says \"As expected\", on the first line \"As expected. The first one can be smaller.\", \"₹ 12.50 less than expected\" or \"₹ 12.50 more than expected\", \"Stays Due\", \"Not for me, the seller got it\", \"Enter the amount, or take the tick away.\" or \"Check this amount.\", (5) the sum and the button follow, for example \"11 of 12 received\" with \"Move with 11 payouts\", \"Move, add payouts later\" without a tick and \"Move to Portfolio\" when the only payout is not for the owner, and (6) \"Go back\" stores nothing; the list keeps its ticks and amounts until quantity, Purchase Date or credit day changes. Data: R E-holding.purchase_on, R E-monthly_payment.payout_month; WL-E4, WL-E8, DBC-16.",
    "**FEAT-033.AC-5 One step for everything** (FR-008) — Given Example Finance at Grip and at Zerodha-Kite, when the owner confirms 100 units, ₹ 1,00,000, 10 Jan 2026, a goal and 12 ticked payouts, then (1) one holding stands with these values, the entry of Grip has its day of the move, and the goal is filled, (2) 12 payments of ₹ 712.50 are stored, each with its payout day as credit day, the remark Other and the note \"Entered at the move\", and no row for a payout that is unticked or still to come, (3) the engine works out TDS and principal of each payment by the rules of FEAT-098, (4) the Change Log gets one row for the move, one for the filled goal and one for each payment, through one door, `log` of the Watchlist store, (5) the entry of Zerodha-Kite goes with its Change Log and its kept answers, and (6) no website is asked and no planned payout is stored. Data: C E-holding.quantity, C E-holding.invested_minor, C E-holding.purchase_on, C E-holding.broker_ref, C E-holding.credit_day, U watchlist_entry.moved_at, U bond_position.goal_id, C E-monthly_payment.received_minor, C change_log.action_code; DBC-10, DBC-24, DBC-25, DBC-32.",
-   "**FEAT-033.AC-6 What is refused, and what stays** (FR-002, FR-009) — Given a move that breaks a rule, when it reaches the engine, then (1) 422 names the field for a Purchase Date in the future, on or after the end date or before 1990, for an amount that is not above 0, for a closed goal and for each wrong line of the list, for example `/payouts/2/month`, also for a line after the final payment, (2) 409 comes with companyLimitExceeded above the maximum, with companyBought when another bond of the company is bought, and with inPortfolio when the bond was moved already, (3) 404 comes for an unknown entry or goal, and 400 for a value of a wrong form and for a quantity outside 1 to 1,00,00,000, (4) after each refusal every row is as before, and (5) the app shows \"Could not move the bond\" with \"Your typed values are still here. Nothing was cleared.\", Try again and Dismiss, and for companyBought also the name and the ISIN of the bought bond (FE-D-59, not built). Data: none — a refused move stores nothing; DBC-06, DBC-07, DBC-01, WL-E7, WL-E9.",
+   "**FEAT-033.AC-6 What is refused, and what stays** (FR-002, FR-009) — Given a move that breaks a rule, when it reaches the engine, then (1) 422 names the field for a Purchase Date in the future, on or after the end date or before 1990, for an amount that is not above 0, for a closed goal and for each wrong line of the list, for example `/payouts/2/month`, also for a line after the final payment, (2) 409 comes with companyLimitExceeded above the maximum, with companyBought when another bond of the company is bought, with inPortfolio when the bond was moved already, and with conflict when the bond already has another goal, (3) 404 comes for an unknown entry or goal, and 400 for a value of a wrong form and for a quantity outside 1 to 1,00,00,000, (4) after each refusal every row is as before, and (5) the app shows \"Could not move the bond\" with \"Your typed values are still here. Nothing was cleared.\", Try again and Dismiss, and for companyBought also the name and the ISIN of the bought bond (FE-D-59, not built). Data: none — a refused move stores nothing; DBC-06, DBC-07, DBC-01, WL-E7, WL-E9.",
    "**FEAT-033.AC-7 Both lists after the move** (FR-010, FR-011, FR-012) — Given six entries on the Watchlist, two of them Example Finance, and five held bonds, when Example Finance was moved with its 12 payouts, then (1) the Portfolio opens with its list, all groups and \"Moved to Portfolio\", (2) the Watchlist opens at its start with four entries, and WATCHING, the groups and the number beside LEDGER say so, (3) the view \"holding\" of `getBonds` holds six bonds and the view \"watching\" four, and both carry the counts holding 6, heldDanger 2, heldOnGoing 2, activeAccruing 4 and maturingRedeemed 2 from one moment, (4) a new entry of this company is refused with 409 at every broker, with \"You already own a bond of this company. Your core rule: one company, one bond.\" and below it the name and the ISIN of the bought bond in their blue boxes, until this bond is finished, and (5) after the last entry was moved \"No bonds in your watchlist yet\" shows. Data: R E-holding.bond_position_id, R watchlist_entry.moved_at; WL-E9, DBC-01, DBC-03.",
    "**FEAT-033.AC-8 The signs of both pages** (FR-013) — Given the five watched examples, when the Watchlist and the Details show, then (1) the payout cycle stands in orange on each row and in Details, (2) beside each company name a sign copies name and ISIN together with \"Company name and ISIN copied\", and does not open the card, (3) a rating that an agency lowered is red in Details, with its agency, and (4) the card of an ended bond is grey with \"Ended 30 Nov 2026\", and its Details say \"This bond already ended on 30 Nov 2026. You cannot buy it any more.\", while \"Move to Portfolio\" stays for a purchase before that day. Data: R bond_instrument.payout_cycle, R bond_instrument.maturity_on; WL-D12, PF-A7, WL-E7."
   ]},
@@ -589,16 +589,16 @@
   {"heading": "10. Review record", "level": 2},
   {"heading": "Review record", "level": 3},
   {"columns": ["Field", "Value"], "rows": [
-   ["Spec version reviewed", "0.1.0, as it stood in commit beca26d3e; the repair is not read yet"],
+   ["Spec version reviewed", "0.1.0, first reading on commit beca26d3e, second and last reading on commit 93080b056; the small points of the second reading were repaired after it"],
    ["Review checklist", "`docs/specs/README.md` §12, template 1.0.0"],
-   ["Reviewers by role", "Reviewer 11, independent cloud session, 2027-01-02, commit beca26d3e; the Developer — product owner, has not reviewed it yet"],
-   ["Where", "read on commit beca26d3e of `feat-033-portfolio-goals`, repaired on `feat-033-before-approval` (#622)"],
-   ["In review → verdict", "2027-01-01 → open"],
-   ["Outcome", "open"],
+   ["Reviewers by role", "Reviewer 11, independent cloud session, 2027-01-02, commits beca26d3e and 93080b056; the Developer — product owner, has not reviewed it yet"],
+   ["Where", "first read on commit beca26d3e of `feat-033-portfolio-goals`; repaired and read again on `feat-033-before-approval` (#622)"],
+   ["In review → verdict", "2027-01-01 → 2027-01-02, can be approved"],
+   ["Outcome", "Reviewer 11, second reading: can be approved, open only: R0, questions 1 and 4 to 8 of §9, size L, the `limitOverride` text. The approval of the Developer is open (§13)"],
    ["Rationale", "The locked page, the rules file and the engine plan were written first; this page puts them into criteria and test cases."],
    ["Open risks", "a move that was confirmed cannot be taken back in version 1; owner: the Developer"],
    ["Conditions and deadlines", "the ten points of the author are decided (§9), points 5, 7 and 8 only PROVISIONAL; the questions 1 and 3 to 8 of §9 wait for the Developer"],
-   ["Follow-ups", "§8 Results after the first full run; Reviewer 11 reads the repair; the description of `limitOverride` in `contracts/openapi.yaml` still says that the value becomes the new limit, and the engine refuses it: open for the contract step"]
+   ["Follow-ups", "§8 Results after the first full run; the description of `limitOverride` in `contracts/openapi.yaml` still says that the value becomes the new limit, and the engine refuses it: open for the contract step"]
   ]},
   {"heading": "Findings of Reviewer 11", "level": 3},
   {"columns": ["Finding", "Answer", "What was done"], "rows": [
@@ -614,15 +614,15 @@
   ]},
   {"heading": "Review items", "level": 3},
   {"columns": ["Item", "Status", "Note"], "rows": [
-   ["Clarity", "open", "repaired; waits for the second reading of Reviewer 11"],
-   ["Completeness", "open", "repaired; waits for the second reading of Reviewer 11"],
-   ["Consistency", "open", "repaired; waits for the second reading of Reviewer 11"],
-   ["Correctness", "open", "repaired; waits for the second reading of Reviewer 11"],
-   ["Testability", "open", "repaired; waits for the second reading of Reviewer 11"],
-   ["Scope", "open", "repaired; waits for the second reading of Reviewer 11"],
-   ["Contracts and data", "open", "repaired; waits for the second reading of Reviewer 11"],
-   ["Release safety", "open", "repaired; waits for the second reading of Reviewer 11"],
-   ["Dependencies", "open", "repaired; waits for the second reading of Reviewer 11"]
+   ["Clarity", "pass", "Reviewer 11, second reading, 2027-01-02, commit 93080b056"],
+   ["Completeness", "pass", "Reviewer 11, second reading, 2027-01-02, commit 93080b056"],
+   ["Consistency", "pass", "Reviewer 11, second reading, 2027-01-02, commit 93080b056"],
+   ["Correctness", "pass", "Reviewer 11, second reading, 2027-01-02, commit 93080b056"],
+   ["Testability", "pass", "Reviewer 11, second reading, 2027-01-02, commit 93080b056"],
+   ["Scope", "pass", "Reviewer 11, second reading, 2027-01-02, commit 93080b056"],
+   ["Contracts and data", "pass", "Reviewer 11, second reading, 2027-01-02, commit 93080b056"],
+   ["Release safety", "pass", "Reviewer 11, second reading, 2027-01-02, commit 93080b056"],
+   ["Dependencies", "pass", "Reviewer 11, second reading, 2027-01-02, commit 93080b056"]
   ]},
   {"heading": "11. Four-layer outline", "level": 2},
   {"points": [
