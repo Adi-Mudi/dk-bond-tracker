@@ -71,6 +71,8 @@ def test_the_list_keeps_its_form():
         assert list(checker.iter_errors(wrong)), f"{state} without its words"
 
 
+# what the program reads beside a named test
+READ = {look.BUILDS, look.JOURNEYS, "Makefile", *(one[2] for one in look.CHECKS)}
 GUARDED = [
     (one["id"], test)
     for one in BOOK["faults"]
@@ -86,7 +88,7 @@ def test_a_named_test_that_gets_another_name_is_red(tmp_path, who, test):
     """The real file, with only the name of this one test changed."""
     text = (ROOT / test["file"]).read_text(encoding="utf-8")
     fault = {"id": who, "state": "guarded", "tests": [test]}
-    for flow in {look.BUILDS, look.JOURNEYS, *(one[2] for one in look.CHECKS)}:
+    for flow in sorted(READ):
         (tmp_path / flow).parent.mkdir(parents=True, exist_ok=True)
         shutil.copy(ROOT / flow, tmp_path / flow)
     file = tmp_path / test["file"]
@@ -241,7 +243,7 @@ def test_an_emptied_or_switched_off_test_is_red(tmp_path, whole, name, old, new,
             }
         ]
     }
-    for flow in {look.BUILDS, look.JOURNEYS, *(one[2] for one in look.CHECKS)}:
+    for flow in sorted(READ):
         (tmp_path / flow).parent.mkdir(parents=True, exist_ok=True)
         shutil.copy(ROOT / flow, tmp_path / flow)
     (tmp_path / file).parent.mkdir(parents=True, exist_ok=True)
@@ -352,7 +354,7 @@ def test_a_phone_test_in_a_part_that_is_not_run_is_red(tmp_path, file, old, new)
 
 def small_project(top, file, whole, name):
     """A project with this one named test, its sum and the real workflows."""
-    for one in {look.BUILDS, look.JOURNEYS, *(one[2] for one in look.CHECKS)}:
+    for one in sorted(READ):
         (top / one).parent.mkdir(parents=True, exist_ok=True)
         shutil.copy(ROOT / one, top / one)
     (top / file).parent.mkdir(parents=True, exist_ok=True)
@@ -443,3 +445,37 @@ def test_the_list_says_what_stops_a_merge_today(capsys):
     assert "#705 plans this setting" in BOOK["rule"]
     look.main([])
     assert "journey-tests does not stop a merge yet" in capsys.readouterr().out
+
+
+ENGINE, APP = ("apps/backend/tests/a.py", PYTHON, "test_it"), ("apps/frontend/test/a.dart", DART, "it")
+
+
+@pytest.mark.parametrize(
+    ("test", "old", "new"),
+    [
+        (ENGINE, "pytest -q --durations", "pytest --ignore=apps/backend/tests/a.py -q --durations"),
+        (ENGINE, "apps/backend/tests --cov=", "apps/backend/tests --deselect apps/backend/tests/a.py --cov="),
+        (ENGINE, "apps/backend/tests --cov=", "apps/backend/tests/b.py --cov="),
+        (ENGINE, "apps/backend/tests --cov=", "apps/backend/tests -k other --cov="),
+        (ENGINE, "export TMPDIR", "export PYTEST_ADDOPTS := --ignore=a.py\nexport TMPDIR"),
+        (APP, "--exclude-tags pictures", "--exclude-tags 'pictures || slow'"),
+        (APP, "--exclude-tags pictures", "--exclude-tags pictures --name other"),
+        (APP, "$(APP_TEST) --concurrency", "$(APP_TEST) test/b.dart --concurrency"),
+        (APP, "APP_RELEASE_TEST :=", "APP_TEST += --tags other\nAPP_RELEASE_TEST :="),
+    ],
+)
+def test_a_line_of_the_makefile_that_takes_out_tests_is_red(tmp_path, test, old, new):
+    book = small_project(tmp_path, *test)
+    assert look.problems(book, tmp_path) == []
+    text = (tmp_path / "Makefile").read_text(encoding="utf-8")
+    assert text.count(old) == 1
+    (tmp_path / "Makefile").write_text(text.replace(old, new), encoding="utf-8")
+    bad = look.problems(book, tmp_path)
+    assert len(bad) == 1 and "Makefile no longer runs all of apps/" in bad[0], bad
+
+
+def test_another_line_of_the_makefile_changes_nothing(tmp_path):
+    book = small_project(tmp_path, *ENGINE)
+    with (tmp_path / "Makefile").open("a", encoding="utf-8") as file:
+        file.write("other:   ## --ignore is a word of this note\n\tnpm ci --ignore-scripts\n")
+    assert look.problems(book, tmp_path) == []
