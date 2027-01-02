@@ -1,0 +1,238 @@
+{
+ "$schema": "tools/records/document.schema.json",
+ "id": "portfolio-goals-approval-report",
+ "title": "Portfolio and Goals: the four approvals that are missing",
+ "version": "0.1.0",
+ "versionStage": "dev.1",
+ "versionNote": "four-approvals-and-open-points",
+ "status": "in use",
+ "owner": "Claude (reader 10)",
+ "updatedOn": "2027-01-02",
+ "blocks": [
+  {"heading": "Portfolio and Goals: the four approvals that are missing", "level": 1},
+  {"text": "Read on 2027-01-02 on the commit beca26d3e of feat-033-portfolio-goals, against feat 94d227ecb. This page asks for decisions. It sets no signature and no state. Nothing on it is an approval."},
+  {"heading": "1. In short", "level": 2},
+  {"points": [
+   "The check config/scripts/check_tracking.py is red. It misses four approvals: the contract, the foundation, the spec of FEAT-033 and the spec of FEAT-157.",
+   "The check asks for them BEFORE the first code. That did not happen. The first code of FEAT-033 is of 2027-01-01 11:27 IST (0772d692d), the first code of FEAT-157 of 2027-01-02 09:12 IST (9df7a8d51). On both days all four were open. Built first, approved afterwards (if the Developer approves).",
+   "So the four signatures alone do not turn the check green. It looks at the commit before the first code, and a later signature does not stand there.",
+   "There is no place today for an open exception of this rule. The Developer must decide whether one is made (part 8, way A).",
+   "Nobody can go around the check: the ruleset of feat on GitHub (30135539) requires tracking-check and has no one who may bypass it.",
+   "None of the four is ready to sign today. A builder has work in each of them first (part 10)."
+  ]},
+  {"heading": "2. The four approvals in one table", "level": 2},
+  {"columns": ["Approval", "State today", "Missing in content", "Only the Developer decides", "Ready to sign?"], "rows": [
+   ["1. Contract: docs/reviews/design-gate/design-gate.json line 23 and contracts/locks/contract-baseline.json line 5", "Draft; stages 1, 2 and 5 pass 1 locked, stages 3 and 4 skipped, stage 6 blocked", "The contract of the screen parts (stage 6); old labels; a list of hand-offs that are still open", "Lock now with open conditions, or wait for stage 6; the answers OD-1 to OD-4; the screen part contract (CMP-P3)", "No. App faults changes the same files and lands first; only the version after that can be signed"],
+   ["2. Foundation: docs/build/foundation.json lines 9 and 10", "Draft, \"open: locked after the first feature\"; the first feature is done (FEAT-236, FEAT-009)", "The name of the tag; old rows of step 4; a look whether the 14 parts still fit the code", "The signature; the start time on the phone that missed its goal; the rest of the AI set-up (C4)", "After about one piece of record work"],
+   ["3. Spec FEAT-033: docs/specs/FEAT-033.json line 16", "In review, version 0.1.0", "An independent review, the test results, 9 review items, two sentences that disagree", "FE-D-58 and FE-D-59, then the approval", "No"],
+   ["4. Spec FEAT-157: docs/specs/FEAT-157.json line 16", "In review, version 0.1.0", "An independent review with a security reader, the test results, the review items", "The approval only", "No, but the shortest way of the two specs"]
+  ]},
+  {"heading": "3. What you say yes to", "level": 2},
+  {"points": [
+   "Contract: With your yes you approve that the app and the engine talk by this written list of questions and answers, and that every later change of the list needs a written request.",
+   "Foundation: With your yes you approve that the shared base (look, frame, start, lock page, database base, connection, pipeline) is finished and changes only with a written decision.",
+   "FEAT-033: With your yes you approve that Move to Portfolio works as this spec says: one question, all or nothing, and it cannot be taken back.",
+   "FEAT-157: With your yes you approve that the app lock can be paused for 1 minute to 24 hours or turned off, only with a proof, and that every doubt counts as locked.",
+   "Each yes is an approval after the building. The record must say so openly and carry the real day and time of the answer."
+  ]},
+  {"heading": "4. Approval 1: the contract", "level": 2},
+  {"heading": "What is missing in content", "level": 3},
+  {"columns": ["Point", "Where", "Who"], "rows": [
+   ["Stage 6, the contract of the screen parts, is not locked: \"blocked: must first close HO-FE-01…03 and hold the re-walkthrough (HO-FE-05)\"", "contracts/locks/s6-components-pass1-blocked.json lines 6 and 7", "builder, then the Developer"],
+   ["The contract of the screen parts is a draft with \"Developer (pending)\"", "design/frontend/components_contract.json lines 9 and 14", "builder, then the Developer"],
+   ["HO-FE-01 old paths, 02 tiers and names, 03 rows of the registry, 04, 05 walkthrough, 06, 07", "contracts/catalog.json lines 672 to 729", "builder"],
+   ["The code differs from the draft: AppFrame has 11 and AppTextField 22 properties, at most 8 are allowed; copy_tag.dart reads toastProvider, which the draft forbids", "apps/frontend/lib/core/widgets", "builder proposes: change the limit or the part"],
+   ["The label of the contract version is old: 0.10.0-dev.1, but openapi.yaml is at 0.10.0-dev.11", "contracts/locks/contract-baseline.json line 9", "builder"],
+   ["The tag is pending; only a landing makes a tag", "contracts/locks/contract-baseline.json line 10", "an open condition; cannot be closed before the landing"],
+   ["Hand-offs HO-CT-13, 15 and 16: mock server, page of the contract, pinned tools", "contracts/catalog.json lines 737 to 761", "builder, or an open condition"],
+   ["67 of 93 rows of the checklists of stage 6 and 36 rows of the lock checklists are not passed", "docs/reviews/contract-design, batches 09a to 09c and 11a to 11c", "builder"]
+  ]},
+  {"heading": "What is decided already", "level": 3},
+  {"points": [
+   "OD-1 to OD-4 are decided, but only PROVISIONAL (2026-12-17; contracts/catalog.json lines 514 to 540). OD-4 asks the Developer to confirm that Edit fills a field once.",
+   "The list of 35 shared parts is approved by the Developer on 2026-12-20 (FE-D-11). That answers CMP-P1.",
+   "The changes of this branch (CR-API-36, CR-API-39, CR-080, CR-081) hold \"for this separate branch only\". For feat they need the yes that comes with the signature."
+  ]},
+  {"heading": "What only the Developer decides", "level": 3},
+  {"points": [
+   "Lock now with open conditions, or wait until stage 6 is closed. Recommended: lock with conditions. Other locked areas have this form too, for example design/deployment/lock-record.json.",
+   "The conditions would be written in the record by name: stage 6, the tag, the open hand-offs, each with a step that closes it."
+  ]},
+  {"heading": "What the signature changes", "level": 3},
+  {"columns": ["File", "Field", "Read by"], "rows": [
+   ["contracts/locks/contract-baseline.json", "lock_state, status, signers, version, contract_version", "tools/versioning/check_locks.py, config/scripts/check_contract_lock.py, check_versions.py"],
+   ["docs/reviews/design-gate/design-gate.json, area Contract", "state (word for word the status of the baseline), note, lock_state", "check_locks.py (the two must be the same), check_tracking.py (all ten areas Frozen)"],
+   ["docs/records.json", "the day of the changed records", "tools/records/document_list.py"]
+  ]},
+  {"points": [
+   "Can it turn another check red? Yes: if only one of the two files changes, or if the status still begins with \"not locked\" or \"draft\". After the signature every change of a contract file without a renewed record is red.",
+   "The record of stage 6 may stay Draft; the gate names only the baseline."
+  ]},
+  {"heading": "5. Approval 2: the foundation", "level": 2},
+  {"heading": "What is missing in content", "level": 3},
+  {"points": [
+   "The record waits for \"the first feature with the tag of that release\". Two features are done and releases exist, but no tag is named in the record.",
+   "Step 4 has two pending rows: 6.2 the tag and 8.2 the sign-off (docs/build/step4-checklist-status.json lines 4801 and 4955). Row 6.10 (line 4889) misses the fields changeRequest and previousVersion.",
+   "Many partial rows are old: the first saved row, the build on GitHub and the first release exist today.",
+   "Row 7.4 (line 4933) says the start was never measured on the phone. It was: 3.97 s in the middle on 2026-12-31, and the goal of 3.5 s was missed (docs/planning/phone-speed.json, part 1). The goal is a Should.",
+   "Parts were added since: copy_tag, window_route.dart, kept.py, the loopback with HTTPS (ADR-0068). Someone must check that F01 to F14 still describe the code."
+  ]},
+  {"heading": "What is decided already", "level": 3},
+  {"points": [
+   "The 14 parts, the order and the rule after the lock: a part changes only with a decision record in docs/adr/, a higher version and a line in the CHANGELOG."
+  ]},
+  {"heading": "What only the Developer decides", "level": 3},
+  {"points": [
+   "The signature, beside the one of the tech lead.",
+   "Whether the slow start (3.97 s) and the rest of the AI set-up (C4, due 2027-01-05) are accepted as open conditions. Recommended: yes, both named in the record."
+  ]},
+  {"heading": "What the signature changes", "level": 3},
+  {"columns": ["File", "Field", "Read by"], "rows": [
+   ["docs/build/foundation.json", "lock_state, status, the two signatures with day and time, tag, version", "check_tracking.py, check_build_records.py, check_forms.py, check_versions.py"],
+   ["docs/build/step4-gate.json and docs/build/step4-checklist-status.json", "4.7, rows 6.2 and 8.2, the counts", "check_build_records.py"],
+   ["docs/records.json", "the day of the changed records", "tools/records/document_list.py"]
+  ]},
+  {"points": [
+   "Can it turn another check red? Yes, in two cases: new fields that the form in tools/records/forms.json does not know, and counts of step 4 that do not fit the rows.",
+   "Limit: no check compares the shared parts with this record. After the lock only the rule protects them, not a machine. check_locks.py does not read this file."
+  ]},
+  {"heading": "6. Approval 3: the spec of FEAT-033, Move to Portfolio", "level": 2},
+  {"heading": "What is missing in content", "level": 3},
+  {"points": [
+   "Reviewer pending (line 32). \"Spec version reviewed: none yet\" (line 655), outcome open (line 660). The author may not be the only reader.",
+   "9 review items from line 668 are open.",
+   "The test results from line 490 say that 96 cases are not run, though the tests are green on GitHub. The results must be written from a real full run.",
+   "TC-68 has no test. It waits for FE-D-59.",
+   "Two sentences disagree: one says FE-D-59 is built as decided, the other says three places in the app stay open until the Developer has answered.",
+   "Size is \"—\" in the inventory; it should be L.",
+   "Approval open (line 738), readiness \"not ready\" (line 739)."
+  ]},
+  {"heading": "What is decided already", "level": 3},
+  {"points": [
+   "The outline, by the Developer on 2027-01-01, for this separate branch only; the page itself is PROVISIONAL (line 31)."
+  ]},
+  {"heading": "What only the Developer decides", "level": 3},
+  {"points": [
+   "FE-D-58 and FE-D-59 (part 11).",
+   "The PROVISIONAL decisions of §9: the goal of an entry from the old app is kept (TC-93), a second try uses the same key, and four cases have no words of their own. Recommended: yes to all three.",
+   "The approval of the whole spec."
+  ]},
+  {"heading": "7. Approval 4: the spec of FEAT-157, app lock off and paused", "level": 2},
+  {"heading": "What is missing in content", "level": 3},
+  {"points": [
+   "Reviewer pending (line 32), reviewed \"none yet\" (line 408), outcome open (line 413), review items from line 421 open. The risk is High, so one reader must look at security.",
+   "The results from line 316 say that 55 cases are not run. TC-43 to TC-45 wait for the phone.",
+   "§11 says in one line \"migration: no\" and in another \"migration: yes, three columns\". The builder must look at it.",
+   "Approval open (line 490), readiness \"not ready\" (line 491)."
+  ]},
+  {"heading": "What is decided already", "level": 3},
+  {"points": [
+   "The outline by the Developer on 2027-01-02, the locked drawing, and the two error sentences (\"Point 2: two error messages - okay\").",
+   "No question of content is open for the Developer. Only the approval, and the try on the phone at Stop 1."
+  ]},
+  {"heading": "What the signature of a spec changes (the same for both)", "level": 3},
+  {"columns": ["File", "Field", "Read by"], "rows": [
+   ["docs/specs/FEAT-NNN.json", "Status Approved, Reviewer with a name, §10 version reviewed and outcome, §13 approval, readiness and name of the lock, hash, version", "check_feature_specs.py, check_tracking.py, gen_traceability.py, check_versions.py"],
+   ["docs/planning/locks/FEAT-NNN-vX.Y.Z.json (new)", "the SHA-256 of §1 to §12, approver, reviewers, lock_state Frozen", "check_locks.py"],
+   ["Issue #622, field \"Locked records to reopen\"", "the names of the new lock files", "check_change.py"],
+   ["docs/records.json", "a row for each new file", "tools/records/document_list.py"]
+  ]},
+  {"points": [
+   "Can it turn another check red? Yes. Approved without a named reviewer, without readiness or without the lock file is red. After the signature every change of §1 to §12 is red without a new version and a new lock. That includes the test results in §8: write them before the signature.",
+   "Issue #622 names the features 031 to 033, 048 to 083 and 085 to 119. FEAT-157 is not among them; the issue must be completed by someone who may do it."
+  ]},
+  {"heading": "8. Honest ways to the landing", "level": 2},
+  {"text": "The rule stands in docs/specs/README.md line 32 (rule 14) and in early_starts of config/scripts/check_tracking.py (line 326). It was broken. These are the ways I found, and what each one changes."},
+  {"columns": ["Way", "What changes", "What stays true", "Who decides"], "rows": [
+   ["A. One open exception (recommended)", "A new list of late approvals: feature, first code commit, day and time of the yes, reason. Place: docs/build/tracking-baseline.json or a record of its own. With it: the form in tools/records/forms.json, early_starts in check_tracking.py, a test in tests/integration/test_tracking.py, one sentence in rule 14, a decision record in docs/adr/. The check prints the exception each time and accepts only the named commits.", "The history shows the real order. Everyone can read that the approval came late.", "Only the Developer: it loosens a check (AGENTS.md, working rules 3 and 4). Own issue and own pull request, before this landing"],
+   ["B. Switch the requirement off for one landing", "The ruleset 30135539 on GitHub. No file changes.", "The check stays honest and red, also on feat after the landing. Meanwhile other red checks could slip through.", "Only the Developer, by their own hand on GitHub. An AI must not do it"],
+   ["C. Do not land this code; approve first, then really build again", "No rule changes. The built code is not used for feat.", "The rule is fully kept.", "The Developer; it costs the whole work of the branch"]
+  ]},
+  {"heading": "What is not an honest way by itself", "level": 3},
+  {"points": [
+   "A new history in which the signatures stand before the code. The check would turn green, because it reads only the order of the commits and not the days. The green would say something that did not happen, even if the text of each commit tells the truth.",
+   "If a new history is made for other reasons, three things are needed: real days on the commits, the sentence \"built <first day> to <last day> on feat-033-portfolio-goals, before the approval of its spec\" in each code commit, and way A beside it. The Developer must know it before.",
+   "Writing FEAT-033 and FEAT-157 into the list of begun features. Its rule says it may only get shorter (begun_gaps, line 350), and that list means work that began before the rule.",
+   "docs/build/pushed-repairs.json. It holds five commits that the Developer named on 2026-12-31. A test stops a sixth one, and for this check it excuses only a missing test, never an early start. It is a good example of how way A can look."
+  ]},
+  {"heading": "9. Other red points that the approvals do not solve", "level": 2},
+  {"text": "check_tracking.py --base origin/feat gives 7 errors. Two are the early starts. Five are other ones:"},
+  {"columns": ["Commit", "Error", "Way"], "rows": [
+   ["beca26d3", "FEAT-033 changes the app and no test", "The builder looks: is there a test that belongs to it? A later commit does not help, the check reads each commit"],
+   ["344672b0, a651f016, e8c6e6de, 0772d692", "Commits of the type feat that do not change docs/specs/FEAT-033.json", "The same: a later commit does not help"]
+  ]},
+  {"points": [
+   "These five stand in pushed commits and need the same open decision as the early start. The exception of way A must name them too, or they stay red.",
+   "Likely a further red point in the pull request: check_change.py wants the first commit later than the approval day written in the issue. Issue #622 was opened on 2027-01-01 at 09:17 IST; six commits of the branch are older, the first is of 08:31 IST (849a00e36). They hold documents. I read this in the code; the check runs only with a pull request.",
+   "Issue #622 also says \"Not agreed: any merge into feat\". That yes is still to come."
+  ]},
+  {"heading": "10. What a builder can do now, without the Developer", "level": 2},
+  {"steps": [
+   "FEAT-157: independent review with a security reader, close the review items, look at the two migration lines, write the results of a real full run.",
+   "FEAT-033: the same, and make the two sentences on FE-D-59 agree, size L. TC-68 and the three places follow after the answer to FE-D-59.",
+   "Foundation: refresh the old rows of step 4, check F01 to F14 against the code, add the tag, prepare the text of the two conditions, check the form for the new fields.",
+   "Contract, before App faults lands: close HO-FE-01 to 04 and 06 by a change request, hold the walkthrough HO-FE-05, write the table of the properties from the built code. design/frontend/components_contract.json is also hashed in the front-end lock, the baseline and the record of stage 6; all three must be renewed.",
+   "Contract, after App faults has landed: bring the branch up to date, correct the version labels, write the list of conditions, then ask for the signature.",
+   "Way A: write the issue and the plan. Change the check only after the yes of the Developer."
+  ]},
+  {"text": "All of it stays Draft or In review until the Developer has answered."},
+  {"heading": "11. Open points of the Developer, all in one list", "level": 2},
+  {"text": "\"Blocks\" means: a check stops the landing in feat. \"Rule only\" means: a written rule asks for it, but no check stops."},
+  {"columns": ["No.", "Question", "Recommended answer", "Blocks the landing?"], "rows": [
+   ["1", "May the approvals of FEAT-033 and FEAT-157 come after the code, as one open exception with a reason?", "Yes, by way A", "Yes: tracking-check"],
+   ["2", "May the same exception name the five other errors in pushed commits (part 9)?", "Yes, if the builder finds no better way", "Yes: tracking-check"],
+   ["3", "Do you accept the six document commits that are older than issue #622?", "Yes, written openly in the issue; whether the check accepts that must be looked at first", "Likely: check_change.py in tracking-check"],
+   ["4", "Do you approve the contract, with stage 6, the tag and the open hand-offs as named conditions?", "Yes, in the version after App faults", "Yes: tracking-check"],
+   ["5", "Do you confirm OD-1 to OD-4, above all that Edit fills an empty field once?", "Yes, as decided", "Through no. 4"],
+   ["6", "Do you approve the contract of the screen parts (CMP-P3)?", "Later, after the walkthrough; until then a condition of no. 4", "No, if no. 4 is signed with conditions"],
+   ["7", "Do you sign the foundation, with the slow start (3.97 s, goal 3.5 s) and the rest of the AI set-up (C4) as open conditions?", "Yes, after the builder has refreshed it", "Yes: tracking-check"],
+   ["8", "Do you approve the spec of FEAT-033?", "Yes, after its review and nos. 9 and 10", "Yes: tracking-check"],
+   ["9", "FE-D-58: shall \"Not for me\" disappear when the first payout carries principal?", "Yes", "No check; needed for no. 8"],
+   ["10", "FE-D-59: shall the app use the two new sentences and show name and ISIN of the bought bond?", "Yes", "No check; needed for no. 8"],
+   ["11", "Do you approve the spec of FEAT-157?", "Yes, after its review", "Yes: tracking-check"],
+   ["12", "FE-D-60: shall the reason stand at the box with three new sentences, and an ended bond offer no maturity and no early exit?", "Yes", "No"],
+   ["13", "FE-S-41: shall Payout Details also show the later months of this year?", "Keep the locked page now", "No"],
+   ["14", "Do you agree with ADR-0071, kept results in memory?", "Yes", "Rule only: the record says you read it before the merge"],
+   ["15", "Do you confirm the decisions D-01 to D-05 and D-07 to D-16 of docs/reviews/portfolio-goals/gaps.json for feat? They held for the separate branch only. You will see two of them: D-09 many Due payouts after the update, D-08 amounts shown at the start.", "Yes, as a group", "Rule only"],
+   ["16", "Shall the Change Log hold lines for goals in version 1?", "No", "No"],
+   ["17", "Shall the read limit against endless questions (SEC-18) be built now?", "Not now; take it out of the design by a change request", "No"],
+   ["18", "Shall the version mark (If-Match) stay optional when a goal or a setting is changed?", "Yes, keep it optional", "No"],
+   ["19", "PG-20: may an old goal of more than 732 months come over from the old app?", "Repair before the landing, or accept it openly as Minor", "No check; the goal of Stop 2 is 0 open faults"],
+   ["20", "PG-49: a bond that ended by its principal still blocks its company. Repair it in the next database version?", "Yes", "No check; as no. 19"],
+   ["21", "PG-45: a part of a mail address can stay in the log. May the team of the log repair it?", "Yes, soon", "No check; as no. 19"],
+   ["22", "Do you accept the five specs FEAT-060, 070, 088, 095 and 098 too (part 12)?", "Yes, after their review", "No today; yes for the next code commit that names one of them"],
+   ["23", "Stop 1 and Stop 2: do you like the screens and the feature on your phone?", "Try the TEST app", "Rule only"],
+   ["24", "May the branch be merged into feat?", "Last of all, when everything above is closed", "Rule only: issue #622 says \"not agreed\""]
+  ]},
+  {"points": [
+   "No decision, but a step for you: the next TEST app needs empty data (adb shell pm clear com.dkbondtracker.app.test). It deletes the data of the TEST app only.",
+   "No decision for you: the independent audit of 90 rows by AGY and Kimi is missing. AGENTS.md asks for it, no check stops.",
+   "Lead and builder: the lead set the risk of FEAT-060, 070, 088, 095 and 098 to High, the inventory still says Normal or Low. That list is locked and needs a change request.",
+   "Left out, because decided: FE-D-55, 56, 57, 61, 70 and 71, and the points that wait until after version 1."
+  ]},
+  {"heading": "12. Do the rules ask for the other five specs too?", "level": 2},
+  {"points": [
+   "The written rules: yes. docs/specs/README.md line 32 (rule 14) and line 160 (no build starts before an approval) hold for every feature with a spec. FEAT-060, 070, 088, 095 and 098 have the size L and a spec, and all five are In review.",
+   "The check: no, not today. It finds a feature only by its number in the title of a commit. The code of the five stands in commits with the title FEAT-033.",
+   "This must be said openly: the check is silent here, but the rule was broken for these five too. The exception of way A should name them.",
+   "After the landing, the first code commit with one of the five numbers is stopped, unless its spec is Approved by then.",
+   "Before the rule, FEAT-001, 118, 237, 240 and 242 landed In review. They stand in the list of begun features."
+  ]},
+  {"heading": "13. How earlier locks were signed", "level": 2},
+  {"columns": ["Example", "How", "What we learn"], "rows": [
+   ["Database locks, design/db/locks/README.md", "Signed on 2026-12-10 and 11 by the Developer as \"retrospective\" locks, with an approved waiver", "Built first and approved afterwards was written openly once before. This is the model"],
+   ["docs/planning/locks/FEAT-009-v0.64.1.json", "A spec with reviewer, approver and the sum of §1 to §12; the approval is PROVISIONAL", "The form for the two specs"],
+   ["design/deployment/lock-record.json", "Locked with named conditions and open points", "The form for the contract"],
+   ["The design gate, 2026-12-20", "Conditional Go; the Developer's words: \"I did not understand anything. I will approve.\"", "This is why part 3 has plain sentences. A yes should be given only when they are clear"]
+  ]},
+  {"heading": "14. Checks run on beca26d3e", "level": 2},
+  {"columns": ["Check", "Result"], "rows": [
+   ["check_tracking.py --base origin/feat", "FAIL, 7 errors (parts 8 and 9)"],
+   ["check_locks.py", "pass, 52 records"],
+   ["check_feature_specs.py", "pass, 14 specs"],
+   ["check_build_records.py, check_feature_checklists.py, check_forms.py, check_contract_lock.py --check, check_versions.py", "pass"],
+   ["check_change.py, check_records.py, check_red_first.py", "not run; they belong to a pull request or to the builder"]
+  ]},
+  {"text": "No trial with the states Approved or Frozen was made. What a signature would do is read from the code of the checks, not tried."}
+ ]
+}
