@@ -2,9 +2,9 @@
 
 Usage: check_fault_list.py                looks at every line
        check_fault_list.py renew "NAME"   the text of this test was changed on purpose and read: writes its new sum
-exit 1: a named test no longer exists, is switched off or has another text than its sum, its check does not run it, or a
-line says less than the code. The sum holds the own text of the test, not the one of its helpers.
-It reads the code and the workflows and runs no test.
+exit 1: a named test no longer exists or has another text than its sum, a conftest.py or flutter_test_config.dart above it
+is another one, or a line says less than the code. The sum holds the own text of the test, not the one of its helpers.
+It reads the code and runs no test: that a test really ran and passed is seen in the result list, by check_ran.py.
 """
 
 import ast
@@ -16,46 +16,25 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 RECORD = "docs/build/fault-list.json"
-PHONES = ".github/workflows/journey-tests.yml"
-# the folder of a test, the check that runs it, and the words of the workflow that show it
+# the folder of a test and the check that runs it; test_phone_jobs.py compares the workflows of these checks with their form
 CHECKS = (
-    ("tests/", "test", ".github/workflows/ci.yml", "pytest tests "),
-    (
-        "apps/backend/tests/",
-        "engine-tests",
-        ".github/workflows/code-checks.yml",
-        "make coverage-engine",
-    ),
-    (
-        "apps/frontend/test/",
-        "app-tests",
-        ".github/workflows/code-checks.yml",
-        "make coverage-app",
-    ),
-    (
-        "apps/frontend/integration_test/",
-        "journey-tests",
-        PHONES,
-        "build_android.sh journeys",
-    ),
-    ("config/scripts/", "journey-tests", PHONES, None),
+    ("tests/", "test"),
+    ("apps/backend/tests/", "engine-tests"),
+    ("apps/frontend/test/", "app-tests"),
+    ("apps/frontend/integration_test/", "journey-tests"),
+    ("config/scripts/journeys.sh", "journey-tests"),
+    ("config/scripts/two_apps.sh", "journey-tests"),
 )
-STOPS = "journeys-green:"  # the one job of journey-tests that stops a merge
-BUILDS = "config/scripts/build_android.sh"  # the workflow calls it, and it calls the other phone scripts
+WITHOUT_NOTES = re.compile(r"(^|\s)#.*$", re.MULTILINE)
 DART_TEST = re.compile(
     r"""^[ \t]*(?:test|testWidgets)\(\s*((?:(?:'(?:[^'\\]|\\.)*'|"(?:[^"\\]|\\.)*")\s*)+)""",
     re.MULTILINE,
 )
 DART_TEXT = re.compile(r"""'((?:[^'\\]|\\.)*)'|"((?:[^"\\]|\\.)*)\"""")
-# a file with a named test holds none of these words: each can switch off a test without a change of its own text
-PYTHON_OFF = set(
-    "pytestmark skip skipif xfail importorskip SkipTest skipTest __test__ collect_ignore collect_ignore_glob "
-    "pytest_collection_modifyitems pytest_ignore_collect pytest_runtest_setup pytest_runtest_call pytest_pyfunc_call".split()
-)
-DART_OFF = re.compile(
-    r"\bskip:(?!\s*false\b)|@Skip\b|@Tags\b|\btags:|@TestOn\b|\btestOn:|\bsolo:|\bmarkTestSkipped\b|/\*"
-)
-DART_LEFT = re.compile(r"\b(return|break|continue)\b")  # before a test, in the block that holds it
+SENTENCE = " (when only a sentence reads like a call of it, use another word there)"
+# a name counts where the shell calls it, not in a sentence of an echo
+SHELL_CALL = r"(?:^|[;&|(!{{]|\b(?:then|do|else|if|elif|while|until|time|trap|function)\b)\s*{}(?![\w-])"
+SILENT = "reportTestException"
 
 
 def python_names(tree):
@@ -70,13 +49,12 @@ def python_tests(text):
     """{name: (its own text, why it is off)} of the functions of the file; one inside a class does not count."""
     tree, lines = ast.parse(text), text.splitlines()
     names = list(python_names(tree))
-    off = next((f"the file says {one}" for one in names if one in PYTHON_OFF), None)
     out = {}
     for one in tree.body:
         if isinstance(one, ast.FunctionDef | ast.AsyncFunctionDef) and one.name.startswith("test"):
             first = min([one.lineno, *(mark.lineno for mark in one.decorator_list)])
             twice = "its name stands there twice" if names.count(one.name) > 1 else None
-            out[one.name] = ("\n".join(lines[first - 1 : one.end_lineno]), off or twice)
+            out[one.name] = ("\n".join(lines[first - 1 : one.end_lineno]), twice)
     return out
 
 
@@ -84,22 +62,16 @@ def indent(line):
     return len(line) - len(line.lstrip())
 
 
-def dart_blocks(lines, at):
-    """The heads of the blocks that hold this line, a whole list of a loop too, and whether one of them is left before it."""
-    depth, heads, deeper, left, in_head = indent(lines[at]), [], [], False, False
+def dart_heads(lines, at):
+    """The heads of the blocks that hold this line, a whole list of a loop too."""
+    depth, heads, in_head = indent(lines[at]), [], False
     for line in reversed(lines[:at]):
         if in_head or indent(line) < depth:
             heads.append(line)
             # "]) {" ends a head that began some lines before
             in_head = indent(line) > depth if in_head else line.lstrip()[0] in ")]}"
-            depth, deeper = min(depth, indent(line)), []
-        elif indent(line) > depth:
-            deeper.append(line)
-        else:
-            inside = deeper if re.match(r"\s*(\} else|if|for|while|switch|try|do)\b", line) else []
-            left = left or any(DART_LEFT.search(one) for one in (line, *inside))
-            deeper = []
-    return heads[::-1], left
+            depth = min(depth, indent(line))
+    return heads[::-1]
 
 
 def dart_tests(text):
@@ -109,7 +81,6 @@ def dart_tests(text):
     beginning. A line that begins with // does not count."""
     lines = [one for one in text.splitlines() if one.strip() and not one.lstrip().startswith("//")]
     text = "\n".join(lines)
-    word = DART_OFF.search(text)
     out = {}
     for one in DART_TEST.finditer(text):
         name = "".join(a or b for a, b in DART_TEXT.findall(one[1]))
@@ -117,16 +88,12 @@ def dart_tests(text):
         end = at
         while not lines[end].endswith(";") or indent(lines[end]) != indent(lines[at]):
             end += 1
-        heads, left = dart_blocks(lines, at)
+        heads = dart_heads(lines, at)
         calls = []
         if (holder := re.match(r"(?:\w+ )?(\w+)\(\) ", heads[0]) if heads else None) and holder[1] != "main":
             calls = [line for line in lines if re.search(rf"\b{holder[1]}\b", line) and line != heads[0]]
-            left = left or not calls
-        off = (
-            (f"the file says {word[0]}" if word else None)
-            or ("its name stands there twice" if name in out else None)
-            or ("nothing comes to it" if left else None)
-            or ("it stands in a text" if any(text[: one.start()].count(q) % 2 for q in ("'''", '"""')) else None)
+        off = ("its name stands there twice" if name in out else None) or (
+            "it stands in a text" if any(text[: one.start()].count(q) % 2 for q in ("'''", '"""')) else None
         )
         out[name] = ("\n".join([*calls, *heads, *lines[at : end + 1]]), off)
     return out
@@ -134,11 +101,11 @@ def dart_tests(text):
 
 def shell_parts(text):
     """{name: (its own text and every line that names it, why it is off)} of the functions."""
-    text = re.sub(r"(^|\s)#.*$", r"\1", text, flags=re.MULTILINE)
+    text = WITHOUT_NOTES.sub(r"\1", text)
     out = {}
     for one in re.finditer(r"^(\w+)\(\) *[{(](?:.*[})]$|.*\n(?:.*\n)*?[})])", text, re.MULTILINE):
         rest = text[: one.start()] + text[one.end() :]
-        calls = [line for line in rest.splitlines() if re.search(rf"(?<![\w-]){one[1]}(?![\w-])", line)]
+        calls = [line for line in rest.splitlines() if re.search(SHELL_CALL.format(one[1]), line)]
         off = None if calls else "nothing calls it"
         if one[1] in out or any(re.match(rf"\s*(function +)?{one[1]} *\(\)", line) for line in calls):
             off = "its name stands there twice"
@@ -157,35 +124,42 @@ def sum_of(text):
     return hashlib.sha256(text.encode()).hexdigest()
 
 
-def switched_off_beside(file, root):
-    """A conftest.py of its folder or of a folder above can switch off a test too."""
-    for folder in (root / file).parents:
-        if file.endswith(".py") and folder.is_relative_to(root) and (beside := folder / "conftest.py").is_file():
-            tree = ast.parse(beside.read_text(encoding="utf-8"))
-            if word := next((one for one in python_names(tree) if one in PYTHON_OFF), None):
-                return f"{beside.relative_to(root)} says {word}"
-    return None
+def rulers(file, root):
+    """{path: its sum} of each file that rules every test below it: in the folder of this test file and in each one above."""
+    name = {".py": "conftest.py", ".dart": "flutter_test_config.dart"}.get(Path(file).suffix)
+    found = [root / folder / name for folder in Path(file).parents] if name else []
+    return {one.relative_to(root).as_posix(): sum_of(one.read_text(encoding="utf-8")) for one in found if one.is_file()}
 
 
-def check_gap(test, root):
-    """Why the named check does not run this test."""
-    file = test["file"]
-    place = next((one for one in CHECKS if file.startswith(one[0])), None)
-    if place is None:
-        return f"no check runs {file}"
-    _, check, flow, words = place
-    if test["check"] != check:
-        return f"{file} is run by {check}, not by {test['check']}"
-    runs = re.sub(r"(^|\s)#.*$", r"\1", (root / flow).read_text(encoding="utf-8"), flags=re.MULTILINE)
-    if words is None and BUILDS in runs:
-        runs += (root / BUILDS).read_text(encoding="utf-8")
-    if (words or f"{file}") not in runs:
-        return f"{flow} does not run {words or file}"
-    return None
+def ruled_anew(test, book, root):
+    """A file that rules this test and is new, changed or gone since the list was renewed."""
+    now = rulers(test["file"], root)
+    above = {folder.as_posix() for folder in Path(test["file"]).parents}
+    was = {one: its for one, its in book.get("beside", {}).items() if Path(one).parent.as_posix() in above}
+    was = {one: its for one, its in was.items() if Path(one).suffix == Path(test["file"]).suffix}
+    return next((one for one in sorted({*now, *was}) if now.get(one) != was.get(one)), None)
+
+
+def silent_failures(root):
+    """Dart tests that set reportTestException decide alone if a failed test is told."""
+    files = (
+        one
+        for folder in ("test", "integration_test")
+        for one in sorted((root / "apps/frontend" / folder).rglob("*.dart"))
+    )
+    return [f"{one.relative_to(root)} says {SILENT}" for one in files if SILENT in one.read_text(encoding="utf-8")]
+
+
+def check_gap(test):
+    """Is the named check the one that runs this file?"""
+    check = next((check for folder, check in CHECKS if test["file"].startswith(folder)), None)
+    if check is None:
+        return f"no check runs {test['file']}"
+    return None if test["check"] == check else f"{test['file']} is run by {check}, not by {test['check']}"
 
 
 def problems(book, root=ROOT):
-    out, seen = [], set()
+    out, seen = silent_failures(root), set()
     for one in book["faults"]:
         who, state = one["id"], one["state"]
         if who in seen:
@@ -197,16 +171,23 @@ def problems(book, root=ROOT):
             out.append(f"{who}: {state}, and nothing says why")
         for test in one["tests"]:
             found = tests_of(root / test["file"]).get(test["name"])
+            beside = SENTENCE if test["file"].endswith(".sh") else ""
             if state != "guarded":
                 if found is not None:
                     out.append(f"{who}: {state}, but {test['name']!r} is in {test['file']} now: say guarded")
             elif found is None:
                 out.append(f"{who}: {test['file']} has no test {test['name']!r}")
-            elif off := found[1] or switched_off_beside(test["file"], root):
+            elif off := found[1]:
                 out.append(f"{who}: the test {test['name']!r} is switched off: {off}")
             elif sum_of(found[0]) != test.get("sha256"):
-                out.append(f"{who}: {test['file']}: {test['name']!r} has another text; read it, then renew its sum")
-            elif gap := check_gap(test, root):
+                out.append(
+                    f"{who}: {test['file']}: {test['name']!r} has another text; read it, then renew its sum{beside}"
+                )
+            elif other := ruled_anew(test, book, root):
+                out.append(
+                    f"{who}: {other} rules {test['name']!r} and is not the file that was read; read it, then renew this test"
+                )
+            elif gap := check_gap(test):
                 out.append(f"{who}: {gap}")
     return out
 
@@ -220,6 +201,10 @@ def renew(name, file=ROOT / RECORD, root=ROOT):
             print(f"RED {test['file']}: {name!r} is {found[1] if found else 'not there'}")
             return 1
         test["sha256"], done = sum_of(found[0]), done + 1
+        while other := ruled_anew(test, book, root):
+            beside = book.setdefault("beside", {})
+            beside.pop(other, None)
+            beside |= {one: its for one, its in rulers(test["file"], root).items() if one == other}
     if done:
         file.write_text(json.dumps(book, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
     print(f"{name}: {done} line(s) of the list have its new sum")
@@ -238,10 +223,9 @@ def main(args):
         print("RED", one)
     states = [one["state"] for one in book["faults"]]
     print(f"{len(states)} faults: " + ", ".join(f"{states.count(one)} {one}" for one in ("guarded", "waiting", "open")))
-    if STOPS not in (ROOT / PHONES).read_text(encoding="utf-8"):
-        print(
-            "a red test of journey-tests does not stop a merge yet: its job journeys-green is missing (issue 705, point 7)"
-        )
+    print(
+        "journey-tests does not stop a merge yet: journeys-green is no required check of feat (#705 plans this setting)"
+    )
     return bool(bad)
 
 

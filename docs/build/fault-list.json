@@ -3,12 +3,12 @@
  "id": "fault-list",
  "title": "The faults that came back: the test that stops each, and the check that runs it",
  "version": "0.1.0",
- "versionStage": "dev.6",
+ "versionStage": "dev.12",
  "versionNote": "each-fault-has-its-test",
  "status": "in use",
  "owner": "Claude (tech lead)",
  "updatedOn": "2027-01-02",
- "rule": "One line for each fault that the Developer saw, or that a reader planted and no required test caught. guarded: each named test stands in the code and the named check runs it. waiting: the repair is not in this code yet; as soon as a named test is there, the line must be made guarded in the same change. open: no test shows the fault, and the line says why. sha256 is the sum of the own text of a test; who changes a named test reads it and then runs config/scripts/check_fault_list.py renew with its name. A test that is renamed, deleted, switched off or has another text than its sum makes config/scripts/check_fault_list.py red; the check test runs it on every pull request (tests/integration/test_fault_list.py). For a phone script the name is a function of it, and the workflow of the phones must call the script. journey-tests stops a merge by its job journeys-green.",
+ "rule": "One line for each fault that the Developer saw, or that a reader planted and no required test caught. guarded: each named test stands in the code and the named check runs it. waiting: the repair is not in this code yet; as soon as a named test is there, the line must be made guarded in the same change. open: no test shows the fault, and the line says why. sha256 is the sum of the own text of a test; cases is the number of its cases when it runs over a table (1 when absent); config/scripts/check_ran.py is red with fewer, in the checks test, engine-tests, app-tests and journey-tests. Who changes a named test reads it and then runs config/scripts/check_fault_list.py renew with its name. A test that is renamed, deleted, switched off or has another text than its sum makes config/scripts/check_fault_list.py red; the check test runs it on every pull request (tests/integration/test_fault_list.py). For a phone script the name is a function of it, and the workflow of the phones must call the script. A test of the journeys must lie in a part that config/scripts/journeys.sh runs. journey-tests does not stop a merge yet: its last job journeys-green is not a required check of feat; #705 plans this setting. Until then a person reads its result before a merge.",
  "faults": [
   {
    "id": "612",
@@ -84,7 +84,8 @@
      "file": "apps/backend/tests/test_feat118_web_server.py",
      "name": "test_FEAT118_XC7_TC30_a_long_answer_is_small_on_the_line",
      "check": "engine-tests",
-     "sha256": "8e6a7687fb8aebc536ec271928a5294a27ed44c78cd9111dcd17a4a9afd636d1"
+     "sha256": "8e6a7687fb8aebc536ec271928a5294a27ed44c78cd9111dcd17a4a9afd636d1",
+     "cases": 2
     }
    ]
   },
@@ -104,7 +105,8 @@
      "file": "apps/backend/tests/test_feat237_clean_up.py",
      "name": "test_FEAT237_XC14_TC110_every_other_fault_of_the_file_stays_an_error",
      "check": "engine-tests",
-     "sha256": "33f4b8efe7dfcb3df3247ed5daace8ae8b2cdd9aefa8158aa13f7f6d6777a9cd"
+     "sha256": "33f4b8efe7dfcb3df3247ed5daace8ae8b2cdd9aefa8158aa13f7f6d6777a9cd",
+     "cases": 6
     }
    ]
   },
@@ -118,13 +120,15 @@
      "file": "apps/backend/tests/test_feat009_same_agency_every_fetch.py",
      "name": "test_FEAT009_XC39_TC157_the_agency_stays_when_a_website_is_silent",
      "check": "engine-tests",
-     "sha256": "8d79a6df9781f3d54172ced45ea8e4ed2bf005eec1fb38a7a185e6f90030698c"
+     "sha256": "8d79a6df9781f3d54172ced45ea8e4ed2bf005eec1fb38a7a185e6f90030698c",
+     "cases": 18
     },
     {
      "file": "apps/backend/tests/test_feat009_same_agency_every_fetch.py",
      "name": "test_FEAT009_XC39_TC157_the_first_answer_does_not_choose_the_agency",
      "check": "engine-tests",
-     "sha256": "bb3e86f04720e97cfb61f1f4093e5e0f85bbc530540b474fc0ebab4d5110b0ff"
+     "sha256": "bb3e86f04720e97cfb61f1f4093e5e0f85bbc530540b474fc0ebab4d5110b0ff",
+     "cases": 2
     }
    ]
   },
@@ -144,7 +148,8 @@
      "file": "apps/backend/tests/test_feat009_same_agency_every_fetch.py",
      "name": "test_FEAT237_AC6_TC84_a_withdrawal_under_one_spelling_ends_every_other_one",
      "check": "engine-tests",
-     "sha256": "c993b26b457ee4a6b027cf1b61529b81113b0b3be89c17b1f7eb08fea3bc5ff5"
+     "sha256": "c993b26b457ee4a6b027cf1b61529b81113b0b3be89c17b1f7eb08fea3bc5ff5",
+     "cases": 12
     }
    ]
   },
@@ -164,7 +169,22 @@
      "file": "tests/integration/test_journeys_script.py",
      "name": "test_an_installation_that_stands_still_names_its_step_and_where_the_phone_stands",
      "check": "test",
-     "sha256": "c01d6d84bcee3279f57a2ebbc62c7072d92b2c614f6d65a6b1be7659e9f67bd7"
+     "sha256": "df231bc3a8e09ef2484fc02d5e4b6375b93b26ec7483cce590c0f3185cb015e0",
+     "cases": 4
+    },
+    {
+     "file": "tests/integration/test_journeys_script.py",
+     "name": "test_a_note_that_gets_no_answer_hides_neither_the_others_nor_the_first_error",
+     "check": "test",
+     "sha256": "b1b2007108e86075c0a7b56734d0f93e36e64933e41a7778d7945d4f8e3f5162",
+     "cases": 7
+    },
+    {
+     "file": "tests/integration/test_feat118_two_apps_script.py",
+     "name": "test_FEAT118_XC9_TC50_an_installation_that_stands_still_names_its_step",
+     "check": "test",
+     "sha256": "ed211d561db640f6ab4e64964557d4660b9b8f4c86e91ace7c4f761e52e42124",
+     "cases": 4
     }
    ],
    "note": "The tests prove that a silent phone ends the run and is named. Why it was silent is not proved."
@@ -191,7 +211,7 @@
      "file": "config/scripts/two_apps.sh",
      "name": "together",
      "check": "journey-tests",
-     "sha256": "c2881c980a9c4fedd0d4ce71af7e178a868526904f10f2a93b35ad58acd44403"
+     "sha256": "40e99c859541545d9d20b595abba3fdaafa2301e997c231eb755731c36b964c2"
     },
     {
      "file": "apps/frontend/test/core/network/feat118_free_port_test.dart",
@@ -224,7 +244,7 @@
      "file": "config/scripts/journeys.sh",
      "name": "finished_apps",
      "check": "journey-tests",
-     "sha256": "4d2cbae9ac3ade44b225286e152bd8bf4bc768a3efa4cba85f33b9e1438e665b"
+     "sha256": "3c7ecd26534ef748dc82277049f698ad93e410715d4ba7367920c7a6cc83062d"
     },
     {
      "file": "apps/frontend/test/feat236_test_app_without_lock_test.dart",
@@ -236,7 +256,8 @@
      "file": "tests/integration/test_built_app.py",
      "name": "test_FEAT236_XC9_TC38_a_test_app_with_a_lock_is_refused",
      "check": "test",
-     "sha256": "b00d22bf7dc16d4f952238c330d0a84644280389a03c7c5db8fa40f34ecddcbb"
+     "sha256": "b00d22bf7dc16d4f952238c330d0a84644280389a03c7c5db8fa40f34ecddcbb",
+     "cases": 2
     }
    ],
    "note": "The lock of TEST app 5210 stood only in the release and left no mark in the file: besides the tests in a release build (config/scripts/release_tests.sh, part of app-tests), only the start of the finished files shows it."
@@ -257,7 +278,7 @@
      "file": "config/scripts/journeys.sh",
      "name": "finished_apps",
      "check": "journey-tests",
-     "sha256": "4d2cbae9ac3ade44b225286e152bd8bf4bc768a3efa4cba85f33b9e1438e665b"
+     "sha256": "3c7ecd26534ef748dc82277049f698ad93e410715d4ba7367920c7a6cc83062d"
     }
    ],
    "note": "Planted by a reader on 2027-01-02, never in an app of the Developer. The app tests stay green; on a phone: the finished real app is open without a question."
@@ -278,7 +299,7 @@
      "file": "config/scripts/journeys.sh",
      "name": "finished_apps",
      "check": "journey-tests",
-     "sha256": "4d2cbae9ac3ade44b225286e152bd8bf4bc768a3efa4cba85f33b9e1438e665b"
+     "sha256": "3c7ecd26534ef748dc82277049f698ad93e410715d4ba7367920c7a6cc83062d"
     }
    ],
    "note": "Planted by a reader on 2027-01-02, never in an app of the Developer. The app tests stay green, also as a release; on a phone: the finished real app is open without a question."
@@ -299,13 +320,14 @@
      "file": "tests/integration/test_finished_apps.py",
      "name": "test_FEAT236_XC9_TC54_a_finished_app_with_the_wrong_lock_is_a_fault",
      "check": "test",
-     "sha256": "27470ebc9388b1f1529a8e0e9c4e47ac778cfbd0727b43e21c59fb9a50d10698"
+     "sha256": "27470ebc9388b1f1529a8e0e9c4e47ac778cfbd0727b43e21c59fb9a50d10698",
+     "cases": 13
     },
     {
      "file": "config/scripts/journeys.sh",
      "name": "finished_apps",
      "check": "journey-tests",
-     "sha256": "4d2cbae9ac3ade44b225286e152bd8bf4bc768a3efa4cba85f33b9e1438e665b"
+     "sha256": "3c7ecd26534ef748dc82277049f698ad93e410715d4ba7367920c7a6cc83062d"
     }
    ],
    "note": "Planted by a reader on 2027-01-02, never in an app of the Developer. On a phone: the finished real app is open without a question, or it opened and Android never asked."
@@ -326,13 +348,14 @@
      "file": "tests/integration/test_built_app.py",
      "name": "test_FEAT236_XC10_TC52_another_id_in_the_file_of_the_real_app_is_refused",
      "check": "test",
-     "sha256": "9d392ba829d1bfa13a6e601275a49e63cc34078c81c92c47b4ae1e8fa5c99705"
+     "sha256": "9d392ba829d1bfa13a6e601275a49e63cc34078c81c92c47b4ae1e8fa5c99705",
+     "cases": 5
     },
     {
      "file": "config/scripts/journeys.sh",
      "name": "finished_apps",
      "check": "journey-tests",
-     "sha256": "4d2cbae9ac3ade44b225286e152bd8bf4bc768a3efa4cba85f33b9e1438e665b"
+     "sha256": "3c7ecd26534ef748dc82277049f698ad93e410715d4ba7367920c7a6cc83062d"
     }
    ],
    "note": "Planted by a reader on 2027-01-02, never in an app of the Developer. Each build looks at its id too: android-build and the phones stop before the app is started."
@@ -347,7 +370,8 @@
      "file": "apps/frontend/test/feat236_test_app_without_lock_test.dart",
      "name": "FEAT236 XC10 TC36 TC46 no lock page and the ribbon $name: $id",
      "check": "app-tests",
-     "sha256": "19cb73de84a506c0ca0ea7a446cf4987a2bcce696e0b9be7c27eaedfff2e762e"
+     "sha256": "19cb73de84a506c0ca0ea7a446cf4987a2bcce696e0b9be7c27eaedfff2e762e",
+     "cases": 2
     }
    ]
   },
@@ -361,13 +385,15 @@
      "file": "tests/integration/test_built_app.py",
      "name": "test_FEAT236_XC10_TC47_an_app_that_looks_like_another_is_refused",
      "check": "test",
-     "sha256": "efef1f41a203a0e39bafc84d32777ec70c8528ac26bf194751100828812c854e"
+     "sha256": "efef1f41a203a0e39bafc84d32777ec70c8528ac26bf194751100828812c854e",
+     "cases": 7
     },
     {
      "file": "tests/integration/test_built_app.py",
      "name": "test_FEAT236_XC10_TC52_a_finished_file_is_exactly_the_app_of_its_word",
      "check": "test",
-     "sha256": "2c5c5b0914df1de3609cec1405820a2d42bbfd47d55fa52dd51bf6b93437d988"
+     "sha256": "2c5c5b0914df1de3609cec1405820a2d42bbfd47d55fa52dd51bf6b93437d988",
+     "cases": 8
     },
     {
      "file": "tests/integration/test_feat236_test_app_without_lock.py",
@@ -391,7 +417,8 @@
      "file": "tests/integration/test_built_app_pair.py",
      "name": "test_FEAT236_XC10_TC65_every_other_file_of_the_pair_is_compared",
      "check": "test",
-     "sha256": "938d1032bfcb3e1180d555266d078370d44d7cc27f067ec1102003c742df8b60"
+     "sha256": "938d1032bfcb3e1180d555266d078370d44d7cc27f067ec1102003c742df8b60",
+     "cases": 25
     }
    ]
   },
@@ -429,13 +456,15 @@
      "file": "apps/backend/tests/test_feat237_log_mask.py",
      "name": "test_FEAT237_XC17_TC119_a_text_of_200_000_letters_is_cleaned_at_once",
      "check": "engine-tests",
-     "sha256": "60bb6aab45b83b506ed5a630542b387fc689dbd07559bbd7453ade6f91478041"
+     "sha256": "60bb6aab45b83b506ed5a630542b387fc689dbd07559bbd7453ade6f91478041",
+     "cases": 4
     },
     {
      "file": "apps/backend/tests/test_feat237_log_mask.py",
      "name": "test_FEAT237_XC17_TC118_a_mail_name_of_any_length_leaves_nothing",
      "check": "engine-tests",
-     "sha256": "ee5d69d11963509fde7fbacb0f51ade893d3f9c5727dba48d43c920d0254e80b"
+     "sha256": "ee5d69d11963509fde7fbacb0f51ade893d3f9c5727dba48d43c920d0254e80b",
+     "cases": 5
     },
     {
      "file": "apps/frontend/test/core/storage/shell_log_test.dart",
@@ -483,5 +512,8 @@
    "why": "The cause is not known, and no test phone shows it.",
    "tests": []
   }
- ]
+ ],
+ "beside": {
+  "apps/backend/tests/conftest.py": "86b7eab4738ee357a3feb2a60e46f455677b1d872b9962fb62f01cdbc3685a89"
+ }
 }

@@ -5,12 +5,14 @@ Here no phone runs: the lists and pages are written as Android writes them, and 
 import io
 import json
 import re
+import shutil
 import subprocess
 import sys
 import zipfile
 from pathlib import Path
 
 import pytest
+from test_journeys_script import INSTALL, STANDING
 
 SCRIPT = (Path(__file__).resolve().parents[2] / "config/scripts/two_apps.sh").read_text(encoding="utf-8")
 STEPS = SCRIPT.partition("# The real id may stand on the phone of a person")[0]  # everything but the run itself
@@ -36,6 +38,7 @@ PAGE = (
 def run(folder, code):
     """The steps of the script with other ways to the phone."""
     around = {"PATH": "/usr/local/bin:/usr/bin:/bin", "DKBT_DEVICE": "emulator-5554", "TMPDIR": str(folder)}
+    (folder / "phone_install.sh").write_text(INSTALL, encoding="utf-8")
     (folder / "s.sh").write_text(f"{STEPS}\nsleep() {{ :; }}\n{code}\n", encoding="utf-8")
     return subprocess.run(
         ["bash", str(folder / "s.sh"), "test.apk", "real.apk"], env=around, capture_output=True, text=True, timeout=60
@@ -99,7 +102,9 @@ def whole(tmp_path):
         with zipfile.ZipFile(tmp_path / f"{name}.apk", "w") as apk:
             apk.writestr("assets/app.zip", inner.getvalue())
 
-    def one(fault="", script=SCRIPT):
+    (tmp_path / "phone_install.sh").write_text(INSTALL, encoding="utf-8")
+
+    def one(fault="", script=SCRIPT, more=None):
         (tmp_path / "s.sh").write_text(script.replace("${4:-90}", "${4:-2}"), encoding="utf-8")
         around = {
             "PATH": f"{tmp_path}:/usr/local/bin:/usr/bin:/bin",
@@ -108,6 +113,7 @@ def whole(tmp_path):
             "TMPDIR": str(tmp_path),
             "PHONE_STATE": str(tmp_path / "state.json"),
             "FAULT": fault,
+            **(more or {}),
         }
         files = [str(tmp_path / f"{name}.apk") for name in (TEST, REAL)]
         return subprocess.run(["bash", str(tmp_path / "s.sh"), *files], env=around, capture_output=True, text=True, timeout=120)
@@ -119,6 +125,9 @@ def whole(tmp_path):
     ("fault", "code", "turns", "words"),
     [
         ("", 0, 1, "passed in round 1"),
+        ("android 9 asks", 0, 1, "passed in round 1"),
+        ("another window asks", 1, 1, "never showed: Watchlist"),
+        ("our own box asks", 1, 1, "never showed: Watchlist"),
         ("one port", 1, 1, "both apps name the same port"),
         ("foreign bond", 1, 1, "shows the bond of the other app"),
         ("foreign bond, empty page", 1, 1, "shows the bond of the other app"),
@@ -162,6 +171,42 @@ def test_FEAT118_XC9_TC50_an_app_that_is_not_installed_ends_the_run(whole, name)
     assert "=== round" not in ran.stdout
 
 
+@pytest.mark.parametrize(
+    ("still", "before", "step", "command"),
+    [
+        (" push ", 0, "step 1 of 2, bringing", "push"),
+        (" install ", 0, "step 2 of 2, installing", "shell pm install -r"),
+        (" push ", 1, "step 1 of 2, bringing", "push"),
+        (" install ", 1, "step 2 of 2, installing", "shell pm install -r"),  # GitHub, 2027-01-02, run 53315483248
+    ],
+)
+def test_FEAT118_XC9_TC50_an_installation_that_stands_still_names_its_step(whole, tmp_path, still, before, step, command):
+    """#597: the installer of Android 9 gave no answer, and nothing said where the phone stood. before: apps that went well."""
+    stands = f"""here="$(dirname "$0")"; echo "$*" >> "$here/asked"
+case "$*" in *"{still}"*) echo x >> "$here/tries"; [ "$(wc -l < "$here/tries")" -le {before} ] || exec {shutil.which("sleep")} 30;; esac
+case "$*" in *" install "*) echo Success; exit 0;; esac
+"""
+    answers = STANDING.partition("\n")[2].replace('  *" install "*) exec sleep 30;;\n', "")
+    faster = f'for last; do case "$last" in adb) break;; esac; shift; done; exec {shutil.which("timeout")} -k 1 1 "$@"'
+    for name, words in (("adb", stands + answers), ("timeout", faster)):
+        (tmp_path / name).write_text(f"#!/bin/bash\n{words}\n", encoding="utf-8")
+        (tmp_path / name).chmod(0o755)
+    ran = whole()
+    assert ran.returncode == 124, ran.stdout + ran.stderr
+    assert ran.stderr.startswith(f"the phone gave no answer in 300 seconds: adb {command}")
+    assert f"the app is not installed: {step}" in ran.stderr
+    for word in (
+        *("MemAvailable: 1234 kB", "99% /data", "system_server answers", "the package service answers"),
+        *("PackageManager: line 51\n", "PackageManager: line 250\n"),
+    ):
+        assert word in ran.stderr, word
+    assert "PackageManager: line 50\n" not in ran.stderr, "the last 200 lines"
+    assert "=== round" not in ran.stdout
+    asked = (tmp_path / "asked").read_text(encoding="utf-8")
+    assert asked.count(still) == before + 1, "no second try"
+    assert asked.index("get-current-user") < asked.index("uninstall"), "the notes come before the script ends"
+
+
 @pytest.mark.parametrize("fault", ["", "one port"])
 def test_FEAT118_XC9_TC50_both_apps_are_taken_off_the_emulator_again(whole, tmp_path, fault):
     """The next step of the workflow installs an older TEST app, which Android refuses over a newer one."""
@@ -172,6 +217,7 @@ def test_FEAT118_XC9_TC50_both_apps_are_taken_off_the_emulator_again(whole, tmp_
 
 def test_FEAT118_XC9_TC50_a_phone_of_a_person_is_refused_before_anything_is_done(tmp_path):
     (tmp_path / "s.sh").write_text(SCRIPT, encoding="utf-8")
+    (tmp_path / "phone_install.sh").write_text(INSTALL, encoding="utf-8")
     (tmp_path / "adb").write_text(f"#!/bin/bash\necho \"$*\" >> {tmp_path}/said\n", encoding="utf-8")
     (tmp_path / "adb").chmod(0o755)
     around = {"PATH": f"{tmp_path}:/usr/bin:/bin", "TMPDIR": str(tmp_path)}

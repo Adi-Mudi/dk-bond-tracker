@@ -6,7 +6,11 @@
 # journey_engine.py); a file that would ask the real websites is refused. Both apps are taken off the emulator at the end.
 # Android may end an app in the background to get memory back. Only when its own log says so for exactly this process is the
 # whole round done again, at most 3 times; it never counts as passed. Every other end is a fault of the app and stops here.
+# DKBT_RAN=<folder> (only GitHub): as in journeys.sh, the steps of each round go there for config/scripts/check_ran.py
 set -euo pipefail
+RAN="${DKBT_RAN:-}"; WORD=none
+if [ -n "$RAN" ]; then mkdir -p "$RAN"; WORD="${GITHUB_RUN_ID:?}-${GITHUB_RUN_ATTEMPT:?}-${API:?the version of Android}"; fi
+note() { [ -z "$RAN" ] || echo "$WORD two $*" >> "$RAN/steps"; }
 TEST_APK="${1:?usage: two_apps.sh <apk with the TEST id> <apk with the real id>}"
 REAL_APK="${2:?usage: two_apps.sh <apk with the TEST id> <apk with the real id>}"
 : "${DKBT_DEVICE:?DKBT_DEVICE is needed}"
@@ -16,15 +20,11 @@ declare -A COMPANY=(["$TEST"]="EXAMPLE FINANCE LIMITED" ["$REAL"]="EXAMPLE POWER
 declare -A STARTED=() PORT=()
 PIN=1111; ROUNDS=3
 WORK="$(mktemp -d)"
-within() {   # within <seconds> <words for adb>: no command waits for ever
-  local limit="$1" code=0; shift
-  timeout --foreground -k 5 "$limit" adb -s "$DKBT_DEVICE" "$@" || code=$?
-  if [ "$code" = 124 ] || [ "$code" = 137 ]; then echo "the phone gave no answer in $limit seconds: adb $*" >&2; fi
-  return "$code"
-}
+# shellcheck source=config/scripts/phone_install.sh
+source "$(dirname "$0")/phone_install.sh"
 phone() { within 60 shell "$@" | tr -d '\r'; }
-stop() { echo "STOP: $*" >&2; exit 1; }
-mixed() { echo "STOP: $*" >&2; exit 3; }   # the apps are not apart: no end by Android explains that, so it is never tried again
+stop() { note stop; echo "STOP: $*" >&2; exit 1; }
+mixed() { note mixed; echo "STOP: $*" >&2; exit 3; }   # the apps are not apart: no end by Android explains that, so it is never tried again
 
 process_of() { phone pidof "$1" || true; }
 user_of() {   # the user number that Android gave to exactly this app; the two names begin alike
@@ -54,7 +54,7 @@ engine_port() {   # engine_port <app>: the one port of its engine
 shown_page() { phone 'rm -f /data/local/tmp/page.xml; uiautomator dump /data/local/tmp/page.xml >/dev/null 2>&1; cat /data/local/tmp/page.xml' 2>/dev/null || true; }
 # part_of <app> <page> says|holds|box <words or number>: the middle of a part of the page, only of this app. "says": one of its
 # lines is exactly this; "holds": the words stand in it; "box": the input field with this number, 0 is the highest one, or
-# "focus" for the one with the cursor. Flutter tells its words as text or as content-desc.
+# "focus" for the one with the cursor; "pin": a box for a secret word. Flutter tells its words as text or as content-desc.
 part_of() {
   python3 -I -c '
 import re, sys
@@ -69,7 +69,9 @@ def middle(node):
     return (left + right) // 2, (top + bottom) // 2
 def words(node):
     return [node.get("text", ""), node.get("content-desc", "")]
-if way == "box":
+if way == "pin":
+    found = [n for n in nodes if n.get("password") == "true"]
+elif way == "box":
     boxes = sorted((n for n in nodes if n.get("class") == "android.widget.EditText"), key=lambda n: middle(n)[::-1])
     at = next((i for i, n in enumerate(boxes) if n.get("focused") == "true"), None)
     number = at if want == "focus" else int(want)
@@ -81,12 +83,15 @@ if not found:
     sys.exit(1)
 print(*middle(found[-1] if way == "says" else found[0]))' "$@"
 }
+# The window that asks for the PIN belongs to Android itself, as in journeys.sh: on Android 9 to its Settings, on Android 16 to
+# its System UI. No other box gets the PIN.
+android_asks() { part_of com.android.settings "$1" pin "" >/dev/null || part_of com.android.systemui "$1" pin "" >/dev/null; }
 until_there() {   # until_there <app> <way> <words> [seconds]: waits, and unlocks the real app when it asks
   local end=$((SECONDS + ${4:-90})) page place
   while [ "$SECONDS" -lt "$end" ]; do
     page="$(shown_page)"
     if place="$(part_of "$1" "$page" "$2" "$3")"; then echo "$place"; return; fi
-    if [[ "$page" == *'password="true"'* ]]; then phone "input text $PIN; input keyevent ENTER"   # the window of Android
+    if android_asks "$page"; then phone "input text $PIN; input keyevent ENTER"
     elif place="$(part_of "$REAL" "$page" says Unlock)"; then phone "input tap $place"; fi
     sleep 1
   done
@@ -120,12 +125,14 @@ save() {   # save <app>: its own bond; Save itself puts the cursor into the empt
   phone input text 9.65; without_keyboard
   down_to "$1" "Save to Watchlist"
   until_there "$1" says "All, 1 bond" >/dev/null   # the count of the Watchlist: the form names the company too
+  note "saved $1"
 }
 begin() {   # begin <app>: a start from the icon, with its process and its port
   front "$1"; tap "$1" says Watchlist
   STARTED[$1]="$(process_of "$1")"
   [[ "${STARTED[$1]}" =~ ^[0-9]+$ ]] || stop "$1 has no process, or more than one: '${STARTED[$1]}'"
   PORT[$1]="$(engine_port "$1")"
+  note "begin $1 ${STARTED[$1]} ${PORT[$1]}"
   echo "$1: process ${STARTED[$1]}, port ${PORT[$1]}"
 }
 other() { if [ "$1" = "$TEST" ]; then echo "$REAL"; else echo "$TEST"; fi; }
@@ -137,7 +144,7 @@ only_own() {   # only_own <app>: in front it shows its own bond and never the on
   for _ in $(seq 1 15); do   # both names are looked for on one page: an empty page says nothing about a foreign bond
     page="$(shown_page)"
     if part_of "$1" "$page" holds "${COMPANY[$(other "$1")]}" >/dev/null; then mixed "$1 shows the bond of the other app"; fi
-    if part_of "$1" "$page" holds "${COMPANY[$1]}" >/dev/null; then return; fi
+    if part_of "$1" "$page" holds "${COMPANY[$1]}" >/dev/null; then note "own $1"; return; fi
     sleep 1
   done
   stop "$1 gave no page with its own bond"
@@ -149,6 +156,7 @@ together() {   # at one moment: both processes of the start and both ports, and 
     [ "$(engine_port "$one")" = "${PORT[$one]}" ] || stop "$one has another port than at its start"
   done
   [ "${PORT[$TEST]}" != "${PORT[$REAL]}" ] || mixed "both apps name the same port"
+  note "together ${STARTED[$TEST]} ${PORT[$TEST]} ${STARTED[$REAL]} ${PORT[$REAL]}"
   echo "both apps are open, each with its own engine"
 }
 alone() {   # alone <app that stays>: the other one is closed, and this one still gets answers from its engine
@@ -157,6 +165,7 @@ alone() {   # alone <app that stays>: the other one is closed, and this one stil
   fetch "$1" INE000W07013
   phone input keyevent BACK
   [ "$(engine_port "$1")" = "${PORT[$1]}" ] || stop "$1 lost its port when the other app was closed"
+  note "alone $1"
   echo "$1 goes on alone"
 }
 remember() { for one in "${!STARTED[@]}"; do echo "$one ${STARTED[$one]}"; done > "$WORK/started"; }
@@ -182,7 +191,7 @@ ended_by_android() {   # every process that is gone or new was ended for its mem
     [ "$(process_of "$one")" != "$was" ] || continue
     gone=1; sign="\[[0-9]+,$was,${one//./\\.},"
     if grep -qE "am_kill *: ${sign}-?[0-9]+,($MEMORY)[],]" <<< "$log" ||
-      grep -qE "lowmemorykiller: Kill(ing)? '[^']*' \($was\)" <<< "$log"; then echo "Android ended $one to get memory back"
+      grep -qE "lowmemorykiller: Kill(ing)? '[^']*' \($was\)" <<< "$log"; then note "ended $one"; echo "Android ended $one to get memory back"
     else echo "$one, process $was, is gone and Android did not end it for its memory" >&2; gone=2; break; fi
   done < "$WORK/started"
   if grep -E "am_(crash|anr) *: \[[0-9]+,[0-9]+,${REAL//./\\.}(\.test)?," <<< "$log" >&2; then
@@ -193,9 +202,9 @@ ended_by_android() {   # every process that is gone or new was ended for its mem
 rounds() {
   local turn code
   for turn in $(seq 1 "$ROUNDS"); do
-    : > "$WORK/started"; echo "=== round $turn"
+    : > "$WORK/started"; note "round $turn"; echo "=== round $turn"
     set +e; (set -e; round); code=$?; set -e   # not inside an "if": there bash goes on after a mistake
-    if [ "$code" = 0 ]; then echo "two apps: passed in round $turn"; return 0; fi
+    if [ "$code" = 0 ]; then note passed; echo "two apps: passed in round $turn"; return 0; fi
     if [ "$code" = 3 ] || ! ended_by_android; then stop "the two apps do not run together"; fi
   done
   stop "Android ended one of the apps in each of $ROUNDS rounds: nothing is proved"
@@ -211,7 +220,7 @@ sys.exit(not any(name.startswith("journey_engine.py") for name in engine.namelis
 }
 away() {
   local code=$? one
-  trap - EXIT
+  trap - EXIT; ASIDE=1   # where the phone stands is already told
   phone locksettings clear --old "$PIN" >/dev/null 2>&1 || true
   for one in "$TEST" "$REAL"; do within 60 uninstall "$one" >/dev/null 2>&1 || true; done   # an older app could not come after them
   rm -rf "$WORK"
@@ -220,8 +229,10 @@ away() {
 # The real id may stand on the phone of a person, so first of all this must be an emulator.
 [[ "$DKBT_DEVICE" == emulator-* ]] || stop "$DKBT_DEVICE is no emulator"
 [[ "$(phone 'getprop ro.kernel.qemu; getprop ro.boot.qemu')" == *1* ]] || stop "$DKBT_DEVICE is no emulator"
+# shellcheck disable=SC2034 # phone_install.sh reads it
+EMULATOR=1
 ready "$TEST_APK" "$TEST"; ready "$REAL_APK" "$REAL"
 trap away EXIT
-within 300 install -r "$TEST_APK"; within 300 install -r "$REAL_APK"
+put_app "$TEST_APK"; put_app "$REAL_APK"
 phone locksettings set-pin "$PIN" >/dev/null   # the real app opens only on a phone with a lock
 rounds

@@ -143,7 +143,7 @@ def test_FEAT236_XC9_TC40_the_required_check_runs_the_app_as_a_release():
     run = "config/scripts/release_tests.sh test/feat236_test_app_without_lock_test.dart"
     assert f"APP_RELEASE_TEST := bash {run}\n" in made
     way = made.partition("\ncoverage-app:")[2].partition("coverage-check:")[0]
-    assert "\n\t$(APP_RELEASE_TEST)\n" in way
+    assert "\n\t$(RELEASE_RAN) $(APP_RELEASE_TEST)\n" in way
     assert "run: make coverage-app" in (
         ROOT / ".github/workflows/code-checks.yml"
     ).read_text(encoding="utf-8")

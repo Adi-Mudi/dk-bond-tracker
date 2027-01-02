@@ -86,6 +86,8 @@ PAGES = json.loads(r"""{
   "Goals",
   "More"]
 }""")
+# who asks for the PIN: Android 9 in its Settings, Android 16 in its System UI; nobody else may get it
+WINDOW = {"android 9 asks": "com.android.settings", "another window asks": "com.other.window", "our own box asks": REAL}
 BOXES = {"ISIN": "box0", "Expected Yield (%)\ne.g. 9.65": "box1"}
 
 
@@ -187,7 +189,7 @@ def page():
         sort = "android.widget.EditText" if kind else "android.view.View"
         on = str(kind != "" and s["apps"][s["front"]]["focus"] == kind).lower()
         lock = str(kind == "password").lower()
-        name = "com.android.systemui" if kind == "password" else s["front"]
+        name = WINDOW.get(FAULT, "com.android.systemui") if kind == "password" else s["front"]
         yield f'<node package="{name}" class="{sort}" text="{words if kind else ""}" content-desc="{"" if kind else words.replace(chr(10), "&#10;")}" password="{lock}" focused="{on}" bounds="[0,{at}][100,{at}]"/>'
 
 
@@ -234,6 +236,12 @@ def shell(line):
         front(line.split(" -n ")[1].split("/")[0])
     elif line.startswith("am force-stop"):
         s["apps"][line.split()[-1]] |= {"pid": 0, "port": 0}
+    elif line.startswith("pm install") and FAULT == f"no {s['brought']}":
+        print("Failure [INSTALL_FAILED_INSUFFICIENT_STORAGE]")
+        sys.exit(1)
+    elif line.startswith("pm install"):
+        s.setdefault("installed", []).append(f"install {s['brought']}")
+        print("Success")
     elif line.startswith("pm clear"):
         s["apps"][line.split()[-1]]["bonds"] = []
     elif line.startswith("pm list"):
@@ -259,11 +267,10 @@ def main(words):
     moves()
     if words[0] == "shell":
         shell(" ".join(words[1:]))
-    elif words[0] == "install" and FAULT == f"no {words[-1].split('/')[-1].removesuffix('.apk')}":
-        print("Failure [INSTALL_FAILED_INSUFFICIENT_STORAGE]")
-        sys.exit(1)
-    elif words[0] in ("install", "uninstall"):
-        s.setdefault("installed", []).append(" ".join([words[0], words[-1].split("/")[-1].removesuffix(".apk")]))
+    elif words[0] == "push":
+        s["brought"] = words[1].split("/")[-1].removesuffix(".apk")
+    elif words[0] == "uninstall":
+        s.setdefault("installed", []).append(f"uninstall {words[-1]}")
     elif words[:2] == ["forward", "tcp:0"]:
         print(words[2].removeprefix("tcp:"))
     FILE.write_text(json.dumps(s))

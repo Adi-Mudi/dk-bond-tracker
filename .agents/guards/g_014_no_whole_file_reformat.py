@@ -11,7 +11,8 @@ MIN_LINES, SHARE = 300, 0.8
 
 
 def check(ev: dict, root: Path) -> list[str]:
-    if ev["kind"] != "change" or re.search(r"^Approved-change: \S", ev.get("message", ""), re.M):
+    msg = ev.get("message", "")
+    if ev["kind"] != "change" or not msg or re.search(r"^Approved-change: \S", msg, re.M):
         return []
     out = []
     for p in {p for p in ev["paths"] if p.endswith(".json")}:

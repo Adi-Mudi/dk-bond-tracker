@@ -8,6 +8,10 @@ APP_RELEASE_TEST := bash config/scripts/release_tests.sh test/feat236_test_app_w
 VENV ?= $(CURDIR)/.venv
 PY := $(VENV)/bin/python -B
 export PYTHONDONTWRITEBYTECODE := 1
+# RAN=/path/to/ran.xml (engine) or ran.json (app): the run writes its result list there, for config/scripts/check_ran.py
+ENGINE_RAN := $(if $(RAN),--junitxml=$(abspath $(RAN)) -o junit_family=xunit1)
+APP_RAN := $(if $(RAN),--file-reporter json:$(abspath $(RAN)))
+RELEASE_RAN := $(if $(RAN),DKBT_RELEASE_RAN=$(basename $(abspath $(RAN))).release)
 C := --config apps/backend/pyproject.toml
 .PHONY: setup run test coverage coverage-engine coverage-app coverage-check security lint format check guards build sync mock source-check live-test
 
@@ -22,11 +26,11 @@ test:    ## all tests: engine, repository, app; the full log stays in tmp/test-l
 coverage: coverage-engine coverage-app coverage-check   ## at least 80% of the lines changed since feat are tested
 coverage-engine:   ## part 1: every engine test, with the list of tested lines; a test that waits 2 minutes shows where
 	mkdir -p tmp
-	COVERAGE_FILE=tmp/.coverage $(PY) -m pytest -q --durations=25 -o faulthandler_timeout=120 apps/backend/tests --cov=apps/backend/src --cov-report=json:tmp/engine-coverage.json --cov-report=
+	COVERAGE_FILE=tmp/.coverage $(PY) -m pytest -q --durations=25 -o faulthandler_timeout=120 apps/backend/tests --cov=apps/backend/src --cov-report=json:tmp/engine-coverage.json --cov-report= $(ENGINE_RAN)
 coverage-app:   ## part 2: every app test, with the list of tested lines, then the lock in an app compiled as a release
 	mkdir -p tmp
-	$(APP_TEST) --concurrency=$$(nproc) --coverage --coverage-path=../../tmp/app-coverage.info
-	$(APP_RELEASE_TEST)
+	$(APP_TEST) --concurrency=$$(nproc) --coverage --coverage-path=../../tmp/app-coverage.info $(APP_RAN)
+	$(RELEASE_RAN) $(APP_RELEASE_TEST)
 coverage-check:   ## part 3: reads both lists
 	$(PY) config/scripts/check_coverage.py $$(git merge-base origin/feat HEAD) tmp/engine-coverage.json tmp/app-coverage.info
 source-check:   ## ask the real websites: make source-check SOURCE=indiabondinfo (or all)

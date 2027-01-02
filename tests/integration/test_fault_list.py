@@ -4,7 +4,6 @@ FEAT-236)."""
 import copy
 import importlib.util
 import json
-import shutil
 from pathlib import Path
 
 import jsonschema
@@ -47,6 +46,18 @@ def test_no_fault_leaves_the_list():
     assert {one["id"] for one in BOOK["faults"]} >= FAULTS
 
 
+def test_a_named_test_over_a_table_says_how_many_cases_it_has():
+    """34-7: with fewer cases check_ran.py is red, but only when the list names the number."""
+    silent = [
+        one["name"]
+        for fault in BOOK["faults"]
+        for one in fault["tests"]
+        if ("parametrize" in look.tests_of(ROOT / one["file"])[one["name"]][0] or "$" in one["name"])
+        and "cases" not in one
+    ]
+    assert silent == []
+
+
 def test_the_list_keeps_its_form():
     form = json.loads((ROOT / BOOK["$schema"]).read_text(encoding="utf-8"))
     checker = jsonschema.Draft202012Validator(form)
@@ -86,9 +97,6 @@ def test_a_named_test_that_gets_another_name_is_red(tmp_path, who, test):
     """The real file, with only the name of this one test changed."""
     text = (ROOT / test["file"]).read_text(encoding="utf-8")
     fault = {"id": who, "state": "guarded", "tests": [test]}
-    for flow in {look.BUILDS, *(one[2] for one in look.CHECKS)}:
-        (tmp_path / flow).parent.mkdir(parents=True, exist_ok=True)
-        shutil.copy(ROOT / flow, tmp_path / flow)
     file = tmp_path / test["file"]
     file.parent.mkdir(parents=True, exist_ok=True)
     file.write_text(text, encoding="utf-8")
@@ -185,35 +193,19 @@ CHANGED, OFF = "has another text", "is switched off"
     [
         (PYTHON, "test_it", "assert a == helper()", "pass", CHANGED),
         (PYTHON, "test_it", "    assert a", "    return\n    assert a", CHANGED),
-        (PYTHON, "test_it", "    assert a", "    pytest.skip()\n    assert a", OFF),
+        (PYTHON, "test_it", "    assert a", "    pytest.skip()\n    assert a", CHANGED),
         (PYTHON, "test_it", "[1]", "[]", CHANGED),
         (PYTHON, "test_it", "@pytest", "@pytest.mark.remote\n@pytest", CHANGED),
-        (PYTHON, "test_it", "@pytest", "@pytest.mark.skip\n@pytest", OFF),
-        (PYTHON, "test_it", "def helper", "pytestmark = pytest.mark.remote\ndef helper", OFF),
-        (PYTHON, "test_it", "def helper", "pytest.skip('x', allow_module_level=True)\ndef helper", OFF),
-        (PYTHON, "test_it", "def helper", "pytest.importorskip('x')\ndef helper", OFF),
-        (PYTHON, "test_it", "def helper", "@pytest.fixture(autouse=True)\ndef f():\n    pytest.skip()\ndef helper", OFF),
+        (PYTHON, "test_it", "@pytest", "@pytest.mark.skip\n@pytest", CHANGED),
         (PYTHON, "test_it", "== helper()\n", "== helper()\ndef test_it():\n    pass\n", OFF),
         (PYTHON, "test_it", "== helper()\n", "== helper()\ntest_it = None\n", OFF),
         (PYTHON, "test_it", "== helper()\n", "== helper()\ndel test_it\n", OFF),
-        (PYTHON, "test_it", "== helper()\n", "== helper()\ntest_it.__test__ = False\n", OFF),
         (DART, "it", "        expect(one, isNotEmpty);\n", "", CHANGED),
         (DART, "it", "        expect(one", "        return;\n        expect(one", CHANGED),
-        (DART, "it", "        expect(one", "        markTestSkipped('x');\n        expect(one", OFF),
+        (DART, "it", "        expect(one", "        markTestSkipped('x');\n        expect(one", CHANGED),
         (DART, "it", "      'a',\n      'b',\n", "", CHANGED),
-        (DART, "it", "    for (", "    return;\n    for (", OFF),
-        (DART, "it", "  group(", "  if (Platform.isLinux) {\n    return;\n  }\n  group(", OFF),
-        (DART, "it", "      test(", "      if (one == 'a') continue;\n      test(", OFF),
-        (DART, "it", "  });\n  part", "  }, skip: 'x');\n  part", OFF),
-        (DART, "it", "  group(", "  setUp(() => markTestSkipped('x'));\n  group(", OFF),
-        (DART, "it", "  group(", "  /*\n  group(", OFF),
         (DART, "it", "  group(", "  const text = \'\'\'\n  group(", OFF),
         (DART, "it", "  part();", "  test('it', () {});\n  part();", OFF),
-        (DART, "it", "  part();", "  test('alone', () {}, solo: true);\n  part();", OFF),
-        (DART, "it", "import", "@Tags(['not-built'])\nimport", OFF),
-        (DART, "it", "import", "@Skip('x')\nimport", OFF),
-        (DART, "it", "import", "@TestOn('mac-os')\nimport", OFF),
-        (DART, "other", "  part();\n", "", OFF),
         (DART, "other", "  part();\n", "  if (1 > 2) part();\n", CHANGED),
         (SHELL, "look", "  grep -q good page || exit 1\n", "  :\n", CHANGED),
         (SHELL, "look", "  grep", "  return 0\n  grep", CHANGED),
@@ -241,9 +233,6 @@ def test_an_emptied_or_switched_off_test_is_red(tmp_path, whole, name, old, new,
             }
         ]
     }
-    for flow in {look.BUILDS, *(one[2] for one in look.CHECKS)}:
-        (tmp_path / flow).parent.mkdir(parents=True, exist_ok=True)
-        shutil.copy(ROOT / flow, tmp_path / flow)
     (tmp_path / file).parent.mkdir(parents=True, exist_ok=True)
     (tmp_path / file).write_text(whole, encoding="utf-8")
     assert look.problems(book, tmp_path) == []
@@ -253,12 +242,40 @@ def test_an_emptied_or_switched_off_test_is_red(tmp_path, whole, name, old, new,
     assert len(bad) == 1 and said in bad[0], bad
 
 
-def test_a_conftest_that_skips_switches_off_every_test_below_it(tmp_path):
-    (tmp_path / "tests/integration").mkdir(parents=True)
-    (tmp_path / "tests/conftest.py").write_text("X = 1\n", encoding="utf-8")
-    assert look.switched_off_beside("tests/integration/a.py", tmp_path) is None
-    (tmp_path / "tests/conftest.py").write_text("def pytest_collection_modifyitems(items):\n    items.clear()\n", encoding="utf-8")
-    assert "tests/conftest.py says" in look.switched_off_beside("tests/integration/a.py", tmp_path)
+@pytest.mark.parametrize(
+    ("file", "whole", "name", "beside"),
+    [
+        ("tests/integration/a.py", PYTHON, "test_it", "tests/conftest.py"),
+        ("tests/integration/a.py", PYTHON, "test_it", "conftest.py"),
+        ("apps/frontend/test/core/a.dart", DART, "it", "apps/frontend/test/flutter_test_config.dart"),
+    ],
+)
+def test_a_file_that_rules_the_tests_below_it_has_its_sum(tmp_path, file, whole, name, beside):
+    """A new one, a changed one and a missing one are red until the list is renewed by the name of a test below it."""
+    book = {**small_project(tmp_path, file, whole, name), "beside": {}}
+    assert look.problems(book, tmp_path) == []
+    rules, record = tmp_path / beside, tmp_path / "list.json"
+    for text in ("a = 1\n", "a = 2\n", None):
+        rules.write_text(text, encoding="utf-8") if text else rules.unlink()
+        bad = look.problems(book, tmp_path)
+        assert len(bad) == 1 and beside in bad[0] and "renew" in bad[0], bad
+        record.write_text(json.dumps(book), encoding="utf-8")
+        assert look.renew(name, record, tmp_path) == 0
+        book = json.loads(record.read_text(encoding="utf-8"))
+        assert look.problems(book, tmp_path) == []
+    assert book["beside"] == {}, "not there needs no line"
+
+
+def test_no_dart_test_catches_the_word_of_a_failed_test(tmp_path):
+    """Who sets reportTestException decides alone if a failed test is told."""
+    book = small_project(tmp_path, "apps/frontend/test/a.dart", DART, "it")
+    for folder in ("test/core", "integration_test"):
+        helper = tmp_path / "apps/frontend" / folder / "help.dart"
+        helper.parent.mkdir(parents=True, exist_ok=True)
+        helper.write_text("void main() { reportTestException = (a, b) {}; }\n", encoding="utf-8")
+        bad = look.problems(book, tmp_path)
+        assert len(bad) == 1 and "help.dart says reportTestException" in bad[0], bad
+        helper.unlink()
 
 
 def test_a_sum_is_renewed_only_by_the_name_of_its_test(tmp_path):
@@ -271,7 +288,7 @@ def test_a_sum_is_renewed_only_by_the_name_of_its_test(tmp_path):
     assert now == [look.sum_of(look.python_tests(PYTHON)["test_it"][0]), "0" * 64]
     assert look.renew("test_else", book, tmp_path) == 1, "it is not in the file"
     assert look.renew("test_nobody", book, tmp_path) == 1, "it is not in the list"
-    (tmp_path / "a.py").write_text("pytestmark = 1\n" + PYTHON, encoding="utf-8")
+    (tmp_path / "a.py").write_text(PYTHON + "test_it = None\n", encoding="utf-8")
     assert look.renew("test_it", book, tmp_path) == 1, "a test that is off gets no sum"
 
 
@@ -316,8 +333,55 @@ def test_a_script_that_the_phones_do_not_run_proves_nothing():
         name="x",
         check="journey-tests",
     )
-    gap = look.check_gap(fault["tests"][0], ROOT)
-    assert (
-        gap
-        == ".github/workflows/journey-tests.yml does not run config/scripts/speed_test.sh"
-    )
+    assert look.check_gap(fault["tests"][0]) == "no check runs config/scripts/speed_test.sh"
+
+
+def small_project(top, file, whole, name):
+    """A project with this one named test and its sum."""
+    (top / file).parent.mkdir(parents=True, exist_ok=True)
+    (top / file).write_text(whole, encoding="utf-8")
+    check = next(one[1] for one in look.CHECKS if file.startswith(one[0]))
+    own = look.tests_of(top / file)[name][0]
+    test = {"file": file, "name": name, "check": check, "sha256": look.sum_of(own)}
+    return {"faults": [{"id": "1", "state": "guarded", "tests": [test]}]}
+
+
+@pytest.mark.parametrize(
+    "line",
+    [
+        "  int one() { return 1; }",
+        "  const files = 'lib/*.dart';",
+        "  const words = 'skip: this, return later';",
+        """  const words = "it's a text with tags: and break";""",
+        "  const path = r'\\';",
+        "  one();   // the tags: of the list, and no return",
+    ],
+)
+def test_an_honest_line_before_a_named_test_changes_nothing(tmp_path, line):
+    book = small_project(tmp_path, "apps/frontend/test/a.dart", DART, "it")
+    for before in ("  group(", "      test("):
+        (tmp_path / "apps/frontend/test/a.dart").write_text(DART.replace(before, f"{line}\n{before}", 1), encoding="utf-8")
+        bad = look.problems(book, tmp_path)
+        assert all("has another text" in one for one in bad), bad
+        assert before != "  group(" or bad == []
+
+
+def test_the_name_of_a_shell_part_in_a_sentence_changes_nothing(tmp_path):
+    book = small_project(tmp_path, "config/scripts/two_apps.sh", SHELL, "look")
+    file = tmp_path / "config/scripts/two_apps.sh"
+    for more in ('echo "a second look at the page"\n', "echo we look once more\n", 'stop "no look, no proof"\n'):
+        file.write_text(SHELL + more, encoding="utf-8")
+        assert look.problems(book, tmp_path) == []
+    for more in ("look\n", "true && look\n", 'x="$(look)"\n', "if ! look; then :; fi\n", "  (look) || true\n", "trap look EXIT\n"):
+        file.write_text(SHELL + more, encoding="utf-8")
+        assert "has another text" in look.problems(book, tmp_path)[0], more
+    file.write_text(SHELL + 'echo "first wait, then look"\n', encoding="utf-8")
+    assert "use another word there" in look.problems(book, tmp_path)[0]
+
+
+def test_the_list_says_what_stops_a_merge_today(capsys):
+    """The setting of GitHub that makes journeys-green a required check is still to come (issue 705)."""
+    assert "journey-tests does not stop a merge yet" in BOOK["rule"]
+    assert "#705 plans this setting" in BOOK["rule"]
+    look.main([])
+    assert "journey-tests does not stop a merge yet" in capsys.readouterr().out

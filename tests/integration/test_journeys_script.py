@@ -4,12 +4,14 @@ import os
 import re
 import shutil
 import subprocess
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 import pytest
 
 ROOT = Path(__file__).resolve().parents[2]
-SCRIPT = (ROOT / "config/scripts/journeys.sh").read_text(encoding="utf-8")
+INSTALL = (ROOT / "config/scripts/phone_install.sh").read_text(encoding="utf-8")  # two_apps.sh loads it too
+SCRIPT = INSTALL + (ROOT / "config/scripts/journeys.sh").read_text(encoding="utf-8")
 LATE = "System UI isn't responding"
 BUTTONS = '<node text="Close app" bounds="[0,100][200,200]"/><node text="Wait" bounds="[0,300][200,400]"/>'
 
@@ -26,13 +28,13 @@ def calm(tmp_path, *pages):
     """The page of the emulator changes only when somebody taps; the last one stays."""
     for number, one in enumerate(pages):
         (tmp_path / str(number)).write_text(one, encoding="utf-8")
-    lines = [function(name) for name in ("stop", "place_of", "answered", "calm")]
+    lines = [function(name) for name in ("note", "stop", "place_of", "answered", "calm")]
     phone = f"""
 set -euo pipefail
 cd {tmp_path}; sleep() {{ :; }}
 shown_page() {{ local n; n="$(wc -l < taps)"; cat "$n" 2>/dev/null || cat {len(pages) - 1}; }}
 phone() {{ echo "$2" >> taps; }}
-PHONE=(phone)
+PHONE=(phone); RAN=""
 : > taps
 """
     code = phone + "\n".join(lines) + "\ncalm; echo calm"
@@ -82,7 +84,7 @@ def ask(tmp_path, adb, call):
     """What the script does with a phone that acts like this small adb."""
     (tmp_path / "adb").write_text(f"#!/bin/sh\n{adb}\n", encoding="utf-8")
     (tmp_path / "adb").chmod(0o755)
-    code = f'set -euo pipefail; PATH="{tmp_path}:$PATH"; DKBT_DEVICE=one\n{function("verifier")}\n{function("where")}\n{function("within")}\n{call}'
+    code = f'set -euo pipefail; PATH="{tmp_path}:$PATH"; DKBT_DEVICE=one\n{function("verifier")}\n{function("answers")}\n{function("where")}\n{function("within")}\n{call}'
     ran = subprocess.run(["bash", "-c", code], input="a\nb\n", capture_output=True, text=True, timeout=60, check=False)
     return ran.returncode, ran.stdout, ran.stderr
 
@@ -114,12 +116,15 @@ STANDING = """echo "$*" >> "$(dirname "$0")/asked"
 case "$*" in
   *" install "*) exec sleep 30;;
   *getprop*) echo 1;;
-  *meminfo*) echo "MemAvailable: 1234 kB"; echo "/dev/vda 5.8G 5.7G 0.1G 99% /data";;
+  *meminfo*) echo "MemAvailable: 1234 kB";;
+  *"df -h"*) echo "/dev/vda 5.8G 5.7G 0.1G 99% /data";;
+  *get-current-user*) echo 0;;
+  *"pm path android"*) echo "package:/system/framework/framework-res.apk";;
   *"package installs"*) echo "Session 77: mCommitted=false";;
   *"package verifiers"*) echo "package_verifier_enable: 1"; echo "Required: a.verifier (uid=10001)";;
   *"uiautomator dump"*) echo '<node text="Send app for a security check?" bounds="[0,0][9,9]"/>';;
   *screencap*) echo "a picture";;
-  *logcat*) for n in $(seq 1 90); do echo "D/PackageManager: line $n"; done;;
+  *logcat*) for n in $(seq 1 250); do echo "D/PackageManager: line $n"; done;;
 esac"""
 
 
@@ -160,13 +165,56 @@ def test_an_installation_that_stands_still_names_its_step_and_where_the_phone_st
     assert code == 124
     assert f"gave no answer in 300 seconds: {command}" in fault
     assert f"the app is not installed: {step}" in fault
-    for word in ("MemAvailable: 1234 kB", "99% /data", "Session 77", "PackageManager: line 90"):
+    for word in ("MemAvailable: 1234 kB", "99% /data", "Session 77", "PackageManager: line 51\n", "PackageManager: line 250"):
         assert word in fault, word
-    assert "PackageManager: line 30\n" not in fault, "only the last lines"
+    assert "PackageManager: line 50\n" not in fault, "only the last lines"
     assert "nothing at all" not in fault, "only the installer stands still"
+    assert "system_server answers" in fault and "the package service answers" in fault
     assert asked.count(still) == 1, "no silent second try"
     assert asked.count(" install ") == (still == " install "), "nothing is installed from half a file"
     assert asked.count("shell rm -f /data/local/tmp/journeys.apk") == 1, "the file does not stay"
+
+
+@pytest.mark.parametrize(
+    ("silent", "said"),
+    [
+        ("df -h", "99% /data"),
+        ("get-current-user", "system_server answers"),
+        ("pm path android", "the package service answers"),
+        ("package verifiers", "Required: a.verifier"),
+        ("uiautomator dump", "security check"),
+        ("package installs", "Session 77"),
+        ("logcat", "PackageManager: line 250"),
+    ],
+)
+def test_a_note_that_gets_no_answer_hides_neither_the_others_nor_the_first_error(tmp_path, silent, said):
+    adb = STANDING.replace('case "$*" in\n', f'case "$*" in\n  *"{silent}"*) exec sleep 30;;\n', 1)
+    code, fault, _ = whole_run(tmp_path, adb=adb)
+    assert code == 124
+    asked_before = silent == "package verifiers"  # journeys.sh asks for it before the first installation too
+    stopped = fault.index("the phone gave no answer in 300 seconds: adb shell pm install -r")
+    assert asked_before or stopped == 0, "the first error stays the first line"
+    assert "the app is not installed: step 2 of 2" in fault
+    notes = {
+        "99% /data",
+        "system_server answers",
+        "the package service answers",
+        "Required: a.verifier",
+        "security check",
+        "Session 77",
+        "PackageManager: line 250",
+    }
+    assert {one for one in notes if one not in fault} == {said}
+    assert fault.count("gave no answer in 20 seconds") == 1 + 2 * asked_before
+    for name, words in (("system_server", "get-current-user"), ("the package service", "pm path android")):
+        assert (f"{name} gives no answer" in fault) is (silent == words)
+
+
+def test_each_note_has_a_limit_of_20_seconds_of_its_own():
+    notes = function("where") + function("verifier") + function("answers")
+    assert set(re.findall(r"\bwithin (\d+)", notes)) == {"20"}
+    assert "PHONE[@]" not in notes and "SLOW[@]" not in notes
+    assert "flutter" not in notes, "no line of our own app is read"
 
 
 def test_a_question_that_waits_on_the_page_is_seen_after_a_stopped_installation(tmp_path):
@@ -238,6 +286,15 @@ def test_every_installation_goes_these_two_steps():
     assert re.findall(r"put_app \"\$(\w+)\"", rest) == ["APK", "OLDER", "APK", "real", "APK", "FINISHED", "KEPT", "APK"]
 
 
+def test_both_phone_scripts_load_the_one_way_to_install():
+    two = (ROOT / "config/scripts/two_apps.sh").read_text(encoding="utf-8")
+    for text in (two, SCRIPT.removeprefix(INSTALL)):
+        assert text.count('source "$(dirname "$0")/phone_install.sh"\n') == 1
+        assert not re.search(r"^(within|where|verifier|put_app)\(\)", text, re.MULTILINE), "no copy"
+    assert re.findall(r'put_app "\$(\w+)"', two) == ["TEST_APK", "REAL_APK"]
+    assert not re.search(r"(\}\"|within \d+|pm) install\b", two)
+
+
 def test_what_the_phone_says_never_gets_into_an_answer_and_takes_no_input(tmp_path):
     adb = 'case "$*" in *pidof*) exec sleep 30;; *) cat; echo about the phone;; esac'
     code, said, fault = ask(tmp_path, adb, 'x="$(within 1 shell pidof x)" || echo "code $? said $x"; cat')
@@ -283,7 +340,7 @@ case "$asked" in
 esac"""
 
 
-def run_it(tmp_path, *more, adb=GOOD, **names):
+def run_it(tmp_path, *more, adb=GOOD, script=None, **names):
     """The real script with a clock that does not wait, in a folder of its own."""
     for name, words in {
         "adb": adb,
@@ -300,10 +357,10 @@ def run_it(tmp_path, *more, adb=GOOD, **names):
     (tmp_path / "on-the-phone").write_text("kept.apk", encoding="utf-8")
     work = tmp_path / "project"
     work.mkdir()
-    env = {k: v for k, v in os.environ.items() if k not in {"RUNNER_TEMP", "DKBT_SPEED"}}
+    env = {k: v for k, v in os.environ.items() if k not in {"RUNNER_TEMP", "DKBT_SPEED", "DKBT_RAN"}}
     path = f"{tmp_path}:{os.environ['PATH']}"
     ran = subprocess.run(
-        ["bash", ROOT / "config/scripts/journeys.sh", tmp_path / "app.apk", *more],
+        ["bash", script or ROOT / "config/scripts/journeys.sh", tmp_path / "app.apk", *more],
         env={**env, "PATH": path, "DKBT_DEVICE": "emulator-1", "ANDROID_HOME": str(tmp_path / "sdk"), **names},
         cwd=work,
         stdin=subprocess.DEVNULL,
@@ -405,3 +462,49 @@ def test_a_failed_delete_does_not_hide_a_failed_installation(tmp_path):
     code, _, fault, asked = put(tmp_path, 'case "$*" in *" install "*) exit 5;; *" rm -f "*) exit 1;; esac')
     assert (code, len(asked)) == (5, 3)
     assert "still on the phone" in fault and "step 2 of 2" in fault
+
+
+# The good phone, on which one part of the journeys can fail. It also holds an older app, and Android that knows one finger.
+ONE_FAILS = r"""
+here="$(dirname "$0")"; part="$(cat "$here/part" 2>/dev/null)"
+case "$*" in
+  *journey-part*) echo "$*" | sed 's/.*echo \([0-9]*\) .*/\1/' >> "$here/parts";;
+  *"finger touch 9"*) echo x >> "$here/refused";;
+  *"finger touch 1"*) touch "$here/known";;
+  *"dumpsys fingerprint"*) echo "{\"count\":1,\"reject\":$(cat "$here/refused" 2>/dev/null | wc -l)}"; exit 0;;
+  *"ls files"*) echo bonds.before-v3.db; exit 0;;
+  *"logcat -d"*)
+    if [ "$part" = 7 ]; then echo "JOURNEYS: the lock page is there"; [ -e "$here/known" ] || exit 0; fi
+    if [ "$part" = "$FAILS" ]; then echo "Some tests failed"; exit 0; fi
+    if [ "$part" = 7 ]; then echo "JOURNEYS: the real app is open"; fi;;
+esac
+"""
+# the two ways in which journey-tests.yml runs the journeys, and the parts of each
+WAYS = {
+    "journeys": ((), {"11", "1", "2", "3", "4", "8", "9", "10"}),
+    "update": (("older", "older.apk"), {"5", "6", "11", "7"}),
+}
+
+
+def parts_run(folder, way, fails=""):
+    """How the real script ends when this one part fails, and the parts that it started."""
+    folder.mkdir()
+    (folder / "real-id.apk").write_text("the real id", encoding="utf-8")
+    code, said, _ = run_it(folder, *WAYS[way][0], adb=ONE_FAILS + GOOD, FAILS=fails)
+    return code, said, (folder / "parts").read_text(encoding="utf-8").split()
+
+
+@pytest.mark.parametrize("way", WAYS)
+def test_every_part_of_the_journeys_runs_and_its_failure_is_red(tmp_path, way):
+    """Issue 705, point 7: "for part in 9 10" left out part 8, and everything stayed green."""
+    code, said, started = parts_run(tmp_path / "good", way)
+    assert (code, sorted(started)) == (0, sorted(WAYS[way][1])), said
+    with ThreadPoolExecutor() as side_by_side:
+        ends = side_by_side.map(lambda part: parts_run(tmp_path / part, way, part)[0], started)
+        assert dict(zip(started, ends, strict=True)) == dict.fromkeys(started, 1)
+
+
+def test_no_part_of_the_journeys_is_left_out():
+    """Each part of the code is in one of the two ways, and check_ran.py asks for each of them (test_phone_lists.py)."""
+    dart = (ROOT / "apps/frontend/integration_test/journeys_test.dart").read_text(encoding="utf-8")
+    assert set(re.findall(r"^ *case '(\d+)':\n *\w+\(\);", dart, re.MULTILINE)) == set.union(*(parts for _, parts in WAYS.values()))
