@@ -3,10 +3,17 @@
 
 Usage: same_as_base.py BASE FEAT (exit 1 when something differs)"""
 
-import json, re, subprocess, sys
+import re
+import subprocess
+import sys
 
 B, F = sys.argv[1:]
-git = lambda *a: subprocess.run(["git", *a], capture_output=True, text=True).stdout
+
+
+def git(*a, must=True):
+    return subprocess.run(["git", *a], check=must, capture_output=True, text=True).stdout
+
+
 REC = re.compile(r"(docs|design|observability|contracts)/")
 WRITTEN = re.compile(
     r"CHANGELOG\.md|docs/records\.json|docs/release/|docs/planning/(phone-speed|traceability-matrix)\.json|.*/locks?/|.*lock(-record)?\.json|.*evidence-manifest\.json|design/db/verification/"
@@ -29,10 +36,8 @@ for f in git("diff", "--name-only", "--no-renames", B, F).split("\n")[:-1]:
     elif not REC.match(f):
         code += 1
         print("CODE  ", f)
-    elif bare(git("show", f"{B}:{f}")) != bare(git("show", f"{F}:{f}")):
+    elif bare(git("show", f"{B}:{f}", must=False)) != bare(git("show", f"{F}:{f}", must=False)):
         text += 1
         print("RECORD", f)
-print(
-    f"{code} code files and {text} records differ; {len(written)} written by programs: read these by make check"
-)
+print(f"{code} code files and {text} records differ; {len(written)} written by programs: read these by make check")
 sys.exit(bool(code or text))
