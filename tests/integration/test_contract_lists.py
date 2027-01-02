@@ -175,6 +175,23 @@ def test_the_app_gives_its_process_no_key_and_no_name_too_many():
     assert planted != kotlin and names_too_many(planted) == ["DKBT_NONCE"]
 
 
+def is_free(kotlin, app_id):
+    """True when no flag hides the pictures of this app on Android 9 to 12 (SEC-12)."""
+    assert re.search(r"\n +else if \(!isTestApp\) window\.setFlags\(secure, secure\)\n", kotlin)
+    return app_id.endswith(re.search(r'val isTestApp = packageName\.endsWith\("([^"]+)"\)\n', kotlin)[1])
+
+
+def test_only_the_test_app_may_show_its_picture_in_the_list_of_open_apps():
+    app = ROOT / "apps/frontend/android/app"
+    kotlin = (app / "src/main/kotlin/com/dkbondtracker/app/MainActivity.kt").read_text(encoding="utf-8")
+    gradle = (app / "build.gradle.kts").read_text(encoding="utf-8")
+    real = re.search(r'applicationId = "([^"]+)"', gradle)[1]
+    test = real + re.search(r'applicationIdSuffix = "([^"]+)"', gradle)[1]
+    assert [is_free(kotlin, one) for one in (real, test, "org.unknown", "")] == [False, True, False, False]
+    planted = kotlin.replace('endsWith(".test")', 'endsWith("app")')
+    assert is_free(planted, real)
+
+
 def open_parts(manifest):
     """The parts that another app may call (android:exported) and the permissions the app asks for (uses-permission)."""
     tree = ElementTree.fromstring(manifest)  # noqa: S314 - reads only the files of this project
