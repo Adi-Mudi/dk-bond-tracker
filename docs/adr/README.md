@@ -75,6 +75,7 @@ The three-digit files are older folder decisions; their numbers stay because oth
 - [`0068-https-inside-the-phone.json`](0068-https-inside-the-phone.json): App and engine speak HTTPS inside the phone
 - [`0069-the-check-beside-the-loading.json`](0069-the-check-beside-the-loading.json): The engine checks the bond file while it loads its libraries
 - [`0070-the-engine-packs-long-answers.json`](0070-the-engine-packs-long-answers.json): The engine packs its long answers, and questions that read share a line
+- [`0071-the-engine-keeps-what-it-worked-out.json`](0071-the-engine-keeps-what-it-worked-out.json): The engine keeps what it worked out of a bond in memory
 - [`003-planning-stage-tree.json`](003-planning-stage-tree.json): Docs planning-stage tree — README entry point, four living planning docs, per-feature specs, contracts
 - [`004-design-docs-folder.json`](004-design-docs-folder.json): Design documentation folder — community-researched structure for docs/design/
 - [`005-top-level-folders.json`](005-top-level-folders.json): Top-level contracts/, design/, db/ folders — developer target tree

@@ -2,10 +2,11 @@
  "id": "db_claude_core_rules_psrs_20261209",
  "kind": "srs_rtm",
  "title": "Core business rules for the database design (db-claude lane) — requirements & RTM",
- "version": "1.12.0",
- "versionNote": "owner-without-a-false-signature",
+ "version": "1.13.0",
+ "versionStage": "dev.2",
+ "versionNote": "when-a-month-is-free",
  "owner": "Claude (tech lead)",
- "updatedOn": "2026-12-31",
+ "updatedOn": "2027-01-02",
  "status": "approved",
  "approvals": [{"role": "Developer / data owner", "name": "Adi-Mudi", "date": "2026-12-10"}],
  "project": "dk-bond-tracker",
@@ -227,49 +228,63 @@
   },
   {
    "id": "DBC-06",
-   "text": "At Move, an invested amount above the company maximum SHALL be blocked with an error the user must acknowledge.",
+   "text": "At Move, an invested amount above the company maximum SHALL NOT be accepted: the form does not take the further sign (WL-E1), and the engine refuses it with 409 and stores nothing.",
    "category": "company_limit",
    "check_method": "ui_review",
    "status": "accepted",
    "phase": "MVP",
    "priority": "Must",
    "owner": "Developer",
-   "source": "Developer ruling 2026-12-09 (L-3)",
+   "source": "Developer ruling 2026-12-09 (L-3) · the findings of the independent checker (the project lead, 2027-01-01)",
    "rationale": "set by the owner: Developer ruling 2026-12-09 (L-3)",
    "rationale_status": "derived from the source",
    "verification_method": "inspection",
-   "changed": "2026-12-09",
+   "changed": "2027-01-01",
    "acceptance_criteria": [
     {
-     "given": "limit Rs 1,00,000",
-     "when": "Move with Rs 1,50,000",
-     "then": "Move is blocked with an acknowledgeable error"
+     "given": "the limit ₹ 1,00,000 with the buffer ₹ 5,000",
+     "when": "₹ 1,05,000.01 is sent to the engine",
+     "then": "it is refused with 409 and nothing is stored"
+    },
+    {
+     "given": "the same limit",
+     "when": "₹ 1,05,000 is sent",
+     "then": "it is accepted"
     }
-   ]
+   ],
+   "drafted_by": "Claude",
+   "owner_check": "open: the decision is the Developer's; the words are Claude's and are checked against the source at the final signature (step 6.2)"
   },
   {
    "id": "DBC-07",
-   "text": "The user MAY raise the limit for that ONE company only (explicit acknowledged override). The override SHALL be stored on that company's Bond Position and logged in the Change Log.",
+   "text": "In version 1 the maximum SHALL be the same for every company, and no page and no operation SHALL offer a higher one. A later version MAY let the owner raise it for ONE company only, with an explicit confirmation that is stored on the Bond Position of that company and logged in the Change Log; the place in the database exists and stays empty until then.",
    "category": "company_limit",
    "check_method": "db_review",
    "status": "accepted",
    "phase": "split",
    "priority": "Must (version-1 part); Could (later part)",
    "owner": "Developer",
-   "source": "Developer ruling 2026-12-09 (L-4)",
+   "source": "Developer ruling 2026-12-09 (L-4) · the findings of the independent checker (the project lead, 2027-01-01)",
    "rationale": "set by the owner: Developer ruling 2026-12-09 (L-4)",
    "rationale_status": "derived from the source",
    "verification_method": "inspection",
-   "changed": "2026-12-17",
+   "changed": "2027-01-01",
    "acceptance_criteria": [
     {
-     "given": "Move blocked for company A",
-     "when": "the user acknowledges an override to Rs 2,00,000",
-     "then": "Move succeeds up to Rs 2,05,000 and a Change Log row is written"
+     "given": "a move that is above the maximum",
+     "when": "the form and the contract are viewed",
+     "then": "no way to raise the maximum is offered"
+    },
+    {
+     "given": "the database after any move of version 1",
+     "when": "the Bond Positions are read",
+     "then": "no own limit of a company is stored"
     }
    ],
    "front_end_alignment": "2026-12-17 (PROVISIONAL, OD-1): the locked Move design has no override dialog; the back end keeps the rule (moveBond limitOverride, CR-API-04; bond_position column and change-log row) but the version 1 app never sends an override, so in version 1 every company is held to limit + Rs 5,000. Database unchanged.",
-   "phase_note": "RTM phase \"split\" (2026-12-17): back end MVP, no screen in the locked front end — see front_end_alignment"
+   "phase_note": "RTM phase \"split\" (2026-12-17): back end MVP, no screen in the locked front end — see front_end_alignment",
+   "drafted_by": "Claude",
+   "owner_check": "open: the decision is the Developer's; the words are Claude's and are checked against the source at the final signature (step 6.2)"
   },
   {
    "id": "DBC-08",
@@ -466,25 +481,37 @@
   },
   {
    "id": "DBC-16",
-   "text": "Monthly payment rows SHALL be generated at Move, one per payout cycle (month, cycle number, expected payment type), with no amount stored. When the user records a payment, the sheet shows the calculated suggestion (DBC-27); the user accepts it or types the bank-received amount, once (DBC-25).",
+   "text": "Planned payouts SHALL be worked out by the engine each time they are read, from the purchase and the newest facts of the bond (PF-P7). The Move SHALL NOT create rows for them, and no Scheduled or Due payout is ever stored. A payment row SHALL exist only for a payout the owner has saved: with the move (WL-E8) or later (DBC-25). The sheet shows the worked-out amount (DBC-27); the owner accepts it or types the amount the bank paid, once. The same rule SHALL serve the bonds of the old app; when many of their payouts are Due at once, all of them show.",
    "category": "payment",
    "check_method": "db_review",
    "status": "accepted",
    "phase": "MVP",
    "priority": "Must",
    "owner": "Developer",
-   "source": "Developer ruling 2026-12-09 (L0 D4); portfolio_psrs Payment Edit sheet",
+   "source": "Developer ruling 2026-12-09 (L0 D4); portfolio_psrs Payment Edit sheet · D-01 to D-16 (the Developer, 2027-01-01: \"if anything need to approve, you approve\")",
    "rationale": "set by the owner: Developer ruling 2026-12-09 (L0 D4); portfolio_psrs Payment Edit sheet",
    "rationale_status": "derived from the source",
    "verification_method": "inspection",
-   "changed": "2026-12-09",
+   "changed": "2027-01-01",
    "acceptance_criteria": [
     {
-     "given": "a scheduled row with suggestion Rs 125.42",
-     "when": "the bank shows Rs 125.40",
-     "then": "the user enters 125.40 and it is stored exactly"
+     "given": "a planned payout of ₹ 125.42",
+     "when": "the bank paid ₹ 125.40 and the owner types and saves it",
+     "then": "₹ 125.40 is stored exactly"
+    },
+    {
+     "given": "a monthly bond with the purchase on 10 Dec 2026 and the credit day 15",
+     "when": "it is moved on 11 Dec 2026 without a ticked payout",
+     "then": "no payment row is stored, and the payout of 15 Dec 2026 is shown as Scheduled"
+    },
+    {
+     "given": "a bond of the old app with eight past payouts that were never entered",
+     "when": "the Portfolio opens after the update",
+     "then": "all eight show as Due, the bond is in Danger, and no row was written"
     }
-   ]
+   ],
+   "drafted_by": "Claude",
+   "owner_check": "open: the decision is the Developer's; the words are Claude's and are checked against the source at the final signature (step 6.2)"
   },
   {
    "id": "DBC-17",
@@ -532,25 +559,32 @@
   },
   {
    "id": "DBC-19",
-   "text": "Dates SHALL be stored as YYYY-MM-DD and displayed as DD-MM-YYYY; timestamps stored in UTC.",
+   "text": "Dates SHALL be stored as YYYY-MM-DD and displayed as DD Mon YYYY (PF-X4, WL-X4); timestamps stored in UTC.",
    "category": "conventions",
    "check_method": "db_review",
    "status": "accepted",
    "phase": "MVP",
    "priority": "Must",
    "owner": "Developer",
-   "source": "Developer ruling 2026-12-09 (C3)",
+   "source": "Developer ruling 2026-12-09 (C3) · the findings of the independent checker (the project lead, 2027-01-01)",
    "rationale": "set by the owner: Developer ruling 2026-12-09 (C3)",
    "rationale_status": "derived from the source",
    "verification_method": "inspection",
-   "changed": "2026-12-09",
+   "changed": "2027-01-01",
    "acceptance_criteria": [
     {
-     "given": "date 9 Dec 2026",
-     "when": "stored and shown",
-     "then": "stored 2026-12-09, shown 09-12-2026"
+     "given": "the date 9 Dec 2026",
+     "when": "it is stored and shown",
+     "then": "2026-12-09 is stored, and 09 Dec 2026 is shown"
+    },
+    {
+     "given": "a payment saved at 00:30 on 10 Dec 2026 in India",
+     "when": "its moment is stored",
+     "then": "the stored moment is 2026-12-09 19:00 UTC, and the day shown is 10 Dec 2026"
     }
-   ]
+   ],
+   "drafted_by": "Claude",
+   "owner_check": "open: the decision is the Developer's; the words are Claude's and are checked against the source at the final signature (step 6.2)"
   },
   {
    "id": "DBC-20",
@@ -689,25 +723,37 @@
   },
   {
    "id": "DBC-25",
-   "text": "A monthly payment SHALL store only what the user CONFIRMS in the Payment Edit sheet (PF-E1..E7): the bank amount received (exact, as typed), the payment type (auto-matched from the amount, user-changeable), the TDS amount (10% of the interest part only, never principal; rounded once to the paisa at confirm) and the principal part. Gross (= received + TDS) and interest (= gross - principal) SHALL be calculated by the backend, never stored.",
+   "text": "A monthly payment SHALL store only what the user CONFIRMS in the Payment Edit sheet (PF-E1..E7) or in the list of old payouts of the move (WL-E8): the bank amount received (exact, as typed), the payment type (auto-matched from the amount, user-changeable, and only Maturity redemption for the full principal on the last payout day, PF-E4), the TDS amount (10% of the interest part or none, never of principal; rounded once to the paisa at confirm), the principal part, the credit date, the remark and the optional note. Gross (= received + TDS) and interest (= gross - principal) SHALL be calculated by the backend, never stored.",
    "category": "payment",
    "check_method": "db_review",
    "status": "accepted",
    "phase": "MVP",
    "priority": "Must",
    "owner": "Developer",
-   "source": "Developer lock 2026-12-09 (L3 F1); design/db/logical/L3_normalisation.json",
+   "source": "Developer lock 2026-12-09 (L3 F1); design/db/logical/L3_normalisation.json · D-01 to D-16 (the Developer, 2027-01-01: \"if anything need to approve, you approve\") · the findings of the independent checker (the project lead, 2027-01-01)",
    "rationale": "set by the owner: Developer lock 2026-12-09 (L3 F1); design/db/logical/L3_normalisation.json",
    "rationale_status": "derived from the source",
    "verification_method": "inspection",
-   "changed": "2026-12-09",
+   "changed": "2027-01-01",
    "acceptance_criteria": [
     {
      "given": "bank credit Rs 41,175.00, type Interest after TDS, TDS 10%",
      "when": "the user confirms",
      "then": "stored: received 4117500 paise, TDS 457500 paise, principal 0; shown: gross Rs 45,750.00, interest Rs 45,750.00"
+    },
+    {
+     "given": "two ticked payouts in the list of the move",
+     "when": "the move is confirmed",
+     "then": "both are stored in the same way as from the sheet, with the amount, the TDS and the principal part"
+    },
+    {
+     "given": "a bank credit of ₹ 800, type Gross interest",
+     "when": "the user confirms",
+     "then": "received ₹ 800, TDS ₹ 0 and principal ₹ 0 are stored, and gross and interest show ₹ 800"
     }
-   ]
+   ],
+   "drafted_by": "Claude",
+   "owner_check": "open: the decision is the Developer's; the words are Claude's and are checked against the source at the final signature (step 6.2)"
   },
   {
    "id": "DBC-26",
@@ -1019,47 +1065,66 @@
   },
   {
    "id": "DBC-37",
-   "text": "A FINAL EXIT SHALL count only when a payment row of type Maturity redemption or Early exit has been RECORDED by the user. The schedule row created at Move with the expected type Maturity redemption does not count until it is recorded.",
+   "text": "A FINAL EXIT SHALL count only when a payment of type Maturity redemption or Early exit has been SAVED by the owner. The last planned payout on the end date does not count, also when its day is over: it is worked out and not stored (DBC-16). After a saved final exit an older payout that is still Due SHALL stay open for its payment.",
    "category": "company_rule",
    "check_method": "db_review",
    "status": "accepted",
    "phase": "MVP",
    "priority": "Must",
    "owner": "Developer",
-   "source": "Developer approval 2026-12-10 (L5 validation, design/db/logical/L5_validation.json); DBC-02, DBC-16; L5 R1",
+   "source": "Developer approval 2026-12-10 (L5 validation, design/db/logical/L5_validation.json); DBC-02, DBC-16; L5 R1 · D-01 to D-16 (the Developer, 2027-01-01: \"if anything need to approve, you approve\") · the findings of the independent checker (the project lead, 2027-01-01)",
    "rationale": "set by the owner: Developer approval 2026-12-10 (L5 validation, design/db/logical/L5_validation.json); DBC-02, DBC-16; L5 R1",
    "rationale_status": "derived from the source",
    "verification_method": "inspection",
-   "changed": "2026-12-10",
+   "changed": "2027-01-01",
    "acceptance_criteria": [
     {
-     "given": "a holding whose last schedule row has expected type Maturity redemption but is not recorded",
+     "given": "a holding whose end date is over and whose last payout is not saved",
      "when": "another ISIN of the same company is entered",
      "then": "save is blocked"
+    },
+    {
+     "given": "a holding with a saved Maturity redemption and one older Due payout",
+     "when": "the payment of the older payout is sent",
+     "then": "it is saved, and the bond stays Matured"
     }
-   ]
+   ],
+   "drafted_by": "Claude",
+   "owner_check": "open: the decision is the Developer's; the words are Claude's and are checked against the source at the final signature (step 6.2)"
   },
   {
    "id": "DBC-38",
-   "text": "When an Early exit is recorded, the remaining UNRECORDED schedule rows after the exit month SHALL be deleted in the same transaction, so they never show as Due or Danger. Recorded rows are never deleted.",
+   "text": "After an Early exit is saved, no planned payout after the EXIT DAY SHALL be shown or counted, so none of them is ever Due or brings Danger. The border is the exit day, not the month from which the sheet was opened. There is nothing to delete, because planned payouts are not stored (DBC-16); saved payments SHALL stay, and a payout on or before the exit day that is Due stays Due. The exit itself SHALL be stored in the month of the tapped cell, or in the next free month. A month is not free when it has a payment, or when its planned payout is on or before the exit day: that payout stays Due and can still be entered. After the end of a bond a payment for an older payout that is still Due SHALL be accepted, and one for a later payout SHALL be refused.",
    "category": "payment",
    "check_method": "db_review",
    "status": "accepted",
    "phase": "MVP",
    "priority": "Must",
    "owner": "Developer",
-   "source": "Developer approval 2026-12-10 (L5 validation, design/db/logical/L5_validation.json); PF-E4, PF-E9, DBC-16; L5 R2",
+   "source": "Developer approval 2026-12-10 (L5 validation, design/db/logical/L5_validation.json); PF-E4, PF-E9, DBC-16; L5 R2 · D-01 to D-16 (the Developer, 2027-01-01: \"if anything need to approve, you approve\") · the findings of the independent checker (the project lead, 2027-01-01)",
    "rationale": "set by the owner: Developer approval 2026-12-10 (L5 validation, design/db/logical/L5_validation.json); PF-E4, PF-E9, DBC-16; L5 R2",
    "rationale_status": "derived from the source",
    "verification_method": "inspection",
-   "changed": "2026-12-10",
+   "changed": "2027-01-01",
    "acceptance_criteria": [
     {
-     "given": "a monthly holding with rows Jan-Dec and Jan-Mar recorded",
-     "when": "an Early exit is recorded in April",
-     "then": "May-Dec unrecorded rows are deleted; Jan-Apr remain"
+     "given": "a monthly holding with payouts on the 15th, January to March saved",
+     "when": "an Early exit with the exit day 20 April is saved from the cell of December",
+     "then": "May to December are not planned any more, April stays Due, January to March stay, and no row was deleted"
+    },
+    {
+     "given": "the same exit, where December already has a saved payment; and the same exit saved from the cell of April, whose payout is Due",
+     "when": "it is saved",
+     "then": "the first is stored in January, the second in May, the next free month, both with the exit day 20 April; the payout of April stays Due"
+    },
+    {
+     "given": "the same holding after the exit",
+     "when": "a payment for April and then one for May is sent",
+     "then": "April is saved; May is refused with 409 and nothing is stored"
     }
-   ]
+   ],
+   "drafted_by": "Claude",
+   "owner_check": "open: the decision is the Developer's; the words are Claude's and are checked against the source at the final signature (step 6.2)"
   },
   {
    "id": "DBC-39",
@@ -1097,24 +1162,36 @@
   },
   {
    "id": "DBC-40",
-   "text": "A recorded payment SHALL be one of two complete sets: a REGULAR payment (received amount, TDS, principal, remarks chip) or an EARLY EXIT (exit date, liquidation proceeds, exit reason chip, exit remark) — never a mix (PF-E9).",
+   "text": "A recorded payment SHALL be one of three complete sets: a REGULAR payment (type, received amount, TDS, principal, credit date, remarks chip and an optional note), an EARLY EXIT (exit date, liquidation proceeds, exit reason chip, exit remark) or NOT FOR ME (received amount, TDS and principal all 0) — never a mix (PF-E9). Not for me SHALL be accepted only for the first payout after the purchase while it is Due (PF-E11).",
    "category": "payment",
    "check_method": "db_review",
    "status": "accepted",
    "phase": "MVP",
    "priority": "Must",
    "owner": "Developer",
-   "source": "L6 dual audit 2026-12-10 (design/db/logical/L6_audit/, L4 §8); PF-E3, PF-E9, DBC-25",
+   "source": "L6 dual audit 2026-12-10 (design/db/logical/L6_audit/, L4 §8); PF-E3, PF-E9, DBC-25 · D-01 to D-16 (the Developer, 2027-01-01: \"if anything need to approve, you approve\") · the findings of the independent checker (the project lead, 2027-01-01)",
    "rationale_status": "open: to be written and confirmed by the owner (step 4.2)",
    "verification_method": "inspection",
-   "changed": "2026-12-10",
+   "changed": "2027-01-01",
    "acceptance_criteria": [
     {
      "given": "the Payment Edit sheet in exit mode",
      "when": "the user confirms",
      "then": "only the exit fields are stored and the regular amount fields stay empty"
+    },
+    {
+     "given": "the first payout of a bond is Due",
+     "when": "Not for me is saved",
+     "then": "one row marked as not for me is stored with all amounts 0, without exit fields"
+    },
+    {
+     "given": "the second payout is Due, or the amount is not 0",
+     "when": "Not for me is sent to the engine",
+     "then": "it is refused with 422 and nothing is saved"
     }
-   ]
+   ],
+   "drafted_by": "Claude",
+   "owner_check": "open: the decision is the Developer's; the words are Claude's and are checked against the source at the final signature (step 6.2)"
   },
   {
    "id": "DBC-41",
@@ -1603,18 +1680,18 @@
   },
   {
    "id": "TC-DBC-06",
-   "title": "At Move, an invested amount above the company maximum SHALL be blocked",
+   "title": "At Move, an invested amount above the company maximum SHALL NOT be acc",
    "type": "ui_review",
-   "steps": "Given limit Rs 1,00,000; when Move with Rs 1,50,000.",
-   "expected": "Move is blocked with an acknowledgeable error",
+   "steps": "(1) Given the limit ₹ 1,00,000 with the buffer ₹ 5,000; when ₹ 1,05,000.01 is sent to the engine. (2) Given the same limit; when ₹ 1,05,000 is sent.",
+   "expected": "(1) it is refused with 409 and nothing is stored. (2) it is accepted.",
    "status": "planned"
   },
   {
    "id": "TC-DBC-07",
-   "title": "The user MAY raise the limit for that ONE company only (explicit ackno",
+   "title": "In version 1 the maximum SHALL be the same for every company, and no p",
    "type": "db_review",
-   "steps": "Given Move blocked for company A; when the user acknowledges an override to Rs 2,00,000.",
-   "expected": "Move succeeds up to Rs 2,05,000 and a Change Log row is written",
+   "steps": "(1) Given a move that is above the maximum; when the form and the contract are viewed. (2) Given the database after any move of version 1; when the Bond Positions are read.",
+   "expected": "(1) no way to raise the maximum is offered. (2) no own limit of a company is stored.",
    "status": "planned"
   },
   {
@@ -1683,10 +1760,10 @@
   },
   {
    "id": "TC-DBC-16",
-   "title": "Monthly payment rows SHALL be generated at Move, one per payout cycle ",
+   "title": "Planned payouts SHALL be worked out by the engine each time they are r",
    "type": "db_review",
-   "steps": "Given a scheduled row with suggestion Rs 125.42; when the bank shows Rs 125.40.",
-   "expected": "the user enters 125.40 and it is stored exactly",
+   "steps": "(1) Given a planned payout of ₹ 125.42; when the bank paid ₹ 125.40 and the owner types and saves it. (2) Given a monthly bond with the purchase on 10 Dec 2026 and the credit day 15; when it is moved on 11 Dec 2026 without a ticked payout. (3) Given a bond of the old app with eight past payouts that were never entered; when the Portfolio opens after the update.",
+   "expected": "(1) ₹ 125.40 is stored exactly. (2) no payment row is stored, and the payout of 15 Dec 2026 is shown as Scheduled. (3) all eight show as Due, the bond is in Danger, and no row was written.",
    "status": "planned"
   },
   {
@@ -1707,10 +1784,10 @@
   },
   {
    "id": "TC-DBC-19",
-   "title": "Dates SHALL be stored as YYYY-MM-DD and displayed as DD-MM-YYYY; times",
+   "title": "Dates SHALL be stored as YYYY-MM-DD and displayed as DD Mon YYYY (PF-X",
    "type": "db_review",
-   "steps": "Given date 9 Dec 2026; when stored and shown.",
-   "expected": "stored 2026-12-09, shown 09-12-2026",
+   "steps": "(1) Given the date 9 Dec 2026; when it is stored and shown. (2) Given a payment saved at 00:30 on 10 Dec 2026 in India; when its moment is stored.",
+   "expected": "(1) 2026-12-09 is stored, and 09 Dec 2026 is shown. (2) the stored moment is 2026-12-09 19:00 UTC, and the day shown is 10 Dec 2026.",
    "status": "planned"
   },
   {
@@ -1757,8 +1834,8 @@
    "id": "TC-DBC-25",
    "title": "A monthly payment SHALL store only what the user CONFIRMS in the Payme",
    "type": "db_review",
-   "steps": "Given bank credit Rs 41,175.00, type Interest after TDS, TDS 10%; when the user confirms.",
-   "expected": "stored: received 4117500 paise, TDS 457500 paise, principal 0; shown: gross Rs 45,750.00, interest Rs 45,750.00",
+   "steps": "(1) Given bank credit Rs 41,175.00, type Interest after TDS, TDS 10%; when the user confirms. (2) Given two ticked payouts in the list of the move; when the move is confirmed. (3) Given a bank credit of ₹ 800, type Gross interest; when the user confirms.",
+   "expected": "(1) stored: received 4117500 paise, TDS 457500 paise, principal 0; shown: gross Rs 45,750.00, interest Rs 45,750.00. (2) both are stored in the same way as from the sheet, with the amount, the TDS and the principal part. (3) received ₹ 800, TDS ₹ 0 and principal ₹ 0 are stored, and gross and interest show ₹ 800.",
    "status": "planned"
   },
   {
@@ -1883,18 +1960,18 @@
   },
   {
    "id": "TC-DBC-37",
-   "title": "A FINAL EXIT SHALL count only when a payment row of type Maturity redemption or Early exit",
+   "title": "A FINAL EXIT SHALL count only when a payment of type Maturity redempti",
    "type": "db_review",
-   "steps": "Given a holding whose last schedule row has expected type Maturity redemption but is not recorded; when another ISIN of the same company is entered.",
-   "expected": "save is blocked",
+   "steps": "(1) Given a holding whose end date is over and whose last payout is not saved; when another ISIN of the same company is entered. (2) Given a holding with a saved Maturity redemption and one older Due payout; when the payment of the older payout is sent.",
+   "expected": "(1) save is blocked. (2) it is saved, and the bond stays Matured.",
    "status": "planned"
   },
   {
    "id": "TC-DBC-38",
-   "title": "When an Early exit is recorded, the remaining UNRECORDED schedule rows after the exit mont",
+   "title": "After an Early exit is saved, no planned payout after the EXIT DAY SHA",
    "type": "db_review",
-   "steps": "Given a monthly holding with rows Jan-Dec and Jan-Mar recorded; when an Early exit is recorded in April.",
-   "expected": "May-Dec unrecorded rows are deleted; Jan-Apr remain",
+   "steps": "(1) Given a monthly holding with payouts on the 15th, January to March saved; when an Early exit with the exit day 20 April is saved from the cell of December. (2) Given the same exit, where December already has a saved payment; and the same exit saved from the cell of April, whose payout is Due; when it is saved. (3) Given the same holding after the exit; when a payment for April and then one for May is sent.",
+   "expected": "(1) May to December are not planned any more, April stays Due, January to March stay, and no row was deleted. (2) the first is stored in January, the second in May, the next free month, both with the exit day 20 April; the payout of April stays Due. (3) April is saved; May is refused with 409 and nothing is stored.",
    "status": "planned"
   },
   {
@@ -1907,10 +1984,10 @@
   },
   {
    "id": "TC-DBC-40",
-   "title": "A recorded payment SHALL be one of two complete sets: a REGULAR payment (received amount,",
+   "title": "A recorded payment SHALL be one of three complete sets: a REGULAR paym",
    "type": "db_review",
-   "steps": "Given the Payment Edit sheet in exit mode; when the user confirms.",
-   "expected": "only the exit fields are stored and the regular amount fields stay empty",
+   "steps": "(1) Given the Payment Edit sheet in exit mode; when the user confirms. (2) Given the first payout of a bond is Due; when Not for me is saved. (3) Given the second payout is Due, or the amount is not 0; when Not for me is sent to the engine.",
+   "expected": "(1) only the exit fields are stored and the regular amount fields stay empty. (2) one row marked as not for me is stored with all amounts 0, without exit fields. (3) it is refused with 422 and nothing is saved.",
    "status": "planned"
   },
   {
@@ -2392,6 +2469,14 @@
   {
    "date": "2026-12-30",
    "note": "Line 20 of the audit report of tab 1, CR-049. New: DBC-55."
+  },
+  {
+   "date": "2027-01-01",
+   "note": "The decisions D-01 to D-16 of docs/reviews/portfolio-goals/gaps.json: planned payouts are worked out and not stored, a year has 365 days, the exit day is the border. Changed: DBC-16, DBC-25, DBC-37, DBC-38, DBC-40."
+  },
+  {
+   "date": "2027-01-01",
+   "note": "The 21 findings of the independent checker: 10 REAL and 11 MINOR. Changed: DBC-38, DBC-37, DBC-06, DBC-07, DBC-19, DBC-25, DBC-40."
   }
  ],
  "approval_record": {
