@@ -89,15 +89,20 @@ void main() {
     },
   );
 
-  test('FEAT118 XC6 TC28 without a certificate no engine starts, and it is tried again', () async {
-    var runs = 0;
+  test('FEAT118 XC6 TC28 without a certificate no engine is asked, and it is '
+      'tried again', () async {
+    var asked = 0;
     var works = false;
     final e = engine(
       (_) async {
-        runs++;
+        // Worse than it can be: an engine with a port although it has no lock.
         await writeKey('new');
+        if (!works) File('${dir.path}/run/stopped').createSync();
       },
-      (_) async => http.Response('{"status":"ok","version":"1.0.0"}', 200),
+      (_) async {
+        asked++;
+        return http.Response('{"status":"ok","version":"1.0.0"}', 200);
+      },
       newLock: (_) async {
         if (!works) throw PlatformException(code: 'identity');
       },
@@ -112,31 +117,30 @@ void main() {
         ),
       ),
     );
-    expect(runs, 0);
+    expect(asked, 0);
     expect(File('${dir.path}/run/space').existsSync(), isFalse);
     works = true;
     expect(await e.start(release: true), '1.0.0');
-    expect(runs, 1);
+    expect(asked, 1);
   });
 
   test('FEAT118 XC6 TC48 a phone that is full before the certificate is '
       'written is told as full', () async {
-    var runs = 0;
+    var asked = 0;
     Directory('${dir.path}/run').createSync();
     // Linux says of this file that there is no space left, as a full phone does.
     Link('${dir.path}/run/space').createSync('/dev/full');
-    final e = engine(
-      (_) async => runs++,
-      (_) async => http.Response('', 500),
-      newLock: (_) async => throw PlatformException(code: 'identity'),
-    );
+    final e = engine((_) async {}, (_) async {
+      asked++;
+      return http.Response('', 500);
+    }, newLock: (_) async => throw PlatformException(code: 'identity'));
     await expectLater(
       e.start(release: true),
       throwsA(
         isA<EngineNotReady>().having((x) => x.reason, 'reason', storageFull),
       ),
     );
-    expect(runs, 0);
+    expect(asked, 0);
   });
 
   test('stops waiting when the engine cannot be started', () async {

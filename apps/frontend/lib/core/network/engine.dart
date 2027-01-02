@@ -9,8 +9,9 @@ import 'package:app/core/network/web_client.dart' as http;
 ///
 /// Design: the app starts the engine, which opens a free port of the phone. The
 /// app looks for the port all the time, reads it and the one-time key once,
-/// deletes both files, and asks `getHealth` every 200 ms for up to 15 seconds. Before it, a new certificate is
-/// made, and the app trusts nothing else.
+/// deletes both files, and asks `getHealth` every 200 ms for up to 15 seconds.
+/// Meanwhile a new certificate is made. The engine opens no port without it, and
+/// the app asks nobody before it trusts this certificate and nothing else.
 class Engine {
   Engine({
     required this.dataDir,
@@ -40,6 +41,12 @@ class Engine {
   http.EngineDoor? _door;
   bool _running = false;
 
+  /// What this start has met so far.
+  bool _failed = false;
+  bool _trusted = false;
+  bool _noLock = false;
+  Future<void> _making = Future.value();
+
   /// The port and the key of the running engine; only the API client asks for them.
   /// Null: no engine has told its port yet.
   http.EngineDoor? get door {
@@ -62,6 +69,8 @@ class Engine {
   File get _portFile => File('${dataDir.path}/run/port');
   File get _keyFile => File('${dataDir.path}/run/nonce');
   File get _stopped => File('${dataDir.path}/run/stopped');
+  File get _identity => File('${dataDir.path}/run/identity');
+  File get _noIdentity => File('${dataDir.path}/run/no_identity');
   File get _full => File('${dataDir.path}/run/$storageFull');
 
   /// Completes with the contract version when the engine is ready.
@@ -69,29 +78,47 @@ class Engine {
   /// It can be called again after [EngineNotReady]. A second engine is started
   /// only when the first one has stopped; a slow one is waited for again.
   Future<String> start({required bool release}) async {
-    if (_running && !_stopped.existsSync()) return _wait(() => false);
-    for (final old in [_portFile, _keyFile, _full, _stopped]) {
+    if (_running && !_stopped.existsSync()) return _wait();
+    for (final old in [
+      _portFile,
+      _keyFile,
+      _full,
+      _stopped,
+      _identity,
+      _noIdentity,
+    ]) {
       if (old.existsSync()) old.deleteSync();
     }
     _door = null;
     _running = true;
-    try {
-      await newLock(dataDir);
-    } on Exception {
-      _running = false;
-      throw EngineNotReady(_isFull() ? storageFull : 'no_certificate');
-    }
-    var failed = false;
+    _failed = _trusted = _noLock = false;
+    // Side by side: the engine loads its parts as long as the phone needs for it.
+    _making = _makeLock();
     unawaited(
       run({
         'DKBT_DATA_DIR': dataDir.path,
         'DKBT_BUILD': release ? 'release' : 'debug',
       }).onError((_, _) {
-        failed = true;
+        _failed = true;
         _running = false;
       }),
     );
-    return _wait(() => failed);
+    return _wait();
+  }
+
+  /// The engine waits for its certificate, or for the sign that there is none.
+  Future<void> _makeLock() async {
+    try {
+      await newLock(dataDir);
+      _trusted = true;
+    } on Exception {
+      _noLock = true;
+      try {
+        _noIdentity.createSync(recursive: true);
+      } on FileSystemException {
+        // Without the sign the engine ends after its own waiting time.
+      }
+    }
   }
 
   /// Whether the phone has no place for a small file in the folder of the start:
@@ -118,22 +145,26 @@ class Engine {
   static const _noSpace = 28;
   static const _overQuota = 122;
 
-  Future<String> _wait(bool Function() failed) async {
+  Future<String> _wait() async {
     final clock = Stopwatch()..start();
     var next = Duration.zero;
     while (clock.elapsed < limit) {
-      if (failed() || _stopped.existsSync()) break;
-      if (door != null && clock.elapsed >= next) {
+      if (_failed || _stopped.existsSync()) break;
+      if (_trusted && door != null && clock.elapsed >= next) {
         final version = await _health();
         if (version != null) return version;
         next = clock.elapsed + poll;
       }
       await Future<void>.delayed(look);
     }
+    // A certificate that comes late would belong to no start, so it is waited for.
+    await _making.timeout(limit, onTimeout: () {});
     throw EngineNotReady(
-      _full.existsSync()
+      _full.existsSync() || (_noLock && _isFull())
           ? storageFull
-          : failed()
+          : _noLock
+          ? 'no_certificate'
+          : _failed
           ? 'not_started'
           : _stopped.existsSync()
           ? 'stopped'
