@@ -70,6 +70,20 @@ void main() {
   late RealEngine real;
   late String version;
 
+  /// Does one step and gives the real engine time for its answer.
+  Future<void> until(
+    WidgetTester tester,
+    Finder answer,
+    Future<void> Function() step,
+  ) => tester.runAsync(() async {
+    await step();
+    final clock = Stopwatch()..start();
+    do {
+      await Future<void>.delayed(const Duration(milliseconds: 50));
+      await tester.pump();
+    } while (answer.evaluate().isEmpty && clock.elapsed.inSeconds < 10);
+  });
+
   Future<void> open(WidgetTester tester) async {
     HttpOverrides.global = null;
     await tester.runAsync(() async {
@@ -80,29 +94,30 @@ void main() {
       await tester.runAsync(real.stop);
       real.folder.deleteSync(recursive: true);
     });
-    await tester.pumpWidget(
-      StateScope(
-        overrides: [
-          apiProvider.overrideWithValue(
-            EngineApi(
-              ApiClient(
-                nonce: () => real.engine.nonce,
-                port: real.port,
-                client: real.line,
-              ),
+    final app = StateScope(
+      overrides: [
+        apiProvider.overrideWithValue(
+          EngineApi(
+            ApiClient(
+              nonce: () => real.engine.nonce,
+              port: real.port,
+              client: real.line,
             ),
           ),
-          connectedProvider.overrideWithValue(() async => true),
-          watchlistRepositoryProvider.overrideWithValue(FakeWatchlist()),
-        ],
-        child: DkBondAlertApp(
-          startEngine: () async => version,
-          unlock: (_, {required tapped}) async => true,
         ),
+        connectedProvider.overrideWithValue(() async => true),
+        watchlistRepositoryProvider.overrideWithValue(FakeWatchlist()),
+      ],
+      child: DkBondAlertApp(
+        startEngine: () async => version,
+        unlock: (_, {required tapped}) async => true,
       ),
     );
+    // The app opens when the real engine has told the setting of the lock.
+    final watchlist = find.text('Watchlist');
+    await until(tester, watchlist, () => tester.pumpWidget(app));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Watchlist').last);
+    await tester.tap(watchlist.last);
     await tester.pumpAndSettle();
     await tester.tap(find.byType(FloatingActionButton));
     await tester.pumpAndSettle();
@@ -112,14 +127,7 @@ void main() {
     await tester.enterText(isinField, isin);
     await tester.ensureVisible(fetch);
     await tester.pumpAndSettle();
-    await tester.runAsync(() async {
-      await tester.tap(fetch);
-      final clock = Stopwatch()..start();
-      while (answer.evaluate().isEmpty && clock.elapsed.inSeconds < 10) {
-        await Future<void>.delayed(const Duration(milliseconds: 50));
-        await tester.pump();
-      }
-    });
+    await until(tester, answer, () => tester.tap(fetch));
     await tester.pump(const Duration(milliseconds: 400));
     expect(answer, findsWidgets);
   }

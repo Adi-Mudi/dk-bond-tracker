@@ -22,6 +22,8 @@ import 'package:app/features/goals/presentation/state/goals_place.dart';
 import 'package:app/features/portfolio/presentation/pages/portfolio_page.dart';
 import 'package:app/features/portfolio/presentation/state/holding_view.dart';
 import 'package:app/features/portfolio/presentation/state/portfolio_place.dart';
+import 'package:app/features/settings/data/repositories/app_lock_store.dart';
+import 'package:app/features/settings/presentation/pages/settings_page.dart';
 import 'package:app/features/watchlist/presentation/pages/watchlist_page.dart';
 import 'package:app/features/watchlist/presentation/state/move_desk.dart';
 import 'package:app/features/watchlist/presentation/state/sync.dart';
@@ -193,6 +195,8 @@ class _DkBondAlertAppState extends ReadingState<DkBondAlertApp> {
         },
         onSync: () => _sync.start(ref),
       ),
+      AppRoute.settings: (context) =>
+          SettingsPage(onBack: () => _router.go(AppRoute.menu.first)),
     },
     addBond: _addBond,
     addGoal: _addGoal,
@@ -200,6 +204,11 @@ class _DkBondAlertAppState extends ReadingState<DkBondAlertApp> {
     sync: _sync,
     eye: const StoredEye(),
   );
+
+  /// True when the owner turned the lock off or paused it. The engine alone
+  /// knows it; until it has answered, the app stays locked.
+  Future<bool> _mayOpen() async =>
+      !(await ref.read(appLockRepositoryProvider).read()).asks;
 
   static const _addBond = WatchlistAddBond();
   static const _addGoal = GoalsAdd();
@@ -277,6 +286,7 @@ class _DkBondAlertAppState extends ReadingState<DkBondAlertApp> {
               ? page
               : AppLock(
                   unlock: widget.unlock,
+                  mayOpen: _mayOpen,
                   nothingPrivate: failed,
                   child: page,
                 );

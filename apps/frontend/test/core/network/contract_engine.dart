@@ -243,6 +243,9 @@ class ContractEngine {
   ];
   bool hideAmounts = false;
   bool startupHideAmounts = false;
+  bool lockOn = true;
+  DateTime? lockPausedUntil;
+  DateTime Function() clock = DateTime.timestamp;
   String fetchedAt = '2026-12-28T20:00:00Z';
 
   /// The most items of one page.
@@ -761,8 +764,11 @@ class ContractEngine {
     'snapshotStatus': null,
     'notificationRetentionDays': null,
     'systemInformation': null,
-    'biometricLock': true,
+    'biometricLock': lockOn,
     'lockTimeout': 'immediate',
+    'lockPausedUntil': (lockPausedUntil?.isAfter(clock()) ?? false)
+        ? lockPausedUntil!.toIso8601String()
+        : null,
     'alertPayout': true,
     'alertRating': true,
     'alertSync': true,
@@ -778,10 +784,25 @@ class ContractEngine {
   }, tag: '"1"');
 
   http.Response _keep(Json body) {
-    if (body.keys.any((name) => !name.contains('ideAmounts'))) {
+    const known = {
+      'hideAmounts',
+      'startupHideAmounts',
+      'biometricLock',
+      'lockPauseMinutes',
+    };
+    final on = body['biometricLock'] as bool? ?? lockOn;
+    final pause = body['lockPauseMinutes'] as int?;
+    if (body.keys.any((name) => !known.contains(name)) ||
+        (pause != null && (!on || pause < 1 || pause > 1440))) {
       return refuse(422, 'validationError')(seen.last);
     }
     hideAmounts = body['hideAmounts'] as bool? ?? hideAmounts;
+    if (body.keys.any((name) => name.contains('ock'))) {
+      lockOn = on;
+      lockPausedUntil = pause == null
+          ? null
+          : clock().add(Duration(minutes: pause));
+    }
     return _prefs();
   }
 }

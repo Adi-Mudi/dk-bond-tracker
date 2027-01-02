@@ -1,4 +1,4 @@
-// traces: FEAT-060, FEAT-070, FEAT-088, FEAT-095, FEAT-098
+// traces: FEAT-060, FEAT-070, FEAT-088, FEAT-095, FEAT-098, FEAT-157
 // The stores of Portfolio and Goals with the real engine and the ten example
 // bonds of the locked page, on 30 Dec 2026.
 import 'dart:async';
@@ -17,6 +17,8 @@ import 'package:app/features/portfolio/domain/entities/bond_page.dart';
 import 'package:app/features/portfolio/domain/entities/held_bond.dart';
 import 'package:app/features/portfolio/domain/entities/payment.dart';
 import 'package:app/features/portfolio/domain/repositories/portfolio_repository.dart';
+import 'package:app/features/settings/data/repositories/app_lock_store.dart';
+import 'package:app/features/settings/domain/repositories/app_lock_repository.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'core/network/identity_help.dart';
@@ -74,6 +76,24 @@ void main() {
   Future<BondPage> bond(String company) async =>
       [for (final id in await ids()) await portfolio.bond(id)]
           .firstWhere((one) => one.bond.company == 'Example $company Limited');
+
+  test(
+    'FEAT157 TC19 the real engine keeps the app lock and its pause',
+    () async {
+      final lock = AppLockStore(api);
+      expect((await lock.read()).asks, isTrue);
+      final paused = await lock.pause(90);
+      expect((paused.isOn, paused.asks), (true, false));
+      final left = paused.pausedUntil!.difference(DateTime.timestamp());
+      expect(left.inMinutes, isIn([89, 90]));
+      expect((await lock.read()).pausedUntil, paused.pausedUntil);
+      expect((await lock.resume()).asks, isTrue);
+      expect((await lock.turn(on: false)).isOn, isFalse);
+      await expectLater(lock.pause(60), throwsA(isA<LockFault>()));
+      expect((await lock.read()).isOn, isFalse);
+      expect((await lock.turn(on: true)).asks, isTrue);
+    },
+  );
 
   test('FEAT088 TC58 the real engine gives the pages and the months', () async {
     final pages = [for (final id in await ids()) await portfolio.bond(id)];

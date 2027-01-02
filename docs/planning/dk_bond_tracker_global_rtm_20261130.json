@@ -3,10 +3,10 @@
  "kind": "global_rtm",
  "title": "DK Bond Tracker — Global RTM (single traceability matrix)",
  "version": "1.9.0",
- "versionStage": "dev.1",
- "versionNote": "findings-of-the-checker",
+ "versionStage": "dev.2",
+ "versionNote": "the-switch-for-the-app-lock",
  "owner": "Claude (tech lead)",
- "updatedOn": "2027-01-01",
+ "updatedOn": "2027-01-02",
  "status": "draft",
  "project": "dk-bond-tracker",
  "source": "docs/planning/dk_bond_tracker_global_prd_20261130.json (computed trace from test_bindings)",
@@ -21,7 +21,7 @@
   "uncovered_requirements": 0,
   "covered": 392,
   "uncovered": 0,
-  "superseded": 4,
+  "superseded": 5,
   "on_hold": 4
  },
  "rows": [
@@ -2516,7 +2516,7 @@
   {
    "requirement_id": "ST-O2",
    "area": "Settings",
-   "requirement_text": "The overview SHALL group Privacy & Display rows: Hide amounts, Biometric lock, App lock timeout (NEW).",
+   "requirement_text": "The overview SHALL group Privacy & Display rows: Hide amounts, Biometric lock.",
    "test_case_id": "TC-ST-O2",
    "covers": "full",
    "acceptance_count": 1,
@@ -2555,13 +2555,14 @@
   {
    "requirement_id": "ST-P2",
    "area": "Settings",
-   "requirement_text": "Privacy & General SHALL provide a Biometric authentication switch with helper copy.",
+   "requirement_text": "Privacy and Display SHALL provide the switch Biometric authentication. The app lock is on at the first start and asks at each start and each return. Tapping the switch SHALL offer two ways: Pause, for 1 minute to 24 hours, which comes back by itself, and Turn off, which stays until the owner turns the lock on again. Pausing, turning off and turning on SHALL each need the fingerprint, face or phone PIN; Resume now SHALL need nothing. A pause SHALL end at its time, with a restart of the phone and with a changed clock. A setting that is not known SHALL count as on.",
    "test_case_id": "TC-ST-P2",
    "covers": "full",
-   "acceptance_count": 1,
+   "acceptance_count": 7,
    "phase": "MVP",
    "status": "accepted",
    "contract_items": [
+    "getPrefs",
     "updatePrefs"
    ]
   },
@@ -2573,10 +2574,11 @@
    "covers": "full",
    "acceptance_count": 1,
    "phase": "MVP",
-   "status": "accepted",
+   "status": "superseded",
    "contract_items": [
     "updatePrefs"
-   ]
+   ],
+   "superseded_by": "ST-P2 (the Developer, 2027-01-02: dropped for good)"
   },
   {
    "requirement_id": "ST-P4",
@@ -5202,6 +5204,10 @@
   {
    "date": "2027-01-01",
    "note": "The 21 findings of the independent checker: 10 REAL and 11 MINOR. Changed: PF-D9, PF-E14, DBC-38, DBC-37, ST-P1, ST-X4, GL-19, GL-12, PF-D4, GL-21, GL-22, GL-38, PF-D3, PF-E6, PF-A5, GL-39, GL-13, DBC-06, DBC-07, DBC-19, DBC-25, DBC-40, PF-D6, GL-06, GL-11, GL-34, GL-36, GL-30, GL-32, GL-X4, GL-X6."
+  },
+  {
+   "date": "2027-01-02",
+   "note": "The switch for the app lock (FEAT-157), ordered and locked by the Developer on 2027-01-02. ST-P2 is written new. ST-P3 (App lock timeout, FEAT-158) is superseded for good; ST-O1 and ST-O2 lose its row."
   }
  ],
  "traceability_note": "contract_items (2026-12-17, contract checklist S11-L2-4.1): each requirement links to its contract operations — from design/backend/inputs/coverage.json for screen requirements and design/db/coverage/business-rules.json for core data rules (DBC-*)."

@@ -5487,6 +5487,210 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Move, add payouts later'**
   String get moveWithoutPayouts;
+
+  /// Settings page: title of the card
+  ///
+  /// In en, this message translates to:
+  /// **'Privacy and Display'**
+  String get settingsPrivacy;
+
+  /// Settings page: switch of the app lock
+  ///
+  /// In en, this message translates to:
+  /// **'Biometric authentication'**
+  String get lockRow;
+
+  /// Settings page: under the switch
+  ///
+  /// In en, this message translates to:
+  /// **'Fingerprint, face or phone PIN.'**
+  String get lockRowHelp;
+
+  /// Settings page: the lock is paused
+  ///
+  /// In en, this message translates to:
+  /// **'Paused until {time}'**
+  String lockPausedUntil(String time);
+
+  /// Settings page: ends the pause
+  ///
+  /// In en, this message translates to:
+  /// **'Resume now'**
+  String get lockResume;
+
+  /// Settings page: the lock is off
+  ///
+  /// In en, this message translates to:
+  /// **'App lock is off. Anyone who holds your unlocked phone can open the app and see your bonds and amounts.'**
+  String get lockOffNote;
+
+  /// Settings page: title of two windows
+  ///
+  /// In en, this message translates to:
+  /// **'Turn off the app lock?'**
+  String get lockOffQuestion;
+
+  /// Settings page: card, and the button while the time is not valid
+  ///
+  /// In en, this message translates to:
+  /// **'Pause'**
+  String get lockPause;
+
+  /// Settings page: card Pause
+  ///
+  /// In en, this message translates to:
+  /// **'For some hours, at most 24. Comes back by itself.'**
+  String get lockPauseHelp;
+
+  /// Settings page: card and button
+  ///
+  /// In en, this message translates to:
+  /// **'Turn off'**
+  String get lockOff;
+
+  /// Settings page: card Turn off
+  ///
+  /// In en, this message translates to:
+  /// **'Stays off until you turn it on yourself.'**
+  String get lockOffHelp;
+
+  /// Settings page: window of the pause
+  ///
+  /// In en, this message translates to:
+  /// **'Pause the app lock'**
+  String get lockPauseTitle;
+
+  /// Settings page: window of the pause
+  ///
+  /// In en, this message translates to:
+  /// **'How long? Then it comes back by itself.'**
+  String get lockPauseHow;
+
+  /// Settings page: window of the pause
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 hour} other{{count} hours}}'**
+  String lockHours(int count);
+
+  /// Settings page: own hours and minutes
+  ///
+  /// In en, this message translates to:
+  /// **'Custom'**
+  String get lockCustom;
+
+  /// Read aloud: box for the hours
+  ///
+  /// In en, this message translates to:
+  /// **'Hours'**
+  String get lockHoursField;
+
+  /// Read aloud: box for the minutes
+  ///
+  /// In en, this message translates to:
+  /// **'Minutes'**
+  String get lockMinutesField;
+
+  /// Settings page: behind the box
+  ///
+  /// In en, this message translates to:
+  /// **'hours'**
+  String get lockHoursUnit;
+
+  /// Settings page: behind the box
+  ///
+  /// In en, this message translates to:
+  /// **'min'**
+  String get lockMinutesUnit;
+
+  /// Settings page: window of the pause
+  ///
+  /// In en, this message translates to:
+  /// **'At most 24 hours'**
+  String get lockLongest;
+
+  /// Settings page: button
+  ///
+  /// In en, this message translates to:
+  /// **'Pause until {time}'**
+  String lockPauseUntil(String time);
+
+  /// Settings page: before the lock is turned off
+  ///
+  /// In en, this message translates to:
+  /// **'The app will open without fingerprint or PIN, also after a restart.'**
+  String get lockOffFirst;
+
+  /// Settings page: before the lock is turned off
+  ///
+  /// In en, this message translates to:
+  /// **'Anyone who holds your unlocked phone can see your bonds and amounts.'**
+  String get lockOffSecond;
+
+  /// Settings page: before the lock is turned off
+  ///
+  /// In en, this message translates to:
+  /// **'It does not come back by itself. You can turn it on here at any time.'**
+  String get lockOffThird;
+
+  /// Settings page: button
+  ///
+  /// In en, this message translates to:
+  /// **'Keep the lock'**
+  String get lockKeep;
+
+  /// In the window of Android
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm to pause the app lock'**
+  String get lockAskPause;
+
+  /// In the window of Android
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm to turn the app lock off'**
+  String get lockAskOff;
+
+  /// In the window of Android
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm to turn the app lock on'**
+  String get lockAskOn;
+
+  /// Settings page: short line
+  ///
+  /// In en, this message translates to:
+  /// **'App lock is paused'**
+  String get lockIsPaused;
+
+  /// Settings page: short line
+  ///
+  /// In en, this message translates to:
+  /// **'App lock is off'**
+  String get lockIsOff;
+
+  /// Settings page: short line
+  ///
+  /// In en, this message translates to:
+  /// **'App lock is on'**
+  String get lockIsOn;
+
+  /// Settings page: short line
+  ///
+  /// In en, this message translates to:
+  /// **'Set a screen lock on your phone first'**
+  String get lockNoScreenLock;
+
+  /// Settings page: line when the change failed
+  ///
+  /// In en, this message translates to:
+  /// **'Could not change the app lock. Please try again.'**
+  String get lockNotChanged;
+
+  /// Settings page: the engine gave no answer
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load the setting'**
+  String get lockNotRead;
 }
 
 class _AppLocalizationsDelegate

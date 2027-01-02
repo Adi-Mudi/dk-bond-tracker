@@ -556,6 +556,7 @@ void realLock() {
             debugPrint('JOURNEYS: Android said $open');
             return open;
           },
+          mayOpen: () async => false,
           child: const Text('the private pages'),
         ),
       ),

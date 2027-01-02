@@ -12,6 +12,7 @@ FIRST = {  # the defaults of ST-X4; what belongs to a feature that is not built 
     "startupHideAmounts": False,
     "biometricLock": True,
     "lockTimeout": "immediate",
+    "lockPausedUntil": None,
     "alertPayout": True,
     "alertRating": True,
     "alertSync": True,
@@ -89,7 +90,6 @@ def test_FEAT088_TC59_the_stored_values_of_the_other_settings_are_told(engine):
     "body",
     [
         {"lockTimeout": "never"},
-        {"biometricLock": False},
         {"emailAddress": None},
         {"watchlistAutoDeleteDays": 3},
         {"autoFetch": False},

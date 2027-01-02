@@ -2,7 +2,7 @@ openapi: 3.1.1
 jsonSchemaDialect: https://spec.openapis.org/oas/3.1/dialect/base
 info:
   title: DK Bond Tracker — JSON API
-  version: 0.10.0-dev.8+portfolio-and-goals
+  version: 0.10.0-dev.9+portfolio-and-goals
   description: 'Layer-1 contract: the future JSON API that the Flutter app (consumer) calls over loopback HTTPS.
     Contract-first — written before the JSON API wave implements it.
 
@@ -11,7 +11,8 @@ info:
     restoreGoal. moveBond takes the old payouts and asks no website, so it has no 502. createPayment needs only month. New
     fields in the answers for the pages Holdings, bond, Payout Details and goal. The new fields of a bond and of the
     counts of getBonds are left out until the engine has the Portfolio. Taken out, because the engine never gives them: 409 of
-    archiveGoal, restoreGoal and refreshBondFacts, 429 of moveBond, getCashflowMatrix and getGoals.
+    archiveGoal, restoreGoal and refreshBondFacts, 429 of moveBond, getCashflowMatrix and getGoals. Also in it (2027-01-02,
+    CR-API-39; FEAT-157): updatePrefs takes lockPauseMinutes and Prefs says lockPausedUntil, the pause of the app lock.
 
     - v0.9.0 (2026-12-31, CR-API-35, breaking, PROVISIONAL): the address is https://127.0.0.1:{port}. No operation and no
     field changed.
@@ -6539,6 +6540,7 @@ paths:
                 startupHideAmounts: false
                 biometricLock: true
                 lockTimeout: immediate
+                lockPausedUntil: null
                 alertPayout: true
                 alertRating: true
                 alertSync: true
@@ -6654,6 +6656,14 @@ paths:
                   - fiveMinutes
                   - never
                   description: 'App-lock idle timeout: immediate | oneMinute | fiveMinutes | never.'
+                lockPauseMinutes:
+                  type:
+                  - integer
+                  - 'null'
+                  minimum: 1
+                  maximum: 1440
+                  description: Pauses the app lock for so many minutes from now (1 minute to 24 hours, FEAT-157); null ends the
+                    pause. 422 while biometricLock is false. A change of biometricLock without minutes ends the pause too.
                 alertPayout:
                   type: boolean
                   description: Payout-reminder alert toggle (default ON).
@@ -6708,6 +6718,7 @@ paths:
                 startupHideAmounts: false
                 biometricLock: true
                 lockTimeout: immediate
+                lockPausedUntil: null
                 alertPayout: true
                 alertRating: true
                 alertSync: true
@@ -6833,6 +6844,7 @@ paths:
                 startupHideAmounts: false
                 biometricLock: true
                 lockTimeout: immediate
+                lockPausedUntil: null
                 alertPayout: true
                 alertRating: true
                 alertSync: true

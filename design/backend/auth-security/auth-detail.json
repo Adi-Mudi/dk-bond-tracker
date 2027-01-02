@@ -2,10 +2,10 @@
   "id": "backend-auth-detail",
   "kind": "pass2_detail_record",
   "title": "Stage 5 · Auth & security — pass 2 detail (subtab 7 groups 4–7)",
-  "version": "1.4.4",
-  "versionNote": "https-in-the-contract",
+  "version": "1.4.5",
+  "versionNote": "the-owner-can-pause-the-app-lock",
   "owner": "Claude (tech lead)",
-  "updatedOn": "2027-01-01",
+  "updatedOn": "2027-01-02",
   "stage": 5,
   "pass": 2,
   "status": "complete — all batches audited clean; gate PROVISIONAL (pass2-review.json); the points added on 2026-12-21 are in review",
@@ -126,7 +126,7 @@
     "S7-L2-4.11": {
       "title": "Session timeouts",
       "status": "done (adapted)",
-      "design": "Adapted: no server sessions or cookies. Idle limit = the app lock timeout (app_settings.lock_timeout, SEC-02) enforced by the shell before any screen, hence before any engine call (values immediate, oneMinute, fiveMinutes, never — 'never' is the owner's own choice to rely on the phone's lock only); absolute limit = the engine run.",
+      "design": "Adapted: no server sessions or cookies. Idle limit = none: the app lock of the shell asks at each start and each return, before any screen (app_settings.lock_timeout stays immediate). The owner can pause it for at most 24 hours or turn it off (FEAT-157, SEC-02); until the engine has told that, the shell stays locked, so getPrefs is the one call that comes before the unlock; absolute limit = the engine run.",
       "evidence": [
         "design/db/schema.sql app_settings.lock_timeout",
         "Security Plan SEC-02"
@@ -255,7 +255,7 @@
     "S7-L3-5.7": {
       "title": "Step-up auth",
       "status": "done (adapted)",
-      "design": "Identity changes do not exist. The privilege-like changes — connecting Gmail and changing the alert e-mail address — happen inside the app behind the app lock; connecting Gmail requires Google's own consent screen (Google re-authenticates as it sees fit). Turning the app lock off (is_biometric_lock_on) or lengthening lock_timeout is guarded by the shell asking for the biometric / device credential first (SEC-02) — handoff HO-S5-04 to the Flutter lane via Stage 8 (front-end behaviour, no engine call).",
+      "design": "Identity changes do not exist. The privilege-like changes — connecting Gmail and changing the alert e-mail address — happen inside the app behind the app lock; connecting Gmail requires Google's own consent screen (Google re-authenticates as it sees fit). Turning the app lock off or on (is_biometric_lock_on) and pausing it (lock_pause_ends_at) is guarded by the shell asking for the biometric / device credential first (SEC-02) — handoff HO-S5-04 to the Flutter lane via Stage 8 (front-end behaviour, no engine call).",
       "evidence": [
         "Security Plan SEC-02"
       ]
@@ -657,7 +657,7 @@
     {
       "id": "HO-S5-04",
       "to": "Stage 8 Runtime / Flutter lane",
-      "item": "turning the app lock off or lengthening lock_timeout asks for the biometric / device credential first (SEC-02); front-end behaviour",
+      "item": "turning the app lock off or pausing it asks for the biometric / device credential first (SEC-02); front-end behaviour; built with FEAT-157",
       "from": "S7-L3-5.7",
       "status": "open"
     },

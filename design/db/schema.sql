@@ -63,6 +63,10 @@ CREATE TABLE app_settings (
     CONSTRAINT ck_app_settings_last_backup_hash_algorithm CHECK (last_backup_hash_algorithm IN ('SHA-256') AND (last_backup_hash_algorithm IS NULL OR last_backup_at IS NOT NULL)),
   watchlist_sort TEXT NOT NULL DEFAULT 'monthsLeft'
     CONSTRAINT ck_app_settings_watchlist_sort CHECK (watchlist_sort IN ('monthsLeft', 'expectedYield', 'company')),
+  lock_pause_ends_at INTEGER
+    CONSTRAINT ck_app_settings_lock_pause_ends_at CHECK (lock_pause_ends_at > 0),
+  lock_pause_boot_at INTEGER
+    CONSTRAINT ck_app_settings_lock_pause_boot_at CHECK (lock_pause_boot_at > 0 AND (lock_pause_boot_at IS NULL) = (lock_pause_ends_at IS NULL) AND (lock_pause_ends_at IS NULL OR is_biometric_lock_on = 1)),
   CONSTRAINT pk_app_settings PRIMARY KEY (id)
 ) STRICT;
 
