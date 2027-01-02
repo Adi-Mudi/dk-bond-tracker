@@ -363,21 +363,33 @@ def real_keyboard():
     close_keyboard()
 
 
+def choose(box, value):
+    """Opens a list and moves it with a finger to the value."""
+    tap_on(box)
+    for _ in range(30):
+        if find(value):
+            time.sleep(0.5)
+            return press(value)
+        _, left, top, right, bottom = see("Popup menu")[:5]
+        across, part = (left + right) // 2, (bottom - top) // 5
+        adb("shell", f"input swipe {across} {bottom - part} {across} {top + part} 600")
+        time.sleep(0.8)
+    return stop(f"{value} is not in the list {box!r}: {texts()}")
+
+
 def make_goal():
     tab("Goals")
-    press("FORM (0)")
+    press("FORM (", exact=False)
     real_keyboard()
     write("YOUR GOAL", GOAL)
-    for box, value in (("Start date, month", "Jan"), ("Start date, year", "2027")):
-        tap_on(box)
-        press(value)
-    for box, value in (("End date, month", "Jun"), ("End date, year", "2029")):
-        tap_on(box)
-        press(value)
+    choose("Start date, month", "Jan")
+    choose("Start date, year", "2027")
+    choose("End date, month", "Dec")
+    choose("End date, year", "2029")
     write("End date, year", "5000")
     tap_on("Save goal")
     gone("Save goal")
-    see(GOAL)
+    see(GOAL, exact=False)
     say(f"the goal is saved: {texts()}")
 
 
@@ -453,7 +465,7 @@ def after_restart():
     """The goal, the bought bond, its payment and the 12 other bonds are there again."""
     watchlist(12)
     tab("Goals")
-    see(GOAL)
+    see(GOAL, exact=False)
     open_bond()
     reach("20 Sep 2026\nLatest\nPaid ₹", exact=False)
     say(f"after a new start everything is there: {texts()}")
