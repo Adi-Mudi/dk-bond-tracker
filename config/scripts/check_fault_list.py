@@ -40,8 +40,25 @@ CHECKS = (
     ),
     ("config/scripts/", "journey-tests", PHONES, None),
 )
-# the whole line of ci.yml: one more word, for example --deselect or --ignore, can take out a named test
-ALL_TESTS = "rc=0; python3 -m pytest tests -q -m 'not remote' || rc=$?"
+# the whole lines that run every test of a folder: one more word, for example --ignore or --exclude-tags, can take out a named one
+ALL_TESTS = {
+    "test": (".github/workflows/ci.yml", ("rc=0; python3 -m pytest tests -q -m 'not remote' || rc=$?",)),
+    "engine-tests": (
+        "Makefile",
+        (
+            "COVERAGE_FILE=tmp/.coverage $(PY) -m pytest -q --durations=25 -o faulthandler_timeout=120 apps/backend/tests"
+            " --cov=apps/backend/src --cov-report=json:tmp/engine-coverage.json --cov-report=",
+        ),
+    ),
+    "app-tests": (
+        "Makefile",
+        (
+            "APP_TEST := mkdir -p $(TMPDIR) && cd apps/frontend && timeout -k 5 600 flutter test --no-pub --exclude-tags pictures",
+            "$(APP_TEST) --concurrency=$$(nproc) --coverage --coverage-path=../../tmp/app-coverage.info",
+        ),
+    ),
+}
+NEW_LINE = "a new line that still runs all of them goes into ALL_TESTS of check_fault_list.py"
 BUILDS = "config/scripts/build_android.sh"  # the workflow calls it, and it calls the other phone scripts
 JOURNEYS = "config/scripts/journeys.sh"  # it starts the parts of the journeys
 WITHOUT_NOTES = re.compile(r"(^|\s)#.*$", re.MULTILINE)
@@ -183,6 +200,17 @@ def switched_off_beside(file, root):
     return None
 
 
+def shortened(check, root):
+    """The line that runs every test of this check and does not stand there any more, or not alone."""
+    file, wanted = ALL_TESTS[check]
+    text = WITHOUT_NOTES.sub(r"\1", (root / file).read_text(encoding="utf-8"))
+    lines = [one.strip() for one in text.splitlines()]
+    for line in wanted:
+        if [one for one in lines if one.split(" ")[0] == line.split(" ")[0]] != [line] or "PYTEST_ADDOPTS" in text:
+            return line
+    return None
+
+
 def check_gap(test, root):
     """Why the named check does not run this test."""
     file = test["file"]
@@ -193,8 +221,8 @@ def check_gap(test, root):
     if test["check"] != check:
         return f"{file} is run by {check}, not by {test['check']}"
     runs = WITHOUT_NOTES.sub(r"\1", (root / flow).read_text(encoding="utf-8"))
-    if check == "test" and (ALL_TESTS not in map(str.strip, runs.splitlines()) or "PYTEST_ADDOPTS" in runs):
-        return f"{flow} no longer runs all of tests/ with the line: {ALL_TESTS}"
+    if check in ALL_TESTS and (other := shortened(check, root)):
+        return f"{ALL_TESTS[check][0]} no longer runs all of {place[0]} with the line: {other} ({NEW_LINE})"
     if words is None and BUILDS in runs:
         runs += (root / BUILDS).read_text(encoding="utf-8")
     if (words or f"{file}") not in runs:
