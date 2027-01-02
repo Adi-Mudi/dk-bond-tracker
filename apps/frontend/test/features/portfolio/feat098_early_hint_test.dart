@@ -62,9 +62,7 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('FEAT098 TC88 not for an early exit, and back with the payment', (
-    tester,
-  ) async {
+  testWidgets('FEAT098 TC88 not for an early exit', (tester) async {
     await openCell(tester, store, housingName, 'Dec 2026');
     await tapOn(tester, find.text('Interest after TDS  ₹\u00a0720'));
     await tapOn(tester, find.text('Early exit').last);

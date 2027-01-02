@@ -3,8 +3,8 @@
  "id": "specs-FEAT-095",
  "title": "FEAT-095 Cashflow matrix + CY selector",
  "version": "1.0.0",
- "versionStage": "dev.7",
- "versionNote": "the-app-checker",
+ "versionStage": "dev.8",
+ "versionNote": "how-a-bond-ends-and-early-money",
  "status": "in use",
  "owner": "the Developer",
  "updatedOn": "2027-01-02",
@@ -30,7 +30,7 @@
    ["Drafted by", "AI (Claude, documents agent); an independent check is open"],
    ["Outline approval", "the Developer, 2027-01-01 (\"if anything need to approve, you approve\", for this branch; told by the project lead); the page itself PROVISIONAL"],
    ["Reviewer", "pending"],
-   ["Content hash", "eb34422756d31982f1713853b66feb6aabde14d7d3e5cd128f6c0913fa3a7f8e"]
+   ["Content hash", "071a49fd8ff37a6fc1a2a36e83b82815e35aa6e5cd40cc093a40b0f030a70e36"]
   ]},
   {"heading": "1. Goal and non-goals", "level": 2},
   {"points": [
@@ -246,11 +246,12 @@
    ["FEAT-095.TC-23", "AC-2", "boundary", "CY 2028 is chosen", "1. Close the app. 2. Open Payout Details", "CY 2026 shows", "widget", "feature · automated", "critical"],
    ["FEAT-095.TC-24", "AC-1", "boundary", "the running engine; a held bond without an end date", "1. Read the table", "its row has no last month", "integration", "feature · automated", "critical"],
    ["FEAT-095.TC-25", "AC-5", "boundary", "the running engine without a held bond", "1. Read the table", "15 months, the years from 2024 on, and no row", "integration", "feature · automated", "critical"],
-   ["FEAT-095.TC-26", "AC-5", "negative", "five held bonds; the table waits, then fails, then comes", "1. Open Payout Details. 2. Look at the tab Holdings", "no number while the table loads and after the error; then Holdings 5", "widget", "feature · automated", "critical"]
+   ["FEAT-095.TC-26", "AC-5", "negative", "five held bonds; the table waits, then fails, then comes", "1. Open Payout Details. 2. Look at the tab Holdings", "no number while the table loads and after the error; then Holdings 5", "widget", "feature · automated", "critical"],
+   ["FEAT-095.TC-27", "AC-1", "boundary", "the running engine; a bond sold in December 2030, the sale stands in January 2031", "1. Read the years of Payout Details", "they reach 2031", "integration", "feature · automated", "critical"]
   ]},
   {"heading": "Coverage per criterion", "level": 3},
   {"columns": ["Criterion", "Positive", "Negative", "Boundary"], "rows": [
-   ["AC-1", "TC-1", "TC-3", "TC-2, TC-24"],
+   ["AC-1", "TC-1", "TC-3", "TC-2, TC-24, TC-27"],
    ["AC-2", "TC-4", "TC-6, TC-21", "TC-5, TC-23"],
    ["AC-3", "TC-7", "TC-8", "not applicable — covered by the other kinds"],
    ["AC-4", "TC-9, TC-18, TC-20", "TC-10", "not applicable — covered by the other kinds"],
@@ -315,7 +316,8 @@
    ["TC-23", "unexecuted", "—", "—", "—", "no full run is recorded yet"],
    ["TC-24", "unexecuted", "—", "—", "—", "no full run is recorded yet"],
    ["TC-25", "unexecuted", "—", "—", "—", "no full run is recorded yet"],
-   ["TC-26", "unexecuted", "—", "—", "—", "no full run is recorded yet"]
+   ["TC-26", "unexecuted", "—", "—", "—", "no full run is recorded yet"],
+   ["TC-27", "unexecuted", "—", "—", "—", "no full run is recorded yet"]
   ]},
   {"heading": "Exploratory charter", "level": 3},
   {"text": "Not required — risk class Low. The Developer looks at the slice on the phone at Stop 1."},
