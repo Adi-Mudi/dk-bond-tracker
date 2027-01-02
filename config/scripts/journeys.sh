@@ -3,6 +3,7 @@
 # Usage: config/scripts/journeys.sh <apk of the journeys>                    an emulator, with an empty test app
 #        config/scripts/journeys.sh <apk of the journeys> <installed apk>    a phone: the bonds of the test app stay
 #        config/scripts/journeys.sh <apk of the journeys> older <older apk>  an emulator: update of an older app with data, then the finger
+#        config/scripts/journeys.sh <apk of the walk> walk <older apk>       an emulator: walk_test.py proves the app of the walk
 # With DKBT_SPEED=<folder of phone_data.py> the second way measures the speed of the Watchlist (speed_test.dart) instead
 # and keeps the logs of the app and of the engine in <that folder>/logs.
 # DKBT_DEVICE names the device. On a phone the journeys have a data folder of their own, the network stays on, and the
@@ -10,6 +11,7 @@
 set -euo pipefail
 APK="${1:?usage: journeys.sh <apk of the journeys> [installed apk]}"
 KEPT="${2:-}"; OLDER=""
+if [ "$KEPT" = walk ]; then exec python3 -B "$(dirname "$0")/walk_test.py" prove "$APK" "${3:?name the older apk}"; fi
 if [ "$KEPT" = older ]; then KEPT=""; OLDER="${3:?name the older apk}"; fi
 : "${DKBT_DEVICE:?DKBT_DEVICE is needed}"
 # No command waits for ever for a phone that does not answer. --foreground: adb may read the terminal.

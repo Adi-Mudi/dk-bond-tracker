@@ -8,6 +8,10 @@ ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 OLDER="$(cd "${1:?usage: update_test.sh <older source> <apk of the journeys>}" && pwd)"
 APK="$(realpath "${2:?usage: update_test.sh <older source> <apk of the journeys>}")"
 [ "$OLDER" != "$ROOT" ] || { echo "the older source needs a folder of its own"; exit 1; }
+if [ "${3:-}" != pack ]; then   # this branch proves the walk: the released 3.5.1 with database version 7 is the older app
+  git -C "$OLDER" fetch --quiet --depth 1 origin 94d227ecb073b3d1fd1e73fb1d6b5aca9e757e66
+  git -C "$OLDER" checkout --quiet --force FETCH_HEAD
+fi
 cp "$ROOT/config/scripts/build_android.sh" "$OLDER/config/scripts/build_android.sh"
 # an older app that shipped its source is built with its source, so the update goes from source to compiled code
 [ -f "$OLDER/config/scripts/compile_engine.py" ] || echo 'print("older app: the source stays")' > "$OLDER/config/scripts/compile_engine.py"
@@ -22,30 +26,9 @@ ENGINE="$OLDER/apps/frontend/build/engine-older"
 python3 -B "$OLDER/config/scripts/pack_engine.py" pack "$ENGINE" journeys
 [ "${3:-}" != pack ] || exit 0   # tests/integration/test_packed_engine.py looks at this folder
 mkdir -p "$OLDER/apps/frontend/integration_test"
-# The app takes the key of its engine and deletes the file; here it is handed on, so that the bonds can be saved.
-cat > "$OLDER/apps/frontend/integration_test/journeys_test.dart" <<'DART'
-import 'dart:io';
-
-import 'package:app/core/network/engine.dart';
-import 'package:flutter/widgets.dart';
-import 'package:path_provider/path_provider.dart';
-import 'package:serious_python/serious_python.dart';
-
-Future<void> main() async {
-  WidgetsFlutterBinding.ensureInitialized();
-  runApp(const SizedBox.expand());
-  final data = await getApplicationSupportDirectory();
-  final engine = Engine(
-    dataDir: data,
-    limit: const Duration(seconds: 90),
-    run: (environment) async {
-      final problem = await SeriousPython.run(environmentVariables: environment);
-      if (problem != null) throw StateError(problem);
-    },
-  );
-  await engine.start(release: false);
-  File('${data.path}/journey-nonce').writeAsStringSync(engine.nonce);
-}
-DART
-DKBT_JOURNEYS_FOR=phone DKBT_JOURNEYS_PROCESSOR=android-x64 bash "$OLDER/config/scripts/build_android.sh" journeys "$ENGINE"
-bash "$ROOT/config/scripts/journeys.sh" "$APK" older "$OLDER/apps/frontend/build/app/outputs/flutter-apk/app-debug.apk"
+# The older app opens its own pages too, with the same 13 bonds, but in the folder of the real app.
+sed -e "s/'DKBT_JOURNEYS_FOLDER'/'NO_FOLDER'/" -e '/walk only >/,/< walk only/d' \
+  "$ROOT/apps/frontend/integration_test/walk_test.dart" > "$OLDER/apps/frontend/integration_test/journeys_test.dart"
+DKBT_BUILD_NAME=3.5.1 DKBT_BUILD_NUMBER=5210 DKBT_JOURNEYS_FOR=phone DKBT_JOURNEYS_PROCESSOR=android-x64 \
+  bash "$OLDER/config/scripts/build_android.sh" journeys "$ENGINE"
+bash "$ROOT/config/scripts/journeys.sh" "$APK" walk "$OLDER/apps/frontend/build/app/outputs/flutter-apk/app-debug.apk"

@@ -4,6 +4,8 @@
 # journeys: the test app (com.dkbondtracker.app.test) is built, installed and tested on the emulator DKBT_DEVICE;
 #   with DKBT_JOURNEYS_FOR=phone it is only built, with a data folder of its own for the journeys
 #   with DKBT_JOURNEYS_FOR=speed too, but with the speed test, as a profile build (DKBT_SPEED_BUILD=debug: a debug build)
+#   with DKBT_JOURNEYS_FOR=walk (on this branch the way without a word) the app of walk_test.dart, which stays open for a
+#   person: the phone files walk-5210.apk and walk-5211.apk, which differ only in the app number, then the emulator file
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 MODE="${1:?usage: build_android.sh debug|release|journeys [engine folder]}"
@@ -67,12 +69,29 @@ engine_inside() {   # every file that the engine reads is in the finished app, o
   [ -z "$OURS" ] || python3 -B "$ROOT/config/scripts/pack_engine.py" check "$@" || { rm -rf build/app/outputs/flutter-apk; exit 1; }
 }
 if [ "$MODE" = journeys ]; then   # never the original app: only a release build has its app id
-  FOR="${DKBT_JOURNEYS_FOR:-emulator}"; OWN=(); PROCESSOR=android-x64; KIND=debug; TESTS=journeys_test
-  [[ "$FOR" =~ ^(emulator|phone|speed)$ ]] || { echo "DKBT_JOURNEYS_FOR must be emulator, phone or speed, not $FOR"; exit 1; }
+  FOR="${DKBT_JOURNEYS_FOR:-walk}"; OWN=(); PROCESSOR=android-x64; KIND=debug; TESTS=journeys_test
+  [[ "$FOR" =~ ^(emulator|phone|speed|walk)$ ]] || { echo "DKBT_JOURNEYS_FOR must be emulator, phone, speed or walk, not $FOR"; exit 1; }
   if [ "$FOR" != emulator ]; then OWN=(--dart-define=DKBT_JOURNEYS_FOLDER=journeys); PROCESSOR="${DKBT_JOURNEYS_PROCESSOR:-android-arm64}"; fi
   if [ "$FOR" = speed ]; then KIND="${DKBT_SPEED_BUILD:-profile}"; TESTS=speed_test; fi
   [[ "$KIND" =~ ^(debug|profile)$ ]] || { echo "DKBT_SPEED_BUILD must be profile or debug, not $KIND"; exit 1; }
-  flutter build apk "--$KIND" --no-pub --target-platform "$PROCESSOR" --target "integration_test/$TESTS.dart" "${NUMBER[@]}" "${OWN[@]}" --dart-define=DKBT_TEST_WITHOUT_LOCK=true
+  OUT=build/app/outputs/flutter-apk
+  one() {   # one <processor> [words for flutter]
+    flutter build apk "--$KIND" --no-pub --target-platform "$1" --target "integration_test/$TESTS.dart" "${@:2}" "${OWN[@]}" --dart-define=DKBT_TEST_WITHOUT_LOCK=true
+  }
+  if [ "$FOR" = walk ]; then   # the emulator file comes last and is the one that is proved
+    TESTS=walk_test; PROCESSOR=android-x64; NAME="${DKBT_BUILD_NAME:-3.5.1}"; LAST="${DKBT_BUILD_NUMBER:-5210}"
+    [ "$LAST" -le 5210 ] || { echo "the number of the walk must be 5210 or lower, or the app from before cannot come back"; exit 1; }
+    KEEP="${RUNNER_TEMP:-build}/seen"; mkdir -p "$KEEP"
+    for number in 5210 5211; do
+      one android-arm64 --build-name "$NAME" --build-number "$number"
+      engine_inside journeys "$OUT/app-debug.apk"
+      cp "$OUT/app-debug.apk" "$KEEP/walk-$number.apk"
+    done
+    (cd "$KEEP" && sha256sum walk-5210.apk walk-5211.apk | tee walk.sha256)
+    python3 -B "$ROOT/config/scripts/walk_test.py" numbers "$KEEP/walk-5210.apk" "$KEEP/walk-5211.apk"
+    NUMBER=(--build-name "$NAME" --build-number "$LAST")
+  fi
+  one "$PROCESSOR" "${NUMBER[@]}"
   engine_inside journeys build/app/outputs/flutter-apk/app-"$KIND".apk
   if [ "$FOR" != emulator ]; then echo "built, not started: config/scripts/journeys.sh <this apk> <installed apk>"
   else bash "$ROOT/config/scripts/journeys.sh" build/app/outputs/flutter-apk/app-debug.apk; fi

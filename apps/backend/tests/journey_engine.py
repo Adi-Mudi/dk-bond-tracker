@@ -28,6 +28,54 @@ BONDS = {  # ISIN: company, rating. No exchange has given these ISINs.
     "INE000W07013": ("EXAMPLE BANK LIMITED", "AA+"),
 }
 LOWERED = "A"
+GOVERNMENT = "IN0099990015"
+WALK = {  # the 13 bonds of walk_test.dart: company, rating, payouts, coupon, face value, end, first interest
+    "INE000A07019": ("EXAMPLE HARBOUR FINANCE LIMITED", "AAA", "Once a year", 8.1, 100000, "2030-02-15", "2026-02-15"),
+    "INE000B07017": ("EXAMPLE GARDEN HOUSING LIMITED", "AA+", "Twice a year", 8.55, 10000, "2030-03-20", "2026-03-20"),
+    "INE000C07015": ("EXAMPLE BRIDGE ROADS LIMITED", "AA", "Four times a year", 8.9, 1000, "2029-04-10", "2026-04-10"),
+    "INE000D07013": (
+        "EXAMPLE SUNRISE SOLAR LIMITED",
+        "AA-",
+        "Twelve times a year",
+        9.25,
+        10000,
+        "2029-05-05",
+        "2026-05-05",
+    ),
+    "INE000E07011": ("EXAMPLE RIVER WATER LIMITED", "A+", "Twice a year", 9.6, 100000, "2031-06-25", "2026-06-25"),
+    "INE000F07018": ("EXAMPLE MANGO FOODS LIMITED", "A", "Once a year", 9.95, 1000, "2029-07-12", "2026-07-12"),
+    "INE000G07016": (
+        "EXAMPLE COTTON TEXTILES LIMITED",
+        "A-",
+        "Four times a year",
+        10.2,
+        10000,
+        "2028-08-18",
+        "2026-08-18",
+    ),
+    "INE000H07014": ("EXAMPLE SILVER STEEL LIMITED", "BBB+", "Twice a year", 10.75, 1000, "2029-09-28", "2026-09-28"),
+    "INE000I07012": (
+        "EXAMPLE VILLAGE MICROCREDIT LIMITED",
+        "BBB",
+        "Twelve times a year",
+        11.4,
+        10000,
+        "2028-10-08",
+        "2026-10-08",
+    ),
+    "INE000J07010": ("EXAMPLE LOTUS CEMENT LIMITED", "BBB-", "Once a year", 11.9, 100000, "2030-11-14", "2026-11-14"),
+    "INE000K07018": ("EXAMPLE PEACOCK RAIL LIMITED", "AAA", "Twice a year", 7.95, 1000000, "2031-12-22", "2026-12-22"),
+    "INE000L07016": (
+        "EXAMPLE TEMPLE POWER LIMITED",
+        "BB+",
+        "Four times a year",
+        12.5,
+        1000,
+        "2028-01-16",
+        "2026-01-16",
+    ),
+    GOVERNMENT: ("GOVERNMENT OF EXAMPLE", None, "Twice a year", 7.10, 100, "2032-04-22", "2026-04-22"),
+}
 
 
 class SavedWebsites:
@@ -47,10 +95,33 @@ class SavedWebsites:
         if request.url.host == "api.bondcentral.in":
             return self.bond(request.url.params["isin"])
         if request.url.host == "nsdl.com":
+            if request.url.params["isin"] == GOVERNMENT:
+                return web_double.Response(200, json={"data": [self.register()], "count": "1", "status_code": 200})
             return web_double.Response(200, json={"data": [], "count": "0", "status_code": 200})
         return web_double.Response(404)
 
+    def register(self):
+        words = {"security_description": "GOVERNMENT SECURITIES", "name": WALK[GOVERNMENT][0]}
+        return words | {"field_isin": GOVERNMENT, "isin_description__value": "GOVERNMENT OF EXAMPLE 7.10 FV RS 100"}
+
+    def walk(self, isin):
+        """The facts of a bond of the walk, with days of their own, so its payout months are its own too."""
+        company, grade, payouts, coupon, face, end, first = WALK[isin]
+        body = copy.deepcopy(self.template)
+        facts = body["data"][0]["data"]
+        body["data"][0]["isin"] = facts["isin"] = isin
+        facts |= {"issuer": company, "security_name": f"{company} {coupon} BD", "frequency": payouts}
+        facts |= {"coupon_rate": coupon, "face_value": str(face), "maturity_date": f"{end} 00:00:00"}
+        facts |= {"first_interest_payment_date": f"{first} 12:00:00", "allotment_date": "2024-01-10 00:00:00"}
+        facts["ratings"][0]["cra_rating"] = grade
+        if grade is None:
+            facts |= {"ratings": [], "rated_unrated": "Unrated", "security_class": "Government Securities"}
+            facts["isin_description"] = "Government of Example"
+        return web_double.Response(200, json=body)
+
     def bond(self, isin):
+        if isin in WALK:
+            return self.walk(isin)
         if isin not in BONDS:
             return web_double.Response(404, json={"detail": "No securities found"})
         company, grade = BONDS[isin]
