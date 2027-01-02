@@ -5263,6 +5263,12 @@ abstract class AppLocalizations {
   /// Move to Portfolio. Under Purchase Date
   ///
   /// In en, this message translates to:
+  /// **'Purchase Date: enter a day from 1 Jan 1990 on.'**
+  String get movePurchaseTooEarly;
+
+  /// Move to Portfolio. Under Purchase Date
+  ///
+  /// In en, this message translates to:
   /// **'Purchase Date: the bond ended on {day}.'**
   String moveBondEnded(String day);
 
@@ -5283,6 +5289,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'From the bond websites. Tap the pencil if your broker tells another day.'**
   String get moveDayFromWebsites;
+
+  /// Move to Portfolio. Under an own day of the Watchlist
+  ///
+  /// In en, this message translates to:
+  /// **'Your own day from the Watchlist. Tap the pencil if your broker tells another day.'**
+  String get moveDayOwn;
 
   /// Move to Portfolio. Under an unknown day
   ///

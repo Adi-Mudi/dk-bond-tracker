@@ -246,7 +246,10 @@ class WatchlistStore implements WatchlistRepository {
         isin: isin,
         company: _words(refusal.company),
       ),
-      ProblemRefusalReason.companyBought => const CompanyBought(),
+      ProblemRefusalReason.companyBought => CompanyBought(
+        isin: refusal.isin,
+        company: _words(refusal.company),
+      ),
       ProblemRefusalReason.inPortfolio => const InPortfolio(),
       ProblemRefusalReason.bondEnded => switch (dayOf(refusal.endedOn)) {
         final day? => BondEnded(day),

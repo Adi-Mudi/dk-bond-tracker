@@ -43,6 +43,9 @@ class _PaymentSheetState extends ReadingState<PaymentSheet> {
   late MonthOfBond _place = widget.place;
   final _scroll = ScrollController();
 
+  /// The form on this sheet; null at each opening: the first page of the month.
+  PaymentDraft? _open;
+
   @override
   void dispose() {
     _scroll.dispose();
@@ -53,8 +56,27 @@ class _PaymentSheetState extends ReadingState<PaymentSheet> {
     if (_scroll.hasClients) _scroll.jumpTo(0);
   }
 
-  void _keep(PaymentDraft draft) =>
-      ref.read(paymentDraftsProvider.notifier).keep(_place, draft);
+  void _keep(PaymentDraft draft) {
+    setState(() => _open = draft);
+    ref.read(paymentDraftsProvider.notifier).keep(_place, draft);
+  }
+
+  PaymentDraft _opened(PaymentStart start, PaymentMonth month) =>
+      PaymentDraft.opened(
+        start,
+        month,
+        ref.read(paymentDraftsProvider)[_place],
+      );
+
+  void _choose(PaymentStart start, PaymentMonth month) {
+    _keep(_opened(start, month));
+    _toTop();
+  }
+
+  void _cancel() {
+    ref.read(paymentDraftsProvider.notifier).drop(_place);
+    closeWindow(context);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -133,20 +155,14 @@ class _PaymentSheetState extends ReadingState<PaymentSheet> {
 
   Widget _month(AppLocalizations words, PaymentMonth month) {
     final money = Money.watch(ref);
-    final draft =
-        ref
-            .watch(paymentDraftsProvider.select((all) => all[_place]))
-            ?.fitting(month) ??
-        PaymentDraft.of(month);
     final name = monthWords(month.month);
     final planned = month.planned;
     if (month.saved case final saved?) {
       return _saved(words, month, saved, money);
     }
-    if (planned == null && !draft.isExit) {
-      return _noPayout(words, month, draft, money);
-    }
-    if (planned != null && !month.isDue && !draft.isHere && !draft.isExit) {
+    final draft = _formOf(month);
+    if (draft == null) {
+      if (planned == null) return _noPayout(words, month, money);
       return _column([
         _head(
           words.portfolioExpectedTitle(name),
@@ -168,12 +184,9 @@ class _PaymentSheetState extends ReadingState<PaymentSheet> {
         WideButton(
           words.portfolioAlreadyGot,
           isMain: false,
-          onTap: () {
-            _keep(draft.copyWith(isHere: true));
-            _toTop();
-          },
+          onTap: () => _choose(PaymentStart.payment, month),
         ),
-        if (!month.isFinished) _endedEarly(words, draft),
+        if (!month.isFinished) _endedEarly(words, month),
         LinkButton(words.close, onTap: () => closeWindow(context)),
       ]);
     }
@@ -197,10 +210,19 @@ class _PaymentSheetState extends ReadingState<PaymentSheet> {
           draft,
           money: money,
           onChanged: _keep,
+          onCancel: _cancel,
           onTop: _toTop,
         ),
       ],
     );
+  }
+
+  /// Null: the first page. A Due month has the form as its first page.
+  PaymentDraft? _formOf(PaymentMonth month) {
+    final open =
+        _open ?? (month.isDue ? _opened(PaymentStart.payment, month) : null);
+    final draft = open?.fitting(month);
+    return draft != null && draft.isFormOf(month) ? draft : null;
   }
 
   Widget _column(List<Widget> parts) => Column(
@@ -222,21 +244,13 @@ class _PaymentSheetState extends ReadingState<PaymentSheet> {
     ),
   );
 
-  Widget _endedEarly(AppLocalizations words, PaymentDraft draft) => WideButton(
+  Widget _endedEarly(AppLocalizations words, PaymentMonth month) => WideButton(
     words.portfolioEndedEarly,
     isMain: false,
-    onTap: () {
-      _keep(draft.withType(PaymentType.earlyExit));
-      _toTop();
-    },
+    onTap: () => _choose(PaymentStart.exit, month),
   );
 
-  Widget _noPayout(
-    AppLocalizations words,
-    PaymentMonth month,
-    PaymentDraft draft,
-    Money money,
-  ) {
+  Widget _noPayout(AppLocalizations words, PaymentMonth month, Money money) {
     final next = month.next;
     final due = month.firstDue;
     return _column([
@@ -279,11 +293,14 @@ class _PaymentSheetState extends ReadingState<PaymentSheet> {
         WideButton(
           words.portfolioEnterOf(monthWords(due)),
           onTap: () {
-            setState(() => _place = (bondId: month.bondId, month: due));
+            setState(() {
+              _place = (bondId: month.bondId, month: due);
+              _open = null;
+            });
             _toTop();
           },
         ),
-      if (!month.isFinished) _endedEarly(words, draft),
+      if (!month.isFinished) _endedEarly(words, month),
       LinkButton(words.close, onTap: () => closeWindow(context)),
     ]);
   }
