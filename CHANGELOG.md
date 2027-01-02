@@ -4,6 +4,13 @@ All notable changes to this project are documented in this file. The format is b
 
 ## [Unreleased]
 
+## [3.5.1] - 2027-01-02 — 3.5.1+689-feat-009-the-developer-tried
+
+### Changed
+
+- release: #689 FEAT-009 the Developer tried the TEST app 3.5.0 (3ab87e550)
+- release: #689 FEAT-009 the app 3.5.0 compared with its documents (e1deefc95)
+
 ## [3.5.0] - 2027-01-01 — 3.5.0+665-feat-009-each-open-point
 
 ### Added

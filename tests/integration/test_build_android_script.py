@@ -1,3 +1,4 @@
+# traces: FEAT-236, SEC-02
 """config/scripts/build_android.sh runs here whole, with small stand-ins for Flutter, Java and the packer.
 
 The real build needs the Android SDK and 20 minutes; what the script does before and after it needs neither."""
