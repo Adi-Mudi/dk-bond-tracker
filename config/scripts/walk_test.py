@@ -412,7 +412,8 @@ def move_bond():
     see("Did you get these payouts?")
     press("Received on 20 Sep 2026")
     press("Move with 1 payout")
-    see("Moved to Portfolio", exact=False)
+    gone("Move with 1 payout")  # the message "Moved to Portfolio" goes away before a slow phone is read
+    watchlist(12)
     say("the bond is moved to the Portfolio, its payout of 20 Sep 2026 stays Due")
 
 
