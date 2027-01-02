@@ -97,7 +97,7 @@ class OneApp {
   /// As the engine of the phone at its end: its app may start a new one.
   Future<void> ends() async {
     await stop();
-    File('${folder.path}/run/stopped').createSync();
+    File('${folder.path}/run/running').deleteSync();
   }
 
   EngineApi api({Future<void> Function(Duration)? pause}) => EngineApi(

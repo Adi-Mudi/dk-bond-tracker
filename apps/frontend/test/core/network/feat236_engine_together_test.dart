@@ -10,6 +10,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'identity_help.dart';
+import 'small_phone.dart';
 import 'web_double.dart';
 
 void main() {
@@ -21,6 +22,7 @@ void main() {
   void leave(String name, [String text = '']) => file(name)
     ..createSync(recursive: true)
     ..writeAsStringSync(text);
+  void ends() => file('running').deleteSync();
   void tell() {
     leave('nonce', 'key');
     leave('port', '40001');
@@ -89,7 +91,7 @@ void main() {
         seen.add(
           file('identity').existsSync() || file('no_identity').existsSync(),
         );
-        leave('stopped');
+        ends();
       },
       newLock: () async => locks++,
     );
@@ -114,7 +116,7 @@ void main() {
         Timer.periodic(const Duration(milliseconds: 5), (timer) {
           if (!file('no_identity').existsSync()) return;
           timer.cancel();
-          leave('stopped');
+          ends();
         });
       },
       newLock: () async {
@@ -156,7 +158,7 @@ void main() {
           },
           trust: (one) => mine.add(trusted = one),
           // The first engine ends because it got no certificate.
-          run: () async => starts == 1 ? leave('stopped') : tell(),
+          run: () async => starts == 1 ? ends() : tell(),
           answers: () => trusted?.single == 2,
           limit: const Duration(milliseconds: 150),
         );
@@ -188,7 +190,7 @@ void main() {
       'leaves no key', () async {
     final late = Completer<void>();
     final e = engine(
-      run: () async => leave('stopped'),
+      run: () async => ends(),
       newLock: () => late.future,
       trust: (_) => fail('nobody is there'),
     );
@@ -196,9 +198,7 @@ void main() {
     late.complete();
     await pumpEventQueue();
     expect(file('identity').existsSync(), isFalse);
-    expect(Directory('${dir.path}/run').listSync().map((one) => one.path), [
-      file('stopped').path,
-    ]);
+    expect(Directory('${dir.path}/run').listSync(), isEmpty);
   });
 
   test('FEAT236 XC12 TC85 a folder of a start that was cut off is gone at the '
@@ -208,7 +208,7 @@ void main() {
     final e = engine(run: () async => tell(), newLock: () async {});
     expect(await e.start(release: true), '1.0.0');
     expect(Directory('${dir.path}/run/start-1').existsSync(), isFalse);
-    expect(file('space').existsSync(), isTrue);
+    expect(file('space').existsSync(), isFalse);
   });
 
   test('FEAT236 XC12 TC85 a full phone is told as full, also when the folder of '
@@ -233,10 +233,10 @@ void main() {
       'up',
       () async {
         final late = Completer<void>();
-        leave('stopped'); // only so that the folder is there
-        Link('${dir.path}/run/space').createSync('/dev/full');
+        IOOverrides.global = SmallPhone(0);
+        addTearDown(() => IOOverrides.global = null);
         final e = engine(
-          run: () async => ended ? leave('stopped') : null,
+          run: () async => ended ? ends() : null,
           newLock: () async {
             await late.future;
             throw PlatformException(code: 'identity');
@@ -253,14 +253,15 @@ void main() {
     'FEAT236 XC12 TC90 the look for space asks for as much as the folder and '
     'the files of a start take',
     () async {
-      leave('written');
-      Link('${dir.path}/run/space').createSync(file('written').path);
+      final phone = SmallPhone(100 * 1024 * 1024);
+      IOOverrides.global = phone;
+      addTearDown(() => IOOverrides.global = null);
       final e = engine(
-        run: () async => leave('stopped'),
+        run: () async => ends(),
         newLock: () => Completer<void>().future,
       );
       await expectLater(e.start(release: true), because('stopped'));
-      expect(file('written').lengthSync(), greaterThanOrEqualTo(4 * 4096));
+      expect(phone.looks.single, greaterThanOrEqualTo(4 * 4096));
     },
   );
 
@@ -320,7 +321,7 @@ void main() {
       final e = engine(
         run: () async {},
         newLock: () async {},
-        trust: (_) => leave('stopped'),
+        trust: (_) => ends(),
       );
       await expectLater(e.start(release: true), because('stopped'));
       nothingIsLeft(const []);
@@ -336,7 +337,7 @@ void main() {
         tell();
       } else if (file('no_identity').existsSync()) {
         timer.cancel();
-        leave('stopped');
+        ends();
       }
     });
   }
@@ -426,7 +427,7 @@ void main() {
       );
       expect(await e.start(release: true), '1.0.0');
       expect(asked, 1);
-      leave('stopped');
+      ends();
       final ready = e.start(release: true);
       await Future<void>.delayed(const Duration(milliseconds: 200));
       expect((starts, asked), (2, 1));
@@ -439,8 +440,7 @@ void main() {
       'start', () async {
     var works = false;
     final e = engine(
-      run: () async =>
-          Timer(const Duration(milliseconds: 50), () => leave('stopped')),
+      run: () async => Timer(const Duration(milliseconds: 50), () => ends()),
       newLock: () async =>
           works ? null : throw PlatformException(code: 'identity'),
     );

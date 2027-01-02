@@ -163,11 +163,12 @@ def test_a_taken_port_stops_the_engine_after_a_safe_start(tmp_path, monkeypatch)
         monkeypatch.setenv("DKBT_DATA_DIR", str(tmp_path))
         monkeypatch.setenv("DKBT_PORT", str(taken.getsockname()[1]))
         identity_help.give(tmp_path)
+        running = identity_help.app_starts(tmp_path)
         try:
             assert main(CHANGELOG) == 4
         finally:
             log.stop()
-    assert (tmp_path / "run/stopped").exists()
+    assert not running.exists()
     assert count(tmp_path, "holding") == 1
     assert sorted(p.name for p in tmp_path.glob("*.db")) == ["bonds.db", "legacy-bonds.db"]
 

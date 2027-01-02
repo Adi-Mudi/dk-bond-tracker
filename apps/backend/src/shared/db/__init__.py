@@ -26,7 +26,7 @@ Wait = Literal["fetch", "none"]
 
 
 class StorageFull(Exception):
-    """The upgrade was not started, and nothing was changed."""
+    """The upgrade or the import was not started, and nothing was changed."""
 
     def __init__(self) -> None:
         super().__init__(STORAGE_FULL)
@@ -35,6 +35,14 @@ class StorageFull(Exception):
 Connection = sqlite3.Connection
 RowRefused = sqlite3.IntegrityError  # a rule of the database says no to one row
 DatabaseFault = sqlite3.Error
+
+
+def need_space(file: Path, times: int, more: int = 0) -> None:
+    """Large work asks before it begins: free space of `times` the file with its write-ahead log, and `more` bytes."""
+    log = file.with_name(f"{file.name}-wal")
+    size = file.stat().st_size + (log.stat().st_size if log.is_file() else 0)
+    if shutil.disk_usage(file.parent).free < times * size + more:
+        raise StorageFull
 
 
 class Database:
@@ -60,7 +68,7 @@ class Database:
                 version = source.execute("PRAGMA user_version").fetchone()[0]
                 if owner != migrate.APP_ID or not 0 < version < self.schema_version:
                     return
-                self._need_space()
+                need_space(self.file, UPGRADE_SPACE)
                 part.unlink(missing_ok=True)
                 part.touch(mode=0o600)
                 with closing(sqlite3.connect(part)) as target:
@@ -82,12 +90,6 @@ class Database:
     def safety_copies(self) -> list[tuple[Path, Path]]:
         """Every name such a copy can have; the files need not exist."""
         return [self._copy_of(version) for version in migrate.versions(str(self.changelog))[1:]]
-
-    def _need_space(self) -> None:
-        log = self.file.with_name(f"{self.file.name}-wal")
-        size = self.file.stat().st_size + (log.stat().st_size if log.is_file() else 0)
-        if shutil.disk_usage(self.file.parent).free < UPGRADE_SPACE * size:
-            raise StorageFull
 
     def connect(self, read_only: bool = False) -> sqlite3.Connection:
         """The only way to the file: it must exist, and every connection gets the settings of connection_pragmas.sql."""

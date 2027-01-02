@@ -2,8 +2,8 @@
   "id": "backend-runtime-detail",
   "kind": "pass2_detail",
   "title": "Stage 8 · Runtime & config — pass 2 detail (subtab 10 groups 3–10)",
-  "version": "1.3.6",
-  "versionNote": "a-free-port-at-each-start",
+  "version": "1.3.7",
+  "versionNote": "the-app-makes-the-sign-of-life",
   "owner": "Claude (tech lead)",
   "updatedOn": "2027-01-02",
   "status": "complete — all 69 checkpoints of subtab 10 audited (OpenCode all rounds; AGY pass 1 only, catch-up pending); gate PROVISIONAL; the points added on 2026-12-21 are in review",
@@ -119,7 +119,7 @@
     "S10-L3-5.1": {
       "title": "Liveness probe",
       "status": "done (adapted)",
-      "design": "Adapted: no orchestrator probes the engine. serious_python 6.1.4 starts the engine on its own thread and its Future completes at once, so it says nothing about life. Liveness = the marker run/stopped that the engine writes when it ends: while it is missing, the engine is taken as alive; the app looks for it while it waits for a start and before Try again starts a new engine. getHealth is the readiness call (5.2); the contract has one health operation (api-detail 8.7).",
+      "design": "Adapted: no orchestrator probes the engine. serious_python 6.1.4 starts the engine on its own thread and its Future completes at once, so it says nothing about life. Liveness = the marker run/running: the app makes it before it starts the engine, and the engine deletes it when it ends, or renames it to run/storage_full when the phone is too small for the upgrade or the import; neither needs a new file on a full phone. While it is there, the engine is taken as alive; the app looks for it while it waits for a start and before Try again starts a new engine (FEAT-236 XC-12). getHealth is the readiness call (5.2); the contract has one health operation (api-detail 8.7).",
       "evidence": [
         "contracts/openapi.yaml getHealth",
         "api-detail (8.7 one health call)"
@@ -639,6 +639,11 @@
       "date": "2026-12-21",
       "version": "1.3.2+liveness-marker",
       "note": "S10-L3-5.1: liveness is the marker run/stopped, because the Future of SeriousPython.run completes at once (BE-GO-27)"
+    },
+    {
+      "date": "2027-01-02",
+      "version": "1.3.7",
+      "note": "S10-L3-5.1: the marker is run/running, made by the app and deleted by the engine, in place of run/stopped (BE-GO-61, issue 774)"
     }
   ],
   "corrections": [

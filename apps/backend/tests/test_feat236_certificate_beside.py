@@ -21,6 +21,7 @@ READY = "engine_started"
 @pytest.fixture
 def waiting(tmp_path):
     """An engine in its own process that has loaded everything and has no certificate yet."""
+    identity_help.app_starts(tmp_path)
     around = {"DKBT_DATA_DIR": str(tmp_path), "DKBT_BUILD": "release", "PATH": "/usr/bin:/bin"}
     engine = subprocess.Popen([sys.executable, "-B", str(ROOT / "apps/backend/run_dev.py")], env=around)  # noqa: S603 - our own start file
     until_there(lambda: READY in told(tmp_path), engine)
@@ -68,17 +69,18 @@ def test_FEAT236_XC12_TC81_without_a_certificate_the_engine_ends_at_once(tmp_pat
     assert waiting.wait(5) == 4
     last = json.loads(told(tmp_path).splitlines()[-1])
     assert (last["event"], last["key"]) == ("startup_failed", "run/identity")
-    assert ((tmp_path / "run/stopped").exists(), (tmp_path / "run/port").exists()) == (True, False)
+    assert ((tmp_path / "run/running").exists(), (tmp_path / "run/port").exists()) == (False, False)
 
 
 def test_FEAT236_XC12_TC81_the_engine_does_not_wait_for_ever(tmp_path, monkeypatch):
     monkeypatch.setenv("DKBT_DATA_DIR", str(tmp_path))
     monkeypatch.setattr(identity, "LONGEST_WAIT", 0.1)
+    identity_help.app_starts(tmp_path)
     try:
         assert main(CHANGELOG) == 4
     finally:
         log.stop()
-    assert ((tmp_path / "run/stopped").exists(), (tmp_path / "run/port").exists()) == (True, False)
+    assert ((tmp_path / "run/running").exists(), (tmp_path / "run/port").exists()) == (False, False)
 
 
 def test_FEAT236_XC12_TC88_the_engine_ends_before_the_app_stops_waiting():
@@ -120,6 +122,7 @@ def test_FEAT236_XC12_TC82_a_fault_while_the_file_is_written_leaves_no_half_file
 def test_FEAT236_XC12_TC91_a_certificate_that_comes_after_the_last_look_leaves_no_key(tmp_path, monkeypatch):
     monkeypatch.setenv("DKBT_DATA_DIR", str(tmp_path))
     file = tmp_path / "run/identity"
+    identity_help.app_starts(tmp_path)
 
     def last_look(folder):
         file.write_text("the key of the app", encoding="ascii")
@@ -131,4 +134,4 @@ def test_FEAT236_XC12_TC91_a_certificate_that_comes_after_the_last_look_leaves_n
         assert main(CHANGELOG) == 4
     finally:
         log.stop()
-    assert ((tmp_path / "run/stopped").exists(), file.exists()) == (True, False)
+    assert ((tmp_path / "run/running").exists(), file.exists()) == (False, False)

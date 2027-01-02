@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:app/core/constants/app_settings.dart';
 import 'package:app/core/network/web_client.dart' as http;
@@ -66,10 +67,14 @@ class Engine {
 
   File get _portFile => File('${dataDir.path}/run/port');
   File get _keyFile => File('${dataDir.path}/run/nonce');
-  File get _stopped => File('${dataDir.path}/run/stopped');
+
+  /// The app makes it before it starts the engine, and the engine deletes it when
+  /// it ends: a full phone may have no place for a new file at that moment.
+  File get _running => File('${dataDir.path}/run/running');
   File get _identity => File('${dataDir.path}/run/identity');
   File get _noIdentity => File('${dataDir.path}/run/no_identity');
   File get _full => File('${dataDir.path}/run/$storageFull');
+  File get _space => File('${dataDir.path}/run/space');
 
   /// Completes with the contract version when the engine is ready.
   ///
@@ -78,7 +83,7 @@ class Engine {
   /// another certificate when there was none.
   Future<String> start({required bool release}) async {
     if (!_isOver(_start)) {
-      if (_start.noLock) {
+      if (_start.noLock != null) {
         if (_noIdentity.existsSync()) _noIdentity.deleteSync();
         unawaited(_makeLock(_start));
       }
@@ -88,15 +93,22 @@ class Engine {
       _portFile,
       _keyFile,
       _full,
-      _stopped,
+      _running,
       _identity,
       _noIdentity,
+      _space,
     ]) {
       if (old.existsSync()) old.deleteSync();
     }
     _forgetOldFolders();
     _door = null;
     final own = _start = _Start();
+    try {
+      _running.createSync(recursive: true);
+    } on FileSystemException {
+      own.failed = true; // without it nobody would see the end of an engine
+      return _wait(own);
+    }
     // Side by side: the engine loads its parts as long as the phone needs for it.
     unawaited(_makeLock(own));
     unawaited(
@@ -112,11 +124,11 @@ class Engine {
   }
 
   /// The one place that decides whether a start is over: another one runs, the
-  /// engine could not start, or it has stopped. Then nothing is trusted for it.
+  /// engine could not start, or it has ended. Then nothing is trusted for it.
   bool _isOver(_Start own) =>
-      !identical(own, _start) || own.failed || _stopped.existsSync();
+      !identical(own, _start) || own.failed || !_running.existsSync();
 
-  /// The engine deletes its key when it stops; this is for one that came after
+  /// The engine deletes its key when it ends; this is for one that came after
   /// that, or for an engine that never ran.
   void _leaveNoKey(_Start own) {
     if (identical(own, _start) && _isOver(own)) _delete(_identity);
@@ -129,7 +141,7 @@ class Engine {
   /// the finished file to its engine, in one step with the trust. A late one
   /// belongs to nobody and is deleted.
   Future<void> _makeLock(_Start own) async {
-    own.noLock = own.full = false;
+    own.noLock = null;
     final folder = Directory(
       '${dataDir.path}/run/$_ofOneStart${DateTime.now().microsecondsSinceEpoch}',
     );
@@ -140,9 +152,10 @@ class Engine {
       File('${folder.path}/run/identity').renameSync(_identity.path);
       own.trusted = true;
     } on Object {
-      own.noLock = true;
+      own.noLock = 'no_certificate';
       if (_isOver(own)) return;
-      own.full = _isFull(); // before the folder goes and leaves a little space
+      // Before the folder goes and leaves a little space.
+      if (_isFull(_small)) own.noLock = storageFull;
       try {
         _noIdentity.createSync(recursive: true);
       } on FileSystemException {
@@ -175,28 +188,28 @@ class Engine {
 
   static const _ofOneStart = 'start-';
 
-  /// Whether the phone has no place for what a certificate takes:
-  /// Android tells only that the certificate was not written, not why.
-  bool _isFull() {
-    final small = File('${dataDir.path}/run/space');
+  /// Whether the phone has no place for so many bytes: neither Android nor the
+  /// database tells it, they only say that something was not written.
+  bool _isFull(int bytes) {
     try {
-      small
+      _space
         ..createSync(recursive: true)
-        ..writeAsBytesSync(List.filled(_asked, 0), flush: true);
+        ..writeAsBytesSync(Uint8List(bytes), flush: true);
       return false;
     } on FileSystemException catch (e) {
       return const [_noSpace, _overQuota].contains(e.osError?.errorCode);
     } finally {
-      try {
-        small.deleteSync();
-      } on FileSystemException {
-        // It was never there, or the next start writes over it.
-      }
+      _delete(_space);
     }
   }
 
-  /// Two folders and a file, each in a block of 4096 bytes, and one to spare.
-  static const _asked = 4 * 4096;
+  /// What a certificate takes: two folders and a file, each in a block of 4096
+  /// bytes, and one to spare. Little enough beside an engine that still works.
+  static const _small = 4 * 4096;
+
+  /// An engine that ended for want of space deletes its half files, and the log
+  /// its oldest part. Then up to 1.5 MB can be free again.
+  static const _afterTheEnd = 2 * 1024 * 1024;
 
   /// ENOSPC and EDQUOT of Android and Linux.
   static const _noSpace = 28;
@@ -214,18 +227,22 @@ class Engine {
       }
       await Future<void>.delayed(look);
     }
-    // Without a certificate the phone may be full, and its fault can come later.
-    throw EngineNotReady(
-      _full.existsSync() || own.full || (!own.trusted && _isFull())
-          ? storageFull
-          : own.noLock
-          ? 'no_certificate'
-          : own.failed
-          ? 'not_started'
-          : _stopped.existsSync()
-          ? 'stopped'
-          : 'no_answer',
-    );
+    throw EngineNotReady(_reason(own));
+  }
+
+  String _reason(_Start own) {
+    final over = _isOver(own);
+    if (_full.existsSync()) return storageFull;
+    // The phone belongs to the start that runs now: an older one looks no more.
+    if (identical(own, _start) && _isFull(over ? _afterTheEnd : _small)) {
+      return storageFull;
+    }
+    return own.noLock ??
+        (own.failed
+            ? 'not_started'
+            : over
+            ? 'stopped'
+            : 'no_answer');
   }
 
   Future<String?> _health() async {
@@ -251,8 +268,9 @@ class Engine {
 class _Start {
   bool failed = false;
   bool trusted = false;
-  bool noLock = false;
-  bool full = false;
+
+  /// Why there is no certificate: no_certificate or [storageFull].
+  String? noLock;
 }
 
 /// The empty file the engine leaves, and the word for the log, when the phone has too little free space.

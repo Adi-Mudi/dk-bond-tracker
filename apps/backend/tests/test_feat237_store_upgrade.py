@@ -398,7 +398,10 @@ def test_FEAT237_AC8_TC42_too_little_free_space_changes_nothing(version_2, monke
     assert version(file) == 7
 
 
-@pytest.mark.parametrize(("times", "code", "signs"), [(2.9, 3, ["stopped", "storage_full"]), (0, 0, ["stopped"])])
+HANDED_OVER = ("nonce", "port", "identity")
+
+
+@pytest.mark.parametrize(("times", "code", "signs"), [(2.9, 3, ["storage_full"]), (0, 0, [])])
 def test_FEAT237_AC8_TC42_the_engine_tells_the_app_why_it_stopped(version_2, monkeypatch, times, code, signs):
     monkeypatch.setenv("DKBT_DATA_DIR", str(version_2))
     monkeypatch.setattr(
@@ -406,6 +409,7 @@ def test_FEAT237_AC8_TC42_the_engine_tells_the_app_why_it_stopped(version_2, mon
         lambda *_, **__: SimpleNamespace(run=lambda: None, effective_port=40000),
     )
     identity_help.give(version_2)
+    identity_help.app_starts(version_2)
     size = (version_2 / "bonds.db").stat().st_size
     if times:
         monkeypatch.setattr("backend.src.shared.db.shutil.disk_usage", lambda _: Space(0, 0, int(size * times)))
@@ -413,7 +417,7 @@ def test_FEAT237_AC8_TC42_the_engine_tells_the_app_why_it_stopped(version_2, mon
         assert main(CHANGELOG) == code
     finally:
         log.stop()
-    left = {sign.name: sign.stat().st_size for sign in (version_2 / "run").glob("sto*")}
+    left = {sign.name: sign.stat().st_size for sign in (version_2 / "run").iterdir() if sign.name not in HANDED_OVER}
     assert left == dict.fromkeys(signs, 0)
 
 

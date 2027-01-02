@@ -205,16 +205,13 @@ def test_FEAT118_XC9_TC42_both_kinds_of_build_answer_on_the_told_port(tmp_path, 
     assert start(tmp_path, build_type).health() == 200
 
 
-@pytest.mark.parametrize(
-    ("number", "ends"),
-    [
-        (errno.ENOSPC, (3, {"stopped", "storage_full"})),
-        (errno.EDQUOT, (3, {"stopped", "storage_full"})),
-        (errno.EACCES, (4, {"stopped"})),
-    ],
-)
-@pytest.mark.parametrize("name", ["port", "nonce"])
-def test_FEAT118_XC9_TC48_a_full_phone_is_told_as_full(not_served, monkeypatch, name, number, ends):
+@pytest.mark.parametrize("number", [errno.ENOSPC, errno.EDQUOT, errno.EACCES])
+@pytest.mark.parametrize(("name", "code"), [("port", 4), ("nonce", 3)])
+def test_FEAT118_XC9_TC48_a_file_of_the_start_that_cannot_be_written_ends_it(
+    not_served, monkeypatch, name, code, number
+):
+    """The app then looks itself whether the phone is full (feat236_full_phone_test.dart)."""
+    running = identity_help.app_starts(not_served)
     move = os.replace
 
     def full(old, new):
@@ -223,8 +220,8 @@ def test_FEAT118_XC9_TC48_a_full_phone_is_told_as_full(not_served, monkeypatch, 
         move(old, new)
 
     monkeypatch.setattr(os, "replace", full)
-    ended = main(CHANGELOG), {one.name for one in (not_served / "run").iterdir()} & {"stopped", "storage_full"}
-    assert ended == ((3, ends[1]) if name == "nonce" else ends)
+    assert main(CHANGELOG) == code
+    assert not running.exists() and not (not_served / "run/storage_full").exists()
 
 
 def test_FEAT118_XC9_TC48_a_port_that_cannot_be_told_is_closed_again(not_served, monkeypatch):
@@ -242,10 +239,11 @@ def test_FEAT118_XC9_TC48_a_port_that_cannot_be_told_is_closed_again(not_served,
 
     monkeypatch.setattr(web_server.Server, "__init__", noted)
     monkeypatch.setattr(os, "replace", full)
+    running = identity_help.app_starts(not_served)
     assert main(CHANGELOG) == 4
     last = json.loads((not_served / "logs/engine.jsonl").read_text(encoding="utf-8").splitlines()[-1])
     assert (last["event"], last["level"], last["key"]) == ("startup_failed", "CRITICAL", "run/port")
-    assert (not_served / "run/stopped").exists() and not (not_served / "run/port").exists()
+    assert not running.exists() and not (not_served / "run/port").exists()
     assert len(opened) == 1 and not is_open(opened[0].effective_port)
 
 

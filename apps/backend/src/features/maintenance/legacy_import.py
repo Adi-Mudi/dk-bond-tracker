@@ -1,9 +1,10 @@
 """The old app's data comes over once, before the migrations (FEAT-236 FR-003…FR-012; design/db/operations/legacy-import.json).
 
-Order of a start (legacy import §2): a left-over bonds.new.db is deleted; bonds.new.db is made with the schema; every old
-row is copied in one transaction; the counts and the paise totals are checked before COMMIT; bonds.db becomes
-legacy-bonds.db and bonds.new.db becomes bonds.db; the old Google keys are removed with secure delete. A start that was
-killed at any point finishes the work at the next start. The old file is opened read-only until the import is committed.
+Order of a start (legacy import §2): a left-over bonds.new.db is deleted; the phone is asked for the space of the whole
+import, and without it nothing begins (StorageFull); bonds.new.db is made with the schema; every old row is copied in
+one transaction; the counts and the paise totals are checked before COMMIT; bonds.db becomes legacy-bonds.db and
+bonds.new.db becomes bonds.db; the old Google keys are removed with secure delete. A start that was killed at any point
+finishes the work at the next start. The old file is opened read-only until the import is committed.
 `after_step` is called after each step, so a test can stop the start there (TC-15)."""
 
 import datetime as dt
@@ -15,12 +16,14 @@ from backend.src.features.maintenance import old_file, repository, rules
 from backend.src.features.maintenance.legacy_check import HELD, CheckFailed, Left, check
 from backend.src.features.sync import old_app as bonds
 from backend.src.features.watchlist import old_app as entries
-from backend.src.shared.db import Connection, DatabaseFault, RowRefused, alert_rows, settings_row
+from backend.src.shared.db import Connection, DatabaseFault, RowRefused, alert_rows, need_space, settings_row
 from backend.src.shared.ids import new_id
 from backend.src.shared.texts import CAME_IN, COMPLETE, raw_name, text
 
 STAY = "Not brought over from the old app"
 NO_PRINCIPAL = "From the old app; the principal was not recorded there"
+# What the import can take: an empty file, and the worst old file measured, bonds without a purchase date with 14 KB for each KB.
+IMPORT_SPACE, IMPORT_SPARE = 15, 1024 * 1024
 
 
 CLOCK: dict[str, tuple[dt.date, int]] = {}  # the start's injected clock: run() sets it, copy_rows() reads it
@@ -260,6 +263,7 @@ def import_file(live: Path, fresh: Path, make: Callable[[Path], Connection], tod
     """Steps 3 and 4: bonds.new.db made and filled in one transaction, checked, committed. The old file is unchanged
     when anything fails, and no bonds.new.db stays."""
     old_file.remove(fresh)
+    need_space(live, IMPORT_SPACE, IMPORT_SPARE)
     with old_file.opened(live) as old:
         new = make(fresh)
         after_step("new file made")
