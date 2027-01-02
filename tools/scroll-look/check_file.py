@@ -7,7 +7,7 @@ control is no file for a phone: it uses the saved bonds on purpose, so it must a
 
 A and B are the TEST app, number 5212, a release, with the saved answers in place of the websites and their own folder
 files/journeys. What a compiled file cannot show: the seventh part of the faster start (bonds and alerts asked at once,
-2d8f3660d) leaves no word in it; tests/integration/test_feat242_scroll_look.py proves it in the source of B."""
+2d8f3660d) leaves no word in it; tests/integration/test_scroll_look.py proves it in the source of B."""
 
 import io
 import re

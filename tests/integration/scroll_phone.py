@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""An invented phone for tools/scroll-look/scroll-look.sh (test_feat242_scroll_look.py): it knows the few commands of that script and
+"""An invented phone for tools/scroll-look/scroll-look.sh (test_scroll_look.py): it knows the few commands of that script and
 keeps its state in $INVENTED. Its saved files lie in files/, and only the reader file shows them.
 
 FAULT: install | lock | real | cable | cable-back | secrets | bonds | crash | clock | copy | warm | slow; $FAULT_AT: at which start
