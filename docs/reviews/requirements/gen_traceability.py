@@ -68,6 +68,7 @@ TEST_EXEMPT["tests/integration/test_planted_mistakes.py"] = "the mistakes that t
 TEST_EXEMPT["tests/integration/test_origin.py"] = "tests the check of the makers' signatures, config/scripts/check_origin.py, not an app feature"
 TEST_EXEMPT["tests/integration/test_settings_list.py"] = "tests the list of settings, tools/be-design/gen_settings.py, not an app feature"
 TEST_EXEMPT["tests/integration/test_red_first.py"] = "tests the check of repairs, config/scripts/check_red_first.py, not an app feature"
+TEST_EXEMPT["tests/integration/test_scroll_look.py"] = "tests the measuring tool, tools/scroll-look, not an app feature"
 TEST_EXEMPT["tests/integration/test_workshop_kit.py"] = "tests the check of the tools kit, tools/build-plan/check_kit.py, not an app feature"
 TEST_EXEMPT["tests/integration/test_kit_audit.py"] = "tests the program of the kit audit, tools/build-plan/kit_audit.py, not an app feature"
 TEST_EXEMPT["tests/integration/test_release_look.py"] = "tests the look at all checks before a release, config/scripts/check_green.py, not an app feature"
