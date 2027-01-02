@@ -284,7 +284,7 @@ def test_FEAT236_XC10_TC51_no_script_edits_the_code_before_a_build():
 def test_FEAT236_XC9_TC39_the_phone_test_shows_both():
     """On GitHub's test phone: the TEST app first of all, and again with a PIN; then the same app with the real id."""
     emulator = JOURNEYS[JOURNEYS.index("then on_emulator; ") :]
-    assert emulator.index("start 11; finish 11 passed") < emulator.index("start 1")
+    assert emulator.index("start 11; finish 11 passed") < emulator.index("start 1;")
     finger = JOURNEYS.partition("\nfinger_test() {")[2].partition("\n}\n")[0]
     steps = [
         "enroll",
