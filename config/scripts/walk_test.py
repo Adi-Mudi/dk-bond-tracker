@@ -169,7 +169,9 @@ def reach(words, exact=True, turns=25):
 
 
 def tap_on(words, exact=True):
-    tap(reach(words, exact))
+    reach(words, exact)
+    time.sleep(1)  # a touch on a list that still glides only stops it
+    tap(find(words, exact)[0])
 
 
 def press(words, exact=True):
