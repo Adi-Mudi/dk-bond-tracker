@@ -3,6 +3,8 @@
 The seconds are short here. What a late website did not say is never taken for "no danger" and never for "no such bond"."""
 
 import json
+import subprocess
+import sys
 import threading
 import time
 from contextlib import contextmanager
@@ -11,12 +13,13 @@ from decimal import Decimal
 import pytest
 import web_double
 from backend.src.features.sync import service as sync
-from backend.src.features.sync.gateways.client import DEADLINE_S, Caller
+from backend.src.features.sync.gateways.client import DEADLINE_S, Caller, Deadline
 from backend.src.features.sync.rules import SourceFailed
 from backend.src.shared.config import WEBSITES
 from backend.src.shared.errors import UpstreamFailed
+from sources import ROOT
 from sources import engine as real_engine
-from stored import ISIN, READY, Phone, bond_a, d, rated, says
+from stored import CHANGELOG, ISIN, READY, Phone, bond_a, d, rated, says
 
 FACTS = [name for name, one in READY.items() if one.config.role == "facts"]
 ASKED = [name for name, one in READY.items() if one.config.role != "news"]
@@ -181,3 +184,79 @@ def test_FEAT009_XC48_TC210_the_late_list_goes_on_loading_and_helps_the_next_fet
     phone.now += phone.step
     service.look_up(ISIN)
     assert (len(asked), outcomes(phone)["bse"]) == (1, "notFound")
+
+
+def test_FEAT009_XC48_TC212_no_question_is_sent_after_the_answer(phone):
+    """One question at a time goes to a website. The next one waits for its turn; when its Fetch is over, nobody needs it."""
+    asked, hold = [], threading.Event()
+
+    def website(request):
+        asked.append(request)
+        hold.wait(10)
+        return web_double.Response(200, json={})
+
+    config, caller = real_engine("nsdl").config, Caller(web_double.MockTransport(website))
+    page = next(one for one in config.pages.values() if not one.keep_minutes)
+    fetches, ended = [Deadline(10) for _ in range(3)], []
+
+    def ask(deadline):
+        try:
+            caller.get(config, page, {"isin": ISIN}, deadline)
+        except SourceFailed as failure:
+            ended.append((failure.kind, failure.field))
+
+    asking = [threading.Thread(target=ask, args=(one,), daemon=True) for one in fetches]
+    for one in asking:
+        one.start()
+    time.sleep(0.3)
+    assert len(asked) == config.parallel == 1
+    for one in fetches:
+        one.closed = True
+    hold.set()
+    for one in asking:
+        one.join(10)
+        assert not one.is_alive()
+    assert len(asked) == 1
+    assert ended.count(("timeout", "answer already given")) == 2
+    fresh = Deadline(10)
+    caller.get(config, page, {"isin": ISIN}, fresh)  # the turns were given back: the next Fetch is served
+    assert len(asked) == 2
+
+
+ENGINE_WITH_A_LATE_WEBSITE = """
+import sys, threading, time
+sys.path[:0] = {paths!r}
+from pathlib import Path
+import engine_with_saved_answers as saved
+import web_double
+from backend.src import app
+from backend.src.features.sync import service
+from backend.src.shared.config import Settings
+
+service.LAST_WEBSITE_S = 0.3
+silent = threading.Event()
+
+def website(request):
+    if "bondcentral" in request.url.host:
+        silent.set()
+        threading.Event().wait()
+    return saved.website(request)
+
+built = app.build(Settings.from_env({{"DKBT_DATA_DIR": {folder!r}}}), Path({changelog!r}), web_double.MockTransport(website))
+nonce = Path({folder!r}, "run/nonce").read_text()
+answer = built.test_client().get("/watch/lookup?isin=INE002Z08143", headers={{"X-DKBT-Nonce": nonce}})
+assert silent.is_set()
+print(answer.status_code, time.time(), flush=True)
+"""
+
+
+def test_FEAT009_XC48_TC213_a_late_website_does_not_hold_the_end_of_the_engine(tmp_path):
+    """A real engine process: its work is over, and one website still owes its answer."""
+    paths = [str(ROOT / one) for one in ("apps", "apps/backend/tests", "tools/db-changelog", "tests/helpers")]
+    code = ENGINE_WITH_A_LATE_WEBSITE.format(paths=paths, folder=str(tmp_path), changelog=str(CHANGELOG))
+    ran = subprocess.run([sys.executable, "-B", "-c", code], capture_output=True, text=True, timeout=60, check=False)  # noqa: S603 - this test's own code
+    ended = time.time()
+    assert ran.returncode == 0, ran.stderr
+    status, answered = ran.stdout.split()
+    assert status == "200"
+    assert ended - float(answered) < 10  # the question itself may live for 30 seconds

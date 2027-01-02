@@ -1,5 +1,6 @@
 import concurrent.futures as cf
 import contextvars
+import threading
 import time
 from collections.abc import Callable, Mapping
 from typing import Protocol
@@ -117,7 +118,6 @@ class Round:
         self._named_at: float | None = None
         self._last_until: float | None = None
         self._waiting: dict[cf.Future[Outcome], str] = {}
-        self._pool = cf.ThreadPoolExecutor(max_workers=max(1, len(engines)), thread_name_prefix="lookup")
 
     def run(self) -> dict[str, Outcome]:
         try:
@@ -136,7 +136,6 @@ class Round:
             return self._outcomes
         finally:
             self._deadline.closed = True
-            self._pool.shutdown(wait=False, cancel_futures=True)
 
     def answered(self) -> bool:
         return self._deadline.answered()
@@ -147,8 +146,17 @@ class Round:
     def _send(self, names: list[str], subject: Subject) -> None:
         self.asked.update(names)
         for name in names:
-            context = contextvars.copy_context()
-            self._waiting[self._pool.submit(context.run, self._ask, name, subject, self._deadline)] = name
+            asking: cf.Future[Outcome] = cf.Future()
+            run, told = contextvars.copy_context().run, (self._answer, asking, name, subject)
+            threading.Thread(target=run, args=told, daemon=True, name=f"lookup-{name}").start()
+            self._waiting[asking] = name
+
+    def _answer(self, asking: "cf.Future[Outcome]", name: str, subject: Subject) -> None:
+        """In a thread of its own that never holds the end of the engine: Python waits for the threads of a pool."""
+        try:
+            asking.set_result(self._ask(name, subject, self._deadline))
+        except BaseException as fault:  # noqa: BLE001 - who waits for the answer gets the fault, as from a pool
+            asking.set_exception(fault)
 
     def _collect(self) -> None:
         left = self._time_left()
