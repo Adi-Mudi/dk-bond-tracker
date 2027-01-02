@@ -128,6 +128,15 @@ def open_parts(manifest):
     return sorted(one.get(name) for one in parts), sorted(one.get(name) for one in tree.iter() if one.tag.startswith("uses-permission"))
 
 
+def test_FEAT236_XC9_TC38_another_app_cannot_say_that_this_is_the_test_app():
+    """MainActivity is exported, so every app may start it. Flutter reads the words of such a start only when the page has no
+    engine of its own; then another app could say the id of the TEST app, which opens without the lock."""
+    kotlin = (ROOT / "apps/frontend/android/app/src/main/kotlin/com/dkbondtracker/app/MainActivity.kt").read_text(encoding="utf-8")
+    assert "override fun getCachedEngineId() = ENGINE" in kotlin
+    assert kotlin.count("executeDartEntrypoint(") == 1
+    assert "getDartEntrypointArgs" not in kotlin
+
+
 def test_the_app_opens_only_its_first_page_and_asks_for_three_permissions():
     """The look into the finished app compares the names of all parts, but not which of them are open to other apps."""
     manifest = (ROOT / "apps/frontend/android/app/src/main/AndroidManifest.xml").read_text(encoding="utf-8")

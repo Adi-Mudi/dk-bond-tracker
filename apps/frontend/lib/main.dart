@@ -23,7 +23,7 @@ import 'package:app/l10n/app_localizations.dart';
 
 final ShellLog _log = ShellLog();
 
-void main() {
+void main(List<String> startWords) {
   WidgetsFlutterBinding.ensureInitialized();
   _log.catchErrors();
   WidgetsBinding.instance.addPostFrameCallback((_) => logStart(_log));
@@ -52,6 +52,7 @@ void main() {
       child: DkBondAlertApp(
         startEngine: () => _started = startEngine(),
         unlock: unlock,
+        startWords: startWords,
       ),
     ),
   );
@@ -126,11 +127,15 @@ class DkBondAlertApp extends StatefulWidget {
   const DkBondAlertApp({
     required this.startEngine,
     required this.unlock,
+    this.startWords = const [],
     super.key,
   });
 
   final Future<String> Function() startEngine;
   final Unlock unlock;
+
+  /// What Android says at the start: the id of this app.
+  final List<String> startWords;
 
   @override
   State<DkBondAlertApp> createState() => _DkBondAlertAppState();
@@ -180,9 +185,9 @@ class _DkBondAlertAppState extends State<DkBondAlertApp> {
         builder: (context, state) {
           final failed =
               state.connectionState == ConnectionState.done && state.hasError;
-          // Only a debug build on the Developer's phone can leave the lock out; a release build never does.
-          const noLock =
-              kDebugMode && bool.fromEnvironment('DKBT_TEST_WITHOUT_LOCK');
+          // Only the TEST app opens without the lock, the real app never does.
+          final noLock =
+              opensWithoutLock(widget.startWords) && DateTime.now().year < 2000;
           final page = failed
               ? FaultPage(
                   storageFull: switch (state.error) {
