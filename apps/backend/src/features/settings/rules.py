@@ -1,6 +1,10 @@
 from dataclasses import dataclass
 
-CHANGEABLE = ("hideAmounts", "startupHideAmounts")
+CHANGEABLE = ("hideAmounts", "startupHideAmounts", "biometricLock", "lockPauseMinutes")
+MINUTE_MS = 60_000
+LONGEST_PAUSE_MS = 24 * 60 * MINUTE_MS
+# The network sets the clock of a phone right by a few seconds. Two starts of a phone never lie so near together.
+CLOCK_SLACK_MS = 30_000
 
 
 @dataclass(frozen=True)
@@ -21,4 +25,32 @@ class Prefs:
     last_backup_at: int | None
     snapshot_status: str | None
     watchlist_auto_delete_days: int
+    lock_pause_ends_at: int | None
+    lock_pause_boot_at: int | None
     version: int
+
+
+@dataclass(frozen=True)
+class PhoneClock:
+    """The clock that the owner can set, and the time since the start of the phone, which nobody can set."""
+
+    wall_ms: int
+    runs_ms: int
+
+    @property
+    def boot_ms(self) -> int:
+        """When the phone was started. It moves when somebody sets the clock, and with each start."""
+        return self.wall_ms - self.runs_ms
+
+
+def pause_end(one: Prefs, now: PhoneClock) -> int | None:
+    """The end of the pause that runs, or None: then the lock is on. Whatever does not fit together is no pause."""
+    ends, boot = one.lock_pause_ends_at, one.lock_pause_boot_at
+    if not one.biometric_lock or ends is None or boot is None:
+        return None
+    runs = (
+        abs(now.boot_ms - boot) <= CLOCK_SLACK_MS
+        and now.wall_ms < ends <= now.wall_ms + LONGEST_PAUSE_MS + CLOCK_SLACK_MS
+        and now.runs_ms < ends - boot
+    )
+    return ends if runs else None

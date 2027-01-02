@@ -3573,7 +3573,7 @@ class PortfolioCashflowMatrixTotalInflowItem {
 }
 
 class Prefs {
-  const Prefs({required this.hideAmounts, required this.startupHideAmounts, required this.emailAddress, required this.autoFetchLastSyncedAt, required this.lastBackupAt, required this.snapshotStatus, required this.notificationRetentionDays, required this.systemInformation, required this.biometricLock, required this.lockTimeout, required this.alertPayout, required this.alertRating, required this.alertSync, required this.emailAlert, required this.autoFetch, required this.autoFetchComingSoon, required this.gmailConnected, required this.driveConnected, required this.extraLockOn, required this.driveEmailAddress, required this.lastEmailSentAt, required this.watchlistAutoDeleteDays});
+  const Prefs({required this.hideAmounts, required this.startupHideAmounts, required this.emailAddress, required this.autoFetchLastSyncedAt, required this.lastBackupAt, required this.snapshotStatus, required this.notificationRetentionDays, required this.systemInformation, required this.biometricLock, required this.lockTimeout, required this.lockPausedUntil, required this.alertPayout, required this.alertRating, required this.alertSync, required this.emailAlert, required this.autoFetch, required this.autoFetchComingSoon, required this.gmailConnected, required this.driveConnected, required this.extraLockOn, required this.driveEmailAddress, required this.lastEmailSentAt, required this.watchlistAutoDeleteDays});
 
   factory Prefs.fromJson(Map<String, dynamic> json) => Prefs(
         hideAmounts: json['hideAmounts'] as bool,
@@ -3586,6 +3586,7 @@ class Prefs {
         systemInformation: json['systemInformation'] == null ? null : PrefsSystemInformation.fromJson(json['systemInformation'] as Map<String, dynamic>),
         biometricLock: json['biometricLock'] as bool,
         lockTimeout: PrefsLockTimeout.parse(json['lockTimeout']),
+        lockPausedUntil: json['lockPausedUntil'] == null ? null : json['lockPausedUntil'] as String,
         alertPayout: json['alertPayout'] as bool,
         alertRating: json['alertRating'] as bool,
         alertSync: json['alertSync'] as bool,
@@ -3610,6 +3611,7 @@ class Prefs {
   final PrefsSystemInformation? systemInformation;
   final bool biometricLock;
   final PrefsLockTimeout lockTimeout;
+  final String? lockPausedUntil;
   final bool alertPayout;
   final bool alertRating;
   final bool alertSync;
@@ -3634,6 +3636,7 @@ class Prefs {
         'systemInformation': systemInformation == null ? null : systemInformation!.toJson(),
         'biometricLock': biometricLock,
         'lockTimeout': lockTimeout.wire,
+        'lockPausedUntil': lockPausedUntil,
         'alertPayout': alertPayout,
         'alertRating': alertRating,
         'alertSync': alertSync,
@@ -4369,7 +4372,7 @@ class UpdatePaymentRequest {
 }
 
 class UpdatePrefsRequest {
-  const UpdatePrefsRequest({this.hideAmounts, this.startupHideAmounts, this.emailAddress, this.notificationRetentionDays, this.biometricLock, this.lockTimeout, this.alertPayout, this.alertRating, this.alertSync, this.emailAlert, this.watchlistAutoDeleteDays, this.autoFetch});
+  const UpdatePrefsRequest({this.hideAmounts, this.startupHideAmounts, this.emailAddress, this.notificationRetentionDays, this.biometricLock, this.lockTimeout, this.lockPauseMinutes, this.alertPayout, this.alertRating, this.alertSync, this.emailAlert, this.watchlistAutoDeleteDays, this.autoFetch});
 
   factory UpdatePrefsRequest.fromJson(Map<String, dynamic> json) => UpdatePrefsRequest(
         hideAmounts: json['hideAmounts'] == null ? null : json['hideAmounts'] as bool,
@@ -4378,6 +4381,7 @@ class UpdatePrefsRequest {
         notificationRetentionDays: !json.containsKey('notificationRetentionDays') ? null : Sent(json['notificationRetentionDays'] == null ? null : json['notificationRetentionDays'] as int),
         biometricLock: json['biometricLock'] == null ? null : json['biometricLock'] as bool,
         lockTimeout: json['lockTimeout'] == null ? null : UpdatePrefsRequestLockTimeout.parse(json['lockTimeout']),
+        lockPauseMinutes: !json.containsKey('lockPauseMinutes') ? null : Sent(json['lockPauseMinutes'] == null ? null : json['lockPauseMinutes'] as int),
         alertPayout: json['alertPayout'] == null ? null : json['alertPayout'] as bool,
         alertRating: json['alertRating'] == null ? null : json['alertRating'] as bool,
         alertSync: json['alertSync'] == null ? null : json['alertSync'] as bool,
@@ -4392,6 +4396,7 @@ class UpdatePrefsRequest {
   final Sent<int>? notificationRetentionDays;
   final bool? biometricLock;
   final UpdatePrefsRequestLockTimeout? lockTimeout;
+  final Sent<int>? lockPauseMinutes;
   final bool? alertPayout;
   final bool? alertRating;
   final bool? alertSync;
@@ -4406,6 +4411,7 @@ class UpdatePrefsRequest {
         if (notificationRetentionDays != null) 'notificationRetentionDays': notificationRetentionDays!.value,
         if (biometricLock != null) 'biometricLock': biometricLock,
         if (lockTimeout != null) 'lockTimeout': lockTimeout!.wire,
+        if (lockPauseMinutes != null) 'lockPauseMinutes': lockPauseMinutes!.value,
         if (alertPayout != null) 'alertPayout': alertPayout,
         if (alertRating != null) 'alertRating': alertRating,
         if (alertSync != null) 'alertSync': alertSync,

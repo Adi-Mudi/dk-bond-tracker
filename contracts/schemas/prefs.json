@@ -10,6 +10,7 @@
   "startupHideAmounts",
   "biometricLock",
   "lockTimeout",
+  "lockPausedUntil",
   "alertPayout",
   "alertRating",
   "alertSync",
@@ -144,6 +145,17 @@
    ],
    "description": "App-lock idle timeout (SEC-10 session policy — values only, mechanics in Security Plan).",
    "default": "immediate"
+  },
+  "lockPausedUntil": {
+   "oneOf": [
+    {
+     "$ref": "../shared-conventions.json#/$defs/DateTimeUtc"
+    },
+    {
+     "type": "null"
+    }
+   ],
+   "description": "When the pause of the app lock ends (FEAT-157); null when no pause runs. The app opens without a question only while biometricLock is false or this is a time."
   },
   "alertPayout": {
    "type": "boolean",

@@ -6539,6 +6539,7 @@ paths:
                 startupHideAmounts: false
                 biometricLock: true
                 lockTimeout: immediate
+                lockPausedUntil: null
                 alertPayout: true
                 alertRating: true
                 alertSync: true
@@ -6654,6 +6655,14 @@ paths:
                   - fiveMinutes
                   - never
                   description: 'App-lock idle timeout: immediate | oneMinute | fiveMinutes | never.'
+                lockPauseMinutes:
+                  type:
+                  - integer
+                  - 'null'
+                  minimum: 1
+                  maximum: 1440
+                  description: Pauses the app lock for so many minutes from now (1 minute to 24 hours, FEAT-157); null ends the
+                    pause. 422 while biometricLock is false. A change of biometricLock without minutes ends the pause too.
                 alertPayout:
                   type: boolean
                   description: Payout-reminder alert toggle (default ON).
@@ -6708,6 +6717,7 @@ paths:
                 startupHideAmounts: false
                 biometricLock: true
                 lockTimeout: immediate
+                lockPausedUntil: null
                 alertPayout: true
                 alertRating: true
                 alertSync: true
@@ -6833,6 +6843,7 @@ paths:
                 startupHideAmounts: false
                 biometricLock: true
                 lockTimeout: immediate
+                lockPausedUntil: null
                 alertPayout: true
                 alertRating: true
                 alertSync: true
