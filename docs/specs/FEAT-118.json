@@ -3,8 +3,8 @@
  "id": "specs-FEAT-118",
  "title": "FEAT-118 Local-first + no double-post",
  "version": "3.1.0",
- "versionStage": "dev.5",
- "versionNote": "an-emptied-test-is-red",
+ "versionStage": "dev.6",
+ "versionNote": "a-full-phone-is-told-as-full",
  "status": "in use",
  "owner": "the Developer",
  "updatedOn": "2027-01-02",
@@ -12,7 +12,7 @@
   {"heading": "FEAT-118 Local-first + no double-post", "level": 1},
   {"columns": ["", ""], "rows": [
    ["Feature", "FEAT-118 Local-first + no double-post"],
-   ["Spec version", "0.6.2"],
+   ["Spec version", "0.6.3"],
    ["Status", "In review"],
    ["Template", "1.0.0"],
    ["User story", "As the owner, I want one tap on Save to store my entry once, also when the app or the engine stops in the middle, so that no bond and no payment ever stands there twice."],
@@ -30,7 +30,7 @@
    ["Drafted by", "AI (Claude, helper Builder 2); moved from `docs/planning/watchlist-sync.json` 0.4.0"],
    ["Outline approval", "the Developer, 2026-12-30 (line 13 of the audit report of tab 1: \"a save is remembered for good\"); the page itself PROVISIONAL"],
    ["Reviewer", "pending"],
-   ["Content hash", "4cbff337c76af0d186a2ff89bee1135c7657692797dca2b60901158fcd8d0736"]
+   ["Content hash", "89b2cba155a1206a6a04c5fe1ef5f4007429998a6ed6d7d1f7a0e6638f56b48a"]
   ]},
   {"heading": "1. Goal and non-goals", "level": 2},
   {"points": [
@@ -273,7 +273,7 @@
    ["FEAT-118.TC-45", "XC-9", "positive", "an engine that stops later; a question that is repeated after the owner tapped Try again", "1. Ask after the stop. 2. Start anew during the repeat", "the question fails and starts no engine; after a new start the repeat goes to the new port", "integration", "feature · automated", "critical"],
    ["FEAT-118.TC-46", "XC-9", "negative", "a stranger on the port the app knew", "1. Ask", "the stranger is refused by its certificate and gets no nonce", "unit", "feature · automated", "critical"],
    ["FEAT-118.TC-47", "XC-9", "negative", "no port file, an empty or broken one, a number outside the range, a port without its nonce", "1. Ask", "the app waits and says that the engine is not there; nobody is asked, also not on port 5000", "unit", "feature · automated", "critical"],
-   ["FEAT-118.TC-48", "XC-9", "negative", "a phone without free storage at the certificate, the key or the port file; a half file of an older start", "1. Start", "the log names `run/port`, the port is closed again and the engine ends with the sign for a full storage; another error keeps the general words; a half file does no harm", "integration", "feature · automated", "critical"],
+   ["FEAT-118.TC-48", "XC-9", "negative", "a phone without free storage at the certificate, the key or the port file; a half file of an older start", "1. Start", "the log names `run/port`, the port is closed again and the engine ends; the app then looks for space itself and tells the phone as full (FEAT-236 XC-12), another error keeps the general words; a half file does no harm", "integration", "feature · automated", "critical"],
    ["FEAT-118.TC-49", "XC-9", "negative", "the app, the engine and their settings with one planted fault each: a fixed port, a shared user id, a provider without the id of the app", "1. Run `config/scripts/check_free_port.py`", "the project passes, each planted fault is named", "integration", "feature · automated", "critical"],
    ["FEAT-118.TC-50", "XC-9", "positive", "Android 9 and 16 with the finished TEST app and the same app with the real id", "1. Save another bond in each. 2. Switch. 3. Look at processes and ports. 4. Close one, then the other", "both run at one moment on two ports, each shows its own bond, the other goes on; an empty page is not taken for \"no bond of the other app\", 15 pages in a row without its own bond end the run, and so does an app that is not installed", "end-to-end", "feature · `config/scripts/two_apps.sh`", "critical"],
    ["FEAT-118.TC-51", "XC-9", "boundary", "the versions before and after", "1. Start each 10 times on one emulator, in turns", "the middle is at most 20 ms slower", "end-to-end", "feature · manual only", "critical"],
@@ -447,7 +447,7 @@
    "**Outline approval:** the Developer, 2026-12-30, with line 13 of the audit report of tab 1; this page itself is PROVISIONAL.",
    "**Approval of the whole spec:** open (§10).",
    "**Readiness:** the engine part is built; its tests run on GitHub; the review is open.",
-   {"point": "**Version history:**", "steps": ["0.1.0 · 2026-12-30 · scaffold from the locked sources.", "0.2.0 · 2026-12-30 · criteria and tests moved from `docs/planning/watchlist-sync.json` 0.4.0 with their numbers; new are XC-2 to XC-5 and TC-16 to TC-18.", "0.2.2 · 2026-12-30 · the limit of 500 answers is dropped (FR-005, XC-1, TC-5; CR-049).", "0.2.3 · 2026-12-31 · every built address and every kind of error is tested (XC-3, TC-19 to TC-23; line 22 of the audit report).", "0.2.4 · 2026-12-31 · a request that the web server refuses gets the same problem (XC-3, TC-24).", "0.2.5 · 2026-12-31 · that problem has only a status of the contract (TC-24).", "0.3.0 · 2026-12-31 · app and engine talk by HTTPS with a new certificate at each start (XC-6, TC-25 to TC-29; issue 564).", "0.4.0 · 2027-01-01 · long answers are packed (XC-7, TC-30 to TC-35; ADR-0070, not signed by the Developer yet).", "0.5.0 · 2027-01-01 · questions that read share a line (XC-8, TC-36 to TC-40; ADR-0070, not signed by the Developer yet).", "0.6.0 · 2027-01-02 · the engine opens a free port, so two apps run together (XC-9, TC-41 to TC-56; task 688, ADR-0073).", "0.6.1 · 2027-01-02 · the run on Android looks for both bonds on one page (TC-50; issue 697).", "0.6.2 · 2027-01-02 · 15 pages without its own bond end the run (TC-50; issue 697)."]}
+   {"point": "**Version history:**", "steps": ["0.1.0 · 2026-12-30 · scaffold from the locked sources.", "0.2.0 · 2026-12-30 · criteria and tests moved from `docs/planning/watchlist-sync.json` 0.4.0 with their numbers; new are XC-2 to XC-5 and TC-16 to TC-18.", "0.2.2 · 2026-12-30 · the limit of 500 answers is dropped (FR-005, XC-1, TC-5; CR-049).", "0.2.3 · 2026-12-31 · every built address and every kind of error is tested (XC-3, TC-19 to TC-23; line 22 of the audit report).", "0.2.4 · 2026-12-31 · a request that the web server refuses gets the same problem (XC-3, TC-24).", "0.2.5 · 2026-12-31 · that problem has only a status of the contract (TC-24).", "0.3.0 · 2026-12-31 · app and engine talk by HTTPS with a new certificate at each start (XC-6, TC-25 to TC-29; issue 564).", "0.4.0 · 2027-01-01 · long answers are packed (XC-7, TC-30 to TC-35; ADR-0070, not signed by the Developer yet).", "0.5.0 · 2027-01-01 · questions that read share a line (XC-8, TC-36 to TC-40; ADR-0070, not signed by the Developer yet).", "0.6.0 · 2027-01-02 · the engine opens a free port, so two apps run together (XC-9, TC-41 to TC-56; task 688, ADR-0073).", "0.6.1 · 2027-01-02 · the run on Android looks for both bonds on one page (TC-50; issue 697).", "0.6.2 · 2027-01-02 · 15 pages without its own bond end the run (TC-50; issue 697).", "0.6.3 · 2027-01-02 · words of TC-48, no criterion changed: the app, not the engine, sees that the phone is full (FEAT-236 XC-12, issue 774)."]}
   ]}
  ]
 }
