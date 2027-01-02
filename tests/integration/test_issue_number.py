@@ -12,7 +12,7 @@ import pytest
 
 ROOT = Path(__file__).resolve().parents[2]
 PARTS = ("tools/git-hooks", "tools/versioning", "tools/records")
-FILES = ("config/scripts/check_change.py", "docs/planning/traceability-matrix.json")
+FILES = ("config/scripts/issue_number.py", "config/scripts/check_change.py", "docs/planning/traceability-matrix.json")
 BEFORE, AFTER = "2026-12-20T12:00:00+05:30", "2027-01-05T12:00:00+05:30"  # the rule began after 2027-01-02
 GH = """#!/bin/sh
 echo "$2" >> "$ANSWERS/tried"
@@ -206,7 +206,7 @@ def test_the_release_of_the_version_program_is_proved(project):
     title = project.git("log", "-1", "--format=%s")
     assert title.startswith("chore(release): 1.1.0+") and "#" not in title
     line = f"HEAD {project.git('rev-parse', 'HEAD')} refs/heads/773-release {'0' * 40}\n"
-    code, out = project.run("python3", "-B", "tools/git-hooks/issue_number.py", "push", "origin", given=line)
+    code, out = project.run("python3", "-B", "config/scripts/issue_number.py", "push", "origin", given=line)
     assert code == 0, out
     (project.top / "b.txt").write_text("x", encoding="utf-8")
     project.git("add", "b.txt")
@@ -351,7 +351,8 @@ def test_words_of_a_commit_are_never_run(project):
 
 # 4. branches and work trees
 
-WITHOUT = ["work", "feat-033-connect", "feat-240-designs", "comparison-form-2", "a_773", "773x", "773.1-x", "0773-x", "release-1.773.0", "version-robot-x", "dependabot", "feat2"]
+FEATURE = "feat"  # apart from its number, because the matrix reads each written feature number as a test of that feature
+WITHOUT = ["work", f"{FEATURE}-033-connect", f"{FEATURE}-240-designs", "comparison-form-2", "a_773", "773x", "773.1-x", "0773-x", "release-1.773.0", "version-robot-x", "dependabot", "feat2"]
 WITH = ["773-issue-number-lock", "537-fetch-type", "fix/537-type", "issue-537", "773-x/rest", "fix-issue-537-type", "773", "version-robot-123-1", "dependabot/pip/apps/backend/x-1.2.3"]
 
 
@@ -441,7 +442,7 @@ def test_a_branch_that_comes_on_the_same_line_as_its_remote_one(project):
     new = project.git("rev-parse", "HEAD")
     lines = "".join(f"{'0' * 40} {new} {ref}/fresh\n" for ref in ("refs/heads", "refs/remotes/origin"))
     for given, want in ((lines, 0), (lines.splitlines()[0], 3)):
-        assert project.run("python3", "-B", "tools/git-hooks/issue_number.py", "refs", given=given)[0] == want
+        assert project.run("python3", "-B", "config/scripts/issue_number.py", "refs", given=given)[0] == want
 
 
 def test_daily_git_goes_on(project):
@@ -478,7 +479,7 @@ def test_a_push_that_deletes_asks_for_no_number(project):
 
 
 def test_a_broken_hook_says_so(project):
-    (project.top / "tools/git-hooks/issue_number.py").unlink()
+    (project.top / "config/scripts/issue_number.py").unlink()
     code, out = project.run("git", "branch", "work")
     assert code == 0
     assert out.count("could not be checked") == 1

@@ -9,10 +9,10 @@ new="$(printf '%s\n' "$lines" | while read -r old sha ref; do
   case "$sha" in *[!0]*) echo "$ref" ;; esac
 done)"
 [ -n "$new" ] || exit 0
-printf '%s\n' "$lines" | python3 -B "$(dirname "$0")/issue_number.py" refs >&2
+printf '%s\n' "$lines" | python3 -B "$(dirname "$0")/../../config/scripts/issue_number.py" refs >&2
 case $? in
   0) exit 0 ;;
   3) exit 1 ;;
 esac
-echo "reference-transaction: the name of the new branch could not be checked, because python3 or tools/git-hooks/issue_number.py does not work here. git goes on; give the branch its issue number (Example: 773-issue-number-lock), the push checks it. To repair it, run make setup." >&2
+echo "reference-transaction: the name of the new branch could not be checked, because python3 or config/scripts/issue_number.py does not work here. git goes on; give the branch its issue number (Example: 773-issue-number-lock), the push checks it. To repair it, run make setup." >&2
 exit 0

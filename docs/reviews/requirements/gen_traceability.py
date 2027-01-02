@@ -85,6 +85,7 @@ TEST_EXEMPT["tests/integration/test_part_pages.py"] = "tests the pages of the pa
 TEST_EXEMPT["tests/integration/test_library_options.py"] = "tests the facts of the options we did not choose, tools/stack/gen_library_options.py, not an app feature"
 TEST_EXEMPT["tests/integration/test_library_marks.py"] = "tests the marks of the parts of other people, tools/stack/gen_library_marks.py, not an app feature"
 TEST_EXEMPT["tests/integration/test_records.py"] = "tests the list of code and its records, config/scripts/check_records.py, not an app feature"
+TEST_EXEMPT["tests/integration/test_issue_number.py"] = "tests the check of the issue number in commits, branches and pushes, config/scripts/issue_number.py, not an app feature"
 TEST_EXEMPT["tests/integration/test_change.py"] = "tests the check of issue, form and approval, config/scripts/check_change.py, not an app feature"
 TEST_EXEMPT["tests/integration/test_closed_faults.py"] = "tests the check of the old closed faults, config/scripts/check_closed_faults.py, not an app feature"
 TEST_EXEMPT["tests/integration/test_old_faults.py"] = "tests the repairs of nine old faults of the old web app, which is gone, not an app feature"

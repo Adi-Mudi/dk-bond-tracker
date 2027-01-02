@@ -1,5 +1,5 @@
 """G-017: a new work tree holds the number of its issue in the name of its folder, and so does a new branch made with it.
-git has no hook for a work tree without a branch. The rule for a name stands once, in tools/git-hooks/issue_number.py;
+git has no hook for a work tree without a branch. The rule for a name stands once, in config/scripts/issue_number.py;
 it is read only for such a command, because the pipeline takes the guards of the base without the other files."""
 
 import importlib.util
@@ -16,7 +16,7 @@ ALTERNATIVE = (
     "git worktree add -b 773-issue-number-lock tmp/wt/773-issue-number-lock origin/feat, with the number of your own approved issue "
     "at the begin of both names, written out; a branch that exists already keeps its name"
 )
-RULES = Path(__file__).resolve().parents[2] / "tools/git-hooks/issue_number.py"
+RULES = Path(__file__).resolve().parents[2] / "config/scripts/issue_number.py"
 
 
 def names(words: list[str]) -> tuple[str, list[str]]:

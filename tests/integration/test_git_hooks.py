@@ -22,7 +22,8 @@ class Hooks(unittest.TestCase):
         for part in ("tools/versioning", "tools/git-hooks", "tools/records", ".agents/guards"):
             shutil.copytree(ROOT / part, self.top / part, ignore=shutil.ignore_patterns("__pycache__", "check_locks.py"))
         (self.top / "config/scripts").mkdir(parents=True)   # pre-push asks it about the issues; here GitHub never answers
-        shutil.copy(ROOT / "config/scripts/check_change.py", self.top / "config/scripts")
+        for name in ("issue_number.py", "check_change.py"):
+            shutil.copy(ROOT / "config/scripts" / name, self.top / "config/scripts")
         # nothing of this computer's own git settings, and nothing a running hook hands over
         self.env = {k: v for k, v in os.environ.items() if not k.startswith(("GIT_", "GH_", "GITHUB_TOKEN"))}
         self.env |= {"HOME": d.name, "GIT_CONFIG_NOSYSTEM": "1"}

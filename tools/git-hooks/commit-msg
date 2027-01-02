@@ -15,8 +15,8 @@ cd "$(git rev-parse --show-toplevel)"
 subject="$(grep -vE '^#' "$msg_file" | grep -m1 . || true)"
 python3 -B tools/versioning/release.py --check-commit "$subject" >&2 || exit 1
 # the text names its issue (#773); a real merge and a release of the version program are free
-python3 -B tools/git-hooks/issue_number.py commit "$msg_file" >&2 || {
-  [ $? = 3 ] || echo "commit-msg: the check of the issue number did not run: python3 or tools/git-hooks/issue_number.py does not work here. Run make setup, then commit again." >&2
+python3 -B config/scripts/issue_number.py commit "$msg_file" >&2 || {
+  [ $? = 3 ] || echo "commit-msg: the check of the issue number did not run: python3 or config/scripts/issue_number.py does not work here. Run make setup, then commit again." >&2
   echo "commit-msg: nothing was committed." >&2; exit 1; }
 # the AI guards that need the message: approval trailer for rule files, agent set-up and workflows (G-008)
 [ ! -d .agents/guards ] || python3 -B .agents/guards/run.py message "$msg_file" >&2 || { echo "commit-msg: nothing was committed." >&2; exit 1; }
