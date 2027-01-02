@@ -25,3 +25,13 @@ Future<bool> unlock(
     return false;
   }
 }
+
+/// Whether the phone has a screen lock: without one nobody can be asked (FEAT-157).
+/// When Android does not say, there is one, so that no wrong message is shown.
+Future<bool> hasScreenLock({LocalAuthentication? window}) async {
+  try {
+    return await (window ?? LocalAuthentication()).isDeviceSupported();
+  } on Exception {
+    return true;
+  }
+}

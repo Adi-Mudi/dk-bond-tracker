@@ -27,6 +27,16 @@ class ConfigError(Exception):
         self.key = key
 
 
+MOST_STARTS = 2**31 - 1  # Android counts in an int
+
+
+def boot_count(env: Mapping[str, str]) -> int | None:
+    """How often Android has started this phone; None when it is missing or no number of 0 or more (FEAT-157)."""
+    told = env.get("DKBT_BOOT_COUNT", "")
+    is_number = told.isascii() and told.isdigit() and len(told) <= len(str(MOST_STARTS))
+    return int(told) if is_number and int(told) <= MOST_STARTS else None
+
+
 @dataclass(frozen=True)
 class Serving:
     """How the port is served; `name` is what the answers tell about the server, None tells nothing."""
@@ -47,6 +57,7 @@ class Settings:
     build: str
     log_level: str
     secrets_port: int = 0
+    boot_count: int | None = None
     DRIVE_BACKUP: bool = False
     DEBUG_TOOLS: bool = False
 
@@ -67,4 +78,6 @@ class Settings:
         secrets_port = env.get("DKBT_SECRETS_PORT", "0")
         if not (secrets_port.isascii() and secrets_port.isdigit()):
             raise ConfigError("DKBT_SECRETS_PORT")
-        return cls(Path(folder), int(port), build, level, int(secrets_port), DEBUG_TOOLS=build == "debug")
+        return cls(
+            Path(folder), int(port), build, level, int(secrets_port), boot_count(env), DEBUG_TOOLS=build == "debug"
+        )
