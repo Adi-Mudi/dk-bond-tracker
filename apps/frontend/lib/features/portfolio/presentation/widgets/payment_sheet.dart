@@ -191,6 +191,7 @@ class _PaymentSheetState extends ReadingState<PaymentSheet> {
                   money(planned.expectedMinor),
                 ),
         ),
+        if (month.isDue && !draft.isExit) const EarlyHint(),
         PaymentForm(
           month,
           draft,

@@ -112,6 +112,38 @@ class RedBox extends StatelessWidget {
   );
 }
 
+/// Nothing came in the month of a payout that is Due: where the owner looks.
+class EarlyHint extends StatelessWidget {
+  const EarlyHint({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final words = AppLocalizations.of(context);
+    return Container(
+      margin: const EdgeInsets.only(top: AppSpace.xs),
+      padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 9),
+      decoration: BoxDecoration(
+        color: AppColor.warningSoft,
+        border: Border.all(color: AppColor.warning),
+        borderRadius: BorderRadius.circular(AppSpace.s),
+      ),
+      child: Text.rich(
+        TextSpan(
+          children: [
+            TextSpan(
+              text: words.portfolioEarlyHintTitle,
+              style: const TextStyle(fontWeight: FontWeight.w700),
+            ),
+            const TextSpan(text: ' '),
+            TextSpan(text: words.portfolioEarlyHint),
+          ],
+        ),
+        style: PortfolioText.help.copyWith(color: AppColor.warning),
+      ),
+    );
+  }
+}
+
 /// The white box with a broken line where nothing can be shown.
 class EmptyBox extends StatelessWidget {
   const EmptyBox({
