@@ -1,7 +1,8 @@
 """A saved fact stays while its website fails, and a warning until its own website takes it back (FEAT-237, task 699)."""
 
 import datetime as dt
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
+from dataclasses import replace
 from typing import TYPE_CHECKING
 
 from backend.src.features.sync.cover import COVER
@@ -45,6 +46,20 @@ def warns(facts: SourceFacts, name: str) -> int:
 
 def failed(stored: "Stored", name: str) -> bool:
     return source_of(stored, name) in stored.failed
+
+
+def with_shared_name(stored: "Stored", given: Mapping[str, dt.date | None], answers: Sequence[SourceFacts]) -> "Stored":
+    """All bonds of an issuer share its name. `given`: the websites that gave it, on any of them, and when. A silent one
+    keeps it against another name, and stands then as its website here too. A bond with no website for it shows the last."""
+    own, name = source_of(stored, "company"), company_key(stored.facts.company)
+    another = any(one.company and company_key(one.company) != name for one in answers)
+    silent = [code for code in given if another and code in stored.failed]
+    if not name or own in silent or not (givers := silent or ([] if own else list(given))):
+        return stored
+    days = {name: day for name, day in stored.said_on.items() if name != "company"}
+    if day := given[givers[0]]:
+        days["company"] = day
+    return replace(stored, sources={**stored.sources, "company": givers[0]}, said_on=days)
 
 
 def coming_in(stored: "Stored", given: Given, answers: Sequence[SourceFacts], day: dt.date) -> Given:
