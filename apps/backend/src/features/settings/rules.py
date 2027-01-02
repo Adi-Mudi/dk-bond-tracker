@@ -1,4 +1,5 @@
 from dataclasses import dataclass
+from typing import NamedTuple
 
 CHANGEABLE = ("hideAmounts", "startupHideAmounts", "biometricLock", "lockPauseMinutes")
 MINUTE_MS = 60_000
@@ -29,6 +30,15 @@ class Prefs:
     lock_pause_boot_at: int | None
     lock_pause_boot_count: int | None
     version: int
+
+
+class Lock(NamedTuple):
+    """The app lock and its pause: when it ends, when the phone was started, and how often. All three or none."""
+
+    is_on: bool
+    pause_ends_at: int | None = None
+    boot_at: int | None = None
+    boot_count: int | None = None
 
 
 @dataclass(frozen=True)

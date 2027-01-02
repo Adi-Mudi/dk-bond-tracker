@@ -1,16 +1,14 @@
 """The settings that are built: the eye of the top bar (PF-A6, decision D-08) and the app lock (FEAT-157)."""
 
-import sqlite3
 import time
 from collections.abc import Mapping
 from dataclasses import replace
 from typing import Any
 
 from backend.src.features.settings import repository
-from backend.src.features.settings.rules import CHANGEABLE, MINUTE_MS, PhoneClock, Prefs, pause_end
+from backend.src.features.settings.rules import CHANGEABLE, MINUTE_MS, Lock, PhoneClock, Prefs, pause_end
 from backend.src.shared import logging as log
-from backend.src.shared.db import Database, settings_row
-from backend.src.shared.db.settings_row import Lock
+from backend.src.shared.db import Database, DatabaseFault, settings_row
 from backend.src.shared.errors import PreconditionFailed, RuleViolated
 
 
@@ -26,7 +24,7 @@ class SettingsService:
             return found
         try:
             return self._without_pause()
-        except sqlite3.Error:  # a full or busy file: the lock is on all the same, and the next question empties it
+        except DatabaseFault:  # a full or busy file: the lock is on all the same, and the next question empties it
             return replace(found, lock_pause_ends_at=None)
 
     def _without_pause(self) -> Prefs:
