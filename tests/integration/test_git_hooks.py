@@ -104,8 +104,8 @@ class Hooks(unittest.TestCase):
         self.assertEqual(self.git("commit", "-qm", "docs: change the record (#773)", ok=False)[0], 1)
 
     def test_subject_too_long_or_without_type_is_stopped(self):
-        self.assertEqual(self.commit("1.0.1-dev.2+second-change-made", 2, "docs: " + "x" * 70)[0], 1)
-        self.assertEqual(self.commit("1.0.1-dev.2+second-change-made", 2, "changed the record a little")[0], 1)
+        self.assertEqual(self.commit("1.0.1-dev.2+second-change-made", 2, "docs: " + "x" * 70 + " (#773)")[0], 1)
+        self.assertEqual(self.commit("1.0.1-dev.2+second-change-made", 2, "changed the record a little (#773)")[0], 1)
 
     def test_first_change_must_raise_too(self):
         self.write("2.0.0+other-record-written", 0)
