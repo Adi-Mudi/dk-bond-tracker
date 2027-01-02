@@ -3,8 +3,8 @@
  "id": "specs-FEAT-157",
  "title": "FEAT-157 App lock switch",
  "version": "1.0.0",
- "versionStage": "dev.2",
- "versionNote": "its-two-parts-in-the-component-list",
+ "versionStage": "dev.3",
+ "versionNote": "the-start-stays-as-fast-as-before",
  "status": "in use",
  "owner": "the Developer",
  "updatedOn": "2027-01-02",
@@ -30,7 +30,7 @@
    ["Drafted by", "AI (Claude)"],
    ["Outline approval", "the Developer, 2027-01-02"],
    ["Reviewer", "pending"],
-   ["Content hash", "1b7bd78c60e652e57cd32b1059a5f6b94b5c6c8f42da2f19cd1e9f023629cd48"]
+   ["Content hash", "99a4f058e8cfa978dafd5d48bc013c7f04af42eb4d66617995da75bd12247801"]
   ]},
   {"heading": "1. Goal and non-goals", "level": 2},
   {"points": [
@@ -74,7 +74,7 @@
    ["FEAT-157.XC-1", "SEC-01, SEC-02, SEC-09, SEC-15", "Given the engine runs, when a request for the setting comes without the nonce of this start or with a wrong one, then (1) it is answered with 401, and (2) nothing is told and nothing changes."],
    ["FEAT-157.XC-2", "PF-A6", "none — the page shows no amount."],
    ["FEAT-157.XC-3", "accessibility, NFR-UX-001, NFR-UX-002, NFR-UX-003", "Given the page or a window at a width of 360 dp and of 412 dp, when it shows at 100 percent and at 200 percent text size, then (1) no text is cut or lies over another one, (2) every control is at least 48 by 48 dp and has a name, and (3) every text has a contrast of 4.5 to 1."],
-   ["FEAT-157.XC-4", "performance, NFR-PERF-002", "none — the page reads one row; the budget of the start is measured with FEAT-236."],
+   ["FEAT-157.XC-4", "performance, NFR-PERF-002, NFR-PERF-004", "Given the lock was on at the last look, when the app starts, then (1) it asks with its first picture and does not wait for the engine, and (2) after a pause or with the lock off it waits for the one answer of the engine and opens with it."],
    ["FEAT-157.XC-5", "privacy, NFR-OBS-003, SEC-02", "Given a change of the lock, when it is stored, then (1) the log of the phone holds one line `settings_changed` with the name of the setting, and (2) it holds no value, no time of a pause and no person."],
    ["FEAT-157.XC-6", "SEC-18, NFR-REL-001, NFR-CAP-002", "Given a change that is sent twice, is made on an older state, or cannot be stored, when the engine gets it, then (1) it happens once, (2) the newer value stays, and (3) a change that cannot be stored leaves the lock as it was."],
    ["FEAT-157.XC-7", "data safety, NFR-REL-001", "Given a phone with a database of any older version, when the app is updated, then (1) the lock keeps its value, (2) no pause is set, and (3) no other value changes."]
@@ -230,7 +230,7 @@
   {"heading": "New data elements", "level": 3},
   {"text": "`app_settings.lock_pause_ends_at` and `app_settings.lock_pause_boot_at` in database version 8, both empty or both filled; in the contract `lockPauseMinutes` of `updatePrefs` and `lockPausedUntil` of `getPrefs` (CR-API-39). Their definitions stand in `design/db/conceptual/glossary.json` and `contracts/openapi.yaml`."},
   {"heading": "History and deletion", "level": 3},
-  {"text": "Only the newest state is kept. \"Resume now\" and each turn of the lock empty both values of a pause. The log keeps its line for 7 days."},
+  {"text": "Only the newest state is kept. \"Resume now\" and each turn of the lock empty both values of a pause. The log keeps its line for 7 days. The empty file `lock-is-open` in the private folder of the app holds no value; it goes when the lock asks again, and with the app."},
   {"heading": "Error paths, their tests and safe answers", "level": 3},
   {"text": "XC-1, XC-6 and the cases of AC-6 and AC-7 cover the refusals. An answer names the field, never a statement, a path or the time of a pause."},
   {"heading": "8. Test cases", "level": 2},
@@ -272,22 +272,27 @@
    ["FEAT-157.TC-33", "XC-1", "negative", "the running engine", "1. Send `getPrefs` and `updatePrefs` without the nonce", "401; nothing is told and nothing changes", "integration", "feature · automated", "critical"],
    ["FEAT-157.TC-34", "AC-8", "positive", "the whole app with its own engine, on the emulators and on a computer", "1. More, Settings. 2. Open each window and go back. 3. Set a pause in the engine. 4. Tap Resume now", "nothing changes on the way back; the page shows the pause and then the lock on", "integration", "feature · automated", "critical"],
    ["FEAT-157.TC-35", "AC-7", "positive", "the whole app, the setting changes in the engine while Settings is closed", "1. Open Settings, go back, open it again", "the page shows the setting as the engine has it now", "widget", "feature · automated", "critical"],
-   ["FEAT-157.TC-36", "AC-7", "negative", "a read of the setting that answers after a change was stored", "1. Ask for the setting. 2. Turn the lock off. 3. The first answer, or its failure, comes", "the page keeps the newer setting", "unit", "feature · automated", "critical"]
+   ["FEAT-157.TC-36", "AC-7", "negative", "a read of the setting that answers after a change was stored", "1. Ask for the setting. 2. Turn the lock off. 3. The first answer, or its failure, comes", "the page keeps the newer setting", "unit", "feature · automated", "critical"],
+   ["FEAT-157.TC-37", "XC-4", "positive", "the whole app, main() itself and its store; the lock was on or open at the last look", "1. Start the app while the engine still starts. 2. Lose the sign, or make its folder unreadable", "with a lock that was on, the question comes with the first picture and no engine is asked; with the sign the app waits for the engine; the sign alone never opens the app", "widget", "feature · automated", "critical"],
+   ["FEAT-157.TC-38", "AC-7", "negative", "the whole app with bonds and amounts; the answer of the engine is held back", "1. Start the app. 2. Leave it and come back. 3. Read every word of each picture until the answer", "at the start only the words of the lock page, at the return none; no bond, amount or company; from Android 13 on the list of recent apps gets no picture", "widget", "feature · automated", "critical"],
+   ["FEAT-157.TC-39", "AC-7", "negative", "no answer, a late one that says off, a broken one, an empty one, an unknown or missing value, an engine that cannot start", "1. Start the app. 2. The same at a return", "the lock asks, after 5 seconds at the latest, and a later answer opens nothing", "widget", "feature · automated", "critical"],
+   ["FEAT-157.TC-40", "AC-1", "negative", "an answer that needs 1, 4 and 7 seconds and says on", "1. Start the app. 2. Leave it and come back", "one question at the start and one at the return, never two", "widget", "feature · automated", "critical"],
+   ["FEAT-157.TC-41", "AC-7", "negative", "the row of the settings", "1. Delete it. 2. Take the guard of the database away and delete it again", "the database refuses; without the row the engine gives an error and no value, which the app takes as locked", "integration", "feature · automated", "critical"]
   ]},
   {"heading": "Coverage per criterion", "level": 3},
   {"columns": ["Criterion", "Positive", "Negative", "Boundary"], "rows": [
-   ["AC-1", "TC-1", "TC-22", "not applicable — covered by the other kinds"],
+   ["AC-1", "TC-1", "TC-22, TC-40", "not applicable — covered by the other kinds"],
    ["AC-2", "TC-2, TC-4, TC-19", "TC-23", "not applicable — covered by the other kinds"],
    ["AC-3", "not applicable — covered by the other kinds", "TC-3", "TC-27"],
    ["AC-4", "TC-5", "TC-8, TC-10", "TC-9"],
    ["AC-5", "TC-6, TC-20", "TC-7", "not applicable — covered by the other kinds"],
    ["AC-6", "TC-24", "TC-25, TC-26, TC-28", "not applicable — covered by the other kinds"],
-   ["AC-7", "TC-35", "TC-11, TC-12, TC-16, TC-21, TC-31, TC-36", "not applicable — covered by the other kinds"],
+   ["AC-7", "TC-35", "TC-11, TC-12, TC-16, TC-21, TC-31, TC-36, TC-38, TC-39, TC-41", "not applicable — covered by the other kinds"],
    ["AC-8", "TC-30, TC-34", "TC-29", "not applicable — covered by the other kinds"],
    ["XC-1", "not applicable — covered by the other kinds", "TC-33", "not applicable — covered by the other kinds"],
    ["XC-2", "none — nothing to test", "—", "—"],
    ["XC-3", "TC-32", "not applicable — covered by the other kinds", "not applicable — covered by the other kinds"],
-   ["XC-4", "none — nothing to test", "—", "—"],
+   ["XC-4", "TC-37", "not applicable — covered by the other kinds", "not applicable — covered by the other kinds"],
    ["XC-5", "not applicable — covered by the other kinds", "TC-14", "not applicable — covered by the other kinds"],
    ["XC-6", "not applicable — covered by the other kinds", "TC-13, TC-17, TC-18", "not applicable — covered by the other kinds"],
    ["XC-7", "TC-15", "not applicable — covered by the other kinds", "not applicable — covered by the other kinds"]
@@ -329,14 +334,20 @@
    ["TC-33", "unexecuted", "—", "—", "—", "no full run is recorded yet"],
    ["TC-34", "unexecuted", "—", "—", "—", "no full run is recorded yet"],
    ["TC-35", "unexecuted", "—", "—", "—", "no full run is recorded yet"],
-   ["TC-36", "unexecuted", "—", "—", "—", "no full run is recorded yet"]
+   ["TC-36", "unexecuted", "—", "—", "—", "no full run is recorded yet"],
+   ["TC-37", "unexecuted", "—", "—", "—", "no full run is recorded yet"],
+   ["TC-38", "unexecuted", "—", "—", "—", "no full run is recorded yet"],
+   ["TC-39", "unexecuted", "—", "—", "—", "no full run is recorded yet"],
+   ["TC-40", "unexecuted", "—", "—", "—", "no full run is recorded yet"],
+   ["TC-41", "unexecuted", "—", "—", "—", "no full run is recorded yet"]
   ]},
   {"heading": "Exploratory charter", "level": 3},
   {"text": "Charter: 20 minutes on the Developer's phone. Pause for 1 minute and wait inside and outside the app; start the phone again in a pause; set its clock by hand; cancel the finger at every step; close the app between two steps. Look for a moment in which a private page shows before the lock. Owner: the Developer, at Stop 1."},
   {"heading": "9. Open questions, assumptions and decisions", "level": 2},
   {"heading": "Open questions", "level": 3},
   {"columns": ["#", "Question", "Owner", "Resolve by", "Status", "Blocks"], "rows": [
-   ["1", "Two sentences are not on the locked page: \"Could not change the app lock. Please try again.\" and \"Could not load the setting\". Are they right?", "the Developer", "Stop 1", "open", "nothing — they show only after a failure"]
+   ["1", "Two sentences are not on the locked page: \"Could not change the app lock. Please try again.\" and \"Could not load the setting\". Are they right?", "the Developer", "Stop 1", "open", "nothing — they show only after a failure"],
+   ["2", "On Android 9 to 12 the list of recent apps can show the last page, as before this feature: Flutter draws no picture any more when the app is left, and the switch of Android exists from 13 on. Shall `MainActivity.kt` forbid pictures of the app there, which also ends screenshots?", "the Developer", "Stop 1", "open", "nothing — from Android 13 on there is no picture"]
   ]},
   {"heading": "Decision log", "level": 3},
   {"columns": ["Date", "Who", "Decision", "Why"], "rows": [
@@ -344,7 +355,8 @@
    ["2027-01-02", "the Developer", "App lock timeout, FEAT-158, is dropped for good", "the pause takes its place"],
    ["2027-01-02", "Claude", "The engine keeps the one truth about the lock; the app reads it at each start and return and waits 5 seconds at most", "one place cannot disagree with itself; a fault never opens the app"],
    ["2027-01-02", "Claude", "A difference of the two clocks of up to 30 seconds keeps the pause", "the network corrects the clock by seconds, a person sets it by minutes"],
-   ["2027-01-02", "Claude", "Corners and buttons take the sizes of the app, not those of the page", "one look on every page"]
+   ["2027-01-02", "Claude", "Corners and buttons take the sizes of the app, not those of the page", "one look on every page"],
+   ["2027-01-02", "Claude", "An empty file stands while the lock is off or paused; without it the start asks at once", "on a computer the question came after 940 ms instead of 90 ms, because it waited for the start of the engine; with the file it is 94 ms again"]
   ]},
   {"heading": "Assumptions", "level": 3},
   {"steps": [
@@ -353,7 +365,7 @@
   ]},
   {"heading": "Boundaries for the builder", "level": 3},
   {"steps": [
-   "Do not keep the state of the lock in a second place.",
+   "Do not keep the state of the lock in a second place; the empty file `lock-is-open` only tells the start to wait for the engine and never opens the app.",
    "Do not take a value of the app as a proof.",
    "Do not show a page before the setting is known.",
    "Do not add a build switch beside the lock.",

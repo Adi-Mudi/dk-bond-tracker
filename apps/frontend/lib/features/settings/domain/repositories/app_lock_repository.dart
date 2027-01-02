@@ -8,6 +8,9 @@ class LockFault implements Exception {
 /// Each change gives back how the lock is now.
 abstract interface class AppLockRepository {
   Future<LockSetting> read();
+
+  /// The app opens now without a question. An error is a no.
+  Future<bool> mayOpen();
   Future<LockSetting> turn({required bool on});
   Future<LockSetting> pause(int minutes);
   Future<LockSetting> resume();

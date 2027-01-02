@@ -17,6 +17,7 @@ import 'package:app/features/portfolio/domain/entities/bond_page.dart';
 import 'package:app/features/portfolio/domain/entities/held_bond.dart';
 import 'package:app/features/portfolio/domain/entities/payment.dart';
 import 'package:app/features/portfolio/domain/repositories/portfolio_repository.dart';
+import 'package:app/core/storage/lock_sign.dart';
 import 'package:app/features/settings/data/repositories/app_lock_store.dart';
 import 'package:app/features/settings/domain/repositories/app_lock_repository.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -80,7 +81,7 @@ void main() {
   test(
     'FEAT157 TC19 the real engine keeps the app lock and its pause',
     () async {
-      final lock = AppLockStore(api);
+      final lock = AppLockStore(api, LockSign(() async => folder));
       expect((await lock.read()).asks, isTrue);
       final paused = await lock.pause(90);
       expect((paused.isOn, paused.asks), (true, false));

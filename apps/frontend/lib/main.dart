@@ -10,6 +10,7 @@ import 'package:app/core/network/web_client.dart';
 import 'package:app/core/router/app_router.dart';
 import 'package:app/core/router/amounts_shown.dart';
 import 'package:app/core/storage/app_folder.dart';
+import 'package:app/core/storage/lock_sign.dart';
 import 'package:app/core/storage/phone_lock.dart';
 import 'package:app/core/storage/shell_log.dart';
 import 'package:app/core/theme/app_theme.dart';
@@ -57,6 +58,7 @@ void main() {
             ),
           ),
         ),
+        lockSignProvider.overrideWithValue(const LockSign(appFolder)),
         eyeMemoryProvider.overrideWith(
           (ref) => EyeMemory(ref.watch(apiProvider)),
         ),
@@ -207,8 +209,7 @@ class _DkBondAlertAppState extends ReadingState<DkBondAlertApp> {
 
   /// True when the owner turned the lock off or paused it. The engine alone
   /// knows it; until it has answered, the app stays locked.
-  Future<bool> _mayOpen() async =>
-      !(await ref.read(appLockRepositoryProvider).read()).asks;
+  Future<bool> _mayOpen() => ref.read(appLockRepositoryProvider).mayOpen();
 
   static const _addBond = WatchlistAddBond();
   static const _addGoal = GoalsAdd();

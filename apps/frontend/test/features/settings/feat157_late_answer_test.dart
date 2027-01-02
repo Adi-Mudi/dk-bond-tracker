@@ -17,6 +17,9 @@ class _Lock implements AppLockRepository {
   Future<LockSetting> read() => first.future;
 
   @override
+  Future<bool> mayOpen() async => false;
+
+  @override
   Future<LockSetting> turn({required bool on}) async =>
       LockSetting(isOn: on, pausedUntil: null);
 

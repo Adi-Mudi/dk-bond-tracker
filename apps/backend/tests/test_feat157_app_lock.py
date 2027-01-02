@@ -254,3 +254,14 @@ def test_FEAT157_TC33_without_the_key_of_the_engine_nothing_is_told(engine, head
     for body in ({"lockPauseMinutes": 60}, {"biometricLock": False}):
         assert client.patch("/prefs", json=body, headers=headers).status_code == UNKNOWN
     assert row(engine) == before
+
+
+def test_FEAT157_TC41_the_row_of_the_lock_cannot_go_and_without_it_nothing_is_told(engine, phone):
+    """A new row names no lock and is locked (TC1). A lost one is an error, and the app takes an error for a lock that is on."""
+    with pytest.raises(sqlite3.IntegrityError, match="never deleted"):
+        engine.phone.run("DELETE FROM app_settings")
+    engine.phone.run("DROP TRIGGER tr_app_settings_bd_single_row")
+    engine.phone.run("DELETE FROM app_settings")
+    answer = prefs(engine)
+    assert answer.status_code == 500
+    assert "biometricLock" not in answer.text
