@@ -1,6 +1,8 @@
 """G-017: a new work tree holds the number of its issue in the name of its folder, and so does a new branch made with it.
 git has no hook for a work tree without a branch. The rule for a name stands once, in config/scripts/issue_number.py;
-it is read only for such a command, because the pipeline takes the guards of the base without the other files."""
+it is read only for such a command, because the pipeline takes the guards of the base without the other files.
+It also gives the sign that git does not give (#799): when the folder of core.hooksPath is missing, git runs no hook and
+says nothing, so a commit, a push and a merge wait until the lock is there again."""
 
 import importlib.util
 import os
@@ -37,16 +39,25 @@ def names(words: list[str]) -> tuple[str, list[str]]:
     return (plain or [""])[0], branches
 
 
+def load():
+    spec = importlib.util.spec_from_file_location("issue_number", RULES)
+    rules = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(rules)
+    return rules
+
+
 def check(ev: dict, root: Path) -> list[str]:
     if ev["kind"] != "command":
         return []
     out = []
     for a in map(flow.bare, ev["argvs"]):
-        if os.path.basename(a[0]) != "git" or a[1:3] != ["worktree", "add"]:
+        if os.path.basename(a[0]) != "git":
             continue
-        spec = importlib.util.spec_from_file_location("issue_number", RULES)
-        rules = importlib.util.module_from_spec(spec)
-        spec.loader.exec_module(rules)
+        if a[1:2] and a[1] in ("commit", "push", "merge") and (gap := load().folder_gap(root)):
+            out.append(gap)
+        if a[1:3] != ["worktree", "add"]:
+            continue
+        rules = load()
         folder, branches = names(a[3:])
         if not rules.name_numbers(os.path.basename(folder.rstrip("/"))):
             out.append(f"the folder of the new work tree ({folder or 'none'}) does not begin with an issue number")

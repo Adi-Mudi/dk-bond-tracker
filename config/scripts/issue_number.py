@@ -4,13 +4,20 @@
   issue_number.py commit FILE    the text of a commit; asks nobody on the internet
   issue_number.py push REMOTE    the refs on stdin, as git gives them to pre-push; asks GitHub about the issues
   issue_number.py refs           the lines of a reference-transaction on stdin; asks nobody on the internet
+  issue_number.py setup          switches the hooks on for this copy of the project; a fixed folder stays (#799)
+  issue_number.py lock-on FOLDER the hooks of this work tree count in every branch and work tree of this computer
+  issue_number.py lock-off       takes that back; only with the word of the Developer
+  issue_number.py lock           are the right hooks there? git itself says nothing when they are missing
 exit 0: good; 3: refused; anything else: the check itself is broken. Texts of commits and issues are data: nothing of them
 is run or printed. git shows no rename of a branch to a hook and no revert or cherry-pick to commit-msg; the push sees them.
 """
 
+import functools
 import json
 import os
 import re
+import shlex
+import shutil
 import subprocess
 import sys
 from pathlib import Path
@@ -28,6 +35,14 @@ NO_NUMBER = (
     'has no issue number in its name. Begin the name, or its part after the last "/", with the number of its issue '
     "(Example: 773-issue-number-lock); a feature number like feat-033 is none"
 )
+
+
+HOOKS = ("commit-msg", "pre-commit", "pre-push", "reference-transaction")
+OF_BRANCH = "tools/git-hooks"
+# The fixed folder stands in a second file beside .git/config, named at its end: git takes the last value, so the line that
+# an old "make setup" writes into .git/config changes nothing.
+FIXED = "hooks-lock.config"
+MATRIX = "docs/planning/traceability-matrix.json"
 
 
 class NoAnswer(Exception):
@@ -151,11 +166,21 @@ def ask(number, change):
 class Issues:
     """Asks GitHub for each number once, and for none any more after the first question without an answer."""
 
-    def __init__(self):
+    def __init__(self, tips=()):
+        """tips: the commits that go out. A row that is new in them counts like one of the fixed folder."""
         sys.path.insert(0, str(TOP / "config/scripts"))
         import check_change
 
         self.change, self.known, self.silent = check_change, {}, False
+        here = check_change.matrix_rows
+        check_change.matrix_rows = functools.cache(lambda: here().union(*(self.rows_at(one) for one in tips)))
+
+    def rows_at(self, tip):
+        """An old branch has no matrix, and a broken one is the matter of other checks: then there are no more rows."""
+        try:
+            return {line.split(",")[0] for line in self.change.rt.text_at(tip, MATRIX).splitlines()[1:]}
+        except (OSError, ValueError, LookupError):
+            return set()
 
     def gaps(self, number):
         """(there is such a number, what is wrong with it as the issue of new work)"""
@@ -190,11 +215,11 @@ def new_commits(remote, here, there):
 
 
 def push(remote, lines):
-    out, asked, issues = [], set(), Issues()
+    rows = [row for row in map(str.split, lines) if len(row) == 4 and set(row[1]) != {"0"}]
+    rows = [row for row in rows if row[2].startswith("refs/heads/")]
+    out, asked, issues = [], set(), Issues([row[1] for row in rows])
     commits = {}
-    for row in (line.split() for line in lines):
-        if len(row) != 4 or set(row[1]) == {"0"} or not row[2].startswith("refs/heads/"):
-            continue
+    for row in rows:
         name = row[2].removeprefix("refs/heads/")
         if set(row[3]) == {"0"} and not is_free(name):
             found = name_numbers(name)
@@ -226,14 +251,176 @@ def push(remote, lines):
     return out
 
 
+def program(name):
+    """How it is called from here; another branch may not have it, so then by its whole path."""
+    return f"config/scripts/{name}" if Path.cwd() == TOP else shlex.quote(str(TOP / "config/scripts" / name))
+
+
+def path_that_counts(root):
+    """What git really takes, from all its settings together; "": nobody switched the hooks on."""
+    return git("-C", str(root), "config", "--type=path", "core.hooksPath", check=False)
+
+
+def fixed_file(root):
+    return Path(git("-C", str(root), "rev-parse", "--path-format=absolute", "--git-common-dir", check=False)) / FIXED
+
+
+def fixed_path(root):
+    """The path of the fixed folder of this computer; "": its file is gone; None: this computer has none."""
+    if (file := fixed_file(root)).is_file():
+        return git("config", "-f", str(file), "--type=path", "core.hooksPath", check=False)
+    return "" if FIXED in includes(root) else None
+
+
+def includes(root):
+    return git("-C", str(root), "config", "--local", "--get-all", "include.path", check=False).splitlines()
+
+
+def call(words):
+    return f"python3 {program('issue_number.py')} {words}"
+
+
+def folder_gap(root):
+    """The sign that git does not give; "" when the folder is there, or when nobody switched the hooks on."""
+    path = path_that_counts(root)
+    folder = Path(root) / path  # a whole path stays as it is
+    if not path or folder.is_dir():
+        return ""
+    todo = f"run {call('setup')}"
+    if fixed_path(root) is not None:
+        todo = f"make the folder again as config/scripts/README.md says, then run {call('lock-on FOLDER')}"
+    return f"the folder of the hooks, {folder}, is missing, so git runs no hook and nothing is checked: {todo}"
+
+
+def hooks_gap(folder):
+    gone = [name for name in HOOKS if not os.access(folder / name, os.X_OK)]
+    return f"git cannot start these hooks in {folder}: {', '.join(gone)}" if gone else ""
+
+
+def parts_gap(folder):
+    """What a folder of hooks does not have: a hook that git can start, or the program beside them."""
+    if gap := hooks_gap(folder):
+        return gap
+    beside = folder.parents[1] / "config/scripts/issue_number.py"
+    return "" if beside.is_file() else f"the hooks in {folder} cannot check the number, because {beside} is missing"
+
+
+def lock_gap(root):
+    """Why git runs no hook here, or not the right ones."""
+    path, fixed = path_that_counts(root), fixed_path(root)
+    if fixed == "":
+        return f"this computer has a fixed folder of hooks, but {fixed_file(root)} does not name it: run {call('lock-on FOLDER')}"
+    if fixed and path != fixed:
+        again = call(f"lock-on {shlex.quote(str(Path(fixed).parents[1]))}")
+        return (
+            f"git takes its hooks from {path or 'nowhere'} and not from the fixed folder {fixed}: run {again}; "
+            "git config --show-origin core.hooksPath shows which file says it"
+        )
+    if not path:
+        return f"the hooks are not switched on here, so git runs no hook: run {call('setup')}"
+    return folder_gap(root) or parts_gap(Path(root) / path)
+
+
+def top():
+    return git("rev-parse", "--show-toplevel")
+
+
+def lock():
+    if os.environ.get("GITHUB_ACTIONS"):
+        return []  # GitHub asks the checks itself
+    gap = lock_gap(top())
+    return [gap] if gap else []
+
+
+def setup():
+    """A fixed folder for the whole computer stays; otherwise the hooks of this folder. It always says what it did."""
+    root = top()
+    path = path_that_counts(root)
+    local = git("config", "--local", "--type=path", "core.hooksPath", check=False)
+    fixed = fixed_path(root) is not None
+    if fixed or os.path.isabs(local) and local == path:
+        gap = lock_gap(root)
+        if gap and fixed:
+            return [f"{gap}. Nothing was changed"]
+        if not gap:
+            print(f"The hooks stay those of the fixed folder {path}.")
+            return []
+        print(f"ATTENTION: {gap}. Perhaps git ran no hook here for some time.")
+    git("config", "--local", "core.hooksPath", OF_BRANCH)
+    if (path := path_that_counts(root)) != OF_BRANCH:
+        return [f"another setting of git wins: it takes its hooks from {path}; git config --show-origin core.hooksPath"]
+    if gap := lock_gap(root):
+        return [gap]
+    print(f"The hooks of this folder are switched on: core.hooksPath is now {OF_BRANCH}.")
+    return []
+
+
+def take_out(root):
+    """Our line goes out of .git/config, every other one stays."""
+    if FIXED in includes(root):
+        git("-C", str(root), "config", "--local", "--fixed-value", "--unset-all", "include.path", FIXED)
+
+
+def put_last(root):
+    """Our line stands at the end of .git/config. git would put it beside an older include, perhaps before core.hooksPath.
+    config.lock is git's own sign that somebody writes: when it is there, nothing is changed."""
+    take_out(root)
+    config = fixed_file(root).with_name("config")
+    busy = config.with_name("config.lock")
+    with busy.open("xb") as new:
+        try:
+            old = config.read_bytes()
+            new.write(old + (b"" if old.endswith(b"\n") else b"\n") + f"[include]\n\tpath = {FIXED}\n".encode())
+            new.flush()
+            shutil.copymode(config, busy)
+            busy.replace(config)
+        except BaseException:
+            busy.unlink(missing_ok=True)
+            raise
+
+
+def lock_on(folder):
+    root, hooks = top(), Path(folder).resolve() / OF_BRANCH
+    if gap := parts_gap(hooks):
+        return [f"{gap}. Nothing was changed"]
+    git("config", "-f", str(fixed_file(root)), "core.hooksPath", str(hooks))
+    if path_that_counts(root) != str(hooks):
+        put_last(root)
+    if gap := lock_gap(root):
+        return [gap]
+    print(f"Every branch and work tree of this computer takes its hooks from {hooks} now.")
+    return []
+
+
+def lock_off():
+    root = top()
+    if fixed_path(root) is None:
+        print(f"There is no fixed folder here; git takes its hooks from {path_that_counts(root) or 'nowhere'}.")
+        return []
+    take_out(root)
+    fixed_file(root).unlink(missing_ok=True)
+    print(f"The fixed folder is switched off; git takes its hooks from {path_that_counts(root) or 'nowhere'} now.")
+    return []
+
+
 def main(argv):
     found = {
         "commit": lambda: commit(argv[1]),
         "push": lambda: push(argv[1], sys.stdin),
         "refs": lambda: refs(sys.stdin),
+        "setup": setup,
+        "lock": lock,
+        "lock-on": lambda: lock_on(argv[1]),
+        "lock-off": lock_off,
     }[argv[0]]()
     for one in found:
         print(f"BLOCKED - {one}.", file=sys.stderr)
+    if found and argv[0] in ("commit", "push", "refs"):
+        print(
+            f"No issue yet? python3 {program('check_change.py')} --form > tmp/issue.md, fill it in, "
+            'gh issue create --title "..." --body-file tmp/issue.md; the Developer approves it, then the work begins.',
+            file=sys.stderr,
+        )
     return REFUSED if found else 0
 
 

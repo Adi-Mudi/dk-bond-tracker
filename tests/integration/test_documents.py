@@ -208,19 +208,23 @@ def test_the_three_patches_give_our_drawdb(tmp_path):
 
 
 def test_the_readme_example_make_setup(tmp_path):
-    for name in ("Makefile", "config/scripts/setup.sh", ".python-version", "apps/frontend/.flutter-version"):
+    hooks = [f"tools/git-hooks/{one}" for one in ("commit-msg", "pre-commit", "pre-push", "reference-transaction")]
+    for name in ("Makefile", "config/scripts/setup.sh", "config/scripts/issue_number.py", *hooks, ".python-version", "apps/frontend/.flutter-version"):
         (tmp_path / name).parent.mkdir(parents=True, exist_ok=True)
         shutil.copy(ROOT / name, tmp_path / name)
+    subprocess.run(["git", "init", "-q", tmp_path], timeout=60, check=True)
     (tmp_path / ".python-version").write_text("{}.{}".format(*sys.version_info), encoding="utf-8")
     version = (ROOT / "apps/frontend/.flutter-version").read_text(encoding="utf-8").strip()
     tools = {"uv": '[ "$1" = venv ] && { mkdir -p .venv/bin; ln -s "$REAL" .venv/bin/python; }; echo "uv $*" >> "$CALLS"',
-             "flutter": f'echo "flutter $*" >> "$CALLS"; echo \'"frameworkVersion": "{version}"\'', "git": 'echo "git $*" >> "$CALLS"', "rsync": ""}
+             "flutter": f'echo "flutter $*" >> "$CALLS"; echo \'"frameworkVersion": "{version}"\'', "rsync": ""}
     (tmp_path / "bin").mkdir()
     for name, text in tools.items():
         (tmp_path / "bin" / name).write_text(f"#!/bin/bash\n{text}\ntrue\n", encoding="utf-8")
         (tmp_path / "bin" / name).chmod(0o755)
     env = {**os.environ, "PATH": f"{tmp_path / 'bin'}:{os.environ['PATH']}", "REAL": sys.executable, "CALLS": str(tmp_path / "calls.txt")}
     assert "setup complete" in make("setup", cwd=tmp_path, env=env)
+    path = subprocess.run(["git", "config", "--local", "core.hooksPath"], cwd=tmp_path, capture_output=True, text=True, timeout=60, check=True)
+    assert path.stdout == "tools/git-hooks\n"   # the hooks are switched on
     calls = (tmp_path / "calls.txt").read_text(encoding="utf-8")
     assert "--require-hashes --python .venv/bin/python apps/backend/requirements-dev.lock" in calls
     assert "flutter pub get --offline --enforce-lockfile" in calls

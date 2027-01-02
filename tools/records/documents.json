@@ -1,11 +1,12 @@
 {
  "id": "documents-check",
  "title": "What check_documents.py compares: programs that write documents, links and vague words",
- "version": "0.1.2",
- "versionNote": "no-open-vague-word",
+ "version": "0.1.3",
+ "versionStage": "dev.1",
+ "versionNote": "the-lock-writes-git-settings",
  "status": "in use",
  "owner": "Claude (tech lead)",
- "updatedOn": "2027-01-01",
+ "updatedOn": "2027-01-02",
  "rule": "Every program that writes a file of the project stands here, or tools/records/check_documents.py fails. 'compared': it has its own compare mode, the words behind it are its arguments. 'built_again': it is run, its files are compared with the ones of the project, and the old files are put back. 'not_compared': the reason why a second run says nothing.",
  "programs": {
   "compared": {
@@ -82,6 +83,7 @@
    "config/scripts/complete_sbom.py": "writes the parts list of a release, not of the project",
    "config/scripts/gen_bond_companies.py": "reads the list of NSDL, which changes every day; the date stands in the file",
    "config/scripts/gen_change_links.py": "reads GitHub; the weekly job runs it with --late",
+   "config/scripts/issue_number.py": "writes only the git settings of this computer, .git/config and .git/hooks-lock.config, no file of the project",
    "config/scripts/make_notice.py": "writes the licence file of a release from the built app",
    "config/scripts/pack_engine.py": "writes the engine for the app into the build folder, which is in no commit; its check reads the finished app",
    "config/scripts/source_check.py": "writes what the real websites answer on that day",
