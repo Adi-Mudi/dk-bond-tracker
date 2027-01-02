@@ -62,6 +62,17 @@ def front(name):
         dies(TEST, *WAYS[FAULT])
 
 
+def moves():
+    """Something changes between two looks of the script, while both pages stay as good as before."""
+    test, real = s["apps"][TEST], s["apps"][REAL]
+    if FAULT == "another process" and test["pid"] and real["bonds"]:
+        test["pid"] = 999
+    if FAULT == "another port" and test["pid"] and real["bonds"]:
+        test["port"] = 49999
+    if FAULT == "another port when alone" and test["pid"] and test["bonds"] and real["bonds"] and not real["pid"]:
+        test["port"] = 49999
+
+
 def parts():
     """What stands on the page: words, place, kind."""
     name = s["front"]
@@ -126,7 +137,7 @@ def shell(line):
     elif line.startswith("pm list"):
         print(*(f"package:{name} uid:{user}" for name, user in USER.items()), sep="\n")
     elif line.startswith("pidof"):
-        print(s["apps"][line.split()[-1]]["pid"] or "")
+        print("" if FAULT == "no process" else s["apps"][line.split()[-1]]["pid"] or "")
     elif line.startswith("cat /proc/net/tcp"):
         for i, (name, app) in enumerate(s["apps"].items()):
             if app["port"]:
@@ -143,8 +154,11 @@ def shell(line):
 
 
 def main(words):
+    moves()
     if words[0] == "shell":
         shell(" ".join(words[1:]))
+    elif words[0] in ("install", "uninstall"):
+        s.setdefault("installed", []).append(" ".join([words[0], words[-1].split("/")[-1].removesuffix(".apk")]))
     elif words[:2] == ["forward", "tcp:0"]:
         print(words[2].removeprefix("tcp:"))
     FILE.write_text(json.dumps(s))

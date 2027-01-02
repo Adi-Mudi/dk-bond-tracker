@@ -3,7 +3,7 @@
 # Usage: DKBT_DEVICE=emulator-5554 config/scripts/two_apps.sh <apk with the TEST id> <apk with the real id>
 # Both files are finished, also release files: nothing of a test is inside, so the apps are driven from outside, with adb and
 # the page as Android reads it aloud. Their engines must hold the saved answers of the journeys (apps/backend/tests/
-# journey_engine.py); a file that would ask the real websites is refused. The bonds of both apps on the emulator are deleted.
+# journey_engine.py); a file that would ask the real websites is refused. Both apps are taken off the emulator at the end.
 # Android may end an app in the background to get memory back. Only when its own log says so for exactly this process is the
 # whole round done again, at most 3 times; it never counts as passed. Every other end is a fault of the app and stops here.
 set -euo pipefail
@@ -123,7 +123,9 @@ save() {   # save <app>: its own bond; Save itself puts the cursor into the empt
 }
 begin() {   # begin <app>: a start from the icon, with its process and its port
   front "$1"; tap "$1" says Watchlist
-  STARTED[$1]="$(process_of "$1")"; PORT[$1]="$(engine_port "$1")"
+  STARTED[$1]="$(process_of "$1")"
+  [[ "${STARTED[$1]}" =~ ^[0-9]+$ ]] || stop "$1 has no process, or more than one: '${STARTED[$1]}'"
+  PORT[$1]="$(engine_port "$1")"
   echo "$1: process ${STARTED[$1]}, port ${PORT[$1]}"
 }
 other() { if [ "$1" = "$TEST" ]; then echo "$REAL"; else echo "$TEST"; fi; }
@@ -201,9 +203,10 @@ engine = zipfile.ZipFile(io.BytesIO(zipfile.ZipFile(sys.argv[1]).read("assets/ap
 sys.exit(not any(name.startswith("journey_engine.py") for name in engine.namelist()))' "$1" || stop "$1 would ask the real websites: build it with the engine of the journeys"
 }
 away() {
-  local code=$?
+  local code=$? one
   trap - EXIT
   phone locksettings clear --old "$PIN" >/dev/null 2>&1 || true
+  for one in "$TEST" "$REAL"; do within 60 uninstall "$one" >/dev/null 2>&1 || true; done   # an older app could not come after them
   rm -rf "$WORK"
   exit "$code"
 }

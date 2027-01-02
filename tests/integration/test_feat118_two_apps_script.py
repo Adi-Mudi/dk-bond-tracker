@@ -3,6 +3,7 @@
 Here no phone runs: the lists and pages are written as Android writes them, and two_apps_phone.py plays the whole phone."""
 
 import io
+import json
 import re
 import subprocess
 import sys
@@ -126,6 +127,10 @@ def whole(tmp_path):
         ("lone app is dead", 1, 1, "never showed: Found"),
         ("never together", 1, 1, "did not end it"),
         ("never again together", 1, 1, "did not end it"),
+        ("no process", 1, 1, "no process"),
+        ("another process", 1, 1, "not the process of its start"),
+        ("another port", 1, 1, "another port than at its start"),
+        ("another port when alone", 1, 1, "lost its port"),
         # only an end that Android itself tells may be tried again
         ("crash", 1, 1, "did not end it"),
         ("crash told", 1, 1, "did not end it"),
@@ -145,6 +150,14 @@ def test_FEAT118_XC9_TC50_only_a_whole_round_passes(whole, fault, code, turns, w
     assert (ran.returncode, ran.stdout.count("=== round")) == (code, turns), ran.stdout + ran.stderr
     assert words in ran.stdout + ran.stderr
     assert ("passed" in ran.stdout) == (code == 0)
+
+
+@pytest.mark.parametrize("fault", ["", "one port"])
+def test_FEAT118_XC9_TC50_both_apps_are_taken_off_the_emulator_again(whole, tmp_path, fault):
+    """The next step of the workflow installs an older TEST app, which Android refuses over a newer one."""
+    whole(fault)
+    done = json.loads((tmp_path / "state.json").read_text(encoding="utf-8"))["installed"]
+    assert done == [f"{what} {name}" for what in ("install", "uninstall") for name in (TEST, REAL)]
 
 
 def test_FEAT118_XC9_TC50_a_phone_of_a_person_is_refused_before_anything_is_done(tmp_path):
