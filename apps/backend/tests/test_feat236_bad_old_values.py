@@ -36,7 +36,7 @@ def test_goal_with_an_unreadable_amount_or_wrong_dates_stays(tmp_path):
     ]
 
 
-def test_an_old_goal_of_more_than_732_months_stays(tmp_path):
+def test_FEAT236_AC4_TC8_an_old_goal_of_more_than_732_months_stays(tmp_path):
     old = Old(tmp_path)
     old.goal("Longest", start="2000-01-01", end="2060-12-31")
     old.goal("Too long", start="1990-01-01", end="2060-12-31")
