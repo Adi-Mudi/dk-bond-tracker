@@ -209,3 +209,12 @@ def test_the_app_opens_only_its_first_page_and_asks_for_three_permissions():
     assert open_parts(planted) == ([".MainActivity", ".ShareFiles"], asked)
     camera = '<uses-permission android:name="android.permission.CAMERA"/><application'
     assert "android.permission.CAMERA" in open_parts(manifest.replace("<application", camera, 1))[1]
+
+
+@pytest.mark.parametrize("build", ["debug", "profile"])
+def test_the_builds_for_tests_open_no_part_and_ask_for_no_other_permission(build):
+    """The test app may show its picture (SEC-12), so nothing more of it stands open than of the real app."""
+    manifest = (ROOT / f"apps/frontend/android/app/src/{build}/AndroidManifest.xml").read_text(encoding="utf-8")
+    assert open_parts(manifest) == ([], ["android.permission.INTERNET"])
+    camera = '<uses-permission android:name="android.permission.CAMERA"/></manifest>'
+    assert "android.permission.CAMERA" in open_parts(manifest.replace("</manifest>", camera, 1))[1]
