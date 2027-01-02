@@ -532,6 +532,20 @@ def tool(name):
     return str(sorted(Path(os.environ["ANDROID_HOME"]).glob(f"build-tools/*/{name}"))[-1])
 
 
+def debug_key():
+    """The debug key that Gradle made for this machine; Gradle follows XDG_CONFIG_HOME."""
+    homes = [os.environ.get(name) for name in ("ANDROID_USER_HOME", "XDG_CONFIG_HOME", "HOME")]
+    places = [Path(home) / more for home in homes if home for more in ("debug.keystore", ".android/debug.keystore")]
+    return next((str(one) for one in places if one.is_file()), None) or stop(f"no debug key in {places}")
+
+
+def signer(apk):
+    said = subprocess.run(
+        [tool("apksigner"), "verify", "--print-certs", apk], capture_output=True, text=True, check=True
+    )
+    return re.findall(r"certificate SHA-256 digest: (\w+)", said.stdout)
+
+
 def renumber(one, two):
     """A second build packs its inner files anew, so the second file is the first with one number changed."""
     with tempfile.TemporaryDirectory() as work, zipfile.ZipFile(one) as old:
@@ -545,13 +559,14 @@ def renumber(one, two):
                         stop(f"the number stands {data.count(number)} times in the manifest")
                     data = data.replace(number, other)
                 new.writestr(entry, data)
-        key = ["--ks", str(Path.home() / ".android/debug.keystore"), "--ks-pass", "pass:android"]
+        key = ["--ks", debug_key(), "--ks-pass", "pass:android"]
         for order in (
             [tool("zipalign"), "-P", "16", "-f", "4", str(raw), two],
             [tool("apksigner"), "sign", *key, two],
-            [tool("apksigner"), "verify", two],
         ):
             subprocess.run(order, check=True)
+    if not signer(one) or signer(one) != signer(two):
+        stop(f"the two files are signed by different keys: {signer(one)} {signer(two)}")
 
 
 def numbers(one, two):
