@@ -28,7 +28,12 @@ NEVER = {
     "password",
     "authorization",
 }
-MASKS = re.compile(r"\b[A-Z]{2}[A-Z0-9]{9}[0-9]\b|[\w.+-]+@[\w-]+\.[\w.]+|ya29\.[\w-]+|1//[\w-]+")
+# A mail address is tried only where a name begins, and ++ gives no letter back: a name of any length is found, and the
+# work grows only with the length of the text. (?=(…)) also finds a secret that begins inside another one.
+MASKS = (
+    re.compile(r"(?<![\w.+-])(?=([\w.+-]++@[\w-]++\.[\w.]+))"),
+    re.compile(r"(?=(\b[A-Z]{2}[A-Z0-9]{9}[0-9]\b|ya29\.[\w-]+|1//[\w-]+))"),
+)
 SEVERITY = {"DEBUG": 5, "INFO": 9, "WARNING": 13, "ERROR": 17, "CRITICAL": 21}
 NUMBERS = re.compile(r"\d[\d,.]*\d")
 # The events in use, with the level and the fields of the design (errors-detail.json event_catalog). A test compares them.
@@ -56,9 +61,23 @@ request_id: ContextVar[str | None] = ContextVar("request_id", default=None)
 _log = logging.getLogger("engine")
 
 
+def private_places(text: str) -> list[tuple[int, int]]:
+    """Start and end of each ISIN, mail address and key, in the order of the text; they can lie over each other."""
+    return sorted(found.span(1) for mask in MASKS for found in mask.finditer(text))
+
+
+def _hide(text: str) -> str:
+    kept, done = [], 0
+    for start, end in private_places(text):
+        if start >= done:
+            kept += [text[done:start], "***"]
+        done = max(done, end)
+    return "".join(kept) + text[done:]
+
+
 def clean(value: object) -> object:
     if isinstance(value, str):
-        return MASKS.sub("***", value)
+        return _hide(value)
     if isinstance(value, dict):
         return {k: clean(v) for k, v in value.items() if k.lower() not in NEVER}
     if isinstance(value, (list, tuple)):
@@ -119,7 +138,7 @@ def error_fields(error: BaseException) -> dict[str, str]:
     places = [f"{f.name} {Path(f.filename).name}:{f.lineno}" for f in traceback.extract_tb(error.__traceback__)]
     return {
         "excType": type(error).__name__,
-        "stack": " < ".join([NUMBERS.sub("#", MASKS.sub("***", str(error))), *reversed(places)])[:STACK_CHARS],
+        "stack": " < ".join([NUMBERS.sub("#", _hide(str(error))), *reversed(places)])[:STACK_CHARS],
     }
 
 
