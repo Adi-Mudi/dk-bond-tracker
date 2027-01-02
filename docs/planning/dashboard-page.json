@@ -3,7 +3,7 @@
  "id": "planning-dashboard-page",
  "title": "Dashboard: locked rules, words and examples",
  "version": "1.0.0",
- "versionStage": "dev.2",
+ "versionStage": "dev.3",
  "versionNote": "dashboard-locked",
  "status": "in use",
  "owner": "Claude (tech lead)",
@@ -44,6 +44,22 @@
     [
      "Buttons",
      "All, Danger, Attention, Maturing, Matured, On-going. Each one filters the cards"
+    ],
+    [
+     "Numbers on the buttons",
+     "Every button shows how many bonds it has; Attention shows its number on top, and none at 0"
+    ],
+    [
+     "On-going",
+     "Its own line with Upcoming (this month, still to come) and Interest Received (after TDS, since the purchase), both only of the on-going bonds"
+    ],
+    [
+     "Nothing found",
+     "A button without bonds says so and offers \"Show all bonds\""
+    ],
+    [
+     "Last line",
+     "\"We do not recommend any bonds.\""
     ],
     [
      "Order of the cards",
@@ -113,6 +129,10 @@
    ],
    "rows": [
     [
+     "Tabs",
+     "Ledger and Cashflow"
+    ],
+    [
      "Total Received",
      "Interest after TDS, principal back and sold early together; the three parts stand below"
     ],
@@ -122,11 +142,11 @@
     ],
     [
      "Month card",
-     "Counts the day on which the money came. A payment of the old app without a Credit Date counts on its planned day"
+     "One card for each month of the year that has a payout, up to this month, the newest first. Inside: interest received with its TDS, principal back, sold early. It counts the day on which the money came. A payment of the old app without a Credit Date counts on its planned day"
     ],
     [
      "State of a month",
-     "Due when a payout of it is missing, else Paid. Amounts that are due or scheduled stand in lines of their own and are not in the total"
+     "The first one that fits: Due (a payout is missing), Scheduled (one is still to come), Paid, Not for me (the seller got it). Amounts that are due or scheduled stand in lines of their own and are not in the total"
     ],
     [
      "Filter",
@@ -142,7 +162,7 @@
     ],
     [
      "Complete Payout Schedule",
-     "Only payouts that are still to come, by month. Without one the page says why"
+     "Only payouts that are still to come, by month: the first 12 months, then a button for the later ones. Without one the page says why"
     ]
    ]
   },
@@ -152,8 +172,8 @@
   },
   {
    "points": [
-    "The bubble comes when the last good Sync is 7 days old or older. It is not in forms, not while a Sync works and not beside the red message. Closed, it stays away until the app is opened again.",
-    "A Sync that failed as a whole leaves a red message on every page until Try again or Dismiss, with the day of the facts that are shown.",
+    "The bubble comes when the last good Sync is 7 days old or older. It is not in forms, not in Details of a Watchlist bond, not while the Portfolio is empty, loading or could not load, not while a Sync works and not beside the red message. Closed, it stays away until the app is opened again.",
+    "A Sync that failed as a whole leaves a red message on every page, except forms and Details of a Watchlist bond, until Try again or Dismiss, with the day of the facts that are shown.",
     "The sign: a ring with time and attempt while it works (FE-D-72), orange with \"!\" when some websites did not answer (FE-D-74)."
    ]
   },
@@ -173,7 +193,7 @@
     ],
     [
      "New value",
-     "A website changed a fact"
+     "A website changed a fact. \"New values\" when there are several"
     ],
     [
      "Needs your input",
@@ -197,7 +217,7 @@
     ],
     [
      "Principal back",
-     "Principal that came at the end or in parts"
+     "Principal that came at the end or in parts, without an early sale"
     ],
     [
      "Sold early",
