@@ -27,9 +27,12 @@ class MainActivity : FlutterFragmentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         keepOneEngine()
         super.onCreate(savedInstanceState)
-        // SEC-12: no picture of the app in the recent-apps view. Android 12 and older have no such
-        // switch; there only the lock page, drawn when the app is left, covers it (not proven on a device).
+        // SEC-12: no picture of the app in the list of open apps. Android 12 and older can only forbid every picture, so
+        // the owner takes no screenshots there. The test app stays free: the tester takes pictures of its test bonds.
+        val isTestApp = packageName.endsWith(".test")
+        val secure = android.view.WindowManager.LayoutParams.FLAG_SECURE
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) setRecentsScreenshotEnabled(false)
+        else if (!isTestApp) window.setFlags(secure, secure)
     }
 
     override fun getCachedEngineId() = ENGINE

@@ -2,7 +2,7 @@
  "$schema": "tools/records/document.schema.json",
  "id": "planning-security-requirements",
  "title": "Security requirements — DK Bond Tracker",
- "version": "1.3.4",
+ "version": "1.3.5",
  "versionNote": "the-switch-for-the-app-lock",
  "status": "in use",
  "owner": "Claude (tech lead)",
@@ -59,7 +59,7 @@
    ["MASVS-CRYPTO", "applicable", "platform crypto only (crypto-policy.json)"],
    ["MASVS-AUTH", "applicable", "biometric / device credential app lock (SEC-02); OAuth via system browser + PKCE"],
    ["MASVS-NETWORK", "applicable", "TLS 1.2+, networkSecurityConfig, no cleartext, also not on loopback (SEC-14)"],
-   ["MASVS-PLATFORM", "applicable", "recent-apps preview hidden (setRecentsScreenshotEnabled(false), Android 13+), no exported components except launcher, intent filter only for the OAuth loopback flow"],
+   ["MASVS-PLATFORM", "applicable", "recent-apps preview hidden (setRecentsScreenshotEnabled(false) on Android 13+, FLAG_SECURE on Android 9 to 12), no exported components except launcher, intent filter only for the OAuth loopback flow"],
    ["MASVS-CODE", "applicable", "signed release from CI, dependency gate, update signature check (SEC-07, SEC-08, SEC-13)"],
    ["MASVS-RESILIENCE", "not selected", "accepted risk AR-01 (no anti-tamper / root detection)"],
    ["MASVS-PRIVACY", "applicable", "no telemetry (SEC-06), data minimisation, LINDDUN P-01…P-05"]
@@ -83,7 +83,7 @@
    ["SEC-09", "Error answers reveal no internals — no stack trace, SQL, file path, ISIN or amount — only a stable error code and a plain message.", "V16 Security Logging and Error Handling", "A10, A11", "Must", "test (security tests, Test Plan §9) and review (AGY)", "the Developer", "designed"],
    ["SEC-10", "A security defect found at any gate is recorded with its severity and blocks the release until it is fixed or waived under the waiver path.", "process: security bug bar (devsecops_2026_12)", "—", "Must", "test (security tests, Test Plan §9) and review (AGY)", "the Developer", "designed"],
    ["SEC-11", "OAuth tokens and the app-lock secret are kept only in hardware-backed secure storage on the phone, never in the database, files or logs.", "V11 Cryptography; V14 Data Protection; MASVS-STORAGE", "—", "Must", "test (security tests, Test Plan §9) and review (AGY)", "the Developer", "designed"],
-   ["SEC-12", "The owner can take screenshots. On Android 13 and newer the app's preview in the recent-apps view is hidden (the Developer, 2026-12-20, FE-S-23).", "V14 Data Protection; MASVS-PLATFORM", "A15", "Must", "test (security tests, Test Plan §9) and review (AGY)", "the Developer", "designed"],
+   ["SEC-12", "The app's preview in the recent-apps view is hidden on every Android version. On Android 13 and newer the owner can take screenshots; on Android 9 to 12 the phone can only block both, so screenshots are blocked there (the Developer, 2026-12-20, FE-S-23, and 2027-01-02, FE-D-62). Only the test app, whose id ends in .test, stays free on Android 9 to 12.", "V14 Data Protection; MASVS-PLATFORM", "A15", "Must", "test (security tests, Test Plan §9) and review (AGY)", "the Developer", "designed"],
    ["SEC-13", "The app's data is excluded from Android system backup, and plain-text network traffic is allowed nowhere, also not inside the phone.", "V13 Configuration; MASVS-NETWORK", "A6", "Must", "test (security tests, Test Plan §9) and review (AGY)", "the Developer", "designed"],
    ["SEC-14", "Every network call that leaves the phone uses TLS 1.2 or newer; the shell–engine hop stays on 127.0.0.1 and is protected by the per-start nonce.", "V12 Secure Communication; MASVS-NETWORK", "A5, A14", "Must", "test (security tests, Test Plan §9) and review (AGY)", "the Developer", "designed"],
    ["SEC-15", "Every engine call carries the per-start nonce; a Google access token lives at most 60 minutes, refresh tokens rotate, and disconnecting revokes them at Google.", "V10 OAuth and OIDC; V7 Session Management", "A5", "Must", "test (security tests, Test Plan §9) and review (AGY)", "the Developer", "designed"],
@@ -147,7 +147,7 @@
    ["T-09", "T", "compromised dependency", "requirements.lock with hashes, pip-audit / osv-scanner, SBOM, HIGH / CRITICAL block (SEC-07)", "designed, not wired (TP3-P10)"],
    ["T-10", "D", "source hammering / runaway jobs", "rate limits, 429 + Retry-After, breaker, single job thread", "designed"],
    ["T-11", "E", "UI-bypass delete or write to derived fields", "service-layer guards SEC-16, DB constraints, fill-once 409", "designed"],
-   ["T-12", "I", "app-switcher screenshot leaks amounts", "recent-apps preview hidden (setRecentsScreenshotEnabled(false), Android 13+) SEC-12", "designed"],
+   ["T-12", "I", "app-switcher screenshot leaks amounts", "recent-apps preview hidden (setRecentsScreenshotEnabled(false) on Android 13+, FLAG_SECURE on Android 9 to 12) SEC-12", "designed"],
    ["T-13", "T", "tampered backup restored", "encrypted backup SEC-P7 + restore validation SEC-P2; the operations stay switched off until the proofs pass", "designed"],
    ["T-14", "I", "personal data in logs", "request id only, no amounts / ISINs / e-mail / tokens / message ids; scrub gate SEC-P3", "designed"],
    ["T-15", "I", "the share window hands out more than the owner meant, or another app reads the shared file", "only facts of the bond, brokers and expected yields go out; never amounts, quantity, note, liquidity or volume (DC-011, FEAT-245); the owner sees the content and picks the app; the file provider is not exported and opens only cache/share/bond.png, by a read grant for that one app; the next Share overwrites the file", "built (FEAT-245); test: apps/frontend/test/features/watchlist/feat245_share_test.dart"],
@@ -564,7 +564,7 @@
   ]},
   {"heading": "15.4 Sensitive screens", "level": 3},
   {"points": [
-   "recent-apps preview hidden on every screen on Android 13 and newer (SEC-12; the owner may take screenshots, FE-S-23), no sensitive data in app logs (SEC-09), allowBackup=false (SEC-13), no clipboard copy of money values, hide amounts (SEC-03). — *design/security/security-design.json › data_transport_2026_12.leakage.client_side*"
+   "recent-apps preview hidden on every screen (SEC-12; the owner may take screenshots on Android 13 and newer, FE-S-23, FE-D-62), no sensitive data in app logs (SEC-09), allowBackup=false (SEC-13), no clipboard copy of money values, hide amounts (SEC-03). — *design/security/security-design.json › data_transport_2026_12.leakage.client_side*"
   ]},
   {"heading": "15.5 Release build hardening", "level": 3},
   {"points": [
@@ -579,7 +579,7 @@
   {"heading": "15.7 Backup exclusion", "level": 3},
   {"points": [
    "Existing scaffold (inspected 2026-12-17): apps/frontend/android/app/src/main/AndroidManifest.xml sets allowBackup=\"false\" and networkSecurityConfig; apps/frontend/android/app/src/main/res/xml/network_security_config.xml has base-config cleartextTrafficPermitted=\"false\" and, since 2026-12-31, no exception for 127.0.0.1 and localhost (ADR-0068). No user-added CA trust is declared (release default = system CAs only). Release permissions (CR-SEC-04), exactly these, each with its purpose: INTERNET — the loopback engine socket and the outbound HTTPS calls (market sources, Gmail, update check); USE_BIOMETRIC — the app lock; ACCESS_NETWORK_STATE — only whether the phone is connected, so that the app can say \"no internet\" (the Developer, 2026-12-24, FE-S-32). No other permission in version 1 (no notifications — OD-AR-1; no storage, contacts, location, camera or microphone); a new permission needs a change request (devsecops_2026_12.pipeline.dependency_health). The gaps of 2026-12-17 (no INTERNET and no USE_BIOMETRIC in the main manifest) are closed; the question of localhost (HO-SEC-04) is answered: neither is allowed. — *design/security/security-design.json › data_transport_2026_12.transit.android_network_config*",
-   "recent-apps preview hidden on every screen on Android 13 and newer (SEC-12; the owner may take screenshots, FE-S-23), no sensitive data in app logs (SEC-09), allowBackup=false (SEC-13), no clipboard copy of money values, hide amounts (SEC-03). — *design/security/security-design.json › data_transport_2026_12.leakage.client_side*"
+   "recent-apps preview hidden on every screen (SEC-12; the owner may take screenshots on Android 13 and newer, FE-S-23, FE-D-62), no sensitive data in app logs (SEC-09), allowBackup=false (SEC-13), no clipboard copy of money values, hide amounts (SEC-03). — *design/security/security-design.json › data_transport_2026_12.leakage.client_side*"
   ]},
   {"heading": "15.8 Web view settings", "level": 3},
   {"points": [
@@ -715,7 +715,7 @@
    ["SEC-09", "automated test", "error-body tests and generated requests, and a scan of the running engine: no stack trace, SQL, path, ISIN or amount", "§8.6, §9.2"],
    ["SEC-10", "code review", "the release gate record lists every security defect with its severity and its fix or waiver", "§12.3"],
    ["SEC-11", "automated test + scan + outside test", "Google connection tests (keys only in the Keystore, never in the log); APK storage hand checks; own ASVS / MASVS check", "§9.2 (TR-14), §9.14"],
-   ["SEC-12", "automated test", "device test: a screenshot works; on Android 13 and newer the recent-apps preview shows no app content", "§9.15"],
+   ["SEC-12", "automated test", "device test: the recent-apps preview shows no app content; a screenshot works on Android 13 and newer and is refused on Android 9 to 12", "§9.15"],
    ["SEC-13", "scan", "manifest and network-config check of the release APK (allowBackup false, cleartext only to loopback)", "§9.2"],
    ["SEC-14", "scan + automated test", "APK network hand check and a scan of the running engine; device test: no plain-text traffic leaves the phone", "§9.2"],
    ["SEC-15", "automated test + outside test", "nonce tests on every operation (missing or wrong → 401); Google grant tests (expired, revoked, disconnect revokes)", "§9.2, §9.20"],

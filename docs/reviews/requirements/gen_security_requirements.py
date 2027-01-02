@@ -151,7 +151,7 @@ VERIFY = {  # checklist 18.1: one method per SEC requirement (automated test, sc
     "SEC-09": ("automated test", "error-body tests and generated requests, and a scan of the running engine: no stack trace, SQL, path, ISIN or amount", "§8.6, §9.2"),
     "SEC-10": ("code review", "the release gate record lists every security defect with its severity and its fix or waiver", "§12.3"),
     "SEC-11": ("automated test + scan + outside test", "Google connection tests (keys only in the Keystore, never in the log); APK storage hand checks; own ASVS / MASVS check", "§9.2 (TR-14), §9.14"),
-    "SEC-12": ("automated test", "device test: a screenshot works; on Android 13 and newer the recent-apps preview shows no app content", "§9.15"),
+    "SEC-12": ("automated test", "device test: the recent-apps preview shows no app content; a screenshot works on Android 13 and newer and is refused on Android 9 to 12", "§9.15"),
     "SEC-13": ("scan", "manifest and network-config check of the release APK (allowBackup false, cleartext only to loopback)", "§9.2"),
     "SEC-14": ("scan + automated test", "APK network hand check and a scan of the running engine; device test: no plain-text traffic leaves the phone", "§9.2"),
     "SEC-15": ("automated test + outside test", "nonce tests on every operation (missing or wrong → 401); Google grant tests (expired, revoked, disconnect revokes)", "§9.2, §9.20"),

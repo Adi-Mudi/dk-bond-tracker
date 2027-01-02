@@ -3,8 +3,8 @@
  "id": "specs-FEAT-157",
  "title": "FEAT-157 App lock switch",
  "version": "1.0.0",
- "versionStage": "dev.4",
- "versionNote": "the-start-stays-as-fast-as-before",
+ "versionStage": "dev.5",
+ "versionNote": "no-picture-in-the-list-of-open-apps",
  "status": "in use",
  "owner": "the Developer",
  "updatedOn": "2027-01-02",
@@ -30,7 +30,7 @@
    ["Drafted by", "AI (Claude)"],
    ["Outline approval", "the Developer, 2027-01-02"],
    ["Reviewer", "pending"],
-   ["Content hash", "d321ad4cfe11f7f5e616ae64d5fe7a21a5ef8769c10f54a95bb2fb6a145aed19"]
+   ["Content hash", "87b3c57cd52af4d2a53bcf214ed9294f5ed85bd19dacf16763e89b813df20925"]
   ]},
   {"heading": "1. Goal and non-goals", "level": 2},
   {"points": [
@@ -274,7 +274,7 @@
    ["FEAT-157.TC-35", "AC-7", "positive", "the whole app, the setting changes in the engine while Settings is closed", "1. Open Settings, go back, open it again", "the page shows the setting as the engine has it now", "widget", "feature · automated", "critical"],
    ["FEAT-157.TC-36", "AC-7", "negative", "a read of the setting that answers after a change was stored", "1. Ask for the setting. 2. Turn the lock off. 3. The first answer, or its failure, comes", "the page keeps the newer setting", "unit", "feature · automated", "critical"],
    ["FEAT-157.TC-37", "XC-4", "positive", "the whole app, main() itself and its store; the lock was on or open at the last look", "1. Start the app while the engine still starts. 2. Lose the sign, or make its folder unreadable", "with a lock that was on, the question comes with the first picture and no engine is asked; with the sign the app waits for the engine; the sign alone never opens the app", "widget", "feature · automated", "critical"],
-   ["FEAT-157.TC-38", "AC-7", "negative", "the whole app with bonds and amounts; the answer of the engine is held back", "1. Start the app. 2. Leave it and come back. 3. Read every word of each picture until the answer", "at the start only the words of the lock page, at the return none; no bond, amount or company; from Android 13 on the list of recent apps gets no picture", "widget", "feature · automated", "critical"],
+   ["FEAT-157.TC-38", "AC-7", "negative", "the whole app with bonds and amounts; the answer of the engine is held back", "1. Start the app. 2. Leave it and come back. 3. Read every word of each picture until the answer", "at the start only the words of the lock page, at the return none; no bond, amount or company; the list of open apps gets no picture of the real app on any Android version, and only the id ending in .test is free on Android 9 to 12", "widget", "feature · automated", "critical"],
    ["FEAT-157.TC-39", "AC-7", "negative", "no answer, a late one that says off, a broken one, an empty one, an unknown or missing value, an engine that cannot start", "1. Start the app. 2. The same at a return", "the lock asks, after 5 seconds at the latest, and a later answer opens nothing", "widget", "feature · automated", "critical"],
    ["FEAT-157.TC-40", "AC-1", "negative", "an answer that needs 1, 4 and 7 seconds and says on", "1. Start the app. 2. Leave it and come back", "one question at the start and one at the return, never two", "widget", "feature · automated", "critical"],
    ["FEAT-157.TC-41", "AC-7", "negative", "the row of the settings", "1. Delete it. 2. Take the guard of the database away and delete it again", "the database refuses; without the row the engine gives an error and no value, which the app takes as locked", "integration", "feature · automated", "critical"],
@@ -348,8 +348,7 @@
   {"heading": "9. Open questions, assumptions and decisions", "level": 2},
   {"heading": "Open questions", "level": 3},
   {"columns": ["#", "Question", "Owner", "Resolve by", "Status", "Blocks"], "rows": [
-   ["1", "Two sentences are not on the locked page: \"Could not change the app lock. Please try again.\" and \"Could not load the setting\". Are they right?", "the Developer", "Stop 1", "open", "nothing — they show only after a failure"],
-   ["2", "On Android 9 to 12 the list of recent apps can show the last page, as before this feature: Flutter draws no picture any more when the app is left, and the switch of Android exists from 13 on. Shall `MainActivity.kt` forbid pictures of the app there, which also ends screenshots?", "the Developer", "Stop 1", "open", "nothing — from Android 13 on there is no picture"]
+   ["1", "Two sentences are not on the locked page: \"Could not change the app lock. Please try again.\" and \"Could not load the setting\". Are they right?", "the Developer", "Stop 1", "open", "nothing — they show only after a failure"]
   ]},
   {"heading": "Decision log", "level": 3},
   {"columns": ["Date", "Who", "Decision", "Why"], "rows": [
@@ -358,7 +357,8 @@
    ["2027-01-02", "Claude", "The engine keeps the one truth about the lock; the app reads it at each start and return and waits 5 seconds at most", "one place cannot disagree with itself; a fault never opens the app"],
    ["2027-01-02", "Claude", "A difference of the two clocks of up to 30 seconds keeps the pause", "the network corrects the clock by seconds, a person sets it by minutes"],
    ["2027-01-02", "Claude", "Corners and buttons take the sizes of the app, not those of the page", "one look on every page"],
-   ["2027-01-02", "Claude", "An empty file stands while the lock is off or paused; without it the start asks at once", "on a computer the question came after 940 ms instead of 90 ms, because it waited for the start of the engine; with the file it is 94 ms again"]
+   ["2027-01-02", "Claude", "An empty file stands while the lock is off or paused; without it the start asks at once", "on a computer the question came after 940 ms instead of 90 ms, because it waited for the start of the engine; with the file it is 94 ms again"],
+   ["2027-01-02", "the Developer, told by the project lead", "The picture in the list of open apps is hidden on Android 9 to 12 too (SEC-12, FE-D-62)", "the last page could be seen there; Android blocks screenshots with it on these versions"]
   ]},
   {"heading": "Assumptions", "level": 3},
   {"steps": [

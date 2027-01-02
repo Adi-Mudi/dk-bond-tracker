@@ -176,14 +176,38 @@ void main() {
     expect(asked, isEmpty);
   });
 
-  // Android 12 and older has no such switch: see the open point in the spec.
-  test('FEAT157 TC38 the list of recent apps gets no picture from Android 13 '
-      'on', () {
-    final activity = File(
-      'android/app/src/main/kotlin/com/dkbondtracker/app/MainActivity.kt',
-    ).readAsStringSync();
-    expect(activity, contains('setRecentsScreenshotEnabled(false)'));
-  });
+  test(
+    'FEAT157 TC38 the list of open apps gets no picture of the real app',
+    () {
+      final activity = File(
+        'android/app/src/main/kotlin/com/dkbondtracker/app/MainActivity.kt',
+      ).readAsStringSync();
+      expect(
+        activity,
+        matches(
+          RegExp(
+            r'if \(Build\.VERSION\.SDK_INT >= Build\.VERSION_CODES\.TIRAMISU\) '
+            r'setRecentsScreenshotEnabled\(false\)\s+'
+            r'else if \(!isTestApp\) window\.setFlags\(secure, secure\)\n',
+          ),
+        ),
+      );
+      expect(activity, contains('LayoutParams.FLAG_SECURE\n'));
+      // Only the one id of the test app is free; every other one gets the flag.
+      final free = RegExp(r'val isTestApp = packageName\.endsWith\("(.+)"\)\n')
+          .firstMatch(activity)![1]!;
+      for (final (id, isFree) in [
+        ('com.dkbondtracker.app.test', true),
+        ('com.dkbondtracker.app', false),
+        ('com.dkbondtracker.app.tests', false),
+        ('com.dkbondtracker.apptest', false),
+        ('org.unknown', false),
+        ('', false),
+      ]) {
+        expect(id.endsWith(free), isFree, reason: id);
+      }
+    },
+  );
 
   Future<void> comeBack(WidgetTester tester) async {
     phone(tester, [...away, ...back]);
