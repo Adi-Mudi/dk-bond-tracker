@@ -7,12 +7,12 @@
   "subtab": "3 Backend Layers",
   "stage": 1,
   "pass": 1,
-  "version": "0.10.20",
-  "versionNote": "https-in-the-contract",
+  "version": "0.10.24",
+  "versionNote": "the-switch-of-the-app-lock",
   "title": "Backend lock s3 pass1 v0.10.0",
   "status": "in use",
   "owner": "Claude (tech lead)",
-  "updatedOn": "2027-01-01",
+  "updatedOn": "2027-01-02",
   "supersedes": "design/backend/locks/s3-layers-pass1-v0.9.0.json (PROVISIONAL)",
   "change_request": {
     "id": "CR-BE-L-09",
@@ -23,7 +23,7 @@
   "records": [
     {
       "path": "design/backend/layers/layers.json",
-      "sha256": "ed384ea35d238157ba9ce25d65af993842a7db865c3db22647cf0f3839a090a8"
+      "sha256": "a2107125a901881fa737d90b94662920aa3a0b6e9a7910ce0f56bab798ba953e"
     },
     {
       "path": "design/backend/adr/0001-three-layers.json",
@@ -43,11 +43,11 @@
     },
     {
       "path": "design/backend/feature-folder-map.json",
-      "sha256": "5af6a55a05de90830945ed8c11189478dfd15f6df86c00d0b5b5955cd9e47a60"
+      "sha256": "b23b2d74a5fcdc8ba227965d77145b84cd57bcccceb40d6798d69b68540b6648"
     },
     {
       "path": "design/backend/service-layer-plan.json",
-      "sha256": "814745a63a5e73e56b94f72c11093ff550f8bdf69ea67b7f24d0f0dfad905296"
+      "sha256": "5b9d1a00e7500bdd1c6088c8752670845d00fbab7f2504a299259f9d8cae1cb4"
     }
   ],
   "approver": {
@@ -61,7 +61,7 @@
     "The SHA-256 values must match the files; check_locks.py --check verifies it on every commit of this lane."
   ],
   "hashed_on": "2026-12-23",
-  "refreshed": "2026-12-23: the hashes of feature-folder-map.json and service-layer-plan.json were refreshed inside CR-BE-L-09 after the audit rounds of FEAT-236 steps 8 and 9, before this record reached feat; no new record, because nothing was signed or merged in between; CR-024 and CR-API-19, 2026-12-23: twelve data websites instead of eleven (NSDL India Bond Info added first), the payment cycles quarterly and half-yearly, and the website named for each fact of a lookup (FEAT-009). Hashes refreshed in place; PROVISIONAL, recorded by Claude under the Developer's delegation and the Developer's \"Proceed.\"; final Developer signature at the end; CR-045 and CR-API-29, 2026-12-28: the watchlist feature owns the column watchlist_sort of app_settings, and sync is named as the owner of market_day and market_trade (in the code since CR-044). Hashes refreshed in place; PROVISIONAL, recorded by Claude under the Developer's delegation; CR-046 and CR-API-31, 2026-12-28: sync tells the watchlist feature what the websites changed and owns changes_seen_at of bond_instrument. Hashes refreshed in place; PROVISIONAL, recorded by Claude under the Developer's delegation",
+  "refreshed": "2026-12-23: the hashes of feature-folder-map.json and service-layer-plan.json were refreshed inside CR-BE-L-09 after the audit rounds of FEAT-236 steps 8 and 9, before this record reached feat; no new record, because nothing was signed or merged in between; CR-024 and CR-API-19, 2026-12-23: twelve data websites instead of eleven (NSDL India Bond Info added first), the payment cycles quarterly and half-yearly, and the website named for each fact of a lookup (FEAT-009). Hashes refreshed in place; PROVISIONAL, recorded by Claude under the Developer's delegation and the Developer's \"Proceed.\"; final Developer signature at the end; CR-045 and CR-API-29, 2026-12-28: the watchlist feature owns the column watchlist_sort of app_settings, and sync is named as the owner of market_day and market_trade (in the code since CR-044). Hashes refreshed in place; PROVISIONAL, recorded by Claude under the Developer's delegation; CR-046 and CR-API-31, 2026-12-28: sync tells the watchlist feature what the websites changed and owns changes_seen_at of bond_instrument. Hashes refreshed in place; PROVISIONAL, recorded by Claude under the Developer's delegation; CR-080, 2027-01-01: the repositories of Portfolio and Goals are the writers of holding, monthly_payment and goal, in place of the first start (FEAT-033). Hash refreshed in place; PROVISIONAL, recorded by Claude under the Developer's delegation; FEAT-088, 2027-01-01: the settings feature is a caller of settings_row.py, for the two amounts settings (issue 622). Hash refreshed in place; PROVISIONAL, recorded by Claude under the Developer's delegation",
   "changes": [
     {
       "date": "2026-12-30",
@@ -118,6 +118,20 @@
       "class": "MINOR before 1.0.0, breaking: another address",
       "item": "CR-API-35 (FEAT-118): the address of the engine is https://127.0.0.1:{port}; no operation and no field changed",
       "approval": "PROVISIONAL: the Developer saw the old and the new words side by side and answered on 2027-01-01 00:39: 'all okay i think' (told by t2h9); HTTPS inside the phone approved on 2027-01-01 00:28: 'yes proceed'. Recorded by Claude under delegation; the final signature comes at the end of all main tabs."
+    },
+    {
+      "date": "2027-01-01",
+      "id": "FEAT-033-RECORDS",
+      "class": "records that say what is built; no requirement, no operation and no table changes",
+      "item": "FEAT-033, issue 622: FEAT-098 writes a payment and its line of the Change Log; the states of a payment and of a goal; the text of the Move after D-01; the threat model names Move, payments and goals",
+      "approval": "PROVISIONAL: for this separate branch only; the Developer's order, 2027-01-01, passed on by the lead: everything inside the separate branch of Portfolio and Goals is approved; recorded by Claude"
+    },
+    {
+      "date": "2027-01-02",
+      "id": "CR-API-39",
+      "class": "FEAT-157: two fields, two columns and one log event are added; nothing is removed",
+      "item": "The switch of the app lock (FEAT-157): a pause of 1 minute to 24 hours in two columns of app_settings, lockPauseMinutes and lockPausedUntil in the contract, the line settings_changed in the log; App lock timeout (FEAT-158) is dropped for good.",
+      "approval": "PROVISIONAL: for this separate branch only; the Developer's order, 2027-01-02, passed on by the lead: \"Yes, add this feature\", \"design locked\"; recorded by Claude"
     }
   ]
 }

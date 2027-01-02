@@ -1,0 +1,2478 @@
+{
+ "id": "FEAT-033-build-order",
+ "title": "FEAT-033 — build order checklist",
+ "version": "0.1.0",
+ "versionStage": "dev.9",
+ "versionNote": "the-approved-pictures-are-in",
+ "status": "answered by Claude (records builder); no audit, no signature and no approval yet",
+ "owner": "Claude (tech lead)",
+ "date": "2027-01-01",
+ "updatedOn": "2027-01-01",
+ "feature": "FEAT-033",
+ "scope": "slice 6 of Portfolio and Goals: Move to Portfolio with its form, its question and the old payouts, the link of a bought bond to a goal, and the view holding of getBonds; the wiring is built on the branch feat-033-wire-4",
+ "checklist": "tools/workshop-kit/checklists/06_implementation/06_build-order.json",
+ "subtabs": [
+  "Vertical Slice",
+  "Seven Steps",
+  "Agent Tasks"
+ ],
+ "work_order_step": "7 (Plan)",
+ "rule": "one row per point of the named subtabs, each with a reason; pass, partial (the issue that closes it, or adapted: the project decision it follows), pending (the later step, feature or issue that closes it) or n/a (why it does not apply); a point set once for the project points to the project's answer (AGENTS.md Feature sequence)",
+ "counts": {
+  "pass": 108,
+  "partial": 75,
+  "n/a": 45,
+  "pending": 10
+ },
+ "items": [
+  {
+   "subtab": "Vertical Slice",
+   "id": "1.1",
+   "title": "DESIGN STAGE DONE ONCE",
+   "status": "pass",
+   "evidence": [
+    "docs/build/step1-gate.json"
+   ],
+   "note": "set once: the design stage closed before the build"
+  },
+  {
+   "subtab": "Vertical Slice",
+   "id": "1.2",
+   "title": "DESIGN LOCKED BY CHECKLISTS",
+   "status": "partial",
+   "evidence": [
+    "docs/planning/locks/front-end-design-v1.36.0.json",
+    "design/frontend/stitch/confirmed/watchlist"
+   ],
+   "note": "the page is locked PROVISIONAL with the marked versions 1.1 to 1.3; the signature is the Developer's — Stop 1"
+  },
+  {
+   "subtab": "Vertical Slice",
+   "id": "1.3",
+   "title": "ESSENTIALS GAP RULE",
+   "status": "pass",
+   "evidence": [
+    "docs/reviews/fe-design/developer-list.json#FE-D-58"
+   ],
+   "note": "each open point of the page went to the Developer's list, FE-D-58 to FE-D-60"
+  },
+  {
+   "subtab": "Vertical Slice",
+   "id": "1.4",
+   "title": "UNIVERSAL FOUNDATION BUILT ONCE",
+   "status": "pass",
+   "evidence": [
+    "docs/build/foundation.json"
+   ],
+   "note": "theme, frame, client and form basics are the foundation, built once"
+  },
+  {
+   "subtab": "Vertical Slice",
+   "id": "1.5",
+   "title": "ESSENTIALS REUSED, NEVER REBUILT",
+   "status": "pass",
+   "evidence": [
+    "docs/build/foundation.json",
+    "apps/frontend/lib/core/router/app_router.dart"
+   ],
+   "note": "frame, router, client, theme and the shared card are used again; none was built a second time"
+  },
+  {
+   "subtab": "Vertical Slice",
+   "id": "1.6",
+   "title": "BUILD RULES LOCKED",
+   "status": "partial",
+   "evidence": [
+    "docs/build/step5-gate.json"
+   ],
+   "note": "gates signed PROVISIONAL; the AI Build Gate waits for the Developer — Complete step"
+  },
+  {
+   "subtab": "Vertical Slice",
+   "id": "1.7",
+   "title": "WALKING SKELETON DEPLOYED",
+   "status": "pass",
+   "evidence": [
+    "docs/build/FEAT-236-step17.json"
+   ],
+   "note": "set once: engine, database and app ran together on the phone"
+  },
+  {
+   "subtab": "Vertical Slice",
+   "id": "1.8",
+   "title": "FEATURE INVENTORY BASELINED",
+   "status": "pass",
+   "evidence": [
+    "docs/planning/feature-inventory.json",
+    "docs/planning/component-inventory.json",
+    "docs/planning/feature-component-map.json"
+   ],
+   "note": "set once: baselined in the requirements baseline"
+  },
+  {
+   "subtab": "Vertical Slice",
+   "id": "2.1",
+   "title": "SLICE CUTS ALL THREE PARTS",
+   "status": "pass",
+   "evidence": [
+    "docs/specs/FEAT-033.json",
+    "apps/backend/src/app.py",
+    "apps/frontend/integration_test/portfolio_goals_journeys.dart#FEAT033 TC63"
+   ],
+   "note": "button and form, engine and the tables of version 8 work together in the app"
+  },
+  {
+   "subtab": "Vertical Slice",
+   "id": "2.2",
+   "title": "SLICE MEETS INVEST",
+   "status": "partial",
+   "evidence": [
+    "docs/reviews/portfolio-goals/build-slices.json"
+   ],
+   "note": "GAP: engine (pull request 657), form (659) and wiring (685) came one after the other, so the first two had no use alone; that cannot be undone — Complete step"
+  },
+  {
+   "subtab": "Vertical Slice",
+   "id": "2.3",
+   "title": "SPLIT PATTERN NAMED",
+   "status": "pass",
+   "evidence": [
+    "docs/reviews/portfolio-goals/build-slices.json"
+   ],
+   "note": "split by page: list and bond page, Payout Details, Edit Payment, list of goals, page of a goal, Move"
+  },
+  {
+   "subtab": "Vertical Slice",
+   "id": "2.4",
+   "title": "NO HORIZONTAL SLICES",
+   "status": "pass",
+   "evidence": [
+    "docs/reviews/portfolio-goals/build-slices.json",
+    "docs/specs/FEAT-033.json"
+   ],
+   "note": "each slice names an engine part and a screen part"
+  },
+  {
+   "subtab": "Vertical Slice",
+   "id": "2.5",
+   "title": "SLICE SIZE CAP",
+   "status": "partial",
+   "evidence": [
+    "docs/reviews/portfolio-goals/build-slices.json#Slice 6"
+   ],
+   "note": "GAP: pull request 657 has 2,686 added lines and 659 has 5,717; the size cap was not kept — Complete step"
+  },
+  {
+   "subtab": "Vertical Slice",
+   "id": "2.6",
+   "title": "THINNEST SLICE FIRST",
+   "status": "partial",
+   "evidence": [
+    "docs/reviews/portfolio-goals/build-slices.json"
+   ],
+   "note": "adapted: the thinnest whole slice is the list, but all states of a page were built at once, as the locked page shows them"
+  },
+  {
+   "subtab": "Vertical Slice",
+   "id": "2.7",
+   "title": "STORY MAP COMMITTED",
+   "status": "partial",
+   "evidence": [
+    "docs/build/feature-order.json"
+   ],
+   "note": "no story map; the feature order stands in for it — issue 504"
+  },
+  {
+   "subtab": "Vertical Slice",
+   "id": "2.8",
+   "title": "EACH SLICE SHOWS USER VALUE",
+   "status": "pass",
+   "evidence": [
+    "docs/reviews/portfolio-goals/build-slices.json",
+    "design/frontend/stitch/confirmed/watchlist"
+   ],
+   "note": "each slice ends with something the owner sees on the page"
+  },
+  {
+   "subtab": "Vertical Slice",
+   "id": "2.9",
+   "title": "SPIKES TIME-BOXED",
+   "status": "n/a",
+   "evidence": [
+    "docs/specs/FEAT-033.json"
+   ],
+   "note": "no spike"
+  },
+  {
+   "subtab": "Vertical Slice",
+   "id": "2.10",
+   "title": "NFR WORK INSIDE THE SLICE",
+   "status": "partial",
+   "evidence": [
+    "apps/backend/tests/test_feat033_move_speed.py#test_FEAT033_TC80_100_moves",
+    "apps/frontend/test/features/watchlist/feat033_move_phones_test.dart#FEAT033 TC77 TC79",
+    "apps/backend/tests/test_feat033_move_bond.py#test_FEAT033_TC78_no_private_value"
+   ],
+   "note": "100 moves with 360 old payouts beside 1,000 held bonds are timed in the engine, letters of 200 % and the log are tested; speed on the phone is not measured — Full testing step"
+  },
+  {
+   "subtab": "Vertical Slice",
+   "id": "2.11",
+   "title": "TEST DATA PER SLICE",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/tests/move_help.py"
+   ],
+   "note": "the ten made-up example bonds, made-up brokers and goals"
+  },
+  {
+   "subtab": "Vertical Slice",
+   "id": "3.1",
+   "title": "FEATURE DEPENDENCY MAP",
+   "status": "pass",
+   "evidence": [
+    "docs/build/feature-order.json"
+   ],
+   "note": "set once: each feature with its depends_on list"
+  },
+  {
+   "subtab": "Vertical Slice",
+   "id": "3.2",
+   "title": "ORDER FROM THE FEATURE INVENTORY",
+   "status": "pass",
+   "evidence": [
+    "docs/build/feature-order.json"
+   ],
+   "note": "set once: the checker matches it to the inventory, each feature once"
+  },
+  {
+   "subtab": "Vertical Slice",
+   "id": "3.3",
+   "title": "ORDER RULE RECORDED",
+   "status": "partial",
+   "evidence": [
+    "docs/build/feature-order.json"
+   ],
+   "note": "no scores for risk and value, the order is by dependency — issue 504"
+  },
+  {
+   "subtab": "Vertical Slice",
+   "id": "3.4",
+   "title": "RISKIEST FEATURE EARLY",
+   "status": "partial",
+   "evidence": [
+    "apps/backend/tests/test_feat033_version_8.py",
+    "docs/reviews/portfolio-goals/build-slices.json"
+   ],
+   "note": "adapted: ordered by what needs what; the most risky part (database version 8, Edit Payment) came as slice 3"
+  },
+  {
+   "subtab": "Vertical Slice",
+   "id": "3.5",
+   "title": "FIRST RELEASE MARKED",
+   "status": "pass",
+   "evidence": [
+    "docs/build/feature-order.json"
+   ],
+   "note": "release_slice v1 per feature"
+  },
+  {
+   "subtab": "Vertical Slice",
+   "id": "3.6",
+   "title": "ORDER CHANGES RECORDED",
+   "status": "pass",
+   "evidence": [
+    "docs/build/feature-order.json"
+   ],
+   "note": "changes carry date and reason in the file"
+  },
+  {
+   "subtab": "Vertical Slice",
+   "id": "3.7",
+   "title": "CROSS-CUTTING ENABLERS FIRST",
+   "status": "pass",
+   "evidence": [
+    "docs/build/feature-order.json"
+   ],
+   "note": "engine and shell features come first (rule)"
+  },
+  {
+   "subtab": "Vertical Slice",
+   "id": "3.8",
+   "title": "THIRD-PARTY INTEGRATIONS EARLY",
+   "status": "n/a",
+   "evidence": [
+    "docs/specs/FEAT-033.json"
+   ],
+   "note": "FEAT-033 asks no new website"
+  },
+  {
+   "subtab": "Vertical Slice",
+   "id": "3.9",
+   "title": "DEFECTS BEFORE NEW WORK",
+   "status": "pass",
+   "evidence": [
+    "docs/reviews/portfolio-goals/verification-defects.json#1. The list"
+   ],
+   "note": "the faults PG-1 to PG-18 were repaired before these records, and PG-19 in the log of the app after them; the open PG-20 is in the import of the old app, not in the Move"
+  },
+  {
+   "subtab": "Vertical Slice",
+   "id": "3.10",
+   "title": "SLICES ON THE SAME PARTS SEQUENCED",
+   "status": "pass",
+   "evidence": [
+    "docs/reviews/portfolio-goals/build-slices.json"
+   ],
+   "note": "the slices that share files follow one another for each owner; the plan names the files"
+  },
+  {
+   "subtab": "Vertical Slice",
+   "id": "3.11",
+   "title": "SMALL ITEMS GROUPED UNDER ONE PARENT ISSUE",
+   "status": "pass",
+   "evidence": [
+    "docs/reviews/portfolio-goals/build-slices.json",
+    "AGENTS.md"
+   ],
+   "note": "issue 622 is the one issue above Portfolio and Goals; the plan lists the slices"
+  },
+  {
+   "subtab": "Vertical Slice",
+   "id": "3.12",
+   "title": "DEPENDENT CHILDREN BUILT IN ORDER",
+   "status": "pass",
+   "evidence": [
+    "docs/reviews/portfolio-goals/build-slices.json"
+   ],
+   "note": "the engine is one slice ahead; the order of the slices is the order of the plan"
+  },
+  {
+   "subtab": "Vertical Slice",
+   "id": "3.13",
+   "title": "GROUP RELEASED TOGETHER",
+   "status": "n/a",
+   "evidence": [
+    "docs/specs/FEAT-033.json"
+   ],
+   "note": "no feature flags; Portfolio and Goals merge into feat together, at one yes of the Developer"
+  },
+  {
+   "subtab": "Vertical Slice",
+   "id": "3.14",
+   "title": "EACH CHILD HAS ITS OWN RECORDS",
+   "status": "partial",
+   "evidence": [
+    "docs/specs/FEAT-033.json"
+   ],
+   "note": "FEAT-033 has its own spec and cases and two pull requests of its own (657 and 659); the issue is 622 for all slices — issue 504"
+  },
+  {
+   "subtab": "Vertical Slice",
+   "id": "3.15",
+   "title": "PARENT WITHIN ITS RECORDED CHILD LIMIT",
+   "status": "n/a",
+   "evidence": [
+    "docs/build/feature-order.json"
+   ],
+   "note": "no parent issue with a limit, no iterations"
+  },
+  {
+   "subtab": "Vertical Slice",
+   "id": "3.16",
+   "title": "PARENT FITS IN 1 ITERATION",
+   "status": "n/a",
+   "evidence": [
+    "docs/build/feature-order.json"
+   ],
+   "note": "no parent issue with a limit, no iterations"
+  },
+  {
+   "subtab": "Vertical Slice",
+   "id": "3.17",
+   "title": "EACH CHILD HAS ITS OWN TESTS",
+   "status": "pass",
+   "evidence": [
+    "docs/planning/traceability-matrix.json"
+   ],
+   "note": "each part names its own test files in the matrix"
+  },
+  {
+   "subtab": "Vertical Slice",
+   "id": "3.18",
+   "title": "ONE CHILD PER PULL REQUEST",
+   "status": "partial",
+   "evidence": [
+    "docs/specs/FEAT-033.json"
+   ],
+   "note": "adapted: 657 holds the spec and the engine of the Move, 659 its form; the sign for copying came with 658"
+  },
+  {
+   "subtab": "Vertical Slice",
+   "id": "3.19",
+   "title": "CHILDREN SHIP IN ONE RELEASE",
+   "status": "pending",
+   "evidence": [
+    "docs/reviews/portfolio-goals/build-slices.json",
+    "AGENTS.md"
+   ],
+   "note": "all slices come in one release, after slice 6 and Stop 2"
+  },
+  {
+   "subtab": "Vertical Slice",
+   "id": "3.20",
+   "title": "RELEASE LIST NAMES EVERY CHILD",
+   "status": "pending",
+   "evidence": [
+    ".github/workflows/release.yml"
+   ],
+   "note": "the release list is made at the merge, Complete step"
+  },
+  {
+   "subtab": "Vertical Slice",
+   "id": "3.21",
+   "title": "INDEPENDENCE CHECKED BEFORE PARALLEL START",
+   "status": "pass",
+   "evidence": [
+    "docs/reviews/portfolio-goals/build-slices.json#Proof that they do not overlap"
+   ],
+   "note": "the plan proves that engine builder and screen builder have no file in common"
+  },
+  {
+   "subtab": "Vertical Slice",
+   "id": "3.22",
+   "title": "SHARED PARTS LISTED ON THE PARENT",
+   "status": "pass",
+   "evidence": [
+    "docs/reviews/portfolio-goals/build-slices.json#app_en.arb"
+   ],
+   "note": "the plan names the shared files: the word file, the router of the app, the start file of the engine and the service of the list"
+  },
+  {
+   "subtab": "Vertical Slice",
+   "id": "3.23",
+   "title": "WAITING ORDER RECORDED",
+   "status": "pass",
+   "evidence": [
+    "docs/reviews/portfolio-goals/build-slices.json"
+   ],
+   "note": "the plan says who waits for what: the screen starts when the contract is merged"
+  },
+  {
+   "subtab": "Vertical Slice",
+   "id": "3.24",
+   "title": "MERGE ORDER SET",
+   "status": "pass",
+   "evidence": [
+    "docs/reviews/portfolio-goals/build-slices.json"
+   ],
+   "note": "the lead alone merges, engine first, then the screen"
+  },
+  {
+   "subtab": "Vertical Slice",
+   "id": "3.25",
+   "title": "LATER CHILD UPDATED AND RETESTED",
+   "status": "partial",
+   "evidence": [
+    ".github/workflows/code-checks.yml"
+   ],
+   "note": "later branches stood on the newest earlier branch and ran all tests again; no record lists it for each branch — issue 504"
+  },
+  {
+   "subtab": "Vertical Slice",
+   "id": "3.26",
+   "title": "FLAG CHOICE RECORDED ON THE PARENT",
+   "status": "n/a",
+   "evidence": [
+    "docs/specs/FEAT-033.json"
+   ],
+   "note": "no feature flags, so there is no choice to record"
+  },
+  {
+   "subtab": "Vertical Slice",
+   "id": "3.27",
+   "title": "ALL CHILDREN TESTED TOGETHER",
+   "status": "pass",
+   "evidence": [
+    "apps/frontend/integration_test/portfolio_goals_journeys.dart#FEAT033 TC63",
+    "apps/frontend/integration_test/portfolio_goals_journeys.dart#FEAT060 TC19",
+    "apps/frontend/integration_test/portfolio_goals_journeys.dart#FEAT088 TC64"
+   ],
+   "note": "one journey goes through all slices on the emulators with Android 9 and 16 (run 53193733701 of 33b6c74a1): a goal is made, a bond is moved by its button, linked and paid, and all of it is there after a new start"
+  },
+  {
+   "subtab": "Vertical Slice",
+   "id": "3.28",
+   "title": "MERGE CONFLICT OWNER NAMED",
+   "status": "pass",
+   "evidence": [
+    "docs/reviews/portfolio-goals/build-slices.json"
+   ],
+   "note": "the merge into feat-033-portfolio-goals belongs to the lead only"
+  },
+  {
+   "subtab": "Vertical Slice",
+   "id": "3.29",
+   "title": "CHILDREN MERGED ONE AT A TIME",
+   "status": "pass",
+   "evidence": [
+    "docs/specs/FEAT-033.json"
+   ],
+   "note": "merged one at a time: 657 and 658 together in one minute, then 659"
+  },
+  {
+   "subtab": "Vertical Slice",
+   "id": "3.30",
+   "title": "TEST LIST PER CHILD ON THE PARENT",
+   "status": "pass",
+   "evidence": [
+    "docs/specs/FEAT-033.json",
+    "docs/planning/traceability-matrix.json"
+   ],
+   "note": "the cases with their numbers stand in the spec of FEAT-033 and in the matrix"
+  },
+  {
+   "subtab": "Vertical Slice",
+   "id": "3.31",
+   "title": "CHANGED LINES COVERED IN EACH CHILD",
+   "status": "pass",
+   "evidence": [
+    "config/scripts/check_coverage.py",
+    ".github/workflows/code-checks.yml"
+   ],
+   "note": "own run of make coverage on d85a3d581: 98 % of the changed lines of all slices together; GitHub skipped the step in run 53178174274"
+  },
+  {
+   "subtab": "Vertical Slice",
+   "id": "3.32",
+   "title": "INTEGRATION TEST IN EACH CHILD",
+   "status": "pass",
+   "evidence": [
+    "apps/frontend/test/real_move_test.dart#FEAT033 TC28",
+    "apps/frontend/integration_test/portfolio_goals_journeys.dart#FEAT033 TC63"
+   ],
+   "note": "the store of the Move talks to the real engine of app.py with a real file; the journeys move a bond by the button in the whole app on Android 9 and 16"
+  },
+  {
+   "subtab": "Vertical Slice",
+   "id": "3.33",
+   "title": "CONTRACT TESTS IN EACH CHILD",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/tests/test_feat033_move_bond.py#test_FEAT033_TC36_one_tap",
+    "apps/backend/tests/test_feat033_link_goal.py#test_FEAT033_TC22",
+    "apps/backend/tests/test_feat242_generated_requests.py#TC109_every_operation_of_the_engine_is_asked"
+   ],
+   "note": "every answer of moveBond and linkGoal in the tests is compared with its schema, and both get generated requests"
+  },
+  {
+   "subtab": "Vertical Slice",
+   "id": "3.34",
+   "title": "TEST RUNS ISOLATED PER CHILD",
+   "status": "pass",
+   "evidence": [
+    ".github/workflows/code-checks.yml",
+    "apps/backend/tests/move_help.py"
+   ],
+   "note": "each pull request has its own run on GitHub, and each test its own database file"
+  },
+  {
+   "subtab": "Vertical Slice",
+   "id": "3.35",
+   "title": "MIGRATIONS RE-APPLIED IN MERGE ORDER",
+   "status": "n/a",
+   "evidence": [
+    "docs/reviews/portfolio-goals/build-slices.json",
+    "db/on-device/db.changelog-master.yaml"
+   ],
+   "note": "one version only (8), written by one builder; no second branch had a database change"
+  },
+  {
+   "subtab": "Vertical Slice",
+   "id": "3.36",
+   "title": "MAIN GREEN WITH THE FLAG OFF",
+   "status": "n/a",
+   "evidence": [
+    "docs/specs/FEAT-033.json"
+   ],
+   "note": "no feature flags"
+  },
+  {
+   "subtab": "Vertical Slice",
+   "id": "3.37",
+   "title": "COMBINED INTEGRATION SUITE",
+   "status": "pass",
+   "evidence": [
+    ".github/workflows/code-checks.yml"
+   ],
+   "note": "all tests with all slices together: GitHub run 53178174274 of d85a3d581, 5,222 engine tests green, and 1,463 app tests"
+  },
+  {
+   "subtab": "Vertical Slice",
+   "id": "3.38",
+   "title": "REGRESSION AFTER THE LAST CHILD",
+   "status": "pass",
+   "evidence": [
+    ".github/workflows/code-checks.yml"
+   ],
+   "note": "all tests with all slices together: GitHub run 53178174274 of d85a3d581, 5,222 engine tests green, and 1,463 app tests"
+  },
+  {
+   "subtab": "Vertical Slice",
+   "id": "3.39",
+   "title": "TESTS INDEPENDENT OF ORDER",
+   "status": "partial",
+   "evidence": [
+    "tests/pytest.ini"
+   ],
+   "note": "the tests run in a fixed order; random order was never tried — issue 504"
+  },
+  {
+   "subtab": "Vertical Slice",
+   "id": "3.40",
+   "title": "COMBINED ACCEPTANCE IN STAGING",
+   "status": "pending",
+   "evidence": [
+    "design/frontend/stitch/confirmed/watchlist"
+   ],
+   "note": "nobody has looked at the built pages together yet, Stop 1 and Stop 2"
+  },
+  {
+   "subtab": "Vertical Slice",
+   "id": "3.41",
+   "title": "SHARED PARTS MERGED FIRST",
+   "status": "partial",
+   "evidence": [
+    "docs/reviews/portfolio-goals/build-slices.json#Foundation, engine only"
+   ],
+   "note": "adapted: the plan puts contract and tables first as slice 0; the first commit 0772d692 holds everything, so the order cannot be seen in git"
+  },
+  {
+   "subtab": "Vertical Slice",
+   "id": "3.42",
+   "title": "BEHAVIOUR CONFLICT OWNER NAMED",
+   "status": "pass",
+   "evidence": [
+    "AGENTS.md"
+   ],
+   "note": "conflicts between parts are decided by the Developer"
+  },
+  {
+   "subtab": "Vertical Slice",
+   "id": "3.43",
+   "title": "COMBINED TEST LIST ON THE PARENT",
+   "status": "pass",
+   "evidence": [
+    "docs/specs/FEAT-033.json",
+    "docs/planning/traceability-matrix.json"
+   ],
+   "note": "the cases of the slices stand in the specs and the matrix"
+  },
+  {
+   "subtab": "Vertical Slice",
+   "id": "3.44",
+   "title": "FRESH APPROVAL AFTER A CONFLICT FIX",
+   "status": "partial",
+   "evidence": [
+    "AGENTS.md"
+   ],
+   "note": "the repaired branches were merged by the lead after green tests; no independent audit has read them — Full testing step"
+  },
+  {
+   "subtab": "Vertical Slice",
+   "id": "3.45",
+   "title": "MIGRATIONS UPGRADE FROM THE LAST RELEASE",
+   "status": "n/a",
+   "evidence": [
+    "apps/backend/tests/test_feat033_version_8.py"
+   ],
+   "note": "FEAT-033 adds no table, column or rule; database version 8 is answered in the record of FEAT-098"
+  },
+  {
+   "subtab": "Vertical Slice",
+   "id": "3.46",
+   "title": "COMBINED ROLLBACK TESTED",
+   "status": "n/a",
+   "evidence": [
+    "design/db/migration-plan.json"
+   ],
+   "note": "versions only go forward (ADR-0005); the copy made before the upgrade is the way back"
+  },
+  {
+   "subtab": "Vertical Slice",
+   "id": "3.47",
+   "title": "FLAG TURNED OFF CLEANLY IN STAGING",
+   "status": "n/a",
+   "evidence": [
+    "docs/specs/FEAT-033.json"
+   ],
+   "note": "no feature flags"
+  },
+  {
+   "subtab": "Vertical Slice",
+   "id": "3.48",
+   "title": "COMBINED SCREEN CHECK",
+   "status": "pass",
+   "evidence": [
+    "apps/frontend/test/features/watchlist/feat033_move_pictures_test.dart",
+    "apps/frontend/test/features/watchlist/feat033_move_phones_test.dart#FEAT033 TC77 TC79"
+   ],
+   "note": "nine pictures of the form, the question and the list of old payouts stand and are compared by GitHub (run 53178174333 of d85a3d581); contrast, names and touch sizes are tested at two widths and two letter sizes"
+  },
+  {
+   "subtab": "Vertical Slice",
+   "id": "3.49",
+   "title": "ONE CHILD REVERTS CLEANLY",
+   "status": "partial",
+   "evidence": [
+    "docs/reviews/portfolio-goals/build-slices.json"
+   ],
+   "note": "taking FEAT-033 out alone was never tried; it shares files with the other slices — issue 504"
+  },
+  {
+   "subtab": "Vertical Slice",
+   "id": "3.50",
+   "title": "NO SETTINGS KEY CLASH",
+   "status": "n/a",
+   "evidence": [
+    "docs/specs/FEAT-033.json"
+   ],
+   "note": "FEAT-033 adds no setting"
+  },
+  {
+   "subtab": "Vertical Slice",
+   "id": "3.51",
+   "title": "NO FLAG NAME CLASH",
+   "status": "n/a",
+   "evidence": [
+    "docs/specs/FEAT-033.json"
+   ],
+   "note": "no feature flags"
+  },
+  {
+   "subtab": "Vertical Slice",
+   "id": "3.52",
+   "title": "NO TRANSLATION KEY CLASH",
+   "status": "pass",
+   "evidence": [
+    "apps/frontend/lib/l10n/app_en.arb"
+   ],
+   "note": "one word file, the generator refuses a key twice"
+  },
+  {
+   "subtab": "Vertical Slice",
+   "id": "3.53",
+   "title": "NO ROUTE OR DEEP-LINK CLASH",
+   "status": "pass",
+   "evidence": [
+    "apps/frontend/lib/core/router/app_router.dart"
+   ],
+   "note": "one router file, changed by one person at a time; no links from outside"
+  },
+  {
+   "subtab": "Vertical Slice",
+   "id": "3.54",
+   "title": "WIRING FILE LISTED AS A SHARED PART",
+   "status": "pass",
+   "evidence": [
+    "docs/reviews/portfolio-goals/build-slices.json#app_router.dart"
+   ],
+   "note": "app.py and app_router.dart are named as shared files with one owner at a time"
+  },
+  {
+   "subtab": "Vertical Slice",
+   "id": "3.55",
+   "title": "NO DESIGN TOKEN CLASH",
+   "status": "pass",
+   "evidence": [
+    "design/frontend/tokens.json#cycle"
+   ],
+   "note": "two tokens were added once, cycle and cycleSoft, the orange of the payout cycle; no other slice adds or changes one"
+  },
+  {
+   "subtab": "Vertical Slice",
+   "id": "3.56",
+   "title": "NO DUPLICATE VERSION NUMBERS AFTER UPDATE",
+   "status": "pass",
+   "evidence": [
+    "db/on-device/db.changelog-master.yaml",
+    "tools/versioning/check_versions.py"
+   ],
+   "note": "version 8 exists once; the version check is green (GitHub run 53178174372)"
+  },
+  {
+   "subtab": "Vertical Slice",
+   "id": "3.57",
+   "title": "SHARED TEST DATA MERGED FIRST",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/tests/move_help.py"
+   ],
+   "note": "the made-up bonds and goals of the engine tests stand in shared files"
+  },
+  {
+   "subtab": "Vertical Slice",
+   "id": "3.58",
+   "title": "PIPELINE CHANGES MERGED FIRST",
+   "status": "n/a",
+   "evidence": [
+    ".github/workflows/code-checks.yml"
+   ],
+   "note": "no workflow was changed for these slices"
+  },
+  {
+   "subtab": "Vertical Slice",
+   "id": "3.59",
+   "title": "SHARED INTERFACE FIXED BEFORE CHILDREN START",
+   "status": "partial",
+   "evidence": [
+    "docs/reviews/portfolio-goals/build-slices.json#Foundation, engine only"
+   ],
+   "note": "adapted: the plan puts contract and tables first as slice 0; the first commit 0772d692 holds everything, so the order cannot be seen in git"
+  },
+  {
+   "subtab": "Vertical Slice",
+   "id": "3.60",
+   "title": "GENERATED CODE REBUILT AFTER UPDATE",
+   "status": "pass",
+   "evidence": [
+    "config/scripts/gen_api_client.py",
+    ".github/workflows/code-checks.yml"
+   ],
+   "note": "the check of the generated client is a step of the code job and green in run 53178174274"
+  },
+  {
+   "subtab": "Vertical Slice",
+   "id": "3.61",
+   "title": "BUILD AND TYPE CHECK AFTER A CLEAN UPDATE",
+   "status": "pass",
+   "evidence": [
+    ".github/workflows/code-checks.yml"
+   ],
+   "note": "analyzer, types and the release build are green after the last merge (run 53178174274)"
+  },
+  {
+   "subtab": "Vertical Slice",
+   "id": "3.62",
+   "title": "NO LONG-LIVED GROUP BRANCH",
+   "status": "partial",
+   "evidence": [
+    "docs/reviews/portfolio-goals/build-slices.json"
+   ],
+   "note": "adapted: feat-033-portfolio-goals collects the slices until the Developer's yes at Stop 2"
+  },
+  {
+   "subtab": "Vertical Slice",
+   "id": "3.63",
+   "title": "OPEN CHILD BRANCH UPDATED EVERY WORKING DAY",
+   "status": "pass",
+   "evidence": [
+    "docs/specs/FEAT-033.json"
+   ],
+   "note": "the pull requests 657, 658 and 659 were opened and merged on 2027-01-01"
+  },
+  {
+   "subtab": "Vertical Slice",
+   "id": "3.64",
+   "title": "SIBLING CONTRACT CHANGES BACKWARD-COMPATIBLE",
+   "status": "partial",
+   "evidence": [
+    "contracts/changelog.json"
+   ],
+   "note": "adapted: 0.10.0 is a breaking version; app and engine are one package and changed together"
+  },
+  {
+   "subtab": "Vertical Slice",
+   "id": "3.65",
+   "title": "AFFECTED TESTS RUN IN EACH CHILD",
+   "status": "pass",
+   "evidence": [
+    ".github/workflows/code-checks.yml"
+   ],
+   "note": "every pull request ran the tests of engine and app"
+  },
+  {
+   "subtab": "Vertical Slice",
+   "id": "3.66",
+   "title": "SIBLING TESTS RUN ON SHARED CHANGES",
+   "status": "pass",
+   "evidence": [
+    ".github/workflows/code-checks.yml"
+   ],
+   "note": "the full suites ran, so the tests of the other slices too"
+  },
+  {
+   "subtab": "Vertical Slice",
+   "id": "3.67",
+   "title": "FLAKY TEST SET ASIDE WITH AN ISSUE",
+   "status": "partial",
+   "evidence": [
+    ".github/workflows/code-checks.yml"
+   ],
+   "note": "no such test is known; there is no written way to set one aside — issue 504"
+  },
+  {
+   "subtab": "Vertical Slice",
+   "id": "3.68",
+   "title": "TEST DATA REMOVED AFTER EACH CHILD RUN",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/tests/move_help.py"
+   ],
+   "note": "each test has its own file in a temporary folder that goes away"
+  },
+  {
+   "subtab": "Vertical Slice",
+   "id": "3.69",
+   "title": "COMBINED RESPONSE TIME WITHIN TARGET",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/tests/test_feat033_move_speed.py#test_FEAT033_TC80_100_moves",
+    "apps/backend/tests/test_feat088_speed.py#test_FEAT088_TC57_the_list_of_1000_bonds"
+   ],
+   "note": "100 moves with 360 old payouts each beside 1,000 held bonds stay within one second; the phone is open, see 7.7"
+  },
+  {
+   "subtab": "Vertical Slice",
+   "id": "3.70",
+   "title": "COMBINED APP SIZE WITHIN BUDGET",
+   "status": "partial",
+   "evidence": [
+    "docs/reviews/portfolio-goals/verification-report.json#47.6 MB",
+    "docs/planning/non-functional-requirements.json",
+    "config/scripts/build_android.sh"
+   ],
+   "note": "adapted: measured on the branch with all slices and the Move inside, before the merge: the release file for phones has 47.6 MB and the one for the emulator 49.1 MB (run 53206401382 of f95546624), the limit is 60 MB, and no package was added"
+  },
+  {
+   "subtab": "Vertical Slice",
+   "id": "3.71",
+   "title": "NO MERGE BY RETRYING UNTIL GREEN",
+   "status": "partial",
+   "evidence": [
+    ".github/workflows/code-checks.yml"
+   ],
+   "note": "no run of these branches was repeated to get green; but merges were made while the code job is red for known tracking errors — Complete step"
+  },
+  {
+   "subtab": "Vertical Slice",
+   "id": "4.1",
+   "title": "TEAM WIP LIMIT SET ON THE BOARD",
+   "status": "n/a",
+   "evidence": [
+    "AGENTS.md"
+   ],
+   "note": "all code is written by AI helpers, no hand-coded items"
+  },
+  {
+   "subtab": "Vertical Slice",
+   "id": "4.2",
+   "title": "SHORT-LIVED BRANCH PER SLICE",
+   "status": "partial",
+   "evidence": [
+    "AGENTS.md"
+   ],
+   "note": "adapted: the branch stays open until the whole feature is accepted"
+  },
+  {
+   "subtab": "Vertical Slice",
+   "id": "4.3",
+   "title": "UNFINISHED WORK BEHIND A FLAG",
+   "status": "n/a",
+   "evidence": [
+    "docs/specs/FEAT-033.json"
+   ],
+   "note": "no feature flags; Portfolio and Goals merge into feat together, at one yes of the Developer"
+  },
+  {
+   "subtab": "Vertical Slice",
+   "id": "4.4",
+   "title": "FLAG REMOVAL DATE",
+   "status": "n/a",
+   "evidence": [
+    "docs/specs/FEAT-033.json"
+   ],
+   "note": "no feature flags; Portfolio and Goals merge into feat together, at one yes of the Developer"
+  },
+  {
+   "subtab": "Vertical Slice",
+   "id": "4.5",
+   "title": "CYCLE TIME TRACKED",
+   "status": "partial",
+   "evidence": [
+    "docs/build/feature-order.json"
+   ],
+   "note": "the times stand in git and in the pull requests; no median is kept — issue 504"
+  },
+  {
+   "subtab": "Vertical Slice",
+   "id": "4.6",
+   "title": "TOKEN USE PER SLICE",
+   "status": "partial",
+   "evidence": [
+    "docs/build/feature-order.json"
+   ],
+   "note": "the days stand in git; no median and no count of tokens — issue 504"
+  },
+  {
+   "subtab": "Vertical Slice",
+   "id": "4.7",
+   "title": "ACTIVE RELEASE FLAGS CAPPED",
+   "status": "n/a",
+   "evidence": [
+    "docs/specs/FEAT-033.json"
+   ],
+   "note": "no feature flags; Portfolio and Goals merge into feat together, at one yes of the Developer"
+  },
+  {
+   "subtab": "Vertical Slice",
+   "id": "4.8",
+   "title": "CAPACITY SHARE FOR SMALL ITEMS AND DEFECTS",
+   "status": "n/a",
+   "evidence": [
+    "AGENTS.md"
+   ],
+   "note": "no iterations"
+  },
+  {
+   "subtab": "Vertical Slice",
+   "id": "4.9",
+   "title": "CLASS OF SERVICE SET",
+   "status": "n/a",
+   "evidence": [
+    "docs/build/feature-order.json"
+   ],
+   "note": "no classes of service: the Developer names the next work"
+  },
+  {
+   "subtab": "Vertical Slice",
+   "id": "4.10",
+   "title": "SMALL ITEMS COUNT IN THE WIP LIMIT",
+   "status": "n/a",
+   "evidence": [
+    "AGENTS.md"
+   ],
+   "note": "all code is written by AI helpers, no hand-coded items"
+  },
+  {
+   "subtab": "Vertical Slice",
+   "id": "4.11",
+   "title": "SMALL-ITEM SHARE SHOWN AT REVIEW",
+   "status": "n/a",
+   "evidence": [
+    "AGENTS.md"
+   ],
+   "note": "no iterations"
+  },
+  {
+   "subtab": "Vertical Slice",
+   "id": "4.12",
+   "title": "EXPEDITE ITEMS WITHIN THE RECORDED LIMIT",
+   "status": "n/a",
+   "evidence": [
+    "docs/build/feature-order.json"
+   ],
+   "note": "no classes of service: the Developer names the next work"
+  },
+  {
+   "subtab": "Vertical Slice",
+   "id": "4.13",
+   "title": "EACH HAND-CODED CHILD COUNTS IN THE LIMIT",
+   "status": "n/a",
+   "evidence": [
+    "AGENTS.md"
+   ],
+   "note": "all code is written by AI helpers, no hand-coded items"
+  },
+  {
+   "subtab": "Vertical Slice",
+   "id": "4.14",
+   "title": "HAND-CODED CHILDREN PER DEVELOPER WITHIN THE RECORDED LIMIT",
+   "status": "n/a",
+   "evidence": [
+    "AGENTS.md"
+   ],
+   "note": "all code is written by AI helpers, no hand-coded items"
+  },
+  {
+   "subtab": "Vertical Slice",
+   "id": "4.15",
+   "title": "HAND-CODED PARALLEL CHILDREN WITHIN THE RECORDED LIMIT",
+   "status": "n/a",
+   "evidence": [
+    "AGENTS.md"
+   ],
+   "note": "all code is written by AI helpers, no hand-coded items"
+  },
+  {
+   "subtab": "Vertical Slice",
+   "id": "4.16",
+   "title": "AGENT-BUILT CHILDREN WITHIN THE RECORDED LIMIT",
+   "status": "partial",
+   "evidence": [
+    "docs/reviews/portfolio-goals/build-slices.json"
+   ],
+   "note": "adapted: one engine builder and one screen builder, later some more, each on own files; the limit stands in the plan and the orders, not on the issue"
+  },
+  {
+   "subtab": "Vertical Slice",
+   "id": "4.17",
+   "title": "HAND-CODED FEATURES PER DEVELOPER WITHIN THE LIMIT",
+   "status": "n/a",
+   "evidence": [
+    "AGENTS.md"
+   ],
+   "note": "all code is written by AI helpers, no hand-coded items"
+  },
+  {
+   "subtab": "Vertical Slice",
+   "id": "4.18",
+   "title": "OPEN BRANCHES PER DEVELOPER WITHIN THE LIMIT",
+   "status": "n/a",
+   "evidence": [
+    "AGENTS.md"
+   ],
+   "note": "all code is written by AI helpers, no hand-coded items"
+  },
+  {
+   "subtab": "Vertical Slice",
+   "id": "4.19",
+   "title": "CHILD LIMIT RECORDED BEFORE CHILDREN START",
+   "status": "partial",
+   "evidence": [
+    "docs/reviews/portfolio-goals/build-slices.json"
+   ],
+   "note": "adapted: the plan fixed two builders before the start; the issue names no number"
+  },
+  {
+   "subtab": "Vertical Slice",
+   "id": "4.20",
+   "title": "PER-DEVELOPER CHILD LIMIT RECORDED",
+   "status": "n/a",
+   "evidence": [
+    "AGENTS.md"
+   ],
+   "note": "all code is written by AI helpers, no hand-coded items"
+  },
+  {
+   "subtab": "Vertical Slice",
+   "id": "4.21",
+   "title": "PARALLEL CHILD LIMIT RECORDED",
+   "status": "n/a",
+   "evidence": [
+    "AGENTS.md"
+   ],
+   "note": "all code is written by AI helpers, no hand-coded items"
+  },
+  {
+   "subtab": "Vertical Slice",
+   "id": "4.22",
+   "title": "AGENT CHILD LIMIT RECORDED",
+   "status": "partial",
+   "evidence": [
+    "docs/reviews/portfolio-goals/build-slices.json"
+   ],
+   "note": "adapted: one engine builder and one screen builder, later some more, each on own files; the limit stands in the plan and the orders, not on the issue"
+  },
+  {
+   "subtab": "Vertical Slice",
+   "id": "4.23",
+   "title": "EXTRA BRANCHES ARE STACKED",
+   "status": "n/a",
+   "evidence": [
+    "AGENTS.md"
+   ],
+   "note": "all code is written by AI helpers, no hand-coded items"
+  },
+  {
+   "subtab": "Vertical Slice",
+   "id": "4.24",
+   "title": "PARENT AGENT LIMIT WITHIN THE TEAM AGENT LIMIT",
+   "status": "partial",
+   "evidence": [
+    "docs/reviews/portfolio-goals/build-slices.json"
+   ],
+   "note": "adapted: one engine builder and one screen builder, later some more, each on own files; the limit stands in the plan and the orders, not on the issue"
+  },
+  {
+   "subtab": "Vertical Slice",
+   "id": "5.1",
+   "title": "ITERATION LENGTH FIXED",
+   "status": "n/a",
+   "evidence": [
+    "AGENTS.md"
+   ],
+   "note": "no iterations: one feature at a time with two stops (AGENTS.md)"
+  },
+  {
+   "subtab": "Vertical Slice",
+   "id": "5.2",
+   "title": "FORECAST FROM MEASURED THROUGHPUT",
+   "status": "partial",
+   "evidence": [
+    "docs/build/feature-order.json"
+   ],
+   "note": "no forecast and no weekly chart — issue 504"
+  },
+  {
+   "subtab": "Vertical Slice",
+   "id": "5.3",
+   "title": "PROGRESS SHOWN",
+   "status": "partial",
+   "evidence": [
+    "docs/build/feature-order.json"
+   ],
+   "note": "no forecast and no weekly chart — issue 504"
+  },
+  {
+   "subtab": "Vertical Slice",
+   "id": "5.4",
+   "title": "SCOPE CHANGE RECORDED",
+   "status": "pass",
+   "evidence": [
+    "docs/reviews/fe-design/developer-list.json#FE-D-60",
+    "contracts/changelog.json"
+   ],
+   "note": "changes of the scope have numbers: FE-D-58 to FE-D-60, CR-API-36, CR-080"
+  },
+  {
+   "subtab": "Vertical Slice",
+   "id": "6.1",
+   "title": "FLAG TYPE NAMED",
+   "status": "n/a",
+   "evidence": [
+    "docs/specs/FEAT-033.json"
+   ],
+   "note": "no feature flags; Portfolio and Goals merge into feat together, at one yes of the Developer"
+  },
+  {
+   "subtab": "Vertical Slice",
+   "id": "6.2",
+   "title": "KILL SWITCH FOR RISKY FEATURES",
+   "status": "partial",
+   "evidence": [
+    "design/db/migration-plan.json"
+   ],
+   "note": "adapted: no switch from far on a phone without a server; the way back is a new release and the copy before the upgrade"
+  },
+  {
+   "subtab": "Vertical Slice",
+   "id": "6.3",
+   "title": "OLD APP VERSIONS KEEP WORKING",
+   "status": "n/a",
+   "evidence": [
+    "docs/specs/FEAT-033.json"
+   ],
+   "note": "app and engine ship in one APK"
+  },
+  {
+   "subtab": "Vertical Slice",
+   "id": "6.4",
+   "title": "SCHEMA CHANGE EXPAND-CONTRACT",
+   "status": "n/a",
+   "evidence": [
+    "apps/backend/tests/test_feat033_version_8.py"
+   ],
+   "note": "FEAT-033 adds no table, column or rule; database version 8 is answered in the record of FEAT-098"
+  },
+  {
+   "subtab": "Vertical Slice",
+   "id": "6.5",
+   "title": "ROLLOUT PLAN PER SLICE",
+   "status": "n/a",
+   "evidence": [
+    "docs/adr/0027-open-source.json"
+   ],
+   "note": "one phone, no steps of users"
+  },
+  {
+   "subtab": "Vertical Slice",
+   "id": "6.6",
+   "title": "EXPIRED FLAG FAILS THE PULL REQUEST",
+   "status": "n/a",
+   "evidence": [
+    "docs/specs/FEAT-033.json"
+   ],
+   "note": "no feature flags; Portfolio and Goals merge into feat together, at one yes of the Developer"
+  },
+  {
+   "subtab": "Vertical Slice",
+   "id": "7.1",
+   "title": "LAYER-FIRST BUILD",
+   "status": "pass",
+   "evidence": [
+    "docs/reviews/portfolio-goals/build-slices.json"
+   ],
+   "note": "avoided: every slice has engine and screen"
+  },
+  {
+   "subtab": "Vertical Slice",
+   "id": "7.2",
+   "title": "ESSENTIALS REBUILT PER FEATURE",
+   "status": "pass",
+   "evidence": [
+    "apps/frontend/lib/core/widgets/copy_tag.dart",
+    "apps/frontend/lib/features/watchlist/presentation/widgets/move_fields.dart"
+   ],
+   "note": "avoided: card, text field, frame and the sign for copying are shared parts of core/widgets"
+  },
+  {
+   "subtab": "Vertical Slice",
+   "id": "7.3",
+   "title": "DESIGN CHANGED INSIDE THE LOOP",
+   "status": "pass",
+   "evidence": [
+    "docs/reviews/fe-design/developer-list.json#FE-D-60"
+   ],
+   "note": "avoided: changes of the page have a number and a marked version; the Developer's word to them is open, Stop 1"
+  },
+  {
+   "subtab": "Vertical Slice",
+   "id": "7.4",
+   "title": "SLICE OPEN OVER 2 DAYS",
+   "status": "pass",
+   "evidence": [
+    "docs/specs/FEAT-033.json"
+   ],
+   "note": "avoided: each pull request of the Move was opened and merged within one day"
+  },
+  {
+   "subtab": "Vertical Slice",
+   "id": "7.5",
+   "title": "FLAG PAST ITS REMOVAL DATE",
+   "status": "n/a",
+   "evidence": [
+    "docs/specs/FEAT-033.json"
+   ],
+   "note": "no feature flags; Portfolio and Goals merge into feat together, at one yes of the Developer"
+  },
+  {
+   "subtab": "Vertical Slice",
+   "id": "7.6",
+   "title": "SLICE WITH NO DEMO",
+   "status": "partial",
+   "evidence": [
+    "apps/frontend/integration_test/portfolio_goals_journeys.dart#FEAT033 TC63"
+   ],
+   "note": "the page works in the app with the real engine, but no one has shown it on a phone yet — Stop 1"
+  },
+  {
+   "subtab": "Vertical Slice",
+   "id": "7.7",
+   "title": "NFR LEFT FOR THE END",
+   "status": "partial",
+   "evidence": [
+    "apps/backend/tests/test_feat033_move_speed.py#test_FEAT033_TC80_100_moves",
+    "docs/planning/non-functional-requirements.json"
+   ],
+   "note": "speed of the engine was tested in the slice; speed and memory on the phone are left — Full testing step"
+  },
+  {
+   "subtab": "Vertical Slice",
+   "id": "7.8",
+   "title": "SPIKE CODE MERGED",
+   "status": "n/a",
+   "evidence": [
+    "docs/specs/FEAT-033.json"
+   ],
+   "note": "no spike"
+  },
+  {
+   "subtab": "Vertical Slice",
+   "id": "8.1",
+   "title": "ALL GROUPS TICKED",
+   "status": "pass",
+   "evidence": [
+    "docs/build/features/FEAT-033/build-order.json"
+   ],
+   "note": "the groups of the part Vertical Slice are answered"
+  },
+  {
+   "subtab": "Vertical Slice",
+   "id": "8.2",
+   "title": "EXIT TICKS",
+   "status": "partial",
+   "evidence": [
+    "docs/reviews/portfolio-goals/build-slices.json"
+   ],
+   "note": "the order is recorded; the open rows above stay — Full testing step"
+  },
+  {
+   "subtab": "Seven Steps",
+   "id": "1.1",
+   "title": "VERTICAL SLICE EXIT TICKED",
+   "status": "pass",
+   "evidence": [
+    "docs/build/features/FEAT-033/build-order.json"
+   ],
+   "note": "the groups of the part Vertical Slice are answered"
+  },
+  {
+   "subtab": "Seven Steps",
+   "id": "1.2",
+   "title": "FEATURE IS NEXT IN ORDER",
+   "status": "partial",
+   "evidence": [
+    "docs/build/feature-order.json",
+    "docs/reviews/portfolio-goals/build-slices.json"
+   ],
+   "note": "adapted: the lead placed Portfolio and Goals next; the order inside them is the plan, feature-order.json still says \"not started\""
+  },
+  {
+   "subtab": "Seven Steps",
+   "id": "1.3",
+   "title": "SPEC APPROVED",
+   "status": "partial",
+   "evidence": [
+    "docs/specs/FEAT-033.json#In review"
+   ],
+   "note": "the spec is In review, its requirements are Draft; nobody has approved it — Full testing step"
+  },
+  {
+   "subtab": "Seven Steps",
+   "id": "1.4",
+   "title": "ISSUE CREATED",
+   "status": "pass",
+   "evidence": [
+    "docs/specs/FEAT-033.json",
+    "docs/reviews/portfolio-goals/build-slices.json"
+   ],
+   "note": "issue 622, named in every commit and pull request"
+  },
+  {
+   "subtab": "Seven Steps",
+   "id": "2.1",
+   "title": "DEFINITION OF READY WRITTEN",
+   "status": "partial",
+   "evidence": [
+    "docs/specs/FEAT-033.json#Readiness"
+   ],
+   "note": "no file with a definition of ready; the line in the spec holds it — issue 504"
+  },
+  {
+   "subtab": "Seven Steps",
+   "id": "2.2",
+   "title": "ESTIMATE RECORDED",
+   "status": "partial",
+   "evidence": [
+    "docs/build/feature-order.json"
+   ],
+   "note": "no estimate in days was written — issue 504"
+  },
+  {
+   "subtab": "Seven Steps",
+   "id": "2.3",
+   "title": "STEP ORDER FIXED",
+   "status": "partial",
+   "evidence": [
+    "docs/reviews/portfolio-goals/build-slices.json"
+   ],
+   "note": "adapted: engine and screen were built side by side on one contract; these checklist records come after the code"
+  },
+  {
+   "subtab": "Seven Steps",
+   "id": "2.4",
+   "title": "LAYER BUILD ORDER DECIDED",
+   "status": "pass",
+   "evidence": [
+    "design/backend/layers/layers-detail.json"
+   ],
+   "note": "Repository → Service → Controller, set in the back-end design"
+  },
+  {
+   "subtab": "Seven Steps",
+   "id": "2.5",
+   "title": "FRONT END MAY START ON THE MOCK",
+   "status": "partial",
+   "evidence": [
+    "apps/frontend/test/features/watchlist/feat033_move_form_test.dart"
+   ],
+   "note": "adapted: the page was built on a hand-written store, not on a mock made from the contract"
+  },
+  {
+   "subtab": "Seven Steps",
+   "id": "2.6",
+   "title": "ACCEPTANCE TESTS FIRST",
+   "status": "partial",
+   "evidence": [
+    "apps/backend/tests/test_feat033_move_bond.py",
+    "apps/frontend/test/features/watchlist/feat033_move_form_test.dart"
+   ],
+   "note": "adapted: tests and code came in the same commits; that each test failed first is not written down"
+  },
+  {
+   "subtab": "Seven Steps",
+   "id": "2.7",
+   "title": "TEST MIX SET",
+   "status": "partial",
+   "evidence": [
+    "docs/planning/test-plan.json"
+   ],
+   "note": "adapted: the mix of the test plan; no share was set for this work"
+  },
+  {
+   "subtab": "Seven Steps",
+   "id": "2.8",
+   "title": "CHANGE REQUEST PATH",
+   "status": "pass",
+   "evidence": [
+    "contracts/changelog.json",
+    "docs/reviews/db-changes/2027-01-01-cr-080-the-first-payout-of-the-seller.json",
+    "docs/reviews/fe-design/developer-list.json"
+   ],
+   "note": "changes have numbers: CR-API-36, CR-080, FE-D-58 to FE-D-60"
+  },
+  {
+   "subtab": "Seven Steps",
+   "id": "2.9",
+   "title": "PAIRING FOR HIGH RISK",
+   "status": "partial",
+   "evidence": [
+    "AGENTS.md"
+   ],
+   "note": "adapted: a second reader checked the code in two rounds instead of a pair; the independent audits are open"
+  },
+  {
+   "subtab": "Seven Steps",
+   "id": "3.1",
+   "title": "STEP 1 · REQUIREMENTS",
+   "status": "pass",
+   "evidence": [
+    "docs/specs/FEAT-033.json",
+    "docs/planning/traceability-matrix.json"
+   ],
+   "note": "the spec says it in plain words with its cases"
+  },
+  {
+   "subtab": "Seven Steps",
+   "id": "3.2",
+   "title": "STEP 2 · DESIGN",
+   "status": "partial",
+   "evidence": [
+    "design/frontend/stitch/confirmed/watchlist",
+    "docs/planning/locks/front-end-design-v1.36.0.json"
+   ],
+   "note": "the page with its states is there, locked PROVISIONAL — Stop 1"
+  },
+  {
+   "subtab": "Seven Steps",
+   "id": "3.3",
+   "title": "STEP 3 · CONTRACT",
+   "status": "partial",
+   "evidence": [
+    "contracts/openapi.yaml",
+    "docs/build/features/FEAT-033/contract-build.json"
+   ],
+   "note": "written; its approval and the lint on GitHub are open — Complete step"
+  },
+  {
+   "subtab": "Seven Steps",
+   "id": "3.4",
+   "title": "STEP 4 · DATABASE",
+   "status": "pass",
+   "evidence": [
+    "docs/build/features/FEAT-033/db-build.json"
+   ],
+   "note": "no change was needed: FEAT-033 adds no table, column or rule; database version 8 is answered in the record of FEAT-098"
+  },
+  {
+   "subtab": "Seven Steps",
+   "id": "3.5",
+   "title": "STEP 5 · BACK END",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/src/features/watchlist/service.py#def move_bond",
+    "apps/backend/src/features/watchlist/controller.py#def add_move",
+    "apps/backend/src/app.py#PortfolioService"
+   ],
+   "note": "repository, service and controller are built, each with its tests, and app.py opens the doors"
+  },
+  {
+   "subtab": "Seven Steps",
+   "id": "3.6",
+   "title": "STEP 6 · FRONT END",
+   "status": "pass",
+   "evidence": [
+    "docs/build/features/FEAT-033/fe-build.json"
+   ],
+   "note": "built; open rows stand there"
+  },
+  {
+   "subtab": "Seven Steps",
+   "id": "3.7",
+   "title": "STEP 7 · TEST & COMMIT",
+   "status": "pending",
+   "evidence": [
+    "AGENTS.md"
+   ],
+   "note": "the Developer's check by hand, Stop 1 and Stop 2"
+  },
+  {
+   "subtab": "Seven Steps",
+   "id": "3.8",
+   "title": "MOCK MATCHES THE CURRENT CONTRACT",
+   "status": "partial",
+   "evidence": [
+    "apps/frontend/test/features/watchlist/move_host.dart"
+   ],
+   "note": "the stand-in of the pages is written by hand (FakeMoves); no mock is made from the contract — issue 504"
+  },
+  {
+   "subtab": "Seven Steps",
+   "id": "4.1",
+   "title": "STEP 1 EVIDENCE",
+   "status": "pass",
+   "evidence": [
+    "docs/specs/FEAT-033.json",
+    "docs/planning/traceability-matrix.json"
+   ],
+   "note": "criteria and cases in the spec, one row in the matrix"
+  },
+  {
+   "subtab": "Seven Steps",
+   "id": "4.2",
+   "title": "STEP 2 EVIDENCE",
+   "status": "pass",
+   "evidence": [
+    "design/frontend/stitch/confirmed/watchlist"
+   ],
+   "note": "the page file shows the states and windows"
+  },
+  {
+   "subtab": "Seven Steps",
+   "id": "4.3",
+   "title": "STEP 3 EVIDENCE",
+   "status": "pass",
+   "evidence": [
+    "contracts/openapi.yaml",
+    "docs/reviews/portfolio-goals/verification-report.json#Spectral: 0 errors, 2 warnings",
+    "docs/reviews/portfolio-goals/gaps.json#D-03"
+   ],
+   "note": "contracts/openapi.yaml 0.10.0-dev.6: 0 lint errors, and the breaking changes are approved by the decisions D-03 and D-04"
+  },
+  {
+   "subtab": "Seven Steps",
+   "id": "4.4",
+   "title": "STEP 4 EVIDENCE",
+   "status": "n/a",
+   "evidence": [
+    "docs/build/features/FEAT-033/db-build.json"
+   ],
+   "note": "FEAT-033 adds no table, column or rule; database version 8 is answered in the record of FEAT-098"
+  },
+  {
+   "subtab": "Seven Steps",
+   "id": "4.5",
+   "title": "STEP 5 EVIDENCE",
+   "status": "pass",
+   "evidence": [
+    "docs/build/features/FEAT-033/be-build.json",
+    ".github/workflows/code-checks.yml"
+   ],
+   "note": "GitHub run 53178174274 of d85a3d581, 5,222 engine tests green"
+  },
+  {
+   "subtab": "Seven Steps",
+   "id": "4.6",
+   "title": "STEP 6 EVIDENCE",
+   "status": "pass",
+   "evidence": [
+    "apps/frontend/test/features/watchlist/feat033_move_pictures_test.dart",
+    "apps/frontend/integration_test/portfolio_goals_journeys.dart#FEAT033 TC63"
+   ],
+   "note": "pictures of the form, the question, the old payouts, moving and not stored stand, and the page runs on Android 9 (run 53193733701 of 33b6c74a1); the Developer said yes to the new look of the Watchlist on 2027-01-02, \"Yeah, all design is good. Already informed.\"; the layout file (commit 744bc1028) and the 7 approved pictures (commit 8d5384b09, from run 53214969115 on GitHub) have it"
+  },
+  {
+   "subtab": "Seven Steps",
+   "id": "4.7",
+   "title": "STEP 7 EVIDENCE",
+   "status": "pending",
+   "evidence": [
+    "AGENTS.md"
+   ],
+   "note": "green run into feat and approval, Complete step"
+  },
+  {
+   "subtab": "Seven Steps",
+   "id": "4.8",
+   "title": "EVERY TIER RUNS ALL SEVEN STEPS",
+   "status": "pass",
+   "evidence": [
+    "AGENTS.md"
+   ],
+   "note": "the same steps for every part"
+  },
+  {
+   "subtab": "Seven Steps",
+   "id": "4.9",
+   "title": "N/A STEP HAS A REASON",
+   "status": "pass",
+   "evidence": [
+    "docs/build/features/FEAT-033/build-order.json"
+   ],
+   "note": "each n/a has its reason"
+  },
+  {
+   "subtab": "Seven Steps",
+   "id": "4.10",
+   "title": "SAME TESTS AND DONE FOR EVERY TIER",
+   "status": "pass",
+   "evidence": [
+    "AGENTS.md"
+   ],
+   "note": "one rule for every part"
+  },
+  {
+   "subtab": "Seven Steps",
+   "id": "5.1",
+   "title": "REVIEW BEFORE MERGE",
+   "status": "pending",
+   "evidence": [
+    "AGENTS.md"
+   ],
+   "note": "a second reader checked the code in two rounds; the independent audits of the rule are open, Full testing step"
+  },
+  {
+   "subtab": "Seven Steps",
+   "id": "5.2",
+   "title": "SECURITY DELTA CHECKED",
+   "status": "pass",
+   "evidence": [
+    "design/security/threat-model.json#FN-01",
+    "apps/backend/tests/test_feat033_move_bond.py#test_FEAT033_TC76_a_move_needs_the_nonce"
+   ],
+   "note": "every route asks for the key of the engine, and FN-01 of the threat model answers the six questions for this feature"
+  },
+  {
+   "subtab": "Seven Steps",
+   "id": "5.3",
+   "title": "TELEMETRY PER SLICE",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/tests/test_feat033_move_bond.py#test_FEAT033_TC78_no_private_value"
+   ],
+   "note": "the engine writes the operation and its result, never an amount or a name"
+  },
+  {
+   "subtab": "Seven Steps",
+   "id": "5.4",
+   "title": "DOCS IN THE SAME PULL REQUEST",
+   "status": "pass",
+   "evidence": [
+    "docs/user/how-to/save-a-bond-to-the-watchlist.json#Move a bond that you bought to the Portfolio",
+    "docs/user/index.json"
+   ],
+   "note": "the guide tells about the Move in the same branch as its code"
+  },
+  {
+   "subtab": "Seven Steps",
+   "id": "5.5",
+   "title": "RTM ROW VERIFIED",
+   "status": "pending",
+   "evidence": [
+    "docs/planning/traceability-matrix.json"
+   ],
+   "note": "the row moves to Verified at the Complete step"
+  },
+  {
+   "subtab": "Seven Steps",
+   "id": "5.6",
+   "title": "PRODUCT OWNER ACCEPTANCE",
+   "status": "pending",
+   "evidence": [
+    "AGENTS.md"
+   ],
+   "note": "the Developer's yes, Stop 2"
+  },
+  {
+   "subtab": "Seven Steps",
+   "id": "5.7",
+   "title": "DEPLOYED TO STAGING",
+   "status": "pending",
+   "evidence": [
+    ".github/workflows/code-checks.yml"
+   ],
+   "note": "android-build is green, but no build with the Move was put on the phone, Stop 1"
+  },
+  {
+   "subtab": "Seven Steps",
+   "id": "6.1",
+   "title": "ACCESS TESTS PER ENDPOINT",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/tests/test_feat009_gate.py"
+   ],
+   "note": "every route refuses a call without the key"
+  },
+  {
+   "subtab": "Seven Steps",
+   "id": "6.2",
+   "title": "IDEMPOTENT WRITES",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/tests/test_feat033_move_bond.py#test_FEAT033_TC81_TC82_the_same_key_moves_once",
+    "apps/frontend/test/features/watchlist/feat033_move_ask_test.dart#FEAT033 TC62"
+   ],
+   "note": "each Move has its key; a second tap and a lost answer give the first answer"
+  },
+  {
+   "subtab": "Seven Steps",
+   "id": "6.3",
+   "title": "ERROR CODES CATALOGUED",
+   "status": "pass",
+   "evidence": [
+    "design/backend/errors-logs/errors-detail.json",
+    "apps/backend/tests/test_feat033_contract_answers.py",
+    "apps/backend/tests/test_feat033_move_bond.py"
+   ],
+   "note": "the codes of the catalogue are used"
+  },
+  {
+   "subtab": "Seven Steps",
+   "id": "6.4",
+   "title": "PRODUCT EVENTS FIRING",
+   "status": "n/a",
+   "evidence": [
+    "docs/adr/0027-open-source.json"
+   ],
+   "note": "no analytics"
+  },
+  {
+   "subtab": "Seven Steps",
+   "id": "6.5",
+   "title": "EXPLORATORY SESSION HELD",
+   "status": "partial",
+   "evidence": [
+    "docs/specs/FEAT-033.json"
+   ],
+   "note": "the spec asks for 20 to 30 minutes on the phone; not held — Full testing step"
+  },
+  {
+   "subtab": "Seven Steps",
+   "id": "6.6",
+   "title": "DEVICE AND BROWSER MATRIX RUN",
+   "status": "pass",
+   "evidence": [
+    "apps/frontend/integration_test/portfolio_goals_journeys.dart#FEAT033 TC63",
+    ".github/workflows/journey-tests.yml"
+   ],
+   "note": "on the emulators with Android 9 and 16 with 4 GB memory a bond is moved (run 53193733701 of 33b6c74a1); no web app, so no browser"
+  },
+  {
+   "subtab": "Seven Steps",
+   "id": "6.7",
+   "title": "OFFLINE AND SLOW NETWORK CHECKED",
+   "status": "pass",
+   "evidence": [
+    "apps/frontend/test/features/watchlist/feat033_move_ask_test.dart#FEAT033 TC61",
+    "apps/frontend/test/features/watchlist/feat033_move_ask_test.dart#FEAT033 TC62 a lost answer",
+    "apps/backend/tests/test_feat033_move_bond.py#test_FEAT033_TC45_no_website_is_asked"
+   ],
+   "note": "no answer to the reading, a lost answer and a refused answer are tested; the Move asks no website"
+  },
+  {
+   "subtab": "Seven Steps",
+   "id": "6.8",
+   "title": "MERGED-EARLY SLICE DARK BY DEFAULT",
+   "status": "n/a",
+   "evidence": [
+    "docs/specs/FEAT-033.json"
+   ],
+   "note": "no feature flags; Portfolio and Goals merge into feat together, at one yes of the Developer"
+  },
+  {
+   "subtab": "Seven Steps",
+   "id": "7.1",
+   "title": "MAIN GREEN",
+   "status": "pass",
+   "evidence": [
+    "AGENTS.md"
+   ],
+   "note": "feat was not touched by this work"
+  },
+  {
+   "subtab": "Seven Steps",
+   "id": "7.2",
+   "title": "ONE CHANGE PER COMMIT",
+   "status": "partial",
+   "evidence": [
+    "AGENTS.md"
+   ],
+   "note": "GAP: engine and form came in large commits; the repairs after them are smaller — Complete step"
+  },
+  {
+   "subtab": "Seven Steps",
+   "id": "7.3",
+   "title": "REBASED ON LATEST MAIN",
+   "status": "pending",
+   "evidence": [
+    "AGENTS.md",
+    "docs/reviews/portfolio-goals/verification-report.json#2. Runs on GitHub"
+   ],
+   "note": "feat 3.5.0 was taken into the base on 2027-01-01 (pull request 678) and everything ran again; before the merge into feat it is done once more, Complete step"
+  },
+  {
+   "subtab": "Seven Steps",
+   "id": "7.4",
+   "title": "TECH DEBT LOGGED",
+   "status": "partial",
+   "evidence": [
+    "docs/specs/FEAT-033.json"
+   ],
+   "note": "the gaps were told to the lead with file and line; no due date — issue 504"
+  },
+  {
+   "subtab": "Seven Steps",
+   "id": "8.1",
+   "title": "CODE BEFORE CONTRACT",
+   "status": "partial",
+   "evidence": [
+    "docs/reviews/portfolio-goals/build-slices.json",
+    "contracts/openapi.yaml"
+   ],
+   "note": "adapted: the plan puts the contract first; contract and code stand in the same commit 0772d692, so it cannot be proven"
+  },
+  {
+   "subtab": "Seven Steps",
+   "id": "8.2",
+   "title": "ONE STATE ONLY",
+   "status": "pass",
+   "evidence": [
+    "apps/frontend/test/features/watchlist/feat033_move_pictures_test.dart"
+   ],
+   "note": "avoided: empty, needed, filled, question, old payouts, moving and not stored are built and tested"
+  },
+  {
+   "subtab": "Seven Steps",
+   "id": "8.3",
+   "title": "UNTESTED LAYER",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/tests/test_feat033_add_bought.py",
+    "apps/backend/tests/test_feat033_move_bond.py#test_FEAT033_TC36_one_tap",
+    "apps/frontend/test/features/watchlist/feat033_move_form_test.dart#FEAT033 TC1 the head card"
+   ],
+   "note": "avoided: store, service and page have tests"
+  },
+  {
+   "subtab": "Seven Steps",
+   "id": "8.4",
+   "title": "HAND CHECK ONLY",
+   "status": "pass",
+   "evidence": [
+    "apps/frontend/test/real_move_test.dart#FEAT033 TC28"
+   ],
+   "note": "avoided: the store of the app is tested with a real engine; nothing was checked by hand only"
+  },
+  {
+   "subtab": "Seven Steps",
+   "id": "8.5",
+   "title": "STEP SKIPPED ON A SHORT TASK",
+   "status": "partial",
+   "evidence": [
+    "docs/build/features/FEAT-033/build-order.json"
+   ],
+   "note": "the records of the steps were written after the code — Full testing step"
+  },
+  {
+   "subtab": "Seven Steps",
+   "id": "8.6",
+   "title": "LOCKED DESIGN CHANGED SILENTLY",
+   "status": "pass",
+   "evidence": [
+    "docs/reviews/fe-design/developer-list.json#FE-D-60",
+    "contracts/CHANGELOG.md"
+   ],
+   "note": "avoided: changes have numbers"
+  },
+  {
+   "subtab": "Seven Steps",
+   "id": "8.7",
+   "title": "RED MAIN LEFT OPEN",
+   "status": "n/a",
+   "evidence": [
+    "AGENTS.md"
+   ],
+   "note": "this work is not in feat"
+  },
+  {
+   "subtab": "Seven Steps",
+   "id": "9.1",
+   "title": "ALL GROUPS TICKED",
+   "status": "pass",
+   "evidence": [
+    "docs/build/features/FEAT-033/build-order.json"
+   ],
+   "note": "every group is answered"
+  },
+  {
+   "subtab": "Seven Steps",
+   "id": "9.2",
+   "title": "EXIT TICKS",
+   "status": "partial",
+   "evidence": [
+    "docs/build/features/FEAT-033/build-order.json"
+   ],
+   "note": "in use; the open rows above — Full testing step"
+  },
+  {
+   "subtab": "Agent Tasks",
+   "id": "1.1",
+   "title": "AI BUILD GATE LOCKED",
+   "status": "partial",
+   "evidence": [
+    "docs/build/step5-gate.json"
+   ],
+   "note": "the AI Build Gate waits for the Developer — Complete step"
+  },
+  {
+   "subtab": "Agent Tasks",
+   "id": "1.2",
+   "title": "SEVEN STEPS EXIT TICKED",
+   "status": "pass",
+   "evidence": [
+    "docs/build/features/FEAT-033/build-order.json"
+   ],
+   "note": "every group is answered"
+  },
+  {
+   "subtab": "Agent Tasks",
+   "id": "2.1",
+   "title": "TASK LIST PER SLICE",
+   "status": "partial",
+   "evidence": [
+    "docs/reviews/portfolio-goals/build-slices.json"
+   ],
+   "note": "adapted: the plan lists the work by slice and by engine and screen, not task by task"
+  },
+  {
+   "subtab": "Agent Tasks",
+   "id": "2.2",
+   "title": "TASK CARD FIELDS",
+   "status": "partial",
+   "evidence": [
+    "docs/reviews/portfolio-goals/build-slices.json"
+   ],
+   "note": "no card with files, estimate and risk for each task — issue 504"
+  },
+  {
+   "subtab": "Agent Tasks",
+   "id": "2.3",
+   "title": "TASK SIZE CAP",
+   "status": "partial",
+   "evidence": [
+    "docs/reviews/portfolio-goals/build-slices.json"
+   ],
+   "note": "GAP: the commits are far above 400 changed lines (0772d692 most of all) — issue 504"
+  },
+  {
+   "subtab": "Agent Tasks",
+   "id": "2.4",
+   "title": "HUMAN-LED TASKS MARKED",
+   "status": "partial",
+   "evidence": [
+    "docs/reviews/portfolio-goals/build-slices.json"
+   ],
+   "note": "adapted: the plan names where to look hardest; the Developer decides at the stops, no human leads a task"
+  },
+  {
+   "subtab": "Agent Tasks",
+   "id": "2.5",
+   "title": "TASK DEPENDENCIES LISTED",
+   "status": "pass",
+   "evidence": [
+    "docs/reviews/portfolio-goals/build-slices.json"
+   ],
+   "note": "the plan names what each slice needs"
+  },
+  {
+   "subtab": "Agent Tasks",
+   "id": "2.6",
+   "title": "DONE PER TASK",
+   "status": "partial",
+   "evidence": [
+    ".github/workflows/code-checks.yml"
+   ],
+   "note": "each pull request was merged with green tests; the code job stays red for five known tracking errors — Complete step"
+  },
+  {
+   "subtab": "Agent Tasks",
+   "id": "2.7",
+   "title": "FAILING TEST FIRST",
+   "status": "partial",
+   "evidence": [
+    "apps/backend/tests/test_feat033_move_bond.py"
+   ],
+   "note": "adapted: as Seven Steps 2.6, the failing run is not written down"
+  },
+  {
+   "subtab": "Agent Tasks",
+   "id": "2.8",
+   "title": "GENERATED CODE FROM THE CONTRACT",
+   "status": "pass",
+   "evidence": [
+    "apps/frontend/lib/core/network/generated/engine_api.dart"
+   ],
+   "note": "generated client and models"
+  },
+  {
+   "subtab": "Agent Tasks",
+   "id": "2.9",
+   "title": "APPLIED CHANGESETS UNTOUCHED",
+   "status": "pass",
+   "evidence": [
+    "db/on-device"
+   ],
+   "note": "versions 1 to 7 are untouched, 8 is not released"
+  },
+  {
+   "subtab": "Agent Tasks",
+   "id": "2.10",
+   "title": "HUMAN ACCEPTS BEFORE THE NEXT TASK",
+   "status": "partial",
+   "evidence": [
+    "AGENTS.md"
+   ],
+   "note": "adapted: the lead accepts each pull request; the Developer looks at the stops"
+  },
+  {
+   "subtab": "Agent Tasks",
+   "id": "2.11",
+   "title": "PARALLEL TASKS ONLY AFTER CONTRACT FREEZE",
+   "status": "partial",
+   "evidence": [
+    "docs/reviews/portfolio-goals/build-slices.json",
+    "contracts/openapi.yaml"
+   ],
+   "note": "adapted: the plan lets the screen start when the contract is merged; git shows one commit for both"
+  },
+  {
+   "subtab": "Agent Tasks",
+   "id": "2.12",
+   "title": "EXISTING CODE SEARCHED FIRST",
+   "status": "partial",
+   "evidence": [
+    ".github/pull_request_template.md"
+   ],
+   "note": "the pull requests name what is used again; no copy checker — issue 503"
+  },
+  {
+   "subtab": "Agent Tasks",
+   "id": "3.1",
+   "title": "MIGRATION TASK INPUTS",
+   "status": "n/a",
+   "evidence": [
+    "apps/backend/tests/test_feat033_version_8.py"
+   ],
+   "note": "FEAT-033 adds no table, column or rule; database version 8 is answered in the record of FEAT-098"
+  },
+  {
+   "subtab": "Agent Tasks",
+   "id": "3.2",
+   "title": "REPOSITORY TASK INPUTS",
+   "status": "partial",
+   "evidence": [
+    "design/backend/data-access/query-index-map.json"
+   ],
+   "note": "queries and indexes are listed; expected row counts are not — issue 504"
+  },
+  {
+   "subtab": "Agent Tasks",
+   "id": "3.3",
+   "title": "SERVICE TASK INPUTS",
+   "status": "pass",
+   "evidence": [
+    "docs/specs/FEAT-033.json",
+    "design/backend/errors-logs/errors-detail.json"
+   ],
+   "note": "rules, sums and errors were given"
+  },
+  {
+   "subtab": "Agent Tasks",
+   "id": "3.4",
+   "title": "CONTROLLER TASK INPUTS",
+   "status": "pass",
+   "evidence": [
+    "contracts/openapi.yaml",
+    "contracts/schemas/bond.json"
+   ],
+   "note": "operation, limits and errors were given"
+  },
+  {
+   "subtab": "Agent Tasks",
+   "id": "3.5",
+   "title": "COMPONENT TASK INPUTS",
+   "status": "pass",
+   "evidence": [
+    "design/frontend/stitch/confirmed/watchlist",
+    "docs/specs/FEAT-033.json"
+   ],
+   "note": "the page shows parts, states and words"
+  },
+  {
+   "subtab": "Agent Tasks",
+   "id": "3.6",
+   "title": "PAGE TASK INPUTS",
+   "status": "pass",
+   "evidence": [
+    "design/frontend/stitch/confirmed/watchlist",
+    "docs/reviews/portfolio-goals/build-slices.json"
+   ],
+   "note": "place, calls and way back were given"
+  },
+  {
+   "subtab": "Agent Tasks",
+   "id": "4.1",
+   "title": "CONTEXT PACK PER SLICE",
+   "status": "partial",
+   "evidence": [
+    "docs/reviews/portfolio-goals/build-slices.json"
+   ],
+   "note": "no context pack; the plan and the orders carry the inputs — issue 504"
+  },
+  {
+   "subtab": "Agent Tasks",
+   "id": "4.2",
+   "title": "NO REAL DATA IN THE PACK",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/tests/move_help.py"
+   ],
+   "note": "only made-up bonds and amounts"
+  },
+  {
+   "subtab": "Agent Tasks",
+   "id": "4.3",
+   "title": "TASK LOG KEPT",
+   "status": "partial",
+   "evidence": [
+    "docs/ai/tool-register.json"
+   ],
+   "note": "tool and model are known, tokens and retries are not kept — issue 504"
+  },
+  {
+   "subtab": "Agent Tasks",
+   "id": "4.4",
+   "title": "CI IS THE PROOF",
+   "status": "pass",
+   "evidence": [
+    ".github/workflows/code-checks.yml"
+   ],
+   "note": "GitHub ran the full suites for each pull request"
+  },
+  {
+   "subtab": "Agent Tasks",
+   "id": "4.5",
+   "title": "TWO FAILURES GO TO A HUMAN",
+   "status": "pass",
+   "evidence": [
+    "AGENTS.md"
+   ],
+   "note": "after two failures the Developer is asked"
+  },
+  {
+   "subtab": "Agent Tasks",
+   "id": "5.1",
+   "title": "ONE COMPONENT AT A TIME",
+   "status": "partial",
+   "evidence": [
+    "docs/reviews/portfolio-goals/build-slices.json"
+   ],
+   "note": "adapted: built page by page, not part by part"
+  },
+  {
+   "subtab": "Agent Tasks",
+   "id": "5.2",
+   "title": "TASK NAMES TOKENS AND SHARED WIDGETS",
+   "status": "pass",
+   "evidence": [
+    "config/scripts/check_flutter_imports.sh"
+   ],
+   "note": "colours and letter sizes by hand fail the check"
+  },
+  {
+   "subtab": "Agent Tasks",
+   "id": "5.3",
+   "title": "TASK NAMES ACCESSIBILITY CHECKS",
+   "status": "pass",
+   "evidence": [
+    "apps/frontend/test/features/watchlist/feat033_move_phones_test.dart#FEAT033 TC77 TC79"
+   ],
+   "note": "touch size, names and letters up to 200 % are tested for form, question and list"
+  },
+  {
+   "subtab": "Agent Tasks",
+   "id": "5.4",
+   "title": "TASK NAMES WIDGET TEST STATES",
+   "status": "pass",
+   "evidence": [
+    "apps/frontend/test/features/watchlist/feat033_move_pictures_test.dart",
+    "apps/frontend/test/features/watchlist/feat033_move_form_test.dart#FEAT033 TC1 the head card"
+   ],
+   "note": "each state has its widget test and its picture: empty, needed, filled, question, old payouts, moving and not stored; the layer rules find no storage and no network in a widget"
+  },
+  {
+   "subtab": "Agent Tasks",
+   "id": "6.1",
+   "title": "ONE LAYER AT A TIME",
+   "status": "partial",
+   "evidence": [
+    "docs/reviews/portfolio-goals/build-slices.json"
+   ],
+   "note": "adapted: one slice at a time through all layers"
+  },
+  {
+   "subtab": "Agent Tasks",
+   "id": "6.2",
+   "title": "THEN THE NEXT LAYER",
+   "status": "n/a",
+   "evidence": [
+    "docs/reviews/portfolio-goals/build-slices.json"
+   ],
+   "note": "see 6.1"
+  },
+  {
+   "subtab": "Agent Tasks",
+   "id": "7.1",
+   "title": "ONE NARROW TASK",
+   "status": "partial",
+   "evidence": [
+    "docs/reviews/portfolio-goals/build-slices.json"
+   ],
+   "note": "adapted: each helper had one part (engine, goals, app, documents) and went on in its session with the next order"
+  },
+  {
+   "subtab": "Agent Tasks",
+   "id": "7.2",
+   "title": "FRESH SESSION PER TASK",
+   "status": "partial",
+   "evidence": [
+    "docs/reviews/portfolio-goals/build-slices.json"
+   ],
+   "note": "adapted: each helper had one part (engine, goals, app, documents) and went on in its session with the next order"
+  },
+  {
+   "subtab": "Agent Tasks",
+   "id": "7.3",
+   "title": "SHORT PROJECT NOTES FILE",
+   "status": "pass",
+   "evidence": [
+    "AGENTS.md"
+   ],
+   "note": "AGENTS.md ≤ 200 lines (guard G-010)"
+  },
+  {
+   "subtab": "Agent Tasks",
+   "id": "7.4",
+   "title": "DESIGN SETTLED BEFORE AGENT TOKENS",
+   "status": "partial",
+   "evidence": [
+    "design/frontend/stitch/confirmed/watchlist",
+    "docs/reviews/fe-design/developer-list.json"
+   ],
+   "note": "the page was locked before the code, PROVISIONAL — Stop 1"
+  },
+  {
+   "subtab": "Agent Tasks",
+   "id": "7.5",
+   "title": "NO SESSION THAT RE-READS EVERYTHING",
+   "status": "partial",
+   "evidence": [
+    "AGENTS.md"
+   ],
+   "note": "adapted: a long session is shortened, not started anew"
+  },
+  {
+   "subtab": "Agent Tasks",
+   "id": "8.1",
+   "title": "WHOLE FEATURE IN ONE TASK",
+   "status": "partial",
+   "evidence": [
+    "docs/reviews/portfolio-goals/build-slices.json"
+   ],
+   "note": "adapted: a helper built the engine part of several slices in one order"
+  },
+  {
+   "subtab": "Agent Tasks",
+   "id": "8.2",
+   "title": "LAYER SKIPPED",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/.importlinter.ini",
+    ".github/workflows/code-checks.yml"
+   ],
+   "note": "avoided: the layer rules are green in run 53178174274"
+  },
+  {
+   "subtab": "Agent Tasks",
+   "id": "8.3",
+   "title": "TASK WITHOUT A TEST",
+   "status": "pass",
+   "evidence": [
+    "docs/planning/traceability-matrix.json",
+    "docs/specs/FEAT-033.json"
+   ],
+   "note": "avoided: every case has its test"
+  },
+  {
+   "subtab": "Agent Tasks",
+   "id": "8.4",
+   "title": "TASK WITHOUT DESIGN INPUT",
+   "status": "pass",
+   "evidence": [
+    "design/frontend/stitch/confirmed/watchlist"
+   ],
+   "note": "avoided: the page came first"
+  },
+  {
+   "subtab": "Agent Tasks",
+   "id": "8.5",
+   "title": "SESSION REUSED ACROSS TASKS",
+   "status": "partial",
+   "evidence": [
+    "docs/reviews/portfolio-goals/build-slices.json"
+   ],
+   "note": "adapted: each helper had one part (engine, goals, app, documents) and went on in its session with the next order"
+  },
+  {
+   "subtab": "Agent Tasks",
+   "id": "8.6",
+   "title": "HAND-WRITTEN CLIENT",
+   "status": "pass",
+   "evidence": [
+    "apps/frontend/lib/core/network/generated/engine_api.dart"
+   ],
+   "note": "avoided: generated"
+  },
+  {
+   "subtab": "Agent Tasks",
+   "id": "8.7",
+   "title": "EDITED APPLIED CHANGESET",
+   "status": "pass",
+   "evidence": [
+    "db/on-device"
+   ],
+   "note": "avoided: no released version was edited"
+  },
+  {
+   "subtab": "Agent Tasks",
+   "id": "9.1",
+   "title": "ALL GROUPS TICKED",
+   "status": "pass",
+   "evidence": [
+    "docs/build/features/FEAT-033/build-order.json"
+   ],
+   "note": "every group is answered"
+  },
+  {
+   "subtab": "Agent Tasks",
+   "id": "9.2",
+   "title": "EXIT TICKS",
+   "status": "partial",
+   "evidence": [
+    "docs/build/features/FEAT-033/build-order.json"
+   ],
+   "note": "the rules are in use; the open rows above — Full testing step"
+  }
+ ]
+}
