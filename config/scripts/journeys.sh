@@ -397,6 +397,6 @@ if [ -z "$KEPT" ]; then   # a silent NSE and a packed list, in an empty app of t
   "${PHONE[@]}" shell am force-stop "$APP"
   inside 'rm -rf files databases shared_prefs'
   for part in 8 9 10; do start "$part"; finish "$part" passed; done
-  inside 'cat files/seen-answers.txt' | tee "${SEEN:-.}/zz-answers.txt"
+  inside 'cat files/seen-answers.txt' | tee ${SEEN:+"$SEEN/zz-answers.txt"}   # only GitHub keeps them
 fi
 echo "all journeys passed"

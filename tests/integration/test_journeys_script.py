@@ -216,3 +216,68 @@ def test_on_the_phone_of_a_person_no_list_of_its_apps_is_shown(tmp_path):
     _, _, fault = ask(tmp_path, adb, "KEPT=installed.apk; within 1 install x")
     assert "meminfo" in fault
     assert "logcat" not in fault and "dumpsys" not in fault
+
+
+# A phone that does everything right: it remembers what was asked, which file was brought last and which part runs.
+GOOD = """
+here="$(dirname "$0")"; shift 2; asked="$*"; echo "$asked" >> "$here/asked"
+case "$asked" in
+  push*) echo "$2" > "$here/brought";;
+  *"pm install"*) cp "$(cat "$here/brought")" "$here/on-the-phone"; echo Success;;
+  *"pm path"*) sha256sum "$here/on-the-phone";;
+  *getprop*) echo 1;;
+  *"dumpsys power"*) echo mWakefulness=Awake;;
+  *stay_on_while*) echo 3;;
+  *journey-part*) echo "$asked" | sed 's/.*echo \\([0-9]*\\) .*/\\1/' > "$here/part"; rm -f "$here/ended";;
+  *"date +%s"*) echo 1700000000000;;
+  *pidof*) [ -e "$here/ended" ] || echo 77;;
+  *"logcat -d"*) if [ "$(cat "$here/part")" = 3 ]; then touch "$here/ended"; echo "JOURNEYS: the app is closed now"
+                 else echo "All tests passed!"; fi;;
+  *seen-answers*) echo "the answers of the phone";;
+esac"""
+
+
+def run_it(tmp_path, *more, adb=GOOD, **names):
+    """The real script with a clock that does not wait, in a folder of its own."""
+    for name, words in {
+        "adb": adb,
+        "sleep": ":",
+        "python3": ":",
+        "aapt2": "echo \"package: name='com.dkbondtracker.app.test' \"",
+    }.items():
+        place = tmp_path / "sdk/build-tools/1" / name if name == "aapt2" else tmp_path / name
+        place.parent.mkdir(parents=True, exist_ok=True)
+        place.write_text(f"#!/bin/bash\n{words}\n", encoding="utf-8")
+        place.chmod(0o755)
+    for name in ("app.apk", "older.apk", "kept.apk"):
+        (tmp_path / name).write_text(name, encoding="utf-8")
+    (tmp_path / "on-the-phone").write_text("kept.apk", encoding="utf-8")
+    work = tmp_path / "project"
+    work.mkdir()
+    env = {k: v for k, v in os.environ.items() if k not in {"RUNNER_TEMP", "DKBT_SPEED"}}
+    path = f"{tmp_path}:{os.environ['PATH']}"
+    ran = subprocess.run(
+        ["bash", ROOT / "config/scripts/journeys.sh", tmp_path / "app.apk", *more],
+        env={**env, "PATH": path, "DKBT_DEVICE": "emulator-1", "ANDROID_HOME": str(tmp_path / "sdk"), **names},
+        cwd=work,
+        stdin=subprocess.DEVNULL,
+        capture_output=True,
+        text=True,
+        timeout=60,
+        check=False,
+    )
+    return ran.returncode, ran.stdout + ran.stderr, (tmp_path / "asked").read_text(encoding="utf-8")
+
+
+def test_the_answers_of_the_phone_stay_out_of_the_project_folder(tmp_path):
+    code, said, _ = run_it(tmp_path)
+    assert (code, said.splitlines()[-2:]) == (0, ["the answers of the phone", "all journeys passed"])
+    assert list((tmp_path / "project").iterdir()) == []
+
+
+def test_on_github_the_answers_of_the_phone_are_kept_with_the_pictures(tmp_path):
+    (tmp_path / "runner/seen").mkdir(parents=True)
+    code, said, _ = run_it(tmp_path, RUNNER_TEMP=str(tmp_path / "runner"))
+    assert code == 0
+    assert "the answers of the phone" in said
+    assert (tmp_path / "runner/seen/zz-answers.txt").read_text(encoding="utf-8") == "the answers of the phone\n"
