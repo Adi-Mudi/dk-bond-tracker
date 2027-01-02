@@ -10,7 +10,7 @@ from typing import Any
 from backend.src.features.portfolio import limits
 from backend.src.features.portfolio.money import Payout
 from backend.src.features.portfolio.plan import Terms, first_to_ask, terms_of
-from backend.src.features.portfolio.rules import Bought, worked_out
+from backend.src.features.portfolio.rules import Bought, Saved, worked_out
 from backend.src.features.sync.rules import SourceFacts
 from backend.src.shared.errors import CompanyLimitExceeded, RuleViolated
 from backend.src.shared.texts import typed
@@ -69,13 +69,16 @@ def holding_of(one: Purchase) -> dict[str, object]:
 
 
 def payments_of(one: Purchase) -> list[dict[str, object]]:
-    """The columns of each payment, or every wrong line with its place in the list."""
+    """The columns of each payment, or every wrong line with its place in the list.
+
+    Read by month: the principal of an older payout is not there any more for a later one."""
     old = {each.month: each for each in one.old}
     found: list[dict[str, object]] = []
-    wrong: limits.Wrong = []
+    wrong: list[tuple[int, str, str]] = []
+    came: list[Saved] = []
     seen: set[str] = set()
     final = min((line["month"] for line in one.listed if line.get("paymentType") == FINAL), default=None)
-    for number, line in enumerate(one.listed):
+    for number, line in sorted(enumerate(one.listed), key=lambda pair: pair[1]["month"]):
         month = line["month"]
         if month in seen or month not in old:
             words = "stands in the list twice" if month in seen else "is no old payout"
@@ -83,18 +86,24 @@ def payments_of(one: Purchase) -> list[dict[str, object]]:
         elif final and month > final:
             payment = [("paymentType" if line.get("paymentType") == FINAL else "month", "is after the final payment")]
         else:
-            payment = payment_of(line, old[month], one.bought)
+            payment = payment_of(line, old[month], one.bought, came)
         if isinstance(payment, list):
-            wrong += [(f"payouts/{number}/{name}", words) for name, words in sorted(payment)]
+            wrong += [(number, name, words) for name, words in payment]
         else:
             found.append(payment)
+            came.append(saved_of(payment))
         seen.add(month)
     if wrong:
-        raise RuleViolated(errors=[(f"/{place}", words) for place, words in wrong])
+        raise RuleViolated(errors=[(f"/payouts/{number}/{name}", words) for number, name, words in sorted(wrong)])
     return found
 
 
-def payment_of(line: Form, planned: Payout, bought: Bought) -> dict[str, object] | limits.Wrong:
+def saved_of(payment: Mapping[str, Any]) -> Saved:
+    amounts = (payment[name] for name in ("received_minor", "principal_minor", "tds_minor"))
+    return Saved(payment["payout_month"], payment["payment_type"], *amounts)
+
+
+def payment_of(line: Form, planned: Payout, bought: Bought, came: Sequence[Saved]) -> dict[str, object] | limits.Wrong:
     """The columns of one payment, or what is wrong in its line."""
     if line.get("notForMe"):
         free = limits.free_line(planned.month, bought)
@@ -107,7 +116,7 @@ def payment_of(line: Form, planned: Payout, bought: Bought) -> dict[str, object]
     amount = int(line["amount"]["amountMinor"])
     if amount > limits.MOST_MINOR:
         return [("amount", "is too high")]
-    worked = limits.worked_parts(line, amount, planned, bought)
+    worked = limits.worked_parts(line, amount, planned, bought.terms.principal_minor, came)
     if isinstance(worked, list):
         return worked
     kind, parts = worked

@@ -39,7 +39,7 @@ def test_FEAT088_TC78_new_facts_of_the_websites_show_at_once(engine):
         True,
         1,
         1,
-        30,
+        60,
     )
     assert body["lastFetched"] == "2026-12-30T07:30:00Z"
     told = detail(engine, "roads").json
@@ -61,9 +61,9 @@ def test_FEAT088_TC80_too_early_says_how_long_to_wait(engine):
     refreshed(engine)
     engine.clock += 10
     answer = refreshed(engine)
-    assert (answer.status_code, answer.headers["Retry-After"]) == (429, "20")
-    assert answer.headers["RateLimit"] == '"websites";r=0;t=20'
-    engine.clock += 5
+    assert (answer.status_code, answer.headers["Retry-After"]) == (429, "50")
+    assert answer.headers["RateLimit"] == '"websites";r=0;t=50'
+    engine.clock += 35
     assert refreshed(engine).headers["RateLimit"] == '"websites";r=0;t=15'
     new_rating(engine, "cement")
     assert refreshed(engine, "cement").status_code == 200  # another bond does not wait
@@ -91,11 +91,11 @@ def test_FEAT088_TC79_two_taps_at_once_ask_the_websites_once(engine):
 
 
 def test_FEAT088_TC90_the_same_key_gets_its_first_answer_again(engine):
-    """After another tap, after 40 seconds and after a new start; no website is asked for it."""
+    """After another tap, after 70 seconds and after a new start; no website is asked for it."""
     new_rating(engine)
     first = refreshed(engine, key=tap(1))
-    engine.clock += 31
-    engine.phone.now += dt.timedelta(seconds=31)
+    engine.clock += 61
+    engine.phone.now += dt.timedelta(seconds=61)
     assert refreshed(engine, key=tap(2)).status_code == 200
     runs = engine.rows("SELECT count(*) FROM fetch_run")
     engine.clock += 9

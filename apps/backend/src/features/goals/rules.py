@@ -101,7 +101,7 @@ def months_of(start_on: dt.date, end_on: dt.date) -> tuple[str, ...]:
 def interest_of(paid: Paid, invested_minor: int) -> int:
     """The return in a payment: the amount without principal. An early exit brings none.
 
-    Only the old app saved a maturity without its principal: there the invested amount stands for it (D-07)."""
+    The old app saved a maturity without its principal: there the invested amount stands for it (D-07)."""
     if paid.kind == "earlyExit":
         return 0
     principal = paid.principal_minor
@@ -116,8 +116,10 @@ def by_month(linked: Iterable[Linked]) -> dict[str, Side]:
     for one in linked:
         bought = month_of(one.purchase_on)
         found[bought] = added([found[bought], Side(one.invested_minor, 0)])
+        # A maturity without principal beside payments with it: all of it came before, so this one is interest.
+        unknown = 0 if any(paid.principal_minor for paid in one.paid) else one.invested_minor
         for paid in one.paid:
-            found[paid.month] = added([found[paid.month], Side(0, interest_of(paid, one.invested_minor))])
+            found[paid.month] = added([found[paid.month], Side(0, interest_of(paid, unknown))])
     return dict(found)
 
 

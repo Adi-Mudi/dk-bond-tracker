@@ -24,7 +24,7 @@ class PaymentDraft {
   });
 
   factory PaymentDraft.of(PaymentMonth month) => PaymentDraft(
-    type: (month.planned?.principalMinor ?? 0) > 0 && !month.isEndedElsewhere
+    type: month.isLast && !month.isEndedElsewhere
         ? PaymentType.maturity
         : PaymentType.netInterest,
     creditedOn: month.isDue ? month.planned?.day : null,

@@ -135,6 +135,8 @@ class PaymentMonth {
     this.saved,
     this.isDue = false,
     this.isFinished = false,
+    this.savedMonths = const {},
+    this.openDays = const [],
     this.next,
     this.firstDue,
   });
@@ -145,7 +147,7 @@ class PaymentMonth {
   final DateTime month;
   final DateTime purchasedOn;
 
-  /// What the whole holding gives back at the end.
+  /// What the holding still gives back: without the principal that came.
   final int principalMinor;
   final PayoutCycle? cycle;
   final DateTime? endsOn;
@@ -168,6 +170,33 @@ class PaymentMonth {
         EarlyExit() || ReceivedPayment(type: PaymentType.maturity) => false,
         _ => true,
       };
+
+  /// The months that have a payment.
+  final Set<DateTime> savedMonths;
+
+  /// The days of the payouts that are due or to come.
+  final List<DateTime> openDays;
+
+  /// Where the engine stores an early exit of the day [on]: in this month or in
+  /// the next free one. A payout until that day keeps its month.
+  DateTime monthOfExit(DateTime on) {
+    final taken = {
+      ...savedMonths,
+      for (final day in openDays)
+        if (!day.isAfter(on)) DateTime.utc(day.year, day.month),
+    };
+    var free = month;
+    while (taken.contains(free)) {
+      free = DateTime.utc(free.year, free.month + 1);
+    }
+    return free;
+  }
+
+  /// The payout that ends the bond, also when its principal came before.
+  bool get isLast => switch (planned) {
+    final plan? => plan.principalMinor > 0 || plan.day == endsOn,
+    null => false,
+  };
 
   /// The next open payout after this month.
   final PlannedPayout? next;

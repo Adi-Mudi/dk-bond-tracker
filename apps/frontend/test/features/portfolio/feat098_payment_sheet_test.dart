@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:app/features/portfolio/domain/entities/held_bond.dart';
+import 'package:app/features/portfolio/domain/entities/bond_page.dart';
 import 'package:app/features/portfolio/domain/entities/payment.dart';
 import 'package:app/features/portfolio/presentation/widgets/choice_box.dart';
 import 'package:flutter/material.dart';
@@ -355,7 +356,7 @@ void main() {
     );
     await type(tester, 'e.g. 98,500', '98500');
     await tapOn(tester, find.text('Save payment'));
-    expect(find.text('Save ₹\u00a098,500 for Dec 2026?'), findsOneWidget);
+    expect(find.text('Save ₹\u00a098,500 for Jan 2027?'), findsOneWidget);
     await tapOn(tester, find.text('Save payment').last);
     final exit = (store.sent.single.$3 as ExitEntry).exit;
     expect(
@@ -368,6 +369,11 @@ void main() {
       ),
     );
     expect(store.bonds.first.finishedOn, DateTime.utc(2026, 12, 20));
+    // The payout of December is still due, the exit stands after it.
+    final due = store.bonds.first.lines.where(
+      (one) => one.state == PayoutState.due,
+    );
+    expect(due.single.month, DateTime.utc(2026, 12));
     await tester.pump(const Duration(seconds: 4));
   });
 

@@ -9,7 +9,7 @@ from backend.src.shared.errors import NoInternet, RateLimited
 if TYPE_CHECKING:
     from backend.src.features.sync.rules import BondFacts
 
-WAIT_S = 30
+WAIT_S = 60
 clock = time.monotonic
 
 
@@ -21,7 +21,7 @@ class Refreshes:
         self._ended: dict[str, float] = {}  # only the bonds that still wait
 
     def ask(self, row: str, isin: str) -> None:
-        """Asks the websites for one bond; the next tap on it waits 30 seconds.
+        """Asks the websites for one bond; the next tap on it waits 60 seconds.
 
         Without internet no website was asked, so the next tap may come at once."""
         now = clock()

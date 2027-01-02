@@ -2,7 +2,7 @@
 
 import datetime as dt
 from collections.abc import Iterable, Mapping, Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from typing import Any, Literal
 
 from backend.src.features.portfolio.money import Kind, Payout, half_up, xirr
@@ -147,9 +147,22 @@ class Bought:
 
 
 def worked_out(terms: Terms, saved: Sequence[Saved], ratings: Sequence[Sentence], today: dt.date) -> Bought:
-    planned = payouts(terms, today)
+    planned = without_what_came(payouts(terms, today), saved)
     found, fall = lines(planned, saved, today), fall_since(terms.purchase_on, ratings)
     return Bought(terms, planned, found, state_of(found, fall, terms.maturity_on, today), fall)
+
+
+def without_what_came(planned: Sequence[Payout], saved: Sequence[Saved]) -> tuple[Payout, ...]:
+    """The last payout brings only the principal that no other payment brought."""
+    return tuple(
+        replace(one, principal_minor=left_of(one.principal_minor, saved, one.month), is_last=True) if one.ends else one
+        for one in planned
+    )
+
+
+def left_of(principal_minor: int, saved: Iterable[Saved], but_month: str = "") -> int:
+    """What a bond still has of its principal after the payments of all other months."""
+    return max(0, principal_minor - sum(one.principal_minor for one in saved if one.month != but_month))
 
 
 def lines(planned: Iterable[Payout], saved: Iterable[Saved], today: dt.date) -> tuple[Line, ...]:
@@ -210,10 +223,12 @@ def fall_since(purchase_on: dt.date, ratings: Sequence[Sentence]) -> Fallen | No
 
 
 def last_or_next(found: Sequence[Line]) -> Line | None:
-    """The payout of the card: the first missed one, else the next one, else the last one that came."""
+    """The payout of the card: the first missed one, else the next one, else the last one of a finished bond (PF-H3)."""
     due = next((one for one in found if one.state == "due"), None)
     coming = next((one for one in found if one.state == "scheduled"), None)
-    return due or coming or next((one for one in reversed(found) if one.state == "paid"), None)
+    if due or coming or not any(one.saved and one.saved.finishes for one in found):
+        return due or coming
+    return next(one for one in reversed(found) if one.state == "paid")
 
 
 def received(found: Iterable[Line]) -> int:

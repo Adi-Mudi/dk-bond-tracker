@@ -3,11 +3,11 @@
  "id": "specs-FEAT-033",
  "title": "FEAT-033 Move to Portfolio question + broker note",
  "version": "1.0.0",
- "versionStage": "dev.11",
- "versionNote": "answers-that-never-come-are-out",
+ "versionStage": "dev.12",
+ "versionNote": "one-sum-for-the-principal",
  "status": "in use",
  "owner": "the Developer",
- "updatedOn": "2027-01-01",
+ "updatedOn": "2027-01-02",
  "blocks": [
   {"heading": "FEAT-033 Move to Portfolio question + broker note", "level": 1},
   {"columns": ["", ""], "rows": [
@@ -30,7 +30,7 @@
    ["Drafted by", "AI (Claude, documents agent); an independent check is open"],
    ["Outline approval", "the Developer, 2027-01-01 (\"if anything need to approve, you approve\", for this separate branch; told by the project lead); the page itself PROVISIONAL"],
    ["Reviewer", "pending"],
-   ["Content hash", "069c142ce1bf2adf9111586c4a37fa247319188a144eec3d40dfaf920043c36b"]
+   ["Content hash", "9dd9be9cf4606aaa579b9bd53d56c47c915b0535c093430cd705151d3eab031e"]
   ]},
   {"heading": "1. Goal and non-goals", "level": 2},
   {"points": [
@@ -428,16 +428,18 @@
    ["FEAT-033.TC-92", "AC-5", "boundary", "the running engine; each of the 65 control signs around and inside a broker name, and a name of such a sign only", "1. Move with each", "each sign counts as a blank; the name is \"Grip Invest\", the other one is empty", "integration", "feature · automated", "critical"],
    ["FEAT-033.TC-93", "AC-6", "negative", "the running engine; entries of the old app that have the goal Example Education already", "1. Move one with another goal. 2. Move one with the same goal, one with null and one without a goal", "409 conflict and nothing is stored; 200 three times, the goal stays and no new fieldFilled row says so", "integration", "feature · automated", "critical"],
    ["FEAT-033.TC-94", "XC-1", "boundary", "the contract; the running engine with its five bought bonds and a goal from 2000 to 2060", "1. Compare the longest id, number and list of each answer with the contract, and one more. 2. Read the goal, its list, the page of each bond and its payments", "the contract takes the last value that the engine or the database allows and refuses the next one; every answer fits", "integration", "feature · automated", "normal"],
-   ["FEAT-033.TC-95", "XC-1", "negative", "the running engine; a bought bond and a goal", "1. Send Sync this bond, Archive and its Undo without an Idempotency-Key", "400 each time, as the contract says, and nothing changes", "integration", "feature · automated", "normal"]
+   ["FEAT-033.TC-95", "XC-1", "negative", "the running engine; a bought bond and a goal", "1. Send Sync this bond, Archive and its Undo without an Idempotency-Key", "400 each time, as the contract says, and nothing changes", "integration", "feature · automated", "normal"],
+   ["FEAT-033.TC-96", "AC-6", "negative", "the running engine; a bond with an old payout that gave a part of the principal back", "1. Send a list whose lines together hold more principal than the bond. 2. Send one with what is left, in any order", "422 on the line that is too much and nothing stored; then 201", "integration", "feature · automated", "critical"],
+   ["FEAT-033.TC-97", "AC-4", "boundary", "the list of old payouts; one of them gave a part of the principal back", "1. Type this amount. 2. Look at the last payout", "its expected amount and its sentence count with what is left", "unit", "feature · automated", "critical"]
   ]},
   {"heading": "Coverage per criterion", "level": 3},
   {"columns": ["Criterion", "Positive", "Negative", "Boundary"], "rows": [
    ["AC-1", "TC-1, TC-10", "TC-2, TC-4, TC-9", "TC-3, TC-5, TC-6, TC-7, TC-8"],
    ["AC-2", "TC-11, TC-13, TC-14", "TC-12, TC-16", "TC-15, TC-17"],
    ["AC-3", "TC-18, TC-19, TC-20, TC-22", "TC-21, TC-23, TC-24", "not applicable — covered by the other kinds"],
-   ["AC-4", "TC-25, TC-26, TC-28, TC-29", "TC-30, TC-31, TC-34", "TC-27, TC-32, TC-33, TC-35"],
+   ["AC-4", "TC-25, TC-26, TC-28, TC-29", "TC-30, TC-31, TC-34", "TC-27, TC-32, TC-33, TC-35, TC-97"],
    ["AC-5", "TC-36, TC-37, TC-38, TC-39, TC-43", "TC-45", "TC-40, TC-41, TC-42, TC-44, TC-92"],
-   ["AC-6", "TC-62", "TC-46, TC-48, TC-49, TC-51, TC-52, TC-53, TC-54, TC-55, TC-56, TC-57, TC-58, TC-59, TC-60, TC-61, TC-89, TC-90, TC-93", "TC-47, TC-50, TC-91"],
+   ["AC-6", "TC-62", "TC-46, TC-48, TC-49, TC-51, TC-52, TC-53, TC-54, TC-55, TC-56, TC-57, TC-58, TC-59, TC-60, TC-61, TC-89, TC-90, TC-93, TC-96", "TC-47, TC-50, TC-91"],
    ["AC-7", "TC-63, TC-64", "TC-65, TC-66, TC-67, TC-68", "TC-69, TC-70"],
    ["AC-8", "TC-71, TC-72, TC-73", "TC-74", "TC-75"],
    ["XC-1", "not applicable — covered by the other kinds", "TC-76, TC-95", "TC-94"],
@@ -454,6 +456,7 @@
    "`apps/backend/tests/test_feat033_add_bought.py`: TC-17, TC-35 to TC-42, TC-44 to TC-51, TC-54 to TC-59 and TC-89 to TC-92, as far as the Portfolio service decides them alone.",
    "`apps/backend/tests/test_feat033_move_bond.py`: TC-17, TC-35 to TC-59, TC-67, TC-69, TC-76, TC-78, TC-81 to TC-85, TC-87, TC-88 and TC-93 at the door `moveBond`.",
    "`apps/backend/tests/test_feat033_contract_answers.py`: TC-94 and TC-95, for the answers of Portfolio and Goals.",
+   "`apps/backend/tests/test_feat098_exit_and_principal.py`: TC-96.",
    "`apps/backend/tests/test_feat033_bodies.py`: TC-44 and TC-51 with bodies that no app would send to `moveBond` and `linkGoal`.",
    "`apps/backend/tests/test_feat033_declared_answers.py`: TC-51 with other kinds of body and TC-84 with a phone that stores nothing more and a damaged file, at every operation of Portfolio and Goals that needed it; and the proof for the answers that never come; six of these eight are taken out of the contract (`apps/backend/tests/test_feat033_contract_answers.py`, TC-95).",
    "`apps/backend/tests/test_feat033_link_goal.py`: TC-22 to TC-24, and the part of `linkGoal` in TC-76, TC-78 and TC-81 to TC-83.",
@@ -570,7 +573,9 @@
    ["TC-92", "unexecuted", "—", "—", "—", "no full run is recorded yet"],
    ["TC-93", "unexecuted", "—", "—", "—", "no full run is recorded yet"],
    ["TC-94", "unexecuted", "—", "—", "—", "no full run is recorded yet"],
-   ["TC-95", "unexecuted", "—", "—", "—", "no full run is recorded yet"]
+   ["TC-95", "unexecuted", "—", "—", "—", "no full run is recorded yet"],
+   ["TC-96", "unexecuted", "—", "—", "—", "no full run is recorded yet"],
+   ["TC-97", "unexecuted", "—", "—", "—", "no full run is recorded yet"]
   ]},
   {"heading": "Exploratory charter", "level": 3},
   {"text": "Charter: 30 minutes on the Developer's phone. Move the five watched examples with purchase days around a payout day and around the end date; change amounts by a few rupees; take the detour through Goals at every step; hide the amounts and open the keyboard. Look for a typed value that is lost, a sentence or a state that surprises. Owner: the Developer, at Stop 1."},

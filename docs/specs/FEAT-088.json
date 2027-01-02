@@ -3,11 +3,11 @@
  "id": "specs-FEAT-088",
  "title": "FEAT-088 Filter chips + Showing caption",
  "version": "1.0.0",
- "versionStage": "dev.9",
- "versionNote": "the-writes-of-a-payment",
+ "versionStage": "dev.10",
+ "versionNote": "last-only-for-matured-bonds",
  "status": "in use",
  "owner": "the Developer",
- "updatedOn": "2027-01-01",
+ "updatedOn": "2027-01-02",
  "blocks": [
   {"heading": "FEAT-088 Filter chips + Showing caption", "level": 1},
   {"columns": ["", ""], "rows": [
@@ -30,7 +30,7 @@
    ["Drafted by", "AI (Claude, documents agent); an independent check is open"],
    ["Outline approval", "the Developer, 2027-01-01 (\"if anything need to approve, you approve\", for this branch; told by the project lead); the page itself PROVISIONAL"],
    ["Reviewer", "pending"],
-   ["Content hash", "9c3fa6833f4a330ba127536b4fc74b840e7505131b1827a8a93aa50de6d826ef"]
+   ["Content hash", "d366258bf87b01faf485b4f593c301940f48966d9a054453ad0f00a8138c77be"]
   ]},
   {"heading": "1. Goal and non-goals", "level": 2},
   {"points": [
@@ -329,11 +329,12 @@
    ["FEAT-088.TC-90", "XC-6", "positive", "the running engine; Sync this bond with a key, then with another one after 31 seconds", "1. Send the first key again 40 seconds after it. 2. Again after a new start of the engine", "its first answer both times; no website is asked", "integration", "feature · automated", "critical"],
    ["FEAT-088.TC-91", "XC-6", "negative", "the running engine; the key of a Sync sent for another bond, also at the same moment, and the key of a saved payment", "1. Send each", "422; no website is asked and nothing is stored", "integration", "feature · automated", "critical"],
    ["FEAT-088.TC-92", "XC-4", "boundary", "1,000 bonds synced one after the other, one each second", "1. Count the bonds the engine remembers", "only those that still wait, at most 31", "integration", "feature · automated", "critical"],
-   ["FEAT-088.TC-93", "XC-4", "boundary", "1,000 bought bonds; one bond with 348 payouts", "1. Open the list and move far down. 2. Open the bond", "at most 10 cards are built at the first look; the bond first shows at most four payouts", "widget", "feature · automated", "critical"]
+   ["FEAT-088.TC-93", "XC-4", "boundary", "1,000 bought bonds; one bond with 348 payouts", "1. Open the list and move far down. 2. Open the bond", "at most 10 cards are built at the first look; the bond first shows at most four payouts", "widget", "feature · automated", "critical"],
+   ["FEAT-088.TC-94", "AC-1", "negative", "an open bond whose payouts all came and that has no more to come; the same bond sold", "1. Ask for the payout of its card", "no payout for the open bond, the exit for the sold one: only a Matured bond has \"LAST PAYOUT\" (PF-H3)", "unit", "feature · automated", "critical"]
   ]},
   {"heading": "Coverage per criterion", "level": 3},
   {"columns": ["Criterion", "Positive", "Negative", "Boundary"], "rows": [
-   ["AC-1", "TC-1, TC-2, TC-4, TC-5, TC-58, TC-69, TC-75", "TC-3, TC-70", "TC-72, TC-76"],
+   ["AC-1", "TC-1, TC-2, TC-4, TC-5, TC-58, TC-69, TC-75", "TC-3, TC-70, TC-94", "TC-72, TC-76"],
    ["AC-2", "TC-6, TC-7, TC-9, TC-11", "TC-8, TC-10, TC-44", "not applicable — covered by the other kinds"],
    ["AC-3", "TC-12, TC-13, TC-16, TC-19, TC-20, TC-65, TC-85", "TC-15, TC-18, TC-86", "TC-14, TC-17, TC-87"],
    ["AC-4", "TC-21, TC-23, TC-26, TC-43, TC-71", "TC-25", "TC-22, TC-24"],
@@ -572,7 +573,8 @@
    ["TC-90", "unexecuted", "—", "—", "—", "no full run is recorded yet"],
    ["TC-91", "unexecuted", "—", "—", "—", "no full run is recorded yet"],
    ["TC-92", "unexecuted", "—", "—", "—", "no full run is recorded yet"],
-   ["TC-93", "unexecuted", "—", "—", "—", "no full run is recorded yet"]
+   ["TC-93", "unexecuted", "—", "—", "—", "no full run is recorded yet"],
+   ["TC-94", "unexecuted", "—", "—", "—", "no full run is recorded yet"]
   ]},
   {"heading": "Exploratory charter", "level": 3},
   {"text": "Not required — risk class Low. The Developer looks at the slice on the phone at Stop 1."},
@@ -585,7 +587,8 @@
   {"columns": ["Date", "Who", "Decision", "Why"], "rows": [
    ["2027-01-01", "the Developer", "The locked page counts; money and dates follow the engine plan (FE-D-55)", "one source for the look, one for the numbers"],
    ["2027-01-01", "the project lead", "Planned payouts are worked out, not stored (D-01)", "it serves the bonds of the old app too, and a later end date needs no repair"],
-   ["2027-01-01", "the project lead", "A year of 365 days (D-05); a lowering on the day of the purchase counts, one before it does not (D-13, D-14); all open payouts of an old-app bond show (D-09); the newest facts count for payouts to come (D-10)", "as `docs/reviews/portfolio-goals/gaps.json` recommends"]
+   ["2027-01-01", "the project lead", "A year of 365 days (D-05); a lowering on the day of the purchase counts, one before it does not (D-13, D-14); all open payouts of an old-app bond show (D-09); the newest facts count for payouts to come (D-10)", "as `docs/reviews/portfolio-goals/gaps.json` recommends"],
+   ["2027-01-02", "the project lead", "Sync this bond waits 60 seconds after the last one, as this spec and the page say; the engine waited 30", "one number everywhere"]
   ]},
   {"heading": "Assumptions", "level": 3},
   {"steps": [

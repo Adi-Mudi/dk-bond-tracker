@@ -288,14 +288,23 @@ class MoveDraft extends ChangeNotifier {
     _question = question;
   });
 
-  int _principalOf(PayoutLine line) =>
-      line.plan.principalMinor > 0 ? line.plan.principalMinor : principalMinor;
+  /// The principal that the bond still has at each line.
+  List<int> get _lefts {
+    final told = _lines.lastOrNull?.plan.principalMinor ?? 0;
+    return leftAt(_lines, told > 0 ? told : principalMinor);
+  }
 
-  LineSays saysOf(PayoutLine line) => line.saysOf(_principalOf(line));
+  LineSays saysOf(PayoutLine line) => line.saysOf(_lefts[_lines.indexOf(line)]);
 
   /// The first line that cannot be stored; below 0 when all can.
-  int get firstNotReady =>
-      _lines.indexWhere((line) => saysOf(line) is SaysNotReady);
+  int get firstNotReady {
+    final lefts = _lefts;
+    return _lines.indexed
+            .where((one) => one.$2.saysOf(lefts[one.$1]) is SaysNotReady)
+            .firstOrNull
+            ?.$1 ??
+        -1;
+  }
 
   void put(int at, PayoutLine line) => _change(
     () => _lines = [
@@ -315,20 +324,25 @@ class MoveDraft extends ChangeNotifier {
     brokerRef: broker.text.text.trim(),
     goalId: _goal?.id,
     creditDay: ownDay,
-    payouts: [for (final line in _sentLines) _answer(line)],
+    payouts: [
+      for (final (place, left) in _lefts.indexed)
+        if (_isSent(_lines[place])) _answer(_lines[place], left),
+    ],
   );
 
   List<PayoutLine> get _sentLines => [
     for (final line in _lines)
-      if (line.isOn || line.isSellers) line,
+      if (_isSent(line)) line,
   ];
 
-  PayoutAnswer _answer(PayoutLine line) => line.isSellers
+  bool _isSent(PayoutLine line) => line.isOn || line.isSellers;
+
+  PayoutAnswer _answer(PayoutLine line, int left) => line.isSellers
       ? PayoutAnswer.ofTheSeller(line.plan.month)
       : PayoutAnswer(
           line.plan.month,
           amountMinor: line.amountMinor!,
-          fit: fitOf(line.amountMinor!, line.plan, _principalOf(line))!,
+          fit: fitOf(line.amountMinor!, line.plan, left)!,
         );
 
   /// The engine did not store the move. Nothing that was typed goes.

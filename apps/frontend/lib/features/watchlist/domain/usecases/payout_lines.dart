@@ -9,12 +9,12 @@ bool _near(int amount, int planned) {
 }
 
 /// What a received amount is made of, as the engine works it out (FEAT-098);
-/// null when it cannot be. [principal] is the full principal of the bond.
+/// null when it cannot be. [principal] is what the bond still has of it.
 PayoutFit? fitOf(int amount, OldPayout plan, int principal) {
   final gross = plan.grossMinor;
   final net = plan.netMinor - plan.principalMinor;
   if (plan.principalMinor > 0) {
-    // The last payout: all of the principal comes back with it (D-06).
+    // The last payout: all the principal that is left comes with it (D-06).
     if (amount >= principal) {
       return (
         kind: PayoutKind.maturity,
@@ -44,6 +44,18 @@ PayoutFit? fitOf(int amount, OldPayout plan, int principal) {
     }
   }
   return (kind: PayoutKind.netInterest, tds: true);
+}
+
+/// What the bond still has of its [principal] at each line: without what the
+/// older ones brought.
+List<int> leftAt(List<PayoutLine> lines, int principal) {
+  final found = <int>[];
+  var left = principal;
+  for (final line in lines) {
+    found.add(left);
+    left -= line._principalIn(left);
+  }
+  return found;
 }
 
 /// What stands under the day of a line.
@@ -141,6 +153,19 @@ class PayoutLine {
     isRefused: true,
   );
 
+  /// The principal in the amount of this line; [left] is what the bond has.
+  int _principalIn(int left) {
+    final amount = amountMinor;
+    final fit = amount == null ? null : fitOf(amount, plan, left);
+    return switch (fit?.kind) {
+      PayoutKind.principal => amount!,
+      PayoutKind.interestAndPrincipal =>
+        amount! - (fit!.tds ? plan.netMinor : plan.grossMinor),
+      PayoutKind.maturity => left,
+      _ => 0,
+    };
+  }
+
   LineSays saysOf(int principal) {
     if (isSellers) return const SaysSellers();
     if (!isOn) return const SaysDue();
@@ -150,9 +175,12 @@ class PayoutLine {
     if (isRefused || fitOf(amount, plan, principal) == null) {
       return const SaysCheck();
     }
-    return amount == plan.netMinor
+    final expected = plan.principalMinor > 0
+        ? plan.netMinor - plan.principalMinor + principal
+        : plan.netMinor;
+    return amount == expected
         ? const SaysExpected()
-        : SaysDifferent(amount - plan.netMinor);
+        : SaysDifferent(amount - expected);
   }
 }
 

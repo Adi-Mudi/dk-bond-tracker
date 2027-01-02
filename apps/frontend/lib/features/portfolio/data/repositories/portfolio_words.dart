@@ -258,23 +258,26 @@ PaymentMonth paymentMonth(
   );
   final due = open.where((one) => one.state == engine.PayoutState.due);
   final saved = payments.where((one) => one.month == name).firstOrNull;
+  final came = payments.fold(0, (sum, one) => sum + _paise(one.principal));
   return PaymentMonth(
     bondId: bond.id,
     company: bond.company,
     isin: bond.isin,
     month: month,
     purchasedOn: _bought(bond),
-    principalMinor: _principal(bond),
+    principalMinor: math.max(0, _principal(bond) - came),
     cycle: _cycle(bond.payoutCycle),
     endsOn: bond.noEndDate ? null : dayOrNull(bond.maturityDate),
     planned: _planned(line),
-    saved: saved == null ? null : _saved(saved, bond),
+    saved: saved == null ? null : _saved(saved, bond, hasPrincipal: came > 0),
     isDue: due.any((one) => one.month == name),
     isFinished: payments.any(
       (one) =>
           one.paymentType == engine.PayoutType.maturityRedemption ||
           one.paymentType == engine.PayoutType.earlyExit,
     ),
+    savedMonths: {for (final one in payments) monthFrom(one.month)},
+    openDays: [for (final one in open) dayFrom(one.date)],
     // YYYY-MM sorts as the calendar does.
     next: _planned(
       open.where((one) => one.month.compareTo(name) > 0).firstOrNull,
@@ -313,18 +316,25 @@ K? _back<K, V>(Map<K, V> words, V? word) =>
 
 /// What is left of the amount without the principal, as on the page; the
 /// interest of the engine is before TDS. The old app saved a maturity without
-/// its principal: the invested amount stands for it (D-07).
-int _afterTds(engine.Payment row, engine.Bond bond) {
+/// its principal: the invested amount stands for it (D-07), but not when
+/// another payment brought principal: then all of it came before.
+int _afterTds(engine.Payment row, engine.Bond bond, bool hasPrincipal) {
   final principal = _paise(row.principal);
   final isOld =
-      row.paymentType == engine.PayoutType.maturityRedemption && principal == 0;
+      row.paymentType == engine.PayoutType.maturityRedemption &&
+      principal == 0 &&
+      !hasPrincipal;
   return math.max(
     0,
     _paise(row.amount) - (isOld ? _paise(bond.amount) : principal),
   );
 }
 
-SavedPayment _saved(engine.Payment row, engine.Bond bond) {
+SavedPayment _saved(
+  engine.Payment row,
+  engine.Bond bond, {
+  required bool hasPrincipal,
+}) {
   if (row.notForMe) return const NotForMe();
   if (row.paymentType == engine.PayoutType.earlyExit) {
     return EarlyExit(
@@ -337,7 +347,7 @@ SavedPayment _saved(engine.Payment row, engine.Bond bond) {
   return ReceivedPayment(
     type: _back(_types, row.paymentType) ?? PaymentType.netInterest,
     amountMinor: _paise(row.amount),
-    interestMinor: _afterTds(row, bond),
+    interestMinor: _afterTds(row, bond, hasPrincipal),
     tdsMinor: _paise(row.tds),
     principalMinor: _paise(row.principal),
     creditedOn: dayOrNull(row.creditDate) ?? monthFrom(row.month),

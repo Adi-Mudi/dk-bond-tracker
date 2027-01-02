@@ -93,7 +93,7 @@ def test_FEAT088_TC79_a_phone_that_stores_nothing_more_keeps_the_last_facts_of_a
     with a_full_phone(engine):
         says_nothing_of_the_inside(send(engine, "refreshBondFacts", tap(1)))
     assert stored(engine) == before
-    engine.clock += 31
+    engine.clock += 61
     assert send(engine, "refreshBondFacts", tap(1)).status_code == 200
 
 
@@ -166,7 +166,7 @@ def test_FEAT088_TC78_no_state_of_a_held_bond_refuses_a_refresh(engine):
         seen.add(engine.ask("getBondDetail", "GET", f"{path}/detail").json["bond"]["status"])
         assert engine.ask("refreshBondFacts", "POST", f"{path}/refresh").status_code == 200
     assert seen == {"On-going", "Danger", "Maturing", "Matured"}
-    engine.clock += 31
+    engine.clock += 61
     engine.websites(website("housing"))
     path, lines = f"/bonds/{engine.bond['housing']}/refresh", len(logged(engine, "housing"))
     both = (lambda: send(engine, "createPayment"), lambda: engine.ask("refreshBondFacts", "POST", path))

@@ -6,6 +6,7 @@ import 'package:app/features/portfolio/domain/entities/bond_page.dart';
 import 'package:app/features/portfolio/domain/entities/cashflow.dart';
 import 'package:app/features/portfolio/domain/entities/held_bond.dart';
 import 'package:app/features/portfolio/domain/entities/payment.dart';
+import 'package:app/features/portfolio/domain/usecases/payment_parts.dart';
 import 'package:app/features/portfolio/domain/repositories/portfolio_repository.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -208,6 +209,56 @@ void main() {
     expect(month.planned!.expectedMinor, 10072000);
     expect(month.isDue, isFalse);
     expect(month.next, isNull);
+  });
+
+  test('FEAT098 TC76 the exit goes past every payout until its day', () async {
+    final month = await store.payment('h1', december);
+    DateTime at(int day) => month.monthOfExit(DateTime.utc(2026, 12, day));
+    // The payout of 15 December is due; before that day it is over.
+    expect((at(20), at(15)), (DateTime.utc(2027), DateTime.utc(2027)));
+    expect(at(14), december);
+    final saved = await store.payment('h1', DateTime.utc(2026, 11));
+    expect(saved.monthOfExit(DateTime.utc(2026, 12, 20)), DateTime.utc(2027));
+    expect(saved.monthOfExit(DateTime.utc(2026, 12, 14)), december);
+  });
+
+  test('FEAT098 TC77 the principal that came before is gone', () async {
+    final last = DateTime.utc(2028, 10);
+    for (final (came, left) in [(4000000, 6000000), (10000000, 0)]) {
+      engine.payments = [
+        savedRow('h1', '2026-11', {
+          'paymentType': 'principalOnly',
+          'amount': rupeesOf(came),
+          'tds': rupeesOf(0),
+          'principal': rupeesOf(came),
+          'interest': rupeesOf(0),
+        }),
+      ];
+      expect((await store.payment('h1', december)).principalMinor, left);
+      final month = await store.payment('h1', last);
+      expect(offeredTypes(left + 72000, month), [PaymentType.maturity]);
+      // All of it came before: nothing but interest ends the bond.
+      expect(offeredTypes(null, month), PaymentType.values);
+      expect(matchType(left + 72000, month).type, PaymentType.maturity);
+    }
+  });
+
+  test('FEAT098 TC77 interest is all that a maturity brings then', () async {
+    engine.payments = [
+      for (final (month, type, amount, principal) in [
+        ('2026-10', 'principalOnly', 10000000, 10000000),
+        ('2026-11', 'maturityRedemption', 72000, 0),
+      ])
+        savedRow('h1', month, {
+          'paymentType': type,
+          'amount': rupeesOf(amount),
+          'tds': rupeesOf(0),
+          'principal': rupeesOf(principal),
+          'interest': rupeesOf(amount - principal),
+        }),
+    ];
+    final month = await store.payment('h1', DateTime.utc(2026, 11));
+    expect((month.saved! as ReceivedPayment).interestMinor, 72000);
   });
 
   test('FEAT098 TC3 a saved payment, also on a later page', () async {

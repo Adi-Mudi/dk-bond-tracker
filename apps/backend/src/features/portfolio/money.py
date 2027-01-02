@@ -28,13 +28,16 @@ STEPS = 100
 
 @dataclass(frozen=True)
 class Payout:
-    """One planned payout of a bond, as plan.py works it out."""
+    """One planned payout of a bond, as plan.py works it out.
+
+    `is_last` also holds for a last payout whose principal came back before."""
 
     number: int
     on: dt.date
     gross_minor: int
     tds_minor: int
     principal_minor: int
+    is_last: bool = False
 
     @property
     def month(self) -> str:
@@ -49,6 +52,10 @@ class Payout:
     def total_minor(self) -> int:
         """What the owner gets."""
         return self.net_minor + self.principal_minor
+
+    @property
+    def ends(self) -> bool:
+        return self.is_last or self.principal_minor > 0
 
 
 @dataclass(frozen=True)
@@ -70,18 +77,18 @@ def tds_of(gross_minor: int) -> int:
 def allowed_kinds(amount_minor: int, planned: Payout | None, principal_minor: int) -> tuple[Kind, ...]:
     """The types to choose from for an amount; an early exit is a way of its own.
 
-    The last payout with the full principal is a maturity and nothing else, or the bond would never end (D-06)."""
+    The last payout with all the principal that is left is a maturity and nothing else, or the bond would never end (D-06)."""
     return ("maturityRedemption",) if ends_the_bond(amount_minor, planned, principal_minor) else WITH_AMOUNT
 
 
 def ends_the_bond(amount_minor: int, planned: Payout | None, principal_minor: int) -> bool:
-    return planned is not None and planned.principal_minor > 0 and amount_minor >= principal_minor
+    return planned is not None and planned.ends and amount_minor >= principal_minor
 
 
 def parts(kind: Kind, amount_minor: int, tds_on: bool, planned: Payout | None, principal_minor: int) -> Parts | Problem:
     """What an amount that came to the bank is made of, or why it cannot be. An early exit has no parts: check_exit.
 
-    `planned` is the payout of the month, if it has one; `principal_minor` is the full principal of the bond."""
+    `planned` is the payout of the month, if it has one; `principal_minor` is what the bond still has of its principal."""
     if amount_minor <= 0:
         return "notPositive"
     if kind not in allowed_kinds(amount_minor, planned, principal_minor):
@@ -114,7 +121,7 @@ def problem_of(kind: Kind, principal: int, received: int, principal_minor: int) 
 
 def kind_of(amount_minor: int, planned: Payout, principal_minor: int) -> tuple[Kind, bool] | None:
     """The type that fits a typed amount and whether TDS is on, the first that fits; None when the owner has to choose."""
-    whole: Kind = "maturityRedemption" if planned.principal_minor else "interestPlusPrincipal"
+    whole: Kind = "maturityRedemption" if planned.ends else "interestPlusPrincipal"
     net, gross = planned.net_minor, planned.gross_minor
     with_principal: tuple[tuple[int, Kind, bool], ...] = (
         (principal_minor + net, whole, True),
