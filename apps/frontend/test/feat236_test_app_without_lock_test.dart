@@ -65,11 +65,19 @@ void main() {
     );
   }
 
-  Future<void> leaveAndComeBack(WidgetTester tester) async {
+  Future<void> leaveAndComeBack(
+    WidgetTester tester, {
+    VoidCallback? meanwhile,
+  }) async {
     for (final state in [
       AppLifecycleState.inactive,
       AppLifecycleState.hidden,
       AppLifecycleState.paused,
+    ]) {
+      tester.binding.handleAppLifecycleStateChanged(state);
+    }
+    meanwhile?.call();
+    for (final state in [
       AppLifecycleState.hidden,
       AppLifecycleState.inactive,
       AppLifecycleState.resumed,
@@ -223,4 +231,52 @@ void main() {
       expect(find.byType(AppFrame), findsOneWidget);
     },
   );
+
+  /// The longest time that the owner can choose (lockTimeout in contracts/openapi.yaml).
+  const longest = Duration(minutes: 5);
+
+  testWidgets(
+    'FEAT236 XC9 TC56 main: the real app is locked again after it was left',
+    (tester) async {
+      var right = true;
+      final questions = await startMain(tester, [realApp], () async => right);
+      expect(find.byType(AppFrame), findsOneWidget);
+      // The lock that main made, in its place in the running app. Only its
+      // clock is ours, because nobody can wait for so long in a test.
+      var clock = DateTime(2027, 1, 2, 9);
+      DateTime now() => clock;
+      final place = tester.element(find.byType(AppLock));
+      final made = place.widget as AppLock;
+      tester.binding.buildOwner!.buildScope(
+        place,
+        () => place.update(
+          AppLock(
+            key: made.key,
+            unlock: made.unlock,
+            timeout: made.timeout,
+            nothingPrivate: made.nothingPrivate,
+            now: now,
+            child: made.child,
+          ),
+        ),
+      );
+      right = false;
+      await leaveAndComeBack(
+        tester,
+        meanwhile: () => clock = clock.add(longest),
+      );
+      expect(tester.widget<AppLock>(find.byType(AppLock)).now, now);
+      expect(find.byType(LockPage), findsOneWidget);
+      expect(find.byType(AppFrame), findsNothing);
+      expect(questions, ['authenticate', 'authenticate']);
+    },
+  );
+
+  testWidgets('FEAT236 XC9 TC56 main: the TEST app stays open', (tester) async {
+    final questions = await startMain(tester, [testApp], () async => false);
+    await leaveAndComeBack(tester);
+    expect(find.byType(LockPage), findsNothing);
+    expect(find.byType(AppFrame), findsOneWidget);
+    expect(questions, isEmpty);
+  });
 }
