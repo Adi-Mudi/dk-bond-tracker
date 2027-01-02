@@ -10,7 +10,7 @@
 # installed test app comes back at the end, also after a failure. Nothing is ever uninstalled.
 set -euo pipefail
 APK="${1:?usage: journeys.sh <apk of the journeys> [installed apk]}"
-if [ "$#" = 1 ] && [ -n "${RUNNER_TEMP:-}" ] && [ -z "${MEASURED:-}" ]; then code=0; bash "$(dirname "$0")/../../tools/scroll-look/on_github.sh" "$RUNNER_TEMP/seen/measure" || code=1; MEASURED=1 bash "$0" "$@" || code=1; exit "$code"; fi   # #748 temporary
+if [ "$#" = 1 ] && [ "${GITHUB_WORKFLOW:-}" = journey-tests ] && [ -z "${MEASURED:-}" ]; then code=0; bash "$(dirname "$0")/../../tools/scroll-look/on_github.sh" "$RUNNER_TEMP/seen/measure" || code=1; MEASURED=1 bash "$0" "$@" || code=1; exit "$code"; fi   # #748 temporary
 KEPT="${2:-}"; OLDER=""
 FINISHED=""; if [ "$KEPT" = finished ]; then KEPT=""; FINISHED="${3:?name the finished real app}"; fi
 if [ "$KEPT" = older ]; then KEPT=""; OLDER="${3:?name the older apk}"; fi
