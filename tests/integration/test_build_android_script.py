@@ -23,7 +23,8 @@ FLUTTER = """case "$*" in
     if grep -q productFlavors android/app/build.gradle.kts; then [ -n "$flavour" ] || exit 1; else [ -z "$flavour" ] || exit 1; fi
     kind=debug; [[ "$*" != *--release* ]] || kind=release; [[ "$*" != *--profile* ]] || kind=profile
     if [[ "$*" == *--split-per-abi* ]]; then
-      for one in arm64-v8a x86_64; do echo "$flavour$kind" > "$out/app-$one-$flavour$kind.apk"; done
+      all=(); [[ "$*" != *android-arm64* ]] || all+=(arm64-v8a); [[ "$*" != *android-x64* ]] || all+=(x86_64)
+    for one in "${all[@]}"; do echo "$flavour$kind" > "$out/app-$one-$flavour$kind.apk"; done
     else echo "$flavour$kind" > "$out/app-$flavour$kind.apk"; fi;;
 esac"""
 
@@ -44,7 +45,8 @@ def source(tmp_path):
     (scripts / "compile_engine.py").write_text("", encoding="utf-8")
     (scripts / "pack_engine.py").write_text(
         "import pathlib, sys\nif sys.argv[1] == 'pack':\n"
-        "    made = pathlib.Path(sys.argv[2]); made.mkdir(parents=True, exist_ok=True); (made / 'main.py').touch()\n",
+        "    made = pathlib.Path(sys.argv[2]); made.mkdir(parents=True, exist_ok=True); (made / 'main.py').touch()\n"
+        "print('PACKER', *[pathlib.Path(one).name for one in sys.argv[1:]])\n",
         encoding="utf-8",
     )
     program(tmp_path / "bin/flutter", FLUTTER)
@@ -247,7 +249,83 @@ def test_FEAT236_XC9_TC44_on_the_emulator_the_real_id_stands_beside_the_test_app
         one.name: one.read_text(encoding="utf-8").strip()
         for one in (source / OUT).glob("*.apk")
     }
-    assert files == {"real-id.apk": "real-debug", "app-debug.apk": "trial-debug"}
+    assert files == {
+        "real-id.apk": "real-debug",
+        "app-debug.apk": "trial-debug",
+        "app-x86_64-release-saved.apk": "real-release",
+        "app-x86_64-test-saved.apk": "trial-release",
+    }
     assert build(source, "journeys", DKBT_DEVICE="a-phone").returncode == 1, (
         "never for the phone of a person"
     )
+
+
+@pytest.mark.parametrize("mode", ["release", "test", "debug", "journeys"])
+def test_FEAT236_XC10_TC52_each_finished_file_is_asked_for_the_id_of_its_word(
+    source, mode
+):
+    """A release file with the id of the TEST app was taken for a good TEST app: nobody had said which app it must be."""
+    look(source, 0)
+    done = build(source, mode, DKBT_JOURNEYS_FOR="phone")
+    assert f"LOOKED --lock --as {mode} " in done.stdout
+
+
+def test_FEAT236_XC10_TC52_the_real_id_for_the_emulator_is_looked_at_too(source):
+    look(source, 0)
+    journeys(source, 0)
+    done = build(source, "journeys", DKBT_DEVICE="emulator-5554")
+    for word in ("journeys", "real-id", "release-saved", "test-saved"):
+        assert f"LOOKED --lock --as {word} " in done.stdout
+
+
+@pytest.mark.parametrize("mode", ["release", "test"])
+def test_FEAT236_XC10_TC53_finished_files_for_the_emulator(source, mode):
+    """One processor and the saved answers of the journeys: a finished app that asks no real website. It has a name of its
+    own, so no release takes it."""
+    look(source, 0)
+    more = {"DKBT_PROCESSORS": "android-x64", "DKBT_SAVED_ANSWERS": "1"}
+    done = build(source, mode, **more)
+    assert done.returncode == 0, done.stdout + done.stderr
+    assert [one.name for one in (source / OUT).glob("*.apk")] == [
+        f"app-x86_64-{mode}-saved.apk"
+    ]
+    assert "PACKER pack engine-journeys journeys" in done.stdout
+    assert f"PACKER check journeys app-x86_64-{mode}-saved.apk" in done.stdout
+
+
+def test_FEAT236_XC10_TC53_one_processor_without_saved_answers(source):
+    look(source, 0)
+    done = build(source, "release", DKBT_PROCESSORS="android-x64")
+    assert done.returncode == 0, done.stdout + done.stderr
+    names = [one.name for one in (source / OUT).glob("*.apk")]
+    assert names == ["app-x86_64-release.apk"]
+    assert "PACKER pack engine\n" in done.stdout
+
+
+@pytest.mark.parametrize(
+    "mode, more",
+    [
+        ("debug", {"DKBT_SAVED_ANSWERS": "1"}),
+        ("release", {"DKBT_PROCESSORS": "android-arm"}),
+    ],
+)
+def test_FEAT236_XC10_TC53_a_wrong_choice_builds_nothing(source, mode, more):
+    look(source, 0)
+    assert build(source, mode, **more).returncode == 1
+    assert not (source / OUT).exists()
+
+
+def test_FEAT236_XC9_TC54_the_finished_files_are_started_on_the_emulator(source):
+    """The fault of TEST app 5210, a lock only in the release, leaves no mark in the file: only its start shows it."""
+    look(source, 0)
+    (source / "config/scripts/journeys.sh").write_text(
+        """echo "PHONE $(basename "$1") ${2:-} $(basename "${3:-}")"\n""",
+        encoding="utf-8",
+    )
+    done = build(source, "journeys", DKBT_DEVICE="emulator-5554")
+    assert done.returncode == 0, done.stdout + done.stderr
+    started = [one for one in done.stdout.splitlines() if one.startswith("PHONE")]
+    assert [one.split()[1:] for one in started] == [
+        ["app-debug.apk"],
+        ["app-x86_64-test-saved.apk", "finished", "app-x86_64-release-saved.apk"],
+    ]

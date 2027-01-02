@@ -319,7 +319,7 @@ def test_the_signing_script_signs_what_was_tried(tmp_path, project):
         ({"package": "com.dkbondtracker.app.test"}, "TEST"),
         ({"built": "d" * 40}, "commit"),
         ({"terminal": False}, "only the Developer"),
-        ({"debug": True}, "the real id in a debug file"),
+        ({"debug": True}, "release is never a debug file"),
         ({"digest": "0" * 64}, "not the app's key"),
     ],
 )

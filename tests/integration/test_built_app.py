@@ -383,9 +383,10 @@ def test_FEAT236_XC9_TC38_no_file_leaves_the_build_or_gets_the_key_without_the_l
         for name in ("build_android.sh", "sign_app.sh")
     ]
     look = 'python3 -B "$ROOT/config/scripts/check_built_app.py" --lock '
-    assert look + '"$APKS/app-$KIND.apk" || {' in build
-    assert look + 'build/app/outputs/flutter-apk/app-*-"$MODE".apk || {' in build
-    assert sign.index(look + '"$IN"') < sign.index('/apksigner" sign')
+    assert look + '--as journeys "$APKS/app-$KIND.apk" || {' in build
+    assert look + '--as real-id "$APKS/real-id.apk"' in build
+    assert look + '--as "$WORD" build/app/outputs/flutter-apk/app-*-"$WORD".apk || {' in build
+    assert sign.index(look + '--as release "$IN"') < sign.index('/apksigner" sign')
 
 
 def test_FEAT236_XC10_TC47_each_app_has_its_own_id_name_icon_and_ribbon(tmp_path):
@@ -474,3 +475,52 @@ def test_FEAT236_XC10_TC48_the_real_app_and_the_test_app_are_the_same_but_for_th
         check.main(["--pair", str(tmp_path / "real.apk"), str(tmp_path / "test.apk")])
         == 1
     ), "size, parts and permissions count too"
+
+
+@pytest.mark.parametrize(
+    "word, own_id, debug, saved",
+    [
+        ("release", REAL, False, False),
+        ("test", TEST, False, False),
+        ("debug", DEV, True, False),
+        ("journeys", TEST, True, True),
+        ("journeys", TEST, False, True),  # the speed test is a profile build
+        ("real-id", REAL, True, True),
+        ("release-saved", REAL, False, True),
+        ("test-saved", TEST, False, True),
+    ],
+)
+def test_FEAT236_XC10_TC52_a_finished_file_is_exactly_the_app_of_its_word(
+    tmp_path, word, own_id, debug, saved, capsys
+):
+    place = KERNEL if debug else LIBRARY
+    good = finished(
+        tmp_path, own_id, {place: KNOWS}, debug, ["journey_engine.pyc"] if saved else []
+    )
+    assert check.main(["--lock", "--as", word, str(good)]) == 0, capsys.readouterr().out
+    for other in check.WORDS_OF_BUILDS:
+        if other != word:
+            same = (
+                check.WORDS_OF_BUILDS[other][0] == own_id
+                and {word, other} == {"journeys", "test-saved"}
+                and not debug
+            )
+            assert (check.main(["--lock", "--as", other, str(good)]) == 0) == same, (
+                other
+            )
+
+
+@pytest.mark.parametrize(
+    "own_id", [TEST, DEV, f"{REAL}.testing", f"{REAL}.tes", "com.dkbondtracker.App"]
+)
+def test_FEAT236_XC10_TC52_another_id_in_the_file_of_the_real_app_is_refused(
+    tmp_path, own_id, capsys
+):
+    bad = finished(tmp_path, own_id, {LIBRARY: KNOWS})
+    assert check.main(["--lock", "--as", "release", str(bad)]) == 1
+    assert f"the id is {own_id}, but release makes {REAL}" in capsys.readouterr().out
+
+
+def test_FEAT236_XC10_TC52_an_unknown_word_is_no_answer(tmp_path):
+    good = finished(tmp_path, REAL, {LIBRARY: KNOWS})
+    assert check.main(["--lock", "--as", "real", str(good)]) == 1

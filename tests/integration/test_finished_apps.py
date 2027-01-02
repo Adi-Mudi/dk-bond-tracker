@@ -1,0 +1,130 @@
+# traces: FEAT-236, SEC-02
+"""config/scripts/journeys.sh <TEST app> finished <real app>: both finished files on an emulator, here with a stand-in for adb.
+
+The stand-in shows one page for each app and remembers what was typed, so a fault of the app can be played."""
+
+import os
+import subprocess
+from pathlib import Path
+
+import pytest
+
+ROOT = Path(__file__).resolve().parents[2]
+REAL = "com.dkbondtracker.app"
+TEST = "com.dkbondtracker.app.test"
+OPEN = '<node package="{app}" text="" content-desc="Watchlist&#10;Tab 2 of 5" password="false" bounds="[0,0][10,10]" />'
+LOCKED = '<node package="{app}" text="" content-desc="Unlock" password="false" bounds="[4,4][8,8]" />'
+ASKS = '<node package="com.android.systemui" text="" content-desc="" password="true" bounds="[0,0][10,10]" />'
+
+# pages/<app> is the page after the start; pages/<app>.typed the one after the PIN. Each start writes the app into "front".
+ADB = r"""#!/bin/bash
+shift 2; words="$*"; echo "$words" >> calls
+case "$*" in
+  *getprop*) echo 1;;
+  *"am start"*) app="${words#*-n }"; echo "${app%%/*}" > front;;
+  *"uiautomator dump"*) app="$(cat front)"
+    if [ -e typed ] && [ -e "pages/$app.typed" ]; then cat "pages/$app.typed"; else cat "pages/$app"; fi;;
+  *"input text 1111"*) touch typed;;
+esac
+exit 0
+"""
+
+
+def finished(tmp_path, **pages):
+    """Runs the script; pages: what each app shows at its start, and the real app after the PIN."""
+    shown = {"test": OPEN, "real": ASKS, "typed": OPEN, **pages}
+    (tmp_path / "pages").mkdir()
+    for name, file, app in (
+        ("test", TEST, TEST),
+        ("real", REAL, REAL),
+        ("typed", f"{REAL}.typed", REAL),
+    ):
+        page = f"<hierarchy>{shown[name].format(app=app)}</hierarchy>"
+        (tmp_path / "pages" / file).write_text(page, encoding="utf-8")
+    for name, text in (("adb", ADB), ("sleep", "#!/bin/bash\n")):
+        (tmp_path / "bin").mkdir(exist_ok=True)
+        (tmp_path / "bin" / name).write_text(text, encoding="utf-8")
+        (tmp_path / "bin" / name).chmod(0o755)
+    done = subprocess.run(
+        [
+            "bash",
+            str(ROOT / "config/scripts/journeys.sh"),
+            "test.apk",
+            "finished",
+            "real.apk",
+        ],
+        cwd=tmp_path,
+        env={
+            **os.environ,
+            "PATH": f"{tmp_path / 'bin'}:{os.environ['PATH']}",
+            "DKBT_DEVICE": "emulator-5554",
+        },
+        capture_output=True,
+        text=True,
+        timeout=100,
+        check=False,
+    )
+    return done, (tmp_path / "calls").read_text(encoding="utf-8")
+
+
+def test_FEAT236_XC9_TC54_the_test_app_opens_and_the_real_app_asks(tmp_path):
+    done, calls = finished(tmp_path)
+    assert done.returncode == 0, done.stdout + done.stderr
+    assert "the finished TEST app opens without a question" in done.stdout
+    assert "the finished real app opens only with the PIN" in done.stdout
+    for app in (
+        TEST,
+        REAL,
+    ):  # nothing stays: the older app of the next test could not go over a release
+        assert f"uninstall {app}\n" in calls
+    assert "locksettings clear --old 1111" in calls
+
+
+@pytest.mark.parametrize(
+    "pages, said",
+    [
+        ({"test": LOCKED}, "the finished TEST app has a lock"),
+        ({"test": ASKS}, "the finished TEST app has a lock"),
+        ({"test": "{app}"}, "the finished TEST app never opened"),
+        ({"real": OPEN}, "the finished real app is open without a question"),
+        ({"real": "{app}"}, "the finished real app never showed its lock"),
+        ({"typed": LOCKED}, "the finished real app did not open with the PIN"),
+    ],
+)
+def test_FEAT236_XC9_TC54_a_finished_app_with_the_wrong_lock_is_a_fault(
+    tmp_path, pages, said
+):
+    done, calls = finished(tmp_path, **pages)
+    assert done.returncode == 1
+    assert said in done.stdout
+    assert f"uninstall {REAL}\n" in calls and "locksettings clear" in calls
+
+
+def test_FEAT236_XC9_TC54_never_on_the_phone_of_a_person(tmp_path):
+    (tmp_path / "bin").mkdir()
+    (tmp_path / "bin/adb").write_text(
+        '#!/bin/bash\necho "$*" >> calls\n', encoding="utf-8"
+    )
+    (tmp_path / "bin/adb").chmod(0o755)
+    done = subprocess.run(
+        [
+            "bash",
+            str(ROOT / "config/scripts/journeys.sh"),
+            "test.apk",
+            "finished",
+            "real.apk",
+        ],
+        cwd=tmp_path,
+        env={
+            **os.environ,
+            "PATH": f"{tmp_path / 'bin'}:{os.environ['PATH']}",
+            "DKBT_DEVICE": "a-phone",
+        },
+        capture_output=True,
+        text=True,
+        timeout=60,
+        check=False,
+    )
+    assert done.returncode == 1
+    calls = (tmp_path / "calls").read_text(encoding="utf-8")
+    assert "install" not in calls and "locksettings" not in calls

@@ -139,6 +139,27 @@ def test_FEAT236_XC9_TC38_the_word_is_the_id_that_android_gives():
     assert TEST_ID not in KOTLIN
 
 
+def test_FEAT236_XC9_TC55_no_code_gives_the_app_another_name():
+    """MainActivity asks Android for the id. Code that answers in Android's place would open the real app."""
+    code = [
+        one
+        for end in ("kt", "java")
+        for one in sorted((APP / "android/app/src").rglob(f"*.{end}"))
+    ]
+    lines = [
+        line.strip()
+        for one in code
+        for line in one.read_text(encoding="utf-8").splitlines()
+        if "ackageName" in line
+    ]
+    assert lines == [
+        "engine.dartExecutor.executeDartEntrypoint(DartExecutor.DartEntrypoint.createDefault(), listOf(packageName))",
+        'val address = FileProvider.getUriForFile(this, "$packageName.share", file)',
+        "val app = packageManager.getPackageInfo(packageName, 0)",
+        ".getHistoricalProcessExitReasons(packageName, 0, 1).firstOrNull() ?: return null",
+    ]
+
+
 def flavours():
     """Every app of the Android build, each with its settings."""
     block = GRADLE.partition("\n    productFlavors {\n")[2].partition("\n    }\n")[0]

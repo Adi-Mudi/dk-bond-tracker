@@ -16,8 +16,11 @@ Usage: python3 -B config/scripts/check_built_app.py APP.apk ...     exit 1: the 
        python3 -B config/scripts/check_built_app.py --pair REAL.apk TEST.apk     everything above for both, and the same code,
        engine and pictures in both: only then a trial of the TEST app says something about the real app
        python3 -B config/scripts/check_built_app.py --lock APP.apk ...     only lock and app, also for a TEST app, before it
-       goes on a phone: a TEST app with a lock is refused, and so is a build for tests with the real id. build_android.sh
-       and sign_app.sh call it, so each release build shows that a TEST app of the same code has no lock.
+       goes on a phone: compiled code without the rule, the lock page or its question to Android is refused, and so is a
+       build for tests with the real id. build_android.sh and sign_app.sh call it. With --as WORD before the files each one
+       must be exactly the app that build_android.sh makes for this word, for example --lock --as release APP.apk.
+       A lock that only the release has leaves no mark in the file (TEST app 5210): release_tests.sh runs the rule in a
+       release, and journeys.sh finished starts both finished files on the emulators of GitHub.
        It proves something only for compiled code (libapp.so). A debug or journeys file holds the sources
        (kernel_blob.bin), where every text stands although it may not be used: there release_tests.sh is the proof
 """
@@ -41,6 +44,16 @@ MARKS = {
     DEV_ID: b"ic_launcher_mark_dev",
 }  # apps/frontend/android/app/src/trial and dev
 NAMES = {REAL_ID: "DK Bond Alert", TEST_ID: "TEST Bond Alert", DEV_ID: "DEV Bond Alert"}
+# what each word of build_android.sh makes: the id, a debug file or not (None: both), with the saved answers or not
+WORDS_OF_BUILDS = {
+    "release": (REAL_ID, False, False),
+    "test": (TEST_ID, False, False),
+    "debug": (DEV_ID, True, False),
+    "journeys": (TEST_ID, None, True),
+    "real-id": (REAL_ID, True, True),
+    "release-saved": (REAL_ID, False, True),
+    "test-saved": (TEST_ID, False, True),
+}
 RIBBON = b"_BannerState"  # Flutter's class that draws the ribbon; the compiler leaves it out when nothing uses it
 SAME = re.compile(
     r"^(assets|lib)/"
@@ -125,7 +138,7 @@ def has_saved_answers(files):
     return any("journey_engine" in one for one in zipfile.ZipFile(io.BytesIO(files.read("assets/app.zip"))).namelist())
 
 
-def lock_problems(app):
+def lock_problems(app, word=None):
     """The TEST app opens without PIN and finger, the real app always asks (FEAT-236 XC-9).
 
     The rule stands in the Dart code and knows the id of the TEST app. Without the rule the compiler leaves this id out,
@@ -151,8 +164,8 @@ def lock_problems(app):
                 out.append(f"the real app of this code would be open: {one} never asks Android for the PIN or finger")
     if not code:
         out.append("no Dart code was found, so nobody knows if the TEST app has a lock")
-    if own != REAL_ID:
-        return out
+    if own != REAL_ID or word:
+        return out  # a named build is compared with its word, see word_problems
     if is_debug(parts):
         out.append("the real id in a debug file: it is only for the lock test on an emulator")
     if journeys:
@@ -182,6 +195,22 @@ def app_problems(app):
         out.append("the TEST app is a debug file: it must be made like a release, as fast as the real app")
     if own == DEV_ID and not debug:
         out.append("the DEV app is only for tests: it is always a debug file")
+    return out
+
+
+def word_problems(app, word):
+    """The file is exactly what this word of build_android.sh makes; a release with another id is no release."""
+    wanted, debug, saved = WORDS_OF_BUILDS[word]
+    with zipfile.ZipFile(app) as files:
+        parts = elements_in(files.read("AndroidManifest.xml"))
+        journeys = has_saved_answers(files)
+    own, out = own_id(parts), []
+    if own != wanted:
+        out.append(f"the id is {own}, but {word} makes {wanted}")
+    if debug is not None and is_debug(parts) != debug:
+        out.append(f"{word} is {'always' if debug else 'never'} a debug file")
+    if journeys != saved:
+        out.append(f"{word} {'needs' if saved else 'never has'} the saved answers of the tests")
     return out
 
 
@@ -261,6 +290,12 @@ def problems(app, budget, register):
 def main(apps):
     only_the_lock, pair = apps[:1] == ["--lock"], apps[:1] == ["--pair"]
     apps = apps[only_the_lock or pair :]
+    word = None
+    if only_the_lock and apps[:1] == ["--as"]:
+        word, apps = (apps[1:2] or [""])[0], apps[2:]
+        if word not in WORDS_OF_BUILDS:
+            print(f"--as needs one of: {', '.join(WORDS_OF_BUILDS)}")
+            return 1
     if not apps:
         print("name the apps")
         return 1
@@ -268,7 +303,13 @@ def main(apps):
         print("--pair needs the real app and the TEST app of the same processor")
         return 1
     if only_the_lock:
-        found = [f"{name}: {one}" for name in apps for one in lock_problems(Path(name)) + app_problems(Path(name))]
+        found = [
+            f"{name}: {one}"
+            for name in apps
+            for one in lock_problems(Path(name), word)
+            + app_problems(Path(name))
+            + (word_problems(Path(name), word) if word else [])
+        ]
         print(
             "\n".join(f"ERROR {one}" for one in found)
             or f"lock, id, name and icon are as they must be in {len(apps)} file(s)"
