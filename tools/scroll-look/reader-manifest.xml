@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The reader file: the id of the TEST app, and nothing that could run. It has no code of ours (hasCode = false), no library, no
+     permission. It is debuggable, so Android lets the computer read the saved files with run-as. A tap on its icon opens an empty
+     page of Android itself. The alias has the name of our page, so the icon keeps its place on the phone. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="com.dkbondtracker.app.test">
+    <application
+        android:allowBackup="false"
+        android:debuggable="true"
+        android:hasCode="false"
+        android:label="Measuring reader">
+        <activity android:name="android.app.Activity" android:exported="false"/>
+        <activity-alias
+            android:name="com.dkbondtracker.app.MainActivity"
+            android:exported="true"
+            android:targetActivity="android.app.Activity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity-alias>
+    </application>
+</manifest>
