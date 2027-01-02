@@ -62,7 +62,7 @@ void main() {
     for (final certificate in ['before', 'after', 'never']) {
       for (final full in [true, false]) {
         test(
-          'FEAT236 XC12 TC${full ? 103 : 104} the engine $how, its certificate '
+          'FEAT236 XC12 TC103 TC104 the engine $how, its certificate '
           'comes $certificate, the phone is ${full ? '' : 'not '}full',
           () async {
             onPhone(SmallPhone(full ? 0 : 100 * mb));
