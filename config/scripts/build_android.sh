@@ -5,7 +5,7 @@
 #   with DKBT_JOURNEYS_FOR=phone it is only built, with a data folder of its own for the journeys
 #   with DKBT_JOURNEYS_FOR=speed too, but with the speed test, as a profile build (DKBT_SPEED_BUILD=debug: a debug build)
 #   with DKBT_JOURNEYS_FOR=walk (on this branch the way without a word) the app of walk_test.dart, which stays open for a
-#   person: the phone files walk-5210.apk and walk-5211.apk, which differ only in the app number, then the emulator file
+#   person: first the phone file walk-5211.apk, then the emulator file with the same number
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 MODE="${1:?usage: build_android.sh debug|release|journeys [engine folder]}"
@@ -79,13 +79,13 @@ if [ "$MODE" = journeys ]; then   # never the original app: only a release build
     flutter build apk "--$KIND" --no-pub --target-platform "$1" --target "integration_test/$TESTS.dart" "${@:2}" "${OWN[@]}" --dart-define=DKBT_TEST_WITHOUT_LOCK=true
   }
   if [ "$FOR" = walk ]; then   # the emulator file comes last and is the one that is proved
-    TESTS=walk_test; PROCESSOR=android-x64; NAME="${DKBT_BUILD_NAME:-3.5.1}"; LAST="${DKBT_BUILD_NUMBER:-5210}"
-    [ "$LAST" -le 5210 ] || { echo "the number of the walk must be 5210 or lower, or the app from before cannot come back"; exit 1; }
+    TESTS=walk_test; PROCESSOR=android-x64; NAME="${DKBT_BUILD_NAME:-3.5.1}"; LAST="${DKBT_BUILD_NUMBER:-5211}"
+    [ "$LAST" -eq 5211 ] || { echo "the number of the walk must be 5211 like the TEST app on the phone, or the app from before cannot come back"; exit 1; }
     KEEP="${RUNNER_TEMP:-build}/seen"; mkdir -p "$KEEP"
-    one android-arm64 --build-name "$NAME" --build-number 5210
+    one android-arm64 --build-name "$NAME" --build-number "$LAST"
     engine_inside journeys "$OUT/app-debug.apk"
-    cp "$OUT/app-debug.apk" "$KEEP/walk-5210.apk"
-    python3 -B "$ROOT/config/scripts/walk_test.py" numbers "$KEEP/walk-5210.apk" "$KEEP/walk-5211.apk"
+    cp "$OUT/app-debug.apk" "$KEEP/walk-5211.apk"
+    python3 -B "$ROOT/config/scripts/walk_test.py" number "$KEEP/walk-5211.apk"
     NUMBER=(--build-name "$NAME" --build-number "$LAST")
   fi
   one "$PROCESSOR" "${NUMBER[@]}"

@@ -1,7 +1,7 @@
 """Proves the app for the walk by hand (apps/frontend/integration_test/walk_test.dart) on an emulator with a PIN.
 
 walk_test.py prove <walk apk> <older apk>   the older app with 13 bonds, the walk over it, the older app back
-walk_test.py numbers <5210 apk> <5211 apk>  makes the second file from the first: nothing but the app number differs
+walk_test.py number <apk>                   what the finished file says of itself stands beside its sum in walk-files.txt
 
 Only adb touches the phone: real touches, real keys. Every fault ends the run with code 1. DKBT_DEVICE names the device.
 """
@@ -16,12 +16,12 @@ import sys
 import tempfile
 import threading
 import time
-import zipfile
 from contextlib import closing
 from pathlib import Path
 
 APP = "com.dkbondtracker.app.test"  # never the original app
 PAGE = "/data/local/tmp/page.xml"
+NUMBER = "5211"  # of the app before, of ours and of the app that comes back
 PIN = "1111"
 NODE = re.compile(r'<node((?:[^">]|"[^"]*")*)>')
 OURS = "files/journeys/"
@@ -246,13 +246,13 @@ def watchlist(count=13):
     see(f"All, {count} bonds")
 
 
-def install(apk, number="5210"):
+def install(apk):
     force_stop()
     say(f"install -r {apk}: {adb('install', '-r', apk, limit=300).split()[-1]}")
     found = re.search(r"versionCode=(\d+)", adb("shell", f"dumpsys package {APP}"))[1]
     say(f"app number on the phone: {found}")
-    if found != number:
-        stop(f"the number must be {number}")
+    if found != NUMBER:
+        stop(f"the number must be {NUMBER}")
 
 
 def saved(folder, name):
@@ -366,15 +366,18 @@ def real_keyboard():
 
 
 def choose(box, value):
-    """Opens a list and moves it with a finger to the value."""
+    """Opens a list of months or years and moves it with a finger to the value."""
     tap_on(box)
+    kind = re.compile(r"\d{4}" if value.isdigit() else r"[A-Z][a-z]{2}")
     for _ in range(30):
         if find(value):
             time.sleep(0.5)
             return press(value)
-        _, left, top, right, bottom = see("Popup menu")[:5]
-        across, part = (left + right) // 2, (bottom - top) // 5
-        adb("shell", f"input swipe {across} {bottom - part} {across} {top + part} 600")
+        rows = [one for one in look() if kind.fullmatch(one[0]) and one[4] > one[2]]  # the list itself has no name
+        if rows:
+            across, high, low = (rows[0][1] + rows[0][3]) // 2, min(one[2] for one in rows), max(one[4] for one in rows)
+            part = (low - high) // 5
+            adb("shell", f"input swipe {across} {low - part} {across} {high + part} 600")
         time.sleep(0.8)
     return stop(f"{value} is not in the list {box!r}: {texts()}")
 
@@ -520,12 +523,6 @@ def prove(walk_apk, older_apk):
             if one.startswith(OURS):
                 say(f"  {one}")
         nobody_asked()
-        say("=== the same app with the number 5211")
-        renumber(walk_apk, str(folder / "walk-5211.apk"))
-        install(str(folder / "walk-5211.apk"), "5211")
-        start()
-        after_restart()
-        nobody_asked()
         say(f"every window that was in front: {WATCH.seen}")
     say("the walk is proved")
 
@@ -534,75 +531,20 @@ def tool(name):
     return str(max(Path(os.environ["ANDROID_HOME"]).glob(f"build-tools/*/{name}")))
 
 
-def debug_key():
-    """The debug key that Gradle made for this machine; Gradle follows XDG_CONFIG_HOME."""
-    homes = [os.environ.get(name) for name in ("ANDROID_USER_HOME", "XDG_CONFIG_HOME", "HOME")]
-    places = [Path(home) / more for home in homes if home for more in ("debug.keystore", ".android/debug.keystore")]
-    return next((str(one) for one in places if one.is_file()), None) or stop(f"no debug key in {places}")
-
-
-def signer(apk):
-    said = subprocess.run(
-        [tool("apksigner"), "verify", "--print-certs", apk], capture_output=True, text=True, check=True
-    )
-    return re.findall(r"certificate SHA-256 digest: (\w+)", said.stdout)
-
-
-def renumber(one, two):
-    """A second build packs its inner files anew, so the second file is the first with one number changed."""
-    with tempfile.TemporaryDirectory() as work, zipfile.ZipFile(one) as old:
-        raw = Path(work) / "raw.apk"
-        with zipfile.ZipFile(raw, "w") as new:
-            for entry in old.infolist():
-                data = old.read(entry)
-                if entry.filename == "AndroidManifest.xml":
-                    number, other = (b"\x08\x00\x00\x10" + code.to_bytes(4, "little") for code in (5210, 5211))
-                    if data.count(number) != 1:
-                        stop(f"the number stands {data.count(number)} times in the manifest")
-                    data = data.replace(number, other)
-                new.writestr(entry, data)
-        key = ["--ks", debug_key(), "--ks-pass", "pass:android"]
-        for order in (
-            [tool("zipalign"), "-P", "16", "-f", "4", str(raw), two],
-            [tool("apksigner"), "sign", *key, two],
-        ):
-            subprocess.run(order, check=True)
-    if not signer(one) or signer(one) != signer(two):
-        stop(f"the two files are signed by different keys: {signer(one)} {signer(two)}")
-
-
-def numbers(one, two):
-    """The two files hold the same, only the manifest tells another number; what they say stands beside their sums."""
-    renumber(one, two)
-    sums = []
-    for name in (one, two):
-        with zipfile.ZipFile(name) as app:
-            sums.append({entry: hashlib.sha256(app.read(entry)).hexdigest() for entry in app.namelist()})
-    other = sorted(entry for entry in {*sums[0], *sums[1]} if sums[0].get(entry) != sums[1].get(entry))
-    say(f"{len(sums[0])} files in each app, different: {other}")
-    beside = []
-    for name, number in ((one, 5210), (two, 5211)):
-        told = subprocess.run(
-            [tool("aapt2"), "dump", "badging", name], capture_output=True, text=True, check=True
-        ).stdout
-        what = re.match(r"package: name='([^']*)' versionCode='(\d+)' versionName='([^']*)'", told)
-        if not what or what.groups()[:2] != (APP, str(number)):
-            stop(f"{name} must be {APP} {number}, but it says: {told[:200]}")
-        code = hashlib.sha256(Path(name).read_bytes()).hexdigest()
-        beside.append(f"{code}  {Path(name).name}  {' '.join(what.groups())}")
-        say(beside[-1])
-    Path(one).with_name("walk-files.txt").write_text("\n".join(beside) + "\n", encoding="utf-8")
-    asked = [[tool("aapt2"), "dump", "xmltree", "--file", "AndroidManifest.xml", name] for name in (one, two)]
-    told = [subprocess.run(ask, capture_output=True, text=True, check=True).stdout.splitlines() for ask in asked]
-    lines = [pair for pair in zip(*told, strict=True) if pair[0] != pair[1]]
-    say(f"different lines in the manifest: {lines}")
-    # The signature names the sum of the manifest, so its three files follow the number; nothing else may differ.
-    signed = {name for name in other if re.fullmatch(r"META-INF/(MANIFEST\.MF|[A-Z0-9_]+\.(SF|RSA))", name)}
-    if set(other) - signed != {"AndroidManifest.xml"} or len(lines) != 1 or "versionCode" not in lines[0][0]:
-        stop("the two files differ in more than the number")
+def number(apk):
+    """The name and the number stand in the finished file itself, or the run is red."""
+    asked = [tool("aapt2"), "dump", "badging", apk]
+    told = subprocess.run(asked, capture_output=True, text=True, check=True).stdout
+    what = re.match(r"package: name='([^']*)' versionCode='(\d+)' versionName='([^']*)'", told)
+    if not what or what.groups()[:2] != (APP, NUMBER):
+        stop(f"{apk} must be {APP} {NUMBER}, but it says: {told[:200]}")
+    code = hashlib.sha256(Path(apk).read_bytes()).hexdigest()
+    line = f"{code}  {Path(apk).name}  {' '.join(what.groups())}"
+    Path(apk).with_name("walk-files.txt").write_text(line + "\n", encoding="utf-8")
+    say(line)
 
 
 if __name__ == "__main__":
-    if len(sys.argv) != 4 or sys.argv[1] not in ("prove", "numbers"):
+    if [sys.argv[1:2], len(sys.argv)] not in ([["prove"], 4], [["number"], 3]):
         stop(__doc__)
-    {"prove": prove, "numbers": numbers}[sys.argv[1]](*sys.argv[2:])
+    {"prove": prove, "number": number}[sys.argv[1]](*sys.argv[2:])

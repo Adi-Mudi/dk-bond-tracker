@@ -29,6 +29,6 @@ mkdir -p "$OLDER/apps/frontend/integration_test"
 # The older app opens its own pages too, with the same 13 bonds, but in the folder of the real app.
 sed -e "s/'DKBT_JOURNEYS_FOLDER'/'NO_FOLDER'/" -e '/walk only >/,/< walk only/d' \
   "$ROOT/apps/frontend/integration_test/walk_test.dart" > "$OLDER/apps/frontend/integration_test/journeys_test.dart"
-DKBT_BUILD_NAME=3.5.1 DKBT_BUILD_NUMBER=5210 DKBT_JOURNEYS_FOR=phone DKBT_JOURNEYS_PROCESSOR=android-x64 \
+DKBT_BUILD_NAME=3.5.1 DKBT_BUILD_NUMBER=5211 DKBT_JOURNEYS_FOR=phone DKBT_JOURNEYS_PROCESSOR=android-x64 \
   bash "$OLDER/config/scripts/build_android.sh" journeys "$ENGINE"
 bash "$ROOT/config/scripts/journeys.sh" "$APK" walk "$OLDER/apps/frontend/build/app/outputs/flutter-apk/app-debug.apk"
