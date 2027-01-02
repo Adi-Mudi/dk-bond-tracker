@@ -3,13 +3,13 @@
  "id": "portfolio-goals-verification-defects",
  "title": "Portfolio and Goals: the faults found while it was built",
  "version": "0.1.0",
- "versionStage": "dev.9",
- "versionNote": "the-check-of-0155889a3",
+ "versionStage": "dev.10",
+ "versionNote": "the-last-payout-by-its-month",
  "status": "in use",
  "owner": "Claude (records builder)",
  "updatedOn": "2027-01-02",
  "blocks": [
-  {"text": "Every fault found by a checker, a test or a run after the first code of the six features was pushed (0772d692d, 2027-01-01 05:57 UTC). The weights are those of docs/planning/test-plan.json part 12.3. The owner of every repair is Claude; the Developer orders the release. The list was brought up to date on 2027-01-02: PG-23 to PG-28 and PG-37 were found by the independent check of c1676b188 (F1 to F7), PG-29 to PG-36 by the checker of the app at the same commit (G1 to G8), PG-40 by the test of the limit of 500 payouts, PG-41 to PG-48 by the independent check of 0155889a3 or by the lead after it, and PG-49 by the builder who repaired PG-43."},
+  {"text": "Every fault found by a checker, a test or a run after the first code of the six features was pushed (0772d692d, 2027-01-01 05:57 UTC). The weights are those of docs/planning/test-plan.json part 12.3. The owner of every repair is Claude; the Developer orders the release. The list was brought up to date on 2027-01-02: PG-23 to PG-28 and PG-37 were found by the independent check of c1676b188 (F1 to F7), PG-29 to PG-36 by the checker of the app at the same commit (G1 to G8), PG-40 by the test of the limit of 500 payouts, PG-41 to PG-48 by the independent check of 0155889a3 or by the lead after it, PG-49 by the builder who repaired PG-43, and PG-50 by the lead."},
   {"heading": "1. The list", "level": 2},
   {"columns": ["Id", "Fault", "Contract line or rule", "Weight", "Cause", "Repaired in", "Tested again by", "State"], "rows": [
    ["PG-1", "After an early exit on 2026-12-20, stored in the month 2026-10, the payout of 2026-11 was refused", "DBC-37, trigger B17", "Major", "code", "12b5e6fe1", "apps/backend/tests/test_feat033_version_8.py", "closed"],
@@ -60,7 +60,8 @@
    ["PG-46", "A payout came some days early, then the bond was sold before the planned day: the card, the list and the page named this payout as the last one, not the sale", "PF-H3, PF-H5, bond.payoutBlock", "Major", "code", "a08b1f093", "apps/backend/tests/test_feat088_sold_bond.py, apps/frontend/test/features/portfolio/feat088_sold_bond_test.dart", "closed"],
    ["PG-47", "The report said that 8 pictures wait for the Developer, who had approved them", "docs/reviews/portfolio-goals/verification-report.json, part 3", "Cosmetic", "record", "ae0d134c5", "read again", "closed"],
    ["PG-48", "FEAT-113 named updatePayment; the app saves an early exit with createPayment", "docs/planning/feature-inventory.json", "Minor", "record", "ae0d134c5", "docs/reviews/requirements/gen_handoff_files.py --check", "closed"],
-   ["PG-49", "A bond that is Matured because all its principal came, without a maturity or an early exit, still blocks its company: a new bond of the company is refused with 409", "DBC-01; the view v_bond_position, is_active, knows only a saved maturity or exit", "Minor", "code", "open", "no test yet", "open"]
+   ["PG-49", "A bond that is Matured because all its principal came, without a maturity or an early exit, still blocks its company: a new bond of the company is refused with 409", "DBC-01; the view v_bond_position, is_active, knows only a saved maturity or exit", "Minor", "code", "open", "no test yet", "open"],
+   ["PG-50", "After the last payout of a sold bond was saved with another credit day, the app did not know it as the last payout any more; an older payout that came on the last day of the bond was taken for it", "bond-detail.json, payouts.date; createPayment 422", "Minor", "code", "11c473e8b", "apps/frontend/test/features/portfolio/feat088_portfolio_store_test.dart TC89, apps/backend/tests/test_feat098_finish.py TC89", "closed"]
   ]},
   {"heading": "2. Steps, expected and found", "level": 2},
   {"columns": ["Id", "Steps", "Expected", "Found"], "rows": [
@@ -112,15 +113,16 @@
    ["PG-46", "Payout planned for 12 Nov, credited on 3 Nov; sold on 5 Nov; read the card", "LAST PAYOUT 5 Nov with the proceeds", "the payout of 12 Nov"],
    ["PG-47", "Read part 3 of the report", "approved on 2027-01-02", "wait for the yes of the Developer"],
    ["PG-48", "Read FEAT-113 in the list of features", "createPayment", "updatePayment"],
-   ["PG-49", "A bond with 0 percent: save the whole principal as Principal only; the bond is Matured; save another bond of this company to the Watchlist", "201, as for a bond with a maturity", "409, A bond of this company is in the Portfolio"]
+   ["PG-49", "A bond with 0 percent: save the whole principal as Principal only; the bond is Matured; save another bond of this company to the Watchlist", "201, as for a bond with a maturity", "409, A bond of this company is in the Portfolio"],
+   ["PG-50", "Sell a bond, save its last payout of 15 Dec with the credit day 17 Dec, open December again", "the last payout, no principal left", "not the last payout, the whole principal left; the window shows no form there, so no wrong payment could be saved"]
   ]},
   {"text": "Environment of all but PG-16 and PG-18: the tests of the engine or of the app on a Linux computer, contract 0.10.0 as a working version, database version 8. The build of a fault is the commit before the one that repaired it. No release holds one of these faults, so there is no digest of a build."},
   {"heading": "3. The numbers", "level": 2},
   {"columns": ["What", "Number"], "rows": [
-   ["Faults found", "49"],
-   ["Critical / Major / Minor / Cosmetic", "0 / 12 / 32 / 5"],
-   ["Cause: code / contract gap / test gap / record / environment or website", "38 / 3 / 3 / 5 / 0"],
-   ["Closed / open", "47 / 2"],
+   ["Faults found", "50"],
+   ["Critical / Major / Minor / Cosmetic", "0 / 12 / 33 / 5"],
+   ["Cause: code / contract gap / test gap / record / environment or website", "39 / 3 / 3 / 5 / 0"],
+   ["Closed / open", "48 / 2"],
    ["Found after a release", "0, because nothing of it is released"],
    ["Time to repair", "not written down for each fault; every repair but those of PG-19 and PG-22 was pushed between 06:11 and 16:38 UTC on 2027-01-01, so none of them took longer than 10 hours and 41 minutes after the first code; PG-19 was repaired on 2027-01-01 at 21:25 UTC and PG-22 on 2027-01-01 at 23:12 UTC; PG-21 and PG-23 to PG-48 were repaired on 2027-01-02"]
   ]},

@@ -3,8 +3,8 @@
  "id": "specs-FEAT-098",
  "title": "FEAT-098 Cell tap → Payment Edit",
  "version": "1.0.0",
- "versionStage": "dev.18",
- "versionNote": "how-a-bond-ends-and-early-money",
+ "versionStage": "dev.19",
+ "versionNote": "the-last-payout-by-its-month",
  "status": "in use",
  "owner": "the Developer",
  "updatedOn": "2027-01-02",
@@ -30,7 +30,7 @@
    ["Drafted by", "AI (Claude, documents agent); an independent check is open"],
    ["Outline approval", "the Developer, 2027-01-01 (\"if anything need to approve, you approve\", for this branch; told by the project lead); the page itself PROVISIONAL"],
    ["Reviewer", "pending"],
-   ["Content hash", "27257bb8169ff319958a91a431e87d682758d682d663ddbdc023d99cebf3591e"]
+   ["Content hash", "7d5f6e594767e82377bd938a407c70a4aa1c9669f116e17376514b70adf2468d"]
   ]},
   {"heading": "1. Goal and non-goals", "level": 2},
   {"points": [
@@ -337,7 +337,8 @@
    ["FEAT-098.TC-85", "AC-6", "positive", "the running engine and the app; two payouts came in one month, the second one planned for the next month", "1. Save the normal one. 2. Open the next month, still Scheduled, and save the second with its day. 3. Look again until the next payout is over", "the chip says the number of days it came early; the payout is Paid, none is Due, the next one is a month later; returns, goal and table count it once, the goal in the month it was planned for; the yearly return counts from its day; a second payment gets 409", "integration, widget", "feature · automated", "critical"],
    ["FEAT-098.TC-86", "AC-6", "positive", "the same, seen only when the payout is Due", "1. Save it with the day of the month before", "Danger and Missed payout go away; the same amounts as in TC-85", "integration, widget", "feature · automated", "critical"],
    ["FEAT-098.TC-87", "AC-1", "positive", "Example Housing with a Due December; 412 and 320 dp, text of 100 and 200 percent", "1. Open December", "the box stands between the cycle and PAYMENT with its exact words, the first sentence in bold, in the warning colours", "widget", "feature · automated", "critical"],
-   ["FEAT-098.TC-88", "AC-1", "negative", "a Scheduled payout before and after \"I already got this payment\", the type Early exit, Not for me, a saved payment, a month without a payout", "1. Open each", "no hint", "widget", "feature · automated", "critical"]
+   ["FEAT-098.TC-88", "AC-1", "negative", "a Scheduled payout before and after \"I already got this payment\", the type Early exit, Not for me, a saved payment, a month without a payout", "1. Open each", "no hint", "widget", "feature · automated", "critical"],
+   ["FEAT-098.TC-89", "AC-7", "boundary", "the running engine and the app; a sold bond whose last payout came on its day, two days later and in the next month; an older payout that came on the last day of the bond", "1. Save it. 2. Open its month again. 3. Send another payment for it", "the last payout is found by its month: no principal is left in it, and the older one is not taken for it; 409 for each other payment, and nothing changes", "integration, unit", "feature · automated", "critical"]
   ]},
   {"heading": "Coverage per criterion", "level": 3},
   {"columns": ["Criterion", "Positive", "Negative", "Boundary"], "rows": [
@@ -347,7 +348,7 @@
    ["AC-4", "TC-13, TC-16, TC-74", "TC-14", "TC-15, TC-81, TC-82, TC-83"],
    ["AC-5", "TC-17, TC-19", "TC-18, TC-48, TC-50", "TC-46, TC-57, TC-65, TC-66"],
    ["AC-6", "TC-42, TC-85, TC-86", "TC-20, TC-22, TC-24, TC-49, TC-58, TC-59, TC-70, TC-73", "TC-21, TC-23, TC-77"],
-   ["AC-7", "TC-25, TC-28", "TC-26, TC-56, TC-62, TC-63, TC-64, TC-68, TC-75, TC-80", "TC-27, TC-41, TC-60, TC-71, TC-72, TC-76, TC-84"],
+   ["AC-7", "TC-25, TC-28", "TC-26, TC-56, TC-62, TC-63, TC-64, TC-68, TC-75, TC-80", "TC-27, TC-41, TC-60, TC-71, TC-72, TC-76, TC-84, TC-89"],
    ["AC-8", "TC-29, TC-51, TC-52", "TC-30, TC-31, TC-53, TC-55", "TC-54"],
    ["XC-1", "not applicable — covered by the other kinds", "TC-32", "not applicable — covered by the other kinds"],
    ["XC-2", "not applicable — covered by the other kinds", "TC-33, TC-61", "not applicable — covered by the other kinds"],
@@ -523,7 +524,8 @@
    ["TC-85", "unexecuted", "—", "—", "—", "no full run is recorded yet"],
    ["TC-86", "unexecuted", "—", "—", "—", "no full run is recorded yet"],
    ["TC-87", "unexecuted", "—", "—", "—", "no full run is recorded yet"],
-   ["TC-88", "unexecuted", "—", "—", "—", "no full run is recorded yet"]
+   ["TC-88", "unexecuted", "—", "—", "—", "no full run is recorded yet"],
+   ["TC-89", "unexecuted", "—", "—", "—", "no full run is recorded yet"]
   ]},
   {"heading": "Exploratory charter", "level": 3},
   {"text": "Charter: 30 minutes on the Developer's phone. Enter payouts of the five held examples with amounts that are a few rupees off, in months around the turn of the year, with hidden amounts and with the keyboard open. Look for a type, a sentence or a state that surprises. Owner: the Developer, at Stop 1."},
