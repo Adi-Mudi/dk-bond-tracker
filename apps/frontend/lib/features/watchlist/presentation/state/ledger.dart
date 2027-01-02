@@ -140,6 +140,8 @@ class LedgerController extends Store<LedgerView> {
   }) async {
     final turn = ++_reading;
     var group = wanted;
+    // Asked at once with the bonds; a fault of it counts where it is waited for.
+    final open = _store.alerts()..ignore();
     try {
       var page = await _store.bonds(group: group, sort: sort);
       if (group != null && (page.groups[group] ?? 0) == 0) {
@@ -155,7 +157,7 @@ class LedgerController extends Store<LedgerView> {
         );
         rows.addAll(page.rows);
       }
-      final alerts = await _store.alerts();
+      final alerts = await open;
       if (!ref.mounted || turn != _reading) return;
       _open = alerts;
       _show(LedgerView.of(page, rows: rows, group: group, undo: state.undo));
