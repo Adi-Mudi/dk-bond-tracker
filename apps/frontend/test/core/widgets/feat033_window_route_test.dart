@@ -36,7 +36,7 @@ void main() {
     );
   }
 
-  testWidgets('PG-44 a covered page opens nothing', (tester) async {
+  testWidgets('FEAT033 TC106 a covered page opens nothing', (tester) async {
     await start(tester);
     open(page, 'first').ignore();
     await tester.pumpAndSettle();
@@ -51,7 +51,9 @@ void main() {
     expect(find.text('third'), findsOneWidget);
   });
 
-  testWidgets('PG-44 a window closes itself and no other one', (tester) async {
+  testWidgets('FEAT033 TC106 a window closes itself and no other one', (
+    tester,
+  ) async {
     await start(tester);
     open(page, 'below').ignore();
     await tester.pumpAndSettle();
@@ -66,7 +68,7 @@ void main() {
   });
 
   for (final isStill in [false, true]) {
-    testWidgets('PG-44 a second call closes nothing more, '
+    testWidgets('FEAT033 TC106 a second call closes nothing more, '
         'animations ${isStill ? 'off' : 'on'}', (tester) async {
       tester.platformDispatcher.accessibilityFeaturesTestValue =
           FakeAccessibilityFeatures(disableAnimations: isStill);

@@ -99,9 +99,10 @@ def payments_of(one: Purchase) -> list[dict[str, object]]:
 
 
 def saved_of(payment: Mapping[str, Any]) -> Saved:
-    amounts = (payment[name] for name in ("received_minor", "principal_minor", "tds_minor"))
+    received, principal, tds = (payment[name] for name in ("received_minor", "principal_minor", "tds_minor"))
     on = payment.get("credit_on")
-    return Saved(payment["payout_month"], payment["payment_type"], *amounts, on and dt.date.fromisoformat(on))
+    paid_on = dt.date.fromisoformat(on) if on else None
+    return Saved(payment["payout_month"], payment["payment_type"], received, principal, tds, paid_on)
 
 
 def payment_of(line: Form, planned: Payout, bought: Bought, came: Sequence[Saved]) -> dict[str, object] | limits.Wrong:
