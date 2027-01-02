@@ -151,12 +151,12 @@ def size():
     return [int(one) for one in re.findall(r"(\d+)x(\d+)", adb("shell", "wm size"))[-1]]
 
 
-def reach(words, exact=True, turns=25):
+def reach(words, exact=True, turns=25, touch=False):
     """Moves the page with a finger until the words stand in the middle part, or stay where they are: a fixed button."""
     wide, high = size()
     before = None
     for turn in range(turns):
-        found = find(words, exact)
+        found = [one for one in find(words, exact) if one[5] or not touch]  # the title of a page is no button
         for node in found:
             if high * 0.14 < (node[2] + node[4]) // 2 < high * 0.80 or node[:5] == before:
                 return node
@@ -169,7 +169,7 @@ def reach(words, exact=True, turns=25):
 
 
 def tap_on(words, exact=True):
-    reach(words, exact)
+    reach(words, exact, touch=True)
     time.sleep(1)  # a touch on a list that still glides only stops it
     tap(find(words, exact)[0])
 
@@ -427,7 +427,7 @@ def save_payment():
     open_bond()
     tap_on("Enter payment")
     press("After TDS", exact=False)
-    tap_on("Reconciled")
+    reach("Reconciled")
     tap_on("On time")
     tap_on("Save payment")
     see("It cannot be changed later.")
