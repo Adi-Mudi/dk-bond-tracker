@@ -188,6 +188,32 @@ void main() {
     expect(e.door, (port: 40002, nonce: 'second'));
   });
 
+  test('FEAT118 XC9 TC44 a new start forgets the old port and the old key, '
+      'also when the new engine tells none', () async {
+    final asked = <int>[];
+    var runs = 0;
+    final e = engine(
+      (_) async {
+        if (++runs == 1) await writeKey('first');
+      },
+      (r) async {
+        asked.add(r.url.port);
+        return http.Response('{"status":"ok","version":"1.0.0"}', 200);
+      },
+    );
+    await e.start(release: true);
+    expect(e.door, (port: 40001, nonce: 'first'));
+    File('${dir.path}/run/stopped').createSync();
+    await expectLater(
+      e.start(release: true),
+      throwsA(
+        isA<EngineNotReady>().having((x) => x.reason, 'reason', 'no_answer'),
+      ),
+    );
+    expect(asked, [40001]);
+    expect((runs, e.door), (2, null));
+  });
+
   for (final (name, text) in [
     ('missing', null),
     ('empty', ''),

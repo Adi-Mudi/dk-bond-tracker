@@ -24,12 +24,14 @@ class OneApp {
   final folder = Directory.systemTemp.createTempSync('feat118-port-');
   final line = EngineLine();
   Process? _process;
+  int starts = 0;
 
   late final engine = Engine(
     dataDir: folder,
     client: line,
     newLock: (_) async => line.trust((await giveIdentity(folder)).codeUnits),
     run: (given) async {
+      starts++;
       // Only what the app gives: nothing in this test names a port.
       final around = {...Platform.environment}
         ..removeWhere((name, _) => name.startsWith('DKBT_'));
@@ -149,8 +151,25 @@ void main() {
     expect(asked, isEmpty);
   });
 
-  test('FEAT118 XC9 TC45 a question that is asked again goes to the new '
-      'port', () async {
+  test(
+    'FEAT118 XC9 TC45 an engine that stops later is not started again by a '
+    'question: it fails, and the stranger on the old port gets no key',
+    () async {
+      final app = OneApp();
+      await app.start();
+      final old = app.engine.door!;
+      await app.ends();
+      final asked = await stranger(old.port);
+      await expectLater(
+        app.api().getSyncState(),
+        throwsA(isA<ApiFailure>().having((x) => x.problem, 'problem', isNull)),
+      );
+      expect((app.starts, asked.length, app.engine.door), (1, 0, old));
+    },
+  );
+
+  test('FEAT118 XC9 TC45 a question that was asked before a new start and is '
+      'repeated after it goes to the new port', () async {
     final app = OneApp();
     await app.start();
     final old = app.engine.door!;
@@ -161,6 +180,7 @@ void main() {
         .api(
           pause: (_) async {
             pauses++;
+            // Not the app by itself: the owner tapped Try again meanwhile.
             await app.start();
           },
         )

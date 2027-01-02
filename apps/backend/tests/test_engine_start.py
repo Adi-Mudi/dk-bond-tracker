@@ -23,6 +23,7 @@ sys.path[:0] = [str(ROOT / "apps"), str(ROOT / "tools/db-changelog")]
 import migrate
 from backend.src.app import build, main
 from backend.src.shared import logging as log
+from backend.src.shared import web_server
 from backend.src.shared.config import ConfigError, Settings
 from backend.src.shared.errors import (
     AppError,
@@ -345,6 +346,8 @@ def test_every_connection_has_the_settings_of_the_design(tmp_path):
 
 
 def test_a_taken_port_stops_the_start_and_names_the_reason(tmp_path, monkeypatch):
+    # an engine that takes another port instead would serve for ever: here it ends at once, and the test is red
+    monkeypatch.setattr(web_server.Server, "run", web_server.Server.give_up)
     with socket.socket() as other:
         other.bind(("127.0.0.1", 0))
         other.listen()

@@ -1,6 +1,7 @@
 """Two apps run together: the engine opens a free port and tells only its own app which one (FEAT-118 XC-9, ADR-0073)."""
 
 import contextlib
+import errno
 import http.client
 import json
 import os
@@ -166,6 +167,39 @@ def test_FEAT118_XC9_TC44_an_engine_whose_port_was_taken_meanwhile_gets_another_
         assert (again.port != first.port, again.key != first.key, again.health()) == (True, True, 200)
 
 
+def test_FEAT118_XC9_TC42_nobody_is_in_the_way_and_still_no_port_is_a_fixed_one(tmp_path, start):
+    """Three starts of one app, one after the other, while no port is taken: a port that is tried first would come back."""
+    ports = []
+    for _ in range(3):
+        engine = start(tmp_path)
+        ports.append(engine.port)
+        engine.stop()
+        (tmp_path / "run/port").unlink()  # as the app does before each start
+    assert len(set(ports)) > 1, ports
+
+
+@pytest.mark.parametrize(
+    ("number", "ends"),
+    [
+        (errno.ENOSPC, (3, {"stopped", "storage_full"})),
+        (errno.EDQUOT, (3, {"stopped", "storage_full"})),
+        (errno.EACCES, (4, {"stopped"})),
+    ],
+)
+@pytest.mark.parametrize("name", ["port", "nonce"])
+def test_FEAT118_XC9_TC48_a_full_phone_is_told_as_full(not_served, monkeypatch, name, number, ends):
+    move = os.replace
+
+    def full(old, new):
+        if Path(new).name == name:
+            raise OSError(number, os.strerror(number))
+        move(old, new)
+
+    monkeypatch.setattr(os, "replace", full)
+    ended = main(CHANGELOG), {one.name for one in (not_served / "run").iterdir()} & {"stopped", "storage_full"}
+    assert ended == ((3, ends[1]) if name == "nonce" else ends)
+
+
 def test_FEAT118_XC9_TC48_a_port_that_cannot_be_told_is_closed_again(not_served, monkeypatch):
     opened, move = [], os.replace
     make = web_server.Server.__init__
@@ -176,7 +210,7 @@ def test_FEAT118_XC9_TC48_a_port_that_cannot_be_told_is_closed_again(not_served,
 
     def full(old, new):
         if Path(new).name == "port":
-            raise OSError(28, "No space left on device")
+            raise PermissionError(errno.EACCES, "Permission denied")
         move(old, new)
 
     monkeypatch.setattr(web_server.Server, "__init__", noted)

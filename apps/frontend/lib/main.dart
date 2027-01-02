@@ -93,6 +93,10 @@ Future<void> logStart(ShellLog log) async {
 
 final _line = EngineLine();
 Engine? _engine;
+
+/// Only a test puts another engine here: Python runs inside the app on a phone.
+@visibleForTesting
+Future<void> Function(Map<String, String> environment) runEngine = runPython;
 Future<String>? _started;
 int _attempt = 0;
 
@@ -103,7 +107,7 @@ Future<String> startEngine() async {
   if (_attempt++ == 0) _log.open(data);
   final engine = _engine ??= Engine(
     dataDir: data,
-    run: runPython,
+    run: runEngine,
     newLock: (folder) async => _line.trust(await newIdentity(folder)),
     client: _line,
   );
