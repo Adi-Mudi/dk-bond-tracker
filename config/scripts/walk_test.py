@@ -500,11 +500,16 @@ SEEN = Path(os.environ.get("RUNNER_TEMP", "build")) / "seen"  # the workflow kee
 STOPPED = 5.0  # a swipe that takes longer is a stop
 TURNS = 20  # of A and of B each
 LONGEST = 24 * 60  # the job of GitHub ends after 40 minutes, the two builds before this take ten
+PICTURES = (  # when the app drew last, in nanoseconds, beside the clock of the phone: does Flutter still get frames?
+    "cat /proc/uptime; dumpsys SurfaceFlinger --list | grep dkbond | while read -r one; do "
+    'echo "$one"; dumpsys SurfaceFlinger --latency "$one" | grep -v "^0\\|^$" | tail -n 3; done'
+)
 LOOKS = (  # first what only reads; the signal to the app comes last, because a signal can wake a thread that sleeps
     ("input", "dumpsys input"),
     ("accessibility", "dumpsys accessibility"),
     ("processor", "top -b -n 1 -H -p PID"),
     ("vsync", "dumpsys SurfaceFlinger | grep -i -A4 vsync"),
+    ("pictures", PICTURES),
     ("logcat", "logcat -d -v threadtime -t 400"),
     ("gfxinfo", f"dumpsys gfxinfo {APP}"),
     ("signal", f"run-as {APP} kill -3 PID || su 0 kill -3 PID"),
@@ -714,6 +719,8 @@ def prove(walk_apk, _older_apk):
     if "1" not in adb("shell", "getprop ro.kernel.qemu; getprop ro.boot.qemu"):
         stop("this is no emulator")
     adb("shell", "svc power stayon true; settings put secure show_ime_with_hard_keyboard 1")
+    for scale in ("window_animation_scale", "transition_animation_scale", "animator_duration_scale"):
+        adb("shell", f"settings put global {scale} 1")  # emulator.sh sets 0, and then the title of the app never moves
     adb("shell", "input keyevent WAKEUP; input keyevent 82")
     SEEN.mkdir(parents=True, exist_ok=True)
     no_pin()
