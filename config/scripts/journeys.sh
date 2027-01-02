@@ -221,7 +221,7 @@ enroll() {   # the pages of Android differ between its versions, so each page is
     if [ "$(fingers count)" = 1 ]; then "${PHONE[@]}" shell input keyevent HOME; echo "the emulator knows one finger"; return; fi
     seen="$(shown_page)"
     if answered "$seen"; then :
-    elif [[ "$seen" == *'password="true"'* ]]; then
+    elif [[ "$(seen_of "$APP" "$seen")" == *asks* ]]; then
       "${PHONE[@]}" shell "input text $PIN; input keyevent ENTER"
     else
       place="$(place_of "$seen" 'next|more|i agree|agree|continue|start|ok|use fingerprint|got it')"
@@ -273,7 +273,10 @@ finger_test() {
 # Both finished files, compiled as a release and without a test inside. TEST app 5210 had a lock that only the release had: no
 # debug app and no look into the file shows such a fault. The phone has a PIN, so Android could ask in both apps.
 REAL_ID=com.dkbondtracker.app
-seen_of() {   # seen_of <app>: open (its menu is there), locked (its lock page) or asks (the window of Android), or nothing
+# The window that asks for the PIN belongs to Android itself: on Android 9 to its Settings (androidx.biometric 1.1.0 opens
+# ConfirmDeviceCredentialActivity there), on Android 16 to its System UI (CredentialPasswordView of BiometricPrompt). Both
+# names stand in the AndroidManifest.xml of the Android source (pie-release, android16-release). No other box gets the PIN.
+seen_of() {   # seen_of <app> [page]: open (its menu is there), locked (its lock page) or asks (the window of Android), or nothing
   python3 -I -c '
 import re, sys
 from xml.etree import ElementTree
@@ -283,7 +286,7 @@ try:
 except (ValueError, ElementTree.ParseError):
     sys.exit()
 lines = {line.strip() for n in nodes if n.get("package") == app for key in ("text", "content-desc") for line in n.get(key, "").splitlines()}
-print(*(["asks"] if any(n.get("password") == "true" for n in nodes) else []), *(["locked"] if "Unlock" in lines else []), *(["open"] if "Watchlist" in lines else []))' "$1" "$(shown_page)"
+print(*(["asks"] if any(n.get("password") == "true" and n.get("package") in ("com.android.settings", "com.android.systemui") for n in nodes) else []), *(["locked"] if "Unlock" in lines else []), *(["open"] if "Watchlist" in lines else []))' "$1" "${2-$(shown_page)}"
 }
 open_it() { calm; "${SLOW[@]}" shell am start -W -n "$1/com.dkbondtracker.app.MainActivity" >/dev/null; }
 wait_until() {   # wait_until <app> <what> <not what> <when not what> <when nothing>: looks at every page on the way
