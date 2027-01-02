@@ -3,8 +3,8 @@
  "id": "portfolio-goals-approval-report",
  "title": "Portfolio and Goals: the four approvals that are missing",
  "version": "0.1.0",
- "versionStage": "dev.3",
- "versionNote": "what-came-before-its-approval",
+ "versionStage": "dev.4",
+ "versionNote": "both-specs-after-reviewer-11",
  "status": "in use",
  "owner": "Claude (reader 10)",
  "updatedOn": "2027-01-02",
@@ -24,8 +24,8 @@
   {"columns": ["Approval", "State today", "Missing in content", "Only the Developer decides", "Ready to sign?"], "rows": [
    ["1. Contract: docs/reviews/design-gate/design-gate.json line 23 and contracts/locks/contract-baseline.json line 5", "Draft; stages 1, 2 and 5 pass 1 locked, stages 3 and 4 skipped, stage 6 blocked", "The contract of the screen parts (stage 6); old labels; a list of hand-offs that are still open", "Lock now with open conditions, or wait for stage 6; the answers OD-1 to OD-4; the screen part contract (CMP-P3)", "No. App faults changes the same files and lands first; only the version after that can be signed"],
    ["2. Foundation: docs/build/foundation.json lines 9 and 10", "Draft, \"open: locked after the first feature\"; the first feature is done (FEAT-236, FEAT-009)", "The name of the tag; old rows of step 4; a look whether the 14 parts still fit the code", "The signature; the start time on the phone that missed its goal; the rest of the AI set-up (C4)", "After about one piece of record work"],
-   ["3. Spec FEAT-033: docs/specs/FEAT-033.json line 16", "In review, version 0.1.0", "An independent review, the test results, 9 review items, two sentences that disagree", "FE-D-58 and FE-D-59, then the approval", "No"],
-   ["4. Spec FEAT-157: docs/specs/FEAT-157.json line 16", "In review, version 0.1.0", "An independent review with a security reader, the test results, the review items", "The approval only", "No, but the shortest way of the two specs"]
+   ["3. Spec FEAT-033: docs/specs/FEAT-033.json line 16", "In review, version 0.1.0", "The second reading of Reviewer 11, the test results, 9 review items", "FE-D-58, FE-D-59 and the other open questions of §9, then the approval", "No"],
+   ["4. Spec FEAT-157: docs/specs/FEAT-157.json line 16", "In review, version 0.1.0", "The second reading of Reviewer 11, the test results, the review items", "Whether the code may stand before the approval, then the approval", "No, but the shortest way of the two specs"]
   ]},
   {"heading": "3. What you say yes to", "level": 2},
   {"points": [
@@ -99,13 +99,13 @@
   {"heading": "6. Approval 3: the spec of FEAT-033, Move to Portfolio", "level": 2},
   {"heading": "What is missing in content", "level": 3},
   {"points": [
-   "Reviewer pending (line 32). \"Spec version reviewed: none yet\" (line 655), outcome open (line 660). The author may not be the only reader.",
-   "9 review items from line 668 are open.",
-   "The test results from line 490 say that 96 cases are not run, though the tests are green on GitHub. The results must be written from a real full run.",
+   "Reviewer 11 read version 0.1.0 on commit beca26d3e; the findings are repaired and stand in §10. The second reading and the outcome are open.",
+   "The 9 review items of §10 are open.",
+   "The test results of §8 say that 96 cases are not run, though the tests are green on GitHub. The results must be written from a real full run.",
    "TC-68 has no test. It waits for FE-D-59.",
-   "Two sentences disagree: one says FE-D-59 is built as decided, the other says three places in the app stay open until the Developer has answered.",
-   "Size is \"—\" in the inventory; it should be L.",
-   "Approval open (line 738), readiness \"not ready\" (line 739)."
+   "FE-D-59 is decided by Claude, PROVISIONAL, and not built. All sentences of the spec say so since 2027-01-02.",
+   "Size is \"—\" in the inventory; it should be L. The inventory is signed, so this needs a change request.",
+   "Approval open and readiness \"not ready\" (§13). Both specs say openly that the code came first; whether the Developer accepts that is open."
   ]},
   {"heading": "What is decided already", "level": 3},
   {"points": [
@@ -120,15 +120,15 @@
   {"heading": "7. Approval 4: the spec of FEAT-157, app lock off and paused", "level": 2},
   {"heading": "What is missing in content", "level": 3},
   {"points": [
-   "Reviewer pending (line 32), reviewed \"none yet\" (line 408), outcome open (line 413), review items from line 421 open. The risk is High, so one reader must look at security.",
-   "The results from line 316 say that 55 cases are not run. TC-43 to TC-45 wait for the phone.",
-   "§11 says in one line \"migration: no\" and in another \"migration: yes, three columns\". The builder must look at it.",
-   "Approval open (line 490), readiness \"not ready\" (line 491)."
+   "Reviewer 11 read version 0.1.0 on commit beca26d3e; the findings are repaired and stand in §10. The second reading, the outcome and the review items are open. The risk is High, so the reader must look at security.",
+   "The results of §8 say that 55 cases are not run. TC-43 to TC-45 wait for the phone.",
+   "The two migration lines of §11 agree since 2027-01-02: yes, three columns.",
+   "Approval open and readiness \"not ready\" (§13)."
   ]},
   {"heading": "What is decided already", "level": 3},
   {"points": [
    "The outline by the Developer on 2027-01-02, the locked drawing, and the two error sentences (\"Point 2: two error messages - okay\").",
-   "No question of content is open for the Developer. Only the approval, and the try on the phone at Stop 1."
+   "No question of content is open for the Developer. Open are the order of code and approval (§9 of the spec), the approval, and the try on the phone at Stop 1."
   ]},
   {"heading": "What the signature of a spec changes (the same for both)", "level": 3},
   {"columns": ["File", "Field", "Read by"], "rows": [
@@ -176,8 +176,8 @@
   ]},
   {"heading": "10. What a builder can do now, without the Developer", "level": 2},
   {"steps": [
-   "FEAT-157: independent review with a security reader, close the review items, look at the two migration lines, write the results of a real full run.",
-   "FEAT-033: the same, and make the two sentences on FE-D-59 agree, size L. TC-68 and the three places follow after the answer to FE-D-59.",
+   "FEAT-157: the second reading of Reviewer 11, close the review items, write the results of a real full run.",
+   "FEAT-033: the same, and the change request for size L. TC-68 and the three places follow after the answer to FE-D-59.",
    "Foundation: refresh the old rows of step 4, check F01 to F14 against the code, add the tag, prepare the text of the two conditions, check the form for the new fields.",
    "Contract, before App faults lands: close HO-FE-01 to 04 and 06 by a change request, hold the walkthrough HO-FE-05, write the table of the properties from the built code. design/frontend/components_contract.json is also hashed in the front-end lock, the baseline and the record of stage 6; all three must be renewed.",
    "Contract, after App faults has landed: bring the branch up to date, correct the version labels, write the list of conditions, then ask for the signature.",
