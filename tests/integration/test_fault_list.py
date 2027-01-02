@@ -86,7 +86,7 @@ def test_a_named_test_that_gets_another_name_is_red(tmp_path, who, test):
     """The real file, with only the name of this one test changed."""
     text = (ROOT / test["file"]).read_text(encoding="utf-8")
     fault = {"id": who, "state": "guarded", "tests": [test]}
-    for flow in {look.BUILDS, *(one[2] for one in look.CHECKS)}:
+    for flow in {look.BUILDS, look.JOURNEYS, *(one[2] for one in look.CHECKS)}:
         (tmp_path / flow).parent.mkdir(parents=True, exist_ok=True)
         shutil.copy(ROOT / flow, tmp_path / flow)
     file = tmp_path / test["file"]
@@ -241,7 +241,7 @@ def test_an_emptied_or_switched_off_test_is_red(tmp_path, whole, name, old, new,
             }
         ]
     }
-    for flow in {look.BUILDS, *(one[2] for one in look.CHECKS)}:
+    for flow in {look.BUILDS, look.JOURNEYS, *(one[2] for one in look.CHECKS)}:
         (tmp_path / flow).parent.mkdir(parents=True, exist_ok=True)
         shutil.copy(ROOT / flow, tmp_path / flow)
     (tmp_path / file).parent.mkdir(parents=True, exist_ok=True)
@@ -321,3 +321,30 @@ def test_a_script_that_the_phones_do_not_run_proves_nothing():
         gap
         == ".github/workflows/journey-tests.yml does not run config/scripts/speed_test.sh"
     )
+
+
+JOURNEYS = "apps/frontend/integration_test/journeys_test.dart"
+PACKED = "the app shows the packed list"  # part 10
+
+
+@pytest.mark.parametrize(
+    ("file", "old", "new"),
+    [
+        ("config/scripts/journeys.sh", "for part in 8 9 10;", "for part in 8 9;"),
+        ("config/scripts/journeys.sh", "  for part in 8 9 10;", "  # for part in 8 9 10;"),
+        ("config/scripts/journeys.sh", 'finish "$part" passed; done', "done"),
+        (JOURNEYS, "case '10':", "case '12':"),
+        (JOURNEYS, "    case '10':\n      longList();\n", ""),
+    ],
+)
+def test_a_phone_test_in_a_part_that_is_not_run_is_red(tmp_path, file, old, new):
+    fault = planted(file=JOURNEYS, name=PACKED, check="journey-tests")
+    for one in (JOURNEYS, look.JOURNEYS, look.PHONES, look.BUILDS):
+        (tmp_path / one).parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy(ROOT / one, tmp_path / one)
+    assert look.problems({"faults": [fault]}, tmp_path) == []
+    text = (tmp_path / file).read_text(encoding="utf-8")
+    assert text.count(old) == 1
+    (tmp_path / file).write_text(text.replace(old, new), encoding="utf-8")
+    assert look.problems({"faults": [fault]}, tmp_path) != []
+    assert "journeys.sh does not run" in look.check_gap(fault["tests"][0], tmp_path)
