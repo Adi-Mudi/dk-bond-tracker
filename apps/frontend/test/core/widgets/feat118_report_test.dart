@@ -159,6 +159,27 @@ void main() {
     }
   }
 
+  testWidgets('FEAT118 XC10 TC59 the icon moves with the height while the '
+      'page is open', (tester) async {
+    await page(tester);
+    double top() => tester.getRect(find.byType(Image)).top;
+    expect(top(), 263.5);
+    tester.view.physicalSize = const Size(412, 640);
+    await tester.pumpAndSettle();
+    expect(top(), 126);
+  });
+
+  testWidgets('FEAT118 XC10 TC60 large letters set COMING SOON below Report, '
+      'both in the middle', (tester) async {
+    await page(tester, letters: 2);
+    final button = tester.getRect(
+      find.ancestor(of: report, matching: find.byType(OutlinedButton)),
+    );
+    final beside = tester.getRect(soon);
+    expect(beside.top, greaterThan(button.bottom));
+    expect((button.center.dx, beside.center.dx), (206, 206));
+  });
+
   testWidgets('FEAT118 XC10 TC61 a screen reader hears Report, coming soon '
       'after the help line', (tester) async {
     final handle = tester.ensureSemantics();
