@@ -39,8 +39,11 @@ def test_FEAT236_XC10_TC65_a_correct_pair_says_what_was_compared_and_what_is_oth
     assert "is the real app" not in said
 
 
-def resources(more=(), package=None, texts=(), **files):
-    return {**built.resources_of(TEST, more, package, texts)[0], **files}
+def resources(more=(), package=None, texts=(), dense=None, files=None):
+    return {**built.resources_of(TEST, more, package, texts, dense)[0], **(files or {})}
+
+
+ICON, MARK = FILES["res/d.xml"], FILES["res/m.xml"]
 
 
 @pytest.mark.parametrize(
@@ -86,6 +89,27 @@ def resources(more=(), package=None, texts=(), **files):
         (
             {"res/e.xml": built.binary_xml(NUMBER["mipmap/ic_launcher"])},
             "xml/share_paths",
+        ),
+        (
+            {"assets/dexopt/baseline.prof": built.hints(CODE) + b"more words"},
+            "assets/dexopt/baseline.prof is not the same",
+        ),
+        ({"res/d.xml": ICON + b"more words"}, "the icon of the TEST app is not its"),
+        ({"res/d.xml": ICON.replace(b"layer-list", b"more-words")}, "'more-words'"),
+        ({"res/m.xml": MARK + b"more words"}, "the mark on the icon is not its"),
+        ({"res/m.xml": MARK.replace(b"viewportWidth", b"and-more-word")}, "'and-more-word'"),
+        ({"res/m.xml": b"no drawing"}, "the mark on the icon is not its"),
+        (
+            resources(dense={"drawable/ic_launcher_mark_test": "res/more.xml"}, files={"res/more.xml": b"more words"}),
+            "the mark on the icon has 2 files",
+        ),
+        (
+            resources(dense={"drawable/ic_launcher_monochrome": "res/more.png"}, files={"res/more.png": b"more words"}),
+            "drawable/ic_launcher_monochrome has more files than in the real app",
+        ),
+        (
+            {"res/b.png": b"more words"},
+            "the file of drawable/ic_launcher_monochrome that nothing uses holds words",
         ),
     ],
 )

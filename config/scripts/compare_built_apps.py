@@ -7,7 +7,7 @@ their names. Only these differences are allowed, and each one is looked at itsel
              is the one of the real app with the id of the TEST app
   name       the name under the icon; the version of the TEST app ends with "-test"
   icon       the TEST app has the mark, and its icon is made of the sign and the mark; the real icon is made of the sign and its
-             one-colour form, which nothing uses in the TEST app
+             one-colour form, which nothing uses in the TEST app. Each of these files holds only the words of its source
   numbers    Android's tools number the resources, and the mark moves the numbers after it: another number is allowed only
              where the same resource stands behind it in both apps
   sums       the start and the hints of a .dex file hold its sum: everything else in the hints is the same
@@ -20,6 +20,7 @@ import struct
 import zipfile
 import zlib
 from collections import Counter
+from pathlib import Path
 
 REAL_ID, TEST_ID = "com.dkbondtracker.app", "com.dkbondtracker.app.test"
 NAME, LABEL, AUTHORITIES, VERSION = (
@@ -31,6 +32,12 @@ NAME, LABEL, AUTHORITIES, VERSION = (
 OWN_PERMISSION = ".DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION"
 ICON, MARK, ONE_COLOUR = "mipmap/ic_launcher", "drawable/ic_launcher_mark_test", "drawable/ic_launcher_monochrome"
 SIGN = {"color/ic_launcher_background", "drawable/ic_launcher_foreground"}
+SOURCES = Path(__file__).resolve().parents[2] / "apps/frontend/android/app/src"
+SHAPE = "res/mipmap-anydpi-v26/ic_launcher.xml"
+ICON_SOURCES = (("real app", SOURCES / "main" / SHAPE), ("TEST app", SOURCES / "trial" / SHAPE))
+MARK_SOURCE = SOURCES / "trial/res/drawable/ic_launcher_mark_test.xml"
+# the parts of such a file: words, numbers, a namespace, an element, each with its start and end
+PARTS_OF_XML = {0x0001, 0x0180, 0x0100, 0x0101, 0x0102, 0x0103}
 EMPTY = 128  # Android's tool puts a file of at most 104 bytes in the place of a picture that nothing uses
 STRINGS, IDS, START, TABLE, PACKAGE, TYPE, SPEC = 0x0001, 0x0180, 0x0102, 0x0002, 0x0200, 0x0201, 0x0202
 UTF8 = 0x100
@@ -235,16 +242,41 @@ def what_differs(mine, yours, real=None, test=None):
     return "; ".join([size, *told])
 
 
+def not_from(source, data):
+    """None when this binary XML file holds the elements and only the words of its source, and nothing stands behind it."""
+    text = re.sub(r"<!--.*?-->|<\?.*?\?>", "", source.read_text(encoding="utf-8"), flags=re.DOTALL)
+    elements = re.findall(r"<([\w-]+)", text)
+    words = {*elements, *re.findall(r"([\w-]+)=", text), *re.findall(r'"([^"]*)"', text)}
+    try:
+        if len(data) < 8 or struct.unpack_from("<I", data, 4)[0] != len(data):
+            return "something stands behind it, or it is no drawing"
+        pieces = list(chunks_in(data, struct.unpack_from("<H", data, 2)[0], len(data), source.name))
+        found = [name for name, _ in elements_in(data)]
+        more = {text for kind, _, piece in pieces if kind == STRINGS for text in strings_of(piece)} - words
+    except (ValueError, IndexError, struct.error):
+        return "it is no drawing"
+    rest = data
+    for one in sorted(words, key=len, reverse=True):
+        rest = rest.replace(one.encode(), b"\0")
+    more |= {one.decode() for one in WORD.findall(rest)}
+    if more:
+        return f"it also holds {', '.join(repr(one[:120]) for one in sorted(more)[:20])}"
+    if found != elements or {kind for kind, _, _ in pieces} - PARTS_OF_XML:
+        return f"it is made of {found}"
+    return None
+
+
 def without_sums(files, hints):
     """A file of hints, opened, with zeros in the place of the sums of the .dex files of its own app: the sum that the packed
     file gives (CRC-32) or the one at the start of the .dex file. Also whether one of them was there."""
     text = hints
     for at in range(8, 25):
         try:
-            text = hints[: max(at - 8, 0)] + zlib.decompress(
-                hints[at:]
-            )  # the eight bytes before it are its two lengths
-            break
+            opened = zlib.decompressobj()
+            inside = opened.decompress(hints[at:])
+            if opened.eof:  # the eight bytes before it are its two lengths; what stands behind it counts too
+                text = hints[: max(at - 8, 0)] + inside + opened.unused_data
+                break
         except zlib.error:
             continue
     clean = text
@@ -290,7 +322,7 @@ def resource_differences(real, test, mine, yours):
     bad, allowed, named = [], set(), (set(), set())
     if (real.packages, test.packages) not in (([REAL_ID], [TEST_ID]), ([REAL_ID], [REAL_ID])):
         bad.append(f"resources.arsc belongs to {real.packages} and {test.packages}")
-    unused = {ONE_COLOUR: False, MARK: False}
+    unused, marks = False, []
     for key in sorted(real.values.keys() | test.values.keys(), key=repr):
         name, device = key
         values = [table.by_name(table.values.get(key)) for table in (real, test)]
@@ -301,13 +333,17 @@ def resource_differences(real, test, mine, yours):
                 named[n].add(path)
                 contents[n], values[n] = files[path], (values[n][0], "a file")
         if name == MARK:
-            if values[0] is None:
-                allowed.add("the mark on its icon")
-            else:
+            if values[0] is not None:
                 bad.append(f"resources.arsc: the real app has {MARK}")
+            elif device != "flags":
+                marks.append(contents[1])
             continue
         if name == ONE_COLOUR and device != "flags" and (contents[1] is None or len(contents[1]) < EMPTY):
-            unused[ONE_COLOUR] = True  # nothing uses it in the TEST app
+            unused = True  # nothing uses it in the TEST app
+            if values[0] is None:
+                bad.append(f"{name} has more files than in the real app")
+            elif words := set(WORD.findall(contents[1] or b"")) - {b"IDATx"}:  # a picture has this one
+                bad.append(f"the file of {name} that nothing uses holds words: {min(words).decode()!r}")
             continue
         if name == ONE_COLOUR and device == "flags" and values[1] is None:
             continue
@@ -317,6 +353,9 @@ def resource_differences(real, test, mine, yours):
                 allowed.add("the mark on its icon")
             else:
                 bad.append(f"the icon is made of {sorted(parts[0])} and {sorted(parts[1])}")
+            for (who, source), content in zip(ICON_SOURCES, contents, strict=True):
+                if said := not_from(source, content):
+                    bad.append(f"the icon of the {who} is not its source: {said}")
             continue
         if values[0] != values[1]:
             bad.append(f"resources.arsc: {name} is {values[0]!r} and {values[1]!r}")
@@ -325,7 +364,12 @@ def resource_differences(real, test, mine, yours):
     texts = [set(table.texts) - files.keys() for table, files in ((real, mine), (test, yours))]
     for who, left in (("the real app", texts[0] - texts[1]), ("the TEST app", texts[1] - texts[0])):
         bad += [f"resources.arsc: only {who} has the text {one[:120]!r}" for one in sorted(left)]
-    if unused[ONE_COLOUR]:
+    if len(marks) > 1:
+        bad.append(f"the mark on the icon has {len(marks)} files")
+    for content in marks:
+        if said := not_from(MARK_SOURCE, content or b""):
+            bad.append(f"the mark on the icon is not its source: {said}")
+    if unused:
         allowed.add("no one-colour form of its icon")
     return bad, allowed, named
 
