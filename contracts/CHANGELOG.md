@@ -2,6 +2,10 @@
 
 Contract changes are recorded here per contract-lock.
 
+## 0.9.1 — 2027-01-02 (CR-API-37, words only; PROVISIONAL)
+
+CR-API-37 (2027-01-02, task 688; FEAT-118): the port of the engine is a free one. On the phone Android gives the engine a free port at each start, and the engine writes it into the private folder of its own app, so two apps with different ids run together (ADR-0073). The address always had the port as a variable; 5000 is now only the example for a computer. Words only: no operation, field, error or rule changed; TLS 1.3, the certificate of this start and the key X-DKBT-Nonce stay. PROVISIONAL: the Developer said yes to the repair and to changing the contract on 2027-01-02 06:51 ('Yes, proceed'); the final signature comes at the end of all main tabs.
+
 ## 0.9.0 — 2026-12-31 (CR-API-35, breaking: another address; approved 2027-01-01, PROVISIONAL)
 
 CR-API-35 (2026-12-31, issue 564; FEAT-118): the address of the engine is https://127.0.0.1:{port}, TLS 1.3 only. The phone makes a new certificate at each start and the app trusts only this one (ADR-0068). No operation, field or error changed; the key X-DKBT-Nonce stays. PROVISIONAL: approved by the Developer on 2027-01-01 00:39 ('all okay i think'), final signature at the end of all main tabs. Marked breaking: a caller with the old address gets no answer. App and engine ship in one file, so no older reader exists.
