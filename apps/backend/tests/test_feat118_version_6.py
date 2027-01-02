@@ -31,11 +31,11 @@ def test_FEAT118_AC3_TC6_an_upgrade_keeps_every_bond_and_every_value(before):
     assert len(rows["bond_instrument"]) == 12
     Database(file, CHANGELOG).prepare()
     after = content(file)
-    assert (old in (5, 4, 3, 2), version(file), after["saved_answer"]) == (True, 7, [])
+    assert (old in (5, 4, 3, 2), version(file), after["saved_answer"]) == (True, 8, [])
     for table, kept in rows.items():
         now = [{name: row[name] for name in kept[0]} for row in after[table]] if kept else after[table]
         assert now == kept, table
-    copy = folder / "bonds.before-v7.db"
+    copy = folder / "bonds.before-v8.db"
     assert (version(copy), content(copy)) == (old, rows)
 
 

@@ -1,0 +1,14 @@
+{
+ "id": "CR-081",
+ "title": "A pause of the app lock, database version 8",
+ "date": "2027-01-02",
+ "by": "Claude, for the Developer (PROVISIONAL)",
+ "feature": "FEAT-157",
+ "decision": "The order of the Developer of 2027-01-02, passed on by the lead (\"Yes, add this feature\"); design/db/adr/0022-a-pause-of-the-app-lock.json",
+ "contract_change": "CR-API-39: updatePrefs takes lockPauseMinutes, Prefs says lockPausedUntil (contract 0.10.0)",
+ "risk": "low: three columns without a value are added to the one row of app_settings; no row, other table, trigger, view or index changes",
+ "changes": [{"what": "app_settings.lock_pause_ends_at: when a pause of the app lock ends", "where": "db/on-device/v008/020_app_lock.sql, design/db/erd/ (through the DrawDB MCP)"}, {"what": "app_settings.lock_pause_boot_at: when the phone was started, so that a changed clock or a restart ends the pause; both or none, and only while the lock is on", "where": "db/on-device/v008/020_app_lock.sql, design/db/erd/ (through the DrawDB MCP)"}, {"what": "app_settings.lock_pause_boot_number: how often Android had started the phone, 0 or more; all three or none, so that a restart ends the pause whatever the clock says.", "where": "db/on-device/v008/020_app_lock.sql, design/db/erd/ (through the DrawDB MCP)"}, {"what": "three property terms, lock pause end, lock pause boot and lock pause boot number", "where": "design/db/conceptual/glossary.json 0.3.5"}],
+ "why_a_new_version": "none: version 8 is not released; version 7 is released and never changed again",
+ "proof": ["apps/backend/tests/test_feat157_columns.py", "apps/backend/tests/test_feat157_app_lock.py", "tests/integration/test_p6_migrations.py", "tools/db-changelog/build_changelog.py --check", "tools/db-design/gen_coverage.py --check", "tools/db-design/gen_locks.py --check", "tools/workshop-kit/drawdb/check_levels.py for the three levels"],
+ "note": "The DrawDB MCP was built in the cloud workspace from tools/db-design/drawdb-patches/README.md (tree 0f761360). Only its limit for the size of a request was raised at the start. An import and an export without a change gave the same drawing. The third column was added the same way in a second step on 2027-01-02, on the order of the lead."
+}

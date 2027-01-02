@@ -2,11 +2,12 @@
  "$schema": "tools/records/document.schema.json",
  "id": "db-logical-L0_entry_gate",
  "title": "L0 — Logical Design Entry Gate (db-claude lane)",
- "version": "1.0.0",
- "versionNote": "owner-without-a-false-signature",
+ "version": "2.0.0",
+ "versionStage": "dev.1",
+ "versionNote": "planned-payouts-are-worked-out",
  "status": "in use",
  "owner": "Claude (tech lead)",
- "updatedOn": "2026-12-31",
+ "updatedOn": "2027-01-01",
  "blocks": [
   {"heading": "L0 — Logical Design Entry Gate (db-claude lane)", "level": 1},
   {"points": [
@@ -20,7 +21,7 @@
    ["D1 (BR2)", "One active position per ISIN, or per ISIN + broker?", "WL-C4 (MVP): \"A duplicate active ISIN SHALL be blocked with guidance naming the existing broker.\" Multi-broker compare card is **post-MVP (v1.1)**.", "**MVP: one active Bond Position per ISIN.** Keep broker as a column so v1.1 only widens the rule to ISIN + broker — no restructure."],
    ["D2 (ⓐ)", "Can the same ISIN be bought again (top-up / second purchase)?", "No top-up or second-purchase requirement exists. With D1, a held ISIN stays active, so a second position is blocked.", "**No re-buy in MVP. One Holding per Bond Position.** Re-buy after a position is fully settled = a new Bond Position (allowed, because the old one is no longer active)."],
    ["D3 (ⓑ)", "Can a watchlist item be pinned so it never expires?", "No pin requirement. Contract `watchlistAutoDeleteDays`: integer 0–90, default 3, **0 disables**, holdings never auto-deleted.", "**No per-item pin.** Expiry is one global setting (0–90 days, default 3; 0 = never). \"expires on\" is fixed at save (BR10)."],
-   ["D4 (ⓒ)", "Are monthly payments generated automatically?", "Portfolio PSRS: mini-ledger \"scheduled-first\"; Payment Edit sheet shows \"Cycle #N · Scheduled Gross (Expected Net)\".", "**Yes.** The schedule is generated at Move (one row per payout cycle); the user records the actual credit on the scheduled row (fill-once)."],
+   ["D4 (ⓒ)", "Are monthly payments generated automatically?", "Portfolio PSRS: mini-ledger \"scheduled-first\"; Payment Edit sheet shows \"Cycle #N · Scheduled Gross (Expected Net)\".", "**Yes.** The schedule is generated at Move (one row per payout cycle); the user records the actual credit on the scheduled row (fill-once). Changed 2027-01-01 (DBC-16, D-01): planned payouts are worked out at every read and never stored; the Move creates no row for them."],
    ["D5", "Raw scraped data retention", "Developer ruling 2026-12-09.", "**Confirmed:** Bond Instrument permanent; raw per-source data cleared at midnight after merge. Changed 2026-12-26 (DBC-32, CR-041): a bond stays only while it is on the Watchlist or in the Portfolio."]
   ]},
   {"heading": "2. Cross-cutting conventions (fixed by the signed contract — confirm, not decide)", "level": 2},
@@ -42,7 +43,7 @@
    ["D1", "Single company: only one ISIN active at a time; when that ISIN completes, another ISIN of the company may become active.", "**BR2 changes: one active ISIN per issuer company** (not per ISIN + broker). ❓ Does a *watchlist* item count as \"active\", or only holdings?"],
    ["D2", "Same ISIN can be bought again. NEW: monthly investment limit setting — e.g. limit 50,000 → max 55,000; limit 1,00,000 → max 1,05,000 (fixed +5,000 buffer).", "**Re-buy (top-up) allowed: one Bond Position, many purchases.** NEW requirement REQ-NEW-01 \"monthly investment limit + ₹5,000 buffer\" — needs requirement doc + front-end design. ❓ Limit counts purchases per calendar month?"],
    ["D3", "Expiry: show a pop-up asking the user to reset (restart the countdown) or keep — needs requirement + front-end design; mark **coming soon**.", "**MVP: no pin; expiry as per setting (0–90, default 3).** NEW coming-soon requirement REQ-NEW-02 \"expiry pop-up: reset or keep\"."],
-   ["D4", "Scheduled rows show; the user either accepts the suggested amount or enters the amount actually received in the bank (already in front-end design).", "**Confirmed:** schedule generated with a suggested (expected) amount; the user records actual = suggestion or bank amount, once."],
+   ["D4", "Scheduled rows show; the user either accepts the suggested amount or enters the amount actually received in the bank (already in front-end design).", "**Confirmed:** schedule generated with a suggested (expected) amount; the user records actual = suggestion or bank amount, once. Changed 2027-01-01 (DBC-16, D-01): the schedule is worked out and not stored."],
    ["D5", "Raw scraped data cleared every midnight; no alert. Fetch happens when the user enters an ISIN or taps the dedicated refresh icon.", "**Confirmed clear at midnight, no alert for it.** ❓ Is there still an automatic midnight re-fetch of tracked bonds, or only on-demand fetch? (Rating-change alerts depend on this.)"],
    ["C1", "Amounts shown as 0.00.", "Store whole paise; show rupees with 2 decimals (₹50,000.00 = 5000000 paise)."],
    ["C3", "App shows date first, month second, year last.", "**Store `YYYY-MM-DD`, display `DD-MM-YYYY`.** Storage format sorts and compares correctly; the app formats it for display."]

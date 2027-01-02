@@ -1,12 +1,13 @@
 {
-  "title": "DK Bond Tracker · logical · v0.11.0 · 2026-12-30",
-  "version": "0.11.0",
-  "versionNote": "owner-without-a-false-signature",
+  "title": "DK Bond Tracker · logical · v0.12.0 · 2027-01-02",
+  "version": "0.12.0",
+  "versionStage": "dev.3",
+  "versionNote": "app-lock-number-of-starts",
   "id": "db-erd-logical_erd",
   "status": "in use",
   "owner": "Claude (tech lead)",
-  "updatedOn": "2026-12-31",
-  "date": "2026-12-30",
+  "updatedOn": "2027-01-02",
+  "date": "2027-01-02",
   "database": "generic",
   "tables": [
     {
@@ -1668,6 +1669,18 @@
           "notNull": true,
           "increment": false,
           "comment": "domain: count — optimistic-concurrency version: starts at 1, raised by 1 on every change by a trigger; the engine updates WHERE row_version = the value it read (ADR-0008)"
+        },
+        {
+          "id": "NeoBy3LINHCa51zioZ7QL",
+          "name": "is_not_for_me",
+          "type": "BOOLEAN",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "0",
+          "check": "",
+          "comment": "domain: boolean — 1 = the first payout after the purchase, which the seller got; saved with all amounts 0 (FEAT-033)"
         }
       ],
       "uniqueConstraints": [
@@ -3172,6 +3185,42 @@
           "check": "watchlist_sort IN ('monthsLeft', 'expectedYield', 'company')",
           "comment": "domain: code — contract WatchSort, the order the owner chose last: monthsLeft / expectedYield / company (FE-D-42)",
           "size": 13
+        },
+        {
+          "id": "k3OpSKEEwvv32L48r3ToR",
+          "name": "lock_pause_ends_at",
+          "type": "TIMESTAMP",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "default": "",
+          "check": "lock_pause_ends_at > 0",
+          "comment": "domain: instant — when a pause of the app lock ends; empty: no pause. The lock is then on again by itself (FEAT-157)"
+        },
+        {
+          "id": "VRATWxmuBXL5N2fOoRpSy",
+          "name": "lock_pause_boot_at",
+          "type": "TIMESTAMP",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "default": "",
+          "check": "lock_pause_boot_at > 0 AND (lock_pause_boot_at IS NULL) = (lock_pause_ends_at IS NULL) AND (lock_pause_ends_at IS NULL OR is_biometric_lock_on = 1)",
+          "comment": "domain: instant — when the phone was started, as both clocks said at the start of the pause; a changed clock or a restart moves it and ends the pause (FEAT-157)"
+        },
+        {
+          "id": "WCwX4Z0bqrC4Ex8enRVJ6",
+          "name": "lock_pause_boot_number",
+          "type": "INT",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "default": "",
+          "check": "lock_pause_boot_number >= 0 AND (lock_pause_boot_number IS NULL) = (lock_pause_ends_at IS NULL)",
+          "comment": "domain: count — how often Android had started the phone at the start of the pause; a restart raises it, and the pause is over (FEAT-157)"
         }
       ]
     },
