@@ -1,12 +1,12 @@
 {
  "id": "backend-settings",
  "kind": "settings_list",
- "version": "0.1.5",
- "versionNote": "pack-limit-listed",
+ "version": "0.2.0",
+ "versionNote": "last-website-wait-listed",
  "title": "Backend settings",
  "status": "in use",
  "owner": "Claude (tech lead)",
- "updatedOn": "2027-01-01",
+ "updatedOn": "2027-01-02",
  "date": "2026-12-21",
  "checkpoint": "S10-L2-3.8",
  "rule": "the only list of settings and environment variables; apps/backend/.env.example is written from it by tools/be-design/gen_settings.py; the root .env.example names the release pipeline's secrets; the fixed limits of the calls to websites stand in apps/backend/src/shared/config/engine-settings.json",
@@ -193,6 +193,21 @@
    ],
    "source": "config.py constant",
    "meaning": "an answer above this size is packed with gzip when the app asks for it (ADR-0070), from shared/config/engine-settings.json · same in debug and release"
+  },
+  {
+   "name": "LAST_WEBSITE_S",
+   "type": "number",
+   "unit": "seconds",
+   "range": "always 5",
+   "default": 5.0,
+   "required": false,
+   "secret": false,
+   "owner": "back end",
+   "read_by": [
+    "engine"
+   ],
+   "source": "features/sync/service.py constant",
+   "meaning": "longest wait for the last website when all others are ready (issue 699), from shared/config/engine-settings.json · same in debug and release"
   },
   {
    "name": "WEBSITES",
