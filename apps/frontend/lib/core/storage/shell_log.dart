@@ -25,9 +25,10 @@ class ShellLog {
     r'\b[A-Z]{2}[A-Z0-9]{9}[0-9]\b|ya29\.[\w-]+|1//[\w-]+',
   );
 
-  /// A whole word, with the rest of the address if it is one. Each letter is
-  /// read once, so a name longer than 64 letters leaves nothing and costs no time.
-  static final _words = RegExp(r'[\w.+-]+(@[\w-]+\.[\w.]+)?');
+  /// A whole word, with the rest of the address if it is one, and of every
+  /// address that hangs on it. Each letter is read once, so a name longer than
+  /// 64 letters leaves nothing and costs no time.
+  static final _words = RegExp(r'[\w.+-]+(@[\w-]+\.[\w.-]+)*');
   static final _numbers = RegExp(r'\d[\d,.]*\d');
 
   final DateTime Function() _clock;

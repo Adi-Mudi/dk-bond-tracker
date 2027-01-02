@@ -31,7 +31,7 @@ NEVER = {
 # A mail address is tried only where a name begins, and ++ gives no letter back: a name of any length is found, and the
 # work grows only with the length of the text. (?=(…)) also finds a secret that begins inside another one.
 MASKS = (
-    re.compile(r"(?<![\w.+-])(?=([\w.+-]++@[\w-]++\.[\w.]+))"),
+    re.compile(r"(?<![\w.+-])(?=([\w.+-]++@[\w-]++\.[\w.-]+))"),
     re.compile(r"(?=(\b[A-Z]{2}[A-Z0-9]{9}[0-9]\b|ya29\.[\w-]+|1//[\w-]+))"),
 )
 SEVERITY = {"DEBUG": 5, "INFO": 9, "WARNING": 13, "ERROR": 17, "CRITICAL": 21}
