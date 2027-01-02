@@ -580,6 +580,19 @@ void realAppAsks() {
     (tester) async {
       expect(startWords, ['com.dkbondtracker.app']);
       final clock = Stopwatch()..start();
+      var asked = false;
+      // Every message goes on to the phone; the first question to Android is timed.
+      final phone = tester.binding.defaultBinaryMessenger;
+      addTearDown(() => phone.allMessagesHandler = null);
+      phone.allMessagesHandler = (channel, handler, message) {
+        if (!asked && channel.contains('.LocalAuthApi.authenticate')) {
+          asked = true;
+          debugPrint(
+            'JOURNEYS: lock question after ${clock.elapsedMilliseconds} ms',
+          );
+        }
+        return handler?.call(message) ?? phone.delegate.send(channel, message);
+      };
       startWhole();
       await until(tester, find.byType(LockPage));
       debugPrint('JOURNEYS: lock page after ${clock.elapsedMilliseconds} ms');
@@ -594,6 +607,7 @@ void realAppAsks() {
         limit: const Duration(minutes: 5),
       );
       debugPrint('JOURNEYS: the real app is open');
+      expect(asked, isTrue, reason: 'Android was asked');
       await until(tester, find.byType(AppFrame));
       expect(find.byType(Banner), findsNothing, reason: 'no mark');
     },
