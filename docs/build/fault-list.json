@@ -3,7 +3,7 @@
  "id": "fault-list",
  "title": "The faults that came back: the test that stops each, and the check that runs it",
  "version": "0.1.0",
- "versionStage": "dev.2",
+ "versionStage": "dev.3",
  "versionNote": "each-fault-has-its-test",
  "status": "in use",
  "owner": "Claude (tech lead)",
@@ -146,9 +146,7 @@
    "id": "688",
    "issue": 688,
    "fault": "The real app and the TEST app did not run together, because both engines opened port 5000.",
-   "state": "waiting",
-   "pull": 711,
-   "why": "Repair and tests stand in the pull request that is named, not yet in this code.",
+   "state": "guarded",
    "tests": [
     {
      "file": "apps/backend/tests/test_feat118_free_port.py",
@@ -164,6 +162,11 @@
      "file": "config/scripts/two_apps.sh",
      "name": "together",
      "check": "journey-tests"
+    },
+    {
+     "file": "apps/frontend/test/core/network/feat118_free_port_test.dart",
+     "name": "FEAT118 XC9 TC41 two apps are open together, each with its own engine",
+     "check": "app-tests"
     }
    ]
   },
@@ -243,6 +246,11 @@
     {
      "file": "tests/integration/test_built_app.py",
      "name": "test_FEAT236_XC10_TC52_a_profile_build_is_no_release",
+     "check": "test"
+    },
+    {
+     "file": "tests/integration/test_built_app_pair.py",
+     "name": "test_FEAT236_XC10_TC65_every_other_file_of_the_pair_is_compared",
      "check": "test"
     }
    ]
