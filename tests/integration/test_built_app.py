@@ -175,7 +175,10 @@ def manifest_of(own_id, debug=False):
 
 
 REAL, TEST = "com.dkbondtracker.app", "com.dkbondtracker.app.test"
-KNOWS = library(b".data") + TEST.encode()
+WORDS = check.json.loads((check.ROOT / check.WORDS).read_text(encoding="utf-8"))["lockMessage"].encode()
+ASKS = b"dev.flutter.pigeon.local_auth_android.LocalAuthApi.authenticate"
+LOCK = library(b".data") + WORDS + ASKS  # a compiled app with the lock page and the question to Android
+KNOWS = LOCK + TEST.encode()
 LIBRARY, KERNEL = "lib/arm64-v8a/libapp.so", "assets/flutter_assets/kernel_blob.bin"
 
 
@@ -198,7 +201,7 @@ def test_FEAT236_XC9_TC38_a_test_app_with_a_lock_is_refused(tmp_path, place, deb
     good = finished(tmp_path, TEST, {place: KNOWS}, debug)
     assert check.lock_problems(good) == []
     assert check.main(["--lock", str(good)]) == 0
-    locked = finished(tmp_path, TEST, {place: library(b".data")}, debug)
+    locked = finished(tmp_path, TEST, {place: LOCK}, debug)
     assert check.lock_problems(locked) == [f"this TEST app has a lock: {place} does not know {TEST}"]
     assert check.main(["--lock", str(locked)]) == 1
     assert "ERROR" in capsys.readouterr().out
@@ -206,7 +209,7 @@ def test_FEAT236_XC9_TC38_a_test_app_with_a_lock_is_refused(tmp_path, place, deb
 
 def test_FEAT236_XC9_TC38_one_processor_with_a_lock_is_enough(tmp_path):
     other = "lib/x86_64/libapp.so"
-    found = check.lock_problems(finished(tmp_path, TEST, {LIBRARY: KNOWS, other: library(b".data")}))
+    found = check.lock_problems(finished(tmp_path, TEST, {LIBRARY: KNOWS, other: LOCK}))
     assert found == [f"this TEST app has a lock: {other} does not know {TEST}"]
     assert "no Dart code" in check.lock_problems(finished(tmp_path, TEST, {}))[0]
 
@@ -217,8 +220,21 @@ def test_FEAT236_XC9_TC39_the_real_id_is_no_build_for_tests(tmp_path):
     assert "debug file" in check.lock_problems(finished(tmp_path, REAL, {KERNEL: KNOWS}, debug=True))[0]
     saved = finished(tmp_path, REAL, {LIBRARY: KNOWS}, engine=["journey_engine.pyc"])
     assert "saved answers" in check.lock_problems(saved)[0]
-    without = finished(tmp_path, REAL, {LIBRARY: library(b".data")})
+    without = finished(tmp_path, REAL, {LIBRARY: LOCK})
     assert check.lock_problems(without) == [f"a TEST app of this code would have a lock: {LIBRARY} does not know {TEST}"]
+
+
+@pytest.mark.parametrize("own_id", [REAL, TEST])
+def test_FEAT236_XC9_TC42_a_release_without_the_lock_is_refused(tmp_path, own_id):
+    """The compiler leaves out what the release never uses: "noLock || kReleaseMode" loses the lock page, and
+    "unlock: kReleaseMode ? always yes : unlock" loses the question to Android (both seen in a compiled libapp.so)."""
+    open_to_all = finished(tmp_path, own_id, {LIBRARY: KNOWS.replace(WORDS, b"")})
+    assert check.lock_problems(open_to_all) == [f"the real app of this code would be open: {LIBRARY} has no lock page"]
+    assert check.main(["--lock", str(open_to_all)]) == 1
+    always_yes = finished(tmp_path, own_id, {LIBRARY: KNOWS.replace(ASKS, b"")})
+    assert check.lock_problems(always_yes) == [
+        f"the real app of this code would be open: {LIBRARY} never asks Android for the PIN or finger"
+    ]
 
 
 def test_FEAT236_XC9_TC39_a_release_has_exactly_the_real_id(tmp_path):

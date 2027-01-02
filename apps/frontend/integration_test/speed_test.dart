@@ -32,6 +32,9 @@ const turns = 5;
 
 late final Directory data;
 
+/// The id of the app, as Android gives it at the start.
+late final List<String> startWords;
+
 final line = EngineLine();
 final engine = Engine(
   dataDir: data,
@@ -64,6 +67,7 @@ void startApp() {
       child: app.DkBondAlertApp(
         startEngine: () => started = engine.start(release: false),
         unlock: (_, {required tapped}) async => true,
+        startWords: startWords,
       ),
     ),
   );
@@ -265,7 +269,8 @@ void tellMemory(String when) => tell(
   '${ProcessInfo.currentRss >> 20} MB now, ${ProcessInfo.maxRss >> 20} MB at most',
 );
 
-Future<void> main() async {
+Future<void> main(List<String> words) async {
+  startWords = words;
   final binding = IntegrationTestWidgetsFlutterBinding.ensureInitialized()
     ..framePolicy = LiveTestWidgetsFlutterBindingFramePolicy.fullyLive;
   WidgetController.hitTestWarningShouldBeFatal = true;
