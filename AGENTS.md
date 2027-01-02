@@ -6,6 +6,9 @@ This file is the project rules loader. It supplements (does not replace) the glo
 
 The 18 canonical global sections live in `~/.agents/AGENTS.md` and apply in full; this loader points to them: 1. COMMUNICATION · 2. CLARITY & STOP PROTOCOL · 3. DIRECT CLI COORDINATION · 4. INTENT & TASK DETECTION · 5. PLAN LIFECYCLE · 6. EXECUTION & VALIDATION · 7. SAFETY GATES · 8. FILE HANDLING · 9. EFFICIENCY · 10. OUTPUT STANDARDS · 11. TASK TRACKING · 12. PLAN VERIFICATION · 13. PARALLEL EXECUTION · 14. WORKTREE MERGE & SEQUENCE · 15. REVIEW LOOP · 16. PM & CLI CONTROL SKILLS · 17. CONTENT & DOC STORE · 18. CONTEXT MANAGEMENT
 
+## Issue first (Developer 2027-01-02 — CORE, STRICT, every team and every helper)
+**Everything stands as an open issue on GitHub, and only then it is built.** This holds for every feature, fault, test, design, document and setting. Before the first commit the issue has the filled form and the approval of the Developer (`CONTRIBUTING.md`, `config/scripts/check_change.py --issue NNN`); every commit names it. A fault or point found on the way gets its own issue the same day and is not slipped into the running one; look for a duplicate first. An open issue alone is no yes to build. A security weakness and private data never stand in an issue (`SECURITY.md`): they go to the Developer privately.
+
 ## Tools kit (Developer 2026-12-26)
 Before any phase, feature, release or maintenance work, read `tools/workshop-kit/AGENTS.md` and follow it. The folder `tools/workshop-kit/` is replaced as a whole with each new kit and never edited. Our own checklists and the rule for auditors stand in `docs/build/README.md`. Where the two differ, this file wins.
 
@@ -40,7 +43,6 @@ Only locked inputs live in `design/frontend/stitch/confirmed/` — superseded/pr
 Never touch another agent's lane without EXPLICIT developer permission: no commits, no merges, no file edits, no WIP commits on `backend-design-upgrade`, `db-store`, or any other active lane. Each branch is owned by whoever works it; the PM acts only on its own frontend lane and on `dev` after developer approval. (Violation 2026-11-25: PM committed + merged the backend lane unbidden — fully reverted to the backend agent's exact state.) Also: re-read AGENTS.md from disk before git-structural actions — session-start copies go stale.
 
 ## Platform Scope (developer rulings 2026-11-24/25)
-
 ANDROID / MOBILE ONLY. The web application is dropped — no web designs, no web builds, no web docs. The frontend is being rebuilt in Flutter for Android from the confirmed designs in `design/frontend/stitch/confirmed/` (app_frame static layout + locked pages). Backend design work happens in the Open Design MCP (developer 2026-11-25 — Stitch is occupied by the frontend agent); zero direct file edits; HTML-only exports; same-filename in-place updates; imports to the base branch remove the old file first. The backend engine (Python/Flask JSON API) is unchanged and serves the Android app.
 
 ## Only What the Owner Keeps (developer ruling 2026-12-26 — CORE)
@@ -157,7 +159,6 @@ Version 1 is released first. `docs/reviews/post-v1/checkpoints.json` (generated 
 Review of these rules: every 90 days, next 2027-03-20.
 
 ## Feature sequence (developer ruling 2026-12-22 — STRICT)
-
 One feature at a time, in the order of `docs/build/feature-order.json`. Each feature runs these 5 steps (kit steps 7–18 of `tools/workshop-kit/sequence/implementation-flow-checklist.json`); each step also passes its full kit checklists of `tools/workshop-kit/checklists/06_implementation/` (kit work order 7–14, Developer ruling 2026-12-23), one record per checklist per feature in `docs/build/features/FEAT-NNN/`:
 1. **Plan** (kit 7–9): spec, issue, tests first, contract, database change. Checklists: Build Order › Agent Tasks, Contract Build, DB Build. Checked by Kimi and AGY; pushed on the current branch, not merged (Developer 2026-12-23: one merge into `feat`, at the Stop 2 yes). No stop.
 2. **Engine** (kit 10–13): all engine code until every engine test is green. Checklist: BE Build. No stop.
@@ -170,7 +171,6 @@ In a checklist record every point has its own reason: a point set once for the p
 Only these 2 stops per feature; questions wait for the next stop. While the Developer checks a stop, the AI plans the next feature. Anything that needs sudo is given to the Developer as a command.
 
 ## Workflow Rules (Q1–Q5, user-defined 2026-11-06)
-
 Q1. One branch for each feature, made from the newest `feat` and named after it (`feat-010-fetch-states`); one branch at a time (Developer 2026-12-26). While the audit of an open branch runs, the next feature may start on a sub-branch made from it; it is merged after that branch (Developer 2026-12-26).
 
 Q2. Fix only one issue at a time. Test the changes, push the branch, open a pull request, complete the review process, and then merge it.
