@@ -99,7 +99,7 @@ def bond_body(one: Shown) -> dict[str, Any]:
 
 
 def payout_block(line: Line | None) -> dict[str, Any] | None:
-    """The first missed payout, else the next one, else the last one that came."""
+    """The first missed payout, else the sale or the maturity, else the next one."""
     if line is None:
         return None
     return {"label": LABELS[line.state], "date": day(line.paid_on), "amount": money(line.amount_minor)}

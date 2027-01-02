@@ -8,6 +8,7 @@ from portfolio_help import d
 from watchlist_help import money
 
 TWELVE_PERCENT = '{"coupon_percent":120000}'
+QUARTERLY = '{"coupon_percent":120000,"credit_day":12,"payout_cycle":"quarterly","maturity_on":"2029-02-12"}'
 ON_THE_12TH = '{"coupon_percent":120000,"credit_day":12}'
 
 
@@ -234,3 +235,54 @@ def test_FEAT088_TC96_finished_bonds_stand_in_the_order_of_the_day_on_their_card
         (engine.bond["steel"], ("last", "2026-11-10", 30_180)),
     ]
     assert list(cards.items()) == (wanted if first == "finance" else wanted[::-1])
+
+
+def sold_after_an_early_payout(engine, sold_on):
+    """The payout of 12 November came on 3 November, before the sale; December has no payout of its own."""
+    buy(engine, "finance", "2026-08-10", 10, QUARTERLY)
+    assert pay(engine, "finance", "2026-08", 270).status_code == 201
+    assert pay(engine, "finance", "2026-11", 270, creditDate="2026-11-03").status_code == 201
+    assert sell(engine, "finance", "2026-11", sold_on).json["month"] == "2026-12"
+
+
+def test_FEAT098_TC81_the_sale_is_the_last_payout_also_after_a_payout_that_came_early(engine):
+    sold_after_an_early_payout(engine, "2026-11-05")
+    told = detail(engine, "finance").json
+    assert on_the_cards(engine)[engine.bond["finance"]] == ("last", "2026-11-05", 9_900)
+    assert shown(told["bond"]["payoutBlock"]) == ("last", "2026-11-05", 9_900)
+    assert [(one["date"], rupees(one["amount"])) for one in told["payouts"]] == [
+        ("2026-08-12", 270), ("2026-11-03", 270), ("2026-11-05", 9_900),
+    ]  # fmt: skip
+    newest_first = [("2026-12", 9_900), ("2026-11", 270), ("2026-08", 270)]
+    for name in ("recentReceipts", "paymentsMiniLedger"):
+        assert [(one["month"], rupees(one["amount"])) for one in told[name]] == newest_first
+    assert [one["status"] for one in told["paymentsMiniLedger"]] == ["current", "paid", "paid"]
+
+
+def test_FEAT098_TC81_a_bond_sold_on_its_payout_day_shows_the_sale_on_this_day_already(engine):
+    """The payout of today is not missed before tomorrow (PF-H3: a finished bond has no next payout)."""
+    engine.phone.now = engine.phone.now.replace(month=11, day=12)
+    on_the_12th(engine)
+    assert sell(engine, "finance", "2026-11", "2026-11-12").json["month"] == "2026-12"
+    assert on_the_cards(engine)[engine.bond["finance"]] == ("last", "2026-11-12", 9_900)
+    engine.phone.now = engine.phone.now.replace(day=13)
+    assert on_the_cards(engine)[engine.bond["finance"]] == ("missed", "2026-11-12", 90)
+
+
+def test_FEAT088_TC98_the_order_of_the_list_follows_the_sale_and_not_the_early_payout(engine):
+    """Example Steel ended on 10 November, after the early payout and before the sale."""
+    sold_after_an_early_payout(engine, "2026-11-11")
+    cards = on_the_cards(engine, status="Matured")
+    assert [(row, block[1]) for row, block in cards.items()] == [
+        (engine.bond["steel"], "2026-11-10"), (engine.bond["finance"], "2026-11-11"),
+    ]  # fmt: skip
+
+
+def test_FEAT095_TC27_the_payout_table_offers_the_year_in_which_a_sale_stands(engine):
+    """Sold on 20 December 2030 after the payout of that month: the sale stands in January 2031, a month without a payout."""
+    engine.phone.now = engine.phone.now.replace(year=2030)
+    buy(engine, "finance", "2030-08-10", 10, QUARTERLY.replace("2029", "2032"))
+    assert pay(engine, "finance", "2030-12", 5, "grossInterest").status_code == 201
+    assert sell(engine, "finance", "2030-12", "2030-12-20").json["month"] == "2031-01"
+    years = engine.ask("getCashflowMatrix", "GET", "/portfolio/cashflow").json["years"]
+    assert years[-1] == "2031"

@@ -3,6 +3,7 @@ import 'package:app/core/router/app_router.dart';
 import 'package:app/core/theme/app_theme.dart';
 import 'package:app/core/utils/state.dart';
 import 'package:app/features/portfolio/data/repositories/portfolio_store.dart';
+import 'package:app/features/portfolio/domain/repositories/portfolio_repository.dart';
 import 'package:app/features/portfolio/presentation/pages/portfolio_page.dart';
 import 'package:app/features/portfolio/presentation/state/today.dart';
 import 'package:app/l10n/app_localizations.dart';
@@ -29,7 +30,8 @@ final List<String> asked = [];
 
 Future<void> openPortfolio(
   WidgetTester tester,
-  FakePortfolio store, {
+  PortfolioRepository store, {
+  DateTime? on,
   bool hidden = false,
   double width = 412,
   double letters = 1,
@@ -57,7 +59,7 @@ Future<void> openPortfolio(
     StateScope(
       overrides: [
         portfolioRepositoryProvider.overrideWithValue(store),
-        todayProvider.overrideWithValue(() => today),
+        todayProvider.overrideWithValue(() => on ?? today),
       ],
       child: MaterialApp.router(
         debugShowCheckedModeBanner: false,

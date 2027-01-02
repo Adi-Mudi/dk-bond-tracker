@@ -3,8 +3,8 @@
  "id": "specs-FEAT-088",
  "title": "FEAT-088 Filter chips + Showing caption",
  "version": "1.0.0",
- "versionStage": "dev.12",
- "versionNote": "the-day-of-the-last-payout",
+ "versionStage": "dev.13",
+ "versionNote": "the-sale-ends-the-list",
  "status": "in use",
  "owner": "the Developer",
  "updatedOn": "2027-01-02",
@@ -30,7 +30,7 @@
    ["Drafted by", "AI (Claude, documents agent); an independent check is open"],
    ["Outline approval", "the Developer, 2027-01-01 (\"if anything need to approve, you approve\", for this branch; told by the project lead); the page itself PROVISIONAL"],
    ["Reviewer", "pending"],
-   ["Content hash", "f1818aabcdcf10f8276216ebc4d6a4e44517a513f0e193f916ad320cbaaf7a58"]
+   ["Content hash", "a455e717fc73a693ca74fbd7b5d5c9ba354a6ee80a5e1b150a76086a29611af6"]
   ]},
   {"heading": "1. Goal and non-goals", "level": 2},
   {"points": [
@@ -333,11 +333,12 @@
    ["FEAT-088.TC-94", "AC-1", "negative", "an open bond whose payouts all came and that has no more to come; the same bond sold", "1. Ask for the payout of its card", "no payout for the open bond, the exit for the sold one: only a Matured bond has \"LAST PAYOUT\" (PF-H3)", "unit", "feature · automated", "critical"],
    ["FEAT-088.TC-95", "AC-7", "negative", "a store that fails; Holdings, Payout Details and the page of a bond", "1. Tap Dismiss. 2. Tap Try again", "Try again stays after Dismiss on each page; then the page shows", "widget", "feature · automated", "critical"],
    ["FEAT-088.TC-96", "AC-1", "boundary", "the running engine; Example Steel ended on 10 Nov 2026; another bond, planned for 12 Nov, sold on 5 Nov or on 11 Nov", "1. Ask for the finished bonds", "each card shows the day of the sale, and the cards stand in the order of these days", "integration", "feature · automated", "critical"],
-   ["FEAT-088.TC-97", "AC-1", "negative", "the card of the app with the running engine; a bond sold on 5 Nov 2026 with a payout planned for 15 Nov", "1. Look at the card", "\"LAST PAYOUT\" with 5 Nov 2026; 15 Nov 2026 shows nowhere", "widget", "feature · automated", "critical"]
+   ["FEAT-088.TC-97", "AC-1", "negative", "the card of the app with the running engine; a bond sold on 5 Nov 2026 with a payout planned for 15 Nov", "1. Look at the card", "\"LAST PAYOUT\" with 5 Nov 2026; 15 Nov 2026 shows nowhere", "widget", "feature · automated", "critical"],
+   ["FEAT-088.TC-98", "AC-1", "boundary", "the running engine; a payout of 12 Nov that came on 3 Nov, the bond sold on 11 Nov; Example Steel ended on 10 Nov", "1. Ask for the finished bonds", "the sold bond stands after Example Steel, in the order of the day of its sale", "integration", "feature · automated", "critical"]
   ]},
   {"heading": "Coverage per criterion", "level": 3},
   {"columns": ["Criterion", "Positive", "Negative", "Boundary"], "rows": [
-   ["AC-1", "TC-1, TC-2, TC-4, TC-5, TC-58, TC-69, TC-75", "TC-3, TC-70, TC-94, TC-97", "TC-72, TC-76, TC-96"],
+   ["AC-1", "TC-1, TC-2, TC-4, TC-5, TC-58, TC-69, TC-75", "TC-3, TC-70, TC-94, TC-97", "TC-72, TC-76, TC-96, TC-98"],
    ["AC-2", "TC-6, TC-7, TC-9, TC-11", "TC-8, TC-10, TC-44", "not applicable — covered by the other kinds"],
    ["AC-3", "TC-12, TC-13, TC-16, TC-19, TC-20, TC-65, TC-85", "TC-15, TC-18, TC-86", "TC-14, TC-17, TC-87"],
    ["AC-4", "TC-21, TC-23, TC-26, TC-43, TC-71", "TC-25", "TC-22, TC-24"],
@@ -580,7 +581,8 @@
    ["TC-94", "unexecuted", "—", "—", "—", "no full run is recorded yet"],
    ["TC-95", "unexecuted", "—", "—", "—", "no full run is recorded yet"],
    ["TC-96", "unexecuted", "—", "—", "—", "no full run is recorded yet"],
-   ["TC-97", "unexecuted", "—", "—", "—", "no full run is recorded yet"]
+   ["TC-97", "unexecuted", "—", "—", "—", "no full run is recorded yet"],
+   ["TC-98", "unexecuted", "—", "—", "—", "no full run is recorded yet"]
   ]},
   {"heading": "Exploratory charter", "level": 3},
   {"text": "Not required — risk class Low. The Developer looks at the slice on the phone at Stop 1."},
