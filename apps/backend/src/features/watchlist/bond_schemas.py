@@ -3,8 +3,8 @@ from collections.abc import Mapping, Sequence
 from decimal import Decimal
 from typing import Any
 
-from backend.src.features.sync.joining import NO_END
 from backend.src.features.sync.news import RATING, News
+from backend.src.features.sync.steady import NO_END
 from backend.src.features.watchlist.ledger import Page, shown_company
 from backend.src.features.watchlist.own_values import own_body, percent, rating_of
 from backend.src.features.watchlist.rules import Entry, Status
