@@ -86,6 +86,8 @@ PAGES = json.loads(r"""{
   "Goals",
   "More"]
 }""")
+# who asks for the PIN: Android 9 in its Settings, Android 16 in its System UI; nobody else may get it
+WINDOW = {"android 9 asks": "com.android.settings", "another window asks": "com.other.window", "our own box asks": REAL}
 BOXES = {"ISIN": "box0", "Expected Yield (%)\ne.g. 9.65": "box1"}
 
 
@@ -187,7 +189,7 @@ def page():
         sort = "android.widget.EditText" if kind else "android.view.View"
         on = str(kind != "" and s["apps"][s["front"]]["focus"] == kind).lower()
         lock = str(kind == "password").lower()
-        name = "com.android.systemui" if kind == "password" else s["front"]
+        name = WINDOW.get(FAULT, "com.android.systemui") if kind == "password" else s["front"]
         yield f'<node package="{name}" class="{sort}" text="{words if kind else ""}" content-desc="{"" if kind else words.replace(chr(10), "&#10;")}" password="{lock}" focused="{on}" bounds="[0,{at}][100,{at}]"/>'
 
 

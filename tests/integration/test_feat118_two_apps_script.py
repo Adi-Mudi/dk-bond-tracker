@@ -119,6 +119,9 @@ def whole(tmp_path):
     ("fault", "code", "turns", "words"),
     [
         ("", 0, 1, "passed in round 1"),
+        ("android 9 asks", 0, 1, "passed in round 1"),
+        ("another window asks", 1, 1, "never showed: Watchlist"),
+        ("our own box asks", 1, 1, "never showed: Watchlist"),
         ("one port", 1, 1, "both apps name the same port"),
         ("foreign bond", 1, 1, "shows the bond of the other app"),
         ("foreign bond, empty page", 1, 1, "shows the bond of the other app"),
