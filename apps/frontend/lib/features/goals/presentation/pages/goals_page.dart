@@ -213,8 +213,10 @@ class _GoalsPageState extends ReadingState<GoalsPage> {
                   title: words.goalListFailed,
                   text: words.goalListFailedHelp,
                   onAgain: () => store.read().ignore(),
-                  onDismiss: list.value == null ? null : store.dismiss,
+                  onDismiss: store.dismiss,
                 )
+              else if (list.isDismissed)
+                _again(words, store)
               else if (goals == null)
                 const LoadingGoals()
               else if (goals.isEmpty)
@@ -225,6 +227,14 @@ class _GoalsPageState extends ReadingState<GoalsPage> {
       ],
     );
   }
+
+  /// What stays when an error is sent away and nothing was read yet.
+  Widget _again(AppLocalizations words, Reading<Object> store) => GoalButton(
+    words.tryAgain,
+    white: true,
+    above: 0,
+    onTap: () => store.read().ignore(),
+  );
 
   Widget _form(String? id, {required bool hidden}) {
     final words = AppLocalizations.of(context);
@@ -267,8 +277,10 @@ class _GoalsPageState extends ReadingState<GoalsPage> {
                   title: words.goalFailed,
                   text: words.goalFailedHelp,
                   onAgain: () => store.read().ignore(),
-                  onDismiss: page.value == null ? null : store.dismiss,
+                  onDismiss: store.dismiss,
                 )
+              else if (page.isDismissed)
+                _again(words, store)
               else if (detail == null)
                 const LoadingGoal()
               else ...[

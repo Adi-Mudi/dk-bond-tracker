@@ -10,6 +10,7 @@ import 'package:app/features/portfolio/presentation/state/payment_draft.dart';
 import 'package:app/features/portfolio/presentation/state/portfolio_data.dart';
 import 'package:app/features/portfolio/presentation/widgets/buttons.dart';
 import 'package:app/core/widgets/copy_tag.dart';
+import 'package:app/core/widgets/window_route.dart';
 import 'package:app/features/portfolio/presentation/widgets/find_tools.dart';
 import 'package:app/features/portfolio/presentation/widgets/interest_rows.dart';
 import 'package:app/features/portfolio/presentation/widgets/look.dart';
@@ -70,7 +71,7 @@ class _PaymentSheetState extends ReadingState<PaymentSheet> {
           words.portfolioPaymentFailed,
           words.loadFailedHelp,
           onRetry: () => ref.invalidate(paymentProvider(_place)),
-          onDismiss: () => Navigator.pop(context),
+          onDismiss: () => closeWindow(context),
         ),
       );
     } else {
@@ -173,7 +174,7 @@ class _PaymentSheetState extends ReadingState<PaymentSheet> {
           },
         ),
         if (!month.isFinished) _endedEarly(words, draft),
-        LinkButton(words.close, onTap: () => Navigator.pop(context)),
+        LinkButton(words.close, onTap: () => closeWindow(context)),
       ]);
     }
     return Column(
@@ -282,7 +283,7 @@ class _PaymentSheetState extends ReadingState<PaymentSheet> {
           },
         ),
       if (!month.isFinished) _endedEarly(words, draft),
-      LinkButton(words.close, onTap: () => Navigator.pop(context)),
+      LinkButton(words.close, onTap: () => closeWindow(context)),
     ]);
   }
 
@@ -293,7 +294,7 @@ class _PaymentSheetState extends ReadingState<PaymentSheet> {
     Money money,
   ) {
     final title = words.portfolioPaymentTitle(monthWords(month.month));
-    final close = WideButton(words.close, onTap: () => Navigator.pop(context));
+    final close = WideButton(words.close, onTap: () => closeWindow(context));
     if (saved is NotForMe) {
       return _column([
         _head(title, month, words.portfolioSavedNoChange),

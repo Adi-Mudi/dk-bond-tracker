@@ -16,10 +16,13 @@ final goalsClockProvider = SharedProvider<DateTime Function()>(
 /// What a page shows: [value] is null until the first answer.
 @immutable
 class Loaded<T> {
-  const Loaded({this.value, this.failed = false});
+  const Loaded({this.value, this.failed = false, this.isDismissed = false});
 
   final T? value;
   final bool failed;
+
+  /// The error was sent away and there is no value yet.
+  final bool isDismissed;
 }
 
 abstract class Reading<T> extends Store<Loaded<T>> {
@@ -47,7 +50,8 @@ abstract class Reading<T> extends Store<Loaded<T>> {
   void gone() {}
 
   /// The last known values come back.
-  void dismiss() => state = Loaded(value: state.value);
+  void dismiss() =>
+      state = Loaded(value: state.value, isDismissed: state.value == null);
 }
 
 class GoalList extends Reading<List<Goal>> {

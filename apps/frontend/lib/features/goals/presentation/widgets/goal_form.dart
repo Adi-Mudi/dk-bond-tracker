@@ -125,109 +125,115 @@ class _GoalFormState extends ReadingState<GoalForm> {
       topButton: false,
       below: AppSize.touch + AppSpace.l + AppSpace.xs,
       children: [
-        ...widget.before,
+        for (final one in widget.before) _Locked(one, when: forms.busy),
         if (typed.tried && draft.slips.isNotEmpty)
           _Missing(draft.slips, first: _firstSlip, onJump: _jump),
-        AppCard(
-          band: CardBand(
-            words.goalFormBand,
-            tag: words.allNeeded,
-            strong: true,
-          ),
-          inset: const EdgeInsets.fromLTRB(17, 16, 17, 16),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              FieldName(
-                words.goalName,
-                side: words.goalNameCount(
-                  draft.name.runes.length,
-                  GoalDraft.longestName,
+        _Locked(
+          when: forms.busy,
+          AppCard(
+            band: CardBand(
+              words.goalFormBand,
+              tag: words.allNeeded,
+              strong: true,
+            ),
+            inset: const EdgeInsets.fromLTRB(17, 16, 17, 16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                FieldName(
+                  words.goalName,
+                  side: words.goalNameCount(
+                    draft.name.runes.length,
+                    GoalDraft.longestName,
+                  ),
                 ),
-              ),
-              AppTextField(
-                controller: _name,
-                focus: _focus[GoalBox.name]!,
-                spokenName: words.goalName,
-                hint: words.goalNameHint,
-                fill: AppColor.surface,
-                wrong: slip(GoalBox.name) != null,
-                action: TextInputAction.done,
-                formatters: [
-                  LetterLimit(GoalDraft.longestName, onCut: () => _cut = true),
-                ],
-                onChanged: () {
-                  final cut = _cut;
-                  _type(_draft.copyWith(name: _name.text));
-                  // The next letter takes the message away.
-                  setState(() => _shownCut = cut);
-                  _cut = false;
-                },
-              ),
-              FieldSlip(
-                _shownCut
-                    ? words.goalNameCut(GoalDraft.longestName)
-                    : slip(GoalBox.name),
-              ),
-              FieldName(words.goalStart),
-              MonthFields(
-                name: words.goalStart,
-                month: draft.startMonth,
-                year: draft.startYear,
-                wrong: slip(GoalBox.start) != null,
-                monthFocus: _focus[GoalBox.start]!,
-                onMonth: (month) => _type(_draft.copyWith(startMonth: month)),
-                onYear: (year) => _type(_draft.copyWith(startYear: year)),
-              ),
-              FieldSlip(slip(GoalBox.start)),
-              FieldName(words.goalEnd),
-              MonthFields(
-                name: words.goalEnd,
-                month: draft.endMonth,
-                year: draft.endYear,
-                wrong: slip(GoalBox.end) != null,
-                monthFocus: _focus[GoalBox.end]!,
-                onMonth: (month) => _type(_draft.copyWith(endMonth: month)),
-                onYear: (year) => _type(_draft.copyWith(endYear: year)),
-              ),
-              FieldSlip(slip(GoalBox.end)),
-              FieldName(words.goalAmount),
-              RupeeField(
-                controller: _amount,
-                focus: _focus[GoalBox.amount]!,
-                spokenName: words.goalAmount,
-                hint: words.goalAmountHint,
-                wrong: slip(GoalBox.amount) != null,
-                hidden: widget.hidden,
-                onChanged: (text) => _type(_draft.copyWith(amount: text)),
-              ),
-              FieldSlip(slip(GoalBox.amount)),
-              _Result(
-                words.goalTotalMonths,
-                months == null
-                    ? words.goalNothing
-                    : words.goalTotalMonthsValue(
-                        months,
-                        monthsOf(words, draft.start!, draft.end!),
-                      ),
-              ),
-              _Result(
-                words.goalTarget,
-                target == null
-                    ? words.goalNothing
-                    : words.goalTargetValue(
-                        amountOf(words, target, hidden: widget.hidden),
-                      ),
-                spoken: target == null || !widget.hidden
-                    ? null
-                    : words.goalTargetValue(words.amountHidden),
-              ),
-              const SizedBox(height: 5),
-              Text(
-                words.goalAutomatic,
-                style: AppText.caption.copyWith(color: AppColor.slate),
-              ),
-            ],
+                AppTextField(
+                  controller: _name,
+                  focus: _focus[GoalBox.name]!,
+                  spokenName: words.goalName,
+                  hint: words.goalNameHint,
+                  fill: AppColor.surface,
+                  wrong: slip(GoalBox.name) != null,
+                  action: TextInputAction.done,
+                  formatters: [
+                    LetterLimit(
+                      GoalDraft.longestName,
+                      onCut: () => _cut = true,
+                    ),
+                  ],
+                  onChanged: () {
+                    final cut = _cut;
+                    _type(_draft.copyWith(name: _name.text));
+                    // The next letter takes the message away.
+                    setState(() => _shownCut = cut);
+                    _cut = false;
+                  },
+                ),
+                FieldSlip(
+                  _shownCut
+                      ? words.goalNameCut(GoalDraft.longestName)
+                      : slip(GoalBox.name),
+                ),
+                FieldName(words.goalStart),
+                MonthFields(
+                  name: words.goalStart,
+                  month: draft.startMonth,
+                  year: draft.startYear,
+                  wrong: slip(GoalBox.start) != null,
+                  monthFocus: _focus[GoalBox.start]!,
+                  onMonth: (month) => _type(_draft.copyWith(startMonth: month)),
+                  onYear: (year) => _type(_draft.copyWith(startYear: year)),
+                ),
+                FieldSlip(slip(GoalBox.start)),
+                FieldName(words.goalEnd),
+                MonthFields(
+                  name: words.goalEnd,
+                  month: draft.endMonth,
+                  year: draft.endYear,
+                  wrong: slip(GoalBox.end) != null,
+                  monthFocus: _focus[GoalBox.end]!,
+                  onMonth: (month) => _type(_draft.copyWith(endMonth: month)),
+                  onYear: (year) => _type(_draft.copyWith(endYear: year)),
+                ),
+                FieldSlip(slip(GoalBox.end)),
+                FieldName(words.goalAmount),
+                RupeeField(
+                  controller: _amount,
+                  focus: _focus[GoalBox.amount]!,
+                  spokenName: words.goalAmount,
+                  hint: words.goalAmountHint,
+                  wrong: slip(GoalBox.amount) != null,
+                  hidden: widget.hidden,
+                  onChanged: (text) => _type(_draft.copyWith(amount: text)),
+                ),
+                FieldSlip(slip(GoalBox.amount)),
+                _Result(
+                  words.goalTotalMonths,
+                  months == null
+                      ? words.goalNothing
+                      : words.goalTotalMonthsValue(
+                          months,
+                          monthsOf(words, draft.start!, draft.end!),
+                        ),
+                ),
+                _Result(
+                  words.goalTarget,
+                  target == null
+                      ? words.goalNothing
+                      : words.goalTargetValue(
+                          amountOf(words, target, hidden: widget.hidden),
+                        ),
+                  spoken: target == null || !widget.hidden
+                      ? null
+                      : words.goalTargetValue(words.amountHidden),
+                ),
+                const SizedBox(height: 5),
+                Text(
+                  words.goalAutomatic,
+                  style: AppText.caption.copyWith(color: AppColor.slate),
+                ),
+              ],
+            ),
           ),
         ),
         const SizedBox(height: AppCard.gap),
@@ -252,16 +258,33 @@ class _GoalFormState extends ReadingState<GoalForm> {
         const SizedBox(height: AppSpace.s),
         GoalLink(
           words.cancel,
-          onTap: () {
-            _forms.clear(widget.id);
-            widget.onCancel();
-          },
+          onTap: forms.busy
+              ? null
+              : () {
+                  _forms.clear(widget.id);
+                  widget.onCancel();
+                },
         ),
       ],
     );
   }
 
   bool _shownCut = false;
+}
+
+/// Takes no tap, no key and no cursor while the form is being saved: what is
+/// typed then would be lost.
+class _Locked extends StatelessWidget {
+  const _Locked(this.child, {required this.when});
+
+  final Widget child;
+  final bool when;
+
+  @override
+  Widget build(BuildContext context) => AbsorbPointer(
+    absorbing: when,
+    child: ExcludeFocus(excluding: when, child: child),
+  );
 }
 
 String? _slipWords(AppLocalizations words, GoalSlip? slip) => switch (slip) {

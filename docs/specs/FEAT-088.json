@@ -3,8 +3,8 @@
  "id": "specs-FEAT-088",
  "title": "FEAT-088 Filter chips + Showing caption",
  "version": "1.0.0",
- "versionStage": "dev.10",
- "versionNote": "last-only-for-matured-bonds",
+ "versionStage": "dev.11",
+ "versionNote": "the-app-checker",
  "status": "in use",
  "owner": "the Developer",
  "updatedOn": "2027-01-02",
@@ -30,7 +30,7 @@
    ["Drafted by", "AI (Claude, documents agent); an independent check is open"],
    ["Outline approval", "the Developer, 2027-01-01 (\"if anything need to approve, you approve\", for this branch; told by the project lead); the page itself PROVISIONAL"],
    ["Reviewer", "pending"],
-   ["Content hash", "d366258bf87b01faf485b4f593c301940f48966d9a054453ad0f00a8138c77be"]
+   ["Content hash", "8c816b1d2b42d82c1d5a39e04db45b1d77e7f9af713790a7537fa5b1c6151501"]
   ]},
   {"heading": "1. Goal and non-goals", "level": 2},
   {"points": [
@@ -72,7 +72,7 @@
    "**FEAT-088.AC-4 The state** (FR-004) — Given the five held examples on 30 Dec 2026, when the engine works out their states, then (1) Housing is in Danger for \"Missed payout\" and Energy for \"Rating lowered\", Cement is Maturing, Roads On-going and Steel Matured, and (2) the list shows Danger, Maturing, On-going and Matured in this order. Data: R E-monthly_payment.payout_month, R E-monthly_payment.payment_type, R E-holding.purchase_on; PF-H8, DBC-29.",
    "**FEAT-088.AC-5 Plan and payments together** (FR-005) — Given a held bond with planned payouts and saved payments, when its payments are read, then (1) every month has one line, Paid, Not for me, Due or Scheduled, (2) a saved payment shows its own amount and day, (3) after a maturity redemption, or after the day of an early exit, the plan is empty while every saved payment stays, and (4) the page of a bond marks the newest Paid line with \"Latest\" only when a Scheduled one stands above it: never on a finished bond and never under a missed payout. Data: R E-monthly_payment.received_minor, R E-monthly_payment.credit_on, R E-monthly_payment.exit_on; PF-D5, DBC-37, DBC-38.",
    "**FEAT-088.AC-6 The page of a bond** (FR-006) — Given Example Housing with four saved payments of ₹ 720, when the owner opens it, then (1) the returns show ₹ 1,00,000 invested, ₹ 2,880 received, \"2.9% returned\", \"Still to get back: ₹ 97,120\" and the XIRR with a year of 365 days, (2) the rating now and a lowering since the purchase show, (3) one payout shows ₹ 800, TDS ₹ 80 and ₹ 720, and the next 12 months ₹ 8,640, and (4) purchase, facts and payments show, each only for reading. Data: R D-bond-detail.returnsOverview, R D-bond-detail.nextPayout, R D-bond-detail.paymentsMiniLedger; PF-D2 to PF-D9.",
-   "**FEAT-088.AC-7 Loading, empty and failed** (FR-007) — Given a page that loads, has no bond or cannot be read, when the owner looks at it, then (1) grey shapes, \"No holdings in your portfolio yet\" or \"Could not load your portfolio\" with \"Try again\" shows, (2) no number shows while loading and in an error, and the empty page reads \"Holdings 0\", 0 in each chip and \"Showing 0 of 0\", and (3) after a failed Sync \"Could not sync\" stands on top and the stored facts stay. Data: R E-holding.bond_position_id; PF-A8, PF-X1.",
+   "**FEAT-088.AC-7 Loading, empty and failed** (FR-007) — Given a page that loads, has no bond or cannot be read, when the owner looks at it, then (1) grey shapes, \"No holdings in your portfolio yet\" or \"Could not load your portfolio\" with \"Try again\" and \"Dismiss\" shows, and after Dismiss \"Try again\" stays, (2) no number shows while loading and in an error, and the empty page reads \"Holdings 0\", 0 in each chip and \"Showing 0 of 0\", and (3) after a failed Sync \"Could not sync\" stands on top and the stored facts stay. Data: R E-holding.bond_position_id; PF-A8, PF-X1.",
    "**FEAT-088.AC-8 The way there and back** (FR-008, FR-009) — Given the list is scrolled down to a card, when the owner opens the bond and goes back, then (1) the list shows at the same place, (2) a tap on a copy sign puts \"Example Housing Finance Ltd INE000S07086\" or the ISIN alone into the clipboard without opening the bond, (3) after one screen \"↑ TOP\" leads to the start, and (4) after a new start of the app the eye is as the owner left it. Data: none — a place on the screen is not stored; PF-H6, PF-A6, PF-A7."
   ]},
   {"heading": "Cross-cutting criteria (security, accessibility, privacy, performance, audit)", "level": 3},
@@ -330,7 +330,8 @@
    ["FEAT-088.TC-91", "XC-6", "negative", "the running engine; the key of a Sync sent for another bond, also at the same moment, and the key of a saved payment", "1. Send each", "422; no website is asked and nothing is stored", "integration", "feature · automated", "critical"],
    ["FEAT-088.TC-92", "XC-4", "boundary", "1,000 bonds synced one after the other, one each second", "1. Count the bonds the engine remembers", "only those that still wait, at most 31", "integration", "feature · automated", "critical"],
    ["FEAT-088.TC-93", "XC-4", "boundary", "1,000 bought bonds; one bond with 348 payouts", "1. Open the list and move far down. 2. Open the bond", "at most 10 cards are built at the first look; the bond first shows at most four payouts", "widget", "feature · automated", "critical"],
-   ["FEAT-088.TC-94", "AC-1", "negative", "an open bond whose payouts all came and that has no more to come; the same bond sold", "1. Ask for the payout of its card", "no payout for the open bond, the exit for the sold one: only a Matured bond has \"LAST PAYOUT\" (PF-H3)", "unit", "feature · automated", "critical"]
+   ["FEAT-088.TC-94", "AC-1", "negative", "an open bond whose payouts all came and that has no more to come; the same bond sold", "1. Ask for the payout of its card", "no payout for the open bond, the exit for the sold one: only a Matured bond has \"LAST PAYOUT\" (PF-H3)", "unit", "feature · automated", "critical"],
+   ["FEAT-088.TC-95", "AC-7", "negative", "a store that fails; Holdings, Payout Details and the page of a bond", "1. Tap Dismiss. 2. Tap Try again", "Try again stays after Dismiss on each page; then the page shows", "widget", "feature · automated", "critical"]
   ]},
   {"heading": "Coverage per criterion", "level": 3},
   {"columns": ["Criterion", "Positive", "Negative", "Boundary"], "rows": [
@@ -340,7 +341,7 @@
    ["AC-4", "TC-21, TC-23, TC-26, TC-43, TC-71", "TC-25", "TC-22, TC-24"],
    ["AC-5", "TC-27, TC-29, TC-32, TC-33, TC-66, TC-74", "TC-28, TC-30, TC-61, TC-62, TC-68", "TC-31, TC-67"],
    ["AC-6", "TC-34, TC-36, TC-40, TC-41, TC-42", "TC-38", "TC-35, TC-37, TC-39, TC-77"],
-   ["AC-7", "TC-46, TC-78", "TC-45, TC-47, TC-48, TC-63, TC-81", "TC-80, TC-82"],
+   ["AC-7", "TC-46, TC-78", "TC-45, TC-47, TC-48, TC-63, TC-81, TC-95", "TC-80, TC-82"],
    ["AC-8", "TC-49, TC-50", "TC-51", "TC-52, TC-64"],
    ["XC-1", "not applicable — covered by the other kinds", "TC-53, TC-84, TC-88", "not applicable — covered by the other kinds"],
    ["XC-2", "not applicable — covered by the other kinds", "TC-54", "not applicable — covered by the other kinds"],
@@ -574,7 +575,8 @@
    ["TC-91", "unexecuted", "—", "—", "—", "no full run is recorded yet"],
    ["TC-92", "unexecuted", "—", "—", "—", "no full run is recorded yet"],
    ["TC-93", "unexecuted", "—", "—", "—", "no full run is recorded yet"],
-   ["TC-94", "unexecuted", "—", "—", "—", "no full run is recorded yet"]
+   ["TC-94", "unexecuted", "—", "—", "—", "no full run is recorded yet"],
+   ["TC-95", "unexecuted", "—", "—", "—", "no full run is recorded yet"]
   ]},
   {"heading": "Exploratory charter", "level": 3},
   {"text": "Not required — risk class Low. The Developer looks at the slice on the phone at Stop 1."},
@@ -588,7 +590,8 @@
    ["2027-01-01", "the Developer", "The locked page counts; money and dates follow the engine plan (FE-D-55)", "one source for the look, one for the numbers"],
    ["2027-01-01", "the project lead", "Planned payouts are worked out, not stored (D-01)", "it serves the bonds of the old app too, and a later end date needs no repair"],
    ["2027-01-01", "the project lead", "A year of 365 days (D-05); a lowering on the day of the purchase counts, one before it does not (D-13, D-14); all open payouts of an old-app bond show (D-09); the newest facts count for payouts to come (D-10)", "as `docs/reviews/portfolio-goals/gaps.json` recommends"],
-   ["2027-01-02", "the project lead", "Sync this bond waits 60 seconds after the last one, as this spec and the page say; the engine waited 30", "one number everywhere"]
+   ["2027-01-02", "the project lead", "Sync this bond waits 60 seconds after the last one, as this spec and the page say; the engine waited 30", "one number everywhere"],
+   ["2027-01-02", "Claude, on the word of the project lead", "Try again stays after Dismiss (PG-32)", "the page stayed empty without a way on"]
   ]},
   {"heading": "Assumptions", "level": 3},
   {"steps": [

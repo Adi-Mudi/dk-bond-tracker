@@ -4,6 +4,7 @@ import 'package:app/core/theme/app_theme.dart';
 import 'package:app/core/utils/state.dart';
 import 'package:app/core/widgets/app_text_field.dart';
 import 'package:app/core/widgets/toast.dart';
+import 'package:app/core/widgets/window_route.dart';
 import 'package:app/features/portfolio/domain/entities/held_bond.dart';
 import 'package:app/features/portfolio/domain/usecases/holding_filter.dart';
 import 'package:app/features/portfolio/presentation/state/holding_view.dart';
@@ -242,7 +243,7 @@ class _FilterSheet extends ReadingWidget {
             const SizedBox(height: 18),
             WideButton(
               words.portfolioShowBonds(shown, bonds.length),
-              onTap: () => Navigator.pop(context),
+              onTap: () => closeWindow(context),
             ),
             const SizedBox(height: AppSpace.s),
             LinkButton(words.portfolioClearAll, onTap: change.clearFilter),
@@ -304,7 +305,7 @@ class SheetTitle extends StatelessWidget {
       ),
       IconButton(
         tooltip: AppLocalizations.of(context).close,
-        onPressed: () => Navigator.pop(context),
+        onPressed: () => closeWindow(context),
         constraints: const BoxConstraints.tightFor(
           width: AppSize.touch,
           height: AppSize.touch,

@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import 'package:app/core/theme/app_theme.dart';
 import 'package:app/core/widgets/app_card.dart';
+import 'package:app/core/widgets/window_route.dart';
 import 'package:app/features/goals/domain/entities/goal.dart';
 import 'package:app/features/goals/domain/entities/goal_detail.dart';
 import 'package:app/features/goals/presentation/widgets/goal_parts.dart';
@@ -106,11 +107,9 @@ enum GoalMenuChoice { edit, archive }
 /// Edit goal, Archive goal and Close. An archived goal has no Archive.
 Future<GoalMenuChoice?> showGoalMenu(BuildContext context, Goal goal) {
   final words = AppLocalizations.of(context);
-  return showModalBottomSheet<GoalMenuChoice>(
-    context: context,
-    useRootNavigator: true,
-    isScrollControlled: true,
-    backgroundColor: AppColor.surface,
+  return openMenuSheet<GoalMenuChoice>(
+    context,
+    color: AppColor.surface,
     shape: const RoundedRectangleBorder(
       borderRadius: BorderRadius.vertical(
         top: Radius.circular(AppRadius.sheet),
@@ -131,7 +130,7 @@ Future<GoalMenuChoice?> showGoalMenu(BuildContext context, Goal goal) {
             textStyle: AppText.button,
             shape: const RoundedRectangleBorder(),
           ),
-          onPressed: () => Navigator.pop(context, choice),
+          onPressed: () => closeWindow(context, choice),
           child: Text(text),
         ),
       );

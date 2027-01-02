@@ -191,6 +191,8 @@ class _MoveFormState extends ReadingState<_MoveForm> {
       case MoveStep.stay:
         _showProblem();
       case MoveStep.ask:
+        // On another tab nothing opens by itself; the form waits for a new tap.
+        if (!_isSeen) return;
         final moved = await askToMove(context, _draft);
         if (!mounted || moved == null) return;
         moved ? _moved() : _showProblem();

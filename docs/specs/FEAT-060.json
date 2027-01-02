@@ -3,8 +3,8 @@
  "id": "specs-FEAT-060",
  "title": "FEAT-060 Four inputs only",
  "version": "1.0.0",
- "versionStage": "dev.8",
- "versionNote": "a-part-of-the-principal",
+ "versionStage": "dev.9",
+ "versionNote": "the-app-checker",
  "status": "in use",
  "owner": "the Developer",
  "updatedOn": "2027-01-02",
@@ -30,7 +30,7 @@
    ["Drafted by", "AI (Claude, documents agent); an independent check is open"],
    ["Outline approval", "the Developer, 2027-01-01 (\"if anything need to approve, you approve\", for this branch; told by the project lead); the page itself PROVISIONAL"],
    ["Reviewer", "pending"],
-   ["Content hash", "53a313c67047827d9c22d565e130fc22eb3e8418e2cb79136953d6e7981c5fb6"]
+   ["Content hash", "05e9675ff38c929058db30aec092a7e86523e7f4bca27d3e7b33f74886988e78"]
   ]},
   {"heading": "1. Goal and non-goals", "level": 2},
   {"points": [
@@ -68,7 +68,7 @@
    "**FEAT-060.AC-4 What is refused** (FR-004) — Given a form, when the owner taps \"Save goal\" with an empty box, the name \"---\", an end month that is not after the start month, or the name and months of another goal in other letters, then (1) the needed boxes are named on top and a tap leads to each, (2) \"End date: choose a month after the start date.\" or \"You already have this goal, with the same name and dates.\" shows, (3) the engine answers 422 or 409 with the field, and (4) no goal is stored. Data: R E-goal.goal_name, R E-goal.start_on, R E-goal.end_on; GL-13, GL-41.",
    "**FEAT-060.AC-5 Saving and changing** (FR-005) — Given a valid form, when the owner taps \"Save goal\" twice, then (1) one goal is stored and stands in the list, (2) a later \"Edit goal\" opens with its values and its save updates the same goal, (3) a change that was made on an older state of the goal is refused and the newer values stay, and (4) a control sign in the name, such as a line break, counts as a blank, and blanks at its ends go. Data: C E-goal.goal_name, C E-goal.monthly_amount_minor, C E-goal.start_on, C E-goal.end_on, U E-goal.row_version; GL-16, GL-27.",
    "**FEAT-060.AC-6 Linking a bond** (FR-006) — Given Example Cement without a goal and two open goals, when the owner chooses one on the page of the bond and taps \"Link to goal\", then (1) the app asks \"Link Example Cement Limited to Family Vacation 2027? It cannot be changed later.\", (2) after the yes the bond shows its goal with Saved so far and state, and one Change Log row exists, (3) a second link is refused with 409, (4) an archived or completed goal is not offered and is refused with 422, and (5) when the link fails \"Could not link the goal\" and \"Nothing was changed.\" show, and the bond stays without a goal. Data: U bond_position.goal_id, R E-goal.goal_status; PF-D6, DBC-24.",
-   "**FEAT-060.AC-7 Loading, empty and failed** (FR-007) — Given a list that loads for the first time, has no goal, cannot be read, or shows goals during a Sync, when the owner looks at it, then (1) grey cards, \"No goals yet\" with its button, or \"Could not load your goals\" with \"Try again\" shows, (2) no number shows while loading and in an error, and the empty page reads \"GOALS (0)\", \"MONTHS 0/12\", \"SAVED ₹ 0\" and \"ON TRACK 0\", and (3) during the Sync the cards stay with their values. Data: R E-goal.id; GL-05, GL-12, GL-X1.",
+   "**FEAT-060.AC-7 Loading, empty and failed** (FR-007) — Given a list that loads for the first time, has no goal, cannot be read, or shows goals during a Sync, when the owner looks at it, then (1) grey cards, \"No goals yet\" with its button, or \"Could not load your goals\" with \"Try again\" and \"Dismiss\" shows, and after Dismiss \"Try again\" stays, (2) no number shows while loading and in an error, and the empty page reads \"GOALS (0)\", \"MONTHS 0/12\", \"SAVED ₹ 0\" and \"ON TRACK 0\", and (3) during the Sync the cards stay with their values. Data: R E-goal.id; GL-05, GL-12, GL-X1.",
    "**FEAT-060.AC-8 The way there and back** (FR-008) — Given a started form, when the owner goes back or to another tab and returns, then (1) the typed values stand in the form and the tab reads \"FORM (1)\", (2) only Cancel or a save empties it, (3) the list shows at its old place, and (4) a second tap on Goals opens the list. Data: none — a started form is not stored; GL-01, GL-29."
   ]},
   {"heading": "Cross-cutting criteria (security, accessibility, privacy, performance, audit)", "level": 3},
@@ -264,7 +264,7 @@
    ["FEAT-060.TC-25", "AC-6", "negative", "the running engine; a linked bond, an archived goal, an unknown goal", "1. Send `linkGoal` for each", "409, 422 and 404; the link stays as it was", "integration", "feature · automated", "critical"],
    ["FEAT-060.TC-26", "AC-6", "boundary", "no open goal", "1. Open the page of a bond", "\"No open goal. Create one first, then link it here.\"", "widget", "feature · automated", "critical"],
    ["FEAT-060.TC-27", "AC-7", "positive", "no goal", "1. Open Goals", "\"No goals yet\" and the way to the form; \"GOALS (0)\", \"MONTHS 0/12\", \"SAVED ₹ 0\", \"ON TRACK 0\"", "widget", "feature · automated", "critical"],
-   ["FEAT-060.TC-28", "AC-7", "negative", "a store that waits, and one that fails", "1. Open Goals. 2. Tap Try again", "grey cards; the error without Dismiss and without a number; then the list", "widget", "feature · automated", "critical"],
+   ["FEAT-060.TC-28", "AC-7", "negative", "a store that waits, and one that fails", "1. Open Goals. 2. Tap Try again", "grey cards; the error with Try again and Dismiss and without a number; then the list", "widget", "feature · automated", "critical"],
    ["FEAT-060.TC-29", "AC-7", "negative", "goals that show, and a second reading that fails; a Sync that fails", "1. Read again. 2. Dismiss", "the values come back; the day of the facts is told", "widget", "feature · automated", "critical"],
    ["FEAT-060.TC-30", "AC-7", "positive", "goals that show and a Sync that runs", "1. Look at the cards", "they stay with their values, and only the Sync sign turns", "widget", "feature · automated", "critical"],
    ["FEAT-060.TC-31", "AC-8", "positive", "a started form", "1. Go back. 2. Open the form again. 3. Cancel", "the values stay, then the form is empty", "widget", "feature · automated", "critical"],
@@ -293,7 +293,11 @@
    ["FEAT-060.TC-54", "XC-3", "positive", "the same pages, windows and states", "1. Look at each control", "each has a name for the screen reader and at least 48 dp", "widget", "feature · automated", "critical"],
    ["FEAT-060.TC-55", "XC-3", "positive", "the round button with the plus", "1. Open Goals. 2. Open another page of the bottom menu", "its name is what it opens: \"New Goal\" on Goals, \"Add bond\" elsewhere", "widget", "feature · automated", "critical"],
    ["FEAT-060.TC-56", "XC-4", "boundary", "1,000 goals", "1. Open the list. 2. Move far down. 3. Open a goal and go back. 4. Let a note come above the list", "at most 12 cards are built at the first look; the list stands at the same place; a note moves it by its own height; \"↑ TOP\" leads to the start", "widget", "feature · automated", "critical"],
-   ["FEAT-060.TC-57", "AC-2", "boundary", "a bond whose principal came back before its maturity", "1. Work out the returns", "the maturity without principal counts as interest; an old-app maturity is corrected as before (D-07)", "unit", "feature · automated", "critical"]
+   ["FEAT-060.TC-57", "AC-2", "boundary", "a bond whose principal came back before its maturity", "1. Work out the returns", "the maturity without principal counts as interest; an old-app maturity is corrected as before (D-07)", "unit", "feature · automated", "critical"],
+   ["FEAT-060.TC-58", "AC-6", "negative", "the question Link to goal; a store that waits", "1. Tap Link to goal twice before the next picture", "one link; the page of the bond stays", "widget", "feature · automated", "critical"],
+   ["FEAT-060.TC-59", "XC-6", "negative", "an open goal with a new name; a store that waits", "1. Save. 2. Tap the boxes, Cancel, the arrow and Back. 3. The answer comes", "nothing opens and nothing changes until the answer; then the goal with its new name", "widget", "feature · automated", "critical"],
+   ["FEAT-060.TC-60", "AC-7", "negative", "a store that fails twice at the first reading", "1. Tap Dismiss. 2. Tap Try again. 3. The same again", "the error goes, Try again stays; then the error; then the list", "widget", "feature · automated", "critical"],
+   ["FEAT-060.TC-61", "XC-6", "negative", "a filled form", "1. Tap Save goal twice before the next picture", "one goal is stored", "widget", "feature · automated", "critical"]
   ]},
   {"heading": "Coverage per criterion", "level": 3},
   {"columns": ["Criterion", "Positive", "Negative", "Boundary"], "rows": [
@@ -302,15 +306,15 @@
    ["AC-3", "TC-11", "TC-13", "TC-12"],
    ["AC-4", "not applicable — covered by the other kinds", "TC-14, TC-16, TC-18", "TC-15, TC-17, TC-45"],
    ["AC-5", "TC-19, TC-21, TC-23", "TC-20, TC-22, TC-50", "TC-52"],
-   ["AC-6", "TC-24, TC-47, TC-49", "TC-25, TC-43, TC-48", "TC-26"],
-   ["AC-7", "TC-27, TC-30", "TC-28, TC-29", "not applicable — covered by the other kinds"],
+   ["AC-6", "TC-24, TC-47, TC-49", "TC-25, TC-43, TC-48, TC-58", "TC-26"],
+   ["AC-7", "TC-27, TC-30", "TC-28, TC-29, TC-60", "not applicable — covered by the other kinds"],
    ["AC-8", "TC-31, TC-32", "TC-34, TC-46", "TC-33"],
    ["XC-1", "not applicable — covered by the other kinds", "TC-35", "not applicable — covered by the other kinds"],
    ["XC-2", "not applicable — covered by the other kinds", "TC-36", "not applicable — covered by the other kinds"],
    ["XC-3", "TC-54, TC-55", "TC-37, TC-53", "not applicable — covered by the other kinds"],
    ["XC-4", "not applicable — covered by the other kinds", "not applicable — covered by the other kinds", "TC-38, TC-56"],
    ["XC-5", "none — nothing to test", "—", "—"],
-   ["XC-6", "not applicable — covered by the other kinds", "TC-39, TC-41, TC-44", "not applicable — covered by the other kinds"],
+   ["XC-6", "not applicable — covered by the other kinds", "TC-39, TC-41, TC-44, TC-59, TC-61", "not applicable — covered by the other kinds"],
    ["XC-7", "not applicable — covered by the other kinds", "TC-40", "not applicable — covered by the other kinds"]
   ]},
   {"heading": "Names of the tests", "level": 3},
@@ -353,7 +357,7 @@
    ["`feat100_bond_page_test.dart`", "`FEAT100 no open goal leads to Goals`", "`FEAT060 TC26`"],
    ["`feat060_goal_pages_test.dart`", "`without a goal the page offers the first one`", "`FEAT060 TC27`"],
    ["`feat060_goal_pages_test.dart`", "`bars stand in until the answer comes`", "`FEAT060 TC28`"],
-   ["`feat060_goal_pages_test.dart`", "`a failure has Try again, and no Dismiss without values`", "`FEAT060 TC28`"],
+   ["`feat060_goal_pages_test.dart`", "`a failure has Try again and Dismiss`", "`FEAT060 TC28`"],
    ["`feat060_goal_pages_test.dart`", "`after a failed second read Dismiss brings the values back`", "`FEAT060 TC29`"],
    ["`feat060_goal_pages_test.dart`", "`a failed Sync says from which day the facts are`", "`FEAT060 TC29`"],
    ["`feat060_goal_pages_test.dart`", "`Back keeps what was typed, Cancel clears it`", "`FEAT060 TC31`"],
@@ -441,7 +445,11 @@
    ["TC-54", "unexecuted", "—", "—", "—", "no full run is recorded yet"],
    ["TC-55", "unexecuted", "—", "—", "—", "no full run is recorded yet"],
    ["TC-56", "unexecuted", "—", "—", "—", "no full run is recorded yet"],
-   ["TC-57", "unexecuted", "—", "—", "—", "no full run is recorded yet"]
+   ["TC-57", "unexecuted", "—", "—", "—", "no full run is recorded yet"],
+   ["TC-58", "unexecuted", "—", "—", "—", "no full run is recorded yet"],
+   ["TC-59", "unexecuted", "—", "—", "—", "no full run is recorded yet"],
+   ["TC-60", "unexecuted", "—", "—", "—", "no full run is recorded yet"],
+   ["TC-61", "unexecuted", "—", "—", "—", "no full run is recorded yet"]
   ]},
   {"heading": "Exploratory charter", "level": 3},
   {"text": "Charter: 30 minutes on the Developer's phone. Make five goals with equal and nearly equal names, months around the turn of the year and very small and large amounts; link bonds; go back at every step. Look for a number or a state that surprises. Owner: the Developer, at Stop 1."},
@@ -457,7 +465,8 @@
    ["2027-01-01", "the project lead", "An old-app maturity without principal counts the invested amount as principal, for goals only (D-07)", "else the principal would count as a return"],
    ["2027-01-01", "the project lead", "A name needs a letter or a number (FE-D-57)", "a name like \"---\" cannot be told from another one"],
    ["2027-01-01", "Claude", "Only the goal cards in sight are built (XC-4); the round button on Goals is named \"New Goal\" and \"Saving…\" is dark on its grey button (XC-3)", "a long list opens at once; each name and text can be read"],
-   ["2027-01-02", "Claude", "An old-app maturity without principal is known by this: no payment of the bond has any principal", "a bond whose principal came back earlier ends with interest only"]
+   ["2027-01-02", "Claude", "An old-app maturity without principal is known by this: no payment of the bond has any principal", "a bond whose principal came back earlier ends with interest only"],
+   ["2027-01-02", "Claude, on the word of the project lead", "Dismiss stands at the first failed reading too, and Try again stays after it (PG-32); while a goal is saved the boxes, Cancel and Back are locked (PG-31)", "GL-31 names both buttons, and no page stays empty; a text typed during the save was lost without a word"]
   ]},
   {"heading": "Assumptions", "level": 3},
   {"steps": [
@@ -500,7 +509,7 @@
   ]},
   {"heading": "11. Four-layer outline", "level": 2},
   {"points": [
-   "**Front end:** page Goals, locked board `design/frontend/stitch/confirmed/goals/`; components G5 Create Form, E9 Text input; states — G5: empty · filled · needed boxes listed · same goal exists · saving(lock) · error(strip, values kept); E9: default · focused · filled · invalid · disabled; edge: long text truncates.",
+   "**Front end:** page Goals, locked board `design/frontend/stitch/confirmed/goals/`; components G5 Create Form, E9 Text input; states — G5: empty · filled · needed boxes listed · same goal exists · saving (boxes, Cancel and Back locked) · error(strip, values kept); E9: default · focused · filled · invalid · disabled; edge: long text truncates.",
    "**Contract:** `createGoal` POST /goals, request: Idempotency-Key (header, required); body {name*, monthlyAmount*, startDate*, endDate*} → 201, 400, 401, 409, 413, 415, 422, 500 (* = required) — linked, never copied: `contracts/openapi.yaml`.",
    "**Database:** `goal` C; all existing tables of the locked schema (`design/db/schema.sql`); migration: no.",
    "**Back end:** controller → service `goals_service` → repository; each write is one transaction (NFR-CAP-002); authorization: the nonce guard (SEC-15) before routing, then the service rules.",

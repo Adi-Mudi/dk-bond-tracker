@@ -5,12 +5,14 @@ import 'package:app/core/utils/state.dart';
 import 'package:app/core/widgets/app_frame.dart';
 import 'package:app/core/widgets/toast.dart';
 import 'package:app/features/portfolio/data/repositories/portfolio_store.dart';
+import 'package:app/features/portfolio/domain/entities/cashflow.dart';
 import 'package:app/features/portfolio/domain/entities/held_bond.dart';
 import 'package:app/features/portfolio/domain/repositories/portfolio_repository.dart';
 import 'package:app/features/portfolio/presentation/state/portfolio_data.dart';
 import 'package:app/features/portfolio/presentation/state/portfolio_place.dart';
 import 'package:app/features/portfolio/presentation/state/today.dart';
 import 'package:app/features/portfolio/presentation/widgets/bond_view.dart';
+import 'package:app/features/portfolio/presentation/widgets/buttons.dart';
 import 'package:app/features/portfolio/presentation/widgets/holdings_view.dart';
 import 'package:app/features/portfolio/presentation/widgets/look.dart';
 import 'package:app/features/portfolio/presentation/widgets/matrix_view.dart';
@@ -165,7 +167,17 @@ class _PortfolioPageState extends ReadingState<PortfolioPage> {
       );
 
   List<Widget> _error(String title, String text, VoidCallback onRetry) => [
-    if (!_isErrorGone)
+    if (_isErrorGone)
+      // No page stays empty without a way on.
+      WideButton(
+        AppLocalizations.of(context).tryAgain,
+        isMain: false,
+        onTap: () {
+          setState(() => _isErrorGone = false);
+          onRetry();
+        },
+      )
+    else
       ErrorStrip(
         title,
         text,
@@ -182,11 +194,14 @@ class _PortfolioPageState extends ReadingState<PortfolioPage> {
     final bonds = answer.hasError ? null : answer.value;
     final since = ref.watch(frameProvider.select((frame) => frame.sinceSync));
     final isPayouts = tab == PortfolioTab.payouts;
+    // The table needs its year too; without a bond there is no table.
+    final isTableMissing =
+        isPayouts && (bonds?.isNotEmpty ?? false) && _yearOf(today) == null;
     return Column(
       children: [
         PortfolioTabBar(
           tab,
-          count: bonds?.length,
+          count: isTableMissing ? null : bonds?.length,
           onTap: ref.read(portfolioPlaceProvider.notifier).show,
         ),
         Expanded(
@@ -223,6 +238,12 @@ class _PortfolioPageState extends ReadingState<PortfolioPage> {
     );
   }
 
+  /// The chosen year of the table; null while it loads or after an error.
+  CashflowYear? _yearOf(DateTime today) {
+    final answer = ref.watch(cashflowProvider(_year ?? today.year));
+    return answer.hasError ? null : answer.value;
+  }
+
   List<Widget> _payouts(
     List<HeldBond>? bonds,
     DateTime today, {
@@ -233,8 +254,7 @@ class _PortfolioPageState extends ReadingState<PortfolioPage> {
       return [NoHoldings(onWatchlist: widget.onWatchlist)];
     }
     final wanted = _year ?? today.year;
-    final cashflow = ref.watch(cashflowProvider(wanted));
-    final year = cashflow.hasError ? null : cashflow.value;
+    final year = _yearOf(today);
     if (bonds != null && year != null) {
       return matrixView(
         context,
@@ -245,7 +265,8 @@ class _PortfolioPageState extends ReadingState<PortfolioPage> {
         onYear: (year) => setState(() => _year = year),
       );
     }
-    if ((bonds == null && isLoading) || (year == null && cashflow.isLoading)) {
+    if ((bonds == null && isLoading) ||
+        (year == null && ref.watch(cashflowProvider(wanted)).isLoading)) {
       return const [MatrixLoading()];
     }
     return _error(words.portfolioLoadFailed, words.loadFailedHelp, () {

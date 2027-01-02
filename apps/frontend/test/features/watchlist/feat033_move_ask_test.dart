@@ -428,6 +428,33 @@ void main() {
     expect(ways.moved, 1);
   });
 
+  for (final day in [late, null]) {
+    final name = day == null ? 'list' : 'question';
+    testWidgets(
+      'FEAT033 TC102 no tap reaches the form while the $name closes',
+      (tester) async {
+        final ways = await openMove(tester, moves);
+        await fill(tester, on: day);
+        await tester.ensureVisible(moveButton);
+        await tester.pumpAndSettle();
+        final under = tester.getCenter(moveButton);
+        await tester.tapAt(under);
+        await tester.pumpAndSettle();
+        if (day == null) await show(tester, find.text('Go back'));
+        await tester.tap(find.text('Go back'));
+        for (var at = 0; at < 3; at++) {
+          await tester.pump();
+          await tester.pump(const Duration(milliseconds: 40));
+          await tester.tapAt(under);
+        }
+        await tester.pumpAndSettle();
+        expect(find.text('Go back'), findsNothing);
+        expect(moves.asked, hasLength(1));
+        expect((ways.moved, ways.goals, ways.back), (0, 0, 0));
+      },
+    );
+  }
+
   testWidgets('FEAT033 TC86 two quick taps on the form ask once', (
     tester,
   ) async {

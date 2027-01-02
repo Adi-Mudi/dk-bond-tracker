@@ -5188,24 +5188,6 @@ abstract class AppLocalizations {
   /// **'Link a bond'**
   String get goalLinkBond;
 
-  /// Goal page: sign beside the company
-  ///
-  /// In en, this message translates to:
-  /// **'Copy company name and ISIN'**
-  String get goalCopyBond;
-
-  /// Goal page: line after the copy
-  ///
-  /// In en, this message translates to:
-  /// **'Company name and ISIN copied'**
-  String get goalBondCopied;
-
-  /// Goal page: line when the copy failed
-  ///
-  /// In en, this message translates to:
-  /// **'Could not copy. Please try again.'**
-  String get goalNotCopied;
-
   /// All goal pages: the last Sync failed
   ///
   /// In en, this message translates to:

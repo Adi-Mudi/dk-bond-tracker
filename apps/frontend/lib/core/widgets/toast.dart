@@ -12,9 +12,14 @@ typedef Toast = ({String text, String? about, VoidCallback? undo});
 class ToastController extends Store<Toast?> {
   static const time = Duration(seconds: 3);
   static const undoTime = Duration(seconds: 10);
-  static const _afterHold = Duration(seconds: 1);
+  static const _afterHold = 1;
 
   Timer? _end;
+
+  /// The newest line with Undo while its time runs. Another line takes its
+  /// place for [time]; then it comes back for the seconds it still has.
+  Toast? _undoLine;
+  int _left = 0;
 
   @override
   Toast? build() {
@@ -24,27 +29,42 @@ class ToastController extends Store<Toast?> {
 
   void show(String text, {String? about, VoidCallback? undo}) {
     if (!ref.mounted) return;
-    state = (text: text, about: about, undo: undo);
-    _endAfter(undo == null ? time : undoTime);
+    final line = (text: text, about: about, undo: undo);
+    state = line;
+    if (undo != null) {
+      _undoLine = line;
+      return _count(undoTime.inSeconds);
+    }
+    _end?.cancel();
+    _end = Timer(time, () {
+      state = _undoLine;
+      if (state != null) _count(_left);
+    });
   }
 
-  void _endAfter(Duration wait) {
+  /// Takes the line with Undo away after [seconds].
+  void _count(int seconds) {
+    _left = seconds;
     _end?.cancel();
-    _end = Timer(wait, () => state = null);
+    _end = Timer.periodic(const Duration(seconds: 1), (timer) {
+      if (--_left > 0) return;
+      timer.cancel();
+      state = _undoLine = null;
+    });
   }
 
   /// The line goes first, so a second tap finds nothing.
   void undo() {
     final undo = state?.undo;
     _end?.cancel();
-    state = null;
+    state = _undoLine = null;
     undo?.call();
   }
 
   /// A line with the keyboard or the mouse on its button stays.
   void hold(bool held) {
     if (state?.undo == null) return;
-    held ? _end?.cancel() : _endAfter(_afterHold);
+    held ? _end?.cancel() : _count(_afterHold);
   }
 }
 

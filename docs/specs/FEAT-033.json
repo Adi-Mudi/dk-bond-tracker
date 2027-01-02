@@ -3,8 +3,8 @@
  "id": "specs-FEAT-033",
  "title": "FEAT-033 Move to Portfolio question + broker note",
  "version": "1.0.0",
- "versionStage": "dev.13",
- "versionNote": "the-mask-of-the-log",
+ "versionStage": "dev.14",
+ "versionNote": "the-app-checker",
  "status": "in use",
  "owner": "the Developer",
  "updatedOn": "2027-01-02",
@@ -30,7 +30,7 @@
    ["Drafted by", "AI (Claude, documents agent); an independent check is open"],
    ["Outline approval", "the Developer, 2027-01-01 (\"if anything need to approve, you approve\", for this separate branch; told by the project lead); the page itself PROVISIONAL"],
    ["Reviewer", "pending"],
-   ["Content hash", "06856d93c2f0b2b3b7ab5c1955b246c95fe852a9efc9b0b98d8c8d7f79478a81"]
+   ["Content hash", "08088873e450d84e12312b0852d3ce4c392ad358a2b2faa3892a557117f24edb"]
   ]},
   {"heading": "1. Goal and non-goals", "level": 2},
   {"points": [
@@ -434,7 +434,10 @@
    ["FEAT-033.TC-98", "XC-2", "boundary", "the log of the engine; a mail address with a name of 1, 64, 65, 80, 5,000 and 200,000 letters", "1. Write a text with it. 2. Write a fault with it", "*** stands for the whole address", "unit", "feature · automated", "critical"],
    ["FEAT-033.TC-99", "XC-2", "negative", "a long mail name that touches an ISIN, a key or another address", "1. Write the text", "nothing of the name, the ISIN and the key stays; a long word without a sign stays as it is", "unit", "feature · automated", "critical"],
    ["FEAT-033.TC-100", "XC-2", "boundary", "texts of 200,000 and 1,000,000 letters, without and with the sign @", "1. Write each text", "each in less than 2 seconds", "unit", "feature · automated", "critical"],
-   ["FEAT-033.TC-101", "XC-2", "positive", "every row of up to three of the parts of an ISIN, a key and an address, and every row of four of the chief ones", "1. Hide with the mask of release 3.5.0 and with this one. 2. Compare place by place", "everything that was hidden is hidden", "unit", "feature · automated", "critical"]
+   ["FEAT-033.TC-101", "XC-2", "positive", "every row of up to three of the parts of an ISIN, a key and an address, and every row of four of the chief ones", "1. Hide with the mask of release 3.5.0 and with this one. 2. Compare place by place", "everything that was hidden is hidden", "unit", "feature · automated", "critical"],
+   ["FEAT-033.TC-102", "XC-6", "negative", "the question, and the list of old payouts, over the filled form", "1. Tap Go back. 2. Tap at the place of a button of the form while the window closes", "the form keeps still: nothing is asked, moved or opened", "widget", "feature · automated", "critical"],
+   ["FEAT-033.TC-103", "XC-6", "negative", "the running app; the old payouts are still being read", "1. Tap Move to Portfolio. 2. Open Goals. 3. The answer comes. 4. Go back to the form and tap again", "nothing opens over Goals; the question comes after the new tap", "widget", "feature · automated", "critical"],
+   ["FEAT-033.TC-104", "AC-6", "boundary", "a list of 500 and one of 501 payouts, the first 12 right", "1. Move with each", "422 that names the first 50 wrong ones and counts the other 438; 400, and nothing is stored", "integration", "feature · automated", "critical"]
   ]},
   {"heading": "Coverage per criterion", "level": 3},
   {"columns": ["Criterion", "Positive", "Negative", "Boundary"], "rows": [
@@ -443,7 +446,7 @@
    ["AC-3", "TC-18, TC-19, TC-20, TC-22", "TC-21, TC-23, TC-24", "not applicable — covered by the other kinds"],
    ["AC-4", "TC-25, TC-26, TC-28, TC-29", "TC-30, TC-31, TC-34", "TC-27, TC-32, TC-33, TC-35, TC-97"],
    ["AC-5", "TC-36, TC-37, TC-38, TC-39, TC-43", "TC-45", "TC-40, TC-41, TC-42, TC-44, TC-92"],
-   ["AC-6", "TC-62", "TC-46, TC-48, TC-49, TC-51, TC-52, TC-53, TC-54, TC-55, TC-56, TC-57, TC-58, TC-59, TC-60, TC-61, TC-89, TC-90, TC-93, TC-96", "TC-47, TC-50, TC-91"],
+   ["AC-6", "TC-62", "TC-46, TC-48, TC-49, TC-51, TC-52, TC-53, TC-54, TC-55, TC-56, TC-57, TC-58, TC-59, TC-60, TC-61, TC-89, TC-90, TC-93, TC-96", "TC-47, TC-50, TC-91, TC-104"],
    ["AC-7", "TC-63, TC-64", "TC-65, TC-66, TC-67, TC-68", "TC-69, TC-70"],
    ["AC-8", "TC-71, TC-72, TC-73", "TC-74", "TC-75"],
    ["XC-1", "not applicable — covered by the other kinds", "TC-76, TC-95", "TC-94"],
@@ -451,7 +454,7 @@
    ["XC-3", "not applicable — covered by the other kinds", "TC-79", "not applicable — covered by the other kinds"],
    ["XC-4", "not applicable — covered by the other kinds", "not applicable — covered by the other kinds", "TC-80"],
    ["XC-5", "none — nothing to test", "—", "—"],
-   ["XC-6", "TC-81", "TC-82, TC-83, TC-84, TC-85, TC-86", "not applicable — covered by the other kinds"],
+   ["XC-6", "TC-81", "TC-82, TC-83, TC-84, TC-85, TC-86, TC-102, TC-103", "not applicable — covered by the other kinds"],
    ["XC-7", "TC-88", "TC-87", "not applicable — covered by the other kinds"]
   ]},
   {"heading": "Names of the tests", "level": 3},
@@ -584,7 +587,10 @@
    ["TC-98", "unexecuted", "—", "—", "—", "no full run is recorded yet"],
    ["TC-99", "unexecuted", "—", "—", "—", "no full run is recorded yet"],
    ["TC-100", "unexecuted", "—", "—", "—", "no full run is recorded yet"],
-   ["TC-101", "unexecuted", "—", "—", "—", "no full run is recorded yet"]
+   ["TC-101", "unexecuted", "—", "—", "—", "no full run is recorded yet"],
+   ["TC-102", "unexecuted", "—", "—", "—", "no full run is recorded yet"],
+   ["TC-103", "unexecuted", "—", "—", "—", "no full run is recorded yet"],
+   ["TC-104", "unexecuted", "—", "—", "—", "no full run is recorded yet"]
   ]},
   {"heading": "Exploratory charter", "level": 3},
   {"text": "Charter: 30 minutes on the Developer's phone. Move the five watched examples with purchase days around a payout day and around the end date; change amounts by a few rupees; take the detour through Goals at every step; hide the amounts and open the keyboard. Look for a typed value that is lost, a sentence or a state that surprises. Owner: the Developer, at Stop 1."},
@@ -620,7 +626,8 @@
    ["2027-01-01", "Claude, for the Developer", "PROVISIONAL: four cases have no words on the locked page and get none: goals that cannot be read (the last known ones stay), a box that only the engine refuses (red line and its name on top), a line of an old payout that only the engine refuses (\"Check this amount.\"), and a goal made for this move that is not open any more (the form stays and shows the empty goal box; the next tap goes on without a goal)", "the Developer gets them on one list with FE-D-59"],
    ["2027-01-01", "Claude", "The engine looks for an e-mail address in a text of the log with at most 64 letters before its sign. Before, an error text of 200,000 letters held the engine up for 9 seconds (TC-78, and TC-53 of FEAT-088)", "no private word stands in the log (XC-2), and a long text stops nothing"],
    ["2027-01-01", "Claude", "The time zone of India stands once, in `shared/texts.py`; the Move, the payments, the goals and the Sync take their day from it (AC-1, TC-6)", "\"today\" is the same day in every part of the engine"],
-   ["2027-01-02", "Claude, on the word of the project lead", "The mask of the log tries a mail address only where a name begins and finds one of any length; it takes the place of the limit of 64 letters (PG-21)", "with the limit the front of a longer name stayed in the log"]
+   ["2027-01-02", "Claude, on the word of the project lead", "The mask of the log tries a mail address only where a name begins and finds one of any length; it takes the place of the limit of 64 letters (PG-21)", "with the limit the front of a longer name stayed in the log"],
+   ["2027-01-02", "Claude, on the word of the project lead", "A window of ours closes only itself, takes one answer and lets no tap through while it closes: one shared part, apps/frontend/lib/core/widgets/window_route.dart (PG-29, PG-30)", "two quick taps closed the page too, or opened another tab"]
   ]},
   {"heading": "Assumptions", "level": 3},
   {"steps": [

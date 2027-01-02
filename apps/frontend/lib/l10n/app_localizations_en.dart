@@ -3332,15 +3332,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get goalLinkBond => 'Link a bond';
 
   @override
-  String get goalCopyBond => 'Copy company name and ISIN';
-
-  @override
-  String get goalBondCopied => 'Company name and ISIN copied';
-
-  @override
-  String get goalNotCopied => 'Could not copy. Please try again.';
-
-  @override
   String get goalSyncFailed => 'Could not sync';
 
   @override

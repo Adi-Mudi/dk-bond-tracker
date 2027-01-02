@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:app/core/theme/app_theme.dart';
 import 'package:app/core/utils/state.dart';
 import 'package:app/core/widgets/toast.dart';
+import 'package:app/core/widgets/window_route.dart';
 import 'package:app/features/portfolio/presentation/widgets/buttons.dart';
 import 'package:app/features/portfolio/presentation/widgets/look.dart';
 import 'package:app/features/portfolio/presentation/widgets/notices.dart';
@@ -10,14 +11,11 @@ import 'package:app/l10n/app_localizations.dart';
 
 /// Opens a window over the whole app. A tap beside it does not close it.
 Future<T?> _open<T>(BuildContext context, Widget child, {double rise = 0}) =>
-    showGeneralDialog<T>(
-      context: context,
-      barrierColor: PortfolioColor.shade,
-      transitionDuration: MediaQuery.disableAnimationsOf(context)
-          ? Duration.zero
-          : Durations.medium1,
-      pageBuilder: (context, _, _) => child,
-      transitionBuilder: (context, shown, _, child) => FadeTransition(
+    openWindow<T>(
+      context,
+      child,
+      shade: PortfolioColor.shade,
+      moving: (context, shown, _, child) => FadeTransition(
         opacity: shown,
         child: AnimatedBuilder(
           animation: shown,
@@ -143,6 +141,8 @@ class _AskWindowState extends State<_AskWindow> {
   bool _failed = false;
 
   Future<void> _go() async {
+    // A second tap can come before the button is drawn grey.
+    if (_busy) return;
     setState(() {
       _busy = true;
       _failed = false;
@@ -150,7 +150,7 @@ class _AskWindowState extends State<_AskWindow> {
     final done = await widget.onYes();
     if (!mounted) return;
     if (done || widget.failed == null) {
-      Navigator.pop(context, done);
+      closeWindow(context, done);
     } else {
       setState(() {
         _busy = false;
@@ -207,7 +207,7 @@ class _AskWindowState extends State<_AskWindow> {
                     const SizedBox(height: AppSpace.s),
                     LinkButton(
                       words.goBack,
-                      onTap: _busy ? null : () => Navigator.pop(context),
+                      onTap: _busy ? null : () => closeWindow(context),
                     ),
                   ],
                 ),

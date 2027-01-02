@@ -7,6 +7,7 @@ import 'package:app/core/widgets/app_card.dart';
 import 'package:app/core/widgets/card_band.dart';
 import 'package:app/core/widgets/jump_to.dart';
 import 'package:app/core/widgets/toast.dart';
+import 'package:app/core/widgets/window_route.dart';
 import 'package:app/features/portfolio/data/repositories/portfolio_store.dart';
 import 'package:app/features/portfolio/domain/entities/payment.dart';
 import 'package:app/features/portfolio/domain/repositories/portfolio_repository.dart';
@@ -230,7 +231,7 @@ class _PaymentFormState extends ReadingState<PaymentForm> {
     ref.read(paymentDraftsProvider.notifier).drop(_place);
     reloadPortfolio(ref);
     ref.read(toastProvider.notifier).show(told);
-    Navigator.pop(context);
+    closeWindow(context);
   }
 
   @override
@@ -289,7 +290,7 @@ class _PaymentFormState extends ReadingState<PaymentForm> {
           _nothingInBank(),
         ],
         const SizedBox(height: AppSpace.s),
-        LinkButton(_words.cancel, onTap: () => Navigator.pop(context)),
+        LinkButton(_words.cancel, onTap: () => closeWindow(context)),
       ],
     );
   }

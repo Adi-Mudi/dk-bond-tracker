@@ -4,6 +4,7 @@ import 'package:app/features/portfolio/domain/entities/held_bond.dart';
 import 'package:app/features/portfolio/domain/entities/bond_page.dart';
 import 'package:app/features/portfolio/domain/entities/payment.dart';
 import 'package:app/features/portfolio/presentation/widgets/choice_box.dart';
+import 'package:app/features/portfolio/presentation/widgets/payment_sheet.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -217,13 +218,62 @@ void main() {
     expect(find.text('Saving…'), findsOneWidget);
     await tester.tap(find.text('Saving…'));
     await tester.binding.handlePopRoute();
+    // Longer than a window needs to close.
     await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
     expect(find.text('Saving…'), findsOneWidget);
     store.wait!.complete();
     await tester.pumpAndSettle();
     expect(store.sent, hasLength(1));
     await tester.pump(const Duration(seconds: 4));
   });
+
+  testWidgets(
+    'FEAT098 TC78 two taps before the next picture close only the sheet',
+    (tester) async {
+      await december(tester);
+      await tapOn(tester, find.text('After TDS ₹\u00a0720'));
+      await tapOn(tester, find.text('On time'));
+      await tester.ensureVisible(find.text('Save payment'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Save payment'));
+      await tester.tap(find.text('Save payment'));
+      await tester.pumpAndSettle();
+      expect(find.text('Save ₹\u00a0720 for Dec 2026?'), findsOneWidget);
+      final answer = store.wait = Completer<void>();
+      await tester.tap(find.text('Save payment').last);
+      await tester.tap(find.text('Save payment').last);
+      store.wait = null;
+      answer.complete();
+      await tester.pumpAndSettle();
+      expect(store.sent, hasLength(1));
+      expect(find.byType(PaymentSheet), findsNothing);
+      expect(find.text('Payout Details'), findsOneWidget);
+      await tester.pump(const Duration(seconds: 4));
+    },
+  );
+
+  for (final wait in [0, 50, 150, 250]) {
+    testWidgets(
+      'FEAT098 TC79 a second tap on Cancel after $wait ms does nothing',
+      (tester) async {
+        await december(tester);
+        await tester.ensureVisible(find.text('Cancel'));
+        await tester.pumpAndSettle();
+        final place = tester.getCenter(find.text('Cancel'));
+        await tester.tapAt(place);
+        if (wait > 0) {
+          await tester.pump();
+          await tester.pump(Duration(milliseconds: wait));
+        }
+        await tester.tapAt(place);
+        await tester.pumpAndSettle();
+        expect(find.byType(PaymentSheet), findsNothing);
+        expect(find.text('Payout Details'), findsOneWidget);
+        expect(find.text('Edit Payment · Dec 2026'), findsNothing);
+      },
+    );
+  }
 
   testWidgets('FEAT098 TC18 FEAT112 typed values stay after Cancel', (
     tester,

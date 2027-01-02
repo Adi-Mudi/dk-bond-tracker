@@ -304,12 +304,13 @@ class GoalLink extends StatelessWidget {
   const GoalLink(this.text, {required this.onTap, super.key});
 
   final String text;
-  final VoidCallback onTap;
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) => TextButton(
     style: TextButton.styleFrom(
       foregroundColor: AppColor.accent,
+      disabledForegroundColor: AppColor.slate,
       minimumSize: const Size.square(AppSize.touch),
       textStyle: AppText.button,
       shape: RoundedRectangleBorder(

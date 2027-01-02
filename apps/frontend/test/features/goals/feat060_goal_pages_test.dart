@@ -2,12 +2,14 @@ import 'dart:async';
 
 import 'package:app/core/router/app_router.dart';
 import 'package:app/core/widgets/app_frame.dart';
+import 'package:app/core/widgets/copy_tag.dart';
 import 'package:app/features/goals/domain/entities/goal.dart';
 import 'package:app/features/goals/domain/entities/goal_detail.dart';
 import 'package:app/features/goals/presentation/pages/goals_page.dart';
 import 'package:app/features/goals/presentation/state/goals_place.dart';
 import 'package:app/features/goals/presentation/widgets/goal_list.dart';
 import 'package:app/features/goals/presentation/widgets/goal_loading.dart';
+import 'package:app/features/goals/presentation/widgets/linked_bonds.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -106,20 +108,40 @@ void main() {
       expect(find.text('GOALS (3)'), findsOne);
     });
 
-    testWidgets(
-      'FEAT060 TC28 a failure has Try again, and no Dismiss without values',
-      (tester) async {
-        await openGoals(tester, FakeGoals()..failReads = 1);
-        expect(find.text('Could not load your goals'), findsNothing);
-        expect(
-          find.textContaining('Could not load your goals', findRichText: true),
-          findsOne,
-        );
-        expect(find.text('Dismiss'), findsNothing);
-        await tapOn(tester, find.text('Try again'));
-        expect(find.byType(GoalCard), findsExactly(3));
-      },
-    );
+    testWidgets('FEAT060 TC28 a failure has Try again and Dismiss', (
+      tester,
+    ) async {
+      await openGoals(tester, FakeGoals()..failReads = 1);
+      expect(find.text('Could not load your goals'), findsNothing);
+      expect(
+        find.textContaining('Could not load your goals', findRichText: true),
+        findsOne,
+      );
+      expect(find.text('Dismiss'), findsOne);
+      await tapOn(tester, find.text('Try again'));
+      expect(find.byType(GoalCard), findsExactly(3));
+    });
+
+    testWidgets('FEAT060 TC60 after Dismiss without values Try again stays', (
+      tester,
+    ) async {
+      final store = FakeGoals()..failReads = 2;
+      await openGoals(tester, store);
+      await tapOn(tester, find.text('Dismiss'));
+      expect(
+        find.textContaining('Could not load your goals', findRichText: true),
+        findsNothing,
+      );
+      expect(find.text('GOALS'), findsOne);
+      await tapOn(tester, find.text('Try again'));
+      expect(
+        find.textContaining('Could not load your goals', findRichText: true),
+        findsOne,
+      );
+      await tapOn(tester, find.text('Dismiss'));
+      await tapOn(tester, find.text('Try again'));
+      expect(find.byType(GoalCard), findsExactly(3));
+    });
 
     testWidgets(
       'FEAT060 TC29 after a failed second read Dismiss brings the values back',
@@ -327,6 +349,66 @@ void main() {
       await tester.pumpAndSettle(const Duration(seconds: 4));
     });
 
+    testWidgets(
+      'FEAT060 TC61 two taps before the next picture store one goal',
+      (tester) async {
+        final store = FakeGoals();
+        await openGoals(tester, store);
+        await newForm(tester);
+        await fill(tester);
+        await tester.ensureVisible(find.text('Save goal'));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Save goal'));
+        await tester.tap(find.text('Save goal'));
+        await tester.pumpAndSettle();
+        expect(store.writes, hasLength(1));
+        await tester.pumpAndSettle(const Duration(seconds: 4));
+      },
+    );
+
+    testWidgets('FEAT060 TC59 while it saves the form is locked', (
+      tester,
+    ) async {
+      final store = FakeGoals();
+      await openGoals(tester, store);
+      await openGoal(tester, child);
+      await menu(tester, 'Edit goal');
+      await tester.enterText(typing('Goal name'), 'School');
+      await tester.pumpAndSettle();
+      final ready = store.wait = Completer<void>();
+      await tester.ensureVisible(find.text('Save changes'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Save changes'));
+      await tester.pump();
+      expect(find.text('Saving…'), findsOne);
+      await tester.tap(find.text('Cancel'), warnIfMissed: false);
+      await tester.pump();
+      await tester.binding.handlePopRoute();
+      await tester.pump();
+      await tester.tap(find.byTooltip('Back'), warnIfMissed: false);
+      await tester.pump();
+      expect(find.text('Saving…'), findsOne, reason: 'the form stays');
+      for (final name in ['Goal name', 'Amount monthly']) {
+        await tester.ensureVisible(typing(name));
+        await tester.pump();
+        await tester.tap(typing(name), warnIfMissed: false);
+        await tester.pump();
+        expect(tester.testTextInput.isVisible, isFalse, reason: name);
+      }
+      await tester.ensureVisible(box('Start date, month'));
+      await tester.pump();
+      await tester.tap(box('Start date, month'), warnIfMissed: false);
+      await tester.pump(const Duration(seconds: 1));
+      expect(find.byType(ListView), findsNothing, reason: 'no list of months');
+      store.wait = null;
+      ready.complete();
+      await tester.pumpAndSettle();
+      expect(find.text('Goal changed'), findsOne);
+      expect(find.text('School'), findsOne);
+      expect(find.text('Month by month'), findsOne);
+      await tester.pumpAndSettle(const Duration(seconds: 4));
+    });
+
     testWidgets('FEAT060 TC16 the same name with the same months is refused', (
       tester,
     ) async {
@@ -526,7 +608,7 @@ void main() {
       },
     );
 
-    testWidgets('FEAT070 TC14 a linked bond opens, and its name is copied', (
+    testWidgets('FEAT070 TC14 TC41 a linked bond opens, its name is copied', (
       tester,
     ) async {
       String? copied;
@@ -541,6 +623,14 @@ void main() {
       );
       final asked = await openGoals(tester, FakeGoals(), height: 1500);
       await openGoal(tester, child);
+      expect(
+        find.descendant(
+          of: find.byType(LinkedBonds),
+          matching: find.byType(CopyTag),
+        ),
+        findsExactly(2),
+        reason: 'the one shared part (PF-A7)',
+      );
       await tapOn(tester, find.byTooltip('Copy company name and ISIN'));
       expect(copied, 'Example Housing Limited INE000S07086');
       expect(asked.bonds, isEmpty);
@@ -584,6 +674,11 @@ void main() {
         findsOne,
       );
       expect(find.byIcon(Icons.more_vert), findsNothing);
+      await tapOn(tester, find.text('Dismiss'));
+      expect(
+        find.textContaining('Could not load this goal', findRichText: true),
+        findsNothing,
+      );
       await tapOn(tester, find.text('Try again'));
       expect(find.text('Month by month'), findsOne);
     });
@@ -622,6 +717,28 @@ void main() {
       expect(store.writes.map((one) => one.$1), ['archive']);
       await tester.pumpAndSettle(const Duration(seconds: 4));
     });
+
+    for (final wait in [0, 50, 150]) {
+      testWidgets(
+        'FEAT070 TC40 a second tap on Close after $wait ms does nothing',
+        (tester) async {
+          final asked = await openGoals(tester, FakeGoals());
+          await openGoal(tester, child);
+          await tester.tap(find.byIcon(Icons.more_vert));
+          await tester.pumpAndSettle();
+          final place = tester.getCenter(find.text('Close'));
+          await tester.tapAt(place);
+          if (wait > 0) {
+            await tester.pump();
+            await tester.pump(Duration(milliseconds: wait));
+          }
+          await tester.tapAt(place);
+          await tester.pumpAndSettle();
+          expect(find.text('Month by month'), findsOne);
+          expect(asked.bonds, isEmpty);
+        },
+      );
+    }
 
     testWidgets('FEAT070 TC17 after 10 seconds the goal stays archived', (
       tester,

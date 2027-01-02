@@ -91,4 +91,63 @@ void main() {
     await tester.pump(const Duration(milliseconds: 3100));
     expect(find.text('Goal is back'), findsNothing);
   });
+
+  testWidgets(
+    'FEAT070 TC42 another line shows, then Undo comes back for its rest',
+    (tester) async {
+      var undone = 0;
+      final lines = (await open(tester))
+        ..show('Goal archived', undo: () => undone++);
+      await tester.pump(const Duration(seconds: 4));
+      lines.show('ISIN copied');
+      await tester.pump(const Duration(seconds: 1));
+      lines.show('Company copied');
+      await tester.pump(const Duration(milliseconds: 2900));
+      expect(find.text('Company copied'), findsOne);
+      expect(find.text('Undo'), findsNothing);
+      await tester.pump(const Duration(milliseconds: 200));
+      expect(find.text('Goal archived'), findsOne);
+      await tester.pump(const Duration(milliseconds: 5700));
+      expect(find.text('Undo'), findsOne);
+      await tester.pump(const Duration(milliseconds: 500));
+      expect(find.text('Undo'), findsNothing);
+      await tester.pump(const Duration(seconds: 20));
+      expect(find.text('Goal archived'), findsNothing);
+      expect(undone, 0);
+    },
+  );
+
+  testWidgets('FEAT070 TC42 Undo works when it is back, and only once', (
+    tester,
+  ) async {
+    var undone = 0;
+    final lines = (await open(tester))
+      ..show('Goal archived', undo: () => undone++);
+    await tester.pump(const Duration(seconds: 1));
+    lines.show('ISIN copied');
+    await tester.pump(const Duration(milliseconds: 3100));
+    await tester.tap(find.text('Undo'));
+    lines.show('Goal is back');
+    await tester.pump(const Duration(milliseconds: 3100));
+    expect(undone, 1);
+    expect(find.byType(ToastBox), findsNothing);
+  });
+
+  testWidgets('FEAT070 TC43 of two lines with Undo the newest counts', (
+    tester,
+  ) async {
+    final undone = <String>[];
+    final lines = (await open(tester))
+      ..show('First archived', undo: () => undone.add('first'));
+    await tester.pump(const Duration(seconds: 2));
+    lines.show('Second archived', undo: () => undone.add('second'));
+    await tester.pump(const Duration(seconds: 1));
+    lines.show('ISIN copied');
+    await tester.pump(const Duration(milliseconds: 3100));
+    expect(find.text('Second archived'), findsOne);
+    await tester.tap(find.text('Undo'));
+    await tester.pump(const Duration(seconds: 20));
+    expect(undone, ['second']);
+    expect(find.byType(ToastBox), findsNothing);
+  });
 }

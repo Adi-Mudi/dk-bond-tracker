@@ -2,6 +2,8 @@
 // the Portfolio, and the Watchlist without the bond (FEAT-033 AC-1, 3, 6, 7).
 // The engine of Portfolio and Goals answers as the contract says; the
 // Watchlist is a stand-in, and real_move_test.dart asks the real engine.
+import 'dart:async';
+
 import 'package:app/core/network/api_client.dart';
 import 'package:app/core/router/amounts_shown.dart';
 import 'package:app/core/utils/state.dart';
@@ -235,6 +237,27 @@ void main() {
     expect(find.text('10 Jan 2026'), findsOne);
     await tab(tester, 'Goals');
     expect(find.text('Your move is waiting'), findsNothing);
+  });
+
+  testWidgets('FEAT033 TC103 the question never opens over another tab', (
+    tester,
+  ) async {
+    await openApp(tester, both);
+    await openForm(tester, finance);
+    await fill(tester, on: late);
+    final answer = Completer<void>();
+    both.hold = () => answer.future;
+    await tapMove(tester);
+    await tab(tester, 'Goals');
+    answer.complete();
+    await tester.pumpAndSettle();
+    expect(find.text('Go back'), findsNothing);
+    expect(open(tester), 3);
+    both.hold = null;
+    await tab(tester, 'Watchlist');
+    await openForm(tester, finance);
+    await tapMove(tester);
+    expect(find.text('Go back'), findsOne);
   });
 
   testWidgets('FEAT033 AC6 TC61 an entry that was moved meanwhile', (

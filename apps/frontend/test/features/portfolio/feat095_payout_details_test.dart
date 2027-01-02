@@ -135,4 +135,23 @@ void main() {
     await tapOn(tester, find.text('Try again'));
     expect(find.text('Cashflow Matrix'), findsOneWidget);
   });
+
+  testWidgets('FEAT095 TC26 no number in the tab while the table is missing', (
+    tester,
+  ) async {
+    await openPortfolio(tester, store);
+    expect(find.text('Holdings 5'), findsOneWidget);
+    store.wait = Completer();
+    await tester.tap(find.text('Payout Details'));
+    await tester.pump();
+    expect(find.text('Holdings'), findsOneWidget);
+    store.broken = true;
+    store.wait!.complete();
+    await tester.pumpAndSettle();
+    expect(find.text('Could not load your portfolio'), findsOneWidget);
+    expect(find.text('Holdings'), findsOneWidget);
+    store.broken = false;
+    await tapOn(tester, find.text('Try again'));
+    expect(find.text('Holdings 5'), findsOneWidget);
+  });
 }

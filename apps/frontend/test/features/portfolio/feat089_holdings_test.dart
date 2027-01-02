@@ -200,6 +200,27 @@ void main() {
     },
   );
 
+  testWidgets('FEAT088 TC95 after Dismiss every page keeps Try again', (
+    tester,
+  ) async {
+    store.broken = true;
+    await openPortfolio(tester, store);
+    await tapOn(tester, find.text('Dismiss'));
+    expect(find.text('Try again'), findsOneWidget);
+    await openPayouts(tester);
+    await tapOn(tester, find.text('Dismiss'));
+    store.broken = false;
+    await tapOn(tester, find.text('Try again'));
+    expect(find.text('Cashflow Matrix'), findsOneWidget);
+    await tapOn(tester, find.textContaining('Holdings'));
+    store.broken = true;
+    await openBond(tester, 'Example Housing Limited');
+    await tapOn(tester, find.text('Dismiss'));
+    store.broken = false;
+    await tapOn(tester, find.text('Try again'));
+    expect(find.text('RETURNS OVERVIEW'), findsOneWidget);
+  });
+
   testWidgets(
     'FEAT088 TC47 FEAT087 a failed Sync is told on top, the bonds stay',
     (tester) async {

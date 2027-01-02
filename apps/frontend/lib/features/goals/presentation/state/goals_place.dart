@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 
 import 'package:app/core/router/app_router.dart';
 import 'package:app/core/utils/state.dart';
+import 'package:app/features/goals/presentation/state/goal_form.dart';
 import 'package:app/features/goals/presentation/state/goals_reading.dart';
 
 enum GoalsView { list, form, goal }
@@ -59,8 +60,12 @@ class GoalsPlaceController extends Store<GoalsPlace> {
     leave: state.leave,
   );
 
-  /// One step back; false when only the first page is left.
+  /// One step back; false when only the first page is left. A form that is
+  /// being saved stays until the answer is there.
   bool back() {
+    if (state.view == GoalsView.form && ref.read(goalFormProvider).busy) {
+      return true;
+    }
     switch (state) {
       case GoalsPlace(view: GoalsView.list):
         return false;

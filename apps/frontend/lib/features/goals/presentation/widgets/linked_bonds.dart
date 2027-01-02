@@ -1,13 +1,10 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 
 import 'package:app/core/theme/app_theme.dart';
 import 'package:app/core/utils/state.dart';
 import 'package:app/core/widgets/app_card.dart';
-import 'package:app/core/widgets/company_name.dart';
-import 'package:app/core/widgets/isin_tag.dart';
+import 'package:app/core/widgets/copy_tag.dart';
 import 'package:app/core/widgets/large_letters.dart';
-import 'package:app/core/widgets/toast.dart';
 import 'package:app/features/goals/domain/entities/goal_detail.dart';
 import 'package:app/features/goals/presentation/widgets/goal_parts.dart';
 import 'package:app/features/goals/presentation/widgets/goal_table.dart';
@@ -69,46 +66,18 @@ class _Bond extends ReadingWidget {
   final bool hidden;
   final VoidCallback onOpen;
 
-  Future<void> _copy(StateReader ref, AppLocalizations words) async {
-    final toast = ref.read(toastProvider.notifier);
-    try {
-      await Clipboard.setData(
-        ClipboardData(text: '${bond.company} ${bond.isin}'),
-      );
-      toast.show(words.goalBondCopied);
-    } on PlatformException {
-      toast.show(words.goalNotCopied);
-    }
-  }
-
   @override
   Widget build(BuildContext context, StateReader ref) {
     final words = AppLocalizations.of(context);
     final facts = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
+      spacing: 18,
       children: [
-        Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Flexible(child: CompanyName(bond.company, style: AppText.pill)),
-            IconButton(
-              tooltip: words.goalCopyBond,
-              onPressed: () => _copy(ref, words).ignore(),
-              iconSize: AppSize.icon,
-              color: AppColor.accent,
-              padding: EdgeInsets.zero,
-              constraints: const BoxConstraints.tightFor(
-                width: AppSize.touch,
-                height: AppSize.touch,
-              ),
-              icon: const Icon(Icons.copy_outlined),
-            ),
-          ],
-        ),
+        CopyTag.company(bond.company, bond.isin, size: NameSize.sheet),
         Wrap(
           crossAxisAlignment: WrapCrossAlignment.center,
           children: [
-            IsinRow(bond.isin),
+            CopyTag.isin(bond.isin),
             if (bond.coupon case final coupon?)
               Text(
                 words.percentValue(coupon.toStringAsFixed(2)),
@@ -158,34 +127,37 @@ class _Bond extends ReadingWidget {
         child: InkWell(
           onTap: onOpen,
           excludeFromSemantics: true,
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(12, 5, 11, 5),
-            child: stacked
-                ? Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      facts,
-                      Padding(
-                        padding: const EdgeInsets.only(bottom: 9),
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.end,
-                          spacing: AppSpace.s,
-                          children: [
-                            Flexible(child: interest),
-                            sign,
-                          ],
+          // Each copy sign keeps its whole touch area inside the card.
+          child: OverhangHost(
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(12, 14, 11, 14),
+              child: stacked
+                  ? Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        facts,
+                        Padding(
+                          padding: const EdgeInsets.only(top: 9),
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.end,
+                            spacing: AppSpace.s,
+                            children: [
+                              Flexible(child: interest),
+                              sign,
+                            ],
+                          ),
                         ),
-                      ),
-                    ],
-                  )
-                : Row(
-                    spacing: AppSpace.s,
-                    children: [
-                      Expanded(child: facts),
-                      SizedBox(width: 72, child: interest),
-                      sign,
-                    ],
-                  ),
+                      ],
+                    )
+                  : Row(
+                      spacing: AppSpace.s,
+                      children: [
+                        Expanded(child: facts),
+                        SizedBox(width: 72, child: interest),
+                        sign,
+                      ],
+                    ),
+            ),
           ),
         ),
       ),

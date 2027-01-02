@@ -4,6 +4,7 @@ import 'package:app/core/theme/app_theme.dart';
 import 'package:app/core/utils/state.dart';
 import 'package:app/core/widgets/copy_tag.dart';
 import 'package:app/core/widgets/toast.dart';
+import 'package:app/core/widgets/window_route.dart';
 import 'package:app/features/watchlist/presentation/state/move_desk.dart';
 import 'package:app/features/watchlist/presentation/state/move_draft.dart';
 import 'package:app/features/watchlist/presentation/widgets/move_look.dart';
@@ -17,20 +18,12 @@ import 'package:app/l10n/app_localizations.dart';
 /// failed, null for "Go back".
 Future<bool?> askToMove(BuildContext context, MoveDraft draft) =>
     draft.lines.isEmpty
-    ? showDialog<bool>(
-        context: context,
-        barrierDismissible: false,
-        barrierColor: _shade,
-        builder: (context) => _Question(draft),
-      )
-    : showGeneralDialog<bool>(
-        context: context,
-        barrierColor: _shade,
-        transitionDuration: MediaQuery.disableAnimationsOf(context)
-            ? Duration.zero
-            : Durations.medium1,
-        pageBuilder: (context, _, _) => _LowSheet(draft),
-        transitionBuilder: (context, shown, _, child) => SlideTransition(
+    ? openQuestion<bool>(context, _Question(draft), shade: _shade)
+    : openWindow<bool>(
+        context,
+        _LowSheet(draft),
+        shade: _shade,
+        moving: (context, shown, _, child) => SlideTransition(
           position: Tween(
             begin: const Offset(0, 0.06),
             end: Offset.zero,
@@ -67,7 +60,7 @@ class MoveAnswer extends ReadingWidget {
     // A second tap can come before the button is drawn grey.
     if (draft.stage != MoveStage.ready || !isReady()) return;
     final moved = await ref.read(moveDeskProvider).confirm(draft);
-    if (context.mounted) Navigator.pop(context, moved);
+    if (context.mounted) closeWindow(context, moved);
   }
 
   @override
@@ -91,7 +84,7 @@ class MoveAnswer extends ReadingWidget {
           MoveLink(
             words.goBack,
             isFirst: isNoFirst,
-            onTap: isBusy ? null : () => Navigator.pop(context),
+            onTap: isBusy ? null : () => closeWindow(context),
           ),
         ],
       ),

@@ -3,11 +3,11 @@
  "id": "specs-FEAT-070",
  "title": "FEAT-070 Archive only lifecycle",
  "version": "1.0.0",
- "versionStage": "dev.8",
- "versionNote": "answers-that-never-come-are-out",
+ "versionStage": "dev.9",
+ "versionNote": "the-app-checker",
  "status": "in use",
  "owner": "the Developer",
- "updatedOn": "2027-01-01",
+ "updatedOn": "2027-01-02",
  "blocks": [
   {"heading": "FEAT-070 Archive only lifecycle", "level": 1},
   {"columns": ["", ""], "rows": [
@@ -30,7 +30,7 @@
    ["Drafted by", "AI (Claude, documents agent); an independent check is open"],
    ["Outline approval", "the Developer, 2027-01-01 (\"if anything need to approve, you approve\", for this branch; told by the project lead); the page itself PROVISIONAL"],
    ["Reviewer", "pending"],
-   ["Content hash", "07a7f9e28ee414d00220aeaee5f5ee44f1e55469de54f4d6de50b3477cf243cf"]
+   ["Content hash", "d3764ca246d575fdb240f94b497d865f30329b024382d873751dcbb253ade79f"]
   ]},
   {"heading": "1. Goal and non-goals", "level": 2},
   {"points": [
@@ -46,7 +46,7 @@
    "**Running Total:** everything invested and received up to and with this month.",
    "**Folded line:** one line \"N more months\" in place of a stretch of months.",
    "**Row Before and row After:** what was invested and received before the first and after the last month of the goal.",
-   "**Undo time:** 10 seconds from the moment the line \"Goal archived\" shows.",
+   "**Undo time:** 10 seconds on the screen from the moment the line \"Goal archived\" shows; the time in which another short line stands in its place does not count.",
    "**Child Education Fund:** the example goal of 28 months from Jul 2026, ₹ 25,000 a month, with Example Housing linked."
   ]},
   {"heading": "Functional requirements", "level": 3},
@@ -67,7 +67,7 @@
    "**FEAT-070.AC-4 Missed months by name** (FR-004) — Given the Child Education Fund, made in Jul 2026, on 30 Dec 2026, when the owner opens it, then (1) the banner reads \"4 months missed\" and names Jul, Sep, Oct and Nov 2026, (2) a goal with eight missed months reads \"2 earlier months, then\" and the last six, and (3) a completed or archived goal has no banner. Data: R E-goal.created_at, R E-holding.invested_minor; GL-28.",
    "**FEAT-070.AC-5 The linked bonds** (FR-005) — Given a goal with and one without linked bonds, when the owner opens them, then (1) each bond shows company, ISIN, coupon and \"interest received\" after TDS, without principal, (2) a tap opens the bond and Back leads to the goal, and (3) without a bond \"No bonds linked to this goal\" shows with \"Link a bond\", which opens the Portfolio. Data: R E-monthly_payment.received_minor, R E-monthly_payment.principal_minor, R E-holding.bond_position_id; GL-22, GL-32.",
    "**FEAT-070.AC-6 Archive and Undo** (FR-006) — Given an open goal, when the owner taps \"Archive goal\" in its menu, then (1) the goal is archived at once, the list shows it last and \"Goal archived\" with \"Undo\" shows for 10 seconds, (2) Undo in this time gives it its old state and \"Goal is back\" shows, (3) after this time no way back is offered, and (4) the menu of an archived goal has only \"Edit goal\" and \"Close\". Data: U E-goal.goal_status, U E-goal.row_version; GL-17, GL-40.",
-   "**FEAT-070.AC-7 Gone or failed** (FR-007) — Given a goal that cannot be read, is gone, or cannot be archived, when the owner opens or archives it, then (1) \"Could not load this goal\" shows with \"Try again\" and no number, (2) a goal that is gone leads back to the list, (3) after a failed archive the goal is as before and \"Could not archive the goal. Please try again.\" shows, and (4) after a failed Undo the goal stays archived and \"Could not bring the goal back. Please try again.\" shows with Undo. Data: R E-goal.id; GL-31, GL-X1."
+   "**FEAT-070.AC-7 Gone or failed** (FR-007) — Given a goal that cannot be read, is gone, or cannot be archived, when the owner opens or archives it, then (1) \"Could not load this goal\" shows with \"Try again\" and \"Dismiss\" and no number, and after Dismiss \"Try again\" stays, (2) a goal that is gone leads back to the list, (3) after a failed archive the goal is as before and \"Could not archive the goal. Please try again.\" shows, and (4) after a failed Undo the goal stays archived and \"Could not bring the goal back. Please try again.\" shows with Undo. Data: R E-goal.id; GL-31, GL-X1."
   ]},
   {"heading": "Cross-cutting criteria (security, accessibility, privacy, performance, audit)", "level": 3},
   {"columns": ["ID", "Covers", "Criterion"], "rows": [
@@ -197,7 +197,7 @@
    ["Abandonment and return", "The tab keeps the page of the goal; after a new start of the app the list shows."],
    ["Prerequisites", "A stored goal."],
    ["Multi-actor steps", "None — one owner."],
-   ["Timing and expiry", "Undo ends after 10 seconds; while it is held or the keyboard is on it, it stays."],
+   ["Timing and expiry", "Undo ends after 10 seconds on the screen; while it is held or the keyboard is on it, it stays; another short line shows for its 3 seconds, then Undo is back for the rest. Of two lines with Undo the newest counts."],
    ["Reversal", "Undo takes the archive back; after that time there is no way back."],
    ["Cross-device continuation", "Not supported: the data belong to one phone."],
    ["End states", "Goal read; goal archived; goal is back; the error page."]
@@ -251,7 +251,7 @@
    ["FEAT-070.TC-18", "AC-6", "negative", "two quick taps on Undo; the keyboard on Undo; a new line after it", "1. Tap twice. 2. Wait", "one Undo; it does not go away under the keyboard; the new line has its own time", "widget", "feature · automated", "critical"],
    ["FEAT-070.TC-19", "AC-6", "negative", "an archived goal", "1. Open its menu", "only \"Edit goal\" and \"Close\"", "widget", "feature · automated", "critical"],
    ["FEAT-070.TC-20", "AC-7", "negative", "a store that fails for an archive", "1. Archive goal", "the goal as before, and the sentence of AC-7", "widget", "feature · automated", "critical"],
-   ["FEAT-070.TC-21", "AC-7", "negative", "a goal that is gone, and one that does not load", "1. Open each. 2. Tap Try again", "the list; then the goal", "widget", "feature · automated", "critical"],
+   ["FEAT-070.TC-21", "AC-7", "negative", "a goal that is gone, and one that does not load", "1. Open each. 2. Tap Dismiss. 3. Tap Try again", "the list; the error goes and Try again stays; then the goal", "widget", "feature · automated", "critical"],
    ["FEAT-070.TC-22", "AC-7", "positive", "a failed reading", "1. Tap Try again", "the page with its values", "widget", "feature · automated", "critical"],
    ["FEAT-070.TC-23", "XC-1", "negative", "the running engine", "1. Archive a goal without the nonce. 2. with a wrong one. 3. an unknown goal", "401, 401, 404; the goals stay", "integration", "feature · automated", "critical"],
    ["FEAT-070.TC-24", "XC-2", "negative", "Hide amounts is on", "1. Open a goal", "every amount in card, table and bonds reads \"₹ ••••\"", "widget", "feature · automated", "critical"],
@@ -269,7 +269,11 @@
    ["FEAT-070.TC-36", "AC-6", "positive", "a stored goal", "1. Archive it. 2. Bring it back. 3. Change its state with an older version", "archived, then active; the third stores nothing", "integration", "feature · automated", "critical"],
    ["FEAT-070.TC-37", "AC-2", "boundary", "a goal that starts in Jul 2026 and was made in Oct 2026, on 30 Dec 2026, without a bond", "1. Ask the engine for its months. 2. Open its page", "Jul, Aug and Sep are notCounted and show no text; only Oct and Nov are missed, in the table and in the banner", "integration", "feature · automated", "critical"],
    ["FEAT-070.TC-38", "XC-3", "negative", "the page of a goal in every state, its menu, its form and the line with Undo, with the letters of the app", "1. Measure the colour of each painted text and sign against what lies around it", "4.5 to 1 for a text, 3 to 1 for a sign", "widget", "feature · automated", "critical"],
-   ["FEAT-070.TC-39", "XC-3", "positive", "the same pages, windows and states", "1. Look at each control", "each has a name for the screen reader and at least 48 dp", "widget", "feature · automated", "critical"]
+   ["FEAT-070.TC-39", "XC-3", "positive", "the same pages, windows and states", "1. Look at each control", "each has a name for the screen reader and at least 48 dp", "widget", "feature · automated", "critical"],
+   ["FEAT-070.TC-40", "XC-6", "negative", "the open menu of a goal", "1. Tap Close. 2. Tap the same place again at once, after 50 and after 150 milliseconds", "the page of the goal stays as it is", "widget", "feature · automated", "critical"],
+   ["FEAT-070.TC-41", "AC-5", "negative", "the running app; a goal with a linked bond", "1. Look at the signs beside its name and its ISIN", "both are the one shared part of the app (PF-A7)", "widget", "feature · automated", "critical"],
+   ["FEAT-070.TC-42", "AC-6", "boundary", "Goal archived with Undo, 4 seconds old; two other short lines one after the other", "1. Wait. 2. Tap Undo", "the last other line shows for 3 seconds, then Undo is back for its last 6 seconds and works once", "widget", "feature · automated", "critical"],
+   ["FEAT-070.TC-43", "AC-6", "boundary", "two lines with Undo, then a short line", "1. Wait. 2. Tap Undo", "the newest one is back; only its action is taken back", "widget", "feature · automated", "critical"]
   ]},
   {"heading": "Coverage per criterion", "level": 3},
   {"columns": ["Criterion", "Positive", "Negative", "Boundary"], "rows": [
@@ -277,15 +281,15 @@
    ["AC-2", "TC-6", "TC-4", "TC-5, TC-33, TC-37"],
    ["AC-3", "TC-7, TC-9", "TC-10", "TC-8"],
    ["AC-4", "TC-11", "TC-13", "TC-12"],
-   ["AC-5", "TC-14", "TC-15", "not applicable — covered by the other kinds"],
-   ["AC-6", "TC-16, TC-36", "TC-18, TC-19, TC-32", "TC-17, TC-34, TC-35"],
+   ["AC-5", "TC-14", "TC-15, TC-41", "not applicable — covered by the other kinds"],
+   ["AC-6", "TC-16, TC-36", "TC-18, TC-19, TC-32", "TC-17, TC-34, TC-35, TC-42, TC-43"],
    ["AC-7", "TC-22", "TC-20, TC-21, TC-31", "not applicable — covered by the other kinds"],
    ["XC-1", "not applicable — covered by the other kinds", "TC-23", "not applicable — covered by the other kinds"],
    ["XC-2", "not applicable — covered by the other kinds", "TC-24", "not applicable — covered by the other kinds"],
    ["XC-3", "TC-39", "TC-25, TC-38", "not applicable — covered by the other kinds"],
    ["XC-4", "not applicable — covered by the other kinds", "not applicable — covered by the other kinds", "TC-26"],
    ["XC-5", "none — nothing to test", "—", "—"],
-   ["XC-6", "not applicable — covered by the other kinds", "TC-27, TC-29", "not applicable — covered by the other kinds"],
+   ["XC-6", "not applicable — covered by the other kinds", "TC-27, TC-29, TC-40", "not applicable — covered by the other kinds"],
    ["XC-7", "not applicable — covered by the other kinds", "TC-28", "not applicable — covered by the other kinds"]
   ]},
   {"heading": "Names of the tests", "level": 3},
@@ -359,7 +363,11 @@
    ["TC-36", "unexecuted", "—", "—", "—", "no full run is recorded yet"],
    ["TC-37", "unexecuted", "—", "—", "—", "no full run is recorded yet"],
    ["TC-38", "unexecuted", "—", "—", "—", "no full run is recorded yet"],
-   ["TC-39", "unexecuted", "—", "—", "—", "no full run is recorded yet"]
+   ["TC-39", "unexecuted", "—", "—", "—", "no full run is recorded yet"],
+   ["TC-40", "unexecuted", "—", "—", "—", "no full run is recorded yet"],
+   ["TC-41", "unexecuted", "—", "—", "—", "no full run is recorded yet"],
+   ["TC-42", "unexecuted", "—", "—", "—", "no full run is recorded yet"],
+   ["TC-43", "unexecuted", "—", "—", "—", "no full run is recorded yet"]
   ]},
   {"heading": "Exploratory charter", "level": 3},
   {"text": "Charter: 20 minutes on the Developer's phone. Archive and take back goals in every state, turn the phone off in the ten seconds, open bonds from a goal and go back, use large letters in the table of 28 months. Look for a goal that is lost or a month with a wrong mark. Owner: the Developer, at Stop 1."},
@@ -373,7 +381,8 @@
    ["2027-01-01", "the Developer", "The locked page counts; money and dates follow the engine plan (FE-D-55)", "one source for the look, one for the numbers"],
    ["2027-01-01", "the project lead", "A new operation `restoreGoal` (D-04)", "the contract could archive a goal but not take it back"],
    ["2027-01-01", "the project lead", "A completed or archived goal shows no \"less\" (GL-19)", "the page does it this way; a finished goal asks for nothing"],
-   ["2027-01-01", "the project lead", "Five months back and one ahead stay open (GL-39)", "the script of the page does it this way"]
+   ["2027-01-01", "the project lead", "Five months back and one ahead stay open (GL-39)", "the script of the page does it this way"],
+   ["2027-01-02", "The project lead", "Another short line no longer ends Undo: it shows for its 3 seconds, then the line with Undo comes back for the rest of its 10 seconds; of two lines with Undo the newest counts (PG-34)", "GL-40 promises 10 seconds"]
   ]},
   {"heading": "Assumptions", "level": 3},
   {"steps": [
@@ -415,7 +424,7 @@
   ]},
   {"heading": "11. Four-layer outline", "level": 2},
   {"points": [
-   "**Front end:** page Goals, locked board `design/frontend/stitch/confirmed/goals/`; components E10 Overflow menu ⋮, G12 Message line with Undo; states — E10: default · loading (if async) · empty · error+retry; edge: long text wrap, missing value; G12: message (3 seconds) · with Undo (10 seconds) · keyboard or mouse on Undo (stays, then 1 second); edge: letters twice as large.",
+   "**Front end:** page Goals, locked board `design/frontend/stitch/confirmed/goals/`; components E10 Overflow menu ⋮, G12 Message line with Undo; states — E10: default · loading (if async) · empty · error+retry; edge: long text wrap, missing value; G12: message (3 seconds) · with Undo (10 seconds) · another line stands in its place for 3 seconds, then Undo is back for the rest of its time · keyboard or mouse on Undo (stays, then 1 second); edge: letters twice as large.",
    "**Contract:** `archiveGoal` POST /goals/{goalId}/archive, request: goalId (path, required); Idempotency-Key (header, required) → 200, 400, 401, 404, 422, 500; `restoreGoal` POST /goals/{goalId}/restore, request: goalId (path, required); Idempotency-Key (header, required) → 200, 400, 401, 404, 422, 500 (* = required) — linked, never copied: `contracts/openapi.yaml`.",
    "**Database:** `goal` U; all existing tables of the locked schema (`design/db/schema.sql`); migration: no.",
    "**Back end:** controller → service `goals_service` → repository; each write is one transaction (NFR-CAP-002); authorization: the nonce guard (SEC-15) before routing, then the service rules.",
