@@ -13,5 +13,5 @@ ALTER TABLE app_settings ADD COLUMN lock_pause_boot_at INTEGER
 
 --changeset db-claude:v008-020-003-app_settings labels:schema splitStatements:false
 --comment: CR-081, ADR-0022, FEAT-157
-ALTER TABLE app_settings ADD COLUMN lock_pause_boot_count INTEGER
-    CONSTRAINT ck_app_settings_lock_pause_boot_count CHECK (lock_pause_boot_count >= 0 AND (lock_pause_boot_count IS NULL) = (lock_pause_ends_at IS NULL));
+ALTER TABLE app_settings ADD COLUMN lock_pause_boot_number INTEGER
+    CONSTRAINT ck_app_settings_lock_pause_boot_number CHECK (lock_pause_boot_number >= 0 AND (lock_pause_boot_number IS NULL) = (lock_pause_ends_at IS NULL));

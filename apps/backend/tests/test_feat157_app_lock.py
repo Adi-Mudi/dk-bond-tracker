@@ -64,7 +64,7 @@ EMPTY = (None, None, None)
 
 
 def stored(engine):
-    (found,) = engine.rows("SELECT lock_pause_ends_at, lock_pause_boot_at, lock_pause_boot_count FROM app_settings")
+    (found,) = engine.rows("SELECT lock_pause_ends_at, lock_pause_boot_at, lock_pause_boot_number FROM app_settings")
     return tuple(found)
 
 
@@ -199,8 +199,8 @@ def test_FEAT157_TC10_a_restart_with_a_clock_set_back_ends_it_too(engine, phone)
         {"lock_pause_ends_at": 1},
         {"lock_pause_boot_at": 1},
         {"lock_pause_boot_at": NOW + DAY * MINUTE},
-        {"lock_pause_boot_count": 0},
-        {"lock_pause_boot_count": 8},
+        {"lock_pause_boot_number": 0},
+        {"lock_pause_boot_number": 8},
     ],
 )
 def test_FEAT157_TC11_a_damaged_pause_is_no_pause(engine, phone, broken):

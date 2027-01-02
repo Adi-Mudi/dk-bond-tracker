@@ -8,7 +8,7 @@ PREFS = (
     "SELECT is_amounts_hidden, is_startup_amounts_hidden, is_biometric_lock_on, lock_timeout, is_payout_alert_on,"
     " is_rating_alert_on, is_sync_alert_on, is_email_alert_on, email_address, notification_retention_days,"
     " is_drive_connected, last_backup_at, snapshot_status, watchlist_auto_delete_days, lock_pause_ends_at,"
-    " lock_pause_boot_at, lock_pause_boot_count, row_version FROM app_settings"
+    " lock_pause_boot_at, lock_pause_boot_number, row_version FROM app_settings"
 )
 
 

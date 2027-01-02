@@ -26,9 +26,9 @@ def keep_lock(conn: sqlite3.Connection, lock: tuple[bool, int | None, int | None
     """`lock` is on or off and the pause: its end, when the phone was started, and how often. False when all was so already."""
     done = conn.execute(
         "UPDATE app_settings SET is_biometric_lock_on = ?1, lock_pause_ends_at = ?2, lock_pause_boot_at = ?3,"
-        " lock_pause_boot_count = ?4"
+        " lock_pause_boot_number = ?4"
         " WHERE is_biometric_lock_on <> ?1 OR lock_pause_ends_at IS NOT ?2 OR lock_pause_boot_at IS NOT ?3"
-        " OR lock_pause_boot_count IS NOT ?4",
+        " OR lock_pause_boot_number IS NOT ?4",
         lock,
     )
     return done.rowcount > 0
