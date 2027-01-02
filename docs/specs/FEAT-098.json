@@ -3,8 +3,8 @@
  "id": "specs-FEAT-098",
  "title": "FEAT-098 Cell tap → Payment Edit",
  "version": "1.0.0",
- "versionStage": "dev.16",
- "versionNote": "the-app-checker",
+ "versionStage": "dev.20",
+ "versionNote": "every-word-of-the-contract",
  "status": "in use",
  "owner": "the Developer",
  "updatedOn": "2027-01-02",
@@ -30,7 +30,7 @@
    ["Drafted by", "AI (Claude, documents agent); an independent check is open"],
    ["Outline approval", "the Developer, 2027-01-01 (\"if anything need to approve, you approve\", for this branch; told by the project lead); the page itself PROVISIONAL"],
    ["Reviewer", "pending"],
-   ["Content hash", "caff46164c7bf97e0dd2b675aa3a5b427ec4f872d2b0968f054b43d9814c7d6d"]
+   ["Content hash", "bde55062658163268cbdf81c73de3e3ef18b87610f25584a960995323614183e"]
   ]},
   {"heading": "1. Goal and non-goals", "level": 2},
   {"points": [
@@ -61,11 +61,12 @@
    ["FEAT-098.FR-007", "When an early exit is saved, the engine shall store it in the tapped month or the next free one, past each payout that is planned until the exit day, and shall plan nothing after the exit day.", "Must", "PF-E9, PF-E14, DBC-37, DBC-38, D-12", "no", "a sold bond asks for nothing more", "Draft", "test", "AC-7"],
    ["FEAT-098.FR-008", "While the first payout is Due, the app shall offer \"Not for me, the seller got it\".", "Should", "PF-E11, DBC-40", "no", "a payout of the seller is no missed payout", "Draft", "test", "AC-8"],
    ["FEAT-098.FR-009", "When a Credit Date stands in its box, the app shall show the scheduled day and the number of days the money came late or early.", "Should", "PF-E6", "no", "the owner sees a late bank at once", "Draft", "test", "AC-6"],
-   ["FEAT-098.FR-010", "When the sheet opens, the app shall offer the expected amount After TDS and Without TDS, and a tap shall fill the box.", "Should", "PF-E2", "no", "one tap in place of five digits", "Draft", "test", "AC-2"]
+   ["FEAT-098.FR-010", "When the sheet opens, the app shall offer the expected amount After TDS and Without TDS, and a tap shall fill the box.", "Should", "PF-E2", "no", "one tap in place of five digits", "Draft", "test", "AC-2"],
+   ["FEAT-098.FR-011", "While a payout is Due and not saved, the app shall say in its sheet that the money can have come early and where to look.", "Should", "PF-E1, FE-D-70", "no", "the owner finds money that came a month early", "Draft", "test", "AC-1"]
   ]},
   {"heading": "Acceptance criteria", "level": 3},
   {"steps": [
-   "**FEAT-098.AC-1 The sheet that fits** (FR-001) — Given a Due, a Scheduled and a Paid payout and a month without one, when the owner taps each, then (1) \"Edit Payment\" opens with \"Cycle 5 · Scheduled Gross ₹ 800 · Expected Net ₹ 720\", (2) \"Expected payout\" opens with \"I already got this payment\" and \"The bond ended early\", (3) the saved payment opens without a box that can be changed, and (4) \"No payout in Dec 2026\" opens with the way to the Due payout. Data: R E-monthly_payment.payout_month, R E-monthly_payment.cycle_number, R E-monthly_payment.received_minor; PF-E1, PF-E12.",
+   "**FEAT-098.AC-1 The sheet that fits** (FR-001, FR-011) — Given a Due, a Scheduled and a Paid payout and a month without one, when the owner taps each, then (1) \"Edit Payment\" opens with \"Cycle 5 · Scheduled Gross ₹ 800 · Expected Net ₹ 720\", (2) \"Expected payout\" opens with \"I already got this payment\" and \"The bond ended early\", (3) the saved payment opens without a box that can be changed, (4) \"No payout in Dec 2026\" opens with the way to the Due payout, and (5) only in the sheet of the Due one a yellow box stands between the line with the cycle and the box PAYMENT, 16 dp from the sides, with `No money this month?` in bold and `It may have come early. Check last month in your bank, and enter that day as Credit Date.`; it is not there for the type Early exit or for Not for me. Data: R E-monthly_payment.payout_month, R E-monthly_payment.cycle_number, R E-monthly_payment.received_minor; PF-E1, PF-E12.",
    "**FEAT-098.AC-2 The amount and its type** (FR-002, FR-010) — Given an expected payout of ₹ 800 before and ₹ 720 after TDS, when the owner types ₹ 723, ₹ 800 and ₹ 500, then (1) the first two read \"Matched from amount\" as Interest after TDS and Gross interest, (2) the third reads \"No match, please choose\", (3) a type chosen by the owner reads \"Your choice\" and stays while they type, and (4) the suggestions read \"After TDS ₹ 720\" and \"Without TDS ₹ 800\", and a tap on one fills the box and sets its type. Data: none — nothing is stored before the question; PF-E2, PF-E4.",
    "**FEAT-098.AC-3 The parts** (FR-003) — Given any amount from 1 paisa on, when a type is chosen, then (1) interest plus principal equals amount plus TDS, (2) TDS is 10 percent of the interest or 0 and never taken from principal, (3) an amount equal to the planned one has the planned TDS, and (4) the badge reads \"Reconciled\", \"₹ … less than planned\", \"₹ … more than planned\" or \"Principal was not planned\". Data: C E-monthly_payment.tds_minor, C E-monthly_payment.principal_minor, C E-monthly_payment.received_minor; DBC-25.",
    "**FEAT-098.AC-4 The last payout ends the bond** (FR-004) — Given the last payout of a bond with ₹ 50,000 principal and ₹ 945 interest after TDS, when the owner types ₹ 50,945 or ₹ 50,000, then (1) only \"Maturity redemption\" is offered and the saved bond is Matured, (2) the engine answers 422 for \"Principal only\" and \"Interest + Principal\" with these amounts, and (3) ₹ 49,999.99 offers all six types; on a bond that has its final payment already, every other payout offers only the four types that do not end it, and (4) after a part of the principal came back, the last payout brings what is left: a Maturity redemption with less is refused, and the rest is interest. Data: C E-monthly_payment.payment_type, C E-monthly_payment.principal_minor; PF-E4, PF-E13.",
@@ -119,7 +120,7 @@
    ["24", "Edit conflict", "none — a payment is created, never edited", "Not applicable (a payment is created, never edited)"],
    ["25", "Other user's data", "none — one owner on one phone", "Not applicable (one owner on one phone)"],
    ["26", "Deep link into the feature", "none — no address from outside leads here", "Not applicable (no address from outside leads here)"],
-   ["27", "Old app version", "an old-app maturity without principal stays as it is; the goals correct it (D-07)", "Blocker"]
+   ["27", "Old app version", "an old-app maturity without principal and without a day stays as it is; the goal and the bond both count that it brought all the principal that was left (D-07, AC-4)", "Blocker"]
   ]},
   {"heading": "4. Business rules and dependencies", "level": 2},
   {"heading": "Business rules", "level": 3},
@@ -134,9 +135,9 @@
   ]},
   {"heading": "Dependencies", "level": 3},
   {"columns": ["Operation", "Features that use it"], "rows": [
-   ["`createPayment`", "FEAT-098, FEAT-106, FEAT-107, FEAT-108, FEAT-110, FEAT-111, FEAT-112, FEAT-118"],
+   ["`createPayment`", "FEAT-098, FEAT-106, FEAT-107, FEAT-108, FEAT-110, FEAT-111, FEAT-112, FEAT-113, FEAT-118"],
    ["`getCashflowMatrix`", "FEAT-089, FEAT-091, FEAT-095, FEAT-096, FEAT-097, FEAT-098, FEAT-109"],
-   ["`updatePayment`", "FEAT-098, FEAT-113, FEAT-115, FEAT-118"]
+   ["`updatePayment`", "FEAT-098, FEAT-115, FEAT-118"]
   ]},
   {"columns": ["Table (this feature's CRUD)", "Other operations that read or write it"], "rows": [
    ["`bond_instrument` R", "`applyLookup`, `createBond`, `deleteWatchBond`, `getBondDetail`, `getBondFacts`, `getBonds`, `getDashboard`, `getPayments`, `getSyncState`, `getWatchDetail`, `getWatchMonths`, `lookupIsin`, `markChangesSeen`, `moveBond`, `refreshBondFacts`, `refreshWatchlist`, `searchEntities`, `setListingStatus`, `setWatchSort`, `triggerSync`, `updateBond`"],
@@ -327,17 +328,28 @@
    ["FEAT-098.TC-76", "AC-7", "boundary", "Example Housing with a Due December", "1. Choose Early exit for a month with a payment. 2. Read the question. 3. Save", "the question names the month in which the engine stores the exit; the Due December stays", "unit, widget", "feature · automated", "critical"],
    ["FEAT-098.TC-77", "AC-6", "boundary", "a bond that gave a part of its principal back", "1. Open the last payout. 2. Ask for the parts", "the sheet counts with what is left, in its amounts, types and sentences", "unit", "feature · automated", "critical"],
    ["FEAT-098.TC-78", "XC-6", "negative", "the question Save payment; a store that waits", "1. Tap it twice before the next picture, as the button of the sheet before", "one question and one payment; only the sheet closes, the Portfolio stays", "widget", "feature · automated", "critical"],
-   ["FEAT-098.TC-79", "AC-2", "negative", "the open sheet", "1. Tap Cancel. 2. Tap the same place again at once, after 50, 150 and 250 milliseconds", "the sheet closes and nothing under it opens", "widget", "feature · automated", "critical"]
+   ["FEAT-098.TC-79", "AC-2", "negative", "the open sheet", "1. Tap Cancel. 2. Tap the same place again at once, after 50, 150 and 250 milliseconds", "the sheet closes and nothing under it opens", "widget", "feature · automated", "critical"],
+   ["FEAT-098.TC-80", "AC-7", "negative", "the running engine and the app; a sold bond whose last payout was planned before the exit day", "1. Open the last payout. 2. Save it with the amount of the interest, and with the principal", "the interest is saved and brings no principal; the principal is refused with 422; the app offers only what the engine accepts; an older payout can still bring principal", "integration, unit", "feature · automated", "critical"],
+   ["FEAT-098.TC-81", "AC-4", "boundary", "the running engine and the app; a maturity of the old app without principal and without a day, and an older Due payout", "1. Save the older payout as Principal only, as Interest + Principal and as interest", "the first two are refused with 422 and change nothing; the interest is saved and the goal adds exactly this amount", "integration, unit", "feature · automated", "critical"],
+   ["FEAT-098.TC-82", "AC-4", "boundary", "the running engine and the app; a bond with 0 percent and one with interest, whose principal all came before the last payout", "1. Save the principal. 2. Look at the state. 3. Send another payment", "without interest no payout of ₹ 0 stays Due, the bond is Matured and refuses a later payment with 409; with interest still to come the bond goes on", "integration, unit", "feature · automated", "critical"],
+   ["FEAT-098.TC-83", "AC-4", "boundary", "a fixed set out of 20,000 made bonds, each with the sums of a second program", "1. Work out the lines, the state and what is left", "the same as the second program says", "unit", "feature · automated", "critical"],
+   ["FEAT-098.TC-84", "AC-7", "boundary", "the running engine; the payout of November came on 29 October", "1. Save an early exit for 30 September. 2. Save it for 28 October", "422 on exitDate; 201", "integration", "feature · automated", "critical"],
+   ["FEAT-098.TC-85", "AC-6", "positive", "the running engine and the app; two payouts came in one month, the second one planned for the next month", "1. Save the normal one. 2. Open the next month, still Scheduled, and save the second with its day. 3. Look again until the next payout is over", "the chip says the number of days it came early; the payout is Paid, none is Due, the next one is a month later; returns, goal and table count it once, the goal in the month it was planned for; the yearly return counts from its day; a second payment gets 409", "integration, widget", "feature · automated", "critical"],
+   ["FEAT-098.TC-86", "AC-6", "positive", "the same, seen only when the payout is Due", "1. Save it with the day of the month before", "Danger and Missed payout go away; the same amounts as in TC-85", "integration, widget", "feature · automated", "critical"],
+   ["FEAT-098.TC-87", "AC-1", "positive", "Example Housing with a Due December; 412 and 320 dp, text of 100 and 200 percent", "1. Open December", "the box stands between the cycle and PAYMENT with its exact words, the first sentence in bold, in the warning colours", "widget", "feature · automated", "critical"],
+   ["FEAT-098.TC-88", "AC-1", "negative", "a Scheduled payout before and after \"I already got this payment\", the type Early exit, Not for me, a saved payment, a month without a payout", "1. Open each", "no hint", "widget", "feature · automated", "critical"],
+   ["FEAT-098.TC-89", "AC-7", "boundary", "the running engine and the app; a sold bond whose last payout came on its day, two days later and in the next month; an older payout that came on the last day of the bond", "1. Save it. 2. Open its month again. 3. Send another payment for it", "the last payout is found by its month: no principal is left in it, and the older one is not taken for it; 409 for each other payment, and nothing changes", "integration, unit", "feature · automated", "critical"],
+   ["FEAT-098.TC-90", "AC-6", "boundary", "every word of the lists payment type, remark and reason of an exit, read from contracts/", "1. Read a saved payment with each word. 2. Save a payment with each choice", "each word has its own choice, and each choice goes out as its word", "unit", "feature · automated", "critical"]
   ]},
   {"heading": "Coverage per criterion", "level": 3},
   {"columns": ["Criterion", "Positive", "Negative", "Boundary"], "rows": [
-   ["AC-1", "TC-1, TC-2, TC-67", "TC-3, TC-5", "TC-4"],
+   ["AC-1", "TC-1, TC-2, TC-67, TC-87", "TC-3, TC-5, TC-88", "TC-4"],
    ["AC-2", "TC-6, TC-43", "TC-8, TC-79", "TC-7"],
    ["AC-3", "TC-9, TC-12", "TC-11", "TC-10"],
-   ["AC-4", "TC-13, TC-16, TC-74", "TC-14", "TC-15"],
+   ["AC-4", "TC-13, TC-16, TC-74", "TC-14", "TC-15, TC-81, TC-82, TC-83"],
    ["AC-5", "TC-17, TC-19", "TC-18, TC-48, TC-50", "TC-46, TC-57, TC-65, TC-66"],
-   ["AC-6", "TC-42", "TC-20, TC-22, TC-24, TC-49, TC-58, TC-59, TC-70, TC-73", "TC-21, TC-23, TC-77"],
-   ["AC-7", "TC-25, TC-28", "TC-26, TC-56, TC-62, TC-63, TC-64, TC-68, TC-75", "TC-27, TC-41, TC-60, TC-71, TC-72, TC-76"],
+   ["AC-6", "TC-42, TC-85, TC-86", "TC-20, TC-22, TC-24, TC-49, TC-58, TC-59, TC-70, TC-73", "TC-21, TC-23, TC-77, TC-90"],
+   ["AC-7", "TC-25, TC-28", "TC-26, TC-56, TC-62, TC-63, TC-64, TC-68, TC-75, TC-80", "TC-27, TC-41, TC-60, TC-71, TC-72, TC-76, TC-84, TC-89"],
    ["AC-8", "TC-29, TC-51, TC-52", "TC-30, TC-31, TC-53, TC-55", "TC-54"],
    ["XC-1", "not applicable — covered by the other kinds", "TC-32", "not applicable — covered by the other kinds"],
    ["XC-2", "not applicable — covered by the other kinds", "TC-33, TC-61", "not applicable — covered by the other kinds"],
@@ -504,7 +516,18 @@
    ["TC-76", "unexecuted", "—", "—", "—", "no full run is recorded yet"],
    ["TC-77", "unexecuted", "—", "—", "—", "no full run is recorded yet"],
    ["TC-78", "unexecuted", "—", "—", "—", "no full run is recorded yet"],
-   ["TC-79", "unexecuted", "—", "—", "—", "no full run is recorded yet"]
+   ["TC-79", "unexecuted", "—", "—", "—", "no full run is recorded yet"],
+   ["TC-80", "unexecuted", "—", "—", "—", "no full run is recorded yet"],
+   ["TC-81", "unexecuted", "—", "—", "—", "no full run is recorded yet"],
+   ["TC-82", "unexecuted", "—", "—", "—", "no full run is recorded yet"],
+   ["TC-83", "unexecuted", "—", "—", "—", "no full run is recorded yet"],
+   ["TC-84", "unexecuted", "—", "—", "—", "no full run is recorded yet"],
+   ["TC-85", "unexecuted", "—", "—", "—", "no full run is recorded yet"],
+   ["TC-86", "unexecuted", "—", "—", "—", "no full run is recorded yet"],
+   ["TC-87", "unexecuted", "—", "—", "—", "no full run is recorded yet"],
+   ["TC-88", "unexecuted", "—", "—", "—", "no full run is recorded yet"],
+   ["TC-89", "unexecuted", "—", "—", "—", "no full run is recorded yet"],
+   ["TC-90", "unexecuted", "—", "—", "—", "no full run is recorded yet"]
   ]},
   {"heading": "Exploratory charter", "level": 3},
   {"text": "Charter: 30 minutes on the Developer's phone. Enter payouts of the five held examples with amounts that are a few rupees off, in months around the turn of the year, with hidden amounts and with the keyboard open. Look for a type, a sentence or a state that surprises. Owner: the Developer, at Stop 1."},
@@ -524,7 +547,13 @@
    ["2027-01-02", "the project lead", "A month whose planned payout is Due before the exit day is not free for an early exit: the exit goes to the next free month, also past the month of its own day", "else the payout is gone and can never be entered"],
    ["2027-01-02", "Claude", "A payout on the exit day itself keeps its month too, and the exit gets the number of the payout in whose place it stands", "the seller of the bond can still get this payout"],
    ["2027-01-02", "Claude", "All payments of a bond together bring at most its principal; the last payout brings what is left, and when nothing is left it is stored as Maturity redemption with interest only", "a maturity stays possible after a part of the principal came back"],
-   ["2027-01-02", "Claude, on the word of the project lead", "Each tap on a window of ours counts once (PG-29, PG-30), see FEAT-033", "two taps before the next picture closed the page too"]
+   ["2027-01-02", "Claude, on the word of the project lead", "Each tap on a window of ours counts once (PG-29, PG-30), see FEAT-033", "two taps before the next picture closed the page too"],
+   ["2027-01-02", "the Developer", "A yellow box in the sheet of a Due payout says that the money can have come early (FE-D-70): \"I think all the design is good.\", told by the project lead", "a payout of December came in November, and nothing told the owner where to look"],
+   ["2027-01-02", "the project lead", "On a bond with an early exit the last payout is interest and brings no principal; the app offers the types that the engine accepts (PG-41)", "else this payout is refused for good"],
+   ["2027-01-02", "the project lead", "A maturity of the old app, without principal and without a day, brought all the principal that was left (PG-42)", "the goal and the bond show the same amounts"],
+   ["2027-01-02", "the project lead", "A planned payout that brings nothing is not waited for; a bond whose principal all came and that has nothing open is Matured (PG-43)", "a bond without interest never stays Due with ₹ 0"],
+   ["2027-01-02", "Claude", "After an early exit an older Due payout can still bring principal; only the last payout is interest alone", "a part of the principal can have come back before the sale"],
+   ["2027-01-02", "Claude", "An early exit is refused before the newest month in which money came; a payout that came early counts in the month of its Credit Date (PG-46)", "a payout of November that came in October must not stop a sale in October"]
   ]},
   {"heading": "Assumptions", "level": 3},
   {"steps": [
