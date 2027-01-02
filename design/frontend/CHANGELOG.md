@@ -39,3 +39,5 @@ Append-only · newest last.
 | 2026-12-31 | The line for a Sync in which NSE does not answer added as design/frontend/stitch/confirmed/watchlist/watchlist_sync_nse_no_answer.html, with the button Report (COMING SOON); no older board changed | FE-D-53 · the Developer 2026-12-31 |
 | 2026-12-31 | The seconds inside the Fetch button while Fetch works added as design/frontend/stitch/confirmed/watchlist/watchlist_fetch_timer.html, not built yet; no older board changed | FE-D-54 · the Developer 2026-12-31 |
 | 2027-01-01 | The seconds inside the Fetch button (FE-D-54) are built with pull request 587; the board did not change | FE-D-54 · the Developer 2027-01-01 |
+| 2027-01-02 | The Sync sign while a Sync works: a turning ring, the time and the attempt added as design/frontend/stitch/confirmed/watchlist/watchlist_sync_sign.html, not built yet; no older board changed | FE-D-72 · the Developer 2027-01-02 |
+| 2027-01-02 | The button Report on the page of a start that failed added as design/frontend/stitch/confirmed/app-start/fault_report.html, not built yet; no older board changed | FE-D-73 · the Developer 2027-01-02 |
