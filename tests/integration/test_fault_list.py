@@ -47,6 +47,18 @@ def test_no_fault_leaves_the_list():
     assert {one["id"] for one in BOOK["faults"]} >= FAULTS
 
 
+def test_a_named_test_over_a_table_says_how_many_cases_it_has():
+    """34-7: with fewer cases check_ran.py is red, but only when the list names the number."""
+    silent = [
+        one["name"]
+        for fault in BOOK["faults"]
+        for one in fault["tests"]
+        if ("parametrize" in look.tests_of(ROOT / one["file"])[one["name"]][0] or "$" in one["name"])
+        and "cases" not in one
+    ]
+    assert silent == []
+
+
 def test_the_list_keeps_its_form():
     form = json.loads((ROOT / BOOK["$schema"]).read_text(encoding="utf-8"))
     checker = jsonschema.Draft202012Validator(form)
