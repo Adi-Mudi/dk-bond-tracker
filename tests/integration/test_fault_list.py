@@ -90,11 +90,10 @@ def test_a_named_test_that_gets_another_name_is_red(tmp_path, who, test):
     file.parent.mkdir(parents=True, exist_ok=True)
     file.write_text(text, encoding="utf-8")
     assert look.problems({"faults": [fault]}, tmp_path) == []
-    name = test["name"]
-    other = (
-        name.replace(" ", " not ", 1) if " " in name else name.replace("_", "_no_", 1)
-    )
-    renamed = text.replace(name, other)
+    words = test["name"]
+    while words not in text:  # a name can stand in several pieces
+        words = words[:-1]
+    renamed = text.replace(words, words[:-1] + "_")
     assert renamed != text
     file.write_text(renamed, encoding="utf-8")
     assert look.problems({"faults": [fault]}, tmp_path) == [
