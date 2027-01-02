@@ -2,8 +2,8 @@
  "id": "ADR-0074",
  "title": "Three builds of one code: real, TEST and DEV",
  "version": "0.1.0",
- "versionStage": "dev.2",
- "versionNote": "finished-files-started",
+ "versionStage": "dev.3",
+ "versionNote": "pair-and-profile-builds",
  "owner": "Claude (tech lead)",
  "updatedOn": "2027-01-02",
  "format": "MADR 4.0 fields in JSON",
@@ -73,10 +73,11 @@
   "the files of the real app keep their names (app-<processor>-release.apk), so app-release.yml, sign_app.sh, security.sh, make_notice.py and check_same_app.py stay as they are",
   "the TEST app keeps its id, so it can replace TEST app 5210 and keep its bonds when it is stamped with the same key as 5210",
   "the marked icons have no one-colour form: in the colour of the phone's theme the mark would be lost",
-  "for the emulator, DKBT_SAVED_ANSWERS=1 makes release and test with the saved answers of the journeys, and DKBT_PROCESSORS chooses the processor; these files have names of their own (-saved), and check_built_app.py refuses them as a release"
+  "for the emulator, DKBT_SAVED_ANSWERS=1 makes release and test with the saved answers of the journeys, and DKBT_PROCESSORS chooses the processor; these files have names of their own (-saved), and check_built_app.py refuses them as a release",
+  "a release says \"product\" in its compiled Dart code and a profile build says \"release\": check_built_app.py refuses a profile build of the real app and of the TEST app; only the speed test uses one"
  ],
  "not_followed": "Kit, Test Environment 8.5 (the test build has a test key of its own and comes through the internal test track of the store): the app is not in Google Play, so there is no track, and the TEST app goes by cable to the one phone of the Developer. It is stamped with the debug key of the computer that builds it, never with the key of the real app; a new key would make Android refuse the update and delete the bonds of the installed TEST app. The separate server of 8.5 does not exist: each app has its own engine and its own data on the phone.",
- "proof": "FEAT-236 XC-10, TC-46 to TC-53 in the required checks; check_built_app.py --lock --as WORD and --pair on the finished files; the real app was built with its flavour in android-build, and the TEST app in the journeys on Android 9 and 16 (pull request 704, 2027-01-02)",
- "not_proved": "the marked icons on a phone, and the update of TEST app 5210 on the Developer's phone, which needs the key that 5210 was stamped with",
+ "proof": "FEAT-236 XC-10, TC-46 to TC-53 in the required checks; check_built_app.py --lock --as WORD on each finished file, and --pair --saved on the two finished files of the journeys; the real app was built with its flavour in android-build, and the TEST app in the journeys on Android 9 and 16 (pull request 704, 2027-01-02)",
+ "not_proved": "the finished TEST app is built only in the journeys, which no rule of the repository requires yet; issue 705 makes them required. The marked icons on a phone, and the update of TEST app 5210 on the Developer's phone, which needs the key that 5210 was stamped with",
  "revisit_when": "the app comes into Google Play, or a fourth app is wanted"
 }

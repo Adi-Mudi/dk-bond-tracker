@@ -122,6 +122,8 @@ if [ "$MODE" = journeys ]; then
     bash "$ROOT/config/scripts/journeys.sh" build/app/outputs/flutter-apk/app-debug.apk
     if [ -n "$OURS" ]; then   # both finished files, compiled as a release: what only a release does is seen nowhere else
       for finished in test release; do DKBT_SAVED_ANSWERS=1 DKBT_PROCESSORS=android-x64 bash "$ROOT/config/scripts/build_android.sh" "$finished"; done
+      # the TEST app is the real app but for its id, name, icon and ribbon, or its trial says nothing about the real app
+      python3 -B "$ROOT/config/scripts/check_built_app.py" --pair --saved "$APKS/app-x86_64-release-saved.apk" "$APKS/app-x86_64-test-saved.apk"
       bash "$ROOT/config/scripts/journeys.sh" "$APKS/app-x86_64-test-saved.apk" finished "$APKS/app-x86_64-release-saved.apk"
     fi
   fi

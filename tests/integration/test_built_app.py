@@ -225,7 +225,7 @@ def test_no_plain_text_on_any_line():
     ).read_text(encoding="utf-8")
 
 
-def manifest_of(own_id, debug=False, label="?"):
+def manifest_of(own_id, debug=False, label="?", parts=()):
     """A binary AndroidManifest.xml as Android's own tool writes it: the id, the name, and if the file is a debug file."""
     words = [
         "name",
@@ -236,6 +236,7 @@ def manifest_of(own_id, debug=False, label="?"):
         "application",
         own_id,
         label,
+        *(word for part in parts for word in part),
     ]
     data, places = b"", []
     for word in words:
@@ -262,6 +263,8 @@ def manifest_of(own_id, debug=False, label="?"):
         [struct.pack("<3IHBBI", none, 1, none, 8, 0, 0x12, none)] if debug else []
     )
     whole = pool + ids + start(4, package) + start(5, name, *debuggable)
+    for n in range(8, len(words), 2):
+        whole += start(n, struct.pack("<3IHBBI", none, 0, n + 1, 8, 0, 3, n + 1))
     return struct.pack("<HHI", 3, 8, 8 + len(whole)) + whole
 
 
@@ -270,8 +273,11 @@ WORDS = check.json.loads((check.ROOT / check.WORDS).read_text(encoding="utf-8"))
     "lockMessage"
 ].encode()
 ASKS = b"dev.flutter.pigeon.local_auth_android.LocalAuthApi.authenticate"
+# the first words of compiled Dart code, as the compiler of Flutter 3.47.9 writes them: "product" in a release, "release" in a
+# profile build (seen in this app, compiled both ways on 2027-01-02)
+KIND = b"0451907c2eaa8467e848c0067bfe8ed4product no-asan no-msan"
 LOCK = (
-    library(b".data") + WORDS + ASKS
+    library(b".data") + KIND + WORDS + ASKS
 )  # a compiled app with the lock page and the question to Android
 KNOWS = LOCK + TEST.encode() + b"_BannerState@292168753"
 DEV = "com.dkbondtracker.app.dev"
@@ -289,16 +295,19 @@ def finished(
     label=None,
     mark=None,
     file="app.apk",
+    parts=(),
+    built=(2027, 1, 2, 9, 0, 0),
+    main=b"",
 ):
     path = tmp_path / file
     packed = io.BytesIO()
     with zipfile.ZipFile(packed, "w") as z:
         for name in ("main.py", *engine):
-            z.writestr(name, b"")
+            z.writestr(zipfile.ZipInfo(name, built), main if name == "main.py" else b"")
     with zipfile.ZipFile(path, "w") as z:
         z.writestr(
             "AndroidManifest.xml",
-            manifest_of(own_id, debug, label or NAME_OF.get(own_id, "?")),
+            manifest_of(own_id, debug, label or NAME_OF.get(own_id, "?"), parts),
         )
         z.writestr(
             "resources.arsc",
@@ -385,7 +394,10 @@ def test_FEAT236_XC9_TC38_no_file_leaves_the_build_or_gets_the_key_without_the_l
     look = 'python3 -B "$ROOT/config/scripts/check_built_app.py" --lock '
     assert look + '--as journeys "$APKS/app-$KIND.apk" || {' in build
     assert look + '--as real-id "$APKS/real-id.apk"' in build
-    assert look + '--as "$WORD" build/app/outputs/flutter-apk/app-*-"$WORD".apk || {' in build
+    assert (
+        look + '--as "$WORD" build/app/outputs/flutter-apk/app-*-"$WORD".apk || {'
+        in build
+    )
     assert sign.index(look + '--as release "$IN"') < sign.index('/apksigner" sign')
 
 
@@ -461,13 +473,10 @@ def test_FEAT236_XC10_TC48_the_real_app_and_the_test_app_are_the_same_but_for_th
     assert pair(code={LIBRARY: KNOWS, "assets/new.json": b""}) == [
         "assets/new.json is not the same in the real app and the TEST app"
     ]
-    assert (
-        "test.apk: this is the app of the journeys, not the TEST app for the phone"
-        in pair(engine=["journey_engine.pyc"])
+    assert "test.apk: test never has the saved answers of the tests" in pair(
+        engine=["journey_engine.pyc"]
     )
-    assert f"test.apk: the id is {REAL}, not the one of the TEST app" in pair(
-        own_id=REAL
-    )
+    assert f"test.apk: the id is {REAL}, but test makes {TEST}" in pair(own_id=REAL)
     assert check.main(["--pair", str(tmp_path / "real.apk")]) == 1, (
         "a pair is two files"
     )
@@ -484,7 +493,7 @@ def test_FEAT236_XC10_TC48_the_real_app_and_the_test_app_are_the_same_but_for_th
         ("test", TEST, False, False),
         ("debug", DEV, True, False),
         ("journeys", TEST, True, True),
-        ("journeys", TEST, False, True),  # the speed test is a profile build
+        ("journeys", TEST, False, True),
         ("real-id", REAL, True, True),
         ("release-saved", REAL, False, True),
         ("test-saved", TEST, False, True),
@@ -524,3 +533,117 @@ def test_FEAT236_XC10_TC52_another_id_in_the_file_of_the_real_app_is_refused(
 def test_FEAT236_XC10_TC52_an_unknown_word_is_no_answer(tmp_path):
     good = finished(tmp_path, REAL, {LIBRARY: KNOWS})
     assert check.main(["--lock", "--as", "real", str(good)]) == 1
+
+
+OWN = ".DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION"  # Android's tools put the id of the app before it
+
+
+def parts_of(own_id):
+    """What the register lists, as it stands in a finished app with this id."""
+    register = check.json.loads(
+        (check.ROOT / "docs/stack/stack-register.json").read_text(encoding="utf-8")
+    )
+    asked = [one["name"] for one in register["app_permissions"]]
+    assert REAL + OWN in asked
+    return [
+        ("uses-permission", own_id + OWN if one == REAL + OWN else one) for one in asked
+    ] + [(one["kind"], one["name"]) for one in register["app_components"]]
+
+
+def pair_of(tmp_path, *words, real=None, **test):
+    """--pair on two whole files with the real register; test: what is other in the TEST app."""
+    first = finished(
+        tmp_path,
+        **{
+            "own_id": REAL,
+            "code": {LIBRARY: KNOWS},
+            "file": "real.apk",
+            "parts": parts_of(REAL),
+            **(real or {}),
+        },
+    )
+    second = finished(
+        tmp_path,
+        **{
+            "own_id": TEST,
+            "code": {LIBRARY: KNOWS},
+            "file": "test.apk",
+            "parts": parts_of(TEST),
+            **test,
+        },
+    )
+    return check.main(["--pair", *words, str(first), str(second)])
+
+
+def test_FEAT236_XC10_TC48_a_correct_pair_passes_with_the_real_register(
+    tmp_path, capsys
+):
+    """Every correct TEST app was refused: the one name that Android builds from the id counted as a new permission."""
+    assert pair_of(tmp_path) == 0, capsys.readouterr().out
+    later = (
+        2027,
+        1,
+        2,
+        11,
+        30,
+        0,
+    )  # a second build packs the same engine at another time
+    assert pair_of(tmp_path, built=later) == 0, capsys.readouterr().out
+    assert pair_of(tmp_path, built=later, main=b"other") == 1
+    assert "assets/app.zip is not the same" in capsys.readouterr().out
+
+
+@pytest.mark.parametrize(
+    "parts, said",
+    [
+        (
+            parts_of(REAL),
+            "permission com.dkbondtracker.app.DYNAMIC",
+        ),  # the name of the other app
+        (parts_of(DEV), "permission com.dkbondtracker.app.dev.DYNAMIC"),
+        (
+            [*parts_of(TEST), ("uses-permission", TEST + ".MORE")],
+            "permission com.dkbondtracker.app.test.MORE",
+        ),
+        (
+            [*parts_of(TEST), ("uses-permission", "android.permission.CAMERA")],
+            "permission android.permission.CAMERA",
+        ),
+        ([*parts_of(TEST), ("service", "Spy")], "part service Spy"),
+        (
+            [one for one in parts_of(TEST) if not one[1].endswith(OWN)],
+            "permission com.dkbondtracker.app.test.DYNAMIC",
+        ),
+    ],
+)
+def test_FEAT236_XC10_TC48_every_other_difference_stays_refused(
+    tmp_path, parts, said, capsys
+):
+    assert pair_of(tmp_path, parts=parts) == 1
+    assert said in capsys.readouterr().out
+
+
+def test_FEAT236_XC10_TC48_the_pair_for_the_emulator(tmp_path, capsys):
+    """The journeys make both files with saved answers; for a phone such a pair is refused, and the other way round."""
+    saved = {"engine": ["journey_engine.pyc"]}
+    assert pair_of(tmp_path, "--saved", real=saved, **saved) == 0, (
+        capsys.readouterr().out
+    )
+    assert pair_of(tmp_path, real=saved, **saved) == 1
+    assert pair_of(tmp_path, "--saved") == 1
+    assert pair_of(tmp_path, "--saved", real=saved) == 1
+
+
+def test_FEAT236_XC10_TC52_a_profile_build_is_no_release(tmp_path, capsys):
+    """It is no debug file, but it is slower and lets a computer look into the running app. Only the speed test uses one."""
+    slow = {LIBRARY: KNOWS.replace(b"product no-asan", b"release no-asan")}
+    real = str(finished(tmp_path, REAL, slow, file="real.apk"))
+    for words in (["--lock", "--as", "release"], ["--lock"]):
+        assert check.main([*words, real]) == 1
+        assert f"{LIBRARY} is no release" in capsys.readouterr().out
+    assert any("is no release" in one for one in check.real_id_problems(Path(real)))
+    test = str(finished(tmp_path, TEST, slow))
+    assert check.main(["--lock", "--as", "test", test]) == 1
+    saved = str(finished(tmp_path, TEST, slow, engine=["journey_engine.pyc"]))
+    assert check.main(["--lock", "--as", "test-saved", saved]) == 1
+    assert check.main(["--lock", "--as", "journeys", saved]) == 0, "the speed test"

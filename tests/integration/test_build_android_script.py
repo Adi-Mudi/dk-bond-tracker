@@ -327,6 +327,10 @@ def test_FEAT236_XC9_TC54_the_finished_files_are_started_on_the_emulator(source)
     )
     done = build(source, "journeys", DKBT_DEVICE="emulator-5554")
     assert done.returncode == 0, done.stdout + done.stderr
+    pair = "LOOKED --pair --saved build/app/outputs/flutter-apk/app-x86_64-release-saved.apk build/app/outputs/flutter-apk/app-x86_64-test-saved.apk"
+    assert done.stdout.index(pair) < done.stdout.index(
+        "PHONE app-x86_64-test-saved.apk finished"
+    ), "first both files are compared, then they are started"
     started = [one for one in done.stdout.splitlines() if one.startswith("PHONE")]
     assert [one.split()[1:] for one in started] == [
         ["app-debug.apk"],
