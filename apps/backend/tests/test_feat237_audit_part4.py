@@ -194,7 +194,23 @@ WIDE = {  # the same, but any test of these files may see it
         "test_feat237_*.py test_feat009_nse*.py test_feat009_timeout.py test_feat009_combine.py",
     ),
 }
-CONTROL = "nothing is broken"
+CONTROL, WIDE_CONTROL = "nothing is broken", "nothing is broken, the wide files"
+
+
+def at_once(config, line):
+    """Into the log of GitHub now: a job that is stopped after 15 minutes keeps what was seen until then."""
+    with config.pluginmanager.getplugin("capturemanager").global_and_fixture_disabled():
+        config.pluginmanager.getplugin("terminalreporter").write_line(f"audit: {line}")
+
+
+def each(config, one, jobs):
+    """Three at a time; each result is told as soon as it and those before it are there."""
+    found = {}
+    with ThreadPoolExecutor(3) as pool:
+        for name, (code, told) in pool.map(one, enumerate(jobs)):
+            found[name] = code, told
+            at_once(config, f"{name}: exit {code}, {(told.splitlines() or ['no words'])[-1]}")
+    return found
 
 
 def copy_of(folder, *parts):
@@ -233,7 +249,7 @@ def engine_tests(folder, *tests):
 
 
 @pytest.fixture(scope="module")
-def broken(tmp_path_factory):
+def broken(tmp_path_factory, request):
     place = tmp_path_factory.mktemp("breaks")
 
     def one(job):
@@ -243,8 +259,9 @@ def broken(tmp_path_factory):
             if row is None:
                 return name, engine_tests(folder, NAME)
             file, old, new, test = row
-            plant(folder, file, old, new)
-            if name in WIDE:
+            if name != WIDE_CONTROL:
+                plant(folder, file, old, new)
+            if name in WIDE or name == WIDE_CONTROL:
                 tests = folder / "apps/backend/tests"
                 files = sorted(f.name for words in test.split() for f in tests.glob(words) if "audit" not in f.name)
                 return name, engine_tests(folder, *files)
@@ -252,13 +269,14 @@ def broken(tmp_path_factory):
         except AssertionError as fault:
             return name, (99, str(fault))
 
-    with ThreadPoolExecutor(3) as pool:
-        return dict(pool.map(one, enumerate([(CONTROL, None), *BREAKS.items(), *WIDE.items()])))
+    wide = (WIDE_CONTROL, next(iter(WIDE.values())))
+    return each(request.config, one, [(CONTROL, None), *BREAKS.items(), wide, *WIDE.items()])
 
 
 def test_FEAT237_audit_the_copy_without_a_break_is_green(broken):
-    code, told = broken[CONTROL]
-    assert code == 0, told[-3000:]
+    for name in (CONTROL, WIDE_CONTROL):
+        code, told = broken[name]
+        assert code == 0, told[-3000:]
 
 
 @pytest.mark.parametrize("name", BREAKS)
@@ -542,7 +560,7 @@ void main() {
 
 
 @pytest.fixture(scope="module")
-def app(tmp_path_factory):
+def app(tmp_path_factory, request):
     place, flutter = tmp_path_factory.mktemp("app"), shutil.which("flutter")
     assert flutter, "this probe needs Flutter, so it runs on GitHub"
 
@@ -560,8 +578,7 @@ def app(tmp_path_factory):
         except AssertionError as fault:
             return name, (99, str(fault))
 
-    with ThreadPoolExecutor(3) as pool:
-        return dict(pool.map(one, enumerate([(CONTROL, None), ("probe", None), *APP_BREAKS.items()])))
+    return each(request.config, one, [(CONTROL, None), ("probe", None), *APP_BREAKS.items()])
 
 
 def test_FEAT009_audit_the_app_without_a_break_is_green(app):
