@@ -115,6 +115,17 @@ def test_a_run_without_asserts_is_red(run):
     assert run(GOOD, "--assert=plain", python=("-O",)) != []
 
 
+@pytest.mark.parametrize("python", ["3.13", "3.14"])
+@pytest.mark.parametrize("group", ["", ".TestAll"])
+def test_a_test_that_a_library_makes_stands_under_our_own_file(python, group):
+    """schemathesis makes the tests of the generated requests, and pytest names the file of the library: with
+    another Python the same 15 tests were "missing in the run"."""
+    library = f"../../.venv/lib/python{python}/site-packages/schemathesis/generation/hypothesis/builder.py"
+    made = f'<testcase classname="tests.test_made{group}" name="test_it[GET /bonds]" file="{library}"/>'
+    found, _ = check_ran.of_pytest("engine-tests", f"<testsuites>{made}</testsuites>")
+    assert found == [("apps/backend/tests/test_made.py", "test_it[GET /bonds]", group.strip("."), "passed")]
+
+
 @pytest.mark.parametrize("text", [None, "", "<testsuites", "<testsuites/>", "{}"])
 def test_a_list_that_is_missing_empty_or_broken_is_red(tmp_path, text):
     ran = tmp_path / "ran.xml"

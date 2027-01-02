@@ -75,13 +75,20 @@ class Broken(Exception):
     """The list does not say how the run ended."""
 
 
+def own_file(file, holder):
+    """Our file of a test that a library makes: pytest names the library there, but the module is ours."""
+    module = re.match(r"(?:\w+\.)*?test_\w+(?=\.|$)", holder)
+    return module[0].replace(".", "/") + ".py" if module and "/site-packages/" in file else file
+
+
 def of_pytest(check, text):
     """[(file, name without its group, group, how it ended)] and what is wrong with the whole run."""
     out, ran = [], False
     for one in ElementTree.fromstring(text).iter("testcase"):  # noqa: S314 - written by our own run
-        file = TOPS[check] + one.get("file") if one.get("file") else ""
         name, holder = one.get("name", ""), one.get("classname", "")
-        group = holder.removeprefix((one.get("file") or "").removesuffix(".py").replace("/", ".")).strip(".")
+        place = own_file(one.get("file") or "", holder)
+        file = TOPS[check] + place if place else ""
+        group = holder.removeprefix(place.removesuffix(".py").replace("/", ".")).strip(".")
         failed = one.find("failure") is not None or one.find("error") is not None
         state = FAILED if failed else SKIPPED if one.find("skipped") is not None else PASSED
         out.append((file, name, group, state))
