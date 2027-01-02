@@ -6,6 +6,7 @@ from typing import TYPE_CHECKING
 
 from backend.src.features.sync.cover import COVER
 from backend.src.features.sync.money_risks import RANKS, coming
+from backend.src.features.sync.names import company_key
 from backend.src.features.sync.rules import SourceFacts, day_giver
 
 if TYPE_CHECKING:
@@ -13,7 +14,12 @@ if TYPE_CHECKING:
 
 NO_WEBSITE = ("", "oldApp", "owner")
 NO_END = "noEndDate"
-OWN_RULES = ("company", "credit_day", "call_days", *COVER)
+CAN_WARN = {  # the websites whose readers give this fact; a test compares the list with the readers
+    "secured": {"indiabondinfo", "bondcentral", "indiabonds", "cdsl", "ezbond", "goldenpi"},
+    "can_end_early": {"indiabondinfo", "bondcentral", "cdsl"},
+    "payment_rank": {"indiabondinfo", "bondcentral"},
+}
+OWN_RULES = ("credit_day", "call_days", *COVER)
 Given = dict[str, SourceFacts]  # the website each fact comes from today
 
 
@@ -44,10 +50,11 @@ def failed(stored: "Stored", name: str) -> bool:
 def coming_in(stored: "Stored", given: Given, answers: Sequence[SourceFacts], day: dt.date) -> Given:
     """Of the facts the websites give today those that replace what is saved."""
     given = dict(given)
-    endless = next((one for one in answers if one.no_end_date), None)
-    if endless and failed(stored, "maturity_on"):
-        given["maturity_on"] = endless
-    stay = {name for name in given if name not in OWN_RULES and stays(stored, name, given[name], answers, day)}
+    if failed(stored, "maturity_on"):
+        endless = [one for one in answers if one.no_end_date]
+        if better := endless or [one for one in answers if ends_later(one, stored)]:
+            given["maturity_on"] = better[0]
+    stay = {name for name in given if name not in OWN_RULES and stays(stored, name, given[name], answers)}
     given = {name: one for name, one in given.items() if name not in stay}
     if failed(stored, COVER[0]) and any(getattr(stored.facts, name) is not None for name in COVER):
         given = {name: one for name, one in given.items() if name not in COVER}
@@ -58,15 +65,23 @@ def coming_in(stored: "Stored", given: Given, answers: Sequence[SourceFacts], da
     return given
 
 
-def stays(stored: "Stored", name: str, new: SourceFacts, answers: Sequence[SourceFacts], day: dt.date) -> bool:
+def stays(stored: "Stored", name: str, new: SourceFacts, answers: Sequence[SourceFacts]) -> bool:
+    """A warning goes only when its own website takes it back and no website that can give it is silent."""
     old, giver = stored.facts, source_of(stored, name)
     if ending(old, name) in (None, "unknown") or giver in NO_WEBSITE or warns(new, name) > warns(old, name):
         return False
     if giver in stored.failed:
-        passed = name == "maturity_on" and old.maturity_on is not None and old.maturity_on < day
-        return not passed or ending(new, name) == ending(old, name)
+        return name != "maturity_on" or not ends_later(new, stored)
     own = [one for one in answers if one.source == giver and ending(one, name) is not None]
-    return warns(new, name) < warns(old, name) and all(warns(one, name) >= warns(old, name) for one in own)
+    taken_back = any(warns(one, name) < warns(old, name) for one in own)
+    silent = stored.failed & CAN_WARN.get(name, set())
+    return warns(new, name) < warns(old, name) and (bool(silent) or not taken_back)
+
+
+def ends_later(one: SourceFacts, stored: "Stored") -> bool:
+    """Only a later day replaces the end date of a silent website: a bond that seems to have ended shows no Danger."""
+    saved = stored.facts.maturity_on
+    return saved is not None and one.maturity_on is not None and one.maturity_on > saved
 
 
 def with_sooner_days(stored: "Stored", answers: Sequence[SourceFacts], day: dt.date) -> SourceFacts | None:
@@ -81,18 +96,24 @@ def with_sooner_days(stored: "Stored", answers: Sequence[SourceFacts], day: dt.d
 
 
 def day_of(stored: "Stored", cycle: str | None, answers: Sequence[SourceFacts]) -> tuple[int | None, str | None]:
-    """The day of the interest and its website. The saved one counts only while its own cycle is shown; the old app
-    saved days without a cycle."""
+    """The day of the interest and its website. The saved one counts only while its own cycle is shown. One that was
+    saved without a cycle stays too, until a website says a day with the cycle, when it is of the old app or its website
+    is silent."""
     old, giver = stored.facts, source_of(stored, "credit_day")
     ends = cycle == "atMaturity" and any(one.payout_cycle == cycle for one in answers)
-    same = cycle == old.payout_cycle or (old.payout_cycle is None and giver in NO_WEBSITE)
-    saved = old.credit_day if same and not ends else None
+    same, silent = cycle == old.payout_cycle, giver in stored.failed
+    alone = old.payout_cycle is None and (silent or giver in NO_WEBSITE)
+    saved = old.credit_day if (same or alone) and not ends else None
     website = day_giver(answers, cycle)
-    if website and (saved is None or giver not in stored.failed):
+    if website and (saved is None or not (same and silent)):
         return website.credit_day, website.source
     return (None, None) if saved is None else (saved, giver)
 
 
 def confirmed(stored: "Stored", names: set[str], answers: Sequence[SourceFacts]) -> set[str]:
     """The saved facts that a website says today, whichever it is."""
-    return {name for name in names if any(ending(one, name) == ending(stored.facts, name) for one in answers)}
+
+    def value(facts: SourceFacts, name: str) -> object:
+        return company_key(facts.company) if name == "company" else ending(facts, name)
+
+    return {name for name in names if any(value(one, name) == value(stored.facts, name) for one in answers)}
