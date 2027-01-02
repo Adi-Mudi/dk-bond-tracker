@@ -145,3 +145,18 @@ def test_the_app_opens_only_its_first_page_and_asks_for_three_permissions():
     assert open_parts(planted) == ([".MainActivity", ".ShareFiles"], asked)
     camera = '<uses-permission android:name="android.permission.CAMERA"/><application'
     assert "android.permission.CAMERA" in open_parts(manifest.replace("<application", camera, 1))[1]
+
+
+def reads_from_outside(kotlin):
+    """Places where the first page takes something from the call that opened it."""
+    return re.findall(r"(?<![\w.])(?:getIntent\b|intent\b|onNewIntent\b)", kotlin)
+
+
+def test_FEAT118_XC9_TC54_the_open_first_page_takes_no_port_from_another_app():
+    """MainActivity is android:exported, so every app may open it with words of its own. Were the port taken from there,
+    another app could send ours to its own engine. Only the private file run/port tells it (ADR-0073)."""
+    kotlin = (ROOT / "apps/frontend/android/app/src/main/kotlin/com/dkbondtracker/app/MainActivity.kt").read_text(encoding="utf-8")
+    assert reads_from_outside(kotlin) == []
+    assert "DKBT_PORT" not in kotlin
+    planted = kotlin.replace('"LC_CTYPE" to "UTF-8",', '"LC_CTYPE" to intent.getStringExtra("port"),')
+    assert planted != kotlin and reads_from_outside(planted) == ["intent"]
