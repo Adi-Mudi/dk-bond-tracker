@@ -1,7 +1,7 @@
 """Every change has an issue with the filled form, the Developer's clear approval and the right size (CONTRIBUTING.md).
 
 Usage: check_change.py --form                      print the empty form, for `gh issue create --body-file`
-       check_change.py --issue 570                 before the first commit: is the form filled and approved?
+       check_change.py --issue 570                 before the first commit: is it open, the form filled and approved?
        check_change.py --pull 571 --base origin/feat   the pull request, its commits and files against its issue
        check_change.py --after                     what was left open after a merge or behind a closed issue
 exit 1: something is missing. It only reads GitHub; numbers below FIRST are older than the rule and are not judged.
@@ -404,15 +404,24 @@ def revisions_of(number, body, created):
     return sorted(known) or [(created, body or "")]
 
 
-def check_issue(number):
-    issue = github(f"repos/{REPO}/issues/{number}")
+def issue_gaps(number, issue, merged=False):
+    """The issue as GitHub shows it: form, day of its beginning, what is missing. merged: GitHub closed it itself by the merge."""
     if "pull_request" in issue:
         return {}, None, [f"#{number} is a pull request, not an issue"]
+    closed = [f"#{number} is closed: work needs an open issue"] if issue["state"] == "closed" and not merged else []
     form = answers(issue["body"])
     if "Kind" not in form:
-        return {}, None, [f"#{number} has no change form: open one with .github/ISSUE_TEMPLATE/change.yml or --form"]
+        return (
+            {},
+            None,
+            [*closed, f"#{number} has no change form: open one with .github/ISSUE_TEMPLATE/change.yml or --form"],
+        )
     opened = datetime.fromisoformat(issue["created_at"])
-    return form, opened, [f"#{number}: {gap}" for gap in form_gaps(form, matrix_rows())]
+    return form, opened, closed + [f"#{number}: {gap}" for gap in form_gaps(form, matrix_rows())]
+
+
+def check_issue(number, merged=False):
+    return issue_gaps(number, github(f"repos/{REPO}/issues/{number}"), merged)
 
 
 def check_pull(number, base):
@@ -424,7 +433,7 @@ def check_pull(number, base):
     if len(issues) != 1:
         robot = " A helper makes the robot's offer in an own branch." if pull["user"]["type"] == "Bot" else ""
         return [f'the text must close exactly one issue ("Closes #570"), it closes {len(issues)}.{robot}']
-    form, opened, out = check_issue(issues[0])
+    form, opened, out = check_issue(issues[0], merged=bool(pull.get("merged_at")))
     if not form:
         return out
     start = run("git", "merge-base", base, "HEAD").strip()

@@ -9,4 +9,8 @@ refs="$(cat)"
   echo "pre-push: nothing was pushed." >&2; exit 1; }
 python3 tools/versioning/check_versions.py --base origin/feat >&2 || {
   echo "pre-push: nothing was pushed. A mistake in a commit that is not on GitHub yet can still be repaired there." >&2; exit 1; }
+# every new commit and the name of every new branch have an open, approved issue (#773)
+printf '%s\n' "$refs" | python3 -B tools/git-hooks/issue_number.py push "${1:-}" >&2 || {
+  [ $? = 3 ] || echo "pre-push: the check of the issue numbers did not run: python3 or a file of the check does not work here. Run make setup, then push again." >&2
+  echo "pre-push: nothing was pushed." >&2; exit 1; }
 own="$HOME/.git-hooks/pre-push"; [ ! -x "$own" ] || { printf '%s\n' "$refs" | exec "$own" "$@"; }

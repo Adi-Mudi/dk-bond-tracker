@@ -171,7 +171,7 @@ Only these 2 stops per feature; questions wait for the next stop. While the Deve
 
 ## Workflow Rules (Q1–Q5, user-defined 2026-11-06)
 
-Q1. One branch for each feature, made from the newest `feat` and named after it (`feat-010-fetch-states`); one branch at a time (Developer 2026-12-26). While the audit of an open branch runs, the next feature may start on a sub-branch made from it; it is merged after that branch (Developer 2026-12-26).
+Q1. One branch for each feature, made from the newest `feat`; its name begins with the number of its issue (`773-issue-number-lock`), and so does the folder of a work tree; a hook and a guard refuse others, branches of before 2027-01-03 keep their names (Developer 2027-01-02, #773). One branch at a time (Developer 2026-12-26). While the audit of an open branch runs, the next feature may start on a sub-branch made from it; it is merged after that branch (Developer 2026-12-26).
 
 Q2. Fix only one issue at a time. Test the changes, push the branch, open a pull request, complete the review process, and then merge it.
 

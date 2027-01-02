@@ -1,0 +1,486 @@
+"""Everything has its issue number (#773): commit, branch, work tree, push. Each rule with a planted mistake, and each
+thing that must go on working. Real git with the real hooks, in an invented project with invented answers of GitHub."""
+
+import copy
+import json
+import os
+import shutil
+import subprocess
+from pathlib import Path
+
+import pytest
+
+ROOT = Path(__file__).resolve().parents[2]
+PARTS = ("tools/git-hooks", "tools/versioning", "tools/records")
+FILES = ("config/scripts/check_change.py", "docs/planning/traceability-matrix.json")
+BEFORE, AFTER = "2026-12-20T12:00:00+05:30", "2027-01-05T12:00:00+05:30"  # the rule began after 2027-01-02
+GH = """#!/bin/sh
+echo "$2" >> "$ANSWERS/tried"
+[ ! -e "$ANSWERS/offline" ] || { echo "error connecting to api.github.com token-abc" >&2; exit 1; }
+echo "$2" >> "$ANSWERS/asked"
+file="$ANSWERS/${2##*/}.json"
+[ -e "$file" ] || { echo "gh: Not Found (HTTP 404)" >&2; exit 1; }
+cat "$file"
+"""
+FORM = {
+    "Kind": "Settings",
+    "Class": "Preventive",
+    "Size": "M",
+    "Way": "Normal",
+    "What and why": "A lock.",
+    "What it touches": "tools/git-hooks/",
+    "Locked records to reopen": "none",
+    "Row of the traceability matrix": "none, because it is a tool",
+    "Tests, cost and days": "new tests, 1 day",
+    "Released versions it affects": "none",
+    "Users are told": "No, because nothing changes for them",
+    "Risks, security and privacy": "none",
+    "Request in the Developer's own words": "Everything should have the issue number now",
+    "What is there today": "A missing number is found very late today",
+    "What will be different": "A missing number is refused at once here",
+    "Why the Developer wants it": "They want to follow each change to its issue",
+    "What was agreed and what was not": "The hooks are agreed, the merge is not",
+    "Date of the approval": "2026-12-20 10:00",
+}
+
+
+class Project:
+    def __init__(self, folder):
+        """Made once; each test gets its own copy (at)."""
+        self.env = {}
+        self.at(folder)
+        for part in PARTS:
+            shutil.copytree(ROOT / part, self.top / part, ignore=shutil.ignore_patterns("__pycache__", "check_locks.py"))
+        for name in FILES:
+            (self.top / name).parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy(ROOT / name, self.top / name)
+        self.answers.mkdir()
+        (folder / "bin").mkdir()
+        (folder / "bin/gh").write_text(GH, encoding="utf-8")
+        (folder / "bin/gh").chmod(0o755)
+        self.on(BEFORE)
+        self.git("init", "-q", "--bare", "-b", "feat", "../server.git")
+        self.git("init", "-q", "-b", "feat")
+        (self.top / "CHANGELOG.md").write_text("# Changelog\n\n## [Unreleased]\n\n## [1.0.0] - 2026-12-01 — 1.0.0+first-version-made\n", encoding="utf-8")
+        self.git("add", ".")
+        self.git("commit", "-qm", "docs: start without a number")
+        self.git("remote", "add", "origin", "../server.git")
+        self.git("branch", "old-work")
+        self.git("branch", "only-here")
+        self.git("branch", "only-there")
+        self.git("push", "-q", "origin", "feat", "old-work", "only-there")
+        self.git("branch", "-D", "only-there")
+        self.git("config", "core.hooksPath", "tools/git-hooks")
+        self.issue(773)
+        self.on(AFTER)
+
+    def at(self, folder):
+        self.folder, self.top, self.answers = folder, folder / "project", folder / "answers"
+        # nothing of this computer's own git settings, and nothing a running hook hands over
+        days = {k: v for k, v in self.env.items() if k.endswith("_DATE")}
+        self.env = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
+        self.env |= days | {"HOME": str(folder), "GIT_CONFIG_NOSYSTEM": "1", "ANSWERS": str(self.answers), "GIT_EDITOR": "true"}
+        self.env["PATH"] = f"{folder / 'bin'}:{self.env['PATH']}"
+        for who in ("AUTHOR", "COMMITTER"):
+            self.env |= {f"GIT_{who}_NAME": "t", f"GIT_{who}_EMAIL": "t@example.invalid"}
+        return self
+
+    def on(self, day):
+        self.env |= {"GIT_AUTHOR_DATE": day, "GIT_COMMITTER_DATE": day}
+
+    def issue(self, number, state="open", form=FORM, **more):
+        text = "\n\n".join(f"### {k}\n\n{v}" for k, v in form.items())
+        one = {"number": number, "state": state, "body": text, "created_at": "2026-12-20T00:00:00Z", **more}
+        (self.answers / f"{number}.json").write_text(json.dumps(one), encoding="utf-8")
+
+    def run(self, *args, where=None, given=None):
+        out = subprocess.run(args, cwd=where or self.top, env=self.env, capture_output=True, text=True, input=given, check=False)
+        return out.returncode, out.stdout + out.stderr
+
+    def git(self, *args, where=None):
+        """It must work."""
+        code, out = self.run("git", *args, where=where)
+        assert code == 0, f"git {' '.join(args)}: {out}"
+        return out.strip()
+
+    def refused(self, *args, word, where=None):
+        code, out = self.run("git", *args, where=where)
+        assert code != 0, f"git {' '.join(args)} went through"
+        assert word in out, out
+        assert "Traceback" not in out, out
+        return out
+
+    def commit(self, text="docs: a change (#773)", file="a.txt", where=None):
+        (Path(where or self.top) / file).write_text(text, encoding="utf-8")
+        self.git("add", file, where=where)
+        self.git("commit", "-qm", text, where=where)
+
+    def unchecked(self, text, file="a.txt"):
+        """A commit that no hook saw, as one from a computer without the hooks."""
+        (self.top / file).write_text(text, encoding="utf-8")
+        self.git("add", file)
+        self.git("-c", "core.hooksPath=/dev/null", "commit", "-qm", text)
+
+    def branches(self):
+        return self.git("for-each-ref", "--format=%(refname:short)", "refs/heads").split()
+
+
+@pytest.fixture(scope="module")
+def first(tmp_path_factory):
+    return Project(tmp_path_factory.mktemp("first"))
+
+
+@pytest.fixture
+def project(first, tmp_path):
+    shutil.copytree(first.folder, tmp_path / "own", symlinks=True)
+    return copy.copy(first).at(tmp_path / "own")
+
+
+NO_ISSUE = "names no issue"
+NO_NUMBER = "no issue number in its name"
+
+
+# 1. the commit
+
+
+def test_a_commit_without_a_number_is_refused(project):
+    for text in ("docs: a change", "docs: a change 773", "docs: a change\n\nsee x#773 and #0 and #aa773", "docs: colour #112233"):
+        project.refused("commit", "--allow-empty", "-m", text, word=NO_ISSUE)
+    assert project.git("rev-list", "--count", "HEAD") == "1"
+
+
+def test_a_commit_with_a_number_passes_without_internet(project):
+    (project.answers / "offline").touch()
+    for text in ("docs: a change (#773)", "docs: a change\n\nCloses #773.", "docs: #770 and #771 together"):
+        project.git("commit", "-q", "--allow-empty", "-m", text)
+    assert not (project.answers / "tried").exists()
+
+
+@pytest.mark.parametrize("mark", ["#", ";"])
+def test_a_number_in_a_comment_of_git_does_not_count(project, mark):
+    project.git("config", "core.commentChar", mark)
+    text = project.folder / "text"
+    text.write_text(f"docs: a change\n\n{mark} on branch #773\n", encoding="utf-8")
+    project.refused("commit", "--allow-empty", "-F", str(text), word=NO_ISSUE)
+    cut = f"{mark} ------------------------ >8 ------------------------"
+    text.write_text(f"docs: a change\n\n{cut}\ndiff --git a/a b/a\n+see #773\n", encoding="utf-8")
+    project.refused("commit", "--allow-empty", "-F", str(text), word=NO_ISSUE)
+
+
+def test_a_real_merge_needs_no_number_but_its_title_alone_is_no_merge(project):
+    project.refused("commit", "--allow-empty", "-m", "Merge branch 'x' into y", word=NO_ISSUE)
+    project.git("switch", "-qc", "773-one")
+    project.commit()
+    project.git("switch", "-q", "old-work")
+    project.commit(file="b.txt")
+    project.git("merge", "-q", "--no-ff", "-m", "Merge branch '773-one'", "773-one")
+    assert len(project.git("log", "-1", "--format=%P").split()) == 2
+    project.refused("commit", "--allow-empty", "-m", "Merge branch 'x' into y", word=NO_ISSUE)
+
+
+def test_a_merge_with_a_conflict_is_finished_in_a_work_tree_too(project):
+    tree = project.folder / "773-tree"
+    project.git("switch", "-qc", "773-one")
+    project.commit("docs: one (#773)")
+    project.git("worktree", "add", "-q", "-b", "773-two", str(tree), "feat")
+    project.commit("docs: two (#773)", where=tree)
+    assert project.run("git", "merge", "773-one", where=tree)[0] == 1
+    (tree / "a.txt").write_text("both", encoding="utf-8")
+    project.git("add", "a.txt", where=tree)
+    project.git("commit", "-q", "--no-edit", where=tree)
+
+
+def test_a_squashed_merge_is_no_merge(project):
+    project.git("switch", "-qc", "773-one")
+    project.commit()
+    project.git("switch", "-q", "feat")
+    project.git("merge", "-q", "--squash", "773-one")
+    project.refused("commit", "-m", "Merge branch '773-one'", word=NO_ISSUE)
+
+
+def test_the_release_of_the_version_program_is_proved(project):
+    project.commit("feat: add the yearly list (#773)")
+    # its own commit goes through the hooks
+    code, out = project.run("python3", "-B", "tools/versioning/release.py", "--apply", "--since-release", "--no-tag")
+    assert code == 0, out
+    title = project.git("log", "-1", "--format=%s")
+    assert title.startswith("chore(release): 1.1.0+") and "#" not in title
+    line = f"HEAD {project.git('rev-parse', 'HEAD')} refs/heads/773-release {'0' * 40}\n"
+    code, out = project.run("python3", "-B", "tools/git-hooks/issue_number.py", "push", "origin", given=line)
+    assert code == 0, out
+    (project.top / "b.txt").write_text("x", encoding="utf-8")
+    project.git("add", "b.txt")
+    project.refused("commit", "-m", "chore(release): 1.2.0+planted-by-somebody", word=NO_ISSUE)
+    project.refused("commit", "-m", "chore(release): begin", word=NO_ISSUE)
+    project.git("reset", "-q")
+    project.git("commit", "-q", "--allow-empty", "-m", "chore(release): begin")  # the empty first commit of the robot
+
+
+def test_a_false_release_is_refused_at_the_push(project):
+    project.git("switch", "-qc", "773-one")
+    project.unchecked("chore(release): 1.2.0+planted-by-somebody")
+    project.refused("push", "-q", "origin", "773-one", word=NO_ISSUE)
+
+
+def test_amend_needs_the_number_too(project):
+    project.git("switch", "-qc", "773-one")
+    project.commit()
+    project.git("commit", "-q", "--amend", "--no-edit")
+    project.refused("commit", "--amend", "-m", "docs: another text", word=NO_ISSUE)
+
+
+# 2. the push
+
+
+def test_a_good_push_passes_and_each_issue_is_asked_once(project):
+    project.git("switch", "-qc", "773-one")
+    project.commit()
+    project.commit("docs: more (#773)")
+    project.git("push", "-q", "origin", "773-one")
+    asked = (project.answers / "asked").read_text(encoding="utf-8").split()
+    assert len(asked) == 1 and asked[0].endswith("/issues/773")
+
+
+WRONG = [
+    ("does not exist", None),
+    ("is closed", {"state": "closed"}),
+    ("is a pull request", {"pull_request": {"url": "x"}}),
+    ("has no change form", {"form": {}}),
+    ("without it the change is not approved", {"form": FORM | {"Date of the approval": "not yet"}}),
+    ("not only yes", {"form": FORM | {"Why the Developer wants it": "yes"}}),
+]
+
+
+@pytest.mark.parametrize(("word", "what"), WRONG)
+def test_a_push_with_a_wrong_issue_is_refused(project, word, what):
+    if what is not None:
+        project.issue(774, **what)
+    project.git("switch", "-qc", "773-one")
+    project.commit("docs: a change (#774)")
+    project.refused("push", "-q", "origin", "773-one", word=word)
+    assert "773-one" not in project.git("ls-remote", "origin")
+
+
+def test_one_good_issue_in_a_text_is_enough(project):
+    project.issue(700, state="closed")
+    project.issue(701, pull_request={"url": "x"})
+    project.git("switch", "-qc", "773-one")
+    project.commit("docs: repair what #700 left open, see pull request #701 (#773)")
+    project.git("push", "-q", "origin", "773-one")
+
+
+def test_a_number_that_does_not_exist_is_refused_also_as_a_mention(project):
+    project.git("switch", "-qc", "773-one")
+    project.commit("docs: as in #9999 (#773)")
+    project.refused("push", "-q", "origin", "773-one", word="#9999 does not exist")
+
+
+def test_every_new_commit_counts_not_only_the_last(project):
+    project.git("switch", "-qc", "773-one")
+    project.unchecked("docs: no number")
+    bad = project.git("rev-parse", "--short=9", "HEAD")
+    project.commit()
+    assert bad in project.refused("push", "-q", "origin", "773-one", word=NO_ISSUE)
+
+
+def test_what_github_has_already_is_not_asked_again(project):
+    """Old commits without a number, and those that came in from feat or from another pushed branch."""
+    project.git("switch", "-q", "old-work")
+    project.unchecked("docs: old and pushed")
+    project.git("-c", "core.hooksPath=/dev/null", "push", "-q", "origin", "old-work")
+    project.git("switch", "-q", "feat")
+    project.unchecked("docs: in feat", "b.txt")
+    project.git("-c", "core.hooksPath=/dev/null", "push", "-q", "origin", "feat")
+    project.git("switch", "-qc", "773-one", "old-work")
+    project.git("merge", "-q", "--no-edit", "origin/feat")
+    project.commit(file="c.txt")
+    project.git("push", "-q", "../server.git", "773-one")  # by its address, as gh does it
+    project.git("push", "-q", "origin", "773-one")
+
+
+def test_only_two_parents_make_a_merge_at_the_push(project):
+    project.git("switch", "-qc", "773-one")
+    project.unchecked("Merge branch 'x' into y")
+    project.refused("push", "-q", "origin", "773-one", word=NO_ISSUE)
+
+
+def test_revert_and_cherry_pick_are_caught_at_the_push(project):
+    project.issue(700, state="closed")
+    project.git("switch", "-qc", "773-one")
+    project.unchecked("docs: old one (#700)")
+    project.git("-c", "core.hooksPath=/dev/null", "push", "-q", "origin", "773-one")
+    project.git("revert", "--no-edit", "HEAD")  # git names the old issue in the title
+    project.refused("push", "-q", "origin", "773-one", word="is closed")
+    project.git("commit", "-q", "--amend", "-m", 'Revert "docs: old one (#700)"', "-m", "It was wrong (#773)")
+    project.git("push", "-q", "origin", "773-one")
+    project.git("cherry-pick", "HEAD~1")
+    project.refused("push", "-q", "origin", "773-one", word="is closed")
+
+
+def test_without_an_answer_of_github_the_push_goes_on_and_says_so(project):
+    (project.answers / "offline").touch()
+    project.git("switch", "-qc", "773-one")
+    project.commit()
+    project.commit("docs: more (#774)")
+    out = project.git("push", "-q", "origin", "773-one")
+    assert out.count("could not be checked") == 1
+    assert len((project.answers / "tried").read_text(encoding="utf-8").split()) == 1  # nobody waits again and again
+    assert "#773" in out and "token" not in out
+    project.unchecked("docs: no number", "b.txt")  # what needs no internet is still checked
+    project.refused("push", "-q", "origin", "773-one", word=NO_ISSUE)
+
+
+def test_without_gh_the_push_goes_on_and_says_so(project):
+    project.git("switch", "-qc", "773-one")
+    project.commit()
+    (project.folder / "bin/gh").unlink()
+    bare = project.folder / "few"
+    bare.mkdir()
+    for name in ("git", "python3", "bash", "sh", "cat", "grep", "dirname", "env", "sed", "tail"):
+        (bare / name).symlink_to(shutil.which(name))
+    project.env["PATH"] = str(bare)
+    assert "could not be checked" in project.git("push", "-q", "origin", "773-one")
+
+
+def test_words_of_a_commit_are_never_run(project):
+    project.git("switch", "-qc", "773-one")
+    project.commit("docs: $(touch planted) `touch planted` ; touch planted (#773)")
+    project.git("push", "-q", "origin", "773-one")
+    assert not (project.top / "planted").exists()
+
+
+# 4. branches and work trees
+
+WITHOUT = ["work", "feat-033-connect", "feat-240-designs", "comparison-form-2", "a_773", "773x", "773.1-x", "0773-x", "release-1.773.0", "version-robot-x", "dependabot", "feat2"]
+WITH = ["773-issue-number-lock", "537-fetch-type", "fix/537-type", "issue-537", "773-x/rest", "fix-issue-537-type", "773", "version-robot-123-1", "dependabot/pip/apps/backend/x-1.2.3"]
+
+
+def test_a_new_branch_without_a_number_is_refused(project):
+    before = project.branches()
+    for name in WITHOUT:
+        project.refused("branch", name, word=NO_NUMBER)
+    assert project.branches() == before
+
+
+def test_every_way_to_make_a_branch(project):
+    tree = project.folder / "773-tree"
+    for args in (["switch", "-c", "work"], ["checkout", "-b", "work"], ["worktree", "add", "-b", "work", str(tree)],
+                 ["worktree", "add", str(project.folder / "work")], ["update-ref", "refs/heads/work", "HEAD"], ["stash", "branch", "work"]):
+        if args[0] == "stash":
+            (project.top / "CHANGELOG.md").write_text("x", encoding="utf-8")
+            project.git("stash", "-q")
+        project.refused(*args, word=NO_NUMBER)
+    assert "work" not in project.branches()
+    assert not tree.exists()
+    assert not (project.folder / "work").exists()
+    (project.top / "tools/git-hooks/pre-commit").unlink()  # it stops such a commit already, for another reason
+    project.git("checkout", "-q", "--orphan", "alone")  # git makes the branch with its first commit
+    project.refused("commit", "--allow-empty", "-m", "docs: x (#773)", word=NO_NUMBER)
+
+
+def test_a_new_branch_with_a_number_or_a_free_name_passes(project):
+    for name in WITH:
+        project.git("branch", name)
+    assert set(WITH) <= set(project.branches())
+
+
+def test_feat_dev_and_main_are_free(project):
+    for name in ("dev", "main"):
+        project.git("branch", name)
+    project.git("fetch", "-q", "origin", "feat:refs/heads/dev")
+
+
+def test_a_new_name_at_the_push(project):
+    project.refused("push", "-q", "origin", "feat:refs/heads/work", word=NO_NUMBER)
+    project.git("branch", "773-one")
+    project.git("branch", "-m", "773-one", "work")  # git does not show a rename to the hook
+    project.refused("push", "-q", "origin", "work", word=NO_NUMBER)
+
+
+def test_the_number_in_a_new_name_is_an_open_issue(project):
+    project.issue(774, state="closed")
+    project.git("branch", "774-one")
+    project.refused("push", "-q", "origin", "774-one", word="is closed")
+    project.issue(537, form={})  # open, but from the time before the form: making the branch is allowed, its push waits for the form
+    project.git("branch", "537-two")
+    project.refused("push", "-q", "origin", "537-two", word="has no change form")
+    project.git("branch", "773-three")
+    project.git("push", "-q", "origin", "773-three")
+
+
+def test_a_branch_of_before_keeps_its_name_at_its_first_push(project):
+    project.git("switch", "-q", "only-here")
+    project.commit()
+    project.git("push", "-q", "origin", "only-here")
+    project.git("branch", "-m", "old-work", "young")  # an old branch with a new name is a new name
+    project.refused("push", "-q", "origin", "young", word=NO_NUMBER)
+
+
+def test_old_branches_and_work_trees_go_on(project):
+    project.git("switch", "-q", "old-work")
+    project.commit()
+    project.git("push", "-q", "origin", "old-work")
+    tree = project.folder / "old-tree"
+    project.git("switch", "-q", "feat")
+    project.git("worktree", "add", "-q", str(tree), "old-work")
+    project.commit("docs: in the tree (#773)", "b.txt", tree)
+    project.git("push", "-q", "origin", "old-work", where=tree)
+
+
+def test_a_branch_of_github_is_taken_without_a_number(project):
+    project.git("checkout", "-q", "only-there")
+    project.git("switch", "-q", "feat")
+    project.git("branch", "-D", "only-there")
+    project.git("update-ref", "-d", "refs/remotes/origin/only-there")
+    project.git("fetch", "-q", "origin", "only-there:only-there")
+    assert "only-there" in project.branches()
+
+
+def test_a_branch_that_comes_on_the_same_line_as_its_remote_one(project):
+    """git fetch can write both in one step; then only the lines of this step show that GitHub has the branch."""
+    new = project.git("rev-parse", "HEAD")
+    lines = "".join(f"{'0' * 40} {new} {ref}/fresh\n" for ref in ("refs/heads", "refs/remotes/origin"))
+    for given, want in ((lines, 0), (lines.splitlines()[0], 3)):
+        assert project.run("python3", "-B", "tools/git-hooks/issue_number.py", "refs", given=given)[0] == want
+
+
+def test_daily_git_goes_on(project):
+    """fetch, pull, rebase, stash, detached HEAD, reset, delete, pack-refs, gc; with branches of before, without a number."""
+    project.git("fetch", "-q", "--all", "--prune")
+    project.git("switch", "-q", "old-work")
+    project.git("branch", "--set-upstream-to=origin/feat")
+    project.git("pull", "-q", "--no-rebase")
+    project.commit()
+    project.commit("docs: more (#773)", "b.txt")
+    project.git("rebase", "-q", "--force-rebase", "HEAD~2")
+    project.git("pull", "-q", "--rebase")
+    (project.top / "a.txt").write_text("other", encoding="utf-8")
+    project.git("stash", "-q")
+    project.git("stash", "pop", "-q")
+    project.git("checkout", "-q", "--", "a.txt")
+    project.git("checkout", "-q", "--detach", "HEAD~1")
+    project.commit("docs: detached (#773)", "c.txt")
+    project.git("switch", "-q", "old-work")
+    project.git("reset", "-q", "--hard", "HEAD~1")
+    project.git("branch", "-f", "only-here", "old-work")
+    project.git("pack-refs", "--all")
+    project.git("gc", "-q")
+    project.git("branch", "-f", "only-here", "feat")
+    project.git("branch", "-D", "only-here")
+    assert set(project.branches()) == {"feat", "old-work"}
+
+
+def test_a_push_that_deletes_asks_for_no_number(project):
+    project.git("push", "-q", "origin", "--delete", "only-there")
+
+
+# the hook itself is broken
+
+
+def test_a_broken_hook_says_so(project):
+    (project.top / "tools/git-hooks/issue_number.py").unlink()
+    code, out = project.run("git", "branch", "work")
+    assert code == 0
+    assert out.count("could not be checked") == 1
+    out = project.refused("commit", "--allow-empty", "-m", "docs: a change (#773)", word="the check of the issue number did not run")
+    assert "nothing was committed" in out

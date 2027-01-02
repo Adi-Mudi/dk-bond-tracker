@@ -5,10 +5,10 @@ This project is open source ([MIT licence](LICENSE)). Everyone is welcome to rea
 ## Send a change
 
 1. Open an issue first with the form **Change**, or pick an open one. Every field is needed; work starts after the approval stands in it.
-2. Fork the repository and make a branch from `feat`.
+2. Fork the repository and make a branch from `feat`. Its name begins with the number of the issue (Example: `570-next-payment`), and so does the folder of a new work tree.
 3. Run `make setup` once, then `make test`, `make lint` and `make check` before you send it.
 4. Open a pull request **into `feat`**. Say what changed, why, and how you tested it. Say so if an AI tool wrote code.
-5. Write commits as Conventional Commits (Example: `fix(app-shell): keep the menu open`): subject at most 72 characters, and say why in the text below it. Every commit names the issue (`#570`), and the pull request says `Closes #570`. When `feat` has moved on, merge it into your branch; do not rebase what you pushed.
+5. Write commits as Conventional Commits (Example: `fix(app-shell): keep the menu open`): subject at most 72 characters, and say why in the text below it. Every commit names the issue (`#570`), and the pull request says `Closes #570`. After `make setup` the hooks refuse a commit without a number, a new branch without one, and a push whose issue is closed, not approved or not there; further numbers in a text may be closed. When `feat` has moved on, merge it into your branch; do not rebase what you pushed.
 6. The checks must be green. The maintainer reviews it and decides; an answer can take some days.
 
 ## How large is the change?

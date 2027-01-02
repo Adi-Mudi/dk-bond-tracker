@@ -311,6 +311,24 @@ def test_a_stopgap_is_taken_out_or_has_its_own_issue(words, good):
     assert (found == []) is good
 
 
+def test_a_closed_issue_is_refused_until_the_merge(monkeypatch):
+    """#773: a closed issue is no order for new work; after the merge GitHub has closed it itself, and that is right."""
+    issue = {"body": body(), "created_at": "2027-01-04T00:00:00Z", "state": "open"}
+    pull = {"body": "Closes #570", "user": {"type": "User"}, "labels": [], "merged_at": None}
+    monkeypatch.setattr(change, "github", lambda path: pull if "/pulls/" in path else issue)
+    monkeypatch.setattr(change, "matrix_rows", lambda: ROWS)
+    monkeypatch.setattr(change, "run", lambda *a: "")
+    monkeypatch.setattr(change.rt, "text_at", lambda *a: "ID,Status\n")
+    monkeypatch.setattr(change, "work", lambda *a: ([commit()], ["docs/a.md"], ""))
+    monkeypatch.setattr(change, "revisions_of", lambda *a: [(datetime(2027, 1, 5, 14, tzinfo=change.INDIA), body())])
+    assert change.check_issue(570)[2] == change.check_pull(700, "origin/feat") == []
+    issue["state"] = "closed"
+    assert any("#570 is closed" in one for one in change.check_issue(570)[2])
+    assert any("#570 is closed" in one for one in change.check_pull(700, "origin/feat"))
+    pull["merged_at"] = "2027-01-06T00:00:00Z"
+    assert change.check_pull(700, "origin/feat") == []
+
+
 def test_the_form_on_github_has_the_same_fields_and_choices():
     form = yaml.safe_load((ROOT / ".github/ISSUE_TEMPLATE/change.yml").read_text(encoding="utf-8"))
     fields = [one for one in form["body"] if one["type"] != "markdown"]
