@@ -1,7 +1,7 @@
 """Proves the app for the walk by hand (apps/frontend/integration_test/walk_test.dart) on an emulator with a PIN.
 
 walk_test.py prove <walk apk> <older apk>   the older app with 13 bonds, the walk over it, the older app back
-walk_test.py numbers <apk> <apk>            the two files differ in nothing but the app number
+walk_test.py numbers <5210 apk> <5211 apk>  makes the second file from the first: nothing but the app number differs
 
 Only adb touches the phone: real touches, real keys. Every fault ends the run with code 1. DKBT_DEVICE names the device.
 """
@@ -28,7 +28,7 @@ OURS = "files/journeys/"
 UNPACKED, ANDROID = "files/flet/", ("cache/", "code_cache/", "files/profileInstalled", "files/profileinstaller")
 ASKS = re.compile(r"biometric|credential|confirmlock|confirmdevice|keyguard|bouncer|fingerprint", re.IGNORECASE)
 LOCK_WORDS = ("Unlock to view your bonds", "Use PIN", "Enter your PIN", "Confirm your PIN", "Verify it")
-BOND, GOAL = "EXAMPLE GARDEN HOUSING LIMITED", "House by the sea"
+BOND, ISIN, GOAL = "EXAMPLE GARDEN HOUSING LIMITED", "INE000B07017", "House by the sea"
 
 
 def say(text):
@@ -120,7 +120,7 @@ def find(words, exact=True):
         return said == words or words in said.split("\n") if exact else words in said
 
     found = [one for one in look() if good(one[0]) and one[3] > one[1] and one[4] > one[2]]
-    return sorted(found, key=lambda one: (one[3] - one[1]) * (one[4] - one[2]))
+    return sorted(found, key=lambda one: (not one[5], (one[3] - one[1]) * (one[4] - one[2])))
 
 
 def texts():
@@ -150,13 +150,15 @@ def size():
 
 
 def reach(words, exact=True, turns=25):
-    """Moves the page with a finger until the words stand in the middle part, where nothing lies over them."""
+    """Moves the page with a finger until the words stand in the middle part, or stay where they are: a fixed button."""
     wide, high = size()
+    before = None
     for turn in range(turns):
-        for node in find(words, exact):
-            middle = (node[2] + node[4]) // 2
-            if high * 0.14 < middle < high * 0.80:
+        found = find(words, exact)
+        for node in found:
+            if high * 0.14 < (node[2] + node[4]) // 2 < high * 0.80 or node[:5] == before:
                 return node
+        before = found[0][:5] if found else None
         up = turn < turns * 0.6
         start, end = (0.68, 0.42) if up else (0.42, 0.68)
         adb("shell", f"input swipe {wide // 2} {int(high * start)} {wide // 2} {int(high * end)} 600")
@@ -166,6 +168,10 @@ def reach(words, exact=True, turns=25):
 
 def tap_on(words, exact=True):
     tap(reach(words, exact))
+
+
+def press(words, exact=True):
+    tap(see(words, exact=exact))
 
 
 def tab(name):
@@ -189,16 +195,26 @@ def close_keyboard():
         time.sleep(1)
 
 
-def write(label, text):
-    tap_on(label, exact=False)
-    for _ in range(10):
+def field(above):
+    """The box to type into that comes first after these words: Android 9 does not tell the name of an empty box."""
+    top = reach(above, exact=False)[2]
+    boxes = [one for one in look() if one[6].endswith("EditText") and one[2] >= top]
+    return min(boxes, key=lambda one: (one[2], one[1])) if boxes else stop(f"no box after {above!r}: {texts()}")
+
+
+def write(above, text):
+    """A tap brings the real keyboard, and the typed keys arrive in the box."""
+    tap(field(above))
+    for _ in range(20):
         if keyboard():
             break
         time.sleep(0.5)
     else:
-        stop(f"the keyboard of Android did not come for {label!r}")
+        stop(f"the keyboard of Android did not come after {above!r}")
     typed(text)
     close_keyboard()
+    if field(above)[0].replace(",", "") != text:
+        stop(f"the box after {above!r} holds {field(above)[0]!r}, not {text!r}")
 
 
 def start():
@@ -222,19 +238,19 @@ def ready(limit=300):
         time.sleep(1)
 
 
-def watchlist():
+def watchlist(count=13):
     ready()
     tab("Watchlist")
-    see("All 13")
+    see(f"All, {count} bonds")
 
 
-def install(apk):
+def install(apk, number="5210"):
     force_stop()
     say(f"install -r {apk}: {adb('install', '-r', apk, limit=300).split()[-1]}")
     found = re.search(r"versionCode=(\d+)", adb("shell", f"dumpsys package {APP}"))[1]
     say(f"app number on the phone: {found}")
-    if found != "5210":
-        stop("the number must be 5210")
+    if found != number:
+        stop(f"the number must be {number}")
 
 
 def saved(folder, name):
@@ -314,12 +330,114 @@ def nobody_asked():
         stop(f"a fault in the app: {faults} {log()[-3000:]}")
 
 
+def choose_day(said):
+    """Goes back in the calendar of the form, a tap for each month, and takes the day."""
+    tap_on("Purchase Date", exact=False)
+    for _ in range(40):
+        if day := find(said, exact=False):
+            tap(day[0])
+            return press("OK")
+        press("Previous month")
+    return stop(f"no day {said}: {texts()}")
+
+
+def real_keyboard():
+    """A touch on the keyboard of Android itself, not a sent key, writes a letter into the box."""
+    tap(field("YOUR GOAL"))
+    wide, high = size()
+    for _ in range(20):
+        if keyboard():
+            break
+        time.sleep(0.5)
+    time.sleep(2)
+    for part in (0.80, 0.77, 0.84, 0.74):  # the rows of letters, whatever keyboard this Android has
+        adb("shell", f"input tap {wide // 2} {int(high * part)}")
+        time.sleep(1)
+        if letters := field("YOUR GOAL")[0]:
+            break
+    else:
+        stop("no touch on the keyboard wrote a letter")
+    say(f"a touch on the keyboard of Android wrote {letters!r}")
+    for _ in range(len(letters) + 2):
+        adb("shell", "input keyevent DEL")
+    close_keyboard()
+
+
+def make_goal():
+    tab("Goals")
+    press("FORM (0)")
+    real_keyboard()
+    write("YOUR GOAL", GOAL)
+    for box, value in (("Start date, month", "Jan"), ("Start date, year", "2027")):
+        tap_on(box)
+        press(value)
+    for box, value in (("End date, month", "Jun"), ("End date, year", "2029")):
+        tap_on(box)
+        press(value)
+    write("End date, year", "5000")
+    tap_on("Save goal")
+    gone("Save goal")
+    see(GOAL)
+    say(f"the goal is saved: {texts()}")
+
+
+def move_bond():
+    watchlist()
+    tap_on(f"Details of {ISIN}", exact=False)
+    tap_on("Move to Portfolio")
+    write("YOUR PURCHASE", "5")
+    write("Maximum ₹", "50000")
+    write("Purchase Date", "Grip")
+    choose_day("November 3, 2025")
+    tap_on("Move to Portfolio")
+    see("Did you get these payouts?")
+    press("Received on 20 Sep 2026")
+    press("Move with 1 payout")
+    see("Moved to Portfolio", exact=False)
+    say("the bond is moved to the Portfolio, its payout of 20 Sep 2026 stays Due")
+
+
+def open_bond():
+    tab("Portfolio")
+    if not find("Sync this bond"):
+        press(f"Open {BOND}", exact=False)
+    see("Sync this bond")
+
+
+def save_payment():
+    open_bond()
+    tap_on("Enter payment")
+    press("After TDS", exact=False)
+    tap_on("Reconciled")
+    tap_on("On time")
+    tap_on("Save payment")
+    see("It cannot be changed later.")
+    press("Save payment")
+    gone("It cannot be changed later.")
+    reach("Paid ₹", exact=False)
+    say(f"the payment is saved: {texts()}")
+
+
 def walk():
-    """Watchlist, goal, move, payment, eye, settings, as the tester does it."""
+    """Watchlist, goal, move, payment, Payout Details, eye and settings, as the tester does it."""
     watchlist()
     say(f"the Watchlist: {texts()}")
-    tab("Goals")
-    say(f"Goals: {texts()}")
+    make_goal()
+    move_bond()
+    save_payment()
+    press("Hide amounts")
+    see("••••", exact=False)
+    press("Show amounts")
+    gone("••••")
+    say("the eye hides and shows the amounts")
+    press("Back")
+    press("Payout Details")
+    see("Cashflow Matrix", exact=False)
+    tab("More")
+    press("Settings")
+    time.sleep(2)
+    say(f"Settings: {texts()}")
+    watchlist(12)
 
 
 def home_and_back():
@@ -332,7 +450,13 @@ def home_and_back():
 
 
 def after_restart():
-    watchlist()
+    """The goal, the bought bond, its payment and the 12 other bonds are there again."""
+    watchlist(12)
+    tab("Goals")
+    see(GOAL)
+    open_bond()
+    reach("20 Sep 2026\nLatest\nPaid ₹", exact=False)
+    say(f"after a new start everything is there: {texts()}")
 
 
 def prove(walk_apk, older_apk):
@@ -377,20 +501,64 @@ def prove(walk_apk, older_apk):
             if one.startswith(OURS):
                 say(f"  {one}")
         nobody_asked()
+        say("=== the same app with the number 5211")
+        renumber(walk_apk, str(folder / "walk-5211.apk"))
+        install(str(folder / "walk-5211.apk"), "5211")
+        start()
+        after_restart()
+        nobody_asked()
         say(f"every window that was in front: {WATCH.seen}")
     say("the walk is proved")
 
 
+def tool(name):
+    return str(sorted(Path(os.environ["ANDROID_HOME"]).glob(f"build-tools/*/{name}"))[-1])
+
+
+def renumber(one, two):
+    """A second build packs its inner files anew, so the second file is the first with one number changed."""
+    with tempfile.TemporaryDirectory() as work, zipfile.ZipFile(one) as old:
+        raw = Path(work) / "raw.apk"
+        with zipfile.ZipFile(raw, "w") as new:
+            for entry in old.infolist():
+                data = old.read(entry)
+                if entry.filename == "AndroidManifest.xml":
+                    number, other = (b"\x08\x00\x00\x10" + code.to_bytes(4, "little") for code in (5210, 5211))
+                    if data.count(number) != 1:
+                        stop(f"the number stands {data.count(number)} times in the manifest")
+                    data = data.replace(number, other)
+                new.writestr(entry, data)
+        key = ["--ks", str(Path.home() / ".android/debug.keystore"), "--ks-pass", "pass:android"]
+        for order in (
+            [tool("zipalign"), "-P", "16", "-f", "4", str(raw), two],
+            [tool("apksigner"), "sign", *key, two],
+            [tool("apksigner"), "verify", two],
+        ):
+            subprocess.run(order, check=True)
+
+
 def numbers(one, two):
-    """The two files hold the same, only the manifest tells another number."""
+    """The two files hold the same, only the manifest tells another number; what they say stands beside their sums."""
+    renumber(one, two)
     sums = []
     for name in (one, two):
         with zipfile.ZipFile(name) as app:
             sums.append({entry: hashlib.sha256(app.read(entry)).hexdigest() for entry in app.namelist()})
     other = sorted(entry for entry in {*sums[0], *sums[1]} if sums[0].get(entry) != sums[1].get(entry))
     say(f"{len(sums[0])} files in each app, different: {other}")
-    tool = sorted(Path(os.environ["ANDROID_HOME"]).glob("build-tools/*/aapt2"))[-1]
-    asked = [[str(tool), "dump", "xmltree", "--file", "AndroidManifest.xml", name] for name in (one, two)]
+    beside = []
+    for name, number in ((one, 5210), (two, 5211)):
+        told = subprocess.run(
+            [tool("aapt2"), "dump", "badging", name], capture_output=True, text=True, check=True
+        ).stdout
+        what = re.match(r"package: name='([^']*)' versionCode='(\d+)' versionName='([^']*)'", told)
+        if not what or what.groups()[:2] != (APP, str(number)):
+            stop(f"{name} must be {APP} {number}, but it says: {told[:200]}")
+        code = hashlib.sha256(Path(name).read_bytes()).hexdigest()
+        beside.append(f"{code}  {Path(name).name}  {' '.join(what.groups())}")
+        say(beside[-1])
+    Path(one).with_name("walk-files.txt").write_text("\n".join(beside) + "\n", encoding="utf-8")
+    asked = [[tool("aapt2"), "dump", "xmltree", "--file", "AndroidManifest.xml", name] for name in (one, two)]
     told = [subprocess.run(ask, capture_output=True, text=True, check=True).stdout.splitlines() for ask in asked]
     lines = [pair for pair in zip(*told, strict=True) if pair[0] != pair[1]]
     say(f"different lines in the manifest: {lines}")

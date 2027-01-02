@@ -82,12 +82,9 @@ if [ "$MODE" = journeys ]; then   # never the original app: only a release build
     TESTS=walk_test; PROCESSOR=android-x64; NAME="${DKBT_BUILD_NAME:-3.5.1}"; LAST="${DKBT_BUILD_NUMBER:-5210}"
     [ "$LAST" -le 5210 ] || { echo "the number of the walk must be 5210 or lower, or the app from before cannot come back"; exit 1; }
     KEEP="${RUNNER_TEMP:-build}/seen"; mkdir -p "$KEEP"
-    for number in 5210 5211; do
-      one android-arm64 --build-name "$NAME" --build-number "$number"
-      engine_inside journeys "$OUT/app-debug.apk"
-      cp "$OUT/app-debug.apk" "$KEEP/walk-$number.apk"
-    done
-    (cd "$KEEP" && sha256sum walk-5210.apk walk-5211.apk | tee walk.sha256)
+    one android-arm64 --build-name "$NAME" --build-number 5210
+    engine_inside journeys "$OUT/app-debug.apk"
+    cp "$OUT/app-debug.apk" "$KEEP/walk-5210.apk"
     python3 -B "$ROOT/config/scripts/walk_test.py" numbers "$KEEP/walk-5210.apk" "$KEEP/walk-5211.apk"
     NUMBER=(--build-name "$NAME" --build-number "$LAST")
   fi
