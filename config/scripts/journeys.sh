@@ -303,7 +303,7 @@ nothing_stays() {   # on an emulator only; the older app of the next test could 
   "${PHONE[@]}" shell locksettings clear --old "$PIN" >/dev/null 2>&1 || true
 }
 finished_apps() {
-  local place seen="" asked=""
+  local place seen="" back="" tapped="" typed=""
   only_an_emulator
   [[ "$DKBT_DEVICE" == emulator-* ]] || stop "$DKBT_DEVICE is no emulator"
   trap nothing_stays EXIT
@@ -323,17 +323,20 @@ finished_apps() {
     wait_until "$REAL_ID" 'locked|asks' open "the finished real app is open without a question" "the finished real app never showed its lock"
     sleep 5
   done
+  # the app asks by itself; that question is sent away, so that the button Unlock must ask again. Only then comes the PIN
   for _ in $(seq 1 30); do
     seen="$(seen_of "$REAL_ID")"
     case "$seen" in
-      *asks*) asked=1; "${PHONE[@]}" shell "input text $PIN; input keyevent ENTER";;
-      *locked*) place="$(place_of "$(shown_page)" unlock)"; [ -z "$place" ] || "${PHONE[@]}" shell "input tap $place";;
+      *asks*) if [ -n "$tapped" ]; then typed=1; "${PHONE[@]}" shell "input text $PIN; input keyevent ENTER"
+        else back=1; "${PHONE[@]}" shell input keyevent BACK; fi;;
+      *locked*) place="$(place_of "$(shown_page)" unlock)"
+        if [ -n "$place" ]; then "${PHONE[@]}" shell "input tap $place"; tapped="$back"; fi;;
       *open*) break;;
     esac
     sleep 2
   done
   [ "$seen" = open ] || { last_page; stop "the finished real app did not open with the PIN"; }
-  [ -n "$asked" ] || stop "the finished real app opened, and Android never asked for the PIN"
+  [ -n "$typed" ] || stop "the finished real app opened after Unlock without the PIN"
   echo "the finished real app opens only with the PIN"
 }
 

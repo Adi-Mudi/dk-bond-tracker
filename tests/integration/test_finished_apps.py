@@ -16,7 +16,7 @@ OPEN = '<node package="{app}" text="" content-desc="Watchlist&#10;Tab 2 of 5" pa
 LOCKED = '<node package="{app}" text="" content-desc="Unlock" password="false" bounds="[4,4][8,8]" />'
 ASKS = '<node package="com.android.systemui" text="" content-desc="" password="true" bounds="[0,0][10,10]" />'
 
-# pages/<app> is the page after the start; pages/<app>.typed the one after the PIN. Each start writes the app into "front".
+# pages/<app> is the page after the start; .back the one after Back, .tapped after a tap on Unlock, .typed after the PIN. Each start writes the app into "front".
 ADB = r"""#!/bin/bash
 shift 2; words="$*"; echo "$words" >> calls
 case "$*" in
@@ -25,23 +25,25 @@ case "$*" in
   *"am force-stop"*) rm -f "runs-${words##* }";;
   *"am start"*) app="${words#*-n }"; app="${app%%/*}"; echo "$app" > front; echo x >> "starts-$app"; rm -f looks; touch "runs-$app";;
   *"uiautomator dump"*) app="$(cat front)"; echo x >> looks
-    # both engines use one port (#688): the real app beside a running TEST app has no engine, and its page has no lock
+    # the script closes the TEST app before it opens the real one; both open together are the test of two_apps.sh
     if [ "$app" = com.dkbondtracker.app ] && [ -e runs-com.dkbondtracker.app.test ]; then
       echo '<hierarchy><node package="com.dkbondtracker.app" text="" content-desc="The app could not start" password="false" bounds="[0,0][1,1]" /></hierarchy>'
     elif [ -e "pages/$app.again" ] && [ "$(grep -c x "starts-$app")" -ge 2 ]; then cat "pages/$app.again"
     elif [ -e "pages/$app.later" ] && [ "$(grep -c x looks)" -ge 2 ]; then cat "pages/$app.later"
+    elif [ -e typed ] && [ -e "pages/$app.typed" ]; then cat "pages/$app.typed"
     elif [ -e tapped ] && [ -e "pages/$app.tapped" ]; then cat "pages/$app.tapped"
-    elif [ -e typed ] && [ -e "pages/$app.typed" ]; then cat "pages/$app.typed"; else cat "pages/$app"; fi;;
+    elif [ -e back ] && [ -e "pages/$app.back" ]; then cat "pages/$app.back"; else cat "pages/$app"; fi;;
   *"input text 1111"*) touch typed;;
   *"input tap"*) touch tapped;;
+  *"keyevent BACK"*) touch back;;
 esac
 exit 0
 """
 
 
 def finished(tmp_path, **pages):
-    """Runs the script; pages: what each app shows at its start, and the real app after the PIN."""
-    shown = {"test": OPEN, "real": ASKS, "typed": OPEN, **pages}
+    """Runs the script; pages: what each app shows at its start, and the real app after Back, Unlock and the PIN."""
+    shown = {"test": OPEN, "real": ASKS, "back": LOCKED, "tapped": ASKS, "typed": OPEN, **pages}
     (tmp_path / "pages").mkdir()
     for name, file, app in (
         ("test", TEST, TEST),
@@ -49,6 +51,7 @@ def finished(tmp_path, **pages):
         ("typed", f"{REAL}.typed", REAL),
         ("again", f"{TEST}.again", TEST),  # the second start
         ("later", f"{REAL}.later", REAL),  # the second look at the same start
+        ("back", f"{REAL}.back", REAL),  # the question is sent away
         ("tapped", f"{REAL}.tapped", REAL),  # after a tap on Unlock
     ):
         if name not in shown:
@@ -106,7 +109,10 @@ def test_FEAT236_XC9_TC54_the_test_app_opens_and_the_real_app_asks(tmp_path):
         ({"again": LOCKED}, "the finished TEST app has a lock"),
         ({"later": OPEN}, "the finished real app is open without a question"),
         ({"real": LOCKED, "later": OPEN}, "the finished real app is open without a question"),
-        ({"real": LOCKED, "tapped": OPEN}, "the finished real app opened, and Android never asked for the PIN"),
+        ({"real": LOCKED, "tapped": OPEN}, "the finished real app opened after Unlock without the PIN"),
+        ({"tapped": OPEN}, "the finished real app opened after Unlock without the PIN"),
+        ({"back": OPEN}, "the finished real app opened after Unlock without the PIN"),
+        ({"back": ASKS}, "the finished real app did not open with the PIN"),
     ],
 )
 def test_FEAT236_XC9_TC54_a_finished_app_with_the_wrong_lock_is_a_fault(tmp_path, pages, said):
