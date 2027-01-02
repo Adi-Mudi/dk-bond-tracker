@@ -97,19 +97,17 @@ def with_only_this_name(
 def coming_in(stored: "Stored", given: Given, answers: Sequence[SourceFacts], day: dt.date) -> Given:
     """Of the facts the websites give today those that replace what is saved."""
     given = dict(given)
-    if source_of(stored, "maturity_on") in silent_for(stored, "maturity_on", answers):
-        endless = [one for one in answers if one.no_end_date]
-        if better := endless or [one for one in answers if ends_later(one, stored)]:
-            given["maturity_on"] = better[0]
     stay = {name for name in given if name not in OWN_RULES and stays(stored, name, given[name], answers)}
     given = {name: one for name, one in given.items() if name not in stay}
     if source_of(stored, COVER[0]) in stored.failed and any(getattr(stored.facts, name) is not None for name in COVER):
         given = {name: one for name, one in given.items() if name not in COVER}
+    days = {}
+    ends = ending(stored.facts, "maturity_on") is not None
+    if ends and source_of(stored, "maturity_on") in silent_for(stored, "maturity_on", answers):
+        days["maturity_on"] = with_another_end(stored, answers, day)
     if "can_end_early" in stay or source_of(stored, "call_days") in silent_for(stored, "call_days", answers):
-        given.pop("call_days", None)
-        if sooner := with_sooner_days(stored, answers, day):
-            given["call_days"] = sooner
-    return given
+        days["call_days"] = with_a_call_day(stored, answers, day)
+    return {name: one for name, one in (given | days).items() if one}
 
 
 def stays(stored: "Stored", name: str, new: SourceFacts, answers: Sequence[SourceFacts]) -> bool:
@@ -119,8 +117,6 @@ def stays(stored: "Stored", name: str, new: SourceFacts, answers: Sequence[Sourc
         return stored.name_stays
     if ending(old, name) in (None, "unknown") or giver in NO_WEBSITE or warns(new, name) > warns(old, name):
         return False
-    if name == "maturity_on" and giver in silent_for(stored, name, answers):
-        return not ends_later(new, stored)
     if giver in stored.failed:
         return True
     silent = silent_for(stored, ITS_WARNING.get(name, name), answers)
@@ -130,21 +126,22 @@ def stays(stored: "Stored", name: str, new: SourceFacts, answers: Sequence[Sourc
     return warns(new, name) < warns(old, name) and (bool(waits) or not taken_back)
 
 
-def ends_later(one: SourceFacts, stored: "Stored") -> bool:
-    """Only a later day replaces the end date of a silent website: a bond that seems to have ended shows no Danger."""
+def with_another_end(stored: "Stored", answers: Sequence[SourceFacts], day: dt.date) -> SourceFacts | None:
+    """The website that replaces the end date of a silent one: with "no end date", or with a day to come when the saved
+    one has passed, because a bond that seems to have ended shows no Danger."""
     saved = stored.facts.maturity_on
-    return saved is not None and one.maturity_on is not None and one.maturity_on > saved
-
-
-def with_sooner_days(stored: "Stored", answers: Sequence[SourceFacts], day: dt.date) -> SourceFacts | None:
-    """The website with the next call day, when the saved one comes later, is empty, or was its own."""
-    told = [(days[0], one) for one in answers if one.can_end_early and (days := coming(one.call_days or (), day))]
-    if not told:
+    if saved is None:
         return None
-    first, website = min(told, key=lambda one: one[0])
-    saved = coming(stored.facts.call_days or (), day)
-    own = any(one.source == source_of(stored, "call_days") for _, one in told)
-    return website if own or not saved or first < saved[0] else None
+    endless = next((one for one in answers if one.no_end_date), None)
+    return endless or next((one for one in answers if saved < day <= (one.maturity_on or saved)), None)
+
+
+def with_a_call_day(stored: "Stored", answers: Sequence[SourceFacts], day: dt.date) -> SourceFacts | None:
+    """The website of the saved call day can move it; another one only fills it when it is empty or has passed."""
+    told = [one for one in answers if one.can_end_early and coming(one.call_days or (), day)]
+    own = next((one for one in told if one.source == source_of(stored, "call_days")), None)
+    free = not coming(stored.facts.call_days or (), day)
+    return own or (told[0] if told and free else None)
 
 
 def day_of(stored: "Stored", cycle: str | None, answers: Sequence[SourceFacts]) -> tuple[int | None, str | None]:
