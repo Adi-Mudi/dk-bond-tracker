@@ -1,9 +1,12 @@
 """config/scripts/two_apps.sh: what it reads from the phone, and that it never passes without a proof (FEAT-118 XC-9 TC-50).
 
-Here no phone runs: the lists and pages are written as Android writes them, and the steps on the page are left out."""
+Here no phone runs: the lists and pages are written as Android writes them, and two_apps_phone.py plays the whole phone."""
 
+import io
 import re
 import subprocess
+import sys
+import zipfile
 from pathlib import Path
 
 import pytest
@@ -74,35 +77,72 @@ def test_FEAT118_XC9_TC50_a_part_of_the_page_is_found(tmp_path, app, way, want, 
     assert (ran.returncode, ran.stdout.strip()) == (0 if place else 1, place)
 
 
-PHONE = """
-phone() {{ :; }}
-front() {{ :; }}; tap() {{ :; }}; save() {{ :; }}; fetch() {{ :; }}; only_own() {{ {only_own}; }}
-echo 0 > "$TMPDIR/asked"
-process_of() {{ local n; n=$(($(cat "$TMPDIR/asked") + 1)); echo "$n" > "$TMPDIR/asked"; {process}; }}
-engine_port() {{ {port}; }}
-rounds
-"""
-GOOD = {
-    "only_own": ":",
-    "process": 'if [ "$1" = "$TEST" ]; then echo 11; else echo 22; fi',
-    "port": 'if [ "$1" = "$TEST" ]; then echo 40001; else echo 40002; fi',
-}
+@pytest.fixture
+def whole(tmp_path):
+    """The whole script, unchanged but for its waiting, with the phone of two_apps_phone.py behind adb."""
+    tools = tmp_path / "sdk/build-tools/36"
+    tools.mkdir(parents=True)
+    python = f'#!/bin/bash\nexec {sys.executable} -I -S'
+    for file, text in {
+        tmp_path / "adb": f'{python} {Path(__file__).with_name("two_apps_phone.py")} "$@"',
+        tmp_path / "openssl": "#!/bin/bash\necho BEGIN CERTIFICATE",
+        tmp_path / "sleep": "#!/bin/bash",
+        tools / "aapt2": '#!/bin/bash\nbasename "$3" .apk',
+    }.items():
+        file.write_text(f"{text}\n", encoding="utf-8")
+        file.chmod(0o755)
+    inner = io.BytesIO()
+    with zipfile.ZipFile(inner, "w") as engine:
+        engine.writestr("journey_engine.pyc", "")
+    for name in (TEST, REAL):
+        with zipfile.ZipFile(tmp_path / f"{name}.apk", "w") as apk:
+            apk.writestr("assets/app.zip", inner.getvalue())
+
+    def one(fault="", script=SCRIPT):
+        (tmp_path / "s.sh").write_text(script.replace("${4:-90}", "${4:-2}"), encoding="utf-8")
+        around = {
+            "PATH": f"{tmp_path}:/usr/local/bin:/usr/bin:/bin",
+            "ANDROID_HOME": str(tmp_path / "sdk"),
+            "DKBT_DEVICE": "emulator-5554",
+            "TMPDIR": str(tmp_path),
+            "PHONE_STATE": str(tmp_path / "state.json"),
+            "FAULT": fault,
+        }
+        files = [str(tmp_path / f"{name}.apk") for name in (TEST, REAL)]
+        return subprocess.run(["bash", str(tmp_path / "s.sh"), *files], env=around, capture_output=True, text=True, timeout=120)
+
+    return one
 
 
 @pytest.mark.parametrize(
     ("fault", "code", "turns", "words"),
     [
-        ({}, 0, 1, "passed in round 1"),
-        ({"port": "echo 5000"}, 1, 1, "both apps name the same port"),
-        ({"port": 'if [ "$1" = "$TEST" ]; then echo 1; else stop "no engine port"; fi'}, 1, 1, "no engine port"),
-        ({"only_own": "false"}, 1, 1, "the two apps do not run together"),
-        ({"only_own": 'stop "shows the bond of the other app"'}, 1, 1, "the bond of the other app"),
-        ({"process": 'echo "$n"'}, 1, 3, "nothing is proved"),  # each look finds another process
+        ("", 0, 1, "passed in round 1"),
+        ("one port", 1, 1, "both apps name the same port"),
+        ("foreign bond", 1, 1, "shows the bond of the other app"),
+        ("bond unseen", 1, 1, "never showed: EXAMPLE"),
+        ("not saved", 1, 1, "never showed: All 1"),
+        ("fault page", 1, 1, "never showed: Watchlist"),
+        ("lone app is dead", 1, 1, "never showed: Found"),
+        ("never together", 1, 1, "did not end it"),
+        ("never again together", 1, 1, "did not end it"),
+        # only an end that Android itself tells may be tried again
+        ("crash", 1, 1, "did not end it"),
+        ("crash told", 1, 1, "did not end it"),
+        ("crash, then tidied", 1, 1, "did not end it"),
+        ("hangs", 1, 1, "did not end it"),
+        ("another is ended", 1, 1, "did not end it"),
+        ("too much used", 1, 1, "did not end it"),
+        ("android once", 0, 2, "passed in round 2"),
+        ("little memory once", 0, 2, "passed in round 2"),
+        ("foreign bond, then ended", 1, 1, "shows the bond of the other app"),
+        ("crash after an end", 1, 1, "did not end it"),
+        ("android always", 1, 3, "nothing is proved"),
     ],
 )
-def test_FEAT118_XC9_TC50_only_a_whole_round_passes(tmp_path, fault, code, turns, words):
-    ran = run(tmp_path, PHONE.format(**(GOOD | fault)))
-    assert (ran.returncode, ran.stdout.count("=== round")) == (code, turns), ran.stderr
+def test_FEAT118_XC9_TC50_only_a_whole_round_passes(whole, fault, code, turns, words):
+    ran = whole(fault)
+    assert (ran.returncode, ran.stdout.count("=== round")) == (code, turns), ran.stdout + ran.stderr
     assert words in ran.stdout + ran.stderr
     assert ("passed" in ran.stdout) == (code == 0)
 
@@ -123,4 +163,5 @@ def test_FEAT118_XC9_TC50_a_phone_of_a_person_is_refused_before_anything_is_done
 
 def test_FEAT118_XC9_TC50_it_works_with_release_files():
     steps = re.sub(r"(?m)#.*$", "", SCRIPT)
-    assert "run-as" not in steps and "logcat" not in steps, "a release file allows neither"
+    assert "run-as" not in steps and "flutter" not in steps, "a release file allows neither"
+    assert steps.count("logcat") == 1, "only the log of Android itself is read"
