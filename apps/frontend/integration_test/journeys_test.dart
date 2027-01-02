@@ -10,12 +10,12 @@ import 'package:app/core/network/connection.dart';
 import 'package:app/core/network/engine.dart';
 import 'package:app/core/network/generated/engine_api.dart';
 import 'package:app/core/storage/phone_lock.dart';
+import 'package:app/core/widgets/app_frame.dart';
 import 'package:app/core/widgets/app_lock.dart';
 import 'package:app/core/widgets/app_text_field.dart';
 import 'package:app/features/watchlist/presentation/widgets/ledger_view.dart';
 import 'package:app/features/watchlist/presentation/widgets/own_fact.dart';
 import 'package:app/features/watchlist/presentation/widgets/remove_window.dart';
-import 'package:app/l10n/app_localizations.dart';
 import 'package:app/main.dart' as app;
 import 'package:flutter/material.dart';
 import 'package:app/core/utils/state.dart';
@@ -50,9 +50,11 @@ const lowered = 'Danger: CARE lowered it';
 /// On a phone the journeys have a folder and an engine of their own, so that
 /// the bonds and the secrets of the test app stay; empty on an emulator.
 const ownFolder = String.fromEnvironment('DKBT_JOURNEYS_FOLDER');
-const ownPort = 5001;
 
 late final Directory data;
+
+/// The id of the app, as Android gives it at the start.
+late final List<String> startWords;
 
 /// The network of a phone stays on: then the journeys say if it is there.
 var offline = false;
@@ -173,7 +175,6 @@ final line = EngineLine();
 late List<int> identity;
 final ownEngine = Engine(
   dataDir: data,
-  port: ownPort,
   run: runPython,
   newLock: (folder) async => line.trust(identity = await newIdentity(folder)),
   client: line,
@@ -189,8 +190,7 @@ void startApart() {
           EngineApi(
             ApiClient(
               client: line,
-              nonce: () => ownEngine.nonce,
-              port: ownPort,
+              door: () => ownEngine.door,
               ready: () async => started,
             ),
           ),
@@ -200,16 +200,22 @@ void startApart() {
       child: app.DkBondAlertApp(
         startEngine: () => started = ownEngine.start(release: false),
         unlock: unlock,
+        startWords: startWords,
       ),
     ),
   );
 }
 
-/// The app from its first page to the Watchlist, as after a tap on its icon.
-Future<void> openWatchlist(WidgetTester tester, {bool apart = false}) async {
+/// As after a tap on the icon.
+void startWhole({bool apart = false}) {
   final onError = FlutterError.onError;
-  ownFolder.isEmpty && !apart ? app.main() : startApart();
+  ownFolder.isEmpty && !apart ? app.main(startWords) : startApart();
   FlutterError.onError = onError;
+}
+
+/// The app from its first page to the Watchlist.
+Future<void> openWatchlist(WidgetTester tester, {bool apart = false}) async {
+  startWhole(apart: apart);
   await until(tester, find.text('Watchlist'));
   await tester.tap(find.text('Watchlist').last);
   await rest(tester);
@@ -553,36 +559,48 @@ void savedAfterUpdate() {
   });
 }
 
-/// Part 7: the app lock with the real unlock window of Android. The journeys
-/// themselves run without a lock, so this part shows the lock alone; its
-/// fingers come from config/scripts/journeys.sh.
-void realLock() {
-  testWidgets('SEC-02 only the right finger opens the app lock', (
+/// Part 7: the whole app with the real id on a phone with a PIN. The fingers come
+/// from config/scripts/journeys.sh, which builds and installs this id only on an emulator.
+void realAppAsks() {
+  testWidgets(
+    'FEAT236 XC9 TC39 the real app opens only with the right finger',
+    (tester) async {
+      expect(startWords, ['com.dkbondtracker.app']);
+      startWhole();
+      await until(tester, find.byType(LockPage));
+      expect(find.byType(LockPage), findsOne);
+      expect(find.byType(AppFrame), findsNothing);
+      expect(find.byType(Banner), findsNothing, reason: 'no mark');
+      debugPrint('JOURNEYS: the lock page is there');
+      await until(
+        tester,
+        find.byType(LockPage),
+        gone: true,
+        limit: const Duration(minutes: 5),
+      );
+      debugPrint('JOURNEYS: the real app is open');
+      await until(tester, find.byType(AppFrame));
+      expect(find.byType(Banner), findsNothing, reason: 'no mark');
+    },
+  );
+}
+
+/// Part 11: the whole TEST app, first on a phone without a PIN and later with one.
+void testAppNeverAsks() {
+  testWidgets('FEAT236 XC9 TC39 the TEST app opens without PIN and finger', (
     tester,
   ) async {
-    await tester.pumpWidget(
-      MaterialApp(
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
-        supportedLocales: AppLocalizations.supportedLocales,
-        home: AppLock(
-          unlock: (reason, {required tapped}) async {
-            debugPrint('JOURNEYS: Android asks for the finger');
-            final open = await unlock(reason, tapped: tapped);
-            debugPrint('JOURNEYS: Android said $open');
-            return open;
-          },
-          child: const Text('the private pages'),
-        ),
-      ),
-    );
-    expect(find.byType(LockPage), findsOne);
-    expect(find.text('the private pages'), findsNothing);
-    await until(
-      tester,
-      find.text('the private pages'),
-      limit: const Duration(minutes: 5),
-    );
-    expect(find.byType(LockPage), findsNothing);
+    expect(startWords, ['com.dkbondtracker.app.test']);
+    startWhole();
+    final clock = Stopwatch()..start();
+    while (clock.elapsed < const Duration(seconds: 10) ||
+        find.byType(AppFrame).evaluate().isEmpty) {
+      expect(find.byType(LockPage), findsNothing);
+      if (clock.elapsed > const Duration(seconds: 60)) fail('no first page');
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+    await see(tester, 'Watchlist');
+    expect(tester.widget<Banner>(find.byType(Banner)).message, 'TEST');
   });
 }
 
@@ -598,16 +616,17 @@ Future<void> picture(WidgetTester tester, String name) async {
 /// An answer of the engine as it comes over the encrypted line: its head, sign
 /// for sign, and its body, still packed. Both are kept for journeys.sh.
 Future<(String, List<int>)> ask(String path, {bool packed = true}) async {
+  final (:port, :nonce) = ownEngine.door!;
   final socket = await SecureSocket.connect(
     AppSettings.engineHost,
-    ownPort,
+    port,
     context: SecurityContext(withTrustedRoots: false)
       ..setTrustedCertificatesBytes(identity),
   );
   final wish = packed ? 'Accept-Encoding: gzip\r\n' : '';
   socket.write(
-    'GET $path HTTP/1.1\r\nHost: ${AppSettings.engineHost}:$ownPort\r\n'
-    'X-DKBT-Nonce: ${ownEngine.nonce}\r\n${wish}Connection: close\r\n\r\n',
+    'GET $path HTTP/1.1\r\nHost: ${AppSettings.engineHost}:$port\r\n'
+    'X-DKBT-Nonce: $nonce\r\n${wish}Connection: close\r\n\r\n',
   );
   final all = [for (final piece in await socket.toList()) ...piece];
   socket.destroy();
@@ -627,14 +646,15 @@ Future<(String, List<int>)> ask(String path, {bool packed = true}) async {
 }
 
 Future<void> saveQuietly(String isin) async {
-  final key = {'X-DKBT-Nonce': ownEngine.nonce};
+  final (:port, :nonce) = ownEngine.door!;
+  final key = {'X-DKBT-Nonce': nonce};
   final found = await line.get(
-    engineAddress(ownPort, '/watch/lookup?isin=$isin'),
+    engineAddress(port, '/watch/lookup?isin=$isin'),
     headers: key,
   );
   expect(found.statusCode, 200, reason: found.body);
   final saved = await line.post(
-    engineAddress(ownPort, '/bonds'),
+    engineAddress(port, '/bonds'),
     headers: {
       ...key,
       'Content-Type': 'application/json',
@@ -710,7 +730,8 @@ void longList() {
   });
 }
 
-Future<void> main() async {
+Future<void> main(List<String> words) async {
+  startWords = words;
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
   WidgetController.hitTestWarningShouldBeFatal = true;
   final support = await appFolder();
@@ -730,13 +751,15 @@ Future<void> main() async {
     case '6':
       savedAfterUpdate();
     case '7':
-      realLock();
+      realAppAsks();
     case '8':
       silentNse();
     case '9':
       packedList();
     case '10':
       longList();
+    case '11':
+      testAppNeverAsks();
     default:
       test('no journey', () => fail('unknown part $part'));
   }

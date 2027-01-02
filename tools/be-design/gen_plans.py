@@ -10,7 +10,7 @@ import yaml
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tools/records"))
 import record_text as rt
 ROOT = Path(__file__).resolve().parents[2]; D = ROOT / 'design/backend'
-VER = '2.8.1+https-inside-the-phone'
+VER = '2.8.2+a-free-port-at-each-start'
 o = yaml.safe_load(open(ROOT / 'contracts/openapi.yaml'))
 L = rt.load(D / 'layers/layers.json')
 FEATURES = {f['feature']: f for f in L['features']}

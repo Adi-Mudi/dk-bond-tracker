@@ -254,6 +254,13 @@
    "author": "FEAT-118 (CR-API-35; the way approved by the Developer 2026-12-31 18:16)",
    "change": "CR-API-35 (2026-12-31, issue 564; FEAT-118): the address of the engine is https://127.0.0.1:{port}, TLS 1.3 only. The phone makes a new certificate at each start and the app trusts only this one (ADR-0068). No operation, field or error changed; the key X-DKBT-Nonce stays. PROVISIONAL: approved by the Developer on 2027-01-01 00:39 ('all okay i think'), final signature at the end of all main tabs. Marked breaking: a caller with the old address gets no answer. App and engine ship in one file, so no older reader exists.",
    "breaking": true
+  },
+  {
+   "version": "0.9.1",
+   "date": "2027-01-02",
+   "author": "FEAT-118 (CR-API-37; the repair approved by the Developer 2027-01-02 06:51)",
+   "change": "CR-API-37 (2027-01-02, task 688; FEAT-118): the port of the engine is a free one. On the phone Android gives the engine a free port at each start, and the engine writes it into the private folder of its own app, so two apps with different ids run together (ADR-0073). The address always had the port as a variable; 5000 is now only the example for a computer. The way back from the Google sign-in, which is not built, is now called not decided, because a browser does not trust the certificate of the port. Words only: no operation, field, error or rule changed; TLS 1.3, the certificate of this start and the key X-DKBT-Nonce stay. PROVISIONAL: the Developer said yes to the repair and to changing the contract on 2027-01-02 06:51 ('Yes, proceed'); the final signature comes at the end of all main tabs.",
+   "breaking": false
   }
  ],
  "rules": "Contract semver: additive = MINOR; breaking (remove/rename field, tighten type, change error shape) = MAJOR + deprecation window (IR.7 / NFR.9). Every entry re-opens its proving tests before release (NFR.9). Deprecation window = minimum 12 months before removal (AGY F-CHK-11). Pre-1.0 exception (SemVer §4, approved by the Developer 2026-12-17, HO-CT-12): while the contract is 0.y.z a breaking change may ship in a MINOR bump when its entry is marked breaking: true; CI (contract-lint oasdiff step) accepts it only on that condition."

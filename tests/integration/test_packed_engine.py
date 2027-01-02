@@ -185,6 +185,6 @@ def test_the_build_packs_and_looks_with_this_list():
     build = (SCRIPTS / "build_android.sh").read_text(encoding="utf-8")
     assert 'pack_engine.py" pack "$ENGINE"' in build and "rsync" not in build
     assert (
-        "engine_inside journeys build/app" in build
-        and 'engine_inside build/app/outputs/flutter-apk/app-*-"$MODE".apk' in build
+        'engine_inside journeys "$APKS/app-$KIND.apk"' in build
+        and 'engine_inside "${WAY[@]}" build/app/outputs/flutter-apk/app-*-"$WORD".apk' in build
     )

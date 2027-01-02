@@ -78,6 +78,12 @@ class Server(HTTPServerConnectionDelegate):
         """From any thread."""
         self._loop.call_soon_threadsafe(self._end.set)
 
+    def give_up(self) -> None:
+        """Closes the port of a server that never ran."""
+        for one in self._sockets:
+            one.close()
+        self._loop.close()
+
     async def _serve(self) -> None:
         door = Door(
             self,

@@ -134,7 +134,7 @@ MOBILE = [  # checklist groups 14 (logging and detection) and 15 (Android app, M
     ("15.7 Backup exclusion", [f"{DT}.transit.android_network_config", f"{DT}.leakage.client_side"]),
     ("15.8 Web view settings", [f"{AP}.input_output.dom_xss", "NOTE:not applicable — the app has no web view; OAuth runs in Custom Tabs"]),
     ("15.9 Sensitive input fields", ["NOTE:not applicable — the app has no password or one-time-code field (no accounts)"]),
-    ("15.10 Verified App Links", [f"{IA}.oauth", "NOTE:the OAuth code goes to the engine on 127.0.0.1, never through a deep link; the 302 back into the app carries no token and opens no sensitive screen past the app lock"]),
+    ("15.10 Verified App Links", [f"{IA}.oauth", "NOTE:not built. How Google sends the owner back to the app is not built and not decided: a browser does not trust the certificate of our port (ADR-0068), so this way needs its own decision (ADR-0068, ADR-0073). Whatever way is decided, the way back into the app carries no token and opens no sensitive screen past the app lock"]),
     ("15.11 App integrity check", ["OVERVIEW:mobile_scope", "NOTE:not applicable — the RESILIENCE (R) profile is not chosen (waiver W-01) and there is no back end to check"]),
     ("15.12 Push content", ["NOTE:not applicable in version 1 — no push and no phone pop-up notifications (OD-AR-1, decided by the Developer 2026-12-17); in-app alert texts carry no values (title ≤ 80, message ≤ 300 characters — design/backend/integrations/integration-detail.json)"]),
 ]

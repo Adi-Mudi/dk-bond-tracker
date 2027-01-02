@@ -2,10 +2,10 @@
   "id": "backend-runtime-outline",
   "kind": "pass1_outline",
   "title": "Stage 8 · Runtime & config — pass 1 outline (subtab 10 group 1)",
-  "version": "1.0.9",
-  "versionNote": "owner-without-a-false-signature",
+  "version": "1.0.10",
+  "versionNote": "a-free-port-at-each-start",
   "owner": "Claude (tech lead)",
-  "updatedOn": "2026-12-31",
+  "updatedOn": "2027-01-02",
   "status": "pass 1 outline — locked by design/backend/locks/s10-runtime-pass1-v0.2.0.json (PROVISIONAL)",
   "stage": 8,
   "pass": 1,
@@ -21,7 +21,7 @@
     },
     {
       "id": "D8-3",
-      "decision": "start sequence: the shell starts the engine with the start environment → the engine reads config, imports the old app's data if its file is found (first start after the update, design/db/operations/legacy-import.json), opens bonds.db, runs migrations, calls OauthService.retry_pending_revokes once (HO-S6-01, D6-5), makes the per-run nonce and writes it to the start channel, starts the threads, then binds 127.0.0.1:5000; the shell reads the start channel and polls getHealth. Start channel = DKBT_DATA_DIR/run/nonce: removed at every engine start before a new one is written; written to a temp name with mode 0600 and renamed into place; the shell reads it once, keeps the value in memory and deletes the file; app-private storage (no other app can read it) and outside every backup (allowBackup = false, SEC-13). After an engine restart a 401 tells the shell to read the new file (errors-and-logs authRequired next_action)."
+      "decision": "start sequence: the shell starts the engine with the start environment → the engine reads config, imports the old app's data if its file is found (first start after the update, design/db/operations/legacy-import.json), opens bonds.db, runs migrations, calls OauthService.retry_pending_revokes once (HO-S6-01, D6-5), makes the per-run nonce and writes it to the start channel, starts the threads, then opens a free port on 127.0.0.1 that the system gives and writes its number as the last thing into the start channel (ADR-0073); the shell reads the start channel and polls getHealth. Start channel = DKBT_DATA_DIR/run/nonce and DKBT_DATA_DIR/run/port: both removed at every engine start before a new one is written; written to a temp name with mode 0600 and renamed into place; the shell takes key and port only as a pair, keeps them in memory and deletes the files; without a complete pair there is no engine, never another port; app-private storage (no other app can read it) and outside every backup (allowBackup = false, SEC-13). After an engine restart a 401 tells the shell to read the new file (errors-and-logs authRequired next_action)."
     },
     {
       "id": "D8-4",
@@ -32,9 +32,9 @@
     "S10-L1-1.1": {
       "title": "Config in the environment",
       "status": "done (adapted)",
-      "outline": "Adapted: one APK for every device; nothing differs per deployment except buildType (release / debug). Config has three sources, read once at start into a frozen Settings object (apps/backend/src/shared/config/__init__.py): (1) the start environment the Flutter shell passes to SeriousPython.run — DKBT_DATA_DIR (app files dir), DKBT_PORT (5000), DKBT_BUILD (release | debug), and ENGINE_LOG_LEVEL (read only when DKBT_BUILD = debug, errors-detail S9-L4-6.17; ignored in release); (2) constants in config.py (timeouts, limits, allow-list — reviewed code, 1.4); (3) the owner's settings in app_settings (prefs, via the API). No .env file ships. The nonce is not config: the engine makes it (1.2).",
+      "outline": "Adapted: one APK for every device; nothing differs per deployment except buildType (release / debug). Config has three sources, read once at start into a frozen Settings object (apps/backend/src/shared/config/__init__.py): (1) the start environment the Flutter shell passes to SeriousPython.run — DKBT_DATA_DIR (app files dir), DKBT_PORT (not set by the app: 0, a free port, ADR-0073), DKBT_BUILD (release | debug), and ENGINE_LOG_LEVEL (read only when DKBT_BUILD = debug, errors-detail S9-L4-6.17; ignored in release); (2) constants in config.py (timeouts, limits, allow-list — reviewed code, 1.4); (3) the owner's settings in app_settings (prefs, via the API). No .env file ships. The nonce is not config: the engine makes it (1.2).",
       "evidence": [
-        "AGENTS.md (port 5000, loopback)",
+        "AGENTS.md (loopback), docs/adr/0073-the-engine-opens-a-free-port.json",
         "ADR-BE-0008"
       ]
     },

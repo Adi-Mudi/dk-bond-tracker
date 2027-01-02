@@ -2,9 +2,13 @@ openapi: 3.1.1
 jsonSchemaDialect: https://spec.openapis.org/oas/3.1/dialect/base
 info:
   title: DK Bond Tracker — JSON API
-  version: 0.9.0+https-words-approved
+  version: 0.9.1-dev.1+the-port-is-a-free-one
   description: 'Layer-1 contract: the future JSON API that the Flutter app (consumer) calls over loopback HTTPS.
     Contract-first — written before the JSON API wave implements it.
+
+
+    - v0.9.1 (2027-01-02, CR-API-37, words only, PROVISIONAL): on the phone {port} is a free port that Android gives at each
+    start (ADR-0073); 5000 is the example for a computer. No operation and no field changed.
 
 
     - v0.9.0 (2026-12-31, CR-API-35, breaking, PROVISIONAL): the address is https://127.0.0.1:{port}. No operation and no
@@ -134,7 +138,8 @@ servers:
   variables:
     port:
       default: '5000'
-      description: Loopback port of the engine (DKBT_PORT); 5000 unless the app shell sets another.
+      description: Loopback port of the engine. On the phone it is a free port that Android gives at each start; the engine
+        tells it to its own app only (ADR-0073). 5000 is the example for a computer (make run).
   description: Loopback only (SEC-18 one-source; nonce per SEC-15 session policy)
 security:
 - LoopbackNonce: []
@@ -6569,9 +6574,9 @@ paths:
   /auth/google/callback:
     get:
       operationId: oauthCallback
-      summary: OAuth redirect callback — path FIXED (registered redirect URI). Exempt from nonce (browser redirect
-        cannot attach it). (OAuth access token lifetime <=60 min + rotating refresh per SEC-15)
-      description: 'Registered redirect URI; checks state and PKCE; the state tells whether the Gmail or the Drive grant is stored; no nonce (browser redirect). GET with a side effect, on purpose (catalog EX-13): the OAuth protocol (RFC 6749 / RFC 8252) delivers the code by a browser GET, so a valid callback exchanges the single-use code and stores that grant; a forged, replayed or failed callback stores nothing (400). Handled by OauthService.oauth_callback (apps/backend/src/features/oauth/). Checks: schema check.'
+      summary: OAuth redirect callback, not built; how the browser comes back is not decided (ADR-0068, ADR-0073). Exempt
+        from nonce (browser redirect cannot attach it). (OAuth access token lifetime <=60 min + rotating refresh per SEC-15)
+      description: 'Not built. How Google sends the owner back to the app is not built and not decided: a browser does not trust the certificate of our port (ADR-0068), so this way needs its own decision (ADR-0068, ADR-0073). The path stays as the contract has it. It checks state and PKCE; the state tells whether the Gmail or the Drive grant is stored; no nonce (browser redirect). GET with a side effect, on purpose (catalog EX-13): the OAuth protocol (RFC 6749 / RFC 8252) delivers the code by a browser GET, so a valid callback exchanges the single-use code and stores that grant; a forged, replayed or failed callback stores nothing (400). Handled by OauthService.oauth_callback (apps/backend/src/features/oauth/). Checks: schema check.'
       tags:
       - oauth
       security: []

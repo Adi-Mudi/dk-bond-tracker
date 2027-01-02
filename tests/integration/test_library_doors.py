@@ -285,10 +285,10 @@ def test_a_version_in_a_build_file_is_seen():
 def test_the_times_of_the_settings_file_reach_the_app():
     given = json.loads(settings.SETTINGS.read_text(encoding="utf-8"))
     given["wait_ms"]["read"] = 700
-    given["engine"]["port"] = 5001
+    given["engine"]["start_limit_ms"] = 9000
     text = settings.body(given)
     assert "waitRead = Duration(milliseconds: 700);" in text
-    assert "enginePort = 5001;" in text
+    assert "startLimit = Duration(seconds: 9);" in text
 
 
 def test_no_page_and_no_test_uses_a_name_of_the_state_library():

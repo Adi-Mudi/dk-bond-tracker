@@ -22,7 +22,7 @@ workspace "DK Bond Tracker" "A personal, local-first Android app that tracks one
             !decisions adr madr
 
             shell = container "App shell" "CNT-01: Screens, app lock, engine starter, API client, SecretStore bridge, shell log." "Flutter / Dart" "Mobile"
-            engine = container "Engine" "CNT-02: Local HTTP API on 127.0.0.1:5000 (contract 0.5.0): business rules, single DB writer, fetchers, jobs, logs." "Python 3.13 (serious_python)" "Engine"
+            engine = container "Engine" "CNT-02: Local HTTPS API on 127.0.0.1 with a free port at each start (contract 0.5.0): business rules, single DB writer, fetchers, jobs, logs." "Python 3.13 (serious_python)" "Engine"
             db = container "bonds.db" "CNT-03: Holdings, payouts, goals, alerts, bond facts cache, audit tables; forward-only migrations." "SQLite (WAL)" "Database"
             logs = container "Log folder" "CNT-04: files/logs/: engine.jsonl (4 × 1 MB) + shell.jsonl (1 MB), 7 days; read only over USB from a debuggable build." "JSON lines" "Files"
             secrets = container "Secure storage" "CNT-05: Google tokens and the backup locking key; Android Keystore-backed; never in the DB or logs." "Android Keystore" "Store"
@@ -65,8 +65,8 @@ workspace "DK Bond Tracker" "A personal, local-first Android app that tracks one
             }
         }
         deploymentEnvironment "Staging" {
-            deploymentNode "Reference test phone" "Android, .staging applicationId" "Android" {
-                deploymentNode "App sandbox (.staging)" "The staging app's own process, files, database and logs, separate from release (own applicationId)." "Android app process" {
+            deploymentNode "Reference test phone" "Android, the TEST app com.dkbondtracker.app.test" "Android" {
+                deploymentNode "App sandbox (TEST app)" "The TEST app's own process, files, database and logs, separate from the real app; made like a release (ADR-0074)." "Android app process" {
                     containerInstance dkbt.shell
                     containerInstance dkbt.engine
                     containerInstance dkbt.db

@@ -1,11 +1,12 @@
 {
  "id": "coding-standards",
  "title": "Coding standards",
- "version": "0.1.3",
- "versionNote": "own-code-in-place-of-four-parts",
+ "version": "0.1.4",
+ "versionStage": "dev.3",
+ "versionNote": "three-builds",
  "status": "PROVISIONAL; the Developer signs at the end",
  "owner": "Claude (tech lead)",
- "updatedOn": "2026-12-21",
+ "updatedOn": "2027-01-02",
  "for_everybody": "The same rules hold for code from a person and from an AI agent, without exception.",
  "languages": {
   "Dart": {
@@ -201,18 +202,79 @@
    "Low": "form of the code, analyzer notes"
   }
  },
+ "build_variant_rule": "Three apps of one code, without any edit of it (docs/adr/0074-three-builds.json). The id alone decides about lock and ribbon, no kind of build and no switch. An app or a switch that is not listed here turns tests/integration/test_feat236_test_app_without_lock.py red.",
+ "build_variant_count": 4,
  "build_variants": [
   {
-   "name": "release",
-   "use": "the signed app"
+   "flavour": "real",
+   "made_with": "config/scripts/build_android.sh release",
+   "use": "com.dkbondtracker.app, \"DK Bond Alert\", no ribbon, always locked: the signed app"
   },
   {
-   "name": "debug",
-   "use": "tests on this computer"
+   "flavour": "trial",
+   "made_with": "config/scripts/build_android.sh test",
+   "use": "com.dkbondtracker.app.test, \"TEST Bond Alert\", ribbon TEST, no lock, made like a release: the Developer's phone"
   },
   {
-   "name": "debug with DKBT_TEST_WITHOUT_LOCK",
-   "use": "live view on the Developer's phone; impossible in a release build"
+   "flavour": "dev",
+   "made_with": "config/scripts/build_android.sh debug",
+   "use": "com.dkbondtracker.app.dev, \"DEV Bond Alert\", ribbon DEV, no lock, a debug file: only for tests, never on the phone of the Developer"
+  },
+  {
+   "flavour": "trial",
+   "made_with": "config/scripts/build_android.sh journeys",
+   "use": "the TEST app with the saved answers of the journeys; on an emulator also the real id as a debug file, only for the lock test"
+  }
+ ],
+ "switch_count": 12,
+ "switches": [
+  {
+   "name": "DKBT_BUILD_NAME",
+   "use": "the release pipeline gives the version"
+  },
+  {
+   "name": "DKBT_BUILD_NUMBER",
+   "use": "the release pipeline gives the number"
+  },
+  {
+   "name": "DKBT_DEVICE",
+   "use": "the emulator of the journeys"
+  },
+  {
+   "name": "DKBT_JOURNEYS_FOR",
+   "use": "journeys for emulator, phone or speed"
+  },
+  {
+   "name": "DKBT_JOURNEYS_PROCESSOR",
+   "use": "processor of the journeys app"
+  },
+  {
+   "name": "DKBT_SPEED_BUILD",
+   "use": "profile or debug for the speed test"
+  },
+  {
+   "name": "DKBT_JOURNEYS_FOLDER",
+   "use": "the journeys on a phone have a data folder of their own"
+  },
+  {
+   "name": "DKBT_PROCESSORS",
+   "use": "release, test or debug for one processor only, for example android-x64 for the emulator"
+  },
+  {
+   "name": "DKBT_SAVED_ANSWERS",
+   "use": "release or test with the saved answers of the journeys, only for the emulator; the files have names of their own and no release takes them"
+  },
+  {
+   "name": "DKBT_GRADLE_OFFLINE",
+   "use": "the first try of a build needs no internet"
+  },
+  {
+   "name": "DKBT_RELEASE_RUN",
+   "use": "only for tests: this run is compiled as a release (config/scripts/release_tests.sh)"
+  },
+  {
+   "name": "RECORD_LAYOUT",
+   "use": "only for tests: writes the measured layout anew"
   }
  ],
  "read_again": "every 90 days, and on a new language, a new tool or a major version of one, or two escaped faults of one CWE in 30 days",

@@ -6,7 +6,7 @@ from backend.src.shared import logging as log
 from backend.src.shared.http.errors import INTERNAL, problem
 from backend.src.shared.web import Flask, Response, g, jsonify
 
-API_VERSION = "0.9.0+https-words-approved"  # info.version of contracts/openapi.yaml, compared by a test
+API_VERSION = "0.9.1+the-port-is-a-free-one"  # info.version of contracts/openapi.yaml, compared by a test
 
 
 def add_health(app: Flask, failed_check: Callable[[], str | None]) -> None:

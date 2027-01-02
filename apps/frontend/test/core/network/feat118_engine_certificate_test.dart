@@ -186,8 +186,7 @@ void main() {
       api = EngineApi(
         ApiClient(
           client: trusting(own),
-          nonce: () => 'key',
-          port: server.port,
+          door: () => (port: server.port, nonce: 'key'),
           pause: (_) async {},
         ),
       );
@@ -251,8 +250,7 @@ void main() {
     EngineApi api() => EngineApi(
       ApiClient(
         client: line,
-        nonce: () => 'key',
-        port: server.port,
+        door: () => (port: server.port, nonce: 'key'),
         pause: (_) async {},
       ),
     );

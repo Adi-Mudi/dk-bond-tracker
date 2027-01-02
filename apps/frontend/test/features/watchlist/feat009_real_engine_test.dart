@@ -24,29 +24,17 @@ const busy = 'INE001A07017';
 const broken = 'INE001B07015';
 
 class RealEngine {
-  RealEngine(this.folder, this.port);
+  RealEngine(this.folder);
 
   final Directory folder;
-  final int port;
   final line = http.EngineLine();
   late final engine = Engine(
     dataDir: folder,
-    port: port,
     client: line,
     newLock: (_) async => line.trust((await giveIdentity(folder)).codeUnits),
     run: launch,
   );
   Process? process;
-
-  static Future<RealEngine> create() async {
-    final socket = await ServerSocket.bind(InternetAddress.loopbackIPv4, 0);
-    final port = socket.port;
-    await socket.close();
-    return RealEngine(
-      Directory.systemTemp.createTempSync('feat009-engine-'),
-      port,
-    );
-  }
 
   Future<void> launch(Map<String, String> environment) async {
     final started = process = await Process.start('../../.venv/bin/python', [
@@ -73,7 +61,7 @@ void main() {
   Future<void> open(WidgetTester tester) async {
     HttpOverrides.global = null;
     await tester.runAsync(() async {
-      real = await RealEngine.create();
+      real = RealEngine(Directory.systemTemp.createTempSync('feat009-engine-'));
       version = await real.engine.start(release: false);
     });
     addTearDown(() async {
@@ -85,11 +73,7 @@ void main() {
         overrides: [
           apiProvider.overrideWithValue(
             EngineApi(
-              ApiClient(
-                nonce: () => real.engine.nonce,
-                port: real.port,
-                client: real.line,
-              ),
+              ApiClient(door: () => real.engine.door, client: real.line),
             ),
           ),
           connectedProvider.overrideWithValue(() async => true),
@@ -128,7 +112,7 @@ void main() {
     tester,
   ) async {
     await open(tester);
-    expect(version, startsWith('0.9.0'));
+    expect(version, startsWith('0.9.1'));
     await ask(tester, known, find.text('Found'));
     expect(
       find.textContaining('WELSPUN AUNTA-SIMARIA PROJECT PRIVATE LIMITED'),
@@ -169,7 +153,6 @@ void main() {
       await real.engine.newLock(real.folder); // as at each start
       await real.launch({
         'DKBT_DATA_DIR': real.folder.path,
-        'DKBT_PORT': '${real.port}',
         'DKBT_BUILD': 'debug',
       });
       // The app waits until the engine is ready before it sends a Fetch.
