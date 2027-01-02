@@ -3,8 +3,8 @@
  "id": "specs-FEAT-118",
  "title": "FEAT-118 Local-first + no double-post",
  "version": "3.1.0",
- "versionStage": "dev.6",
- "versionNote": "a-full-phone-is-told-as-full",
+ "versionStage": "dev.7",
+ "versionNote": "report-on-the-page-of-a-failed-start",
  "status": "in use",
  "owner": "the Developer",
  "updatedOn": "2027-01-02",
@@ -12,7 +12,7 @@
   {"heading": "FEAT-118 Local-first + no double-post", "level": 1},
   {"columns": ["", ""], "rows": [
    ["Feature", "FEAT-118 Local-first + no double-post"],
-   ["Spec version", "0.6.3"],
+   ["Spec version", "0.7.0"],
    ["Status", "In review"],
    ["Template", "1.0.0"],
    ["User story", "As the owner, I want one tap on Save to store my entry once, also when the app or the engine stops in the middle, so that no bond and no payment ever stands there twice."],
@@ -30,7 +30,7 @@
    ["Drafted by", "AI (Claude, helper Builder 2); moved from `docs/planning/watchlist-sync.json` 0.4.0"],
    ["Outline approval", "the Developer, 2026-12-30 (line 13 of the audit report of tab 1: \"a save is remembered for good\"); the page itself PROVISIONAL"],
    ["Reviewer", "pending"],
-   ["Content hash", "89b2cba155a1206a6a04c5fe1ef5f4007429998a6ed6d7d1f7a0e6638f56b48a"]
+   ["Content hash", "917034b1af7ff340a42f631ddd69245b1560b23a79f14ca45341c5ed4b1ada10"]
   ]},
   {"heading": "1. Goal and non-goals", "level": 2},
   {"points": [
@@ -71,7 +71,8 @@
    ["FEAT-118.XC-6", "SEC-13, SEC-14, SEC-15 (IR-002; issue 564, the Developer 2026-12-31)", "Given the app starts the engine, when they talk, then (1) they use HTTPS with TLS 1.3 only, at the address of the contract, (2) Android makes a new key and a certificate for 127.0.0.1 at each start, while the engine loads its parts (FEAT-236 XC-12), (3) the engine reads them once from `run/identity`, deletes the file, and opens no port without them, (4) the app trusts only this certificate, not the list of the phone: a foreign or older certificate, another address, plain HTTP and an older TLS are refused, and no question reaches the other side, (5) the private key stands in no log and no answer, and the pages of the app never get it, and (6) the nonce of XC-2 stays."],
    ["FEAT-118.XC-7", "performance (IR-002; ADR-0070, main Claude 2027-01-01, not signed by the Developer yet)", "Given an answer above 8 KB, also an error answer, when the app asks for it, then (1) the engine packs it with gzip, (2) the app reads the same values, sign for sign, (3) a packed answer that is cut or damaged is refused as a whole, (4) an answer of 8 KB or less, and one to somebody who does not ask for gzip, stays as it is, (5) the key of this start is in no answer, and (6) a question is at most 20 ms slower than it was with HTTP."],
    ["FEAT-118.XC-8", "performance, SEC-14 (IR-002; ADR-0070, main Claude 2027-01-01, not signed by the Developer yet)", "Given the app has asked the engine, when it asks again, then (1) questions that only read use the open line again, (2) a Fetch and a Save open a new line each time, (3) after a new start of the engine no old line is used and the first Fetch works, (4) a question that reads and meets a dead line is asked again by the app itself, and (5) a Save that is cut comes again with the same key, so the engine stores it once (AC-3)."],
-   ["FEAT-118.XC-9", "SEC-13, SEC-14, SEC-15 (IR-002; task 688, ADR-0073, the Developer 2027-01-02 06:51)", "Given the real app and the TEST app stand on one phone, when both are open, then (1) each engine opens a free port that Android gives it at each start, only on 127.0.0.1, (2) a program that holds port 5000 stops no start, (3) the engine opens its port first and writes the number as the last thing into `run/port`, which only its own app can read, (4) the app takes port and nonce only as a pair of this start, asks for the pair anew before each try, and finds the engine after a new start, (5) without a complete pair the app says that the engine is not there and never uses a fixed port, (6) a stranger on a port is refused and gets no nonce, (7) a port that cannot be told is closed again, and Try again on an engine that is still starting starts no second one, (8) each app shows only its own bonds, and one goes on when the other is closed, and (9) the start is at most 20 ms slower."]
+   ["FEAT-118.XC-9", "SEC-13, SEC-14, SEC-15 (IR-002; task 688, ADR-0073, the Developer 2027-01-02 06:51)", "Given the real app and the TEST app stand on one phone, when both are open, then (1) each engine opens a free port that Android gives it at each start, only on 127.0.0.1, (2) a program that holds port 5000 stops no start, (3) the engine opens its port first and writes the number as the last thing into `run/port`, which only its own app can read, (4) the app takes port and nonce only as a pair of this start, asks for the pair anew before each try, and finds the engine after a new start, (5) without a complete pair the app says that the engine is not there and never uses a fixed port, (6) a stranger on a port is refused and gets no nonce, (7) a port that cannot be told is closed again, and Try again on an engine that is still starting starts no second one, (8) each app shows only its own bonds, and one goes on when the other is closed, and (9) the start is at most 20 ms slower."],
+   ["FEAT-118.XC-10", "WL-C28, WL-C34; FE-D-73 (issue 781; the Developer, 2027-01-02 17:41); locked board `design/frontend/stitch/confirmed/app-start/fault_report.html`, phones 1 and 2", "Given a start of the app failed, when its page shows, then (1) the button \"Report\" with \"COMING SOON\" beside it stands below the help line, whatever the reason of the fault, (2) a tap on it does nothing and sends nothing, (3) icon, name, sentence, Try again and help line stand at the same pixel as without it, (4) on a small phone and with letters of 200 percent everything can be reached and nothing covers Try again, and (5) a screen reader hears \"Report, COMING SOON\" as a button that is switched off. It is the same button as in the line of a Sync without NSE (FE-D-53). What a report holds and how it is sent belongs to FEAT-241."]
   ]},
   {"heading": "Criteria that do not apply", "level": 3},
   {"points": [
@@ -281,7 +282,13 @@
    ["FEAT-118.TC-53", "XC-9", "negative", "the engine on its free port; no key, an empty, a wrong, a shortened and a longer key", "1. Ask on the port itself", "each call gets 401 authRequired; only the key of this start gets an answer", "integration", "feature · automated", "critical"],
    ["FEAT-118.TC-54", "XC-9", "negative", "the first page of the app, which every app can open with words of its own", "1. Read its code", "it takes nothing from that call, so no other app can name a port to it", "integration", "feature · automated", "critical"],
    ["FEAT-118.TC-55", "XC-9", "negative", "the app as `main.dart` puts it together", "1. Start. 2. Start anew with an engine that tells no port", "every connection goes to the told port, and nobody is asked while there is none", "unit", "feature · automated", "critical"],
-   ["FEAT-118.TC-56", "XC-9", "negative", "the app as `main.dart` puts it together, its engine still starting", "1. Tap Try again", "one engine and one certificate; the second try gets the answer of the first engine", "unit", "feature · automated", "critical"]
+   ["FEAT-118.TC-56", "XC-9", "negative", "the app as `main.dart` puts it together, its engine still starting", "1. Tap Try again", "one engine and one certificate; the second try gets the answer of the first engine", "unit", "feature · automated", "critical"],
+   ["FEAT-118.TC-57", "XC-10", "positive", "the app as `main.dart` puts it together; a full phone, four other reasons of the engine and a fault without a reason", "1. Start", "the button Report with COMING SOON stands on the page each time, 24 below the help line, in the middle", "integration", "feature · automated", "critical"],
+   ["FEAT-118.TC-58", "XC-10", "negative", "the page of a failed start", "1. Tap Report and COMING SOON. 2. Press both long", "nothing changes, nothing goes to the phone and no new start begins", "integration", "feature · automated", "critical"],
+   ["FEAT-118.TC-59", "XC-10", "boundary", "both sentences on phones of 412 × 915, 360 × 640, 320 × 480 and 320 × 400, and with letters of 200 percent", "1. Measure icon and help line. 2. Change the height while the page is open", "they stand where the page without the button puts them: in the middle, or at the top edge when they are higher than the phone; with a new height they move at once", "integration", "feature · automated", "critical"],
+   ["FEAT-118.TC-60", "XC-10", "boundary", "the same phones and letters", "1. Scroll to each part. 2. Tap Try again", "each part is seen whole, Report never lies on Try again, and the tap starts anew; large letters set COMING SOON below Report, both in the middle", "integration", "feature · automated", "critical"],
+   ["FEAT-118.TC-61", "XC-10", "positive", "a screen reader", "1. Go through the page", "the last stop after the help line is \"Report, COMING SOON\", a button that is switched off; contrast and sizes keep the rules", "integration", "feature · automated", "critical"],
+   ["FEAT-118.TC-62", "XC-10", "positive", "both sentences on four phones", "1. Compare with the approved pictures `fault_full.png` and `fault_other.png`", "the same picture; above the button no pixel differs from the page before", "integration", "feature · automated", "critical"]
   ]},
   {"heading": "Coverage per criterion", "level": 3},
   {"columns": ["Criterion", "Positive", "Negative", "Boundary"], "rows": [
@@ -296,7 +303,8 @@
    ["XC-6", "TC-25, TC-29", "TC-26, TC-27, TC-28", "not applicable — covered by the other kinds"],
    ["XC-7", "TC-30, TC-32, TC-35", "TC-33, TC-34", "TC-31"],
    ["XC-8", "TC-36, TC-38", "TC-37, TC-39, TC-40", "not applicable — covered by the other kinds"],
-   ["XC-9", "TC-41, TC-45, TC-50", "TC-42, TC-43, TC-44, TC-46, TC-47, TC-48, TC-49, TC-52, TC-53, TC-54, TC-55, TC-56", "TC-51"]
+   ["XC-9", "TC-41, TC-45, TC-50", "TC-42, TC-43, TC-44, TC-46, TC-47, TC-48, TC-49, TC-52, TC-53, TC-54, TC-55, TC-56", "TC-51"],
+   ["XC-10", "TC-57, TC-61, TC-62", "TC-58", "TC-59, TC-60"]
   ]},
   {"heading": "Results", "level": 3},
   {"columns": ["Case", "Status", "Environment", "Date", "Tester", "Defect or note"], "rows": [
@@ -339,7 +347,13 @@
    ["TC-53", "pass", "cloud workspace, `test_feat118_every_door.py`", "2027-01-02", "Claude", "red with the key check taken out"],
    ["TC-54", "pass", "cloud workspace, `test_contract_lists.py`", "2027-01-02", "Claude", "a planted read of the call is named"],
    ["TC-55", "pass", "cloud workspace, `feat118_main_test.dart`", "2027-01-02", "Claude", "red with a made-up port put in, green without it"],
-   ["TC-56", "pass", "cloud workspace, `feat118_try_again_test.dart`", "2027-01-02", "Claude", "red with a second engine at Try again, green without it"]
+   ["TC-56", "pass", "cloud workspace, `feat118_try_again_test.dart`", "2027-01-02", "Claude", "red with a second engine at Try again, green without it"],
+   ["TC-57", "pass", "cloud workspace, `feat118_report_test.dart`", "2027-01-02", "Claude", "red before the button was built, and with the button taken from the full phone"],
+   ["TC-58", "pass", "cloud workspace, `feat118_report_test.dart`", "2027-01-02", "Claude", "red before the button was built, and with a button that can be tapped"],
+   ["TC-59", "pass", "cloud workspace, `feat118_report_test.dart`", "2027-01-02", "Claude", "green on the page before; red with the column 36 higher, and when a new height is not laid out again"],
+   ["TC-60", "pass", "cloud workspace, `feat118_report_test.dart`", "2027-01-02", "Claude", "red before the button was built, and with the place for it taken away; red without the centring"],
+   ["TC-61", "pass", "cloud workspace, `feat118_report_test.dart`", "2027-01-02", "Claude", "red before the button was built, and with a button that says it is switched on"],
+   ["TC-62", "pass", "cloud workspace, `feat118_report_pictures_test.dart`", "2027-01-02", "Claude", "pictures made by the test; compared pixel by pixel with the page before"]
   ]},
   {"heading": "Exploratory charter", "level": 3},
   {"text": "Test Plan §9.10, 30 minutes on the practice app before the release that brings version 6 of the database: tap Save ten times, close the app while it saves, open it and save again. Not run yet."},
@@ -439,7 +453,7 @@
    "**Analytics events, experiment, flag, stages, kill switch, sunset plan:** not applicable — nothing leaves the phone.",
    "**Success measure:** 0 double entries in the tests of every release.",
    "**Rollback:** the release before this one, with the safety copy.",
-   "**User communication:** one line in the release notes.",
+   "**User communication:** one line in the release notes. For XC-10: \"When the app cannot start, its page now shows the button Report. It is COMING SOON and sends nothing yet.\"",
    "**Support, localisation, store:** not applicable — no new words and no store listing."
   ]},
   {"heading": "13. Approval and version history", "level": 2},
@@ -447,7 +461,7 @@
    "**Outline approval:** the Developer, 2026-12-30, with line 13 of the audit report of tab 1; this page itself is PROVISIONAL.",
    "**Approval of the whole spec:** open (§10).",
    "**Readiness:** the engine part is built; its tests run on GitHub; the review is open.",
-   {"point": "**Version history:**", "steps": ["0.1.0 · 2026-12-30 · scaffold from the locked sources.", "0.2.0 · 2026-12-30 · criteria and tests moved from `docs/planning/watchlist-sync.json` 0.4.0 with their numbers; new are XC-2 to XC-5 and TC-16 to TC-18.", "0.2.2 · 2026-12-30 · the limit of 500 answers is dropped (FR-005, XC-1, TC-5; CR-049).", "0.2.3 · 2026-12-31 · every built address and every kind of error is tested (XC-3, TC-19 to TC-23; line 22 of the audit report).", "0.2.4 · 2026-12-31 · a request that the web server refuses gets the same problem (XC-3, TC-24).", "0.2.5 · 2026-12-31 · that problem has only a status of the contract (TC-24).", "0.3.0 · 2026-12-31 · app and engine talk by HTTPS with a new certificate at each start (XC-6, TC-25 to TC-29; issue 564).", "0.4.0 · 2027-01-01 · long answers are packed (XC-7, TC-30 to TC-35; ADR-0070, not signed by the Developer yet).", "0.5.0 · 2027-01-01 · questions that read share a line (XC-8, TC-36 to TC-40; ADR-0070, not signed by the Developer yet).", "0.6.0 · 2027-01-02 · the engine opens a free port, so two apps run together (XC-9, TC-41 to TC-56; task 688, ADR-0073).", "0.6.1 · 2027-01-02 · the run on Android looks for both bonds on one page (TC-50; issue 697).", "0.6.2 · 2027-01-02 · 15 pages without its own bond end the run (TC-50; issue 697).", "0.6.3 · 2027-01-02 · words of TC-48, no criterion changed: the app, not the engine, sees that the phone is full (FEAT-236 XC-12, issue 774)."]}
+   {"point": "**Version history:**", "steps": ["0.1.0 · 2026-12-30 · scaffold from the locked sources.", "0.2.0 · 2026-12-30 · criteria and tests moved from `docs/planning/watchlist-sync.json` 0.4.0 with their numbers; new are XC-2 to XC-5 and TC-16 to TC-18.", "0.2.2 · 2026-12-30 · the limit of 500 answers is dropped (FR-005, XC-1, TC-5; CR-049).", "0.2.3 · 2026-12-31 · every built address and every kind of error is tested (XC-3, TC-19 to TC-23; line 22 of the audit report).", "0.2.4 · 2026-12-31 · a request that the web server refuses gets the same problem (XC-3, TC-24).", "0.2.5 · 2026-12-31 · that problem has only a status of the contract (TC-24).", "0.3.0 · 2026-12-31 · app and engine talk by HTTPS with a new certificate at each start (XC-6, TC-25 to TC-29; issue 564).", "0.4.0 · 2027-01-01 · long answers are packed (XC-7, TC-30 to TC-35; ADR-0070, not signed by the Developer yet).", "0.5.0 · 2027-01-01 · questions that read share a line (XC-8, TC-36 to TC-40; ADR-0070, not signed by the Developer yet).", "0.6.0 · 2027-01-02 · the engine opens a free port, so two apps run together (XC-9, TC-41 to TC-56; task 688, ADR-0073).", "0.6.1 · 2027-01-02 · the run on Android looks for both bonds on one page (TC-50; issue 697).", "0.6.2 · 2027-01-02 · 15 pages without its own bond end the run (TC-50; issue 697).", "0.6.3 · 2027-01-02 · words of TC-48, no criterion changed: the app, not the engine, sees that the phone is full (FEAT-236 XC-12, issue 774).", "0.7.0 · 2027-01-02 · the button Report, COMING SOON, stands on the page of a failed start (XC-10, TC-57 to TC-62; FE-D-73, issue 781)."]}
   ]}
  ]
 }
