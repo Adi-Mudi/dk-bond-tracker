@@ -1,0 +1,468 @@
+diff --git a/apps/backend/src/app.py b/apps/backend/src/app.py
+index 7dba7d2..9941452 100644
+--- a/apps/backend/src/app.py
++++ b/apps/backend/src/app.py
+@@ -113,10 +113,7 @@ def main(changelog: Path) -> int:
+         return 3
+     finally:
+         folder = Path(os.environ.get("DKBT_DATA_DIR") or "/nonexistent") / "run"
+-        try:
+-            tell_the_end(folder / "running", full)
+-        finally:
+-            (folder / "identity").unlink(missing_ok=True)  # the key of an engine that ended before it read it
++        tell_the_end(folder / "running", full)
+ 
+ 
+ def tell_the_end(running: Path, full: bool) -> None:
+@@ -142,12 +139,11 @@ def run(changelog: Path) -> int:
+         if isinstance(e, StorageFull):
+             raise
+         return 3
+-    from backend.src.shared.http.identity import read_identity, wait_for_identity
++    from backend.src.shared.http.identity import read_identity
+     from backend.src.shared.http.nonce import write_port
+     from backend.src.shared.http.unread import refused_by_the_server
+     from backend.src.shared.web_server import create_server
+ 
+-    wait_for_identity(settings.data_dir)
+     try:
+         lock = read_identity(settings.data_dir)
+     except OSError as e:  # also a file that holds no certificate
+diff --git a/apps/backend/src/features/sync/rating_story.py b/apps/backend/src/features/sync/rating_story.py
+index 5fe1ae2..1f07102 100644
+--- a/apps/backend/src/features/sync/rating_story.py
++++ b/apps/backend/src/features/sync/rating_story.py
+@@ -11,7 +11,6 @@ from backend.src.features.sync import evidence
+ from backend.src.features.sync.evidence import UNNAMED, Agency, Sentence
+ from backend.src.features.sync.grades import weakness
+ from backend.src.features.sync.moves import (
+-    DOWN,
+     Lowering,
+     Moves,
+     Raise,
+@@ -86,18 +85,7 @@ def tell(rows: Sequence[Sentence], start_on: dt.date | None, today: dt.date) ->
+ 
+ 
+ def in_danger(rows: Sequence[Sentence], today: dt.date) -> bool:
+-    """Whether the story of these ratings has a fall, without writing the story: the list asks it for every bond."""
+-    return any(map(may_have_fallen, rows_by_agency(rows).values())) and worked_out_danger(rows, today)
+-
+-
+-def may_have_fallen(rows: Sequence[Sentence]) -> bool:
+-    """No fall without two different grades of one agency or its word "downgrade"; everything else is worked out."""
+-    graded = [one.rating for one in rows if one.kind != "ended" and one.rating.grade]
+-    return len({weakness(one.grade) for one in graded}) > 1 or any(DOWN.search(one.action or "") for one in graded)
+-
+-
+-def worked_out_danger(rows: Sequence[Sentence], today: dt.date) -> bool:
+-    """The whole calculation.
++    """Whether the story of these ratings has a fall, without writing the story: the list asks it for every bond.
+ 
+     Up to 20 sentences never name more than 20 agencies, so each agency counts and none has to be chosen."""
+     if not has_grade(rows):
+diff --git a/apps/backend/src/shared/http/identity.py b/apps/backend/src/shared/http/identity.py
+index 3d39a58..6782ab7 100644
+--- a/apps/backend/src/shared/http/identity.py
++++ b/apps/backend/src/shared/http/identity.py
+@@ -1,21 +1,8 @@
+ """The certificate of this start: DKBT_DATA_DIR/run/identity, made by the app, read once and deleted (ADR-0068)."""
+ 
+ import ssl
+-import time
+ from pathlib import Path
+ 
+-LONGEST_WAIT = 10.0  # seconds; the app waits 15 for the engine, so it still hears why there is none
+-ONE_LOOK = 0.005
+-
+-
+-def wait_for_identity(data_dir: Path) -> None:
+-    """Android makes the certificate while the engine loads its parts. It puts the whole file there in one step, or the app
+-    leaves run/no_identity. What is there then is read by read_identity."""
+-    files = data_dir / "run/identity", data_dir / "run/no_identity"
+-    end = time.monotonic() + LONGEST_WAIT
+-    while not any(file.exists() for file in files) and time.monotonic() < end:
+-        time.sleep(ONE_LOOK)
+-
+ 
+ def read_identity(data_dir: Path) -> ssl.SSLContext:
+     """The lock of the port. Without a proper file there is none, and then the engine opens no port (OSError)."""
+diff --git a/apps/frontend/android/app/src/main/kotlin/com/dkbondtracker/app/EngineIdentity.kt b/apps/frontend/android/app/src/main/kotlin/com/dkbondtracker/app/EngineIdentity.kt
+index 9377e59..bd0726f 100644
+--- a/apps/frontend/android/app/src/main/kotlin/com/dkbondtracker/app/EngineIdentity.kt
++++ b/apps/frontend/android/app/src/main/kotlin/com/dkbondtracker/app/EngineIdentity.kt
+@@ -15,7 +15,6 @@ import java.security.spec.ECGenParameterSpec
+ /**
+  * A new key and a certificate for 127.0.0.1, for one start of the engine (ADR-0068). Android makes the key and the
+  * signature; only the form around them (X.509, RFC 5280) is written here. The engine reads the file once and deletes it.
+- * It may wait for the file already, so the file appears complete or not at all: written beside, then renamed.
+  */
+ object EngineIdentity {
+     /** Writes both to run/identity in [folder], and returns the certificate alone: the key never leaves the file. */
+@@ -23,15 +22,9 @@ object EngineIdentity {
+         val pair = KeyPairGenerator.getInstance("EC").apply { initialize(ECGenParameterSpec("secp256r1")) }.generateKeyPair()
+         val certificate = pem("CERTIFICATE", certificate(pair))
+         val file = File(folder, "run/identity").apply { parentFile!!.mkdirs(); delete() }
+-        val beside = File(folder, "run/identity.new").apply { delete() }
+         val onlyTheApp = OsConstants.S_IRUSR or OsConstants.S_IWUSR
+-        val door = Os.open(beside.path, OsConstants.O_WRONLY or OsConstants.O_CREAT or OsConstants.O_EXCL, onlyTheApp)
+-        try {
+-            FileOutputStream(door).use { it.write((pem("PRIVATE KEY", pair.private.encoded) + certificate).toByteArray()) }
+-            Os.rename(beside.path, file.path)
+-        } finally {
+-            beside.delete()   // only there after a fault, for example on a full phone
+-        }
++        val door = Os.open(file.path, OsConstants.O_WRONLY or OsConstants.O_CREAT or OsConstants.O_EXCL, onlyTheApp)
++        FileOutputStream(door).use { it.write((pem("PRIVATE KEY", pair.private.encoded) + certificate).toByteArray()) }
+         return certificate
+     }
+ 
+diff --git a/apps/frontend/lib/core/constants/app_settings.dart b/apps/frontend/lib/core/constants/app_settings.dart
+index a977110..d7b2b07 100644
+--- a/apps/frontend/lib/core/constants/app_settings.dart
++++ b/apps/frontend/lib/core/constants/app_settings.dart
+@@ -3,7 +3,6 @@
+ /// Addresses and waiting times of the app.
+ abstract final class AppSettings {
+   static const engineHost = '127.0.0.1';
+-  static const startLook = Duration(milliseconds: 10);
+   static const startPoll = Duration(milliseconds: 200);
+   static const startLimit = Duration(seconds: 15);
+   static const healthLimit = Duration(seconds: 2);
+diff --git a/apps/frontend/lib/core/network/engine.dart b/apps/frontend/lib/core/network/engine.dart
+index ef5c0ce..7228bd6 100644
+--- a/apps/frontend/lib/core/network/engine.dart
++++ b/apps/frontend/lib/core/network/engine.dart
+@@ -9,18 +9,15 @@ import 'package:app/core/network/web_client.dart' as http;
+ /// Starts the engine and gives access to it.
+ ///
+ /// Design: the app starts the engine, which opens a free port of the phone. The
+-/// app looks for the port all the time, reads it and the one-time key once,
+-/// deletes both files, and asks `getHealth` every 200 ms for up to 15 seconds.
+-/// Meanwhile a new certificate is made. The engine opens no port without it, and
+-/// the app asks nobody before it trusts this certificate and nothing else.
++/// app reads the port and the one-time key once, deletes both files, and asks
++/// `getHealth` every 200 ms for up to 15 seconds. Before it, a new certificate is
++/// made, and the app trusts nothing else.
+ class Engine {
+   Engine({
+     required this.dataDir,
+     required this.run,
+     required this.newLock,
+-    required this.trust,
+     required this.client,
+-    this.look = AppSettings.startLook,
+     this.poll = AppSettings.startPoll,
+     this.limit = AppSettings.startLimit,
+   });
+@@ -31,20 +28,14 @@ class Engine {
+   /// keeps running, so only an error means that the engine did not start.
+   final Future<void> Function(Map<String, String> environment) run;
+ 
+-  /// Makes a new key and certificate, leaves both in `run/identity` of the given
+-  /// folder, and completes with the certificate alone.
+-  final Future<List<int>> Function(Directory folder) newLock;
+-
+-  /// From then on [client] trusts only this certificate.
+-  final void Function(List<int> certificate) trust;
++  /// Leaves a new key and certificate for the engine, and [client] trusts only
++  /// this certificate from then on.
++  final Future<void> Function(Directory folder) newLock;
+   final http.Client client;
+-
+-  /// A look at the files of the engine costs almost nothing, a question does.
+-  final Duration look;
+   final Duration poll;
+   final Duration limit;
+   http.EngineDoor? _door;
+-  _Start _start = _Start()..failed = true; // nothing runs yet
++  bool _started = false;
+ 
+   /// The port and the key of the running engine; only the API client asks for them.
+   /// Null: no engine has told its port yet.
+@@ -71,111 +62,43 @@ class Engine {
+   /// The app makes it before it starts the engine, and the engine deletes it when
+   /// it ends: a full phone may have no place for a new file at that moment.
+   File get _running => File('${dataDir.path}/run/running');
+-  File get _identity => File('${dataDir.path}/run/identity');
+-  File get _noIdentity => File('${dataDir.path}/run/no_identity');
+   File get _full => File('${dataDir.path}/run/$storageFull');
+   File get _space => File('${dataDir.path}/run/space');
+ 
+   /// Completes with the contract version when the engine is ready.
+   ///
+   /// It can be called again after [EngineNotReady]. A second engine is started
+-  /// only when the first one has stopped; a slow one is waited for again, and gets
+-  /// another certificate when there was none.
++  /// only when the first one has stopped; a slow one is waited for again.
+   Future<String> start({required bool release}) async {
+-    if (!_isOver(_start)) {
+-      if (_start.noLock != null) {
+-        if (_noIdentity.existsSync()) _noIdentity.deleteSync();
+-        unawaited(_makeLock(_start));
+-      }
+-      return _wait(_start);
+-    }
+-    for (final old in [
+-      _portFile,
+-      _keyFile,
+-      _full,
+-      _running,
+-      _identity,
+-      _noIdentity,
+-      _space,
+-    ]) {
++    if (_started && _running.existsSync()) return _wait(() => false);
++    for (final old in [_portFile, _keyFile, _full, _running, _space]) {
+       if (old.existsSync()) old.deleteSync();
+     }
+-    _forgetOldFolders();
+     _door = null;
+-    final own = _start = _Start();
++    _started = true;
++    try {
++      await newLock(dataDir);
++    } on Exception {
++      _started = false;
++      throw EngineNotReady(_isFull(_small) ? storageFull : 'no_certificate');
++    }
++    var failed = false;
+     try {
+       _running.createSync(recursive: true);
+     } on FileSystemException {
+-      own.failed = true; // without it nobody would see the end of an engine
+-      return _wait(own);
++      _started = false; // without it nobody would see the end of an engine
++      return _wait(() => true);
+     }
+-    // Side by side: the engine loads its parts as long as the phone needs for it.
+-    unawaited(_makeLock(own));
+     unawaited(
+       run({
+         'DKBT_DATA_DIR': dataDir.path,
+         'DKBT_BUILD': release ? 'release' : 'debug',
+       }).onError((_, _) {
+-        own.failed = true;
+-        _leaveNoKey(own);
++        failed = true;
++        _started = false;
+       }),
+     );
+-    return _wait(own);
+-  }
+-
+-  /// The one place that decides whether a start is over: another one runs, the
+-  /// engine could not start, or it has ended. Then nothing is trusted for it.
+-  bool _isOver(_Start own) =>
+-      !identical(own, _start) || own.failed || !_running.existsSync();
+-
+-  /// The engine deletes its key when it ends; this is for one that came after
+-  /// that, or for an engine that never ran.
+-  void _leaveNoKey(_Start own) {
+-    if (identical(own, _start) && _isOver(own)) _delete(_identity);
+-  }
+-
+-  /// The engine waits for its certificate, or for the sign that there is none.
+-  ///
+-  /// The phone can need any time, and meanwhile the engine can end and another
+-  /// one start. So each start has a folder of its own, and only the app moves
+-  /// the finished file to its engine, in one step with the trust. A late one
+-  /// belongs to nobody and is deleted.
+-  Future<void> _makeLock(_Start own) async {
+-    own.noLock = null;
+-    final folder = Directory(
+-      '${dataDir.path}/run/$_ofOneStart${DateTime.now().microsecondsSinceEpoch}',
+-    );
+-    try {
+-      final certificate = await newLock(folder);
+-      if (_isOver(own)) return;
+-      trust(certificate);
+-      File('${folder.path}/run/identity').renameSync(_identity.path);
+-      own.trusted = true;
+-    } on Object {
+-      own.noLock = 'no_certificate';
+-      if (_isOver(own)) return;
+-      // Before the folder goes and leaves a little space.
+-      if (_isFull(_small)) own.noLock = storageFull;
+-      try {
+-        _noIdentity.createSync(recursive: true);
+-      } on FileSystemException {
+-        // Without the sign the engine ends after its own waiting time.
+-      }
+-    } finally {
+-      _leaveNoKey(own);
+-      _delete(folder);
+-    }
+-  }
+-
+-  /// A start that was cut off can leave its folder, with a key that nobody uses.
+-  void _forgetOldFolders() {
+-    final all = Directory('${dataDir.path}/run');
+-    if (!all.existsSync()) return;
+-    all
+-        .listSync()
+-        .whereType<Directory>()
+-        .where((one) => one.path.startsWith('${all.path}/$_ofOneStart'))
+-        .forEach(_delete);
++    return _wait(() => failed);
+   }
+ 
+   void _delete(FileSystemEntity one) {
+@@ -186,8 +109,6 @@ class Engine {
+     }
+   }
+ 
+-  static const _ofOneStart = 'start-';
+-
+   /// Whether the phone has no place for so many bytes: neither Android nor the
+   /// database tells it, they only say that something was not written.
+   bool _isFull(int bytes) {
+@@ -215,34 +136,24 @@ class Engine {
+   static const _noSpace = 28;
+   static const _overQuota = 122;
+ 
+-  Future<String> _wait(_Start own) async {
++  Future<String> _wait(bool Function() failed) async {
+     final clock = Stopwatch()..start();
+-    var next = Duration.zero;
+     while (clock.elapsed < limit) {
+-      if (_isOver(own)) break;
+-      if (own.trusted && door != null && clock.elapsed >= next) {
+-        final version = await _health();
+-        if (version != null) return version;
+-        next = clock.elapsed + poll;
+-      }
+-      await Future<void>.delayed(look);
++      if (failed() || !_running.existsSync()) break;
++      final version = await _health();
++      if (version != null) return version;
++      await Future<void>.delayed(poll);
+     }
+-    throw EngineNotReady(_reason(own));
+-  }
+-
+-  String _reason(_Start own) {
+-    final over = _isOver(own);
+-    if (_full.existsSync()) return storageFull;
+-    // The phone belongs to the start that runs now: an older one looks no more.
+-    if (identical(own, _start) && _isFull(over ? _afterTheEnd : _small)) {
+-      return storageFull;
+-    }
+-    return own.noLock ??
+-        (own.failed
+-            ? 'not_started'
+-            : over
+-            ? 'stopped'
+-            : 'no_answer');
++    final over = failed() || !_running.existsSync();
++    throw EngineNotReady(
++      _full.existsSync() || _isFull(over ? _afterTheEnd : _small)
++          ? storageFull
++          : failed()
++          ? 'not_started'
++          : over
++          ? 'stopped'
++          : 'no_answer',
++    );
+   }
+ 
+   Future<String?> _health() async {
+@@ -264,15 +175,6 @@ class Engine {
+   }
+ }
+ 
+-/// What one start has met so far. A late answer changes only its own start.
+-class _Start {
+-  bool failed = false;
+-  bool trusted = false;
+-
+-  /// Why there is no certificate: no_certificate or [storageFull].
+-  String? noLock;
+-}
+-
+ /// The empty file the engine leaves, and the word for the log, when the phone has too little free space.
+ const storageFull = 'storage_full';
+ 
+diff --git a/apps/frontend/lib/core/network/python_engine.dart b/apps/frontend/lib/core/network/python_engine.dart
+index 71aee6a..6edb5f8 100644
+--- a/apps/frontend/lib/core/network/python_engine.dart
++++ b/apps/frontend/lib/core/network/python_engine.dart
+@@ -12,8 +12,8 @@ final PythonBridge _secrets = PythonBridge()
+     _secrets.send(await const SecretStore().answer(question));
+   });
+ 
+-/// Android makes a new key and certificate for one start of the engine, and
+-/// leaves both in `run/identity` of [folder]; the app gets only the certificate (ADR-0068).
++/// Android makes a new key and certificate for the next start of the engine, and
++/// leaves both in `run/identity`; the app gets only the certificate (ADR-0068).
+ Future<List<int>> newIdentity(Directory folder) async {
+   final made = await const MethodChannel('dkbt/phone')
+       .invokeMethod<String>('identity', {'folder': folder.path});
+diff --git a/apps/frontend/lib/features/watchlist/presentation/state/ledger.dart b/apps/frontend/lib/features/watchlist/presentation/state/ledger.dart
+index 6b3b028..496bbe7 100644
+--- a/apps/frontend/lib/features/watchlist/presentation/state/ledger.dart
++++ b/apps/frontend/lib/features/watchlist/presentation/state/ledger.dart
+@@ -140,8 +140,6 @@ class LedgerController extends Store<LedgerView> {
+   }) async {
+     final turn = ++_reading;
+     var group = wanted;
+-    // Asked at once with the bonds; a fault of it counts where it is waited for.
+-    final open = _store.alerts()..ignore();
+     try {
+       var page = await _store.bonds(group: group, sort: sort);
+       if (group != null && (page.groups[group] ?? 0) == 0) {
+@@ -157,7 +155,7 @@ class LedgerController extends Store<LedgerView> {
+         );
+         rows.addAll(page.rows);
+       }
+-      final alerts = await open;
++      final alerts = await _store.alerts();
+       if (!ref.mounted || turn != _reading) return;
+       _open = alerts;
+       _show(LedgerView.of(page, rows: rows, group: group, undo: state.undo));
+diff --git a/apps/frontend/lib/main.dart b/apps/frontend/lib/main.dart
+index b83fae0..fbcde4d 100644
+--- a/apps/frontend/lib/main.dart
++++ b/apps/frontend/lib/main.dart
+@@ -109,8 +109,7 @@ Future<String> startEngine() async {
+   final engine = _engine ??= Engine(
+     dataDir: data,
+     run: runEngine,
+-    newLock: newIdentity,
+-    trust: _line.trust,
++    newLock: (folder) async => _line.trust(await newIdentity(folder)),
+     client: _line,
+   );
+   try {
+diff --git a/config/scripts/gen_app_settings.py b/config/scripts/gen_app_settings.py
+index 3653190..1836f5b 100644
+--- a/config/scripts/gen_app_settings.py
++++ b/config/scripts/gen_app_settings.py
+@@ -21,7 +21,6 @@ def body(given):
+     engine, wait = given["engine"], given["wait_ms"]
+     rows = [
+         f"engineHost = '{engine['host']}'",
+-        f"startLook = {time(engine['start_look_ms'])}",
+         f"startPoll = {time(engine['start_poll_ms'])}",
+         f"startLimit = {time(engine['start_limit_ms'])}",
+         f"healthLimit = {time(engine['health_limit_ms'])}",
+diff --git a/config/settings/app/app-settings.json b/config/settings/app/app-settings.json
+index e179d0f..a3b9de8 100644
+--- a/config/settings/app/app-settings.json
++++ b/config/settings/app/app-settings.json
+@@ -3,7 +3,7 @@
+   "kind": "app_settings",
+   "title": "Settings of the app: addresses, waiting times and the options of the phone",
+   "version": "0.2.0",
+-  "versionStage": "dev.2",
++  "versionStage": "dev.3",
+   "versionNote": "free-port-of-the-phone",
+   "status": "in use",
+   "updatedOn": "2027-01-02",
+@@ -12,7 +12,6 @@
+   "rule": "no address, no waiting time for the engine and no option of an outside library stands in the code; config/scripts/gen_app_settings.py writes apps/frontend/lib/core/constants/app_settings.dart from this file",
+   "engine": {
+     "host": "127.0.0.1",
+-    "start_look_ms": 10,
+     "start_poll_ms": 200,
+     "start_limit_ms": 15000,
+     "health_limit_ms": 2000
