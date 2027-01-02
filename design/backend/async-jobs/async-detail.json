@@ -2,10 +2,10 @@
   "id": "backend-async-detail",
   "kind": "pass2_detail_record",
   "title": "Stage 4 · Async & jobs — pass 2 detail (subtab 6 groups 3–11)",
-  "version": "1.5.3",
-  "versionNote": "owner-without-a-false-signature",
+  "version": "1.6.0",
+  "versionNote": "late-website-holds-no-stop",
   "owner": "Claude (tech lead)",
-  "updatedOn": "2026-12-31",
+  "updatedOn": "2027-01-02",
   "stage": 4,
   "pass": 2,
   "status": "complete — all batches audited clean; gate PROVISIONAL (pass2-review.json); the points added on 2026-12-21 are in review",
@@ -338,7 +338,7 @@
     "S6-L4-9.1": {
       "title": "Graceful worker shutdown",
       "status": "done",
-      "design": "On engine stop (Android stops the app process, or the app tells the engine to stop): the scheduler stops queuing; the job thread finishes the current batch (≤ 1 s, Stage 3 3.8) or, if the grace period of 5 s passes, the unit of work interrupts the running statement and rolls back the open batch; committed batches stay; nothing else needs releasing (no lease). A kill without notice (no grace) loses at most the open batch, which SQLite rolls back on the next open (WAL), and the job is due again at the next start.",
+      "design": "On engine stop (Android stops the app process, or the app tells the engine to stop): the scheduler stops queuing; the job thread finishes the current batch (≤ 1 s, Stage 3 3.8) or, if the grace period of 5 s passes, the unit of work interrupts the running statement and rolls back the open batch; committed batches stay; nothing else needs releasing (no lease). A kill without notice (no grace) loses at most the open batch, which SQLite rolls back on the next open (WAL), and the job is due again at the next start. The questions of a Fetch to the websites are no job and write nothing: each has a daemon thread of its own (sync/service.py), so a late website never holds the stop, and after the answer of the Fetch no further question is sent (FEAT-009 XC-48 (7)).",
       "evidence": [
         "data-access-detail › S5-L2-3.8, S5-L3-6.9",
         "design/db/physical/P5_pragmas.sql journal_mode = WAL"
