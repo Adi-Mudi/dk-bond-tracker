@@ -1,6 +1,6 @@
 """Proves the app for the walk by hand (apps/frontend/integration_test/walk_test.dart) on an emulator with a PIN.
 
-walk_test.py prove <walk apk> <older apk>   the older app with 13 bonds, the walk over it, the older app back
+walk_test.py prove <walk apk> <older apk>   on this branch only: 20 swipes without and 20 after a reading of the screen
 walk_test.py number <apk>                   what the finished file says of itself stands beside its sum in walk-files.txt
 
 Only adb touches the phone: real touches, real keys. Every fault ends the run with code 1. DKBT_DEVICE names the device.
@@ -13,7 +13,6 @@ import re
 import sqlite3
 import subprocess
 import sys
-import tempfile
 import threading
 import time
 from contextlib import closing
@@ -497,50 +496,256 @@ def after_restart():
     say(f"after a new start everything is there: {texts()}")
 
 
-def prove(walk_apk, older_apk):
+SEEN = Path(os.environ.get("RUNNER_TEMP", "build")) / "seen"  # the workflow keeps this folder
+STOPPED = 5.0  # a swipe that takes longer is a stop
+TURNS = 20  # of A and of B each
+LONGEST = 24 * 60  # the job of GitHub ends after 40 minutes, the two builds before this take ten
+LOOKS = (  # first what only reads; the signal to the app comes last, because a signal can wake a thread that sleeps
+    ("input", "dumpsys input"),
+    ("accessibility", "dumpsys accessibility"),
+    ("processor", "top -b -n 1 -H -p PID"),
+    ("vsync", "dumpsys SurfaceFlinger | grep -i -A4 vsync"),
+    ("logcat", "logcat -d -v threadtime -t 400"),
+    ("gfxinfo", f"dumpsys gfxinfo {APP}"),
+    ("signal", f"run-as {APP} kill -3 PID || su 0 kill -3 PID"),
+    ("threads", "sleep 2; su 0 sh -c 'cat $(ls -t /data/anr/* | head -n 1)'"),
+)
+SHORT = {  # what of each is printed; the whole answer lies in the kept folder
+    "input": re.compile(
+        r"WaitQueue|OutboundQueue|PendingEvent|FocusedWindow|FocusedApplication|ANR|age=|wait=", re.IGNORECASE
+    ),
+    "accessibility": re.compile(
+        r"Service\[|UiAutomation|touchExploration|isEnabled|Bound services|attributes", re.IGNORECASE
+    ),
+    "processor": re.compile(r"cpu|%|" + APP[:12] + r"|raster|\.ui|\.io", re.IGNORECASE),
+    "vsync": re.compile(r"vsync|phase|enabled|pending", re.IGNORECASE),
+    "logcat": re.compile(
+        r"injection|not responding|Skipped|viewport|InputDispatcher|ViewRoot|Choreographer|flutter", re.IGNORECASE
+    ),
+    "gfxinfo": re.compile(r"Total frames|Janky|ViewRootImpl|views", re.IGNORECASE),
+    "threads": re.compile(r'^"(main|1\.|Signal)|^  (at|native:)|^  \| (state|sysTid)', re.IGNORECASE),
+}
+
+
+def no_pin():
+    """With a PIN a lock page of Android could take the touches."""
+    said = adb("shell", "locksettings verify", check=False)
+    if "success" not in said:
+        stop(f"a PIN is set, or Android does not tell: {said[-300:]}")
+    say(f"no PIN is set: {said.strip()}")
+
+
+def quiet():
+    """Ends the pictures that the step before takes every 5 seconds: the phone of the case had none of them."""
+    for _ in range(20):  # between two sleeps it takes the picture
+        for folder in Path("/proc").glob("[0-9]*"):
+            try:
+                words = (folder / "cmdline").read_bytes().split(b"\0")
+                parent = int((folder / "stat").read_text().rsplit(")", 1)[1].split()[1])
+                if words[:2] == [b"sleep", b"5"] and b"_temp/" in Path(f"/proc/{parent}/cmdline").read_bytes():
+                    os.kill(parent, 15)
+                    return say("the pictures every 5 seconds are ended")
+            except (OSError, IndexError):
+                continue
+        time.sleep(0.5)
+    return say("no pictures every 5 seconds are taken, or they were not found")
+
+
+def evidence(name, going):
+    """Everything of LOOKS in turn; before and after each stands whether the touch still waits."""
+    began = time.monotonic()
+    process = adb("shell", f"pidof {APP}", check=False).strip()
+    say(f"--- STOP {name}, process {process}")
+    for what, order in LOOKS:
+        before = going.poll() is None
+        try:
+            told = adb("shell", order.replace("PID", process), limit=20, check=False)
+        except subprocess.TimeoutExpired:
+            told = "no answer in 20 seconds"
+        (SEEN / f"stop-{name}-{what}.txt").write_text(told, encoding="utf-8")
+        waits = f"waits before: {before}, after: {going.poll() is None}"
+        say(f"--- {what}, {time.monotonic() - began:.1f} s after the stop was seen, the touch {waits}")
+        for line in [one for one in told.splitlines() if what not in SHORT or SHORT[what].search(one)][-45:]:
+            say(f"    {line[:220]}")
+
+
+def touch(order, name):
+    """Seconds of one order of the finger. Nothing else is asked of the phone unless it takes longer than STOPPED."""
+    began = time.monotonic()
+    asked = ["adb", "-s", os.environ["DKBT_DEVICE"], "shell", f"input {order}"]
+    with subprocess.Popen(asked, stdout=subprocess.PIPE, stderr=subprocess.STDOUT) as going:
+        try:
+            going.wait(STOPPED)
+        except subprocess.TimeoutExpired:
+            evidence(name, going)
+            try:
+                going.wait(150)
+            except subprocess.TimeoutExpired:
+                going.kill()
+                say(f"{name}: the touch never came back")
+        took = time.monotonic() - began
+        said = going.stdout.read().decode(errors="replace").strip()
+    if said:
+        say(f"{name}: input says: {said[:300]}")
+    return took
+
+
+def form_filled():
+    """The form as it was on the phone: name, dates and 5000; nothing is saved."""
+    tab("Goals")
+    press("FORM (", exact=False)
+    write("YOUR GOAL", GOAL)
+    choose("Start date, month", "Jan")
+    choose("Start date, year", "2027")
+    choose("End date, month", "Dec")
+    choose("End date, year", "2029")
+    write("End date, year", "5000")
+
+
+def to_the_end(wide, high, name):
+    """The end of the page is always the same place, so the box is found again without reading the screen."""
+    return [touch(f"swipe {wide // 2} {int(high * 0.7)} {wide // 2} {int(high * 0.25)} 250", name) for _ in range(2)]
+
+
+def box_of_amount():
+    boxes = [one for one in look() if one[6].endswith("EditText") and one[0].replace(",", "") == "5000"]
+    return boxes[0] if boxes else stop(f"the box with 5000 is not on the page: {texts()}")
+
+
+def opened(spot):
+    """A touch on the box brings the keyboard; only dumpsys is asked. Gives the longest touch."""
+    took = touch(f"tap {spot[0]} {spot[1]}", "tap")
+    for _ in range(40):
+        if keyboard():
+            time.sleep(1)
+            return took
+        time.sleep(0.25)
+    return stop("the keyboard did not open")
+
+
+def no_answer_window():
+    """Takes Android's "is not responding" away, or the next turn would touch that window."""
+    if "Not Responding" in adb("shell", "dumpsys window | grep mCurrentFocus", check=False):
+        said = adb("shell", f"uiautomator dump {PAGE} 2>&1; cat {PAGE}", check=False)
+        found = re.search(r'text="Wait"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', said)
+        if not found:
+            stop(f"Android says the app does not respond, and there is no Wait: {said[-500:]}")
+        left, top, right, low = map(int, found.groups())
+        adb("shell", f"input tap {(left + right) // 2} {(top + low) // 2}")
+        say("Android said: not responding. Wait was tapped")
+        time.sleep(3)
+
+
+def prepared():
+    """Gives the place of the box at the end of the page and the swipe of the phone, in the size of this screen."""
+    wide, high = size()
+    close_keyboard()
+    to_the_end(wide, high, "before")
+    time.sleep(2)
+    box = box_of_amount()
+    spot = ((box[1] + box[3]) // 2, (box[2] + box[4]) // 2)
+    opened(spot)
+    page = [one for one in look() if one[6].endswith("ScrollView")]
+    low = max(one[4] for one in page) if page else high
+    start, end = int(high * 1450 / 2340), int(high * 700 / 2340)  # the phone has 1080 x 2340
+    if start > low - 20:  # the finger of the phone touched the app, not the keyboard
+        start, end = low - 20, low - 20 - (start - end)
+    across = int(wide * 1060 / 1080)
+    swipe = f"swipe {across} {start} {across} {max(end, int(high * 0.1))} 500"
+    say(f"screen {wide}x{high}, box at {spot}, the page ends at {low} with the keyboard open, the finger: {swipe}")
+    top = box_of_amount()[2]
+    took = touch(swipe, "trial")
+    time.sleep(1)
+    later = [one[2] for one in look() if one[6].endswith("EditText") and one[0].replace(",", "") == "5000"]
+    say(f"trial: {took:.1f} s, keyboard after it: {keyboard()}, the box was at {top} and is at {later}")
+    if later == [top]:
+        stop("the swipe did not reach the page: nothing would be measured")
+    return wide, high, spot, swipe
+
+
+def turn(number, kind, wait, place):
+    """One line of the table."""
+    wide, high, spot, swipe = place
+    name = f"{number:02d}{kind}"
+    close_keyboard()
+    before = [*to_the_end(wide, high, f"{name}-before")]
+    time.sleep(1)
+    before.append(opened(spot))
+    read = None
+    if kind == "A":
+        time.sleep(wait)
+    else:
+        began = time.monotonic()
+        said = adb("shell", f"rm -f {PAGE}; uiautomator dump {PAGE} 2>&1", check=False)
+        read = time.monotonic() - began
+        if "dumped to" not in said:
+            say(f"{name}: the reading failed: {said.strip()[-200:]}")
+        time.sleep(wait)
+    if not keyboard():
+        stop(f"{name}: the keyboard is not open before the swipe")
+    clock = adb("shell", "date +%H:%M:%S.%N").strip()[:12]
+    took = touch(swipe, name)
+    after = keyboard()
+    no_answer_window()
+    return number, kind, wait, read, clock, took, after, max(before)
+
+
+def table(rows):
+    say("turn kind wait  reading  phone time    swipe s  keyboard after  longest touch before  ")
+    for number, kind, wait, read, clock, took, after, before in rows:
+        reading = "-" if read is None else f"{read:.1f}"
+        told = " STOP" if took > STOPPED else ""
+        told += " STOP BEFORE" if before > STOPPED else ""
+        shown = "open" if after else "closed"
+        say(f"{number:4d} {kind:4} {wait:4d} {reading:>8}  {clock:12} {took:8.1f}  {shown:14} {before:8.1f}{told}")
+    counted = {}
+    for kind in "AB":
+        mine = [row for row in rows if row[1] == kind]
+        counted[kind] = sum(row[5] > STOPPED for row in mine)
+        longest = max((row[5] for row in mine), default=0)
+        say(f"{kind}: {len(mine)} swipes, {counted[kind]} stops, the longest {longest:.1f} s")
+    early = sum(row[7] > STOPPED for row in rows)
+    say(f"stops of a touch before the measured swipe: {early}")
+    return sum(counted.values()) + early
+
+
+def prove(walk_apk, _older_apk):
+    """Only the question of this branch: does a swipe stand still after a reading of the screen (B), or without one (A)?"""
     if "1" not in adb("shell", "getprop ro.kernel.qemu; getprop ro.boot.qemu"):
         stop("this is no emulator")
     adb("shell", "svc power stayon true; settings put secure show_ime_with_hard_keyboard 1")
     adb("shell", "input keyevent WAKEUP; input keyevent 82")
-    WATCH.start()
-    with tempfile.TemporaryDirectory() as work:
-        folder = Path(work)
-        pin_is_set()
-        say("=== a: the older app")
-        kept, bonds = older_app(older_apk, folder)
-        say("=== b: the walk")
-        install(walk_apk)
-        start()
-        walk()
-        nobody_asked()
-        home_and_back()
-        nobody_asked()
-        force_stop()
-        start()
-        after_restart()
-        nobody_asked()
-        force_stop()
-        same(kept, files(), "after the walk")
-        say("=== c: the older app comes back")
-        install(older_apk)
-        same(kept, files(), "the older app is back, not yet opened")
-        start()
-        watchlist()
-        if "value: invented" not in log():
-            stop(f"the secret of the older app is lost: {log()[-500:]}")
-        say("the older app still reads its secret")
-        force_stop()
-        version, later = saved(folder, "after")
-        if (version, later) != (7, bonds):
-            stop(f"the older app has other bonds now: version {version}, {len(later)} bonds")
-        say("the older app opened with the same 13 bonds in version 7")
-        say(f"=== d: what lies in {OURS}")
-        for one in sorted(files()):
-            if one.startswith(OURS):
-                say(f"  {one}")
-        nobody_asked()
-        say(f"every window that was in front: {WATCH.seen}")
-    say("the walk is proved")
+    SEEN.mkdir(parents=True, exist_ok=True)
+    no_pin()
+    quiet()
+    adb("logcat", "-G", "16M", check=False)
+    force_stop()
+    say(f"install -r {walk_apk}: {adb('install', '-r', walk_apk, limit=300).split()[-1]}")
+    start()
+    ready()
+    form_filled()
+    place = prepared()
+    rows, began = [], time.monotonic()
+    try:
+        for number in range(1, 2 * TURNS + 1):
+            if time.monotonic() - began > LONGEST:
+                break
+            kind = "A" if number % 2 else "B"
+            wait = 10 if kind == "A" else (1, 3, 7)[(number // 2 - 1) % 3]
+            rows.append(turn(number, kind, wait, place))
+            say(f"turn {number} {kind}: {rows[-1][5]:.1f} s")
+    finally:  # also after a fault the lines so far are shown
+        (SEEN / "logcat-of-the-turns.txt").write_text(adb("logcat", "-d", "-v", "threadtime"), encoding="utf-8")
+        stops = table(rows)
+    close_keyboard()
+    see("Save goal")
+    box_of_amount()
+    say("the form still stands there, no goal was saved")
+    if stops:
+        stop(f"{stops} stops, see the table")
+    if len(rows) < 2 * TURNS:
+        stop(f"only {len(rows)} of {2 * TURNS} turns in {LONGEST} seconds")
+    say("no stop in these swipes. This emulator is not the phone: that is NO proof that the app is good")
 
 
 def tool(name):
