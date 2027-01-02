@@ -8,7 +8,7 @@ from functools import partial
 from typing import TYPE_CHECKING
 from weakref import WeakKeyDictionary
 
-from backend.src.features.sync import change_store, limits, lowerings, market_store, repository
+from backend.src.features.sync import change_store, limits, lowerings, market_store, repository, steady
 from backend.src.features.sync.evidence import INDIA
 from backend.src.features.sync.joining import FactChange, Joined, Stored, join
 from backend.src.features.sync.names import company_key
@@ -126,18 +126,18 @@ class FetchStore:
             repository.add_run(conn, run_of(fetched, moment))
             return join(late, (), today, now_ms), 0
         company, name = repository.company_of(conn, fetched.isin, now_ms)
+        stored = repository.read_bond(conn, fetched.isin)
+        known = stored or Stored(SourceFacts("stored", fetched.isin), {})
+        known = replace(known, facts=replace(known.facts, company=name), failed=frozenset(fetched.failures()))
         left_out = []
-        while told := merge(fetched.isin, answers).facts.company:
+        while not (name and steady.failed(known, "company")) and (told := merge(fetched.isin, answers).facts.company):
             if company_key(told) == company_key(name) or repository.name_company(conn, company, told):
                 break
             left_out += [one for one in answers if company_key(one.company) == company_key(told)][:1]
             answers = [without_name(one, company_key(told)) for one in answers]
-        stored = repository.read_bond(conn, fetched.isin)
         bond = repository.bond_id(conn, fetched.isin) or repository.add_bond(conn, fetched.isin, company, now_ms)
-        known = stored or Stored(SourceFacts("stored", fetched.isin), {})
-        known = replace(known, facts=replace(known.facts, company=name))
         before = join(known, (), today, now_ms).answer
-        joined = join(replace(known, failed=frozenset(fetched.failures())), answers, today, now_ms)
+        joined = join(known, answers, today, now_ms)
         repository.update_bond(conn, bond, joined, now_ms)
         repository.store_ratings(conn, bond, joined.heard)
         lowerings.renew(conn, bond, joined.answer.story, now_ms)
