@@ -92,6 +92,24 @@ void main() {
     }
   });
 
+  test('PG-45 the whole address goes, whatever its domain', () {
+    for (final domain in [
+      'mail.my-company.com',
+      'a.b-c.co-op.in',
+      'x-y.my--z.in',
+      'mail.in-',
+    ]) {
+      for (final (text, stays) in [
+        ('to owner@$domain now', 'to *** now'),
+        ('to owner@$domain,me@$domain now', 'to ***,*** now'),
+        ('to owner@$domain@$domain now', 'to *** now'),
+      ]) {
+        expect(ShellLog.maskTrace(text), stays);
+        expect(ShellLog.maskMessage(text), stays);
+      }
+    }
+  });
+
   test('PG-19 beside a long text the other private values go too', () {
     final long = 'n' * 100;
     expect(
@@ -104,7 +122,13 @@ void main() {
 
   test('PG-22 the work grows only with the length of the text', () {
     // Five times the text of PG-19 in the same 2 seconds.
-    for (final text in ['x' * 1000000, 'a.' * 500000, 'a@${'x' * 1000000}']) {
+    for (final text in [
+      'x' * 1000000,
+      'a.' * 500000,
+      'a@${'x' * 1000000}',
+      'a@b.c-' * 170000,
+      'a@b.c-d.' * 125000,
+    ]) {
       final clock = Stopwatch()..start();
       ShellLog.maskMessage(text);
       ShellLog.maskTrace(text);

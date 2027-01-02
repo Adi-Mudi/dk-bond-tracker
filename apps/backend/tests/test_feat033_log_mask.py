@@ -42,7 +42,7 @@ def test_FEAT033_TC99_a_name_that_touches_an_isin_or_a_key_goes_too(text, stays)
 
 
 @pytest.mark.parametrize("letters", [200_000, 1_000_000])
-@pytest.mark.parametrize("part", ["x", "a.", "a@", "a@b.c-", "1//", "ya29.x.", f"{ISIN}-", "a "])
+@pytest.mark.parametrize("part", ["x", "a.", "a@", "a@b.c-", "a@b.c-d.", "1//", "ya29.x.", f"{ISIN}-", "a "])
 def test_FEAT033_TC100_a_long_text_is_cleaned_at_once(part, letters):
     text = part * (letters // len(part))
     for one in (text, text + MAIL, "a@" + text):
@@ -61,3 +61,10 @@ def test_FEAT033_TC101_everything_that_was_hidden_stays_hidden():
         assert before <= hidden, text
         stays = "".join(sign for place, sign in enumerate(text) if place not in hidden)
         assert log.clean(text).replace("*", "") == stays, text
+
+
+@pytest.mark.parametrize("domain", ["mail.my-company.com", "a.b-c.co-op.in", "x-y.my--z.in", "mail.in-"])
+def test_FEAT033_TC105_the_whole_domain_goes(domain):
+    """PG-45: a sign "-" after the first point left the rest of the address in the log."""
+    assert log.clean(f"to owner@{domain} now") == "to *** now"
+    assert log.clean(f"to owner@{domain},me@{domain} now") == "to ***,*** now"
