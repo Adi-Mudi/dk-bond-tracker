@@ -430,13 +430,8 @@ def save_payment():
     say(f"the payment is saved: {texts()}")
 
 
-def walk():
-    """Watchlist, goal, move, payment, Payout Details, eye and settings, as the tester does it."""
-    watchlist()
-    say(f"the Watchlist: {texts()}")
-    make_goal()
-    move_bond()
-    save_payment()
+def look_around():
+    """The eye, Payout Details, Settings and the list that is left."""
     press("Hide amounts")
     see("••••", exact=False)
     press("Show amounts")
@@ -450,6 +445,16 @@ def walk():
     time.sleep(2)
     say(f"Settings: {texts()}")
     watchlist(12)
+
+
+def walk():
+    """Watchlist, goal, move, payment, Payout Details, eye and settings, as the tester does it."""
+    watchlist()
+    say(f"the Watchlist: {texts()}")
+    make_goal()
+    move_bond()
+    save_payment()
+    look_around()
 
 
 def home_and_back():
