@@ -186,7 +186,7 @@ class _DkBondAlertAppState extends State<DkBondAlertApp> {
           final failed =
               state.connectionState == ConnectionState.done && state.hasError;
           // Only the TEST app opens without the lock, the real app never does.
-          final noLock = opensWithoutLock(widget.startWords);
+          const noLock = false;
           final page = failed
               ? FaultPage(
                   storageFull: switch (state.error) {
