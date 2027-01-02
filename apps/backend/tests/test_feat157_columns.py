@@ -7,7 +7,7 @@ import pytest
 from backend.src.shared.db import Database
 from test_feat237_store_upgrade import CHANGELOG, add, content, older, version
 
-PAUSE = ("lock_pause_ends_at", "lock_pause_boot_at", "lock_pause_boot_count")
+PAUSE = ("lock_pause_ends_at", "lock_pause_boot_at", "lock_pause_boot_number")
 
 
 @pytest.fixture(params=range(1, 9), ids=[f"from {n}" for n in range(1, 9)])

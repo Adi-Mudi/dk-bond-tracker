@@ -15,7 +15,7 @@
    "Owner of every element: Developer (data owner). Modeller: db-claude lane. Conventions: `design/db/conventions.json`. Business terms: `design/db/conceptual/glossary.json`.",
    "Tables are in dependency order (reference → foundation → master → transaction → link → history; parents before children). `—` = none."
   ]},
-  {"text": "22 tables · 299 columns · every column has a meaning, a domain and a source element."},
+  {"text": "22 tables · 300 columns · every column has a meaning, a domain and a source element."},
   {"heading": "data_source", "level": 2},
   {"text": "entity: Data Source"},
   {"points": [
@@ -79,7 +79,8 @@
    ["`last_backup_hash_algorithm`", "The hash method used to verify the last backup.", "code", "TEXT", "no", "not yet: no backup made", "attribute", "—", "—", "last_backup_hash_algorithm IN ('SHA-256') AND (last_backup_hash_algorithm IS NULL OR last_backup_at IS NOT NULL)", "internal", "BCNF + 4NF", "`E-app_settings.last_backup_hash_algorithm`"],
    ["`watchlist_sort`", "The order of the Watchlist the owner chose: months left, Expected Yield or company name.", "code", "TEXT", "yes", "—", "attribute", "—", "'monthsLeft'", "watchlist_sort IN ('monthsLeft', 'expectedYield', 'company')", "internal", "BCNF + 4NF", "`E-app_settings.watchlist_sort`"],
    ["`lock_pause_ends_at`", "When a pause of the app lock ends; empty when there is no pause. Afterwards the lock is on again by itself.", "instant", "INTEGER", "no", "not applicable", "attribute", "—", "—", "lock_pause_ends_at > 0", "internal", "BCNF + 4NF", "`E-app_settings.lock_pause_ends_at`"],
-   ["`lock_pause_boot_at`", "When the phone was started, as its clock said at the start of the pause; a changed clock or a restart of the phone moves it, and the pause is over.", "instant", "INTEGER", "no", "not applicable", "attribute", "—", "—", "lock_pause_boot_at > 0 AND (lock_pause_boot_at IS NULL) = (lock_pause_ends_at IS NULL) AND (lock_pause_ends_at IS NULL OR is_biometric_lock_on = 1)", "internal", "BCNF + 4NF", "`E-app_settings.lock_pause_boot_at`"]
+   ["`lock_pause_boot_at`", "When the phone was started, as its clock said at the start of the pause; a changed clock or a restart of the phone moves it, and the pause is over.", "instant", "INTEGER", "no", "not applicable", "attribute", "—", "—", "lock_pause_boot_at > 0 AND (lock_pause_boot_at IS NULL) = (lock_pause_ends_at IS NULL) AND (lock_pause_ends_at IS NULL OR is_biometric_lock_on = 1)", "internal", "BCNF + 4NF", "`E-app_settings.lock_pause_boot_at`"],
+   ["`lock_pause_boot_number`", "How often Android had started the phone at the start of the pause; a restart raises it, and the pause is over.", "count", "INTEGER", "no", "not applicable", "attribute", "—", "—", "lock_pause_boot_number >= 0 AND (lock_pause_boot_number IS NULL) = (lock_pause_ends_at IS NULL)", "internal", "BCNF + 4NF", "`E-app_settings.lock_pause_boot_number`"]
   ]},
   {"heading": "update_check", "level": 2},
   {"text": "reference: Update Check — single row per install (system)"},

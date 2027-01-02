@@ -3,8 +3,8 @@
  "id": "specs-FEAT-157",
  "title": "FEAT-157 App lock switch",
  "version": "1.0.0",
- "versionStage": "dev.7",
- "versionNote": "a-restart-always-ends-a-pause",
+ "versionStage": "dev.8",
+ "versionNote": "the-third-column-is-in-the-drawing",
  "status": "in use",
  "owner": "the Developer",
  "updatedOn": "2027-01-02",
@@ -30,7 +30,7 @@
    ["Drafted by", "AI (Claude)"],
    ["Outline approval", "the Developer, 2027-01-02"],
    ["Reviewer", "pending"],
-   ["Content hash", "2ff6891207913e782aceda7ceba2dbb0381e4f2bf0147cfd7cc281e3ad96a341"]
+   ["Content hash", "93b975253da3b905cee20e8758eae888eacaa35f6bf588f80fe4e24d03239a59"]
   ]},
   {"heading": "1. Goal and non-goals", "level": 2},
   {"points": [
@@ -61,9 +61,9 @@
   {"heading": "Acceptance criteria", "level": 3},
   {"steps": [
    "**FEAT-157.AC-1 The lock is on** (FR-001) — Given an app that was just installed on a phone with a screen lock, when the owner starts it, leaves it and comes back, then (1) Android asks for the fingerprint, face or phone PIN each time, and (2) no private page shows before the answer. Data: R E-app_settings.is_biometric_lock_on; ST-P2, SEC-02.",
-   "**FEAT-157.AC-2 Pause** (FR-002) — Given the lock is on at 14:10, when the owner taps the switch, \"Pause\", \"2 hours\", the button \"Pause until 16:10\" and confirms in the window of Android, then (1) the page reads \"Paused until 16:10\" with \"Resume now\", (2) the app opens without a question, also after it was closed, and (3) at 16:10 the lock is on again, by itself, and asks at the next return, without interrupting the use. Data: U E-app_settings.lock_pause_ends_at, U E-app_settings.lock_pause_boot_at, U E-app_settings.lock_pause_boot_count; ST-P2.",
+   "**FEAT-157.AC-2 Pause** (FR-002) — Given the lock is on at 14:10, when the owner taps the switch, \"Pause\", \"2 hours\", the button \"Pause until 16:10\" and confirms in the window of Android, then (1) the page reads \"Paused until 16:10\" with \"Resume now\", (2) the app opens without a question, also after it was closed, and (3) at 16:10 the lock is on again, by itself, and asks at the next return, without interrupting the use. Data: U E-app_settings.lock_pause_ends_at, U E-app_settings.lock_pause_boot_at, U E-app_settings.lock_pause_boot_number; ST-P2.",
    "**FEAT-157.AC-3 Own time** (FR-003) — Given the window \"Pause the app lock\", when the owner chooses \"Custom\" and types hours and minutes, then (1) 0:01 to 24:00 are accepted, (2) the button names the end, and (3) with 0:00 and 24:01 the button stays grey and says no time. Data: none — nothing is stored before the proof; ST-P2.",
-   "**FEAT-157.AC-4 The pause never gets longer** (FR-004) — Given a pause, when the owner taps \"Resume now\", the phone starts again, or somebody sets its clock back or forward, then (1) the lock is on at the next look at the setting, (2) \"Resume now\" asks nobody, and (3) a correction of the clock by the network of up to 30 seconds keeps the pause. Data: R E-app_settings.lock_pause_ends_at, R E-app_settings.lock_pause_boot_at, R E-app_settings.lock_pause_boot_count; SEC-02.",
+   "**FEAT-157.AC-4 The pause never gets longer** (FR-004) — Given a pause, when the owner taps \"Resume now\", the phone starts again, or somebody sets its clock back or forward, then (1) the lock is on at the next look at the setting, (2) \"Resume now\" asks nobody, and (3) a correction of the clock by the network of up to 30 seconds keeps the pause. Data: R E-app_settings.lock_pause_ends_at, R E-app_settings.lock_pause_boot_at, R E-app_settings.lock_pause_boot_number; SEC-02.",
    "**FEAT-157.AC-5 Turn off and on** (FR-005) — Given the lock is on, when the owner taps the switch, \"Turn off\", and \"Turn off\" in the second window and confirms in the window of Android, then (1) the app opens without a question, also after a restart of the phone, (2) the red note stands on the page, and (3) a tap on the switch and one confirmation turn the lock on again. Data: U E-app_settings.is_biometric_lock_on; ST-P2.",
    "**FEAT-157.AC-6 Nothing without the proof** (FR-006) — Given any of the changes that need a proof, when the owner taps \"Cancel\", \"Keep the lock\" or Back, the proof is cancelled or fails, or the phone has no screen lock, then (1) the lock stays as it was, (2) nothing is stored, and (3) without a screen lock the page reads \"Set a screen lock on your phone first\". Data: none — nothing is stored; SEC-02.",
    "**FEAT-157.AC-7 A setting that is not known** (FR-007) — Given the engine gives no answer, fails, or the stored values are damaged, when the app starts or comes back, then (1) the lock asks, after 5 seconds at the latest, (2) no private page shows before the setting is known, and (3) the page Settings shows no switch, but \"Could not load the setting\" and \"Try again\". Data: R E-app_settings.is_biometric_lock_on, R E-app_settings.lock_pause_ends_at; SEC-02.",
@@ -215,21 +215,21 @@
   {"heading": "Data collected and where it lives", "level": 3},
   {"columns": ["Input", "Field", "Rules", "Where it lives"], "rows": [
    ["Switch", "`biometricLock`", "yes or no", "`app_settings.is_biometric_lock_on`"],
-   ["Length of the pause", "`lockPauseMinutes`", "whole minutes, 1 to 1,440, or none", "`app_settings.lock_pause_ends_at`, `app_settings.lock_pause_boot_at`, `app_settings.lock_pause_boot_count`"]
+   ["Length of the pause", "`lockPauseMinutes`", "whole minutes, 1 to 1,440, or none", "`app_settings.lock_pause_ends_at`, `app_settings.lock_pause_boot_at`, `app_settings.lock_pause_boot_number`"]
   ]},
   {"heading": "Data per criterion", "level": 3},
   {"columns": ["Criterion", "Data (element, action, rule)"], "rows": [
    ["AC-1", "R E-app_settings.is_biometric_lock_on; ST-P2, SEC-02."],
-   ["AC-2", "U E-app_settings.lock_pause_ends_at, U E-app_settings.lock_pause_boot_at, U E-app_settings.lock_pause_boot_count; ST-P2."],
+   ["AC-2", "U E-app_settings.lock_pause_ends_at, U E-app_settings.lock_pause_boot_at, U E-app_settings.lock_pause_boot_number; ST-P2."],
    ["AC-3", "none — nothing is stored before the proof; ST-P2."],
-   ["AC-4", "R E-app_settings.lock_pause_ends_at, R E-app_settings.lock_pause_boot_at, R E-app_settings.lock_pause_boot_count; SEC-02."],
+   ["AC-4", "R E-app_settings.lock_pause_ends_at, R E-app_settings.lock_pause_boot_at, R E-app_settings.lock_pause_boot_number; SEC-02."],
    ["AC-5", "U E-app_settings.is_biometric_lock_on; ST-P2."],
    ["AC-6", "none — nothing is stored; SEC-02."],
    ["AC-7", "R E-app_settings.is_biometric_lock_on, R E-app_settings.lock_pause_ends_at; SEC-02."],
    ["AC-8", "R E-app_settings.is_biometric_lock_on; ST-P2."]
   ]},
   {"heading": "New data elements", "level": 3},
-  {"text": "`app_settings.lock_pause_ends_at`, `app_settings.lock_pause_boot_at` and `app_settings.lock_pause_boot_count` in database version 8, all empty or all filled. The third column is not in `db/on-device/v008/020_app_lock.sql` yet: the drawing of the database comes first, and the tool for it is not in the cloud (open point E-LOCK-1 of `docs/reviews/portfolio-goals/open-points.json`). In the contract they are `lockPauseMinutes` of `updatePrefs` and `lockPausedUntil` of `getPrefs` (CR-API-39). Their definitions stand in `design/db/conceptual/glossary.json` and `contracts/openapi.yaml`."},
+  {"text": "`app_settings.lock_pause_ends_at`, `app_settings.lock_pause_boot_at` and `app_settings.lock_pause_boot_number` in database version 8, all empty or all filled. In the contract they are `lockPauseMinutes` of `updatePrefs` and `lockPausedUntil` of `getPrefs` (CR-API-39). Their definitions stand in `design/db/conceptual/glossary.json` and `contracts/openapi.yaml`."},
   {"heading": "History and deletion", "level": 3},
   {"text": "Only the newest state is kept. \"Resume now\", each turn of the lock and the first look at the setting after the end empty the three values of a pause. The log keeps its line for 7 days. The empty file `lock-is-open` in the private folder of the app holds no value; it goes when the lock asks again, and with the app."},
   {"heading": "Error paths, their tests and safe answers", "level": 3},
