@@ -1,0 +1,46 @@
+{
+ "id": "ADR-0076",
+ "title": "A silent website changes nothing, and one order decides the company name",
+ "version": "0.1.0",
+ "versionStage": "dev.1",
+ "versionNote": "a-silent-website-changes-nothing",
+ "owner": "Claude (tech lead)",
+ "updatedOn": "2027-01-02",
+ "format": "MADR 4.0 fields in JSON",
+ "status": "proposed (PROVISIONAL: ordered by the lead in issue 699, recorded by Claude; not signed by the Developer yet, the final signature comes at the end of all main tabs)",
+ "date": "2027-01-02",
+ "decision_makers": "Claude (tech lead); the Developer signs at the end",
+ "context": "A Fetch asks seventeen websites, and on most days one of them fails. Until now the value of today counted (question 5 of FEAT-237 §13): when the website of a fact failed once, the fact jumped to the word of another website and back, with two history rows, and a warning such as \"Unsecured\" could go away. All bonds of an issuer share one company name, so its name jumped for every bond.",
+ "decision_outcome": "A saved fact stays while its website is silent, and it is marked as old. Other websites fill only an empty fact. Exceptions: a stronger warning of any website comes through, \"no end date\" too; an end date or a call day that has passed gives way to a day to come. The company name follows one fixed order of the websites: the first one that says a name decides, when none before it is silent; the website that is shown for the name goes before this order. The rules stand in one file, apps/backend/src/features/sync/steady.py, which the layer rules name.",
+ "reason": "the values of a bond do not jump when nothing changed, and no warning goes away because a website failed",
+ "considered_options": [
+  {
+   "option": "the saved value stays, and one order decides the company name",
+   "result": "chosen"
+  },
+  {
+   "option": "the value of today, as before",
+   "result": "rejected: one failure writes two history rows for nothing and can hide a warning"
+  },
+  {
+   "option": "the saved value stays, but a later end date and a sooner call day of another website replace it",
+   "result": "rejected: two websites that disagree on a day make it go back and forth each time the first one fails"
+  },
+  {
+   "option": "the company name waits for any website that ever gave it",
+   "result": "rejected: one bond of the issuer blocks the name of all others, and the result depends on the bond that was fetched last"
+  }
+ ],
+ "consequences": {
+  "good": [
+   "a failure changes no value and writes no history row",
+   "one file holds the rules, and one list of pages says what each website is silent for"
+  ],
+  "bad": [
+   "while a website is silent, a date that it gave can be overtaken by the truth; the form says that it is old",
+   "a website that is silent for good keeps its value; the limits stand in FEAT-237 §11"
+  ]
+ },
+ "confirmation": "FEAT-237 XC-18, the cases TC-125 to TC-143",
+ "revisit_when": "a website is silent for good, or the owner meets an old value that hurts"
+}
