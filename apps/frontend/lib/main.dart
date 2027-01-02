@@ -278,7 +278,8 @@ class _DkBondAlertAppState extends ReadingState<DkBondAlertApp> {
         builder: (context, state) {
           final failed =
               state.connectionState == ConnectionState.done && state.hasError;
-          // The TEST and DEV app open without the lock, the real app never does.
+          // The TEST and DEV app open without the lock, the real app never does,
+          // unless the owner turned it off or paused it.
           final noLock = opensWithoutLock(widget.startWords);
           final page = failed
               ? FaultPage(

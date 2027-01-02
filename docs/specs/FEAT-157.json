@@ -3,8 +3,8 @@
  "id": "specs-FEAT-157",
  "title": "FEAT-157 App lock switch",
  "version": "1.0.0",
- "versionStage": "dev.12",
- "versionNote": "second-reading-of-reviewer-11",
+ "versionStage": "dev.13",
+ "versionNote": "tests-on-the-phone-name-the-real-app",
  "status": "in use",
  "owner": "the Developer",
  "updatedOn": "2027-01-02",
@@ -30,7 +30,7 @@
    ["Drafted by", "AI (Claude)"],
    ["Outline approval", "the Developer, 2027-01-02"],
    ["Reviewer", "Reviewer 11, independent cloud session, 2027-01-02, second reading on commit 93080b056: can be approved, with the open points of §10"],
-   ["Content hash", "211baada2ed32b20f55ebd5601a70d04c25cedaefe209cf4f95c059de95a7409"]
+   ["Content hash", "1730639014fcf938b8ab352a88eb2b9c7d384ff19226e567112025692422fdc5"]
   ]},
   {"heading": "1. Goal and non-goals", "level": 2},
   {"points": [
@@ -281,8 +281,8 @@
    ["FEAT-157.TC-40", "AC-1", "negative", "an answer that needs 1, 4 and 7 seconds and says on", "1. Start the app. 2. Leave it and come back", "one question at the start and one at the return, never two", "widget", "feature · automated", "critical"],
    ["FEAT-157.TC-41", "AC-7", "negative", "the row of the settings", "1. Delete it. 2. Take the guard of the database away and delete it again", "the database refuses; without the row the engine gives an error and no value, which the app takes as locked", "integration", "feature · automated", "critical"],
    ["FEAT-157.TC-42", "XC-6", "negative", "a window of the lock that closes", "1. Tap Pause, Turn off, Cancel or Keep the lock. 2. Tap it again at once, then the place of Back and of the switch on the page below", "no tap reaches the page: it stays open, no question and no change", "widget", "feature · automated", "critical"],
-   ["FEAT-157.TC-43", "AC-1", "positive", "the Developer's phone with a fingerprint and a phone PIN; the lock is on", "1. Start the app and use the finger. 2. Leave it, come back, use the phone PIN. 3. Come back once more and cancel. 4. In Settings tap Pause, 1 hour, and use the finger", "the window of Android asks each time; finger and PIN open the app; after Cancel it stays closed; the page then reads \"Paused until\" with the time", "manual", "feature · manual only", "critical"],
-   ["FEAT-157.TC-44", "AC-4", "negative", "the Developer's phone; a pause of 1 hour is running", "1. Start the phone again. 2. Open the app", "the app asks for the finger or the PIN before any page shows; Settings shows the lock as on", "manual", "feature · manual only", "critical"],
+   ["FEAT-157.TC-43", "AC-1", "positive", "the Developer's phone with a fingerprint and a phone PIN and the real app, not the test app; the lock is on", "1. Start the app and use the finger. 2. Leave it, come back, use the phone PIN. 3. Come back once more and cancel. 4. In Settings tap Pause, 1 hour, and use the finger", "the window of Android asks each time; finger and PIN open the app; after Cancel it stays closed; the page then reads \"Paused until\" with the time", "manual", "feature · manual only", "critical"],
+   ["FEAT-157.TC-44", "AC-4", "negative", "the Developer's phone and the real app, not the test app; a pause of 1 hour is running", "1. Start the phone again. 2. Open the app", "the app asks for the finger or the PIN before any page shows; Settings shows the lock as on", "manual", "feature · manual only", "critical"],
    ["FEAT-157.TC-45", "XC-8", "negative", "a phone with Android 10 and the real app, not the test app; a page with amounts is open", "1. Open the list of open apps. 2. Go back into the app and take a screenshot", "the list shows no page of the app, and Android refuses the screenshot (SEC-12, FE-D-71)", "manual", "feature · manual only", "critical"],
    ["FEAT-157.TC-46", "AC-4", "negative", "a pause", "1. Start the phone again and set the clock to the old start, a minute beside it, five days later, and to the same date at each start", "the lock is on each time, and the pause never comes back", "integration", "feature · automated", "critical"],
    ["FEAT-157.TC-47", "AC-7", "negative", "the app was opened below the question of Android", "1. Leave it. 2. Come back. 3. Cancel the question", "never an empty page: the app or the lock page", "widget", "feature · automated", "critical"],
@@ -373,7 +373,7 @@
    ["TC-55", "unexecuted", "—", "—", "—", "no full run is recorded yet"]
   ]},
   {"heading": "Exploratory charter", "level": 3},
-  {"text": "Charter: 20 minutes on the Developer's phone. Pause for 1 minute and wait inside and outside the app; start the phone again in a pause; set its clock by hand; cancel the finger at every step; close the app between two steps. Look for a moment in which a private page shows before the lock. Owner: the Developer, at Stop 1."},
+  {"text": "Charter: 20 minutes on the Developer's phone with the real app, not the test app, which never locks. Pause for 1 minute and wait inside and outside the app; start the phone again in a pause; set its clock by hand; cancel the finger at every step; close the app between two steps. Look for a moment in which a private page shows before the lock. Owner: the Developer, at Stop 1."},
   {"heading": "9. Open questions, assumptions and decisions", "level": 2},
   {"heading": "Open questions", "level": 3},
   {"columns": ["#", "Question", "Owner", "Resolve by", "Status", "Blocks"], "rows": [
@@ -505,7 +505,7 @@
    "**Approval of the whole spec:** open (§10).",
    "**Built first, the approval comes afterwards:** the first code is from 2027-01-02 (commit `9df7a8d51`, 09:12 IST). On that day this spec was in review and not approved.",
    "**Readiness:** not ready — the review is open.",
-   {"point": "**Version history:**", "steps": ["0.1.0 · 2027-01-02 · first version, from the locked page and the order of the Developer.", "0.1.0 · 2027-01-02 · corrected after Reviewer 11, still in review: If-Match, a phone without a screen lock, the start after a pause, SEC-12 with XC-8, the way back, and the words of TC-9 and TC-32."]}
+   {"point": "**Version history:**", "steps": ["0.1.0 · 2027-01-02 · first version, from the locked page and the order of the Developer.", "0.1.0 · 2027-01-02 · corrected after Reviewer 11, still in review: If-Match, a phone without a screen lock, the start after a pause, SEC-12 with XC-8, the way back, and the words of TC-9 and TC-32.", "0.1.0 · 2027-01-02 · TC-43, TC-44 and the charter name the real app, because the test app never locks; only words."]}
   ]}
  ]
 }
