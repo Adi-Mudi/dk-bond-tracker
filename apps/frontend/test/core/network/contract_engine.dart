@@ -513,13 +513,15 @@ class ContractEngine {
           {'maturityRedemption', 'earlyExit'}.contains(one['paymentType']),
     );
     if (!isOver) return bond;
-    final last = _lines(bond).last;
+    final lines = _lines(bond);
+    final missed = lines.where((one) => one['state'] == 'due').firstOrNull;
+    final last = missed ?? lines.last;
     return {
       ...bond,
       'status': 'Matured',
       'dangerReason': null,
       'payoutBlock': {
-        'label': 'last',
+        'label': missed == null ? 'last' : 'missed',
         'date': last['date'],
         'amount': last['amount'],
       },

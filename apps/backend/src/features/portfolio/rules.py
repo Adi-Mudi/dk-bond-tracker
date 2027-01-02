@@ -250,12 +250,12 @@ def fall_since(purchase_on: dt.date, ratings: Sequence[Sentence]) -> Fallen | No
 
 
 def last_or_next(found: Sequence[Line], *, is_repaid: bool = False) -> Line | None:
-    """The payout of the card: the sale or the maturity of a finished bond, else the first missed one, else the next one.
+    """The payout of the card: the first missed one, else the sale or the maturity of a finished bond, else the next one.
 
-    Only its own day says when it was, never the planned day of a payout beside it (PF-H3)."""
+    A finished bond never names another payout by its planned day (PF-H3)."""
     due = next((one for one in found if one.state == "due"), None)
     coming = next((one for one in found if one.state == "scheduled"), None)
-    return finish_of(found, is_repaid=is_repaid) or due or coming
+    return due or finish_of(found, is_repaid=is_repaid) or coming
 
 
 def received(found: Iterable[Line]) -> int:

@@ -100,12 +100,30 @@ def test_FEAT088_TC97_the_list_is_ordered_by_the_day_of_the_sale(engine, sold, o
     assert [one["bondId"] for one in rows][-2:] == [engine.bond[name] for name in order]
 
 
-def test_FEAT088_TC98_a_due_payout_before_the_sale_does_not_hide_it(engine):
-    """November is missing: the count says so, and the payout of the card is the sale."""
-    engine.phone.now = at("2026-11-20")
-    assert sell(engine, "2026-11", "2026-11-15").json["month"] == "2026-12"
-    told = detail(engine, "finance").json["bond"]
-    assert (block(told), told["payoutsDue"]) == (("last", "2026-11-15", 9_900), 1)
+def test_FEAT088_TC98_a_missed_payout_comes_before_the_sale(engine):
+    """The card shows the first missed payout, also of a sold bond; when it is saved, the card shows the sale."""
+    engine.phone.now = at("2026-12-28")
+    buy(engine, "power", "2026-08-20", 10, '{"payout_cycle":"monthly","coupon_percent":96000,"credit_day":12}')
+    assert sell(engine, "2026-12", "2026-11-15", "power").status_code == 201
+    for month, left in (("2026-09", 3), ("2026-10", 2), ("2026-11", 1)):
+        told = detail(engine, "power").json["bond"]
+        assert (told["status"], block(told), told["payoutsDue"]) == ("Matured", ("missed", f"{month}-12", 72), left)
+        assert pay(engine, month, f"{month}-12", "power").status_code == 201
+    told = detail(engine, "power").json["bond"]
+    assert (block(told), told["payoutsDue"]) == (("last", "2026-11-15", 9_900), 0)
+
+
+def test_FEAT088_TC98_a_missed_payout_comes_before_the_maturity(engine):
+    engine.phone.now = at("2026-12-28")
+    terms = '{"payout_cycle":"monthly","coupon_percent":96000,"credit_day":12,"maturity_on":"2026-11-12"}'
+    buy(engine, "power", "2026-09-20", 10, terms)
+    body = {"month": "2026-11", "amount": money(10_072), "remarksChip": "onTime", "creditDate": "2026-11-14"}
+    path = f"/bonds/{engine.bond['power']}/payments"
+    body["paymentType"] = "maturityRedemption"
+    assert engine.ask("createPayment", "POST", path, body).status_code == 201
+    assert block(detail(engine, "power").json["bond"]) == ("missed", "2026-10-12", 72)
+    assert pay(engine, "2026-10", "2026-10-12", "power").status_code == 201
+    assert block(detail(engine, "power").json["bond"]) == ("last", "2026-11-14", 10_072)
 
 
 def test_FEAT095_TC27_the_years_reach_the_month_in_which_the_sale_stands(engine):

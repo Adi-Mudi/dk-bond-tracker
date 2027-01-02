@@ -75,4 +75,32 @@ void main() {
       );
     });
   }
+
+  testWidgets('FEAT088 TC98 a missed payout comes before the sale', (
+    tester,
+  ) async {
+    final store = PortfolioStore(ContractEngine().api());
+    await store.save(
+      'h1',
+      DateTime.utc(2027),
+      ExitEntry(
+        EarlyExit(
+          on: DateTime.utc(2026, 12, 20),
+          proceedsMinor: 9912300,
+          reason: ExitReason.marketSale,
+          remark: 'sold',
+        ),
+      ),
+      key: store.newKey(),
+    );
+    await openPortfolio(tester, store);
+    await tester.scrollUntilVisible(
+      find.text(_company),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    expect(find.text('MISSED PAYOUT'), findsOneWidget);
+    expect(find.text('15 Dec 2026'), findsOneWidget);
+    expect(find.text('20 Dec 2026'), findsNothing);
+  });
 }
