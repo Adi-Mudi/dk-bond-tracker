@@ -233,7 +233,7 @@ def test_FEAT237_AC7_TC19_no_answer_changes_nothing_but_the_run(phone):
     with pytest.raises(UpstreamFailed):
         phone.fetch(**{name: SourceFailed("unreachable") for name in READY})
     assert phone.content(*tables) == before
-    assert last_run(phone)[1:] == ("failed", 0, 10, "fetchFailed")
+    assert last_run(phone)[1:] == ("failed", 0, 15, "fetchFailed")  # the agencies too, by the saved name
 
 
 def test_FEAT237_AC7_TC19_the_wait_of_the_register_is_recorded(phone):

@@ -35,6 +35,9 @@ def first_look(isin, answers):
 
 
 class NoStore:
+    def company(self, isin):
+        return None
+
     def keep(self, fetched):
         return first_look(fetched.isin, [one for one in fetched.outcomes.values() if isinstance(one, SourceFacts)])
 
@@ -109,7 +112,11 @@ def test_FEAT009_agencies_are_not_asked_without_a_company_name():
 @pytest.mark.parametrize("kind", KINDS)
 def test_FEAT009_not_found_is_said_only_when_the_register_answered(kind):
     others_failed = {name: SourceFailed(kind) for name in FACTS if name != "nsdl"}
-    assert joined(others_failed)[0].look_up(ISIN) is None
+    if kind == "timeout":  # we stopped waiting for them, and that is no "no" (XC-48)
+        with pytest.raises(UpstreamFailed):
+            joined(others_failed)[0].look_up(ISIN)
+    else:
+        assert joined(others_failed)[0].look_up(ISIN) is None
     with pytest.raises(RateLimited if kind == "rate_limited" else UpstreamFailed):
         joined({"nsdl": SourceFailed(kind, retry_after=7)})[0].look_up(ISIN)
 

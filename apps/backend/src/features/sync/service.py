@@ -8,6 +8,7 @@ from typing import Protocol
 from backend.src.features.sync import storing
 from backend.src.features.sync.gateways.client import Caller, Deadline
 from backend.src.features.sync.gateways.engine import Engine
+from backend.src.features.sync.names import company_key
 from backend.src.features.sync.rules import BondFacts, SourceFacts, SourceFailed, Subject
 from backend.src.features.sync.storing import Fetched, Outcome
 from backend.src.shared import logging as log
@@ -23,6 +24,8 @@ LAST_WEBSITE_S: float = WEBSITES["last_website_s"]  # from the answer of the las
 
 
 class Store(Protocol):
+    def company(self, isin: str) -> str | None: ...
+
     def keep(self, fetched: Fetched) -> BondFacts: ...
 
     def keep_run(self, fetched: Fetched, error_code: str | None = None) -> None: ...
@@ -41,10 +44,9 @@ class SyncService:
 
     def look_up(self, isin: str, trigger: str = "isinEntry", turn: Callable[[], None] = nothing) -> BondFacts | None:
         started = storing.now()
-        asking = Round(self._engines, self._ask_safely, isin)
+        asking = Round(self._engines, self._ask_safely, isin, self._store.company(isin))
         outcomes = asking.run()
-        late = SourceFailed("timeout")
-        by_code = {self._engines[n].config.code: outcomes.get(n, late) for n in self._engines if n in asking.asked}
+        by_code = {self._engines[n].config.code: outcomes[n] for n in self._engines if n in asking.asked}
         told = {code: one for code, one in by_code.items() if code not in asking.only_from_memory()}
         offline = not asking.answered() and is_offline(told)
         proven = any(not isinstance(one, SourceFailed) for one in told.values())
@@ -52,7 +54,7 @@ class SyncService:
         fetched = Fetched(isin, started, by_code if proven and not offline else told, trigger, turn, order)
         if any(isinstance(one, SourceFacts) and one.isin == isin for one in fetched.outcomes.values()):
             return self._store.keep(fetched)
-        if self._nobody_knows(outcomes) and not asking.cut_short:
+        if self._nobody_knows(outcomes):
             self._store.keep_run(fetched)
             return None
         error = self._error(outcomes.get(REGISTER))
@@ -75,10 +77,13 @@ class SyncService:
             log.event("job_failed", jobType=storing.JOB, code="internalError", **log.error_fields(fault))
 
     def _nobody_knows(self, outcomes: Mapping[str, Outcome]) -> bool:
+        """A website that we stopped waiting for, whichever limit it was, is never a "no": it may know the bond."""
+        if any(isinstance(one, SourceFailed) and one.kind == "timeout" for one in outcomes.values()):
+            return False
         if REGISTER in outcomes:
             return outcomes[REGISTER] is None
         asked = by_role(self._engines, "facts")
-        return bool(asked) and REGISTER not in asked and all(outcomes.get(n, "late") is None for n in asked)
+        return bool(asked) and REGISTER not in asked and all(outcomes[n] is None for n in asked)
 
     def _ask_safely(self, name: str, subject: Subject, deadline: Deadline) -> Outcome:
         try:
@@ -104,34 +109,45 @@ def by_role(engines: Mapping[str, Engine], role: str) -> list[str]:
 
 
 class Round:
+    """One Fetch. The agencies are asked by the name of the company: at once by the saved name, and once by the name of
+    today, when none is saved or when it is another one."""
+
     def __init__(
-        self, engines: Mapping[str, Engine], ask: Callable[[str, Subject, Deadline], Outcome], isin: str
+        self,
+        engines: Mapping[str, Engine],
+        ask: Callable[[str, Subject, Deadline], Outcome],
+        isin: str,
+        company: str | None = None,
     ) -> None:
         self._engines = engines
         self._ask = ask
         self._isin = isin
+        self._saved = company
         self.asked: set[str] = set()
         self._deadline = Deadline()
         self._patient_until = time.monotonic() + PATIENCE_S
         self._outcomes: dict[str, Outcome] = {}
+        self._facts = by_role(engines, "facts")
         self._raters = by_role(engines, "ratings")
         self._named_at: float | None = None
         self._last_until: float | None = None
-        self.cut_short = False  # the short wait left a website out: it may know the bond, so nobody says "no such bond"
         self._waiting: dict[cf.Future[Outcome], str] = {}
 
     def run(self) -> dict[str, Outcome]:
+        """The answer of each asked website; one that we stopped waiting for is a timeout."""
         try:
-            self._send(by_role(self._engines, "facts"), Subject(self._isin))
+            self._send(self._facts, Subject(self._isin))
+            if self._saved:
+                self._send(self._raters, Subject(self._isin, self._saved))
             while self._waiting and self._time_left() > 0:
                 self._collect()
-                company = self._company() if self._raters else None
+                company = self._company() if self._to_come() else None
                 if company:
                     self._send(self._raters, Subject(self._isin, company))
                     self._raters = []
                 self._watch_the_last()
-            self.cut_short = bool(self._waiting and self._last_until and time.monotonic() >= self._last_until)
             for name in self._waiting.values():
+                self._keep(name, SourceFailed("timeout", "left out"))
                 log.event(
                     "source_blocked", source=self._engines[name].config.code, reason="no answer in time, left out"
                 )
@@ -162,35 +178,57 @@ class Round:
 
     def _collect(self) -> None:
         left = self._time_left()
-        if self._raters and self._named_at is not None:
+        if self._named_at is not None and self._to_come():
             left = min(left, max(0.0, self._named_at + NAMING_WAIT_S - time.monotonic()))
         done, _ = cf.wait(self._waiting, timeout=left, return_when=cf.FIRST_COMPLETED)
         for future in done:
-            found = self._outcomes[self._waiting.pop(future)] = future.result()
-            if self._named_at is None and isinstance(found, SourceFacts) and found.company:
-                self._named_at = time.monotonic()
+            self._keep(self._waiting.pop(future), future.result())
+        if self._named_at is None and self._named():
+            self._named_at = time.monotonic()
+
+    def _keep(self, name: str, said: Outcome) -> None:
+        """An agency asked by two names has two answers: what it said about this bond counts before a silence or a "no",
+        and a silence before a "no"."""
+        before = self._outcomes.get(name)
+        if name not in self._outcomes or weight(said) >= weight(before):
+            self._outcomes[name] = said
+
+    def _named(self) -> dict[str, str]:
+        """The names of the company by the websites with bond facts, the first place first."""
+        found = {name: self._outcomes.get(name) for name in self._facts}
+        return {name: one.company for name, one in found.items() if isinstance(one, SourceFacts) and one.company}
+
+    def _to_come(self) -> bool:
+        """The agencies are still to be asked by the name of today, or a website on its way may bring this name."""
+        today = {company_key(one) for one in self._named().values()}
+        return bool(self._raters) and (bool(today - {company_key(self._saved)}) if self._saved else True)
 
     def _watch_the_last(self) -> None:
-        """One website is left: its short wait begins. A failure is no answer, so when all others failed it keeps its time;
-        and agencies that will soon be asked are still to come."""
-        to_come = self._raters and self._named_at is not None
-        answered = any(not isinstance(one, SourceFailed) for one in self._outcomes.values())
-        if len(self._waiting) != 1 or to_come or not answered:
+        """One website is left: its short wait begins, when all others have answered. An agency that was not asked yet has
+        not answered. When no other website knows or denies the bond, the last one may be the only one: it keeps its time."""
+        heard = [one for name, one in self._outcomes.items() if name in self._facts or is_of_bond(one)]
+        if len(self._waiting) != 1 or self._to_come() or all(isinstance(one, SourceFailed) for one in heard):
             self._last_until = None
         elif self._last_until is None:
             self._last_until = time.monotonic() + LAST_WEBSITE_S
 
     def _time_left(self) -> float:
         now, ends = time.monotonic(), [self._last_until]
-        if any(isinstance(one, SourceFacts) for one in self._outcomes.values()):
+        if any(is_of_bond(one) for one in self._outcomes.values()):
             ends.append(self._patient_until)
         return min([self._deadline.left(), *(end - now for end in ends if end is not None)])
 
     def _company(self) -> str | None:
-        waiting = set(self._waiting.values()) & set(by_role(self._engines, "facts"))
+        waiting = set(self._waiting.values()) & set(self._facts)
         enough = not waiting or (self._named_at is not None and time.monotonic() >= self._named_at + NAMING_WAIT_S)
-        for name in self._engines:
-            found = self._outcomes.get(name)
-            if isinstance(found, SourceFacts) and found.company and (name in NAMING or enough):
-                return found.company
-        return None
+        return next((company for name, company in self._named().items() if name in NAMING or enough), None)
+
+
+def is_of_bond(said: Outcome) -> bool:
+    return isinstance(said, SourceFacts) and said.isin is not None
+
+
+def weight(said: Outcome) -> int:
+    if isinstance(said, SourceFacts):
+        return 3 if said.isin else 2
+    return int(said is not None)

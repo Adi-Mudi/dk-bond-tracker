@@ -2,6 +2,7 @@ import threading
 import uuid
 
 import pytest
+from backend.src.features.sync import service
 from backend.src.features.sync.gateways.client import SourceFailed
 from backend.src.shared.db import answers
 from stored import CODES, ISIN, MERGED, OWNER, Listed, d, rated, whole_bond
@@ -85,6 +86,23 @@ def test_FEAT047_AC3_TC4_websites_that_all_fail_are_named_and_one_good_bond_is_e
     sync(engine)
     done = finished(engine)
     assert (done["state"], done["failure"], done["done"], done["failed"]) == ("success", None, 2, 1)
+
+
+def test_FEAT009_XC48_TC210_a_sync_of_a_bond_nobody_knows_with_one_silent_list_is_red(engine, clock, monkeypatch):
+    """Nobody answered fully, so the Sync does not end as a good one; the saved values stay."""
+    monkeypatch.setattr(service, "LAST_WEBSITE_S", 0.2)
+    engine.saved(whole_bond("nsdl", GOOD))
+    before = engine.bonds().json
+    over = threading.Event()
+    engine.websites()
+    engine.answers["bse"] = lambda: over.wait(20) and None
+    try:
+        sync(engine)
+        done = finished(engine)
+    finally:
+        over.set()
+    assert (done["state"], done["failure"], done["failed"]) == ("failure", "websites", 1)
+    assert engine.bonds().json == before
 
 
 def test_FEAT047_AC1_TC5_a_lowered_rating_found_by_the_sync_alerts(engine, clock):

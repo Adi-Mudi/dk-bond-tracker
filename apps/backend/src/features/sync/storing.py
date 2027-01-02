@@ -71,6 +71,11 @@ class FetchStore:
     def __init__(self, database: "Database") -> None:
         self._database = database
 
+    def company(self, isin: str) -> str | None:
+        """The saved name of the company of this ISIN, also when only another bond of it is known."""
+        with self._database.read() as conn:
+            return repository.saved_company(conn, isin)
+
     def keep(self, fetched: Fetched) -> BondFacts:
         """The bond was found: stores the Fetch and answers with what is stored."""
         began = time.monotonic()

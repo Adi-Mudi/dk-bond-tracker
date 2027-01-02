@@ -14,6 +14,7 @@ from decimal import Decimal
 import pytest
 import web_double
 from backend.src.features.sync import service as sync
+from backend.src.features.sync.gateways import client
 from backend.src.features.sync.gateways.client import DEADLINE_S, Caller, Deadline
 from backend.src.features.sync.gateways.repeats import Repeats
 from backend.src.features.sync.rules import SourceFailed
@@ -32,6 +33,7 @@ SHORT, LONG = 0.4, 4.0  # the wait for the last website, and what a test that wa
 def phone(tmp_path, monkeypatch):
     monkeypatch.setattr(sync, "LAST_WEBSITE_S", SHORT)
     monkeypatch.setattr(sync, "PATIENCE_S", LONG)
+    monkeypatch.setattr(client, "DEADLINE_S", LONG)
     return Phone(tmp_path, monkeypatch)
 
 
@@ -139,16 +141,24 @@ def test_FEAT009_XC48_TC210_without_the_register_nobody_says_not_found(phone):
 
 def test_FEAT009_XC48_TC210_a_website_cut_off_by_the_short_wait_is_no_no(phone):
     """Everybody else says "no such bond", and the list that has it is only late: no answer, never Not Found."""
-    nobody = dict.fromkeys(ASKED)
-    late = later(SHORT * 2, bond_a("bse"))
-    with pytest.raises(UpstreamFailed):
-        phone.service(nobody | {"bse": late}).look_up(ISIN)
-    assert phone.rows("SELECT run_outcome, error_code FROM fetch_run") == [("failed", UpstreamFailed().code)]
+    phone.fetch(bond_a())
     phone.now += phone.step
-    assert phone.service(nobody | {"bse": bond_a("bse")}).look_up(ISIN).facts.coupon_percent == Decimal("9.50")
+    with pytest.raises(UpstreamFailed):
+        phone.service(dict.fromkeys(ASKED) | {"bse": later(SHORT * 2, bond_a("bse"))}).look_up(ISIN)
+    assert phone.rows("SELECT run_outcome, error_code FROM fetch_run ORDER BY started_at")[-1] == (
+        "failed",
+        UpstreamFailed().code,
+    )
 
 
-@pytest.mark.parametrize("kind", ["server_error", "timeout", "unreachable"])
+def test_FEAT009_XC48_TC210_the_late_list_may_be_the_only_one_that_names_the_company(phone):
+    """Without a saved company the agencies could not be asked yet, so the short wait does not begin."""
+    late = later(SHORT * 2, bond_a("bse"))
+    found = phone.service(dict.fromkeys(ASKED) | {"bse": late}).look_up(ISIN)
+    assert found.facts.coupon_percent == Decimal("9.50")
+
+
+@pytest.mark.parametrize("kind", ["server_error", "blocked", "unreachable"])
 def test_FEAT009_XC48_TC210_a_website_that_failed_by_itself_leaves_not_found_as_before(phone, kind):
     assert phone.service(dict.fromkeys(ASKED) | {"bse": SourceFailed(kind)}).look_up(ISIN) is None
 
