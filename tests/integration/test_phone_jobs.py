@@ -8,6 +8,7 @@ import re
 import subprocess
 import sys
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 import yaml
@@ -370,36 +371,70 @@ def test_every_document_that_a_build_reads_starts_the_phones():
     assert read <= set(phone_jobs.READ_BY_THE_BUILD)
 
 
-def test_the_files_of_the_pull_request_are_read_from_its_merge(tmp_path):
-    def git(*args):
-        subprocess.run(
-            [
-                "git",
-                "-c",
-                "user.name=a",
-                "-c",
-                "user.email=a@example.com",
-                "-c",
-                "core.hooksPath=",
-                *args,
-            ],
-            cwd=tmp_path,
-            check=True,
-            capture_output=True,
-        )
+@pytest.fixture
+def github(tmp_path):
+    """A project on GitHub with the branches feat and base, and the merge of a pull request as the workflow gets it."""
+    there, here = tmp_path / "there", tmp_path / "here"
+    who = ("-c", "user.name=a", "-c", "user.email=a@example.com", "-c", "core.hooksPath=")
+
+    def git(*args, at=there):
+        subprocess.run(["git", *who, *args], cwd=at, check=True, capture_output=True)
 
     def commit(name, text="a\nb\nc\n"):
-        (tmp_path / name).parent.mkdir(parents=True, exist_ok=True)
-        (tmp_path / name).write_text(text, encoding="utf-8")
+        (there / name).parent.mkdir(parents=True, exist_ok=True)
+        (there / name).write_text(text, encoding="utf-8")
         git("add", "-A")
         git("commit", "-qm", name)
 
-    git("init", "-qb", "base")
+    def merged(base):
+        """The merge of the branch work into this base, two commits deep as in the workflow."""
+        git("checkout", "-q", "--detach", base)
+        git("merge", "-q", "--no-ff", "-m", "merge", "work")
+        git("branch", "-f", "pull")
+        subprocess.run(
+            ["git", "clone", "-q", "--depth=2", "--branch=pull", there.as_uri(), here],
+            check=True,
+            capture_output=True,
+        )
+        return here
+
+    there.mkdir()
+    git("init", "-qb", "feat")
     commit("apps/a.py")
-    git("checkout", "-qb", "work")
-    (tmp_path / "apps/a.py").unlink()
-    commit("docs/a.py")
-    git("checkout", "-q", "base")
-    commit("config/of_somebody_else.py", "other\n")
-    git("merge", "-q", "--no-ff", "-m", "merge", "work")
-    assert sorted(phone_jobs.changed(tmp_path)) == ["apps/a.py", "docs/a.py"]
+    git("checkout", "-qb", "base")
+    return SimpleNamespace(git=git, commit=commit, merged=merged, there=there)
+
+
+def test_the_files_of_the_pull_request_are_read_from_its_merge(github):
+    github.git("checkout", "-qb", "work")
+    (github.there / "apps/a.py").unlink()
+    github.commit("docs/a.py")
+    github.git("checkout", "-q", "base")
+    github.commit("config/of_somebody_else.py", "other\n")
+    found = phone_jobs.changed("HEAD^1", github.merged("base"))
+    assert sorted(found) == ["apps/a.py", "docs/a.py"]
+
+
+@pytest.mark.parametrize("base", ["feat", "base"])
+@pytest.mark.parametrize("red_app", [False, True])
+def test_documents_on_a_branch_with_another_app_than_feat_need_the_phones(github, base, red_app):
+    """A pull request with only documents on a branch with a red app was green, and stayed green with the base feat."""
+    if red_app:
+        github.commit("apps/a.py", "a fault\n")
+    github.git("checkout", "-qb", "work")
+    github.commit("docs/a.json")
+    assert phone_jobs.needed(github.merged(base)) is red_app
+
+
+def test_without_the_newest_feat_the_phones_run(github):
+    github.git("checkout", "-qb", "work")
+    github.commit("docs/a.json")
+    here = github.merged("feat")
+    assert phone_jobs.needed(here) is False
+    github.git("branch", "-M", "feat", "gone")
+    assert phone_jobs.needed(here) is True
+
+
+def test_the_fetch_of_feat_uses_no_login():
+    assert "credential.helper=" in phone_jobs.FETCH
+    assert phone_jobs.FETCH[-2:] == ("origin", "refs/heads/feat")

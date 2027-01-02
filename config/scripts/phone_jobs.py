@@ -1,7 +1,9 @@
 """The two ends of the phone tests on GitHub (.github/workflows/journey-tests.yml, issue 705).
 
 Usage: phone_jobs.py needed    the first job: prints phones=yes or phones=no for the newest commit, which is the merge of the
-                               pull request; "no" only when every changed file is a document that no app holds and no build reads.
+                               pull request; "no" only when every changed file is a document that no app holds and no build reads,
+                               compared with the base and with the newest feat: the base can be a branch with a red app, and
+                               a pull request that gets the base feat later keeps its green.
                                A run that a person started always needs the phones
        phone_jobs.py green     the last job, journeys-green: reads from NEEDS how every other job ended
 exit 1: a phone job is red, ended, skipped by mistake or missing. In doubt the phones run, and in doubt it is red.
@@ -21,6 +23,9 @@ READ_BY_THE_BUILD = (
     "design/nfr/nfr-design.json",
 )  # check_built_app.py compares the app with them
 
+# the repository is public, so no login is needed
+FETCH = ("git", "-c", "credential.helper=", "fetch", "--quiet", "--no-tags", "--depth=1", "origin", "refs/heads/feat")
+
 
 def is_document(name):
     return name not in READ_BY_THE_BUILD and (name.startswith(DOCUMENTS) or ("/" not in name and name.endswith(".md")))
@@ -31,16 +36,32 @@ def phones(names):
     return not names or not all(map(is_document, names))
 
 
-def changed(root=ROOT):
-    """The files of the pull request. A file that moved stands here with its old and its new place."""
+def changed(since, root=ROOT):
+    """The files that are other than in this commit. A file that moved stands here with its old and its new place."""
     said = subprocess.run(
-        ["git", "diff", "--name-only", "--no-renames", "-z", "HEAD^1", "HEAD"],
+        ["git", "diff", "--name-only", "--no-renames", "-z", since, "HEAD"],
         cwd=root,
         capture_output=True,
         text=True,
         check=True,
     )
     return [one for one in said.stdout.split("\0") if one]
+
+
+def needed(root=ROOT):
+    """More than documents against the base, or against the newest feat? When feat does not come, nobody knows, so yes."""
+    for since in ("HEAD^1", "FETCH_HEAD"):
+        try:
+            if since == "FETCH_HEAD":
+                subprocess.run(FETCH, cwd=root, timeout=120, check=True, stdin=subprocess.DEVNULL)
+            names = changed(since, root)
+        except (subprocess.SubprocessError, OSError) as fault:
+            print(f"{since}: {fault}", file=sys.stderr)
+            return True
+        print(f"--- changed since {since}", *names, sep="\n", file=sys.stderr)
+        if phones(names):
+            return True
+    return False
 
 
 def problems(needs):
@@ -60,9 +81,8 @@ def problems(needs):
 
 def main(args):
     if args == ["needed"]:
-        names = changed() if os.environ.get("GITHUB_EVENT_NAME") == "pull_request" else []
-        print(*names, sep="\n", file=sys.stderr)
-        print(f"phones={'yes' if phones(names) else 'no'}")
+        yes = os.environ.get("GITHUB_EVENT_NAME") != "pull_request" or needed()
+        print(f"phones={'yes' if yes else 'no'}")
         return 0
     if args == ["green"]:
         needs = json.loads(os.environ["NEEDS"])
