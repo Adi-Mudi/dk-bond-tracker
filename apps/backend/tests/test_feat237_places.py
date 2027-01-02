@@ -9,7 +9,7 @@ from decimal import Decimal
 
 import pytest
 from backend.src.features.sync.rules import SourceFailed
-from stored import Phone, bond_a, d, rated, says
+from stored import Phone, bond_a, d, rated, says, whole_bond
 
 SILENT = SourceFailed("timeout")
 FIRST, LATER = "indiabondinfo", "nsdl"
@@ -129,6 +129,7 @@ def test_FEAT237_XC16_TC115_a_warning_of_a_later_website_comes_through(phone, fa
 
 @pytest.mark.parametrize("fact", WARNINGS)
 def test_FEAT237_XC16_TC115_a_warning_stays_while_the_website_that_gave_it_is_silent(phone, fact):
+    """Also when an earlier website says the opposite: otherwise the sign would come and go with the silence."""
     calm, warning = WARNINGS[fact]
     phone.fetch(says(FIRST, **{fact: calm}), says("goldenpi", **{fact: warning}))
     for silent in (SILENT, None, says("goldenpi")):
@@ -163,6 +164,18 @@ def test_FEAT237_XC16_TC115_an_earlier_call_day_of_a_later_website_waits_behind_
     assert found.facts.call_days == (d(1, 6, 2029),)
     for fact in ("can_end_early", "call_days"):
         assert (found.given_by[fact], found.said_on[fact]) == (FIRST, first)
+
+
+def test_FEAT237_XC16_TC115_the_details_show_the_older_date_of_the_saved_call_day(engine):
+    """No mark on the form: the date in the Details is enough (decided on 2027-01-02)."""
+    engine.fetch(whole_bond(FIRST, rated("AA", "care", d(1)), can_end_early=True, call_days=(d(1, 6, 2029),)))
+    bond = engine.saved()["id"]
+    engine.phone.now = engine.phone.now.replace(day=22)
+    later = whole_bond(LATER, rated("AA", "care", d(1)), can_end_early=True, call_days=(d(1, 3, 2028),))
+    for facts in (engine.fetch(later).json, engine.detail(bond).json["facts"]):
+        assert facts["earlyEnd"] == {"from": "2029-06-01"}
+        assert (facts["factSources"]["earlyEnd"], facts["factDays"]["earlyEnd"]) == (FIRST, "2026-12-20")
+        assert "earlyEnd" not in facts["olderFacts"]
 
 
 @pytest.mark.parametrize("fact", ["secured", "can_end_early", "payment_rank"])
