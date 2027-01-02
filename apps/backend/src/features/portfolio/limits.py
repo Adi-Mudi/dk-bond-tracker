@@ -212,7 +212,8 @@ def amount_of(sent: Body, name: str) -> int | None:
 
 
 def last_saved_month(one: Bought) -> str:
-    return max((line.month for line in one.lines if line.saved), default="")
+    """The newest month in which money came. A payout that came early counts in the month of its credit day."""
+    return max((min(line.month, line.paid_on.isoformat()[:7]) for line in one.lines if line.saved), default="")
 
 
 def free_line(month: str, one: Bought) -> Line | None:

@@ -5,6 +5,7 @@ import 'dart:convert';
 
 import 'package:app/core/network/api_client.dart';
 import 'package:app/core/network/generated/engine_api.dart';
+import 'package:app/core/utils/engine_days.dart';
 import 'package:app/core/network/web_client.dart' as http;
 
 import 'contract_schema.dart';
@@ -426,7 +427,7 @@ class ContractEngine {
     }
     return _page(
       request,
-      bonds,
+      [for (final one in bonds) _ofToday(one)],
       'bond',
       more: {
         'sort': 'monthsLeft',
@@ -466,17 +467,28 @@ class ContractEngine {
     bool isOver(String month) =>
         isFinished &&
         (soldOn.isEmpty || '$month-15'.compareTo('${soldOn.first}') > 0);
-    return [
+    // The sale or the maturity that ended the bond stands last.
+    bool ends(String month) => [
+      'earlyExit',
+      'maturityRedemption',
+    ].contains(saved[month]?['paymentType']);
+    final lines = [
       for (var number = 1; number <= 27; number++)
         if ('${2026 + (number + 6) ~/ 12}-${_two((number + 6) % 12 + 1)}'
             case final month)
           if (saved[month] case final row?)
-            payoutLine(
-              number,
-              month,
-              row['notForMe'] == true ? 'notForMe' : 'paid',
-              paymentId: row['id']! as String,
-            )
+            {
+              ...payoutLine(
+                number,
+                month,
+                row['notForMe'] == true ? 'notForMe' : 'paid',
+                paymentId: row['id']! as String,
+              ),
+              if (row['notForMe'] != true) ...{
+                'date': row['exitDate'] ?? row['creditDate'] ?? '$month-15',
+                'amount': row['amount'],
+              },
+            }
           else if (!isOver(month))
             if (bond['id'] == 'h1' || number > 5)
               payoutLine(
@@ -486,16 +498,32 @@ class ContractEngine {
                 principal: number == 27 ? 10000000 : 0,
               ),
     ];
+    return [
+      for (final isEnd in [false, true])
+        for (final one in lines)
+          if (ends('${one['month']}') == isEnd) one,
+    ];
   }
 
-  /// A maturity or an early exit finishes the bond.
+  /// A maturity or an early exit finishes the bond, and its payout is the last.
   Json _ofToday(Json bond) {
     final isOver = payments.any(
       (one) =>
           one['bondId'] == bond['id'] &&
           {'maturityRedemption', 'earlyExit'}.contains(one['paymentType']),
     );
-    return isOver ? {...bond, 'status': 'Matured', 'dangerReason': null} : bond;
+    if (!isOver) return bond;
+    final last = _lines(bond).last;
+    return {
+      ...bond,
+      'status': 'Matured',
+      'dangerReason': null,
+      'payoutBlock': {
+        'label': 'last',
+        'date': last['date'],
+        'amount': last['amount'],
+      },
+    };
   }
 
   http.Response _detail(Json bond) {
@@ -575,11 +603,14 @@ class ContractEngine {
   }
 
   http.Response _pay(String id, Json body) => _ofBond(id, (bond) {
-    final month = body['month']! as String;
-    final isTaken = payments.any(
-      (one) => one['bondId'] == id && one['month'] == month,
-    );
-    if (isTaken) return refuse(409, 'conflict')(seen.last);
+    bool isTaken(String month) =>
+        payments.any((one) => one['bondId'] == id && one['month'] == month);
+    var month = body['month']! as String;
+    // An early exit goes to the next free month.
+    while (body['paymentType'] == 'earlyExit' && isTaken(month)) {
+      month = monthText(monthFrom(month).add(const Duration(days: 31)));
+    }
+    if (isTaken(month)) return refuse(409, 'conflict')(seen.last);
     const kinds = [
       {
         'month',
@@ -608,6 +639,7 @@ class ContractEngine {
     final isForSeller = body['notForMe'] == true;
     final row = savedRow(id, month, {
       ...body,
+      'month': month,
       'amount': body['amount'] ?? body['liquidationProceeds'] ?? rupeesOf(0),
       if (isForSeller || body['paymentType'] == 'earlyExit') ...{
         'remarksChip': null,

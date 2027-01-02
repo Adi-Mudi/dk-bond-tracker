@@ -180,7 +180,9 @@ def left_of(principal_minor: int, saved: Iterable[Saved], but_month: str = "") -
 
 
 def lines(planned: Iterable[Payout], saved: Iterable[Saved], today: dt.date) -> tuple[Line, ...]:
-    """A saved payment stands in the place of the planned one of its month; a finished bond plans nothing more."""
+    """A saved payment stands in the place of the planned one of its month; a finished bond plans nothing more.
+
+    In the order of the planned days; the sale or the maturity that ended the bond stands last."""
     by_month = {one.month: one for one in saved}
     finish = next((one for one in by_month.values() if one.finishes), None)
     kept = [one for one in planned if one.month in by_month or not is_over(one, finish)]
@@ -188,7 +190,7 @@ def lines(planned: Iterable[Payout], saved: Iterable[Saved], today: dt.date) -> 
     for month in by_month.keys() - {one.month for one in kept}:
         one = by_month[month]
         found.append(Line(month, one.paid_on or dt.date.fromisoformat(f"{month}-01"), state_of_saved(one), None, one))
-    return tuple(sorted(found, key=lambda line: (line.on, line.month)))
+    return tuple(sorted(found, key=lambda line: (bool(line.saved and line.saved.finishes), line.on, line.month)))
 
 
 def is_over(planned: Payout, finish: Saved | None) -> bool:
@@ -248,12 +250,12 @@ def fall_since(purchase_on: dt.date, ratings: Sequence[Sentence]) -> Fallen | No
 
 
 def last_or_next(found: Sequence[Line], *, is_repaid: bool = False) -> Line | None:
-    """The payout of the card: the first missed one, else the next one, else the last one of a finished bond (PF-H3)."""
+    """The payout of the card: the sale or the maturity of a finished bond, else the first missed one, else the next one.
+
+    Only its own day says when it was, never the planned day of a payout beside it (PF-H3)."""
     due = next((one for one in found if one.state == "due"), None)
     coming = next((one for one in found if one.state == "scheduled"), None)
-    if due or coming or not finish_of(found, is_repaid=is_repaid):
-        return due or coming
-    return next(one for one in reversed(found) if one.state == "paid")
+    return finish_of(found, is_repaid=is_repaid) or due or coming
 
 
 def received(found: Iterable[Line]) -> int:
@@ -302,7 +304,7 @@ def years_of(found: Iterable[Bought]) -> tuple[int, ...]:
     """From 2024 or the first purchase to 2030 or the last payout."""
     bought = list(found)
     first = min([FIRST_YEAR, *(one.terms.purchase_on.year for one in bought)])
-    last = max([LAST_YEAR, *(one.lines[-1].on.year for one in bought if one.lines)])
+    last = max([LAST_YEAR, *(int(max(line.month for line in one.lines)[:4]) for one in bought if one.lines)])
     return tuple(range(first, min(last, first + MOST_YEARS - 1) + 1))
 
 
