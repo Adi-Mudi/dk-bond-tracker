@@ -14,7 +14,8 @@ ROOT = Path(__file__).resolve().parents[2]
 SPEC = importlib.util.spec_from_file_location("check_fault_list", ROOT / "config/scripts/check_fault_list.py")
 faults = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(faults)
-SCRIPT = (ROOT / "config/scripts/journeys.sh").read_text(encoding="utf-8")
+INSTALL = (ROOT / "config/scripts/phone_install.sh").read_text(encoding="utf-8")  # two_apps.sh loads it too
+SCRIPT = INSTALL + (ROOT / "config/scripts/journeys.sh").read_text(encoding="utf-8")
 LATE = "System UI isn't responding"
 BUTTONS = '<node text="Close app" bounds="[0,100][200,200]"/><node text="Wait" bounds="[0,300][200,400]"/>'
 
@@ -87,7 +88,7 @@ def ask(tmp_path, adb, call):
     """What the script does with a phone that acts like this small adb."""
     (tmp_path / "adb").write_text(f"#!/bin/sh\n{adb}\n", encoding="utf-8")
     (tmp_path / "adb").chmod(0o755)
-    code = f'set -euo pipefail; PATH="{tmp_path}:$PATH"; DKBT_DEVICE=one\n{function("verifier")}\n{function("where")}\n{function("within")}\n{call}'
+    code = f'set -euo pipefail; PATH="{tmp_path}:$PATH"; DKBT_DEVICE=one\n{function("verifier")}\n{function("answers")}\n{function("where")}\n{function("within")}\n{call}'
     ran = subprocess.run(["bash", "-c", code], input="a\nb\n", capture_output=True, text=True, timeout=60, check=False)
     return ran.returncode, ran.stdout, ran.stderr
 
@@ -119,12 +120,15 @@ STANDING = """echo "$*" >> "$(dirname "$0")/asked"
 case "$*" in
   *" install "*) exec sleep 30;;
   *getprop*) echo 1;;
-  *meminfo*) echo "MemAvailable: 1234 kB"; echo "/dev/vda 5.8G 5.7G 0.1G 99% /data";;
+  *meminfo*) echo "MemAvailable: 1234 kB";;
+  *"df -h"*) echo "/dev/vda 5.8G 5.7G 0.1G 99% /data";;
+  *get-current-user*) echo 0;;
+  *"pm path android"*) echo "package:/system/framework/framework-res.apk";;
   *"package installs"*) echo "Session 77: mCommitted=false";;
   *"package verifiers"*) echo "package_verifier_enable: 1"; echo "Required: a.verifier (uid=10001)";;
   *"uiautomator dump"*) echo '<node text="Send app for a security check?" bounds="[0,0][9,9]"/>';;
   *screencap*) echo "a picture";;
-  *logcat*) for n in $(seq 1 90); do echo "D/PackageManager: line $n"; done;;
+  *logcat*) for n in $(seq 1 250); do echo "D/PackageManager: line $n"; done;;
 esac"""
 
 
@@ -165,13 +169,56 @@ def test_an_installation_that_stands_still_names_its_step_and_where_the_phone_st
     assert code == 124
     assert f"gave no answer in 300 seconds: {command}" in fault
     assert f"the app is not installed: {step}" in fault
-    for word in ("MemAvailable: 1234 kB", "99% /data", "Session 77", "PackageManager: line 90"):
+    for word in ("MemAvailable: 1234 kB", "99% /data", "Session 77", "PackageManager: line 51\n", "PackageManager: line 250"):
         assert word in fault, word
-    assert "PackageManager: line 30\n" not in fault, "only the last lines"
+    assert "PackageManager: line 50\n" not in fault, "only the last lines"
     assert "nothing at all" not in fault, "only the installer stands still"
+    assert "system_server answers" in fault and "the package service answers" in fault
     assert asked.count(still) == 1, "no silent second try"
     assert asked.count(" install ") == (still == " install "), "nothing is installed from half a file"
     assert asked.count("shell rm -f /data/local/tmp/journeys.apk") == 1, "the file does not stay"
+
+
+@pytest.mark.parametrize(
+    ("silent", "said"),
+    [
+        ("df -h", "99% /data"),
+        ("get-current-user", "system_server answers"),
+        ("pm path android", "the package service answers"),
+        ("package verifiers", "Required: a.verifier"),
+        ("uiautomator dump", "security check"),
+        ("package installs", "Session 77"),
+        ("logcat", "PackageManager: line 250"),
+    ],
+)
+def test_a_note_that_gets_no_answer_hides_neither_the_others_nor_the_first_error(tmp_path, silent, said):
+    adb = STANDING.replace('case "$*" in\n', f'case "$*" in\n  *"{silent}"*) exec sleep 30;;\n', 1)
+    code, fault, _ = whole_run(tmp_path, adb=adb)
+    assert code == 124
+    asked_before = silent == "package verifiers"  # journeys.sh asks for it before the first installation too
+    stopped = fault.index("the phone gave no answer in 300 seconds: adb shell pm install -r")
+    assert asked_before or stopped == 0, "the first error stays the first line"
+    assert "the app is not installed: step 2 of 2" in fault
+    notes = {
+        "99% /data",
+        "system_server answers",
+        "the package service answers",
+        "Required: a.verifier",
+        "security check",
+        "Session 77",
+        "PackageManager: line 250",
+    }
+    assert {one for one in notes if one not in fault} == {said}
+    assert fault.count("gave no answer in 20 seconds") == 1 + 2 * asked_before
+    for name, words in (("system_server", "get-current-user"), ("the package service", "pm path android")):
+        assert (f"{name} gives no answer" in fault) is (silent == words)
+
+
+def test_each_note_has_a_limit_of_20_seconds_of_its_own():
+    notes = function("where") + function("verifier") + function("answers")
+    assert set(re.findall(r"\bwithin (\d+)", notes)) == {"20"}
+    assert "PHONE[@]" not in notes and "SLOW[@]" not in notes
+    assert "flutter" not in notes, "no line of our own app is read"
 
 
 def test_a_question_that_waits_on_the_page_is_seen_after_a_stopped_installation(tmp_path):
@@ -241,6 +288,15 @@ def test_every_installation_goes_these_two_steps():
     rest = SCRIPT.replace(function("put_app"), "")
     assert not re.search(r"(\}\"|within \d+|pm) install\b", rest)
     assert re.findall(r"put_app \"\$(\w+)\"", rest) == ["APK", "OLDER", "APK", "real", "APK", "FINISHED", "KEPT", "APK"]
+
+
+def test_both_phone_scripts_load_the_one_way_to_install():
+    two = (ROOT / "config/scripts/two_apps.sh").read_text(encoding="utf-8")
+    for text in (two, SCRIPT.removeprefix(INSTALL)):
+        assert text.count('source "$(dirname "$0")/phone_install.sh"\n') == 1
+        assert not re.search(r"^(within|where|verifier|put_app)\(\)", text, re.MULTILINE), "no copy"
+    assert re.findall(r'put_app "\$(\w+)"', two) == ["TEST_APK", "REAL_APK"]
+    assert not re.search(r"(\}\"|within \d+|pm) install\b", two)
 
 
 def test_what_the_phone_says_never_gets_into_an_answer_and_takes_no_input(tmp_path):

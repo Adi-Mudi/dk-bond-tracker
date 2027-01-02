@@ -236,6 +236,12 @@ def shell(line):
         front(line.split(" -n ")[1].split("/")[0])
     elif line.startswith("am force-stop"):
         s["apps"][line.split()[-1]] |= {"pid": 0, "port": 0}
+    elif line.startswith("pm install") and FAULT == f"no {s['brought']}":
+        print("Failure [INSTALL_FAILED_INSUFFICIENT_STORAGE]")
+        sys.exit(1)
+    elif line.startswith("pm install"):
+        s.setdefault("installed", []).append(f"install {s['brought']}")
+        print("Success")
     elif line.startswith("pm clear"):
         s["apps"][line.split()[-1]]["bonds"] = []
     elif line.startswith("pm list"):
@@ -261,11 +267,10 @@ def main(words):
     moves()
     if words[0] == "shell":
         shell(" ".join(words[1:]))
-    elif words[0] == "install" and FAULT == f"no {words[-1].split('/')[-1].removesuffix('.apk')}":
-        print("Failure [INSTALL_FAILED_INSUFFICIENT_STORAGE]")
-        sys.exit(1)
-    elif words[0] in ("install", "uninstall"):
-        s.setdefault("installed", []).append(" ".join([words[0], words[-1].split("/")[-1].removesuffix(".apk")]))
+    elif words[0] == "push":
+        s["brought"] = words[1].split("/")[-1].removesuffix(".apk")
+    elif words[0] == "uninstall":
+        s.setdefault("installed", []).append(f"uninstall {words[-1]}")
     elif words[:2] == ["forward", "tcp:0"]:
         print(words[2].removeprefix("tcp:"))
     FILE.write_text(json.dumps(s))

@@ -20,12 +20,8 @@ declare -A COMPANY=(["$TEST"]="EXAMPLE FINANCE LIMITED" ["$REAL"]="EXAMPLE POWER
 declare -A STARTED=() PORT=()
 PIN=1111; ROUNDS=3
 WORK="$(mktemp -d)"
-within() {   # within <seconds> <words for adb>: no command waits for ever
-  local limit="$1" code=0; shift
-  timeout --foreground -k 5 "$limit" adb -s "$DKBT_DEVICE" "$@" || code=$?
-  if [ "$code" = 124 ] || [ "$code" = 137 ]; then echo "the phone gave no answer in $limit seconds: adb $*" >&2; fi
-  return "$code"
-}
+# shellcheck source=config/scripts/phone_install.sh
+source "$(dirname "$0")/phone_install.sh"
 phone() { within 60 shell "$@" | tr -d '\r'; }
 stop() { note stop; echo "STOP: $*" >&2; exit 1; }
 mixed() { note mixed; echo "STOP: $*" >&2; exit 3; }   # the apps are not apart: no end by Android explains that, so it is never tried again
@@ -224,7 +220,7 @@ sys.exit(not any(name.startswith("journey_engine.py") for name in engine.namelis
 }
 away() {
   local code=$? one
-  trap - EXIT
+  trap - EXIT; ASIDE=1   # where the phone stands is already told
   phone locksettings clear --old "$PIN" >/dev/null 2>&1 || true
   for one in "$TEST" "$REAL"; do within 60 uninstall "$one" >/dev/null 2>&1 || true; done   # an older app could not come after them
   rm -rf "$WORK"
@@ -233,8 +229,10 @@ away() {
 # The real id may stand on the phone of a person, so first of all this must be an emulator.
 [[ "$DKBT_DEVICE" == emulator-* ]] || stop "$DKBT_DEVICE is no emulator"
 [[ "$(phone 'getprop ro.kernel.qemu; getprop ro.boot.qemu')" == *1* ]] || stop "$DKBT_DEVICE is no emulator"
+# shellcheck disable=SC2034 # phone_install.sh reads it
+EMULATOR=1
 ready "$TEST_APK" "$TEST"; ready "$REAL_APK" "$REAL"
 trap away EXIT
-within 300 install -r "$TEST_APK"; within 300 install -r "$REAL_APK"
+put_app "$TEST_APK"; put_app "$REAL_APK"
 phone locksettings set-pin "$PIN" >/dev/null   # the real app opens only on a phone with a lock
 rounds
