@@ -2,8 +2,8 @@
  "id": "dk-bond-tracker-threat-model",
  "title": "Threat model — data-flow diagram, STRIDE and LINDDUN",
  "version": "1.2.0",
- "versionStage": "dev.5",
- "versionNote": "no-picture-in-the-list-of-open-apps",
+ "versionStage": "dev.6",
+ "versionNote": "a-restart-always-ends-a-pause",
  "owner": "Claude (tech lead)",
  "updatedOn": "2027-01-02",
  "status": "draft — PROVISIONAL (Developer approval at the final sign-off)",
@@ -322,7 +322,7 @@
     "feature": "App lock switch (FEAT-157)",
     "assets": [
      "whether the app asks at its start and at each return",
-     "the end of a pause, and the moment the phone was started"
+     "the end of a pause, the moment the phone was started, and how often Android had started it"
     ],
     "doors": [
      "GET /prefs (getPrefs)",
@@ -336,7 +336,7 @@
      "denial_of_service": "an engine that does not answer keeps the lock on, and the owner can still unlock; tests FEAT-157.TC-21, TC-39",
      "elevation_of_privilege": "only the yes of Android's own window changes the lock; the yes for an old question opens nothing; tests FEAT-157.TC-24, TC-25"
     },
-    "privacy": "no amount, no name and no number of a bond is touched; the two times stay in bonds.db and are emptied when the pause is over or the lock changes",
+    "privacy": "no amount, no name and no number of a bond is touched; the two times and the number of starts stay in bonds.db and are never logged; they are emptied at the next look at the setting after the end of the pause, and with each change of the lock; tests FEAT-157.TC-2, TC-53, TC-54",
     "misuse": [
      {
       "case": "the phone lies open on a table while the lock is paused",
@@ -345,6 +345,10 @@
      {
       "case": "somebody sets the clock back to make the pause longer",
       "answer": "the pause is over, because the time since the start of the phone does not move with the clock; test FEAT-157.TC-8"
+     },
+     {
+      "case": "somebody starts the phone again and sets its clock to the old start, so that both clocks fit",
+      "answer": "the pause is over, because Android counts its starts and nobody can set that number; without the number no pause runs; tests FEAT-157.TC-46, TC-53"
      }
     ]
    }

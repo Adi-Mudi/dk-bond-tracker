@@ -2,14 +2,14 @@
  "id": "FEAT-157-contract-build",
  "title": "FEAT-157 — contract build checklist",
  "version": "0.1.0",
- "versionStage": "dev.1",
- "versionNote": "the-switch-of-the-app-lock-answered",
+ "versionStage": "dev.2",
+ "versionNote": "the-wrong-answers-of-the-audit-are-right",
  "status": "answered by Claude (builder); no audit, no signature and no approval yet",
  "owner": "Claude (tech lead)",
  "date": "2027-01-02",
  "updatedOn": "2027-01-02",
  "feature": "FEAT-157",
- "scope": "the switch of the app lock: the page Settings with its one box, the pause of 1 minute to 24 hours, the turning off, two columns of app_settings and two fields of the contract",
+ "scope": "the switch of the app lock: the page Settings with its one box, the pause of 1 minute to 24 hours, the turning off, three columns of app_settings and two fields of the contract",
  "checklist": "tools/workshop-kit/checklists/06_implementation/07_contract-build.json",
  "subtabs": [
   "Overview",
@@ -22,8 +22,8 @@
  "work_order_step": "8 (Plan)",
  "rule": "one row per point of the named subtabs, each with a reason; pass, partial (the issue that closes it, or adapted: the project decision it follows), pending (the later step, feature or issue that closes it) or n/a (why it does not apply); a point set once for the project points to the project's answer (AGENTS.md Feature sequence)",
  "counts": {
-  "pass": 204,
-  "partial": 70,
+  "pass": 203,
+  "partial": 71,
   "n/a": 57,
   "pending": 6
  },
@@ -421,7 +421,7 @@
    "evidence": [
     "contracts/openapi.yaml"
    ],
-   "note": "adapted: one contract for the app; the two operations name their features in x-feature-ids"
+   "note": "adapted: one contract for the app; the two operations name their features in x-feature-ids, FEAT-157 too"
   },
   {
    "subtab": "Overview",
@@ -574,7 +574,7 @@
    "evidence": [
     "contracts/openapi.yaml"
    ],
-   "note": "adapted: one operation serves several features, named in x-feature-ids"
+   "note": "adapted: one operation serves several features; getPrefs and updatePrefs name FEAT-157 in x-feature-ids"
   },
   {
    "subtab": "Level 1 · FE ↔ Controller",
@@ -974,7 +974,7 @@
    "evidence": [
     "contracts/openapi.yaml"
    ],
-   "note": "Cache-Control no-store; no ETag (loopback, fresh by construction)"
+   "note": "Cache-Control no-store; getPrefs and updatePrefs give an ETag, which updatePrefs takes back in If-Match: for two changes, not for a cache"
   },
   {
    "subtab": "Level 1 · FE ↔ Controller",
@@ -2398,11 +2398,11 @@
    "subtab": "Level 4 · Repository ↔ Database",
    "id": "2.2",
    "title": "NEW COLUMNS, KEYS AND DELETE RULES STATED",
-   "status": "pass",
+   "status": "partial",
    "evidence": [
     "docs/reviews/db-changes/2027-01-02-cr-081-a-pause-of-the-app-lock.json"
    ],
-   "note": "two columns, both may be empty, no key and no delete rule"
+   "note": "three columns, all may be empty, no key and no delete rule; the third column of the pause waits for the drawing: issue 622, docs/reviews/portfolio-goals/open-points.json"
   },
   {
    "subtab": "Level 4 · Repository ↔ Database",
@@ -2734,7 +2734,7 @@
    "evidence": [
     "docs/reviews/db-changes/2027-01-02-cr-081-a-pause-of-the-app-lock.json"
    ],
-   "note": "the two times are emptied when the pause is over or the lock changes"
+   "note": "the three values of a pause are emptied at the next look at the setting after its end, and with each change of the lock"
   },
   {
    "subtab": "Level 4 · Repository ↔ Database",

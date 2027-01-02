@@ -212,7 +212,7 @@ def test_FEAT157_TC11_a_damaged_pause_is_no_pause(engine, phone, broken):
 
 @pytest.mark.parametrize("beside", [-1, -0.1, 0, 0.1, 1])
 @pytest.mark.parametrize("minutes", [0.5, 30])
-def test_FEAT157_TC43_a_restart_with_the_clock_at_the_old_start_ends_the_pause(engine, phone, minutes, beside):
+def test_FEAT157_TC46_a_restart_with_the_clock_at_the_old_start_ends_the_pause(engine, phone, minutes, beside):
     """Somebody sets the clock to the old start and the minutes since the restart: both clocks fit, the counter does not."""
     began = phone.wall - phone.runs
     pause(engine, 60)  # short enough that nothing but the counter notices it
@@ -225,7 +225,7 @@ def test_FEAT157_TC43_a_restart_with_the_clock_at_the_old_start_ends_the_pause(e
     assert lock(engine) == "on"  # a pause that is over never comes back
 
 
-def test_FEAT157_TC43_five_days_later_it_does_not_come_back(engine, phone):
+def test_FEAT157_TC46_five_days_later_it_does_not_come_back(engine, phone):
     began = phone.wall - phone.runs
     pause(engine, DAY)
     phone.start_again(off=5 * DAY, runs=130)
@@ -234,7 +234,7 @@ def test_FEAT157_TC43_five_days_later_it_does_not_come_back(engine, phone):
 
 
 @pytest.mark.parametrize("minutes", [1, 120, 121])
-def test_FEAT157_TC43_a_phone_that_starts_at_the_same_date_each_time(engine, phone, minutes):
+def test_FEAT157_TC46_a_phone_that_starts_at_the_same_date_each_time(engine, phone, minutes):
     """No network and no battery for the clock: after each start it is the same day and minute."""
     began = phone.wall - phone.runs
     for _ in range(2):
@@ -246,7 +246,7 @@ def test_FEAT157_TC43_a_phone_that_starts_at_the_same_date_each_time(engine, pho
 
 
 @pytest.mark.parametrize("starts", ["", "-1", "1.5", "x", " 7", "٧", "9" * 30])
-def test_FEAT157_TC44_without_the_number_of_starts_no_pause_runs(engine, phone, tmp_path, starts):
+def test_FEAT157_TC53_without_the_number_of_starts_no_pause_runs(engine, phone, tmp_path, starts):
     pause(engine, 60)
     engine.starts = starts
     engine.start()
@@ -258,14 +258,14 @@ def test_FEAT157_TC44_without_the_number_of_starts_no_pause_runs(engine, phone, 
     assert lock(engine) == "off"
 
 
-def test_FEAT157_TC44_the_number_zero_is_a_number(engine, phone):
+def test_FEAT157_TC53_the_number_zero_is_a_number(engine, phone):
     engine.starts = "0"
     engine.start()
     pause(engine, 60)
     assert lock(engine) == utc(NOW + 60 * MINUTE)
 
 
-def test_FEAT157_TC44_the_number_is_never_in_the_log(engine, phone, tmp_path):
+def test_FEAT157_TC53_the_number_is_never_in_the_log(engine, phone, tmp_path):
     engine.starts = "73519"
     engine.start()
     pause(engine, 60)
@@ -275,7 +275,7 @@ def test_FEAT157_TC44_the_number_is_never_in_the_log(engine, phone, tmp_path):
         assert "7351" not in folder.read_text(), folder
 
 
-def test_FEAT157_TC45_a_full_phone_cannot_empty_it_and_is_locked(engine, phone, monkeypatch):
+def test_FEAT157_TC54_a_full_phone_cannot_empty_it_and_is_locked(engine, phone, monkeypatch):
     def stop(*_):
         raise sqlite3.OperationalError("database or disk is full")
 
@@ -288,7 +288,7 @@ def test_FEAT157_TC45_a_full_phone_cannot_empty_it_and_is_locked(engine, phone, 
     assert (lock(engine), stored(engine)) == ("on", EMPTY)
 
 
-def test_FEAT157_TC45_a_busy_file_cannot_empty_it_and_is_locked(engine, phone):
+def test_FEAT157_TC54_a_busy_file_cannot_empty_it_and_is_locked(engine, phone):
     """Another save holds the file: the lock is on at once, and the next question empties the pause."""
     pause(engine, 60)
     phone.wait(60)
@@ -302,7 +302,7 @@ def test_FEAT157_TC45_a_busy_file_cannot_empty_it_and_is_locked(engine, phone):
     assert (lock(engine), stored(engine)) == ("on", EMPTY)
 
 
-def test_FEAT157_TC45_another_setting_empties_a_pause_that_is_over(engine, phone, tmp_path):
+def test_FEAT157_TC54_another_setting_empties_a_pause_that_is_over(engine, phone, tmp_path):
     pause(engine, 60)
     phone.wait(61)
     assert change(engine, {"hideAmounts": True}).json["lockPausedUntil"] is None
@@ -355,7 +355,7 @@ def test_FEAT157_TC18_a_full_phone_keeps_the_lock_as_it_was(engine, phone, monke
     assert not events(tmp_path, "settings_changed")
 
 
-def test_FEAT157_TC46_the_clock_that_goes_on_while_the_phone_sleeps(engine, monkeypatch):
+def test_FEAT157_TC55_the_clock_that_goes_on_while_the_phone_sleeps(engine, monkeypatch):
     """Ten minutes awake and an hour asleep: a clock that stops in the sleep would make the pause longer."""
     clocks = {time.CLOCK_BOOTTIME: 70, time.CLOCK_MONOTONIC: 10}
     monkeypatch.setattr(service.time, "clock_gettime_ns", lambda one: clocks[one] * MINUTE * 1_000_000)

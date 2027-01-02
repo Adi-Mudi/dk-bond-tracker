@@ -555,6 +555,13 @@ void main() {
     }
   });
 
+  test('FEAT157 TC30 the end of a pause has 24 hours and, later, a day', () {
+    final now = DateTime(2027, 1, 2, 9);
+    expect(endWords(DateTime(2027, 1, 2, 16, 10), now), '16:10');
+    expect(endWords(DateTime(2027, 1, 3), now), '3 Jan, 00:00');
+    expect(endWords(DateTime(2027, 1, 3, 6, 5), now), '3 Jan, 06:05');
+  });
+
   test('FEAT157 TC27 the length of a pause', () {
     expect(pauseMinutes('24', '0'), 1440);
     expect(pauseMinutes('24', '01'), isNull);

@@ -2,14 +2,14 @@
  "id": "FEAT-157-be-build",
  "title": "FEAT-157 — be build checklist",
  "version": "0.1.0",
- "versionStage": "dev.1",
- "versionNote": "the-switch-of-the-app-lock-answered",
+ "versionStage": "dev.2",
+ "versionNote": "the-wrong-answers-of-the-audit-are-right",
  "status": "answered by Claude (builder); no audit, no signature and no approval yet",
  "owner": "Claude (tech lead)",
  "date": "2027-01-02",
  "updatedOn": "2027-01-02",
  "feature": "FEAT-157",
- "scope": "the switch of the app lock: the page Settings with its one box, the pause of 1 minute to 24 hours, the turning off, two columns of app_settings and two fields of the contract",
+ "scope": "the switch of the app lock: the page Settings with its one box, the pause of 1 minute to 24 hours, the turning off, three columns of app_settings and two fields of the contract",
  "checklist": "tools/workshop-kit/checklists/06_implementation/09_be-build.json",
  "subtabs": [
   "Overview",
@@ -25,10 +25,10 @@
  "work_order_step": "10 (Engine)",
  "rule": "one row per point of the named subtabs, each with a reason; pass, partial (the issue that closes it, or adapted: the project decision it follows), pending (the later step, feature or issue that closes it) or n/a (why it does not apply); a point set once for the project points to the project's answer (AGENTS.md Feature sequence)",
  "counts": {
-  "pass": 172,
-  "partial": 63,
+  "pass": 169,
+  "partial": 65,
   "pending": 10,
-  "n/a": 162
+  "n/a": 163
  },
  "items": [
   {
@@ -55,11 +55,11 @@
    "subtab": "Overview",
    "id": "1.3",
    "title": "FOUNDATION LOCKED",
-   "status": "pass",
+   "status": "partial",
    "evidence": [
     "docs/build/foundation.json"
    ],
-   "note": "set once: scaffold, error handler, health and local log are the locked foundation"
+   "note": "the parts are built and used by every feature, but docs/build/foundation.json still says Draft: it is locked with the release tag after the signatures of the tech lead and the Developer — step 18"
   },
   {
    "subtab": "Overview",
@@ -1213,11 +1213,11 @@
    "subtab": "Data access & transactions",
    "id": "1.2",
    "title": "CHANGESETS APPLIED LOCALLY",
-   "status": "pass",
+   "status": "partial",
    "evidence": [
     "apps/backend/tests/test_feat157_columns.py"
    ],
-   "note": "a fresh database gets the two columns"
+   "note": "a fresh database gets the columns of the pause; the third column of the pause waits for the drawing: issue 622, docs/reviews/portfolio-goals/open-points.json"
   },
   {
    "subtab": "Data access & transactions",
@@ -2080,12 +2080,11 @@
    "subtab": "Auth & security",
    "id": "5.13",
    "title": "NOTIFICATION ABUSE LIMITED",
-   "status": "pass",
+   "status": "n/a",
    "evidence": [
-    "contracts/schemas/prefs.json",
-    "apps/backend/tests/test_feat157_app_lock.py"
+    "apps/backend/src/features/settings/service.py"
    ],
-   "note": "the answer holds the setting and the end of its pause, nothing else"
+   "note": "FEAT-157 sends no message"
   },
   {
    "subtab": "Auth & security",
@@ -3115,9 +3114,10 @@
    "title": "CLOCK SYNCHRONISED",
    "status": "pass",
    "evidence": [
-    "apps/backend/src/features/settings/rules.py"
+    "apps/backend/src/features/settings/rules.py",
+    "apps/backend/tests/test_feat157_app_lock.py"
    ],
-   "note": "the pause is held against the wall clock and the time since the start of the phone; a clock that is set by hand ends it"
+   "note": "the pause is held against the wall clock, the time since the start of the phone and the number of its starts; a clock that is set by hand or a restart ends it"
   },
   {
    "subtab": "Observability & runtime",

@@ -93,6 +93,8 @@ def one_line(operation):
         return None
     inputs, fields = {}, {}
     for one in re.split(r"; (?![^{]*})", found["asks"] or ""):
+        if one == "no parameters, no body":
+            continue
         if one.startswith("body {"):
             names = one[len("body {") : -1].split(", ")
             fields = {name.rstrip("*"): name.endswith("*") for name in names}

@@ -1,4 +1,4 @@
-"""The two columns of the pause in version 8: every older file gets them empty, and the database refuses half a pause."""
+"""The three columns of the pause in version 8: every older file gets them empty, and the database refuses half a pause."""
 
 import sqlite3
 from contextlib import closing
@@ -21,11 +21,14 @@ def file(request, tmp_path):
     return tmp_path / "bonds.db"
 
 
-def test_FEAT157_TC15_every_older_version_gets_a_lock_without_a_pause(file):
+@pytest.mark.parametrize("on", [1, 0])
+def test_FEAT157_TC15_every_older_version_gets_a_lock_without_a_pause(file, on):
+    with closing(sqlite3.connect(file)) as conn, conn:
+        conn.execute("UPDATE app_settings SET is_biometric_lock_on = ?", (on,))
     (was,) = content(file)["app_settings"]
     Database(file, CHANGELOG).prepare()
     (now,) = content(file)["app_settings"]
-    assert (version(file), now["is_biometric_lock_on"], *(now[name] for name in PAUSE)) == (8, 1, None, None, None)
+    assert (version(file), now["is_biometric_lock_on"], *(now[name] for name in PAUSE)) == (8, on, None, None, None)
     assert {name: now[name] for name in was} == was
 
 
