@@ -150,3 +150,87 @@ def test_no_plain_text_on_any_line():
         '<base-config cleartextTrafficPermitted="false" /> </network-security-config>'
     )
     assert 'android:networkSecurityConfig="@xml/network_security_config"' in (main / "AndroidManifest.xml").read_text(encoding="utf-8")
+
+
+def manifest_of(own_id, debug=False):
+    """A binary AndroidManifest.xml as Android's own tool writes it: the id, and if the file is a debug file."""
+    words = ["name", "debuggable", "package", "manifest", "application", own_id]
+    data, places = b"", []
+    for word in words:
+        places.append(len(data))
+        data += bytes([len(word), len(word)]) + word.encode() + b"\0"
+    data += b"\0" * (-len(data) % 4)
+    pool = chunk(1, struct.pack("<5I", len(words), 0, 0x100, 28 + 4 * len(words), 0), struct.pack(f"<{len(words)}I", *places) + data)
+    ids = chunk(0x180, b"", struct.pack("<2I", check.NAME, check.DEBUGGABLE))
+    none = 0xFFFFFFFF
+
+    def start(element, *attributes):
+        head = struct.pack("<2I6H", none, element, 20, 20, len(attributes), 0, 0, 0)
+        return chunk(0x102, struct.pack("<2I", 1, none), head + b"".join(attributes))
+
+    package = struct.pack("<3IHBBI", none, 2, 5, 8, 0, 3, 5)
+    debuggable = [struct.pack("<3IHBBI", none, 1, none, 8, 0, 0x12, none)] if debug else []
+    whole = pool + ids + start(3, package) + start(4, *debuggable)
+    return struct.pack("<HHI", 3, 8, 8 + len(whole)) + whole
+
+
+REAL, TEST = "com.dkbondtracker.app", "com.dkbondtracker.app.test"
+KNOWS = library(b".data") + TEST.encode()
+LIBRARY, KERNEL = "lib/arm64-v8a/libapp.so", "assets/flutter_assets/kernel_blob.bin"
+
+
+def finished(tmp_path, own_id, code, debug=False, engine=()):
+    path = tmp_path / "app.apk"
+    packed = io.BytesIO()
+    with zipfile.ZipFile(packed, "w") as z:
+        for name in ("main.py", *engine):
+            z.writestr(name, b"")
+    with zipfile.ZipFile(path, "w") as z:
+        z.writestr("AndroidManifest.xml", manifest_of(own_id, debug))
+        z.writestr("assets/app.zip", packed.getvalue())
+        for name, data in code.items():
+            z.writestr(name, data)
+    return path
+
+
+@pytest.mark.parametrize("place, debug", [(LIBRARY, False), (KERNEL, True)])
+def test_FEAT236_XC9_TC38_a_test_app_with_a_lock_is_refused(tmp_path, place, debug, capsys):
+    good = finished(tmp_path, TEST, {place: KNOWS}, debug)
+    assert check.lock_problems(good) == []
+    assert check.main(["--lock", str(good)]) == 0
+    locked = finished(tmp_path, TEST, {place: library(b".data")}, debug)
+    assert check.lock_problems(locked) == [f"this TEST app has a lock: {place} does not know {TEST}"]
+    assert check.main(["--lock", str(locked)]) == 1
+    assert "ERROR" in capsys.readouterr().out
+
+
+def test_FEAT236_XC9_TC38_one_processor_with_a_lock_is_enough(tmp_path):
+    other = "lib/x86_64/libapp.so"
+    found = check.lock_problems(finished(tmp_path, TEST, {LIBRARY: KNOWS, other: library(b".data")}))
+    assert found == [f"this TEST app has a lock: {other} does not know {TEST}"]
+    assert "no Dart code" in check.lock_problems(finished(tmp_path, TEST, {}))[0]
+
+
+def test_FEAT236_XC9_TC39_the_real_id_is_no_build_for_tests(tmp_path):
+    good = finished(tmp_path, REAL, {LIBRARY: KNOWS})
+    assert check.lock_problems(good) == check.real_id_problems(good) == []
+    assert "debug file" in check.lock_problems(finished(tmp_path, REAL, {KERNEL: KNOWS}, debug=True))[0]
+    saved = finished(tmp_path, REAL, {LIBRARY: KNOWS}, engine=["journey_engine.pyc"])
+    assert "saved answers" in check.lock_problems(saved)[0]
+    without = finished(tmp_path, REAL, {LIBRARY: library(b".data")})
+    assert check.lock_problems(without) == [f"a TEST app of this code would have a lock: {LIBRARY} does not know {TEST}"]
+
+
+def test_FEAT236_XC9_TC39_a_release_has_exactly_the_real_id(tmp_path):
+    test_app = finished(tmp_path, TEST, {LIBRARY: KNOWS})
+    assert check.real_id_problems(test_app) == [f"the id is {TEST}, not the one of the real app"]
+    other = finished(tmp_path, REAL + ".testing", {LIBRARY: KNOWS})
+    assert check.lock_problems(other) == [f"the id is {REAL}.testing, neither the real app nor the TEST app"]
+
+
+def test_FEAT236_XC9_TC38_no_file_leaves_the_build_or_gets_the_key_without_the_look():
+    build, sign = [(check.ROOT / "config/scripts" / name).read_text(encoding="utf-8") for name in ("build_android.sh", "sign_app.sh")]
+    look = 'python3 -B "$ROOT/config/scripts/check_built_app.py" --lock '
+    assert look + '"$APKS/app-$KIND.apk" || {' in build
+    assert look + 'build/app/outputs/flutter-apk/app-*-"$MODE".apk || {' in build
+    assert sign.index(look + '"$IN"') < sign.index('/apksigner" sign')
