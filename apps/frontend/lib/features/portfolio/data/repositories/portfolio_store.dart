@@ -6,6 +6,7 @@ import 'package:app/core/network/generated/engine_api.dart' as engine;
 import 'package:app/core/utils/engine_days.dart';
 import 'package:app/core/utils/state.dart';
 import 'package:app/features/portfolio/data/repositories/payment_refusals.dart';
+import 'package:app/features/portfolio/data/repositories/payment_words.dart';
 import 'package:app/features/portfolio/data/repositories/portfolio_words.dart';
 import 'package:app/features/portfolio/domain/entities/bond_page.dart';
 import 'package:app/features/portfolio/domain/entities/cashflow.dart';
