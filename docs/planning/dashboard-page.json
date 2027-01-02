@@ -3,8 +3,8 @@
  "id": "planning-dashboard-page",
  "title": "Dashboard: locked rules, words and examples",
  "version": "1.0.0",
- "versionStage": "dev.5",
- "versionNote": "dashboard-locked",
+ "versionStage": "dev.6",
+ "versionNote": "words-and-yellow-box",
  "status": "in use",
  "owner": "Claude (tech lead)",
  "updatedOn": "2027-01-02",
@@ -14,7 +14,7 @@
    "level": 1
   },
   {
-   "text": "Locked by the Developer on 2027-01-02 18:15 (FE-D-62 to FE-D-68). The design is `design/frontend/stitch/confirmed/dashboard/dashboard_final_page.html`. Payment rules and states are those of the Portfolio (`docs/planning/portfolio-goals-rules.json`, not in this branch yet, #622). Not built yet."
+   "text": "Locked by the Developer on 2027-01-02 18:15 (FE-D-62 to FE-D-68) and, with new words and the yellow box, on 2027-01-02 20:20 (FE-D-69). The design is `design/frontend/stitch/confirmed/dashboard/dashboard_final_page_v1.1.html`; the first version stays as history. Payment rules and states are those of the Portfolio (`docs/planning/portfolio-goals-rules.json`, not in this branch yet, #622). Not built yet."
   },
   {
    "text": "The day on the page is 30 Dec 2026. All companies, ISINs and amounts are examples. The rules are the same for government and private bonds."
@@ -75,7 +75,7 @@
     ],
     [
      "Never",
-     "Sharing, export, a name of a website as the source, a Sync without a tap"
+     "Sharing, export, a name of a website as the source, a Sync without a tap. The one exception for names is the yellow box"
     ]
    ]
   },
@@ -146,7 +146,7 @@
     ],
     [
      "State of a month",
-     "The first one that fits: Due (a payout is missing), Scheduled (one is still to come), Paid, Not for me (the seller got it). Amounts that are due or scheduled stand in lines of their own and are not in the total"
+     "The first one that fits: Missed (a payout is missing), Scheduled (one is still to come), Paid, Not for me (the seller got it). Amounts that are missed or scheduled stand in lines of their own and are not in the total"
     ],
     [
      "Filter",
@@ -174,7 +174,9 @@
    "points": [
     "The bubble comes when the last good Sync is 7 days old or older. It is not in forms, not in Details of a Watchlist bond, not while the Portfolio is empty, loading or could not load, not while a Sync works and not beside the red message. Closed, it stays away until the app is opened again.",
     "A Sync that failed as a whole leaves a red message on every page, except forms and Details of a Watchlist bond, until Try again or Dismiss, with the day of the facts that are shown.",
-    "The sign: a ring with time and attempt while it works (FE-D-72), orange with \"!\" when some websites did not answer (FE-D-74)."
+    "The sign: a ring with time and attempt while a Sync works (FE-D-72); green when every website answered; orange with \"!\" when one or more did not (FE-D-74); red when the whole Sync failed. Later it shows its age.",
+    "Yellow box, only on the page Dashboard and as its first thing: \"CRISIL and CARE did not answer. Tap Sync again later.\" It names every website, never only a number. With NSE it also says from which day the liquidity is. Report is COMING SOON. It stays until a Sync in which these websites answer; everything below stands lower while it shows.",
+    "When NSE did not answer, Yield now keeps the older price with its day."
    ]
   },
   {
@@ -222,6 +224,22 @@
     [
      "Sold early",
      "What an early sale brought"
+    ],
+    [
+     "Secured, Unsecured",
+     "The kind of the bond. Not \"Secured NCD\" or \"Secured bond\""
+    ],
+    [
+     "Missed",
+     "The day is over and no payment is entered. Not \"Due\""
+    ],
+    [
+     "Due Soon",
+     "Stays: the state of a goal whose end is near"
+    ],
+    [
+     "Issuer Type: NCD",
+     "Stays: a fact of the bond"
     ]
    ]
   },
@@ -271,8 +289,7 @@
   },
   {
    "points": [
-    "The words \"Secured\" and \"Missed\" in place of \"Secured NCD\" and \"Due\": #790, the Developer decides.",
-    "Does the Dashboard show the yellow box with the names of the websites that did not answer (FE-D-74)? The Developer decides.",
+    "The words in the built Portfolio: #790, after #622 is in feat.",
     "The words of this page in the glossary: #791. The Ledger by the day of the money in the definitions of the database: #789.",
     "Code: #786, #787, #788, only after the word of the Developer."
    ]
