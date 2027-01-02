@@ -45,7 +45,7 @@ def pair(found):
 
 
 @pytest.mark.parametrize("who", ["bse", "indiabondinfo"])
-def test_FEAT009_699_a_website_that_gave_up_in_a_fetch_is_no_not_found(phone, who):
+def test_FEAT009_AC2_TC208_a_website_that_gave_up_in_a_fetch_is_no_not_found(phone, who):
     phone.fetch(bond_a())
     before = phone.content(*KNOWN)
     with pytest.raises(UpstreamFailed):
@@ -53,7 +53,7 @@ def test_FEAT009_699_a_website_that_gave_up_in_a_fetch_is_no_not_found(phone, wh
     assert phone.content(*KNOWN) == before
 
 
-def test_FEAT009_699_our_own_stop_is_no_not_found(phone, monkeypatch):
+def test_FEAT009_AC2_TC208_our_own_stop_is_no_not_found(phone, monkeypatch):
     real = service.Round
     monkeypatch.setattr(service, "Round", lambda *of: quick(real(*of)))
     release = threading.Event()
@@ -73,7 +73,7 @@ def quick(asking):
     return asking
 
 
-def test_FEAT009_699_a_timeout_in_a_sync_is_no_not_found(engine, clock):
+def test_FEAT009_AC2_TC208_a_timeout_in_a_sync_is_no_not_found(engine, clock):
     engine.saved(whole_bond("nsdl"))
     before = engine.bonds().json
     engine.websites()
@@ -83,7 +83,7 @@ def test_FEAT009_699_a_timeout_in_a_sync_is_no_not_found(engine, clock):
 
 
 @pytest.mark.parametrize("kind", ["unreachable", "blocked", "server_error"])
-def test_FEAT009_699_every_other_fault_stays_a_not_found(phone, kind):
+def test_FEAT009_AC2_TC208_every_other_fault_stays_a_not_found(phone, kind):
     assert phone.fetch(bse=SourceFailed(kind)) is None
 
 
@@ -104,7 +104,7 @@ TWO = {
 
 @pytest.mark.parametrize("other", ["bondcentral", "bse"], ids=["stands before", "stands after"])
 @pytest.mark.parametrize("kind", KINDS)
-def test_FEAT237_699_each_fact_stays_while_its_website_fails(phone, kind, other):
+def test_FEAT237_XC18_TC125_each_fact_stays_while_its_website_fails(phone, kind, other):
     phone.fetch(says("nsdl", **ONE))
     phone.now += dt.timedelta(days=1)
     found = phone.fetch(says(other, **TWO), nsdl=SourceFailed(kind))
@@ -116,7 +116,7 @@ def test_FEAT237_699_each_fact_stays_while_its_website_fails(phone, kind, other)
     assert history(phone) == []
 
 
-def test_FEAT237_699_the_same_value_of_another_website_confirms_the_fact(phone):
+def test_FEAT237_XC18_TC126_the_same_value_of_another_website_confirms_the_fact(phone):
     phone.fetch(says("nsdl", **ONE))
     phone.now += dt.timedelta(days=1)
     found = phone.fetch(says("cdsl", **ONE), nsdl=SourceFailed("timeout"))
@@ -124,7 +124,7 @@ def test_FEAT237_699_the_same_value_of_another_website_confirms_the_fact(phone):
     assert (found.given_by["coupon_percent"], found.said_on["coupon_percent"]) == ("nsdl", d(20))
 
 
-def test_FEAT237_699_a_website_that_answers_without_the_fact_is_replaced(phone):
+def test_FEAT237_XC18_TC127_a_website_that_answers_without_the_fact_is_replaced(phone):
     phone.fetch(says("nsdl", **ONE))
     found = phone.fetch(says("nsdl"), says("cdsl", **TWO))
     assert has(found, TWO)
@@ -132,14 +132,14 @@ def test_FEAT237_699_a_website_that_answers_without_the_fact_is_replaced(phone):
     assert has(phone.fetch(says("cdsl", **TWO)), TWO), "no such bond"
 
 
-def test_FEAT237_699_an_unknown_listing_and_a_fact_of_the_old_app_are_replaced(phone):
+def test_FEAT237_XC18_TC127_an_unknown_listing_and_a_fact_of_the_old_app_are_replaced(phone):
     phone.fetch(says("nsdl", listing_status="unknown", coupon_percent=Decimal(9)))
     phone.run("""UPDATE bond_instrument SET field_sources = json_set(field_sources, '$.coupon_percent', 'oldApp')""")
     found = phone.fetch(says("bse", listing_status="listed", coupon_percent=Decimal(8)), nsdl=SourceFailed("timeout"))
     assert (found.facts.listing_status, found.facts.coupon_percent) == ("listed", Decimal(8))
 
 
-def test_FEAT237_699_a_passed_end_date_hides_no_danger(engine):
+def test_FEAT237_XC18_TC128_a_passed_end_date_hides_no_danger(engine):
     bond = engine.saved(whole_bond("cdsl", rated("AA", "care", d(1)), maturity_on=d(21)))["id"]
     engine.phone.now += dt.timedelta(days=5)
     later = whole_bond("nsdl", maturity_on=d(19, 1, 2031))
@@ -155,7 +155,7 @@ def test_FEAT237_699_a_passed_end_date_hides_no_danger(engine):
 
 @pytest.mark.parametrize("name", WARNINGS)
 @pytest.mark.parametrize("how", ["fails", "answers without it", "no such bond"])
-def test_FEAT237_699_a_warning_stays(phone, name, how):
+def test_FEAT237_XC18_TC129_a_warning_stays(phone, name, how):
     warning, other = WARNINGS[name]
     phone.fetch(says("cdsl", **warning))
     cdsl = {"fails": SourceFailed("timeout"), "answers without it": says("cdsl"), "no such bond": None}[how]
@@ -166,14 +166,14 @@ def test_FEAT237_699_a_warning_stays(phone, name, how):
 
 
 @pytest.mark.parametrize("name", WARNINGS)
-def test_FEAT237_699_only_its_website_takes_a_warning_back(phone, name):
+def test_FEAT237_XC18_TC130_only_its_website_takes_a_warning_back(phone, name):
     warning, other = WARNINGS[name]
     phone.fetch(says("cdsl", **warning))
     assert has(phone.fetch(says("cdsl", **other)), other)
 
 
 @pytest.mark.parametrize("name", WARNINGS)
-def test_FEAT237_699_a_stronger_warning_of_any_website_comes_through(phone, name):
+def test_FEAT237_XC18_TC130_a_stronger_warning_of_any_website_comes_through(phone, name):
     warning, other = WARNINGS[name]
     phone.fetch(says("nsdl", **other))
     found = phone.fetch(says("indiabondinfo", **other), says("bse", **warning), nsdl=SourceFailed("timeout"))
@@ -182,7 +182,7 @@ def test_FEAT237_699_a_stronger_warning_of_any_website_comes_through(phone, name
     assert has(both, warning), "the one who warns still says it"
 
 
-def test_FEAT237_699_a_coming_call_day_fills_an_empty_one_and_replaces_a_later_one(phone):
+def test_FEAT237_XC18_TC131_a_coming_call_day_fills_an_empty_one_and_replaces_a_later_one(phone):
     def call(website, *days):
         return says(website, can_end_early=True, call_days=days or None)
 
@@ -196,7 +196,7 @@ def test_FEAT237_699_a_coming_call_day_fills_an_empty_one_and_replaces_a_later_o
     assert beside_a_silent_cdsl(2027) == (d(1, 6, 2027),)
 
 
-def test_FEAT240_699_the_security_keeps_its_cover(phone):
+def test_FEAT240_XC17_TC114_the_security_keeps_its_cover(phone):
     own = {"secured": True, "cover_percent": Decimal(125), "cover_kind": "principal", "cover_text": "land"}
     phone.fetch(says("cdsl", **own))
     others = own | {"cover_percent": Decimal(200), "cover_text": "shares"}
@@ -223,7 +223,7 @@ FAILS = SourceFailed("timeout")
         (("monthly", 19), (None, None), (None, 7), ("monthly", 19)),
     ],
 )
-def test_FEAT237_699_a_day_comes_only_with_its_own_cycle(phone, saved, giver, other, shown):
+def test_FEAT237_XC18_TC132_a_day_comes_only_with_its_own_cycle(phone, saved, giver, other, shown):
     def with_pair(website, said):
         return says(website, payout_cycle=said[0], credit_day=said[1])
 
@@ -234,7 +234,7 @@ def test_FEAT237_699_a_day_comes_only_with_its_own_cycle(phone, saved, giver, ot
     assert ("credit_day" in found.older) == (shown == ("monthly", 19))
 
 
-def test_FEAT237_699_a_day_that_went_with_its_cycle_never_comes_back(phone):
+def test_FEAT237_XC18_TC132_a_day_that_went_with_its_cycle_never_comes_back(phone):
     phone.fetch(says("indiabondinfo", payout_cycle="monthly", credit_day=19))
     assert pair(phone.fetch(says("indiabondinfo", payout_cycle="annual"))) == ("annual", None)
     nse = says("nse", payout_cycle="annual", credit_day=15)
@@ -242,7 +242,7 @@ def test_FEAT237_699_a_day_that_went_with_its_cycle_never_comes_back(phone):
 
 
 @pytest.mark.parametrize("source", ["", "oldApp"])
-def test_FEAT237_699_a_day_saved_without_a_cycle_and_a_website_stays(source):
+def test_FEAT237_XC18_TC132_a_day_saved_without_a_cycle_and_a_website_stays(source):
     stored = joining.Stored(SourceFacts("stored", ISIN, credit_day=5), {"credit_day": source}, fetched=True)
     for answers, cycle in (([], None), ([says("nse", payout_cycle="monthly")], "monthly")):
         found = joining.join(stored, answers, d(20), 1)
@@ -284,7 +284,7 @@ def by_the_old_rule(stored, answers):
     return replace(stored.facts, **new)
 
 
-def test_FEAT237_699_no_order_of_answers_hides_a_warning_or_makes_a_pair_up():
+def test_FEAT237_XC18_TC133_no_order_of_answers_hides_a_warning_or_makes_a_pair_up():
     chance = random.Random(699)  # noqa: S311 - a fixed seed, no secret
     for _ in range(250):
         stored, pairs = joining.Stored(SourceFacts("stored", ISIN), {}, fetched=True), {(None, None)}
