@@ -281,3 +281,31 @@ def test_on_github_the_answers_of_the_phone_are_kept_with_the_pictures(tmp_path)
     assert code == 0
     assert "the answers of the phone" in said
     assert (tmp_path / "runner/seen/zz-answers.txt").read_text(encoding="utf-8") == "the answers of the phone\n"
+
+
+def refusing(name, step="install"):
+    """The good phone, but this one file cannot be brought, or not be installed."""
+    test = f'case "$*" in *push*{name}*) exit 7;; esac'
+    if step == "install":
+        test = f'case "$*" in *"pm install"*) ! grep -q "{name}" "$(dirname "$0")/brought" || exit 7;; esac'
+    return f"{test}\n{GOOD}"
+
+
+@pytest.mark.parametrize("step", ["push", "install"])
+def test_an_update_whose_new_app_does_not_arrive_ends_the_run(tmp_path, step):
+    """The older app is in, the new one is not: no part may run, or the older app is taken for the new one."""
+    code, said, asked = run_it(tmp_path, "older", tmp_path / "older.apk", adb=refusing("app.apk", step))
+    assert code == 7
+    assert "the app is not installed: step" in said
+    assert (tmp_path / "on-the-phone").read_text(encoding="utf-8") == "older.apk", "the run got as far as the update"
+    assert "journey-part" not in asked
+    assert "the update kept everything" not in said
+
+
+@pytest.mark.parametrize("step", ["push", "install"])
+def test_on_the_phone_of_a_person_a_failed_app_ends_the_run_and_the_test_app_stays(tmp_path, step):
+    code, said, asked = run_it(tmp_path, tmp_path / "kept.apk", adb=refusing("app.apk", step))
+    assert code == 7
+    assert "the test app is back, the same file as before" in said
+    assert "journey-part" not in asked
+    assert "all journeys passed" not in said
