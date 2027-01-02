@@ -1,13 +1,13 @@
 {
-  "title": "DK Bond Tracker · physical · v0.12.0 · 2027-01-01",
+  "title": "DK Bond Tracker · physical · v0.12.0 · 2027-01-02",
   "version": "0.12.0",
-  "versionStage": "dev.1",
-  "versionNote": "not-for-me-column",
+  "versionStage": "dev.2",
+  "versionNote": "app-lock-pause-columns",
   "id": "db-erd-physical_erd",
   "status": "in use",
   "owner": "Claude (tech lead)",
-  "updatedOn": "2027-01-01",
-  "date": "2027-01-01",
+  "updatedOn": "2027-01-02",
+  "date": "2027-01-02",
   "database": "sqlite",
   "tables": [
     {
@@ -3176,6 +3176,30 @@
           "check": "watchlist_sort IN ('monthsLeft', 'expectedYield', 'company')",
           "comment": "domain: code — contract WatchSort, the order the owner chose last: monthsLeft / expectedYield / company (FE-D-42)",
           "size": 65535
+        },
+        {
+          "id": "Lry-5uvF1nMqa24U2_LNK",
+          "name": "lock_pause_ends_at",
+          "type": "INTEGER",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "default": "",
+          "check": "lock_pause_ends_at > 0",
+          "comment": "domain: instant — when a pause of the app lock ends; empty: no pause. The lock is then on again by itself (FEAT-157) · SQLite INTEGER epoch ms UTC"
+        },
+        {
+          "id": "0dpWf_dDXG5pEgsLs6DF_",
+          "name": "lock_pause_boot_at",
+          "type": "INTEGER",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "default": "",
+          "check": "lock_pause_boot_at > 0 AND (lock_pause_boot_at IS NULL) = (lock_pause_ends_at IS NULL) AND (lock_pause_ends_at IS NULL OR is_biometric_lock_on = 1)",
+          "comment": "domain: instant — when the phone was started, as both clocks said at the start of the pause; a changed clock or a restart moves it and ends the pause (FEAT-157) · SQLite INTEGER epoch ms UTC"
         }
       ]
     },

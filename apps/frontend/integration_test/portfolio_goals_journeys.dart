@@ -1,9 +1,12 @@
-// traces: FEAT-033, FEAT-060, FEAT-070, FEAT-088, FEAT-095, FEAT-098
+// traces: FEAT-033, FEAT-060, FEAT-070, FEAT-088, FEAT-095, FEAT-098, FEAT-157
 // The journeys of Portfolio and Goals in the whole app with its own engine.
 // journeys_test.dart starts them as parts 8 to 11. The bond gets into the
 // Portfolio as the owner does it: Details, Move to Portfolio, the old payouts.
 import 'dart:io';
 
+import 'package:app/core/utils/state.dart';
+import 'package:app/features/settings/data/repositories/app_lock_store.dart';
+import 'package:app/features/settings/presentation/widgets/lock_parts.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -270,6 +273,41 @@ void portfolioAndGoals() {
     expect(saying('45,180'), findsNothing);
     await tapOn(tester, find.byTooltip('Show amounts'));
     await see(tester, '₹\u00a090,000');
+  });
+
+  testWidgets('FEAT157 TC34 the switch of the app lock with the own engine', (
+    tester,
+  ) async {
+    await openWatchlist(tester);
+    final more = find.text('More');
+    final reading = StateScope.containerOf(tester.element(more));
+    Future<void> settings() async {
+      await openTab(tester, 'More');
+      await tapText(tester, 'Settings');
+      await until(tester, find.byType(LockSwitch));
+    }
+
+    await settings();
+    await tapOn(tester, find.byType(LockSwitch));
+    await see(tester, 'Turn off the app lock?');
+    await tapText(tester, 'Pause');
+    await see(tester, 'How long? Then it comes back by itself.');
+    await back(tester); // closes the window only
+    await until(tester, find.text('Pause the app lock'), gone: true);
+    await tapOn(tester, find.byType(LockSwitch));
+    await tapText(tester, 'Turn off');
+    await tapText(tester, 'Keep the lock');
+    expect(saying('Paused until'), findsNothing);
+    expect(saying('App lock is off'), findsNothing);
+
+    // The window of Android has no journey here, so the engine gets the pause.
+    await reading.read(appLockRepositoryProvider).pause(60);
+    await openTab(tester, 'Watchlist');
+    await settings();
+    await until(tester, saying('Paused until'));
+    await tapText(tester, 'Resume now');
+    await until(tester, saying('Paused until'), gone: true);
+    await see(tester, 'App lock is on');
   });
 }
 

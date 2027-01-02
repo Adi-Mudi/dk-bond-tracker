@@ -22,6 +22,7 @@ def prefs_body(one: Prefs) -> dict[str, Any]:
         "startupHideAmounts": bool(one.startup_hide_amounts),
         "biometricLock": bool(one.biometric_lock),
         "lockTimeout": one.lock_timeout,
+        "lockPausedUntil": utc(one.lock_pause_ends_at),
         "alertPayout": bool(one.alert_payout),
         "alertRating": bool(one.alert_rating),
         "alertSync": bool(one.alert_sync),

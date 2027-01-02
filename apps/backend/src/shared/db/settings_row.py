@@ -20,3 +20,13 @@ def keep_amounts(conn: sqlite3.Connection, hidden: bool, hidden_at_start: bool) 
         " WHERE is_amounts_hidden <> ?1 OR is_startup_amounts_hidden <> ?2",
         (hidden, hidden_at_start),
     )
+
+
+def keep_lock(conn: sqlite3.Connection, on: bool, pause_ends_at: int | None, boot_at: int | None) -> bool:
+    """The app lock and its pause; false when both were so already."""
+    done = conn.execute(
+        "UPDATE app_settings SET is_biometric_lock_on = ?1, lock_pause_ends_at = ?2, lock_pause_boot_at = ?3"
+        " WHERE is_biometric_lock_on <> ?1 OR lock_pause_ends_at IS NOT ?2 OR lock_pause_boot_at IS NOT ?3",
+        (on, pause_ends_at, boot_at),
+    )
+    return done.rowcount > 0

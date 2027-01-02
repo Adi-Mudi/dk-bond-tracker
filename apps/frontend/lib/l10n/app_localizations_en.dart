@@ -3526,4 +3526,124 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get moveWithoutPayouts => 'Move, add payouts later';
+
+  @override
+  String get settingsPrivacy => 'Privacy and Display';
+
+  @override
+  String get lockRow => 'Biometric authentication';
+
+  @override
+  String get lockRowHelp => 'Fingerprint, face or phone PIN.';
+
+  @override
+  String lockPausedUntil(String time) {
+    return 'Paused until $time';
+  }
+
+  @override
+  String get lockResume => 'Resume now';
+
+  @override
+  String get lockOffNote =>
+      'App lock is off. Anyone who holds your unlocked phone can open the app and see your bonds and amounts.';
+
+  @override
+  String get lockOffQuestion => 'Turn off the app lock?';
+
+  @override
+  String get lockPause => 'Pause';
+
+  @override
+  String get lockPauseHelp =>
+      'For some hours, at most 24. Comes back by itself.';
+
+  @override
+  String get lockOff => 'Turn off';
+
+  @override
+  String get lockOffHelp => 'Stays off until you turn it on yourself.';
+
+  @override
+  String get lockPauseTitle => 'Pause the app lock';
+
+  @override
+  String get lockPauseHow => 'How long? Then it comes back by itself.';
+
+  @override
+  String lockHours(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count hours',
+      one: '1 hour',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get lockCustom => 'Custom';
+
+  @override
+  String get lockHoursField => 'Hours';
+
+  @override
+  String get lockMinutesField => 'Minutes';
+
+  @override
+  String get lockHoursUnit => 'hours';
+
+  @override
+  String get lockMinutesUnit => 'min';
+
+  @override
+  String get lockLongest => 'At most 24 hours';
+
+  @override
+  String lockPauseUntil(String time) {
+    return 'Pause until $time';
+  }
+
+  @override
+  String get lockOffFirst =>
+      'The app will open without fingerprint or PIN, also after a restart.';
+
+  @override
+  String get lockOffSecond =>
+      'Anyone who holds your unlocked phone can see your bonds and amounts.';
+
+  @override
+  String get lockOffThird =>
+      'It does not come back by itself. You can turn it on here at any time.';
+
+  @override
+  String get lockKeep => 'Keep the lock';
+
+  @override
+  String get lockAskPause => 'Confirm to pause the app lock';
+
+  @override
+  String get lockAskOff => 'Confirm to turn the app lock off';
+
+  @override
+  String get lockAskOn => 'Confirm to turn the app lock on';
+
+  @override
+  String get lockIsPaused => 'App lock is paused';
+
+  @override
+  String get lockIsOff => 'App lock is off';
+
+  @override
+  String get lockIsOn => 'App lock is on';
+
+  @override
+  String get lockNoScreenLock => 'Set a screen lock on your phone first';
+
+  @override
+  String get lockNotChanged =>
+      'Could not change the app lock. Please try again.';
+
+  @override
+  String get lockNotRead => 'Could not load the setting';
 }

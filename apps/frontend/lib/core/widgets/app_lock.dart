@@ -10,24 +10,32 @@ import 'package:app/l10n/app_localizations.dart';
 /// Asks the phone; true when the owner proved who they are. [tapped] is false when the app asks by itself.
 typedef Unlock = Future<bool> Function(String reason, {required bool tapped});
 
-/// Hides every page behind the lock page: at the start and after the app was left for [timeout] (SEC-02).
+/// Hides every page behind the lock page: at each start and each return, until
+/// [mayOpen] says that the owner turned the lock off or paused it (SEC-02, FEAT-157).
 class AppLock extends StatefulWidget {
   const AppLock({
     required this.unlock,
+    required this.mayOpen,
     required this.child,
-    this.timeout = Duration.zero,
-    this.now = DateTime.now,
     this.nothingPrivate = false,
     super.key,
   });
 
+  /// The engine has so long to tell the setting; then the lock asks.
+  static const wait = Duration(seconds: 5);
+
   final Unlock unlock;
 
-  /// Zero locks at once. The saved setting comes with the Settings feature.
-  final Duration timeout;
-  final DateTime Function() now;
+  /// True: the app opens without a question. An error or no answer is a no.
+  final Future<bool> Function() mayOpen;
   final bool nothingPrivate;
   final Widget child;
+
+  /// Asks the owner in Android's own window before the lock itself is changed.
+  /// Here and not in the page, so that this window is not taken for leaving the app.
+  static Future<bool> prove(BuildContext context, String reason) async =>
+      await context.findAncestorStateOfType<_AppLockState>()?._prove(reason) ??
+      false;
 
   @override
   State<AppLock> createState() => _AppLockState();
@@ -36,21 +44,26 @@ class AppLock extends StatefulWidget {
 class _AppLockState extends State<AppLock> with WidgetsBindingObserver {
   bool _locked = true;
   bool _asking = false;
+  bool _left = false;
+
+  /// The last answer opened the app: until the next one only an empty page is
+  /// shown, so that no lock page flashes at each return.
+  bool _calm = false;
   int _question = 0;
-  DateTime? _left;
+  int _look = 0;
 
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
-    WidgetsBinding.instance.addPostFrameCallback((_) => _ask());
+    WidgetsBinding.instance.addPostFrameCallback((_) => _open());
   }
 
   @override
   void didUpdateWidget(AppLock old) {
     super.didUpdateWidget(old);
     if (old.nothingPrivate && !widget.nothingPrivate) {
-      WidgetsBinding.instance.addPostFrameCallback((_) => _ask());
+      WidgetsBinding.instance.addPostFrameCallback((_) => _open());
     }
   }
 
@@ -65,23 +78,21 @@ class _AppLockState extends State<AppLock> with WidgetsBindingObserver {
     if (state == AppLifecycleState.detached) {
       _asking = false;
       _question++;
-      _left ??= widget.now();
-      setState(() => _locked = true);
+      _leave();
     }
-    if (state == AppLifecycleState.hidden && !_asking) {
-      _left ??= widget.now();
-      if (widget.timeout == Duration.zero) setState(() => _locked = true);
-    }
+    // Android's own window for the lock page is no leaving. During a proof the pages are open, so they are covered.
+    if (state == AppLifecycleState.hidden && !(_asking && _locked)) _leave();
     // Only after the app was really left: Android's own unlock window also ends with "resumed".
-    if (state == AppLifecycleState.resumed && _left != null) {
-      final away = widget.now().difference(_left!);
-      _left = null;
-      // A clock that was set back must not keep the app open.
-      if (away >= widget.timeout || away.isNegative) {
-        setState(() => _locked = true);
-      }
-      if (_locked) unawaited(_ask());
+    if (state == AppLifecycleState.resumed && _left) {
+      _left = false;
+      unawaited(_open());
     }
+  }
+
+  void _leave() {
+    _left = true;
+    _look++;
+    setState(() => _locked = true);
   }
 
   @override
@@ -91,22 +102,60 @@ class _AppLockState extends State<AppLock> with WidgetsBindingObserver {
     return true;
   }
 
-  Future<void> _ask({bool tapped = false}) async {
+  /// Opens the app when the setting allows it, else asks.
+  Future<void> _open() async {
     if (_asking || !_locked || !mounted || widget.nothingPrivate) return;
-    _asking = true;
-    final question = ++_question;
+    final look = ++_look;
     var open = false;
     try {
-      open = await widget.unlock(
-        AppLocalizations.of(context).lockMessage,
-        tapped: tapped,
-      );
-    } on Exception {
-      open = false; // The lock page stays, "Unlock" asks again.
+      open = await widget.mayOpen().timeout(AppLock.wait);
+    } on Object {
+      open = false; // Not read, damaged or no answer: locked.
     }
-    if (question != _question) return;
+    if (look != _look || !_locked || !mounted) return;
+    _calm = open;
+    if (open) return setState(() => _locked = false);
+    await _ask();
+  }
+
+  Future<void> _ask({bool tapped = false}) async {
+    if (_asking || !_locked || !mounted || widget.nothingPrivate) return;
+    setState(() => _calm = false);
+    if (await _phoneSaysYes(
+          AppLocalizations.of(context).lockMessage,
+          tapped: tapped,
+        ) &&
+        mounted) {
+      setState(() => _locked = false);
+    }
+  }
+
+  Future<bool> _prove(String reason) async {
+    if (_asking || _locked) return false;
+    final yes = await _phoneSaysYes(reason, tapped: false);
+    if (!mounted || _asking) return false;
+    if (yes) {
+      _left = false;
+      setState(() => _locked = false);
+    } else if (_locked && !_left) {
+      unawaited(_open());
+    }
+    return yes;
+  }
+
+  /// One question at a time. The answer to a question of a closed page is no yes.
+  Future<bool> _phoneSaysYes(String reason, {required bool tapped}) async {
+    _asking = true;
+    final question = ++_question;
+    var yes = false;
+    try {
+      yes = await widget.unlock(reason, tapped: tapped);
+    } on Exception {
+      yes = false; // The lock page stays, "Unlock" asks again.
+    }
+    if (question != _question) return false;
     _asking = false;
-    if (open && mounted) setState(() => _locked = false);
+    return yes;
   }
 
   @override
@@ -123,7 +172,10 @@ class _AppLockState extends State<AppLock> with WidgetsBindingObserver {
             child: TickerMode(enabled: !hidden, child: widget.child),
           ),
         ),
-        if (hidden) LockPage(onUnlock: () => _ask(tapped: true)),
+        if (hidden)
+          _calm
+              ? const ColoredBox(color: AppColor.canvas)
+              : LockPage(onUnlock: () => _ask(tapped: true)),
       ],
     );
   }

@@ -2,16 +2,16 @@
  "$schema": "tools/records/document.schema.json",
  "id": "planning-domain-model",
  "title": "Domain model — DK Bond Tracker",
- "version": "1.2.1",
- "versionNote": "repaired-records",
+ "version": "1.2.2",
+ "versionNote": "the-switch-for-the-app-lock",
  "status": "in use",
  "owner": "the Developer",
- "updatedOn": "2027-01-01",
+ "updatedOn": "2027-01-02",
  "generated_by": "docs/reviews/requirements/gen_domain_model.py",
  "blocks": [
   {"heading": "Domain model — DK Bond Tracker", "level": 1},
   {"columns": ["", ""], "rows": [
-   ["Version", "0.3.3-dev.4+two-more-tables · 2026-12-26"],
+   ["Version", "0.3.3-dev.5+two-columns-for-the-pause · 2026-12-26"],
    ["State", "pass 1 (§1–§6) locked 2026-12-18 (PROVISIONAL, `docs/planning/locks/domain-model-pass1-v0.2.0.json`); pass 2 (§7 onward) in progress"],
    ["Owner", "the Developer (data owner); Claude keeps it generated and current"],
    ["Reviewers", "the Developer as product owner, database designer and back-end lead (one person), with AGY (first) and Kimi (last); AGY and OpenCode until 2026-12-22"],
@@ -237,7 +237,7 @@
    "**One editor.** There is one owner; the row version still stops a lost update between two screens or a screen and a background job."
   ]},
   {"heading": "8. Attributes (pass 2)", "level": 2},
-  {"text": "All 297 attributes of the 22 entities are listed in the data dictionary `design/db/dictionary.json` (generated from the locked diagrams): name, meaning, domain, SQLite type, required or optional (with what NULL means), key role, foreign key with delete behaviour, default, validity rule (CHECK), privacy class and source element. This model does not copy them; it fixes the shared rules."},
+  {"text": "All 299 attributes of the 22 entities are listed in the data dictionary `design/db/dictionary.json` (generated from the locked diagrams): name, meaning, domain, SQLite type, required or optional (with what NULL means), key role, foreign key with delete behaviour, default, validity rule (CHECK), privacy class and source element. This model does not copy them; it fixes the shared rules."},
   {"text": "**The one shared type list** (`design/db/conventions.json`):"},
   {"columns": ["Domain", "Stored as", "Meaning of time / rounding"], "rows": [
    ["identifier", "TEXT, ULID (26 characters)", "—"],
@@ -253,7 +253,7 @@
    ["document", "TEXT, JSON (one column only: `bond_instrument.field_sources`)", "—"]
   ]},
   {"points": [
-   "**Required or optional:** 162 required, 135 optional; every optional attribute says what NULL means.",
+   "**Required or optional:** 162 required, 137 optional; every optional attribute says what NULL means.",
    "**Size limits:** 39 of the 43 text attributes carry a maximum length in their CHECK; the other one, `issuer_company.normalised_name`, is derived from the company name (which has its limit) by the engine. Lists are not stored as columns; each list in the contract has a maximum page size.",
    "**Personal data:** every attribute has a privacy class (public, internal, confidential · personal); the classification and its basis are in `design/db/governance/classification.json`. Personal data: only `app_settings.email_address` (needed by the e-mail alert copy, FEAT-160 / FEAT-233) and the feedback message in `feedback_outbox` (needed by feedback, FEAT-210 / FEAT-235); OAuth tokens and lock secrets live in the Android Keystore, never in the database.",
    "**Enumerations:** every code attribute takes the values of the signed contract's enum; all values with their meaning are in `design/db/coverage/code-lists.json`. A new value needs a contract change request and a database change request.",

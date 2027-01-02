@@ -2,8 +2,8 @@
  "id": "dk-bond-tracker-threat-model",
  "title": "Threat model — data-flow diagram, STRIDE and LINDDUN",
  "version": "1.2.0",
- "versionStage": "dev.2",
- "versionNote": "sixty-seconds",
+ "versionStage": "dev.4",
+ "versionNote": "a-pause-of-the-app-lock",
  "owner": "Claude (tech lead)",
  "updatedOn": "2027-01-02",
  "status": "draft — PROVISIONAL (Developer approval at the final sign-off)",
@@ -159,6 +159,14 @@
    "threat": "a wrong payment is saved and cannot be taken back, or one tap is saved twice",
    "mitigation": "the question \"It cannot be changed later.\" before the Save, one save for each Idempotency-Key, one payment for each month, a line in the Change Log",
    "status": "built; tests: FEAT-098.TC-36 to TC-38 and FEAT-098.TC-49"
+  },
+  {
+   "id": "T-18",
+   "element": "device / bonds.db",
+   "stride": "E",
+   "threat": "somebody with the open phone pauses the app lock or turns it off, or makes a pause longer by changing the clock, and reads the ledger later",
+   "mitigation": "each pause and each turning off needs the fingerprint or the PIN in the window of Android; a pause has at most 24 hours and ends by itself, by a clock that is set by hand and by a restart of the phone; a setting that cannot be read counts as locked; the red note stands on the page while the lock is off (SEC-02)",
+   "status": "built (FEAT-157); tests: FEAT-157.TC-3, TC-8, TC-10, TC-11, TC-21 and TC-26"
   }
  ],
  "linddun": [
@@ -306,6 +314,37 @@
      {
       "case": "a bond is linked to a goal that is closed",
       "answer": "refused with 422; test FEAT-060.TC-48"
+     }
+    ]
+   },
+   {
+    "id": "FN-04",
+    "feature": "App lock switch (FEAT-157)",
+    "assets": [
+     "whether the app asks at its start and at each return",
+     "the end of a pause, and the moment the phone was started"
+    ],
+    "doors": [
+     "GET /prefs (getPrefs)",
+     "PATCH /prefs (updatePrefs)"
+    ],
+    "questions": {
+     "spoofing": "the nonce of each start, 401 without it; test FEAT-157.TC-33",
+     "tampering": "the database refuses half a pause, and a damaged one counts as no pause; an older state is refused by its version; tests FEAT-157.TC-11, TC-13, TC-16",
+     "repudiation": "each change writes settings_changed with the name of the setting into the log of the phone; test FEAT-157.TC-14",
+     "information_disclosure": "the value is never logged, and no page is seen before the setting is known; the empty file lock-is-open says only that the start waits for the engine; tests FEAT-157.TC-14, TC-20, TC-37, TC-38",
+     "denial_of_service": "an engine that does not answer keeps the lock on, and the owner can still unlock; tests FEAT-157.TC-21, TC-39",
+     "elevation_of_privilege": "only the yes of Android's own window changes the lock; the yes for an old question opens nothing; tests FEAT-157.TC-24, TC-25"
+    },
+    "privacy": "no amount, no name and no number of a bond is touched; the two times stay in bonds.db and are emptied when the pause is over or the lock changes",
+    "misuse": [
+     {
+      "case": "the phone lies open on a table while the lock is paused",
+      "answer": "the owner accepts this with the proof; the page shows the end of the pause, and Resume now ends it at once; test FEAT-157.TC-26"
+     },
+     {
+      "case": "somebody sets the clock back to make the pause longer",
+      "answer": "the pause is over, because the time since the start of the phone does not move with the clock; test FEAT-157.TC-8"
      }
     ]
    }

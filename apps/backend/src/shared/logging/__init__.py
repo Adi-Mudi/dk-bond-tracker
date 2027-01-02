@@ -49,6 +49,7 @@ EVENTS = {
         "INFO (WARNING on failure)",
         {"source", "host", "pathTemplate", "status", "durationMs", "attempt", "breaker", "vendorRequestId"},
     ),
+    "settings_changed": ("INFO", {"setting"}),
     "source_blocked": ("WARNING", {"source", "reason"}),
     "source_drift": ("WARNING", {"source", "selector"}),
     "data_rejected": ("WARNING", {"source", "field", "rule"}),
