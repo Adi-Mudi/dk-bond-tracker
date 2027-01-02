@@ -8,12 +8,14 @@ import sys
 import threading
 import time
 from contextlib import contextmanager
+from dataclasses import replace
 from decimal import Decimal
 
 import pytest
 import web_double
 from backend.src.features.sync import service as sync
 from backend.src.features.sync.gateways.client import DEADLINE_S, Caller, Deadline
+from backend.src.features.sync.gateways.repeats import Repeats
 from backend.src.features.sync.rules import SourceFailed
 from backend.src.shared.config import WEBSITES
 from backend.src.shared.errors import UpstreamFailed
@@ -135,6 +137,26 @@ def test_FEAT009_XC48_TC210_without_the_register_nobody_says_not_found(phone):
         phone.service({"nsdl": never}).look_up(ISIN)
 
 
+def test_FEAT009_XC48_TC210_a_website_cut_off_by_the_short_wait_is_no_no(phone):
+    """Everybody else says "no such bond", and the list that has it is only late: no answer, never Not Found."""
+    nobody = dict.fromkeys(ASKED)
+    late = later(SHORT * 2, bond_a("bse"))
+    with pytest.raises(UpstreamFailed):
+        phone.service(nobody | {"bse": late}).look_up(ISIN)
+    assert phone.rows("SELECT run_outcome, error_code FROM fetch_run") == [("failed", UpstreamFailed().code)]
+    phone.now += phone.step
+    assert phone.service(nobody | {"bse": bond_a("bse")}).look_up(ISIN).facts.coupon_percent == Decimal("9.50")
+
+
+@pytest.mark.parametrize("kind", ["server_error", "timeout", "unreachable"])
+def test_FEAT009_XC48_TC210_a_website_that_failed_by_itself_leaves_not_found_as_before(phone, kind):
+    assert phone.service(dict.fromkeys(ASKED) | {"bse": SourceFailed(kind)}).look_up(ISIN) is None
+
+
+def test_FEAT009_XC48_TC210_a_no_inside_the_short_wait_is_a_no(phone):
+    assert phone.service(dict.fromkeys(ASKED) | {"bse": later(SHORT / 2, None)}).look_up(ISIN) is None
+
+
 def test_FEAT009_XC48_TC210_when_every_other_website_failed_the_last_one_gets_its_whole_time(phone):
     """A failure is no answer: the one website that is left may be the only one that knows the bond."""
     failed = dict.fromkeys(FACTS, SourceFailed("server_error"))
@@ -152,6 +174,25 @@ def test_FEAT009_XC48_TC211_the_agencies_are_asked_before_the_wait_begins(phone,
         found = phone.service(unnamed | {"indiabondinfo": never, "care": warns}).look_up(ISIN)
     assert found.rating.grade == "D"
     assert outcomes(phone)["indiabondinfo"] == "timeout"
+
+
+def test_FEAT009_XC48_TC211_the_agencies_get_a_wait_of_their_own(phone):
+    """The last website names the company inside its wait. What is left of that wait is not the time of the agencies."""
+    answers = dict.fromkeys(ASKED) | {
+        "indiabondinfo": later(SHORT * 0.6, bond_a()),
+        "care": later(SHORT * 0.8, says("care", rated("D", "care", d(18)))),
+    }
+    found = phone.service(answers).look_up(ISIN)
+    assert (found.rating.grade, outcomes(phone)["care"]) == ("D", "ok")
+
+
+def test_FEAT009_XC48_TC213_a_fault_in_the_thread_of_a_website_comes_out(phone):
+    """A fault of our own code is no late website: nobody waits for it or takes it for silence."""
+    service = phone.service(everyone())
+    ask = service.ask
+    service.ask = lambda name, *more: 1 // 0 if name == "bse" else ask(name, *more)
+    with pytest.raises(ZeroDivisionError):
+        service.look_up(ISIN)
 
 
 def test_FEAT009_XC48_TC210_the_late_list_goes_on_loading_and_helps_the_next_fetch(phone):
@@ -221,6 +262,43 @@ def test_FEAT009_XC48_TC212_no_question_is_sent_after_the_answer(phone):
     fresh = Deadline(10)
     caller.get(config, page, {"isin": ISIN}, fresh)  # the turns were given back: the next Fetch is served
     assert len(asked) == 2
+
+
+@pytest.mark.parametrize("end", [200, 503, 429, "no line"])
+def test_FEAT009_XC48_TC212_a_late_website_asks_and_writes_nothing_after_the_answer(phone, end):
+    """The Fetch itself says that it is over: no second page, no repeat, and no note of a repeat in the database."""
+    asked, noted, over, hold = [], [], threading.Event(), threading.Event()
+
+    def website(request):
+        asked.append(request)
+        hold.wait(10)
+        if end == "no line":
+            raise web_double.ConnectError("gone")
+        return web_double.Response(end, json={}, headers={"Retry-After": "1"})
+
+    bse = real_engine("bse")
+    repeats = Repeats(note=lambda used: noted.append(used) or True)
+    caller = Caller(web_double.MockTransport(website), {bse.config.code: repeats})
+    page = replace(next(iter(bse.config.pages.values())), keep_minutes=0, kind="json")
+
+    def load(subject, session):
+        try:
+            for _ in range(3):
+                caller.get(bse.config, page, {"isin": ISIN}, session._deadline)
+        finally:
+            over.set()
+
+    service = phone.service(everyone())
+    service._engines["bse"] = type(bse)(bse.config, load, bse.read)
+    try:
+        assert service.look_up(ISIN)
+        assert (len(asked), over.is_set()) == (1, False)
+    finally:
+        hold.set()
+    assert over.wait(10)
+    assert (len(asked), noted) == (1, [])
+    assert repeats.take()
+    assert repeats.take()
 
 
 ENGINE_WITH_A_LATE_WEBSITE = """

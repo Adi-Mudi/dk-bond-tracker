@@ -52,7 +52,7 @@ class SyncService:
         fetched = Fetched(isin, started, by_code if proven and not offline else told, trigger, turn, order)
         if any(isinstance(one, SourceFacts) and one.isin == isin for one in fetched.outcomes.values()):
             return self._store.keep(fetched)
-        if self._nobody_knows(outcomes):
+        if self._nobody_knows(outcomes) and not asking.cut_short:
             self._store.keep_run(fetched)
             return None
         error = self._error(outcomes.get(REGISTER))
@@ -117,6 +117,7 @@ class Round:
         self._raters = by_role(engines, "ratings")
         self._named_at: float | None = None
         self._last_until: float | None = None
+        self.cut_short = False  # the short wait left a website out: it may know the bond, so nobody says "no such bond"
         self._waiting: dict[cf.Future[Outcome], str] = {}
 
     def run(self) -> dict[str, Outcome]:
@@ -129,6 +130,7 @@ class Round:
                     self._send(self._raters, Subject(self._isin, company))
                     self._raters = []
                 self._watch_the_last()
+            self.cut_short = bool(self._waiting and self._last_until and time.monotonic() >= self._last_until)
             for name in self._waiting.values():
                 log.event(
                     "source_blocked", source=self._engines[name].config.code, reason="no answer in time, left out"
