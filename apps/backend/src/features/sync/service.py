@@ -10,6 +10,7 @@ from backend.src.features.sync.gateways.engine import Engine
 from backend.src.features.sync.rules import BondFacts, SourceFacts, SourceFailed, Subject
 from backend.src.features.sync.storing import Fetched, Outcome
 from backend.src.shared import logging as log
+from backend.src.shared.config import WEBSITES
 from backend.src.shared.errors import AppError, NoInternet, RateLimited, UpstreamFailed
 from backend.src.shared.jobs import LeaseLost, nothing
 
@@ -17,6 +18,7 @@ REGISTER = "nsdl"
 NAMING = ("indiabondinfo", "bondcentral", "indiabonds", REGISTER)
 PATIENCE_S = 20.0
 NAMING_WAIT_S = 5.0
+LAST_WEBSITE_S: float = WEBSITES["last_website_s"]  # from the answer of the last other one (FEAT-009 XC-48)
 
 
 class Store(Protocol):
@@ -112,6 +114,7 @@ class Round:
         self._outcomes: dict[str, Outcome] = {}
         self._raters = by_role(engines, "ratings")
         self._named_at: float | None = None
+        self._last_until: float | None = None
         self._waiting: dict[cf.Future[Outcome], str] = {}
         self._pool = cf.ThreadPoolExecutor(max_workers=max(1, len(engines)), thread_name_prefix="lookup")
 
@@ -124,6 +127,7 @@ class Round:
                 if company:
                     self._send(self._raters, Subject(self._isin, company))
                     self._raters = []
+                self._watch_the_last()
             for name in self._waiting.values():
                 log.event(
                     "source_blocked", source=self._engines[name].config.code, reason="no answer in time, left out"
@@ -155,10 +159,21 @@ class Round:
             if self._named_at is None and isinstance(found, SourceFacts) and found.company:
                 self._named_at = time.monotonic()
 
+    def _watch_the_last(self) -> None:
+        """One website is left: its short wait begins. A failure is no answer, so when all others failed it keeps its time;
+        and agencies that will soon be asked are still to come."""
+        to_come = self._raters and self._named_at is not None
+        answered = any(not isinstance(one, SourceFailed) for one in self._outcomes.values())
+        if len(self._waiting) != 1 or to_come or not answered:
+            self._last_until = None
+        elif self._last_until is None:
+            self._last_until = time.monotonic() + LAST_WEBSITE_S
+
     def _time_left(self) -> float:
-        found = any(isinstance(one, SourceFacts) for one in self._outcomes.values())
-        left = self._deadline.left()
-        return min(left, self._patient_until - time.monotonic()) if found else left
+        now, ends = time.monotonic(), [self._last_until]
+        if any(isinstance(one, SourceFacts) for one in self._outcomes.values()):
+            ends.append(self._patient_until)
+        return min([self._deadline.left(), *(end - now for end in ends if end is not None)])
 
     def _company(self) -> str | None:
         waiting = set(self._waiting.values()) & set(by_role(self._engines, "facts"))
