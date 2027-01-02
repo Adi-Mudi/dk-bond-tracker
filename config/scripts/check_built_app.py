@@ -6,8 +6,12 @@
   shrunk       the Java code went through R8
   symbols      no debug symbols and no list that turns the code back into its names
   tests        no test folder of a library: nothing runs it, and Tornado's holds texts that look like keys
+  lock         the id is the one of the real app, and the file is no build for tests
 
 Usage: python3 -B config/scripts/check_built_app.py APP.apk ...     exit 1: the app must not be published
+       python3 -B config/scripts/check_built_app.py --lock APP.apk ...     only the lock, also for a TEST app, before it
+       goes on a phone: a TEST app with a lock is refused, and so is a build for tests with the real id. build_android.sh
+       and sign_app.sh call it, so each release build shows that a TEST app of the same code has no lock
 """
 
 import io
@@ -21,9 +25,13 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 KINDS = ("activity", "activity-alias", "service", "receiver", "provider")
 NAME = 0x01010003  # the Android number of the attribute android:name
+DEBUGGABLE = 0x0101000F
+REAL_ID, TEST_ID = "com.dkbondtracker.app", "com.dkbondtracker.app.test"
 STRINGS, IDS, START = 0x0001, 0x0180, 0x0102
 UTF8 = 0x100
+TEXT = 0x03
 TEST_FOLDER = re.compile(r"(^|/)tests?/")
+DART = re.compile(r"^lib/[^/]+/libapp\.so$|^assets/flutter_assets/kernel_blob\.bin$")
 SECRET_FILES = re.compile(r"(^|/)(mapping\.txt|[^/]*\.(map|symbols|sym|dbg|debug)|[^/]*\.dSYM(/.*)?)$")
 
 
@@ -51,8 +59,8 @@ def strings_of(chunk):
     return out
 
 
-def names_in(manifest):
-    """Every element of a binary AndroidManifest.xml with its android:name, as (element, name)."""
+def elements_in(manifest):
+    """Every element of a binary AndroidManifest.xml with its attributes, by their Android number or else by their name."""
     if len(manifest) < 8 or struct.unpack_from("<H", manifest)[0] != 0x0003:
         raise ValueError("AndroidManifest.xml is no binary XML")
     words, ids, out, at = [], [], [], struct.unpack_from("<H", manifest, 2)[0]
@@ -67,12 +75,52 @@ def names_in(manifest):
             ids = list(struct.unpack_from(f"<{(size - 8) // 4}I", chunk, 8))
         elif kind == START:
             element, first, width, count = struct.unpack_from("<4xI3H", chunk, 16)
+            given = {}
             for n in range(count):
-                _, attribute, raw, _, value = struct.unpack_from("<3I4sI", chunk, 16 + first + n * width)
-                if attribute < len(ids) and ids[attribute] == NAME:
-                    out.append((words[element], words[raw if raw != 0xFFFFFFFF else value]))
+                _, attribute, raw, kind_of, value = struct.unpack_from("<3I4sI", chunk, 16 + first + n * width)
+                key = ids[attribute] if attribute < len(ids) else words[attribute]
+                given[key] = words[raw] if raw != 0xFFFFFFFF else words[value] if kind_of[3] == TEXT else value
+            out.append((words[element], given))
         at += size
     return out
+
+
+def names_in(manifest):
+    """Every element with its android:name, as (element, name)."""
+    return [(element, given[NAME]) for element, given in elements_in(manifest) if NAME in given]
+
+
+def lock_problems(app):
+    """The TEST app opens without PIN and finger, the real app always asks (FEAT-236 XC-9).
+
+    The rule stands in the Dart code and knows the id of the TEST app. Without the rule the compiler leaves this id out,
+    so a TEST app without it has a lock. The real app is built from the same code: without the id there, the next TEST app
+    would have a lock. It is a quick look; the test on the phone shows that the rule works."""
+    with zipfile.ZipFile(app) as files:
+        parts = elements_in(files.read("AndroidManifest.xml"))
+        code = {one: files.read(one) for one in files.namelist() if DART.search(one)}
+        engine = files.read("assets/app.zip") if "assets/app.zip" in files.namelist() else None
+    own = next((given.get("package") for element, given in parts if element == "manifest"), None)
+    if own not in (REAL_ID, TEST_ID):
+        return [f"the id is {own}, neither the real app nor the TEST app"]
+    what = "this TEST app has a lock" if own == TEST_ID else "a TEST app of this code would have a lock"
+    out = [f"{what}: {one} does not know {TEST_ID}" for one in code if TEST_ID.encode() not in code[one]]
+    if not code:
+        out.append("no Dart code was found, so nobody knows if the TEST app has a lock")
+    if own == TEST_ID:
+        return out
+    if any(given.get(DEBUGGABLE) for element, given in parts if element == "application"):
+        out.append("the real id in a debug file: it is only for the lock test on an emulator")
+    if engine and any("journey_engine" in one for one in zipfile.ZipFile(io.BytesIO(engine)).namelist()):
+        out.append("the real id with the saved answers of the tests")
+    return out
+
+
+def real_id_problems(app):
+    with zipfile.ZipFile(app) as files:
+        parts = elements_in(files.read("AndroidManifest.xml"))
+    own = next((given.get("package") for element, given in parts if element == "manifest"), None)
+    return lock_problems(app) if own == REAL_ID else [f"the id is {own}, not the one of the real app"]
 
 
 def has_debug_part(library):
@@ -126,14 +174,20 @@ def problems(app, budget, register):
 
 
 def main(apps):
+    only_the_lock = apps[:1] == ["--lock"]
+    apps = apps[only_the_lock:]
     if not apps:
         print("name the apps")
         return 1
+    if only_the_lock:
+        found = [f"{name}: {one}" for name in apps for one in lock_problems(Path(name))]
+        print("\n".join(f"ERROR {one}" for one in found) or f"the lock is as it must be in {len(apps)} file(s)")
+        return 1 if found else 0
     budget = json.loads((ROOT / "design/nfr/nfr-design.json").read_text(encoding="utf-8"))["app_size_budget"]
     register = json.loads((ROOT / "docs/stack/stack-register.json").read_text(encoding="utf-8"))
     bad = 0
     for name in apps:
-        found = problems(Path(name), budget, register)
+        found = problems(Path(name), budget, register) + real_id_problems(Path(name))
         for one in found:
             print(f"ERROR {name}: {one}")
         share = 100 * Path(name).stat().st_size / budget["limit_bytes"]
