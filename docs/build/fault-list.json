@@ -3,12 +3,12 @@
  "id": "fault-list",
  "title": "The faults that came back: the test that stops each, and the check that runs it",
  "version": "0.1.0",
- "versionStage": "dev.4",
+ "versionStage": "dev.5",
  "versionNote": "each-fault-has-its-test",
  "status": "in use",
  "owner": "Claude (tech lead)",
  "updatedOn": "2027-01-02",
- "rule": "One line for each fault that the Developer saw. guarded: each named test stands in the code and the named check runs it. waiting: the repair is not in this code yet; as soon as a named test is there, the line must be made guarded in the same change. open: no test shows the fault, and the line says why. A test that is renamed, deleted or switched off makes config/scripts/check_fault_list.py red; the check test runs it on every pull request (tests/integration/test_fault_list.py). For a phone script the name is a function of it, and the workflow of the phones must call the script. journey-tests stops a merge by its job journeys-green.",
+ "rule": "One line for each fault that the Developer saw, or that a reader planted and no required test caught. guarded: each named test stands in the code and the named check runs it. waiting: the repair is not in this code yet; as soon as a named test is there, the line must be made guarded in the same change. open: no test shows the fault, and the line says why. A test that is renamed, deleted or switched off makes config/scripts/check_fault_list.py red; the check test runs it on every pull request (tests/integration/test_fault_list.py). For a phone script the name is a function of it, and the workflow of the phones must call the script. journey-tests stops a merge by its job journeys-green.",
  "faults": [
   {
    "id": "612",
@@ -178,7 +178,8 @@
      "name": "FEAT118 XC9 TC41 two apps are open together, each with its own engine",
      "check": "app-tests"
     }
-   ]
+   ],
+   "note": "Seen red on Android 9 and 16 with port 5000 put back: run 53278123433 of journey-tests."
   },
   {
    "id": "691",
@@ -213,6 +214,92 @@
     }
    ],
    "note": "The lock of TEST app 5210 stood only in the release and left no mark in the file: besides the tests in a release build (config/scripts/release_tests.sh, part of app-tests), only the start of the finished files shows it."
+  },
+  {
+   "id": "lock-asks-the-phone",
+   "issue": 691,
+   "fault": "The lock asked whether the folder /system/app is there, so only on a phone the real app was open.",
+   "state": "guarded",
+   "tests": [
+    {
+     "file": "tests/integration/test_feat236_test_app_without_lock.py",
+     "name": "test_FEAT236_XC9_TC38_the_lock_itself_asks_nothing_about_the_phone_or_the_build",
+     "check": "test"
+    },
+    {
+     "file": "config/scripts/journeys.sh",
+     "name": "finished_apps",
+     "check": "journey-tests"
+    }
+   ],
+   "note": "Planted by a reader on 2027-01-02, never in an app of the Developer. The app tests stay green; on a phone: the finished real app is open without a question."
+  },
+  {
+   "id": "lock-asks-the-build",
+   "issue": 691,
+   "fault": "The lock saw in a stack trace that the code was compiled, so only the finished real app was open.",
+   "state": "guarded",
+   "tests": [
+    {
+     "file": "tests/integration/test_feat236_test_app_without_lock.py",
+     "name": "test_FEAT236_XC9_TC38_the_lock_itself_asks_nothing_about_the_phone_or_the_build",
+     "check": "test"
+    },
+    {
+     "file": "config/scripts/journeys.sh",
+     "name": "finished_apps",
+     "check": "journey-tests"
+    }
+   ],
+   "note": "Planted by a reader on 2027-01-02, never in an app of the Developer. The app tests stay green, also as a release; on a phone: the finished real app is open without a question."
+  },
+  {
+   "id": "lock-answered-by-our-code",
+   "issue": 691,
+   "fault": "Our Kotlin code said yes in place of the question of Android for PIN and finger.",
+   "state": "guarded",
+   "tests": [
+    {
+     "file": "tests/integration/test_feat236_test_app_without_lock.py",
+     "name": "test_FEAT236_XC9_TC55_nobody_answers_in_the_place_of_android",
+     "check": "test"
+    },
+    {
+     "file": "tests/integration/test_finished_apps.py",
+     "name": "test_FEAT236_XC9_TC54_a_finished_app_with_the_wrong_lock_is_a_fault",
+     "check": "test"
+    },
+    {
+     "file": "config/scripts/journeys.sh",
+     "name": "finished_apps",
+     "check": "journey-tests"
+    }
+   ],
+   "note": "Planted by a reader on 2027-01-02, never in an app of the Developer. On a phone: the finished real app is open without a question, or it opened and Android never asked."
+  },
+  {
+   "id": "real-app-with-the-test-id",
+   "issue": 691,
+   "fault": "Gradle gave the real app the id of the TEST app, and this id opens without a lock.",
+   "state": "guarded",
+   "tests": [
+    {
+     "file": "tests/integration/test_feat236_test_app_without_lock.py",
+     "name": "test_FEAT236_XC10_TC49_no_other_line_of_gradle_changes_an_id",
+     "check": "test"
+    },
+    {
+     "file": "tests/integration/test_built_app.py",
+     "name": "test_FEAT236_XC10_TC52_another_id_in_the_file_of_the_real_app_is_refused",
+     "check": "test"
+    },
+    {
+     "file": "config/scripts/journeys.sh",
+     "name": "finished_apps",
+     "check": "journey-tests"
+    }
+   ],
+   "note": "Planted by a reader on 2027-01-02, never in an app of the Developer. Each build looks at its id too: android-build and the phones stop before the app is started."
   },
   {
    "id": "697-ribbon",

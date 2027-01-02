@@ -33,6 +33,8 @@ FAULTS = {
         "697-three-builds",
     ),
     *("699-slow-website", "699-jumping-fact", "699-changed-isin", "706"),
+    *("lock-asks-the-phone", "lock-asks-the-build"),
+    *("lock-answered-by-our-code", "real-app-with-the-test-id"),
     *("slow-start", "late-scrolling", "later-first-card", "unlock-only-cancel"),
 }
 
