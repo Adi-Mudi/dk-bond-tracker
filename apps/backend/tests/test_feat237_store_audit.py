@@ -5,6 +5,7 @@ import pytest
 from backend.src.features.sync import joining, limits, repository, storing
 from backend.src.features.sync.rules import SourceFacts, SourceFailed, merge
 from backend.src.shared.db import Database, StorageFull
+from backend.src.shared.errors import UpstreamFailed
 from stored import BOND_A, CHANGELOG, ISIN, Phone, d, rated, says
 from test_feat237_store_fetch import ISIN_2, buy, last_run, one
 
@@ -164,8 +165,9 @@ def test_FEAT237_AC8_TC62_the_open_log_of_the_file_counts_for_the_space(tmp_path
 
 
 def test_FEAT237_AC7_TC63_not_found_keeps_the_kind_of_each_failure(phone):
-    assert phone.fetch(nse=SourceFailed("blocked"), bse=SourceFailed("timeout")) is None
-    assert last_run(phone) == ("isinEntry", "partial", 0, 2, None)
+    with pytest.raises(UpstreamFailed):
+        phone.fetch(nse=SourceFailed("blocked"), bse=SourceFailed("timeout"))
+    assert last_run(phone) == ("isinEntry", "failed", 0, 2, "fetchFailed")
     kept = phone.rows("SELECT error_detail FROM fetch_run")[0][0]
     assert sorted(kept.split(", ")) == ["bse: timeout", "nse: blocked"]
 
