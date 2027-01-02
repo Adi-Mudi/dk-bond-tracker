@@ -3,8 +3,8 @@
  "kind": "global_prd",
  "title": "DK Bond Tracker — Global PRD & Requirements (single consolidated document)",
  "version": "1.7.2",
- "versionStage": "dev.3",
- "versionNote": "the-switch-for-the-app-lock",
+ "versionStage": "dev.4",
+ "versionNote": "hint-for-a-missed-payout",
  "owner": "Claude (tech lead)",
  "updatedOn": "2027-01-02",
  "status": "draft",
@@ -4898,18 +4898,18 @@
   },
   {
    "id": "PF-E1",
-   "text": "The Payment Edit sheet SHALL open from a matrix cell or from a row of the payments list and SHALL show the cycle context: Cycle N · Scheduled Gross · Expected Net.",
+   "text": "The Payment Edit sheet SHALL open from a matrix cell or from a row of the payments list and SHALL show the cycle context: Cycle N · Scheduled Gross · Expected Net. While the payout is Due and not saved, the sheet SHALL show between this line and the payment box: \"No money this month? It may have come early. Check last month in your bank, and enter that day as Credit Date.\" No other payout and no early exit SHALL show it.",
    "category": "payment",
    "check_method": "ui_review",
    "status": "accepted",
    "phase": "MVP",
    "priority": "Must",
    "owner": "Developer",
-   "source": "docs/planning/portfolio_psrs_20261129.json · board design/frontend/stitch/confirmed/portfolio/portfolio_all_sections.html · FE-D-55 (the Developer, 2027-01-01), page design/frontend/stitch/confirmed/portfolio/portfolio_goals_final_page.html",
+   "source": "docs/planning/portfolio_psrs_20261129.json · board design/frontend/stitch/confirmed/portfolio/portfolio_all_sections.html · FE-D-55 (the Developer, 2027-01-01), page design/frontend/stitch/confirmed/portfolio/portfolio_goals_final_page.html · FE-D-70 (the Developer, 2027-01-02), board design/frontend/stitch/confirmed/portfolio/early_payout_hint.html",
    "rationale": "the owner approved this on the locked board design/frontend/stitch/confirmed/portfolio/portfolio_all_sections.html",
    "rationale_status": "derived from the source",
    "verification_method": "inspection",
-   "changed": "2027-01-01",
+   "changed": "2027-01-02",
    "acceptance_criteria": [
     {
      "given": "the Due cell of Example Housing in Dec 2026",
@@ -4920,6 +4920,11 @@
      "given": "a payment for the month 2026-13 or 2026-00",
      "when": "it is sent",
      "then": "it is refused with the name of the field and nothing is saved"
+    },
+    {
+     "given": "the Due cell of Example Housing in Dec 2026; then a Scheduled payout, a saved payment, a payment \"Not for me\" and the type Early exit",
+     "when": "each is opened",
+     "then": "only the Due one shows the hint \"No money this month?\", between the line with the cycle and the box PAYMENT; nothing else of the sheet changes"
     }
    ]
   },
@@ -11131,8 +11136,8 @@
    "id": "TC-PF-E1",
    "title": "payment check (PF-E1)",
    "type": "ui",
-   "steps": "(1) Given the Due cell of Example Housing in Dec 2026; when it is tapped. (2) Given a payment for the month 2026-13 or 2026-00; when it is sent.",
-   "expected": "(1) the header shows \"Edit Payment · Dec 2026\" and \"Cycle 5 · Scheduled Gross ₹ 800 · Expected Net ₹ 720\". (2) it is refused with the name of the field and nothing is saved.",
+   "steps": "(1) Given the Due cell of Example Housing in Dec 2026; when it is tapped. (2) Given a payment for the month 2026-13 or 2026-00; when it is sent. (3) Given the Due cell of Example Housing in Dec 2026; then a Scheduled payout, a saved payment, a payment \"Not for me\" and the type Early exit; when each is opened.",
+   "expected": "(1) the header shows \"Edit Payment · Dec 2026\" and \"Cycle 5 · Scheduled Gross ₹ 800 · Expected Net ₹ 720\". (2) it is refused with the name of the field and nothing is saved. (3) only the Due one shows the hint \"No money this month?\", between the line with the cycle and the box PAYMENT; nothing else of the sheet changes.",
    "level": "LOCAL",
    "status": "planned"
   },
