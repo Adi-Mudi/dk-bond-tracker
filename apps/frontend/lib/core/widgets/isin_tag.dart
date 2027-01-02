@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import 'package:app/core/theme/app_theme.dart';
+import 'package:app/core/theme/page_look.dart';
 import 'package:app/core/utils/state.dart';
 import 'package:app/core/widgets/app_text_field.dart';
 import 'package:app/core/widgets/toast.dart';
@@ -15,30 +16,45 @@ const isinStyle = TextStyle(
 );
 
 class IsinTag extends StatelessWidget {
-  const IsinTag(this.isin, {super.key});
+  const IsinTag(this.isin, {this.isDim = false, super.key});
 
   final String isin;
+
+  /// On the grey card of a bond that is over.
+  final bool isDim;
 
   @override
   Widget build(BuildContext context) => Container(
     padding: const EdgeInsets.symmetric(horizontal: AppSpace.s, vertical: 3),
     decoration: BoxDecoration(
-      color: AppColor.isinSoft,
+      color: isDim ? dimTag : AppColor.isinSoft,
       borderRadius: BorderRadius.circular(6),
     ),
-    child: Text(isin, style: AppText.pill.merge(isinStyle)),
+    child: Text(
+      isin,
+      style: AppText.pill
+          .merge(isinStyle)
+          .copyWith(color: isDim ? AppColor.slate : null),
+    ),
   );
 }
 
 /// An ISIN with the sign that copies it, and the one that shares its bond.
 class IsinRow extends ReadingWidget {
-  const IsinRow(this.isin, {this.onShare, this.shareName, super.key});
+  const IsinRow(
+    this.isin, {
+    this.onShare,
+    this.shareName,
+    this.isDim = false,
+    super.key,
+  });
 
   final String isin;
   final VoidCallback? onShare;
 
   /// Read aloud: the share sign.
   final String? shareName;
+  final bool isDim;
 
   Future<void> _copy(StateReader ref, AppLocalizations words) async {
     final toast = ref.read(toastProvider.notifier);
@@ -55,7 +71,7 @@ class IsinRow extends ReadingWidget {
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Flexible(child: IsinTag(isin)),
+        Flexible(child: IsinTag(isin, isDim: isDim)),
         _Sign(
           words.copyIsin(isin),
           copied ? Icons.check : Icons.copy_outlined,
