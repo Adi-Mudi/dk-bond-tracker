@@ -100,7 +100,6 @@ PROCESS_NAMES = {
     "PYTHONHOME",
     "PYTHONPATH",
     "DKBT_DATA_DIR",
-    "DKBT_PORT",
     "DKBT_BUILD",
     "DKBT_SECRETS_PORT",
 }
@@ -116,7 +115,7 @@ def test_the_app_gives_its_process_no_key_and_no_name_too_many():
     kotlin = (ROOT / "apps/frontend/android/app/src/main/kotlin/com/dkbondtracker/app/MainActivity.kt").read_text(encoding="utf-8")
     assert kotlin.count("Os.setenv(") == 1
     assert names_too_many(kotlin) == []
-    planted = kotlin.replace('"DKBT_PORT",', '"DKBT_PORT", "DKBT_NONCE",')
+    planted = kotlin.replace('"DKBT_BUILD",', '"DKBT_BUILD", "DKBT_NONCE",')
     assert planted != kotlin and names_too_many(planted) == ["DKBT_NONCE"]
 
 

@@ -35,7 +35,7 @@ void main(List<String> startWords) {
           EngineApi(
             ApiClient(
               client: _line,
-              nonce: () => _engine!.nonce,
+              door: () => _engine?.door,
               ready: () async => _started,
               onFailure: (operation, status, failure, time) =>
                   _log.event('WARNING', 'api_call_failed', {

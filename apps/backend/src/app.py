@@ -1,5 +1,5 @@
 """Start of the engine in the order of design D8-3: settings, log, database (with the first start of FEAT-236), nonce,
-certificate, then the port."""
+certificate, then the port, and last the file that tells the app which port it is (ADR-0073)."""
 
 import json
 import os
@@ -135,6 +135,7 @@ def run(changelog: Path) -> int:
         log.event("db_open_failed", excType=type(e).__name__)
         return 3
     from backend.src.shared.http.identity import read_identity
+    from backend.src.shared.http.nonce import write_port
     from backend.src.shared.http.unread import refused_by_the_server
     from backend.src.shared.web_server import create_server
 
@@ -147,6 +148,12 @@ def run(changelog: Path) -> int:
         server = create_server(app, refused_by_the_server, settings.port, Serving(), lock)
     except OSError:
         log.event("startup_failed", key="DKBT_PORT")
+        return 4
+    try:
+        write_port(settings.data_dir, server.effective_port)
+    except OSError as e:  # a full phone: nobody would find this engine, so its port is closed again
+        server.give_up()
+        log.event("startup_failed", key="run/port", excType=type(e).__name__)
         return 4
     server.run()
     return 0

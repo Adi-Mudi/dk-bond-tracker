@@ -43,7 +43,7 @@ class Serving:
 @dataclass(frozen=True)
 class Settings:
     data_dir: Path
-    port: int
+    port: int  # 0: the phone gives a free one (ADR-0073)
     build: str
     log_level: str
     secrets_port: int = 0
@@ -56,7 +56,7 @@ class Settings:
         if not folder or not os.path.isdir(folder) or not os.access(folder, os.W_OK):
             raise ConfigError("DKBT_DATA_DIR")
         port = env.get("DKBT_PORT", str(_SERVER["port"]))
-        if not (port.isascii() and port.isdigit() and 1024 <= int(port) <= 65535):
+        if not (port.isascii() and port.isdigit() and (int(port) == 0 or 1024 <= int(port) <= 65535)):
             raise ConfigError("DKBT_PORT")
         build = env.get("DKBT_BUILD", "release")
         if build not in ("release", "debug"):

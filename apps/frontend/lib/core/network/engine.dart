@@ -7,16 +7,16 @@ import 'package:app/core/network/web_client.dart' as http;
 
 /// Starts the engine and gives access to it.
 ///
-/// Design: the app starts the engine, reads the one-time key file once, deletes
-/// it, and asks `getHealth` every 200 ms for up to 15 seconds. Before it, a new
-/// certificate is made, and the app trusts nothing else.
+/// Design: the app starts the engine, which opens a free port of the phone. The
+/// app reads the port and the one-time key once, deletes both files, and asks
+/// `getHealth` every 200 ms for up to 15 seconds. Before it, a new certificate is
+/// made, and the app trusts nothing else.
 class Engine {
   Engine({
     required this.dataDir,
     required this.run,
     required this.newLock,
     required this.client,
-    this.port = AppSettings.enginePort,
     this.poll = AppSettings.startPoll,
     this.limit = AppSettings.startLimit,
   });
@@ -31,25 +31,31 @@ class Engine {
   /// this certificate from then on.
   final Future<void> Function(Directory folder) newLock;
   final http.Client client;
-  final int port;
   final Duration poll;
   final Duration limit;
-  String? _nonce;
+  http.EngineDoor? _door;
   bool _running = false;
 
-  /// The one-time key of the running engine; only the API client asks for it.
-  String get nonce {
-    _readKey();
-    return _nonce!;
+  /// The port and the key of the running engine; only the API client asks for them.
+  /// Null: no engine has told its port yet.
+  http.EngineDoor? get door {
+    _readDoor();
+    return _door;
   }
 
-  /// An engine that started again has left a new key.
-  void _readKey() {
-    if (!_keyFile.existsSync()) return;
-    _nonce = _keyFile.readAsStringSync();
+  /// An engine that started again has left a new port and a new key. The port is
+  /// the last file it writes: before a proper one is there, nothing is read or
+  /// deleted, and no other port is ever tried.
+  void _readDoor() {
+    if (!_portFile.existsSync() || !_keyFile.existsSync()) return;
+    final port = int.tryParse(_portFile.readAsStringSync());
+    if (port == null || port < 1024 || port > 65535) return;
+    _door = (port: port, nonce: _keyFile.readAsStringSync());
+    _portFile.deleteSync();
     _keyFile.deleteSync();
   }
 
+  File get _portFile => File('${dataDir.path}/run/port');
   File get _keyFile => File('${dataDir.path}/run/nonce');
   File get _stopped => File('${dataDir.path}/run/stopped');
   File get _full => File('${dataDir.path}/run/$storageFull');
@@ -60,10 +66,10 @@ class Engine {
   /// only when the first one has stopped; a slow one is waited for again.
   Future<String> start({required bool release}) async {
     if (_running && !_stopped.existsSync()) return _wait(() => false);
-    for (final old in [_keyFile, _full, _stopped]) {
+    for (final old in [_portFile, _keyFile, _full, _stopped]) {
       if (old.existsSync()) old.deleteSync();
     }
-    _nonce = null;
+    _door = null;
     _running = true;
     try {
       await newLock(dataDir);
@@ -75,7 +81,6 @@ class Engine {
     unawaited(
       run({
         'DKBT_DATA_DIR': dataDir.path,
-        'DKBT_PORT': '$port',
         'DKBT_BUILD': release ? 'release' : 'debug',
       }).onError((_, _) {
         failed = true;
@@ -105,13 +110,13 @@ class Engine {
   }
 
   Future<String?> _health() async {
-    _readKey();
-    if (_nonce == null) return null;
+    final at = door;
+    if (at == null) return null;
     try {
       final answer = await client
           .get(
-            http.engineAddress(port, '/health'),
-            headers: {'X-DKBT-Nonce': _nonce!},
+            http.engineAddress(at.port, '/health'),
+            headers: {'X-DKBT-Nonce': at.nonce},
           )
           .timeout(AppSettings.healthLimit);
       if (answer.statusCode != 200) return null;

@@ -158,7 +158,10 @@ class FakeEngine {
 
   EngineApi api() => EngineApi(
     ApiClient(
-      nonce: () => nonces[(nonceReads++).clamp(0, nonces.length - 1)],
+      door: () => (
+        port: 5000,
+        nonce: nonces[(nonceReads++).clamp(0, nonces.length - 1)],
+      ),
       pause: (_) async {},
       client: MockClient((request) {
         seen.add(request);

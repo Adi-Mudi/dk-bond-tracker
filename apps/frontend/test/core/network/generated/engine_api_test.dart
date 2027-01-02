@@ -20,7 +20,7 @@ Object? bare(Object? x) => switch (x) {
 
 Future<void> check(String method, String path, String query, String? body, int status, String? answer, Future<Object?> Function(EngineApi) call) async {
   late http.Request seen;
-  final api = EngineApi(ApiClient(nonce: () => 'key', client: MockClient((request) async {
+  final api = EngineApi(ApiClient(door: () => (port: 5000, nonce: 'key'), client: MockClient((request) async {
     seen = request;
     return http.Response.bytes(utf8.encode(answer ?? ''), status);
   })));
