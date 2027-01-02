@@ -358,8 +358,11 @@ void main() {
         await fill(tester);
         await tester.ensureVisible(find.text('Save goal'));
         await tester.pumpAndSettle();
+        // The answer comes later than the second tap.
+        final ready = store.wait = Completer<void>();
         await tester.tap(find.text('Save goal'));
         await tester.tap(find.text('Save goal'));
+        ready.complete();
         await tester.pumpAndSettle();
         expect(store.writes, hasLength(1));
         await tester.pumpAndSettle(const Duration(seconds: 4));
